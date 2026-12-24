@@ -70,6 +70,8 @@ var terrain: HorseTerrain = null
 var visuals := true
 var mode := &"idle"                  # idle | ridden | called | stabled
 var heading := 0.0                   # yaw: forward = (sin, 0, cos)
+var rein_in := false                 # cloud Y (QA AUDIT_8): the rider's key said "whoa": she slows to a halt; his next step undoes it
+var _rein_dir := Vector3.ZERO        # what he held when he said so (holding on is not a new wish)
 var speed := 0.0                     # m/s along the heading (negative backs her)
 var yaw_rate := 0.0
 var travel := Vector3(0.0, 0.0, 1.0)
@@ -220,7 +222,10 @@ func tick(dt: float) -> void:
 				mode = &"idle"
 				rider = null
 			else:
-				_step(rider.move_dir, rider.sprint, rider.want_crouch, dt, true, rider.ahead)
+				if rein_in and (absf(speed) < 0.05 or (rider.move_dir.length_squared() > 0.01 and _rein_dir.length_squared() < 0.01)):
+					rein_in = false
+				_rein_dir = rider.move_dir
+				_step(Vector3.ZERO if rein_in else rider.move_dir, rider.sprint, rider.want_crouch, dt, true, rider.ahead)
 		&"called":
 			var on := _call_intent(dt)
 			_step(on, false, false, dt, false)
@@ -376,6 +381,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 					want_rate = clampf(comes.rate, -max_turn, max_turn)
 	else:
 		sprint_t = 0.0
+		reining = rein_in and ridden
 	if _shy_t > 0.0:
 		_shy_t = maxf(0.0, _shy_t - dt)
 		want_rate = clampf(want_rate + _shy_yaw * _shy_t / FLINCH_S, -max_turn, max_turn)

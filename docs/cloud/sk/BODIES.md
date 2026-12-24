@@ -14,7 +14,7 @@ Picture: `bodies/eight.jpg`, a row a kind: three quarters, a man's eyes at the s
 | `mirage_shrine` | a tiled dome on pillars over a bowl and a bell, there from 6 to 7 and 18 to 19 only (`bands`) | four arches, six, eight pillars; three domes | the bell tolls when it is rung | ritual: a ring blown clean in the sand; rest: one jar more |
 | `sulfur_vent` | a mouth crusted yellow, fire in it, the scraper's basket, hoe and cloth | a crack, three chimneys, a crater | its breath | ritual: the crust scraped bare; rest: a cloth on the seat |
 
-People and beasts by the hour: a keeper, a listener (afternoon), one who waits (evening), a pilgrim (before dusk), a scraper (forenoon); a goat on the isle, a deer at the falls.
+People and beasts by the hour: a keeper, a listener, one who waits, a pilgrim (from morning till after dusk), a scraper (forenoon); a goat on the isle, a deer at the falls.
 
 **Proof.** `test_place_bodies.gd -- lane=sk` (the contract, 83/83) and `tests/sk/test_sk_bodies.gd` (7/7, planted faults in SB7): the isle is climbed on foot to the chest in six
 seeds, a way runs through the garden in six, the shrine bars nothing at noon and is walked into at dusk, the lake is never nearer than 34 m on a walk of forty, all that turns climbs.

@@ -29,6 +29,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if absf(angle_difference(a, PI * 0.5)) < 0.5:
 			continue
 		var p := Vector3(cos(a) * (rad + 1.8), 0, sin(a) * (rad + 1.8))
+		if Vector2(p.x + 3.6, p.z - 3.3).length() < 1.5 or Vector2(p.x - 3.9, p.z - 4.0).length() < 1.0:      # his seat, the pilgrim's place
+			continue
 		if posmod(i, 4) == 0:
 			K.jar(c, "tile" if posmod(i, 8) == 0 else "hide", p.x, p.z, c.rrange(0.45, 0.7))
 		else:

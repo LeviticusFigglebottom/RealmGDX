@@ -92,7 +92,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var l := 0.38 + 0.13 * float(k)
 		K.box(c, "vein" if posmod(k, 2) == 0 else "pale", Vector3(x4, 1.62 - l, bar.z), Vector3(0.125, l, 0.125))
 	c.hook("act:ritual", bar + Vector3(0, 0, 1.0), PI)
-	c.hook("person:listener", Vector3(-1.2, 0, 6.2), PI)
+	c.hook("person:listener", Vector3(-4.0, 0, 7.2), PI - 0.6)
 	c.light(Vector3(0, 3.0, 1.6), K.glow("blue") if a == "blue" else K.glow("rose"), 1.1, 9.0)
 
 

@@ -34,6 +34,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				_bench(c, s2 * (hx * 0.5 + 0.35), z + 1.7, c.rint(3, 4), spec, q * 2 + int(s2 > 0.0))
 	_shed(c, spec, side * (hx - 2.5), hz - 2.4, -side)
 	_dish(c, -side * 1.7, 0.4)
+	D.own_thing(c, spec, [Vector2(-side * (hx - 1.4), hz - 1.3), Vector2(side * 1.6, -hz + 2.8), Vector2(-side * 2.6, hz + 1.4), Vector2(side * 3.4, hz + 1.4)])
 	D.person(c, "beekeeper", side * (hx - 5.2), hz - 2.4, -side * 0.5)
 	D.act(c, "buy", side * (hx - 5.0), hz - 1.3, side * PI * 0.5)
 	D.act(c, "help", -side * 1.2, -hz + 6.4, PI)

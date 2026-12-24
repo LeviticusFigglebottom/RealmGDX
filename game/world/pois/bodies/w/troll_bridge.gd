@@ -13,16 +13,35 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var lane := D.measure(spec, "lane_half", 1.75, 1.25, 2.75)
 	var drop := 0.0 if is_nan(D.water(spec)) else clampf(-D.water(spec), 0.0, 3.25)
 	if is_nan(D.water(spec)):
-		D.hump(c, lane, span, 1.1, 11.0)
+		D.hump(c, lane, span, lerpf(0.75, 1.5, D.of_seed(spec, 43)), 11.0)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
+	# A gate at each end, at the near one alone, or the near one and a cairn of heads at the far.
+	var gates := int(D.of_seed(spec, 41) * 2.999)
 	_gate(c, lane, span + 2.2, true, spec)
-	_gate(c, lane, -span - 2.2, false, spec)
-	_den(c, spec, side * (lane + 4.2), span - 0.4, side, drop)
-	_warning(c, -side * (lane + 1.6), span + 5.6)
+	if gates == 0:
+		_gate(c, lane, -span - 2.2, false, spec)
+	elif gates == 1:
+		for s0: float in [-1.0, 1.0]:
+			var hx := s0 * (lane + 1.6)
+			for t0 in 4:
+				c.blob("stone", Vector3(c.vi(hx), c.gy + 2 + t0 * 4, c.vk(-span - 2.4)), Vector3(8.0 - float(t0) * 1.6, 3.4, 7.4 - float(t0) * 1.5), 0.3)
+			c.fill("bone", c.vi(hx) - 2, c.gy + 16, c.vk(-span - 2.4) - 2, c.vi(hx) + 1, c.gy + 19, c.vk(-span - 2.4) + 1)
+	_den(c, spec, side * (lane + c.rrange(4.1, 5.0)), span + c.rrange(-0.9, 1.4), side, drop)
+	_warning(c, -side * (lane + c.rrange(1.4, 4.0)), span + c.rrange(4.6, 7.6))
 	for q in 4:
 		var z := span + 4.5 + float(q) * 1.9
 		_print(c, side * (lane + 0.9) * (1.0 if q % 2 == 0 else 0.7), z)
-	D.put(c, "deadtree", -side * (lane + 4.6), span + 4.4)
+	for q0 in c.rint(0, 3):                                  # dead wood on the other bank, somebody's cart, a fallen stone
+		var tx := -side * c.rrange(lane + 3.4, 8.6)
+		var tz := (span + c.rrange(2.6, 7.4)) * (1.0 if q0 != 1 else -1.0)
+		if c.is_free(tx, tz, 1.0, 1.0):
+			D.put(c, "deadtree", tx, tz)
+	if D.of_seed(spec, 42) < 0.5:
+		D.put(c, "cart", -side * (lane + 4.6), -span - 5.0, 0, {"broken": true})
+	else:
+		c.blob("stone2", Vector3(c.vi(-side * (lane + 4.4)), c.gy + 4, c.vk(-span - 4.4)), Vector3(18.0, 7.0, 9.0), 0.35)
+		c.take(-side * (lane + 4.4), -span - 4.4, 2.4, 1.3)
+	D.own_thing(c, spec, [Vector2(-side * 8.8, span + 3.0), Vector2(side * 8.6, -span - 4.0), Vector2(-side * 8.8, -span - 7.6), Vector2(side * 7.4, span + 8.4)])
 	c.hook("voice", Vector3(side * (lane + 2.0), -drop * 0.5, span - 0.6))
 	D.act(c, "toll", side * 1.3, span + 4.2, side * 0.6)
 	# The flat stone what is owed is laid on.
@@ -37,7 +56,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 static func _gate(c: PoiCanvas, lane: float, z: float, near: bool, spec: Dictionary) -> void:
 	var tops: Array = []
 	for s: float in [-1.0, 1.0]:
-		var hv := c.rrange(4.0, 5.0)
+		var hv := c.rrange(3.8, 5.8)
 		var foot := Vector3(c.vi(s * (lane + 1.3)), c.gy - 3, c.vk(z + c.rrange(-0.3, 0.3)))
 		var head := foot + Vector3(-s * 3.0 + c.rrange(-2.0, 2.0), hv * 8.0, c.rrange(-3.0, 3.0))
 		c.taper("stone", foot, foot.lerp(head, 0.55), 6.5, 5.6)

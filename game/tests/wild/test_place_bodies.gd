@@ -13,6 +13,8 @@ extends SceneTree
 ##   PB11 it tells the ground it holds as the design's sites do (keep_rects, keep_clear): nature's set pieces and the woods keep off it
 ##   PB13 twenty seeds are twenty places: no two with nearly the same outline and heights (lead, 24 December); planted: a kind that
 ##        ignores its seed
+##   PB15 windows: glass that is lit from dusk where somebody lives (PoiCanvas.pane), none in an empty house
+##   PB14 the grass round it: short by its edge, longer by and by
 ##   PB12 a ground laid by worldgen (RegionDesign.places) is read as it is
 ##   PB10 the same looks catch planted faults: a stone on the spot, a floor with no foundation, an act of no card, an act nobody sees
 ## Run: godot --headless --path game --script res://tests/wild/test_place_bodies.gd [-- kinds=windmill,crypt lane=w layouts=1 from=9001]
@@ -166,6 +168,15 @@ func _run() -> void:
 			continue
 		_one(kind, wp)
 	_laid()
+	var lit := []
+	for st: String in ["intact", "abandoned"]:
+		lit.append(int((PoiBody.make(PoiBody.spec_of("windmill", 11, "temperate_meadow", "hearthfolk", {"state": st, "keep_canvas": true}), false)["canvas"] as PoiCanvas).counts.get("pane", 0)))
+	_gate("PB15", int(lit[0]) >= 2 and int(lit[1]) == 0, "where somebody lives the windows have their lit glass; an abandoned house has none", str(lit))
+	var by_edge := GroundCarpet._shorter([[Vector2(10, 5), 0.5, Vector2(6, 4)]], [], 10.0, 5.0)
+	var half_way := GroundCarpet._shorter([[Vector2(10, 5), 0.0, Vector2(6, 4)]], [], 18.0, 5.0)
+	var by_ring := GroundCarpet._shorter([], [Vector3(0, 0, 2.2)], 2.3, 0.0)
+	_gate("PB14", by_edge < 0.33 and half_way > by_edge and half_way < 1.0 and by_ring < 0.4 and GroundCarpet._shorter([[Vector2(10, 5), 0.0, Vector2(6, 4)]], [], 30.0, 5.0) == 1.0
+		and GroundCarpet._shorter([[Vector2(0, 0), 0.0, Vector2(0.8, 0.8)]], [], 1.0, 0.0) == 1.0, "the grass is short by a place and longer by and by; a hill of ants shortens none", "%.2f %.2f %.2f" % [by_edge, half_way, by_ring])
 	_gate("PB0", n > 0, "bodies looked at", str(n))
 	_planted(wp)
 
@@ -265,7 +276,7 @@ static func keeps_nothing(kind: String, keep: Dictionary, lie: Dictionary) -> St
 	if (keep["keep_rects"] as Array).is_empty() or (keep["keep_clear"] as Array).is_empty():
 		return "it tells none"
 	var half := PoiBody.half_of(kind)
-	for q: Vector2 in [Vector2.ZERO, Vector2(half.x, 0) * 0.9, Vector2(-half.x, 0) * 0.9, Vector2(0, half.y) * 0.9, Vector2(0, -half.y) * 0.9, PoiBody.spot_of(kind)]:
+	for q: Vector2 in [Vector2.ZERO, Vector2(half.x, 0) * 0.9, Vector2(-half.x, 0) * 0.9, Vector2(0, half.y) * 0.9, Vector2(0, -half.y) * 0.9, half * 0.98, half * -0.98, half * Vector2(0.98, -0.98), half * Vector2(-0.98, 0.98), PoiBody.spot_of(kind)]:
 		var w: Vector2 = (lie["mid"] as Vector2) + PoiBody.turn(q, float(lie["yaw"]))
 		if not (keep["keep_rects"] as Array).any(func(r: Rect2) -> bool: return r.has_point(w)):
 			return "no rect holds %s" % q
@@ -361,7 +372,9 @@ func _planted(wp: WildPlaces) -> void:
 	var card := card_of(wp, "windmill")
 	var act := not acts_wrong(card, [{"kind": "act:juggle"}], []).is_empty()
 	var unseen := not act_seen("windmill", "help", grow("windmill", 11, LANDS[0]), true)
-	var none := keeps_nothing("windmill", {"keep_rects": [], "keep_clear": []}, {"mid": Vector2.ZERO, "yaw": 0.0}) != ""
+	var wm := PoiBody.half_of("windmill")
+	var none := keeps_nothing("windmill", {"keep_rects": [], "keep_clear": []}, {"mid": Vector2.ZERO, "yaw": 0.0}) != "" \
+		and keeps_nothing("windmill", {"keep_rects": [Rect2(-wm * 2.0, wm * 4.0)], "keep_clear": [Vector3(0, 0, minf(wm.x, wm.y) + 1.0)]}, {"mid": Vector2.ZERO, "yaw": 0.0}) != ""      # its corners open
 	var one := outline("windmill", 11)
 	none = none and int(twins([one, one, one])[0]) == 3
 	_gate("PB10", clean and stone and hung and act and unseen and none, "the same looks catch a stone on the spot, a floor on air, an act of no card, an act nobody sees, a body that keeps no ground, a kind that ignores its seed",
