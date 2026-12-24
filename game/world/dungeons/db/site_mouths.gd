@@ -16,7 +16,7 @@ extends RefCounted
 ## Pure and worker-safe.
 
 const TABLE := "dungeons/mouth_pieces.json"
-const VERSION := 4                     # part of the prefab's key: raise it when a piece's look changes
+const VERSION := 5                     # part of the prefab's key: raise it when a piece's look changes
 const S := 1.0 / 16.0
 const KS := 3                          # so many of a kind, band and tier, in size, plan and wear
 const BANDS := {"den": [1, 1], "hold": [1, 2], "delve": [3, 4], "deep_delve": [5, 6]}
@@ -204,9 +204,14 @@ static func strip(b: Dictionary) -> void:
 		for x in W:
 			if round_cut.has_point(Vector2i(x, z)):
 				# no rug with a cut edge: past what hides the land's cut the piece's own ground frays out into the land's
-				if int(m.kind[z * W + x]) != 0 or hides.has_point(Vector2i(x, z)):
+				if int(m.kind[z * W + x]) != 0:
+					continue
+				# trodden to the soil about the way in: a mat of its own grass would lie on the land's like a rug
+				vol.set_voxel(x, G - 1, z, vol.get_voxel(x, G - 2 - int(VoxelVolume.hash3(x, z, 5) * 1.99), z))
+				if hides.has_point(Vector2i(x, z)):
 					continue
 				var out := maxf(maxf(hides.position.x - x, x - hides.end.x + 1), maxf(hides.position.y - z, z - hides.end.y + 1)) / float(COVER - HIDE)
+				out = maxf(out, 1.0 - float(mini(mini(x, W - 1 - x), mini(z, Dz - 1 - z))) / 14.0)      # nor may it end at the piece's own bounds
 				if VoxelVolume.fbm(x / 5.0, z / 5.0, int(b.size.x) % 97, 2) > out:
 					continue
 			if int(m.kind[z * W + x]) == 0:
