@@ -1,4 +1,4 @@
-# Result 1224_191029_dungeons (part, 3 to come, 22:07 UTC, by GT8)
+# Result 1224_191029_dungeons (final, 22:10 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -12,6 +12,9 @@
 | build_4 | 1 | 741 | 0 | 0 |
 | op_and_lambda_lint | 0 | 181 | 0 | 0 |
 | play_2seeds_1 | 0 | 409 | 0 | 0 |
+| play_2seeds_2 | 0 | 493 | 0 | 0 |
+| play_2seeds_3 | 0 | 503 | 0 | 0 |
+| play_2seeds_4 | 0 | 443 | 0 | 0 |
 | test_barrow_ways_round | 0 | 312 | 0 | 0 |
 | test_site_content | 1 | 331 | 0 | 0 |
 | test_site_dungeon_plan | 0 | 621 | 0 | 0 |
@@ -95,6 +98,21 @@ SUMMARY: 23/24 PASS, 1 FAIL
 **play_2seeds_1** (rc=0, 409 s)
 ```
 SUMMARY: 9/9 PASS, 0 FAIL
+```
+
+**play_2seeds_2** (rc=0, 493 s)
+```
+SUMMARY: 8/8 PASS, 0 FAIL
+```
+
+**play_2seeds_3** (rc=0, 503 s)
+```
+SUMMARY: 8/8 PASS, 0 FAIL
+```
+
+**play_2seeds_4** (rc=0, 443 s)
+```
+SUMMARY: 8/8 PASS, 0 FAIL
 ```
 
 **test_barrow_ways_round** (rc=0, 312 s)
