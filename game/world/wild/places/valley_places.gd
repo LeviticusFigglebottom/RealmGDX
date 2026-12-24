@@ -394,10 +394,11 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 		bodies.sky_of = func(id: String) -> Dictionary: return sky_of_place(lv, plan_row(id))
 	var ses := _session(lv)
 	var home := ses.settlement_culture(ses.active_settlement_id) if ses != null else ""
+	var home_land := LandOf.home(ses) if ses != null else LandOf.MEADOW
 	var vt := WildPlaces.ValleyTerrain.new(w.landscape)
 	bodies.set_rows(plan_list.filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false)) and not _at_mouth(d, p["pos"])),
 		func(x: float, z: float) -> String: return PoiSetpiecePlan._culture(d as RegionDesign, Vector2(x, z), String(d.call(&"biome_at", x, z)), _seed(lv), hash(Vector2i(int(x), int(z)))) if d != null and not BASIN.has_point(Vector2(x, z)) else (home if home != "" else "hearthfolk"),
-		func(x: float, z: float) -> String: return String(d.call(&"biome_at", x, z)) if d != null and not BASIN.has_point(Vector2(x, z)) else _valley_biome(vt.district(x, z)))
+		func(x: float, z: float) -> String: return String(d.call(&"biome_at", x, z)) if d != null and not BASIN.has_point(Vector2(x, z)) else _valley_biome(vt.district(x, z), home_land))
 
 
 const BASIN := Rect2(-256, -256, 512, 512)
@@ -411,8 +412,10 @@ static func _at_mouth(d: Object, at: Vector3) -> bool:
 	return false
 
 
-func _valley_biome(district: String) -> String:
-	return String((wp.valley.get("districts", {}) as Dictionary).get(district, "temperate_meadow"))
+## The land a place of the home basin is dressed for: its district's own where home is the meadow the districts are written for, else
+## home's (a journey that begins in the desert has no meadow shrine).
+func _valley_biome(district: String, home: String) -> String:
+	return String((wp.valley.get("districts", {}) as Dictionary).get(district, home)) if home == LandOf.MEADOW else home
 
 
 ## The ground bodies are laid on: the valley's own inside Belorgard's page, the country's design beyond it.
@@ -725,6 +728,7 @@ func place_beside(lv: Node, pos: Vector3) -> String:
 
 const ACT := "#act:"
 const AT_THING_M := 1.0
+const LandOf := preload("res://world/region/land_of.gd")
 
 
 ## Is `choice` on the card of place `id` as things stand?

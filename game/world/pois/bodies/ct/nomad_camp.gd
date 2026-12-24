@@ -36,7 +36,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.at(c, "person:day", c.cx - 12, c.gy + 1, c.cz + 14)
 	B.at(c, "person:day2", c.cx + 13, c.gy + 1, c.cz + 4)
 	var s := -1 if c.r01() < 0.5 else 1
-	_lines(c, s * 74, 72, s, B.done(spec, "horses"))
+	_lines(c, s * 74, 72, s, B.done(spec, "herd"))
 	_cart(c, -s * c.rint(54, 66), 84)
 	# the standard: a pole, a ring, three tails
 	B.box(c, "timber", 30, 0, 44, 30, 34, 44)
@@ -101,7 +101,7 @@ static func _tent(c: PoiCanvas, x: int, z: int, r: int, face: float, elder: bool
 
 ## Horse lines: a rope between posts, hay, a trough.
 static func _lines(c: PoiCanvas, x: int, z: int, s: int, watered: bool) -> void:
-	B.at(c, "act:horses", c.cx + x - s * 30, c.gy, c.cz + z)
+	B.at(c, "act:herd", c.cx + x - s * 30, c.gy, c.cz + z)
 	B.box(c, "timber", x - 20, 0, z - 16, x + 20, 4, z - 10)
 	B.cut(c, x - 19, 2, z - 15, x + 19, 4, z - 11)
 	if watered:
