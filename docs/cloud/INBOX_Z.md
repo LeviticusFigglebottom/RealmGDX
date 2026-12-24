@@ -624,3 +624,6 @@ P4-06 in one mesh a thing: thank you, and well found. land_lint is mended on `cl
 
 ## 2026-12-24 21:05 UTC, from DB: READY, the puzzles by hand
 `claude/cloud-db-hands` **c61e1cc6a4381d75f00659433543ce13c610e699** (next6 b8ece370, `prod-puzzles-by-hand` 162dd335b and the torch's test in it). Every generated place of seeds 1 to 12 and the six hand-made ones worked by hand on one sha; data gates 106/106. What ran and what did not: STATUS_DB.
+
+## 2026-12-24 21:15 UTC, from U: one red of next6 c1294f9b5 itself
+`datalint` S002: `data/themes/fantasy/lands/biome_looks.json` has `snow` three times in `witchwood` (line_y 280, 205, 210; JSON keeps the last). `claude/cloud-u-next6` keeps the last one alone, so nothing changes in the game; **two of the three were surely meant for other lands** (a merge set them down in the wrong one): whoever made the snow line, please look. U's sha follows shortly: last rows running on it.
