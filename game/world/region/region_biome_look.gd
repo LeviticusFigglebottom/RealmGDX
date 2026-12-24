@@ -416,7 +416,7 @@ const TRODDEN := {F.Mat.VERGE: 0.3, F.Mat.DIRT: 0.5, F.Mat.RUT: 0.75}
 
 func _snow_lies(s: int, x: float, y: float, z: float, pa: Color, trodden := 0.0) -> float:
 	var how := _pc(s, C_SNOW_HOW)
-	var much := lerpf(how.r, how.g, smoothstep(pa.r - pa.g, pa.r + pa.g, y)) - trodden
+	var much := lerpf(how.r, how.g, smoothstep(pa.r - pa.g, pa.r + pa.g, y)) * (1.0 - trodden)
 	return smoothstep(-0.05, 0.05, much * 1.3 - 0.15 - drift_at(x, z))
 
 

@@ -114,7 +114,7 @@ vec3 lk_bed(int s, vec3 p, float band, int cnt, bool layers) {
 	return col * (1.0 + bd.z * 0.26 * (lk_n(vec2((p.x + p.z) * 0.7, p.y * 0.10)) - 0.5));      // weather runs down the face
 }
 
-// How much of its snow feet and wheels wear off a cover: a little on the verge, more on the way, most in the ruts
+// The share of its snow that feet and wheels wear off a cover: a little on the verge, more on the way, most in the ruts
 // (RegionBiomeLook.TRODDEN).
 float lk_trodden(int mat) {
 	return mat == 6 ? 0.3 : (mat == 4 ? 0.5 : (mat == 5 ? 0.75 : 0.0));
@@ -192,7 +192,7 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, float trod
 		float rim = clamp(0.35 * px, 0.004, 0.18);
 		float fray = (lk_n(wp.xz * 1.3) - 0.5) * 0.16 * (1.0 - smoothstep(0.4, 1.2, px)) + (lk_n(wp.xz * 5.0) - 0.5) * 0.08 * (1.0 - smoothstep(0.1, 0.3, px))
 			+ (lk_n(wp.xz * 14.0) - 0.5) * 0.05 * (1.0 - smoothstep(0.035, 0.1, px));
-		float f = smoothstep(-rim, rim, (lk_snow_much(s, wp.y, steep) - trodden) * 1.3 - 0.15 - lk_drift(wp.xz) + fray);
+		float f = smoothstep(-rim, rim, lk_snow_much(s, wp.y, steep) * (1.0 - trodden) * 1.3 - 0.15 - lk_drift(wp.xz) + fray);
 		col = mix(col, lk_pal(s, 145).rgb * (0.94 + 0.02 * float(3 - (ms - mat * 4))), f);
 		white = f;
 	}

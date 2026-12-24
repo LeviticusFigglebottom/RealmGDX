@@ -694,6 +694,15 @@ static func _ring_wet_cell(wet: Array, gone: Array, tops: Array, rows: Array, n:
 				1: fine[k * (F + 1) + F] = Vector3(lerpf(y10, y11, t), -4.0, 0.0)
 				2: fine[F * (F + 1) + k] = Vector3(lerpf(y01, y11, t), -4.0, 0.0)
 				3: fine[k * (F + 1)] = Vector3(lerpf(y00, y01, t), -4.0, 0.0)
+	# A corner that a plain facet touches only slantwise is that facet's as well: told by the sides alone, two crossed cells took
+	# it at two heights, and a white sliver of sky stood open between them.
+	var tall: Array[float] = [y00, y10, y01, y11]
+	for q4 in 4:
+		for r4 in 4:
+			var ci := i + (q4 & 1) - (r4 & 1)
+			var cj := j + (q4 >> 1) - (r4 >> 1)
+			if ci >= 0 and cj >= 0 and ci < n and cj < n and (gone[cj] as PackedByteArray)[ci] == 0 and not (wet[cj] as Dictionary).has(ci):
+				fine[(q4 >> 1) * F * (F + 1) + (q4 & 1) * F] = Vector3(tall[q4], -4.0, 0.0)
 	var own: Color = (tops[j] as PackedColorArray)[i]
 	var c00 := _ring_cover(tops, gone, n, i, j, own)
 	var c10 := _ring_cover(tops, gone, n, i + 1, j, own)

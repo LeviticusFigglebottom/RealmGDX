@@ -71,6 +71,53 @@ func _past_edge(d: RegionDesign, s: String) -> void:
 	_ok(found > 0 and stops == 0, "world %s: what crosses the pages' edge: %d samples of river and road, %d with nothing beyond" % [s, found, stops])
 
 
+## The far ring is one skin: wherever its cells meet, plain ones and the finer ones a river or a road crosses, they stand at one
+## height (a crossed cell that took a corner lower than its neighbour left a white sliver of sky in the gorge's wall).
+## [points where cells meet, of them torn by over 5 cm, the worst, where].
+static func _torn(arrays: Array, inner: float) -> Array:
+	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var at := {}
+	for q in v:
+		if maxf(absf(q.x), absf(q.z)) < inner + 0.1:      # the edge of the open pages has a skirt, whose foot lies lower
+			continue
+		var k := Vector2i(int(round(q.x * 4.0)), int(round(q.z * 4.0)))
+		var e: Vector2 = at.get(k, Vector2(q.y, q.y))
+		at[k] = Vector2(minf(e.x, q.y), maxf(e.y, q.y))
+	var torn := 0
+	var worst := 0.0
+	var where := Vector2i.ZERO
+	for k2: Vector2i in at:
+		var gap: float = (at[k2] as Vector2).y - (at[k2] as Vector2).x
+		torn += 1 if gap > 0.05 else 0
+		if gap > worst:
+			worst = gap
+			where = k2
+	return [at.size(), torn, worst, Vector2(where) * 0.25]
+
+
+func _ring_whole(d: RegionDesign, look: RegionBiomeLook, s: String) -> void:
+	var ow := VoxelOverworld.new()
+	ow.ring_design = d
+	ow.ring_look = look
+	ow.ring_holes.append(d.extent())
+	ow._start_far_rows()
+	var f: Dictionary = ow._far
+	WorkerThreadPool.wait_for_group_task_completion(int(f["grp"]))
+	ow._far = {}
+	var crossed := 0
+	for w: Dictionary in f["wet"]:
+		crossed += w.size()
+	var arrays := VoxelOverworld._far_quads(f["rows"], f["tops"], f["gone"], f["n"], f["cell"], f["half0"], true, f["wet"])
+	var inner := d.extent().end.x
+	var got := _torn(arrays, inner)
+	_ok(crossed > 0 and int(got[1]) == 0, "world %s: the far ring is one skin over %d points, %d of its cells crossed by river or road: torn at %d (worst %.2f m at %s)" % [s, got[0], crossed, got[1], got[2], got[3]])
+	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	v[0].y += 2.0
+	arrays[Mesh.ARRAY_VERTEX] = v
+	_ok(int(_torn(arrays, inner)[1]) > int(got[1]), "planted, one corner of the ring lifted by 2 m: found")
+	ow.free()
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -264,6 +311,7 @@ func _run() -> void:
 		_ok(int(sum[3]) > 0 and float(sum[4]) / maxf(float(sum[3]), 1.0) < 0.01, "world %s: open water lies at its level where no block stands: %d of %d samples are over 0.3 m off (worst %.2f m)" % [s, sum[4], sum[3], sum[5]])
 		print("     world %s: besides these, off their level in a cell at a named falls %d, in a cell at the shore %d; far water past the near in a shore's or falls' cell %d; the worst of the shore cells %.2f m, %s" % [s, sum[6], sum[7], sum[8], sum[9], sum[10]])
 		_past_edge(d, String(s))
+		_ring_whole(d, look, String(s))
 		_ok(planted[0] > 0 and planted[1] == planted[0], "planted, a far page without its water: %d of %d samples are missed" % [planted[1], planted[0]])
 	for es: String in edge_seeds:
 		var de := RegionDesign.new()
