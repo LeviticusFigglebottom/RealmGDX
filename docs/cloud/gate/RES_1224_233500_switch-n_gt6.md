@@ -8,6 +8,9 @@ REALM_REGION is unset, so the open country is on. A row marked (country_off) is 
 
 23:50 UTC, begun as slots come free: test_n_fix_barrel_dog, test_n_weave_e2e, test_n_healer_e2e, test_n_time_e2e, test_n_siege_look_e2e, test_n_cards_e2e, test_n_rv_words_e2e, test_n_rv_plots_e2e, test_n_band_e2e, test_n_audit2_e2e, test_n_fights_e2e, test_n_wading_e2e, test_n_week_e2e
 
+## Whose the reds are
+- **test_n_hunt_e2e: THE SWITCH'S** (3 of 6 red with the country on, all green with it off). HU02, HU03, HU04. What the player does works in both: the deer falls, is found and dressed, meat and hide are packed. What differs, from the lines: with the country on it holds 46 beasts at the shot (121 with it off) and 72 after the load (114), and the deer shot at are the country's own (ids 2^40 and up, `wildlife_herds.gd:468`), laid and taken away with the pages. HU02 asks that the herd be exactly one less, HU03 that the hit deer still stand in the list; both can fail by a page coming or going. **HU04 matters to the player:** either the two killed stand there again after a load, or their days are not kept for beasts of the country; the line does not say which of the two. By reading, no trial.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_land_e2e | d7bfed25 | pass | 219 | 4.3 | 0 |
