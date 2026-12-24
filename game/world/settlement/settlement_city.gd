@@ -973,6 +973,26 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		b.suburbs(suburb, ms, spread)
 	# ---- the streets that serve something are laid; the rest never were
 	if walled:
+		# A road's street runs on to its gate: where the ring stands farther out than the town's own ground, the road between is the town's.
+		for st1: Dictionary in b.streets:
+			if not bool(st1.get("main", false)) or not bool(st1["real"]) or bool(st1.get("passing", false)):
+				continue
+			for a1: Dictionary in arms:
+				if String(a1["id"]) != String(st1.get("road", "")):
+					continue
+				var ap: PackedVector2Array = a1["points"]
+				var have: PackedVector2Array = (st1["points"] as PackedVector2Array).duplicate()
+				var end1 := have[have.size() - 1]
+				var x1 := _crossing(b.wall_poly, ap)
+				if x1.is_empty() or SettlementPlanner.poly_dist(end1, ap) > 1.0 or not Geometry2D.is_point_in_polygon(end1, b.wall_poly):
+					continue
+				var k1 := Build._along(ap, end1) + 2.0
+				var to1 := Build._along(ap, x1[0]) + 3.0
+				while k1 < to1:
+					have.append(SettlementPlanner.poly_at(ap, k1)[0])
+					k1 += 2.0
+				st1["points"] = have
+				break
 		# The traveller arrives inside the gate of the road that brought them, on the main street, clear of the gatehouse.
 		for wg: Dictionary in wall_recs:
 			if bool(wg["gate"]) and String(wg["side"]) == "gate" and not arms.is_empty() and SettlementPlanner.poly_dist(wg["pos"], arms[0]["points"]) < 2.0:
@@ -1421,7 +1441,9 @@ static func build_wall(b: Build, walls: Dictionary, tr: Dictionary, ms: Array, s
 	# The wall stands off every house: where a gate's straight wings would cut one, the whole ring steps out.
 	var poly := PackedVector2Array()
 	# First on the town's side of the roads that pass (keep_side); if no such ring clears the houses, the plain one.
+	var in_way: Array = []
 	for tries: Array in [[0.0, true], [3.0, true], [0.0, false], [3.0, false], [6.0, false], [10.0, false]]:
+		in_way.clear()
 		poly = hull(g, pts, float(wr.get("margin_m", 7.0)) + float(tries[0]))
 		if bool(tries[1]):
 			poly = keep_side(g, poly, pts)
@@ -1434,8 +1456,14 @@ static func build_wall(b: Build, walls: Dictionary, tr: Dictionary, ms: Array, s
 				for fr: Rect2 in foot_of(q2):
 					if rect_seg_dist(fr, ring[i][0], ring[(i + 1) % ring.size()][0]) < 1.9:
 						clear = false
+						if not in_way.has(q2):
+							in_way.append(q2)
 		if clear:
 			break
+	# A gate that water holds where it is lets no ring step out there: the home it would have to cut is not built.
+	for q3: Dictionary in in_way:
+		if String(q3["role"]) == "home":
+			b.buildings.erase(q3)
 	b.wall_poly = poly
 	var out := _ring_of(b, poly, wr, ms, 0.0, 0)
 	if int(walls.get("rings", 1)) > 1:
