@@ -570,3 +570,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 23:47 UTC: **The switch: the crash at the end of test_config_menu_offer repeats, 2 of 2 with the country on, none with REALM_REGION=0.** To mend before the switch: journey_places.gd must wait for its worker when the page or the game goes.
 - 2026-12-24 23:47 UTC: GT3 takes of 1224_234533_motion-ride (f55ae016): test_horse_river_country. Results in RES_1224_234533_motion-ride_gt3.md.
 - 2026-12-24 23:47 UTC: GT3 takes of 1224_234417_worldgen (e3c1bbae): test_no_read_back test_n_home_e2e. Results in RES_1224_234417_worldgen_gt3.md.
+- 2026-12-24 23:49 UTC: GT3 takes of 1224_234836_worldgen (e3c1bbae): test_biome_flora. Results in RES_1224_234836_worldgen_gt3.md.
