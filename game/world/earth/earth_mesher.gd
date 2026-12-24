@@ -295,6 +295,11 @@ static func patch(s: EarthSnap, own: Quads, open: bool) -> Dictionary:
 		var p1: Vector3 = mid + hu - hw
 		var p2: Vector3 = mid + hu + hw
 		var p3: Vector3 = mid - hu + hw
+		if d != 2 and s.t[j * W + i] == 0 and not s.r.is_empty() and s.r[j * W + i] != 0:      # a hole's wall reaches up to the slope beside it, a bare lode lies on it
+			p0 = _to_slope(s, p0, i, y, j, ox, oz)
+			p1 = _to_slope(s, p1, i, y, j, ox, oz)
+			p2 = _to_slope(s, p2, i, y, j, ox, oz)
+			p3 = _to_slope(s, p3, i, y, j, ox, oz)
 		if faces[q + 4] == 0:
 			tris.append_array([p0, p1, p2, p0, p2, p3])
 		var mt: int = s.mat(i, y, j)
@@ -323,6 +328,15 @@ static func patch(s: EarthSnap, own: Quads, open: bool) -> Dictionary:
 	if open:
 		_ground_tris(s, tris, ox, oz)
 	return {"arrays": out.arrays(), "tris": tris, "faces": faces.size() / 5}
+
+
+## A corner of a face of the unaltered column (i, j), whose top lies on the natural slope: nothing of it stands above the
+## slope, and its topmost cell ends at the slope.
+static func _to_slope(s: EarthSnap, p: Vector3, i: int, y: int, j: int, ox: float, oz: float) -> Vector3:
+	var top: float = s.top_at(i, j, clampi(roundi((p.x - ox) / CS) - i, 0, 1), clampi(roundi((p.z - oz) / CS) - j, 0, 1))
+	if p.y > top or (y == s.h[j * EarthSnap.W + i] - 1 and p.y > (float(y) + 0.5) * CS):
+		p.y = top
+	return p
 
 
 ## A plot's triangles by the part of it they lie in: `share` x `share` squares, row by row, by each one's middle.
@@ -398,20 +412,19 @@ static func _ground_tris(s: EarthSnap, tris: PackedVector3Array, ox: float, oz: 
 					var k: int = (j + dj) * W + i + di
 					if s.t[k] != 0:
 						continue
-					var yt: float = float(s.h[k]) * CS
 					var xa: float = x0 + float(di) * CS
 					var za: float = z0 + float(dj) * CS
-					var c0 := Vector3(xa, yt, za)
-					var c1 := Vector3(xa + CS, yt, za)
-					var c2 := Vector3(xa + CS, yt, za + CS)
-					var c3 := Vector3(xa, yt, za + CS)
+					var c0 := Vector3(xa, s.top_at(i + di, j + dj, 0, 0), za)
+					var c1 := Vector3(xa + CS, s.top_at(i + di, j + dj, 1, 0), za)
+					var c2 := Vector3(xa + CS, s.top_at(i + di, j + dj, 1, 1), za + CS)
+					var c3 := Vector3(xa, s.top_at(i + di, j + dj, 0, 1), za + CS)
 					tris.append_array([c0, c1, c2, c0, c2, c3])
 					var dn := Vector3(0.0, -0.5, 0.0)
 					for e: Array in [[c1, c0, -W], [c2, c1, 1], [c3, c2, W], [c0, c3, -1]]:
 						var nk: int = k + int(e[2])
 						var low: Vector3 = dn
 						if s.t[nk] == 0:
-							low.y = minf(dn.y, float(s.h[nk] - s.h[k]) * CS)
+							low.y = minf(dn.y, float(s.h[nk] - s.h[k]) * CS) - (absf(s.top_at(i + di, j + dj, 0, 0) - float(s.h[k]) * CS))
 						var ea: Vector3 = e[0]
 						var eb: Vector3 = e[1]
 						tris.append_array([ea, eb, eb + low, ea, eb + low, ea + low])
@@ -420,6 +433,8 @@ static func _ground_tris(s: EarthSnap, tris: PackedVector3Array, ox: float, oz: 
 ## Height (m) of the node at the low corner of cell (i, j), VoxelTerrainField.node_height.
 static func _node(s: EarthSnap, i: int, j: int) -> float:
 	const W := EarthSnap.W
+	if not s.n.is_empty():
+		return s.n[(j >> 1) * 17 + (i >> 1)]
 	return float(s.h[j * W + i] + s.h[j * W + i - 1] + s.h[(j - 1) * W + i] + s.h[(j - 1) * W + i - 1]) * (CS * 0.25)
 
 
