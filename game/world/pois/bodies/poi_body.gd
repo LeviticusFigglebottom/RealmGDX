@@ -11,7 +11,7 @@ extends RefCounted
 ## place's ground. PoiBodyStand sets it down in the world.
 
 const DIR := "surfacing/bodies/"
-const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr"]
+const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u"]
 const S := PoiCanvas.S
 const FAR := 4                           # a far cell is this many voxels (0.5 m)
 const RELIEF := 17                       # the ground under a body is read at so many points a side
@@ -336,7 +336,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	c.clear_border()
 	c.sweep_floaters(land)
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
-	out.merge({"kind": kind, "state": String(spec["state"]), "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
+	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
 		"sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
 	if scr.has_method(&"parts"):
 		for p0: Dictionary in scr.call(&"parts", spec):
