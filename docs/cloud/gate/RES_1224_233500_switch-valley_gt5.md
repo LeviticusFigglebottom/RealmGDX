@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 23:55 UTC, by GT5; 11 of 18)
+# Result 1224_233500_switch-valley_gt5 (partial, 23:55 UTC, by GT5; 12 of 18)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -15,8 +15,9 @@
 | test_overhaul_p4_valley_world_REGION_0 | PASS | 178 | 5.8 | 0 | 1 |
 | test_we_sickness_journey | **red** (exit 1) | 675 | 4.0 | 0 | 1 |
 | test_bandit_captain_notice | PASS | 73 | 2.5 | 0 | 0 |
+| test_valley_deeds_live | **red** (exit 1) | 286 | 3.8 | 0 | 2 |
 
-Still to come: test_we_sickness_journey_REGION_0, test_valley_deeds_live, test_m4_proof_live_clock, test_valley_spell_deed, test_we_fire_journey, test_valley_spell_granary, test_war_band_journey
+Still to come: test_we_sickness_journey_REGION_0, test_m4_proof_live_clock, test_valley_spell_deed, test_we_fire_journey, test_valley_spell_granary, test_war_band_journey
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
@@ -29,6 +30,13 @@ FAIL SJ9 the falling snow goes through thin clothes, not through warm ones, and 
 FAIL SJ9 dry under a roof the snow does not chill him; a step out into it does  [[29.1295, 29.1295, 0.0]]
 FAIL SJ9 hours in it: told that he is chilled, and hours later the fever  [told in hour -1, sick in hour -1; wears ["legs:mid", "feet:mid", "torso:under", "arms:over", "hands:mid"]; [], [{ "kind": "disease", "text": "Red fever-spots bloom across the wrists (Camp Pox — contagious!).", "tick": 2878980 }, { "kind": "cured", "text": "Silverleaf Draught cleared Camp Pox.", "tick": 2000 }, { "kind": "fatigue", "text": "Heavy sleep debt blurs your sight — find a bed or camp.", "tick": 2882880 }]]
 FAIL SJ9 and it does come to a man who stays out in it  []
+```
+
+### test_valley_deeds_live: failing lines
+```
+CHECK FAIL the granary burns (the Chronicle took the deed) { "granary_burned": false, "granary_condition": 100, "granary_resupplied": false, "bandits_cleared": false, "caravan_raided": false, "caravan_escorted": false, "burn_tick": -1 }
+CHECK FAIL an Arson deed in Belorgard's store, witnesses from the drawn residents -1
+TEST valley_deeds_live FAIL (18 checks, 2 failed)
 ```
 
 ## Notes
