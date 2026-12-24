@@ -292,7 +292,7 @@ static func land_at(spec: Dictionary, x: float, z: float) -> float:
 ##   ground, water (the water's height over the floor, NAN none), back_m, way (local points to the road)
 ##   relief   the ground (land_at)
 ##   sky      the weather that lies on it (PoiSky, docs/cloud/we/places.md)
-static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", culture := "hearthfolk", more := {}) -> Dictionary:
+static func spec_of(kind: String, seed_v: int, biome := "temperate_meadow", culture := "hearthfolk", more := {}) -> Dictionary:      # land: ok, a hand-made spec (tests, the studio); the game names the land
 	var out := {"kind": kind, "seed": seed_v, "biome": biome, "culture": culture, "state": "intact", "gore": "low", "era": "", "cause": "",
 		"wear": VoxelVolume.hash3(seed_v, 71, 5), "marks": {"did": {}}, "facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1},
 		"ground": String(row(kind).get("ground", "level")), "water": NAN, "back_m": 0.0, "way": PackedVector2Array(), "band": -1, "extras": {}, "relief": PackedFloat32Array(), "sky": PoiSky.MILD}

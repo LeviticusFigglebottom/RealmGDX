@@ -59,7 +59,7 @@ func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> 
 		var lie := lie_of(terrain, r)
 		var at: Vector3 = r["pos"]
 		now[id] = {"id": id, "kind": kind, "pos": at, "lie": lie, "seed": seed_of(key, id), "row": r,
-			"biome": String(biome_at.call(at.x, at.z)) if biome_at.is_valid() else "temperate_meadow",
+			"biome": String(biome_at.call(at.x, at.z)) if biome_at.is_valid() else "temperate_meadow",      # land: ok, only where nobody can be asked (a stand set up alone)
 			"culture": String(culture_at.call(at.x, at.z)) if culture_at.is_valid() else "hearthfolk"}
 	for id: String in _up.keys():
 		if not now.has(id) or now[id] != rows.get(id):
