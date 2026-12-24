@@ -46,6 +46,7 @@ static func come_home(host: Node, road: Dictionary) -> Dictionary:
 		res = JourneyPurse.apply_return(session, p_slot, road["purse_out"] as Dictionary)
 		if bool(road.get("taken", false)) and session.get("journey") is Dictionary:
 			(session.get("journey") as Dictionary)[MARK] = {"taken": true}
+		WaysDown.been(session, p_slot, "vault")      # cloud PR: whoever asked him to go and look
 	var gone := int(road.get("minutes", 0))
 	if gone > 0:
 		res["clock"] = FlagonDoor.of(host).pass_time(int(road.get("left_minute", -1)), gone)

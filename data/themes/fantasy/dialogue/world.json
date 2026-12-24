@@ -51,6 +51,13 @@
    "We belong to {place.faction}. Ask me again after the harvest.",
    "Lords fight and we change flags. {place.ruler} is no worse than the others."
   ],
+  "world.rule.wide": [
+   "{place.ruler} rules {place.faction}, five days' ride from here. Taxes come late, and so does help.",
+   "There are {world.realms_said} realms in this country, and room between them for {world.realms_said} more. We're {place.faction}'s, by the map.",
+   "I've never seen {place.ruler}, and I don't know anyone who has. It's a big country.",
+   "You could walk for a week and still be {place.faction}'s guest. You'd not meet a soldier of theirs, either.",
+   "{place.ruler} has more hills than people to count them. What's under the hills, nobody has counted."
+  ],
   "world.rule.crown": [
    "{place.ruler} rules {place.faction}, and it's one of {world.realms_said} realms. They all watch each other.",
    "{place.faction} is our realm. It's big enough to tax us and small enough to lose.",
@@ -150,6 +157,27 @@
     "w": 2
    },
    {
+    "t": "It isn't the wolves here. It's when the dog won't cross the yard, and you remember what's under the yard.",
+    "when": [
+     "world.deep >= 3"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Something came up the well at Candle Farm. They've put a mill wheel on top, and an uncle to sit on that.",
+    "when": [
+     "world.deep >= 3"
+    ],
+    "w": 3
+   },
+   {
+    "t": "When the ground settles at night we say that it's the hill turning over. We say it quite loudly.",
+    "when": [
+     "world.deep >= 3"
+    ],
+    "w": 3
+   },
+   {
     "t": "Wolves in winter, the odd thing in a cellar. You learn to live with it.",
     "when": [
      "world.wild <= 2"
@@ -172,6 +200,66 @@
     "when": [
      "world.wild <= 1"
     ]
+   }
+  ],
+  "world.deep": [
+   "There are old holes under all these hills. Half of us live by going down them, and the other half by selling rope.",
+   "My neighbour goes down. He comes up on the third day, or he doesn't, and either way his wife cooks.",
+   "You'll see people here with one glove. It's the rope. Don't ask which hand they lost the other on.",
+   "Whoever lived here before us built downwards. We've been finding their doors for two hundred years.",
+   "It's four days to the next town that way, and there's nothing in between but grass and doors.",
+   "The first field I ploughed, the horse went in up to the shoulder. There was a stair under it. We plough round it.",
+   "A good find buys a farm. I know of two farms. I know of a lot more ropes than that.",
+   "Never go down behind a man who whistles. That's the whole of what my father taught me about it."
+  ],
+  "world.muster": [
+   "There's a serjeant under a banner, past the training yard, who'll take any sword that has a hand on it.",
+   "They want men for the war. Ten coppers a day. Ask for the serjeant, east of the yard, before he asks for you.",
+   "My sister's boy signed with the serjeant on Monday. He has a hat now. He's very proud of the hat.",
+   "If you've no work and two arms, the serjeant by the training yard has a drum and a book. That's how it starts."
+  ],
+  "world.fell": [
+   {
+    "t": "{world.fell_town} was {world.fell_from}'s once. {world.fell_ago|cap} it was taken, and it's {world.fell_to}'s now. They kept the same mayor and turned his coat.",
+    "when": [
+     "!world.fell_here"
+    ],
+    "w": 3
+   },
+   {
+    "t": "They took {world.fell_town} from {world.fell_from} {world.fell_ago}. My cousin lives there. She has both flags in the one drawer.",
+    "when": [
+     "!world.fell_here"
+    ],
+    "w": 3
+   },
+   {
+    "t": "{world.fell_town} changed hands {world.fell_ago}. {world.fell_to|cap} has it. The baker's never stopped baking, whoever it was.",
+    "when": [
+     "!world.fell_here"
+    ],
+    "w": 3
+   },
+   {
+    "t": "We were {world.fell_from}'s here. {world.fell_ago|cap} we stopped, and now it's {world.fell_to}. The tax is the same. The hats are different.",
+    "when": [
+     "world.fell_here"
+    ],
+    "w": 3
+   },
+   {
+    "t": "This town was taken {world.fell_ago}. {world.fell_to|cap} came in by the south road, and {world.fell_from} went out by the north one.",
+    "when": [
+     "world.fell_here"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Look under the paint on the hall door. You'll find {world.fell_from}'s colours. They were under there {world.fell_ago}, too, before the last lot.",
+    "when": [
+     "world.fell_here"
+    ],
+    "w": 3
    }
   ],
   "world.ways": [
@@ -203,6 +291,20 @@
      "world.guilds >= 3"
     ],
     "w": 3
+   },
+   {
+    "t": "#world.deep#",
+    "when": [
+     "world.deep >= 2"
+    ],
+    "w": 6
+   },
+   {
+    "t": "In this country they don't ask what you do. They ask how far down you've been.",
+    "when": [
+     "world.deep >= 3"
+    ],
+    "w": 4
    },
    {
     "t": "If you've any magic, keep your hands in your pockets. People are frightened of it.",
@@ -277,6 +379,27 @@
      "world.far_a"
     ],
     "w": 3
+   },
+   {
+    "t": "#world.deep#",
+    "when": [
+     "world.deep >= 2"
+    ],
+    "w": 4
+   },
+   {
+    "t": "#world.muster#",
+    "when": [
+     "world.muster"
+    ],
+    "w": 3
+   },
+   {
+    "t": "#world.fell#",
+    "when": [
+     "world.fell_town"
+    ],
+    "w": 3
    }
   ],
   "+town.bark.quiet": [
@@ -340,6 +463,41 @@
     "t": "Any word of the fighting?",
     "when": [
      "world.far_a"
+    ],
+    "w": 4
+   },
+   {
+    "t": "Is that rope yours or his?",
+    "when": [
+     "world.deep >= 3"
+    ],
+    "w": 4
+   },
+   {
+    "t": "He's been down since Tuesday.",
+    "when": [
+     "world.deep >= 3"
+    ],
+    "w": 4
+   },
+   {
+    "t": "Two coppers for a map. Which hill?",
+    "when": [
+     "world.deep >= 3"
+    ],
+    "w": 4
+   },
+   {
+    "t": "Did he come up?",
+    "when": [
+     "world.deep >= 3"
+    ],
+    "w": 4
+   },
+   {
+    "t": "The serjeant's asking again.",
+    "when": [
+     "world.muster"
     ],
     "w": 4
    }
@@ -435,6 +593,41 @@
     "w": 6
    },
    {
+    "t": "You'll be going down, I suppose. They all come here to go down. #world.deep#",
+    "when": [
+     "world.deep >= 3"
+    ],
+    "w": 34
+   },
+   {
+    "t": "Have you brought your own rope? No? #world.deep#",
+    "when": [
+     "world.deep >= 3"
+    ],
+    "w": 34
+   },
+   {
+    "t": "A long road, wasn't it? It's a wide country, and most of it is underneath. #world.deep#",
+    "when": [
+     "world.deep >= 3"
+    ],
+    "w": 34
+   },
+   {
+    "t": "Another stranger with a sword. Good. #world.muster#",
+    "when": [
+     "world.muster"
+    ],
+    "w": 14
+   },
+   {
+    "t": "You'll want to know whose town this is. So do we. #world.fell#",
+    "when": [
+     "world.fell_town"
+    ],
+    "w": 10
+   },
+   {
     "t": "One banner over all of it, and still a war. #world.rule.vast#",
     "when": [
      "world.rule == vast",
@@ -516,6 +709,12 @@
     "t": "#world.rule.feuding#",
     "when": [
      "world.rule == feuding"
+    ]
+   },
+   {
+    "t": "#world.rule.wide#",
+    "when": [
+     "world.rule == wide"
     ]
    },
    {
@@ -669,6 +868,26 @@
    "The plague came {fate.ago}. Wash your hands, and don't stand so close.",
    "We've had plague here. It began {fate.ago}. Look for the shutters that stay closed.",
    "It started with one cough, {fate.ago}. I've been to more funerals than weddings since."
+  ],
+  "fate.taken.near": [
+   "{fate.town} was {fate.old_realm}'s. {fate.realm|cap} took it {fate.ago}, and nobody there has mended the gate since. They say that it saves time.",
+   "They changed the banner over {fate.town} {fate.ago}. It was {fate.old_realm}'s, and it's {fate.realm}'s now. The stones don't mind.",
+   "{fate.realm|cap} marched into {fate.town} {fate.ago}. {fate.old_realm|cap} still sends them a tax bill, and they still don't pay it.",
+   "My mother was married in {fate.town} under {fate.old_realm}. {fate.ago|cap} {fate.realm} came. She says that the bells sound the same."
+  ],
+  "fate.taken.here": [
+   "We were {fate.old_realm}'s people, you know. {fate.realm|cap} took this town {fate.ago}. I held the ladder for one side or the other, I forget which.",
+   "{fate.realm|cap} took us {fate.ago}, from {fate.old_realm}. They were very civil about it, once it was over.",
+   "There was a siege here {fate.ago}. We went to bed {fate.old_realm}'s and got up {fate.realm}'s. Breakfast was late."
+  ],
+  "fate.signed.near": [
+   "{fate.old_realm|cap} signed itself away {fate.ago}, {fate.town} and all. It's {fate.realm} now. One pen did it, and no swords.",
+   "{fate.town} was a capital once. {fate.old_realm|cap}'s. Then {fate.ago} they put a paper before them, and now it's a town of {fate.realm}'s.",
+   "Nobody fought for {fate.town}. {fate.realm|cap} was simply so much bigger, and {fate.ago} they saw the sense of it."
+  ],
+  "fate.signed.here": [
+   "This was {fate.old_realm}'s own seat. {fate.ago|cap} they signed it over to {fate.realm}. There's a line on the floor where the throne stood.",
+   "We gave up without a blow, {fate.ago}. {fate.old_realm|cap} was too small, and {fate.realm} was next door. I'm told that it was wise."
   ]
  }
 }

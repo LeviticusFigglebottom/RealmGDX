@@ -161,6 +161,8 @@ $godotSuites = @(
     @{ Name = "test_first_evening"; Script = "res://tests/pr/test_first_evening.gd" },
     @{ Name = "test_hungry_night"; Script = "res://tests/pr/test_hungry_night.gd" },
     @{ Name = "test_free_cities"; Script = "res://tests/pr/test_free_cities.gd" },
+    @{ Name = "test_wide_country_down"; Script = "res://tests/pr/test_wide_country_down.gd" },
+    @{ Name = "test_any_sword"; Script = "res://tests/pr/test_any_sword.gd" },
     @{ Name = "test_barrow_by_world"; Script = "res://tests/pr/test_barrow_by_world.gd" },
     @{ Name = "test_living_den"; Script = "res://tests/pr/test_living_den.gd" },
     @{ Name = "test_fallen_ruler_told"; Script = "res://tests/pr/test_fallen_ruler_told.gd" },
