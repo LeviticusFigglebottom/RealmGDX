@@ -1,7 +1,7 @@
 extends SceneTree
 ## Cloud SK (SPEC_LEDGER V122): the twenty skills and their trees on the Character page (K), by keys, from New Journey.
 ## Seeded, said here: practice is given to the skill book until the hero has grown a level (days of play), so one focus
-## point is his the way it always comes; blades stand at 30, so one choice is open and nine are to come.
+## point is his the way it always comes; blades stand at 55: the start chose the first tier itself, the second is open, eight are to come.
 ##   TP0  New Journey boots; practice brings a focus point
 ##   TP1  K, Skills: six attributes, twenty skills with level and limit; no old card (0 to 100) is left on the page
 ##   TP2  Blades opened by keys: ten tiers; the open one with two buttons and both perks' words, the next one unfolded,
@@ -91,7 +91,7 @@ func _run() -> void:
 	v.enable_autosave = false
 	var slot := v.local_slot
 	var b := SkillBook.of(v.session)
-	b.seed_slot(slot, {"levels": {"blade": 30}})
+	b.seed_slot(slot, {"levels": {"blade": 55}})
 	var had := int(b.free_points(slot)["focus"])
 	var n := 0
 	while int(b.free_points(slot)["focus"]) <= had and n < 4000:
@@ -115,8 +115,8 @@ func _run() -> void:
 
 	var opened := await _to("Skill_blade")
 	var tiers := page.find_children("Tier_*", "Button", true, false)
-	var pr := b.pair("blade", 1)
-	var nx := b.pair("blade", 2)
+	var pr := b.pair("blade", 2)
+	var nx := b.pair("blade", 3)
 	var far := b.pair("blade", 5)
 	said = _words()
 	_gate("TP2", opened and tiers.size() == 10 and page.find_children("Take_*", "Button", true, false).size() == 2 and _says(b, pr) and _says(b, nx) and not said.contains(b.word("perks", far[0], "doc")),
@@ -128,10 +128,10 @@ func _run() -> void:
 	_gate("TP3", put and int(b.free_points(slot)["focus"]) == free - 1 and b.limit(slot, "blade") == mini(300, lim + 30) and b.limit(slot, "medicine") == other and _words().contains("of a limit of %d" % b.limit(slot, "blade")),
 		"a focus point put on it by keys", "limit %d -> %d; '%s'" % [lim, b.limit(slot, "blade"), page.get_status_message()])
 
-	var took := await _to("Take_1_b")
+	var took := await _to("Take_2_b")
 	var at := root.get_viewport().gui_get_focus_owner()
-	_gate("TP4", took and b.chosen(slot, "blade", 1) == String(pr[1]) and at != null and String(at.name) == "Tier_1" and (at as Button).text.contains(b.word("perks", pr[1])) and page.find_children("Take_*", "Button", true, false).is_empty(),
-		"the open choice is taken by keys", "%s; keys on %s" % [b.chosen(slot, "blade", 1), at])
+	_gate("TP4", took and b.chosen(slot, "blade", 2) == String(pr[1]) and at != null and String(at.name) == "Tier_2" and (at as Button).text.contains(b.word("perks", pr[1])) and page.find_children("Take_*", "Button", true, false).is_empty(),
+		"the open choice is taken by keys", "%s; keys on %s" % [b.chosen(slot, "blade", 2), at])
 
 	var un := await _to("Tier_5")
 	var unfolded := un and _says(b, far)
@@ -146,8 +146,8 @@ func _run() -> void:
 	await _key(&"quick_load")
 	await J.frames(self, 30)
 	b = SkillBook.of(v.session)
-	_gate("TP6", over and med and b.chosen(slot, "blade", 1) == String(pr[1]) and b.limit(slot, "blade") == mini(300, lim + 30), "the overview opens a tree; a save keeps focus and perk",
-		"%s %s %s %d" % [over, med, b.chosen(slot, "blade", 1), b.limit(slot, "blade")])
+	_gate("TP6", over and med and b.chosen(slot, "blade", 2) == String(pr[1]) and b.limit(slot, "blade") == mini(300, lim + 30), "the overview opens a tree; a save keeps focus and perk",
+		"%s %s %s %d" % [over, med, b.chosen(slot, "blade", 2), b.limit(slot, "blade")])
 	await _end(j)
 
 
