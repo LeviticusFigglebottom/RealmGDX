@@ -32,7 +32,7 @@ use 23.5 -7.75 signpost
 note the signpost's words
 shot signpost
 esc
-use -53 0 waystone
+use waystone_wayfarer waystone
 note the waystone while the country is off says why no trip is offered
 shot waystone
 esc

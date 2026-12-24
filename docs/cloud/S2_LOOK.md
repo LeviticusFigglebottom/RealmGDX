@@ -210,7 +210,7 @@ Start: `seed=11 quit_s=285`
 | lessons | use 43.5 17.4 drill | 15 | the drill-master's lessons |
 | drillmaster | at 45 20 43.5 17.4 | 15 | he stands in his ring |
 | signpost | use 23.5 -7.75 signpost | 15 | the signpost's words |
-| waystone | use -53 0 waystone | 15 | the waystone while the country is off says why no trip is offered |
+| waystone | use waystone_wayfarer waystone | 15 | the waystone while the country is off says why no trip is offered |
 
 ### `c3_pages_wide` The same pages at 21:9
 

@@ -836,6 +836,12 @@ func _place(n: String) -> Array:
 			var back := use - Vector3(rec["pos"])
 			var from := Vector3(back.x, 0, back.z).normalized()
 			return [use - from * 1.4, from]
+	var stones := v.find_child(ValleyWaystoneStones.STONES_NODE, true, false) as ValleyWaystoneStones
+	if stones != null and stones.placed.has(n):            # they are laid where the ground is clear, some metres either way
+		var stone: Dictionary = stones.placed[n]
+		var su: Vector3 = stone["use"]
+		var off := su - Vector3(stone["pos"])
+		return [su, Vector3(off.x, 0, off.z).normalized()]
 	for part: String in ["law"]:
 		var pr: Object = ValleyLife.of(v).provider(part)
 		if pr != null and pr.has_method(&"places"):
