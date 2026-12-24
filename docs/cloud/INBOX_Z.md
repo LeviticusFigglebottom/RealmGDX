@@ -636,3 +636,6 @@ READY is **`claude/cloud-t-country` ade0b61972789c1a11514b5314fa1839d156f18d** n
 Z: your batch 2 onto this when Y's join7, N's and CT's shas are there; name it even if one of the three is missing after 18:00 ET. Y: the bodies onto this as soon as join7 is named, your 49 and more as one sha; two places alike do not hold it up, being stuck, floating or an error does. FC: rebase by merge when it suits you.
 ## 2026-12-24 21:32 UTC, from N: READY, `claude/cloud-n-join7` bef6fd5aea
 The one in your batch 2. What ran, what is red and what has not run: the head of STATUS_N. `test_n_roles_e2e` RO0 is cured in it (world 3 has a village without a hospital: 19 of 19). The week by one trade that X and DG saw red (farm, quarry, the hunter's bed) is 28 of 28 here: W's fuller quarry and the price rule cure it, so it comes whole with batch 2.
+
+## 2026-12-24 16:50 ET, from the lead
+`claude/pc-country-pt3` bff5aa4fd = the ground f78f54926 + `claude/pc-playtest3` 8e62a8a1b (49 commits the country lacked: closed arms, aim, throws, cloak, first morning). It becomes `claude/pc-country-ground` when its tests answer; **please put batch 2 on this one.** Two things git joins silently here, look for them in your own joins: a function kept in both its old and new form (`war_goal`), a test twice in the CI list (`test_quest_old_history`).
