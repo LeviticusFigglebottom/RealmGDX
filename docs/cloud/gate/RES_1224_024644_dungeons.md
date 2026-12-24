@@ -1,9 +1,11 @@
-# Result 1224_024644_dungeons (part, 3 to come, 03:05 UTC, by GT8)
+# Result 1224_024644_dungeons (part, 1 to come, 03:08 UTC, by GT8)
 - branch: claude/prod-lord-probe2@f92df76b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | REPAIRED_COPY_test_dungeon_roost | 0 | 112 | 0 | 0 |
+| REPAIRED_COPY_test_lord_roofs | 1 | 387 | 0 | 0 |
+| REPAIRED_COPY_test_roost_beast | 0 | 143 | 0 | 0 |
 | test_dungeon_roost | 0 | 117 | 0 | 0 |
 | test_lord_roofs | 1 | 320 | 40 | 0 |
 | test_roost_beast | 0 | 129 | 0 | 0 |
@@ -11,6 +13,21 @@
 **REPAIRED_COPY_test_dungeon_roost** (rc=0, 112 s)
 ```
 SUMMARY: 20/20 PASS, 0 FAIL
+```
+
+**REPAIRED_COPY_test_lord_roofs** (rc=1, 387 s)
+```
+PASS lines: 556
+  [FAIL] LR2 :: boss_goblin_warchief in warren tier 5: room to raise it in 95
+  [FAIL] LR2 :: boss_rat_king in warren tier 5: room to raise it in 94
+  [FAIL] LR2 :: boss_pillar_troll in cave tier 5: room to raise it in 95
+  [FAIL] LR2 :: boss_hive_queen in insect_hive tier 2: room to raise it in 95
+  [FAIL] LR2 :: boss_hive_queen in insect_hive tier 3: room to raise it in 93
+```
+
+**REPAIRED_COPY_test_roost_beast** (rc=0, 143 s)
+```
+SUMMARY: 24/24 PASS, 0 FAIL
 ```
 
 **test_dungeon_roost** (rc=0, 117 s)
