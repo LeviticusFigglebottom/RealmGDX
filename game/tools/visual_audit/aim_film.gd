@@ -53,6 +53,8 @@ func _shot(nm: String) -> void:
 	var b := _bow()
 	print("AIM %s | arrow off %.1f deg (up %.1f, side %.1f) | body %.0f deg off the lens | limbs %.0f deg from upright | draw %.2f" % [nm, o.x, o.y, o.z, body,
 		rad_to_deg(acos(clampf(absf(b.global_basis.y.normalized().y), 0.0, 1.0))) if b != null else -1.0, a.anim.bow_draw_weight])
+	if DisplayServer.get_name() == "headless":
+		return
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_jpg("%s/%s_g.jpg" % [out, nm], 0.9)
 	vp.get_texture().get_image().save_jpg("%s/%s_s.jpg" % [out, nm], 0.9)

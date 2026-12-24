@@ -12,10 +12,12 @@ const BEND := 0.6                      # what the waist takes of a shot up or do
 const BEND_MAX := deg_to_rad(34.0)
 const NECK := deg_to_rad(82.0)
 
+static var off := false                # a planted fault: the body as it was before (test_shot_as_drawn)
+
 
 static func turn(rig: VoxelRig, aim: Vector3, weapon: Node3D) -> void:
 	var w := clampf(aim.z, 0.0, 1.0)
-	if w <= 0.001 or not rig.is_inside_tree():
+	if w <= 0.001 or off or not rig.is_inside_tree():
 		return
 	var g := rig.global_basis.orthonormalized()
 	var torso: Node3D = rig.bones[&"torso"]
