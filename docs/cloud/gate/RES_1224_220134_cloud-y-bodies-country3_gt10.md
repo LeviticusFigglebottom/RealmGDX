@@ -1,0 +1,10 @@
+# Result 1224_220134_cloud-y-bodies-country3_gt10 (part, 4 to come, by GT10)
+- branch: claude/cloud-y-bodies-country @ a205dee8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+**Taken by GT10, 22:03 UTC: test_nature, test_wild_country_places, test_wild_places_change, test_opening_g32_scene_gate** (test_nature was green on ecd31571).
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+

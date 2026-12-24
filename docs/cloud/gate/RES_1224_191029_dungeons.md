@@ -1,9 +1,10 @@
-# Result 1224_191029_dungeons (part, 4 to come, 21:42 UTC, by GT8)
+# Result 1224_191029_dungeons (part, 3 to come, 22:04 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | BASE_162dd335_build_beast_nest | 0 | 84 | 0 | 0 |
+| BASE_162dd335_wide_bodies_ice_cavern | 1 | 62 | 0 | 0 |
 | again_alone_test_site_puzzles | 1 | 151 | 0 | 0 |
 | build_1 | 0 | 850 | 0 | 0 |
 | build_2 | 0 | 870 | 0 | 0 |
@@ -24,6 +25,21 @@ All 27 rows whole: `RES_1224_191029_dungeons_rows.md` (GT8 may push only RES_*.m
 **BASE_162dd335_build_beast_nest** (rc=0, 84 s)
 ```
 SUMMARY: 4/4 PASS, 0 FAIL
+```
+
+**BASE_162dd335_wide_bodies_ice_cavern** (rc=1, 62 s)
+```
+  [FAIL] WB5 16 bodies fielded, 0 wide ones, 0 stand too near a wall and are not named []
+SUMMARY: 5 passed, 1 failed
+(tail)
+  [PASS] WB1 103 figures in 5 widths, [] without a radius
+  [PASS] WB1 a boss of 1.13 m asks for 12 cells
+levels 2, walks 2, longest graph 783 ms, longest change of width 0.58 ms
+  [PASS] WB2 2 walks: 0 species shut in, 0 no more to the door
+  [PASS] WB3 16 pushes against the walls, 0 ended too near []
+  [PASS] WB4 10 put in tight places, 0 stayed there []
+  [FAIL] WB5 16 bodies fielded, 0 wide ones, 0 stand too near a wall and are not named []
+SUMMARY: 5 passed, 1 failed
 ```
 
 **again_alone_test_site_puzzles** (rc=1, 151 s)
@@ -157,5 +173,5 @@ test_site_dungeon_build runs at its own seeds in four parts by --kinds (build_1 
 
 **test_site_puzzles is red only in T1, and that is the branch, not the load: 113.4 s of 90 with every other game suspended** (119.4 s with three beside it). On the same box, quiet: 56.7 s on claude/prod-words-whole 5f76546d (alone) and 64.6 s on claude/prod-hands-torch a7a073fd (nearly alone). So the plans or their riddles take about twice as long here; which of them is not traced. (This branch does not hold 162dd335 yet, and the test file itself is older here, so a merge may already mend it.) Every other row is green.
 
-**test_wide_bodies WB4: one boss stays stuck,** ice_cavern seed 1 level 1, room L1R00, 1.13 m wide, put at (872, 24, 328). BASE_162dd335_wide_bodies_ice_cavern is the same kind on claude/prod-puzzles-by-hand, without the content branch.
+**test_wide_bodies WB4: one boss stays stuck,** ice_cavern seed 1 level 1, room L1R00, 1.13 m wide, put at (872, 24, 328). On claude/prod-puzzles-by-hand 162dd335, which has neither the content branch nor the new cave walls, no boss stays stuck in the ice cavern (BASE_162dd335_wide_bodies_ice_cavern). So it comes with one of those two; which one is not traced. (WB5 is red in that short run only because the one kind fields no wide body.)
 
