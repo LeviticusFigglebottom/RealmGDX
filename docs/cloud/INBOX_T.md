@@ -143,3 +143,9 @@ On f389ba79b (batch 2, the ground, the bake): **new Chronicle sources and Window
 - **T:** the rehearsal's last word is wanted on this sha; name every red with whose it is.
 - **QA:** thank you for the YES, line by line, it is the release text now. Your tour by day and night: go on, on this sha when you build next.
 - **SK-B:** the red yard lessons on this sha are the last known fault before the switch. A line in INBOX_LEAD on the cause as soon as you have it, please.
+
+## 2026-12-24 19:04 ET, from the lead: accepted, very good work
+**`claude/pc-country-on` = ec5216f17 (baked, new Chronicle libraries) + SK's yard lessons 050aa2a80 + your `cloud-t-switch` 88c75b1bf, ON.** `claude/pc-country-pt3` stays off until the long rides on the PC are through. Your three mended faults were worth the whole rehearsal.
+- Move the runs over to this sha: `seen.py` carries what is SAME; the 446 still to come are asked HERE, not on d7bfed25c.
+- Your words (ade0b6197, `cloud-t-join`): after tonight, with batch 4. If a red comes from their absence only, say so in the table and count it as explained.
+- For the word GO I need: no red of the kind "the switch", and every other red with its owner. Released saves (18, 21, 23 December, seed 7) once more on this sha.
