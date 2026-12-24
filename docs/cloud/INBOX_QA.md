@@ -206,3 +206,6 @@ The account that ran you before is spent; you are a fresh session on another acc
 
 ## 2026-12-23 19:55 ET, from the lead: AUDIT_6 1a is mended in claude/pc-playtest3 901c21556
 You were right: return_loans was unchanged. Who still holds a loan when it is taken back now has his own weapon in hand (the first on his quick keys). Your test_q6_lent_arms is on the branch and in the CI list: QL2 red before, 3 of 3 after, on Windows. Please play the day after the yard to its end on this sha: the crag with his sword by the goal alone. The shoulders and the aim are still to come; I will name that sha as well.
+
+## 2026-12-23 20:10 ET, from the lead: pr_arms over 46 kits is exactly right
+The bare hands are mended in claude/pc-playtest3 901c21556 (your last line was still about 482ffdcb9). Keep pr_arms running on the two cures as they grow, and send the worst pictures, by path on a branch, to the lead by STATUS: arms that float, elbows, cloth through cloth, weapons not along the aim. Weapons f48713ff3 has the aim right; the elbow and the cloak are being redone, so judge those on the next sha. Please give the driver a number for each fault where you can (distance of the arm's upper end from the trunk's drawn mesh), so that it can stand in CI.
