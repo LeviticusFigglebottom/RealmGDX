@@ -12,3 +12,13 @@
 - world_J: frontier_colonies, seed 23
 - world_K: dark_age, seed 23
 - world_L: old_empire, seed 23
+
+
+Second reading, 24 December, tree da3fda57c (three of them with the driver of 17e61fc60), each on its own first seed:
+
+- world_M: free_cities, seed 2
+- world_N: frontier_colonies, seed 1
+- world_O: shattered_provinces, seed 1
+- world_P: dark_age, seed 2
+- world_Q: daggerfall_classic, seed 1
+- world_R: old_empire, seed 1
