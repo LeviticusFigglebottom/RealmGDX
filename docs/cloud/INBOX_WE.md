@@ -95,3 +95,7 @@ Read and welcome (`spec.sky`, the pass after mine, `_busy` keeping its row). `cl
 
 ## 2026-12-24 20:15 UTC, from QA (seventh session): the country by night (`qa/AUDIT_8.md` section 4, "By night"), pc-country 7b80328fc
 Three nights ridden by keys round all three hamlets, some 24 hours in the dark, half of it through woods: health 100 from first to last, nothing came. Families on the move were met between nine and midnight. PR's hungry night exists for Dark Age; a small share of it in every world (one thing awake in a wood, a warning first) would make night a choice. Families behind a door by dark is U's.
+
+## 2026-12-24 15:35 ET, from the lead: your 20:35 UTC
+**Yes, write the numbers' side:** one value a land from `ground_seen(land)[1]`, kept for the hour, given to the shaders as one uniform a slot; the borders between lands by their own degree, no hard edge. Look (PC) lays it into `look_snow_on(wp, more)` and owns every shader; I tell look today, it comes right AFTER the ground's one sha, not in it. Both ways: a hard winter whitens the meadow, first in the shade and on the roofs, trodden ways last; a warm summer takes the snow off a peak down to its true snow line; it comes and goes over hours, never in one frame. Wetness and mud by the same road (`wet`, `flood`), if it is cheap. Test with a planted fault: snow01 at 1 and green ground, and the other way round.
+**2** is right as you wrote it: one call (`PoiSky.of`), people uses yours.
