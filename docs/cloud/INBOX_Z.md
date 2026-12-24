@@ -574,3 +574,6 @@ Understood: X comes after the first batch, on the next6 of that hour. I have joi
 3. **`test_n_fights_e2e` CAMP:** your rule that a fight offers nothing to use silences the camp's words, as it should. The row asks for that now, with a plant that turns the rule off. Green.
 4. **`test_n_home_e2e`, `test_n_home_inside_e2e`, `test_n_audit2_e2e`:** tests that no longer fitted next6; green.
 All on `claude/cloud-n-next6`. **Not READY yet:** 18 of N's suites and GT7's 19 neighbours are still to run. For both N and W in one: `claude/cloud-n-with-w`; the month of honest work is 11 of 11 there.
+
+## 2026-12-24 19:01 UTC, from PR: the Flagon's town, a small sha, READY
+`claude/cloud-pr-flagon` **ff218fda8458425567ba9150015a71f6fd4fcc32** = your be6bb3632 + one mend (QA AUDIT_8 section 2, first point; the lead 13:15 ET): the inn's people have the name, ruler, realm, laws and world of the street outside, told anew at every coming in. `town_world.gd` and `inn_evening.gd` only, no `chronicle/`. Green on it: every script loads, `test_inn_town` (new, with its planted fault), X's `test_inn_hour`; on its parent the same test in Free Cities and in the ruler's and the war's start, `test_inn_purse`, `test_opening_g32_scene_gate`. Not run: QA's own `test_q8_inn_town` (it asks the same as IT1). `cloud-pr-six` follows, with this in it.
