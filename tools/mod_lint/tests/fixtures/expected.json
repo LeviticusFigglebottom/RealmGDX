@@ -5059,6 +5059,11 @@
        "range_m": 3.0,
        "chance": 0.3
       },
+      "trouble": {
+       "range_m": 9.0,
+       "chance": 0.35,
+       "every_s": 7.0
+      },
       "hawker": {
        "range_m": 12.0,
        "chance": 0.25,
@@ -5452,6 +5457,32 @@
        "Up she goes.",
        "One more wall.",
        "Mind your thumbs."
+      ]
+     },
+     "trouble": {
+      "fight": [
+       "Steel! They've drawn steel!",
+       "Someone fetch the watch!",
+       "Stop it! Stop it!",
+       "Get inside. Now.",
+       "Keep back, love.",
+       "Not here! Not here!",
+       "He'll be killed.",
+       "Watch! Watch!",
+       "Don't look. Come away.",
+       "They've gone mad."
+      ],
+      "corpse": [
+       "Gods. Oh gods.",
+       "Is he breathing?",
+       "Someone cover the face.",
+       "Don't let them see this.",
+       "Who was it? Who?",
+       "Fetch the priest.",
+       "This morning he stood here.",
+       "Don't touch anything.",
+       "I can't look.",
+       "Close the eyes, someone."
       ]
      },
      "road": {
@@ -15247,6 +15278,11 @@
        "range_m": 3.0,
        "chance": 0.3
       },
+      "trouble": {
+       "range_m": 9.0,
+       "chance": 0.35,
+       "every_s": 7.0
+      },
       "hawker": {
        "range_m": 12.0,
        "chance": 0.25,
@@ -15640,6 +15676,32 @@
        "Up she goes.",
        "One more wall.",
        "Mind your thumbs."
+      ]
+     },
+     "trouble": {
+      "fight": [
+       "Steel! They've drawn steel!",
+       "Someone fetch the watch!",
+       "Stop it! Stop it!",
+       "Get inside. Now.",
+       "Keep back, love.",
+       "Not here! Not here!",
+       "He'll be killed.",
+       "Watch! Watch!",
+       "Don't look. Come away.",
+       "They've gone mad."
+      ],
+      "corpse": [
+       "Gods. Oh gods.",
+       "Is he breathing?",
+       "Someone cover the face.",
+       "Don't let them see this.",
+       "Who was it? Who?",
+       "Fetch the priest.",
+       "This morning he stood here.",
+       "Don't touch anything.",
+       "I can't look.",
+       "Close the eyes, someone."
       ]
      },
      "road": {

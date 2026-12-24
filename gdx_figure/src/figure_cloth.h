@@ -24,6 +24,7 @@ private:
 	float at_a[PANELS] = {}, at_b[PANELS] = {}, v_a[PANELS] = {}, v_b[PANELS] = {};
 	Transform3D out[PANELS * 2];
 	Vector3 on(int panel, int level) const;
+	Vector3 up = Vector3(0, 1, 0); // the world's, in the hips' space: who kneels bent forward has the ground pull from elsewhere
 	float kneels(const PackedVector3Array &legs, Vector3 &back) const;
 	void need(const PackedVector3Array &legs, float *a, float *b) const;
 	static const int SPOTS = 20;

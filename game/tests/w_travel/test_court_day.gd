@@ -14,6 +14,7 @@ extends "res://tests/w_travel/test_w_court_live.gd"
 ##   D9  at the end nobody is held, nobody is staged
 ##   godot --headless --path game --script res://tests/w_travel/test_court_day.gd
 
+const InStocksTest := preload("res://ai/tests/test_in_stocks.gd")
 const DT := 0.1
 var _stride := 0.0
 var _who := ""
@@ -208,7 +209,7 @@ func _with_a_seat(v: LivingValley) -> void:
 	var one: ValleyResidents.Agent = day._agent(day._one("accused"))
 	var drawn := await _drawn(day.residents(), one)
 	_gate("D2", drawn and one.anim.sit == day._as.stand(one.staged_as).sit, "drawn, the accused takes the pose of the place", "%s as %s" % [one.key, one.staged_as])
-	var guard: ValleyResidents.Agent = day._agent(day._one("guard"))
+	var guard: ValleyResidents.Agent = day._agent(day._ids("guards")[0])
 	drawn = await _drawn(day.residents(), guard)
 	var leans := _lean(guard)
 	if guard.rig != null:
@@ -333,6 +334,12 @@ func _with_a_seat(v: LivingValley) -> void:
 	vt.close()
 	_gate("D6", led and Vector2(orin.pos.x - sp.x, orin.pos.z - sp.z).length() < 1.2 and String(ins.get("name", "")).contains("Orin") and ct._prisoner == null and talk,
 		"their own body was led to the stocks and is there, and can be spoken to", "led %s, %s, talk %s" % [led, orin.pos, talk])
+	var stocks: Dictionary = ValleyLordPlaces.find_lord(v).placed["stocks"]
+	var in_it := await _drawn(r, orin)
+	var in_holes: Dictionary = InStocksTest.measure(orin.rig) if in_it else {}
+	var looks: Vector3 = ((stocks["use"] as Vector3) - (stocks["pos"] as Vector3)).normalized()
+	_gate("D6", in_it and in_holes.neck < 0.045 and in_holes.wrist_r < 0.035 and in_holes.wrist_l < 0.035 and orin.bare and Vector3(sin(orin.yaw), 0.0, cos(orin.yaw)).dot(looks) > 0.95,
+		"drawn, neck and wrists are in the holes, the hat is off, and they look at who comes to look", str(in_holes))
 	var ab := ct.absences()
 	var post := ValleyLordWorks.find(v)._post_of("orin_forge")
 	var asked := post == Vector2.INF or ValleyLordWorks.find(v).interact_candidates(Vector3(post.x, 0.0, post.y)).any(func(x: Dictionary) -> bool: return String(x["ref"]) == "away:orin_forge")

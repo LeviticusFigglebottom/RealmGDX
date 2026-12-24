@@ -687,27 +687,22 @@ func refresh_visuals() -> void:
 	_prisoner.set_meta(&"accused", int(st["accused"]))
 	_prisoner.set_meta(&"person_name", String(st.get("name", "")))
 	add_child(_prisoner)
-	# Kneeling behind the board, on its z+ side, facing out over it.
-	_prisoner.global_position = (spot as Vector3) + Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, 0.38)
-	_prisoner.rotation.y = yaw + PI
+	_prisoner.global_position = InStocks.place(spot)
+	_prisoner.rotation.y = yaw
 	if DisplayServer.get_name() != "headless":
 		var ws := _session().world_seed
 		var look: NpcLook = NpcAssembler.look_for({person_seed = ws * 389 + int(st["accused"]), lineage_seed = ws * 7 + int(st["accused"]),
-			culture = &"hearthfolk", role = &"commoner", wealth = &"poor", age_band = &"adult"},
+			culture = &"hearthfolk", role = &"commoner", wealth = &"poor", age_band = &"adult", bare_head = true},
 			{culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "off"})
 		var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(look), RigBake.material(), null)
 		rig.name = "Rig"
 		_prisoner.add_child(rig)
-		# On his knees behind the board, neck and wrists through its holes.
 		var anim := RigAnimator.new(ResourceLoader.load("res://rig/styles/default.tres") as RigStyle)
 		anim.on_floor = true
 		var pose: Dictionary = anim.evaluate(0.016)
-		ResidentPoses.apply(pose, &"kneel", 0.0, rig.leg_drop_m)
-		for sd: String in ["r", "l"]:
-			pose[StringName("upper_arm_" + sd)] = Vector3(deg_to_rad(-84.0), 0.0, 0.0)
-			pose[StringName("lower_arm_" + sd)] = Vector3(deg_to_rad(-6.0), 0.0, 0.0)
-		pose[&"head"] = Vector3(deg_to_rad(18.0), 0.0, 0.0)
+		InStocks.pose(pose, rig, 0.0)
 		rig.set_pose(pose)
+		InStocks.arms(rig, 0.0)
 
 
 ## Who is in the stocks now: {name, accused, until, pos} or {}.

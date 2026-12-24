@@ -245,6 +245,8 @@ static func look_for(person: Dictionary, ctx: Dictionary = {}) -> NpcLook:
 	var named := NamedFaces.of(String(person.get("named", "")))
 	if not named.is_empty():
 		look.face[&"sculpt"] = named
+	if person.get("bare_head", false):
+		look.face[&"sculpt"] = (look.face.get(&"sculpt", {}) as Dictionary).merged({"hat": ""}, true)
 
 	# 7. Store clean introspection/posture metadata in recipe.
 	look.recipe = {

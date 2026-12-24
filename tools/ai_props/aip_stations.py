@@ -693,21 +693,24 @@ def tax_notice():
 def stocks():
     """W lord play, the court: the town's stocks on the green: a plank stand on a trodden patch, two stout posts
     with a cap rail, and the hinged board (two halves, three holes for the neck and the wrists, an iron hasp)
-    at kneeling height; a bucket of rotten fruit by the post. Lies along x; the prisoner kneels on the z+ side."""
+    at kneeling height; a bucket of rotten fruit before the post, for the passers-by. Lies along x; the prisoner
+    kneels on the z- side and looks out over +z, where one stands who comes to look. game/ai/in_stocks.gd has the
+    holes' places: change them together (test_in_stocks)."""
     s = _station()
-    for (a, b, d) in disc_cells(9.0):
+    for (a, b, d) in disc_cells(12.0):
         s.put(a, 0, b, "mud")
-    s.box(-11, 1, -3, 11, 1, 10, "wood_d")                                 # the stand
-    for x in (-9, 8):                                                      # the posts and their cap rail
+    for z in range(-17, 4):                                                # the stand, a kneeling man deep, of planks
+        s.box(-14, 1, z, 14, 1, z, "wood" if (z // 3) % 2 else "wood_d")
+    for x in (-13, 11):                                                     # the posts and their cap rail
         s.box(x, 2, -1, x + 1, 22, 1, "wood_d")
-    s.box(-10, 23, -1, 10, 24, 1, "wood")
-    s.box(-8, 10, 0, 7, 12, 0, "wood")                                     # the board, lower half
-    s.box(-8, 13, 0, 7, 15, 0, "wood_l")                                   # upper half
-    for (x0, x1) in ((-6, -5), (-1, 0), (4, 5)):                           # wrist, neck, wrist
-        s.box(x0, 12, 0, x1, 13, 0, None)
-    s.box(7, 12, 1, 7, 14, 1, "iron")                                      # the hasp
-    s.box(10, 2, 6, 13, 5, 9, "wood")                                      # the bucket
-    s.box(11, 6, 7, 12, 6, 8, "wine")
+    s.box(-14, 23, -1, 13, 24, 1, "wood")
+    s.box(-11, 9, 0, 10, 13, 0, "wood")                                      # the board, lower half
+    s.box(-11, 14, 0, 10, 18, 0, "wood_l")                                   # upper half
+    for (x0, y0, x1, y1) in ((-9, 12, -7, 14), (-2, 12, 1, 15), (6, 12, 8, 14)):      # wrist, neck, wrist
+        s.box(x0, y0, 0, x1, y1, 0, None)
+    s.box(10, 13, 1, 10, 15, 1, "iron")                                      # the hasp
+    s.box(11, 1, 4, 14, 4, 7, "wood")                                        # the bucket
+    s.box(12, 5, 5, 13, 5, 6, "wine")
     s.markers = {"use": (0, 0, 16)}
     return s
 

@@ -225,6 +225,7 @@ $godotSuites = @(
     @{ Name = "test_arrival_truth"; Script = "res://tests/w_travel/test_arrival_truth.gd" },
     @{ Name = "test_w_lord_live"; Script = "res://tests/w_travel/test_w_lord_live.gd" },
     @{ Name = "test_w_court_live"; Script = "res://tests/w_travel/test_w_court_live.gd" },
+    @{ Name = "test_in_stocks"; Script = "res://ai/tests/test_in_stocks.gd" },
     @{ Name = "test_court_day"; Script = "res://tests/w_travel/test_court_day.gd" },
     @{ Name = "test_court_day_keys"; Script = "res://tests/w_travel/test_court_day_keys.gd" },
     # Audit 1 item 5 (cloud W): the merchant's trade, played from New Journey by button, key and card clicks.

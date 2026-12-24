@@ -128,7 +128,8 @@ func _day(v: LivingValley) -> void:
 	var lp := ValleyLordPlaces.find_lord(v)
 	var sp: Vector3 = lp.placed["stocks"]["pos"]
 	var to: Vector3 = ((lp.placed["stocks"]["use"] as Vector3) - sp) * Vector3(1.0, 0.0, 1.0)
-	await _shot(v, "in the stocks", sp + to.normalized() * 2.6 + to.normalized().cross(Vector3.UP) * 1.6 + Vector3(0, 1.5, 0), sp + Vector3(0, 0.7, 0))
+	await _shot(v, "in the stocks, from the front", sp + to.normalized() * 2.8 + Vector3(0, 1.45, 0), sp + Vector3(0, 0.75, 0))
+	await _shot(v, "in the stocks, aslant", sp + to.normalized() * 2.6 + to.normalized().cross(Vector3.UP) * 1.6 + Vector3(0, 1.5, 0), sp + Vector3(0, 0.7, 0))
 	await _shot(v, "from behind", sp - to.normalized() * 2.4 + to.normalized().cross(Vector3.UP) * 1.4 + Vector3(0, 1.4, 0), sp + Vector3(0, 0.6, 0))
 	await _stand(v, lp.placed["stocks"]["use"], sp)
 	await _press_action(&"interact")

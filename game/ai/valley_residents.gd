@@ -100,6 +100,7 @@ class Agent extends RefCounted:
 	var hidden_as_duelist := false
 	## Called away from their day (a court: ValleyCourtDay, who holds them in external_hold): no plan, no passing word.
 	var summoned := false
+	var bare := false              # how the body was built: without its hat (no brim goes behind the board of the stocks)
 	var kept: StringName = &""     # &"stocks", &"gaol": there until the sentence has run (ValleyCourtDay), one may talk with them
 	var staged: Assembly = null   # where something is decided: their hands, eyes and seat are its
 	var staged_as := ""           # ... under this name (Assembly.seats)
@@ -598,7 +599,7 @@ func tick(dt: float, players: Array = []) -> void:
 		if not visuals:
 			continue
 		var want_draw := a.tier != TIER_C and (a.phase == PH_WALK or a.phase == PH_AT) and not a.hidden_as_duelist
-		if want_draw and a.rig == null:
+		if want_draw and (a.rig == null or a.bare != (a.kept == &"stocks")):
 			var tb := Time.get_ticks_usec()
 			_build_rig(a)
 			if a.rig != null:
@@ -976,7 +977,7 @@ func _assign_tiers(pts: Array) -> void:
 # ------------------------------------------------------------------ bodies
 
 func _rig_id(a: Agent) -> String:
-	return "resident:" + a.key
+	return "resident:" + a.key + (":bare" if a.kept == &"stocks" else "")
 
 
 func _look_person(a: Agent) -> Dictionary:
@@ -990,6 +991,7 @@ func _look_person(a: Agent) -> Dictionary:
 		wealth = StringName(String(lk.get("wealth", "common"))),
 		sex = StringName(String(lk.get("sex", "m"))),
 		age_band = StringName(String(lk.get("age_band", "adult"))),
+		bare_head = a.kept == &"stocks",
 	}
 
 
@@ -1018,6 +1020,12 @@ func _build_rig(a: Agent) -> void:
 	var rig := got["rig"] as CrowdRig
 	if rig == null:
 		return
+	if a.rig != null:                       # dressed anew: the old body goes in the frame the new one comes
+		rig._here = a.rig._here
+		a.rig.name = "Old"
+		a.rig.queue_free()
+		a.lantern_light = null
+	a.bare = a.kept == &"stocks"
 	a.look = got["look"] as NpcLook
 	rig.name = "Resident_" + a.key
 	rig.set_meta(&"resident_key", a.key)
@@ -1103,7 +1111,7 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	if a.staged != null:
 		kind = &"guard_talk" if a.held_r == &"spear" else &""      # upright: hanging in the hand it lay level through the crowd
 	elif a.kept != &"":
-		kind = &"stocks" if a.kept == &"stocks" else &""
+		kind = &""
 	elif a.phase == PH_WALK:
 		kind = &""
 		if a.held_r == &"spear":
@@ -1132,8 +1140,13 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	if a.staged == null:
 		_head_look(a, pose, pdt, pts)
 	Greetings.lay(pose, a.rig, a.look, pdt, a.pos, a.yaw, a.held_r == &"", a.held_l == &"", sitting)
+	var locked := a.kept == &"stocks"
+	if locked:
+		InStocks.pose(pose, a.rig, a.t)
 	a.rig.glide(a.pose_wait + dt if a.pose_wait > 0.0 and not a.rig.overlooked else 0.0)
 	a.rig.set_pose(pose)
+	if locked:
+		InStocks.arms(a.rig, a.t)
 	a.draws += 1
 
 

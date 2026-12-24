@@ -60,8 +60,8 @@ float FigureCloth::kneels(const PackedVector3Array &legs, Vector3 &back) const {
 	back = Vector3();
 	for (int l = 0; l < 2; l++) {
 		const Vector3 th = legs[l * 3 + 1] - legs[l * 3], sh = legs[l * 3 + 2] - legs[l * 3 + 1];
-		const float up = std::atan2(std::sqrt(th.x * th.x + th.z * th.z), -th.y), flat = std::atan2(std::sqrt(sh.x * sh.x + sh.z * sh.z), -sh.y);
-		lies = std::min(lies, clampf((flat - 0.85f) / 0.25f, 0.0f, 1.0f) * clampf((0.8f - up) / 0.3f, 0.0f, 1.0f));
+		const float high = std::atan2(th.cross(up).length(), -th.dot(up)), flat = std::atan2(sh.cross(up).length(), -sh.dot(up));
+		lies = std::min(lies, clampf((flat - 0.85f) / 0.25f, 0.0f, 1.0f) * clampf((0.8f - high) / 0.3f, 0.0f, 1.0f));
 		back += Vector3(sh.x, 0.0f, sh.z);
 	}
 	if (back.length() < 0.05f) {
@@ -290,11 +290,15 @@ bool FigureCloth::step(const RID &skeleton, int first, const Transform3D &hips, 
 	}
 	lifted = clampf((lifted - 0.95f) / 0.35f, 0.0f, 1.0f);
 	Vector3 back;
+	up = hips.basis.orthonormalized().xform_inv(Vector3(0, 1, 0));
 	const float lies = kneels(legs, back);
-	float a[PANELS] = {}, b[PANELS] = {}, flat[PANELS];
+	const float bent = std::atan2(up.dot(back), up.y) * lies; // how far they bow forward from the hips
+	float a[PANELS] = {}, b[PANELS] = {}, flat[PANELS], slope[PANELS], long_[PANELS], behind_[PANELS] = {};
 	for (int i = 0; i < PANELS; i++) { // behind who kneels the lower half lies down flat: cut aslant it would stand up past level
 		const Vector3 cut = on(i, 2) - on(i, 1);
 		flat[i] = 1.9f + (1.5f - std::max(std::atan2(std::sqrt(cut.x * cut.x + cut.z * cut.z), ring - hem), 0.0f) - 1.9f) * lies;
+		slope[i] = std::max(std::atan2(std::sqrt(cut.x * cut.x + cut.z * cut.z), ring - hem), 0.0f);
+		long_[i] = cut.length();
 	}
 	if (lifted > 0.0f) {
 		need(legs, a, b);
@@ -305,14 +309,23 @@ bool FigureCloth::step(const RID &skeleton, int first, const Transform3D &hips, 
 	}
 	// Who kneels: the cloth behind falls down to the shins and lies along them. It is longer than that fall: what is over
 	// lies in folds (`fall` below); swung out until it cleared them it stood off behind like a fin.
-	const float drop = std::max(waist - std::max(std::max(legs[1].y, legs[4].y), std::max(legs[2].y, legs[5].y)) - shin * 1.1f - 0.06f * lies, 0.05f); // (and over the heels, which stand higher than the calves)
+	const float calves = std::max(std::max(legs[1].dot(up), legs[4].dot(up)), std::max(legs[2].dot(up), legs[5].dot(up))) + shin * 1.1f + 0.06f * lies;
+	const float drop = std::max(waist * up.y + cz * up.z - calves, 0.05f); // (and over the heels, which stand higher than the calves)
 	if (lies > 0.0f) {
 		const float over = 0.3f;
 		for (int i = 0; i < PANELS; i++) {
 			const float t = (float)i * 6.2831853f / (float)PANELS;
 			const float w = clampf((back.x * std::sin(t) + back.z * std::cos(t)) * 1.5f, 0.0f, 1.0f) * lies;
-			a[i] += (over - a[i]) * w;
+			const Vector3 d(std::sin(t), 0.0f, std::cos(t)), axis(d.z, 0.0f, -d.x);
+			const float lean = bent * std::max(d.dot(back), 0.0f);
+			const float a1 = std::max(over - lean, -0.05f);
+			// A hem that does not come down to the shins hangs from its bend, as far out as it has to: it stood off like a tail.
+			const float gap = (on(i, 0) + (on(i, 1) - on(i, 0)).rotated(axis, -a1)).dot(up) - calves;
+			const float out_ = std::min(std::acos(clampf(gap / std::max(long_[i], 0.02f), 0.0f, 1.0f)), 1.5f);
+			flat[i] += (std::max(out_ - lean - slope[i], -0.5f) - flat[i]) * w;
+			a[i] += (a1 - a[i]) * w;
 			b[i] += (flat[i] - b[i]) * w;
+			behind_[i] = w;
 		}
 	}
 	float open = 0.0f;
@@ -328,10 +341,12 @@ bool FigureCloth::step(const RID &skeleton, int first, const Transform3D &hips, 
 		const float side = -0.55f * open * std::fabs(std::sin(t));
 		const float cut_b = std::atan2((on(i, 2) - on(i, 1)).dot(d), ring - hem);
 		to_a[i] = std::max(a[i], push * 0.15f + side);
+		to_a[i] += (std::min(a[i], to_a[i]) - to_a[i]) * behind_[i];
 		// what hangs from a knee hangs straight down, it does not stand out as it was cut
 		const float plumb = -std::min(std::max(at_a[i], 0.0f) * 0.9f, std::max(cut_b, 0.0f) + 0.04f)
 				* std::max(clampf(1.0f + 0.65f * d.z * at_heels, 0.0f, 1.0f), lifted); // (a heel holds a long hem, not the bend: hung plumb there it left a bustle)
 		to_b[i] = std::max(b[i], push * 0.3f + side * 0.6f + (a[i] > 0.5f ? 0.0f : plumb));
+		to_b[i] += (std::min(b[i], to_b[i]) - to_b[i]) * behind_[i];
 		was_a[i] = at_a[i];
 		was_b[i] = at_b[i];
 		if (dt <= 0.0f) {
@@ -400,7 +415,7 @@ bool FigureCloth::step(const RID &skeleton, int first, const Transform3D &hips, 
 			const Basis yaw(Vector3(0, 1, 0), std::atan2(d.z * back.x - d.x * back.z, d.dot(back)) * 0.75f * behind);
 			ba = yaw * ba;
 			bb = yaw * bb;
-			const float falls = -ba.xform(k - w).y;
+			const float falls = -ba.xform(k - w).dot(up);
 			if (falls > drop && falls > 0.05f) {
 				ba = ba * Basis::from_scale(Vector3(1.0f, 1.0f + (drop / falls - 1.0f) * behind, 1.0f));
 			}

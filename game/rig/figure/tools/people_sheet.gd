@@ -15,6 +15,7 @@ extends "res://rig/figure/tools/trade_sheet.gd"
 ##   twenty    twenty villagers of common means side by side, by trade (who=<people>)
 ##   crowd     a market crowd of one people after another (who=hearthfolk,wellfolk), from 10 m and from among them
 ##   shawl     a clanfolk miner in a shawl over rolled sleeves (test_cover's stranger 1003), arms down and wound up to strike
+##   stocks    six people of every build in the town's stocks, from before, aslant, the side and behind
 ##   walk      cloaks, hair, skirts and scarves in a walk and a turn, eight moments
 
 const FACE := Vector2i(300, 330)
@@ -51,6 +52,7 @@ func _run() -> void:
 			"gait": await _gait(stage, cam)
 			"meet": await _meet(stage, cam)
 			"backs": await _backs(stage, cam)
+			"stocks": await _stocks(stage, cam)
 			"rise": await _rise(stage, cam)
 			"crowd": await _crowd(stage, cam)
 			"walk": await _walk(stage, cam)
@@ -634,6 +636,31 @@ func _backs(stage: Node3D, cam: Camera3D) -> void:
 			cells.back()[0].resize(w / 2, im.get_height() / 2, Image.INTERPOLATE_LANCZOS)
 		rig.queue_free()
 	await _grid("backs", cells, 8)
+
+
+func _stocks(stage: Node3D, cam: Camera3D) -> void:
+	cam.fov = 26.0
+	var prop := AiVoxelModels.make("stocks")
+	stage.add_child(prop)
+	var cells: Array = []
+	for i in 6:
+		var rig := _person({person_seed = 4100 + i * 173, lineage_seed = 7 + i, culture = &"hearthfolk", sex = [&"m", &"f"][i % 2], age_band = [&"adult", &"adult", &"old"][i % 3], bare_head = i != 5})
+		stage.add_child(rig)
+		await _near(rig)
+		rig.position = InStocks.place(Vector3.ZERO)
+		for from: Vector3 in [Vector3(0.0, 1.5, 3.6), Vector3(2.4, 1.6, 2.6), Vector3(3.2, 1.3, -1.7), Vector3(-1.6, 1.9, -3.0)]:
+			for k in 20:
+				_stand(rig, 0.0, 0.0, &"", func(p: Dictionary) -> void: InStocks.pose(p, rig, 0.0))
+				InStocks.arms(rig, 0.0)
+				await process_frame
+			cam.look_at_from_position(from, Vector3(0, 0.75, -0.1))
+			var im: Image = await _shot()
+			var w := im.get_height()
+			cells.append([im.get_region(Rect2i((im.get_width() - w) / 2, 0, w, w)), "%d %s" % [i, "with a hat" if i == 5 else ""]])
+			cells.back()[0].resize(640, 640, Image.INTERPOLATE_LANCZOS)
+		rig.queue_free()
+	prop.queue_free()
+	await _grid("stocks", cells, 4)
 
 
 func _walk(stage: Node3D, cam: Camera3D) -> void:

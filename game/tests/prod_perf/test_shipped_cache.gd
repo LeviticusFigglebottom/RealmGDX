@@ -184,6 +184,7 @@ func _house_gate(files: Dictionary) -> void:
 		"mark %s, the scripts say %s, %d houses, %d of other builders%s" % [RoomMarkT.HOUSES, now, houses.size(), old.size(),
 			"" if now == RoomMarkT.HOUSES and old.is_empty() else "; STALE, rebake with tools/ci/shipped_cache_check.sh --write"])
 	var st: Dictionary = houses.values()[0] if not houses.is_empty() else {"id": "h", "kind": "structure", "type": "tavern", "seed": 1}
+	DirAccess.make_dir_recursive_absolute(JobT.CACHE_DIR)          # as VoxelCraftJob.start() does; _grow() by itself keeps nothing without it
 	var hits := {}
 	var kept: Array[String] = []
 	var real: Dictionary = RoomMarkT._found.duplicate()

@@ -341,7 +341,7 @@ func _custody() -> void:
 			a.kept = want[id]
 			_kept[id] = a
 		var spot := _lock_up(a.kept)
-		a.pos = residents().places.ground(Vector2(spot.x, spot.z))
+		a.pos = Vector3(spot.x, spot.y, spot.z) if a.kept == &"stocks" else residents().places.ground(Vector2(spot.x, spot.z))
 		if not residents().external_hold.has(a.eid):       # (nobody talks with them now)
 			a.yaw = spot.w
 		a.phase = ValleyResidents.PH_INDOORS if a.kept == &"gaol" and (hour >= 21 or hour < 6) else ValleyResidents.PH_AT
@@ -362,8 +362,8 @@ func _lock_up(kind: StringName) -> Vector4:
 	var lp := ValleyLordPlaces.find_lord(host)
 	if kind == &"stocks" and lp != null and lp.placed.has("stocks"):
 		var yaw := float(lp.placed["stocks"]["yaw"])
-		var p: Vector3 = (lp.placed["stocks"]["pos"] as Vector3) + Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, 0.38)
-		return Vector4(p.x, p.y, p.z, yaw + PI)
+		var p := InStocks.place(lp.placed["stocks"]["pos"])
+		return Vector4(p.x, p.y, p.z, yaw)
 	var post := residents().places.anchor("crossroads", "watch_post", 0)
 	return Vector4(post.x + 1.3, 0.0, post.y + 0.5, 0.0)
 
@@ -795,7 +795,8 @@ func _goes(id: int) -> void:
 	a.phase = ValleyResidents.PH_WALK
 	var spot := _lock_up(&"stocks" if String(_st["verdict"]) == "stocks" else &"gaol")
 	var n := _ids("guards").find(id)
-	_send(id, Vector2(spot.x, spot.z) + (Vector2(0.9 if n == 0 else -0.9, 0.5) if n >= 0 else Vector2.ZERO))
+	var by := Vector3(1.4 if n == 0 else -1.4, 0.0, 0.5).rotated(Vector3.UP, spot.w)      # the watch on either side of the posts
+	_send(id, Vector2(spot.x, spot.z) + (Vector2(by.x, by.z) if n >= 0 else Vector2.ZERO))
 
 
 func _go_home(dt: float) -> void:
