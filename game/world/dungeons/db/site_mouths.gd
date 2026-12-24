@@ -16,11 +16,12 @@ extends RefCounted
 ## Pure and worker-safe.
 
 const TABLE := "dungeons/mouth_pieces.json"
-const VERSION := 3                     # part of the prefab's key: raise it when a piece's look changes
+const VERSION := 4                     # part of the prefab's key: raise it when a piece's look changes
 const S := 1.0 / 16.0
 const KS := 3                          # so many of a kind, band and tier, in size, plan and wear
 const BANDS := {"den": [1, 1], "hold": [1, 2], "delve": [3, 4], "deep_delve": [5, 6]}
-const COVER := 22                      # the piece's own ground kept round a cut, in voxels: it hides the land's cut edge
+const HIDE := 18                       # the piece's own ground kept whole round a cut, in voxels: it hides the land's cut edge
+const COVER := 34                      # and so far it frays out
 const FOOT := 8                        # how deep what stands on open ground is let into it
 const LIFT := 1                        # the piece stands a voxel proud, so that its ground and the land's never share a plane
 const STEP_IN := 14                    # the mouth lies so far before the way's first step
@@ -198,10 +199,16 @@ static func strip(b: Dictionary) -> void:
 	var G := int(b.ground_y)
 	var dug: Rect2i = m.dug
 	var round_cut := dug.grow(COVER) if dug.size.x > 0 else Rect2i()
+	var hides := dug.grow(HIDE)
 	for z in Dz:
 		for x in W:
 			if round_cut.has_point(Vector2i(x, z)):
-				continue
+				# no rug with a cut edge: past what hides the land's cut the piece's own ground frays out into the land's
+				if int(m.kind[z * W + x]) != 0 or hides.has_point(Vector2i(x, z)):
+					continue
+				var out := maxf(maxf(hides.position.x - x, x - hides.end.x + 1), maxf(hides.position.y - z, z - hides.end.y + 1)) / float(COVER - HIDE)
+				if VoxelVolume.fbm(x / 5.0, z / 5.0, int(b.size.x) % 97, 2) > out:
+					continue
 			if int(m.kind[z * W + x]) == 0:
 				vol.fill_column(x, z, 0, G - 1, 0)
 			else:
