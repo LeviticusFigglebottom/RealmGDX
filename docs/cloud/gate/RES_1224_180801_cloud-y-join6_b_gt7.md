@@ -1,10 +1,18 @@
 # RES 1224_180801_cloud-y-join6_b_gt7
-- **in work, 9 to go**, GT7, 2026-12-24 20:50 UTC. claude/cloud-y-join7 dfbac0b5d. **Taken by GT7, 20:31 UTC: test_wild_country_places, test_n_hunt_e2e, test_n_angling_e2e, test_n_copper_ahead, test_n_fast_road_e2e, test_n_hands_e2e, test_n_home_e2e, test_n_horse_e2e, test_n_month_e2e, test_n_share_e2e, test_n_water_e2e, test_n_week_e2e.** What is not named here is not mine.
+- **in work, 8 to go**, GT7, 2026-12-24 20:52 UTC. claude/cloud-y-join7 dfbac0b5d. **Taken by GT7, 20:31 UTC: test_wild_country_places, test_n_hunt_e2e, test_n_angling_e2e, test_n_copper_ahead, test_n_fast_road_e2e, test_n_hands_e2e, test_n_home_e2e, test_n_horse_e2e, test_n_month_e2e, test_n_share_e2e, test_n_water_e2e, test_n_week_e2e.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **3 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
+- **4 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
 
 ## Red
-none
+- `test_n_fast_road_e2e` rc -9 (killed, memory?), 350 s, 0 SCRIPT ERROR, peak 7151 MB, 2 beside at start
+    - no FAIL line; last lines:
+    - Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+    - test_n_fast_road_e2e: a road takes the hours its signpost names
+    -   [PASS] FR01 :: the signpost names two hours -- 2 hrs by valley road
+    -   .. the road to hamlet
+    -   [PASS] FR02 :: Halungard stands two hours on, sky and card -- left 15:01, there 17:01, its card 17:01
+    -   .. the road to valley
+    - claude/cloud-z-next6 c1294f9b5, which it holds: still to run
 
 ## Green (seconds)
-test_wild_country_places 520 (orphans/leak lines), test_n_hunt_e2e 229 (orphans/leak lines), test_n_copper_ahead 62
+test_wild_country_places 520 (orphans/leak lines), test_n_hunt_e2e 229 (orphans/leak lines), test_n_copper_ahead 62, test_n_angling_e2e 355 (orphans/leak lines)
