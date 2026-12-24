@@ -8,6 +8,9 @@
 
 **2026-12-22 16:55 UTC: new session started.** Handoff shas checked against the repository: `cloud-t-controls` cf13aeba, `cloud-t-merge` 24cec83d, `cloud-t-theme` e50d7910, `cloud-z-all` fbef1350 all match. The strays `121c3c2b` and `e7475dd9` are already in Z's candidate `cloud-z-step34` 3a99b273 (it contains `cloud-t-merge`); only the theme_lint baseline of `e50d7910` is left. T now works on `claude/cloud-t-next` = controls + `cloud-z-step34`.
 
+**2026-12-24 01:57 UTC, `claude/cloud-t-two` (NOT READY yet, for next6; it holds next6 9431500c1):** every script loads (2729). The 23 rows: 22 green, among them the first hour, the four place suites, every card, the text and pad suites, the camp, the mod kit, the released saves; `test_data_packs` red on one check, the shipped cache, until the lead bakes. `data_tools_ci` 105 of 107 on 93a46cf14, the two reds (the doc of the settings) mended and green alone; `cloud-t-one` with the trunk: 99 of 99. The words 26 files of other lanes had in code stand in the table now, the English as it was. 53 rows of neighbours run; then one sha is named here.
+- For everybody: `literal_lint` and `test_list_guard` will refuse new player words in code and a test in no list once this is in.
+
 ## (history) READY on the trunk of the morning (818bd4e4): `claude/cloud-t-one` `2769db13dbbde044bdd13442e367ff0d07bc1eed`
 
 **2026-12-23 ~19:25 UTC: the trunk moved to 5db69a54 (the joined country). T has merged it: `046f3f070`, five conflicts, both sides kept; 23 rows run on it now. Wait for that sha's READY, do not take 2769db13 any more.**
