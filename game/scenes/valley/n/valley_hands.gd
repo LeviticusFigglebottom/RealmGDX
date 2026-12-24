@@ -863,7 +863,7 @@ func _do_task(slot: int, rec: Dictionary, h: Dictionary, t: String) -> bool:
 			var cid := String(land._plot(slot).get("crop_id", ""))
 			_found(rec, cid)
 			if land._plot(slot).is_empty():
-				farm.create_plot(slot, ValleyLand.PLOT_ID, String(ValleyLand.cfg("field").get("biome", "temperate_meadow")))
+				farm.create_plot(slot, ValleyLand.PLOT_ID, land._land_of(ValleyLand.cfg("field")))
 			return bool(farm.till_plot(slot, ValleyLand.PLOT_ID, d).get("ok", false))
 		"sow":
 			var c := _crop(slot, rec)
