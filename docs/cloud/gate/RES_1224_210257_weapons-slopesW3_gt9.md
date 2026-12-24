@@ -1,6 +1,6 @@
-# Result 1224_210257_weapons-slopesW3_gt9 (part, 3 to come, by GT9)
+# Result 1224_210257_weapons-slopesW3_gt9 (part, 2 to come, by GT9)
 - branch: claude/prod-slopes-water2 @ 5a70508b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 21:04 UTC: test_dry_after_water, test_landmarks_dry, test_water, test_region_sweep, test_home_roads_ridden.** What is not named here is free.
 
@@ -8,4 +8,5 @@
 |---|---|---|---|---|---|
 | test_landmarks_dry | 5a70508b | pass | 129 | 2.9 | 0 |
 | test_water | 5a70508b | pass | 108 | 2.9 | 0 |
+| test_home_roads_ridden | 5a70508b | pass | 98 | 2.9 | 0 |
 
