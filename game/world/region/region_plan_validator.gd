@@ -658,5 +658,6 @@ func _check_sites(minimal: bool, inputs: Dictionary) -> void:
 		var density := float(_plan["inputs"].get("knobs", {}).get("dungeon_density", 1.0))
 		var want := mini(int(roundf(float(dr["per_km2"]) * area_km2 * density)), int(dr["max"]))
 		var short := int(_plan["stats"].get("sites_unplaced", 0))
+		want += int(_plan["stats"].get("wild_sites", 0))      # at the ends of the ways into the wild (the wide country)
 		if sites.size() + short != want:
 			_err("sites: %d placed and %d reported unplaced, the knob asks for %d" % [sites.size(), short, want])

@@ -120,6 +120,60 @@ static func single_way(plan: Dictionary) -> float:
 	return alone / float(all[city])
 
 
+## How the lands lie beside each other: [the share of all border between lands whose own temperatures lie more than `off_c` apart, the
+## count of whole pieces of land, the median piece in km2].
+static func lands(plan: Dictionary, inputs: Dictionary, off_c := 3.0) -> Array:
+	var b: Dictionary = plan["biomes"]
+	var n := int(b["n"])
+	var k: int = (b["ids"] as Array).size()
+	var data: PackedByteArray = b["data"]
+	var heat: Array = []
+	for id: String in b["ids"]:
+		for d: Dictionary in inputs["biomes"]:
+			if String(d["id"]) == id:
+				heat.append(d["temperature_c"])
+		if heat.size() <= (b["ids"] as Array).find(id):
+			heat.append([-99.0, 99.0])             # laid over a land (an oasis, a blight): of its climate
+	var top := PackedInt32Array()
+	top.resize(n * n)
+	for o in n * n:
+		var best := 0
+		for q in range(1, k):
+			if data[o * k + q] > data[o * k + best]:
+				best = q
+		top[o] = best
+	var border := 0
+	var wrong := 0
+	for j in n - 1:
+		for i in n - 1:
+			for e: int in [j * n + i + 1, (j + 1) * n + i]:
+				var a := top[j * n + i]
+				var c := top[e]
+				if a != c:
+					border += 1
+					if maxf(float(heat[a][0]) - float(heat[c][1]), float(heat[c][0]) - float(heat[a][1])) > off_c:
+						wrong += 1
+	var seen := PackedByteArray()
+	seen.resize(n * n)
+	var sizes: Array = []
+	for o2 in n * n:
+		if seen[o2] == 1:
+			continue
+		var open: Array[int] = [o2]
+		seen[o2] = 1
+		var head := 0
+		while head < open.size():
+			var cur := open[head]
+			head += 1
+			for e2: int in [cur - 1 if cur % n > 0 else -1, cur + 1 if cur % n < n - 1 else -1, cur - n, cur + n]:
+				if e2 >= 0 and e2 < n * n and seen[e2] == 0 and top[e2] == top[cur]:
+					seen[e2] = 1
+					open.append(e2)
+		sizes.append(float(open.size()) * pow(float(b["cell_m"]) / 1000.0, 2.0))
+	sizes.sort()
+	return [float(wrong) / maxf(float(border), 1.0), sizes.size(), sizes[sizes.size() / 2]]
+
+
 static func _true_m(by_id: Dictionary, home: Dictionary, h: Dictionary) -> float:
 	var r: Dictionary = by_id[int(h["settlement_id"])]
 	return Vector2(int(r["x"]) - int(home["x"]), int(r["z"]) - int(home["z"])).length()
@@ -196,6 +250,8 @@ func _one(pn: String, s: int, rows: Array, over: Dictionary, cl: String) -> void
 			print("    known, in the near country too: %s" % str(near_errs))
 			errs = errs.filter(func(e: String) -> bool: return not e.contains("an automatic count wants"))
 	_ok(errs.is_empty(), "%s: the plan is valid" % where, "; ".join(PackedStringArray(errs.slice(0, 6))))
+	var ln := lands(plan, inputs)
+	print("    lands: %d of them in %d pieces, the middle one %.2f km2; %.1f%% of their borders between lands of another climate; %s" % [(plan["biomes"]["ids"] as Array).size(), ln[1], ln[2], float(ln[0]) * 100.0, str(plan["biomes"]["ids"])])
 	print("    %.1f km, single way %.2f, %d ms %s, %s |%s | %s" % [float(plan["bounds"]["size_m"]) / 1000.0, single_way(plan), ms, str(planner.split), String(plan["digest"]).left(8), said, str(plan["stats"])])
 
 

@@ -40,6 +40,10 @@ class CountryTerrain extends WildPlaces.Terrain:
 		return Rect2(-256, -256, 512, 512)
 	func pages() -> Array:                       # [Rect2] the country's open pages
 		return []
+	func wide() -> Dictionary:                   # what a wide country (region plan's `wide`) changes in these rules
+		return {}
+	func wide_dens() -> Dictionary:              # ... and in WildCountryNests'
+		return {}
 	func lair_dist(_p: Vector2) -> float:        # metres to the nearest live lair of the open country (WildMonsters)
 		return INF
 
@@ -62,6 +66,10 @@ class RegionTerrain extends CountryTerrain:
 		return bool((d.call(&"sample_biome", x, z) as Dictionary).get("building_clear", true))
 	func biome(x: float, z: float) -> String:
 		return String(d.call(&"biome_at", x, z))
+	func wide() -> Dictionary:
+		return ((d.get(&"plan") as Dictionary).get("wide", {}) as Dictionary).get("places", {})
+	func wide_dens() -> Dictionary:
+		return ((d.get(&"plan") as Dictionary).get("wide", {}) as Dictionary).get("dens", {})
 	func roads() -> Array:
 		var out: Array = []
 		var plan: Dictionary = d.get(&"plan")
@@ -71,12 +79,23 @@ class RegionTerrain extends CountryTerrain:
 				continue
 			out.append({"id": String(rd["id"]), "points": spl[String(rd["id"])] as PackedVector2Array})
 		return out
+	## Asked for every spot tried, hundreds of times a plan: made once, the design does not change while it is planned on.
+	var _towns: Array = []
+	var _keep: Array = []
 	func towns() -> Array:
+		if _towns.is_empty():
+			_towns = _all_towns()
+		return _towns
+	func keep_outs() -> Array:
+		if _keep.is_empty():
+			_keep = _all_keep_outs()
+		return _keep
+	func _all_towns() -> Array:
 		var out: Array = []
 		for h: Dictionary in hamlet_places:
 			out.append({"pos": h["pos"] as Vector2, "radius": float(h.get("radius_m", 50.0)), "hub": int(h.get("idx", -1)) == 0})
 		return out
-	func keep_outs() -> Array:
+	func _all_keep_outs() -> Array:
 		var out: Array = []
 		for s: Dictionary in d.get(&"sites"):
 			var k := String(s.get("kind", ""))
@@ -279,6 +298,7 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 		_known[String((k_v as Dictionary).get("poi", ""))] = true
 	var t0 := Time.get_ticks_usec()
 	stats = {"roads_m": 0.0, "by_source": {}, "tried": 0}
+	rules = rules.merged(t.wide(), true)      # a wide country has more, and like ones farther apart
 	var out: Array = []
 	var max_n := int(_r("max_places", 40))
 	# the farmstead (and any later site of the kind): its own small act, first so nothing crowds it
@@ -368,7 +388,7 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 	var names: Array = lands.keys()
 	names.sort()
 	var key := 500000
-	var roads_v := t.roads()
+	var roads_v := WildCountryNests.Roads.new(t.roads())
 	for bm_v: Variant in names:
 		var bm := String(bm_v)
 		var at: Array = lands[bm_v]
@@ -376,7 +396,7 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 		var want := float(_r("scenic_detour_m", 140.0))
 		var ranked: Array = []
 		for i in at.size():
-			var far := WildCountryNests.road_dist(roads_v, at[i] as Vector2)
+			var far := roads_v.dist(at[i] as Vector2)
 			ranked.append([absf(far - want) + 120.0 * RealmRng.draw_f01(world_seed, RealmRng.hash_string(bm) & 0x7FFFFFFF, STREAM_PLACE, i, 3), i])
 		ranked.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]) or (float(x[0]) == float(y[0]) and int(x[1]) < int(y[1])))
 		for poi: String in scenic_of(bm):

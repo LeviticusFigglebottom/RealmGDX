@@ -82,6 +82,48 @@ static func road_dist(roads: Array, p: Vector2, half_w := 3.0) -> float:
 	return best - half_w
 
 
+## `road_dist` for many points of one country, the same number to the bit: the roads' segments by squares of CELL_M, looked through
+## from the point's own square outwards until nothing nearer can come. A wide country has some forty kilometres of road.
+class Roads extends RefCounted:
+	const CELL_M := 128.0
+	var _cells := {}                              # Vector2i -> Array of [a, b]
+	var _lo := Vector2i.ZERO
+	var _hi := Vector2i.ZERO
+
+	func _init(roads: Array) -> void:
+		for rd: Dictionary in roads:
+			var pts: PackedVector2Array = rd["points"]
+			for i in range(1, pts.size()):
+				var seg := [pts[i - 1], pts[i]]
+				var from := Vector2i((pts[i - 1].min(pts[i]) / CELL_M).floor())
+				var to := Vector2i((pts[i - 1].max(pts[i]) / CELL_M).floor())
+				for cz in range(from.y, to.y + 1):
+					for cx in range(from.x, to.x + 1):
+						var c := Vector2i(cx, cz)
+						if _cells.is_empty():
+							_lo = c
+							_hi = c
+						_lo = _lo.min(c)
+						_hi = _hi.max(c)
+						(_cells.get_or_add(c, []) as Array).append(seg)
+
+	func dist(p: Vector2, half_w := 3.0) -> float:
+		var best := INF
+		if _cells.is_empty():
+			return best
+		var at := Vector2i((p / CELL_M).floor())
+		var last := maxi(maxi(absi(at.x - _lo.x), absi(at.x - _hi.x)), maxi(absi(at.y - _lo.y), absi(at.y - _hi.y)))
+		for ring in last + 1:
+			if best <= float(ring - 1) * CELL_M:      # the squares of this ring begin at least that far off
+				break
+			for cz in range(at.y - ring, at.y + ring + 1):
+				var step := 1 if absi(cz - at.y) == ring else maxi(ring * 2, 1)
+				for cx in range(at.x - ring, at.x + ring + 1, step):
+					for seg: Array in _cells.get(Vector2i(cx, cz), []):
+						best = minf(best, Geometry2D.get_closest_point_to_segment(p, seg[0], seg[1]).distance_to(p))
+		return best - half_w
+
+
 ## Does the ground have what the kind asks for?
 func fits(t: WildCountry.CountryTerrain, fit: String, p: Vector2) -> bool:
 	match fit:
@@ -209,13 +251,14 @@ func _page_spots(world_seed: int, t: WildCountry.CountryTerrain) -> Array:
 ## `places`: WildCountry's rows (kept clear of).
 func plan(world_seed: int, t: WildCountry.CountryTerrain, places: Array) -> Array:
 	var t0 := Time.get_ticks_usec()
+	rules = rules.merged(t.wide_dens(), true)      # a wide country has more
 	var count: Array = _r("count", [4, 7])
 	var want := RealmRng.draw_int_range(world_seed, ENTITY, STREAM_PLACE, 1, 0, int(count[0]), int(count[1]))
 	stats = {"want": want, "tried": 0, "by_how": {}, "ms": 0.0}
 	var rows: Array = []
 	if kinds.is_empty():
 		return rows
-	var roads := t.roads()
+	var roads := Roads.new(t.roads())
 	var turn := "nest" if RealmRng.draw_f01(world_seed, ENTITY, STREAM_PLACE, 2) < 0.5 else "ground"
 	# First by the roads, nests and grounds by turns; then whichever kind fits there; then out in the pages.
 	var by_road := _in_order(world_seed, _road_spots(world_seed, t))
@@ -231,7 +274,7 @@ func plan(world_seed: int, t: WildCountry.CountryTerrain, places: Array) -> Arra
 			if not s.has("biome"):                     # the land's own answer, asked once a spot
 				stats["tried"] = int(stats["tried"]) + 1
 				s["biome"] = t.biome(p.x, p.y)
-				s["road"] = road_dist(roads, p)
+				s["road"] = roads.dist(p)
 				if ground_fault(t, p, float(s["road"])) != "" \
 						or String(s["how"]) == "road" and float(s["road"]) > float((_r("off_road_m", [25.0, 45.0]) as Array)[1]) + BEND_M \
 						or s.has("from") and bool(_r("seen_from_road", true)) and not seen_from(t, s["from"], p):

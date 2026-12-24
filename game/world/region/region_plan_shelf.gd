@@ -15,6 +15,8 @@ const SOURCES := ["res://world/region/region_planner.gd", "res://world/region/re
 
 static var hits := 0                     # for the tests
 static var _made_by := ""
+static var _door := Mutex.new()
+static var _at_work := {}                # path -> the Mutex held by whoever plans it
 
 
 ## The plan of `inputs` (RegionPlanInputs.build), from the shelf or made now and put there.
@@ -22,13 +24,22 @@ static func plan(inputs: Dictionary) -> Dictionary:
 	if inputs.has("error") or OS.get_environment("REALM_NO_FIELD_CACHE") == "1":
 		return RegionPlanner.plan(inputs)
 	var path := path_of(inputs)
-	var got := read(path) if path != "" else {}
-	if not got.is_empty():
+	if path == "":
+		return RegionPlanner.plan(inputs)
+	# Asked by two at once (the menu plans a world while he makes his character, and he is quick): the second waits for what is left
+	# of the first one's work, and reads it.
+	_door.lock()
+	var mine: Mutex = _at_work.get_or_add(path, Mutex.new())
+	_door.unlock()
+	mine.lock()
+	var out := read(path)
+	if out.is_empty():
+		out = RegionPlanner.plan(inputs)
+		if not out.has("error"):
+			_write(path, out)
+	else:
 		hits += 1
-		return got
-	var out := RegionPlanner.plan(inputs)
-	if path != "" and not out.has("error"):
-		_write(path, out)
+	mine.unlock()
 	return out
 
 

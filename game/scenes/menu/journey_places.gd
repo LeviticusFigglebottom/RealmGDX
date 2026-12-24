@@ -123,7 +123,7 @@ func _plan(world: String, settlements: Array, world_seed: int, home_id: int, ove
 		return true
 	var script := load(REGION_SCRIPT) as GDScript
 	if wait:
-		_take(world, _of(script.call(&"make_plan", world_seed, settlements, home_id, overrides, _home_land)))
+		_take(world, _of(script.call(&"make_plan", world_seed, settlements, home_id, overrides, _home_land, RegionLay.COUNTRY_REV)))
 		return true
 	_hams = null
 	if _asked == world:
@@ -134,7 +134,7 @@ func _plan(world: String, settlements: Array, world_seed: int, home_id: int, ove
 	var land := _home_land
 	var task := [0]
 	task[0] = WorkerThreadPool.add_task(func() -> void:
-		var hams := _of(script.call(&"make_plan", world_seed, rows, home_id, rules, land))
+		var hams := _of(script.call(&"make_plan", world_seed, rows, home_id, rules, land, RegionLay.COUNTRY_REV))
 		_made.call_deferred(world, hams, task), false, "start places")
 	return false
 

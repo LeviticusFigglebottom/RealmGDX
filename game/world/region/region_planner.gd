@@ -554,6 +554,7 @@ func _biome_scores(d: Dictionary, w: float, fidelity: float, patch_wl: float, st
 	var e_fall := 0.15 * (e_hi - e_lo) + 0.0001
 	var river_mode := String(d.get("river", "any"))
 	var mode := 1 if river_mode == "required" else (2 if river_mode == "prefer" else 0)
+	var hold := float(rb.get("fit_hold", 0.0))      # the wide country: how far a land's own climate bounds its patches
 	var out: PackedFloat64Array = into if into != null else PackedFloat64Array()
 	for j in range(0, n, stride):
 		var z := _gx(j)
@@ -583,6 +584,8 @@ func _biome_scores(d: Dictionary, w: float, fidelity: float, patch_wl: float, st
 				fit *= 1.0 + pref_gain / (1.0 + q2 * q2)
 			var sb := patch.at(_gx(i), z)
 			var s := (sb + (fit - sb) * fidelity) * w
+			if hold > 0.0:
+				s *= 1.0 - hold * (1.0 - minf(fit, 1.0))
 			if into != null:
 				out[o] = s
 			if fits != null:
@@ -871,6 +874,48 @@ func _beside(o: int) -> Array[int]:
 	return out
 
 
+## The wide country: a piece of a land smaller than this goes to the land it touches most, unless it is the largest of its kind or was
+## laid over the land on purpose (an oasis). So a rider crosses a few wide lands and not a quilt.
+func _no_scraps(win: PackedInt32Array, k: int, hold: PackedByteArray, odd_ones: PackedByteArray, km2: float) -> void:
+	var least := int(km2 * 1.0e6 / (cell * cell))
+	var largest := _pieces(win, k)
+	var seen := PackedByteArray()
+	seen.resize(n * n)
+	var gone := 0
+	for o in n * n:
+		if seen[o] == 1:
+			continue
+		var b := win[o]
+		var piece := PackedInt32Array([o])
+		seen[o] = 1
+		var touch := PackedInt32Array()
+		touch.resize(k)
+		var held := hold[o] == 1
+		var head := 0
+		while head < piece.size():
+			var c := piece[head]
+			head += 1
+			held = held or hold[c] == 1
+			for e: int in _beside(c):
+				if win[e] != b:
+					touch[win[e]] += 1
+				elif seen[e] == 0:
+					seen[e] = 1
+					piece.append(e)
+		if piece.size() >= least or held or odd_ones[b] == 2 or piece.size() == largest[b]:
+			continue
+		var to := -1
+		for si in k:
+			if touch[si] > 0 and odd_ones[si] == 0 and (to < 0 or touch[si] > touch[to]):
+				to = si
+		if to < 0:
+			continue
+		for c2 in piece:
+			win[c2] = to
+		gone += 1
+	stats["scraps"] = gone
+
+
 ## How many nodes the largest whole piece of each of `k` lands has.
 func _pieces(win: PackedInt32Array, k: int) -> PackedInt32Array:
 	var most := PackedInt32Array()
@@ -955,8 +1000,8 @@ func _build_biomes() -> Dictionary:
 	var alt_base := float(rc["altitude_base_m"])
 	var alt_scale := float(rc["altitude_scale"])
 	var lapse := float(rc["lapse_c_per_km"])
-	var temp_n := LatticeNoise.new(seed, RealmRng.STREAM_WG_CLIMATE, 1, half, 700.0)
-	var rain_n := LatticeNoise.new(seed, RealmRng.STREAM_WG_CLIMATE, 2, half, 600.0)
+	var temp_n := LatticeNoise.new(seed, RealmRng.STREAM_WG_CLIMATE, 1, half, float(rc.get("warmth_wave_m", 700.0)))
+	var rain_n := LatticeNoise.new(seed, RealmRng.STREAM_WG_CLIMATE, 2, half, float(rc.get("rain_wave_m", 600.0)))
 	var h_ref := float(r_sy[r_sy.size() - 1])
 	# The longer the country, the further apart its ends in warmth and rain; how wet a world is goes by its climate and a draw,
 	# and another says which side lies in the rain shadow.
@@ -1152,6 +1197,8 @@ func _build_biomes() -> Dictionary:
 		kind_of[_moved[si] if k > usual_k else si] = odd_ones[si]
 	odd_ones = kind_of
 	_wear_back(win, k, basin_idx, hold, odd_ones)
+	if rb.has("scrap_km2"):
+		_no_scraps(win, k, hold, odd_ones, float(rb["scrap_km2"]))
 	_whole_pieces(win, k, basin_idx, hold, odd_ones, 3.0)
 	_whole_pieces(win, k, basin_idx, hold, odd_ones, 1.6)   # what is still cut short may ask of the smaller lands too
 
@@ -2523,7 +2570,110 @@ func _place_sites(biome_field: Dictionary, hamlets: Array, _net: Dictionary) -> 
 			break
 		if out.size() < k + 1:
 			break
+	if rules.has("far"):
+		_ways_into_the_wild(out, placed, used_poi, hamlets, ids, rdist)
 	return out
+
+
+## Ground with no way near it is given one (rules far.wild_m): from the spot farthest from any way a trail runs to the nearest road,
+## over the river if it must, with a dungeon's mouth at its end; and again, until nowhere is farther than that. `rdist`: grid steps to
+## the nearest road, as `_place_sites` counted them; it is kept true as the trails come.
+func _ways_into_the_wild(out: Array, placed: Array[Vector2], used_poi: Dictionary, hamlets: Array, ids: Array, rdist: PackedInt32Array) -> void:
+	var fr: Dictionary = rules["far"]
+	var dr: Dictionary = rules["dungeons"]
+	var spacing := float(dr["min_spacing_m"])
+	var margin := float(fr["wild_edge_m"])
+	var made := 0
+	var refused := {}
+	_nearer(rdist, _net_nodes())
+	while made < int(fr["wild_max"]):
+		var far := 0
+		var free := PackedInt32Array()
+		for o in n * n:
+			if rdist[o] <= far and float(rdist[o]) * cell < float(fr["wild_m"]):
+				continue
+			if float(rdist[o]) * cell < float(fr["wild_m"]) or g_redge[o] < float(dr["river_clear_m"]) or g_water[o] != 0 or g_block[o] != 0 or refused.has(o):
+				continue
+			var x := _gx(o % n)
+			var z := _gx(o / n)
+			if maxf(absf(x), absf(z)) > half - margin:
+				continue
+			far = maxi(far, rdist[o])
+			free.append(o)
+		if free.is_empty():
+			break
+		var best := -1
+		var best_s := -1.0e30
+		for o in free:
+			if float(rdist[o]) < 0.85 * float(far):
+				continue
+			var p := Vector2(_gx(o % n), _gx(o / n))
+			var ok := true
+			for pp: Vector2 in placed:
+				if pp.distance_squared_to(p) < spacing * spacing:
+					ok = false
+			for hi in range(1, hamlets.size()):
+				var lim := float(hamlets[hi]["radius_m"]) + float(dr["hamlet_clear_m"])
+				if (hamlets[hi]["pos"] as Vector2).distance_squared_to(p) < lim * lim:
+					ok = false
+			if not ok:
+				continue
+			var s := 0.5 * minf(_slope(o % n, o / n) / 0.15, 1.0) + _f01(RealmRng.STREAM_WG_LAIRS, 200 + made, 100 + o)
+			if s > best_s:
+				best_s = s
+				best = o
+		if best < 0:
+			for o in free:
+				if float(rdist[o]) >= 0.85 * float(far):
+					refused[o] = true
+			continue
+		var trail := _route(best, g_net, true, false, false, 1.0e30)
+		if trail.size() < 2:
+			refused[best] = true
+			continue
+		_add_path(trail, RANK_TRAIL)
+		_nearer(rdist, trail)
+		made += 1
+		var sid := "site_%d" % (out.size() + 1)
+		special[best] = {"id": sid, "kind": "site", "ref": sid}
+		var at := Vector2(_gx(best % n), _gx(best / n))
+		placed.append(at)
+		var poi := _pick_poi(sel_defs[g_dom[best]], 200 + made, used_poi)
+		used_poi[poi] = true
+		out.append({
+			"id": sid, "kind": String(rules["kinds"]["site"]["dungeon"]), "poi": poi, "pos": at, "ground_y": P.q16(g_elev[best]),
+			"biome": String(ids[g_dom[best]]), "seed": RealmRng.draw_int_range(seed, 200 + made, RealmRng.STREAM_WG_LAIRS, 1, 0, 1, 0x7FFFFFFE),
+			"node": sid, "basin": false,
+		})
+	stats["wild_sites"] = made
+
+
+func _net_nodes() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for o in n * n:
+		if g_net[o] != 0:
+			out.append(o)
+	return out
+
+
+## Lowers a field of grid steps to where these nodes are now ways.
+func _nearer(rdist: PackedInt32Array, nodes: PackedInt32Array) -> void:
+	var queue := PackedInt32Array()
+	for o in nodes:
+		if o < n * n:
+			rdist[o] = 0
+			queue.append(o)
+	var head := 0
+	while head < queue.size():
+		var cur := queue[head]
+		head += 1
+		var next := rdist[cur] + 1
+		for d in 8:
+			var i := cur % n + int(DI[d])
+			var j := cur / n + int(DJ[d])
+			if i >= 0 and j >= 0 and i < n and j < n and rdist[j * n + i] > next:
+				rdist[j * n + i] = next
+				queue.append(j * n + i)
 
 
 # ===================================================================== Road geometry
@@ -2771,5 +2921,8 @@ func _assemble(inputs: Dictionary, biome_field: Dictionary, hamlets: Array, net:
 		"sites": sites,
 		"stats": stats,
 	}
+	if rules.has("far"):
+		plan["wide"] = {"rev": 1, "places": (rules["far"]["places"] as Dictionary).duplicate(true), "pois": (rules["far"]["pois"] as Dictionary).duplicate(true),
+			"dens": (rules["far"]["dens"] as Dictionary).duplicate(true)}
 	plan["digest"] = P.compute_digest(plan)
 	return plan
