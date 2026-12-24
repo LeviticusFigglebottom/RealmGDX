@@ -316,11 +316,11 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 			om.light_energy = 0.0
 			om.visible = false
 			om.distance_fade_enabled = true
-			om.distance_fade_begin = LIGHT_M
+			om.distance_fade_begin = light_seen(float(l["range"]))
 			om.distance_fade_length = 15.0
 			node.add_child(om)
 			om.position = l["pos"]
-			(out["lights"] as Array).append({"light": om, "energy": float(l["energy"])})
+			(out["lights"] as Array).append({"light": om, "energy": float(l["energy"]), "seen": light_seen(float(l["range"]))})
 	for p: Dictionary in made["parts"]:
 		var hub := Node3D.new()
 		hub.name = "Part_" + String(p["id"])
@@ -337,6 +337,11 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 		_wall(body, p, part_rest(p))
 		(out["parts"] as Array).append({"node": spin, "id": String(p["id"]), "p": p, "ang": 0.0})
 	return out
+
+
+## How far off a lamp still lights what is round it: a candle LIGHT_M, a lighthouse's fire as far as its body is drawn near.
+static func light_seen(reach: float) -> float:
+	return clampf(reach * 9.0, LIGHT_M, 420.0)
 
 
 static func part_rest(p: Dictionary) -> Transform3D:
@@ -385,7 +390,7 @@ func _tend_one(id: String, d: float) -> void:
 		body.collision_layer = 1 if on else 0
 	for l: Dictionary in u["lights"]:
 		var om: OmniLight3D = l["light"]
-		om.visible = _night > 0.02 and d < LIGHT_M + 20.0
+		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0
 		om.light_energy = float(l["energy"]) * _night
 	_tend_people(id, u, d)
 

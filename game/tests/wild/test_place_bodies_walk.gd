@@ -55,7 +55,7 @@ func _run() -> void:
 			continue
 		for i in 2:
 			await _one(kind, 11 + i * 101)
-			if i == 0 and String(PoiBody.row(kind).get("lay", "level")) == "level":
+			if i == 0 and String(PoiBody.row(kind).get("lay", "level")) == "level" and String(PoiBody.row(kind).get("ground", "level")) not in PoiBody.CROSSINGS:
 				await _hang(kind)
 	await _plant()
 	print("test_place_bodies_walk: %d/%d passed" % [checks - fails, checks])

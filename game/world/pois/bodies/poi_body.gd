@@ -20,6 +20,9 @@ const RELIEF_PAST_M := 6.0               # ... this far past its half extents
 const DEEP_MIN_M := 1.0                  # foundations go this far under the floor (worldgen: a plot's edge may fall by as much)
 const DEEP_MAX_M := 6.0
 const DID_DAYS := 8                      # what was done here is seen for so many days
+const EARTH: Array[String] = ["ground", "soil", "path", "sand", "ash", "char", "snow", "moss", "stain", "accent"]      # what lies on the ground
+const FRAY := 7                          # a ground patch frays out over so many voxels
+const CROSSINGS: Array[String] = ["bridge", "channel"]      # these stand only where worldgen laid them, with a bank at either end
 const LAYS: Array[String] = ["level", "open"]
 const MOTIONS: Array[String] = ["still", "wind", "turn", "sway", "bob", "toll", "gate", "flow"]
 const WHENS: Array[String] = ["always", "day", "night", "work"]
@@ -318,8 +321,11 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		lo = minf(lo, v)
 		hi = maxf(hi, v)
 	var deep := clampf(maxf(DEEP_MIN_M, float(r.get("deep", 0.0))) - lo, DEEP_MIN_M, DEEP_MAX_M + float(r.get("deep", 0.0)))
-	var bank := clampf(-lo * 1.7, 0.0, BANK_M) if not open and lo < -0.2 else 0.0
+	var bank := clampf(-lo * 1.7, 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS else 0.0
 	var c := PoiCanvas.new(style, half_of(kind) + Vector2.ONE * bank, float(r.get("height", 6.0)) + (hi if open else 0.0), deep, int(spec["seed"]), String(spec["state"]), String(spec["gore"]))
+	c.coursed = true
+	c.traits = c.traits.duplicate()
+	c.traits["snow_cap"] = 0.0                                   # the overworld's own material lays the snow, by land and weather
 	c.half = half_of(kind)                                       # what the kind may use; the rest is for the bank
 	var land := PackedInt32Array()
 	if not g.is_empty():
@@ -335,11 +341,15 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		PoiSetpieceGrammar._state_pass(c, spec)
 	if "land" in passes:
 		PoiSetpieceGrammar._biome_pass(c, spec)
+	if bool(r.get("fray", true)):
+		_fray(c, land, open)
 	_found(c, land, open)
 	if bank > 0.0:
 		_bank(c, land)
 	c.clear_border()
 	c.sweep_floaters(land)
+	if bool(spec.get("only_canvas", false)):                      # what a test needs of twenty builds
+		return {"kind": kind, "canvas": c, "hooks": c.hooks}
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
 	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
 		"sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
@@ -382,6 +392,48 @@ static func _found(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
 			var to := maxi(mini(y, l) - 6, 1)
 			if y > to and y >= l - 2:
 				c.vol.fill_column(i, k, to, y - 1, v)
+
+
+## No rug under a place: earth, sand, ash or turf a kind laid no more than two voxels high thins out toward its rim, by patches, till the
+## land's own cover is all there is. What stands on it, and the ground under it, stays.
+static func _fray(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
+	var n := c.sx * c.sz
+	var earth := {}
+	for role: String in EARTH:
+		for id_v: int in c.ids(role):
+			earth[id_v] = true
+	var flat := PackedByteArray()                                # 0 nothing here, 1 a patch, 2 something that stands
+	flat.resize(n)
+	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
+		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
+			var at := i + k * c.sx
+			var t := c.vol.get_column_top(i, k)
+			if t < 0:
+				continue
+			var l := (land[at] if open and not land.is_empty() else c.gy)
+			flat[at] = 1 if t <= l + 1 and earth.has(c.vol.get_voxel(i, t, k)) else 2
+	var rim := PackedInt32Array()
+	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
+		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
+			var at := i + k * c.sx
+			if flat[at] == 1 and (flat[at - 1] == 0 or flat[at + 1] == 0 or flat[at - c.sx] == 0 or flat[at + c.sx] == 0):
+				rim.append(at)
+	var seen := PackedByteArray()
+	seen.resize(n)
+	for at in rim:
+		seen[at] = 1
+	for d in FRAY:
+		var next := PackedInt32Array()
+		for at in rim:
+			var i := at % c.sx
+			var k := at / c.sx
+			if VoxelVolume.value_noise(float(i) / 3.5, float(k) / 3.5, c.seed_v + 303) * 0.7 + c.h(i, k, 57) * 0.3 > (float(d) + 0.5) / float(FRAY):
+				c.vol.fill_column(i, k, 0, c.vol.get_column_top(i, k), 0)
+			for q: int in [1, -1, c.sx, -c.sx]:
+				if flat[at + q] == 1 and seen[at + q] == 0:
+					seen[at + q] = 1
+					next.append(at + q)
+		rim = next
 
 
 ## Earth heaped against a level floor all round, one voxel down for one and a half out, till it meets the land: wherever he comes from he
