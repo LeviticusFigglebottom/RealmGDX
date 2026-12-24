@@ -1,4 +1,4 @@
-# Result 1224_015438_worldgen (part, 12 to come, 02:29 UTC, by GT3)
+# Result 1224_015438_worldgen (part, 12 to come, 02:30 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 43c67ffa8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_settlement_planner is green on 43c67ffa: the four red rows of 3229fadb (hamlet of 3 buildings, landmarks, fisheries, rural_spread) are mended.** Green too: tiers, actors, biome_looks.
@@ -8,7 +8,7 @@
 - 6 faults of position, all in seeds 1 and 2: hamlet_1 as a hearthfolk town and as a hearthfolk city (seed 1), no road through the middle of its gate, 13.0 m off, and none through the gates at (135, -657) and (174, -663); hamlet_3 as a fjordfolk village (seed 1), the gate's floor 0.17 m off its road at (-209, 460); hamlet_1 as a clanfolk town (seed 2), a gap of 7.6 m in the wall at (-423, -565)
 - "a road that meets a wall and no gate is caught" fails: the planted fault is not caught any more
 
-One run on 3229fadb follows, to say whether the lands or the three newest hamlet commits bring it.
+**The very same six faults, to the metre, stand on 3229fadb, 6c4a625e and cc6e5360** (23 Dec 06:29 ET, the first commit of the climate lands I tried), so none of the hamlet commits brings them; they came with cc6e5360 or before it on this line. The test and settlement_audit.gd are the same file on trunk and branch; region_planner.gd is not (460 lines). So the likeliest reading is that the towns of seeds 1 and 2 stand elsewhere now and meet cases the gate and wall code does not cover; that is a reading, not proved. It is the same age as the planner's rows that 43c67ffa has just mended.
 
 8 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: none
 
