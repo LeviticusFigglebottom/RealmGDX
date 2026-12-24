@@ -400,7 +400,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		return {"kind": kind, "canvas": c, "hooks": c.hooks}
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
 	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
-		"sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
+		"spec": spec, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
 	if scr.has_method(&"parts"):
 		for p0: Dictionary in scr.call(&"parts", spec):
 			var p := part_of(p0)

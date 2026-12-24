@@ -38,7 +38,7 @@ func _run() -> void:
 	pl.ensure_plan(v)
 	var only := OS.get_environment("Y_BODIES").split(",", false)
 	var kinds: Array = PoiBody.rows().keys().filter(func(k: String) -> bool: return only.is_empty() or k in only)
-	var free: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return not String(r["poi"]).contains(":") and not PoiBody.has_body(String(r["poi"])))
+	var free: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return not String(r["poi"]).contains(":") and String(r["poi"]) not in kinds)
 	var wear := {}
 	var todo: Array = []
 	for k: String in kinds:
@@ -99,6 +99,12 @@ func _beside(p: Variant, to: Vector3, m: float) -> float:
 	var left: float = await p.walk_keys(to, m, 20.0, true)
 	await p.frames(12)
 	return left
+
+
+## What it was grown from, in a few words: to say why it stands otherwise.
+func _spec_told(pl: ValleyPlaces, id: String) -> String:
+	var s: Dictionary = pl.bodies.made_of(id).get("spec", {})
+	return "%s %s %s relief %s" % [s.get("state", ""), s.get("marks", {}), s.get("facts", {}), str(hash(s.get("relief", PackedFloat32Array())))]
 
 
 ## How many of its people ought to stand there now: by their hours, by its state, and by the mark they come for (a shrine's keeper).
@@ -172,7 +178,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 		var said := String(pl.last_outcome.get("text", ""))
 		await p.close_all()
 		if not done and ValleyPlaces.hour(v) < 21.0:          # an act of the night (the stars above a shrine): once more, after dark
-			await _clock(p, 22)
+			await _clock(p, 19 if String(rec.get("hours", "")) == "dusk" else 22)
 			await _beside(p, h["pos"], 0.7)
 			pr = p.hud_prompt()
 			await p.key("E")
@@ -227,6 +233,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	_gate("BS9 " + kind, in_saddle and reads.contains(String(rec["title"])) and not vm.is_mounted(v.local_slot), "from the saddle he reads where he is", "'%s'" % reads)
 	# F5, away with the marks, F9.
 	var keep := String(pl.bodies.made_of(id)["vdigest"])
+	var spec0 := _spec_told(pl, id)
 	var st0 := str(pl.store(v).place(id))
 	await p.key("F5")
 	await p.frames(10)
@@ -241,7 +248,7 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 		if String(pl.bodies.made_of(id).get("vdigest", "")) == keep:
 			break
 		await p.frames(1)
-	_gate("BS5 " + kind, pl.bodies.is_up(id) and String(pl.bodies.made_of(id)["vdigest"]) == keep and _same(st0, str(pl.store(v).place(id))), "after a load it stands as it was left", "%s %s | %s %s | floor %.3f" % [st0, keep, str(pl.store(v).place(id)), String(pl.bodies.made_of(id).get("vdigest", "")), float(pl.bodies.rows[id].get("floor", 0.0))])
+	_gate("BS5 " + kind, pl.bodies.is_up(id) and String(pl.bodies.made_of(id)["vdigest"]) == keep and _same(st0, str(pl.store(v).place(id))), "after a load it stands as it was left", "%s %s | %s %s | floor %.3f; its spec %s | %s" % [st0, keep, str(pl.store(v).place(id)), String(pl.bodies.made_of(id).get("vdigest", "")), float(pl.bodies.rows[id].get("floor", 0.0)), spec0, _spec_told(pl, id)])
 	if people.is_empty():
 		return
 	await _clock(p, 23)
