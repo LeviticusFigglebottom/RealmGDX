@@ -37,11 +37,13 @@ const TELEPORT_M := 20.0
 ## Junctions of two roads closer than this are a crossroads; a player within CROSSROADS_NEAR_M of one is at it.
 const JUNCTION_M := 6.0
 const CROSSROADS_NEAR_M := 25.0
+const LATE_WORDS_S := 30.0            # overdue: only words just gone keep a meeting away
 ## A placed encounter never lands closer to the player than this (it is ahead, not on top of him).
 const MIN_AHEAD_M := 12.0
 ## Spacing of placeholder bodies around the encounter's centre.
 const BODY_SPACING_M := 1.3
 
+var _by_road := {}                   # place id -> [how far its words reach], or [] when they reach no road (place_edges_m)
 var last_outcome: Dictionary = {}
 var last_draw: Dictionary = {}
 
@@ -104,6 +106,8 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	var in_town := bool(town["in_town"])
 	if in_town and int(town["town_idx"]) > 0:         # an outlying town: the road out of it starts quiet
 		log.hold(slot, WildEncounterDirector.hold_s(WildEncounterDirector.doc(), "town", rate_of(s)))
+	if in_town and int(town["town_idx"]) >= 0 and not overdue(lv):        # and out of every town of the wide country, home's too
+		log.hold(slot, WildEncounterDirector.calm(WildEncounterDirector.doc(), "hold_leave_s", rate_of(s)))
 	var jumped := false
 	if prev.is_finite():
 		var step := Vector2(pos.x - prev.x, pos.z - prev.z).length()
@@ -144,8 +148,63 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	if walked < float(_next_check[slot]):
 		return
 	_next_check[slot] = walked + cm
+	var busy := road_busy(lv, rate_of(s))
+	if busy != "":
+		last_draw = {"kind": "", "reason": busy, "from": pos}
+		return
 	check(lv, pos, now)
 	last_draw["from"] = pos                         # where the player stood for this check
+
+
+## Nothing but the road's everyday life has had words for pacing.overdue_s (towns asleep, roads empty): then a town near by is
+## no reason to wait any longer.
+static func overdue(lv: Node) -> bool:
+	return ValleyLife.of(lv).quiet.since_deed() >= float(_pacing().get("overdue_s", INF))
+
+
+## Somebody's words were up a moment ago, or a town or a place by the road is just ahead (the wide country only): nobody is set down now.
+static func road_busy(lv: Node, rate: float) -> String:
+	if not is_country(lv):
+		return ""
+	var q := ValleyLife.of(lv).quiet
+	var d := WildEncounterDirector.doc()
+	var late := overdue(lv)
+	if q.since_words() < (LATE_WORDS_S if late else WildEncounterDirector.calm(d, "hold_words_s", rate)):
+		return "words"
+	if late:
+		return ""
+	return "ahead" if q.near_ahead(WildEncounterDirector.calm(d, "hold_ahead_m", rate)) else ""
+
+
+## Metres until the words of each place by a road can be heard, for the places looked at so far: one more is measured each call.
+func place_edges_m(lv: Node, places: ValleyPlaces, pos: Vector3) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var measured := false
+	for r: Dictionary in places.plan_list:
+		var id := String(r["id"])
+		var at: Vector3 = r["pos"]
+		if not _by_road.has(id):
+			if measured:
+				continue
+			measured = true
+			var reach := places.reach_of(id)
+			_by_road[id] = [reach] if String(r["poi"]) != "site:farmstead" and float(place_info(lv, at)["dist"]) <= reach else []
+		var far: Array = _by_road[id]
+		if not far.is_empty():
+			out.append(maxf(0.0, Vector2(at.x - pos.x, at.z - pos.z).length() - float(far[0])))
+	return out
+
+
+## Metres to the edge of each town (Belorgard first), 0 inside; the same circles as town_at.
+static func town_edges_m(lv: Node, pos: Vector3) -> PackedFloat32Array:
+	var clear := float(_pacing().get("town_clear_m", 85.0))
+	var xz := Vector2(pos.x, pos.z)
+	var out := PackedFloat32Array([maxf(0.0, xz.length() - clear)])
+	for t: Dictionary in towns(lv):
+		var c: Vector2 = t["pos"]
+		if c.length() >= 1.0:
+			out.append(maxf(0.0, xz.distance_to(c) - float(t["radius_m"])))
+	return out
 
 
 # ------------------------------------------------------------------ drawing and placing
@@ -161,10 +220,11 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var rate := rate_of(s) * scout_rate(s, slot)   # cloud SK: scouting.encounter_rate_mult
 	var view := {"walked_m": st["walked_m"], "now_min": now, "last_m": st["last_m"], "last_min": st["last_min"],
 		"checks": st["checks"], "memory": st["memory"], "play_s": float(st.get("play_s", 0.0)), "last_play_s": float(st.get("last_play_s", 0.0)),
-		"hold_until_s": float(st.get("hold_until_s", 0.0))}
+		"hold_until_s": float(st.get("hold_until_s", 0.0)), "eager": (INF if overdue(lv) else float(d["pacing"].get("country_eager", 1.0))) if is_country(lv) else 1.0}
 	var place := place_info(lv, pos)
 	_track_direction(slot, place)
-	var own := WildEvening.turn(st, WildEncounterDirector.due(d, view, rate, seed, slot), WildEncounterDirector.check_p(d, rate),
+	var asked := WildEncounterDirector.due(d, view, rate, seed, slot)
+	var own := WildEvening.turn(st, asked, float(asked["p"]),
 		_JourneyKnobs.overrides_of(s), seed, log.barred(slot, _pacing()))      # the world's own meeting, while it is owed
 	var du := own
 	st["checks"] = int(st["checks"]) + 1
@@ -447,6 +507,7 @@ func _ensure_roads(lv: Node) -> void:
 		return
 	_roads_for = wid
 	_roads.clear()
+	_by_road.clear()
 	_junctions.clear()
 	var tr: Object = null
 	var ad: Variant = lv.get(&"ai_director")

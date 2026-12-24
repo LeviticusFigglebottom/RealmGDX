@@ -3323,7 +3323,7 @@ func interact_candidates() -> Array:
 		if eco.caravans != null:
 			var cv := eco.caravans.nearest(pos, ValleyCaravanParties.MEET_RADIUS_M)
 			if not cv.is_empty():
-				out.append({"id": "caravan:%d" % int(cv["traffic_id"]), "kind": "caravan", "ref": int(cv["traffic_id"]),
+				ValleyLife.of(self).quiet.also({"id": "caravan:%d" % int(cv["traffic_id"]), "kind": "caravan", "ref": int(cv["traffic_id"]),   # cloud Y: the road's everyday life
 					"pos": _flat_at(cv.get("pos", pos), pos), "reach": ValleyCaravanParties.MEET_RADIUS_M, "fixed": false})
 		for rh: Dictionary in eco.rehost_points(pos):
 			out.append({"id": "rehost:" + String(rh.get("anchor", "")), "kind": "rehost", "rec": rh, "pos": _flat_at(rh["pos"], pos),

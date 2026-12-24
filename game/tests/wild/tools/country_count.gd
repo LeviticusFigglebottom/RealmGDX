@@ -21,7 +21,7 @@ extends SceneTree
 ## Run (one seed, ~15-40 min wall; JSON to out=, default user://country_count_<seed>.json):
 ##   REALM_REGION=1 XDG_DATA_HOME="$(mktemp -d)" $GODOT --headless --fixed-fps 60 --path game \
 ##       --script res://tests/wild/tools/country_count.gd -- seed=11 [preset=old_empire] [out=/abs/path.json] \
-##       [towns=3] [cap_min=120] [probe=1] [gait=walk]
+##       [towns=3] [cap_min=120] [probe=1] [gait=walk] [skip=legs already walked]
 ## Seed also from env COUNT_SEED. probe=1 boots, prints the country and the planned loop, and quits.
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
@@ -42,6 +42,7 @@ var preset := "old_empire"
 var out_path := ""
 var n_towns := 3
 var cap_s := 7200.0
+var skip := 0
 var probe := false
 var sprint := true              # gait=walk: W alone, no Shift
 
@@ -59,6 +60,8 @@ var mode := "walk"               # walk | ride
 var mode_why := ""
 var how := {"key_frames": 0, "step": 0, "nudge": 0, "cards_closed": 0}
 
+var _plan := {}
+var _wrote_s := 0.0
 var _toast_n := 0
 var _last_prompt := ""
 var _prompt_last_t := {}         # text -> played s it was last up
@@ -67,6 +70,7 @@ var _town := ""
 var _set_pieces: Array = []      # {id, kind, pos: Vector2}
 var _passed := {}
 var _travellers := {}            # group id -> played s last passed
+var _why := ""
 var _enc_seen := {}              # id -> {drawn, sight, met}
 var _party_id := ""
 var _found_n := -1
@@ -89,6 +93,7 @@ func _initialize() -> void:
 			"out": out_path = val
 			"towns": n_towns = int(val)
 			"cap_min": cap_s = float(val) * 60.0
+			"skip": skip = int(val)
 			"probe": probe = val == "1"
 			"gait": sprint = val != "walk"
 	if OS.get_environment("COUNT_SEED") != "" and not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("seed=")):
@@ -160,6 +165,8 @@ func watch() -> void:
 	if t != _town:
 		if t != "":
 			_ev("look", "town", "entered " + t)
+		else:
+			_ev("draw", "town", "left " + _town)
 		_town = t
 	# set pieces within 30 m
 	_refresh_places()
@@ -189,6 +196,10 @@ func watch() -> void:
 	# wild encounters
 	var wild := ValleyLife.of(v).provider("wild") as WildEncounters
 	if wild != null:
+		var why := String(wild.last_draw.get("reason", ""))
+		if why != _why:
+			_why = why
+			print("COUNT ASKED %.1f s: %s at %s, %.0f s since a deed" % [played_s(), why, str(xz.round()), ValleyLife.of(v).quiet.since_deed()])     # why the road is empty just now
 		var e := wild.live_of(slot)
 		if not e.is_empty():
 			var id := str(e.get("id", ""))
@@ -435,6 +446,8 @@ func follow(path: PackedVector2Array, label: String) -> bool:
 		await physics_frame
 		how["key_frames"] += 1
 		watch()
+		if played_s() - _wrote_s >= BIN_S:
+			_write(_plan, true)
 		if played_s() > cap_s:
 			_fail("played-time cap %.0f min reached on '%s'" % [cap_s / 60.0, label])
 			break
@@ -488,6 +501,7 @@ func follow(path: PackedVector2Array, label: String) -> bool:
 		"end_off_m": snappedf(_xz().distance_to(path[n - 1]), 0.1)}
 	legs.append(r)
 	print("COUNT LEG %s" % str(r))
+	_write(_plan, true)
 	if not ok:
 		_fail("leg '%s' not finished: %.0f m from its end" % [label, r["end_off_m"]])
 	return ok
@@ -661,6 +675,7 @@ func _run() -> void:
 		mode = "walk"
 		mode_why = why
 	print("COUNT mode %s: %s" % [mode, mode_why])
+	_plan = plan
 	plan["mode"] = mode
 	plan["mode_why"] = mode_why
 	# ---- the loop by keys
@@ -670,6 +685,17 @@ func _run() -> void:
 	stops.append({"name": "Belorgard", "gi": s_i, "pos": start, "hamlet_id": ""})
 	var prev_name := "Belorgard"
 	for stop: Dictionary in stops:
+		if skip > 0:                                  # skip=N: the first N legs were walked in another run; he is set down at their end
+			skip -= 1
+			prev_name = String(stop["name"])
+			here = int(stop["gi"])
+			if skip == 0:
+				p.teleport(Vector3(g_pts[here].x, 0.0, g_pts[here].y))
+				await p.frames(240)
+				_town = _town_here(_xz())
+				_last_prompt = ""
+				print("COUNT set down at %s" % prev_name)
+			continue
 		var tr := _dijkstra(here)
 		var path := _path(tr, int(stop["gi"]))
 		path.append(stop["pos"] as Vector2)
@@ -832,19 +858,24 @@ func _event_at(t: float) -> Dictionary:
 	return {"t": t}
 
 
-func _write(plan: Dictionary) -> void:
+## partial: the count so far (after each leg and every ten minutes of play), without the printed summary: a killed walk tells it too.
+func _write(plan: Dictionary, partial := false) -> void:
+	_plan = plan
+	_wrote_s = played_s()
 	var sm := _summary() if v != null else {}
 	plan["set_piece_list"] = _set_pieces.map(func(sp: Dictionary) -> Dictionary: return {"id": sp["id"], "kind": sp["kind"],
 		"x": roundi((sp["pos"] as Vector2).x), "z": roundi((sp["pos"] as Vector2).y), "basin": absf((sp["pos"] as Vector2).x) <= 256.0 and absf((sp["pos"] as Vector2).y) <= 256.0,
 		"closest_m": roundi(float(sp.get("closest", -1.0))) if sp.has("closest") else -1, "closest_t": sp.get("closest_t", -1), "closest_leg": sp.get("closest_leg", "")})
 	plan["traffic"] = traffic_max
-	var doc := {"seed": seed_val, "preset": preset, "region": OS.get_environment("REALM_REGION"), "fixed_fps": Engine.physics_ticks_per_second,
+	var doc := {"partial": partial, "seed": seed_val, "preset": preset, "region": OS.get_environment("REALM_REGION"), "fixed_fps": Engine.physics_ticks_per_second,
 		"plan": plan, "summary": sm, "legs": legs, "how": how, "stuck": stuck, "failures": failures, "events": events,
 		"errors": p.trap.lines.slice(0, 20) if p != null else [], "error_count": p.trap.count if p != null else 0}
 	var f := FileAccess.open(out_path, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(doc, "  "))
 		f.close()
+	if partial:
+		return
 	if not sm.is_empty():
 		print("COUNT SUMMARY seed %d: %.1f played min (%d game min, %d s wall), %d m, looks %d (%.1f/10 min; %d moments, %d echoes), acts %d (%.1f/10 min), longest nothing %d s at %s" % [
 			seed_val, sm["played_min"], sm["game_min"], sm["wall_s"], sm["metres"], sm["looks"], sm["looks_per_10"], sm["look_moments"], sm["echo_toasts"], sm["acts"], sm["acts_per_10"],

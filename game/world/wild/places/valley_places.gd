@@ -443,7 +443,8 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if run_m > 0.0:                             # running past is not asking: the words come when he slows or stops
 			reach = minf(reach, run_m)
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
-			out.append({"id": CAND + String(p["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true})
+			out.append({"id": CAND + String(p["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true,
+				"everyday": String(p["poi"]) == "site:farmstead"})
 	for n: Dictionary in nest_list:
 		var at: Vector3 = n["pos"]
 		var reach := reach_of(String(n["id"]))
@@ -453,7 +454,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		var at: Vector3 = r["pos"]
 		var reach := reach_of(String(r["id"]))
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
-			out.append({"id": CAND + String(r["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true})
+			out.append({"id": CAND + String(r["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true, "everyday": true})
 	for v_v: Variant in wp.valley.get("vantages", []):
 		var v: Dictionary = v_v
 		var at := Vector3(float(v["xz"][0]), pos.y, float(v["xz"][1]))
