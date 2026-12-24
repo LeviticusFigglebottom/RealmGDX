@@ -262,7 +262,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	look = RegionBiomeLook.new()        # cloud L looks: palette now, ground map on workers
 	look.start(design)
 	open_pages = design.open_pages()
-	_town_ways = _ways_in_towns()
+	_town_ways = ways_in_towns(design)
 	roadside = RegionRoadside.new()
 	roadside.setup(design, seed_val, p_settle.get("roadside", {}))
 	if Bank.Fine.on():
@@ -1999,7 +1999,8 @@ func _clear_of_ways(xf: Transform3D, qs: float, reach: float, mids: PackedVector
 
 
 ## The main streets and gates of the towns, which the field's road edge knows nothing of: [bounds, points, half width].
-func _ways_in_towns() -> Array:
+## `beyond` false: without the stretches before the gates (the test plants the fault so).
+static func ways_in_towns(design: RegionDesign, beyond := true) -> Array:
 	var out: Array = []
 	var add := func(pts: PackedVector2Array, hw: float) -> void:
 		var r := Rect2(pts[0], Vector2.ZERO)
@@ -2014,11 +2015,46 @@ func _ways_in_towns() -> Array:
 			if bool(w["gate"]):
 				var d: Vector2 = (w["dir"] as Vector2).normalized() * GATE_CLEAR_M
 				add.call(PackedVector2Array([(w["pos"] as Vector2) - d, (w["pos"] as Vector2) + d]), 1.5)
+				if beyond:
+					for run: Array in bare_roads(design, w["pos"]):
+						add.call(run[0], float(run[1]))
+	return out
+
+
+## Where a road near a gate is none to the field: the ground before a gate is the town's (RegionDesign.give_ground), and the
+## gate's own way lies there. [points, half width] of each such stretch, to where the field's road begins again.
+static func bare_roads(design: RegionDesign, gate: Vector2) -> Array:
+	var out: Array = []
+	for rd: Dictionary in design.plan.get("roads", []):
+		var pts: PackedVector2Array = rd["points"]
+		if SettlementPlanner.poly_dist(gate, pts) > GATE_ROAD_M:
+			continue
+		var hw := float(rd["half_width"])
+		var run := PackedVector2Array()
+		for i in range(1, pts.size()):
+			if Geometry2D.get_closest_point_to_segment(gate, pts[i - 1], pts[i]).distance_to(gate) > GATE_ROAD_M:
+				if run.size() > 1:
+					out.append([run, hw])
+				run = PackedVector2Array()
+				continue
+			var n := maxi(ceili(pts[i].distance_to(pts[i - 1])), 1)
+			for k in n:
+				var p := pts[i - 1].lerp(pts[i], float(k) / n)
+				if p.distance_to(gate) < GATE_ROAD_M and RegionSites._road_at(design, p.x, p.y).x > 0.5 - hw:
+					run.append(p)
+				else:
+					if not run.is_empty():
+						run.append(p)                          # one point into the road that is felt: no gap between the two
+						out.append([run, hw])
+					run = PackedVector2Array()
+		if run.size() > 1:
+			out.append([run, hw])
 	return out
 
 
 const WAY_VERGE_M := 0.3              # as near a way's edge as a bough may hang
 const WAY_FEEL_M := 1.0               # a box is felt over a way at points this far apart: no way is so narrow
+const GATE_ROAD_M := 40.0             # so far from a gate its road may be the town's ground (RegionSites._gates_of), and is looked at
 const GATE_CLEAR_M := 7.0             # in front of a gate and behind it: a cart and her horse
 const RIDER_M := 2.8                  # a rider's head over the ground, and a little
 
