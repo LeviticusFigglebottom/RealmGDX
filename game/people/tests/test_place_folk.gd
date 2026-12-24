@@ -135,6 +135,12 @@ func _ways() -> void:
 		var need := {}
 		for w: Variant in (Folk.doc()["kinds"][kind].get("live", []) as Array) + (Folk.doc()["kinds"][kind].get("come", []) as Array):
 			var c: Dictionary = Folk.doc()["callings"][w[0] if w is Array else w]
+			if bool(c.get("posted", false)):
+				var one := {}
+				for r: Array in c["day"]:
+					one[r[2]] = true
+				_ok("PF8", one.size() == 1, "%s: who is posted has one spot and never walks" % kind)
+				continue
 			for r: Array in c["day"]:
 				need[r[2]] = true
 				for q: Array in (c.get("rounds", {}) as Dictionary).get(r[2], []):
@@ -146,13 +152,14 @@ func _ways() -> void:
 			if i == 2:
 				spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, func(x: float, _z: float) -> float: return minf(0.0, (x - PoiBody.half_of(kind).x) * 0.1))
 			var m := PoiBody.make(spec, false)
-			var at := {"front": Vector3(PoiBody.spot_of(kind).x, 0.0, PoiBody.half_of(kind).y - 0.5)}
+			var at := {}
 			for h: Dictionary in m["hooks"]:
 				if need.has(h["kind"]) or h["kind"] == "inside":
 					at[h["kind"]] = h["pos"]
 			var lacks: Array = need.keys().filter(func(s: String) -> bool: return not at.has(s))
 			var t0 := Time.get_ticks_usec()
-			var ways := Ways.new(m["canvas"], m["land"])
+			var ways := Ways.new(kind, m["canvas"], m["land"])
+			at["front"] = ways.front
 			var ms := float(Time.get_ticks_usec() - t0) / 1000.0
 			var none: Array = []
 			for a: String in at:
@@ -166,4 +173,4 @@ func _ways() -> void:
 					for y in 20:
 						for w: Vector2i in [Vector2i(q - 12, -12), Vector2i(q - 12, 12), Vector2i(-12, q - 12), Vector2i(12, q - 12)]:
 							c2.vol.set_voxel(c2.vi((at["watch"] as Vector3).x) + w.x, c2.gy + y, c2.vk((at["watch"] as Vector3).z) + w.y, 1)
-				_ok("PF8", Ways.new(c2, m["land"]).way(at["front"], at["watch"]).is_empty(), "the check bites: walled in, there is no way")
+				_ok("PF8", Ways.new(kind, c2, m["land"]).way(at["front"], at["watch"]).is_empty(), "the check bites: walled in, there is no way")

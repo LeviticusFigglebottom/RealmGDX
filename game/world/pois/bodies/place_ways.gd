@@ -7,18 +7,25 @@ const MAN := {"radius": 2.0, "height": 14, "step": 2, "max_drop": 2}      # voxe
 const SNAP_M := 1.0                       # a spot against a wall is come to this near
 
 var nav: VoxelNav = null
+var front := Vector3.ZERO              # where one comes onto its ground, his feet on what is there
 var _off := Vector3.ZERO
 
 
 ## `c` is changed: the land is laid under what stands on it.
-func _init(c: PoiCanvas, land: PackedInt32Array) -> void:
+func _init(kind: String, c: PoiCanvas, land: PackedInt32Array) -> void:
 	_off = Vector3(c.cx, c.gy, c.cz)
 	var earth := c.ids("path")[0] as int
 	for k in c.sz:
 		for i in c.sx:
-			var y := (land[i + k * c.sx] if not land.is_empty() and c.stand.size() > 0 else c.gy) - 1
+			var y := (land[i + k * c.sx] if not land.is_empty() else c.gy) - 1
 			if c.vol.get_voxel(i, y, k) == 0 and c.vol.get_voxel(i, y - 1, k) == 0 and not _sunk(c, i, y, k):
 				c.vol.set_voxel(i, y, k, earth)
+	var i0 := clampi(c.vi(PoiBody.spot_of(kind).x), 0, c.sx - 1)
+	var k0 := clampi(c.vk(PoiBody.half_of(kind).y - 0.5), 0, c.sz - 1)
+	var y0 := c.gy + 4
+	while y0 > 0 and c.vol.get_voxel(i0, y0 - 1, k0) == 0:
+		y0 -= 1
+	front = (Vector3(i0, y0, k0) + Vector3(0.5, 0.0, 0.5) - _off) / PoiCanvas.INV
 	nav = VoxelNav.new()
 	nav.setup(Vector3i.ZERO, Vector3i(c.sx, c.sy, c.sz), MAN)
 	nav.load_volume(c.vol, Vector3i.ZERO, Vector3i(c.sx, c.sy, c.sz))
@@ -41,6 +48,8 @@ func way(from: Vector3, to: Vector3) -> PackedVector3Array:
 		return out
 	for p: Vector3 in got["points"]:
 		out.append((p - _off) / PoiCanvas.INV)
+	if out.size() == 1:
+		out.insert(0, from)
 	if out.is_empty() or Vector2(out[-1].x - to.x, out[-1].z - to.z).length() > SNAP_M:
 		return PackedVector3Array()
 	out[-1] = to

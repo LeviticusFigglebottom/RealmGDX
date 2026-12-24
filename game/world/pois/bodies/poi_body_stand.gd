@@ -119,7 +119,7 @@ func hooks_of(id: String, kind := "") -> Array:
 	var n := node_of(id)
 	var yaw := float((rows[id]["lie"] as Dictionary)["yaw"])
 	if kind == FRONT:
-		return [{"kind": FRONT, "pos": n.global_transform * Vector3(PoiBody.spot_of(String(rows[id]["kind"])).x, 0.0, PoiBody.half_of(String(rows[id]["kind"])).y - 0.5), "yaw": yaw}]
+		return [{"kind": FRONT, "pos": n.global_transform * (made_of(id)["ways"] as PlaceWays).front, "yaw": yaw}]
 	for h: Dictionary in made_of(id)["hooks"]:
 		if kind == "" or String(h["kind"]) == kind or String(h["kind"]).begins_with(kind + ":"):
 			out.append({"kind": String(h["kind"]), "pos": n.global_transform * (h["pos"] as Vector3), "yaw": yaw + float(h.get("yaw", 0.0))})
@@ -253,8 +253,8 @@ func _start(id: String, spec: Dictionary) -> void:
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
 	spec["keep_canvas"] = true
 	var made := PoiBody.make(spec, p_visuals)
-	if PlaceFolk.has_kind(String(spec["kind"])):
-		made["ways"] = PlaceWays.new(made["canvas"], made["land"])       # the canvas is his from here on
+	if PlaceFolk.has_people(String(spec["kind"])):
+		made["ways"] = PlaceWays.new(String(spec["kind"]), made["canvas"], made["land"])       # the canvas is his from here on
 	made.erase("canvas")
 	made.erase("land")
 	made["shape"] = shape_of(made["faces"])
@@ -532,18 +532,23 @@ func _tend_folk(id: String, u: Dictionary, d: float) -> void:
 			_people.drop_person(pid)
 			folk.erase(pid)
 		elif not bool(f["leaves"]):
-			f["leaves"] = _send(id, u, pid, {"spot": _out_by(spots, pid), "does": "idle_look", "holds": ""})
+			_send(id, u, pid, {"spot": _out_by(spots, pid), "does": "idle_look", "holds": ""})
+			f["leaves"] = true                                # from a post nobody walks down from he is gone when nobody looks
 	for pid: String in due:
 		if folk.has(pid):
 			continue
 		var now: Dictionary = due[pid][1]
-		var from := hooks_of(id, String(now["spot"]) if straight else _out_by(spots, pid))[0] as Dictionary
+		var to := hooks_of(id, String(now["spot"]))[0] as Dictionary
+		var from := to if straight else hooks_of(id, _out_by(spots, pid))[0] as Dictionary
+		var walks := not straight and _way(u, from["pos"], to["pos"]).size() > 1
+		if not walks:
+			from = to
 		if not straight and not _unseen(from["pos"]):
 			continue                                          # he comes when nobody stares at where he comes from
 		_people.person(pid, due[pid][0]["who"], from["pos"], float(from["yaw"]), StringName(String(now["does"])), StringName(String(now["holds"])))
-		folk[pid] = {"spot": String(now["spot"]) if straight else "", "leaves": false,
+		folk[pid] = {"spot": "" if walks else String(now["spot"]), "leaves": false,
 			"title": String((PlaceFolk.doc()["callings"][due[pid][0]["calling"]] as Dictionary).get("title", ""))}
-		if not straight:
+		if walks:
 			_send(id, u, pid, now)
 	u["people"] = folk.keys()
 
@@ -568,19 +573,23 @@ static func _out_by(spots: Array, pid: String) -> String:
 	return "inside" if "inside" in spots and not pid.contains("@") else FRONT
 
 
+func _way(u: Dictionary, from: Vector3, to: Vector3) -> PackedVector3Array:
+	var ways: PlaceWays = (u["made"] as Dictionary).get("ways")
+	if ways == null:
+		return PackedVector3Array()
+	var x := (u["node"] as Node3D).global_transform
+	var way := ways.way(x.affine_inverse() * from, x.affine_inverse() * to)
+	for i in way.size():
+		way[i] = x * way[i]
+	return way
+
+
 ## On foot from where he is to a spot. False when there is no way (then he stays where he is).
 func _send(id: String, u: Dictionary, pid: String, now: Dictionary) -> bool:
-	var ways: PlaceWays = (u["made"] as Dictionary).get("ways")
-	var node := u["node"] as Node3D
 	var to := hooks_of(id, String(now["spot"]))
-	if ways == null or to.is_empty():
-		return false
-	var inv := node.global_transform.affine_inverse()
-	var way := ways.way(inv * _people.pos_of(pid), inv * (to[0]["pos"] as Vector3))
+	var way := _way(u, _people.pos_of(pid), to[0]["pos"]) if not to.is_empty() else PackedVector3Array()
 	if way.size() < 2:
 		return false
-	for i in way.size():
-		way[i] = node.global_transform * way[i]
 	way[0] = _people.pos_of(pid)
 	_people.send(pid, way, float(to[0]["yaw"]), StringName(String(now["does"])), StringName(String(now["holds"])), StringName(String(now.get("brings", ""))))
 	(u["folk"][pid] as Dictionary)["spot"] = String(now["spot"])

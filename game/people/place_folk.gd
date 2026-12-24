@@ -22,6 +22,12 @@ static func has_kind(kind: String) -> bool:
 	return (doc()["kinds"] as Dictionary).has(kind)
 
 
+## Can anybody be met there at all?
+static func has_people(kind: String) -> bool:
+	var r: Dictionary = (doc()["kinds"] as Dictionary).get(kind, {})
+	return r.has("live") or r.has("come")
+
+
 ## Everybody of a place on that day, living there or come for the day; the same call gives the same people for ever.
 static func of(place: Dictionary) -> Array:
 	var out: Array = []
