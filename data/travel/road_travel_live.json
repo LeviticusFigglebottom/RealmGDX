@@ -67,6 +67,7 @@
   "stalls": {
     "doc": "Audit 1 item 5 (cloud W): what Belorgard's market stalls trade (game/scenes/valley/valley_deeds_presenter.gd open_stall). Every stall sells grain, the staple, and the line of goods of the stall its keeper stands at (lines[i] for the market's stall_front anchor i, data/ai/belorgard_places.json); a stall buys any good in the pack at the market's sell price, at most sells_max kinds on one card. Prices are ValleySurfaces' (the Chronicle's board for the town you stand in); every sale gluts the good (data/ai/land.json market).",
     "lines": [["meat_fish", "cloth"], ["cloth", "luxury"], ["iron", "tools_weapons"], ["timber", "stone"], ["luxury", "iron"]],
+    "minds": "With the levy: %s. The stalls that are still kept sell what the empty ones held.",
     "grain_hint": "%d copper a measure; %d left today.", "grain_out": "Sold out. More comes at dawn.",
     "grain_dear_at_bp": 25000, "grain_dear": "\"I know what I am asking for grain,\" says %s. \"There is next to none in the town, and folk are going without.\"",
     "doc_easing": "Lane N: grain still dear (dear_at times its base) but falling: its price stands easing_bp under the Chronicle's own smoothed price. Then the keeper says so instead of grain_dear.",

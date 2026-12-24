@@ -661,6 +661,10 @@ $godotSuites = @(
     @{ Name = "test_town_trade_rooms"; Script = "res://tests/townlife/test_town_trade_rooms.gd" },
     # Cloud X: the inn says the hour it is and the crowd it has (seconds).
     @{ Name = "test_inn_hour"; Script = "res://tests/life/test_inn_hour.gd" },
+    # Cloud CT, V91/A52: the council's chamber: the keeper, the sitting evening, listen, speak, the vote and its effect (about 5 min).
+    @{ Name = "test_town_council_hall"; Script = "res://tests/townlife/test_town_council_hall.gd" },
+    # The same chamber against a session without a world: the chosen councillor, ballots, two players, 22:00, the stall toll (under a minute).
+    @{ Name = "test_town_council_session"; Script = "res://world/townlife/tests/test_town_council_session.gd" },
     # Cloud X defeat frame: the lost hours behind the card: the same hash as in one call, no frame over 0.1 s, and a second
     # blow, a save, a load and leaving in the middle (about 2 min).
     @{ Name = "test_defeat_frame"; Script = "res://tests/life/test_defeat_frame.gd" },
@@ -756,10 +760,19 @@ $godotSuites = @(
     @{ Name = "test_town_credit"; Script = "res://world/townlife/tests/test_town_credit.gd" },
     # Cloud CT, A48: what a prayer gives, once a day, with an end and a number (pure).
     @{ Name = "test_town_blessing"; Script = "res://world/townlife/tests/test_town_blessing.gd" },
+    # Cloud CT, A110: the fair's rules (the four days, the rare things, the butts' and the ring's odds), pure.
+    @{ Name = "test_town_fair"; Script = "res://world/townlife/tests/test_town_fair.gd" },
+    # Cloud CT, A51: the election day's rules (the days, the roll, who wins, once per election, the chair), pure.
+    @{ Name = "test_town_election"; Script = "res://world/townlife/tests/test_town_election.gd" },
+    @{ Name = "test_town_election_session"; Script = "res://world/townlife/tests/test_town_election_session.gd" },
     # Cloud CT: Belorgard's businesses from New Journey by player commands (shut at dusk, sleep, buy, haggle, work, save, steal).
     @{ Name = "test_town_life_journey"; Script = "res://tests/townlife/test_town_life_journey.gd" },
     @{ Name = "test_town_work_time"; Script = "res://tests/townlife/test_town_work_time.gd" },
+    # Cloud CT, S12: eight cards that said something happened now take their time and give their skill or coin, or are shut with the reason.
+    @{ Name = "test_cards_keep_their_word"; Script = "res://tests/townlife/test_cards_keep_their_word.gd" },
     @{ Name = "test_town_market_day"; Script = "res://tests/townlife/test_town_market_day.gd" },
+    @{ Name = "test_town_fair_day"; Script = "res://tests/townlife/test_town_fair_day.gd" },
+    @{ Name = "test_town_election_day"; Script = "res://tests/townlife/test_town_election_day.gd" },
     @{ Name = "test_town_givers"; Script = "res://tests/townlife/test_town_givers.gd" },
     # Cloud CT, A40 and V109: a stall of his own founded, staffed and run for two weeks by keys.
     @{ Name = "test_town_own_week"; Script = "res://tests/townlife/test_town_own_week.gd" },

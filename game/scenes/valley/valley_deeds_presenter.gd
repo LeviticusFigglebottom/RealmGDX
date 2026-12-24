@@ -270,6 +270,12 @@ static func stall_line_at(minute: int) -> String:
 	return "Nobody minds the stall just now. Its keeper is about the square; come back when someone stands behind the counter."
 
 
+## Whose goods are sold here besides, on the card of a stall that is kept while others march. "" in peace.
+func _minds_line() -> String:
+	var gone := _levied_keepers()
+	return "\n" + String(stall_cfg().get("minds", "")) % " and ".join(PackedStringArray(gone)) if not gone.is_empty() and stall_cfg().has("minds") else ""
+
+
 func _stall_keeper_near(pos: Vector3) -> int:
 	var dl := _deeds()
 	var obs := observers()
@@ -359,6 +365,9 @@ func open_board() -> Dictionary:
 	var feast := TownFeast.notice(s)                                                              # cloud PR: a feast today or near
 	if not feast.is_empty():
 		facts.push_front(feast)
+	var fair := TownFair.notice(valley)                                                             # cloud CT: the season's fair, days before
+	if not fair.is_empty():
+		facts.push_front(fair)
 	for k: Dictionary in OldDeeds.customs(s.chronicle, s.active_settlement_id, player_slot):      # cloud PR: the days this town keeps
 		facts.append({"k": String(k.name), "v": "%s. Kept since %s, %s ago.%s" % [String(k.when), String(k.why), String(k.years),
 			" It is today." if int(k.days_to) == 0 else ""]})
@@ -443,7 +452,7 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		{"k": SettlementServices.word("fact_stall_purse"), "v": SettlementServices.word("money") % int(sf.market.merchant_coin)}]
 	var spec := {"title": ThemeData.word("stall.title", "%s's Stall") % dl.store.first_name(keeper), "subtitle": ThemeData.word("stall.place", "The market square"),
 		"body": ThemeData.word("stall.body", "%s is busy with another customer. Coin and wares sit within easy reach.") % nm
-			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + dearth,
+			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + _minds_line() + dearth,
 		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}
 	var law_book := RealmLawBook.of(s)
 	if law_book != null and not law_book.market_fact().is_empty():
@@ -479,10 +488,48 @@ func stall_goods(keeper: int) -> Array:
 	var i := shut_stall_near(_player_pos())
 	if i < 0:
 		i = posmod(keeper, lines.size())
+	var deals: Array = (lines[i % lines.size()] as Array).duplicate()
+	deals.append_array(minded_goods(i, _kept_stalls(), lines) if not _levied_keepers().is_empty() else [])
 	var out: Array = ["grain"]
-	for g: Variant in (lines[i % lines.size()] as Array):
+	for g: Variant in deals:
 		if ValleySurfaces.BASE_PRICES.has(StringName(str(g))) and not (String(g) in out):
 			out.append(String(g))
+	return out
+
+
+## Cloud CT: while keepers march with the levy, the stalls still kept sell the goods of those that stand empty, shared out
+## in turn, so that a war of months takes no good off the market altogether. `kept`: the indices of the stalls with somebody
+## behind them.
+static func minded_goods(i: int, kept: Array, lines: Array) -> Array:
+	var out: Array = []
+	var at := kept.find(i)
+	if at < 0:
+		return out
+	var n := 0
+	for k in lines.size():
+		if not kept.has(k):
+			if n % kept.size() == at:
+				out.append_array(lines[k] as Array)
+			n += 1
+	return out
+
+
+func _levied_keepers() -> Array:
+	var rw: Variant = _session().get(&"realm_watch")
+	return (rw as RealmWatch).levied_keepers() if rw is RealmWatch else []
+
+
+## The market's stalls with a keeper behind them now, by index.
+func _kept_stalls() -> Array:
+	var out: Array = []
+	var r := _residents()
+	var places: Variant = r.get(&"places") if r != null else null
+	if places == null:
+		return out
+	for i in int((places as Object).call(&"anchor_count", "market", "stall_vendor")):
+		var at: Vector2 = (places as Object).call(&"anchor", "market", "stall_vendor", i)
+		if _stall_keeper_near(Vector3(at.x, _player_pos().y, at.y)) != 0:
+			out.append(i)
 	return out
 
 

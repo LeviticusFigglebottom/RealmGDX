@@ -265,16 +265,26 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			# At the player's height, as the valley's other doors (_flat_at): a planner's door height is its lot's, not
 			# the ground the player stands on.
 			out.append({"id": ID_PREFIX + String(b["bid"]), "pos": Vector3(bp.x, pos.y, bp.z), "reach": reach, "fixed": true, "bias_deg": float(TownCatalog.top().get("door_bias_deg", 15.0))})
-	for hn: String in handlers.keys():
-		if (handlers[hn] as Object).has_method(&"candidates"):
-			out.append_array((handlers[hn] as Object).call(&"candidates", self, lv, pos) as Array)
+	for hn: String in handlers.keys():       # a part's own things to walk up to (the hustings of an election day)
+		if (handlers[hn] as Object).has_method(&"part_candidates"):
+			for m: Dictionary in (handlers[hn] as Object).call(&"part_candidates", self, lv, pos) as Array:
+				out.append({"id": "%s%s:%s" % [ID_PREFIX, hn, m["id"]], "pos": Vector3(m["pos"].x, pos.y, m["pos"].z), "reach": float(m["reach"]), "fixed": true,
+					"bias_deg": float(m.get("bias_deg", TownCatalog.top().get("door_bias_deg", 15.0)))})
 	return out
 
 
-## The part whose own thing `t` is (its id starts with the part's name), null for a business.
-func _part_of_target(t: Dictionary) -> Object:
-	var h: Object = handlers.get(String(t.get("id", "")).get_slice(":", 0), null)
-	return h if h != null and h.has_method(&"candidates") else null
+## [handler, its own id] of a target that is a part's, [] else.
+func _part_of_target(t: Dictionary) -> Array:
+	var p := String(t.get("id", "")).trim_prefix(ID_PREFIX).split(":", true, 1)
+	var h: Object = handlers.get(p[0], null)
+	return [h, p[1]] if p.size() == 2 and h != null and h.has_method(&"part_open") else []
+
+
+## Opens a part's own page on the card, not a business's: `who` stands for the business (bid, sid) while it is open.
+func open_part_page(lv: Node, who: Dictionary, page: String, spec: Dictionary) -> Dictionary:
+	_lv = lv
+	_talk = who
+	return show_page(lv, page, spec)
 
 
 ## Each part's handler that lives on the frame (bells, a bank's due loans, a business's takings) has `tick(tl, lv, dt)`.
@@ -286,8 +296,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
-	if _part_of_target(t) != null:
-		return String(_part_of_target(t).call(&"prompt", self, lv))
+	var pt := _part_of_target(t)
+	if not pt.is_empty():
+		return String((pt[0] as Object).call(&"part_prompt", self, lv, pt[1]))
 	var b := _biz_of_target(lv, t)
 	if b.is_empty():
 		return ""
@@ -296,8 +307,10 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
-	if _part_of_target(t) != null:
-		return bool(_part_of_target(t).call(&"use", self, lv))
+	var pt := _part_of_target(t)
+	if not pt.is_empty():
+		(pt[0] as Object).call(&"part_open", self, lv, pt[1])
+		return true
 	var b := _biz_of_target(lv, t)
 	if b.is_empty():
 		return false
