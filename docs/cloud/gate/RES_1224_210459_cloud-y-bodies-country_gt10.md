@@ -1,10 +1,14 @@
-# Result 1224_210459_cloud-y-bodies-country_gt10 (part, 2 to come, by GT10)
+# Result 1224_210459_cloud-y-bodies-country_gt10 (part, 12 to come, by GT10)
 - branch: claude/cloud-y-bodies-country @ 61661e52; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 pass, 2 red, 12 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 21:06 UTC: test_place_bodies_stand part 3 and part 4, test_places_apart (Y_SEEDS=1,5,11), test_wild_places_data, test_sk_bodies, test_ct_bodies.** What is not named here is not mine.
 
 **test_places_apart, 3 of 4, one fault of 113 places:** seed 5, the necromancer's tower wc:necromancer_tower:625_-35 stands under a shrine, one of nature's set pieces (PA3: the woods were told and it is there all the same). Y's own STATUS has the suite 4 of 4 on seeds 1, 5 and 11 on claude/cloud-y-bodies, so by that it comes with the country's ground (not run on that branch here). Bodies against bodies, sites, roads and water (PA1, PA2) are clean on all three seeds.
+
+**test_place_bodies_stand: a part as asked walks 4 of its 14 kinds and no more.** Country 11 has two free places that can wear a missing kind; the test takes those and leaves the rest out (BS0 "4 of 14"). So "37 of 39" speaks for wayshrine, standing_stones, nomad_camp and hanging_tree in part 3, and for ice_shrine, giant_tree, hermit_cottage and mushroom_hollow in part 4; the other twenty kinds were not tried. Parts 1 and 2 on country 5 may well be the same (GT4). GT10 runs the twenty two at a time (rows "pair_..."), so each has a place.
+
+Part 3, the one real red: **standing_stones, the ritual cannot be done** (BS3): "Touch the tallest stone as the sun goes down" says "The place keeps its secret until dusk", and the same words after dark, nothing changes. Its rest, the rider's prompt, F5 and F9 are green. It stood on a borrowed place (the sacrificial altar's); not shown whether that matters.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
