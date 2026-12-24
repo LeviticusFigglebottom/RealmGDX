@@ -43,8 +43,23 @@ func _cell(seed_val: int) -> void:
 		await _click(pick)
 	var purse := p.purse()
 	if bool(_plot().get("in_plot", false)):
-		await _page("blow")
-		await _click("plot_strike")
+		await _close_cards()
+		await _press(&"quick_save")
+		await _frames(4)
+		for k in 6:                                     # the blow has a chance; this journey is of the one that fails: another hour, another throw
+			if k > 0:
+				print("     the seat was his: F9, and %d h later" % k)
+				await _press(&"quick_load")
+				await _frames(30)
+				await _close_cards()
+				desk = v.session.plot_desk()
+				for _h in k:
+					await _flagon("wait_hour")
+					await _close_cards()
+			await _page("blow")
+			await _click("plot_strike")
+			if String(desk.last_result(0).get("outcome", "")) != "coup":
+				break
 	print("     %s" % str(desk.last_result(0).get("notice_text", "")))
 	_ok("TAKEN", "the plot is over and he is judged", not bool(_plot().get("in_plot", false)) and String(desk.last_result(0).get("fate", "")) == "prison", str(desk.last_result(0)).left(200))
 	await _close_cards()
