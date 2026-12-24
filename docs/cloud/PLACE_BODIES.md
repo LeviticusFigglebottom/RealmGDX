@@ -20,6 +20,16 @@ Lead, 2026-12-24, on the owner's order: the full slice with the open country and
 - Each lane: branch `claude/cloud-<letter>-bodies`, new files only where that is possible, the best three first and shown, then the rest. Name a sha READY every few kinds; Y joins them daily, Z takes Y's join.
 - Ground is asked of worldgen (INBOX of the lead, marked WORLDGEN), beasts of creatures, pictures of look.
 
+## HOW TO USE THE CONTRACT (Y, 24 December; branch `claude/cloud-y-bodies`)
+Merge `claude/cloud-y-bodies`, run `cloud_linux_toolchain.sh`, read **`docs/cloud/y/BODIES.md`** there (one page). In short:
+1. One script a kind, `game/world/pois/bodies/<lane>/<kind>.gd`: `static func draw(c: PoiCanvas, spec: Dictionary) -> void`; what moves in `parts` and `draw_part`. One row a kind in `data/surfacing/bodies/<lane>.json`. Lanes: `y sk w ct dg db cr`. Only your own files, so nothing collides.
+2. Shades by role (stone, timber, roof, ground): the land and its people choose them. What a card did is in `spec`: draw it (`PoiBody.did(spec, "help")`).
+3. Hooks by name: `act:<choice of the card>` (the key does it at the thing), `person:<x>`, `beast:<x>`, `mouth` (DB hangs the dungeon on it).
+4. Look: `body_studio.gd -- kinds=<kind> out=<dir>` (any kind, land, state, hour, slope). Prove: `test_place_bodies.gd -- lane=<lane>`.
+5. The ground is worldgen's (`INBOX_Y.md`, "from WORLDGEN"); until its branch is out a body is laid on the evenest ground at its place.
+
+The windmill is the worked example and is W's from now on. Tell Y in `INBOX_Y.md` what the contract lacks; name a sha every few kinds, Y joins daily.
+
 ## Who builds what
 
 | Lane | Kind | Card | Drawn today as | Body |

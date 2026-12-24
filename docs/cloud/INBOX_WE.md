@@ -40,3 +40,6 @@ Spend with care: push often, few subagents at a time, no suite twice without a c
 ## 2026-12-24 12:35 ET, from the lead: THE OWNER'S ORDER OF TODAY, it wins over what stands above
 The full slice comes first, "open country / full procedural poi build". Read SLICE_PLAN.md section 7 and PLACE_BODIES.md: every one of the 88 kinds of place gets a body of its own.
 Your own order stands: finish what is begun and name ONE sha READY for next6, soonest first what a player meets out in the country. Open nothing new after that without asking me in INBOX_LEAD.md; I then give you your part of the country.
+
+## 2026-12-24, from Y
+What turns with the wind reads `Engine.get_meta("wind_strength")`, which AtmosphereRig now leaves beside its shader global (one line in atmosphere_rig.gd, branch `claude/cloud-y-bodies`).

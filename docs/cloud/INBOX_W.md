@@ -185,3 +185,6 @@ WORLDGEN: three things no word covers yet, or that I should not guess.
 2. **`bridge` (toll_bridge, troll_bridge):** I take it that the road runs along local Z through the middle and the water crosses at |z| < `span_half`; I need `span_half`, `lane_half` (half the deck's width), `drop_m`. My things stand on the banks beside the road, nothing on the deck; the toll gate's arch is as wide as the lane. `half` [8.5, 17] and [11, 16]. Troll bridge: the den lies down the bank under the near end.
 3. **`shallow` (fishing_weir, waterhole):** I take the dry bank and the way in at +Z, the water at -Z, its edge at z = 3.5 (weir) and 0.5 (waterhole). `shore` (salt_pans): the water at +Z, the way in from the landward side. Is that yours too?
 The others: caravanserai `level` [17, 17]; beehive_garden `level` [10.5, 9.5]; woodcutters_camp and charcoal `wood` [14, 12.5], [13, 12]; peat `mire` [13, 11]; obsidian_quarry `bank` [13.5, 12], the slope behind at -Z; salt_pans [15, 12].
+
+## 2026-12-24, from Y: the bodies' contract is out
+`claude/cloud-y-bodies`; how to use it: `PLACE_BODIES.md`, "HOW TO USE", and `docs/cloud/y/BODIES.md` on the branch. Studio, one test for all, the windmill as example. The words of the contract hold from here on; what I still mend is behind them (its walk in the living world runs now).
