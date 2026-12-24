@@ -65,7 +65,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 					K.box(c, "timber", Vector3(x + s, 0, 5.7 - 1.25 * float(k3)), Vector3(0.18, c.rrange(0.75, 1.15), 0.18))
 			for s2: float in [-0.6, 0.6]:
 				K.box(c, "timber", Vector3(x + s2, 0.5, 2.7), Vector3(0.14, 0.14, 6.3))
-			K.box(c, "timber", Vector3(x, 0.25, 5.95), Vector3(1.4, 0.2, 0.3))                  # a step up at its landward end
+			for q in 5:                                                      # treads up at its landward end
+				K.box(c, "timber", Vector3(x, 0, 6.95 - 0.21 * float(q)), Vector3(1.4, 0.125 * float(q + 1), 0.25))
 			K.box(c, "rope", Vector3(x + 0.6, 0.1, -0.6), Vector3(0.125, 0.8, 0.125))
 		_:
 			for k4 in 7:

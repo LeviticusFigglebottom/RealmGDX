@@ -80,19 +80,22 @@ static func _shrine(c: PoiCanvas, spec: Dictionary) -> void:
 	var dome := int(w["dome"])
 	var rad := 2.35 * big
 	var y := c.gy
-	for j in 2:                                                            # two steps, eight-sided, tiled along the edge
-		var rs := (rad + 0.6 - 0.45 * float(j)) * K.INV
-		c.cone("white", c.cx, c.cz, y - 1, 3, rs, rs, 8)
+	for j in 4:                                                            # four treads of one voxel, eight-sided, tiled along the edge
+		var rs := (rad + 0.85 - 0.26 * float(j)) * K.INV
 		for k in range(-int(rs) - 1, int(rs) + 2):
 			for i in range(-int(rs) - 1, int(rs) + 2):
 				var d := c._dist(i, k, 8)
-				if d <= rs and d > rs - 2.0:
-					c.fill_id(c.ids("tile")[posmod(int(floor(float(i + k) * 0.5)), 3)], c.cx + i, y + 1, c.cz + k, c.cx + i, y + 1, c.cz + k)
-				elif j == 1 and d <= rs - 2.0:                                # the floor's star
-					var ang := atan2(float(k), float(i))
-					var star := d / rs < 0.52 + 0.26 * cos(ang * 8.0)
-					c.fill("blue" if star and posmod(i + k, 3) != 0 else ("tile" if star else "white"), c.cx + i, y + 1, c.cz + k, c.cx + i, y + 1, c.cz + k)
-		y += 2
+				if d > rs:
+					continue
+				var ang := atan2(float(k), float(i))
+				var star := j == 3 and d / rs < 0.52 + 0.26 * cos(ang * 8.0)
+				var id := c.shade("white", i >> 2, j, k >> 2)
+				if d > rs - 1.5:
+					id = c.ids("tile")[posmod(int(floor(float(i + k) * 0.5)), 3)]
+				elif star:
+					id = c.shade("blue", 0) if posmod(i + k, 3) != 0 else c.ids("tile")[0]
+				c.fill_id(id, c.cx + i, y, c.cz + k, c.cx + i, y, c.cz + k)
+		y += 1
 	var rc := rad * 0.80 * K.INV
 	var hc := int(2.5 * big * K.INV)
 	for k in n:

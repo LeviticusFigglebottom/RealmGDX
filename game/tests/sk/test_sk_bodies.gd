@@ -16,7 +16,7 @@ const T := preload("res://tests/wild/test_place_bodies.gd")
 const Lake := preload("res://world/pois/bodies/sk/mirage_lake.gd")
 const HOME := {"spore_shrine": "fungal_forest", "glass_garden": "obsidian_fields", "resonance_spire": "crystal_barrens", "skyshard_isle": "skyshard_reach",
 	"inverted_waterfall": "skyshard_reach", "mirage_pool": "desert_dunes", "mirage_shrine": "desert_dunes", "sulfur_vent": "ashlands"}
-const CLIMB := 4                          # voxels he steps up; the stair's treads are two
+const CLIMB := 1                          # voxels he steps up: a riser of two holds him in the living physics (Y)
 const DROP := 6
 const CELL := 2
 
@@ -124,7 +124,7 @@ func _run() -> void:
 		var m := _grow("skyshard_isle", 31 + i * 77)
 		var c: PoiCanvas = m["canvas"]
 		var w := _reach(c)
-		for h: String in ["top", "chest"]:
+		for h: String in ["inside", "chest"]:
 			if not _got_to(c, w, _hook(m, h)):
 				no.append("seed %d: %s" % [i, h])
 	_gate("SB1", no.is_empty(), "the isle is climbed by its stones", ", ".join(no))
@@ -187,7 +187,7 @@ func _run() -> void:
 	var isle := _grow("skyshard_isle", 31)
 	var ci: PoiCanvas = isle["canvas"]
 	ci.clear(2, ci.vy(2.4), 2, ci.sx - 3, ci.vy(3.4), ci.sz - 3)
-	var stopped := not _got_to(ci, _reach(ci), _hook(isle, "top"))
+	var stopped := not _got_to(ci, _reach(ci), _hook(isle, "inside"))
 	var gg := _grow("glass_garden", 31)
 	var cg: PoiCanvas = gg["canvas"]
 	cg.fill("stone", 2, cg.gy, cg.vk(3.5), cg.sx - 3, cg.gy + 20, cg.vk(3.5) + 2)

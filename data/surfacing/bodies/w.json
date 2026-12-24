@@ -4,7 +4,7 @@
  "kinds": {
   "windmill": {
    "half": [6.5, 9.25], "height": 13.0, "lay": "level", "ground": "rise",
-   "spot": [1.6, 7.2], "seen": 700.0,
+   "spot": [1.5, 8.0], "seen": 700.0,
    "by_card": ["news"],
    "people": [
     {"hook": "person:miller", "look": {"role": "baker", "sex": "m"}, "holds": "sack", "does": "idle_look", "hours": [6.0, 19.5]}

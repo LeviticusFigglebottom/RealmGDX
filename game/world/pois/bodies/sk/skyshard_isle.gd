@@ -37,24 +37,27 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		c.ring("stone", c.vi(-signf(hang.x + 0.01) * 0.9), c.vk(rad * 0.62), 3.4, 2.2, c.gy, c.gy)
 		c.disc("ash", c.vi(-signf(hang.x + 0.01) * 0.9), c.vk(rad * 0.62), 2.0, c.gy, c.gy, 1)
 	c.hook("beast:goat", Vector3(1.4, high, -1.9), 2.2)
-	# the stair: each stone touches the next, a hand's breadth higher, round to the rim
+	# the stair: each stone lies on the next, one voxel higher (more holds a man's foot), round to the rim
 	var turn := 1.0 if c.r01() < 0.5 else -1.0
 	var r0 := rad + 1.9
-	var n := ceili(high / 0.25)
+	var n := ceili(high / 0.125)
 	var a0 := PI * 0.5 - turn * 0.5
 	for k in n:
 		var t := float(k + 1) / float(n)
-		var a3 := a0 - turn * float(k) * 0.74 / r0
+		var a3 := a0 - turn * float(k) * 0.37 / r0
 		var d := lerpf(r0, rad - 0.3, smoothstep(0.80, 1.0, t))
 		var o := K.at(c, cos(a3) * d, high * t, sin(a3) * d)
 		var under := c.rrange(3.0, 7.0)
 		var r := c.rrange(5.4, 6.6)
-		c.disc("under", int(o.x), int(o.z), r * 0.4, int(o.y - 1.0 - under), int(o.y) - 4, 9)
-		c.disc("under", int(o.x), int(o.z), r * 0.8, int(o.y) - 3, int(o.y) - 2, 2)
-		c.disc("stone" if posmod(k, 5) != 0 else "moss", int(o.x), int(o.z), r, int(o.y) - 1, int(o.y) - 1, 1)
+		if posmod(k, 2) == 0:                                      # the body of every other one hangs lower
+			c.disc("under", int(o.x), int(o.z), r * 0.4, int(o.y - 1.0 - under), int(o.y) - 4, 9)
+			c.disc("under", int(o.x), int(o.z), r * 0.8, int(o.y) - 3, int(o.y) - 2, 2)
+		if posmod(k, 9) == 0:
+			c.hook("way", Vector3(cos(a3) * d, high * t, sin(a3) * d))
+		c.disc("stone" if posmod(k >> 1, 5) != 0 else "moss", int(o.x), int(o.z), r, int(o.y) - 1, int(o.y) - 1, 1)
 	c.clear(int(K.at(c, -9.0, 0, 0).x), c.vy(high), 2, int(K.at(c, 9.0, 0, 0).x), c.sy - 2, c.sz - 3)       # nothing of the stair stands over the turf
 	c.hook("steps", Vector3(cos(a0) * r0, 0.0, sin(a0) * r0))
-	c.hook("top", Vector3(cos(a0 - turn * float(n) * 0.74 / r0) * (rad - 1.2), high, sin(a0 - turn * float(n) * 0.74 / r0) * (rad - 1.2)))
+	c.hook("inside", Vector3(cos(a0 - turn * float(n) * 0.37 / r0) * (rad - 1.2), high, sin(a0 - turn * float(n) * 0.37 / r0) * (rad - 1.2)))
 	match plan:
 		0:
 			_tree(c, Vector3(0.3, high, -0.6))
