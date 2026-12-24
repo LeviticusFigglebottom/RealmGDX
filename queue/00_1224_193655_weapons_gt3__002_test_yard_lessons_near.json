@@ -1,0 +1,1 @@
+{"req": "1224_193655_weapons_gt3", "name": "test_yard_lessons_near", "wt": "/home/user/w/aim", "cmd": "exec $G --headless --path game --script res://scenes/valley/tests/test_yard_lessons_near.gd", "guard": 2700, "mem": 3.5}

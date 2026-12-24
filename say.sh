@@ -4,8 +4,8 @@ export GIT_AUTHOR_NAME=LeviticusFigglebottom GIT_AUTHOR_EMAIL=LeviticusFigglebot
 exec 9>/home/user/w/hub.lock; flock 9; cd /home/user/w/hub
 t="$1"; l="$2"; shift 2; S=/home/user/w/stage; L=/home/user/w/logs_hub
 for f in "$@"; do [ -f "$S/$f" ] || { mkdir -p "$S/$(dirname "$f")"; cp "$f" "$S/$f"; }; done
-for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  git rebase --abort 2>/dev/null; git fetch -q origin claude/cloud-hub && git checkout -q -B hub origin/claude/cloud-hub --force || { sleep $((i*2)); continue; }
+for i in $(seq 30); do
+  git rebase --abort 2>/dev/null; git fetch -q origin claude/cloud-hub && git checkout -q -B hub origin/claude/cloud-hub --force || { sleep $((i<8?i:8)); continue; }
   for f in "$@"; do mkdir -p "$(dirname "$f")"; cp "$S/$f" "$f" || echo "COPY-FAILED $f"; done
   [ -n "$l" ] && echo "- $(date -u '+%F %H:%M') UTC: $l" >> docs/cloud/STATUS_GT3.md
   git add docs/cloud/STATUS_GT3.md "$@"

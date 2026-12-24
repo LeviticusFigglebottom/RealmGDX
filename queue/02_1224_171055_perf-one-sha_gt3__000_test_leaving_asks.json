@@ -1,1 +1,0 @@
-{"req": "1224_171055_perf-one-sha_gt3", "name": "test_leaving_asks", "wt": "/home/user/w/perfone", "cmd": "exec $G --headless --path game --script res://tests/ui/test_leaving_asks.gd", "guard": 2700, "mem": 4.8}

@@ -67,5 +67,25 @@
  "1224_171055_perf-one-sha_gt3": {
   "branch": "claude/prod-perf-arrive",
   "commit": "118f6fbcc"
+ },
+ "1224_192352_worldgen_gt3": {
+  "branch": "claude/prod-worldgen-country",
+  "commit": "0ba9f26c3"
+ },
+ "1224_192508_country_gt3": {
+  "branch": "claude/pc-country-ground",
+  "commit": "cd8bfaac5"
+ },
+ "1224_193057_country_gt3": {
+  "branch": "claude/pc-country-ground",
+  "commit": "8945d9a06"
+ },
+ "1224_192911_look_gt3": {
+  "branch": "claude/look-ground",
+  "commit": "3144d7e69"
+ },
+ "1224_193655_weapons_gt3": {
+  "branch": "claude/prod-weapons-aim",
+  "commit": "295be02a1"
  }
 }
