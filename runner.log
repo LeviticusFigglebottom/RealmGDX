@@ -105,3 +105,10 @@
 02:48:25 1224_023119_weapons {'name': 'test_story_claim', 'verdict': 'PASS', 'rc': 0, 'sec': 31, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:48'}
 02:49:11 1223_182700_motion-swim {'name': 'test_out_of_the_water.run2', 'verdict': 'red', 'rc': 2, 'sec': 1355, 'peak': 3.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '02:49'}
 02:50:31 1224_023119_weapons {'name': 'test_fix_companions', 'verdict': 'PASS', 'rc': 0, 'sec': 240, 'peak': 3.2, 'se': 0, 'leak': True, 'beside': 2, 'end': '02:50'}
+02:54:21 1224_023213_worldgen {'name': 'test_region_pages', 'verdict': 'red', 'rc': 1, 'sec': 355, 'peak': 3.4, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:54'}
+02:54:58 1224_015438_worldgen {'name': 'test_settlement_doors.on_50d05687', 'verdict': 'PASS', 'rc': 0, 'sec': 346, 'peak': 4.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:54'}
+02:56:31 1224_023119_weapons {'name': 'test_overhaul_p6b_live_combat', 'verdict': 'PASS', 'rc': 0, 'sec': 128, 'peak': 5.3, 'se': 0, 'leak': True, 'beside': 1, 'end': '02:56'}
+02:57:55 1224_015438_worldgen {'name': 'test_street_net.on_50d05687', 'verdict': 'PASS', 'rc': 0, 'sec': 83, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:57'}
+02:58:42 1224_015438_worldgen {'name': 'test_settlement_reasons.on_50d05687', 'verdict': 'PASS', 'rc': 0, 'sec': 223, 'peak': 3.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '02:58'}
+02:59:59 1224_022847_creatures {'name': 'test_beast_hunt', 'verdict': 'PASS', 'rc': 0, 'sec': 124, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:59'}
+03:00:32 1224_015438_worldgen {'name': 'test_settlement_build.on_50d05687', 'verdict': 'red', 'rc': 1, 'sec': 241, 'peak': 4.7, 'se': 0, 'leak': False, 'beside': 1, 'end': '03:00'}
