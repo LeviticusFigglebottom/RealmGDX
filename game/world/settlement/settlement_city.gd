@@ -1759,8 +1759,13 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 			cx.design._road((pp["pos"] as Vector2).x, (pp["pos"] as Vector2).y, bed)
 			if bed[RegionDesign.O_ROAD] < 1.0:
 				yv = bed[RegionDesign.O_BED]
-				# (by the river the road outside keeps its own bed: the floor is level with the first strides of that)
-				var on_bed: Vector2 = (pp["pos"] as Vector2) + ((pp["dir"] as Vector2) * 2.0 if _by_river(cx.design, pp["pos"]) else Vector2.ZERO)
+				# (within ten metres of the river the road keeps its own bed: where that begins just outside, the floor is level with it)
+				var on_bed: Vector2 = pp["pos"]
+				for q10 in range(0, 10):
+					var out10: Vector2 = (pp["pos"] as Vector2) + (pp["dir"] as Vector2) * float(q10)
+					if cx.design._query_river_info(out10.x, out10.y).x <= 10.0:
+						on_bed = out10
+						break
 				var laid := cx.design.graded_bed(on_bed)
 				beds[ys.size()] = snappedf(laid if is_finite(laid) else cx.design.graded_bed(pp["pos"]), 0.25)      # what lies on the road there; RegionSites._gate_ways lays the way through to it
 			else:
