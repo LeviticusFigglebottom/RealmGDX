@@ -1,4 +1,4 @@
-# Result 1224_171936_dungeons (part, 7 to come, 19:12 UTC, by GT8)
+# Result 1224_171936_dungeons (final, 19:13 UTC, by GT8)
 - branch: claude/prod-content@1cb137ce; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -44,4 +44,6 @@ SUMMARY: 4 passed, 0 failed
 SUMMARY test_site_content: 1 passed, 2 failed
 27 rows
 ```
+
+**Closed: 1224_191029_dungeons (claude/prod-cave-walls 0f9df624) drops the rows that are missing here.** test_site_content SC1 and SC2 are red as known (they wait for another branch).
 
