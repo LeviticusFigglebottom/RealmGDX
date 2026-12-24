@@ -515,3 +515,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 20:31 UTC: GT3 takes of 1224_180801_cloud-y-join6_b (dfbac0b5): test_n_week_e2e test_grounded_props test_ws7_economy test_town_crisis_matters test_town_crisis_unrest. Results in RES_1224_180801_cloud-y-join6_b_gt3.md.
 - 2026-12-24 20:31 UTC: heartbeat (running: 1224_194741_country_gt3 test_region_safety, 1224_192352_worldgen_gt3 test_house_entries, 1224_202756_perf-way1_gt3 test_no_unseen_wall; 49 waiting)
 - 2026-12-24 20:39 UTC: GT3 takes of 1224_203826_playtest-bake (80000c22): test_shipped_cache test_data_packs test_z_first_hour. Results in RES_1224_203826_playtest-bake_gt3.md.
+- 2026-12-24 20:44 UTC: **claude/pc-playtest3 80000c22: the bake is good (shipped_cache 6 of 6, data_packs 569 of 569, first hour green). With the gate on 31225bab nothing red is known on the playtest's tree.**
