@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud SK magic, live from New Journey (sk_magic_journey.gd): a spell as defence inside the town (MagicLaw.defending),
 ## and Sanctity mending the player's war band (SpellField._mend). Keys through Input, cards by their buttons.
 ## Seeded, said here: Elements and Mysteries at 12, the purse at 400, Sanctity, the Mantle and the Wall known (learning is
-## test_sk_magic_core / _places); the toll-takers are put ahead on the road as test_sk_magic_foes does it (the draw of
+## test_sk_magic_core / _places); the hour is ten; the toll-takers are put ahead on the road as test_sk_magic_foes does it (the draw of
 ## what waits there is test_wild_encounters_journey's), 64 m from the square, where the road's own draw puts them before
 ## one who comes home by it (26 m ahead of him, from 85 m out), their number moved on to one without a
 ## caster. Everything after is played: E, "Fight them", and he runs back into the town with them behind him, inside their own leash (40 m). His health is kept up (not
@@ -246,6 +246,8 @@ func _run() -> void:
 	J.grant(v, 12, 400, ["sanctity"], ["aura", "ward"])
 	await J.write(self, v, [["sanctity", "aura"], ["heat", "aura"], ["sanctity", "ward"]])
 	var names: Array = ValleyMagicLife.craft(v).bridge().spellbook_of(slot).map(func(r: Dictionary) -> String: return ValleyMagicLife.spell_name(r))
+	v.ai_director.set_hour(10.0)                   # (the town at work: past five hardly anybody is left by the roads to see him)
+	await _secs(4.0)
 	var hired := await _hire()
 	var wild := ValleyLife.of(v).provider("wild") as WildEncounters
 	var road := _pick_road(wild)
