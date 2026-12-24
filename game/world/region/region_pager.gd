@@ -590,6 +590,7 @@ func _let_go() -> void:
 	_quad_busy = null
 	site_runs.clear()
 	_misc_steps.clear()
+	_cover_wait.clear()
 	if roadside != null:
 		roadside.travellers = null
 	focus_fn = Callable()
@@ -3167,6 +3168,7 @@ const COVER_N := 512                  # cells across a block
 const COVER_LAYERS := 90              # blocks that can be shown at once (9 x 9 within unload_m, and some)
 var _cover_map: Texture2DArray = null
 var _cover_free: Array[int] = []
+var _cover_wait: Array = []           # [block, its covers]: shown while no layer was free
 var _shown_img: Image = null
 var _shown_tex: ImageTexture = null
 var _shown_rect := Rect2()
@@ -3198,13 +3200,23 @@ func _note_shown(b: Block, on: bool) -> void:
 	if _shown_tex == null:
 		return
 	var t0 := Time.get_ticks_usec()            # on the main thread, once as a block comes or goes, never by the frame
-	if on and b.cover_layer < 0 and b.out.has("cover_img") and not _cover_free.is_empty():
-		b.cover_layer = _cover_free.pop_back()
-		_cover_map.update_layer(b.out["cover_img"], b.cover_layer)
+	if on and b.cover_layer < 0 and b.out.has("cover_img"):
+		_cover_wait.append([b, b.out["cover_img"]])
 		b.out.erase("cover_img")
-	elif not on and b.cover_layer >= 0:
-		_cover_free.append(b.cover_layer)
-		b.cover_layer = -1
+	elif not on:
+		_cover_wait = _cover_wait.filter(func(w: Array) -> bool: return w[0] != b)
+		if b.cover_layer >= 0:
+			_cover_free.append(b.cover_layer)
+			b.cover_layer = -1
+	# Set down far off, he has the blocks of both places shown for a while, more than there are layers: who had none then kept its
+	# covers' square edges for good. The first that waits takes the next layer that comes free.
+	while not _cover_wait.is_empty() and not _cover_free.is_empty():
+		var next: Array = _cover_wait.pop_front()
+		var nb: Block = next[0]
+		nb.cover_layer = _cover_free.pop_back()
+		_cover_map.update_layer(next[1], nb.cover_layer)
+		if nb != b:
+			_shown_img.set_pixelv(_shown_at(nb.rect), Color(1.0, float(nb.cover_layer + 1) / 255.0, 0.0))
 	var px := Color.RED if on else Color.BLACK                      # red: shown; green: its layer of plant cover
 	px.g = float(b.cover_layer + 1) / 255.0
 	_shown_img.set_pixelv(_shown_at(b.rect), px)

@@ -522,7 +522,7 @@ func snow_at(x: float, y: float, z: float, ms: int) -> float:
 	var out := 0.0
 	var mat := ms / 4
 	var trodden: float = TRODDEN.get(mat, 0.0)
-	var told := F.Mat.VERGE * 4 if mat == F.Mat.DIRT or mat == F.Mat.RUT else ms
+	var told := F.Mat.VERGE * 4 if mat in [F.Mat.DIRT, F.Mat.RUT, F.Mat.SOIL, F.Mat.STUBBLE] else ms
 	for c4 in 4:
 		var tx := _texel(i0 + (c4 & 1), j0 + (c4 >> 1))
 		var wgt := (fx if (c4 & 1) else 1.0 - fx) * (fz if (c4 >> 1) else 1.0 - fz) * (1.0 - float(tx[3]))

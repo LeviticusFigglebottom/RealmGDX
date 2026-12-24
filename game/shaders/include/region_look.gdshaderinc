@@ -184,7 +184,7 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, float trod
 		c.rgb = mix(c.rgb, pd.rgb, smoothstep(0.38, 0.14, m2) * 0.45);
 	}
 	vec3 col = c.rgb * (1.0 + (m2 - 0.5) * pb.y);
-	bool road = mat == 4 || mat == 5;                       // a way takes snow where its verge does
+	bool road = mat == 4 || mat == 5 || mat == 14 || mat == 15;      // a way, and earth laid open on a bank, take snow where the verge does
 	if ((road ? lk_pal(s, 24).a : c.a) > 1.5 && pb.w > 0.5) {
 		// It lies in drifts, with a frayed rim. Feet and wheels wear it, and the one drift runs over turf, verge, way and rut
 		// alike, else the snow stood on their cells in hard white planks.
