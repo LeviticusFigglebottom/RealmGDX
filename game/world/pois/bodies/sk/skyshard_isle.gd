@@ -1,30 +1,35 @@
 extends RefCounted
-## The skyshard isle: a piece of land hanging over the hollow it was torn from, held by its chains, with stones of the same fall
-## for a stair round it; on top a tree with ribbons, a hut, or a ruin, and what somebody carried up and did not carry down.
+## The skyshard isle: a piece of land afloat over the hollow it was torn from, torn chains and roots hanging off it, stones of the
+## same fall for a stair round it; on top a tree with ribbons, a hut, or a ruin, and what somebody carried up and did not carry down.
 
 const K := preload("res://world/pois/bodies/sk/shapes.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	K.begin(c, spec)
 	K.role(c, "under", [])
 	K.role(c, "vein", ["arcanevein"], true)
-	var plan := K.plan(c, ["a tree", "a hut", "a ruin"])
-	var rad := c.rrange(4.3, 5.2)
-	var high := c.rrange(7.4, 9.2)
-	K.isle(c, 0, high, 0, rad, c.rrange(3.6, 4.6))
+	var plan := K.plan(c, ["a tree", "a hut", "a ruin", "a pond", "an orchard", "a ring of stones"])
+	var rad := c.rrange(4.0, 5.9)
+	var high := c.rrange(6.2, 9.8)
+	K.isle(c, 0, high, 0, rad, c.rrange(0.5, 1.05) * minf(rad, high - 2.4), c.rrange(0.62, 1.0))
 	K.front(c, spec, 0.0, 6.6)
 	# the hollow: bare soil, a broken lip, open to the way in
 	K.ground(c, "soil", "path", 0, 0, rad, rad * 0.95, 0.3)
 	for i in 11:
 		var a := TAU * float(i) / 11.0 + c.rrange(-0.1, 0.1)
-		if absf(angle_difference(a, PI * 0.5)) > 0.5:
+		if absf(angle_difference(a, PI * 0.5)) > 0.95:
 			K.blob(c, "under", Vector3(cos(a) * rad * 0.98, 0.05, sin(a) * rad * 0.95), Vector3(c.rrange(0.35, 0.8), c.rrange(0.25, 0.6), c.rrange(0.35, 0.7)), 0.4)
-	# three chains hold it; the fourth lost its ring and hangs within reach
+	# it floats; what once held it hangs off it: chains with nothing at their ends, each torn at another height, one within reach
 	for k in 3:
-		var a2 := PI * 0.5 + TAU * float(k + 1) / 4.0 + c.rrange(-0.15, 0.15)
-		var foot := Vector3(cos(a2) * rad * 0.70, 0.45, sin(a2) * rad * 0.70)      # inside the stair's round
-		K.chain(c, Vector3(cos(a2) * rad * 0.86, high - 0.7, sin(a2) * rad * 0.86), foot, 0.0)
-		K.blob(c, "stone", foot - Vector3(0, 0.25, 0), Vector3(0.75, 0.6, 0.7), 0.25)
+		var a2 := PI * 0.5 + TAU * float(k + 1) / 4.0 + c.rrange(-0.25, 0.25)
+		var top := Vector3(cos(a2) * rad * 0.8, high - 0.8, sin(a2) * rad * 0.8)
+		K.chain(c, top, top - Vector3(0, c.rrange(2.0, high - 2.2), 0))
+	for k in 7:                                                      # and roots, feeling for the ground they had
+		var a6 := K.GOLDEN * float(k) + 0.7
+		var r6 := rad * c.rrange(0.25, 0.7)
+		var from := Vector3(cos(a6) * r6, high - 1.6, sin(a6) * r6)
+		K.limb(c, "bark", PackedVector3Array([from, from + Vector3(c.rrange(-0.3, 0.3), -1.6, c.rrange(-0.3, 0.3)), from + Vector3(c.rrange(-0.5, 0.5), -c.rrange(2.6, 4.4), c.rrange(-0.5, 0.5))]), 0.11, 0.07)
 	var hang := Vector3(c.rrange(-0.7, 0.7), 0, rad * 0.62)
 	K.chain(c, hang + Vector3(0, high - 0.9, 0), hang + Vector3(0, 1.5, 0))
 	if PoiBody.did(spec, "ritual"):                                  # a ribbon tied where he let go
@@ -42,10 +47,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var r0 := rad + 1.9
 	var n := ceili(high / 0.125)
 	var a0 := PI * 0.5 - turn * 0.5
-	if PoiBody.land_at(spec, cos(a0) * r0, sin(a0) * r0) < -0.1:             # where the land falls away: a floor from the spot to its foot
-		c.fill("path", c.vi(cos(a0) * (r0 + 0.9)), c.gy - 1, c.vk(4.6), c.cx, c.gy - 1, c.vk(7.2))
+	if K.land(spec, cos(a0) * r0, sin(a0) * r0) < -0.1:             # where the land falls away: a floor from the spot to its foot
+		c.fill("path", c.vi(cos(a0) * (r0 + 0.9)), c.gy - 1, c.vk(4.6), c.cx, c.gy - 1, c.vk(6.5))
 		K.front(c, spec, cos(a0) * r0, 6.9)
-		c.hook("way", Vector3(cos(a0) * r0, PoiBody.land_at(spec, cos(a0) * r0, 10.3), 10.3))
+		c.hook("way", Vector3(cos(a0) * r0, K.land(spec, cos(a0) * r0, 10.3), 10.3))
 	const LANDING := 6                                                    # level stones from the round in over the rim
 	for k in n + LANDING:
 		var t := minf(float(k + 1) / float(n), 1.0)
@@ -68,6 +73,31 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			_tree(c, Vector3(0.3, high, -0.6))
 		1:
 			_hut(c, high)
+		3:                                                         # a pond that ought to have run out, reeds, a heron's stone
+			var o3 := K.at(c, 0.6, high, -0.9)
+			c.ring("stone", int(o3.x), int(o3.z), 14.0, 12.0, int(o3.y) - 1, int(o3.y) - 1)
+			c.disc("water", int(o3.x), int(o3.z), 12.0, int(o3.y) - 1, int(o3.y) - 1, 1)
+			for q in 26:
+				var a9 := c.rrange(2.6, 5.6)
+				c.fill("leaf", int(o3.x) + int(cos(a9) * 13.0), int(o3.y), int(o3.z) + int(sin(a9) * 13.0), int(o3.x) + int(cos(a9) * 13.0), int(o3.y) + c.rint(4, 11), int(o3.z) + int(sin(a9) * 13.0))
+			K.blob(c, "stone", Vector3(0.6, high + 0.2, -0.9), Vector3(0.5, 0.5, 0.4), 0.2)
+		4:                                                         # three small trees in a row, one felled
+			for q in 3:
+				var p9 := Vector3(-2.2 + 2.0 * float(q), high, -1.4)
+				if q == 1:
+					K.taper(c, "bark", p9, p9 + Vector3(0, 0.4, 0), 0.24, 0.22)
+					K.taper(c, "bark", p9 + Vector3(0.3, 0.2, 0.7), p9 + Vector3(1.9, 0.25, 1.6), 0.2, 0.14)
+					continue
+				K.taper(c, "bark", p9 - Vector3(0, 0.3, 0), p9 + Vector3(0.1, 1.5, 0), 0.2, 0.14)
+				K.blob(c, "leaf", p9 + Vector3(0.1, 2.1, 0), Vector3(1.0, 0.8, 1.0), 0.45)
+				for f in 5:
+					K.blob(c, "accent", p9 + Vector3(cos(float(f) * 1.3) * 0.9, 2.0 + 0.2 * float(posmod(f, 2)), sin(float(f) * 1.3) * 0.9), Vector3(0.14, 0.14, 0.14), 0.0)
+		5:
+			for q in 6:
+				var a10 := TAU * (float(q) + 0.5) / 6.0
+				var p10 := Vector3(cos(a10) * 2.3, high - 0.2, -0.4 + sin(a10) * 2.3)
+				K.taper(c, "stone", p10, p10 + Vector3(c.rrange(-0.2, 0.2), c.rrange(1.2, 2.6), c.rrange(-0.2, 0.2)), 0.34, 0.24)
+			K.blob(c, "stone2", Vector3(0, high + 0.25, -0.4), Vector3(0.9, 0.35, 0.6), 0.1)
 		_:
 			for k in 7:
 				var a5 := lerpf(0.7, TAU - 0.7, float(k) / 6.0) + PI * 0.5
@@ -88,6 +118,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var y7 := c.vy(high)
 		if c.vol.get_voxel(i7, y7, k7) == 0 and c.vol.get_voxel(i7, y7 - 1, k7) != 0:
 			c.fill("ground" if posmod(i, 4) != 0 else "accent", i7, y7, k7, i7, y7 + posmod(i, 3), k7)
+	K.oddity(c, ["boat", "ladder", "wheel", "dog", "door"], Vector2(10.5, 10.5))
+	K.finish(c, spec)
 
 
 static func _tree(c: PoiCanvas, p: Vector3) -> void:
