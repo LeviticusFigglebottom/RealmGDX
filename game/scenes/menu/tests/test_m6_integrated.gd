@@ -156,8 +156,8 @@ func _test_input_binder() -> void:
 func _test_client_prefs_store() -> void:
 	var tmp := _make_temp_dir("prefs")
 	var ps := ClientPrefsStore.new(true, "", tmp)
-	_check(ps.pref_count() == 45, "prefs_45_total", "got %d" % ps.pref_count())
-	_check(ps.per_player_count() == 39, "prefs_39_per_player", "got %d" % ps.per_player_count())
+	_check(ps.pref_count() == 46, "prefs_46_total", "got %d" % ps.pref_count())
+	_check(ps.per_player_count() == 40, "prefs_40_per_player", "got %d" % ps.per_player_count())
 	_check(ps.host_count() == 6, "prefs_6_host", "got %d" % ps.host_count())
 	_check(ps.groups_ordered.size() == 8, "prefs_8_groups", "got %d" % ps.groups_ordered.size())
 
@@ -485,7 +485,7 @@ func _test_main_menu_scene() -> void:
 
 	# Verify Settings panel (all 45 prefs generated, live update & persistence outside world saves)
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
-	_check(menu.settings_widget_registry.size() == 45, "menu_settings_all_45_widgets", "got %d" % menu.settings_widget_registry.size())
+	_check(menu.settings_widget_registry.size() == 46, "menu_settings_all_46_widgets", "got %d" % menu.settings_widget_registry.size())
 	menu.select_settings_tab("accessibility")
 	menu.prefs_store.set_pref(0, "accessibility.text_size", 1.15)
 	var sv_res := menu.apply_and_save_settings()
