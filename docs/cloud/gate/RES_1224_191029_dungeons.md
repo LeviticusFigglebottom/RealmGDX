@@ -1,4 +1,4 @@
-# Result 1224_191029_dungeons (part, 8 to come, 21:12 UTC, by GT8)
+# Result 1224_191029_dungeons (part, 7 to come, 21:18 UTC, by GT8)
 - branch: claude/prod-cave-walls@0f9df624; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,7 @@
 | op_and_lambda_lint | 0 | 181 | 0 | 0 |
 | test_barrow_ways_round | 0 | 312 | 0 | 0 |
 | test_site_content | 1 | 331 | 0 | 0 |
+| test_site_dungeon_plan | 0 | 621 | 0 | 0 |
 | test_site_presets | 1 | 304 | 0 | 0 |
 | test_site_puzzles | 1 | 153 | 0 | 0 |
 
@@ -67,6 +68,11 @@ BARROW_WAYS_ROUND_SUMMARY: passed=3 failed=0
   [FAIL] SC2 6 hand-made; borrowed_supper (hold): own 0 of 1; widows_light (hold): own 0 of 1; house_that_counts (hold): own 0 of 1; last_shift (hold): own 0 of 1; tower_downward (hold): own 0 of 1; drowned_choir (hold): own 0 of 1
 SUMMARY test_site_content: 1 passed, 2 failed
 27 rows
+```
+
+**test_site_dungeon_plan** (rc=0, 621 s)
+```
+SUMMARY: 134/134 PASS, 0 FAIL
 ```
 
 **test_site_presets** (rc=1, 304 s)
