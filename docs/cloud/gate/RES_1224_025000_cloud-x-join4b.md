@@ -1,6 +1,8 @@
-# Result 1224_025000_cloud-x-join4b (part, 23 to come, by GT6)
+# Result 1224_025000_cloud-x-join4b (part, 22 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 6062716f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 0 red, 23 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **1 pass, 0 red, 22 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+
+1 name(s) not on the branch, not run.
 
 Taken by GT6, 24 December 02:46 UTC.
 Names that are not on the commit, and what runs in their place: test_db_delve_bots -> test_db_bots; test_we_weather -> test_we_fire_weather and test_weather_acts; test_fight_prompts has nothing like it here (it lives on the PC's ui branches).
@@ -8,4 +10,9 @@ Names that are not on the commit, and what runs in their place: test_db_delve_bo
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_z_one_teacher | 6062716f | pass | 124 | 4.9 | 0 |
+| test_db_delve_bots | 6062716f | **NOT RUN** | 0 |  | 0 |
 
+**test_db_delve_bots** @ 6062716f (rc=-2, 0 s)
+```
+no such suite on this commit
+```
