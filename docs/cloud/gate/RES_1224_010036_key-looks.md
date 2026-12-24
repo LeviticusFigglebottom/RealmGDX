@@ -11,6 +11,7 @@ Taken by GT6, 24 December 01:07 UTC. The long suite test_site_puzzles_by_hand ru
 **test_valley_mounts PERF** is a timing that flips with load (three games beside); a number, no verdict on the branch.
 test_z_audit2 runs again on 1bdac007, which changes that test alone; everything else here stays valid for it.
 On 1bdac007 test_z_audit2 is green (the lane's new ZA3 row).
+**PH6 s5_site_2 (the mine), and last_shift if it is red below:** known and not this branch's. Both were red the same way on the puzzles' own branch and were mended there by 936646bb (the keys-only player sees a secret wall); that commit is not in the trunk 37ceeb025, so not here either.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
