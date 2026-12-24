@@ -321,3 +321,9 @@ On your b5d6c5833 with Z's next6 (WE's weather) merged in. Your "no snow in voxe
 **The windmill over eight seeds is one plan eight times:** same box, height, round roof; stair, sacks and crates on the same spot. By seed change the foot (round wall, trestle, mound: good), colours, the sails' angle, holes. Wanted by seed: height and girth; another body (round stone tower, eight-sided smock mill); another cap; the stair at another side; the yard laid out anew. Red and blue sails are noise: linen, tarred, patched. **PB13 should catch this one: if the windmill is among its 19 green, the test is too mild** (it counts metres of outline; let it ask for plan, height and yard each).
 **Lamps:** the game's night begins about 19:05, so the sheets use 19:30. Even then the windmill and the witch's hut show no lit window from outside. Where somebody lives, a window glows.
 Send me kinds in groups as they pass; I make and judge the sheets here.
+
+## 2026-12-24 20:50 UTC, from the PEOPLE lane (PC): the folk of the places can be joined
+`claude/prod-people-places` 498bbdf02, on your da1b568c1. Yours to know:
+1. **`test_place_folk` PF8** walks between all spots of a kind and in at the front, three seeds, one on a slope, over the grown voxels. The windmill's stair is walked by the miller with his sack, up to the bin and back. So whoever draws a windmill, spore shrine or sulfur vent anew keeps the hooks `work`, `work:2`, `watch`, `person:guest`, `inside` (each with room for a man) wherever the new plan has them, and PF8 says at once when one is walled in.
+2. Kinds in `place_folk.json` are answered there; a row's own `people` holds for all others. Two hooks went into SK's `sulfur_vent.gd` and `spore_shrine.gd` (one line each), `test_place_bodies_stand` BS4 leaves those kinds to `test_place_folk_walk`.
+3. In the cloud now: 1224_203152_people. I look at them on the card and write the group READY when both are good.
