@@ -521,6 +521,11 @@ func _walk_until_stuck(to: Vector3, stop: float) -> float:
 		if _flat(pos(), to) < _flat(mark, to) - 0.25:
 			mark = pos()
 			still = 0
+		if still == 15:                                    # a rail or a low wall: he jumps it, as anybody would
+			Input.action_press(&"jump")
+		elif still == 20 or still == 0:
+			Input.action_release(&"jump")
+	Input.action_release(&"jump")
 	Input.action_release(&"move_forward")
 	Input.action_release(&"sprint")
 	await frames(2)
