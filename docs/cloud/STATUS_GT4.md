@@ -376,3 +376,4 @@
 - heartbeat 2026-12-24 20:45 UTC (running: 1224_200521_weapons-slopesW2_gt4 test_out_of_the_water,1224_195806_dungeons-db-bodies_gt4 test_site_dungeon_entrance,1224_021700_cloud-ct-civic test_z_first_hour; 18 waiting)
 - 2026-12-24 21:04 UTC: **slopes W2 (34bdca2a): test_out_of_the_water is green, the deep spot OW7 is cured; everything of GT4's part is green but test_water, which is the ground's.** 1224_021700 and 030000 of ct are closed (superseded); GT4 takes 1224_203601_cloud-ct-civic3 whole, after the open country and the bodies.
 - heartbeat 2026-12-24 21:04 UTC (running: 1224_195806_dungeons-db-bodies_gt4 test_site_dungeon_entrance,1224_021700_cloud-ct-civic test_town_city_walk; 2 waiting)
+- 2026-12-24 21:18 UTC: **for Y, bodies on 61661e52: test_place_bodies has two reds beside PB13: charcoal_burners_clearing (walls 24650 of 24000 triangles) and haunted_manor (far 14334 of 14000).** Next here: test_place_bodies_stand parts 1 and 2; parts 3 and 4 are free.
