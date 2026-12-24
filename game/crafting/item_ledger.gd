@@ -86,6 +86,15 @@ func _init(p_data: CraftingData = null, p_world_seed: int = 1, p_year: int = 100
 	register_command_ops()
 
 
+## The Chronicle's hour and year (QA rows 3: a blade forged at the anvil in year 5 was dated year 100, where a ledger
+## starts): whoever makes, wears or trades a thing outside the command router asks this first.
+func keep_time(chronicle: Object) -> ItemLedger:
+	if chronicle != null and chronicle.has_method(&"get_year") and chronicle.has_method(&"get_tick"):
+		current_year = int(chronicle.call(&"get_year"))
+		current_tick = int(chronicle.call(&"get_tick"))
+	return self
+
+
 ## Register crafting CommandOps at load time (never modifies game/core/commands/command_ops.gd).
 static func register_command_ops() -> void:
 	CommandOps.register(&"forge_item", CommandOps.Route.SIM, ["base", "inputs"])
@@ -378,6 +387,15 @@ func compute_item_freshness(
 	var spoil_days := float(item.craft_profile.get("spoil_days", item.craft_profile.get("shelf_life_days", 7.0)))
 	var eff_spoil := clampf(spoilage_override, 0.0, 3.0) if spoilage_override >= 0.0 else default_spoilage_knob
 	return CraftProfile.compute_freshness(data, spoil_days, elapsed_days, ambient_c, container_key, eff_spoil)
+
+
+## Cloud W: the world's clock, for what a page says of a dish (func() -> int; not saved). `current_tick` is only as new
+## as the last command.
+var now_fn: Callable = Callable()
+
+
+func now_tick() -> int:
+	return int(now_fn.call()) if now_fn.is_valid() else current_tick
 
 
 ## Decode the minting slot & per-slot sequence number from a minted 64-bit item_id.
@@ -1301,7 +1319,8 @@ func _cmd_repair_item(st: Dictionary, args: Dictionary) -> Dictionary:
 	if it == null:
 		return {"ok": false, "error": "item %d not found" % iid}
 	return it.repair(int(args.get("smith_id", st["person_id"])), String(args.get("smith_name", st["name"])),
-			String(args.get("settlement", st["settlement"])), current_tick, current_year)
+			String(args.get("settlement", st["settlement"])), current_tick, current_year,
+			float(args.get("reach", 1.0)), bool(args.get("remake", false)))  # cloud W: MendRules, set by StationCraft only
 
 
 func _cmd_name_item(st: Dictionary, args: Dictionary) -> Dictionary:

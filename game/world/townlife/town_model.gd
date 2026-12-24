@@ -597,7 +597,7 @@ static func priced(label: String, cost: int) -> String:
 	var said := label.get_slice("(", 1) if label.contains("(") else ""
 	if cost <= 0 or (said != "" and Array(said.replace(",", " ").replace(")", " ").split(" ")).has(str(cost))):
 		return label
-	return "%s (%d %s)" % [label, cost, String(TownCatalog.top().get("money_word", ""))]
+	return "%s (%s)" % [label, VoiceWords.money(cost)]
 
 
 ## That length in the town's words ("Takes an hour."); "" for what is soon done.

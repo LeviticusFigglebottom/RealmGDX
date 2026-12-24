@@ -525,7 +525,15 @@ func _handle_item_ledger(cmd: GameCommand) -> Dictionary:
 		if cmd.op == &"cook_dish" and not a.has("eater_culture"):
 			a["eater_culture"] = String(_session.call(&"settlement_culture", sid))
 		exec_cmd = GameCommand.make(cmd.actor_id, cmd.op, a, cmd.slot, cmd.client_seq)
+	if cmd.op == &"repair_item":   # cloud W: off the forge a man has his whetstone (MendRules); the forge mends by station_mend
+		var iid := int(cmd.args.get("item_id", 0))
+		var no := MendRules.stone_refusal(led, cmd.slot, led.get_item(cmd.slot, iid))
+		if no != "":
+			return {"ok": false, "error": no}
+		exec_cmd = GameCommand.make(cmd.actor_id, cmd.op, {"item_id": iid}, cmd.slot, cmd.client_seq)
 	var res: Dictionary = led.execute_command(exec_cmd)
+	if bool(res.get("ok", false)) and cmd.op == &"cook_dish":
+		TableRules.stamp(led.get_item(cmd.slot, int(res.get("item_id", 0))), _current_tick())
 	if bool(res.get("ok", false)) and cmd.op in [&"equip_item", &"unequip_item", &"put_away"]:
 		if _session.has_method(&"sync_swim_armour_mass"):
 			_session.call(&"sync_swim_armour_mass", cmd.slot)
@@ -1070,7 +1078,15 @@ func _consume_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictio
 			var nutr := float(prof.get("nutrition", prof.get("kcal", maxf(8.0, GearCatalog.food_of(it))))) * SiteLoot.meal_k(led, slot)
 			var spoiled := fresh_state == "spoiled"
 			var buff: Dictionary = prof.get("buff", {}) if prof.get("buff") is Dictionary else {}
+			var dish := TableRules.is_dish(it)
+			var share := TableRules.food_share(led, it, _current_tick())
+			if dish:                     # cloud W: a cooked dish: its own strength, and what the days have left of it
+				spoiled = TableRules.spoilt(led, it, _current_tick())
+				buff = TableRules.effect(led, it, _current_tick())
+				nutr = GearCatalog.food_of(it) * share * SiteLoot.meal_k(led, slot)
 			effect = liv.needs_disease.eat_meal(slot, nutr, spoiled, buff, _current_tick(), _slot_settlement(slot))
+			if dish:
+				effect["meal"] = {"food_share": share, "spoilt": spoiled, "line": (TableRules.word("spoilt_ate") + " " if spoiled else "") + TableRules.effect_line(buff)}
 	_remove_ledger_item(slot, led, item_id)
 	return {"ok": true, "consumed_item_id": item_id, "kind": kind, "effect": effect}
 

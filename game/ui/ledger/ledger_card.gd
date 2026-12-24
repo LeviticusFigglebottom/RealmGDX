@@ -166,7 +166,7 @@ static func build(card: Dictionary, th: Theme, material: String, text_scale: flo
 	var lines: Array = card.get("lines", []) if card.get("lines") is Array else []
 	var i := 0
 	for ln_v: Variant in lines:
-		var text := String(ln_v).strip_edges()
+		var text := VoiceWords.say(String(ln_v).strip_edges())
 		if text == "":
 			continue
 		var ln := Page.line(text)
@@ -175,7 +175,7 @@ static func build(card: Dictionary, th: Theme, material: String, text_scale: flo
 		col.add_child(ln)
 		i += 1
 
-	var reason := String(card.get("reason", "")).strip_edges()
+	var reason := VoiceWords.say(String(card.get("reason", "")).strip_edges())
 	# "Can't afford" on the badge and "You can't afford that yet." under it say one thing.
 	var badge_words := String(st.get("word", "")).to_lower()
 	var said_already := badge_words.contains(" ") and reason.to_lower().contains(badge_words)

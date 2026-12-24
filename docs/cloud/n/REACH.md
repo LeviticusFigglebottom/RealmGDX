@@ -41,10 +41,10 @@ Branch with everything merged: `claude/cloud-n-all`. Software renders, if any: l
 - Coastal sailing is headless only (`depth/coastal_voyage.gd`): no coast or harbour in the valley.
 - Player sales do not reach the Chronicle's own economy (the discount sits on the valley side of the board price).
   (Closed by weave: residents remark on land work, a glut, a boat, war gear and the shop.)
-- The homestead's interior is not walkable; children have no bodies; pets, the dice table, the barrel, the boat and
+- (Closed by V118, `reach/home_inside.md`: the finished homestead is walked into.) Children have bodies only inside it; pets, the dice table, the barrel, the boat and
   post are simple meshes never seen on a GPU; no swing animation from the saddle; the rower uses the ride pose.
 - (Closed by weave: the spouse lives in the finished homestead, greets at its door; the toast and notices name it.)
-- The spouse's home is the house's door lot: the interior is not walkable, so at night they wait on its doorstep seat.
+- (Closed by V118: the spouse's home is the house's door lot; when the player is in, they stand in the hall.)
 - Mining and hunting are card actions, not the voxel dig and stalking sims. The land yields no timber for the builders
   (stone and ore from the quarry face do go into the build, carried from the pack; proven by `test_n_weave_e2e`).
 - Fixed by weave: the fishing card's meal never reached the needs (the bus refused `eat` without its `item`).

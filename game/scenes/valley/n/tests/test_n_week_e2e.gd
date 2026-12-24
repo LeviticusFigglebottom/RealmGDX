@@ -249,6 +249,7 @@ func sleep() -> bool:
 	rq.open_wait()
 	await _frames(2)
 	LJ.press_card(v, "wait_dawn")
+	await LJ.through_night(self, v)
 	await _frames(4)
 	return false
 
@@ -278,7 +279,20 @@ func day_quarry(_d: int) -> void:
 	await leave()
 
 
+## An honest man reads the card at the wood: where the game is the ruler's (cloud U's forest law) he buys the hunter's leave
+## at the notice board first. Without it the watch took him for a poacher and the inn let him no bed. The clerk's own call.
+func hunters_leave() -> void:
+	var book := RealmLawBook.of(v.session)
+	if book != null and book.stands("forest_law") and book.days_left(v.local_slot, "hunt_until") <= 0:
+		var c0 := purse()
+		if bool(book.ask(v.local_slot, "hunt").get("ok", false)):
+			print("      the hunter's leave (%d)" % (c0 - purse()))
+		else:
+			refuse("no hunter's leave (purse %d)" % purse())
+
+
 func day_hunt(_d: int) -> void:
+	await hunters_leave()
 	if not land.has_tool(v.local_slot, "bow"):
 		if not await trade("hunt", "buy:bow"):
 			return
@@ -394,7 +408,13 @@ func _week(trade_id: String) -> void:
 	print("  week: earned %s = %.0f (%.1f a day), purse %d -> %d, refused: %s" % [str(earned), total, total / DAYS, start, purse(), " | ".join(refused)])
 	for l: String in said.keys():
 		print("    %2dx %s" % [said[l], l])
-	_ok("WK01", "a week by '%s' leaves more than it began with" % trade_id, purse() > start, "%d -> %d" % [start, purse()])
+	# What he put into beasts that go on giving counts at its price: until V110's strip repair one measure of moonleaf (240
+	# copper for 10 of seed) paid for the herd in its first week, and that was the loop.
+	var herd := 0
+	if trade_id == "farm":
+		var fs := land.slot_state(v.local_slot)
+		herd = int(fs["hens"]) * int(ValleyLand.cfg("pen").get("hen_cp", 15)) + int(fs["goats"]) * int(ValleyLand.cfg("pen").get("goat_cp", 60))
+	_ok("WK01", "a week by '%s' leaves more than it began with" % trade_id, purse() + herd > start, "%d -> %d, and beasts for %d" % [start, purse(), herd])
 	_ok("WK02", "it does not print money", total / DAYS <= EARN_MAX_CP, "%.1f a day" % (total / DAYS))
 	_ok("WK03", "it does not dry up", last >= first * STEADY_MIN and last > 0.0, "first three days %.0f, last three %.0f" % [first, last])
 	_ok("WK04", "no need at its worst", worst.values().all(func(x: float) -> bool: return x < NEED_WORST), str(worst))
