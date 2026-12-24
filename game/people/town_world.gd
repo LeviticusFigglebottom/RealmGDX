@@ -134,7 +134,7 @@ static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary, all
 		rule = "feuding"
 	var out := {"rule": rule, "hold": "" if realm.is_empty() else ("shaky" if minf(float(realm.get("legitimacy", 1.0)), float(realm.get("cohesion", 1.0))) < SHAKY else "firm"),
 		"realms": realms, "realms_said": NUMBERS[realms] if realms < NUMBERS.size() else "a score of", "share": snappedf(share, 0.01), "wars": int(realm.get("wars", 0)),
-		"magic": String(ov.get("magic.legality", "culture")), "climate": String(ov.get("world.climate", "temperate"))}
+		"magic": String(ov.get("magic.legality", "culture")), "climate": String(ov.get("world.climate", "temperate"))}    # land: ok, the rule the realm was made with, no place
 	out.merge(levels(ov))
 	if int(out["wars"]) == 0:                                      # others' war: the largest realm in one, and its foe
 		var a := {}
