@@ -301,7 +301,7 @@ func _go() -> void:
 	u.check(_look().is_empty() and hour.goal() == "Words of t_nowhere", "CG6: a matter with no place: no mark, the words say it")
 	var resident: ValleyResidents.Agent = null
 	for a: ValleyResidents.Agent in (v.ai_director.residents as ValleyResidents).agents:
-		if a.phase != ValleyResidents.PH_AWAY and a.speaker != "":
+		if a.phase != ValleyResidents.PH_AWAY and a.speaker != "" and Vector2(a.pos.x - v.world.smithy_pos.x, a.pos.z - v.world.smithy_pos.z).length() > 30.0:      # at the forge the quest's banner stands for the forge's sign (CG11)
 			resident = a
 			break
 	ql.accept_quest(0, quest.call("t_giver", "feud", resident.speaker), 0)
@@ -353,12 +353,13 @@ func _go() -> void:
 	blank.resize(MapKnowledge.FOG_BYTES)
 	fog["fog"] = blank
 	_look()
-	var none: int = (ribbon.get(&"landmarks") as Array).size()
+	var own := func(d: Dictionary) -> bool: return d["kind"] != "wild"       # a wild place he was told of may be there; test_place_book has those
+	var none: int = (ribbon.get(&"landmarks") as Array).filter(own).size()
 	mk.reveal(0, v.world.smithy_pos, 20.0)
 	_look()
-	var some: Array = ribbon.get(&"landmarks")
+	var some: Array = (ribbon.get(&"landmarks") as Array).filter(own)
 	u.check(none == 0 and some.size() >= 1 and some.any(func(d: Dictionary) -> bool: return d["kind"] == "craft"),
-		"CG11: no sign of a place he has not found; the forge once he has", some)
+		"CG11: no sign of a place he has not found; the forge once he has", [none, some, v.world.smithy_pos, v.world.anchors.get("smithy_yard"), v.hud.get(&"goal")])
 
 	# CG12: one goal, told once
 	OrientationLine.of(v.session).set_card_hidden(0, false)

@@ -8,6 +8,7 @@ extends RefCounted
 ## both over; chart_ground.gdshader lays paper, relief, water and fields under the strokes in a SubViewport.
 ## Names, the hero, the goal and what he has not seen are drawn live over it (chart_canvas.gd).
 
+const Towns := preload("res://world/settlement/settlement_planner.gd")
 const NODE := "ChartGround"
 const TEX := 2048
 const N := 257                        # samples a side
@@ -372,15 +373,19 @@ func _box(c: Vector2, half: Vector2, rot := 0.0) -> PackedVector2Array:
 	return out
 
 
-func _house(c: Vector2, half: Vector2, big: bool) -> void:
-	houses.append(Rect2(c - half, half * 2.0))
+## `half` in the house's own frame, turned by `rot`.
+func _house(c: Vector2, half: Vector2, big: bool, rot := 0.0) -> void:
+	var round_it := Rect2(c, Vector2.ZERO)
+	for q: Vector2 in _box(c, half, rot):
+		round_it = round_it.expand(q)
+	houses.append(round_it)
 	half = half.max(Vector2.ONE * _px(5.0))
-	var box := _box(c, half)
-	_fill(_box(c + Vector2.ONE * _px(3.5), half), Color(INK, 0.35))            # its shadow, south-east as the hills'
+	var box := _box(c, half, rot)
+	_fill(_box(c + Vector2.ONE * _px(3.5), half, rot), Color(INK, 0.35))            # its shadow, south-east as the hills'
 	_fill(box, _col["roof"] if big else _col["thatch"])
 	box.append(box[0])
 	_line(box, _px(3.4), INK)
-	var along := Vector2(half.x, 0) if half.x >= half.y else Vector2(0, half.y)
+	var along := (Vector2(half.x, 0) if half.x >= half.y else Vector2(0, half.y)).rotated(rot)
 	_stroke(c - along, c + along, _px(1.8), _px(1.8), Color(INK, 0.8))           # the ridge
 
 
@@ -401,6 +406,15 @@ func _draw_houses(ls: ValleyLandscapeBuilder, design: RegionDesign) -> void:
 			for part: Variant in s.get("parts", []):
 				if part is Dictionary and (part as Dictionary).get("pos") is Vector2 and (part as Dictionary).get("half") is Vector2 and ((part as Dictionary)["half"] as Vector2).x > 2.0:
 					_house(part["pos"], part["half"], false)
+		for rec: Dictionary in design.settlement_recs:                           # the other villages and the towns
+			if not rect.grow(float(rec.get("max_reach", rec["radius"]))).has_point(rec["pos"]):
+				continue
+			for st: Dictionary in rec.get("streets", []):
+				if not bool(st["real"]) and (st["points"] as PackedVector2Array).size() > 1:      # a real one is a road, drawn with the roads
+					_band(st["points"], maxf(float(st["half_width"]), _px(1.6)), _col["road"])
+			for b: Dictionary in rec.get("buildings", []):
+				var own := Towns.own_half(b)
+				_house(b["pos"], own, String(b["type"]) != "cottage", Towns.in_world(b, Vector2.RIGHT).angle())
 
 
 ## Woods: single trees, drawn from the north down so that the nearer stands before the farther.
