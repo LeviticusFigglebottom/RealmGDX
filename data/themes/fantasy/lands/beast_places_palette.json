@@ -1,0 +1,26 @@
+{
+ "doc": "Shades of the beasts' own places (world/wild/beasts): bones by age, the clay of a termites' hill, a den's earth. Over nature_palette.json and scenic_palette.json `pieces`.",
+ "pieces": {
+  "oldbone": ["#cfc4a4", "#bfb392", "#d9cfb2", "#b3a684"],
+  "bonedeep": ["#9c8f70", "#8a7e62", "#a89b7c"],
+  "freshbone": ["#ece4d0", "#e2d8c0", "#f2ecdc"],
+  "horn": ["#5a4c3c", "#6a5a46", "#4a3e32"],
+  "tooth": ["#e6dcc0", "#d8ccaa"],
+  "hollow": ["#17120e", "#1d1712", "#120e0b"],
+  "soil": ["#6a5238", "#7a6044", "#5a452e", "#83694a"],
+  "trodden": ["#86704e", "#927b58", "#786343"],
+  "turf": ["#5a7534", "#68843c", "#4d682c", "#74883e"],
+  "termite": ["#a4603c", "#b06c46", "#965432", "#ba7850"],
+  "termitedark": ["#7c4428", "#6e3b22", "#884c2e"],
+  "termitedry": ["#c49068", "#b88460", "#ce9c76"],
+  "candle": ["#e6dcc4", "#d8ccb0"],
+  "scratch": ["#54291f", "#642f24"],
+  "ribbon": ["#8c2a26", "#a8342c"],
+  "peat": ["#3e3228", "#483a2e", "#342a22", "#524436"],
+  "peatbone": ["#a8926a", "#98835e", "#b8a27a", "#8a7654"],
+  "ivory": ["#dccca0", "#cfbd90", "#e6d8b2"],
+  "fossil": ["#7a5a40", "#8a684a", "#6a4c36"],
+  "claybrown": ["#96704e", "#a47c58"],
+  "gnawed": ["#6c2c24", "#7c3a30"]
+ }
+}

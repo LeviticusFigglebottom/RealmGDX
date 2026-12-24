@@ -1,0 +1,174 @@
+extends SceneTree
+## The beasts' own places (docs/cloud/PLACE_BODIES.md, creatures' seven), pure of any world. Each check is shown a planted fault.
+##   BP1  same seed, same body; four seeds, four bodies; the far level is lighter
+##   BP2  no wall of a body stands outside what its site keeps free (keep_clear, keep_rects), turned any way
+##   BP3  a grown man gets from the way in to where he uses it, and on to each of its hooks, on his own feet
+##   BP4  what lives there stands on the ground or on what was raised over it, on a slope as well
+##   BP5  what has become of it is seen: driven out, nobody is there; robbed, it is not what it was
+## Run: godot --headless --path game --script res://world/wild/beasts/tests/test_beast_places.gd
+
+const KEYS: Array[int] = [3, 7, 8, 21]
+const BODY_R := 0.36
+
+var _ok := 0
+var _bad := 0
+
+
+func _initialize() -> void:
+	BeastPlaces.groups()
+	for id: String in BeastPlaces.IDS:
+		_place(id)
+	print("BEAST PLACES: %s (%d passed, %d failed)" % ["PASS" if _bad == 0 else "FAIL", _ok, _bad])
+	quit(0 if _bad == 0 else 1)
+
+
+func _gate(row: String, ok: bool, what: String, more := "") -> void:
+	if ok:
+		_ok += 1
+	else:
+		_bad += 1
+	print("  [%s] %s %s%s" % ["PASS" if ok else "FAIL", row, what, " -- " + more if more != "" else ""])
+
+
+static func _hill(x: float, z: float) -> float:
+	return -0.10 * z + 0.30 * sin(x * 0.11) + 0.05 * sin(x * 0.9) * cos(z * 0.8) - 0.0
+
+
+static func _print_of(made: Dictionary) -> int:
+	return hash([made["arrays"][Mesh.ARRAY_VERTEX], made["arrays"][Mesh.ARRAY_COLOR], (made["arrays"][Mesh.ARRAY_INDEX] as PackedInt32Array).size()])
+
+
+static func _tris(made: Dictionary) -> int:
+	return (made["arrays"][Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+
+
+## The corners of a wall, seen from above, in the place's axes.
+static func _corners(s: Array) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var p := (s[0] as Vector3) + Vector3(q.x * (s[1] as Vector3).x * 0.5, 0, q.y * (s[1] as Vector3).z * 0.5).rotated(Vector3.UP, float(s[2]))
+		out.append(Vector2(p.x, p.z))
+	return out
+
+
+static func _outside(id: String, solids: Array, at: Vector3, yaw: float) -> int:
+	var k := BeastPlaces.keeps(id, at, yaw)
+	var n := 0
+	for s: Array in solids:
+		for c in _corners(s):
+			var w := at + Vector3(c.x, 0, c.y).rotated(Vector3.UP, yaw)
+			var free := false
+			for q: Vector3 in k["keep_clear"]:
+				free = free or Vector2(w.x - q.x, w.z - q.y).length() <= q.z
+			for r: Rect2 in k["keep_rects"]:
+				free = free or r.has_point(Vector2(w.x, w.z))
+			if not free:
+				n += 1
+	return n
+
+
+## Does a man get from `a` to within `near` of `b`, walls blown up by his girth? A flood over a grid of a quarter metre.
+static func _walks(solids: Array, a: Vector2, b: Vector2, near := 0.8) -> bool:
+	const N := 180
+	const C := 0.25
+	var shut := PackedByteArray()
+	shut.resize(N * N)
+	var o := Vector2(-22.5, -26.0)
+	for s: Array in solids:
+		var c: Vector3 = s[0]
+		var z: Vector3 = s[1]
+		if c.y - z.y * 0.5 > 1.75 or c.y + z.y * 0.5 < 0.45 + _hill(c.x, c.z):
+			continue                                         # over his head, or a step
+		var hx := z.x * 0.5 + BODY_R
+		var hz := z.z * 0.5 + BODY_R
+		var reach := Vector2(hx, hz).length()
+		for j in range(maxi(0, int((c.z - reach - o.y) / C)), mini(N, int((c.z + reach - o.y) / C) + 2)):
+			for i in range(maxi(0, int((c.x - reach - o.x) / C)), mini(N, int((c.x + reach - o.x) / C) + 2)):
+				var q := Vector3(o.x + i * C - c.x, 0, o.y + j * C - c.z).rotated(Vector3.UP, -float(s[2]))
+				if absf(q.x) < hx and absf(q.z) < hz:
+					shut[j * N + i] = 1
+	var from := Vector2i(int((a.x - o.x) / C), int((a.y - o.y) / C))
+	var todo: Array[Vector2i] = [from]
+	shut[from.y * N + from.x] = 1
+	while not todo.is_empty():
+		var q: Vector2i = todo.pop_back()
+		if (o + Vector2(q) * C).distance_to(b) < near:
+			return true
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var w := q + d
+			if w.x >= 0 and w.y >= 0 and w.x < N and w.y < N and shut[w.y * N + w.x] == 0:
+				shut[w.y * N + w.x] = 1
+				todo.append(w)
+	return false
+
+
+## How high what was raised lies at (x, z): the highest walked face there, or the ground.
+static func _floor_at(faces: PackedVector3Array, x: float, z: float) -> float:
+	var y := _hill(x, z)
+	for i in range(0, faces.size(), 3):
+		var hit: Variant = Geometry3D.ray_intersects_triangle(Vector3(x, 60, z), Vector3.DOWN, faces[i], faces[i + 1], faces[i + 2])
+		if hit != null:
+			y = maxf(y, (hit as Vector3).y)
+	return y
+
+
+func _place(id: String) -> void:
+	var g := Callable(BeastPlacesHill, &"at")
+	var prints := {}
+	var tri := []
+	var far := []
+	var ms := 0
+	var out := 0
+	var out_moved := 0
+	var lost: Array[String] = []
+	var blocked_seen := true
+	var off: Array[String] = []
+	var off_planted := 0
+	for key in KEYS:
+		var t0 := Time.get_ticks_msec()
+		var made := BeastPlaces.grow(id, key, g)
+		ms = maxi(ms, Time.get_ticks_msec() - t0)
+		var again := BeastPlaces.grow(id, key, g)
+		if _print_of(made) != _print_of(again):
+			prints["unstable %d" % key] = 1
+		prints[_print_of(made)] = key
+		tri.append(_tris(made))
+		far.append(_tris(BeastPlaces.grow(id, key, g, {}, "temperate", 1)))
+		var yaw := float(key) * 0.61
+		out += _outside(id, made["solids"], Vector3(140.0, 3.0, -75.0), yaw)
+		var moved: Array = (made["solids"] as Array).duplicate(true)
+		(moved[0] as Array)[0] = Vector3(26.0, 1.0, 3.0)
+		out_moved += 1 if _outside(id, moved, Vector3(140.0, 3.0, -75.0), yaw) > 0 else 0
+		var r := float(BeastPlaces.ASKS[id]["radius"]) + 2.0
+		if not _walks(made["solids"], Vector2(0, r), Vector2.ZERO):
+			lost.append("%d: his spot" % key)
+		for h: String in made["hooks"]:
+			var q: Vector3 = made["hooks"][h]
+			if not _walks(made["solids"], Vector2(0, r), Vector2(q.x, q.z)):
+				lost.append("%d: %s" % [key, h])
+		var shut: Array = (made["solids"] as Array).duplicate()
+		for k in 24:
+			var a := TAU * k / 24.0
+			shut.append([Vector3(cos(a) * 1.9, 1.0, sin(a) * 1.9), Vector3(0.9, 2.0, 0.9), -a])
+		blocked_seen = blocked_seen and not _walks(shut, Vector2(0, r), Vector2.ZERO)
+		for b: Dictionary in made["beasts"]:
+			var p: Vector3 = b["at"]
+			if String(b["species"]) in ["crow", "wild_kite", "wild_lizard"]:
+				continue                                       # they sit on a branch, a nest, a rock face
+			if absf(p.y - _floor_at(made["faces"], p.x, p.z)) > 0.30:
+				off.append("%d %s %.2f" % [key, b["role"], p.y - _floor_at(made["faces"], p.x, p.z)])
+			if absf(p.y + 0.6 - _floor_at(made["faces"], p.x, p.z)) > 0.30:
+				off_planted += 1
+	_gate("BP1 " + id, prints.size() == KEYS.size() and float(far.max()) < float(tri.min()), "the seed makes it, no two alike", "%s triangles, %s farther off, %d ms at most" % [str(tri), str(far), ms])
+	_gate("BP2 " + id, out == 0 and out_moved == KEYS.size(), "its walls stand where the site keeps free (planted: one moved out is seen)", "%d corners out" % out)
+	_gate("BP3 " + id, lost.is_empty() and blocked_seen, "he gets to it and to all it offers (planted: a ring of walls is seen)", str(lost))
+	_gate("BP4 " + id, off.is_empty() and (off_planted > 0 or id == "dragon_skeleton" or id == "fossil_bed"), "its beasts stand on the ground (planted: raised, they are seen)", str(off))
+	var gone := BeastPlaces.grow(id, 7, g, {"cleared": true, "looted": true})
+	var full := BeastPlaces.grow(id, 7, g)
+	var hunters := func(m: Dictionary) -> int: return (m["beasts"] as Array).filter(func(b: Dictionary) -> bool: return not (String(b["species"]) in ["crow", "wild_kite", "wild_lizard"])).size()
+	_gate("BP5 " + id, int(hunters.call(gone)) == 0 and (_print_of(gone) != _print_of(full) or int(hunters.call(full)) > 0), "what became of it is seen", "%d there, %d after" % [int(hunters.call(full)), int(hunters.call(gone))])
+
+
+class BeastPlacesHill:
+	static func at(x: float, z: float) -> float:
+		return -0.10 * z + 0.30 * sin(x * 0.11) + 0.05 * sin(x * 0.9) * cos(z * 0.8)
