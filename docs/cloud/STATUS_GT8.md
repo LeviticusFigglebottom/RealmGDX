@@ -123,3 +123,4 @@
 - heartbeat 2026-12-24 22:41 UTC: running q4.BASE_147930b4_before_next6_test_sellsword_muster_journey q4.test_region_line; 19 parts waiting
 - heartbeat 2026-12-24 22:59 UTC: running mq.toolchain s1.test_told_spell_keys w1.BASE_147930b4_test_text_fit_in_world; 9 parts waiting
 - heartbeat 2026-12-24 23:14 UTC: running lw.toolchain s1.again_quiet_test_told_spell_keys; 11 parts waiting
+- heartbeat 2026-12-24 23:32 UTC: running d2.test_z_belorgard_fit w3.test_place_ground w3.test_place_room; 22 parts waiting
