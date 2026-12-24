@@ -60,7 +60,7 @@ static func use(save: SiteDungeonSave, plan: Dictionary, built: Dictionary, play
 	match parts[0]:
 		"key":
 			var lock := _lock(plan, id)
-			var gp := SitePreset.guard_of(plan, id)          # laid out by hand: the mechanism gives it, and must be worked first
+			var gp := SiteLive.guard_of(plan, "key", id)      # the riddle over it gives it, and must be worked first
 			if gp != "" and not save.is_puzzle_solved(site_id, gp) and not save.is_lock_open(site_id, id):
 				return _r(false, "the_mechanism_holds_it")
 			if String(lock.get("kind", "key")) == "key":
@@ -91,6 +91,9 @@ static func use(save: SiteDungeonSave, plan: Dictionary, built: Dictionary, play
 				ev.append("shortcut_opened")
 			return _r(bool(r.ok), "" if bool(r.first) else "already_open", ["oneway:" + id] if bool(r.first) else [], ev)
 		"reward":
+			var gr := SiteLive.guard_of(plan, "reward", String(mp.get("room", "")))
+			if gr != "" and not save.is_puzzle_solved(site_id, gr):
+				return _r(false, "the_mechanism_holds_it")
 			var r := save.loot_reward(player_slot, site_id, String(mp.get("room", "")), plan)
 			return _r(bool(r.ok), "" if bool(r.ok) else "already_looted", [], r.events)
 		"trap":

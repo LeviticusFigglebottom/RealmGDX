@@ -550,6 +550,7 @@ func _bark_only(lv: Node, slot: int, cid: String, nm: String, kind: String, said
 		a = candidate_body(cid)
 	if a != null and is_instance_valid(a) and a.is_inside_tree():
 		BarkLabel.spawn(a.get_parent(), a.global_position + Vector3(0.0, a.figure_height, 0.0), said, 3.0, 30, a.actor_id)
+		WorldSound.utter(a, {"key": cid, "sex": String(look_of(cid).get("sex", "")), "node": weakref(a)}, said, a.global_position + Vector3.UP * 1.55)   # cloud AU
 
 
 func _refusal_for(err: String, nm: String, cp: CompanionParty, slot: int) -> String:
@@ -1448,6 +1449,8 @@ func _say(lv: Node, slot: int, cid: String, nm: String, kind: String, toast: Str
 		a = _body_actor(lv, slot, cid)
 	if a != null and is_instance_valid(a) and a.is_inside_tree():
 		BarkLabel.spawn(a.get_parent(), a.global_position + Vector3(0.0, a.figure_height, 0.0), bark if bark != "" else toast, 3.0, 30, a.actor_id)
+		if bark != "":
+			WorldSound.utter(a, {"key": cid if cid != "" else nm, "sex": String(look_of(cid).get("sex", "")), "node": weakref(a)}, bark, a.global_position + Vector3.UP * 1.55)   # cloud AU
 	var h: Variant = lv.get(&"hud")
 	if h != null and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
 		(h as Object).call(&"show_toast", toast)

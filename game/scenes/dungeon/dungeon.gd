@@ -816,6 +816,16 @@ static func prefetch_generate(cfg: DungeonSceneConfig) -> void:
 
 
 static func _generate_builder(cfg: DungeonSceneConfig, use_cache: bool, known_key := "") -> DungeonBuilder:
+	var b := _built_or_read(cfg, use_cache, known_key)
+	if eased:
+		DungeonChapel.ease_ways(b)        # (after the cache: its file stays as it is)
+	return b
+
+
+static var eased := true                  # (a test plants false: the ways to the crypt as they were)
+
+
+static func _built_or_read(cfg: DungeonSceneConfig, use_cache: bool, known_key: String) -> DungeonBuilder:
 	var plan := cfg.build_dungeon_plan()
 	var builder := DungeonBuilder.new(plan)
 	var key := known_key if known_key != "" else _generator_key_for(cfg) + "|" + cfg.config_fingerprint()

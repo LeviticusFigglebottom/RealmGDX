@@ -5,8 +5,8 @@ extends RefCounted
 
 
 ## `players`: somebody plays an instrument within hearing. `news`: what the last notice means ("death", "" none) while
-## it is fresh. Answers {state, reason}.
-static func of(f: SoundFacts, news: String, players: bool, road_reach_m: float) -> Dictionary:
+## it is fresh. `hunted_from`: so near a danger takes the music of road and wild away before a blow falls. Answers {state, reason}.
+static func of(f: SoundFacts, news: String, players: bool, road_reach_m: float, hunted_from := 2.0) -> Dictionary:
 	if f.down:
 		return _s("down", "he lies on the ground: no music")
 	if f.in_fight:
@@ -35,6 +35,8 @@ static func of(f: SoundFacts, news: String, players: bool, road_reach_m: float) 
 		return _s("none", "in a house: only who plays in it")
 	if f.head_under:
 		return _s("none", "under water")
+	if f.danger >= hunted_from:
+		return _s("hunted", "something hunts near him: the music leaves off")
 	if f.road_m <= road_reach_m:
 		return _s("road_night", "on the road by night") if f.night > 0.6 else _s("road", "on the road by day")
 	return _s("wild", "away from the road, %s" % f.biome)

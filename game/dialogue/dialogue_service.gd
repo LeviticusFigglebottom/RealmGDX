@@ -615,6 +615,8 @@ func _topic_rumours(player_id: int, npc: int, c: Dictionary, sess: Dictionary, l
 			continue
 		var cc := c.duplicate(true)
 		cc.fact = Ctx.fact(store, npc, r, player_id, grammar)
+		if not bool(cc.fact.get("told", true)):
+			continue                                  # nobody has words for it (names_kind)
 		if told == 0:
 			_line(lines, npc, _say(cc, "rumour.intro", _seed(npc, "rumour_intro"), player_id, {"transforms": false}), "topic")
 		_line(lines, npc, _say(cc, "rumour.line", _seed(npc, "rumours", int(r.event), told), player_id), "rumour", _feel_of_news(npc, ev, cc))

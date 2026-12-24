@@ -59,7 +59,7 @@
     ],
     "rumour.tail": [
       {"t": "Can you believe it?", "tags": ["chatty"]}, {"t": "Mark my words, there's more to it.", "tags": ["scheming"]},
-      {"t": "Gods help us.", "tags": ["pious"]}, {"t": "Serves them right.", "tags": ["cruel", "sneer"]}, {"t": "Poor souls.", "tags": ["warm"]},
+      {"t": "Gods help us.", "when": ["!fact.glad"], "tags": ["pious"]}, {"t": "Serves them right.", "when": ["!fact.glad"], "tags": ["cruel", "sneer"]}, {"t": "Poor souls.", "when": ["!fact.glad"], "tags": ["warm"]},
       {"t": "Not that I believe it.", "when": ["fact.confidence < 100"], "tags": ["honest"]},
       {"t": "And that's the truth.", "tags": ["sly"]}, "Strange times.",
       {"t": "Make of that what you like.", "tags": ["calm"]},
@@ -101,8 +101,6 @@
       {"t": "someone broke into the crypt at {fact.place}. Scattered bones like kindling.", "when": ["fact.kind in [deed.Desecrate, event.Desecration]"], "tags": ["dark"]},
       {"t": "{fact.agent} saved {fact.victim} from {fact.place}. Brave as a badger.", "when": ["fact.kind in [deed.Rescue, event.Rescue]"], "tags": ["warm", "whimsy"]},
       {"t": "there was trouble with {fact.agent} at {fact.place}. Fists and furniture.", "when": ["fact.kind in [deed.Assault, deed.Wound]"], "tags": ["crude"]},
-      {"t": "something bad happened at {fact.place}. What, I couldn't tell you. Something.", "when": ["fact.confidence < 60"], "tags": ["nervous"]},
-      {"t": "something happened at {fact.place} with {fact.agent}.", "when": ["fact.kind != situation.caravan_missing"]},
       {"t": "the wagons never came in from {fact.place}. Three days we kept the lamp lit for them.", "w": 30, "when": ["fact.kind == situation.caravan_missing"], "tags": ["warm"]},
       {"t": "somebody took the wagons on {fact.place}, and the mules, and the drivers' boots.", "w": 30, "when": ["fact.kind == situation.caravan_missing"], "tags": ["whimsy"]},
       {"t": "there's a line of wheel marks on {fact.place} that goes off into the trees and doesn't come out.", "w": 30, "when": ["fact.kind == situation.caravan_missing"], "tags": ["nervous"]},
@@ -112,7 +110,9 @@
       {"t": "they sat up on the rocks above {fact.place} and waited for the wagons. Somebody had told them the day.", "w": 30, "when": ["fact.kind == situation.caravan_missing"], "tags": ["scheming"]},
       {"t": "the wagons were robbed on {fact.place} in broad daylight, and nobody's been made to answer for it.", "w": 30, "when": ["fact.kind == situation.caravan_missing"], "tags": ["hot"]},
       {"t": "they found one wagon off {fact.place}, on its side, and swept as clean as a kitchen.", "w": 30, "when": ["fact.kind == situation.caravan_missing"], "tags": ["sly"]},
-      {"t": "no trader will take {fact.place} alone since the wagons were lost.", "w": 30, "when": ["fact.kind == situation.caravan_missing"], "tags": ["calm"]}
+      {"t": "no trader will take {fact.place} alone since the wagons were lost.", "w": 30, "when": ["fact.kind == situation.caravan_missing"], "tags": ["calm"]},
+      {"t": "something bad happened {fact.at}. What, I couldn't tell you. Something.", "when": ["!fact.told"], "tags": ["nervous"]},
+      {"t": "something happened {fact.at} with {fact.agent}.", "when": ["!fact.told"]}
     ],
     "rumour.situation": [
       {"t": "The granaries are near empty. {situation.subject} is hoarding, they say.", "when": ["situation.kind == shortage"], "tags": ["gossip"]},
