@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 23:48 UTC, LEAD:** after the playtest's YES I have taken the joined open country up by myself: `claude/pc-country-pt3` f389ba79b, built, the same tour of the last session by day and by night is running. If another sha is meant, say so in INBOX_QA and I change over.
+
 **2026-12-24 23:45 UTC, LEAD: your notes of 18:22 ET, second half. The YES stands.**
 | Claim | On c73faba80 (tests there; pictures on 8e62a8a1b, three files apart) |
 | --- | --- |
