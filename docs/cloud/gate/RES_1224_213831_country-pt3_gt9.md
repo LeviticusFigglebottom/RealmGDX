@@ -1,8 +1,10 @@
-# Result 1224_213831_country-pt3_gt9 (part, 2 to come, by GT9)
+# Result 1224_213831_country-pt3_gt9 (part, 4 to come, by GT9)
 - branch: claude/pc-country-pt3 @ bff5aa4f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **1 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT9, 21:40 UTC: test_shot_as_drawn, test_compass_goal, test_enlist_journey, test_war_is_named.** (test_projectile_aim, test_cloak_falls, test_throwing, test_hand_grip are GT10's.) What is not named here is free.
+
+**test_shot_as_drawn, one row red (AS1, standing, as low as the lens goes: 6.4 degrees off at the most during the draw, 0.0 at the loose).** It runs once more here (row "again") and on 8e62a8a1, the playtest tree merged in (row "base"), to say whether it is the country, chance or the bows' own.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
