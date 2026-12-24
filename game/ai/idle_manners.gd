@@ -27,7 +27,7 @@ const HABITS := {
 	&"beg": {r = [Vector3(-1.4, 1.7, 5.6), Vector3(-0.8, -1.0, 0.0)], l = [Vector3(1.0, 0.6, 4.4), Vector3(1.0, -0.8, 0.0)], trunk = Vector3(13, 0, 0), head = Vector3(-4, 0, 6)},
 	&"rub": {both = [Vector3(0.75, 0.9, 4.0), Vector3(1.0, -0.7, 0.0)], beat = 0.3, soft = true},
 	&"look": {head = Vector3(0, 34, 0), trunk = Vector3(0, 9, 0)},
-	&"look_far": {r = [Vector3(-3.6, 9.0, 4.0), Vector3(-1.0, 0.1, 0.2), Vector3(-0.2, 1.0, 0.35)], flat = true, head = Vector3(-3, 22, 0), trunk = Vector3(4, 8, 0)},
+	&"look_far": {r = [Vector3(-3.6, 9.0, 4.0), Vector3(-0.8, -0.8, 0.5), Vector3(-0.2, 1.0, 0.35)], flat = true, head = Vector3(-3, 22, 0), trunk = Vector3(4, 8, 0)},
 	&"rock": {trunk = Vector3(-4, 0, 0), both = [Vector3(1.3, -1.7, -2.9), Vector3(1.0, 0.0, -0.8)], sway = 5.0},
 	&"stretch": {both = [Vector3(2.2, 9.5, 5.6), Vector3(1.0, 0.0, 0.2)], trunk = Vector3(-8, 0, 0), head = Vector3(-14, 0, 0)},
 	&"droop": {trunk = Vector3(5, 0, 2), head = Vector3(12, 0, 4)},

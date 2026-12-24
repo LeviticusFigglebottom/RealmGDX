@@ -57,6 +57,7 @@ func _run() -> void:
 			"crowd": await _crowd(stage, cam)
 			"walk": await _walk(stage, cam)
 			"shawl": await _shawl(stage, cam)
+			"habit": await _habit(stage, cam)
 		print("people sheet ", k, " ", Time.get_ticks_msec() - t0, " ms")
 	stage.queue_free()
 	await process_frame
@@ -688,6 +689,29 @@ func _walk(stage: Node3D, cam: Camera3D) -> void:
 			cells.append([im.get_region(Rect2i(720, 90, 480, 900)), "walk, turn" if shot in [3, 4, 5] else "walk"])
 		rig.queue_free()
 	await _grid("walk", cells, 8)
+
+
+## The habits of `who=` (IdleManners.HABITS), full on, from before, aslant and the side of the hand.
+func _habit(stage: Node3D, cam: Camera3D) -> void:
+	cam.fov = 30.0
+	var cells: Array = []
+	for h: String in _who:
+		for i in 2:
+			var rig := _person({person_seed = 2600 + i * 37, culture = FOLKS[i], sex = [&"m", &"f"][i]})
+			stage.add_child(rig)
+			await _near(rig)
+			var look := rig.get_meta(&"look") as NpcLook
+			for k in 30:
+				_stand(rig, -1.0, 0.0, &"", func(p: Dictionary) -> void: IdleManners.lay(p, IdleManners.HABITS[StringName(h)], look, 1.0))
+			for yaw: float in [0.0, 40.0, 90.0]:
+				var c := rig.position + Vector3(0, 1.35, 0)
+				cam.look_at_from_position(c + Vector3(0, 0.1, 2.6).rotated(Vector3.UP, deg_to_rad(-yaw)), c)
+				for k in 4:
+					await process_frame
+				var im: Image = await _shot()
+				cells.append([im.get_region(Rect2i(510, 90, 900, 900)), h if yaw == 0.0 else ""])
+			rig.queue_free()
+	await _grid("habit", cells, 6)
 
 
 func _shawl(stage: Node3D, cam: Camera3D) -> void:
