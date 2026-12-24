@@ -95,6 +95,10 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0, home_land :=
 		for pt: String in (NaturePlaces.TREES if is_instance_valid(design) else []):
 			if (data.get("variants", {}) as Dictionary).has(pt):
 				seen[pt] = true
+		var dress: Dictionary = (ThemeData.load_json(NaturePlaces.REL) as Dictionary).get("dress", {}) if is_instance_valid(design) else {}
+		for id4: Variant in ids:
+			for dt: String in NaturePlaces.DRESS_TREES.get(String(dress.get(String(id4), "")), []):
+				seen[dt] = true
 		var spoil: Dictionary = data.get("spoils", {})
 		for id3: String in spoil:
 			var at := Array(ids).find(id3)
@@ -136,6 +140,8 @@ func _read_snow(ids: Array, seen: Dictionary) -> void:
 		var to: Array = table.get(v, table.get("*tree" if bool(sp.get("tree", false)) else "*under", []) if String(sp.get("form", "")) in LEAFY else [])
 		if not to.is_empty():
 			_snow_as[v] = to
+	for wt: String in NaturePlaces.DRESS_TREES["white"]:
+		seen[wt] = true
 	for to2: Array in _snow_as.values():
 		for v2: String in to2:
 			if v2 != "":
@@ -372,7 +378,9 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 		var open := nature.wood_open(x, z)
 		if open <= 0.0 and not waterside:
 			return [""]
-		var woody := String(e.get("cluster", "")) == "forest" or fw > 0.45
+		# A land whose trees stand scattered or in groves has no closed woods, however wooded the plan has the place: cacti and
+		# acacias stood there in thickets.
+		var woody := String(e.get("cluster", "copse")) == "forest" or (fw > 0.45 and String(e.get("cluster", "copse")) == "copse")
 		var shut := (nature.stand(x, z) if not bool(e.get("close", false)) else maxf(nature.stand(x, z), 0.8)) if woody else 0.0
 		thick = maxf(nature.gloom(x, z), 0.55 * shut) * fw
 		old = nature.age(x, z)
