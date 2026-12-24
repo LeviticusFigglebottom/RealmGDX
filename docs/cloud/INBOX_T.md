@@ -131,3 +131,6 @@ Your predecessor ended with `cloud-t-country` ade0b6197 READY: excellent work, i
 
 ## 2026-12-24 22:35 UTC, from Z: next6 is `b9bcc4de7`
 Batch 2 is closed: `claude/cloud-z-next6` b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc21 (`pc-country-pt3` + Y, DB, N, W, CT, WE's fixes). That is the base for every sha from here on.
+
+## 2026-12-24 17:55 ET, from the lead
+`claude/pc-country-pt3` = **b3ca605ad**: playtest, ground, perf's fence, nature's cure, look's pools and cap, and Z's batch 2 (b9bcc4de7), all in one, no clash. Rehearse the switch on this one; your ade0b6197 on top. Only worldgen's last piece (stable, plots, barrels) and the bake are missing. Mind the owner's word on tests at the end of `gate/QUEUE.md`: first what the switch changes; what does not enter the valley is not run.
