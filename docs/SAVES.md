@@ -576,6 +576,7 @@ folders) to a chunk.
 | `game/world/fauna/tools/fauna_frames.gd` | `none:tooling` | - | cloud L fauna: numbers beside its frames, under the out folder |
 | `game/world/region/tools/biome_look_frames.gd` | `none:tooling` | - | cloud L looks: numbers beside its frames, under the out folder |
 | `game/world/region/tools/biome_look_sheets.gd` | `none:tooling` | - | cloud L looks: the sheet's numbers beside its pictures, under the out folder |
+| `game/world/region/tools/plant_list.gd` | `none:tooling` | - | nature: the list of plants it compares, at the path given as out= |
 | `game/world/region/tools/region_tour.gd` | `none:tooling` | - | look lane: its live mode's ready and done marks beside its frames, under the live= folder |
 | `game/world/region/tools/flora_pictures.gd` | `none:tooling` | - | cloud L flora: numbers beside its pictures, under the out folder |
 | `game/world/roadside/tools/roadside_dump.gd` | `none:tooling` | - | cloud L roadside: the dump of a design's roadside, under the out folder |
