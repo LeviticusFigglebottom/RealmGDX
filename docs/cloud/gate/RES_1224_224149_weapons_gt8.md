@@ -1,10 +1,11 @@
-# Result 1224_224149_weapons_gt8 (part, 1 to come, 22:55 UTC, by GT8)
+# Result 1224_224149_weapons_gt8 (final, 22:59 UTC, by GT8)
 - branch: claude/prod-weapons-throw@ae00c249; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_projectile_aim | PASS | 0 | 45 | 0 | 0 |
 | test_shot_as_drawn | **FAIL** | 1 | 324 | 1 | 1 |
+| test_we_wind_shot | PASS | 0 | 32 | 0 | 0 |
 
 **test_projectile_aim** (rc=0, 45 s)
 ```
@@ -23,6 +24,10 @@ SCRIPT ERROR: Invalid call. Nonexistent function 't' in base 'RefCounted (UiStri
 SHOT AS DRAWN: 101 of 102
 WARNING: 371 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_we_wind_shot** (rc=0, 32 s)
+```
 ```
 
 **Taken by GT8: test_windup_pose_face, test_shot_as_drawn, test_we_wind_shot, test_projectile_aim.** test_throw_clear is GT4's, who named it first.
