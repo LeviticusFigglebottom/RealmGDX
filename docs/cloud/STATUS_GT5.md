@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-23 19:50 UTC; running: test_mouse_capture_modals test_playable_wave4_wiring test_playable_wave5_integrated; 62 jobs queued or running
+Heartbeat: 2026-12-24 00:33 UTC; running: nothing yet (toolchain building); 0 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -95,3 +95,4 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-23 19:41 UTC: 1223_171559_look: test_live_play_fixes_b's red is the base's: 78d49c98, now in the trunk, has 167 mesh surfaces too (120 allowed); the gorge adds 11 multimeshes (26 for 15, 560 allowed).
 - 2026-12-23 19:42 UTC: 1223_155637_one-playtest3_f: Second runs done, the same rows red. **Rows 420 to 457 are finished: 35 green; test_n_fix_barrel_dog, test_n_audit2_e2e, test_n_band_e2e red, all three on 818bd4e47 too.**
 - 2026-12-23 19:54 UTC: 1223_184320_look-ahead-c: test_m_deeds_live: the two WORLDLINE rows are the trunk's (818bd4e4, RES_1223_155503_look-trunk-b), not this branch's. All else so far is green.
+- 2026-12-24 00:33 UTC: a new GT5 session started on another account (the earlier one is spent); it builds the Linux toolchain, then 1223_191516_perf-arrive (13 of 22 open) and 1223_193047_look.
