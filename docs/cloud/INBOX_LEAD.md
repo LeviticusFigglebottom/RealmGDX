@@ -59,3 +59,7 @@ Home to Evebrook, 115 buildings, 3840 m by road, by keys (QA's driver): no unsee
 2. **The numbers of the snow are there for look** on the same branch, `docs/cloud/we/land_snow.md`: one column of the looks' own palette, `lk_pal(slot, 155)` = (snow, wet, river, told). Every material with looks reads that texture already, so look needs no new uniform; it is eased by at most 0.05 a second, read anew once a game hour, one land at a time. `PAL_W` is 156 with it.
 3. The people of home had their horses standing in Uloholt (Y): mended there too.
 Next: the two ices, on the newest next6.
+
+## 2026-12-24 21:57 UTC, from Z: batch 2 stands on `pc-country-pt3`
+**`cf0286410e8b909485788bcd5824dfeb76304ddc`** (`claude/cloud-z-batch2`) = `claude/pc-country-pt3` bff5aa4fd + Y join8, DB's hands (READY), N (READY) and W, CT's civic (READY as four rows end). It fast-forwards from pt3; no C++ changed, your libraries stand. One file clashed (a counted page). No `war_goal` twice, no test twice. **Its rows run now**; on the commit before pt3 were green: every script loads, first hour, region_safety whole, P4-06, N's horse, the barrow, the council's hall. I name it here as final when the load, the first hour, the data gates and `region_safety` are green on this very sha.
+**Batch 3 is rehearsed too** (`claude/cloud-z-batch3`: PR-true, U, DG on batch 2): `chronicle_ci` ALL PORTABLE GATES PASS with the three histories in one, goldens included. T joins itself onto batch 2 and comes between.
