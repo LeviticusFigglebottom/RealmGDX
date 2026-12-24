@@ -38,10 +38,10 @@ static func _way(z: float, amp: float, ph: float) -> float:
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	K.role(c, "glass", ["obsidian"], ["#17181e", "#22242c", "#0e0f13"])
-	K.role(c, "thin", [], ["#3c7a6c", "#58a08c", "#7a5c9c"])
-	K.role(c, "lit", [], ["#8ce8c8"], true)
-	K.role(c, "cinder", ["basalt"], ["#383230", "#2c2826", "#443c38"])
+	K.role(c, "glass", ["obsidian"])
+	K.role(c, "thin", [])
+	K.role(c, "lit", [], true)
+	K.role(c, "cinder", ["basalt"])
 	var plan := K.plan(c, ["rows", "a fan", "a whirl"])
 	var wind := c.rrange(-0.45, 0.45) + (0.0 if c.r01() < 0.5 else PI)
 	var amp := c.rrange(0.7, 1.7)
@@ -63,9 +63,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if PoiBody.did(spec, "rest"):                              # three splinters set on end beside it
 		for s in 3:
 			c.fill("thin", c.vi(seat.x) + (s - 1) * 2, c.gy, c.vk(seat.y) - 6, c.vi(seat.x) + (s - 1) * 2, c.gy + 1 + s, c.vk(seat.y) - 6)
-	for i in 48:
+	for i in 44:
 		var a := K.GOLDEN * float(i)
-		var d := 8.9 * sqrt((float(i) + 0.5) / 48.0)
+		var d := 8.9 * sqrt((float(i) + 0.5) / 44.0)
 		var x := cos(a) * d
 		var z := sin(a) * d * 0.92
 		if plan == 0:

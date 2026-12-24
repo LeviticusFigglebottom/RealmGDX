@@ -6,8 +6,8 @@ const K := preload("res://world/pois/bodies/sk/shapes.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	K.role(c, "under", [], ["#8a8494", "#9b94a6", "#7b7486"])
-	K.role(c, "vein", ["arcanevein"], ["#a890f0", "#c8b4ff"], true)
+	K.role(c, "under", [])
+	K.role(c, "vein", ["arcanevein"], true)
 	var plan := K.plan(c, ["a tree", "a hut", "a ruin"])
 	var rad := c.rrange(4.3, 5.2)
 	var high := c.rrange(7.4, 9.2)
@@ -15,8 +15,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	K.front(c, spec, 0.0, 6.6)
 	# the hollow: bare soil, a broken lip, open to the way in
 	K.ground(c, "soil", "path", 0, 0, rad, rad * 0.95, 0.3)
-	for i in 14:
-		var a := TAU * float(i) / 14.0 + c.rrange(-0.1, 0.1)
+	for i in 11:
+		var a := TAU * float(i) / 11.0 + c.rrange(-0.1, 0.1)
 		if absf(angle_difference(a, PI * 0.5)) > 0.5:
 			K.blob(c, "under", Vector3(cos(a) * rad * 0.98, 0.05, sin(a) * rad * 0.95), Vector3(c.rrange(0.35, 0.8), c.rrange(0.25, 0.6), c.rrange(0.35, 0.7)), 0.4)
 	# three chains hold it; the fourth lost its ring and hangs within reach
@@ -28,7 +28,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var hang := Vector3(c.rrange(-0.7, 0.7), 0, rad * 0.62)
 	K.chain(c, hang + Vector3(0, high - 0.9, 0), hang + Vector3(0, 1.5, 0))
 	if PoiBody.did(spec, "ritual"):                                  # a ribbon tied where he let go
-		c.fill("cloth", c.vi(hang.x) - 1, c.vy(1.6), c.vk(hang.z) + 3, c.vi(hang.x), c.vy(2.3), c.vk(hang.z) + 3)
+		for e in range(-4, 6):
+			c.fill("cloth", c.vi(hang.x) + e, c.vy(2.0), c.vk(hang.z) - 4, c.vi(hang.x) + e, c.vy(2.0) + 1, c.vk(hang.z) + 5)
+		c.fill("cloth", c.vi(hang.x) + 1, c.vy(1.3), c.vk(hang.z) + 5, c.vi(hang.x) + 2, c.vy(2.0), c.vk(hang.z) + 5)
 	c.hook("act:ritual", Vector3(hang.x, 0, hang.z + 1.0), PI)
 	K.seat(c, "stone", -signf(hang.x + 0.01) * 2.4, rad * 0.62, -signf(hang.x + 0.01) * -0.5)
 	if PoiBody.did(spec, "rest"):
@@ -118,5 +120,5 @@ static func _hut(c: PoiCanvas, high: float) -> void:
 	c.fill("cloth", i - 11, y + 3, k - 9, i - 3, y + 4, k - 3)          # a bed under the slope
 	c.fill("plank", i - 11, y + 1, k - 9, i - 3, y + 2, k - 3)
 	c.fill("lamp", i + 8, y + 9, k - 9, i + 8, y + 10, k - 9)
-	c.fill("iron", i + 8, y + 11, k - 10, i + 8, y + 11, k - 9)
-	c.light(c.at_m(i + 6, y + 9, k - 6), Color("#ffc878"), 1.0, 5.0)
+	c.fill(K.DULL, i + 8, y + 11, k - 10, i + 8, y + 11, k - 9)
+	c.light(c.at_m(i + 6, y + 9, k - 6), K.glow("lamp"), 1.0, 5.0)

@@ -4,6 +4,15 @@ extends RefCounted
 
 const INV := PoiCanvas.INV
 const GOLDEN := 2.399963
+const SHADES := PoiSetpieceGrammar.DIR + "_sk_shades.json"
+## The metals' roles, by their look.
+const DULL := "iron"  # theme-lint: ok (a role's key in _style.json)
+const BRIGHT := "gold"  # theme-lint: ok (a role's key in _style.json)
+const YELLOW := "brass"  # theme-lint: ok (a role's key in _sk_shades.json)
+
+
+static func glow(id: String) -> Color:
+	return Color(String((PoiStyle._json(SHADES).get("lights", {}) as Dictionary).get(id, "white")))
 
 
 ## Metres of the place -> voxels of the canvas. y is over the ground.
@@ -11,18 +20,19 @@ static func at(c: PoiCanvas, x: float, y: float, z: float) -> Vector3:
 	return Vector3(float(c.cx) + x * INV, float(c.gy) + y * INV, float(c.cz) + z * INV)
 
 
-## Gives the canvas a role of its own: the first of `names` that the land, the shared or the style's palette knows, else `hexes`.
-static func role(c: PoiCanvas, id: String, names: Array, hexes: Array, glow := false) -> void:
+## Gives the canvas a role of its own: the first of `names` that the land, the shared or the style's palette knows, else the one
+## _sk_shades.json has for it.
+static func role(c: PoiCanvas, id: String, names: Array, lit := false) -> void:
 	var land := PoiStyle.biome_json(String(c.style.get("biome", "")))
 	var name := "sk_" + id
-	var hx := hexes
+	var hx: Array = (PoiStyle._json(SHADES).get("groups", {}) as Dictionary).get(id, [])
 	for n: Variant in names:
 		var got := PoiStyle.group_hexes(String(n), land)
 		if not got.is_empty():
 			hx = got.slice(0, 3)
-			name = String(n) + ("_lit" if glow else "")
+			name = String(n) + ("_lit" if lit else "")
 			break
-	c.pal.register_group(StringName(name), hx, 0.0, glow)
+	c.pal.register_group(StringName(name), hx, 0.0, lit)
 	if not c.style.has("sk_own"):                   # the style's table may be shared: ours is a copy
 		c.roles = c.roles.duplicate()
 		c.style = c.style.duplicate()
@@ -73,7 +83,7 @@ static func ground(c: PoiCanvas, a: String, b: String, x: float, z: float, rx: f
 			var d := sqrt(pow(float(i) / float(wi), 2.0) + pow(float(k) / float(wk), 2.0))
 			if d < 0.88:                                              # a floor under all of it, where the land falls away
 				c.fill_id(ai[0], ci + i, c.gy - 1, ck + k, ci + i, c.gy - 1, ck + k)
-			if d > 1.0 - rag * VoxelVolume.value_noise(float(i) / 9.0 + 40.0, float(k) / 9.0 + 40.0, c.seed_v + 3):
+			if d > 1.0 - rag * VoxelVolume.value_noise(float(i) / 12.0 + 40.0, float(k) / 12.0 + 40.0, c.seed_v + 3):
 				continue
 			var gi := ci + i
 			var gk := ck + k
@@ -132,7 +142,7 @@ static func toadstool(c: PoiCanvas, pts: PackedVector3Array, r0: float, r1: floa
 			if d > 1.0:
 				continue
 			var y1 := int(o.y + hv * (sqrt(1.0 - d * d * 0.98) - 0.10))
-			if cap_r > 1.8:
+			if cap_r > 0.7:
 				y1 -= posmod(y1, 2)                                      # a great one climbs in broad treads
 			var y0 := int(o.y + hv * 0.17 * (1.0 - d) * minf(1.0, d * 4.0) - hv * 0.06 * d) * 2 - int(o.y) if cap_r > 1.8 else int(o.y)
 			var x := int(o.x) + i
@@ -142,7 +152,7 @@ static func toadstool(c: PoiCanvas, pts: PackedVector3Array, r0: float, r1: floa
 			if spots and n > 0.72 and d < 0.93:
 				c.fill_id(si[0], x, y1, z, x, y1, z)
 			if cap_r > 1.8 and d < 0.96 and posmod(int((ang + PI) / TAU * float(ribs) * 2.0), 2) == 0:
-				c.fill_id(gi[posmod(int((ang + PI) * 3.0), gi.size())], x, y0 - maxi(int(hv * 0.10), 1), z, x, y0 - 1, z)
+				c.fill_id(gi[posmod(int((ang + PI) * 3.0), gi.size())], x, y0, z, x, y0, z)
 			elif cap_r <= 1.8 and d < 0.86:                        # a small one shines whole from below
 				c.fill_id(gi[0], x, y0, z, x, y0, z)
 
@@ -178,7 +188,7 @@ static func isle(c: PoiCanvas, x: float, y: float, z: float, rad: float, deep: f
 
 ## A chain fit to hold an isle: hollow links a metre long, each turned against the last and hooked into it. Metres.
 static func chain(c: PoiCanvas, a: Vector3, b: Vector3, sag := 0.0) -> void:
-	const LINK := 11.0
+	const LINK := 13.0
 	const HALF := 3
 	var p := at(c, a.x, a.y, a.z)
 	var q := at(c, b.x, b.y, b.z)
@@ -198,7 +208,7 @@ static func chain(c: PoiCanvas, a: Vector3, b: Vector3, sag := 0.0) -> void:
 			var closed := s < 3 or s > steps - 3
 			for e in range(-HALF, HALF + 1):
 				if closed or absi(e) == HALF:
-					var r := "rust" if posmod(l * 5 + e, 7) == 0 else "iron"
+					var r := "rust" if posmod(l * 5 + e, 7) == 0 else DULL
 					if flat:
 						c.fill(r, i + e, y, k, i + e + 1, y + 1, k + 1)
 					else:
@@ -221,13 +231,13 @@ static func chest(c: PoiCanvas, x: float, y: float, z: float, looted := false) -
 	var k := int(o.z)
 	c.bands("plank", i - 4, j, k - 3, i + 4, j + 4, k + 3, 1)
 	for s: int in [-4, 0, 4]:
-		c.fill("iron", i + s, j, k - 3, i + s, j + 5, k + 3)
+		c.fill(DULL, i + s, j, k - 3, i + s, j + 5, k + 3)
 	if c.state in ["ruined", "abandoned"] or looted:           # emptied
 		c.fill("dark", i - 3, j + 4, k - 2, i + 3, j + 5, k + 2)
 		c.fill("plank", i - 4, j + 5, k - 4, i + 4, j + 9, k - 4)
 	else:
 		c.fill("plank", i - 4, j + 5, k - 3, i + 4, j + 5, k + 3)
-		c.fill("gold", i, j + 3, k + 4, i, j + 4, k + 4)
+		c.fill(BRIGHT, i, j + 3, k + 4, i, j + 4, k + 4)
 	c.hook("chest", c.at_m(i, j, k))
 
 

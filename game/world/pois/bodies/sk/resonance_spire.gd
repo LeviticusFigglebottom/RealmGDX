@@ -12,11 +12,11 @@ static func figure(x: float, z: float, m: float, n: float) -> float:
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	K.role(c, "blue", ["bluecrystal"], ["#6a98ec", "#8ab4f4", "#4a78cc"])
-	K.role(c, "rose", ["rosecrystal"], ["#ec8ab4", "#f4a8c8", "#cc6a94"])
-	K.role(c, "pale", ["quartz"], ["#e8ecf4", "#d4dae6", "#f4f6fa"])
-	K.role(c, "vein", ["arcane"], ["#a8d8ff", "#c8ecff"], true)
-	var plan := K.plan(c, ["one", "two that lean together", "a crown"])
+	K.role(c, "blue", ["bluecrystal"])
+	K.role(c, "rose", ["rosecrystal"])
+	K.role(c, "pale", ["quartz"])
+	K.role(c, "vein", ["arcane"], true)
+	var plan := K.plan(c, ["one", "two that lean together", "a ring of seven"])
 	var a := "blue" if c.r01() < 0.6 else "rose"
 	var b := "rose" if a == "blue" else "blue"
 	var high := c.rrange(12.5, 16.0) * (1.0 if plan == 0 else 0.88)
@@ -93,7 +93,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		K.box(c, "vein" if posmod(k, 2) == 0 else "pale", Vector3(x4, 1.62 - l, bar.z), Vector3(0.125, l, 0.125))
 	c.hook("act:ritual", bar + Vector3(0, 0, 1.0), PI)
 	c.hook("person:listener", Vector3(-1.2, 0, 6.2), PI)
-	c.light(Vector3(0, 3.0, 1.6), Color("#8ab4f4") if a == "blue" else Color("#f4a8c8"), 1.1, 9.0)
+	c.light(Vector3(0, 3.0, 1.6), K.glow("blue") if a == "blue" else K.glow("rose"), 1.1, 9.0)
 
 
 ## Thin light in the pillar's front faces, broken in lengths.

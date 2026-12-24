@@ -6,8 +6,8 @@ const K := preload("res://world/pois/bodies/sk/shapes.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	K.role(c, "sulfur", ["sulfur"], ["#ecd850", "#d8bc38", "#f4e88c"])
-	K.role(c, "crust", ["tuff"], ["#b89a4c", "#a08040", "#c8b070"])
+	K.role(c, "sulfur", ["sulfur"])
+	K.role(c, "crust", ["tuff"])
 	var plan := plan_of(spec)
 	c.counts["plan:" + String(["a crack", "three chimneys", "a crater"][plan])] = 1
 	var big := big_of(spec)
@@ -38,7 +38,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			var a2 := c.rrange(0.0, TAU)
 			var p := Vector3(m.x + cos(a2) * lip * 1.25, hv * 0.92, m.y + sin(a2) * lip * 1.25)
 			K.taper(c, "sulfur", p, p + Vector3(cos(a2) * 0.18, c.rrange(0.12, 0.4), sin(a2) * 0.18), 0.09, 0.05)
-		c.light(Vector3(m.x, hv * 0.8, m.y), Color("#ff9a48"), 0.9 if mouths.size() > 1 else 1.5, 4.5)
+		c.light(Vector3(m.x, hv * 0.8, m.y), K.glow("fire"), 0.9 if mouths.size() > 1 else 1.5, 4.5)
 	if plan == 0:
 		for k in mouths.size() - 1:
 			var p0 := K.at(c, mouths[k].x, 0, mouths[k].y)
@@ -71,7 +71,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if c.state in ["intact", "occupied"]:
 		c.disc("sulfur", int(bk.x), int(bk.z), 1.8, c.gy + 1, c.gy + 3, 1)
 	K.taper(c, "timber", Vector3(2.8, 0.05, 3.7), Vector3(1.9, 0.95, 2.2), 0.05, 0.05)
-	K.box(c, "iron", Vector3(1.9, 0.9, 2.15), Vector3(0.38, 0.125, 0.25))
+	K.box(c, K.DULL, Vector3(1.9, 0.9, 2.15), Vector3(0.38, 0.125, 0.25))
 	K.box(c, "timber", Vector3(3.1, 0, 3.1), Vector3(0.125, 1.5, 0.125))
 	K.box(c, "canvas", Vector3(3.35, 0.95, 3.1), Vector3(0.45, 0.5, 0.125))
 	var bare := Vector3(-0.9, 0, 2.7)                                       # where the crust is taken: paler each time
@@ -127,10 +127,10 @@ static func parts(spec: Dictionary) -> Array:
 
 ## Its breath: shreds of steam on a screw, wide and thin to the top; turning, they climb.
 static func draw_part(_id: String, c: PoiCanvas, _spec: Dictionary) -> void:
-	K.role(c, "steam", [], ["#d8d4c0", "#e6e2d0", "#c8c4a8"])
+	K.role(c, "steam", [])
 	for i in 34:
 		var t := float(i) / 34.0
-		var a := -t * TAU * 1.7 + c.rrange(-0.3, 0.3)
+		var a := t * TAU * 1.7 + c.rrange(-0.3, 0.3)
 		var d := (0.15 + 0.85 * t) * 8.0
 		var o := Vector3(float(c.cx) + cos(a) * d, 3.0 + t * float(c.sy - 10), float(c.cz) + sin(a) * d)
 		var r := lerpf(1.6, 3.4, sin(PI * minf(t * 1.2 + 0.1, 1.0)))

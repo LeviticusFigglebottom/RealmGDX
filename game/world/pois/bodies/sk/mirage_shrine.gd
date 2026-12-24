@@ -1,10 +1,9 @@
 extends RefCounted
 ## The mirage shrine: a tiled dome on pillars over a bowl and a brass bell, there only in the hour after dawn and the hour before
-## dusk: it is a part with hours, solid while it is seen. What stays: the jars and stones of those who missed it, a bench, and
+## dusk (its row's `bands`): grown and gone with them, walls and all. What stays: the jars and stones of those who missed it, a bench, and
 ## prints that end. Plans: four arches, six pillars, eight pillars; the dome round, onion or tall.
 
 const K := preload("res://world/pois/bodies/sk/shapes.gd")
-const HOURS := [[6.0, 7.0], [18.0, 19.0]]          # BacklogPoisBuilder's MIRAGE_*: the hour after dawn, the hour before dusk
 
 
 static func measures(spec: Dictionary) -> Dictionary:
@@ -13,10 +12,10 @@ static func measures(spec: Dictionary) -> Dictionary:
 
 
 static func _roles(c: PoiCanvas) -> void:
-	K.role(c, "tile", ["tilework"], ["#2f8f9c", "#3fb0b4", "#d8a83c"])
-	K.role(c, "white", [], ["#e6dac0", "#d8caac", "#f0e6d0"])
-	K.role(c, "brass", ["brass"], ["#c49e4a", "#d8b45c"])
-	K.role(c, "blue", ["woad"], ["#2a4a7a", "#22406a"])
+	K.role(c, "tile", ["tilework"])
+	K.role(c, "white", [])
+	K.role(c, K.YELLOW, [K.YELLOW])
+	K.role(c, "blue", ["woad"])
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -44,16 +43,37 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		K.jar(c, "tile", -4.8, 2.9, 0.62)
 	if PoiBody.did(spec, "ritual"):                                        # what the bell left when it went: a ring blown clean in the sand
 		c.ring("tile", c.cx, c.cz, 14.0, 13.0, c.gy, c.gy)
-	c.hook("act:ritual", Vector3(0, 0, 1.05), PI)
+	var there := int(spec.get("band", -1)) >= 0
+	if there:
+		_shrine(c, spec)
+	c.hook("act:ritual", Vector3(0, 0.5 if there else 0.0, 1.05), PI)
 	c.hook("person:pilgrim", Vector3(3.9, 0, 4.0), PI + 0.7)
 
 
-static func parts(_spec: Dictionary) -> Array:
-	return [{"id": "shrine", "at": Vector3.ZERO, "axis": Vector3.UP, "half": Vector3(4.0, 10.5, 4.0), "motion": "still", "solid": true, "hours": HOURS}]
+static func parts(spec: Dictionary) -> Array:
+	if int(spec.get("band", -1)) < 0:
+		return []
+	var big := float(measures(spec)["big"])
+	return [{"id": "bell", "at": Vector3(0, bell_y(spec), 0), "axis": Vector3(0, 0, 1), "half": Vector2(0.9, 0.9), "height": 0.3, "footing": 2.4 * big, "motion": "toll", "on": "ritual", "swing_deg": 24.0, "rate": 1.6}]
 
 
-static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
+## The beam's height, where the bell hangs: over steps, pillars and arches.
+static func bell_y(spec: Dictionary) -> float:
+	var w := measures(spec)
+	var big := float(w["big"])
+	return float(4 + int(2.5 * big * K.INV) + int((6.0 if int(w["plan"]) < 2 else 4.0) * big) + 2) * 0.125
+
+
+static func draw_part(_id: String, c: PoiCanvas, _spec: Dictionary) -> void:
 	_roles(c)
+	var top := c.gy
+	for b2 in 5:
+		c.disc(K.YELLOW, c.cx, c.cz, 1.0 + 0.45 * float(b2), top - 2 - b2, top - 2 - b2, 1)
+	c.fill(K.DULL, c.cx, top - 1, c.cz, c.cx, top - 1, c.cz)
+	c.fill("cloth", c.cx, top - 14, c.cz, c.cx, top - 7, c.cz)
+
+
+static func _shrine(c: PoiCanvas, spec: Dictionary) -> void:
 	var w := measures(spec)
 	var n: int = [4, 6, 8][int(w["plan"])]
 	var big := float(w["big"])
@@ -83,7 +103,7 @@ static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
 		c.disc("white", pi, pk, 1.3, y + 2, y + hc, 3)
 		for b: int in [4, int(float(hc) * 0.55), hc - 4]:
 			c.disc("tile", pi, pk, 1.5, y + b, y + b, 1)
-		c.disc("brass", pi, pk, 2.3, y + hc - 1, y + hc, 1)
+		c.disc(K.YELLOW, pi, pk, 2.3, y + hc - 1, y + hc, 1)
 	# arches from pillar to pillar and the ring over them, one voxel column at a time round the circle
 	var rise := (6.0 if n < 8 else 4.0) * big
 	var top := y + hc + int(rise) + 3
@@ -100,7 +120,7 @@ static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
 			c.fill("white", i3, under, k3, i3, top, k3)
 			c.fill_id(tile[posmod(int(t * 6.0), 2)], i3, under, k3, i3, under, k3)
 			c.fill("blue", i3, top - 1, k3, i3, top - 1, k3)
-	c.ring("brass", c.cx, c.cz, rc + 2.6, rc - 2.4, top + 1, top + 1)
+	c.ring(K.YELLOW, c.cx, c.cz, rc + 2.6, rc - 2.4, top + 1, top + 1)
 	# the dome: a shell, ribbed
 	var rd := rc + 1.2
 	var hd: float = rd * float([1.0, 1.25, 1.65][dome])
@@ -120,16 +140,12 @@ static func draw_part(_id: String, c: PoiCanvas, spec: Dictionary) -> void:
 				if d2 > r or d2 < r - 3.2:
 					continue
 				var rib := absf(fposmod((atan2(float(k), float(i)) + PI) / TAU * 8.0, 1.0) - 0.5) > 0.5 - 0.09 * rd / maxf(d2, 2.0)
-				c.fill_id(c.ids("brass")[0] if rib else tile[posmod(int(float(yd) / 3.0), 2)], c.cx + i, top + 2 + yd, c.cz + k, c.cx + i, top + 2 + yd, c.cz + k)
+				c.fill_id(c.ids(K.YELLOW)[0] if rib else tile[posmod(int(float(yd) / 3.0), 2)], c.cx + i, top + 2 + yd, c.cz + k, c.cx + i, top + 2 + yd, c.cz + k)
 		yd += 1
-	c.fill("gold", c.cx, top + 1 + yd, c.cz, c.cx, top + 8 + yd, c.cz)
-	c.fill("gold", c.cx - 1, top + 3 + yd, c.cz - 1, c.cx + 1, top + 4 + yd, c.cz + 1)
-	# the bell on its beam, its cord to a man's hand
+	c.fill(K.BRIGHT, c.cx, top + 1 + yd, c.cz, c.cx, top + 8 + yd, c.cz)
+	c.fill(K.BRIGHT, c.cx - 1, top + 3 + yd, c.cz - 1, c.cx + 1, top + 4 + yd, c.cz + 1)
+	# the beam its bell hangs from (a part: it tolls)
 	c.fill("timber", c.cx - int(rc), top - 1, c.cz, c.cx + int(rc), top, c.cz)
-	for b2 in 5:
-		c.disc("brass", c.cx, c.cz, 1.0 + 0.45 * float(b2), top - 3 - b2, top - 3 - b2, 1)
-	c.fill("iron", c.cx, top - 2, c.cz, c.cx, top - 2, c.cz)
-	c.fill("cloth", c.cx, top - 15, c.cz, c.cx, top - 8, c.cz)
 	# the bowl: water goes in it
 	c.disc("white", c.cx, c.cz, 2.4, y, y, 1)
 	c.disc("white", c.cx, c.cz, 1.3, y + 1, y + 4, 2)

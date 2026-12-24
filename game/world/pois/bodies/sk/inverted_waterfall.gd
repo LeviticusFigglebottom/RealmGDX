@@ -7,10 +7,10 @@ const K := preload("res://world/pois/bodies/sk/shapes.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	K.role(c, "under", [], ["#8a8494", "#9b94a6", "#7b7486"])
-	K.role(c, "vein", ["arcanevein"], ["#a890f0", "#c8b4ff"], true)
-	K.role(c, "foam", ["snow"], ["#eef6fa", "#dcecf4"])
-	K.role(c, "wet", ["oasiswater"], ["#4e9cb4", "#66b4c8", "#3c88a0"])
+	K.role(c, "under", [])
+	K.role(c, "vein", ["arcanevein"], true)
+	K.role(c, "foam", ["snow"])
+	K.role(c, "wet", ["oasiswater"])
 	var w := measures(spec)
 	c.counts["plan:" + String(["one rope", "three strands", "two springs"][int(w["plan"])])] = 1
 	var high := float(w["high"])
@@ -84,15 +84,15 @@ static func parts(spec: Dictionary) -> Array:
 	return out
 
 
-## A left-handed screw: turned the way its part turns, every thread of it goes up.
+## A screw: turned the way its part turns, every thread of it goes up.
 static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
-	K.role(c, "foam", ["snow"], ["#eef6fa", "#dcecf4"])
-	K.role(c, "wet", ["oasiswater"], ["#4e9cb4", "#66b4c8", "#3c88a0"])
+	K.role(c, "foam", ["snow"])
+	K.role(c, "wet", ["oasiswater"])
 	var long := float(c.sy - 6)
 	if id == "drops":
-		for i in 70:
-			var t := (float(i) + 0.5) / 70.0
-			var a := -t * TAU * 5.0 + float(posmod(i, 3)) * TAU / 3.0
+		for i in 80:
+			var t := (float(i) + 0.5) / 80.0
+			var a := t * TAU * 3.0
 			var d := c.rrange(1.4, 2.2) * K.INV
 			var x := c.cx + int(cos(a) * d)
 			var z := c.cz + int(sin(a) * d)
@@ -106,7 +106,7 @@ static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
 		var t := float(y) / long
 		var flare := 0.45 + 0.75 * pow(absf(t * 2.0 - 1.0), 1.8)
 		for q in threads:
-			var a := -t * TAU * turns + TAU * float(q) / float(threads)
+			var a := t * TAU * turns + TAU * float(q) / float(threads)
 			var r := wide * flare * K.INV
 			var o := Vector2(float(c.cx) + cos(a) * r, float(c.cz) + sin(a) * r)
 			var thick := (2.7 if threads == 2 else 2.0) * (0.75 + 0.5 * absf(t * 2.0 - 1.0)) * (1.0 if id == "rope" else 0.7)

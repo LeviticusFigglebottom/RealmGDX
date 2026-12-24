@@ -7,9 +7,9 @@ const K := preload("res://world/pois/bodies/sk/shapes.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	K.role(c, "clay", [], ["#b09a7c", "#bca88a", "#a08a6e"])
-	K.role(c, "salt", ["snow"], ["#f0ebe0", "#e2dccd"])
-	K.role(c, "tile", ["tilework"], ["#3aa0a8", "#f0e4c8", "#d8a83c"])
+	K.role(c, "clay", [])
+	K.role(c, "salt", ["snow"])
+	K.role(c, "tile", ["tilework"])
 	var plan := K.plan(c, ["a boat", "a jetty", "a caravan's halt"])
 	var rx := c.rrange(7.6, 8.7)
 	var rz := c.rrange(6.8, 8.0)
@@ -80,7 +80,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		if absf(p.x) > 0.6:
 			K.blob(c, "stone", p, Vector3(0.42, 0.34, 0.36), 0.2)
 			c.disc("path", c.vi(p.x), c.vk(p.z - 0.6), 2.6, c.gy, c.gy, 1)
-	c.fill("gold", c.vi(1.7), c.gy, c.vk(5.0), c.vi(1.7) + 1, c.gy + 1, c.vk(5.0) + 1)
+	c.fill(K.BRIGHT, c.vi(1.7), c.gy, c.vk(5.0), c.vi(1.7) + 1, c.gy + 1, c.vk(5.0) + 1)
 	if PoiBody.did(spec, "rest"):                                       # somebody's fire of last night
 		c.ring("stone", c.vi(-1.4), c.vk(6.6), 3.2, 2.0, c.gy, c.gy)
 		c.disc("ash", c.vi(-1.4), c.vk(6.6), 2.0, c.gy, c.gy, 1)
@@ -90,27 +90,14 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 
 
 static func parts(spec: Dictionary) -> Array:
-	# `shy`: it keeps so many metres from whoever looks for it. When he has sat and waited, it has come: then it lies here.
-	return [{"id": "lake", "at": Vector3(0, 0.16, -1.0), "axis": Vector3.UP, "half": Vector3(8.0, 0.5, 6.0), "motion": "bob", "amp": 0.03, "rate": 0.8,
-		"shy": 0.0 if PoiBody.did(spec, "ritual") else 34.0}]
+	return [{"id": "lake", "at": Vector3(0, 0.2, -0.6), "node": true, "came": PoiBody.did(spec, "ritual")}]
 
 
-## The lake: a skin of light, thin at its shore, reeds and their likeness on their heads in it.
-static func draw_part(_id: String, c: PoiCanvas, _spec: Dictionary) -> void:
-	K.role(c, "wet", ["oasiswater"], ["#4e9cb4", "#66b4c8", "#3c88a0"])
-	K.role(c, "sky", [], ["#a9c8dc", "#bcd6e6", "#94b8d0"])
-	var w := c.sx / 2 - 5
-	var d := c.sz / 2 - 5
-	for k in range(-d, d + 1):
-		for i in range(-w, w + 1):
-			var a := atan2(float(k), float(i))
-			var r := sqrt(pow(float(i) / float(w), 2.0) + pow(float(k) / float(d), 2.0)) / (0.90 + 0.07 * sin(a * 3.0 + 1.0) + 0.03 * sin(a * 8.0))
-			if r > 1.0:
-				continue
-			var band := VoxelVolume.value_noise(float(i >> 3) / 2.8, float(k >> 1) / 1.8, c.seed_v)
-			if r > 0.8 and band < (r - 0.8) * 3.6:                              # it tears at its shore, in long streaks
-				continue
-			c.fill("sky" if band > 0.52 else "wet", c.cx + i, c.gy, c.cz + k, c.cx + i, c.gy, c.cz + k)
+## The lake is no thing: a light on the air that keeps its distance (mirage_lake.gd). When he has sat and waited it has come, and lies here.
+static func node_part(_id: String, spec: Dictionary) -> Node3D:
+	var n: Node3D = (load("res://world/pois/bodies/sk/mirage_lake.gd") as GDScript).new()
+	n.call(&"make", int(spec["seed"]), PoiBody.did(spec, "ritual"))
+	return n
 
 
 static func _boat(c: PoiCanvas, p: Vector3) -> void:
