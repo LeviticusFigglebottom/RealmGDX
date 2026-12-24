@@ -929,8 +929,8 @@
    "We've enough. I count it every night, and it's still enough.",
    "Full shelves, and the mice know it. I've two cats on wages.",
    "Nobody's gone to bed hungry this month. I asked round. I like asking.",
-   {"t": "Sacks up to the rafters. My cat has given up on the mice, there are too many of them.", "when": ["!world.dread"]},
-   {"t": "Bread is cheap and nobody is counting the slices. I could get used to it.", "when": ["!world.dread"]},
+    {"t": "Sacks up to the rafters. My cat has given up on the mice, there are too many of them.", "when": ["!world.dread"]},
+    {"t": "Bread is cheap and nobody is counting the slices. I could get used to it.", "when": ["!world.dread"]},
    {
     "t": "Best harvest I can remember. We'll feast tonight!",
     "tags": [

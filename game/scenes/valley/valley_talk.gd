@@ -254,7 +254,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	if tl != null:
 		out = (tl.get(&"handlers") as Dictionary)["duty"].decorate_talk(tl, host, out, _resident_key(npc))  # cloud PR: who gives one that serves his day's work
 	out = ValleyUpbringing.talk_decorate(self, out, npc)  # cloud WE: the trade they grew up in, and an hour's lesson
-	return ValleyNeeds.of(host).decorate_talk(self, out, npc)  # lane N (QA audit 2): Matron Edyth dresses the hurt from her talk
+	out = ValleyNeeds.of(host).decorate_talk(self, out, npc)  # lane N (QA audit 2): Matron Edyth dresses the hurt from her talk
+	return ThemeLife.decorate_talk(_session(), player_slot, _resident_key(npc), out)  # B5: only what the theme words, and its own questions
 
 
 # ------------------------------------------------------------------ cloud X rank (ValleyRegard, docs/cloud/x/rank.md)
@@ -391,7 +392,9 @@ func _consequence_line(resp: Dictionary, npc: int) -> void:
 		return
 	var s: ValleySession = _session()
 	var knows := ValleyDeedConsequences.knows_newest(s, player_slot, npc)
-	var t := ValleyDeedConsequences.talk_line(s, player_slot, knows)
+	var t := ThemeLife.mention(s, player_slot, _resident_key(npc))     # B5: what you did for the theme's own people
+	if t == "":
+		t = ValleyDeedConsequences.talk_line(s, player_slot, knows)
 	if t == "":
 		t = OldDeeds.tale(s.chronicle, s.active_settlement_id, player_slot, npc)   # cloud PR: a deed of years ago is a tale now
 	if t == "":
@@ -565,6 +568,9 @@ func _duty_choice(choice: String) -> Dictionary:
 
 func _scene_choice(choice: String) -> Dictionary:
 	if choice.begins_with(TownDuty.PREFIX): return _duty_choice(choice)  # cloud PR: the day's work of one who serves
+	if choice.begins_with(ThemeLife.TALK_PREFIX):       # B5: a question the active theme wrote for this person
+		return {"npc": talking, "player": _player_person(), "speaker": _giver_name(talking), "closed": false, "outcome": "",
+			"lines": ThemeLife.answer(_session(), player_slot, _resident_key(talking), choice, talking), "menu": last_response.get("menu", [])}
 	if choice == "topic:rumours" or choice.begins_with("rumours:"): return ValleyRumours.talk_choice(self, choice)  # cloud U part 4: tellers and a trader's map
 	if choice == WeWeatherLife.ASK_ID: return _weather_choice()  # cloud WE
 	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)  # lane N family: courting rows

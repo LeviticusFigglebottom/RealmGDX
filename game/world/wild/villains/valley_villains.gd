@@ -78,7 +78,8 @@ static func snapshot(session: Object) -> Dictionary:
 	return {"seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / VillainRoll.TICKS_PER_DAY, "home": sid,
 		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
 		"players": (ch.call(&"players") as Array).map(func(p: Variant) -> int: return int((p as Dictionary).get("person", 0))) if ch.has_method(&"players") else [],
-		"notables": ch.call(&"get_notables", 0), "lairs": ch.call(&"get_sites", "lair")}
+		"notables": ch.call(&"get_notables", 0), "lairs": ch.call(&"get_sites", "lair"),
+		"kept_out": JourneyWilds.villains_kept_out(JourneyWilds.rules_of(session))}
 
 
 ## A live guild master's goods are dear at the town's stalls (VillainRoll.dear_bp), after the Chronicle's own prices are set
@@ -286,8 +287,8 @@ func _purse_move(lv: Node, delta: int) -> bool:
 	return mn.purse_move(int(lv.get(&"local_slot")), delta) if mn != null else false
 
 
-func _choice(id: String, text: String, hint := "", enabled := true) -> Dictionary:
-	return {"id": id, "text": text, "hint": hint, "enabled": enabled}
+func _choice(id: String, text: String, hint := "", enabled := true, harm := false) -> Dictionary:
+	return {"id": id, "text": text, "hint": hint, "enabled": enabled, "harm": harm}
 
 
 func _board_ids(r: VillainRoll) -> Array[String]:
@@ -357,11 +358,11 @@ func card_spec(lv: Node) -> Dictionary:
 			if r.joined(slot, vid):
 				choices.append(_choice("lair:leave_band", VillainRoll.word("hold.leave_band", a), VillainRoll.word("hold.leave_band_hint", a)))
 			else:
-				choices.append(_choice("lair:join", VillainRoll.word("hold.join", a), VillainRoll.word("hold.join_hint", a)))
+				choices.append(_choice("lair:join", VillainRoll.word("hold.join", a), VillainRoll.word("hold.join_hint", a), true, true))
 			var weak := r.power(vid) < VillainRoll.SEIZE_AT
-			choices.append(_choice("lair:seize", VillainRoll.word("hold.seize" if weak else "hold.seize_strong", a), VillainRoll.word("hold.seize_hint", a), weak and r.captive(slot) == ""))
+			choices.append(_choice("lair:seize", VillainRoll.word("hold.seize" if weak else "hold.seize_strong", a), VillainRoll.word("hold.seize_hint", a), weak and r.captive(slot) == "", true))
 			if String(v.get("kind", "")) != "monopolist":      # he sits among his clerks in a town with a watch: no duel at a counter
-				choices.append(_choice("lair:fight", VillainRoll.word("hold.fight", a), VillainRoll.word("hold.fight_hint")))
+				choices.append(_choice("lair:fight", VillainRoll.word("hold.fight", a), VillainRoll.word("hold.fight_hint"), true, true))
 			choices.append(_choice("close", VillainRoll.word("hold.leave")))
 		"patrol":
 			title = VillainRoll.word("patrol.title", a)
@@ -374,7 +375,7 @@ func card_spec(lv: Node) -> Dictionary:
 				body = VillainRoll.word("patrol.paid", a)
 			else:
 				choices.append(_choice("patrol:pay", VillainRoll.word("patrol.pay", ta), VillainRoll.word("patrol.pay_hint", ta), _purse(lv) >= VillainRoll.LEVY_CP))
-				choices.append(_choice("patrol:refuse", VillainRoll.word("patrol.refuse", ta), VillainRoll.word("patrol.refuse_hint", ta)))
+				choices.append(_choice("patrol:refuse", VillainRoll.word("patrol.refuse", ta), VillainRoll.word("patrol.refuse_hint", ta), true, true))
 			choices.append(_choice("close", VillainRoll.word("patrol.leave")))
 		"contact":
 			title = VillainRoll.word("resistance.title", a)

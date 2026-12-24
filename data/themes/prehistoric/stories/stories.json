@@ -9,6 +9,7 @@
   "put_aside": "Put this business aside",
   "put_aside_hint": "The story closes for you. The world goes on without you in it.",
   "put_aside_done": "You let it go. Somebody else will carry it, or nobody will.",
+  "asleep": "The mod this tale came from is switched off. Switch it on again and the tale goes on.",
   "refused_done": "You say no, and mean it. They go to look for somebody else.",
   "costs": "Costs {cost} shells.",
   "odds": "About {odds} it goes your way.",

@@ -10,7 +10,7 @@ extends RefCounted
 ##
 ## snap: {seed, day, home (settlement id), home_name, realm (the valley's realm id), realm_name,
 ##        settlements: {sid: {x, z, unrest, name}}, realms: [get_realms rows], notables: [get_notables rows],
-##        lairs: [get_sites("lair") rows]}
+##        lairs: [get_sites("lair") rows], kept_out: [role slots the journey's rules leave empty]}
 ##
 ## The model (VISION 2.1: regulated, disruptable, bounded):
 ##   followers f of a villain grow logistically toward the cap of their kind (ignored villains grow):
@@ -429,7 +429,7 @@ func cast(snap: Dictionary) -> Array[String]:
 	for rs: String in ROLE_SLOTS:
 		if active_ids().size() >= MAX_ACTIVE:
 			break
-		if _slot_filled(rs) or d < int(vacuum.get(rs, -1)):
+		if _slot_filled(rs) or d < int(vacuum.get(rs, -1)) or rs in (snap.get("kept_out", []) as Array):   # New Journey's rules
 			continue
 		var c := candidate(snap, rs)
 		if c.is_empty():

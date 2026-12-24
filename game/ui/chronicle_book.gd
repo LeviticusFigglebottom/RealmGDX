@@ -2,7 +2,8 @@ class_name ChronicleBook
 extends Control
 ## In-Inn Chronicle Book Reader (Step 2b integrated from M4 "The Living Valley").
 ## - Reads live Chronicle state strictly via `chronicle.view()` (ChronicleView) and read-only getters.
-## - Four chapters: Valley Annals, Local Ledger, Deeds & Rumors, Notable Fates.
+## - Five chapters: Valley Annals, Local Ledger, Deeds & Rumors, Notable Fates, and the rules the journey was begun with
+##   (JourneyRules, made from the schema; what the player changed comes first).
 ## - Per-slot bookmarking via `PlayerQuestLog` keyed by `player_slot: int` / `PlayerSlots` (zero player singletons!).
 ## - Parchment-styled Godot UI Control + deterministic plain-text export for headless verification.
 
@@ -10,15 +11,18 @@ const _PlayerQuestLog = preload("res://quests/player_quest_log.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 const _PlayerSlots = preload("res://core/commands/player_slots.gd")
 const _Art = preload("res://ui/kit/ui_art.gd")
+const _Hub = preload("res://ui/screens/hub_page.gd")
+const _WordRow = preload("res://ui/kit/word_row.gd")
 const _Words = preload("res://ui/kit/player_words.gd")
 const _ScreenWords = preload("res://ui/kit/screen_words.gd")
 
-const CHAPTER_KEYS: Array[String] = ["annals", "ledger", "deeds_rumors", "notables"]
+const CHAPTER_KEYS: Array[String] = ["annals", "ledger", "deeds_rumors", "notables", "rules"]
 const CHAPTER_TITLES: Array[String] = [
 	"I. Valley Annals",
 	"II. Local Ledger",
 	"III. Deeds & Rumors",
 	"IV. Notable Fates",
+	"V. The Rules You Began With",
 ]
 
 const TRAIT_POS: Array[String] = ["Bold", "Kind", "Honest", "Greedy", "Pious", "Ambitious", "Loyal", "Hot"]
@@ -40,6 +44,7 @@ const ITEMS_PER_PAGE := {
 	"ledger": 8,
 	"deeds_rumors": 5,
 	"notables": 7,
+	"rules": 9,
 }
 
 var book_data: Dictionary = {}
@@ -53,6 +58,9 @@ var _title_label: Label
 var _subtitle_label: Label
 var _tab_buttons: Array[Button] = []
 var _body_box: VBoxContainer
+var _leaf: PanelContainer
+var _leaf_scroll: ScrollContainer
+var _page_scroll: ScrollContainer
 var _page_label: Label
 var _prev_btn: Button
 var _next_btn: Button
@@ -351,10 +359,12 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 	}
 
 
-func open_for_settlement(chronicle: Object, settlement_id: int, player_slot: int = 0, quest_log: _PlayerQuestLog = null) -> void:
+## `rules`: JourneyRules.of_session, for the last chapter (empty where no journey's rules are known).
+func open_for_settlement(chronicle: Object, settlement_id: int, player_slot: int = 0, quest_log: _PlayerQuestLog = null, rules: Array[Dictionary] = []) -> void:
 	active_slot = player_slot
 	_quest_log = quest_log
 	book_data = build_book_data(chronicle, settlement_id, player_slot, quest_log)
+	(book_data["chapters"] as Dictionary)["rules"] = rules
 	if _quest_log != null:
 		var bm := _quest_log.get_chronicle_bookmark(player_slot, int(book_data.get("settlement_id", settlement_id)))
 		current_chapter = clampi(int(bm.get("chapter", 0)), 0, CHAPTER_KEYS.size() - 1)
@@ -549,6 +559,33 @@ static func export_plain_text_from_data(data: Dictionary) -> String:
 	return "\n".join(lines)
 
 
+## The player's text size (accessibility.text_size). The leaf is set in it; a leaf longer than the window scrolls.
+var text_scale := 1.0
+
+
+func set_text_scale(v: float) -> void:
+	if is_equal_approx(v, text_scale):
+		return
+	text_scale = v
+	if _leaf != null:
+		_leaf.theme = _Art.theme("manuscript", text_scale)
+
+
+## Reads on down (or up) the open leaf while there is more of it than the window shows, else turns to the next.
+func read_on(delta: int, player_slot: int = -1) -> void:
+	if _leaf_scroll != null:
+		var bar := _leaf_scroll.get_v_scroll_bar()
+		var at := _leaf_scroll.scroll_vertical
+		_leaf_scroll.scroll_vertical = int(at + delta * maxf(96.0, bar.page * 0.7))
+		if _leaf_scroll.scroll_vertical != at:
+			return
+		var page_at := _page_scroll.scroll_vertical
+		_page_scroll.scroll_vertical = int(page_at + delta * maxf(96.0, _page_scroll.size.y * 0.6))
+		if _page_scroll.scroll_vertical != page_at:
+			return
+	step_page(delta, player_slot)
+
+
 # ------------------------------------------------------------------ Parchment UI
 func _ensure_ui() -> void:
 	if _ui_built:
@@ -559,7 +596,8 @@ func _ensure_ui() -> void:
 	var parchment := PanelContainer.new()
 	parchment.name = "BookLeaf"
 	parchment.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: fills its own control, which sits inside the centred ChronicleBookModal window
-	parchment.theme = _Art.theme("manuscript")
+	parchment.theme = _Art.theme("manuscript", text_scale)
+	_leaf = parchment
 	parchment.add_theme_stylebox_override(&"panel", _Art.slice("manuscript/leaf"))
 	add_child(parchment)
 
@@ -567,7 +605,11 @@ func _ensure_ui() -> void:
 	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vbox.add_theme_constant_override(&"separation", 8)
-	parchment.add_child(vbox)
+	# On a low screen the whole leaf scrolls round its own text (which keeps some lines); else this does nothing.
+	_page_scroll = (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
+	_page_scroll.name = "PageScroll"
+	parchment.add_child(_page_scroll)
+	_page_scroll.add_child(vbox)
 
 	# Header
 	var hdr_row := HBoxContainer.new()
@@ -581,6 +623,7 @@ func _ensure_ui() -> void:
 
 	_title_label = Label.new()
 	_title_label.theme_type_variation = &"TitleLabel"
+	_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_col.add_child(_title_label)
 
 	_subtitle_label = Label.new()
@@ -594,8 +637,9 @@ func _ensure_ui() -> void:
 	hdr_row.add_child(_slot_label)
 
 	# Chapter ribbon tabs
-	var tab_row := HBoxContainer.new()
-	tab_row.add_theme_constant_override(&"separation", 6)
+	var tab_row := _WordRow.new()      # one line while the names fit, two when the text is large
+	tab_row.name = "ChapterRibbons"
+	tab_row.separation = 6
 	vbox.add_child(tab_row)
 	_tab_buttons.clear()
 	for ci in CHAPTER_TITLES.size():
@@ -616,8 +660,14 @@ func _ensure_ui() -> void:
 	_body_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_body_box.add_theme_constant_override(&"separation", 7)
-	_body_box.clip_contents = true
-	vbox.add_child(_body_box)
+	_leaf_scroll = ScrollContainer.new()
+	_leaf_scroll.name = "LeafScroll"
+	_leaf_scroll.custom_minimum_size.y = 200.0
+	_leaf_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_leaf_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_leaf_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(_leaf_scroll)
+	_leaf_scroll.add_child(_body_box)
 
 	# Footer / Pagination
 	var foot_rule := ColorRect.new()
@@ -625,8 +675,8 @@ func _ensure_ui() -> void:
 	foot_rule.custom_minimum_size = Vector2(0, 1)
 	vbox.add_child(foot_rule)
 
-	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override(&"separation", 10)
+	var foot := _WordRow.new()
+	foot.separation = 10
 	vbox.add_child(foot)
 
 	_prev_btn = Button.new()
@@ -675,6 +725,7 @@ func _render_ui() -> void:
 		var active := (ci == current_chapter)
 		b.theme_type_variation = &"TabButtonActive" if active else &"TabButton"
 
+	_leaf_scroll.scroll_vertical = 0
 	for child in _body_box.get_children():
 		child.queue_free()
 
@@ -689,6 +740,8 @@ func _render_ui() -> void:
 			_render_deeds_rumors(chapters.get("deeds_rumors", []))
 		"notables":
 			_render_notables(chapters.get("notables", []))
+		"rules":
+			_render_rules(chapters.get("rules", []))
 
 	var total_pages := get_page_count()
 	_page_label.text = "Leaf %d of %d" % [current_page + 1, total_pages]
@@ -705,6 +758,7 @@ func _entry(head: String, body: String, under: Array = [], mark := "") -> void:
 		var h := Label.new()
 		h.theme_type_variation = &"SectionLabel"
 		h.text = " · ".join([mark, head].filter(func(t: String) -> bool: return t != ""))
+		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vb.add_child(h)
 	var b := Label.new()
 	b.text = _ChronicleFormat.capitalize_first(body)
@@ -755,7 +809,7 @@ func _render_ledger(ledger: Dictionary) -> void:
 	var grid := GridContainer.new()
 	grid.name = "PriceTable"
 	grid.columns = 4
-	grid.add_theme_constant_override(&"h_separation", 44)
+	grid.add_theme_constant_override(&"h_separation", 44 if size.x / text_scale > 640.0 else 12)
 	grid.add_theme_constant_override(&"v_separation", 4)
 	_body_box.add_child(grid)
 	for h: String in ["Goods", "Price today", "Against the usual", "In the stores"]:
@@ -771,6 +825,9 @@ func _render_ledger(ledger: Dictionary) -> void:
 			var l := Label.new()
 			l.text = cell
 			grid.add_child(l)
+	if size.x / text_scale <= 640.0:           # little room for large words: the cells wrap
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_Hub.wrap_lines(grid)
 	_body_box.add_child(HSeparator.new())
 	var road := Label.new()
 	road.theme_type_variation = &"HeadingLabel"
@@ -815,6 +872,32 @@ func _render_notables(items: Array) -> void:
 		var nature := RegEx.create_from_string("\\s*\\([+-]?\\d+\\)").sub(String(n["trait_summary"]), "", true).to_lower()
 		_entry("", "%s, %s of %s, aged %d." % [String(n["name"]), String(n["role"]).replace("_", " "), String(n["residence_name"]), int(n["age"])],
 			["Known as %s." % nature] if nature != "" else [])
+
+
+func _render_rules(items: Array) -> void:
+	var per := int(ITEMS_PER_PAGE["rules"])
+	var start := current_page * per
+	if items.is_empty():
+		_quiet(_ScreenWords.w("screen.rules.unknown"))
+		return
+	if start == 0 and not items.any(func(r: Dictionary) -> bool: return String(r["kind"]) == "changed"):
+		_quiet(_ScreenWords.w("screen.rules.none_changed"))
+	for i in range(start, mini(items.size(), start + per)):
+		var r: Dictionary = items[i]
+		match String(r["kind"]):
+			"start":
+				_entry(_ScreenWords.w("screen.rules.start_head"), _ScreenWords.w("screen.rules.start", {"realm": r["name"], "seed": r["value"]}))
+			"changed":
+				_entry(String(r["name"]), _ScreenWords.w("screen.rules.changed", {"value": r["value"], "was": r["was"]}), [String(r["doc"])],
+					_ScreenWords.w("screen.rules.mark_way" if bool(r.get("by_way", false)) else "screen.rules.mark"))
+			"head":
+				var h := Label.new()
+				h.theme_type_variation = &"HeadingLabel"
+				h.text = String(r["name"])
+				h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				_body_box.add_child(h)
+			_:
+				_entry("", _ScreenWords.w("screen.rules.rule", {"name": r["name"], "value": r["value"]}), [String(r["doc"])])
 
 
 static func _decorate_event(ev: Dictionary, view: Object, setl_names: Dictionary, is_wl: bool) -> Dictionary:

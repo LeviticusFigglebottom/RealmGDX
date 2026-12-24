@@ -128,7 +128,7 @@ static func build_structure_in_volume(
 	var gy := int(plan.get("ground_y", ThemeOpRegistry.GROUND_PAD_DEPTH))
 
 	var target_vol := vol
-	if target_vol == null:
+	if not is_instance_valid(target_vol):
 		target_vol = VoxelVolume.new()
 		target_vol.create(origin + rot_lot)
 

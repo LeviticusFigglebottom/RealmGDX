@@ -825,6 +825,136 @@ def hand_no(n, rng):
     return g.sos_filter(x, 120, 1800, order=2), 0.08
 
 
+# ------------------------------------------------------------------ eight more kinds (inbox of 07:45 ET): tunnel, manor, hold, library, hollow, shrine, hive
+
+def countermine(n, rng):
+    """A charge under the next gallery: the ground lifts once (felt, 28 to 70 Hz), rock between here and there takes the
+    top off it; a breath of dust is pushed through the props and grit falls."""
+    t = np.arange(n) / SR
+    x = 1.3 * np.sin(2 * math.pi * np.cumsum(28 + 44 * np.exp(-t / 0.07)) / SR) * np.exp(-t / 0.33) * (1 - np.exp(-t / 0.006))
+    body = g.sos_filter(g.colored_noise(n, "brown", rng), 50, 420, order=2)
+    x += 0.6 * body / np.max(np.abs(body)) * np.exp(-t / 0.28) * (1 - np.exp(-t / 0.012))
+    put(x, 0.3 * groan(0.5, [(0, 30), (1, 14)], BEAM, rng, 0.5), 0.12)
+    x += 0.7 * breath(n, rng, 180, 1600) * ramp(n, (0, 0), (0.14, 0), (0.32, 1), (0.6, 0.35), (1, 0))
+    return x + 0.8 * grit(n, rng, 1500, 7000, 500) * ramp(n, (0, 0), (0.2, 0.2), (0.4, 1), (1, 0)), 0.35
+
+
+def ball_breath(n, rng):
+    """For one breath a full room: silk and shoes turning on boards, glasses, low talk without words; then cut off, as a
+    door is shut on it. No tune: nothing in it has a pitch that stays."""
+    m = int(1.27 * SR)
+    x = np.zeros(n)
+    room = np.zeros(m)
+    room += 0.5 * breath(m, rng, 600, 4200) * (0.6 + 0.4 * np.sin(2 * math.pi * 1.6 * np.arange(m) / SR))
+    for _ in range(26):
+        put(room, ps.burst(0.05, 300, 2600, 0.012, rng, 0.004), rng.uniform(0, 1.2), rng.uniform(0.08, 0.3))
+    for _ in range(7):
+        f = rng.uniform(1900, 3600)
+        put(room, ps.modes(0.3, [f, f * 2.3], [0.07, 0.03], rng), rng.uniform(0.1, 1.15), rng.uniform(0.06, 0.16))
+    for i in range(9):
+        hz, tract = ps.person(rng)
+        v = ps.phrase(rng, hz, tract, 5)
+        put(room, v / max(1e-9, float(np.max(np.abs(v)))), rng.uniform(0.02, 0.6) if i > 3 else 0.0, 0.22)
+    put(x, room * ramp(m, (0, 0), (0.3, 1), (0.965, 1), (1, 0)), 0.0)
+    put(x, 0.5 * ps.thud(90, 50, 0.16, rng, 1.2, 0.1), 1.26, 0.35)
+    return x, 0.05
+
+
+def bellows_wake(n, rng):
+    """Old leather as long as a man draws one breath under the floor: iron creaks as the boards part, air is sucked in
+    for a second and a half, holds, and is let go through the pipe."""
+    x = np.zeros(n)
+    x += breath(n, rng, 90, 700) * ramp(n, (0, 0), (0.1, 0.2), (0.5, 1), (0.6, 0.1), (0.66, 0.9), (0.85, 0.5), (1, 0)) * 1.2
+    x += 0.35 * breath(n, rng, 700, 2600) * ramp(n, (0, 0), (0.45, 0.6), (0.6, 0), (0.67, 1), (1, 0))
+    m = int(1.35 * SR)
+    put(x, groan((m + 0.5) / SR, [(0, 12), (0.6, 26), (1, 17)], BRASS, rng, 0.45)[:m] * ramp(m, (0, 0), (0.2, 1), (1, 0.2)), 0.05, 0.3)
+    leather = groan(0.7, [(0, 60), (1, 25)], [(330, 0.008, 1), (690, 0.005, 0.7), (1400, 0.003, 0.4)], rng, 0.6)
+    put(x, leather * ramp(leather.size, (0, 0), (0.3, 1), (1, 0)), 1.5, 0.16)
+    return x, 0.3
+
+
+def forge_takes(n, rng):
+    """A forge bed takes fire from one end to the other: a low rush, then coals that tick."""
+    x = breath(n, rng, 55, 480) * ramp(n, (0, 0), (0.25, 1.6), (0.5, 0.8), (1, 0.15)) + 0.3 * breath(n, rng, 500, 2600) * ramp(n, (0, 0), (0.2, 1), (1, 0.1))
+    for _ in range(14):
+        put(x, ps.modes(0.03, [rng.uniform(1600, 3800), rng.uniform(4200, 6500)], [0.004, 0.002], rng), rng.uniform(0.3, 0.85), rng.uniform(0.06, 0.25))
+    return x, 0.2
+
+
+def lamp_wakes(n, rng):
+    """An oil lamp kindles by itself: a tick of glass as it warms, a small soft flame."""
+    x = np.zeros(n)
+    f = rng.uniform(2300, 2900)
+    put(x, ps.modes(0.2, [f, f * 1.9, f * 2.8], [0.04, 0.02, 0.01], rng), 0.01, 0.3)
+    m = int(0.42 * SR)
+    put(x, breath(m, rng, 160, 900) * ramp(m, (0, 0), (0.25, 1), (0.6, 0.35), (1, 0)), 0.06, 1.0)
+    put(x, ps.modes(0.1, [f * 1.07, f * 2.05], [0.02, 0.01], rng), rng.uniform(0.2, 0.32), 0.12)
+    return x, 0.1
+
+
+def glow_wakes(n, rng):
+    """A light with no fire in it opens as a bud does: a skin parts, close and a little wet; small bubbles rise in it. No
+    bell, no chime: nothing rings."""
+    x = 0.8 * breath(n, rng, 350, 2200) * ramp(n, (0, 0), (0.35, 0.8), (0.5, 1), (1, 0))
+    for i in range(9):
+        put(x, g.minnaert_bubble(rng.uniform(420, 1150), rng.uniform(0.02, 0.045)), 0.04 + 0.36 * rng.uniform(), rng.uniform(0.12, 0.4))
+    put(x, g.minnaert_bubble(rng.uniform(210, 270), 0.09), 0.2, 0.5)
+    return x, 0.18
+
+
+def chant_breaks(n, rng):
+    """Low voices in one breath, without words, on one deep tone; they stop at once, together, and cloth turns."""
+    x = np.zeros(n)
+    m = int(1.12 * SR)
+    for i in range(9):
+        hz = rng.normal(92, 2.2) * (1.5 if i in (3, 6) else 1.0)
+        v = av.call(1.12, [(0, hz * 0.985), (0.2, hz), (1, hz * 0.995)], [(0, [(430, 160, 1.0), (820, 220, 0.6), (2400, 500, 0.12)]), (1, [(340, 140, 1.0), (760, 220, 0.45), (2300, 500, 0.08)])],
+                    [(0, 0), (0.25, 1), (0.975, 0.95), (1, 0)], rng, tilt=6.0, breath=0.14, jitter=0.012, shake_hz=4.6, shake=0.004)
+        put(x, v[:m], rng.uniform(0.0, 0.015), rng.uniform(0.2, 0.34))
+    for at, a in ((1.22, 1.0), (1.36, 0.8), (1.5, 0.5)):
+        put(x, ps.swell(0.34, 500, 3400, 0.35, rng, "pink"), at, 0.28 * a)
+    return x, 0.2
+
+
+def hoods_come(n, rng):
+    """Many soft shoes on stone, quick, no shout: eight people, each in a step of their own."""
+    x = np.zeros(n)
+    for _ in range(8):
+        t, step, a = rng.uniform(0, 0.2), rng.uniform(0.2, 0.25), rng.uniform(0.4, 1.0)
+        while t < 1.12:
+            put(x, ps.thud(150, 90, 0.07, rng, 1.2, 0.2), t, 0.3 * a * (0.5 + 0.5 * t))
+            put(x, ps.burst(0.06, 700, 4200, 0.011, rng, 0.002), t, 0.35 * a * (0.5 + 0.5 * t))
+            t += step * rng.uniform(0.93, 1.07)
+    return x + 0.35 * breath(n, rng, 600, 3200) * ramp(n, (0, 0.2), (1, 1)), 0.1
+
+
+def comb_hums(n, rng):
+    """Thousands of wings start under the floor: few and low at first, then all; the hum climbs by a third."""
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    climb = 1 + 0.28 * np.clip(t / 2.3, 0, 1) ** 1.6
+    for i in range(34):
+        f = rng.normal(112, 9) * climb * (1 + 0.02 * np.sin(2 * math.pi * rng.uniform(0.6, 3) * t + rng.uniform(0, 6)))
+        p = np.cumsum(f) / SR + rng.uniform()
+        on = rng.uniform(0, 1.4)
+        x += sum(np.sin(2 * math.pi * j * p) * a for j, a in ((1, 0.7), (2, 1.0), (3, 0.5), (4, 0.3))) * np.clip((t - on) / 0.5, 0, 1) * rng.uniform(0.3, 1)
+    return g.sos_filter(x / np.std(x) * 0.2, 60, 1700, order=2) * ramp(n, (0, 0.2), (0.85, 1), (1, 0.7)), 0.12
+
+
+def swarm_comes(n, rng):
+    """Hard feet on wax and stone, hundreds of them, toward him; now and then a wing case opens."""
+    x = np.zeros(n)
+    dur, t = n / SR, 0.0
+    while t < dur - 0.05:
+        near = 0.25 + 0.75 * t / dur
+        put(x, ps.modes(0.025, [rng.uniform(1300, 2900), rng.uniform(3200, 6200)], [0.0035, 0.002], rng), t, near * rng.uniform(0.15, 0.6))
+        t += rng.exponential(1.0 / (150 + 190 * near))
+    for at in rng.uniform(0.2, 1.2, 5):
+        m = int(0.16 * SR)
+        put(x, g.sos_filter(wings(m, rng.uniform(130, 190), rng, 0.1), 120, 4000, order=2) * ramp(m, (0, 0), (0.2, 1), (1, 0)), float(at), 0.14)
+    return x + 0.3 * grit(n, rng, 700, 3000, 900) * ramp(n, (0, 0.3), (1, 1)), 0.1
+
+
 LOOPS = {"orrery_turns", "wight_open", "queen_hum", "torch_burns", "torch_gutters"}
 
 CUES = {
@@ -880,6 +1010,16 @@ CUES = {
     **{f"hand_scrape_{i}": (hand_scrape, 1.5, -20.0, "A statue is moved one pace on rollers") for i in (1, 2, 3)},
     "hand_solved": (hand_solved, 1.8, -17.0, "Something heavy unlatches behind the wall and settles"),
     "hand_no": (hand_no, 0.3, -25.0, "A dull catch: it does not move"),
+    "countermine": (countermine, 1.8, -16.0, "A charge goes off under the next gallery, then a breath of dust and grit"),
+    "ball_breath": (ball_breath, 1.5, -24.0, "For one breath a full ballroom, cut off"),
+    "bellows_wake": (bellows_wake, 2.5, -23.0, "Large old bellows draw one breath under the floor, iron creaks"),
+    **{f"forge_takes_{i}": (forge_takes, 0.9, -21.0, "A forge takes fire, a low rush, then coals") for i in (1, 2)},
+    **{f"lamp_wakes_{i}": (lamp_wakes, 0.5, -29.0, "An oil lamp kindles by itself") for i in (1, 2, 3)},
+    **{f"glow_wakes_{i}": (glow_wakes, 0.6, -28.0, "A light without fire opens like a bud") for i in (1, 2, 3)},
+    "chant_breaks": (chant_breaks, 2.0, -20.0, "Low voices in one breath stop at once, cloth turns"),
+    "hoods_come": (hoods_come, 1.2, -20.0, "Many soft shoes on stone, quick"),
+    "comb_hums": (comb_hums, 2.5, -21.0, "Thousands of wings start under the floor and the hum climbs"),
+    "swarm_comes": (swarm_comes, 1.5, -18.0, "Many hard feet on wax and stone, toward him"),
     "torch_dies": (torch_dies, 0.7, -29.0, "A torch goes out"),
 }
 

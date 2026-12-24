@@ -108,6 +108,20 @@ def test_planted_a_land_without_hours_is_caught():
     assert moved(bad, "temperate_meadow") < 0.05
 
 
+@pytest.mark.parametrize("place", BIOMES)
+def test_every_land_has_its_hours_and_its_year(place):
+    y = m.year(D, place)
+    assert y["season"] >= 0.08 and y["night"] >= 0.10, (place, round(y["season"], 3), round(y["night"], 3))
+
+
+def test_planted_a_land_without_its_turn_is_caught():
+    bad = copy.deepcopy(D)
+    for place in ("glacier", "desert_dunes", "ashlands", "underdeep"):
+        del bad["biomes"][place]["turn"]
+        assert m.year(bad, place)["season"] < 0.08
+    assert m.year(bad, "underdeep")["night"] < 0.10
+
+
 # ------------------------------------------------------------------------------------------------ loudness of the whole
 def test_the_loudest_weather_does_not_clip():
     top = {}

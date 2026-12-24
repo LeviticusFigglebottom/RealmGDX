@@ -231,7 +231,12 @@ func collect_hooks(lv: Node, pos: Vector3) -> Array:
 					if String(hd.get("source", "")) == "":
 						hd["source"] = n
 					out.append(hd)
+	out.append_array(JourneyWilds.road_hooks(JourneyWilds.rules_of(lv.get(&"session")), _dark(hour_of(lv))))
 	return out
+
+
+static func _dark(hour: float) -> bool:
+	return hour >= WildWorldRead.NIGHT_FROM_H or hour < WildWorldRead.NIGHT_TO_H
 
 
 ## What the director would draw here and now if the stretch were over (tests, the dev overlay): {kind, weights}.
@@ -713,7 +718,7 @@ func open_card(lv: Node) -> Dictionary:
 		if need.has("money") and money < int(v.get(String(need["money"]), 0)):
 			ok = false
 		choices.append({"id": String(c["id"]), "text": WildEncounterDirector.fill(String(c.get("label", c["id"])), v), "enabled": ok,
-			"hint": WildEncounterDirector.fill(String(c.get("hint", "")), v)})
+			"hint": WildEncounterDirector.fill(String(c.get("hint", "")), v), "harm": _harms(c)})
 	var facts: Array = [
 		{"k": String(w.get("fact_road", "Where")), "v": String(v.get("road", ""))},
 		{"k": String(w.get("fact_number", "Their number")), "v": str(int(v.get("count", 1)))},
@@ -724,6 +729,12 @@ func open_card(lv: Node) -> Dictionary:
 	return _card.present({"title": WildEncounterDirector.fill(String(tx.get("title", kind)), v), "subtitle": String(v.get("road", "")),
 		"body": WildEncounterDirector.fill(String(tx.get("body", "")), v), "facts": facts, "choices": choices,
 		"show_hints": true, "realm_material": "manuscript"})
+
+
+## Whether a choice is a robbery, a bribe or a fight, read from what it already says it does.
+static func _harms(c: Dictionary) -> bool:
+	var law := String(c.get("law", (c.get("win", {}) as Dictionary).get("law", "")))
+	return bool(c.get("fight", false)) or String(c.get("standing", "")) == "steal" or DeedJudge.is_harmful(StringName(law))
 
 
 func _ensure_card(lv: Node, slot: int) -> void:
@@ -1223,7 +1234,7 @@ static func travel_encounter(session: Object, slot: int, ent_id: int, tick: int)
 	var read := WildWorldRead.read(session, slot, {"on_road": true, "klass": "arterial"}, {"hour": hour, "now_min": float(tick)},
 		log.traces(slot, int(p.get("trace_window", 8))), d)
 	var seed := _seed(session)
-	var wts := WildEncounterDirector.weights(d, read["facts"], [], log.barred(slot, p))
+	var wts := WildEncounterDirector.weights(d, read["facts"], JourneyWilds.road_hooks(JourneyWilds.rules_of(session), _dark(hour)), log.barred(slot, p))
 	var keys: Array = wts.keys()
 	keys.sort()
 	var arr: Array = []

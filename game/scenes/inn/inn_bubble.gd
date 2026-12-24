@@ -1063,6 +1063,11 @@ func _deed(d: Dictionary, source: String) -> void:
 
 ## Who saw it: present, awake NPCs by facing cone, hearing and a clear physics line.
 func witnesses_of(agent: int, victim: int, act_pos: Vector3) -> Array:
+	return Witness.witnesses(store, agent, victim, act_pos, observers(), _los)
+
+
+## The room's eyes, as CrimeWitness reads them (also the awareness eye's: InnHud).
+func observers() -> Array:
 	var obs := []
 	for id: int in npcs:
 		var n = npcs[id]
@@ -1071,7 +1076,7 @@ func witnesses_of(agent: int, victim: int, act_pos: Vector3) -> Array:
 		var eye: Vector3 = n.global_position + Vector3(0, 1.1 if n.sitting != &"" else 1.5, 0)
 		obs.append({"id": id, "pos": eye, "facing": Vector3(sin(n.rotation.y), 0, cos(n.rotation.y)),
 			"awake": n.seat_action != &"sleep" or n.mode != &"seat"})
-	return Witness.witnesses(store, agent, victim, act_pos, obs, _los)
+	return obs
 
 
 func _los(from: Vector3, to: Vector3) -> bool:

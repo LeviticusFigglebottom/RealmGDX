@@ -25,6 +25,9 @@ const CONFIRM_ACTIONS: Array[StringName] = [&"ui_accept", &"dialogue_confirm", &
 const LEFT_ACTIONS: Array[StringName] = [&"ui_left", &"dialogue_prev", &"ui_up"]
 const RIGHT_ACTIONS: Array[StringName] = [&"ui_right", &"dialogue_next", &"ui_down"]
 const LATER_ACTIONS: Array[StringName] = [&"menu_back", &"ui_cancel", &"pause"]
+const SCROLL_UP_ACTIONS: Array[StringName] = [&"menu_scroll_up"]
+const SCROLL_DOWN_ACTIONS: Array[StringName] = [&"menu_scroll_down"]
+const STORY_MIN_H := 90.0
 ## Keys still held from the walk in must not answer the question.
 const DEAF_S := 0.35
 const FADE_S := 0.35
@@ -33,6 +36,7 @@ var text_scale := 1.0
 var selected := 0
 var panel: PanelContainer
 var buttons: Array[Button] = []
+var _story: ScrollContainer
 var _inners: Array[MarginContainer] = []
 var _offer: Dictionary = {}
 var _open_ms := 0
@@ -69,6 +73,7 @@ func open() -> void:
 	_layout()
 	_layout.call_deferred()
 	_focus(0)
+	_story.set_deferred(&"scroll_vertical", 0)      # the story is read from its first line
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, FADE_S)
 	if not get_viewport().size_changed.is_connected(_layout):
@@ -123,12 +128,26 @@ func _build() -> void:
 	body.text = String(_offer.get("body", ""))
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size.x = 380.0
-	col.add_child(body)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Larger text: when all of it is taller than the screen the story and the plaques scroll together (stick, wheel, or
+	# moving to a plaque) between the title and the keys, which stay.
+	_story = ScrollContainer.new()
+	_story.name = "Story"
+	_story.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_story.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(_story)
+	var told := VBoxContainer.new()
+	told.name = "Told"
+	told.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	told.add_theme_constant_override(&"separation", 12)
+	_story.add_child(told)
+	told.add_child(body)
+	body.minimum_size_changed.connect(_layout_soon)
 
 	var row := VBoxContainer.new()
 	row.name = "Plaques"
 	row.add_theme_constant_override(&"separation", 10)
-	col.add_child(row)
+	told.add_child(row)
 	for i in _ids.size():
 		var id := _ids[i]
 		row.add_child(_plaque(i, id, String(_offer.get(id, "")), String(_offer.get(id + "_hint", ""))))
@@ -211,8 +230,13 @@ func _plaque(i: int, id: String, words: String, hint: String) -> Button:
 	h.add_theme_font_size_override(&"font_size", Metrics.font(19.0, text_scale, Metrics.FLOOR_BODY))
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(h)
-	m.minimum_size_changed.connect(func() -> void: _layout.call_deferred())
+	m.minimum_size_changed.connect(_layout_soon)
 	return b
+
+
+func _layout_soon() -> void:
+	if (load("res://ui/kit/layout_guard.gd") as GDScript).call(&"may", self, &"layout"):
+		_layout.call_deferred()
 
 
 func _layout() -> void:
@@ -220,20 +244,48 @@ func _layout() -> void:
 		return
 	var canvas := Metrics.canvas_size(get_viewport())
 	var safe := Metrics.safe_rect(canvas)
-	var w := minf(minf(WIDTH * minf(Metrics.text_scale(text_scale), 1.3), maxf(WIDTH, canvas.x * 0.40)), safe.size.x)
+	var ts := Metrics.text_scale(text_scale)
+	# Large text may take more of the width beside the figure than the usual two fifths.
+	var share := 0.40 + 0.20 * clampf((ts - 1.3) / 0.45, 0.0, 1.0)
+	var w := minf(minf(WIDTH * minf(ts, 1.3), maxf(WIDTH, canvas.x * share)), safe.size.x)
 	panel.custom_minimum_size.x = w
 	for i in buttons.size():
 		buttons[i].custom_minimum_size.y = _inners[i].get_combined_minimum_size().y
+	var story_h := (_story.get_child(0) as Control).get_combined_minimum_size().y
+	_story.custom_minimum_size.y = 0.0
+	_story.custom_minimum_size.y = minf(story_h, maxf(STORY_MIN_H, safe.size.y - panel.get_combined_minimum_size().y))
 	panel.reset_size()
 	panel.size.x = w
 	# Left of the figure, which stands at the middle of the screen; on a narrow screen it gives way downward instead.
-	panel.position = Vector2(safe.position.x + minf(48.0, safe.size.x * 0.03), maxf(safe.position.y, (safe.end.y + safe.position.y - panel.size.y) * 0.62)).round()
+	# On a screen wider than 16:9 it keeps to the middle frame, beside the figure and not at the far edge.
+	var left := Metrics.hud_frame(canvas).position.x
+	panel.position = Vector2(left + minf(48.0, safe.size.x * 0.03), maxf(safe.position.y, (safe.end.y + safe.position.y - panel.size.y) * 0.62)).round()
 
 
 func _focus(i: int) -> void:
 	selected = clampi(i, 0, buttons.size() - 1)
 	if buttons[selected].is_inside_tree():
 		buttons[selected].grab_focus()
+
+
+## Up / down: to the other plaque. When the lit one is scrolled out of view it is shown first, so none is skipped.
+func _step(by: int) -> void:
+	# A plaque taller than the room is read down first, a step at a time.
+	var room := _story.get_global_rect()
+	var lit := buttons[selected].get_global_rect()
+	var step := room.size.y * 0.8
+	if by > 0 and lit.end.y > room.end.y + 2.0:
+		_story.scroll_vertical += ceili(minf(lit.end.y - room.end.y, maxf(step, lit.position.y - room.position.y - 1.0)))
+		return
+	if by < 0 and (lit.position.y < room.position.y - 2.0 or (selected == 0 and _story.scroll_vertical > 0)):
+		_story.scroll_vertical -= ceili(step)
+		return
+	_focus(0 if by < 0 else 1)
+	lit = buttons[selected].get_global_rect()
+	if lit.end.y > room.end.y:
+		_story.scroll_vertical += ceili(minf(lit.end.y - room.end.y, lit.position.y - room.position.y))
+	elif lit.position.y < room.position.y:
+		_story.scroll_vertical -= ceili(room.position.y - lit.position.y)
 
 
 func _choose(id: String) -> void:
@@ -256,13 +308,16 @@ func _input(event: InputEvent) -> void:
 			return
 	if _is(event, LEFT_ACTIONS):
 		_take()
-		_focus(0)
+		_step(-1)
 	elif _is(event, RIGHT_ACTIONS):
 		_take()
-		_focus(1)
+		_step(1)
 	elif _is(event, CONFIRM_ACTIONS):
 		_take()
 		_choose(_ids[selected])
+	elif _is(event, SCROLL_UP_ACTIONS) or _is(event, SCROLL_DOWN_ACTIONS):
+		_take()
+		_story.scroll_vertical += 96 if _is(event, SCROLL_DOWN_ACTIONS) else -96
 	elif _is(event, LATER_ACTIONS):
 		_take()
 		_choose("later" if _ids.size() > 1 else _ids[0])
