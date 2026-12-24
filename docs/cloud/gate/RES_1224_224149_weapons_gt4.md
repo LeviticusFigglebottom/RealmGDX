@@ -1,3 +1,9 @@
-# Result 1224_224149_weapons_gt4 (part)
-- branch: claude/prod-weapons-throw @ ae00c249
-- taken by GT4: test_yard_lessons_near, test_at_ease, test_throw_clear, test_overhaul_p6b_live_combat, test_throwing, test_every_script_loads. What is not named here is free, 22:44 UTC
+# Result 1224_224149_weapons_gt4 (part, 22:49 UTC, 5 to come)
+- branch: claude/prod-weapons-throw; run on ae00c249; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 1 pass, 0 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_at_ease | --fixed-fps 60 | PASS | 212 | 2.5 | 0 | - | ae00c249 |
+
+To come: test_yard_lessons_near, test_throw_clear, test_overhaul_p6b_live_combat, test_throwing, test_every_script_loads
