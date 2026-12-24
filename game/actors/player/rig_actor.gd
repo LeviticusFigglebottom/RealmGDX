@@ -144,6 +144,8 @@ var knock := Vector3.ZERO
 var last_hit := {}            # the last hit this actor took
 var hits_log: Array = []      # every hit this actor dealt [{target, zone, dir, heavy, result, damage, ...}]
 var slip_look_m := 0.05       # _slip_out: so far the way must be free, more than the margin, or he would creep into every wall; 0: off (tests)
+var _nowhere := 0              # ticks in which he wanted to go and got nowhere
+const SLIP_AFTER := 10
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
 var _slid := false            # the last _step_over slid along a side wall or took a short step
@@ -876,11 +878,17 @@ func _slip_out(before: Vector3, want: Vector3, dt: float) -> void:
 	var flat := Vector3(want.x, 0, want.z)
 	var step := flat * dt
 	if slip_look_m <= 0.0 or flat.length() < 0.05 or Vector2(global_position.x - before.x, global_position.z - before.z).length() > step.length() * 0.1:
+		_nowhere = maxi(_nowhere - 1, 0)
 		return
-	var kc := KinematicCollision3D.new()                    # (from a little over the floor he may be pressed into)
-	if test_move(global_transform.translated(Vector3.UP * slip_look_m * 0.5), flat.normalized() * maxf(step.length(), slip_look_m), kc, 0.001) and kc.get_normal().y < 0.7:
+	_nowhere = mini(_nowhere + 1, SLIP_AFTER)           # (a crowd at a wall asks six times a second each, not sixty)
+	if _nowhere < SLIP_AFTER:
 		return
-	global_position += step
+	var along := flat.slide(get_floor_normal()).normalized() if is_on_floor() else flat.normalized()
+	# From a little over the floor he may be pressed into, and up a slope as it runs: whatever is met then is in his way.
+	if test_move(global_transform.translated(Vector3.UP * slip_look_m * 0.5), along * maxf(step.length(), slip_look_m), null, 0.001):
+		_nowhere = 0
+		return
+	global_position += along * step.length()
 
 
 func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> void:
