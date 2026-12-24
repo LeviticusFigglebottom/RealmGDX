@@ -210,6 +210,10 @@ func _table() -> void:
 			break
 		print("  .. the map table has not the key (%s): words '%s', a page open %s, in a fight '%s', card %s" % [p.clock(), v.interact_prompt(), str(v._is_any_modal_open()),
 			str(ValleyKeyGate.fight_on(v)), str(_card_ids())])
+		var me := v.player_actor.global_position
+		var near := ValleyEconomyBinding.of(v).nearest_rehost(me, 50.0)
+		print("     he stands at %s, the table %s; the pick %s; alive %s, in the tree %s" % [str(me), str(near.get("pos", "?")) + " " + str(near.get("id", "")), str(v.interact_target()).left(200),
+			str(v.player_actor.get(&"health")), str(v.is_inside_tree())])
 		await _close_cards()
 		await p.idle(1.0)
 	await _press(&"interact")

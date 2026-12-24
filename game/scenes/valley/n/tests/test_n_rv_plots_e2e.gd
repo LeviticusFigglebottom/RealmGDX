@@ -125,6 +125,9 @@ func _run() -> void:
 		quit(1)
 		return
 	await frames(60)
+	var o := v.get_node_or_null("ValleyOrientation") as ValleyOrientation
+	if o != null and o.line() != null and o.line().is_active(v.local_slot):
+		o.choose("skip")                             # "I know these roads", the button's own call (test_plot_crown _own_way says why)
 	var pd: PlotDesk = v.session.plot_desk()
 	var st := pd.state(v.local_slot)
 	print("  as %s, standing %.1f, ruler %s (%s)" % [String(j.journey.get("bg_id", "")), float(st.get("standing", 0.0)), String(st.get("ruler_name", "")), str(pd.is_ruler(v.local_slot))])
