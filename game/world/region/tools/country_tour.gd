@@ -1,0 +1,99 @@
+extends "res://world/region/tools/region_tour.gd"
+## The places of the open country in the real game, each near by and from its road, at the hours asked, many in one start.
+##   REALM_REGION=1 godot --path game --script res://world/region/tools/country_tour.gd -- out=<dir> --saves-root=<dir>
+##     --prefs-dir=<dir> [kinds=windmill,crypt] [hours=12.5,18.7] [views=near,road,side] [dry=1] and region_tour's own arguments
+## The rows are the ones the game itself plans (ValleyPlaces: the valley's, the country's, dens and scenic places) and the region's
+## dungeon mouths; nothing is put down for the picture. A kind the land did not get is named: "MISS <kind>". Kinds are brought
+## together by a data folder whose lands name only those (REALM_DATA_DIR).
+## Prints "PLACE <kind> <biome> at .. road .. m" for each, and SHOT rows as region_tour does.
+
+const EYE := 1.7
+const NEAR_M := 15.0
+const SIDE_M := 11.0
+const ROAD_FAR := 95.0      # a road further off than this shows him nothing: then a stand this far away, on the road's side
+
+var _kinds: PackedStringArray = []
+var _views: PackedStringArray = ["near", "road"]
+var _dry := false
+
+
+func _run() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("kinds="):
+			_kinds = a.trim_prefix("kinds=").split(",", false)
+		elif a.begins_with("views="):
+			_views = a.trim_prefix("views=").split(",", false)
+		elif a == "dry=1":
+			_dry = true
+	_want["water"] = 1                       # region_tour's hook for a list made in the running game
+	_circle_s = 8.0
+	await super._run()
+
+
+## Every row of a place: [{kind, pos, note}].
+func _rows() -> Array:
+	var out: Array = []
+	var lv := _valley()
+	var vp: ValleyPlaces = ValleyLife.of(lv).provider("places") as ValleyPlaces
+	if vp == null:
+		print("country_tour: the valley has no places")
+		return out
+	vp.ensure_plan(lv)
+	for r: Dictionary in vp.plan_list:
+		out.append({"kind": String(r["poi"]).replace(":", "_"), "pos": r["pos"], "note": String(r.get("source", ""))})
+	for r2: Dictionary in vp.nest_list:
+		out.append({"kind": String(r2.get("poi", r2["kind"])).replace(":", "_"), "pos": r2["pos"], "note": "nest %s" % r2["id"]})
+	for st: Dictionary in _rg.design.sites:
+		var parts: Array = st.get("parts", [])
+		if not parts.is_empty() and String((parts[0] as Dictionary).get("kind", "")) == "poi":
+			var spec: Dictionary = parts[0]["spec"]
+			var c: Vector2 = st["pos"]
+			out.append({"kind": String(spec["kind"]), "pos": Vector3(c.x, float(st["y"]), c.y), "note": "dungeon mouth %s" % spec["layout"]})
+	return out
+
+
+func _water_shots(d: RegionDesign, _n: int) -> Array:
+	var out: Array = []
+	var seen := {}
+	var rows := _rows()
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["kind"]) < String(b["kind"]))
+	var number := {}
+	for r: Dictionary in rows:
+		var kind := String(r["kind"])
+		seen[kind] = true
+		if not _kinds.is_empty() and not _kinds.has(kind):
+			continue
+		var p3: Vector3 = r["pos"]
+		var p := Vector2(p3.x, p3.z)
+		number[kind] = int(number.get(kind, 0)) + 1
+		var way := _road_point(d, p)
+		var gap := way.distance_to(p)
+		var toward := (way - p).normalized() if gap > 1.0 else Vector2(0, 1)
+		var biome := d.biome_at(p.x, p.y) if maxf(absf(p.x), absf(p.y)) > RegionDesign.HALF_B else "belorgard"
+		print("country_tour: PLACE %s %s at (%.0f, %.0f) road %.0f m, %s" % [kind, biome, p.x, p.y, gap, r["note"]])
+		var views := {
+			"near": [p + toward.rotated(0.45) * NEAR_M, 1.8],
+			"side": [p + toward.rotated(2.3) * SIDE_M, 1.8],
+			"road": [way if gap >= 24.0 and gap <= ROAD_FAR else p + toward * clampf(gap, 40.0, ROAD_FAR), 2.6]}
+		for v: String in _views:
+			for hour: float in _hours:
+				out.append({"name": "%s_%d_%s_%s" % [kind, number[kind], biome, v], "at": views[v][0], "look": p, "h": EYE, "lh": views[v][1], "hour": hour,
+					"note": "%s, %.0f m off" % [r["note"], (views[v][0] as Vector2).distance_to(p)]})
+	for k: String in _kinds:
+		if not seen.has(k):
+			print("country_tour: MISS %s (the land has %s)" % [k, d.biome_ids])
+	_hours = [12.0]                          # each shot has its own hour from here
+	return [] if _dry else out
+
+
+## The nearest point of a road of the country.
+func _road_point(d: RegionDesign, p: Vector2) -> Vector2:
+	var best := Vector2.INF
+	var near := INF
+	for id: Variant in d.road_splines:
+		for q: Vector2 in (d.road_splines[id] as PackedVector2Array):
+			var m := q.distance_squared_to(p)
+			if m < near:
+				near = m
+				best = q
+	return best if near < INF else p + Vector2(0, 60)
