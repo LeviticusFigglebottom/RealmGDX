@@ -9,7 +9,7 @@ extends SceneTree
 ##   PB6  what is done there is seen: the body after an act is another than before
 ##   PB7  its people and beasts have their hook, and are known kinds
 ##   PB8  on falling ground nothing hangs: what stands on its floor goes down into the land
-##   PB9  it lies with its front to its visitor, off the road (PoiBody.site)
+##   PB9  it lies with its front to its visitor, off the road, a few steps aside at the most (PoiBody.site)
 ##   PB11 it tells the ground it holds as the design's sites do (keep_rects, keep_clear): nature's set pieces and the woods keep off it
 ##   PB13 twenty seeds are twenty places: no two with nearly the same outline and heights (lead, 24 December); planted: a kind that
 ##        ignores its seed
@@ -256,7 +256,7 @@ func _one(kind: String, wp: WildPlaces) -> void:
 	var back := (mid + PoiBody.turn(spot, float(lie["yaw"]))).distance_to(Vector2(0, half.y + 9.0))
 	var bare := keeps_nothing(kind, PoiBody.keep_of(kind, lie, Vector2(0, half.y + 9.0)), lie)
 	_gate("PB11", bare == "", kind + ": it tells what ground it holds (keep_rects, keep_clear)", bare)
-	_gate("PB9", back < 0.01 and bool(lie["clear"]), kind + ": lies off the road, its spot where he comes to", "%.2f m off, clear %s" % [back, lie["clear"]])
+	_gate("PB9", back < PoiBody.SHIFT_M + 0.01 and bool(lie["clear"]), kind + ": lies off the road, its spot where he comes to", "%.2f m off, clear %s" % [back, lie["clear"]])
 
 
 ## Does what it tells to keep cover it? "" or what is left out.
