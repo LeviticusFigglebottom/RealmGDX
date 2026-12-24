@@ -1579,6 +1579,8 @@ func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, e
 				_vault_road["purse"] = {"slot": eff_slot, "coin_cp": int(_pending_interior_purse.get("coin_out", 0)),
 					"ledger": _pending_interior_purse.get("ledger_out", {}), "cp_per_crown": JourneyPurse.CP_PER_CROWN}
 			_vault_road["minutes"] = 0
+			if norm != SCENE_VALLEY:
+				_vault_road["upland"] = ValleyUpland.pack(valley, eff_slot)      # lane N: his land above Halungard goes with him
 			# The vault keeps no save of its own: leaving the game down there, he stands at this hour again, with nothing lost before it.
 			if from_scene == SCENE_VALLEY and norm == SCENE_DUNGEON and valley.has_method(&"request_valley_autosave"):
 				valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, "Setting out for the Sunken Vault", true, {"force": true, "background": false})
@@ -1588,6 +1590,8 @@ func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, e
 		return
 	if not planted_vault_roads_only or from_scene == SCENE_DUNGEON or norm == SCENE_DUNGEON:
 		_vault_road["minutes"] = int(_vault_road["minutes"]) + RealmTravelSignpostT.route_minutes(from_scene, norm)
+	if from_scene == SCENE_HAMLET and active_world != null and is_instance_valid(active_world) and active_world.has_method(&"upland_out"):
+		ValleyUpland.out_of_road(_vault_road, active_world.call(&"upland_out") as Dictionary)
 	if from_scene in [SCENE_HAMLET, SCENE_INN] and active_world != null and is_instance_valid(active_world) and active_world.has_method(&"interior_elapsed_minutes"):
 		_vault_road["minutes"] = int(_vault_road["minutes"]) + int(active_world.call(&"interior_elapsed_minutes"))
 	if from_scene == SCENE_DUNGEON and active_world != null and is_instance_valid(active_world):
@@ -1609,6 +1613,8 @@ func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, e
 		next_cfg["vault_road_home"] = _vault_road
 		_vault_road = {}
 	elif int(_vault_road.get("left_minute", -1)) >= 0:
+		if norm == SCENE_HAMLET:
+			next_cfg["upland"] = ValleyUpland.into_road(_vault_road)
 		next_cfg["road_minute"] = posmod(int(_vault_road["left_minute"]) + int(_vault_road["minutes"]), 1440)
 
 

@@ -44,6 +44,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("home_visits", HomeVisits.new())  # cloud CT, P50: the ordinary homes, knocked at and walked into (game/world/townlife/home_visits.gd)
 	add_provider("horses", ValleyHorseDealings.new())  # cloud WE: other people's horses, his own stolen, saddlebags (scenes/valley/we)
 	add_provider("hunting", ValleyHuntingLaw.new())  # cloud WE: the kept hunting, its forester, licence and post (scenes/valley/we)
+	add_provider("homestead", ValleyHouseInside.Keys.new())  # lane N V118: inside the player's own house (n/valley_house_inside.gd)
 	add_provider("law", ValleyLawLife.new())  # cloud X B2 part 5: lock-up, assize, fence (valley_law_life.gd)
 	add_provider("magic", ValleyMagicLife.new())  # cloud SK: where magic is learned and spells are written (game/scenes/valley/sk/valley_magic_life.gd)
 	add_provider("onward", ValleyOnward.new())  # cloud Y: short threads for days two to four (game/world/onward)

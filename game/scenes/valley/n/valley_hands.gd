@@ -196,6 +196,139 @@ static func refuses(rec: Dictionary, key: String) -> String:
 	return ""
 
 
+# ------------------------------------------------------------------ how he is treated (pure; ValleyUpland's hand too)
+
+static func greeting(h: Dictionary, a: Dictionary) -> String:
+	if int(h["hurt"]) > 0:
+		return word("greet_hurt", a)
+	if int(h["low"]) > 0:
+		return word("greet_warned", a)
+	if int(h["since"]) > 7 + int(rule("late_after_days")):
+		return word("greet_due", a)
+	return word("greet_high" if int(h["mood"]) >= 65 else ("greet_low" if int(h["mood"]) < 38 else "greet_mid"), a)
+
+
+## What the player may do for or to a hand now, as rows of his card. `a`: the words' arguments, `have`: the player's purse,
+## `put_by`: is there something to count, `threat`: the record's.
+static func treat_rows(h: Dictionary, a: Dictionary, have: int, put_by: bool, threat: int) -> Array:
+	var key := String(h["key"])
+	var c: Array = []
+	var add := func(id: String, text_key: String, hint_key := "", on := true, more := {}) -> void:
+		var m := a.duplicate()
+		m.merge(more, true)
+		c.append({"id": "%s:%s" % [id, key], "text": word(text_key, m), "enabled": on, "hint": word(hint_key, m) if hint_key != "" else ""})
+	if int(h["found"]) == 1:
+		add.call("pass", "pass")
+		add.call("dock", "dock", "", true, {"sum": VoiceWords.money(_dock_cp(h))})
+	if owed(h) > 0:
+		var can := have >= owed(h)
+		c.append({"id": "pay:" + key, "text": word("pay", a), "enabled": can, "hint": (word("pay_hint_due" if int(h["since"]) >= 7 else "pay_hint_early")) if can else ValleyLand.line("short") % [have, owed(h)]})
+	if int(h["hurt"]) > 0:
+		if int(h["tended"]) == 0:
+			var cp := int(rule("tend_cp"))
+			add.call("tend", "tend", "tend_hint", have >= cp, {"sum": VoiceWords.money(cp)})
+		if int(h["answered"]) == 0:
+			add.call("wage_on", "keep_wage")
+			add.call("wage_off", "stop_wage")
+	else:
+		if int(h["bonus"]) == 0:
+			var bc := _bonus_cp(h)
+			add.call("bonus", "bonus", "bonus_hint", have >= bc, {"sum": VoiceWords.money(bc)})
+		if int(h["praise"]) == 0:
+			add.call("praise", "praise")
+		if int(h["scold"]) == 0:
+			add.call("scold", "scold")
+		if String(h["job"]) == "land":
+			if int(h["found"]) == 0 and put_by:
+				add.call("count", "count")
+			if int(h["kept"]) == 1:
+				add.call("send_out", "send_out")
+			elif threat > 0:
+				add.call("keep_in", "keep_in", "keep_in_hint")
+		elif int(h["found"]) == 0:
+			add.call("count", "count_till")
+	add.call("send_off", "send_off", "send_off_hint", have >= owed(h))
+	return c
+
+
+## One of treat_rows' choices done to `h`. `pay`: Callable(cp) -> bool takes it from the player, `have`: his purse. The
+## result is ValleyLand._choose's; `regard` in it names the deed the hand's opinion of the player goes by (rule `opinion`).
+static func treat(h: Dictionary, what: String, a: Dictionary, have: int, pay: Callable) -> Dictionary:
+	var is_hurt := int(h["hurt"]) > 0
+	match what:
+		"pay":
+			var cp := owed(h)
+			if cp <= 0 or not bool(pay.call(cp)):
+				return {"ok": false, "line": ValleyLand.line("short") % [have, cp]}
+			var late := int(h["since"]) > 7 + int(rule("late_after_days"))
+			var due := int(h["since"]) >= 7
+			if due:
+				_mood(h, 2 if late else 6)
+			h["since"] = 0
+			h["account"] = 0
+			h["brought"] = 0
+			return {"ok": true, "paid": cp, "line": word("paid", a), "regard": "paid" if due else ""}
+		"bonus":
+			var bc := _bonus_cp(h)
+			if int(h["bonus"]) > 0 or is_hurt or not bool(pay.call(bc)):
+				return {"ok": false, "line": ValleyLand.line("short") % [have, bc]}
+			h["bonus"] = 7
+			_mood(h, int(rule("bonus_mood")))
+			return {"ok": true, "paid": bc, "line": word("bonus_done", a), "regard": "bonus"}
+		"praise":
+			if int(h["praise"]) > 0:
+				return {"ok": false, "line": ""}
+			h["praise"] = int(rule("praise_every_days"))
+			_mood(h, int(rule("praise_mood")))
+			return {"ok": true, "line": word("praise_done", a)}
+		"scold":
+			if int(h["scold"]) > 0:
+				return {"ok": false, "line": ""}
+			h["scold"] = int(rule("scold_days"))
+			_mood(h, int(rule("scold_mood")))
+			return {"ok": true, "line": word("scold_done", a)}
+		"keep_in", "send_out":
+			var kept := 1 if what == "keep_in" else 0
+			if int(h["kept"]) == kept:
+				return {"ok": false, "line": ""}
+			h["kept"] = kept
+			if kept == 1:
+				_mood(h, int(rule("kept_in_mood")))
+			return {"ok": true, "line": word(what + "_done", a)}
+		"tend":
+			if not is_hurt or int(h["tended"]) == 1 or not bool(pay.call(int(rule("tend_cp")))):
+				return {"ok": false, "line": ValleyLand.line("short") % [have, int(rule("tend_cp"))]}
+			h["tended"] = 1
+			h["hurt"] = maxi(1, int(h["hurt"]) / 2)
+			_mood(h, int(rule("tended_mood")))
+			return {"ok": true, "line": word("tend_done", a), "regard": "tended"}
+		"wage_on", "wage_off":
+			if not is_hurt or int(h["answered"]) > 0:
+				return {"ok": false, "line": ""}
+			h["stopped"] = 1 if what == "wage_off" else 0
+			h["answered"] = 1
+			_mood(h, int(rule("wage_stopped_mood" if what == "wage_off" else "wage_kept_mood")))
+			return {"ok": true, "line": word("stop_wage_done" if what == "wage_off" else "keep_wage_done", a), "regard": "stopped" if what == "wage_off" else ""}
+		"count":
+			if int(h["taken"]) == 0:
+				return {"ok": true, "short": 0, "line": word("count_ok", a)}
+			h["found"] = 1
+			return {"ok": true, "short": int(h["taken"]), "line": word("count_short", a)}
+		"pass", "dock":
+			if int(h["found"]) == 0:
+				return {"ok": false, "line": ""}
+			if what == "dock":
+				h["account"] = int(h["account"]) - _dock_cp(h)
+			_mood(h, int(rule("pass_mood" if what == "pass" else "dock_mood")))
+			_forgive(h)
+			return {"ok": true, "line": word(what + "_done", a), "regard": "docked" if what == "dock" else ""}
+		"send_off":
+			if not bool(pay.call(owed(h))):
+				return {"ok": false, "line": ValleyLand.line("short") % [have, owed(h)]}
+			return {"ok": true, "gone": true, "line": word("send_off_done", a), "regard": "sent_off"}
+	return {"ok": false, "line": ""}
+
+
 # ------------------------------------------------------------------ the save
 
 static func validate(d: Dictionary) -> String:
@@ -243,6 +376,8 @@ static func put(out: Dictionary, rec: Dictionary) -> void:
 		vouched[String(k)] = String(r["vouched"][k])
 	out["hands"] = {"n": int(r["n"]), "threat": int(r["threat"]), "crop": String(r["crop"]), "shed": ValleyLandSave._int_map(r["shed"]),
 		"gone": ValleyLandSave._int_map(r["gone"]), "vouched": vouched, "list": list}
+	if String(r.get("usual", "")) != "":
+		out["hands"]["usual"] = String(r["usual"])
 
 
 static func take(rec: Dictionary, d: Dictionary) -> void:
@@ -253,6 +388,8 @@ static func take(rec: Dictionary, d: Dictionary) -> void:
 	out["n"] = int(r.get("n", 0))
 	out["threat"] = int(r.get("threat", 0))
 	out["crop"] = String(r.get("crop", ""))
+	if String(r.get("usual", "")) != "":
+		out["usual"] = String(r["usual"])      # what grew there before a promise to a neighbour stood in for it
 	out["shed"] = ValleyLandSave._int_map(r.get("shed", {}))
 	out["gone"] = ValleyLandSave._int_map(r.get("gone", {}))
 	out["vouched"] = (r.get("vouched", {}) as Dictionary).duplicate()
@@ -649,15 +786,50 @@ func _next_task(slot: int, rec: Dictionary, did: Array[String]) -> String:
 	return "sow" if _crop(slot, rec) != "" else ""
 
 
-## What he sows: what grew there last while its season lasts, else plain food, else the first that will grow.
-func _crop(_slot_id: int, rec: Dictionary) -> String:
-	var can := land.crops_in_season()
-	if String(rec["crop"]) in can:
-		return String(rec["crop"])
+## What he sows: what his master has promised a neighbour, if it grows here now; else what grew there before (`usual` once a
+## promise stood in between) while its season lasts, else plain food, else the first that will grow.
+static func crop_for(can: Array, before: String, usual: String, wished: String) -> String:
+	var best := ""
 	for c: String in can:
-		if String(ValleyLand.measures_of(FarmingFishingSim.CROPS[c])[0]) == "grain":
-			return c
+		if wished != "" and ValleyLand.good_of(FarmingFishingSim.CROPS[c]) == wished \
+				and (best == "" or int(FarmingFishingSim.CROPS[c]["growth_days"]) < int(FarmingFishingSim.CROPS[best]["growth_days"])):
+			best = c
+	if best != "":
+		return best
+	for old: String in [usual, before]:
+		if old in can:
+			return old
+	for c2: String in can:
+		if ValleyLand.good_of(FarmingFishingSim.CROPS[c2]) == "grain":
+			return c2
 	return String(can[0]) if not can.is_empty() else ""
+
+
+## The good his master has promised a neighbour and still owes ("" none).
+func _wished(slot: int) -> String:
+	var o: Dictionary = land.slot_state(slot).get("order", {})
+	return String(o.get("good", "")) if int(o.get("taken", 0)) == 1 else ""
+
+
+func _crop(slot: int, rec: Dictionary) -> String:
+	return crop_for(land.crops_in_season(), String(rec["crop"]), String(rec.get("usual", "")), _wished(slot))
+
+
+## `c` lies in the ground: it is what grew there last, and what it stood in for (a promise) is kept in mind.
+static func sown(rec: Dictionary, c: String, wished: String) -> void:
+	var for_wish := wished != "" and ValleyLand.good_of(FarmingFishingSim.CROPS[c]) == wished
+	if not for_wish:
+		rec.erase("usual")
+	elif String(rec["crop"]) != "" and String(rec["crop"]) != c and not rec.has("usual"):
+		rec["usual"] = String(rec["crop"])
+	rec["crop"] = c
+
+
+## What stands on the strip, seen by the hand: another crop than he sowed is his master's own choice from now on.
+static func _found(rec: Dictionary, cid: String) -> void:
+	if cid != "" and cid != String(rec["crop"]):
+		rec.erase("usual")
+		rec["crop"] = cid
 
 
 func _do_task(slot: int, rec: Dictionary, h: Dictionary, t: String) -> bool:
@@ -679,18 +851,17 @@ func _do_task(slot: int, rec: Dictionary, h: Dictionary, t: String) -> bool:
 			_shed_add(rec, String(ValleyLand.cfg("pen").get("good", "meat_fish")), int(got[0]))
 			return int(got[0]) > 0
 		"harvest":
-			rec["crop"] = String(land._plot(slot).get("crop_id", rec["crop"]))
+			_found(rec, String(land._plot(slot).get("crop_id", "")))
 			var r := farm.harvest_plot(slot, ValleyLand.PLOT_ID, d)
 			if not bool(r.get("ok", false)):
 				return false
-			var m := ValleyLand.measures_of(r)
-			h["brought"] = int(h["brought"]) + int(m[1])
-			_shed_add(rec, String(m[0]), int(m[1]))
+			var n := ValleyLand.measures_cut(lr, r)
+			h["brought"] = int(h["brought"]) + n
+			_shed_add(rec, ValleyLand.good_of(r), n)
 			return true
 		"till":
 			var cid := String(land._plot(slot).get("crop_id", ""))
-			if cid != "":
-				rec["crop"] = cid
+			_found(rec, cid)
 			if land._plot(slot).is_empty():
 				farm.create_plot(slot, ValleyLand.PLOT_ID, String(ValleyLand.cfg("field").get("biome", "temperate_meadow")))
 			return bool(farm.till_plot(slot, ValleyLand.PLOT_ID, d).get("ok", false))
@@ -699,7 +870,7 @@ func _do_task(slot: int, rec: Dictionary, h: Dictionary, t: String) -> bool:
 			if not bool(farm.plant_crop(slot, ValleyLand.PLOT_ID, c, d, land.season()).get("ok", false)):
 				return false
 			h["account"] = int(h["account"]) + int((ValleyLand.cfg("field").get("seed_cp", {}) as Dictionary).get(c, 4))
-			rec["crop"] = c
+			sown(rec, c, _wished(slot))
 			return true
 		"water":
 			return bool(farm.water_plot(slot, ValleyLand.PLOT_ID).get("ok", false))
@@ -728,9 +899,9 @@ func _work_stall(slot: int, h: Dictionary) -> Array[String]:
 	_shed_add(rec, good, -n)
 	var sf := s.surfaces
 	if n < want and sf.exchange == null and sf.market_closed_reason == "" and sf.buy_price_for(slot, StringName(good)) * 11 < int(biz["unit_price_cp"]) * per * 10:
-		var more := sf.lot_within(slot, StringName(good), mini(want - n, hs.market_has(good)), int(biz["treasury_cp"]), true)
+		var more := sf.units_for(slot, &"buy", StringName(good), mini(want - n, hs.market_has(good)), int(biz["treasury_cp"]))
 		if more > 0:
-			var cost := sf.lot_cost(slot, StringName(good), more)
+			var cost := sf.trade_total(slot, &"buy", StringName(good), more)
 			biz["treasury_cp"] = int(biz["treasury_cp"]) - cost
 			sf.credit_coin(slot, cost)
 			var had := sf.goods_of(slot, StringName(good))
@@ -847,11 +1018,8 @@ func _hand_card(slot: int, key: String) -> Dictionary:
 		return {"body": "", "facts": [], "choices": []}
 	var rec := rec_of(slot)
 	var a := _args(h)
-	var hurt := int(h["hurt"]) > 0
-	var greet := "greet_hurt" if hurt else ("greet_warned" if int(h["low"]) > 0 else ("greet_due" if int(h["since"]) > 7 + int(rule("late_after_days")) else
-		("greet_high" if int(h["mood"]) >= 65 else ("greet_low" if int(h["mood"]) < 38 else "greet_mid"))))
-	var lines: Array[String] = [word(greet, a)]
-	if int(h["days"]) > 0 and not hurt and int(h["kept"]) == 0:
+	var lines: Array[String] = [greeting(h, a)]
+	if int(h["days"]) > 0 and int(h["hurt"]) == 0 and int(h["kept"]) == 0:
 		var did: Array = h.get("did", [])
 		var said: Array[String] = []
 		for t: String in did:
@@ -859,52 +1027,18 @@ func _hand_card(slot: int, key: String) -> Dictionary:
 		lines.append(word("did", {"did": ", ".join(said) if not said.is_empty() else word("did_none")}))
 	if String(h["job"]) == "land" and shed_count(rec) > 0:
 		lines.append(word("shed", {"list": shed_words(rec)}))
-	var c: Array = []
-	var add := func(id: String, text_key: String, hint_key := "", on := true, more := {}) -> void:
-		var m := a.duplicate()
-		m.merge(more, true)
-		c.append({"id": "%s:%s" % [id, key], "text": word(text_key, m), "enabled": on, "hint": word(hint_key, m) if hint_key != "" else ""})
 	if int(h["found"]) == 1:
 		lines.append(word("count_short", a))
-		add.call("pass", "pass")
-		add.call("dock", "dock", "", true, {"sum": VoiceWords.money(_dock_cp(h))})
-	if owed(h) > 0:
-		var can := land._purse(slot) >= owed(h)
-		c.append({"id": "pay:" + key, "text": word("pay", a), "enabled": can, "hint": (word("pay_hint_due" if int(h["since"]) >= 7 else "pay_hint_early")) if can else ValleyLand.line("short") % [land._purse(slot), owed(h)]})
-	if hurt:
-		if int(h["tended"]) == 0:
-			var cp := int(rule("tend_cp"))
-			add.call("tend", "tend", "tend_hint", land._purse(slot) >= cp, {"sum": VoiceWords.money(cp)})
-		if int(h["answered"]) == 0:
-			add.call("wage_on", "keep_wage")
-			add.call("wage_off", "stop_wage")
-	else:
-		if int(h["bonus"]) == 0:
-			var bc := _bonus_cp(h)
-			add.call("bonus", "bonus", "bonus_hint", land._purse(slot) >= bc, {"sum": VoiceWords.money(bc)})
-		if int(h["praise"]) == 0:
-			add.call("praise", "praise")
-		if int(h["scold"]) == 0:
-			add.call("scold", "scold")
-		if String(h["job"]) == "land":
-			if int(h["found"]) == 0 and shed_count(rec) > 0:
-				add.call("count", "count")
-			if int(h["kept"]) == 1:
-				add.call("send_out", "send_out")
-			elif int(rec["threat"]) > 0:
-				add.call("keep_in", "keep_in", "keep_in_hint")
-		elif int(h["found"]) == 0:
-			add.call("count", "count_till")
-	add.call("send_off", "send_off", "send_off_hint", land._purse(slot) >= owed(h))
+	var c := treat_rows(h, a, land._purse(slot), shed_count(rec) > 0, int(rec["threat"]))
 	return {"body": " ".join(lines), "facts": [{"k": full_name(key), "v": String(person_row(key)["kin_word"])}, {"k": word("fact_work"), "v": _state_words(h)},
 		{"k": word("fact_brought"), "v": word("brought_" + String(h["job"]), {"n": int(h["brought"])})}], "choices": c}
 
 
-func _bonus_cp(h: Dictionary) -> int:
+static func _bonus_cp(h: Dictionary) -> int:
 	return maxi(1, int(round(float(h["wage"]) * float(rule("bonus_share")))))
 
 
-func _dock_cp(h: Dictionary) -> int:
+static func _dock_cp(h: Dictionary) -> int:
 	return mini(owed(h), int(h["taken"]) * (int(rule("steal_coin")) if String(h["job"]) == "stall" else int(rule("dock_measure_cp"))))
 
 
@@ -920,91 +1054,17 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 	var h := hand(slot, key)
 	if h.is_empty():
 		return {"ok": false, "line": ""}
-	var a := _args(h)
-	var is_hurt := int(h["hurt"]) > 0
-	match parts[0]:
-		"pay":
-			var cp := owed(h)
-			if cp <= 0 or not land._pay(slot, cp):
-				return {"ok": false, "line": ValleyLand.line("short") % [land._purse(slot), cp]}
-			var late := int(h["since"]) > 7 + int(rule("late_after_days"))
-			if int(h["since"]) >= 7:
-				_mood(h, 2 if late else 6)
-				_regard(slot, key, "paid")
-			h["since"] = 0
-			h["account"] = 0
-			h["brought"] = 0
-			return {"ok": true, "paid": cp, "line": word("paid", a)}
-		"bonus":
-			var bc := _bonus_cp(h)
-			if int(h["bonus"]) > 0 or is_hurt or not land._pay(slot, bc):
-				return {"ok": false, "line": ValleyLand.line("short") % [land._purse(slot), bc]}
-			h["bonus"] = 7
-			_mood(h, int(rule("bonus_mood")))
-			_regard(slot, key, "bonus")
-			return {"ok": true, "paid": bc, "line": word("bonus_done", a)}
-		"praise":
-			if int(h["praise"]) > 0:
-				return {"ok": false, "line": ""}
-			h["praise"] = int(rule("praise_every_days"))
-			_mood(h, int(rule("praise_mood")))
-			return {"ok": true, "line": word("praise_done", a)}
-		"scold":
-			if int(h["scold"]) > 0:
-				return {"ok": false, "line": ""}
-			h["scold"] = int(rule("scold_days"))
-			_mood(h, int(rule("scold_mood")))
-			return {"ok": true, "line": word("scold_done", a)}
-		"keep_in", "send_out":
-			var kept := 1 if parts[0] == "keep_in" else 0
-			if int(h["kept"]) == kept:
-				return {"ok": false, "line": ""}
-			h["kept"] = kept
-			if kept == 1:
-				_mood(h, int(rule("kept_in_mood")))
-			return {"ok": true, "line": word(parts[0] + "_done", a)}
-		"tend":
-			if not is_hurt or int(h["tended"]) == 1 or not land._pay(slot, int(rule("tend_cp"))):
-				return {"ok": false, "line": ValleyLand.line("short") % [land._purse(slot), int(rule("tend_cp"))]}
-			h["tended"] = 1
-			h["hurt"] = maxi(1, int(h["hurt"]) / 2)
-			_mood(h, int(rule("tended_mood")))
-			_regard(slot, key, "tended")
-			return {"ok": true, "line": word("tend_done", a)}
-		"wage_on", "wage_off":
-			if not is_hurt or int(h["answered"]) > 0:
-				return {"ok": false, "line": ""}
-			h["stopped"] = 1 if parts[0] == "wage_off" else 0
-			h["answered"] = 1
-			_mood(h, int(rule("wage_stopped_mood" if parts[0] == "wage_off" else "wage_kept_mood")))
-			if parts[0] == "wage_off":
-				_regard(slot, key, "stopped")
-			return {"ok": true, "line": word("stop_wage_done" if parts[0] == "wage_off" else "keep_wage_done", a)}
-		"count":
-			land.pass_time(int(rule("count_min")))
-			if int(h["taken"]) == 0:
-				return {"ok": true, "short": 0, "line": word("count_ok", a)}
-			h["found"] = 1
-			return {"ok": true, "short": int(h["taken"]), "line": word("count_short", a)}
-		"pass", "dock":
-			if int(h["found"]) == 0:
-				return {"ok": false, "line": ""}
-			if parts[0] == "dock":
-				h["account"] = int(h["account"]) - _dock_cp(h)
-				_regard(slot, key, "docked")
-			_mood(h, int(rule("pass_mood" if parts[0] == "pass" else "dock_mood")))
-			_forgive(h)
-			return {"ok": true, "line": word(parts[0] + "_done", a)}
-		"send_off":
-			if not land._pay(slot, owed(h)):
-				return {"ok": false, "line": ValleyLand.line("short") % [land._purse(slot), owed(h)]}
-			_regard(slot, key, "sent_off")
-			_gone(slot, h)
-			return {"ok": true, "gone": true, "line": word("send_off_done", a)}
-	return {"ok": false, "line": ""}
+	if parts[0] == "count":
+		land.pass_time(int(rule("count_min")))
+	var out := treat(h, parts[0], _args(h), land._purse(slot), func(cp: int) -> bool: return land._pay(slot, cp))
+	if String(out.get("regard", "")) != "":
+		_regard(slot, key, String(out["regard"]))
+	if bool(out.get("gone", false)):
+		_gone(slot, h)
+	return out
 
 
-func _forgive(h: Dictionary) -> void:
+static func _forgive(h: Dictionary) -> void:
 	h["found"] = 0
 	h["taken"] = 0
 	h["told"] = 0

@@ -33,8 +33,8 @@ class Before:
 	func _ask(slot: int, good: StringName, now_bp: int, _after_bp: int, relief_bp: int) -> int:
 		return _perk_price(slot, good, now_bp, relief_bp)
 
-	func _bid(slot: int, good: StringName, now_bp: int, _after_bp: int, relief_bp: int) -> int:
-		return super._bid(slot, good, now_bp, now_bp, relief_bp)
+	func _bid(slot: int, good: StringName, now_bp: int, _after_bp: int, relief_bp: int, deal_bp := BP) -> int:
+		return super._bid(slot, good, now_bp, now_bp, relief_bp, deal_bp)
 
 
 ## One stall: a purse, the good's glut, the surfaces that price it.
@@ -51,17 +51,17 @@ class Stall:
 		sf = p_sf
 		m = p_m
 		g = p_g
-		sf.path_rule = _path
+		sf.unit_mult = _unit
 
-	func _path(_good: StringName, qty: int, buying: bool) -> PackedInt32Array:
-		return ValleyLand.path_of(m, g, base, glut, qty, buying, 4.0)
+	func _unit(op: StringName, _good: StringName, _market: StringName, _bp: int, k: int) -> int:
+		return ValleyLand.glutted_bp(base, ValleyLand._glut_after(m, g, glut, k, op == &"buy"), 4.0)
 
 	var told: Array[String] = []
 
 	func trade(qty: int, buying: bool) -> void:
 		var before := purse
 		var from := glut
-		purse += -sf.lot_cost(0, StringName(g), qty) if buying else sf.lot_payout(0, StringName(g), qty)
+		purse += -sf.trade_total(0, &"buy", StringName(g), qty) if buying else sf.trade_total(0, &"sell", StringName(g), qty)
 		glut = ValleyLand._glut_after(m, g, glut, qty, buying)
 		if told.size() < 12:
 			told.append("%d@%d" % [purse - before, from])
@@ -188,7 +188,7 @@ func _run() -> void:
 			var sell2 := sf.sell_price_for(0, gs)
 			if buy1 > buy0 or sell1 < sell0 or sell2 < sell0 or (glut == 0 and (buy1 >= buy0 or sell2 <= sell0)):
 				dull.append("%s at %d: buys %d/%d, sells %d/%d/%d" % [gs, glut, buy1, buy0, sell1, sell2, sell0])
-			var c5 := sf.lot_cost(0, gs, 5)
+			var c5 := sf.trade_total(0, &"buy", gs, 5)
 			st.purse = 0
 			for _i in 5:
 				st.trade(1, true)

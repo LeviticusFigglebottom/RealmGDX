@@ -481,12 +481,38 @@ func _the_roads() -> void:
 			"the fare is paid, the crossing is shorter than the road and meets nothing", "fare %d purse %d->%d, %d min vs road %.1f h" % [int(ft.get("fare_cp", 0)), pf, s.purse.coin(slot), int(s.chronicle.call(&"get_tick")) - tk0, float(road_plan.get("travel_hours", 0.0))])
 		rt.close_card()
 		await _frames(2)
+		# The boat back is asked for in the far town itself, by day.
+		var tl := ValleyLife.of(v).provider("townlife") as TownLife
+		var boat := TownDuties.at(tl, v, lake_sid, "ferry")
+		if bool(boat.get("ok", false)):
+			var ba: Vector3 = boat["pos"]
+			await _stand(v, ba + Vector3(0.0, 0.0, 1.0), ba)
+			await _press_action(&"interact")
+			var bids := _card_ids(v)
+			_click(v, "service:ferry")
+			await _frames(3)
+			var offered := _card_text(v)
+			var pb := s.purse.coin(slot)
+			_click(v, "ferry_cross")
+			for _i in 1800:
+				await _frames(1)
+				if s.active_settlement_id == home_sid and not v.world.is_held(v.player_actor):
+					break
+			_gate("T6", "service:ferry" in bids and offered.contains(s.settlement_name(home_sid)) and s.active_settlement_id == home_sid and s.purse.coin(slot) < pb,
+				"the boat back is asked for at %s in the far town, and brings him home for the fare" % String(boat["name"]), "%s | purse %d -> %d, now %s" % [str(bids), pb, s.purse.coin(slot), s.settlement_name(s.active_settlement_id)])
+		else:
+			_gate("T6", false, "somebody in the far town knows of the boat back", str(boat))
+		rt.close_card()
+		await _frames(2)
 		# Into the evening: road trips run the hours on until the ferryman has tied up.
 		var legs6 := 0
 		while (bool(rt.ferry_status(slot).get("open", true)) or s.active_settlement_id != home_sid) and legs6 < 10:
 			var tgt6 := home_idx if s.active_settlement_id != home_sid else town_idx
-			await _trip_via_waystone(v, tgt6)
+			var r6 := await _trip_via_waystone(v, tgt6)
+			var at6 := v.player_actor.global_position
 			await _settle_road(v, rt, slot)
+			print("    evening leg %d: to %d, now settlement %s, scene's place %d, at (%.0f, %.0f) then (%.0f, %.0f) %s" % [legs6 + 1, tgt6, s.settlement_name(s.active_settlement_id),
+				int(v.get(&"_hamlet_idx")), at6.x, at6.z, v.player_actor.global_position.x, v.player_actor.global_position.z, str(r6.get("error", ""))])
 			legs6 += 1
 		tp6 = rt.ensure_places()
 		var fu2: Variant = tp6.use_point("ferry_landing")
@@ -495,6 +521,9 @@ func _the_roads() -> void:
 			await _press_action(&"interact")
 			var b := _card_button(v, "ferry_cross")
 			var hr := posmod(int(s.chronicle.call(&"get_tick")), 1440) / 60
+			# Home by his own feet, not by a trip: the crossing leads to the far shore all the same.
+			_gate("T6", s.active_settlement_id == home_sid and String(rt.ferry_status(slot).get("dest", "")) == s.settlement_name(lake_sid),
+				"from the home jetty the ferry goes to the lake, however he came home", "%s, scene's place %d" % [str(rt.ferry_status(slot).get("dest", "")), int(v.get(&"_hamlet_idx"))])
 			_gate("T6", b != null and b.disabled and _card_text(v).contains("night"), "at night (%02d:00) the ferry is tied up: the crossing is refused on its card" % hr, _card_text(v).replace("\n", " | ").left(200))
 			rt.close_card()
 			await _frames(2)
@@ -625,6 +654,8 @@ func _the_bank() -> void:
 				break
 		print("    %d nights at the inn: sim_day %d, loans %s" % [nights, s.hub_m8.civic.sim_day, str(rt.bank_state(slot).get("loans", []))])
 		rt.tick()
+		# A lapsed loan sends the counting house's collector first (test_w_collector_live); told no, it goes on the name.
+		rt.answer_collector(slot, "refuse")
 		var st2 := rt.bank_state(slot)
 		var fines1 := s.surfaces.player_state(slot).get("fines", []) as Array
 		var dfine := false

@@ -267,8 +267,11 @@ func _run() -> void:
 		_sf().credit_coin(slot, price - p.purse() + 40)
 		p.v.session.purse.reconcile(slot)
 	await _door(hs)
+	print("  at the door: prompt '%s', card %s" % [p.v.interact_prompt(), LJ.card_ids(p.v)])
 	LJ.press_card(p.v, "home_buy")
 	await p.frames(3)
+	if homes.owner_of(bid) != slot:
+		print("  not bought: standing %d of %d; asked again: %s" % [homes.standing_of(slot), homes.min_standing_of(bid), homes.buy(slot, bid)])
 	_gate("J5", homes.owner_of(bid) == slot, "a house is bought at its door", "bid %d purse %d" % [bid, p.purse()])
 	var cid := String(homes.deeds_book().properties[bid]["storage_chest_id"])
 

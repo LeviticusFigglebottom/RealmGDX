@@ -3173,7 +3173,6 @@
     "screen.warden.trap_disarmed": "✓ Disarmed",
     "screen.warden.trap_meta": "{trap} · catches freed {done} of {req} · {difficulty} to disarm · it has fired {fired} times",
     "screen.warden.trap_state": "▲ {state}",
-    "screen.words.money": "coin",
     "screen.words.more_below": "More below",
     "settings.access_bark_captions": "Ambient Bark Captions",
     "settings.access_colour_blind": "Colour-Blind Cues & Badges",
