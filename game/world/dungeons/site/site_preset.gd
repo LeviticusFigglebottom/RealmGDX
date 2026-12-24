@@ -422,6 +422,7 @@ static func puzzles(p: Dictionary, RU: Dictionary, TH: Dictionary) -> Array:
 		var g := {params = (z.params as Dictionary).duplicate(true), v = (z.start as Array).duplicate(), goal = {authored = true}, clues = clues, text_args = {}}
 		var pz := SitePuzzles.build(p, rid, String(z.family), "pz%d" % i, SiteRng.new(int(p.get("seed", 1)), SitePuzzles.K_PUZZLES).fork(1000 + i), RU, TH, opens_of, g)
 		pz["authored"] = String(z.id)
+		pz["hands"] = z.get("hands", {})           # its own things and words, worked by hand (SitePuzzleStage)
 		pz.text = {name = "preset.%s.%s.name" % [String(D.id), String(z.id)], intro = "preset.%s.%s.intro" % [String(D.id), String(z.id)],
 			solved = "preset.%s.%s.solved" % [String(D.id), String(z.id)], args = {}}
 		out.append(pz)

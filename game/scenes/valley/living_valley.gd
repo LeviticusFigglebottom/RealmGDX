@@ -2886,7 +2886,8 @@ func site_dungeon_interact() -> bool:
 	if String(u.id).begins_with("reward:") and (bool(res.get("ok", false)) or valley_gear.has_found("find.%s" % chest)):
 		valley_gear.open_find(chest, int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
-	if hud != null:
+	var by_hand: bool = String(u.id).begins_with("h|") and bool(res.get("ok", false)) and String(res.get("text", "")) == ""
+	if hud != null and not by_hand:                    # a thing worked by hand shows it itself: nothing to say, nothing said
 		hud.show_toast(_site_use_line(res))
 	return true
 
@@ -2925,6 +2926,10 @@ func _site_level_visited() -> void:
 	site_dungeon_room_tick(1.0)
 
 
+static func _full_stop(line: String) -> String:
+	return line if line == "" or line.right(1) in [".", "!", "?", ":"] else line + "."
+
+
 ## Names the room the player has walked into (SiteDungeonModel.room_banner), at most four times a second.
 func site_dungeon_room_tick(dt: float) -> String:
 	_site_room_t += dt
@@ -2947,9 +2952,9 @@ func site_dungeon_room_tick(dt: float) -> String:
 			if String(b.get("kind_label", "")) != "" and int(b.get("level", -1)) == 0:
 				line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."   # cloud DB: the kind and its size, once, at the way in
 		if String(b.get("after_line", "")) != "":
-			line += " " + String(b.after_line)   # cloud DB life after: what the place has become since
+			line = _full_stop(line) + " " + String(b.after_line)   # cloud DB life after: what the place has become since
 		if String(b.get("moment_line", "")) != "":
-			line += " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
+			line = _full_stop(line) + " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
 		hud.show_toast(line)
 	return rid
 
@@ -5037,6 +5042,11 @@ func _set_staff_rig_charge(amount: float) -> void:
 func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 	if combat_encounters != null and is_instance_valid(combat_encounters):
 		combat_encounters.register_projectile_hit(hit_info)
+	var below := site_dungeon_slot_here() if _in_dungeon else -1
+	var works := world.site_dungeons.puzzle_stage(below) if below >= 0 else null
+	if works != null and hit_info.get("position", null) is Vector3:
+		var el := String(hit_info.get("element", "")) if String(hit_info.get("variant", "")) == "spell_bolt" else ""
+		works.struck_at(hit_info["position"] as Vector3, local_slot, "fire" if el == "fire" or String(hit_info.get("variant", "")) == "fire_arrow" else ("water" if el == "water" or el == "frost" else ""))   # an arrow rings a bell
 
 
 func _tick_live_combat(dt: float) -> void:

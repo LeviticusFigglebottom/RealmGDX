@@ -230,8 +230,7 @@
  ],
  "puzzles": [
   {
-   "id": "roll",
-   "room": "court",
+   "id": "roll", "hands": {"things": ["Aldric", "Berta", "Corvin", "Dessa", "Emmon"], "prompts": {"bell": "Ring the bell of {what}"}, "told": {"tone": "{what} is called. {of} names are told in their order."}}, "room": "court",
    "family": "bell_chime",
    "params": {"pitch": [0, 1, 2, 3, 4], "melody": [3, 0, 2, 4, 1]},
    "start": [0],
@@ -247,8 +246,7 @@
    ]
   },
   {
-   "id": "oath",
-   "room": "effigies",
+   "id": "oath", "hands": {"shape": "figure", "things": ["first", "second", "third", "fourth"], "prompts": {"ring": "Turn the hand of the {what} figure"}}, "room": "effigies",
    "family": "star_dials",
    "params": {"positions": 4, "links": [1, -1, 3, -1]},
    "start": [3, 2, 3, 1],

@@ -128,8 +128,7 @@
  ],
  "puzzles": [
   {
-   "id": "pegs",
-   "room": "pegs",
+   "id": "pegs", "hands": {"shape": "peg", "places": ["the steaming kettle", "the sack of flour", "the black ribbon", "the bell"], "prompts": {"niche": "Take down {who}", "niche.held": "Hang {who} under {what}"}}, "room": "pegs",
    "family": "ancestor_bones",
    "params": {
     "names": ["Hob's kettle", "the miller's coat", "the widow's ring", "the priest's lantern"],
@@ -149,8 +148,7 @@
    ]
   },
   {
-   "id": "toast",
-   "room": "seats",
+   "id": "toast", "hands": {"shape": "chair", "things": ["the oak", "the hare", "the moon", "the fish"], "prompts": {"bell": "Sit in the chair of {what}"}, "told": {"tone": "A glass rings for {what}. {of} of the toast is drunk."}}, "room": "seats",
    "family": "bell_chime",
    "params": {"pitch": [0, 1, 2, 3], "melody": [2, 0, 3, 1]},
    "start": [0],

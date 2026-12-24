@@ -3045,6 +3045,11 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.puzzle_hands",
+   "match": "themes/*/dungeons/puzzle_hands.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.boss_text",
    "match": "themes/*/dungeons/boss_text.json",
    "collections": []
