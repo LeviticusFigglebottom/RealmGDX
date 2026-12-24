@@ -1,4 +1,4 @@
-# Result 1224_180637_dungeons (part, 11 to come, 18:22 UTC, by GT8)
+# Result 1224_180637_dungeons (part, 8 to come, 18:25 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@162dd335; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,8 +7,11 @@
 | byhand_drowned_choir | 0 | 251 | 0 | 0 |
 | byhand_house_that_counts | 0 | 152 | 0 | 0 |
 | byhand_last_shift | 0 | 187 | 0 | 0 |
+| byhand_tower_downward | 0 | 205 | 0 | 0 |
+| byhand_widows_light | 0 | 195 | 0 | 0 |
 | lambda_lint | 0 | 8 | 0 | 0 |
 | op_lint | 0 | 103 | 0 | 0 |
+| test_db_loot_reach | 0 | 201 | 0 | 1 |
 
 **byhand_borrowed_supper** (rc=0, 141 s)
 ```
@@ -42,6 +45,22 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 SUMMARY: 19/19 PASS, 0 FAIL
 ```
 
+**byhand_tower_downward** (rc=0, 205 s)
+```
+PASS lines: 19
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 19/19 PASS, 0 FAIL
+```
+
+**byhand_widows_light** (rc=0, 195 s)
+```
+PASS lines: 21
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 21/21 PASS, 0 FAIL
+```
+
 **lambda_lint** (rc=0, 8 s)
 ```
 6 passed in 3.46s
@@ -50,6 +69,11 @@ SUMMARY: 19/19 PASS, 0 FAIL
 **op_lint** (rc=0, 103 s)
 ```
 78 passed in 17.52s
+```
+
+**test_db_loot_reach** (rc=0, 201 s)
+```
+SUMMARY: 8/8 PASS, 0 FAIL
 ```
 
 The parts by hand have REALM_PZ_QUICK=1 beside REALM_PZ_ONLY: the named place is played whole, only the building of the twelve valleys is left out.
