@@ -346,6 +346,22 @@ static func _wet(design: RegionDesign, p: Vector2, m: float) -> bool:
 	return design._query_river_info(p.x, p.y).x < m or design.water_at(p.x, p.y) > RegionDesign.NO_WATER
 
 
+static func _by_river(design: RegionDesign, p: Vector2) -> bool:
+	return design._query_river_info(p.x, p.y).x < 20.0
+
+
+## Water a wall ends at: the river's, a lake's or a great water's. A pool or a mire is no end of a wall, it is built through it.
+static func _open_water(design: RegionDesign, p: Vector2, m: float) -> bool:
+	if design._query_river_info(p.x, p.y).x < m:
+		return true
+	if design.water_at(p.x, p.y) <= RegionDesign.NO_WATER:
+		return false
+	for l in range(0, design._lakes.size(), RegionDesign.LAKE_N):
+		if p.distance_to(Vector2(design._lakes[l], design._lakes[l + 1])) < design._lakes[l + 2] * 1.3:
+			return true
+	return false
+
+
 static func outline(g: Ground, style: Dictionary, area: float, first: Vector2, s: int, ent: int) -> void:
 	var design := g.cx.design
 	var gy := float(g.cx.hm["ground_y"])
@@ -1297,6 +1313,15 @@ static func build_wall(b: Build, walls: Dictionary, tr: Dictionary, ms: Array, s
 	for rc: Rect2 in b.grounds:
 		for v2: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y)]:
 			pts.append(v2)
+	# A street of its own that ends before a house has no way out: a gate there stood in the wall with nothing behind it.
+	var first_ring := hull(g, pts, float(wr.get("margin_m", 7.0)))
+	ms = ms.filter(func(m: Dictionary) -> bool:
+		if bool(m["real"]):
+			return true
+		var way: PackedVector2Array = m["points"]
+		var end := way[way.size() - 1]
+		var out_at := _crossing(first_ring, PackedVector2Array([end, end + (m["dir"] as Vector2) * 60.0]))
+		return out_at.is_empty() or not b.house_on(end, out_at[0], float(m["half_width"])))
 	# The wall stands off every house: where a gate's straight wings would cut one, the whole ring steps out.
 	var poly := PackedVector2Array()
 	# First on the town's side of the roads that pass (keep_side); if no such ring clears the houses, the plain one.
@@ -1664,13 +1689,17 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 					var over := _crossing(PackedVector2Array(corners.map(func(co: Array) -> Vector2: return co[0])), sp)
 					if not over.is_empty():
 						sp = SettlementPlanner._cut(sp, maxf(Build._along(sp, over[0]) - 5.0, 8.0))
+					var straight := sp0[sp0.size() - 1]
 					var inner := (gt3["pos"] as Vector2) - (gt3["dir"] as Vector2) * 8.0
 					sp = SettlementPlanner._cut(sp, maxf(minf(SettlementPlanner.poly_len(sp), Build._along(sp, inner) - 5.0), 8.0))      # and turns there, not back
-					if b.house_on(sp[sp.size() - 1], inner, float(st["half_width"])) or b.house_on(inner, gt3["pos"], float(st["half_width"])):
+					if not b.house_on(sp[sp.size() - 1], inner, float(st["half_width"])) and not b.house_on(inner, gt3["pos"], float(st["half_width"])):
+						sp.append(inner)
+					elif straight.distance_to(gt3["pos"]) > 0.5 and straight.distance_to(g.c) < (gt3["pos"] as Vector2).distance_to(g.c) and not b.house_on(straight, gt3["pos"], float(st["half_width"])):
+						sp = sp0.duplicate()                 # not squarely, but it gets there: as it was going, by the houses that stand along it
+					else:
 						st["points"] = sp
 						st["whole"] = true
 						continue
-					sp.append(inner)
 				sp.append((gt3["pos"] as Vector2) + (gt3["dir"] as Vector2) * 4.0)
 				st["points"] = sp
 			st["whole"] = true
@@ -1702,15 +1731,15 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 			# At the water the wall runs on to the bank and ends in a tower: a run half in the water is cut to its dry part.
 			var e0 := mid - t * sl * 0.5
 			var e1 := mid + t * sl * 0.5
-			var w0 := _wet(cx.design, e0, 2.5)
-			var w1 := _wet(cx.design, e1, 2.5)
+			var w0 := _open_water(cx.design, e0, 2.5)
+			var w1 := _open_water(cx.design, e1, 2.5)
 			if w0 and w1:
 				continue
 			if w0 or w1:
 				var dry := e1 if w0 else e0
 				var far := e0 if w0 else e1
 				var at := 0.0
-				while at < sl and not _wet(cx.design, dry.lerp(far, at / sl), 2.5):
+				while at < sl and not _open_water(cx.design, dry.lerp(far, at / sl), 2.5):
 					at += 0.5
 				at = maxf(at - 0.5, 0.0)
 				bank.append(dry.lerp(far, at / sl))
@@ -1722,7 +1751,7 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 	var ys: Array = []
 	var beds := {}
 	for pp: Dictionary in plan_p:
-		var yv: Variant = cx.level(Rect2((pp["pos"] as Vector2) - Vector2(2, 2), Vector2(4, 4)), 30.0)
+		var yv: Variant = maxf(float(cx.level(Rect2((pp["pos"] as Vector2) - Vector2(2, 2), Vector2(4, 4)), 30.0)), cx.design.water_at((pp["pos"] as Vector2).x, (pp["pos"] as Vector2).y) + 0.25)      # through a pool, on a bank over it
 		if bool(pp["gate"]):
 			# A gate's floor lies on its road's bed: lower, and the road's verge would grow through it.
 			var bed := PackedFloat64Array()
@@ -1730,7 +1759,10 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 			cx.design._road((pp["pos"] as Vector2).x, (pp["pos"] as Vector2).y, bed)
 			if bed[RegionDesign.O_ROAD] < 1.0:
 				yv = bed[RegionDesign.O_BED]
-				beds[ys.size()] = snappedf(cx.design.graded_bed(pp["pos"]), 0.25)      # what lies on the road there; RegionSites._gate_ways lays the way through to it
+				# (by the river the road outside keeps its own bed: the floor is level with the first strides of that)
+				var on_bed: Vector2 = (pp["pos"] as Vector2) + ((pp["dir"] as Vector2) * 2.0 if _by_river(cx.design, pp["pos"]) else Vector2.ZERO)
+				var laid := cx.design.graded_bed(on_bed)
+				beds[ys.size()] = snappedf(laid if is_finite(laid) else cx.design.graded_bed(pp["pos"]), 0.25)      # what lies on the road there; RegionSites._gate_ways lays the way through to it
 			else:
 				beds[ys.size()] = snappedf(SettlementPlanner._street_y(cx, {"real": false}, pp["pos"]), 0.25)
 		ys.append(float(yv))
@@ -1751,8 +1783,11 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 			var over := absf(float(beds[ga]) - float(beds[gb])) - span
 			if over > 0.0:
 				var half := ceilf(over * 2.0) * 0.25 * signf(float(beds[gb]) - float(beds[ga]))
-				beds[ga] = float(beds[ga]) + half
-				beds[gb] = float(beds[gb]) - half
+				# (a road on the river's bank keeps its bed, RegionDesign.give_ground: a gate on one cannot give, the other gives for both)
+				var fa := _by_river(cx.design, plan_p[ga]["pos"])
+				var fb := _by_river(cx.design, plan_p[gb]["pos"])
+				beds[ga] = float(beds[ga]) + (half if fa == fb else 0.0 if fa else half * 2.0)
+				beds[gb] = float(beds[gb]) - (half if fa == fb else 0.0 if fb else half * 2.0)
 	for q8: int in beds:
 		ys[q8] = beds[q8]
 	for _ease in ys.size():
@@ -2217,7 +2252,7 @@ class Build:
 		var rc := Rect2(p - aabb, aabb * 2.0)
 		if at_y == null:
 			for q: Vector2 in ([p] if gate or side == "corner" else [p - t * h.x * 0.9, p, p + t * h.x * 0.9]):
-				if SettlementCity._wet(cx.design, q, 2.5):
+				if SettlementCity._open_water(cx.design, q, 2.5):
 					cx.miss("wall_wet")
 					return false
 			if not gate:
