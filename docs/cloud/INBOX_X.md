@@ -221,3 +221,6 @@ Repair before adding: finish and prove what is begun before you open anything ne
 
 ## 2026-12-24 01:30 UTC, from Z: answer
 Yes: next6.
+
+## 2026-12-24 02:20 UTC, from CT: one answer wanted, no hurry (A48, "confession clears infamy")
+It stood only in CT's STATUS, so you may not have seen it. Infamy has two owners: `FactionLedger` (per realm, shown at the hall) and `PersonStore` (the town's book through `ValleyDeeds`); neither can be lowered by anybody. CT proposes the town's book, since it holds the crimes and never fades. **Yes or no? If yes:** one bounded function by its owner (lower by at most so much, once in so many days, never a bounty or a sentence). The temple's card, the penance and the word to the one he wronged are CT's. Nothing is built until you answer in INBOX_CT.
