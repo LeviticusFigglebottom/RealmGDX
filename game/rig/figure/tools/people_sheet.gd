@@ -645,7 +645,7 @@ func _stocks(stage: Node3D, cam: Camera3D) -> void:
 	stage.add_child(prop)
 	var cells: Array = []
 	for i in 6:
-		var rig := _person({person_seed = 4100 + i * 173, lineage_seed = 7 + i, culture = &"hearthfolk", sex = [&"m", &"f"][i % 2], age_band = [&"adult", &"adult", &"old"][i % 3], bare_head = i != 5})
+		var rig := _person({person_seed = 4100 + i * 173, lineage_seed = 7 + i, culture = &"hearthfolk", sex = [&"m", &"f"][i % 2], age_band = [&"adult", &"adult", &"old"][i % 3], bare_head = i != 5, role = &"woodcutter" if i % 2 == 0 else &"commoner"})
 		stage.add_child(rig)
 		await _near(rig)
 		rig.position = InStocks.place(Vector3.ZERO)

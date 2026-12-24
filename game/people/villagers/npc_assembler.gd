@@ -250,6 +250,7 @@ static func look_for(person: Dictionary, ctx: Dictionary = {}) -> NpcLook:
 		if String(own.get("hair_style", look.face.get(&"hair_style", ""))) in ["tied", "braid", "bun", "long", "braids", "wild"]:
 			own["hair_style"] = "topknot"              # pinned up: no tail through the board of the stocks
 		look.face[&"sculpt"] = own
+		look.accessories.merge({&"back": &"", &"held": &"", &"belt_items": []}, true)      # and the watch took what they carried
 
 	# 7. Store clean introspection/posture metadata in recipe.
 	look.recipe = {

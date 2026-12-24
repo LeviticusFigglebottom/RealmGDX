@@ -782,7 +782,7 @@ func _bench_spec(slot: int) -> Dictionary:
 	else:
 		var why := closed_why()
 		var dk := docket(sid)
-		a["waiting"] = dk.size()
+		a["waiting"] = word("waiting_one" if dk.size() == 1 else ("waiting_none" if dk.is_empty() else "waiting_many"), {"n": dk.size()})
 		a["judged"] = heard_this_week(sid)
 		body = word("bench_body_judge", a)
 		if day != null and day.step() != "":

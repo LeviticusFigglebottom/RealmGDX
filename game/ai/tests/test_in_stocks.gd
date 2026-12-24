@@ -60,17 +60,28 @@ func _run() -> void:
 	_check(worst.elbow_low[0] < 0.0, "no elbow in the planks", str(worst.elbow_low))
 	var hats := 0
 	var bare := 0
+	var carry := 0
+	var kept := 0
 	for i in 40:
 		hats += int(_hat(_look(i, &"hearthfolk", false)) != "")
 		bare += int(_hat(_look(i, &"hearthfolk", true)) != "")
+	for i in 40:
+		carry += int(_carries(_look(i, &"hearthfolk", false, &"woodcutter")))
+		kept += int(_carries(_look(i, &"hearthfolk", true, &"woodcutter")))
+	_check(carry > 20 and kept == 0, "a woodcutter's axe is not on his back there", "%d of 40 carry something, %d in the stocks" % [carry, kept])
 	_check(hats > 5 and bare == 0, "their hats are off", "%d of 40 wear one, %d in the stocks" % [hats, bare])
 	print("IN_STOCKS_SUMMARY: passed=%d failed=%d" % [_n - _bad, _bad])
 	quit(_bad)
 
 
-func _look(i: int, folk: StringName, bare_head: bool) -> NpcLook:
-	return NpcAssembler.look_for({person_seed = 4100 + i * 173, lineage_seed = 7 + i, culture = folk, role = &"commoner", wealth = [&"common", &"poor", &"wealthy"][i % 3],
+func _look(i: int, folk: StringName, bare_head: bool, role := &"commoner") -> NpcLook:
+	return NpcAssembler.look_for({person_seed = 4100 + i * 173, lineage_seed = 7 + i, culture = folk, role = role, wealth = [&"common", &"poor", &"wealthy"][i % 3],
 		sex = [&"m", &"f"][i % 2], age_band = [&"adult", &"young", &"adult", &"old"][i % 4], bare_head = bare_head}, {culture = folk, wealth = &"common", variety = 1.0, gore = "off"})
+
+
+func _carries(look: NpcLook) -> bool:
+	var s := FigureSpec.from_desc(NpcAssembler.build_rig_desc(look), FigureOps.new())
+	return String(s.back) != "" or not (s.belt_items as Array).is_empty() or String(look.acc(&"held", &"")) != ""
 
 
 func _hat(look: NpcLook) -> String:
