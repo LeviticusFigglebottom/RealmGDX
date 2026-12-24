@@ -1,4 +1,4 @@
-# Result 1224_214914_chart-survey_gt8 (part, 2 to come, 22:59 UTC, by GT8)
+# Result 1224_214914_chart-survey_gt8 (part, 1 to come, 22:59 UTC, by GT8)
 - branch: claude/prod-ui-chart-survey@5469db97; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,7 @@
 | test_playable_wave4_wiring | PASS | 0 | 117 | 0 | 4 |
 | test_player_words | **FAIL** | 1 | 104 | 0 | 1 |
 | test_text_fit_largest | PASS | 0 | 51 | 0 | 0 |
+| test_ui_safe_zone | PASS | 0 | 55 | 0 | 0 |
 | test_whole_notices | **FAIL** | 1 | 40 | 0 | 0 |
 
 **test_compass_goal** (rc=0, 105 s)
@@ -49,6 +50,11 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
 TEXT_FIT_LARGEST_SUMMARY: passed=33 failed=0 cut=0
 ```
 
+**test_ui_safe_zone** (rc=0, 55 s)
+```
+SUMMARY 382/382
+```
+
 **test_whole_notices** (rc=1, 40 s)
 ```
 CHECK FAIL WN1 1.0: every word of a long notice [3, 3]
@@ -70,4 +76,6 @@ TEST whole_notices FAIL (10 checks, 1 failed)
 |---|---|
 | test_map_truth | not run: green on 5469db97, the same commit |
 | test_player_screens | not run: green on 5469db97, the same commit |
+
+**test_player_words PW3** (20 pages, 81 words) is the known one of the controls page. **test_whole_notices WN1** at text size 1.0 is red at GT3 and GT10 too, on this same commit; at 1.5 the same row is green.
 
