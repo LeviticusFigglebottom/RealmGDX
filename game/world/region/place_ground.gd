@@ -532,6 +532,8 @@ func _look(kind: String, row: Dictionary, at: Vector2, yaw_in: float, extra: Dic
 		return _record(kind, row, at, deck, yaw_in, lh, PackedFloat64Array(), x)
 	if maxf(absf(c.x), absf(c.y)) < RegionDesign.HALF_B + 24.0 + reach or not design.playable().grow(-float(cl["edge_m"]) - reach).has_point(c):
 		return _no(g + ":edge")
+	if row.has("lands") and not (row["lands"] as Array).has(design.biome_at(c.x, c.y)):      # not over the border of its lands either
+		return _no(g + ":land")
 	for hm: Dictionary in design.hamlets:
 		if (hm["pos"] as Vector2).distance_to(c) < float(hm["radius_m"]) + float(cl["town_m"]) + reach:
 			return _no(g + ":town")
