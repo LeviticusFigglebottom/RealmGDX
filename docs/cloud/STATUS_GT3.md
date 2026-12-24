@@ -2,16 +2,17 @@
 
 ## HANDOFF 23 Dec
 
-(state of 20:06 UTC, renewed by a script every quarter of an hour)
+(state of 00:22 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
 **Branches of mine:** only `claude/cloud-gt3-runner`: the scripts I run with and the queue as it stood (README there; works as it is, no game code, nothing to merge). `claude/cloud-gt3-peoples` is an older session's.
 
-**Next three steps, in this order**
-1. (done, 19:33 UTC: `1223_181003_nature_b`, claude/prod-nature-join 48a763c1, nine of nine green; it gated the next join of the ground.)
-2. `1223_155637_one-playtest3_b`: rows test_sk_might to test_wild_scenic of the core list on the FROZEN claude/pc-playtest3 5ab9c11b (GT7 1 to 228, GT4, GT6, GT8, GT5 the rest). Greens on b39e1a4d and c6f5dee3 are not repeated.
-3. Then, newest commit first: motion-swim 78f6c796, creatures 999af14f, worldgen-home 200a955b (181215, 181347), worldgen-water 43174f3a (174337, 162523), the leftovers of 161446 and 163937.
+**Session of 24 December (since 00:20 UTC; runs in a fresh box, the only runner alive at its start). Next steps, in the lead's order (INBOX 23 Dec 19:20 ET):**
+1. New requests on claude/prod-motion-shoulders, claude/prod-weapons-aim, claude/prod-ui-player-words, claude/pc-playtest3 go first, whenever they come.
+2. test_region_pages on the trunk 5db69a54 (closes 1223_194009_worldgen); the 17 open rows of 1223_155637_one-playtest3_b on 5ab9c11bf; the open rows of 1223_182700_motion-swim (78f6c796) and 1223_191548_creatures (999af14f).
+3. 1224_001704_nature with 1223_195237_nature (2f2e7c5a), then the older leftovers in the table.
+Each RES file continued today has today's rows on top and the rows of the session before under a heading of their own.
 
 **Which tests prove what**
 - Ground and plants: home_land, kept_ground, z_belorgard_fit, every_place_stands(_b), out_of_the_water, region_sweep; biome_flora holds the digests of Belorgard's plants (646e12a8.../11263 and f01f36db.../6244 since the slopes join; the proof that only one birch and one hazel moved is RES_1223_plants_worldgen.md).
@@ -38,17 +39,18 @@
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1223_155637_one-playtest3_b | claude/pc-playtest3 5ab9c11bf | 69 green, 5 not | test_war_brought.on_5ab9c11b, test_siege_host.on_5ab9c11b, test_siege_town.on_5ab9c11b | test_enlist_absent.on_5ab9c11b, test_enlist_fell.on_5ab9c11b, test_enlist_field.on_5ab9c11b, test_enlist_miss.on_5ab9c11b, test_enlist_peace.on_5ab9c11b, test_enlist_serve.on_5ab9c11b, test_enlist_walk.on_5ab9c11b, test_ledger_as_player.on_5ab9c11b, test_service_rules.on_5ab9c11b, test_three_crowns.on_5ab9c11b, test_town_arena.on_5ab9c11b, test_town_bank.on_5ab9c11b, test_town_brew_live.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_crises.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_matter.on_5ab9c11b, test_town_own_card.on_5ab9c11b, test_town_sizes.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_wild_country_data.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_country_nests.on_5ab9c11b, test_wild_country_places.on_5ab9c11b, test_wild_encounter_save.on_5ab9c11b, test_wild_nests.on_5ab9c11b, test_wild_places_change.on_5ab9c11b, test_wild_places_data.on_5ab9c11b, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b, test_wild_road_party.on_5ab9c11b, test_wild_scenic.on_5ab9c11b |
-| 1223_161446_motion | claude/prod-motion-swim-one f133c89ee | 25 green, 4 not | - | test_config_live_camera.on_78f6c796, test_defeat_frame.on_78f6c796, test_items_valley_live.on_78f6c796, test_shipped_cache_fresh.on_78f6c796, test_sleep_frame.on_78f6c796, test_strike_window.on_78f6c796, test_tight_camera.on_78f6c796 |
-| 1223_162523_worldgen | claude/prod-worldgen-water 4a4ee9105 | 1 green, 0 not | - | test_great_water_plant_dry.on_43174f3a, test_great_water_plant_mountain.on_43174f3a, test_great_water_plant_puddle.on_43174f3a, test_great_water_seeds_4.on_43174f3a |
-| 1223_163937_motion | claude/prod-motion-swim-one 08002f070 | 4 green, 2 not | - | test_n_water_rules.on_78f6c796 |
+| 1223_155637_one-playtest3_b | claude/pc-playtest3 5ab9c11bf | 0 green, 0 not | - | test_ledger_as_player.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_own_card.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_wild_country_data.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_country_nests.on_5ab9c11b, test_wild_country_places.on_5ab9c11b, test_wild_encounter_save.on_5ab9c11b, test_wild_nests.on_5ab9c11b, test_wild_places_change.on_5ab9c11b, test_wild_places_data.on_5ab9c11b, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b, test_wild_road_party.on_5ab9c11b, test_wild_scenic.on_5ab9c11b |
+| 1223_161446_motion | claude/prod-motion-swim-one f133c89ee | 0 green, 0 not | - | test_config_live_camera.on_78f6c796, test_defeat_frame.on_78f6c796, test_items_valley_live.on_78f6c796, test_shipped_cache_fresh.on_78f6c796, test_sleep_frame.on_78f6c796, test_strike_window.on_78f6c796, test_tight_camera.on_78f6c796 |
+| 1223_162523_worldgen | claude/prod-worldgen-water 4a4ee9105 | 0 green, 0 not | - | test_great_water_plant_dry.on_43174f3a, test_great_water_plant_mountain.on_43174f3a, test_great_water_plant_puddle.on_43174f3a, test_great_water_seeds_4.on_43174f3a |
+| 1223_163937_motion | claude/prod-motion-swim-one 08002f070 | 0 green, 0 not | - | test_n_water_rules.on_78f6c796 |
 | 1223_174337_worldgen | claude/prod-worldgen-water 43174f3a8 | 0 green, 0 not | - | test_great_water_word, test_great_water_word_plant_forget.MUST_FAIL, test_great_water_word_plant_old.MUST_FAIL |
-| 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 4 green, 0 not | - | test_creature_voices.on_999af14f, test_wide_bodies.on_999af14f, test_ws8b_species_hooks.on_999af14f |
-| 1223_181215_worldgen | claude/prod-worldgen-home 200a955b7 | 4 green, 0 not | - | test_region_far.on_3229fadb, test_region_sweep.on_3229fadb |
-| 1223_181347_worldgen | claude/prod-worldgen-home 200a955b7 | 2 green, 0 not | - | test_biome_flora.on_3229fadb, test_every_place_stands.on_3229fadb, test_every_place_stands_b.on_3229fadb, test_home_land_climate.on_3229fadb |
-| 1223_182700_motion-swim | claude/prod-motion-swim-one 78f6c796c | 32 green, 1 not | - | test_horse_river, test_n_water_e2e, test_open_shoulder, test_out_of_the_water, test_valley_mounts, test_valley_saddle |
-| 1223_191548_creatures | claude/prod-roost-beast 999af14f6 | 9 green, 0 not | - | test_db_judge, test_db_judge_live, test_db_site_after, test_dungeon_roost, test_roost_beast, test_site_dungeon_plan |
-| 1223_194009_worldgen | claude/prod-worldgen-home 3229fadb9 | 2 green, 7 not | - | test_region_pages.on_trunk_5db69a54 |
+| 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 0 green, 0 not | - | test_creature_voices.on_999af14f, test_wide_bodies.on_999af14f, test_ws8b_species_hooks.on_999af14f |
+| 1223_181215_worldgen | claude/prod-worldgen-home 200a955b7 | 0 green, 0 not | - | test_region_far.on_3229fadb, test_region_sweep.on_3229fadb |
+| 1223_181347_worldgen | claude/prod-worldgen-home 200a955b7 | 0 green, 0 not | - | test_biome_flora.on_3229fadb, test_every_place_stands.on_3229fadb, test_every_place_stands_b.on_3229fadb, test_home_land_climate.on_3229fadb |
+| 1223_182700_motion-swim | claude/prod-motion-swim-one 78f6c796c | 0 green, 0 not | - | test_horse_river, test_n_water_e2e, test_open_shoulder, test_out_of_the_water, test_valley_mounts, test_valley_saddle |
+| 1223_191548_creatures | claude/prod-roost-beast 999af14f6 | 0 green, 0 not | - | test_db_judge, test_db_judge_live, test_db_site_after, test_dungeon_roost, test_roost_beast, test_site_dungeon_plan |
+| 1223_194009_worldgen | claude/prod-worldgen-home 3229fadb9 | 0 green, 0 not | - | test_region_pages.on_trunk_5db69a54 |
+| 1224_001704_nature | claude/prod-nature-bodies 2f2e7c5ab | 0 green, 0 not | - | test_biome_flora, test_boles, test_every_script_loads, test_home_land, test_home_plants, test_nature, test_out_of_the_water, test_plant_bodies, test_shots_and_shrubs, test_shots_fly_through |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
