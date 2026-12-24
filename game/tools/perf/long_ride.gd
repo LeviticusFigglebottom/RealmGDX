@@ -74,6 +74,8 @@ func _run() -> void:
 		if pts.size() > 1 and SettlementPlanner.poly_len(pts) > 60.0:
 			roads.append({"id": String(rd["id"]), "pts": pts, "n": 0})
 	roads.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) < String(b["id"]))
+	if not rg.visuals:
+		print("LONG RIDE no silhouettes are made without a window: what POPPED tells is worth nothing in this run")
 	print("LONG RIDE seed %d, %d roads, %.0f minutes" % [rg.design.seed_val, roads.size(), opt["minutes"]])
 	vm.grant_horse(slot, "bramble", "earned")
 	var hb: HorseBody = vm.body(slot, "bramble")
