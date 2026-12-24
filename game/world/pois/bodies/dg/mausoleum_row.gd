@@ -191,17 +191,18 @@ static func _chamber(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, h
 ## The oldest house across the end of the street: steps, two piers, a deep porch, a high roof with a broken wing on it.
 static func _great(c: PoiCanvas, tended: bool) -> void:
 	var h := snappedf(c.rrange(4.5, 5.5), 0.125)               # its height to the eaves
+	var bz := -18.9 + float(c.rint(0, 5)) * 0.25            # ... and how deep it goes
 	var y := D.high(c, 0.0, -15.6, 3.2)
 	D.on(c, y, func() -> void:
-		D.ashlar(c, -3.9, 0.0, -18.9, 3.9, 0.25, -12.4, "stone2")
-		D.ashlar(c, -3.5, 0.25, -18.6, 3.5, h, -14.2, "stone", 8)
+		D.ashlar(c, -3.9, 0.0, bz, 3.9, 0.25, -12.4, "stone2")
+		D.ashlar(c, -3.5, 0.25, bz + 0.25, 3.5, h, -14.2, "stone", 8)
 		for x: float in [-3.3, -1.5, 0.75, 2.55]:
 			D.box(c, "stone", x, 0.25, -13.4, x + 0.75, h - 0.5, -12.65)
 			D.box(c, "stone2", x - 0.125, 0.25, -13.5, x + 0.875, 0.625, -12.55)
 			D.box(c, "stone2", x - 0.125, h - 0.75, -13.5, x + 0.875, h - 0.5, -12.55)
-		D.box(c, "stone2", -3.9, h - 0.5, -18.9, 3.9, h, -12.4)
+		D.box(c, "stone2", -3.9, h - 0.5, bz, 3.9, h, -12.4)
 		for t in 7:
-			D.box(c, "stone", -3.9 + float(t) * 0.5, h + float(t) * 0.375, -18.9, 3.9 - float(t) * 0.5, h + 0.375 + float(t) * 0.375, -12.4)
+			D.box(c, "stone", -3.9 + float(t) * 0.5, h + float(t) * 0.375, bz, 3.9 - float(t) * 0.5, h + 0.375 + float(t) * 0.375, -12.4)
 		D.box(c, "stone2", -0.75, h + 0.375, -12.375, 0.75, h + 1.375, -12.25)
 		# A winged stone on the gable, one wing gone.
 		D.box(c, "stone2", -0.25, h + 2.3, -12.9, 0.25, h + 3.75, -12.5)
@@ -214,7 +215,7 @@ static func _great(c: PoiCanvas, tended: bool) -> void:
 			D.box(c, D.IRON, -0.625 + float(q) * 0.25, 0.25, -14.5, -0.5 + float(q) * 0.25, 3.25, -14.375)
 		for y2: float in [0.75, 2.25]:
 			D.box(c, D.IRON, -0.75, y2, -14.5, 0.75, y2 + 0.125, -14.375))
-	D.sink(c, -3.9, -18.9, 3.9, -12.4, y, "stone2")
+	D.sink(c, -3.9, bz, 3.9, -12.4, y, "stone2")
 	D.steps(c, Vector2(0.0, -12.45), Vector2(0.0, 1.0), y + 2, 2.4)
 	# The table for offerings.
 	var g := c.ground_m(0.0, -11.9)

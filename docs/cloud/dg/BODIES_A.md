@@ -36,8 +36,10 @@ Suites: `test_place_bodies.gd -- lane=dg`, `test_place_bodies_walk.gd -- lane=dg
 
 
 ## Proved, and not
+**Numbers** (24 December, headless on Linux): `test_place_bodies -- lane=dg` 94/94; `test_place_bodies_walk -- lane=dg` 53/63 as it stands and 63/63 with 40 s a leg (1 below); `test_dg_bodies_a` 0 failed, in two runs (the row of tombs was mended after the first)
+(three seeds in two lands and two slopes a kind, every state, six planted faults); `test_every_script_loads` on the merged tree: 2866 scripts, none fails. Raw RNG and public lints clean; the theme lint's one finding is the windmill's (`#ffb868`), not ours.
 **Asked of Y:** (1) `test_place_bodies_walk` gives each leg 12 s; at his walk that is 33 m, so PW4 (round behind it, and nothing else) falls for the five bodies of 32 m and more
-(`kurgan`, `hillfort`, `battlefield`, `giant_grave`, `cliff_dwellings`): 53 of 63. The same test with 40 s a leg: see the numbers below. Time by distance, please.
+(`kurgan`, `hillfort`, `battlefield`, `giant_grave`, `cliff_dwellings`): 53 of 63. With 40 s a leg: 63 of 63. Time by distance, please.
 (2) `PoiBody.keep_of` leaves the ends of a long narrow body uncovered (half 13 by 20, 16 by 8): `mausoleum_row`, `giant_grave` and `cliff_dwellings` were made broader for it.
 (3) A straight line from the spot to every act is what the walk goes; so the fort's gate lies in line with the gap in its bank.
 **On falling ground** (a slope of 1 in 11) every act is still come to, but the great mound and the fort cost up to half as many triangles again: they want ground as level as `ground: rise` can give.
