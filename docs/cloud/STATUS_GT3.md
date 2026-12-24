@@ -460,3 +460,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 17:08 UTC: GT3 takes 1224_030402_worldgen (9715e9a1).
 - 2026-12-24 17:08 UTC: GT3 takes 1224_025705_chart-survey (16d80cc1).
 - 2026-12-24 17:08 UTC: GT3 takes 1224_025722_chart-survey-b (16d80cc1).
+- 2026-12-24 17:11 UTC: GT3 takes 1224_171105_weapons (7580869e).
