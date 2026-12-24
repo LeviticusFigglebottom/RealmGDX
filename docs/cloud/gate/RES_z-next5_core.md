@@ -5,8 +5,9 @@
 
 **Notes**
 - `test_z_audit2`, red on 09fcc1d0a, is mended on 51f024dd1 and green at Z's.
-- `test_war_campaign_journey` (Z runs it now): on 09fcc1d0a it was cut at 1800 s. From night 20 on **a dialogue stands open that four cancels do not close** (`is_dialogue_open`, no card), "Hear the messenger" stays on the HUD, the traveller never gets a bed and the test turns in a circle; it began while a battle was on at the inn's door. The trunk's run of the same suite is going, to say if that is new. Whole trace: ask GT7.
+- `test_war_campaign_journey` (Z runs it now): on 09fcc1d0a it was cut at 1800 s. From night 20 on **a dialogue stands open that four cancels do not close** (`is_dialogue_open`, no card), "Hear the messenger" stays on the HUD, the traveller never gets a bed and the test turns in a circle; it began while a battle was on at the inn's door. The trunk 5db69a54a, same suite, has passed night 60 without one such line: **the open dialogue is new on next5.**
 - `test_first_ten_minutes` and `test_siege_host` were killed for memory the first time and are green alone.
+- `test_war_preset_bound` (new, not on the trunk): the search for a seed whose card says "no war can be declared" with one neighbour gives a realm whose card offers the war all the same (The Chiefdom of Norothas; "The wars here are yours to begin"). The other BOUND checks pass, the decrees page shuts every bound neighbour with its reason: so card and decrees disagree, or no seed fits any more. `test_war_presets` whole follows, with its trunk run.
 
 ## Red
 - `test_valley_mounts` [e8bf19df] rc 1, 243 s, 0 SCRIPT ERROR, peak 3956 MB, 2 beside at start
