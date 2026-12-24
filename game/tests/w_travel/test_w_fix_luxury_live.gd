@@ -106,10 +106,24 @@ func _waystone_card() -> Dictionary:
 			return {}
 		_ws = ws[0]
 	await p.close_all()
-	await p.go_to_point(_ws)
-	await p.press(&"interact")
-	await p.frames(4)
-	return p.read_card()
+	return await _open_waystone(_ws)
+
+
+## E at the waystone, and its card. The bridge's warden (cloud U) may stop him before it opens: he gets his toll.
+func _open_waystone(ws: Dictionary) -> Dictionary:
+	var c := {}
+	for _i in 3:
+		await p.go_to_point(ws)
+		await p.press(&"interact")
+		await p.frames(4)
+		c = p.read_card()
+		var ids := (c.get("choices", []) as Array).map(func(ch: Dictionary) -> String: return String(ch.id))
+		if not ("pay" in ids and "refuse" in ids):
+			return c
+		await p.click_choice(["pay"])
+		await p.frames(4)
+		await p.close_all()
+	return c
 
 
 func _trip_row(c: Dictionary, town: String) -> Dictionary:

@@ -50,6 +50,16 @@ func _keeper() -> int:
 
 ## A kept stall whose keeper is not in `but`, its card open.
 func _at_stall(but: Array = [], only := 0) -> bool:
+	for _i in 4:          # a keeper may be off his stall for a moment (a cart to meet, the load just done): he waits a little
+		if await _look_for_stall(but, only):
+			return true
+		await p.close_all()
+		ValleyOrientation.pass_minutes(p.v, 10)
+		await p.frames(60)
+	return false
+
+
+func _look_for_stall(but: Array = [], only := 0) -> bool:
 	var places: Object = _dp()._residents().get(&"places")
 	for i in int(places.call(&"anchor_count", "market", "stall_front")):
 		await p.close_all()
