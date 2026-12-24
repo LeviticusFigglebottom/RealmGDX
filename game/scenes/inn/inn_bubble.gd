@@ -288,14 +288,14 @@ func _figure_for(look: StringName) -> Dictionary:
 
 ## Joins a player: a Person in the store, a PlayerSlot on the host bus, a body at the inn door, the opening tie.
 ## Returns {person, actor, source, opening}.
-func join_player(slot: int, display_name: String, look_phrase: String, mat: Material, glow: Material, at := Vector3.INF, preset := "") -> Dictionary:
+func join_player(slot: int, display_name: String, look_phrase: String, mat: Material, glow: Material, at := Vector3.INF, preset := "", tie_partner := "*") -> Dictionary:
 	if players.is_empty():
 		# the session starts with its first player: arrival stamps (and the journal) count from here, so a
 		# replay does not depend on how many frames the load took
 		host.frame = 0
 		host.bus.journal.clear()
 	var pid: int = store.player_join(slot, display_name, {"location": store.venue, "look_phrase": look_phrase})
-	var op: Dictionary = OpeningT.apply(store, pid, "preset" if preset != "" else "", preset)
+	var op: Dictionary = OpeningT.apply(store, pid, "preset" if preset != "" else "", preset, tie_partner)
 	store.advance_ticks(0)
 	var pos := spawn_at + spawn_offset(slot) if at == Vector3.INF else at
 	var a := RigWorld.spawn_actor(self, pos, 0.0, mat, glow, CreatorJourney.slot_desc_or(slot, RigParts.villager(RigWorld.look(0))), InnDiscipline.spawn_family(slot), pid)
@@ -944,7 +944,7 @@ func _take_item(cmd: GameCommand) -> void:
 			return
 		at = p.pos
 		victim = int(p.owner)
-	elif npcs.has(from):
+	elif npcs.has(from) and (npcs[from] as Node).call(&"is_present"):      # by day most of them are out: nobody's purse hangs here then
 		at = (npcs[from] as RigActor).global_position + Vector3(0, 0.8, 0)
 	if at == Vector3.INF or a.global_position.distance_to(at) > PICK_REACH + 0.8:
 		caption.emit("Out of reach.", "refusal")
@@ -1062,6 +1062,11 @@ func _deed(d: Dictionary, source: String) -> void:
 
 ## Who saw it: present, awake NPCs by facing cone, hearing and a clear physics line.
 func witnesses_of(agent: int, victim: int, act_pos: Vector3) -> Array:
+	return Witness.witnesses(store, agent, victim, act_pos, observers(), _los)
+
+
+## The room's eyes, as CrimeWitness reads them (also the awareness eye's: InnHud).
+func observers() -> Array:
 	var obs := []
 	for id: int in npcs:
 		var n = npcs[id]
@@ -1070,7 +1075,7 @@ func witnesses_of(agent: int, victim: int, act_pos: Vector3) -> Array:
 		var eye: Vector3 = n.global_position + Vector3(0, 1.1 if n.sitting != &"" else 1.5, 0)
 		obs.append({"id": id, "pos": eye, "facing": Vector3(sin(n.rotation.y), 0, cos(n.rotation.y)),
 			"awake": n.seat_action != &"sleep" or n.mode != &"seat"})
-	return Witness.witnesses(store, agent, victim, act_pos, obs, _los)
+	return obs
 
 
 func _los(from: Vector3, to: Vector3) -> bool:

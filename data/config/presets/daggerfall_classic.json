@@ -3,6 +3,7 @@
   "schema_version": 2,
   "id": "daggerfall_classic",
   "label": "The Wide Country",
+  "home_land": "steppe",
   "inherits": "old_empire",
   "pitch": "Big map, many dungeons, dense jobs.",
   "overrides": {

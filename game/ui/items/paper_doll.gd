@@ -3,6 +3,7 @@ extends HeroPreview
 ## Items lane: the hero himself on the inventory page: the same body, in what he really wears, with what he really holds.
 ## Clothes change on the standing figure (WornLook), so putting on a coat is seen at once and nothing is built twice.
 
+const ROOM_M := 0.5
 var gear: PlayerGear
 var _kit := {}
 var _todo := false
@@ -47,8 +48,20 @@ func _hold() -> void:
 	r.hold(&"weapon_r", lo.build_active_weapon_node())
 	r.hold(&"weapon_l", lo.build_active_shield_node())
 	_anims[0].family = SceneGear.family_of(lo)
-	_anims[0].ready = false            # he stands at ease and shows his things, not a guard: a raised shield left the frame
+	_anims[0].ready = false            # he stands as he does in the world: at ease, his arms put away on belt and back
 	_anims[0].ready_w = 0.0
+	var arm := r.held(&"weapon_r")
+	var away := (r.held(&"weapon_l") != null) if arm == null else (arm.has_meta(&"gear_voxel") and not RigActor.carried_in_hand(arm))
+	r.stowed = away
+	_anims[0].stowed = away
+
+
+## A board on the back and a long weapon stand out past his shoulders: a step further off than the creator's bare hero.
+func _framing_transform() -> Transform3D:
+	var at := super()
+	if framing == &"body":
+		at.origin += at.basis.z * ROOM_M
+	return at
 
 
 func _process(dt: float) -> void:

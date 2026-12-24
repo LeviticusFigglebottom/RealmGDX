@@ -3,7 +3,7 @@ extends SceneTree
 ## ValleyWorld.DUNGEON_WORLD_OFFSET, far from every cottage, so ValleySpellCaster finds no matter site there
 ## ("no matter here": the bolt's matter is the barrow's own). Will used to be spent only by a site's MagicSystem, so a
 ## cast in the barrow was free. Now the caster charges Will on every cast:
-##   B1  Flame, Tide and Storm bolts at a goblin in the barrow each cost their spell's will_cost (spells.json), with no
+##   B1  Flame, Tide and Storm bolts at a goblin in the barrow each cost their spell's price in the valley (data/magic/walked.json "will"), with no
 ##       matter site; the other slot's Will is untouched.
 ##   B2  Casting on and on in the barrow overcasts into debt and is then refused with "not enough will" (cast_refused,
 ##       for that slot), never below -50 % of the pool (MagicSystem's rule).
@@ -54,10 +54,10 @@ func _initialize() -> void:
 		c.select_spell(0, i)
 		var before := float(c.will_of(P0).cur)
 		var out := c.cast(0, hero_w + Vector3(0, 1.4, 0), gob_w)
-		var want := float(data.spell(String(ValleySpellCaster.SPELLS[i].bolt)).will_cost)
+		var want := c._row_cost(data.spell(String(ValleySpellCaster.SPELLS[i].bolt)))     # the valley's price (walked.json will)
 		costs.append([String(ValleySpellCaster.SPELLS[i].name), before - float(c.will_of(P0).cur), want, out.why, out.matter])
 	var b1 := costs.all(func(e: Array) -> bool: return is_equal_approx(float(e[1]), float(e[2])) and String(e[3]) == "no matter here" and not bool(e[4]))
-	_ok(b1 and c.sites.is_empty(), "B1: in the barrow each bolt costs its spell's Will with no matter site (name, spent, will_cost, why, matter) %s" % [costs])
+	_ok(b1 and c.sites.is_empty(), "B1: in the barrow each bolt costs its spell's Will with no matter site (name, spent, price, why, matter) %s" % [costs])
 	_ok(is_equal_approx(float(c.will_of(P1).cur), w1_before), "B1: the other slot's Will is untouched (%.1f)" % float(c.will_of(P1).cur))
 
 	# B2: on and on, into debt, then refused for that slot
@@ -91,8 +91,8 @@ func _initialize() -> void:
 	r.run(60)
 	var spent := wb - float(r.caster.will_of(P0).cur)
 	var magic: MagicSystem = r.caster.magic_of[site.site_id]
-	_ok(bool(out2.matter) and is_equal_approx(spent, float(data.spell("ember_dart").will_cost)) and not magic.log.is_empty(),
-		"B4: at the cottage Flame costs %.1f Will once (will_cost %d) and lands on the site (%d impacts)" % [spent, int(data.spell("ember_dart").will_cost), magic.log.size()])
+	_ok(bool(out2.matter) and is_equal_approx(spent, r.caster._row_cost(data.spell("ember_dart"))) and not magic.log.is_empty(),
+		"B4: at the cottage Flame costs %.1f Will once (price %d) and lands on the site (%d impacts)" % [spent, int(r.caster._row_cost(data.spell("ember_dart"))), magic.log.size()])
 	r.free_all()
 	root.remove_child(c)
 	c.free()

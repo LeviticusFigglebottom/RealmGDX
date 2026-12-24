@@ -40,6 +40,10 @@ const UI_EQUIP_SLOTS: Array[Dictionary] = [
 	{"id": "feet", "label": "Feet", "ledger_slot": "feet:mid", "fallbacks": ["feet:over", "feet:mid"], "side": 1, "ghost": "boot"},
 ]
 const PACK_COLS := 6
+## The figure gives some of its width to the words beside it at a large text size.
+const PACK_COLS_MIN := 3
+const DOLL_W := 212.0
+const DOLL_W_LARGE_TEXT := 176.0
 
 const STRINGS := {
 	"ui.inv.title": "Satchel and Belt",
@@ -125,8 +129,8 @@ var gear_host: Object = null
 var _doll: PaperDoll
 var _sides: Array[VBoxContainer] = []
 var _guard_lbl: Label
-var _quick_row: HBoxContainer
-var _spell_row: HBoxContainer
+var _quick_row: HFlowContainer
+var _spell_row: HFlowContainer
 var _sockets: Dictionary = {}          # place -> ItemSocket
 var _focus_place := ""
 var _filter_buttons: Dictionary = {}
@@ -145,6 +149,7 @@ func _ready() -> void:
 	name = "InventoryScreen"
 	rotation = 0.0
 	_ensure_ui()
+	resized.connect(_fit_pack_cols)
 	apply_skin(origin_culture, is_dark_place, is_rot_site)
 	refresh()
 
@@ -265,6 +270,7 @@ func apply_skin(
 	is_rot_site = p_rot_site and p_dark_place
 	if p_text_scale > 0.0:
 		text_scale = p_text_scale
+	_fit_pack_cols()
 	if p_viewport_h > 0:
 		viewport_h_override = p_viewport_h
 
@@ -667,6 +673,8 @@ func page_title() -> String:
 
 
 func page_subtitle() -> String:
+	if ThemeSitesLedger.is_barter():         # B5: where nothing is bought there is no purse to count
+		return "Load %.1f / %.0f kg" % [_cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
 	return GearCatalog.word("purse_load") % [VoiceWords.money(_cached_coin), _cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
 
 
@@ -709,9 +717,9 @@ func _ensure_ui() -> void:
 	root_v.add_child(_coin_lbl)
 
 	# Toolbar: satchel sections on the left, the load meter on the right.
-	var tool_row := HBoxContainer.new()
+	var tool_row := Page.WordRow.new()
 	tool_row.name = "FilterRow"
-	tool_row.add_theme_constant_override("separation", 6)
+	tool_row.separation = 6
 	root_v.add_child(tool_row)
 
 	for fid: StringName in FILTER_ORDER:
@@ -733,7 +741,6 @@ func _ensure_ui() -> void:
 	_load_lbl.name = "LoadLabel"
 	_load_lbl.theme_type_variation = "SectionLabel"
 	_load_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_load_lbl.clip_text = true
 	load_box.add_child(_load_lbl)
 
 	_load_bar = ProgressBar.new()
@@ -765,11 +772,14 @@ func _ensure_ui() -> void:
 	_error_panel.add_child(_error_lbl)
 
 	# Main split: himself, his pack, the maker's tag.
-	var split := HBoxContainer.new()
+	var split := Page.WordRow.new()            # where the three do not fit beside each other the maker's tag goes under them
 	split.name = "InventorySplit"
+	split.minimum_size_changed.connect(func() -> void:
+		if Page.LayoutGuard.may(self, &"pack_cols"):
+			_fit_pack_cols.call_deferred())
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 16)
+	split.separation = 16
 	root_v.add_child(split)
 
 	var him := VBoxContainer.new()
@@ -797,7 +807,7 @@ func _ensure_ui() -> void:
 	row.add_child(stage)
 	_doll = PaperDoll.new()
 	_doll.name = "PaperDoll"
-	_doll.custom_minimum_size = Vector2(212, 330)
+	_doll.custom_minimum_size = Vector2(DOLL_W, 330)
 	_doll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_doll.focus_mode = Control.FOCUS_NONE
 	_doll.tooltip_text = "Drag to turn. Scroll to look closer."
@@ -839,14 +849,16 @@ func _ensure_ui() -> void:
 	qh.theme_type_variation = "SectionLabel"
 	qh.text = tr_key("ui.inv.sec_quick")
 	left_v.add_child(qh)
-	_spell_row = HBoxContainer.new()
+	_spell_row = HFlowContainer.new()      # the hands go on on a second line on a narrow canvas
 	_spell_row.name = "SpellRow"
-	_spell_row.add_theme_constant_override("separation", 5)
+	_spell_row.add_theme_constant_override("h_separation", 5)
+	_spell_row.add_theme_constant_override("v_separation", 5)
 	left_v.add_child(_spell_row)
 	left_v.move_child(_spell_row, qh.get_index())
-	_quick_row = HBoxContainer.new()
+	_quick_row = HFlowContainer.new()
 	_quick_row.name = "QuickBarRow"
-	_quick_row.add_theme_constant_override("separation", 5)
+	_quick_row.add_theme_constant_override("h_separation", 5)
+	_quick_row.add_theme_constant_override("v_separation", 5)
 	left_v.add_child(_quick_row)
 
 	# Right pane: the maker's tag, a written leaf.
@@ -1089,9 +1101,44 @@ func _mark_chosen() -> void:
 				k.queue_redraw()
 
 
+## On a narrow canvas (a large interface scale) the pack stands in fewer columns and the figure gives some width, so the
+## maker's tag beside them keeps its words; a page with room for six has six.
+var _pack_cols := PACK_COLS
+
+
+func _fit_pack_cols() -> void:
+	if _bag_list == null or size.x < 1.0:
+		return
+	var split := _bag_list.find_parent("InventorySplit") as Page.WordRow
+	_card_panel.custom_minimum_size.x = 290.0 if size.x >= 900.0 else 250.0
+	var step := 61.0                                     # one place and its gap
+	if split.row_words_px() > size.x:
+		Page.wrap_lines(split)                           # first the one-line words wrap, then the pack gives columns
+	var others := split.row_words_px() - maxf(0.0, float(_bag_list.columns - 1)) * step - (_doll.custom_minimum_size.x - DOLL_W_LARGE_TEXT)
+	var doll_room := size.x - others - float(PACK_COLS - 1) * step
+	var wide := text_scale <= 1.25 and doll_room >= DOLL_W - DOLL_W_LARGE_TEXT
+	_doll.custom_minimum_size.x = DOLL_W if wide else DOLL_W_LARGE_TEXT
+	var cols := clampi(1 + int(floorf((size.x - others) / step)), PACK_COLS_MIN, PACK_COLS)
+	# The hands stand on one line where the page has the room for it, as they always did.
+	var hands := -5.0
+	for n: Node in _quick_row.get_children():
+		if n is Control and not n.is_queued_for_deletion():
+			hands += (n as Control).get_combined_minimum_size().x + 5.0
+	var col := _quick_row.get_parent() as Control
+	_quick_row.custom_minimum_size.x = 0.0
+	var spare := size.x - split.row_words_px() + col.get_combined_minimum_size().x
+	_quick_row.custom_minimum_size.x = hands if cols == PACK_COLS and hands <= spare + 0.5 else 0.0
+	if cols != _pack_cols:
+		var was := _pack_cols
+		_pack_cols = cols
+		if _bag_list.columns == was:                     # the empty pack's one line stays one column
+			_bag_list.columns = cols
+
+
 func _render_bag_list() -> void:
 	_clear_box(_bag_list)
 	_render_quick_bar()
+	_fit_pack_cols.call_deferred()
 	var loose := _cached_filtered.filter(func(it: ItemModel) -> bool: return gear.slot_of(it.item_id) == "")
 	if loose.is_empty() and (_cached_commodities.is_empty() or not _active_filter in [&"all", &"curios"]):
 		_bag_list.columns = 1
@@ -1100,7 +1147,7 @@ func _render_bag_list() -> void:
 		_bag_list.add_child(Page.empty_state(el))
 		_mark_chosen()
 		return
-	_bag_list.columns = PACK_COLS
+	_bag_list.columns = _pack_cols
 	var ids := {}
 	for it: ItemModel in loose:
 		ids[it.item_id] = true
@@ -1197,6 +1244,58 @@ func _render_item_card() -> void:
 		var db := _card_button("DropActionButton", tr_key("ui.inv.btn_drop"), false)
 		db.pressed.connect(func() -> void: drop_selected())
 		btn_row.add_child(db)
+	_link_pack_to_tag.call_deferred()
+	for box: Container in [_bag_list, _quick_row]:       # and again once the rows have found their places
+		if not box.sort_children.is_connected(_link_later):
+			box.sort_children.connect(_link_later)
+
+
+func _link_later() -> void:
+	_link_pack_to_tag.call_deferred()
+
+
+## Right from the end of a row of the pack or the hands leads to the tag's first button, also when the tag's buttons are
+## scrolled out of sight (the engine's focus search passes over what is clipped).
+func _link_pack_to_tag() -> void:
+	var row := _card_box.get_node_or_null(^"CardActions") if _card_box != null else null
+	var first: Button = null
+	for b: Node in (row.get_children() if row != null else []):
+		if b is Button and not (b as Button).disabled and not b.is_queued_for_deletion():
+			first = b as Button
+			break
+	var prev: Button = null
+	for n: Node in (row.get_children() if row != null else []):      # the tag's buttons lead to each other over their line breaks
+		var b := n as Button
+		if b == null or b.disabled or b.is_queued_for_deletion() or not b.is_inside_tree():
+			continue
+		if prev != null:
+			prev.focus_neighbor_right = prev.get_path_to(b)
+			prev.focus_neighbor_bottom = prev.get_path_to(b)
+			b.focus_neighbor_left = b.get_path_to(prev)
+			b.focus_neighbor_top = b.get_path_to(prev)
+		prev = b
+	for col: Control in _sides:                                       # and what he wears, down each side of the figure
+		var above: Control = null
+		for n: Node in col.get_children():
+			var k := n as Button
+			if k == null or k.is_queued_for_deletion() or not k.is_inside_tree():
+				continue
+			if above != null:
+				above.focus_neighbor_bottom = above.get_path_to(k)
+				k.focus_neighbor_top = k.get_path_to(above)
+			above = k
+	for box: Control in [_bag_list, _quick_row, _spell_row]:
+		var kids := box.get_children().filter(func(n: Node) -> bool: return n is Button and not n.is_queued_for_deletion())
+		for i in kids.size():
+			var k := kids[i] as Button
+			var ends := i == kids.size() - 1 or (box == _bag_list and _bag_list.columns > 0 and i % _bag_list.columns == _bag_list.columns - 1) \
+				or (box != _bag_list and (kids[i + 1] as Control).position.y > k.position.y + 1.0)
+			if not k.is_inside_tree():
+				continue
+			# Within a line each thing leads to the one beside it, whatever stands nearer above or below it in that moment.
+			k.focus_neighbor_right = (k.get_path_to(first) if first != null else NodePath()) if ends else k.get_path_to(kids[i + 1])
+			var starts := i == 0 or absf((kids[i - 1] as Control).position.y - k.position.y) > 1.0
+			k.focus_neighbor_left = NodePath() if starts else k.get_path_to(kids[i - 1])
 
 
 func _card_button(p_name: String, text: String, primary: bool) -> Button:

@@ -17,12 +17,15 @@ extends RefCounted
 const WORDS_REL := "realm/weather_words.json"
 const READ_S := 0.25
 const COVER_S := 2.0
+const LEAP_S := 1.0                  # so long after the clock leapt (a night slept) a turn of the weather is an old one
 const CALL_FOR_S := 25.0             # real seconds in which a call may still be made after a turn of the weather
 const SIGN_H := 8                    # a change this near is remarked on
 const STALLS_FROM_H := 7.5
 const STALLS_TO_H := 18.0
 const CHILD := "child"
 const ELDER := "elder"
+const ASK_ID := "weather:ask"
+const Ctx := preload("res://dialogue/dialogue_context.gd")
 
 static var _doc: Dictionary = {}
 
@@ -34,6 +37,8 @@ var said: Array[String] = []         # what was shown to the player here (tests)
 
 var _t := 0.0
 var _cover_t := 0.0
+var _leapt := 0.0
+var _clock_at := INF
 var _eyes := 1.0
 var _eyes_lit := 1.0
 var _scent := 1.0
@@ -80,6 +85,10 @@ func _minute() -> float:
 func tick(dt: float) -> void:
 	_t += dt
 	_cover_t += dt
+	_leapt = maxf(0.0, _leapt - dt)
+	if _clock_leapt():
+		_leapt = LEAP_S
+		_t = READ_S                  # before the people are put where the new hour has them
 	if _t < READ_S:
 		return
 	var step := _t
@@ -90,6 +99,16 @@ func tick(dt: float) -> void:
 	if _cover_t >= COVER_S:
 		_cover_t = 0.0
 		_cover_stalls()
+
+
+## Whether the clock went farther since the last frame than a frame can (its own flag stays up until the residents take it).
+func _clock_leapt() -> bool:
+	if director == null or director.clock == null:
+		return false
+	var at := director.clock.day() * 1440.0 + director.clock.minute_f()
+	var was := _clock_at
+	_clock_at = at
+	return is_finite(was) and absf(at - was) > 45.0
 
 
 ## Looks at the sky now. `first`: the town stands as this weather has it, nobody walks for it.
@@ -110,13 +129,20 @@ func read(first := false) -> void:
 	for y: YardAnimals in (director._yards() if director != null else []):
 		y.sheltering = shelter != &""
 	var now := WeatherActs.shelter(v)
+	if director != null and director.settlements != null and is_instance_valid(director.settlements):
+		director.settlements.sky(now, m, first or _leapt > 0.0)      # the people of the other settlements go by the same sky
 	if now == shelter and not first:
 		return
 	var was := shelter
 	shelter = now
 	if director != null and director.table != null:
-		director.table.sky_turned([] if now == &"" else ["weather_" + String(now)], int(m), first)
+		director.table.sky_turned([] if now == &"" else ["weather_" + String(now)], int(m), first or _leapt > 0.0)
 	if first or director == null:
+		return
+	if _leapt > 0.0:                         # it turned while he slept: they have long gone in or come out
+		_calls.clear()
+		if r != null and not director.clock.jumped():
+			r.settle()
 		return
 	_calls.clear()
 	if now == &"":
@@ -253,6 +279,35 @@ func answer(npc: int, old := false) -> String:
 		t = t.replace("{when}", when_word(_minute(), float(c["in_hours"]))).replace("{hours}", hours_word(float(c["in_hours"])))
 	var knee: Array = doc().get("knee", [])
 	return (String(knee[posmod(pick, knee.size())]) if old and not knee.is_empty() else "") + t
+
+
+## `resp` with the row "What will the weather do?" beside small talk: Belorgard's talk and the other settlements' alike.
+static func talk_row(host: Object, resp: Dictionary) -> Dictionary:
+	var menu: Array = (resp.get("menu", []) as Array).duplicate()
+	var at := -1
+	for i in menu.size():
+		if String((menu[i] as Dictionary).get("id", "")) == "topic:smalltalk":
+			at = i + 1
+	if at < 0 or on(host) == null or WeatherActs.sim_of(host) == null:
+		return resp
+	menu.insert(at, {"id": ASK_ID, "label": String(doc().get("ask", ""))})
+	resp["menu"] = menu
+	return resp
+
+
+## The one `talk` is with (ResidentTalk) says what truly comes; the talk goes on. `old`: with a knee of their own.
+static func talk_choice(talk: ResidentTalk, host: Object, old: bool) -> Dictionary:
+	var we := on(host)
+	var svc := talk._service()
+	if we == null or svc == null:
+		return {}
+	var npc := talk.talking
+	var pid := talk._player_person()
+	var c: Dictionary = Ctx.build(talk._store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	return {"npc": npc, "player": pid, "speaker": String(talk._store().call(&"display_name", npc)),
+		"closed": false, "outcome": "", "lines": [{"who": npc, "text": we.answer(npc, old), "kind": "topic"}],
+		"menu": svc.call(&"_menu", pid, npc, c, sess)}
 
 
 ## The weather as the dialogue's grammar names it (smalltalk.weather).

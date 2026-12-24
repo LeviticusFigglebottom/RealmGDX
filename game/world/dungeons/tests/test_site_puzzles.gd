@@ -76,6 +76,9 @@ func _run() -> void:
 			for s in SEEDS:
 				var seed := 5000 + s * 7919 + tier * 131
 				var p := SiteDungeonPlanner.plan(_rec(kind, seed, tier), knobs, RU, TH)
+				if s % 2 == 0:                 # half as a plan of today (its mark, SitePuzzles.REV), half as one of before
+					p["rev"] = SitePuzzles.REV
+					p.digest = SiteDungeonPlanner.digest(p)
 				n_plans += 1
 				var before := _canon(p)
 				var doc := SitePuzzles.generate(p)
@@ -134,6 +137,8 @@ func _run() -> void:
 		"ways through: logic, knowledge, force, skill and magic all occur", str(vias))
 	_ok("S10", n_main > 0, "some puzzles sit on the main way (each checked for another way)", "%d main of %d" % [n_main, n_pz])
 	print("    longest logic solution per model: %s" % str(lens))
+
+	_then()
 
 	# ---- the player API
 	var P := keep_plan
@@ -228,6 +233,36 @@ func _run() -> void:
 	_ok("T1", ms_total < 90000, "runtime under 90 s", "%d ms" % ms_total)
 	print("=== %d passed, %d failed ===" % [_pass, _fail])
 	quit(0 if _fail == 0 else 1)
+
+
+const THEN := "res://world/dungeons/tests/fixtures/old_form_plans.json"
+
+
+## Five plans made before 2026-12-23 (frozen: what the riddles read of a plan) and the riddles they had then, by the
+## planner and the riddles of 3b64c044e. Somebody may stand in such a place: its riddles never move.
+func _then() -> void:
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(THEN))
+	var D: Dictionary = v if v is Dictionary else {}
+	var moved: Array = []
+	var new_ones := 0
+	for k: String in D.keys():
+		var p: Dictionary = D[k].plan
+		if JSON.stringify(_said(p)) != JSON.stringify(D[k].riddles):
+			moved.append(k)
+		var q := p.duplicate(true)
+		q["rev"] = SitePuzzles.REV
+		var r := p.duplicate(true)
+		r.mission["own"] = {id = "x", room = "L0R01", level = 0}
+		new_ones += int(JSON.stringify(_said(q)) != JSON.stringify(D[k].riddles) and _said(q) == _said(r))
+	_ok("S11", D.size() == 5 and moved.is_empty(), "a plan of before, without a mark, has the riddles it had", str(moved))
+	_ok("F11", new_ones == D.size(), "planted: marked, or dealt a thing of its own, the same plan has today's", "%d of %d" % [new_ones, D.size()])
+
+
+static func _said(p: Dictionary) -> Array:
+	var out: Array = []
+	for z: Dictionary in SitePuzzles.generate(p).puzzles:
+		out.append([z.id, z.family, z.room, (z.clues as Array).map(func(c: Dictionary) -> String: return String(c.room)), str(z.start), float(z.grade)])
+	return JSON.parse_string(JSON.stringify(out))
 
 
 func _has(vs: Array, prefix: String) -> bool:

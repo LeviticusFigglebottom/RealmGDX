@@ -22,6 +22,11 @@
   },
   "groups": [
     {
+      "id": "difficulty",
+      "label": "How hard it is",
+      "doc": "Fighting, trade and deadlines, each set by itself."
+    },
+    {
       "id": "world",
       "label": "World",
       "doc": "Map size, shape, terrain and climate."
@@ -284,6 +289,7 @@
     },
     {
       "key": "world.landmass",
+      "option_rest": "inland",
       "type": "enum",
       "default": "coastline",
       "tier": "basic",
@@ -1582,7 +1588,7 @@
         1.0
       ],
       "supported_range": [
-        0.15,
+        0.12,
         0.9
       ],
       "reach": "chronicle"
@@ -1865,6 +1871,7 @@
     },
     {
       "key": "politics.colony_founding",
+      "offered_when": {"politics.realm_count": [0, 0]},
       "type": "float",
       "default": 0.3,
       "tier": "advanced",
@@ -1933,7 +1940,8 @@
       },
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -1961,7 +1969,8 @@
       },
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -2148,7 +2157,8 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Enabled pressure injectors.",
+      "not_offered": ["omen", "flood", "blight_spread"],
+      "doc": "Shocks that strike a world by themselves: plague, drought, beasts driven from their ground, a prophet, a new vein of ore.",
       "options": [
         "plague",
         "drought",
@@ -2566,11 +2576,13 @@
       },
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
       "key": "monsters.species_set",
+      "options_in": ["data/monsters/species.json"],
       "type": "set",
       "default": [
         "beast",
@@ -2606,7 +2618,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -2625,7 +2638,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -2644,7 +2658,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -2671,7 +2686,8 @@
       },
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -2690,7 +2706,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -2719,7 +2736,8 @@
       },
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -2765,6 +2783,7 @@
     },
     {
       "key": "magic.schools",
+      "options_in": ["data/magic/spells.json"],
       "type": "set",
       "default": [
         "heat",
@@ -2914,7 +2933,7 @@
       "type": "enum",
       "default": "normal",
       "tier": "basic",
-      "group": "combat",
+      "group": "difficulty",
       "read_by": [
         "combat",
         "chronicle.monsters"
@@ -3491,8 +3510,8 @@
       "key": "quests.clock_speed",
       "type": "float",
       "default": 1.0,
-      "tier": "advanced",
-      "group": "quests",
+      "tier": "basic",
+      "group": "difficulty",
       "read_by": [
         "chronicle.quests"
       ],
@@ -3772,7 +3791,7 @@
         "custom"
       ],
       "reach": "pending",
-      "reach_waits_on": "nothing on the New Journey path: the origin page's background decides it"
+      "reach_waits_on": "never: the origin page itself offers all three (a life of the place, a ready-made hero, one of your own), so a rule for it would do nothing"
     },
     {
       "key": "travel.encounter_rate",
@@ -3841,7 +3860,8 @@
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -3886,7 +3906,8 @@
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -4696,7 +4717,8 @@
       "reach": "live",
       "proof": [
         "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd",
-        "res://tests/config_live/test_config_live_road_sims.gd"
+        "res://tests/config_live/test_config_live_road_sims.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -4738,7 +4760,8 @@
       "reach": "live",
       "proof": [
         "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd",
-        "res://tests/config_live/test_config_live_road_sims.gd"
+        "res://tests/config_live/test_config_live_road_sims.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -5205,7 +5228,8 @@
       "reach": "live",
       "proof": [
         "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
-        "res://tests/config_live/test_config_live_road_sims.gd"
+        "res://tests/config_live/test_config_live_road_sims.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -5224,7 +5248,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -5244,7 +5269,8 @@
       "unit": "years",
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -5278,7 +5304,8 @@
       "doc": "Spring brood pulse for nest_brood species (P7 monthly lair slice).",
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -5719,7 +5746,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave6_reach.gd"
+        "res://tests/config_live/test_config_live_wave6_reach.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -5736,7 +5764,10 @@
         0.0,
         3.0
       ],
-      "reach": "chronicle"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wilds.gd"
+      ]
     },
     {
       "key": "player.farm_variance",
@@ -6992,6 +7023,7 @@
     },
     {
       "key": "dungeon.delve_setting",
+      "options_in": ["data/dungeons/db/delve_settings.json"],
       "type": "enum",
       "default": "wayfarer",
       "tier": "basic",
@@ -7190,6 +7222,37 @@
       "range": [
         0,
         6
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "economy.trade_terms",
+      "type": "enum",
+      "default": "usual",
+      "tier": "basic",
+      "group": "difficulty",
+      "read_by": ["player"],
+      "doc": "What a stall pays a seller, as a share of its own price (ValleySurfaces.TRADE_TERMS): generous 0.85, usual 0.75, hard 0.5. Whatever perks stand beside it, a stall never pays more than nine tenths of what the same buyer would pay it. Never read by the Chronicle.",
+      "options": ["generous", "usual", "hard"],
+      "staged": true,
+      "reach": "live",
+      "proof": ["res://tests/pr/test_three_difficulties.gd"]
+    },
+    {
+      "key": "politics.court_initiative",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "How often a neighbour's court turns to a realm a player rules by itself: a strong one asks a tribute, a friendly or a threatened one offers a pact. 0: never.",
+      "range": [
+        0,
+        4
       ],
       "live": true,
       "staged": true,

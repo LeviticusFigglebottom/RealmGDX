@@ -194,6 +194,9 @@ func _court_and_wed(v: LivingValley, slot: int) -> bool:
 	for a: ValleyResidents.Agent in v.ai_director.residents.agents:
 		if a.age != "adult" or a.key in ["children", "night_watch", "baker", "marta_quillfeather"] or not await _talk_to(v, a.key):
 			continue
+		await _bye(v)                            # courting is offered from the second talk on
+		if not await _talk_to(v, a.key):
+			continue
 		if _has_row(talk.last_response, "family:court") and String(talk.choose("family:court").get("outcome", "")) != "refused":
 			key = a.key
 			npc = talk.talking

@@ -66,8 +66,11 @@ static func capture(session: Object, slot: int) -> Dictionary:
 	var ld: Dictionary = led.to_slot_save_dict(slot) if led != null and led.is_slot_active(slot) else {}
 	var dl: Variant = session.get("deeds")
 	var st: Variant = (dl as Object).get("store") if dl is Object else null
-	return {"slot": slot, "coin_cp": c, "ledger": ld, "cp_per_crown": CP_PER_CROWN,
+	var out := {"slot": slot, "coin_cp": c, "ledger": ld, "cp_per_crown": CP_PER_CROWN,
 		"town_gone": TownLives.gone_names((st as Object).get("lives") as Dictionary) if st is Object else []}      # who will not be at their table
+	if session.has_meta(&"tie_partners") and (session.get_meta(&"tie_partners") as Dictionary).has(slot):
+		out["tie_partner"] = String((session.get_meta(&"tie_partners") as Dictionary)[slot])     # who of Belorgard he has a past with (Opening.apply)
+	return out
 
 
 static func _goods_in(ledger_dict: Dictionary, good: StringName) -> int:

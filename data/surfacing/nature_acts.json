@@ -97,6 +97,7 @@
    "prompt": "Kneel at the little shrine",
    "line": "A stone niche at a glade's edge, a figure worn faceless, a stub of candle in a cup.",
    "ritual": "Leave an offering and light the candle",
+   "blessing": "road",
    "boon": "wayfarers_grace",
    "lore": "story",
    "occupants": {

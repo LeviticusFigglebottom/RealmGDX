@@ -113,7 +113,10 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 		side_axis = dir.cross(Vector3(float(side), 0, 0))
 	side_axis = side_axis.normalized()
 	if has_hand:
-		side_axis = _wrist_pole(dir, side_axis, hand, a, d, sh, wrist)
+		# A weapon that only hangs from loose fingers (`loose` 0..1) does not swing the elbow out for the wrist's sake.
+		var free: float = spec.get("loose", 0.0)
+		var held := _wrist_pole(dir, side_axis, hand, a, d, sh, wrist)
+		side_axis = held if free <= 0.0 else held.rotated(dir, held.signed_angle_to(side_axis, dir) * free)
 	var upper_dir := dir.rotated(side_axis, a)
 	var elbow := sh + upper_dir * UPPER
 	var lower_dir := (sh + dir * d - elbow).normalized()
@@ -135,7 +138,7 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 	out[StringName("shoulder" + sfx)] = roll + shift
 	out["reach"] = miss
 	var gear := hand * us.inverse()
-	out["canon"] = {fist = to_board(wrist - hand.y * FIST), fwd = gear.z, up = gear.y, pole = pole, out = fb.x, shoulder = roll}
+	out["canon"] = {fist = to_board(wrist - hand.y * FIST), fwd = gear.z, up = gear.y, pole = pole, out = fb.x, shoulder = roll, loose = spec.get("loose", 0.0)}
 	return out
 
 
@@ -165,7 +168,7 @@ static func mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 			var y: Dictionary = b[k]
 			out[k] = {fist = (x.fist as Vector3).lerp(y.fist, t), fwd = _dir_lerp(x.fwd, y.fwd, t), up = _dir_lerp(x.up, y.up, t),
 				pole = (x.pole as Vector3).lerp(y.pole, t), out = _dir_lerp(x.out, y.out, t),
-				shoulder = (x.shoulder as Vector3).lerp(y.shoulder, t)}
+				shoulder = (x.shoulder as Vector3).lerp(y.shoulder, t), loose = lerpf(x.get("loose", 0.0), y.get("loose", 0.0), t)}
 		elif a.has(k) and t < 1.0:
 			# Only the first has this arm (a relaxed carry's free hand): it holds until the second is wholly in,
 			# then the arm is left to the layer below, as the second pose leaves it.

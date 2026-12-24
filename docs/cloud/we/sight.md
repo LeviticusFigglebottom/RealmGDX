@@ -9,14 +9,16 @@ Branch `claude/cloud-we-sight`. One place looks at the sky: `game/scenes/valley/
 - **Finding places.** His own sight is as short: places are found from nearer in fog and by night. A nest is still found 2 m outside its reach.
 - **A light.** Pitch torch and horn lantern could be bought but did nothing. Now their quick key lights them and puts them out: he sees by it and the dark no longer hides him. Rain (not a lantern) puts a torch out, and it says so. Not saved lit.
 - **Belorgard.** Storm, blizzard, blowing sand: whoever is idle goes in, to the Flagon or under the eaves; children are called in; Dain and Tessa cover their stalls and go, the others trade on. E at a covered stall says who has gone, when he is back and who still trades. The healer and the priest wait under their own eaves, where they can be asked. The watch keeps its posts and stands three times as long at each. In plain rain and snow only the idle and the children go in. When it passes they come back out. Hens, dogs and cats go under a wall. The Flagon's and the stable's lamps burn in a gloom by day, and the watch carries its lanterns.
+- **The other settlements.** Their people go by the same sky: in plain rain or snow the children and those without work go home, in a storm everybody who has a roof (a watchman keeps his post), each within seven minutes and by the street; come upon in a storm, they are in already. "What will the weather do?" can be asked there too.
+- **Slept through.** When the clock leaps (a night, a long wait) and the weather turned in it, everybody stands where it has long put them.
 - **Signs.** Within eight hours of a change people remark on it in passing ("Storm by evening. Mark me."), the old nearly always, others one time in three; the region's flocks come down and fly low before rain or worse. "What will the weather do?" stands in every resident's talk beside small talk and is answered with what truly comes and the rough hour. Small talk itself now knows the live sky (it always said "clear").
 
 ## Tests
-(filled in below once the regression run is through)
+`test_we_sight` (unit), `test_we_sight_journey` 17/17 from New Journey (J8: weather that turned while he slept is taken in before he wakes; PLANTED: the fog lifts and the crag's men see him), `test_we_settlement_sky` 19/19 in two settlements of two seeds (PLANTED `WE_SKY_PLANT=deaf`: ten checks fail).
 
 ## Not proved
 - Nothing was looked at: no picture, no llvmpipe render. Covers, carried light, low birds and the crowd under the eaves are checked only as state.
-- The other settlements' people (`SettlementCrowd`), road traffic, and Maud at the stable do not answer the weather or the question.
+- Road traffic, and Maud at the stable, do not answer the weather or the question.
 - Windows: the houses' panes glow the same at every hour, so there is nothing to light early.
 - `bubble_ai_director.gd`'s severe-weather rule stays unused: the walked town never runs it.
 - Penned beasts only stand or lie; the horses of the stable do not go under its roof.

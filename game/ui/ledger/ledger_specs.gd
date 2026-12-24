@@ -242,6 +242,9 @@ static func _theme_choice() -> Dictionary:
 static func _character() -> Dictionary:
 	return _page(&"character", MAT_WORKED, [
 		_sec("ledger.section.character.summary", func(m): return m.summary_card()),
+		_sec("ledger.section.character.attributes", func(m): return m.attribute_cards(), [
+			_verb("raise_attribute", func(m, c): return m.raise_attribute(String(c.get("attribute", ""))), func(c): return _has_op(c, "raise_attribute")),
+		]),
 		_sec("ledger.section.character.worn", func(m): return m.equipment_cards(), [
 			_verb("unequip", func(m, c): return m.unequip(String(c.get("equip_slot", "")))),
 			_verb("repair", func(m, c): return m.repair(int(c.get("item_id", 0))), func(c): return bool(c.get("can_repair", false))),
@@ -622,6 +625,7 @@ static func _mods() -> Dictionary:
 	return _page(&"mods", MAT_WRITTEN, [
 		_sec("ledger.section.mods.summary", func(m): return _mods_card(m), [
 			_verb("write_mod_list", func(m, _c): return m.write_enabled_manifest(), func(c): return bool(c.get("is_host", false)) and bool(c.get("manifest_dirty", false)), {"always": true}),
+			_verb("open_mods_folder", func(m, _c): return m.open_mods_folder(), null, {"always": true}),
 		]),
 		_sec("ledger.section.mods.packs", func(m): return m.mod_pack_cards(), [
 			_verb("turn_on", func(m, c): return m.set_pack_enabled(String(c.get("id", "")), true),
@@ -827,6 +831,7 @@ static func _mods_card(m: Object) -> Dictionary:
 	var lines: Array = []
 	lines.append(m.t("ledger.mods.none_on") if on == 0 else m.tp("ledger.mods.count_on", on))
 	lines.append(m.t("ledger.mods.how"))
+	lines.append(m.t("ledger.mods.folder", {"path": UiStrings.may_break(m.mods_folder())}))
 	if bool(c.get("restart_required", false)) or bool(c.get("manifest_dirty", false)):
 		lines.append(m.t("settings_panel.mods.restart_required_line"))
 	c["lines"] = lines

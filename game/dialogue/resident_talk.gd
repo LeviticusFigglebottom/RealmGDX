@@ -355,6 +355,8 @@ func _show(resp: Dictionary, opening: bool) -> Dictionary:
 		history.remove_at(0)
 	if panel != null:
 		panel.player_id = int(out.get("player", _player_person()))
+		if orchestrator != null and is_instance_valid(orchestrator) and orchestrator.get(&"text_scale") is float:
+			panel.text_scale = float(orchestrator.get(&"text_scale"))      # this slot's text size (Settings)
 		panel.show_response(out)
 	responded.emit(out)
 	if bool(out.get("closed", false)):

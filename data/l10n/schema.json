@@ -55,7 +55,7 @@
     {
       "id": "prefs",
       "prefix": "prefs.",
-      "summary": "All 7 preference group headings and all 44 client_prefs.json setting labels"
+      "summary": "All 7 preference group headings and all 45 client_prefs.json setting labels"
     },
     {
       "id": "opening",

@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ## 28 Verification Gates covering:
 ##   - DataRoot loading of `data/l10n/{schema,ui_en,ui_pseudo}.json` (>= 200 keys across all 6 groups)
-##   - 100% coverage of all 12 RPG screens (`screen.*`) and all 44 `client_prefs.json` settings (`prefs.*`)
+##   - 100% coverage of all 12 RPG screens (`screen.*`) and all 45 `client_prefs.json` settings (`prefs.*`)
 ##   - 100% key, plural-form, and `{placeholder}` parity between `ui_en.json` and `ui_pseudo.json`
 ##   - Exact deterministic match of `generate_pseudo_string()` against every entry in `ui_pseudo.json`
 ##   - Single-pass named placeholder interpolation & ICU-style pluralization (`1 day` vs `5 days`, `0/1/42 copper`)
@@ -134,7 +134,7 @@ func _run_sync_gates() -> void:
 		"screens=%d/12 missing=%s" % [expected_screens.size() - missing_screens.size(), str(missing_screens)]
 	)
 
-	# G05: All 44 client_prefs.json setting labels + 7 group headings covered under prefs.*
+	# G05: All 46 client_prefs.json setting labels + 8 group headings covered under prefs.*
 	var prefs_v: Variant = DataRoot.load_json("config/client_prefs.json")
 	var missing_prefs: Array[String] = []
 	var prefs_checked := 0
@@ -154,9 +154,9 @@ func _run_sync_gates() -> void:
 				if not _l10n.has_key(pk, "en"):
 					missing_prefs.append(pk)
 	_gate(
-		"G05_all_44_client_prefs_covered",
-		prefs_checked == 44 and groups_checked == 7 and missing_prefs.is_empty(),
-		"prefs=%d/44 groups=%d/7 missing=%s" % [prefs_checked, groups_checked, str(missing_prefs)]
+		"G05_all_46_client_prefs_covered",
+		prefs_checked == 46 and groups_checked == 8 and missing_prefs.is_empty(),
+		"prefs=%d/46 groups=%d/8 missing=%s" % [prefs_checked, groups_checked, str(missing_prefs)]
 	)
 
 	# G06: ui_pseudo.json loads cleanly with identical key count

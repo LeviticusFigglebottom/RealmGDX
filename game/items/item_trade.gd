@@ -53,8 +53,10 @@ func index() -> float:
 
 
 ## A relic is worth its silver and its name: what cloth fetches this week does not move it.
-func _index_for(it: ItemModel) -> float:
-	return 1.0 if GearCatalog.kind(it) == &"curio" else index()
+func _index_for(it: ItemModel, he_buys := false) -> float:
+	if GearCatalog.kind(it) == &"curio":
+		return 1.0
+	return index() * (ValleyWeSeasons.paid_for(session, it, SHOP_ASKS, SHOP_PAYS) if he_buys else ValleyWeSeasons.worth_of(session, it))      # cloud WE: a cloak in winter
 
 
 func _record() -> Dictionary:
@@ -103,7 +105,7 @@ func ask(it: ItemModel) -> int:
 
 
 func pays(it: ItemModel) -> int:
-	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * _index_for(it)))
+	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * _index_for(it, true)))
 
 
 ## "" when this keeper would take it, else why not, in his words.

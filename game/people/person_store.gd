@@ -970,6 +970,9 @@ func load_snapshot(b: PackedByteArray) -> void:
 		tags.append(StringName(tk))
 		_tag_index[StringName(tk)] = tags.size() - 1
 	names = d.names.duplicate(true)
+	for id: int in names:       # an older save may hold a name with the rules' mark in it
+		for part: String in ["name", "first"]:
+			names[id][part] = HamletPeople.plain_name(str(names[id][part]))
 	extra = d.extra.duplicate(true)
 	handled = d.handled.duplicate()
 	silenced = (d.get("silenced", {}) as Dictionary).duplicate()   # older snapshots: nobody was silenced

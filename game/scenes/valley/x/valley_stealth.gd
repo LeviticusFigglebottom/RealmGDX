@@ -5,14 +5,14 @@ extends RefCounted
 ## One share of sight: WeWeatherLife.eyes (fog, rain, the dark; undone by a light in his hand or beside him, `stands_lit`)
 ## times what his own body leaves to be seen (`share`: crouched, creeping). `mark_rows` puts it on every witness row, so
 ## the witnesses of a deed, the watch after him and the crag's men read the same number. His steps are the same for the
-## 4 m from which he is heard. The eye (ValleyHUD.show_eye) is CrimeWitness.eye on those very rows: it cannot say
-## anything else than what the deed would. It shows only while he crouches or stands at something to steal.
+## 4 m from which he is heard. The HUD's eye (ValleyAwareness, cloud T) reads those very rows by the witnesses' own rule.
 ##
-## A ValleyLife provider for its frame only (the eye). Nothing is saved but that the eye was explained once.
+## A ValleyLife provider for its frame only (the eye's first showing is explained). Nothing else is saved.
 
 const DATA_REL := "world/stealth.json"
 const WORDS_REL := "realm/stealth_words.json"
 const EYE_S := 0.2
+enum {UNSEEN, HALF_SEEN, SEEN}
 
 ## Tests only: the dark, or the crouch, counts for nothing, as before (planted faults).
 static var planted_no_dark := false
@@ -21,7 +21,6 @@ static var planted_no_crouch := false
 static var _doc: Dictionary = {}
 static var _words: Dictionary = {}
 
-var state := -1                 # what the eye shows now (CrimeWitness.UNSEEN ..; -1 put away)
 var _t := 0.0
 
 
@@ -188,53 +187,27 @@ static func _shines(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3
 
 # ------------------------------------------------------------------ the eye
 
-## What the eye says of him now: the witnesses' own answer, and the crag's men (their notice, or their chase).
-static func look(valley: Node) -> int:
-	var s: Object = valley.get(&"session")
-	var dl: ValleyDeeds = s.get(&"deeds") as ValleyDeeds if s != null else null
-	var a := body_of(valley)
-	if dl == null or a == null:
-		return CrimeWitness.UNSEEN
-	var pr: ValleyDeedsPresenter = valley.call(&"_deeds_presenter")
-	var seen := CrimeWitness.eye(dl.ensure(), dl.person_of(int(valley.get(&"local_slot"))), a.global_position, pr.observers(), pr._los)
-	return maxi(seen, _foes(valley, a.global_position)) if seen < CrimeWitness.SEEN else seen
+## What the HUD's eye says of him now, in three steps (ValleyAwareness.read: the people by the witnesses' own rule, the foes).
+static func look(valley: LivingValley) -> int:
+	return step_of(int(ValleyAwareness.of(valley).read().get("level", 0)))
 
 
-static func _foes(valley: Node, at: Vector3) -> int:
-	var ce: Variant = valley.get(&"combat_encounters")
-	if not (ce is ValleyCombatEncounters) or not is_instance_valid(ce):
-		return CrimeWitness.UNSEEN
-	var we := WeWeatherLife.on(valley)
-	var reach := ValleyCombatEncounters.BANDIT_AGGRO_RADIUS_M * (we.eyes() if we != null else 1.0) * share(valley)
-	var best: int = CrimeWitness.UNSEEN
-	for f: Dictionary in ((ce as ValleyCombatEncounters)._fighters as Array):
-		if String(f.get("kind", "")) != "bandit" or not bool(f.get("alive", false)):
-			continue
-		var d := Vector2((f["pos"] as Vector3).x - at.x, (f["pos"] as Vector3).z - at.z).length()
-		if d <= (float(doc().get("foe_seen_m", 40.0)) if bool(f.get("aggro", false)) else reach):
-			return CrimeWitness.SEEN
-		if d <= reach * CrimeWitness.NEARLY:
-			best = CrimeWitness.HALF_SEEN
-	return best
+static func step_of(level: int) -> int:
+	return UNSEEN if level <= 0 else (SEEN if level >= 3 else HALF_SEEN)
 
 
-## ValleyLife provider: the eye is asked five times a second while it matters.
+## ValleyLife provider: the first time the eye opens, one line says what it is.
 func on_valley_tick(lv: Node, dt: float) -> void:
 	_t += dt
 	if _t < EYE_S:
 		return
 	_t = 0.0
-	var a := body_of(lv)
-	var on := a != null and not a.is_down() and not a.is_riding() and not a.is_swimming and not bool(lv.get(&"_in_dungeon")) \
-		and (a.crouched or ValleyThiefLife.at_box(lv))
-	state = look(lv) if on else -1
 	var hud: Variant = lv.get(&"hud")
-	if not (hud is ValleyHUD) or not is_instance_valid(hud):
+	if not (hud is ValleyHUD) or not is_instance_valid(hud) or (hud as ValleyHUD).awareness_eye == null \
+			or not (hud as ValleyHUD).awareness_eye.is_visible_in_tree():
 		return
-	(hud as ValleyHUD).show_eye(state)
-	if state >= 0 and (hud as ValleyHUD).eye_shown() >= 0:
-		var law := ValleyLaw.of(lv.get(&"session"))
-		var th: Dictionary = law.thief(int(lv.get(&"local_slot"))) if law != null else {"eye_told": true}
-		if not bool(th.get("eye_told", false)):
-			th["eye_told"] = true
-			(hud as ValleyHUD).show_toast(word("eye_first"), 7.0)
+	var law := ValleyLaw.of(lv.get(&"session"))
+	var th: Dictionary = law.thief(int(lv.get(&"local_slot"))) if law != null else {"eye_told": true}
+	if not bool(th.get("eye_told", false)):
+		th["eye_told"] = true
+		(hud as ValleyHUD).show_toast(word("eye_first"), 7.0)

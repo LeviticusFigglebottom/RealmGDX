@@ -63,7 +63,9 @@ var _post_m14_epoch_captured: bool = false
 var theme_id: String = ThemeData.DEFAULT_ID
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
+var pack_preset: Dictionary = {}        # V173: a mod's world preset, whole, so that the journey lasts without the mod (saved)
 var own_rules: Dictionary = {}          # the rows the player changed in New Journey (saved; the world's own come from preset_name)
+var site_plans_rev := 2                 # which published build's planner made the dungeons of a save that has no plans (SiteKept)
 var rules_kept := true                  # false: loaded from a save older than the rules field; it plays on by the rules it had
 var world_seed: int = 1
 ## The seed of the home valley's ground, plots and growth (Belorgard, hamlet 0). It is one hand-made place, HOME_LAND, in every
@@ -146,6 +148,7 @@ var artisans_hub: Object = null
 var agrarian_hub: Object = null
 var court_spectacle_hub: Object = null
 var autosave_manager: AutosaveManager = null
+var before_save := Callable()              # set by the clock that runs this session
 var prefs_store: ClientPrefsStore = null
 var input_binder: InputBinder = null
 var telemetry: BalanceTelemetryLog = null
@@ -714,6 +717,7 @@ func _register_session_subsystems() -> void:
 	ValleyHomes.register(self)  # B2 property: furnishings, lodger, weekly reckoning of the walked town's houses (PLYR, valley_homes)
 	WildPlacesStore.register(self)  # cloud Y parts 3/4: wild places, nests and hunting grounds (LAIR, wild_places)
 	StationCraft.register_save(self)  # cloud W craft: the town stations' modes, practice and buyers (ECON, valley_craft)
+	RealmLawBook.register(self)  # cloud U laws: the realm's laws last cried, licences and leaves (NOTB, realm_laws)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
 	VillagesLog.register(self)  # cloud Y: what each slot did in the towns away from home (PLYR, villages)
 	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
@@ -788,6 +792,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# Lane M live cadence (SIM_CONTRACT §20.9): the one switch is LiveCadence.ENABLED_BY_DEFAULT (or opts.live_cadence).
 	# Off: overrides unchanged. On: the staged live-politics knobs join the world overrides (they act only after a join).
 	own_rules = _JourneyKnobs.own_rows(preset_name, overrides).duplicate(true)
+	pack_preset = PackPresets.to_save(preset_name)
 	rules_kept = true
 	var sim_overrides := LiveCadence.with_live_knobs(overrides, opts)   # what the Chronicle is told: it knows its preset itself
 	overrides = LiveCadence.with_live_knobs(_JourneyKnobs.world_rules(preset_name, overrides), opts)
@@ -814,7 +819,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		world_seed = int(wizard_ch.call(&"get_seed"))
 	# Decided once, here, and then only read: the switch may have moved when the save is opened. A journey begun with the country
 	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
-	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() else HOME_LAND))
+	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() and ThemeTown.country() else HOME_LAND))
 	home_land_rev = int(opts.get("home_land_rev", GROUND_REV))
 	var adopt_person := maxi(0, int(opts.get("adopt_person", 0)))
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
@@ -824,6 +829,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	if weather_sim != null and not overrides.is_empty() and weather_sim.has_method(&"apply_knobs"):
 		weather_sim.call(&"apply_knobs", overrides)
 	_rebuild_m9_m11_m13(world_seed)
+	surfaces.apply_knobs(overrides)                        # economy.trade_terms
 	game_session.theme_id = theme_id
 	game_session.set_threads(threads)
 	if adopt_wizard:
@@ -949,12 +955,18 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# purse and kit already rode `bg_in` (CreatorJourney.background_with_creator) into apply_background_start.
 	if opts.get("creator") is Dictionary and not (opts["creator"] as Dictionary).is_empty():
 		journey["creator"] = (opts["creator"] as Dictionary).duplicate(true)
+	if TownDuty.serves(String(bg_in.get("role", ""))) and bool(bg_in.get("takeover", false)):
+		journey["service"] = String(bg_in["role"])      # somebody gives him his day's work (TownDuty), from a fresh journey on
 	# VISION P2: the way the journey began ({id, road}); ValleyOrientation reads the road.
 	if opts.get("experience") is Dictionary and not (opts["experience"] as Dictionary).is_empty():
 		journey["experience"] = (opts["experience"] as Dictionary).duplicate(true)
 		journey["experience_goods"] = _give_experience_goods(int(join_slots[0]) if not join_slots.is_empty() else 0, String(journey["experience"].get("id", "")))
+		if not (JourneyExperiences.find(String(journey["experience"].get("id", ""))).get("own_business", []) as Array).is_empty():
+			journey["experience_business"] = ""      # a shop to be handed over (TownOwn.start_shop), once, on a fresh journey only
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
+	if overrides.has("time.start_season"):  # cloud WE: the season he chose holds for the day he begins on, not for the calendar's first
+		weather_sim.apply_knobs({"time.start_season": overrides["time.start_season"]})
 	weather_sim.prime_ground()             # cloud WE: a winter start opens on its snow, a wet spring on its mud
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
 	if req_weather != "" and req_weather != "auto":
@@ -1168,6 +1180,8 @@ var _start_who := {}                  # player_slot -> {creator, background}, se
 
 
 func _grant_starting_gear(player_slot: int, person_id: int) -> Dictionary:
+	if not ThemeTown.runs("start_gear"):
+		return {"ok": true, "kind": "none", "items": []}    # B5: this theme's newcomer carries its goods, not the default kit
 	var who: Dictionary = (_start_who.get(player_slot, {}) as Dictionary).duplicate()
 	who["person"] = person_id
 	who["seed"] = world_seed
@@ -1285,8 +1299,10 @@ func slot_has_mount(player_slot: int) -> bool:
 		var mad: Variant = gs_v.call(&"get_subsystem", "valley_mounts")
 		if mad != null and mad.has_method(&"to_dict"):
 			var rec: Dictionary = mad.call(&"to_dict", player_slot)
-			if not (rec.get("horses", []) as Array).is_empty():
-				return true
+			var gone := String(((rec.get("goods", {}) as Dictionary).get("theft", {}) as Dictionary).get("horse", ""))
+			for h: Variant in (rec.get("horses", []) as Array):
+				if not (h is Dictionary) or gone == "" or String((h as Dictionary).get("id", "")) != gone:       # cloud WE: a stolen one carries nobody
+					return true
 	if hub_m8 != null and hub_m8.travel != null and hub_m8.travel.slots.has(player_slot):
 		var ts: Dictionary = hub_m8.travel.slots[player_slot]
 		if int(ts.get("mounted_id", 0)) > 0 or not (ts.get("mounts", []) as Array).is_empty():
@@ -1308,7 +1324,8 @@ func _settlement_record_by_id(sid: int) -> Dictionary:
 
 
 ## Pure deterministic route forecast between `player_slot`'s current settlement and `to_settlement_id`.
-func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: String = "trot") -> Dictionary:
+## `by`: "road", "guide" (a hired man over a shut pass) or "ferry" (no mud and no snow on the water).
+func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: String = "trot", by: String = "road") -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
 	var from_id := int(slot_locations.get(player_slot, active_settlement_id))
@@ -1320,17 +1337,30 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	var to_rec := _settlement_record_by_id(to_settlement_id)
 	if to_rec.is_empty():
 		return {"ok": false, "error": "unknown destination settlement %d" % to_settlement_id}
-	var dx := float(to_rec.get("x", 0.0)) - float(from_rec.get("x", 0.0))
-	var dz := float(to_rec.get("z", 0.0)) - float(from_rec.get("z", 0.0))
-	var raw_m := sqrt(dx * dx + dz * dz)
-	var dist_km := maxf(0.5, snappedf(raw_m / 1000.0 if raw_m > 10.0 else 1.8, 0.1))
+	var dist_km := _road_km(from_id, to_settlement_id)
+	# Cloud WE: the weather on the way. A shut pass sends him round, or nowhere without a guide (ValleyWeRoads.way).
+	var way: Dictionary = {"state": &"open", "round": 0, "km": dist_km} if by == "ferry" else ValleyWeRoads.way(self, from_id, to_settlement_id, _road_km)
+	var guided: bool = by == "guide" and way["state"] == &"shut"
+	if way["state"] == &"shut" and not guided:
+		var shut_why := ValleyRoadTravel.word("pass_shut", {"to": settlement_name(to_settlement_id)})
+		return {"ok": false, "error": shut_why, "why": shut_why, "pass": "shut", "distance_km": dist_km,
+			"from_id": from_id, "to_id": to_settlement_id}
+	dist_km = snappedf(float(way["km"]), 0.1)
 	var norm_gait := gait.strip_edges().to_lower()
 	if not (norm_gait in ["walk", "trot", "gallop"]):
 		norm_gait = "trot"
 	var mounted := slot_has_mount(player_slot)
 	var gait_mult := 1.0 if norm_gait == "walk" else (1.18 if norm_gait == "trot" else 1.40)
 	var speed_kph := (4.8 if not mounted else 9.6) * gait_mult
-	var hours := maxf(1.0, snappedf(dist_km / speed_kph, 0.5))
+	var dry_hours := maxf(1.0, snappedf(dist_km / speed_kph, 0.5))
+	var pr: Dictionary = WeatherActs.rules().get("pass", {})
+	var rider := WeatherActs.MOUNT if mounted else WeatherActs.FOOT
+	var ground := 1.0 if by == "ferry" else WeatherActs.pace(self, rider)
+	if way["state"] == &"hard":
+		ground *= float(pr.get("hard_pace", 0.75))
+	elif guided:
+		ground *= float(pr.get("guide_pace", 0.5))
+	var hours := maxf(1.0, snappedf(dry_hours / maxf(ground, 0.1), 0.5))
 	var days := clampi(int(ceil(hours / 10.0)), 1, 30)
 	var ov := _JourneyKnobs.overrides_of(self)
 	var ft_mode := String(ov.get("travel.fast_travel", "roads")).strip_edges().to_lower()
@@ -1354,10 +1384,19 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	if cargo_cp > 0 and int(cr.get("per_cp", 0)) > 0:
 		cargo_add = minf(float(cr.get("max", 0.25)), float(cargo_cp) / float(cr["per_cp"]) * float(cr.get("add", 0.05)))
 	danger += cargo_add
+	if way["state"] == &"hard":
+		danger += float(pr.get("hard_danger", 0.06))
+	elif guided:
+		danger += float(pr.get("guide_danger", 0.1))
 	var enc_chance := clampf(danger * rate * clampf(float(days) * 0.5, 0.5, 2.0), 0.0, 0.90)
 	return {
 		"cargo_cp": cargo_cp,
 		"cargo_danger": snappedf(cargo_add, 0.01),
+		"dry_hours": dry_hours,
+		"ground": snappedf(ground, 0.01),
+		"slow_why": "" if hours <= dry_hours and int(way["round"]) == 0 else ValleyRoadTravel.slow_words(self, way, hours, dry_hours, rider),
+		"pass": "guide" if guided else String(way["state"]),
+		"round_id": int(way["round"]),
 		"ok": true,
 		"from_id": from_id,
 		"to_id": to_settlement_id,
@@ -1376,11 +1415,19 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	}
 
 
+## The kilometres between two towns, as the crow flies over the Chronicle's own map.
+func _road_km(a: int, b: int) -> float:
+	var ra := _settlement_record_by_id(a)
+	var rb := _settlement_record_by_id(b)
+	var raw_m := Vector2(float(rb.get("x", 0.0)) - float(ra.get("x", 0.0)), float(rb.get("z", 0.0)) - float(ra.get("z", 0.0))).length()
+	return maxf(0.5, snappedf(raw_m / 1000.0 if raw_m > 10.0 else 1.8, 0.1))
+
+
 ## Executes deterministic multi-settlement fast travel with Chronicle time compression, road encounter roll
 ## (STREAM_TRV_ENCOUNTER obeying `travel.encounter_rate`), market sync, journal entry & News-on-Arrival digest.
 func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Dictionary = {}) -> Dictionary:
 	var gait := String(opts.get("gait", "trot"))
-	var plan := plan_settlement_travel(player_slot, to_settlement_id, gait)
+	var plan := plan_settlement_travel(player_slot, to_settlement_id, gait, String(opts.get("mode", "road")))
 	if not bool(plan.get("ok", false)):
 		return plan
 	var days := int(plan["travel_days"])
@@ -2494,6 +2541,9 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		surfaces.market.price_mult_bp[tid] = mult_bp
 		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
 		surfaces.market.stock[tid] = st_units
+	var law_book := RealmLawBook.of(self)
+	if law_book != null and settlement_id == active_settlement_id:
+		law_book.apply_market(surfaces.market)  # cloud U laws: an open market or a guild charter
 	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
 	TownMatters.apply_market(self)  # cloud MQ: how the town's last quarrels ended, in its prices
 	ValleyStories.apply_market(self)  # cloud MQ: what the great stories' endings left in the town's prices
@@ -2517,7 +2567,7 @@ func price_board(settlement_id: int = 0) -> Dictionary:
 		var base_cp := int(ValleySurfaces.BASE_PRICES.get(gsn, 12))
 		var mult_bp := clampi(int(round(ratio * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
 		var shop_buy := maxi(1, (base_cp * mult_bp) / ValleySurfaces.BP)
-		var shop_sell := maxi(1, (base_cp * mult_bp * ValleySurfaces.SELL_RATIO_BP) / (ValleySurfaces.BP * ValleySurfaces.BP))
+		var shop_sell := maxi(1, (base_cp * mult_bp * (surfaces.sell_ratio_bp if surfaces != null else ValleySurfaces.SELL_RATIO_BP)) / (ValleySurfaces.BP * ValleySurfaces.BP))
 		rows.append({
 			"theme_id": tid,
 			"label": ValleySurfaces.display_name(gsn),
@@ -2590,6 +2640,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			res = quest_director.deed_kill_bandit_captain(chronicle, player_slot, sid, target_id, quest_log)
 			if bool(res.get("ok", false)):
 				get_structure_state(sid)["bandits_cleared"] = true
+		"clear_lair":
+			res = quest_director.deed_clear_lair(chronicle, player_slot, sid, quest_log)
 		"raid_caravan":
 			var cid := int(opts.get("caravan_id", _pick_active_caravan_id()))
 			var csnap: Dictionary = chronicle.call(&"view").call(&"party", cid) if cid != 0 else {}
@@ -2650,6 +2702,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"burn_granary": "Granary Put to the Torch",
 			"deliver_grain": "Grain Relief Delivered",
 			"kill_bandit_captain": "Bandit Captain Slain",
+			"clear_lair": "The Den Is Empty",
 			"raid_caravan": "Valley Caravan Raided",
 			"escort_caravan": "Caravan Escorted Safely",
 		}
@@ -2657,6 +2710,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"burn_granary": "Fire consumed the tithe granary at %s; grain prices surged across the square." % sname,
 			"deliver_grain": "Delivered sacks of grain into %s, easing hunger and steadying market prices." % sname,
 			"kill_bandit_captain": "Cleared the raider leader menacing %s and restored safety to the road." % sname,
+			"clear_lair": "The beasts that hunted round %s are dead. The herds can go out again." % sname,
 			"raid_caravan": "Plundered a valley trade caravan on the road; merchants brace for shortages.",
 			"escort_caravan": "Saw a trade caravan safely through to market in %s." % sname,
 		}
@@ -3000,6 +3054,8 @@ static func _stamp_envelope_theme_id(raw_bytes: PackedByteArray, target_theme: S
 func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
+	if before_save.is_valid():
+		before_save.call()          # the Chronicle has lived the hours the sky has (LivingClock.catch_up)
 	flush_p5_day()  # a P5 day still in its slices is finished before it is written
 	reconcile_purses()
 	var save_path := normalize_save_path(path)
@@ -3268,6 +3324,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	# The loaded journey's rules, before anything below reads them (Continue boots a session that never had them).
 	var rules_before := game_session.config_overrides
 	game_session.config_overrides = LiveCadence.with_live_knobs(_JourneyKnobs.world_rules(preset_name, own_rules) if rules_kept else {}, opts)
+	surfaces.apply_knobs(game_session.config_overrides)    # economy.trade_terms
 
 	# Restore exact per-slot PlayerSlots metadata (last_client_seq, focus_province, joined, flags)
 	# so ValleySurfaces.slot_hash() and monotonic client_seq continue bit-identically.
@@ -3446,7 +3503,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		weather_sim.world_seed = world_seed
 		sync_weather_to_world("", now_t_ld, false)
 	if not ld_ov.is_empty() and weather_sim != null and weather_sim.has_method(&"apply_knobs"):
-		weather_sim.call(&"apply_knobs", ld_ov)
+		var w_ov := ld_ov.duplicate()
+		if not _valley_adapter.restored_weather_state.is_empty():
+			w_ov.erase("time.start_season")     # cloud WE: the season a journey began in is no season to go back to on every load
+		weather_sim.call(&"apply_knobs", w_ov)
 
 	_econ_adapter.clear_staged_load()
 	_valley_adapter.clear_staged_load()
@@ -3476,11 +3536,13 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 ## `get_sites()` rows or an explicit `region_plan`. Pure headless; zero 3D or rendering state.
 func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: bool = false) -> Dictionary:
 	if not force_rebuild and not site_dungeon_roster.is_empty() and region_plan.is_empty():
+		SiteKept.lay(self, site_dungeon_roster)                          # a site entered since keeps the plan it has
 		return SiteAfterLive.overlay_roster(self, site_dungeon_roster)   # cloud DB life after: plans as they stand now
 	var ov := _JourneyKnobs.overrides_of(self)
 	var knobs := DungeonRoster.resolve_knobs(ov)
 	if not region_plan.is_empty():
-		site_dungeon_roster = SiteDungeonRoster.from_region_plan(region_plan, knobs, {}, ov)
+		site_dungeon_roster = SitePlansAhead.take(region_plan, knobs, ov)
+		SiteKept.lay(self, site_dungeon_roster)
 		return SiteAfterLive.overlay_roster(self, site_dungeon_roster)
 	if chronicle != null and chronicle.has_method(&"get_sites"):
 		var world := {}
@@ -3491,6 +3553,7 @@ func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: boo
 		if chronicle.has_method(&"get_year"):
 			world["year"] = int(chronicle.call(&"get_year"))
 		site_dungeon_roster = SiteDungeonRoster.from_chronicle(chronicle, knobs, world, ov)
+	SiteKept.lay(self, site_dungeon_roster)
 	return SiteAfterLive.overlay_roster(self, site_dungeon_roster)
 
 
@@ -3595,6 +3658,9 @@ func record_site_dungeon_progress(
 	var plans: Dictionary = roster.get("plans_by_site_id", {})
 	var plan: Dictionary = plans.get(site_id, {})
 	var near: Dictionary = (roster.get("near_by_site_id", {}) as Dictionary).get(site_id, {})
+	if plan.is_empty():             # cloud DB: the barrow every journey has stands on no roster
+		plan = DbBarrow.plan_in(self, site_id)
+		near = DbBarrow.near_in(self) if not plan.is_empty() else near
 	var res: Dictionary
 	match action:
 		"take_errand":
@@ -3627,6 +3693,12 @@ func record_site_dungeon_progress(
 			res = save.learn_boss(player_slot, site_id, String(arg))
 		"boss_end":     # cloud DB: the boss settled another way (DbBossEnd: coin, deed, journal)
 			res = DbBossEnd.apply(self, save, player_slot, site_id, String(arg), plan, near)
+		"boss_phase":   # cloud DB: the phase a fight now on has come to, for a save made in it (0: he left it)
+			res = save.set_boss_phase(site_id, String(arg).to_int())
+		"trophy_lay", "trophy_take":   # cloud DB: the one thing on the slain boss, left there and taken by hand (SiteTrophy)
+			res = SiteTrophy.apply(self, save, player_slot, site_id, action, String(arg), plan, near)
+		"post":         # cloud DB: a price paid or pried past, a rest taken, what a den asked settled (SitePostsSave)
+			res = SitePostsSave.apply(self, save, player_slot, site_id, String(arg), plan, near)
 		_:
 			return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "unknown action: %s" % action}
 
@@ -3669,6 +3741,8 @@ func record_site_dungeon_progress(
 	}
 	if res.has("why"):
 		out_sd["why"] = String(res.why)   # cloud DB: why a boss ending was refused
+	if res.has("post"):
+		out_sd["post"] = (res.post as Dictionary).duplicate()   # cloud DB: what was left as a price
 	var sd_loot := SiteLoot.after_progress(self, player_slot, site_id, action, arg, plan, res)   # cloud DB loot (docs/cloud/db/LOOT.md)
 	if not sd_loot.is_empty():
 		out_sd["loot"] = sd_loot
@@ -3817,8 +3891,12 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		}
 		if not _session.kept_places.is_empty():
 			out["kept_places"] = KeptPlaces.to_save(_session.kept_places)
+		if _session.site_plans_rev < 2:
+			out["site_plans_rev"] = _session.site_plans_rev
 		if _session.rules_kept:
 			out["own_rules"] = _session.own_rules.duplicate(true)
+		if not _session.pack_preset.is_empty():
+			out["pack_preset"] = _session.pack_preset.duplicate(true)
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
 		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
@@ -3884,7 +3962,10 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		# A save from before the rules were kept (every published one) plays on by the rules it had: none of its preset's.
 		_session.rules_kept = vs.has("own_rules")
 		_session.own_rules = (vs.get("own_rules", {}) as Dictionary).duplicate(true)
+		_session.pack_preset = (vs.get("pack_preset", {}) as Dictionary).duplicate(true)
+		PackPresets.keep(_session.preset_name, _session.pack_preset)
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
+		_session.site_plans_rev = SiteKept.rev_of(vs)
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
 		_session.plants_rev = int(vs.get("plants_rev", 0))
@@ -4061,6 +4142,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.own_rules must be a Dictionary"
 		if vs.has("kept_places") and not (vs["kept_places"] is Array):
 			return "TRVL.kept_places must be an Array"
+		if vs.has("pack_preset") and not (vs["pack_preset"] is Dictionary):
+			return "TRVL.pack_preset must be a Dictionary"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
 		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "ground_rev", "plants_rev", "jump_in_year", "active_settlement_id"]:

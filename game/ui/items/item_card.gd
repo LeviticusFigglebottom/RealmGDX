@@ -7,6 +7,7 @@ extends RefCounted
 const Page := preload("res://ui/screens/hub_page.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const STATE_WORDS := {"sound": "in good order", "worn": "worn", "damaged": "badly worn", "broken": "broken: a smith must remake it"}
+const EATEN_WORDS: Array[String] = ["Spotted", "Pitted", "Deeply pitted", "Eaten", "Eaten through"]      # by corrosion step
 const BY_HAND := {"sew": "Sewn by hand", "carve": "Carved by hand", "lace": "Laced by hand", "knap": "Knapped from the stone", "grind": "Ground on a wheel", "tan": "Tanned and shaped"}
 const BAND_WORDS := {"crude": "rough work", "common": "plain work", "fine": "fine work", "masterwork": "a master's work"}
 
@@ -94,6 +95,9 @@ static func warnings(it: ItemModel) -> Array[String]:
 	var st := String(it.condition.get("state", "sound"))
 	if st != "sound":
 		out.append(String(STATE_WORDS.get(st, st)).capitalize() if st != "broken" else "Broken: a smith must remake it")
+	var eaten := int(it.condition.get("corrosion_steps", 0))       # cloud DB (P42): what an ooze has done to it
+	if eaten > 0:
+		out.append("%s with %s: a smith can clean it" % [EATEN_WORDS[clampi(eaten, 1, EATEN_WORDS.size()) - 1], String(it.condition.get("corrosion_material", "rust"))])
 	if it.craft_spec.has(ValleyGear.LOAN_KEY):
 		out.append(GearCatalog.word("borrowed") % String(it.craft_spec[ValleyGear.LOAN_KEY]))
 	if it.is_stolen():

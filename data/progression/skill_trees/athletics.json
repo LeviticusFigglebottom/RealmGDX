@@ -110,6 +110,18 @@
       "consumer": "game/scenes/valley/valley_road_travel.gd",
       "token": "athletics.road_mult",
       "doc": "pace on the walked roads on foot (ValleyRoadTravel.travel: the trip's minutes / this); band: when you lead a war band, its pace"
+    },
+    "athletics.act_climb": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "jump",
+      "consumer": "game/scenes/valley/sk/hooks/sk_hooks_grit.gd",
+      "token": "athletics.act_climb",
+      "doc": "from a jump he pulls himself up a wall twice as high as anyone else can, for wind (RigActor._step_up, WALL_STEP)"
     }
   },
   "perks": [
@@ -117,6 +129,7 @@
       "id": "athletics_1a",
       "tier": 1,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.sprint_mult",
@@ -129,6 +142,7 @@
       "id": "athletics_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.wind_mult",
@@ -141,6 +155,7 @@
       "id": "athletics_2a",
       "tier": 2,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.swim_mult",
@@ -153,10 +168,16 @@
       "id": "athletics_2b",
       "tier": 2,
       "side": "b",
+      "kind": "act",
       "effects": [
         {
           "key": "athletics.land_mult",
           "value": 0.4,
+          "scope": "self"
+        },
+        {
+          "key": "athletics.act_climb",
+          "value": 1.0,
           "scope": "self"
         }
       ]
@@ -165,6 +186,7 @@
       "id": "athletics_3a",
       "tier": 3,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.road_mult",
@@ -177,6 +199,7 @@
       "id": "athletics_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.road_mult",
@@ -189,6 +212,7 @@
       "id": "athletics_4a",
       "tier": 4,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.breath_mult",
@@ -201,6 +225,7 @@
       "id": "athletics_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.sprint_mult",
@@ -213,6 +238,7 @@
       "id": "athletics_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.wind_mult",
@@ -225,6 +251,7 @@
       "id": "athletics_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.swim_mult",
@@ -242,6 +269,7 @@
       "id": "athletics_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.land_mult",
@@ -259,6 +287,7 @@
       "id": "athletics_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.road_mult",
@@ -271,6 +300,7 @@
       "id": "athletics_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.road_mult",
@@ -283,6 +313,7 @@
       "id": "athletics_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.wind_mult",
@@ -295,6 +326,7 @@
       "id": "athletics_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.sprint_mult",
@@ -307,6 +339,7 @@
       "id": "athletics_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.land_mult",
@@ -324,6 +357,7 @@
       "id": "athletics_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.breath_mult",
@@ -341,6 +375,7 @@
       "id": "athletics_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.road_mult",
@@ -358,6 +393,7 @@
       "id": "athletics_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.sprint_mult",
@@ -375,6 +411,7 @@
       "id": "athletics_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "athletics.road_mult",

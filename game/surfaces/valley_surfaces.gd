@@ -26,6 +26,9 @@ const BP := 10000
 const MIN_PRICE_MULT_BP := 2500      # 0.25x floor (GAME_PLAN §4.4)
 const MAX_PRICE_MULT_BP := 40000     # 4.00x ceiling (GAME_PLAN §4.4)
 const SELL_RATIO_BP := 7500          # merchants buy at 75% of current local price
+## economy.trade_terms (the journey's rule): what a stall pays, in basis points of its own price.
+const TRADE_TERMS := {"generous": 8500, "usual": SELL_RATIO_BP, "hard": 5000}
+var sell_ratio_bp: int = SELL_RATIO_BP
 const INN_ROOM_RATE := 12            # copper coins per night
 const MAX_NIGHTS := 365
 const MAX_QTY := 10000
@@ -124,6 +127,9 @@ var market: Dictionary = {
 ##   inns:    inn id -> {name, rate}
 var markets: Dictionary = {}
 var inns: Dictionary = {}
+## Cloud U laws: the town's own inn under the realm's guest right (basis points of INN_ROOM_RATE; RealmLawBook.apply
+## sets it from the law in force, so it is not saved).
+var inn_rate_bp := BP
 ## The exchange rule of the active theme (B5), or null for coin. When set (ValleySession.set_theme_id, from the theme's
 ## `economy/exchange.json` mode "barter"), a market buy is paid and a market sale is paid out in goods through it
 ## (`can_pay(slot, cp)`, `settle_buy(slot, cp)`, `settle_sell(slot, cp)`; ThemeSitesLedger) and no coin moves on either
@@ -268,6 +274,8 @@ func can_pay(player_slot: int, total_cp: int) -> bool:
 
 ## The slot's purse in copper (-1 for an unknown slot). The valley's one purse (ValleyPurse mirrors it).
 func coin_of(player_slot: int) -> int:
+	if exchange != null and _players.has(player_slot):
+		return 0                     # B5: where goods are bartered there is no coin to hold, find or be paid
 	return int(_players[player_slot].coin) if _players.has(player_slot) else -1
 
 
@@ -276,6 +284,8 @@ func coin_of(player_slot: int) -> int:
 func credit_coin(player_slot: int, delta_cp: int) -> int:
 	if not _players.has(player_slot):
 		return -1
+	if exchange != null:
+		return 0
 	var p: Dictionary = _players[player_slot]
 	p.coin = clampi(int(p.coin) + delta_cp, 0, MAX_COIN)
 	return int(p.coin)
@@ -308,7 +318,18 @@ func buy_price(good: StringName, market_id: StringName = &"") -> int:
 func sell_price(good: StringName, market_id: StringName = &"") -> int:
 	var base: int = int(BASE_PRICES.get(good, 10))
 	var mult: int = int(market_of(market_id).get("price_mult_bp", {}).get(good, BP))
-	return maxi(1, (base * mult * SELL_RATIO_BP) / (BP * BP))
+	return maxi(1, (base * mult * sell_ratio_bp) / (BP * BP))
+
+
+## The journey's rules (economy.trade_terms). An unknown word keeps the usual terms.
+func apply_knobs(overrides: Dictionary) -> void:
+	sell_ratio_bp = int(TRADE_TERMS.get(String(overrides.get("economy.trade_terms", "usual")), SELL_RATIO_BP))
+
+
+## Generous terms and a buyer's perk together must not make a loop: over the usual terms a stall pays at most nine
+## tenths of what the same slot would pay for the ware.
+func _no_loop(unit: int, own_price: int) -> int:
+	return unit if sell_ratio_bp <= SELL_RATIO_BP else maxi(1, mini(unit, (own_price * 9) / 10))
 
 
 ## Cloud SK: what `player_slot` pays a unit: the board's price (with the council's relief) x the slot's trade perk,
@@ -335,7 +356,7 @@ func _perk_price(player_slot: int, good: StringName, market_id: StringName) -> i
 ## Cloud SK: what the stall pays `player_slot` a unit: the board's payout x the slot's trade perk, never above nine
 ## tenths of what the same slot would pay for it (no loop of buying and selling can make coin from the one purse).
 func sell_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
-	var unit := sell_price(good, market_id)
+	var unit := _no_loop(sell_price(good, market_id), buy_price_for(player_slot, good, market_id))
 	if skill_book == null or not skill_book.has_slot(player_slot):
 		return unit
 	var m := skill_book.fx(player_slot, "trade.sell_mult")
@@ -362,14 +383,15 @@ static func lot_words(unit: int, payout: int, qty: int) -> String:
 ## is not open yet (the waystone's word from another town).
 func sell_price_at(player_slot: int, good: StringName, mult_bp: int) -> int:
 	var base := int(BASE_PRICES.get(good, 10))
-	var unit := maxi(1, (base * mult_bp * SELL_RATIO_BP) / (BP * BP))
+	var unit := maxi(1, (base * mult_bp * sell_ratio_bp) / (BP * BP))
 	if skill_book == null or not skill_book.has_slot(player_slot):
-		return unit
-	var m := skill_book.fx(player_slot, "trade.sell_mult")
-	if m <= 1.0:
 		return unit
 	var board := maxi(1, (base * mult_bp) / BP)
 	var mine := mini(board, maxi(maxi(1, (base * MIN_PRICE_MULT_BP) / BP), roundi(float(board) * skill_book.fx(player_slot, "trade.buy_mult"))))
+	unit = _no_loop(unit, mine)
+	var m := skill_book.fx(player_slot, "trade.sell_mult")
+	if m <= 1.0:
+		return unit
 	return maxi(unit, mini(roundi(float(unit) * m), (mine * 9) / 10))
 
 
@@ -456,7 +478,7 @@ var room_terms: Callable = Callable()
 
 ## A night's price at `inn_id`; with a slot, what that slot pays.
 func room_rate(inn_id: StringName, player_slot := -1) -> int:
-	var rate := int((inns.get(inn_id, {}) as Dictionary).get("rate", INN_ROOM_RATE))
+	var rate := int((inns[inn_id] as Dictionary).get("rate", INN_ROOM_RATE)) if inns.has(inn_id) else maxi(1, INN_ROOM_RATE * inn_rate_bp / BP)      # guest right (cloud U)
 	return maxi(1, int(room_terms.call(player_slot, inn_id, rate))) if player_slot >= 0 and room_terms.is_valid() else rate
 
 

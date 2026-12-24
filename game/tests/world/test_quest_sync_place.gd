@@ -2,6 +2,7 @@ extends SceneTree
 ## The realm's quests brought up to the Chronicle place by place (QuestDirector.sync per settlement: ValleySession.sync_place at a
 ## town's gate, LivingClock's day in small shares) must leave what one full sync leaves.
 ##   Q1  the living clock's day, run to its end, gives the quests a full sync gives, no share over a few places
+##       (31 quests or more: those the realm settled over a year before the journey are history since test_quest_old_history)
 ##   Q2  a hero who walks into a town after days away reads that town's quests as a full sync words them, closed ones closed
 ##   Q3  what each costs in one frame (reported)
 ##   Q4  a journey asked for on the map (sync_place, then LivingClock.refresh_quests) leaves the quests of every other place, and
@@ -148,7 +149,7 @@ func _run() -> void:
 	clock.free()
 	var a := _quests(full)
 	var bad := _differ(a, _quests(spread))
-	_ok("Q1", a.size() > 50 and bad.is_empty() and shares > 3, "%d quests the same after %d days, in %d shares (%s)" % [a.size(), DAYS, shares, str(bad.slice(0, 3))])
+	_ok("Q1", a.size() > 30 and bad.is_empty() and shares > 3, "%d quests the same after %d days, in %d shares (%s)" % [a.size(), DAYS, shares, str(bad.slice(0, 3))])
 	# Q2: every town in turn
 	var towns := 0
 	var wrong: Array = []

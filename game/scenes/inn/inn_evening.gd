@@ -27,6 +27,7 @@ extends "res://scenes/dungeon/dungeon.gd"
 const BubbleT := preload("res://scenes/inn/inn_bubble.gd")
 const ViewT := preload("res://scenes/inn/inn_matter_view.gd")
 const HudT := preload("res://scenes/inn/inn_hud.gd")
+const InnCompass := preload("res://scenes/inn/inn_compass.gd")
 const MenuT := preload("res://scenes/inn/pause_menu.gd")
 const PrefsT := preload("res://scenes/inn/player_prefs.gd")
 const ProcessPriorityT := preload("res://core/process_priority.gd")
@@ -1716,7 +1717,7 @@ func _blp_join_body() -> void:
 	input_binder.apply_slot_to_input_map(local_slot)
 	_ensure_screen_actions()
 	var lt := Time.get_ticks_usec()
-	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset)
+	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset, String(interior_purse.get("tie_partner", "*")))
 	LoadTrace.add("inn.people_join_player", lt)
 	var kv: Node = FlagonDoor.launcher_of(self) if is_interior() else null      # cloud X rank: the Flagon's people know who he is
 	var pv: Variant = kv.get(&"_parked_valley") if kv != null else null
@@ -1817,8 +1818,10 @@ func _blp_talk_hud() -> void:
 	bubble.dialogue_response.connect(func(pid: int, resp: Dictionary) -> void:
 		if pid == int(p.person):
 			talk_npc = int(resp.get("npc", talk_npc))
+			panel.text_scale = float(world_hud.text_scale) if world_hud != null else 1.0
 			panel.show_response(_with_room(ValleyStories.inn_decorate(self, resp))))
 	hud = HudT.new()
+	hud.text_scale = float(prefs.get_pref("accessibility.text_size")) if prefs != null else 1.0      # the player's, as in the valley
 	hud.scene = self
 	add_child(hud)
 	panel.bottom_px = get_viewport().get_visible_rect().size.y - hud.bars_top    # never over the bars
@@ -2722,6 +2725,7 @@ func _process(delta: float) -> void:
 		elif activity_open or tales_open:
 			_enforce_activity_modal_hud_suppression()
 		# Station prompts ("Read the bounty notices") come from InnHud.update_from in player words (P4 ui).
+		InnCompass.tick(self, vpos(DOORWAY_V))
 	if world_hud != null and bubble != null and bubble.store != null:
 		var cur_tick := int(bubble.store.tick)
 		if cur_tick != _last_calendar_tick:
@@ -3348,8 +3352,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(&"pause"):
-		if (panel != null and panel.visible) or (world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open())):
+		if (panel != null and panel.visible) or (world_hud != null and world_hud.is_any_modal_open()):
 			return
+		for n: Node in get_tree().get_nodes_in_group(&"back_key_takers"):   # windows outside the scene: the waypost's journal
+			if bool(n.call(&"back_is_taken")):
+				return
 		if menu != null:
 			menu.open()
 			get_viewport().set_input_as_handled()
@@ -3387,6 +3394,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"interact"):
 		var it := interaction()
+		if hud != null and bool(hud.offers_nothing(it)):
+			it = {}                       # the HUD has no words for it yet, so the key does nothing
 		match String(it.get("kind", "")):
 			"npc":
 				send(&"dialogue_choice", {"npc": int(it.id), "choice": "open"})
@@ -3400,17 +3409,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				action_open_inn_tales_gear(String(it.get("station_id", "")), local_slot)
 			"flagon_exit":
 				action_leave_interior()
-			_:
-				var opened_near := false
-				if hearth_activities != null and is_instance_valid(hearth_activities):
-					var near_st := hearth_activities.find_nearest_station(pc.actor.global_position, 2.2)
-					if not near_st.is_empty():
-						action_open_inn_activity(String(near_st.get("id", "")), local_slot)
-						opened_near = true
-				if not opened_near and patron_tales_gear != null and is_instance_valid(patron_tales_gear):
-					var near_tg := patron_tales_gear.find_nearest_station(pc.actor.global_position, 2.2)
-					if not near_tg.is_empty():
-						action_open_inn_tales_gear(String(near_tg.get("id", "")), local_slot)
+			# Nothing in view, or only what the take key does: the HUD offers this key nothing, and it does nothing (it
+			# used to open the nearest table behind his back).
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"steal"):
 		var it := interaction()
