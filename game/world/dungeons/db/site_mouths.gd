@@ -16,7 +16,7 @@ extends RefCounted
 ## Pure and worker-safe.
 
 const TABLE := "dungeons/mouth_pieces.json"
-const VERSION := 2                     # part of the prefab's key: raise it when a piece's look changes
+const VERSION := 3                     # part of the prefab's key: raise it when a piece's look changes
 const S := 1.0 / 16.0
 const KS := 3                          # so many of a kind, band and tier, in size, plan and wear
 const BANDS := {"den": [1, 1], "hold": [1, 2], "delve": [3, 4], "deep_delve": [5, 6]}
@@ -243,5 +243,9 @@ static func prefab(part: Dictionary) -> Dictionary:
 				var l: Array = LIGHTS[what]
 				lights.append({"pos": p * S + Vector3(0, 0.15, 0), "color": Color.html(l[0]), "energy": float(l[1]), "range": float(l[2])})
 				n += 1
+	# what shines without fire (a tower's window, crystals, a blight's cleft): in the colour its recipe gives
+	var cl: Array = ((SiteDungeonEntrance.data().entrances as Dictionary).get(String(part["spec"].entrance_piece), {}) as Dictionary).get("cold_light", ["9fc4ff", 1.3, 9.0])
+	for at2: Variant in A.get("cold", []):
+		lights.append({"pos": ((at2 as Vector3) + off) * S, "color": Color.html(String(cl[0])), "energy": float(cl[1]), "range": float(cl[2])})
 	return {"mesh": mesh, "col": col, "size": Vector3(b.size) * S, "lights": lights, "flames": flames,
 		"grow_ms": (Time.get_ticks_usec() - t0) / 1000.0}
