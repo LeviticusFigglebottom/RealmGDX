@@ -54,7 +54,7 @@
     {"id": "slander", "deed": "Threaten", "words": "slandering {victim} in the market", "fine_cp": 12, "plaintiff_roles": []}
   ],
   "words": {
-    "bench_prompt": "Sit at the bench",
+    "bench_prompt": "Open the docket",
     "bench_prompt_other": "Read the court roll",
     "stocks_prompt": "Look at the stocks",
     "bench_title": "The bench of {town}",
