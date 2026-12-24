@@ -8,6 +8,7 @@ var a: RigActor
 var out := OS.get_user_data_dir()
 var arm := "wpn.ranged.longbow"
 var only := ""
+var arms: PackedStringArray = []     # arms=a,b,c: each of them, level and up, from his lens, four sides and over his shoulder (only=foot,bare,fp,ride)
 var vp: SubViewport
 var eye: Camera3D
 var yaw := 0.0
@@ -94,6 +95,8 @@ func _run() -> void:
 			out = s.trim_prefix("out=")
 		elif s.begins_with("arm="):
 			arm = s.trim_prefix("arm=")
+		elif s.begins_with("arms="):
+			arms = s.trim_prefix("arms=").split(",", false)
 		elif s.begins_with("only="):
 			only = s.trim_prefix("only=")
 	root.size = Vector2i(1280, 720)
@@ -122,14 +125,16 @@ func _run() -> void:
 	vp.world_3d = root.world_3d
 	eye.current = true
 	await _open()
-	if arm.contains("staff"):
-		lv.action_equip_weapon_in_slot(1, "spell_staff", "masterwork_gilt")
-	else:
-		lv.action_equip_weapon_in_slot(1, arm, "steel")
+	_arm()
 	lv.action_select_weapon_slot(1)
 	lv.player_ctrl.set_view(&"tp")
 	await _go(60)
 	var y0 := yaw
+	if not arms.is_empty():
+		await _all_arms(y0)
+		print("AIM FILM done")
+		quit()
+		return
 	if _want("stand"):
 		for p: Array in [["level", 0.0], ["up40", 40.0], ["down30", -30.0]]:
 			pitch = clampf(deg_to_rad(float(p[1])), PlayerController.TP_PITCH_MIN, PlayerController.TP_PITCH_MAX)
@@ -189,17 +194,8 @@ func _run() -> void:
 		await _loose("crouch_level")
 		a.command(&"crouch", {"on": false})
 	if _want("ride"):
-		var vm := ValleyMounts.of(lv)
-		vm.grant_horse(0, "bramble", "earned")
-		vm.saddle_horse(0)
-		var hb := vm.body(0)
-		var vs := lv.find_child(ValleySaddle.NODE_NAME, true, false) as ValleySaddle
-		vs.owned[0] = ["war_saddle"]
-		vs.fit(0, "war_saddle")
-		hb.place(a.global_position + Vector3(1.5, 0.1, 0.0), y0)
-		await _go(20)
-		print("AIM mount: ", vm.mount(0))
-		await _go(150)
+		await _mount(y0)
+		var hb := ValleyMounts.of(lv).body(0)
 		var h0 := hb.heading
 		for r: Array in [["ahead", 0.0, 0.0], ["left60", 60.0, 0.0], ["right60", -60.0, 0.0], ["left140", 140.0, 0.0], ["right20", -20.0, 0.0], ["back", 180.0, 0.0], ["left_up30", 60.0, 30.0]]:
 			yaw = h0 + PI + deg_to_rad(float(r[1]))
@@ -211,6 +207,68 @@ func _run() -> void:
 			await _loose()
 	print("AIM FILM done")
 	quit()
+
+
+func _mount(y0: float) -> void:
+	var vm := ValleyMounts.of(lv)
+	vm.grant_horse(0, "bramble", "earned")
+	vm.saddle_horse(0)
+	var hb := vm.body(0)
+	var vs := lv.find_child(ValleySaddle.NODE_NAME, true, false) as ValleySaddle
+	vs.owned[0] = ["war_saddle"]
+	vs.fit(0, "war_saddle")
+	hb.place(a.global_position + Vector3(1.5, 0.1, 0.0), y0)
+	await _go(20)
+	print("AIM mount: ", vm.mount(0))
+	await _go(150)
+
+
+func _arm() -> void:
+	if arm.contains("staff"):
+		lv.action_equip_weapon_in_slot(1, "spell_staff", "masterwork_gilt")
+	else:
+		lv.action_equip_weapon_in_slot(1, arm, "steel")
+
+
+## Every arm in the same places: `<place>_<arm>_<level|up>_<g his lens | l r f b his four sides | t over his shoulder>.jpg`.
+func _all_arms(y0: float) -> void:
+	for place: String in ["foot", "bare", "fp", "ride"]:
+		if not _want(place):
+			continue
+		lv.player_ctrl.set_view(&"fp" if place == "fp" else &"tp")
+		if place == "bare":
+			while not WornLook.dress(a.rig, {}):
+				await process_frame
+		if place == "ride":
+			await _mount(y0)
+			yaw = ValleyMounts.of(lv).body(0).heading + PI + deg_to_rad(40.0)
+		for one: String in arms:
+			arm = one
+			_arm()
+			await _go(50)
+			for p: Array in [["level", 0.0], ["up", PlayerController.TP_PITCH_MAX]]:
+				pitch = float(p[1])
+				await _go(20)
+				await _press()
+				await _go(70)
+				await _round("%s_%s_%s" % [place, one.get_slice(".", one.get_slice_count(".") - 1), p[0]], place != "fp")
+				await _loose()
+			pitch = 0.0
+
+
+func _round(nm: String, round_him: bool) -> void:
+	await _shot(nm)
+	if not round_him or DisplayServer.get_name() == "headless":
+		return
+	var f := Vector3(-sin(lv.player_ctrl.cam_yaw), 0.0, -cos(lv.player_ctrl.cam_yaw))
+	var right := f.cross(Vector3.UP)
+	var mid := a.global_position + Vector3.UP * (1.15 if a.saddle == null else 1.2)
+	for v: Array in [["r", right * 2.7 + Vector3.UP * 0.25], ["f", f * 2.7 + Vector3.UP * 0.25], ["b", f * -2.7 + Vector3.UP * 0.25], ["t", f * -0.9 + right * 0.35 + Vector3.UP * 1.7]]:
+		eye.global_position = mid + (v[1] as Vector3)
+		eye.look_at(mid + (f * 0.35 if v[0] == "t" else Vector3.ZERO))
+		await _go(2)
+		await RenderingServer.frame_post_draw
+		vp.get_texture().get_image().save_jpg("%s/%s_%s.jpg" % [out, nm, v[0]], 0.9)
 
 
 func _want(k: String) -> bool:
