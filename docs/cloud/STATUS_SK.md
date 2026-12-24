@@ -14,6 +14,8 @@
 
 **2026-12-24 17:10 UTC: new session started (after the usage limit).** Nothing was pushed by SK after aa194ff7c. First: `cloud-z-next6` 0515da930 into `cloud-sk-next6` (no conflict), the toolchain, every script loads; then the suites that had no result when the limit struck.
 
+**2026-12-24 17:40 UTC.** Read: the owner's order of today; my eight bodies are taken, and I read the ground for them while Y makes the contract. `cloud-sk-next6` 1cb7884ef (next6 0515da930 in it): every script loads, `test_z_first_hour` green, the rest of its suites run. `cloud-sk-skills-page` (V122, the trees on the K page) loads on the same base; its first run: 4 of 7 rows, the three red are the test's own seed (the start chose the first tier itself), mended, runs again.
+
 **2026-12-24 02:41 UTC, `claude/cloud-sk-next6`** (next6 2f63e23b4 in it; nine conflicts settled). **Not READY yet.** Every script loads; `data_tools_ci` 104 of 106, the two reds (a generated page, `client_prefs`) mended and green alone. About 45 suites green so far, the rest run here; GT7 has the twelve neighbours.
 - **Faults mended on the way:** (1) "no magic in this world" silenced the staff (T) while SK's shrine still taught and a written spell still flew: one rule now. (2) A foe thrown over the edge of the ice swam, and was neither wet nor chilled.
 - **Balance:** casters stood at the edge of the limits (240 fights: 27 blood a fight for fighters, 17 for casters; a day 34 and 48, but 44 and 44 in the gate's own run). A bolt costs 13 Will instead of 12, a fan and a line 16 instead of 15; the gate meets the wild fights five times; limits unchanged. It runs now, and so do the suites that cast.
