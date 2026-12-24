@@ -199,6 +199,7 @@ func _run() -> void:
 	await _shift(v)
 	var shifted: Dictionary = (hook.get(&"last_uses") as Dictionary).get("smithing:shift", {})
 	var sx1 := book.xp(slot, "smithing")
+	var sl1 := book.level(slot, "smithing")          # (a beginner's levels run: the knife after it is another one)
 	var t_end := sl.clock_s() + 12.0
 	var shift_line := ""
 	while sl.clock_s() < t_end and shift_line == "":
@@ -215,7 +216,7 @@ func _run() -> void:
 	var made := await _craft_choose(v, "make")
 	var crafted: Dictionary = (hook.get(&"last_uses") as Dictionary).get("smithing:craft", {})
 	var sx2 := book.xp(slot, "smithing")
-	_gate("GRIT3", bool(shifted.get("ok", false)) and sx1 > sx0 and shift_line.contains("Smithing %d" % book.level(slot, "smithing"))
+	_gate("GRIT3", bool(shifted.get("ok", false)) and sx1 > sx0 and _told(shift_line, sl1)
 		and opened and bool(made.get("ok", false)) and bool(crafted.get("ok", false)) and sx2 > sx1,
 		"a forge shift and a knife made at the forge raise the tree's smithing; the shift's toast names the tree's level",
 		"xp %.2f->%.2f->%.2f line=%s open=%s lot=%s made=%s" % [sx0, sx1, sx2, shift_line, str(opened), str(lot.get("ok", "")), str(made)])
@@ -361,3 +362,8 @@ func _end(j: Dictionary) -> void:
 	_gate("GRIT11", orphans <= 0, "zero orphan nodes after the launcher is torn down", str(orphans))
 	print("SK GRIT: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
+
+
+## The toast names the tree's own level: the last one worth telling (the first, and each fifth) that the shift reached.
+func _told(line: String, level: int) -> bool:
+	return line.contains("Smithing %d." % (level - level % 5 if level >= 5 else 1))

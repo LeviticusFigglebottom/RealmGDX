@@ -29,12 +29,14 @@ never touches a foe. 3. Everything is known from the start and free. 4. Rot and 
 ## The design: few spells that feel different
 
 **Know, write, carry, cast.** A spell is a school in a shape. Every staff-bearer knows three schools (heat, water,
-charge) and two shapes (touch, bolt). The rest is learned in three places, each reached on foot, with coin, time and
+charge) and two shapes (touch, bolt). The rest is learned in these places, each reached on foot, with coin, time and
 some practice in Elements or Mysteries (the skill trees; there is no second skill system):
 
 | Place | Teaches | Price |
 | --- | --- | --- |
-| the writing table by the wise-woman's bench | a plain staff (the default start has none); cold, earth; the shapes fan, wall, sigil, line, mantle; here spells are written | coin, an hour |
+| the writing table by the wise-woman's bench | a plain staff (the default start has none); the shapes fan, wall, sigil, line, mantle; here spells are written | coin, an hour |
+| a person: Matron Edyth Barrow (after her Sister Odile Vane), met in talk | cold; earth to one she thinks well of | coin by her regard, or a favour; an hour |
+| a tome: a stall now and then, a deep chest, a barrow's grave goods, a story's pay | earth, sigil, mantle, at less practice than the table asks | the book's price or the finding; hours |
 | the wayside shrine (88, -16), on its own card (cloud Y) | sanctity | an offering and a two-hour vigil |
 | the alley behind the Flagon, after dark | rot | coin, and it is banned |
 
@@ -64,6 +66,13 @@ is bought at the assize. Rot in sight of anyone is a crime at once. Fires, wound
 **Foes by the same rules** (`FoeCaster`): a hedge-caster among the outlaws, and one boss with DB. A spell is shown for
 at least a second (stance, light, sound), flies slowly enough to step aside, can be blocked at a cost, is turned by a
 ward, and a hit during the wind-up breaks it. A foe pays Will too and runs dry.
+
+**A spell bound to a blade** (`SpellBinding`, spec P27 and A113). At the writing table, from level 15, a written Touch is
+bound to the weapon in the hand: iron, herbs, two hours, and 16 of his Will kept back while a blow is left in it. Twelve
+blows, each laying the school's touch on the body struck through `SpellField.blow`, then it is filled again for herbs. Two
+bindings a hand, one a weapon. A blade answers only the hand that holds its seal. Storm cannot be bound. Rot bites the hand
+(half a Touch's bite) with each blow, Sanctity is only for the dead. A feared or banned school on a drawn blade is `MagicLaw`'s, once a day.
+A bow, a thrown weapon and a staff take none. What it is worth: `test_sk_magic_binding_balance`.
 
 ## Contracts between the parts
 

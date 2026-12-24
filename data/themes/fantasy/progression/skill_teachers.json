@@ -1,0 +1,171 @@
+{
+ "schema": "realm-skill-teachers-words/1",
+ "theme": "fantasy",
+ "subtitle": "A lesson: {skill}",
+ "learn": "Take the lesson",
+ "cost": "{price} {coin}, {time}.",
+ "favour": "Pay with {count} {goods}",
+ "favour_hint": "Taken in place of the coin. {time}.",
+ "favour_short": "You carry {have} of {count}. They grow wild, for the picking.",
+ "goods": {
+  "herbs": "bunches of herbs",
+  "wild_berries": "handfuls of wild berries"
+ },
+ "leave": "Another time",
+ "coin": "coppers",
+ "purse": "Your purse",
+ "regard": "How you stand",
+ "reach": "Can take you to",
+ "reach_v": "{top}; you are at {level}",
+ "reach_limit": "{top}, your own limit for now; you are at {level}",
+ "after": "After this lesson",
+ "after_v": "about {level}",
+ "time": {
+  "half": "half an hour",
+  "hour": "an hour",
+  "hour_half": "an hour and a half",
+  "hours": "{n} hours"
+ },
+ "bands": [
+  "Not well",
+  "A stranger still",
+  "In good favour",
+  "A friend"
+ ],
+ "refuse": {
+  "regard": "\"Not to somebody I hardly know. Let me see what you are first.\"",
+  "full": "\"Look at you. You have had two lessons today already and there is no room in there for a third. Tomorrow.\"",
+  "broke": "You have not the coin for it."
+ },
+ "skills": {
+  "smithing": {
+   "ask": "Would you show me how you work the iron?",
+   "says": "\"Watch the colour, not the hammer. Anybody can hit it. Knowing when to stop hitting it, that's the trade.\"",
+   "dislike": "\"My fire's for folk I'd lend a hammer to. That isn't you.\"",
+   "wanted": "\"Not with the watch asking after you. They'd count my tongs.\"",
+   "today": "\"Your arm's done for today, whatever you say. Come back tomorrow.\"",
+   "done": "{name} makes you draw out the same nail nine times. The ninth is a nail."
+  },
+  "trade": {
+   "ask": "Would you teach me how you make a bargain?",
+   "says": "\"First, stop looking at what you want. They can see you looking. Now, what is this worth? No. What is it worth to me?\"",
+   "dislike": "\"I taught a rival once. I liked them better than I like you.\"",
+   "wanted": "\"There is a price on you, and I don't deal in goods with a claim on them. Clear it first.\"",
+   "today": "\"One lesson, one day. Give too much away at once and nobody values it.\"",
+   "done": "{name} sells you the same cup four times. By the last you walk away, and are called back."
+  },
+  "charm": {
+   "ask": "You put everybody at ease. How is it done?",
+   "says": "\"Ask them something and then hold your tongue. It's the second half people can't manage.\"",
+   "dislike": "\"With you? I'd sooner teach the cat to say sorry.\"",
+   "wanted": "\"Half the watch drinks here, love. Settle with them before you sit down with me.\"",
+   "today": "\"You've listened enough for one day. Go and try it on somebody.\"",
+   "done": "{name} has you greet strangers until you mean it. It turns out they can tell."
+  },
+  "medicine": {
+   "ask": "Would you teach me to tend the hurt and the sick?",
+   "says": "\"Clean hands, then clean cloth, then the clever part. Most who die of a cut die of skipping to the clever part.\"",
+   "dislike": "\"You make more hurts than you'd mend. No.\"",
+   "wanted": "\"Settle with the watch. I'll patch you if you bleed, but I'll not teach you with them at my door.\"",
+   "today": "\"Enough. A tired hand binds too tight. Tomorrow.\"",
+   "done": "{name} makes you bind the same arm until it stops complaining. It was {name}'s arm."
+  },
+  "stewardship": {
+   "ask": "Would you teach me to keep accounts?",
+   "says": "\"Everything in this town leaks. Grain, roofs, people. You write it down so you know where to put the bucket.\"",
+   "dislike": "\"I keep a list of who has been unpleasant to me. You are on it, with dates.\"",
+   "wanted": "\"I cannot be seen with you. I write the list you are on.\"",
+   "today": "\"My eyes are finished and so are yours. We begin at the next page tomorrow.\"",
+   "done": "{name} gives you a year of somebody's grain to add up. You find the missing sack. It was the mice."
+  },
+  "scouting": {
+   "ask": "How do you see so much on your rounds?",
+   "says": "\"I don't look for things. I look for what's changed. Stand here. Shut your eyes. Now tell me what was on that wall.\"",
+   "dislike": "\"I've had my eye on you. That's the only lesson you're getting.\"",
+   "wanted": "\"You're on my list tonight. I'd run, and I'd remember which way the mud is.\"",
+   "today": "\"You've stopped seeing. It happens. Sleep, then come and find me, if you can.\"",
+   "done": "{name} walks you round the same three houses until you see the one shutter that moved."
+  },
+  "tactics": {
+   "ask": "Would you teach me how to set a line?",
+   "says": "\"Every fight is lost by somebody turning to look behind them. So you give them a reason not to. Take these pebbles. This is you.\"",
+   "dislike": "\"I don't teach people I expect to face.\"",
+   "wanted": "\"There's a charge on you. The only place I'd set you is behind a door. Clear it.\"",
+   "today": "\"That's a day's thinking. Lose a battle in your sleep and come back.\"",
+   "done": "{name} beats you with pebbles until you hold the slope and keep one pebble back."
+  },
+  "unarmed": {
+   "ask": "Teach me to fight with my hands?",
+   "says": "\"Chin down. Hit what's soft with what's hard. And if there's a stool in reach, forget all this and use the stool.\"",
+   "dislike": "\"I'd enjoy it too much. No.\"",
+   "wanted": "\"I'm meant to be bringing you in, not warming you up. See the assize.\"",
+   "today": "\"You're bruised and I'm thirsty. Tomorrow.\"",
+   "done": "{name} puts you on your back until you learn to take somebody with you."
+  },
+  "leadership": {
+   "ask": "How do you get people to follow you?",
+   "says": "\"You go first, you eat last, and you learn their names. The rest is loud talking. We'll do the loud talking too.\"",
+   "dislike": "\"Nobody would follow what I have heard of you. Begin by mending that.\"",
+   "wanted": "\"Somebody wanted leads nobody but the watch. Answer the charge.\"",
+   "today": "\"Enough for one day. Think on it, and do not shout at anybody.\"",
+   "done": "{name} gives you a line of recruits and no orders. By the end you have found some."
+  },
+  "roguery": {
+   "ask": "I hear you know how things go missing.",
+   "says": "\"I know nothing. Hold this. Now where is it? No, that's my hand. Slower. Nobody ever got caught being slow.\"",
+   "dislike": "\"I don't know what you mean, and I'd not tell you if I did.\"",
+   "wanted": "\"With them on your heels? You'd bring the whole watch to my table. Shake them off first.\"",
+   "today": "\"Once a day. Twice and we've got a habit, and habits get people hanged.\"",
+   "done": "{name} lifts your purse three times. The fourth time you feel it go. You get it back, mostly."
+  },
+  "athletics": {
+   "ask": "You walk all day. What is the trick of it?",
+   "says": "\"There's no trick, there's feet. Heel down, breath slow, and drop your shoulders. You're carrying a pack you haven't got.\"",
+   "dislike": "\"I'd walk a long way with a lot of people. Not to the gate with you.\"",
+   "wanted": "\"I need that gate open to me. I'll not be seen running with somebody they want.\"",
+   "today": "\"Any more today and you'll only learn to limp.\"",
+   "done": "{name} takes you to the hill and back, then does it again to show you she wasn't trying."
+  },
+  "riding": {
+   "ask": "Would you teach me to sit a horse properly?",
+   "says": "\"You're sitting on her like she's a chair. She isn't, and she's noticed. Loose knees. Look where you want to go, not at her ears.\"",
+   "dislike": "\"She doesn't like you either. That's two of us.\"",
+   "wanted": "\"And have the watch say I horsed you? Square it with them first.\"",
+   "today": "\"She's had enough of you for one day, and she's a patient animal.\"",
+   "done": "{name} has you ride with no hands until you stop needing them. The horse is polite about it."
+  }
+ },
+ "book": {
+  "subtitle": "A book worth reading",
+  "prompt": "[@interact] Read \"{title}\"",
+  "teaches": "It teaches",
+  "asks": "It asks",
+  "asks_v": "{attr} {min}; you have {have}",
+  "read": "Read it through",
+  "read_hint": "It takes {time}, once. The book stays as it is.",
+  "shelf_hint": "It takes {time}, once. It goes back on the shelf after.",
+  "close": "Close the book",
+  "learned": "You read it to the end, and one page twice. Your {work} is the better for it.",
+  "read_before": "You have had what there is in it. Somebody else might not.",
+  "too_hard": "You read the first page three times. It asks a better head for this: {attr} {min}.",
+  "at_limit": "You know all this already, or as much as you can hold for now.",
+  "fight": "Not with somebody trying to kill you.",
+  "below": "Too dark down here to read more than the title.",
+  "names": {
+   "drill_manual": "The Post and the Sword",
+   "ledger_primer": "Sums for Honest Traders",
+   "herbal": "The Lesser Herbal",
+   "estate_rolls": "Rolls of a Well-Run Estate",
+   "field_manual": "Holding the Hill",
+   "rune_primer": "First Runes"
+  },
+  "pages": {
+   "drill_manual": "\"The post does not hit back. That is why you begin with it, and why you must not end with it.\" There is a sword cut across the last chapter. Somebody was practising.",
+   "ledger_primer": "\"If a man tells you it is a bargain, ask him why he still has it.\" The sums in the margin are all wrong, and get better as the book goes on.",
+   "herbal": "\"This one for a cough. This one for a fever. This one looks like the second one and is for rats.\" Pressed flowers fall out of it like bad news.",
+   "estate_rolls": "\"Item, one roof, mended. Item, the same roof.\" Forty years of a house that did not fall down, written by the person who saw to it.",
+   "field_manual": "\"Having the hill is not the same as holding it. The author held it until the Tuesday.\" The second half is in another hand.",
+   "rune_primer": "\"Say it wrong first, in daylight, near water.\" Every rune is drawn very large, and the paper is scorched at three of them."
+  }
+ }
+}

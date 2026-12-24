@@ -5,6 +5,7 @@ extends SessionCardsModel
 ##   attribute_cards()     six attributes: value, the skills under each
 ##   skill_cards()         every skill: level, learning limit, focus, how fast it is learning now, next tier, chosen perks
 ##   tree(skill)           ten tiers: level, both perks (name, what it does), which is chosen, locked / open / chosen
+##   page(skill)           one skill whole: words, its lines, the focus button and what it gives, the tree
 ##   next_choice()         the lowest waiting tier's two perks ({} when none)
 ##   recent()              what changed and why (newest first): levels and their practice, tiers, choices, points
 ##   choose / raise_attribute / add_focus   the player's actions (the same calls the choice card makes)
@@ -25,7 +26,7 @@ func _pace(b: SkillBook, s: String) -> Array:
 	var r := b.rate(player_slot, s)
 	if r <= 0.0:
 		return ["blocked", "skilltree.pace.stopped"]
-	var base := b.rate(player_slot, s) / maxf(0.0001, b.rate_mult)
+	var base := b.rate(player_slot, s) / maxf(0.0001, b.rate_mult * float(b.skill_mult.get(s, 1.0)))
 	if b.limit(player_slot, s) - b.level(player_slot, s) <= int(b.rules.get("rate", {}).get("taper_band", 10)):
 		return ["caution", "skilltree.pace.slowing"]
 	return ["active", "skilltree.pace.fast"] if base >= 1.2 else ["info", "skilltree.pace.steady"]
@@ -112,6 +113,7 @@ func skill_cards() -> Array:
 		c["level"] = lv
 		c["limit"] = lim
 		c["focus"] = b.focus(player_slot, s)
+		c["waits"] = b.pending(player_slot).any(func(w: Dictionary) -> bool: return String(w["skill"]) == s)
 		c["perks_chosen"] = chosen_names.size()
 		out.append(c)
 	return out
@@ -136,6 +138,30 @@ func tree(skill_id: String) -> Array:
 			"a": _perk_row(b, String(pr[0])), "b": _perk_row(b, String(pr[1])),
 			"status": status("active" if state == "chosen" else "ready" if state == "open" else "idle", "skilltree.tier." + state)})
 	return out
+
+
+## One skill as a page shows it: {skill, title, doc, lines, waiting, focus: {enabled, text, reason, gives}, tiers}.
+func page(skill_id: String) -> Dictionary:
+	var b := _book()
+	if b == null or not b.has_slot(player_slot) or not b.skills.has(skill_id):
+		return {}
+	var free := int(b.free_points(player_slot)["focus"])
+	var f := b.focus(player_slot, skill_id)
+	var top := int(b.rules.get("focus_max", 5))
+	var lines: Array = [t("skilltree.level_line", {"level": b.level(player_slot, skill_id), "limit": b.limit(player_slot, skill_id)}),
+		t("skilltree.progress", {"have": int(b.xp(player_slot, skill_id) - float(b.total_xp_for(b.level(player_slot, skill_id)))), "need": b.xp_step(b.level(player_slot, skill_id))}),
+		t(String(_pace(b, skill_id)[1]))]
+	var gives := ""
+	if f < top:                                  # what one more focus gives, in the numbers the learning goes by
+		var per := float((b.rules.get("rate", {}) as Dictionary).get("per_focus", 0.25))
+		gives = t("skilltree.focus_gives", {"limit": int((b.rules.get("limit", {}) as Dictionary).get("per_focus", 30)),
+			"faster": roundi(per / (1.0 + per * f) * 100.0)})
+	var tiers := tree(skill_id)
+	return {"skill": skill_id, "title": b.word("skills", skill_id), "doc": b.word("skills", skill_id, "doc"), "lines": lines,
+		"waiting": tiers.filter(func(x: Dictionary) -> bool: return String(x["state"]) == "open").size(),
+		"focus": {"enabled": free > 0 and f < top, "text": t("skilltree.focus_line", {"focus": f, "max": top}), "gives": gives,
+			"reason": t("skilltree.reason.focus_full") if f >= top else (t("skilltree.reason.no_focus_points") if free <= 0 else ""), "free": free},
+		"tiers": tiers}
 
 
 func next_choice() -> Dictionary:

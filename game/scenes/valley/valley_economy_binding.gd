@@ -148,6 +148,7 @@ func hub_ctx() -> Dictionary:
 		"notables_sim": session.hub_notables,
 		"market_state": market_state(),
 		"skill_trees": skill_trees,           # cloud SK: the Character page's attribute points and perk choices
+		"character_sheet": character_sheet,   # cloud SK: who he is and how he is, in words (the Character page's Overview)
 		"realm_treasury": realm_treasury,     # the Treasury & Council page's badge: the vault a ruler commands
 		"enable_m7_tabs": true,
 	}
@@ -156,6 +157,39 @@ func hub_ctx() -> Dictionary:
 ## The skill trees' screen model of the local player (cloud SK), for the Character page.
 func skill_trees() -> SkillTreeModel:
 	return SkillTreeModel.new(session, _slot()) if session != null else null
+
+
+## The character sheet of the local player (cloud SK, docs/cloud/sk/SHEET.md), reading his body as it is now.
+func character_sheet() -> CharacterSheetModel:
+	if session == null:
+		return null
+	var m := CharacterSheetModel.new(session, _slot())
+	m.body_fn = hero_body
+	return m
+
+
+## The local hero's body this moment, for the sheet: {hp, max_hp, down, stamina, max_stamina, family (of what he holds, ""
+## when no weapon skill answers for it), pierce (the share of armour his weapon goes through), mods and moves (what his skills
+## and companions do to it, as put on the body), breath (stamina's comeback against a rested one), will, max_will (casters)}.
+func hero_body() -> Dictionary:
+	var a := host.get(&"player_actor") as RigActor if host != null else null
+	if a == null or not is_instance_valid(a) or a.vitals == null:
+		return {}
+	var v := a.vitals
+	var usual := float((CombatData.vitals().get("stamina", {}) as Dictionary).get("regen_per_s", 24.0))
+	var out := {"hp": v.hp, "max_hp": v.max_hp, "down": a.is_down(), "stamina": v.stamina, "max_stamina": v.max_stamina,
+		"family": SkWeaponFx.family_in_hand(host, _slot()), "mods": a.skill_mods.duplicate(), "moves": a.athletic_mods.duplicate(),
+		"breath": v.regen_per_s / maxf(0.01, usual) * float(a.athletic_mods.get("wind_mult", 1.0)) * float(a.skill_mods.get("stamina_regen_mult", 1.0))}
+	var lo := host.get(&"weapon_loadout") as WeaponLoadoutController
+	if String(out["family"]) != "" and lo != null and String(lo.get_active_loadout().get("archetype", "")) != "spell_staff":     # (a staff's row is its bolt's)
+		var plain := 0.25 if String(out["family"]) == "ranged" else 0.10       # as the blow and the arrow have it (DungeonFight, LivingValley)
+		out["pierce"] = clampf(float(lo.get_active_moveset().get("armor_pierce", plain)) + float(a.skill_mods.get("pierce_add", 0.0)), 0.0, 0.9)
+	var b := SkillBook.of(session)
+	if b != null and b.has_slot(_slot()) and b.level(_slot(), "elements") + b.level(_slot(), "mysteries") > 0 and host.has_method(&"_valley_spells"):
+		var w: Dictionary = (host.call(&"_valley_spells") as ValleySpellCaster).will_of(a.actor_id)
+		out["will"] = float(w.cur)
+		out["max_will"] = float(w.max)
+	return out
 
 
 ## The realm treasury the local slot commands: {realm, treasury, tax} when its person rules the realm they are sworn

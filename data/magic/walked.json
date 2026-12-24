@@ -50,16 +50,28 @@
  "staff": {"base_id": "wpn.blunt.staff", "tier": "iron", "price_cp": 45},
  "hint_after_casts": 5,
  "flourish_level": 20,
+ "pouch": {
+  "doc": "Reagents (docs/MAGIC.md: they multiply strength, never reach). At the writing table one measure of a school's stuff goes from the pack into the caster's pouch and is good for `casts` written spells of that school, each `strength` times as strong and `lasts` times as lasting. most: casts of one school a pouch holds. level: the practice it asks. from: what feeds a school (goods of the stalls, or what is gathered). The spells every staff knows take none.",
+  "casts": 6, "most": 12, "strength": 1.35, "lasts": 1.5, "level": 8,
+  "from": {
+   "heat": {"goods": "timber"}, "cold": {"goods": "stone"}, "charge": {"goods": "iron"}, "water": {"flora": "herbs"},
+   "earth": {"goods": "stone"}, "rot": {"flora": "mushrooms"}, "sanctity": {"goods": "cloth"}
+  }
+ },
+ "journey": {
+  "doc": "What the journey's own rules make of learning (New Journey). price: a lesson's price by magic.prevalence; none teaches nobody. lore_price: the least and the most that magic.lore_density (0.5 = dear, 2 = cheap, 0 = no teacher, shrine or tome) multiplies it by. magic.learning_speed quickens practice and shortens lessons; magic.spellmaking tutor_only moves the writing to the teacher's card.",
+  "price": {"none": 1.0, "rare": 1.5, "common": 1.0, "everywhere": 0.7}, "lore_price": [0.6, 2.0]
+ },
  "flourishes": ["focused", "wide", "lingering", "quiet"],
  "will": {
   "doc": "What a spell asks of his Will in the walked valley: the shape's price x the school's x its flourishes' (modifiers.json cost_mult). A foe's bolt is 10 to 12 of his 32, a fan 8. A shape without a price costs what the composer reckons by the matter it moves.",
-  "forms": {"touch": 6, "bolt": 12, "cone": 15, "wave": 15, "rune": 12, "ward": 14, "aura": 14},
+  "forms": {"touch": 7, "bolt": 13, "cone": 16, "wave": 16, "rune": 12, "ward": 14, "aura": 14},
   "schools": {"heat": 1.0, "cold": 0.8, "charge": 1.1, "water": 0.5, "earth": 1.1, "rot": 0.9, "sanctity": 1.6}
  },
  "skill_of": {"heat": "elements", "cold": "elements", "charge": "elements", "water": "mysteries", "earth": "mysteries", "rot": "mysteries", "sanctity": "mysteries"},
  "schools": {
-  "cold": {"at": "table", "level": 3, "price_cp": 40, "minutes": 60},
-  "earth": {"at": "table", "level": 3, "price_cp": 40, "minutes": 60},
+  "cold": {"at": "tutor", "level": 3, "price_cp": 40, "minutes": 60},
+  "earth": {"at": "tutor", "level": 3, "price_cp": 50, "minutes": 60, "regard": 60},
   "sanctity": {"at": "shrine", "level": 5, "price_cp": 25, "minutes": 120},
   "rot": {"at": "alley", "level": 5, "price_cp": 60, "minutes": 30}
  },
@@ -69,6 +81,19 @@
   "rune": {"at": "table", "level": 6, "price_cp": 35, "minutes": 60},
   "wave": {"at": "table", "level": 8, "price_cp": 40, "minutes": 60},
   "aura": {"at": "table", "level": 10, "price_cp": 50, "minutes": 60}
+ },
+ "tutor": {
+  "doc": "The person who teaches schools (at: tutor), asked in talk wherever the day has them. people: resident keys, the first one alive teaches. regard is that person's opinion of the learner, -1000..1000: below refuse_below nobody is taught; pace [[from, price mult]..] is what a lesson costs at that regard, the last row reached; a school's own `regard` is the least it is taught at. favour: goods in hand taken once in favour_days for `gives` lessons owed (paid with no coin) and a warmer regard.",
+  "people": ["edyth_barrow", "odile_vane"],
+  "refuse_below": -120,
+  "pace": [[-120, 1.5], [0, 1.0], [150, 0.75], [300, 0.5]],
+  "favour": {"flora": "herbs", "count": 6, "regard": 80, "gives": 1, "days": 3}
+ },
+ "tomes": {
+  "doc": "Books a school or a shape is read out of (game/items/data/items.json things, use: read). level: the practice it asks, lower than a teacher's; minutes: the reading. The book stays: it can be sold, lent or read by another. Where they lie: game/items/data/sources.json (market, chests, hoards) and what a story pays with.",
+  "tome_earth": {"kind": "schools", "id": "earth", "level": 1, "minutes": 180},
+  "tome_sigil": {"kind": "forms", "id": "rune", "level": 3, "minutes": 120},
+  "tome_mantle": {"kind": "forms", "id": "aura", "level": 4, "minutes": 180}
  },
  "law": {
   "doc": "What the town makes of a cast (game/magic/magic_law.gd). harmful_schools hurt in any shape but the mild ones; feared_schools count as harmful in every shape. magnitude is the deed's: the watch asks 10 + 20 x it (dialogue_service.gd arrest_fine), so 25 without a licence and 40, the law's highest petty fine, for a forbidden spell.",
@@ -82,6 +107,20 @@
   "defence_after_s": 8.0,
   "magnitude": {"unlicensed": 0.75, "forbidden": 1.5},
   "licence": {"price_cp": 50, "days": 90}
+ },
+ "binding": {
+  "doc": "A written touch bound to the weapon in the hand at the writing table (game/magic/spell_binding.gd): the practice it asks, its price in things of the valley (the smithy sells iron, the healer's bench herbs), the blows it holds, the Will each binding keeps back from its binder's pool while a blow is left in it, and how often the town looks at a feared or banned one on a drawn blade. Storm is not among the schools: it stays in nothing and leaps. What a blow of it does: bodies.blow.",
+  "level": 15,
+  "schools": ["heat", "cold", "water", "earth", "rot", "sanctity"],
+  "forms": ["touch"],
+  "charges": 12,
+  "max_held": 2,
+  "hold_will": 16,
+  "minutes": 120,
+  "cost": {"goods": {"iron": 1}, "flora": {"herbs": 4}},
+  "renew": {"minutes": 60, "cost": {"flora": {"herbs": 2}}},
+  "look_s": 2.0,
+  "witness_radius_m": 12.0
  },
  "places": {
   "table": {"near_prop": "wise_bench", "offset": [2.6, 0.0], "reach_m": 1.9},
@@ -113,6 +152,7 @@
   "max_bodies": 32,
   "max_flights": 8,
   "base": {"touch": 26.0, "bolt": 22.0, "cone": 15.0, "wave": 17.0, "rune": 32.0, "aura": 5.0, "ward": 7.0},
+  "blow": {"doc": "A blow of a blade with a spell bound in it: raw hurt beside the steel's own before the school's `hurt`. It shoves nobody: a body pushed out of his reach is no help to a swordsman (measured). bite: the share of the school's `bite_hp` that a blow takes of the hand (measured: at a whole one a Rot blade cost half his health a fight and saved a tenth of the time).", "raw": 5.0, "bite": 0.5},
   "known_bolt": {"doc": "Flame, Tide and Storm off the staff (they fly as projectiles of their own): their share of the staff's listed damage, the poise they break, and whether a raised shield stops them. Stone is the school that breaks a guard.",
    "damage_mult": 0.75, "poise": 14.0, "breaks_guard": false},
   "soft": ["leather", "cloth", "padded"],

@@ -11,17 +11,26 @@ const SUB_NAME := "spell_craft"
 const SCHEMA_VERSION := 1
 const TICKS_PER_DAY := 1440
 const KINDS: Array[String] = ["schools", "forms"]
+const _Knobs := preload("res://core/journey_knobs.gd")
 
 static var _rules: Dictionary = {}
+static var _rules_lock := Mutex.new()     # a worker may ask first (ItemLedger, GearCatalog: SpellBinding)
 
 var session: Object = null
-var _slots: Dictionary = {}      # slot -> {schools: [], forms: [], rot_day, licence_until, warned}
+var _slots: Dictionary = {}      # slot -> {schools: [], forms: [], rot_day, licence_until, casts, warned, owed, favour_day}
 var _table_slot := -1            # the slot writing at a table just now (gate_book)
 var _words: Dictionary = {}
 var live: WeakRef = null              # the valley's SpellField: what a save asks of Will, a mantle, a burn (pack_slot)
 
 
 static func rules() -> Dictionary:
+	_rules_lock.lock()
+	var got := _rules_locked()
+	_rules_lock.unlock()
+	return got
+
+
+static func _rules_locked() -> Dictionary:
 	if _rules.is_empty():
 		var d: Variant = DataRoot.load_json("magic/walked.json")
 		_rules = d if d is Dictionary else {}
@@ -66,7 +75,8 @@ func word(section: String, id: String, fill: Dictionary = {}) -> String:
 
 func _st(slot: int) -> Dictionary:
 	if not _slots.has(slot):
-		_slots[slot] = {"schools": [], "forms": [], "rot_day": -1, "licence_until": -1, "casts": 0, "warned": false}
+		_slots[slot] = {"schools": [], "forms": [], "rot_day": -1, "licence_until": -1, "casts": 0, "warned": false,
+			"owed": 0, "favour_day": -1, "pouch": {}}
 	return _slots[slot]
 
 
@@ -77,6 +87,69 @@ func now_tick() -> int:
 
 func today() -> int:
 	return now_tick() / TICKS_PER_DAY
+
+
+# ------------------------------------------------------------------ the journey's own rules (New Journey, "magic.*")
+
+static func knob(p_session: Object, key: String, fallback: Variant) -> Variant:
+	return _Knobs.overrides_of(p_session).get(key, fallback) if p_session != null else fallback
+
+
+## A journey begun without magic (systems.magic off, or magic.prevalence none): no spell answers (ValleySpellCaster.magic_silent),
+## so nothing teaches one, no tome lies about and no place of it is offered.
+static func silent(p_session: Object) -> bool:
+	return not bool(knob(p_session, "systems.magic", true)) or String(knob(p_session, "magic.prevalence", "common")) == "none"
+
+
+## magic.lore_density: how much teaching there is in the world (tomes, teachers, shrines). 0 = none but one's own practice.
+static func lore_of(p_session: Object) -> float:
+	if silent(p_session):
+		return 0.0
+	return clampf(float(knob(p_session, "magic.lore_density", 1.0)), 0.0, 3.0)
+
+
+## magic.learning_speed as the skill trees want it: the skills of magic -> times their rate; {} at the usual pace.
+static func practice_mult(p_session: Object) -> Dictionary:
+	var sp := speed_of(p_session)
+	var out := {}
+	if not is_equal_approx(sp, 1.0):
+		for sk: Variant in (rules().get("skill_of", {}) as Dictionary).values():
+			out[String(sk)] = sp
+	return out
+
+
+static func speed_of(p_session: Object) -> float:
+	return clampf(float(knob(p_session, "magic.learning_speed", 1.0)), 0.25, 4.0)
+
+
+## Whether anybody at `place` teaches in this journey: no shrine, no person and no table without lore, nor where there is
+## no magic at all (lore_of).
+func teaches(_place: String) -> bool:
+	return lore_of(session) > 0.0
+
+
+## What a lesson costs in this journey, times its price: dear where few work magic, and where little is written of it.
+func price_mult() -> float:
+	var j: Dictionary = rules().get("journey", {})
+	var by_folk := float((j.get("price", {}) as Dictionary).get(String(knob(session, "magic.prevalence", "common")), 1.0))
+	var lim: Array = j.get("lore_price", [1.0, 1.0])
+	return by_folk * clampf(1.0 / maxf(lore_of(session), 0.01), float(lim[0]), float(lim[1]))
+
+
+## A lesson's, a vigil's or a tome's minutes at this journey's learning speed, never under a quarter of an hour.
+func minutes_of(r: Dictionary) -> int:
+	return maxi(mini(15, int(r.get("minutes", 0))), roundi(float(r.get("minutes", 0)) / speed_of(session)))
+
+
+## Whether this journey's rules know the school at all (magic.schools, only when the journey names them).
+func school_on(id: String) -> bool:
+	var s: Variant = knob(session, "magic.schools", null)
+	return not (s is Array) or id in (s as Array)
+
+
+## magic.spellmaking "tutor_only": spells are written beside a teacher, not alone at the table.
+func by_tutor_only() -> bool:
+	return String(knob(session, "magic.spellmaking", "free")) == "tutor_only"
 
 
 # ------------------------------------------------------------------ what is known
@@ -112,9 +185,11 @@ func row(kind: String, id: String) -> Dictionary:
 ## What a place teaches, in the data's order: [{kind, id}].
 func taught_at(place: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if not teaches(place):
+		return out
 	for kind: String in KINDS:
 		for id: String in (rules().get(kind, {}) as Dictionary):
-			if String(row(kind, id).get("at", "")) == place:
+			if String(row(kind, id).get("at", "")) == place and (kind == "forms" or school_on(id)):
 				out.append({"kind": kind, "id": id})
 	return out
 
@@ -132,17 +207,25 @@ func _pay(slot: int, cp: int) -> void:
 		purse.call(&"reconcile", slot)
 
 
-## Whether `slot` may learn `id` at `place` now: {ok, reason, price_cp, minutes, skill, level}. reason: "" | "known" |
-## "not_here" | "rot_today" | "level" | "broke".
-func check(slot: int, kind: String, id: String, place: String) -> Dictionary:
+## Whether `slot` may learn `id` at `place` now: {ok, reason, price_cp, minutes, skill, level, owed}. reason: "" | "known" |
+## "not_here" | "rot_today" | "level" | "broke" | what a tutor will not have ("dislike" | "wanted" | "regard").
+## `terms`: how a tutor stands to him (tutor_terms); a tutor teaches nobody he has not been asked by.
+func check(slot: int, kind: String, id: String, place: String, terms: Dictionary = {}) -> Dictionary:
 	var r := row(kind, id)
 	var p := practice(slot, kind, id)
-	var out := {"ok": false, "reason": "", "price_cp": int(r.get("price_cp", 0)), "minutes": int(r.get("minutes", 0)),
-		"skill": String(p["skill"]), "level": int(r.get("level", 0))}
+	var out := {"ok": false, "reason": "", "price_cp": ceili(float(r.get("price_cp", 0)) * price_mult()), "minutes": minutes_of(r),
+		"skill": String(p["skill"]), "level": int(r.get("level", 0)), "owed": false}
+	if place == "tutor":
+		out["owed"] = owed(slot) > 0
+		out["price_cp"] = 0 if bool(out["owed"]) else ceili(float(out["price_cp"]) * float(terms.get("pace", 1.0)))
 	if knows(slot, kind, id):
 		out["reason"] = "known"
-	elif r.is_empty() or String(r.get("at", "")) != place:
+	elif r.is_empty() or String(r.get("at", "")) != place or (place == "tutor" and terms.is_empty()) or not teaches(place) or (kind == "schools" and not school_on(id)):
 		out["reason"] = "not_here"
+	elif String(terms.get("refuses", "")) != "":
+		out["reason"] = String(terms["refuses"])
+	elif int(terms.get("regard", 0)) < int(r.get("regard", -1000)) and place == "tutor":
+		out["reason"] = "regard"
 	elif id == "sanctity" and rot_today(slot):
 		out["reason"] = "rot_today"
 	elif int(p["level"]) < int(out["level"]):
@@ -155,13 +238,105 @@ func check(slot: int, kind: String, id: String, place: String) -> Dictionary:
 
 
 ## Pays and learns. The caller lets the clock run `minutes`. Nothing changes on a refusal.
-func learn(slot: int, kind: String, id: String, place: String) -> Dictionary:
-	var c := check(slot, kind, id, place)
+func learn(slot: int, kind: String, id: String, place: String, terms: Dictionary = {}) -> Dictionary:
+	var c := check(slot, kind, id, place, terms)
 	if not bool(c["ok"]):
 		return c
-	_pay(slot, int(c["price_cp"]))
+	if bool(c["owed"]):
+		_st(slot)["owed"] = owed(slot) - 1
+	elif int(c["price_cp"]) > 0:
+		_pay(slot, int(c["price_cp"]))
 	(_st(slot)[kind] as Array).append(id)
 	return c
+
+
+# ------------------------------------------------------------------ a person who teaches
+
+static func tutor_rules() -> Dictionary:
+	return rules().get("tutor", {})
+
+
+## How a tutor stands to a learner of this `regard` (his opinion, -1000..1000): {regard, band, pace, refuses}. band: which
+## row of "pace" holds (what a lesson costs, how he speaks); refuses: "" | "wanted" | "dislike" | "rot_today".
+func tutor_terms(slot: int, regard: int, wanted := false) -> Dictionary:
+	var t := tutor_rules()
+	var band := 0
+	var rows: Array = t.get("pace", [])
+	for i in rows.size():
+		if regard >= int(rows[i][0]):
+			band = i
+	var out := {"regard": regard, "band": band, "pace": float(rows[band][1]) if not rows.is_empty() else 1.0, "refuses": ""}
+	if wanted:
+		out["refuses"] = "wanted"
+	elif regard < int(t.get("refuse_below", -1000)):
+		out["refuses"] = "dislike"
+	elif rot_today(slot):
+		out["refuses"] = "rot_today"
+	return out
+
+
+## Lessons a tutor owes this slot for a favour.
+func owed(slot: int) -> int:
+	return int(_st(slot)["owed"])
+
+
+## Whether the tutor would take a favour now (one in favour.days): the goods themselves are the caller's to count.
+func favour_open(slot: int) -> bool:
+	var last := int(_st(slot)["favour_day"])
+	return last < 0 or today() < last or today() - last >= int((tutor_rules().get("favour", {}) as Dictionary).get("days", 0))
+
+
+func note_favour(slot: int) -> void:
+	_st(slot)["favour_day"] = today()
+	_st(slot)["owed"] = clampi(owed(slot) + int((tutor_rules().get("favour", {}) as Dictionary).get("gives", 1)), 0, 9)
+
+
+# ------------------------------------------------------------------ a book that teaches
+
+static func tome(tome_id: String) -> Dictionary:
+	var r: Variant = (rules().get("tomes", {}) as Dictionary).get(tome_id, {})
+	return r if r is Dictionary else {}
+
+
+## Whether `slot` could learn from this tome now: {ok, reason, kind, id, minutes, skill, level}; reason "" | "known" |
+## "level" | "not_here" (no such book).
+func check_tome(slot: int, tome_id: String) -> Dictionary:
+	var r := tome(tome_id)
+	var kind := String(r.get("kind", "schools"))
+	var id := String(r.get("id", ""))
+	var p := practice(slot, kind, id)
+	var out := {"ok": false, "reason": "", "kind": kind, "id": id, "minutes": minutes_of(r), "skill": String(p["skill"]), "level": int(r.get("level", 0))}
+	if r.is_empty():
+		out["reason"] = "not_here"
+	elif kind == "schools" and not school_on(id):
+		out["reason"] = "school_off"
+	elif knows(slot, kind, id):
+		out["reason"] = "known"
+	elif int(p["level"]) < int(out["level"]):
+		out["reason"] = "level"
+	else:
+		out["ok"] = true
+	return out
+
+
+## Reads a tome through: learned, and the book is as it was. The caller lets the clock run `minutes`.
+func read_tome(slot: int, tome_id: String) -> Dictionary:
+	var c := check_tome(slot, tome_id)
+	if bool(c["ok"]):
+		(_st(slot)[String(c["kind"])] as Array).append(String(c["id"]))
+	return c
+
+
+## A tome put into `slot`'s pack from outside the shops and hoards (what a story pays with). The item's id, 0 when none.
+func give_thing(slot: int, tome_id: String, place := "") -> int:
+	var gear := PlayerGear.of(session, slot)
+	if gear == null or tome(tome_id).is_empty():
+		return 0
+	var ctx := GearMaker.context(session, int(gear.ledger.slot_state(slot).get("person_id", 0)), "middling", gear.ledger.revision)
+	if place != "":
+		ctx["place"] = place
+	var it := GearMaker.make(gear.ledger.data, tome_id, ctx)
+	return int(gear.take_new(it).get("item_id", 0)) if it != null else 0
 
 
 # ------------------------------------------------------------------ what a spell costs
@@ -258,7 +433,97 @@ func write(slot: int, school: String, form: String, mods: Array = []) -> Diction
 	return out
 
 
+# ------------------------------------------------------------------ the reagent pouch
+
+static func pouch_rules() -> Dictionary:
+	return rules().get("pouch", {})
+
+
+## How many written spells of `school` the slot's pouch still feeds.
+func pouch(slot: int, school: String) -> int:
+	return int((_st(slot)["pouch"] as Dictionary).get(school, 0))
+
+
+## Measures of a school's stuff the slot carries in his pack.
+func pouch_stuff(slot: int, school: String) -> int:
+	var f: Dictionary = (pouch_rules().get("from", {}) as Dictionary).get(school, {})
+	if f.has("goods"):
+		return int((session.get(&"surfaces") as Object).call(&"goods_of", slot, StringName(String(f["goods"]))))
+	return StationCraft.flora_count(session, slot, String(f["flora"])) if f.has("flora") else 0
+
+
+## Whether a measure of a school's stuff may go into the pouch now: {ok, reason ("" | "level" | "full" | "lacks" | "not_here"),
+## have, now, skill, level}.
+func check_pouch(slot: int, school: String) -> Dictionary:
+	var r := pouch_rules()
+	var p := practice(slot, "schools", school)
+	var out := {"ok": false, "reason": "", "have": pouch_stuff(slot, school), "now": pouch(slot, school), "skill": String(p["skill"]), "level": int(r.get("level", 0))}
+	if not (r.get("from", {}) as Dictionary).has(school) or not knows(slot, "schools", school):
+		out["reason"] = "not_here"
+	elif int(p["level"]) < int(out["level"]):
+		out["reason"] = "level"
+	elif int(out["now"]) + int(r.get("casts", 0)) > int(r.get("most", 0)):
+		out["reason"] = "full"
+	elif int(out["have"]) < 1:
+		out["reason"] = "lacks"
+	else:
+		out["ok"] = true
+	return out
+
+
+func fill_pouch(slot: int, school: String) -> Dictionary:
+	var c := check_pouch(slot, school)
+	if not bool(c["ok"]):
+		return c
+	var f: Dictionary = pouch_rules()["from"][school]
+	if f.has("goods"):
+		(session.get(&"surfaces") as Object).call(&"credit_goods", slot, StringName(String(f["goods"])), -1)
+	else:
+		StationCraft.take_flora(session, slot, String(f["flora"]), 1)
+	(_st(slot)["pouch"] as Dictionary)[school] = int(c["now"]) + int(pouch_rules()["casts"])
+	c["now"] = pouch(slot, school)
+	return c
+
+
+## The written recipe as it leaves this hand now: fed from the pouch (a copy, stronger and longer lasting, "fed": true), or
+## itself when the pouch holds nothing for it. The book's own page is never changed. spend_pouch counts it once it is cast.
+func fed(slot: int, recipe: Dictionary) -> Dictionary:
+	if pouch(slot, String(recipe.get("substance", ""))) <= 0:
+		return recipe
+	var out := recipe.duplicate(true)
+	out["intensity_mult"] = float(recipe.get("intensity_mult", 1.0)) * float(pouch_rules().get("strength", 1.0))
+	out["lifetime_mult"] = float(recipe.get("lifetime_mult", 1.0)) * float(pouch_rules().get("lasts", 1.0))
+	out["fed"] = true
+	return out
+
+
+## A fed spell has left the hand: true when it took the last of its stuff.
+func spend_pouch(slot: int, recipe: Dictionary) -> bool:
+	if not bool(recipe.get("fed", false)):
+		return false
+	var pch: Dictionary = _st(slot)["pouch"]
+	var sc := String(recipe.get("substance", ""))
+	pch[sc] = maxi(0, int(pch.get(sc, 0)) - 1)
+	if int(pch[sc]) > 0:
+		return false
+	pch.erase(sc)
+	return true
+
+
 # ------------------------------------------------------------------ a staff
+
+## The first staff in a hand lays the known spells on the free ones of the quick keys (QA: 6 and 7 were empty and nobody said
+## why). Once: a key the player clears afterwards stays clear. True when it laid something.
+func lay_spells(slot: int, gear: PlayerGear) -> bool:
+	if gear == null or bool(_st(slot).get("laid", false)) or gear.spells().is_empty():
+		return false
+	_st(slot)["laid"] = true
+	var put := false
+	for sp: String in gear.spells():
+		var had := range(1, ItemLedger.QUICK_CELLS + 1).any(func(c: int) -> bool: return String(gear.quick(c).get("name", "")) == sp)
+		put = (not had and gear.quick_spell(sp) != 0) or put
+	return put
+
 
 func staff_price() -> int:
 	return int((rules().get("staff", {}) as Dictionary).get("price_cp", 0))
@@ -324,6 +589,54 @@ func warned(slot: int) -> bool:
 	return bool(_st(slot)["warned"])
 
 
+# ------------------------------------------------------------------ the spells bound to his blades (SpellBinding)
+
+## The seals he holds: [{seal, school}], the oldest first. Each keeps some of his Will.
+func bound(slot: int) -> Array:
+	return (_slots[slot] as Dictionary).get("bound", []) if _slots.has(slot) else []
+
+
+func holds(slot: int, seal: String) -> bool:
+	return seal != "" and bound(slot).any(func(r: Dictionary) -> bool: return String(r["seal"]) == seal)
+
+
+## A seal no other binding of anyone here has ever had.
+func new_seal(slot: int, school: String) -> String:
+	var st := _st(slot)
+	st["seals"] = int(st.get("seals", 0)) + 1
+	var seal := "%d.%d" % [slot, int(st["seals"])]
+	st["bound"] = bound(slot) + [{"seal": seal, "school": school}]
+	return seal
+
+
+func let_go(slot: int, seal: String) -> bool:
+	if not holds(slot, seal):
+		return false
+	_st(slot)["bound"] = bound(slot).filter(func(r: Dictionary) -> bool: return String(r["seal"]) != seal)
+	return true
+
+
+## The day the town last answered for a spell on his drawn blade.
+func blade_day(slot: int) -> int:
+	return int((_slots.get(slot, {}) as Dictionary).get("blade_day", -1))
+
+
+func note_blade(slot: int) -> void:
+	_st(slot)["blade_day"] = today()
+
+
+func _load_bound(st: Dictionary, dd: Dictionary) -> void:
+	if int(dd.get("seals", 0)) <= 0:
+		return
+	st["seals"] = int(dd["seals"])
+	st["blade_day"] = int(dd.get("blade_day", -1))
+	var out: Array = []
+	for r: Variant in (dd.get("bound", []) if dd.get("bound") is Array else []):
+		if r is Dictionary and String(r.get("seal", "")) != "" and out.size() < int((rules().get("binding", {}) as Dictionary).get("max_held", 0)):
+			out.append({"seal": String(r["seal"]), "school": String(r.get("school", ""))})
+	st["bound"] = out
+
+
 ## The bridge's law_fn: what the law here says of a recipe in this slot's hand ({regime, crime}).
 func law_of(slot: int, recipe: Dictionary) -> Dictionary:
 	return MagicLaw.judge(self, slot, recipe)
@@ -372,8 +685,17 @@ func to_dict(slot: int = -1) -> Dictionary:
 	var st := _st(slot)
 	var out := {"schema_version": SCHEMA_VERSION, "schools": (st["schools"] as Array).duplicate(), "forms": (st["forms"] as Array).duplicate(),
 		"rot_day": int(st["rot_day"]), "licence_until": int(st["licence_until"]), "casts": int(st["casts"]), "warned": bool(st["warned"])}
+	if bool(st.get("laid", false)):
+		out["laid"] = true
+	if int(st["owed"]) > 0 or int(st["favour_day"]) >= 0:      # only once a favour was done: older saves keep their bytes
+		out["owed"] = int(st["owed"])
+		out["favour_day"] = int(st["favour_day"])
+	if not (st["pouch"] as Dictionary).is_empty():
+		out["pouch"] = (st["pouch"] as Dictionary).duplicate()
 	if not now.is_empty():
 		out["now"] = now
+	if int(st.get("seals", 0)) > 0:
+		out.merge({"seals": int(st["seals"]), "bound": bound(slot).duplicate(true), "blade_day": blade_day(slot)})
 	return out
 
 
@@ -390,9 +712,17 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION:
 		return {"ok": false, "error": "PLYR[%d].spell_craft: bad schema" % s}
 	var st := {"schools": [], "forms": [], "rot_day": int(dd.get("rot_day", -1)), "licence_until": int(dd.get("licence_until", -1)),
-		"casts": maxi(0, int(dd.get("casts", 0))), "warned": bool(dd.get("warned", false))}
+		"casts": maxi(0, int(dd.get("casts", 0))), "warned": bool(dd.get("warned", false)),
+		"owed": clampi(int(dd.get("owed", 0)), 0, 9), "favour_day": int(dd.get("favour_day", -1)), "pouch": {}}
+	if bool(dd.get("laid", false)):
+		st["laid"] = true
+	if dd.get("pouch") is Dictionary:
+		for sc: Variant in dd["pouch"]:
+			if (pouch_rules().get("from", {}) as Dictionary).has(String(sc)) and int(dd["pouch"][sc]) > 0:
+				(st["pouch"] as Dictionary)[String(sc)] = mini(int(dd["pouch"][sc]), int(pouch_rules().get("most", 0)))
 	if dd.get("now") is Dictionary:
 		st["now"] = (dd["now"] as Dictionary).duplicate(true)
+	_load_bound(st, dd)
 	for kind: String in KINDS:
 		var src: Variant = dd.get(kind, [])
 		if not (src is Array):

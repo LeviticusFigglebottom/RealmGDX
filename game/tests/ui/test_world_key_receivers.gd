@@ -94,6 +94,7 @@ func _world() -> bool:
 		return false
 	v.player_ctrl.force_captured_input_for_test = true
 	ValleyMounts.of(v).grant_horse(v.local_slot)
+	SpellCraft.of(v.session).grant_licence(v.local_slot, 90)      # the cast key is pressed in the square: without one the watch comes with its card
 	v.player_actor.executed.connect(func(c: GameCommand) -> void:
 		if c != null:
 			var what := String(c.op)

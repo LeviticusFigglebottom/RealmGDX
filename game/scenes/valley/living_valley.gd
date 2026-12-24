@@ -1477,6 +1477,7 @@ func _bind_hud_orchestrator() -> void:
 		"storage_dir": prefs_dir,
 		"save_dir": _effective_saves_root(),
 		"manage_mouse_mode": false,
+		"gear_host": valley_gear,     # the pack's page: eating, reading and laying down act on this body (it had no host here)
 	}
 	ctx.merge(ValleyEconomyBinding.of(self).hub_ctx(), true)  # WS7: ledger, crafting, progression, one purse
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
@@ -4233,6 +4234,9 @@ func _ensure_gear() -> void:
 		valley_gear = ValleyGear.new()
 		add_child(valley_gear)
 		valley_gear.bind(self, local_slot)
+		if hud_orchestrator != null and is_instance_valid(hud_orchestrator) and hud_orchestrator.screens_host != null:      # made after the hub was bound
+			var host_gear := valley_gear
+			hud_orchestrator.screens_host.with_screen(&"inventory", func(s: Control) -> void: (s as InventoryScreen).gear_host = host_gear, "gear_host")
 
 
 func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
@@ -4867,6 +4871,7 @@ func action_cast_composed(index: int = -1) -> Dictionary:
 	var recipe := sp.select_composed_spell(local_slot, index) if index >= 0 else (sp.m9_bridge.selected_composed_of(local_slot) if sp.m9_bridge != null else {})
 	if recipe.is_empty():
 		return {"ok": false, "why": "no composed spell"}
+	recipe = ValleyMagicLife.feed(self, local_slot, recipe)      # cloud SK: what the reagent pouch adds
 	var shot := _solve_shot(34.0, 0.0, 0.4)
 	var from: Vector3 = shot["muzzle"]
 	var to: Vector3 = shot["aim_point"]
