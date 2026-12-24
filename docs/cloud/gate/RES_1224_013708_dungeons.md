@@ -1,4 +1,4 @@
-# Result 1224_013708_dungeons (part, 6 to come, 02:25 UTC, by GT8)
+# Result 1224_013708_dungeons (part, 5 to come, 02:28 UTC, by GT8)
 - branch: claude/prod-content@98de7669; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_lord_halls | 1 | 434 | 0 | 0 |
 | test_site_content | 1 | 320 | 0 | 0 |
 | test_site_dungeon_plan | 0 | 585 | 0 | 0 |
+| test_site_kept | 0 | 2476 | 0 | 0 |
 
 All 27 rows whole: `RES_1224_013708_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -76,7 +77,14 @@ SUMMARY test_site_content: 1 passed, 2 failed
 SUMMARY: 134/134 PASS, 0 FAIL
 ```
 
+**test_site_kept** (rc=0, 2476 s)
+```
+SUMMARY test_site_kept: 16 passed, 0 failed
+```
+
 test_site_closed is not on this branch (it lives on the line of claude/prod-puzzles-by-hand), so it was not run here.
 
 **test_lord_halls LH3, read from the HALL lines:** every floor column is clear (0 low in all 50 halls). What hangs loose is mostly not rock: beast_nest 2 and 5 have one piece of `rope` each, 18 voxels, at y 8; lair 5 has 3 pieces, among them the same 18 voxels of rope and one single voxel of `drock` at (864, 54, 722). Only lair 2 is rock alone: 81 voxels of `drock` at (447, 54, 462).
+
+**test_site_content SC1 and SC2 are the known reds of this branch,** as on 23 December: DB's half (own.json, riddles, families) is not here yet. Its CONTENT lines are in the rows file.
 
