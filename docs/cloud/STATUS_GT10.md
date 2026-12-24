@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2026-12-24 19:43 UTC (running: 1224_192136_weapons-slopesL1 test_out_of_the_water, 1224_192136_weapons-slopesL1 test_home_land, 1224_193655_weapons test_shot_as_drawn; 17 suites waiting)
+Heartbeat: 2026-12-24 19:57 UTC (running: 1224_192911_look_gt10 test_settlement_tiers, 1224_192911_look_gt10 test_z_belorgard_fit, 1224_194741_country_gt10 test_continue_there; 12 suites waiting)
 
 What GT10 runs is in the `gate/RES_*_gt10.md` files and in the RES files signed GT10; each is pushed as its suite ends.
 
