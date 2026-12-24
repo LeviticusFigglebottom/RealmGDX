@@ -1,6 +1,6 @@
-# Result 1224_213831_country-pt3_gt6 (part, 2 to come, by GT6)
+# Result 1224_213831_country-pt3_gt6 (part, 1 to come, by GT6)
 - branch: claude/pc-country-pt3 @ bff5aa4f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **5 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 taken by GT6: suites test_we_sickness_journey, test_we_wind_shot, test_controls_remap_page, test_controls_remap_journey, test_first_morning, 21:41 UTC. **What is not named here is free.**
 
@@ -12,6 +12,7 @@ taken by GT6: suites test_we_sickness_journey, test_we_wind_shot, test_controls_
 | test_controls_remap_journey | bff5aa4f | **FAIL** rc=2 | 185 | 4.1 | 0 |
 | test_first_morning | bff5aa4f | pass | 195 | 4.1 | 0 |
 | test_controls_remap_journey (again) | bff5aa4f | **FAIL** rc=2 | 217 | 4.0 | 0 |
+| test_controls_remap_journey (parent_f78f54926) | f78f5492 | pass | 185 | 4.0 | 0 |
 
 **test_controls_remap_journey** @ bff5aa4f (rc=2, 185 s)
 ```
