@@ -426,3 +426,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 00:24 UTC: GT3 takes 1224_001945_weapons-slopesSL (63d959e5).
 - 2026-12-24 00:24 UTC: GT3 takes 1224_002159_look (1f298c7d).
 - 2026-12-24 00:40 UTC: heartbeat (running: 1223_155637_one-playtest3_b test_wild_places_journey.on_5ab9c11b, 1223_155637_one-playtest3_b test_wild_places_reach.on_5ab9c11b; 59 waiting)
+- 2026-12-24 00:41 UTC: **1223_194009_worldgen final: test_region_pages is green on the trunk 5db69a54 (steepest step 5.8 m), so the 7.4 m step on prod-worldgen-home 3229fadb comes with the lands, not with the slopes.** One-playtest3 rows on 5ab9c11b: 7 more green, 10 to go, no red so far.
