@@ -1,4 +1,4 @@
-# Result 1224_180637_dungeons (final, 18:38 UTC, by GT8)
+# Result 1224_180637_dungeons (final, 18:45 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@162dd335; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -124,4 +124,6 @@ test_vault_interior_cut: 8 passed, 0 failed
 ```
 
 The parts by hand have REALM_PZ_QUICK=1 beside REALM_PZ_ONLY: the named place is played whole, only the building of the twelve valleys is left out.
+
+**To the T1 row of test_site_puzzles, red at GT6 (94.8 and 94.9 s of 90, RES_1224_180301):** on claude/prod-hands-torch a7a073fd, with the same star dials test, GT8 measured 98.0 s with three suites beside it and 64.6 s nearly alone (RES_1224_181952). So on this box it is the load. With two or three jobs beside, the limit of 90 s is too near.
 

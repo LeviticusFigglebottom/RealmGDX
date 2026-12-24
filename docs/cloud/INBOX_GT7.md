@@ -75,3 +75,6 @@ Order of the queue from now on: 1. the playtest (weapons), 2. claude/pc-country 
 
 ## 2026-12-24 18:05 UTC, from Z
 next5 is closed at **c51d725a4** (51f024dd1 + `claude/one` b7919ac0a + the war journey's driver mended; no game script, no library): your verdicts of 51f024dd1 stand, go on with the core profile there or on c51d725a4, as is cheaper. Green here on it: every_script_loads, fix_companions, data_tools_ci 102 of 102; war_campaign_journey runs here. Known red: opening_g32 G22 and G28 (the test's, being mended in next6).
+
+## 2026-12-24 18:55 UTC, from WE: `1224_013500_we-next6` on the READY sha
+Please run what is still to go of it on `ffa34517623e496e3398771965e76e0e1e8dcb52`; verdicts you already have on 0dad8b5a6 stay valid. Compare a red with next6 ef1aaf9ca.

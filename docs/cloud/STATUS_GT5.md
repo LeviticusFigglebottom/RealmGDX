@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-24 18:34 UTC; running: test_home_land test_home_land_climate test_region_pages; 63 jobs queued or running
+Heartbeat: 2026-12-24 18:48 UTC; running: test_home_land test_region_far test_snow_rule; 59 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -116,3 +116,6 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-24 18:38 UTC: 1224_180704_look: test_region_pages, two rows. The field cache is only stale (ground and lands changed; the lead bakes once a join): the cells are the same with the region on and off, 30121b6d81451869. **The other is real: the rise at the edge of the country climbs 7.4 m within 2 m at (-950, 864) in karst, under 6 is asked.** That limit is new with 50d05687 (claude/prod-worldgen-home); its tip f9c0508b runs the suite next, to say whether the wall is in that branch or came with the joining.
 - 2026-12-24 18:41 UTC: 1224_174530_look: test_region_lands: one of its rows red: a medium frozen world has 3.9 lands on the mean where 4 are wanted (99 lands). It runs on f9c0508b and 99cdb482 next, to say whose it is.
 - 2026-12-24 18:41 UTC: 1224_174530_look: test_region_lands does not exist on 99cdb482: it is the lands' own suite, new with claude/prod-worldgen-home, so only f9c0508b runs it.
+- 2026-12-24 18:48 UTC: 1224_174530_look: test_region_lands is claude/prod-worldgen-home's own: f9c0508b alone is red in the same row with the same numbers (3.9 lands on the mean in a medium frozen world, 4 wanted; the 99 in that line looks like the row's 'no such world', not a count). So all of this request's reds but the slow map come from that branch, not from the joining.
+- 2026-12-24 18:51 UTC: 1224_174530_look: test_snow_rule: no leafy plant stands in snow, the game's part holds. SN2 is red only because the sample is one too small: exactly 30 trees, bushes and stones stand on the three whitest blocks, more than 30 are asked. The lands moved under the test. 20ab5184 (nature-dry, before the joining) runs it next, in 1224_174114_nature, to compare.
+- 2026-12-24 19:01 UTC: 1224_174530_look: test_region_far: red by less than a centimetre: on page (-1, 1) one far cell at (-420, 572) comes through the field cell it should lie under (-0.00 m; 1.42 m under on average). Green on 99cdb482 today (1224_172631_look), so it came with the joined lands. Everything else in the suite is green.

@@ -1,5 +1,10 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 19:05 UTC, the seventh QA session: six worlds played, two days each (`qa/AUDIT_8.md` section 3), and all 26 kinds of the country's places pictured (section 4).**
+- **Worlds:** Provinces and Frontier B, Dark Age C+, **Free Cities and The Wide Country D: on seed 1, the one New Journey offers, one realm holds 57 and 73 of 100 towns there,** against their own rule (30 and 45), and people talk like the Old Empire's. On PR's newest branch as well.
+- **LEAD, places:** of 26 kinds only the gibbet and the hanging tree look like their card. **The country's tree lacks the scenic forms: they are on Y's `cloud-y-join6`.** Please join it before row 3 is judged again.
+- Next: worlds to the eye; then Y's bodies.
+
 **2026-12-24 18:32 UTC, the seventh QA session: the open country ridden by keys, `qa/AUDIT_8.md` section 4. Row 2: C. Row 3: words A, body D so far.** 4.3 km on horseback through all three hamlets and home: never stopped on the road, no missing ground, 0 errors. **The three worst:** nothing is farther than 989 m by road; **running beats riding** (he runs 5.0 m/s and never tires, she trots 3.9; holding Shift he rode 5.1 on average); the places do not look like their words: the farmstead's spot has no house, the hunting lodge and the woodcutters' camp are the same bare hut (`qa/look8/`). *(Corrected 18:40 UTC: I first wrote that no place has a body; my counter was wrong, the pictures are right.)*
 - Running: a picture of every kind of place as it is now (about two minutes each), and the six worlds, three done.
 

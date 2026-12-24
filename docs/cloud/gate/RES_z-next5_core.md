@@ -1,7 +1,7 @@
 # RES z-next5_core
-- **in work, 492 to go**, GT7, 2026-12-24 18:44 UTC. claude/cloud-z-next5 **c51d725a4** (its newest; 51f024dd1 before), the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
+- **in work, 489 to go**, GT7, 2026-12-24 19:01 UTC. claude/cloud-z-next5 **c51d725a4** (its newest; 51f024dd1 before), the core profile, carried on by the session of 24 December (counts below are of this session; the earlier 31 green and 8 red stand in the notes). **Left out, Z runs or ran them:** region_sweep, out_of_the_water, shut_leaf, home_land, we_ice_e2e, we_roads_e2e, fix_companions, foes_come, every_foe_hurts, w_travel_live, z_first_hour, first_evening, rumours_journey, crime_seen, fix_crime, z_audit2, war_campaign_journey. Known: test_data_packs is red until the lead's bake.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **32 green, 6 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 17 suites.
+- **34 green, 8 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 19 suites.
 
 **Notes**
 - `test_z_audit2`, red on 09fcc1d0a, is mended on 51f024dd1 and green at Z's.
@@ -86,7 +86,19 @@ test_war_preset_cities 199, test_war_preset_dark 279, test_war_preset_old 247, t
     - claude/one 37ceeb025: RED too (rc 1): FAIL WC2 deepwood_wolf_den: its card opens // FAIL WC3 deepwood_wolf_den: its card opens // FAIL WC6 a place that remembers the valley's history opens its card // FAIL WC8 no SCRIPT ERROR  [["renderer_scene_cull.cpp:1032 instance_set_transform Condition \"!v.is_finite()\" is true. ", "renderer_scene_cull.cpp:1032 instance_set_transform Condition \"!v.is_finite( 359 s
 - `test_wild_road_party` [c51d725a] rc 1, 1170 s, 0 SCRIPT ERROR, peak 3744 MB, 2 beside at start
     - FAIL RP4 a walk-in is drawn and seen on the walk on  [walked 1629 m, last_draw=drawn]
+    - claude/one 37ceeb025: RED too (rc 1): FAIL RP4 a walk-in is drawn and seen on the walk on  [walked 1633 m, last_draw=drawn] 1055 s
+- `test_story_play_wild` [c51d725a] rc -9 (killed, memory?), 375 s, 0 SCRIPT ERROR, peak 5166 MB, 2 beside at start
+    - no FAIL line; last lines:
+    -   STEP 1 [d1 15:00 1564 MB] (5,16) New Journey (buttons) seed 11, way '' => the road's ask: ; answered with key 1 | goal 'Reach the door of the Sunken Flagon before full dark.' | prompt ''
+    - PASS P0 New Journey by its buttons reaches the valley
+    - Critters: 14 rats, 9 bug haunts, 10 webs, 74 moth lights, 2 roosts, 7 fly clouds
+    - InnEvening: region collision for 36 of 56 chunks near the spawn and the regulars in 119 ms; the rest in the background
+    - InnEvening: ready in 20269 ms { &"generate": 8468, &"region": 7372, &"world_mesh": 1979, &"set": 1023, &"people": 1427, &"total": 20269 }
+    -   STEP 2 [d1 15:00 2336 MB] (-23,-19) in at the Flagon's door; E on Marta; click 'Anyone need a hand?' => talk open true, row true; she says: › Anyone else? Not that one? Bette Furrow was asking too. The wheat terraces, if you want   | goal
+    - claude/one 37ceeb025: still to run
+- `test_wayside_journey` [c51d725a] rc 1, 664 s, 0 SCRIPT ERROR, peak 3589 MB, 2 beside at start
+    - FAIL WJ7 resting at the camp: an hour passes (the sky with it) and hurts mend  [0 min, hp 40/100, sky 18.16 -> 18.16]
     - claude/one 37ceeb025: still to run
 
 ## Green on c51d725a (seconds)
-test_we_roads_unit 34, test_water_query_wired 36, test_config_live_road_sims 38, test_water 88, test_caption_places 4, test_hero_voice_place 36, test_places_voice 66, test_site_secrets 70, test_we_settlement_sky 99, test_config_region_reach 445, test_valley_region_on 48, test_valley_site_draw 204, test_site_presets 351, test_sk_magic_places 254, test_your_place 432, test_town_home_visits 40, test_region_defeat_wake 227, test_wild_director 34, test_town_home_journey 237, test_road_life_model 40, test_wild_places_data 34, test_wild_encounters_journey 245, test_wild_nests 34, test_road_life_journey 418, test_wild_country_encounters 402, test_wild_country_data 199, test_wild_country_places 411, test_wild_encounter_save 978, test_wild_scenic 46, test_wild_country_nests 479, test_onward_data 2, test_wild_scenic_reach 340
+test_we_roads_unit 34, test_water_query_wired 36, test_config_live_road_sims 38, test_water 88, test_caption_places 4, test_hero_voice_place 36, test_places_voice 66, test_site_secrets 70, test_we_settlement_sky 99, test_config_region_reach 445, test_valley_region_on 48, test_valley_site_draw 204, test_site_presets 351, test_sk_magic_places 254, test_your_place 432, test_town_home_visits 40, test_region_defeat_wake 227, test_wild_director 34, test_town_home_journey 237, test_road_life_model 40, test_wild_places_data 34, test_wild_encounters_journey 245, test_wild_nests 34, test_road_life_journey 418, test_wild_country_encounters 402, test_wild_country_data 199, test_wild_country_places 411, test_wild_encounter_save 978, test_wild_scenic 46, test_wild_country_nests 479, test_onward_data 2, test_wild_scenic_reach 340, test_onward_journey 598, test_wayside_model 2

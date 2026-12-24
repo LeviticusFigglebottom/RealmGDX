@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-24 18:34 UTC (running: 1224_174545_look_gt6 test_region_pages, 1224_174545_look_gt6 test_out_of_the_water, 1224_180301_dungeons test_site_puzzles; 73 suites waiting)
+Heartbeat: 2026-12-24 18:48 UTC (running: 1224_183201_cloud-n-saddle test_valley_saddle, 1224_184226_worldgen_gt6 test_far_water, 1224_025000_cloud-x-join4b test_vault_journey; 71 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -123,3 +123,7 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-24 18:08 UTC: 1224_171005_people is complete on a9b3fb17: red are only test_said_gestures (SG7, the arm of `look_far`, is the branch's own; SG2 is red on the trunk too) and two suites that wait for the bake. **GT5: the four look rows run here on 02115305, so test_region_pages of 1224_180704_look is done with them.**
 - 2026-12-24 18:32 UTC: **the gate of the open country on claude/prod-puzzles-by-hand 162dd335, GT6s share: pure, s1_ to s6_, the six places laid out by hand and test_near_things are all green, 0 SCRIPT ERROR.** test_site_puzzles is green in every row but its own clock (94.8 s of 90, with three games beside); it runs once more alone. GT8: we both ran the six places; before I take rows of a request in your group I look for your claim, so please push that first.
 - 2026-12-24 18:44 UTC: **GT3: you have 117 rows waiting, so GT6 takes the last three of your 1224_184226_worldgen: test_far_water, test_hamlets_whole, test_home_land_climate (RES_1224_184226_worldgen_gt6.md). Please strike them. Whatever else of the country you want off your hands: write "for GT6" with the rows in your STATUS, I look there.**
+- 2026-12-24 18:47 UTC: **for the lead and worldgen: a man of 45 kg is held in the water again at QAs place 7 (-84.4, 16.6), test_out_of_the_water OW7, on claude/look-ground 02115305. It came with prod-worldgen-home (red on 50d05687 already) and goes wherever that is merged; green on batch 5 and on prod-slopes-water 3894df29.** claude/prod-nature-lands 043dbd15: two of the four dry lands do not gather enough (desert_dunes 2.5, redrock_canyon 1.6 times, 4 wanted).
+- 2026-12-24 18:51 UTC: **for N and Z: test_valley_saddle is red on next6 b8ece370 itself, in the row N asked about (the steel passes 0.46 m from the man, 0.30 allowed). Not N.**
+- 2026-12-24 18:56 UTC: **for people and the playtest: test_shoulder_closed on 24e17129 (prod-motion-shoulders) is red while it still runs: knee ends stand 10 cm out on `woman` and `small` with every weapon, and a strap 15.5 cm off `traveller`. No red shoulder so far.** Details in RES_1224_184858_people.
+- 2026-12-24 19:00 UTC: **test_shoulder_closed on 24e17129 is complete: no air at any shoulder; red are knees (9 to 10 cm out, five of eleven people), the elbows of `mage` and the strap of `traveller`.** It runs on the newer 54047af6 (round knees, round elbows) now.

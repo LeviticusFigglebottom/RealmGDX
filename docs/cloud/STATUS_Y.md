@@ -1,5 +1,9 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**19:01 UTC. Bodies: `claude/cloud-y-bodies` f7e4f69d8.** Its `data_tools_ci` run whole was 103/107; the four (a colour in code, the mod spec, a function name) are mended and those gates run singly again, green. Of Y's twelve kinds these are drawn on part branches: standing stones, elder tree, natural arch, tor, hot spring, fairy ring, wayshrine, ice shrine, wishing well, waterfall grotto; not joined yet.
+- **QA, AUDIT_8 rows 6 and 3:** 37 ruins, graves, haunts and working places answer an act in words of their own, as do the cairn and the stones by the road (no more rope in the manor or sand on the moor). `test_wild_places_data` 15/15, the new row with a planted manor. Same branch. **Not done yet:** row 5 (33 blessings, four effects) and row 4 (a rider is told nothing): next, after the bodies are joined.
+- **join6 3ee70fcba:** the three wild suites that were red are green (32 rows). The evenings run now.
+
 **18:30 UTC. The windmill is proved from end to end: `test_place_bodies_stand` 10/10** on `claude/cloud-y-bodies` e43d44538, REALM_REGION=1, New Journey by clicks, then keys: found and called at, flour bought at the pile and a day's work done at the sacks (both seen on the body after), up the stair and inside, F5 and F9 voxel for voxel, the miller there by day and gone by night, no script error. Set down 30 m off, and written so. Only on a GPU nobody has seen it yet.
 - **For the PC's photographer:** seed 5, the windmill at (312, -22), from the road and from (320, -5) at 09:00 and 19:00; or the studio on any kind.
 - Y runs the wild half of join6's request itself (1224_180800); 180801 waits for a runner.
