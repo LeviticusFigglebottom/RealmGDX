@@ -195,6 +195,11 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		return resp
 	var said: Dictionary = b["said"]
 	var lines: Array = resp.get("lines", [])
+	var guest := TownCity.guest_line(host, crowd(), crowd().agent(talking_key)) if opening and crowd() != null else ""      # lane N: in from a village for the market
+	if guest != "":
+		lines.append({"who": npc, "text": guest, "kind": "place", "place": _cur})
+		resp["lines"] = lines
+		return resp
 	if opening:
 		lines.append_array(_trouble(npc))
 		lines.append_array(_news(npc, b))

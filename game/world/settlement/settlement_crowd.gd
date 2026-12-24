@@ -210,7 +210,7 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 			return sid != 0 and n is Dictionary and int((n as Dictionary).get("residence", 0)) == sid)
 		tw.cast = SettlementPeople.cast(rec, seed_val, mine)
 		if CityDay.has_day(rec):
-			CityDay.appoint_watch(rec, tw.cast, seed_val)
+			CityDay.appoint(rec, tw.cast, seed_val)
 		towns.append(tw)
 		var cul := String(rec.get("culture", "hearthfolk"))
 		if visuals and not warmed.has(cul):

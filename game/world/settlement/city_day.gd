@@ -9,7 +9,7 @@ extends RefCounted
 ##   hours_of_day(r, ri, ctx, st)     24 places [kind, id], one an hour; {} days fall back to the plain schedule
 ##   visitors(rec, town_cast, near, seed)   people of the nearest villages, to be added to a town's cast
 ##
-## `st`, the town's day (TownCity gives it): {market, rest, feast (bools), curfew_from (hour or -1), crises, rhythm (TownRhythm's
+## `st`, the town's day (TownCity gives it): {market, rest, feast, crier (bools), curfew_from (hour or -1), crises, rhythm (TownRhythm's
 ## day), absent {resident id: true} (villagers gone to market)}. Pure: same record, seed and state, same day; no node, no clock, no save.
 ## Place kinds beside the schedule's own (home, work, centre, inn): "inside" (within the house he works in), "post"
 ## ("gate:<i>", "b:<building>" or "square"), "queue" (in line before a door), "away" (down the road from gate <i>).
@@ -18,6 +18,7 @@ extends RefCounted
 const DATA_REL := "world/city_day.json"
 const SALT := 0x4E00
 const DAY_H := 24
+const INN := "inn"      # theme-lint: ok (the schedule's place kind, SettlementPeople)
 
 ## Planted faults for the tests: "seven_to_six" (everybody by the plain day), "sleepy" (no night watch),
 ## "no_market" (a market day like any other), "blind" (no crisis is seen).
@@ -110,8 +111,9 @@ static func gates_of(rec: Dictionary) -> Array:
 	return (rec.get("walls", []) as Array).filter(func(w: Dictionary) -> bool: return bool(w.get("gate", false)) and String(w.get("side", "")) == "gate")
 
 
-## Some of those without a trade serve the night watch: marked in the cast, so that they are dressed for it.
-static func appoint_watch(rec: Dictionary, cast: Dictionary, seed: int) -> void:
+## Some of those without a trade serve the night watch, and a hall or a temple nobody was given to (the cast mans houses of
+## work alone) gets one to keep it: marked in the cast, so that they are dressed for it and the cards know their names.
+static func appoint(rec: Dictionary, cast: Dictionary, seed: int) -> void:
 	var n := int((_r("watch").get("by_tier", {}) as Dictionary).get(String(rec.get("tier", "")), 0))
 	var ent := RealmRng.hash_string(String(rec["id"])) % 100000
 	var can: Array = []
@@ -121,6 +123,12 @@ static func appoint_watch(rec: Dictionary, cast: Dictionary, seed: int) -> void:
 		if String(r.get("work", "")) == "" and String(r.get("age_band", "")) == "adult" and int(r.get("person", 0)) == 0 and String(r.get("role", "")) != "innkeep":
 			can.append([RealmRng.draw_f01(seed, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + 2, 0), ri])
 	can.sort()
+	var manned := {}
+	for r1: Dictionary in residents:
+		manned[String(r1.get("work", ""))] = true
+	for b: Dictionary in rec.get("buildings", []):
+		if String(b.get("role", "")) == "landmark" and not manned.has(String(b["id"])) and can.size() > n * 2 and not TownCatalog.kinds_for_type(String(b["type"])).is_empty():
+			residents[int((can.pop_back() as Array)[1])]["work"] = String(b["id"])
 	for i in mini(n * 2, can.size() / 2):          # twice as many: the second half goes out under a curfew only
 		var w: Dictionary = residents[int((can[i] as Array)[1])]
 		w["watch"] = i
@@ -186,6 +194,11 @@ static func work_of(r: Dictionary, ctx: Dictionary) -> String:
 
 # ------------------------------------------------------------------ the day
 
+## The one of the watch who cries the news: the first of the second half of its roll.
+static func is_crier(r: Dictionary, rec: Dictionary) -> bool:
+	return r.has("watch") and int(r["watch"]) == int((_r("watch").get("by_tier", {}) as Dictionary).get(String(rec.get("tier", "")), 0))
+
+
 static func _in(h: int, from: int, until: int) -> bool:
 	return (h >= from and h < until) if from <= until else (h >= from or h < until)
 
@@ -239,6 +252,13 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 		var from := _i(seed, ent, ri, 11, int(span[0]), int(span[1]))
 		for h2 in range(from, mini(from + int(m.get("stay_h", 3)), 18)):
 			out[h2] = ["centre", _piece(ctx, String(ctx["market"]), seed, ent, ri)]
+	# ---- the crier on the square
+	var cr := _r("crier")
+	if bool(st.get("crier", false)) and planted != "blind" and _f(seed, ent, ri, 19) < float(cr.get("p", 0.4)):
+		var cw: Array = cr.get("crowd", [12, 14])
+		for h9 in range(int(cw[0]), int(cw[1])):
+			if free.call(h9):
+				out[h9] = ["centre", _piece(ctx, String(ctx["market"]), seed, ent, ri)]
 	# ---- a day of rest
 	var re := _r("rest")
 	if bool(st.get("rest", false)) and _f(seed, ent, ri, 12) < float(re.get("p", 0.4)):
@@ -252,7 +272,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	if feast and _f(seed, ent, ri, 14) < float(fe.get("p", 0.75)):
 		var until := int(fe.get("until", 22)) - (2 if child else 0)
 		for h4 in range(int(fe.get("from", 14)) + _i(seed, ent, ri, 15, 0, 2), until):
-			if String((out[h4] as Array)[0]) in ["home", "centre", "inn"]:
+			if String((out[h4] as Array)[0]) in ["home", "centre", INN]:
 				out[h4] = ["centre", _piece(ctx, "", seed, ent, ri)]
 	elif not child and not siege:
 		# ---- something to see of an evening
@@ -264,7 +284,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			if not houses.is_empty():
 				var hb := String(houses[_i(seed, ent, ri, 17, 0, houses.size() - 1)])
 				for h5 in range(int(sh.get("from", 18)), int(sh.get("from", 18)) + int(sh.get("stay_h", 3))):
-					if String((out[h5] as Array)[0]) in ["home", "centre", "inn"] and is_open(ctx, st, hb, h5):
+					if String((out[h5] as Array)[0]) in ["home", "centre", INN] and is_open(ctx, st, hb, h5):
 						out[h5] = ["inside", hb]
 	# ---- dearth: in line before the baker's door
 	var q := _r("queue")
@@ -280,13 +300,13 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	if siege and wid == "":
 		var ou: Array = _r("siege").get("out", [10, 12])
 		for h7 in DAY_H:
-			if not _in(h7, int(ou[0]), int(ou[1])) and String((out[h7] as Array)[0]) in ["centre", "work", "inn"]:
+			if not _in(h7, int(ou[0]), int(ou[1])) and String((out[h7] as Array)[0]) in ["centre", "work", INN]:
 				out[h7] = home
 	# ---- curfew: off the streets; they set off an hour before the bell, so that it finds them at home
 	var cf := int(st.get("curfew_from", -1))
 	if cf >= 0 and planted != "blind":
 		for h8 in DAY_H:
-			if _in(h8, cf - 1, int(st.get("curfew_until", 6))) and String((out[h8] as Array)[0]) in ["centre", "inn"]:
+			if _in(h8, cf - 1, int(st.get("curfew_until", 6))) and String((out[h8] as Array)[0]) in ["centre", INN]:
 				out[h8] = home
 	return out
 
@@ -345,7 +365,7 @@ static func _at_trade(r: Dictionary, wid: String, ri: int, ctx: Dictionary, st: 
 				out.append(["inside", wid])
 			else:
 				out.append(["work", wid])
-		elif h >= 18 and String(p[0]) in ["inn", "centre"]:
+		elif h >= 18 and String(p[0]) in [INN, "centre"]:
 			out.append(p)
 		elif stroll >= 0 and _in(h, stroll, stroll + int(_r("shut").get("stay_h", 2))) and not (ctx["pieces"] as Array).is_empty():
 			out.append(["centre", _piece(ctx, "", seed, ent, ri)])
@@ -364,8 +384,12 @@ static func _watchman(r: Dictionary, ctx: Dictionary, st: Dictionary, home: Arra
 	var called := planted != "sleepy" and (i < n or (int(st.get("curfew_from", -1)) >= 0 and planted != "blind"))
 	var siege := _any(st, _r("siege").get("crises", []) as Array)
 	var gates := posts.filter(func(p: String) -> bool: return p.begins_with("gate:"))
+	var cr := _r("crier")
+	var cries := i == n and bool(st.get("crier", false)) and planted != "blind"      # the first of the second half has the bell
 	for h in DAY_H:
-		if siege and i >= n and planted != "sleepy" and not gates.is_empty() and not _in(h, int(w.get("from", 20)), int(w.get("until", 6))):
+		if cries and _in(h, int(cr.get("from", 11)), int(cr.get("until", 15))):
+			out.append(["post", "square"])
+		elif siege and i >= n and planted != "sleepy" and not gates.is_empty() and not _in(h, int(w.get("from", 20)), int(w.get("until", 6))):
 			out.append(["post", gates[i % gates.size()]])        # the gates by day: the second half of the roll
 		elif called and not (siege and i >= n) and _in(h, int(w.get("from", 20)), int(w.get("until", 6))):
 			@warning_ignore("integer_division")

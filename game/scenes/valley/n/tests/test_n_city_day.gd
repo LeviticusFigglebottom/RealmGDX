@@ -4,7 +4,8 @@ extends SceneTree
 ##   CD1 TRADES   at every hour a house of business has somebody of its own there while its card says open, and nobody when shut
 ##   CD2 NIGHT    between two and four only the watch is out of doors, all of it, and it goes round the gates and the square
 ##   CD3 MARKET   a market day fills the square; true people of the nearest villages come in by the gate, and are missed at home
-##   CD4 HARD     a dearth: a line before one baker's door; a siege: the gates manned by day; a curfew: the streets empty but the watch
+##   CD4 HARD     a dearth: a line before one baker's door; a siege: the gates manned by day; a curfew: the streets empty but the watch;
+##                news: a crier on the square and people round him
 ##   CD5 FEAST    half the town and more on the square at five in the afternoon; none in a hungry year
 ##   CD6 SAME     the same day twice is the same to the bit, and another crowd has it too
 ##   CD7 WALK     when the day turns under one who is out, he walks from where he stands: no step longer than a stride allows
@@ -23,7 +24,7 @@ var tw: SettlementCrowd.Town = null
 var shops := {}
 var town := {}
 var seed_v := 1
-var unkept := 0
+var unkept: Array = []
 
 
 class FakeRegion extends RefCounted:
@@ -100,14 +101,16 @@ func disagree(st: Dictionary) -> Array:
 	var out: Array = []
 	var ctx := CityDay.context(tw.rec, tw.cast, shops, sc.seed_val)
 	var staff := {}
-	unkept = 0
+	unkept.clear()
 	var res: Array = tw.cast["residents"]
 	for ri in res.size():
 		var w := CityDay.work_of(res[ri], ctx)
 		if w != "" and shops.has(w) and String(res[ri]["role"]) != "innkeep":
 			(staff.get_or_add(w, []) as Array).append(CityDay.hours_of_day(res[ri], ri, ctx, st))
 	for bid0: String in shops:
-		unkept += int(not staff.has(bid0) and String(shops[bid0]) not in ["inn", "tavern"])
+		if not staff.has(bid0) and String(shops[bid0]) not in ["inn", "tavern"]:
+			var bt := (tw.rec["buildings"] as Array).filter(func(b: Dictionary) -> bool: return String(b["id"]) == bid0)
+			unkept.append("%s in a %s (%s)" % [shops[bid0], bt[0]["type"] if not bt.is_empty() else "?", bt[0]["role"] if not bt.is_empty() else bid0])
 	for bid: String in staff:
 		for h in 24:
 			var there := (staff[bid] as Array).any(func(p: Array) -> bool: return String(p[h][0]) in ["work", "inside", "post"] or (String(p[h][0]) == "centre" and h >= 8 and h < 18))
@@ -168,7 +171,7 @@ func _run() -> void:
 	CityDay.planted = "seven_to_six"
 	var old := disagree(st_on(pd))
 	CityDay.planted = ""
-	_ok(all.is_empty() and unkept == 0 and old.size() > 20, "CD1 whoever keeps a house is there while its card says open, and not when it is shut", "%d houses without anybody, %d hours wrong %s; by the plain day %d: %s" % [unkept, all.size(), str(all.slice(0, 4)), old.size(), str(old.slice(0, 3))])
+	_ok(all.is_empty() and unkept.is_empty() and old.size() > 20, "CD1 whoever keeps a house is there while its card says open, and not when it is shut", "without anybody: %s; %d hours wrong %s; by the plain day %d: %s" % [str(unkept), all.size(), str(all.slice(0, 4)), old.size(), str(old.slice(0, 3))])
 
 	# ---- CD2
 	give(st_on(pd))
@@ -280,6 +283,14 @@ func _run() -> void:
 	var has_guards := kinds.has("gatehouse") or kinds.has("barracks") or kinds.has("guard_tower")
 	_ok(not has_guards or manned.size() > 0, "CD4 a siege: %d of %d gates manned at three in the afternoon" % [manned.size(), CityDay.gates_of(tw.rec).size()], "%d out in the whole town, garrison houses: %s" % [idle_out, has_guards])
 	_ok(late_ones * 4 < free_night and curfew <= 2 and doubled == want * 2, "CD4 a curfew: the last who had far to go are home by eleven, the watch alone is about, and that twice as strong", "%d others at ten, %d at eleven, %d of the watch; without one %d are out at half past nine" % [late_ones, curfew, doubled, free_night])
+
+	give(st_on(pd, [], {"crier": true}))
+	var bell := out_at(12.9 * 60.0)
+	var stands := bell.filter(func(x: Dictionary) -> bool: return CityDay.is_crier(sc.agent(x["key"]).r, tw.rec) and x["phase"] == "at").size()
+	var round_him := near_square(bell)
+	give(st_on(pd))
+	var no_bell := near_square(out_at(12.9 * 60.0))
+	_ok(stands == 1 and round_him > no_bell * 3 / 2 + 5, "CD4 news: the crier stands on the square, and people come to hear it", "%d there at one, %d on any day" % [round_him, no_bell])
 
 	# ---- CD5
 	give(st_on(pd, [], {"feast": true}))

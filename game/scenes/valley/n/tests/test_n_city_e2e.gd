@@ -7,6 +7,7 @@ extends SceneTree
 ##   CE2 GUEST    on market day a villager is spoken to by E and says where he is from; the dusk bell before it named the villages
 ##   CE3 DEEDS    in the guildhall, the court, the changer's and the theatre one thing each is done by its row, and costs what it said
 ##   CE4 DEARTH   the Chronicle's own famine in the city: a line before the baker's; he stands in it for a loaf, once a day
+##   CE7 CRIER    a war of the city's realm or a new crown, as the Chronicle has it: at noon a crier has it on the square; heard by E, asked why
 ##   CE5 QUARTER  a keeper in the fine quarter asks more for the same thing than one in the poor (where the city has both)
 ##   CE6 KEPT     F5 and F9 in the city: the same day, the same people in the same places; a week on, it lives again
 ## Planted: N_CITY_PLANT=seven_to_six (the plain day): CE1 red.
@@ -158,6 +159,7 @@ func _run() -> void:
 	await _guest()
 	await _deeds()
 	_quarter()
+	await _crier()
 	await _kept()
 	await _dearth()
 	await _end()
@@ -299,6 +301,37 @@ func _quarter() -> void:
 	var fine := maxi(int(by.get("noble", 0)), int(by.get("palace", 0)))
 	var poor := mini(int(by.get("slum", 0)), mini(int(by.get("docks", 0)), int(by.get("outside", 0))))
 	_ok("CE5", (fine > 0 or not (by.has("noble") or by.has("palace"))) and (poor < 0 or not (by.has("slum") or by.has("docks") or by.has("outside"))), "the same thing costs by its quarter", str(by))
+
+
+func _crier() -> void:
+	var id := int(rec["settlement_id"])
+	var part := tl.handlers["city"] as TownCity
+	var days := 0
+	while days < 60 and TownCity.news(v, id).is_empty():          # the Chronicle makes its own news; he waits for it
+		ValleyOrientation.pass_minutes(v, 1440)
+		await D.frames(4)
+		days += 1
+	var news := TownCity.news(v, id)
+	if news.is_empty():
+		_ok("CE7", false, "in sixty days nothing for a crier")
+		return
+	await hour_to(12.8)
+	await D.frames(300)
+	var c := part._crier(v)
+	var heard := ""
+	var why := ""
+	if not c.is_empty():
+		var a: SettlementCrowd.Agent = c["agent"]
+		await D.run_to(Vector3(a.pos2.x + 1.3, 0, a.pos2.y), Vector3(a.pos2.x, 0, a.pos2.y))
+		await D.frames(20)
+		await D.press(&"interact")
+		await D.frames(6)
+		heard = card_text()
+		await D.click("city:why")
+		await D.frames(6)
+		why = card_text()
+		tl.put_down()
+	_ok("CE7", not c.is_empty() and heard.contains(String(news[0]["text"]).left(24)) and why != heard, "what the Chronicle has, a crier has on the square at noon", "after %d days: %s | asked why: %s" % [days, heard.left(260), why.left(200)])
 
 
 func _look() -> String:

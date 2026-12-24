@@ -14,5 +14,6 @@
  "feast": {"doc": "a feast that is kept: p of the town on the square", "p": 0.75, "from": 14, "until": 22, "spared": ["famine", "siege", "fire", "plague"]},
  "show": {"doc": "of those who are free in the evening, p go to see something where such a house is open", "kinds": ["theatre", "arena"], "p": 0.07, "from": 18, "stay_h": 3},
  "queue": {"doc": "in a dearth one of a household stands in line before the baker's door", "crises": ["famine"], "kinds": ["bakery", "market_hall", "general_shop"], "from": 6, "until": 10, "most": 14, "gap_m": 0.8},
+ "crier": {"doc": "a new crown, a war, a peace, a town taken: for so many days one of the watch cries it on the square, and p of those who are free come to hear it", "days": 3, "from": 11, "until": 15, "crowd": [12, 14], "p": 0.4, "kinds": ["Succession", "WarDeclared", "Peace", "SettlementCaptured", "Annexed", "RealmFell"], "realm_wide": ["Succession", "WarDeclared", "Peace", "RealmFell"], "most": 2, "back": 600},
  "siege": {"doc": "a town under siege: who has no duty keeps within but for these hours; the watch stands at the gates by day too", "crises": ["siege"], "out": [10, 12]}
 }

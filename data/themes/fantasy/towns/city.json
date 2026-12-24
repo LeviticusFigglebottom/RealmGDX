@@ -22,6 +22,18 @@
   "push": {"label": "Push to the front", "hint": "A loaf at once. They will remember that, too", "friend": -8, "fame": -2, "text": ["You put a shoulder in and you are through. The loaf is yours. So is the silence behind you."]},
   "done": "You have been in the line today."
  },
+ "crier": {
+  "prompt": "Hear the crier",
+  "title": "The crier of {town}",
+  "body": "The bell in his hand goes three times, and the square stops talking. \"Hear it, people of {town}!\"",
+  "why": "Ask him what is behind it",
+  "why_hint": "He reads it out; he may also know it",
+  "unknown": "\"I cry it, I don't write it,\" he says. Nobody near him knows more.",
+  "leave": "Walk on",
+  "said": "They have been crying it on the square: {news}"
+ },
+ "guest": ["\"I'm from {village}, in for the market. We go home before the lamps.\"", "\"{village}. You'd have come past it. We bring {goods}, when there is any.\"", "\"I couldn't live here,\" says the one from {village}. \"Everybody walks as if the house were on fire.\""],
+ "guest_plain": "what the ground gives",
  "market": {
   "eve": "Tomorrow is market day in {town}. The folk of {villages} come in by the gate.",
   "today": "It is market day, and {villages} have come in with what they grow.",

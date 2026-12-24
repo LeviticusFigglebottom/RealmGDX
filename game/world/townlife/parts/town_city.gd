@@ -22,6 +22,8 @@ var _wait := 0.0
 var _given: Dictionary = {}      # town index -> the key of the day it was given
 var _ctx: Dictionary = {}        # town index -> CityDay.context
 var _ctx_key := ""
+var _asked: Dictionary = {}      # town index -> the hour its news was read
+var _news: Dictionary = {}       # town index -> what its crier has (news)
 var _crowd_id := 0
 var _last_min := -1.0
 var _rung: Dictionary = {}
@@ -53,6 +55,7 @@ func look(tl: TownLife, lv: Node) -> void:
 		_crowd_id = crowd.get_instance_id()
 		_given.clear()
 		_ctx.clear()
+		_asked.clear()
 		_ctx_key = ""
 	var at := _where(lv)
 	if not at.is_finite():
@@ -90,7 +93,12 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 		_ctx_key = plan_key
 		_ctx.clear()
 		_given.clear()
-	var key := "%d|%s" % [day, ",".join(PackedStringArray(crises))]
+	var hour := floori(TownLife.now_min(lv) / 60.0)
+	if int(_asked.get(tw.idx, -1)) != hour:
+		_asked[tw.idx] = hour
+		_news[tw.idx] = news(lv, int(tw.rec.get("settlement_id", 0)))
+	var cries: Array = _news[tw.idx]
+	var key := "%d|%s|%s" % [day, ",".join(PackedStringArray(crises)), "cry" if not cries.is_empty() else ""]
 	if _given.get(tw.idx, "") == key:
 		return
 	var ctx := {}
@@ -98,7 +106,7 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 		_ctx[tw.idx] = CityDay.context(tw.rec, tw.cast, shops_of(tl, lv, sid), crowd.seed_val)
 		ctx = _ctx[tw.idx]
 	_given[tw.idx] = key
-	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises), ctx)
+	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty()}), ctx)
 
 
 ## building id -> kind of business in it, as the town's cards have it.
@@ -161,6 +169,107 @@ static func villages_words(crowd: SettlementCrowd, sid: String) -> String:
 		return "" if names.is_empty() else String(names[0])
 	var last := String(names.pop_back())
 	return TownModel.fill(String((doc()["market"] as Dictionary)["and"]), {"list": ", ".join(PackedStringArray(names)), "last": last})
+
+
+# ------------------------------------------------------------------ the crier
+
+## What the Chronicle has for the crier of settlement `sid`, the newest first: [{event, kind, text}]. A new crown, a war, a peace
+## of its realm, or itself taken, within crier.days.
+static func news(lv: Node, sid: int) -> Array:
+	var out: Array = []
+	var s: Object = lv.get(&"session")
+	var ch: Variant = s.get(&"chronicle") if s != null else null
+	if sid == 0 or not (ch is Object) or ch == null or not (ch as Object).has_method(&"events_since"):
+		return out
+	var c := CityDay._r("crier")
+	var now := int((ch as Object).call(&"get_tick"))
+	var realm := 0
+	for t: Dictionary in (ch as Object).call(&"get_settlements"):
+		if int(t.get("id", 0)) == sid:
+			realm = int(t.get("owner", 0))
+	var evs: Array = (ch as Object).call(&"events_since", maxi(0, int((ch as Object).call(&"event_count")) - int(c.get("back", 600))), 0.0, false)
+	for i in range(evs.size() - 1, -1, -1):
+		var ev: Dictionary = evs[i]
+		if now - int(ev.get("tick", 0)) > int(c.get("days", 3)) * 1440 or out.size() >= int(c.get("most", 2)):
+			break
+		var kind := String(DirectiveDesk._event_kind_name(int(ev.get("kind", 0))))
+		if not (kind in (c.get("kinds", []) as Array)):
+			continue
+		var actors: Array = Array(ev.get("actors", [])).map(func(a: Variant) -> int: return ValleyWarCampaign._actor_id(a))
+		if int(ev.get("place", 0)) == sid or (kind in (c.get("realm_wide", []) as Array) and realm != 0 and actors.slice(0, 3).has(realm)):
+			out.append({"event": int(ev.get("id", 0)), "kind": kind, "text": ValleyWarCampaign._sentence(DirectiveDesk._body(String(ev.get("text", "")), int(ev.get("tick", 0))))})
+	return out
+
+
+## The crier of the town he stands in, while he cries: {agent, town index}, {} else.
+func _crier(lv: Node) -> Dictionary:
+	var crowd := SettlementTalk.crowd_of(lv)
+	for ti: int in _news.keys():
+		if crowd == null or (_news[ti] as Array).is_empty() or ti >= crowd.towns.size() or not (crowd.towns[ti] as SettlementCrowd.Town).live:
+			continue
+		var tw: SettlementCrowd.Town = crowd.towns[ti]
+		for a: SettlementCrowd.Agent in tw.agents:
+			if CityDay.is_crier(a.r, tw.rec) and a.phase == SettlementCrowd.PH_AT and a.place_kind in ["post", "centre"]:
+				return {"agent": a, "town": ti}
+	return {}
+
+
+func part_candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
+	var c := _crier(lv)
+	if c.is_empty():
+		return []
+	var at: Vector2 = (c["agent"] as SettlementCrowd.Agent).pos2
+	return [{"id": "crier", "pos": Vector3(at.x, pos.y, at.y), "reach": 3.0, "bias_deg": 25.0}] if at.distance_to(Vector2(pos.x, pos.z)) <= 3.0 else []
+
+
+func part_prompt(_tl: Object, _lv: Node, _id: String) -> String:
+	return String((doc()["crier"] as Dictionary)["prompt"])
+
+
+func part_open(tl: Object, lv: Node, _id: String) -> void:
+	_cry(tl as TownLife, lv, false)
+
+
+func _cry(tl: TownLife, lv: Node, why: bool) -> void:
+	var c := _crier(lv)
+	if c.is_empty():
+		tl.put_down()
+		return
+	var w: Dictionary = doc()["crier"]
+	var crowd := SettlementTalk.crowd_of(lv)
+	var v := {"town": String((crowd.towns[int(c["town"])] as SettlementCrowd.Town).rec.get("name", ""))}
+	var said := PackedStringArray()
+	for n: Dictionary in _news[int(c["town"])]:
+		if why:
+			var ch: Object = (lv.get(&"session") as Object).get(&"chronicle")
+			var chain: Array = ch.call(&"why_events", int(n["event"])) if ch.has_method(&"why_events") else []
+			for e: Dictionary in chain.slice(1, 3):
+				said.append(ValleyWarCampaign._sentence(DirectiveDesk._body(String(e.get("text", "")), int(e.get("tick", 0)))))
+		else:
+			said.append(String(n["text"]))
+	if why and said.is_empty():
+		said.append(String(w["unknown"]))
+	var choices: Array = [] if why else [{"id": PART + ":why", "text": String(w["why"]), "enabled": true, "hint": String(w["why_hint"])}]
+	choices.append({"id": "leave", "text": String(w["leave"]), "enabled": true, "hint": ""})
+	tl.open_part_page(lv, {"bid": "city:crier", "sid": sid_of(crowd.towns[int(c["town"])]), "kind": "", "name": "", "keeper": ""}, PART,
+		{"title": TownModel.fill(String(w["title"]), v), "subtitle": (c["agent"] as SettlementCrowd.Agent).name,
+		"body": ("" if why else TownModel.fill(String(w["body"]), v) + "\n\n") + "\n".join(said), "facts": [], "choices": choices, "show_hints": true})
+
+
+# ------------------------------------------------------------------ a villager on market day
+
+## What `a`, in from a village, says first when he is spoken to; "" for a townsman.
+static func guest_line(lv: Node, crowd: SettlementCrowd, a: SettlementCrowd.Agent) -> String:
+	if a == null or not a.r.has("visitor"):
+		return ""
+	var goods := ""
+	var s: Object = lv.get(&"session") if lv != null else null
+	var sf: Object = s.get(&"surfaces") if s != null else null
+	for tw: SettlementCrowd.Town in crowd.towns:
+		if sf != null and String(tw.rec["id"]) == String(a.r.get("village", "")):
+			goods = ", ".join(PackedStringArray((tw.rec.get("goods", []) as Array).slice(0, 2).map(func(g: Variant) -> String: return String(sf.call(&"display_name", StringName(String(g)))).to_lower())))
+	var lines: Array = doc()["guest"]
+	return TownModel.fill(String(lines[posmod(a.eid, lines.size())]), {"village": String(a.r["visitor"]), "goods": goods if goods != "" else String(doc()["guest_plain"])})
 
 
 # ------------------------------------------------------------------ the bells
@@ -238,7 +347,7 @@ static func in_line(tl: TownLife, lv: Node, biz: Dictionary) -> bool:
 		return false
 	if not CityDay._any({"crises": tl.crises_at(lv, String(biz["sid"]))}, q.get("crises", []) as Array):
 		return false
-	return String(biz["kind"]) == String((q.get("kinds", ["bakery"]) as Array)[0]) and not String(biz["bid"]).get_slice(":", 2).is_valid_int()
+	return String(biz["kind"]) == String((q["kinds"] as Array)[0]) and not String(biz["bid"]).get_slice(":", 2).is_valid_int()
 
 
 func _loaf(tl: TownLife, lv: Node, biz: Dictionary, st: Dictionary) -> Dictionary:
@@ -272,6 +381,9 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var t := tl as TownLife
 	var what := id.get_slice(":", 1)
+	if what == "why":
+		_cry(t, lv, true)
+		return {"ok": true, "text": "", "what": what}
 	var st := t.state_of(lv, biz)
 	if not extra_choices(t, lv, biz, st).any(func(c: Dictionary) -> bool: return String(c["id"]) == id and bool(c["enabled"])):
 		return {"ok": false, "text": ""}
