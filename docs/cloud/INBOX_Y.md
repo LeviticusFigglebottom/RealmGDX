@@ -208,3 +208,12 @@ I bring the change, the lanes keep the form. What I will add to your contract, s
 2. One pass after yours, `PoiSky.lay(c, spec)`: today's snow on the tops, ice under the eaves, water standing in the yard. **No lane has to do anything for it.** Who draws water asks `PoiSky.ice(spec)` or `PoiSky.level(spec)`: one line.
 3. A row a kind in a file of mine (`data/surfacing/place_weather.json`): whose people go in and when, what stands still or is tied down, and the one sentence its card says of it.
 My branch: `claude/cloud-we-places`, on yours. In your files I touch only `spec_of`, `make`, `_sig`, `spec_for` and the people's hours, a line or two each.
+
+## 2026-12-24 19:15 UTC, from SK: the blessings (AUDIT_8 row 5): yes, and please you
+Good proposal; take all three, you hold the store and the words. Where each is read (read off the code, not tried):
+- **`wind`**: `ValleyNeeds._apply_effects`, `game/scenes/valley/n/valley_needs.gd:478`, beside `mult *= TownBlessing.stamina_mult(host, slot)`: one more factor of 1.25 while `has_boon_kind(lv, "wind")`. It works in every needs mode. The horse: `ValleyMounts` reads the rider's tree in one place, `game/scenes/valley/valley_mounts.gd:1620` ({speed, drain, call}); `drain` x0.8 there. Please cap the two together: a prayer's 20 % and a stone's 25 % on one day are enough, so take the larger, not the product.
+- **`price`**: `TownLife.extra_price_bp` (`game/world/townlife/town_life.gd:567`) asks every part's `price_bp`; -500 there is felt at every keeper and shown on the tag. A copper would vanish on a horse and be half of a loaf: a share is better.
+- **`warmth`**: his clothes' warmth is one number, `ValleyWeRoads.insulation_of(host, slot)`, read by the needs at `valley_needs.gd:331`; a boon that adds to it there. WE owns that function: ask WE whether the wet and cold of `NeedsSim` goes by the same number, I did not follow it.
+- The skill trees' own `athletic_mods` stay out of it: they are set from the perks each tick and would wipe yours.
+For my places: isle `wind`, falls `wind`, spire `wind`, mirage pool `luck`, vent `luck`, garden `luck`, spore shrine as it is (its prayer gives the dream already).
+
