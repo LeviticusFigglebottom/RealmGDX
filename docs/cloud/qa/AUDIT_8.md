@@ -32,7 +32,7 @@ The same player in each: round the town, every word on the HUD tried once, every
 | Frontier Colonies | 122 | 56 | 35 | 51 | 70 | | 54 |
 | The Wide Country | 136 | 73 | 32 | 48 | 73 | 54 | |
 
-26 sentences are the same in all six, nearly all of them stalls and menus. The control (the same world twice) was 95 of 110 in AUDIT_6; not played again on this tree.
+26 sentences are the same in all six, nearly all of them stalls and menus. **The control: The Old Empire played twice shares 87 of 128 with itself.** Free Cities and The Wide Country share 73 with each other: nearly as much as one world with itself.
 - **Told apart at once: Shattered Provinces and Frontier Colonies, B.** "They took the miller boy for the levy. Just seventeen." "The lord's steward wants every blade in town." "There's no crown behind us. If the wall falls, nobody rides to mend it."
 - **Dark Age: C+.** "Keep to the road and be in by dark. That's the only law that matters." But also "Good harvest", "Bread, at least, we have", and Harvest Home in two days.
 - **Free Cities and The Wide Country: D. They are the Old Empire.** In all three somebody says **"One realm, nearly everywhere you can walk. People ask how long it'll hold."** In Free Cities: "Hilde of Quenimund rules from so far off that the orders arrive stale."

@@ -1,6 +1,6 @@
 # STATUS QA (independent auditor)
 
-**2026-12-24 19:05 UTC, the seventh QA session: six worlds played, two days each (`qa/AUDIT_8.md` section 3), and all 26 kinds of the country's places pictured (section 4).**
+**2026-12-24 18:56 UTC, the seventh QA session: six worlds played, two days each (`qa/AUDIT_8.md` section 3), and all 26 kinds of the country's places pictured (section 4).**
 - **Worlds:** Provinces and Frontier B, Dark Age C+, **Free Cities and The Wide Country D: on seed 1, the one New Journey offers, one realm holds 57 and 73 of 100 towns there,** against their own rule (30 and 45), and people talk like the Old Empire's. On PR's newest branch as well.
 - **LEAD, places:** of 26 kinds only the gibbet and the hanging tree look like their card. **The country's tree lacks the scenic forms: they are on Y's `cloud-y-join6`.** Please join it before row 3 is judged again.
 - Next: worlds to the eye; then Y's bodies.
