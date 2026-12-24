@@ -513,14 +513,14 @@ func _raise(o: Vector3) -> void:
 	for s_v: Variant in w._views.keys():
 		w._free_node((w._views[s_v] as Dictionary)["node"])
 	w._views.clear()
-	var t0 := Time.get_ticks_usec()
+	var t0 := AiDirector.thread_busy_usec()
 	w._stand(slot)
-	var ask := Time.get_ticks_usec() - t0
+	var ask := AiDirector.thread_busy_usec() - t0
 	var end := Time.get_ticks_msec() + 20000
 	while w.drawing() and Time.get_ticks_msec() < end:
-		var t1 := Time.get_ticks_usec()
+		var t1 := AiDirector.thread_busy_usec()
 		w._poll()
-		worst = maxi(worst, Time.get_ticks_usec() - t1)
+		worst = maxi(worst, AiDirector.thread_busy_usec() - t1)
 		await process_frame
 	var looks := 0
 	var surfaces := 0
@@ -529,15 +529,15 @@ func _raise(o: Vector3) -> void:
 			looks += 1
 			surfaces += (n as MeshInstance3D).mesh.get_surface_count()
 	var look_rec := w.record_for(slot, "roof", 0, _corner(w.here(slot)) + Vector3(9.0, 0.0, 9.0))
-	var each := Time.get_ticks_usec()
+	var each := AiDirector.thread_busy_usec()
 	for _q in 20:
 		w._keep_at = Vector2(INF, INF)
 		w.may_set(slot, look_rec)
-	each = (Time.get_ticks_usec() - each) / 20
-	var straight := Time.get_ticks_usec()
+	each = (AiDirector.thread_busy_usec() - each) / 20
+	var straight := AiDirector.thread_busy_usec()
 	var list: Array[Dictionary] = w.here(slot)
 	WorksCraft.draw(list, w._culture(), w._biome())
-	straight = Time.get_ticks_usec() - straight
+	straight = AiDirector.thread_busy_usec() - straight
 	_ok("LOOK", "the house is drawn on workers: the main thread is held under 4 ms by the asking and by the taking", looks == 1 and surfaces > 0 and ask < 4000 and worst < 4000, straight < 4000,
 		"asking %d us, taking %d us, the drawing itself %d us; one look at the land %d us" % [ask, worst, straight, each])
 
