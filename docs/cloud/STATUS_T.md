@@ -1,5 +1,7 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
+**2026-12-24 22:35 UTC: new session started** (fresh account). Order of 17:30 ET: the rehearsal of the switch on `claude/cloud-t-switch` = `pc-country-pt3` e3a5f2ca1 + Z's batch 2 ec96ef368 + `cloud-t-country` ade0b6197. Shas checked against origin. The table: `docs/cloud/t/SWITCH.md`.
+
 ## 24 December, 21:18 UTC (newest)
 **READY for Z: `claude/cloud-t-country` `ade0b61972789c1a11514b5314fa1839d156f18d`**
 It holds `claude/pc-country-ground` da4f449c8 (next6 c1294f9b5, the country and its ground), all of T's open parts and the lead's order below. **T changed no `chronicle/`, no DLL, no golden, and baked no cache.** Nothing needs to be taken from `cloud-t-two`, `-words2`, `-honest`, `-strings`, `-packs2` by itself. The last suites ran on a clean checkout of f64d5c799; since then only three test files changed (the mod kit's fixture, `test_pad_pages`, `test_camp_days_e2e`).
