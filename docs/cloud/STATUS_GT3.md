@@ -490,3 +490,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 19:10 UTC: GT3 takes of 1224_171055_perf-one-sha (118f6fbc): test_leaving_asks test_journey_card test_barrow_pieces. Results in RES_1224_171055_perf-one-sha_gt3.md.
 - 2026-12-24 19:18 UTC: heartbeat (running: 1224_174114_nature_gt3 test_home_land, 1224_174114_nature_gt3 test_out_of_the_water, 1224_174114_nature_gt3 test_home_plants; 64 waiting)
 - 2026-12-24 19:24 UTC: 1224_184226_worldgen: all rows are with GT5, GT6 and GT10; GT3 runs none of them.
+- 2026-12-24 19:24 UTC: GT3 takes of 1224_192352_worldgen (0ba9f26c): test_house_entries test_settlement_doors test_settlement_placement test_settlement_planner. Results in RES_1224_192352_worldgen_gt3.md.
