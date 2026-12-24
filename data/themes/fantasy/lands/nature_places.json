@@ -159,8 +159,6 @@
    "old_wall": 2,
    "burnt": 1,
    "dolmen": 1,
-   "rock_arch": 2.5,
-   "great_bones": 2,
    "dead_tree": 3
   },
   "cold": {
@@ -173,9 +171,7 @@
    "dolmen": 2
   },
   "arid": {
-   "rock_arch": 4,
    "dead_tree": 4,
-   "great_bones": 3,
    "boulders": 3,
    "cairn": 3,
    "bones": 3,
