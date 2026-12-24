@@ -8,7 +8,8 @@ extends SceneTree
 ##        fence or a body without a name; planted: a box nobody drew, across one way, is told
 ##   BW3  the ground is there: once the country says it is live, a ray down through the plants meets it where the ground's own height
 ##        has it, a metre and a hand on both sides of the border; planted: the same rays 60 m under it meet none
-##   godot --headless --path game --script res://world/region/tests/test_border_walk.gd      [-- verbose=1]
+## The list runs it in four parts (test_border_walk_1.gd to _4.gd: a ground and two sides each, the planted faults in the first).
+##   godot --headless --path game --script res://world/region/tests/test_border_walk.gd      [-- verbose=1] [seed=N] [part=1..4]
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const B := 256.0
@@ -26,6 +27,8 @@ var fails := 0
 var lv: LivingValley
 var a: RigActor
 var talk := false
+var part := 0                         # 0: all of it
+var seed_v := 1
 
 
 func _initialize() -> void:
@@ -210,14 +213,15 @@ func _rays(side: int, t0: float, sink := 0.0) -> Array:
 func _land(rev: int) -> void:
 	var tmp := OS.get_user_data_dir().path_join("border_walk")
 	DirAccess.make_dir_recursive_absolute(tmp)
-	lv = await Lib.open(self, tmp, {"seed": 1, "home_land_seed": 1, "home_land_rev": rev})
+	lv = await Lib.open(self, tmp, {"seed": seed_v, "home_land_seed": seed_v, "home_land_rev": rev})
 	a = lv.player_actor
 	var o := ValleyOrientation.of(lv)
 	if o != null:
 		if ValleyOrientation.is_asking(lv):
 			o.call("_on_road_choice", "skip")
 		o.choose("skip")
-	var name := "ground %d" % rev
+	var sides: Array = [0, 1, 2, 3] if part == 0 else ([0, 1] if part % 2 == 1 else [2, 3])
+	var name := "seed %d, ground %d, sides %s" % [seed_v, rev, sides]
 	_ok(lv.world.region != null and lv.world.landscape.land_rev == rev, "%s: the country is on round it" % name)
 	var walks := 0
 	var there := 0
@@ -226,7 +230,7 @@ func _land(rev: int) -> void:
 	var held := {}
 	var nameless: Array[String] = []
 	var rays := [0, 0, 0]
-	for side in 4:
+	for side: int in sides:
 		for t0 in FROM:
 			var live := await _stand(side, t0, 36.0)
 			if not live:
@@ -251,10 +255,10 @@ func _land(rev: int) -> void:
 					nameless.append("side %d, %.0f: %s" % [side, t, w.held])
 				if not w.there or talk:
 					print("     side %d, %.0f: %s after %.1f s, at %s; %s" % [side, t, "out" if w.there else "NOT OUT", w.s, a.global_position.snappedf(0.1), "nothing in the way" if w.held == "" else "in the way " + w.held])
-	_ok(walks == 72 and there == walks and furthest < DETOUR_M, "BW1 %s: %d of %d ways across the border are walked, the longest %.1f s, the greatest detour %.1f m" % [name, there, walks, longest, maxf(furthest, 0.0)])
+	_ok(walks == 18 * sides.size() and there == walks and furthest < DETOUR_M, "BW1 %s: %d of %d ways across the border are walked, the longest %.1f s, the greatest detour %.1f m" % [name, there, walks, longest, maxf(furthest, 0.0)])
 	_ok(nameless.is_empty(), "BW2 %s: straight on, plants and things built hold him %s %s" % [name, str(held), str(nameless)])
-	_ok(rays[0] > 9000 and rays[1] == 0 and rays[2] == 0, "BW3 %s: %d rays, %d meet no ground, %d meet it elsewhere than its height" % [name, rays[0], rays[1], rays[2]])
-	if rev == ValleySession.GROUND_REV:
+	_ok(rays[0] > 2250 * sides.size() and rays[1] == 0 and rays[2] == 0, "BW3 %s: %d rays, %d meet no ground, %d meet it elsewhere than its height" % [name, rays[0], rays[1], rays[2]])
+	if rev == ValleySession.GROUND_REV and part < 2:
 		await _planted()
 	await Lib.close(self, lv)
 
@@ -281,7 +285,13 @@ func _planted() -> void:
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "1")
 	talk = "verbose=1" in OS.get_cmdline_user_args()
+	for s: String in OS.get_cmdline_user_args():
+		if s.begins_with("seed="):
+			seed_v = int(s.trim_prefix("seed="))
+		elif s.begins_with("part="):
+			part = int(s.trim_prefix("part="))
 	for rev: int in [ValleySession.GROUND_REV, 1]:
-		await _land(rev)
+		if part == 0 or (part <= 2) == (rev == ValleySession.GROUND_REV):
+			await _land(rev)
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
