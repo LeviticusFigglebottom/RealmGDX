@@ -2,6 +2,7 @@ class_name M6SchemaConfig
 extends RefCounted
 
 const LandRows := preload("res://scenes/menu/land_rows.gd")
+const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
@@ -31,6 +32,7 @@ var schema_path: String = ""
 var presets_dir: String = ""
 
 var groups_ordered: Array[Dictionary] = []
+var text_scale := 1.0                 # accessibility.text_size, as the menu hands it to build_ui
 var groups_by_id: Dictionary = {}
 var tiers_meta: Dictionary = {}
 var knobs_ordered: Array[Dictionary] = []
@@ -1110,6 +1112,7 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	var highlight_keys: Array = opts.get("highlight_keys", [])
 	var compact_mode := bool(opts.get("compact", false))
 	var hide_presets := bool(opts.get("hide_presets", false))
+	text_scale = clampf(float(opts.get("text_scale", 1.0)), 0.75, 1.75)
 
 	var root_box := VBoxContainer.new()
 	root_box.name = "SchemaNewGamePanel"
@@ -1223,7 +1226,7 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	# 4. Scrollable Schema Knob List (100% of knobs in `knobs_ordered` rendered dynamically!)
 	var scroll := ScrollContainer.new()
 	scroll.name = "KnobScroll"
-	scroll.custom_minimum_size.y = 170.0     # some rules stay in view on a low screen; the page around it scrolls
+	scroll.custom_minimum_size.y = 170.0 * maxf(1.0, text_scale)     # some rules stay in view on a low screen; the page around it scrolls
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1375,7 +1378,19 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 		_: tier_opt.select(0)
 
 	refresh_ui(ui_handle, bool(opts.get("run_initial_forecast", false)))
+	grow_text(root_box)
 	return ui_handle
+
+
+## The player's text size on everything under `node` that names a size of its own (a label's, a box's, a list's): each is
+## written for 100% and grows once from that. What takes its size from the page's theme has grown with it already.
+func grow_text(node: Node) -> void:
+	if is_equal_approx(text_scale, 1.0):
+		return
+	for c: Node in node.find_children("*", "Control", true, false) + [node]:
+		if c is Control and (c as Control).has_theme_font_size_override(&"font_size") and not c.has_meta(&"grown"):
+			c.set_meta(&"grown", true)
+			(c as Control).add_theme_font_size_override(&"font_size", Metrics.font((c as Control).get_theme_font_size(&"font_size"), text_scale))
 
 
 func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> Dictionary:
@@ -1410,6 +1425,9 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 
 	var key_lbl := _make_label(rule_label(key), 15 if compact else 16, Color("#ece4d4"))
 	key_lbl.name = "RuleName"
+	if text_scale > 1.2:                      # at large text a long name takes a second line instead of pushing the choice out
+		key_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		key_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_hb.add_child(key_lbl)
 	var meta_lbl := _make_label("%s  (%s)" % [key, ktype], 14, Color("#b0a48e"))
 	meta_lbl.name = "RuleKey"
@@ -1524,8 +1542,8 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 			# What nothing reads yet is not offered (`not_offered`); it stays legal in a saved rule set.
 			var allowed: Array[String] = offered_options(kd).filter(func(o: String) -> bool: return not (o in (kd.get("not_offered", []) as Array)))
 			var set_cbs := {}
-			var wrap := HBoxContainer.new()
-			wrap.add_theme_constant_override(&"separation", 4)
+			var wrap := HFlowContainer.new()      # under the words: beside them seven boxes left the words no room
+			wrap.add_theme_constant_override(&"h_separation", 10)
 			for opt_s: String in allowed:
 				var cb := CheckBox.new()
 				cb.text = option_label(opt_s)
@@ -1545,7 +1563,7 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 				)
 				wrap.add_child(cb)
 				set_cbs[opt_s] = cb
-			ctrl_holder.add_child(wrap)
+			row_vb.add_child(wrap)
 			controls["set_boxes"] = set_cbs
 
 		"int_range":
@@ -1771,6 +1789,7 @@ func display_forecast_in_ui(ui_handle: Dictionary, fc: Dictionary) -> void:
 	(ui_handle["forecast_derived_label"] as Label).text = der_text.left(1).to_upper() + der_text.substr(1)
 
 	var hits_vb: VBoxContainer = ui_handle["forecast_hits_vb"]
+	grow_text.call_deferred(hits_vb)      # its rows are made below
 	for ch_node in hits_vb.get_children():
 		ch_node.queue_free()
 

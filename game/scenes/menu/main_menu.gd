@@ -3291,6 +3291,7 @@ func _rebuild_advanced_body(tab_id: String) -> void:
 			"default_tier": "basic",
 			"compact": false,
 			"hide_presets": true,
+			"text_scale": _effective_text_scale(),
 			"run_initial_forecast": true,
 		})
 

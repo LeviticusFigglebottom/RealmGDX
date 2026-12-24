@@ -103,6 +103,7 @@ static func build(cfg: Object, key: String, ktype: String, row_vb: Control, hold
 		box.visible = open
 		if open and (out["choices"] as Dictionary).is_empty():
 			_fill(cfg, key, ktype, by_id, out, changed)
+			cfg.call("grow_text", box)
 			_sync(ktype, cfg.call("get_value", key), by_id, out))
 	out["sync"] = func(val: Variant) -> void: _sync(ktype, val, by_id, out)
 	return out
