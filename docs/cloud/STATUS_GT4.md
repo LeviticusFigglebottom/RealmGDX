@@ -373,3 +373,4 @@
 - 2026-12-24 20:25 UTC: **for motion, prod-motion-ride 59508262: test_n_water_e2e 53 of 60, 59 of 60 on the country tree without the branch: the couched lance no longer comes (a plain swing that misses by 2.75 m) and the strikes riding by land at under 2 m/s.** test_we_horse_e2e and test_every_script_loads are green.
 - heartbeat 2026-12-24 20:27 UTC (running: 1224_194741_country_gt4 test_home_land,1224_200521_weapons-slopesW2_gt4 test_water; 27 waiting)
 - 2026-12-24 20:32 UTC: **for look and worldgen: the millrace is dry at 21 points from (-88.2, 18.4) westward (test_water), since the new ground: red on 8945d9a0 and 34bdca2a, green on 147930b4b plus motion and on slopes W1 3894df29.**
+- heartbeat 2026-12-24 20:45 UTC (running: 1224_200521_weapons-slopesW2_gt4 test_out_of_the_water,1224_195806_dungeons-db-bodies_gt4 test_site_dungeon_entrance,1224_021700_cloud-ct-civic test_z_first_hour; 18 waiting)
