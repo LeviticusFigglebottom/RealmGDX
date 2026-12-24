@@ -48,6 +48,12 @@ func rows(key: String, now: Array) -> Array:
 	return got
 
 
+## Writes down `now` as the rows of a journey just begun; one that has rows keeps them.
+func give_rows(key: String, now: Array) -> void:
+	if not now.is_empty():
+		rows(key, now)
+
+
 ## The facts its towns are laid from (SettlementPlanner.facts_from): the record's, or `make`'s written down.
 func facts(key: String, make: Callable) -> Dictionary:
 	var out := {}

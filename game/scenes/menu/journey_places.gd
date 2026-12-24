@@ -34,6 +34,8 @@ var plan_hamlets: Callable = Callable()
 var _world := ""                       # the world `_hams` is the plan of
 var _hams: Variant = null              # its hamlets; null: not made yet
 var _asked := ""                       # the world being planned in the background
+var _rows_of := ""                     # the world last planned, and the settlements' numbers it was planned from
+var _rows: Array = []
 var _home_land := ""
 var _climate := "temperate"
 
@@ -122,6 +124,8 @@ func _plan(world: String, settlements: Array, world_seed: int, home_id: int, ove
 		_take(world, [])
 		return true
 	var script := load(REGION_SCRIPT) as GDScript
+	_rows_of = "%d|%d" % [world_seed, home_id]
+	_rows = settlements.duplicate(true)
 	if wait:
 		_take(world, _of(script.call(&"make_plan", world_seed, settlements, home_id, overrides, _home_land, RegionLay.COUNTRY_REV)))
 		return true
@@ -146,6 +150,12 @@ func _made(world: String, hams: Array, task: Array) -> void:
 	_asked = ""
 	_take(world, hams)
 	arrived.emit()
+
+
+## The numbers the country of this world and home was planned from here, [] when it was not: the journey is laid from the same (weeks go
+## by before it opens, people are born, and it would be another plan than the one he chose his place on).
+func rows_for(world_seed: int, home_id: int) -> Array:
+	return _rows if _rows_of == "%d|%d" % [world_seed, home_id] else []
 
 
 func _take(world: String, hams: Array) -> void:

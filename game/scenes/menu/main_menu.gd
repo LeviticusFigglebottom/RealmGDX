@@ -1239,6 +1239,9 @@ func launch_new_world() -> Dictionary:
 		"join_receipt": join_res,
 		"experience": {"id": experience_id, "road": String(JourneyExperiences.find(experience_id).get("road", ""))} if experience_id != "" else {},
 	}
+	var laid_from := journey_places.rows_for(schema_config.active_seed, sid)
+	if not laid_from.is_empty():
+		session_config["country_rows"] = laid_from
 	if not crown.is_empty() and int(session_config["adopt_person"]) == int(crown["ruler"]):
 		session_config["experience"]["crown"] = String(crown["id"])   # theme-lint: ok (the journey's key, not shown)
 	# Asked again here: the realm may have been changed since the place was chosen (Quick Begin skips the page).

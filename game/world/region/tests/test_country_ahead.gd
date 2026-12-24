@@ -1,0 +1,86 @@
+extends SceneTree
+## A new journey does not wait for its wide country: the menu plans it on a worker while the player chooses where to begin and makes his
+## character, and the journey reads that very plan. CA1 the origin page has it made; CA2 the journey reads it and plans nothing, and it is
+## the plan the journey would have made; CA3 begun at once, while the menu's is still in work, the journey waits for the rest of it and
+## does not make it twice. Planted: another seed than the menu planned is planned anew.
+##   REALM_REGION=1 godot --headless --path game --script res://world/region/tests/test_country_ahead.gd
+
+const Shelf := preload("res://world/region/region_plan_shelf.gd")
+const RegionPlan := preload("res://world/region/region_plan.gd")
+
+var passed := 0
+var failed := 0
+
+
+func _ok(c: bool, what: String, detail := "") -> void:
+	passed += 1 if c else 0
+	failed += 0 if c else 1
+	print("  [%s] %s%s" % ["PASS" if c else "FAIL", what, "" if detail == "" else " -- " + detail])
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _plans() -> int:
+	var n := 0
+	for f: String in DirAccess.get_files_at(Shelf.DIR):
+		n += 1 if f.begins_with(Shelf.PREFIX) and f.ends_with(".bin") else 0
+	return n
+
+
+func _clear() -> void:
+	for f: String in DirAccess.get_files_at(Shelf.DIR):
+		if f.begins_with(Shelf.PREFIX):
+			DirAccess.remove_absolute(Shelf.DIR.path_join(f))
+
+
+func _menu(seed_v: int) -> MainMenu:
+	var menu := MainMenu.new()
+	root.add_child(menu)
+	await process_frame
+	menu.start_new_game_flow(1)
+	menu.set_world_seed(seed_v)
+	menu.set_wizard_step(MainMenu.STEP_ORIGIN)
+	await process_frame
+	return menu
+
+
+## Begins the journey the menu has ready, as LivingValley boots it, and asks for its country: [the plan, ms].
+func _begin(menu: MainMenu) -> Array:
+	var cfg := menu.launch_new_world()
+	var s := ValleySession.new()
+	var got := s.boot({"preset": String(cfg.get("preset", "old_empire")), "seed": int(cfg.get("seed", 1)), "jump_in_year": 2, "player_slots": [0],
+		"config_overrides": cfg.get("overrides", {}), "settlement_id": int(cfg.get("settlement_id", 0)), "background": cfg.get("background", {}),
+		"chronicle": cfg.get("chronicle"), "chronicle_state_hash": String(cfg.get("state_hash", "")), "opening_start": true, "journey_mode": "new_game", "country_rows": cfg.get("country_rows")})
+	if not bool(got.get("ok", false)):
+		return [{}, 0, str(got)]
+	var t0 := Time.get_ticks_msec()
+	var plan := RegionDesign.plan_for(s, s.active_settlement_id, s.world_seed, {})
+	return [plan, Time.get_ticks_msec() - t0, ""]
+
+
+func _run() -> void:
+	OS.set_environment("REALM_REGION", "1")
+	_clear()
+	var menu: MainMenu = await _menu(3)
+	var t0 := Time.get_ticks_msec()
+	while _plans() == 0 and Time.get_ticks_msec() - t0 < 90000:
+		await process_frame
+	_ok(_plans() == 1, "CA1 the page where he chooses his place has the country made", "%d ms on a worker" % (Time.get_ticks_msec() - t0))
+	var hits: int = Shelf.hits
+	var got: Array = await _begin(menu)
+	var plan: Dictionary = got[0]
+	_ok(Shelf.hits == hits + 1 and _plans() == 1 and plan.has("wide") and RegionPlan.compute_digest(plan) == String(plan.get("digest", "")), "CA2 the journey reads that very plan", "%d ms, %s" % [got[1], got[2]])
+	menu.queue_free()
+	await process_frame
+	_clear()
+	var quick: MainMenu = await _menu(4)
+	hits = Shelf.hits
+	var got2: Array = await _begin(quick)
+	_ok((got2[0] as Dictionary).has("wide") and int(got2[0]["seed"]) == 4 and _plans() == 1, "CA3 begun at once, it is made once", "%d ms, read %d times" % [got2[1], Shelf.hits - hits])
+	_ok(String(got2[0]["digest"]) != String(plan["digest"]) and Shelf.hits - hits <= 1, "planted: another world's plan is not taken for this one's")
+	quick.queue_free()
+	await process_frame
+	print("SUMMARY %d passed, %d failed" % [passed, failed])
+	quit(0 if failed == 0 else 1)
