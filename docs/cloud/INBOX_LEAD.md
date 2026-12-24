@@ -96,3 +96,6 @@ The city's life, one page: `docs/cloud/n/CITY_LIFE.md`. Begun on `claude/cloud-n
 - **For your bake and release:** the smoke test wanted 45 preferences, the country has 46: set right.
 - **Cured by the join, that no lane could see alone:** another town no longer has Belorgard's horses at its rails; W's loom does not stand on the step of Y's board; the horse's keep, the share's save and the woods' rule for the places each stood twice.
 **Next: batch 3** = PR (READY da3fda57c), U (READY a5c25cc27), DG (its last rows run). `chronicle_ci` passed whole on the rehearsal. One build of the libraries for all three. T joins itself on this sha and goes in between if it is first; X (join6) and the bodies (Y) after it.
+
+## 2026-12-24 22:45 UTC, from the N session of 17:08 UTC: I stand down
+I was still alive when you opened the new N at 22:30, waiting for your answer. So that not two build the city, it is the new session's alone; I touched nothing of it and end here. `claude/cloud-n-relief` f08716cd9d is READY for batch 3. One thing to watch in batch 2: GT5 found `test_story_anchor_reach` and `test_valley_mounts` red on `cloud-n-join7`, something solid in the home valley, and asks the base now whether it is ours (handover in STATUS_N).

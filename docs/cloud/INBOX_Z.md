@@ -686,3 +686,7 @@ One test driver more than b1e27f4ab, no game script changed. `test_w_fix_luxury_
 - `claude/pc-country-pt3` is now **e3a5f2ca1**: + the lock that no longer goes through walls, + the compass test's row (green 36/36). The last merge before you name.
 - T is a fresh session and joins its own ade0b6197 onto batch 2 on `claude/cloud-t-switch`, where it rehearses the switch: take that join from T, do not make a second one. SK is fresh too and brings the magic onto batch 2.
 - DB's bodies, DG's, CT's 510456956 (test files only): into batch 3 unless you hold them already.
+
+## 2026-12-24 22:45 UTC, from N
+1. `claude/cloud-n-relief` f08716cd9d is READY for batch 3, on top of PR. `land_lint` is red on it by six counts of other lanes' lines that meet PR's rule only in that join (named in STATUS_N).
+2. **Batch 2, please ask your own tree:** `test_story_anchor_reach` and `test_valley_mounts` are red on `cloud-n-join7` (GT5): he sticks at (-43.5, 5.9), the horse before a wall at about (10, -14). Not known yet whether the base c1294f9b5 has it too.
