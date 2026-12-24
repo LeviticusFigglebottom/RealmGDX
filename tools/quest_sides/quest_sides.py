@@ -4,7 +4,8 @@
 A made-up quest can lie anywhere, in any world, and the compass points at its real place: "the north road" written into the
 text sends the player the wrong way. The words must come from the place (#site#, #place#) or from a side worked out by the
 code. Looked at: every string of the quest tables of the game and of its themes, the errands and the pleas.
-Not looked at: data/stories (their meetings are anchors of the walked valley, whose names are its own).
+Not looked at: data/stories (their meetings are anchors of the walked valley, whose names are its own), and for the same
+reason data/themes/*/quests/work.json: the days of a camp laid by hand (ThemeLife), where the weir and the birch stand never move.
 
     python3 tools/quest_sides/quest_sides.py              exit 1 when a text names a side
     python3 tools/quest_sides/quest_sides.py --self-test  the planted faults
@@ -17,6 +18,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WHERE = ["data/quests/*.json", "data/pleas/*.json", "data/themes/*/quests/*.json", "data/themes/*/pleas/*.json"]
+LAID_BY_HAND = re.compile(r"^data/themes/[^/]+/quests/work\.json$")
 SIDE = re.compile(r"\b(north|south|east|west)(ern|wards?|-?(east|west))?\b", re.I)
 SKIP = re.compile(r"^_|^(id|doc|key|schema|asset|path|model|src)$")
 
@@ -42,6 +44,9 @@ def self_test():
     bad = {"title": "The North Road", "a": [{"text": "Go west of #place#."}], "b": {"hint": "A cart from the southern gate."}}
     good = {"title": "The Road by #site#", "at": "east_highroad", "_doc": "the north road", "text": "At least a feast.", "x": "#side# of #place#"}
     ok = len(faults(bad)) == 3 and not faults(good)
+    ok = ok and bool(LAID_BY_HAND.match("data/themes/x/quests/work.json"))
+    for made_up in ["data/themes/x/quests/town_work.json", "data/themes/x/quests/text_kinds.json", "data/quests/work.json", "data/themes/x/pleas/work.json"]:
+        ok = ok and not LAID_BY_HAND.match(made_up)
     print("quest_sides self-test: %s" % ("PASS" if ok else "FAIL %s %s" % (faults(bad), faults(good))))
     return 0 if ok else 1
 
@@ -52,6 +57,8 @@ def main():
     n, bad = 0, 0
     for pat in WHERE:
         for p in sorted(glob.glob(os.path.join(ROOT, pat))):
+            if LAID_BY_HAND.match(os.path.relpath(p, ROOT).replace(os.sep, "/")):
+                continue
             n += 1
             for at, s in faults(json.load(open(p, encoding="utf-8"))):
                 bad += 1
