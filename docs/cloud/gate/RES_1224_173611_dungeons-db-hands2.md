@@ -1,4 +1,4 @@
-# Result 1224_173611_dungeons-db-hands2 (part, 3 to come, 19:09 UTC, by GT8)
+# Result 1224_173611_dungeons-db-hands2 (final, 19:14 UTC, by GT8)
 - branch: claude/cloud-db-hands@9b092b2a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -176,5 +176,5 @@ ERROR: Failed to load script "res://scenes/valley/tests/test_valley_site_dungeon
    at: load (modules/gdscript/gdscript_resource_format.cpp:50)
 ```
 
-**test_valley_site_dungeon_mount does not parse: `stays` is declared twice in one function (lines 447 and 462), the second time inside the reach of the first.** On the newest commit 993981a7 the two lines stand there still. No row of it ran. REPAIRED_COPY is the same test with the second one renamed (lines 462 and 467), kept local.
+**Closed: 1224_191304_dungeons-db-hands3 (1ea49abc) asks for the open suites on the newer commit.** test_valley_site_dungeon_mount did not parse on 9b092b2a (`stays` twice in one function, lines 447 and 462); mended there.
 
