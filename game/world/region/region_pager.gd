@@ -266,8 +266,8 @@ var _pack_task := -1
 ## seen by its silhouette.
 const HOLD_MORE_M := 150.0
 ## Beyond that, once everything nearer has grown, the houses of what lies ahead grow a few at a time and are let go once on disk. A city has
-## over a hundred kinds, a minute's work for one grower on an empty disk (world/region/tools/town_kinds.gd), and a horse at the gallop
-## (8.5 m/s) is through the 566 m in a minute: he stood before the unseen fence of a quarter that was not there yet. So as much way again, and some.
+## over a hundred kinds, a minute's work for one grower on an empty disk (world/region/tools/town_kinds.gd), and the
+## fastest horse on a road (18.1 m/s) is through the 566 m in half that. With this way more she has 70 s.
 const AHEAD_M := 700.0
 var ahead := true                      # tests only, the planted fault: nothing grows before its site is near
 var _ahead_done := {}                  # prefab key -> true: grown ahead, and on disk

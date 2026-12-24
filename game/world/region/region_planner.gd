@@ -2769,6 +2769,27 @@ func _net_nodes() -> PackedInt32Array:
 
 
 ## Lowers a field of grid steps to where these nodes are now ways.
+## The living places of the Chronicle that have no ground here, by their true bearing from home, the nearest first (at most 24): what a road
+## that leaves the country leads to, for the fingerposts (RegionRoadside).
+func _beyond(used: Array) -> Array:
+	var focus := {}
+	for s: Dictionary in settlements:
+		if int(s["id"]) == focus_id:
+			focus = s
+	var out: Array = []
+	for s2: Dictionary in settlements:
+		var dx := int(s2["x"]) - int(focus.get("x", 0))
+		var dz := int(s2["z"]) - int(focus.get("z", 0))
+		if int(s2["id"]) == focus_id or int(s2["id"]) in used or int(s2["population"]) <= 0 or String(s2["name"]) == "" or (dx == 0 and dz == 0):
+			continue
+		out.append({"settlement_id": int(s2["id"]), "name": String(s2["name"]), "x": dx, "z": dz})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var da := int(a["x"]) * int(a["x"]) + int(a["z"]) * int(a["z"])
+		var db := int(b["x"]) * int(b["x"]) + int(b["z"]) * int(b["z"])
+		return da < db if da != db else int(a["settlement_id"]) < int(b["settlement_id"]))
+	return out.slice(0, 24)
+
+
 func _nearer(rdist: PackedInt32Array, nodes: PackedInt32Array) -> void:
 	var queue := PackedInt32Array()
 	for o in nodes:
@@ -3172,6 +3193,7 @@ func _assemble(inputs: Dictionary, biome_field: Dictionary, hamlets: Array, net:
 	}
 	if rules.has("far"):
 		plan["wide"] = {"rev": 1, "places": (rules["far"]["places"] as Dictionary).duplicate(true), "pois": (rules["far"]["pois"] as Dictionary).duplicate(true),
-			"dens": (rules["far"]["dens"] as Dictionary).duplicate(true), "clearing": (rules["far"]["clearing"] as Dictionary).duplicate(true)}
+			"dens": (rules["far"]["dens"] as Dictionary).duplicate(true), "clearing": (rules["far"]["clearing"] as Dictionary).duplicate(true),
+			"beyond": _beyond(used_ids)}
 	plan["digest"] = P.compute_digest(plan)
 	return plan

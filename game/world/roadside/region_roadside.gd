@@ -535,10 +535,20 @@ func arms_at(n: String) -> Array:
 				var ep: Vector2 = node_pos[bestn]
 				var far := bestn.begins_with("edge_")
 				var at := ep + ep.normalized() * 40.0 if far else ep
-				ents = [{"place": names.name_at(at.x, at.y), "ref": bestn, "dist_m": bd, "far": far}]
+				var there := _beyond(ep) if far else ""
+				ents = [{"place": there if there != "" else names.name_at(at.x, at.y), "ref": bestn, "dist_m": bd, "far": far}]
 		ents.append_array(_poi_entries(rid, from_start))
 		out.append({"road": rid, "dir": dir, "entries": ents})
 	return out
+
+
+## The place of the Chronicle that a road leaving the wide country at `ep` leads to: the nearest within 40 degrees of its bearing. "" for none
+## (and in a near country, whose posts name the land beyond).
+func _beyond(ep: Vector2) -> String:
+	for b: Dictionary in (design.plan.get("wide", {}) as Dictionary).get("beyond", []):
+		if Vector2(float(b["x"]), float(b["z"])).normalized().dot(ep.normalized()) >= 0.766:
+			return String(b["name"])
+	return ""
 
 
 ## Places of interest along road `rid` that an arm may name too (roadside.json signposts.poi_names, by kind and

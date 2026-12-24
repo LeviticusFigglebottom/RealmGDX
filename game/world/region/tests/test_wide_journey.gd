@@ -20,7 +20,7 @@ const Shelf := preload("res://world/region/region_plan_shelf.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
 const KEYS_M := 320.0
 const HOLD_MAX_MS := 300000
-const GALLOP_MPS := 8.5
+const GALLOP_MPS := 18.1               # the fastest horse on a road (test_no_unseen_wall)
 
 var passed := 0
 var failed := 0
