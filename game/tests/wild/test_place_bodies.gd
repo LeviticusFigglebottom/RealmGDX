@@ -15,7 +15,7 @@ extends SceneTree
 ##        ignores its seed
 ##   PB12 a ground laid by worldgen (RegionDesign.places) is read as it is
 ##   PB10 the same looks catch planted faults: a stone on the spot, a floor with no foundation, an act of no card, an act nobody sees
-## Run: godot --headless --path game --script res://tests/wild/test_place_bodies.gd [-- kinds=windmill,crypt lane=w layouts=1]
+## Run: godot --headless --path game --script res://tests/wild/test_place_bodies.gd [-- kinds=windmill,crypt lane=w layouts=1 from=9001]
 
 const LANDS := [["temperate_meadow", "hearthfolk"], ["taiga", "fjordfolk"], ["desert_dunes", "wellfolk"]]
 const NEAR_TRIS := 140000
@@ -145,6 +145,7 @@ func _run() -> void:
 	for s: String in OS.get_cmdline_user_args():
 		a[s.get_slice("=", 0)] = s.get_slice("=", 1)
 	var only := String(a.get("kinds", "")).split(",", false)
+	from_seed = int(a.get("from", "501"))
 	var wp := WildPlaces.new(WildPlaces.whole(WildPlaces.load_json(ValleyPlaces.ACTS_REL)))
 	PoiBody.warm()
 	var twice: Array[String] = []
@@ -324,10 +325,12 @@ static func twins(outs: Array) -> Array:
 	return [n, most, sum / float(maxi(outs.size() * (outs.size() - 1) / 2, 1))]
 
 
+var from_seed := 501            # `from=<seed>`: the same question on twenty others, so that nothing is fitted to these
+
 func _gate_layouts(kind: String) -> void:
 	var outs: Array = []
 	for i in SEEDS:
-		outs.append(outline(kind, 501 + i * 13))
+		outs.append(outline(kind, from_seed + i * 13))
 	var t := twins(outs)
 	_gate("PB13", int(t[0]) <= ALIKE_PAIRS, kind + ": twenty seeds are twenty places", "%d of 190 pairs are one plan; most alike %.2f, on average %.2f" % t)
 
