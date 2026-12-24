@@ -1,5 +1,11 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**20:08 UTC. After the first look on a real card** (lead, 15:15 ET): the shared cures are on `claude/cloud-y-bodies` b5d6c5833.
+- **Two builds are two places:** a test for all kinds, PB13 (20 seeds, outline and heights metre by metre; planted: a kind that ignores its seed). **19 of 49 pass; 30 are red**, each lane has its numbers. Y's six reds are being drawn anew by two helpers. So `test_place_bodies` is red on the joined tree for that reason, and stays so till the lanes have mended theirs; PB1 to PB12 are green.
+- Earth frays out into the land (no rug), no snow in voxels, round walls in courses, lamps from half past six and as far as their fire is great, smoke and steam by a hook with the game's own smoke.
+- The hero's walk over all 49 kinds with the longer bank: 367 of 368 (the one: a troll's bridge on a slope, where it never stands; it is not asked any more).
+- **join7 = `claude/cloud-y-join7` dfbac0b5d:** join6 + next6 c1294f9b5 (four files settled by hand: both neighbours' lines kept). every_script_loads and G32 green on it. On its parent 3ee70fcba green: reach, change, journey, evenings 1 to 3 (60/60), road_party 7/7, encounter_save 14/14. Now on join7: country_nests, then country_places, scenic_reach, scenic_stand, onward_villages, stories, wayside; its data gates run. Request 180801 stands on join7. **NOT READY.**
+
 **19:49 UTC. Bodies: 49 of the 88 kinds are joined on `claude/cloud-y-bodies`:** Y's twelve (`y/bodies/water_six.jpg`, `land_six.jpg`, llvmpipe / NOT GPU-verified), W's thirteen, SK's eight, CT's sixteen.
 - On da1b568c1 with Y's and SK's 21: **contract 214/214, the hero's walk 149/149.** The same two run now over W's and CT's on the joined tree.
 - **An earth bank** goes down from every level body to the land, on all sides: in the living country he could not climb onto the grotto or the isle where the land fell away. New row PW6, red without it.
