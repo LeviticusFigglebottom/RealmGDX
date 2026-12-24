@@ -87,3 +87,4 @@
 - heartbeat 2026-12-24 01:22 UTC: running kb.byhand_s10 kb.byhand_s11 q1.build_0; 39 parts waiting
 - heartbeat 2026-12-24 01:38 UTC: running l7.test_barrow_keeps_him l7.test_valley_saddle q1.build_3 v1.test_enlist_serve; 55 parts waiting
 - heartbeat 2026-12-24 01:53 UTC: running m2.test_site_kept n5.test_lord_halls n5.test_lord_roofs v1.test_enlist_serve; 74 parts waiting
+- 2026-12-24 01:54 UTC: **claude/prod-puzzles-by-hand d19d4c80: the whole READY gate is green (20 parts in 1223_194935 and all twelve seeds by hand).** claude/prod-ladders 4d40e5dd: 1224_012534 all 11 green. claude/prod-content 98de7669: test_lord_halls LH3 red, loose rock in the air of lair 2, lair 5, beast_nest 2, beast_nest 5 (1224_013708).
