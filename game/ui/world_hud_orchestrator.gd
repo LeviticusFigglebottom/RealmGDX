@@ -40,6 +40,7 @@ signal interaction_card_choice(player_slot: int, choice_id: String)
 ## The card was handed from one presenter to another without closing (previous may be null).
 signal interaction_card_owner_changed(player_slot: int, previous_owner: Object, new_owner: Object)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const CalendarHudT := preload("res://ui/calendar_hud.gd")
 const CalendarSeasonHudT := preload("res://ui/hud/calendar_season_hud.gd")
 const ConfigOverrideValidatorT := preload("res://core/config_override_validator.gd")
@@ -466,7 +467,7 @@ func _eb_pill() -> void:
 	_atlas_pill_btn.name = "AtlasPillButton"
 	_atlas_pill_btn.flat = true
 	_atlas_pill_btn.focus_mode = Control.FOCUS_NONE
-	_atlas_pill_btn.text = "Full Moon · Clear"
+	_atlas_pill_btn.text = ScreenWords.w("hud.full_moon_clear")
 	_atlas_pill_btn.clip_text = true
 	_atlas_pill_btn.add_theme_font_size_override(&"font_size", UiMetricsT.font(14.0, UiMetricsT.hud_text_scale(text_scale), UiMetricsT.FLOOR_HUD_NUMBER))
 	_atlas_pill_btn.add_theme_color_override(&"font_color", UiArtT.ink("hud_iron"))
@@ -958,7 +959,7 @@ func _start_loop_prewarm(ctx: Dictionary, dark_on: bool, place_name: String, pla
 	var task := WorkerThreadPool.add_task(func() -> void:
 		for lid: StringName in layers:
 			out[lid] = BiomeSoundscapeSynth.synthesize_layer(lid, seed_v, BiomeSoundscapeSynth.DEFAULT_LOOP_SEC), false,
-		"soundscape loops")
+		ScreenWords.w("hud.soundscape_loops"))
 	_loop_prewarm = {"task": task, "out": out, "seed": seed_v}
 
 
@@ -1703,7 +1704,7 @@ func _make_surface_window(node_name: String, title: String, on_close: Callable) 
 	win.name = node_name
 	win.configure({
 		realm_material = SURFACE_WINDOW_MATERIAL, max_size = SURFACE_WINDOW_MAX, dock = UiWindowT.DOCK_CENTER,
-		scrim_alpha = SURFACE_SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Close",
+		scrim_alpha = SURFACE_SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = ScreenWords.w("hud.close"),
 		reserve_subtitle = true, title_lines = 1,
 	})
 	win.visible = false
@@ -1719,7 +1720,7 @@ func _make_surface_window(node_name: String, title: String, on_close: Callable) 
 func _make_surface_wrap(win: Control, node_name: String) -> Control:
 	# The page area: a manuscript leaf inside the iron frame, with the manuscript Theme for everything on it.
 	var ground := PanelContainer.new()
-	ground.name = node_name + "Ground"
+	ground.name = node_name + ScreenWords.w("hud.ground")
 	ground.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ground.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	ground.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -1728,7 +1729,7 @@ func _make_surface_wrap(win: Control, node_name: String) -> Control:
 	ground.add_theme_stylebox_override(&"panel", UiArtT.slice("manuscript/page"))
 	(win.call(&"content") as VBoxContainer).add_child(ground)
 	var scroll := ScrollContainer.new()
-	scroll.name = node_name + "Scroll"
+	scroll.name = node_name + ScreenWords.w("hud.scroll")
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.follow_focus = true
@@ -1758,7 +1759,7 @@ static func _hosted_min_size(node: Control) -> Vector2:
 
 
 ## Developer wording the hosted views print on their own pages (build names, slot numbers, hashes, engine notes).
-const _DEV_TEXT_PATTERN := "REALMGDX|UISKIN|UiSkin|SPLITMIX|\\$i64|SINGLETON|RAW KEYS|Chronicle Seed|SLOT ISOLATION|^ID 0x|\\bSLOT \\d|\\(Slot_\\d|Claim Guard|C\\+\\+ Chronicle"
+const _DEV_TEXT_PATTERN := "REALMGDX|UISKIN|UiSkin|SPLITMIX|\\$i64|SINGLETON|RAW KEYS|Chronicle Seed|SLOT ISOLATION|^ID 0x|\\bSLOT \\d|\\(Slot_\\d|Claim Guard|C\\+\\+ Chronicle"  # l10n: ok (a pattern to match, not words)
 static var _dev_text_re: RegEx = null
 
 
@@ -2034,7 +2035,7 @@ func _ensure_codex_overlay() -> WorldCodexScreen:
 		return codex_screen
 
 	_teardown_codex_overlay()
-	var codex_win := _make_surface_window("CodexWindow", "Codex", func() -> void: close_codex())
+	var codex_win := _make_surface_window("CodexWindow", ScreenWords.w("hud.codex"), func() -> void: close_codex())
 	_codex_overlay = codex_win
 	var screen_wrap := _make_surface_wrap(codex_win, "CodexScreenWrap")
 
@@ -2060,7 +2061,7 @@ func _ensure_codex_overlay() -> WorldCodexScreen:
 func _refresh_codex_window_title() -> void:
 	if _codex_overlay == null or not is_instance_valid(_codex_overlay) or codex_model == null:
 		return
-	_codex_overlay.call(&"set_title", "Codex", codex_screen.pages_line() if codex_screen != null else "")
+	_codex_overlay.call(&"set_title", ScreenWords.w("hud.codex"), codex_screen.pages_line() if codex_screen != null else "")
 
 
 func _set_codex_visible_internal(open_now: bool) -> void:
@@ -2169,7 +2170,7 @@ func _ensure_notice_board_overlay() -> NoticeBoardView:
 		return notice_board_view
 
 	_teardown_notice_board_overlay()
-	var board_win := _make_surface_window("NoticeBoardWindow", "Notice Board", func() -> void: close_notice_board())
+	var board_win := _make_surface_window("NoticeBoardWindow", ScreenWords.w("hud.notice_board"), func() -> void: close_notice_board())
 	_notice_board_overlay = board_win
 	var view_wrap := _make_surface_wrap(board_win, "NoticeBoardViewWrap")
 
@@ -2189,8 +2190,8 @@ func _refresh_notice_board_window_title() -> void:
 		return
 	var writs := rumour_engine.list_contracts().size() if rumour_engine != null else 0
 	var where := _last_place_name.strip_edges()
-	var sub := ("%d writs posted" % writs) if writs != 1 else "1 writ posted"
-	_notice_board_overlay.call(&"set_title", "Notice Board", ("%s · %s" % [where, sub]) if where != "" else sub)
+	var sub := (ScreenWords.w("hud.writs_posted", {"writs": int(writs)})) if writs != 1 else ScreenWords.w("hud.n_1_writ_posted")
+	_notice_board_overlay.call(&"set_title", ScreenWords.w("hud.notice_board"), ("%s · %s" % [where, sub]) if where != "" else sub)
 
 
 func _on_notice_board_command_requested(op_name: StringName, args: Dictionary, req_slot: int) -> void:
@@ -3639,12 +3640,12 @@ func _ensure_post_m14_for_console(need_epoch: bool = false) -> PostM14Session:
 
 	if not _post_m14_seeded or post_m14.religion.faiths.is_empty():
 		var sid := _settlement_id_ref if _settlement_id_ref != 0 else 1
-		var sname := _last_place_name if _last_place_name != "" else "Belorgard"
+		var sname := _last_place_name if _last_place_name != "" else ScreenWords.w("hud.belorgard")
 		var scult := screens_host.settlement_culture if (screens_host != null and screens_host.settlement_culture != "") else "hearthfolk"
 		if _chronicle_ref != null:
 			post_m14.religion.seed_from_chronicle(_chronicle_ref)
 		if post_m14.religion.faiths.is_empty():
-			var f1 := post_m14.religion.found_faith("Vigil of the Hearth-Flame", scult, {
+			var f1 := post_m14.religion.found_faith(ScreenWords.w("hud.vigil_of_the_hearth_flame"), scult, {
 				"asceticism": -15, "charity": 65, "zeal": 45, "iconoclasm": -50, "afterlife": 55,
 			}, {"structure": "monolatry", "settlement_ids": [sid]})
 			if bool(f1.get("ok", false)):
@@ -3656,7 +3657,7 @@ func _ensure_post_m14_for_console(need_epoch: bool = false) -> PostM14Session:
 			if _chronicle_ref != null and post_m14.religion.get_myths_for_faith(lead_fid).size() < 2:
 				post_m14.religion.ingest_chronicle_legends(_chronicle_ref, lead_fid, 3)
 			if post_m14.religion.relics.is_empty():
-				post_m14.religion.enshrine_relic(lead_fid, sid, "Lantern of %s" % sname, 0, 0, 2, -1)
+				post_m14.religion.enshrine_relic(lead_fid, sid, ScreenWords.w("hud.lantern_of", {"sname": sname}), 0, 0, 2, -1)
 
 		post_m14.mind_magic.set_region_law(sid, MindMagicSim.culture_mind_law(scult))
 		post_m14.mind_magic.set_region_law(10, "legal")
@@ -3675,10 +3676,10 @@ func _ensure_post_m14_for_console(need_epoch: bool = false) -> PostM14Session:
 			], -1)
 
 		if post_m14.culture_feudal.vassals.is_empty():
-			var r_c := post_m14.culture_feudal.create_feudal_node("High Crown of the Realm", CultureDriftVassalage.TIER_CROWN, 2000, 800, {"title": "Crown"})
-			var r_d := post_m14.culture_feudal.create_feudal_node("Duchy of the Old Marches", CultureDriftVassalage.TIER_DUKE, 1200, 500, {"title": "Duke"})
-			var r_b := post_m14.culture_feudal.create_feudal_node("Barony of %s" % sname, CultureDriftVassalage.TIER_BARON, 600, 260, {"title": "Baron", "settlement_ids": [sid]})
-			var r_r := post_m14.culture_feudal.create_feudal_node("Reeve of %s Square" % sname, CultureDriftVassalage.TIER_REEVE, 320, 120, {"title": "Reeve", "settlement_ids": [sid]})
+			var r_c := post_m14.culture_feudal.create_feudal_node(ScreenWords.w("hud.high_crown_of_the_realm"), CultureDriftVassalage.TIER_CROWN, 2000, 800, {"title": ScreenWords.w("hud.crown")})
+			var r_d := post_m14.culture_feudal.create_feudal_node(ScreenWords.w("hud.duchy_of_the_old_marches"), CultureDriftVassalage.TIER_DUKE, 1200, 500, {"title": ScreenWords.w("hud.duke")})
+			var r_b := post_m14.culture_feudal.create_feudal_node(ScreenWords.w("hud.barony_of", {"sname": sname}), CultureDriftVassalage.TIER_BARON, 600, 260, {"title": ScreenWords.w("hud.baron"), "settlement_ids": [sid]})
+			var r_r := post_m14.culture_feudal.create_feudal_node(ScreenWords.w("hud.reeve_of_square", {"sname": sname}), CultureDriftVassalage.TIER_REEVE, 320, 120, {"title": ScreenWords.w("hud.reeve"), "settlement_ids": [sid]})
 			if bool(r_c.get("ok", false)) and bool(r_d.get("ok", false)) and bool(r_b.get("ok", false)) and bool(r_r.get("ok", false)):
 				post_m14.culture_feudal.swear_homage(int(r_d["vassal_id"]), int(r_c["vassal_id"]), 2000, 2500, -1)
 				post_m14.culture_feudal.swear_homage(int(r_b["vassal_id"]), int(r_d["vassal_id"]), 2000, 3000, -1)
@@ -4281,7 +4282,7 @@ func _register_wave3_console_commands() -> void:
 
 func _ensure_festivals_for_console() -> FestivalTourneySim:
 	var sid := _settlement_id_ref if _settlement_id_ref != 0 else 1001
-	var sname := _last_place_name if _last_place_name != "" else "Belorgard"
+	var sname := _last_place_name if _last_place_name != "" else ScreenWords.w("hud.belorgard")
 	var scult := screens_host.settlement_culture if (screens_host != null and screens_host.settlement_culture != "") else "hearthfolk"
 	if festival_sim == null:
 		festival_sim = FestivalTourneySim.new(_world_seed_for_sims(), _current_tick_for_sims())
@@ -4334,14 +4335,14 @@ func _ensure_caravans_for_console() -> CaravanRouteSim:
 			caravan_sim.sync_from_chronicle(_chronicle_ref)
 		if caravan_sim.settlements.size() < 2:
 			caravan_sim.settlements[1] = {
-				"id": 1, "name": _last_place_name if _last_place_name != "" else "Belorgard",
+				"id": 1, "name": _last_place_name if _last_place_name != "" else ScreenWords.w("hud.belorgard"),
 				"x_m": 0, "z_m": 0, "tier": 2, "population": 240, "owner_faction": 1,
 				"merchant_wealth_cp": 2600, "deliveries_received": 0, "caravans_lost_inbound": 0,
 				"stock": {"grain": 60, "timber": 50, "iron": 40, "wool": 45, "salt": 35, "spice": 25},
 				"price_bps": {"grain": 9200, "timber": 9600, "iron": 10800, "wool": 9800, "salt": 10600, "spice": 11400},
 			}
 			caravan_sim.settlements[2] = {
-				"id": 2, "name": "Harrow Ford",
+				"id": 2, "name": ScreenWords.w("hud.harrow_ford"),
 				"x_m": 620, "z_m": 240, "tier": 2, "population": 310, "owner_faction": 1,
 				"merchant_wealth_cp": 3100, "deliveries_received": 0, "caravans_lost_inbound": 0,
 				"stock": {"grain": 32, "timber": 64, "iron": 58, "wool": 30, "salt": 52, "spice": 18},
@@ -5124,11 +5125,11 @@ func ensure_cartography_sim() -> CartographySim:
 		cartography_sim.join_slot(player_slot, pid, "Surveyor_%d" % player_slot, 180, cult)
 		var start_g := _resolve_player_grid_coords()
 		cartography_sim.explore_step(player_slot, start_g.x, start_g.y, {"vantage": "valley"})
-		var p_name := _last_place_name if _last_place_name != "" else "Valley Hamlet"
-		cartography_sim.place_pin(player_slot, start_g.x, start_g.y, "shelter", "%s Camp" % p_name, "Arrival beacon")
+		var p_name := _last_place_name if _last_place_name != "" else ScreenWords.w("hud.valley_hamlet")
+		cartography_sim.place_pin(player_slot, start_g.x, start_g.y, "shelter", ScreenWords.w("hud.camp", {"p_name": p_name}), ScreenWords.w("hud.arrival_beacon"))
 		var watch_x := clampi(start_g.x + 4, 2, CartographySim.GRID_W - 3)
 		var watch_z := clampi(start_g.y - 3, 2, CartographySim.GRID_H - 3)
-		cartography_sim.place_pin(player_slot, watch_x, watch_z, "quest", "Hilltop Watchtower", "High vantage survey point")
+		cartography_sim.place_pin(player_slot, watch_x, watch_z, "quest", ScreenWords.w("hud.hilltop_watchtower"), ScreenWords.w("hud.high_vantage_survey_point"))
 	return cartography_sim
 
 
@@ -5192,21 +5193,21 @@ func refresh_atlas_pill() -> void:
 	var tint := Color.WHITE
 	var ink_col: Color = UiArtT.ink("hud_iron")
 	if is_blood:
-		sky_tag = "Blood Moon"
+		sky_tag = ScreenWords.w("hud.blood_moon")
 		tint = Color(1.0, 0.55, 0.5, 1.0)
 		ink_col = Color(1.0, 0.84, 0.8)
 	elif is_eclipse:
-		sky_tag = "Solar Eclipse"
+		sky_tag = ScreenWords.w("hud.solar_eclipse")
 		tint = Color(1.0, 0.86, 0.6, 1.0)
 		ink_col = Color(1.0, 0.92, 0.72)
 	elif is_comet:
-		sky_tag = "Comet Omen"
+		sky_tag = ScreenWords.w("hud.comet_omen")
 		tint = Color(0.7, 0.88, 1.0, 1.0)
 		ink_col = Color(0.86, 0.94, 1.0)
 	atlas_status_pill.add_theme_stylebox_override(&"panel", _atlas_pill_stylebox(tint))
 	_atlas_pill_btn.add_theme_color_override(&"font_color", ink_col)
 	_atlas_pill_btn.text = "%s · %s" % [sky_tag, weather_lbl]
-	_atlas_pill_btn.tooltip_text = "Open the atlas"
+	_atlas_pill_btn.tooltip_text = ScreenWords.w("hud.open_the_atlas")
 
 
 func _ensure_atlas_overlay() -> AtlasCompassOverlay:
@@ -5221,7 +5222,7 @@ func _ensure_atlas_overlay() -> AtlasCompassOverlay:
 		atlas_overlay.apply_skin(_codex_skin_id, _surface_text_scale(), int(_effective_viewport_size().y))
 		return atlas_overlay
 
-	var atlas_win := _make_surface_window("AtlasWindow", "Atlas", func() -> void: close_atlas())
+	var atlas_win := _make_surface_window("AtlasWindow", ScreenWords.w("hud.atlas"), func() -> void: close_atlas())
 	_atlas_window = atlas_win
 	var atlas_wrap := _make_surface_wrap(atlas_win, "AtlasWrap")
 	atlas_overlay = AtlasCompassOverlayT.new(null, null, player_slot, _codex_skin_id)
@@ -5304,7 +5305,7 @@ func open_atlas() -> Dictionary:
 	ov.set_place_name(_last_place_name)
 	ov.refresh()
 	if _atlas_window != null and is_instance_valid(_atlas_window):
-		_atlas_window.call(&"set_title", "Atlas", _last_place_name.strip_edges())
+		_atlas_window.call(&"set_title", ScreenWords.w("hud.atlas"), _last_place_name.strip_edges())
 	_set_atlas_visible_internal(true)
 	_queue_text_floor_pass()
 	play_ui_foley(&"panel_open")
@@ -5430,7 +5431,7 @@ func _ensure_mercs_for_console() -> MercenaryCompanySim:
 		mercenary_sim.join_slot(player_slot, (0x43 << 56) | (player_slot + 1), "Captain_%d" % player_slot, 3600)
 	if mercenary_sim.list_companies_for_slot(player_slot).is_empty():
 		mercenary_sim.charter_company(player_slot, {
-			"company_name": "Iron Vale Free Company",
+			"company_name": ScreenWords.w("hud.iron_vale_free_company"),
 			"culture_id": _current_culture_for_sims(),
 			"pikemen": 12,
 			"crossbowmen": 8,
@@ -5452,14 +5453,14 @@ func _ensure_library_for_console() -> LibraryPressSim:
 		var sids := library_sim.settlements.keys()
 		sids.sort()
 		var hsid := int(sids[0]) if not sids.is_empty() else 1
-		library_sim.register_slot(player_slot, "Scholar_%d" % player_slot, "Chronicler", _current_culture_for_sims(), 5000, (0x44 << 56) | (player_slot + 1), hsid)
+		library_sim.register_slot(player_slot, "Scholar_%d" % player_slot, ScreenWords.w("hud.chronicler"), _current_culture_for_sims(), 5000, (0x44 << 56) | (player_slot + 1), hsid)
 	if library_sim.list_books().is_empty():
-		var comp := library_sim.compose_treatise(player_slot, "chronicle_history", "Annals of the Living Valley")
+		var comp := library_sim.compose_treatise(player_slot, "chronicle_history", ScreenWords.w("hud.annals_of_the_living_valley"))
 		if bool(comp.get("ok", false)):
 			library_sim.print_edition(player_slot, int(comp.get("book_id", 0)), 120)
-		var pam := library_sim.compose_treatise(player_slot, "satirical_pamphlet", "Broadsheet of the Unlicensed Millers")
+		var pam := library_sim.compose_treatise(player_slot, "satirical_pamphlet", ScreenWords.w("hud.broadsheet_of_the_unlicensed"))
 		if bool(pam.get("ok", false)):
-			library_sim.ban_pamphlet(player_slot, int(pam.get("book_id", 0)), "Seditious guild lampoon")
+			library_sim.ban_pamphlet(player_slot, int(pam.get("book_id", 0)), ScreenWords.w("hud.seditious_guild_lampoon"))
 	return library_sim
 
 
@@ -5479,10 +5480,10 @@ func _ensure_auctions_for_console() -> MarketAuctionSim:
 	if auction_sim.list_lot_ids().is_empty():
 		var sids := auction_sim.list_settlement_ids()
 		var hsid := sids[0] if not sids.is_empty() else 1
-		var auc := auction_sim.open_estate_auction(hsid, "Valley Autumn Estate Sale", 3)
+		var auc := auction_sim.open_estate_auction(hsid, ScreenWords.w("hud.valley_autumn_estate_sale"), 3)
 		if bool(auc.get("ok", false)):
 			auction_sim.list_estate_curated_lot(int(auc.get("auction_id", 0)), {
-				"title": "Gilded Chronicle Astrolabe",
+				"title": ScreenWords.w("hud.gilded_chronicle_astrolabe"),
 				"item_kind": "heirloom",
 				"reserve_cp": 240,
 				"appraisal_cp": 380,
@@ -5500,8 +5501,8 @@ func _ensure_estate_for_console() -> ManorEstateSim:
 		estate_sim.join_slot(player_slot, (0x46 << 56) | (player_slot + 1), "Freeholder_%d" % player_slot, 2400, _current_culture_for_sims())
 	var my_estates: Array = (estate_sim.get_slot_state(player_slot).get("owned_estate_ids", []) as Array)
 	if my_estates.is_empty():
-		var p_name := _last_place_name if _last_place_name != "" else "Belorgard"
-		var deed := estate_sim.purchase_deed(player_slot, "rustic_cottage", 0, "%s Hearthstead" % p_name)
+		var p_name := _last_place_name if _last_place_name != "" else ScreenWords.w("hud.belorgard")
+		var deed := estate_sim.purchase_deed(player_slot, "rustic_cottage", 0, ScreenWords.w("hud.hearthstead", {"p_name": p_name}))
 		if bool(deed.get("ok", false)):
 			var eid := int(deed.get("estate_id", 0))
 			estate_sim.stoke_hearth(player_slot, eid, 6)
@@ -5515,10 +5516,10 @@ func _ensure_stables_for_console() -> StablesFalconrySim:
 		stables_sim.attach_subsystems(_notice_feed, null, null, fauna_sim, weather_sim)
 		stables_sim.sync_from_chronicle(_chronicle_ref)
 	if not stables_sim.has_slot(player_slot):
-		stables_sim.register_slot(player_slot, "Master_%d" % player_slot, "Valley Stud", _current_culture_for_sims(), 4200, (0x47 << 56) | (player_slot + 1))
+		stables_sim.register_slot(player_slot, "Master_%d" % player_slot, ScreenWords.w("hud.valley_stud"), _current_culture_for_sims(), 4200, (0x47 << 56) | (player_slot + 1))
 	if stables_sim.list_companions_for_slot(player_slot).is_empty():
-		stables_sim.acquire_foundation_companion(player_slot, "destrier", "male", "Vanguard Grey")
-		stables_sim.acquire_foundation_companion(player_slot, "gyrfalcon", "female", "Frostwing")
+		stables_sim.acquire_foundation_companion(player_slot, "destrier", "male", ScreenWords.w("hud.vanguard_grey"))
+		stables_sim.acquire_foundation_companion(player_slot, "gyrfalcon", "female", ScreenWords.w("hud.frostwing"))
 	return stables_sim
 
 
@@ -6138,7 +6139,7 @@ func _cmd_roads(args: Array[String], _c: DevConsole) -> Dictionary:
 # (Gap #10), 146/146 SoundBank/WorldAudioBridge UI Foley & 70 Live Subsystems
 # ------------------------------------------------------------------------------
 
-const _WAVE5_PILLAR_DEFS: Array[Dictionary] = [
+const _WAVE5_PILLAR_DEFS: Array[Dictionary] = [  # l10n: ok (the developers' console names its commands with these)
 	# Craftworks & Arts (14)
 	{"id": "horology", "title": "Horology & Bellfounding", "domain": "craftworks", "chapter": "craftworks", "sim_class": "HorologyBellSim", "script": "res://crafting/horology/horology_bell_sim.gd"},
 	{"id": "armoury", "title": "Royal Armoury & Plate", "domain": "craftworks", "chapter": "craftworks", "sim_class": "RoyalArmourySim", "script": "res://crafting/armoury/royal_armoury_sim.gd"},
@@ -6295,7 +6296,7 @@ func sync_season_calendar_hud(rebind_skin: bool = false, tick_override: int = -1
 		return {"ok": false, "error": "CalendarSeasonHud unavailable"}
 	var asim := ensure_astronomy_sim()
 	var cult := _season_hud_culture_override if _season_hud_culture_override != "" else _current_culture_for_sims()
-	var pname := _last_place_name if _last_place_name != "" else "Alderbrook"
+	var pname := _last_place_name if _last_place_name != "" else ScreenWords.w("hud.alderbrook")
 	var eff_tick := tick_override if tick_override >= 0 else (_astro_preview_tick if _astro_preview_tick >= 0 else _current_tick_for_sims())
 	if tick_override >= 0 and _astro_preview_tick < 0:
 		asim.set_time(eff_tick, _current_weather_state_for_sims())
@@ -6353,7 +6354,7 @@ func _find_wave5_pillar_def(pillar_id: String) -> Dictionary:
 
 const _WAVE6_HORSEMANSHIP_SCRIPT := "res://travel/horsemanship/horsemanship_stables_sim.gd"
 
-const _WAVE6_PILLAR_DEFS: Array[Dictionary] = [
+const _WAVE6_PILLAR_DEFS: Array[Dictionary] = [  # l10n: ok (the developers' console names its commands with these)
 	{"id": "combat_feel", "title": "Tactile Combat Feel & Telegraphed Duels", "domain": "gameplay", "chapter": "livelihoods", "sim_class": "CombatFeelDirector", "script": "res://combat/feel/combat_feel_director.gd"},
 	{"id": "wildlife_ecology", "title": "Living Wildlife Ecology & G-33 Spoor", "domain": "gameplay", "chapter": "almanac", "sim_class": "WildlifeEcologySim", "script": "res://monsters/ecology/wildlife_ecology_sim.gd"},
 	{"id": "campcraft", "title": "Wilderness Campcraft, Hearth & Nightwatch", "domain": "gameplay", "chapter": "livelihoods", "sim_class": "CampcraftHearthSim", "script": "res://travel/campcraft/campcraft_hearth_sim.gd"},
@@ -6371,7 +6372,7 @@ func _find_wave6_pillar_def(pillar_id: String) -> Dictionary:
 	if key == "horsemanship" and ResourceLoader.exists(_WAVE6_HORSEMANSHIP_SCRIPT):
 		return {
 			"id": "horsemanship",
-			"title": "Horsemanship, Riding & Stables",
+			"title": ScreenWords.w("hud.horsemanship_riding_stables"),
 			"domain": "gameplay",
 			"chapter": "almanac",
 			"sim_class": "HorsemanshipStablesSim",
@@ -6479,9 +6480,7 @@ func _summarize_pillar_sim(pillar_id: String, pdef: Dictionary, sim_obj: Object)
 	return {
 		"ok": true,
 		"lines": [
-			"%s (%s) [slot %d]: %s | hash=%s" % [
-				title, cls, player_slot, metric_str, sh.substr(0, 12),
-			],
+			ScreenWords.w("hud.slot_hash", {"title": title, "cls": cls, "player_slot": player_slot, "metric_str": metric_str, "sh": sh.substr(0, 12)}),
 		],
 		"data": {
 			"id": pillar_id,
@@ -6632,19 +6631,19 @@ func _register_wave5_console_commands() -> void:
 
 	# 3. Wave 4 Institutions & Realms Subsystems (13)
 	var w4_specs: Array[Dictionary] = [
-		{"id": "cartography", "title": "Fog-of-War Cartography & Surveying", "cls": "CartographySim", "cmd": "atlas status", "fn": Callable(self, &"_cmd_atlas_inspect_only")},
-		{"id": "astronomy", "title": "Astronomy, Lunar Tides & Celestial Omens", "cls": "AstronomyOmensSim", "cmd": "sky", "fn": Callable(self, &"_cmd_sky")},
-		{"id": "guilds", "title": "Craft Guilds & Hallmarks", "cls": "CraftGuildSim", "cmd": "guilds", "fn": Callable(self, &"_cmd_guilds")},
-		{"id": "mercs", "title": "Mercenary Companies & War Contracts", "cls": "MercenaryCompanySim", "cmd": "mercs", "fn": Callable(self, &"_cmd_mercs")},
-		{"id": "library", "title": "Libraries, Printing Press & Forbidden Index", "cls": "LibraryPressSim", "cmd": "library", "fn": Callable(self, &"_cmd_library")},
-		{"id": "auctions", "title": "Market Auctions, Cartels & Futures", "cls": "MarketAuctionSim", "cmd": "auctions", "fn": Callable(self, &"_cmd_auctions")},
-		{"id": "estate", "title": "Manor Estates & Hearths", "cls": "ManorEstateSim", "cmd": "estate", "fn": Callable(self, &"_cmd_estate")},
-		{"id": "stables", "title": "Stables, Steeds & Falconry", "cls": "StablesFalconrySim", "cmd": "stables", "fn": Callable(self, &"_cmd_stables")},
-		{"id": "underworld", "title": "Underworld Syndicates & Vault Heists", "cls": "UnderworldHeistSim", "cmd": "underworld", "fn": Callable(self, &"_cmd_underworld")},
-		{"id": "academy", "title": "Arcane Academies & Ley Nodes", "cls": "ArcaneAcademySim", "cmd": "academy", "fn": Callable(self, &"_cmd_academy")},
-		{"id": "mining", "title": "Mining, Geological Strata & Foundries", "cls": "MiningFoundrySim", "cmd": "mining", "fn": Callable(self, &"_cmd_mining")},
-		{"id": "dynasties", "title": "Noble Dynasties & Succession Laws", "cls": "NobleDynastySim", "cmd": "dynasties", "fn": Callable(self, &"_cmd_dynasties")},
-		{"id": "roads", "title": "Road Encounter Director (37 Biomes)", "cls": "RoadEncounterDirector", "cmd": "roads", "fn": Callable(self, &"_cmd_roads")},
+		{"id": "cartography", "title": ScreenWords.w("hud.fog_of_war_cartography"), "cls": "CartographySim", "cmd": ScreenWords.w("hud.atlas_status"), "fn": Callable(self, &"_cmd_atlas_inspect_only")},
+		{"id": "astronomy", "title": ScreenWords.w("hud.astronomy_lunar_tides_celestial"), "cls": "AstronomyOmensSim", "cmd": "sky", "fn": Callable(self, &"_cmd_sky")},
+		{"id": "guilds", "title": ScreenWords.w("hud.craft_guilds_hallmarks"), "cls": "CraftGuildSim", "cmd": "guilds", "fn": Callable(self, &"_cmd_guilds")},
+		{"id": "mercs", "title": ScreenWords.w("hud.mercenary_companies_war"), "cls": "MercenaryCompanySim", "cmd": "mercs", "fn": Callable(self, &"_cmd_mercs")},
+		{"id": "library", "title": ScreenWords.w("hud.libraries_printing_press"), "cls": "LibraryPressSim", "cmd": "library", "fn": Callable(self, &"_cmd_library")},
+		{"id": "auctions", "title": ScreenWords.w("hud.market_auctions_cartels_futures"), "cls": "MarketAuctionSim", "cmd": "auctions", "fn": Callable(self, &"_cmd_auctions")},
+		{"id": "estate", "title": ScreenWords.w("hud.manor_estates_hearths"), "cls": "ManorEstateSim", "cmd": "estate", "fn": Callable(self, &"_cmd_estate")},
+		{"id": "stables", "title": ScreenWords.w("hud.stables_steeds_falconry"), "cls": "StablesFalconrySim", "cmd": "stables", "fn": Callable(self, &"_cmd_stables")},
+		{"id": "underworld", "title": ScreenWords.w("hud.underworld_syndicates_vault"), "cls": "UnderworldHeistSim", "cmd": "underworld", "fn": Callable(self, &"_cmd_underworld")},
+		{"id": "academy", "title": ScreenWords.w("hud.arcane_academies_ley_nodes"), "cls": "ArcaneAcademySim", "cmd": "academy", "fn": Callable(self, &"_cmd_academy")},
+		{"id": "mining", "title": ScreenWords.w("hud.mining_geological_strata"), "cls": "MiningFoundrySim", "cmd": "mining", "fn": Callable(self, &"_cmd_mining")},
+		{"id": "dynasties", "title": ScreenWords.w("hud.noble_dynasties_succession_laws"), "cls": "NobleDynastySim", "cmd": "dynasties", "fn": Callable(self, &"_cmd_dynasties")},
+		{"id": "roads", "title": ScreenWords.w("hud.road_encounter_director_37"), "cls": "RoadEncounterDirector", "cmd": "roads", "fn": Callable(self, &"_cmd_roads")},
 	]
 	for sp: Dictionary in w4_specs:
 		var fn_cb: Callable = sp["fn"] as Callable
@@ -6763,7 +6762,7 @@ func _cmd_calendar(args: Array[String], _c: DevConsole) -> Dictionary:
 			player_slot,
 			String(st.get("season", "Spring")),
 			int(st.get("day", 1)),
-			String(st.get("month_name", "Firstthaw")),
+			String(st.get("month_name", "")),
 			int(st.get("year", 1)),
 			String(st.get("time_24h", "12:00")),
 			String(st.get("day_phase", "Noon")),

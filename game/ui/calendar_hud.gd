@@ -14,6 +14,7 @@ extends Control
 ##   - Enforces upright text (rotation == 0.0), EB Garamond + Cinzel typography, and >= 4.5:1
 ##     WCAG 2.1 AA contrast for all body labels and seasonal accents across every active skin.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
@@ -32,27 +33,23 @@ const SEASON_NAMES: PackedStringArray = [
 	"Winter",
 ]
 
-const MONTH_NAMES: PackedStringArray = [
-	"Firstthaw",
-	"Seedmoon",
-	"Blossom",
-	"Highsun",
-	"Haytide",
-	"Reapmoon",
-	"Ciderfall",
-	"Leafshed",
-	"Frostcome",
-	"Darkmoon",
-	"Midwinter",
-	"Snowend",
-]
+## The day between two years, in the active theme's words (chronicle/calendar.json "leap_day").
+static func leap_day_name() -> String:
+	return String(ThemeData.table(ChronicleFormat.CALENDAR_REL).get("leap_day", ScreenWords.w("calendar.years_end")))
+
+
+## The active theme's twelve months (chronicle/calendar.json).
+static func month_names() -> PackedStringArray:
+	return PackedStringArray(ChronicleFormat.month_names())
+
+
 
 const PHASE_NAMES: PackedStringArray = [
-	"Dawn",
-	"Morning",
-	"Noon",
-	"Dusk",
-	"Night",
+	"calendar.phase_dawn",
+	"calendar.phase_morning",
+	"calendar.phase_noon",
+	"calendar.phase_dusk",
+	"calendar.phase_night",
 ]
 
 ## Subtle medieval-pigment base hues for the 4 seasons (always contrast-guarded against ground).
@@ -63,7 +60,6 @@ const SEASON_BASE_HEX: Dictionary = {
 	"Winter": "#8ab6d4",
 }
 
-const LEAP_DAY_NAME := "Yearstide"
 
 signal calendar_updated(state: Dictionary)
 signal season_changed(old_season: String, new_season: String)
@@ -298,15 +294,15 @@ func _refresh_theme() -> void:
 	}
 	active_skin_id = SkinLib.resolve_skin_id("hud", ctx)
 	var rot_flag := use_rot_ground and active_skin_id == "dark"
-	# HUD furniture (docs/UI_GODOT_AUDIT_SPEC.md 3.3): hud_iron words with an outline on a soft wash, never a
+	# HUD furniture (docs/UI_GODOT_AUDIT_SPEC.md 3.3): the HUD's own words with an outline on a soft wash, never a
 	# bordered panel. The culture spec is still resolved: it supplies the ground the season accent is checked against.
-	active_theme = Art.theme("hud_iron", text_scale)
+	active_theme = Art.theme(Art.HUD, text_scale)
 	active_spec = SkinLib.get_skin_spec(active_skin_id, "", rot_flag)
 	theme = active_theme
 	if _frame != null:
 		_frame.theme = active_theme
 		var wash_mod := Color(0.8, 0.86, 1.0, 1.0) if active_skin_id == "dark" else Color.WHITE
-		_frame.add_theme_stylebox_override(&"panel", Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(22.0, 10.0, 22.0, 12.0)}))
+		_frame.add_theme_stylebox_override(&"panel", Art.slice(Art.HUD + "/wash", {modulate = wash_mod, content = Vector4(22.0, 10.0, 22.0, 12.0)}))
 	var hs := Metrics.hud_text_scale(text_scale)
 	var label_px := Metrics.font(13.0, hs, Metrics.FLOOR_HUD_NUMBER)
 	var body_px := Metrics.font(16.0, hs, Metrics.FLOOR_BODY)
@@ -317,19 +313,19 @@ func _refresh_theme() -> void:
 	for lbl: Label in [_date_label, _place_label]:
 		if lbl != null:
 			lbl.add_theme_font_size_override(&"font_size", body_px)
-			lbl.add_theme_color_override(&"font_color", Art.ink("hud_iron"))
+			lbl.add_theme_color_override(&"font_color", Art.ink(Art.HUD))
 			Art.outline_label(lbl, 4)
 	if _clock_label != null:
 		_clock_label.add_theme_font_size_override(&"font_size", Metrics.font(20.0, hs, Metrics.FLOOR_BODY))
-		_clock_label.add_theme_color_override(&"font_color", Art.ink("hud_iron"))
+		_clock_label.add_theme_color_override(&"font_color", Art.ink(Art.HUD))
 		Art.outline_label(_clock_label, 4)
 	if _year_label != null:
-		_year_label.add_theme_color_override(&"font_color", Art.accent("hud_iron"))
+		_year_label.add_theme_color_override(&"font_color", Art.accent(Art.HUD))
 	if _tags_label != null:
-		_tags_label.add_theme_color_override(&"font_color", Art.accent("hud_iron"))
+		_tags_label.add_theme_color_override(&"font_color", Art.accent(Art.HUD))
 	if _phase_label != null:
-		_phase_label.add_theme_color_override(&"font_color", Art.palette("hud_iron")["muted"])
-	var cur_season := String(_last_state.get("season", "Spring"))
+		_phase_label.add_theme_color_override(&"font_color", Art.palette(Art.HUD)["muted"])
+	var cur_season := String(_last_state.get("season", ScreenWords.w("calendar.season_spring")))
 	_apply_season_accent(cur_season)
 
 
@@ -415,21 +411,21 @@ static func _sanitize_days_per_season(dps: int) -> int:
 static func phase_for_hour(hour: int) -> String:
 	var h := posmod(hour, 24)
 	if h >= 5 and h <= 7:
-		return "Dawn"
+		return ScreenWords.w("calendar.phase_dawn")
 	if h >= 8 and h <= 11:
-		return "Morning"
+		return ScreenWords.w("calendar.phase_morning")
 	if h >= 12 and h <= 16:
-		return "Noon"
+		return ScreenWords.w("calendar.phase_noon")
 	if h >= 17 and h <= 20:
-		return "Dusk"
-	return "Night"
+		return ScreenWords.w("calendar.phase_dusk")
+	return ScreenWords.w("calendar.phase_night")
 
 
 ## Decomposes a Chronicle tick (1 tick = 1 game minute) into canonical Realm calendar fields.
 ## Standard calendar: 1440 ticks/day, 30 days/month, 12 months = 360 days/year, days_per_season=90.
 ## Years are the Chronicle's own (`Chronicle.get_year()`): tick 0 is in Year 0.
 ## When leap_interval_years > 0 (e.g. 4), every Nth year adds a 361st intercalary day ("Yearstide")
-## at the end of Snowend (day 31, Winter) before wrapping cleanly into Year N+1 Spring Firstthaw Day 1.
+## at the end of the last month (day 31, Winter) before wrapping cleanly into Year N+1 spring, day 1 of the first month.
 static func decompose_tick(
 	tick: int,
 	p_days_per_season: int = DEFAULT_DAYS_PER_SEASON,
@@ -485,13 +481,13 @@ static func decompose_tick(
 	var season_day: int = mini(day_of_year, STANDARD_DAYS_PER_YEAR - 1)
 	var season_index: int = posmod(_floor_div(season_day, dps), 4)
 	var season_name: String = SEASON_NAMES[season_index]
-	var month_name: String = MONTH_NAMES[month_index]
+	var month_name: String = month_names()[month_index]
 	var phase_name: String = phase_for_hour(hour)
 	var time_24h: String = "%02d:%02d" % [hour, minute]
 
-	var date_display := "%s, Day %d" % [month_name, day_of_month]
+	var date_display := ScreenWords.w("calendar.day", {"month_name": month_name, "day_of_month": day_of_month})
 	if is_leap_day:
-		date_display = "%s (%s Day %d)" % [LEAP_DAY_NAME, month_name, day_of_month]
+		date_display = ScreenWords.w("calendar.day_2", {"leap_day_name": leap_day_name(), "month_name": month_name, "day_of_month": day_of_month})
 
 	return {
 		"tick": tick,
@@ -508,7 +504,7 @@ static func decompose_tick(
 		"leap_interval_years": leap_n,
 		"is_leap_year": is_leap_year,
 		"is_leap_day": is_leap_day,
-		"leap_day_name": LEAP_DAY_NAME if is_leap_day else "",
+		"leap_day_name": leap_day_name() if is_leap_day else "",
 		"hour": hour,
 		"minute": minute,
 		"time_24h": time_24h,
@@ -543,7 +539,7 @@ func update_from_tick(tick: int, place_name: String = "", extra: Dictionary = {}
 	var festival := String(extra.get("festival", "")).strip_edges()
 	var weather := String(extra.get("weather", "")).strip_edges()
 	if bool(st["is_leap_day"]) and festival == "":
-		festival = LEAP_DAY_NAME
+		festival = leap_day_name()
 
 	st["place_name"] = clean_place
 	st["festival"] = festival
@@ -582,14 +578,14 @@ func update_from_chronicle(chronicle: Object, place_name: String = "", extra: Di
 func _apply_state_to_labels(st: Dictionary) -> void:
 	if not _built:
 		return
-	var season_name := String(st.get("season", "Spring"))
+	var season_name := String(st.get("season", ScreenWords.w("calendar.season_spring")))
 	_apply_season_accent(season_name)
 
 	_season_label.text = season_name.to_upper()
-	_year_label.text = "YEAR %d" % int(st.get("year", 1))
-	_date_label.text = String(st.get("date_display", "Firstthaw, Day 1"))
+	_year_label.text = ScreenWords.w("calendar.year", {"year": int(st.get("year", 1))})
+	_date_label.text = String(st.get("date_display", ""))
 	_clock_label.text = String(st.get("time_24h", "00:00"))
-	_phase_label.text = String(st.get("phase", "Night"))
+	_phase_label.text = String(st.get("phase", ScreenWords.w("calendar.phase_night")))
 
 	var place_s := String(st.get("place_name", ""))
 	var fest_s := String(st.get("festival", ""))

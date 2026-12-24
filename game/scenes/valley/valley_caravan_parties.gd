@@ -15,6 +15,7 @@ extends RefCounted
 ##            the bounty anyway, nothing taken).
 ## Per player slot; no singletons. Deterministic: outcomes depend on the world seed, the Party and the slot.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const ESCORT_DISTANCE_M := 90.0
 const ESCORT_NEAR_M := 18.0
 const ESCORT_LOST_M := 70.0
@@ -186,7 +187,7 @@ static func _cargo_lines(cv: Dictionary) -> Array:
 
 func _place_name(sid: int) -> String:
 	if session == null or sid == 0:
-		return "the next market"
+		return ScreenWords.w("valley.caravan_parties.the_next_market")
 	return session.settlement_name(sid)
 
 
@@ -206,23 +207,23 @@ func meet(slot: int, traffic_id: int) -> Dictionary:
 		for c: Dictionary in cargo:
 			if float(c["qty"]) > float(top["qty"]):
 				top = c
-		news.append("The cart rides heavy with %s, bound for %s." % [String(top["good"]).replace("_", " "), _place_name(dest)])
+		news.append(ScreenWords.w("valley.caravan_parties.the_cart_rides_heavy_with_bound", {"good": String(top["good"]).replace("_", " "), "place_name": _place_name(dest)}))
 	else:
-		news.append("The carters are hauling odds and ends to %s." % _place_name(dest))
+		news.append(ScreenWords.w("valley.caravan_parties.the_carters_are_hauling_odds", {"place_name": _place_name(dest)}))
 	if session != null and dest != 0:
 		var pb := session.price_board(dest)
 		for r: Dictionary in pb.get("goods", []):
 			if String(r.get("band", "fair")) in ["dear", "scarce"]:
-				news.append("They say %s is dear in %s just now (%s)." % [String(r["label"]).to_lower(), _place_name(dest), VoiceWords.money(int(r["shop_buy_cp"]))])
+				news.append(ScreenWords.w("valley.caravan_parties.they_say_is_dear_in_just_now", {"label": String(r["label"]).to_lower(), "place_name": _place_name(dest), "shop_buy_cp": VoiceWords.money(int(r["shop_buy_cp"]))}))
 				break
 	var eta := String(p.get("eta_text", ""))
 	if eta != "" and dest != 0:
 		if bool(p.get("overdue", false)):
-			news.append("They were due in %s already: %s." % [_place_name(dest), eta])
+			news.append(ScreenWords.w("valley.caravan_parties.they_were_due_in_already", {"place_name": _place_name(dest), "eta": eta}))
 		else:
-			news.append("They reckon to reach %s %s." % [_place_name(dest), eta.replace("due ", "")])
-	news.append("%d guards walk with them." % int(p["troops"]))
-	_journal(slot, "Met a caravan on the road", " ".join(news))
+			news.append(ScreenWords.w("valley.caravan_parties.they_reckon_to_reach", {"place_name": _place_name(dest), "eta": eta.replace("due ", "")}))
+	news.append(ScreenWords.w("valley.caravan_parties.guards_walk_with_them", {"troops": int(p["troops"])}))
+	_journal(slot, ScreenWords.w("valley.caravan_parties.met_a_caravan_on_the_road"), " ".join(news))
 	return _done({"ok": true, "action": "meet", "outcome": "met", "traffic_id": traffic_id,
 		"caravan_id": int(p["caravan_id"]), "news": news, "destination": dest})
 
@@ -239,7 +240,7 @@ func begin_escort(slot: int, traffic_id: int) -> Dictionary:
 		return _done({"ok": false, "error": "already escorting a caravan"})
 	_escorts[slot] = {"traffic_id": traffic_id, "progress_m": 0.0, "last_s": float(p["s"])}
 	_st(traffic_id)["status"] = "escorted"
-	SettlementReasons.pin(session, slot, "Escort bound for %s" % _place_name(int(p["destination"])), int(p["destination"]))  # B1: region on, where it is going
+	SettlementReasons.pin(session, slot, ScreenWords.w("valley.caravan_parties.escort_bound_for", {"destination": _place_name(int(p["destination"]))}), int(p["destination"]))  # B1: region on, where it is going
 	return _done({"ok": true, "action": "escort", "outcome": "escort_started", "traffic_id": traffic_id,
 		"caravan_id": int(p["caravan_id"]), "distance_m": ESCORT_DISTANCE_M})
 
@@ -303,7 +304,7 @@ func _finish_escort(slot: int, p: Dictionary) -> Dictionary:
 		if session.purse != null:
 			session.purse.reconcile(slot)
 	var rep := _faction_deed(slot, "escort_caravan")
-	_journal(slot, "Saw a caravan safely on", "Walked beside the cart until the road was safe. The carters paid %s." % VoiceWords.money(paid))
+	_journal(slot, ScreenWords.w("valley.caravan_parties.saw_a_caravan_safely_on"), ScreenWords.w("valley.caravan_parties.walked_beside_the_cart_until", {"money": VoiceWords.money(paid)}))
 	return _done({"ok": true, "action": "escort", "outcome": "escort_completed", "traffic_id": tid, "caravan_id": cid,
 		"fee_cp": paid, "chronicle_deed_ok": bool(deed.get("ok", false)), "faction": rep})
 
@@ -338,7 +339,7 @@ func raid(slot: int, traffic_id: int, opts: Dictionary = {}) -> Dictionary:
 			session.surfaces.set_hp(slot, hp - RAID_WOUND_HP * guards)
 		out["bounty_cp"] = _guards_word(slot)
 		out["outcome"] = "raid_repelled"
-		_journal(slot, "Driven off from a caravan", "The guards closed ranks and drove you off. They will remember your face.")
+		_journal(slot, ScreenWords.w("valley.caravan_parties.driven_off_from_a_caravan"), ScreenWords.w("valley.caravan_parties.the_guards_closed_ranks_and"))
 		return _done(out)
 	st["status"] = "raided"
 	st["raided_by"] = slot
@@ -361,13 +362,13 @@ func raid(slot: int, traffic_id: int, opts: Dictionary = {}) -> Dictionary:
 			"hoard_id": RAID_HOARD,
 			"lair_id": (cid if cid != 0 else traffic_id) & 0x7FFFFFFF,
 			"biome": session.active_hamlet_biome() if session != null else "temperate_meadow",
-			"found_place": "a caravan on the %s road" % String(p["road"]).replace("_", " "),
+			"found_place": ScreenWords.w("valley.caravan_parties.a_caravan_on_the_road", {"road": String(p["road"]).replace("_", " ")}),
 		})
 		if session.purse != null:
 			session.purse.reconcile(slot)
 	out["loot"] = loot
 	out["outcome"] = "raid_plundered"
-	_journal(slot, "Plundered a caravan", "You stripped the cart on the valley road. Word will reach the market before you do.")
+	_journal(slot, ScreenWords.w("valley.caravan_parties.plundered_a_caravan"), ScreenWords.w("valley.caravan_parties.you_stripped_the_cart_on_the"))
 	return _done(out)
 
 
@@ -380,7 +381,7 @@ func _posted(slot: int) -> int:
 func _guards_word(slot: int) -> int:
 	if session == null or session.surfaces == null or not session.surfaces.has_player(slot):
 		return 0
-	session.surfaces.submit(slot, &"issue_fine", {"jurisdiction": "valley_road", "amount": RAID_BOUNTY_CP, "reason": "falling on a caravan"})
+	session.surfaces.submit(slot, &"issue_fine", {"jurisdiction": "valley_road", "amount": RAID_BOUNTY_CP, "reason": ScreenWords.w("valley.caravan_parties.falling_on_a_caravan")})
 	session.surfaces.flush()
 	return RAID_BOUNTY_CP
 

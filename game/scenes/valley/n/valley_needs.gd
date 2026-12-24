@@ -25,6 +25,7 @@ extends Node3D
 ## are candidates of the valley's one interact pick (`interact_candidates`), which writes the HUD's words and takes
 ## the key for them.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NODE_NAME := "ValleyNeeds"
 const HEALER_KEY := "edyth_barrow"
 const HEALER_HOME := "cottage_nw"
@@ -50,49 +51,49 @@ const REMEDY_PRICES := {
 	"apothecary_purge": 18,
 }
 const SICK_LINES: Array[String] = [
-	"*cough* Keep back, friend. This fever's got hold of me.",
-	"Matron Edyth says rest and her draught. *cough*",
-	"Mind yourself near me, I'm spotted with the fever.",
+	"valley.needs.cough_keep_back_friend_this",
+	"valley.needs.matron_edyth_says_rest_and_her",
+	"valley.needs.mind_yourself_near_me_im",
 ]
 const L := {
-	"prompt_well": "Drink from the well",
-	"prompt_river": "Drink from the river (the water is not clean)",
-	"prompt_hatch": "Order at the Flagon's serving hatch",
-	"prompt_healer": "Ask Matron Edyth, the healer, for a remedy",
-	"prompt_healer_hurt": "Matron Edyth, the healer: have your wounds seen to",
-	"talk_dress": "Would you dress my wounds? (%d copper, half an hour)",
-	"talk_remedy": "I have a fever. Have you something for it?",
-	"talk_dressed": "\"There. Keep it clean and dry, and you'll mend.\"",
-	"drank_well": "You draw a bucket and drink. Cold and clean.",
-	"drank_river": "You cup the river water and drink. It tastes of mud.",
-	"hatch_title": "The Sunken Flagon",
-	"hatch_sub": "The serving hatch",
-	"hatch_body": "Marta's girl leans out of the hatch: \"Stew's hot, ale's cold. Or a bed, if you're done in.\"",
-	"meal": "A hot meal and a mug of ale (%s)",
-	"meal_hint": "Fills you and warms you for hours",
-	"room": "Take a room and sleep till morning",
-	"room_hint": "Rest, warmth, and the night passes",
-	"room_day": "Rooms are let from dusk (18:00)",
-	"leave": "Leave",
-	"ate": "You eat a bowl of stew by the hatch and wash it down with ale.",
-	"short": "Your purse is too light for that.",
-	"healer_title": "Matron Edyth Barrow",
-	"healer_sub": "Belorgard's healer",
-	"healer_well": "\"You look hale enough to me. Come back if a fever takes you.\"",
-	"healer_sick": "\"Let me look at you. Aye, I know this one. I have something for it.\"",
-	"healer_outbreak": " There's a fever going round the village; keep clear of the coughers.",
-	"healer_hurt": "\"Sit down before you fall down. Let me see to those cuts.\"",
-	"dress": "Have your wounds cleaned and dressed (%d copper, half an hour)",
-	"dress_hint": "Back on your feet whole",
-	"dressed": "Edyth cleans and binds your wounds with a poultice that stings like fire. You stand up whole.",
-	"cured": "You take the remedy. Before long the fever loosens its grip.",
+	"prompt_well": "valley.needs.drink_from_the_well",
+	"prompt_river": "valley.needs.drink_from_the_river_the_water",
+	"prompt_hatch": "valley.needs.order_at_the_flagons_serving",
+	"prompt_healer": "valley.needs.ask_matron_edyth_the_healer_for",
+	"prompt_healer_hurt": "valley.needs.matron_edyth_the_healer_have",
+	"talk_dress": "valley.needs.would_you_dress_my_wounds_d",
+	"talk_remedy": "valley.needs.i_have_a_fever_have_you",
+	"talk_dressed": "valley.needs.there_keep_it_clean_and_dry_and",
+	"drank_well": "valley.needs.you_draw_a_bucket_and_drink",
+	"drank_river": "valley.needs.you_cup_the_river_water_and",
+	"hatch_title": "valley.needs.the_sunken_flagon",
+	"hatch_sub": "valley.needs.the_serving_hatch",
+	"hatch_body": "valley.needs.martas_girl_leans_out_of_the",
+	"meal": "valley.needs.a_hot_meal_and_a_mug_of_ale_s",
+	"meal_hint": "valley.needs.fills_you_and_warms_you_for",
+	"room": "valley.needs.take_a_room_and_sleep_till",
+	"room_hint": "valley.needs.rest_warmth_and_the_night",
+	"room_day": "valley.needs.rooms_are_let_from_dusk_18_00",
+	"leave": "valley.land.leave",
+	"ate": "valley.needs.you_eat_a_bowl_of_stew_by_the",
+	"short": "valley.needs.your_purse_is_too_light_for",
+	"healer_title": "valley.needs.matron_edyth_barrow",
+	"healer_sub": "valley.needs.belorgards_healer",
+	"healer_well": "valley.needs.you_look_hale_enough_to_me_come",
+	"healer_sick": "valley.needs.let_me_look_at_you_aye_i_know",
+	"healer_outbreak": "valley.needs.theres_a_fever_going_round_the",
+	"healer_hurt": "valley.needs.sit_down_before_you_fall_down",
+	"dress": "valley.needs.have_your_wounds_cleaned_and",
+	"dress_hint": "valley.needs.back_on_your_feet_whole",
+	"dressed": "valley.needs.edyth_cleans_and_binds_your",
+	"cured": "valley.needs.you_take_the_remedy_before_long",
 	"buy_remedy": "%s (%s)",
-	"broad_remedy": "%s, for anything that ails you (%s)",
-	"outbreak_start": "A spotted fever is going round Belorgard. Matron Edyth has draughts for it.",
-	"outbreak_end": "Belorgard's fever has passed. Those who had it are up and about again.",
-	"recovered": "%s is up and about again after the fever.",
-	"thirsty": "Your mouth is dry. Find water: a well, a river, an inn.",
-	"symptoms_seen": "You feel the fever coming on: %s",
+	"broad_remedy": "valley.needs.s_for_anything_that_ails_you_s",
+	"outbreak_start": "valley.needs.a_spotted_fever_is_going_round",
+	"outbreak_end": "valley.needs.belorgards_fever_has_passed",
+	"recovered": "valley.needs.s_is_up_and_about_again_after",
+	"thirsty": "valley.needs.your_mouth_is_dry_find_water_a",
+	"symptoms_seen": "valley.needs.you_feel_the_fever_coming_on_s",
 }
 
 var host: Node = null
@@ -397,14 +398,14 @@ func _after_drain(slot: int) -> void:
 	var k := "%d:thirst" % slot
 	if thirst >= 70.0 and not _warned.has(k):
 		_warned[k] = true
-		_toast(L["thirsty"])
+		_toast(ScreenWords.w(L["thirsty"]))
 	elif thirst < 40.0:
 		_warned.erase(k)
 	for did: String in _shown_diseases(st):
 		var dk := "%d:dis:%s" % [slot, did]
 		if not _warned.has(dk):
 			_warned[dk] = true
-			_toast(L["symptoms_seen"] % String(FullNeedsDiseaseSim.DISEASES[did]["name"]))
+			_toast(ScreenWords.put(ScreenWords.w(L["symptoms_seen"]), [String(FullNeedsDiseaseSim.DISEASES[did]["name"])]))
 	var day := _tick_now() / 1440
 	if day != _last_day:
 		_last_day = day
@@ -513,17 +514,17 @@ func readout_parts(slot: int) -> PackedStringArray:
 	var thirst := float(st.get("thirst", 0.0))
 	var fatigue := float(st.get("fatigue", 0.0))
 	if hunger >= 70.0:
-		out.append("Famished")
+		out.append(ScreenWords.w("valley.needs.famished"))
 	elif hunger >= 45.0:
-		out.append("Hungry")
+		out.append(ScreenWords.w("valley.needs.hungry"))
 	if thirst >= 70.0:
-		out.append("Parched")
+		out.append(ScreenWords.w("valley.needs.parched"))
 	elif thirst >= 45.0:
-		out.append("Thirsty")
+		out.append(ScreenWords.w("valley.needs.thirsty"))
 	if fatigue >= 75.0:
-		out.append("Exhausted")
+		out.append(ScreenWords.w("valley.needs.exhausted"))
 	elif fatigue >= 50.0:
-		out.append("Weary")
+		out.append(ScreenWords.w("valley.needs.weary"))
 	for did: String in _shown_diseases(st):
 		out.append(String(FullNeedsDiseaseSim.DISEASES[did]["name"]))
 	return out
@@ -570,13 +571,13 @@ func _advance_outbreak(day: int) -> void:
 				keys.append(a.key)
 	for ev: String in outbreak.advance(day, keys, _world_seed()):
 		if ev == "started":
-			_notice(L["outbreak_start"])
+			_notice(ScreenWords.w(L["outbreak_start"]))
 		elif ev == "ended":
-			_notice(L["outbreak_end"])
+			_notice(ScreenWords.w(L["outbreak_end"]))
 		elif ev.begins_with("recovered:"):
 			var who := ev.substr(10)
 			var ag: ValleyResidents.Agent = res.by_key.get(who) if res != null else null
-			_notice(L["recovered"] % (ag.speaker if ag != null and ag.speaker != "" else who.capitalize()))
+			_notice(ScreenWords.put(ScreenWords.w(L["recovered"]), [ag.speaker if ag != null and ag.speaker != "" else who.capitalize()]))
 
 
 ## While the fever lasts: a sick resident out of doors near the player coughs a line now and then, and being near
@@ -598,7 +599,7 @@ func _watch_outbreak(slot: int, a: RigActor) -> void:
 			_near_sick[slot] = true
 			if cool <= 0.0:
 				_remark_cool[ag.eid] = 20.0
-				var line := SICK_LINES[posmod(ag.eid + remarks_said, SICK_LINES.size())]
+				var line := ScreenWords.w(SICK_LINES[posmod(ag.eid + remarks_said, SICK_LINES.size())])
 				remarks_said += 1
 				last_remark = "%s: %s" % [ag.speaker, line]
 				if res.gate != null:
@@ -693,15 +694,15 @@ func interact_target(slot: int) -> Dictionary:
 static func prompt_of(kind: String) -> String:
 	match kind:
 		"well":
-			return "[@interact] %s" % L["prompt_well"]
+			return "[@interact] %s" % ScreenWords.w(L["prompt_well"])
 		"river":
-			return "[@interact] %s" % L["prompt_river"]
+			return "[@interact] %s" % ScreenWords.w(L["prompt_river"])
 		"hatch":
-			return "[@interact] %s" % L["prompt_hatch"]
+			return "[@interact] %s" % ScreenWords.w(L["prompt_hatch"])
 		"healer":
-			return "[@interact] %s" % L["prompt_healer"]
+			return "[@interact] %s" % ScreenWords.w(L["prompt_healer"])
 		"healer_hurt":
-			return "[@interact] %s" % L["prompt_healer_hurt"]
+			return "[@interact] %s" % ScreenWords.w(L["prompt_healer_hurt"])
 	return ""
 
 
@@ -742,7 +743,7 @@ func drink(slot: int, clean: bool) -> Dictionary:
 		return {"ok": false}
 	drain_to_now(slot, false)
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "water", "amount": 60.0 if clean else 50.0, "tainted": not clean})
-	_toast(L["drank_well"] if clean else L["drank_river"])
+	_toast(ScreenWords.w(L["drank_well"]) if clean else ScreenWords.w(L["drank_river"]))
 	_after_drain(slot)
 	return r
 
@@ -769,8 +770,8 @@ func buy_meal(slot: int) -> Dictionary:
 	if s == null or not active():
 		return {"ok": false, "error": "inactive"}
 	if not _charge(slot, MEAL_PRICE):
-		return {"ok": false, "error": "short", "line": L["short"]}
-	return {"ok": eat_meal(slot), "paid": MEAL_PRICE, "line": L["ate"]}
+		return {"ok": false, "error": "short", "line": ScreenWords.w(L["short"])}
+	return {"ok": eat_meal(slot), "paid": MEAL_PRICE, "line": ScreenWords.w(L["ate"])}
 
 
 ## A hot meal and something to drink, whoever cooked it. True when it was eaten (needs are on).
@@ -780,7 +781,7 @@ func eat_meal(slot: int) -> bool:
 		return false
 	drain_to_now(slot, false)
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "food", "nutrition": 70.0,
-		"cooked_buff": {"id": "hearty_stew", "label": "Hearty Stew", "stamina_bonus": 0.10, "warmth_bonus": 0.15, "remaining_hours": 6.0}})
+		"cooked_buff": {"id": "hearty_stew", "label": ScreenWords.w("valley.needs.hearty_stew"), "stamina_bonus": 0.10, "warmth_bonus": 0.15, "remaining_hours": 6.0}})
 	s.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 40.0})
 	_after_drain(slot)
 	return bool(r.get("ok", false))
@@ -794,7 +795,7 @@ func after_sleep(slot: int, rest_count_before: int) -> Dictionary:
 		return {"ok": false}
 	var ps: Dictionary = s.surfaces.player_state(slot) if s.surfaces.has_player(slot) else {}
 	if int(ps.get("rest_count", 0)) <= rest_count_before:
-		return {"ok": false, "reason": "no rest"}
+		return {"ok": false, "reason": ScreenWords.w("valley.needs.no_rest")}
 	var d := drain_to_now(slot, true)
 	var r := s.submit_sim_command(slot, &"needs_rest", {"hours": 8.0, "bed_quality": 1.2, "near_hearth": true})
 	# cloud SK: medicine.night_cure: the sleeper doses their own felt sickness (night_cure_for), free.
@@ -813,18 +814,18 @@ func buy_remedy(slot: int, remedy_id: String) -> Dictionary:
 		return {"ok": false, "error": "unavailable"}
 	var price := remedy_price(remedy_id, slot)
 	if not _charge(slot, price):
-		return {"ok": false, "error": "short", "line": L["short"]}
+		return {"ok": false, "error": "short", "line": ScreenWords.w(L["short"])}
 	drain_to_now(slot, false)
 	var r := s.submit_sim_command(slot, &"cure_disease", {"remedy_id": remedy_id})
 	if not bool(r.get("ok", false)):
 		s.surfaces.credit_coin(slot, price)     # nothing it could cure: Edyth gives the money back
 		if s.purse != null:
 			s.purse.reconcile(slot)
-		return {"ok": false, "error": String(r.get("error", "")), "line": L["healer_well"]}
+		return {"ok": false, "error": String(r.get("error", "")), "line": ScreenWords.w(L["healer_well"])}
 	for did: Variant in (r.get("result", {}) as Dictionary).get("cured", []):
 		_warned.erase("%d:dis:%s" % [slot, String(did)])
 	_after_drain(slot)
-	return {"ok": true, "paid": price, "line": L["cured"], "cured": (r.get("result", {}) as Dictionary).get("cured", [])}
+	return {"ok": true, "paid": price, "line": ScreenWords.w(L["cured"]), "cured": (r.get("result", {}) as Dictionary).get("cured", [])}
 
 
 ## Lane N (QA audit 1 round 2: "You look hale enough to me" at hp 25 of 100, no buttons): what the healer asks to
@@ -854,9 +855,9 @@ func dressing_price(slot: int) -> int:
 func dress_wounds(slot: int) -> Dictionary:
 	var price := dressing_price(slot)
 	if price <= 0:
-		return {"ok": false, "error": "whole", "line": L["healer_well"]}
+		return {"ok": false, "error": "whole", "line": ScreenWords.w(L["healer_well"])}
 	if not _charge(slot, price):
-		return {"ok": false, "error": "short", "line": L["short"]}
+		return {"ok": false, "error": "short", "line": ScreenWords.w(L["short"])}
 	if host != null:
 		ValleyLand.of(host).pass_time(DRESS_MIN)
 	var vit := _vitals(slot)
@@ -864,7 +865,7 @@ func dress_wounds(slot: int) -> Dictionary:
 	var s := _session()
 	if s != null and s.surfaces != null and s.surfaces.has_player(slot):
 		s.surfaces.set_hp(slot, int(s.surfaces.player_state(slot).get("max_hp", 100)))
-	return {"ok": true, "paid": price, "line": L["dressed"]}
+	return {"ok": true, "paid": price, "line": ScreenWords.w(L["dressed"])}
 
 
 # ------------------------------------------------------------------ her talk
@@ -884,9 +885,9 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int) -> Dictionary
 	var slot := talk.player_slot
 	var dp := dressing_price(slot)
 	if dp > 0:
-		rows.append({"id": "needs:dress", "label": L["talk_dress"] % dp})
+		rows.append({"id": "needs:dress", "label": ScreenWords.put(ScreenWords.w(L["talk_dress"]), [dp])})
 	if active() and not _shown_diseases(_state(slot)).is_empty():
-		rows.append({"id": "needs:remedy", "label": L["talk_remedy"]})
+		rows.append({"id": "needs:remedy", "label": ScreenWords.w(L["talk_remedy"])})
 	if rows.is_empty():
 		return resp
 	var m := menu.duplicate()
@@ -914,7 +915,7 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 	var deeds: Variant = s.get(&"deeds") if s != null else null
 	var store: Object = (deeds as Object).call(&"ensure") if deeds != null else null
 	var pid := int(talk.call(&"_player_person"))
-	var speaker := String(store.call(&"display_name", npc)) if store != null else String(L["healer_title"])
+	var speaker := String(store.call(&"display_name", npc)) if store != null else ScreenWords.w(L["healer_title"])
 	if choice == "needs:remedy":
 		_card_from_talk.call_deferred(talk, slot)
 		return {"npc": npc, "player": pid, "speaker": speaker, "lines": [], "menu": [], "closed": true, "outcome": "healer"}
@@ -923,11 +924,11 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 	var r := dress_wounds(slot)
 	var lines: Array = []
 	if bool(r.get("ok", false)):
-		lines.append({"who": npc, "text": L["healer_hurt"], "kind": "needs"})
-		lines.append({"who": npc, "text": L["talk_dressed"], "kind": "needs"})
+		lines.append({"who": npc, "text": ScreenWords.w(L["healer_hurt"]), "kind": "needs"})
+		lines.append({"who": npc, "text": ScreenWords.w(L["talk_dressed"]), "kind": "needs"})
 		_toast(String(r.get("line", "")))
 	else:
-		lines.append({"who": npc, "text": String(r.get("line", L["short"])), "kind": "needs"})
+		lines.append({"who": npc, "text": String(r.get("line", ScreenWords.w(L["short"]))), "kind": "needs"})
 	var menu: Array = []
 	var svc: Object = (deeds as Object).get(&"dialogue") if deeds != null else null
 	if svc != null and store != null:
@@ -970,9 +971,9 @@ func card_choices(slot: int) -> Array:
 	var s := _session()
 	var have := s.surfaces.coin_of(slot) if (s != null and s.surfaces.has_player(slot)) else 0
 	if _card_kind == "hatch":
-		out.append({"id": "meal", "text": L["meal"] % VoiceWords.money(MEAL_PRICE), "hint": L["meal_hint"], "enabled": have >= MEAL_PRICE})
+		out.append({"id": "meal", "text": ScreenWords.put(ScreenWords.w(L["meal"]), [VoiceWords.money(MEAL_PRICE)]), "hint": ScreenWords.w(L["meal_hint"]), "enabled": have >= MEAL_PRICE})
 		var night := host == null or ValleyOrientation.may_sleep(host)   # lane N time: rooms by night (QA audit 1 item 8)
-		out.append({"id": "room", "text": L["room"], "hint": L["room_hint"] if night else L["room_day"], "enabled": night})
+		out.append({"id": "room", "text": ScreenWords.w(L["room"]), "hint": ScreenWords.w(L["room_hint"]) if night else ScreenWords.w(L["room_day"]), "enabled": night})
 	elif _card_kind == "healer":
 		var st := _state(slot)
 		var shown := _shown_diseases(st)
@@ -981,16 +982,16 @@ func card_choices(slot: int) -> Array:
 				var rem := String(rid)
 				if REMEDY_PRICES.has(rem) and rem != "apothecary_purge":
 					var p := remedy_price(rem, slot)
-					out.append({"id": "rem:" + rem, "text": L["buy_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES[rem]["name"]), VoiceWords.money(p)],
+					out.append({"id": "rem:" + rem, "text": ScreenWords.w(L["buy_remedy"]) % [String(FullNeedsDiseaseSim.REMEDIES[rem]["name"]), VoiceWords.money(p)],
 						"hint": String(FullNeedsDiseaseSim.DISEASES[did]["name"]), "enabled": have >= p})
 		if not shown.is_empty():
 			var pp := remedy_price("apothecary_purge", slot)
-			out.append({"id": "rem:apothecary_purge", "text": L["broad_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES["apothecary_purge"]["name"]), VoiceWords.money(pp)],
+			out.append({"id": "rem:apothecary_purge", "text": ScreenWords.put(ScreenWords.w(L["broad_remedy"]), [String(FullNeedsDiseaseSim.REMEDIES["apothecary_purge"]["name"]), VoiceWords.money(pp)]),
 				"hint": "", "enabled": have >= pp})
 		var dp := dressing_price(slot)
 		if dp > 0:     # lane N (QA audit 1 round 2): she sees to the hurt too, not only the fevered
-			out.append({"id": "dress", "text": L["dress"] % dp, "hint": L["dress_hint"], "enabled": have >= dp})
-	out.append({"id": "leave", "text": L["leave"], "hint": "", "enabled": true})
+			out.append({"id": "dress", "text": ScreenWords.put(ScreenWords.w(L["dress"]), [dp]), "hint": ScreenWords.w(L["dress_hint"]), "enabled": have >= dp})
+	out.append({"id": "leave", "text": ScreenWords.w(L["leave"]), "hint": "", "enabled": true})
 	return out
 
 
@@ -998,15 +999,15 @@ func _present_card(notice: Dictionary) -> void:
 	var slot := _card_slot
 	var spec := {"notice": notice, "choices": card_choices(slot), "show_hints": true}
 	if _card_kind == "hatch":
-		spec["title"] = L["hatch_title"]
-		spec["subtitle"] = L["hatch_sub"]
-		spec["body"] = L["hatch_body"]
+		spec["title"] = ScreenWords.w(L["hatch_title"])
+		spec["subtitle"] = ScreenWords.w(L["hatch_sub"])
+		spec["body"] = ScreenWords.w(L["hatch_body"])
 	else:
-		spec["title"] = L["healer_title"]
-		spec["subtitle"] = L["healer_sub"]
+		spec["title"] = ScreenWords.w(L["healer_title"])
+		spec["subtitle"] = ScreenWords.w(L["healer_sub"])
 		var sick := not _shown_diseases(_state(slot)).is_empty()
-		var body := String(L["healer_sick"] if sick else (L["healer_hurt"] if dressing_price(slot) > 0 else L["healer_well"]))
-		spec["body"] = body + (String(L["healer_outbreak"]) if outbreak.is_active() else "")
+		var body := String(ScreenWords.w(L["healer_sick"]) if sick else (ScreenWords.w(L["healer_hurt"]) if dressing_price(slot) > 0 else ScreenWords.w(L["healer_well"])))
+		spec["body"] = body + (ScreenWords.w(L["healer_outbreak"]) if outbreak.is_active() else "")
 	_card.present(spec)
 
 
@@ -1016,7 +1017,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 		return buy_meal(slot)
 	if choice_id == "room":
 		if host != null and not ValleyOrientation.may_sleep(host):
-			return {"ok": false, "error": "not_night", "line": L["room_day"]}
+			return {"ok": false, "error": "not_night", "line": ScreenWords.w(L["room_day"])}
 		if host != null and host.has_method(&"action_rest_tavern"):
 			var why := ValleyRest.fight_refusal(host, slot)
 			if why != "":
@@ -1039,7 +1040,7 @@ func _on_card_choice(choice_id: String) -> void:
 		choose(_card_slot, choice_id)
 		return
 	var out := choose(_card_slot, choice_id)
-	_present_card({"title": String(L["hatch_title"] if _card_kind == "hatch" else L["healer_title"]), "text": String(out.get("line", ""))})
+	_present_card({"title": String(ScreenWords.w(L["hatch_title"]) if _card_kind == "hatch" else ScreenWords.w(L["healer_title"])), "text": String(out.get("line", ""))})
 
 
 func _on_card_dismissed() -> void:

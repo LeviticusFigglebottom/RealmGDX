@@ -21,6 +21,7 @@ extends RefCounted
 ##   - ZERO raw RNG (`RealmRng` exclusively), ZERO UI Controls/Nodes.
 ##   - Every `NoticeFeed` push guarded by `entry_for_event()` / `entry_for_deed()`.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const MAX_SLOT := 254
 
 const ELECTION_OPS: Array[StringName] = [
@@ -318,12 +319,12 @@ static func on_trial_resolved(
 					"gaol_days": gaol_days,
 					"jurisdiction": jurisdiction,
 				})
-				var notice_ok := _push_notice_event(session, slot, "Verdict", {
+				var notice_ok := _push_notice_event(session, slot, "Verdict", {  # l10n: ok (kinds of deeds, as the Chronicle files them)
 					"settlement_id": sid,
 					"tick": _current_tick(session),
 					"importance": 0.85,
 					"player_caused": true,
-					"text": "You served %s in the lock-up." % VoiceWords.count(gaol_days, "day"),
+					"text": ScreenWords.w("valley.causal_ripples.you_served_in_the_lock_up", {"count": VoiceWords.count(gaol_days, "day")}),
 				})
 				details["notice_pushed"] = notice_ok
 				details["companion"] = _apply_companion_deed(session, slot, "convicted", 0.9, {
@@ -345,12 +346,12 @@ static func on_trial_resolved(
 				"fine_paid_cp": fine_paid_cp,
 				"jurisdiction": jurisdiction,
 			})
-			_push_notice_event(session, slot, "Verdict", {
+			_push_notice_event(session, slot, "Verdict", {  # l10n: ok (kinds of deeds, as the Chronicle files them)
 				"settlement_id": sid,
 				"tick": tick,
 				"importance": 0.72,
 				"player_caused": true,
-				"text": "The court %s %s. You paid %s." % ["put you in the stocks and fined you" if verdict == "stocks_pillory" else "fined you", VoiceWords.money(fine_due_cp), VoiceWords.money(fine_paid_cp)],
+				"text": ScreenWords.w("valley.causal_ripples.the_court_you_paid", {"verdict": ScreenWords.w("valley.causal_ripples.put_you_in_the_stocks_and_fined") if verdict == "stocks_pillory" else ScreenWords.w("valley.causal_ripples.fined_you"), "money": VoiceWords.money(fine_due_cp), "money2": VoiceWords.money(fine_paid_cp)}),
 			})
 			if fine_due_cp > 0 and fine_paid_cp < fine_due_cp:
 				var shortfall := fine_due_cp - fine_paid_cp
@@ -386,20 +387,20 @@ static func on_trial_resolved(
 				"source": "causal_ripple",
 				"jurisdiction": jurisdiction,
 			})
-			var pushed_ex := _push_notice_event(session, slot, "Exile", {
+			var pushed_ex := _push_notice_event(session, slot, "Exile", {  # l10n: ok (kinds of deeds, as the Chronicle files them)
 				"settlement_id": sid,
 				"tick": tick,
 				"importance": 0.90,
 				"player_caused": true,
-				"text": "The court proclaimed you banished.",
+				"text": ScreenWords.w("valley.causal_ripples.the_court_proclaimed_you"),
 			})
 			if not pushed_ex:
-				pushed_ex = _push_notice_event(session, slot, "Verdict", {
+				pushed_ex = _push_notice_event(session, slot, "Verdict", {  # l10n: ok (kinds of deeds, as the Chronicle files them)
 					"settlement_id": sid,
 					"tick": tick,
 					"importance": 0.90,
 					"player_caused": true,
-					"text": "The court proclaimed you an outlaw.",
+					"text": ScreenWords.w("valley.causal_ripples.the_court_proclaimed_you_an"),
 				})
 			details["notice_pushed"] = pushed_ex
 			details["companion"] = _apply_companion_deed(session, slot, "convicted", 1.1, {
@@ -410,12 +411,12 @@ static func on_trial_resolved(
 			ripples.append("trial_exiled_outlaw")
 
 		"acquitted":
-			var pushed_p := _push_notice_event(session, slot, "Pardon", {
+			var pushed_p := _push_notice_event(session, slot, "Pardon", {  # l10n: ok (kinds of deeds, as the Chronicle files them)
 				"settlement_id": sid,
 				"tick": tick,
 				"importance": 0.72,
 				"player_caused": true,
-				"text": "The bench cleared you of the charges.",
+				"text": ScreenWords.w("valley.causal_ripples.the_bench_cleared_you_of_the"),
 			})
 			details["notice_pushed"] = pushed_p
 			details["companion"] = _apply_companion_deed(session, slot, "acquitted", 0.35, {
@@ -477,12 +478,12 @@ static func on_election_event(
 			"faction_id": String(promo.get("faction_id", "")),
 			"rank_index": int(promo.get("rank_index", 0)),
 		})
-		var pushed := _push_notice_event(session, slot, "Election", {
+		var pushed := _push_notice_event(session, slot, ScreenWords.w("valley.causal_ripples.election"), {
 			"settlement_id": sid,
 			"tick": tick,
 			"importance": 0.88,
 			"player_caused": true,
-			"text": "You won the council's vote and now hold the rank of %s." % String(promo.get("rank_id", "elder")).capitalize(),
+			"text": ScreenWords.w("valley.causal_ripples.you_won_the_councils_vote_and", {"rank_id": String(promo.get("rank_id", "elder")).capitalize()}),
 		})
 		details["notice_pushed"] = pushed
 		details["companion"] = _apply_companion_deed(session, slot, "election_won", 0.85, {
@@ -509,7 +510,7 @@ static func on_election_event(
 		if witnessed:
 			var bounty := maxi(65, int(res.get("bribe_bp", args.get("offer_units", 80))))
 			var cr := _record_trial_crime(session, slot, {
-				"deed_kind": "Bribery",
+				"deed_kind": "Bribery",  # l10n: ok (kinds of deeds, as the Chronicle files them)
 				"subtype": "election_bribe",
 				"bounty_delta": bounty,
 				"confidence": 230,
@@ -533,7 +534,7 @@ static func on_election_event(
 		var exposed := bool(deed_s.get("exposed", res.get("exposed", false)))
 		if exposed:
 			var cr_s := _record_trial_crime(session, slot, {
-				"deed_kind": "Fraud",
+				"deed_kind": "Fraud",  # l10n: ok (kinds of deeds, as the Chronicle files them)
 				"subtype": "election_smear",
 				"bounty_delta": 85,
 				"confidence": 220,
@@ -600,7 +601,7 @@ static func on_site_dungeon_event(
 				biome,
 				sname,
 				npc_id,
-				"Site Guardian",
+				ScreenWords.w("valley.causal_ripples.site_guardian"),
 				w_tiers[tier_idx],
 				wseed,
 				year,
@@ -659,7 +660,7 @@ static func on_site_dungeon_event(
 				if boss_name != "":
 					victim_name = boss_name
 				if victim_name == "":
-					victim_name = "Site Guardian of %s" % site_id
+					victim_name = ScreenWords.w("valley.causal_ripples.site_guardian_of", {"site_id": site_id})
 				var slay_res := led2.submit_command(slot, "record_slay", {
 					"item_id": main_iid,
 					"victim_name": victim_name,
@@ -960,7 +961,7 @@ static func on_war_sea_event(
 		if caught:
 			var bounty := maxi(60, int(res.get("bounty_cp", res.get("fine_cp", 120))))
 			var cr := _record_trial_crime(session, slot, {
-				"deed_kind": "Smuggling",
+				"deed_kind": "Smuggling",  # l10n: ok (kinds of deeds, as the Chronicle files them)
 				"subtype": "maritime_smuggle_cove",
 				"bounty_delta": bounty,
 				"confidence": 240,
@@ -1180,7 +1181,7 @@ static func on_stealth_caught(
 	var sid := _slot_settlement(session, slot)
 	var tick := _current_tick(session)
 	var is_pickpocket := (op == &"stealth_pickpocket" or op == &"pickpocket")
-	var deed_kind := "Pickpocket" if is_pickpocket else "Theft"
+	var deed_kind := "Pickpocket" if is_pickpocket else "Theft"  # l10n: ok (kinds of deeds, as the Chronicle files them)
 
 	var bounty_delta := 45 if is_pickpocket else 65
 	var witness_ids: Array = []
@@ -1222,7 +1223,7 @@ static func on_stealth_caught(
 		"importance": 0.84,
 		"player_caused": true,
 		"toast_when_override": true,
-		"text": "You were seen %s. The watch knows, and the bounty on you rose by %s." % ["picking a pocket" if is_pickpocket else "stealing", VoiceWords.money(bounty_delta)],
+		"text": ScreenWords.w("valley.causal_ripples.you_were_seen_the_watch_knows", {"is_pickpocket": ScreenWords.w("valley.causal_ripples.picking_a_pocket") if is_pickpocket else "stealing", "money": VoiceWords.money(bounty_delta)}),
 	})
 	if not notice_pushed:
 		notice_pushed = _push_notice_deed(session, slot, deed_kind, {
@@ -1231,7 +1232,7 @@ static func on_stealth_caught(
 			"importance": 0.84,
 			"player_caused": true,
 			"toast_when_override": true,
-			"text": "You were seen %s. The watch knows, and the bounty on you rose by %s." % ["picking a pocket" if is_pickpocket else "stealing", VoiceWords.money(bounty_delta)],
+			"text": ScreenWords.w("valley.causal_ripples.you_were_seen_the_watch_knows", {"is_pickpocket": ScreenWords.w("valley.causal_ripples.picking_a_pocket") if is_pickpocket else "stealing", "money": VoiceWords.money(bounty_delta)}),
 		})
 	details["notice_pushed"] = notice_pushed
 	ripples.append("stealth_caught_crime_recorded")
@@ -1336,7 +1337,7 @@ static func on_heir_succession(
 		return {"ripples": ripples, "details": details}
 
 	var heir_pid := int(res.get("heir_person_id", 0))
-	var heir_name := String(res.get("heir_full_name", "Heir"))
+	var heir_name := String(res.get("heir_full_name", ScreenWords.w("valley.causal_ripples.heir")))
 	var generation := int(res.get("generation", 2))
 	var cause := String(res.get("cause", args.get("cause", "retirement")))
 	var sid := _slot_settlement(session, slot)
@@ -1410,7 +1411,7 @@ static func on_heir_succession(
 					heir_pid if heir_pid > 0 else _slot_person_id(session, slot),
 					heir_name,
 					sname,
-					"Passed by succession to %s (generation %d)" % [heir_name, generation]
+					ScreenWords.w("valley.causal_ripples.passed_by_succession_to", {"heir_name": heir_name, "generation": generation})
 				)
 				_register_family_heirloom(session, slot, it)
 				transferred_heirlooms.append(it.item_id)
@@ -1450,20 +1451,20 @@ static func on_heir_succession(
 		"claimed_buildings": claimed_buildings,
 		"transferred_heirlooms": transferred_heirlooms,
 	})
-	var notice_ok := _push_notice_event(session, slot, "Succession", {
+	var notice_ok := _push_notice_event(session, slot, "Succession", {  # l10n: ok (kinds of deeds, as the Chronicle files them)
 		"settlement_id": sid,
 		"tick": tick,
 		"importance": 0.90,
 		"player_caused": true,
-		"text": "The family line passes to %s (generation %d)." % [heir_name, generation],
+		"text": ScreenWords.w("valley.causal_ripples.the_family_line_passes_to", {"heir_name": heir_name, "generation": generation}),
 	})
 	if not claimed_buildings.is_empty():
-		_push_notice_event(session, slot, "Inheritance", {
+		_push_notice_event(session, slot, ScreenWords.w("valley.causal_ripples.inheritance"), {
 			"settlement_id": sid,
 			"tick": tick,
 			"importance": 0.72,
 			"player_caused": true,
-			"text": "%s claimed the deeds to %s." % [heir_name, VoiceWords.count(claimed_buildings.size(), "inherited building")],
+			"text": ScreenWords.w("valley.causal_ripples.claimed_the_deeds_to", {"heir_name": heir_name, "count": VoiceWords.count(claimed_buildings.size(), ScreenWords.w("valley.causal_ripples.inherited_building"))}),
 		})
 	details["notice_pushed"] = notice_ok
 	ripples.append("heir_succession_completed")
@@ -1673,7 +1674,7 @@ static func _slot_settlement(session: Object, slot: int) -> int:
 static func _settlement_name(session: Object, sid: int) -> String:
 	if session != null and session.has_method(&"settlement_name"):
 		return String(session.call(&"settlement_name", sid))
-	return "Settlement %d" % sid
+	return ScreenWords.w("valley.causal_ripples.settlement", {"sid": sid})
 
 
 static func _slot_person_id(session: Object, slot: int) -> int:
@@ -1980,7 +1981,7 @@ static func _on_legendary_item_promoted(
 			item_name = it.display_name
 		value_cp = _item_value_cp(it)
 	if item_name == "":
-		item_name = "Renowned Work"
+		item_name = ScreenWords.w("valley.causal_ripples.renowned_work")
 
 	var notice_ctx := {
 		"settlement_id": sid,
@@ -1988,13 +1989,13 @@ static func _on_legendary_item_promoted(
 		"importance": 0.90,
 		"player_caused": true,
 		"toast_when_override": true,
-		"text": "Word of your work spreads: %s is spoken of as a masterpiece." % item_name,
+		"text": ScreenWords.w("valley.causal_ripples.word_of_your_work_spreads_is", {"item_name": item_name}),
 	}
 	var pushed_art := _push_notice_event(session, slot, "ArtifactForged", notice_ctx)  # theme-lint: ok (canonical event lookup)
 	var pushed_craft := false
 	var pushed_tech := false
 	if not pushed_art:
-		pushed_craft = _push_notice_event(session, slot, "Crafted", notice_ctx)
+		pushed_craft = _push_notice_event(session, slot, ScreenWords.w("valley.causal_ripples.crafted"), notice_ctx)
 		pushed_tech = _push_notice_event(session, slot, "TechniqueLearned", notice_ctx)
 
 	_append_deed_history(session, {
@@ -2049,7 +2050,7 @@ static func _register_family_heirloom(session: Object, slot: int, it: ItemModel)
 		return false
 	var label := it.custom_name if it.custom_name != "" else it.display_name
 	if label == "":
-		label = "Heirloom %d" % it.item_id
+		label = ScreenWords.w("valley.causal_ripples.heirloom", {"item_id": int(it.item_id)})
 	return _register_family_heirloom_raw(session, slot, "item_%d" % it.item_id, label, _item_value_cp(it))
 
 
@@ -2268,33 +2269,33 @@ static func _push_m12_notice(
 		"is_actor": true,
 		"witnessed": is_clandestine,
 		"toast_when_override": is_clandestine,
-		"text": "Recorded %s work (%s)." % [sub_label, act_label],
+		"text": ScreenWords.w("valley.causal_ripples.recorded_work", {"sub_label": sub_label, "act_label": act_label}),
 	}
 	if is_clandestine:
 		if subsystem == "intrigue" or subsystem == "intrigue_network":
-			ctx["text"] = "Clandestine whispers stir around %s (%s)." % [sub_label, act_label]
+			ctx["text"] = ScreenWords.w("valley.causal_ripples.clandestine_whispers_stir", {"sub_label": sub_label, "act_label": act_label})
 			if _push_notice_event(session, slot, "PlotRevealed", ctx):
 				return true
-		ctx["text"] = "Underworld activity reported in %s (%s)." % [sub_label, act_label]
-		return _push_notice_deed(session, slot, "Theft", ctx)
+		ctx["text"] = ScreenWords.w("valley.causal_ripples.underworld_activity_reported_in", {"sub_label": sub_label, "act_label": act_label})
+		return _push_notice_deed(session, slot, "Theft", ctx)  # l10n: ok (kinds of deeds, as the Chronicle files them)
 
 	var event_kind := "PolicyEnacted"
 	match hub_name:
 		"institutions":
 			event_kind = "PolicyEnacted"
 		"enterprise":
-			event_kind = "OreStrike" if (subsystem == "mining_foundry" or subsystem == "excavation") else "Founded"  # theme-lint: ok (canonical M12 subsystem id)
+			event_kind = "OreStrike" if (subsystem == "mining_foundry" or subsystem == "excavation") else ScreenWords.w("valley.causal_ripples.founded")  # theme-lint: ok (canonical M12 subsystem id)
 		"civic_martial":
 			if subsystem == "shipwreck_salvage":
-				event_kind = "Shipwreck"
+				event_kind = "Shipwreck"  # l10n: ok (kinds of deeds, as the Chronicle files them)
 			elif subsystem == "stone_bridge" or subsystem == "siege_fortification" or subsystem == "canal_locks":  # theme-lint: ok (canonical M12 subsystem id)
-				event_kind = "Rebuilt"
+				event_kind = "Rebuilt"  # l10n: ok (kinds of deeds, as the Chronicle files them)
 			else:
 				event_kind = "OfficeGranted"
 		"artisans":
 			event_kind = "TechniqueLearned"
 		"agrarian":
-			event_kind = "Rebuilt"
+			event_kind = "Rebuilt"  # l10n: ok (kinds of deeds, as the Chronicle files them)
 		"court_spectacle":
 			event_kind = "OfficeGranted"
 	return _push_notice_event(session, slot, event_kind, ctx)

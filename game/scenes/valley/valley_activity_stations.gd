@@ -66,180 +66,180 @@ const STATION_ORDER: Array[String] = [
 const STATION_SPECS: Array[Dictionary] = [
 	{
 		"id": "sparring_ring",
-		"title": "The Sparring Ring",
-		"short_label": "Sparring Ring",
-		"sim_label": "Master-at-Arms · Directional Guard & Parry",
+		"title": "valley.activity_stations.the_sparring_ring",
+		"short_label": "valley.activity_stations.sparring_ring",
+		"sim_label": "valley.activity_stations.master_at_arms_directional",
 		"voxel": Vector3i(264, 37, 336),
 		"accent_hex": "#d99b38",
 		"roof_hex": "#6a2824",
-		"motto": "A post to strike, a ring of trodden earth, and the captain's voice telling you what you did wrong.",
+		"motto": "valley.activity_stations.a_post_to_strike_a_ring_of",
 		"actions": [
 			{
 				"id": "perfect_parry",
-				"label": "1. Practise the parry",
-				"hint": "Meet the swing as it lands, and turn it",
+				"label": "valley.activity_stations.n_1_practise_the_parry",
+				"hint": "valley.activity_stations.meet_the_swing_as_it_lands_and",
 				"cue": "combat_parry",
 			},
 			{
 				"id": "riposte_strike",
-				"label": "2. Practise the answer",
-				"hint": "A thrust into the opening a good parry leaves",
+				"label": "valley.activity_stations.n_2_practise_the_answer",
+				"hint": "valley.activity_stations.a_thrust_into_the_opening_a",
 				"cue": "clang_metal",
 			},
 			{
 				"id": "directional_drill",
-				"label": "3. Work the post",
-				"hint": "High, left, right and point, until your arms give out",
+				"label": "valley.activity_stations.n_3_work_the_post",
+				"hint": "valley.activity_stations.high_left_right_and_point_until",
 				"cue": "clang_metal",
 			},
 		],
 	},
 	{
 		"id": "travellers_hearth",
-		"title": "The Traveller's Hearth",
-		"short_label": "Traveller's Hearth",
-		"sim_label": "Roadside Hearth · Warmth, Broth & Blade Care",
+		"title": "valley.activity_stations.the_travellers_hearth",
+		"short_label": "valley.activity_stations.travellers_hearth",
+		"sim_label": "valley.activity_stations.roadside_hearth_warmth_broth",
 		"voxel": Vector3i(230, 37, 424),
 		"accent_hex": "#e87830",
 		"roof_hex": "#4a3022",
-		"motto": "A ring of stones, a pot on a chain, and room by the fire for whoever comes.",
+		"motto": "valley.activity_stations.a_ring_of_stones_a_pot_on_a",
 		"actions": [
 			{
 				"id": "stoke_oak",
-				"label": "1. Feed the fire",
-				"hint": "Oak burns slow and leaves good embers",
+				"label": "valley.activity_stations.n_1_feed_the_fire",
+				"hint": "valley.activity_stations.oak_burns_slow_and_leaves_good",
 				"cue": "matter_ignite",
 			},
 			{
 				"id": "brew_pottage",
-				"label": "2. Cook a pot of venison",
-				"hint": "It keeps the cold out and your spirits up",
+				"label": "valley.activity_stations.n_2_cook_a_pot_of_venison",
+				"hint": "valley.activity_stations.it_keeps_the_cold_out_and_your",
 				"cue": "fire_hearth",
 			},
 			{
 				"id": "hone_whetstone",
-				"label": "3. Sharpen your blade",
-				"hint": "An oiled stone, a steady hand",
+				"label": "valley.activity_stations.n_3_sharpen_your_blade",
+				"hint": "valley.activity_stations.an_oiled_stone_a_steady_hand",
 				"cue": "fire_hearth",
 			},
 		],
 	},
 	{
 		"id": "guild_strongbox",
-		"title": "The Guild's Practice Lock",
-		"short_label": "Guild Strongbox",
-		"sim_label": "Guild Artificer · 5-Pin Wardlock & Traps",
+		"title": "valley.activity_stations.the_guilds_practice_lock",
+		"short_label": "valley.activity_stations.guild_strongbox",
+		"sim_label": "valley.activity_stations.guild_artificer_5_pin_wardlock",
 		"voxel": Vector3i(504, 37, 336),
 		"accent_hex": "#7c8ee6",
 		"roof_hex": "#2e3554",
-		"motto": "The guild leaves it out for apprentices. Nobody asks which guild.",
+		"motto": "valley.activity_stations.the_guild_leaves_it_out_for",
 		"actions": [
 			{
 				"id": "pick_wardlock_pin",
-				"label": "1. Set the next pin",
-				"hint": "Hold the turn steady and lift",
+				"label": "valley.activity_stations.n_1_set_the_next_pin",
+				"hint": "valley.activity_stations.hold_the_turn_steady_and_lift",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "test_spool_tension",
-				"label": "2. Feel for a false pin",
-				"hint": "It gives a little, and then it lies to you",
+				"label": "valley.activity_stations.n_2_feel_for_a_false_pin",
+				"hint": "valley.activity_stations.it_gives_a_little_and_then_it",
 				"cue": "door_locked",
 			},
 			{
 				"id": "disarm_crossbow_trap",
-				"label": "3. Disarm the crossbow trap",
-				"hint": "Find the wire, ease the latch, hang the string back up",
+				"label": "valley.activity_stations.n_3_disarm_the_crossbow_trap",
+				"hint": "valley.activity_stations.find_the_wire_ease_the_latch",
 				"cue": "ui_coin_clink",
 			},
 		],
 	},
 	{
 		"id": "royal_stables",
-		"title": "The Coaching Stables",
-		"short_label": "Royal Stables",
-		"sim_label": "Master Farrier · Warhorse & Forge",
+		"title": "valley.activity_stations.the_coaching_stables",
+		"short_label": "valley.activity_stations.royal_stables",
+		"sim_label": "valley.activity_stations.master_farrier_warhorse_forge",
 		"voxel": Vector3i(518, 37, 420),
 		"accent_hex": "#c47a46",
 		"roof_hex": "#543824",
-		"motto": "Straw, warm breath, and a farrier who talks only to the horses.",
+		"motto": "valley.activity_stations.straw_warm_breath_and_a_farrier",
 		"actions": [
 			{
 				"id": "groom_destrier",
-				"label": "1. Groom the warhorse",
-				"hint": "A horse remembers who brushed it",
+				"label": "valley.activity_stations.n_1_groom_the_warhorse",
+				"hint": "valley.activity_stations.a_horse_remembers_who_brushed",
 				"cue": "step_dirt_1",
 			},
 			{
 				"id": "fit_winter_calkins",
-				"label": "2. Fit winter shoes",
-				"hint": "Studded iron, for snow and mud",
+				"label": "valley.activity_stations.n_2_fit_winter_shoes",
+				"hint": "valley.activity_stations.studded_iron_for_snow_and_mud",
 				"cue": "clang_metal",
 			},
 			{
 				"id": "test_charge_gait",
-				"label": "3. Ride at the ring",
-				"hint": "Lance down, full gallop, eyes open",
+				"label": "valley.activity_stations.n_3_ride_at_the_ring",
+				"hint": "valley.activity_stations.lance_down_full_gallop_eyes",
 				"cue": "step_dirt_1",
 			},
 		],
 	},
 	{
 		"id": "war_council_table",
-		"title": "The War Council Table",
-		"short_label": "War Council Table",
-		"sim_label": "Retinue Standard · Formations & Morale",
+		"title": "valley.activity_stations.the_war_council_table",
+		"short_label": "valley.activity_stations.war_council_table",
+		"sim_label": "valley.activity_stations.retinue_standard_formations",
 		"voxel": Vector3i(286, 37, 266),
 		"accent_hex": "#c44b45",
 		"roof_hex": "#5a2422",
-		"motto": "A map held down with daggers. Here a captain orders a band, and a ruler orders a realm.",
+		"motto": "valley.activity_stations.a_map_held_down_with_daggers",
 		"actions": [
 			{
 				"id": "cycle_formation",
-				"label": "1. Change the band's formation",
-				"hint": "Shield wall, wedge, or crescent",
+				"label": "valley.activity_stations.n_1_change_the_bands_formation",
+				"hint": "valley.activity_stations.shield_wall_wedge_or_crescent",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "sound_rally_horn",
-				"label": "2. Sound the rally horn",
-				"hint": "It puts heart into those sworn to you",
+				"label": "valley.activity_stations.n_2_sound_the_rally_horn",
+				"hint": "valley.activity_stations.it_puts_heart_into_those_sworn",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "campfire_banter",
-				"label": "3. Sit with your companions",
-				"hint": "Hear how they are, and what they think of you",
+				"label": "valley.activity_stations.n_3_sit_with_your_companions",
+				"hint": "valley.activity_stations.hear_how_they_are_and_what_they",
 				"cue": "ui_notice_chime",
 			},
 		],
 	},
 	{
 		"id": "hunters_trailhead",
-		"title": "The Hunter's Trailhead",
-		"short_label": "Hunter's Trailhead",
-		"sim_label": "Woodland Tracker · Spoor, Wind & Game",
+		"title": "valley.activity_stations.the_hunters_trailhead",
+		"short_label": "valley.activity_stations.hunters_trailhead",
+		"sim_label": "valley.activity_stations.woodland_tracker_spoor_wind",
 		"voxel": Vector3i(480, 37, 266),
 		"accent_hex": "#58b068",
 		"roof_hex": "#284d30",
-		"motto": "Tracks in the mud, tallies cut in the post, and the trees going quiet.",
+		"motto": "valley.activity_stations.tracks_in_the_mud_tallies_cut",
 		"actions": [
 			{
 				"id": "inspect_spoor",
-				"label": "1. Read the tracks",
-				"hint": "Stag, wolf, and how long ago",
+				"label": "valley.activity_stations.n_1_read_the_tracks",
+				"hint": "valley.activity_stations.stag_wolf_and_how_long_ago",
 				"cue": "step_grass",
 			},
 			{
 				"id": "check_wind_scent",
-				"label": "2. Test the wind",
-				"hint": "Learn which way your scent carries",
+				"label": "valley.activity_stations.n_2_test_the_wind",
+				"hint": "valley.activity_stations.learn_which_way_your_scent",
 				"cue": "step_grass",
 			},
 			{
 				"id": "survey_food_web",
-				"label": "3. Count herds and packs",
-				"hint": "How much game there is, and how bold the wolves are",
+				"label": "valley.activity_stations.n_3_count_herds_and_packs",
+				"hint": "valley.activity_stations.how_much_game_there_is_and_how",
 				"cue": "step_grass",
 			},
 		],
@@ -252,7 +252,7 @@ const STATION_SPECS: Array[Dictionary] = [
 const NOT_IN_A_JOURNEY: Array[String] = ["fit_winter_calkins"]
 
 const FORMATION_CYCLE: Array[String] = ["shield_wall", "wedge_charge", "ambush_crescent"]
-const SPARRING_ARCS: Array[String] = ["HIGH", "LEFT", "RIGHT", "THRUST"]
+const SPARRING_ARCS: Array[String] = ["HIGH", "LEFT", "RIGHT", "THRUST"]  # l10n: ok (the arcs of a blow, ids)
 const SPARRING_WEAPONS: Array[String] = ["blade", "polearm", "blunt"]
 
 var world_seed: int = 4242
@@ -456,7 +456,7 @@ func build_stations(world: ValleyWorld, build_visuals: bool = true) -> Array[Dic
 	if world == null:
 		return []
 
-	for spec: Dictionary in STATION_SPECS:
+	for spec: Dictionary in ScreenWords.said(STATION_SPECS):
 		var vox: Vector3i = spec["voxel"] as Vector3i
 		var g_info := ValleyGround.grounded_voxel(world, vox)
 		var grounded_vox: Vector3i = g_info["voxel"] as Vector3i
@@ -681,7 +681,7 @@ func _build_station_mesh(rec: Dictionary) -> Node3D:
 
 		var lbl := Label3D.new()
 		lbl.name = "ProximityBillboard"
-		InputPrompt.live(lbl, "%s\n[@interact] Approach" % String(rec["short_label"]))
+		InputPrompt.live(lbl, ScreenWords.raw("valley.activity_stations.approach", {"short_label": String(rec["short_label"])}))
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0042
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -789,7 +789,7 @@ func ensure_slot_initialized(slot_id: int) -> Dictionary:
 	var dummy_sid := _sparring_dummy_slot(sid)
 	if not combat_sim.has_slot(sid):
 		combat_sim.register_slot(sid, {
-			"display_name": "Wayfarer",
+			"display_name": ScreenWords.w("valley.activity_stations.wayfarer"),
 			"weapon_family": "blade",
 			"armour_material": "plate",
 			"shield_material": "plate",
@@ -799,7 +799,7 @@ func ensure_slot_initialized(slot_id: int) -> Dictionary:
 		})
 	if not combat_sim.has_slot(dummy_sid):
 		combat_sim.register_slot(dummy_sid, {
-			"display_name": "Captain's Pell Dummy",
+			"display_name": ScreenWords.w("valley.activity_stations.captains_pell_dummy"),
 			"weapon_family": "blade",
 			"armour_material": "plate",
 			"shield_material": "wood",
@@ -812,7 +812,7 @@ func ensure_slot_initialized(slot_id: int) -> Dictionary:
 	if campcraft_sim.get_slot_state(sid).is_empty():
 		campcraft_sim.register_slot(sid, {
 			"person_id": person_id,
-			"display_name": "Traveller",
+			"display_name": ScreenWords.w("valley.activity_stations.traveller"),
 			"biome": "temperate",
 			"weather": "clear",
 			"tinder_moisture_milli": 120,
@@ -844,7 +844,7 @@ func ensure_slot_initialized(slot_id: int) -> Dictionary:
 	if stealth_sim.get_slot_state(sid).is_empty():
 		stealth_sim.register_slot(sid, {
 			"person_id": person_id,
-			"display_name": "Apprentice",
+			"display_name": ScreenWords.w("valley.activity_stations.apprentice"),
 			"pick_tier": "spring_steel",
 			"spring_steel_count": 10,
 			"iron_pick_count": 8,
@@ -856,7 +856,7 @@ func ensure_slot_initialized(slot_id: int) -> Dictionary:
 		})
 	var lid := _lock_id_for_slot(sid)
 	if stealth_sim.get_lock_state(lid).is_empty():
-		stealth_sim.add_lock(lid, "treasury_wardlock", 1200, 0, "Guild Master")
+		stealth_sim.add_lock(lid, "treasury_wardlock", 1200, 0, ScreenWords.w("valley.activity_stations.guild_master"))
 	var tid := _trap_id_for_slot(sid)
 	if stealth_sim.get_trap_state(tid).is_empty():
 		stealth_sim.add_trap(tid, "tripwire_crossbow", 1400, 0)
@@ -865,12 +865,12 @@ func ensure_slot_initialized(slot_id: int) -> Dictionary:
 	var mount_id := 0
 	if not horsemanship_sim.has_slot(sid):
 		horsemanship_sim.register_slot(sid, person_id, {
-			"rider_name": "Wayfarer",
+			"rider_name": ScreenWords.w("valley.activity_stations.wayfarer"),
 			"silver_coins": 320,
 			"riding_skill_milli": 740,
 			"supplies": {"oat_bag": 8, "sweet_apples": 6, "warm_bran_mash": 4, "curry_comb_uses": 24},
 		})
-		var m_res := horsemanship_sim.acquire_mount(sid, "destrier_warhorse", "Ironclad Destrier", {
+		var m_res := horsemanship_sim.acquire_mount(sid, "destrier_warhorse", ScreenWords.w("valley.activity_stations.ironclad_destrier"), {
 			"shoe_type": "iron_shoes",
 			"barding_tier": "mail_barding",
 		})
@@ -948,7 +948,7 @@ func perform_station_action(station_id: String, action_id: String, slot_id: int 
 	var notice_line := ""
 
 	if _session != null and act_id in NOT_IN_A_JOURNEY:
-		return {"ok": false, "error": "not_offered", "reason_text": "The farrier shoes the horses of the coach road, and has none of yours in hand."}
+		return {"ok": false, "error": "not_offered", "reason_text": ScreenWords.w("valley.activity_stations.the_farrier_shoes_the_horses_of")}
 
 	var hush := _session != null and _sound_bank != null and is_instance_valid(_sound_bank)
 	if hush:
@@ -1054,13 +1054,13 @@ func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			var sparks := int(vfx.get("spark_count", 14))
 			slot_rec["last_sparring_outcome"] = outcome
 			slot_rec["last_sparring_sparks"] = sparks
-			var detail := "You met the blow %s and turned it cleanly. The post is open for an answer." % _arc_words(arc)
+			var detail := ScreenWords.w("valley.activity_stations.you_met_the_blow_and_turned_it", {"arc_words": _arc_words(arc)})
 			return {
 				"ok": bool(clash.get("ok", false)) and outcome == "PERFECT_PARRY",
 				"audio_cue": "combat_parry",
-				"badge": "Clean parry",
+				"badge": ScreenWords.w("valley.activity_stations.clean_parry"),
 				"detail": detail,
-				"notice_line": "At the pell you turned a blow %s cleanly. Strike back while it is open." % _arc_words(arc),
+				"notice_line": ScreenWords.w("valley.activity_stations.at_the_pell_you_turned_a_blow", {"arc_words": _arc_words(arc)}),
 				"sim_result": clash,
 			}
 
@@ -1072,22 +1072,22 @@ func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 					break
 				combat_sim.step_slot(sid, 2)
 			combat_sim.lower_guard(dummy_sid)
-			var t_res := combat_sim.begin_telegraph(sid, "THRUST", {"is_crit": true})
+			var t_res := combat_sim.begin_telegraph(sid, "THRUST", {"is_crit": true})  # l10n: ok (the arc of a blow, an id)
 			if not bool(t_res.get("ok", false)):
 				_calm_combat_pair(sid, dummy_sid)
-				combat_sim.begin_telegraph(sid, "THRUST", {"is_crit": true})
+				combat_sim.begin_telegraph(sid, "THRUST", {"is_crit": true})  # l10n: ok (the arc of a blow, an id)
 			var clash := combat_sim.resolve_clash(sid, dummy_sid, {"auto_advance_to_active": true})
 			var outcome := String(clash.get("outcome", "RIPOSTE_STRIKE"))
 			var sparks := int((clash.get("vfx", {}) as Dictionary).get("spark_count", 10))
 			slot_rec["last_sparring_outcome"] = outcome
 			slot_rec["last_sparring_sparks"] = sparks
-			var detail := "Your thrust went into the opening and rocked the post."
+			var detail := ScreenWords.w("valley.activity_stations.your_thrust_went_into_the")
 			return {
 				"ok": bool(clash.get("ok", false)),
 				"audio_cue": "clang_metal",
-				"badge": "An answer",
+				"badge": ScreenWords.w("valley.activity_stations.an_answer"),
 				"detail": detail,
-				"notice_line": "At the pell your answer landed: %s." % _said(outcome),
+				"notice_line": ScreenWords.w("valley.activity_stations.at_the_pell_your_answer_landed", {"said": _said(outcome)}),
 				"sim_result": clash,
 			}
 
@@ -1107,13 +1107,13 @@ func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			var sparks := int((clash.get("vfx", {}) as Dictionary).get("spark_count", 8))
 			slot_rec["last_sparring_outcome"] = outcome
 			slot_rec["last_sparring_sparks"] = sparks
-			var detail := "You worked the post with the %s, %s: %s." % [_said(wfam), _arc_words(arc), _said(outcome)]
+			var detail := ScreenWords.w("valley.activity_stations.you_worked_the_post_with_the", {"said": _said(wfam), "arc_words": _arc_words(arc), "said2": _said(outcome)})
 			return {
 				"ok": bool(clash.get("ok", false)),
 				"audio_cue": "clang_metal",
-				"badge": "%s drill" % wfam.capitalize(),
+				"badge": ScreenWords.w("valley.activity_stations.drill", {"wfam": wfam.capitalize()}),
 				"detail": detail,
-				"notice_line": "You drilled with the %s at the pell, %s: %s." % [_said(wfam), _arc_words(arc), _said(outcome)],
+				"notice_line": ScreenWords.w("valley.activity_stations.you_drilled_with_the_at_the", {"said": _said(wfam), "arc_words": _arc_words(arc), "said2": _said(outcome)}),
 				"sim_result": {"clash": clash, "hud_descriptor": hud_desc, "weapon_family": wfam},
 			}
 		_:
@@ -1128,7 +1128,7 @@ func _exec_rank_verb(sid: int, slot_rec: Dictionary, st_id: String, act_id: Stri
 		return {"ok": false, "error": "no_session"}
 	var res := rv.perform(act_id, sid)
 	if not bool(res.get("ok", false)):
-		(slot_rec["last_badge_by_station"] as Dictionary)[st_id] = "Not now"
+		(slot_rec["last_badge_by_station"] as Dictionary)[st_id] = ScreenWords.w("valley.activity_stations.not_now")
 		(slot_rec["last_summary_by_station"] as Dictionary)[st_id] = String(res.get("reason_text", res.get("error", "")))
 		if _modal_open and _active_station_id == st_id and _active_slot_id == sid:
 			_refresh_modal()
@@ -1152,15 +1152,13 @@ func _exec_hearth_action(sid: int, _slot_rec: Dictionary, act_id: String, _opts:
 			var th: Dictionary = res.get("thermal", campcraft_sim.compute_thermal_balance(sid)) as Dictionary
 			var temp_c := float(int(th.get("net_camp_temp_milli_c", 0))) / 1000.0
 			var hrs := float(int(res.get("fire_hours_left_milli", 0))) / 1000.0
-			var detail := "Seasoned oak burns low and clean. The camp is %s (%s), with fuel for %s." % [
-				_warmth_word(temp_c), _exposure_word(String(th.get("exposure_status", "cozy"))), VoiceWords.count(roundi(hrs), "hour"),
-			]
+			var detail := ScreenWords.w("valley.activity_stations.seasoned_oak_burns_low_and", {"warmth_word": _warmth_word(temp_c), "exposure_status": _exposure_word(String(th.get("exposure_status", "cozy"))), "count": VoiceWords.count(roundi(hrs), "hour")})
 			return {
 				"ok": true,
 				"audio_cue": cue,
-				"badge": "Fire stoked",
+				"badge": ScreenWords.w("valley.activity_stations.fire_stoked"),
 				"detail": detail,
-				"notice_line": "You stoked the travellers' fire with seasoned oak. The camp is %s, with fuel for %s." % [_warmth_word(temp_c), VoiceWords.count(roundi(hrs), "hour")],
+				"notice_line": ScreenWords.w("valley.activity_stations.you_stoked_the_travellers_fire", {"warmth_word": _warmth_word(temp_c), "count": VoiceWords.count(roundi(hrs), "hour")}),
 				"sim_result": res,
 			}
 
@@ -1178,15 +1176,13 @@ func _exec_hearth_action(sid: int, _slot_rec: Dictionary, act_id: String, _opts:
 			var buffs: Dictionary = eat_res.get("buffs", {}) as Dictionary
 			var w_c := float(int(buffs.get("warmth_milli_c", 0))) / 1000.0
 			var qual := String(meal.get("quality", "hearty")).to_lower()
-			var detail := "A %s venison pottage: it warms you%s, and puts heart and wind back in you." % [
-				qual, " through" if w_c >= 2.0 else "",
-			]
+			var detail := ScreenWords.w("valley.activity_stations.a_venison_pottage_it_warms_you", {"qual": qual, "w_c": " through" if w_c >= 2.0 else ""})
 			return {
 				"ok": true,
 				"audio_cue": "fire_hearth",
-				"badge": "%s pottage" % qual.capitalize(),
+				"badge": ScreenWords.w("valley.activity_stations.pottage", {"qual": qual.capitalize()}),
 				"detail": detail,
-				"notice_line": "You cooked a %s venison pottage at the travellers' fire and ate it hot. You feel warmer and less weary." % qual,
+				"notice_line": ScreenWords.w("valley.activity_stations.you_cooked_a_venison_pottage_at", {"qual": qual}),
 				"sim_result": {"cook": cook_res, "eat": eat_res},
 			}
 
@@ -1196,15 +1192,13 @@ func _exec_hearth_action(sid: int, _slot_rec: Dictionary, act_id: String, _opts:
 				return h_res
 			var dur_pct := int(h_res.get("durability_after_milli", 0)) / 1000
 			var sharp_m := int(h_res.get("sharpness_after_milli", 1000))
-			var detail := "You honed your blade on the oiled whetstone. It is %s, with %s edge." % [
-				_soundness_word(dur_pct), "a keen" if sharp_m >= 1000 else "a fair",
-			]
+			var detail := ScreenWords.w("valley.activity_stations.you_honed_your_blade_on_the", {"soundness_word": _soundness_word(dur_pct), "sharp_m": "a keen" if sharp_m >= 1000 else "a fair"})
 			return {
 				"ok": true,
 				"audio_cue": "fire_hearth",
-				"badge": "Blade honed",
+				"badge": ScreenWords.w("valley.activity_stations.blade_honed"),
 				"detail": detail,
-				"notice_line": "You honed your blade at the travellers' fire. It is %s." % _soundness_word(dur_pct),
+				"notice_line": ScreenWords.w("valley.activity_stations.you_honed_your_blade_at_the", {"soundness_word": _soundness_word(dur_pct)}),
 				"sim_result": h_res,
 			}
 		_:
@@ -1219,7 +1213,7 @@ func _exec_strongbox_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			var lk := stealth_sim.get_lock_state(lid)
 			if lk.is_empty() or bool(lk.get("unlocked", false)):
 				slot_rec["lock_cycle"] = int(slot_rec["lock_cycle"]) + 1
-				stealth_sim.add_lock(lid, "treasury_wardlock", 1200, 0, "Guild Practice #%d" % int(slot_rec["lock_cycle"]))
+				stealth_sim.add_lock(lid, "treasury_wardlock", 1200, 0, ScreenWords.w("valley.activity_stations.guild_practice", {"lock_cycle": int(slot_rec["lock_cycle"])}))
 				lk = stealth_sim.get_lock_state(lid)
 			var pins: Array = lk.get("pins", []) as Array
 			var pidx := clampi(int(lk.get("active_pin_index", 0)), 0, maxi(0, pins.size() - 1))
@@ -1234,14 +1228,14 @@ func _exec_strongbox_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			var pcnt := int(res.get("pin_count", pins.size()))
 			var cue := "ui_coin_clink"
 			var opened := outcome == "UNLOCKED"
-			var detail := "The last pin lifts and the lid comes up. There is nothing inside; the guild will lock it again for the next pair of hands." if opened \
-				else "The pin clicks and stays up. %d of %d are set." % [pset, pcnt]
+			var detail := ScreenWords.w("valley.activity_stations.the_last_pin_lifts_and_the_lid") if opened \
+				else ScreenWords.w("valley.activity_stations.the_pin_clicks_and_stays_up_of", {"pset": pset, "pcnt": pcnt})
 			return {
 				"ok": true,
 				"audio_cue": cue,
-				"badge": "It opens" if opened else "A pin set",
+				"badge": ScreenWords.w("valley.activity_stations.it_opens") if opened else ScreenWords.w("valley.activity_stations.a_pin_set"),
 				"detail": detail,
-				"notice_line": "You opened the guild's practice lock." if opened else "You set a pin of the practice lock (%d of %d)." % [pset, pcnt],
+				"notice_line": ScreenWords.w("valley.activity_stations.you_opened_the_guilds_practice") if opened else ScreenWords.w("valley.activity_stations.you_set_a_pin_of_the_practice", {"pset": pset, "pcnt": pcnt}),
 				"sim_result": res,
 			}
 
@@ -1249,7 +1243,7 @@ func _exec_strongbox_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			var lk := stealth_sim.get_lock_state(lid)
 			if lk.is_empty() or bool(lk.get("unlocked", false)):
 				slot_rec["lock_cycle"] = int(slot_rec["lock_cycle"]) + 1
-				stealth_sim.add_lock(lid, "treasury_wardlock", 1200, 0, "Guild Practice #%d" % int(slot_rec["lock_cycle"]))
+				stealth_sim.add_lock(lid, "treasury_wardlock", 1200, 0, ScreenWords.w("valley.activity_stations.guild_practice", {"lock_cycle": int(slot_rec["lock_cycle"])}))
 				lk = stealth_sim.get_lock_state(lid)
 			var pins: Array = lk.get("pins", []) as Array
 			var pidx := clampi(int(lk.get("active_pin_index", 0)), 0, maxi(0, pins.size() - 1))
@@ -1262,9 +1256,9 @@ func _exec_strongbox_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 				return res
 			var outcome := String(res.get("outcome", "FALSE_SET"))
 			var felt := {
-				"FALSE_SET": ["A false pin", "The pin gives a little and stops. It is a false set: ease the turn and try it again."],
-				"PICK_SNAP": ["The pick breaks", "You leaned on it too hard, and the pick broke. The guild leaves a tin of them beside the box."],
-			}.get(outcome, ["It binds", "The pin binds and will not lift. The pick bends: this is not the place."]) as Array
+				"FALSE_SET": [ScreenWords.w("valley.activity_stations.a_false_pin"), ScreenWords.w("valley.activity_stations.the_pin_gives_a_little_and")],
+				"PICK_SNAP": [ScreenWords.w("valley.activity_stations.the_pick_breaks"), ScreenWords.w("valley.activity_stations.you_leaned_on_it_too_hard_and")],
+			}.get(outcome, [ScreenWords.w("valley.activity_stations.it_binds"), ScreenWords.w("valley.activity_stations.the_pin_binds_and_will_not_lift")]) as Array
 			return {
 				"ok": true,
 				"audio_cue": "door_locked",
@@ -1290,9 +1284,9 @@ func _exec_strongbox_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			return {
 				"ok": bool(last_step.get("ok", false)) and String(last_step.get("outcome", "")) == "DISARMED_SALVAGED",
 				"audio_cue": "ui_coin_clink",
-				"badge": "Trap disarmed",
-				"detail": "You found the wire, eased the latch and slipped the string. It is hung back on its nail: the trap is the guild's, for the next to learn on.",
-				"notice_line": "You disarmed the guild's practice trap.",
+				"badge": ScreenWords.w("valley.activity_stations.trap_disarmed"),
+				"detail": ScreenWords.w("valley.activity_stations.you_found_the_wire_eased_the"),
+				"notice_line": ScreenWords.w("valley.activity_stations.you_disarmed_the_guilds"),
 				"sim_result": {"detect": det, "disarm": last_step},
 			}
 		_:
@@ -1324,9 +1318,9 @@ func _exec_stables_action(sid: int, slot_rec: Dictionary, act_id: String, _opts:
 			return {
 				"ok": true,
 				"audio_cue": "step_dirt_1",
-				"badge": "Groomed",
-				"detail": "An hour's work with brush and comb. The warhorse %s, and its coat shines." % tier,
-				"notice_line": "You groomed the warhorse, an hour's work. It %s." % tier,
+				"badge": ScreenWords.w("valley.activity_stations.groomed"),
+				"detail": ScreenWords.w("valley.activity_stations.an_hours_work_with_brush_and", {"tier": tier}),
+				"notice_line": ScreenWords.w("valley.activity_stations.you_groomed_the_warhorse_an", {"tier": tier}),
 				"sim_result": res,
 			}
 
@@ -1337,9 +1331,9 @@ func _exec_stables_action(sid: int, slot_rec: Dictionary, act_id: String, _opts:
 			return {
 				"ok": true,
 				"audio_cue": "clang_metal",
-				"badge": "Winter shoes fitted",
-				"detail": "Studded iron, hot from the forge, for snow and mud.",
-				"notice_line": "The farrier fitted winter shoes to the warhorse.",
+				"badge": ScreenWords.w("valley.activity_stations.winter_shoes_fitted"),
+				"detail": ScreenWords.w("valley.activity_stations.studded_iron_hot_from_the_forge"),
+				"notice_line": ScreenWords.w("valley.activity_stations.the_farrier_fitted_winter_shoes"),
 				"sim_result": res,
 			}
 
@@ -1351,9 +1345,9 @@ func _exec_stables_action(sid: int, slot_rec: Dictionary, act_id: String, _opts:
 			return {
 				"ok": true,
 				"audio_cue": "step_dirt_1",
-				"badge": "At the ring",
-				"detail": "Lance down, full gallop. You %s." % ("struck it square, and the post shook to its foot" if hard else "caught it with the edge of the point"),
-				"notice_line": "You rode the warhorse at the ring, lance down.",
+				"badge": ScreenWords.w("valley.activity_stations.at_the_ring"),
+				"detail": ScreenWords.w("valley.activity_stations.lance_down_full_gallop_you", {"hard": (ScreenWords.w("valley.activity_stations.struck_it_square_and_the_post") if hard else ScreenWords.w("valley.activity_stations.caught_it_with_the_edge_of_the"))}),
+				"notice_line": ScreenWords.w("valley.activity_stations.you_rode_the_warhorse_at_the"),
 				"sim_result": res,
 			}
 		_:
@@ -1376,13 +1370,13 @@ func _exec_war_council_action(sid: int, slot_rec: Dictionary, act_id: String, op
 			if not bool(res.get("ok", false)):
 				return res
 			var form := _said(target_form)
-			var detail := "Your band draws up as a %s. %s" % [form, _formation_words(int(res.get("frontal_defence_milli", 1000)), int(res.get("charge_shock_milli", 1000)))]
+			var detail := ScreenWords.w("valley.activity_stations.your_band_draws_up_as_a", {"form": form, "charge_shock_milli": _formation_words(int(res.get("frontal_defence_milli", 1000)), int(res.get("charge_shock_milli", 1000)))})
 			return {
 				"ok": true,
 				"audio_cue": "ui_notice_chime",
 				"badge": form.capitalize(),
 				"detail": detail,
-				"notice_line": "Your band draws up as a %s." % form,
+				"notice_line": ScreenWords.w("valley.activity_stations.your_band_draws_up_as_a_2", {"form": form}),
 				"sim_result": res,
 			}
 
@@ -1394,9 +1388,9 @@ func _exec_war_council_action(sid: int, slot_rec: Dictionary, act_id: String, op
 			return {
 				"ok": true,
 				"audio_cue": "ui_notice_chime",
-				"badge": "The horn sounded",
-				"detail": "Heads come up at the horn. Your band is %s." % m_state,
-				"notice_line": "You sounded the rally horn. Your band is %s." % m_state,
+				"badge": ScreenWords.w("valley.activity_stations.the_horn_sounded"),
+				"detail": ScreenWords.w("valley.activity_stations.heads_come_up_at_the_horn_your", {"m_state": m_state}),
+				"notice_line": ScreenWords.w("valley.activity_stations.you_sounded_the_rally_horn_your", {"m_state": m_state}),
 				"sim_result": res,
 			}
 
@@ -1404,18 +1398,18 @@ func _exec_war_council_action(sid: int, slot_rec: Dictionary, act_id: String, op
 			var res := retinue_sim.trigger_campfire_banter(sid)
 			if not bool(res.get("ok", false)):
 				return res
-			var topic := String(res.get("topic", "Campfire Council"))
+			var topic := String(res.get("topic", ScreenWords.w("valley.activity_stations.campfire_council")))
 			var lines: Array = res.get("lines", []) as Array
 			var quote := ""
 			if not lines.is_empty() and lines[0] is Dictionary:
 				var l0: Dictionary = lines[0] as Dictionary
-				quote = "%s: \"%s\"" % [String(l0.get("speaker", "Retinue")), String(l0.get("text", ""))]
+				quote = "%s: \"%s\"" % [String(l0.get("speaker", ScreenWords.w("valley.activity_stations.retinue"))), String(l0.get("text", ""))]
 			return {
 				"ok": true,
 				"audio_cue": "ui_notice_chime",
-				"badge": "By the fire",
-				"detail": quote if quote != "" else "They talk late.",
-				"notice_line": "You sat with your companions a while.",
+				"badge": ScreenWords.w("valley.activity_stations.by_the_fire"),
+				"detail": quote if quote != "" else ScreenWords.w("valley.activity_stations.they_talk_late"),
+				"notice_line": ScreenWords.w("valley.activity_stations.you_sat_with_your_companions_a"),
 				"sim_result": res,
 			}
 		_:
@@ -1440,11 +1434,11 @@ func _realm_tiles(slot_id: int) -> Array[Dictionary]:
 	var held: Array[String] = []
 	for d_v: Variant in desk.decrees_in_force(slot_id):
 		var d: Dictionary = d_v
-		held.append("%s (%s left)" % [_said(String(d.get("kind_token", ""))), VoiceWords.count(int(d.get("days_left", 0)), "day")])
+		held.append(ScreenWords.w("valley.activity_stations.left", {"kind_token": _said(String(d.get("kind_token", ""))), "days_left": VoiceWords.count(int(d.get("days_left", 0)), "day")}))
 	var dec := ", ".join(held) if not held.is_empty() else "none"
 	return [
-		{"k": "The treasury", "v": "%s, taxes at %.0f in the hundred" % [VoiceWords.money(int(float(rs.get("treasury", 0.0)))), float(rs.get("tax_rate", 0.0)) * 100.0]},
-		{"k": "The realm", "v": "%d under arms · %s · decrees in force: %s" % [int(rs.get("army_troops", 0)), VoiceWords.count(int(rs.get("wars", 0)), "war"), dec]},
+		{"k": ScreenWords.w("valley.activity_stations.the_treasury"), "v": ScreenWords.w("valley.activity_stations.taxes_at_in_the_hundred", {"treasury": VoiceWords.money(int(float(rs.get("treasury", 0.0)))), "tax_rate": "%.0f" % [float(rs.get("tax_rate", 0.0)) * 100.0]})},
+		{"k": ScreenWords.w("valley.activity_stations.the_realm"), "v": ScreenWords.w("valley.activity_stations.under_arms_decrees_in_force", {"army_troops": int(rs.get("army_troops", 0)), "wars": VoiceWords.count(int(rs.get("wars", 0)), "war"), "dec": dec})},
 	]
 
 
@@ -1461,7 +1455,7 @@ func _exec_plot(sid: int, slot_rec: Dictionary, option_id: String, opts: Diction
 		return {"ok": false, "error": "no_chronicle"}
 	var res := desk.issue(sid, option_id, opts)
 	if not bool(res.get("ok", false)):
-		(slot_rec["last_badge_by_station"] as Dictionary)["war_council_table"] = "Not now"
+		(slot_rec["last_badge_by_station"] as Dictionary)["war_council_table"] = ScreenWords.w("valley.activity_stations.not_now")
 		(slot_rec["last_summary_by_station"] as Dictionary)["war_council_table"] = String(res.get("reason_text", res.get("reason", "")))
 		return {"ok": false, "error": String(res.get("reason", "refused")), "reason_text": String(res.get("reason_text", ""))}
 	var st: Dictionary = res.get("state", {}) as Dictionary
@@ -1471,7 +1465,7 @@ func _exec_plot(sid: int, slot_rec: Dictionary, option_id: String, opts: Diction
 	return {
 		"ok": true,
 		"audio_cue": "ui_notice_chime",
-		"badge": "PLOT",
+		"badge": ScreenWords.w("valley.activity_stations.plot"),
 		"detail": line,
 		"notice_line": line,
 		"sim_result": res,
@@ -1484,20 +1478,19 @@ func _exec_decree(sid: int, slot_rec: Dictionary, directive_id: String, opts: Di
 		return {"ok": false, "error": "no_chronicle"}
 	var res := desk.issue(sid, directive_id, opts)
 	if not bool(res.get("ok", false)):
-		(slot_rec["last_badge_by_station"] as Dictionary)["war_council_table"] = "Not now"
+		(slot_rec["last_badge_by_station"] as Dictionary)["war_council_table"] = ScreenWords.w("valley.activity_stations.not_now")
 		(slot_rec["last_summary_by_station"] as Dictionary)["war_council_table"] = String(res.get("reason_text", res.get("reason", "")))
 		return {"ok": false, "error": String(res.get("reason", "refused")), "reason_text": String(res.get("reason_text", ""))}
 	slot_rec["decree_mode"] = false
 	slot_rec["plot_mode"] = false
 	var realm: Dictionary = res.get("realm", {}) as Dictionary
-	var detail := "%s The treasury holds %s, taxes stand at %.0f in the hundred, and %d are under arms." % [_full_stop(String(res.get("text", ""))), VoiceWords.money(int(float(realm.get("treasury", 0.0)))),
-		float(realm.get("tax_rate", 0.0)) * 100.0, int(realm.get("army_troops", 0))]
+	var detail := ScreenWords.w("valley.activity_stations.the_treasury_holds_taxes_stand", {"text": _full_stop(String(res.get("text", ""))), "treasury": VoiceWords.money(int(float(realm.get("treasury", 0.0)))), "tax_rate": "%.0f" % [float(realm.get("tax_rate", 0.0)) * 100.0], "army_troops": int(realm.get("army_troops", 0))})
 	return {
 		"ok": true,
 		"audio_cue": "ui_notice_chime",
-		"badge": "DECREE",
+		"badge": ScreenWords.w("valley.activity_stations.decree"),
 		"detail": detail,
-		"notice_line": "Decree: %s" % String(res.get("text", "")),
+		"notice_line": ScreenWords.w("valley.activity_stations.decree_2", {"text": String(res.get("text", ""))}),
 		"sim_result": res,
 	}
 
@@ -1524,8 +1517,8 @@ func _exec_trailhead_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 				"ok": true,
 				"audio_cue": "step_grass",
 				"badge": who.capitalize(),
-				"detail": "%s: %s, %s. They went %s." % [sign_word.left(1).to_upper() + sign_word.substr(1), who, _fresh_word(int(insp.get("freshness_milli", 0))), way],
-				"notice_line": "You read the tracks at the trailhead: %s, gone %s." % [who, way],
+				"detail": ScreenWords.w("valley.activity_stations.they_went", {"sign_word": sign_word.left(1).to_upper() + sign_word.substr(1), "who": who, "freshness_milli": _fresh_word(int(insp.get("freshness_milli", 0))), "way": way}),
+				"notice_line": ScreenWords.w("valley.activity_stations.you_read_the_tracks_at_the", {"who": who, "way": way}),
 				"sim_result": insp,
 			}
 
@@ -1537,15 +1530,13 @@ func _exec_trailhead_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			var dn_mm := int(dn.get("detection_distance_mm", 0))
 			slot_rec["last_scent_upwind_mm"] = up_mm
 			slot_rec["last_scent_downwind_mm"] = dn_mm
-			var detail := "The wind is out of the %s. Into it, a stag would have your scent at %s; with it, a wolf at %s." % [
-				compass_word(w_deg), paces_words(up_mm), paces_words(dn_mm),
-			]
+			var detail := ScreenWords.w("valley.activity_stations.the_wind_is_out_of_the_into_it", {"compass_word": compass_word(w_deg), "paces_words": paces_words(up_mm), "paces_words2": paces_words(dn_mm)})
 			return {
 				"ok": true,
 				"audio_cue": "step_grass",
-				"badge": "The wind",
+				"badge": ScreenWords.w("valley.activity_stations.the_wind"),
 				"detail": detail,
-				"notice_line": "The wind is out of the %s. Go into it, and the game will not smell you." % compass_word(w_deg),
+				"notice_line": ScreenWords.w("valley.activity_stations.the_wind_is_out_of_the_go_into", {"compass_word": compass_word(w_deg)}),
 				"sim_result": {"upwind": up, "downwind": dn},
 			}
 
@@ -1567,9 +1558,9 @@ func _exec_trailhead_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			return {
 				"ok": true,
 				"audio_cue": "step_grass",
-				"badge": "The woods counted",
-				"detail": "%s of game and %s, by the tallies on the post. %d travellers in a hundred meet trouble on the road." % [VoiceWords.count(herb, "head", "head"), VoiceWords.count(pred, "wolf", "wolves"), raid_pct],
-				"notice_line": "You counted the woods: %s of game, %s." % [VoiceWords.count(herb, "head", "head"), VoiceWords.count(pred, "wolf", "wolves")],
+				"badge": ScreenWords.w("valley.activity_stations.the_woods_counted"),
+				"detail": ScreenWords.w("valley.activity_stations.of_game_and_by_the_tallies_on", {"count": VoiceWords.count(herb, "head", "head"), "count2": VoiceWords.count(pred, "wolf", "wolves"), "raid_pct": raid_pct}),
+				"notice_line": ScreenWords.w("valley.activity_stations.you_counted_the_woods_of_game", {"count": VoiceWords.count(herb, "head", "head"), "count2": VoiceWords.count(pred, "wolf", "wolves")}),
 				"sim_result": {"biome_state": bstate, "ambush": ambush, "survey": survey},
 			}
 		_:
@@ -1785,10 +1776,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var sts: Dictionary = ps.get("stats", {}) as Dictionary
 			var cur_arc := SPARRING_ARCS[int(slot_rec["sparring_arc_idx"]) % SPARRING_ARCS.size()]
 			return [
-				{"k": "Your tally", "v": "%s · %s · %s" % [VoiceWords.count(int(sts.get("perfect_parries", 0)), "clean parry", "clean parries"), VoiceWords.count(int(sts.get("ripostes_landed", 0)), "answer"), VoiceWords.count(int(sts.get("hits_landed", 0)), "hit")]},
-				{"k": "Next drill", "v": "%s, %s" % [String(ps.get("weapon_family", "blade")).capitalize(), _arc_words(cur_arc)]},
-				{"k": "Your breath", "v": _breath_word(int(ps.get("stamina_milli", 0)) / 1000)},
-				{"k": "Last clash", "v": ("%s · %s" % [_said(String(slot_rec.get("last_sparring_outcome", ""))), VoiceWords.count(act_cnt, "drill")]) if act_cnt > 0 else ""},
+				{"k": ScreenWords.w("valley.activity_stations.your_tally"), "v": "%s · %s · %s" % [VoiceWords.count(int(sts.get("perfect_parries", 0)), ScreenWords.w("valley.activity_stations.clean_parry_2"), ScreenWords.w("valley.activity_stations.clean_parries")), VoiceWords.count(int(sts.get("ripostes_landed", 0)), "answer"), VoiceWords.count(int(sts.get("hits_landed", 0)), "hit")]},
+				{"k": ScreenWords.w("valley.activity_stations.next_drill"), "v": "%s, %s" % [String(ps.get("weapon_family", "blade")).capitalize(), _arc_words(cur_arc)]},
+				{"k": ScreenWords.w("valley.activity_stations.your_breath"), "v": _breath_word(int(ps.get("stamina_milli", 0)) / 1000)},
+				{"k": ScreenWords.w("valley.activity_stations.last_clash"), "v": ("%s · %s" % [_said(String(slot_rec.get("last_sparring_outcome", ""))), VoiceWords.count(act_cnt, "drill")]) if act_cnt > 0 else ""},
 			]
 
 		"travellers_hearth":
@@ -1797,12 +1788,12 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var buffs: Dictionary = st.get("buffs", {}) as Dictionary
 			var gear: Dictionary = st.get("gear", {}) as Dictionary
 			var stats: Dictionary = st.get("stats", {}) as Dictionary
-			var fire_txt := "burning, fuel for %s" % VoiceWords.count(roundi(float(int(st.get("fire_hours_left_milli", 0))) / 1000.0), "hour") if bool(st.get("fire_lit", false)) else "out"
+			var fire_txt := ScreenWords.w("valley.activity_stations.burning_fuel_for", {"fire_hours_left_mill": VoiceWords.count(roundi(float(int(st.get("fire_hours_left_milli", 0))) / 1000.0), "hour")}) if bool(st.get("fire_lit", false)) else "out"
 			return [
-				{"k": "The fire", "v": "%s; the camp is %s (%s)" % [fire_txt, _warmth_word(float(int(th.get("net_camp_temp_milli_c", 0))) / 1000.0), _exposure_word(String(th.get("exposure_status", "chilly")))]},
-				{"k": "The pot gives", "v": "warmth, wind and heart" if int(buffs.get("stamina_buff_milli", 0)) > 0 or int(buffs.get("warmth_milli_c", 0)) > 0 else "nothing yet: cook a pottage"},
-				{"k": "Your blade", "v": "%s, with %s edge" % [_soundness_word(int(gear.get("blade_durability_milli", 0)) / 1000), "a keen" if int(gear.get("blade_sharpness_milli", 1000)) >= 1000 else "a fair"]},
-				{"k": "So far", "v": "%s · %s · %s" % [VoiceWords.count(int(stats.get("meals_cooked", 0)), "meal"), VoiceWords.count(int(stats.get("fires_lit", 0)), "fire"), VoiceWords.count(int(stats.get("gear_actions", 0)), "blade honed", "blades honed")]},
+				{"k": ScreenWords.w("valley.activity_stations.the_fire"), "v": ScreenWords.w("valley.activity_stations.the_camp_is", {"fire_txt": fire_txt, "net_camp_temp_milli_": _warmth_word(float(int(th.get("net_camp_temp_milli_c", 0))) / 1000.0), "exposure_status": _exposure_word(String(th.get("exposure_status", "chilly")))})},
+				{"k": ScreenWords.w("valley.activity_stations.the_pot_gives"), "v": ScreenWords.w("valley.activity_stations.warmth_wind_and_heart") if int(buffs.get("stamina_buff_milli", 0)) > 0 or int(buffs.get("warmth_milli_c", 0)) > 0 else ScreenWords.w("valley.activity_stations.nothing_yet_cook_a_pottage")},
+				{"k": ScreenWords.w("valley.activity_stations.your_blade"), "v": ScreenWords.w("valley.activity_stations.with_edge", {"blade_durability_mil": _soundness_word(int(gear.get("blade_durability_milli", 0)) / 1000), "blade_sharpness_mill": "a keen" if int(gear.get("blade_sharpness_milli", 1000)) >= 1000 else "a fair"})},
+				{"k": ScreenWords.w("valley.activity_stations.so_far"), "v": "%s · %s · %s" % [VoiceWords.count(int(stats.get("meals_cooked", 0)), "meal"), VoiceWords.count(int(stats.get("fires_lit", 0)), "fire"), VoiceWords.count(int(stats.get("gear_actions", 0)), ScreenWords.w("valley.activity_stations.blade_honed_2"), ScreenWords.w("valley.activity_stations.blades_honed"))]},
 			]
 
 		"guild_strongbox":
@@ -1811,9 +1802,9 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var lk := stealth_sim.get_lock_state(_lock_id_for_slot(slot_id))
 			var tr := stealth_sim.get_trap_state(_trap_id_for_slot(slot_id))
 			return [
-				{"k": "The lock", "v": "open" if bool(lk.get("unlocked", false)) else "%d of %s set" % [int(lk.get("active_pin_index", 0)), VoiceWords.count(int(lk.get("pin_count", 5)), "pin")]},
-				{"k": "Your pick", "v": "%s · %s felt" % [_soundness_word(int(sd.get("pick_durability_milli", 0)) * 100 / maxi(1, int(sd.get("pick_max_durability_milli", 3000)))), VoiceWords.count(int(sts.get("false_sets", 0)), "false pin")]},
-				{"k": "The trap", "v": "%s · disarmed %s" % ["set" if String(tr.get("state", "armed")) == "armed" else "sprung", VoiceWords.count(int(sts.get("traps_disarmed", 0)), "time")]},
+				{"k": ScreenWords.w("valley.activity_stations.the_lock"), "v": "open" if bool(lk.get("unlocked", false)) else ScreenWords.w("valley.activity_stations.of_set", {"active_pin_index": int(lk.get("active_pin_index", 0)), "pin_count": VoiceWords.count(int(lk.get("pin_count", 5)), "pin")})},
+				{"k": ScreenWords.w("valley.activity_stations.your_pick"), "v": ScreenWords.w("valley.activity_stations.felt", {"pick_max_durability_": _soundness_word(int(sd.get("pick_durability_milli", 0)) * 100 / maxi(1, int(sd.get("pick_max_durability_milli", 3000)))), "false_sets": VoiceWords.count(int(sts.get("false_sets", 0)), ScreenWords.w("valley.activity_stations.false_pin"))})},
+				{"k": ScreenWords.w("valley.activity_stations.the_trap"), "v": ScreenWords.w("valley.activity_stations.disarmed", {"state": "set" if String(tr.get("state", "armed")) == "armed" else "sprung", "traps_disarmed": VoiceWords.count(int(sts.get("traps_disarmed", 0)), "time")})},
 			]
 
 		"royal_stables":
@@ -1822,9 +1813,9 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var m := horsemanship_sim.get_mount_state(slot_id, mid)
 			var sts: Dictionary = ss.get("stats", {}) as Dictionary
 			return [
-				{"k": "The warhorse", "v": "It %s" % _bond_word(String(m.get("bond_tier", "steadied")))},
-				{"k": "Its breath", "v": _breath_word((int(m.get("stamina_milli", 0)) * 100) / maxi(1, int(m.get("stamina_max_milli", 1100))))},
-				{"k": "At the ring", "v": "%s" % VoiceWords.count(int(sts.get("charges_executed", 0)), "ride")},
+				{"k": ScreenWords.w("valley.activity_stations.the_warhorse"), "v": ScreenWords.w("valley.activity_stations.it", {"bond_tier": _bond_word(String(m.get("bond_tier", "steadied")))})},
+				{"k": ScreenWords.w("valley.activity_stations.its_breath"), "v": _breath_word((int(m.get("stamina_milli", 0)) * 100) / maxi(1, int(m.get("stamina_max_milli", 1100))))},
+				{"k": ScreenWords.w("valley.activity_stations.at_the_ring"), "v": "%s" % VoiceWords.count(int(sts.get("charges_executed", 0)), "ride")},
 			]
 
 		"war_council_table":
@@ -1835,10 +1826,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			for pk: Variant in pairs.keys():
 				banter_tot += int((pairs[pk] as Dictionary).get("banter_count", 0))
 			var tiles: Array[Dictionary] = [
-				{"k": "Formation", "v": "%s, %d sworn" % [_said(String(tac.get("short_code", "SHIELD_WALL"))), int(tac.get("active_companions", 6))]},
-				{"k": "Their heart", "v": _said(String(rs.get("morale_state", "steady")))},
-				{"k": "It gives", "v": _formation_words(int(tac.get("frontal_defence_milli", 1000)), int(tac.get("charge_shock_milli", 1000)))},
-				{"k": "At the table", "v": "%s; the banner is %s" % [VoiceWords.count(banter_tot, "talk"), "near" if bool(rs.get("war_banner_near", true)) else "far"]},
+				{"k": ScreenWords.w("valley.activity_stations.formation"), "v": ScreenWords.w("valley.activity_stations.sworn", {"short_code": _said(String(tac.get("short_code", "SHIELD_WALL"))), "active_companions": int(tac.get("active_companions", 6))})},
+				{"k": ScreenWords.w("valley.activity_stations.their_heart"), "v": _said(String(rs.get("morale_state", "steady")))},
+				{"k": ScreenWords.w("valley.activity_stations.it_gives"), "v": _formation_words(int(tac.get("frontal_defence_milli", 1000)), int(tac.get("charge_shock_milli", 1000)))},
+				{"k": ScreenWords.w("valley.activity_stations.at_the_table"), "v": ScreenWords.w("valley.activity_stations.the_banner_is", {"count": VoiceWords.count(banter_tot, "talk"), "war_banner_near": "near" if bool(rs.get("war_banner_near", true)) else "far"})},
 			]
 			if band_size(slot_id) == 0:                # a stranger has nobody to order: only what the realm shows anyone
 				tiles.clear()
@@ -1853,15 +1844,15 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 		_: # hunters_trailhead
 			var trails := wildlife_sim.get_slot_spoor_trails(slot_id)
 			var bstate := wildlife_sim.get_biome_state("temperate_woodland")
-			var lead_spoor := "stag and wolf"
+			var lead_spoor := ScreenWords.w("valley.activity_stations.stag_and_wolf")
 			if not trails.is_empty():
 				var last_t: Dictionary = trails[trails.size() - 1] as Dictionary
-				lead_spoor = "%s, %s" % [String(last_t.get("species_name", "Red Deer")).to_lower(), _fresh_word(int(last_t.get("freshness_milli", 0)))]
+				lead_spoor = "%s, %s" % [String(last_t.get("species_name", ScreenWords.w("valley.activity_stations.red_deer"))).to_lower(), _fresh_word(int(last_t.get("freshness_milli", 0)))]
 			return [
-				{"k": "Tracks", "v": "%s; the freshest %s" % [VoiceWords.count(trails.size(), "trail"), lead_spoor]},
-				{"k": "The wind", "v": "out of the %s" % compass_word(wildlife_sim.wind_dir_deg)},
-				{"k": "The woods", "v": "%s of game · %s" % [VoiceWords.count(int(bstate.get("herbivore_pop", 0)) / 1000, "head", "head"), VoiceWords.count(int(bstate.get("predator_pop", 0)) / 1000, "wolf", "wolves")]},
-				{"k": "The road", "v": "%d in a hundred meet trouble" % (int(bstate.get("road_raid_pressure", 0)) / 1000)},
+				{"k": ScreenWords.w("valley.activity_stations.tracks"), "v": ScreenWords.w("valley.activity_stations.the_freshest", {"count": VoiceWords.count(trails.size(), "trail"), "lead_spoor": lead_spoor})},
+				{"k": ScreenWords.w("valley.activity_stations.the_wind"), "v": ScreenWords.w("valley.activity_stations.out_of_the", {"compass_word": compass_word(wildlife_sim.wind_dir_deg)})},
+				{"k": ScreenWords.w("valley.activity_stations.the_woods"), "v": ScreenWords.w("valley.activity_stations.of_game", {"herbivore_pop": VoiceWords.count(int(bstate.get("herbivore_pop", 0)) / 1000, "head", "head"), "predator_pop": VoiceWords.count(int(bstate.get("predator_pop", 0)) / 1000, "wolf", "wolves")})},
+				{"k": ScreenWords.w("valley.activity_stations.the_road"), "v": ScreenWords.w("valley.activity_stations.in_a_hundred_meet_trouble", {"road_raid_pressure": int((int(bstate.get("road_raid_pressure", 0)) / 1000))})},
 			]
 
 
@@ -1923,17 +1914,17 @@ func _refresh_modal() -> void:
 		choices.append_array(pages[page])
 		for pg: String in ["claimant", "court", "blow"]:
 			if pg != page and not (pages[pg] as Array).is_empty():
-				choices.append({"id": PLOTS_PAGE + pg, "text": pdesk.text("plot.page." + pg), "hint": pdesk.text("plot.page.%s.hint" % pg), "enabled": true})
+				choices.append({"id": PLOTS_PAGE + pg, "text": pdesk.text("plot.page." + pg), "hint": pdesk.text("plot.page.%s.hint" % [pg]), "enabled": true})
 		choices.append({"id": PLOTS_BACK, "text": pdesk.text("plot.page.back"), "hint": "", "enabled": true})
 	elif desk != null and bool(slot_rec.get("decree_mode", false)):
-		facts = facts.filter(func(f: Dictionary) -> bool: return String(f["k"]).to_lower() in ["the treasury", "the realm"])
+		facts = facts.filter(func(f: Dictionary) -> bool: return String(f["k"]).to_lower() in [ScreenWords.w("valley.activity_stations.the_treasury_2"), ScreenWords.w("valley.activity_stations.the_realm_2")])
 		for o: Dictionary in desk.options(_active_slot_id):
 			var on := bool(o["enabled"])
 			if not on and String(o["id"]).contains("war") and String(o["reason_text"]).contains("Only the ruler"):
 				continue            # nobody but the ruler is shown the wars they might begin
 			choices.append({"id": DECREE_PREFIX + String(o["id"]), "text": String(o["label"]),
 				"hint": String(o["hint"]) if on else String(o["reason_text"]), "enabled": on})
-		choices.append({"id": DECREES_BACK, "text": "Back to the band", "hint": "", "enabled": true})
+		choices.append({"id": DECREES_BACK, "text": ScreenWords.w("valley.activity_stations.back_to_the_band"), "hint": "", "enabled": true})
 		# The court refuses every decree for one reason: it is said once, and there is nothing to press but the way back.
 		var why := {}
 		for c: Dictionary in choices:
@@ -1958,7 +1949,7 @@ func _refresh_modal() -> void:
 				a_hint = _groom_bound().refusal_line(_active_slot_id, "groom")
 			choices.append({"id": a_id, "text": _choice_words(String(ad.get("label", ""))), "hint": a_hint, "enabled": a_on})
 		if desk != null:
-			choices.append({"id": DECREES_OPEN, "text": "Realm decrees", "hint": "Taxes, peace and war, the levy, the walls", "enabled": true})
+			choices.append({"id": DECREES_OPEN, "text": ScreenWords.w("valley.activity_stations.realm_decrees"), "hint": ScreenWords.w("valley.activity_stations.taxes_peace_and_war_the_levy"), "enabled": true})
 			choices.append({"id": WAR_STANDS, "text": ValleyWarCampaign.words("stands.choice"), "hint": ValleyWarCampaign.words("stands.choice_hint"), "enabled": true})
 		if pdesk != null:
 			var ruler := pdesk.is_ruler(_active_slot_id)
@@ -1979,8 +1970,8 @@ func _refresh_modal() -> void:
 	var place := _session.settlement_name() if _session != null else ""
 	_presenter.present({
 		"title": String(spec["title"]),
-		"subtitle": ("%s, the village green" % place) if place != "" else String(spec["sim_label"]),
-		"body": (refusal if refusal != "" else "Your word goes out under the seal. Each decree holds for its season at its price; several may hold together, one of each kind.") if desk != null and bool(slot_rec.get("decree_mode", false)) else (String(spec["motto"]) if not leads_nobody else ScreenWords.w("screen.council_table.nobody")),
+		"subtitle": (ScreenWords.w("valley.activity_stations.the_village_green", {"place": place})) if place != "" else String(spec["sim_label"]),
+		"body": (refusal if refusal != "" else ScreenWords.w("valley.activity_stations.your_word_goes_out_under_the")) if desk != null and bool(slot_rec.get("decree_mode", false)) else (String(spec["motto"]) if not leads_nobody else ScreenWords.w("screen.council_table.nobody")),
 		"facts": facts,
 		"notice": notice,
 		"choices": choices,
@@ -2001,7 +1992,7 @@ static func _choice_words(text: String) -> String:
 static func _card_value(text: String) -> String:
 	var re := RegEx.create_from_string("\\s*\\[[a-z0-9_]+\\]")
 	var t := re.sub(text, "", true).strip_edges()
-	return t.replace("Stam ", "Stamina ")
+	return t.replace(ScreenWords.w("valley.activity_stations.stam"), ScreenWords.w("valley.activity_stations.stamina"))
 
 
 ## "PERFECT PARRIES / RIPOSTES" -> "Perfect parries / ripostes": the card sets its labels in small capitals itself.
@@ -2168,10 +2159,10 @@ static func _soundness_word(pct: int) -> String:
 	if pct >= 90:
 		return "sound"
 	if pct >= 60:
-		return "a little worn"
+		return ScreenWords.w("valley.activity_stations.a_little_worn")
 	if pct >= 30:
 		return "worn"
-	return "badly worn"
+	return ScreenWords.w("valley.activity_stations.badly_worn")
 
 
 ## Breath left (percent) in words.
@@ -2179,14 +2170,14 @@ static func _breath_word(pct: int) -> String:
 	if pct >= 80:
 		return "fresh"
 	if pct >= 50:
-		return "breathing hard"
+		return ScreenWords.w("valley.activity_stations.breathing_hard")
 	if pct >= 20:
 		return "winded"
 	return "spent"
 
 
 static func _arc_words(arc: String) -> String:
-	return String({"HIGH": "from above", "LEFT": "from the left", "RIGHT": "from the right", "THRUST": "with the point"}.get(arc, _said(arc)))
+	return String({"HIGH": ScreenWords.w("valley.activity_stations.from_above"), "LEFT": ScreenWords.w("valley.activity_stations.from_the_left"), "RIGHT": ScreenWords.w("valley.activity_stations.from_the_right"), "THRUST": ScreenWords.w("valley.activity_stations.with_the_point")}.get(arc, _said(arc)))
 
 
 ## The quarter a bearing in degrees points to: 65 -> "north-east".
@@ -2201,25 +2192,25 @@ static func paces_words(mm: int) -> String:
 
 static func _fresh_word(milli: int) -> String:
 	if milli >= 900:
-		return "gone by within the hour"
+		return ScreenWords.w("valley.activity_stations.gone_by_within_the_hour")
 	if milli >= 600:
-		return "gone by this morning"
-	return "a day old or more"
+		return ScreenWords.w("valley.activity_stations.gone_by_this_morning")
+	return ScreenWords.w("valley.activity_stations.a_day_old_or_more")
 
 
 ## How a horse takes to the one who tends it (HorsemanshipStablesSim's bond tiers).
 static func _bond_word(tier: String) -> String:
-	return String({"skittish": "shies from your hand", "broken": "stands for you", "steadied": "is easy with you",
-		"battle_trained": "trusts you", "bonded_steed": "comes at your voice"}.get(tier, "stands for you"))
+	return String({"skittish": ScreenWords.w("valley.activity_stations.shies_from_your_hand"), "broken": ScreenWords.w("valley.activity_stations.stands_for_you"), "steadied": ScreenWords.w("valley.activity_stations.is_easy_with_you"),
+		"battle_trained": ScreenWords.w("valley.activity_stations.trusts_you"), "bonded_steed": ScreenWords.w("valley.activity_stations.comes_at_your_voice")}.get(tier, ScreenWords.w("valley.activity_stations.stands_for_you")))
 
 
 ## What a formation is good for, from its guard and charge (1000 = as men stand anyhow).
 static func _formation_words(guard: int, charge: int) -> String:
 	if guard > charge:
-		return "It holds better than it strikes."
+		return ScreenWords.w("valley.activity_stations.it_holds_better_than_it_strikes")
 	if charge > guard:
-		return "It strikes better than it holds."
-	return "It holds as well as it strikes."
+		return ScreenWords.w("valley.activity_stations.it_strikes_better_than_it_holds")
+	return ScreenWords.w("valley.activity_stations.it_holds_as_well_as_it_strikes")
 
 
 static func _full_stop(text: String) -> String:

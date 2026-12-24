@@ -755,7 +755,7 @@ func _gate_fall(e: Dictionary) -> void:
 		await physics_frame
 		low = minf(low, hp())
 	var outcome := StringName(String(woke.get("outcome", "")))
-	var wake_words := String(_Defeat.WAKE_TEXT.get(outcome, "?"))
+	var wake_words := UiPanelModel.shared_strings().tr_key(String(_Defeat.WAKE_TEXT.get(outcome, "?")))
 	var lead := "The toll-takers beat you down on "
 	var told: Array = []
 	for i in range(n_toasts, toasts.size()):
@@ -780,6 +780,6 @@ func _gate_fall(e: Dictionary) -> void:
 
 func _is_wake_text(t: String) -> bool:
 	for k: Variant in _Defeat.WAKE_TEXT.keys():
-		if t.contains(String(_Defeat.WAKE_TEXT[k])):
+		if t.contains(UiPanelModel.shared_strings().tr_key(String(_Defeat.WAKE_TEXT[k]))):
 			return true
 	return false

@@ -68,3 +68,9 @@ def test_allow_list_needs_reason_and_must_shrink(tmp_path):
     _summary, findings = _audit(root)
     got = sorted((f["rule"], f["subject"]) for f in findings)
     assert got == [("K002", "a.lit"), ("K002", "gone.key"), ("K002", "nomatch."), ("K002", "r.noreason")], got
+
+
+def test_planted_key_asked_for_and_missing(tmp_path):
+    root = _tree(tmp_path, ["a.lit"], 'x.text = ScreenWords.w("a.lit")\ny.text = ScreenWords.w("a.mispelt", {"n": 1})\n')
+    _summary, findings = _audit(root)
+    assert [(f["rule"], f["subject"]) for f in findings] == [("K003", "a.mispelt")]

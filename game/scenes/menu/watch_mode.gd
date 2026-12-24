@@ -1,6 +1,7 @@
 class_name M6WatchMode
 extends RefCounted
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PlayerWordsT := preload("res://ui/kit/player_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 ## Integrated M6 Live Watch Mode Engine, Map Modes (Political/Terrain/Provinces), Event Cards with
@@ -11,9 +12,9 @@ const MAP_MODE_POLITICAL := 0
 const MAP_MODE_TERRAIN := 1
 const MAP_MODE_PROVINCES := 2
 const MAP_MODE_LABELS := {
-	0: "Political",
-	1: "Terrain",
-	2: "Provinces",
+	0: "new_game.political",
+	1: "new_game.terrain",
+	2: "new_game.provinces",
 }
 const MAX_STEP_YEARS := 500
 const MAX_STEP_DAYS := 180000
@@ -50,10 +51,10 @@ static func _is_live_chronicle(obj: Object) -> bool:
 
 func start_world(preset_id: String, seed: int, overrides_sets := {}, custom_schema_path := "", custom_preset_path := "") -> Dictionary:
 	if not ClassDB.class_exists("Chronicle"):
-		_last_error = "Chronicle GDExtension class not registered"
+		_last_error = ScreenWords.w("new_game.chronicle_gdextension_class_not")
 		return {"ok": false, "error": _last_error}
 	if seed < 0:
-		_last_error = "seed must be non-negative"
+		_last_error = ScreenWords.w("new_game.seed_must_be_non_negative")
 		return {"ok": false, "error": _last_error}
 	if custom_preset_path.is_empty() and not _is_valid_preset_id(preset_id):
 		_last_error = "invalid preset_id '%s'" % preset_id
@@ -62,10 +63,10 @@ func start_world(preset_id: String, seed: int, overrides_sets := {}, custom_sche
 	var sp := custom_schema_path if not custom_schema_path.is_empty() else DataRoot.schema_path()
 	var pp := custom_preset_path if not custom_preset_path.is_empty() else DataRoot.preset_path(preset_id)
 	if not FileAccess.file_exists(sp):
-		_last_error = "schema file not found: %s" % sp
+		_last_error = ScreenWords.w("new_game.schema_file_not_found", {"sp": sp})
 		return {"ok": false, "error": _last_error}
 	if not FileAccess.file_exists(pp):
-		_last_error = "preset file not found: %s" % pp
+		_last_error = ScreenWords.w("new_game.preset_file_not_found", {"pp": pp})
 		return {"ok": false, "error": _last_error}
 
 	var inst: Object = ClassDB.instantiate("Chronicle")
@@ -114,7 +115,7 @@ func set_map_mode(mode: int) -> Dictionary:
 	if mode != MAP_MODE_POLITICAL and mode != MAP_MODE_TERRAIN and mode != MAP_MODE_PROVINCES:
 		return {"ok": false, "error": "invalid map mode %d (expected 0=Political, 1=Terrain, 2=Provinces)" % mode}
 	map_mode = mode
-	return {"ok": true, "error": "", "mode": map_mode, "label": String(MAP_MODE_LABELS[map_mode])}
+	return {"ok": true, "error": "", "mode": map_mode, "label": ScreenWords.w(MAP_MODE_LABELS[map_mode])}
 
 
 func set_paused(p: bool) -> void:
@@ -158,7 +159,7 @@ func render_map_snapshot(override_mode := -1) -> Dictionary:
 		"ok": true,
 		"error": "",
 		"mode": use_mode,
-		"label": String(MAP_MODE_LABELS[use_mode]),
+		"label": ScreenWords.w(MAP_MODE_LABELS[use_mode]),
 		"width": img.get_width(),
 		"height": img.get_height(),
 		"image": img,
@@ -470,7 +471,7 @@ static func simulate_preset_story(preset_id: String, seed := 1, years := 40, cus
 
 	var alive_realms: Array[Dictionary] = []
 	var realm_names: Array[String] = []
-	var largest_realm_name := "None"
+	var largest_realm_name := ScreenWords.w("new_game.none")
 	var largest_realm_st := 0
 	for r in realms:
 		var rd: Dictionary = r
@@ -533,20 +534,7 @@ static func simulate_preset_story(preset_id: String, seed := 1, years := 40, cus
 	if pdata is Dictionary:
 		preset_label = String((pdata as Dictionary).get("label", preset_label))
 
-	var arc := "%s: %d->%d realms (%s holds %d%%), %d towns (avg pop %d), %d war/battle, %d mutiny/plot, %d fire, %d famine/plague, %d trade/growth" % [
-		preset_label,
-		realms_initial,
-		alive_realms.size(),
-		largest_realm_name,
-		int(round(largest_share * 100.0)),
-		settlements.size(),
-		int(round(avg_pop)),
-		int(cats["war_battle"]),
-		int(cats["mutiny_plot"]),
-		int(cats["fire_disaster"]),
-		int(cats["famine_plague"]),
-		int(cats["trade_growth"]),
-	]
+	var arc := ScreenWords.w("new_game.realms_holds_towns_avg_pop_war", {"preset_label": preset_label, "realms_initial": realms_initial, "alive_realms": alive_realms.size(), "largest_realm_name": largest_realm_name, "round": int(round(largest_share * 100.0)), "settlements": settlements.size(), "round2": int(round(avg_pop)), "war_battle": int(cats["war_battle"]), "mutiny_plot": int(cats["mutiny_plot"]), "fire_disaster": int(cats["fire_disaster"]), "famine_plague": int(cats["famine_plague"]), "trade_growth": int(cats["trade_growth"])})
 
 	return {
 		"ok": true,
@@ -672,7 +660,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	var hdr_row := HBoxContainer.new()
 	hdr_row.add_theme_constant_override(&"separation", 8)
 	top_vb.add_child(hdr_row)
-	var year_lbl := _make_label("Year 0", 18, Color("#ece4d4"))
+	var year_lbl := _make_label(ScreenWords.w("new_game.year_0"), 18, Color("#ece4d4"))
 	hdr_row.add_child(year_lbl)
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -681,7 +669,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	var mode_btns := {}
 	for m: int in [0, 1, 2]:
 		var mb := Button.new()
-		mb.text = String(MAP_MODE_LABELS[m])
+		mb.text = ScreenWords.w(MAP_MODE_LABELS[m])
 		mb.toggle_mode = true
 		mb.button_pressed = (m == map_mode)
 		mb.add_theme_font_size_override(&"font_size", 14)
@@ -696,12 +684,12 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	var ctrl_row := HBoxContainer.new()
 	ctrl_row.add_theme_constant_override(&"separation", 6)
 	top_vb.add_child(ctrl_row)
-	var pass_lbl := _make_label("Let time pass", 14, Color("#d4b47a"))
+	var pass_lbl := _make_label(ScreenWords.w("new_game.let_time_pass"), 14, Color("#d4b47a"))
 	pass_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ctrl_row.add_child(pass_lbl)
 
 	var pause_btn := Button.new()
-	pause_btn.text = "Time: Stopped" if paused else "Time: Running"
+	pause_btn.text = ScreenWords.w("new_game.time_stopped") if paused else ScreenWords.w("new_game.time_running")
 	pause_btn.toggle_mode = true
 	pause_btn.button_pressed = not paused
 	pause_btn.add_theme_font_size_override(&"font_size", 14)
@@ -710,8 +698,8 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	var step_btns := {}
 	for yr_step: int in [1, 5, 10]:
 		var sb := Button.new()
-		sb.text = "+%d year%s" % [yr_step, "" if yr_step == 1 else "s"]
-		sb.tooltip_text = "Let %s pass." % VoiceWords.count(yr_step, "year")
+		sb.text = ScreenWords.w("new_game.year", {"yr_step": yr_step, "yr_step2": "" if yr_step == 1 else "s"})
+		sb.tooltip_text = ScreenWords.w("new_game.let_pass", {"voicewords": VoiceWords.count(yr_step, "year")})
 		sb.add_theme_font_size_override(&"font_size", 14)
 		ctrl_row.add_child(sb)
 		step_btns[yr_step] = sb
@@ -719,7 +707,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	var jump_btn: Button = null
 	if on_jump_in is Callable and (on_jump_in as Callable).is_valid():
 		jump_btn = Button.new()
-		jump_btn.text = "Begin Here"
+		jump_btn.text = ScreenWords.w("new_game.begin_here")
 		jump_btn.theme_type_variation = &"PrimaryButton"
 		jump_btn.pressed.connect(func() -> void:
 			(on_jump_in as Callable).call()
@@ -766,7 +754,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	var legend_vb := VBoxContainer.new()
 	legend_vb.add_theme_constant_override(&"separation", 3)
 	legend_panel.add_child(legend_vb)
-	legend_vb.add_child(_make_label("Realms", 11, Color("#d4b47a")))
+	legend_vb.add_child(_make_label(ScreenWords.w("new_game.realms"), 11, Color("#d4b47a")))
 	var legend_list := VBoxContainer.new()
 	legend_list.add_theme_constant_override(&"separation", 2)
 	legend_vb.add_child(legend_list)
@@ -780,7 +768,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	cards_outer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cards_outer.add_theme_constant_override(&"separation", 6)
 	cards_panel.add_child(cards_outer)
-	cards_outer.add_child(_make_label("What has happened, and why", 11, Color("#d4b47a")))
+	cards_outer.add_child(_make_label(ScreenWords.w("new_game.what_has_happened_and_why"), 11, Color("#d4b47a")))
 	var cards_scroll := ScrollContainer.new()
 	cards_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cards_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -853,13 +841,8 @@ func refresh_watch_ui(handle: Dictionary) -> void:
 		(mode_btns[m] as Button).button_pressed = (int(m) == map_mode)
 
 	var summ: Dictionary = ch.get_summary()
-	(handle["year_label"] as Label).text = "The realm in year %d" % int(ch.get_year())
-	(handle["summary_label"] as Label).text = "%s souls · %d realms · %d settlements · %d things have happened" % [
-		MenuFormat.format_int_commas(int(summ.get("population", 0))),
-		int(summ.get("realms", 0)),
-		int(summ.get("settlements", 0)),
-		int(summ.get("events", 0)),
-	]
+	(handle["year_label"] as Label).text = ScreenWords.w("new_game.the_realm_in_year", {"ch": int(ch.get_year())})
+	(handle["summary_label"] as Label).text = ScreenWords.w("new_game.souls_realms_settlements_things", {"population": MenuFormat.format_int_commas(int(summ.get("population", 0))), "realms": int(summ.get("realms", 0)), "settlements": int(summ.get("settlements", 0)), "events": int(summ.get("events", 0))})
 
 	var realms: Array = ch.get_realms()
 	var realm_color := {}
@@ -883,11 +866,7 @@ func refresh_watch_ui(handle: Dictionary) -> void:
 		sw.color = Color(rd["color"])
 		sw.custom_minimum_size = Vector2(11, 11)
 		row.add_child(sw)
-		var txt := "%s: %d towns, %s souls" % [
-			MenuFormat.capitalize_first(String(rd["name"])),
-			int(rd["settlements"]),
-			MenuFormat.format_int_commas(int(rd["population"])),
-		]
+		var txt := ScreenWords.w("new_game.towns_souls", {"name": MenuFormat.capitalize_first(String(rd["name"])), "settlements": int(rd["settlements"]), "population": MenuFormat.format_int_commas(int(rd["population"]))})
 		var leg := _make_label(txt, 14, Color("#ece4d4"))
 		leg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		leg.clip_text = true
@@ -939,7 +918,7 @@ func _build_event_card_widget(card: Dictionary) -> PanelContainer:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override(&"separation", 6)
 	vb.add_child(top)
-	top.add_child(_make_pill(String(card.get("tag_label", "Event")).capitalize(), accent.darkened(0.50), Color("#fff5e6")))
+	top.add_child(_make_pill(String(card.get("tag_label", ScreenWords.w("new_game.event"))).capitalize(), accent.darkened(0.50), Color("#fff5e6")))
 	top.add_child(_make_label(PlayerWordsT.dated(String(card.get("date", ""))), 11, Color("#c7bca7")))
 	var place_s := String(card.get("place_name", ""))
 	var biome_s := String(card.get("biome", "")).replace("_", " ").capitalize()
@@ -953,7 +932,7 @@ func _build_event_card_widget(card: Dictionary) -> PanelContainer:
 	if why_lines.size() >= 2:
 		vb.add_child(_make_label(_because(String(why_prose[1] if why_prose.size() >= 2 else why_lines[1])), 11, Color("#a9d0b4"), true))
 	elif why_lines.size() == 1:
-		vb.add_child(_make_label("Nothing before it brought this on.", 11, Color("#b5aa98"), true))
+		vb.add_child(_make_label(ScreenWords.w("new_game.nothing_before_it_brought_this"), 11, Color("#b5aa98"), true))
 
 	return pnl
 
@@ -973,13 +952,13 @@ static func _plain_history(s: String) -> String:
 static func _because(line: String) -> String:
 	var parts := line.split(" — ", false, 1)
 	var body := String(parts[parts.size() - 1]).strip_edges()
-	for art: String in ["The ", "A ", "An "]:
+	for art: String in [ScreenWords.w("new_game.the"), "A ", ScreenWords.w("new_game.an")]:
 		if body.begins_with(art):
 			body = art.to_lower() + body.substr(art.length())       # names keep their capitals
 			break
 	if not body.ends_with("."):
 		body += "."
-	return ("Because in %s, %s" % [PlayerWordsT.dated(String(parts[0]).strip_edges()), body]) if parts.size() > 1 else "Because " + body
+	return (ScreenWords.w("new_game.because_in", {"playerwordst": PlayerWordsT.dated(String(parts[0]).strip_edges()), "body": body})) if parts.size() > 1 else ScreenWords.w("new_game.because") + body
 
 
 static func _build_comparison_strip(comparison: Dictionary) -> PanelContainer:
@@ -991,12 +970,12 @@ static func _build_comparison_strip(comparison: Dictionary) -> PanelContainer:
 	var hdr := HBoxContainer.new()
 	hdr.add_theme_constant_override(&"separation", 8)
 	vb.add_child(hdr)
-	hdr.add_child(_make_label("How the stories compare (seed %d, %s)" % [int(comparison["seed"]), VoiceWords.count(int(comparison["years"]), "year")], 12, Color("#d4b47a")))
+	hdr.add_child(_make_label(ScreenWords.w("new_game.how_the_stories_compare_seed", {"seed": int(comparison["seed"]), "years": VoiceWords.count(int(comparison["years"]), "year")}), 12, Color("#d4b47a")))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(sp)
 	var ok_all := bool(comparison.get("all_distinct", false))
-	hdr.add_child(_make_pill("3 DISTINCT STORIES" if ok_all else "OVERLAP DETECTED", Color("#26593a") if ok_all else Color("#872424"), Color("#f2fff6")))
+	hdr.add_child(_make_pill(ScreenWords.w("new_game.n_3_distinct_stories") if ok_all else ScreenWords.w("new_game.overlap_detected"), Color("#26593a") if ok_all else Color("#872424"), Color("#f2fff6")))
 
 	var row := HBoxContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1027,14 +1006,9 @@ static func _build_comparison_strip(comparison: Dictionary) -> PanelContainer:
 		cvb.add_theme_constant_override(&"separation", 1)
 		chb.add_child(cvb)
 		cvb.add_child(_make_label("%s  [%s]" % [String(wd["preset_label"]), String(wd["state_hash"]).substr(0, 10)], 11, Color("#ece4d4")))
-		cvb.add_child(_make_label("Realms: %d->%d  |  Towns: %d  |  Pop: %s" % [
-			int(wd["realms_initial"]), int(wd["realms_final"]), int(wd["settlement_count"]), MenuFormat.format_int_commas(int(wd["total_population"]))
-		], 10, Color("#c7bca7")))
-		cvb.add_child(_make_label("War:%d  Mutiny/Plot:%d  Fire:%d  Famine:%d  Trade:%d" % [
-			int(ep.get("war_battle", 0)), int(ep.get("mutiny_plot", 0)), int(ep.get("fire_disaster", 0)),
-			int(ep.get("famine_plague", 0)), int(ep.get("trade_growth", 0)),
-		], 10, Color("#a9d0b4")))
-		cvb.add_child(_make_label("Lead: %s (%d%% share)" % [MenuFormat.capitalize_first(String(wd["largest_realm_name"])), int(round(float(wd["largest_realm_share"]) * 100.0))], 10, Color("#d4b47a")))
+		cvb.add_child(_make_label(ScreenWords.w("new_game.realms_towns_pop", {"realms_initial": int(wd["realms_initial"]), "realms_final": int(wd["realms_final"]), "settlement_count": int(wd["settlement_count"]), "total_population": MenuFormat.format_int_commas(int(wd["total_population"]))}), 10, Color("#c7bca7")))
+		cvb.add_child(_make_label(ScreenWords.w("new_game.war_mutiny_plot_fire_famine", {"war_battle": int(ep.get("war_battle", 0)), "mutiny_plot": int(ep.get("mutiny_plot", 0)), "fire_disaster": int(ep.get("fire_disaster", 0)), "famine_plague": int(ep.get("famine_plague", 0)), "trade_growth": int(ep.get("trade_growth", 0))}), 10, Color("#a9d0b4")))
+		cvb.add_child(_make_label(ScreenWords.w("new_game.lead_share", {"largest_realm_name": MenuFormat.capitalize_first(String(wd["largest_realm_name"])), "largest_realm_share": int(round(float(wd["largest_realm_share"]) * 100.0))}), 10, Color("#d4b47a")))
 
 	return pnl
 

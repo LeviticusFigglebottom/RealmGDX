@@ -27,6 +27,7 @@ signal quit_requested()
 
 const GRAPHICS_QUALITY_SCRIPT_PATH := "res://polish/graphics_quality.gd"
 const SETTINGS_WINDOW_PATH := "res://ui/settings_window.gd"
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
 const TitleBackdropT := preload("res://scenes/menu/title_backdrop.gd")
 const TownNameT := preload("res://scenes/valley/town_name.gd")
@@ -54,11 +55,11 @@ const SCREEN_CREATOR := "creator"
 ## window on its World Rules and History tabs.
 const WIZARD_STEPS: Array[String] = ["theme", "preset", "customise", "watch", "spawn"]
 const WIZARD_LABELS: Dictionary = {
-	"theme": "Your Realm",
-	"preset": "Your Realm",
-	"customise": "World Rules",
-	"watch": "History",
-	"spawn": "Where You Begin",
+	"theme": "menu.your_realm",
+	"preset": "menu.your_realm",
+	"customise": "menu.world_rules",
+	"watch": "menu.history",
+	"spawn": "menu.where_you_begin",
 }
 const STEP_REALM := 1
 const STEP_RULES := 2
@@ -73,9 +74,9 @@ const SETTINGS_TAB_ALIASES: Dictionary = {
 	"save": "gameplay",
 }
 
-const GRAPHICS_QUALITY_OPTIONS: Array[String] = ["Low", "Medium", "High", "Ultra"]
-const SHADOW_QUALITY_OPTIONS: Array[String] = ["Off", "Low", "Medium", "High"]
-const FOLIAGE_DENSITY_OPTIONS: Array[String] = ["Low", "Medium", "High", "Ultra"]
+const GRAPHICS_QUALITY_OPTIONS: Array[String] = ["Low", "Medium", "High", "Ultra"]  # l10n: ok (the values the settings file keeps)
+const SHADOW_QUALITY_OPTIONS: Array[String] = ["Off", "Low", "Medium", "High"]  # l10n: ok (the values the settings file keeps)
+const FOLIAGE_DENSITY_OPTIONS: Array[String] = ["Low", "Medium", "High", "Ultra"]  # l10n: ok (the values the settings file keeps)
 const FPS_CAP_VALUES: Array[int] = [0, 30, 60, 90, 120, 144]
 const FPS_CAP_LABELS: Array[String] = ["Uncapped", "30 FPS", "60 FPS", "90 FPS", "120 FPS", "144 FPS"]
 
@@ -91,7 +92,7 @@ const WINDOW_TOOLS := Vector2(640, 620)
 const WINDOW_SCRIM := 0.46
 
 ## The picture on each world card: biome words, banner colour, mood tag, settlement tier, burning.
-const PRESET_ART: Dictionary = {
+const PRESET_ART: Dictionary = {  # l10n: ok (names of the art, never shown)
 	"old_empire": ["temperate plain", "#c9a24a", "CROWN", 4, false],
 	"shattered_provinces": ["forest wood", "#a8402e", "WAR", 2, false],
 	"free_cities": ["river lake", "#3f78b0", "CHARTER", 4, false],
@@ -101,12 +102,12 @@ const PRESET_ART: Dictionary = {
 }
 ## One sentence per world card, said to a player (the preset files carry designer shorthand).
 const PRESET_SENTENCES: Dictionary = {
-	"old_empire": "One vast realm rules from sea to sea. Will it hold in your lifetime?",
-	"shattered_provinces": "A dozen feuding lords, shifting borders and work for any sword.",
-	"free_cities": "Rich trading cities, proud guilds and quiet intrigue behind every door.",
-	"frontier_colonies": "Young settlements cut from the wild, far from any crown.",
-	"daggerfall_classic": "A wide land thick with dungeons, errands and things to find.",
-	"dark_age": "Few hearths are left alight, and the dark between them is hungry.",
+	"old_empire": "menu.one_vast_realm_rules_from_sea",
+	"shattered_provinces": "menu.a_dozen_feuding_lords_shifting",
+	"free_cities": "menu.rich_trading_cities_proud",
+	"frontier_colonies": "menu.young_settlements_cut_from_the",
+	"daggerfall_classic": "menu.a_wide_land_thick_with_dungeons",
+	"dark_age": "menu.few_hearths_are_left_alight_and",
 }
 
 @export var player_slot: int = 0
@@ -141,7 +142,7 @@ var latest_valid_save: Dictionary = {}
 var save_notice := ""
 ## The launcher's word under Continue: the last journey asked for could not be opened ("" when it could).
 var load_notice := ""
-const SAVE_FELL_BACK := "Your last save was damaged. This is the one before it."
+const SAVE_FELL_BACK := "menu.your_last_save_was_damaged_this"
 var credits_text_loaded: String = ""
 var credits_source_path: String = ""
 
@@ -150,9 +151,9 @@ var settings_widget_registry: Dictionary = {}
 ## The four graphics choices ({options}); their widgets live in the shared settings window.
 var graphics_widget_registry: Dictionary = {}
 var graphics_settings: Dictionary = {
-	"quality": "High",
-	"shadow_quality": "High",
-	"foliage_density": "High",
+	"quality": "High",  # l10n: ok (a value the settings file keeps)
+	"shadow_quality": "High",  # l10n: ok (a value the settings file keeps)
+	"foliage_density": "High",  # l10n: ok (a value the settings file keeps)
 	"fps_cap": 60,
 }
 var schema_ui_handle: Dictionary = {}
@@ -545,13 +546,13 @@ func _on_l10n_locale_changed(slot_id: int, locale: String, rebound_count: int) -
 ## and tests read). English shows it as written; the pseudo locale shows the same strings pseudo-localised, so the
 ## stress pass measures the words the player will see.
 const CALM_TITLE_COPY: Dictionary = {
-	"wordmark": "REALM",
-	"subtitle": "A realm that remembers what happened in it.",
-	"continue": "Continue",
-	"new": "New Journey",
-	"load": "Load Journey",
-	"settings": "Settings",
-	"quit": "Quit",
+	"wordmark": "menu.realm",
+	"subtitle": "menu.a_realm_that_remembers_what",
+	"continue": "menu.continue",
+	"new": "menu.new_journey",
+	"load": "menu.load_journey",
+	"settings": "menu.settings",
+	"quit": "menu.quit_2",
 }
 
 
@@ -565,7 +566,7 @@ func _sync_calm_title_copy() -> void:
 		var c: Control = targets[k]
 		if c == null or not is_instance_valid(c):
 			continue
-		var text := String(CALM_TITLE_COPY[k])
+		var text := ScreenWords.w(CALM_TITLE_COPY[k])
 		if pseudo:
 			text = L10nRuntimeBridgeT.L10nT.generate_pseudo_string(text)
 		c.set(&"text", text)
@@ -575,7 +576,7 @@ func _refresh_locale_toggle_chrome() -> void:
 	if _locale_toggle_btn == null or not is_instance_valid(_locale_toggle_btn):
 		return
 	var is_pseudo := (get_active_locale() == L10nRuntimeBridgeT.PSEUDO_LOCALE)
-	_locale_toggle_btn.text = "PSEUDO +35%" if is_pseudo else "EN"
+	_locale_toggle_btn.text = ScreenWords.w("menu.pseudo_35") if is_pseudo else "EN"
 	_locale_toggle_btn.theme_type_variation = &"PrimaryButton" if is_pseudo else &""
 
 
@@ -670,7 +671,7 @@ func select_theme(theme_id: String) -> Dictionary:
 			b.set_pressed_no_signal(is_sel)
 			b.theme_type_variation = &"PrimaryButton" if is_sel else &""
 	if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl) and current_screen == SCREEN_NEW_GAME:
-		_wizard_status_lbl.text = "Setting: %s" % String(pack.get("name", norm.capitalize()))
+		_wizard_status_lbl.text = ScreenWords.w("menu.setting", {"name": String(pack.get("name", norm.capitalize()))})
 	theme_selected.emit(norm, pack)
 	var ui_skin_d: Dictionary = pack.get("ui_skin", {}) as Dictionary
 	return {
@@ -896,15 +897,15 @@ func _sync_wizard_chrome() -> void:
 		return
 	var origin := _on_origin_page()
 	var of_n := 3 if creator_enabled else 2
-	_new_game_view.call(&"set_title", "New Journey", ("Step 2 of %d · Where you begin" % of_n) if origin else ("Step 1 of %d · Your realm" % of_n))
+	_new_game_view.call(&"set_title", ScreenWords.w("menu.new_journey"), (ScreenWords.w("menu.step_2_of_where_you_begin", {"of_n": int(of_n)})) if origin else (ScreenWords.w("menu.step_1_of_your_realm", {"of_n": int(of_n)})))
 	if _wizard_advanced_toggle_btn != null and is_instance_valid(_wizard_advanced_toggle_btn):
 		_wizard_advanced_toggle_btn.visible = not origin
 	if _wizard_quick_begin_btn != null:
 		_wizard_quick_begin_btn.visible = not origin
 	if _wizard_back_btn != null:
-		_wizard_back_btn.text = "Back"
+		_wizard_back_btn.text = ScreenWords.w("menu.back")
 	if _wizard_next_btn != null:
-		_wizard_next_btn.text = ("Next: Who You Are" if creator_enabled and not _taking_over() else "Begin Journey") if origin else "Choose Where You Begin"
+		_wizard_next_btn.text = (ScreenWords.w("menu.next_who_you_are") if creator_enabled and not _taking_over() else ScreenWords.w("menu.begin_journey")) if origin else ScreenWords.w("menu.choose_where_you_begin")
 		_wizard_next_btn.theme_type_variation = &"PrimaryButton" if origin else &""
 		_wizard_next_btn.visible = origin or _setting_has("origin")
 
@@ -1204,7 +1205,7 @@ func trigger_load_save(save_path: String) -> Dictionary:
 	ensure_initialized()
 	var vr := SaveGame.validate_or_backup(save_path)
 	if not bool(vr.get("ok", false)):
-		return {"ok": false, "error": String(vr.get("error", "corrupt save")), "code": String(vr.get("code", ""))}
+		return {"ok": false, "error": String(vr.get("error", ScreenWords.w("menu.corrupt_save"))), "code": String(vr.get("code", ""))}
 	var env: Dictionary = vr.get("envelope", {})
 	var hdr: Dictionary = (env.get("header", {}) as Dictionary).duplicate(true)
 	load_world.emit(save_path, hdr)
@@ -1304,7 +1305,7 @@ func refresh_save_discovery() -> Array[Dictionary]:
 				and not String(e["code"]) in SaveGame.NOT_DAMAGE and String(e["path"]).get_base_dir() == String(latest_valid_save["path"]).get_base_dir() \
 				and FileAccess.get_modified_time(String(e["path"])) >= int(latest_valid_save["mtime"]))
 		if fell_back:
-			save_notice = SAVE_FELL_BACK
+			save_notice = ScreenWords.w(SAVE_FELL_BACK)
 	_discovery_stamp = _saves_stamp(candidates)
 
 	_refresh_title_continue_state()
@@ -1379,7 +1380,7 @@ func load_credits_markdown() -> String:
 	var path := resolve_credits_path()
 	credits_source_path = path
 	if path.is_empty():
-		credits_text_loaded = "# Credits\n\nCREDITS.md not found."
+		credits_text_loaded = ScreenWords.w("menu.credits_credits_md_not_found")
 		return credits_text_loaded
 	credits_text_loaded = FileAccess.get_file_as_string(path)
 	return credits_text_loaded
@@ -1392,31 +1393,31 @@ func _load_graphics_settings() -> void:
 	if prefs_store != null and prefs_store.has_pref("display.render_distance"):
 		var rd := int(prefs_store.get_pref(player_slot, "display.render_distance"))
 		if rd <= 128:
-			graphics_settings["quality"] = "Low"
-			graphics_settings["shadow_quality"] = "Low"
-			graphics_settings["foliage_density"] = "Low"
+			graphics_settings["quality"] = "Low"  # l10n: ok (a value the settings file keeps)
+			graphics_settings["shadow_quality"] = "Low"  # l10n: ok (a value the settings file keeps)
+			graphics_settings["foliage_density"] = "Low"  # l10n: ok (a value the settings file keeps)
 		elif rd <= 192:
-			graphics_settings["quality"] = "Medium"
-			graphics_settings["shadow_quality"] = "Medium"
-			graphics_settings["foliage_density"] = "Medium"
+			graphics_settings["quality"] = "Medium"  # l10n: ok (a value the settings file keeps)
+			graphics_settings["shadow_quality"] = "Medium"  # l10n: ok (a value the settings file keeps)
+			graphics_settings["foliage_density"] = "Medium"  # l10n: ok (a value the settings file keeps)
 		elif rd <= 320:
-			graphics_settings["quality"] = "High"
-			graphics_settings["shadow_quality"] = "High"
-			graphics_settings["foliage_density"] = "High"
+			graphics_settings["quality"] = "High"  # l10n: ok (a value the settings file keeps)
+			graphics_settings["shadow_quality"] = "High"  # l10n: ok (a value the settings file keeps)
+			graphics_settings["foliage_density"] = "High"  # l10n: ok (a value the settings file keeps)
 		else:
-			graphics_settings["quality"] = "Ultra"
-			graphics_settings["shadow_quality"] = "High"
-			graphics_settings["foliage_density"] = "Ultra"
+			graphics_settings["quality"] = "Ultra"  # l10n: ok (a value the settings file keeps)
+			graphics_settings["shadow_quality"] = "High"  # l10n: ok (a value the settings file keeps)
+			graphics_settings["foliage_density"] = "Ultra"  # l10n: ok (a value the settings file keeps)
 	var cur_fps := Engine.max_fps
 	if cur_fps in FPS_CAP_VALUES:
-		graphics_settings["fps_cap"] = cur_fps
+		graphics_settings["fps_cap"] = cur_fps  # l10n: ok (a value the settings file keeps)
 
 func _save_graphics_settings() -> void:
 	# Graphics preferences persist cleanly through canonical ClientPrefsStore (zero unmapped files).
 	pass
 
 func _apply_graphics_settings() -> void:
-	var fps_cap := int(graphics_settings.get("fps_cap", 60))
+	var fps_cap := int(graphics_settings.get("fps_cap", 60))  # l10n: ok (a value the settings file keeps)
 	if DisplayServer.get_name() != "headless":
 		Engine.max_fps = maxi(0, fps_cap)
 		if prefs_store != null and prefs_store.has_pref("display.vsync"):
@@ -1429,7 +1430,7 @@ func _apply_graphics_settings() -> void:
 		var gq_res: Variant = ResourceLoader.load(GRAPHICS_QUALITY_SCRIPT_PATH)
 		if gq_res is Script:
 			var gq_scr := gq_res as Script
-			var q_tier := String(graphics_settings.get("quality", "High")).to_lower()
+			var q_tier := String(graphics_settings.get("quality", "High")).to_lower()  # l10n: ok (a value the settings file keeps)
 			if gq_scr.has_method(&"apply_preset"):
 				gq_scr.call(&"apply_preset", q_tier)
 			elif gq_scr.has_method(&"set_quality_tier"):
@@ -1438,24 +1439,24 @@ func _apply_graphics_settings() -> void:
 func set_graphics_quality_preset(preset_label: String) -> void:
 	if not (preset_label in GRAPHICS_QUALITY_OPTIONS):
 		return
-	graphics_settings["quality"] = preset_label
+	graphics_settings["quality"] = preset_label  # l10n: ok (a value the settings file keeps)
 	var rd_target := 256
 	match preset_label:
 		"Low":
-			graphics_settings["shadow_quality"] = "Low"
-			graphics_settings["foliage_density"] = "Low"
+			graphics_settings["shadow_quality"] = "Low"  # l10n: ok (a value the settings file keeps)
+			graphics_settings["foliage_density"] = "Low"  # l10n: ok (a value the settings file keeps)
 			rd_target = 128
 		"Medium":
-			graphics_settings["shadow_quality"] = "Medium"
-			graphics_settings["foliage_density"] = "Medium"
+			graphics_settings["shadow_quality"] = "Medium"  # l10n: ok (a value the settings file keeps)
+			graphics_settings["foliage_density"] = "Medium"  # l10n: ok (a value the settings file keeps)
 			rd_target = 192
 		"High":
-			graphics_settings["shadow_quality"] = "High"
-			graphics_settings["foliage_density"] = "High"
+			graphics_settings["shadow_quality"] = "High"  # l10n: ok (a value the settings file keeps)
+			graphics_settings["foliage_density"] = "High"  # l10n: ok (a value the settings file keeps)
 			rd_target = 256
 		"Ultra":
-			graphics_settings["shadow_quality"] = "High"
-			graphics_settings["foliage_density"] = "Ultra"
+			graphics_settings["shadow_quality"] = "High"  # l10n: ok (a value the settings file keeps)
+			graphics_settings["foliage_density"] = "Ultra"  # l10n: ok (a value the settings file keeps)
 			rd_target = 384
 	if prefs_store != null and prefs_store.has_pref("display.render_distance"):
 		prefs_store.set_pref(player_slot, "display.render_distance", rd_target, true, is_host_caller)
@@ -1534,7 +1535,7 @@ func _build_settings_view() -> void:
 					"input_binder": input_binder,
 					"text_scale": _effective_text_scale(),
 					"is_host": is_host_caller,
-					"close_text": "Back",
+					"close_text": ScreenWords.w("menu.back"),
 					"saves_root": _effective_saves_root(),
 				})
 				if w.has_signal(&"closed"):
@@ -1546,8 +1547,8 @@ func _build_settings_view() -> void:
 				w.free()
 	if _settings_view == null:
 		# The shared window is not in this build: a one-line notice instead of a second settings form.
-		_settings_notice = _make_window("SettingsNoticeWindow", "SettingsView", "Settings", "", Vector2(560, 260))
-		var note := _label("Settings are not available in this build.", &"", true)
+		_settings_notice = _make_window("SettingsNoticeWindow", "SettingsView", ScreenWords.w("menu.settings"), "", Vector2(560, 260))
+		var note := _label(ScreenWords.w("menu.settings_are_not_available_in"), &"", true)
 		(_settings_notice.call(&"content") as VBoxContainer).add_child(note)
 	_rebuild_settings_registry()
 
@@ -1768,7 +1769,7 @@ func _make_window(node_name: String, panel_name: String, title: String, subtitle
 		"scrim_alpha": float(opts.get("scrim_alpha", WINDOW_SCRIM)),
 		"text_scale": _effective_text_scale(),
 		"show_close": bool(opts.get("show_close", true)),
-		"close_text": String(opts.get("close_text", "Back")),
+		"close_text": String(opts.get("close_text", ScreenWords.w("menu.back"))),
 	})
 	w.visible = false
 	_window_root.add_child(w)
@@ -1920,7 +1921,7 @@ func _build_title_view() -> void:
 	_title_eyebrow_lbl.visible = false
 	_nav_vb.add_child(_title_eyebrow_lbl)
 
-	_wordmark_lbl = _label("REALM", &"TitleLabel", false, 72)
+	_wordmark_lbl = _label(ScreenWords.w("menu.realm"), &"TitleLabel", false, 72)
 	_wordmark_lbl.name = "WordmarkTitle"
 	_nav_vb.add_child(_wordmark_lbl)
 
@@ -1931,7 +1932,7 @@ func _build_title_view() -> void:
 	_title_rule.add_theme_stylebox_override(&"panel", Art.slice("menu_gilt/rod"))
 	_nav_vb.add_child(_title_rule)
 
-	_title_subtitle_lbl = _label("A realm that remembers what happened in it.", &"SubtitleLabel", true)
+	_title_subtitle_lbl = _label(ScreenWords.w("menu.a_realm_that_remembers_what"), &"SubtitleLabel", true)
 	_title_subtitle_lbl.name = "TitleSubtitleLabel"
 	_nav_vb.add_child(_title_subtitle_lbl)
 
@@ -1940,7 +1941,7 @@ func _build_title_view() -> void:
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_nav_vb.add_child(gap)
 
-	_continue_btn = _title_plaque("ContinueButton", "Continue", "Resume your latest journey right where you left off.", func() -> void:
+	_continue_btn = _title_plaque("ContinueButton", ScreenWords.w("menu.continue"), ScreenWords.w("menu.resume_your_latest_journey"), func() -> void:
 		_play_menu_foley(&"button_click")
 		trigger_continue())
 	_continue_btn.visible = false
@@ -1951,16 +1952,16 @@ func _build_title_view() -> void:
 	_continue_sub_lbl.visible = false
 	_nav_vb.add_child(_continue_sub_lbl)
 
-	_new_game_btn = _title_plaque("NewGameButton", "New Journey", "Begin a new journey in a living medieval valley.", func() -> void:
+	_new_game_btn = _title_plaque("NewGameButton", ScreenWords.w("menu.new_journey"), ScreenWords.w("menu.begin_a_new_journey_in_a_living"), func() -> void:
 		_play_menu_foley(&"panel_open")
 		start_new_game_flow(1))
-	_load_btn = _title_plaque("LoadGameButton", "Load Journey", "Choose a previously saved journey.", func() -> void:
+	_load_btn = _title_plaque("LoadGameButton", ScreenWords.w("menu.load_journey"), ScreenWords.w("menu.choose_a_previously_saved"), func() -> void:
 		_play_menu_foley(&"panel_open")
 		show_screen(SCREEN_LOAD_GAME))
-	_settings_btn = _title_plaque("SettingsButton", "Settings", "Adjust display, sound, controls and accessibility.", func() -> void:
+	_settings_btn = _title_plaque("SettingsButton", ScreenWords.w("menu.settings"), ScreenWords.w("menu.adjust_display_sound_controls"), func() -> void:
 		_play_menu_foley(&"panel_open")
 		show_screen(SCREEN_SETTINGS))
-	_quit_btn = _title_plaque("QuitButton", "Quit", "Return to desktop.", func() -> void:
+	_quit_btn = _title_plaque("QuitButton", ScreenWords.w("menu.quit_2"), ScreenWords.w("menu.return_to_desktop"), func() -> void:
 		_play_menu_foley(&"panel_close")
 		trigger_quit())
 
@@ -1976,8 +1977,8 @@ func _build_title_view() -> void:
 
 	_coop_link_btn = Button.new()
 	_coop_link_btn.name = "CoopLinkButton"
-	_coop_link_btn.text = "Co-op"
-	_coop_link_btn.tooltip_text = "Sharing a journey with a friend."
+	_coop_link_btn.text = ScreenWords.w("menu.co_op")
+	_coop_link_btn.tooltip_text = ScreenWords.w("menu.sharing_a_journey_with_a_friend")
 	_coop_link_btn.theme_type_variation = &"TextLinkButton"
 	_coop_link_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_open")
@@ -2010,8 +2011,8 @@ func _build_title_view() -> void:
 
 	_credits_link_btn = Button.new()
 	_credits_link_btn.name = "CreditsLinkButton"
-	_credits_link_btn.text = "Credits"
-	_credits_link_btn.tooltip_text = "The people and works behind this game."
+	_credits_link_btn.text = ScreenWords.w("menu.credits")
+	_credits_link_btn.tooltip_text = ScreenWords.w("menu.the_people_and_works_behind")
 	_credits_link_btn.theme_type_variation = &"TextLinkButton"
 	_credits_link_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"parchment_turn")
@@ -2029,7 +2030,7 @@ func _build_title_view() -> void:
 		_title_view.add_child(tools_corner)
 		_realm_tools_btn = Button.new()
 		_realm_tools_btn.name = "RealmToolsButton"
-		_realm_tools_btn.text = "Realm Tools"
+		_realm_tools_btn.text = ScreenWords.w("menu.realm_tools")
 		_realm_tools_btn.visible = false
 		_realm_tools_btn.pressed.connect(func() -> void: toggle_realm_tools())
 		tools_corner.add_child(_realm_tools_btn)
@@ -2067,7 +2068,7 @@ func _tools_button(parent: Container, node_name: String, text: String, on_press:
 
 ## Developer window: scene jumps, the World Codex, co-op sync details, the pseudo-locale switch.
 func _build_realm_tools_modal(_parent: Control) -> void:
-	var w := _make_window("RealmToolsModal", "RealmToolsPanel", "Realm Tools", "Developer shortcuts. Not part of the game.", WINDOW_TOOLS, {"close_text": "Close"})
+	var w := _make_window("RealmToolsModal", "RealmToolsPanel", ScreenWords.w("menu.realm_tools"), ScreenWords.w("menu.developer_shortcuts_not_part_of"), WINDOW_TOOLS, {"close_text": ScreenWords.w("menu.close")})
 	_realm_tools_backdrop = w
 	_realm_tools_panel = w.panel
 	w.close_requested.connect(func() -> void:
@@ -2076,14 +2077,14 @@ func _build_realm_tools_modal(_parent: Control) -> void:
 	# No scroll here: the l10n audit measures these (hidden) buttons against their parents.
 	var vb := w.content()
 
-	vb.add_child(_label("Jump to a scene", &"SectionLabel"))
+	vb.add_child(_label(ScreenWords.w("menu.jump_to_a_scene"), &"SectionLabel"))
 	var realms_grid := GridContainer.new()
 	realms_grid.columns = 2
 	realms_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	realms_grid.add_theme_constant_override(&"h_separation", 10)
 	realms_grid.add_theme_constant_override(&"v_separation", 8)
 	vb.add_child(realms_grid)
-	_quick_valley_btn = _tools_button(realms_grid, "QuickValleyButton", "The Living Valley", func() -> void:
+	_quick_valley_btn = _tools_button(realms_grid, "QuickValleyButton", ScreenWords.w("menu.the_living_valley"), func() -> void:
 		_play_menu_foley(&"button_click")
 		set_realm_tools_open(false)
 		launch_world_scene("valley"))
@@ -2091,53 +2092,53 @@ func _build_realm_tools_modal(_parent: Control) -> void:
 		_play_menu_foley(&"button_click")
 		set_realm_tools_open(false)
 		launch_world_scene("hamlet"))
-	_quick_inn_btn = _tools_button(realms_grid, "QuickInnButton", "The Sunken Flagon", func() -> void:
+	_quick_inn_btn = _tools_button(realms_grid, "QuickInnButton", ScreenWords.w("menu.the_sunken_flagon"), func() -> void:
 		_play_menu_foley(&"button_click")
 		set_realm_tools_open(false)
 		launch_world_scene("inn"))
-	_quick_dungeon_btn = _tools_button(realms_grid, "QuickDungeonButton", "The Sunken Vault", func() -> void:
+	_quick_dungeon_btn = _tools_button(realms_grid, "QuickDungeonButton", ScreenWords.w("menu.the_sunken_vault"), func() -> void:
 		_play_menu_foley(&"button_click")
 		set_realm_tools_open(false)
 		launch_world_scene("dungeon"))
-	_quick_valley_btn.tooltip_text = "Walk straight into the living valley, its roads, farms and weather."
-	_quick_hamlet_btn.tooltip_text = "Step into %s among its villagers and market stalls." % RealmTravelSignpost.HAMLET_TITLE
-	_quick_inn_btn.tooltip_text = "Open the door of The Sunken Flagon, the hamlet's inn."
-	_quick_dungeon_btn.tooltip_text = "Descend into The Sunken Vault beneath the valley."
+	_quick_valley_btn.tooltip_text = ScreenWords.w("menu.walk_straight_into_the_living")
+	_quick_hamlet_btn.tooltip_text = ScreenWords.w("menu.step_into_among_its_villagers", {"hamlet_title": RealmTravelSignpost.HAMLET_TITLE})
+	_quick_inn_btn.tooltip_text = ScreenWords.w("menu.open_the_door_of_the_sunken")
+	_quick_dungeon_btn.tooltip_text = ScreenWords.w("menu.descend_into_the_sunken_vault")
 
-	vb.add_child(_label("Other surfaces", &"SectionLabel"))
+	vb.add_child(_label(ScreenWords.w("menu.other_surfaces"), &"SectionLabel"))
 	var extras_grid := GridContainer.new()
 	extras_grid.columns = 2
 	extras_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	extras_grid.add_theme_constant_override(&"h_separation", 10)
 	extras_grid.add_theme_constant_override(&"v_separation", 8)
 	vb.add_child(extras_grid)
-	_codex_btn = _tools_button(extras_grid, "CodexButton", "World Codex", func() -> void:
+	_codex_btn = _tools_button(extras_grid, "CodexButton", ScreenWords.w("menu.world_codex"), func() -> void:
 		_play_menu_foley(&"parchment_turn")
 		set_realm_tools_open(false)
 		show_screen(SCREEN_CODEX))
-	_codex_btn.tooltip_text = "Browse the illustrated compendium of the realm's systems."
-	_coop_btn = _tools_button(extras_grid, "CoopButton", "Co-op Sync Details", func() -> void:
+	_codex_btn.tooltip_text = ScreenWords.w("menu.browse_the_illustrated")
+	_coop_btn = _tools_button(extras_grid, "CoopButton", ScreenWords.w("menu.co_op_sync_details"), func() -> void:
 		_play_menu_foley(&"panel_open")
 		set_realm_tools_open(false)
 		coop_dev_details_open = true
 		show_screen(SCREEN_COOP))
-	_coop_btn.tooltip_text = "Open the co-op lobby with its lockstep and state-hash readout."
-	_watch_quick_btn = _tools_button(extras_grid, "WatchHistoryQuickButton", "Watch History First", func() -> void:
+	_coop_btn.tooltip_text = ScreenWords.w("menu.open_the_co_op_lobby_with_its")
+	_watch_quick_btn = _tools_button(extras_grid, "WatchHistoryQuickButton", ScreenWords.w("menu.watch_history_quick"), func() -> void:
 		_play_menu_foley(&"panel_open")
 		set_realm_tools_open(false)
 		start_new_game_flow(STEP_HISTORY))
-	_custom_quick_btn = _tools_button(extras_grid, "CustomRulesQuickButton", "Customise World Rules", func() -> void:
+	_custom_quick_btn = _tools_button(extras_grid, "CustomRulesQuickButton", ScreenWords.w("menu.customise_world_rules"), func() -> void:
 		_play_menu_foley(&"panel_open")
 		set_realm_tools_open(false)
 		start_new_game_flow(STEP_RULES))
-	_credits_btn = _tools_button(extras_grid, "CreditsButton", "Credits", func() -> void:
+	_credits_btn = _tools_button(extras_grid, "CreditsButton", ScreenWords.w("menu.credits"), func() -> void:
 		_play_menu_foley(&"parchment_turn")
 		set_realm_tools_open(false)
 		show_screen(SCREEN_CREDITS))
 	_locale_toggle_btn = _tools_button(extras_grid, "LocaleToggleButton", "EN", func() -> void:
 		_play_menu_foley(&"button_click")
 		toggle_locale())
-	_locale_toggle_btn.tooltip_text = "Switch the menu between English and the +35% pseudo-locale stress test."
+	_locale_toggle_btn.tooltip_text = ScreenWords.w("menu.switch_the_menu_between_english")
 
 
 func _bind_title_l10n_controls() -> void:
@@ -2181,13 +2182,13 @@ func _refresh_title_continue_state() -> void:
 		if l10n_bridge != null:
 			l10n_bridge.unbind_control(_continue_sub_lbl)
 		if has_valid:
-			var lbl := place_line(String(latest_valid_save.get("label", "Belorgard")))
+			var lbl := place_line(String(latest_valid_save.get("label", ScreenWords.w("menu.belorgard"))))
 			if lbl == "":
-				lbl = "Belorgard"
+				lbl = ScreenWords.w("menu.belorgard")
 			var tick_v := int(latest_valid_save.get("tick", 0))
 			var day_num := maxi(1, (tick_v / 1440) + 1)
 			if day_num <= 360:
-				_continue_sub_lbl.text = "%s · Day %d" % [lbl, day_num]
+				_continue_sub_lbl.text = ScreenWords.w("menu.day", {"lbl": lbl, "day_num": day_num})
 			else:
 				_continue_sub_lbl.text = "%s · %s" % [lbl, MenuFormat.format_calendar_tick(tick_v)]
 			if save_notice != "":
@@ -2198,7 +2199,7 @@ func _refresh_title_continue_state() -> void:
 			_continue_sub_lbl.text = ""
 	if _load_btn != null:
 		if get_active_locale() == L10nRuntimeBridgeT.DEFAULT_LOCALE:
-			_load_btn.text = "Load Journey"
+			_load_btn.text = ScreenWords.w("menu.load_journey")
 		elif l10n_bridge != null:
 			l10n_bridge.bind_control(player_slot, _load_btn, "menu.load_game")
 
@@ -2247,7 +2248,7 @@ func _refresh_title_card() -> void:
 # ------------------------------------------------------------------------------
 
 func _build_new_game_view() -> void:
-	var w := _make_window("NewGameWindow", "NewGameView", "New Journey", "Step 1 of 2 · Your realm", WINDOW_JOURNEY, {"show_close": false})
+	var w := _make_window("NewGameWindow", "NewGameView", ScreenWords.w("menu.new_journey"), ScreenWords.w("menu.step_1_of_2_your_realm"), WINDOW_JOURNEY, {"show_close": false})
 	_new_game_view = w
 	_wizard_body = _scroll_column(w.content(), 12)
 	_wizard_body.name = "WizardBody"
@@ -2259,7 +2260,7 @@ func _build_new_game_view() -> void:
 
 	_wizard_back_btn = Button.new()
 	_wizard_back_btn.name = "WizardBackButton"
-	_wizard_back_btn.text = "Back"
+	_wizard_back_btn.text = ScreenWords.w("menu.back")
 	_wizard_back_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_close")
 		if _on_origin_page():
@@ -2278,8 +2279,8 @@ func _build_new_game_view() -> void:
 
 	_wizard_advanced_toggle_btn = Button.new()
 	_wizard_advanced_toggle_btn.name = "AdvancedWorldRulesButton"
-	_wizard_advanced_toggle_btn.text = "Advanced"
-	_wizard_advanced_toggle_btn.tooltip_text = "World rules and the realm's history. You never need to open this."
+	_wizard_advanced_toggle_btn.text = ScreenWords.w("menu.advanced")
+	_wizard_advanced_toggle_btn.tooltip_text = ScreenWords.w("menu.world_rules_and_the_realms")
 	_wizard_advanced_toggle_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_open")
 		set_advanced_world_rules_open(true))
@@ -2287,7 +2288,7 @@ func _build_new_game_view() -> void:
 
 	_wizard_next_btn = Button.new()
 	_wizard_next_btn.name = "WizardNextButton"
-	_wizard_next_btn.text = "Where You Begin"
+	_wizard_next_btn.text = ScreenWords.w("menu.where_you_begin")
 	_wizard_next_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"button_click")
 		if _on_origin_page():
@@ -2301,8 +2302,8 @@ func _build_new_game_view() -> void:
 
 	_wizard_quick_begin_btn = Button.new()
 	_wizard_quick_begin_btn.name = "WizardQuickBeginButton"
-	_wizard_quick_begin_btn.text = "Begin Journey"
-	_wizard_quick_begin_btn.tooltip_text = "Begin now in the realm's largest settlement."
+	_wizard_quick_begin_btn.text = ScreenWords.w("menu.begin_journey")
+	_wizard_quick_begin_btn.tooltip_text = ScreenWords.w("menu.begin_now_in_the_realms_largest")
 	_wizard_quick_begin_btn.theme_type_variation = &"PrimaryButton"
 	_wizard_quick_begin_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"button_click")
@@ -2313,7 +2314,7 @@ func _build_new_game_view() -> void:
 func _begin_journey() -> void:
 	var res := launch_new_world()
 	if not bool(res.get("ok", false)) and _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl):
-		_wizard_status_lbl.text = "Could not begin the journey: %s" % String(res.get("error", ""))
+		_wizard_status_lbl.text = ScreenWords.w("menu.could_not_begin_the_journey", {"error": String(res.get("error", ""))})
 
 
 # --- P5 creator: New Journey step 3, who you are ---------------------------------
@@ -2431,8 +2432,8 @@ func _preset_label(pid: String) -> String:
 
 
 func _preset_picture(pid: String) -> Texture2D:
-	var a: Array = PRESET_ART.get(pid, ["temperate plain", "#c9a24a", "PEACE", 2, false])
-	var img := M6WatchMode.render_voxel_postcard(String(a[0]), Color.html(String(a[1])), String(a[2]), int(a[3]), bool(a[4]), "title_card_%s" % pid)
+	var a: Array = PRESET_ART.get(pid, ["temperate plain", "#c9a24a", "PEACE", 2, false])  # l10n: ok (names of the art, never shown)
+	var img := M6WatchMode.render_voxel_postcard(String(a[0]), Color.html(String(a[1])), String(a[2]), int(a[3]), bool(a[4]), "title_card_%s" % pid)  # l10n: ok (names of the art, never shown)
 	return ImageTexture.create_from_image(img) if img != null else null
 
 
@@ -2441,7 +2442,7 @@ func _preset_picture(pid: String) -> Texture2D:
 func _build_realm_page() -> void:
 	_build_experience_row()
 
-	_wizard_body.add_child(_label("The world it happens in", &"SectionLabel"))
+	_wizard_body.add_child(_label(ScreenWords.w("menu.the_world_it_happens_in"), &"SectionLabel"))
 	var grid := GridContainer.new()
 	grid.name = "RealmCards"
 	grid.columns = 3
@@ -2489,7 +2490,7 @@ func _build_realm_page() -> void:
 		var name_lbl := _label(_preset_label(pid), &"HeadingLabel", true, _fs(20, Metrics.FLOOR_BODY))
 		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cvb.add_child(name_lbl)
-		var pitch := _label(String(PRESET_SENTENCES.get(pid, String(schema_config.get_preset(pid).get("pitch", "")))), &"", true, _fs(16, Metrics.FLOOR_BODY))
+		var pitch := _label(ScreenWords.w(PRESET_SENTENCES.get(pid, String(schema_config.get_preset(pid).get("pitch", "")))), &"", true, _fs(16, Metrics.FLOOR_BODY))
 		pitch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cvb.add_child(pitch)
 
@@ -2503,7 +2504,7 @@ func _build_realm_page() -> void:
 		_preset_cards_buttons[pid] = btn
 
 	for bad: Dictionary in schema_config.refused_presets:      # V173: a pack's broken preset is named, not hidden
-		var no := _label("The world \"%s\" of the mod \"%s\" cannot be begun: %s." % [String(bad["id"]), String(bad["pack"]), String(bad["why"])], &"SubtitleLabel", true)
+		var no := _label(ScreenWords.w("menu.the_world_of_the_mod_cannot_be", {"id": String(bad["id"]), "pack": String(bad["pack"]), "why": String(bad["why"])}), &"SubtitleLabel", true)
 		no.name = "RefusedPreset_%s" % String(bad["id"])
 		_wizard_body.add_child(no)
 
@@ -2514,8 +2515,8 @@ func _build_realm_page() -> void:
 	seed_row.set(&"separation", 10)
 	_wizard_body.add_child(seed_row)
 
-	var slbl := _label("World seed", &"SectionLabel")
-	slbl.tooltip_text = "The same seed and realm always grow the same world."
+	var slbl := _label(ScreenWords.w("new_game.world_seed"), &"SectionLabel")
+	slbl.tooltip_text = ScreenWords.w("menu.the_same_seed_and_realm_always")
 	seed_row.add_child(slbl)
 
 	_seed_spin = SpinBox.new()
@@ -2532,8 +2533,8 @@ func _build_realm_page() -> void:
 
 	var roll_btn := Button.new()
 	roll_btn.name = "RerollSeedButton"
-	roll_btn.text = "Reroll"
-	roll_btn.tooltip_text = "Pick another world of the same kind."
+	roll_btn.text = ScreenWords.w("menu.reroll")
+	roll_btn.tooltip_text = ScreenWords.w("menu.pick_another_world_of_the_same")
 	roll_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"button_click")
 		_seed_roll_counter += 1
@@ -2631,7 +2632,7 @@ func _build_setting_row() -> void:
 	trow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	trow.add_theme_constant_override(&"separation", 10)
 	_wizard_body.add_child(trow)
-	var tl := _label("Setting", &"SectionLabel")
+	var tl := _label(ScreenWords.w("menu.setting_2"), &"SectionLabel")
 	tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(tl)
 	for tid: String in theme_ids:
@@ -2675,7 +2676,7 @@ func _update_preset_forecast_label(run_live := false) -> void:
 	var preset_lbl := realm_name()
 	_sync_custom_line()
 	if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl) and not _on_origin_page():
-		_wizard_status_lbl.text = "%s · Seed %d" % [preset_lbl, schema_config.active_seed]
+		_wizard_status_lbl.text = ScreenWords.w("menu.seed", {"preset_lbl": preset_lbl, "active_seed": int(schema_config.active_seed)})
 	if _preset_forecast_lbl == null or not is_instance_valid(_preset_forecast_lbl):
 		return
 	var fc := schema_config.run_forecast(schema_config.active_seed, 0) if run_live else schema_config.get_last_forecast()
@@ -2684,9 +2685,9 @@ func _update_preset_forecast_label(run_live := false) -> void:
 	var der: Dictionary = fc.get("derived", {})
 	var parts: Array[String] = []
 	if der.has("$settlements.expected"):
-		parts.append("About %d settlements" % int(round(float(der["$settlements.expected"]))))
+		parts.append(ScreenWords.w("menu.about_settlements", {"round": int(round(float(der["$settlements.expected"])))}))
 	if der.has("$biomes.enabled_surface_count"):
-		parts.append("%d kinds of country" % int(round(float(der["$biomes.enabled_surface_count"]))))
+		parts.append(ScreenWords.w("menu.kinds_of_country", {"round": int(round(float(der["$biomes.enabled_surface_count"])))}))
 	_preset_forecast_lbl.text = "  ·  ".join(parts)
 
 
@@ -2759,7 +2760,7 @@ func _build_place_page(detail: Control, at: Dictionary, dossier: Dictionary, alo
 	if path != "" and ResourceLoader.exists(path):
 		pic.texture = load(path)
 	else:
-		var img := M6WatchMode.render_voxel_postcard(String(at.get("biome", "plain")).replace("_", " "), Color.html("#c9a24a"), "PEACE", 1, false, "origin_%s" % String(at["place"]))
+		var img := M6WatchMode.render_voxel_postcard(String(at.get("biome", "plain")).replace("_", " "), Color.html("#c9a24a"), "PEACE", 1, false, "origin_%s" % String(at["place"]))  # l10n: ok (names of the art, never shown)
 		pic.texture = ImageTexture.create_from_image(img) if img != null else null
 		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var frame := PanelContainer.new()
@@ -2773,7 +2774,7 @@ func _build_place_page(detail: Control, at: Dictionary, dossier: Dictionary, alo
 	var realm_name := String(dossier.get("realm_name", "")).strip_edges()
 	var ruler := String(dossier.get("ruler_name", "")).strip_edges()
 	if realm_name != "":
-		detail.add_child(_label(("It answers to %s, under %s." % [realm_name, ruler]) if ruler != "" else "It answers to %s." % realm_name, &"SubtitleLabel", true))
+		detail.add_child(_label((ScreenWords.w("menu.it_answers_to_under", {"realm_name": realm_name, "ruler": ruler})) if ruler != "" else ScreenWords.w("menu.it_answers_to", {"realm_name": realm_name}), &"SubtitleLabel", true))
 	var sights: Array = at.get("sights", [])
 	if sights.is_empty():
 		return
@@ -2797,7 +2798,7 @@ func _build_place_page(detail: Control, at: Dictionary, dossier: Dictionary, alo
 func _build_origin_page() -> void:
 	var prep := prepare_spawn_picker()
 	if not bool(prep.get("ok", false)):
-		_wizard_body.add_child(_label("This realm could not be prepared: %s" % String(prep.get("error", "")), &"", true))
+		_wizard_body.add_child(_label(ScreenWords.w("menu.this_realm_could_not_be", {"error": String(prep.get("error", ""))}), &"", true))
 		return
 	var roster := _start_roster()
 	_town_name = TownNameT.swap(_town_name, String(roster[0].get("name", "")) if not roster.is_empty() else "")
@@ -2853,15 +2854,15 @@ func _build_origin_page() -> void:
 		_build_place_page(place_col, at, dossier, places.size() == 1 and not creator_enabled)
 
 	if creator_enabled:
-		_build_who_you_are(who_col, String(at.get("name", "this place")))
-		_build_takeover_list(who_col, sel_sid, String(at.get("name", "this place")))
+		_build_who_you_are(who_col, String(at.get("name", ScreenWords.w("menu.this_place"))))
+		_build_takeover_list(who_col, sel_sid, String(at.get("name", ScreenWords.w("menu.this_place"))))
 		if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl):
 			var tk := spawn_picker.get_selected_background(player_slot) if _taking_over() else {}
-			_wizard_status_lbl.text = ("Beginning in %s as %s" % [String(at.get("name", ValleyMap.HOME_NAME)), String(tk.get("character_name", ""))]) if not tk.is_empty() \
-				else "Beginning in %s as a newcomer" % String(at.get("name", ValleyMap.HOME_NAME))
+			_wizard_status_lbl.text = (ScreenWords.w("menu.beginning_in_as", {"name": String(at.get("name", ValleyMap.HOME_NAME)), "character_name": String(tk.get("character_name", ""))})) if not tk.is_empty() \
+				else ScreenWords.w("menu.beginning_in_as_a_newcomer", {"name": String(at.get("name", ValleyMap.HOME_NAME))})
 		_sync_wizard_chrome()
 		return
-	detail.add_child(_label("Who you are", &"SectionLabel"))
+	detail.add_child(_label(ScreenWords.w("menu.who_you_are"), &"SectionLabel"))
 	var bgs: Array = st.get("backgrounds", [])
 	var n_bg := 0
 	for bg_v in bgs:
@@ -2880,7 +2881,7 @@ func _build_origin_page() -> void:
 		cvb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(cvb)
 		var who := String(bg.get("character_name", "")).strip_edges()
-		var title_s := String(bg.get("title", "Wayfarer"))
+		var title_s := String(bg.get("title", ScreenWords.w("menu.wayfarer")))
 		cvb.add_child(_label(("%s, %s" % [who, title_s]) if who != "" else title_s, &"", true, _fs(18, Metrics.FLOOR_BODY)))
 		var summary := String(bg.get("summary", "")).strip_edges()
 		if summary != "":
@@ -2893,7 +2894,7 @@ func _build_origin_page() -> void:
 			var gear_names: Array[String] = []
 			for g in gear:
 				gear_names.append(String(g).replace("_", " "))
-			var carry := "You carry %s" % VoiceWords.money(int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN)
+			var carry := ScreenWords.w("menu.you_carry", {"starting_coin": VoiceWords.money(int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN)})
 			if not gear_names.is_empty():
 				carry += ", " + ", ".join(gear_names)
 			cvb.add_child(_label(carry + ".", &"SubtitleLabel", true))
@@ -2906,13 +2907,10 @@ func _build_origin_page() -> void:
 		card.add_child(pick)
 		_mark_card(card, is_sel)
 
-	_build_takeover_list(detail, sel_sid, String(at.get("name", "this place")))
+	_build_takeover_list(detail, sel_sid, String(at.get("name", ScreenWords.w("menu.this_place"))))
 	var chosen := spawn_picker.get_selected_background(player_slot)
 	if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl):
-		_wizard_status_lbl.text = "Beginning in %s as %s" % [
-			String(chosen.get("settlement_name", String(dossier.get("name", "Belorgard")))),
-			String(chosen.get("title", "a wayfarer")),
-		]
+		_wizard_status_lbl.text = ScreenWords.w("menu.beginning_in_as_2", {"name": String(chosen.get("settlement_name", String(dossier.get("name", ScreenWords.w("menu.belorgard"))))), "title": String(chosen.get("title", "a wayfarer"))})
 
 
 ## VISION P2: "How you want to begin": one toggle per way to begin (data/config/experiences.json), its pitch under the
@@ -2921,7 +2919,7 @@ func _build_experience_row() -> void:
 	var exps := JourneyExperiences.offered(JourneyPlaces.region_on())
 	if exps.is_empty() or not _setting_has("experience"):
 		return
-	_wizard_body.add_child(_label("How you want to begin", &"SectionLabel"))
+	_wizard_body.add_child(_label(ScreenWords.w("menu.how_you_want_to_begin"), &"SectionLabel"))
 	var row := GridContainer.new()
 	row.name = "ExperienceRow"
 	row.columns = 3
@@ -2930,8 +2928,8 @@ func _build_experience_row() -> void:
 	row.add_theme_constant_override(&"v_separation", 10)
 	var hint := _label("", &"SubtitleLabel", true)
 	hint.name = "ExperiencePitch"
-	hint.text = "Choose one, or leave it: you decide how to begin when you arrive." if experience_id == "" \
-		else "%s. Press it again to decide when you arrive." % String(JourneyExperiences.find(experience_id).get("label", ""))
+	hint.text = ScreenWords.w("menu.choose_one_or_leave_it_you") if experience_id == "" \
+		else ScreenWords.w("menu.press_it_again_to_decide_when", {"label": String(JourneyExperiences.find(experience_id).get("label", ""))})
 	_wizard_body.add_child(hint)
 	_wizard_body.add_child(row)
 	for e: Dictionary in exps:
@@ -2950,7 +2948,7 @@ func _build_experience_row() -> void:
 func _build_crown_row() -> void:
 	_crown_box = null
 	if _wizard_quick_begin_btn != null:
-		_wizard_quick_begin_btn.tooltip_text = _crown_words("new_game.reign.begin_tip") if _ruling() else "Begin now in the realm's largest settlement."
+		_wizard_quick_begin_btn.tooltip_text = _crown_words("new_game.reign.begin_tip") if _ruling() else ScreenWords.w("menu.begin_now_in_the_realms_largest")
 	if not _ruling():
 		return
 	_crown_box = VBoxContainer.new()
@@ -3027,10 +3025,10 @@ const TAKEOVER_SHOWN := 24
 
 ## Who the journey is lived as now: a newcomer still to be made, or the resident chosen below, in full.
 func _build_who_you_are(detail: Control, place_name: String) -> void:
-	detail.add_child(_label("Who you are", &"SectionLabel"))
+	detail.add_child(_label(ScreenWords.w("menu.who_you_are"), &"SectionLabel"))
 	var taking := _taking_over()
-	detail.add_child(CardButton.build("Newcomer", "A newcomer to %s" % place_name,
-		["Next you make your character: a face, the road that brought you here, and how you fight."], {
+	detail.add_child(CardButton.build(ScreenWords.w("menu.newcomer"), ScreenWords.w("menu.a_newcomer_to", {"place_name": place_name}),
+		[ScreenWords.w("menu.next_you_make_your_character_a")], {
 		"selected": not taking, "text_scale": _effective_text_scale(),
 		"on_press": func() -> void:
 			_play_menu_foley(&"button_click")
@@ -3051,15 +3049,15 @@ func _build_who_you_are(detail: Control, place_name: String) -> void:
 	var gear: Array[String] = []
 	for g: Variant in bg.get("starting_gear", []):
 		gear.append(String(g).to_lower())
-	vb.add_child(_label("You have %s%s." % [VoiceWords.money(int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN), (", " + ", ".join(gear)) if not gear.is_empty() else ""], &"SubtitleLabel", true))
+	vb.add_child(_label(ScreenWords.w("menu.you_have", {"starting_coin": VoiceWords.money(int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN), "join": (", " + ", ".join(gear)) if not gear.is_empty() else ""}), &"SubtitleLabel", true))
 
 
 func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void:
 	var people := spawn_picker.takeover_candidates(watch_mode.ch, sid, player_slot)
 	if people.is_empty():
 		return
-	detail.add_child(_label("Or live as someone who is already here", &"SectionLabel"))
-	detail.add_child(_label("Step into the life of someone in %s: their household, standing and history become yours." % place_name, &"SubtitleLabel", true))
+	detail.add_child(_label(ScreenWords.w("menu.or_live_as_someone_who_is"), &"SectionLabel"))
+	detail.add_child(_label(ScreenWords.w("menu.step_into_the_life_of_someone", {"place_name": place_name}), &"SubtitleLabel", true))
 	var sel := spawn_picker.get_selected_background(player_slot)
 	var sel_person := int(sel.get("adopt_person", 0)) if bool(sel.get("takeover", false)) else 0
 	var list := GridContainer.new()
@@ -3083,9 +3081,9 @@ func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void
 		card.add_child(cvb)
 		cvb.add_child(_label(String(who["name"]), &"HeadingLabel", true, _fs(18, Metrics.FLOOR_BODY)))
 		var lean := String(who["leanings"])
-		cvb.add_child(_label("%s, aged %d%s" % [String(who["role_word"]).capitalize(), int(who["age"]), (". " + lean.left(1).to_upper() + lean.substr(1)) if lean != "" else ""],
+		cvb.add_child(_label(ScreenWords.w("menu.aged", {"role_word": String(who["role_word"]).capitalize(), "age": int(who["age"]), "lean": (". " + lean.left(1).to_upper() + lean.substr(1)) if lean != "" else ""}),
 			&"SubtitleLabel", true))
-		var pick := _card_toggle(is_sel, "Live as %s" % String(who["name"]))
+		var pick := _card_toggle(is_sel, ScreenWords.w("menu.live_as", {"name": String(who["name"])}))
 		pick.name = "Choose"
 		pick.pressed.connect(func() -> void:
 			_play_menu_foley(&"button_click")
@@ -3094,7 +3092,7 @@ func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void
 		card.add_child(pick)
 		_mark_card(card, is_sel)
 	if people.size() > TAKEOVER_SHOWN:
-		detail.add_child(_label("%d more live here." % (people.size() - TAKEOVER_SHOWN), &"SubtitleLabel", true))
+		detail.add_child(_label(ScreenWords.w("menu.more_live_here", {"people": int((people.size() - TAKEOVER_SHOWN))}), &"SubtitleLabel", true))
 
 
 func _taking_over() -> bool:
@@ -3120,11 +3118,11 @@ func choose_takeover(person_id: int) -> Dictionary:
 # --- The Advanced door ---------------------------------------------------------
 
 func _build_advanced_view() -> void:
-	var w := _make_window("AdvancedWorldRulesDrawer", "AdvancedWorldRulesPanel", "Advanced", "For players who want to set the realm's rules by hand", WINDOW_JOURNEY, {"close_text": "Done"})
+	var w := _make_window("AdvancedWorldRulesDrawer", "AdvancedWorldRulesPanel", ScreenWords.w("menu.advanced"), ScreenWords.w("menu.for_players_who_want_to_set_the"), WINDOW_JOURNEY, {"close_text": ScreenWords.w("menu.done")})
 	_advanced_view = w
 	w.set_tabs([
-		{"id": "rules", "text": "World Rules", "tooltip": "Every rule the realm is grown from."},
-		{"id": "history", "text": "History", "tooltip": "Watch the realm's years pass before you step in."},
+		{"id": "rules", "text": ScreenWords.w("menu.world_rules"), "tooltip": ScreenWords.w("menu.every_rule_the_realm_is_grown")},
+		{"id": "history", "text": ScreenWords.w("menu.history"), "tooltip": ScreenWords.w("menu.watch_the_realms_years_pass")},
 	], "rules")
 	w.tab_selected.connect(func(id: String) -> void:
 		_play_menu_foley(&"button_click")
@@ -3191,7 +3189,7 @@ func _rebuild_advanced_body(tab_id: String) -> void:
 			spawn_picker.reset_slots()
 			var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
 			if not bool(booted.get("ok", false)):
-				_advanced_body.add_child(_label("The realm's history could not be prepared: %s" % String(booted.get("error", "")), &"", true))
+				_advanced_body.add_child(_label(ScreenWords.w("menu.the_realms_history_could_not_be", {"error": String(booted.get("error", ""))}), &"", true))
 				return
 		watch_ui_handle = watch_mode.build_watch_ui(_advanced_body, {}, {
 			"map_size_px": 300,
@@ -3218,7 +3216,7 @@ func _rebuild_advanced_body(tab_id: String) -> void:
 # ------------------------------------------------------------------------------
 
 func _build_load_view() -> void:
-	var w := _make_window("LoadGameWindow", "LoadGameView", "Load Journey", "", WINDOW_LOAD)
+	var w := _make_window("LoadGameWindow", "LoadGameView", ScreenWords.w("menu.load_journey"), "", WINDOW_LOAD)
 	_load_view = w
 	w.close_requested.connect(func() -> void:
 		_play_menu_foley(&"panel_close")
@@ -3234,7 +3232,7 @@ func _build_load_view() -> void:
 	foot.add_child(spacer)
 	_load_btn_go = Button.new()
 	_load_btn_go.name = "LoadSelectedButton"
-	_load_btn_go.text = "Load"
+	_load_btn_go.text = ScreenWords.w("menu.load")
 	_load_btn_go.theme_type_variation = &"PrimaryButton"
 	_load_btn_go.custom_minimum_size = Vector2(180, 0)
 	_load_btn_go.pressed.connect(func() -> void:
@@ -3247,20 +3245,20 @@ func _build_load_view() -> void:
 static func _format_saved_when(mtime: int) -> String:
 	if mtime <= 0:
 		return ""
-	const MONTHS: Array[String] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+	const MONTHS: Array[String] = ["menu.jan", "menu.feb", "menu.mar", "menu.apr", "menu.may", "menu.jun", "menu.jul", "menu.aug", "menu.sep", "menu.oct", "menu.nov", "menu.dec"]
 	var bias := int(Time.get_time_zone_from_system().get("bias", 0))
 	var d := Time.get_datetime_dict_from_unix_time(mtime + bias * 60)
-	return "%d %s %d, %02d:%02d" % [int(d["day"]), MONTHS[clampi(int(d["month"]) - 1, 0, 11)], int(d["year"]), int(d["hour"]), int(d["minute"])]
+	return "%d %s %d, %02d:%02d" % [int(d["day"]), ScreenWords.w(MONTHS[clampi(int(d["month"]) - 1, 0, 11)]), int(d["year"]), int(d["hour"]), int(d["minute"])]
 
 
 static func _save_kind_words(kind: String) -> String:
 	match kind.to_lower():
 		"auto", "autosave":
-			return "Autosave"
+			return ScreenWords.w("settings.autosave")
 		"quick", "quicksave":
-			return "Quicksave"
+			return ScreenWords.w("menu.quicksave")
 		"manual":
-			return "Saved by hand"
+			return ScreenWords.w("menu.saved_by_hand")
 	return kind.replace("_", " ").capitalize()
 
 
@@ -3277,13 +3275,13 @@ func _rebuild_load_list_ui() -> void:
 		if bool(e.get("ok", false)):
 			valid_n += 1
 	var bad_n := discovered_saves.size() - valid_n
-	var sub := "No saved journeys yet"
+	var sub := ScreenWords.w("menu.no_saved_journeys_yet")
 	if valid_n > 0:
-		sub = "%d saved journey%s, newest first" % [valid_n, "" if valid_n == 1 else "s"]
+		sub = ScreenWords.w("menu.saved_journey_newest_first", {"valid_n": int(valid_n), "valid_n2": "" if valid_n == 1 else "s"})
 	if bad_n > 0:
-		sub += " · %s could not be read" % VoiceWords.count(bad_n, "file")
+		sub += ScreenWords.w("menu.could_not_be_read", {"voicewords": VoiceWords.count(bad_n, "file")})
 	if _load_view != null:
-		(_load_view as UiWindowT).set_title("Load Journey", sub)
+		(_load_view as UiWindowT).set_title(ScreenWords.w("menu.load_journey"), sub)
 
 	var still_there := false
 	var first_valid := ""
@@ -3307,19 +3305,19 @@ func _rebuild_load_list_ui() -> void:
 		empty.custom_minimum_size = Vector2(0, 420)
 		empty.add_theme_constant_override(&"separation", 14)
 		_load_list_vb.add_child(empty)
-		var head := _label("No journeys on the shelf yet", &"SectionLabel")
+		var head := _label(ScreenWords.w("menu.no_journeys_on_the_shelf_yet"), &"SectionLabel")
 		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		empty.add_child(head)
 		var qs: PackedStringArray = (load("res://ui/kit/ui_keycap.gd") as GDScript).action_caps(&"quick_save")
-		var qs_words := ("and %s keeps a quick save whenever you like" % qs[0]) if not qs.is_empty() and not qs[0].begins_with("@") else "and a quick save keeps your place whenever you like"
-		var body := _label("Every journey you begin is kept here: the realm saves as you travel, %s." % qs_words, &"", true)
+		var qs_words := (ScreenWords.w("menu.and_keeps_a_quick_save_whenever", {"qs": qs[0]})) if not qs.is_empty() and not qs[0].begins_with("@") else ScreenWords.w("menu.and_a_quick_save_keeps_your")
+		var body := _label(ScreenWords.w("menu.every_journey_you_begin_is_kept", {"qs_words": qs_words}), &"", true)
 		body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		body.custom_minimum_size = Vector2(520, 0)
 		body.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		empty.add_child(body)
 		var begin := Button.new()
 		begin.name = "LoadEmptyBeginButton"
-		begin.text = "Begin a New Journey"
+		begin.text = ScreenWords.w("menu.begin_a_new_journey")
 		begin.theme_type_variation = &"PrimaryButton"
 		begin.custom_minimum_size = Vector2(300, 0)
 		begin.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -3341,9 +3339,9 @@ func _rebuild_load_list_ui() -> void:
 		card.add_child(cvb)
 		var title_s := place_line(String(e.get("label", "")))
 		if title_s == "":
-			title_s = String(e.get("filename", "Journey")).get_basename()
+			title_s = String(e.get("filename", ScreenWords.w("menu.journey"))).get_basename()
 		if not ok:
-			title_s = "Unreadable file: %s" % String(e.get("filename", "")).get_basename()
+			title_s = ScreenWords.w("menu.unreadable_file", {"filename": String(e.get("filename", "")).get_basename()})
 		var t_lbl := _label(title_s, &"HeadingLabel")
 		t_lbl.clip_text = true
 		t_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -3352,15 +3350,15 @@ func _rebuild_load_list_ui() -> void:
 			var bits: Array[String] = [MenuFormat.format_calendar_tick(int(e.get("tick", 0))), _save_kind_words(String(e.get("save_kind", "manual")))]
 			var players := int(e.get("player_slot_count", 0))
 			if players > 1:
-				bits.append("%d players" % players)
+				bits.append(ScreenWords.w("menu.players", {"players": players}))
 			if bool(e.get("ironman", false)):
-				bits.append("Ironman")
+				bits.append(ScreenWords.w("menu.ironman"))
 			cvb.add_child(_label(" · ".join(bits), &"", true, _fs(16, Metrics.FLOOR_BODY)))
 			var when := _format_saved_when(int(e.get("mtime", 0)))
 			if when != "":
-				cvb.add_child(_label("Saved %s" % when, &"SubtitleLabel"))
+				cvb.add_child(_label(ScreenWords.w("menu.saved", {"when": when}), &"SubtitleLabel"))
 			if bool(e.get("recovered", false)):
-				cvb.add_child(_label(SAVE_FELL_BACK, &"", true, _fs(16, Metrics.FLOOR_BODY)))
+				cvb.add_child(_label(ScreenWords.w(SAVE_FELL_BACK), &"", true, _fs(16, Metrics.FLOOR_BODY)))
 			var pick := _card_toggle(path == _load_selected_path, title_s)
 			pick.name = "Choose"
 			pick.pressed.connect(func() -> void:
@@ -3370,7 +3368,7 @@ func _rebuild_load_list_ui() -> void:
 			_load_card_buttons[path] = {"button": pick, "card": card}
 		else:
 			card.modulate = Color(0.66, 0.64, 0.62, 1)
-			cvb.add_child(_label("This file could not be read and has been left untouched.", &"", true, _fs(16, Metrics.FLOOR_BODY)))
+			cvb.add_child(_label(ScreenWords.w("menu.this_file_could_not_be_read_and"), &"", true, _fs(16, Metrics.FLOOR_BODY)))
 	_select_load_card(_load_selected_path)
 
 
@@ -3393,7 +3391,7 @@ func _select_load_card(path: String) -> void:
 # ------------------------------------------------------------------------------
 
 func _build_coop_view() -> void:
-	var w := _make_window("CoopLobbyWindow", "CoopLobbyView", "Co-op", "Share a journey with a friend", WINDOW_COOP)
+	var w := _make_window("CoopLobbyWindow", "CoopLobbyView", ScreenWords.w("menu.co_op"), ScreenWords.w("menu.share_a_journey_with_a_friend"), WINDOW_COOP)
 	_coop_view = w
 	_coop_back_btn = w.close_button
 	_coop_back_btn.name = "CoopBackButton"
@@ -3402,7 +3400,7 @@ func _build_coop_view() -> void:
 		show_screen(SCREEN_TITLE))
 	var vb := _scroll_column(w.content(), 10)
 
-	_coop_status_lbl = _label("Setting up the lobby.", &"", true)
+	_coop_status_lbl = _label(ScreenWords.w("menu.setting_up_the_lobby"), &"", true)
 	_coop_status_lbl.name = "CoopStatusLabel"
 	vb.add_child(_coop_status_lbl)
 
@@ -3418,17 +3416,17 @@ func _build_coop_view() -> void:
 	var invite_row := HBoxContainer.new()
 	invite_row.add_theme_constant_override(&"separation", 12)
 	vb.add_child(invite_row)
-	invite_row.add_child(_label("Invite code", &"SectionLabel"))
+	invite_row.add_child(_label(ScreenWords.w("menu.invite_code"), &"SectionLabel"))
 	var code_panel := PanelContainer.new()
 	code_panel.theme_type_variation = &"InnerRecessPanel"
 	invite_row.add_child(code_panel)
 	_coop_invite_lbl = _label("", &"HeadingLabel")
 	_coop_invite_lbl.name = "CoopInviteCode"
 	code_panel.add_child(_coop_invite_lbl)
-	var invite_hint := _label("Give this code to a friend so they can join you.", &"SubtitleLabel", true)
+	var invite_hint := _label(ScreenWords.w("menu.give_this_code_to_a_friend_so"), &"SubtitleLabel", true)
 	invite_row.add_child(invite_hint)
 
-	vb.add_child(_label("Travellers", &"SectionLabel"))
+	vb.add_child(_label(ScreenWords.w("menu.travellers"), &"SectionLabel"))
 	_coop_roster_vb = VBoxContainer.new()
 	_coop_roster_vb.name = "CoopRoster"
 	_coop_roster_vb.add_theme_constant_override(&"separation", 8)
@@ -3436,7 +3434,7 @@ func _build_coop_view() -> void:
 
 	_coop_ready_btn = Button.new()
 	_coop_ready_btn.name = "CoopReadyButton"
-	_coop_ready_btn.text = "I'm Ready"
+	_coop_ready_btn.text = ScreenWords.w("menu.im_ready")
 	_coop_ready_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_coop_ready_btn.custom_minimum_size = Vector2(220, 0)
 	_coop_ready_btn.pressed.connect(func() -> void:
@@ -3453,13 +3451,13 @@ func _build_coop_view() -> void:
 	_coop_dev_box.add_theme_constant_override(&"separation", 8)
 	vb.add_child(_coop_dev_box)
 	_coop_dev_box.add_child(HSeparator.new())
-	_coop_dev_box.add_child(_label("Developer details", &"SectionLabel"))
+	_coop_dev_box.add_child(_label(ScreenWords.w("menu.developer_details"), &"SectionLabel"))
 	_coop_dev_lbl = _label("", &"SubtitleLabel", true)
 	_coop_dev_lbl.name = "CoopDevLabel"
 	_coop_dev_box.add_child(_coop_dev_lbl)
 	_coop_tick_btn = Button.new()
 	_coop_tick_btn.name = "CoopTickButton"
-	_coop_tick_btn.text = "Advance One Tick"
+	_coop_tick_btn.text = ScreenWords.w("menu.advance_one_tick")
 	_coop_tick_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_coop_tick_btn.pressed.connect(func() -> void: step_coop_lobby_tick(1))
 	_coop_dev_box.add_child(_coop_tick_btn)
@@ -3553,25 +3551,25 @@ func _refresh_coop_lobby_hud() -> Dictionary:
 		who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		who.add_theme_constant_override(&"separation", 0)
 		row.add_child(who)
-		var nm := _label(String(sc.get("display_name", "Traveller")), &"", false, _fs(18, Metrics.FLOOR_BODY))
+		var nm := _label(String(sc.get("display_name", ScreenWords.w("new_game.traveller"))), &"", false, _fs(18, Metrics.FLOOR_BODY))
 		nm.clip_text = true
 		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		who.add_child(nm)
-		var role: Array[String] = ["Host" if is_host else "Guest"]
+		var role: Array[String] = [ScreenWords.w("menu.host") if is_host else ScreenWords.w("menu.guest")]
 		var culture := String(sc.get("culture", "")).strip_edges()
 		if culture != "":
 			role.append(culture.replace("_", " ").capitalize())
 		if not bool(sc.get("connected", true)):
-			role.append("Connecting")
+			role.append(ScreenWords.w("menu.connecting"))
 		who.add_child(_label(" · ".join(role), &"SubtitleLabel"))
-		var state := _label("Ready" if is_ready else "Not ready", &"SectionLabel")
+		var state := _label(ScreenWords.w("menu.ready") if is_ready else ScreenWords.w("menu.not_ready"), &"SectionLabel")
 		state.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		state.modulate = Color(1, 1, 1, 1) if is_ready else Color(1, 1, 1, 0.6)
 		row.add_child(state)
 
 	if _coop_status_lbl != null and is_instance_valid(_coop_status_lbl):
-		var head := "%s here, %d ready." % [VoiceWords.count(here, "traveller"), ready_n]
-		_coop_status_lbl.text = "%s %s" % [head, "Everyone is in step." if synced else "Catching up with the host."] if coop_dev_details_open \
+		var head := ScreenWords.w("menu.here_ready", {"voicewords": VoiceWords.count(here, "traveller"), "ready_n": int(ready_n)})
+		_coop_status_lbl.text = "%s %s" % [head, ScreenWords.w("menu.everyone_is_in_step") if synced else ScreenWords.w("menu.catching_up_with_the_host")] if coop_dev_details_open \
 			else UiPanelModel.shared_strings().tr_key("title.coop_not_yet")
 	if _coop_lobby_parts != null and is_instance_valid(_coop_lobby_parts):
 		_coop_lobby_parts.visible = coop_dev_details_open
@@ -3579,16 +3577,12 @@ func _refresh_coop_lobby_hud() -> Dictionary:
 		_coop_invite_lbl.text = String(tel.get("invite_code", ""))
 	if _coop_ready_btn != null and is_instance_valid(_coop_ready_btn):
 		_coop_ready_btn.set_meta(&"ready", my_ready)
-		_coop_ready_btn.text = "Not Ready Yet" if my_ready else "I'm Ready"
+		_coop_ready_btn.text = ScreenWords.w("menu.not_ready_yet") if my_ready else ScreenWords.w("menu.im_ready")
 		_coop_ready_btn.theme_type_variation = &"" if my_ready else &"PrimaryButton"
 	if _coop_dev_box != null and is_instance_valid(_coop_dev_box):
 		_coop_dev_box.visible = coop_dev_details_open
 	if _coop_dev_lbl != null and is_instance_valid(_coop_dev_lbl):
-		_coop_dev_lbl.text = "Lockstep tick %d · %s · host and peer state hash %s" % [
-			coop_host.coop_tick(),
-			"IN SYNC" if synced else "SYNCING",
-			h_dig.substr(0, 12) if parity else "MISMATCH",
-		]
+		_coop_dev_lbl.text = ScreenWords.w("menu.lockstep_tick_host_and_peer", {"coop_host": int(coop_host.coop_tick()), "synced": ScreenWords.w("menu.in_sync") if synced else ScreenWords.w("menu.syncing"), "h_dig": h_dig.substr(0, 12) if parity else ScreenWords.w("menu.mismatch")})
 	coop_lobby_updated.emit(tel)
 	return tel
 
@@ -3611,13 +3605,13 @@ func ensure_coop_lobby_session() -> Dictionary:
 		"drop_rate_bps": 0,
 	})
 	coop_host = CoopSessionHost.new(coop_transport, _coop_scratch_dir, cseed, "old_empire", {"world.size": "tiny"})
-	var bres := coop_host.boot_world("Warden Aldric", "imperial", 1)
+	var bres := coop_host.boot_world(ScreenWords.w("menu.warden_aldric"), "imperial", 1)
 	if not bool(bres.get("ok", false)):
 		if _coop_status_lbl != null:
-			_coop_status_lbl.text = "Co-op demo unavailable: %s" % String(bres.get("error", "boot failed"))
-		return {"ok": false, "error": String(bres.get("error", "boot failed"))}
+			_coop_status_lbl.text = ScreenWords.w("menu.co_op_demo_unavailable", {"error": String(bres.get("error", ScreenWords.w("menu.boot_failed")))})
+		return {"ok": false, "error": String(bres.get("error", ScreenWords.w("menu.boot_failed")))}
 
-	coop_peer = CoopSessionClient.new(1, coop_transport, _coop_scratch_dir, "Wayfarer Astrid", "hearthfolk", 1)
+	coop_peer = CoopSessionClient.new(1, coop_transport, _coop_scratch_dir, ScreenWords.w("menu.wayfarer_astrid"), "hearthfolk", 1)
 	coop_transport.configure_link(1, {
 		"base_latency_ticks": 1,
 		"jitter_ticks": 0,
@@ -3680,7 +3674,7 @@ func teardown_coop_lobby_session() -> void:
 # ------------------------------------------------------------------------------
 
 func _build_codex_view() -> void:
-	var w := _make_window("WorldCodexWindow", "WorldCodexView", "World Codex", "", WINDOW_CODEX)
+	var w := _make_window("WorldCodexWindow", "WorldCodexView", ScreenWords.w("menu.world_codex"), "", WINDOW_CODEX)
 	_codex_view = w
 	_codex_back_btn = w.close_button
 	_codex_back_btn.name = "CodexBackButton"
@@ -3760,7 +3754,7 @@ func ensure_codex_mounted() -> Dictionary:
 	if _codex_status_lbl != null:
 		_codex_status_lbl.text = codex_screen.pages_line()
 		_codex_status_lbl.visible = false          # said beside the title; the book gets the room
-		_codex_view.call(&"set_title", "World Codex", codex_screen.pages_line())
+		_codex_view.call(&"set_title", ScreenWords.w("menu.world_codex"), codex_screen.pages_line())
 	return {
 		"ok": true,
 		"total_entries": tot,
@@ -3786,7 +3780,7 @@ func teardown_codex_view() -> void:
 # ------------------------------------------------------------------------------
 
 func _build_credits_view() -> void:
-	var w := _make_window("CreditsWindow", "CreditsView", "Credits", "The people and works behind this game", WINDOW_CREDITS)
+	var w := _make_window("CreditsWindow", "CreditsView", ScreenWords.w("menu.credits"), ScreenWords.w("menu.the_people_and_works_behind_2"), WINDOW_CREDITS)
 	_credits_view = w
 	w.close_requested.connect(func() -> void:
 		_play_menu_foley(&"panel_close")
@@ -3892,7 +3886,7 @@ func _refresh_credits_view() -> void:
 		_credits_list_vb.remove_child(c)
 		c.queue_free()
 	if md.strip_edges() == "":
-		_credits_list_vb.add_child(_label("The credits file is missing from this build.", &"", true))
+		_credits_list_vb.add_child(_label(ScreenWords.w("menu.the_credits_file_is_missing"), &"", true))
 		return
 	var body_px := _fs(17, Metrics.FLOOR_BODY)
 	var first_h1 := true

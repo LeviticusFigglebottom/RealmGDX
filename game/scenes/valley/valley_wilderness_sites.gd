@@ -23,6 +23,7 @@ signal site_opened(slot_id: int, site_id: String)
 signal site_closed(slot_id: int, site_id: String)
 signal site_action_executed(slot_id: int, site_id: String, action_id: String, receipt: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _SkinLib = preload("res://ui/ui_skin.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 
@@ -63,120 +64,120 @@ const SPOOR_CYCLE: Array[Dictionary] = [
 const SITE_SPECS: Array[Dictionary] = [
 	{
 		"id": "herbalist_glade",
-		"title": "The Herb Beds",
-		"short_label": "Herbalist Glade",
-		"sim_label": "Field Apothecary · Wild Herbs & Salves",
+		"title": "valley.wilderness_sites.the_herb_beds",
+		"short_label": "valley.wilderness_sites.herbalist_glade",
+		"sim_label": "valley.wilderness_sites.field_apothecary_wild_herbs",
 		"voxel": Vector3i(380, 37, 64),
 		"accent_hex": "#6dc986",
 		"trim_hex": "#2e5c42",
-		"motto": "Moonwort, comfrey and wild thyme in beds somebody weeds, with a drying rack and a mortar stone.",
+		"motto": "valley.wilderness_sites.moonwort_comfrey_and_wild_thyme",
 		"actions": [
 			{
 				"id": "gather_herbs",
-				"label": "1. Gather moonwort and comfrey",
-				"hint": "Cut the flowering stems and leave the roots",
+				"label": "valley.wilderness_sites.n_1_gather_moonwort_and_comfrey",
+				"hint": "valley.wilderness_sites.cut_the_flowering_stems_and",
 				"cue": "step_grass",
 			},
 			{
 				"id": "brew_poultice",
-				"label": "2. Make a poultice",
-				"hint": "Steep and grind dried feverfew and moonwort into a soothing salve",
+				"label": "valley.wilderness_sites.n_2_make_a_poultice",
+				"hint": "valley.wilderness_sites.steep_and_grind_dried_feverfew",
 				"cue": "mug_set",
 			},
 			{
 				"id": "log_botanical_note",
-				"label": "3. Press a leaf into your herbal",
-				"hint": "A herb you have pressed is a herb you will know again",
+				"label": "valley.wilderness_sites.n_3_press_a_leaf_into_your_herbal",
+				"hint": "valley.wilderness_sites.a_herb_you_have_pressed_is_a",
 				"cue": "page_turn",
 			},
 		],
 	},
 	{
 		"id": "standing_stone_shrine",
-		"title": "Elder Moss Standing-Stone Wayshrine",
-		"short_label": "Moss Wayshrine",
-		"sim_label": "Ancient Wayshrine · Stars, Sky & Hearthlight",
+		"title": "valley.wilderness_sites.elder_moss_standing_stone",
+		"short_label": "valley.wilderness_sites.moss_wayshrine",
+		"sim_label": "valley.wilderness_sites.ancient_wayshrine_stars_sky",
 		"voxel": Vector3i(580, 37, 64),
 		"accent_hex": "#7ac7d6",
 		"trim_hex": "#35535e",
-		"motto": "Carved basalt monolith circle etched with moss-veined star runes, stone bench & amber offering candles.",
+		"motto": "valley.wilderness_sites.carved_basalt_monolith_circle",
 		"actions": [
 			{
 				"id": "read_celestial_alignment",
-				"label": "1. Read Celestial Alignment",
-				"hint": "Study the moon's phase, rising stars & sky omens above the stones",
+				"label": "valley.wilderness_sites.n_1_read_celestial_alignment",
+				"hint": "valley.wilderness_sites.study_the_moons_phase_rising",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "light_offering_candle",
-				"label": "2. Light Wayfarer's Offering Candle",
-				"hint": "Kindle an amber candle in the shrine's lee for quiet shelter and warmth",
+				"label": "valley.wilderness_sites.n_2_light_wayfarers_offering",
+				"hint": "valley.wilderness_sites.kindle_an_amber_candle_in_the",
 				"cue": "matter_ignite",
 			},
 			{
 				"id": "invoke_roadfarer_blessing",
-				"label": "3. Invoke Roadfarer's Blessing",
-				"hint": "Speak the old travellers' prayer for steadied spirits on the long road",
+				"label": "valley.wilderness_sites.n_3_invoke_roadfarers_blessing",
+				"hint": "valley.wilderness_sites.speak_the_old_travellers_prayer",
 				"cue": "spell_sanctity_cast",
 			},
 		],
 	},
 	{
 		"id": "wildlife_tracking_blind",
-		"title": "The Hunter's Blind",
-		"short_label": "Hunter's Blind",
-		"sim_label": "Woodland Blind · Tracks, Wind & Game",
+		"title": "valley.wilderness_sites.the_hunters_blind",
+		"short_label": "valley.wilderness_sites.hunters_blind",
+		"sim_label": "valley.wilderness_sites.woodland_blind_tracks_wind_game",
 		"voxel": Vector3i(44, 37, 356),
 		"accent_hex": "#d9a54a",
 		"trim_hex": "#5a4224",
-		"motto": "Pine boughs woven into a wall, a bench behind it, and the wood going about its business in front.",
+		"motto": "valley.wilderness_sites.pine_boughs_woven_into_a_wall_a",
 		"actions": [
 			{
 				"id": "inspect_spoor",
-				"label": "1. Read the tracks",
-				"hint": "Hoofprints in the mud, clawed bark along the hollow",
+				"label": "valley.activity_stations.n_1_read_the_tracks",
+				"hint": "valley.wilderness_sites.hoofprints_in_the_mud_clawed",
 				"cue": "step_grass",
 			},
 			{
 				"id": "check_wind_scent",
-				"label": "2. Test the wind",
-				"hint": "Learn how near you can go before they smell you",
+				"label": "valley.activity_stations.n_2_test_the_wind",
+				"hint": "valley.wilderness_sites.learn_how_near_you_can_go",
 				"cue": "spell_air_cast",
 			},
 			{
 				"id": "submit_wildlife_census",
-				"label": "3. Count the herds and packs",
-				"hint": "How much game there is, and how bold the wolves are",
+				"label": "valley.wilderness_sites.n_3_count_the_herds_and_packs",
+				"hint": "valley.activity_stations.how_much_game_there_is_and_how",
 				"cue": "page_turn",
 			},
 		],
 	},
 	{
 		"id": "quarry_outcrop",
-		"title": "The Old Quarry",
-		"short_label": "Quarry Outcrop",
-		"sim_label": "Prospector's Cairn · Iron Seam & Assay",
+		"title": "valley.wilderness_sites.the_old_quarry",
+		"short_label": "valley.wilderness_sites.quarry_outcrop",
+		"sim_label": "valley.wilderness_sites.prospectors_cairn_iron_seam",
 		"voxel": Vector3i(388, 37, 714),
 		"accent_hex": "#cf7e4b",
 		"trim_hex": "#4a3833",
-		"motto": "Stepped stone with a red vein in it, a pick propped where somebody left it, and a barrow.",
+		"motto": "valley.wilderness_sites.stepped_stone_with_a_red_vein",
 		"actions": [
 			{
 				"id": "chip_ore_seam",
-				"label": "1. Chip at the seam",
-				"hint": "Iron, near the surface, for whoever swings the pick",
+				"label": "valley.wilderness_sites.n_1_chip_at_the_seam",
+				"hint": "valley.wilderness_sites.iron_near_the_surface_for",
 				"cue": "clang_metal",
 			},
 			{
 				"id": "assay_mineral_purity",
-				"label": "2. Try the ore",
-				"hint": "Wash some and weigh it, to see how rich the vein is",
+				"label": "valley.wilderness_sites.n_2_try_the_ore",
+				"hint": "valley.wilderness_sites.wash_some_and_weigh_it_to_see",
 				"cue": "step_stone_1",
 			},
 			{
 				"id": "load_salvaged_ore",
-				"label": "3. Load ore for the haulers",
-				"hint": "They come by once a day and pay on the spot",
+				"label": "valley.wilderness_sites.n_3_load_ore_for_the_haulers",
+				"hint": "valley.wilderness_sites.they_come_by_once_a_day_and_pay",
 				"cue": "ui_coin_clink",
 			},
 		],
@@ -276,11 +277,11 @@ func _seed_fallback_mining_settlements() -> void:
 		{
 			"settlement_index": 0,
 			"chronicle_settlement_id": 1001,
-			"name": "Belorgard Quarry",
+			"name": ScreenWords.w("valley.wilderness_sites.belorgard_quarry"),
 			"population": 240,
 			"immigrant_miners": 0,
 			"chronicle_realm_id": 1,
-			"realm_name": "Belorgard March",
+			"realm_name": ScreenWords.w("valley.wilderness_sites.belorgard_march"),
 			"culture_id": "hearthfolk",
 			"geology_terrain": "mountain",
 			"biome_id": "alpine",
@@ -291,11 +292,11 @@ func _seed_fallback_mining_settlements() -> void:
 		{
 			"settlement_index": 1,
 			"chronicle_settlement_id": 1002,
-			"name": "Redmere Hills",
+			"name": ScreenWords.w("valley.wilderness_sites.redmere_hills"),
 			"population": 195,
 			"immigrant_miners": 0,
 			"chronicle_realm_id": 1,
-			"realm_name": "Belorgard March",
+			"realm_name": ScreenWords.w("valley.wilderness_sites.belorgard_march"),
 			"culture_id": "hearthfolk",
 			"geology_terrain": "hill",
 			"biome_id": "pine_upland",
@@ -306,11 +307,11 @@ func _seed_fallback_mining_settlements() -> void:
 		{
 			"settlement_index": 2,
 			"chronicle_settlement_id": 1003,
-			"name": "Hollowbone Fen",
+			"name": ScreenWords.w("valley.wilderness_sites.hollowbone_fen"),
 			"population": 150,
 			"immigrant_miners": 0,
 			"chronicle_realm_id": 1,
-			"realm_name": "Belorgard March",
+			"realm_name": ScreenWords.w("valley.wilderness_sites.belorgard_march"),
 			"culture_id": "hearthfolk",
 			"geology_terrain": "bog",
 			"biome_id": "fen",
@@ -481,7 +482,7 @@ func build_sites(world: ValleyWorld, build_visuals: bool = true) -> Array[Dictio
 	if world == null:
 		return []
 
-	for spec: Dictionary in SITE_SPECS:
+	for spec: Dictionary in ScreenWords.said(SITE_SPECS):
 		var site_id := String(spec["id"])
 		var vox: Vector3i = spec["voxel"] as Vector3i
 		var g_info := _grounded_world_pos_for_voxel(world, vox)
@@ -588,15 +589,15 @@ func _build_site_mesh(rec: Dictionary) -> Node3D:
 	if DisplayServer.get_name() != "headless":
 		var lbl := Label3D.new()
 		lbl.name = "ProximityBillboard"
-		var prompt_txt := "Explore Landmark"
+		var prompt_txt := ScreenWords.w("valley.wilderness_sites.explore_landmark")
 		if site_id == "herbalist_glade":
-			prompt_txt = "Forage & Brew"
+			prompt_txt = ScreenWords.w("valley.wilderness_sites.forage_brew")
 		elif site_id == "standing_stone_shrine":
-			prompt_txt = "Commune & Bless"
+			prompt_txt = ScreenWords.w("valley.wilderness_sites.commune_bless")
 		elif site_id == "wildlife_tracking_blind":
-			prompt_txt = "Track & Survey"
+			prompt_txt = ScreenWords.w("valley.wilderness_sites.track_survey")
 		elif site_id == "quarry_outcrop":
-			prompt_txt = "Prospect & Chip"
+			prompt_txt = ScreenWords.w("valley.wilderness_sites.prospect_chip")
 		InputPrompt.live(lbl, "%s\n[@interact] %s" % [String(rec["title"]), prompt_txt])
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0042
@@ -1085,9 +1086,9 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 	if _session != null and _session.game_session != null and _session.game_session.slots != null:
 		if _session.game_session.slots.is_active(sid):
 			person_id = int(_session.game_session.slots.person_of(sid))
-	var display_name := String(opts.get("display_name", "Wayfarer")).strip_edges()
+	var display_name := String(opts.get("display_name", ScreenWords.w("valley.activity_stations.wayfarer"))).strip_edges()
 	if display_name == "":
-		display_name = "Wayfarer"
+		display_name = ScreenWords.w("valley.activity_stations.wayfarer")
 	var cult := String(opts.get("culture_id", _modal_skin_id)).strip_edges().to_lower()
 	if cult == "":
 		cult = "hearthfolk"
@@ -1113,7 +1114,7 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 	if not mining_sim.is_slot_active(sid):
 		mining_sim.join_slot(sid, person_id, display_name, 1400, cult)
 	var claim_id := 0
-	var stk := mining_sim.prospect_and_stake(sid, 0, "shallow_drift", "hematite_iron", "Belorgard Quarry Bench")
+	var stk := mining_sim.prospect_and_stake(sid, 0, "shallow_drift", "hematite_iron", ScreenWords.w("valley.wilderness_sites.belorgard_quarry_bench"))
 	if bool(stk.get("ok", false)):
 		claim_id = int(stk["claim_id"])
 		# Shore surface quarry bench safely with oak props + pump + safety lantern
@@ -1122,7 +1123,7 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 	# 5. Bound or local ItemLedger: ensure slot is active without disturbing existing state
 	var ledger := _active_ledger()
 	if ledger != null and not ledger.is_slot_active(sid):
-		var sname := _session.settlement_name() if _session != null else "Belorgard"
+		var sname := _session.settlement_name() if _session != null else ScreenWords.w("valley.wilderness_sites.belorgard")
 		ledger.join_player(sid, person_id, display_name, sname, cult, 360)
 
 	var slot_rec := {
@@ -1229,7 +1230,7 @@ func perform_site_action(site_id: String, action_id: String, slot_id: int = -1, 
 
 	if not bool(result.get("ok", false)):
 		if String(result.get("text", "")) != "":           # a refusal in words stands on the card, as an act's result does
-			(slot_rec["last_badge_by_site"] as Dictionary)[clean_site] = "Not now"
+			(slot_rec["last_badge_by_site"] as Dictionary)[clean_site] = ScreenWords.w("valley.activity_stations.not_now")
 			(slot_rec["last_summary_by_site"] as Dictionary)[clean_site] = String(result["text"])
 			if _modal_open and _active_site_id == clean_site and _active_slot_id == sid:
 				_refresh_modal()
@@ -1315,7 +1316,7 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 				if not bool(ry.get("ok", false)):
 					return ry
 				gathered_total += int(ry.get("qty", 0))
-				species_notes.append("%d wild thyme and yarrow" % int(ry.get("qty", 0)))
+				species_notes.append(ScreenWords.w("valley.wilderness_sites.wild_thyme_and_yarrow", {"qty": int(ry.get("qty", 0))}))
 				forage_receipts.append(ry)
 			else:
 				var m_pid := _ensure_ready_herb_patch(slot_rec, "moonwort_patch_id", "sunbloom", sid)
@@ -1327,23 +1328,19 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 				if not bool(r_comf.get("ok", false)):
 					return r_comf
 				gathered_total = int(r_moon.get("qty", 0)) + int(r_comf.get("qty", 0))
-				species_notes.append("%d moonwort and sunbloom" % int(r_moon.get("qty", 0)))
-				species_notes.append("%d comfrey and feverfew" % int(r_comf.get("qty", 0)))
+				species_notes.append(ScreenWords.w("valley.wilderness_sites.moonwort_and_sunbloom", {"qty": int(r_moon.get("qty", 0))}))
+				species_notes.append(ScreenWords.w("valley.wilderness_sites.comfrey_and_feverfew", {"qty": int(r_comf.get("qty", 0))}))
 				forage_receipts.append(r_moon)
 				forage_receipts.append(r_comf)
 
 			slot_rec["herbs_gathered"] = int(slot_rec["herbs_gathered"]) + gathered_total
-			var detail := "You cut what the beds could spare this %s, roots left in: %s. %s gathered so far." % [
-				String(herbalism_sim.season).to_lower(),
-				", ".join(species_notes),
-				VoiceWords.count(int(slot_rec["herbs_gathered"]), "herb"),
-			]
+			var detail := ScreenWords.w("valley.wilderness_sites.you_cut_what_the_beds_could", {"herbalism_sim": String(herbalism_sim.season).to_lower(), "join": ", ".join(species_notes), "herbs_gathered": VoiceWords.count(int(slot_rec["herbs_gathered"]), "herb")})
 			return {
 				"ok": true,
 				"audio_cue": "step_grass",
-				"badge": "%s gathered" % VoiceWords.count(gathered_total, "herb"),
+				"badge": ScreenWords.w("valley.wilderness_sites.gathered", {"count": VoiceWords.count(gathered_total, "herb")}),
 				"detail": detail,
-				"notice_line": "You gathered %s from the herb beds into your satchel." % ", ".join(species_notes),
+				"notice_line": ScreenWords.w("valley.wilderness_sites.you_gathered_from_the_herb_beds", {"join": ", ".join(species_notes)}),
 				"sim_result": {
 					"gathered_qty": gathered_total,
 					"season": herbalism_sim.season,
@@ -1364,7 +1361,7 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			if have_sun < 1 or have_fev < 1:
 				if herbalism_sim.season == "Winter":
 					# Sheltered herbalist coldframe provides live herbs when winter snow blankets open beds
-					herbalism_sim.set_climate_state("Spring", herbalism_sim.weather_state, herbalism_sim.precipitation_bps, herbalism_sim.ambient_temp_dc)
+					herbalism_sim.set_climate_state("Spring", herbalism_sim.weather_state, herbalism_sim.precipitation_bps, herbalism_sim.ambient_temp_dc)  # l10n: ok (the season as the weather keeps it)
 				if have_sun < 1:
 					var mp := _ensure_ready_herb_patch(slot_rec, "moonwort_patch_id", "sunbloom", sid)
 					herbalism_sim.forage_specimen(sid, mp, "root_sparing", ledger)
@@ -1387,19 +1384,13 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 				return b_res
 			slot_rec["poultices_brewed"] = int(slot_rec["poultices_brewed"]) + 1
 			var pot_pct := int(b_res.get("potency_bps", 7800)) / 100
-			var detail := "You made a %s, %s. %s made so far." % [
-				String(b_res.get("display_name", "Field Poultice")).to_lower(),
-				_strength_word(pot_pct),
-				VoiceWords.count(int(slot_rec["poultices_brewed"]), "poultice"),
-			]
+			var detail := ScreenWords.w("valley.wilderness_sites.you_made_a_made_so_far", {"display_name": String(b_res.get("display_name", ScreenWords.w("valley.wilderness_sites.field_poultice"))).to_lower(), "strength_word": _strength_word(pot_pct), "poultices_brewed": VoiceWords.count(int(slot_rec["poultices_brewed"]), "poultice")})
 			return {
 				"ok": true,
 				"audio_cue": "mug_set",
-				"badge": "Poultice made",
+				"badge": ScreenWords.w("valley.wilderness_sites.poultice_made"),
 				"detail": detail,
-				"notice_line": "You made a %s at the herb beds, %s." % [
-					String(b_res.get("display_name", "Field Poultice")).to_lower(), _strength_word(pot_pct)
-				],
+				"notice_line": ScreenWords.w("valley.wilderness_sites.you_made_a_at_the_herb_beds", {"display_name": String(b_res.get("display_name", ScreenWords.w("valley.wilderness_sites.field_poultice"))).to_lower(), "strength_word": _strength_word(pot_pct)}),
 				"sim_result": b_res,
 			}
 
@@ -1407,23 +1398,20 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			var cursor := int(slot_rec["botanical_cursor"])
 			slot_rec["botanical_cursor"] = cursor + 1
 			var sp_id: String = BOTANICAL_SPECIES_CYCLE[cursor % BOTANICAL_SPECIES_CYCLE.size()]
-			var note_txt := "Pressed at the herb beds by the north meadow: %s, in dew-bloom." % sp_id.replace("_", " ")
+			var note_txt := ScreenWords.w("valley.wilderness_sites.pressed_at_the_herb_beds_by_the", {"sp_id": sp_id.replace("_", " ")})
 			var r_rec := herbalism_sim.record_herbal(sid, sp_id, "temperate_meadow", note_txt)
 			if not bool(r_rec.get("ok", false)):
 				return r_rec
 			slot_rec["botanical_notes_logged"] = int(slot_rec["botanical_notes_logged"]) + 1
 			var codex_entry := _record_codex_discovery(sid, "livelihoods", cursor)
 			var sp_def: Dictionary = HerbalismSim.FLORA_CATALOG[sp_id] as Dictionary
-			var detail := "You pressed %s into your herbal. It holds %s now." % [
-				String(sp_def["display_name"]).to_lower(),
-				VoiceWords.count(int(r_rec.get("catalog_count", 1)), "kind"),
-			]
+			var detail := ScreenWords.w("valley.wilderness_sites.you_pressed_into_your_herbal_it", {"display_name": String(sp_def["display_name"]).to_lower(), "catalog_count": VoiceWords.count(int(r_rec.get("catalog_count", 1)), "kind")})
 			return {
 				"ok": true,
 				"audio_cue": "page_turn",
-				"badge": "Pressed into the herbal",
+				"badge": ScreenWords.w("valley.wilderness_sites.pressed_into_the_herbal"),
 				"detail": detail,
-				"notice_line": "You pressed %s into your herbal." % String(sp_def["display_name"]).to_lower(),
+				"notice_line": ScreenWords.w("valley.wilderness_sites.you_pressed_into_your_herbal", {"display_name": String(sp_def["display_name"]).to_lower()}),
 				"sim_result": {
 					"species_id": sp_id,
 					"entry_id": int(r_rec.get("entry_id", 0)),
@@ -1436,24 +1424,24 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			return {"ok": false, "error": "unknown_herbalist_action:" + act_id}
 
 
-const HAULERS_GONE := "The haulers have been and gone. They come by once a day."
-const NOTHING_TO_LOAD := "There is nothing chipped to load. Work the seam first."
-const SKY_READ_TODAY := "You have read tonight's sky. It will be the same until tomorrow."
+const HAULERS_GONE := "valley.wilderness_sites.the_haulers_have_been_and_gone"
+const NOTHING_TO_LOAD := "valley.wilderness_sites.there_is_nothing_chipped_to"
+const SKY_READ_TODAY := "valley.wilderness_sites.you_have_read_tonights_sky_it"
 const MOON_WORDS := {
-	"new_moon": "There is no moon tonight.", "waxing_crescent": "The moon is a thin sickle, and growing.",
-	"first_quarter": "The moon is half full, and growing.", "waxing_gibbous": "The moon is nearly full.",
-	"full_moon": "The moon is full.", "waning_gibbous": "The moon is just past full.",
-	"last_quarter": "The moon is half full, and shrinking.", "waning_crescent": "The moon is a thin sickle, and fading.",
+	"new_moon": "valley.wilderness_sites.there_is_no_moon_tonight", "waxing_crescent": "valley.wilderness_sites.the_moon_is_a_thin_sickle_and",
+	"first_quarter": "valley.wilderness_sites.the_moon_is_half_full_and", "waxing_gibbous": "valley.wilderness_sites.the_moon_is_nearly_full",
+	"full_moon": "valley.wilderness_sites.the_moon_is_full", "waning_gibbous": "valley.wilderness_sites.the_moon_is_just_past_full",
+	"last_quarter": "valley.wilderness_sites.the_moon_is_half_full_and_2", "waning_crescent": "valley.wilderness_sites.the_moon_is_a_thin_sickle_and_2",
 }
 
 
 ## What a reading of the sky says, in plain words: the moon, and the star shape learnt ("" when he knows them all).
 static func sky_words(phase: String, star_shape: String) -> String:
-	var moon := String(MOON_WORDS.get(phase, "The moon keeps behind the haze."))
+	var moon := ScreenWords.w(MOON_WORDS.get(phase, ScreenWords.w("valley.wilderness_sites.the_moon_keeps_behind_the_haze")))
 	if star_shape == "":
-		return moon + " You know every star shape over this road by now."
+		return moon + ScreenWords.w("valley.wilderness_sites.you_know_every_star_shape_over")
 	var shape := "the " + star_shape.substr(4) if star_shape.begins_with("The ") else star_shape
-	return "%s You make out %s among the stars, and will know it again." % [moon, shape]
+	return ScreenWords.w("valley.wilderness_sites.you_make_out_among_the_stars", {"moon": moon, "shape": shape})
 
 
 ## The wayside shrine's reading of the sky for the slot (ValleyPlaces "wayshrine", choice "stars"): the moon and one
@@ -1467,7 +1455,7 @@ func read_sky(slot_id: int = -1) -> String:
 
 func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
 	var wsim := _active_weather_sim()
-	var wsnap := wsim.get_snapshot() if wsim != null else {"weather_state": "clear", "ambient_temp_dc": 150, "season": "Spring", "wind_speed_dkts": 80}
+	var wsnap := wsim.get_snapshot() if wsim != null else {"weather_state": "clear", "ambient_temp_dc": 150, "season": ScreenWords.w("valley.wilderness_sites.spring"), "wind_speed_dkts": 80}
 	var w_state := String(wsnap.get("weather_state", "clear"))
 	var cur_tick := 1440
 	if _session != null and _session.chronicle != null and _session.chronicle.has_method(&"get_tick"):
@@ -1479,7 +1467,7 @@ func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			# The same sky all day: one reading a day (QA audit 2: four presses, four star shapes learnt for nothing).
 			var today := cur_tick / AstronomyOmensSim.TICKS_PER_DAY
 			if int(slot_rec.get("sky_read_day", 0)) == today:
-				return {"ok": false, "error": "once_a_day", "text": SKY_READ_TODAY}
+				return {"ok": false, "error": "once_a_day", "text": ScreenWords.w(SKY_READ_TODAY)}
 			slot_rec["sky_read_day"] = today
 			var eph := astronomy_sim.get_current_ephemeris()
 			var pred := astronomy_sim.predict_eclipse(sid, 180)
@@ -1513,18 +1501,11 @@ func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			slot_rec["last_lunar_phase"] = String(eph.get("lunar_phase", "new_moon"))
 			slot_rec["last_constellation"] = charted_name
 			var pred_d: Dictionary = pred.get("prediction", {}) as Dictionary
-			var detail := "The moon is a %s, the sky %s. You charted %s. In the half-year ahead: %s, %s, %s." % [
-				String(slot_rec["last_lunar_phase"]).replace("_", " "),
-				w_state.replace("_", " "),
-				charted_name if charted_name != "" else "nothing new",
-				VoiceWords.count(int(pred_d.get("blood_moon_count", 0)), "blood moon"),
-				VoiceWords.count(int(pred_d.get("solar_eclipse_count", 0)), "eclipse", "eclipses"),
-				VoiceWords.count(int(pred_d.get("comet_count", 0)), "comet"),
-			]
+			var detail := ScreenWords.w("valley.wilderness_sites.the_moon_is_a_the_sky_you", {"last_lunar_phase": String(slot_rec["last_lunar_phase"]).replace("_", " "), "w_state": w_state.replace("_", " "), "charted_name": charted_name if charted_name != "" else ScreenWords.w("valley.wilderness_sites.nothing_new"), "blood_moon_count": VoiceWords.count(int(pred_d.get("blood_moon_count", 0)), ScreenWords.w("valley.wilderness_sites.blood_moon")), "solar_eclipse_count": VoiceWords.count(int(pred_d.get("solar_eclipse_count", 0)), "eclipse", "eclipses"), "comet_count": VoiceWords.count(int(pred_d.get("comet_count", 0)), "comet")})
 			return {
 				"ok": true,
 				"audio_cue": "ui_notice_chime",
-				"badge": "The sky read",
+				"badge": ScreenWords.w("valley.wilderness_sites.the_sky_read"),
 				"detail": detail,
 				"notice_line": sky_words(String(slot_rec["last_lunar_phase"]), charted_name),
 				"sim_result": {
@@ -1548,17 +1529,13 @@ func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			var music_res := _trigger_shrine_music(sid, AdaptiveMusicDirector.STATE_PEACEFUL_SETTLEMENT, "wilderness_shrine_candle")
 			slot_rec["last_music_mood"] = String(music_res.get("mood", String(AdaptiveMusicDirector.STATE_PEACEFUL_SETTLEMENT)))
 			var temp_c := float(int(wsnap.get("ambient_temp_dc", 150))) / 10.0
-			var detail := "You lit an offering candle in the lee of the stone (%s so far). The air is %s and %s; the light warms you." % [
-				VoiceWords.count(int(slot_rec["candles_lit"]), "candle"),
-				ValleyActivityStations._warmth_word(temp_c),
-				w_state.replace("_", " "),
-			]
+			var detail := ScreenWords.w("valley.wilderness_sites.you_lit_an_offering_candle_in", {"candles_lit": VoiceWords.count(int(slot_rec["candles_lit"]), "candle"), "warmth_word": ValleyActivityStations._warmth_word(temp_c), "w_state": w_state.replace("_", " ")})
 			return {
 				"ok": true,
 				"audio_cue": "matter_ignite",
-				"badge": "Candle lit",
+				"badge": ScreenWords.w("valley.wilderness_sites.candle_lit"),
 				"detail": detail,
-				"notice_line": "You lit a wayfarer's candle at the old shrine. Its light warms you and calms you.",
+				"notice_line": ScreenWords.w("valley.wilderness_sites.you_lit_a_wayfarers_candle_at"),
 				"music_receipt": music_res,
 				"sim_result": {
 					"candles_lit": int(slot_rec["candles_lit"]),
@@ -1578,7 +1555,7 @@ func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 				sid,
 				omen_k,
 				active_sid,
-				"Roadfarer's Blessing invoked at Elder Moss Wayshrine under %s skies." % w_state
+				ScreenWords.w("valley.wilderness_sites.roadfarers_blessing_invoked_at", {"w_state": w_state})
 			)
 			slot_rec["blessings_invoked"] = int(slot_rec["blessings_invoked"]) + 1
 			slot_rec["morale_points"] = mini(100, int(slot_rec["morale_points"]) + 12)
@@ -1594,15 +1571,13 @@ func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 				})
 			var music_res := _trigger_shrine_music(sid, AdaptiveMusicDirector.STATE_VICTORY_FLOURISH, "wilderness_shrine_blessing")
 			slot_rec["last_music_mood"] = String(music_res.get("mood", String(AdaptiveMusicDirector.STATE_VICTORY_FLOURISH)))
-			var detail := "The roadfarer's blessing is on you (%s so far). You feel warmer and in better heart." % [
-				VoiceWords.count(int(slot_rec["blessings_invoked"]), "blessing"),
-			]
+			var detail := ScreenWords.w("valley.wilderness_sites.the_roadfarers_blessing_is_on", {"blessings_invoked": VoiceWords.count(int(slot_rec["blessings_invoked"]), "blessing")})
 			return {
 				"ok": true,
 				"audio_cue": "spell_sanctity_cast",
-				"badge": "Roadfarer's blessing",
+				"badge": ScreenWords.w("valley.wilderness_sites.roadfarers_blessing"),
 				"detail": detail,
-				"notice_line": "You asked the roadfarer's blessing at the old shrine. You feel warmer and in better heart.",
+				"notice_line": ScreenWords.w("valley.wilderness_sites.you_asked_the_roadfarers"),
 				"music_receipt": music_res,
 				"sim_result": {
 					"blessings_invoked": int(slot_rec["blessings_invoked"]),
@@ -1618,7 +1593,7 @@ func _exec_shrine_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 
 func _exec_wildlife_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
 	var wsim := _active_weather_sim()
-	var wsnap := wsim.get_snapshot() if wsim != null else {"season": "Spring", "weather_state": "clear", "wind_azimuth_deg": 240, "wind_speed_dkts": 80}
+	var wsnap := wsim.get_snapshot() if wsim != null else {"season": ScreenWords.w("valley.wilderness_sites.spring"), "weather_state": "clear", "wind_azimuth_deg": 240, "wind_speed_dkts": 80}
 	var w_az := posmod(int(wsnap.get("wind_azimuth_deg", 240)), 360)
 	var w_mmps := clampi(int(wsnap.get("wind_speed_dkts", 80)) * 51, 500, 35000)
 
@@ -1641,15 +1616,15 @@ func _exec_wildlife_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			slot_rec["spoor_inspected"] = int(slot_rec["spoor_inspected"]) + 1
 			slot_rec["last_spoor_glyph"] = String(inspected.get("shape_glyph", "chevron_hoof"))
 			slot_rec["last_spoor_badge"] = String(inspected.get("badge_token", "^V"))
-			var who := String(inspected.get("species_name", "Red Deer")).to_lower()
-			var sign_word := String(inspected.get("label", "Cloven Hoofprint")).to_lower()
+			var who := String(inspected.get("species_name", ScreenWords.w("valley.activity_stations.red_deer"))).to_lower()
+			var sign_word := String(inspected.get("label", ScreenWords.w("valley.wilderness_sites.cloven_hoofprint"))).to_lower()
 			var way := ValleyActivityStations.compass_word(int(inspected.get("heading_deg", heading)))
 			return {
 				"ok": true,
 				"audio_cue": "step_grass",
 				"badge": who.capitalize(),
-				"detail": "%s: %s, %s. They went %s." % [sign_word.left(1).to_upper() + sign_word.substr(1), who, ValleyActivityStations._fresh_word(int(inspected.get("freshness_milli", 940))), way],
-				"notice_line": "You read the tracks by the blind: %s, gone %s." % [who, way],
+				"detail": ScreenWords.w("valley.activity_stations.they_went", {"sign_word": sign_word.left(1).to_upper() + sign_word.substr(1), "who": who, "freshness_milli": ValleyActivityStations._fresh_word(int(inspected.get("freshness_milli", 940))), "way": way}),
+				"notice_line": ScreenWords.w("valley.wilderness_sites.you_read_the_tracks_by_the", {"who": who, "way": way}),
 				"sim_result": inspected,
 			}
 
@@ -1664,19 +1639,14 @@ func _exec_wildlife_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			slot_rec["scent_checks"] = int(slot_rec["scent_checks"]) + 1
 			slot_rec["last_scent_stance"] = String(deer_scent.get("stance", "downwind"))
 			slot_rec["last_scent_mm"] = int(deer_scent.get("detection_distance_mm", 0))
-			var side := {"downwind": "Go in with the wind at your back", "crosswind": "Go in across the wind", "upwind": "Go in against the wind"}
-			var detail := "The wind is out of the %s. %s, and a stag has your scent at %s, a wolf at %s." % [
-				ValleyActivityStations.compass_word(w_az),
-				String(side.get(String(slot_rec["last_scent_stance"]), "Go in as you stand")),
-				ValleyActivityStations.paces_words(int(deer_scent["detection_distance_mm"])),
-				ValleyActivityStations.paces_words(int(wolf_scent["detection_distance_mm"])),
-			]
+			var side := {"downwind": ScreenWords.w("valley.wilderness_sites.go_in_with_the_wind_at_your"), "crosswind": ScreenWords.w("valley.wilderness_sites.go_in_across_the_wind"), "upwind": ScreenWords.w("valley.wilderness_sites.go_in_against_the_wind")}
+			var detail := ScreenWords.w("valley.wilderness_sites.the_wind_is_out_of_the_and_a", {"compass_word": ValleyActivityStations.compass_word(w_az), "last_scent_stance": String(side.get(String(slot_rec["last_scent_stance"]), ScreenWords.w("valley.wilderness_sites.go_in_as_you_stand"))), "detection_distance_m": ValleyActivityStations.paces_words(int(deer_scent["detection_distance_mm"])), "detection_distance_m2": ValleyActivityStations.paces_words(int(wolf_scent["detection_distance_mm"]))})
 			return {
 				"ok": true,
 				"audio_cue": "spell_air_cast",
-				"badge": "The wind",
+				"badge": ScreenWords.w("valley.activity_stations.the_wind"),
 				"detail": detail,
-				"notice_line": "The wind by the blind is out of the %s." % ValleyActivityStations.compass_word(w_az),
+				"notice_line": ScreenWords.w("valley.wilderness_sites.the_wind_by_the_blind_is_out_of", {"compass_word": ValleyActivityStations.compass_word(w_az)}),
 				"sim_result": {
 					"red_deer": deer_scent,
 					"dire_wolf_pack": wolf_scent,
@@ -1713,11 +1683,9 @@ func _exec_wildlife_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			return {
 				"ok": true,
 				"audio_cue": "page_turn",
-				"badge": "Counted",
-				"detail": "You counted %s of game and %s from the blind. %d travellers in a hundred meet trouble on the road." % [
-					VoiceWords.count(herbivores, "head", "head"), VoiceWords.count(predators, "wolf", "wolves"), raid_pct],
-				"notice_line": "You counted the wood from the blind: %s of game, %s." % [
-					VoiceWords.count(herbivores, "head", "head"), VoiceWords.count(predators, "wolf", "wolves")],
+				"badge": ScreenWords.w("valley.wilderness_sites.counted"),
+				"detail": ScreenWords.w("valley.wilderness_sites.you_counted_of_game_and_from", {"count": VoiceWords.count(herbivores, "head", "head"), "count2": VoiceWords.count(predators, "wolf", "wolves"), "raid_pct": raid_pct}),
+				"notice_line": ScreenWords.w("valley.wilderness_sites.you_counted_the_wood_from_the", {"count": VoiceWords.count(herbivores, "head", "head"), "count2": VoiceWords.count(predators, "wolf", "wolves")}),
 				"sim_result": entry,
 			}
 		_:
@@ -1731,7 +1699,7 @@ func _ensure_active_quarry_claim(sid: int, slot_rec: Dictionary) -> int:
 	if need_new:
 		if mining_sim.settlements.is_empty():
 			_seed_fallback_mining_settlements()
-		var stk := mining_sim.prospect_and_stake(sid, 0, "shallow_drift", "hematite_iron", "Belorgard Quarry Seam")
+		var stk := mining_sim.prospect_and_stake(sid, 0, "shallow_drift", "hematite_iron", ScreenWords.w("valley.wilderness_sites.belorgard_quarry_seam"))
 		if bool(stk.get("ok", false)):
 			cid = int(stk["claim_id"])
 			slot_rec["quarry_claim_id"] = cid
@@ -1766,18 +1734,13 @@ func _exec_quarry_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			slot_rec["ore_chipped_tons"] = int(slot_rec["ore_chipped_tons"]) + tons
 			var m_st := mining_sim.get_slot_state(sid)
 			var raw_iron := int((m_st.get("raw_ore_stock", {}) as Dictionary).get("hematite_iron", 0))
-			var detail := "You chipped %s of iron ore from the seam. You have %s raw; %s left in the face, which %s." % [
-				VoiceWords.count(tons, "ton"),
-				VoiceWords.count(raw_iron, "ton"),
-				VoiceWords.count(int(ex.get("reserve_remaining", 0)), "ton"),
-				"holds firm" if int(ex.get("stability_bp", 8000)) >= 6000 else "is getting loose",
-			]
+			var detail := ScreenWords.w("valley.wilderness_sites.you_chipped_of_iron_ore_from", {"count": VoiceWords.count(tons, "ton"), "count2": VoiceWords.count(raw_iron, "ton"), "reserve_remaining": VoiceWords.count(int(ex.get("reserve_remaining", 0)), "ton"), "stability_bp": ScreenWords.w("valley.wilderness_sites.holds_firm") if int(ex.get("stability_bp", 8000)) >= 6000 else ScreenWords.w("valley.wilderness_sites.is_getting_loose")})
 			return {
 				"ok": true,
 				"audio_cue": "clang_metal",
-				"badge": "%s of ore" % VoiceWords.count(tons, "ton"),
+				"badge": ScreenWords.w("valley.wilderness_sites.of_ore", {"count": VoiceWords.count(tons, "ton")}),
 				"detail": detail,
-				"notice_line": "You chipped %s of iron ore at the old quarry (%s raw now)." % [VoiceWords.count(tons, "ton"), VoiceWords.count(raw_iron, "ton")],
+				"notice_line": ScreenWords.w("valley.wilderness_sites.you_chipped_of_iron_ore_at_the", {"count": VoiceWords.count(tons, "ton"), "count2": VoiceWords.count(raw_iron, "ton")}),
 				"sim_result": ex,
 			}
 
@@ -1795,19 +1758,13 @@ func _exec_quarry_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			slot_rec["assays_completed"] = int(slot_rec["assays_completed"]) + 1
 			slot_rec["last_assay_purity_bp"] = purity_bp
 			var royalty_bp := int(cl.get("royalty_bp", 1000))
-			var detail := "The vein is %s iron; the realm takes %d in the hundred. %s" % [
-				_richness_word(purity_bp),
-				royalty_bp / 100,
-				"You washed a ton of it clean." if bool(stamped_res.get("ok", false)) else "You tried a sample from the surface.",
-			]
+			var detail := ScreenWords.w("valley.wilderness_sites.the_vein_is_iron_the_realm", {"richness_word": _richness_word(purity_bp), "royalty_bp": int(royalty_bp / 100), "ok": ScreenWords.w("valley.wilderness_sites.you_washed_a_ton_of_it_clean") if bool(stamped_res.get("ok", false)) else ScreenWords.w("valley.wilderness_sites.you_tried_a_sample_from_the")})
 			return {
 				"ok": true,
 				"audio_cue": "step_stone_1",
-				"badge": "%s iron" % _richness_word(purity_bp).capitalize(),
+				"badge": ScreenWords.w("valley.wilderness_sites.iron", {"richness_word": _richness_word(purity_bp).capitalize()}),
 				"detail": detail,
-				"notice_line": "You tried the old quarry's vein: %s iron. The realm takes %d in the hundred." % [
-					_richness_word(purity_bp), royalty_bp / 100
-				],
+				"notice_line": ScreenWords.w("valley.wilderness_sites.you_tried_the_old_quarrys_vein", {"richness_word": _richness_word(purity_bp), "royalty_bp": int(royalty_bp / 100)}),
 				"sim_result": {
 					"purity_bp": purity_bp,
 					"royalty_bp": royalty_bp,
@@ -1823,13 +1780,13 @@ func _exec_quarry_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			var in_journey: bool = _session != null and _session.chronicle != null
 			var today := int(_session.chronicle.call(&"get_tick")) / 1440 if in_journey else 0
 			if in_journey and int(slot_rec.get("ore_load_day", -1)) == today:
-				return {"ok": false, "error": "once_a_day", "text": HAULERS_GONE}
+				return {"ok": false, "error": "once_a_day", "text": ScreenWords.w(HAULERS_GONE)}
 			var m_sl: Dictionary = mining_sim.slots[sid] as Dictionary
 			var stamped_map: Dictionary = m_sl["stamped_ore_stock"] as Dictionary
 			var raw_map: Dictionary = m_sl["raw_ore_stock"] as Dictionary
 			if int(stamped_map.get("hematite_iron", 0)) <= 0 and int(raw_map.get("hematite_iron", 0)) <= 0:
 				if in_journey:
-					return {"ok": false, "error": "no_ore", "text": NOTHING_TO_LOAD}
+					return {"ok": false, "error": "no_ore", "text": ScreenWords.w(NOTHING_TO_LOAD)}
 				var chip_r := mining_sim.excavate_shift(sid, cid, 2, null, false)
 				if not bool(chip_r.get("ok", false)):
 					return chip_r
@@ -1875,18 +1832,13 @@ func _exec_quarry_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			slot_rec["ore_loaded_loads"] = int(slot_rec["ore_loaded_loads"]) + 1
 			slot_rec["salvage_coin_cp"] = int(slot_rec["salvage_coin_cp"]) + payout_cp
 			slot_rec["coin_cp"] = _purse_now(sid, int(slot_rec["coin_cp"]) + payout_cp)
-			var detail := "You packed %s iron ore for the haulers: %s (%s in all). Your purse holds %s." % [
-				"washed" if used_concentrate else "raw",
-				VoiceWords.money(payout_cp),
-				VoiceWords.money(int(slot_rec["salvage_coin_cp"])),
-				VoiceWords.money(int(slot_rec["coin_cp"])),
-			]
+			var detail := ScreenWords.w("valley.wilderness_sites.you_packed_iron_ore_for_the", {"used_concentrate": "washed" if used_concentrate else "raw", "money": VoiceWords.money(payout_cp), "salvage_coin_cp": VoiceWords.money(int(slot_rec["salvage_coin_cp"])), "coin_cp": VoiceWords.money(int(slot_rec["coin_cp"]))})
 			return {
 				"ok": true,
 				"audio_cue": "ui_coin_clink",
-				"badge": "Ore sold, %s" % VoiceWords.money(payout_cp),
+				"badge": ScreenWords.w("valley.wilderness_sites.ore_sold", {"money": VoiceWords.money(payout_cp)}),
 				"detail": detail,
-				"notice_line": "You packed iron ore at the old quarry for the haulers. They paid %s." % VoiceWords.money(payout_cp),
+				"notice_line": ScreenWords.w("valley.wilderness_sites.you_packed_iron_ore_at_the_old", {"money": VoiceWords.money(payout_cp)}),
 				"sim_result": {
 					"load_units": load_units,
 					"used_concentrate": used_concentrate,
@@ -2144,10 +2096,10 @@ func _build_telemetry_tiles(site_id: String, slot_id: int) -> Array[Dictionary]:
 			var h_st := herbalism_sim.get_slot_state(slot_id)
 			var cat_sz := (h_st.get("herbal_catalog", {}) as Dictionary).size()
 			return [
-				{"k": "The beds", "v": "%s, a meadow (%s)" % [String(herbalism_sim.season).capitalize(), herbalism_sim.weather_state.replace("_", " ")]},
-				{"k": "Herbs and poultices", "v": "%s gathered · %s made" % [VoiceWords.count(int(slot_rec["herbs_gathered"]), "herb"), VoiceWords.count(int(slot_rec["poultices_brewed"]), "poultice")]},
-				{"k": "Your herbal", "v": "%s · %s" % [VoiceWords.count(cat_sz, "kind"), VoiceWords.count(int(slot_rec["botanical_notes_logged"]), "pressing")]},
-				{"k": "Your hand with herbs", "v": _hand_word(int(h_st.get("mastery_bps", 1000)))},
+				{"k": ScreenWords.w("valley.wilderness_sites.the_beds"), "v": ScreenWords.w("valley.wilderness_sites.a_meadow", {"herbalism_sim": String(herbalism_sim.season).capitalize(), "herbalism_sim2": herbalism_sim.weather_state.replace("_", " ")})},
+				{"k": ScreenWords.w("valley.wilderness_sites.herbs_and_poultices"), "v": ScreenWords.w("valley.wilderness_sites.gathered_made", {"herbs_gathered": VoiceWords.count(int(slot_rec["herbs_gathered"]), "herb"), "poultices_brewed": VoiceWords.count(int(slot_rec["poultices_brewed"]), "poultice")})},
+				{"k": ScreenWords.w("valley.wilderness_sites.your_herbal"), "v": "%s · %s" % [VoiceWords.count(cat_sz, "kind"), VoiceWords.count(int(slot_rec["botanical_notes_logged"]), "pressing")]},
+				{"k": ScreenWords.w("valley.wilderness_sites.your_hand_with_herbs"), "v": _hand_word(int(h_st.get("mastery_bps", 1000)))},
 			]
 
 		"standing_stone_shrine":
@@ -2157,26 +2109,26 @@ func _build_telemetry_tiles(site_id: String, slot_id: int) -> Array[Dictionary]:
 			var wsnap := wsim.get_snapshot() if wsim != null else {"weather_state": "clear", "ambient_temp_dc": 150}
 			var mood_lbl := String(slot_rec.get("last_music_mood", "")).replace("_", " ").capitalize()
 			if mood_lbl == "":
-				mood_lbl = "Quiet Wilds"
+				mood_lbl = ScreenWords.w("valley.wilderness_sites.quiet_wilds")
 			var c_lit := int(slot_rec["candles_lit"])
 			var b_inv := int(slot_rec["blessings_invoked"])
 			return [
-				{"k": "The moon and sky", "v": "%s · %s" % [
+				{"k": ScreenWords.w("valley.wilderness_sites.the_moon_and_sky"), "v": "%s · %s" % [
 					String(eph.get("lunar_phase", "new_moon")).replace("_", " ").capitalize(),
 					String(wsnap.get("weather_state", "clear")).replace("_", " "),
 				]},
-				{"k": "The stars", "v": "%d of 8 charted · %s" % [(a_st.get("charted_constellations", []) as Array).size(), String(a_st.get("astronomer_rank", "Apprentice"))]},
-				{"k": "Candles and blessings", "v": "%s · %s" % [VoiceWords.count(c_lit, "candle"), VoiceWords.count(b_inv, "blessing")]},
-				{"k": "Your spirits", "v": "%d of 100 · %s" % [int(slot_rec["morale_points"]), mood_lbl.to_lower()]},
+				{"k": ScreenWords.w("valley.wilderness_sites.the_stars"), "v": ScreenWords.w("valley.wilderness_sites.of_8_charted", {"charted_constellatio": int((a_st.get("charted_constellations", []) as Array).size()), "astronomer_rank": String(a_st.get("astronomer_rank", ScreenWords.w("valley.wilderness_sites.apprentice")))})},
+				{"k": ScreenWords.w("valley.wilderness_sites.candles_and_blessings"), "v": "%s · %s" % [VoiceWords.count(c_lit, "candle"), VoiceWords.count(b_inv, "blessing")]},
+				{"k": ScreenWords.w("valley.wilderness_sites.your_spirits"), "v": "%d of 100 · %s" % [int(slot_rec["morale_points"]), mood_lbl.to_lower()]},
 			]
 
 		"wildlife_tracking_blind":
 			var bstate := wildlife_sim.get_biome_state("temperate_woodland")
 			var trails := wildlife_sim.get_slot_spoor_trails(slot_id)
 			return [
-				{"k": "The woods", "v": "%s of game · %s" % [VoiceWords.count(int(bstate.get("herbivore_pop", 0)) / 1000, "head", "head"), VoiceWords.count(int(bstate.get("predator_pop", 0)) / 1000, "wolf", "wolves")]},
-				{"k": "Tracks", "v": VoiceWords.count(trails.size(), "trail")},
-				{"k": "The road", "v": "%d in a hundred meet trouble" % (int(bstate.get("road_raid_pressure", 0)) / 1000)},
+				{"k": ScreenWords.w("valley.activity_stations.the_woods"), "v": ScreenWords.w("valley.activity_stations.of_game", {"herbivore_pop": VoiceWords.count(int(bstate.get("herbivore_pop", 0)) / 1000, "head", "head"), "predator_pop": VoiceWords.count(int(bstate.get("predator_pop", 0)) / 1000, "wolf", "wolves")})},
+				{"k": ScreenWords.w("valley.activity_stations.tracks"), "v": VoiceWords.count(trails.size(), "trail")},
+				{"k": ScreenWords.w("valley.activity_stations.the_road"), "v": ScreenWords.w("valley.activity_stations.in_a_hundred_meet_trouble", {"road_raid_pressure": int((int(bstate.get("road_raid_pressure", 0)) / 1000))})},
 			]
 
 		_:
@@ -2187,10 +2139,10 @@ func _build_telemetry_tiles(site_id: String, slot_id: int) -> Array[Dictionary]:
 			var conc_iron := int((m_st.get("stamped_ore_stock", {}) as Dictionary).get("hematite_iron", 0))
 			var pur := int(cl.get("purity_bp", 7400))
 			return [
-				{"k": "The vein", "v": "%s iron · %s left" % [_richness_word(pur).capitalize(), VoiceWords.count(int(cl.get("reserve_tons", 0)), "ton")]},
-				{"k": "Your ore", "v": "%s raw · %s washed · %s" % [VoiceWords.count(raw_iron, "ton"), VoiceWords.count(conc_iron, "ton"), VoiceWords.count(int(slot_rec["assays_completed"]), "trial")]},
-				{"k": "The face", "v": "holds firm" if int(cl.get("stability_bp", 8600)) >= 6000 else "is getting loose"},
-				{"k": "Hauls and pay", "v": "%s (%s) · your purse %s" % [VoiceWords.count(int(slot_rec["ore_loaded_loads"]), "load"), VoiceWords.money(int(slot_rec["salvage_coin_cp"])), VoiceWords.money(_purse_now(slot_id, int(slot_rec["coin_cp"])))]},
+				{"k": ScreenWords.w("valley.wilderness_sites.the_vein"), "v": ScreenWords.w("valley.wilderness_sites.iron_left", {"richness_word": _richness_word(pur).capitalize(), "reserve_tons": VoiceWords.count(int(cl.get("reserve_tons", 0)), "ton")})},
+				{"k": ScreenWords.w("valley.wilderness_sites.your_ore"), "v": ScreenWords.w("valley.wilderness_sites.raw_washed", {"count": VoiceWords.count(raw_iron, "ton"), "count2": VoiceWords.count(conc_iron, "ton"), "assays_completed": VoiceWords.count(int(slot_rec["assays_completed"]), "trial")})},
+				{"k": ScreenWords.w("valley.wilderness_sites.the_face"), "v": ScreenWords.w("valley.wilderness_sites.holds_firm") if int(cl.get("stability_bp", 8600)) >= 6000 else ScreenWords.w("valley.wilderness_sites.is_getting_loose")},
+				{"k": ScreenWords.w("valley.wilderness_sites.hauls_and_pay"), "v": ScreenWords.w("valley.wilderness_sites.your_purse", {"ore_loaded_loads": VoiceWords.count(int(slot_rec["ore_loaded_loads"]), "load"), "salvage_coin_cp": VoiceWords.money(int(slot_rec["salvage_coin_cp"])), "coin_cp": VoiceWords.money(_purse_now(slot_id, int(slot_rec["coin_cp"])))})},
 			]
 
 
@@ -2218,7 +2170,7 @@ func _refresh_modal() -> void:
 	var place := _session.settlement_name() if _session != null else ""
 	_presenter.present({
 		"title": String(spec["title"]),
-		"subtitle": ("%s, the wilds" % place) if place != "" else String(spec["sim_label"]),
+		"subtitle": (ScreenWords.w("valley.wilderness_sites.the_wilds", {"place": place})) if place != "" else String(spec["sim_label"]),
 		"body": String(spec["motto"]),
 		"facts": facts,
 		"notice": notice,
@@ -2240,7 +2192,7 @@ static func _choice_words(text: String) -> String:
 static func _card_value(text: String) -> String:
 	var re := RegEx.create_from_string("\\s*\\[[a-z0-9_]+\\]")
 	var t := re.sub(text, "", true).strip_edges()
-	return t.replace("Stam ", "Stamina ")
+	return t.replace(ScreenWords.w("valley.activity_stations.stam"), ScreenWords.w("valley.activity_stations.stamina"))
 
 
 ## "PERFECT PARRIES / RIPOSTES" -> "Perfect parries / ripostes": the card sets its labels in small capitals itself.
@@ -2422,4 +2374,4 @@ static func _hand_word(bp: int) -> String:
 		return "practised"
 	if bp >= 2000:
 		return "growing"
-	return "new to it"
+	return ScreenWords.w("valley.wilderness_sites.new_to_it")

@@ -28,6 +28,7 @@ signal ledger_requested(player_slot: int)
 ## The hub's way to the World Codex (G-47, release-reachable): the header button, shown only while a scene listens.
 signal codex_requested(player_slot: int)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const UiWindow := preload("res://ui/kit/ui_window.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
@@ -80,16 +81,16 @@ const SCREEN_MATERIALS := {
 }
 
 const TAB_SPECS: Array[Dictionary] = [
-	{"id": &"journal", "tier": 1, "label": "Journal", "action": &"open_journal", "aliases": [&"ui_journal"]},
-	{"id": &"inventory", "tier": 1, "label": "Inventory", "action": &"open_inventory", "aliases": [&"ui_inventory"]},
-	{"id": &"map", "tier": 1, "label": "Map", "action": &"open_map", "aliases": [&"ui_map"]},
-	{"id": &"market", "tier": 1, "label": "Market", "action": &"open_market", "aliases": [&"ui_market"]},
-	{"id": &"crafting", "tier": 1, "label": "Crafting", "action": &"open_crafting", "aliases": [&"ui_crafting"]},
-	{"id": &"chronicle", "tier": 1, "label": "Chronicle", "action": &"open_chronicle", "aliases": [&"ui_chronicle"]},
-	{"id": &"character", "tier": 2, "label": "Character", "action": &"open_character", "aliases": [&"ui_character"]},
-	{"id": &"companions", "tier": 2, "label": "Companions", "action": &"open_companions", "aliases": [&"ui_companions"]},
-	{"id": &"council", "tier": 2, "label": "Council", "action": &"open_council", "aliases": [&"ui_council"]},
-	{"id": &"crime", "tier": 2, "label": "Crime", "action": &"open_crime", "aliases": [&"ui_crime"]},
+	{"id": &"journal", "tier": 1, "label": "screen.hub.journal", "action": &"open_journal", "aliases": [&"ui_journal"]},
+	{"id": &"inventory", "tier": 1, "label": "screen.hub.inventory", "action": &"open_inventory", "aliases": [&"ui_inventory"]},
+	{"id": &"map", "tier": 1, "label": "screen.hub.map", "action": &"open_map", "aliases": [&"ui_map"]},
+	{"id": &"market", "tier": 1, "label": "screen.hub.market", "action": &"open_market", "aliases": [&"ui_market"]},
+	{"id": &"crafting", "tier": 1, "label": "screen.hub.crafting", "action": &"open_crafting", "aliases": [&"ui_crafting"]},
+	{"id": &"chronicle", "tier": 1, "label": "screen.hub.chronicle", "action": &"open_chronicle", "aliases": [&"ui_chronicle"]},
+	{"id": &"character", "tier": 2, "label": "screen.hub.character", "action": &"open_character", "aliases": [&"ui_character"]},
+	{"id": &"companions", "tier": 2, "label": "screen.hub.companions", "action": &"open_companions", "aliases": [&"ui_companions"]},
+	{"id": &"council", "tier": 2, "label": "screen.hub.council", "action": &"open_council", "aliases": [&"ui_council"]},
+	{"id": &"crime", "tier": 2, "label": "screen.hub.crime", "action": &"open_crime", "aliases": [&"ui_crime"]},
 ]
 
 const CLOSE_ACTIONS: Array[StringName] = [&"menu_back", &"ui_cancel"]
@@ -255,7 +256,7 @@ func _ensure_ui() -> void:
 	_win.configure({
 		extra_below = true, scroll_when_low = true,
 		realm_material = WINDOW_MATERIAL, max_size = WINDOW_MAX_SIZE, dock = UiWindow.DOCK_CENTER,
-		scrim_alpha = 0.0 if embed_mode else SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Close",
+		scrim_alpha = 0.0 if embed_mode else SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = ScreenWords.w("screen.hub.close"),
 		reserve_subtitle = true, title_lines = 2,
 	})
 	add_child(_win)
@@ -265,9 +266,9 @@ func _ensure_ui() -> void:
 
 	# One tab row: the pages of the open group and a tab that switches group. Order and hotkeys never change.
 	var tabs: Array = []
-	for spec: Dictionary in TAB_SPECS:
+	for spec: Dictionary in ScreenWords.said(TAB_SPECS):
 		tabs.append({"id": String(spec["id"]), "text": String(spec["label"])})
-	tabs.append({"id": GROUP_SWITCH_TAB, "text": "Realm >"})
+	tabs.append({"id": GROUP_SWITCH_TAB, "text": ScreenWords.w("screen.hub.realm")})
 	_win.set_tabs(tabs, String(SCREEN_ORDER[0]))
 	for ch in _win.tab_row.get_children():
 		var tb := ch as Button
@@ -289,14 +290,14 @@ func _ensure_ui() -> void:
 	# The Chronicle Book and the Worldline live outside the hub; these reach them without a mouse or an F key.
 	_book_btn = Button.new()
 	_book_btn.name = "HubBookButton"
-	_book_btn.text = "Chronicle Book"
+	_book_btn.text = ScreenWords.w("screen.hub.chronicle_book")
 	_book_btn.focus_mode = Control.FOCUS_ALL
 	_book_btn.visible = false
 	_book_btn.pressed.connect(request_chronicle_book)
 	_win.header_extra.add_child(_book_btn)
 	_worldline_btn = Button.new()
 	_worldline_btn.name = "HubWorldlineButton"
-	_worldline_btn.text = "Worldline"
+	_worldline_btn.text = ScreenWords.w("screen.hub.worldline")
 	_worldline_btn.focus_mode = Control.FOCUS_ALL
 	_worldline_btn.visible = false
 	_worldline_btn.pressed.connect(request_worldline)
@@ -932,7 +933,7 @@ func get_all_screen_order() -> Array[StringName]:
 func get_hotkey_map() -> Dictionary:
 	var out: Dictionary = {}
 	var active_ids: Array[StringName] = get_tab_order()
-	for spec: Dictionary in TAB_SPECS:
+	for spec: Dictionary in ScreenWords.said(TAB_SPECS):
 		var sid: StringName = spec["id"]
 		if sid in active_ids:
 			out[sid] = _resolved_hotkey_label(spec)
@@ -1055,7 +1056,7 @@ func dispatch_input_event(event: InputEvent) -> bool:
 				nxt.grab_focus()
 				return true
 
-	for spec: Dictionary in TAB_SPECS:
+	for spec: Dictionary in ScreenWords.said(TAB_SPECS):
 		var act: StringName = spec["action"]
 		if InputMap.has_action(act) and event.is_action_pressed(act):
 			return handle_hotkey(act)
@@ -1263,7 +1264,7 @@ static func _plain_badge(raw: String) -> String:
 
 
 func _tab_label(sid: StringName) -> String:
-	for spec: Dictionary in TAB_SPECS:
+	for spec: Dictionary in ScreenWords.said(TAB_SPECS):
 		if spec["id"] == sid:
 			return String(spec["label"])
 	return String(sid).capitalize()
@@ -1315,7 +1316,7 @@ func _sync_tab_bar() -> void:
 	var shown: StringName = _active_screen_id if _active_screen_id != &"" else SCREEN_ORDER[0]
 	var realm_group: bool = _m7_tabs_active and _is_realm_page(shown)
 	var tab_px: int = Metrics.font(14, minf(text_scale, 1.1), 13)
-	for spec: Dictionary in TAB_SPECS:
+	for spec: Dictionary in ScreenWords.said(TAB_SPECS):
 		var sid: StringName = spec["id"]
 		var tb: Button = _tab_buttons[sid]
 		tb.text = String(spec["label"])
@@ -1324,23 +1325,23 @@ func _sync_tab_bar() -> void:
 		tb.add_theme_font_size_override(&"font_size", tab_px)
 	if _group_btn != null:
 		_group_btn.visible = _m7_tabs_active and M7_SCREEN_ORDER.any(func(s: StringName) -> bool: return ThemeTown.offers("page:" + String(s)))
-		_group_btn.text = "< Journey" if realm_group else "Realm >"
-		_group_btn.tooltip_text = "Journal, Inventory, Map, Market, Crafting, Chronicle" if realm_group \
-			else "Character, Companions, Council, Crime"
+		_group_btn.text = ScreenWords.w("screen.hub.journey") if realm_group else ScreenWords.w("screen.hub.realm")
+		_group_btn.tooltip_text = ScreenWords.w("screen.hub.journal_inventory_map_market") if realm_group \
+			else ScreenWords.w("screen.hub.character_companions_council")
 		_group_btn.add_theme_font_size_override(&"font_size", tab_px)
 	_win.select_tab(String(shown), false)
-	_win.close_button.tooltip_text = "Close [%s]" % _resolved_action_label(&"menu_back", "")
+	_win.close_button.tooltip_text = ScreenWords.w("screen.hub.close_2", {"resolved_action_labe": _resolved_action_label(&"menu_back", "")})
 	_tab_glyphs = UiKeyCapGlyphs.glyph_stamp()
 	if _hint_lbl != null:
-		_hint_lbl.text = "%s / %s  Pages" % [_device_action_label(&"menu_tab_prev", ""), _device_action_label(&"menu_tab_next", "")]
-		_hint_lbl.tooltip_text = "Previous page / next page"
+		_hint_lbl.text = ScreenWords.w("screen.hub.pages", {"device_action_label": _device_action_label(&"menu_tab_prev", ""), "device_action_label2": _device_action_label(&"menu_tab_next", "")})
+		_hint_lbl.tooltip_text = ScreenWords.w("screen.hub.previous_page_next_page")
 	if _book_btn != null:
 		_book_btn.visible = not chronicle_book_requested.get_connections().is_empty()
-		_book_btn.tooltip_text = "Open the Chronicle Book [%s]" % _resolved_action_label(&"menu_secondary", "R")
+		_book_btn.tooltip_text = ScreenWords.w("screen.hub.open_the_chronicle_book", {"resolved_action_labe": _resolved_action_label(&"menu_secondary", "R")})
 		_book_btn.add_theme_font_size_override(&"font_size", tab_px)
 	if _worldline_btn != null:
 		_worldline_btn.visible = not worldline_requested.get_connections().is_empty()
-		_worldline_btn.tooltip_text = "What has followed from your deeds [%s]" % _resolved_action_label(&"menu_tertiary", "F")
+		_worldline_btn.tooltip_text = ScreenWords.w("screen.hub.what_has_followed_from_your", {"resolved_action_labe": _resolved_action_label(&"menu_tertiary", "F")})
 		_worldline_btn.add_theme_font_size_override(&"font_size", tab_px)
 	if _codex_btn != null:
 		_codex_btn.visible = not codex_requested.get_connections().is_empty()

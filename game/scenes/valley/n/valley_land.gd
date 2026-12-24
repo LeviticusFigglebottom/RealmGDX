@@ -34,6 +34,7 @@ extends Node3D
 ## it through LivingValley.interact_candidates (kind "land"), so InteractPick weighs it with everything else. Per
 ## player slot; no singletons, no raw RNG (RealmRng), input only through the interact action.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NODE_NAME := "ValleyLand"
 const TICK_S := 0.5
 const BP := 10000
@@ -1108,7 +1109,7 @@ func interact_candidates(pos: Vector3) -> Array:
 
 ## The HUD's words for a candidate of ours: what the key does there (play review item 30), not the place's name.
 static func prompt_for(t: Dictionary) -> String:
-	return "[@interact] %s" % String(t.get("words", t.get("label", "Look")))
+	return "[@interact] %s" % String(t.get("words", t.get("label", ScreenWords.w("valley.land.look"))))
 
 
 ## What the interact key does at `place_id` for `slot` now (data places[].prompt): the player's own work once the
@@ -1119,7 +1120,7 @@ func words_for(slot: int, place_id: String) -> String:
 	var row: Dictionary = p.get("row", {})
 	var pw: Dictionary = row.get("prompt", {})
 	if pw.is_empty():
-		return String(p.get("label", "Look"))
+		return String(p.get("label", ScreenWords.w("valley.land.look")))
 	var own := false
 	match String(p.get("kind", "")):
 		"field":
@@ -1136,8 +1137,8 @@ func words_for(slot: int, place_id: String) -> String:
 	if own and pw.has("own"):
 		return String(pw["own"])
 	if keeper_here(place_id):
-		return String(pw.get("trade", p.get("label", "Look")))
-	return "%s (%s)" % [String(pw.get("shut", p.get("label", "Look"))), keeper_back_hint(place_id).to_lower()]
+		return String(pw.get("trade", p.get("label", ScreenWords.w("valley.land.look"))))
+	return "%s (%s)" % [String(pw.get("shut", p.get("label", ScreenWords.w("valley.land.look")))), keeper_back_hint(place_id).to_lower()]
 
 
 # ------------------------------------------------------------------ the keepers' hours (play review item 12)
@@ -1168,12 +1169,12 @@ func _back_at(place_id: String) -> String:
 
 ## "The buyer has gone home; come back after six."
 func keeper_gone_line(place_id: String) -> String:
-	return line("keeper_gone") % [String(_keeper_row(place_id).get("who", "The keeper")), _back_at(place_id)]
+	return line("keeper_gone") % [String(_keeper_row(place_id).get("who", ScreenWords.w("valley.land.the_keeper"))), _back_at(place_id)]
 
 
 ## "The buyer is back at six" (a shut button's hint).
 func keeper_back_hint(place_id: String) -> String:
-	return line("keeper_gone_hint") % [String(_keeper_row(place_id).get("who", "The keeper")), _back_at(place_id)]
+	return line("keeper_gone_hint") % [String(_keeper_row(place_id).get("who", ScreenWords.w("valley.land.the_keeper"))), _back_at(place_id)]
 
 
 ## A choice that is a trade with the keeper (buying, renting, seed, fodder, selling): only while the keeper is there.
@@ -1401,8 +1402,8 @@ static func minutes_of(choice_id: String) -> int:
 static func span_words(minutes: int) -> String:
 	var h := minutes / 60
 	var m := minutes % 60
-	var hw := "%d hour%s" % [h, "" if h == 1 else "s"]
-	var mw := "%d minute%s" % [m, "" if m == 1 else "s"]
+	var hw := ScreenWords.w("valley.land.hour", {"h": int(h), "h2": "" if h == 1 else "s"})
+	var mw := ScreenWords.w("valley.land.minute", {"m": int(m), "m2": "" if m == 1 else "s"})
 	if h == 0:
 		return mw
 	return hw if m == 0 else hw + " " + mw
@@ -1419,12 +1420,12 @@ static func with_time(text: String, minutes: int) -> String:
 
 static func _stock_word(n: int, mx: int) -> String:
 	if n <= 0:
-		return "None left"
+		return ScreenWords.w("valley.land.none_left")
 	if n * 3 < mx:
-		return "Thin"
+		return ScreenWords.w("valley.land.thin")
 	if n * 3 < mx * 2:
-		return "Fair"
-	return "Plenty"
+		return ScreenWords.w("valley.land.fair")
+	return ScreenWords.w("valley.land.plenty")
 
 
 ## The card for `place_id` as `slot` would see it now: {title, subtitle, body, facts, choices}.
@@ -1433,7 +1434,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 	var kind := String(p.get("kind", ""))
 	var rec := _ensure_slot(slot)
 	var purse := _purse(slot)
-	var facts: Array = [{"k": "Season", "v": season().capitalize()}, {"k": "Your purse", "v": "%d" % purse}]
+	var facts: Array = [{"k": ScreenWords.w("valley.land.season"), "v": season().capitalize()}, {"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": "%d" % purse}]
 	var choices: Array = []
 	var body := String((p.get("row", {}) as Dictionary).get("doc", ""))
 	match kind:
@@ -1442,103 +1443,103 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 			if not rented(slot):
 				body = line("field_unrented")
 				var rent := int(fc.get("rent_cp", 20))
-				choices.append({"id": "rent", "text": "Rent the strip for the season (%d)" % rent, "enabled": purse >= rent,
-					"hint": "The hoe comes with it" if purse >= rent else line("short") % [purse, rent]})
+				choices.append({"id": "rent", "text": ScreenWords.w("valley.land.rent_the_strip_for_the_season", {"rent": rent}), "enabled": purse >= rent,
+					"hint": ScreenWords.w("valley.land.the_hoe_comes_with_it") if purse >= rent else line("short") % [purse, rent]})
 			else:
 				var pl := _plot(slot)
 				var cid := String(pl.get("crop_id", ""))
 				var cname := String((FarmingFishingSim.CROPS.get(cid, {}) as Dictionary).get("name", cid))
-				facts.append({"k": "Strip let for", "v": "%d more days" % (int(rec["rent_until"]) - _day() + 1)})
+				facts.append({"k": ScreenWords.w("valley.land.strip_let_for"), "v": ScreenWords.w("valley.land.more_days", {"rent_until": int((int(rec["rent_until"]) - _day() + 1))})})
 				if pl.is_empty() or not bool(pl.get("tilled", false)) and not bool(pl.get("alive", false)):
 					body = line("field_untilled") if cid == "" else line("field_dead") % cname
-					choices.append({"id": "till", "text": "Turn the soil", "enabled": true, "hint": "Hard work: it tires you"})
+					choices.append({"id": "till", "text": ScreenWords.w("valley.land.turn_the_soil"), "enabled": true, "hint": ScreenWords.w("valley.land.hard_work_it_tires_you")})
 				elif bool(pl.get("alive", false)) and int(pl.get("stage", -1)) >= 3:
 					body = line("field_ripe") % cname
-					choices.append({"id": "harvest", "text": "Bring in the %s" % cname, "enabled": true, "hint": "It goes into your goods, for the market"})
+					choices.append({"id": "harvest", "text": ScreenWords.w("valley.land.bring_in_the", {"cname": cname}), "enabled": true, "hint": ScreenWords.w("valley.land.it_goes_into_your_goods_for_the")})
 				elif bool(pl.get("alive", false)):
 					body = line("field_growing") % [cname, int(round(float(pl.get("growth_progress", 0.0)) * 100.0))]
-					facts.append({"k": "Soil", "v": "%d%% moist" % int(round(float(pl.get("soil_moisture", 0.0)) * 100.0))})
-					choices.append({"id": "water", "text": "Water the strip from the ditch", "enabled": true, "hint": "A dry strip grows slowly and sickens"})
+					facts.append({"k": ScreenWords.w("valley.land.soil"), "v": ScreenWords.w("valley.land.moist", {"soil_moisture": int(round(float(pl.get("soil_moisture", 0.0)) * 100.0))})})
+					choices.append({"id": "water", "text": ScreenWords.w("valley.land.water_the_strip_from_the_ditch"), "enabled": true, "hint": ScreenWords.w("valley.land.a_dry_strip_grows_slowly_and")})
 				elif cid != "":
 					body = line("field_dead") % cname
-					choices.append({"id": "till", "text": "Clear it and turn the soil", "enabled": true, "hint": "Hard work: it tires you"})
+					choices.append({"id": "till", "text": ScreenWords.w("valley.land.clear_it_and_turn_the_soil"), "enabled": true, "hint": ScreenWords.w("valley.land.hard_work_it_tires_you")})
 				else:
 					body = line("field_empty")
 					var seeds: Dictionary = fc.get("seed_cp", {})
 					for c_id: String in crops_in_season():
 						var cost := int(seeds.get(c_id, 4))
 						var cd: Dictionary = FarmingFishingSim.CROPS[c_id]
-						choices.append({"id": "sow:" + c_id, "text": "Sow %s (%d for the seed)" % [String(cd["name"]), cost],
-							"enabled": purse >= cost, "hint": "Ripe in about %d days with water" % int(cd["growth_days"])})
+						choices.append({"id": "sow:" + c_id, "text": ScreenWords.w("valley.land.sow_for_the_seed", {"name": String(cd["name"]), "cost": int(cost)}),
+							"enabled": purse >= cost, "hint": ScreenWords.w("valley.land.ripe_in_about_days_with_water", {"growth_days": int(cd["growth_days"])})})
 					if choices.is_empty():
-						choices.append({"id": "none", "text": "Nothing will grow in this season", "enabled": false, "hint": ""})
+						choices.append({"id": "none", "text": ScreenWords.w("valley.land.nothing_will_grow_in_this"), "enabled": false, "hint": ""})
 				if _goods(slot, &"grain") > 0:
 					choices.append(_eat_row(slot, &"grain"))  # lane N weave: eat your own grain
 		"fishing":
 			var fs := cfg("fishing")
-			facts.append({"k": "The pool", "v": _stock_word(stock("fishing"), int(fs.get("stock_max", 8)))})
-			facts.append({"k": "The fish", "v": "Rising" if bite_mult() >= 0.99 else ("Biting" if bite_mult() >= 0.7 else "Sluggish")})
-			facts.append({"k": "Your creel", "v": "%d fish" % creel_count(slot)})
+			facts.append({"k": ScreenWords.w("valley.land.the_pool"), "v": _stock_word(stock("fishing"), int(fs.get("stock_max", 8)))})
+			facts.append({"k": ScreenWords.w("valley.land.the_fish"), "v": ScreenWords.w("valley.land.rising") if bite_mult() >= 0.99 else (ScreenWords.w("valley.land.biting") if bite_mult() >= 0.7 else ScreenWords.w("valley.land.sluggish"))})
+			facts.append({"k": ScreenWords.w("valley.land.your_creel"), "v": ScreenWords.w("valley.land.fish", {"creel_count": int(creel_count(slot))})})
 			if not has_tool(slot, "rod"):
 				var tr := tool_row("rod")
 				body = line("fish_need_rod")
-				choices.append({"id": "buy:rod", "text": "Buy %s (%d)" % [String(tr.get("name", "a rod")), int(tr.get("price_cp", 12))],
+				choices.append({"id": "buy:rod", "text": ScreenWords.w("valley.land.buy", {"name": String(tr.get("name", "a rod")), "price_cp": int(tr.get("price_cp", 12))}),
 					"enabled": purse >= int(tr.get("price_cp", 12)), "hint": String(tr.get("seller", ""))})
 			else:
-				choices.append({"id": "cast", "text": "Cast a line", "enabled": true, "hint": "Dawn and dusk bite best"})
+				choices.append({"id": "cast", "text": ScreenWords.w("valley.land.cast_a_line"), "enabled": true, "hint": ScreenWords.w("valley.land.dawn_and_dusk_bite_best")})
 			if creel_count(slot) > 0 and _goods(slot, &"meat_fish") > 0:
-				choices.append({"id": "eat", "text": "Cook a fish on the bank and eat it", "enabled": true, "hint": "A meal, if you are hungry"})
+				choices.append({"id": "eat", "text": ScreenWords.w("valley.land.cook_a_fish_on_the_bank_and_eat"), "enabled": true, "hint": ScreenWords.w("valley.land.a_meal_if_you_are_hungry")})
 				var unsalted := _unsalted(slot)
 				if unsalted > 0:
-					choices.append({"id": "salt", "text": "Salt your catch (%d for the salt)" % unsalted, "enabled": purse >= unsalted,
-						"hint": "Salted fish keep for days"})
+					choices.append({"id": "salt", "text": ScreenWords.w("valley.land.salt_your_catch_for_the_salt", {"unsalted": int(unsalted)}), "enabled": purse >= unsalted,
+						"hint": ScreenWords.w("valley.land.salted_fish_keep_for_days")})
 		"quarry":
 			var qc := cfg("quarry")
-			facts.append({"k": "Loose stone", "v": _stock_word(stock("quarry"), int(qc.get("stock_max", 12)))})
+			facts.append({"k": ScreenWords.w("valley.land.loose_stone"), "v": _stock_word(stock("quarry"), int(qc.get("stock_max", 12)))})
 			if not has_tool(slot, "pick"):
 				var tq := tool_row("pick")
 				body = line("quarry_need_pick")
-				choices.append({"id": "buy:pick", "text": "Buy %s (%d)" % [String(tq.get("name", "a pick")), int(tq.get("price_cp", 30))],
+				choices.append({"id": "buy:pick", "text": ScreenWords.w("valley.land.buy", {"name": String(tq.get("name", "a pick")), "price_cp": int(tq.get("price_cp", 30))}),
 					"enabled": purse >= int(tq.get("price_cp", 30)), "hint": String(tq.get("seller", ""))})
 			else:
-				choices.append({"id": "dig", "text": "Work the face", "enabled": true, "hint": "Hard work: it tires you"})
+				choices.append({"id": "dig", "text": ScreenWords.w("valley.land.work_the_face"), "enabled": true, "hint": ScreenWords.w("valley.land.hard_work_it_tires_you")})
 		"hunt":
 			var hc := cfg("hunt")
-			facts.append({"k": "Game in the wood", "v": _stock_word(stock("hunt"), int(hc.get("stock_max", 6)))})
+			facts.append({"k": ScreenWords.w("valley.land.game_in_the_wood"), "v": _stock_word(stock("hunt"), int(hc.get("stock_max", 6)))})
 			if not has_tool(slot, "bow"):
 				var tb := tool_row("bow")
 				body = line("hunt_need_bow")
-				choices.append({"id": "buy:bow", "text": "Buy %s (%d)" % [String(tb.get("name", "a bow")), int(tb.get("price_cp", 45))],
+				choices.append({"id": "buy:bow", "text": ScreenWords.w("valley.land.buy", {"name": String(tb.get("name", "a bow")), "price_cp": int(tb.get("price_cp", 45))}),
 					"enabled": purse >= int(tb.get("price_cp", 45)), "hint": String(tb.get("seller", ""))})
 			else:
-				choices.append({"id": "hunt", "text": "Hunt the wood", "enabled": true, "hint": "The deer feed at dawn and dusk"})
+				choices.append({"id": "hunt", "text": ScreenWords.w("valley.land.hunt_the_wood"), "enabled": true, "hint": ScreenWords.w("valley.land.the_deer_feed_at_dawn_and_dusk")})
 		"pen":
 			var pc := cfg("pen")
 			var hens := int(rec["hens"])
 			var goats := int(rec["goats"])
-			facts.append({"k": "Your animals", "v": "%d hens, %d goats" % [hens, goats]})
-			facts.append({"k": "Waiting", "v": "%d eggs, %d milk" % [int(rec["eggs"]), int(rec["milk"])]})
+			facts.append({"k": ScreenWords.w("valley.land.your_animals"), "v": ScreenWords.w("valley.land.hens_goats", {"hens": hens, "goats": goats})})
+			facts.append({"k": ScreenWords.w("valley.land.waiting"), "v": ScreenWords.w("valley.land.eggs_milk", {"eggs": int(rec["eggs"]), "milk": int(rec["milk"])})})
 			if hens + goats == 0:
 				body = line("pen_empty")
 			if hens < int(pc.get("max_hens", 4)):
 				var hc2 := int(pc.get("hen_cp", 15))
-				choices.append({"id": "buy:hen", "text": "Buy a hen (%d)" % hc2, "enabled": purse >= hc2, "hint": "An egg a day while she is fed"})
+				choices.append({"id": "buy:hen", "text": ScreenWords.w("valley.land.buy_a_hen", {"hc2": hc2}), "enabled": purse >= hc2, "hint": ScreenWords.w("valley.land.an_egg_a_day_while_she_is_fed")})
 			if goats < int(pc.get("max_goats", 2)):
 				var gc := int(pc.get("goat_cp", 60))
-				choices.append({"id": "buy:goat", "text": "Buy a goat (%d)" % gc, "enabled": purse >= gc, "hint": "Milk every day while she is fed"})
+				choices.append({"id": "buy:goat", "text": ScreenWords.w("valley.land.buy_a_goat", {"gc": gc}), "enabled": purse >= gc, "hint": ScreenWords.w("valley.land.milk_every_day_while_she_is_fed")})
 			if hens + goats > 0:
 				var fed := int(rec["fed_day"]) >= _day()
-				facts.append({"k": "Fed today", "v": "Yes" if fed else "No"})
+				facts.append({"k": ScreenWords.w("valley.land.fed_today"), "v": ScreenWords.w("valley.land.yes") if fed else ScreenWords.w("valley.land.no")})
 				if not fed:
 					if _goods(slot, &"grain") >= int(pc.get("feed_grain", 1)):
-						choices.append({"id": "feed", "text": "Feed them a measure of your grain", "enabled": true, "hint": ""})
+						choices.append({"id": "feed", "text": ScreenWords.w("valley.land.feed_them_a_measure_of_your"), "enabled": true, "hint": ""})
 					var fcp := int(pc.get("fodder_cp", 3))
-					choices.append({"id": "fodder", "text": "Buy fodder from the farmer and feed them (%d)" % fcp, "enabled": purse >= fcp, "hint": ""})
+					choices.append({"id": "fodder", "text": ScreenWords.w("valley.land.buy_fodder_from_the_farmer_and", {"fcp": fcp}), "enabled": purse >= fcp, "hint": ""})
 			if int(rec["eggs"]) + int(rec["milk"]) > 0:
 				var per := maxi(1, int(pc.get("per_measure", 1)))
 				var full := int(rec["eggs"]) + int(rec["milk"]) >= per
-				choices.append({"id": "collect", "text": "Collect %d eggs and %d milk" % [int(rec["eggs"]), int(rec["milk"])], "enabled": full,
-					"hint": "For the market" if full else line("pen_wait") % per})
+				choices.append({"id": "collect", "text": ScreenWords.w("valley.land.collect_eggs_and_milk", {"eggs": int(rec["eggs"]), "milk": int(rec["milk"])}), "enabled": full,
+					"hint": ScreenWords.w("valley.land.for_the_market") if full else line("pen_wait") % per})
 			if _goods(slot, &"meat_fish") > 0:
 				choices.append(_eat_row(slot, &"meat_fish"))  # lane N weave: eat your own eggs and meat
 		"buyer":
@@ -1549,8 +1550,8 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 					continue                       # play review item 15: only what is in the pack
 				var unit := s.surfaces.sell_price_for(slot, g) if (s != null and s.surfaces != null) else 0
 				var gl := glut_bp(g)
-				facts.append({"k": ValleySurfaces.display_name(g), "v": "%d each%s" % [unit, " (glutted)" if gl >= int(cfg("market").get("notice_at_bp", 1200)) else ""]})
-				choices.append({"id": "sell:" + String(g), "text": "Sell %d %s for %d" % [have, ValleySurfaces.display_name(g), s.surfaces.lot_payout(slot, g, have) if unit > 0 else 0],
+				facts.append({"k": ValleySurfaces.display_name(g), "v": ScreenWords.w("valley.land.each", {"unit": unit, "notice_at_bp": " (glutted)" if gl >= int(cfg("market").get("notice_at_bp", 1200)) else ""})})
+				choices.append({"id": "sell:" + String(g), "text": ScreenWords.w("valley.land.sell_for", {"have": int(have), "display_name": ValleySurfaces.display_name(g), "s": int(s.surfaces.lot_payout(slot, g, have) if unit > 0 else 0)}),
 					"enabled": unit > 0, "hint": line("glut_hint") if gl >= int(cfg("market").get("notice_at_bp", 1200)) else ""})
 			var ord := order_rows(slot)
 			if not ord.is_empty():
@@ -1560,7 +1561,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 			if not keeper_here(place_id):
 				body = keeper_gone_line(place_id)
 			elif choices.is_empty():
-				body = "You carry nothing the buyer wants."
+				body = ScreenWords.w("valley.land.you_carry_nothing_the_buyer")
 	var here := keeper_here(place_id)
 	for c: Dictionary in choices:
 		var cid := String(c["id"])
@@ -1568,7 +1569,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 		if not here and is_trade(cid):
 			c["enabled"] = false
 			c["hint"] = keeper_back_hint(place_id)
-	choices.append({"id": "leave", "text": "Leave", "enabled": true, "hint": ""})
+	choices.append({"id": "leave", "text": ScreenWords.w("valley.land.leave"), "enabled": true, "hint": ""})
 	return {"title": String(p.get("label", "")), "subtitle": String(_session().settlement_name()), "body": body, "facts": facts, "choices": choices,
 		"show_hints": true, "realm_material": "forge_iron"}
 
@@ -1620,13 +1621,13 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 		"rent":
 			var fc := cfg("field")
 			if rented(slot):
-				return {"ok": false, "line": "The strip is yours already."}
+				return {"ok": false, "line": ScreenWords.w("valley.land.the_strip_is_yours_already")}
 			if not _pay(slot, int(fc.get("rent_cp", 20))):
 				return {"ok": false, "line": line("short") % [_purse(slot), int(fc.get("rent_cp", 20))]}
 			if _plot(slot).is_empty():
 				_sim(slot, &"farm_create_plot", {"plot_id": PLOT_ID, "biome_id": String(fc.get("biome", "temperate_meadow"))})
 			rec["rent_until"] = _day() + int(fc.get("rent_days", 90)) - 1
-			return {"ok": true, "line": "The farmer spits on his palm and shakes on it. The strip and the hoe are yours this season."}
+			return {"ok": true, "line": ScreenWords.w("valley.land.the_farmer_spits_on_his_palm")}
 		"till":
 			var fc2 := cfg("field")
 			if not rented(slot):
@@ -1635,20 +1636,20 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 				return {"ok": false, "line": line("tired")}
 			var r := _sim(slot, &"farm_till", {"plot_id": PLOT_ID})
 			if not bool(r.get("ok", false)):
-				return {"ok": false, "line": "The soil will not take the hoe (%s)." % String(r.get("error", ""))}
+				return {"ok": false, "line": ScreenWords.w("valley.land.the_soil_will_not_take_the_hoe", {"error": String(r.get("error", ""))})}
 			pass_time(minutes_of("till"))
-			return {"ok": true, "line": "After %s with the hoe, the strip lies turned and dark." % span_words(minutes_of("till"))}
+			return {"ok": true, "line": ScreenWords.w("valley.land.after_with_the_hoe_the_strip", {"span_words": span_words(minutes_of("till"))})}
 		"water":
 			var r2 := _sim(slot, &"farm_water", {"plot_id": PLOT_ID})
 			pass_time(minutes_of("water"))
-			return {"ok": bool(r2.get("ok", false)), "line": "You carry pails from the ditch until the rows are dark with water."}
+			return {"ok": bool(r2.get("ok", false)), "line": ScreenWords.w("valley.land.you_carry_pails_from_the_ditch")}
 		"harvest":
 			var fc3 := cfg("field")
 			if not _work(slot, float(fc3.get("harvest_stamina", 15))):
 				return {"ok": false, "line": line("tired")}
 			var r3 := _sim(slot, &"farm_harvest", {"plot_id": PLOT_ID})
 			if not bool(r3.get("ok", false)):
-				return {"ok": false, "line": "Not yet (%s)." % String(r3.get("error", ""))}
+				return {"ok": false, "line": ScreenWords.w("valley.land.not_yet", {"error": String(r3.get("error", ""))})}
 			var tag := String(r3.get("goods_tag", "grain"))
 			var good := StringName(String((fc3.get("goods", {}) as Dictionary).get(tag, "grain")))
 			var cut := int(r3.get("yield", 1))
@@ -1658,24 +1659,24 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 			rec["harvested"] = int(rec["harvested"]) + qty
 			pass_time(minutes_of("harvest"))
 			return {"ok": true, "good": String(good), "qty": qty,
-				"line": "You bring in %d of %s. It goes with your goods as %d %s." % [cut, String(r3.get("crop_name", "")), qty, ValleySurfaces.display_name(good)]}
+				"line": ScreenWords.w("valley.land.you_bring_in_of_it_goes_with", {"cut": cut, "crop_name": String(r3.get("crop_name", "")), "qty": qty, "display_name": ValleySurfaces.display_name(good)})}
 		"cast":
 			return _cast(slot)
 		"eat":
 			if creel_count(slot) <= 0 or _goods(slot, &"meat_fish") <= 0:
-				return {"ok": false, "line": "You have no fish to cook."}
+				return {"ok": false, "line": ScreenWords.w("valley.land.you_have_no_fish_to_cook")}
 			_give(slot, &"meat_fish", -1)    # the purse takes it out of the ledger, the oldest first
 			_sim(slot, &"eat", {"item": "fish", "nutrition": float((cfg("eat").get("meat_fish", {}) as Dictionary).get("nutrition", 40.0))})  # lane N weave: the bus wants the item (it refused the meal before)
 			pass_time(minutes_of("eat"))
-			return {"ok": true, "line": "You cook a fish over a few sticks on the bank and eat it hot."}
+			return {"ok": true, "line": ScreenWords.w("valley.land.you_cook_a_fish_over_a_few")}
 		"salt":
 			var want := mini(_unsalted(slot), _purse(slot))     # a copper of salt a fish
 			if want <= 0 or not _pay(slot, want):
-				return {"ok": false, "line": "You rub salt into 0 fish. They will keep."}
+				return {"ok": false, "line": ScreenWords.w("valley.land.you_rub_salt_into_0_fish_they")}
 			var n := _salt_catch(slot, want)
 			if n < want:
 				_give_back(slot, want - n)
-			return {"ok": n > 0, "salted": n, "line": "You rub salt into %d fish. They will keep." % n}
+			return {"ok": n > 0, "salted": n, "line": ScreenWords.w("valley.land.you_rub_salt_into_fish_they", {"n": n})}
 		"dig":
 			return _dig(slot)
 		"hunt":
@@ -1683,21 +1684,21 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 		"feed", "fodder":
 			var pc := cfg("pen")
 			if int(rec["hens"]) + int(rec["goats"]) <= 0:
-				return {"ok": false, "line": "You have no animals here."}
+				return {"ok": false, "line": ScreenWords.w("valley.land.you_have_no_animals_here")}
 			if choice_id == "feed":
 				if _goods(slot, &"grain") < int(pc.get("feed_grain", 1)):
-					return {"ok": false, "line": "You carry no grain."}
+					return {"ok": false, "line": ScreenWords.w("valley.land.you_carry_no_grain")}
 				_give(slot, &"grain", -int(pc.get("feed_grain", 1)))
 			elif not _pay(slot, int(pc.get("fodder_cp", 3))):
 				return {"ok": false, "line": line("short") % [_purse(slot), int(pc.get("fodder_cp", 3))]}
 			rec["fed_day"] = _day()
 			pass_time(minutes_of(choice_id))
-			return {"ok": true, "line": "The hens scratch at the feed and the goats crowd the trough."}
+			return {"ok": true, "line": ScreenWords.w("valley.land.the_hens_scratch_at_the_feed")}
 		"collect":
 			var eggs := int(rec["eggs"])
 			var milk := int(rec["milk"])
 			if eggs + milk <= 0:
-				return {"ok": false, "line": "Nothing to collect yet."}
+				return {"ok": false, "line": ScreenWords.w("valley.land.nothing_to_collect_yet")}
 			# The market counts by the measure (data pen.per_measure): what does not fill one waits at the pen.
 			var per_m := maxi(1, int(cfg("pen").get("per_measure", 1)))
 			var measures := int((eggs + milk) / per_m)
@@ -1726,40 +1727,40 @@ func _buy(slot: int, what: String) -> Dictionary:
 		var pc := cfg("pen")
 		var key := "hens" if what == "hen" else "goats"
 		if int(rec[key]) >= int(pc.get("max_" + key, 2)):
-			return {"ok": false, "line": "The pen holds as many as it can."}
+			return {"ok": false, "line": ScreenWords.w("valley.land.the_pen_holds_as_many_as_it_can")}
 		var cost := int(pc.get(what + "_cp", 15))
 		if not _pay(slot, cost):
 			return {"ok": false, "line": line("short") % [_purse(slot), cost]}
 		rec[key] = int(rec[key]) + 1
 		if int(rec["fed_day"]) < _day() - 1:
 			rec["fed_day"] = _day() - 1      # the farmer fed it this morning: it is hungry by tomorrow
-		return {"ok": true, "line": "The farmer drives your new %s into the pen." % what}
+		return {"ok": true, "line": ScreenWords.w("valley.land.the_farmer_drives_your_new_into", {"what": what})}
 	var tr := tool_row(what)
 	if tr.is_empty():
 		return {"ok": false, "line": ""}
 	if has_tool(slot, what):
-		return {"ok": false, "line": "You have one already."}
+		return {"ok": false, "line": ScreenWords.w("valley.land.you_have_one_already")}
 	var price := int(tr.get("price_cp", 10))
 	if not _pay(slot, price):
 		return {"ok": false, "line": line("short") % [_purse(slot), price]}
 	if not _mint_tool(slot, what):
 		_give_back(slot, price)
-		return {"ok": false, "line": "There is nowhere to carry it."}
-	return {"ok": true, "line": "%s sells you %s." % [String(tr.get("seller", "The seller")), String(tr.get("name", what))]}
+		return {"ok": false, "line": ScreenWords.w("valley.land.there_is_nowhere_to_carry_it")}
+	return {"ok": true, "line": ScreenWords.w("valley.land.sells_you", {"seller": String(tr.get("seller", ScreenWords.w("valley.land.the_seller"))), "name": String(tr.get("name", what))})}
 
 
 func _sow(slot: int, crop_id: String) -> Dictionary:
 	if not (crop_id in crops_in_season()):
-		return {"ok": false, "line": "That will not grow in %s." % season()}
+		return {"ok": false, "line": ScreenWords.w("valley.land.that_will_not_grow_in", {"season": season()})}
 	var cost := int((cfg("field").get("seed_cp", {}) as Dictionary).get(crop_id, 4))
 	if not _pay(slot, cost):
 		return {"ok": false, "line": line("short") % [_purse(slot), cost]}
 	var r := _sim(slot, &"farm_plant", {"plot_id": PLOT_ID, "crop_id": crop_id, "season": season()})
 	if not bool(r.get("ok", false)):
 		_give_back(slot, cost)
-		return {"ok": false, "line": "The seed will not go in (%s)." % String(r.get("error", ""))}
+		return {"ok": false, "line": ScreenWords.w("valley.land.the_seed_will_not_go_in", {"error": String(r.get("error", ""))})}
 	pass_time(minutes_of("sow:" + crop_id))
-	return {"ok": true, "line": "You sow the strip with %s. Keep it watered." % String((FarmingFishingSim.CROPS[crop_id] as Dictionary)["name"])}
+	return {"ok": true, "line": ScreenWords.w("valley.land.you_sow_the_strip_with_keep_it", {"name": String((FarmingFishingSim.CROPS[crop_id] as Dictionary)["name"])})}
 
 
 ## Lane N weave: a meal from the slot's own goods (grain at the field; eggs, milk or meat at the pen) through the
@@ -1816,7 +1817,7 @@ func _cast(slot: int) -> Dictionary:
 	var names: Array[String] = []
 	for it: Variant in items.slice(0, n):
 		names.append("%s (%.1f kg)" % [String((it as Dictionary).get("name", "")), float((it as Dictionary).get("weight_kg", 0.0))])
-	return {"ok": true, "caught": n, "line": "The float dips. You land %s." % ", ".join(names)}
+	return {"ok": true, "caught": n, "line": ScreenWords.w("valley.land.the_float_dips_you_land", {"join": ", ".join(names)})}
 
 
 func _drop_from_sim_creel(slot: int, items: Array) -> void:
@@ -1850,7 +1851,7 @@ func _dig(slot: int) -> Dictionary:
 	_give(slot, &"stone", stone)
 	_give(slot, &"iron", iron)
 	_ensure_slot(slot)["dug"] = int(_ensure_slot(slot)["dug"]) + stone + iron
-	return {"ok": true, "qty": stone + iron, "line": "The face gives %s of stone%s." % [VoiceWords.count(stone, "block"), " and a lump of ore" if iron > 0 else ""]}
+	return {"ok": true, "qty": stone + iron, "line": ScreenWords.w("valley.land.the_face_gives_of_stone", {"count": VoiceWords.count(stone, "block"), "iron": ScreenWords.w("valley.land.and_a_lump_of_ore") if iron > 0 else ""})}
 
 
 func _hunt(slot: int) -> Dictionary:
@@ -1873,14 +1874,14 @@ func _hunt(slot: int) -> Dictionary:
 	st["hunt"] = left - 1
 	_give(slot, &"meat_fish", meat)
 	_ensure_slot(slot)["hunted"] = int(_ensure_slot(slot)["hunted"]) + 1
-	return {"ok": true, "qty": meat, "line": "Your arrow takes a young deer behind the shoulder. You dress it there: %d of meat." % meat}
+	return {"ok": true, "qty": meat, "line": ScreenWords.w("valley.land.your_arrow_takes_a_young_deer", {"meat": int(meat)})}
 
 
 func _sell(slot: int, good: StringName) -> Dictionary:
 	var s := _session()
 	var have := _goods(slot, good)
 	if s == null or s.surfaces == null or have <= 0 or not (good in LAND_GOODS):
-		return {"ok": false, "line": "You have none to sell."}
+		return {"ok": false, "line": ScreenWords.w("valley.land.you_have_none_to_sell")}
 	var c0 := _purse(slot)
 	var glut0 := glut_bp(good)
 	var unit := s.surfaces.sell_price_for(slot, good)
@@ -1898,13 +1899,13 @@ func _sell(slot: int, good: StringName) -> Dictionary:
 	var got := s.surfaces.coin_of(slot) - c0
 	if got <= 0:
 		return {"ok": false, "line": line("buyer_broke")}
-	var said := "The buyer weighs it and counts out %d for %d %s (%s)." % [got, have, ValleySurfaces.display_name(good), ValleySurfaces.lot_words(unit, got, have)]
+	var said := ScreenWords.w("valley.land.the_buyer_weighs_it_and_counts", {"got": int(got), "have": int(have), "display_name": ValleySurfaces.display_name(good), "lot_words": ValleySurfaces.lot_words(unit, got, have)})
 	if have < carried:
 		said += " " + line("buyer_part") % [have, carried]
 	if glut_bp(good) >= int(cfg("market").get("notice_at_bp", 1200)):
 		said += " " + line("buyer_glut") % [ValleySurfaces.display_name(good), s.surfaces.sell_price_for(slot, good)]
 		if glut0 < int(cfg("market").get("notice_at_bp", 1200)):      # once a glut, not at every sale into it
-			s.surfaces.submit(slot, &"add_journal", {"kind": "prices", "title": "Prices: %s" % ValleySurfaces.display_name(good),
+			s.surfaces.submit(slot, &"add_journal", {"kind": "prices", "title": ScreenWords.w("valley.land.prices", {"display_name": ValleySurfaces.display_name(good)}),
 				"body": line("glut") % ValleySurfaces.display_name(good)})
 			s.surfaces.flush()
 	return {"ok": true, "qty": have, "unit": unit, "paid": got, "line": said}

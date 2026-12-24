@@ -10,6 +10,7 @@ extends RefCounted
 ## region plan (world/region/region_design.gd) lists them. `place` is the value that knob takes.
 ## Pure: no state but the last plan's answer per menu instance.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const DATA_REL := "world/journey_starts.json"
 const REGION_SCRIPT := "res://world/region/region_design.gd"
 const VALLEY_WORLD := "res://scenes/valley/valley_world.gd"
@@ -57,7 +58,7 @@ func open(roster: Array, settlements: Array, world_seed: int, overrides: Diction
 			# The kind by the settlement's tier now (a hamlet that grew is a village when the journey jumps in later).
 			var kinds: Array = c.get("kind_by_tier", [])
 			var tier := int(hd.get("tier", (by_id[sid] as Dictionary).get("tier", -1)))
-			var kind := String(kinds[clampi(tier, 0, kinds.size() - 1)]) if tier >= 0 and not kinds.is_empty() else String(c.get("kind", "Village"))
+			var kind := String(kinds[clampi(tier, 0, kinds.size() - 1)]) if tier >= 0 and not kinds.is_empty() else String(c.get("kind", ScreenWords.w("new_game.village")))
 			var line := String(c.get("line", "%s"))
 			line = line % [kind.to_lower(), biome.replace("_", " ")] if line.count("%s") == 2 else line % biome.replace("_", " ")
 			out.append({"place": String(hd.get("id", "")), "settlement_id": sid, "name": String((by_id[sid] as Dictionary).get("name", "")),

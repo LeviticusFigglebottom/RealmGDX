@@ -34,6 +34,7 @@ signal returned_to_menu(previous_scene_id: String)
 signal realm_travel_completed(slot_id: int, from_scene: String, to_scene: String, receipt: Dictionary)
 signal route_error(code: String, message: String)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const RealmTravelSignpostT := preload("res://ui/realm_travel_signpost.gd")
 const RealmTravelWaypost3DT := preload("res://ui/realm_travel_waypost_3d.gd")
 const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
@@ -291,7 +292,7 @@ static func resolve_world_route(
 
 	for cand: String in WORLD_FALLBACK_ORDER:
 		if check_available.call(cand):
-			var reason := "scene '%s' not present; falling back to '%s'" % [norm, cand]
+			var reason := ScreenWords.w("launcher.scene_not_present_falling_back", {"norm": norm, "cand": cand})
 			return {
 				"ok": true,
 				"requested": norm,
@@ -307,7 +308,7 @@ static func resolve_world_route(
 		"scene": "",
 		"path": "",
 		"fallback": false,
-		"reason": "no playable world scene available (requested '%s')" % norm,
+		"reason": ScreenWords.w("launcher.no_playable_world_scene", {"norm": norm}),
 	}
 
 
@@ -559,7 +560,7 @@ func _ensure_menu_mounted() -> MainMenu:
 	var packed: PackedScene = ResourceLoader.load(PATH_MENU)
 	if packed == null:
 		push_error("RealmLauncher: cannot load MainMenu scene at %s" % PATH_MENU)
-		route_error.emit("missing_menu", "Cannot load MainMenu at %s" % PATH_MENU)
+		route_error.emit("missing_menu", ScreenWords.w("launcher.cannot_load_mainmenu_at", {"path_menu": PATH_MENU}))
 		return null
 
 	var inst: MainMenu = packed.instantiate() as MainMenu
@@ -603,7 +604,7 @@ func _set_menu_active(active: bool) -> void:
 		menu_node.set_process_unhandled_input(active)
 
 
-const SAVE_NOT_OPENED := "The saved journey could not be opened."
+const SAVE_NOT_OPENED := "launcher.the_saved_journey_could_not_be"
 ## What the title says under Continue until the next journey starts ("" when nothing).
 var _title_notice := ""
 
@@ -684,8 +685,8 @@ func _on_menu_start_world(session_config: Dictionary) -> void:
 	var where := String(session_config.get("settlement_name", ""))
 	if where != "" and String(session_config.get("scene", SCENE_VALLEY)) == SCENE_VALLEY:
 		where = ValleyMap.HOME_NAME
-	_veiled(where if where != "" else "The Living Valley", ThemeData.word("card.begin", "The road ends at dusk, at a village with its lamps already lit."),
-		"A new journey", _start_and_prewarm.bind(start_world_from_config.bind(session_config)))
+	_veiled(where if where != "" else ScreenWords.w("launcher.the_living_valley"), ThemeData.word("card.begin", ScreenWords.w("launcher.the_road_ends_at_dusk_at_a")),
+		ScreenWords.w("launcher.a_new_journey"), _start_and_prewarm.bind(start_world_from_config.bind(session_config)))
 
 
 func _on_menu_load_world(save_path: String, header: Dictionary) -> void:
@@ -695,7 +696,7 @@ func _on_menu_load_world(save_path: String, header: Dictionary) -> void:
 		return
 	ThemeData.set_active(String(header.get("theme_id", "")))      # B5: the card of the save's own setting
 	var where := String(header.get("settlement_name", header.get("label", "")))
-	_veiled("The Living Valley", "", where if where != "" else "The journey goes on",
+	_veiled(ScreenWords.w("launcher.the_living_valley"), "", where if where != "" else ScreenWords.w("launcher.the_journey_goes_on"),
 		_start_and_prewarm.bind(load_world_from_save.bind(save_path, header)))
 
 
@@ -1121,7 +1122,7 @@ func _ground_grown() -> void:
 func enter_interior_veiled(interior_id: String, opts: Dictionary = {}) -> void:
 	if _veiled_busy or _transitioning:
 		return
-	_veiled("The Sunken Flagon", "Warmth, noise and woodsmoke close round you as the door swings shut.",
+	_veiled(ScreenWords.w("launcher.the_sunken_flagon"), ScreenWords.w("launcher.warmth_noise_and_woodsmoke"),
 		String(opts.get("local_place", "")), _enter_interior_after_build.bind(interior_id, opts))
 
 
@@ -1130,8 +1131,8 @@ func leave_interior_veiled(opts: Dictionary = {}) -> void:
 	if _veiled_busy or _transitioning or active_interior.is_empty():
 		return
 	var place := String(active_journey.get("settlement_name", ""))
-	_veiled(place if place != "" else "The Living Valley", "The room under the eaves smells of lavender and old rain." if bool(opts.get("to_room", false)) \
-			else "The night air is cold after the warmth of the Flagon.", "",
+	_veiled(place if place != "" else ScreenWords.w("launcher.the_living_valley"), ScreenWords.w("launcher.the_room_under_the_eaves_smells") if bool(opts.get("to_room", false)) \
+			else ScreenWords.w("launcher.the_night_air_is_cold_after_the"), "",
 		leave_interior.bind(opts))
 
 
@@ -1154,7 +1155,7 @@ func load_world_from_save(save_path: String, header: Dictionary = {}, scene_over
 	ensure_core_initialized()
 	var vr := SaveGame.validate_or_backup(save_path)
 	if not bool(vr.get("ok", false)):
-		var msg := String(vr.get("error", "invalid save file"))
+		var msg := String(vr.get("error", ScreenWords.w("launcher.invalid_save_file")))
 		route_error.emit("invalid_save", msg)
 		return {"ok": false, "code": String(vr.get("code", "invalid_save")), "error": msg}
 
@@ -1260,7 +1261,7 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 	var packed: PackedScene = ResourceLoader.load(target_path)
 	var _sw_t1 := Time.get_ticks_usec()
 	if packed == null:
-		var msg := "cannot load world scene resource '%s'" % target_path
+		var msg := ScreenWords.w("launcher.cannot_load_world_scene", {"target_path": target_path})
 		push_error("RealmLauncher: %s" % msg)
 		route_error.emit("load_failed", msg)
 		return {"ok": false, "code": "load_failed", "error": msg, "route": route}
@@ -1297,7 +1298,7 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 	var unread := String(world_inst.get("load_failed")) if _has_property(world_inst, "load_failed") else ""
 	if unread != "":                       # back to the title with a word; the save stays as it is, and nothing is written
 		_transitioning = false
-		_title_notice = SAVE_NOT_OPENED
+		_title_notice = ScreenWords.w(SAVE_NOT_OPENED)
 		return_to_menu()
 		route_error.emit("invalid_save", unread)
 		return {"ok": false, "code": "invalid_save", "error": unread, "route": route}
@@ -1574,7 +1575,7 @@ func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, e
 			_vault_road["minutes"] = 0
 			# The vault keeps no save of its own: leaving the game down there, he stands at this hour again, with nothing lost before it.
 			if from_scene == SCENE_VALLEY and norm == SCENE_DUNGEON and valley.has_method(&"request_valley_autosave"):
-				valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, "Setting out for the Sunken Vault", true, {"force": true, "background": false})
+				valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, ScreenWords.w("launcher.setting_out_for_the_sunken"), true, {"force": true, "background": false})
 			var rig: Variant = valley.get("atmosphere_rig")
 			_vault_road["left_minute"] = floori((rig as AtmosphereRig).get_hour() * 60.0) if rig is AtmosphereRig and is_instance_valid(rig) else -1
 	if _vault_road.is_empty():
@@ -1709,7 +1710,7 @@ func _capture_journey_from_world(world_inst: Node, eff_slot: int, write_snapshot
 				"chronicle_state_hash": String((res as Dictionary).get("chronicle_state_hash", "")),
 			}
 		else:
-			var err_txt := String((res as Dictionary).get("error", "")) if res is Dictionary else "no result"
+			var err_txt := String((res as Dictionary).get("error", "")) if res is Dictionary else ScreenWords.w("launcher.no_result")
 			push_warning("RealmLauncher: valley travel snapshot failed: %s" % err_txt)
 
 
@@ -1767,11 +1768,11 @@ func _on_realm_travel_requested(req_slot: int, target_scene: String, opts: Dicti
 	var norm := normalize_scene_id(target_scene)
 	var title := target_scene.capitalize()
 	var line := ""
-	for rc: Dictionary in RealmTravelSignpostT.REALM_CATALOG:
+	for rc: Dictionary in ScreenWords.said(RealmTravelSignpostT.REALM_CATALOG):
 		if String(rc.get("id", "")) == norm:
 			title = String(rc.get("title", title))
 			line = String(rc.get("atmosphere", ""))
-	_veiled(title, line, "By the carriage road", travel_to_realm.bind(target_scene, merged))
+	_veiled(title, line, ScreenWords.w("launcher.by_the_carriage_road"), travel_to_realm.bind(target_scene, merged))
 
 
 func _mount_realm_travel_for_world(world_inst: Node, scene_id: String, eff_slot: int, cfg: Dictionary) -> void:
@@ -1994,7 +1995,7 @@ func _mount_dungeon_return_overlay(world_inst: Node) -> void:
 
 	var lbl := Label.new()
 	lbl.name = "DungeonTitleLabel"
-	lbl.text = "SUNKEN VAULT · DUNGEON"
+	lbl.text = ScreenWords.w("launcher.sunken_vault_dungeon")
 	lbl.theme_type_variation = &"SectionLabel"
 	lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	lbl.rotation = 0.0
@@ -2005,13 +2006,13 @@ func _mount_dungeon_return_overlay(world_inst: Node) -> void:
 		walk_btn = Button.new()
 		walk_btn.name = "WalkModeButton"
 		walk_btn.focus_mode = Control.FOCUS_NONE
-		walk_btn.tooltip_text = InputPrompt.fill("Switch between First-Person Walk Mode and Free-Fly Camera [@debug_freecam_toggle]")   # the dungeon reads debug_freecam_toggle, never F12
+		walk_btn.tooltip_text = InputPrompt.fill(ScreenWords.raw("launcher.switch_between_first_person"))   # the dungeon reads debug_freecam_toggle, never F12
 		walk_btn.rotation = 0.0
 		var sync_walk_btn := func() -> void:
 			if not is_instance_valid(world_inst) or not is_instance_valid(walk_btn):
 				return
 			var is_walk := bool(world_inst.get("_walking"))
-			walk_btn.text = "FLY MODE" if is_walk else "WALK MODE"
+			walk_btn.text = ScreenWords.w("launcher.fly_mode") if is_walk else ScreenWords.w("launcher.walk_mode")
 		sync_walk_btn.call()
 		walk_btn.pressed.connect(func() -> void:
 			if is_instance_valid(world_inst) and world_inst.has_method(&"_toggle_walk"):
@@ -2027,10 +2028,10 @@ func _mount_dungeon_return_overlay(world_inst: Node) -> void:
 
 	var btn := Button.new()
 	btn.name = "MainMenuButton"
-	btn.text = "MAIN MENU"
+	btn.text = ScreenWords.w("launcher.main_menu")
 	btn.theme_type_variation = &"PrimaryButton"
 	btn.focus_mode = Control.FOCUS_NONE
-	btn.tooltip_text = "Return to the Realm Main Menu"
+	btn.tooltip_text = ScreenWords.w("launcher.return_to_the_realm_main_menu")
 	btn.rotation = 0.0
 	btn.pressed.connect(func() -> void: return_to_menu())
 	hb.add_child(btn)
@@ -2044,7 +2045,7 @@ func _mount_dungeon_return_overlay(world_inst: Node) -> void:
 	# Actions, not keys (the dungeon's handlers: move_*, block held to look, interact, debug_freecam_toggle, pause).
 	InputPrompt.live(hint, func() -> String:
 		var mv := "[@move_forward]" if InputDeviceMode.is_pad(0) else "[@move_forward][@move_left][@move_back][@move_right]"
-		return mv + " Move · [@block] Look · [@interact] Doors · [@debug_freecam_toggle] Walk/Fly · [@pause] Free Cursor")
+		return mv + ScreenWords.raw("launcher.move_look_doors_walk_fly_free"))
 	hint.theme_type_variation = &"SubtitleLabel"
 	hint.add_theme_font_size_override(&"font_size", 13)
 	hint.add_theme_color_override(&"font_color", Color.html("#e4dac6"))
@@ -2061,7 +2062,7 @@ func _inject_menu_return_button(pause_layer: Node, action_row_name: String) -> v
 		return
 	var btn := Button.new()
 	btn.name = "MainMenuButton"
-	btn.text = "MAIN MENU"
+	btn.text = ScreenWords.w("launcher.main_menu")
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn.pressed.connect(func() -> void: return_to_menu())
 	row.add_child(btn)
@@ -2296,4 +2297,4 @@ class _DungeonHudSync extends Node:
 		var st := 1 if bool(world_ref.get("_walking")) else 0
 		if st != _last_state:
 			_last_state = st
-			walk_btn.text = "FLY MODE" if st == 1 else "WALK MODE"
+			walk_btn.text = ScreenWords.w("launcher.fly_mode") if st == 1 else ScreenWords.w("launcher.walk_mode")

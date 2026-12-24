@@ -10,6 +10,7 @@ extends VBoxContainer
 ## The scene answers: `unsaved_play_s()` seconds of play since the journey was last written or opened, `save_before_leaving()`
 ## {ok}, and, where the place keeps no save, `keeps_no_save()` true (then there is no "Save and leave").
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NOTHING_LOST_S := 2.0          # just saved, or just opened: nothing to ask
 
 var save_btn: Button
@@ -54,8 +55,8 @@ func ask(scene: Object, view: Control, leave: Callable) -> bool:
 	_leave = leave
 	var keeps := not (scene.has_method(&"keeps_no_save") and bool(scene.call(&"keeps_no_save")))
 	save_btn.visible = keeps
-	words.text = played_words(played) + " If you leave now, it is gone." if keeps \
-		else "This place keeps no save. If you leave now, your journey goes on from where it was last saved."
+	words.text = played_words(played) + ScreenWords.w("pause.if_you_leave_now_it_is_gone") if keeps \
+		else ScreenWords.w("pause.this_place_keeps_no_save_if_you")
 	if not keeps and scene.get("leave_words") is String and String(scene.get("leave_words")) != "":
 		words.text = String(scene.get("leave_words"))
 	_asked_from = view.get_viewport().gui_get_focus_owner() if view.is_inside_tree() else null
@@ -70,11 +71,11 @@ func ask(scene: Object, view: Control, leave: Callable) -> bool:
 static func played_words(s: float) -> String:
 	var m := floori(s / 60.0)
 	if m <= 1:
-		return "The last minute of play is not saved."
+		return ScreenWords.w("pause.the_last_minute_of_play_is_not")
 	if m < 60:
-		return "The last %d minutes of play are not saved." % m
+		return ScreenWords.w("pause.the_last_minutes_of_play_are", {"m": m})
 	var h := floori(m / 60.0)
-	return "The last hour of play and more is not saved." if h == 1 else "The last %d hours of play and more are not saved." % h
+	return ScreenWords.w("pause.the_last_hour_of_play_and_more") if h == 1 else ScreenWords.w("pause.the_last_hours_of_play_and_more", {"h": h})
 
 
 func is_asking() -> bool:
@@ -99,7 +100,7 @@ func _on_save() -> void:
 	if r is Dictionary and bool((r as Dictionary).get("ok", false)):
 		_on_leave()
 		return
-	words.text = "The journey could not be saved. If you leave now, what you did since your last save is gone."
+	words.text = ScreenWords.w("pause.the_journey_could_not_be_saved_2")
 
 
 func _on_leave() -> void:

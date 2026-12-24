@@ -12,6 +12,7 @@ extends PanelContainer
 ## puts it away (QA, qa/LOOK_1.md: eighteen keys at once taught a newcomer none).
 ## One per player slot (the owning HUD holds it); no player singletons, no RNG.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _Art := preload("res://ui/kit/ui_art.gd")
 const _Metrics := preload("res://ui/kit/ui_metrics.gd")
 const _SkinLib := preload("res://ui/ui_skin.gd")
@@ -26,27 +27,27 @@ const FIRST_W_DU := 330.0         # the short list is no wider than its words
 ## Rows: [actions, words]. Several actions on one row show their caps side by side ("5 6 7").
 ## `move` is the movement cluster (W A S D or the left stick).
 const ROWS_MOVE := [
-	[[&"move_forward", &"move_left", &"move_back", &"move_right"], "Move"],
-	[[&"sprint"], "Sprint"],
-	[[&"jump"], "Jump"],
-	[[&"crouch"], "Crouch"],
-	[[&"toggle_view"], "First or third person"],
+	[[&"move_forward", &"move_left", &"move_back", &"move_right"], "hud.help.move"],
+	[[&"sprint"], "hud.help.sprint"],
+	[[&"jump"], "hud.help.jump"],
+	[[&"crouch"], "hud.help.crouch"],
+	[[&"toggle_view"], "hud.help.first_or_third_person"],
 ]
 const LOOK := &"@look"            # no action: the mouse itself, or the pad's right stick
 const ROWS_FIRST := [
-	[[&"move_forward", &"move_left", &"move_back", &"move_right"], "Move"],
-	[[LOOK], "Look around"],
-	[[&"attack"], "Strike"],
-	[[&"block"], "Block"],
-	[[&"interact"], "Talk, open, use"],
-	[[&"open_map"], "Map"],
+	[[&"move_forward", &"move_left", &"move_back", &"move_right"], "hud.help.move"],
+	[[LOOK], "hud.help.look_around"],
+	[[&"attack"], "hud.help.strike"],
+	[[&"block"], "hud.help.block"],
+	[[&"interact"], "hud.help.talk_open_use"],
+	[[&"open_map"], "hud.help.map"],
 ]
 const TO := "to"                   # a row's third field: its two keys are the ends of a row of keys
 const ROWS_FIGHT := [
-	[[&"attack"], "Strike (hold: heavy)"],
-	[[&"block"], "Block"],
-	[[&"dodge"], "Dodge"],
-	[[&"shove"], "Shove"],
+	[[&"attack"], "hud.help.strike_hold_heavy"],
+	[[&"block"], "hud.help.block"],
+	[[&"dodge"], "hud.help.dodge"],
+	[[&"shove"], "hud.help.shove"],
 ]
 
 var player_slot: int = 0
@@ -87,7 +88,7 @@ func _init() -> void:
 	v.add_child(head)
 	_title = Label.new()
 	_title.name = "HelpTitle"
-	_title.text = "Controls"
+	_title.text = ScreenWords.w("hud.help_heading")
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_title)
@@ -216,53 +217,53 @@ static func first_rows(p_scene_id: StringName, scene: Object = null) -> Array:
 	for row: Array in entries_for(p_scene_id, scene):
 		for a: Variant in row[0]:
 			known[StringName(a)] = true
-	return ROWS_FIRST.filter(func(row: Array) -> bool: return known.has(StringName((row[0] as Array)[0])))
+	return ScreenWords.said(ROWS_FIRST).filter(func(row: Array) -> bool: return known.has(StringName((row[0] as Array)[0])))
 
 
 ## The rows for a scene. `scene` (optional) leaves out actions it has no handler for in this build.
 static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 	var rows: Array = []
-	rows.append_array(ROWS_MOVE)
+	rows.append_array(ScreenWords.said(ROWS_MOVE))
 	match p_scene_id:
 		&"inn":
-			rows.append([[&"sit"], "Sit"])
-			rows.append_array(ROWS_FIGHT)
-			rows.append([[&"stance_cycle"], "Change stance"])
-			rows.append([[&"cast_bolt"], "Cast (a touch up close)"])
-			rows.append([[&"spell_slot_1", &"spell_slot_2", &"spell_slot_3"], "Flame, Tide, Storm"])
-			rows.append([[&"interact"], "Talk, open, use"])
-			rows.append([[&"steal"], "Lift a purse (crouched)"])
-			rows.append([[&"rest_wait"], "Rest until evening"])
-			rows.append([[&"open_journal", &"open_inventory", &"open_map"], "Journal, satchel, map"])
-			rows.append([[&"quick_save"], "Quick save"])
-			rows.append([[&"pause"], "Pause and settings"])
+			rows.append([[&"sit"], ScreenWords.w("hud.help.sit")])
+			rows.append_array(ScreenWords.said(ROWS_FIGHT))
+			rows.append([[&"stance_cycle"], ScreenWords.w("hud.help.change_stance")])
+			rows.append([[&"cast_bolt"], ScreenWords.w("hud.help.cast_a_touch_up_close")])
+			rows.append([[&"spell_slot_1", &"spell_slot_2", &"spell_slot_3"], ScreenWords.w("hud.help.flame_tide_storm")])
+			rows.append([[&"interact"], ScreenWords.w("hud.help.talk_open_use")])
+			rows.append([[&"steal"], ScreenWords.w("hud.help.lift_a_purse_crouched")])
+			rows.append([[&"rest_wait"], ScreenWords.w("hud.help.rest_until_evening")])
+			rows.append([[&"open_journal", &"open_inventory", &"open_map"], ScreenWords.w("hud.help.journal_satchel_map")])
+			rows.append([[&"quick_save"], ScreenWords.w("hud.help.quick_save")])
+			rows.append([[&"pause"], ScreenWords.w("hud.help.pause_and_settings")])
 		&"dungeon":
-			rows.append_array(ROWS_FIGHT)
-			rows.append([[&"interact"], "Open, use"])
-			rows.append([[&"pause"], "Pause and settings"])
+			rows.append_array(ScreenWords.said(ROWS_FIGHT))
+			rows.append([[&"interact"], ScreenWords.w("hud.help.open_use")])
+			rows.append([[&"pause"], ScreenWords.w("hud.help.pause_and_settings")])
 		&"vault":
 			# Lane scenes: the Sunken Vault's hero (first or third person; no fight in the vault yet): what it answers.
 			rows.clear()
-			rows.append_array(ROWS_MOVE)
-			rows.append([[&"interact"], "Open, light, use"])
-			rows.append([[&"pause"], "Pause and settings"])
+			rows.append_array(ScreenWords.said(ROWS_MOVE))
+			rows.append([[&"interact"], ScreenWords.w("hud.help.open_light_use")])
+			rows.append([[&"pause"], ScreenWords.w("hud.help.pause_and_settings")])
 		&"hamlet":
 			# Lane scenes: a hamlet's lanes (talk, stations, the fair; the hub pages from the orchestrator).
-			rows.append([[&"interact"], "Talk, use"])
-			rows.append([[&"open_journal", &"open_inventory", &"open_map"], "Journal, satchel, map"])
-			rows.append([[&"pause"], "Pause and settings"])
+			rows.append([[&"interact"], ScreenWords.w("hud.help.talk_use")])
+			rows.append([[&"open_journal", &"open_inventory", &"open_map"], ScreenWords.w("hud.help.journal_satchel_map")])
+			rows.append([[&"pause"], ScreenWords.w("hud.help.pause_and_settings")])
 		_:
-			rows.append_array(ROWS_FIGHT)
-			rows.append([[&"weapon_slot_1", &"spell_slot_3"], "Quick bar", TO])
-			rows.append([[&"swap_weapon", &"use_quick_item"], "Next weapon, eat or bind"])
-			rows.append([[&"lock_on"], "Lock on"])
-			rows.append([[&"cast_bolt"], "Cast (a touch up close)"])
-			rows.append([[&"interact"], "Talk, open, use"])
-			rows.append([[&"rest_wait"], "Wait, pass the time"])  # lane N time: ValleyRest
-			rows.append([[&"open_journal", &"open_inventory", &"open_map"], "Journal, satchel, map"])
-			rows.append([[&"open_character"], "Character"])
-			rows.append([[&"quick_save"], "Quick save"])
-			rows.append([[&"pause"], "Pause and settings"])
+			rows.append_array(ScreenWords.said(ROWS_FIGHT))
+			rows.append([[&"weapon_slot_1", &"spell_slot_3"], ScreenWords.w("hud.help.quick_bar"), TO])
+			rows.append([[&"swap_weapon", &"use_quick_item"], ScreenWords.w("hud.help.next_weapon_eat_or_bind")])
+			rows.append([[&"lock_on"], ScreenWords.w("hud.help.lock_on")])
+			rows.append([[&"cast_bolt"], ScreenWords.w("hud.help.cast_a_touch_up_close")])
+			rows.append([[&"interact"], ScreenWords.w("hud.help.talk_open_use")])
+			rows.append([[&"rest_wait"], ScreenWords.w("hud.help.wait_pass_the_time")])  # lane N time: ValleyRest
+			rows.append([[&"open_journal", &"open_inventory", &"open_map"], ScreenWords.w("hud.help.journal_satchel_map")])
+			rows.append([[&"open_character"], ScreenWords.w("hud.help.character")])
+			rows.append([[&"quick_save"], ScreenWords.w("hud.help.quick_save")])
+			rows.append([[&"pause"], ScreenWords.w("hud.help.pause_and_settings")])
 	return rows
 
 
@@ -281,7 +282,7 @@ func rebuild() -> void:
 	var hs := _Metrics.hud_text_scale(text_scale)
 	var help_caps := _KeyCapT.action_caps(&"toggle_help", _pad)
 	var more := not _all and has_more()
-	_hint.text = (("%s: every key" if more else "%s hides this") % help_caps[0]) if not help_caps.is_empty() else ""
+	_hint.text = ScreenWords.put(ScreenWords.w("hud.help.s_every_key") if more else ScreenWords.w("hud.help.s_hides_this"), [help_caps[0]]) if not help_caps.is_empty() else ""
 	var made: Array[Control] = []
 	for row: Array in entries_for(scene_id, _scene) if _all else first_rows(scene_id, _scene):
 		var r := _make_row(row[0] as Array, String(row[1]), hs, String(row[2]) if row.size() > 2 else "")
@@ -305,9 +306,9 @@ func _make_row(actions: Array, words: String, hs: float, between := "") -> Contr
 	var keys := PackedStringArray()
 	var movement := actions.size() == 4 and StringName(actions[0]) == &"move_forward"
 	if movement and _pad:
-		keys.append("L-Stick")
+		keys.append(ScreenWords.w("hud.help.l_stick"))
 	elif StringName(actions[0]) == LOOK:
-		keys.append("R-Stick" if _pad else "@mouse")
+		keys.append(ScreenWords.w("hud.help.r_stick") if _pad else "@mouse")
 	else:
 		for a: Variant in actions:
 			var c := _KeyCapT.action_caps(StringName(a), _pad)

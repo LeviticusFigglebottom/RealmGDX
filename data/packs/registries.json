@@ -2341,6 +2341,11 @@
    ]
   },
   {
+   "id": "themes.combat.loadout_words",
+   "match": "themes/*/combat/loadout_words.json",
+   "collections": []
+  },
+  {
    "id": "themes.combat.styles",
    "match": "themes/*/combat/styles.json",
    "collections": [
@@ -2834,6 +2839,11 @@
   {
    "id": "themes.structures.heraldry",
    "match": "themes/*/structures/heraldry.json",
+   "collections": []
+  },
+  {
+   "id": "themes.structures.material_roles",
+   "match": "themes/*/structures/material_roles.json",
    "collections": []
   },
   {

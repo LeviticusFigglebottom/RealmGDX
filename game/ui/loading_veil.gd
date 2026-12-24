@@ -11,6 +11,7 @@ extends CanvasLayer
 ##
 ## Per launcher (no singleton). No RNG: the tip is picked by a counter.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const UiArtT := preload("res://ui/kit/ui_art.gd")
 const LAYER := 120
 const FADE_IN_S := 0.18
@@ -27,14 +28,14 @@ const PROGRESS_CAP := 0.92
 const GLINT_PERIOD_MS := 1800.0
 
 const TIPS: Array[String] = [
-	"The Flagon's door is always open: walk in, or stand at it and press [@interact].",
-	"[@open_travel] opens the waypost's carriage routes; the signpost itself stands where the highroad leaves the square.",
-	"The valley keeps its own hours. What you leave at dusk may be different by morning.",
-	"People remember who helped them, and who did not.",
-	"A rest at the tavern passes the night; the valley's clock moves on with you.",
-	"Roads are safer than woods, and woods are richer than roads.",
-	"The notice board in the square carries the realm's small troubles. Some of them pay.",
-	"[@pause] opens the menu and its settings; [@toggle_help] shows the keys for the place you are in.",
+	"loading.the_flagons_door_is_always_open",
+	"loading.opens_the_wayposts_carriage",
+	"loading.the_valley_keeps_its_own_hours",
+	"loading.people_remember_who_helped_them",
+	"loading.a_rest_at_the_tavern_passes_the",
+	"loading.roads_are_safer_than_woods_and",
+	"loading.the_notice_board_in_the_square",
+	"loading.opens_the_menu_and_its_settings",
 ]
 
 var _root: Control
@@ -202,7 +203,7 @@ func set_text_scale(v: float) -> void:
 ## The tips under the place's name: the theme's own (`card.tips`, "|" between them), else the game's.
 static func tips() -> PackedStringArray:
 	var own := ThemeData.word("card.tips", "")
-	return own.split("|") if own != "" else PackedStringArray(TIPS)
+	return own.split("|") if own != "" else PackedStringArray(ScreenWords.said(TIPS))
 
 
 func next_tip() -> String:

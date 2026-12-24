@@ -47,6 +47,7 @@ const SWIM_BED_Y_VOX := 6
 const SWIM_HEARTH_VOX := Vector3i(286, GROUND_Y + 1, 664)
 const DUNGEON_PORTAL_VOX := Vector3i(600, GROUND_Y + 1, 664)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _FallNetT := preload("res://actors/player/fall_net.gd")
 const _WaterStyleT := preload("res://rendering/water_style.gd")
 const _LandscapeBuilderT := preload("res://scenes/valley/valley_landscape_builder.gd")
@@ -848,7 +849,7 @@ func get_district_at(pos: Vector3, prev: String = "") -> String:
 func _own_district(nm: String) -> String:
 	if built_hamlet_idx == 0 or settlement_name.strip_edges() == "" or not nm.begins_with(ValleyMap.HOME_NAME + " "):
 		return nm
-	return settlement_name if nm.ends_with(" Village") else "The country round %s" % settlement_name
+	return settlement_name if nm.ends_with(" Village") else ScreenWords.w("valley.world.the_country_round", {"settlement_name": settlement_name})
 
 
 func get_road_splines() -> Dictionary:
@@ -1274,10 +1275,10 @@ func houses_words(p: Vector3) -> String:
 		return ""
 	var there := String(w["name"])
 	if not bool(w["near"]):
-		return "Far roofs rise along the skyline%s." % (", those of %s first" % there if there != "" else "")
+		return ScreenWords.w("valley.world.far_roofs_rise_along_the", {"there": (ScreenWords.w("valley.world.those_of_first", {"there": there}) if there != "" else "")})
 	if int(w["done"]) >= int(w["of"]):
-		return "%s: the last doors are hung." % (there if there != "" else "Close by")
-	return "%s is being raised: %d of %d kinds of building have their timbers up." % [there if there != "" else "What stands close by", w["done"], w["of"]]
+		return ScreenWords.w("valley.world.the_last_doors_are_hung", {"there": (there if there != "" else ScreenWords.w("valley.world.close_by"))})
+	return ScreenWords.w("valley.world.is_being_raised_of_kinds_of", {"there": there if there != "" else ScreenWords.w("valley.world.what_stands_close_by"), "done": int(w["done"]), "of": int(w["of"])})
 
 
 ## True while `body` (or the mount under it) waits for its ground.

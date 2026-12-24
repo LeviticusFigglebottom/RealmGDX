@@ -1,5 +1,6 @@
 class_name ValleyPillarHub
 extends Node3D
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 ## Walkable Living-World Guild & Civic Notice Waystones / Steward Shrines inside LivingValley.
 ##
@@ -25,68 +26,68 @@ const INTERACT_RADIUS_M := 3.8
 const WAYSTONE_SPECS: Array[Dictionary] = [
 	{
 		"id": "grand_guild_post",
-		"title": "Grand Guild Hall Notice-Post",
-		"short_label": "Guild Hall Post",
+		"title": "valley.pillar_hub.grand_guild_hall_notice_post",
+		"short_label": "valley.pillar_hub.guild_hall_post",
 		"chapter": "craftworks",
 		"kind_filter": "horology",
 		"pillars": ["horology", "armoury", "goldsmiths", "ceramics", "luthiers"],
 		"voxel": Vector3i(336, 37, 338),
 		"accent_hex": "#d69b3a",
 		"roof_hex": "#5e3d24",
-		"motto": "Cut for the crafts of the town: clockmakers, armourers, goldsmiths, potters and organ-builders.",
-		"read": "You read the guild waystone.",
+		"motto": "valley.pillar_hub.cut_for_the_crafts_of_the_town",
+		"read": "valley.pillar_hub.you_read_the_guild_waystone",
 	},
 	{
 		"id": "civic_cathedral_board",
-		"title": "Cathedral & Civic Works Board",
-		"short_label": "Cathedral Works",
+		"title": "valley.pillar_hub.cathedral_civic_works_board",
+		"short_label": "valley.pillar_hub.cathedral_works",
 		"chapter": "livelihoods",
 		"kind_filter": "civic_faith",
 		"pillars": ["cathedrals", "universities", "monasteries", "mills", "polders"],
 		"voxel": Vector3i(432, 37, 338),
 		"accent_hex": "#5f8fc4",
 		"roof_hex": "#3d4c63",
-		"motto": "Cut for the great works: cathedrals, schools, abbeys, watermills and dykes.",
-		"read": "You read the abbey waystone.",
+		"motto": "valley.pillar_hub.cut_for_the_great_works",
+		"read": "valley.pillar_hub.you_read_the_abbey_waystone",
 	},
 	{
 		"id": "admiralty_wayfarer_post",
-		"title": "Admiralty & Caravan Wayfarer Post",
-		"short_label": "Admiralty & Roads",
+		"title": "valley.pillar_hub.admiralty_caravan_wayfarer_post",
+		"short_label": "valley.pillar_hub.admiralty_roads",
 		"chapter": "almanac",
 		"kind_filter": "wayfaring",
 		"pillars": ["shipyards", "postroads", "canals", "caravanserais", "beacons"],
 		"voxel": Vector3i(444, 37, 418),
 		"accent_hex": "#4ca39b",
 		"roof_hex": "#2f5756",
-		"motto": "Cut for everyone on the way: ships, post-roads, canals, caravan inns and beacons.",
-		"read": "You read the wayfarers' waystone.",
+		"motto": "valley.pillar_hub.cut_for_everyone_on_the_way",
+		"read": "valley.pillar_hub.you_read_the_wayfarers_waystone",
 	},
 	{
 		"id": "assize_exchequer_pillar",
-		"title": "Royal Assize & Exchequer Pillar",
-		"short_label": "Assize & Exchequer",
+		"title": "valley.pillar_hub.royal_assize_exchequer_pillar",
+		"short_label": "valley.pillar_hub.assize_exchequer",
 		"chapter": "institutions",
 		"kind_filter": "all",
 		"pillars": ["judiciary", "mint", "cadastral", "dynasties", "guilds"],
 		"voxel": Vector3i(324, 37, 418),
 		"accent_hex": "#c44b45",
 		"roof_hex": "#5a2826",
-		"motto": "Cut for law and coin: the assize, the mint, the land rolls, the great houses and the guilds.",
-		"read": "You read the assize waystone.",
+		"motto": "valley.pillar_hub.cut_for_law_and_coin_the_assize",
+		"read": "valley.pillar_hub.you_read_the_assize_waystone",
 	},
 	{
 		"id": "apothecary_physick_post",
-		"title": "Apothecary, Bathhouse & Physick Post",
-		"short_label": "Apothecary & Baths",
+		"title": "valley.pillar_hub.apothecary_bathhouse_physick",
+		"short_label": "valley.pillar_hub.apothecary_baths",
 		"chapter": "livelihoods",
 		"kind_filter": "medicine",
 		"pillars": ["medicine", "bathhouses", "apiaries", "orangeries", "viticulture"],
 		"voxel": Vector3i(398, 37, 282),
 		"accent_hex": "#5fa664",
 		"roof_hex": "#2f5434",
-		"motto": "Cut for the sick and the well: physick, baths, bees, orchards and vines.",
-		"read": "You read the physick waystone.",
+		"motto": "valley.pillar_hub.cut_for_the_sick_and_the_well",
+		"read": "valley.pillar_hub.you_read_the_physick_waystone",
 	},
 ]
 
@@ -136,7 +137,7 @@ func build_waystones(world: ValleyWorld, build_visuals: bool = true) -> Array[Di
 	if world == null:
 		return []
 
-	for spec: Dictionary in WAYSTONE_SPECS:
+	for spec: Dictionary in ScreenWords.said(WAYSTONE_SPECS):
 		var vox: Vector3i = spec["voxel"] as Vector3i
 		var g_info := ValleyGround.grounded_voxel(world, vox)
 		var grounded_vox: Vector3i = g_info["voxel"] as Vector3i
@@ -297,7 +298,7 @@ func _build_waystone_mesh(rec: Dictionary) -> Node3D:
 
 		var lbl := Label3D.new()
 		lbl.name = "ProximityBillboard"
-		InputPrompt.live(lbl, "%s\n[@interact] Read Notices" % String(rec["short_label"]))
+		InputPrompt.live(lbl, ScreenWords.raw("valley.pillar_hub.read_notices", {"short_label": String(rec["short_label"])}))
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0042
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -516,14 +517,14 @@ func _present_waystone_card(ws: Dictionary, slot: int, orchestrator: WorldHudOrc
 
 	var notice: Dictionary = {}
 	if discovered_count > 0:
-		notice = {"title": "Learned", "text": "%d new page%s for your codex." % [discovered_count, "" if discovered_count == 1 else "s"]}
+		notice = {"title": ScreenWords.w("valley.pillar_hub.learned"), "text": ScreenWords.w("valley.pillar_hub.new_page_for_your_codex", {"discovered_count": discovered_count, "discovered_count2": "" if discovered_count == 1 else "s"})}
 	return _present_card_body(ws, notice)
 
 
 func _present_card_body(ws: Dictionary, notice: Dictionary) -> Dictionary:
 	var facts: Array[Dictionary] = []
 	var choices: Array[Dictionary] = [
-		{"id": "open_codex", "text": "Read more in the codex", "hint": "Opens the codex at this waystone's chapter.", "enabled": true},
+		{"id": "open_codex", "text": ScreenWords.w("valley.pillar_hub.read_more_in_the_codex"), "hint": ScreenWords.w("valley.pillar_hub.opens_the_codex_at_this"), "enabled": true},
 	]
 	if String(ws["id"]) == DEEDS_WAYSTONE and _card_session != null:   # P5: the deeds office (ValleyManor)
 		var mc := ValleyManor.of(_card_session).card(_card_slot)

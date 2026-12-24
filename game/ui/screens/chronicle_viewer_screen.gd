@@ -20,6 +20,7 @@ signal chapter_changed(player_slot: int, chapter_idx: int, chapter_id: StringNam
 signal bookmark_saved(player_slot: int, settlement_id: int, chapter_idx: int, page_idx: int)
 signal entry_selected(player_slot: int, entry: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
@@ -34,39 +35,26 @@ const CHAPTER_ORDER: Array[StringName] = [
 ]
 
 const CHAPTER_LABELS: Array[String] = [
-	"I. Annals of the Realm",
-	"II. Houses & Folk",
-	"III. Places & Prices",
-	"IV. Your Deeds",
+	"screen.chronicle.ch_annals",
+	"screen.chronicle.ch_houses",
+	"screen.chronicle.ch_places",
+	"screen.chronicle.ch_deeds",
 ]
 
 const CHAPTER_SHORT_LABELS: Array[String] = [
-	"I. Annals",
-	"II. Houses & Folk",
-	"III. Places & Prices",
-	"IV. Your Deeds",
+	"screen.chronicle.i_annals",
+	"screen.chronicle.ch_houses",
+	"screen.chronicle.ch_places",
+	"screen.chronicle.ch_deeds",
 ]
 
 const FILTER_ORDER: Array[StringName] = [&"all", &"worldline", &"local"]
 const FILTER_LABELS: Dictionary = {
-	&"all": "All Entries",
-	&"worldline": "World Events",
-	&"local": "Local Tales",
+	&"all": "screen.chronicle.filter_all",
+	&"worldline": "screen.chronicle.world_events",
+	&"local": "screen.chronicle.local_tales",
 }
 const ITEMS_PER_PAGE := 6
-
-const STRINGS := {
-	"ui.chron.title_fallback": "Chronicle of the Realm",
-	"ui.chron.sec_why": "Why it came to this",
-	"ui.chron.why_root": "Nothing earlier is recorded; it begins here.",
-	"ui.chron.empty_chronicle": "This realm's chronicle has not been opened yet.",
-	"ui.chron.empty_search": "No entries match your search or filter in this chapter.",
-	"ui.chron.empty_chapter": "No entries have been inked into this chapter yet.",
-	"ui.chron.empty_selection": "Choose an entry on the left to read it and what led to it.",
-	"ui.chron.search_placeholder": "Search annals, houses, goods, deeds...",
-	"ui.chron.prev": "< Back",
-	"ui.chron.next": "On >",
-}
 
 var player_slot: int = 0
 var writer_culture: String = "hearthfolk"
@@ -128,7 +116,7 @@ var _right_box: VBoxContainer
 
 
 static func tr_key(key: String) -> String:
-	return String(STRINGS.get(key, key))
+	return ScreenWords.w(key)
 
 
 func _ready() -> void:
@@ -331,7 +319,7 @@ func apply_skin(
 
 func set_chapter(chapter_idx: int) -> bool:
 	if chapter_idx < 0 or chapter_idx >= CHAPTER_ORDER.size():
-		set_error("Unknown chronicle chapter index %d." % chapter_idx)
+		set_error(ScreenWords.w("screen.chronicle.unknown_chronicle_chapter_index", {"chapter_idx": chapter_idx}))
 		return false
 	_chapter_idx = chapter_idx
 	_page_idx = 0
@@ -347,7 +335,7 @@ func set_chapter(chapter_idx: int) -> bool:
 func select_chapter(chapter_id: StringName) -> bool:
 	var idx := CHAPTER_ORDER.find(chapter_id)
 	if idx < 0:
-		set_error("Unknown chronicle chapter '%s'." % String(chapter_id))
+		set_error(ScreenWords.w("screen.chronicle.unknown_chronicle_chapter", {"chapter_id": String(chapter_id)}))
 		return false
 	return set_chapter(idx)
 
@@ -379,7 +367,7 @@ func set_search_query(query: String) -> void:
 
 func set_filter_mode(mode: StringName) -> bool:
 	if not (mode in FILTER_ORDER):
-		set_error("Unknown chronicle filter '%s'." % String(mode))
+		set_error(ScreenWords.w("screen.chronicle.unknown_chronicle_filter", {"mode": String(mode)}))
 		return false
 	_filter_mode = mode
 	_page_idx = 0
@@ -457,7 +445,7 @@ func _save_slot_bookmark() -> void:
 func _populate_chapters_from_book_data() -> void:
 	var chapters: Dictionary = _book_data.get("chapters", {})
 	var focus_sid: int = int(_book_data.get("settlement_id", _settlement_id))
-	var focus_name: String = String(_book_data.get("settlement_name", "Valley"))
+	var focus_name: String = String(_book_data.get("settlement_name", ScreenWords.w("screen.chronicle.valley")))
 
 	# Chapter I: Annals of the Realm
 	var annals_rows: Array[Dictionary] = []
@@ -467,7 +455,7 @@ func _populate_chapters_from_book_data() -> void:
 			continue
 		var e: Dictionary = e_v
 		var eid := int(e.get("id", 0))
-		var tlbl := String(e.get("tag_label", "Annals"))
+		var tlbl := String(e.get("tag_label", ScreenWords.w("screen.chronicle.annals")))
 		var body_s := String(e.get("prose", e.get("body", e.get("text", ""))))
 		var date_s := String(e.get("date", ""))
 		var pname := String(e.get("place_name", focus_name))
@@ -480,9 +468,9 @@ func _populate_chapters_from_book_data() -> void:
 			"_chapter": &"annals",
 			"event_id": eid,
 			"title": body_s,
-			"subtitle": "%s · %s" % [PlayerWords.dated(date_s), pname if pname != "" else "Realm"],
+			"subtitle": "%s · %s" % [PlayerWords.dated(date_s), pname if pname != "" else ScreenWords.w("screen.chronicle.realm")],
 			"date": date_s,
-			"tag": tlbl.to_upper() if tlbl != "" else "ANNAL",
+			"tag": tlbl.to_upper() if tlbl != "" else ScreenWords.w("screen.chronicle.annal"),
 			"place_id": int(e.get("place", 0)),
 			"place_name": pname,
 			"is_local": int(e.get("place", 0)) == focus_sid,
@@ -502,31 +490,31 @@ func _populate_chapters_from_book_data() -> void:
 				continue
 			var r: Dictionary = r_v
 			var rid := int(r.get("id", 0))
-			var rname := FormatLib.capitalize_first(String(r.get("name", "Realm")))
-			var leader := String(r.get("leader_name", "Council"))
+			var rname := FormatLib.capitalize_first(String(r.get("name", ScreenWords.w("screen.chronicle.realm"))))
+			var leader := String(r.get("leader_name", ScreenWords.w("screen.chronicle.council")))
 			var gov := String(r.get("government", r.get("gov", "lordship"))).replace("_", " ").capitalize()
-			var summary := "%s · Ruled by %s (%s)" % [rname, leader if leader != "" else "Local Council", gov]
+			var summary := ScreenWords.w("screen.chronicle.ruled_by", {"rname": rname, "leader": leader if leader != "" else ScreenWords.w("screen.chronicle.local_council"), "gov": gov})
 			_realms_summary.append({"id": rid, "name": rname, "leader": leader, "government": gov})
 			hf_rows.append({
 				"_row_id": "house:%d" % rid,
 				"_chapter": &"houses_folk",
 				"event_id": 0,
 				"title": rname,
-				"subtitle": "House & Realm · %s" % (leader if leader != "" else "Council"),
+				"subtitle": ScreenWords.w("screen.chronicle.house_realm", {"leader": (leader if leader != "" else ScreenWords.w("screen.chronicle.council"))}),
 				"date": String(_book_data.get("date", "")),
-				"tag": "House",
+				"tag": ScreenWords.w("screen.chronicle.house"),
 				"place_id": focus_sid,
 				"place_name": rname,
 				"is_local": rname.to_lower() == String(_book_data.get("realm_name", "")).to_lower(),
 				"worldline": false,
 				"body": summary,
 				"details": [
-					"Realm: %s" % rname,
-					"Ruler: %s" % (leader if leader != "" else "Unclaimed"),
-					"Governance: %s" % gov,
+					ScreenWords.w("screen.chronicle.realm_2", {"rname": rname}),
+					ScreenWords.w("screen.chronicle.ruler", {"leader": (leader if leader != "" else ScreenWords.w("screen.chronicle.unclaimed"))}),
+					ScreenWords.w("screen.chronicle.governance", {"gov": gov}),
 				],
 				"why": [],
-				"search_blob": ("%s %s %s house realm" % [rname, leader, gov]).to_lower(),
+				"search_blob": (ScreenWords.w("screen.chronicle.house_realm_2", {"rname": rname, "leader": leader, "gov": gov})).to_lower(),
 			})
 
 	for n_v in chapters.get("notables", []):
@@ -534,29 +522,29 @@ func _populate_chapters_from_book_data() -> void:
 			continue
 		var n: Dictionary = n_v
 		var nid := int(n.get("id", 0))
-		var nm := String(n.get("name", "Notable"))
+		var nm := String(n.get("name", ScreenWords.w("screen.chronicle.notable")))
 		var role := String(n.get("role", "commoner")).replace("_", " ").capitalize()
 		var age := int(n.get("age", 25))
 		var res_nm := String(n.get("residence_name", focus_name))
-		var traits := String(n.get("trait_summary", "Balanced"))
+		var traits := String(n.get("trait_summary", ScreenWords.w("screen.chronicle.balanced")))
 		var is_loc := bool(n.get("is_local", false))
 		hf_rows.append({
 			"_row_id": "notable:%d" % nid,
 			"_chapter": &"houses_folk",
 			"event_id": 0,
 			"title": nm,
-			"subtitle": "%s of %s · Age %d" % [role, res_nm, age],
-			"date": "Age %d" % age,
+			"subtitle": ScreenWords.w("screen.chronicle.of_age", {"role": role, "res_nm": res_nm, "age": age}),
+			"date": ScreenWords.w("screen.chronicle.age", {"age": age}),
 			"tag": role.to_upper(),
 			"place_id": int(n.get("residence", 0)),
 			"place_name": res_nm,
 			"is_local": is_loc,
 			"worldline": bool(n.get("promoted", false)),
-			"body": "%s serves as %s in %s. Temperament: %s." % [nm, role.to_lower(), res_nm, traits],
+			"body": ScreenWords.w("screen.chronicle.serves_as_in_temperament", {"nm": nm, "role": role.to_lower(), "res_nm": res_nm, "traits": traits}),
 			"details": [
-				"Role: %s (Age %d)" % [role, age],
-				"Residence: %s%s" % [res_nm, " (Local)" if is_loc else ""],
-				"Temperament: %s" % traits,
+				ScreenWords.w("screen.chronicle.role_age", {"role": role, "age": age}),
+				ScreenWords.w("screen.chronicle.residence", {"res_nm": res_nm, "is_loc": ScreenWords.w("screen.chronicle.local") if is_loc else ""}),
+				ScreenWords.w("screen.chronicle.temperament", {"traits": traits}),
 			],
 			"why": [],
 			"search_blob": ("%s %s %s %s" % [nm, role, res_nm, traits]).to_lower(),
@@ -584,22 +572,17 @@ func _populate_chapters_from_book_data() -> void:
 			"_chapter": &"places_prices",
 			"event_id": shock_ev,
 			"title": "%s — %.2f cp (%s %s)".replace(" cp", Page.money()) % [glbl, float(g.get("price", 1.0)), sym, band.to_upper()],
-			"subtitle": "%s · %.2fx usual · Stock %s" % [focus_name, ratio, FormatLib.format_int_commas(int(round(float(g.get("stock", 0.0)))))],
+			"subtitle": ScreenWords.w("screen.chronicle.x_usual_stock", {"focus_name": focus_name, "ratio": "%.2f" % [ratio], "stock": FormatLib.format_int_commas(int(round(float(g.get("stock", 0.0)))))}),
 			"date": String(_book_data.get("date", "")),
 			"tag": "%s %s" % [sym, band.to_upper()],
 			"place_id": focus_sid,
 			"place_name": focus_name,
 			"is_local": true,
 			"worldline": false,
-			"body": "%s trades at %.2f cp in %s (base %.2f cp, ratio %.2fx, band %s).".replace(" cp", Page.money()) % [
-				glbl, float(g.get("price", 1.0)), focus_name, float(g.get("base", 1.0)), ratio, band.to_upper()
-			],
+			"body": ScreenWords.w("screen.chronicle.trades_at_in_base_ratio_x_band", {"glbl": glbl, "price": "%.2f" % [float(g.get("price", 1.0))], "focus_name": focus_name, "base": "%.2f" % [float(g.get("base", 1.0))], "ratio": "%.2f" % [ratio], "band": band.to_upper(), "money": Page.money()}),
 			"details": [
-				"Storehouse Stock: %s  |  Monthly Demand: %s" % [
-					FormatLib.format_int_commas(int(round(float(g.get("stock", 0.0))))),
-					FormatLib.format_int_commas(int(round(float(g.get("demand", 0.0))))),
-				],
-				"Price Index: %.2fx base (%s %s)" % [ratio, sym, band.to_upper()],
+				ScreenWords.w("screen.chronicle.storehouse_stock_monthly_demand", {"stock": FormatLib.format_int_commas(int(round(float(g.get("stock", 0.0))))), "demand": FormatLib.format_int_commas(int(round(float(g.get("demand", 0.0)))))}),
+				ScreenWords.w("screen.chronicle.price_index_x_base", {"ratio": "%.2f" % [ratio], "sym": sym, "band": band.to_upper()}),
 			],
 			"why": why_lines,
 			"search_blob": ("%s %s %s %s %s" % [glbl, tid, band, focus_name, " ".join(why_lines)]).to_lower(),
@@ -609,8 +592,8 @@ func _populate_chapters_from_book_data() -> void:
 			continue
 		var c: Dictionary = c_v
 		var cid := int(c.get("id", 0))
-		var orig := String(c.get("origin_name", "Road"))
-		var dest := String(c.get("dest_name", "Town"))
+		var orig := String(c.get("origin_name", ScreenWords.w("screen.chronicle.road")))
+		var dest := String(c.get("dest_name", ScreenWords.w("screen.chronicle.town")))
 		var st_s := String(c.get("status", "idle")).to_upper()
 		@warning_ignore("integer_division")
 		var pct := int(c.get("progress", 0)) / 10
@@ -618,19 +601,17 @@ func _populate_chapters_from_book_data() -> void:
 			"_row_id": "caravan:%d" % (cid & 0xFFFFFFFF),
 			"_chapter": &"places_prices",
 			"event_id": 0,
-			"title": "Caravan: %s → %s" % [orig, dest],
-			"subtitle": "%s · %d%% · %d guards" % [st_s, pct, int(c.get("troops", 0))],
+			"title": ScreenWords.w("screen.chronicle.caravan", {"orig": orig, "dest": dest}),
+			"subtitle": ScreenWords.w("screen.chronicle.guards", {"st_s": st_s, "pct": pct, "troops": int(c.get("troops", 0))}),
 			"date": st_s,
-			"tag": "Caravan",
+			"tag": ScreenWords.w("screen.chronicle.caravan_2"),
 			"place_id": int(c.get("origin", 0)),
 			"place_name": orig,
 			"is_local": int(c.get("origin", 0)) == focus_sid or int(c.get("destination", 0)) == focus_sid,
 			"worldline": false,
-			"body": "Caravan travelling from %s to %s (%s, %d%% complete, %d guards at strength %.1f)." % [
-				orig, dest, st_s.to_lower(), pct, int(c.get("troops", 0)), float(c.get("guard_strength", 0.0))
-			],
+			"body": ScreenWords.w("screen.chronicle.caravan_travelling_from_to", {"orig": orig, "dest": dest, "st_s": st_s.to_lower(), "pct": pct, "troops": int(c.get("troops", 0)), "guard_strength": "%.1f" % [float(c.get("guard_strength", 0.0))]}),
 			"why": [],
-			"search_blob": ("caravan %s %s %s" % [orig, dest, st_s]).to_lower(),
+			"search_blob": (ScreenWords.w("screen.chronicle.caravan_3", {"orig": orig, "dest": dest, "st_s": st_s})).to_lower(),
 		})
 	_chapter_rows[&"places_prices"] = pp_rows
 
@@ -654,23 +635,23 @@ func _populate_chapters_from_book_data() -> void:
 				"_row_id": "rumor:%d:%d" % [rtick, di],
 				"_chapter": &"your_deeds",
 				"event_id": 0,
-				"title": "Overheard in %s" % pname,
-				"subtitle": "%s · a rumour you heard" % PlayerWords.dated(FormatLib.format_tick_short(rtick)),
+				"title": ScreenWords.w("screen.chronicle.overheard_in", {"pname": pname}),
+				"subtitle": ScreenWords.w("screen.chronicle.a_rumour_you_heard", {"playerwords": PlayerWords.dated(FormatLib.format_tick_short(rtick))}),
 				"date": FormatLib.format_tick_short(rtick),
-				"tag": "Rumour",
+				"tag": ScreenWords.w("screen.chronicle.rumour"),
 				"place_id": int(dr.get("place", focus_sid)),
 				"place_name": pname,
 				"is_local": int(dr.get("place", focus_sid)) == focus_sid,
 				"worldline": false,
 				"body": "\"%s\"" % rtxt,
 				"why": why_arr,
-				"search_blob": ("rumour %s %s" % [pname, rtxt]).to_lower(),
+				"search_blob": (ScreenWords.w("screen.chronicle.rumour_2", {"pname": pname, "rtxt": rtxt})).to_lower(),
 			})
 		else:
 			var st_s := String(dr.get("state", "open"))
 			var skind := String(dr.get("kind", "situation")).replace("_", " ").capitalize()
 			var days := int(dr.get("days_remaining", 0))
-			var clock_s := " · %dd left" % days if st_s == "open" and days > 0 else ""
+			var clock_s := ScreenWords.w("screen.chronicle.d_left", {"days": days}) if st_s == "open" and days > 0 else ""
 			var lead := why_arr[0] if not why_arr.is_empty() else ("%s in %s (%s)." % [skind, pname, st_s])
 			deed_rows.append({
 				"_row_id": "deed:%d:%d" % [int(dr.get("situation_id", 0)), di],
@@ -679,7 +660,7 @@ func _populate_chapters_from_book_data() -> void:
 				"title": "%s — %s" % [skind, pname],
 				"subtitle": "%s%s · %s" % [st_s.to_upper(), clock_s, String(dr.get("ladder", "standard")).capitalize()],
 				"date": String(_book_data.get("date", "")),
-				"tag": "WORLDLINE" if is_wl else st_s.to_upper(),
+				"tag": ScreenWords.w("screen.chronicle.worldline") if is_wl else st_s.to_upper(),
 				"place_id": int(dr.get("place", 0)),
 				"place_name": pname,
 				"is_local": int(dr.get("place", 0)) == focus_sid,
@@ -748,8 +729,8 @@ func page_theme() -> Theme:
 
 func page_title() -> String:
 	if _book_data.is_empty():
-		return tr_key("ui.chron.title_fallback")
-	return "Chronicle of %s" % String(_book_data.get("settlement_name", "the Realm"))
+		return tr_key("screen.chronicle.title_fallback")
+	return ScreenWords.w("screen.chronicle.chronicle_of", {"settlement_name": String(_book_data.get("settlement_name", ScreenWords.w("screen.chronicle.the_realm")))})
 
 
 func page_subtitle() -> String:
@@ -792,7 +773,7 @@ func _ensure_ui() -> void:
 	root_v.add_child(_bookmark_lbl)
 	_title_lbl = Label.new()
 	_title_lbl.name = "ChronicleTitle"
-	_title_lbl.text = tr_key("ui.chron.title_fallback")
+	_title_lbl.text = tr_key("screen.chronicle.title_fallback")
 	_title_lbl.visible = false
 	root_v.add_child(_title_lbl)
 	_vitals_lbl = Label.new()
@@ -822,7 +803,7 @@ func _ensure_ui() -> void:
 	for ci in CHAPTER_ORDER.size():
 		var cb := Button.new()
 		cb.name = "ChapterTab_%s" % String(CHAPTER_ORDER[ci])
-		cb.text = CHAPTER_SHORT_LABELS[ci]
+		cb.text = ScreenWords.w(CHAPTER_SHORT_LABELS[ci])
 		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cb.clip_text = true
 		cb.pressed.connect(set_chapter.bind(ci))
@@ -837,7 +818,7 @@ func _ensure_ui() -> void:
 
 	_search_edit = LineEdit.new()
 	_search_edit.name = "ChronicleSearchInput"
-	_search_edit.placeholder_text = tr_key("ui.chron.search_placeholder")
+	_search_edit.placeholder_text = tr_key("screen.chronicle.search_placeholder")
 	_search_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_search_edit.text_changed.connect(func(nt: String) -> void:
 		if not _syncing_search:
@@ -847,7 +828,7 @@ func _ensure_ui() -> void:
 
 	_filter_btn = Button.new()
 	_filter_btn.name = "FilterCycleBtn"
-	_filter_btn.text = String(FILTER_LABELS[&"all"])
+	_filter_btn.text = ScreenWords.w(FILTER_LABELS[&"all"])
 	_filter_btn.custom_minimum_size = Vector2(170, 0)
 	_filter_btn.pressed.connect(cycle_filter_mode)
 	search_row.add_child(_filter_btn)
@@ -856,7 +837,7 @@ func _ensure_ui() -> void:
 
 	_clear_btn = Button.new()
 	_clear_btn.name = "ClearSearchBtn"
-	_clear_btn.text = "Clear"
+	_clear_btn.text = ScreenWords.w("screen.chronicle.clear")
 	_clear_btn.custom_minimum_size = Vector2(96, 0)
 	_clear_btn.pressed.connect(func() -> void:
 		_filter_mode = &"all"
@@ -901,7 +882,7 @@ func _ensure_ui() -> void:
 
 	_prev_btn = Button.new()
 	_prev_btn.name = "PrevFolioBtn"
-	_prev_btn.text = tr_key("ui.chron.prev")
+	_prev_btn.text = tr_key("screen.chronicle.back")
 	_prev_btn.custom_minimum_size = Vector2(110, 0)
 	_prev_btn.pressed.connect(prev_page)
 	pag.add_child(_prev_btn)
@@ -917,7 +898,7 @@ func _ensure_ui() -> void:
 
 	_next_btn = Button.new()
 	_next_btn.name = "NextFolioBtn"
-	_next_btn.text = tr_key("ui.chron.next")
+	_next_btn.text = tr_key("screen.chronicle.on")
 	_next_btn.custom_minimum_size = Vector2(110, 0)
 	_next_btn.pressed.connect(next_page)
 	pag.add_child(_next_btn)
@@ -970,35 +951,28 @@ func _render_all() -> void:
 	_sync_error_banner()
 
 	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
-	_bookmark_lbl.text = "Bookmark: chapter %d, folio %d" % [_chapter_idx + 1, _page_idx + 1]
+	_bookmark_lbl.text = ScreenWords.w("screen.chronicle.bookmark_chapter_folio", {"chapter_idx": _chapter_idx + 1, "page_idx": _page_idx + 1})
 
 	if _book_data.is_empty():
-		_title_lbl.text = tr_key("ui.chron.title_fallback")
-		_vitals_lbl.text = tr_key("ui.chron.empty_chronicle")
+		_title_lbl.text = tr_key("screen.chronicle.title_fallback")
+		_vitals_lbl.text = tr_key("screen.chronicle.this_realms_chronicle_has_not")
 	else:
-		var sname := String(_book_data.get("settlement_name", "Realm"))
-		var rname := String(_book_data.get("realm_name", "Independent"))
-		_title_lbl.text = "Chronicle of %s" % sname
+		var sname := String(_book_data.get("settlement_name", ScreenWords.w("screen.chronicle.realm")))
+		var rname := String(_book_data.get("realm_name", ScreenWords.w("screen.chronicle.independent")))
+		_title_lbl.text = ScreenWords.w("screen.chronicle.chronicle_of_2", {"sname": sname})
 		var flags: Array[String] = []
 		if bool(_book_data.get("famine", false)):
 			flags.append("famine")
 		if bool(_book_data.get("fire", false)):
 			flags.append("fire")
 		var flag_s := (" · " + " and ".join(flags)) if not flags.is_empty() else ""
-		_vitals_lbl.text = "%s · %s · %s souls · granaries %.0f%% · unrest %.0f%%%s" % [
-			rname,
-			PlayerWords.dated(String(_book_data.get("date", ""))),
-			FormatLib.format_int_commas(int(_book_data.get("population", 0))),
-			float(_book_data.get("food_security", 1.0)) * 100.0,
-			float(_book_data.get("unrest", 0.0)) * 100.0,
-			flag_s,
-		]
+		_vitals_lbl.text = ScreenWords.w("screen.chronicle.souls_granaries_unrest", {"rname": rname, "date": PlayerWords.dated(String(_book_data.get("date", ""))), "population": FormatLib.format_int_commas(int(_book_data.get("population", 0))), "food_security": "%.0f" % [float(_book_data.get("food_security", 1.0)) * 100.0], "unrest": "%.0f" % [float(_book_data.get("unrest", 0.0)) * 100.0], "flag_s": flag_s})
 
 	for ci in _chapter_buttons.size():
 		var cb: Button = _chapter_buttons[ci]
 		Page.toolbar_button(cb, page_theme(), text_scale, ci == _chapter_idx)
 
-	_filter_btn.text = String(FILTER_LABELS.get(_filter_mode, "All Entries"))
+	_filter_btn.text = ScreenWords.w(FILTER_LABELS.get(_filter_mode, ScreenWords.w("screen.chronicle.filter_all")))
 	Page.toolbar_button(_filter_btn, page_theme(), text_scale, _filter_mode != &"all")
 	Page.toolbar_button(_clear_btn, page_theme(), text_scale, false)
 	Page.toolbar_button(_prev_btn, page_theme(), text_scale, false)
@@ -1010,10 +984,10 @@ func _render_all() -> void:
 
 func _render_entry_list() -> void:
 	_clear_box(_left_list)
-	_left_sec_lbl.text = "%s (%d)" % [CHAPTER_LABELS[_chapter_idx].to_upper(), _filtered_rows.size()]
+	_left_sec_lbl.text = "%s (%d)" % [ScreenWords.w(CHAPTER_LABELS[_chapter_idx]).to_upper(), _filtered_rows.size()]
 
 	var total_pages := get_page_count()
-	_folio_lbl.text = "Page %d of %d" % [_page_idx + 1, total_pages]
+	_folio_lbl.text = ScreenWords.w("screen.chronicle.page_of", {"page_idx": _page_idx + 1, "total_pages": int(total_pages)})
 	_prev_btn.disabled = (_page_idx <= 0)
 	_next_btn.disabled = (_page_idx >= total_pages - 1)
 
@@ -1021,7 +995,7 @@ func _render_entry_list() -> void:
 		var el := Label.new()
 		el.name = "EmptyChronicleLabel"
 		el.theme_type_variation = "SubtitleLabel"
-		el.text = tr_key("ui.chron.empty_chronicle")
+		el.text = tr_key("screen.chronicle.this_realms_chronicle_has_not")
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		el.custom_minimum_size = Vector2(80, 0)
 		_left_list.add_child(Page.empty_state(el))
@@ -1031,7 +1005,7 @@ func _render_entry_list() -> void:
 		var ef := Label.new()
 		ef.name = "EmptyFilterLabel"
 		ef.theme_type_variation = "SubtitleLabel"
-		ef.text = tr_key("ui.chron.empty_search") if (_search_query != "" or _filter_mode != &"all") else tr_key("ui.chron.empty_chapter")
+		ef.text = tr_key("empty.chronicle_search") if (_search_query != "" or _filter_mode != &"all") else tr_key("empty.chronicle_chapter")
 		ef.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ef.custom_minimum_size = Vector2(80, 0)
 		_left_list.add_child(Page.empty_state(ef))
@@ -1080,15 +1054,15 @@ func _render_inspector() -> void:
 	if _selected_entry.is_empty():
 		var el := Label.new()
 		el.theme_type_variation = "SubtitleLabel"
-		el.text = tr_key("ui.chron.empty_selection")
+		el.text = tr_key("screen.chronicle.choose_an_entry_on_the_left_to")
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		el.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(Page.empty_state(el))
 		return
 
 	var is_wl := bool(_selected_entry.get("worldline", false))
-	var tag_s := String(_selected_entry.get("tag", "RECORD"))
-	var wl_badge := " · ★ a deed that turned the valley" if is_wl else ""
+	var tag_s := String(_selected_entry.get("tag", ScreenWords.w("screen.chronicle.record")))
+	var wl_badge := ScreenWords.w("screen.chronicle.a_deed_that_turned_the_valley") if is_wl else ""
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
 	hdr.text = "%s%s" % [tag_s, wl_badge]
@@ -1121,12 +1095,9 @@ func _render_inspector() -> void:
 		_right_box.add_child(body_lbl)
 	elif body_txt != "":
 		var ctx_lbl := Label.new()
-		var place_nm := String(_selected_entry.get("place_name", "the Realm"))
+		var place_nm := String(_selected_entry.get("place_name", ScreenWords.w("screen.chronicle.the_realm")))
 		var date_s := String(_selected_entry.get("date", ""))
-		ctx_lbl.text = "Inked in the annals of %s (%s). What led to it is set down below." % [
-			place_nm if place_nm != "" else "the Realm",
-			PlayerWords.dated(date_s) if date_s != "" else "this year",
-		]
+		ctx_lbl.text = ScreenWords.w("screen.chronicle.inked_in_the_annals_of_what_led", {"place_nm": place_nm if place_nm != "" else ScreenWords.w("screen.chronicle.the_realm"), "playerwords": PlayerWords.dated(date_s) if date_s != "" else ScreenWords.w("screen.chronicle.this_year")})
 		ctx_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ctx_lbl.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(ctx_lbl)
@@ -1144,14 +1115,14 @@ func _render_inspector() -> void:
 	var why_hdr := Label.new()
 	why_hdr.name = "WhyHeader"
 	why_hdr.theme_type_variation = "SectionLabel"
-	why_hdr.text = tr_key("ui.chron.sec_why")
+	why_hdr.text = tr_key("screen.chronicle.why_it_came_to_this")
 	_right_box.add_child(why_hdr)
 
 	var why_chain: Array[String] = get_selected_why_chain()
 	if why_chain.is_empty():
 		var root_l := Label.new()
 		root_l.theme_type_variation = "SubtitleLabel"
-		root_l.text = tr_key("ui.chron.why_root")
+		root_l.text = tr_key("screen.chronicle.nothing_earlier_is_recorded_it")
 		root_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		root_l.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(root_l)

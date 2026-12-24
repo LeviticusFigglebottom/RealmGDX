@@ -13,6 +13,7 @@ extends Node3D
 ## rebuilt from the data. MULTIPLAYER_READY: per slot (the card's slot; the band's slots). Draws: none.
 
 const NODE_NAME := "ValleySellswords"
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
 
 var host: Node = null
@@ -156,7 +157,7 @@ func _sync_camp() -> void:
 	for i in n:
 		var p := at - fwd * 5.5 + side * ((float(i) - float(n - 1) * 0.5) * 4.2)
 		p.y = _ground(p.x, p.z, at.y)
-		ValleySiegeProps.camp_tent(camp, p, face, "Tent%d" % i)
+		ValleySiegeProps.camp_tent(camp, p, face, ScreenWords.w("valley.sellswords.tent", {"i": int(i)}))
 	var rgb: Array = co.get("banner_rgb", [0.5, 0.5, 0.5])
 	var bp := at - fwd * 1.5 + side * 2.2
 	bp.y = _ground(bp.x, bp.z, at.y)
@@ -273,12 +274,12 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 	var co := company()
 	var nm := String(co.get("name", ""))
 	var ct := SellswordContract.contract(b, slot)
-	var facts: Array = [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": "Purse", "v": VoiceWords.money(_coin(slot))}]
+	var facts: Array = [{"k": ScreenWords.w("valley.sellswords.band"), "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": ScreenWords.w("valley.companion_life.purse"), "v": VoiceWords.money(_coin(slot))}]
 	if not ct.is_empty():
-		facts.append({"k": "Contract", "v": "until day %d" % int(ct.end_day)})
+		facts.append({"k": ScreenWords.w("valley.sellswords.contract"), "v": ScreenWords.w("valley.sellswords.until_day", {"ct": int(ct.end_day)})})
 	var debt := int(SellswordContract.merc_row(b, slot, String(co.get("id", ""))).debt_cp)
 	if debt > 0:
-		facts.append({"k": "Owed them", "v": VoiceWords.money(debt)})
+		facts.append({"k": ScreenWords.w("valley.sellswords.owed_them"), "v": VoiceWords.money(debt)})
 	var body := SellswordContract.words("body") % [String(co.get("captain", "")), nm]
 	if not ct.is_empty() and String(ct.company) == String(co.get("id", "")):
 		body = SellswordContract.words("on_contract") % [SellswordContract._cap(nm), int(ct.end_day)]
@@ -344,7 +345,7 @@ func captain_person(company_id: String) -> int:
 	var key := StringName("sellsword:" + company_id)
 	var pid := int(st.call(&"person_by_key", key))
 	if pid == 0:
-		var nm := String(SellswordContract.company(company_id).get("captain", "the captain"))
+		var nm := String(SellswordContract.company(company_id).get("captain", ScreenWords.w("valley.sellswords.the_captain")))
 		pid = int(st.call(&"add_person", {"name": nm, "first": nm.split(" ")[0], "sex": "x", "role": "role.guard",
 			"traits": [0, 0, 0, 0, 0, 0, 0, 0], "wealth": 20, "key": key, "location": int(st.get(&"venue")),
 			"flags": E.P_ALIVE | E.P_PERMANENT}))
@@ -362,11 +363,11 @@ func _on_contract_event(slot: int, rec: Dictionary) -> void:
 		var at := captain_pos()
 		match ev:
 			"signed":
-				deed = "Recruit"
+				deed = ScreenWords.w("valley.sellswords.recruit")
 				(dl as Object).call(&"record", slot, &"Recruit", {"victim": victim, "pos": at, "magnitude": 0.4, "coin": int(rec.get("advance", 0)),
 					"subkind": "sellsword_contract"})
 			"broken_by_you", "walked":
-				deed = "Betray"
+				deed = ScreenWords.w("valley.sellswords.betray")
 				(dl as Object).call(&"record", slot, &"Betray", {"victim": victim, "pos": at, "magnitude": 0.6, "coin": int(rec.get("debt", 0)),
 					"subkind": "sellsword_contract"})
 	event_log.append({"slot": slot, "event": ev, "company": cid, "line": String(rec.get("line", "")), "deed": deed})

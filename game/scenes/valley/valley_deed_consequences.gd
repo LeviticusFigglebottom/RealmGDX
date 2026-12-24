@@ -17,18 +17,19 @@ extends RefCounted
 ## is `ValleyDeeds.UNITS_PER_MEASURE` units (valley_deeds.gd deliver_grain). A shortage lifts when the stock reaches
 ## `LIFT_DAYS` days of the town's demand (chronicle/src/players.cpp DEED_DELIVER_GOODS: stock * 30 >= demand * 8).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const UNITS_PER_MEASURE := 400
 const LIFT_DAYS := 8
 const DAYS_PER_MONTH := 30
 
 const BADGE_WORDS := {
 	"FAMINE": "famine",
-	"GRANARY BURNED": "granary burnt",
-	"GRAIN RELIEVED": "grain relief",
+	"GRANARY BURNED": "valley.deed_consequences.granary_burnt",
+	"GRAIN RELIEVED": "valley.deed_consequences.grain_relief",
 	"SHORTAGE": "shortage",
-	"RAID THREAT": "raid threat",
-	"CARAVAN MISSING": "caravan missing",
-	"RAIDERS CLEARED": "raiders cleared",
+	"RAID THREAT": "valley.deed_consequences.raid_threat",
+	"CARAVAN MISSING": "valley.deed_consequences.caravan_missing",
+	"RAIDERS CLEARED": "valley.deed_consequences.raiders_cleared",
 }
 
 
@@ -133,7 +134,7 @@ static func note(session: Object, slot: int, kind: String, sid: int, before: Dic
 static func _badge_text(badges: Array) -> String:
 	var words: PackedStringArray = []
 	for b in badges:
-		words.append(String(BADGE_WORDS.get(String(b), String(b).to_lower())))
+		words.append(ScreenWords.w(BADGE_WORDS.get(String(b), String(b).to_lower())))
 	return ", ".join(words)
 
 
@@ -160,43 +161,37 @@ static func effects_now(session: Object, d: Dictionary, slot: int = 0) -> Array[
 	if kind == "kill_bandit_captain" and gb == ga:
 		pass  # the captain's death moves no price within a session (safety feeds the caravans): no price line
 	elif gb != ga:
-		out.append({"surface": "prices", "text": "Grain on %s's board went from %s to %s a measure (%s); today it is %s." % [
-			town, _cp(gb), _cp(ga), String(a.get("grain_band", "")), _cp(gn)]})
+		out.append({"surface": "prices", "text": ScreenWords.w("valley.deed_consequences.grain_on_s_board_went_from_to_a", {"town": town, "cp": _cp(gb), "cp2": _cp(ga), "grain_band": String(a.get("grain_band", "")), "cp3": _cp(gn)})})
 	else:
-		out.append({"surface": "prices", "text": "Grain on %s's board stayed at %s a measure; today it is %s." % [town, _cp(ga), _cp(gn)]})
+		out.append({"surface": "prices", "text": ScreenWords.w("valley.deed_consequences.grain_on_s_board_stayed_at_a", {"town": town, "cp": _cp(ga), "cp2": _cp(gn)})})
 	match kind:
 		"burn_granary":
 			if bool(a.get("shortage", false)) and not bool(b.get("shortage", false)):
-				out.append({"surface": "people", "text": "A shortage opened in %s: grain for %s days left in store, food %d%%." % [
-					town, _days(float(a.get("days_of_grain", 0.0))), int(a.get("food_pct", 0))]})
-			out.append({"surface": "granary", "text": "The tithe granary stands burnt out."})
+				out.append({"surface": "people", "text": ScreenWords.w("valley.deed_consequences.a_shortage_opened_in_grain_for", {"town": town, "days_of_grain": _days(float(a.get("days_of_grain", 0.0))), "food_pct": int(a.get("food_pct", 0))})})
+			out.append({"surface": "granary", "text": ScreenWords.w("valley.deed_consequences.the_tithe_granary_stands_burnt")})
 		"deliver_grain":
 			var lifted := bool(b.get("shortage", false)) and not bool(a.get("shortage", false))
 			if lifted:
-				out.append({"surface": "people", "text": "The shortage in %s is lifted: grain for %s days in store (it was %s)." % [
-					town, _days(float(a.get("days_of_grain", 0.0))), _days(float(b.get("days_of_grain", 0.0)))]})
+				out.append({"surface": "people", "text": ScreenWords.w("valley.deed_consequences.the_shortage_in_is_lifted_grain", {"town": town, "days_of_grain": _days(float(a.get("days_of_grain", 0.0))), "days_of_grain2": _days(float(b.get("days_of_grain", 0.0)))})})
 			elif bool(a.get("shortage", false)):
 				var sh := shortage(session, sid)
-				out.append({"surface": "people", "text": "The granary holds grain for %s days (it was %s); %d days lift the shortage%s." % [
-					_days(float(a.get("days_of_grain", 0.0))), _days(float(b.get("days_of_grain", 0.0))), LIFT_DAYS,
-					(", %s more today" % VoiceWords.count(int(sh.measures), "measure")) if bool(sh.get("open", false)) else ", and it is lifted now"]})
+				out.append({"surface": "people", "text": ScreenWords.w("valley.deed_consequences.the_granary_holds_grain_for", {"days_of_grain": _days(float(a.get("days_of_grain", 0.0))), "days_of_grain2": _days(float(b.get("days_of_grain", 0.0))), "lift_days": int(LIFT_DAYS), "open": (ScreenWords.w("valley.deed_consequences.more_today", {"count": VoiceWords.count(int(sh.measures), "measure")})) if bool(sh.get("open", false)) else ScreenWords.w("valley.deed_consequences.and_it_is_lifted_now")})})
 			else:
-				out.append({"surface": "people", "text": "The granary holds grain for %s days (it was %s)." % [
-					_days(float(a.get("days_of_grain", 0.0))), _days(float(b.get("days_of_grain", 0.0)))]})
+				out.append({"surface": "people", "text": ScreenWords.w("valley.deed_consequences.the_granary_holds_grain_for_2", {"days_of_grain": _days(float(a.get("days_of_grain", 0.0))), "days_of_grain2": _days(float(b.get("days_of_grain", 0.0)))})})
 			var st: Dictionary = session.get_structure_state(sid)
 			if bool(st.get("granary_burned", false)):
-				out.append({"surface": "granary", "text": "The burnt granary is patched up enough to hold grain."})
+				out.append({"surface": "granary", "text": ScreenWords.w("valley.deed_consequences.the_burnt_granary_is_patched_up")})
 		"kill_bandit_captain":
 			if bool(b.get("threat", false)) and not bool(a.get("threat", false)):
-				out.append({"surface": "road", "text": "The raid threat on %s is ended; the watch counts the crag road clear." % town})
+				out.append({"surface": "road", "text": ScreenWords.w("valley.deed_consequences.the_raid_threat_on_is_ended_the", {"town": town})})
 			else:
-				out.append({"surface": "road", "text": "The watch counts the crag road clear of raiders."})
+				out.append({"surface": "road", "text": ScreenWords.w("valley.deed_consequences.the_watch_counts_the_crag_road")})
 	var heard := heard_count(session, slot, int(c.get("people_event", 0)))
 	if heard > 0:
-		out.append({"surface": "talk", "text": "%d %s in %s %s heard of it." % [heard, "person" if heard == 1 else "people", town, "has" if heard == 1 else "have"]})
+		out.append({"surface": "talk", "text": ScreenWords.w("valley.deed_consequences.in_heard_of_it", {"heard": int(heard), "heard2": "person" if heard == 1 else "people", "town": town, "heard3": "has" if heard == 1 else "have"})})
 	var badges: Array = now.get("badges", [])
 	if not badges.is_empty():
-		out.append({"surface": "map", "text": "On the map, %s: %s." % [town, _badge_text(badges)]})
+		out.append({"surface": "map", "text": ScreenWords.w("valley.deed_consequences.on_the_map", {"town": town, "badge_text": _badge_text(badges)})})
 	return out
 
 
@@ -260,22 +255,20 @@ static func talk_line(session: Object, slot: int, knows: bool) -> String:
 	var gn := int(now.get("grain_cp", 0))
 	match String(d.get("deed", "")):
 		"burn_granary":
-			var lead := "Since you put the torch to the granary" if knows else "Since the granary burned"
+			var lead := ScreenWords.w("valley.deed_consequences.since_you_put_the_torch_to_the") if knows else ScreenWords.w("valley.deed_consequences.since_the_granary_burned")
 			var tail := ""
 			if bool(now.get("shortage", false)):
-				tail = " There's grain for %s days in the whole town." % _days(float(now.get("days_of_grain", 0.0)))
-			return "%s, a measure of grain is %s. It was %s before.%s" % [lead, _cp(gn), _cp(gb), tail]
+				tail = ScreenWords.w("valley.deed_consequences.theres_grain_for_days_in_the", {"days_of_grain": _days(float(now.get("days_of_grain", 0.0)))})
+			return ScreenWords.w("valley.deed_consequences.a_measure_of_grain_is_it_was", {"lead": lead, "cp": _cp(gn), "cp2": _cp(gb), "tail": tail})
 		"deliver_grain":
-			var lead2 := "The grain you brought" if knows else "The grain someone brought the granary"
+			var lead2 := ScreenWords.w("valley.deed_consequences.the_grain_you_brought") if knows else ScreenWords.w("valley.deed_consequences.the_grain_someone_brought_the")
 			if bool(now.get("shortage", false)):
 				var sh := shortage(session, sid)
-				return "%s gave us bread for %s days. It's still %s a measure; %s more and the shortage is over." % [
-					lead2, _days(float(now.get("days_of_grain", 0.0))), _cp(gn), VoiceWords.count(int(sh.get("measures", 0)), "measure")]
-			return "%s ended the shortage. A measure of grain is %s now, and there's bread for %s days." % [
-				lead2, _cp(gn), _days(float(now.get("days_of_grain", 0.0)))]
+				return ScreenWords.w("valley.deed_consequences.gave_us_bread_for_days_its", {"lead2": lead2, "days_of_grain": _days(float(now.get("days_of_grain", 0.0))), "cp": _cp(gn), "measures": VoiceWords.count(int(sh.get("measures", 0)), "measure")})
+			return ScreenWords.w("valley.deed_consequences.ended_the_shortage_a_measure_of", {"lead2": lead2, "cp": _cp(gn), "days_of_grain": _days(float(now.get("days_of_grain", 0.0)))})
 		"kill_bandit_captain":
-			var who := "you cut down the crag captain" if knows else "the crag captain was cut down"
+			var who := ScreenWords.w("valley.deed_consequences.you_cut_down_the_crag_captain") if knows else ScreenWords.w("valley.deed_consequences.the_crag_captain_was_cut_down")
 			var heard := heard_count(session, int(d.get("player_slot", 0)), int(c.get("people_event", 0)))
-			return "Since %s, the watch counts the crag road clear. %d of us have heard the tale." % [who, heard] if heard > 1 \
-				else "Since %s, the watch counts the crag road clear." % who
+			return ScreenWords.w("valley.deed_consequences.since_the_watch_counts_the_crag", {"who": who, "heard": int(heard)}) if heard > 1 \
+				else ScreenWords.w("valley.deed_consequences.since_the_watch_counts_the_crag_2", {"who": who})
 	return ""

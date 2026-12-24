@@ -14,6 +14,7 @@ extends RefCounted
 signal deed_recorded(rec: Dictionary)
 signal caption(text: String, kind: String)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const People := preload("res://people/valley_people.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const Witness := preload("res://people/crime_witness.gd")
@@ -121,8 +122,8 @@ func join_slot(slot: int, display_name: String = "", look_phrase: String = "") -
 	ensure()
 	if slots.has(slot):
 		return int(slots[slot])
-	var nm := display_name if display_name != "" else "the stranger"
-	var pid: int = store.player_join(slot, nm, {"location": store.venue, "look_phrase": look_phrase if look_phrase != "" else "a dusty traveller"})
+	var nm := display_name if display_name != "" else ScreenWords.w("valley.deeds.the_stranger")
+	var pid: int = store.player_join(slot, nm, {"location": store.venue, "look_phrase": look_phrase if look_phrase != "" else ScreenWords.w("valley.deeds.a_dusty_traveller")})
 	store.advance_ticks(0)
 	slots[slot] = pid
 	reconcile_purse(slot)
@@ -635,7 +636,7 @@ func _chronicle_deed(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -
 
 func _last_deed_event(agent: int, deed_kind: int) -> int:
 	var best := 0
-	for id in store.events_since(0, {"kind": "Deed"}, 4096):
+	for id in store.events_since(0, {"kind": "Deed"}, 4096):  # l10n: ok (kinds of deeds, as the Chronicle files them)
 		var ev: Dictionary = store.event(int(id))
 		if int(ev.get("deed_kind", -1)) == deed_kind and not (ev.actors as Array).is_empty() and int(ev.actors[0][0]) == agent:
 			best = maxi(best, int(id))
@@ -667,14 +668,14 @@ func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable =
 	# The Theft deed moved the coin in Belorgard's ledger (keeper -> player); record() carried it into the purse. A
 	# thief nobody could name (ValleyLaw: disguised, nobody close) took it from the keeper to no one: it is added here.
 	var named := bool(rec.get("identified", true))
-	_pack_adjust(slot, 0 if named else take, 0, "Lifted from a stall", "You took %s from %s's stall." % [VoiceWords.money(take), store.first_name(keeper)])
+	_pack_adjust(slot, 0 if named else take, 0, ScreenWords.w("valley.deeds.lifted_from_a_stall"), ScreenWords.w("valley.deeds.you_took_from_s_stall", {"money": VoiceWords.money(take), "store": store.first_name(keeper)}))
 	rec["coin"] = take
 	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
 	if law != null:
 		rec["goods"] = law.lift_goods(slot, store.display_name(keeper))   # the wares go in the pack, marked stolen
 	# cloud SK: unhooded and unnamed (roguery.name_range_mult): nobody who saw stood near enough to know you.
-	var unnamed_line := " Under the hood, nobody knows your face." if law != null and law.disguised(slot) else " Nobody who saw stood near enough to know your face."
-	caption.emit("You lift %s from %s's stall." % [VoiceWords.money(take), store.first_name(keeper)] + ("" if named else unnamed_line), "deed")
+	var unnamed_line := ScreenWords.w("valley.deeds.under_the_hood_nobody_knows") if law != null and law.disguised(slot) else ScreenWords.w("valley.deeds.nobody_who_saw_stood_near")
+	caption.emit(ScreenWords.w("valley.deeds.you_lift_from_s_stall", {"money": VoiceWords.money(take), "store": store.first_name(keeper)}) + ("" if named else unnamed_line), "deed")
 	return rec
 
 
@@ -687,7 +688,7 @@ func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Cal
 	var rec := record(slot, &"Arson", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
 		"magnitude": 1.6, "subkind": "granary", "place_key": "granary", "chronicle": "burn_granary", "pct": 90})
 	var unseen := (rec.get("witnesses", []) as Array).is_empty()
-	caption.emit("Flame takes the thatch of the tithe granary." + (" Nobody saw you set it. Its light will soon show your face: be gone." if unseen else ""), "deed")
+	caption.emit(ScreenWords.w("valley.deeds.flame_takes_the_thatch_of_the") + (ScreenWords.w("valley.deeds.nobody_saw_you_set_it_its_light") if unseen else ""), "deed")
 	return rec
 
 
@@ -701,11 +702,11 @@ func deliver_grain(slot: int, pos: Vector3, observers: Array, measures: int = -1
 	if n <= 0:
 		return {"ok": false, "error": "you carry no grain"}
 	if not free:
-		_pack_adjust(slot, 0, -n, "Grain given to the granary", "You gave %d measures of grain to the tithe granary." % n)
+		_pack_adjust(slot, 0, -n, ScreenWords.w("valley.deeds.grain_given_to_the_granary"), ScreenWords.w("valley.deeds.you_gave_measures_of_grain_to", {"n": int(n)}))
 	var rec := record(slot, &"Gift", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers,
 		"magnitude": 1.2, "subkind": "grain", "place_key": "granary", "chronicle": "deliver_grain", "amount": maxi(400, n * 400)})
 	rec["measures"] = n
-	caption.emit("You stack %d measures of grain inside the tithe granary." % n, "deed")
+	caption.emit(ScreenWords.w("valley.deeds.you_stack_measures_of_grain", {"n": int(n)}), "deed")
 	return rec
 
 
@@ -731,7 +732,7 @@ func bandit_slain(slot: int, combat_id: String, pos: Vector3, observers: Array =
 		store.persons[victim].death_tick = int(store.tick)
 		store._touch("persons", victim)
 	if captain:
-		caption.emit("Gorm Ironhand, captain of the crag, is dead.", "deed")
+		caption.emit(ScreenWords.w("valley.deeds.gorm_ironhand_captain_of_the"), "deed")
 	return rec
 
 
@@ -768,14 +769,14 @@ func band_slew_captain(slot: int, agent: int, pos: Vector3, member_id: String = 
 				break
 	var place := int(store.place_by_key(&"crag"))
 	var rec := {
-		"ok": true, "slot": slot, "kind": "Kill", "subkind": "bandit_captain", "agent": agent, "leader": leader,
+		"ok": true, "slot": slot, "kind": "Kill", "subkind": "bandit_captain", "agent": agent, "leader": leader,  # l10n: ok (kinds of deeds, as the Chronicle files them)
 		"by_band_member": member_id, "victim": victim, "witnesses": [], "event": ev_id,
 		"place": place if place != 0 else int(store.venue), "pos": pos, "tick": int(store.tick),
 		"chronicle": "kill_bandit_captain", "chronicle_ok": bool(ch_res.get("ok", false)), "chronicle_result": ch_res,
 	}
 	remember(rec)
 	deed_recorded.emit(rec)
-	caption.emit("Gorm Ironhand, captain of the crag, is dead: your war band cut him down.", "deed")
+	caption.emit(ScreenWords.w("valley.deeds.gorm_ironhand_captain_of_the_2"), "deed")
 	return rec
 
 
@@ -879,7 +880,7 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 	var after := reconcile_purse(slot)
 	var paid := choice == "pay" and String(r.get("outcome", "")) == "fined"
 	if paid:
-		_pack_adjust(slot, 0, 0, "Paid the watch's fine", "You paid %s to %s of the watch, and the matter is closed." % [VoiceWords.money(fine), String(g.guard_name)])
+		_pack_adjust(slot, 0, 0, ScreenWords.w("valley.deeds.paid_the_watchs_fine"), ScreenWords.w("valley.deeds.you_paid_to_of_the_watch_and", {"money": VoiceWords.money(fine), "g": String(g.guard_name)}))
 	var have := after if after >= 0 else int(store.persons[pid].wealth) / E.FX_ONE
 	return {"ok": true, "guard": g, "lines": (r.get("lines", []) as Array).map(func(l): return String(l.text)),
 		"menu": (r.get("menu", []) as Array).map(func(m): return {"id": String(m.id), "label": String(m.get("label", m.id))}),
