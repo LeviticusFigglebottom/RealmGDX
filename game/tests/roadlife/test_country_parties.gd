@@ -102,7 +102,7 @@ func _census(h: int) -> void:
 
 
 func _pass(minutes: int) -> void:
-	(v.living_clock as LivingClock).advance_minutes(minutes)
+	ValleyOrientation.pass_minutes(v, minutes)
 	(v.living_clock as LivingClock).flush_jobs()
 	rl._facts_t = -INF
 	rl._t_acc = 1.0
@@ -194,7 +194,7 @@ func _meet(cid: int) -> void:
 			await _stand(Vector2(pp.x, pp.z) + Vector2(6.0, 0.0), Vector2(pp.x, pp.z))
 			if roads_seen.size() > 1 and float(p.s) > 12.0 and float(p.s) < float((rl.roads(v)[p.road] as Dictionary)["len"]) - 12.0:
 				break
-		(v.living_clock as LivingClock).advance_minutes(2)
+		ValleyOrientation.pass_minutes(v, 2)
 		rl._t_acc = 1.0
 		await physics_frame
 	_gate("CP3", roads_seen.size() >= 2 and lost == 0, "along with it over the crossroads: the same party, never out of sight", "roads %s, lost %d times, at most %.0f m off; from %.0f to %.0f m, %s, at minute %d" % [str(roads_seen), lost, far, from_s, float(p.get("s", -1.0)), str(states), _minute()])
