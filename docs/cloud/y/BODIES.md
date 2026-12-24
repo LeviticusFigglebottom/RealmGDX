@@ -3,7 +3,7 @@
 Branch `claude/cloud-y-bodies`. Worked example: the windmill (`game/world/pois/bodies/w/windmill.gd`, W's from now on).
 
 ## One kind is one script and one row, both in your lane's own files
-Lanes: `y sk w ct dg db cr` (creatures). Nobody edits another lane's file, so nothing collides.
+Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, so nothing collides.
 
 1. `game/world/pois/bodies/<lane>/<kind>.gd` (`extends RefCounted`, no class_name):
    - `static func draw(c: PoiCanvas, spec: Dictionary) -> void`: the thing itself, in 1/8 m voxels. +Z is its front, `c.gy` the first layer over its floor. `c.vi(x) c.vk(z) c.vy(y)` turn metres into voxels; the primitives are PoiCanvas's (`fill, bands, courses, disc, ring, cone, blob, beam, post`), the ready things PoiSymbols' (`PoiSetpieceGrammar._symbols().draw("tent", c, x, z, rot, {...})`: 70 of them).
@@ -27,7 +27,7 @@ Lanes: `y sk w ct dg db cr` (creatures). Nobody edits another lane's file, so no
 | `beasts` | `[{hook: "beast:hen", species, clip}]` |
 | `by_card` | choices of its card that are only talk or thought, with no thing to do them at |
 | `passes` | default `["state", "land"]`: the ruin cut, moss, snow, drifts laid over what you drew; `[]` if you do it yourself |
-| `bands` | hours in which it is another: `[[6, 7], [18, 19]]`; `spec.band` is which one it is, -1 none, and it is grown again when that changes |
+| `bands` | hours in which it is another: `[[6, 7], [18, 19]]`; `spec.band` is which one it is, -1 none, and it is grown again when that changes, but never round somebody who stands in it |
 | `deep` | foundations deeper than 1 m, for a pit or a cellar |
 
 ## What you are told (`spec`)
