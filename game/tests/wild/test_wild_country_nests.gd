@@ -234,6 +234,8 @@ func _run() -> void:
 	for r: Dictionary in rows:
 		if only != "" and String(r["kind"]) != only:
 			continue
+		if pl.hunt.body_of(String(r["id"])) != "":         # hunted with bow and body (test_wild_hunt_journey), not on a card
+			continue
 		var rt := road_to(d, g, from_hub, Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z))
 		rt["cost"] = float(rt["length_m"]) * (1.0 if String(r["kind"]) == "nest" else 1.5)
 		if float(rt["cost"]) < float(route.get("cost", INF)):
