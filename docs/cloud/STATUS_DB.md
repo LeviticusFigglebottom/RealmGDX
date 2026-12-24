@@ -4,7 +4,18 @@
 
 **2026-12-24 17:15 UTC: new session started after the usage limit.** Goes on from `claude/cloud-db-hands` 15a6b2a7c, onto next6 0515da930.
 
-## NOW (2026-12-24 21:05 UTC, this wins over the notes below)
+## NOW (2026-12-24 23:20 UTC, this wins over the notes below)
+**READY and in next6:** `cloud-db-hands`.
+**In proof, not READY:** `claude/cloud-db-bodies6` 3a1efe52e = `-bodies` joined with next6 b9bcc4de7 (two conflicts, both settled; a mouth's surfaces now come as arrays, like every house). `-bodies` itself is superseded. On the join so far: every script loads, db_mouths 13/13, finished_houses, region_plan 76/76 with new goldens, region_entrances 103/104: the one row looked at the notice a moment late, when the weather had spoken; the test hears the whole way out now, not run again yet. On the tree before the join: posts 23/23, dungeon_plan 134/134.
+**Built on it, not READY:** `claude/cloud-db-two6` = the PC's geode and blight (a30b3cc97), my two lords, and the mouths.
+- **Both lords fought:** the blight's source is beaten by parry, dodge and guard (36, 50, 49 s), the singing drake too (51, 100, 55 s); who reads nothing falls in 6 s.
+- **The lead's row for all 88 kinds is written (MO7, in test_db_mouths):** 19 promise an inside, each has a mouth into its own kind; planted: one without a tag, a crypt that leads into a mine. It found a fault at once: the join had left `blight_heart` leading into a cult shrine; mended.
+- Eight things of its own each for geode and blight (own.json); the lint is clean, dealing and play not run through.
+**The lead's three points of 16:12 ET, all on `-bodies6`:** the article and the names; one place, one name; nobody of a dungeon stands at a shut door.
+**To weapons:** the barrow king still beats a reader who only guards (he keeps 22 %; lost again in two other halls), measured on `-two6`. Every duel on a tree since the puzzles' plan check ended before it began ("no_level"): the test handed over a level without its plan. Mended on `-bodies6`.
+**Waiting:** the gate of DG's `cliff_dwellings` at their hook `mouth` needs Y's bodies in next6 first.
+
+## EARLIER (21:05 UTC)
 | Branch | State |
 |---|---|
 | `claude/cloud-db-hands` **c61e1cc6a4381d75f00659433543ce13c610e699** | **READY: the puzzles by hand joined with DB's riddles.** The game's sha is 1ea49abcc; the head changes two test files only |
