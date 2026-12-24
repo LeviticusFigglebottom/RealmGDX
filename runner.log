@@ -100,3 +100,6 @@
 19:06:27 1224_184440_weapons {'name': 'test_overhaul_p6b_live_combat', 'verdict': 'PASS', 'rc': 0, 'sec': 196, 'peak': 5.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '19:06'}
 19:07:37 1224_180226_worldgen {'name': 'test_out_of_the_water_only_seven.run2', 'verdict': 'red', 'rc': 1, 'sec': 325, 'peak': 3.0, 'se': 0, 'leak': True, 'beside': 3, 'end': '19:07'}
 19:09:44 1224_184440_weapons {'name': 'test_bout_and_guard', 'verdict': 'PASS', 'rc': 0, 'sec': 242, 'peak': 3.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '19:09'}
+19:10:21 1224_180226_worldgen {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 164, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:10'}
+19:11:51 1224_184440_weapons {'name': 'test_life_companions', 'verdict': 'red', 'rc': 1, 'sec': 323, 'peak': 3.5, 'se': 0, 'leak': True, 'beside': 2, 'end': '19:11'}
+19:20:42 1224_174114_nature_gt3 {'name': 'test_home_plants', 'verdict': 'PASS', 'rc': 0, 'sec': 530, 'peak': 3.9, 'se': 0, 'leak': True, 'beside': 2, 'end': '19:20'}

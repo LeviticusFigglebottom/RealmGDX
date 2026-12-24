@@ -56,10 +56,6 @@
   "branch": "claude/one",
   "commit": "b7919ac0a"
  },
- "1224_184226_worldgen": {
-  "branch": "claude/prod-worldgen-country",
-  "commit": "86450d4bc"
- },
  "1224_184440_weapons": {
   "branch": "claude/prod-weapons-aim",
   "commit": "36c1defc0"
@@ -67,5 +63,9 @@
  "1224_174114_nature_gt3": {
   "branch": "claude/prod-nature-dry",
   "commit": "20ab51842"
+ },
+ "1224_171055_perf-one-sha_gt3": {
+  "branch": "claude/prod-perf-arrive",
+  "commit": "118f6fbcc"
  }
 }
