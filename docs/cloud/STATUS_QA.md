@@ -1,5 +1,8 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 19:52 UTC, LEAD, row 2: an unseen wall across the open road at Fenothas,** met by riding: the pager's fence over a quarter not yet built (74 x 55 m, 90 m high). It depends on who is faster, he or the builder; being measured. `qa/AUDIT_8.md`, "By night".
+- The first dungeon by a mouth, "The House That Counts Its Dead": found, entered by E, its words are superb; my player is learning to ring its bells by hand now.
+
 **2026-12-24 19:45 UTC, the seventh QA session. Y's tree a9176a912 pictured whole, 40 kinds (`qa/AUDIT_8.md` section 6): row 3 goes from D to B- by shapes.** See `qa/look8/sawmill.jpg`. What spoils it: a hut buried in a hillside, trees through walls, grass over the low things. **By night, first ride:** ten hours, 4.2 km, health 100 all the way; three families on the road towards midnight. The second ride and the mouths are running.
 
 **2026-12-24 19:26 UTC, the seventh QA session.** `qa/AUDIT_8.md` sections 3, 5, 6 with pictures.
