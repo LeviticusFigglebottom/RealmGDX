@@ -11,6 +11,7 @@ REALM_REGION is unset, so the open country is on. A row marked (country_off) is 
 ## Whose the reds are
 - **test_n_hunt_e2e: THE SWITCH'S** (3 of 6 red with the country on, all green with it off): HU02, HU03, HU04. What the player does works in both: the deer falls, is found and dressed, meat and hide are packed.
   **Likely cause, by reading, no trial: with the country on the test shoots at another kind of herd.** The two deer have the numbers 2^40+96 and +97, and such numbers `wildlife_herds.gd:468` (`add_crossing`) gives only to a herd that trots across the road; with it off they are 127456 and 127457, deer of the valley's own woods. A crossing herd moves and is let go again, so "one less in the count", "hurt it still runs in the list" and "it does not stand there again after a load" are asked of beasts that were never meant to stay. There are fewer beasts about, too: 46 at the first shot against 121, 72 after the load against 114. So first the test should pick a deer of the woods; then it will show whether the game has a fault. What a player should feel: **about half as much game near the town with the country on.**
+- **test_n_water_e2e: not the switch's.** The same single row is red with the country off: SADDLE, "and the steel is in him" (0.40 m from his body, 0.30 allowed). It is next6's own fault (b8ece370: 0.46 m, 1224_183201).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
