@@ -1,10 +1,10 @@
-# Result 1224_024736_dungeons (part, 5 to come, 02:59 UTC, by GT8)
+# Result 1224_024736_dungeons (part, 4 to come, 03:05 UTC, by GT8)
 - branch: claude/prod-content@6536a63e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | loops | 0 | 100 | 0 | 0 |
-| test_site_dungeon_walk | 98 | 0 | 0 | 0 |
+| op_lint | 0 | 146 | 0 | 0 |
 
 All 151 rows whole: `RES_1224_024736_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -53,15 +53,15 @@ LOOP edge kinds { "open": 12892, "door": 2018, "secret": 1326, "lever_gate": 450
 151 rows
 ```
 
-**test_site_dungeon_walk** (rc=98, 0 s)
+**op_lint** (rc=0, 146 s)
 ```
-NO_SUCH_SUITE
-(tail)
-NO_SUCH_SUITE
+78 passed in 19.73s
 ```
 
 The loops lines of the last answer stand in RES_1224_013708_dungeons.md now: that part had not ended yet when you looked.
 
 **A script error in the builder, found first: site_dungeon_builder.gd, `_skin_room`, the line `var ways: Array[PackedFloat32Array] = _arc_of(rm) if String(rm.shape) in ["round", "tower", "octagon"] else []`.** "Trying to assign an array of type "Array" to a variable of type "Array[PackedFloat32Array]"": the empty list of the `else` has no type, so in every room that comes to this line and is not round, tower or octagon `_skin_room` stops there and the rest of the room's skin is not laid. It came with 6536a63e5. A mend that works here: `var ways: Array[PackedFloat32Array] = []` and, on a line of its own, `if String(rm.shape) in [...]: ways = _arc_of(rm)`.
 **Parts named REPAIRED_COPY run with that one mend in a local copy;** nothing of it is pushed. The runs as pushed were stopped once the error was seen (146 of them in test_site_kept alone), but for those that had ended.
+
+There is no test_site_dungeon_walk, on this branch or any other. The walk (site_dungeon_walk.gd) is proved by test_site_dungeon_build, which was not asked for here; say so if you want it.
 
