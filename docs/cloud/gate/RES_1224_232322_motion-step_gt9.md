@@ -1,14 +1,15 @@
-# Result 1224_232322_motion-step_gt9 (part, 1 to come, by GT9)
+# Result 1224_232322_motion-step_gt9 (complete, by GT9)
 - branch: claude/prod-motion-step @ 23995eeb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 23:24 UTC, all three.**
 
-**test_step_slopes, six rows red, one pattern, SS2 at the steepest slant only:** pressed 1.0 rad (57 degrees) aslant, he comes 0.01 m up the stair, the kerb and the low bank, walking and running alike. Straight on and at 0.5 rad to either side he climbs all three. So a step taken at a sharp slant is refused now: seen from there the ground asked for lies beside the edge, not on top of it. SS1 is whole (50 degrees and more: nobody gets up, walking, running or jumping), SS3's plant is caught, and "stair on a slope" is green at every slant.
+**test_step_slopes, six rows red, one pattern, SS2 at the steepest slant only:** pressed 1.0 rad (57 degrees) aslant, he comes 0.01 m up the stair, the kerb and the low bank, walking and running alike. Straight on and at 0.5 rad to either side he climbs all three. So a step taken at a sharp slant is refused now, likely because the ground asked for lies, from there, beside the edge, not on top of it. SS1 is whole (50 degrees and more: nobody gets up, walking, running or jumping), SS3's plant is caught, and "stair on a slope" is green at every slant.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_step_slopes [--fixed-fps 60] | 23995eeb | **FAIL** rc=1 | 205 | 2.5 | 0 |
+| test_slip_out [--fixed-fps 60] | 23995eeb | pass | 334 | 2.5 | 0 |
 | test_house_back [--fixed-fps 60] | 23995eeb | pass | 50 | 2.5 | 0 |
 
 **test_step_slopes [--fixed-fps 60]** @ 23995eeb (rc=1, 205 s)
