@@ -1,6 +1,6 @@
-# Result 1224_011500_cloud-x-join4 (part, 7 to come, by GT6)
+# Result 1224_011500_cloud-x-join4 (part, 9 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 41145e8b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **8 pass, 6 red, 7 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 19
+- **8 pass, 6 red, 9 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 19
 
 2 name(s) not on the branch, not run.
 
@@ -11,6 +11,8 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 - **test_n_family_e2e:** 23 of 43. Its first reds (the suitor not found on later days, the hound, dice, barrel) are the ones Z lists as known on next5, with N; whether CHILD, DEATH and SAVE fall there too, the run on the base next6 2f63e23b will say (row "base_next6").
 - **test_valley_mounts PERF**, where it is the only red row: a timing that flips with load, a number and no verdict.
 - **test_w_watch_comes WF2, WF3:** after the granary's fire 0 of 8 speak of it; the town's reasons hold only "plenty" and its fire is empty. Green on the playtest line 5ab9c11b (GT3). Runs on the base next6 now (row "base_next6").
+- **Names:** test_people_save is on no commit; test_ws5b_people_save, the nearest, runs in its place. test_town_rhythm is not on this commit either.
+- **test_sk_magic_law ML5** runs on the base next6 too (row "base_next6").
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
