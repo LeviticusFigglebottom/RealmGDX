@@ -7,6 +7,7 @@ extends RefCounted
 ## it the log chamber can be entered. Tended: strips on the standard, a bowl and flowers at the guardian's feet.
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
+const Own := preload("res://world/pois/bodies/dg/dg_own_a.gd")
 
 
 const FOOT := 8.0                # where the mound's foot meets the way in
@@ -15,36 +16,50 @@ const FOOT := 8.0                # where the mound's foot meets the way in
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var robbed := D.used(spec, "robbed")
 	var plan := c.rint(0, 2)
-	var r := c.rrange(10.2, 12.2) if plan != 1 else c.rrange(9.2, 10.4)
-	var hv := r * c.rrange(0.35, 0.40)
+	var r := c.rrange(9.0, 12.2) if plan != 1 else c.rrange(8.4, 10.0)
+	var hv := r * c.rrange(0.28, 0.42)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	var sunk := c.rrange(0.5, 1.4) if D.wear(spec) > 0.6 else 0.0
 	var zf := FOOT
-	var mc := Vector2(0.0, zf - r)
+	var squash := c.rrange(1.0, 1.35) if plan != 2 else 1.0       # an oval, lying any way
+	var lay := c.rrange(0.0, PI)
+	var foot := func(a: float) -> float:                     # from the middle to the foot, that way
+		var u := Vector2(cos(a), sin(a)).rotated(-lay)
+		return r / Vector2(u.x * squash, u.y).length()
+	var mc := Vector2(0.0, zf - float(foot.call(PI * 0.5)))
 	var z0 := zf - c.rrange(4.0, 4.8)                      # where the sunk way ends at the slab
-	var small := Vector2(-side * (r * 0.86 + 1.2), mc.y - r * 0.42)
-	var sr := c.rrange(4.0, 5.0)
+	# Lesser mounds leaning on it: the wife, the heir, the horses; none, or up to three, anywhere but before the way in.
+	var lesser: Array[Vector3] = []
+	for q in ([0, 1, 1, 2, 3][c.rint(0, 4)] as int if plan != 1 else c.rint(1, 3)):
+		var a7 := -PI * 0.5 + c.rrange(-1.9, 1.9)
+		var sr := c.rrange(2.6, 5.0)
+		var at := mc + Vector2(cos(a7), sin(a7)) * (float(foot.call(a7)) + sr * 0.35)
+		if absf(at.x) + sr < 17.4 and absf(at.y) + sr < 17.4:
+			lesser.append(Vector3(at.x, at.y, sr))
 	var sd := c.seed_v
+	var up := PackedVector2Array([Vector2(side * 2.2, zf + 1.6), Vector2(side * 6.6, zf - 2.4), Vector2(side * 7.0, mc.y + 1.5), Vector2(side * 4.2, mc.y - 2.4), Vector2(side * 0.9, mc.y - 1.2)])
 	var rule := func(x: float, z: float) -> float:
 		var e := Vector2(x - mc.x, z - mc.y)
 		if plan == 2:
 			e.x = signf(e.x) * maxf(absf(e.x) - 3.0, 0.0) * 1.12
 		var n := VoxelVolume.value_noise(x * 0.35 + 40.0, z * 0.35 + 40.0, sd + 3) - 0.5
-		var y := _dome(e.length() / (r + n * 1.2), hv)
+		var u := e.rotated(-lay)
+		var y := _dome(Vector2(u.x * squash, u.y).length() / (r + n * 1.2), hv)
 		y -= sunk * exp(-e.length_squared() / 5.0)
-		if plan == 1:
-			y = maxf(y, _dome((Vector2(x, z) - small).length() / (sr + n), sr * 0.42))
+		for l in lesser:
+			y = maxf(y, _dome((Vector2(x, z) - Vector2(l.x, l.y)).length() / (l.z + n), l.z * 0.42))
+		if D.near_way(up, Vector2(x, z)) < 0.8:                 # the worn way is a graded one: a foot up for two along
+			y = minf(y, D.run_to(up, Vector2(x, z)) * 0.42)
 		if z > z0 and absf(x) < 0.75:
 			return 0.0
 		return y if y > 0.06 else 0.0
-	var up := PackedVector2Array([Vector2(side * 2.2, zf + 1.6), Vector2(side * 6.6, zf - 2.4), Vector2(side * 7.0, mc.y + 1.5), Vector2(side * 4.2, mc.y - 2.4), Vector2(side * 0.9, mc.y - 1.2)])
 	D.land(c, Rect2(-c.half.x, -c.half.y, c.half.x * 2.0, c.half.y * 2.0), rule, "ground", "soil", "", [], 4, 2, func(x: float, z: float) -> bool: return D.near_way(up, Vector2(x, z)) < 0.8)
-	_kerb(c, mc, r, plan, z0, D.wear(spec))
-	if plan == 1:
-		for q in 14:
-			var a := float(q) * TAU / 14.0
-			if c.r01() < 0.7:
-				D.stone(c, small.x + cos(a) * sr, small.y + sin(a) * sr, 0.3, 0.3)
+	_kerb(c, mc, foot, r, plan, z0, D.wear(spec))
+	for l in lesser:
+		for q in 12:
+			var a := float(q) * TAU / 12.0
+			if c.r01() < 0.6:
+				D.stone(c, l.x + cos(a) * l.z, l.y + sin(a) * l.z, 0.3, 0.3)
 	D.on(c, c.ground_m(0.0, z0 + 0.8), func() -> void:
 		_way_in(c, z0, zf, robbed)
 		if robbed:
@@ -53,7 +68,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			for w: float in [1.4, 0.0]:
 				c.hook("way", Vector3(0.0, 0.0, z0 + w)))
 	if robbed:
-		var heap := Vector2(-side * 2.7, zf + 2.6)
+		var heap := Vector2(-side * 3.7, zf + 3.0)
 		var hg := c.ground_m(heap.x, heap.y)
 		c.blob("soil", Vector3(c.vi(heap.x), hg, c.vk(heap.y)), Vector3(12.0, 7.0, 10.0), 0.1, true)
 		c.blob("soil", Vector3(c.vi(heap.x - side * 0.9), hg, c.vk(heap.y + 1.1)), Vector3(8.0, 4.0, 7.0), 0.1, true)
@@ -66,18 +81,23 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var gp := Vector2(side * 1.9, zf + 1.5)
 	guardian(c, gp.x, gp.y, c.rrange(2.75, 3.3), D.used(spec, "read"))
 	_file(c, side, zf, D.wear(spec), D.used(spec, "read"))
-	for q2 in c.rint(2, 3):
-		_horse_post(c, side * -(3.4 + float(q2) * 2.3), zf + 0.9 - float(q2) * 0.9, q2, D.wear(spec))
+	var row := c.rrange(-0.5, 0.9)
+	for q2 in c.rint(0, 5):
+		_horse_post(c, side * -(3.4 + float(q2) * 2.0), zf + 0.9 - float(q2) * row, q2, D.wear(spec))
 	if D.used(spec, "tended"):
 		D.posy(c, gp.x - 0.4, gp.y + 0.8, 7)
 		D.posy(c, gp.x + 0.5, gp.y + 0.85, 5)
 		D.candle(c, gp.x, gp.y + 0.95)
 		c.disc(D.GILT, c.vi(gp.x + 0.15), c.vk(gp.y + 1.35), 1.5, c.ground_m(gp.x + 0.15, gp.y + 1.35), c.ground_m(gp.x + 0.15, gp.y + 1.35), 1)
+	# Its own thing by the foot, on the side away from the guardian or behind her; and what lies about on the grass.
+	var ways := PackedVector2Array([Vector2(0.0, 18.0), Vector2(0.0, 10.4), Vector2(gp.x, gp.y + 1.5), Vector2(gp.x + side * 1.2, gp.y + 2.9), up[0], Vector2(-side * 0.5, zf + 1.8)])
+	Own.pick(c, ["tree", "wheel", "ring", "lamp", "masks", "head", "casque", "pyre"], (-side if c.r01() < 0.5 else side) * c.rrange(7.5, 14.0), c.rrange(10.5, 15.5))
+	Own.about(c, Vector2.ZERO, Vector2(12.5, 12.5), Vector2(16.5, 16.5), c.rint(2, 7), ways, 2.0)
 	D.weather(c, spec, 0.35)
 	D.hook(c, "act:respects", gp.x - side * 0.6, gp.y + 1.5, 0.0, PI)
 	D.hook(c, "act:read", gp.x + side * 1.2, gp.y + 2.9, 0.0, PI)
 	D.hook(c, "act:rob", 0.0, z0 + 1.6, 0.0, PI)
-	D.hook(c, "dig", 0.0, z0 + 1.6)
+	D.hook(c, "dig", -side * 0.5, zf + 1.8)                 # before the mouth of the sunk way: in it there is no room for a spade
 	D.hook(c, "view", side * 0.9, mc.y - 1.2)
 	D.crows(c, mc.x, mc.y - 0.6, 2, 1.5)
 
@@ -89,12 +109,12 @@ static func _dome(d: float, hv: float) -> float:
 	return hv * (0.45 * s + 0.55 * s * s * (3.0 - 2.0 * s))
 
 
-static func _kerb(c: PoiCanvas, mc: Vector2, r: float, plan: int, z0: float, worn: float) -> void:
+static func _kerb(c: PoiCanvas, mc: Vector2, foot: Callable, r: float, plan: int, z0: float, worn: float) -> void:
 	var n := int(r * TAU / 1.5)
 	var gone := 0.1 + worn * 0.4
 	for q in n:
 		var a := float(q) * TAU / float(n)
-		var p := mc + Vector2(cos(a), sin(a)) * (r - 0.1)
+		var p := mc + Vector2(cos(a), sin(a)) * (float(foot.call(a)) - 0.1)
 		if plan == 2:
 			p.x += signf(cos(a)) * 3.0 - cos(a) * 0.5
 		if absf(p.x) < 1.6 and p.y > z0 or c.h(q, 3, 8) < gone:

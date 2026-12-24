@@ -480,6 +480,8 @@ func _run() -> void:
 				await p.frames(45)
 				hidden_res["done"] = true
 				hidden_res["ok"] = hidden_ok and found.has(rid) and bool(fault["seen"])
+				var me3: Vector3 = v.player_actor.global_position
+				print("  WC3 %s walked up to: %.1f m from its spot, %.1f m under it, reach %.1f, sees %s, air %.2f" % [rid, Vector2(rp.x - me3.x, rp.z - me3.z).length(), rp.y - me3.y, pl.reach_of(rid), str(pl.sees(v, rp, pl.sight_m_of(rid))), WeWeatherLife.on(v).eyes()])
 				hidden_res["detail"] = "%s from (%d,%d) %.0f m faced: %s, not found there; walked up: found %s; ground ignored: %s" % [rid, roundi(here.x), roundi(here.z),
 					Vector2(rp.x - here.x, rp.z - here.z).length(), str(s_now), str(found.has(rid)), str(fault)]
 				break
