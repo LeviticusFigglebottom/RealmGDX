@@ -2,6 +2,8 @@
 
 Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render is `llvmpipe / NOT GPU-verified`.
 
+**2026-12-24 17:08 UTC: new session started after the usage limit.** The branches stand where the table below says: `cloud-n-next6` 4703c0f23, `cloud-n-with-w` 0bf4c8c57. Next: both onto the newest `cloud-z-next6`, the suites that were cut off run again, the month's reds with W.
+
 **2026-12-24 02:20 UTC: new session started (fresh account).** The branch shas below match origin. Joining `cloud-n-trunk` 27c9646b2 (it holds `cloud-n-full` and `cloud-n-places`) to `cloud-z-next6` 9431500c1 on `claude/cloud-n-next6`; then the month's reds with W.
 
 ## Now (sixth session, 24 December; kept true)
