@@ -54,6 +54,10 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 BASE = os.path.join(HERE, "baseline.json")
 EXTENSIONS = os.path.join(HERE, "extension_classes.json")       # our own native classes (dump_extensions.gd)
 SKIP = ("/tests/", "/tools/", "/addons/")
+# call("_f_" + id) is followed to every method of the caller's folder whose name begins so (cloud Y, 2026-12-23: 733 functions nobody had
+# looked at). Not yet for callers in these folders: they hold 7 open operators and 5 first reads without a lock, for their own lanes to close
+# (interior_kit_assembler.gd, culture_forms.gd, structure_registry.gd). Take a folder off when it is clean; the list may only shrink.
+BUILT_NAMES_LEFT = ("world/interiors", "world/structures")
 FEW = 3                       # a call on a value of no known type is followed when this many script methods or fewer have the name
 
 # Methods that wait for the renderer's answer, by the class that has them; "=x" is a property whose reading does.
@@ -625,6 +629,16 @@ class Walk:
         """call("name", ...): the method a literal names."""
         if args and args[0][0] == "lit":
             self.loose.append((args[0][2].strip("&\"'"), None))
+        elif args:                                          # call("_f_" + id): every method of the caller's folder whose name begins so
+            e = args[0]
+            while e[0] == "call" and e[1][0] == "id" and e[1][1] in ("StringName", "String") and e[2]:
+                e = e[2][0]
+            while e[0] == "bin" and e[1] == "+":
+                e = e[2]
+            here = os.path.dirname(self.c.path)
+            word = e[2].strip("&\"'") if e[0] == "lit" and e is not args[0] and isinstance(e[2], str) else ""
+            if word and here not in BUILT_NAMES_LEFT:
+                self.calls += [f for n, fs in self.w.methods.items() if n.startswith(word) for f in fs if os.path.dirname(f.cls.path) == here]
 
     def call(self, e):
         fn, args, line = e[1], e[2], e[3]

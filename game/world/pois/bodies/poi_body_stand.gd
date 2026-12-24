@@ -1,0 +1,471 @@
+class_name PoiBodyStand
+extends Node3D
+## The bodies of the kinds of place (PoiBody) standing in the world. ValleyPlaces owns it: `setup` once a world, `set_rows` when its
+## places are planned anew, `tend` twice a second. A body is grown on a worker when a player comes within its `seen` (what a card did,
+## the weather of its state and the ground under it are in its spec, so a change grows it again and it is exchanged in one frame);
+## near by its own mesh is drawn, past NEAR_M the half-metre one, past `seen` none. It is solid within SOLID_M, with or without a
+## display. What moves turns with the wind or while somebody works there; its people keep their hours.
+
+const NEAR_M := 110.0
+const FADE_M := 12.0
+const SOLID_M := 160.0
+const PAST_M := 50.0                     # it is let go this far past its sight
+const PARTS_M := 260.0                   # its wheels and sails turn within this
+const LIGHT_M := 60.0
+const PEOPLE_M := 90.0
+const ACT_M := 1.7                       # an `act` hook takes the key this near
+const LIFT_M := 0.03                     # a floor lies this much over the ground: the two never flicker
+const MOVED_M := 0.06                    # the ground under a body is another than it was grown on
+const WIND_CALM := 0.6                   # before any weather is told
+
+var world: Object = null                 # ground_y_at(x, z)
+var terrain: WildPlaces.Terrain = null   # what the bodies are laid on (PoiBody.site)
+var visuals := true
+var key := 0
+var rows: Dictionary = {}                # place id -> {id, kind, pos, biome, culture, lie: PoiBody.site, spec_at: hash}
+var stats := {"built": 0, "dropped": 0, "make_ms_max": 0.0, "set_ms_max": 0.0, "faces": 0}
+var state_of := Callable()               # (place id) -> {state, marks, facts}: ValleyPlaces.body_state
+var _up: Dictionary = {}                 # id -> {node, body, made, parts: [{node, p, ang}], lights: [{light, energy}], people}
+var _busy: Dictionary = {}               # id -> {task, out: Array, sig}
+var _people: StandIns = null
+var _night := 0.0
+var _hour := 12.0
+var _wind := WIND_CALM
+var _t := 0.0
+
+
+func setup(p_world: Object, p_terrain: WildPlaces.Terrain, p_key: int, p_visuals: bool) -> void:
+	world = p_world
+	terrain = p_terrain
+	key = p_key
+	visuals = p_visuals
+	PoiBody.warm()
+
+
+## `list`: rows of ValleyPlaces.plan_list ({id, poi, pos, ...}). Those whose kind has a body are kept; what is no longer planned goes.
+func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> void:
+	var now := {}
+	for r: Dictionary in list:
+		var kind := String(r["poi"])
+		if not PoiBody.has_body(kind):
+			continue
+		var id := String(r["id"])
+		var old: Dictionary = rows.get(id, {})
+		if not old.is_empty() and old["kind"] == kind and (old["pos"] as Vector3).distance_to(r["pos"]) < 0.01:
+			now[id] = old
+			continue
+		var lie := lie_of(terrain, r)
+		var at: Vector3 = r["pos"]
+		now[id] = {"id": id, "kind": kind, "pos": at, "lie": lie, "seed": seed_of(key, id), "row": r,
+			"biome": String(biome_at.call(at.x, at.z)) if biome_at.is_valid() else "temperate_meadow",
+			"culture": String(culture_at.call(at.x, at.z)) if culture_at.is_valid() else "hearthfolk"}
+	for id: String in _up.keys():
+		if not now.has(id) or now[id] != rows.get(id):
+			_drop(id)
+	rows = now
+
+
+static func seed_of(world_key: int, id: String) -> int:
+	return (hash(id) ^ world_key) & 0xFFFFF
+
+
+static func lie_of(t: WildPlaces.Terrain, r: Dictionary) -> Dictionary:
+	return PoiBody.site(t, String(r["poi"]), r)
+
+
+## The ground bodies stand on, for the woods to keep out of: [circles (x, z, radius), floors [centre, yaw, half extents]].
+static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
+	var circles: Array[Vector3] = []
+	var floors: Array = []
+	for r: Dictionary in list:
+		var kind := String(r["poi"])
+		if not PoiBody.has_body(kind):
+			continue
+		var lie := lie_of(t, r)
+		var half := PoiBody.half_of(kind)
+		var mid: Vector2 = lie["mid"]
+		circles.append_array(PoiBody.keep_of(kind, lie, Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z))["keep_clear"])
+		if String(PoiBody.row(kind).get("lay", "level")) == "level":
+			floors.append([mid, float(lie["yaw"]), half])
+	return [circles, floors]
+
+
+func is_up(id: String) -> bool:
+	return _up.has(id)
+
+
+func node_of(id: String) -> Node3D:
+	return (_up[id] as Dictionary)["node"] as Node3D if _up.has(id) else null
+
+
+func made_of(id: String) -> Dictionary:
+	return (_up[id] as Dictionary)["made"] if _up.has(id) else {}
+
+
+## The hooks of a standing body of one kind ("" all): [{kind, pos (world), yaw (world)}]. "act" finds "act:help" as well.
+func hooks_of(id: String, kind := "") -> Array:
+	var out: Array = []
+	if not _up.has(id):
+		return out
+	var n := node_of(id)
+	var yaw := float((rows[id]["lie"] as Dictionary)["yaw"])
+	for h: Dictionary in made_of(id)["hooks"]:
+		if kind == "" or String(h["kind"]) == kind or String(h["kind"]).begins_with(kind + ":"):
+			out.append({"kind": String(h["kind"]), "pos": n.global_transform * (h["pos"] as Vector3), "yaw": yaw + float(h.get("yaw", 0.0))})
+	return out
+
+
+## The acts of its card that can be done at the thing itself, near `pos`: [{id, choice, pos}].
+func acts_near(pos: Vector3) -> Array:
+	var out: Array = []
+	for id: String in _up:
+		if Vector2(pos.x, pos.z).distance_to((rows[id]["lie"] as Dictionary)["mid"]) > PoiBody.half_of(String(rows[id]["kind"])).length() + ACT_M:
+			continue
+		for h: Dictionary in hooks_of(id, "act"):
+			var hp: Vector3 = h["pos"]
+			if Vector2(hp.x - pos.x, hp.z - pos.z).length() <= ACT_M and absf(hp.y - pos.y) < 2.2:
+				out.append({"id": id, "choice": String(h["kind"]).get_slice(":", 1), "pos": hp})
+	return out
+
+
+func tend(eyes: Array[Vector3], hour: float, night: float) -> void:
+	_night = night
+	_hour = hour
+	_wind = wind_now()
+	for id: String in rows:
+		var r: Dictionary = rows[id]
+		var d := _far_from(eyes, r["pos"])
+		var seen := maxf(PoiBody.seen_m(String(r["kind"])), SOLID_M)
+		if d > seen + PAST_M:
+			if _up.has(id):
+				_drop(id)
+			continue
+		if d < seen and not _busy.has(id):
+			var sp := spec_for(id)
+			if not _up.has(id) or int(_up[id]["sig"]) != _sig(sp) or (d < SOLID_M and _ground_moved(r)):
+				_start(id, sp)
+		if _up.has(id):
+			_tend_one(id, d)
+	for id: String in _busy.keys():
+		var b: Dictionary = _busy[id]
+		if WorkerThreadPool.is_task_completed(int(b["task"])):
+			WorkerThreadPool.wait_for_task_completion(int(b["task"]))
+			_busy.erase(id)
+			if rows.has(id):
+				_set_down(id, (b["out"] as Array)[0], int(b["sig"]))
+			break                                     # one a call
+
+
+static func _far_from(eyes: Array[Vector3], at: Vector3) -> float:
+	var d := INF
+	for e in eyes:
+		d = minf(d, Vector2(e.x - at.x, e.z - at.z).length())
+	return d
+
+
+## How the wind blows, 0 to 2.8 (AtmosphereRig tells the shaders; it leaves the number here as well).
+static func wind_now() -> float:
+	return float(Engine.get_meta(&"wind_strength", WIND_CALM))
+
+
+## What the body of a place is grown from as things stand (without its ground, which `_start` reads).
+func spec_for(id: String) -> Dictionary:
+	var r: Dictionary = rows[id]
+	var more: Dictionary = state_of.call(id) if state_of.is_valid() else {}
+	more["band"] = PoiBody.band_at(String(r["kind"]), _hour)
+	for k: String in ["water", "back_m", "way", "ground", "extras"]:
+		if (r["row"] as Dictionary).has(k):
+			more[k] = r["row"][k]
+	return PoiBody.spec_of(String(r["kind"]), int(r["seed"]), String(r["biome"]), String(r["culture"]), more)
+
+
+static func _sig(spec: Dictionary) -> int:
+	var m: Dictionary = (spec["marks"] as Dictionary).duplicate()
+	m["did"] = (m["did"] as Dictionary).keys()                    # that it was done, not how long ago
+	return hash([spec["state"], m, spec["facts"], spec["cause"], spec["band"]])
+
+
+func _y(x: float, z: float) -> float:
+	return float(world.call(&"ground_y_at", x, z)) if is_instance_valid(world) and world.has_method(&"ground_y_at") else terrain.height(x, z)
+
+
+## Its floor, on the ground as it lies now: worldgen's own where it planned one, else over the highest (level) or at the middle (open).
+func _floor(r: Dictionary) -> float:
+	var lie: Dictionary = r["lie"]
+	var row: Dictionary = r["row"]
+	if row.has("ground") and row.has("y"):
+		return float(row["y"])
+	var mid: Vector2 = lie["mid"]
+	var top := _y(mid.x, mid.y)
+	if String(PoiBody.row(String(r["kind"])).get("lay", "level")) == "level":
+		var half := PoiBody.half_of(String(r["kind"]))
+		for j in 5:
+			for i in 5:
+				var q := mid + PoiBody.turn(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y), float(lie["yaw"]))
+				top = maxf(top, _y(q.x, q.y))
+	return top
+
+
+func _ground_moved(r: Dictionary) -> bool:
+	return absf(_floor(r) - float(r.get("floor", INF))) > MOVED_M
+
+
+func _start(id: String, spec: Dictionary) -> void:
+	var r: Dictionary = rows[id]
+	var lie: Dictionary = r["lie"]
+	r["floor"] = _floor(r)
+	var sig := _sig(spec)
+	spec["relief"] = PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
+	var out: Array = [{}]
+	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig}
+
+
+static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
+	var made := PoiBody.make(spec, p_visuals)
+	made["shape"] = shape_of(made["faces"])
+	for p: Dictionary in made["parts"]:
+		p["shape"] = shape_of(p["faces"])
+	out[0] = made
+
+
+static func shape_of(faces: PackedVector3Array) -> ConcavePolygonShape3D:
+	if faces.is_empty():
+		return null
+	var s := ConcavePolygonShape3D.new()
+	s.backface_collision = true
+	s.set_faces(faces)
+	return s
+
+
+func _set_down(id: String, made: Dictionary, sig: int) -> void:
+	var t0 := Time.get_ticks_usec()
+	var turned := {}
+	if _up.has(id):
+		for p: Dictionary in _up[id]["parts"]:
+			turned[p["id"]] = {"ang": p["ang"], "toll": p.get("toll", 0.0)}
+		_drop(id)
+	var r: Dictionary = rows[id]
+	var lie: Dictionary = r["lie"]
+	var mid: Vector2 = lie["mid"]
+	var mats := _mats()
+	var u := build(made, visuals, mats[0], mats[1], PoiBody.seen_m(String(r["kind"])))
+	var node: Node3D = u["node"]
+	node.name = "Body_%s" % String(r["kind"])
+	add_child(node)
+	node.global_transform = Transform3D(Basis(Vector3.UP, float(lie["yaw"])), Vector3(mid.x, float(r["floor"]) + LIFT_M, mid.y))
+	for p: Dictionary in u["parts"]:
+		p["ang"] = float((turned.get(p["id"], {}) as Dictionary).get("ang", 0.0))
+		p["toll"] = float((turned.get(p["id"], {}) as Dictionary).get("toll", 0.0))
+	var bs: Array = PoiBody.row(String(r["kind"])).get("beasts", [])
+	if visuals and not bs.is_empty():
+		var si := StandIns.make(self, "Beasts")
+		si.host = get_parent()
+		si.reparent(node, false)
+		for b: Dictionary in bs:
+			for h: Dictionary in made["hooks"]:
+				if String(h["kind"]) == String(b["hook"]):
+					si.beast(String(b["species"]), node.global_transform * (h["pos"] as Vector3), float(lie["yaw"]) + float(h.get("yaw", 0.0)), String(b.get("clip", "stand")), absi(hash(h["pos"])))
+	u["made"] = made
+	u["sig"] = sig
+	u["people"] = []
+	_up[id] = u
+	stats["built"] = int(stats["built"]) + 1
+	stats["faces"] = maxi(int(stats["faces"]), (made["faces"] as PackedVector3Array).size() / 3)
+	stats["make_ms_max"] = maxf(float(stats["make_ms_max"]), float(made["ms"]))
+	stats["set_ms_max"] = maxf(float(stats["set_ms_max"]), float(Time.get_ticks_usec() - t0) / 1000.0)
+
+
+func _mats() -> Array:
+	var ow: Variant = world.get(&"overworld") if is_instance_valid(world) else null
+	if visuals and ow is Object and is_instance_valid(ow):
+		return [(ow as Object).call(&"material"), (ow as Object).call(&"glow_material")]
+	return [null, null]
+
+
+## The node of a grown body: near and far mesh, walls, parts, lamps. The studio builds with it too.
+static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float) -> Dictionary:
+	var node := Node3D.new()
+	var out := {"node": node, "parts": [], "lights": [], "body": null}
+	var body := StaticBody3D.new()
+	body.name = "Walls"
+	node.add_child(body)
+	out["body"] = body
+	_wall(body, made, Transform3D.IDENTITY)
+	if p_visuals:
+		_meshes(node, made, mat, glow, seen)
+		for l: Dictionary in made["lights"]:
+			var om := OmniLight3D.new()
+			om.light_color = l["color"]
+			om.omni_range = float(l["range"])
+			om.light_energy = 0.0
+			om.visible = false
+			om.distance_fade_enabled = true
+			om.distance_fade_begin = LIGHT_M
+			om.distance_fade_length = 15.0
+			node.add_child(om)
+			om.position = l["pos"]
+			(out["lights"] as Array).append({"light": om, "energy": float(l["energy"])})
+	for p: Dictionary in made["parts"]:
+		var hub := Node3D.new()
+		hub.name = "Part_" + String(p["id"])
+		node.add_child(hub)
+		hub.transform = part_rest(p)
+		var spin := Node3D.new()
+		hub.add_child(spin)
+		if p_visuals and bool(p.get("node", false)):
+			var made_node: Variant = (p["script"] as GDScript).call(&"node_part", String(p["id"]), p["spec"])
+			if made_node is Node3D:
+				spin.add_child(made_node as Node3D)
+		elif p_visuals:
+			_meshes(spin, p, mat, glow, seen)
+		_wall(body, p, part_rest(p))
+		(out["parts"] as Array).append({"node": spin, "id": String(p["id"]), "p": p, "ang": 0.0})
+	return out
+
+
+static func part_rest(p: Dictionary) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, float(p.get("yaw", 0.0))), p["at"])
+
+
+static func _wall(body: StaticBody3D, made: Dictionary, x: Transform3D) -> void:
+	var sh: Shape3D = made.get("shape", null)
+	if sh == null and not (made["faces"] as PackedVector3Array).is_empty():
+		sh = shape_of(made["faces"])
+	if sh != null:
+		var cs := CollisionShape3D.new()
+		cs.shape = sh
+		cs.transform = x
+		body.add_child(cs)
+
+
+static func _meshes(node: Node3D, made: Dictionary, mat: Material, glow: Material, seen: float) -> void:
+	for w: String in ["mesh", "far"]:
+		var m: ArrayMesh = made[w]
+		if m == null or m.get_surface_count() == 0:
+			continue
+		var mi := MeshInstance3D.new()
+		mi.name = "Near" if w == "mesh" else "Far"
+		mi.mesh = m
+		for si in m.get_surface_count():
+			mi.set_surface_override_material(si, glow if m.surface_get_name(si) == "glow" else mat)
+		if w == "mesh":
+			mi.visibility_range_end = NEAR_M
+			mi.visibility_range_end_margin = FADE_M
+		else:
+			mi.visibility_range_begin = NEAR_M
+			mi.visibility_range_begin_margin = FADE_M
+			mi.visibility_range_end = maxf(seen, NEAR_M + 1.0)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(mi)
+
+
+# ------------------------------------------------------------------ what lives there
+
+func _tend_one(id: String, d: float) -> void:
+	var u: Dictionary = _up[id]
+	var on := d < SOLID_M
+	var body: StaticBody3D = u["body"]
+	if (body.collision_layer != 0) != on:
+		body.collision_layer = 1 if on else 0
+	for l: Dictionary in u["lights"]:
+		var om: OmniLight3D = l["light"]
+		om.visible = _night > 0.02 and d < LIGHT_M + 20.0
+		om.light_energy = float(l["energy"]) * _night
+	_tend_people(id, u, d)
+
+
+## Somebody is at work there: an hour of its people's, and it is no ruin.
+func working(id: String) -> bool:
+	return _hour >= 6.0 and _hour < 19.5 and String((_up[id]["made"] as Dictionary).get("state", "intact")) not in ["ruined", "abandoned"]
+
+
+func _tend_people(id: String, u: Dictionary, d: float) -> void:
+	var r: Dictionary = rows[id]
+	var made: Dictionary = u["made"]
+	for w: Dictionary in PoiBody.row(String(r["kind"])).get("people", []):
+		var pid := "%s/%s" % [id, String(w["hook"])]
+		var hs: Array = w.get("hours", [6.0, 19.5])
+		var here := d < PEOPLE_M and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array)
+		if here and not (u["people"] as Array).has(pid):
+			var at := hooks_of(id, String(w["hook"]))
+			if at.is_empty():
+				continue
+			if _people == null:
+				_people = StandIns.make(self, "BodyPeople")
+				_people.host = get_parent()
+			_people.person(pid, w.get("look", {}), at[0]["pos"], float(at[0]["yaw"]), StringName(String(w.get("does", "idle_look"))), StringName(String(w.get("holds", ""))))
+			(u["people"] as Array).append(pid)
+		elif not here and (u["people"] as Array).has(pid):
+			_people.drop_person(pid)
+			(u["people"] as Array).erase(pid)
+
+
+## Is `h` in the hours from `a` to `b` (past midnight when b is less)?
+static func hour_in(h: float, a: float, b: float) -> bool:
+	return h >= a and h < b if a <= b else h >= a or h < b
+
+
+## Who stands there now: the ids of its people (tests).
+func people_of(id: String) -> Array:
+	return (_up[id]["people"] as Array) if _up.has(id) else []
+
+
+func _process(dt: float) -> void:
+	_t += dt
+	for id: String in _up:
+		var parts: Array = _up[id]["parts"]
+		if not parts.is_empty():
+			move_parts(parts, dt, _t, _wind, _hour, working(id))
+
+
+## An act was just done at `id`: what is to answer it does (a bell tolls and dies away; a gate goes to its new place when the body is
+## grown again with the act in its spec).
+func answer(id: String, choice: String) -> void:
+	for q: Dictionary in (_up[id]["parts"] as Array) if _up.has(id) else []:
+		if String((q["p"] as Dictionary).get("on", "")) == choice and String((q["p"] as Dictionary).get("motion", "")) == "toll":
+			q["toll"] = 1.0
+
+
+static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: float, at_work: bool) -> void:
+	for q: Dictionary in parts:
+		var p: Dictionary = q["p"]
+		var day := hour_in(hour, 6.0, 19.5)
+		var when := String(p.get("when", "always"))
+		var on := when == "always" or (when == "day" and day) or (when == "night" and not day) or (when == "work" and at_work)
+		var rate := float(p.get("rate", 1.0))
+		var n: Node3D = q["node"]
+		var axis: Vector3 = (p.get("axis", Vector3.UP) as Vector3).normalized()
+		match String(p.get("motion", "still")):
+			"wind":
+				q["speed"] = move_toward(float(q.get("speed", 0.0)), rate * wind if on else 0.0, dt * 0.35)       # heavy: it gathers and it runs down
+				q["ang"] = wrapf(float(q["ang"]) + float(q["speed"]) * dt, -PI, PI)
+				n.basis = Basis(axis, float(q["ang"]))
+			"turn":
+				if on:
+					q["ang"] = wrapf(float(q["ang"]) + rate * dt, -PI, PI)
+				n.basis = Basis(axis, float(q["ang"]))
+			"sway":
+				n.basis = Basis(axis, float(p.get("amp", 0.1)) * minf(wind, 1.6) * sin(t * rate) if on else 0.0)
+			"toll":                                            # swings when its act is done, and dies away in some twenty seconds
+				q["toll"] = maxf(float(q.get("toll", 0.0)) - dt / 20.0, 0.0)
+				n.basis = Basis(axis, float(p.get("amp", 0.5)) * float(q["toll"]) * sin(t * rate * 2.6))
+			"gate":                                            # goes `travel` metres along its axis while `open`
+				q["ang"] = move_toward(float(q["ang"]), float(p.get("travel", 1.0)) if bool(p.get("open", false)) else 0.0, dt * 0.4 * maxf(rate, 0.1))
+				n.position = axis * float(q["ang"])
+			"bob":
+				n.position = axis * (float(p.get("amp", 0.1)) * sin(t * rate) if on else 0.0)
+
+
+func _drop(id: String) -> void:
+	var u: Dictionary = _up[id]
+	for pid: String in u["people"]:
+		_people.drop_person(pid)
+	(u["node"] as Node).queue_free()
+	_up.erase(id)
+	stats["dropped"] = int(stats["dropped"]) + 1
+
+
+func _exit_tree() -> void:
+	for id: String in _busy:
+		WorkerThreadPool.wait_for_task_completion(int((_busy[id] as Dictionary)["task"]))
+	_busy.clear()

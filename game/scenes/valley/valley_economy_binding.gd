@@ -372,6 +372,7 @@ func after_world_ready() -> void:
 	LoadTrace.add("economy.mounts", lt)
 	if ThemeTown.runs("land"):
 		ValleyLand.of(host).build(host.get("world") as ValleyWorld)  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
+		ValleyShare.of(host).build()  # lane N share: the player's goods on the carts
 	ValleyNeeds.of(host).build(host.get("world") as ValleyWorld)  # lane N needs: well, river, hatch, healer, the fever
 	if ThemeTown.runs("homestead"):
 		ValleyHomestead.of(host).build(host.get("world") as ValleyWorld)  # lane N home: the plot, the build, the home and shop
@@ -649,6 +650,8 @@ func nearest_rehost(pos: Vector3, radius_m: float = REHOST_RADIUS_M) -> Dictiona
 
 func open_rehost(rh: Dictionary) -> bool:
 	var id := String(rh["id"])
+	if WildHunt.led(host, id):       # cloud Y: the spoor post and the blind say where the game stands, as the warden does
+		return true
 	match String(rh["kind"]):
 		"station":
 			var r1: Variant = host.call(&"action_open_activity_station", id)

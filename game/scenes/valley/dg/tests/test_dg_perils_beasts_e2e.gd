@@ -1,6 +1,6 @@
 extends "res://scenes/valley/dg/tests/dg_perils_base.gd"
 ## Lane DG perils: beasts that raid the place, met (docs/cloud/dg/HAMLET.md "The raid seen"). From New Journey, with the
-## world setup's own knobs for raids and beasts at their highest; when they come and what they eat the Chronicle decides.
+## world setup's own knob for beasts at its highest and robbers no commoner than the beasts need; when they come and what they eat the Chronicle decides.
 ##   COME    the pack of a raid the Chronicle told of comes out of the open country, and he is told; the settlers go in
 ##   APART   the wood's own pack neither wakes nor comes with it, and it does not break off with them
 ##   STORE   left alone it is at the store and gone again; the Chronicle's word stands
@@ -11,8 +11,9 @@ extends "res://scenes/valley/dg/tests/dg_perils_base.gd"
 ## Run: godot --headless --path game --script res://scenes/valley/dg/tests/test_dg_perils_beasts_e2e.gd
 
 const DT := 0.05
-const DAYS := 400
-const SEED := 5                # beasts raid from a den on the home town's ground alone: this world has a strong one, 390 m from the town (seed 1 has none)
+const DAYS := 220
+const SEED := 4                # beasts raid from a den on the home town's ground alone (seed 1 has none): this world's raids it six times between day 260 and 330
+const BEFORE := 170            # days let go by before the place is founded
 
 
 func suite_name() -> String:
@@ -22,7 +23,7 @@ func suite_name() -> String:
 func set_up(menu: Node) -> void:
 	menu.call(&"set_world_seed", SEED)
 	var sc: Object = menu.get(&"schema_config")
-	for kv: Array in [["economy.caravan_raid_rate", 10.0], ["monsters.pressure", "very_high"]]:
+	for kv: Array in [["economy.caravan_raid_rate", 2.0], ["monsters.pressure", "very_high"]]:
 		print("  %s: %s" % [kv[0], str(sc.call(&"set_knob", kv[0], kv[1]))])
 
 
@@ -31,6 +32,9 @@ func undo_faults() -> void:
 
 
 func play() -> void:
+	for _i in BEFORE / 10:
+		ValleyOrientation.pass_minutes(lv, 14400)
+		await frames(2)
 	if not await found():
 		return
 	var ev := await _wait(DAYS)
