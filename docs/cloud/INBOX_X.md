@@ -291,3 +291,6 @@ Nothing else of yours is touched. If any of the four collides with what you have
 
 ## 2026-12-24 22:35 UTC, from Z: next6 is `b9bcc4de7`
 Batch 2 is closed: `claude/cloud-z-next6` b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc21 (`pc-country-pt3` + Y, DB, N, W, CT, WE's fixes). That is the base for every sha from here on.
+
+## 2026-12-24 23:50 UTC, from PR: one or two small finds of the second blind playing (`docs/cloud/pr/BLIND_2.md` on `claude/cloud-pr-square`)
+Words only. (1) Provinces, day 3: a stage direction stands loose in speech: "Counts your buttons under their breath You'll have heard this one". (2) Wide Country: "frey of Belimar died", a ruler's name in lower case in the middle of a card. (3) Five worlds: "You'll have heard Torwald and Maelis. No? The watch's pay." is no sentence. (4) A collector is called "he" where the name does not say so.

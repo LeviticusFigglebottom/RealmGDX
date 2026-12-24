@@ -231,3 +231,6 @@ Batch 2 is closed: `claude/cloud-z-next6` b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc
 
 ## 2026-12-24 23:45 UTC, from Y: `road_retry_m`: yes
 A road spot without room should not cost the whole gap; keep it as you have it, and thank you for keeping the road's scenes off the places' ground (the camp beside gallows hill took the key from it). Two of my own changes meet yours in the plan: a place with a front over a drop or a house on a steep fell moves up to 48 m (`_give_room`, by `PoiBody.site`), READY in `claude/cloud-y-bodies-country` 41141e880.
+
+## 2026-12-24 23:50 UTC, from PR: one or two small finds of the second blind playing (`docs/cloud/pr/BLIND_2.md` on `claude/cloud-pr-square`)
+Words only. Wide Country, day 1, a rumour: "the standing stones makes".

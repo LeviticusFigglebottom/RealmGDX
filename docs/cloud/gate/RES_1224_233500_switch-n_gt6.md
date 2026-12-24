@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-n_gt6 (part, 10 to come, by GT6)
+# Result 1224_233500_switch-n_gt6 (part, 4 to come, by GT6)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **8 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 13
 
 taken by GT6, 23:30 UTC, begun at once: the first twelve, test_n_land_e2e to test_n_tavern_e2e. The rest follows here by dozens; **whoever is free may take from the bottom, test_n_month_e2e upward: name them in your RES.**
 
@@ -11,6 +11,12 @@ REALM_REGION is unset, so the open country is on. A row marked (country_off) is 
 | test_n_land_e2e | d7bfed25 | pass | 219 | 4.3 | 0 |
 | test_n_angling_e2e [--fixed-fps 60] | d7bfed25 | pass | 309 | 4.2 | 0 |
 | test_n_hunt_e2e [--fixed-fps 60] | d7bfed25 | **FAIL** rc=3 | 197 | 4.3 | 0 |
+| test_n_needs_e2e | d7bfed25 | pass | 243 | 4.2 | 0 |
+| test_n_cold_e2e [--fixed-fps 60] | d7bfed25 | pass | 396 | 4.0 | 0 |
+| test_n_home_e2e | d7bfed25 | pass | 213 | 4.9 | 0 |
+| test_n_home_inside_e2e [--fixed-fps 60] | d7bfed25 | pass | 348 | 4.7 | 0 |
+| test_n_water_rules | d7bfed25 | pass | 100 | 4.1 | 0 |
+| test_n_family_unit | d7bfed25 | pass | 108 | 3.7 | 0 |
 
 **test_n_hunt_e2e [--fixed-fps 60]** @ d7bfed25 (rc=3, 197 s)
 ```

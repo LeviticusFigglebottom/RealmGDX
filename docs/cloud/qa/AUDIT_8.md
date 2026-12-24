@@ -135,3 +135,30 @@ He is set down 15 m from each mouth, walks up, goes in by E, plays with sword, g
 
 For the lead's own eye, not against the build: throwing a knife level, he bends back by a good third of a right angle with the knife at his hip; from behind it looks more like dodging than throwing.
 **Not played on this sha:** saves (all five moments held on 5ab9c11bf), a cloak, the saddle, another seed.
+
+## 10. The last three plays before the owner is asked: 8e62a8a1b, then c73faba80: YES
+Eighth session, evening of 24 December. Trees `claude/cloud-qa-pl6` (8e62a8a1b + drivers) and `claude/cloud-qa-pl7` (c73faba80 + drivers); drivers in `game/tests/qa/pt9/`. Linux, no GPU.
+
+| Asked | Answer |
+| --- | --- |
+| Five saves: a talk's end (and in the open talk), sword in hand, in the saddle, two rooms down in the barrow, nine in the evening before the Flagon and inside it | **All hold,** by F5/F9 and by title and Continue: place, hour, hands, health, purse, quest, each thing by its id, the horse. Small: after F9 the drawn sword is back at his side; saved inside the Flagon he stands at its door |
+| A journey of the published playtest (34a68b2fa), made in that build | **Loads whole,** saves, opens again |
+| Another seed's first day | **Seed 3: yes,** title to barrow, 86 health left. **Seed 7: only by waiting** on 8e62a8a1b, see below; **yes** on c73faba80, grain at 08:18, down in the barrow before noon |
+| A cloaked hero | Steady; two small faults, below |
+
+**The hungry market (cured).** On seed 7 the errand "Buy at the market" could not be done before 12:45. The town feels hunger and famine, and the rule that sends people to the granary queue took all five stall keepers, who stood in sight twenty metres off while the card said "Nobody keeps a stall just now". By the schedule alone, of 200 seeds in such a town 47 had nobody at any stall the whole morning. One keeper is now kept back: 0 of 200, and the queue is still seen (`test_q9_hungry_market.gd`, red before, green after). **The words are still worth having:** a player who finds four stalls of five empty should be told "The keepers are queuing for bread at the granary". (MQ, X)
+
+**The cloak, by numbers, in the real valley** (the test's limit: the hem moves 45 mm in a frame at most):
+| Five seconds of walking | At most in a frame | Frames over the limit |
+| --- | --- | --- |
+| as it was, flapping (the control) | 240 mm | 91 of 300 |
+| now, with nothing at his belt | 29 mm | 0 |
+| **now, with the sword and shield he starts with** | **68 mm** | **7** |
+
+1. **What hangs at his belt still jerks the hem outward,** once in a stride or so. `test_cloak_falls` dresses him without arms and cannot see it. (motion)
+2. **His heel comes through the hem.** In a brisk walk the boot stands up to 20 cm behind the cloth in its lowest part, in 8 of 23 looks, and it is seen from the player's own side, from behind: `look8/heel_through_cloak.jpg` (brightened, NOT GPU-verified). The cloak's own sums say "short of nothing" at the same moment, so they do not see it either. (motion)
+Neither stops the playtest. In the saddle, at a walk and a gallop, nothing of him shows through and nothing jumps.
+
+**Shooting from the saddle.** With a riding saddle he may not, and is told so ("You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable"). With a war saddle the longbow is dead on the aim, standing and riding, level and up, and the sword is raised as it should be.
+
+**The crossbow points 55 degrees past the aim while a longbow hangs on his back,** on foot and mounted alike, its front hand in the air (`look8/crossbow_with_a_bow_on_his_back.jpg`: the longbow above, the crossbow below; NOT GPU-verified). The control: the longbow off the quick bar, 0 degrees, same man, same spot (`pt9/pv_crossbow.gd -- bow=1`). The cause, by the code: `VoxelRig._held_with()` takes the first bow in any socket, the one on his back too, and `_gear_ik` hands that one to `RigAim.turn`. By the same lines a throw and a cast should suffer it as well; not measured. The bolt still flies to the mark, for its way is solved from the lens; what is wrong is what one sees. AUDIT_8's sections 1 and 9 had him with one weapon only, so they could not see it. (weapons)

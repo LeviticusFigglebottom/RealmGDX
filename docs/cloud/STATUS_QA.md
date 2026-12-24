@@ -1,5 +1,19 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 23:45 UTC, LEAD: your notes of 18:22 ET, second half. The YES stands.**
+| Claim | On c73faba80 (tests there; pictures on 8e62a8a1b, three files apart) |
+| --- | --- |
+| (1) compass, arrow at its edge | **true:** `test_compass_goal` green; seeds 3 and 7 played by it alone |
+| (2) drawn map of the real ground, own key | **true by `test_map_truth`**; I did not open it tonight |
+| (3) at ease, arms on the body, shield only on guard | **true:** `test_at_ease` green, seen in the pictures |
+| (4) shots go where they point | **the shot, yes** (`test_projectile_aim`, `test_throwing`, `test_saddle_fight` green; one row of `test_shot_as_drawn` red here: AS1, the lens at its lowest, the arrow 6.5 degrees off for a moment of the draw, 0.0 at the loose). **What one sees, not always: a crossbow points 55 degrees past the aim while a longbow hangs on his back.** The bolt still hits the mark. Cause and control in `qa/AUDIT_8.md` section 10 (`_held_with` finds the bow on his back). From the saddle only with a war saddle. Sling and spells: by their tests, not seen by me |
+| (5) no gap in any armour | **true for the 45 kits measured,** 0.4 cm at most; `test_shoulder_closed` green |
+| (6) cloaks | **steady, yes; "clear of everything", no:** walking briskly, his heel comes through the lowest hand of the hem at each stride (`look8/heel_through_cloak.jpg`). For a player: "A cloak hangs and falls steadily now; in a brisk walk the heel can still show through its hem, and a sword at the belt can give it a small jerk" |
+| (7) a shut door is shut | test running (`test_shut_leaf`), follows |
+| (8) the yard names the button he has | on keys and mouse yes, as played on three seeds ("RMB", "hold LMB", "Q", "G"); gamepad and changed keys: not known |
+
+**My own list of what a player will stumble over:** the crossbow with a bow on his back; the heel through the cloak; four stalls of five empty in a hungry town, without a word why; saved inside the Flagon he wakes at its door; the sword back in its sheath after a quick load; the guide's "choose your settlement". None is worth holding the build for. Drivers: `claude/cloud-qa-pl6` d2403da4a.
+
 **2026-12-24 23:26 UTC, LEAD: old saves: YES. A journey made in the published 23 December playtest itself (34a68b2fa, built here for it) loads whole on c73faba80:** grain bought, the Flagon entered, F5; then Continue here: same place, minute, purse (102), health, quest and all 13 things; saves here, opens again; 0 errors. One journey, on Linux. **Seed 7 on c73faba80 is played to the barrow as well,** 0 errors. Compass and map tests (claims 1, 2) green there; the rest of the tests and the saddle are running.
 
 **2026-12-24 23:20 UTC, LEAD: your notes of 18:22 ET, first half (the tests behind the claims and the old save are running; second half follows).** The YES stands: seed 7 on c73faba80 is through the crag as well (75 health).

@@ -1,8 +1,21 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 23:28 UTC, by GT5; 0 of 16)
+# Result 1224_233500_switch-valley_gt5 (partial, 23:44 UTC, by GT5; 5 of 17)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_water_query_wired | PASS | 66 | 2.7 | 0 | 0 |
+| test_valley_router_purse_complete | PASS | 62 | 2.5 | 0 | 1 |
+| test_overhaul_p4_valley_world | **red** (exit 1) | 274 | 5.6 | 0 | 1 |
+| test_valley_causal_ripples | PASS | 65 | 2.7 | 0 | 2 |
+| test_m4_proof | PASS | 85 | 2.6 | 0 | 0 |
 
-Still to come: test_overhaul_p4_valley_world, test_water_query_wired, test_valley_router_purse_complete, test_valley_causal_ripples, test_pad_pages, test_we_sickness_journey, test_m4_proof, test_valley_crime_chain, test_valley_quest_board, test_valley_deeds_live, test_bandit_captain_notice, test_m4_proof_live_clock, test_valley_spell_deed, test_we_fire_journey, test_valley_spell_granary, test_war_band_journey
+Still to come: test_overhaul_p4_valley_world_REGION_0, test_pad_pages, test_we_sickness_journey, test_valley_crime_chain, test_valley_quest_board, test_valley_deeds_live, test_bandit_captain_notice, test_m4_proof_live_clock, test_valley_spell_deed, test_we_fire_journey, test_valley_spell_granary, test_war_band_journey
+
+### test_overhaul_p4_valley_world: failing lines
+```
+  [FAIL] [P4-01] Playable 512 m x 512 m valley basin has sweeping elevation relief (>= 18.0 m) -- bounds=[P: (-1072.0, -1072.0), S: (2144.0, 2144.0)] min=-5.50m max=35.00m relief=40.50m build=118785ms
+```
+
+## Notes
+- test_overhaul_p4_valley_world: P4-01 asks for a basin of 512 by 512 m and finds the country's bounds, 2144 by 2144 m; the relief itself is 40.5 m (18 asked). It reads like the test's old number, not a fault of the world; it runs with REALM_REGION=0 next.
