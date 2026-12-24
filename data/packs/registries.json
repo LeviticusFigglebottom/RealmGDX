@@ -4464,6 +4464,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.penance",
+   "match": "themes/*/towns/penance.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.fair",
    "match": "themes/*/towns/fair.json",
    "collections": []

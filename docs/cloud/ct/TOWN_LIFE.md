@@ -130,6 +130,7 @@ market_day, feast, curfew, bells}`.
 | `bank` | `parts/town_bank.gd` | `kinds/bank.json`, `kinds/money_changer.json` (`bank` objects) | accounts per town with interest, the guarantee, loans and default, letters of credit, ventures, vault robberies (likelier in unrest and war), marks between towns, the weighing game |
 | `brew` | `parts/town_brew.gd` | `kinds/alchemist.json` (an act's `brew` block) | rent the alchemist's bench and brew through StationCraft (simple mode); the item lands in ItemLedger |
 | `blessing` | `parts/town_blessing.gd` | `blessings.json` | what a prayer gives (section 8) |
+| `penance` | `parts/town_penance.gd` | `penance.json` | confession in the temple, and three ways to make a bad name lighter (section 10) |
 | `own` | `parts/town_own.gd` | `own.json` | buy or found a business, markup, staff with traits, the rival, the levy, weekly takings (the first week counts from the day it began), a buyer after a bad run. In Belorgard a founded one stands by the market cross (`found.valley_frontage`, kept free by market day's traders) with the goods of `found.stand`; whoever is hired stands behind it in the kind's hours (`look`). Lint O01, O02 |
 | `rhythm` | `parts/town_rhythm.gd` | `rhythm.json` | market days, rest days, feasts (the culture's calendar), curfew, bells, the watch's shifts; hours overrides; feast and market-stall choices |
 | (sizes) | `town_sizes.gd` | `sizes.json` | a settlement record and its Chronicle row as a town record with facts (water, coast, walls, temple, garrison, war, unrest, prosperity); synthetic towns for tests |
@@ -247,3 +248,11 @@ season without a feast of its own has its fair at its middle.
 - Not under siege or in a plague (the traders' `stay_away`). Every draw is of the seed and the day: a load finds the same wind and the same arrows.
 
 Lint F01-F06. Proof: `test_town_fair` (pure), `test_town_fair_day` (from New Journey by player commands; the weeks between pass on the valley's clock as scaffolding).
+
+## 10. Confession (`penance`, ledger row A48)
+
+Who has a bad name in the town's book finds "Confess to ..." on the temple's card. While a charge stands or a sentence runs it is shut and
+says so; an honest man never sees it. The priest names three penances, the easiest counting for least: coin for the bread line, three hours on
+the steps, or going to the last person of the town he harmed and saying so in that person's own talk (seven days to do it; who thinks very ill
+of him gives him less for it). The book's owner is `ValleyLaw.atone` (cloud X): at most 0.10 of 1.0, once in seven days, never a charge, a
+bounty or a sentence. In a tree whose law knows no `atone` the row does not exist. Proof: `test_town_penance`.

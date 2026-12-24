@@ -11,6 +11,7 @@ extends RefCounted
 ##   rhythm_at(tl, lv, sid) -> Dictionary                    (the rhythm part only) the town's day
 ##   eve_line(tl, lv) -> String                              what the dusk bell says instead of its own words
 ##   part_candidates(tl, lv, pos), part_prompt(tl, lv, id), part_open(tl, lv, id)   things of its own to walk up to
+##   decorate_talk(tl, lv, out, key), answer(tl, lv, choice)   rows "<name>:..." in a resident's own talk (ValleyTalk)
 ##   tick(tl, lv, dt)                                        on the valley's frame
 
 
@@ -25,5 +26,6 @@ static func register_all(tl: Object) -> void:
 	(tl as Object).call(&"add_handler", "matter", TownMatter.new())  # cloud CT: what is going on in a town, over days; the regular's usual (parts/town_matter.gd)
 	(tl as Object).call(&"add_handler", "duty", TownDuty.new())  # cloud PR: the day's work of one who serves a household (parts/town_duty.gd)
 	(tl as Object).call(&"add_handler", "own", TownOwn.new())  # cloud CT: buy or found a business (parts/town_own.gd)
+	(tl as Object).call(&"add_handler", "penance", TownPenance.new())  # cloud CT: confession, and what takes a little off a bad name (parts/town_penance.gd)
 	(tl as Object).call(&"add_handler", "rhythm", TownRhythm.new())  # cloud CT: market days, feasts, curfew, bells (parts/town_rhythm.gd)
 	(tl as Object).call(&"add_handler", "visitors", TownVisitors.new())  # cloud CT: three traders from away on market day (parts/town_visitors.gd)
