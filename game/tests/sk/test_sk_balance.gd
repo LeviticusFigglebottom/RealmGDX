@@ -19,21 +19,23 @@ extends SceneTree
 ## The wide sweep, by argument: SK_BALANCE="hours=0,1,3,6,10;seeds=4;out=<file>" (builds=, fights=, from=, sees=, feet=,
 ## practice=live, walked=<another walked.json>, set=<path>:<value>|..., hear=1, serve=<directory of jobs>): one JSON line a
 ## fight, no gates; an hour and more. The tables of the document are these.
-## Run: godot --headless --path game --script res://tests/sk/test_sk_balance.gd   (about five minutes)
+## Run: godot --headless --path game --script res://tests/sk/test_sk_balance.gd   (about eight minutes)
 
 const Rig := preload("res://tests/sk/sk_duel_rig.gd")
 
-## [build, fight, how many seeds]. A day of fights and a duel are met three times: one seed alone swings by as much as the
-## sides differ (docs/cloud/sk/MAGIC_CURVES.md, the +- of its tables), and flipped the verdict when the ground under it moved.
+## [build, fight, how many seeds]. Three at once and a day of fights swing the most (some 20 blood from seed to seed), so
+## they are met five times, a duel three times, a man in mail twice. Eight seeds of each on next6 (2026-12-24): fighters
+## lose 27 a fight and casters 17, a day costs 34 and 48. With one to three seeds this very balance came out red one time
+## in three. Red here: run the wide sweep before believing it (docs/cloud/sk/MAGIC_CURVES.md).
 const CARD := [
-	["sword", "one", 3], ["sword", "three", 1], ["sword", "mail", 1], ["sword", "bones", 1], ["sword", "day", 3],
-	["axe", "one", 3], ["axe", "three", 1], ["axe", "mail", 1], ["axe", "bones", 1], ["axe", "day", 3],
-	["mace", "one", 3], ["mace", "three", 1], ["mace", "mail", 1], ["mace", "bones", 1], ["mace", "day", 3],
-	["flame", "one", 3], ["flame", "three", 1], ["flame", "mail", 1], ["flame", "bones", 1], ["flame", "day", 3],
-	["storm", "one", 3], ["storm", "three", 1], ["storm", "mail", 1], ["storm", "bones", 1], ["storm", "day", 3],
-	["stone", "one", 3], ["stone", "three", 1], ["stone", "mail", 1], ["stone", "bones", 1],
-	["frost", "one", 3], ["frost", "mail", 1], ["tide", "one", 3], ["tide", "mail", 1],
-	["rot", "one", 3], ["rot", "mail", 1], ["sanctity", "one", 3], ["sanctity", "mail", 1], ["sanctity", "bones", 1],
+	["sword", "one", 3], ["sword", "three", 5], ["sword", "mail", 2], ["sword", "bones", 1], ["sword", "day", 5],
+	["axe", "one", 3], ["axe", "three", 5], ["axe", "mail", 2], ["axe", "bones", 1], ["axe", "day", 5],
+	["mace", "one", 3], ["mace", "three", 5], ["mace", "mail", 2], ["mace", "bones", 1], ["mace", "day", 5],
+	["flame", "one", 3], ["flame", "three", 5], ["flame", "mail", 2], ["flame", "bones", 1], ["flame", "day", 5],
+	["storm", "one", 3], ["storm", "three", 5], ["storm", "mail", 2], ["storm", "bones", 1], ["storm", "day", 5],
+	["stone", "one", 3], ["stone", "three", 5], ["stone", "mail", 2], ["stone", "bones", 1],
+	["frost", "one", 3], ["frost", "mail", 2], ["tide", "one", 3], ["tide", "mail", 2],
+	["rot", "one", 3], ["rot", "mail", 2], ["sanctity", "one", 3], ["sanctity", "mail", 2], ["sanctity", "bones", 1],
 ]
 const HOUR := 3.0
 const OWN := {"flame": "heat", "frost": "cold", "storm": "charge", "tide": "water", "stone": "earth", "rot": "rot", "sanctity": "sanctity"}

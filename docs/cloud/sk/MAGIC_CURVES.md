@@ -197,3 +197,15 @@ the foes' data and was not touched. Real ground, with walls and a camera, should
 `test_sk_balance` alone runs the gates. `SK_BALANCE="hours=0,1,3,6,10;seeds=3;out=<file>"` in the environment runs the sweep (one JSON line a
 fight; about an hour and a half); its other words are in the suite's header, among them `walked=<file>` (another set of
 numbers), `set=will.forms.bolt:10` (one number) and `hear=1` (every blow told).
+
+## Measured again, 24 December, on next6 (eight seeds a fight, hour 3, six builds, 240 fights)
+
+| who | one | three | mail | bones | day | mean of the five |
+| --- | --- | --- | --- | --- | --- | --- |
+| fighters (sword, axe, mace), blood lost | 4 | 32 | 10 | 53 | 34 | 27 |
+| casters (Flame, Storm, Stone), blood lost | 4 | 29 | 2 | 0 | 48 | 17 |
+
+As it was at hour 3 (26 and 17): the ground, the weather and the foes' new water moved nothing. Everybody won every fight but Stone, one day
+of eight. A single fight of three at once spreads by 20 blood, so the gate meets three and the day five times; its limits
+(12 blood apart, the day cheaper for the fighter) are the old ones. The gap of 10 is mostly the bones: a blade on the dead loses 58 to 73,
+a mace 28, a spell nothing.
