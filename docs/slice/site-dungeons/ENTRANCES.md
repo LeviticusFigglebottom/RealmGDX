@@ -98,11 +98,13 @@ overworld palette is full, so a recipe's own colours (`groups`, and `glow` for t
 | buried_street (buried city) | buried_street | wind-ribbed dunes; a tiled dome with a hole in it on an eight-sided drum, a leaning minaret with a gallery, tops of house walls; a paved street stair goes down between two house fronts (arched windows, beam ends, a blocked door) to a pointed doorway |
 | ziggurat_door (overgrown ziggurat) | ziggurat | five terraces with cornices and painted panels, a great stair between balustrades with beasts' heads at their feet, a shrine with a roof comb; six steps up, on the first terrace, a door under a carved mask; a strangler fig and its roots over one side, creepers, a slid corner |
 | geode_mouth (geode grotto) | geode | a boulder as big as a house, split to the front and above: dull rock, then pale and dark bands of shell, then crystals; tall ones stand by the way and in the split, some of them shine; natural ledges down to the dark |
-| bone_chapel (ossuary) | ossuary | a lime-washed chapel under slate with a bell cote; courses of skulls in niches with bands of bone ends between them, an arch and jambs of long bones, a rose of bones in the gable; a rib lantern on a post, hedges, a kerbed path; a stair down inside |
+| bone_chapel (ossuary) | ossuary | a lime-washed chapel under slate with a bell cote or bone finials; courses of skulls in niches with bands of bone ends between them, an arch and jambs of long bones, a rose of bones in the gable; a rib lantern on a post, hedges, a kerbed path; a stair down inside |
 | black_tower (necromancer tower) | black_tower | an eight-sided black tower of 15 to 17 m with ribs that end in a crown of claws; one cold lit window high up; violet tainted stone creeps up it and out of the ground; a pointed porch, a stair down inside |
 | altar_ring (sacrificial altar) | altar_ring | ten or eleven dark leaning stones, one fallen, open to the front; a low dais, a stained slab with a groove, tallow lights; the way passes the slab and goes down behind it between two uprights with a lintel |
 | blight_crater (blight heart) | blight | a shallow bowl of cracked dead earth with a cast-up rim, dead trees bent away from the middle; a heart of fused root and black stone on its own roots with a dim light in its cleft; the way goes down beneath it |
 | lava_tube_mouth (lava tube) | lava_tube | a long low back of ropy basalt; at the near end the roof is down and only curved walls stand, behind them a round black bore glazed in rings, ropy floor, lit cracks further in |
+
+All nine with three seeds each: [places_sheet.png](entrances/places_sheet.png).
 
 The window of the tower, the crystals and the cleft of the heart give their places in `anchors.cold` (a cold light);
 nothing reads that anchor yet, so in the country they glow but cast no light.
