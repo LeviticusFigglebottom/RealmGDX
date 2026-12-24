@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 19:45 UTC, the seventh QA session. Y's tree a9176a912 pictured whole, 40 kinds (`qa/AUDIT_8.md` section 6): row 3 goes from D to B- by shapes.** See `qa/look8/sawmill.jpg`. What spoils it: a hut buried in a hillside, trees through walls, grass over the low things. **By night, first ride:** ten hours, 4.2 km, health 100 all the way; three families on the road towards midnight. The second ride and the mouths are running.
+
 **2026-12-24 19:26 UTC, the seventh QA session.** `qa/AUDIT_8.md` sections 3, 5, 6 with pictures.
 - **Worlds to the eye** (PR's tree): Dark Age has lost its bunting and a stall, all else is one town three times; Free Cities and the Old Empire cannot be told apart.
 - **A far town by the road post** works, and is a card, not a journey. All its stalls still sell timber.

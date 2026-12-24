@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-24 19:30 UTC (running: 1224_025000_cloud-x-join4b test_db_bots, 1224_192508_country_gt6 test_far_water, 1224_190344_people test_every_script_loads, 1224_190344_people test_body_rules; 19 suites waiting)
+Heartbeat: 2026-12-24 19:44 UTC (running: 1224_192508_country_gt6 test_out_of_the_water, 1224_193057_country_gt6 test_wild_country_places, 1224_192911_look_gt6 test_settlement_build; 18 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -131,3 +131,5 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-24 19:10 UTC: **for the lead, people and motion: test_shoulder_closed is green on claude/prod-motion-shoulders 54047af6. The knees, the elbows of `mage` and the strap of `traveller`, red on 24e17129, are mended there: take 54047af6, not 24e17129.**
 - 2026-12-24 19:26 UTC: GT6 takes from 1224_192508_country (cd8bfaac): every_script_loads, region_plan, far_water, overhaul_p4_valley_world, out_of_the_water, home_land. The other seven are free. **For nature, on prod-nature-dry 20ab5184: `willow_bare` stops shots (one name missing in SHOTS_FLY_THROUGH), and `prickly_pear` holds a man fast (PB6).** 1224_171055_perf, GT6s four rows: all green.
 - 2026-12-24 19:32 UTC: GT6 takes from 1224_193057_country (8945d9a0) overhaul_p4_valley_world, region_ride, wild_country_places; free there: border_walk_1, data_tools. From 1224_192911_look (3144d7e6): settlement_dress, settlement_build, settlement_placement, every_place_stands, _b, _c, hub_bridge_ridden. **test_far_water is green on the joined ground cd8bfaac.**
+- 2026-12-24 19:45 UTC: **for the lead, on the countrys tree 8945d9a0: test_wild_country_places is red in three rows, as on cd8bfaac: too few places along the roads (2, 3 wanted); at `gallows_hill` a wayside camp stands on the same spot and takes the key; the `cairn` is not reached (82 m).** test_region_ride is green.
+- 2026-12-24 19:48 UTC: **for worldgen, claude/prod-worldgen-country 0ba9f26c: test_settlement_dress has two new red rows: a bare house plot (seed 2, settlement_hamlet_3_b2) and the planted prop on a door path is not found any more.** claude/look-ground has them from there.

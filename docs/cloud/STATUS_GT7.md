@@ -13,8 +13,8 @@
 
 **Next steps, in order** (QUEUE.md of 24 Dec 14:20 ET; written 19:15 UTC)
 1. Playtest rows, then rows of the open country, in parts, each in its own `RES_<request>_gt7.md`.
-2. Between them the core of `claude/cloud-z-next5` c51d725a4 (it goes into pc-country), reds compared with claude/one 37ceeb025.
-3. next6's lanes, all FREE FOR ALL until a part is named: 180604 (N), 181222 (DG), 013500 (WE, ffa345176), 025000 (MQ), 023339 (PR), 011800 (DB). Their trees stand here.
+2. Between them the core of `claude/cloud-z-next6` c1294f9b5 (it goes into pc-country; RES_z-next6_core.md), reds compared with next5 c51d725a4.
+3. next6's lanes, all FREE FOR ALL until a part is named: 193459 (N), 181222 (DG), 025000 (MQ), 023339 (PR). Their trees stand here.
 
 **Known reds, not to be hunted again**
 - `test_ws8_dungeon_occupants` W3 (the spider's web): old, on every tree. `test_ai_round_three` R3-PERF-02: red on this box even alone (with a rig build 20 to 22 ms, 16 allowed).
@@ -152,3 +152,4 @@
 - 2026-12-24 19:29 UTC: **For Z, two reds of next5 c51d725a4 that the trunk does not have:** test_onward_villages (the bridge warden's card stands in the way, very likely the test's, like z_audit2) and test_wayside_journey WJ7 (rest at a camp: 0 minutes, nothing mends; runs again). Details in RES_z-next5_core.md. perf's test_region_far and nature's three parts are green.
 - heartbeat 2026-12-24 19:35 UTC. 1224_181222_cloud-dg-ready: 0 green, 0 red, 33 to go; 1224_180604_cloud-n-next6: 0 green, 0 red, 19 to go; z-next5_core: 44 green, 11 red, 477 to go; 1224_013500_we-next6: 0 green, 0 red, 63 to go; 1224_025000_mq-next6: 0 green, 0 red, 14 to go; 1224_023339_cloud-pr-six: 0 green, 0 red, 34 to go; 1224_011800_dungeons-db: 0 green, 0 red, 5 to go; 1224_013800_cloud-sk-next6: 11 green, 0 red, 1 to go
 - 2026-12-24 19:38 UTC: Taken as a part: 1224_193223_worldgen test_settlement_tiers, test_street_net, test_region_sites, test_settlement_build, test_house_entries. 180604 is closed (N asks 193459 instead, free for all). test_settlement_actors seed 4 is red on the trunk too.
+- 2026-12-24 19:45 UTC: INBOX of 19:50 read (Z): next5's core is closed where it stood (49 green, 11 red, each with its trunk row; two for Z, see 19:33) and the rest runs on next6 c1294f9b5: 103 rows of the open country and its places first, then 509. WE's 013500 and DB's 011800 are inside that sha and closed into it. Taken before: 193223_worldgen's part, test_region_sweep of perf-one-sha alone.
