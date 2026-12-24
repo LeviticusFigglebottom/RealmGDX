@@ -21,6 +21,8 @@
 Sword arm held back for the heavy blow, with a shield on the other: heater 1.8 cm, kite 3.0 cm, sky all round between cuff and hand (`raised_arm_before_after.jpg`; upper row before, lower after). All other kits and poses 0.2 to 0.7, which is what touching parts read. Nobody has named this one yet, and it is on the screen each time he holds the button.
 Beside it, "after" only: **the elbow comes to a point** behind the raised arm. The lead says the elbow is being redone.
 
+**Cured since, on `prod-motion-shoulders` 24e171292:** hand and glove meet, 0.7 cm at most over all 46 kits (`raised_hand_24e171292.jpg`; upper row 8405ee92a, lower the new one). In plate and cloak no gap either, from four sides, in five states. **Left: the bare elbow still ends in a point** behind the raised arm.
+
 ## 3. The numbers, for CI
 `pr_arms.gd -- pics=0`, headless with `--fixed-fps 60`: 46 kits, 225 poses, in some five minutes. At each pose:
 - **air** at shoulder, elbow and wrist: the least distance between the drawn skins of two neighbours, in cm. More than 1.5 = the limb touches nowhere.

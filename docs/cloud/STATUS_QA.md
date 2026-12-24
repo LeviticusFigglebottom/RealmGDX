@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 04:00 UTC, the sixth QA session. LEAD: `prod-motion-shoulders` 24e171292: YES.** The hand meets its glove now (0.7 cm at most over 46 kits, 3.0 before), the shoulder holds, plate and cloak too. Left: the bare elbow ends in a point behind the raised arm. **Still open, and it should not go in as it is: the crossbow, 90 degrees off, on `prod-weapons-aim` f48713ff3** (next line below).
+
 **2026-12-24 02:35 UTC, the sixth QA session. LEAD, before you merge the aim: `qa/AUDIT_7.md`, first page, pictures in `qa/look7/`.**
 - **`prod-weapons-aim` f48713ff3 cures the bow (76 degrees off before, 0 after) and makes the CROSSBOW worse: 39 off before, 90 after.** `rig_aim.gd` 57 takes the weapon's +Y for the tiller; the model's marks lie along +Z. `test_shot_as_drawn` AS6 measures the same wrong axis and is green on it. Worst picture: `look7/crossbow_with_the_cure.jpg`.
 - **The shoulder gap is closed** in every pose pictured (before: the arm's head 5 to 14 cm out of its socket in all 45 kits).
