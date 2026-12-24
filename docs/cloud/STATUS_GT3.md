@@ -552,3 +552,6 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 23:04 UTC: GT3 has 1224_230216_creatures whole (7f5e40d7); 1224_222130 is superseded by it. **Great water 3ff09c79: test_great_water, great_water_word and region_sites are green** (far_water red with the country line, cured by look).
 - 2026-12-24 23:05 UTC: GT3 takes of 1224_230437_weapons (74760833): test_throwing test_shot_as_drawn. Results in RES_1224_230437_weapons_gt3.md.
 - 2026-12-24 23:05 UTC: GT3 takes of 1224_230450_motion-ride (7c161935): test_saddle_pass test_horse_river_country. Results in RES_1224_230450_motion-ride_gt3.md.
+- 2026-12-24 23:07 UTC: GT3 takes of 1224_230612_motion-ride (a206c197): test_ride_beats_running. Results in RES_1224_230612_motion-ride_gt3.md.
+- 2026-12-24 23:09 UTC: GT3 takes of 1224_230801_worldgen (85cb80fd): test_n_home_e2e test_n_land_e2e. Results in RES_1224_230801_worldgen_gt3.md.
+- 2026-12-24 23:09 UTC: **1224_230801_worldgen (country, 85cb80fd): GT6 has six, GT3 n_home_e2e, n_land_e2e, valley_mounts. Free for the third: test_region_sweep, test_no_read_back, test_dress_countries (every_script_loads: LOOK, green on ae00c249).**

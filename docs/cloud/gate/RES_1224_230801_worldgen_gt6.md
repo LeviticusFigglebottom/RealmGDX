@@ -1,0 +1,12 @@
+# Result 1224_230801_worldgen_gt6 (part, 7 to come, by GT6)
+- branch: claude/prod-worldgen-country @ 85cb80fd; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 pass, 0 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+taken by GT6: suites test_save_released_formats, test_kept_ground, test_home_plants, test_n_home_unit, test_n_land_unit, test_settlement_dress, 23:08 UTC. **What is not named here is free.**
+
+Besides, unasked: test_every_place_stands on the three lands where it was red (7, 55120011, 7001; 1224_192911_look), since this commit says that no finder stands a thing down on unclear ground.
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+
