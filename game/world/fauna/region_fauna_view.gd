@@ -52,7 +52,7 @@ void fragment() {
 	ROUGHNESS = 1.0;
 }
 """
-const STREAK_A := 0.75          # how much of what lies behind it the thickest strand of a skein hides
+const STREAK_A := 0.6           # how much of what lies behind it the thickest strand of a skein hides
 const STREAK_GRID := 7          # the ground under a group of them is known at so many places a side: it follows the dune, not its own middle
 const GroundLean := preload("res://creatures/ground_lean.gd")
 const IDLE_A := ["graze", "root", "peck", "sniff", "stand", "perch", "sit"]

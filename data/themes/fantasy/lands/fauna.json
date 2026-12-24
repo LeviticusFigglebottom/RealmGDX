@@ -94,7 +94,7 @@
     "moths": {"class": "motes", "colour": "#d8d0b8", "glow": 0.25, "size_m": 0.06, "group": [10, 18], "spread_m": 7.0, "alt_m": [0.6, 3.0], "when": ["night"], "drift_mps": 0.7, "blink": 0.0, "flutter": true},
     "dragonflies": {"class": "motes", "colour": "#3a8ad0", "glow": 0.2, "size_m": 0.09, "stretch": 2.5, "group": [4, 9], "spread_m": 8.0, "alt_m": [0.4, 1.5], "when": ["day"], "drift_mps": 2.2, "blink": 0.0},
     "ash_motes": {"class": "motes", "colour": "#8a8480", "colours": ["#8a8480", "#5a5450", "#e0703a"], "glow": 0.6, "size_m": 0.05, "group": [50, 80], "spread_m": 16.0, "alt_m": [0.2, 7.0], "when": ["day", "dusk", "night"], "drift_mps": 0.5, "fall_mps": 0.25, "blink": 0.0, "wind": true},
-    "blowing_sand": {"class": "motes", "only_in": {"desert_dunes": 0.6}, "colour": "#efe0bb", "colours": ["#efe0bb", "#e2cb9a"], "glow": 0.0, "size_m": 0.3, "stretch": 11.0, "group": [60, 90], "spread_m": 16.0, "alt_m": [0.02, 0.4], "when": ["day", "dusk"], "drift_mps": 6.0, "blink": 0.0, "wind": true, "streak": true}
+    "blowing_sand": {"class": "motes", "only_in": {"desert_dunes": 0.6}, "colour": "#dcc694", "colours": ["#dcc694", "#cdb078"], "glow": 0.0, "size_m": 0.3, "stretch": 11.0, "group": [60, 90], "spread_m": 16.0, "alt_m": [0.02, 0.4], "when": ["day", "dusk"], "drift_mps": 6.0, "blink": 0.0, "wind": true, "streak": true}
   },
   "names": {
     "doc": "Registry fauna names (data/biomes/<id>.json fauna.critters/game/birds) -> a kind above. A name not listed is not drawn (sound only).",
