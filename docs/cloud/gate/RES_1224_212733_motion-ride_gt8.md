@@ -1,13 +1,29 @@
-# Result 1224_212733_motion-ride_gt8 (part, 4 to come, 21:42 UTC, by GT8)
+# Result 1224_212733_motion-ride_gt8 (part, 3 to come, 21:48 UTC, by GT8)
 - branch: claude/prod-motion-ride@fc2a37b6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | test_horse_ride | 0 | 39 | 0 | 1 |
+| test_valley_saddle | 1 | 355 | 0 | 2 |
 
 **test_horse_ride** (rc=0, 39 s)
 ```
 SUMMARY 76/76
+```
+
+**test_valley_saddle** (rc=1, 355 s)
+```
+  [FAIL] SADDLE :: and the steel is in him -- 0.46 m from his body as it was told; 0.28 m as it was judged, at clip 0.244; clip 0.244, he stood (-0.99, -0.88, 0.44) from the rider, his body 0.00 m from his record, blade (0.34, 2.2, 0.32) to (0.39, 2.34, -0.36)
+VALLEY_SADDLE_SUMMARY: passed=54 failed=1
+(tail)
+  [PASS] SAVE :: the pause menu's Save Journey writes the journey
+  [PASS] SAVE :: Continue on the title loads the journey -- quick.rlmsav
+  [PASS] GEARSAVE :: saved in the riding saddle he comes back in it, the war saddle still his -- { "owned": ["mail_barding", "war_saddle"], "fitted": { "barding": "no_barding", "saddle": "riding_saddle" } }
+  [PASS] FIND :: up in the riding saddle the attack key is refused and he is told of the war saddle -- You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.
+  [PASS] ORPHANS :: teardown leaves no orphan nodes -- orphans=0
+VALLEY_SADDLE_SUMMARY: passed=54 failed=1
+WARNING: 900 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **Taken by GT8, 21:31 UTC: test_horse_ride, test_ride_beats_running, test_valley_saddle.** What is not named here is not mine.
