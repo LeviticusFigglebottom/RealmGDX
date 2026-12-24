@@ -1,9 +1,9 @@
-# Result 1224_200001_weapons_gt3 (part, 3 to come, 20:15 UTC, by GT3)
+# Result 1224_200001_weapons_gt3 (part, 1 to come, 20:17 UTC, by GT3)
 - branch: claude/prod-weapons-aim @ 31225babf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 GT3 has rows 1 to 19 of the list and test_overhaul_p6a_weapons, test_soles, test_anim_events. GT10 has the eight it named (RES_1224_200001_weapons_gt10.md); test_at_ease was named by both and runs here.
 
-19 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+21 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: test_shot_as_drawn, test_z_first_hour
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ GT3 has rows 1 to 19 of the list and test_overhaul_p6a_weapons, test_soles, test
 | test_projectile_aim | PASS | 5 | 0.3 | 3 |
 | test_ride_pose | PASS | 9 | 0.3 | 3 |
 | test_saddle_fight | PASS | 51 | 0.3 | 3 |
+| test_shot_as_drawn | PASS | 465 | 3.3 | 3 |
 | test_shoulder_attach | PASS | 17 | 0.3 | 3 |
 | test_shoulder_closed | PASS | 612 | 2.2 | 3 |
 | test_skirts | PASS | 84 | 0.3 | 3 |
@@ -26,3 +27,4 @@ GT3 has rows 1 to 19 of the list and test_overhaul_p6a_weapons, test_soles, test
 | test_throw_clear | PASS | 143 | 2.1 | 3 |
 | test_weapon_fit | PASS | 44 | 0.3 | 2 |
 | test_windup_pose_face | PASS | 21 | 0.3 | 3 |
+| test_z_first_hour | PASS | 299 | 3.1 | 3 |
