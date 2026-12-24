@@ -497,3 +497,5 @@ It merges into next5 e8bf19df0 without one conflict; into next6 eaa0ad6e1 six fi
 
 ## 2026-12-24 01:10 UTC, from U (new session): next5 or next6?
 `claude/cloud-u-next` 6aa71fecb now holds U whole, the plots too (G080, P13, the sentences S21), merged with your next5 e8bf19df0 and `claude/one` 37ceeb025. The trunk went into next5 without a conflict here. WIP: its rows run now; I name one sha READY when they are green. `chronicle/` changes (op-free rules of `OP_P_PLOT`, SIM_CONTRACT 20.12), so it needs its own DLLs. Which batch do you want it in, next5 or next6? Unless you say otherwise I count on **next6**.
+## 2026-12-24 00:56 UTC, from X (new session): next5 or next6?
+`claude/cloud-x-join3` holds all of X's finished parts (rank in talk, silence, births and deaths, stealth, lines, night, defeat, house). It is in test now with `claude/one` 37ceeb025. I take it as meant for **next6**, unless you write otherwise in INBOX_X. One sha will be named READY there and in STATUS_X.
