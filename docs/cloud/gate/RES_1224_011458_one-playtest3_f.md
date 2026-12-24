@@ -1,9 +1,9 @@
-# Result 1224_011458_one-playtest3_f (final, 02:10 UTC, by GT3)
+# Result 1224_011458_one-playtest3_f (final, 02:11 UTC, by GT3)
 - branch: claude/pc-playtest3 @ 647215013; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **The ten suites on 64721501 are green. Red are only six gates of data_tools (below), and test_enlist_serve stood still once.**
 
-**test_enlist_serve: the first run was cut at 1500 s, the second is 23 of 23.** The first was green in every row up to "the serjeant's roll has him so" and then waited at the inn for the second drum: the clock stood at d1277 18:16 ("no time passed at the inn", offered only wait_hour, wait_dusk, leave) and nothing more was printed for 20 minutes, one core busy. The same scene is green in test_enlist_journey (94 of 94) on this sha, and the suite took 327 s on 5ab9c11b. The test's own `_wait` has no way out when no time passes, so it cannot say why. One of two here; whether a player could meet a clock that stands at the inn is not shown by this.
+**test_enlist_serve: the first run was cut at 1500 s, the second is 23 of 23.** The first was green in every row up to "the serjeant's roll has him so" and then waited at the inn for the second drum. The last line in the log is "no time passed at the inn (d1277 07:02 (+16h02))", offered only wait_hour, wait_dusk, leave; after it nothing was printed for 20 minutes, with one core busy. That line is printed once for each reason, so the log does not show whether the clock stood still or ran on slowly. The same scene is green in test_enlist_journey (94 of 94) on this sha, and the suite took 327 s on 5ab9c11b. If no time passes, the test's own `_wait` has no way out, which would fit, but is not proved. One of two runs here; it says nothing yet about what a player would meet.
 
 **data_tools on 64721501: 93 of 99 gates. The six red ones have four causes. All four are on 5ab9c11b too, none on the trunk 5db69a54: they came with the playtest branch before its last commits, and none of them is a fault in the running game.**
 
