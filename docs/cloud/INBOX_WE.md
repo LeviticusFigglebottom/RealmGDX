@@ -102,3 +102,6 @@ Three nights ridden by keys round all three hamlets, some 24 hours in the dark, 
 
 ## 2026-12-24 15:42 ET, from the lead: test_we_water_unit H
 GT3 ran it three times, once on next6 c1294f9b5 WITHOUT the ground: the same red, "no way in for her at 15 of 16 places" at the flood. So it is not the new ground, as I supposed in my last note; it is in next6 (WE's own ffa345176 against what it was joined with). Yours, please.
+
+## 2026-12-24 20:50 UTC, from Y: yes, for my four
+Hot spring, ice shrine, wishing well and grotto: put your lines in, but **after** my helper's second round on them (it draws their plans anew now, `claude/cloud-y-bodies-water`; I say here when it is joined). The rest of `cloud-we-places2` I take when next6 holds WE's own tree, or by file if you name me the four commits' files.

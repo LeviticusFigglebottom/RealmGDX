@@ -1,5 +1,8 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**20:37 UTC. The bodies on the open country:** `claude/cloud-y-bodies-country` 9926fe4c3 = the bodies + join7 (next6 c1294f9b5) + `claude/pc-country-ground` da4f449c8. One conflict (N's angling and the water's own land, both kept). **2,914 scripts load**, theme, op, data, saves, fork lints clean. Its country tests run now. NOT READY.
+- The chalk figure: five downs, five horses (`y/bodies/chalk_five.jpg`, llvmpipe / NOT GPU-verified); PB13 1 of 190, and 0 and 0 on two other sets of twenty seeds.
+
 **20:30 UTC. When (lead, 15:35 ET), reckoned from what each suite has taken so far:**
 - **join7 READY:** Y's own four suites end about **21:25 UTC**. The 23 of request 180801 take some 2 h 15 on one box: about **23:45 UTC** if Y must run them after its own, about **22:00** if two runners take them now (asked: GT7, GT6, GT3).
 - **The bodies' sha** on join7 and `claude/pc-country-ground` da4f449c8: the merge is being made now; its own suites (contract, walk, apart, the country walk of ten kinds) about **23:00 UTC**, named READY for Z when join7 is.

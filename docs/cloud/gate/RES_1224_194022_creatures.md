@@ -6,7 +6,7 @@
 
 **test_place_bodies_walk, 135 of 139, the two old rows:** PW4 (round behind it) still does not arrive at dragon_skeleton (16.0, 0, -21.5) and mammoth_graveyard (15.5, 0, -16.5), with both seeds. They are the same places, at the same spots, as on 865b5600 (1224_185242). Everything else in the suite is green.
 
-**test_wild_country_places, 7 of 8:** WC3, waterfall_grotto seen from (8, -155), 81 m off: rightly hidden from there, but "walked up: found false", so walking up to it does not find it either. The same suite runs once more on cb6bcc00 (the tree before the beasts' places) to say whose it is (row "base").
+**test_wild_country_places, 7 of 8, points to the branch:** WC3 is red at wp:waterfall_grotto from (8, -155), 81 m off: rightly hidden from there, but "walked up: found false". On cb6bcc00, the tree before these bodies, the suite is green (row "base"), but there the test chose another place (sc:hay_cathedral, -89_347), so it is not the same place compared. The branch brings a new body for waterfall_grotto (bodies/y/waterfall_grotto.gd): look there first, does it hide the place from him who stands before it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
