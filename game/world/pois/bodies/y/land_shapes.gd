@@ -19,6 +19,15 @@ static func tones(c: PoiCanvas, role: String) -> PackedInt32Array:
 	return PackedInt32Array(a)
 
 
+## A layer under the lowest ground there is: where rock that follows no slope begins.
+static func low(c: PoiCanvas) -> int:
+	var y := c.gy
+	for k in range(3, c.sz - 3, 6):
+		for i in range(3, c.sx - 3, 6):
+			y = mini(y, c.stand[i + k * c.sx])
+	return maxi(y - 4, 1)
+
+
 static func tone(t: PackedInt32Array, u: float) -> int:
 	return t[clampi(int(u * float(t.size())), 0, t.size() - 1)]
 
@@ -207,6 +216,17 @@ static func spiral(c: PoiCanvas, id_v: int, i: int, y: int, k: int, di: int, dk:
 		mark(c, id_v, i + s * absi(dk), y + int(roundf(p.y)), k + s * absi(di), di, dk)
 
 
+const RUNES := ["101111101", "111100111", "010111010", "110101110", "100110101", "111010010", "101010101", "011110011"]     # 3 x 3, from the top
+
+
+## A sign cut or chalked on a face, its lower left corner at y.
+static func rune(c: PoiCanvas, id_v: int, i: int, y: int, k: int, di: int, dk: int, which: int, reach := 14) -> void:
+	var g: String = RUNES[posmod(which, RUNES.size())]
+	for q in 9:
+		if g[q] == "1":
+			mark(c, id_v, i + (q % 3) * absi(dk), y + 2 - q / 3, k + (q % 3) * absi(di), di, dk, reach)
+
+
 ## A small thing somebody left, on whatever is at (x, z).
 static func gift(c: PoiCanvas, what: String, x: float, z: float) -> void:
 	var i := c.vi(x)
@@ -257,8 +277,12 @@ static func gift(c: PoiCanvas, what: String, x: float, z: float) -> void:
 				flower(c, x + (c.h(i, q, 5) - 0.5) * 0.7, z + (c.h(k, q, 6) - 0.5) * 0.7)
 
 
+## The first free layer over the ground there, or over what stands on it (not over a crown or an arch above).
 static func top_at(c: PoiCanvas, i: int, k: int) -> int:
-	return maxi(c.vol.get_column_top(i, k) + 1, c.ground_at(i, k))
+	var y := c.ground_at(i, k)
+	while y < c.sy - 6 and c.vol.get_voxel(i, y, k) != 0:
+		y += 1
+	return y
 
 
 ## Where somebody sat the night: a ring of small stones, ash, an ember yet; the ground pressed beside it.
@@ -275,8 +299,26 @@ static func sat_here(c: PoiCanvas, x: float, z: float) -> void:
 	c.light(Vector3(x, float(y - c.gy) * S + 0.4, z), Color("#ff9a50"), 0.8, 4.0)
 
 
-static func hook(c: PoiCanvas, id_s: String, x: float, z: float, yaw := 0.0) -> void:
+## A hook on the ground at (x, z); with `out` it steps that way until a man has room there.
+static func hook(c: PoiCanvas, id_s: String, x: float, z: float, yaw := 0.0, out := Vector2.ZERO) -> void:
+	for t in 24:
+		if out == Vector2.ZERO or room(c, x, z):
+			break
+		x += out.x * 0.125
+		z += out.y * 0.125
 	c.hook(id_s, Vector3(x, float(c.ground_m(x, z) - c.gy) * S, z), yaw)
+
+
+static func room(c: PoiCanvas, x: float, z: float) -> bool:
+	var i := c.vi(x)
+	var k := c.vk(z)
+	var y := c.ground_at(i, k)
+	for a in range(-2, 3):
+		for b in range(-2, 3):
+			for t in range(1, 15):
+				if c.vol.get_voxel(i + a, y + t, k + b) != 0:
+					return false
+	return true
 
 
 ## A small bow of cloth and rope round a post of the rock is a ring of marks: `n` columns wide at height y from the front and sides.
@@ -286,6 +328,20 @@ static func band(c: PoiCanvas, id_v: int, i: int, y: int, k: int, r: int) -> voi
 		mark(c, id_v, i + t, y, k - r, 0, 1, r)
 		mark(c, id_v, i + r, y, k + t, -1, 0, r)
 		mark(c, id_v, i - r, y, k + t, 1, 0, r)
+
+
+## Turf on whatever flat of the rock lies open to the sky from layer `from` up, thinning at its edges.
+static func crown_turf(c: PoiCanvas, from: int, much := 0.5) -> void:
+	var tn := tones(c, "ground")
+	var q := 2
+	for k in range(4, c.sz - 5, q):
+		for i in range(4, c.sx - 5, q):
+			var t := c.vol.get_column_top(i, k)
+			if t < from or VoxelVolume.value_noise(i * 0.06, k * 0.06, c.seed_v + 31) > much + 0.25 * VoxelVolume.value_noise(i * 0.3, k * 0.3, c.seed_v + 32):
+				continue
+			if absi(c.vol.get_column_top(i + 3, k) - t) > 3 or absi(c.vol.get_column_top(i - 3, k) - t) > 3 or absi(c.vol.get_column_top(i, k + 3) - t) > 3 or absi(c.vol.get_column_top(i, k - 3) - t) > 3:
+				continue
+			c.vol.fill_box(Vector3i(i, t, k), Vector3i(i + q - 1, t, k + q - 1), tone(tn, VoxelVolume.value_noise(i * 0.09, k * 0.09, c.seed_v + 33)))
 
 
 static func seat_marks(spec: Dictionary) -> Dictionary:

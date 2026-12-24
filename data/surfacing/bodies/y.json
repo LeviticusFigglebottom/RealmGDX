@@ -6,6 +6,16 @@
    "half": [10.5, 10.5], "height": 6.5, "lay": "open", "ground": "rise",
    "spot": [0.0, 2.2], "seen": 600.0,
    "by_card": ["look"]
+  },
+  "giant_tree": {
+   "half": [11.0, 11.0], "height": 24.0, "lay": "open", "ground": "level",
+   "spot": [0.0, 4.4], "seen": 900.0, "passes": ["state"],
+   "by_card": ["look"]
+  },
+  "natural_arch": {
+   "half": [14.0, 6.9], "height": 14.0, "lay": "open", "ground": "cliff",
+   "spot": [0.0, 4.6], "seen": 800.0,
+   "by_card": ["look"]
   }
  }
 }
