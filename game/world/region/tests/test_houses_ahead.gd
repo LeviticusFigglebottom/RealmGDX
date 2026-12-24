@@ -76,6 +76,8 @@ func _run() -> void:
 		elif own.has(k3):
 			first_own = mini(first_own, int(rg._key_t0[k3]))
 	_ok(first_own > last_near, "HA2 nothing of it was begun before what lies nearer", "%d ms after" % (first_own - last_near))
+	var st: Array = (rg.stats.get("steps", {}) as Dictionary).get("_want_ahead", [1, 0, 0])
+	print("  the look ahead: %d times, %.2f ms on average, %.2f ms at worst" % [st[0], int(st[2]) / 1000.0 / maxi(int(st[0]), 1), int(st[1]) / 1000.0])
 	rg.ahead = false
 	await process_frame
 	for k4: String in own:

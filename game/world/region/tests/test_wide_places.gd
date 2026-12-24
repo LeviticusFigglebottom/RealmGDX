@@ -145,7 +145,13 @@ func _first_sight(d: RegionDesign, wild: Array, where: String) -> void:
 					if (g - c).normalized().dot(dir) > (g2 - c).normalized().dot(dir):
 						g2 = g
 				var p := c + dir * (g2.distance_to(c) + out_m)
-				ring = maxf(ring, float(d.sample_biome(p.x, p.y)["forest_weight"]) * float(d.sample_biome(p.x, p.y)["copse"]))
+				var w := float(d.sample_biome(p.x, p.y)["forest_weight"]) * float(d.sample_biome(p.x, p.y)["copse"])
+				var off := INF                  # (where the outline is narrow the spot lies farther from it than out_m)
+				for gi in ground.size():
+					off = minf(off, Geometry2D.get_closest_point_to_segment(p, ground[gi], ground[(gi + 1) % ground.size()]).distance_to(p))
+				if off > 71.0:
+					continue
+				ring = maxf(ring, w)
 		for rd: Dictionary in d.plan["roads"]:
 			if String(rd["kind"]) != "highroad" or bool(rd["basin"]):
 				continue

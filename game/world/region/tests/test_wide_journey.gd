@@ -134,6 +134,9 @@ func _before(to: Vector2) -> String:
 		if run.fence != null and run.rect.grow(2.0).has_point(_at() + dir * 2.0):
 			var grown := run.keys.filter(func(k: String) -> bool: return int(v.world.region._key_state.get(k, 0)) == 3).size()
 			fence += " a quarter not there yet: %d of its %d kinds ready, site state %d, %d steps waiting;" % [grown, run.keys.size(), run.state, v.world.region._misc_steps.size()]
+	var hb := ValleyMounts.of(v).body(0)
+	if hb != null and is_instance_valid(hb):
+		fence += " horse %s %s at %.1f m/s, %.1f m from him, refuses %s %s;" % [hb.mode, hb.gait, hb.speed, hb.global_position.distance_to(a.global_position), hb.refusal, str(hb.refusals)]
 	return fence + "%s | near:%s | towards %s" % ["; ".join(said) if not said.is_empty() else "nothing", near.left(300), str(to.round())]
 
 

@@ -2891,10 +2891,19 @@ func _bow_straights(pos: Array[Vector2], chain: PackedInt32Array) -> void:
 		if from < 0:
 			return
 		var key := from * 65536 + to
-		while to > from + 3 and _at_bounds(pos[to]):       # a way out of the country keeps its end; what lies before it can bow
+		var out_to := _at_bounds(pos[to])                  # a way out of the country keeps its end; what lies before it can bow,
+		var out_from := _at_bounds(pos[from])              # and over as long a stretch as any other
+		while out_to and to > 3 and _at_bounds(pos[to]):
 			to -= 1
-		while from < to - 3 and _at_bounds(pos[from]):
+		while out_from and from < pos.size() - 4 and _at_bounds(pos[from]):
 			from += 1
+		while out_to and from > 0 and not _at_bounds(pos[from - 1]) and pos[from].distance_to(pos[to]) < limit:
+			from -= 1
+		while out_from and to < pos.size() - 1 and not _at_bounds(pos[to + 1]) and pos[from].distance_to(pos[to]) < limit:
+			to += 1
+		if to - from < 3:
+			stuck[key] = true
+			continue
 		most = pos[from].distance_to(pos[to])
 		var along := pos[to] - pos[from]
 		var nrm := _unit(float(along.y), -float(along.x))
