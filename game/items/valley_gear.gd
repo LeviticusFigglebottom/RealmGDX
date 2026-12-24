@@ -41,6 +41,8 @@ func _rebind() -> void:
 	var s: Object = host.get("session")
 	var m9: Object = s.get("m9_world") if s != null else null
 	var led: ItemLedger = m9.get("item_ledger") as ItemLedger if m9 != null else null
+	if led != null and not led.now_fn.is_valid():
+		led.now_fn = Callable(s, &"_current_chronicle_tick")     # cloud W: the pages ask how a dish keeps
 	if led != null and (gear == null or gear.ledger != led):
 		gear = PlayerGear.of(s, slot)
 		_rev = -1
@@ -250,7 +252,11 @@ func _body_uses(r: Dictionary) -> void:
 	var words := {"eat": "You eat: %s.", "drink": "You drink: %s.", "bind": "You bind your wounds with a %s.", "whet": "You whet the edge."}
 	var w := String(words.get(String(r.get("use", "")), ""))
 	if w != "":
-		_say(w % String(r.get("title", "")).to_lower() if w.contains("%s") else w)
+		var line := w % String(r.get("title", "")).to_lower() if w.contains("%s") else w
+		if String(r.get("meal_line", "")) != "":       # cloud W: a cooked dish says what it does for him, and does it now
+			line += " " + String(r["meal_line"])
+			ValleyNeeds.of(host).after_meal(slot)
+		_say(line)
 
 
 func _say(line: String) -> void:
@@ -317,13 +323,32 @@ func lend_practice_arms(lender: String) -> int:
 	return n
 
 
+## The lender takes his arms back. Who held one of them has a weapon of his own in hand again, not bare hands.
 func return_loans() -> int:
 	var n := 0
+	var held_loan := gear != null and gear.in_hand() != null and gear.in_hand().craft_spec.has(LOAN_KEY)
 	for it: ItemModel in (gear.ledger.list_items(slot) if gear != null else []):
 		if it.craft_spec.has(LOAN_KEY):
 			gear.ledger.remove_item(slot, it.item_id)
 			n += 1
+	if held_loan:
+		var own := _own_weapon()
+		if own != null:
+			gear.equip(own.item_id)
 	return n
+
+
+## The weapon of his own he would reach for: the first on his quick keys, else the first in his pack that is whole.
+func _own_weapon() -> ItemModel:
+	var rows: Array[ItemModel] = []
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		rows.append(gear.item(int(gear.quick(c).get("item_id", 0))))
+	rows.append_array(gear.ledger.list_items(slot))
+	for it in rows:
+		if it != null and GearCatalog.kind(it) == &"weapon" and not it.craft_spec.has(LOAN_KEY) \
+				and String(it.condition.get("state", "sound")) != "broken" and not gear.ledger.is_away(slot, it.item_id):
+			return it
+	return null
 
 
 ## Struck from his hand: it lies at his feet until he takes it up again.

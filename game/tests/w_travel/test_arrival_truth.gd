@@ -79,14 +79,30 @@ func _shown() -> String:
 	return String(v.hud.get(&"_last_district_name"))
 
 
+## Walks to a stone or post and presses E. The realm's man at the bridge may speak first (cloud U: pay, refuse, leave);
+## he gets his toll, and the key is pressed again.
+func _use(rec: Dictionary) -> void:
+	for _i in 3:
+		await LJ.walk_to(self, v, rec["use"], 0.0)
+		LJ.face(v, rec["pos"])
+		await _frames(3)
+		await LJ.press(self, v, &"interact")
+		await _frames(3)
+		var ids := LJ.card_ids(v)
+		if not ("refuse" in ids and "pay" in ids):
+			return
+		LJ.press_card(v, "pay")
+		await _frames(4)
+		var view := v.get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+		if view != null and view._card != null and view._card.is_open():      # his receipt
+			view._card.dismiss()
+		await _frames(6)
+
+
 func _trip(idx: int) -> Dictionary:
 	var st := ValleyWaystoneStones.find(v)
 	var rec: Dictionary = st.placed["waystone_wayfarer"]
-	await LJ.walk_to(self, v, rec["use"], 0.0)
-	LJ.face(v, rec["pos"])
-	await _frames(2)
-	await LJ.press(self, v, &"interact")
-	await _frames(2)
+	await _use(rec)
 	var rt := ValleyRoadTravel.find(v)
 	var before := rt.last_trip.duplicate(true)
 	if not LJ.press_card(v, "trip_%d" % idx):
@@ -138,11 +154,7 @@ func _country() -> void:
 	var post := rt.town_post(away)
 	var home := {}
 	if not post.is_empty():
-		await LJ.walk_to(self, v, post["use"], 0.0)
-		LJ.face(v, post["pos"])
-		await _frames(3)
-		await LJ.press(self, v, &"interact")
-		await _frames(3)
+		await _use(post)
 		if LJ.press_card(v, "trip_0"):
 			await _frames(60)
 			home = rt.last_trip

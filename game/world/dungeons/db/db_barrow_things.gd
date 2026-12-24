@@ -33,6 +33,34 @@ func _mat(tint: String) -> StandardMaterial3D:
 	return _mats[tint]
 
 
+## All the boxes laid under `n` become one mesh, a surface a tint: a thing is one node, not a node a box (the scene's budget, P4-06).
+## Called when the thing is whole; it is moved, turned and hidden by `n` afterwards.
+static func joined(n: Node3D) -> MeshInstance3D:
+	var by := {}                                  # material -> SurfaceTool
+	for c: Node in n.get_children():
+		var m := c as MeshInstance3D
+		if m == null or not (m.mesh is BoxMesh):
+			continue
+		var mat: Material = m.material_override if m.material_override != null else (m.mesh as BoxMesh).material
+		if not by.has(mat):
+			by[mat] = SurfaceTool.new()
+		(by[mat] as SurfaceTool).append_from(m.mesh, 0, m.transform)
+		n.remove_child(m)
+		m.queue_free()
+	if by.is_empty():
+		return null
+	var mesh := ArrayMesh.new()
+	for mat: Material in by:
+		(by[mat] as SurfaceTool).commit(mesh)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
+	var out := MeshInstance3D.new()
+	out.name = "Joined"
+	out.mesh = mesh
+	out.layers |= InteriorView.BODY_LAYER
+	n.add_child(out)
+	return out
+
+
 ## A box of `size` voxels whose foot stands at `at` (voxels, under `under`).
 func box(under: Node3D, at: Vector3, size: Vector3, tint: String, turn := 0.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

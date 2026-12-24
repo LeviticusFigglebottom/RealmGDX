@@ -29,6 +29,14 @@ const DRAWS := 10                 # how many kinds of the deck are tried on a sp
 ## What the planner needs of the country. RegionTerrain reads the region's design (never a loaded page: the same
 ## answer whatever is streamed in); tests give their own.
 class CountryTerrain extends WildPlaces.Terrain:
+	func heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:
+		var out := PackedFloat64Array()
+		out.resize(xs.size())
+		for i in xs.size():
+			out[i] = height(xs[i], zs[i])
+		return out
+	func beside_road(_x: float, _z: float, h: float) -> float:      # the ground there (`h`), let down into a road's cutting or up its bank
+		return h
 	func biome(_x: float, _z: float) -> String:
 		return ""
 	func roads() -> Array:                       # [{id, points: PackedVector2Array}] the country's own roads
@@ -36,6 +44,8 @@ class CountryTerrain extends WildPlaces.Terrain:
 	func towns() -> Array:                       # [{pos: Vector2, radius: float, hub: bool}]
 		return []
 	func keep_outs() -> Array:                   # [{pos, kind, id, gate, lane: Vector2 (a farmstead's gateway, its track's end on the lane)}]
+		return []
+	func stands() -> Array[Vector3]:             # (x, z, radius) of what is built out here: a ring of stones, a watchtower, a barrow's mouth
 		return []
 	func playable() -> Rect2:
 		return Rect2(-1000, -1000, 2000, 2000)
@@ -63,6 +73,16 @@ class RegionTerrain extends CountryTerrain:
 		monsters = p_monsters
 	func height(x: float, z: float) -> float:
 		return float(d.call(&"sample_height", x, z))
+	func heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:      # many at once: the native sampler's own way
+		return d.call(&"design_heights", xs, zs)
+	func beside_road(x: float, z: float, h: float) -> float:
+		var o := PackedFloat64Array()
+		o.resize(RegionDesign.O_N)
+		(d as RegionDesign)._road(x, z, o)
+		if o[RegionDesign.O_ROAD] >= 99.0:
+			return h
+		var off := maxf(o[RegionDesign.O_ROAD], 0.0) * CUT_SLOPE
+		return clampf(h, o[RegionDesign.O_BED] - off, o[RegionDesign.O_BED] + off)
 	func road_edge(x: float, z: float) -> float:
 		return (d.call(&"_query_road_info", x, z) as Vector2).x
 	func river_edge(x: float, z: float) -> float:
@@ -96,6 +116,15 @@ class RegionTerrain extends CountryTerrain:
 		for e: Dictionary in d.get(&"entrances"):
 			if e.get("mouth") is Vector2:
 				out.append({"pos": e["mouth"] as Vector2, "kind": "entrance", "id": String(e.get("id", ""))})
+		return out
+	func stands() -> Array[Vector3]:
+		var out: Array[Vector3] = []
+		for s: Dictionary in (d as RegionDesign).grounds():            # the sites, and the places on ground of their own
+			var p: Vector2 = s["pos"]
+			if not p.is_finite():
+				continue
+			var h: Variant = s.get("half")
+			out.append(Vector3(p.x, p.y, maxf((h as Vector2).x, (h as Vector2).y) if h is Vector2 else 9.0))
 		return out
 	func playable() -> Rect2:
 		var h := float(d.get(&"half"))
@@ -238,6 +267,11 @@ func _spaced(p: Vector2, poi: String, out: Array) -> bool:
 	return true
 
 
+## No place of any kind within `m` metres of `p`?
+static func _apart(p: Vector2, m: float, out: Array) -> bool:
+	return not out.any(func(o: Dictionary) -> bool: return Vector2((o["pos"] as Vector3).x - p.x, (o["pos"] as Vector3).z - p.y).length() < m)
+
+
 ## The kind for a spot: drawn by weight from the biome's deck, the first that is not too near its own kind.
 func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int) -> String:
 	var b := t.biome(at.x, at.y)
@@ -305,7 +339,9 @@ func _beside(t: CountryTerrain, poi: String, at: Vector2, dir: Vector2, key: int
 
 
 ## Off-road ground near `at` (a ring of tries): INF when none.
-func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world_seed: int) -> Vector3:
+func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world_seed: int, level_m := 0.0) -> Vector3:
+	var best := Vector3.INF                              # with level_m: the most level of them over so many metres
+	var best_s := INF
 	var a0 := RealmRng.draw_f01(world_seed, ENTITY, STREAM_PLACE, key, 9) * TAU
 	for k in 16:
 		var a := a0 + float(k) * TAU * 0.381966
@@ -315,8 +351,55 @@ func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world
 		if t.road_edge(q.x, q.y) < float((_r("off_road_m", [8.0, 18.0]) as Array)[0]):
 			continue
 		if ground_ok(t, q.x, q.y) == "":
-			return Vector3(q.x, t.height(q.x, q.y), q.y)
-	return Vector3.INF
+			if level_m <= 0.0:
+				return Vector3(q.x, t.height(q.x, q.y), q.y)
+			var s := unevenness(t, q, level_m, best_s)
+			if s < best_s - 0.01:
+				best_s = s
+				best = Vector3(q.x, t.height(q.x, q.y), q.y)
+	return best
+
+
+## The metres between the highest and the lowest of the ground round `q`, water and roads counted as cliffs.
+## `good`: no need to look closer once it is worse than that.
+static func unevenness(t: CountryTerrain, q: Vector2, rad: float, good := INF) -> float:
+	var lo := INF
+	var hi := -INF
+	var off := 0.0
+	for k in 13:
+		var d := 0.0 if k == 0 else (rad if k % 2 == 0 else rad * 0.55)
+		var p := q + Vector2(cos(TAU * float(k) / 12.0), sin(TAU * float(k) / 12.0)) * d
+		var h := t.height(p.x, p.y)
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+		if t.road_edge(p.x, p.y) < 1.0 or t.river_edge(p.x, p.y) < 1.0:
+			off += 3.0
+		if hi - lo + off >= good:
+			return hi - lo + off
+	for k in 4:                                          # pads last: the dearest question
+		if not t.building_clear(q.x + cos(TAU * float(k) / 4.0) * rad, q.y + sin(TAU * float(k) / 4.0) * rad):
+			off += 3.0
+	return hi - lo + off
+
+
+## The way from `p` to the nearest road, as a yaw: a scenic place turns its open side to whoever comes from there.
+static func road_yaw(roads: Array, p: Vector2) -> float:
+	var to := road_point(roads, p) - p
+	return atan2(to.x, to.y)
+
+
+## The point of a road nearest to `p` (a step south of it where there are none).
+static func road_point(roads: Array, p: Vector2) -> Vector2:
+	var best := INF
+	var to := p + Vector2(0.0, 1.0)
+	for rd: Dictionary in roads:
+		var pts: PackedVector2Array = rd["points"]
+		for i in range(1, pts.size()):
+			var q := Geometry2D.get_closest_point_to_segment(p, pts[i - 1], pts[i])
+			if q.distance_to(p) < best:
+				best = q.distance_to(p)
+				to = q
+	return to
 
 
 ## The metres to the next place on a road: one of road_gaps_m by weight.
@@ -451,28 +534,140 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 	names.sort()
 	var key := 500000
 	var roads_v := t.roads()
+	var stands := t.stands()
 	for bm_v: Variant in names:
 		var bm := String(bm_v)
 		var at: Array = lands[bm_v]
-		# A detour, not a secret: the spots about detour_m off a road first, each shifted a little by the seed.
-		var want := float(_r("scenic_detour_m", 140.0))
-		var ranked: Array = []
-		for i in at.size():
-			var far := WildCountryNests.road_dist(roads_v, at[i] as Vector2)
-			ranked.append([absf(far - want) + 120.0 * RealmRng.draw_f01(world_seed, RealmRng.hash_string(bm) & 0x7FFFFFFF, STREAM_PLACE, i, 3), i])
-		ranked.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]) or (float(x[0]) == float(y[0]) and int(x[1]) < int(y[1])))
+		var fars: Array[float] = []
+		for q: Vector2 in at:
+			fars.append(WildCountryNests.road_dist(roads_v, q))
 		for poi: String in scenic_of(bm):
+			# A detour, not a secret: the spots about detour_m off a road first (one with a form: as far off as it is made out from the
+			# road, through the gap the woods leave), each shifted a little by the seed.
+			var want := float(_r("scenic_detour_m", 140.0))
+			if ScenicStand.seen_m(poi) > 0.0:
+				want = clampf(ScenicStand.seen_m(poi) * 0.75, 45.0, want)
+			var ranked: Array = []
+			for i in at.size():
+				ranked.append([absf(fars[i] - want) + 120.0 * RealmRng.draw_f01(world_seed, RealmRng.hash_string(bm) & 0x7FFFFFFF, STREAM_PLACE, i, 3), i])
+			ranked.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]) or (float(x[0]) == float(y[0]) and int(x[1]) < int(y[1])))
 			if out.any(func(o: Dictionary) -> bool: return String(o["poi"]) == poi):
 				continue
-			for k in at.size():
+			var best := {}                                   # no spot without a fault: the one with the least (levels, climb, how far out of sight, hidden)
+			var best_s := INF
+			var tried := 0
+			var seen := ScenicStand.seen_m(poi)
+			var stood := false
+			for round_k in at.size() * 3:                    # a small land may have no room at the first asking: other spots of it, then nearer to its neighbours
+				if ((tried >= SCENIC_TRIES and best_s < SCENIC_FAIR) or round_k >= at.size()) and not best.is_empty():
+					break
+				var k := round_k % at.size()
 				key += 1
-				var q := _near(t, at[int(ranked[k][1])] as Vector2, 10.0, 90.0, key, world_seed)
-				if not q.is_finite() or t.biome(q.x, q.z) != bm or not _spaced(Vector2(q.x, q.z), poi, out):
+				var q := _near(t, at[int(ranked[k][1])] as Vector2, 10.0, 90.0, key, world_seed, ScenicStand.radius_of(poi))
+				if not q.is_finite() or t.biome(q.x, q.z) != bm:
+					continue
+				if not _apart(Vector2(q.x, q.z), SCENIC_APART_M if round_k < at.size() * 2 else SCENIC_APART_M * 0.5, out):
 					continue
 				if nests.any(func(n: Dictionary) -> bool: return Vector2((n["pos"] as Vector3).x - q.x, (n["pos"] as Vector3).z - q.z).length() < den_clear_m):
 					continue
-				var row := _row(poi, q, "scenic")
+				if stands.any(func(o: Vector3) -> bool: return Vector2(o.x - q.x, o.y - q.z).length() < o.z + ScenicStand.radius_of(poi) + STANDS_CLEAR_M):
+					continue
+				var way := way_from(t, roads_v, Vector2(q.x, q.z), seen, ScenicStand.tall_m(poi), stands)
+				var to_road := (way["road"] as Vector2) - Vector2(q.x, q.z)
+				var row := _row(poi, q, "scenic", {"yaw": atan2(to_road.x, to_road.y), "road": way["road"]})
+				if seen > 0.0:
+					tried += 1
+					var rough := unevenness(t, Vector2(q.x, q.z), ScenicStand.radius_of(poi), LEVEL_M)
+					var beyond := maxf(to_road.length() - seen, 0.0)
+					if rough >= LEVEL_M or float(way["climb"]) > RIDE_SLOPE or beyond > 0.0 or bool(way["hidden"]) or bool(way["blocked"]):
+						var score := rough + 14.0 * maxf(float(way["climb"]) - RIDE_SLOPE, 0.0) + (beyond + maxf(beyond - 200.0, 0.0)) / 16.0 + (3.0 if bool(way["hidden"]) else 0.0) + (3.0 if bool(way["blocked"]) else 0.0)
+						row["climb"] = float(way["climb"])
+						row["faults"] = "level %.1f, climb %.2f, %.0f m out of sight%s: %.1f" % [rough, float(way["climb"]), beyond, ", hidden" if bool(way["hidden"]) else (", something built on the way" if bool(way["blocked"]) else ""), score]
+						if score < best_s:
+							best_s = score
+							best = row
+						continue
+				stood = true
 				out.append(row)
 				added.append(row)
 				break
+			if not stood and not best.is_empty():
+				out.append(best)
+				added.append(best)
 	return added
+
+
+## The stretch of road a place is best come to from: of the nearest road point and some others about as near, the one whose straight way
+## a horse can climb and from which the land leaves the top of the thing in view. {road: Vector2, climb: metres a metre at the steepest,
+## hidden: the land stands between (only asked within `seen` metres), blocked: something built (`stands`) is on the way}.
+static func way_from(t: CountryTerrain, roads: Array, at: Vector2, seen: float, tall: float, stands: Array[Vector3] = []) -> Dictionary:
+	var near := road_point(roads, at)
+	var near_m := near.distance_to(at)
+	var stops: Array[Vector2] = [near]
+	var far := maxf(near_m * 1.35, minf(seen * 0.95, near_m + 60.0))
+	for rd: Dictionary in roads:
+		var pts: PackedVector2Array = rd["points"]
+		for i in pts.size():
+			if stops.size() >= WAY_STOPS:
+				break
+			var p := pts[i]
+			if p.distance_to(at) <= far and not stops.any(func(o: Vector2) -> bool: return o.distance_to(p) < 24.0):
+				stops.append(p)
+	var best := {}
+	var best_s := INF
+	for road in stops:
+		var w := look_up(t, at, road, seen, tall)
+		w["blocked"] = stands.any(func(o: Vector3) -> bool:
+			var c := Vector2(o.x, o.y)
+			return Geometry2D.get_closest_point_to_segment(c, at, road).distance_to(c) < o.z + 2.0)
+		var s := (3.0 if bool(w["blocked"]) else 0.0) + maxf(float(w["climb"]) - RIDE_SLOPE, 0.0) * 14.0 + (3.0 if bool(w["hidden"]) else 0.0) + road.distance_to(at) / 400.0
+		if s < best_s:
+			best_s = s
+			best = w
+		if best_s < 0.5:                                 # the nearest will do
+			break
+	return best
+
+
+## One straight way from `road` to `at`, its ground read once every 2 m (not beyond 200 m from the place).
+static func look_up(t: CountryTerrain, at: Vector2, road: Vector2, seen: float, tall: float) -> Dictionary:
+	var m := road.distance_to(at)
+	var n := clampi(int(m / 2.0), 1, 100)
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	for i in n + 1:
+		var p := at.move_toward(road, 2.0 * float(i))
+		xs.append(p.x)
+		zs.append(p.y)
+	xs.append(road.x)
+	zs.append(road.y)
+	var hs := t.heights(xs, zs)
+	hs[n + 1] = t.beside_road(road.x, road.y, hs[n + 1])
+	for i in range(maxi(1, int((m - CUT_M) / 2.0)), n + 1):
+		if 2.0 * float(i) <= m + 0.01:                    # the last steps go down into the road's cutting, or up its bank
+			hs[i] = t.beside_road(xs[i], zs[i], hs[i])
+	var climb := 0.0
+	for i in n:
+		climb = maxf(climb, absf(hs[i + 1] - hs[i]) / 2.0)
+	var hidden := false
+	if m <= seen:
+		var top := hs[0] + maxf(tall * 0.8, 1.0)
+		var eye := hs[n + 1] + 1.6
+		for i in range(1, n):
+			if hs[i] > lerpf(top, eye, 2.0 * float(i) / m) - VIEW_CLEAR_M:
+				hidden = true
+				break
+	return {"road": road, "climb": climb, "hidden": hidden}
+
+
+const STANDS_CLEAR_M := 14.0      # between a scenic place and anything built
+const VIEW_CLEAR_M := 0.9         # the line of sight over the plan's ground: the ground itself has steps of half a metre, and banks along its roads
+const CUT_SLOPE := 1.5             # a road's cutting rises so much a metre (measured: seven metres deep at (-966, 377) of seed 5)
+const CUT_M := 14.0
+const WAY_STOPS := 9             # road points looked at for one spot
+const SCENIC_TRIES := 80         # spots looked at for one scenic place, those at the wished distance from a road first
+const SCENIC_FAIR := 5.0         # ... and on through the whole land while the best of them has worse faults than this
+const SCENIC_APART_M := 120.0    # from any other place at the least (each stands once, so no more is asked); half of it where a land is small
+const LEVEL_M := 1.4             # a form stands on ground no rougher than this from edge to edge, where there is such
+const RIDE_SLOPE := 0.36          # metres up a metre, over two: a horse refuses 36 degrees over her own length (data/ai/mounts.json max_climb_deg), and the ground has steps
+

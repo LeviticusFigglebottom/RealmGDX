@@ -145,6 +145,9 @@ var step_smooth := 0.0        # visual offset (m) that eases the body over steps
 var knock := Vector3.ZERO
 var last_hit := {}            # the last hit this actor took
 var hits_log: Array = []      # every hit this actor dealt [{target, zone, dir, heavy, result, damage, ...}]
+var slip_look_m := 0.05       # _slip_out: so far the way must be free, more than the margin, or he would creep into every wall; 0: off (tests)
+var _nowhere := 0              # ticks in which he wanted to go and got nowhere
+const SLIP_AFTER := 10
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
 var wall_steps := 0           # cloud SK act: of those, how many only the climber could make
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
@@ -221,6 +224,9 @@ var turn_velocity := 0.0      # angular velocity (rad/s) of critically-damped ya
 var move_bank_rad := 0.0      # subtle lateral banking angle into turns & strafes (rad)
 var torso_lead_rad := 0.0     # subtle torso yaw lead toward target heading during turns (rad)
 var _jumped_this_air := false
+var work_pose := &""          # a ResidentPoses loop laid over the stance while he works at a place (the anvil); "" none
+var work_t := 0.0             # that loop's own time (s)
+var work_at := Vector3.INF    # what his hands work on, in the world (the iron on the anvil)
 var held_still := false       # kept on its spot without move_and_slide (a seated regular): never "in the air"
 var _peak_fall_speed := 0.0
 var _landing_dip_v := 0.0
@@ -691,6 +697,8 @@ func _move(dt: float) -> void:
 	var drift := swim_info.get("drift", Vector3.ZERO) as Vector3 if not leaping() else Vector3.ZERO
 	velocity += drift
 	move_and_slide()
+	if was_floor and not is_swimming and not leaping():
+		_slip_out(before, want, dt)
 	if not is_swimming:
 		_fall_guard(before)
 	# Undo the knock we added so it doesn't accumulate into the smoothed velocity.
@@ -886,6 +894,26 @@ func _edge_over(dir: Vector3, water_y: float) -> float:
 ## Up a 1..MAX_STEP voxel ledge without jumping: if we were stopped by a wall while trying to move, try
 ## the same move from 1..MAX_STEP voxels higher; if that is clear, go there and settle onto the step.
 ## The jump in height is hidden by step_smooth (the rig and camera glide up over ~0.15 s).
+## Under something that leans over him (a cactus pad, a crystal, a boulder's flank) floor and overhang both reach into the margin that
+## move_and_slide() keeps: it cannot give both their due, and each of its moves ends where it began, whichever way he turns, for good.
+## If he got nowhere although the way is free to a finer margin, he goes that way (test_plant_bodies PB6, PB7).
+func _slip_out(before: Vector3, want: Vector3, dt: float) -> void:
+	var flat := Vector3(want.x, 0, want.z)
+	var step := flat * dt
+	if slip_look_m <= 0.0 or flat.length() < 0.05 or Vector2(global_position.x - before.x, global_position.z - before.z).length() > step.length() * 0.1:
+		_nowhere = maxi(_nowhere - 1, 0)
+		return
+	_nowhere = mini(_nowhere + 1, SLIP_AFTER)           # (a crowd at a wall asks six times a second each, not sixty)
+	if _nowhere < SLIP_AFTER:
+		return
+	var along := flat.slide(get_floor_normal()).normalized() if is_on_floor() else flat.normalized()
+	# From a little over the floor he may be pressed into, and up a slope as it runs: whatever is met then is in his way.
+	if test_move(global_transform.translated(Vector3.UP * slip_look_m * 0.5), along * maxf(step.length(), slip_look_m), null, 0.001):
+		_nowhere = 0
+		return
+	global_position += along * step.length()
+
+
 func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> void:
 	var flat := Vector3(want.x, 0, want.z)
 	if flat.length() < 0.05 or not is_on_wall():
@@ -1102,12 +1130,17 @@ func _animate(dt: float) -> void:
 	anim.throwing = Throwing.row(Throwing.model(weapon)).get("pose", &"") if throwing == fsm.swing_id and fsm.is_attack() else &""
 	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
 	anim.aim_pitch = aim_pitch
+	_aim_along(dt)
 	anim.move_bank_rad = move_bank_rad
 	anim.torso_lead_rad = torso_lead_rad
 	anim.sprint_blend = sprint_blend
 	anim.landing_impact = landing_impact
 	_step_room()
 	var pose := anim.evaluate(dt)
+	if work_pose != &"":
+		var trunk := (rig.bones[&"torso"] as Node3D).global_position
+		var iron := (global_basis.orthonormalized().inverse() * (work_at - trunk)) / (rig.global_basis.get_scale().y / 16.0) if work_at.is_finite() else Vector3(-1.0, 0.0, 11.5)
+		ResidentPoses.apply(pose, work_pose, work_t, 0.5, iron)
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"rider_pose", pose)      # lane prod-mount: seated astride
 	_ill_pose(pose, dt)
@@ -1131,6 +1164,30 @@ func _ill_pose(pose: Dictionary, dt: float) -> void:
 	_ill_k = move_toward(_ill_k, illness if at_ease else 0.0, dt * 2.0)
 	if _ill_k > 0.0:
 		ResidentPoses.ill(pose, _ill_t, weapon == null or anim.ready_w < 0.1 and anim.weapon_stance == &"fists", _ill_k)
+
+
+## The way his shot, his cast or his throw goes, told by whoever looses it (a world direction; not set or ZERO = where he looks).
+var shot_way := Callable()
+var shot_dir := Vector3.ZERO          # ... or simply written here each tick (a foe's archer)
+
+
+const AIM_TURN := 18.0                # rad/s: how fast a drawn shot is brought round: a flick of the lens is a swing of the bow, not a jump
+const AIM_ON := deg_to_rad(3.0)
+var _aim_yaw := 0.0
+
+
+func _aim_along(dt: float) -> void:
+	var w := shot_way.call() as Vector3 if shot_way.is_valid() and (anim.aim_w > 0.0 or fsm.is_attack()) else shot_dir
+	var yaw := face_yaw if saddle == null else saddle.look_yaw
+	var up := aim_pitch
+	if w.length_squared() > 1e-6:
+		yaw = atan2(w.x, w.z)
+		up = asin(clampf(w.normalized().y, -1.0, 1.0))
+	var fp := String(fsm.tuning.get("profile", "tp")) == "fp"
+	_aim_yaw = yaw if anim.aim_w <= 0.0 or fp else rotate_toward(_aim_yaw, yaw, AIM_TURN * dt)
+	# He looses when the arrow is on its way, never across it: the string waits the tenth of a second the bow needs.
+	fsm.astray = not fp and anim.aim_w > 0.0 and fsm.is_ranged_draw() and absf(angle_difference(_aim_yaw, yaw)) > AIM_ON
+	anim.aim_off = Vector2(angle_difference(global_rotation.y, _aim_yaw), up)
 
 
 ## The room before the body for a blow's drawn step (VoxelRig.step_room): the capsule does not move with the lunge,
@@ -1208,9 +1265,13 @@ func _put_away(dt: float) -> void:
 		elif anim.reach_t < 0.0:
 			anim.reach_t = 0.0
 			anim.reach_back = weapon == null or ArmsWorn.on_back(weapon)
-		elif anim.reach_t >= RigAnimator.REACH_S * 0.5:
+			anim.reach_draws = not want
+			anim.reach_left = weapon != null and (weapon.get_meta(&"in_hand_at") if weapon.has_meta(&"in_hand_at") else weapon.get_parent().name) == &"weapon_l"
+		elif anim.reach_t >= anim.reach_s() * 0.5:
 			rig.stowed = want
 	anim.stowed = rig.stowed
+	var over := anim.reach_w if anim.reach_t >= 0.0 and anim.reach_back and not anim.reach_plain else 0.0
+	rig.reaching = Vector2(0.0, over) if anim.reach_left else Vector2(over, 0.0)
 	anim.long_skirt = rig.long_skirt
 	anim.hilt_by_hand = rig.long_skirt and rig.hilt_at_left()
 
@@ -1394,9 +1455,33 @@ func _edge_roll() -> void:
 	var roll := _wrist_kept(hand, axis, ang * w)
 	if absf(roll) < 1e-5:
 		return
-	var p := sock.global_position
-	var r := Transform3D(Basis(axis, roll), Vector3.ZERO)
-	hand.global_transform = Transform3D(Basis.IDENTITY, p) * r * Transform3D(Basis.IDENTITY, -p) * hand.global_transform
+	# The arm follows the hand (VoxelRig.arm_after_hand). What of the roll the wrist cannot make even so, the grip makes in the
+	# fist, as a haft does (_haft_roll): the edge leads by the whole of it either way.
+	var up := rig.bones[&"upper_arm_r"] as Node3D
+	var lo := rig.bones[&"lower_arm_r"] as Node3D
+	var was: Array[Transform3D] = [up.transform, lo.transform, hand.transform]
+	var most := cos(deg_to_rad(FIST_WRIST_DEG))
+	var share := 1.0
+	var good := 0.0
+	var bad := 1.0
+	for i in 8:
+		if i > 0:
+			up.transform = was[0]
+			lo.transform = was[1]
+			hand.transform = was[2]
+		var p := sock.global_position
+		var r := Transform3D(Basis(axis, roll * share), Vector3.ZERO)
+		hand.global_transform = Transform3D(Basis.IDENTITY, p) * r * Transform3D(Basis.IDENTITY, -p) * hand.global_transform
+		rig.arm_after_hand(&"_r")
+		if lo.global_basis.y.normalized().dot(hand.global_basis.y.normalized()) >= most:
+			if i == 0 or i == 7:
+				break
+			good = share
+		else:
+			bad = share
+		share = good if i == 6 else (good + bad) * 0.5
+	if share < 1.0:
+		weapon.basis = weapon.basis * Basis(Vector3.UP, roll * (1.0 - share))      # (set anew from its base each pose, _face_turn)
 
 
 ## The look-ahead for a two-edged blade's cut (round eleven): the body is posed at PLAN_STEPS clip times through the live
@@ -1515,6 +1600,7 @@ func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 ## any tick): the hand turns about the weapon's axis, so its own axis sweeps round; past EDGE_WRIST_DEG from the forearm
 ## the roll stops there, and a roll that would only make a bad wrist worse is not made.
 const EDGE_WRIST_DEG := 74.0
+const FIST_WRIST_DEG := 78.0        # as the arm is drawn, after it has followed the hand
 
 
 func _wrist_kept(hand: Node3D, axis: Vector3, roll: float) -> float:
