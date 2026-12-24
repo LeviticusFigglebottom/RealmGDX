@@ -8,6 +8,7 @@ extends SceneTree
 ##        (fault: the carry that began anew at a load forgets the land)
 ##   CW5  a drought of the history is the sky he sees: no rain in thirty days of it, the ground dry, a word told; the
 ##        Chronicle's own row carries it (fault: the same days without the drought have rain)
+##   CW7  the looks of the lands are told the snow and the wet that lie there (WeLandSnow)
 ##   CW6  back at home the home land's ground is what he left there
 ##   REALM_REGION is set here. godot --headless --path game --script res://tests/we/test_we_country_e2e.gd
 
@@ -137,6 +138,7 @@ func _story() -> void:
 	var own := ws.land_state_now(String(b["land"]))
 	var coming := WeatherActs.coming(s, 6)
 	_gate("CW3", String(coming.get("state", "")) == own and own != front, "the signs tell of the land's own weather", "%s over him, %s to come" % [front, coming])
+	await _drawn(b)
 	# ---- F5, F9 in the middle of it
 	await LJ.press(self, v, &"quick_save")
 	await _frames(10)
@@ -164,6 +166,20 @@ func _story() -> void:
 	await _settle(9.0)
 	_gate("CW6", ws.surface_land() == home and not ws.land_grounds.has(home) and ws.land_grounds.has(String(b["land"])), "home again, on home's own ground", str(_here()))
 	await _drought()
+
+
+## What the lands wear is what lies on them: the looks' palette has each land's own numbers.
+func _drawn(b: Dictionary) -> void:
+	var look := v.world.region.look
+	var ws := v.session.weather_sim
+	var bad: Array[String] = []
+	for land: String in [String(b["land"]), String(b["from_land"]), ws.surface_land()]:
+		var s := look.slot_ids.find(land)
+		var got: Color = look.pal.get_pixel(RegionBiomeLook.C_WEATHER, s)
+		var due := WeLandSnow.lies(ws, land)
+		if s < 0 or absf(got.r - due.r) > 0.12 or absf(got.g - due.g) > 0.12 or got.a < 0.5:
+			bad.append("%s: %s, there lies %s" % [land, got, due])
+	_gate("CW7", bad.is_empty(), "the lands are told what lies on them", str(bad))
 
 
 func _drought() -> void:

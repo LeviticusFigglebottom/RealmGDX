@@ -1312,6 +1312,25 @@ func _ground_of(bid: String) -> void:
 	ground_river_bps = river
 
 
+## The ground of land `bid` as it lies now, wherever he is: [soak, snow, ice, pass] (0..10000). Nothing is changed by looking.
+func ground_seen(bid: String) -> PackedInt32Array:
+	var now := PackedInt32Array([ground_soak_bps, ground_snow_bps, ground_ice_bps, ground_pass_bps])
+	if bid == surface_land() or not systems_weather_enabled:
+		return now
+	_ground_of(bid)
+	var out := PackedInt32Array([ground_soak_bps, ground_snow_bps, ground_ice_bps, ground_pass_bps])
+	ground_soak_bps = now[0]
+	ground_snow_bps = now[1]
+	ground_ice_bps = now[2]
+	ground_pass_bps = now[3]
+	return out
+
+
+## The middle of the day in land `bid` this season under `state` (deci-degrees), no roll in it.
+func day_warmth_dc(bid: String, state: String) -> int:
+	return int(get_biome_seasonal_profile(bid, season_index)["mean_day_temp_dc"]) + int((_STATE_TELEMETRY.get(state, _STATE_TELEMETRY["clear"]) as Dictionary)["temp_dc"])
+
+
 const SKY_DAYS_KEPT := 40
 var _unseen := false                     # the ground of a land nobody is in is being reckoned
 
