@@ -2,7 +2,13 @@
 
 Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts fit: `docs/cloud/dg/CONTRACT.md` on `claude/cloud-dg-base`.
 
-**2026-12-24 02:20 UTC: new session started (fresh account).** Carrying on from HANDOFF 23 Dec: `cloud-dg-next5` up to `cloud-z-next6` first, on `claude/cloud-dg-next6`; then perils, keep and centuries onto it.
+## Now, 24 December 03:00 UTC (fourth session, fresh account; read this before the handoff below)
+| Branch | Commit | State |
+|---|---|---|
+| `claude/cloud-dg-next6` | 425575587 | our whole joined tree with `cloud-z-next6` 9431500c1 merged in (5 files settled). Every script loads; data tools: all gates pass, overhaul checks pass; `test_earth_ground`, `test_hand_bars` green. **Lane's Godot suites running here and asked of the runners (`REQ_1224_030000`, `_030001`): not READY yet** |
+| `claude/cloud-dg-perils`, `-keep`, `-centuries` | see branch | each brought up to that tree, one worker on each; they join `cloud-dg-next6` when green |
+
+`chronicle/` is changed against next6, so the PC must rebuild its DLLs when we are taken. New in the join: a theme with a town of its own runs our `works` and `hamlet` only when it names them (T's `ThemeTown`); the players' guide tells of digging, building and the hamlet, and names their keys (T's guide check found them missing).
 
 ## HANDOFF 23 Dec
 Third session, 19:25 UTC. How the parts fit: `docs/cloud/dg/CONTRACT.md`; what each does and what is not proved: `BUILD.md`, `EARTH.md`, `HAMLET.md`, `WAYS.md` beside it (on the branches).
