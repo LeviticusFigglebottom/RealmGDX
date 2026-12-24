@@ -303,6 +303,24 @@ func _story() -> void:
 	var bed := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, true, 60)
 	_ok("SJ9", float(thin["chill"]) >= FullNeedsDiseaseSim.CHILL_FROM and float(warm["chill"]) < FullNeedsDiseaseSim.CHILL_FROM and float(bed["chill"]) == 0.0,
 		"the falling snow goes through thin clothes, not through warm ones, and nobody is chilled in bed", [WeatherActs.air_c(s), thin["chill"], warm["chill"]])
+	# under a roof what falls does not reach him
+	var roof := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(6.0, 0.4, 6.0)
+	cs.shape = bx
+	roof.add_child(cs)
+	v.add_child(roof)
+	roof.global_position = v.player_actor.global_position + Vector3(0.0, 4.0, 0.0)
+	await _frames(4)
+	var soaked := float(needs.state_of(v.local_slot).get("wetness", 0.0)) if needs.has_method(&"state_of") else 0.0
+	s.needs.ensure_slot(v.local_slot)["wetness"] = 0.0
+	var porch := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, false, 60)
+	roof.free()
+	await _frames(4)
+	var open_sky := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, false, 60)
+	_ok("SJ9", float(porch["chill"]) < FullNeedsDiseaseSim.CHILL_FROM and float(open_sky["chill"]) >= FullNeedsDiseaseSim.CHILL_FROM,
+		"dry under a roof the snow does not chill him; a step out into it does", [porch["chill"], open_sky["chill"], soaked])
 	needs.after_sleep(v.local_slot, -1)                              # dried and warmed: the hours begin anew
 	(_live()["warning_flags"] as Dictionary).erase("chilled")
 	_live()["chill_h"] = 0.0

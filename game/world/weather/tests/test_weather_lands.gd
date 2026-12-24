@@ -123,6 +123,11 @@ func _turn() -> void:
 		_gate("L4", false, "found a border to cross")
 		return
 	var front := ws.weather_state
+	var set_down := WeatherClimateSim.new(1, "temperate_meadow", 0, true)
+	set_down.import_state_dict(ws.export_state_dict(true), true)
+	var moors := set_down.land_states("highland_moor", set_down.current_tick / 360, set_down.current_tick / 360)[0]
+	set_down.set_biome("highland_moor", true)
+	_gate("L4c", moors != front and set_down.weather_state == moors and set_down.land_turn_tick == 0, "set down in another land, that land's own weather is there at once", "%s, not %s" % [set_down.weather_state, front])
 	ws.set_biome("highland_moor", false)
 	var own := ws.land_state_now("highland_moor")
 	var says := ws.peek_turns(1)[0]

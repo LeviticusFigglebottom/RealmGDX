@@ -333,6 +333,7 @@ func update_town_pressure() -> Dictionary:
 	var tp := TownPressure.from_settlement(row, at_war)
 	store.town_pressure = int(tp.value)
 	store.season_shift = session.weather_sim.season_shift_days() if session.weather_sim != null else 0
+	store.season_fixed = session.weather_sim.season_fixed() if session.weather_sim != null else ""
 	store.town_reasons = ValleySiegeLook.reasons_for(session, (tp.reasons as Array).duplicate())   # + siege_shut: keepers in
 	_update_town_story(int(row.get("id", sid)), row, at_war, tp)
 	return tp

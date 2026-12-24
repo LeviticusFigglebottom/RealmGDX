@@ -9,6 +9,7 @@ extends SceneTree
 ##   OJ6  shade takes it off him; (fault) in the open sun it does not go
 ##   OJ7  coming into a land its name and sky are said once; what stands over the land ahead is told, and is true
 ##   OJ8  a traveller asked on the road says what truly comes; in a storm the road stands still but for couriers and the watch
+##   OJ10 walking into a gale he is told that it holds him back, though his horse stands in the stable's lee
 ##   OJ9  in a settlement under the same storm nothing hums
 ## REALM_REGION is set here. Run: godot --headless --path game --script res://tests/we/test_we_open_sky_journey.gd
 
@@ -210,6 +211,7 @@ func _story() -> void:
 	var shied := await _until(func() -> bool: return hb._shy_t > 0.0, 40.0)
 	_gate("OJ4", bool(up.get("ok", false)) and shied and vm.is_mounted(0) and o.said.has(ValleyOpenSky.word("hum_ride")), "the horse shies at the hum and he keeps his seat", "%s %s" % [str(up), str(o.said)])
 	vm.dismount(0, true)
+	await _gale(a, o)
 	v.set_live_weather("clear")
 	await _frames(20)
 	# ---- the town under the same storm
@@ -258,6 +260,22 @@ func _run_hot(a: RigActor, o: ValleyOpenSky) -> void:
 	_gate("OJ5", hot and a.heat_wind < 0.97 and o.said.has(ValleyOpenSky.word("heat_felt")), "running at a hot noon the heat gathers, he is told, it costs him wind",
 		"heat %.0f, load %.2f, wind x%.2f at %.0f C, %s" % [float(v.session.needs.state_of(0)["heat"]), o.heat_load, a.heat_wind, float(v.session.weather_sim.ambient_temp_dc) / 10.0, str(o.said)])
 	_gate("OJ5", ValleyOpenSky.hud_word(v.session.needs.state_of(0)) != "" and ValleyOpenSky.hud_word({"heat": 0.0}) == "", "and his condition says so")
+
+
+## On foot into the storm's wind, his horse standing by.
+func _gale(a: RigActor, o: ValleyOpenSky) -> void:
+	var w := WeatherActs.wind_ms(v.session)
+	o.said.clear()
+	o._told.clear()
+	var into := -w.normalized()
+	v.player_ctrl.cam_yaw = atan2(-into.x, -into.z)
+	Input.action_press(&"move_forward")
+	var told := await _until(func() -> bool:
+		o._quiet = 0.0
+		return o.said.has(ValleyOpenSky.word("gale")), 20.0)
+	var pace := WeOpenSky.gale_pace(v, a.velocity)
+	Input.action_release(&"move_forward")
+	_gate("OJ10", told and pace < 0.88, "into the gale he is slower, and told so, with his horse standing by", "pace x%.2f in %.0f m/s, %s" % [pace, w.length(), str(o.said)])
 
 
 func _shade(a: RigActor, o: ValleyOpenSky) -> void:

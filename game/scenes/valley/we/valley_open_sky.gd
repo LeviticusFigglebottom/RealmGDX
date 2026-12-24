@@ -63,11 +63,15 @@ static func thirst_c(host: Object, air: float) -> float:
 static func gale_of(host: Object, way: Vector3) -> float:
 	if _design(host) == null:
 		return 1.0
-	var g := WeOpenSky.gale_pace(host, way)
-	var o := of(host)
+	return WeOpenSky.gale_pace(host, way)
+
+
+## What the gale leaves of HIS pace now (the sign goes by it): on his own feet or by the horse under him, not by one that
+## stands in the stable.
+static func felt(host: Object, share: float) -> void:
+	var o := of(host) if _design(host) != null else null
 	if o != null:
-		o._against = g
-	return g
+		o._against = share
 
 
 static func _design(host: Object) -> RegionDesign:
@@ -350,10 +354,13 @@ func _beside(w: ValleyWorld, me: Vector3, left: Vector3, warned: bool, at: int) 
 @warning_ignore("integer_division")
 func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: RegionDesign, open: bool) -> void:
 	var ws := s.weather_sim
+	var now := ValleyOrientation.visible_minute(lv)
+	if _against < 0.88:                              # between the houses too: it slows him there as well
+		@warning_ignore("integer_division")
+		_sign(lv, "gale", now / 360, word("gale_ride" if a.carrier is HorseBody else "gale"))
 	if WeatherActs.strength(ws) <= 0.0 or not open:
 		_show_cap(lv, {})
 		return
-	var now := ValleyOrientation.visible_minute(lv)
 	var day := now / 1440
 	var turn := now / 360
 	var hour := float(posmod(now, 1440)) / 60.0
@@ -397,8 +404,6 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 		_sign(lv, "mist", day, word("mist_evening"))
 	elif hour >= 5.0 and hour < 10.0 and noon_heat(ws) >= float((WeatherActs.rules().get("hard", {}) as Dictionary).get("heat_c", [27.0, 38.0])[0]) + 3.0:
 		_sign(lv, "heat_morning", day, word("heat_morning"))
-	if _against < 0.88:
-		_sign(lv, "gale", turn, word("gale_ride" if hb != null else "gale"))
 
 
 ## The warmth (C) the middle of this day has in this land under this sky.

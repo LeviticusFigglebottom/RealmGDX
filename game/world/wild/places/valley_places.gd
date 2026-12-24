@@ -269,6 +269,7 @@ func live_to_today(lv: Node) -> void:
 		return
 	var d := today(lv)
 	var ses := _session(lv)
+	wn.season_fixed = ses.weather_sim.season_fixed() if ses != null and ses.weather_sim != null else ""
 	wn.season_shift = ses.weather_sim.season_shift_days() if ses != null and ses.weather_sim != null else 0
 	wn.season_len = ses.weather_sim.season_days if ses != null and ses.weather_sim != null else WeatherClimateSim.DAYS_PER_SEASON
 	if st.last_day == d and st.nests.has_all(wn.ids):       # an old save has none of the country's: they begin today

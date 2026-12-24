@@ -1040,6 +1040,7 @@ static func _normalize_weights_bps(raw: Dictionary) -> Dictionary:
 
 func set_biome(new_biome_id: String, resync_weather: bool = true) -> Dictionary:
 	var meta := get_biome_meta(new_biome_id)
+	var other_land := not bool(meta["surface_precipitation_blocked"]) and land_id != "" and land_id != String(meta["id"])
 	if not bool(meta["surface_precipitation_blocked"]):
 		_enter_land(String(meta["id"]), not resync_weather)
 	biome_id = String(meta["id"])
@@ -1056,6 +1057,14 @@ func set_biome(new_biome_id: String, resync_weather: bool = true) -> Dictionary:
 			weather_state = "clear"
 			prev_weather_state = "clear"
 			weather_duration_ticks = 0
+		elif other_land:                       # set down in another land: its own weather is there, as it was seen from afar
+			@warning_ignore("integer_division")
+			var b := current_tick / 360
+			var own := _dried(land_states(biome_id, b, b)[0])
+			if own != weather_state:
+				prev_weather_state = weather_state
+				weather_state = own
+				weather_duration_ticks = 0
 		else:
 			var prof := get_biome_seasonal_profile(biome_id, season_index)
 			var weights: Dictionary = prof["state_weights_bps"]
@@ -1186,6 +1195,11 @@ func season_on_day(d: int) -> String:
 ## The days a reckoning from the first of spring on day 0 is behind this calendar.
 func season_shift_days() -> int:
 	return posmod(_season_offset, 4) * season_days if knob_seasons else 0
+
+
+## The one season a journey without seasons stays in ("": they turn). Asked beside season_shift_days().
+func season_fixed() -> String:
+	return "" if knob_seasons else SEASONS[clampi(_locked_season_index, 0, 3)].to_lower()
 
 
 ## The land under the open sky whose weather and ground this is (below ground: the one above).

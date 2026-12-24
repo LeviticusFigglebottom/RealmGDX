@@ -84,11 +84,12 @@ func words() -> Dictionary:
 
 ## The journey's calendar (WeatherClimateSim.season_shift_days): a journey begun in winter has winter's beasts on its first day.
 var season_shift := 0
+var season_fixed := ""                                   # the one season of a journey without seasons
 var season_len := WeatherClimateSim.DAYS_PER_SEASON      # its season's days (time.days_per_season)
 
 
 func season_at(day: int) -> String:
-	return season_of_day(day + season_shift, season_len)
+	return season_fixed if season_fixed != "" else season_of_day(day + season_shift, season_len)
 
 
 static func season_of_day(day: int, days_per := WeatherClimateSim.DAYS_PER_SEASON) -> String:

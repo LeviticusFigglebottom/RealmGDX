@@ -25,6 +25,7 @@ var _told_id := 0
 var _season := ""
 var _feast_day := -1
 var _dry_hour := -1                 # the hour the Chronicle was last asked for a drought
+var _dry_town := 0                  # the town it was asked of
 var _warm := {}                   # slot -> insulation
 var _warm_at := {}
 
@@ -67,6 +68,8 @@ func tick() -> void:
 		firm = under or _roofed(a)
 		var paved := firm or _paved(a.global_position)
 		a.ground_pace = 1.0 if firm else WeatherActs.pace_him(s, WeatherActs.FOOT, paved) * ValleyOpenSky.gale_of(host, a.velocity)
+		if a.carrier == null:
+			ValleyOpenSky.felt(host, 1.0 if firm else WeOpenSky.gale_pace(host, a.velocity))
 		_say(s, slot, a, firm or paved)
 	var foes := host.get(&"combat_encounters") as ValleyCombatEncounters
 	if foes != null and is_instance_valid(foes):
@@ -81,6 +84,8 @@ func tick() -> void:
 			var hb := hv as HorseBody
 			if hb != null and is_instance_valid(hb):
 				hb.ground_pace = 1.0 if under else WeatherActs.pace_him(s, WeatherActs.MOUNT, _paved(hb.global_position)) * ValleyOpenSky.gale_of(host, hb.velocity())
+				if a != null and is_instance_valid(a) and a.carrier == hb:
+					ValleyOpenSky.felt(host, 1.0 if under else WeOpenSky.gale_pace(host, hb.velocity()))
 	var ai := host.get(&"ai_director") as AiDirector
 	if ai != null and is_instance_valid(ai):
 		if ai.traffic != null and is_instance_valid(ai.traffic):
@@ -106,6 +111,7 @@ static func insulation_of(p_host: Node, slot: int) -> float:
 func on_loaded() -> void:
 	_season = ""
 	_dry_hour = -1
+	_dry_town = 0
 	told = {}
 	_told_id = 0
 
@@ -120,12 +126,23 @@ func _drought(s: ValleySession) -> void:
 	var first := _dry_hour < 0
 	_dry_hour = hour
 	var dry := drought_at(s.chronicle, s.active_settlement_id)
+	var came := _dry_town != 0 and _dry_town != s.active_settlement_id
+	_dry_town = s.active_settlement_id
 	if dry == s.weather_sim.dry_spell:
 		return
 	s.weather_sim.set_dry_spell(dry)
-	last_word = ValleyRoadTravel.word("drought_here" if dry else "drought_over")
-	if not first or dry:
+	var key := drought_word(dry, first, came)
+	if key != "":
+		last_word = ValleyRoadTravel.word(key)
 		ValleyRoadTravel.of(host)._toast(last_word)
+
+
+## What is told when the sky over him turns dry or wet again: nothing when it is he who came to another town's country,
+## for no drought began or broke (people there speak of theirs), nor when a journey opens after one is over.
+static func drought_word(dry: bool, first: bool, came: bool) -> String:
+	if came or first and not dry:
+		return ""
+	return "drought_here" if dry else "drought_over"
 
 
 static func drought_at(ch: Object, sid: int) -> bool:

@@ -159,7 +159,7 @@ static func gale_pace(from: Variant, way: Vector3) -> float:
 
 ## Whether land `bid` has a mist of its own at dawn (data/biomes weather.specials), and how often (its fog, 0..1).
 static func mist_odds(ws: WeatherClimateSim, bid: String) -> float:
-	var m := ws.get_biome_meta(bid)
+	var m: Dictionary = ws._biome_catalog[bid] if ws._biome_catalog.has(bid) else ws.get_biome_meta(bid)     # read only: asked many times a frame at dawn
 	for sp: Variant in m.get("specials", []):
 		if String(sp) in (rules("mist").get("specials", []) as Array):
 			return clampf(float(m.get("fog_bps", 0)) / 10000.0 * _f(rules("mist"), "often", 1.0), 0.0, 0.95)

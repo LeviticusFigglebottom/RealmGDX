@@ -536,6 +536,15 @@ func active_hamlet_biome() -> String:
 	return "temperate_meadow"
 
 
+## The land home's fields lie in, wherever he is now.
+func home_biome() -> String:
+	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+	if climate != "":
+		return climate
+	var b := String(valley_map.hub_hamlet().get("biome", "")).strip_edges().to_lower() if valley_map != null else ""
+	return b if b != "" else "temperate_meadow"
+
+
 ## Synchronizes authoritative WeatherClimateSim to the active hamlet biome & Chronicle tick.
 ## Preserves active manual weather override when `preserve_override == true` on surface biomes.
 func sync_weather_to_world(biome_override: String = "", tick_override: int = -1, preserve_override: bool = true, own_land := false) -> Dictionary:
@@ -562,6 +571,8 @@ func sync_weather_to_world(biome_override: String = "", tick_override: int = -1,
 		return weather_sim.get_snapshot()
 
 	if weather_sim.biome_id != target_biome:
+		if not weather_sim.surface_precipitation_blocked and weather_override_state == "" and target_tick > weather_sim.current_tick:
+			weather_sim.advance_to_tick(target_tick)     # the days of the way are over when he comes into the other land
 		weather_sim.set_biome(target_biome, true)
 	if preserve_override and weather_override_state != "":
 		weather_sim.hold_to_tick(target_tick)
@@ -2166,6 +2177,10 @@ func ensure_court_spectacle_hub(player_slot: int = 0) -> Object:
 func advance_world_days(days: int = 1) -> Dictionary:
 	var n_days := clampi(days, 1, 365)
 	var summary := {"days": n_days, "slots_ticked": 0, "bank_defaults": 0}
+	# The sky lives these days first: the clock tells of a midnight before its own weather job has run, and the fields
+	# got the days before a trip a second time and never the trip's.
+	if weather_sim != null and _current_chronicle_tick() > weather_sim.current_tick:
+		sync_weather_to_world(weather_sim.biome_id, -1, true, true)
 	var w_state := weather_sim.weather_state if weather_sim != null else "clear"
 	var w_dict := {
 		"weather": w_state,
@@ -2183,7 +2198,8 @@ func advance_world_days(days: int = 1) -> Dictionary:
 		# drank a drop, and the sky of the one midnight stood for all the days).
 		var sky: Array[Dictionary] = []
 		if weather_sim != null and weather_sim.systems_weather_enabled:
-			sky = weather_sim.field_days(active_hamlet_biome(), n_days)      # (under world.climate that is the climate's own land)
+			sky = weather_sim.field_days(home_biome(), n_days)      # (under world.climate that is the climate's own land)
+		summary["field_sky"] = sky
 		for sl: int in slot_list:
 			if livelihoods.has_slot(sl):
 				for d_i in n_days:
