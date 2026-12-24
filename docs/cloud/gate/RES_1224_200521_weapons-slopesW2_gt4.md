@@ -1,6 +1,6 @@
-# Result 1224_200521_weapons-slopesW2_gt4 (part, 20:30 UTC, 1 to come)
-- branch: claude/prod-slopes-water2; run on 34bdca2a, 3894df29, 8945d9a0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 4 pass, 2 not green; SCRIPT ERROR 0
+# Result 1224_200521_weapons-slopesW2_gt4 (part, 20:32 UTC, 1 to come)
+- branch: claude/prod-slopes-water2; run on 34bdca2a, 3894df29, 59508262, 8945d9a0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 5 pass, 2 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -10,6 +10,7 @@
 | test_home_roads_ridden | - | PASS | 83 | 2.8 | 0 | - | 34bdca2a |
 | water_on_W1_3894df29 | - | PASS | 80 | 2.7 | 0 | - | 3894df29 |
 | water_on_8945d9a0 | - | RED (exit 1) | 100 | 3.1 | 0 | - | 8945d9a0 |
+| water_on_147930b4b_plus_motion | - | PASS | 101 | 3.1 | 0 | - | 59508262 |
 
 test_water, the failing lines:
 ```
