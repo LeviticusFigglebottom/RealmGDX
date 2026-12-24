@@ -196,13 +196,13 @@ func find_ground(sx := 4.0, sz := 4.0, rim := 1.25, from_ring := 20, road_m := 9
 
 
 ## Level, free ground of `size` x `size` metres from `p`, at the height `y`.
-func level_at(p: Vector2, size: float, y: float) -> bool:
+func level_at(p: Vector2, size: float, y: float, tol := 0.3) -> bool:
 	var x := -1.0
 	while x < size + 1.0:
 		var z := -1.0
 		while z < size + 1.0:
 			var q := p + Vector2(x + 0.125, z + 0.125)
-			if absf(lv.world.terrain_y_at(q.x, q.y) - y) > 0.3 or w.land_why(slot, q) != "":
+			if absf(lv.world.terrain_y_at(q.x, q.y) - y) > tol or w.land_why(slot, q) != "":
 				return false
 			z += 0.5
 		x += 0.5
@@ -226,14 +226,15 @@ func nothing_on(o: Vector3, sx: float, sz: float, rim: float) -> bool:
 	return lv.world.get_world_3d().direct_space_state.intersect_shape(probe, 1).is_empty()
 
 
-## Room for a hearth at `c` and HOUSES round it.
-func room_for_three(c: Vector2) -> bool:
+## Room for a hearth at `c` and HOUSES round it. `tol`: how far the ground may lie off a house's middle; on a natural slope
+## it is the works' own rule (stands_level) that judges.
+func room_for_three(c: Vector2, tol := 0.3) -> bool:
 	w._keep_at = Vector2(INF, INF)
 	w._gather_keep(c)
-	if not level_at(c - Vector2(1, 1), 2.0, lv.world.terrain_y_at(c.x, c.y)):
+	if not level_at(c - Vector2(1, 1), 2.0, lv.world.terrain_y_at(c.x, c.y), tol):
 		return false
 	for o in HOUSES:
-		if not level_at(c + o, 4.0, lv.world.terrain_y_at(c.x + o.x + 2.0, c.y + o.y + 2.0)) or not stands_level(c + o):
+		if not level_at(c + o, 4.0, lv.world.terrain_y_at(c.x + o.x + 2.0, c.y + o.y + 2.0), tol) or not stands_level(c + o):
 			return false
 	return true
 
