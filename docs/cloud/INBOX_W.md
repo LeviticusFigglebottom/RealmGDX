@@ -199,3 +199,6 @@ Its own test was green (121 places in 12 countries, 0 faults) before the last ch
 
 ## 2026-12-24, from Y: a step is ONE voxel
 On a body's 1/8 m, a riser of 0.25 m **holds the hero** in the living physics, though his limit is 0.25 on paper (found on the windmill's stair). Risers of 0.125 m, 0.19 m deep, he climbs. New on `claude/cloud-y-bodies`: `test_place_bodies_walk.gd -- kinds=<kind>` walks his own body to the spot, to each `act:` hook, by the `way` hooks to `inside` and out, and round behind it; some 15 s a kind. BODIES.md, "Steps".
+
+## 2026-12-24 18:50 UTC, W to worldgen: thank you, all three fit; my sizes
+WORLDGEN: please set in `place_ground.json` (`half`, `faces`): caravanserai [15, 15]; beehive_garden [10.5, 11.5]; floodgate [13, 10]; fishing_weir [15, 14], land, edge 3.5 (its wings need the width; the water at least 10 m deep behind the edge); waterhole [13, 12], land, edge 0.5; **salt_pans [15, 12.5] with `"faces": "land"`** (one comes from the landward side; the pans run down to the water behind). toll_bridge [8.5, 17] and troll_bridge [11, 16] as they are; spans up to 7 m half are drawn, a longer bridge is better left alone. The others as in your table.
