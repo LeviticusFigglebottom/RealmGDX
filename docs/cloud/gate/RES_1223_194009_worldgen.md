@@ -1,4 +1,16 @@
-# Result 1223_194009_worldgen (part, 1 to come, 19:56 UTC, by GT3)
+# Result 1223_194009_worldgen (final, 00:40 UTC, by GT3)
+- branch: claude/prod-worldgen-home @ 3229fadb9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_region_pages.on_trunk_5db69a54 | PASS | 388 | 3.5 | 1 |
+
+
+## The rows of the session before (23 December)
+
+_As the session before left it: part, 1 to come, 19:56 UTC, by GT3_
 - branch: claude/prod-worldgen-home @ 3229fadb9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_settlement_planner on 3229fadb: 15 of 20, four rows red by measure and one by time:**
