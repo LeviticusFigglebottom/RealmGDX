@@ -158,11 +158,14 @@ func _run() -> void:
 	(hist[-1] as Dictionary)["spouse_id"] = 0
 	var keep_wed := int((vf._store().get(&"persons") as Dictionary)[npc]["spouse"])
 	(vf._store().get(&"persons") as Dictionary)[npc]["spouse"] = 0
+	var keep_back: Dictionary = vf._store().call(&"rel", pid_h, npc).duplicate()
 	vf._store().call(&"set_rel", npc, pid_h, 300, 80, 0)
+	vf._store().call(&"set_rel", pid_h, npc, 300, 80, 0)
 	_ok("KIN", "planted: the record without the spouse, and the parent could be courted", bool(vf.court_status(slot, npc)["ok"]), str(vf.court_status(slot, npc)))
 	(vf._store().get(&"persons") as Dictionary)[npc]["spouse"] = pid_h
 	_ok("KIN", "a journey saved before the record kept it: still kin", String(vf.court_status(slot, npc)["why"]) == "kin")
 	(vf._store().get(&"persons") as Dictionary)[npc]["spouse"] = keep_wed
+	vf._store().call(&"set_rel", pid_h, npc, int(keep_back.get("opinion", 0)), int(keep_back.get("familiarity", 0)), int(keep_back.get("bonds", 0)))
 	(hist[-1] as Dictionary)["spouse_id"] = keep_sp
 	vf._store().call(&"set_rel", npc, pid_h, int(keep_bonds["opinion"]), int(keep_bonds["familiarity"]), int(keep_bonds["bonds"]))
 	talk.close()
