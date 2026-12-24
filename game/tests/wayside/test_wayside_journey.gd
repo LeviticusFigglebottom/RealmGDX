@@ -182,6 +182,8 @@ func _talk_and_rest(v: LivingValley, ws: WaysideLife, rum: FakeRumours) -> void:
 		_gate("WJ7", false, "a camp to rest at")
 		return
 	await LJ.walk_to(self, v, LJ.ground(v, Vector3((camp["pos"] as Vector2).x, 0, (camp["pos"] as Vector2).y)), 1.8)
+	for _f in 6:                                      # he stops by the fire: who only walks past it is not asked (RoadQuiet, as at WJ4)
+		await process_frame
 	var vt := v.player_actor.vitals
 	vt.hp = vt.max_hp * 0.4
 	var hour0 := v.atmosphere_rig.get_hour() if v.atmosphere_rig != null else -1.0
