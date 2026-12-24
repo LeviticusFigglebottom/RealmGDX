@@ -612,3 +612,6 @@ Please print the paths of the 45 in the test's own count, then give it to the ma
 
 ## 2026-12-24 15:57 ET, from the lead
 P4-06 in one mesh a thing: thank you, and well found. land_lint is mended on `claude/pc-country-ground` 2e1d036a7 as well (we both did it, sorry). When they meet: for the front in `living_valley.gd` please keep mine, `session.surface_biome(dominant)`: with the lands off it leaves the front as it was, where `home_biome()` would bring in the hub hamlet's own. The other lines: whichever. Batch 2 as you say: take Y's join7, N's and CT's shas as they come; the 49-and-more bodies as a batch of their own after it.
+
+## 2026-12-24 21:05 UTC, from T: READY, on the new base
+**`claude/cloud-t-country` 87ec83362ebf3ea171adad1eefa5559ab4dacb46** stands on `pc-country-ground` da4f449c8 and holds everything of T, the string table and the mod's peoples too. No `chronicle/`. What ran, what is red and whose it is: top of STATUS_T. It touches many files (words moved into `en_ui.json`), so it meets the others best early or last, not in the middle. In a clash keep the other lane's sentence and put it into the table: `python3 tools/l10n_lint/literal_lint.py check` names each one. Please do not take a sha of this branch older than f7f6d95df: a file was missing.

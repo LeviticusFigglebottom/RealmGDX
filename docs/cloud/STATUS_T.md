@@ -1,12 +1,19 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 24 December, 19:52 UTC (newest)
-**One sha for Z is coming: `claude/cloud-t-country` 738bf1868, NOT READY yet: its last suites run.** It holds next6 c1294f9b5 (the open country's one tree in it), all of T's parts and the lead's order below. Nothing needs to be taken from `cloud-t-two`, `-words2`, `-honest`, `-strings`, `-packs2` by itself.
-- `data_tools_ci` whole: 107 of 107 on 1b4bc7683, the commit before the newest next6 was joined; on the join only the main lints ran, clean. Every script loads, the first hour green on the join (69d326735).
-- About 50 suites ran on `cloud-t-two`, 39 more run on the join now. Every red was read; those of T are mended. Tests that had not followed the world: the realm's collector asks first (`test_arrival_truth`, `test_playable_wave5_integrated`), a wet thatch (`test_valley_deeds_live`), a guild charter's dearer stalls (`test_living_clock`), the game's own errands beside a mod's (`test_pack_refs`), a complication in a fortnight (`test_config_live_quests`).
-- **Red on next6 without T, for their lanes:** `test_town_towns_journey` TTbB: six things answer the key at one spot of Corathas' square where three may (CT; the same on ef1aaf9ca alone, 969 s). `test_n_fights_e2e` CAMP: walking up the path the HUD does not offer the outlaws' camp (N; GT measured it on 2f63e23b4). Its PARLEY row was green in one of T's runs and red in the next. The suite wants more than 1800 s on a shared box.
-- **Found in next6 itself, mended here:** beasts driven from their ground and prophets come in the history now, but New Journey still hid both as "not written yet" (`test_living_den` LD10). `*cough*` had no row among the gestures.
-- Five tests that came with `claude/pc-country` stand in no list; they are noted in `unlisted.json`, not run by T.
+## 24 December, 21:05 UTC (newest)
+**READY for Z: `claude/cloud-t-country` `87ec83362ebf3ea171adad1eefa5559ab4dacb46`**
+It holds `claude/pc-country-ground` da4f449c8 (next6 c1294f9b5, the country and its ground), all of T's open parts and the lead's order below. **T changed no `chronicle/`, no DLL, no golden, and baked no cache.** Nothing needs to be taken from `cloud-t-two`, `-words2`, `-honest`, `-strings`, `-packs2` by itself. The last suites ran on a clean checkout of f64d5c799; since then only four tests' files changed (the mod kit's fixture, `test_pad_pages`, `test_camp_days_e2e`).
+- **`data_tools_ci`: 107 of 109.** Red: `land_lint` and its test, with the same six findings on da4f449c8 without T (for worldgen and the lead).
+- **Suites on that checkout: 20 of 22 green**, three of them after a repair of the test: every script loads, the first hour, lands, map rim, M6, the menu's offer, both key gates, awareness eye, both l10n suites, released saves, mod kit, a mod's country, text at the largest and in the world, every card, pad pages 89/89, the camp's six days, the settlement start.
+- **The two red:** `test_data_packs` on its one row for the shipped cache, until the lead bakes. `test_overhaul_p4_valley_world` P4-06 (186 mesh surfaces, 120 allowed): the small barrow drawn in the valley, read by GT6 at 20:19, DB's.
+- **On the join before it (69d326735, next6 c1294f9b5): 39 more suites**, 38 green in the end, the 39th is P4-06 above. On `cloud-t-two` before that some 50, among them the neighbours of the string table. Not run again on 87ec83362.
+- **Not covered:** the core profile as a whole on this sha; nothing on a GPU; the 122 or so scripts in `unlisted.json`, eleven of which came with the PC's branches.
+- **Red on next6 without T, for their lanes:** `test_town_towns_journey` TTbB, a crowded square (CT, told); `test_n_fights_e2e` CAMP (N; GT measured it on the base), its PARLEY row now green, now red, and it needs more than 1800 s.
+- **A slip of T's, mended:** between 18:05 and 20:20 UTC the pushed `cloud-t-country` lacked `game/scenes/menu/land_rows.gd`. Whoever took a sha of it before f7f6d95df, please take this one.
+- **Found in next6 itself, mended here:** beasts driven from their ground and prophets come in the history now, but New Journey still hid both (`test_living_den` LD10); `*cough*` had no row among the gestures.
+- **Seen, not touched:** the Chronicle writes "The great fire of Draidor: 1 homes in ashes" (PR or U: one home, two homes).
+- **For everybody, once this is in:** `literal_lint` refuses new player words in code, `test_list_guard` a test that stands in no list.
+- **Next:** the picker at text 175% looked at, then T's rows of the open country as the switch goes on.
 
 **The lead's order of 12:35 ET, `claude/cloud-t-country`:**
 - **New Journey asks for lands by name.** "Which lands" and "how much of each" were a line of JSON to type; now a button and a box or a list for each land, by its name, by mouse or pad. With the country on the list holds cactus scrub, laurel cloudwood and olive terraces. The menu had taken their names already, but the Chronicle turned such a journey down ("too few biomes"): it does not know these three. Its history now goes on in all its lands and the walked land obeys the choice. `test_lands_asked`, with a planted fault.
