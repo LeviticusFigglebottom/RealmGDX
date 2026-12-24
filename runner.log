@@ -156,3 +156,16 @@
 20:09:27 1224_200001_weapons_gt3 {'name': 'test_projectile_aim', 'verdict': 'PASS', 'rc': 0, 'sec': 5, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:09'}
 20:09:32 1224_200001_weapons_gt3 {'name': 'test_arms_worn', 'verdict': 'PASS', 'rc': 0, 'sec': 5, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:09'}
 20:09:45 1224_200001_weapons_gt3 {'name': 'test_windup_pose_face', 'verdict': 'PASS', 'rc': 0, 'sec': 21, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:09'}
+20:12:25 1224_200001_weapons_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 173, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:12'}
+20:14:56 1224_200001_weapons_gt3 {'name': 'test_shoulder_closed', 'verdict': 'PASS', 'rc': 0, 'sec': 612, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:14'}
+20:15:53 1224_200521_motion-ride_gt3 {'name': 'test_horse_ride', 'verdict': 'PASS', 'rc': 0, 'sec': 57, 'peak': 2.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:15'}
+20:17:20 1224_200521_motion-ride_gt3 {'name': 'test_saddle_fight', 'verdict': 'PASS', 'rc': 0, 'sec': 86, 'peak': 2.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:17'}
+20:17:25 1224_200001_weapons_gt3 {'name': 'test_z_first_hour', 'verdict': 'PASS', 'rc': 0, 'sec': 299, 'peak': 3.1, 'se': 0, 'leak': True, 'beside': 3, 'end': '20:17'}
+20:17:28 1224_200521_motion-ride_gt3 {'name': 'test_ride_pose', 'verdict': 'PASS', 'rc': 0, 'sec': 7, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:17'}
+20:17:31 1224_200001_weapons_gt3 {'name': 'test_shot_as_drawn', 'verdict': 'PASS', 'rc': 0, 'sec': 465, 'peak': 3.3, 'se': 0, 'leak': True, 'beside': 3, 'end': '20:17'}
+20:20:10 1224_194741_country_gt3 {'name': 'test_we_water_unit.on_next6_c1294f9b', 'verdict': 'red', 'rc': 1, 'sec': 159, 'peak': 3.4, 'se': 0, 'leak': False, 'beside': 2, 'end': '20:20'}
+20:20:24 1224_200001_weapons_gt3 {'name': 'test_throwing', 'verdict': 'PASS', 'rc': 0, 'sec': 180, 'peak': 3.2, 'se': 0, 'leak': True, 'beside': 3, 'end': '20:20'}
+20:20:33 1224_200521_motion-ride_gt3 {'name': 'test_horse_gaits', 'verdict': 'PASS', 'rc': 0, 'sec': 9, 'peak': 0.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '20:20'}
+20:23:51 1224_195612_worldgen_gt3 {'name': 'test_far_water', 'verdict': 'red', 'rc': 1, 'sec': 205, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '20:23'}
+20:24:12 1224_194741_country_gt3 {'name': 'test_we_water_unit.run2', 'verdict': 'red', 'rc': 1, 'sec': 242, 'peak': 3.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '20:24'}
+20:25:09 1224_200521_motion-ride_gt3 {'name': 'test_horse_river', 'verdict': 'PASS', 'rc': 0, 'sec': 275, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 3, 'end': '20:25'}

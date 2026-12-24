@@ -1,0 +1,1 @@
+{"req": "1224_194741_country_gt3", "name": "data_tools_music_synth_tests.with_scipy", "wt": "/home/user/w/cnext", "cmd": "exec python3 -B -m pytest -q -p no:cacheprovider tools/music_synth/tests", "guard": 2700, "mem": 1.0}

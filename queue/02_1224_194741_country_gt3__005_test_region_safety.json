@@ -1,1 +1,0 @@
-{"req": "1224_194741_country_gt3", "name": "test_region_safety", "wt": "/home/user/w/cnext", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_region_safety.gd", "guard": 2700, "mem": 4.6}
