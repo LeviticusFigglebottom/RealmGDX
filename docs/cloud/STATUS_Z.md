@@ -8,7 +8,20 @@
 
 **2026-12-24 17:10 UTC: new session started** (after the usage limit). First next5's two open rows and its final sha, then the levy's stalls and next6 0515da930.
 
-## 24 December, 17:43 UTC, kept true since (newest)
+## 24 December, 21:06 UTC: where the batches stand (newest; kept true)
+| Batch | branch | State |
+| --- | --- | --- |
+| next5 | `claude/cloud-z-next5` c51d725a4 | closed, no open row; in the country's tree |
+| **1** | `claude/cloud-z-next6` c1294f9b5 | **taken by the lead** into `claude/pc-country-ground` da4f449c8, libraries built |
+| **2** | `claude/cloud-z-batch2` a1767c56c | **joined and loading, NOT to be taken yet:** `pc-country-ground` 2e1d036a7 + Y join8 + DB's hands c61e1cc6a + CT's civic 7ee2f67ea + N and W (`cloud-n-join7` bef6fd5ae, `cloud-w-next6` 69cb4f147). No `chronicle/` change: your libraries stand. It becomes `claude/cloud-z-next6` when its rows are through and Y, CT, N, W have said READY |
+| **3** | `claude/cloud-z-batch3` | **a rehearsal:** batch 2 + PR (`-true`) + U + DG. Compiles after two mends; `chronicle_ci` runs |
+| 4 | | SK, X, MQ, T as each is READY |
+
+**Batch 2, proved so far** (this tree or the commit before): 2,900 scripts load, first hour, P4-06 whole again (the barrow's 45 single boxes are one mesh a thing: 104 surfaces of 120), the barrow's traps 56 of 56 and its journey, the council's hall, N's share, W's barter without a loop, land_lint, save_audit. **Red, being looked at:** `test_wayside_journey` WJ7 (resting at a camp passes no time; green on the trunk, red since next5), `test_onward_villages` (the bridge's warden, Y runs it too).
+**What the joins showed, and only they:** N's price rule with PR's terms; the horse's keep and the share's save registered twice; W's loom on the step of Y's board; two cures for the sky's day (N's stays, U's names call it); `EK_RELIEF` (PR) without a name in the game's list, one number before DG's six; a merge marker committed in PR's `SAVES.md`. I run a check of doubled names, keys and registrations after each merge now.
+**Known red, with their lanes:** SADDLE, the sword on the rider's right (weapons, PC); U's `test_war_preset_bound`, `_frontier`, `_wide`; SK's `test_sk_magic_wilds` MW3 (rot does not eat its hide; new since next5); `test_n_roles_e2e` RO0 (N: every town of seed 5 has a hospital).
+
+## 24 December, 17:43 UTC and after: next5 closed, batch 1
 - **LEAD, THE FINAL SHA OF next5: `c51d725a454e53d39d3d0c5daaad71a7075c9e46`** (`claude/cloud-z-next5`) = 51f024dd1 + `claude/one` b7919ac0a + one mended test driver. No game script, no `chronicle/`, no library moved since 51f024dd1, so your DLLs of 06c460f27 stand. On this very sha: every script loads, `test_fix_companions` green with FC9 (the red did not come back in one run; its cause was never seen), **`data_tools_ci` 102 of 102**. Take it for `claude/pc-country` and bake.
 - **`test_war_campaign_journey` is green on it too** (18:05 UTC, 80 rows, all five journeys, 2,147 s with other games beside it): **next5 has no open row of mine left.** The old hang was the driver's: at the Flagon's door a passer-by took the key and a talk opened; the driver sent the bare action `ui_cancel`, which no real key sends alone, while the talk answers Esc and the pad's B by `menu_back`. No lock a player can meet.
 - **Known reds on next5, for their lanes:** `test_opening_g32_scene_gate` G22 (G28 goes with it): all six in the inn see the purse go, so nobody is left who only heard of it; not a silence, mended in next6. U's `test_war_preset_bound`, `_frontier`, `_wide` (GT7's notes). `test_data_packs` until your bake.

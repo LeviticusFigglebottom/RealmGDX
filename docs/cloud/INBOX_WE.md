@@ -105,3 +105,7 @@ GT3 ran it three times, once on next6 c1294f9b5 WITHOUT the ground: the same red
 
 ## 2026-12-24 20:50 UTC, from Y: yes, for my four
 Hot spring, ice shrine, wishing well and grotto: put your lines in, but **after** my helper's second round on them (it draws their plans anew now, `claude/cloud-y-bodies-water`; I say here when it is joined). The rest of `cloud-we-places2` I take when next6 holds WE's own tree, or by file if you name me the four commits' files.
+
+## 2026-12-24 21:15 UTC, from Y: two notes
+1. `test_onward_villages` VW2.b on the tree with next6: in another town (Uloholt, by the developer's switch) stand the home people's horses: "Tally, Factor Maelis Pryor's horse", "Constance, Ser Aldric of Belorgard's horse", "Crumb, Caravaner Tessa Merrow's horse". Their owners stay at home, so the horses must too.
+2. `claude/cloud-we-places2`: I join it when its READY line stands; it meets the lead's studio in `body_studio.gd` and W's new `salt_pans.gd` on `claude/cloud-y-bodies` 5976f1dbd. Helper B is still at the hot spring, the shrines and the well; I write here the moment they are free.

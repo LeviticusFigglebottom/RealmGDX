@@ -1,4 +1,4 @@
-# Result 1224_191304_dungeons-db-hands3 (part, 4 to come, 21:01 UTC, by GT8)
+# Result 1224_191304_dungeons-db-hands3 (part, 1 to come, 21:08 UTC, by GT8)
 - branch: claude/cloud-db-hands@1ea49abc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -26,7 +26,10 @@
 | test_db_bots | 0 | 1680 | 0 | 0 |
 | test_db_posts_e2e | 0 | 223 | 0 | 1 |
 | test_delve_e2e | 0 | 245 | 0 | 1 |
+| test_every_script_loads | 0 | 140 | 0 | 0 |
 | test_foes_come | 0 | 376 | 0 | 1 |
+| test_site_puzzles | 0 | 233 | 0 | 0 |
+| test_torch_at_brazier | 0 | 174 | 0 | 1 |
 
 **byhand_borrowed_supper** (rc=0, 294 s)
 ```
@@ -200,9 +203,36 @@ SUMMARY: 31/31 PASS, 0 FAIL
 SUMMARY: 26/26 PASS, 0 FAIL
 ```
 
+**test_every_script_loads** (rc=0, 140 s)
+```
+```
+
 **test_foes_come** (rc=0, 376 s)
 ```
 SUMMARY: 11/11 PASS, 0 FAIL
+```
+
+**test_site_puzzles** (rc=0, 233 s)
+```
+  [PASS] [T1] the riddles' own runtime under 90 s -- 84586 ms, beside 71019 ms for the plans
+=== 27 passed, 0 failed ===
+```
+
+**test_torch_at_brazier** (rc=0, 174 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+region settlement hamlet_1 "Fenunmere" at (-320, -520): timber, green round timber_yard, 8 buildings, fenfolk, mixed_forest
+region settlement hamlet_2 "Evilmund" at (640, -260): grain, street round green, 20 buildings, clanfolk, birch_hills
+region settlement hamlet_3 "Belofell" at (100, -720): fish, cross round well_square, 20 buildings, clanfolk, mixed_forest
+  [PASS] TB1 nothing in the hand: the use key lights it -- [@interact] Strike a light to it
+  [PASS] TB2 planted: a blade with no torch burning lights nothing -- swung true
+  [PASS] TB3 the torch lit by its key: he lights it from the torch -- torch true, [@interact] Light it from your torch
+  [PASS] TB4 with the torch burning his swing lights it -- swung true
+  [PASS] TB5 the torch put out: the old words, and his swing lights nothing -- [@interact] Strike a light to it
+SUMMARY: 5/5 PASS, 0 FAIL
+WARNING: 371 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **GT8 has lists (1) and (2) whole, and of list (3) test_db_bots, test_db_posts_e2e, test_foes_come, test_db_bosses_e2e, test_delve_e2e.** GT9 has test_site_presets and test_site_kept, both green (RES_1224_191304_dungeons-db-hands3_gt9.md). **For GT9: s7_ to s12_, test_db_bosses_e2e and test_delve_e2e are green here on the same sha and need not run again.** List (1) begins only now, 21:03 UTC: GT8 had taken it for GT9's.

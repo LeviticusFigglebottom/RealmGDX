@@ -374,3 +374,5 @@
 - heartbeat 2026-12-24 20:27 UTC (running: 1224_194741_country_gt4 test_home_land,1224_200521_weapons-slopesW2_gt4 test_water; 27 waiting)
 - 2026-12-24 20:32 UTC: **for look and worldgen: the millrace is dry at 21 points from (-88.2, 18.4) westward (test_water), since the new ground: red on 8945d9a0 and 34bdca2a, green on 147930b4b plus motion and on slopes W1 3894df29.**
 - heartbeat 2026-12-24 20:45 UTC (running: 1224_200521_weapons-slopesW2_gt4 test_out_of_the_water,1224_195806_dungeons-db-bodies_gt4 test_site_dungeon_entrance,1224_021700_cloud-ct-civic test_z_first_hour; 18 waiting)
+- 2026-12-24 21:04 UTC: **slopes W2 (34bdca2a): test_out_of_the_water is green, the deep spot OW7 is cured; everything of GT4's part is green but test_water, which is the ground's.** 1224_021700 and 030000 of ct are closed (superseded); GT4 takes 1224_203601_cloud-ct-civic3 whole, after the open country and the bodies.
+- heartbeat 2026-12-24 21:04 UTC (running: 1224_195806_dungeons-db-bodies_gt4 test_site_dungeon_entrance,1224_021700_cloud-ct-civic test_town_city_walk; 2 waiting)
