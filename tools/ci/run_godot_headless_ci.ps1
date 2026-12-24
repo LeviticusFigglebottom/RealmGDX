@@ -492,6 +492,8 @@ $godotSuites = @(
     # rules nothing from New Journey: the terms, the roll, the drum, the march, the line, pay, a rank; deserting, making good.
     @{ Name = "test_service_rules"; Script = "res://tests/war/test_service_rules.gd" },
     @{ Name = "test_enlist_serve"; Script = "res://tests/war/test_enlist_serve.gd" },
+    # The affairs a long prologue settled are history, not quests (a 52 MB quick save that could not be read back). About 1 min.
+    @{ Name = "test_quest_old_history"; Script = "res://tests/world/test_quest_old_history.gd" },
     @{ Name = "test_enlist_field"; Script = "res://tests/war/test_enlist_field.gd" },
     @{ Name = "test_enlist_miss"; Script = "res://tests/war/test_enlist_miss.gd" },
     @{ Name = "test_enlist_fell"; Script = "res://tests/war/test_enlist_fell.gd" },
@@ -610,6 +612,7 @@ $godotSuites = @(
     # The guided first day by the clock: the kept stall, rooms from dusk, no side button in a lesson, the straw men (1 min); QA's own row for the stall.
     @{ Name = "test_first_morning"; Script = "res://tests/ui/test_first_morning.gd" },
     @{ Name = "test_q6_morning_errand"; Script = "res://tests/qa/pt6/test_q6_morning_errand.gd" },
+    @{ Name = "test_q6_lent_arms"; Script = "res://tests/qa/pt6/test_q6_lent_arms.gd" },
     # The main thread alone runs above other programs; the process and its loading workers do not (seconds, Windows only).
     @{ Name = "test_main_thread_priority"; Script = "res://tests/prod_perf/test_main_thread_priority.gd" },
     # Cloud Z, LOOK_1: the card a journey opens with names its hour in every preset; window panes burn from dusk only (seconds).
