@@ -121,6 +121,7 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 		_:
 			last_result = {"ok": false, "error": "locked"}
 			_say(lv, ValleyHomes.word(door if door in ["held", "will_other"] else "locked", {"holder": h.holder_name(bid)}))
+			WorldSound.tell(lv, "door:locked", Vector3.INF)   # cloud AU
 	return true
 
 
@@ -241,6 +242,9 @@ func open_home(lv: Node, bid: int) -> Dictionary:
 		choices.append({"id": "home_let", "text": ValleyHomes.word("let", {"rent": h.rent_of(slot, bid)}), "enabled": true,
 			"hint": ValleyHomes.word("let_hint") if sets >= ValleyHomes.num("lodger.min_sets", 1) else ValleyHomes.word("let_needs_furnish")})
 	else:
+		if h.may_ask_ahead(slot, bid):      # cloud SK act: stewardship.act_ahead
+			choices.append({"id": "home_ahead", "text": SkActs.words(h.session, "act.stewardship.ahead", {"n": h.rent_ahead_of(slot, bid, ValleyHomes.AHEAD_WEEKS)}),
+				"enabled": true, "hint": SkActs.words(h.session, "act.stewardship.ahead.hint", {"weeks": ValleyHomes.AHEAD_WEEKS})})
 		choices.append({"id": "home_evict", "text": ValleyHomes.word("evict", {"lodger": lodger}), "enabled": true, "hint": ""})
 	if owed > 0:
 		choices.append({"id": "home_pay", "text": ValleyHomes.word("pay_arrears", {"owed": owed}), "enabled": true, "hint": ""})
@@ -404,6 +408,9 @@ func _on_choice(id: String) -> void:
 			open_home(lv, bid)
 		"home_let":
 			r = h.let_room(slot, bid)
+			open_home(lv, bid)
+		"home_ahead":
+			r = h.ask_ahead(slot, bid)
 			open_home(lv, bid)
 		"home_evict":
 			r = h.evict(slot, bid)

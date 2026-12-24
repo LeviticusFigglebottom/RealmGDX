@@ -16,10 +16,10 @@ Client preferences and host save-policy settings are intentionally separated fro
 
 | Scope | `per_player` | Count | Storage | Owner & Multiplayer Rule |
 |---|---|---|---|---|
-| `per_player` | `true` | 38 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
+| `per_player` | `true` | 40 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
 | `host` | `false` | 6 | `user://host_prefs.cfg` | Session-host policy (`docs/SAVES.md` §3 & §6 Q8). Single-player is its own host; in multiplayer only the host reads and applies it. |
 
-**Totals:** 44 preferences across 7 groups (38 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
+**Totals:** 46 preferences across 8 groups (40 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
 
 ---
 
@@ -103,6 +103,7 @@ Per-player melee input style and gore presentation level, matching game/scenes/i
 | `gameplay.always_on_guard` | `bool` | `true` / `false` | `false` | `per_player` | `true` | - | Keep the hero's weapon raised on guard at all times. Off: he carries it relaxed (polearms upright, blades low) unless a fight is near (CombatReadiness). Presentation only; attack timing and reach never change. |
 | `gameplay.guard_linger_s` | `float` | `0.0`..`30.0` (s) | `6.0` | `per_player` | `true` | step `1.0` | Seconds the hero stays on guard after the last sign of a fight (an attack, block, dodge, aim, cast, lock-on, a hit, or a foe aware of him within 12 m). Presentation only. |
 | `gameplay.gore` | `enum` | `off` \| `low` \| `full` | `"low"` | `per_player` | `true` | legacy `content.gore` | Per-player gore presentation level (off = bloodless/empty cages; low = dried stains and bones; full = fresh blood and gibs; never on children). Exact match to game/scenes/inn/player_prefs.gd (GORE, default low, legacy key content.gore). Purely presentation; never affects sim hash. |
+| `gameplay.quest_marks` | `bool` | `true` / `false` | `true` | `per_player` | `true` | - | Show where the tracked quest leads: its banner on the compass and over the goal itself when near, and the player's own map pin. Off: the goal line's words only. Presentation only. |
 | `gameplay.aim_assist` | `float` | `0.0`..`1.0` (scale) | `1.0` | `per_player` | `true` | step `0.05` | Scales the ranged soft-lock cone (0.0 = off, 1.0 = the full 2.5 degrees). The camera never turns; only the solved aim point moves (COMBAT_CONTROLS_AUDIT_SPEC 5.3, 7.3). |
 
 ### Host Save Policy (`save`)
@@ -117,6 +118,14 @@ Host-owned autosave slot rotation, cadence, debounce, and trigger toggles (docs/
 | `save.autosave_on_travel` | `bool` | `true` / `false` | `true` | `host` | `false` | - | Trigger a host autosave on arrival after fast-travel or ferry compression finishes (docs/SAVES.md §3). Host-only policy; ironman (combat.permadeath) always saves on every trigger. |
 | `save.autosave_on_sleep` | `bool` | `true` / `false` | `true` | `host` | `false` | - | Trigger a host autosave on waking after sleep compression ends (docs/SAVES.md §3). Host-only policy. |
 | `save.autosave_on_dungeon_entry` | `bool` | `true` / `false` | `true` | `host` | `false` | - | Trigger a host autosave at a dungeon entrance on the last tick outside (docs/SAVES.md §3). Host-only policy. |
+
+### Play Log (`records`)
+
+Opt-in local records for playtests (GAPS G-40). Off by default; written beside the journey's saves and never sent anywhere.
+
+| Key | Type | Range / Values | Default | Scope | `per_player` | Details | Description |
+|---|---|---|---|---|---|---|---|
+| `records.play_log` | `bool` | `true` / `false` | `false` | `per_player` | `true` | - | Keep a play log for this player: real time played, defeats, the purse over time and how soon the world answered a deed, one file per sitting beside the journey's saves (GAPS G-40, ValleyPlayLog). Off writes nothing. Local only; never enters a save or the world hash. |
 
 ---
 

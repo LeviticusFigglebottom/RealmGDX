@@ -9,6 +9,21 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const DRY := -1000.0
 const L := 128                         # lattice cells per tile side
 const G := WaterSurface.G              # the ring of neighbours the mesh reads
+const RISE_M := WaterSurface.RISE_M    # a flood stands this far over the river as drawn; the banks are 0.55 m and more over it
+const RISES_IN := 12.0                 # from the river's edge out: where the river has a level at all (RegionDesign.water_at)
+const EVEN_M := 60.0                   # over so far outside Belorgard the rise and the pull come in: its own river keeps its level
+
+
+## The share of the river's rise and quickening the water at (x, z) takes, 0..1: all of it in the open country's river, none
+## in a lake, a pool or a mire, and none in Belorgard. The one answer for the drawn water (COLOR.b) and for whoever stands in it.
+static func share(x: float, z: float, d: RegionDesign) -> float:
+	var out := maxf(absf(x), absf(z)) - RegionDesign.HALF_B
+	if out <= 0.0:
+		return 0.0
+	var o := PackedFloat64Array()
+	o.resize(RegionDesign.O_N)
+	d._river(x, z, o)
+	return smoothstep(0.0, EVEN_M, out) if o[RegionDesign.O_EDGE] < RISES_IN else 0.0
 
 
 ## Water top (m) of lattice cell (li, lj) of the page (terrain cells 2li..2li+1), or DRY.
@@ -23,6 +38,23 @@ static func top(f: RegionPageField, li: int, lj: int) -> float:
 		for di in 2:
 			lo = mini(lo, f.cell_h(li * 2 + di, lj * 2 + dj))
 	return w if float(lo) * 0.25 < w - 0.1 else DRY
+
+
+## The level of a lattice cell that is dry as drawn and that a flood covers, or DRY.
+static func brim(f: RegionPageField, li: int, lj: int, d: RegionDesign) -> float:
+	var x := (float(li) + 0.5) * 0.5 + f.x0
+	var z := (float(lj) + 0.5) * 0.5 + f.z0
+	var w := f.water_at(x, z)
+	if w < -999.0:
+		return DRY
+	var lo := 1 << 30
+	for dj in 2:
+		for di in 2:
+			lo = mini(lo, f.cell_h(li * 2 + di, lj * 2 + dj))
+	var y := float(lo) * 0.25
+	if y < w - 0.1 or y >= w + RISE_M:
+		return DRY
+	return w if y < w + RISE_M * share(x, z, d) else DRY
 
 
 ## Mesh arrays of the water over tile `t`, or [] when the tile is dry.
@@ -53,7 +85,15 @@ static func tile(f: RegionPageField, t: int, flow: WaterFlow = null) -> Array:
 				any = true
 	if not any:
 		return []
-	return WaterSurface.mesh(f, tops, ti * L, tj * L, L, L, flow)
+	var d: RegionDesign = f.landscape as RegionDesign
+	if not is_instance_valid(d):
+		return WaterSurface.mesh(f, tops, ti * L, tj * L, L, L, flow)
+	var up := PackedFloat32Array()
+	up.resize(side * side)
+	for j in side:
+		for i in side:
+			up[j * side + i] = brim(f, ti * L + i - G, tj * L + j - G, d) if tops[j * side + i] < -999.0 else DRY
+	return WaterSurface.mesh(f, tops, ti * L, tj * L, L, L, flow, Callable(), Callable(), Callable(), Callable(), Callable(), Callable(), share.bind(d), up)
 
 
 ## The region's water in Belorgard's own upper channel (RegionDesign.bel_reach: from its border down to where its

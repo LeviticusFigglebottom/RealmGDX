@@ -51,6 +51,7 @@ var _chron: Dictionary = {}          # road id -> [chronicle party records]
 var _pauses: Array = []              # rain spells [[t0, t1]] seen this run (valley minutes)
 var _rain_open := -1.0
 var _rain_now := false
+var _hard_now := false               # cloud WE: weather nobody walks in who need not (WeatherActs.shelter)
 var _halts: Dictionary = {}          # sid -> minutes stopped; sid + ":now" -> true while stopped
 var _fled_enc: Dictionary = {}       # encounter id -> true (one flight per encounter)
 var _card: InteractionCardPresenter = null
@@ -204,11 +205,11 @@ func ctx_for(lv: Node, r: Dictionary) -> Dictionary:
 			fled[sid] = fl[sid]
 	var pauses := _pauses.duplicate()
 	if _rain_open >= 0.0:
-		pauses.append([_rain_open, INF])
+		pauses.append([_rain_open, INF, _hard_now])
 	var clk := _clock(lv)
 	return {"seed": _seed(s), "T": T, "knob": knob_of(s), "facts": _facts, "market_every": clk.market_day_every if clk != null else 7,
 		"market_offset": clk.market_day_offset if clk != null else 6, "danger": log.danger_reports(slot, String(r["id"])),
-		"pauses": pauses, "rain_now": _rain_now, "halts": _halts, "fled": fled, "chronicle": _chron.get(String(r["id"]), [])}
+		"pauses": pauses, "rain_now": _rain_now, "hard_now": _hard_now, "halts": _halts, "fled": fled, "chronicle": _chron.get(String(r["id"]), [])}
 
 
 func roads(lv: Node) -> Dictionary:
@@ -233,12 +234,21 @@ func set_facts(f: Dictionary, hold_s := 3600.0) -> void:
 	_facts_t = _real_t + hold_s - FACTS_S
 
 
-## Rain starts or stops at valley minute `t` (the weather read does this; tests may too).
+## Cloud WE: what the weather asks of whoever is on the road (WeatherActs.shelter: &"", &"wet", &"hard") from valley
+## minute `t`. In the wet those kinds that shelter stand at the verge; in hard weather all but the watch and the couriers.
+func set_sky(asks: StringName, t: float) -> void:
+	if (asks == &"hard") != _hard_now:
+		set_rain(false, t)                 # a spell of its own: who waited in it is not who waits in the other
+	_hard_now = asks == &"hard"
+	set_rain(asks != &"", t)
+
+
+## Rain starts or stops at valley minute `t` (set_sky does this; tests may too).
 func set_rain(on: bool, t: float) -> void:
 	if on and _rain_open < 0.0:
 		_rain_open = t
 	elif not on and _rain_open >= 0.0:
-		_pauses.append([_rain_open, t])
+		_pauses.append([_rain_open, t, _hard_now])
 		if _pauses.size() > 8:
 			_pauses = _pauses.slice(_pauses.size() - 8)
 		_rain_open = -1.0
@@ -253,7 +263,7 @@ func _read_world(lv: Node, pos: Vector3, T: float) -> void:
 	var read := WildWorldRead.read(s, slot, {"on_road": true, "klass": "arterial"}, {"hour": hour_of(lv), "now_min": T}, {}, WildEncounterDirector.doc())
 	_facts = (read.get("facts", {}) as Dictionary).duplicate()
 	_world_names = ((read.get("ctx", {}) as Dictionary).get("names", {}) as Dictionary).duplicate()
-	set_rain(float(_facts.get("storm", 0.0)) > 0.0, T)
+	set_sky(WeatherActs.shelter(s), T)
 	_read_chronicle(lv, T)
 
 
@@ -329,13 +339,15 @@ func _dangers(lv: Node, pos: Vector3, T: float) -> void:
 		var e: Dictionary = wild.call(&"live_of", slot)
 		if not e.is_empty() and String(e.get("kind", "")) in (td.get("flee_from", []) as Array) and String(e.get("state", "")) in ["waiting", "fighting"]:
 			src.append([e["pos"], String(e["kind"]), "wild:%d" % int(e.get("id", 0))])
-	var radius := float(td.get("flee_radius_m", 70.0))
+	var we := WeWeatherLife.on(lv)
+	var sight := we.eyes() if we != null else 1.0        # cloud WE: fog, rain and the dark: they see him, and the danger, later
+	var radius := float(td.get("flee_radius_m", 70.0)) * sight
 	for p: Dictionary in _near:
 		if String(p.get("state", "")) == "flee":
 			continue
 		var pp: Vector3 = p["pos"]
 		var mem := log.memory_of(slot, String(p["sid"]))
-		if bool(mem.get("harmed", false)) and Vector2(pp.x - pos.x, pp.z - pos.z).length() < SHY_M:
+		if bool(mem.get("harmed", false)) and Vector2(pp.x - pos.x, pp.z - pos.z).length() < SHY_M * sight:
 			flee(lv, p, T, "player", "")
 			continue
 		for sv: Array in src:
@@ -528,9 +540,15 @@ func _region_roads(lv: Node, w: Object, out: Dictionary, home: String) -> void:
 	var places: Dictionary = {}                      # node id -> the name of the settlement standing there
 	var passes: Dictionary = {}                      # node id -> the words for a pass out of the country or a wild site
 	for st: Dictionary in (dz.plan.get("sites", []) as Array):
-		var sn := SettlementEntrances.site_name(st).to_lower()
-		if sn != "" and String(st.get("node", "")) != "":
-			passes[String(st["node"])] = "the " + sn
+		if String(st.get("node", "")) == "":
+			continue
+		var slot := 0                             # a site with a dungeon goes by the dungeon's name, as its mouth and the map say it
+		for en: Dictionary in dz.entrances:
+			if String(en.get("plan_site", "")) == String(st.get("id", "-")):
+				slot = int(en.get("slot", 0))
+		var sn := SettlementEntrances.said_name(lv, slot, SettlementEntrances.site_name(st).to_lower())
+		if sn != "":
+			passes[String(st["node"])] = sn
 	var hamlet_names: Dictionary = {}
 	for rec: Dictionary in dz.settlement_recs:
 		hamlet_names[String(rec.get("hamlet_id", ""))] = String(rec.get("name", ""))
@@ -697,16 +715,19 @@ func _present_talk(lv: Node, body: String) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var harmed := bool(RoadLifeLog.of(s).memory_of(slot, String(p["sid"])).get("harmed", false))
 	var choices: Array = []
-	for id: String in ["greet", "news", "way", "trade", "help", "threaten", "leave"]:
+	for id: String in ["greet", "news", "way", "sky", "trade", "help", "threaten", "leave"]:
 		if id == "trade" and not bool(p.get("trades", false)):
 			continue
-		if harmed and id in ["news", "trade", "help"]:
+		if harmed and id in ["news", "sky", "trade", "help"]:
+			continue
+		if id == "sky" and (WeWeatherLife.on(lv) == null or WeatherActs.sim_of(lv) == null):
 			continue
 		var c: Dictionary = ch.get(id, {}) as Dictionary
 		var ok := true
 		if id == "help" and money_of(s, slot) < int(RoadLifeMix.doc().get("help_cost", 3)):
 			ok = false
-		choices.append({"id": id, "text": fill(String(c.get("label", id)), v), "enabled": ok, "hint": fill(String(c.get("hint", "")), v)})
+		choices.append({"id": id, "text": fill(String(c.get("label", id)), v), "enabled": ok, "hint": fill(String(c.get("hint", "")), v),
+			"harm": id == "threaten"})
 	var sw: Dictionary = td.get("state_words", {}) as Dictionary
 	var facts: Array = [
 		{"k": String(td.get("fact_from", "")), "v": String(p.get("from", ""))},
@@ -812,6 +833,10 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 			out["text"] = _news(lv, p, v)
 		"way":
 			out["text"] = fill(String(td.get("reply_way", "")), v)
+		"sky":                                               # cloud WE: what truly comes, and over the land ahead
+			if harmed:
+				return {"ok": false, "error": "they will not talk to you"}
+			out["text"] = "\"%s\"" % ValleyOpenSky.traveller_says(lv, absi(int(p.get("id", 0))))
 		"trade":
 			if not bool(p.get("trades", false)) or harmed:
 				return {"ok": false, "error": "nothing to trade"}
@@ -913,9 +938,11 @@ func _greet_line(p: Dictionary) -> String:
 	var key := "greet"
 	match String(p.get("state", "")):
 		"camp": key = "greet_night"
-		"shelter": key = "greet_rain"
+		"shelter": key = "greet_hard" if _hard_now else "greet_rain"
 	if key == "greet" and float(_facts.get("war", 0.0)) > 0.0:
 		key = "greet_war"
+	elif key == "greet" and float(_facts.get("night", 0.0)) > 0.0:
+		key = "greet_dark"                       # nobody says good morning at eight in the evening (cloud PR)
 	var lines: Array = td.get(key, td.get("greet", [])) as Array
 	if lines.is_empty():
 		return ""

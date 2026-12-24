@@ -25,6 +25,9 @@ var end_day := -1
 var sick: Dictionary = {}          # resident key -> the day that resident is well again
 var recovered: Array[String] = []
 var caught_by: Dictionary = {}     # str(slot) -> times a player caught it from a resident
+## Cloud WE: those sick today of the Chronicle's plague (key -> the day they are well; ValleySickness, not saved here).
+## The healer, her prices and the risk of catching it go by them as by the fever's own; the fever waits till it is over.
+var going_round: Dictionary = {}
 
 
 ## Plans the outbreak for a journey that began on `journey_day` (idempotent: a planned one keeps its day).
@@ -36,14 +39,24 @@ func plan(world_seed: int, journey_day: int) -> void:
 
 
 func is_active() -> bool:
-	return phase == "active"
+	return phase == "active" or not going_round.is_empty()
 
 
 func is_sick(key: String) -> bool:
-	return phase == "active" and sick.has(key)
+	return phase == "active" and sick.has(key) or going_round.has(key)
 
 
+## Everybody sick now, of the fever or the plague.
 func sick_keys() -> Array[String]:
+	var out := _fevered()
+	for k: Variant in going_round.keys():
+		if not (String(k) in out):
+			out.append(String(k))
+	out.sort()
+	return out
+
+
+func _fevered() -> Array[String]:
 	var out: Array[String] = []
 	for k: Variant in sick.keys():
 		out.append(String(k))
@@ -55,6 +68,8 @@ func sick_keys() -> Array[String]:
 ## Returns the events of this move, in order: "started", "recovered:<key>", "ended".
 func advance(day: int, keys: Array, world_seed: int) -> Array[String]:
 	var ev: Array[String] = []
+	if phase == "waiting" and not going_round.is_empty():
+		start_day = maxi(start_day, day + 1)
 	if phase == "waiting" and day >= start_day:
 		phase = "active"
 		var pool: Array[String] = []
@@ -68,7 +83,7 @@ func advance(day: int, keys: Array, world_seed: int) -> Array[String]:
 			pool.remove_at(pick)
 		ev.append("started")
 	if phase == "active":
-		for k: String in sick_keys():
+		for k: String in _fevered():
 			if day >= int(sick[k]) or day >= start_day + MAX_DAYS:
 				sick.erase(k)
 				recovered.append(k)
@@ -82,7 +97,7 @@ func advance(day: int, keys: Array, world_seed: int) -> Array[String]:
 
 func to_dict() -> Dictionary:
 	var s := {}
-	for k: String in sick_keys():
+	for k: String in _fevered():
 		s[k] = int(sick[k])
 	return {"schema_version": SCHEMA_VERSION, "phase": phase, "start_day": start_day, "end_day": end_day,
 		"sick": s, "recovered": recovered.duplicate(), "caught_by": caught_by.duplicate(true)}

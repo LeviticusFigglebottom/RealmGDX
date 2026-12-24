@@ -96,7 +96,7 @@ func _ready() -> void:
 
 	var vs := _viewport_size()
 	var vh := int(round(vs.y))
-	_fs = SkinLib.body_font_size(vh, 1.0)
+	_fs = SkinLib.body_font_size(vh, Metrics.hud_text_scale(text_scale))
 	active_skin_id = SkinLib.resolve_skin_id("hud", {})
 	active_spec = SkinLib.get_skin_spec(active_skin_id)
 	active_theme = SkinLib.build_theme(active_skin_id, 1.0, vh)
@@ -202,6 +202,12 @@ func _ready() -> void:
 		_log.add_theme_font_override(&"bold_font", semi)
 	_captions.add_child(_log)
 
+	# 6b. The awareness eye: who sees him while he sneaks or takes (the valley's own)
+	_aware = AwarenessEye.new()
+	_root.add_child(_aware)
+	_aware.apply(Metrics.hud_text_scale(text_scale), ink, Art.accent("hud_iron"))
+	Layout.tag(_aware, Layout.AWARENESS)
+
 	# 7. Controls help (F1): the inn's keys as a key-cap list, in its own region
 	_help = HelpT.new()
 	_root.add_child(_help)
@@ -287,10 +293,10 @@ func set_arrival_horizon(prompt_data: Dictionary) -> void:
 	if _horizon_panel == null:
 		return
 	var show_h := bool(_horizon_data.get("visible", false)) and String(_horizon_data.get("text", "")).strip_edges() != ""
-	_horizon_eyebrow.text = _sentence_case(String(_horizon_data.get("eyebrow", "Dusk at the Sunken Flagon")))
+	_horizon_eyebrow.text = _sentence_case(String(_horizon_data.get("eyebrow", "")))
 	_horizon_title.text = String(_horizon_data.get("title", ""))
 	_horizon_body.text = String(_horizon_data.get("text", ""))
-	var sig := String(_horizon_data.get("eyebrow", "")) + "|" + _horizon_title.text
+	var sig := String(_horizon_data.get("pillar_id", _horizon_title.text))      # another hour or a fuller room opens no card again
 	if show_h and sig != _horizon_sig:
 		_horizon_sig = sig
 		_horizon_left_s = OnboardingOverlay.reading_seconds(_horizon_title.text + " " + _horizon_body.text)
@@ -414,7 +420,7 @@ func _layout() -> void:
 		return
 	var vs := _viewport_size()
 	var vh := int(round(vs.y))
-	_fs = SkinLib.body_font_size(vh, 1.0)
+	_fs = SkinLib.body_font_size(vh, Metrics.hud_text_scale(text_scale))
 
 	bars_top = _plates.layout(vs) - 10.0
 	_layout_spell()
@@ -701,6 +707,12 @@ func _render_log() -> void:
 	_place_log()
 
 
+## Whether the prompt keeps quiet about `it` (a hero who has only just come in is offered nobody yet): the key asks
+## this too, so it does nothing while there are no words.
+func offers_nothing(it: Dictionary) -> bool:
+	return not _stepped and String(it.get("kind", "")) == "npc"
+
+
 func update_from(a: RigActor, delta: float) -> void:
 	if delta > 0.0:
 		_time += delta
@@ -765,7 +777,7 @@ func update_from(a: RigActor, delta: float) -> void:
 			pairs = [[&"interact", "Step back out into %s" % (nm if nm != "" else "the night")]]
 	if not _stepped:                     # the room first: nobody's purse is offered to a hero who has only just come in
 		_stepped = a.global_position.distance_to(b.spawn_at) > 0.4 or _time > STILL_S
-		if String(it.get("kind", "")) == "npc":
+		if offers_nothing(it):
 			pairs = []
 	if a.is_down():
 		pairs = [[&"", "You are down."]]
@@ -783,6 +795,47 @@ func update_from(a: RigActor, delta: float) -> void:
 		_set_prompt(pairs)
 		_cross.visible = not a.is_down()
 	_sync_cards()
+	_sync_awareness(a, it, sup or _in_talk or _cards_blocked(), delta)
+
+
+## The awareness eye at the inn: the room's own witnesses (InnBubble.observers, its sight lines) for the thing in reach.
+var _aware: AwarenessEye
+var _aware_t := 0.0
+var _aware_deeds := -1
+var _aware_deed: Dictionary = {}
+var _aware_deed_t := 0.0
+
+func _sync_awareness(a: RigActor, it: Dictionary, blocked: bool, delta: float) -> void:
+	_aware_deed_t = maxf(0.0, _aware_deed_t - delta)
+	_aware_t -= delta
+	if _aware_t <= 0.0:
+		_aware_t = 0.2
+		var b: Variant = scene.bubble
+		var n := (b.deed_log as Array).size()
+		if n > _aware_deeds and _aware_deeds >= 0:
+			var d: Dictionary = b.deed_log[n - 1]
+			if int(d.agent) == a.actor_id and DeedJudge.is_crime(StringName(String(d.kind_name))):
+				_aware_deed = Awareness.deed_reading(b.store, d.witnesses, true)
+				_aware_deed_t = 6.0
+		_aware_deeds = n
+		var row := {}
+		var kind := String(it.get("kind", ""))
+		if a.is_down():
+			row = {}
+		elif _aware_deed_t > 0.0:
+			row = _aware_deed
+		elif a.crouched or kind == "strongbox":
+			var victim := int(it.get("id", 0)) if kind == "npc" else int(b.props.takings.owner) if kind == "strongbox" else 0
+			var at := a.global_position       # the act's own place (InnBubble._take_item)
+			if kind == "npc" and b.npcs.has(victim):
+				at = (b.npcs[victim] as Node3D).global_position + Vector3(0.0, 0.8, 0.0)
+			elif kind == "strongbox":
+				at = b.props.takings.pos
+			row = Awareness.people_reading(b.store, Awareness.people(b.store, a.actor_id, victim, at, b.observers(), b._los), true)
+		if _aware.show_row(row):
+			_aware.reset_size()
+			Layout.place(_aware, Layout.AWARENESS, _viewport_size(), Vector2(0.5, 0.5))
+	_aware.visible = _aware.on and not blocked
 
 
 func _set_spell(idx: int, stance: String, weapon := "") -> void:

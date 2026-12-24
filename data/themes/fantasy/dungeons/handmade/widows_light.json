@@ -118,7 +118,8 @@
     {"a": "quay", "b": "basin", "loop": true, "side_a": "n", "side_b": "s", "at_a": 40, "at_b": 60, "w": 40},
     {"a": "basin", "b": "net_hole", "w": 36, "h": 40, "secret": {"id": "sec0", "room": "net_hole", "tell": "scratches"}},
     {"a": "quay", "b": "rope_stair", "kind": "flooded", "w": 52, "lock": {"id": "lock0", "kind": "valve", "key": "quay"}},
-    {"a": "rig_foot", "b": "wreck", "kind": "door", "w": 52}
+    {"a": "rig_foot", "b": "wreck", "kind": "door", "w": 52},
+    {"a": "sea_door", "b": "basin", "loop": true, "side_a": "n", "side_b": "n", "at_b": -90, "via": [[90, 150], [300, 150]], "w": 40}
    ],
    "views": [
     {"kind": "window", "from": "sea_door", "to": "basin", "lo": [146, 26, 280], "hi": [252, 84, 320]},
@@ -209,6 +210,7 @@
   {"from": "wreck", "to": "sea_door", "kind": "rope", "way_out": true}
  ],
  "mission": {
+  "own": {"id": "nine_oilskins", "room": "basin", "at": "any", "piece": "cove_net_rack", "do": "Pour nine cups", "line": "Nine hooks by the water, and nine oilskins, still dripping. The crew of the Annet hang up their coats here every night.", "after": "They drink. One of them tells you how she fights, and which knee the sea took from her.", "does": {"teaches": true, "mends": 20}},
   "boss": "wreck",
   "rewards": [
    {"room": "wreck", "kind": "relic", "tier": 3},
@@ -247,8 +249,7 @@
    ]
   },
   {
-   "id": "signal",
-   "room": "beacon",
+   "id": "signal", "hands": {"prompts": {"lever.up": "Shut the {n} shutter", "lever.down": "Open the {n} shutter", "handle": "Swing the light to the sea"}, "told": {"needle": "The lamp blinks out to sea. {n} of its {of} shutters say what they should."}}, "room": "beacon",
    "family": "lever_bank",
    "params": {"n": 4, "target": [1, 0, 1, 1]},
    "start": [0, 0, 0, 0, 0],

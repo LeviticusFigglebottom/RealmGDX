@@ -137,6 +137,10 @@ func _stand(v: LivingValley, p: Vector3, look_at: Vector3) -> void:
 	var yaw := atan2(look_at.x - p.x, look_at.z - p.z)
 	v.player_actor.rotation.y = yaw
 	v.player_actor.face_yaw = yaw
+	for _i in 1800:                                  # the country holds him until the ground there is live: no key acts till then
+		if not v.world.is_held(v.player_actor):
+			break
+		await _frames(1)
 	await _frames(2)
 
 
@@ -219,12 +223,34 @@ func _wayfarer_use(v: LivingValley) -> Dictionary:
 
 
 ## Walks up to the wayfarers' waystone, presses the interact key, picks the trip to hamlet `idx` on its card.
+## The realm's collector may cross the square and put his question first (laws, "stop and ask"): paid, as a man in a hurry
+## does, and the stone's card is asked for again.
+func _answer_the_official(v: LivingValley, rec: Dictionary) -> void:
+	for _i in 3:
+		var ids := _card_ids(v)
+		if not ("refuse" in ids and "pay" in ids):
+			return
+		_click(v, "pay")
+		await _frames(4)
+		var view := v.get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+		if view != null and view._card != null and view._card.is_open():      # his receipt
+			view._card.dismiss()
+		await _frames(6)
+		await _stand(v, rec["use"], rec["pos"])
+		await _press_action(&"interact")
+
+
 func _trip_via_waystone(v: LivingValley, idx: int) -> Dictionary:
 	var rec := _wayfarer_use(v)
 	if rec.is_empty():
 		return {"ok": false, "error": "no wayfarers' stone"}
 	await _stand(v, rec["use"], rec["pos"])
+	for _i in 3600:                                  # off the ferry the ground may still be coming: nobody can press a key before he stands
+		if not v.world.is_held(v.player_actor):
+			break
+		await _frames(1)
 	await _press_action(&"interact")
+	await _answer_the_official(v, rec)
 	var ids := _card_ids(v)
 	var rt := ValleyRoadTravel.find(v)
 	var before := rt.last_trip.duplicate(true)
@@ -339,6 +365,7 @@ func _the_roads() -> void:
 	var rec := _wayfarer_use(v)
 	await _stand(v, rec["use"], rec["pos"])
 	await _press_action(&"interact")
+	await _answer_the_official(v, rec)
 	var ids := _card_ids(v)
 	var txt := _card_text(v)
 	_gate("T1", ids.has("trip_%d" % town_idx) and txt.contains(s.settlement_name(town_sid)) and txt.contains("km"),
@@ -460,6 +487,7 @@ func _the_roads() -> void:
 		await _frames(2)
 		# Into the evening: road trips run the hours on until the ferryman has tied up.
 		var legs6 := 0
+		s.set_weather_mode("clear")                  # of the hour, not of the weather: a storm ties the boat up as well, and says so
 		while (bool(rt.ferry_status(slot).get("open", true)) or s.active_settlement_id != home_sid) and legs6 < 10:
 			var tgt6 := home_idx if s.active_settlement_id != home_sid else town_idx
 			await _trip_via_waystone(v, tgt6)
@@ -505,6 +533,7 @@ func _the_bank() -> void:
 	var rec := _wayfarer_use(v)
 	await _stand(v, rec["use"], rec["pos"])
 	await _press_action(&"interact")
+	await _answer_the_official(v, rec)
 	var ids := _card_ids(v)
 	_gate("T7", not ids.is_empty() and not ids.any(func(i: String) -> bool: return i.begins_with("trip_")) and _card_text(v).contains(ValleyRoadTravel.word("roads_shut")),
 		"the waystone offers no trip and says the roads are shut", "%s | %s" % [str(ids), _card_text(v).replace("\n", " | ").left(200)])

@@ -1,5 +1,5 @@
 {
- "id": "smith",
+ "id": "smith", "look_role": "smith",
  "doc": "The forge at the heart of every working place: nails, hinges, shoes for horses, blades put back to an edge. Opens at first light, when the fire has been coaxed back. Buys iron, charcoal wood and broken tools.",
  "types": ["smithy", "smithy_house", "bellows_house"],
  "frontage": true,

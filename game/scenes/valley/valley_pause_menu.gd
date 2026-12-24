@@ -23,6 +23,7 @@ var _dim: ColorRect
 var _panel: PanelContainer
 var _root_vbox: VBoxContainer
 var _main_view: VBoxContainer
+var _menu_scroll: ScrollContainer
 var _eyebrow: Label
 var _title: Label
 var _status: Label
@@ -131,7 +132,19 @@ func _build() -> void:
 	_main_view = VBoxContainer.new()
 	_main_view.name = "PauseMainView"
 	_main_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_child(_main_view)
+	# On a canvas too low for the column even at its tightest the buttons scroll; else this holds them and does nothing.
+	_menu_scroll = ScrollContainer.new()
+	_menu_scroll.name = "PauseMenuScroll"
+	_menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_menu_scroll.follow_focus = true
+	_menu_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(_menu_scroll)
+	# The buttons and the question that takes their place share the scroll: under it, the question ran off the screen.
+	var list := VBoxContainer.new()
+	list.name = "PauseMenuList"
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_menu_scroll.add_child(list)
+	list.add_child(_main_view)
 
 	_menu_buttons.clear()
 
@@ -141,7 +154,7 @@ func _build() -> void:
 	_main_view.add_child(_btn_resume)
 	_menu_buttons.append(_btn_resume)
 
-	_btn_journal_map = _make_button("Journal & Map", func() -> void:
+	_btn_journal_map = _make_button(ThemeData.word("pause.journal", "Journal & Map"), func() -> void:
 		close(false)
 		if scene != null:
 			if scene.has_method(&"action_open_realm_hub"):
@@ -160,6 +173,7 @@ func _build() -> void:
 			scene.call(&"action_open_codex"))
 	_btn_codex.name = "CodexMenuButton"
 	_main_view.add_child(_btn_codex)
+	_btn_codex.visible = ThemeTown.offers("page:codex")
 	_menu_buttons.append(_btn_codex)
 
 	# Stage 3: the Realm Ledger (every page of the realm: crafts, homestead, court, the fight, mods) from the pause menu.
@@ -169,6 +183,7 @@ func _build() -> void:
 			scene.call(&"action_toggle_realm_ledger"))
 	_btn_ledger.name = "LedgerMenuButton"
 	_main_view.add_child(_btn_ledger)
+	_btn_ledger.visible = ThemeTown.offers("page:ledger")
 	_menu_buttons.append(_btn_ledger)
 
 	_btn_almanac = _make_button("Almanac", func() -> void:
@@ -177,6 +192,7 @@ func _build() -> void:
 			scene.call(&"action_toggle_season_almanac", true))
 	_btn_almanac.name = "AlmanacMenuButton"
 	_main_view.add_child(_btn_almanac)
+	_btn_almanac.visible = ThemeTown.offers("page:almanac")
 	_menu_buttons.append(_btn_almanac)
 
 	_btn_settings = _make_button("Settings", func() -> void: _show_settings_view(not is_settings_open()))
@@ -226,7 +242,7 @@ func _build() -> void:
 	_menu_buttons.append(_btn_quit)
 
 	_leave_q = LeaveQuestion.new()
-	v.add_child(_leave_q)
+	list.add_child(_leave_q)
 	_leave_q.build(func(txt: String, node_name: String, cb: Callable, primary: bool) -> Button:
 		var b := _make_button(txt, cb)
 		b.name = node_name
@@ -346,12 +362,17 @@ func _apply_theme() -> void:
 	_panel.add_theme_stylebox_override(&"panel", arch)
 	var inner := rect.size - arch.get_minimum_size()
 	# Honour the player's text size as far as the arch allows: first tighten the spacing, then step the size down.
+	_eyebrow.visible = true
 	var want := Metrics.text_scale(text_scale)
 	var eff := want
 	var tight := false
 	while true:
 		_style_column(eff, tight)
+		var list_h := maxf(_main_view.get_combined_minimum_size().y, _leave_q.get_combined_minimum_size().y if _leave_q.visible else 0.0)
+		_menu_scroll.custom_minimum_size.y = 0.0
 		var need := _root_vbox.get_combined_minimum_size()
+		_menu_scroll.custom_minimum_size.y = maxf(100.0, minf(list_h, inner.y - need.y))
+		need.y += list_h
 		if (need.x <= inner.x + 0.5 and need.y <= inner.y + 0.5) or (tight and eff <= 0.85):
 			break
 		if not tight:
@@ -359,6 +380,9 @@ func _apply_theme() -> void:
 		else:
 			eff = maxf(0.85, eff - 0.05)
 	_effective_scale = eff
+	# Still too tall (a place's long line on the lowest canvas): the small words over the name go first.
+	if _root_vbox.get_combined_minimum_size().y > inner.y + 0.5:
+		_eyebrow.visible = false
 	_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_panel.position = rect.position.round()
 	_panel.size = rect.size.round()
@@ -558,6 +582,11 @@ func close(recapture := true) -> void:
 
 
 func _back_is_taken() -> bool:
+	# Cloud Y: Esc in a talk belongs to the talk. After a trip or a load the menu stands behind the talk in the tree and
+	# had the key first: it opened over the conversation, and the conversation never closed.
+	var orch: Variant = scene.get("hud_orchestrator")
+	if orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).is_dialogue_open():
+		return true
 	if scene.has_method(&"back_is_taken") and bool(scene.call(&"back_is_taken")):
 		return true
 	for n: Node in get_tree().get_nodes_in_group(&"back_key_takers"):   # windows outside the scene: the waypost's journal
@@ -612,10 +641,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Lane b-pad: Esc on the interaction card (granary, notice board, stall, arrest, a station) belongs to the card's
 	# owner (LivingValley / the orchestrator close it); it never opens the pause menu over the card.
 	if not visible and orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).is_interaction_card_open():
-		return
-	# Cloud Y: Esc in a talk belongs to the talk. After a trip or a load the menu stands behind the talk in the tree and
-	# had the key first: it opened over the conversation, and the conversation never closed.
-	if not visible and orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).is_dialogue_open():
 		return
 	if orch is WorldHudOrchestrator and (
 		(orch as WorldHudOrchestrator).is_screens_open()

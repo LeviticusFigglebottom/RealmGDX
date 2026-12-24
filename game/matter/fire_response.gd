@@ -46,6 +46,10 @@ var responders: Dictionary = {}   # actor_id -> {bold, role, state, t, carrying,
 var intents: Dictionary = {}      # actor_id -> {kind, target}
 var throw_log: Array[Dictionary] = []   # {actor, pos, tick, cells}: Extinguish credit by place, not fire id
 var throws := 0
+## Cloud WE: where sparks are landing on this building's own roof, not alight yet (ValleyFireWind sets it, INF when
+## none are): with no fire to fight, the Bold wet it down (wet_area). `wettings` counts what was thrown there.
+var ward := Vector3.INF
+var wettings := 0
 var _t := 0.0
 
 
@@ -171,6 +175,7 @@ func throw_water(actor_id: int, at: Vector3, litres := 10.0) -> int:
 ## Wets an area ahead of a fire (roofs, the next house): a thin water layer, attributed (firebreak by wetting).
 func wet_area(actor_id: int, center: Vector3, radius_m := 1.0) -> int:
 	var slot := region.begin_act(actor_id, &"fire.wetting")
+	wettings += 1
 	var n := 0
 	var eff_radius_m := radius_m if is_equal_approx(knob_settlement_firebreak_density, 1.0) \
 		else radius_m * firebreak_containment_factor()
@@ -221,6 +226,12 @@ func step(dt: float) -> void:
 					var fights: bool = str(mode) != "none" and (float(r.bold) >= 50 or str(r.role) == "fire_warden") and not water_sources.is_empty()
 					r.state = &"fetch" if fights else &"flee"
 					r.t = 0.0
+				elif ward != Vector3.INF and _would_ward(r, p):
+					if float(r.seen_t) < 0.0:
+						r.seen_t = _t
+					if _t - float(r.seen_t) >= response_delay_s:
+						r.state = &"fetch"
+						r.t = 0.0
 			&"fetch":
 				var w := _nearest_water(p)
 				_intent(id, &"fetch", w)
@@ -233,6 +244,17 @@ func step(dt: float) -> void:
 					r.t = 0.0
 			&"throw":
 				var tf := _throw_target(p, SEE_RADIUS_M)
+				if tf.is_empty() and ward != Vector3.INF:
+					_intent(id, &"throw", ward)
+					var away_m := Vector2(ward.x - p.x, ward.z - p.z)
+					if away_m.length() > THROW_RANGE_M:
+						_move(id, p, Vector3(ward.x, p.y, ward.z), dt)
+					elif r.carrying and float(r.t) >= effective_throw_s():
+						wet_area(id, ward)
+						r.carrying = false
+						r.state = &"fetch"
+						r.t = 0.0
+					continue
 				if tf.is_empty():
 					r.state = &"idle"
 					r.seen_t = -1.0
@@ -255,6 +277,11 @@ func step(dt: float) -> void:
 				_move(id, p, away, dt)
 				if f.is_empty() or p.distance_to(f.pos) > SEE_RADIUS_M * 0.8:
 					r.state = &"idle"
+
+
+func _would_ward(r: Dictionary, p: Vector3) -> bool:
+	return mode != &"none" and (float(r.bold) >= 50 or str(r.role) == "fire_warden") and not water_sources.is_empty() \
+		and Vector2(ward.x - p.x, ward.z - p.z).length() <= SEE_RADIUS_M
 
 
 func _intent(id: int, kind: StringName, target: Vector3) -> void:

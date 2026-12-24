@@ -831,8 +831,45 @@ func best_piece(session: Object, slot: int, station: String) -> ItemModel:
 	return best
 
 
+## cloud SK act (smithing.act_melt): the poorest metal weapon or shield he carries and does not wear, for the melt (null:
+## none). Stolen things and other people's are not for his hammer.
+func scrap_piece(session: Object, slot: int) -> ItemModel:
+	var led := _ledger(session)
+	if led == null or not led.is_slot_active(slot) or sk_fx(session, slot, "smithing.act_melt") < 1.0:
+		return null
+	var on: Array = (led.slot_state(slot).get("equipment", {}) as Dictionary).values().map(func(x: Variant) -> int: return int(x))
+	var best: ItemModel = null
+	for it: ItemModel in led.list_items(slot):
+		if GearCatalog.kind(it) != &"weapon" or on.has(it.item_id) or led.is_away(slot, it.item_id) or it.is_stolen() \
+				or not GearCatalog.tier_of(it) in ["iron", "steel", "bronze"]:
+			continue
+		if best == null or fair_value(it) < fair_value(best) or (fair_value(it) == fair_value(best) and it.item_id < best.item_id):
+			best = it
+	return best
+
+
+## Broken up in the fire: the piece is gone, and its iron is his (MELT_IRON), for a sack of his charcoal.
+const MELT_IRON := 1
+
+func _melt(session: Object, slot: int) -> Dictionary:
+	var it := scrap_piece(session, slot)
+	if it == null:
+		return {"ok": false, "error": "nothing to melt"}
+	var need := {"goods": {"timber": 1}, "flora": {}}
+	var short := shortfall(session, slot, need)
+	if not short.is_empty():
+		return {"ok": false, "error": "short", "short": short}
+	_take(session, slot, need)
+	_remove_item(_ledger(session), slot, it.item_id)
+	_surfaces(session).credit_goods(slot, &"iron", MELT_IRON)
+	_reconcile(session, slot)
+	return {"ok": true, "station": "forge", "melted": it.display_name, "melted_id": it.item_id, "iron": MELT_IRON}
+
+
 func _cmd_sell(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	var station := String(a.get("station", ""))
+	if bool(a.get("melt", false)) and station == "forge":
+		return _melt(session, slot)              # cloud SK act: not to the buyer, into the fire
 	if not STATION_SPECS.has(station):
 		return {"ok": false, "error": "unknown station"}
 	var led := _ledger(session)

@@ -133,8 +133,32 @@ func _run() -> void:
 	_ok(not (am["day"] as Dictionary).is_empty() and not (fa["critters"] as Dictionary).is_empty() and (wo["fronts"] as Dictionary).size() == 6, "ambience_at, fauna_at and weather_odds_at answer")
 	var snap := lk.tint_snapshot({"weather_state": "clear", "sky_tint": "#9cc8ee"}, far)
 	_ok(snap.has("biome_fog_density") and String(snap["sky_tint"]) == String(at["sky_tint"]), "tint_snapshot carries the blended tints")
+	_cover_layers()
 	print("%s: %d passed, %d failed" % ["PASS" if fails == 0 else "FAIL", passes, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## Set down far off, he has more blocks shown than there are layers of covers. Those that found none get one as soon as others go:
+## without it their covers kept the square edges of their cells.
+func _cover_layers() -> void:
+	var pg := RegionPager.new()
+	pg.open_pages = [Vector2i(-3, -3), Vector2i(3, 3)]
+	pg._page_mat = ShaderMaterial.new()
+	pg._shown_start()
+	var blocks: Array = []
+	for k in RegionPager.COVER_LAYERS + 6:
+		var b := RegionPager.Block.new()
+		b.rect = Rect2(Vector2(k % 20, k / 20) * RegionGrid.BLOCK_M + pg._shown_rect.position, Vector2.ONE * RegionGrid.BLOCK_M)
+		b.out["cover_img"] = Image.create_empty(RegionPager.COVER_N, RegionPager.COVER_N, false, Image.FORMAT_R8)
+		blocks.append(b)
+		pg._note_shown(b, true)
+	var bare := func() -> int: return blocks.filter(func(q: RegionPager.Block) -> bool: return q.cover_layer < 0 or pg._shown_img.get_pixelv(pg._shown_at(q.rect)).g8 != q.cover_layer + 1).size()
+	_ok(int(bare.call()) == 6, "planted: %d of %d shown blocks find no layer for their covers" % [bare.call(), blocks.size()])
+	pg._note_shown(blocks.pop_back(), false)         # one of those that wait goes: nobody gets its place
+	for k in 5:
+		pg._note_shown(blocks.pop_front(), false)
+	_ok(int(bare.call()) == 0, "when others go the ones that waited get theirs (%d without)" % bare.call())
+	pg.free()
 
 
 ## A line across a border between two biomes that both have looks: the blend (no grain) changes over >= 20 m and has

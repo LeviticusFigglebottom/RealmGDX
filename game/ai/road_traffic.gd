@@ -126,6 +126,11 @@ var _torn_down := false
 var _fs := {}
 
 
+## Cloud WE: what the ground leaves of their pace to those who walk and those who drive (WeatherActs.pace).
+var pace_foot := 1.0
+var pace_cart := 1.0
+
+
 func setup(p_world: Object, p_clock: ValleyClock, p_gate: AmbientBarkGate, opts: Dictionary = {}) -> void:
 	world = p_world if (p_world != null and is_instance_valid(p_world)) else null
 	clock = p_clock
@@ -713,7 +718,7 @@ func _place(g: Group, dt: float, players: Array) -> void:
 	# Nearest player: slow and stop a cart, step a walker aside.
 	var p2: Vector2 = (rp["p"] as Vector2) + right * (g.lane if not g.is_cart else 0.6)
 	var nearest := INF
-	var want_slow := 1.0
+	var want_slow := pace_cart if g.is_cart or g.mules > 0 else pace_foot
 	var want_aside := 0.0
 	for p_v: Variant in players:
 		var pp := p_v as Vector3

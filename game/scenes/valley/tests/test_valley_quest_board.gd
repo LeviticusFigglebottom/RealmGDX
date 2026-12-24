@@ -55,6 +55,7 @@ func _initialize() -> void:
 	u.check(shown, "the board shows it as taken")
 	# 3. Resolution by predicate
 	dl.advance_to_hour(11)
+	preload("res://tests/life/life_journey.gd").dry_session(s)      # this is of notices, not of rain
 	var burn := dl.burn_granary(0, ValleyDeeds.GRANARY_POS, [])
 	u.check(bool(burn.get("ok", false)), "the granary burns (the deed opens a shortage)")
 	var shortage := ""
