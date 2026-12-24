@@ -15,6 +15,7 @@ signal deed_recorded(rec: Dictionary)
 signal caption(text: String, kind: String)
 
 const People := preload("res://people/valley_people.gd")
+const LandOf := preload("res://world/region/land_of.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const Witness := preload("res://people/crime_witness.gd")
 const Judge := preload("res://people/deed_judge.gd")
@@ -111,10 +112,16 @@ func ensure() -> Object:
 	dialogue.silence_fn = Callable(self, &"silence_answered")
 	barks = Barks.new(store)
 	barks.memory_of = func(pid: int) -> Object: return dialogue.memory(pid) if dialogue != null else null   # no bark twice a day
+	_tell_land()
 	_news_cursor = int(session.chronicle.call(&"event_count")) if session != null and session.get(&"chronicle") != null else 0
 	update_town_pressure()
 	store.town_mood = int(store.town_pressure) * 10   # a journey that starts mid-crisis opens on a town already feeling it
 	return store
+
+
+## What the town's people call the land round them (LandOf).
+func _tell_land() -> void:
+	store.land = LandOf.here(session) if session is ValleySession else ""
 
 
 ## The Prices topic's board: the active settlement's Chronicle prices and its neighbours (ValleyEconomyNews).
@@ -173,6 +180,7 @@ func sync() -> void:
 		return
 	if target <= int(store.tick):
 		return
+	_tell_land()
 	update_town_pressure()
 	var floor_tick := target - MAX_CATCHUP_DAYS * 1440
 	if int(store.tick) < floor_tick:
@@ -334,6 +342,8 @@ func update_town_pressure() -> Dictionary:
 		row["fire"] = true
 	var tp := TownPressure.from_settlement(row, at_war)
 	store.town_pressure = int(tp.value)
+	store.season_shift = session.weather_sim.season_shift_days() if session.weather_sim != null else 0
+	store.season_fixed = session.weather_sim.season_fixed() if session.weather_sim != null else ""
 	store.town_reasons = ValleySiegeLook.reasons_for(session, (tp.reasons as Array).duplicate())   # + siege_shut: keepers in
 	_update_town_story(int(row.get("id", sid)), row, at_war, tp)
 	return tp

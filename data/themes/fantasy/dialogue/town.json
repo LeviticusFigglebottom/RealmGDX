@@ -2,7 +2,7 @@
  "format": "realm-grammar/1",
  "theme": "fantasy",
  "area": "town",
- "doc": "What the walked town says about its troubles (game/dialogue/town_talk.gd, cloud P): town.<reason>.<stage> for each TownPressure matter (siege, famine, fire, ruins, war, hunger, unrest, want, plenty) and each TownStory stage (coming, here, easing, over); town.price.<reason> for shopkeepers; town.notice.<reason>.<stage> for the notice board; town.deed.<key> for what the player did about it; town.quiet for a town with nothing wrong. Symbol names are the localisation keys. Names come from the Chronicle through the context: {town.settlement}, {town.realm}, {town.ruler}, {town.enemy}, {town.building}, {town.loss} (the speaker's kin, dead in the last 60 days); a line that needs a name the town does not have is skipped. '+rumour.body' adds rumour lines for the Chronicle's town news (ValleyDeeds.take_town_news) to rumour.json's symbol without changing that file.",
+ "doc": "What the walked town says about its troubles (game/dialogue/town_talk.gd, cloud P): town.<reason>.<stage> for each TownPressure matter (siege, famine, plague, fire, ruins, war, hunger, unrest, want, plenty) and each TownStory stage (coming, here, easing, over); town.price.<reason> for shopkeepers; town.notice.<reason>.<stage> for the notice board; town.deed.<key> for what the player did about it; town.quiet for a town with nothing wrong. Symbol names are the localisation keys. Names come from the Chronicle through the context: {town.settlement}, {town.realm}, {town.ruler}, {town.enemy}, {town.building}, {town.loss} (the speaker's kin, dead in the last 60 days); a line that needs a name the town does not have is skipped. '+rumour.body' adds rumour lines for the Chronicle's town news (ValleyDeeds.take_town_news) to rumour.json's symbol without changing that file.",
  "symbols": {
   "town.siege.coming": [
    "They say {town.enemy}'s host is on the march. Pray it's not this way.",
@@ -376,6 +376,143 @@
     "tags": [
      "whimsy",
      "folksy"
+    ]
+   }
+  ],
+  "town.plague.here": [
+   "There's sickness in half the houses. Wash your hands and keep your distance.",
+   {
+    "t": "My neighbour coughed all night. This morning her shutters stayed closed.",
+    "tags": [
+     "warm",
+     "weary"
+    ]
+   },
+   {
+    "t": "Don't stand so near. It's nothing against you. It's everybody.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "They ring the bell for the sick now. I've stopped counting.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Vinegar on the doorstep and rue in the window. It can't hurt.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "{town.days} days of it. You learn who comes to the door and who doesn't.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "town.days >= 3"
+    ],
+    "w": 2
+   },
+   {
+    "t": "The healer goes from house to house and hardly sits down. Take some soup round, if you've any.",
+    "tags": [
+     "warm",
+     "generous"
+    ]
+   },
+   {
+    "t": "Pray for them. And open a window.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "If you're spotted, go home. I won't tell you twice.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Nobody lingers at my stall. They point, they pay, they go.",
+    "when": [
+     "speaker.role == role.merchant"
+    ],
+    "w": 3
+   },
+   {
+    "t": "The corn doesn't care who's ill. We're three hands short.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "speaker.role == role.farmer"
+    ],
+    "w": 3
+   },
+   {
+    "t": "It took {town.loss}. It was quick, they tell me. They always tell you that.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "town.loss"
+    ],
+    "w": 2
+   }
+  ],
+  "town.plague.easing": [
+   "Nobody new has taken ill. I hardly dare say it.",
+   {
+    "t": "The shutters are opening again, one house and then the next.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "The healer slept a whole night through. That's how I know.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Thank the heavens. And thank whoever carried the water.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "Folk stop at the stall again. They even talk.",
+    "when": [
+     "speaker.role == role.merchant"
+    ],
+    "w": 3
+   }
+  ],
+  "town.plague.over": [
+   "Since the sickness we knock and stand back a step. It's grown to be a habit.",
+   {
+    "t": "We came through it. The bench by the well is emptier.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "I still smell vinegar when I open the shutters.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "You learn who your neighbours are in a year like that.",
+    "tags": [
+     "calm"
     ]
    }
   ],
@@ -1219,6 +1356,27 @@
     ]
    }
   ],
+  "town.price.plague": [
+   "Herbs and vinegar cost what they like. The rest I can hardly give away.",
+   {
+    "t": "Half my buyers are in bed and the other half stay home.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Fewer carts stop here. They hear the word and drive on.",
+    "tags": [
+     "calm"
+    ]
+   },
+   {
+    "t": "I'll sell you anything you like, at arm's length.",
+    "tags": [
+     "whimsy"
+    ]
+   }
+  ],
   "town.price.hunger": [
    "Food's dear this month. Everything else is the same.",
    {
@@ -1464,6 +1622,16 @@
   ],
   "town.notice.famine.over": [
    "The rationing is ended. Thanks to all who gave."
+  ],
+  "town.notice.plague.here": [
+   "There is sickness in {town.settlement}. Whoever coughs or is spotted keeps to his own house and sends for the healer.",
+   "By order: no gathering at the well. Draw your water and go."
+  ],
+  "town.notice.plague.easing": [
+   "No house has fallen ill these days past. The bench at the well may be used again."
+  ],
+  "town.notice.plague.over": [
+   "The sickness is over. Whoever still owes the healer, pay the healer."
   ],
   "town.notice.hunger.coming": [
    "Bakers are asked to keep loaves at the posted weight."
@@ -1943,6 +2111,98 @@
     "t": "Fill the tithe barn.",
     "tags": [
      "curt"
+    ]
+   }
+  ],
+  "town.bark.plague.here": [
+   "Keep your distance.",
+   {
+    "t": "Another house shut up.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Don't breathe on me.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Vinegar on the doorstep.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Pray for the sick.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "Spotted? Then go home!",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Point, pay and step back.",
+    "when": [
+     "speaker.role == role.merchant"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Who's coughing?",
+    "tags": [
+     "nervous"
+    ]
+   }
+  ],
+  "town.bark.plague.easing": [
+   "Nobody new is ill.",
+   {
+    "t": "Open the shutters!",
+    "tags": [
+     "merry"
+    ]
+   },
+   {
+    "t": "The healer slept at last.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "Is it over? Is it?",
+    "tags": [
+     "nervous"
+    ]
+   }
+  ],
+  "town.bark.plague.over": [
+   "We came through it.",
+   {
+    "t": "I still smell vinegar.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Nobody coughing. Lovely.",
+    "tags": [
+     "whimsy"
+    ]
+   },
+   {
+    "t": "The bench is emptier.",
+    "tags": [
+     "weary"
     ]
    }
   ],
@@ -2613,6 +2873,9 @@
   ],
   "town.notice.title.famine": [
    "Famine: rationing"
+  ],
+  "town.notice.title.plague": [
+   "Sickness in the town"
   ],
   "town.notice.title.hunger": [
    "Grain"

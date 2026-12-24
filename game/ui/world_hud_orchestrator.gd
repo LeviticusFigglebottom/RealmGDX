@@ -41,6 +41,7 @@ signal interaction_card_choice(player_slot: int, choice_id: String)
 signal interaction_card_owner_changed(player_slot: int, previous_owner: Object, new_owner: Object)
 
 const CalendarHudT := preload("res://ui/calendar_hud.gd")
+const LandOf := preload("res://world/region/land_of.gd")
 const CalendarSeasonHudT := preload("res://ui/hud/calendar_season_hud.gd")
 const ConfigOverrideValidatorT := preload("res://core/config_override_validator.gd")
 const NoticeToastBarT := preload("res://ui/notice_toast_bar.gd")
@@ -1154,7 +1155,7 @@ func sync_soundscape_from_weather(
 	if weather_sim != null and _soundscape_biome_override == "" and (req_biome == "" or req_biome == weather_sim.biome_id):
 		res = acoustics_director.sync_from_weather(weather_sim, eff_preset, eff_hearth, player_slot, emit_captions)
 	else:
-		var wstate := weather_sim.weather_state if weather_sim != null else "clear"
+		var wstate := WeatherActs.state(weather_sim)
 		var snap := weather_sim.get_snapshot() if weather_sim != null else {}
 		var hr := int(snap.get("hour", 12))
 		var wind_kt := float(snap.get("wind_speed_dkts", 80)) / 10.0
@@ -5127,7 +5128,7 @@ func ensure_cartography_sim() -> CartographySim:
 		cartography_sim.attach_notice_feed(_notice_feed)
 		if codex_model != null:
 			cartography_sim.attach_codex(codex_model)
-		cartography_sim.sync_from_chronicle(_chronicle_ref)
+		cartography_sim.sync_from_chronicle(_chronicle_ref, LandOf.told(_valley_session_ref))
 	if weather_sim != null:
 		cartography_sim.sync_from_weather(weather_sim)
 	if not cartography_sim.is_slot_active(player_slot):
@@ -5587,6 +5588,7 @@ func _ensure_roads_for_console() -> RoadEncounterDirector:
 	if road_director == null:
 		road_director = RoadEncounterDirector.new(_world_seed_for_sims(), asim.current_tick, 310, true)
 		road_director.attach_subsystems(weather_sim, asim, mercenary_sim, caravan_sim, fauna_sim, null, csim)
+		road_director.land_of = LandOf.told(_valley_session_ref).get("land_of", Callable())
 		road_director.sync_from_chronicle(_chronicle_ref)
 	if not road_director.is_slot_active(player_slot):
 		road_director.join_slot(player_slot, (0x4C << 56) | (player_slot + 1), "Wayfarer_%d" % player_slot, 600)

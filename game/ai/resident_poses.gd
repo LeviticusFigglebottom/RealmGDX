@@ -326,3 +326,30 @@ static func is_known(kind: StringName) -> bool:
 	return kind in [&"hammer", &"quench", &"stoke", &"sweep", &"sit_drink", &"sit_talk", &"stand_drink", &"sit_give", &"carry",
 		&"idle_look", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"drill", &"guard", &"guard_talk", &"patrol", &"lantern", &"talk",
 		&"tally", &"shoulder", &"sack", &"staff", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &""]
+
+
+# ------------------------------------------------------------------ the sick (cloud WE, docs/cloud/we/sickness.md)
+
+const ILL_PACE := 0.72             # how fast the sick walk, against their own pace
+const ILL_PALLOR := 0.55
+const COUGH_EVERY_S := 7.5
+const COUGH_S := 1.9
+
+
+## Somebody sick, over whatever pose they have: stooped, the head down, the arms drawn in, and every few seconds a cough
+## into the fist (`free_hand`: nothing in the right one). `k` 0..1: how much of it.
+static func ill(p: Dictionary, t: float, free_hand := true, k := 1.0) -> Dictionary:
+	var c := cough_at(t) * k
+	var jerk := c * absf(sin(t * 9.5))
+	_plus(p, &"torso", Vector3((13.0 + 1.5 * sin(t * 1.9)) * k + 8.0 * c + 6.0 * jerk, 0.0, 1.5 * sin(t * 0.7) * k))
+	_plus(p, &"head", Vector3(9.0 * k + 5.0 * c + 7.0 * jerk, 0.0, 0.0))
+	_plus(p, &"upper_arm_l", Vector3(-6.0 * k, 0.0, -3.0 * k))
+	if free_hand and c > 0.0:
+		IdleManners._arm(p, -1, Vector3(-0.6, 6.3, 4.2), Vector3(-1.0, -0.6, 0.2), c)
+	return p
+
+
+## How far into a cough somebody is at `t` of their own clock (0: not coughing).
+static func cough_at(t: float) -> float:
+	var u := fposmod(t, COUGH_EVERY_S)
+	return smoothstep(0.0, 0.3, u) * (1.0 - smoothstep(COUGH_S - 0.4, COUGH_S, u))

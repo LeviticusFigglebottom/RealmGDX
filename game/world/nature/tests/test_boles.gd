@@ -120,7 +120,7 @@ func _initialize() -> void:
 			continue
 		kinds += 1
 		var arr: Array = lv[1]["arrays"]
-		var posts: Array = Bank.Fine.boxes(arr, true).filter(func(b: Array) -> bool: return (b[0] as Vector3).y - (b[1] as Vector3).y * 0.5 < 1.8)
+		var posts: Array = Bank.Fine.boxes(arr).filter(func(b: Array) -> bool: return (b[0] as Vector3).y - (b[1] as Vector3).y * 0.5 < 1.8)
 		var at: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var ks: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 		var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]

@@ -104,8 +104,10 @@ func _run() -> void:
 	var lk3 := RegionBiomeLook.new()
 	lk3.start(d2, true)
 	_ok(lk3.map_bytes() != lk.map_bytes(), "another seed, another map")
+	_white_home()
 	# ---- transition across a border
 	_transition(lk)
+	_transition(lk3)
 	# ---- region off: Belorgard's materials
 	var ow := VoxelOverworld.new()
 	var base := ow.terrain_material()
@@ -131,16 +133,62 @@ func _run() -> void:
 	_ok(not (am["day"] as Dictionary).is_empty() and not (fa["critters"] as Dictionary).is_empty() and (wo["fronts"] as Dictionary).size() == 6, "ambience_at, fauna_at and weather_odds_at answer")
 	var snap := lk.tint_snapshot({"weather_state": "clear", "sky_tint": "#9cc8ee"}, far)
 	_ok(snap.has("biome_fog_density") and String(snap["sky_tint"]) == String(at["sky_tint"]), "tint_snapshot carries the blended tints")
+	_cover_layers()
 	print("%s: %d passed, %d failed" % ["PASS" if fails == 0 else "FAIL", passes, fails])
 	quit(1 if fails > 0 else 0)
 
 
+## Set down far off, he has more blocks shown than there are layers of covers. Those that found none get one as soon as others go:
+## without it their covers kept the square edges of their cells.
+func _cover_layers() -> void:
+	var pg := RegionPager.new()
+	pg.open_pages = [Vector2i(-3, -3), Vector2i(3, 3)]
+	pg._page_mat = ShaderMaterial.new()
+	pg._shown_start()
+	var blocks: Array = []
+	for k in RegionPager.COVER_LAYERS + 6:
+		var b := RegionPager.Block.new()
+		b.rect = Rect2(Vector2(k % 20, k / 20) * RegionGrid.BLOCK_M + pg._shown_rect.position, Vector2.ONE * RegionGrid.BLOCK_M)
+		b.out["cover_img"] = Image.create_empty(RegionPager.COVER_N, RegionPager.COVER_N, false, Image.FORMAT_R8)
+		blocks.append(b)
+		pg._note_shown(b, true)
+	var bare := func() -> int: return blocks.filter(func(q: RegionPager.Block) -> bool: return q.cover_layer < 0 or pg._shown_img.get_pixelv(pg._shown_at(q.rect)).g8 != q.cover_layer + 1).size()
+	_ok(int(bare.call()) == 6, "planted: %d of %d shown blocks find no layer for their covers" % [bare.call(), blocks.size()])
+	pg._note_shown(blocks.pop_back(), false)         # one of those that wait goes: nobody gets its place
+	for k in 5:
+		pg._note_shown(blocks.pop_front(), false)
+	_ok(int(bare.call()) == 0, "when others go the ones that waited get theirs (%d without)" % bare.call())
+	pg.free()
+
+
 ## A line across a border between two biomes that both have looks: the blend (no grain) changes over >= 20 m and has
 ## no jump over 25 % of the whole change in one metre; the grain makes it patchy.
+## A home in deep winter is white: neither meadow, plough nor wood floor shows through, on low land or high.
+func _white_home() -> void:
+	var lk := RegionBiomeLook.of_home("taiga", -14.0, 5)
+	var thin := _thinnest(lk)
+	_ok(thin >= 0.99, "a frozen home lies white in field and wood (thinnest snow %.2f)" % thin)
+	var how := lk._pal_f[RegionBiomeLook.C_SNOW_HOW]          # what snow_at reads: the copy, not the image
+	lk._pal_f[RegionBiomeLook.C_SNOW_HOW] = Color(1.05, 0.7, how.b, how.a)
+	thin = _thinnest(lk)
+	_ok(thin < 0.9, "planted: snow that thins above the snowline is caught (%.2f)" % thin)
+
+
+func _thinnest(lk: RegionBiomeLook) -> float:
+	var out := 1.0
+	for m: int in [VoxelTerrainField.Mat.MEADOW, VoxelTerrainField.Mat.FOREST, VoxelTerrainField.Mat.SOIL]:
+		for i in 60:
+			for j in 60:
+				for y: float in [2.0, 30.0]:
+					out = minf(out, lk.snow_at(-240.0 + 8.3 * i, y, -240.0 + 8.3 * j, m * 4 + 1))
+	return out
+
+
 func _transition(lk: RegionBiomeLook) -> void:
 	var d := lk.design
 	var ms := F.Mat.MEADOW * 4 + 1
 	var found_n := 0
+	var widths: Array[int] = []
 	var tries := 0
 	for a_i in 64:
 		var ang := float(a_i) * 0.7
@@ -156,6 +204,31 @@ func _transition(lk: RegionBiomeLook) -> void:
 				continue
 			tries += 1
 			var c := (p + q) * 0.5
+			# One border and no more: where the line meets a third land or comes back into the first, it says nothing about how two meet.
+			var turns := 0
+			var was := ida
+			for k0 in 101:
+				var s0 := c + dir * (float(k0) * 2.0 - 100.0)
+				var here := lk.biome_at(Vector3(s0.x, 0.0, s0.y))
+				turns += 1 if k0 == 0 and here != ida or here != was and here != idb else 0
+				turns += 1 if here == ida and was == idb else 0
+				was = here
+			# (nor where a third, winning nowhere on the line, still colours it from beside)
+			var third := 0.0
+			var ia := lk.slot_ids.find(ida)
+			var ib := lk.slot_ids.find(idb)
+			for k1 in 101:
+				var s1 := c + dir * (float(k1) * 2.0 - 100.0)
+				var w1 := d.biome_weights(s1.x, s1.y)
+				if w1.size() > maxi(ia, ib):
+					third = maxf(third, 1.0 - w1[ia] - w1[ib])
+			# (and it begins in the one land and ends in the other: what changes over it is measured against its two ends)
+			var e0 := c - dir * 100.0
+			var e1 := c + dir * 100.0
+			if ia >= d.biome_weights(e0.x, e0.y).size() or ib >= d.biome_weights(e1.x, e1.y).size() or d.biome_weights(e0.x, e0.y)[ia] < 0.8 or d.biome_weights(e1.x, e1.y)[ib] < 0.8:
+				continue
+			if turns > 0 or third > 0.2:
+				continue
 			var smooth: Array[Color] = []
 			var grain: Array[Color] = []
 			for k in 201:
@@ -195,14 +268,20 @@ func _transition(lk: RegionBiomeLook) -> void:
 				var pg := Vector3(cg.r - c0.r, cg.g - c0.g, cg.b - c0.b).dot(axis) / axis.length_squared()
 				if absf(pg - proj[k]) > 0.15:
 					patch += 1
-			print("     border %s -> %s at (%.0f, %.0f): change %.3f, 10-90 %% width %d m, biggest 1 m step %.0f %%, worst step back %.0f %%, patchy metres %d" % [ida, idb, c.x, c.y, total, width, jump * 100.0, back * 100.0, patch])
-			_ok(width >= 20, "border %s/%s: the colour changes over >= 20 m (%d m)" % [ida, idb, width])
+			print("     border %s -> %s at (%.0f, %.0f): change %.3f, 10-90 %% width %d m, biggest 1 m step %.0f %%, worst step back %.0f %%, patchy metres %d, a third land %.2f" % [ida, idb, c.x, c.y, total, width, jump * 100.0, back * 100.0, patch, third])
+			widths.append(width)
 			_ok(jump <= 0.25, "border %s/%s: no 1 m step over 25 %% of the change (%.0f %%)" % [ida, idb, jump * 100.0])
 			_ok(back <= 0.45, "border %s/%s: near monotone (worst step back %.0f %%)" % [ida, idb, back * 100.0])
 			_ok(patch >= 2, "border %s/%s: patchy, not a plain gradient (%d metres off the smooth blend by > 15 %%)" % [ida, idb, patch])
 			found_n += 1
 			break
-		if found_n >= 4:
-			break
-	var found := found_n > 0
+	# Every clean border the 64 lines meet, not the first few.
+	widths.sort()
+	_ok(_wide_enough(widths), "every border changes colour over >= 20 m (%s)" % str(widths))
+	_ok(not _wide_enough([13, 25, 30, 40, 50, 60]) and not _wide_enough([]), "planted: one soft border of 13 m among five wide ones is caught, and so is a run that met none")
+	var found := found_n >= 5
 	_ok(found, "a border between two looked biomes was found and sampled (%d sampled of %d candidates)" % [found_n, tries])
+
+
+static func _wide_enough(sorted_m: Array) -> bool:
+	return not sorted_m.is_empty() and int(sorted_m[0]) >= 20
