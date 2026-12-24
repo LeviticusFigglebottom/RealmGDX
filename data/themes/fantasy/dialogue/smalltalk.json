@@ -408,7 +408,9 @@
       {"t": "I'm {speaker.trade|noun.a}. Ask around, they'll tell you if I'm any good.", "when": ["speaker.age_band != child"], "tags": ["honest"]},
       {"t": "I do {speaker.trade|noun}'s work and I get a {speaker.trade|noun}'s sleep.", "when": ["speaker.age_band != child"], "tags": ["folksy"]},
       {"t": "I fetch things. Mostly the wrong things.", "w": 12, "when": ["speaker.age_band == child"]},
-      {"t": "I'm the one who gets sent.", "w": 12, "when": ["speaker.age_band == child"]}
+      {"t": "I'm the one who gets sent.", "w": 12, "when": ["speaker.age_band == child"]},
+      {"t": "I weave. My loom stands out of doors, where the light is good. Sit down to it if you like: I buy straight cloth, and I sell the yarn.", "w": 50, "when": ["speaker.job == weaver"]},
+      {"t": "Weaving, and the dyeing after. Keep the threads neither slack nor tight and anyone can make a cloak worth wearing.", "w": 50, "when": ["speaker.job == weaver"], "tags": ["folksy"]}
     ],
     "self.ambition": [
       {"t": "One day I'll have {speaker.ambition.target}. You'll see. Everyone will.", "tags": ["boastful", "scheming"], "when": ["!speaker.ambition_rival"]},

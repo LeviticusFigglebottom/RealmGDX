@@ -64,14 +64,16 @@ static func come_home(host: Node, road: Dictionary) -> Dictionary:
 				SiteHistory.mark_told(session, road["history"] as Dictionary, SiteHistory.VAULT)
 				_toast(host, SiteHistory.sentence(road["history"] as Dictionary))
 	_bring_falls_home(host, session, p_slot, road.get("falls", []) as Array)
+	ValleyUpland.come_home(host, p_slot, road)      # lane N: what he did with his pines above Halungard
 	var gone := int(road.get("minutes", 0))
+	var from := place_words(String(road.get("from", "dungeon")))
 	if gone > 0:
 		res["clock"] = FlagonDoor.of(host).pass_time(int(road.get("left_minute", -1)), gone)
-		_say_the_hour(host, int((res["clock"] as Dictionary).get("minute_of_day", 0)), gone)
+		_say_the_hour(host, int((res["clock"] as Dictionary).get("minute_of_day", 0)), gone, from)
 	if host.has_method(&"request_valley_autosave"):
-		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, "Home from the Sunken Vault", true)
+		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, "Home from %s" % from, true)
 	if bool(road.get("ended", false)) and host.has_method(&"fell_elsewhere"):
-		host.call_deferred(&"fell_elsewhere", &"undead", "in the Sunken Vault")
+		host.call_deferred(&"fell_elsewhere", &"undead", "in " + place_words(String(road.get("from", "dungeon"))))
 	return res
 
 
@@ -103,8 +105,18 @@ func fall() -> Dictionary:
 	return plan
 
 
-static func _say_the_hour(host: Node, minute: int, gone: int) -> void:
-	_toast(host, "Home from the Sunken Vault. You were gone %d hours; it is %02d:%02d." % [roundi(gone / 60.0), floori(minute / 60.0), posmod(minute, 60)])
+## Where he comes home from, as people say it (the signpost's other ends).
+static func place_words(scene_id: String) -> String:
+	match scene_id:
+		"hamlet":
+			return RealmTravelSignpost.HAMLET_PLACE_NAME
+		"inn":
+			return "the Sunken Flagon"
+	return "the Sunken Vault"
+
+
+static func _say_the_hour(host: Node, minute: int, gone: int, from: String) -> void:
+	_toast(host, "Home from %s. You were gone %s; it is %02d:%02d." % [from, "an hour" if roundi(gone / 60.0) <= 1 else "%d hours" % roundi(gone / 60.0), floori(minute / 60.0), posmod(minute, 60)])
 
 
 static func _toast(host: Node, line: String) -> void:

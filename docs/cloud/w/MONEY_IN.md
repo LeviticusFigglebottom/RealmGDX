@@ -19,6 +19,7 @@ produce buyer: 168 to 205 copper in the three worlds of the test (166 a day meas
 | Goods sold to a town's shop | `world/townlife/town_life.gd:533` | the shop's till; the sale gluts the town | NL7 |
 | Market goods off a shop's shelf | `world/townlife/town_life.gd:478` | never under the stalls' price; the shelf refills by a third a day | NL7 |
 | Own forge, kitchen and bench work | `crafting/station_craft.gd:836` | 3 pieces (more with perks), falling price, the buyer's day purse (:48) | NL5 |
+| Own weaving and pottery | `crafting/station_craft.gd` `hand_work_cp`, `quote`; numbers in `data/themes/fantasy/crafting/town_stations.json` | 3 pieces, the buyer's day purse; the stuff paid back at best, the hours at 14 coppers, less with his shelf full | NL5, `test_w_crafts_two_pays` |
 | Gear at the smith's and the market's boards | `items/item_trade.gd:163` | 0.55 of the worth, metal's index at most 1.3; own work out of the station buyer's purse | NL5 NL6 |
 | Things on the Market and Crafting pages | `scenes/valley/valley_economy_binding.gd:297`, `scenes/valley/valley_sim_command_router.gd:1080` | never more than the boards pay | NL6 |
 | Homestead's shop | `livelihoods/homestead_business.gd:633` | customers, stock put there by hand | NL10 |

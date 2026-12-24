@@ -589,7 +589,7 @@ func _build_pref_row(box: VBoxContainer, tab: String, pd: Dictionary) -> void:
 		return
 	var ptype := String(pd.get("type", ""))
 	var editable := String(pd.get("scope", "per_player")) != "host" or is_host
-	var doc := String(PREF_DOCS.get(key, _clean_doc(String(pd.get("doc", "")))))
+	var doc := String(PREF_DOCS.get(key, ""))
 	if not editable:
 		doc = "Set by the host of this journey."
 	var right := _row(box, "PrefRow_" + key.replace(".", "_"), _label_for(key), doc)
@@ -777,14 +777,6 @@ static func _label_for(key: String) -> String:
 		return String(PREF_LABELS[key])
 	var leaf := key.get_slice(".", 1) if key.find(".") >= 0 else key
 	return leaf.replace("_", " ").capitalize()
-
-
-static func _clean_doc(raw: String) -> String:
-	var clean := raw.strip_edges()
-	var cut := clean.find("(")
-	if cut > 0:
-		clean = clean.substr(0, cut).strip_edges()
-	return clean
 
 
 static func _format_value(pd: Dictionary, v: Variant) -> String:

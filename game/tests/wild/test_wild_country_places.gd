@@ -237,7 +237,7 @@ func approach(p: Variant, at: Vector3, reach: float) -> float:
 	if left > 1.5 and left < 25.0:
 		await p.go(to, 1.5)
 	p.look_at(at)
-	await p.frames(12)
+	await p.frames(24)                  # he slows, stands, and the everyday has its words (RoadQuiet.still_s)
 	var now: Vector3 = v.player_actor.global_position
 	return Vector2(at.x - now.x, at.z - now.z).length()
 

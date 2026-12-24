@@ -151,7 +151,7 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, float trod
 			// A steep face holds no cover, but its ledges do: broken rows of snow a block high, the more the deeper the winter.
 			float deep = smoothstep(0.3, 1.0, lk_snow_much(s, wp.y, 0.0));
 			float n = lk_n(vec2(floor((wp.x + wp.z) * 4.0 + 0.002) * 0.11, floor(wp.y * 4.0 + 0.002) * 0.83 + 17.0));
-			bed = mix(bed, lk_pal(s, 145).rgb * 0.94, deep * mix(step(0.62, n), 0.27, smoothstep(0.12, 0.5, px)));
+			bed = mix(bed, lk_pal(s, 145).rgb * 0.94, deep * mix(step(0.62, n) * step(0.4, fract(wp.y * 4.0 + 0.002)), 0.2, smoothstep(0.12, 0.5, px)));
 		}
 		return bed;
 	}
@@ -159,7 +159,15 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, float trod
 		return lk_pal(s, 140 + int(mod(floor(wp.y * 2.0), 3.0))).rgb;
 	}
 	if (face == 3) {
-		return lk_pal(s, ms).rgb * 0.74;         // its own top, darker, as the mesher's lip
+		vec4 lip = lk_pal(s, ms);
+		if (lip.a > 1.5 && pb.w > 0.5) {
+			much = max(lk_snow_much(s, wp.y, 0.0) * (1.0 - trodden), 0.0);      // the snow of the step above hangs over its edge
+		}
+		return lip.rgb * 0.74;         // its own top, darker, as the mesher's lip
+	}
+	if (ms / 4 == 17) {
+		much = lk_pal(s, 24).a > 1.5 && pb.w > 0.5 ? max(lk_snow_much(s, wp.y, steep) * (1.0 - trodden), 0.0) : 0.0;
+		return lk_pal(look_def_row, ms).rgb;
 	}
 	vec4 c = lk_pal(s, ms);
 	float sc = max(pb.x, 0.5);
@@ -197,7 +205,7 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp, float steep, float px, float trod
 		c.rgb = mix(c.rgb, pd.rgb, smoothstep(0.38, 0.14, m2) * 0.45);
 	}
 	vec3 col = c.rgb * (1.0 + (m2 - 0.5) * pb.y);
-	bool road = mat == 4 || mat == 5 || mat == 14 || mat == 15 || mat == 17;      // a way, a yard, and earth laid open on a bank take snow where the verge does
+	bool road = mat == 4 || mat == 5 || mat == 14 || mat == 15;      // a way, and earth laid open on a bank, take snow where the verge does
 	if ((road ? lk_pal(s, 24).a : c.a) > 1.5 && pb.w > 0.5) {
 		// Feet and wheels wear it, and the one drift runs over turf, verge, way and rut alike, else the snow stood on their cells in
 		// hard white planks.
@@ -229,8 +237,8 @@ vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, float px, flo
 	float steep = nrm.y > 0.04 ? length(nrm.xz) / nrm.y : 0.0;
 	if (nrm.y > 0.04) {
 		int mat = ms / 4;
-		// Setts, flags, kerb and yards are built work: Belorgard's own colours everywhere.
-		if (mat == 7 || mat == 8 || mat == 17 || mat == 19 || mat == 20) {
+		// Setts, flags, kerb and yards are built work: Belorgard's own colours everywhere; on a yard's earth snow lies (lk_slot).
+		if (mat == 7 || mat == 8 || mat == 19 || mat == 20) {
 			return base;
 		}
 		ref = lk_pal(look_def_row, ms).rgb;
@@ -258,8 +266,10 @@ vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, float px, flo
 		base = shade_k * lk_slot(look_home_row, ms, face, wp, steep, px, trodden, home_much);
 		home_snow = lk_pal(look_home_row, 145).rgb;
 	}
+	// Snow takes how dark the mesher's corner shade is, not its hue: over a turf lip it came out pink.
+	vec3 snow_k = face == 0 ? shade_k : vec3(clamp(dot(shade_k, vec3(0.2126, 0.7152, 0.0722)), 0.55, 1.0));
 	if (look_home_only) {
-		return lk_lay_snow(base, shade_k * home_snow, home_much, ms, wp, px, white);
+		return lk_lay_snow(base, snow_k * home_snow, home_much, ms, wp, px, white);
 	}
 	vec2 g = (wp.xz - look_rect.xy) / look_rect.z - 0.5;
 	ivec2 i0 = ivec2(floor(g));
@@ -323,7 +333,7 @@ vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, float px, flo
 		much += home_much * tx.a * wgt;
 		snow += home_snow * home_much * tx.a * wgt;
 	}
-	return lk_lay_snow(acc, shade_k * snow / max(much, 0.0001), much, ms, wp, px, white);
+	return lk_lay_snow(acc, snow_k * snow / max(much, 0.0001), much, ms, wp, px, white);
 }
 
 vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {

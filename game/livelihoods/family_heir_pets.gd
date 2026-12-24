@@ -364,6 +364,11 @@ func designate_heir(player_slot: int, heir_id: String) -> Dictionary:
 ## Atomic Heir Succession: transfers deeds, homesteads, heirlooms, taxed coin,
 ## faction standing fraction & surname cleanly on retirement or permadeath!
 ## Negative control: rejects cleanly with ZERO mutation if no eligible heir exists.
+## Lane N: Callable(player_slot, child) -> bool, whether a child is grown enough to take up the road; set by the walked
+## valley (ValleyFamily.is_grown), so that neither the talk, the ledger page nor a death seats a newborn. Not saved.
+var heir_ready := Callable()
+
+
 func execute_heir_succession(
 	player_slot: int,
 	cause: String = "retirement",
@@ -391,6 +396,8 @@ func execute_heir_succession(
 	if heir_idx < 0:
 		heir_idx = 0
 	var heir: Dictionary = (children[heir_idx] as Dictionary).duplicate(true)
+	if heir_ready.is_valid() and not bool(heir_ready.call(player_slot, heir)):
+		return {"ok": false, "error": "heir_too_small"}
 
 	# Stage every transferred value cleanly
 	var tax_rate := clampf(_finite_float(inheritance_tax_rate, DEFAULT_INHERITANCE_TAX), 0.0, 0.50)
@@ -577,6 +584,12 @@ func play_bone_dice(
 	var house_bias := _finite_float(table_rules.get("house_bias", 0.0), 0.0)
 	if absf(house_bias) > 0.05:
 		return {"ok": false, "error": "unfair_house_bias_rejected"}
+	# Lane N (ledger A107): the house's share of a win (per mille, told on the card) and the player's own cheating:
+	# "" | "unseen" (he turns one of his two dice over, if that helps him) | "caught" (the stake is lost).
+	var cut_pm := clampi(int(table_rules.get("house_cut_pm", 0)), 0, MAX_HOUSE_CUT_PM)
+	var sleight := String(table_rules.get("sleight", ""))
+	if not (sleight in ["", "unseen", "caught"]):
+		return {"ok": false, "error": "unknown_sleight"}
 
 	var st := ensure_slot(player_slot)
 	if wager_cp > int(st["coin_cp"]):
@@ -615,8 +628,20 @@ func play_bone_dice(
 				d2 = alt_d2
 				total = alt_total
 				scored = alt_scored
+	if sleight == "unseen":
+		# A die turned over shows its underside (opposite faces make seven).
+		for flip: Array in [[7 - d1, d2], [d1, 7 - d2]]:
+			var turned := _score_bone_dice(target_call, int(flip[0]) + int(flip[1]), opp_total, wager_cp)
+			if int(turned["net_cp"]) > int(scored["net_cp"]):
+				d1 = int(flip[0])
+				d2 = int(flip[1])
+				total = d1 + d2
+				scored = turned
+				break
+	elif sleight == "caught":
+		scored = {"outcome": "caught", "net_cp": -wager_cp}
 	var outcome := String(scored["outcome"])
-	var net_cp := int(scored["net_cp"])
+	var net_cp := less_cut(int(scored["net_cp"]), cut_pm)
 
 	used[rkey] = true
 	st["coin_cp"] = int(st["coin_cp"]) + net_cp
@@ -637,6 +662,105 @@ func play_bone_dice(
 		"coin_after_cp": int(st["coin_cp"]),
 		"fairness_proof": proof.substr(0, 16),
 	}
+	if sleight != "":
+		rec["sleight"] = sleight
+	var ledger: Array = st["gambling_ledger"]
+	ledger.append(rec)
+	if ledger.size() > 64:
+		ledger.pop_front()
+	return {"ok": true, "round": rec.duplicate(true)}
+
+
+## A win less the house's share (rounded to the nearest copper); losses and pushes as they are.
+static func less_cut(net_cp: int, cut_pm: int) -> int:
+	return net_cp - (net_cp * cut_pm + 500) / 1000 if net_cp > 0 else net_cp
+
+
+# ------------------------------------------------------------------ One-and-twenty (lane N, ledger A107)
+# A pack of forty: the faces one to ten, four of each, drawn as if from a well shuffled heap. The player draws until he
+# holds or passes 21; the house then draws until it has HOUSE_HOLDS or more. The hand is a function of world, slot,
+# opponent and round id, so a card shown on the way and the hand settled at the end can never differ.
+
+const MAX_HOUSE_CUT_PM := 150
+const HOUSE_HOLDS := 17
+const MAX_HAND := 10
+
+
+## The value of card `i` of `who` ("player" | "house") in round `round_id`.
+func card_of(player_slot: int, opponent_id: int, round_id: int, who: String, i: int) -> int:
+	var eid := RealmRng.hash_string("cards:%d:%d" % [player_slot, opponent_id])
+	return RealmRng.draw_int_range(RealmRng.salt_seed(world_seed, rng_salt_plr), eid, RealmRng.STREAM_PLR_GAMBLE, round_id,
+		(10 if who == "player" else 30) + i, 1, 10)
+
+
+## The first `n` cards of `who`.
+func hand_of(player_slot: int, opponent_id: int, round_id: int, who: String, n: int) -> Array:
+	var out: Array = []
+	for i in n:
+		out.append(card_of(player_slot, opponent_id, round_id, who, i))
+	return out
+
+
+static func hand_total(cards: Array) -> int:
+	var t := 0
+	for c: Variant in cards:
+		t += int(c)
+	return t
+
+
+## The house's whole hand: it draws to HOUSE_HOLDS.
+func house_hand(player_slot: int, opponent_id: int, round_id: int) -> Array:
+	var out: Array = []
+	while hand_total(out) < HOUSE_HOLDS and out.size() < MAX_HAND:
+		out.append(card_of(player_slot, opponent_id, round_id, "house", out.size()))
+	return out
+
+
+## Settles a hand in which the player drew `draws` cards. `table_rules` as play_bone_dice's (max_wager_cp, house_cut_pm,
+## sleight: "unseen" is a look at the next card, which changes nothing here; "caught" loses the stake).
+func play_cards(player_slot: int, wager_cp: int, round_id: int, draws: int, opponent_id: int = 101, table_rules: Dictionary = {}) -> Dictionary:
+	if not is_valid_slot(player_slot):
+		return {"ok": false, "error": "invalid_slot"}
+	if wager_cp <= 0:
+		return {"ok": false, "error": "non_positive_wager"}
+	if wager_cp > clampi(int(table_rules.get("max_wager_cp", MAX_TABLE_WAGER_CP)), 1, 2000):
+		return {"ok": false, "error": "wager_exceeds_table_limit"}
+	var sleight := String(table_rules.get("sleight", ""))
+	if not (sleight in ["", "unseen", "caught"]):
+		return {"ok": false, "error": "unknown_sleight"}
+	if draws < 2 or draws > MAX_HAND:
+		return {"ok": false, "error": "bad_draws"}
+	var cards := hand_of(player_slot, opponent_id, round_id, "player", draws)
+	if draws > 2 and hand_total(cards.slice(0, draws - 1)) > 21:
+		return {"ok": false, "error": "drew_past_the_end"}
+	var st := ensure_slot(player_slot)
+	if wager_cp > int(st["coin_cp"]):
+		return {"ok": false, "error": "insufficient_coin"}
+	var used: Dictionary = st["gambling_rounds_used"]
+	if used.has(str(round_id)):
+		return {"ok": false, "error": "duplicate_round_replay"}
+	var total := hand_total(cards)
+	var house: Array = []
+	var outcome := "loss"
+	if sleight == "caught":
+		outcome = "caught"
+	elif total <= 21:
+		house = house_hand(player_slot, opponent_id, round_id)
+		var ht := hand_total(house)
+		outcome = "win" if ht > 21 or total > ht else ("push" if total == ht else "loss")
+	var net_cp := less_cut(wager_cp, clampi(int(table_rules.get("house_cut_pm", 0)), 0, MAX_HOUSE_CUT_PM)) if outcome == "win" \
+		else (0 if outcome == "push" else -wager_cp)
+	used[str(round_id)] = true
+	st["coin_cp"] = int(st["coin_cp"]) + net_cp
+	var rec := {
+		"round_id": round_id, "call": "cards", "wager_cp": wager_cp, "dice": cards, "total": total,
+		"opp_dice": house, "opp_total": hand_total(house), "outcome": outcome, "net_cp": net_cp,
+		"coin_after_cp": int(st["coin_cp"]),
+		"fairness_proof": RealmRng.hash_variant({"seed": world_seed, "slot": player_slot, "round": round_id,
+			"dice": cards, "opp": house, "call": "cards", "net": net_cp}).substr(0, 16),
+	}
+	if sleight != "":
+		rec["sleight"] = sleight
 	var ledger: Array = st["gambling_ledger"]
 	ledger.append(rec)
 	if ledger.size() > 64:

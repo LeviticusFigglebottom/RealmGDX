@@ -10,6 +10,10 @@ extends RefCounted
 ##   the sitting   on the living clock (LivingClock.day_rolled), every sits_every_days days, resolve_council_vote runs
 ##                 for every open motion; the outcome is a crier line (outcomes, read by the hall's provider) and a
 ##                 proclamation on the notice board.
+##   the evening   the council sits in its chamber (TownCouncilHall) the evening before that day turns: a vote taken there
+##                 (sit_tonight) is that sitting, the day's turn takes whatever nobody heard. Whoever stands in the chamber
+##                 may speak once a motion (speak), which wins a bounded number of votes; the town's own business
+##                 (next_item) is put only before somebody from outside the council (open_sitting).
 ##   effects       two motions change the town, bounded and reversible: lower_tariff (buy-price relief at the home
 ##                 market, ValleySurfaces.policy_buy_relief_bp) and fund_watch (the watch's paid shift pays more,
 ##                 ValleyRankVerbs). Each starts at its peak and falls linearly to nothing over its days (the mean
@@ -34,7 +38,8 @@ var effects: Dictionary = {}         # motion_kind -> {faction_id, motion_id, ti
 var outcomes: Array = []             # newest last: {seq, day, kind, faction_id, motion_id, motion_kind, title, passed, ayes, nays, text}
 var outcome_seq := 0
 var sittings := 0
-var _slots: Dictionary = {}          # slot -> {lobbied: {motion_id: [councillor ids]}, dues_paid}
+var sat_for := 0                     # the sitting day whose council has sat already, the evening before
+var _slots: Dictionary = {}          # slot -> {lobbied: {motion_id: [councillor ids]}, dues_paid, spoken: {motion_id: {side, sway: {councillor id: moved}}}}
 var _clock_ref: WeakRef = null
 
 
@@ -129,10 +134,23 @@ func today() -> int:
 	return now_tick() / TICKS_PER_DAY
 
 
-## Days until the council next sits (1..sits_every).
+## Days until the council's next vote (1..sits_every; more once it has sat the evening before): on the day it says 1 the
+## council sits in the evening.
 func sits_in_days() -> int:
+	return next_sitting_day() - today()
+
+
+func next_sitting_day() -> int:
 	var e := sits_every()
-	return e - posmod(today(), e)
+	var n := today() + e - posmod(today(), e)
+	return n + e if sat_for >= n else n
+
+
+## When it next sits, as people say it.
+func sits_when() -> String:
+	var n := sits_in_days() - 1
+	var from := int(TownCouncilHall.cfg().get("from_hour", 17))
+	return word("sits_today" if n == 0 else ("sits_tomorrow" if n == 1 else "sits_in"), {"days": n, "hour": from})
 
 
 func place_name() -> String:
@@ -166,7 +184,7 @@ func town_faction() -> String:
 
 func _st(slot: int) -> Dictionary:
 	if not _slots.has(slot):
-		_slots[slot] = {"lobbied": {}, "dues_paid": 0}
+		_slots[slot] = {"lobbied": {}, "dues_paid": 0, "spoken": {}}
 	return _slots[slot]
 
 
@@ -208,6 +226,12 @@ func _charge(slot: int, cp: int) -> bool:
 
 static func dues_for(rank_index: int) -> int:
 	return maxi(0, int(data().get("dues_cp_per_rank", 5))) * maxi(0, rank_index)
+
+
+## Who put a motion before the council, as it is said to `slot`.
+func sponsor_of(m: Dictionary, slot: int) -> String:
+	var by := String(m.get("tabled_by", ""))
+	return by if by != "" else word("sponsor_you" if int(m.get("sponsor_slot", -1)) == slot else "sponsor_other")
 
 
 ## What the slot's next rank asks and whether it is met: {ok, reason, text, next_index, need, have, dues}.
@@ -323,7 +347,7 @@ func propose(slot: int, kind: String) -> Dictionary:
 				text = word("refused_off")
 		return {"ok": false, "error": err, "text": text}
 	var title := String((r["motion"] as Dictionary).get("title", kind))
-	return {"ok": true, "motion_id": String(r["motion_id"]), "text": word("motion_put", {"title": title, "days": sits_in_days()})}
+	return {"ok": true, "motion_id": String(r["motion_id"]), "text": word("motion_put", {"title": title, "when": sits_when()})}
 
 
 ## Whether an Elder could put `kind` before `fid`'s council now: it is neither before it nor in force.
@@ -458,9 +482,11 @@ func on_day() -> Dictionary:
 	if last_day_seen < 0:
 		last_day_seen = d
 	var e := sits_every()
-	if floori(float(d) / e) > floori(float(last_day_seen) / e):
+	if floori(float(d) / e) > floori(float(last_day_seen) / e) and sat_for < floori(float(d) / e) * e:
 		res["outcomes"] = sit()
 		res["sat"] = true
+	if d > last_day_seen and sits_in_days() == 1:
+		_proclaim(word("notice_title"), word("notice", {"place": place_name(), "when": sits_when()}), "notice:%d" % d)
 	last_day_seen = maxi(last_day_seen, d)
 	res["lapsed"] = _fade(d)
 	apply_effects()
@@ -481,6 +507,7 @@ func sit() -> Array:
 	for fk: Variant in fkeys:
 		var fid := String(fk)
 		for m: Dictionary in open_motions(fid):
+			var spoke := _words_on(fid, String(m["motion_id"]))
 			var r := fl.resolve_council_vote(fid, String(m["motion_id"]), now_tick())
 			if not bool(r.get("ok", false)):
 				continue
@@ -501,9 +528,148 @@ func sit() -> Array:
 			rec["ayes"] = int(res.get("ayes", 0))
 			rec["nays"] = int(res.get("nays", 0))
 			rec["swung_by_player"] = bool(res.get("swung_by_player", false))
+			rec["words"] = spoke
+			rec["votes"] = (res.get("ballots", []) as Array).map(func(b: Dictionary) -> Array: return [("p:" if String(b["voter_kind"]) == "player" else "") + str(b["id"]), String(b["name"]), String(b["vote"])])
 			_proclaim(word("proclamation_title", {"title": title, "verdict": verdict}), text, String(m["motion_id"]))
 			out.append(rec.duplicate(true))
 	return out
+
+
+# ------------------------------------------------------------------ the evening in the chamber
+
+## The council votes now, the evening before its day turns; that day's turn will not call it again. The outcomes.
+func sit_tonight() -> Array:
+	if sits_in_days() != 1:
+		return []
+	sat_for = next_sitting_day()
+	var out := sit()
+	apply_effects()
+	return out
+
+
+## The motion the town itself would bring to the next sitting ("" when a member's is before it, or all is in force).
+func next_item() -> String:
+	var fid := town_faction()
+	var fl := ledger()
+	if fid == "" or fl == null or not open_motions(fid).is_empty():
+		return ""
+	var in_force: Array = fl.get_enacted_policies(fid).map(func(p: Dictionary) -> String: return String(p["motion_kind"]))
+	var can: Array = wired_motions().filter(func(k: String) -> bool: return not in_force.has(k) and effect_for(k, fid) == 0)      # nor what the chosen councillor's promise gives already
+	return String(can[posmod(next_sitting_day() / sits_every(), can.size())]) if not can.is_empty() else ""
+
+
+## Somebody has come to hear the sitting: with nothing of a member's before it the council takes up the town's own
+## business. The open motions.
+func open_sitting() -> Array[Dictionary]:
+	var kind := next_item()
+	if kind != "" and sits_in_days() == 1:
+		ledger().table_motion(town_faction(), kind)
+	return open_motions(town_faction())
+
+
+## How the vote stands: {aye, nay, abstain: [ballots], ayes, nays, passed}, the members' own ballots counted.
+func standing_vote(fid: String, motion_id: String, less: Dictionary = {}) -> Dictionary:
+	var out := {"aye": [], "nay": [], "abstain": []}
+	var n := {"aye": 0, "nay": 0, "abstain": 0}
+	for b: Dictionary in ledger().council_ballots(fid, motion_id, less)["ballots"]:
+		(out[b["vote"]] as Array).append(b)
+		n[b["vote"]] = int(n[b["vote"]]) + 1
+	for pv: Dictionary in (ledger().get_motion(fid, motion_id).get("player_votes", {}) as Dictionary).values():
+		(out[pv["vote"]] as Array).append({"id": "p:%d" % int(pv["player_slot"]), "name": "", "vote": String(pv["vote"])})
+		n[pv["vote"]] = int(n[pv["vote"]]) + int(pv["weight"])
+	out.merge({"ayes": n["aye"], "nays": n["nay"], "passed": int(n["aye"]) > int(n["nay"])})
+	return out
+
+
+## The name a voter goes by to `slot`: a member of the council by his own, a player as "you" or another member.
+static func voter_name(id: String, name: String, slot: int) -> String:
+	return name if not id.begins_with("p:") else word("sponsor_you" if id == "p:%d" % slot else "sponsor_other")
+
+
+func has_spoken(slot: int, motion_id: String) -> bool:
+	return (_st(slot)["spoken"] as Dictionary).has(motion_id)
+
+
+func spoken_side(slot: int, motion_id: String) -> String:
+	return String(((_st(slot)["spoken"] as Dictionary).get(motion_id, {}) as Dictionary).get("side", ""))
+
+
+## Whom the slot's word for ("aye") or against ("nay") would win: [{id, name, sway}], those least sure of their own mind
+## first; at most `speech.votes` of them (`votes_member` for a sworn member), nobody further than `speech.reach` from it.
+func would_win(slot: int, motion_id: String, side: String) -> Array:
+	var fid := town_faction()
+	var sp: Dictionary = TownCouncilHall.cfg().get("speech", {})
+	var member := int(ledger().get_faction_rep(slot, fid).get("rank_index", 0)) >= int(sp.get("member_rank", 2))
+	var most := int(sp.get("votes_member" if member else "votes", 1))
+	var dir := 1.0 if side == "aye" else -1.0
+	var near: Array = []
+	for b: Dictionary in ledger().council_ballots(fid, motion_id)["ballots"]:
+		var short := FactionLedger.VOTE_AT - float(b["score"]) * dir
+		var sway := ceili(short + 0.01)
+		if String(b["vote"]) == side or sway > int(sp.get("reach", 30)) or absf(float(b["lobby_sway"]) + sway * dir) > FactionLedger.SWAY_MAX:
+			continue
+		near.append({"id": int(b["id"]), "name": String(b["name"]), "sway": sway * int(dir)})
+	near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return absi(int(a["sway"])) < absi(int(b["sway"])) if absi(int(a["sway"])) != absi(int(b["sway"])) else int(a["id"]) < int(b["id"]))
+	return near.slice(0, most)
+
+
+## The slot has its say on an open motion, once: {ok, error, won: [names]}.
+func speak(slot: int, motion_id: String, side: String) -> Dictionary:
+	var fl := ledger()
+	var fid := town_faction()
+	if fl == null or not fl.has_slot(slot) or not (side in ["aye", "nay"]) or String(fl.get_motion(fid, motion_id).get("status", "")) != "open":
+		return {"ok": false, "error": "not_before_it"}
+	if has_spoken(slot, motion_id):
+		return {"ok": false, "error": "spoken"}
+	var won: Array = []
+	var sway: Dictionary = {}
+	for w: Dictionary in would_win(slot, motion_id, side):
+		sway[str(int(w["id"]))] = fl.sway_councillor(fid, motion_id, int(w["id"]), int(w["sway"]))
+		won.append(String(w["name"]))
+	(_st(slot)["spoken"] as Dictionary)[motion_id] = {"side": side, "sway": sway}
+	return {"ok": true, "won": won}
+
+
+## What was said on a motion about to be voted on, and whether it counted: [{slot, side, won: [ids], counted}]. A word
+## counted when the same vote without it goes the other way.
+func _words_on(fid: String, motion_id: String) -> Array:
+	var out: Array = []
+	var slots := _slots.keys()
+	slots.sort()
+	for sl: Variant in slots:
+		var sp: Dictionary = (_slots[sl]["spoken"] as Dictionary).get(motion_id, {})
+		if not sp.is_empty():
+			var with_it := standing_vote(fid, motion_id)
+			out.append({"slot": int(sl), "side": String(sp["side"]), "won": (sp["sway"] as Dictionary).keys(),
+				"counted": bool(with_it["passed"]) != bool(standing_vote(fid, motion_id, sp["sway"])["passed"])})
+			(_slots[sl]["spoken"] as Dictionary).erase(motion_id)      # it is in the outcome now
+	return out
+
+
+## The outcomes of the last sitting, oldest first.
+func last_outcomes() -> Array:
+	var out: Array = []
+	for i in range(outcomes.size() - 1, -1, -1):
+		var o: Dictionary = outcomes[i]
+		if String(o["kind"]) != "sitting" or String(o["faction_id"]) != town_faction() or (not out.is_empty() and int(o["day"]) != int(out[0]["day"])):
+			continue
+		out.push_front(o)
+	return out
+
+
+## A chosen councillor's promise (TownElection): the effect a passed motion of `kind` has, for `days`, but no enactment of the
+## council's: a motion may still be put, and takes its place when it passes; what the council has in force is left as it is.
+## False when there is nothing to do or no such motion.
+func enact_pledge(kind: String, ref: String, days: int) -> bool:
+	var fid := town_faction()
+	var mc := motion_cfg(kind)
+	if fid == "" or mc.is_empty() or (strength_bp(kind) > 0 and not bool((effects[kind] as Dictionary).get("pledge", false))):
+		return false
+	effects[kind] = {"faction_id": fid, "motion_id": ref, "title": String((FactionLedger.MOTION_CATALOG[kind] as Dictionary)["title"]),
+		"enacted_day": today(), "peak_bp": clampi(int(mc.get("peak_bp", 0)), 0, BP), "days": maxi(1, days), "pledge": true}
+	apply_effects()
+	return true
 
 
 func _outcome(kind: String, fid: String, motion_id: String, motion_kind: String, title: String, text: String, d: int) -> Dictionary:
@@ -643,8 +809,10 @@ func save_shared_dict() -> Dictionary:
 		var e: Dictionary = effects[k]
 		eff[String(k)] = {"faction_id": String(e["faction_id"]), "motion_id": String(e["motion_id"]), "title": String(e["title"]),
 			"enacted_day": int(e["enacted_day"]), "peak_bp": int(e["peak_bp"]), "days": int(e["days"])}
+		if bool(e.get("pledge", false)):
+			eff[String(k)]["pledge"] = true
 	return {"schema_version": SCHEMA_VERSION, "last_day_seen": last_day_seen, "effects": eff, "outcomes": outcomes.duplicate(true),
-		"outcome_seq": outcome_seq, "sittings": sittings}
+		"outcome_seq": outcome_seq, "sittings": sittings, "sat_for": sat_for}
 
 
 func load_shared_dict(d: Variant) -> Dictionary:
@@ -662,16 +830,22 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		effects[String(k)] = {"faction_id": String(ed.get("faction_id", "")), "motion_id": String(ed.get("motion_id", "")),
 			"title": String(ed.get("title", "")), "enacted_day": int(ed.get("enacted_day", 0)),
 			"peak_bp": clampi(int(ed.get("peak_bp", 0)), 0, BP), "days": maxi(1, int(ed.get("days", 1)))}
+		if bool(ed.get("pledge", false)):
+			effects[String(k)]["pledge"] = true
 	outcomes.clear()
 	for o: Variant in (dd["outcomes"] as Array):
 		if o is Dictionary:
 			var od: Dictionary = (o as Dictionary).duplicate(true)
 			for ik: String in ["seq", "day", "ayes", "nays"]:
 				od[ik] = int(od.get(ik, 0))
+			for w: Variant in (od.get("words", []) as Array if od.get("words", []) is Array else []):
+				if w is Dictionary:
+					(w as Dictionary)["slot"] = int((w as Dictionary).get("slot", 0))
 			outcomes.append(od)
 	last_day_seen = int(dd.get("last_day_seen", -1))
 	outcome_seq = int(dd.get("outcome_seq", 0))
 	sittings = int(dd.get("sittings", 0))
+	sat_for = int(dd.get("sat_for", 0))
 	apply_effects()
 	return {"ok": true, "error": ""}
 
@@ -688,7 +862,8 @@ func to_dict(slot: int = -1) -> Dictionary:
 		for c: Variant in ((st["lobbied"] as Dictionary)[k] as Array):
 			ids.append(str(int(c)))   # Chronicle person ids are 64-bit: strings in JSON
 		lob[String(k)] = ids
-	return {"schema_version": SCHEMA_VERSION, "lobbied": lob, "dues_paid": int(st["dues_paid"])}
+	return {"schema_version": SCHEMA_VERSION, "lobbied": lob, "dues_paid": int(st["dues_paid"]),
+		"spoken": (st["spoken"] as Dictionary).duplicate(true)}
 
 
 func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
@@ -711,5 +886,13 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 			for c: Variant in raw:
 				ids.append(String(c).to_int() if c is String else int(c))
 		lob[String(k)] = ids
-	_slots[s] = {"lobbied": lob, "dues_paid": int(dd.get("dues_paid", 0))}
+	var spoken: Dictionary = {}
+	for k: Variant in (dd.get("spoken", {}) as Dictionary if dd.get("spoken", {}) is Dictionary else {}):
+		var w: Variant = (dd["spoken"] as Dictionary)[k]
+		if w is Dictionary and String((w as Dictionary).get("side", "")) in ["aye", "nay"] and (w as Dictionary).get("sway") is Dictionary:
+			var sway: Dictionary = {}
+			for ck: Variant in ((w as Dictionary)["sway"] as Dictionary):
+				sway[String(ck)] = int(((w as Dictionary)["sway"] as Dictionary)[ck])
+			spoken[String(k)] = {"side": String((w as Dictionary)["side"]), "sway": sway}
+	_slots[s] = {"lobbied": lob, "dues_paid": int(dd.get("dues_paid", 0)), "spoken": spoken}
 	return {"ok": true, "error": ""}

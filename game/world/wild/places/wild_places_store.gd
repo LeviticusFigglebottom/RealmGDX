@@ -16,6 +16,9 @@ var nests: Dictionary = {}       # nest/ground id -> WildNests state
 var last_day := -1               # the last day the nests were lived to
 var log: Array = []              # [{day, kind, id, text}], newest last, LOG_MAX
 var slots: Dictionary = {}       # slot -> slot state (see slot())
+var lies: Array = []             # the hunt: what lies killed and undressed, [{id, species, x, z, yaw, at}] (WildHunt)
+var hides: Dictionary = {}       # the hunt: how many hides and pieces of game the buyer took lately, {day, n}
+var gen := 0                     # one more with every load: what stands on the ground is set down again (not saved)
 
 
 static func register(p_session: Object) -> WildPlacesStore:
@@ -75,8 +78,13 @@ func on_leave_slot(_slot: int) -> void:
 
 
 func save_shared_dict() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "places": places.duplicate(true), "nests": nests.duplicate(true),
+	var out := {"schema_version": SCHEMA_VERSION, "places": places.duplicate(true), "nests": nests.duplicate(true),
 		"last_day": last_day, "log": log.duplicate(true)}
+	if not lies.is_empty():                             # (a save without a hunt keeps its old shape)
+		out["lies"] = lies.duplicate(true)
+	if not hides.is_empty():
+		out["hides"] = hides.duplicate()
+	return out
 
 
 func load_shared_dict(d: Variant) -> Dictionary:
@@ -92,6 +100,13 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		nests[String(k)] = st
 	last_day = int(dd.get("last_day", -1))
 	log = (dd.get("log", []) as Array).duplicate(true)
+	lies = []
+	for l: Variant in (dd["lies"] as Array if dd.get("lies") is Array else []):
+		if l is Dictionary and (l as Dictionary).has_all(["id", "species", "x", "z", "yaw", "at"]):
+			var e: Dictionary = l
+			lies.append({"id": int(e["id"]), "species": String(e["species"]), "x": float(e["x"]), "z": float(e["z"]), "yaw": float(e["yaw"]), "at": int(e["at"])})
+	hides = _ints(dd.get("hides", {}))
+	gen += 1
 	slots.clear()
 	return {"ok": true, "error": ""}
 

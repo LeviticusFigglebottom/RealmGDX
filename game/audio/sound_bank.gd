@@ -561,7 +561,9 @@ func clear_cache() -> void:
 	_stream_cache.clear()
 
 
-## Reads every effect and loop of the manifest on a worker (7 MB in all), so that no sound is read from the disk in the
+var warm_unlisted := true                 # (test_audio_bank's plant)
+
+## Reads every effect and loop of the manifest, and every effect without a row, on a worker (9 MB in all), so that no sound is read from the disk in the
 ## frame that first needs it: the first blow of a journey stood still for it.
 func warm(only := "") -> void:                    # `only`: the cues of one manifest ("deed_sounds.json")
 	if _warm_task >= 0:
@@ -574,6 +576,13 @@ func warm(only := "") -> void:                    # `only`: the cues of one mani
 		if (kind == "sfx" or kind == "loop") and not _stream_cache.has("disk:%s" % String(n)):
 			want.append(String(n))
 			_warm_out[String(n)] = {"kind": kind}
+	# The effects that lie in the folder and have no row (a hundred: every animal's voice): each held the frame that first needed it 30 to 50 ms.
+	if warm_unlisted:
+		for f: String in ResourceLoader.list_directory(asset_base_dir.path_join("sfx")):
+			var n2 := f.get_basename()
+			if "." + f.get_extension() in ASSET_EXTS and not _warm_out.has(n2) and not _stream_cache.has("disk:%s" % n2):
+				want.append(n2)
+				_warm_out[n2] = {"kind": _infer_kind(n2)}
 	_warm_task = WorkerThreadPool.add_task(func() -> void:
 		for n: String in want:
 			var row: Dictionary = _warm_out[n]

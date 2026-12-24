@@ -333,6 +333,14 @@ func _test_merge_semantics() -> void:
 	_check(_json(deer["flee_m"]) == _json(_row(base["animals"], "deer")["flee_m"]), "merge.override_is_deep_merge")
 	_check(float(got["wary_at_flee_mult"]) == 1.8, "merge.scalar_set")
 	_check(got.keys() == base.keys(), "merge.key_order_kept")
+	# DataRoot.shared_json: what load_json says, read once; another set of packs starts it anew.
+	var one: Variant = DataRoot.shared_json("ai/wildlife.json")
+	var reads := DataRoot.files_read
+	_check(_json(one) == _json(got) and is_same(one, DataRoot.shared_json("ai/wildlife.json")) and DataRoot.files_read == reads, "merge.shared_json_layered_and_read_once")
+	DataPacks.configure({"no_mods": true})
+	_check(_json(DataRoot.shared_json("ai/wildlife.json")) == _json(base) and DataRoot.files_read > reads, "merge.shared_json_anew_without_the_pack")
+	DataPacks.configure({"pack_dirs": [example]})
+	_check(_json(DataRoot.shared_json("ai/wildlife.json")) == _json(got), "merge.shared_json_anew_with_the_pack")
 	var rt := DataPacks.load_json("ai/road_traffic.json") as Dictionary
 	var rt0 := DataRoot.load_core_json("ai/road_traffic.json") as Dictionary
 	var classes := rt["classes"] as Dictionary

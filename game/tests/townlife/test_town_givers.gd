@@ -10,6 +10,8 @@ extends SceneTree
 ##   GV5  goods brought: bought at a stall by its card, handed over, paid what they cost and something over
 ##   GV6  quick save with one in hand, quick load: it is in hand still, with its note
 ##   GV7  the next is asked for a day later, not at once; one not done in its days lapses
+##   GV9  while stallholders march, the stalls still kept sell their goods too
+##   GV8  the clerk called to the host: a deputy holds his list and says so; no job sends word to somebody who is away
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_givers.gd
 
 const TD := preload("res://tests/townlife/town_drive.gd")
@@ -61,6 +63,14 @@ func _agent(key: String) -> Object:
 	return null
 
 
+## The second job of `giver` whose word goes to somebody who is in town.
+func _second(giver: String, book: ValleyErrands) -> String:
+	for r: Dictionary in book._giver_rows(giver).slice(1):
+		if book.away(String((r["goal"] as Dictionary).get("tell", ""))) == "":
+			return String(r["id"])
+	return ""
+
+
 func _buttons() -> Array:
 	var out: Array = []
 	var list := _talk().panel.find_child("ChoicesList", true, false) if _talk().panel != null else null
@@ -100,7 +110,7 @@ func _bye() -> void:
 
 ## Walks up to `key` and talks; waits by the wait key, an hour at a time, until the day has them out of doors. The words said.
 func _meet(key: String) -> String:
-	var names := Array(_board().errand_book()._name_of(key).split(" ", false)).filter(func(w: String) -> bool: return not w in ["Clerk", "Sister", "Matron", "Ser", "Old"])
+	var names := Array(_board().errand_book()._name_of(key).split(" ", false)).filter(func(w: String) -> bool: return not w in ["Clerk", "Sister", "Matron", "Ser", "Old", "Warden", "Sergeant", "Captain", "Mastersmith"])
 	var first := String(names[0]) if not names.is_empty() else key
 	for _h in 40:
 		var a := _agent(key)
@@ -118,6 +128,8 @@ func _meet(key: String) -> String:
 					return " | ".join(PackedStringArray((_talk().last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l.get("text", "")))))
 				await _bye()
 				await D.frames(20)
+		if _h % 4 == 0:
+			print("  looking for %s at %.1f h: %s, %s; prompt '%s'" % [key, TownLife.hour_of(v), "nobody" if a == null else String(a.get(&"phase")), "" if a == null else str(a.get(&"pos")), D.prompt()])
 		await _hour()
 	return ""
 
@@ -150,10 +162,36 @@ func _work() -> void:
 	var up := _board().notices(v.local_slot).any(func(n: Dictionary) -> bool: return String(n["title"]) == String(loose["title"]))
 	loose["giver"] = GIVERS[0]
 	_gate("GV1p", posted.is_empty() and up, "the notice board has none of it; planted: a row that nobody gives stands there")
+	# ---- the clerk may be called to the host: the first deputy in town holds his list, says so, and gives it back
+	var gone: Dictionary = (v.session.realm_watch as RealmWatch).absent_keys
+	var was := gone.duplicate()
+	var told: Array = []
+	for how: String in ["", "levy", "fell"]:
+		gone.clear()
+		if how != "":
+			gone["rowan_ash"] = how
+			gone["lyra_fenwick"] = "levy"
+		told.append([book.stands_for("rowan_ash"), String(book.offer_of(v.local_slot, book.stands_for("rowan_ash")).get("giver_name", "")), str(book.offer_of(v.local_slot, book.stands_for("rowan_ash"))), book.is_giver("garren_pike")])
+	gone.clear()
+	gone["orin_forge"] = "levy"
+	var no_word: bool = book.quest_of(book._giver_rows("rowan_ash")[1])["template_id"] == "guild_measure" and _second("rowan_ash", book) != "guild_measure"
+	gone.clear()
+	gone.merge(was)
+	_gate("GV8", told[0][0] == "rowan_ash" and not told[0][3] and told[1][0] == "garren_pike" and told[1][3] and String(told[1][1]).contains("Pike") and String(told[1][2]).contains("Rowan marched with the host")
+		and String(told[2][2]).contains("Rowan is not coming back") and String(told[1][2]).contains("bring them to Sergeant Garren Pike") and no_word, "while the clerk is with the host his deputy asks in his place, and no word goes to one who is away",
+		"today the clerk is '%s', his list is with %s; %s" % [book.away("rowan_ash"), book.stands_for("rowan_ash"), str(told[1]).left(300)])
+	var lines: Array = ValleyDeedsPresenter.stall_cfg()["lines"]
+	var on_sale := func(kept: Array) -> Array:
+		var out: Array = []
+		for i: int in kept:
+			out.append_array((lines[i] as Array) + ValleyDeedsPresenter.minded_goods(i, kept, lines))
+		return out
+	var every := lines.all(func(l: Array) -> bool: return l.all(func(g: String) -> bool: return on_sale.call([0, 2]).has(g) and on_sale.call([4]).has(g)))
+	_gate("GV9", every and ValleyDeedsPresenter.minded_goods(1, [0, 2], lines).is_empty() and not ((lines[0] as Array) + (lines[2] as Array)).has("timber"), "with two stalls kept, or one, every good of the market is still sold; planted: without the neighbours' help there is no timber")
 	# ---- each asks, and one is taken from each
 	for g: String in GIVERS:
 		var first: Dictionary = book._giver_rows(g)[0]
-		var said := await _meet(g)
+		var said := await _meet(book.stands_for(g))
 		var asked := said.contains(String(first["offer"]).substr(0, 40)) and _ids().has("hook:accept")
 		var took := await _press("hook:accept")
 		var e := _entry(String(first["id"]))
@@ -190,7 +228,7 @@ func _work() -> void:
 	var m1 := _purse()
 	var bought := await _buy(good, n)
 	var m2 := _purse()
-	await _meet("rowan_ash")
+	await _meet(book.stands_for("rowan_ash"))
 	var gave := await _press("hook:turn_in")
 	await _bye()
 	_gate("GV5", bought and gave and v.session.surfaces.goods_of(v.local_slot, good) == 0 and _purse() > m1 and String(_entry(String(guild["id"]))["status"]) == "completed",
@@ -199,7 +237,7 @@ func _work() -> void:
 	var lord: Dictionary = book._giver_rows("ser_aldric")[0]
 	for _i in 24:
 		await _hour()
-	_gate("GV7b", String(book.offer_of(v.local_slot, "rowan_ash").get("template_id", "")) == String(book._giver_rows("rowan_ash")[1]["id"]), "a day later the clerk has another")
+	_gate("GV7b", String(book.offer_of(v.local_slot, book.stands_for("rowan_ash")).get("template_id", "")) == _second("rowan_ash", book), "a day later the clerk has another")
 	var in_time := not book.in_hand(v.local_slot, "ser_aldric").is_empty()
 	ValleyOrientation.pass_minutes(v, (int(lord["days"]) + 1) * 1440)          # scaffolding: the days go by
 	_gate("GV7c", in_time and book.in_hand(v.local_slot, "ser_aldric").is_empty() and String(_entry(String(lord["id"]))["status"]) == "failed", "Ser Aldric's word, never carried, lapses when its days are out")

@@ -18,12 +18,19 @@ extends RefCounted
 ##   station_order  {station, recipe, quality}       a piece ordered from the forge's own smith: part paid now, booked
 ##                                                   with the M13 commissions (EnchantingReservedCrafts), saved with them
 ##   station_collect {station, order_id}             fetched there once it is ready, the rest paid
+##   station_mend   {station, item_id, by}           worn gear mended at the forge: `self` for slips of iron, back to what
+##                                                   his hand can do; `smith` for coin, whole (MendRules)
 ##   station_buy    {station}                        the bench's keeper sells a bunch of herbs (bounded)
 ##
 ## What goes in matters: materials come out of the player's own goods (ValleySurfaces: iron, timber, grain,
 ## meat_fish, luxury) or gathered flora (ItemLedger goods: herbs, mushrooms), and the material, the quench, the
 ## seasoning and the hands-on loop all feed CraftProfile, so the item's quality, stats and value change with them.
 ## The thing made is a real ItemModel in the slot's ItemLedger (saved in LDGR).
+##
+## W crafts two: the weaver's loom and the potter's wheel are rows of data (themes/<id>/crafting/town_stations.json, merged
+## into the tables below when the class loads): what they make is minted by the reserved crafts (EnchantingReservedCrafts,
+## its fibres, clays, dyes and glazes), and hand_work_cp says what an hour of careful or rough work at them is worth.
+## Their by-hand way is one loop (_loop_step): hold a measure between its marks while the work slips it.
 ##
 ## Bounded exits into the economy (VISION 2.1):
 ##   - a buyer pays the piece's fair value (what its inputs cost in the town where it was made, the price paid for
@@ -41,8 +48,17 @@ extends RefCounted
 const SCHEMA_VERSION := 1
 const NODE_META := &"w_station_craft"
 const MODES: Array[String] = ["simple", "standard", "deep"]
-const STATIONS: Array[String] = ["forge", "kitchen", "bench"]
-const OPS: Array[StringName] = [&"station_mode", &"station_craft", &"station_sell", &"station_buy", &"station_order", &"station_collect"]
+const TOWN_STATIONS := "crafting/town_stations.json"
+## The tables a theme's town stations add to are filled at the first question, never at the class's load: a class of the
+## circle ThemeData stands in may load this one before ThemeData's own statics are there.
+static var _tables := {}
+static var _all_stations: Array[String] = []
+static var STATIONS: Array[String]:
+	get:
+		if _all_stations.is_empty():
+			_all_stations = _stations()
+		return _all_stations
+const OPS: Array[StringName] = [&"station_mode", &"station_craft", &"station_sell", &"station_buy", &"station_order", &"station_collect", &"station_mend"]
 const ORDERS_DATA := "ai/valley_smith_orders.json"
 
 const SALES_PER_DAY := 3
@@ -51,29 +67,36 @@ const GLUT_FLOOR := 0.4
 const TOWN_BAND := Vector2(0.6, 1.6)
 ## A buyer's day purse at the town's ordinary prices; it follows the town's price index for its trade half the way
 ## (buyer_purse), so that stuff brought from a cheap town does not make a dear one's buyer a mint (test_w_no_money_loop NL5).
-const BUYER_PURSE_CP := {"forge": 140, "kitchen": 90, "bench": 120}
+const _BUYER_PURSE_CP_HOME := {"forge": 140, "kitchen": 90, "bench": 120}
+static var BUYER_PURSE_CP: Dictionary:
+	get: return _table("purse_cp", _BUYER_PURSE_CP_HOME)
 ## What each station's keeper sells you from their own store (bounded a day): the smith a bar of iron and a sack of
 ## charcoal, the innkeeper a cut of meat and a measure of grain, the wise-woman a bunch of herbs. At the town's price
 ## plus SUPPLY_MARKUP, so buying a lot to sell its work back is never a free loop.
-const SUPPLY := {
+const _SUPPLY_HOME := {
 	"forge": {"label": "a bar of iron and a sack of charcoal", "goods": {"iron": 1, "timber": 1}, "per_day": 4},
 	"kitchen": {"label": "a cut of meat and a measure of grain", "goods": {"meat_fish": 1, "grain": 1}, "per_day": 4},
 	"bench": {"label": "a bunch of herbs", "flora": {"herbs": 2}, "per_day": 3},
 }
+static var SUPPLY: Dictionary:
+	get: return _table("supply", _SUPPLY_HOME)
 const SUPPLY_MARKUP := 1.1
 const SKILL_START := 30
 const SKILL_MAX := 80
 const SKILL_PER_CRAFT := 2
 ## In-game minutes a piece takes at each station (audit 1 round 2: making took no time). The walked clock runs them
 ## on (ValleyLand.pass_time) when the piece is made.
-const WORK_MINUTES := {"forge": 120, "kitchen": 60, "bench": 90}
+## At the loom and the wheel a recipe has its own hours (minutes_of); this is its first recipe's.
+const _WORK_MINUTES_HOME := {"forge": 120, "kitchen": 60, "bench": 90}
+static var WORK_MINUTES: Dictionary:
+	get: return _table("minutes", _WORK_MINUTES_HOME)
 const TICKS_PER_DAY := 1440
 ## The most seconds one anvil step may carry: the billet and the swing are read between steps, not run by the sender.
 const ANVIL_DT_MAX_S := 30.0
 
 ## Each station: its CraftingData station and heat, the buyer, and the market good whose town price its trade
 ## follows. `domain` is the ItemLedger craft (forge_item / cook_dish / brew_potion).
-const STATION_SPECS := {
+const _STATION_SPECS_HOME := {
 	"forge": {"title": "The Smithy's Forge", "station": "st.forge", "hs": "hs.charcoal", "domain": "forge",
 		"buyer": "the smith", "trade_good": "tools_weapons", "kinds": ["weapon", "tool", "armour"]},
 	"kitchen": {"title": "The Flagon's Yard Kitchen", "station": "st.kitchen", "hs": "hs.wood_fire", "domain": "cook",
@@ -81,9 +104,11 @@ const STATION_SPECS := {
 	"bench": {"title": "The Wise-Woman's Bench", "station": "st.alembic", "hs": "hs.charcoal", "domain": "alchemy",
 		"buyer": "the wise-woman", "trade_good": "luxury", "kinds": ["potion", "tonic", "remedy"]},
 }
+static var STATION_SPECS: Dictionary:
+	get: return _table("spec", _STATION_SPECS_HOME)
 
 ## Recipes: what is made and the goods it always takes (`goods` from ValleySurfaces, `flora` from ItemLedger goods).
-const RECIPES := {
+const _RECIPES_HOME := {
 	"forge": [
 		{"id": "knife", "label": "a knife", "base": "wpn.short.knife", "goods": {"iron": 1, "timber": 1}},
 		{"id": "hatchet", "label": "a hatchet", "base": "wpn.heavy.hatchet", "goods": {"iron": 1, "timber": 2}},
@@ -99,10 +124,12 @@ const RECIPES := {
 		{"id": "decoction", "label": "a strong decoction", "process": "alch.decoct", "base": "base.water", "flora": {"herbs": 3}},
 	],
 }
+static var RECIPES: Dictionary:
+	get: return _table("recipes", _RECIPES_HOME)
 
 ## Materials: the choice that changes what the thing is made of, and what it costs on top of the recipe.
 ## forge: `inputs` are CraftingData material shares; kitchen/bench: ingredient shares.
-const MATERIALS := {
+const _MATERIALS_HOME := {
 	"forge": [
 		{"id": "bloom", "label": "plain bloom iron", "inputs": [["ferrous.bloom", 1.0]], "goods": {}},
 		{"id": "carbon", "label": "iron worked with charcoal (steeled)", "inputs": [["ferrous.bloom", 0.875], ["add.carbon", 0.125]], "goods": {"timber": 1}},
@@ -117,9 +144,11 @@ const MATERIALS := {
 		{"id": "mushroom", "label": "herbs and wood mushroom", "inputs": [["herb.bitter", 0.5], ["herb.mild", 0.25], ["mushroom.common", 0.25]], "flora": {"mushrooms": 1}},
 	],
 }
+static var MATERIALS: Dictionary:
+	get: return _table("materials", _MATERIALS_HOME)
 
 ## Standard mode's process choice: forge quench, kitchen fire, bench fire.
-const PROCESS_CHOICES := {
+const _PROCESS_CHOICES_HOME := {
 	"forge": [
 		{"id": "oil", "label": "quench in oil", "quench": "q.oil", "temper": "t.straw"},
 		{"id": "water", "label": "quench in water", "quench": "q.water", "temper": "t.none"},
@@ -134,6 +163,8 @@ const PROCESS_CHOICES := {
 		{"id": "fierce", "label": "a fierce flame", "temp_frac": 1.35},
 	],
 }
+static var PROCESS_CHOICES: Dictionary:
+	get: return _table("processes", _PROCESS_CHOICES_HOME)
 
 ## Ingredient ids for the kitchen's goods.
 const GOOD_INGREDIENT := {"meat_fish": "meat.domestic", "grain": "grain.hardy"}
@@ -146,9 +177,11 @@ const FLORA_PREFIX := {"herbs": "herb.", "mushrooms": "mushroom."}
 ## What the walked forage picks (ValleySession.perform_gather_action) and the weight of one bunch.
 const FORAGE_FLORA: Array[String] = ["herbs", "mushrooms", "wild_berries", "resin_bark"]
 const FLORA_UNIT_KG := 0.1
+const HEAVY_FLORA := {"clay": 1.0}      # a lump of clay is no bunch of herbs
 const SRC_GATHER := "w_gather"
 const SRC_BENCH := "w_bench"
 
+static var planted_loose_cap := false     # the planted fault of test_w_crafts_two_live: the loom and the wheel's buyers forget the day's count and purse
 static var planted_deaf_hammer := false   # the planted fault of test_w_forge_game_live: the piece does not hear the blows
 var mode_by_slot: Dictionary = {}       # slot -> mode chosen at a station ("" = the knob's default)
 var day_by_slot: Dictionary = {}        # slot -> day index of the counters below
@@ -159,6 +192,8 @@ var made_by_slot: Dictionary = {}       # slot -> {station: n made}
 var deep_by_slot: Dictionary = {}       # slot -> {station, recipe, material, ...} an open hands-on loop
 var buyers: Dictionary = {}             # settlement id (String) -> {station: {glut, spent_cp, day}}
 var last_by_slot: Dictionary = {}       # slot -> last result (not saved)
+var slips_by_slot: Dictionary = {}      # slot -> slips of iron left of a cut bar (MendRules)
+static var planted_free_mend := false   # the planted fault of test_w_mend_live: the smith forgets to take his coin
 
 
 ## The session's crafting authority (one per ValleySession, kept on its meta).
@@ -181,6 +216,80 @@ static func register_ops() -> void:
 	CommandOps.register(&"station_buy", CommandOps.Route.SIM, ["station"])
 	CommandOps.register(&"station_order", CommandOps.Route.SIM, ["station", "recipe", "quality"])
 	CommandOps.register(&"station_collect", CommandOps.Route.SIM, ["station", "order_id"])
+	CommandOps.register(&"station_mend", CommandOps.Route.SIM, ["station", "item_id", "by"])
+
+
+# ------------------------------------------------------------------ the town stations out of data (W crafts two)
+
+static func town_doc() -> Dictionary:
+	return ThemeData.table(TOWN_STATIONS)
+
+
+static func town_row(station: String) -> Dictionary:
+	return (town_doc().get("stations", {}) as Dictionary).get(station, {})
+
+
+## True at the stations that are rows of data and mint through the reserved crafts (the loom, the wheel).
+static func is_town(station: String) -> bool:
+	return not town_row(station).is_empty()
+
+
+static func town_word(station: String, key: String) -> String:
+	return String((town_row(station).get("words", {}) as Dictionary).get(key, ""))
+
+
+static func _stations() -> Array[String]:
+	var out: Array[String] = ["forge", "kitchen", "bench"]
+	for st: Variant in town_doc().get("order", []):
+		out.append(String(st))
+	return out
+
+
+static func _table(what: String, base: Dictionary) -> Dictionary:
+	if not _tables.has(what):
+		_tables[what] = _with(what, base.duplicate(true))
+	return _tables[what]
+
+
+## `base` with the data stations' own rows of `what` added.
+static func _with(what: String, base: Dictionary) -> Dictionary:
+	for st_v: Variant in town_doc().get("order", []):
+		var row := town_row(String(st_v))
+		match what:
+			"spec":
+				base[st_v] = {"title": row["title"], "domain": "town", "buyer": row["buyer"], "trade_good": row["trade_good"], "kinds": row["kinds"]}
+			"minutes":
+				base[st_v] = int(((row["recipes"] as Array)[0] as Dictionary)["minutes"])
+			"purse_cp":
+				base[st_v] = int(row["purse_cp"])
+			_:
+				base[st_v] = row[what]
+	return base
+
+
+## The hours a piece takes, in minutes: the station's, or at a data station its recipe's and its process's together.
+static func minutes_of(station: String, recipe_id: String, process_id: String = "") -> int:
+	if not is_town(station):
+		return int(WORK_MINUTES.get(station, 60))
+	return int(recipe_of(station, recipe_id).get("minutes", WORK_MINUTES[station])) + int(process_of(station, process_id).get("minutes", 0))
+
+
+## How careful a piece of quality `q` is, 0..1, by the data's marks: the first care counts most.
+static func care_of(q: float) -> float:
+	var pay: Dictionary = town_doc()["pay"]
+	return sqrt(clampf(inverse_lerp(float(pay["q_lo"]), float(pay["q_hi"]), q), 0.0, 1.0))
+
+
+## What a piece off the loom or the wheel is worth: its stuff, and the hours in it, both by how careful the work is.
+static func hand_work_cp(cost_cp: int, minutes: int, q: float) -> int:
+	var pay: Dictionary = town_doc()["pay"]
+	var care := care_of(q)
+	return maxi(1, roundi(float(cost_cp) * lerpf(float(pay["rough"]), float(pay["best"]), care)) + hours_cp(minutes, q))
+
+
+## The part of that which is the hours in it: what a full shelf takes off (quote).
+static func hours_cp(minutes: int, q: float) -> int:
+	return roundi(float((town_doc()["pay"] as Dictionary)["hour_cp"]) * float(minutes) / 60.0 * care_of(q))
 
 
 # ------------------------------------------------------------------ reads (card, tests)
@@ -263,7 +372,7 @@ func deep_state(slot: int) -> Dictionary:
 
 
 ## Everything a recipe + material takes: {goods: {good: n}, flora: {id: n}}.
-static func needs(station: String, recipe_id: String, material_id: String) -> Dictionary:
+static func needs(station: String, recipe_id: String, material_id: String, process_id: String = "") -> Dictionary:
 	var r := recipe_of(station, recipe_id)
 	var m := material_of(station, material_id)
 	var goods: Dictionary = (r.get("goods", {}) as Dictionary).duplicate()
@@ -272,6 +381,11 @@ static func needs(station: String, recipe_id: String, material_id: String) -> Di
 	var flora: Dictionary = (r.get("flora", {}) as Dictionary).duplicate()
 	for f: String in (m.get("flora", {}) as Dictionary):
 		flora[f] = int(flora.get(f, 0)) + int(m["flora"][f])
+	var p := process_of(station, process_id)       # the dye or the glaze (only the data stations' processes take stuff)
+	for g2: String in (p.get("goods", {}) as Dictionary):
+		goods[g2] = int(goods.get(g2, 0)) + int(p["goods"][g2])
+	for f2: String in (p.get("flora", {}) as Dictionary):
+		flora[f2] = int(flora.get(f2, 0)) + int(p["flora"][f2])
 	return {"goods": goods, "flora": flora}
 
 
@@ -326,10 +440,27 @@ const LEVIED_PURSE_SHARE := 0.5         # the journeyman who minds the forge mea
 
 
 func keeper_on_levy(session: Object, station: String) -> bool:
-	if not LEVIED_KEEPER.has(station) or not RealmWatch.on_levy(session, String(LEVIED_KEEPER[station])):
+	var key := String(LEVIED_KEEPER.get(station, town_row(station).get("keeper", "")))
+	if key == "" or not RealmWatch.on_levy(session, key):
 		return false
-	var vm: Variant = session.get(&"valley_map")      # the home smith: another town's forge has its own
-	return not (vm is ValleyMap) or (vm as ValleyMap).hamlets.is_empty() or int((vm as ValleyMap).hamlets[0]["settlement_id"]) == int(session.get(&"active_settlement_id"))
+	return at_home(session, int(session.get(&"active_settlement_id")))      # another town's house has its own keeper
+
+
+## True in the home town, whose keepers are known by name (data); every other town's are its houses' own (TownDuties).
+static func at_home(session: Object, settlement_id: int) -> bool:
+	var vm: Variant = session.get(&"valley_map")
+	return not (vm is ValleyMap) or (vm as ValleyMap).hamlets.is_empty() or int((vm as ValleyMap).hamlets[0]["settlement_id"]) == settlement_id
+
+
+## Who takes orders and mends at the forge of the town the slot is in: {key, maker_id, name, guild}. `called`: the name of the
+## keeper of the house there, when it is not the home smithy.
+func smith_here(session: Object, slot: int, called := "") -> Dictionary:
+	var maker: Dictionary = orders_doc()["maker"]
+	var sid := _settlement(session, slot)
+	if at_home(session, sid):
+		return maker
+	var nm := called if called != "" else String(session.call(&"settlement_name", sid))
+	return {"key": "town_smith", "maker_id": hash("%d:%s" % [sid, nm]) & 0x7FFFFFFF, "name": nm, "guild": maker["guild"]}
 
 
 ## What the station's own stock (SUPPLY goods) costs in this town against the realm's ordinary prices, 0.25..4 (the
@@ -373,7 +504,15 @@ func quote(session: Object, slot: int, station: String, item: ItemModel) -> Dict
 	var bk := _sk_book(session)   # cloud SK: the slot's trade perks
 	var gf := glut_factor(glut_seen(bk, slot, int(b["glut"])))
 	# The town's prices are in the piece's worth already (W: fair is measured against town_cost), so not counted again.
+	if is_town(station):       # the stuff in it is paid for whatever stands on his shelf; the glut is on the hours
+		var made: Variant = item.craft_profile.get("w_station") if item.craft_profile is Dictionary else null
+		var work := int((made as Dictionary).get("hours_cp", fair)) if made is Dictionary else fair
+		gf = float(fair - work + roundi(float(work) * gf)) / float(maxi(1, fair))
 	var price := maxi(1, int(round(float(fair) * gf * (sk_fx(session, slot, "smithing.sale_mult") if station == "forge" else 1.0))))  # cloud SK
+	# Cloud W: a dish that has stood for days feeds less (TableRules.food_share), and the innkeeper pays for what it feeds.
+	var share := TableRules.food_share(_ledger(session), item, _tick(session))
+	if share < 1.0:
+		price = maxi(1, int(round(float(price) * share)))
 	# A piece worth more than his day's purse is not turned away for good: he offers the purse, if that is half its worth or more.
 	var left := buyer_purse(session, station) - int(b["spent_cp"])
 	var short := price > left and left * 2 >= price
@@ -467,6 +606,8 @@ func handle(session: Object, cmd: GameCommand) -> Dictionary:
 			res = _cmd_order(session, cmd.slot, cmd.args)
 		&"station_collect":
 			res = _cmd_collect(session, cmd.slot, cmd.args)
+		&"station_mend":
+			res = _cmd_mend(session, cmd.slot, cmd.args)
 		_:
 			res = {"ok": false, "error": "unknown station op"}
 	last_by_slot[cmd.slot] = res
@@ -513,14 +654,14 @@ func _cmd_craft(session: Object, slot: int, a: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "unknown recipe or material"}
 	if mode == "deep" or (mode == "standard" and station == "forge" and a.has("step")):
 		return _deep(session, slot, station, recipe_id, material_id, a, mode)
-	var need := needs(station, recipe_id, material_id)
+	var proc_id := String(a.get("process", String((PROCESS_CHOICES[station] as Array)[0]["id"])))
+	if mode == "simple" or process_of(station, proc_id).is_empty():
+		proc_id = String((PROCESS_CHOICES[station] as Array)[0]["id"])
+	var need := needs(station, recipe_id, material_id, proc_id)
 	var take := forge_need(session, slot, station, need)   # cloud SK: fuel saved
 	var short := shortfall(session, slot, take)
 	if not short.is_empty():
 		return {"ok": false, "error": "short", "short": short, "station": station}
-	var proc_id := String(a.get("process", String((PROCESS_CHOICES[station] as Array)[0]["id"])))
-	if mode == "simple" or process_of(station, proc_id).is_empty():
-		proc_id = String((PROCESS_CHOICES[station] as Array)[0]["id"])
 	var timing := clampf(float(a.get("timing", 0.75)), 0.0, 1.0)
 	var cost := town_cost(session, need)
 	var made := _make(session, slot, station, recipe_id, material_id, proc_id, mode, {"timing": timing})
@@ -539,7 +680,7 @@ func _make(session: Object, slot: int, station: String, recipe_id: String, mater
 	var m := material_of(station, material_id)
 	var p := process_of(station, proc_id)
 	var skill := hand_of(session, slot, station)   # cloud SK: the smithing tree's hand at the forge
-	if mode == "standard":
+	if mode == "standard" or (mode == "simple" and is_town(station)):   # the loom and the wheel: one press is steady work
 		skill = 0.5 * skill + 0.5 * 100.0 * float(hands.get("timing", 0.75))
 	if hands.has("skill_override"):
 		skill = float(hands["skill_override"])
@@ -552,6 +693,8 @@ func _make(session: Object, slot: int, station: String, recipe_id: String, mater
 	var origin := _origin(session, slot)
 	var res: Dictionary
 	match String(spec_s["domain"]):
+		"town":
+			res = _make_town(session, slot, station, r, m, p, skill, origin)
 		"forge":
 			var spec := _forge_spec(r, m, p, skill, origin)
 			if hands.has("peak_c"):
@@ -620,6 +763,55 @@ func _make(session: Object, slot: int, station: String, recipe_id: String, mater
 	return res
 
 
+## A piece off the loom or the wheel: the reserved craft mints it into the slot's ledger with its fibre, dye, clay or glaze,
+## and it is called what a player would call it. A woven coat or cloak is the wearable thing itself, in its own colour.
+func _make_town(session: Object, slot: int, station: String, r: Dictionary, m: Dictionary, p: Dictionary, skill: float, origin: Dictionary) -> Dictionary:
+	var crafts := _commissions(session, slot)
+	var led := _ledger(session)
+	if crafts == null or crafts.item_ledger != led:
+		return {"ok": false, "error": "no workshop"}
+	var spec := {"biome": origin["biome"]}
+	for part: Dictionary in [r, m, p]:
+		spec.merge(part.get("spec", {}))
+	if origin["culture"] != "":
+		spec["culture"] = origin["culture"]
+	var res := crafts.craft_reserved_item(slot, String(town_row(station)["craft"]), spec, {"skill": skill, "settlement": origin["settlement"]})
+	if not bool(res.get("ok", false)):
+		return res
+	var it: ItemModel = res["item"]
+	res.erase("item")
+	var words := {"process": String(p["name"]), "material": String(m["name"])}
+	var called := String(r["name"]).format(words)
+	it.display_name = called.left(1).to_upper() + called.substr(1)
+	it.crafted_tick = _tick(session)
+	it.crafted_year = led.current_year
+	if r.has("base"):
+		it.base_id = String(r["base"])
+	if r.has("cut"):
+		it.craft_spec[GearCatalog.CUT_KEY] = String(r["cut"]).format(words)
+	if r.has("kg"):
+		it.weight_kg = float(r["kg"])
+	if p.has("dye"):
+		_dye(it, String(p["dye"]))
+	led.call(&"_recompute_encumbrance", led.slot_state(slot))
+	res["process"] = String(p["id"])
+	res["display_name"] = it.display_name
+	return res
+
+
+## Lays a dye of the reserved crafts' own catalogue on a woven thing: its colour, how fast it holds, and the finer look of it.
+static func _dye(it: ItemModel, dye: String) -> void:
+	var row: Dictionary = EnchantingReservedCrafts.DYE_CATALOG[dye]
+	it.parts["dye"] = dye
+	it.craft_spec["dye"] = dye
+	var prof: Dictionary = it.craft_profile
+	prof["dye_id"] = dye
+	prof["palette_hexes"] = (row["hexes"] as Array).duplicate()
+	prof["colorfastness"] = float(row["fastness"])
+	var stats: Dictionary = prof["stats"]
+	stats["quality"] = mini(255, int(stats["quality"]) + roundi(float(row["prestige"]) * 0.6))
+
+
 ## What the ledger's forge is told to make: the recipe's piece of the material, worked by `skill` with the process.
 static func _forge_spec(r: Dictionary, m: Dictionary, p: Dictionary, skill: float, origin: Dictionary) -> Dictionary:
 	var spec_s: Dictionary = STATION_SPECS["forge"]
@@ -645,12 +837,17 @@ func _finish_made(session: Object, slot: int, station: String, made: Dictionary,
 	var it: ItemModel = led.get_item(slot, iid) if led != null else null
 	if it == null:
 		return {"ok": false, "error": "the made item is not in the ledger"}
+	TableRules.stamp(it, _tick(session))     # a dish keeps from the hour it was cooked
 	var domain := String((STATION_SPECS[station] as Dictionary)["domain"])
 	var prof: Dictionary = it.craft_profile.duplicate(true)
 	var q := quality01(domain, prof)
-	var fair := value_from(domain, prof, cost) + brew_work_cp(station, recipe_id, q)
+	var process_id := String(made.get("process", ""))
+	var minutes := minutes_of(station, recipe_id, process_id)
+	var fair := hand_work_cp(cost, minutes, q) if domain == "town" else value_from(domain, prof, cost) + brew_work_cp(station, recipe_id, q)
 	prof["w_station"] = {"station": station, "mode": mode, "recipe": recipe_id, "material": material_id,
 		"cost_cp": cost, "fair_cp": fair, "quality01_x1000": int(round(q * 1000.0))}
+	if domain == "town":
+		(prof["w_station"] as Dictionary).merge({"process": process_id, "hours_cp": hours_cp(minutes, q)})
 	for k: String in extra:
 		(prof["w_station"] as Dictionary)[k] = extra[k]
 	it.craft_profile = prof
@@ -665,7 +862,7 @@ func _finish_made(session: Object, slot: int, station: String, made: Dictionary,
 	_notice(session, slot, station, "You made %s at %s (%s, worth about %d copper)." % [label, String(STATION_SPECS[station]["title"]).to_lower(),
 		_band_word(q), fair])
 	return {"ok": true, "station": station, "mode": mode, "recipe": recipe_id, "material": material_id, "item_id": iid,
-		"quality01": snappedf(q, 0.001), "fair_cp": fair, "cost_cp": cost, "display_name": it.display_name}
+		"quality01": snappedf(q, 0.001), "fair_cp": fair, "cost_cp": cost, "display_name": it.display_name, "minutes": minutes}
 
 
 # ------------------------------------------------------------------ deep: the hands-on loops
@@ -676,7 +873,10 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 	if step == "begin":
 		if not d.is_empty():
 			return {"ok": false, "error": "already working", "deep": d.duplicate(true)}
-		var need := needs(station, recipe_id, material_id)
+		var town_proc := process_of(station, String(a.get("process", ""))) if is_town(station) else {}
+		if is_town(station) and town_proc.is_empty():
+			town_proc = (PROCESS_CHOICES[station] as Array)[0]
+		var need := needs(station, recipe_id, material_id, String(town_proc.get("id", "")))
 		var take := forge_need(session, slot, station, need)   # cloud SK: fuel saved
 		var short := shortfall(session, slot, take)
 		if not short.is_empty():
@@ -718,6 +918,9 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 					cc2.craft.add_cook_ingredient(slot, String(GOOD_INGREDIENT.get(g, "grain.hardy")), 0.3)
 				for e: Array in (material_of(station, material_id).get("extra", []) as Array):
 					cc2.craft.add_cook_ingredient(slot, String(e[0]), float(e[1]))
+			_ when is_town(station):
+				var lp: Dictionary = town_row(station)["loop"]
+				d.merge({"process": String(town_proc["id"]), "temp_c": float(lp["start"]), "lo_c": float(lp["lo"]), "hi_c": float(lp["hi"]), "stirs": 0, "good_stirs": 0})
 			_:
 				var af := _alchemy(session)
 				var proc_row: Dictionary = af.craft_data.alchemy_processes.get(String(recipe_of(station, recipe_id)["process"]), {}) if af != null and af.craft_data != null else {}
@@ -740,6 +943,8 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 			out = _deep_forge(session, slot, d, step, a)
 		"kitchen":
 			out = _deep_kitchen(session, slot, d, step)
+		_ when is_town(station):
+			out = _loop_step(session, slot, station, d, step)
 		_:
 			out = _deep_bench(session, slot, d, step)
 	if bool(out.get("ok", false)) and not bool(out.get("finished", false)):
@@ -803,7 +1008,7 @@ func _deep_kitchen(session: Object, slot: int, d: Dictionary, step: String) -> D
 			if String(dish.get("doneness", "")) == "underdone":
 				hands["core_temp_c"] = 45.0
 			elif bool(dish.get("charred", false)):
-				hands["core_temp_c"] = 160.0
+				hands["core_temp_c"] = 340.0        # past CraftProfile's "burnt" (1.4 x the top of a stew's 220 C): 160 came out as done
 			var made := _make(session, slot, "kitchen", String(d["recipe"]), String(d["material"]), "steady", "deep", hands)
 			deep_by_slot.erase(slot)
 			if not bool(made.get("ok", false)):
@@ -846,6 +1051,42 @@ func _deep_bench(session: Object, slot: int, d: Dictionary, step: String) -> Dic
 	return {"ok": true, "step": step, "temp_c": float(d["temp_c"]), "in_window": float(d["temp_c"]) >= lo and float(d["temp_c"]) <= hi}
 
 
+## A step at the loom or the wheel: the measure (thread or wheel) is brought up or down, a pass taken at it counts as good
+## when it lies between its marks, and every pass slips it. As many good passes as the data asks is work done as well as it
+## can be; crooked ones spoil it, and what is not woven is not there.
+func _loop_step(session: Object, slot: int, station: String, d: Dictionary, step: String) -> Dictionary:
+	var lp: Dictionary = town_row(station)["loop"]
+	var v := float(d["temp_c"])
+	var fits := v >= float(d["lo_c"]) and v <= float(d["hi_c"])
+	match step:
+		"up":
+			v = minf(v + float(lp["up"]), 100.0)
+		"down":
+			v = maxf(v - float(lp["down"]), 0.0)
+		"act":
+			d["stirs"] = int(d["stirs"]) + 1
+			d["good_stirs"] = int(d["good_stirs"]) + int(fits)
+			v = maxf(v - float(lp["slip"]), 0.0)
+		"finish":
+			if int(d["stirs"]) == 0:
+				return {"ok": false, "error": "nothing worked"}
+			var timing := clampf(float(d["good_stirs"]) / float(lp["need"]), 0.0, 1.0) * clampf(1.0 - 0.15 * float(int(d["stirs"]) - int(d["good_stirs"])), 0.3, 1.0)
+			var made := _make(session, slot, station, String(d["recipe"]), String(d["material"]), String(d["process"]), "deep",
+				{"skill_override": 100.0 * (0.4 * hand_of(session, slot, station) / 100.0 + 0.6 * timing)})
+			if not bool(made.get("ok", false)):
+				return made
+			deep_by_slot.erase(slot)
+			var fin := _finish_made(session, slot, station, made, int(d["cost_cp"]), "deep", String(d["recipe"]), String(d["material"]),
+				{"timing_x1000": int(round(timing * 1000.0))})
+			fin["finished"] = true
+			return fin
+		_:
+			return {"ok": false, "error": "unknown step"}
+	d["temp_c"] = v
+	deep_by_slot[slot] = d
+	return {"ok": true, "step": step, "fits": fits}
+
+
 ## True once the open forge work has had its blows.
 func forge_struck(session: Object, slot: int) -> bool:
 	var t := _telemetry(session, slot)
@@ -876,7 +1117,7 @@ func _telemetry(session: Object, slot: int) -> Dictionary:
 		"kitchen":
 			var ks := _cc(session, slot).craft.get_cook_session(slot)
 			return {"pot_c": int(round(float(ks.get("pot_temp_c", 0.0)))), "done": snappedf(float(ks.get("doneness_progress", 0.0)), 0.01), "stirs": int(ks.get("stir_count", 0))}
-	return {"temp_c": int(round(float(d["temp_c"]))), "lo_c": int(d["lo_c"]), "hi_c": int(d["hi_c"]), "good_stirs": int(d["good_stirs"]), "stirs": int(d["stirs"])}
+	return {"temp_c": int(round(float(d["temp_c"]))), "lo_c": int(d["lo_c"]), "hi_c": int(d["hi_c"]), "good_stirs": int(d["good_stirs"]), "stirs": int(d["stirs"])}   # the still, the loom and the wheel
 
 
 func telemetry(session: Object, slot: int) -> Dictionary:
@@ -903,6 +1144,8 @@ func best_piece(session: Object, slot: int, station: String) -> ItemModel:
 			continue
 		var w: Variant = it.craft_profile.get("w_station") if it.craft_profile is Dictionary else null
 		if not (w is Dictionary) or String((w as Dictionary).get("station", "")) != station or String((w as Dictionary).get("mode", "")) == "ordered":
+			continue
+		if TableRules.spoilt(led, it, _tick(session)):
 			continue
 		var v := fair_value(it)
 		if v > best_v or (v == best_v and best != null and it.item_id < best.item_id):
@@ -965,10 +1208,13 @@ func _cmd_sell(session: Object, slot: int, a: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "not this buyer's trade"}
 	if it.is_stolen():
 		return {"ok": false, "error": "stolen"}
+	if TableRules.spoilt(led, it, _tick(session)):
+		return {"ok": false, "error": "spoilt"}
 	var q := quote(session, slot, station, it)
-	if int(q["sold_today"]) >= sales_cap(session, slot, station):  # cloud SK: SALES_PER_DAY + the trade and smithing trees'
+	var loose := planted_loose_cap and is_town(station)
+	if int(q["sold_today"]) >= sales_cap(session, slot, station) and not loose:  # cloud SK: SALES_PER_DAY + the trade and smithing trees'
 		return {"ok": false, "error": "day cap", "quote": q}
-	if int(q["price"]) > int(q["purse_left"]):
+	if int(q["price"]) > int(q["purse_left"]) and not loose:
 		return {"ok": false, "error": "buyer purse", "quote": q}
 	var price := int(q["price"])
 	_remove_item(led, slot, it.item_id)
@@ -1067,7 +1313,7 @@ func orders_of(session: Object, slot: int) -> Array[Dictionary]:
 	var cm := _commissions(session, slot)
 	if cm == null:
 		return out
-	for c: Dictionary in cm.open_commissions(slot, String((orders_doc()["maker"] as Dictionary)["key"])):
+	for c: Dictionary in cm.open_commissions(slot, String(smith_here(session, slot)["key"])):
 		if int(c.get("settlement_id", 0)) == _settlement(session, slot):
 			out.append(c)
 	return out
@@ -1086,7 +1332,7 @@ func order_refusal(session: Object, slot: int) -> String:
 
 
 ## The piece as the smith makes it, not yet anybody's: the ledger's own forge rule with his hand. null when it cannot be.
-func _ordered_piece(session: Object, slot: int, recipe_id: String, quality_id: String, cost_cp: int) -> ItemModel:
+func _ordered_piece(session: Object, slot: int, recipe_id: String, quality_id: String, cost_cp: int, called := "") -> ItemModel:
 	var doc := orders_doc()
 	var r := recipe_of("forge", recipe_id)
 	var q := order_quality(quality_id)
@@ -1098,7 +1344,7 @@ func _ordered_piece(session: Object, slot: int, recipe_id: String, quality_id: S
 	var prof := CraftProfile.derive_forge(led.data, spec)
 	if not bool(prof.get("ok", false)):
 		return null
-	var maker: Dictionary = doc["maker"]
+	var maker := smith_here(session, slot, called)
 	var me := int(led.slot_state(slot).get("person_id", 0))
 	var it := ItemModel.create_forged(led.data, 0, spec, prof, {"maker_id": int(maker["maker_id"]), "maker_name": String(maker["name"]),
 		"origin_settlement": origin["settlement"], "origin_biome": origin["biome"], "year": led.current_year, "tick": _tick(session),
@@ -1141,7 +1387,7 @@ func _cmd_order(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	if surf == null or surf.coin_of(slot) < int(q["deposit_cp"]):
 		return {"ok": false, "error": "short of coin", "price_cp": int(q["deposit_cp"])}
 	surf.credit_coin(slot, -int(q["deposit_cp"]))
-	var maker: Dictionary = orders_doc()["maker"]
+	var maker := smith_here(session, slot, String(a.get("smith", "")))
 	var now := _tick(session)
 	var cid := cm.open_commission(slot, {"master_id": String(maker["key"]), "master_name": String(maker["name"]), "guild": String(maker["guild"]),
 		"settlement": String(session.call(&"settlement_name", _settlement(session, slot))), "settlement_id": _settlement(session, slot), "culture": String(_origin(session, slot)["culture"]),
@@ -1167,7 +1413,7 @@ func _cmd_collect(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	if surf == null or surf.coin_of(slot) < due:
 		return {"ok": false, "error": "short of coin", "price_cp": due}
 	var sp: Dictionary = order["spec"]
-	var it := _ordered_piece(session, slot, String(sp["recipe"]), String(sp["quality"]), int(order["cost_cp"]))
+	var it := _ordered_piece(session, slot, String(sp["recipe"]), String(sp["quality"]), int(order["cost_cp"]), String(order.get("master_name", "")))
 	if it == null:
 		return {"ok": false, "error": "the piece cannot be made"}
 	surf.credit_coin(slot, -due)
@@ -1176,6 +1422,77 @@ func _cmd_collect(session: Object, slot: int, a: Dictionary) -> Dictionary:
 	_reconcile(session, slot)
 	return {"ok": true, "station": "forge", "ordered": true, "order_id": int(order["commission_id"]), "item_id": iid, "paid_cp": due,
 		"display_name": it.display_name, "recipe": String(sp["recipe"]), "band": _band_word(quality01("forge", it.craft_profile))}
+
+
+# ------------------------------------------------------------------ mending worn gear (MendRules)
+
+## What the slot carries that wants mending, the worst first.
+func mendable(session: Object, slot: int) -> Array[ItemModel]:
+	var out: Array[ItemModel] = []
+	var led := _ledger(session)
+	if led != null and led.is_slot_active(slot):
+		out.assign(led.list_items(slot).filter(func(i: ItemModel) -> bool: return MendRules.wants_mending(i)))
+		out.sort_custom(func(a: ItemModel, b: ItemModel) -> bool:
+			var x := MendRules.share_left(a)
+			var y := MendRules.share_left(b)
+			return x < y if not is_equal_approx(x, y) else a.item_id < b.item_id)
+	return out
+
+
+## What mending `it` takes: {slips, bars (to cut now), have, reach 0..1, can_self, smith_cp, broken}.
+func mend_quote(session: Object, slot: int, it: ItemModel) -> Dictionary:
+	var per_bar := int(MendRules.doc()["slips_per_bar"])
+	var n := MendRules.slips_for(it)
+	var have := int(slips_by_slot.get(slot, 0))
+	var reach := MendRules.reach_of(hand_of(session, slot, "forge"))
+	return {"slips": n, "have": have, "bars": ceili(float(maxi(0, n - have)) / float(per_bar)), "reach": reach, "broken": MendRules.broken(it),
+		"can_self": not MendRules.broken(it) and (MendRules.share_left(it) + 0.005 < reach or MendRules.eaten(it)),
+		"smith_cp": MendRules.smith_price(it, float(town_cost(session, {"goods": {"iron": 1}, "flora": {}})) / float(per_bar))}
+
+
+func _cmd_mend(session: Object, slot: int, a: Dictionary) -> Dictionary:
+	var led := _ledger(session)
+	var it: ItemModel = led.get_item(slot, int(a.get("item_id", 0))) if led != null and led.is_slot_active(slot) else null
+	if String(a.get("station", "")) != "forge" or it == null or led.is_away(slot, it.item_id) or not MendRules.wants_mending(it):
+		return {"ok": false, "error": "nothing to mend"}
+	var by_smith := String(a.get("by", "self")) == "smith"
+	var q := mend_quote(session, slot, it)
+	var surf := _surfaces(session)
+	var args := {"item_id": it.item_id, "settlement": _origin(session, slot)["settlement"]}
+	if by_smith:
+		if keeper_on_levy(session, "forge"):
+			return {"ok": false, "error": "away"}
+		if surf == null or surf.coin_of(slot) < int(q["smith_cp"]):
+			return {"ok": false, "error": "short of coin", "price_cp": int(q["smith_cp"])}
+		var maker := smith_here(session, slot, String(a.get("smith", "")))
+		args.merge({"smith_id": int(maker["maker_id"]), "smith_name": String(maker["name"]), "remake": true})
+	else:
+		if not bool(q["can_self"]):
+			return {"ok": false, "error": "broken" if bool(q["broken"]) else "good enough"}
+		var short := shortfall(session, slot, {"goods": {"iron": int(q["bars"])}, "flora": {}})
+		if not short.is_empty():
+			return {"ok": false, "error": "short", "short": short, "station": "forge"}
+		args["reach"] = float(q["reach"])
+	var from := MendRules.share_left(it)
+	led.current_tick = _tick(session)
+	var r := led.submit_command(slot, "repair_item", args)
+	if not bool(r.get("ok", false)):
+		return r
+	var paid := 0
+	if by_smith:
+		paid = int(q["smith_cp"])
+		if not planted_free_mend:
+			surf.credit_coin(slot, -paid)
+	else:
+		surf.credit_goods(slot, &"iron", -int(q["bars"]))
+		slips_by_slot[slot] = int(q["have"]) + int(q["bars"]) * int(MendRules.doc()["slips_per_bar"]) - int(q["slips"])
+		var sk: Dictionary = skill_by_slot.get(slot, {})
+		sk["forge"] = mini(SKILL_MAX, int(sk.get("forge", SKILL_START)) + 1)      # half a piece's practice
+		skill_by_slot[slot] = sk
+	_reconcile(session, slot)
+	return {"ok": true, "station": "forge", "mended": true, "by": "smith" if by_smith else "self", "item_id": it.item_id, "display_name": it.display_name,
+		"from": snappedf(from, 0.001), "to": snappedf(MendRules.share_left(it), 0.001), "paid_cp": paid, "bars": 0 if by_smith else int(q["bars"]),
+		"slips_left": int(slips_by_slot.get(slot, 0)), "minutes": int(MendRules.doc()["minutes"])}
 
 
 # ------------------------------------------------------------------ helpers
@@ -1234,7 +1551,7 @@ static func add_flora(session: Object, slot: int, id: String, n: int, src: Strin
 	var led := _ledger(session)
 	if led == null or not led.is_slot_active(slot):
 		return 0
-	return led.add_goods(slot, id, n, {"unit_kg": FLORA_UNIT_KG, "fresh_tick": _tick(session), "src": src})
+	return led.add_goods(slot, id, n, {"unit_kg": float(HEAVY_FLORA.get(id, FLORA_UNIT_KG)), "fresh_tick": _tick(session), "src": src})
 
 
 ## Old saves: the walked forage's picks were counted in the gather sim's slot records (`items`). Moves them into the
@@ -1385,7 +1702,7 @@ static func _reconcile(session: Object, slot: int) -> void:
 # ------------------------------------------------------------------ save (ECON, `valley_craft`)
 
 func slot_to_dict(slot: int) -> Dictionary:
-	return {
+	var out := {
 		"schema_version": SCHEMA_VERSION,
 		"mode": String(mode_by_slot.get(slot, "")),
 		"day": int(day_by_slot.get(slot, -1)),
@@ -1395,9 +1712,13 @@ func slot_to_dict(slot: int) -> Dictionary:
 		"made": (made_by_slot.get(slot, {}) as Dictionary).duplicate(),
 		"deep": (deep_by_slot.get(slot, {}) as Dictionary).duplicate(true),
 	}
+	if int(slips_by_slot.get(slot, 0)) > 0:       # written only when he has some: an older journey has none
+		out["slips"] = int(slips_by_slot[slot])
+	return out
 
 
 func slot_from_dict(slot: int, d: Dictionary) -> String:
+	slips_by_slot.erase(slot)
 	if d.is_empty():
 		mode_by_slot.erase(slot)
 		day_by_slot.erase(slot)
@@ -1424,6 +1745,8 @@ func slot_from_dict(slot: int, d: Dictionary) -> String:
 		sk[k] = clampi(int(sk[k]), 0, SKILL_MAX)
 	skill_by_slot[slot] = sk
 	made_by_slot[slot] = _int_map(d.get("made", {}))
+	if CraftingData.is_finite_number(d.get("slips", 0)) and int(d.get("slips", 0)) > 0:
+		slips_by_slot[slot] = mini(int(d["slips"]), int(MendRules.doc()["slips_per_bar"]))
 	var dp: Dictionary = (d.get("deep", {}) as Dictionary).duplicate(true)
 	if dp.is_empty():
 		deep_by_slot.erase(slot)

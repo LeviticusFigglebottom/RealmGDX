@@ -17,6 +17,7 @@ const VALLEY_SID := "valley"
 
 var last_card: Dictionary = {}
 var last_outcome: Dictionary = {}
+var name_clashes: PackedStringArray = []      # names two parts asked for (must stay empty: test_w_duties_live TD0)
 var handlers: Dictionary = {}      # handler name -> Object with handle(tl, lv, biz, act, ctx) -> Dictionary, card_rows(...)
 var _towns: Array = []             # [{town, businesses}]
 var _towns_key := ""
@@ -35,8 +36,8 @@ func _init() -> void:
 ## A part's handler (arena, bank, own): an Object with `handle(tl, lv, biz, act, ctx) -> {ok, text, effects}`.
 func add_handler(name: String, h: Object) -> void:
 	if h != null and name != "":
-		if handlers.has(name) and (handlers[name] as Object).get_script() != h.get_script():
-			push_error("TownLife: two parts are called '%s'; the first one's rows are lost" % name)
+		if handlers.has(name):      # the later one would silently take the earlier one's rows off every card
+			name_clashes.append(name)
 		handlers[name] = h
 
 
@@ -272,16 +273,26 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			# At the player's height, as the valley's other doors (_flat_at): a planner's door height is its lot's, not
 			# the ground the player stands on.
 			out.append({"id": ID_PREFIX + String(b["bid"]), "pos": Vector3(bp.x, pos.y, bp.z), "reach": reach, "fixed": true, "bias_deg": float(TownCatalog.top().get("door_bias_deg", 15.0))})
-	for hn: String in handlers.keys():
-		if (handlers[hn] as Object).has_method(&"candidates"):
-			out.append_array((handlers[hn] as Object).call(&"candidates", self, lv, pos) as Array)
+	for hn: String in handlers.keys():       # a part's own things to walk up to (the hustings of an election day)
+		if (handlers[hn] as Object).has_method(&"part_candidates"):
+			for m: Dictionary in (handlers[hn] as Object).call(&"part_candidates", self, lv, pos) as Array:
+				out.append({"id": "%s%s:%s" % [ID_PREFIX, hn, m["id"]], "pos": Vector3(m["pos"].x, pos.y, m["pos"].z), "reach": float(m["reach"]), "fixed": true,
+					"bias_deg": float(m.get("bias_deg", TownCatalog.top().get("door_bias_deg", 15.0)))})
 	return out
 
 
-## The part whose own thing `t` is (its id starts with the part's name), null for a business.
-func _part_of_target(t: Dictionary) -> Object:
-	var h: Object = handlers.get(String(t.get("id", "")).get_slice(":", 0), null)
-	return h if h != null and h.has_method(&"candidates") else null
+## [handler, its own id] of a target that is a part's, [] else.
+func _part_of_target(t: Dictionary) -> Array:
+	var p := String(t.get("id", "")).trim_prefix(ID_PREFIX).split(":", true, 1)
+	var h: Object = handlers.get(p[0], null)
+	return [h, p[1]] if p.size() == 2 and h != null and h.has_method(&"part_open") else []
+
+
+## Opens a part's own page on the card, not a business's: `who` stands for the business (bid, sid) while it is open.
+func open_part_page(lv: Node, who: Dictionary, page: String, spec: Dictionary) -> Dictionary:
+	_lv = lv
+	_talk = who
+	return show_page(lv, page, spec)
 
 
 ## Each part's handler that lives on the frame (bells, a bank's due loans, a business's takings) has `tick(tl, lv, dt)`.
@@ -293,8 +304,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
-	if _part_of_target(t) != null:
-		return String(_part_of_target(t).call(&"prompt", self, lv))
+	var pt := _part_of_target(t)
+	if not pt.is_empty():
+		return String((pt[0] as Object).call(&"part_prompt", self, lv, pt[1]))
 	var b := _biz_of_target(lv, t)
 	if b.is_empty():
 		return ""
@@ -303,8 +315,10 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
-	if _part_of_target(t) != null:
-		return bool(_part_of_target(t).call(&"use", self, lv))
+	var pt := _part_of_target(t)
+	if not pt.is_empty():
+		(pt[0] as Object).call(&"part_open", self, lv, pt[1])
+		return true
 	var b := _biz_of_target(lv, t)
 	if b.is_empty():
 		return false
@@ -565,7 +579,7 @@ func row_price(lv: Node, b: Dictionary, r: Dictionary, crises: Array, friend: in
 	var s: Object = lv.get(&"session")
 	var sf: Object = s.get(&"surfaces") if s != null else null
 	if g is Array and (g as Array).size() == 2 and sf != null and sf.has_method(&"buy_price"):
-		price = maxi(price, int((g as Array)[1]) * int(sf.call(&"buy_price", StringName(String((g as Array)[0])))))
+		price = maxi(price, int((g as Array)[1]) * int(sf.call(&"buy_price", StringName(String((g as Array)[0])), market_of(lv, b))))
 	if manner_of(lv, b) == "dear":           # what the risk of serving him costs (SP S26)
 		price = ceili(float(price) * float((ValleyRegard.data().get("keepers", {}) as Dictionary).get("dear_bp", 15000)) / 10000.0)
 	return price
@@ -618,10 +632,18 @@ static func _use_effects(use_v: Variant) -> Array:
 	return out
 
 
+## The stalls whose prices this business goes by: its own country town's (lane N by role), "" for the board of the town the
+## walked valley stands for.
+func market_of(lv: Node, b: Dictionary) -> StringName:
+	var s := lv.get(&"session") as ValleySession
+	var rec := ValleyTownHouse.record(lv, int(town_of(lv, String(b["sid"])).get("settlement_id", 0))) if s != null and s.surfaces != null else {}
+	return SettlementServices.open_market(s.surfaces, rec, s.chronicle) if not rec.is_empty() else &""
+
+
 func sell_price(lv: Node, b: Dictionary, good: String) -> int:
 	var s: Object = lv.get(&"session")
 	var sf: Object = s.get(&"surfaces") if s != null else null
-	var base := int(sf.call(&"sell_price", StringName(good))) if sf != null and sf.has_method(&"sell_price") else 5
+	var base := int(sf.call(&"sell_price", StringName(good), market_of(lv, b))) if sf != null and sf.has_method(&"sell_price") else 5
 	var bp := int((TownCatalog.kind(String(b["kind"])).get("buy_bp", 9000)))
 	return maxi(1, (base * bp) / TownModel.BP)
 
@@ -639,7 +661,7 @@ func sell(lv: Node, b: Dictionary, good: String) -> Dictionary:
 	if int(st.get("till", 0)) < price:
 		return {"ok": false, "text": TownModel.fill(TownCatalog.word("till_short"), vars_of(lv, b))}
 	sf.call(&"credit_goods", slot, StringName(good), -1)
-	sf.emit_signal(&"sold_aside", slot, StringName(good), 1)     # the town has one more of it: the next fetches less, here and at the stalls
+	sf.emit_signal(&"sold_aside", slot, StringName(good), 1, market_of(lv, b))     # the town has one more of it: the next fetches less, here and at the stalls
 	pay(lv, price)
 	st["till"] = int(st.get("till", 0)) - price
 	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
@@ -860,7 +882,7 @@ static func _buff_arg(v: Dictionary) -> Dictionary:
 	if v.get("buff", null) is Dictionary:
 		var bd: Dictionary = v["buff"]
 		return {"cooked_buff": {"id": String(bd.get("id", "")), "label": String(bd.get("label", "")), "stamina_bonus": float(bd.get("stamina", 0.05)),
-			"warmth_bonus": float(bd.get("warmth", 0.05)), "remaining_hours": float(bd.get("hours", 4.0))}}
+			"warmth_bonus": float(bd.get("warmth", 0.05)), "remaining_hours": float(bd.get("hours", 4.0)), "slot": TableRules.MEAL}}
 	return {}
 
 

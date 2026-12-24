@@ -31,7 +31,6 @@ const BODY_R := 0.32
 const WALK_IN_WINDOW_MIN := 90
 ## Cloud W: the counting house's collector goes to the player wherever he is in the town.
 const SEEKERS: Array[String] = ["debt", "dues"]      # and a lord's man with the week's dues (ValleyManorDues)
-const SEEKER_SPEED := 2.2
 const SEEK_STOP_M := 1.9
 const SEEK_REPATH_M := 2.5
 const SEEK_AGAIN_S := 45.0            # turned away from without an answer, he speaks again after this long
@@ -55,6 +54,7 @@ class Walker extends RefCounted:
 	var stand_yaw := NAN
 	var pose_accum := 0.0
 	var quiet := 0.0              # role "debt": seconds until he speaks to the player again
+	var town := 0                 # a seeker: the settlement he set out in
 	var pace := WALK_SPEED
 	var away := false             # off his post, on his way to the player or standing before him
 	var repath := 0.0
@@ -207,6 +207,10 @@ func _sync(rc: RealmCollectors) -> void:
 		var id := String(spec.id)
 		want[id] = spec
 		var w: Walker = walkers.get(id, null)
+		if w != null and String(spec.role) in SEEKERS and w.town != _town_now():      # his man has gone to another town, and he after him
+			_drop_rig(w)
+			walkers.erase(id)
+			w = null
 		if w == null:
 			w = _spawn(spec, now, rc)
 			if w == null:
@@ -224,9 +228,26 @@ func _sync(rc: RealmCollectors) -> void:
 			_leave(walkers[id2])
 
 
+func _town_now() -> int:
+	return int(_session().get(&"active_settlement_id")) if _session() != null else 0
+
+
+## The door of the house that does the counting in the town he is in now; Vector2.INF in the home valley.
+func _away_house() -> Vector2:
+	var life := ValleyLife.of(host)
+	var tl := life.provider("townlife") as TownLife if life != null else null
+	var house := TownDuties.at(tl, host as Node, _town_now(), "counting") if tl != null else {}
+	if not bool(house.get("ok", false)) or bool(house["home"]):
+		return Vector2.INF
+	return Vector2((house["pos"] as Vector3).x, (house["pos"] as Vector3).z)
+
+
 func _stand_of(spec: Dictionary) -> Vector2:
 	var st: Vector2 = spec.get("stand", Vector2.INF)
-	if String(spec.role) in SEEKERS:      # he sets out from the counting house's table
+	if String(spec.role) in SEEKERS:      # he sets out from the counting house's table, elsewhere from the house that serves as one
+		var house := _away_house()
+		if house != Vector2.INF:
+			return house
 		var tp := ValleyTravelPlaces.ensure(host)
 		var at: Variant = tp.use_point("counting_house") if tp != null else null      # theme-lint: ok (a place id)
 		return Vector2((at as Vector3).x, (at as Vector3).z) if at is Vector3 else RealmCollectors.COLLECTOR_STAND
@@ -239,6 +260,7 @@ func _spawn(spec: Dictionary, now: int, rc: RealmCollectors) -> Walker:
 	var w := Walker.new()
 	w.id = String(spec.id)
 	w.spec = spec
+	w.town = _town_now()
 	var stand := _stand_of(spec)
 	if stand == Vector2.INF:
 		return null
@@ -300,6 +322,11 @@ func _leave(w: Walker) -> void:
 	if String(ask.get("id", "")) == w.id:
 		ask = {}
 	w.walk = null
+	var back := _away_house() if String(w.spec.role) in SEEKERS else Vector2.INF
+	if back != Vector2.INF:      # back into the house he came out of; no road of the valley is near
+		w.path = PackedVector2Array([back])
+		w.path_i = 0
+		return
 	var road_path := _road_in(String(w.spec.get("road", "")))
 	if road_path.size() < 2 or String(w.spec.role) == "toll_keeper":
 		w.path = PackedVector2Array()
@@ -331,6 +358,7 @@ func _seek(w: Walker, dt: float, pp: Vector3) -> void:
 			interact(w.id)
 		return
 	w.at_stand = false
+	w.pace = SEEK_SPEED
 	if w.path_i >= w.path.size() or w.path[w.path.size() - 1].distance_to(to) > SEEK_REPATH_M:
 		var nav := _nav()
 		var p := nav.find_path(here, to) if nav != null else PackedVector2Array([to])
@@ -357,7 +385,7 @@ func _move(w: Walker, dt: float) -> void:
 		w.walk = PathWalk.new()
 		w.walk.start(w.path.slice(w.path_i), Vector2(w.pos.x, w.pos.z))
 		w.walk_from = w.path_i
-	var going := w.walk.step(dt, maxf(w.pace, SEEKER_SPEED) if String(w.spec.role) in SEEKERS and not w.leaving else w.pace)
+	var going := w.walk.step(dt, w.pace)
 	w.path_i = mini(w.walk_from + w.walk.next, w.path.size()) if going else w.path.size()
 	w.walking = going
 	if w.walk.dir != Vector2.ZERO:
@@ -734,6 +762,9 @@ func card_spec(walker_id: String, notice: Dictionary = {}) -> Dictionary:
 func _on_card_choice(choice_id: String) -> void:
 	var w: Walker = walkers.get(_card_ref, null)
 	var rc := collectors()
+	if w != null and rc != null and choice_id == "why" and String(w.spec.role) == "toll_keeper":
+		_card.present(card_spec(_card_ref, {"title": String(w.spec.get("name", "")), "text": rc.toll_answer(local_slot())}))
+		return
 	if w != null and String(w.spec.role) == "debt":
 		var said := ValleyRoadTravel.of(host).answer_collector(local_slot(), choice_id)
 		_toast(String(said.get("text", "")))

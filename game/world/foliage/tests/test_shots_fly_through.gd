@@ -32,7 +32,7 @@ static func _kinds(size: Vector3, bank: RefCounted, names: Array) -> Array[Strin
 ## Whether a shot should fly through this box: all of a shrub; of a tree its crown (`old`: which boxes, first and last).
 static func _open(key: String, old: Dictionary) -> bool:
 	var v := key.get_slice("|", 0)
-	return v in ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble"] or (old.has(v) and int(key.get_slice("|", 1)) >= (old[v] as Vector2i).x and int(key.get_slice("|", 1)) < (old[v] as Vector2i).y)
+	return v in ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble", "willow_bare"] or (old.has(v) and int(key.get_slice("|", 1)) >= (old[v] as Vector2i).x and int(key.get_slice("|", 1)) < (old[v] as Vector2i).y)
 
 
 ## Boxes on the wrong sort of body: [open ones that stop a shot, others that let it through, boxes with no kind, all told].

@@ -1,0 +1,33 @@
+{
+ "format": "realm-entering/1", "schema_version": 1,
+ "doc": "What is wrong in a town when a traveller comes into it (game/world/wild/entering/place_troubles.gd, docs/cloud/y/ENTERING.md). On entering, the Chronicle's own state of the town is read; the first row whose crisis it has, and which the town's people can put before him (their matter, themes/*/towns/matters.json), opens one Situation of the first of `kinds` the density director allows. `bark` is called to him in the street (a caption holds 48 characters with the caller's name: at most 28), `say` is what the first person he talks to tells him: {town}, {teller} (who can tell more), {shop}. again_days: no town is looked through again for so long after it opened one. in_m / out_m: metres past the outermost house at which he is in, and out again.",
+ "rules": {"again_days": 12, "poll_s": 1.0, "in_m": 14.0, "out_m": 45.0, "hear_m": 11.5, "bark_tries": 40, "towns_cap": 24},
+ "troubles": [
+  {"crisis": "siege", "kinds": ["siege", "shortage"],
+   "bark": ["How did you get in here?", "Past the tents? You?", "Off the street, stranger!"],
+   "say": ["You came in past an army, and nobody stopped you? They let people in, you know. It is one more mouth. Go and see {teller} at {shop}, if you mean to be of use to {town}.",
+    "Every morning we count the tents, and every evening we count the loaves. {teller} at {shop} does the second sum. Ask there."]},
+  {"crisis": "plague", "kinds": ["feud", "heresy"],
+   "bark": ["Keep back, stranger.", "Not that lane. Not today.", "Stay there. Talk from there."],
+   "say": ["I will talk, but stand over there. There is sickness in {town}, and people do foolish things when they are frightened. {teller} at {shop} knows which door I mean.",
+    "You can still turn round. No? Then see {teller} at {shop}. Somebody with a cool head is wanted there more than a healer."]},
+  {"crisis": "fire", "kinds": ["debt", "ambition_blocked"],
+   "bark": ["Mind the ash, stranger.", "That was a house, that.", "Do you smell it still?"],
+   "say": ["You will have smelled it from the road. That was somebody's roof. And now there are men about with string and a purse. {teller} at {shop} can tell you what they are after.",
+    "We put it out with cooking pots, in the end. The fire was the easy part. Ask {teller} at {shop} about the ground it stood on."]},
+  {"crisis": "famine", "kinds": ["shortage", "debt"],
+   "bark": ["Any bread in that pack?", "No bread here, friend.", "Have you eaten today?"],
+   "say": ["Look in any window in {town}: the shelves are for show. But there is grain here, somewhere, behind a lock. {teller} at {shop} knows whose lock.",
+    "My mother says we have had worse. My mother is lying. If you want to help, {teller} at {shop} has been fretting over something all week."]},
+  {"crisis": "war", "kinds": ["missing_person", "plot_forming"],
+   "bark": ["Not another soldier?", "The muster is that way.", "Is your name on it too?"],
+   "say": ["They read names out on the square now. Everybody stands very still while they do it. There was one name on that roll that should not be. Ask {teller} at {shop}.",
+    "The war is a long way off, they say, and it takes one of ours every week. {teller} at {shop} would be glad of a stranger's ear."]},
+  {"crisis": "unrest", "kinds": ["feud", "plot_forming"],
+   "bark": ["Careful what you say here.", "The notice is down again.", "Whose side are you on?"],
+   "say": ["Read the notice on the square, if you are quick. It is never up for long. Somebody in {town} has had enough, and somebody else means to catch them at it. {teller} at {shop} hopes it can end with a talk.",
+    "You have picked a week to come. Half of us are not speaking to the other half. Go and hear {teller} at {shop} before you hear the rest of us."]}
+ ],
+ "words": {"journal": "Trouble in {town}", "journal_body": "They say something is wrong in {town}, and that {teller} at {shop} can tell me what.",
+  "pin": "{town}: ask for {teller}", "lapsed": "In {town} it was settled without you.", "over": "What was wrong in {town} has passed."}
+}

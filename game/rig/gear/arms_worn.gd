@@ -282,6 +282,19 @@ static func _box(it: Node3D) -> AABB:
 	return mi.transform * mi.mesh.get_aabb() if mi != null and mi.mesh != null else AABB()
 
 
+## All of it, straps too, in its own space: measured once.
+static func box_of(it: Node3D) -> AABB:
+	if not it.has_meta(&"box"):
+		var box := AABB()
+		var inv := it.global_transform.affine_inverse()
+		for mi: MeshInstance3D in it.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh != null and mi.is_inside_tree():
+				var b := inv * mi.global_transform * mi.mesh.get_aabb()
+				box = b if box.size == Vector3.ZERO else box.merge(b)
+		it.set_meta(&"box", box)
+	return it.get_meta(&"box")
+
+
 static var _shells := {}         # kind of blade -> its scabbard's mesh: cut once
 
 

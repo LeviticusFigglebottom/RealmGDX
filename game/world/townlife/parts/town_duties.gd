@@ -5,6 +5,11 @@ extends RefCounted
 ## kind serves the duty (the theme's `towns/duties.json`, in its order of choice). As a part of TownLife it puts the duty's
 ## row on that house's card, and the row opens the same station card the valley's own forge, kitchen and bench open
 ## (ValleyCraftStations): stock, prices, the buyer's purse and what was sold are by settlement in StationCraft already.
+## Any lane may add a row and ask `at`: only `id` and `kinds` are needed. `station` (with row, hint, title, body) puts a craft
+## station's row on the house's card; `opens`: "ferry" puts the boat's there, at the ferry's far town; `home_prop` names the home valley's grounded prop for a duty without a station.
+## Lane N: a row whose `opens` is one of ValleyTownHouse.OPENS opens lane N's card for that house (healer, bed, table, barrel,
+## the neighbours' orders). `own`: kinds of house that do the thing by themselves already, so the row stands there only with
+## its `row_own` words, if it has any. `home`: the home valley's own place of that name.
 ## Cloud X: a row without a `station` is a place of the law or the realm (watch, gaol, court, fence, hall): `opens` names whose
 ## card its row on the house's card brings up; a row without `row` only says where the duty is done. `home` is that place's
 ## name among the home valley's own (ValleyLawLife.home_places). `homes_of` are the empty houses a town sells.
@@ -12,6 +17,7 @@ extends RefCounted
 
 const PART := "service"      # row ids "service:<duty>"; `duty` is the household's day's work (TownDuty)
 const DATA_SUB := "towns/duties.json"
+const LAW_OPENS := ["stable", "sheet", "court", "hall"]      # cloud X's cards
 const _ThemeData := preload("res://themes/theme_data.gd")
 
 
@@ -35,7 +41,13 @@ static func row_of(duty: String) -> Dictionary:
 
 ## The house of `sid` ("s<settlement id>") that serves `duty` ({} when the town has none of its kinds).
 static func house_of(tl: TownLife, lv: Node, sid: String, duty: String) -> Dictionary:
-	var houses := tl.businesses(lv).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == sid)
+	return house_in(tl.businesses(lv).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == sid), duty)
+
+
+## The same among the `houses` of one town.
+static func house_in(houses: Array, duty: String) -> Dictionary:
+	if ValleyTownHouse.planted_home_only and String(row_of(duty).get("opens", "")) in ValleyTownHouse.OPENS:
+		return {}
 	for k: String in (row_of(duty).get("kinds", []) as Array):
 		for b: Dictionary in houses:
 			if String(b["kind"]) == k:
@@ -53,18 +65,25 @@ static func at(tl: TownLife, lv: Node, settlement_id: int, duty: String) -> Dict
 	if sid == TownLife.VALLEY_SID and row_of(duty).has("home"):
 		var h: Variant = _home_place(lv, String(row_of(duty)["home"]))
 		return {"ok": h is Vector3, "pos": h, "keeper": "", "name": "", "building_id": "", "home": true}
-	if sid == TownLife.VALLEY_SID and row_of(duty).has("station"):
-		var p: Variant = ValleyCraftStations.anchor_of(lv, String(row_of(duty).get("station", "")))
+	if sid == TownLife.VALLEY_SID:
+		var r := row_of(duty)
+		var p: Variant = null
+		if r.has("station"):
+			p = ValleyCraftStations.anchor_of(lv, String(r["station"]))
+		elif r.has("home_prop"):                     # a grounded prop of the home valley (ValleyGroundedProps)
+			p = ValleyGroundedProps.use_point_of(lv, String(r["home_prop"]))
 		return {"ok": p is Vector3, "pos": p, "keeper": "", "name": "", "building_id": "", "home": true}
 	var b := house_of(tl, lv, sid, duty)
 	return {"ok": false, "home": false} if b.is_empty() else {"ok": true, "pos": b["pos"], "keeper": String(b["keeper"]), "name": String(b["name"]),
 		"building_id": String(b.get("building_id", "")), "home": false}
 
 
-## The home valley's own place `named` (a row's `home`): the realm's hall by its door, the law's by ValleyLawLife. Null: none.
+## The home valley's own place `named` (a row's `home`): the realm's hall by its door, the law's by ValleyLawLife, lane N's by ValleyTownHouse. Null: none.
 static func _home_place(lv: Node, named: String) -> Variant:
-	if named != "hall":
+	if named in ["cell", "court", "fence"]:
 		return ValleyLawLife.of(lv).home_places(lv).get(named)
+	if named != "hall":
+		return ValleyTownHouse.home_place(lv, named)      # lane N's: the healer's door, the inn, the tables, the buyer
 	var at := (ValleyLife.of(lv).provider(ValleyFactionHall.NAME) as ValleyFactionHall).hall_pos(lv)
 	return at if at.is_finite() else null
 
@@ -82,18 +101,41 @@ static func _in_valley(biz: Dictionary) -> bool:
 	return String(biz["sid"]).begins_with(TownLife.VALLEY_SID)
 
 
+## The home valley's ferry lands at this town, so the boat back is asked for here (nothing stood on the far shore to ask).
+static func _ferry_lands(lv: Node, biz: Dictionary) -> bool:
+	var far: int = ValleyRoadTravel.of(lv).ferry_far_town()
+	return far != 0 and String(biz["sid"]) == "s%d" % far
+
+
 func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Array:
 	var t := tl as TownLife
-	if _in_valley(biz) or not t.is_open_now(lv, biz):
+	if _in_valley(biz):
 		return []
-	var barred := t.banned(st) or t.manner_of(lv, biz) == "refuse"
+	var open := t.is_open_now(lv, biz)
+	var barred := t.banned(st)
+	var shut := t.manner_of(lv, biz) == "refuse"      # a keeper who knows him wanted (SP S26)
 	var out: Array = []
 	var v := t.vars_of(lv, biz)
 	for r: Dictionary in rows():
-		if r.has("row") and (not barred or r.has("opens")) and _offered(lv, r) and String(house_of(t, lv, String(biz["sid"]), String(r["id"])).get("bid", "")) == String(biz["bid"]):
-			var led_out := "_out" if String(r.get("opens", "")) == "stable" and _horse_here(lv, biz) else ""
+		# Of the boat he may ask at a shut door too: who came over by the morning ferry found the alehouse not yet open, and
+		# nobody to ask. The ferryman keeps his own hours.
+		var opens := String(r.get("opens", ""))
+		var ferry := opens == "ferry"
+		if not open and not ferry:
+			continue
+		# The law's houses and the stable serve everybody; who is barred from the house gets nothing else of it, and to a wanted
+		# man nobody lends a workbench or a bed. Cuts are seen to whoever he is.
+		var law := opens in LAW_OPENS
+		if not law and (barred or shut and opens != "healer" and not ferry):
+			continue
+		# A duty without a station or a card is only looked up (its lane has a card of its own).
+		var key := ("row" if _ferry_lands(lv, biz) else "") if ferry else ValleyTownHouse.row_key(r, biz)
+		if law:
+			key = "row" if _offered(lv, r) else ""
+		if key != "" and String(house_of(t, lv, String(biz["sid"]), String(r["id"])).get("bid", "")) == String(biz["bid"]):
+			var led_out := "_out" if opens == "stable" and _horse_here(lv, biz) else ""
 			v.merge(_horse_words(lv, r), true)
-			out.append({"id": "%s:%s" % [PART, String(r["id"])], "text": TownModel.fill(String(r["row" + led_out]), v), "enabled": true, "hint": TownModel.fill(String(r["hint" + led_out]), v)})
+			out.append({"id": "%s:%s" % [PART, String(r["id"])], "text": TownModel.fill(String(r[key + led_out]), v), "enabled": true, "hint": TownModel.fill(String(r["hint" + led_out]), v)})
 	return out
 
 
@@ -155,7 +197,14 @@ static func _offered(lv: Node, r: Dictionary) -> bool:
 
 func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var r := row_of(id.get_slice(":", 1))
-	if r.is_empty() or _in_valley(biz):
+	if String(r.get("opens", "")) == "ferry" and _ferry_lands(lv, biz):
+		(tl as TownLife).put_down()
+		return {"ok": bool(ValleyRoadTravel.of(lv).open_ferry(int(lv.get(&"local_slot"))).get("ok", false)), "text": ""}
+	if _in_valley(biz):
+		return {"ok": false, "text": ""}
+	if String(r.get("opens", "")) in ValleyTownHouse.OPENS:
+		return ValleyTownHouse.open(tl as TownLife, lv, r, biz, id.get_slice(":", 2) if id.get_slice_count(":") > 2 else "")
+	if not r.has("station") and not String(r.get("opens", "")) in LAW_OPENS:
 		return {"ok": false, "text": ""}
 	var v := (tl as TownLife).vars_of(lv, biz)
 	v["house"] = String(biz["name"])
@@ -168,5 +217,5 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 		return {"ok": bool(ValleyLawLife.of(lv).open_court(lv).get("ok", true)), "text": ""}
 	if String(r.get("opens", "")) == "hall":
 		return {"ok": (ValleyLife.of(lv).provider(ValleyFactionHall.NAME) as ValleyFactionHall).use_interact_target(lv, {}), "text": ""}
-	var ok := ValleyCraftStations.of(lv).open(String(r["station"]), {"title": TownModel.fill(String(r["title"]), v), "body": TownModel.fill(String(r["body"]), v)})
+	var ok := ValleyCraftStations.of(lv).open(String(r["station"]), {"title": TownModel.fill(String(r["title"]), v), "body": TownModel.fill(String(r["body"]), v), "keeper": String(biz["keeper"])})
 	return {"ok": ok, "text": ""}

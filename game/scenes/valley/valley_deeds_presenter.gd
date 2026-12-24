@@ -168,8 +168,8 @@ func _ensure_card() -> void:
 		_card_kind = ""
 		var s := _session()
 		if s != null and s.surfaces != null:
-			s.surfaces.counters.erase(player_slot)          # a struck deal is good at that counter only
-			s.surfaces.risk_bp.erase(player_slot))
+			s.surfaces.risk_bp.erase(player_slot)
+			s.surfaces.counters.erase(player_slot))      # a struck deal is good at that counter only
 
 
 func close_card() -> void:
@@ -280,6 +280,12 @@ static func stall_line_at(minute: int) -> String:
 	return "Nobody minds the stall just now. Its keeper is about the square; come back when someone stands behind the counter."
 
 
+## Whose goods are sold here besides, on the card of a stall that is kept while others march. "" in peace.
+func _minds_line() -> String:
+	var gone := _levied_keepers()
+	return "\n" + String(stall_cfg().get("minds", "")) % " and ".join(PackedStringArray(gone)) if not gone.is_empty() and stall_cfg().has("minds") else ""
+
+
 func _stall_keeper_near(pos: Vector3) -> int:
 	var dl := _deeds()
 	var obs := observers()
@@ -370,6 +376,9 @@ func open_board() -> Dictionary:
 	var feast := TownFeast.notice(s)                                                              # cloud PR: a feast today or near
 	if not feast.is_empty():
 		facts.push_front(feast)
+	var fair := TownFair.notice(valley)                                                             # cloud CT: the season's fair, days before
+	if not fair.is_empty():
+		facts.push_front(fair)
 	for k: Dictionary in OldDeeds.customs(s.chronicle, s.active_settlement_id, player_slot):      # cloud PR: the days this town keeps
 		facts.append({"k": String(k.name), "v": "%s. Kept since %s, %s ago.%s" % [String(k.when), String(k.why), String(k.years),
 			" It is today." if int(k.days_to) == 0 else ""]})
@@ -393,11 +402,11 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	# board (ValleyLand's glut, every good), so what a merchant sells moves the price the next buyer gets.
 	var line := stall_goods(keeper)
 	var sf: ValleySurfaces = s.surfaces
-	sf.stand_at_counter(player_slot, keeper, _haggle_day())
 	var manner := ValleyRegard.keeper_manner(s, player_slot, dl.store, keeper)      # a warrant shuts doors (SP S26)
 	sf.risk_bp.erase(player_slot)
 	if manner == "dear":
 		sf.risk_bp[player_slot] = int((ValleyRegard.data().get("keepers", {}) as Dictionary).get("dear_bp", 15000))
+	sf.stand_at_counter(player_slot, keeper, _haggle_day())
 	var choices: Array = [
 		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": grain_offer()},
 	]
@@ -452,13 +461,15 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	var dearth := ""
 	if not barter and int((sf.market.price_mult_bp as Dictionary).get(&"grain", 0)) >= int(stall_cfg().get("grain_dear_at_bp", 25000)):
 		dearth = "\n" + String(stall_cfg().get("grain_dear", "")) % dl.store.first_name(keeper)
+	if not barter and ValleyEconomyNews.easing((s.chronicle.call(&"prices", s.active_settlement_id) as Dictionary).get("goods", []), "grain", int(stall_cfg().get("easing_bp", 400))):
+		dearth = "\n" + String(stall_cfg().get("grain_easing", "")) % dl.store.first_name(keeper)
 	if dearth == "" and not barter:
 		dearth = _want_said(keeper, line)
 	var facts: Array = [{"k": SettlementServices.word("fact_purse"), "v": SettlementServices.word("money") % sf.coin_of(player_slot)},
 		{"k": SettlementServices.word("fact_stall_purse"), "v": SettlementServices.word("money") % int(sf.market.merchant_coin)}]
 	var spec := {"title": ThemeData.word("stall.title", "%s's Stall") % dl.store.first_name(keeper), "subtitle": ThemeData.word("stall.place", "The market square"),
 		"body": ThemeData.word("stall.body", "%s is busy with another customer. Coin and wares sit within easy reach.") % nm
-			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + dearth
+			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + _minds_line() + dearth
 			if manner == "" else ValleyRegard.keeper_line(manner, dl.store.first_name(keeper)) + ("" if manner == "refuse" else dearth),
 		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}
 	var law_book := RealmLawBook.of(s)
@@ -495,10 +506,48 @@ func stall_goods(keeper: int) -> Array:
 	var i := shut_stall_near(_player_pos())
 	if i < 0:
 		i = posmod(keeper, lines.size())
+	var deals: Array = (lines[i % lines.size()] as Array).duplicate()
+	deals.append_array(minded_goods(i, _kept_stalls(), lines) if not _levied_keepers().is_empty() else [])
 	var out: Array = ["grain"]
-	for g: Variant in (lines[i % lines.size()] as Array):
+	for g: Variant in deals:
 		if ValleySurfaces.BASE_PRICES.has(StringName(str(g))) and not (String(g) in out):
 			out.append(String(g))
+	return out
+
+
+## Cloud CT: while keepers march with the levy, the stalls still kept sell the goods of those that stand empty, shared out
+## in turn, so that a war of months takes no good off the market altogether. `kept`: the indices of the stalls with somebody
+## behind them.
+static func minded_goods(i: int, kept: Array, lines: Array) -> Array:
+	var out: Array = []
+	var at := kept.find(i)
+	if at < 0:
+		return out
+	var n := 0
+	for k in lines.size():
+		if not kept.has(k):
+			if n % kept.size() == at:
+				out.append_array(lines[k] as Array)
+			n += 1
+	return out
+
+
+func _levied_keepers() -> Array:
+	var rw: Variant = _session().get(&"realm_watch")
+	return (rw as RealmWatch).levied_keepers() if rw is RealmWatch else []
+
+
+## The market's stalls with a keeper behind them now, by index.
+func _kept_stalls() -> Array:
+	var out: Array = []
+	var r := _residents()
+	var places: Variant = r.get(&"places") if r != null else null
+	if places == null:
+		return out
+	for i in int((places as Object).call(&"anchor_count", "market", "stall_vendor")):
+		var at: Vector2 = (places as Object).call(&"anchor", "market", "stall_vendor", i)
+		if _stall_keeper_near(Vector3(at.x, _player_pos().y, at.y)) != 0:
+			out.append(i)
 	return out
 
 
@@ -705,19 +754,11 @@ func _haggle_day() -> int:
 
 
 func _haggle_row(keeper: int) -> Dictionary:
-	var c := ValleyHaggle.cfg()
-	var nm: String = _deeds().store.first_name(keeper)
-	var d: Dictionary = _session().surfaces.deal_with(player_slot, keeper, _haggle_day())
-	var hint := String(c.get("row_hint", ""))
-	if not d.is_empty():
-		var sour := int(d.bp) > ValleyHaggle.BP if String(d.side) == "buy" else int(d.bp) < ValleyHaggle.BP
-		hint = String(c.get("row_sour" if sour else "row_done", "%s")) % nm
-	return {"id": "haggle", "text": String(c.get("row", "Haggle with %s")) % nm, "enabled": d.is_empty(), "hint": hint}
+	return ValleyHaggle.row(_session().surfaces, player_slot, keeper, _haggle_day(), _deeds().store.first_name(keeper))
 
 
 ## The talk itself: his mood in words, what he asks now, and what the player may say.
 func open_haggle(keeper: int, said := "haggle.open") -> Dictionary:
-	var c := ValleyHaggle.cfg()
 	var dl := _deeds()
 	var sf: ValleySurfaces = _session().surfaces
 	var t: Dictionary = _card_ctx.get("talk", {})
@@ -728,53 +769,13 @@ func open_haggle(keeper: int, said := "haggle.open") -> Dictionary:
 	_card_kind = "haggle"
 	_card_ctx = {"keeper": keeper, "talk": t}
 	_ensure_card()
+	var nm: String = dl.store.first_name(keeper)
 	var buying := String(t.side) == "buy"
-	var good := _haggle_good(keeper, buying)
-	var gname := ValleySurfaces.display_name(good).to_lower()
-	var ask := _haggle_sum(good, int(t.ask), buying)
-	var choices: Array = []
-	var seen := [ask]
-	for bp_v: Variant in c.get("offers", [9000, 8000, 7000, 5000]):
-		var sum := _haggle_sum(good, int(bp_v), buying)
-		if int(bp_v) >= int(t.ask) or sum in seen:
-			continue
-		seen.append(sum)
-		choices.append({"id": "offer:%d" % int(bp_v), "text": String(c.get("offer_buy" if buying else "offer_sell", "%s")) % VoiceWords.money(sum), "enabled": true})
-	if int(t.ask) < ValleyHaggle.BP:
-		choices.append({"id": "take", "text": String(c.get("take", "%s")) % VoiceWords.money(ask), "enabled": true})
-	else:
-		choices.append({"id": "turn", "text": String(c.get("turn_sell" if buying else "turn_buy", "")), "enabled": true})
-	choices.append({"id": "leave", "text": String(c.get("leave", "Leave it at that")), "enabled": true})
-	var moods: Array = c.get("patience", [""])
-	var body := "%s\n%s\n%s" % [_haggle_words(keeper, said, ask), String(c.get("ask_buy" if buying else "ask_sell", "%s %s %s")) % [dl.store.first_name(keeper), VoiceWords.money(ask), gname],
-		String(moods[clampi(int(t.patience), 0, moods.size() - 1)])]
-	return _card.present({"title": String(c.get("title", "%s")) % dl.store.first_name(keeper), "subtitle": ThemeData.word("stall.place", "The market square"),
-		"body": body, "facts": [{"k": SettlementServices.word("fact_purse"), "v": SettlementServices.word("money") % sf.coin_of(player_slot)}],
-		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
-
-
-## What the talk is about: the dearest ware of his line when buying, the player's own best good when selling.
-func _haggle_good(keeper: int, buying: bool) -> StringName:
-	var sf: ValleySurfaces = _session().surfaces
-	var best := &"grain"
-	for g: Variant in (stall_goods(keeper) if buying else ValleySurfaces.BASE_PRICES.keys()):
-		var gn := StringName(str(g))
-		if (buying or sf.goods_of(player_slot, gn) > 0) and sf.buy_price(gn) > sf.buy_price(best):
-			best = gn
-	return best
-
-
-## The sum a share `bp` stands for: of his price when buying; when selling, the same share the other way round.
-func _haggle_sum(good: StringName, bp: int, buying: bool) -> int:
-	var sf: ValleySurfaces = _session().surfaces
-	if buying:
-		return maxi(1, roundi(float(sf.buy_price_for(player_slot, good)) * bp / ValleyHaggle.BP))
-	return maxi(1, roundi(float(sf.sell_price_for(player_slot, good)) * _haggle_sell_bp(bp) / ValleyHaggle.BP))
-
-
-static func _haggle_sell_bp(bp: int) -> int:
-	@warning_ignore("integer_division")
-	return ValleyHaggle.BP * ValleyHaggle.BP / maxi(1, bp)
+	var ask := ValleyHaggle.sum_of(sf, player_slot, ValleyHaggle.good_of(sf, player_slot, stall_goods(keeper), buying), int(t.ask), buying)
+	var talk := ValleyHaggle.talk_card(sf, player_slot, t, nm, stall_goods(keeper), _haggle_words(keeper, said, ask))
+	return _card.present({"title": String(ValleyHaggle.cfg().get("title", "%s")) % nm, "subtitle": ThemeData.word("stall.place", "The market square"),
+		"body": talk["body"], "facts": [{"k": SettlementServices.word("fact_purse"), "v": SettlementServices.word("money") % sf.coin_of(player_slot)}],
+		"choices": talk["choices"], "show_hints": true, "realm_material": "forge_iron"})
 
 
 func _haggle_words(keeper: int, symbol: String, ask: int) -> String:
@@ -786,7 +787,7 @@ func _haggle_words(keeper: int, symbol: String, ask: int) -> String:
 		var text: String = gr.realise(symbol, ctx, keeper ^ int(dl.store.tick) ^ symbol.hash(), {"address": false, "quirk_tics": false, "transforms": false})
 		if text != "":
 			return "\"%s\"" % text
-	return String((ValleyHaggle.cfg().get("plain", {}) as Dictionary).get(symbol, ""))
+	return ValleyHaggle.plain(symbol)
 
 
 func _on_haggle(id: String) -> void:
@@ -814,14 +815,9 @@ func _on_haggle(id: String) -> void:
 
 ## What was settled holds at this keeper's stall until the day is out.
 func _strike(keeper: int, t: Dictionary, ask: int, symbol: String) -> void:
-	var c := ValleyHaggle.cfg()
-	var buying := String(t.side) == "buy"
-	var bp := ask if buying else mini(_haggle_sell_bp(ask), int(c.get("sell_most_bp", 11500)))
-	_session().surfaces.strike_deal(player_slot, keeper, _haggle_day(), String(t.side), bp)
-	var line := _haggle_words(keeper, symbol, 0)
-	if (bp < ValleyHaggle.BP) == buying and bp != ValleyHaggle.BP:
-		@warning_ignore("integer_division")
-		line += " " + String(c.get("deal_buy" if buying else "deal_sell", "%s")) % (absi(bp - ValleyHaggle.BP) / 100)
+	t["ask"] = ask
+	var deal := ValleyHaggle.strike(_session().surfaces, player_slot, keeper, _haggle_day(), t)
+	var line := (_haggle_words(keeper, symbol, 0) + " " + deal).strip_edges()
 	_toast(line)
 	_card_ctx = {"keeper": keeper}
 	open_stall(keeper)

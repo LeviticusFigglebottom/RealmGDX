@@ -182,7 +182,7 @@ func _beacon_after_dark(id: String) -> String:
 		return ""
 	if not ValleyOnward.night(p.v) and p.v.get_node_or_null("OnwardBeacon") != null:
 		return "it burns by day"
-	for _i in 60:
+	for _i in 100:                                     # from six in the evening to eight, with a margin (60 ended at two minutes to eight)
 		if ValleyOnward.night(p.v):
 			break
 		await p.idle(3.0)

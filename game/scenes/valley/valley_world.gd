@@ -88,6 +88,8 @@ var ground_carpet: GroundCarpet = null   # the small plants and small life near 
 var nature_voice: NatureVoice = null     # birds, bees and far wolves (world/nature)
 var wild_monsters: WildMonsters = null  # the lairs of the open country (AiDirector owns it), null with the region off
 var ice: RiverIce = null              # cloud SK magic: ice a spell laid on open water, null when there is none
+var council_room: CouncilRoom = null
+var rooms_below: Array[AABB] = []   # rooms under the town (cloud CT: CouncilRoom): who is in one is not lost under the ground
 var region: RegionPager = null      # the streamed country round Belorgard (world/region), null when off
 var player_spawn: Vector3 = Vector3.ZERO
 var spawn_point: Vector3 = Vector3.ZERO
@@ -416,6 +418,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			region.focus_fn = _region_focus_points
 			region.priority_fn = held_points
 			region.view_fn = _player_view
+			ValleyPlaces.hold_country(landscape, region, hamlet_places, session, self)   # cloud Y: the woods keep off the scenic places
+			region.bodies_fn = free_bodies
 			_terrain_root.add_child(region)
 			region.start(self, overworld, build_visuals_enabled)
 		if build_visuals_enabled and GroundCarpet.on():
@@ -465,6 +469,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	campfires = landscape.campfires.duplicate()
 	shrines = landscape.shrines.duplicate()
 	npc_spawns = landscape.npc_spawns.duplicate()
+	if want_col and overworld != null:
+		council_room = CouncilRoom.raise_under(self, _terrain_root, String(TownCouncilHall.cfg().get("door", "")), build_visuals_enabled, overworld.material(), overworld.glow_material())
 
 	# 7. Recompute deterministic deed hashes & session state summary.
 	granary_voxel_hash = _compute_granary_hash()
@@ -564,6 +570,8 @@ func _clear_roots() -> void:
 				n.get_parent().remove_child(n)
 			n.free()
 	_terrain_root = null
+	council_room = null
+	rooms_below.clear()
 	_col_root = null
 	_arch_col_body = null
 	_light_root = null
@@ -1336,6 +1344,15 @@ func held_points() -> Array[Vector3]:
 	return out
 
 
+## Where the players' bodies are that nobody holds (RegionPager.bodies_fn).
+func free_bodies() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for a in players:
+		if is_instance_valid(a) and a.is_inside_tree() and not is_held(a):
+			out.append(a.global_position)
+	return out
+
+
 ## [eye, direction, half the width of the picture in radians] of the player's camera, [] without one (RegionPager.view_fn).
 func _player_view() -> Array:
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
@@ -1706,6 +1723,9 @@ func out_of_world(w: Vector3) -> String:
 		return "left valley basin"
 	if w.y < kill_y:
 		return "fell below kill_y"
+	for rb: AABB in rooms_below:
+		if rb.has_point(w):
+			return ""
 	var terr_y := landscape.sample_grid_height(w.x, w.z) if landscape != null else 0.0
 	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(w.x, w.z)):
 		if not region.ground_live(w.x, w.z):

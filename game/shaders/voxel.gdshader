@@ -149,6 +149,10 @@ void fragment() {
 		// A thatch's steps are finer than its snow: their fronts are covered with their treads.
 		// Hedges and bushes carry it on the leaves that lie flat.
 		float holds = foliage > 0.5 ? 0.9 * smoothstep(0.3, 0.6, abs(n_s.y)) : n_s.y > 0.5 ? 1.0 : (abs(kind - 7.0) < 0.5 && abs(n_s.y) < 0.5 ? 0.85 : 0.0);
+		// So are a turf mound's: a grave, a sod roof, a bank of moss or earth. Its steep foot sees half the sky and stays bare.
+		if (abs(n_s.y) < 0.5 && ((kind > 5.5 && kind < 6.5) || (kind > 8.5 && kind < 10.5))) {
+			holds = max(holds, 0.9 * smoothstep(0.55, 0.75, openness));
+		}
 		if (holds > 0.0) {
 			vec3 vx = floor(world_pos * 16.0 + 0.01) / 16.0;
 			float lies = look_snow_on(world_pos, 0.35) * holds * smoothstep(0.45, 0.65, openness);

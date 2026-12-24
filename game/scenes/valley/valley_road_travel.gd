@@ -627,6 +627,8 @@ func _give_cargo(slot: int, take: Dictionary) -> String:
 ## (else the good dearest there), what a unit fetches at that town's stalls and here. AUDIT_2 #3 (cloud W): "here" is
 ## the stall's price now (the market the player stands in, with what he sold or bought today), "there" the board of
 ## that town with the glut or dearth he left there (ValleyLand.town_mult_bp). "" when neither board is known.
+## Then what is worth carrying there: the good that fetches most above what it costs at the stalls here, if any does
+## (towns stand at different prices since the Chronicle's no longer all open at their ceiling; NOTE_W_PRICES).
 func price_word(slot: int, sid: int) -> String:
 	var s := _session()
 	if s == null or s.surfaces == null:
@@ -640,19 +642,25 @@ func price_word(slot: int, sid: int) -> String:
 	var best := {}
 	var best_d := -1000000
 	var carried := false
+	var bring := {}
+	var bring_d := 0
 	for r: Dictionary in (there.get("goods", []) as Array):
 		var g := String(r["theme_id"])
 		if not home.has(g):
 			continue
 		var gsn := StringName(g)
 		var has := s.surfaces.goods_of(slot, gsn) > 0
-		if carried and not has:
-			continue
 		var here_cp := s.surfaces.sell_price_for(slot, gsn) if ValleySurfaces.BASE_PRICES.has(gsn) else int((home[g] as Dictionary)["shop_sell_cp"])
 		var there_cp := int(r["shop_sell_cp"])
 		if land != null and ValleySurfaces.BASE_PRICES.has(gsn):
 			var bp := land.town_mult_bp(sid, gsn, clampi(int(round(float(r["index_ratio"]) * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP))
 			there_cp = s.surfaces.sell_price_at(slot, gsn, bp)
+			var cost := s.surfaces.buy_price_for(slot, gsn)
+			if there_cp - cost > bring_d:
+				bring_d = there_cp - cost
+				bring = {"good": String(r["label"]).to_lower(), "there": there_cp, "cost": cost}
+		if carried and not has:
+			continue
 		var d := there_cp - here_cp
 		if (has and not carried) or d > best_d:
 			best_d = d
@@ -660,7 +668,7 @@ func price_word(slot: int, sid: int) -> String:
 			carried = carried or has
 	if best.is_empty():
 		return ""
-	return word("trip_price_word", best)
+	return word("trip_price_word", best) + (word("trip_bring_word", bring) if not bring.is_empty() else "")
 
 
 func _busy(slot: int) -> bool:
@@ -1068,6 +1076,9 @@ func open_road(slot: int) -> Dictionary:
 				{"id": "news", "text": word("caravan_news"), "hint": "", "enabled": true},
 				{"id": "leave", "text": word("leave"), "hint": "", "enabled": true},
 			]
+			var due := _road_due(slot, p)
+			if not due.is_empty():
+				choices.insert(1, {"id": "tax", "text": word("caravan_tax", {"estate": _estate_name(due), "sum": int(due["sum"])}), "hint": "", "enabled": true})
 		"patrol_watch":
 			var bounty := int(s.surfaces.player_state(slot).get("bounty", 0))
 			title = word("patrol_title")
@@ -1099,6 +1110,16 @@ func open_road(slot: int) -> Dictionary:
 		facts.append({"k": word("news_k_road"), "v": "\n".join(PackedStringArray(p["lines"]))})
 	_present("road", slot, {"title": title, "subtitle": to, "body": body, "facts": facts, "choices": choices, "realm_material": "forge_iron"})
 	return {"ok": true, "kind": kind}
+
+
+## What the caravan he has met owes him as lord of the land at either end of this road (ValleyManor.road_due), {} if nothing.
+func _road_due(slot: int, p: Dictionary) -> Dictionary:
+	var m := ValleyManor.of(_session())
+	return m.road_due(slot, int((p["trip"] as Dictionary).get("from_id", 0)), int(p["to_id"]), maxi(1, int((p["caravan"] as Dictionary).get("troops", 1)))) if m != null else {}
+
+
+func _estate_name(due: Dictionary) -> String:
+	return String((ValleyManor.of(_session()).sim.estates[int(due["eid"])] as Dictionary)["name"])
 
 
 static func _top_cargo(cv: Dictionary) -> String:
@@ -1225,6 +1246,14 @@ func road_act(slot: int, choice: String) -> Dictionary:
 						line = word("caravan_repelled", {"bounty": bounty})
 					out["bounty_cp"] = bounty
 					_clear_party(slot)
+				"tax":
+					var due := _road_due(slot, p)
+					if due.is_empty():
+						return _done({"ok": false, "error": "not his road"})
+					ValleyManor.of(s).take_road_due(due)
+					out["outcome"] = "taxed"
+					out["due_cp"] = int(due["sum"])
+					line = word("caravan_taxed", {"estate": _estate_name(due), "sum": int(due["sum"])})
 				"news":
 					var said := _market_line(dest_id, "caravan_said", "caravan_said_none", {"dest": dest})
 					(p["lines"] as Array).append(said)
@@ -1642,6 +1671,12 @@ func _ferry_town(home: int) -> int:
 			best_s = d
 			best = i
 	return best
+
+
+## The settlement on the ferry's far shore (0: no crossing).
+func ferry_far_town() -> int:
+	var ends := _ferry_ends()
+	return int((_session().valley_map.hamlets[ends[1]] as Dictionary)["settlement_id"]) if ends[0] >= 0 and ends[1] >= 0 else 0
 
 
 ## Whether the crossing runs now for the slot: {open, why, fare, hours, dest_idx, dest}.

@@ -385,8 +385,13 @@ func _stalls() -> Dictionary:
 			var got := int(SettlementServices.sell(sf, SLOT, rec, g, 1, s.chronicle)["paid"])
 			one -= got
 			first = -got if k == 0 else first
-		if int(boards[0][dear]["mult"][StringName(g)]) < 10000:
-			continue                 # at the floor of its price it can fall no lower
+		# At the floor of its price it can fall no lower. The stall asks the Chronicle as it stands now, days after boards[0]:
+		# a ware dear on the first day can lie on the floor by this one.
+		var now_bp := int((sf.market_of(SettlementServices.market_id(rec)).get("price_mult_bp", {}) as Dictionary).get(StringName(g), 10000))
+		var floor_cp := sf.sell_price_at(SLOT, StringName(g), ValleySurfaces.MIN_PRICE_MULT_BP)      # with his perks
+		if int(boards[0][dear]["mult"][StringName(g)]) < 10000 or first <= floor_cp:
+			print("    NL3 %s: at its floor (%d now, the first fetched %d)" % [g, now_bp, first])
+			continue
 		if one >= first * 4:
 			(out["faults"] as Array).append("%s: four sold at a country stall fetch %d, the first alone %d" % [g, one, first])
 		_fresh()
@@ -439,6 +444,16 @@ func _later() -> Dictionary:
 	return out
 
 
+## What a piece at `st` may be made of: [material, process]. A process counts where it takes stuff of its own (the loom's dye,
+## the wheel's glaze); at the old three it is only how the work is done.
+static func _stuffs(st: String) -> Array:
+	var out: Array = []
+	for m: Dictionary in StationCraft.MATERIALS[st]:
+		for pr: Dictionary in (StationCraft.PROCESS_CHOICES[st] if StationCraft.is_town(st) else [{"id": ""}]):
+			out.append([m, String(pr["id"])])
+	return out
+
+
 ## Every recipe and material: the stuff bought at this market, made with the best hand, sold where it fetches most.
 ## `brought`: the stuff was carried here from the town where each good is cheapest, the road not counted.
 func _craft(d: int, sid: int, brought := false) -> Dictionary:
@@ -453,8 +468,10 @@ func _craft(d: int, sid: int, brought := false) -> Dictionary:
 	var led: ItemLedger = s.m9_world.item_ledger
 	for st: String in StationCraft.STATIONS:
 		for r: Dictionary in StationCraft.RECIPES[st]:
-			for m: Dictionary in StationCraft.MATERIALS[st]:
-				for where in (["station", "boards"] if st == "forge" else ["station"]):
+			for mp: Array in _stuffs(st):
+				var m: Dictionary = mp[0]
+				var pr: String = mp[1]
+				for where in (["station", "boards"] if st == "forge" or StationCraft.is_town(st) else ["station"]):
 					_fresh()
 					_go(d, sid)
 					sc.buyers.clear()
@@ -463,8 +480,8 @@ func _craft(d: int, sid: int, brought := false) -> Dictionary:
 					sc.skill_by_slot[SLOT] = {st: StationCraft.SKILL_MAX}
 					if s.journey.get("shops") is Dictionary:
 						(s.journey["shops"] as Dictionary).clear()
-					var need := StationCraft.needs(st, r["id"], m["id"])
-					var pieces := int(WAKE_H * 60.0) / int(StationCraft.WORK_MINUTES[st])
+					var need := StationCraft.needs(st, r["id"], m["id"], pr)
+					var pieces := int(WAKE_H * 60.0) / StationCraft.minutes_of(st, r["id"], pr)
 					var c0 := sf.coin_of(SLOT)
 					var best := 0
 					var made := 0
@@ -479,7 +496,7 @@ func _craft(d: int, sid: int, brought := false) -> Dictionary:
 							StationCraft.add_flora(s, SLOT, f, int(need["flora"][f]))
 							sf.credit_coin(SLOT, -StationCraft.FLORA_COST_CP * int(need["flora"][f]))
 						s.purse.reconcile(SLOT)
-						var res := sc._cmd_craft(s, SLOT, {"station": st, "mode": "standard", "recipe": r["id"], "material": m["id"], "timing": 1.0})
+						var res := sc._cmd_craft(s, SLOT, {"station": st, "mode": "standard", "recipe": r["id"], "material": m["id"], "process": pr, "timing": 1.0})
 						if not bool(res.get("ok", false)):
 							break
 						var iid := int(res["item_id"])
@@ -489,13 +506,13 @@ func _craft(d: int, sid: int, brought := false) -> Dictionary:
 						else:
 							if plant == "strip":
 								(led.get_item(SLOT, iid).craft_profile as Dictionary).erase("w_station")
-							sold = bool(ItemTrade.open(s, SLOT, "smith", sid).sell(iid).get("ok", false))
+							sold = bool(ItemTrade.open(s, SLOT, "smith" if st == "forge" else "market", sid).sell(iid).get("ok", false))
 						if not sold:
 							led.remove_item(SLOT, iid)
 							break
 						made = k + 1
 						best = maxi(best, sf.coin_of(SLOT) - c0)
-					(out["rows"] as Array).append("%s/%s at the %s: %d of %d a day %d" % [r["id"], m["id"], where, made, pieces, best])
+					(out["rows"] as Array).append("%s/%s%s at the %s: %d of %d a day %d" % [r["id"], m["id"], "/" + pr if pr != "" else "", where, made, pieces, best])
 					var by: Dictionary = out.get("by", {})
 					by[st] = maxi(int(by.get(st, 0)), best)
 					out["by"] = by
@@ -609,7 +626,7 @@ func _shops(d: int, sid: int) -> Dictionary:
 		sf.credit_goods(SLOT, g2, 3)
 		var p0 := tl.sell_price(host, b, String(g2))
 		sf.credit_goods(SLOT, g2, -1)
-		sf.emit_signal(&"sold_aside", SLOT, g2, 1)
+		sf.emit_signal(&"sold_aside", SLOT, g2, 1, &"")
 		(out["flat"] as Array).append([String(g2), p0, tl.sell_price(host, b, String(g2))])
 	return out
 
@@ -977,7 +994,7 @@ func _run() -> void:
 		_ok("NL3", (st["faults"] as Array).is_empty(), "STALLS: a country stall gluts, and a lot costs what its units cost", st["faults"])
 		var later := _later()
 		_ok("NL4", float(later["best"]) <= most, "LATER: %.0f a day at best, at most %.0f" % [later["best"], most], later["what"])
-		_ok("NL5", float(craft_far["best"]) <= most, "CRAFT with stuff from the cheapest towns: %.0f a day at best, at most %.0f" % [craft_far["best"], most], [craft_far["what"], "all three trades in one day", craft["by"], craft_far["by"]])
+		_ok("NL5", float(craft_far["best"]) <= most, "CRAFT with stuff from the cheapest towns: %.0f a day at best, at most %.0f" % [craft_far["best"], most], [craft_far["what"], "all five trades in one day", craft["by"], craft_far["by"]])
 		if _talk:
 			for r: String in craft["rows"]:
 				print("    ", r)

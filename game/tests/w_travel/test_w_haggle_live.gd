@@ -50,6 +50,16 @@ func _keeper() -> int:
 
 ## A kept stall whose keeper is not in `but`, its card open.
 func _at_stall(but: Array = [], only := 0) -> bool:
+	for _i in 4:          # a keeper may be off his stall for a moment (a cart to meet, the load just done): he waits a little
+		if await _look_for_stall(but, only):
+			return true
+		await p.close_all()
+		ValleyOrientation.pass_minutes(p.v, 10)
+		await p.frames(60)
+	return false
+
+
+func _look_for_stall(but: Array = [], only := 0) -> bool:
 	var places: Object = _dp()._residents().get(&"places")
 	for i in int(places.call(&"anchor_count", "market", "stall_front")):
 		await p.close_all()
@@ -84,7 +94,7 @@ func _struck(good: StringName) -> bool:
 
 ## The keeper's dearest ware, to see the price move by.
 func _ware() -> StringName:
-	return _dp()._haggle_good(_keeper(), true)
+	return ValleyHaggle.good_of(_sf(), p.v.local_slot, _dp().stall_goods(_keeper()), true)
 
 
 func _model() -> void:
@@ -154,7 +164,8 @@ func _run() -> void:
 	var again := _row("haggle")
 	var d := await p.quick_save_load()
 	var back := await _at_stall([], first)
-	_ok("HG4", back and is_equal_approx(_share(ware), share) and share < 0.99, "after F5 and F9 it still holds", "%.2f %s" % [_share(ware), d])
+	# (Whole coppers: the board may have moved by one while he walked back, so the share is the same to a hundredth.)
+	_ok("HG4", back and absf(_share(ware) - share) < 0.012 and share < 0.99, "after F5 and F9 it still holds", "%.2f %s" % [_share(ware), d])
 	var keep: Dictionary = (_sf()._players[p.v.local_slot].deals as Dictionary).duplicate(true)
 	(_sf()._players[p.v.local_slot].deals as Dictionary).clear()
 	_dp().open_stall(first)

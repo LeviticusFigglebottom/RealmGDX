@@ -63,7 +63,7 @@ func _run() -> void:
 	if tl == null:
 		await _end(j)
 		return
-	var mine: Array = tl.businesses(v).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == TownLife.VALLEY_SID)
+	var mine: Array = tl.businesses(v).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == TownLife.VALLEY_SID and not bool(b.get("visiting", false)))   # the town's own houses: a world may open on market day, and the traders pack up before the last of these is reached
 	var kinds_here: Array = mine.map(func(b: Dictionary) -> String: return String(b["kind"]))
 	_gate("TJ2", mine.size() >= 1 and kinds_here.has("general_shop"), "Belorgard has %d businesses at its landmarks" % mine.size(), str(kinds_here))
 	var shop := _biz_of_kind(tl, v, "general_shop")

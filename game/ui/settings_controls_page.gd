@@ -242,7 +242,10 @@ func _build_row(a: Dictionary) -> void:
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl.custom_minimum_size = Vector2(170, 0)
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lbl.tooltip_text = String(a.get("doc", ""))
+	# The action's `doc` is for those who build the game; the player reads the string table's sentence, or nothing.
+	var tip := "controls.tip." + aid
+	var words := UiPanelModel.shared_strings()
+	lbl.tooltip_text = words.tr_key(tip) if words.has_key(tip) else ""
 	lbl.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(lbl)
 	var rec := {"row": row}
