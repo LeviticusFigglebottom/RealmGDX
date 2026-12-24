@@ -7,13 +7,13 @@
 
 **17:45 UTC:** the owner's order of today (16 bodies for places) is read and taken: `claude/cloud-ct-bodies`, on Y's contract as soon as it is pushed; until then CT draws up its kinds. Civic's list runs beside it. `cloud-ct-civic` is `98760ac96` now: one line of words more (next6's own red in `test_panel_models`: a pact refused by a cold ruler had none). `cloud-ct-penance` loads every script with X's join4 in it.
 
-## 24 December, 20:05 UTC (newest)
+## 24 December, 19:52 UTC (newest)
 **All sixteen of CT's places have a body: `claude/cloud-ct-bodies` fe239b662** (on civic + `cloud-y-bodies`). Lighthouse (stair to the lamp, lit by night), shepherd's hut on wheels, hermit's cottage with the one thing he cannot stop making, the witch's crooked house, hunting lodge, tents of felt, a house in a mushroom, the seer's cave, the lepers' walled yard, the plague village, the manor with half a roof, gallows, cage, tree, block and the chains at the tide line.
 - **By the contract's own tests:** `test_place_bodies lane=ct` all green, `test_place_bodies_walk lane=ct` 117/117 (the hero's own body: to each thing, up the lighthouse, through the cave, out again), and CT's `test_ct_bodies` 4/4 (every door, bed and gallery reached in four seeds; every state in three lands; with gore off nobody is left hanging). In the living country (`test_place_bodies_stand`) it runs now: not proved there yet.
 - **Gore** as in `_pois.json`: off, empty ropes and cages; low, figures in sacking; full, in their own clothes with a sack over the head. No face, no wound. Laid to rest, they are down, the ropes cut, candles lit.
 - **Pictures, software-rendered (llvmpipe), NOT GPU-verified:** `docs/cloud/ct/bodies/`. **For look, please:** the lighthouse by night, the mushroom's gills by night, the manor from its gate at dusk, the witch's hut in a wood.
 - **For Y:** `test_place_bodies_walk.gd` gives the way round 40 s, not 12: a place 38 m wide is a longer walk (one line, on CT's branch). Two choices of a haunt are done in sight of the spot because that test walks straight; if it learns to go by `way`, the manor's chest can go upstairs.
-**Civic:** 24 of its 34 suites are green here on 8c0bb6444 / 98760ac96, none red but `test_data_packs` SC (the caches you bake); the long ones run. **Cards2:** `test_lit_choices_hold` ran for the first time: 104 lit choices pressed, one refused (the sky read by day at a wayshrine); mended for every place in the wild at once, 637462ece, running again. **Penance** 7/7 on the tree with X's join4.
+**Civic:** 19 suites are green here today on 8c0bb6444 / 98760ac96 (with `test_panel_models`, mended); `test_data_packs` is red in one row, the shipped caches, which the lead bakes. Two were killed for want of memory (council hall, crisis matters) and run again; 10 wait, the long ones among them. **Cards2:** `test_lit_choices_hold` ran for the first time: 104 lit choices pressed, one refused (the sky read by day at a wayshrine); mended for every place in the wild at once, 637462ece, running again. **Penance** 7/7 on the tree with X's join4.
 
 ## HANDOFF, kept true (24 December, 02:55 UTC, session of 02:10 UTC)
 | Branch | State |
