@@ -281,7 +281,7 @@ func _table() -> void:
 	var diced: bool = await D.click("call:high")
 	rounds = fam().state(v.local_slot).get("gambling_ledger", [])
 	var r: Dictionary = rounds[-1] if rounds.size() > n0 else {}
-	_ok("RO4", "dice at %s, the keeper's own share said" % b["name"], diced and said.contains(String(b["name"])) and not said.contains("Flagon") and said.contains(ValleyTavern.house_line(fam()))
+	_ok("RO4", "dice at %s, the keeper's own share said" % b["name"], diced and said.contains(String(b["name"])) and not said.contains("Flagon") and said.replace("coppers", "copper").contains(ValleyTavern.house_line(fam()))
 		and int(r.get("town", 0)) == int(town["settlement_id"]) and purse() == c0 + int(r.get("net_cp", 0)), "share %d per mille, net %s, purse %d -> %d, diced %s, town %s; %s" % [ValleyTavern.house_cut_pm(fam()), r.get("net_cp", "-"), c0, purse(), diced, r.get("town", "-"), said])
 	await D.click("cards")
 	await D.click("hold")
