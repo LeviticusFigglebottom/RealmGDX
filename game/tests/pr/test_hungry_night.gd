@@ -18,6 +18,7 @@ extends SceneTree
 
 const U := preload("res://people/tests/t_util.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
+const SP := preload("res://tests/stories/story_play_lib.gd")
 const JK := preload("res://core/journey_knobs.gd")
 
 var v: LivingValley
@@ -86,10 +87,11 @@ func _go() -> void:
 	var by := {"none": HungryNight.kinds_for({}), "wild": HungryNight.kinds_for({"monsters.pressure": "very_high"}), "dead": HungryNight.kinds_for({"monsters.undead": "plentiful"}),
 		"quiet": HungryNight.kinds_for({"monsters.pressure": "very_high", "monsters.night_bonus": 0.0}), "empire": HungryNight.kinds_for(JK.preset_rules("old_empire")), "dark": HungryNight.kinds_for(JK.preset_rules("dark_age"))}
 	u.check(by["none"].is_empty() and by["empire"].is_empty() and by["quiet"].is_empty() and by["wild"] == ["hounds"] and by["dead"] == ["dead"] and by["dark"] == ["dead", "hounds"], "HN01 the rules decide what walks", by)
-	var j: Dictionary = await LJ.begin(self, "hungry_night", "dark_age", 11)
-	v = j.get("v")
-	if not bool(j.get("ok", false)):
-		u.check(false, "New Journey boots", j.get("error", ""))
+	var p := SP.new(self, "hungry_night")               # by the wizard's own buttons: the place he begins in is chosen there
+	var ok: bool = await p.boot(11, "", KEY_1, true, "dark_age")
+	v = p.v
+	if not ok:
+		u.check(false, "New Journey boots")
 		quit(u.finish())
 		return
 	var hook := v.hud.shown_hook
@@ -100,7 +102,7 @@ func _go() -> void:
 	await _town(u)
 	await _night(u)
 	await _wound(u)
-	await LJ.finish(self, j)
+	await p.finish()
 	quit(u.finish())
 
 

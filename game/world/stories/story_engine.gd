@@ -642,7 +642,7 @@ static func begin_well(text: String, args: Dictionary) -> String:
 		var j := text.find("}", i)
 		if j < 0:
 			break
-		var nm := String(args.get(text.substr(i + 1, j - i - 1), ""))
+		var nm := str(args.get(text.substr(i + 1, j - i - 1), ""))
 		var before := text.substr(0, i).rstrip("\"'")                 # an opening quote belongs to the sentence
 		var opens := before.strip_edges() == "" or (before.ends_with(" ") or before.ends_with("\n")) and before.strip_edges().right(1) in [".", "!", "?"] \
 			or (before.ends_with(" ") and before.strip_edges().right(2) in [".\"", "?\"", "!\"", ".'", "?'", "!'"])
