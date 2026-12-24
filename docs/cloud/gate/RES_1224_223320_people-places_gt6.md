@@ -1,6 +1,6 @@
-# Result 1224_223320_people-places_gt6 (part, 3 to come, by GT6)
+# Result 1224_223320_people-places_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-people-places @ 092281ee; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 Taken by GT6, 22:36 UTC: test_place_folk, test_place_folk_walk, test_land_dress, test_place_bodies_walk.
 
@@ -8,5 +8,11 @@ Taken by GT6, 22:36 UTC: test_place_folk, test_place_folk_walk, test_land_dress,
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_place_folk | 092281ee | **FAIL** rc=1 | 108 | 2.6 | 0 |
 | test_land_dress | 092281ee | pass | 44 | 2.6 | 0 |
 
+**test_place_folk** @ 092281ee (rc=1, 108 s)
+```
+FAIL PF8 floodgate 2: on foot between its 2 spots  [96 ms; without: ; no way: person:keeper to front (start has no stand nearby), front to person:keeper (goal has no stand nearby)]
+FAIL PF8 toll_bridge 2: on foot between its 2 spots  [125 ms; without: ; no way: person:keeper to front (goal not reachable), front to person:keeper (goal not reachable)]
+```
