@@ -1,4 +1,4 @@
-# Result 1224_190919_dungeons (part, 8 to come, 20:47 UTC, by GT8)
+# Result 1224_190919_dungeons (part, 7 to come, 20:48 UTC, by GT8)
 - branch: claude/prod-words-whole@5f76546d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_room_blueprints | 0 | 212 | 0 | 0 |
 | test_site_dungeon_story | 0 | 87 | 0 | 0 |
 | test_site_puzzles_alone | 0 | 111 | 0 | 0 |
+| test_site_secrets | 0 | 56 | 0 | 0 |
 
 **op_and_lambda_lint** (rc=0, 192 s)
 ```
@@ -28,6 +29,11 @@ SUMMARY: 112/112 PASS, 0 FAIL
 ```
   [PASS] [T1] runtime under 90 s -- 56679 ms: the plans 16029, their riddles 15824, the proofs 9061
 === 25 passed, 0 failed ===
+```
+
+**test_site_secrets** (rc=0, 56 s)
+```
+=== SITE SECRETS: 84 passed, 0 failed (19675 ms) ===
 ```
 
 test_site_puzzles_alone ran with every other game on the box suspended: **T1 green, 56679 ms** (the plans 16029, their riddles 15824, the proofs 9061).
