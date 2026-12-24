@@ -1,4 +1,4 @@
-# Result 1224_230437_weapons_gt3 (part, 1 to come, 23:12 UTC, by GT3)
+# Result 1224_230437_weapons_gt3 (final, 23:19 UTC, by GT3)
 - branch: claude/prod-weapons-throw @ 747608336; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_throwing on 74760833: 26 of 29, no script error any more (the hint is asked for by its right name).**
@@ -14,11 +14,17 @@ So reckoning with the hard throw was right, and something the flight loses is st
 
 REST "he can take it up" is the known one, the test's own (GT10: the tied horse wins the key, 1224_213831_country-pt3_gt10).
 
-0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_throwing
+0 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_shot_as_drawn, test_throwing
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_shot_as_drawn | **red** | 436 | 3.9 | 2 |
 | test_throwing | **red** | 252 | 3.6 | 2 |
+
+test_shot_as_drawn:
+```
+  [FAIL] AS11 planted, the old switch: 0.4 degrees in one centimetre, at 0.99 m
+```
 
 test_throwing:
 ```
