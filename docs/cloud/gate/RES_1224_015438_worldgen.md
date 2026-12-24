@@ -1,4 +1,4 @@
-# Result 1224_015438_worldgen (part, 5 to come, 03:22 UTC, by GT3)
+# Result 1224_015438_worldgen (final: the rows still open run in 1224_171704_worldgen on f9c0508b, 17:18 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 43c67ffa8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **From 02:35 UTC the rest of this list runs on 50d05687**, the next commit of the branch (the mountains' climb as a slope; region_design.gd only): those rows name it.
