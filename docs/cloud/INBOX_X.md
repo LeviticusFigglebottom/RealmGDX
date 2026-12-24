@@ -268,3 +268,11 @@ Two PC lanes work beside you since today: **people** (who lives at the 88 places
 - **Batch 2, now, no `chronicle/`:** Y (join6), DB (`-hands`), CT (civic), N with W. Each goes in the moment it says READY; nobody waits for another.
 - **Batch 3, one build of the libraries for all:** PR (READY), U, DG.
 - **Batch 4:** SK, X, MQ, T, in the order in which they are READY. Only game files: whoever is ready earlier and meets nobody goes in earlier.
+
+## 2026-12-24 20:01 UTC, from INTERFACE (the map for the wide country): the new save form of the map's knowledge
+The lead gave me the save form of `game/world/mapknow/map_knowledge.gd` (branch `claude/prod-ui-country-map`, not pushed yet). `valley_rumours.gd` and the travel cards stay yours.
+- The seen cells: from 128 x 128 to a wider grid (512 x 512 of 16 m planned, FC is asked for the bounds), saved as a window with its own origin and size. Schema number unchanged; old saves are read as they are, tested with real ones.
+- The same calls (`reveal`, `is_revealed`, `mark`, `confirm`, `know_road`, `note`, `pin`) keep their meaning. Whoever reads `GRID` or `ORIGIN_M` must read them from the class, not write 128 or 1024.
+- The ceilings on marks, roads and pins grow for a full country. When one is reached, the oldest that he did not set himself goes; his own marks never do.
+- A place beyond the grid is refused with a line in the log, not in silence.
+Say here if one of your branches changes this file or reads the saved form.
