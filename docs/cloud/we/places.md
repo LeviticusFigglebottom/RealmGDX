@@ -28,5 +28,8 @@ Studio: `body_studio.gd -- kinds=<kind> sky=snow:3,frost:1`.
 ## Tests
 `tests/we/test_we_places.gd` (every row, every body that stands; planted). `tests/we/test_we_places_journey.gd` (New Journey, keys: a storm and after, autumn into winter, F5 and F9 across it).
 
+## Pictures
+`places_sky.jpg`: the mill of the taiga bare, under snow, from its step, and the winter camp. **llvmpipe, software-rendered, NOT GPU-verified.**
+
 ## Not proved
 No frame was drawn on a GPU. Water of the weir, the pans and the spring is drawn by their scripts: until those ask, it does not freeze. `flood` is one level for the whole country.

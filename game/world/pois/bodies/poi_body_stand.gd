@@ -156,7 +156,7 @@ func tend(eyes: Array[Vector3], hour: float, night: float) -> void:
 			if rows.has(id) and _would_shut_in(id, (b["out"] as Array)[0], eyes):
 				continue                                 # when he has stepped out of it
 			_busy.erase(id)
-			if rows.has(id):
+			if rows.has(id) and is_same(rows[id], b["row"]):      # it may have moved while it grew (CampRounds)
 				_set_down(id, (b["out"] as Array)[0], int(b["sig"]))
 			break                                     # one a call
 
@@ -242,7 +242,7 @@ func _start(id: String, spec: Dictionary) -> void:
 	var sig := _sig(spec)
 	spec["relief"] = PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
 	var out: Array = [{}]
-	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig}
+	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
 
 
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:

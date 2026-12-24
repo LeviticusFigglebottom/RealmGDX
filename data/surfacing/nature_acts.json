@@ -33,12 +33,12 @@
  ],
  "reach_m": {
   "default": 5.0,
+  "site:camp_ground": 14.0,
   "standing_stones": 9.0,
   "blossom_ring": 6.0,
   "glow_ring": 6.0,
   "fallen_giant": 7.0,
   "camp_ashes": 5.0,
-  "site:camp_ground": {"template": "camp_ground", "title": "the empty camp ground", "prompt": "Look over the empty camp ground", "line": "Rings of pale grass where tents have stood, a hearth gone cold, and dung in lines where the horses were tied.", "occupants": {"default": "nobody; larks in the horse lines"}},
   "site:farmstead": 10.0
  },
  "luck_risk_mult": 0.6,
@@ -188,6 +188,7 @@
     "default": "nobody now"
    }
   },
+  "site:camp_ground": {"template": "camp_ground", "title": "the empty camp ground", "prompt": "Look over the empty camp ground", "line": "Rings of pale grass where tents have stood, a hearth gone cold, and dung in lines where the horses were tied.", "occupants": {"default": "nobody; larks in the horse lines"}},
   "site:farmstead": {
    "template": "work",
    "title": "the farmstead",

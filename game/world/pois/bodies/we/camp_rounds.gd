@@ -61,7 +61,7 @@ static func _find(world_seed: int, t: WildCountry.CountryTerrain, wc: WildCountr
 		if steep > 2.2:
 			continue
 		good.append([Vector3(p.x, y, p.y), y - round_it, t.river_edge(p.x, p.y)])
-	var low := _best(good, [home], func(g: Array) -> float: return -float(g[1]) - 0.02 * maxf(float(g[2]) - 40.0, 0.0) - 0.05 * (g[0] as Vector3).y)
+	var low := _best(good, [home], func(g: Array) -> float: return -float(g[1]) - 0.02 * maxf(float(g[2]) - 40.0, 0.0) - 0.15 * (g[0] as Vector3).y)
 	var high := _best(good, [home] + ([low] if low.is_finite() else []), func(g: Array) -> float: return float(g[1]) + 0.05 * (g[0] as Vector3).y)
 	var out: Array = [{"pos": home, "seasons": ["spring", "autumn"] + ([] if low.is_finite() else ["winter"]) + ([] if high.is_finite() else ["summer"])}]
 	if low.is_finite():
