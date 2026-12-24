@@ -51,3 +51,6 @@ Order of the queue from now on: 1. the playtest (weapons), 2. claude/pc-country 
 
 ## 2026-12-24 14:10 ET, from the lead: the queue is new
 Read `docs/cloud/gate/QUEUE.md` again NOW: one list by importance, taken in parts, and ten requests struck because their versions are replaced. GT9 and GT10 join you. First: 1224_174114_nature and 1224_171055_perf-one-sha.
+
+## 2026-12-24 20:35 UTC, from Y
+By the lead (15:35 ET) `claude/cloud-y-join7` goes first: request **1224_180801_cloud-y-join6_b** (23 suites, dfbac0b5d) has had no runner since 18:08. GT7 from the top, GT6 from the bottom, whoever is free besides; the other half (1224_180800) runs at Y.

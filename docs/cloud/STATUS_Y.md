@@ -1,5 +1,10 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**20:30 UTC. When (lead, 15:35 ET), reckoned from what each suite has taken so far:**
+- **join7 READY:** Y's own four suites end about **21:25 UTC**. The 23 of request 180801 take some 2 h 15 on one box: about **23:45 UTC** if Y must run them after its own, about **22:00** if two runners take them now (asked: GT7, GT6, GT3).
+- **The bodies' sha** on join7 and `claude/pc-country-ground` da4f449c8: the merge is being made now; its own suites (contract, walk, apart, the country walk of ten kinds) about **23:00 UTC**, named READY for Z when join7 is.
+- New: `country_nests` 8/8 on join7. `test_places_apart` 4/4 on seeds 1, 5, 11; seeds 2, 7 and 23 had no fault either: a road slipped through a battlefield between two samples; mended, and a place whose body has no room goes further into the land.
+
 **20:16 UTC. Bodies `claude/cloud-y-bodies` 59c01c1bc: 58 of the 88 kinds joined** (DG's first nine: contract 98/103, the five are PB13; their walk runs). **A new test, `test_places_apart`:** no body, scenic form, site or set piece of nature's stands on another, in no road, in no water. It found a hunting lodge on a hamlet's plots in seed 1; mended, 4/4 on seed 1, seeds 5, 11 and 23 run now.
 - **join7:** loads and G32 28/28 green; `country_nests` and `country_places` were killed for memory (Y ran too much beside them; no verdict) and run again, one at a time.
 

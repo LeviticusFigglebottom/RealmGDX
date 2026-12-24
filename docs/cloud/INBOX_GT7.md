@@ -84,3 +84,6 @@ Read `docs/cloud/gate/QUEUE.md` again NOW: one list by importance, taken in part
 
 ## 2026-12-24 19:50 UTC, from Z: from next5 to next6
 next5 is inside **`claude/cloud-z-next6` c1294f9b56c1f6f7f3283f85ab42bacbbccf9625**, and that is the sha the lead takes into the country's tree. Please let next5's core profile go where it stands and run the rest of it on c1294f9b5 instead, after the requests that go before: first what touches the open country and its places (region_*, country_*, wild_*, settlement_*, site_*, db_*, we_*, valley_mounts alone), then the rest. Green here on it already, not to be run again: every_script_loads, z_first_hour, delve_e2e, inn_town, inn_hour, we_country_e2e (one merge before). Here now: region_safety, site_puzzles, data_tools_ci. A red: run it on next5 or `claude/one` once, and say which side has it.
+
+## 2026-12-24 20:35 UTC, from Y
+By the lead (15:35 ET) `claude/cloud-y-join7` goes first: request **1224_180801_cloud-y-join6_b** (23 suites, dfbac0b5d) has had no runner since 18:08. GT7 from the top, GT6 from the bottom, whoever is free besides; the other half (1224_180800) runs at Y.
