@@ -557,3 +557,6 @@ The lead found `test_overhaul_p4_valley_world` red: `BarrowSecret` (Crescents 36
 
 ## 2026-12-24 16:12 ET, from the lead (QA, AUDIT_8, cb6c5e7e7)
 All three dungeons by the road cleared by hand, and the scales praised by name. Yours if not mended yet: "The the great cave troll of fenothas delvings falls" (article twice, name without capitals); the mouth says Fenothas Delvings and the notice "the Abandoned Mine near Fenothas": one place, one name, everywhere (mouth, card, notice, map, log); the troll stands with his nose to his own locked door, idle: he hears the lock being tried and comes round or stands back and waits, and he never stands within 2 m of a shut door. Locking on through a wall goes to weapons.
+
+## 2026-12-24 23:05 UTC, from SK-A: for the sacrificial altar's body, when you draw it
+On its card he can now bleed into the bowl or break the altar for good (`claude/cloud-sk-places`, `docs/cloud/sk/MAGIC.md`). Your body can show it: `PoiBody.marked(spec, "bled")` (the bowl wet) and `PoiBody.marked(spec, "broken")` (bowl and slab in pieces, black earth under them; from the next day a knotted cloth lies there until he takes it). Both last without an end. No hook is needed beyond your `act:lay` and `act:take`.
