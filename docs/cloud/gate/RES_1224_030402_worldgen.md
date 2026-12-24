@@ -1,12 +1,13 @@
-# Result 1224_030402_worldgen (part, 13 to come, 17:39 UTC, by GT3)
+# Result 1224_030402_worldgen (part, 12 to come, 17:42 UTC, by GT3)
 - branch: claude/prod-worldgen-shapes @ 9715e9a1b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_settlement_placement is red, 6 faults, as on claude/prod-worldgen-home since cc6e5360 (RES_1224_015438_worldgen.md); that commit is in this branch, and the trunk 5db69a54 is green.** The kinds are the same (gate, way, wall) but not every place is: at seed 1, hamlet_1 as a hearthfolk town (gate 13.0 m off its road; none through (136, -657)) stands on both branches; hamlet_3 as a hedgefolk village (the gate's floor 0.23 m off its road at (-210, 459)) and hamlet_1 as a fenfolk city (wall gaps of 8.0 m at (164, -672) and (163, -680), no paving inside the gate at (-93, -662)) are not in the other list. Seed 2 has none here. So this is the older gate and wall matter meeting other towns; mending it for seeds one by one will not hold.
 
-5 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
+5 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_settlement_doors | **red** | 535 | 4.8 | 2 |
 | test_settlement_looks | PASS | 110 | 2.1 | 1 |
 | test_settlement_placement | **red** | 219 | 2.1 | 3 |
 | test_settlement_planner | PASS | 260 | 2.1 | 0 |
@@ -14,6 +15,14 @@
 | test_street_net | PASS | 96 | 2.1 | 1 |
 | test_town_duties | PASS | 106 | 2.1 | 2 |
 | test_town_model | **red** | 52 | 2.0 | 3 |
+
+test_settlement_doors:
+```
+FAIL seed 2: 29 of 53 have a clear way at knee height from the step before the door to the street
+FAIL seed 2: 29 of 53 doorways are open in the collision (step out to step in at 1 m)
+FAIL seed 2: the player's body walks in through 29 of 53 doorways and stands on the floor inside, at least 0.92 m in (worst 0.01 m off the floor line, slowest 57 frames)
+SETTLEMENT DOORS: 3 FAILED
+```
 
 test_settlement_placement:
 ```
