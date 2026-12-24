@@ -1,4 +1,4 @@
-# Result 1224_191304_dungeons-db-hands3 (part, 4 to come, 20:18 UTC, by GT8)
+# Result 1224_191304_dungeons-db-hands3 (part, 3 to come, 20:21 UTC, by GT8)
 - branch: claude/cloud-db-hands@1ea49abc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -19,10 +19,11 @@
 | byhand_s6_ | 0 | 476 | 0 | 0 |
 | byhand_s7_ | 0 | 450 | 0 | 0 |
 | byhand_s8_ | 0 | 478 | 0 | 0 |
+| byhand_s9_ | 0 | 652 | 0 | 0 |
 | byhand_tower_downward | 0 | 350 | 0 | 0 |
 | byhand_widows_light | 0 | 279 | 0 | 0 |
 | test_db_bosses_e2e | 0 | 241 | 0 | 1 |
-| test_db_posts_e2e | 137 | 197 | 0 | 0 |
+| test_delve_e2e | 137 | 247 | 0 | 0 |
 
 **byhand_borrowed_supper** (rc=0, 294 s)
 ```
@@ -152,6 +153,14 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 SUMMARY: 25/25 PASS, 0 FAIL
 ```
 
+**byhand_s9_** (rc=0, 652 s)
+```
+PASS lines: 25
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 25/25 PASS, 0 FAIL
+```
+
 **byhand_tower_downward** (rc=0, 350 s)
 ```
 PASS lines: 23
@@ -173,17 +182,17 @@ SUMMARY: 23/23 PASS, 0 FAIL
 SUMMARY: 12/12 PASS, 0 FAIL
 ```
 
-**test_db_posts_e2e** (rc=137, 197 s)
+**test_delve_e2e** (rc=137, 247 s)
 ```
 (tail)
-     slot 3: crypt den, { &"price": [], &"held": [], &"rests": [], &"den": { &"kind": "riddle", &"level": 0, &"room": "L0R01", &"from": "L0R00", &"n": 344726 }, "rev": 1 }
-     slot 1: lair den, { &"price": [], &"held": [], &"rests": [], &"den": { &"kind": "trap", &"level": 0, &"room": "L0R01", &"from": "L0R02", &"n": 627863 }, "rev": 1 }
-ValleyWorld arrival: Actor1001 held at (-885.00, 54.40, 58.80) until the ground there is live
-ValleyWorld arrival: Actor1001 set down at (-885.00, 54.40, 58.80) after 3.7 s
-     low: [@interact] Ease the lid out from under the sleeping bandit. It will sleep on.
-     tall: [@interact] Pull the chest from under the sleeping bandit: that wakes it. (Stay low, [@crouch], and it sleeps on.)
-  [PASS] PE1 the chest says what it costs, low and upright, on the HUD (reward:4)
-/home/user/gt8/g.sh: line 8:   589 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
+  [PASS] MOUTH :: the prompt reads the danger: signs, size, danger for him, the setting -- band 0 ratio 0.204
+  [PASS] IN :: the interact key takes him down into slot 3
+  [PASS] IN :: the level's dwellers carry the setting
+  [PASS] IN :: their wits and tells: wake 6.3 m, flank never, wind-up 0.81 s (floor 0.40 s)
+  [PASS] IN :: the level's supplies go into his pack (12 -> 16 things)
+  [PASS] IN :: a dressing or draught found below is on his quick bar, not only in his pack ()
+  [PASS] IN :: planted: a dressing off the bar is named (["bandages"])
+/home/user/gt8/g.sh: line 8:  1700 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
 ```
 
 **GT8 has all of list (2)** (the pure part, s1_ to s12_, the six places by name) **and of list (3) test_db_bots, test_db_posts_e2e, test_foes_come, test_db_bosses_e2e, test_delve_e2e.** GT9 has list (1), test_site_presets and test_site_kept (RES_1224_191304_dungeons-db-hands3_gt9.md).
