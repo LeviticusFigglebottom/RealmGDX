@@ -2008,8 +2008,11 @@ func _fountain(sd: int) -> Dictionary:
 					p.fill(p.one(&"moss" if p.r(560 + along * 5 + y) > 0.86 else &"dstone", course), x, y, z, x, y, z)
 				elif (y - 1) % 5 == 4:
 					p.fill(p.one(&"mortar", 0), x, y, z, x, y, z)
+				elif p.r(640 + along) > 0.62 and y > 26 - int(p.r(660 + along) * 22.0):
+					p.fill(p.one(&"dstone", along), x, y, z, x, y, z)          # wet runs beside the lime
 				else:
-					p.fill(p.one(&"ashlar", int(p.r(600 + course * 11 + block * 3) * 4.0)), x, y, z, x, y, z)
+					var tone := int(p.r(600 + course * 11 + block * 3) * 3.0) + (1 if p.r(800 + along * 29 + y) > 0.72 else 0)
+					p.fill(p.one(&"ashlar" if p.r(1500 + along * 37 + y) > 0.12 else &"stone", tone), x, y, z, x, y, z)
 	p.drum(&"stone", 0, 0, 27, 28, 8.0)
 	p.drum(&"ashlar", 0, 0, 29, 32, 13.0, 9.5)
 	p.drum(&"stone", 0, 0, 29, 29, 9.5)
