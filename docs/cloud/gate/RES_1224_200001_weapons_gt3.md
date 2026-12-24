@@ -1,1 +1,10 @@
-# Result 1224_200001_weapons_gt3 (taken by GT3, 20:01 UTC: test_at_ease test_hand_grip test_arm_clear test_shoulder_attach test_shoulder_closed test_throw_clear test_bow_draw_pose test_weapon_fit test_figure_bones test_skirts test_saddle_fight test_ride_pose test_projectile_aim test_windup_pose_face test_arms_worn test_every_script_loads test_shot_as_drawn test_z_first_hour test_throwing)
+# Result 1224_200001_weapons_gt3 (part, 21 to come, 20:03 UTC, by GT3)
+- branch: claude/prod-weapons-aim @ 31225babf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+GT3 has rows 1 to 19 of the list and test_overhaul_p6a_weapons, test_soles, test_anim_events. GT10 has the eight it named (RES_1224_200001_weapons_gt10.md); test_at_ease was named by both and runs here.
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_overhaul_p6a_weapons | PASS | 4 | 0.3 | 3 |
