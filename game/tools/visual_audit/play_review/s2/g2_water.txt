@@ -9,6 +9,22 @@ use ferry_landing ferry|cross
 shot ferry_card
 esc
 till 17
+land fishing 1.6
+note pail and basket on the bank
+shot race
+key interact
+pick buy:rod
+wait 1
+key interact
+pick cast
+shot cast
+esc
+till 21
+before ferry_landing 6
+note the ferry tied up
+shot ferry_night
+# the boats last: once afloat he stays aboard
+till 10
 use -55 28.4 wade|boat|hire
 note Wade's Boats
 shot wade_card
@@ -25,17 +41,3 @@ shot aboard
 hold move_forward 3
 note the rower, side on, with empty hands
 film rowing 6 0.5
-land fishing 1.6
-note pail and basket on the bank
-shot race
-key interact
-pick buy:rod
-wait 1
-key interact
-pick cast
-shot cast
-esc
-till 21
-before ferry_landing 6
-note the ferry tied up
-shot ferry_night

@@ -120,8 +120,20 @@ func _run() -> void:
 		await _lines(lines)
 		_finish()
 		return
-	if String(_a.get("exp", "")) != "":
-		(_launcher.get("menu_node") as MainMenu).select_experience(String(_a.exp))
+	if String(_a.get("exp", "")) != "":                # a way to begin, by the menu's own buttons (a preset picked after it undid its rules)
+		await _click("NewGameButton")
+		await _frames(3)
+		await _click("Experience_" + String(_a.exp))
+		await _frames(3)
+		(_launcher.get("menu_node") as Node).call("set_world_seed", int(String(_a.seed)))
+		print("play_review: %s, seed %s" % [_a.exp, _a.seed])
+		await _do("begin")
+		if v == null:
+			quit(1)
+			return
+		await _lines(lines)
+		_finish()
+		return
 	if _a.has("text"):                                 # the reader's text size, as the settings page would have saved it
 		print("play_review: text size %s ok=%s" % [_a.text, (_launcher.get("prefs_store") as Object).call(&"set_pref", 0, "accessibility.text_size", float(String(_a.text))) if _launcher.get("prefs_store") != null else false])
 	var j: Dictionary
