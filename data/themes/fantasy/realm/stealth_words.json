@@ -1,6 +1,6 @@
 {
   "doc": "Cloud X stealth: what the player is told while he creeps, lifts a purse or works at a lock (game/scenes/valley/x). {who} a first name, {their} her, his or their, {sum} a sum of money, {what} what was taken.",
-  "eye_first": "The eye below shows how you stand: shut, nobody would see you; half open, somebody might; wide, you are seen.",
+  "eye_first": "The eye shows whether you are seen. Shut: by nobody.",
   "watch_lost": "The watchman has lost sight of you. He goes back to his rounds.",
   "looking": ["Nobody is looking.", "Somebody may be looking this way.", "Somebody has you in sight. Whatever you do now has a witness."],
   "odds": ["Easy enough from here.", "You would likely manage it.", "A risk: a clumsy finger is felt."],

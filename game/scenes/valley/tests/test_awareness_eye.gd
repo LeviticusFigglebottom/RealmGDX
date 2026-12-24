@@ -255,7 +255,7 @@ func _foes() -> void:
 	_ok("AE7", stood and _eye().level in [1, 2, 3] and (far.contains("has not noticed") or far.contains("close to noticing")), "near the outlaws, unseen: it says so", far)
 	var told := false
 	var early := false
-	for _i in 900:
+	for _i in 2700:          # crouched he is noticed from 13 m by day, not from 22 (ValleyStealth.share), and he creeps
 		q.look_at(at)
 		_hold(KEY_W, true)
 		await process_frame
