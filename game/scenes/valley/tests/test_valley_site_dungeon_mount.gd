@@ -459,12 +459,12 @@ func _region_on() -> void:
 		sd.prefetch(lslot, lv15)
 		var one: Dictionary = (sd._pending[lslot] as Dictionary)[lv15]
 		sd.prefetch(lslot, lv15)
-		var stays := is_same((sd._pending[lslot] as Dictionary)[lv15], one)
+		var same_kept := is_same((sd._pending[lslot] as Dictionary)[lv15], one)
 		var other15 := was15.duplicate(true)
 		plans15[sid15] = other15
 		sd.prefetch(lslot, lv15)
 		var now15: Dictionary = (sd._pending[lslot] as Dictionary)[lv15]
-		_ok(stays and not is_same(now15, one) and is_same(now15.plan, other15), "SM15 a level that waits is the one of the plan the place has now (same plan: kept %s)" % stays)
+		_ok(same_kept and not is_same(now15, one) and is_same(now15.plan, other15), "SM15 a level that waits is the one of the plan the place has now (same plan: kept %s)" % same_kept)
 		plans15[sid15] = was15
 		sd._drain(lslot)
 
