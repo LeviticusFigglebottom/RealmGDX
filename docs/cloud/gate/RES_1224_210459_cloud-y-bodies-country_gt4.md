@@ -1,3 +1,51 @@
-# Result 1224_210459_cloud-y-bodies-country_gt4 (part)
-- branch: claude/cloud-y-bodies-country @ 61661e52
-- taken by GT4: test_place_bodies, test_place_bodies_walk, test_wild_country_places, data_tools, test_place_bodies_stand part 1 and part 2. What is not named here is free, 21:05 UTC
+# Result 1224_210459_cloud-y-bodies-country_gt4 (part, 21:18 UTC, 5 to come)
+- branch: claude/cloud-y-bodies-country; run on 61661e52; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 0 pass, 1 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_place_bodies | - | RED (exit 1) | 575 | 2.8 | 0 | - | 61661e52 |
+
+test_place_bodies, the failing lines:
+```
+FAIL PB13 hot_spring: twenty seeds are twenty places  [6 of 190 pairs are one plan; most alike 0.93, on average 0.58; house alike 0.00, yard alike 0.53, 7 heights]
+FAIL PB13 fairy_ring: twenty seeds are twenty places  [6 of 190 pairs are one plan; most alike 1.00, on average 0.50; house alike 0.00, yard alike 0.45, 5 heights]
+FAIL PB13 wayshrine: twenty seeds are twenty places  [45 of 190 pairs are one plan; most alike 1.00, on average 0.56; house alike 0.70, yard alike 0.00, 4 heights]
+FAIL PB13 ice_shrine: twenty seeds are twenty places  [21 of 190 pairs are one plan; most alike 0.95, on average 0.41; house alike 0.45, yard alike 0.24, 7 heights]
+FAIL PB13 glass_garden: twenty seeds are twenty places  [0 of 190 pairs are one plan; most alike 0.71, on average 0.33; house alike 0.19, yard alike 0.33, 3 heights [one height]]
+FAIL PB13 windmill: twenty seeds are twenty places  [3 of 190 pairs are one plan; most alike 0.94, on average 0.58; house alike 0.65, yard alike 0.53, 3 heights [one height]]
+FAIL PB13 caravanserai: twenty seeds are twenty places  [1 of 190 pairs are one plan; most alike 0.92, on average 0.57; house alike 0.51, yard alike 0.48, 3 heights [one height]]
+FAIL PB13 floodgate: twenty seeds are twenty places  [0 of 190 pairs are one plan; most alike 0.85, on average 0.52; house alike 0.33, yard alike 0.61, 4 heights [one yard]]
+FAIL PB13 salt_pans: twenty seeds are twenty places  [0 of 190 pairs are one plan; most alike 0.83, on average 0.36; house alike 0.28, yard alike 0.36, 2 heights [one height]]
+FAIL PB13 fishing_weir: twenty seeds are twenty places  [0 of 190 pairs are one plan; most alike 0.74, on average 0.37; house alike 0.28, yard alike 0.32, 3 heights [one height]]
+FAIL PB2 charcoal_burners_clearing: grows within its bounds  [seed 2: near 106542, far 6754, walls 24650, 448 ms]
+FAIL PB13 woodcutters_camp: twenty seeds are twenty places  [0 of 190 pairs are one plan; most alike 0.78, on average 0.36; house alike 0.37, yard alike 0.29, 3 heights [one height]]
+FAIL PB13 beehive_garden: twenty seeds are twenty places  [0 of 190 pairs are one plan; most alike 0.79, on average 0.49; house alike 0.30, yard alike 0.52, 2 heights [one height]]
+FAIL PB13 peat_cuttings: twenty seeds are twenty places  [0 of 190 pairs are one plan; most alike 0.82, on average 0.65; house alike 0.00, yard alike 0.65, 4 heights [one yard]]
+FAIL PB13 toll_bridge: twenty seeds are twenty places  [1 of 190 pairs are one plan; most alike 0.93, on average 0.50; house alike 0.25, yard alike 0.68, 8 heights [one yard]]
+FAIL PB13 lighthouse: twenty seeds are twenty places  [8 of 190 pairs are one plan; most alike 0.90, on average 0.41; house alike 0.49, yard alike 0.22, 4 heights]
+FAIL PB13 shepherd_hut: twenty seeds are twenty places  [46 of 190 pairs are one plan; most alike 1.00, on average 0.45; house alike 0.49, yard alike 0.42, 2 heights [one height]]
+FAIL PB13 hermit_cottage: twenty seeds are twenty places  [14 of 190 pairs are one plan; most alike 0.98, on average 0.56; house alike 0.65, yard alike 0.20, 1 heights [one height]]
+FAIL PB13 witch_hut: twenty seeds are twenty places  [30 of 190 pairs are one plan; most alike 0.94, on average 0.69; house alike 0.75, yard alike 0.58, 3 heights [one house] [one height]]
+FAIL PB13 hunting_lodge: twenty seeds are twenty places  [91 of 190 pairs are one plan; most alike 1.00, on average 0.61; house alike 0.63, yard alike 0.55, 1 heights [one height]]
+FAIL PB13 nomad_camp: twenty seeds are twenty places  [5 of 190 pairs are one plan; most alike 0.94, on average 0.52; house alike 0.30, yard alike 0.42, 2 heights [one height]]
+FAIL PB13 mushroom_hollow: twenty seeds are twenty places  [10 of 190 pairs are one plan; most alike 0.96, on average 0.71; house alike 0.72, yard alike 0.31, 9 heights]
+FAIL PB13 oracle_cave: twenty seeds are twenty places  [115 of 190 pairs are one plan; most alike 0.98, on average 0.87; house alike 0.70, yard alike 0.60, 4 heights [one yard]]
+FAIL PB13 leper_colony: twenty seeds are twenty places  [3 of 190 pairs are one plan; most alike 0.88, on average 0.54; house alike 0.53, yard alike 0.50, 3 heights [one height]]
+FAIL PB13 plague_village: twenty seeds are twenty places  [1 of 190 pairs are one plan; most alike 0.87, on average 0.54; house alike 0.50, yard alike 0.38, 1 heights [one height]]
+FAIL PB2 haunted_manor: grows within its bounds  [seed 0: near 123532, far 14334, walls 9206, 720 ms, seed 2: near 118442, far 14128, walls 9854, 705 ms]
+FAIL PB13 haunted_manor: twenty seeds are twenty places  [97 of 190 pairs are one plan; most alike 0.99, on average 0.67; house alike 0.67, yard alike 0.63, 2 heights [one yard] [one height]]
+FAIL PB13 gallows_hill: twenty seeds are twenty places  [58 of 190 pairs are one plan; most alike 1.00, on average 0.48; house alike 0.68, yard alike 0.46, 3 heights [one height]]
+FAIL PB13 gibbet_cage: twenty seeds are twenty places  [135 of 190 pairs are one plan; most alike 1.00, on average 0.91; house alike 0.00, yard alike 0.88, 2 heights [one yard]]
+FAIL PB13 execution_block: twenty seeds are twenty places  [94 of 190 pairs are one plan; most alike 1.00, on average 0.86; house alike 0.76, yard alike 0.83, 2 heights [one house] [one yard] [one height]]
+FAIL PB13 hillfort: twenty seeds are twenty places  [16 of 190 pairs are one plan; most alike 0.95, on average 0.74; house alike 0.42, yard alike 0.72, 1 heights [one yard] [one height]]
+FAIL PB13 battlefield: twenty seeds are twenty places  [0 of 190 pairs are one plan; most alike 0.65, on average 0.38; house alike 0.39, yard alike 0.38, 3 heights [one height]]
+FAIL PB13 plague_pit: twenty seeds are twenty places  [0 of 190 pairs are one plan; most alike 0.82, on average 0.52; house alike 0.28, yard alike 0.54, 1 heights [one height]]
+FAIL PB13 mausoleum_row: twenty seeds are twenty places  [5 of 190 pairs are one plan; most alike 0.93, on average 0.57; house alike 0.61, yard alike 0.15, 3 heights [one height]]
+FAIL PB13 giant_grave: twenty seeds are twenty places  [1 of 190 pairs are one plan; most alike 0.87, on average 0.66; house alike 0.09, yard alike 0.62, 5 heights [one yard]]
+FAIL PB13 bog_body_site: twenty seeds are twenty places  [9 of 190 pairs are one plan; most alike 0.90, on average 0.76; house alike 0.00, yard alike 0.78, 5 heights [one yard]]
+FAIL PB13 cliff_dwellings: twenty seeds are twenty places  [190 of 190 pairs are one plan; most alike 0.96, on average 0.92; house alike 0.96, yard alike 0.16, 3 heights [one house] [one height]]
+test_place_bodies: 607/644 passed
+```
+
+To come: test_place_bodies_walk, test_wild_country_places, data_tools, test_place_bodies_stand_part_1, test_place_bodies_stand_part_2
