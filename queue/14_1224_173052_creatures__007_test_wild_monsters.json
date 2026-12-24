@@ -1,1 +1,0 @@
-{"req": "1224_173052_creatures", "name": "test_wild_monsters", "wt": "/home/user/w/roost2", "cmd": "exec $G --headless --path game --script res://ai/tests/test_wild_monsters.gd", "guard": 2700, "mem": 2.6}

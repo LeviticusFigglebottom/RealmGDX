@@ -1,1 +1,0 @@
-{"req": "1224_173052_creatures", "name": "test_barrow_halls", "wt": "/home/user/w/roost2", "cmd": "exec $G --headless --path game --script res://world/dungeons/tests/test_barrow_halls.gd", "guard": 2700, "mem": 3.1}

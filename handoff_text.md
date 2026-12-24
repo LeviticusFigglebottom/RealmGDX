@@ -4,7 +4,8 @@
 
 **Session of 24 December, second one (since 17:06 UTC, after the usage limit; a fresh box). Next steps, in the lead's order (INBOX 24 Dec 12:10 ET, 23 Dec 19:20 ET):**
 1. The order is `gate/QUEUE.md` of 24 December 14:20 ET (one list for all runners, taken in PARTS; struck requests are named there). Parts of others' requests are answered in RES files ending in `_gt3`.
-2. Then 1224_184226_worldgen (prod-worldgen-country 86450d4b), 1224_182119_worldgen with its base rows 182130 (places), 1224_173052_creatures, the two chart-survey lists.
+2. In hand at 22:10 UTC (parts, RES files ending in _gt3): 1224_215813_weapons, 1224_213831_country-pt3, 1224_220750_country-map, 1224_220525_perf-way4, 1224_195612_worldgen (great water); then the free leftovers 1224_182119 and 182130 (places), 173052 (creatures), 025705 and 025722 (chart-survey).
+3. Before data_tools of a tree with next6 in it: `pip install scipy`. `partreq.sh <req> <tree> <prio> suite...` claims a part and skips what others have named. Weapons', motion's and pt3's suites run with --fixed-fps 60 where their head says so.
 Each RES file continued today has today's rows on top and the earlier sessions' part below under a heading of its own.
 
 **Which tests prove what**

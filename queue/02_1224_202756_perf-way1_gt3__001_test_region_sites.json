@@ -1,1 +1,0 @@
-{"req": "1224_202756_perf-way1_gt3", "name": "test_region_sites", "wt": "/home/user/w/way", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_region_sites.gd", "guard": 2700, "mem": 3.5}

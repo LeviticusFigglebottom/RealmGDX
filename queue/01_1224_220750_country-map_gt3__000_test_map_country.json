@@ -1,0 +1,1 @@
+{"req": "1224_220750_country-map_gt3", "name": "test_map_country", "wt": "/home/user/w/cmap", "cmd": "exec $G --headless --path game --script res://tests/ui/test_map_country.gd", "guard": 2700, "mem": 3.3}

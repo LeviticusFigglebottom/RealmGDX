@@ -197,3 +197,15 @@
 21:43:30 1224_210319_perf-way3_gt3 {'name': 'test_no_unseen_wall', 'verdict': 'PASS', 'rc': 0, 'sec': 69, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '21:43'}
 21:44:16 1224_212733_motion-ride_gt3 {'name': 'test_horse_river_country', 'verdict': 'red', 'rc': 1, 'sec': 24, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '21:44'}
 21:50:31 1224_180801_cloud-y-join6_b_gt3 {'name': 'test_town_crisis_matters', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 2672, 'peak': 4.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '21:50'}
+21:56:51 1224_214431_weapons_gt3 {'name': 'test_lock_sight', 'verdict': 'red', 'rc': 1, 'sec': 403, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 1, 'end': '21:56'}
+21:57:38 1224_180801_cloud-y-join6_b_gt3 {'name': 'test_n_week_e2e.on_next6_c1294f9b', 'verdict': 'red', 'rc': 3, 'sec': 448, 'peak': 4.0, 'se': 0, 'leak': True, 'beside': 2, 'end': '21:57'}
+21:58:28 1224_214316_weapons_gt3 {'name': 'test_camera_lock_mouse', 'verdict': 'PASS', 'rc': 0, 'sec': 49, 'peak': 2.4, 'se': 0, 'leak': False, 'beside': 2, 'end': '21:58'}
+21:58:54 1224_214316_weapons_gt3 {'name': 'test_ws8c_lurk_lock', 'verdict': 'PASS', 'rc': 0, 'sec': 74, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 3, 'end': '21:58'}
+22:01:52 1224_214316_weapons_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 177, 'peak': 2.4, 'se': 0, 'leak': False, 'beside': 2, 'end': '22:01'}
+22:01:58 1224_180801_cloud-y-join6_b_gt3 {'name': 'test_n_week_e2e.run2', 'verdict': 'red', 'rc': 3, 'sec': 685, 'peak': 4.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '22:01'}
+22:03:40 1224_215813_weapons_gt3 {'name': 'test_throw_clear', 'verdict': 'PASS', 'rc': 0, 'sec': 107, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '22:03'}
+22:05:10 1224_215813_weapons_gt3 {'name': 'test_throwing', 'verdict': 'PASS', 'rc': 0, 'sec': 191, 'peak': 3.2, 'se': 0, 'leak': True, 'beside': 2, 'end': '22:05'}
+22:06:43 1224_214316_weapons_gt3 {'name': 'test_lock_sight', 'verdict': 'PASS', 'rc': 0, 'sec': 590, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '22:06'}
+22:06:55 1224_182119_worldgen {'name': 'test_settlement_placement', 'verdict': 'PASS', 'rc': 0, 'sec': 193, 'peak': 2.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:06'}
+22:07:42 1224_205607_cloud-y-join8_gt3 {'name': 'test_opening_g32_scene_gate', 'verdict': 'PASS', 'rc': 0, 'sec': 151, 'peak': 5.1, 'se': 0, 'leak': True, 'beside': 3, 'end': '22:07'}
+22:08:57 1224_173052_creatures {'name': 'test_wild_monsters', 'verdict': 'PASS', 'rc': 0, 'sec': 121, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '22:08'}
