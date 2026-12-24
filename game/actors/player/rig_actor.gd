@@ -820,6 +820,11 @@ func _leap(dir: Vector3, asked: bool, water_y: float, dt: float) -> bool:
 		var gone := (_leap_from - global_position).dot(_leap_dir)
 		velocity = _leap_dir * (-LEAP_SPEED if gone < _leap_back - 0.02 else 0.0) + Vector3.UP * (JUMP_V if gone > _leap_back - 0.05 else 0.0)
 		return true
+	if up < S:                               # he is over the edge: with floor under him the jump is done (it bore him on, over a dyke and off its far side)
+		var under := KinematicCollision3D.new()
+		if test_move(global_transform, Vector3.DOWN * (3.0 * S), under) and under.get_normal().y > cos(deg_to_rad(SLOPE_MAX_ANGLE_DEG)):
+			_leap_left = 0.0
+			return false
 	velocity.y = minf(JUMP_V, sqrt(2.0 * GRAVITY * up)) if up > 0.0 else maxf(velocity.y, -MAX_FALL) - GRAVITY * dt
 	velocity.x = _leap_dir.x * LEAP_SPEED
 	velocity.z = _leap_dir.z * LEAP_SPEED

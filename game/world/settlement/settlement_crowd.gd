@@ -633,6 +633,10 @@ func _ground(a: Agent) -> void:
 	if a.pos2.distance_squared_to(a.y_at) > 0.0025:
 		a.y_at = a.pos2
 		a.y = ground_y(a.pos2.x, a.pos2.y, float(a.town.rec.get("ground_y", 0.0)))
+		for s: Dictionary in a.spots:                  # up the steps of a house on piles, and down them
+			var an := String(s.get("anchor", ""))
+			if an.begins_with("b:") and a.town.doors.has(an.substr(2)):
+				a.y = maxf(a.y, SettlementDoors.step_y(a.town.doors[an.substr(2)], a.pos2))
 	a.pos = Vector3(a.pos2.x, a.y, a.pos2.y)
 
 

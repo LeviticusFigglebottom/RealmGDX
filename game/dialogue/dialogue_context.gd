@@ -7,6 +7,7 @@ extends RefCounted
 
 const E := preload("res://people/people_enums.gd")
 const Judge := preload("res://people/deed_judge.gd")
+const LandOf := preload("res://world/region/land_of.gd")
 
 ## How a player looks to the people around them (morphology, kit, how witnesses saw them): the store's per-person
 ## extras, key "player_look" = {morph: {soot, rot, glow, scars}, armed, armour, wet, bloodied, look_phrase}, written by
@@ -136,15 +137,18 @@ static func season_at(store: Object, tick: int) -> String:
 static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 	var si: Dictionary = store.settlement_info
 	var venue: Dictionary = store.places.get(store.venue, {})
+	# The land the town stands in (LandOf, ValleyDeeds.sync); a store without a journey round it keeps its own word.
+	var land := String(store.get(&"land")) if store.get(&"land") is String and String(store.get(&"land")) != "" else String(si.get("biome", ""))
+	var land_said: Dictionary = LandOf.said_of(land)
 	var place := {
 		"settlement": String(si.get("name", "the village")), "tier": int(si.get("tier", 1)),
 		"ruler": String(si.get("ruler", "the lord")), "ruler_role": String(si.get("government", "monarchy")),
-		"faction": String(si.get("faction", "the Crown")), "biome": String(si.get("biome", "")),
-		"biome_family": "", "ambience": si.get("ambience", []), "dread": 0.2, "whimsy": 0.6,
+		"faction": String(si.get("faction", "the Crown")), "biome": land,
+		"biome_family": String(land_said["family"]), "ambience": si.get("ambience", []), "dread": 0.2, "whimsy": 0.6,
 		"weather": String(overrides.get("weather", "clear")), "season": season_at(store, int(store.tick)),
 		"time": time_word(store.hour_of(store.tick)), "festival": "none",
 		"building_role": String(overrides.get("building_role", venue.get("role", "tavern"))), "dark_site": ["execution"],
-		"biome_quirks": [], "landmark": "Gallows Hill", "region": String(si.get("region", "the vale")),
+		"biome_quirks": land_said["quirks"], "landmark": "Gallows Hill", "region": String(si.get("region", "the vale")),
 		"policies": si.get("policies", []),
 	}
 	var settlement := {

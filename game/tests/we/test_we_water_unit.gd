@@ -343,7 +343,7 @@ func _no_brim(f: RegionPageField, t: int, flow: WaterFlow) -> Array:
 		for i in side:
 			tops[j * side + i] = RegionWater.top(f, (t % 8) * L + i - G, (t / 8) * L + j - G)
 	var d := f.landscape as RegionDesign
-	return WaterSurface.mesh(f, tops, (t % 8) * L, (t / 8) * L, L, L, flow, Callable(), Callable(), Callable(), Callable(), Callable(), RegionWater.share.bind(d))
+	return WaterSurface.mesh(f, tops, (t % 8) * L, (t / 8) * L, L, L, flow, Callable(), Callable(), Callable(), Callable(), Callable(), Callable(), RegionWater.share.bind(d))
 
 
 func _run_of(_p: Vector3) -> Vector3:

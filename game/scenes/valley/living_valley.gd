@@ -24,6 +24,7 @@ signal return_to_menu_requested
 
 const OldDeeds := preload("res://people/old_deeds.gd")
 const _DataRoot = preload("res://core/data_root.gd")
+const LandOf := preload("res://world/region/land_of.gd")
 const _ProcessPriority = preload("res://core/process_priority.gd")
 const _ValleyHUD = preload("res://scenes/valley/valley_hud.gd")
 const _ValleyPauseMenu = preload("res://scenes/valley/valley_pause_menu.gd")
@@ -279,6 +280,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	if int(session_config.get("home_land_seed", 0)) > 0:      # back from another scene: the ground this journey stands on
 		opts["home_land_seed"] = int(session_config["home_land_seed"])
 		opts["home_land_rev"] = int(session_config.get("home_land_rev", ValleySession.GROUND_REV))
+	if session_config.has("home_land"):
+		opts["home_land"] = String(session_config["home_land"])
 	if travel_back:
 		# The travel snapshot replaces the whole session right after boot, so boot the cheapest world.
 		opts["jump_in_year"] = 0
@@ -326,6 +329,7 @@ func journey_state() -> Dictionary:
 	if session != null:
 		out["seed"] = session.world_seed
 		out["home_land_seed"] = session.home_land_seed
+		out["home_land"] = session.home_land if session.lands_told else "?"
 		out["home_land_rev"] = session.home_land_rev
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
@@ -981,13 +985,15 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 	weather_sim = session.weather_sim
 	var target_biome := "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome())
 	var rlook: RegionBiomeLook = world.region.look if (not _in_dungeon and world != null and world.region != null) else null
+	if rlook == null and not _in_dungeon and world != null and is_instance_valid(world.overworld):
+		rlook = world.overworld.home_look()       # the home valley alone, in another climate than its own: null in the temperate one
 	var look_at := player_actor.global_position if (player_actor != null and is_instance_valid(player_actor)) else Vector3.ZERO
 	var weather_biome := target_biome
 	if rlook != null:                      # cloud L looks: the region's biome where this viewer stands
 		target_biome = rlook.biome_at(look_at)
 		_look_key = rlook.viewer_key(look_at)
 		weather_biome = _carry_weather_biome(rlook, look_at, target_biome)
-	var snap := session.sync_weather_to_world(weather_biome, -1, true, rlook != null)
+	var snap := session.sync_weather_to_world(weather_biome, -1, true, rlook != null and session.lands_told)
 	if rlook != null:
 		snap = rlook.tint_snapshot(snap, look_at)
 		snap["tint_fade_s"] = _weather_carry.fade_s()
@@ -1057,9 +1063,7 @@ func _carry_weather_biome(rlook: RegionBiomeLook, at: Vector3, dominant: String)
 		_weather_carry.adopt(ws.surface_land())            # a journey opened (or begun): the land its weather had come to
 	var share := float(rlook.weights_at(at).get(dominant, 1.0))
 	if world != null and dominant == String(world.biome_id):       # home lives under the journey's climate, as it does without the country
-		var jk := preload("res://core/journey_knobs.gd")
-		var climate := jk.weather_biome(jk.overrides_of(session))
-		dominant = climate if climate != "" else dominant
+		dominant = session.surface_biome(dominant)          # its own land where lands are told, else the realm's climate
 	var allowed := func(b: String, st: String) -> bool:
 		return ws == null or int((ws.get_biome_seasonal_profile(b, ws.season_index)["state_weights_bps"] as Dictionary).get(st, 0)) > 0
 	var was_at := _carry_at
@@ -1291,7 +1295,7 @@ func _build_orchestrator_sites() -> Array:
 			"id": sid,
 			"name": String(h.get("name", "Hamlet")),
 			"kind": "settlement",
-			"biome": String(h.get("biome", "temperate_meadow")).replace("_", " ").capitalize(),
+			"biome": LandOf.name_of(LandOf.of_settlement(session, sid)),
 			"culture": String(h.get("culture", "hearthfolk")),
 			"pos": norm_p,
 			"roads": neighbors,
@@ -1736,6 +1740,9 @@ func _run_boot_check() -> void:
 	get_tree().quit(0 if ok else 1)
 
 
+var _ice_said := false                  # once a session: the first step onto ice that bears
+
+
 func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	if actor != null and actor.in_water:
 		return VoxelPalette.Surface.SEEP
@@ -1746,6 +1753,12 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	if ice != null and ice.carries(at):
 		return VoxelPalette.Surface.GLASS
 	var under := ValleyGround.surface_at(world, at)
+	if under == VoxelPalette.Surface.GLASS and not _ice_said and actor == player_actor and world.overworld != null and world.overworld.on_ice(at):
+		_ice_said = true
+		if hud != null:
+			hud.show_toast(String(world.overworld.home_look().wear.get("ice_line", "")))
+		if audio_bridge != null and audio_bridge.bank != null:
+			audio_bridge.bank.play_3d(&"matter_freeze", at, SoundBank.BUS_SFX, 1, 0, 0.7, -9.0)
 	if under in [int(VoxelPalette.Surface.SOIL), int(VoxelPalette.Surface.GRASS)]:      # cloud WE: what the weather left on it
 		if WeatherActs.snow01(session) >= ValleyWeRoads.SNOW_FELT:
 			return VoxelPalette.Surface.GRASS

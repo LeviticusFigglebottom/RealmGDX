@@ -348,10 +348,25 @@ void fragment() {
 		foam = max(foam, smoothstep(0.035, 0.010, brim) * 0.5 * near);
 		if (icy > 0.0) {
 			// Shore ice on slack water: plates with dark cracks, thinning out where the current runs.
-			float cold = icy * (1.0 - smoothstep(0.25, 0.7, sp)) * (1.0 - smoothstep(1.2, 3.4, bank + (vnoise(q * 0.5) - 0.5) * 2.5));
-			float plate = smoothstep(0.42, 0.48, cold);
-			float crack = 1.0 - smoothstep(0.0, 0.05, abs(vnoise(q * 0.8 + 40.0) - 0.5));
+			// In a land of deep winter (2) the ice is laid out beforehand (VoxelOverworld._ice_at, UV.y): a thin shelf along both banks,
+			// ice that bears where no current runs, and down the open channel between them come floes.
+			float deep_cold = clamp(icy - 1.0, 0.0, 1.0);
+			float cold = min(icy, 1.0) * (1.0 - smoothstep(0.25, 0.7, sp)) * (1.0 - smoothstep(1.2, 3.4, bank + (vnoise(q * 0.5) - 0.5) * 2.5));
+			float plate = max(smoothstep(0.42, 0.48, cold) * (1.0 - deep_cold), deep_cold * smoothstep(0.20, 0.28, UV.y + (tnoise(q * 1.3) - 0.5) * 0.14));
+			if (deep_cold > 0.0) {
+				float d0 = fract(TIME / 48.0);            // in two phases as the current is, so that a bend never tears them
+				float d1 = fract(TIME / 48.0 + 0.5);
+				vec2 f0 = (q - dir * (d0 - 0.5) * 14.0) * 0.42;
+				vec2 f1 = (q - dir * (d1 - 0.5) * 14.0) * 0.42 + 23.0;
+				float floe = max(tnoise(f0) * 0.8 + 0.2 * tnoise(f0 * 3.1) - abs(d0 * 2.0 - 1.0) * 0.4, tnoise(f1) * 0.8 + 0.2 * tnoise(f1 * 3.1) - abs(d1 * 2.0 - 1.0) * 0.4);
+				plate = max(plate, deep_cold * smoothstep(0.60, 0.62, floe));
+			}
+			// Where it bears (VoxelOverworld._ice_at) it is white, with old snow blown over it in drifts and few cracks; thin ice is grey.
+			float hard = deep_cold * smoothstep(0.70, 0.80, UV.y);
+			plate = max(plate, hard);
+			float crack = (1.0 - smoothstep(0.0, 0.05, abs(vnoise(q * 0.8 + 40.0) - 0.5))) * (1.0 - 0.7 * hard);
 			col = mix(col, mix(vec3(0.62, 0.74, 0.80), vec3(0.20, 0.32, 0.38), crack * 0.7) * (0.90 + 0.12 * vnoise(q * 3.0)), plate);
+			col = mix(col, vec3(0.86, 0.90, 0.94), hard * (0.35 + 0.6 * smoothstep(0.42, 0.62, vnoise(q * 0.35) * 0.7 + vnoise(q * 1.7) * 0.3)));
 			alpha = mix(alpha, 0.95, plate);
 			glow *= mix(1.0, 0.35, plate);
 			foam *= 1.0 - plate;
