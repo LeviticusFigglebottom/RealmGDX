@@ -401,6 +401,7 @@ const MOUTH_RELIEF_M := 8.0            # most the ground under a mouth's pad may
 const MOUTH_SEEK_M := 24.0             # how far from the site a calmer spot is sought
 const MOUTH_SEEK_STEP_M := 2.0
 const MOUTH_WALK_M := 4.0              # and its forecourt likes a walk of about this length, so that who stands there is not in the road
+const CUT_APRON := 0.5                 # the wall of a cut under a stair, hidden in the piece's own earth
 const MOUTH_OFF_M := 1.5               # its ground keeps this far from a road's edge
 
 
@@ -414,10 +415,14 @@ static func roster_of(design: RegionDesign) -> Dictionary:
 
 
 ## The piece that stands at a dungeon's mouth: {type (a VoxelCraft prop), half: Vector2 (its pad's half extents, site
-## axes), forecourt_m, seed}. ONE function chooses it, so the dungeon thread's entrance pieces by site kind fill this
-## in (by spec.poi, spec.origin_story, spec.biome, spec.seed). Until then every mouth is the barrow arch Belorgard's
-## own portal is (the settlement rules' `entrances` give its size), on one seed so it is one prefab grown once.
-static func entrance_piece(spec: Dictionary) -> Dictionary:
+## axes), forecourt_m, seed}. ONE function chooses it: the entrance piece of what lies below (`head`, SiteMouths.heads:
+## a mine's adit, a temple's steps; its row also says where the mouth is and what ground is cut under its stair). Where the
+## theme has no such pieces, Belorgard's barrow arch (the settlement rules' `entrances` give its size), one prefab for all.
+static func entrance_piece(spec: Dictionary, head := {}) -> Dictionary:
+	if not head.is_empty():
+		var own := SiteMouths.piece(spec, head)
+		if not own.is_empty():
+			return own
 	var er: Dictionary = SettlementPlanner.rules().get("entrances", {})
 	var def: Dictionary = {"type": "barrow_arch", "half": [6.5, 6.8], "forecourt_m": 5.0}   # theme-lint: ok (a craft prop id, the fallback when settlement_rules.json has no entrances)
 	var row: Dictionary = (er.get("by_poi", {}) as Dictionary).get(String(spec.get("poi", "")), er.get("default", def))
@@ -436,11 +441,12 @@ static func plan_mouths(design: RegionDesign) -> Array:
 	var by_id := {}
 	for ps: Dictionary in design.plan.get("sites", []):
 		by_id[String(ps.get("id", ""))] = ps
+	var heads := SiteMouths.heads(design.plan, design.dungeon_roster) if not specs.is_empty() else {}
 	for spec: Dictionary in specs:
 		var ps: Dictionary = by_id.get(String(spec.id), {})
 		if ps.is_empty():
 			continue
-		var piece := entrance_piece(spec)
+		var piece := entrance_piece(spec, heads.get(String(spec.id), {}))
 		var site_c: Vector2 = (ps["pos"] as Vector2).snapped(Vector2(0.5, 0.5))
 		var best := _mouth_spot(design, site_c, piece)
 		if best.is_empty():
@@ -454,6 +460,9 @@ static func plan_mouths(design: RegionDesign) -> Array:
 		var id := "entrance_%s" % String(spec.id)
 		var sd := int(spec.get("seed", 0)) & 0x7fffffff
 		var part := {"id": id + "_arch", "kind": "prop", "type": String(piece["type"]), "pos": c2, "rot": rot, "seed": int(piece["seed"]), "y": y}
+		if piece.has("spec"):
+			part["kind"] = String(piece["kind"])
+			part["spec"] = piece["spec"]
 		design.sites.append({"id": id, "kind": "entrance", "pos": c2, "rot": rot, "seed": sd, "y": y, "half": half,
 			"parts": [part], "hedge": PackedVector2Array(), "posts": PackedVector2Array(), "gate": mouth,
 			"track": PackedVector2Array(), "door": mouth, "keep_rects": [Rect2(c2 - half - Vector2(1, 1), half * 2.0 + Vector2(2, 2))],
@@ -461,6 +470,10 @@ static func plan_mouths(design: RegionDesign) -> Array:
 		design.site_pads.append_array(best["pads"])
 		out.append({"id": id, "plan_site": String(spec.id), "poi": String(spec.get("poi", "")), "slot": int(spec.slot), "pos": c2,
 			"rot": rot, "y": y, "mouth": mouth, "out": SitePlan.turn(rot, Vector2(0, 1)), "seed": sd, "piece": String(piece["type"])})
+		if piece.has("door"):                    # the foot of its way in: the prompt is there too, for who walks down
+			var dv: Vector3 = piece["door"]
+			var dw := c2 + SitePlan.turn(rot, Vector2(dv.x, dv.z))
+			(out[-1] as Dictionary)["door"] = Vector3(dw.x, y + dv.y, dw.y)
 	return out
 
 
@@ -528,7 +541,7 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 		lo = minf(lo, h)
 		hi = maxf(hi, h)
 	var y := (lo + hi) * 0.5
-	var mouth := c + front * (half.y + fm * 0.5)
+	var mouth := c + front * (float(piece["mouth_m"]) if piece.has("mouth_m") else half.y + fm * 0.5)
 	var near := _road_point(roads, mouth)
 	var walk: Array = []
 	var cost := hi - lo + maxf(hi - lo - MOUTH_RELIEF_M, 0.0) * 10.0 + (1.0 - front.dot(look)) * 8.0
@@ -551,6 +564,11 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 			pads.append_array(PackedFloat64Array([q.x, q.y, TRACK_R, snappedf(lerpf(y, bed, t), 0.25), float(F.Mat.DIRT), 0.0, 0.0, TRACK_APRON]))
 	pads.append_array(PackedFloat64Array([c.x, c.y, 0.0, y, -1.0, half.x, half.y, apron,
 		mouth.x, mouth.y, fm * 0.6, y, float(F.Mat.DIRT), 0.0, 0.0, maxf(2.0, apron * 0.75)]))
+	if (piece.get("dug", Rect2()) as Rect2).has_area():       # under its stair the land is cut away: the piece brings its own earth
+		var dg: Rect2 = piece["dug"]
+		var dm := c + SitePlan.turn(rot, dg.get_center())
+		var dh := dg.size * 0.5 if (rot & 1) == 0 else Vector2(dg.size.y, dg.size.x) * 0.5
+		pads.append_array(PackedFloat64Array([dm.x, dm.y, 0.0, y - snappedf(float(piece["depth_m"]) + 0.125, 0.25), -1.0, dh.x, dh.y, CUT_APRON]))
 	for p in range(0, pads.size(), 8):
 		if not pad_allowed(design, pads, p):
 			return {}
@@ -965,6 +983,15 @@ func prefab(part: Dictionary) -> Dictionary:
 		out = pj._pf_lookup(_disk_key(part))
 		if out.is_empty():
 			out = PoiGrammar.prefab(part["spec"])
+	elif String(part["kind"]) == "mouth":
+		# A dungeon's mouth: its entrance piece (SiteMouths, docs/cloud/db/MOUTHS.md).
+		if src == "-":
+			src = CraftJob._sources_hash()
+		var mj := CraftJob.new()
+		mj._src_hash = src
+		out = mj._pf_lookup(_disk_key(part))
+		if out.is_empty():
+			out = SiteMouths.prefab(part)
 	else:
 		if src == "-":
 			src = CraftJob._sources_hash()

@@ -50,6 +50,11 @@ static func nearest(entrances: Array, pos: Vector3, reach := REACH_M) -> Diction
 		if d <= bd and absf(pos.y - float(e["y"])) <= RISE_M:
 			bd = d
 			best = e
+		if e.has("door"):                       # and at the foot of its stair, for who has walked down it
+			var dd := pos.distance_to(e["door"] as Vector3)
+			if dd <= bd:
+				bd = dd
+				best = e
 	return best
 
 

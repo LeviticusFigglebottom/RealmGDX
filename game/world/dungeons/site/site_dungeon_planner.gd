@@ -123,6 +123,31 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	return best
 
 
+## What a site will be, by the draws `_draw` begins with and nothing laid out: {kind, size, tier, family, culture (its builders'
+## or ""), entrance}. The mouth in the country is built by it (SiteMouths).
+static func head(record: Dictionary) -> Dictionary:
+	var RU := rules()
+	var TH := theme_kinds()
+	var family := String(record.get("family", ""))
+	if family == "":
+		family = biome_family(String(record.biome))
+	if String(record.get("preset", "")) != "":
+		var D := SitePreset.doc(String(record.preset))
+		if (TH.kinds as Dictionary).has(String(D.get("kind", ""))):
+			var pt := clampi(int(D.get("tier", 1)), 1, 6)
+			return {kind = String(D.kind), size = String(D.get("size", SiteSize.band_of_tier(RU, pt))), tier = pt, family = family,
+				culture = SiteDungeonEntrance.builder_culture(D), entrance = String(((TH.kinds as Dictionary)[String(D.kind)] as Dictionary).get("entrance", ""))}
+	var R := SiteRng.new(int(record.seed), 0x51D3)
+	var kind := choose_kind(record, family, TH, R.fork(K_KIND))
+	var K: Dictionary = (TH.kinds as Dictionary)[kind]
+	R = R.fork(RealmRng.hash_string(kind) & 0x7fffffff)
+	var tier := clampi(int(record.tier), 1, 6)
+	var e := {era_layers = [], kind = kind, tier = tier}
+	var size := SiteSize.band_of(record, K, tier, RU, R.fork(K_BAND))
+	_eras(e, record, K, {"era_layers": 1}, R.fork(K_ERA))      # (its builders are the first draw)
+	return {kind = kind, size = size, tier = tier, family = family, culture = SiteDungeonEntrance.builder_culture(e), entrance = String(K.get("entrance", ""))}
+
+
 ## One drawing of a site. `knobs` as DungeonRoster.resolve_knobs gives them. `theme` defaults to the fantasy kinds.
 static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, theme: Dictionary, again: int) -> Dictionary:
 	var RU: Dictionary = p_rules if not p_rules.is_empty() else rules()
