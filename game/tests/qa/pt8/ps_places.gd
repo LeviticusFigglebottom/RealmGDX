@@ -147,7 +147,7 @@ func one(pls: ValleyPlaces, r: Dictionary) -> void:
 			await p.idle(0.9)
 			acts.append({"do": c, "says": str(pls.last_outcome.get("text", "")).left(200), "min": p.tick() - m0, "purse": p.purse() - pu0, "hp": "%s>%s" % [str(hp0), str(p.state().hp)], "told": p.toasts.slice(n_t).map(func(x: Dictionary) -> String: return String(x.text).left(90))})
 	await p.close_all()
-	print("[place] %s | %s | %s | %s | ground came in %d ms | walked to %.1f of 26 m%s | words '%s' | (my counter, blind to merged bodies: %d %s) | card: %s" % [r.poi, id, land(at), String(r.how), wait, left, (" BLOCKED " + blocked) if blocked != "" else "", hud, dr.size(), JSON.stringify(dr.slice(0, 6)), card.left(420)])
+	print("[place] %s | %s | %s | %s | ground came in %d ms | walked to %.1f of 26 m%s | words '%s' | (my counter, blind to merged bodies: %d %s) | card: %s" % [r.poi, id, land(at), String(r.get("how", "")), wait, left, (" BLOCKED " + blocked) if blocked != "" else "", hud, dr.size(), JSON.stringify(dr.slice(0, 6)), card.left(420)])
 	for x: Dictionary in acts:
 		print("[place]      %s" % JSON.stringify(x))
 
