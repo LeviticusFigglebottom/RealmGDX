@@ -1,4 +1,4 @@
-# Result 1224_005753_chart-survey (part, 14 to come, 01:05 UTC, by GT3)
+# Result 1224_005753_chart-survey (final: superseded by 1224_025705 and 1224_025722 on 16d80cc1, 17:08 UTC, by GT3)
 - branch: claude/prod-ui-chart-survey @ 305f912a4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 6 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
