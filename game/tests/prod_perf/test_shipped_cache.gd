@@ -222,6 +222,8 @@ func _mark_gate() -> void:
 		mark.call("valley_landscape_builder.gd", line), RoomMarkT.houses_of(func(p: String) -> String: return RoomMarkT.read_file(p).replace("\r", "").replace("\n", "\r\n"))]
 	_gate("SC11", now != "" and moved.all(func(m: String) -> bool: return m != now and m != "") and still.all(func(m: String) -> bool: return m == now),
 		"the houses' mark moves with what builds them and with nothing else", "%s; moved %s, still %s" % [now, moved, still])
+	var tools: Array = Array(DirAccess.get_directories_at("res://themes")).map(func(d: String) -> String: return "res://themes/%s/%s_ops.gd" % [d, d]).filter(func(f: String) -> bool: return FileAccess.file_exists(f))
+	_gate("SC11", tools.size() >= 2 and tools.all(func(f: String) -> bool: return RoomMarkT.NOT_FOLLOWED.get(f, []) == ["*"]) and mark.call("steampunk_ops.gd", line) != now, "the tools of every theme's buildings count", str(tools))
 	var texts: Dictionary = RoomMarkT.texts_of(RoomMarkT.read_file, RoomMarkT.HOUSES_FIRST, RoomMarkT.NOT_FOLLOWED)
 	var loose := _taken(texts)
 	texts["planted"] = "\tvar w := SettlementCity.wall_height(3)      # words: SettlementDoors.nothing"
@@ -235,7 +237,7 @@ func _taken(texts: Dictionary) -> Array[String]:
 	var cut := {}
 	for c: Dictionary in ProjectSettings.get_global_class_list():
 		var p := String(c["path"])
-		if RoomMarkT.NOT_FOLLOWED.has(p) and not (RoomMarkT.NOT_FOLLOWED[p] as Array).has("*") and not p.get_file() in ["data_packs.gd", "theme_data.gd"]:
+		if RoomMarkT.NOT_FOLLOWED.has(p) and not (RoomMarkT.NOT_FOLLOWED[p] as Array).has("*") and not p.get_file() in ["data_packs.gd", "data_root.gd", "theme_data.gd"]:
 			cut[String(c["class"])] = RoomMarkT.NOT_FOLLOWED[p]
 	var words := RegEx.create_from_string("\"(?:[^\"\\\\]|\\\\.)*\"|#.*")
 	var use := RegEx.create_from_string("\\b([A-Z]\\w+)\\.(\\w+)")

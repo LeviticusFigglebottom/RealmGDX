@@ -29,7 +29,13 @@ const NOT_FOLLOWED := {
 	"res://world/region/region_pager.gd": ["batch_surfaces"],
 	"res://scenes/valley/valley_landscape_builder.gd": ["BRIDGE_END_Y", "BRIDGE_CROWN_Y"],
 	"res://core/data_packs.gd": [],                               # reads the data, which is in the key itself
+	"res://core/data_root.gd": [],                                # where that data lies
 	"res://themes/theme_data.gd": [],
+	"res://world/theme_sites/theme_sites_ledger.gd": ["load_active_pack"],      # reads a theme's pack; the rest is the journey's
+	"res://themes/planner_core.gd": ["*"],                        # a theme's own buildings: what plans and builds them, whole,
+	"res://themes/theme_op_registry.gd": ["*"],                   # with every theme's own tools (named by a pattern, not by path)
+	"res://themes/prehistoric/prehistoric_ops.gd": ["*"],
+	"res://themes/steampunk/steampunk_ops.gd": ["*"],
 	"res://ai/assembly.gd": [],                                   # named in words only, from here on
 	"res://world/foliage/voxel_flora_bank.gd": [],
 	"res://world/grammar/voxel_overworld.gd": [],
