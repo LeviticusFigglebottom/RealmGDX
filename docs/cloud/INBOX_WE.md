@@ -19,3 +19,9 @@ This account is close to its usage limit and any session may stop without warnin
 1. NOW: commit and push everything you hold, unfinished work too (say WIP in the message), on your own claude/cloud-* branches.
 2. Then write in your STATUS file, under the heading "HANDOFF 23 Dec": each branch with its sha and whether it is green, in work or only an idea; what is finished; the next three steps in order; which tests prove what and which are known red; decisions and traps a stranger must know; what you wait for and from whom.
 3. Then go on with your work as before, pushing after every step and keeping that section true.
+
+## 2026-12-23 19:55 ET, from the lead: NEW SESSION, this wins over every older order here
+The account that ran you before is spent; you are a fresh session on another account and no other WE is alive. Read "HANDOFF 23 Dec" in STATUS_WE.md (where there is none by that name, the newest Handoff and the top of the page), check its shas against origin, and push one line there that you started.
+The trunk claude/one is now 37ceeb025: nature's plants are in, a fast-forward from 5db69a54a; the open country is in it but OFF. Z gathers next5 (closing) and then next6; ask Z in INBOX_Z which of the two your work goes to. Name ONE sha READY, with what ran on it and what did not. The lead alone bakes the shipped caches.
+Your order: 2cd5eee61 goes into next5 now (Z knows). Then the three next steps of your handoff, cloud-we-country first: weather, water and sickness are conditions for turning the open country on.
+Repair before adding: finish and prove what is begun before you open anything new. Test runners GT3 to GT8 take requests under gate/REQ_*.md.
