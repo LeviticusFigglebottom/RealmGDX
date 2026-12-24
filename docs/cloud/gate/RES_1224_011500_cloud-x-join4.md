@@ -1,6 +1,6 @@
 # Result 1224_011500_cloud-x-join4 (part, 10 to come, by GT6)
 - branch: claude/cloud-x-join4 @ 41145e8b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 5 red, 10 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 16
+- **8 pass, 5 red, 10 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 18
 
 Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 before it; it comes after key-looks and chart-survey-b.
 
@@ -8,6 +8,7 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 - **test_ws8_dungeon_occupants W3** (the spider's web) is an old red, on every tree (GT7's handoff), if no other row is named below.
 - **test_n_family_e2e:** 23 of 43. Its first reds (the suitor not found on later days, the hound, dice, barrel) are the ones Z lists as known on next5, with N; whether CHILD, DEATH and SAVE fall there too, the run on the base next6 2f63e23b will say (row "base_next6").
 - **test_valley_mounts PERF**, where it is the only red row: a timing that flips with load, a number and no verdict.
+- **test_w_watch_comes WF2, WF3:** after the granary's fire 0 of 8 speak of it; the town's reasons hold only "plenty" and its fire is empty. Green on the playtest line 5ab9c11b (GT3). Runs on the base next6 now (row "base_next6").
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -22,6 +23,7 @@ Taken by GT6, 24 December 01:14 UTC, since GT7 has more than 500 rows of next5 b
 | test_rumours_journey | 41145e8b | pass | 213 | 4.0 | 0 |
 | test_valley_mounts | 41145e8b | **FAIL** rc=1 | 255 | 4.2 | 0 |
 | test_we_poaching_e2e | 41145e8b | pass | 171 | 4.0 | 0 |
+| test_we_horse_e2e | 41145e8b | pass | 189 | 4.1 | 0 |
 | test_w_watch_comes | 41145e8b | **FAIL** rc=2 | 132 | 3.8 | 0 |
 
 **test_first_ten_minutes** @ 41145e8b (rc=1, 526 s)
