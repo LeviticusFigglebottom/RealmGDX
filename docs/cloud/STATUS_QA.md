@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-24 22:49 UTC, LEAD, playtest 8e62a8a1b, under way.** Saves: **sword in hand: holds. At a talk's end (and with the talk still open): holds**, both by F5/F9 and by title and Continue; nothing doubled or lost, 0 errors; only the drawn sword is back at his side after F9. **Another seed (7): he got no further than the market.** By goal and compass to the board, then "Nobody keeps a stall just now" at every look from 08:14 to 10:11, when my player gave up; being measured over five seeds now. Cloak: `test_cloak_falls` 26 of 26 here; the real valley is being measured.
+
 **2026-12-24 22:30 UTC, LEAD and weapons, the question of 17:15 ET (Fenothas): it was my driver, not the game.** `pt_lib.foes()` reads `_lock_on_candidates` itself, before sight is asked, and `pt_delve2.gd` never presses the lock key. Whether another foe had just fallen I cannot say: the run is gone, and it does not matter, since no lock was asked for. The claim is withdrawn in `qa/AUDIT_8.md` section 7. The hole weapons found (the lock leaping on when the foe falls) is their own find; I have not played `prod-weapons-sight`. The three plays: tree `claude/cloud-qa-pl6`, toolchain building, drivers written.
 
 **2026-12-24 22:27 UTC, the eighth QA session: started.** On the order of 17:26 ET: three plays on `claude/pc-playtest3` 8e62a8a1b at once (saves at five moments; a cloaked hero on foot and in the saddle; another seed's first morning), then YES or NO.
