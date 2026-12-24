@@ -1,5 +1,7 @@
-# Result 1224_204652_motion-ride_gt3 (final, 21:01 UTC, by GT3)
+# Result 1224_204652_motion-ride_gt3 (final, 21:38 UTC, by GT3)
 - branch: claude/prod-motion-ride @ dd6ae4374; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**CORRECTED 21:40 UTC: the change of dd6ae437 IS needed (its `lift` in `_room_at`). Without it (fc2a37b6) he can get down at no heading at 35 degrees, see RES_1224_212733_motion-ride_gt3.md. What follows reckons the 0.6 m rule alone, and is wrong in saying that the old rule never held him; the plant found nothing because the hill was freed before it.**
 
 **test_dismount_hillside, 8 of 9: every row of the game is green (HILL to 35 degrees at eight headings, LEDGE, WALLS); red is the plant alone: by the old rule he is kept in the saddle at 0 of 8 headings.** No matter of chance or load, it follows from the numbers, so there was no second run. dismount_spot tries both sides at 1.2 and 1.8 m, then behind and before her, and the old rule allows 0.6 m of height:
 - she stands across or along the slope (0, 90, 180, 270 degrees): one pair of the places lies on her own contour, 0 m apart in height;
