@@ -32,6 +32,8 @@ class CountryTerrain extends WildPlaces.Terrain:
 		for i in xs.size():
 			out[i] = height(xs[i], zs[i])
 		return out
+	func beside_road(_x: float, _z: float, h: float) -> float:      # the ground there (`h`), let down into a road's cutting or up its bank
+		return h
 	func biome(_x: float, _z: float) -> String:
 		return ""
 	func roads() -> Array:                       # [{id, points: PackedVector2Array}] the country's own roads
