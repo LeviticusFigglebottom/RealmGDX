@@ -699,7 +699,7 @@ void generate_world(World& w) {
             if (bestp != 0xFFFFFFFF) { owner[bestp] = r; held[(size_t)r] += (u32)w.provinces[bestp].settlements.size(); grew = true; }
         }
     }
-    if (P.politics_living) {
+    if (P.bounded) {
         // Land left over when every great realm is full goes to the realm beside it that holds least, and a step at a time, so
         // that no lord begins over the world's own rule while a smaller one stands next to the same valley (cloud PR,
         // 2026-12-24: free_cities began with a realm of 0.43 where 0.30 is the most).

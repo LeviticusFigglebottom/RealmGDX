@@ -136,8 +136,13 @@ static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary, all
 				out["far_b"] = String(r["name"])
 				break
 	out["dread"] = int(out["wild"]) >= 4 or int(out["undead"]) >= 3 or int(out["bandits"]) >= 3 or int(out["wars"]) > 0 or out.has("far_a")   # theme-lint: ok (a level, not shown)
-	out["hungry"] = int(out["wild"]) >= 4 or int(out["undead"]) >= 3      # the dark is hungry here (HungryNight): nobody is easy about anything
+	out["hungry"] = is_hungry(ov)      # the dark is hungry here (HungryNight): nobody is easy about anything
 	return out
+
+
+## Do this world's rules send something along the roads by night (monsters.pressure very_high, monsters.undead plentiful)?
+static func is_hungry(ov: Dictionary) -> bool:
+	return _level(ov, "monsters.pressure", 1) >= 4 or _level(ov, "monsters.undead", 2) >= 3
 
 
 ## How much of each trouble the journey's rules bring (LEVELS).

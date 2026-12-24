@@ -2194,3 +2194,11 @@ why, haul_loss, host_loss)`, `get_road_weather()`, `road_over_mountain(from, to)
   snow the besieger loses `host loss / 500` of its men an hour more.
 - **State.** `World::road_weather`, optional chunk `RWTH` v1 (as `DIRV`: absent, unhashed and unsaved while nobody told it),
   its own delta row. Goldens and every world that never sees the op are unchanged. Tests: `chronicle/tests/road_weather.sh`.
+
+### 20.20 The history keeps to the world's own rule (2026-12-24, cloud PR)
+`politics.max_realm_share` was a rule of the opening map only: by the year a journey begins the greatest realm stood past it in 28 to 40 seeds of 40. Under `politics.model = living` it now holds in play, by what happens there and never by a cut:
+- **Fear at the world's own measure.** `Params::fear_share` = the lesser of 0.40 and `max_realm_share` (at least 0.10). Leagues, resentment, the feared realm's readiness for peace, a conquest's momentum, hired swords and unions all read it; a league disbands under three quarters of it.
+- **Bounded worlds** (`Params::bounded`: `max_realm_share` under 0.75). `World::towns_allowed()` = that share of the peopled towns, at least one. A realm that holds as many declares no war of its own, takes in no neighbour and no free hold; a town its host storms is sacked (`EK_SACKED`), pays its share of the treasury and stays its lord's, and the war is three towns nearer its peace. A player's realm keeps what he takes. A colony's charter covers no more towns than that. No first realm has an imperial court there.
+- **It comes apart by risings.** `OP_UPRISING` a[0] = how many of the old realm's nearest towns go with the one that rises: half of what is too much. For four months after a succession the chance is twenty times as high: the realm is parted at its ruler's death.
+- **The opening map:** land left over when the great realms are full goes, a province at a time, to the neighbour that holds least.
+`old_empire` (0.85) is not bounded and its histories are what they were, byte for byte; so are all worlds under `politics.model = auto`. Gate: `chronicle/tests/own_rule.py`.

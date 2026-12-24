@@ -826,6 +826,12 @@
    "We'd have been dancing tonight. Mind the ash.",
    "No feast. Ask again when the smoke's gone."
   ],
+  "feast.none.dark": [
+   "{feast.name|cap} is {feast.said}. We keep it indoors: a sheaf over the hearth, and the bar on the door.",
+   "They lit a fire in the square for it when I was small. Nobody lights one now. A fire can be seen.",
+   "My mother danced at {feast.name}. I've never seen it danced.",
+   "A crust each, and a word for whoever isn't here. That's what is left of the feast."
+  ],
   "fate.heir.died": [
    "{fate.old_ruler} died {fate.ago}. {fate.ruler|cap} rules {fate.realm} now.",
    "You'll have heard about {fate.old_ruler}. Dead, {fate.ago}. It's {fate.ruler} we bow to now.",

@@ -43,3 +43,14 @@ def test_a_realm_founded_later_counts_from_its_first_town():
 
 def test_enough_realms_rule_matches_the_doc():
     assert wv.RISE_FROM == 0.25 and wv.RISE_TO == 0.4 and wv.RISE_HOLD == 2 and wv.RISE_MIN_REALMS == 4
+
+
+def test_the_marks_shrink_with_the_worlds_own_rule():
+    assert wv.rise_marks(0.85) == (0.25, 0.4)
+    lo, hi = wv.rise_marks(0.30)
+    assert abs(hi - 0.24) < 1e-9 and abs(lo - 0.15) < 1e-9
+    # free cities, 14 towns: from two towns to the four the rule allows is a rise there, and none by the marks of an empire's world
+    h = hist({"A": 2, "B": 4, "C": 4, "D": 4}, {"A": 4, "B": 4, "C": 3, "D": 3}, {"A": 4, "B": 4, "C": 3, "D": 3})
+    assert wv.realm_rises(h, marks=(lo, hi))[0] is True and wv.realm_rises(h)[0] is False
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    assert wv.realm_cap(root, "free_cities") == 0.30 and wv.realm_cap(root, "old_empire") == 0.85

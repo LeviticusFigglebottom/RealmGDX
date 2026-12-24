@@ -28,7 +28,7 @@ constexpr i64 kImperialMandateTicks = 150LL * TICKS_PER_YEAR;
 // the player arrives as it ends (cloud PR, 2026-12-23; without it the realm was gone by then in half the worlds).
 constexpr i64 kFirstCenturyTicks = 100LL * TICKS_PER_YEAR;
 bool imperial_strength(const World& w, const Faction& f, Tick now) {
-    if (!w.P.politics_v2 || id_serial(f.id) != 1 || f.origin) return false;
+    if (!w.P.politics_v2 || id_serial(f.id) != 1 || f.origin || w.P.bounded) return false;   // where no realm may be great there is no imperial court
     if ((f.flags & FF_MANDATE) && now < kFirstCenturyTicks) return true;
     return now < kImperialMandateTicks && (rng(w.R, 0, Stream::WG_Factions, 0x9000, 0) >> 32) % 3 == 0;
 }
@@ -100,10 +100,7 @@ fx town_share(const World& w, EntityId id, u32 total) {
     return faction_alive(w, id) ? FXR((i64)w.faction(id).settlements.size(), std::max<u32>(1, total)) : 0;
 }
 // Towns a realm holds beyond the world's own rule (Params::bounded); 0 within it, negative while it has room.
-i32 towns_over(const World& w, const Faction& f, u32 total) {
-    if (!w.P.bounded) return INT32_MIN;
-    return (i32)f.settlements.size() - std::max<i32>(1, fx_floor(fx_mul(fx_from_int((i32)total), w.P.max_realm_share)));
-}
+i32 towns_over(const World& w, const Faction& f) { return w.P.bounded ? (i32)f.settlements.size() - w.towns_allowed() : INT32_MIN; }
 // The threat a league treaty stands against: the target of the treaty's EK_ALLIANCE_CALL.
 EntityId league_threat(const World& w, const War& t) {
     if (t.kind != TK_LEAGUE || !t.cause || id_index(t.cause) >= w.events.size()) return 0;
@@ -288,7 +285,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
     const bool living = w.P.politics_living;
     const u32 held = living ? held_towns(w) : 0;
     const fx standing = living ? ruler_standing(w, f, mean_op) : 0;
-    const i32 too_many = towns_over(w, f, held);                  // the world's rule counts towns, as the map shows them
+    const i32 too_many = towns_over(w, f);                  // the world's rule counts towns, as the map shows them
     if (living) {
         RngCursor rl = c.rng(Stream::POL_Policy);
         const fx mine = town_share(w, f.id, held);

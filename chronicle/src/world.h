@@ -723,6 +723,7 @@ struct World {
         return false;
     }
     u32 realm_population(EntityId f) const;
+    i32 towns_allowed() const;           // the most towns one realm may keep (Params::bounded: politics.max_realm_share of the peopled towns, at least one)
     u32 province_population(EntityId prov, EntityId owner) const;
     i64 age_years(Tick birth) const { return (tick - birth) / TICKS_PER_YEAR; }
     i32 province_index_of(EntityId e) const;       // intent partition (§8.1 home province); -1 = none

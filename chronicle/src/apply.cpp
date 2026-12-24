@@ -764,6 +764,8 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         }
         std::vector<EntityId> lands;
         for (EntityId st : w.province(s0.province).settlements) if (!w.settlement(st).owner) lands.push_back(st);
+        // No charter covers more than the world's own rule lets one realm hold: the holds past it stay free (cloud PR, 2026-12-24).
+        while ((i32)lands.size() > w.towns_allowed()) lands.erase(lands.back() == sid ? lands.end() - 2 : lands.end() - 1);
         u32 pop_lands = 0;
         for (EntityId st : lands) pop_lands += w.settlement(st).population;
         Faction nf;
@@ -923,9 +925,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         // the share of the treasury goes with the host, its lord has the walls back, and the war has had its victory (cloud PR,
         // 2026-12-24). A player's realm keeps what he takes.
         if (w.P.bounded && loser && faction_alive(w, loser) && faction_alive(w, owner) && !w.is_player(w.faction(owner).leader)) {
-            u32 all_towns = 0;
-            for (auto& g : w.factions) if (g.flags & FF_ALIVE) all_towns += (u32)g.settlements.size();
-            if (FXR((i64)w.faction(owner).settlements.size() + 1, all_towns ? all_towns : 1) > w.P.max_realm_share) {
+            if ((i32)w.faction(owner).settlements.size() >= w.towns_allowed()) {
                 const EventId se = w.emit(EK_SACKED, sid, {{owner, AR_AGENT}, {loser, AR_VICTIM}, {a.leader, AR_AGENT}}, c.cause, 0, FX_ONE, F(7, 10), 0, 0, EF_GORE);
                 w.witness(se);
                 for (EntityId x : {owner, loser})

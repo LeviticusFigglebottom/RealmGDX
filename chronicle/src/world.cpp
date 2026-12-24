@@ -184,6 +184,12 @@ void World::set_person_liege(Person& p, EntityId new_liege) {
     }
 }
 
+i32 World::towns_allowed() const {
+    if (!P.bounded) return INT32_MAX;
+    i32 n = 0;
+    for (auto& s : settlements) if (s.population > 0) ++n;
+    return std::max<i32>(1, fx_floor(fx_add(fx_mul(fx_from_int(n), P.max_realm_share), FXR(1, 100))));
+}
 u32 World::realm_population(EntityId f) const {
     u32 n = 0;
     for (EntityId s : faction(f).settlements) n += settlement(s).population;

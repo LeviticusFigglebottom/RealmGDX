@@ -130,6 +130,11 @@ tail -14 $OUT/m1_same_history.txt
 (( shrc == 0 )) || fail "same_history"
 bash tests/same_history.sh --plant > /dev/null && fail "same_history does not catch its planted fault"
 
+echo "== (4o) the history keeps to the world's own rule (tests/own_rule.py): politics.max_realm_share on the first morning; a planted fault"
+python3 tests/own_rule.py > $OUT/m1_own_rule.txt; orrc=$?
+cat $OUT/m1_own_rule.txt
+(( orrc == 0 )) || fail "own_rule"
+python3 tests/own_rule.py --seeds 1-4 --plant > /dev/null && fail "own_rule does not catch its planted fault"
 echo "== (4l) older saves keep every name (tests/old_names.sh); a new living world has names of its own; a planted fault"
 bash tests/old_names.sh > $OUT/m1_old_names.txt; onrc=$?
 cat $OUT/m1_old_names.txt
