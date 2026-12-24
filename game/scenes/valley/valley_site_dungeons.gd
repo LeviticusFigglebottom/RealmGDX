@@ -273,9 +273,9 @@ func prefetch(slot: int, level := -1) -> bool:
 	slain = SiteTrophy.with_alone(slain, save, String(site.site_id), site.plan)
 	var jobs: Dictionary = _pending.get_or_add(slot, {})
 	if jobs.has(lv):
-		if (jobs[lv].slain as Array) == slain:
+		if (jobs[lv].slain as Array) == slain and is_same(jobs[lv].plan, site.plan):
 			return true
-		_drop_job(slot, lv)                    # packs fell since: they must not stand up again
+		_drop_job(slot, lv)                    # packs fell since: they must not stand up again; or the place has another plan now
 		jobs = _pending.get_or_add(slot, {})   # (dropping the last job lets go of the slot's list: a new one, or the job is lost)
 	var plan: Dictionary = site.plan
 	var opened := open_ids(save, String(site.site_id))
@@ -285,7 +285,7 @@ func prefetch(slot: int, level := -1) -> bool:
 	var task := WorkerThreadPool.add_task(func() -> void:
 		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain, delve),
 		true, "site dungeon level")
-	jobs[lv] = {level = lv, task = task, out = out, slain = slain, steps = null, ctx = {}, ready = false}
+	jobs[lv] = {level = lv, plan = plan, task = task, out = out, slain = slain, steps = null, ctx = {}, ready = false}
 	return true
 
 
@@ -585,9 +585,13 @@ static func _whole_things(built: Dictionary, off: Vector3, to_world: Transform3D
 	for w: Dictionary in built.get("works", []):
 		for p: Dictionary in w.pieces:
 			var along := (p.out as Vector2i).x == 0
-			var half := Vector3((float(p.w) if along else float(p.d)) * 0.5 + 1.0, 0.0, (float(p.d) if along else float(p.w)) * 0.5 + 1.0)
+			# its voxels stand about the middle of the voxel `at` is in, one more to this or that side by the way it faces: a box
+			# about the corner left the outer layer of a board that stands sideways in the air, half cut. (And half a voxel round
+			# it all: a face that lies in the box's own side is not in it)
+			var half := Vector3((float(p.w) if along else float(p.d)) * 0.5 + 2.0, 0.0, (float(p.d) if along else float(p.w)) * 0.5 + 2.0)
+			var mid := (p.at as Vector3).floor() + Vector3(0.5, 0.0, 0.5)
 			var host: Node3D = works.get_node_or_null("%s_%s" % [String(w.id), String(p.id)]) if works != null else null
-			out.append({box = to_world * AABB(((p.at as Vector3) + off - half) * S, Vector3(half.x * 2.0, float(p.high) + 14.0, half.z * 2.0) * S), host = host, gone = 0.0})
+			out.append({box = to_world * AABB((mid + off - half) * S, Vector3(half.x * 2.0, float(p.high) + 14.0, half.z * 2.0) * S), host = host, gone = 0.0})
 	return out
 
 
