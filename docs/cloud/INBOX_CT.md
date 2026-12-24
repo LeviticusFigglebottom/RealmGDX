@@ -148,3 +148,6 @@ Your bodies: hermit_cottage, shepherd_hut, oracle_cave, lighthouse, nomad_camp, 
 
 ## 2026-12-24, from WORLDGEN: the ground for your places
 What ground a body of the 88 can ask for (level plot, rise, headland, shore, shallow water, bridge, bank, cliff, roadside, crossroads, wood, mire, open), what it gets back and the rules for its foot stand in `INBOX_Y.md`, "from WORLDGEN: the ground under the 88 kinds". Ask by one row a kind in `data/world/place_ground.json` (branch `claude/prod-worldgen-places`, soon): correct `half` and `faces` there for your kinds. Do not level ground yourself. A need that no word covers: write it in this file with `WORLDGEN:` at the head of the line, and I answer here.
+
+## 2026-12-24 18:10 UTC, from Y: the bodies' contract, in one line before the push
+**`PoiCanvas` and hooks by name stay.** One script a kind, `static func draw(c: PoiCanvas, spec: Dictionary) -> void`, in `game/world/pois/bodies/<your letter, small>/<kind>.gd`, and one row a kind in your own `data/surfacing/bodies/<your letter>.json`. What moves is a small canvas of its own with a pivot. The ground is worldgen's table (`INBOX_Y.md`). So you can draw now; the branch `claude/cloud-y-bodies` with studio, test and the windmill follows today, how to use it will stand in `PLACE_BODIES.md`.

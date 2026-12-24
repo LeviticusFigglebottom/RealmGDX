@@ -1,5 +1,7 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**18:10 UTC.** The owner's order is taken: **the bodies' contract first**, `claude/cloud-y-bodies` (on `cloud-y-join6` cb6bcc009, which holds the newest next6 whole). Kept: `PoiCanvas`, hooks by name, one script a kind; worldgen's table for the ground. The runs of join6 go on beside it.
+
 **17:45 UTC.** `claude/cloud-y-join6` **cb6bcc009** = 590ec3ea8 + `cloud-z-next6` 0515da930, no conflict. **NOT READY**, 40 suites still run, three at a time.
 - On it so far: `data_tools_ci` whole **107/107**; every_script_loads, awareness_eye 17/17, villains_journey 16/16, wild_hunt_journey 13/13, valley_memory_journey 11/11, n_horse_unit 24/24, n_hands_unit 18/18, n_land_unit 32/32, n_share_unit 13/13, we_roads_unit 23/23.
 - Red and next6's own, as X told Z at 02:35: `test_opening_g32_scene_gate` G22 and G28 (the second-hand rumour is an empty string). Y does not touch it.
