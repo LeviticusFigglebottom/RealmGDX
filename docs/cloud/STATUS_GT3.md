@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 00:22 UTC, renewed by a script every quarter of an hour)
+(state of 00:38 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,7 +39,7 @@ Each RES file continued today has today's rows on top and the rows of the sessio
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1223_155637_one-playtest3_b | claude/pc-playtest3 5ab9c11bf | 0 green, 0 not | - | test_ledger_as_player.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_own_card.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_wild_country_data.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_country_nests.on_5ab9c11b, test_wild_country_places.on_5ab9c11b, test_wild_encounter_save.on_5ab9c11b, test_wild_nests.on_5ab9c11b, test_wild_places_change.on_5ab9c11b, test_wild_places_data.on_5ab9c11b, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b, test_wild_road_party.on_5ab9c11b, test_wild_scenic.on_5ab9c11b |
+| 1223_155637_one-playtest3_b | claude/pc-playtest3 5ab9c11bf | 5 green, 0 not | test_ledger_as_player.on_5ab9c11b | test_wild_country_data.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_country_nests.on_5ab9c11b, test_wild_country_places.on_5ab9c11b, test_wild_encounter_save.on_5ab9c11b, test_wild_nests.on_5ab9c11b, test_wild_places_change.on_5ab9c11b, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b, test_wild_road_party.on_5ab9c11b, test_wild_scenic.on_5ab9c11b |
 | 1223_161446_motion | claude/prod-motion-swim-one f133c89ee | 0 green, 0 not | - | test_config_live_camera.on_78f6c796, test_defeat_frame.on_78f6c796, test_items_valley_live.on_78f6c796, test_shipped_cache_fresh.on_78f6c796, test_sleep_frame.on_78f6c796, test_strike_window.on_78f6c796, test_tight_camera.on_78f6c796 |
 | 1223_162523_worldgen | claude/prod-worldgen-water 4a4ee9105 | 0 green, 0 not | - | test_great_water_plant_dry.on_43174f3a, test_great_water_plant_mountain.on_43174f3a, test_great_water_plant_puddle.on_43174f3a, test_great_water_seeds_4.on_43174f3a |
 | 1223_163937_motion | claude/prod-motion-swim-one 08002f070 | 0 green, 0 not | - | test_n_water_rules.on_78f6c796 |
@@ -49,8 +49,10 @@ Each RES file continued today has today's rows on top and the rows of the sessio
 | 1223_181347_worldgen | claude/prod-worldgen-home 200a955b7 | 0 green, 0 not | - | test_biome_flora.on_3229fadb, test_every_place_stands.on_3229fadb, test_every_place_stands_b.on_3229fadb, test_home_land_climate.on_3229fadb |
 | 1223_182700_motion-swim | claude/prod-motion-swim-one 78f6c796c | 0 green, 0 not | - | test_horse_river, test_n_water_e2e, test_open_shoulder, test_out_of_the_water, test_valley_mounts, test_valley_saddle |
 | 1223_191548_creatures | claude/prod-roost-beast 999af14f6 | 0 green, 0 not | - | test_db_judge, test_db_judge_live, test_db_site_after, test_dungeon_roost, test_roost_beast, test_site_dungeon_plan |
-| 1223_194009_worldgen | claude/prod-worldgen-home 3229fadb9 | 0 green, 0 not | - | test_region_pages.on_trunk_5db69a54 |
-| 1224_001704_nature | claude/prod-nature-bodies 2f2e7c5ab | 0 green, 0 not | - | test_biome_flora, test_boles, test_every_script_loads, test_home_land, test_home_plants, test_nature, test_out_of_the_water, test_plant_bodies, test_shots_and_shrubs, test_shots_fly_through |
+| 1223_194009_worldgen | claude/prod-worldgen-home 3229fadb9 | 0 green, 0 not | test_region_pages.on_trunk_5db69a54 | - |
+| 1224_001704_nature | claude/prod-nature-bodies 2f2e7c5ab | 0 green, 0 not | - | op_lint, test_biome_flora, test_boles, test_every_script_loads, test_home_land, test_home_plants, test_nature, test_out_of_the_water, test_plant_bodies, test_shots_and_shrubs, test_shots_fly_through |
+| 1224_001945_weapons-slopesSL | claude/prod-slopes-shores 63d959e54 | 0 green, 0 not | - | test_shore_landings |
+| 1224_002159_look | claude/look-round-walls-one 1f298c7d7 | 0 green, 0 not | - | test_barrow_halls, test_valley_site_dungeons_live_backend, test_vault_interior_cut |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
