@@ -294,10 +294,10 @@ func set_arrival_horizon(prompt_data: Dictionary) -> void:
 	if _horizon_panel == null:
 		return
 	var show_h := bool(_horizon_data.get("visible", false)) and String(_horizon_data.get("text", "")).strip_edges() != ""
-	_horizon_eyebrow.text = _sentence_case(String(_horizon_data.get("eyebrow", ScreenWords.w("inn.hud.dusk_at_the_sunken_flagon"))))
+	_horizon_eyebrow.text = _sentence_case(String(_horizon_data.get("eyebrow", "")))
 	_horizon_title.text = String(_horizon_data.get("title", ""))
 	_horizon_body.text = String(_horizon_data.get("text", ""))
-	var sig := String(_horizon_data.get("eyebrow", "")) + "|" + _horizon_title.text
+	var sig := String(_horizon_data.get("pillar_id", _horizon_title.text))      # another hour or a fuller room opens no card again
 	if show_h and sig != _horizon_sig:
 		_horizon_sig = sig
 		_horizon_left_s = OnboardingOverlay.reading_seconds(_horizon_title.text + " " + _horizon_body.text)

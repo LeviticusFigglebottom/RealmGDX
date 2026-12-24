@@ -1,7 +1,7 @@
 {
   "doc": "voice_lint baseline (tools/voice_lint/voice_lint.py): findings per file and rule. It can only go down: run `shrink` after a fix. Written by the tool; do not edit by hand.",
-  "total": 306,
-  "by_rule": {"V01": 121, "V02": 92, "V03": 8, "V04": 81, "V05": 0, "V06": 4, "V07": 0},
+  "total": 301,
+  "by_rule": {"V01": 116, "V02": 92, "V03": 8, "V04": 81, "V05": 0, "V06": 4, "V07": 0},
   "files": {
     "data/l10n/ui_en.json": {"V01": 1},
     "data/themes/fantasy/dialogue/barks.json": {"V01": 1, "V04": 3},
@@ -29,7 +29,7 @@
     "game/people/ai/bubble_ai_director.gd": {"V04": 1, "V06": 1},
     "game/people/notables/notables_v2_sim.gd": {"V01": 1, "V04": 1},
     "game/people/notables/political_actions.gd": {"V04": 1},
-    "game/people/opening_director.gd": {"V01": 6},
+    "game/people/opening_director.gd": {"V01": 1},
     "game/polish/accessibility_verifier.gd": {"V02": 1},
     "game/progression/companion_party.gd": {"V02": 1},
     "game/progression/property_deeds.gd": {"V04": 1},
@@ -86,7 +86,7 @@
     "game/people/ai/bubble_ai_director.gd": {"V04:cp": 1, "V06:(es)": 1},
     "game/people/notables/notables_v2_sim.gd": {"V01:BY ORDER OF THE": 1, "V04:pence": 1},
     "game/people/notables/political_actions.gd": {"V04:%d coin": 1},
-    "game/people/opening_director.gd": {"V01:BRACKENFORD OPEN ROAD": 1, "V01:DUSK AT THE SUNKEN": 5},
+    "game/people/opening_director.gd": {"V01:AT THE SUNKEN FLAGON": 1},
     "game/polish/accessibility_verifier.gd": {"V02:MarketScreen": 1},
     "game/progression/companion_party.gd": {"V02:item_id": 1},
     "game/progression/property_deeds.gd": {"V04:cp": 1},
