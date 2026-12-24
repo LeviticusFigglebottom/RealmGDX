@@ -20,11 +20,15 @@ const Shelf := preload("res://world/region/region_plan_shelf.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
 const KEYS_M := 320.0
 const HOLD_MAX_MS := 300000
+const GALLOP_MPS := 8.5
 
 var passed := 0
 var failed := 0
 var v: LivingValley = null
 var stops: Array = []
+
+
+var _near_since := 0
 
 
 func _ok(c: bool, what: String, detail := "") -> void:
@@ -125,7 +129,12 @@ func _before(to: Vector2) -> String:
 			var p2: Vector2 = Vector2((pp as Vector3).x, (pp as Vector3).z) if pp is Vector3 else (pp if pp is Vector2 else Vector2.INF)
 			if p2.distance_to(_at() + dir * 2.0) < 6.0:
 				near += " %s %.1f m;" % [part.get("type", part.get("id", "?")), p2.distance_to(_at())]
-	return "%s | near:%s | towards %s" % ["; ".join(said) if not said.is_empty() else "nothing", near.left(300), str(to.round())]
+	var fence := ""
+	for run: RegionPager.SiteRun in v.world.region.site_runs:
+		if run.fence != null and run.rect.grow(2.0).has_point(_at() + dir * 2.0):
+			var grown := run.keys.filter(func(k: String) -> bool: return int(v.world.region._key_state.get(k, 0)) == 3).size()
+			fence += " a quarter not there yet: %d of its %d kinds ready, site state %d, %d steps waiting;" % [grown, run.keys.size(), run.state, v.world.region._misc_steps.size()]
+	return fence + "%s | near:%s | towards %s" % ["; ".join(said) if not said.is_empty() else "nothing", near.left(300), str(to.round())]
 
 
 ## Along `pts` a step a physics frame; false when the ground never came.
@@ -133,6 +142,9 @@ func _along(pts: PackedVector2Array) -> bool:
 	for i in pts.size():
 		LJ.stand(v, Vector3(pts[i].x, 0, pts[i].y), Vector3(pts[mini(i + 1, pts.size() - 1)].x, 0, pts[mini(i + 1, pts.size() - 1)].y))
 		await physics_frame
+		var rg := v.world.region
+		if _near_since == 0 and (pts.size() - i) * RR.STEP_M + KEYS_M <= rg.load_m + rg.HOLD_MORE_M + rg.AHEAD_M:
+			_near_since = Time.get_ticks_msec()
 		var t0 := Time.get_ticks_msec()
 		while v.world.is_held(v.player_actor):
 			if Time.get_ticks_msec() - t0 > HOLD_MAX_MS:
@@ -226,6 +238,12 @@ func _run() -> void:
 	if not whole:
 		var ok_mid := await _along(road.slice(first + int(KEYS_M / 2.0 / RR.STEP_M), near_end))
 		_ok(ok_mid, "the ground came all the way there", "%d m" % int(total * RR.STEP_M))
+		# A step a frame is faster than any horse: the houses ahead have the time the gallop takes over the way on which they are asked for, and no more.
+		var rg := v.world.region
+		var ahead_ms := int((rg.load_m + rg.HOLD_MORE_M + rg.AHEAD_M - KEYS_M) / GALLOP_MPS * 1000.0)
+		while not rg.site_prefabs_ready() and Time.get_ticks_msec() - _near_since < ahead_ms:
+			await process_frame
+		_ok(rg.site_prefabs_ready(), "WJ3a the city's houses have grown by the time a galloping rider is before it", "%.1f s after he came within reach of them, of %.1f" % [(Time.get_ticks_msec() - _near_since) / 1000.0, ahead_ms / 1000.0])
 	# ---- morning, and in at the gate
 	var now_min := v.session.weather_sim.hour * 60 + v.session.weather_sim.minute
 	ValleyOrientation.pass_minutes(v, posmod(11 * 60 - now_min, 1440))

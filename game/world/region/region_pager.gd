@@ -245,6 +245,12 @@ var _pack_task := -1
 ## read from disk) until keep_ms after nobody asked for them; every other house of the country is on disk, and its site is
 ## seen by its silhouette.
 const HOLD_MORE_M := 150.0
+## Beyond that, once everything nearer has grown, the houses of what lies ahead grow a few at a time and are let go once on disk. A city has
+## over a hundred kinds, a minute's work for one grower on an empty disk (world/region/tools/town_kinds.gd), and a horse at the gallop
+## (8.5 m/s) is through the 566 m in a minute: he stood before the unseen fence of a quarter that was not there yet. So as much way again, and some.
+const AHEAD_M := 700.0
+var ahead := true                      # tests only, the planted fault: nothing grows before its site is near
+var _ahead_done := {}                  # prefab key -> true: grown ahead, and on disk
 var keep_ms := 60000                  # (tests shorten it)
 const STORE_MOST := 6                 # grown houses waiting for the disk before another is grown for a silhouette
 const WANT_EVERY_MS := 100
@@ -1764,6 +1770,8 @@ func _wanted_keys(focus: Array[Vector3], first: Array[Vector3]) -> Dictionary:
 			continue
 		for key: String in run.keys:
 			need[key] = minf(float(need.get(key, INF)), d)
+	if ahead and first.is_empty() and not hold_all:
+		_want_ahead(need, ds)
 	_by_need = site_runs.duplicate()
 	var seen := _pages_in_view()
 	if not seen.is_empty():                # first what he will see, then the rest by its distance
@@ -1782,6 +1790,33 @@ func _wanted_keys(focus: Array[Vector3], first: Array[Vector3]) -> Dictionary:
 				need[key2] = FAR_NEED
 	_want = need
 	return need
+
+
+## Adds to `need` the next few kinds of the sites up to AHEAD_M beyond the hold, the nearest site's first, when nothing nearer is still to
+## grow. A kind that is on disk is done with; without visuals nothing is kept on disk, and a kind (its shape alone) stays while it is ahead.
+func _want_ahead(need: Dictionary, ds: Dictionary) -> void:
+	for key: String in need:
+		if int(_key_state.get(key, 0)) < 2:
+			return
+	if _to_store.size() >= STORE_MOST:
+		return
+	var far_m := load_m + HOLD_MORE_M + AHEAD_M
+	var runs: Array = ds.keys().filter(func(r: SiteRun) -> bool: return r.state == IDLE and float(ds[r]) <= far_m)
+	runs.sort_custom(func(a: SiteRun, b: SiteRun) -> bool: return float(ds[a]) < float(ds[b]) if ds[a] != ds[b] else a.st["pos"] < b.st["pos"])
+	var more := growers + 1
+	for run: SiteRun in runs:
+		for key2: String in run.keys:
+			if need.has(key2) or _ahead_done.has(key2):
+				continue
+			var ready := int(_key_state.get(key2, 0)) == 3
+			if ready and visuals and sites_kit.stored(key2) and not key2 in _to_store:
+				_ahead_done[key2] = true
+				continue
+			if not ready:
+				if more <= 0:
+					return
+				more -= 1
+			need[key2] = float(ds[run])
 
 
 ## Prefabs nobody has wanted for a while go, once they are on disk (RegionSites.forget): at once those grown only for a
