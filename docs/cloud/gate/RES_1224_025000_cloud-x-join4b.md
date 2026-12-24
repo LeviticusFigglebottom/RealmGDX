@@ -23,3 +23,22 @@ Names that are not on the commit, and what runs in their place: test_db_delve_bo
 ```
 no such suite on this commit
 ```
+
+---
+
+## Carried on by the new GT6 session, 2026-12-24 17:10 UTC
+- branch: claude/cloud-x-join4 @ 6062716f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 pass, 1 red, 12 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+Suites that had no result when the usage limit struck run again here. The branch's newest commit 9e825366 changes one page of docs only, so 6062716f stands for it. test_fight_prompts is not on this branch.
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+| test_settlement_actors | 6062716f | **FAIL** rc=1 | 84 | 2.8 | 0 |
+
+**test_settlement_actors** @ 6062716f (rc=1, 84 s)
+```
+FAIL seed 4: every leg of a walk follows a street or a link (0 astray); without links 0 are found astray
+FAILED (1)
+SUMMARY 37/38
+```
