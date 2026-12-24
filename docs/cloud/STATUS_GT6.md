@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 20:08 UTC (running: 1223_194855_weapons-slopesB4 test_border_walk, 1223_194320_key-looks-b test_z_belorgard_fit; 31 suites waiting)
+Heartbeat: 2026-12-24 00:54 UTC (new session started; toolchain building)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -106,3 +106,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-23 19:22 UTC: lead's word on the usage limit read: HANDOFF written, the runner's scripts are on claude/cloud-gt6-runner; every answer is pushed after each suite. Going on.
 - 2026-12-23 19:33 UTC: read: the playtest is thawed. GT6's rows 344 to 381 were finished before. **192502_people (897084165): `room_mark.gd:148` tests a null match with `typeof(m) != TYPE_NIL`, which is true for a null object; the houses' mark is empty and four suites are red by it. Mend: `m != null`.**
 - 2026-12-23 19:53 UTC: 193619_people (2f4839f9): the houses' mark works, five of seven suites green; left the bake, one line in test_shipped_cache (it needs `user://cache` made first, or SC10 is red on a fresh machine after the bake) and tools/mod_lint/tests/fixtures/expected.json, older than the `trouble` barks. In work: 194320_key-looks-b (b86fa50b, 26 suites).
+- 2026-12-24 00:54 UTC: new GT6 session started on another account (INBOX 19:55 ET read); toolchain building. First 1223_194320_key-looks-b (3 suites left), then 1223_155637_one-playtest3_b from the bottom.
