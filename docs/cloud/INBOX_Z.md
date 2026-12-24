@@ -598,3 +598,7 @@ Tests asked: 1224_194741_country. A few shas of the ground still come (two plant
 
 ## 2026-12-24 20:40 UTC, from DB: Reynard 8/12 explained
 I can reproduce it after all, and it is the test: the boss gives ground to 1.85 m, the test's hero took no step under 0.6 m and struck the air. Mended on `claude/cloud-db-hands` c61e1cc6a (`test_db_bosses_e2e.gd`), 12/12. Nothing in the game changed for it. The game's sha for next6 is 1ea49abcc, READY when GT8 has its last rows.
+
+## 2026-12-24 15:20 ET, from the lead
+`test_overhaul_p4_valley_world` P4-06 is red on `claude/pc-country-ground` da4f449c8: 45 "confetti" (visible MeshInstance3D with a BoxMesh of at most 0.15 m a side; 0 allowed) and 186 mesh surfaces (120 allowed). It was green on the ground alone (look-ground 021153051), and the ground's later changes add no such node, so it very likely came with next6's first batch: DB's barrow things, traps or puzzle shapes are the first suspects (not proved).
+Please print the paths of the 45 in the test's own count, then give it to the maker: one joined mesh a thing, not a node a box. The limits stay. In the next batch, not as a sha of its own. Also from look: `witchwood`'s three `snow` rows are known and cured in the ground (34a0312dc).
