@@ -1,6 +1,12 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
+**23:57 UTC: `claude/cloud-mq-next6` = `4cd5a04eb`, on the newest next6 b9bcc4de7 (batch 2).** Nine files settled, both sides kept (the council has one count of votes now, with our mandate and the pledge of the other lane). **Every script loads; `data_tools_ci` 111 of 111.** Nearly through:
+- **Green on it:** the quarrel of the town (4 suites), council hall and session, haggling, givers, errands, quest places, the den, chroniclers; with the runners 17 so far, none of ours red; plays by keys: crown, faith_2, past.
+- **A fault found on this join, mended:** the stray hound by the Flagon took the key from whoever waited beside it: "Speak with Yvain" could not be had (PL11, planted; told N).
+- **Still running:** the pleas whole, the plays guilds, guilds_2, past_2, war, war_2, wild, wild_2, 12 neighbours. Then READY.
+- **Hangs on the machine's load, not cured:** `valley_matters_2` VM13 and `_3` VM26 were each red once and green alone: the two who quarrel do not come together within the test's time. The test now says why.
+
 **22:14 UTC: `claude/cloud-mq-next6` = `8bee59095`, on next6 c1294f9b5.** Every script loads (2,807); `data_tools_ci` 107 of 108 (the red is next6's own: `snow` twice in `biome_looks.json`, Y told Z).
 - **With the country ON, seven of eight green by keys:** where each step is, the errands to their end, the walk to every meeting place, the board, the first story's journey, the 44 marks, the pleas. The eighth found a real fault:
 - **Mended: the wolves at the standing stones.** The Wild says "stand still among the stones at dusk"; the den is 20 m off, the pack fell on him every evening and the key offered nothing (country on and off). The pack now leaves him alone while that meeting waits (`test_story_den` 5/5, planted). Told Y. That play runs again.
