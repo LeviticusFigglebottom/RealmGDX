@@ -521,3 +521,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 20:50 UTC: heartbeat (running: 1224_180801_cloud-y-join6_b_gt3 test_town_crisis_matters, 1224_180801_cloud-y-join6_b_gt3 test_town_crisis_unrest, 1224_202756_perf-way1_gt3 test_no_unseen_wall_seeds_1.run2; 50 waiting)
 - 2026-12-24 20:56 UTC: GT3 takes of 1224_205607_cloud-y-join8 (2d5f2a34): data_tools test_opening_g32_scene_gate. Results in RES_1224_205607_cloud-y-join8_gt3.md.
 - 2026-12-24 20:57 UTC: GT3 takes of 1224_205625_weapons (dde271ad): test_cloak_falls test_skirts test_arms_worn test_shoulder_attach test_saddle_fight test_ride_pose test_at_ease test_shoulder_closed test_z_first_hour test_every_script_loads. Results in RES_1224_205625_weapons_gt3.md.
+- 2026-12-24 20:57 UTC: **1224_205625_weapons: GT10 has its eight, GT3 only z_first_hour and every_script_loads.** For the join: dde271ad does not hold the playtest's bake 80000c22, keep that shipped_cache.
