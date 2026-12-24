@@ -1,5 +1,7 @@
 # The places of magic among the 88 (cloud SK, 24 December)
 
+**The table that counts is SK-B's, `MAGIC_PLACES.md`.** Of the five below SK-A builds three: hanging tree, sacrificial altar, witch's hut (STATUS_SK, 22:50 UTC).
+
 The lead's word (INBOX_SK 17:30 ET): each worth the ride: one thing to do there that is found nowhere else, one thing to win or to
 learn, a danger or a price, and it remembers after save and load. Few and whole.
 
@@ -34,7 +36,6 @@ So today no place of magic has anything to do with his magic, but the shrine's v
 
 Five, the ones a player of the slice can meet and that give him least. Each uses an act that its card and its body have already
 (so no body needs a new hook), and each leaves a **mark**: something he carries from then on.
-**He carries three marks at the most.** Taking a fourth, he is told which one it would cost, and may leave it.
 
 | Place | What he does, found nowhere else | What he wins | Danger or price | What stays |
 |---|---|---|---|---|

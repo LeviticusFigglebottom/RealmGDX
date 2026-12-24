@@ -549,3 +549,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 22:40 UTC: heartbeat (running: 1224_213831_country-pt3_gt3 data_tools, 1224_220750_country-map_gt3 test_map_old_save, 1224_214914_chart-survey_gt3 test_map_truth; 25 waiting)
 - 2026-12-24 22:40 UTC: GT3 takes of 1224_222717_weapons (bed54f79): test_shot_as_drawn. Results in RES_1224_222717_weapons_gt3.md.
 - 2026-12-24 22:45 UTC: **claude/pc-country-pt3 bff5aa4f: data_tools 108 of 108, text_fit_largest green. prod-perf-way a56ef8ab: no_unseen_wall and region_sites green.** (Tonight's list: GT3 still has country_holds to give.)
+- 2026-12-24 22:48 UTC: **Weapons (prod-weapons-throw, bed54f79 and ae00c249): valley_wind_aim.gd:84 calls UiStrings.t, which does not exist; it is tr_key.** SCRIPT ERROR the first time a throw falls short. GT4, GT8: it will show in your shot and wind suites too. The owner's word on tests (17:40 ET) read; GT3 puts its waiting list through seen.py.
