@@ -614,7 +614,7 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 					continue
 				if stands.any(func(o: Vector3) -> bool: return Vector2(o.x - q.x, o.y - q.z).length() < o.z + ScenicStand.radius_of(poi) + STANDS_CLEAR_M):
 					continue
-				var way := way_from(t, roads_v, Vector2(q.x, q.z), seen, ScenicStand.tall_m(poi), stands)
+				var way := way_from(t, t.roads(), Vector2(q.x, q.z), seen, ScenicStand.tall_m(poi), stands)
 				var to_road := (way["road"] as Vector2) - Vector2(q.x, q.z)
 				var row := _row(poi, q, "scenic", {"yaw": atan2(to_road.x, to_road.y), "road": way["road"]})
 				if seen > 0.0:
