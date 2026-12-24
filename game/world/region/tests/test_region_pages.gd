@@ -656,6 +656,35 @@ func _wall_walk(design: RegionDesign) -> void:
 	_ok(leaks == 0 and in_pass > 0, "the unseen wall is reached on foot only inside a pass or gorge: of %d places walked to from Belorgard (2 m grid, %d of them the wall's own line), %d m of the wall lie outside every pass and gorge (the first at %s); inside them: %s" % [queue.size(), in_pass + leaks, leaks * 2, first_leak, ", ".join(widths)])
 
 
+## The steepest 2 m of the climb to the bounds in the country of seed `sv`, every 32 m round it.
+func _rim_step(sv: int) -> float:
+	var d := D.new()
+	var land := ValleyLandscapeBuilder.new()
+	land.prepare(1)
+	d.setup(land, sv, D.make_plan(sv, [], 0, {}), true)
+	var worst := 0.0
+	for side in 4:
+		for k in range(-int(d.half) + 8, int(d.half), 32):
+			var dir := [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)][side] as Vector2
+			var base := dir * d.half + Vector2(dir.y, dir.x).abs() * float(k)
+			var gap := false
+			for g in range(0, d._gaps.size(), 7):
+				gap = gap or base.distance_to(Vector2(d._gaps[g], d._gaps[g + 1])) < 170.0
+			if gap:
+				continue
+			var was := INF
+			for m in range(-int(D.FOOT_MAX_M + 112.0), int(D.WALL_M) + 1, 2):
+				var q := base + dir * float(m)
+				if d._rise(q.x, q.y) <= 0.0:
+					was = INF
+					continue
+				var h := d.sample_height(q.x, q.y)
+				if was != INF:
+					worst = maxf(worst, absf(h - was))
+				was = h
+	return worst
+
+
 func _river_and_edge(design: RegionDesign) -> void:
 	# The river's level along its course (north to south is downstream), every 2 m.
 	var rises := 0
@@ -690,6 +719,7 @@ func _river_and_edge(design: RegionDesign) -> void:
 	var n := 0
 	var in_gap := 0
 	var worst_step := 0.0
+	var worst_at := Vector2.ZERO
 	var climb_sum := 0.0
 	var foot_in := 0.0
 	var foot_sum := 0.0
@@ -726,11 +756,21 @@ func _river_and_edge(design: RegionDesign) -> void:
 			var steep := 0.0
 			for q in range(foot, hs.size() - 6):
 				steep = maxf(steep, (hs[q + 6] - hs[q]) / 12.0)
-				worst_step = maxf(worst_step, absf(hs[q + 1] - hs[q]))
+				if absf(hs[q + 1] - hs[q]) > worst_step:
+					worst_step = absf(hs[q + 1] - hs[q])
+					worst_at = base + dir * float(from + q * 2)
 			if steep < 0.42:
 				open_ways += 1
 			climb_sum += hs[hs.size() - 7] - hs[mini(foot, hs.size() - 7)]
-	_ok(open_ways * 25 <= n and worst_step < 6.0 and in_gap > 0, "the bounds are closed by a rise: at %d of %d places round them (%d more lie in a pass, gorge or side valley) the ground never gets too steep to walk between the mountains' foot and the unseen wall; away from the corners the foot stands %.0f m inside the bounds on average and up to %.0f m; mean climb from the foot to the wall %.0f m; steepest 2 m climbs %.1f m (a slope, not a wall of blocks)" % [open_ways, n, in_gap, foot_sum / float(maxi(foot_n, 1)), foot_in, climb_sum / float(maxi(n, 1)), worst_step])
+	# The same slope in other countries, where shoulders stop short of other roads. Planted: as they once ended, they are walls.
+	var rims: Array = []
+	for sv: int in [2, 4, 7]:
+		rims.append(snappedf(_rim_step(sv), 0.1))
+	D.tool_sheer_foot = true
+	var sheer := _rim_step(4)
+	D.tool_sheer_foot = false
+	_ok(rims.all(func(r0: float) -> bool: return r0 < 6.0) and sheer > 6.0, "the rise is a slope in the countries of seeds 2, 4 and 7 as well: steepest 2 m climb %s m; shoulders that end sheer are found (%.1f m)" % [str(rims), sheer])
+	_ok(open_ways * 25 <= n and worst_step < 6.0 and in_gap > 0, "the bounds are closed by a rise: at %d of %d places round them (%d more lie in a pass, gorge or side valley) the ground never gets too steep to walk between the mountains' foot and the unseen wall; away from the corners the foot stands %.0f m inside the bounds on average and up to %.0f m; mean climb from the foot to the wall %.0f m; steepest 2 m climbs %.1f m at %s in %s (a slope, not a wall of blocks)" % [open_ways, n, in_gap, foot_sum / float(maxi(foot_n, 1)), foot_in, climb_sum / float(maxi(n, 1)), worst_step, worst_at, design.biome_at(worst_at.x, worst_at.y)])
 	# Each highroad that leaves the valley climbs a pass: its bed rises past the bounds and stays rideable.
 	var passes := 0
 	var steep := 0.0
