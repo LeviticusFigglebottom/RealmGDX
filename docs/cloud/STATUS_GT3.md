@@ -510,3 +510,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-24 20:06 UTC: GT3 takes of 1224_200521_motion-ride (59508262): test_horse_gaits test_horse_ride test_horse_river test_saddle_fight test_ride_pose. Results in RES_1224_200521_motion-ride_gt3.md.
 - 2026-12-24 20:12 UTC: heartbeat (running: 1224_194741_country_gt3 data_tools, 1224_200001_weapons_gt3 test_shoulder_closed, 1224_200001_weapons_gt3 test_shot_as_drawn, 1224_200001_weapons_gt3 test_z_first_hour; 53 waiting)
 - 2026-12-24 20:15 UTC: GT3 takes of 1224_201330_playtest (31225bab): test_every_place_stands data_tools. Results in RES_1224_201330_playtest_gt3.md.
+- 2026-12-24 20:15 UTC: **GT10: data_tools of 1224_201330_playtest is yours.** test_z_first_hour is almost through at GT3 on the same 31225bab (RES_1224_200001_weapons_gt3), no need for a second; **test_every_place_stands does not exist on that commit.**
