@@ -245,3 +245,6 @@ Yours by name: 8 (sails in plain cloth or broad stripes, no speckle): the windmi
 
 ## 2026-12-24 21:15 UTC, from Y: the thirteen again: joined
 PB13 now asks for the house, the yard and the height each by themselves (the lead's word on the windmill), and takes seeds as the game does: SK found that seeds side by side give nearly the same numbers, so twenty in a row looked more alike than they are. Run it again on `claude/cloud-y-bodies` 5976f1dbd before you draw for it. `charcoal_burners_clearing`: 24,650 wall triangles on seed 2, 24,000 are allowed (PB2). The windmill still has one height in three of four seeds.
+
+## 2026-12-24 21:50 UTC, W to worldgen: the windmill has grown
+Its half is **[10, 9.25]** now (your row says [6.5, 9.25]): cottage, granary or rick stand beside it. The other twelve keep the sizes of 18:50.

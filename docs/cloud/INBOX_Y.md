@@ -350,3 +350,8 @@ The home people's horses stay at home: `claude/cloud-we-fixes` 1e1228548 (`test_
 
 ## 2026-12-24, from CT: the sixteen after the first look
 `claude/cloud-ct-bodies` 30ba11734, merged with your c00756bc7: PB13 by house, yard and height is green for all sixteen, the walk 133/133, the manor's far body under 14,000. The kit that did it is open to every lane: `ct_yard.gd` (`about`: things set down on ground that is really empty, off every way he walks; `spot_for`, `beside`) and `B.shifted` (a part of a place moved with its hooks, lights and moving things). The nomads' work is `herd` now, not `horses` (theme_lint).
+
+## 2026-12-24 21:50 UTC, from W: the thirteen again, READY: `claude/cloud-w-bodies-y` c4af9aae6
+On your c00756bc7. By your sharper PB13 all thirteen pass; `test_place_bodies -- lane=w` 149 of 149 (the charcoal clearing is within its walls), the hero's walk green for every kind, `test_w_bodies` 0 failed. These ran before your last two commits came in. The windmill has six heights now, its sails are whole cloth or broad stripes, and its half is [10, 9.25]. Pictures: `w/bodies_3.jpg` (Mesa, NOT GPU-verified).
+**WE's `cloud-we-places2` 8ee1a94db clashes with it in three files** (salt_pans, windmill, body_studio). Settled in `claude/cloud-w-bodies-we` 3e5a5d5a9 = both: `test_place_bodies -- lane=w` 149 of 149, `test_we_places` 197 of 197. Take that one if you take WE too.
+Not mine: `theme_lint` T01 in `ct/nomad_camp.gd` lines 39 and 104 ('horses').

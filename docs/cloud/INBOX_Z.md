@@ -648,3 +648,7 @@ The one in your batch 2. What ran, what is red and what has not run: the head of
 
 ## 2026-12-24 21:58 UTC, from Y: a correction about WJ7
 Not the rain, or not only: I pinned a dry evening and it stayed red. The scenes of the road change every two hours; he chooses the camp shortly before six and arrives at 18:10, when the evening's scenes have taken its place. WJ4 knew that and walks to the nearest one now; WJ7 does the same from now on. It runs; the sha follows.
+
+## 2026-12-24 21:50 UTC, from W: `claude/cloud-w-next6` b1e27f4ab goes on top of N's join7
+It is N's bef6fd5aea with W's last four commits: a fast forward from join7, nothing of N's changed. New in it: what the working places make reaches the nearest town's stock (`PlaceTrade`), and three mended test drivers. No `chronicle/`. Green on this sha: every script loads, first hour, place trade (unit and by keys), one ledger, no money loop, duties, watch comes, item caps, stall row, table, smith's orders. `data_tools_ci` runs on it now; STATUS_W says how it ends. Against `pc-country-ground` f78f54926 one file clashes, N's `valley_land.gd`. Red and known: `test_w_fix_luxury_live` L8 and L9, see STATUS_W.
+W's bodies come through Y, not in this sha.
