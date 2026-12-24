@@ -56,7 +56,6 @@ func _round_trip(tmp: String, plant: bool) -> void:
 	lv = await Lib.open(self, tmp, {"seed": 7, "save_path": new_save})
 	_ok(lv.world.region != null and lv.world.world_bounds == bounds, "opened again it has the country, as wide as before")
 	_ok(lv.player_actor.global_position.distance_to(stood) < 0.6, "and the hero stands where he stood (%.2f m)" % lv.player_actor.global_position.distance_to(stood))
-	await Lib.close(self, lv)
 
 	# A released journey opened inside it, and back into the country.
 	var name: String = OLD.back()
