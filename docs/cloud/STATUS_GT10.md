@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2026-12-24 22:30 UTC (running: 1224_222450_motion-ride_gt10 test_horse_river_country, 1224_214914_chart-survey_gt10 test_sk_lore, 1224_214914_chart-survey_gt10 test_rumours_journey; 6 suites waiting)
+Heartbeat: 2026-12-24 22:45 UTC (running: 1224_223320_people-places_gt10 test_cover, 1224_223320_people-places_gt10 test_data_packs, 1224_223320_people-places_gt10 test_finished_houses; 1 suites waiting)
 
 What GT10 runs is in the `gate/RES_*_gt10.md` files and in the RES files signed GT10; each is pushed as its suite ends.
 
