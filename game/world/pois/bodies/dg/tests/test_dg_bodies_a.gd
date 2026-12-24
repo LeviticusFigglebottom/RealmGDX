@@ -17,11 +17,12 @@ const SEEDS: Array[int] = [5, 8, 31]
 const NEAR := 140000
 const FAR := 14000
 const WALLS := 24000
-## `tall`: least and greatest height, `wide`: least breadth (m); `lands`; `sky`: its room is open above; `more`: further ways to see it.
+## `tall`: least and greatest height, `wide`: least breadth (m); `lands`; `sky`: its room is open above; `walls`: on how many
+## of eight sides it is shut (6, fewer where one side has fallen); `more`: further ways to see it.
 const KINDS := {
 	"kurgan": {"tall": [5.0, 9.8], "wide": 18.0, "lands": [["steppe", "steppe_riders"], ["tundra", "steppe_riders"]], "gore": ["off"]},
-	"hillfort": {"tall": [4.8, 10.5], "wide": 34.0, "lands": [["highland_moor", "clanfolk"], ["chalk_downs", "hearthfolk"]], "gore": ["off"], "sky": true, "war": true},
-	"ruined_tower": {"tall": [11.0, 19.0], "wide": 10.0, "lands": [["mixed_forest", "imperial"], ["karst", "hearthfolk"]], "sky": true},
+	"hillfort": {"tall": [4.8, 10.5], "wide": 28.0, "lands": [["highland_moor", "clanfolk"], ["chalk_downs", "hearthfolk"]], "gore": ["off"], "sky": true, "war": true},
+	"ruined_tower": {"tall": [11.0, 19.0], "wide": 10.0, "lands": [["mixed_forest", "imperial"], ["karst", "hearthfolk"]], "sky": true, "walls": 4},
 	"battlefield": {"tall": [4.0, 7.4], "wide": 26.0, "lands": [["temperate_meadow", "hearthfolk"], ["steppe", "steppe_riders"]], "gore": ["off", "full"], "marks": ["laid", "looted", "cleared"], "years": 2},
 	"plague_pit": {"tall": [4.4, 6.9], "wide": 14.0, "lands": [["temperate_meadow", "hearthfolk"], ["fen", "fenfolk"]], "gore": ["off", "full"], "marks": ["laid", "looted", "cleared"]},
 	"mausoleum_row": {"tall": [7.0, 10.9], "wide": 28.0, "lands": [["necropolis_plain", "imperial"], ["necropolis_plain", "hedgefolk"]], "gore": ["off"]},
@@ -102,9 +103,10 @@ static func hook(m: Dictionary, kind: String) -> Dictionary:
 	return {}
 
 
+## `slope`: a way up for the view may be too steep there, an act may not.
 ## [what is wrong with walking here, the places that hold him]
 ## (the watch over a gate went up its ladder: a player does not)
-static func walked(m: Dictionary) -> Array:
+static func walked(m: Dictionary, slope := false) -> Array:
 	var w := Walk.new(m["canvas"], m["land"])
 	var held := w.reach()
 	var bad: Array = []
@@ -113,12 +115,12 @@ static func walked(m: Dictionary) -> Array:
 		var p: Vector3 = h["pos"]
 		if k == "dig" and covered(m, p):
 			bad.append("dig covered at %s" % p.snapped(Vector3.ONE * 0.1))
-		if (k.begins_with("act:") or k.begins_with("person:") and k != "person:watch" or k in ["inside", "way", "dig", "mouth", "view"]) and not w.came_to(p):
+		if (k.begins_with("act:") or k.begins_with("person:") and k != "person:watch" or k in ["inside", "way", "dig", "mouth"] or k == "view" and not slope) and not w.came_to(p):
 			bad.append("%s at %s" % [k, p.snapped(Vector3.ONE * 0.1)])
 	return [bad, held.map(func(n: Vector3i) -> Vector3: return w.metres(n).snapped(Vector3.ONE * 0.1))]
 
 
-static func enclosed(m: Dictionary, p: Vector3, open_sky: bool) -> bool:
+static func enclosed(m: Dictionary, p: Vector3, open_sky: bool, sides := 6) -> bool:
 	var c: PoiCanvas = m["canvas"]
 	var i := c.vi(p.x)
 	var k := c.vk(p.z)
@@ -136,7 +138,7 @@ static func enclosed(m: Dictionary, p: Vector3, open_sky: bool) -> bool:
 	var roof := false
 	for t in range(y, mini(y + 48, c.sy)):
 		roof = roof or c.vol.get_voxel(i, t, k) != 0
-	return walls >= 6 and (roof or open_sky)
+	return walls >= sides and (roof or open_sky)
 
 
 func _run() -> void:
@@ -157,13 +159,13 @@ func _run() -> void:
 
 ## All that can be wrong with one grown body: [walking, holding, rooms and bounds].
 func _look(m: Dictionary, row: Dictionary, tag: Variant, bad: Array, held: Array, rooms: Array, big: Array) -> void:
-	var w := walked(m)
+	var w := walked(m, str(tag).begins_with("slope"))
 	if not (w[0] as Array).is_empty():
 		bad.append([tag, w[0]])
 	if not (w[1] as Array).is_empty():
 		held.append([tag, (w[1] as Array).size(), (w[1] as Array).slice(0, 3)])
 	for h: Dictionary in m["hooks"]:
-		if String(h["kind"]) == "inside" and not enclosed(m, h["pos"], bool(row.get("sky", false))):
+		if String(h["kind"]) == "inside" and not enclosed(m, h["pos"], bool(row.get("sky", false)), int(row.get("walls", 6))):
 			rooms.append([tag, "no room at %s" % h["pos"]])
 	var o := over(m)
 	if o != "":

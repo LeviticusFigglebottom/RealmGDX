@@ -12,7 +12,7 @@ const WALL := 8.0
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var sides: int = [0, 4, 8][c.rint(0, 2)]
-	var ro := roundf(c.rrange(33.0, 38.0) * (0.94 if sides == 4 else 1.0))
+	var ro := roundf(c.rrange(32.0, 36.0) * (0.94 if sides == 4 else 1.0))
 	var ri := ro - WALL
 	var turn := 1.0 if c.r01() < 0.5 else -1.0              # which way the stair winds
 	var by := c.rint(0, 2)                                  # motte, hall, curtain
@@ -99,6 +99,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	up.call("act:search", ox, y0 + 1, oz - 1.2, PI)
 	D.hook(c, "act:read", sp.x - turn * 0.5, sp.y + 0.9, 0.0, PI)
 	D.hook(c, "dig", dp.x, dp.y)
+	up.call("way", ox, y0 + 1, oz + ro * PoiCanvas.S + 0.3, 0.0)
 	up.call("way", ox, y0 + 1, oz + 1.6, 0.0)
 	# The way up, for whoever is walked by hooks: along the middle of the stair, storey by storey.
 	for w in range(0, 13):
@@ -107,7 +108,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var h4 := int(float(w) / 12.0 * 2.0 * float(ST))
 		up.call("way", ox + cos(a4) * rw, y0 + 1 + h4, oz + sin(a4) * rw, 0.0)
 	up.call("inside", vp.x, y0 + ST * 2, vp.y, 0.0)            # the room one comes to is the third floor
-	up.call("way", ox, y0 + 1, oz + ro * PoiCanvas.S + 0.3, 0.0)
 	if live:
 		up.call("person:squatter", ox + turn * 0.5, y0 + 1, oz - 0.6, 0.0)
 
@@ -197,15 +197,22 @@ static func _floor(c: PoiCanvas, ci: int, ck: int, y: int, ri: float, a0: float,
 			if d >= ri - 13.0 and u < 1.0 and u > 0.12:
 				continue
 			var gone := VoxelVolume.value_noise(float(di) / 8.0 + 40.0, float(dk) / 8.0 + 40.0, c.seed_v + f)
-			if d < ri - 11.0 and Vector2(di - see.x, dk - see.y).length() > 7.0 and gone < (0.24 if f == 1 else 0.2):
+			if d < ri - 11.0 and not _kept(di, dk, a0, turn, ri, see) and gone < (0.24 if f == 1 else 0.2):
 				continue
 			if f == 2:
 				var off := absf(angle_difference(a, a_high))
-				if off > 1.95 + (gone - 0.5) * 0.8 and d > 6.0 and Vector2(di - see.x, dk - see.y).length() > 7.0:
+				if off > 1.95 + (gone - 0.5) * 0.8 and d > 6.0 and not _kept(di, dk, a0, turn, ri, see):
 					continue
 			c.fill_id(c.shade("plank" if (di / 6 + 50) % 5 != 0 else "deadwood", di / 6, 4), ci + di, y - 1, ck + dk, ci + di, y - 1, ck + dk)
 			if posmod(dk, 8) < 2:
 				c.fill("timber", ci + di, y - 3, ck + dk, ci + di, y - 2, ck + dk)
+
+
+## The boards that bear: from the head of the stair to where one looks out, and round it.
+static func _kept(di: int, dk: int, a0: float, turn: float, ri: float, see: Vector2) -> bool:
+	var a := a0 + turn * (PI + 0.08)
+	var p := Vector2(di, dk)
+	return Geometry2D.get_closest_point_to_segment(p, Vector2(cos(a), sin(a)) * (ri - 6.0), see).distance_to(p) < 6.0
 
 
 ## Joist stumps of the lost floors, a nest or two on them.

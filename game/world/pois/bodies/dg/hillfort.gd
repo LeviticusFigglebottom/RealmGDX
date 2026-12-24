@@ -14,7 +14,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var burnt := D.used(spec, "burnt")
 	var plan := c.rint(0, 2)
 	var side := 1.0 if c.r01() < 0.5 else -1.0
-	var cr := Vector2(c.rrange(8.6, 10.0), c.rrange(7.8, 8.8))   # the inner crest: half its length and breadth
+	var cr := Vector2(c.rrange(8.0, 10.0), c.rrange(7.8, 8.8))   # the inner crest: half its length and breadth
 	var rc := c.rrange(2.4, 4.6)                            # ... and how round its corners are
 	var wide := c.rrange(4.4, 4.9)                          # from the inner crest to the outer
 	var mid := Vector2(0.0, 16.9 - wide - cr.y)             # the outer crest always comes to the same line in front
@@ -45,7 +45,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# The gate lies on the crest's own line; the way up inside starts beside it.
 	var gz0: float = (ring_at.call(0.0, ga) as Vector2).y
 	var way_b: Vector2 = ring_at.call(-0.7, ga - side * 1.25)
-	var way_a := way_b + (post - way_b).normalized() * 6.0
+	var way_a := way_b + (post - way_b).normalized() * 6.8
 	var rule := func(x: float, z: float) -> float:
 		var d: float = out_of.call(Vector2(x, z))
 		var n := (VoxelVolume.value_noise(floorf(x * 0.25) * 0.7 + 60.0, floorf(z * 0.25) * 0.7 + 60.0, sd + 3) - 0.5) * (0.0 if live else 0.7)          # kept banks are even ones

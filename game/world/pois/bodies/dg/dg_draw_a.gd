@@ -77,6 +77,18 @@ static func on(c: PoiCanvas, y: int, f: Callable) -> void:
 			lists[l][q]["pos"] = (lists[l][q]["pos"] as Vector3) + up
 
 
+## Draws with the middle moved `dz` metres along Z.
+static func moved(c: PoiCanvas, dz: float, f: Callable) -> void:
+	var from: Array[int] = [c.lights.size(), c.hooks.size(), c.flames.size()]
+	c.cz += int(dz * PoiCanvas.INV)
+	f.call()
+	c.cz -= int(dz * PoiCanvas.INV)
+	var lists: Array = [c.lights, c.hooks, c.flames]
+	for l in 3:
+		for q in range(from[l], (lists[l] as Array).size()):
+			lists[l][q]["pos"] = (lists[l][q]["pos"] as Vector3) + Vector3(0.0, 0.0, dz)
+
+
 ## A hook on whatever ground is there, `up` metres over it.
 static func hook(c: PoiCanvas, kind: String, x: float, z: float, up := 0.0, yaw := 0.0) -> void:
 	c.hook(kind, Vector3(x, top_m(c, x, z) + up, z), yaw)
@@ -592,7 +604,7 @@ static func roundhouse(c: PoiCanvas, x: float, z: float, r: float, face: float, 
 			c.disc("dark", ci, ck, 1.0, g + wh - 3 + hv, g + wh - 3 + hv, 1)
 	# The door: a clear way through wall and eave, two posts and a lintel under a little porch.
 	var side := Vector2(-f.y, f.x)
-	for s in range(int(rv) * 2 - 10, int(rv) * 2 + 18):
+	for s in range(int(rv) * 2 - 26, int(rv) * 2 + 18):
 		for w in range(-9, 10):
 			var p := Vector2(ci, ck) + f * float(s) * 0.5 + side * float(w) * 0.5
 			c.clear(int(roundf(p.x)), g, int(roundf(p.y)), int(roundf(p.x)), g + 14, int(roundf(p.y)))
@@ -643,6 +655,8 @@ static func fallen_man(c: PoiCanvas, x: float, z: float, fresh: bool) -> void:
 		c.fill("blood", i2 + 2, g2, k2 - 3, i2 + 4, g2, k2)
 		return
 	skeleton(c, x, z)
+	if c.gore == "full":
+		c.fill("stain", c.vi(x) + 3, c.ground_m(x, z), c.vk(z) - 2, c.vi(x) + 5, c.ground_m(x, z), c.vk(z) + 2)
 
 
 ## Spears, swords, shields and helms where they fell over a disc: standing thick, so that they show from far off.

@@ -11,7 +11,7 @@ const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var plan := c.rint(0, 2)
 	var side := 1.0 if c.r01() < 0.5 else -1.0              # where his head lies
-	var ln := c.rrange(12.4, 14.4)                          # half his length
+	var ln := c.rrange(12.0, 13.6)                          # half his length
 	var hv := c.rrange(2.5, 3.3)
 	var broad := c.rrange(3.4, 4.4)
 	var robbed := D.used(spec, "robbed")

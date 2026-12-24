@@ -40,8 +40,12 @@ static func _grow(row: Dictionary, spec: Dictionary, slope: float) -> Dictionary
 		for i in c.sx:
 			land[i + k * c.sx] = clampi(c.gy + int(roundf(minf((float(i - c.cx) * PoiCanvas.S - half.x) * slope, 0.0) * 8.0)), 2, c.sy - 4)
 	c.stand = land.duplicate()
+	if slope <= 0.0:
+		land = PackedInt32Array()
 	(load("res://world/pois/bodies/dg/%s.gd" % spec["kind"]) as GDScript).call(&"draw", c, spec)
-	for k in range(2, c.sz - 2):
+	if land.is_empty():
+		c.footing()
+	for k in range(2, c.sz - 2) if not land.is_empty() else []:
 		for i in range(2, c.sx - 2):
 			var l := land[i + k * c.sx]
 			var v := c.vol.get_voxel(i, l, k)

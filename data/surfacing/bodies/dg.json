@@ -28,12 +28,12 @@
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "mausoleum_row": {
-   "half": [13.0, 20.0], "height": 11.0, "lay": "open", "ground": "level", "spot": [0.0, -9.0], "seen": 420.0, "passes": [],
+   "half": [14.0, 19.5], "height": 11.0, "lay": "open", "ground": "level", "spot": [0.0, 10.5], "seen": 420.0, "passes": [],
    "people": [{"hook": "person:sexton", "look": {"role": "servant", "sex": "m", "age_band": "old"}, "does": "idle_look", "hours": [6.0, 11.0], "states": ["intact", "occupied", "abandoned"]}],
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}, {"hook": "beast:cat", "species": "cat", "clip": "stand"}]
   },
   "giant_grave": {
-   "half": [17.5, 9.0], "height": 9.0, "lay": "open", "ground": "open", "spot": [0.0, 5.6], "seen": 420.0, "passes": [],
+   "half": [16.0, 11.0], "height": 9.0, "lay": "open", "ground": "open", "spot": [0.0, 5.6], "seen": 420.0, "passes": [],
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "bog_body_site": {
@@ -41,7 +41,7 @@
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "cliff_dwellings": {
-   "half": [16.0, 8.0], "height": 15.5, "lay": "open", "ground": "cliff", "spot": [0.0, -0.5], "seen": 700.0, "passes": [],
+   "half": [16.0, 11.0], "height": 15.5, "lay": "open", "ground": "cliff", "spot": [0.0, -3.5], "seen": 700.0, "passes": [],
    "people": [{"hook": "person:lookout", "look": {"role": "bandit"}, "does": "idle_look", "hours": [17.0, 23.0], "states": ["intact", "occupied", "ruined"]}]
   }
  }

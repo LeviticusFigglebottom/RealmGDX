@@ -7,7 +7,7 @@ extends RefCounted
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_a.gd")
 const LANE := 2.0               # half the street
-const OPEN_Z := -9.0            # the house one can enter
+const OPEN_Z := 10.5            # the house one can enter, by the head of the street
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -16,12 +16,12 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var clean := D.used(spec, "read")
 	var side := 1.0 if c.r01() < 0.5 else -1.0
 	var per := c.rint(3, 4)
-	var step := 8.0 if per == 3 else 6.5
+	var step := [7.5, 8.5, 9.5][c.rint(0, 2)] as float if per == 3 else [6.0, 6.5][c.rint(0, 1)] as float
 	_street(c)
-	var open_at := per - 1                                  # the house by the end of the street stands open
+	var open_at := 0
 	for s: float in [-1.0, 1.0]:
 		for q in per:
-			var z := OPEN_Z + float(per - 1 - q) * step
+			var z := OPEN_Z - float(q) * step
 			var w := snappedf(minf(c.rrange(4.0, 5.2), step - 2.2), 1.0)      # on the grid of the body that stands far off
 			var dp := snappedf(c.rrange(4.0, 4.9), 0.5) if not (s == side and q == open_at) else 5.0
 			var hv := 3.0 if c.r01() < 0.5 else 3.5
@@ -34,10 +34,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				_tree(c, s * (LANE + 2.4), z - step * 0.5, c.rrange(6.2, 8.2))
 	_great(c, tended)
 	for s2: float in [-1.0, 1.0]:
-		for z2: float in [OPEN_Z + step * 0.5, OPEN_Z + step * 1.5, OPEN_Z + step * 2.45]:
+		for z2: float in [OPEN_Z - step * 0.5, OPEN_Z - step * 1.5, -9.6]:
 			_lamp(c, s2 * (LANE + 0.35), z2, tended)
 	# The plot of those who had no house: small stones, and one place left bare between them.
-	var pz := 15.6
+	var pz := 15.4
 	for q2 in 4:
 		D.grave(c, side * (5.6 + float(q2) * 1.5), pz + 0.6, false, 1)
 	var oz := OPEN_Z
@@ -103,6 +103,7 @@ static func _tomb(c: PoiCanvas, at: Vector2, s: float, w: float, dp: float, hv: 
 		for q2 in range(-5, 6, 2):
 			c.fill("dark" if clean else "stone2", i, c.vy(2.75), k + q2, i, c.vy(2.75) + 1, k + q2))
 	D.sink(c, x0 - 0.25, z0 - 0.25, x1 + 0.25, z1 + 0.25, y, "stone2")
+	D.steps(c, Vector2(at.x - s * 0.3, at.y), Vector2(-s, 0.0), y + 3, 1.5, "stone2")      # up to the sill, a voxel at a time
 	c.take((x0 + x1) * 0.5, at.y, dp * 0.5 + 0.3, w * 0.5 + 0.3)
 
 
@@ -146,9 +147,6 @@ static func _door(c: PoiCanvas, fx: float, z: float, s: float, ajar: bool) -> vo
 	D.cut(c, a, 0.25, z - 0.625, a + 0.5, 2.5, z + 0.625)
 	var back := fx + 0.5 if s > 0.0 else fx - 0.625
 	D.box(c, "dark", back, 0.25, z - 0.625, back + 0.125, 2.5, z + 0.625)
-	for t in 2:                    # two steps of a voxel to the sill
-		var out := 0.625 - float(t) * 0.25
-		D.box(c, "stone2", fx - (out if s > 0.0 else 0.0), 0.0, z - 0.75, fx + (0.0 if s > 0.0 else out), 0.125 * float(t + 1), z + 0.75)
 	if ajar:
 		var g := fx - 0.125 if s > 0.0 else fx
 		for q in 5:

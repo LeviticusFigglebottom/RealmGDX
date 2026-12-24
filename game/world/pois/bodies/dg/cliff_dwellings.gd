@@ -12,6 +12,10 @@ const UP := 2.625               # from floor to floor
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
+	D.moved(c, -3.0, func() -> void: _all(c, spec))         # its back to the back of its ground, a forecourt before it
+
+
+static func _all(c: PoiCanvas, spec: Dictionary) -> void:
 	var side := 1.0 if c.r01() < 0.5 else -1.0              # the higher houses
 	var worn := D.wear(spec)
 	var y := D.high(c, 0.0, -3.0, 6.0)
@@ -27,6 +31,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# The lip of the terrace, and the steps to it from the land.
 	D.steps(c, Vector2(0.0, 3.5), Vector2(0.0, 1.0), y + 1, 2.4)
 	for q in [1, 2, 4, 8, 9, 11]:
+		if absf((float(q) - 5.5) * 2.4 - side * 5.2) < 1.9:
+			continue                                            # the bare spot for a spade
 		D.stone(c, (float(q) - 5.5) * 2.4 + c.rrange(-0.6, 0.6), c.rrange(4.6, 6.8) + absf(float(q) - 5.5) * 0.1 + (1.2 if absf(float(q) - 5.5) < 1.6 else 0.0), c.rrange(0.35, 0.8), c.rrange(0.3, 0.7), "rubble") if absf(float(q) - 5.5) > 1.2 else null
 	D.weather(c, spec, 0.3)
 	D.hook(c, "dig", side * 5.2, 6.0)
@@ -88,7 +94,7 @@ static func _houses(c: PoiCanvas, side: float, hw: float, worn: float, spec: Dic
 	# The higher side: a row at the back, a row on its roofs, and one more by the wall.
 	_room(c, a, side * 6.0, DEEP, -3.0, 0, 1, worn, side)
 	_room(c, side * 6.0, side * 9.0, DEEP, -3.0, 0, 2, worn, side)
-	_room(c, side * 9.0, side * (hw - 0.6), DEEP, -4.0, 0, 3, worn, side)
+	_room(c, side * 9.0, side * (hw + 0.4), DEEP, -4.0, 0, 3, worn, side)
 	_room(c, side * 6.0, side * 9.0, DEEP, -5.0, 1, 4, worn, side)
 	_room(c, side * 3.5, side * 6.0, DEEP, -5.0, 1, 5, worn, side)
 	# The lower side: one row, and the tower.
@@ -107,7 +113,7 @@ static func _houses(c: PoiCanvas, side: float, hw: float, worn: float, spec: Dic
 	c.hook("act:view", Vector3(side * 4.2, roof, -3.4), 0.0)
 	c.hook("person:lookout", Vector3(side * 5.4, roof, -3.7), 0.0)
 	# Up the stair and into a room on the roofs.
-	for w: Vector3 in [Vector3(11.7, 0.125, -1.2), Vector3(11.1, 0.375, -2.55), Vector3(8.6, 1.625, -2.55), Vector3(5.7, roof, -2.7), Vector3(4.9, roof, -4.3)]:
+	for w: Vector3 in [Vector3(11.7, 0.125, -1.2), Vector3(11.1, 0.375, -2.45), Vector3(8.6, 1.625, -2.45), Vector3(5.6, roof, -2.6), Vector3(4.9, roof, -4.3)]:
 		c.hook("way", Vector3(side * w.x, w.y, w.z))
 	c.hook("inside", Vector3(side * 4.9, roof, -6.0))
 	# What is to be found: jars set down before the first door.
@@ -132,7 +138,7 @@ static func _room(c: PoiCanvas, xa: float, xb: float, z0: float, z1: float, f: i
 	D.box(c, "path", x0 + 0.25, y + h - 0.125, z0, x1 - 0.25, y + h, z1 - 0.25)
 	# Beam ends in a row, the door like a T, a small window.
 	var n := int((x1 - x0) / 0.5)
-	for b in range(1, n):
+	for b in range(1, n) if q not in [1, 2, 3] else []:      # none over the stair: one would stand on them
 		D.box(c, "deadwood", x0 + float(b) * 0.5, y + h - 0.375, z1, x0 + float(b) * 0.5 + 0.125, y + h - 0.25, z1 + 0.25)
 	var dx := (x0 + x1) * 0.5
 	if q not in [2, 3]:                                # behind the stair there is none

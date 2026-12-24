@@ -49,11 +49,13 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		_: _siege_tower(c, side)
 	# Kept clear: the ways from the trophy to all there is to do.
 	var gx := side * 8.6
-	var ways := PackedVector2Array([Vector2(0.0, 16.0), Vector2(0.0, 1.8), Vector2(side * 2.3, 7.4), Vector2(0.0, 1.8), Vector2(-side * 2.2, 8.2), Vector2(0.0, 1.8), Vector2(gx - side * 1.6, -1.0)])
+	var ways := PackedVector2Array([Vector2(0.0, 16.0), Vector2(0.0, 1.8), Vector2(side * 2.3, 7.4), Vector2(0.0, 1.8), Vector2(-side * 2.8, 9.5), Vector2(0.0, 1.8), Vector2(gx - side * 1.6, -1.0), Vector2(gx + side * 1.4, 1.3)])
 	D.arms(c, side * 5.0, 3.5, 5.5, 34, old, ways)
 	D.arms(c, -side * 5.5, 1.0, 5.5, 30, old, ways)
 	D.arms(c, kx, 8.0, 5.0, 14, old, ways)
 	D.snag(c, -side * 15.5, -4.0, c.rrange(4.2, 5.2))
+	c.take(gx + side * 1.4, 1.3, 0.8, 0.8)
+	c.take(gx - side * 1.7, 0.4, 0.9, 0.9)                   # where the spade is to find bare ground
 	for q2 in (9 if fresh else (0 if laid else 5)):
 		var p2 := Vector2(c.rrange(-11.0, 11.0), c.rrange(-4.0, 10.0))
 		if D.near_way(ways, p2) > 1.3 and c.is_free(p2.x, p2.y, 0.5, 0.9):
@@ -72,10 +74,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.weather(c, spec, 0.3)
 	D.hook(c, "act:names", 0.0, 1.5, 0.0, PI)
 	D.hook(c, "act:search", side * 2.3, 7.4, 0.0, PI * 0.5 * side)
-	D.hook(c, "act:drive", -side * 2.2, 8.2, 0.0, -PI * 0.5 * side)
+	D.hook(c, "act:drive", -side * 2.8, 9.5, 0.0, PI)
 	D.hook(c, "act:bury", gx - side * 1.6, -1.0, 0.0, PI * 0.5 * side)
 	D.hook(c, "dig", gx - side * 1.7, 0.4)
-	D.hook(c, "person:seeker", gx + side * 2.0, -0.6, 0.0, PI)
+	D.hook(c, "person:seeker", gx + side * 1.4, 1.3, 0.0, PI)
 
 
 ## The trophy on its rise: mail and helm on a cross of ash poles, shields hung on it, spears stacked round, the lord's standard.

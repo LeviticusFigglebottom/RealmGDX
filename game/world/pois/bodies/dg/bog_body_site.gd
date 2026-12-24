@@ -59,7 +59,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.weather(c, spec, 0.15)
 	D.hook(c, "act:respects", at.x + side * 0.4, at.y + 1.25, 0.0, PI)
 	D.hook(c, "act:rob", side * 1.4, back + 3.7, 0.0, PI)
-	D.hook(c, "dig", side * 2.2, back + 4.0)
+	D.hook(c, "dig", side * 2.0, 5.6)
 	D.hook(c, "act:read", -side * 1.4, 3.0, 0.0, -PI * 0.5 * side)
 	_idol(c, -side * 2.4, 3.2, 2.5, 9, D.used(spec, "read"))
 	D.crows(c, 0.0, back - 1.2, 1, hw)
