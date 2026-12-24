@@ -206,6 +206,12 @@ func _region_on() -> void:
 				and inside.distance_to(vw.dungeon_entry(want_slot).origin) < 2.0,
 			"N1 %s: the key takes the player into its own dungeon, slot %d (at %s)" % [e["id"], want_slot, inside])
 		var place := SettlementEntrances.place_name(lv, e)
+		var said: Array[String] = []          # every line shown on the way out: the sky may have the last word (weather_words)
+		var hear := func() -> void:
+			var now := _toast(lv)
+			if now != "" and (said.is_empty() or said.back() != now):
+				said.append(now)
+		process_frame.connect(hear)
 		lv.action_context_interact()          # in a dungeon the key is the way out
 		await _frames(5)
 		var rel2 := await _held_out(lv)
@@ -213,7 +219,8 @@ func _region_on() -> void:
 		var out := lv.player_actor.global_position
 		var out_dir: Vector2 = e["out"]
 		var facing := Vector2(sin(lv.player_actor.face_yaw), cos(lv.player_actor.face_yaw))
-		var toast := _toast(lv)
+		process_frame.disconnect(hear)
+		var toast := " / ".join(said)
 		print("     out at %s (%.2f m from the mouth), facing %s, toast '%s'" % [out, Vector2(out.x, out.z).distance_to(m), facing, toast])
 		_ok(rel2 and not lv._in_dungeon and not ValleyWorld.in_dungeon(out) and Vector2(out.x, out.z).distance_to(m) < 1.0 and vw.respawns == 0
 				and facing.dot(out_dir) > 0.98,
