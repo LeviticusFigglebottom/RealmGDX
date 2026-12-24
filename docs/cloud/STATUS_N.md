@@ -6,15 +6,15 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-24 02:20 UTC: new session started (fresh account).** The branch shas below match origin. Joining `cloud-n-trunk` 27c9646b2 (it holds `cloud-n-full` and `cloud-n-places`) to `cloud-z-next6` 9431500c1 on `claude/cloud-n-next6`; then the month's reds with W.
 
-## Now (seventh session, 24 December, 17:20 UTC; kept true)
+## Now (seventh session, 24 December, 19:10 UTC; kept true)
 | Branch | What | State |
 | --- | --- | --- |
-| `claude/cloud-n-next6` 6519a2df7 | all of N (`-full` + `-places`) on Z's `cloud-z-next6` b8ece3703, no conflict | **WIP, the next READY.** Every script loads, `data_tools_ci` 106/106 (on 4321a59de, sound gates too), all 15 unit suites green, angling 8/8, band 30/30, battle rest 8/8, healer and barrel 11/11, realm watch 48/48. The other N suites run here, the neighbours at the runners (`gate/REQ_1224_180604_cloud-n-next6`) |
-| `claude/cloud-n-with-w` 1792c854b | the above + W's `cloud-w-next6` a53aad263 + `cloud-n-roles` | **WIP.** Money search 58/58, copper ahead 7/7, `data_tools_ci` 106/106; its other suites run |
+| `claude/cloud-n-next6` 509e8bed6 | all of N on Z's `cloud-z-next6` 39854744f | **WIP, the next READY.** Every script loads and `data_tools_ci` 106/106 on 4321a59de. Green so far: all 15 unit suites, family 65/65, home 59/59, inside 47/47, band 30/30, cards 43/43, barrel 23/23, horse 13/13, hands 11/11, audit2 11/11, angling, hunt, healer, cold, battle rest, the fights and the camp, realm watch 48/48 (each on some sha of this branch; what changed since are tests and Z's merges). 18 suites still run here, 19 neighbours at GT7 |
+| `claude/cloud-n-with-w` b05b3a113 | the above + W's 09eeb3f17 + `cloud-n-roles` | **WIP. The month is 11/11**; money search 58/58, copper ahead 7/7, a country town by its services 18/19 (the last row was a word, mended, runs again) |
 
-**The month on W's economy: three reds are one, and the cause is found.** W's fuller quarry cured MO04 and MO07 (2187 copper at the end, 128 a day in the first ten days, 159 in the last). MO06 was a real fault of the join: Edyth asked for "one good bunch" of moonleaf, but a measure is twelve bunches now, so no strip could fill her wish, and the promise kept every other neighbour waiting for eight days. Her wish counts bunches now, taken from the barn first (`ValleyOrders.per`, `hand_over`); the row was not touched. The month runs again.
-**Prices after a fire:** new on `cloud-n-with-w`: when grain is still dear but falling, the stallkeeper says so (`ValleyEconomyNews.easing`); `test_n_bread_eases_e2e` has not run through yet.
-**Open:** `test_valley_saddle`, one row of 55 on 4321a59de: a sword cut from the saddle struck with the steel 0.47 m from the man (0.30 allowed); it runs again, and on next6 without N.
+**The month's reds on W's economy, all cured, no row loosened.** (1) W's fuller quarry cured MO04 and MO07. (2) Edyth's "one good bunch" was a whole measure, twelve bunches: her wish counts bunches now. (3) What he had promised a neighbour was sold over his own counter, and the stall hand emptied the shed of what the field hand had grown for it: both leave it now (`ValleyLand.promised`). 2156 copper at the end, 160 a day in the last ten days.
+**Prices after a fire, measured on next6 (seed 11, autumn):** grain stands at four times its base for 20 days, 2.7 on day 30, 2.1 on day 45 and still 2.1 on day 60. On next3 it was fair again between day 30 and 45. New on `cloud-n-with-w`: while it is dear and falling the stallkeeper says so (`ValleyEconomyNews.easing`, `test_n_bread_eases_e2e`); ninety days are measured next, then a question to the lead.
+**Known red, not N's:** `test_valley_saddle` and `test_n_water_e2e` SADDLE, the sword on the rider's right (INBOX_Z 19:05): the rig, red on next6 without N.
 
 What the join changed: her keep (hunger, shoes, slate) counts for each of WE's horses, and a stolen or a taken one is billed to nobody; the season moves a lot's price as it moves the board's; a beast hunted with the bow falls under U's forest law and the journey's rule on gathering; a hired hand sows what his master promised a neighbour.
 
