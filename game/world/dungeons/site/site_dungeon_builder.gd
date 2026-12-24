@@ -459,6 +459,10 @@ class _B extends RefCounted:
 			_tick("open_up")
 		_links()
 		_tick("_links")
+		for id: String in room_ids:
+			if bool(rooms[id].blobby):
+				_rough_walls(rooms[id])
+		_tick("rough_walls")
 		for sp: Dictionary in (plan.get("mission", {}) as Dictionary).get("set_pieces", []):
 			set_piece_rooms[String(sp.get("room", ""))] = int(sp.get("level", -1)) == level
 		SiteDressing.first(self)
@@ -768,6 +772,130 @@ class _B extends RefCounted:
 			if h > 0.6:
 				out.append(gid(&"dcobble", 4))
 		return out
+
+	## How deep a cave's wall is broken back at most, in voxels; and the bare rock left about a way, a stair or a shaft in it.
+	const ROUGH := 14
+	const ROUGH_KEEP := 8
+
+	## A cave's wall is no drum: over a foot of uneven height it goes back in beds, one deeper than the next, with ledges,
+	## shelves and overhangs, and bays and buttresses along it. Rock is only taken away, outside the floor he fights on and
+	## inside the room's own box, so no way narrows and no roof comes lower; near a way in or a stair the wall stays
+	## whole (nobody climbs round a gate). The beds are what the rock is coloured by.
+	func _rough_walls(rm: Dictionary) -> void:
+		var lo: Vector3i = rm.lo
+		var hi: Vector3i = rm.hi
+		var fy := int(rm.fy)
+		var x0 := maxi(lo.x, 2)
+		var z0 := maxi(lo.z, 2)
+		var w := mini(hi.x, size.x - 2) - x0
+		var n := mini(hi.z, size.z - 2) - z0
+		var soft := wall_g == &"ddirt"
+		var d := vol.get_data()
+		var sx := size.x
+		var lay := size.x * size.z
+		var seed := int(VoxelVolume.hash3(int(rm.c.x), fy, int(rm.c.y)) * 9000.0)
+		# the ways, stairs and shafts in the wall, and how near each column is to one
+		var keep: Array[Rect2i] = []
+		for b: Dictionary in corr_boxes:
+			var bl: Vector3i = b.lo
+			var bh: Vector3i = b.hi
+			if bh.y > fy - 4 and bl.y < hi.y + 4:
+				keep.append(Rect2i(bl.x, bl.z, bh.x - bl.x, bh.z - bl.z))
+		for q: Rect2i in rm.props:
+			keep.append(q)
+		var far := PackedByteArray()             # 0 the open floor, 1.. steps into the rock, 255 beyond
+		far.resize(w * n)
+		far.fill(255)
+		var roof := PackedInt32Array()           # the roof of the floor nearest to each
+		roof.resize(w * n)
+		var at := PackedInt32Array()
+		for z in n:
+			for x in w:
+				if d[lay * fy + x0 + x + sx * (z0 + z)] == 0:
+					far[x + w * z] = 0
+		for z in range(1, n - 1):
+			for x in range(1, w - 1):
+				var i := x + w * z
+				if far[i] == 0 and (far[i - 1] == 255 or far[i + 1] == 255 or far[i - w] == 255 or far[i + w] == 255):
+					var y := fy + 1
+					var c := x0 + x + sx * (z0 + z)
+					while y < size.y - 2 and d[lay * y + c] == 0:
+						y += 1
+					roof[i] = y
+					at.append(i)
+		var depth := 0
+		var ring := PackedInt32Array()
+		while depth < ROUGH + 3 and not at.is_empty():
+			depth += 1
+			var next := PackedInt32Array()
+			for i in at:
+				var x := i % w
+				var z := i / w
+				for k in (8 if depth % 2 == 0 else 4):       # round corners and not square ones
+					var nx: int = x + ROUGH_DX[k]
+					var nz: int = z + ROUGH_DZ[k]
+					if nx < 0 or nz < 0 or nx >= w or nz >= n or far[nx + w * nz] != 255:
+						continue
+					far[nx + w * nz] = depth
+					roof[nx + w * nz] = roof[i]
+					next.append(nx + w * nz)
+			ring.append_array(next)
+			at = next
+		if ring.is_empty():
+			return
+		# the beds, from the floor up: [bottom, how far this one stands back of the slope of the wall]
+		var beds := PackedInt32Array([0])
+		var out := PackedFloat32Array([0.0])
+		while beds[-1] < hi.y - fy + 8:
+			var b := beds.size()
+			beds.append(beds[-1] + (5 if soft else 4) + int(VoxelVolume.hash3(b, seed, 3) * (9.0 if soft else 7.0)))
+			out.append(VoxelVolume.hash3(b, seed, 7))
+		var mix := _shell_ids(rm) if StringName(rm.wall_g) == wall_g else ids(StringName(rm.wall_g))
+		var nm := mix.size()
+		for i in ring:
+			var x := x0 + i % w
+			var z := z0 + i / w
+			var away := 99
+			for q in keep:
+				var gx := maxi(maxi(q.position.x - x, x - q.end.x + 1), 0)
+				var gz := maxi(maxi(q.position.y - z, z - q.end.y + 1), 0)
+				away = mini(away, maxi(gx, gz))
+			var near := clampf(float(away - ROUGH_KEEP) / 10.0, 0.0, 1.0)
+			var bay := VoxelVolume.value_noise(x / 31.0, z / 31.0, seed)             # bays and buttresses
+			var tilt := int(VoxelVolume.value_noise(x / 37.0, z / 37.0, seed + 5) * 12.0)       # the beds do not lie level
+			var foot := 2 + int(VoxelVolume.value_noise(x / 9.0, z / 9.0, seed + 9) * 13.0)
+			var top := roof[i] - fy - int(far[i]) / 2
+			var deep := float(far[i])
+			var y := 0
+			for b in range(1, beds.size()):
+				var y1 := mini(beds[b] + (tilt if b < beds.size() - 1 else 0), top)
+				if y1 <= y:
+					continue
+				var back := 0.0
+				if y1 > foot:
+					var rag := VoxelVolume.value_noise(x / 13.0 + b * 5.3, z / 13.0 - b * 3.1, seed + 13)
+					var up := clampf(float(y) / 60.0, 0.0, 1.0)
+					back = (0.3 + 1.1 * bay) * (3.0 + 4.0 * up + 6.0 * out[b]) * (0.35 + rag) * near * clampf(float(top - y) / 9.0, 0.25, 1.0)
+					back = minf(back * (0.75 if soft else 1.0), float(ROUGH))
+				if deep <= back:
+					vol.fill_column(x, z, fy + maxi(y, foot), fy + y1, 0)
+					if y < foot:
+						vol.fill_column(x, z, fy + y, fy + foot, mix[posmod(b, nm)])
+				elif deep <= back + 3.0 or b == 1:
+					var hue := VoxelVolume.value_noise(b * 0.9 + x / 23.0, z / 23.0, seed + 21) * 0.75 + VoxelVolume.value_noise(x / 4.0, z / 4.0 + b * 2.0, seed + 23) * 0.25
+					_paint_column(x, z, fy + y, fy + y1, mix[clampi(int(hue * nm), 0, nm - 1)])
+				y = y1
+				if y >= top:
+					break
+
+	const ROUGH_DX: Array[int] = [1, -1, 0, 0, 1, 1, -1, -1]
+	const ROUGH_DZ: Array[int] = [0, 0, 1, -1, 1, -1, 1, -1]
+
+	## The rock of a column in another stone; air stays air.
+	func _paint_column(x: int, z: int, y0: int, y1: int, id: int) -> void:
+		for y in range(y0, y1):
+			if vol.get_voxel(x, y, z) != 0:
+				vol.set_voxel(x, y, z, id)
 
 	# ------------------------------------------------------------------------------------------ corridors
 
