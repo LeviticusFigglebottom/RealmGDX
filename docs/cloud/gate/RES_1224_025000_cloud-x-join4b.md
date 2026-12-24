@@ -28,13 +28,13 @@ no such suite on this commit
 
 ## Carried on by the new GT6 session, 2026-12-24 17:10 UTC
 - branch: claude/cloud-x-join4 @ 6062716f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **10 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 12
+- **10 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 12
 
 Suites that had no result when the usage limit struck run again here. The branch's newest commit 9e825366 changes one page of docs only, so 6062716f stands for it. test_fight_prompts is not on this branch.
 
 **test_settlement_actors:** not X's. The game's own row holds (seed 4: 0 legs astray); red is the test's planted fault, which finds nothing on that seed. The same row was red on 23 December on batches 2, 4 and 5 (GT5). The test wants another seed.
 
-**test_z_audit2, three rows:** ZA1, at 15:00 only 2 of 5 stalls are kept and no court sits; ZB1 twice, at the waystone the bridge-warden's toll card ("Hold there", 4 copper) stands up in place of the stone's own words. It runs on X's base, next6 9431500c, too (row "base_next6"). test_life_skills, test_life_companions, test_foes_come, test_vault_journey and test_first_evening are green.
+**test_z_audit2, three rows:** ZA1, at 15:00 only 2 of 5 stalls are kept and no court sits; ZB1 twice, at the waystone the bridge-warden's toll card ("Hold there", 4 copper) stands up in place of the stone's own words. **Not X's, and known:** GT7 found the same three on next5 09fcc1d0 (24 Dec 01:39 UTC). The causes are with Z: three of the five keepers are on the levy in this world, and the bridge's warden asks first; the tests are mended on next5, the levy's rule goes into next6 (INBOX_Z). test_life_skills, test_life_companions, test_foes_come, test_vault_journey and test_first_evening are green.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
