@@ -1,4 +1,4 @@
-# Result 1224_171055_perf-one-sha (partial, 20:48 UTC, by GT5; 7 of 8)
+# Result 1224_171055_perf-one-sha (final, 20:53 UTC, by GT5; 8 of 8)
 - taken by GT5, 2026-12-24 17:20 UTC
 - branch: claude/prod-perf-arrive @ 118f6fbc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -11,8 +11,9 @@
 | test_region_sweep | **red** (exit 1) | 909 | 3.2 | 0 | 0 |
 | caches | PASS | 333 | 3.3 | 0 | 0 |
 | test_region_far | PASS | 592 | 4.4 | 0 | 0 |
+| test_region_pages | PASS | 692 | 3.3 | 0 | 1 |
 
-Still to come: test_region_pages
+
 
 ### test_region_sweep: failing lines
 ```
