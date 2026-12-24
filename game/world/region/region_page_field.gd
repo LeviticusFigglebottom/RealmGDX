@@ -474,12 +474,12 @@ func _ways(c: Array, ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Arra
 					var at := j * nw + i
 					if t & 2 and (mm[at] >> 2) == VERGE_M:
 						mm[at] = (DIRT_M << 2) | (mm[at] & 3)      # a road's cut end has a grass shoulder too: not across the way
-					if rr[at] != 0:
+					if rr[at] == LIES_WAY:
 						continue                           # the region's own road
 					if t & 1:
 						hq[at] = q
 					if t & 2:
-						rr[at] = 1
+						rr[at] = LIES_WAY
 	c[0] = hq
 	c[1] = mm
 	c[2] = rr
@@ -609,7 +609,7 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = Pa
 					mb = pad_mat * 4 + (0 if paved else (mb & 3))
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
 				if road < 1.5 and river > 2.0 and not padded:
-					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_WAY
 				elif (river > 2.0 or (river > 0.6 and h > wl + 1.4)) and not on_pad:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = bend_flag(mb >> 2)
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
@@ -697,6 +697,8 @@ func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float,
 	elif wet or (river < 2.5 and h < wl + 0.6):
 		mat = Mat.SAND if (h > wl + 0.3 or blob > 0.5) else Mat.GRAVEL
 		shade = 1 + (shade >> 1)
+	elif dry > 1.0 and road >= 0.0 and dry - 1.0 > 0.15 + 0.7 * ValleyLandscapeBuilder._vnoise(x * 0.19 + 2.5, z * 0.19 - 7.5, s + 625) + (_h2(ci, cj, s + 627) - 0.5) * 0.2:
+		mat = Mat.SAND                                    # a beach (RegionDesign._height): turf comes into its sand in tongues and tufts
 	elif road < 0.9 and river > 0.5 and unit < 4 and slope <= 0.95:
 		mat = Mat.VERGE
 	else:

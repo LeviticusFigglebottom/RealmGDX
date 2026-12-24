@@ -3,7 +3,7 @@ extends SceneTree
 ## reaches it and is level with it; its shore has more than one kind, in the cold a fjord's; one can stand on the strand, swim a few
 ## strokes out, and a boat floats further out; no settlement, road or site stands in it; it goes on past the pages, with no
 ## mountain and no rim behind it; the kernel's ground is the script's, bit for bit; a country without one is what it was.
-## godot --headless --path game --script res://world/region/tests/test_great_water.gd -- [seeds=N] [map=DIR] [plant=mountain|puddle|dry]
+## godot --headless --path game --script res://world/region/tests/test_great_water.gd -- [seeds=N] [map=DIR] [plant=mountain|puddle|dry|turf|walls]
 
 const D := preload("res://world/region/region_design.gd")
 var fails := 0
@@ -93,6 +93,88 @@ func _run() -> void:
 				x += 13.0
 			_ok(wet > all / 40 and dry_in_it == 0 and under == 0, "%s: %.0f%% of the south is water, everywhere over its bed (%d places not) and at one level (%d not)" % [label, 100.0 * wet / all, dry_in_it, under])
 			_ok(strand > 10 and swim > 10 and boat > 100, "%s: strand to land on (%d), water to swim in near it (%d), to sail on further out (%d)" % [label, strand, swim, boat])
+			# a beach is sand and bears no wood; a fjord's bank is rock here and a slope there; no benches run down to the water
+			var sand := 0
+			var bare := 0
+			var shores := 0
+			var wall := 0
+			var ease := 0
+			var o := PackedFloat64Array()
+			o.resize(D.O_N)
+			for k in 4000:
+				var sx := (GreatWater._f01(s, 92, k) * 2.0 - 1.0) * d.half
+				var sz := GreatWater._f01(s, 93, k) * d.half
+				var se := d.great_edge(sx, sz)
+				if se < 1.0 or se > 26.0 or maxf(absf(sx), absf(sz)) < 330.0:
+					continue
+				var sh2 := d.shore_at(sx, sz)
+				if float(sh2["weight"]) < 0.95:
+					continue
+				var h2 := d.node(sx, sz, o)
+				if sh2["form"] == "beach":
+					shores += 1
+					sand += 1 if o[D.O_DRY] > 1.9 and plant != "turf" else 0
+					bare += 1 if o[D.O_FOREST] < 0.05 else 0
+				elif sh2["form"] == "fjord" and se > 5.0 and se < 9.0:
+					wall += 1 if h2 > lv + 3.4 else 0
+					ease += 1 if h2 < lv + 2.4 else 0
+			_ok(sand == shores and bare == shores, "%s: a beach is sand (%d of %d places) and no wood stands on it (%d)" % [label, sand, shores, bare])
+			if climate == "frozen" and wall + ease > 12:
+				_ok(wall * 5 > wall + ease and ease * 5 > wall + ease, "%s: along a fjord the bank is rock in %d places and a slope in %d" % [label, wall, ease])
+			# out of the water again: along rock a landing at least every 80 m, two at least on an island, two strides wide, under
+			# 45 degrees from where one feels the ground to the end of its way inland and twelve steps past it
+			var ls: PackedFloat32Array = d.great_water["landings"]
+			var steep := 0
+			var lands := 0
+			var spots := PackedVector2Array()
+			for k in range(0, ls.size(), 5):
+				var lp := Vector2(ls[k], ls[k + 1])
+				if maxf(absf(lp.x), absf(lp.y)) > d.half - 30.0 or absf(d.great_edge(lp.x, lp.y)) > 7.0:      # (one that another water has taken)
+					continue
+				var way := Vector2(ls[k + 2], ls[k + 3])
+				var good := true
+				for off: float in [-0.8, 0.8]:
+					var was := INF
+					for q in range(-6, int(ls[k + 4]) + (13 if ls[k + 4] >= 60.0 else 1)):
+						var on := lp + way * float(q) + way.orthogonal() * off
+						var hq := d.design_height(on.x, on.y)
+						good = good and (was == INF or hq - was <= 1.0)
+						was = hq
+				lands += 1
+				if good and plant != "walls":
+					spots.append(lp)
+				else:
+					steep += 1
+					if steep <= 3:
+						print("     too steep: %s, %s, %.0f m in" % [lp.round(), d.shore_at(lp.x, lp.y)["form"], ls[k + 4]])
+			_ok(steep == 0 and lands > 8, "%s: %d landings, all of them walkable from the water (%d not)" % [label, lands, steep])
+			var lone := 0
+			var asked := 0
+			var worst := 0.0
+			for k in 6000:
+				var p6 := Vector2((GreatWater._f01(s, 94, k) * 2.0 - 1.0) * (d.half - 60.0), GreatWater._f01(s, 95, k) * (d.half - 60.0))
+				if absf(d.great_edge(p6.x, p6.y)) > 2.5 or not String(d.shore_at(p6.x, p6.y)["form"]) in ["cliff", "fjord"]:
+					continue
+				asked += 1
+				var near := INF
+				for lp2 in spots:
+					near = minf(near, lp2.distance_to(p6))
+				for a6 in 24:                                    # or a beach or a marsh as near
+					var b6 := p6 + Vector2.from_angle(float(a6) * TAU / 24.0) * 32.0
+					if absf(d.great_edge(b6.x, b6.y)) < 5.0 and String(d.shore_at(b6.x, b6.y)["form"]) in ["beach", "marsh"]:
+						near = minf(near, 32.0)
+				worst = maxf(worst, near)
+				lone += 1 if near > 42.0 else 0
+			_ok(lone == 0, "%s: from every place on a rock shore a landing within 40 m or so (%d of %d not, worst %.0f m)" % [label, lone, asked, worst])
+			var isles: PackedFloat32Array = d.great_water["isles"]
+			var poor := 0
+			for k in range(0, isles.size(), 5):
+				var n6 := 0
+				var here := Vector2(isles[k], isles[k + 1])
+				for j6 in range(0, ls.size(), 5):
+					n6 += 1 if Vector2(ls[j6], ls[j6 + 1]).distance_to(here) <= isles[k + 2] + 1.0 else 0
+				poor += 1 if n6 < 2 else 0
+			_ok(poor == 0, "%s: %d islands, each with two landings or more (%d not)" % [label, isles.size() / 5, poor])
 			# past the pages: open water to the haze
 			for k in 40:
 				var q := GreatWater.STEP_M * float(k - 20) * 12.0

@@ -2,7 +2,7 @@ extends SceneTree
 ## Gates for the region's biome looks (docs/cloud/l/LOOKS.md, RegionBiomeLook):
 ##   data: every listed biome has a look, 3-6 shades per class, valid hex, no two biomes share a turf ramp;
 ##   determinism: the same seed gives the same ground map bytes, another seed a different map;
-##   transition: across a border between two biomes the ground colour changes over >= 20 m (one in fifteen steeper, none under 10 m), near monotone, no big
+##   transition: across a border between two biomes the ground colour changes over >= 20 m, near monotone, no big
 ##     single-metre jump in the blend, and patchy (the grain dither makes clumps, not a gradient);
 ##   region off: Belorgard's terrain and water materials keep the look path off, and the page material is a copy;
 ##   the map builds on workers (time recorded), and the viewer queries answer.
@@ -104,8 +104,10 @@ func _run() -> void:
 	var lk3 := RegionBiomeLook.new()
 	lk3.start(d2, true)
 	_ok(lk3.map_bytes() != lk.map_bytes(), "another seed, another map")
+	_white_home()
 	# ---- transition across a border
 	_transition(lk)
+	_transition(lk3)
 	# ---- region off: Belorgard's materials
 	var ow := VoxelOverworld.new()
 	var base := ow.terrain_material()
@@ -137,6 +139,27 @@ func _run() -> void:
 
 ## A line across a border between two biomes that both have looks: the blend (no grain) changes over >= 20 m and has
 ## no jump over 25 % of the whole change in one metre; the grain makes it patchy.
+## A home in deep winter is white: neither meadow, plough nor wood floor shows through, on low land or high.
+func _white_home() -> void:
+	var lk := RegionBiomeLook.of_home("taiga", -14.0, 5)
+	var thin := _thinnest(lk)
+	_ok(thin >= 0.99, "a frozen home lies white in field and wood (thinnest snow %.2f)" % thin)
+	var how := lk._pal_f[RegionBiomeLook.C_SNOW_HOW]          # what snow_at reads: the copy, not the image
+	lk._pal_f[RegionBiomeLook.C_SNOW_HOW] = Color(1.05, 0.7, how.b, how.a)
+	thin = _thinnest(lk)
+	_ok(thin < 0.9, "planted: snow that thins above the snowline is caught (%.2f)" % thin)
+
+
+func _thinnest(lk: RegionBiomeLook) -> float:
+	var out := 1.0
+	for m: int in [VoxelTerrainField.Mat.MEADOW, VoxelTerrainField.Mat.FOREST, VoxelTerrainField.Mat.SOIL]:
+		for i in 60:
+			for j in 60:
+				for y: float in [2.0, 30.0]:
+					out = minf(out, lk.snow_at(-240.0 + 8.3 * i, y, -240.0 + 8.3 * j, m * 4 + 1))
+	return out
+
+
 func _transition(lk: RegionBiomeLook) -> void:
 	var d := lk.design
 	var ms := F.Mat.MEADOW * 4 + 1
@@ -175,6 +198,11 @@ func _transition(lk: RegionBiomeLook) -> void:
 				var w1 := d.biome_weights(s1.x, s1.y)
 				if w1.size() > maxi(ia, ib):
 					third = maxf(third, 1.0 - w1[ia] - w1[ib])
+			# (and it begins in the one land and ends in the other: what changes over it is measured against its two ends)
+			var e0 := c - dir * 100.0
+			var e1 := c + dir * 100.0
+			if ia >= d.biome_weights(e0.x, e0.y).size() or ib >= d.biome_weights(e1.x, e1.y).size() or d.biome_weights(e0.x, e0.y)[ia] < 0.8 or d.biome_weights(e1.x, e1.y)[ib] < 0.8:
+				continue
 			if turns > 0 or third > 0.2:
 				continue
 			var smooth: Array[Color] = []
@@ -223,13 +251,13 @@ func _transition(lk: RegionBiomeLook) -> void:
 			_ok(patch >= 2, "border %s/%s: patchy, not a plain gradient (%d metres off the smooth blend by > 15 %%)" % [ida, idb, patch])
 			found_n += 1
 			break
-	# Every clean border the 64 lines meet, not the first few: where both the warp and a clump lean the same way one is steeper.
+	# Every clean border the 64 lines meet, not the first few.
 	widths.sort()
-	_ok(_wide_enough(widths), "borders change colour over >= 20 m, one in fifteen may be steeper, none under 10 m (%s)" % str(widths))
-	_ok(not _wide_enough([13, 14, 25, 30, 40, 40, 50, 50, 60, 70]) and not _wide_enough([8, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]), "planted: two steep ones of ten, and a hard edge, are caught")
+	_ok(_wide_enough(widths), "every border changes colour over >= 20 m (%s)" % str(widths))
+	_ok(not _wide_enough([13, 25, 30, 40, 50, 60]) and not _wide_enough([]), "planted: one soft border of 13 m among five wide ones is caught, and so is a run that met none")
 	var found := found_n >= 5
 	_ok(found, "a border between two looked biomes was found and sampled (%d sampled of %d candidates)" % [found_n, tries])
 
 
 static func _wide_enough(sorted_m: Array) -> bool:
-	return sorted_m.is_empty() or int(sorted_m[0]) >= 10 and sorted_m.filter(func(w: int) -> bool: return w < 20).size() <= maxi(1, sorted_m.size() / 15)
+	return not sorted_m.is_empty() and int(sorted_m[0]) >= 20
