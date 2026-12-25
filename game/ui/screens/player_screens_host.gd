@@ -353,6 +353,7 @@ func _ensure_ui() -> void:
 ## The page `sid`, built now if it is not yet (null for an unknown id).
 func _scr(sid: StringName) -> Control:
 	if _screens.has(sid):
+		_fill_held(sid)
 		return _screens[sid] as Control
 	if not SCREEN_TYPES.has(sid):
 		return null
@@ -485,6 +486,34 @@ var _unkeyed := 0
 ## is made again and again: only its newest waits.
 func with_screen(sid: StringName, call: Callable, key: String = "") -> void:
 	_defer(sid, call, key)
+
+
+## Fills a page the player may not be looking at: now if he is, else when somebody next asks for the page (open_screen, or a
+## `*_screen` getter); only the newest call of a `key` waits. On a new day the map, the chronicle and the market were made again
+## behind his back, 0.7 s in one frame, and opening one makes it again in any case.
+func fill_screen(sid: StringName, call: Callable, key: String) -> void:
+	if not _screens.has(sid) or (_open and _active_screen_id == sid) or planted_fill_at_once:
+		_defer(sid, call, key)
+		return
+	if not _held.has(sid):
+		_held[sid] = {}
+	var waiting: Dictionary = _held[sid]
+	waiting.erase(key)
+	waiting[key] = call
+
+
+func _fill_held(sid: StringName) -> void:
+	if not _held.has(sid):
+		return
+	var calls: Array = (_held[sid] as Dictionary).values()
+	_held.erase(sid)
+	for c: Callable in calls:
+		c.call(_screens[sid])
+
+
+var _held := {}                    # page -> key -> what fills it when it is next asked for
+## Tests only: closed pages are filled on the spot, as before.
+static var planted_fill_at_once := false
 
 
 ## True when the page has been built (tests, the perf probe).
