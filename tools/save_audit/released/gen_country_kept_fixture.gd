@@ -1,4 +1,6 @@
 extends SceneTree
+## With `well=<json list of the kinds of place that have a body today>` before the seeds: the well travelled ones (country_known_lib.gd,
+## live_well): a companion, something laid down at every place of the valley, a dungeon half done; seed 2 is saved inside it.
 ## Writes the saves test_country_kept.gd opens: journeys in the open country as the owner's package of 24 December 2026 had it (0e1889845):
 ## the hero has half emptied a wild place, dropped something by the river, left his horse there and stands where a highroad leaves the
 ## country. That build found its wild places anew at every opening and did not write them down. Run inside a checkout of that commit:
@@ -31,15 +33,16 @@ func _run() -> void:
 		root.add_child(lv)
 		for _i in 60:
 			await physics_frame
-		var did: Dictionary = await lib.call(&"live", lv)
+		var well := Array(OS.get_cmdline_user_args()).filter(func(a: String) -> bool: return a.begins_with("well="))
+		var did: Dictionary = await lib.call(&"live", lv) if well.is_empty() else await lib.call(&"live_well", lv, JSON.parse_string(FileAccess.get_file_as_string(String(well[0]).trim_prefix("well="))), seed_v != 1, seed_v == 2)
 		var r := lv.action_quick_save()
-		var name := "devbuild-2026-12-24_country_seed%d" % seed_v
+		var name := "devbuild-2026-12-24_country_%sseed%d" % ["" if well.is_empty() else "well_", seed_v]
 		var f := FileAccess.open(out.path_join(name + "_f3.rlmsav.gz"), FileAccess.WRITE)
 		f.store_buffer(FileAccess.get_file_as_bytes(lv.quick_save_path()).compress(FileAccess.COMPRESSION_GZIP))
 		f.close()
 		var known: Dictionary = lib.call(&"known", lv)
 		f = FileAccess.open(out.path_join(name + "_expect.json"), FileAccess.WRITE)
-		f.store_string(JSON.stringify({"seed": seed_v, "did": did, "his": lib.call(&"his", lv), "known": known}, "", true) + "\n")
+		f.store_string(JSON.stringify({"seed": seed_v, "did": did, "his": lib.call(&"his", lv), "known": known} if well.is_empty() else {"seed": seed_v, "did": did, "his": lib.call(&"his", lv), "known": known, "valley": lib.call(&"valley", lv), "dungeons": lib.call(&"dungeons", lv)}, "", true) + "\n")
 		f.close()
 		f = FileAccess.open(out.path_join(name + "_ground.bin"), FileAccess.WRITE)      # for measuring, not kept
 		f.store_var(lib.call(&"ground", lv))

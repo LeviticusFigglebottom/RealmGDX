@@ -174,6 +174,7 @@ func ensure_plan(lv: Node) -> void:
 	var us1 := Time.get_ticks_usec()
 	nest_list = lay["nests"]
 	plan_list = lay["places"]
+	_keep_valley(lv, w)
 	_plan_country(lv)
 	_go_the_rounds(lv)
 	plan_list.append_array(country_list)
@@ -303,7 +304,7 @@ func _country_dens(t: WildCountry.RegionTerrain, world_seed: int, s: ValleySessi
 ## at more of them.
 const UNSEEN_M := 80.0
 
-static func leave_bare(t: WildCountry.RegionTerrain, rows: Array, s: ValleySession) -> void:
+static func leave_bare(t: WildPlaces.Terrain, rows: Array, s: ValleySession) -> void:
 	var mk := MapKnowledge.register(s)
 	var store := WildPlacesStore.of(s)
 	for r: Dictionary in rows:
@@ -320,6 +321,29 @@ static func leave_bare(t: WildCountry.RegionTerrain, rows: Array, s: ValleySessi
 			known = known or mk.world_pins(slot2, 0).any(func(m: Dictionary) -> bool: return Vector2(float(m["x"]), float(m["z"])).distance_to(at) < far)
 		if known or not bool(PoiBody.site(t, poi, {"poi": poi, "pos": r["pos"]})["clear"]):
 			r["bare"] = true
+
+
+## The same inside the valley, for every journey begun before places had bodies there: which ones stay as they were is decided at its first
+## opening and written down by their ids; what the Chronicle makes later has its body.
+static var keeps_valley := true  # (a test plants false)
+
+func _keep_valley(lv: Node, w: ValleyWorld) -> void:
+	var s := _session(lv)
+	var lay := RegionLay.register(s) if s != null and s.country_rev <= RegionSwitch.NEAR else null
+	if lay == null or not keeps_valley:
+		return
+	var key := RegionLay.key_of(_seed(lv), int(w.get(&"settlement_id")))
+	if lay.said(key, "valley") == "":
+		var rows := plan_list.filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false))) + nest_bodies(wn, nest_list)
+		var region: Object = w.get(&"region")
+		leave_bare(_body_ground(w, region.get(&"design") if region != null else null), rows, s)
+		lay.say(key, "valley", rows.filter(func(r: Dictionary) -> bool: return bool(r.get("bare", false))).map(func(r: Dictionary) -> String: return String(r["id"])))
+	var bare := RegionLay.rows_of(lay.said(key, "valley"))
+	for r: Dictionary in plan_list + nest_list:
+		if String(r["id"]) in bare:
+			r["bare"] = true
+			r.erase("mid")                                      # (layout: the ground its body would take)
+			r.erase("radius")
 
 
 ## How each body lies on its spot, into its row (`lay`): a later rule for fronts, or a body of another size, turns no house round that
@@ -1177,11 +1201,15 @@ func discover(lv: Node, id: String, quiet := false) -> bool:
 	return true
 
 
+## What the places of `rows` (plan_list, country_list) are called and where they are: [{id, title, pos}].
+func titled(rows: Array) -> Array:
+	return rows.map(func(p: Dictionary) -> Dictionary:
+		return {"id": String(p["id"]), "title": String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("title", p["poi"])), "pos": p["pos"]})
+
+
 ## What a found place is called and where it is: [{id, title, pos}] for every place, nest and ground.
 func _all_spots() -> Array:
-	var out: Array = []
-	for p: Dictionary in plan_list:
-		out.append({"id": String(p["id"]), "title": String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("title", p["poi"])), "pos": p["pos"]})
+	var out := titled(plan_list)
 	for n: Dictionary in nest_list:
 		out.append({"id": String(n["id"]), "title": String(_nwords(String(n["id"]))["vars"]["name"]), "pos": n["pos"]})
 	return out
