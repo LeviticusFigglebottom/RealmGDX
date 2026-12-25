@@ -61,16 +61,23 @@ static func remarks(fast: bool) -> Array:
 	return (doc().get("remarks", {}) as Dictionary).get("fast" if fast else "walk", []) as Array
 
 
-## The gait band a speed (m/s, along the heading) falls in: halt below half a walk, then the midpoints between gaits.
-static func band_of(speed: float) -> StringName:
+## The gait a speed (m/s, along the heading, at her own pace) is gone in: each from its `from`. `was`: the gait she is in; she
+## leaves it a little later than she took it, so that a pace on the border does not have her change legs over and over.
+static func band_of(speed: float, was := &"") -> StringName:
 	var v := absf(speed)
-	if v < gait_speed(&"walk") * 0.5:
-		return &"halt"
-	for i in range(1, GAITS.size() - 1):
-		var mid := (gait_speed(GAITS[i]) + gait_speed(GAITS[i + 1])) * 0.5
-		if v < mid:
-			return GAITS[i]
-	return &"gallop"
+	var out := &"halt"
+	for i in range(1, GAITS.size()):
+		var from := float(gait(GAITS[i]).get("from", 0.0))
+		if v >= (from - 0.25 if GAITS.find(was) >= i else from):
+			out = GAITS[i]
+	return out
+
+
+## Metres a stride covers in gait `g` at `speed`.
+static func stride_of(g: StringName, speed: float) -> float:
+	var gd := gait(g)
+	var at := float(gd.get("stride_at", 0.0))
+	return maxf(float(gd.get("stride_m", 1.5)), 0.1) * (pow(clampf(absf(speed) / at, 0.4, 3.0), 0.85) if at > 0.0 else 1.0)
 
 
 ## How fast the horse can turn at `speed` (rad/s): interpolated between the gaits' turn rates, so it falls with speed.
