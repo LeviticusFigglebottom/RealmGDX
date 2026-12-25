@@ -1,7 +1,7 @@
 # RES 1224_233500_switch-first-a_gt7
-- **in work, 2 to go**, GT7, 2026-12-25 00:35 UTC. claude/cloud-t-switch d7bfed25c, REALM_REGION unset (the open country ON). **Taken by GT7, 00:05 UTC the last of them: test_esc_hamlet_inn, test_we_horse_e2e, test_inn_hour, test_town_work_time, test_town_fair_day, test_wild_encounter_save, test_world_furnished_inn, test_orientation_save_and_multislot, test_flagon_night_counts, test_ws9_census_inn, test_inn_town, test_four_slot_lockstep_soak, test_db_site_after, test_db_barrow_traps, test_site_kept, test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts, test_we_horse_keys.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-25 00:37 UTC. claude/cloud-t-switch d7bfed25c, REALM_REGION unset (the open country ON). **Taken by GT7, 00:05 UTC the last of them: test_esc_hamlet_inn, test_we_horse_e2e, test_inn_hour, test_town_work_time, test_town_fair_day, test_wild_encounter_save, test_world_furnished_inn, test_orientation_save_and_multislot, test_flagon_night_counts, test_ws9_census_inn, test_inn_town, test_four_slot_lockstep_soak, test_db_site_after, test_db_barrow_traps, test_site_kept, test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts, test_we_horse_keys.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **14 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 14 suites.
+- **14 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 14 suites.
 
 - **`test_we_horse_e2e`: the switch's.** Country on: AWAY, BUY, BAGS, SAVE red (4); the same sha with REALM_REGION=0: green. In another town horses of home stand at a rail ([3, 1]), beside her the prompt is "Harrow's Stable" and not her name, and after the load he is not in the saddle.
 - `test_esc_hamlet_inn` is green but reaches 8.1 GB with the country on.
@@ -32,6 +32,15 @@
     - [FAIL] RIDE :: the move keys take her out from the rail -- 8.4 m from home
     - [FAIL] HOLLOW :: in the hollow the key hunts, and says the licence covers it -- [@interact] Read the tracks in Stag Hollow (your licence covers it)
     - [FAIL] HOLLOW :: a deer falls to him, and it is no deed -- 0 pieces, deeds 1 -> 1
+    - the same sha with REALM_REGION=0 (green there = it is the switch, red there = it is the tree): RED too (rc 2): [FAIL] HOLLOW :: in the hollow the key hunts, and says the licence covers it -- [@interact] Read the tracks in Stag Hollow (your licence covers it) // [FAIL] HOLLOW :: a deer falls to him, and it is no deed -- 0 pieces, deeds 1 -> 1 386 s
+- `test_site_kept` rc 124 (guard: cut for time), 1802 s, 0 SCRIPT ERROR, peak 3155 MB, 1 beside at start
+    - no FAIL line; last lines:
+    -   [PASS] KE6 rev 1: 270 levels, 0 with a fault: 
+    -   [PASS] KE3 rev 1: the mine is that of that playtest: true (today's would be another: true); the barrow never entered is today's: true
+    -   [PASS] KE3 it mounts; 5 of 5 rooms stand where they stood; the walk finds []
+    -   [PASS] KE3 lock lock0 is open, the chest of L0R03 empty, of the pack of 2 that fell nobody stands again (5 stand, 5 due); open: ["lock:lock0"]
+    -   [PASS] KE4 the save has the plan (3214 letters), and it is the one he gets
+    -   [PASS] KE5 the catacomb entered today is the same under another planner: true
     - the same sha with REALM_REGION=0 (green there = it is the switch, red there = it is the tree): still to run
 
 ## Green
