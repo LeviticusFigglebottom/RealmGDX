@@ -1,9 +1,10 @@
-# Result 1224_233500_switch-mixed-2_gt8 (part, 10 to come, 02:12 UTC, by GT8)
+# Result 1224_233500_switch-mixed-2_gt8 (part, 9 to come, 02:19 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_story_anchor_reach (REALM_REGION=0) | **FAIL** | 1 | 286 | 0 | 1 |
+| again_test_story_play_faith | PASS | 0 | 720 | 0 | 1 |
 | test_q6_lent_arms | PASS | 0 | 114 | 0 | 1 |
 | test_q6_morning_errand | PASS | 0 | 151 | 0 | 1 |
 | test_rumours_journey | PASS | 0 | 182 | 0 | 1 |
@@ -27,6 +28,12 @@ PASS SA3 planted: the middle of the Flagon is told from an open place
 STORY ANCHOR REACH: 3 checks, 1 failed
 WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**again_test_story_play_faith** (rc=0, 720 s)
+```
+  STEP 68 [d9 07:00 3342 MB] (-23,-16) sleep at the Flagon (E on the forecourt) (a week after the ending) => HUD said '[@interact] Rest at the tavern'; clock +1440 min; The crier of Belorgard: the council of the Empire of Osuric has passed 'Fund Town Watch' (3-1). The watch pays up to hal | goal 'Buy at the market, and read the notice board by the market cross.' | prompt '[@interact] Rest at the tavern'
+PASS P7 0 SCRIPT ERROR  [[]]
 ```
 
 **test_q6_lent_arms** (rc=0, 114 s)
