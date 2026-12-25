@@ -2395,6 +2395,18 @@
    "over": "leather_apron",
    "hat": "kerchief"
   },
+  "fisher": {
+   "plain": true,
+   "tint": {
+    "tunic": "navy|mossy|ash",
+    "hat": "straw"
+   },
+   "hem": 4.6,
+   "over": "",
+   "hat": "straw|",
+   "legs": "bare",
+   "feet": "bare"
+  },
   "shepherd": {
    "tint": {
     "tunic": "bark|ochre|mossy",

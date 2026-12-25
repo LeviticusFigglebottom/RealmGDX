@@ -104,7 +104,7 @@ const FIT := {
 	&"hammer": {},
 	&"hatchet": {},
 	&"poker": {thin = 0.6},
-	&"staff": {thin = 0.6},
+	&"staff": {thin = 0.6, grip_l = 0.15},
 }
 
 
