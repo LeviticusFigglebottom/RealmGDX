@@ -1,1 +1,10 @@
-# Result 1225_102226_worldgen_gt3 (taken by GT3, 10:36 UTC: test_every_script_loads test_country_settings test_wild_country_nests test_dungeon_roster test_place_ground test_place_room test_places_apart test_place_bodies_stand)
+# Result 1225_102226_worldgen_gt3 (part, 7 to come, 12:14 UTC, by GT3)
+- branch: claude/prod-worldgen-places @ 20e5aa621; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: test_country_settings, test_dungeon_roster, test_place_bodies_stand, test_place_ground, test_place_room, test_places_apart, test_wild_country_nests.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_every_script_loads | PASS | 151 | 3.0 | 2 |
