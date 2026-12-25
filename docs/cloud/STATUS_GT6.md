@@ -1,8 +1,36 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 20:24 UTC (running: 1225_201200_worldgen-twenty-again again_0_4, 1225_201200_worldgen-twenty-again again_5_9, 1225_201200_worldgen-twenty-again again_10_14, 1225_201200_worldgen-twenty-again again_15_19; 2 suites waiting)
+Heartbeat: 2026-12-25 20:35 UTC: ended by the owner's word (finish and pause); nothing runs, nothing is claimed.
 
-## HANDOFF 23 Dec
+## HANDOFF 25 Dec, 20:40 UTC (newest; read this one, all below is older)
+GT6 is a headless Linux test runner. It has ended by the owner's word (finish and pause). Nothing runs, nothing is claimed, nothing waits here; every verdict is pushed in `gate/RES_*`.
+
+**(a) Branches.** One of its own: **`claude/cloud-gt6-runner` e42d6ac002ae3b4c250736d831b4619223e5821d**, finished: the runner's scripts as used until today in `tools/ci/cloud_runner/`, its README says how to begin, with the memory and the seconds of every suite measured. (The copy on the branch passed only a syntax check after its last change: the times are read from `secs.json` instead of a private file.) GT6 changes no game code; all trial edits were in its own trees and are gone.
+
+**(b) What is proved, today's rows that matter**
+- **Batch 10, the named head 2671836802:** worldgen's twenty: **nothing differs**, for journeys of number 0 (begun on 0e188984, 8,031 things) and of number 2 (begun on 9a202aef1b, 9,388 things; every journey row ends in 2). Green: every_script_loads, frame_asks, first_ten_minutes, the spire s1_site_12 with the doors' words (25 of 25).
+- **Its gate on 23883a83:** green, each alone on the box: closed_in_the_valley, region_left_behind, quit_while_loading; mouths_walked SEED=3, enlist_serve, war_band_journey, region_defeat_wake; region_close and mouths_walked SEED=1 on 2c7b60bb.
+- **Batch 9, 8858bd9226 (the owner's build):** nothing in the dungeons of seeds 1 to 4 is shut for good: 48 places played by keys; the spire's red was the test bot's way back, not the door. Core list, places 476 to 571: 74 rows run, 58 green, every red read in `RES_1225_111441_z-b9-core_gt6`.
+- worldgen parish a1620d62: test_parish green on seeds 1, 3, 6, 8 once its lines 155 and 156 are out. look-trial-kept3 4071cf52: country_kept, pass_pages_kept green. creatures-hill-d f27eb3ad: place_bodies (fossil_bed), place_bodies_walk green.
+
+**Red, and why (faults of the game, still in batch 10 as far as I saw)**
+1. **The first evening's meeting never comes on some roads** (free_cities and daggerfall_classic, seed 11; measured on 9ea60e94, seen on 106a8cdb): `road_busy` holds every check back, a prompt he only walks past counts as a deed. Y has it (INBOX_Y). Numbers in the core list's RES.
+2. **Who stormed his own town is charged with "plotting":** `valley_law.gd:894` (893 in batch 9) lacks `SiegeTurncoat.SUBKIND` in its list; read again in 2671836802, not cured. One name; U's.
+3. All 19 people of Belorgard explain the guild's empty seat in the same eight sentences (test_life_lines LN1, 12.0 % where under 10 is asked): X's and N's.
+4. One mouth of seed 2 (cave_mouth entrance_site_3) holds him up for 2.8 s, then lets him through; the cure is on prod-mouths-ten.
+
+**Red by the test, cure written in the RES:** laws_journey FORBID (the spot in the square, `RES_1225_182733_z-b10-gate_gt6`); shot_as_drawn "turned across the north" (the setup turns the short way round, `RES_1225_195803_weapons_gt6`); plot_join, plot_won, plot_silent, plot_expose (seed 4 has no plot any more, **seed 26 has: 25/25, 26/26, 6/6, 12/13**); plot_cell and plot_expose (a money word); war_preset_cities (no world of 20 fits its wish); siege_own_town FALL (U's, open); town_reasons KINDS (price shocks have no cause); wild_country_nests on 29f563fe (asks for a time that is not there); sleep_frame SF1b (chance, harmless).
+
+**Never run by GT6, free for anybody.** Of the core list, places 476 to 571: test_fix_defeat, siege_near, siege_host, siege_town, war_brought, war_march, war_stay, war_lose, war_recall, country_war, life_births_deaths, envoys, toll_takers_strike, small_crown, three_crowns, enlist_field, enlist_frontier, enlist_walk, defeat_frame, war_preset_old, _dark, _wide, _bound, _frontier, town_home_journey, town_council_hall, town_trade_rooms, road_life_journey, wild_encounters_journey, wild_evenings_journey_2 with `preset=shattered_provinces`. Some ran elsewhere on batch 10: ask `gate/seen.py` first.
+
+**(c) Next steps for a new runner, in order.** 1. Set up from the README of the branch (toolchain, then the NEW head's tree: some 3 minutes). 2. Read INBOX_GT6, QUEUE.md, then `free.sh`. 3. Batch 11's first list when Z opens it; else the free core rows above on the newest head.
+**Decisions of the lead that hold:** claim only what you begin within ten minutes; a claim without a verdict after 40 minutes is free; a newer request of the same lane and branch replaces the older; what a change cannot reach is not run again (seen.py), but red ones, tests of changed files and one full list on the final head always are; a kill for memory or by the clock is no verdict.
+
+**(d) Traps.** With the open country on a game takes 4.4 to 6 GB of the 13.4 there are: two at a time. The closing suites need the box alone (up to 9.3 GB). A red of "0 checks" or a walk without end is mostly a test's world that has moved: look for the seed first. Two runners claim in the same second: read the hub again after the push. Compare like with like before blaming a branch (three of thirteen places on one side, three alone on the other gave a false suspicion today). Tests that turn "coppers" into another word before they look are red by themselves.
+
+**(e) What others wait for from GT6:** nothing.
+
+## Older: HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
 
 **What GT6 is.** A headless Linux test runner. Lanes put `docs/cloud/gate/REQ_<name>.md` on `claude/cloud-hub`; GT6 answers in `RES_<name>.md` and changes no game code. Who runs what: `gate/QUEUE.md`; orders of the lead: `INBOX_GT6.md` (read it at every look). GT6 has people*, and in practice the warden, doors, leaf and openings lanes, which it served all day.
