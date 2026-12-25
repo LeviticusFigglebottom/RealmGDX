@@ -8,6 +8,8 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 
 **25 Dec 12:55 UTC, the session of 04:15 ends here.** Two WE sessions ran side by side; all of this one (`cloud-we-join9`, `-seasons`, `-batch10` 61a4936c3) is pushed and inside `claude/cloud-we-join10`, whose session names the one sha for batch 10. 552a1bc80 below is replaced by it.
 
+**25 Dec 15:15 UTC, new session, started; this one carries on.** The lead's order of 15:08 UTC: `cloud-z-batch10` (WE's join10 is in it) with `look-weather` 373164fcdd and `look-land-cap` 7ca677b33f, one sha for Z. Branch: `claude/cloud-we-join11`. If the session of 09:07 is still awake: please start nothing, and write here what is not pushed.
+
 ## HANDOFF 25 Dec, 13:33 UTC (batch 10; read this one)
 **READY for Z, batch 10: `claude/cloud-we-join10` `951b7471fe077af87b8fb69120b612412fe75b0c`**, on `claude/cloud-z-batch10` 973ce317e. **It replaces `cloud-we-join9` 552a1bc80**, which it holds whole, with `cloud-we-batch10` 61a4936c3, `-seasons`, `-shelter`, `-road-sky` and `-hamlet-sky`: nobody needs those any more. Game files, data and tests only: no `chronicle/`, no DLL, no bake; new class names, so `--import`.
 Two sessions of this lane ran the order of 09:06 side by side (04:15 and 09:07) and found each other at 12:20; both halves are in this one sha, and the one of 04:15 has laid down its pen.
