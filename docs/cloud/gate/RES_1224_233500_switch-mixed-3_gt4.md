@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-3_gt4 (part, 01:32 UTC, 8 to come)
+# Result 1224_233500_switch-mixed-3_gt4 (part, 01:33 UTC, 8 to come)
 - branch: claude/cloud-t-switch; run on 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 33 pass, 7 not green; SCRIPT ERROR 3
 
@@ -8,6 +8,8 @@
 
 **test_ws9_census_valley: not the switch's, known before it:** the four counts are the same with REALM_REGION=0 (start view 66 of 35, worst heading 81 of 48, geometry 72 of 49, mesh surfaces 73 of 50).
 **test_ws9_census_hamlet:** one material too many (10 of 9), as on the playtest build of 23 December (core row 365); the same with REALM_REGION=0.
+
+**test_db_boss_bodies: no verdict on the bodies; the test's own rig is out of date, not the switch.** It lays a prepared level into `_pending` by hand (line 79: `{level, task, out, slain, steps, ctx, ready}`), and `ValleySiteDungeons.prefetch` line 299 now also asks `jobs[lv].plan` ("dropped when the place has another plan by then", cc177d311, joined with the puzzles in d5591a604). No such key: the error ends the mount, no boss stands, and the test waits for its watchdog (900 s). Cure: `plan = plan` in that dictionary (by the code, not tried). Its row with REALM_REGION=0 was left out, it would only show the same.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
