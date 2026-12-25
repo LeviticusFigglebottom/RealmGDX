@@ -1,5 +1,11 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-25 10:58 UTC. What each of the 88 kinds gives him: `claude/cloud-y-worth` (on land9 and batch 9), first ten kinds are being run by keys; not READY yet.** Table: `docs/cloud/y/WORTH.md`.
+- **Two columns were empty for all 88:** nobody in the next town spoke of anything he did, and the card a week later was the first day's. Both have words now, each kind its own (`data/surfacing/place_word.json`), the dens too; `test_place_word` 5/5.
+- **What draws him in:** on seeds 5, 2 and 11, 26 of 115 places showed nothing from any road. Every place to 850 m now has a trodden way from where one climbs least; `test_place_signs` 5/5.
+- **A fault that is in batch 9 and before, for the lead and Z:** once he has been in another town, `ValleyPlaces` takes that town for the one at the middle of the valley: its sites, its news and (from here on) the hearsay. Mended by `home_sid`; I bring it as a small branch of its own, `claude/cloud-y-home`, so that it need not wait for batch 10.
+- **Fronts:** `claude/cloud-y-fronts` 36b7f478c, after the first portion of kinds.
+
 **2026-12-25 09:50 UTC. READY, the fourth sha: `claude/cloud-y-land9` `31dab73f2a0bd6cdd6f4d0e5472362318e6845c5`**, on batch 9 (its head e6a20152c is joined). No C++, no libraries. No place of any country moves by it.
 - **In it:** the lead's two lists (the ground's own colour, earth in every slope, no lawns, ways and signs from the road, shores), the wolves by day, threads for each kind of world, nothing found from inside a town's streets, houses one can enter, getting down from the saddle at a place, a missing material fails a test.
 - **On this very sha:** scripts load, place_signs 5/5, the hermit by keys (seed 5) whole. **On f7a5db4b7, before it took batch 9's head in:** 3,338 scripts load, place_signs 5/5, contract of my own twelve kinds green, `test_place_materials` 5/5 (its code; run just before the commit), theme lint (one finding, batch 9's own, mended there since).
