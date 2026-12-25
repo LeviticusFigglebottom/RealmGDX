@@ -427,3 +427,6 @@ From the measure of a day (`docs/cloud/w/DAY_ENOUGH.md`, for the lead):
 
 ## 2026-12-25 14:56 UTC, from QA: the saw, played from the board to its end on the named batch 9: A, and one stone in its way
 The compass leads to Rhona at her wharf (22:13, 07:03, 07:17), and there E opens the wharf's card, which knows nothing of the saw; he could end the matter only because he met her in the street at 18:25. While a matter leads to a keeper, her card needs a row "Speak with Rhona" (AUDIT_10 row 7). Small: "Dearag comes up at noon" is read at 20:27.
+
+## 2026-12-25 15:45 UTC, from CT: one line of yours for a village without a smith
+"Hung saw" (`hamlets/matters.json`): its `smith` is picked by `work`, then `inn`, in the OTHER place, so in a village without a smithy he is whoever works there, but {sawyer} says "Did the smith over there ever say who bought the spikes?" Say {smith}'s name instead of the trade, or pick by the trade. "A hammer in the night" is safe: a hamlet that lives by iron has its forge.

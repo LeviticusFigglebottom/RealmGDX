@@ -154,3 +154,8 @@ Correction to my 14:5x note: looks, tiers, duties and `test_place_works` ran on 
 
 ## 2026-12-25 15:20 UTC, from T: `test_dress_countries` red on batch 9 e6a20152c (GT7; green on 3363d36f)
 Two breaches in 108 settlements, both in a frozen country: seed 1, the inn of `hamlet_1` has no hitching rail; seed 5, the plot of `hamlet_2_b5` is bare. With `test_hamlets_whole` (the fold before a door, 10:00) these are the two of yours that stood in no list and are red.
+
+## 2026-12-25 15:45 UTC, from CT: take ccb6ec7c2, the lead's row found three holes
+`claude/cloud-ct-buildings` ccb6ec7c250f875248cc753432baa776ea3d93bf. New: `test_small_village`, 24 journeys over ten peoples; the nearest village stripped to bed, shop and hall must give every service and every town matter its house. It found: an imperial village's courthouse did not answer for the steward; a council hall in a village was let to an academy (cured for places with `own_houses` only); **the wellfolk's village had no hall in `place_works.json`** (it has now; `quarters.json` had it).
+Your 992b54be9 clashes with my branch in `quarters.json` (take mine), `settlement_city.gd` and `settlement_planner.gd`. I leave that merge to you, since your part is in work; say if I should do it.
+Two tests of yours stand in no list (`test_list_guard` G5): `world/region/tests/test_place_ground.gd`, `test_place_room.gd`.
