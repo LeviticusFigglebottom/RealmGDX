@@ -1,7 +1,7 @@
 extends "res://mounts/tests/test_getting_on.gd"
 ## Getting off the horse in the real valley, with the interact key:
 ##   FEET    off either way he got on: one foot stands in the iron until the other is on the floor, and his hips do not jump
-##   STILL   a step asked for on the way: he stays by her until both feet are down, and then he walks
+##   STILL   a step and a look aside asked for on the way: he stays by her as he is until both feet are down, and then he walks
 ##   ELSE    both her sides walled up: he comes down before or behind her, by the plain clip, and stands free
 ##   CLOTH   the bodies a cloak lies on are under him as he sits, and go with her
 ##   PLANT   a foot that is not in the iron is seen
@@ -54,16 +54,19 @@ func _run() -> void:
 		await _sits()
 		if what == "he stands still":
 			var seat := hb.seat_world()
-			var under := INF
+			var under := INF                     # (her back is a saddle's thickness, 2.6 voxels, under where he sits)
 			var most := 0.0
 			for c: Dictionary in hb.cloth_bodies():
 				var q := Geometry3D.get_closest_point_to_segment(seat, c.a as Vector3, c.b as Vector3)
 				under = minf(under, q.distance_to(seat) - float(c.r))
 				most = maxf(most, maxf((c.a as Vector3).distance_to(hb.global_position), (c.b as Vector3).distance_to(hb.global_position)))
-			_ok("CLOTH", "three bodies lie under him and behind him", hb.cloth_bodies().size() == 3 and under < 0.12 and under > -0.35 and most < 1.9, "%d, %.2f m from his seat, %.2f m from her feet at most" % [hb.cloth_bodies().size(), under, most])
-		else:
-			Input.action_press(&"move_back")
+			_ok("CLOTH", "three bodies lie under him and behind him", hb.cloth_bodies().size() == 3 and under < 0.18 and under > -0.35 and most < 1.9, "%d, %.2f m from his seat, %.2f m from her feet at most" % [hb.cloth_bodies().size(), under, most])
 		vm.dismount(slot)
+		if what != "he stands still":
+			lv.player_ctrl.cam_yaw = -PI * 0.5           # away from her: she has her head to +z, he is at +x
+			Input.action_press(&"move_forward")
+		var looked := a.rotation.y
+		var turned := 0.0
 		var by_iron := a.anim.getting_down != null
 		var near := "l" if by_iron and a.anim.getting_down.near > 0.0 else "r"
 		var far := "_r" if near == "l" else "_l"
@@ -76,17 +79,18 @@ func _run() -> void:
 			await _ticks(1)
 			if a.anim.down_u() > GettingOn.LANDED:
 				went = maxf(went, a.global_position.distance_to(stood))
+				turned = maxf(turned, absf(angle_difference(looked, a.rotation.y)))
 			if lands < 0 and _foot_up(far) < 0.03:
 				lands = i
 			if leaves < 0 and absf(_off_iron(near) - held) > 0.09:
 				leaves = i
-		Input.action_release(&"move_back")
+		Input.action_release(&"move_forward")
 		_ok("FEET", "%s: the far foot is on the floor before the near one leaves the iron" % what, by_iron and lands > 10 and leaves > lands and _free_again(), "the far one lands at tick %d, the near one leaves at %d" % [lands, leaves])
 		if what == "he stands still":
 			_ok("FEET", "his hips do not jump", _most < 0.09, "longest step %.3f m" % _most)
 			_ok("PLANT", "a foot beside the iron is seen", absf(_off_iron(near) - held) > 0.09, "%.2f m" % absf(_off_iron(near) - held))
 		else:
-			_ok("STILL", "he stays by her until both feet are down, and then he walks", went < 0.03 and a.global_position.distance_to(stood) > 0.3, "%.3f m before, %.2f m after" % [went, a.global_position.distance_to(stood)])
+			_ok("STILL", "he stays by her until both feet are down, and then he walks", went < 0.03 and turned < 0.02 and a.global_position.distance_to(stood) > 0.3, "%.3f m and %.3f rad before, %.2f m after" % [went, turned, a.global_position.distance_to(stood)])
 	await _sits()
 	var walls: Array[StaticBody3D] = [_wall(1.35), _wall(-1.35)]
 	await _ticks(3)

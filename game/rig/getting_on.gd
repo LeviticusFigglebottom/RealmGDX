@@ -21,6 +21,7 @@ var turn := 0.0                   # rad: how he looked then
 var floor_from := 0.0             # an ankle on the floor there, and beside her
 var floor_by := 0.0
 var seat_at := Vector3.ZERO       # getting off: from this frame's root to the body's
+var bearing := 0.0                # getting off: the way he looks (world) until both feet are down
 var back := false                 # he thinks better of it: down the way he came, faster
 var iron := Vector3.INF           # his ankle over the iron as it hangs
 

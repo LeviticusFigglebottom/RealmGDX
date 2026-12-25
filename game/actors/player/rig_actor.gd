@@ -657,6 +657,7 @@ func _move(dt: float) -> void:
 	if anim != null and anim.getting_down != null:      # one foot is in the iron yet
 		if anim.down_u() > GettingOn.LANDED:
 			move_dir = Vector3.ZERO
+			face_yaw = anim.getting_down.bearing      # (nor does he turn under it, wherever he looks)
 			want_jump = false
 		elif move_dir.length_squared() > 0.01:
 			anim.down_walks = true
@@ -2051,6 +2052,8 @@ func begin_mount_clip(kind: StringName, hips_world: Vector3, looked := NAN, off:
 		_beside_her(anim.getting_on, hips.get_parent() as Node3D, carrier as HorseBody)
 	elif kind == &"dismount" and off != null and anim.begin_down() != null:
 		_beside_her(anim.getting_down, hips.get_parent() as Node3D, off)
+		anim.getting_down.bearing = rotation.y
+		turn_velocity = 0.0
 	# The body is at its new place already: its pose with it, or one frame shows the old pose there (lane prod-motion).
 	_animate(0.0)
 	rig._tick_posed = -1

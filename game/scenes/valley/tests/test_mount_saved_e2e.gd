@@ -61,8 +61,14 @@ func _run() -> void:
 		_ok("SAVE", "%s: he is in the saddle or beside her, whole" % what, hb != null and whole and not a.anim.mount_active() and a.global_position.distance_to(hb.global_position) < 4.0 and (what == "up" or not rides),
 			"rides %s, %.2f m from her" % [rides, a.global_position.distance_to(hb.global_position)])
 		var was := a.global_position
-		Input.action_press(&"move_forward")
-		await _seconds(1.5)
-		_release_keys()
-		_ok("SAVE", "%s: and goes where he wants" % what, was.distance_to(a.global_position) > 0.5, "%.2f m" % was.distance_to(a.global_position))
+		var ways: Array[float] = []               # (she stands by her stall: one way is a wall)
+		for turn: float in [0.0, PI, PI * 0.5]:
+			lv.player_ctrl.cam_yaw += turn
+			was = a.global_position
+			Input.action_press(&"move_forward")
+			await _seconds(2.0)
+			_release_keys()
+			await _seconds(0.5)
+			ways.append(snappedf(was.distance_to(a.global_position), 0.01))
+		_ok("SAVE", "%s: and goes where he wants" % what, ways.max() > 0.5, "rides %s, %s m; held %s, input %s" % [vm.is_mounted(slot), ways, a.held_still, lv.player_ctrl.input_enabled])
 	await _finish(base_orphans)
