@@ -125,6 +125,7 @@ var _job := {}                      # the step in flight: {task, sites, results,
 var _lod := {}                      # site id -> ticks since its last step (sites with no player in focus)
 var _fluid_pending := {}            # site id -> {chunk: true} fluid chunks still to mesh (worker-owned during a job)
 var _time := 0.0
+var will_waits := false             # he is held under the loading card: Will's clock stands (SpellField.tick)
 var _will_t := 0.0                  # Will's clock (advanced by tick, or by step_once when a test steps directly)
 var _in_tick := false
 var _frame_us := 0
@@ -949,6 +950,8 @@ func _validate_free(spell_id: String) -> String:
 
 ## Will comes back 3 s after the last cast at 1.5 % of the pool per second (MagicSystem's rule), wherever the caster is.
 func _regen_will(dt: float) -> void:
+	if will_waits:
+		return
 	_will_t += dt
 	var b := sk_book()
 	for id: int in will:
@@ -978,7 +981,6 @@ func _notification(what: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	waits = get_parent() is LivingValley and ValleyMagicLife.waits(get_parent())
 	tick(delta)
 
 
@@ -1014,17 +1016,12 @@ func update_views(eye: Vector3, delta: float) -> void:
 		main_ms = main_ms.slice(main_ms.size() - step_keep * 2)
 
 
-## True while the hero waits for his ground behind the loading card (ValleyMagicLife.waits): no Will comes back, no hush runs out.
-var waits := false
-
-
 ## Advances the matter at a fixed 30 Hz (sync: at most MAX_STEPS_PER_FRAME steps per call, the rest is dropped;
 ## async: at most one step in flight, at the ladder's step rate).
 func tick(delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	_time += delta
-	if not waits:
-		_regen_will(delta)
+	_regen_will(delta)
 	_in_tick = true
 	if not _pending.is_empty():
 		_poll_pending()

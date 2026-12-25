@@ -1158,8 +1158,21 @@ func _below() -> bool:
 	return lv() != null and bool(lv().get(&"_in_dungeon"))
 
 
+## The player is held under the loading card (a load, an arrival: the ground before him is still to come): no burn, mantle, hush, rune
+## or ice runs down while he can do nothing about it, and no Will comes back.
+func _under_card() -> bool:
+	var w: Variant = lv().get(&"world") if lv() != null else null
+	var a := _actor(_local())
+	return is_instance_valid(w) and w is Object and (w as Object).has_method(&"is_held") and a != null and bool((w as Object).call(&"is_held", a))
+
+
 func tick(dt: float) -> void:
 	_journey()
+	var waits := _under_card()
+	if _caster() != null:
+		_caster().will_waits = waits
+	if waits:                                  # what a load brought back is on them; its time begins when his does
+		return
 	var br := bridge()
 	if br != null and _was_below and not _below():
 		br.drop_under()

@@ -261,8 +261,8 @@ func _raise_wall() -> void:
 	_wall.global_position = at + Vector3(0.0, 0.7, 0.0)
 
 
-## In a bout the town offers him nothing (ValleyKeyGate), and nobody sleeps. Ser Aldric comes after a man who walks off, so it
-## lasts its three minutes out.
+## In a bout the town offers him nothing (ValleyKeyGate), and nobody sleeps. He walks off, and it is over (it lasted its three minutes
+## out until 25 December: Ser Aldric came after him, and the way was measured from him).
 func _bout_over() -> void:
 	if not bool(_aldric()["spar_active"]):
 		return

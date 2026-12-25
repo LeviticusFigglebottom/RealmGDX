@@ -2285,10 +2285,11 @@ func back_is_taken() -> bool:
 ## Play review 7 (lane N fights): a card, the talk panel, a road encounter's or a wild site's card, or the start
 ## choice is open. While it is, nobody strikes the player: hostile brains hold (no new blow, no noticing him) and a
 ## blow already in the air passes through (ValleyCombatEncounters row "held"; a lair's beasts take him as untouchable).
+## So too under the loading card (a load, an arrival), until his ground is live: a caster began his spell at him meanwhile.
 func card_hold() -> bool:
-	return (hud_orchestrator != null and (hud_orchestrator.is_interaction_card_open() or hud_orchestrator.is_dialogue_open())) \
-		or is_road_encounter_open() or is_wilderness_site_open() or ValleyOrientation.is_asking(self) or ValleyAnvil.is_on(self) \
-		or ValleyMagicLife.waits(self)            # behind the loading card till his ground is live (a load in the open country)
+	return (world != null and is_instance_valid(world) and player_actor != null and world.is_held(player_actor)) \
+		or (hud_orchestrator != null and (hud_orchestrator.is_interaction_card_open() or hud_orchestrator.is_dialogue_open())) \
+		or is_road_encounter_open() or is_wilderness_site_open() or ValleyOrientation.is_asking(self) or ValleyAnvil.is_on(self)
 
 
 ## Items lane: a body, a chest or a keeper's boards are open.
@@ -5465,7 +5466,7 @@ func _tick_live_combat(dt: float) -> void:
 	var ranged := active_arch == "recurve_bow" or active_arch == "spell_staff"
 	var drawing := false
 	# A crossbow is wound between shots (weapons.json `reload`): the trigger does nothing until it is, and says so once.
-	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" else 0.0
+	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" and GearHolds.model(_equipped_world_weapon) == "crossbow" else 0.0
 	if player_actor.anim != null:
 		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if _reload_t > 0.0 and _reload_s > 0.0 else 0.0
 	if _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
