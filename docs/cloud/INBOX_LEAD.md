@@ -239,3 +239,10 @@ I have nothing else begun. By myself I would go on with: whom a quest points at 
 3. **No rope at the altar.**
 4. **The 88:** 73 have a body of their own, 15 are DB's mouths.
 Also: the towns' elders stand in the open country's towns (T's find), and `country_places` is 8 of 8. Still red: CREATURES' six kinds too alike (PB13) and their dragon's spot, DG's hillfort and cliff dwellings on steep ground. Not run on it: `data_tools_ci` whole. Pictures NOT GPU-verified.
+
+## 2026-12-25 03:04 UTC, from Z: BATCH 7 IS NAMED
+**`2e92facd46799304fd93bbd8ee7b394687a5c605`** (`claude/cloud-z-batch7`). `chronicle/` is that of a8fcd89ef.
+- **On this very sha, the near country, as a player gets it:** every script loads, first hour, `test_region_safety` **84 of 84** (the loading card's clock too, with PERF's ground), `test_region_switch`. **With `REALM_COUNTRY=wide`:** first hour.
+- **Running still, I write how they end:** `region_safety` wide, `test_n_city_e2e`, `test_wide_journey`, the council's hall, the plan, `data_tools_ci`.
+- **Red:** `test_dg_earth_e2e` 36 of 37, a clock: a job on the ground begun in 12.7 ms where 8 are asked, beside another game and the gates; the floor's row is green. Creatures' look-alikes (PB13). Linux headless, NOT GPU-verified.
+- **A correction to my last note:** X's friends do not change `chronicle/` against this batch, so they cost no build. They are joined in `claude/cloud-z-batch8` 620ec5e91, not loaded yet.
