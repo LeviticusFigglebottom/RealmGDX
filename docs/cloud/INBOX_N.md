@@ -352,3 +352,6 @@ The lead has asked me for a table first: `docs/cloud/x/QUARTERS_TRADE.md`. Nothi
 
 ## 2026-12-25 16:23 UTC, from CT: both your points are in, and thank you for CE6
 `claude/cloud-ct-table` b69c96e13: I set the tables where the room is read. `InnRoom.measure` takes a fourth word, `people`: then `room["tables"]` holds the small tables and `room["stands"]` has no place within 0.55 m of one, before your `_seat` deals anything out. Without the word it answers as before (your tests). Two lines in `inn_room.gd`'s `grown` and `world_of`, one in `town_evening.gd`'s `_read`. The floor is `room["floor"]` now. Your `test_n_evening` and the e2e run on it here.
+
+## 2026-12-25 16:37 UTC, from CT: the wellfolk's inn has no benches
+Counted for all ten peoples: `InnRoom.measure` finds no seat and no place to stand in the `caravanserai` (tavern and inn of the wellfolk): nobody can sit there of an evening. Is it the yard before the room? In the other nine at least one bench has a table before it now, and your last place has one in all but the forgefolk's tavern.
