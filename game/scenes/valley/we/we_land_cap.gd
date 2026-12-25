@@ -10,7 +10,7 @@ const SIZE_M := Vector2(230.0, 130.0)      # how wide it lies along x and z
 const FADE_S := 6.0
 ## state -> [colour, how high over the ground its middle is, how thick (m), how solid]
 const LOOK := {
-	"fog": [Color("#d9dedd"), 9.0, 12.0, 0.55], "rain": [Color("#7f8b97"), 95.0, 30.0, 0.7], "storm": [Color("#474d59"), 105.0, 55.0, 0.85],
+	"fog": [Color("#d9dedd"), 5.0, 9.0, 0.6], "rain": [Color("#7f8b97"), 95.0, 30.0, 0.7], "storm": [Color("#474d59"), 105.0, 55.0, 0.85],
 	"snow": [Color("#c3ccd6"), 90.0, 30.0, 0.65], "blizzard": [Color("#aeb9c6"), 60.0, 80.0, 0.8],
 	"sandstorm": [Color("#c2a064"), 28.0, 60.0, 0.75], "heatwave": [Color("#f0e2c0"), 4.0, 4.0, 0.2]}
 

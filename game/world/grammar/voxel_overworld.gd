@@ -2640,6 +2640,8 @@ func _build_water() -> void:
 	var wm := water_material(field.water_level)
 	if home_look() != null:
 		wm = home_look().water_material(wm)
+	wm.set_shader_parameter(&"home_woods", true)
+	wm.set_shader_parameter(&"stony", Vector3(ValleyLandscapeBuilder.WATERFALL_CENTER.x + 2.0, -160.0, 26.0))      # the plunge pool
 	var mi := MeshInstance3D.new()
 	mi.name = "VoxelWater"
 	mi.mesh = batch.commit(wm, wm)
@@ -2860,7 +2862,7 @@ static func water_material(level: float) -> ShaderMaterial:
 	wm.set_shader_parameter(&"pool_y", level)
 	wm.set_shader_parameter(&"fall_top_y", UPPER_WATER_Y)
 	M.ensure_tables()
-	for sh: Array in [[&"shore_sand", F.Mat.SAND], [&"shore_stone", F.Mat.GRAVEL], [&"shore_mud", F.Mat.SILT], [&"shore_turf", F.Mat.MEADOW]]:
+	for sh: Array in [[&"shore_sand", F.Mat.SAND], [&"shore_stone", F.Mat.GRAVEL], [&"shore_mud", F.Mat.SILT], [&"shore_turf", F.Mat.MEADOW], [&"shore_wood", F.Mat.FOREST]]:
 		wm.set_shader_parameter(sh[0], M._top[int(sh[1]) * 4 + 1].linear_to_srgb())
 	return wm
 
