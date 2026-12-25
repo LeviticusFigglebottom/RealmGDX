@@ -80,6 +80,12 @@ func _valley() -> Node:
 	return director.valley if director != null and is_instance_valid(director) and director.valley != null and is_instance_valid(director.valley) else null
 
 
+## The slot this screen plays; 0 for a host that has no such field (a bare probe).
+static func _slot(v: Object) -> int:
+	var n: Variant = v.get(&"local_slot") if is_instance_valid(v) else null
+	return int(n) if n is int else 0
+
+
 func _minute() -> float:
 	return director.clock.minute_f() if director != null and director.clock != null else 720.0
 
@@ -123,7 +129,7 @@ func read(first := false) -> void:
 	_lit = WeHandLight.burning(v) or ValleyStealth.stands_lit(v)      # cloud X: a fire or a lantern beside him shows him as well
 	_eyes = WeatherActs.sight(v, m, WeatherActs.PERSON, _lit)
 	_eyes_lit = WeatherActs.sight(v)
-	_scent = WeatherActs.beast_finds(v, m, _lit) * ValleyPlaces.felt(v as Node, int(v.get(&"local_slot")), "calm")      # cloud Y: a blessing of the wild
+	_scent = WeatherActs.beast_finds(v, m, _lit) * ValleyPlaces.felt(v as Node, _slot(v), "calm")      # cloud Y: a blessing of the wild
 	_why = WeatherActs.sight_why(v, -1.0 if _lit else m)
 	_why_lit = WeatherActs.sight_why(v)
 	weather = WeatherActs.state(v)
@@ -294,7 +300,7 @@ func answer(npc: int, old := false) -> String:
 		return ""
 	# What he has heard from somebody else today is not said again while there is another way to say it.
 	var lm := LineMemory.of(v.get(&"session")) if v != null else null
-	var t := String(lm.pick(int(v.get(&"local_slot")), "weather", pool, {"speaker": npc}).get("text", "")) if lm != null else ""
+	var t := String(lm.pick(_slot(v), "weather", pool, {"speaker": npc}).get("text", "")) if lm != null else ""
 	if t == "":
 		t = String(pool[posmod(pick, pool.size())])
 	if not c.is_empty():
