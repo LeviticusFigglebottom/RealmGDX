@@ -1,10 +1,15 @@
-# Result 1225_205117_final-a-gt3_gt3 (final, 22:01 UTC, by GT3)
+# Result 1225_205117_final-a-gt3_gt3 (final, 22:02 UTC, by GT3)
 - branch: claude/cloud-z-final @ 86ae59887; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-test_place_worth: the "SCRIPT ERROR 1" is only the wording of its row WO7, 0 real ones. test_country_settings, test_quit_while_loading and test_closed_in_the_valley are GT8's.
-test_closed_in_the_valley: GT8 has one red row (CV3, the plant) and runs the base 2671836802; GT3 repeats it here on 86ae5988 with little beside it.
+**country_kept, every_script_loads, place_worth, wide_bodies green. data_tools 109 of 112: one real cause, a line of a list, nothing of the game. closed_in_the_valley: all nine rows of the game green, only the planted row is red.**
 
-data_tools: gate "audio_audit tests" is red in the full run only because this fresh box had no scipy (ModuleNotFoundError at import). With scipy installed the same gate on the same tree: 25 passed. Not the game's.
+**data_tools**
+- `test_list_guard` and its tests (2 gates) are RED and the joins did it: plain 2671836802 has 0 findings, 86ae5988 has one, "G5 tests/ui/test_pages_new_day.gd stands in no list". Cause: `tools/ci/run_godot_headless_ci.ps1:1179`, the row named test_pages_new_day starts `test_pages_ahead.gd` (from f695b909af, claude/prod-perf-pagesday). Cure, tried in a scratch copy: name `res://tests/ui/test_pages_new_day.gd` there; then 0 findings and 7 of 7. Not pushed: I hold no code. Until then whoever runs that row by its name runs the wrong test; GT9 ran the right file by hand and it is green on 4efd5919 (part g).
+- `audio_audit tests` is red in the full run only because this fresh box had no scipy (ModuleNotFoundError). With scipy, same tree, by itself: 25 passed. The one row of ui_art that was left out for the same reason passes too.
+
+**test_closed_in_the_valley**, the repeat of GT8's red: CV1 and CV2 (closed after 1, 3 and 8 s: ends with 0, nothing left at work) are green here again. CV3, the planted fault, is red, and for another reason than a fast miss: the planted game printed no end and stood still for over 13 minutes, its main thread and its four workers all waiting (no CPU used). **I stopped that child by hand**, so its row and the 1311 s of the suite are not the test's own; its log so far says nothing of the pool. Only the plant leaves the sheets at work; the game's own way of closing does not.
+
+test_place_worth: the "SCRIPT ERROR" its log holds is only the wording of its row WO7. test_country_settings, test_quit_while_loading and the first run of test_closed_in_the_valley are GT8's.
 
 4 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_country_kept, test_place_worth
 
