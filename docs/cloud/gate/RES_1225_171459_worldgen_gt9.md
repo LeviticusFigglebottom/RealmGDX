@@ -7,6 +7,8 @@
 **test_settlement_doors, seed 1, is 52 of 53 on 455075e3 as well.** The door's name is not in the suite's print: in `_seed` the last `else:` hangs on `if kind == "inn"`, not on the open-way ray, so every house writes "the doorway is shut" (false: 53 of 53 are open), and those lines fill the six that are printed. A copy that prints only the blocked ways is running here; the name follows.
 test_settlement_audit and test_settlement_city not begun here, free again (19:05 UTC): batch 10's gate comes first.
 
+**The door is named (455075e3, seed 1): settlement_hamlet_2_b1.** Its way is blocked at (-542.14, 25.35, -298.22), 0.4 m out of 3.3, by a **bench** (prop at (-543.125, -298.5)); door (-542.19, 25.19, -296.66), outside step (-542.19, 24.75, -297.87); straight out 2.5 m and then to the street is blocked too. The probe was a local copy of the suite that prints only the blocked ways; nothing was pushed to your branch.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 455075e3 | pass | 118 | 3.2 | 0 |
