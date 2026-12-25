@@ -231,7 +231,7 @@ static func _prepare(e: Dictionary) -> Dictionary:
 		out[key] = _tally(e.get(key, {}))
 	var fields: Array = []
 	for g: Dictionary in e.get("gather", []):
-		fields.append([_tally(g["of"]), float(g["scale"]), float(g["cut"]), float(g["p"]), bool(g.get("tree", false))])
+		fields.append([_tally(g["of"]), float(g["scale"]), float(g["cut"]), float(g["p"]), bool(g.get("tree", false)), float(g.get("band", 0.0))])      # `band`: along the line where the noise is `cut`, that far to both sides
 	out["gather"] = fields
 	var yd: Dictionary = e.get("yard", {})
 	out["yard"] = [_tally(yd["trees"]), _tally(yd["under"])] if not yd.is_empty() else []
@@ -509,7 +509,9 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 	for k in gathers.size():
 		var fd: Array = gathers[k]
 		var at := float(fd[1])
-		var thick_here := (ValleyLandscapeBuilder._vnoise(x * at + 11.0 + float(k) * 5.0, z * at - 3.0, s + 251 + bi * 13 + k) - float(fd[2])) / 0.08
+		var over := ValleyLandscapeBuilder._vnoise(x * at + 11.0 + float(k) * 5.0, z * at - 3.0, s + 251 + bi * 13 + k) - float(fd[2])
+		var band := float(fd[5])
+		var thick_here := over / 0.08 if band <= 0.0 else 2.0 - 2.0 * absf(over) / band
 		if thick_here > 0.0 and _h2(gi, gj, s + 541 + k) < float(fd[3]) * minf(thick_here, 1.0) * flora_k:
 			return [_draw(fd[0], _h2(gi, gj, s + 547 + k)), bool(fd[4])]
 	var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + rw * 0.05) * float(e.get("under_mul", 1.0)) + float(e.get("under_add", 0.0))

@@ -66,7 +66,7 @@ func build(form: String) -> void:
 		"paddles": _paddles()
 		"rosette": _rosette()
 		"whips": _whips()
-		"shards": _shards()
+		"shards", "ice": _shards()
 		"cap": _toadstool()
 		"graves": _graves()
 		"deadfall": _log()

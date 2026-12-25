@@ -11,7 +11,7 @@ extends "res://world/nature/fine_mesh.gd"
 const Small := preload("res://world/nature/plant_meshes.gd")
 const FINE := ["round", "birch", "spire", "windbent", "snag", "twisted", "weeping", "bearded", "knees", "stilts", "flat_crown", "palm", "tree_fern", "buttress", "cap",  # theme-lint: ok (a tree's crown)
 	"mound", "clump", "tangle", "bigleaf", "rounded", "tor", "shards", "oak", "pine", "thicket", "rocks", "deadfall",
-	"column", "paddles", "rosette", "whips", "ferns"]
+	"column", "paddles", "rosette", "whips", "ferns", "ice"]
 ## How each kind of broadleaf holds itself. `wide` the crown's half width against the tree's height, `stem` how much of the height the
 ## bole keeps to itself, `up` how steeply its limbs rise, `lean` and `kink` of the bole; `rings`: storeys of leaf from the
 ## lowest up, each [height, how far out (of the half width), masses, their size (of the half width), how tall for their width].
@@ -472,6 +472,7 @@ func grow(form: String) -> void:
 		"bigleaf": _bigleaf()
 		"rounded", "tor", "rocks": _stones()
 		"shards": _shards()
+		"ice": _ice()
 		"deadfall": _deadfall()
 		"column": _column()
 		"paddles": _paddles()
@@ -1753,6 +1754,64 @@ func _shards() -> void:
 			tri(lo + e1 * rad * 0.8, hi + e1 * rad, lo + e2 * rad * 0.8, nm, c0, c1, c0, Vector3.ZERO, STONE, Vector2.ZERO)
 			tri(lo + e2 * rad * 0.8, hi + e1 * rad, hi + e2 * rad, nm, c0, c1, c1, Vector3.ZERO, STONE, Vector2.ZERO)
 			tri(hi + e1 * rad, foot + d * hh, hi + e2 * rad, (nm + d * 0.9).normalized(), c1, col(role, r(), 1.4), c1, Vector3.ZERO, STONE, Vector2.ZERO)
+
+
+## Old ice: a glacier's tower of leaning blocks, or (`row`) a pressure ridge, slabs pushed up against each other along a line. Blue in
+## the cuts and at the foot, pale above, snow on what looks up. Every block is a body of its own.
+func _ice() -> void:
+	stream(200)
+	var count := int(num("blades", 4.0))
+	var tall := num("height", 40.0) / 16.0
+	var thick := num("thick", 12.0) / 16.0
+	var row := num("row", 0.0) / 16.0
+	if has("cap"):                                         # the drift they stand in: trodden on
+		mass(Vector3.ZERO, Vector3(maxf(row * 0.5, thick * 1.7), 0.10, maxf(thick * 1.6, 0.9)), "cap", 0.25, 1.0, 0.0, 0.9, STONE, -0.3)
+	for i in count:
+		if row > 0.0:
+			var t := (float(i) + 0.5) / float(count) - 0.5
+			var over := -1.0 if posmod(i, 2) == 0 else 1.0
+			_ice_block(Vector3(t * row + rr(-0.12, 0.12), 0, over * rr(0.05, 0.22)), rr(-0.35, 0.35), row / float(count) * rr(0.55, 0.85), thick * rr(0.35, 0.6),
+					tall * rr(0.6, 1.0) * (1.0 - absf(t) * 0.9), Vector3(rr(-0.25, 0.25), 1.0, -over * rr(0.35, 0.85)).normalized())
+		else:
+			var a := TAU * 0.382 * float(i) + rr(-0.3, 0.3)
+			var out := Vector3(cos(a), 0, sin(a))
+			_ice_block(out * (0.0 if i == 0 else thick * rr(0.8, 1.15)), r() * TAU, thick * rr(0.36, 0.56), thick * rr(0.30, 0.50),
+					tall * (1.0 if i == 0 else rr(0.28, 0.72)), (Vector3.UP + out * (rr(0.03, 0.10) if i == 0 else rr(0.08, 0.30))).normalized())
+
+
+func _ice_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: float, lean: Vector3) -> void:
+	var ax := Vector3(cos(yaw), 0, sin(yaw))
+	var az := Vector3(-ax.z, 0, ax.x)
+	var rings: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array(), PackedVector3Array()]
+	var at := [-0.35, h * rr(0.35, 0.6), h]
+	for q in 4:
+		var c0 := ax * (half_x if q == 1 or q == 2 else -half_x) + az * (half_z if q >= 2 else -half_z)
+		for k in 3:
+			var grow := 1.0 if k == 0 else (rr(0.92, 1.10) if k == 1 else rr(0.62, 0.95))
+			rings[k].append(foot + c0 * grow + lean * (float(at[k]) + (h * rr(-0.10, 0.06) if k == 2 else 0.0)))
+	var hh := r()
+	var shades := [col("blade", hh, 0.55), col("blade", hh, 0.92), col("blade", r(), 1.22)]
+	for q in 4:
+		var q2 := posmod(q + 1, 4)
+		for k in 2:
+			var a := rings[k][q]
+			var b := rings[k][q2]
+			var e := rings[k + 1][q]
+			var f := rings[k + 1][q2]
+			var nm := (b - a).cross(e - a) + (f - e).cross(f - b)
+			var from_axis := (a + b + e + f) * 0.25 - (foot + lean * ((float(at[k]) + float(at[k + 1])) * 0.5))
+			nm = nm.normalized() if nm.dot(from_axis) > 0.0 else -nm.normalized()
+			var snowed := has("cap") and nm.y > 0.55
+			var lo: Color = col("cap", hh, 0.9) if snowed else shades[k]
+			var hi: Color = col("cap", hh, 1.0) if snowed else shades[k + 1]
+			tri(a, e, b, nm, lo, hi, lo, Vector3.ZERO, STONE, Vector2.ZERO)
+			tri(b, e, f, nm, lo, hi, hi, Vector3.ZERO, STONE, Vector2.ZERO)
+	var top := rings[2]
+	for half: Array in [[0, 1, 2], [0, 2, 3]]:
+		var up := (top[half[1]] - top[half[0]]).cross(top[half[2]] - top[half[0]]).normalized()
+		up = up if up.y > 0.0 else -up
+		var white := col("cap" if has("cap") and up.y > 0.5 else "blade", r(), 1.0)
+		tri(top[half[0]], top[half[1]], top[half[2]], up, white, white, white, Vector3.ZERO, STONE, Vector2.ZERO)
 
 
 ## A fallen trunk, mossed over, its root plate torn up at one end, with ferns and shelf mushrooms.
