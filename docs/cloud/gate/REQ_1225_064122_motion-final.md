@@ -1,0 +1,5 @@
+# Request 1225_064122_motion-final
+- lane: motion-final
+- branch: claude/prod-motion-ride
+- commit: 7707490c5404264a79f525be97a91ca56cb49902
+- suites: test_every_script_loads test_horse_ride test_ride_pose test_whistle_town test_ride_beats_running test_valley_mounts test_horse_river_country test_saddle_pass test_saddle_fight test_valley_saddle test_we_horse_keys test_n_horse_e2e test_horse_gaits test_dismount_hillside test_step_slopes test_wild_country_places
