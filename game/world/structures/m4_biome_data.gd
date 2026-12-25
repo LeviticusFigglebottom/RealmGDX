@@ -150,7 +150,7 @@ static func resolve_culture_id(raw_culture: Variant, biome_id: StringName, cultu
 		var skey := str(raw_culture)
 		if culture_map.has(skey):
 			return resolve_culture_id(culture_map[skey], bid)
-		return fallback
+		return StringName(CultureRegistry.id_of(raw_culture)) if CultureRegistry.id_of(raw_culture) != "" else fallback
 	if raw_culture is StringName or raw_culture is String:
 		var s := String(raw_culture).strip_edges().to_lower()
 		if s == "" or s.is_valid_int():
@@ -252,7 +252,9 @@ static func _profile_locked(biome_id: StringName, culture_override: Variant, dat
 	var shared: Dictionary = _read_json(ddir.path_join("biomes/_shared_palette.json")).get("groups", {})
 	var cpath := ddir.path_join("cultures").path_join(String(cid) + ".json")
 	if not DataPacks.file_exists(cpath):
-		cid = StringName(DEFAULT_CULTURE.get(bid, &"hearthfolk"))
+		var usual := StringName(DEFAULT_CULTURE.get(bid, &"hearthfolk"))      # the land's own
+		CultureRegistry.say_plain(String(cid), "how its barns and halls are built", String(usual))
+		cid = usual
 		cpath = ddir.path_join("cultures").path_join(String(cid) + ".json")
 	var cjson := _read_json(cpath)
 	var vmat := _read_json(ddir.path_join("structures/variation_matrix.json"))

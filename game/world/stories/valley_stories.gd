@@ -13,6 +13,7 @@ extends RefCounted
 ##
 ## MULTIPLAYER_READY: everything is for lv.local_slot; the lines' lasting marks are StoryEngine's shared state.
 
+const FreeGoal := preload("res://scenes/valley/free_goal.gd")
 const NAME := "stories"
 const ASK_ID := "stories:ask"
 const ID_PREFIX := "stories:"
@@ -296,6 +297,10 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		point = ValleyPleas.goal_point(lv, goal)     # the goal line names somebody a notice is about
 	if point == Vector3.INF and goal == UiPanelModel.shared_strings().tr_key("hud.goal.free"):
 		point = lead_point
+	elif point == Vector3.INF:
+		var idle := FreeGoal.read(lv)
+		if String(idle["words"]) == goal:
+			point = idle["at"]           # INF at home: no mark
 	if hud is Object and is_instance_valid(hud) and "goal_point" in (hud as Object):
 		(hud as Object).set(&"goal_point", point)
 

@@ -63,12 +63,22 @@ func _open(u: Object, save: String) -> void:
 	u.check(page.where_words() != "", "MO2: and it says where (" + save + ")", page.where_words())
 	u.check(MapKnowledge.of(v.session).is_revealed(0, at.x, at.y), "MO3: the ground about him is drawn (" + save + ")")
 	if save == COUNTRY:
-		_knows(u, v, chart, bytes.get_string_from_ascii())
+		_knows(u, v, chart, _words_from(bytes, "\"map_knowledge\":"))
 	Source.set_pin(v, 0, Vector2(40, 60), "")
 	u.check(not Goal.pin(v, 0).is_empty(), "MO3: a new pin holds (" + save + ")", Goal.pin(v, 0))
 	v.prepare_for_teardown()
 	v.queue_free()
 	await _frames(4)
+
+
+## The save's own words from `key` on (the file holds other bytes before it).
+static func _words_from(bytes: PackedByteArray, key: String) -> String:
+	var i := bytes.find(key.unicode_at(0))
+	while i >= 0:
+		if bytes.slice(i, i + key.length()) == key.to_ascii_buffer():
+			return bytes.slice(i, i + 60000).get_string_from_utf8()
+		i = bytes.find(key.unicode_at(0), i + 1)
+	return ""
 
 
 ## What the save itself says he knew, read without the game's own reader, against what he knows now.

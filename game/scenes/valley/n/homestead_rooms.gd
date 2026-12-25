@@ -151,7 +151,7 @@ func _furnish() -> void:
 			if placed:
 				break
 		if not placed:
-			notes.append("%s: no place for it in this house" % slot)
+			notes.append("%s: no place for it in this house" % slot)  # l10n: ok (a note for whoever lays the rooms, not shown)
 	for slot: String in SIZES:
 		var first: Dictionary = (_home["slots"] as Dictionary).get(slot, {})
 		if first.is_empty():

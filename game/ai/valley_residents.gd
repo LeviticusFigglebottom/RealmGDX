@@ -337,6 +337,7 @@ func settle() -> void:
 			continue
 		var plan := table.at_person(a.person, minute, market)
 		_begin(a, plan, true)
+	_plan_at = -1
 	_last_minute = minute
 	_assign_tiers(_player_points())
 
@@ -600,6 +601,32 @@ func _player_points() -> Array:
 	return out
 
 
+## When a trade shuts or a watch changes many set out in one minute, each with a way to be found: together they were a frame of a
+## quarter second. They go in the order they always did, one a frame, or as many as it takes that all are off within SET_OUT_S.
+const SET_OUT_S := 0.8
+var _plan_at := -1                       # who is looked at next in the round under way, -1 when none is
+
+
+func _plan_round(minute: int, dt: float) -> void:
+	var most := maxi(1, ceili(agents.size() * dt / SET_OUT_S))
+	var market := clock.is_market_day()
+	var gone := 0
+	while _plan_at < agents.size():
+		var a: Agent = agents[_plan_at]
+		if a.summoned:
+			_plan_at += 1
+			continue
+		var plan := table.at_person(a.person, minute, market)
+		if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
+			if gone >= most:
+				return
+			gone += 1
+			_fs["begin"] = int(_fs.get("begin", 0)) + 1
+			_begin(a, plan, false)
+		_plan_at += 1
+	_plan_at = -1
+
+
 ## `players`: Array of Vector3 (every player slot's position). Empty: read them from the world.
 func tick(dt: float, players: Array = []) -> void:
 	if _torn_down or clock == null:
@@ -617,15 +644,11 @@ func tick(dt: float, players: Array = []) -> void:
 	if minute != _last_minute or _plan_t >= 1.0:
 		_plan_t = 0.0
 		_last_minute = minute
-		var market := clock.is_market_day()
 		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else (FOUL_HURRY if table.sky_hard() else 1.0)
-		for a: Agent in agents:
-			if a.summoned:
-				continue
-			var plan := table.at_person(a.person, minute, market)
-			if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
-				_fs["begin"] = int(_fs.get("begin", 0)) + 1
-				_begin(a, plan, false)
+		if _plan_at < 0:
+			_plan_at = 0                         # a round still under way goes on, by the minute that is now
+	if _plan_at >= 0:
+		_plan_round(minute, dt)
 	_tier_t += dt
 	if _tier_t >= 0.5:
 		_tier_t = 0.0

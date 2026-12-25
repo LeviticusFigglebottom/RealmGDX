@@ -164,8 +164,8 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 			var sd: Variant = chronicle.call(&"get_site_descriptor", int(d["id"]))
 			if sd is Dictionary and (sd as Dictionary).has("culture"):
 				var ci := int((sd as Dictionary)["culture"])
-				if ci >= 0 and ci < HamletPlanAdapter.CULTURE_ORDER.size():
-					f["culture"] = String(HamletPlanAdapter.CULTURE_ORDER[ci])
+				if CultureRegistry.id_of(ci) != "":
+					f["culture"] = CultureRegistry.id_of(ci)
 		out[int(d["id"])] = f
 	return out
 

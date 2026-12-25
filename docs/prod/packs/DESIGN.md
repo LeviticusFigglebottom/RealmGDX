@@ -253,6 +253,7 @@ live for the process, and a pack set changes only at start.
 - Rejection is per row where possible, so one bad row does not disable a pack.
 - Packs are opt-in through `enabled.json`; a folder dropped into `mods/` does nothing by itself.
 - No dependencies between packs in format 1; order is priority, then id.
+- (`config/presets/` takes new files of a pack; why the rest stays closed: docs/MODDING.md 8.10.)
 - `config/`, `input/`, `l10n/` are closed in format 1 (C++ knob ids, key bindings, string tables).
 - The theme layer is `themes/<theme>/overrides/`; theme noun files stay separate documents.
 - Python (`tools/mod_lint/packlib`) and GDScript (`game/core/packs`) implement the same rules; a shared

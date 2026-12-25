@@ -9,6 +9,7 @@ extends Node
 ##              burns from inside, where the rain does not come.
 ## The sky's own state is asked of WeatherActs only.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NODE_NAME := "ValleyWeatherFire"
 const NEAR_M := Vector2(14.0, 55.0)      # a strike is this far from the player: never on him, never out of sight
 const SAFE_M := 8.0                      # nor this near anybody else
@@ -100,12 +101,12 @@ func _tick_burnt(dt: float) -> void:
 
 func _on_warned(row: Dictionary) -> void:
 	_spark_rows[String(row["id"])] = {"from": row["source"], "to": row["at"], "left": 60.0}
-	_say(ThemeData.word("fire.sparks", "The wind is carrying sparks onto the next roof. Water on the thatch would save it."))
+	_say(ThemeData.word("fire.sparks", ScreenWords.w("valley.weather_fire.the_wind_is_carrying_sparks")))
 
 
 func _on_caught(row: Dictionary) -> void:
 	_spark_rows.erase(String(row["id"]))
-	_say(ThemeData.word("fire.spread", "The next roof has caught."))
+	_say(ThemeData.word("fire.spread", ScreenWords.w("valley.weather_fire.the_next_roof_has_caught")))
 	_sound(&"spread", row["at"])
 
 
@@ -200,10 +201,10 @@ func strike(hour: int) -> Dictionary:
 	if String(hit["kind"]) == "thatch":
 		_waiting = {"id": hit["id"], "at": at, "left": 60.0, "st": hit["st"]}
 		_tick_waiting(0.0)
-		_say(ThemeData.word("fire.bolt_thatch", "Lightning strikes a thatch close by."))
+		_say(ThemeData.word("fire.bolt_thatch", ScreenWords.w("valley.weather_fire.lightning_strikes_a_thatch")))
 	else:
 		_burn_tree(at, float(hit["tall"]))
-		_say(ThemeData.word("fire.bolt_tree", "Lightning strikes a tree close by, and for a while it burns in the rain."))
+		_say(ThemeData.word("fire.bolt_tree", ScreenWords.w("valley.weather_fire.lightning_strikes_a_tree")))
 	return hit
 
 
