@@ -5,7 +5,8 @@ extends "res://tests/qa/pt10/pu_base.gd"
 ## seed=N mins=N preset=<id> hour=N want=<word> (the button he would rather press where he may choose)
 var mins := 35.0
 var hour0 := -1.0
-var want := ""
+var want := ""                       # several words by |
+var take := ""
 var t0 := 0
 var asked := {}
 var used := {}
@@ -26,6 +27,8 @@ func _run() -> void:
 			mins = float(s.trim_prefix("mins="))
 		elif s.begins_with("hour="):
 			hour0 = float(s.trim_prefix("hour="))
+		elif s.begins_with("take="):
+			take = s.trim_prefix("take=").to_lower()
 		elif s.begins_with("want="):
 			want = s.trim_prefix("want=")
 	p = PT.new(self, "village")
@@ -46,6 +49,12 @@ func _run() -> void:
 	await p.key("E")
 	await p.idle(1.2)
 	out("THE BOARD: %s" % " | ".join(on_screen()).left(2500))
+	for bt: Button in root.find_children("*", "Button", true, false) if take != "" else []:      # take=<word>: the notice he takes up
+		if bt.is_visible_in_tree() and not bt.disabled and bt.text.to_lower().contains(take):
+			out("takes '%s'" % bt.text)
+			bt.pressed.emit()
+			await p.idle(1.2)
+			break
 	await p.close_all()
 	var idle_n := 0
 	var g_was := ""
@@ -161,10 +170,10 @@ func act() -> void:
 			var low := bt.text.to_lower()
 			if low == "" and bt.has_meta(&"choice_id"):
 				low = String(bt.get_meta(&"choice_id"))
-			if not bt.is_visible_in_tree() or bt.disabled or low.length() < 4 or done.has(low) or ((want == "" or not low.contains(want)) and NO.any(func(x: String) -> bool: return low.contains(x))):
+			if not bt.is_visible_in_tree() or bt.disabled or low.length() < 4 or done.has(low) or (not wanted(low) and NO.any(func(x: String) -> bool: return low.contains(x))):
 				continue
 			var sc := 0
-			if want != "" and low.contains(want):
+			if wanted(low):
 				sc += 9
 			for kw: String in key_words:
 				if low.contains(kw):
@@ -191,3 +200,7 @@ func act() -> void:
 		out("  presses '%s': %s || told %s" % [tx, " | ".join(on_screen()).left(1100), str(p.toasts.slice(n).map(func(x: Dictionary) -> String: return String(x.text)))])
 	await p.close_all()
 	await p.idle(0.5)
+
+
+func wanted(low: String) -> bool:
+	return want != "" and Array(want.split("|")).any(func(w: String) -> bool: return low.contains(w))
