@@ -323,3 +323,9 @@
 01:42:11 1224_233500_switch-mixed-2_gt3 {'name': 'test_story_play_war', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 172, 'peak': 4.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:42'}
 01:45:40 1224_233500_switch-mixed-2_gt3 {'name': 'test_stories_journey', 'verdict': 'PASS', 'rc': 0, 'sec': 208, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 1, 'end': '01:45'}
 01:47:56 1224_233500_switch-mixed-2_gt3 {'name': 'test_story_anchor_reach', 'verdict': 'red', 'rc': 1, 'sec': 343, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '01:47'}
+02:03:02 1224_233500_switch-mixed-2_gt3 {'name': 'test_story_play_crown', 'verdict': 'red', 'rc': 3, 'sec': 904, 'peak': 5.3, 'se': 1, 'leak': True, 'beside': 1, 'end': '02:03'}
+02:05:08 1224_233500_switch-mixed-2_gt3 {'name': 'test_story_anchor_reach.region_0', 'verdict': 'red', 'rc': -15, 'sec': 126, 'peak': 3.7, 'se': 0, 'leak': False, 'beside': 1, 'end': '02:05'}
+02:10:10 1224_233500_switch-mixed-2_gt3 {'name': 'test_story_play_crown.region_0', 'verdict': 'red', 'rc': -15, 'sec': 319, 'peak': 4.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:10'}
+02:11:49 1224_233500_switch-config_gt3 {'name': 'test_config_live_magic', 'verdict': 'PASS', 'rc': 0, 'sec': 98, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '02:11'}
+02:12:48 1224_233500_switch-config_gt3 {'name': 'test_config_live_camera', 'verdict': 'PASS', 'rc': 0, 'sec': 159, 'peak': 3.9, 'se': 0, 'leak': True, 'beside': 1, 'end': '02:12'}
+02:13:32 1224_233500_switch-config_gt3 {'name': 'test_config_live_people', 'verdict': 'red', 'rc': 1, 'sec': 42, 'peak': 2.6, 'se': 13, 'leak': False, 'beside': 2, 'end': '02:13'}
