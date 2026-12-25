@@ -2,6 +2,8 @@
 - branch: claude/prod-motion-water; run on 41a262ad; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 1088
 
+**No verdict: this commit does not load.** `CLOAK_HEM` stands twice in game/rig/voxel_rig.gd (GT10's finding, RES_1225_082714_motion-water4_gt10), so VoxelRig, RigActor and the valley fail to parse. The suite prints 28 passed and 0 failed and exits 0 all the same, over 1088 script errors: those greens are worth nothing. By the way, that is a gap in test_n_water_rules itself: it counts no script errors.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_n_water_rules | - | exit 0, but 1088 SCRIPT ERROR | 74 | 2.8 | 1088 | - | 41a262ad |
