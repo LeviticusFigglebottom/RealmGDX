@@ -1,6 +1,15 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
+**25 December 06:38 UTC: the lead's order from AUDIT_9 ("nothing sends him out") is written: `claude/cloud-mq-next6` = `9d8a2169a`. Its suites run now, READY to follow.**
+1. **A notice a day from the villages**, second on the board: first the villages' own matters (the barred granary, the hung-up saw ...), then small errands met there (a letter nobody will carry, a wedding without an answer; eight of them). By the book: 30 days, one a day.
+2. **The guided road's last word** names a village, the way there and why: "In Draunbrook, north-east of here, they've barred their granary, and nobody says why. Their notice hangs on the board."
+3. **The free goal line knows where he is**, at home, on the road, in the village; the compass goes with it. It is done in `ValleyFirstHour.goal()` (`ValleyHamlets.free_goal`), so the interface lane has nothing to add but its looks.
+4. **Whoever a notice calls missing** is cast for no great line, and one who asks for him already is taken back. That she stands in no square is U's half.
+5. **No goal breaks off in a sentence** (`ValleyFirstHour.whole`).
+- **First run, seed 1, by keys:** notice taken, 400 paces of road, the sawyer of Fenothas met and asked; a day later a small errand delivered in Ithenholt and paid, across F5 and F9. Three rows were red: the road's last word and the notice named two different villages, the first notice came before the road had begun, and one person of "your own past" was still cast. All mended, not yet proved.
+- **The hamlets' matters** behind it: seed 7 lived to the week after its end by keys; load check and book green. `carters` and `key_as_told`, red with GT4, were stale tests; green now. READY 274d7ccfd has no fault from them.
+
 **25 December 04:39 UTC: `claude/cloud-mq-next6` = `71098c31f`, joined with N's villages by the hour (`cloud-n-keepers` 7587c8e5b).** N's `call_out` puts the people of a matter at their work; my own copy of it is gone. All of it runs anew now, the play on seeds 2, 3, 5, 7 and 11.
 - **Seed 5 lived by keys on the tree before, 9 of 10:** from New Journey 661 m to Fenarbrook, two neighbours overheard, the shepherd, the lender, the pen by the farmstead, the weaver in Uliamund, the flock sheared; the day after the village tells it; Uliamund, ridden through and let be, came to its own end. The tenth row (the word a week later) failed by the test's own waiting: mended, not yet proved.
 - **Found on the way, mended:** where a town's own crisis was open and nobody had said it, my people kept silent for good.

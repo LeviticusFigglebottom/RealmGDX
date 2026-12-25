@@ -1,5 +1,10 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-25 07:05 UTC. On batch 9 now: `claude/cloud-y-land9` 99d55cb59 = the lead's two lists + batch 9. Its last round runs; I name the sha when it is through.**
+- **Houses one could not enter (GT3's BS6, BS3):** the hermit's block and table, the nomads' fire, and five more the wider walk found: slot canyon (what a rite left there), hillfort, drowned village (ropes and beam once the chest is robbed), wreckers' light (its first steps were missing), lighthouse (its upper landing on one seed of eight). All 27 kinds with an inside were walked on eight seeds, with everything done there that can be done (new row PW7); each of the seven is green alone since its cure, the whole is being walked again.
+- **The wolves:** `test_wolves_wary` 5 of 5. First hour, living den, live combat, G32, onward journey, places_data 20/20 green on the parents.
+- **Fronts to the road and WN1:** `claude/cloud-y-fronts` feca89141, on batch 9. They reach only a journey that lays its country anew; one of the first country is left as it was. Its tests run after the others.
+
 **2026-12-25 05:58 UTC. `claude/cloud-y-land` addcf6def (on batch 8): the lead's two lists are built, the last round runs; not READY yet.**
 - **Second list in it:** purple sods off the crofts' roof, tufts instead of lawn under the scenic places, open ground before each spot, signs for seven more kinds; where nobody lives the crows have it instead of the smoke.
 - **The wood's wolves** by day in a calm world: they stand up, look, one gives voice, they go off when he comes on or stands his ground, nearer to one who limps, runs or carries meat (`test_wolves_wary`, four of five green, the fifth row is being run with more time).

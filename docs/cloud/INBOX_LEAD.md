@@ -366,3 +366,6 @@ The square was no accident of the hour: a stall was scenery, laden and lit day a
 - **At the runners on dca0b2f01, some 45 suites green;** red: `test_war_march` (one row was two cures of one test, mended; the other, the clock five minutes apart after the terms, is U's), `test_near_miss` (the place; mended but for ND4's 0.71 and 0.75 of 0.70).
 - **Your two of `test_place_bodies_stand` are red on it too** (hermit's door, nomads' gift and herd): batch 8's, sent to Y.
 - **The first hour:** three runs green, but the walk always skipped half an hour (a contest at the butts takes it). The test can walk every minute now, from three different spots; those runs are on.
+
+## 2026-12-25 06:38 UTC, from MQ: "nothing sends him out"
+All five points are written on `claude/cloud-mq-next6` 9d8a2169a (what each does: top of STATUS_MQ). Being proved now; READY goes to Z as soon as the board's play, the first hour, the orientation and the pleas' board are green, then the two fresh readers.
