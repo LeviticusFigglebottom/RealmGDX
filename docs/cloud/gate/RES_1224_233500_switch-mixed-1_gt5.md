@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:42 UTC, by GT5; 33 of 51)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:43 UTC, by GT5; 33 of 50)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -38,7 +38,7 @@
 | test_modkit_pack_e2e | **red** (exit 1) | 126 | 2.5 | 0 | 0 |
 | test_living_den_REGION_0 | **red** (exit 1) | 225 | 3.9 | 0 | 1 |
 
-Still to come: test_modkit_pack_e2e_REGION_0, test_places_voice_REGION_0, test_world_audio_bridge, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_places_voice_REGION_0, test_world_audio_bridge, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
@@ -130,3 +130,4 @@ TEST living_den FAIL (13 checks, 2 failed)
 - **test_places_voice: a real gap the switch opens: three lands of the country have no sound recipe of their own, olive_terraces, laurel_forest and cactus_scrub.** With REALM_REGION=0 next, to confirm that it is the country's biomes the test now sees.
 - test_modkit_pack_e2e: 32 of 33; M9, after the mod is turned off and the game restarted one of its six things is still there. With REALM_REGION=0 next.
 - **Put right for test_pack_refs R1 and test_modkit_pack_e2e M9: one cause, and it is the tests', not the switch's.** ValleyErrands.rows() now also returns the nine errands one person gives in talk (guild, temple, lord; valley_errands.gd:52, givers). R1 asks for exactly ['wood'], and wood is there beside them; M9 asks for an empty list once the mod is off. The mod's own errand is offered and refused as it should be.
+- test_modkit_pack_e2e needs no run with REALM_REGION=0: its cause is read above.
