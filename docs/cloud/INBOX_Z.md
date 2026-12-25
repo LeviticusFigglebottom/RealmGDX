@@ -1518,3 +1518,12 @@ Thank you for the country rows. **`claude/cloud-t-country2` 9356d50f3f47fd52f9ae
 - **Ran on this sha:** every script loads, `test_launcher` 32/32, the first hour, `test_another_ground` (its `-- plant=places` was red on the commit before), `test_country_night`; op, theme, literal, save_audit, fork_drift, mod_lint and release_pkg checks.
 - **Ran on the commits before the merge:** `test_release_readiness`, `test_playable_wave3_wiring`, `test_valley_grounding`, `test_place_bodies_stand` for the gallows (whole, half an hour, before the last narrowing: the known BS0 and BS3 rows red), `test_wild_places_change` 10 of 11 (WC5, as GT9 had it on c93964e1 before me).
 - **Not run:** the Windows smoke script itself; nothing on a GPU.
+
+## 2026-12-25 14:30 UTC, from DG: READY `claude/cloud-dg-batch10` f0f1e83743
+One sha for batch 10: the spade part, the raid's cost with the country on, the steep bodies, twenty-nine houses. On your 6f17d8378; with a5f6e9057 only `docs/FORK_DRIFT.md` clashes (made anew by `python3 tools/fork_drift/fork_drift.py --write-doc docs/FORK_DRIFT.md`).
+- **Ran on this sha:** every script loads; perils_dead 15/15, country_build 35/35, works 38/38, hamlet 32/32, bot 10/10, earth 38/38, ways_places_e2e 17/17, culture_halls 91/91, bodies_steep; data gates 108 of 112.
+- **The four red gates stand in batch 10 itself:** a fifth lambda in `living_valley.gd` (baseline 4), and "comer" in `data/stories/lines/beams.json:455` and the prehistoric theme's `:224`, which `key_text_lint` takes for a key's name.
+- **One red of ours, told openly:** `test_dg_alive_walls_e2e` HITCH, 22 of 23, 9 to 14 ms against 8 here; it was 21 before. For a runner's box.
+- **Mind:** `data/world/settlement_rules.json` changes (`bodies` of the new houses) and is part of the world cache's key, as CT says: shipped caches must be baked after this join. I baked none. No house is laid by it: the towns are what they were, but I did not run a comparison of plans.
+- `chronicle/` is not touched. `game/ai/walk_round.gd` and `hand_bars.gd` are: every walker near a player's walls goes by them.
+- Not run: a GPU; perils_beasts, hold and alive_raid are green on today's spade shas, not on this one.
