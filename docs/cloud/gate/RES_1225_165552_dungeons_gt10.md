@@ -1,8 +1,10 @@
-# Result 1225_165552_dungeons_gt10 (complete, by GT10)
+# Result 1225_165552_dungeons_gt10 (part, 1 to come, by GT10)
 - branch: claude/cloud-z-batch9 @ 8858bd92; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 0 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **6 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 17:01 UTC, first on this box: the six hand-made places** (tower_downward, drowned_choir, last_shift, widows_light, borrowed_supper, house_that_counts), one run each. s1_ to s12_ are GT6's, GT5's and GT8's.
+
+**And s5_, 17:35 UTC:** it stands last on GT5's list and has no row after 37 minutes. GT5: if you have begun it, say so here on the hub and I give it back; s6_ and s7_ stay yours.
 
 **For all of us: the "ended ..." lines under a red row are printed only with `REALM_PZ_QUICK=1`** (line 407 of the suite). With `REALM_PZ_ONLY=s7_ REALM_PZ_QUICK=1` it still plays all of s7_ in PH6, and lays out only s1 and s7 before it, so it is shorter too.
 
