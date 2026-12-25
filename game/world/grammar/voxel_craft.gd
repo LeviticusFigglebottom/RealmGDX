@@ -906,7 +906,7 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 
 ## Boundary pieces on the 0.5 m lattice (8 x 8 voxels), greedy-meshed: {arrays}. Courses and clumps are whole
 ## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | dry_wall | dry_wall_cap | thorn_hedge | hedge,
-## and PostRail's own: rail_post (it goes half a metre into the ground) | rail_bay (two rails, 2 m along x round the middle).
+## and PostRail's own: rail_post, rail_gate (they go half a metre into the ground; the stout one stands at a gate) | rail_bay (two rails, 2 m along x round the middle).
 func boundary_piece(kind: String, variant: int) -> Array:
 	var key := "b|%s|%d" % [kind, variant]
 	if _cache.has(key):
@@ -926,7 +926,7 @@ func boundary_piece(kind: String, variant: int) -> Array:
 			return _cache[key]
 		_cache[key] = Fine.hedge(variant, {"leaf": cols["bush"], "new": cols["fern"], "bark": cols["bark"], "berry": cols["flower"]})
 		return _cache[key]
-	if kind == "rail_post" or kind == "rail_bay":
+	if kind == "rail_post" or kind == "rail_gate" or kind == "rail_bay":
 		_cache[key] = _post_rail(kind, variant)
 		return _cache[key]
 	var p := Pen.new(pal, 8, 28, 8, 300 + variant * 17)
@@ -982,12 +982,16 @@ func boundary_piece(kind: String, variant: int) -> Array:
 
 
 func _post_rail(kind: String, variant: int) -> Array:
-	var oak: Array = pal.groups[&"oak"]
-	var plank: Array = pal.groups[&"plank"]
+	var plank: Array = pal.groups[&"plank"]      # one wood for all of it: posts of oak stood black beside the rails
+	if kind == "rail_gate":
+		var g := Pen.new(pal, 6, 22, 6, 710 + variant)
+		g.vol.fill_box(Vector3i(1, 0, 1), Vector3i(4, g.gy + 19, 4), plank[1])
+		g.vol.fill_box(Vector3i(0, g.gy + 18, 0), Vector3i(5, g.gy + 18, 5), plank[variant % 2 * 2])      # its cap
+		return Kit.greedy(g.vol.get_data(), g.size, pal._entries, 1, Vector3(3.0, float(g.gy), 3.0), false)
 	if kind == "rail_post":
 		var p := Pen.new(pal, 5, 20, 5, 700 + variant)
 		var tall := 16 + (variant + 1) % 2
-		p.vol.fill_box(Vector3i(1, 0, 1), Vector3i(3, p.gy + tall, 3), oak[variant % oak.size()])
+		p.vol.fill_box(Vector3i(1, 0, 1), Vector3i(3, p.gy + tall, 3), plank[1])
 		p.vol.set_voxel(1 + (variant % 2) * 2, p.gy + tall, 1, 0)          # hewn, not sawn: a corner off its head
 		return Kit.greedy(p.vol.get_data(), p.size, pal._entries, 1, Vector3(2.5, float(p.gy), 2.5), false)
 	var r := Pen.new(pal, 32, 16, 4, 720 + variant)

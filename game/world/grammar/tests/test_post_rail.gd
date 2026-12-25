@@ -5,11 +5,14 @@ extends SceneTree
 ##      way, the water, a step or another boundary is
 ##   Y  the settlements' yards and paddocks: the same; a fence begins and ends where its cells do, so no gate is wider or narrower
 ##   P  a pen: closed but for its gate, one post at each corner
+##   G  no rail lies across a road, a street, a door's path or a door; where a run breaks for one, a stout post stands on either side
+##   C  he walks against it and is stopped; he jumps and is over, as over any wall of its height
 ##   F  (fault) the stair of half-metre cells it was laid as: how many of its pieces are posts, along the way and aslant
 ## godot --headless --path game --script res://world/grammar/tests/test_post_rail.gd
 
 const PostRail := preload("res://world/grammar/post_rail.gd")
 const SEED := 1
+const ROAD_M := 0.9                    # a rail's middle so far from the road's edge at least (the cells': 1.2, the line cuts a corner)
 
 var checks := 0
 var fails := 0
@@ -93,6 +96,61 @@ static func _old(chain: Array[Vector2i]) -> Vector2i:
 	return Vector2i(chain.size(), posts)
 
 
+## What of the settlement a rail at `p` would lie across, or "".
+static func _bars(rec: Dictionary, p: Vector2) -> String:
+	for sq: Dictionary in rec.get("streets", []):
+		if SettlementPlanner.poly_dist(p, sq["points"]) < float(sq["half_width"]):
+			return "a street"
+	for b: Dictionary in rec.get("buildings", []):
+		var door: Vector2 = b["door"]
+		if door.distance_to(p) > 30.0:
+			continue
+		var sb: Dictionary = rec["streets"][int(b["street"])]
+		var reach := maxf(SettlementPlanner.poly_dist(door, sb["points"]) - float(sb["half_width"]), 0.0)
+		if Geometry2D.get_closest_point_to_segment(p, door, door + SettlementDress._facing(b) * reach).distance_to(p) < 0.8:
+			return "the way to %s" % String(b["id"])
+	return ""
+
+
+func _wait(n: int) -> void:
+	for _i in n:
+		await physics_frame
+
+
+## C: the figure in the arena, a fence aslant before him.
+func _climb() -> void:
+	var arena := RigArena.new()
+	root.add_child(arena)
+	await _wait(2)
+	var a := RigWorld.spawn_player(arena, arena.ground(60, 180, 0.5), PI, arena.mat, arena.glow).actor
+	await _wait(20)
+	var from := a.global_position
+	var line := PackedVector2Array([Vector2(from.x - 4.0, from.z - 2.2), Vector2(from.x + 4.0, from.z - 3.0)])
+	var laid := PostRail.lay(line, func(_x: float, _z: float) -> float: return from.y)
+	var faces := PackedVector3Array()
+	PostRail.solid(laid, faces)
+	var body := StaticBody3D.new()
+	var sh := ConcavePolygonShape3D.new()
+	sh.backface_collision = true
+	sh.set_faces(faces)
+	var cs := CollisionShape3D.new()
+	cs.shape = sh
+	body.add_child(cs)
+	arena.add_child(body)
+	Input.action_press(&"move_forward")
+	await _wait(150)
+	var walked := from.z - a.global_position.z
+	for _k in 3:
+		Input.action_press(&"jump")
+		await _wait(3)
+		Input.action_release(&"jump")
+		await _wait(60)
+	Input.action_release(&"move_forward")
+	var over := from.z - a.global_position.z
+	_ok("C", walked < 2.9 and walked > 1.5, "walking against it he stands after %.2f m, the fence at 2.2 to 3.0" % walked)
+	_ok("C", over > 3.6 and absf(a.global_position.y - from.y) < 0.1, "jumping he is over it, %.2f m on and down on the ground again" % over)
+
+
 func _run() -> void:
 	# L
 	var s := {}
@@ -121,6 +179,8 @@ func _run() -> void:
 	var runs := 0
 	var old := Vector2i.ZERO
 	var off := 0.0
+	var crossing := 0
+	var close := INF
 	var on := func(x: float, z: float) -> float: return f.height_range(x, z, 0.25, 0.25).x
 	for run: Dictionary in bel.site_plan.get(&"runs"):
 		if String(run["type"]) != "fence":
@@ -131,6 +191,8 @@ func _run() -> void:
 		for laid: Dictionary in VoxelOverworld.fences_of(pts, f, seen):
 			_judge(laid, on, s)
 			for sp in PostRail.spots(laid):
+				close = minf(close, f.road_edge_at(sp.x, sp.z))
+				crossing += 1 if f.road_edge_at(sp.x, sp.z) < ROAD_M else 0
 				var near := INF
 				for k in pts.size() - 1:
 					near = minf(near, Geometry2D.get_closest_point_to_segment(Vector2(sp.x, sp.z), pts[k], pts[k + 1]).distance_to(Vector2(sp.x, sp.z)))
@@ -138,12 +200,26 @@ func _run() -> void:
 	_ok("B", runs > 4 and _good(s) and off < 0.5, "%d runs by the trails: %s; at most %.2f m beside the run" % [runs, _told(s), off])
 	_ok("B", int(s.get("alone", 0)) * 50 <= int(s["posts"]) and int(s.get("buried", 0)) + int(s.get("high", 0)) <= int(s["bays"]) / 50, "hardly a post alone, hardly a rail in the ground or a sheep's height over it")
 	_ok("F", old.y * 2 > old.x, "(fault) as a stair %d of the %d pieces by the trails were posts; %s" % [old.y, old.x, ", ".join(told)])
+	_ok("G", crossing == 0, "%d rails across a road; the nearest lies %.2f m from its edge" % [crossing, close])
+	var hit := false
+	var g: Object = bel.site_plan.get(&"grammar")
+	for rid: String in g.call(&"road_ids"):
+		var at: Dictionary = g.call(&"sample", rid, float(g.call(&"length", rid)) * 0.5)
+		var side: Vector2 = (at["tangent"] as Vector2).orthogonal() * 6.0
+		for sp in PostRail.spots(PostRail.lay(PackedVector2Array([(at["pos"] as Vector2) - side, (at["pos"] as Vector2) + side]), on)):
+			hit = hit or f.road_edge_at(sp.x, sp.z) < ROAD_M
+	_ok("G", hit, "(fault) a fence laid straight over a road is named")
 	# Y
 	s = {}
 	var ends := 0
 	var chains := 0
 	var d := RegionDesign.new()
 	d.setup(bel, SEED, RegionDesign.make_plan(SEED, [], 0, {}), true)
+	var recs := {}
+	for rec: Dictionary in d.settlement_recs:
+		recs[String(rec["id"])] = rec
+	var barred: Array[String] = []
+	var named := 0
 	for st: Dictionary in d.sites:
 		if not st.has("dress"):
 			continue
@@ -164,11 +240,21 @@ func _run() -> void:
 				ends += 1 if cells.size() > 3 else 0
 				continue
 			_judge(laid, foot, s)
+			var rec1: Dictionary = recs.get(String(st.get("settlement", "")), {})
+			for sp in PostRail.spots(laid):
+				var why := _bars(rec1, Vector2(sp.x, sp.z))
+				if why != "":
+					barred.append("%s at (%.1f, %.1f)" % [why, sp.x, sp.z])
 			var posts: PackedVector3Array = laid["posts"]
 			var z := posts[posts.size() - 1]
 			if Vector2(posts[0].x, posts[0].z).distance_to(cells[0]) > 0.01 or (Vector2(z.x, z.z).distance_to(cells[cells.size() - 1]) > 0.01 and cells[0] != cells[cells.size() - 1]):
 				ends += 1
 	_ok("Y", chains >= 10 and _good(s) and ends == 0, "%d yards and paddocks: %s; %d of them begin or end elsewhere than their cells" % [chains, _told(s), ends])
+	for rec: Dictionary in d.settlement_recs:
+		for b: Dictionary in rec["buildings"]:
+			var fd := SettlementDress._facing(b)
+			named += 1 if _bars(rec, (b["door"] as Vector2) + fd * 0.8) != "" else 0
+	_ok("G", barred.is_empty() and named > 20, "%d rails across a street, a door's path or a door %s; (fault) a rail before the door is named at %d houses" % [barred.size(), ", ".join(barred.slice(0, 4)), named])
 	# P
 	var rim := {"n": [], "e": [], "s": [], "w": []}
 	for k in range(-10, 11):
@@ -194,5 +280,6 @@ func _run() -> void:
 	var faces := PackedVector3Array()
 	PostRail.solid(laid2, faces)
 	_ok("P", whole.size() == 1 and _good(s) and int(s["bays"]) == int(s["posts"]) and faces.size() == int(s["bays"]) * 30 and absf(float(s["m"]) - 36.0) < 0.1, "one without: closed all round, %s" % _told(s))
+	await _climb()
 	print("SUMMARY test_post_rail: %d checks, %d failed" % [checks, fails])
 	quit(0 if fails == 0 else 1)

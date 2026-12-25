@@ -1,7 +1,7 @@
 extends RefCounted
 ## Post and rail, the one maker of it: by Belorgard's trails (VoxelOverworld), round the settlements' yards and paddocks
-## (SettlementDress) and round the stock's pens (StockPens). Posts stand at even distance on the run's true line, at its corners and
-## its ends; the rails slant from post to post as the ground does. (Laid as a stair of half-metre cells, every turn of the stair was a
+## (SettlementDress) and round the stock's pens (StockPens). Posts stand at even distance on the run's true line, at its corners and,
+## stouter, at its ends, where a gate, a door's path or a road goes through; the rails slant from post to post as the ground does. (Laid as a stair of half-metre cells, every turn of the stair was a
 ## post: a fence that ran aslant was nothing but posts with stumps of rail.)
 ## Pure but for the craft's cache of its pieces: any worker with a craft of its own.
 ## Use: const PostRail := preload("res://world/grammar/post_rail.gd").
@@ -12,7 +12,7 @@ const BAY_LEAST_M := 1.0
 const CORNER_M := 0.36                 # a line's cells lie so far beside it at most: less is no corner
 const STEEP := 1.0                     # metres up a metre: no rail goes up a cliff
 const SAG_M := 0.3                     # the ground so far over or under the rails' own line between two posts gets a post of its own
-const SOLID_H := 0.95                  # what a body and a beast walk against
+const SOLID_H := 0.9                   # what a body and a beast walk against; a man who jumps gets over it
 const HALF_M := 0.15
 const END_M := 0.25                    # ... a hand past the last post: where a gate's or a wall's gap begins
 
@@ -105,8 +105,13 @@ static func draw(laid: Dictionary, craft: Object, batch: RefCounted, origin := V
 		return
 	var posts: PackedVector3Array = laid["posts"]
 	var turn: PackedFloat32Array = laid["turn"]
+	var held := PackedInt32Array()            # rails' ends at each post: at a gate, a road, the end of a run there is but one
+	held.resize(posts.size())
+	for bay: Vector2i in laid["bays"]:
+		held[bay.x] += 1
+		held[bay.y] += 1
 	for q in posts.size():
-		batch.call(&"add_arrays", craft.call(&"boundary_piece", "rail_post", _pick(posts[q], 3)), Transform3D(Basis(Vector3.UP, turn[q]), posts[q] - origin))
+		batch.call(&"add_arrays", craft.call(&"boundary_piece", "rail_post" if held[q] > 1 else "rail_gate", _pick(posts[q], 3)), Transform3D(Basis(Vector3.UP, turn[q]), posts[q] - origin))
 	for bay: Vector2i in laid["bays"]:
 		var d := posts[bay.y] - posts[bay.x]
 		var flat := Vector3(d.x, 0.0, d.z).normalized()
