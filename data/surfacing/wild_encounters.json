@@ -104,7 +104,7 @@
         {"id": "talk", "label": "Ask to see his weights", "hint": "A clerk's scale is not always the town's scale. A known name helps.", "odds": {"base": 0.45, "fame": 0.004, "infamy": -0.002},
           "win": {"minutes": 10, "trace": "talked", "standing": "civic_service", "standing_mag": 0.5, "outcome": "You turn the largest weight over. Somebody has bored it hollow. He finds that he has no more questions for you today.",
             "rumour": "Somebody looked under the toll clerk's weights on {road}, and they were hollow."},
-          "lose": {"money": "-duty", "minutes": 20, "trace": "paid_duty", "outcome": "He shows you all of them, one by one, slowly. Every one is good. You pay the duty and have lost the time."}},
+          "lose": {"money": "-duty", "minutes": 20, "trace": "paid_duty", "outcome": "He shows you all of them, one by one, slowly. Every one is good. You pay the duty, {duty} {money}, and have lost the time."}},
         {"id": "avoid", "label": "Go round by the fields", "hint": "Most of an hour, and mud.", "minutes": 45, "trace": "avoided", "outcome": "You go round by the fields. So has everybody else; there is a path."}
       ]
     },

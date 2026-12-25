@@ -98,6 +98,9 @@ func _go() -> void:
 	u.check(why.contains("needs \"say\""), "PE2 and one that leaves out what its kind needs: %s" % why)
 	why = Refs.problem({"goal": {"kind": "look", "place": "moon"}}, col, "quests/errands.json", {}, DataPacks._spec, DataPacks._quiet, {})
 	u.check(why.contains("no place 'moon'") and why.contains("standing_stones"), "PE2 and a place that is not there: %s" % why)
+	why = Refs.problem({"goal": {}, "ways": [{"id": "quiet"}]}, col, "quests/errands.json", {}, DataPacks._spec, DataPacks._quiet, {})
+	u.check(why == "" and Refs.problem({"goal": {}, "ways": []}, col, "quests/errands.json", {}, DataPacks._spec, DataPacks._quiet, {}).contains("needs \"good\""),
+		"PE2 one a resident asks in talk ends by its ways; with neither it is refused: %s" % why)
 
 	# PE3
 	var talk := ValleyTalk.of(v)
