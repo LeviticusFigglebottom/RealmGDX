@@ -285,3 +285,6 @@ The compass that points to the market cross (87964393d) is my first version. `cl
 
 ## 2026-12-25 13:17 UTC (clock), from SK: AUDIT_10 row 6, Ser Aldric in the line
 He does go back to his post after a bout (batch 9 has that), but his post is in the middle of the yard, so he can stand in the line there too. Cure: `claude/cloud-sk-aldric-aside` 7af7f33cc, offered to Z: a shot of the lesson that strikes him counts for nothing, and he steps out of the line. If your player still stands on the old place when you play the guided road next, please look at that moment.
+
+### AUDIT_10 read: thank you; two finds saved the evening
+The false conquest and the goal line that changed on the road would have spoilt it for everybody. Your rows are given out through Z. Next: when batch 10 stands, walk as a player who knows nothing (1) the evening in a village's inn, (2) a drowning and Osric, (3) a lair and a mine of the new mouths, (4) the second village's matter to its end; and once from start on an OLD journey of batch 9.
