@@ -1,9 +1,10 @@
-# Result 1225_125223_motion-water12b_gt8 (part, 1 to come, 13:21 UTC, by GT8)
+# Result 1225_125223_motion-water12b_gt8 (final, 13:56 UTC, by GT8)
 - branch: claude/prod-motion-water@00f62329; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_n_water_e2e | **FAIL** | 1 | 425 | 0 | 2 |
+| test_out_of_the_water | guard | 124 | 2703 | 0 | 0 |
 | test_swim_and_needs | PASS | 0 | 39 | 0 | 0 |
 | test_toast_whole | PASS | 0 | 39 | 0 | 0 |
 
@@ -12,6 +13,21 @@
   [PASS] DROWN :: he wakes as after any other fall: its hours, its health, its wound, its price -- { "outcome": &"rescued", "victor": &"environment", "hours": 4, "hp": 0.5, "coin_taken": 0, "wound": &"", "wound_chance": 0.25, "text": "Someone found you, carried you to safety and tended your hurts. Hours have passed.", "wound_text": "" } | 0 of 524, 251 min, hp 50, (-54.21883, -0.043152, 25.81799)
   [FAIL] DROWN :: and what came meanwhile is read after it -- after 5.5 s: What came meanwhile.
 N_WATER_E2E_SUMMARY: passed=67 failed=1
+```
+
+**test_out_of_the_water** (rc=124, 2703 s)
+```
+  [FAIL] OW8 :: steered as a player does, 0 kg: 2 of 54 places keep him over 10 s, the longest 33.7 s
+  [FAIL] OW8 :: steered as a player does, 45 kg: 2 of 54 places keep him over 10 s, the longest 60.0 s
+(tail)
+     IN VAIN (-86.8, 24.5) to (-87.0, 24.4), 0 kg, ten seconds, then another shore: at (-89.8, -2.65, 24.2): he stood on it and slid back
+     LOW LEDGE (-65.4, 16.4) to (-73.6, 11.6), 0 kg, dry after ten seconds but no further that way: at (-75.83, -1.2, 10.23), 0.40 over the water
+     IN VAIN (-125.9, 165.6) to (-118.2, 166.6), 0 kg, ten seconds, then another shore: at (-118.66, -2.0, 166.41): the edge lies 0.62 over the water, within his reach and yet refused
+     IN VAIN (-131.6, 173.9) to (-120.7, 176.8), 0 kg, ten seconds, then another shore: at (-121.03, -1.92, 176.76): a deck over his head
+     HELD  (-131.6, 173.9) to (-120.7, 176.8), 0 kg: 60.0 s, 3 leaps, ends at (-134.0, -2.67, 186.0), wall false (0.0, 0.0, 0.0); the bank over the water -0.90 -0.90 -0.40 -0.40 -0.40 -0.40 0.60 0.60 0.60 0.60 1.10 1.25 1.40 1.55 1.71 
+     IN VAIN (-127.6, 183.1) to (-121.9, 183.9), 0 kg, ten seconds, then another shore: at (-122.21, -1.68, 183.79): the edge lies 0.87 over the water, within his reach and yet refused
+     IN VAIN (-134.9, 190.1) to (-146.1, 188.6), 0 kg, ten seconds, then another shore: at (-145.82, -1.99, 188.58): the edge lies 0.69 over the water, within his reach and yet refused
+     IN VAIN (-127.6, 210.4) to (-125.8, 210.4), 0 kg, ten seconds, then another shore: at (-126.16, -1.99, 210.58): the edge lies 0.43 over the water, within his reach and yet refused
 ```
 
 **test_swim_and_needs** (rc=0, 39 s)
