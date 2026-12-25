@@ -1,0 +1,8 @@
+#!/bin/bash
+# stopjob LABEL-PART: stop my own running job(s) whose data folder carries that name; they stay queued, no verdict is kept
+cd /home/user/w
+for p in $(pgrep -f 'godot --headless'); do tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -q "^XDG_DATA_HOME=/home/user/w/xdg/.*$1" && kill $p && echo "stopped $p"; done
+sleep 8; python3 - <<'P'
+import json
+W='/home/user/w/'; A=list(open(W+'results.jsonl')); L=[l for l in A if json.loads(l)['rc']!=-15]; open(W+'r.n','w').writelines(L); __import__('os').replace(W+'r.n',W+'results.jsonl'); open(W+'seen_results','w').write(str(len(L))); print('rows dropped',len(A)-len(L))
+P

@@ -1,0 +1,4 @@
+#!/bin/bash
+# show NAME: the request, every claim on it, and what runs here
+R=/home/user/RealmGDX; H=origin/claude/cloud-hub; git -C $R fetch -q; git -C $R show $H:docs/cloud/gate/REQ_$1.md
+for f in $(git -C $R ls-tree --name-only $H docs/cloud/gate/ | grep "RES_$1"); do echo "== $f"; git -C $R show $H:$f | grep -iE 'taken|to come|superseded|^\| test' | cut -c1-600; done; cat /home/user/w/state

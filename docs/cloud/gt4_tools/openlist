@@ -1,0 +1,9 @@
+#!/bin/bash
+# openlist: every request of 25 December with suites that nobody names, newest shas marked; the lead's order is in QUEUE.md
+cd /home/user/w; R=/home/user/RealmGDX
+for q in $(git -C $R ls-tree --name-only origin/claude/cloud-hub docs/cloud/gate/ | grep -E 'REQ_122[5-9]' | sed 's/.*REQ_//;s/.md//' | grep -v 'switch-go'); do
+  f=$(python3 bin/free.py $q); [ -n "$f" ] || continue
+  t=$(git -C $R show origin/claude/cloud-hub:docs/cloud/gate/REQ_$q.md); b=$(sed -n 's/^- branch: \([^ ]*\).*/\1/p' <<<"$t" | head -1); s=$(sed -n 's/^- commit: \([0-9a-f]*\).*/\1/p' <<<"$t" | head -1 | cut -c1-9); h=$(git -C $R rev-parse --short=9 origin/$b 2>/dev/null)
+  w=$(git -C $R ls-tree --name-only origin/claude/cloud-hub docs/cloud/gate/ | grep -c "RES_$q")
+  echo "$q $([ "$s" = "$h" ] && echo NEWEST || echo older) pages:$w :: $f" | cut -c1-${1:-260}
+done

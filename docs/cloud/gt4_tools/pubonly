@@ -1,0 +1,5 @@
+#!/bin/bash
+cd /home/user/w; exec python3 -c "
+import sys
+s=open('/home/user/w/bin/run_new.py').read().split('\nFOREIGN=')[0]
+exec(s); render(sys.argv[1])" "$1"

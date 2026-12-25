@@ -1,0 +1,25 @@
+#!/bin/bash
+# hub "message" files... : commit the named files and push, rebasing on refusal; the runner's own pushes go on in the background
+if [ -z "$HUB_BG" ] && tr '\0' ' ' < /proc/$PPID/cmdline | grep -q run_new.py; then
+  HUB_BG=1 setsid nohup "$0" "$@" >> /home/user/w/push.log 2>&1 < /dev/null 9>&- &
+  echo "push handed on: $1"; exit 0
+fi
+exec 9>/home/user/w/hub.lock; flock 9
+cd /home/user/w/hub || exit 1
+m="$1"; shift; git add -- "$@"
+ci() { # commit whatever has changed, a page may be rewritten while we wait
+  git add -u; git diff --cached --quiet && return
+  printf '%s\n\n<the attribution lines of your own session>\n' "$m" |
+    git -c user.name=LeviticusFigglebottom -c user.email=LeviticusFigglebottom@users.noreply.github.com commit -q -F -
+}
+heal() { # a rebase cut off half way: with no conflict its head holds everything, else it is undone
+  local d; d=$(git rev-parse --git-path rebase-merge)
+  [ -d "$d" ] || return
+  if [ -n "$(git ls-files -u)" ] || [ -s "$d/git-rebase-todo" ]; then git rebase --abort; else git rebase --quit; git checkout -q -B hub-local; fi
+}
+for i in $(seq 20); do
+  heal; ci
+  git pull -q --rebase origin claude/cloud-hub 2>/dev/null && git push -q origin HEAD:claude/cloud-hub 2>/dev/null && { echo "pushed $(git rev-parse --short HEAD) $m"; exit 0; }
+  sleep $((1+RANDOM%4))
+done
+echo "PUSH FAILED: $(git status -sb | head -3 | tr '\n' ' ')"; exit 1

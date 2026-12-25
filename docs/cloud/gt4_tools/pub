@@ -1,0 +1,6 @@
+#!/bin/bash
+# pub REQ "message": render that RES with its note, and push it
+cd /home/user/w; if [ -f req/$1.more ]; then { head -1 req/$1.note; cat req/$1.more; } > req/$1.n && mv req/$1.n req/$1.note; fi; python3 -c "
+import sys
+s=open('/home/user/w/bin/run_new.py').read().split('\nFOREIGN=')[0]
+exec(s); render(sys.argv[1])" "$1" && bin/hub "$2" docs/cloud/gate/RES_$1.md docs/cloud/STATUS_GT4.md | tail -1

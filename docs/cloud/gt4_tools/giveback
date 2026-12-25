@@ -1,0 +1,12 @@
+#!/bin/bash
+# giveback RESNAME "why": drop whatever of a claim has not run, close its page, take its tree out of the import line
+cd /home/user/w; python3 - "$1" <<'P'
+import json,sys
+W='/home/user/w/';q=sys.argv[1];done={r['label'] for r in map(json.loads,open(W+'results.jsonl')) if r['req']==q}
+n=0
+with open(W+'drop.jsonl','a') as f:
+    for j in map(json.loads,open(W+'jobs.jsonl')):
+        if j['req']==q and j['label'] not in done: f.write(json.dumps(dict(req=q,label=j['label']))+'\n'); n+=1; t=j['tree']
+L=[l for l in open(W+'tc_queue') if n==0 or l.strip()!=t]; open(W+'tc_queue','w').writelines(L); print('given back',n)
+P
+printf '# Result %s (closed)\n%s\n' "$1" "$2" > hub/docs/cloud/gate/RES_$1.md; timeout 60 bin/hub "GT4: $1 given back" docs/cloud/gate/RES_$1.md
