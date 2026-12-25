@@ -233,16 +233,21 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 	var stalls: Array = []
 	var sellers: Array = []
 	for r: Dictionary in residents:
-		if String(r["work"]) != "":
+		if String(r["work"]) != "" and String(r["role"]) != "innkeep":
 			sellers.append(r)
 	var market_piece := String((cfg.get("stall", {}) as Dictionary).get("market_piece", "market_stall"))
+	# Lane N: a stall to a keeper. Where there are more stalls than people of a trade, one of those without a trade keeps it.
+	var n_stalls := (rec.get("centre_pieces", []) as Array).filter(func(pc0: Dictionary) -> bool: return String(pc0["type"]) == market_piece).size()
+	for r1: Dictionary in residents:
+		if sellers.size() < n_stalls + 1 and String(r1["work"]) == "" and String(r1["age_band"]) == "adult" and int(r1["person"]) == 0 and String(r1["role"]) != "innkeep":
+			sellers.append(r1)
 	var mi2 := 0
 	for pi in (rec.get("centre_pieces", []) as Array).size():
 		var pc: Dictionary = rec["centre_pieces"][pi]
 		if String(pc["type"]) != market_piece:
 			continue
 		var seller_id := ""
-		if not sellers.is_empty():
+		if mi2 < sellers.size():
 			seller_id = String(sellers[(mi2 + 1) % sellers.size()]["id"])
 		var gl: Array = []
 		if not goods.is_empty():
@@ -269,6 +274,7 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 			stall_seller[String(s["seller"])] = String(s["piece"])
 	var midday := int(sch.get("midday", 12))
 	var tday: Dictionary = sch.get("town", {}) if not ["", "farmstead", "hamlet"].has(String(rec.get("tier", ""))) else {}
+	var skeep: Dictionary = sch.get("town", {})        # a stall is kept the same hours everywhere
 	for ri in residents.size():
 		var r: Dictionary = residents[ri]
 		var plan: Array = [[0, "home", String(r["home"])]]
@@ -280,11 +286,12 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 		if is_keeper:
 			plan.append([int(sch.get("wake", 6)), "inn", String(r["work"])])
 			plan.append([int(sch.get("home", 21)) + 2, "home", String(r["home"])])
-		elif not tday.is_empty() and String(r["work"]) != "" and stall_seller.has(String(r["id"])):
-			if int(sch.get("work_from", 7)) < int(tday["stall_from"]):
+		elif not skeep.is_empty() and stall_seller.has(String(r["id"])):
+			var has_shop := String(r["work"]) != ""
+			if has_shop and int(sch.get("work_from", 7)) < int(skeep["stall_from"]):
 				plan.append([int(sch.get("work_from", 7)), "work", String(r["work"])])      # the goods are fetched from the shop first
-			plan.append([int(tday["stall_from"]), "centre", String(stall_seller[String(r["id"])])])
-			plan.append([int(tday["stall_to"]), "work", String(r["work"])])
+			plan.append([int(skeep["stall_from"]), "centre", String(stall_seller[String(r["id"])])])
+			plan.append([int(skeep["stall_to"]), "work", String(r["work"])] if has_shop else [int(skeep["stall_to"]), "home", String(r["home"])])
 			_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
 		elif not tday.is_empty() and String(r["work"]) == "":
 			for turn in 2:
@@ -303,9 +310,7 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 				_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
 		elif String(r["work"]) != "":
 			plan.append([int(sch.get("work_from", 7)), "work", String(r["work"])])
-			if stall_seller.has(String(r["id"])):
-				plan.append([midday, "centre", String(stall_seller[String(r["id"])])])
-			elif pc_pick != "" and RealmRng.draw_f01(seed, ent, S_CAST, 11000 + rkey, 0) < float(sch.get("centre_p", 0.6)):
+			if pc_pick != "" and RealmRng.draw_f01(seed, ent, S_CAST, 11000 + rkey, 0) < float(sch.get("centre_p", 0.6)):
 				plan.append([midday, "centre", pc_pick])
 			plan.append([int(sch.get("back_to_work", 13)), "work", String(r["work"])])
 			_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)

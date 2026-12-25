@@ -100,6 +100,10 @@ static func context(rec: Dictionary, cast: Dictionary, shops: Dictionary, seed: 
 			kept[id0] = true
 			keeps[String((hands.pop_back() as Array)[1])] = id0
 	ctx["keeps"] = keeps
+	ctx["sellers"] = {}                # who has a stall on the square
+	for s0: Dictionary in cast.get("stalls", []):
+		if s0.has("piece_index"):
+			ctx["sellers"][String(s0.get("seller", ""))] = true
 	var line: Array = []               # one of each household, by lot: who stands in line when bread is short
 	var stood := {}
 	var residents: Array = cast.get("residents", [])
@@ -255,7 +259,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	var siege := _any(st, _r("siege").get("crises", []) as Array)
 	var feast := bool(st.get("feast", false)) and not _any(st, _r("feast").get("spared", []) as Array)
 	# ---- a day like any other: many of those without a trade have no reason to go out
-	if not bool(st.get("market", false)) and not feast and wid == "" and _f(seed, ent, ri, 9) < float(_r("quiet").get("home_p", 0.0)):
+	if not bool(st.get("market", false)) and not feast and wid == "" and not (ctx.get("sellers", {}) as Dictionary).has(id) and _f(seed, ent, ri, 9) < float(_r("quiet").get("home_p", 0.0)):
 		for h0 in range(6, 18):
 			if String((out[h0] as Array)[0]) in ["centre", "work"]:
 				out[h0] = home
@@ -385,6 +389,8 @@ static func _at_trade(r: Dictionary, wid: String, ri: int, ctx: Dictionary, st: 
 				out.append(["work", wid])
 		elif h >= 18 and String(p[0]) in [INN, "centre"]:
 			out.append(p)
+		elif not shut and not to_gate and String(p[0]) == "centre" and h >= 8 and h < 18 and (ctx.get("sellers", {}) as Dictionary).has(String(r["id"])):
+			out.append(p)                                        # his stall is kept the market's hours, whatever his house's are
 		elif stroll >= 0 and _in(h, stroll, stroll + int(_r("shut").get("stay_h", 2))) and not (ctx["pieces"] as Array).is_empty():
 			out.append(["centre", _piece(ctx, "", seed, ent, ri)])
 		else:

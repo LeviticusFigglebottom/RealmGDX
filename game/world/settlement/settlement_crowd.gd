@@ -32,6 +32,10 @@ const TIER_HYST_M := ValleyResidents.TIER_HYST_M
 const TIER_A_CAP := 12
 const TIER_B_CAP := 16
 const SHADOW_CASTERS := 3
+## Lane N: so many of the drawn may be keepers behind their stalls whatever the crowd before them: a stall is laid out and lit
+## only while its keeper is drawn there (SettlementStall).
+const KEEPERS_CAP := 14
+const META := &"settlement_crowd"
 const SCAN_PER_FRAME := 16
 ## Lane N: residents a frame who take up their town's new day (CityDay; it is laid out for all of them on a worker, _lay_town).
 const DAYS_PER_FRAME := 8
@@ -99,6 +103,8 @@ class Town extends RefCounted:
 	var lay_rev := 0
 	var pieces := {}               # building id -> its record, while live
 	var arms := {}                 # gate -> the road outside it: Array of Vector2, nearest first
+	var keeps := {}                # lane N: which of the cast's residents (ri) -> the centre piece that is his stall
+	var boards := {}               # that piece -> its SettlementStall in the world, once the site has come
 
 
 class Agent extends RefCounted:
@@ -146,6 +152,7 @@ class Agent extends RefCounted:
 	var synced := false                 # drawn: standing or walking where the clock had them when they came into view
 	var aside := StepAside.new()
 	var base := Vector2.ZERO            # their place without the room they give others
+	var stall := -1                     # the centre piece that is their stall (Town.keeps)
 	var vel := Vector2.ZERO             # how they moved in the last frame, m/s
 	var rig: CrowdRig = null
 	var anim: RigAnimator = null
@@ -201,6 +208,8 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 	clock = p_clock
 	seed_val = int(design.get(&"seed_val")) if design != null else 1
 	_design = design
+	if world != null:
+		world.set_meta(META, weakref(self))             # ValleyWorld.place_of asks where somebody is
 	world_seed = int(opts.get("world_seed", seed_val))
 	visuals = bool(opts.get("visuals", true))
 	_mat = opts.get("npc_mat", null) as Material
@@ -220,6 +229,7 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 		tw.cast = SettlementPeople.cast(rec, seed_val, mine)
 		if CityDay.has_day(rec):
 			CityDay.appoint(rec, tw.cast, seed_val)
+		tw.keeps = stalls_of(tw.cast)
 		towns.append(tw)
 		var cul := String(rec.get("culture", "hearthfolk"))
 		if visuals and not warmed.has(cul):
@@ -234,6 +244,145 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 		_own_rigs = true
 	if visuals:
 		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
+
+
+## Lane N: whose stall is which: index in the cast -> index of the centre piece. One stall to a keeper.
+static func stalls_of(cast: Dictionary) -> Dictionary:
+	var by_id := {}
+	for s: Dictionary in cast.get("stalls", []):
+		if s.has("piece_index") and String(s.get("seller", "")) != "" and not by_id.has(String(s["seller"])):
+			by_id[String(s["seller"])] = int(s["piece_index"])
+	var out := {}
+	var residents: Array = cast.get("residents", [])
+	for ri in residents.size():
+		if by_id.has(String(residents[ri]["id"])):
+			out[ri] = by_id[String(residents[ri]["id"])]
+	return out
+
+
+## Whether `a` stands behind his own stall now, not on the way to it nor from it.
+static func at_stall(a: Agent) -> bool:
+	return a.stall >= 0 and a.phase == PH_AT and int((a.spots[a.entry] as Dictionary).get("stall", -1)) == a.stall
+
+
+## Whether the stall at centre piece `piece` of settlement `rec_id` is kept now, and by whom and when today it is:
+## {known, kept, name, from, until}; from -1: not today. {known: false} while the place is not alive.
+func stall_now(rec_id: String, piece: int) -> Dictionary:
+	for tw: Town in towns:
+		if String(tw.rec["id"]) != rec_id or not tw.live:
+			continue
+		for a: Agent in tw.agents:
+			if a.stall != piece:
+				continue
+			var from := -1
+			var until := -1
+			for h in 24:
+				if int((a.spots[a.hours[h]] as Dictionary).get("stall", -1)) == piece:
+					from = h if from < 0 else from
+					until = h + 1
+			return {"known": true, "kept": at_stall(a), "name": a.name, "from": from, "until": until}
+		return {"known": true, "kept": false, "name": "", "from": -1, "until": -1}
+	return {"known": false}
+
+
+## Where one of the people of settlement `sid` is at `hour` (below 0: now) and what he does there, by the very day his place keeps:
+## its market, its shut houses, who has gone to town. `who`: a Chronicle person's id, or a resident's key or name. {} where nobody
+## of that name lives. {key, name, person, calling, role, kind (home, work, inside, centre, inn, post, queue, away), pos: Vector2,
+## y, indoors, asleep, walking, building (its id, "" on the square), type (what that house is), from, until (the hours of that stay),
+## stall (centre piece, -1), town}. A place that is not alive answers by the plan; one that is, by the man himself.
+func whereabouts(sid: int, who: Variant, hour := -1.0) -> Dictionary:
+	for tw: Town in towns:
+		if int(tw.rec.get("settlement_id", 0)) != sid or sid == 0:
+			continue
+		var residents: Array = tw.cast["residents"]
+		for ri in residents.size():
+			var r: Dictionary = residents[ri]
+			if r.has("visitor") or (int(r.get("person", 0)) != int(who) if who is int else String(r["id"]) != String(who) and String(r["name"]) != String(who)):
+				continue
+			return _whereabouts(tw, ri, r, hour)
+	return {}
+
+
+func _whereabouts(tw: Town, ri: int, r: Dictionary, hour: float) -> Dictionary:
+	var now := clock.minute_f() / 60.0 if clock != null else 12.0
+	var at_h := fposmod(now if hour < 0.0 else hour, 24.0)
+	var h := int(at_h)
+	var plan := CityDay.hours_of_day(r, ri, tw.ctx, tw.day)
+	var out := {"key": String(r["id"]), "name": String(r["name"]), "person": int(r.get("person", 0)), "calling": String(r.get("calling", "")), "role": String(r.get("role", "")),
+		"kind": String(plan[h][0]), "building": "", "type": "", "y": float(tw.rec.get("ground_y", 0.0)), "walking": false, "stall": -1, "town": String(tw.rec.get("name", ""))}
+	var from := h
+	var until := h + 1
+	while h - from < 23 and plan[posmod(from - 1, 24)] == plan[h]:
+		from -= 1
+	while until - h < 24 and plan[until % 24] == plan[h]:
+		until += 1
+	out["from"] = posmod(from, 24)
+	out["until"] = until % 24
+	var bmap := {}
+	for b: Dictionary in tw.rec["buildings"]:
+		bmap[String(b["id"])] = b
+	var a: Agent = tw.agents[ri] if tw.live and ri < tw.agents.size() else null
+	var s := {}
+	if a != null and absf(fposmod(at_h - now + 12.0, 24.0) - 12.0) < 0.05:      # the man himself: the weather and a sickness too
+		s = a.spots[a.entry]
+		out["kind"] = a.place_kind
+		out["pos"] = a.pos2
+		out["walking"] = a.phase == PH_WALK
+	else:
+		var tmp := Town.new()                                                    # as he would be placed; nobody's room is taken by it
+		tmp.rec = tw.rec
+		tmp.ctx = tw.ctx
+		tmp.keeps = tw.keeps
+		tmp.doors = tw.doors
+		s = _spot(tmp, null, ri, String(plan[h][0]), String(plan[h][1]), bmap, tw.rec.get("centre_pieces", []), 0)
+		out["pos"] = s["pt"]
+	out["indoors"] = bool(s["indoors"]) and not bool(out["walking"])
+	out["stall"] = int(s.get("stall", -1))
+	var an := String(s["anchor"])
+	if an.begins_with("b:") and bmap.has(an.substr(2)):
+		out["building"] = an.substr(2)
+		out["type"] = String((bmap[an.substr(2)] as Dictionary)["type"])
+		out["y"] = float((bmap[an.substr(2)] as Dictionary)["y"])
+	out["asleep"] = bool(out["indoors"]) and String(out["kind"]) == "home" and (at_h >= 22.0 or at_h < 6.0)
+	return out
+
+
+## Everybody of settlement `sid` with what they do at `hour`, as `whereabouts` has each; villagers in for the market not among them.
+func everybody(sid: int, hour := -1.0) -> Array:
+	var out: Array = []
+	for tw: Town in towns:
+		if sid != 0 and int(tw.rec.get("settlement_id", 0)) == sid:
+			for ri in (tw.cast["residents"] as Array).size():
+				var r: Dictionary = tw.cast["residents"][ri]
+				if not r.has("visitor"):
+					out.append(_whereabouts(tw, ri, r, hour))
+	return out
+
+
+## Each stall of the living places as its keeper has it: laid out while he is drawn behind it, else covered.
+func _lay_stalls() -> void:
+	for tw: Town in towns:
+		if tw.live and not tw.keeps.is_empty():
+			_find_boards(tw)
+			for ri: int in tw.keeps:
+				var a: Agent = tw.agents[ri]
+				var b: Variant = tw.boards.get(a.stall)
+				if is_instance_valid(b):
+					(b as SettlementStall).lay(at_stall(a) and a.tier != TIER_C)
+
+
+func _find_boards(tw: Town) -> void:
+	var missing := {}
+	for piece: int in tw.keeps.values():
+		if not is_instance_valid(tw.boards.get(piece)):
+			missing[piece] = tw.rec["centre_pieces"][piece]["pos"]
+	if missing.is_empty() or not is_inside_tree():
+		return
+	for n: Node in get_tree().get_nodes_in_group(SettlementStall.GROUP):
+		var at := Vector2((n as Node3D).global_position.x, (n as Node3D).global_position.z)
+		for piece2: int in missing:
+			if at.distance_squared_to(missing[piece2]) < 0.1:
+				tw.boards[piece2] = n
 
 
 ## Lane N: who comes to a town's market day from the villages about it stands in the town's cast too (CityDay.visitors); `guests`
@@ -315,6 +464,7 @@ func _lay_town(tw: Town, st: Dictionary, out: Array) -> void:
 	mine.doors = tw.doors
 	mine.arms = tw.arms.duplicate()
 	mine.ctx = tw.ctx
+	mine.keeps = tw.keeps
 	var pieces: Array = tw.rec.get("centre_pieces", [])
 	var residents: Array = tw.cast["residents"]
 	for ri in residents.size():
@@ -399,6 +549,12 @@ func teardown() -> void:
 
 func _exit_tree() -> void:
 	teardown()
+
+
+## The crowd of a world, null without one.
+static func of_world(w: Object) -> SettlementCrowd:
+	var v: Variant = (w.get_meta(META) as WeakRef).get_ref() if w != null and w.has_meta(META) else null
+	return v as SettlementCrowd if is_instance_valid(v) and not (v as SettlementCrowd)._torn_down else null
 
 
 # ------------------------------------------------------------------ tick
@@ -518,16 +674,19 @@ func _assign_tiers() -> void:
 		had[a] = a.tier
 		a.tier = TIER_C
 	_drawn.clear()
+	var keepers := mini(order.filter(func(k: Agent) -> bool: return at_stall(k) and k.dist <= TIER_B_M).size(), KEEPERS_CAP)      # places kept for them
 	for a: Agent in order:
+		var keeper := at_stall(a) and a.dist <= TIER_B_M and keepers > 0
 		var a_lim := TIER_A_M + (TIER_HYST_M if int(had[a]) == TIER_A else 0.0)
 		if a.dist <= a_lim and n_a < TIER_A_CAP:
 			a.tier = TIER_A
 			n_a += 1
-		elif a.dist <= TIER_B_M + TIER_HYST_M and n_b < TIER_B_CAP:
+		elif a.dist <= TIER_B_M + TIER_HYST_M and n_b + (0 if keeper else keepers) < TIER_B_CAP:
 			a.tier = TIER_B
 			n_b += 1
 		else:
 			continue
+		keepers -= int(keeper)
 		_drawn.append(a)
 	for a: Agent in _all:
 		if a.tier == TIER_C:
@@ -537,6 +696,7 @@ func _assign_tiers() -> void:
 			if casts:
 				n_sh += 1
 			a.rig.set_casts_shadow(casts)
+	_lay_stalls()
 	_count(n_sh)
 
 
@@ -938,6 +1098,7 @@ func _wake_some(tw: Town, budget_us: int) -> bool:
 		a.town = tw
 		a.r = r
 		a.ri = ri
+		a.stall = int(tw.keeps.get(ri, -1))
 		a.key = String(r["id"])
 		a.name = String(r["name"])
 		a.eid = AiData.key_id(a.key)
@@ -1005,6 +1166,10 @@ func _sleep(tw: Town) -> void:
 		a.anim = null
 		a.look = null
 	tw.agents.clear()
+	for b: Variant in tw.boards.values():
+		if is_instance_valid(b):
+			(b as SettlementStall).lay(false)
+	tw.boards.clear()
 	tw.stood.clear()
 	tw.pieces = {}
 	tw.by_key.clear()
@@ -1049,6 +1214,15 @@ func _stand(tw: Town, anchor: String, pt: Vector2) -> void:
 func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictionary, pieces: Array, i: int) -> Dictionary:
 	var c: Vector2 = tw.rec["pos"]
 	var ent := RealmRng.hash_string(String(tw.rec["id"])) % 100000
+	if kind == "centre" and tw.keeps.has(ri) and id == SettlementStall.TYPE:      # lane N: behind the counter of his own stall
+		var own: int = tw.keeps[ri]
+		var turn := float(int(pieces[own].get("rot", 0))) * PI * 0.5
+		var sp: Vector2 = pieces[own]["pos"]
+		var at := func(l: Vector2) -> Vector2:
+			var w := Basis(Vector3.UP, turn) * Vector3(l.x, 0.0, l.y)
+			return sp + Vector2(w.x, w.z)
+		var in_by: Vector2 = at.call(SettlementStall.BEHIND)
+		return {"anchor": "stall:%d" % own, "apt": in_by, "pt": at.call(SettlementStall.KEEP_AT), "via": [in_by], "yaw": turn, "indoors": false, "kind": kind, "stall": own}
 	if kind == "centre":
 		var cand: Array = []
 		for pi in pieces.size():
