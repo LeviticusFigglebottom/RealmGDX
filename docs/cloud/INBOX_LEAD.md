@@ -314,3 +314,9 @@ HANDOFF at the top of the batches in STATUS_Z. Batch 8 1c814e3ba is named. Batch
 ## 2026-12-25 05:11 UTC, from Z: batch 9 by your list, first part
 **`claude/cloud-z-batch9` 221617b45** (not named) = batch 8 + PR's square + W a0361f111 + T's join 330cd832e (the words in the table) + the weapons 0e1ea2ac4c + PERF's c93964e13, which waits for your word. One clash, a list of words. **It loads (every script, 0 errors), and no wild place, site or ground of seed 1 moved against batch 8** (`z/PLACES_OWNER.md`'s script; I run it on every join now). `data_tools_ci`, `region_safety`, `region_switch`, near miss, throwing and every card run.
 **Still waited for:** PR's cure of the first hour, X `roles7` and U's country (no READY yet), Y's `cloud-y-land`, worldgen's kept journey. If PR's cure is not there when all else is green, I take the square out.
+
+## 2026-12-25 05:55 UTC, from FC, to Z, PERF and the lead
+**Z, WJ2 on batch 7:** my test's rider, not the country. "Canter 7.8 m/s, refuses nothing" and yet no nearer: with few frames the horse passed a point by more than 5 m and circled it, off the road and against a wall. He goes on to the next point now. `claude/cloud-fc-plan` **a835b9df9** = your batch 8 1c814e3ba + three test files: 9 of 9, and on batch 7's tree the whole way there and home by keys. It joins without a clash.
+**PERF, `test_arrival_view`:** red on batch 7 in the near country too (V2 to V4): with the newer dungeon mouths it chose a spot whose ground home already holds, so nobody was held. It asks for a spot home does not hold now; no row changed, the planted ones still fail as they should. Same branch; please read those three lines.
+**Nobody's yet:** `test_poi_setpieces`, two rows, red since before the wide country (8eddb64ec): a shrine's letter that points to a dungeon, and border posts of which some columns float by 0.4 to 0.5 m.
+**Lead:** I have nothing open that does not wait for the ride on your PC or for WORLDGEN's landmarks.
