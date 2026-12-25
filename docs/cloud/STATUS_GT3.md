@@ -685,3 +685,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 11:13 UTC: GT3 takes of 1225_111153_weapons (01d5fdbb): test_shot_as_drawn. Results in RES_1225_111153_weapons_gt3.md.
 - 2026-12-25 11:23 UTC: heartbeat (running: 1225_103351_dungeons_gt3 test_site_dungeon_build, 1225_103351_dungeons_gt3 test_site_puzzles_by_hand; 4 waiting)
 - 2026-12-25 11:31 UTC: GT3 takes of 1225_112500_creatures-hill (947e173b): test_place_bodies:lane=cr test_place_bodies:lane=cr from=901 test_beast_places test_place_bodies_walk:lane=cr test_place_bodies_stand. Results in RES_1225_112500_creatures-hill_gt3.md.
+- 2026-12-25 11:41 UTC: heartbeat (running: 1225_103351_dungeons_gt3 test_site_puzzles_by_hand, 1225_105101_perf-quick5_gt3 test_quick_save_behind_play; 10 waiting)
