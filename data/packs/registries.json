@@ -4927,6 +4927,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.walkers",
+   "match": "themes/*/towns/walkers.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.horses",
    "match": "themes/*/towns/horses.json",
    "collections": []
