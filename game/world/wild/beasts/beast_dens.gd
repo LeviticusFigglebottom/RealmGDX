@@ -630,7 +630,7 @@ func _pit_cliff(s: float) -> void:
 
 ## No bank, no wall: one dead tree in the open, and everything that was ever killed here about its foot and hung in its boughs.
 func _pit_tree(s: float) -> void:
-	var o := on(rr(-0.7, 0.7), -6.1)
+	var o := on(rr(-1.9, 1.9), rr(-7.6, -5.9))
 	var seats := snag(o, rr(6.8, 9.6), Vector3(rr(-1.2, 1.2), 0, rr(-0.4, 0.9)), rr(0.55, 0.75), 10)
 	for i in 6:                                            # skulls and long bones caught in it: who put them there?
 		var q := seats[i]
@@ -638,12 +638,12 @@ func _pit_tree(s: float) -> void:
 			skull(q + Vector3(0, -0.45, 0), r() * TAU, rr(0.5, 0.8), "oldbone", 0.4)
 		else:
 			bone(q + Vector3(0, -0.05, 0), q + Vector3(rr(-0.2, 0.2), -rr(0.5, 0.9), rr(-0.2, 0.2)), 0.04, "freshbone", 5)
-	_heap(Vector2(o.x, -5.7), Vector2(1.25, 1.15), rr(1.0, 1.5))
+	_heap(Vector2(o.x * 0.75, o.z + rr(0.3, 0.9)), Vector2(rr(0.8, 1.35), rr(0.85, 1.3)), rr(0.8, 1.6))
 	var ring := 3 + posmod(sd / 5, 6)
 	for i in ring:                                         # stones about it that were a ring once
 		var a := PI * 0.5 + 0.7 + (TAU - 1.4) * float(i) / float(ring - 1) + rr(-0.1, 0.1)
 		var q := on(cos(a) * rr(4.6, 5.6), -5.2 + sin(a) * rr(4.4, 5.2), 0.5)
-		var tall := rr(0.8, 2.3)
+		var tall := rr(0.8, 2.5)
 		var bow := Vector3(rr(-0.2, 0.2), 0, rr(-0.2, 0.2)) * tall      # rough-hewn, sunk askew
 		limb(PackedVector3Array([q - Vector3(0, 0.75, 0), q + Vector3(0, tall * 0.1, 0) + bow * 0.3, q + Vector3(0, tall * 0.42, 0) + bow * 0.7, q + Vector3(0, tall * 0.62, 0) + bow]), PackedFloat32Array([rr(0.44, 0.52), rr(0.46, 0.56), rr(0.36, 0.44), rr(0.12, 0.24)]), "stone", 6, 0.22, 0.1)
 		_solid(q, Vector3(0.8, tall, 0.8))
@@ -656,7 +656,7 @@ func _pit_tree(s: float) -> void:
 ## nobody holds. The army left; those who followed it for its dead stayed.
 func _pit_dugout(s: float) -> void:
 	var high := rr(1.5, 2.3)
-	var gap := rr(2.7, 3.2)
+	var gap := rr(2.5, 3.3)
 	var ph := float(posmod(sd, 7))
 	var arm := [rr(-6.4, -0.2), rr(-3.2, 0.2)]             # how far each wall still comes out: shells took the rest
 	if s > 0.0:
@@ -702,7 +702,7 @@ func _pit_dugout(s: float) -> void:
 	limb(PackedVector3Array([pole, tip]), PackedFloat32Array([0.075, 0.04]), "wood", 6)
 	cloth(tip + Vector3(0, -0.1, 0), tip + Vector3(-s * 0.1, -1.7, -0.05), tip + Vector3(s * 0.55, -2.6, 0.2), tip + Vector3(s * 1.25, -0.5, 0.1), "cloth", 0.12, 7, 0.5)
 	_solid(pole + Vector3(0, 0.6, 0), Vector3(0.3, 2.4, 0.3))
-	_heap(Vector2(0.0, -5.3), Vector2(0.92, 0.85), rr(0.7, 1.05))
+	_heap(Vector2(rr(-0.4, 0.4), rr(-5.9, -4.6)), Vector2(rr(0.7, 0.92), rr(0.7, 1.05)), rr(0.7, 1.15))
 	for i in 3:                                            # a shield and two spear shafts among it
 		var q := on(rr(-2.0, 2.0), rr(-4.2, -2.2), 0.05)
 		limb(PackedVector3Array([q, q + Vector3(rr(-1.2, 1.2), rr(0.0, 0.3), rr(-0.8, 0.8))]), PackedFloat32Array([0.025, 0.02]), "wood", 4)

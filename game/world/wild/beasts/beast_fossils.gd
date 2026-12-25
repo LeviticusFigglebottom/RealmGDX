@@ -219,8 +219,8 @@ func _ribs_down(line: PackedVector3Array, from: float, to: float, count: int, le
 			var m := q.lerp(e, 0.42 + h * 0.4)
 			curve(q + Vector3(0, -0.05, 0.0), m + bow * 0.8, bow * 0.35, 0.066, 0.052, "fossil", 5, 3)
 			for k in 4:
-				var t := lerpf(0.62, 0.98, float(k) / 3.0)
-				_print_of(q.lerp(e, t) + bow * 4.0 * t * (1.0 - t) * 0.8 + Vector3(0, 0, 0.03), Vector2(0.05, l * 0.055))
+				var w := lerpf(0.62, 0.98, float(k) / 3.0)
+				_print_of(q.lerp(e, w) + bow * 4.0 * w * (1.0 - w) * 0.8 + Vector3(0, 0, 0.03), Vector2(0.05, l * 0.055))
 
 
 ## A chain of bones thrown out from a joint: arm, two bones, a hand of `fingers`.

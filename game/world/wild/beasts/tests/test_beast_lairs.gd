@@ -69,6 +69,9 @@ func _run() -> void:
 	w.wild_monsters = wm
 	for row: Array in [["snow_wolf_den", "wolf_den", 10.0], ["sounder_thicket", "monster_lair", 10.0], ["carrion_kennels", "bone_pit", 6.0]]:
 		await _den(w, wm, String(row[0]), String(row[1]), float(row[2]))
+	if _ok_n + _bad != 21:                                   # an error breaks a den off without a word: seven of each
+		_bad += 1
+		print("FAIL BL0 every den was walked to its end  [%d of 21 were asked]" % (_ok_n + _bad - 1))
 	print("BEAST LAIRS: %s (%d passed, %d failed)" % ["PASS" if _bad == 0 else "FAIL", _ok_n, _bad])
 	w.free()
 	quit(0 if _bad == 0 else 1)
@@ -129,10 +132,11 @@ func _den(w: FakeWorld, wm: WildMonsters, id: String, kind: String, hour: float)
 			if bool(was[i]["shown"]) and bool(now[i]["shown"]):
 				steps = steps and (was[i]["at"] as Vector3).distance_to(now[i]["at"]) < BeastLife.RUN_MPS * 0.25 + 0.05
 		was = now
-	for i in fighters.size():
-		gone = gone and not bool(was[fighters[i]]["shown"])
+	var left := BeastLairs.fighters(form)                    # the form is another since the losses
+	for i in left:
+		gone = gone and not bool(was[i]["shown"])
 	vp.dens.tick(null, vp, at, hour, "summer")
-	_gate("BL4 " + kind, up and not vp.dens.is_live(id) and gone and steps, "roused all at once; driven off they run, and are gone")
+	_gate("BL4 " + kind, up and not vp.dens.is_live(id) and gone and not left.is_empty() and steps, "roused all at once; driven off they run, and are gone")
 	# he is away a week and more: it is winter, two have grown up and the rest have come back
 	vp.dens.tick(null, vp, at + Vector3(200, 0, 0), hour, "summer")
 	vp.bodies.tend([at + Vector3(900, 0, 0)] as Array[Vector3], hour, 0.0)
