@@ -192,3 +192,4 @@
 - heartbeat 2026-12-25 16:17 UTC: running b4.test_take_seat j1.test_we_snow_seen j1.test_we_water_e2e; 23 parts waiting
 - heartbeat 2026-12-25 16:34 UTC: running z3b.test_quit_while_loading; 34 parts waiting
 - heartbeat 2026-12-25 16:49 UTC: running z3b.test_region_close; 33 parts waiting
+- heartbeat 2026-12-25 17:05 UTC: running ov.byhand_s10_ ov.byhand_s8_ zc.toolchain; 36 parts waiting
