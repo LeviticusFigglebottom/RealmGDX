@@ -20,7 +20,7 @@ Written on the lead's "finish and pause". A stranger on another account can go o
 - **`-worth`:** as in the note of 18:36 below.
 - **`-tusk`:** a notice that had to wait is not said once it has stopped being true (the tusk he has cut off; the tell of a blow that has landed). On 85b2f01a98: test_db_bosses_e2e 12/12, op_lint, theme_lint, key_text. On 5ff1b90a53 (after it only that test changed): test_toast_whole 7/7 with a planted fault, test_db_trophy 49/49, test_whole_notices 10/10. Not run: every script loads, the whole data gates.
 - **A red that was the test:** test_db_bosses_e2e BE1 is red on plain 2671836802. The test left its talk with a townsman open and jumped to the mouth; the key belongs to a talk while it stands. Cured in `-tusk`; whoever takes `-worth` without it sees BE1 red.
-- **`-lords`:** test_db_trophy 54/54 (956a6f5bd6; no game file changed since), test_db_loot_rules 19/19, loot_lint, op_lint, theme_lint, key_text. test_db_bosses_e2e is running as this is written. **Not run:** the duels (test_db_boss_duels), test_db_boss_bodies, mount, site_after, story, every script, the whole data gates. **Not seen by anybody, not even on llvmpipe:** the lords' things on their bodies.
+- **`-lords`:** test_db_trophy 54/54 (956a6f5bd6; no game file changed since), test_db_loot_rules 19/19, loot_lint, op_lint, theme_lint, key_text. test_db_bosses_e2e 12/12 on a3b5527b2a. **Not run:** the duels (test_db_boss_duels), test_db_boss_bodies, mount, site_after, story, every script, the whole data gates. **Not seen by anybody, not even on llvmpipe:** the lords' things on their bodies.
 
 ### (c) The lead's order of 15:11 ET: where it stands, and the next steps in order
 The page is `docs/cloud/db/LORDS.md` on `-lords`.
