@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-wild_gt10 (part, 6 to come, by GT10)
+# Result 1224_233500_switch-wild_gt10 (part, 2 to come, by GT10)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **11 pass, 7 red, 6 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 15
+- **14 pass, 8 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 17
 
 **Taken by GT10, 23:27 UTC: test_wild_director, test_wild_encounters_journey, test_wild_evenings_journey, test_wild_evenings_journey_2, test_wild_evenings_journey_3, test_toll_takers_strike, test_wild_hunt_journey, test_wild_places_journey, test_wild_places_reach, test_wild_places_change, test_valley_memory_data, test_valley_memory_journey.** What is not named here is free (ten suites). REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
@@ -30,7 +30,9 @@ test_toll_takers_strike and test_wild_places_change (4d04747b): the runner was r
 **test_onward_villages is red almost throughout with the country on, and it tests something the country has replaced.** It plays the trip that builds the valley anew as another town (`AwayTown`), by the developer's switch `rebuild_trips`. With the country on `roads_shut()` is empty (VW12: "today the roads are shut" is no longer so) and a trip leads to a real town in the same world (valley_road_travel.gd, `w.region != null`). So nothing is rebuilt: the home town's people are still in the list (VW2, VW6), there is no elder of an away town and no trouble of its (VW3, VW5, VW8), and the arrival card has no words of ValleyVillages (VW1: "Halafell (, rich)").
 - Then a script error, line 450 (`hungry["towns"][tk]`, the away town's key is ""), after which the suite never ends; stopped after 17 minutes.
 - For the lane: pin the suite to REALM_REGION=0, or ask it of the country's own towns. **For the lead: Y's towns with their elders and troubles (ValleyVillages) hang on the rebuilt trip alone, so with the country on nobody meets them.** Read off the code and this log, not played by hand.
-- A run with REALM_REGION=0 follows.
+- With REALM_REGION=0 the suite is green, so it is the switch and nothing else.
+
+**test_wild_scenic_stand, 81 of 91: the same rows, one for one, as GT6 found on 2d5f2a34 (1224_205607_cloud-y-join8); nothing new, nothing of the switch** (the suite has always asked for the country itself). ST3 and ST5 at horse_poles, sky_drum, scarecrow_wedding and hay_cathedral are green when these four are walked alone (GT6): something piles up over the walk of all the places, from day 8 on. ST4 chamois_stair by night (2.9 m short) and ST8 (seven forms no horse gets up to) are the forms' own. It takes 33 minutes, so 1500 s would cut it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -48,10 +50,14 @@ test_toll_takers_strike and test_wild_places_change (4d04747b): the runner was r
 | test_valley_memory_journey [--fixed-fps 60] | 4d04747b | **FAIL** rc=1 | 379 | 4.2 | 0 |
 | test_wild_evenings_journey -- preset=old_empire seed=11 (REALM_REGION=0) | d7bfed25 | pass | 636 | 4.5 | 0 |
 | test_wild_scenic_reach | 4d04747b | pass | 223 | 4.3 | 0 |
+| test_wild_scenic_stand | 4d04747b | **FAIL** rc=1 | 1979 | 4.6 | 0 |
 | test_onward_journey | 4d04747b | pass | 552 | 4.2 | 0 |
+| test_villain_roll | 4d04747b | pass | 46 | 2.6 | 0 |
 | test_villains_journey | 4d04747b | pass | 293 | 4.1 | 0 |
+| test_villain_ears | 4d04747b | pass | 48 | 2.6 | 0 |
 | test_onward_villages | 4d04747b | **FAIL** rc=-15 | 1050 | 4.3 | 1 |
 | test_place_troubles_journey | 4d04747b | pass | 450 | 4.8 | 0 |
+| test_onward_villages (REALM_REGION=0) | 4d04747b | pass | 555 | 4.5 | 0 |
 
 **test_wild_evenings_journey** @ d7bfed25 (rc=1, 1631 s)
 ```
@@ -101,6 +107,21 @@ FAIL WJ1 the valley's wild places, the shrine among them, and its nests and grou
 ```
 FAIL MJ0 the picture stone and the dark place stand in the valley, each of an event of this world's own  [founding at (-12.0, 2.0, -84.0): 'The Empire of Osuric is founded at Pellaemund under Maud of Nororias.', year 0 | gibbet at (12.0, 4.0, 84.0): 'The threat to Pellaemund is ended.', year 5 | nearest other 73 m, 43 places]
 PASS MJ10 nothing slips in the words, no SCRIPT ERROR; planted: a place that is not there opens nothing  [[] []]
+```
+
+**test_wild_scenic_stand** @ 4d04747b (rc=1, 1979 s)
+```
+FAIL ST4 chamois_stair by night  [23:00, 2.9 m short, '', 0 lights]
+FAIL ST3 horse_poles in the saddle  [up false, rode to 2.8 m, down true, '']
+FAIL ST5 horse_poles after a load it stands as it was left  [{ "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2003, \"clear_head\": 1998, \"downs_claim\": 2000, \"fey_luck\": 1998, \"glass_chime\": 2002, \"light_feet\": 1996, \"patience\": 2004, \"quiet_dead\": 2004, \"small_wish\": 1999, \"warm_bones\": 2002, \"safe_passage\": 2004 }", "used": "[\"sc:acorn_bank|deposit\", \"sc:answering_hollow|call\", \"sc:bell_field|ring\", \"sc:chamois_stair|sit\", \"sc:dew_mirror|drink\", \"sc:down_moon|lime\", \"sc:echo_saw|stop\", \"sc:horse_poles|tie\", \"sc:hour_graves|wait\", \"sc:kings_picnic|eat\", \"sc:letter_trees|under\", \"sc:long_table|eat\", \"sc:petal_weir|ask\", \"sc:rose_window|stand\", \"sc:tuning_field|play\", \"wc:sc:acorn_bank:-950_-67|reveal\", \"wc:sc:answering_hollow:-956_695|reveal\", \"wc:sc:bell_field:895_-701|reveal\", \"wc:sc:dew_mirror:-392_163|reveal\", \"wc:sc:down_moon:-634_168|reveal\", \"wc:sc:echo_saw:-823_-188|reveal\", \"wc:sc:hour_graves:28_372|reveal\", \"wc:sc:kings_picnic:394_-115|reveal\", \"wc:sc:letter_trees:-665_-495|reveal\", \"wc:sc:long_table:-187_796|reveal\", \"wc:sc:petal_weir:-701_585|reveal\", \"wc:sc:rose_window:585_-68|reveal\", \"wc:sc:tuning_field:713_-61|reveal\"]", "place": "{ \"tended_until\": 2009 }" } | { "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2003, \"clear_head\": 1998, \"downs_claim\": 2000, \"fey_luck\": 1998, \"glass_chime\": 2002, \"light_feet\": 1996, \"patience\": 2004, \"quiet_dead\": 2004, \"small_wish\": 1999, \"warm_bones\": 2002, \"safe_passage\": 2004 }", "used": "[]", "place": "{ \"tended_until\": 2009 }" }]
+FAIL ST3 sky_drum in the saddle  [up false, rode to 2.9 m, down true, '']
+FAIL ST5 sky_drum after a load it stands as it was left  [{ "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2003, \"clear_head\": 1998, \"downs_claim\": 2000, \"fey_luck\": 1998, \"glass_chime\": 2002, \"light_feet\": 1996, \"patience\": 2004, \"quiet_dead\": 2004, \"small_wish\": 1999, \"warm_bones\": 2002, \"safe_passage\": 2004, \"storm_sense\": 2006 }", "used": "[\"sc:sky_drum|question\", \"wc:sc:horse_poles:372_356|reveal\"]", "place": "{  }" } | { "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2003, \"clear_head\": 1998, \"downs_claim\": 2000, \"fey_luck\": 1998, \"glass_chime\": 2002, \"light_feet\": 1996, \"patience\": 2004, \"quiet_dead\": 2004, \"small_wish\": 1999, \"warm_bones\": 2002, \"safe_passage\": 2004, \"storm_sense\": 2006 }", "used": "[]", "place": "{  }" }]
+FAIL ST3 scarecrow_wedding in the saddle  [up false, rode to 2.8 m, down true, '']
+FAIL ST5 scarecrow_wedding after a load it stands as it was left  [{ "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2003, \"clear_head\": 1998, \"downs_claim\": 2000, \"fey_luck\": 1998, \"glass_chime\": 2002, \"light_feet\": 1996, \"patience\": 2004, \"quiet_dead\": 2004, \"small_wish\": 1999, \"warm_bones\": 2002, \"safe_passage\": 2004, \"storm_sense\": 2006, \"fair_meeting\": 2005 }", "used": "[\"sc:scarecrow_wedding|toast\", \"wc:sc:sky_drum:197_440|reveal\"]", "place": "{  }" } | { "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2003, \"clear_head\": 1998, \"downs_claim\": 2000, \"fey_luck\": 1998, \"glass_chime\": 2002, \"light_feet\": 1996, \"patience\": 2004, \"quiet_dead\": 2004, \"small_wish\": 1999, \"warm_bones\": 2002, \"safe_passage\": 2004, \"storm_sense\": 2006, \"fair_meeting\": 2005 }", "used": "[]", "place": "{  }" }]
+FAIL ST3 hay_cathedral in the saddle  [up false, rode to 2.8 m, down true, '']
+FAIL ST5 hay_cathedral after a load it stands as it was left  [{ "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2003, \"clear_head\": 1998, \"downs_claim\": 2000, \"fey_luck\": 1998, \"glass_chime\": 2002, \"light_feet\": 1996, \"patience\": 2004, \"quiet_dead\": 2004, \"small_wish\": 1999, \"warm_bones\": 2002, \"safe_passage\": 2004, \"storm_sense\": 2006, \"fair_meeting\": 2005 }", "used": "[\"sc:hay_cathedral|fork\", \"wc:sc:scarecrow_wedding:-356_-60|reveal\"]", "place": "{ \"tended_until\": 2012 }" } | { "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2003, \"clear_head\": 1998, \"downs_claim\": 2000, \"fey_luck\": 1998, \"glass_chime\": 2002, \"light_feet\": 1996, \"patience\": 2004, \"quiet_dead\": 2004, \"small_wish\": 1999, \"warm_bones\": 2002, \"safe_passage\": 2004, \"storm_sense\": 2006, \"fair_meeting\": 2005 }", "used": "[]", "place": "{ \"tended_until\": 2012 }" }]
+FAIL ST8 a horse gets up to three in four at the least  [["bell_field", "chamois_stair", "letter_trees", "rose_window", "tuning_field", "acorn_bank", "echo_saw"]]
+PASS ST6 no SCRIPT ERROR; never through the floor  [0 [] falls 0]
 ```
 
 **test_onward_villages** @ 4d04747b (rc=-15, 1050 s)

@@ -4,7 +4,13 @@
 
 **2026-12-24 17:15 UTC: new session started after the usage limit.** Goes on from `claude/cloud-db-hands` 15a6b2a7c, onto next6 0515da930.
 
-## NOW (2026-12-25 01:00 UTC, this wins over the notes below)
+## NOW (2026-12-25 01:50 UTC, this wins over the notes below)
+**The lead's three orders of 20:10 ET are read** (every kind played on five seeds at two levels of the hero; save and load in the worst places; the two kinds most alike). They come next, in that order.
+**In work, a real fault, first because it is the worst:** a riddle's own tablet or basin can stand on a ledge one body wide and shut the only way past it. In a sewer (hold, seed 11) nobody got to the gutters of the water riddle: they could not be worked by hand at all, on any tree since the puzzles have things (23 December). Only the old bolt beside a riddle gave way, where he could reach that. Cure on `claude/cloud-db-small` (not pushed yet, being proved): nothing solid where it would shut a way; an island in a ring of water counts as room. New test `test_db_riddle_reach`: every kind, each thing within the hand's reach, no room, stair or chest shut off; planted.
+**Ready to follow `-bodies6`:** `claude/cloud-db-two6` (geode, blight), then `claude/cloud-db-small`, then `claude/cloud-db-under` acdf924d2 (on Z's batch 4: the cliff dwellings hold their own mouth; any kind can, by a row `mouth` beside its hook; the hero walks in and out in six seeds). None is READY yet.
+**Holds measured, all 27 kinds, one seed:** the looker takes 7.7 minutes in the mean (4.6 to 10.7) of 12 meant, all cleared; the steady player 5.3. Table in BOTS.md on `-under`. **Delves, looker, five so far:** 19 to 37 minutes of 35 meant; three of five cleared; the barrow (seed 11) and the cave (seed 12) were given up after falls. The mine that was given up on the 23rd is cleared now without a fall, so the watch at the fire stays as it is.
+
+## EARLIER (01:00 UTC): READY of the mouths
 | Branch | State |
 |---|---|
 | `claude/cloud-db-hands` | in next6 |

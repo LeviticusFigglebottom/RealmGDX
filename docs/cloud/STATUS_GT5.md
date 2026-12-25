@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-25 01:17 UTC; running: test_pack_refs_REGION_0 test_tavern_interior test_valley_load_stress; 37 jobs queued or running
+Heartbeat: 2026-12-25 01:45 UTC; running: test_pack_story_play test_release_readiness test_world_audio_bridge; 16 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -161,3 +161,9 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-25 01:15 UTC: 1224_233500_switch-valley_gt5: **test_living_valley_integrated is the switch's: green with REALM_REGION=0.**  With the country on, the F6 journey of row V5 no longer ends in another world, which looks like the design and not like a fault.
 - 2026-12-25 01:15 UTC: 1224_233500_switch-mixed-1_gt5: test_data_packs with REALM_REGION=0: green, so it is the switch's and the test's, as read above. test_pack_refs, three rows: R4 (rows that wait for the wide country: none waits when it is on), R1 and its plant (the three errands of the test's mod are not on offer). With REALM_REGION=0 next.
 - 2026-12-25 01:18 UTC: 1224_233500_switch-mixed-1_gt5: test_pack_refs with REALM_REGION=0: **only R4 is the switch's, and that is the test asking for rows that wait for the country while it is on. R1 and its plant are red both ways, so the tree's own:** the mod's errand that names only what is there is not among the ten on offer.
+- 2026-12-25 01:28 UTC: 1224_233500_switch-mixed-1_gt5: **test_living_clock is not the switch's: the same row with REALM_REGION=0, the same digest 8862a6c2.** The price board moves over two days (8 of 8 goods) and the market's buy and sell multipliers do not follow it at the rollover; the suite was green in earlier runs, so something in this tree brought it.
+- 2026-12-25 01:38 UTC: 1224_233500_switch-mixed-1_gt5: test_living_den: two rows, LD06 (with no dens in the Chronicle the wolves do not live as before: paused_until -1 on day 400) and LD10 ('no dead shock is offered' finds plague, drought, ore_strike). With REALM_REGION=0 next.
+- 2026-12-25 01:42 UTC: 1224_233500_switch-mixed-1_gt5: **test_places_voice: a real gap the switch opens: three lands of the country have no sound recipe of their own, olive_terraces, laurel_forest and cactus_scrub.** With REALM_REGION=0 next, to confirm that it is the country's biomes the test now sees.
+- 2026-12-25 01:42 UTC: 1224_233500_switch-mixed-1_gt5: test_modkit_pack_e2e: 32 of 33; M9, after the mod is turned off and the game restarted one of its six things is still there. With REALM_REGION=0 next.
+- 2026-12-25 01:43 UTC: 1224_233500_switch-mixed-1_gt5: **Put right for test_pack_refs R1 and test_modkit_pack_e2e M9: one cause, and it is the tests', not the switch's.** ValleyErrands.rows() now also returns the nine errands one person gives in talk (guild, temple, lord; valley_errands.gd:52, givers). R1 asks for exactly ['wood'], and wood is there beside them; M9 asks for an empty list once the mod is off. The mod's own errand is offered and refused as it should be.
+- 2026-12-25 01:43 UTC: 1224_233500_switch-mixed-1_gt5: **test_living_den is not the switch's: the same two rows, the same numbers, with REALM_REGION=0.**

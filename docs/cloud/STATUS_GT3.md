@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 01:13 UTC, renewed by a script every quarter of an hour)
+(state of 01:43 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,12 +39,11 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1224_000708_worldgen_gt3 | claude/prod-worldgen-country 85cb80fd4 | 3 green, 0 not | - | test_biome_flora.980789b18_then_ec723966e |
 | 1224_231224_look_gt3 | claude/look-weather 5eadbf686 | 2 green, 0 not | - | test_snow_rule, test_we_land_snow |
 | 1224_233500_switch-config_gt3 | claude/pc-country-on 4d04747b0 | 4 green, 0 not | - | test_config_live_camera, test_config_live_magic, test_config_live_people, test_config_live_phase_b_reach, test_config_live_quests, test_config_live_road_sims, test_config_live_wave12_rng_salts, test_config_live_wave6_reach, test_config_live_wave7b_gameplay_rules, test_config_live_wave8a_magic_history, test_config_live_wave9_society_factions, test_config_live_wilds, test_config_seed_worlds, test_preset_rules_by_rule, test_world_living_economy, test_world_living_politics |
 | 1224_233500_switch-first-a_gt3 | claude/cloud-t-switch d7bfed25c | 16 green, 10 not | - | test_valley_mounts.run2.alone |
-| 1224_233500_switch-mixed-2_gt3 | claude/pc-country-on 4d04747b0 | 5 green, 1 not | test_wayside_journey, test_z_belorgard_fit.region_0 | test_core_init_counts, test_door_parking, test_first_ten_minutes_stress, test_ledger_as_player, test_m_valley_homes_rules, test_play_log, test_plot_live, test_q6_lent_arms, test_q6_morning_errand, test_quest_old_history, test_ruler_war, test_rumours_journey, test_stories_journey, test_story_anchor_reach, test_story_bots, test_story_engine, test_story_fight, test_story_fight_fall, test_story_hours, test_story_play_below, test_story_play_crown, test_story_play_faith, test_story_play_guilds, test_story_play_past, test_story_play_war, test_story_play_wild, test_takeover_anyone, test_valley_matters, test_valley_matters_2, test_voice_lines, test_voice_names, test_voice_slips, test_walked_valley_soak, test_your_place, test_z_one_on_the_way, test_z_one_teacher, test_z_view_kept |
-| 1224_235524_joinec5_gt3 | claude/pc-country-pt3 ec5216f17 | 0 green, 0 not | data_tools | test_card_keeps_keys, test_journey_card, test_owned_places |
+| 1224_233500_switch-mixed-2_gt3 | claude/pc-country-on 4d04747b0 | 6 green, 1 not | test_wayside_journey, test_stories_journey, test_story_anchor_reach | test_core_init_counts, test_door_parking, test_first_ten_minutes_stress, test_ledger_as_player, test_m_valley_homes_rules, test_play_log, test_plot_live, test_q6_lent_arms, test_q6_morning_errand, test_quest_old_history, test_ruler_war, test_rumours_journey, test_story_bots, test_story_engine, test_story_fight, test_story_fight_fall, test_story_hours, test_story_play_crown, test_story_play_faith, test_story_play_guilds, test_story_play_past, test_story_play_war, test_story_play_wild, test_takeover_anyone, test_valley_matters, test_valley_matters_2, test_voice_lines, test_voice_names, test_voice_slips, test_walked_valley_soak, test_your_place, test_z_one_on_the_way, test_z_one_teacher, test_z_view_kept |
+| 1224_235524_joinec5_gt3 | claude/pc-country-pt3 ec5216f17 | 0 green, 1 not | - | test_card_keeps_keys, test_journey_card, test_owned_places |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
@@ -587,3 +586,7 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 00:49 UTC: heartbeat (running: 1224_233500_switch-config_gt3 test_config_region_reach, 1224_233500_switch-first-a_gt3 test_valley_site_draw, 1224_233500_switch-first-a_gt3 test_valley_spell_barrow; 68 waiting)
 - 2026-12-25 01:08 UTC: heartbeat (running: 1224_233500_switch-mixed-2_gt3 test_z_belorgard_fit, 1224_235524_joinec5_gt3 data_tools, 1224_233500_switch-mixed-2_gt3 test_road_life_journey; 61 waiting)
 - 2026-12-25 01:17 UTC: GT3 takes 1225_011609_switch-bake (A to E) at once, before everything else.
+- 2026-12-25 01:26 UTC: heartbeat (running: 1224_235524_joinec5_gt3 data_tools, 1224_233500_switch-mixed-2_gt3 test_wayside_journey, 1225_011609_switch-bake_gt3 A3_shipped_cache_check.f3bd0f7e.REALM_REGION_0, 1225_011609_switch-bake_gt3 A2_shipped_cache_check.4d04747b0; 61 waiting)
+- 2026-12-25 01:27 UTC: switch-bake A: the shipped terrain mesh is the old valley's; with REALM_REGION=0 the fresh bake is byte for byte the shipped one (PASS), with the country on the terrain mesh is another, under the same name. GT3 takes 1225_012531_switch-mesh.
+- 2026-12-25 01:39 UTC: Correction and answer for worldgen: Belorgard's two flora digests move with 6f49b6927 (Join batch 2); 48dea1b85 still holds the pins. My earlier row for 6f49b6927 was wrong (its checkout had failed).
+- 2026-12-25 01:44 UTC: heartbeat (running: 1224_233500_switch-mixed-2_gt3 test_wayside_journey, 1224_233500_switch-mixed-2_gt3 test_stories_journey, 1224_233500_switch-mixed-2_gt3 test_story_anchor_reach; 56 waiting)

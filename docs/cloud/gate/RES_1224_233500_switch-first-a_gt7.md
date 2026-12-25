@@ -1,5 +1,5 @@
 # RES 1224_233500_switch-first-a_gt7
-- **FINAL**, GT7, 2026-12-25 01:21 UTC. claude/cloud-t-switch d7bfed25c, REALM_REGION unset (the open country ON). **Taken by GT7, 00:05 UTC the last of them: test_esc_hamlet_inn, test_we_horse_e2e, test_inn_hour, test_town_work_time, test_town_fair_day, test_wild_encounter_save, test_world_furnished_inn, test_orientation_save_and_multislot, test_flagon_night_counts, test_ws9_census_inn, test_inn_town, test_four_slot_lockstep_soak, test_db_site_after, test_db_barrow_traps, test_site_kept, test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts, test_we_horse_keys.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 01:46 UTC. claude/cloud-t-switch d7bfed25c, REALM_REGION unset (the open country ON). **Taken by GT7, 00:05 UTC the last of them: test_esc_hamlet_inn, test_we_horse_e2e, test_inn_hour, test_town_work_time, test_town_fair_day, test_wild_encounter_save, test_world_furnished_inn, test_orientation_save_and_multislot, test_flagon_night_counts, test_ws9_census_inn, test_inn_town, test_four_slot_lockstep_soak, test_db_site_after, test_db_barrow_traps, test_site_kept, test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts, test_we_horse_keys.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **14 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 14 suites.
 
@@ -8,6 +8,8 @@
 - Seen beside this list, on the same file: `region_pager.gd:1622` throws on a freed node (RES_1224_224222_cloud-y-bodies-final_gt7).
 - `test_ws9_census_inn`: red with REALM_REGION=0 too, the same numbers (176 of 170, 17 materials of 15): the tree's, not the switch's.
 - **`test_valley_mounts` RIDE: the switch's.** At a sprint she stands against a wall (refusal wall 108 times), three rows red; with REALM_REGION=0 she gallops at 9.6 m/s. T has mended the test's heading (SWITCH.md). PERF is over 100 us on both sides on this full box (137 on, 172 off): no verdict on the clock.
+- `test_site_kept`: cut at 1800 s with the country on and off, the nine rows it reached (KE1 to KE6, 270 levels) all PASS, KE7 and the second playtest not reached: it needs a longer clock on this box, it is no red.
+- `test_we_horse_keys`: HOLLOW is red without the country too; only RIDE (she does not get out from the rail, 8.4 m) is the switch's.
 
 ## Red
 - `test_we_horse_e2e` rc 4, 241 s, 0 SCRIPT ERROR, peak 4163 MB, 1 beside at start

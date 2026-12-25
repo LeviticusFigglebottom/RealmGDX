@@ -1,10 +1,14 @@
-# Result 1225_004500_switch-go_gt9 (complete, by GT9)
+# Result 1225_004500_switch-go_gt9 (part, 5 to come, by GT9)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **8 pass, 2 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 8
 
 **Taken by GT9, 00:49 UTC, from section 2: test_w_place_trade_live, test_w_place_trade, test_w_trade_felt, test_w_grain_run_live, test_w_want_behind, test_w_haggle_live.** The war list goes on beside it (RES_1224_233500_switch-war_gt9.md: test_enlist_walk, test_war_is_named and the other enlist suites).
 
 **test_w_grain_run_live, one row red, GR4, and it is not the switch's:** with REALM_REGION=0 the same row is red. Burning the granary pays: he buys 30 for 128, sells 30 into the want he has made, and is 396 coppers up after the 300 he still owes, and not jailed. GT6 has the row red as well.
+
+**Taken by GT9, 01:22 UTC, from the bottom of GT3's mixed-2, which is long: test_z_view_kept test_z_one_teacher test_q6_morning_errand test_q6_lent_arms test_z_one_on_the_way test_rumours_journey test_wayside_journey test_story_play_wild.** GT3: please leave these and go on from the top.
+
+Runs begun after 01:28 UTC on 4d04747b use T's mended qa_play_lib.gd of claude/cloud-t-switch 9c136274d (that one test file); the game itself is 4d04747b.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -15,6 +19,9 @@
 | test_w_want_behind | 4d04747b | pass | 34 | 2.6 | 0 |
 | test_w_haggle_live | 4d04747b | pass | 237 | 4.0 | 0 |
 | test_w_grain_run_live (REALM_REGION=0) | 4d04747b | **FAIL** rc=1 | 291 | 3.9 | 0 |
+| test_z_view_kept | 4d04747b | pass | 259 | 4.3 | 0 |
+| test_q6_morning_errand | 4d04747b | pass | 144 | 4.2 | 0 |
+| test_q6_lent_arms | 4d04747b | pass | 112 | 4.0 | 0 |
 
 **test_w_grain_run_live** @ 4d04747b (rc=1, 289 s)
 ```

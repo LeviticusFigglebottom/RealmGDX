@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:20 UTC, by GT5; 15 of 47)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:44 UTC, by GT5; 34 of 50)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -19,8 +19,27 @@
 | test_valley_load_stress | PASS | 212 | 3.9 | 0 | 2 |
 | test_living_clock | **red** (exit 1) | 87 | 2.8 | 0 | 1 |
 | test_landmarks_dry | PASS | 192 | 3.5 | 0 | 0 |
+| test_living_clock_valley | PASS | 174 | 3.6 | 0 | 2 |
+| test_settings_dead_no_more | PASS | 70 | 2.5 | 0 | 0 |
+| test_town_world | PASS | 105 | 2.6 | 0 | 0 |
+| test_three_difficulties | PASS | 96 | 2.5 | 0 | 0 |
+| test_living_clock_REGION_0 | **red** (exit 1) | 85 | 2.8 | 0 | 1 |
+| test_merchant_shop | PASS | 389 | 4.0 | 0 | 1 |
+| test_town_feast | PASS | 417 | 4.1 | 0 | 1 |
+| test_watch_and_century | PASS | 155 | 2.6 | 0 | 0 |
+| test_household_service | PASS | 558 | 4.1 | 0 | 1 |
+| test_world_sound | PASS | 67 | 2.7 | 0 | 0 |
+| test_deed_sounds | PASS | 64 | 2.7 | 0 | 0 |
+| test_living_den | **red** (exit 1) | 482 | 4.0 | 0 | 1 |
+| test_heard_gauge | PASS | 64 | 2.7 | 0 | 0 |
+| test_fallen_ruler_told | PASS | 397 | 4.2 | 0 | 1 |
+| test_places_voice | **red** (exit 1) | 88 | 2.8 | 0 | 1 |
+| test_score_voice | PASS | 70 | 2.8 | 0 | 0 |
+| test_modkit_pack_e2e | **red** (exit 1) | 126 | 2.5 | 0 | 0 |
+| test_living_den_REGION_0 | **red** (exit 1) | 225 | 3.9 | 0 | 1 |
+| test_places_voice_REGION_0 | PASS | 82 | 2.8 | 0 | 1 |
 
-Still to come: test_living_clock_valley, test_town_world, test_settings_dead_no_more, test_three_difficulties, test_merchant_shop, test_town_feast, test_household_service, test_watch_and_century, test_living_den, test_fallen_ruler_told, test_world_sound, test_deed_sounds, test_heard_gauge, test_places_voice, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_world_audio_bridge, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
@@ -72,7 +91,45 @@ TEST pack_refs FAIL (14 checks, 2 failed)
   [FAIL][G2] the market's buy/sell multipliers follow the new board after the rollover refresh (y  2 m01)
 ```
 
+### test_living_clock_REGION_0: failing lines
+```
+  [FAIL][G2] the market's buy/sell multipliers follow the new board after the rollover refresh (y  2 m01)
+  [FAIL][G2] the market's buy/sell multipliers follow the new board after the rollover refresh (y  2 m01)
+```
+
+### test_living_den: failing lines
+```
+CHECK FAIL LD06 with no dens in the Chronicle the wolves live as before { "n": 17.3807, "cleared_day": 10, "resettle_day": -1, "paused_until": -1, "hunted": 0, "day": 400 }
+CHECK FAIL LD10 no dead shock is offered ["plague", "drought", "ore_strike"]
+TEST living_den FAIL (13 checks, 2 failed)
+```
+
+### test_places_voice: failing lines
+```
+FAIL every place has its recipe and every cue its file: ["biomes/olive_terraces", "biomes/laurel_forest", "biomes/cactus_scrub"]
+```
+
+### test_modkit_pack_e2e: failing lines
+```
+CHECK FAIL M9 turned off in the Mod Manager, after a restart none of the six is there 
+TEST modkit_pack_e2e FAIL (33 checks, 1 failed)
+```
+
+### test_living_den_REGION_0: failing lines
+```
+CHECK FAIL LD06 with no dens in the Chronicle the wolves live as before { "n": 17.3807, "cleared_day": 10, "resettle_day": -1, "paused_until": -1, "hunted": 0, "day": 400 }
+CHECK FAIL LD10 no dead shock is offered ["plague", "drought", "ore_strike"]
+TEST living_den FAIL (13 checks, 2 failed)
+```
+
 ## Notes
 - **test_data_packs, 25 rows, one cause and the test's: DataPacks.list_json('biomes') adds the country's own biomes when the country is on (data_packs.gd:552, on purpose), and the test holds every listing and digest against the plain folder.** So the switch's, no fault in play as far as the code reads. One run with REALM_REGION=0 to confirm it.
 - test_data_packs with REALM_REGION=0: green, so it is the switch's and the test's, as read above. test_pack_refs, three rows: R4 (rows that wait for the wide country: none waits when it is on), R1 and its plant (the three errands of the test's mod are not on offer). With REALM_REGION=0 next.
 - test_pack_refs with REALM_REGION=0: **only R4 is the switch's, and that is the test asking for rows that wait for the country while it is on. R1 and its plant are red both ways, so the tree's own:** the mod's errand that names only what is there is not among the ten on offer.
+- **test_living_clock is not the switch's: the same row with REALM_REGION=0, the same digest 8862a6c2.** The price board moves over two days (8 of 8 goods) and the market's buy and sell multipliers do not follow it at the rollover; the suite was green in earlier runs, so something in this tree brought it.
+- test_living_den: two rows, LD06 (with no dens in the Chronicle the wolves do not live as before: paused_until -1 on day 400) and LD10 ('no dead shock is offered' finds plague, drought, ore_strike). With REALM_REGION=0 next.
+- **test_places_voice: a real gap the switch opens: three lands of the country have no sound recipe of their own, olive_terraces, laurel_forest and cactus_scrub.** With REALM_REGION=0 next, to confirm that it is the country's biomes the test now sees.
+- test_modkit_pack_e2e: 32 of 33; M9, after the mod is turned off and the game restarted one of its six things is still there. With REALM_REGION=0 next.
+- **Put right for test_pack_refs R1 and test_modkit_pack_e2e M9: one cause, and it is the tests', not the switch's.** ValleyErrands.rows() now also returns the nine errands one person gives in talk (guild, temple, lord; valley_errands.gd:52, givers). R1 asks for exactly ['wood'], and wood is there beside them; M9 asks for an empty list once the mod is off. The mod's own errand is offered and refused as it should be.
+- test_modkit_pack_e2e needs no run with REALM_REGION=0: its cause is read above.
+- **test_living_den is not the switch's: the same two rows, the same numbers, with REALM_REGION=0.**

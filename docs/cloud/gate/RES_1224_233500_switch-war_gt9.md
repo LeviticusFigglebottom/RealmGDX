@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-war_gt9 (part, 4 to come, by GT9)
+# Result 1224_233500_switch-war_gt9 (complete, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **15 pass, 22 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 36
+- **18 pass, 23 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 39
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
@@ -17,9 +17,9 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 **test_siege_host, 14 of 21: THE SWITCH'S, and it matters to a player who rules.** On the same sha 4d04747b it is red twice with the country on (rows "" and "again", the same first row both times) and green with REALM_REGION=0. A ruler who rides to the town his host besieges does not arrive there: asked for settlement 216172782113783818 (Halidor) the session says 216172782113783835. The other six red rows follow from it: no climb, the town is not taken, no ruins and no burnt houses after.
 **Likely cause, read from the code and not proved by a cure:** `ValleyEconomyBinding.follow_place` (scenes/valley/valley_economy_binding.gd, about line 431) does nothing without the region. `ValleyWarCampaign.ride` travels to a town that is no hamlet of this country, sets `active_settlement_id` to it and builds it with `_rebuild_world_for_hamlet(0)`, on Belorgard's page. `hamlet_containing` then finds him on that page and writes Belorgard's id back over the besieged town's. A town outside the roster that he rode to would have to be left alone there. Anything else that uses the `travel_settlement` command to a town abroad may show the same. test_siege_town is green with the country on.
 
-**test_enlist_serve does not end with the country on; with REALM_REGION=0 it ends in 369 s: probably THE SWITCH'S.** After his first battle and the serjeant's roll he is to wait for the next drum at the inn, and can neither sleep nor wait there: "no time passed at the inn (d1080 21:51)", and nothing more for 33 minutes, until I stopped it (that is the rc=-15 row, no crash). With the country off the same wait goes on and the second drum comes. So either he does not get to the Flagon's door after the battle, or its card does not open for him. One more run with the country on follows (row "mended").
+**test_enlist_serve does not end with the country on: twice, at the same moment; with REALM_REGION=0 it ends in 369 s. The switch brings it out, but it is a trap in the test and no fault a player meets.** After the first battle he is to wait at the inn for the next drum. A scratch copy that prints what is before him says: he stands at the Flagon's door where he should, but Wendel Marsh stands 2.8 m in front of him and takes the key (target "talk:wendel_marsh"), so the inn's card never opens. No time passes, so Wendel never goes away, and `_wait` asks for ever. A player takes a step aside. For the test: `_flagon` (test_enlist_journey.gd:193) should try from another side when the key's target is a person, and `_wait` should give up after some tries. The two rows rc=-15 are my stopping it. Everything before that moment is green but for the word below.
 
-**One word is behind test_war_march, test_envoys and every red row of the enlist suites (TERMS, DRUM, AMEND, ROLL, DISCHARGE, WALK): not the switch.** The cards say "coppers" now where the tests want "copper" or "coin" ("10 coppers a day", "asks 400 coppers", "Pay the deserter's fine (70 coppers)"). The numbers are all there. **Mended on `claude/cloud-gt9-coppers` f0e7823e** (4d04747b and nothing but the wording in test_enlist_journey.gd, test_war_campaign_journey.gd line 507 and test_envoys.gd line 133); the rows "mended" below run on it.
+**One word is behind test_war_march, test_envoys and every red row of the enlist suites (TERMS, DRUM, AMEND, ROLL, DISCHARGE, WALK): not the switch.** The cards say "coppers" now where the tests want "copper" or "coin" ("10 coppers a day", "asks 400 coppers", "Pay the deserter's fine (70 coppers)"). The numbers are all there. **Mended on `claude/cloud-gt9-coppers` f0e7823e** (4d04747b and nothing but the wording in test_enlist_journey.gd, test_war_campaign_journey.gd line 507 and test_envoys.gd line 133); the rows "mended" below run on it: test_enlist_peace, test_enlist_field, test_enlist_walk, test_war_march and test_envoys are green so. One line of mine was wrong and is taken back in **cfb71d7e, the tip to take**: the told line in RISE still says "15 copper a day" (line 458).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -59,7 +59,11 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 | test_siege_host (again) | 4d04747b | **FAIL** rc=1 | 369 | 4.3 | 0 |
 | test_enlist_peace (mended) | f0e7823e | pass | 271 | 4.1 | 0 |
 | test_enlist_field (mended) | f0e7823e | pass | 259 | 4.1 | 0 |
+| test_enlist_walk (mended) | f0e7823e | pass | 301 | 4.4 | 0 |
+| test_war_march (mended) | f0e7823e | pass | 377 | 4.5 | 0 |
+| test_envoys (mended) | f0e7823e | pass | 592 | 4.5 | 0 |
 | test_enlist_serve (REALM_REGION=0) | 4d04747b | **FAIL** rc=1 | 369 | 4.2 | 0 |
+| test_enlist_serve (mended) | f0e7823e | **FAIL** rc=-15 | 823 | 4.2 | 0 |
 
 **test_war_march** @ d7bfed25 (rc=1, 444 s)
 ```
@@ -192,4 +196,9 @@ FAIL [HOST] AFTER: houses stand burnt when the town is next built  ([])
 FAIL [SERVE] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Kingdom of Zanaeholt / Serjeant Tilda Crane, for the Kingdom of Zanaeholt / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. At war with the Kingdom of Haledor. Its host, 64 strong, lies before Zanuthas, 1.6 km from here; the drum calls companies to the lines. By the Burning B
 FAIL [DRUM] the card names both hosts, what is asked, and what staying away costs  (The drum beats: fall in / the Kingdom of Zanaeholt against the Kingdom of Haledor / Leave /  / Your company goes to relieve the men in the siege lines. You fall in now and walk out by the road; the garrison comes out at the trenches most nights. You stand in the line until it is thrown back or you are. Leaving it while it fights is desertion. / Our host / 64 men / Before / Zanuthas, 1.6 km /  /  / Fall in and march / Some hours on the road / Do not answer / 20 coppers from your pay and a mark against you / )
 FAIL [RISE] the serjeant's roll has him so  (The Recruiting Serjeant / Serjeant Tilda Crane, for the Kingdom of Zanaeholt / Leave /  / "File-leader in the host of the Kingdom of Zanaeholt, until day 1087," Serjeant Tilda Crane reads from the roll. At war with the Kingdom of Haledor. Its host, 64 strong, lies before Zanuthas, 1.6 km from here; the drum calls companies to the lines. / Your rank / File-leader / The wage / 15 coppers a day / Next roll / by day 1087 (today is day 1084) / In the line / battles 2, marks 6; serjeant at 9 marks and 2 battles /  /  / Answer the roll / Nothing is due bef
+```
+
+**test_enlist_serve (mended)** @ f0e7823e (rc=-15, 823 s)
+```
+FAIL [RISE] made file-leader for what he did in the line: a higher wage  (rank 1 after 1 battles, 4 marks)
 ```
