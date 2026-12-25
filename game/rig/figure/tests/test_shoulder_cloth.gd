@@ -14,6 +14,7 @@ const STEP := 0.125                      # voxels of the board (1/16 m) from one
 const COLS := 104
 const PACE := 0.4 / FigureSculpt.RES     # how deep one step of the sculptor's look goes
 const UNDER: Array[StringName] = [&"tunic", &"linen", &"over", &"skin", &"padding", &"jerkin"]
+const RIM := 0.5                         # 3 cm: the rounding of a thick cloth's edge; a torn one hangs further
 const LET := 2                           # looks out of a few thousand: a rim runs between two cells
 
 var passed := 0
@@ -64,6 +65,7 @@ static func seen(f: FigureSculpt, cape: Dictionary) -> Array:
 	var from := low - (0.0 if cape.hangs else 1.0)
 	var rows := ceili((top - from) / STEP)
 	var out := [0, 0, 0]
+	var shield: bool = str(f.spec.back) == "shield"
 	for v in 8:
 		var b := Basis(Vector3.UP, TAU * v / 8.0)
 		var eye := Transform3D(b, Vector3(0, (top + from) * 0.5, 0) + b.z * 14.0 - joint)
@@ -76,10 +78,12 @@ static func seen(f: FigureSculpt, cape: Dictionary) -> Array:
 			var at := b.x * ((i % COLS) + 0.5 - COLS * 0.5) * STEP + b.z * (14.0 - (pic[i] >> 8) * PACE)
 			if at.z > 0.0 and float(cape.open) > 0.0 and absf(at.x) < slit:
 				continue                                 # cut out of it on purpose
+			if shield and at.z < -2.0 and absf(at.x) < 0.6:
+				continue                                 # the white stripe down the shield on his back
 			if y > low + 0.25:
 				out[0] += 1
 				out[1] += int(under.has(m))
-			elif y < low - 0.25 and m == mine and not cape.hangs and not (cape.hood and at.z < 0.0):
+			elif y < low - RIM and m == mine and not cape.hangs and not (cape.hood and at.z < 0.0):
 				out[2] += 1
 	return out
 
