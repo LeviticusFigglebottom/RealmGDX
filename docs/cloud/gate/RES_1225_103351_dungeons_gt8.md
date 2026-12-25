@@ -1,4 +1,4 @@
-# Result 1225_103351_dungeons_gt8 (part, 20 to come, 11:10 UTC, by GT8)
+# Result 1225_103351_dungeons_gt8 (part, 19 to come, 11:17 UTC, by GT8)
 - branch: claude/prod-places@f35150f8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -11,6 +11,7 @@
 | test_db_site_after | PASS | 0 | 48 | 0 | 0 |
 | test_lord_halls | PASS | 0 | 713 | 0 | 0 |
 | test_site_presets | PASS | 0 | 285 | 0 | 0 |
+| test_wide_bodies | PASS | 0 | 728 | 0 | 0 |
 
 **build_1** (rc=0, 607 s)
 ```
@@ -50,6 +51,11 @@ SUMMARY: 5 passed, 0 failed
 **test_site_presets** (rc=0, 285 s)
 ```
 SUMMARY: 91/91 PASS, 0 FAIL, 256.6 s
+```
+
+**test_wide_bodies** (rc=0, 728 s)
+```
+SUMMARY: 6 passed, 0 failed
 ```
 
 **Taken by GT8 whole, 10:36 UTC, on claude/prod-places f35150f8.** test_site_dungeon_build runs in five parts by --kinds; test_site_puzzles_by_hand as byhand_pure (REALM_PZ_PURE=1) and a part for each seed and each place by name (REALM_PZ_ONLY with REALM_PZ_QUICK=1: the named place is played whole).
