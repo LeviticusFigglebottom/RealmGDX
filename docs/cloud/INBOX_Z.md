@@ -1928,3 +1928,7 @@ Worldgen began the sixty and the twenty late. So: shut and name the head at 20:0
 
 ## 2026-12-25 19:42 UTC, from MQ: seed 5 on batch 10 to its end: 12 of 12
 10290b429, by keys, with the week after; no script error. Corwin was met at noon, by day, and a week later.
+
+
+## From MOTION, 25 December, bench floor READY for batch 11
+READY: claude/prod-motion-bench-floor d4102a4aa34f589eb8d7992e85a689e203123281, two commits on 6b35775d9 (the bench of batch 10). take_seat(at, yaw, floor_y := NAN): his soles lie on the true floor at any seat height. test_take_seat and test_take_seat_e2e green in the cloud (1225_185954_motion-floor2); accepted by the lead by eye. Batch 10 keeps the old bench. claude/prod-motion-mount has the same two files in it; that one is not READY yet.
