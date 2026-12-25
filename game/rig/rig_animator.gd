@@ -1974,6 +1974,7 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 ## Getting off, his hands hold what he comes down from: the one next to her the cantle, the other the pommel, until his feet are down;
 ## then they hang as they do when he stands. (The clip alone stretched both arms into the air.)
 const POMMEL := Vector3(0.0, 0.10, 0.29)       # from his hips in the saddle (m): the wrist over the horn
+const FLAP := Vector2(0.28, -0.42)             # from the top of the saddle to its flap: out to his side, and down
 const OFF_TURN := 65.0
 const CANTLE := Vector3(0.0, 0.06, -0.20)      # ... and over the seat's hind edge
 
@@ -1986,10 +1987,11 @@ func _off_the_pommel(p: Dictionary, hang: Dictionary, u: float) -> void:
 		var sfx := "_r" if side < 0 else "_l"
 		# (In the seat both come from the reins to the pommel; the near one goes back to the cantle as his seat leaves it.)
 		var on_it := POMMEL.lerp(CANTLE, smoothstep(0.15, 0.45, u)) if side == near else POMMEL
-		on_it += Vector3(0.04 * float(near), 0.0, 0.0)
+		# As he sinks they slide down the saddle's flap: on the ground the pommel is over his head's height and out of his reach.
+		on_it += Vector3(FLAP.x * -float(near), FLAP.y, 0.0) * smoothstep(0.42, 0.75, u)
 		var wrist := trunk.inverse() * (hips.inverse() * (_mclip_from + on_it - (p[&"hips_offset"] as Vector3)) - torso_at) / (S * arm_m / REACH_ARM_M)
 		var far := wrist.distance_to(Vector3(RigPoseKit.SHOULDER.x * side, RigPoseKit.SHOULDER.y, RigPoseKit.SHOULDER.z))
-		var hold := 1.0 - maxf(smoothstep(10.0, 13.0, far), smoothstep(0.76, 0.98, u))
+		var hold := 1.0 - maxf(smoothstep(10.0, 13.0, far), smoothstep(0.82, 1.0, u))
 		var arm := RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(wrist), out = Vector3(0.3 * side, 1.0, 0.2), pole = Vector3(0.8 * side, -0.5, -0.4)})
 		var takes := smoothstep(0.0, 0.12, u)       # from the reins
 		for b: String in ["upper_arm", "lower_arm", "hand", "shoulder"]:

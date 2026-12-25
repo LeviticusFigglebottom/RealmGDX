@@ -3,6 +3,7 @@ extends SceneTree
 ## comes to him wherever a horse has a way at all (looked for on a grid of a metre, with her own feelers).
 ##   BOOT     New Journey boots
 ##   COMES    every whistle with a way brings her within MOST_M of him in MOST_S seconds; each that does not is told with where she stood
+##   ROUND    from the three places where she gave up before: she comes; planted without her search for a way round she does not
 ##   PLANTED  held where she stands, she is told as one who does not come
 ## Exit code = failures. args after `--`: n=<whistles> seed=<n>
 ## Run: godot --headless --fixed-fps 60 --path game --script res://mounts/tests/test_whistle_town.gd
@@ -58,6 +59,10 @@ func _way(a: Vector3, b: Vector3) -> bool:
 			seen[n] = true
 			open.append(n)
 	return false
+
+
+## he, she, where she looks (seed 7 on 9eb311342: 17.7, 4.5 and 26.7 m off after 40 s)
+const GAVE_UP := [[Vector2(23.2, -3.3), Vector2(3.0, 38.9), -1.8], [Vector2(26.0, 11.0), Vector2(5.3, 3.6), -2.2], [Vector2(7.3, 69.1), Vector2(39.9, 26.6), 1.8]]
 
 
 ## {s, m, at, refused}
@@ -138,6 +143,27 @@ func _run() -> void:
 			late += 1
 			print("    NOT COME: he at %s, she from %s (%.0f m) looking %.1f: %.1f m off after %.1f s; %s" % [him.snapped(Vector3.ONE * 0.1), her.snapped(Vector3.ONE * 0.1), far, yaw, float(c["m"]), float(c["s"]), c["why"]])
 	_ok("COMES", "every whistle with a way brings her", late == 0 and done - shut >= n / 2, "%d whistles, %d without any way for a horse, %d she did not come to, the longest of the others %.1f s" % [done, shut, late, slow])
+	var came := 0
+	var before := 0
+	var said := ""
+	for look: bool in [true, false]:
+		HorseComes.seeks = look
+		for g: Array in GAVE_UP:
+			var h2: Vector2 = g[0]
+			var s2: Vector2 = g[1]
+			hb.mode = &"idle"
+			hb.place(_at(s2.x, s2.y), g[2])
+			LJ.stand(v, _at(h2.x, h2.y), _at(s2.x, s2.y))
+			for _k in 12:
+				await physics_frame
+			var c := await _call()
+			said += "%.1f m %.1f s; " % [float(c["m"]), float(c["s"])]
+			if float(c["m"]) <= MOST_M and float(c["s"]) < MOST_S:
+				came += int(look)
+				before += int(not look)
+	HorseComes.seeks = true
+	_ok("ROUND", "from where she gave up before she comes now", came == GAVE_UP.size(), said)
+	_ok("ROUND", "planted: without the search she still gives up at one of them at least", before < GAVE_UP.size(), "%d of %d came" % [before, GAVE_UP.size()])
 	hb.mode = &"idle"
 	hb.place(_at(a.global_position.x + 20.0, a.global_position.z), 0.0)
 	var p := await _call(true)

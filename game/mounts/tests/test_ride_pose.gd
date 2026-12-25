@@ -372,7 +372,6 @@ func _run() -> void:
 	a.begin_mount_clip(&"dismount", in_saddle)
 	var knee_now: float = thigh.call()
 	var horn := in_saddle + hb.global_basis * RigAnimator.POMMEL
-	var cantle := in_saddle + hb.global_basis * RigAnimator.CANTLE
 	var near_sd := "r" if (in_saddle - spot).dot(hb.global_basis.x) < 0.0 else "l"
 	var held_off := 0.0
 	var held_n := 0
@@ -388,11 +387,15 @@ func _run() -> void:
 		for sd: String in ["r", "l"]:
 			var wr := (a.rig.bones[StringName("hand_" + sd)] as Node3D).global_position
 			var sh := (a.rig.bones[StringName("upper_arm_" + sd)] as Node3D).global_position
-			var off := minf(wr.distance_to(horn), Geometry3D.get_closest_point_to_segment(wr, horn, cantle).distance_to(wr) if sd == near_sd else INF)
+			# From the saddle: its top from pommel to cantle, and the flap on his side.
+			var q := hb.global_basis.inverse() * (wr - in_saddle)
+			q.x *= 1.0 if near_sd == "r" else -1.0
+			var fl := Geometry2D.get_closest_point_to_segment(Vector2(q.x, q.y), Vector2(0.0, RigAnimator.POMMEL.y), Vector2(RigAnimator.FLAP.x, RigAnimator.POMMEL.y + RigAnimator.FLAP.y))
+			var off := q.distance_to(Vector3(fl.x, fl.y, clampf(q.z, RigAnimator.CANTLE.z, RigAnimator.POMMEL.z)))
 			if OS.has_environment("DISMOUNT_TRACE"):
 				print("   f%02d %s wrist to pommel %.2f, shoulder to pommel %.2f, wrist below shoulder %.2f" % [i, sd, off, sh.distance_to(horn), sh.y - wr.y])
 			# (The hand that is still putting the sword away has no hold yet.)
-			if i >= 6 and i <= 34 and not (a.anim.reach_t >= 0.0 and a.anim.reach_left == (sd == "l")):
+			if i >= 6 and i <= 38 and not (a.anim.reach_t >= 0.0 and a.anim.reach_left == (sd == "l")):
 				held_off = maxf(held_off, off)
 				held_n += 1
 			if off > 0.25 and wr.y > sh.y - 0.15:
@@ -406,7 +409,7 @@ func _run() -> void:
 		prev = h
 	await _ride(a, hb, 0.5, Vector3.ZERO)
 	_ok("DISMOUNT", "in the first frame he still sits: his knee is where it was", absf(knee_now - knee_was) < 0.05 and knee_was > 0.1, "%.2f m before the hip, %.2f before" % [knee_now, knee_was])
-	_ok("DISMOUNT", "his hands are on pommel and cantle until his feet are down", held_n >= 30 and held_off < 0.12, "%d ticks, %.3f m off at the worst" % [held_n, held_off])
+	_ok("DISMOUNT", "his hands are on the saddle until his feet are down", held_n >= 30 and held_off < 0.12, "%d ticks, %.3f m off at the worst" % [held_n, held_off])
 	_ok("DISMOUNT", "no hand reaches out into the air: what lets go falls to his side at once", air <= 8, "%d ticks with a hand up and nothing in it" % air)
 	var stand := a.global_position
 	var hs := _hips(a)
