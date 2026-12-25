@@ -1,6 +1,6 @@
-# Result 1225_044127_motion-ride_gt10 (part, 2 to come, by GT10)
+# Result 1225_044127_motion-ride_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-motion-ride @ 35658503; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **6 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT10, 04:43 UTC: test_every_script_loads, test_horse_ride, test_whistle_town, test_ride_pose, test_horse_gaits, test_horse_river_country, test_saddle_pass.** What is not named here is free.
 
@@ -11,4 +11,5 @@
 | test_ride_pose | 35658503 | pass | 42 | 2.9 | 0 |
 | test_horse_gaits | 35658503 | pass | 54 | 3.0 | 0 |
 | test_horse_river_country | 35658503 | pass | 171 | 4.8 | 0 |
+| test_saddle_pass [--fixed-fps 60] | 35658503 | pass | 183 | 2.9 | 0 |
 
