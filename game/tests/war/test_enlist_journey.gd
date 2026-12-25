@@ -507,7 +507,10 @@ func _journey_serve() -> void:
 
 
 func _journey_field() -> void:
+	WarStart.planted_any = true          # STAGED: a journey begins in his own realm's war where there is one; this one is of a town that stands aside
+	print("[SETUP] the journey begins in a town whose own realm is at peace")
 	var rid := await _war_boot("field", "FIELD", WW.field_of_others())
+	WarStart.planted_any = false
 	if rid == 0:
 		return
 	_ok("FIELD", "a foreign banner at war in reach takes him, though the town's own realm is at peace", int(_st().realm) != int(_sv()._read().here), String(_st().realm_name))
