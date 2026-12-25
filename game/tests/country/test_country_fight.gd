@@ -171,9 +171,9 @@ func _run() -> void:
 	# He may be carried to the town he fell before, never past it to one farther away.
 	c.gate("CF6", moved < c.next_town_from(fell) + 60.0, "he wakes near where he fell, or in the nearest town", "%.0f m from where he fell; the nearest town is %.0f m from there (%s)" % [moved, c.next_town_from(fell), ld.get("outcome", "")])
 	var haven: Vector3 = c.v.world.nearest_haven(fell)
-	ValleyWorld.planted_haven_home = true
+	ValleyWorld.planted_one_town = true
 	var as_was: Vector3 = c.v.world.nearest_haven(fell)
-	ValleyWorld.planted_haven_home = false
+	ValleyWorld.planted_one_town = false
 	c.gate("CF6p", Vector2(haven.x - fell.x, haven.z - fell.z).length() < c.next_town_from(fell) + 60.0 and Vector2(as_was.x - fell.x, as_was.z - fell.z).length() > c.next_town_from(fell) + 60.0, "planted: Belorgard is not the nearest safety here",
 		"%.0f m, planted %.0f m" % [haven.distance_to(fell), as_was.distance_to(fell)])
 	var falls0: int = c.v.world.fall_net.respawns

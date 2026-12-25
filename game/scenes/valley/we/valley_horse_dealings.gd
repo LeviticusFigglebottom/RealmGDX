@@ -835,19 +835,10 @@ func lawless(lv: Node) -> bool:
 	return d != null and (d.captain_alive() or ValleySiegeLook.stalls_shut(lv.get(&"session")))
 
 
-static var planted_home_only := false      # a planted fault for test_country_horse: only Belorgard is a town, as it was
-
-
-## How far out of town `p` is, as the rule `stolen.town_m` counts it: from Belorgard's middle, or as far past the last houses of the
-## nearest town of the country as that rule's own metres (0 among them). A horse left at an inn's door out there stood in the wild.
+## How far out of town `p` is, as the rule `stolen.town_m` counts it: from Belorgard's middle, or past the last houses of the nearest
+## other town of the country. (A horse left at an inn's door out there stood in the wild.)
 static func town_m(world: ValleyWorld, p: Vector3) -> float:
-	var out := Vector2(p.x, p.z).length()
-	if world == null or planted_home_only:
-		return out
-	for h: Dictionary in world.hamlet_places:
-		if (h["pos"] as Vector2).length() > 1.0:
-			out = minf(out, maxf(0.0, (h["pos"] as Vector2).distance_to(Vector2(p.x, p.z)) - float(h["radius_m"])))
-	return out
+	return minf(Vector2(p.x, p.z).length(), world.past_towns(p) if world != null else INF)
 
 
 func _tick_own(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:

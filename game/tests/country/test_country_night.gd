@@ -7,6 +7,8 @@ extends SceneTree
 ##   CN4  he wakes where he lay down: in that town, on its ground, and it is that town's morning (its people about)
 ##   CN5  one sleep a night: the same bed straight away again is refused
 ##   CN6  F5 and F9: the same morning, the same place, the same purse
+##   CN8  a wait in the street between its houses is no night in the open (ValleyWaking), out on the field it is; PLANTED: with one town
+##        in the world the village street was the wild
 ##   CN7  PLANTED: a night that ended in Belorgard fails CN4's look
 ##   godot --headless --path game --script res://tests/country/test_country_night.gd
 
@@ -68,6 +70,17 @@ func _run() -> void:
 	else:
 		c.gate("CN2", false, "he came by day", "%.1f h" % c.hour())
 	await c.leave()
+	var vw := ValleyWaking.of(c.v)
+	var street: bool = vw._in_the_open(c.slot())
+	ValleyWorld.planted_one_town = true
+	var as_was: bool = vw._in_the_open(c.slot())
+	ValleyWorld.planted_one_town = false
+	var spot: Vector3 = c.pos()
+	var out := (Vector2(home.x, home.z) - (town["pos"] as Vector2)).normalized() * 190.0 + (town["pos"] as Vector2)
+	await c.go(out)
+	var field: bool = vw._in_the_open(c.slot())
+	await c.go(Vector2(spot.x, spot.z))
+	c.gate("CN8", not street and field and as_was, "the street is no night in the open, the field is; planted", "street %s, field %s, as it was %s" % [street, field, as_was])
 	var dusk: bool = await c.D.to_dusk()
 	var knocked: bool = await c.knock(b)
 	var before: int = c.purse()

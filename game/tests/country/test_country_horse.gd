@@ -102,9 +102,9 @@ func _run() -> void:
 	var afield := Vector3(out2.x, 0.0, out2.y)
 	var at_door := ValleyHorseDealings.town_m(c.v.world, door)
 	var in_field := ValleyHorseDealings.town_m(c.v.world, afield)
-	ValleyHorseDealings.planted_home_only = true
+	ValleyWorld.planted_one_town = true
 	var blind := ValleyHorseDealings.town_m(c.v.world, door)
-	ValleyHorseDealings.planted_home_only = false
+	ValleyWorld.planted_one_town = false
 	c.gate("CH5b", at_door < safe and in_field >= safe and blind >= safe, "at the inn's door she is in town, afield she is not; planted: with one town in the world she is not", "%.0f, %.0f, planted %.0f; the rule %.0f" % [at_door, in_field, blind, safe])
 	var t0 := TownLife.now_min(c.v)
 	if await c.D.to_dusk() and await c.knock(b):
