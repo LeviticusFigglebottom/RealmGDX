@@ -487,8 +487,9 @@ func char_pass(amount: float) -> void:
 			vol.fill_blob(Vector3(i, t, k), Vector3(4, 5, 4), cid, 0.4, seed_v + q, false)
 
 
-## Footing: whatever touches the ground goes on down into it, so a step in the pad never shows a gap.
-func footing() -> void:
+## Footing: whatever touches the ground goes on down into it, so a step in the pad never shows a gap. `dug`: also what is
+## set into the ground already, a post or a stake, but not as deep as that (it stood on air where a road's bank falls away).
+func footing(dug := false) -> void:
 	var lay := sx * sz
 	var data := vol.get_data()
 	var base := gy * lay
@@ -498,6 +499,12 @@ func footing() -> void:
 			var v := data[row + i]
 			if v != 0 and data[row + i - lay] == 0:
 				vol.fill_column(i, k, maxi(gy - 6, 1), gy - 1, v)
+			elif v != 0 and dug:
+				var low := gy - 1
+				while low > gy - 6 and data[(low - 1) * lay + k * sx + i] != 0:
+					low -= 1
+				if low > maxi(gy - 6, 1):
+					vol.fill_column(i, k, maxi(gy - 6, 1), low - 1, data[low * lay + k * sx + i])
 
 
 ## Keeps only what is joined (6-neighbour) to the ground layer or the canvas floor: no voxel floats. Returns how
