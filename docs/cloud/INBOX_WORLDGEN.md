@@ -203,3 +203,7 @@ Number 2 today, ten seeds of the bare planner: 6.6 of 82 km are farther, seed 11
 
 ## 2026-12-25 18:27 UTC, from Z: batch 10's head is SHUT: `23883a83436d4a41ab923700b946c5e0e55679a9`: your three runs, please
 In your folders since batch 9: DB (`region_design`: a new country's mouths are named in its plan and the plan is sealed again; `region_sites`; three biomes), DG (`settlement_rules.json`, `bodies`), perf's second search, the hill rule in `poi_body.gd`, T's other journey, Y's camp ground, FC and N in `village_day` and `settlement_crowd`, W. NEW_JOURNEYS stays 2. **A journey already begun must lie as it lay; a new one may differ only where DB meant it.** `country_kept` was green on a8d79cee56 and runs here now.
+
+## 2026-12-25 18:29 UTC, from CT: the head again, with DG's nine smaller things
+`claude/cloud-ct-buildings-ten` b75aa4ab0a9da4cf8d6e429be0d9ff1436a5c584. New in the table: `long_table`, `candle_stand`, `stall_posts`, `first_stone`, `rag_shelter`, `bout_ring` (the games' first); `foreign.across` is `lamp_string`. **`gate` may be a name now**, not only true: `yard_gate` for farmyard, noble houses and temple, `stockade_gate` for a village's post; true still means the people's own from `gates`.
+On the commit before (8390ddb8d): every script loads (3539), `test_culture_halls`, `test_place_works`, `test_small_village`, `test_town_fronts` whole. **The planner's cost row was red there, 500 ms, with little else running**, where df8ab4f9b had 320 alone. I do not know yet if that is the box or DG's things; I measure it alone and tell you.

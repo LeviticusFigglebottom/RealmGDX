@@ -12,7 +12,7 @@ kinds of building can be raised today; the planner never asked for them.
 <!-- quarters:quarters -->
 | Quarter | What for | Round what | MUST | MAY | Homes | Where | Seen from the way in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **the heart** (`heart`; village) | where everybody meets, eats and is judged | village well, bench, notice board | inn or caravanserai; moot hall or council hall or clan hall or courthouse or chapel | chapel, trading post, lockup, watchtower, apothecary, bakery. wealth 3: bathhouse | 45 % | where the ways meet | the inn's lantern, the hall's roof over the others |
+| **the heart** (`heart`; village) | where everybody meets, eats and is judged | village well, long table, bench, notice board | inn or caravanserai; moot hall or council hall or clan hall or courthouse or chapel | chapel, trading post, lockup, watchtower, apothecary, bakery. wealth 3: bathhouse | 45 % | where the ways meet | the inn's lantern, the hall's roof over the others |
 | **the farmyard** (`farmyard`; hamlet, village, town) | one farm, or the big one the others work for | shepherd fold, goose house, midden, water trough, hay rick and wain | farmstead or cottage; barn or stabbur | granary, corn kiln, smithy. wealth 2: manor house; wealth 3: manor house, granary | 60 % | on the fields' side | ricks, a dovecote, dung and hens |
 | **the mill** (`mill_yard`; hamlet, village, town) | where the corn of the land becomes bread and beer | mill stones, sack hoist, flail floor, handcart, water trough | windmill or watermill; granary or corn kiln | bakery, brewery, barn, cooperage | 45 % | on the wind's hill or at the water | sails or a wheel, white doorsteps |
 | **the landing** (`landing`; hamlet, village, town, city) | boats, nets and what comes in them | jetty, smokehouse, net poles, boat, drying rack, fish barrels | fishery or wharf | wharf, shambles, cooperage, warehouse, salt works, shipyard, lighthouse, tavern. poor: tenement | 45 % | on the bank | masts, nets on poles, gulls, smoke of the smokehouse |
@@ -23,14 +23,14 @@ kinds of building can be raised today; the planner never asked for them.
 | **the posting yard** (`posting_yard`; hamlet, village, town) | carts change horses, and men change coin | hitching rail, shoeing frame, water trough, notice board | posting house or trading post | trading post, toll house, warehouse, smithy, tavern | 45 % | on the through road, at the way in | carts, a rail of horses, a bar across the road |
 | **the orchard** (`orchard_yard`; hamlet, village, town) | rows of trees, a press, and a cellar that is never quite empty | tree ring, fruit press, beehive garden, barrels | brewery; barn or stabbur | farmstead, cooperage, granary, trading post. wealth 2: manor house; wealth 3: manor house | 55 % | on the sunny side, its trees up to the houses | trees in rows, baskets, wasps in autumn |
 | **the pans** (`salt_pans`; hamlet, village, town) | white water, white heaps, and thirst | salt pans, crates, handcart | salt works | warehouse, cooperage, shambles, tavern, lockup. poor: tenement | 45 % | on the flat, by the brine | white heaps under roofs, steam of the boiling sheds |
-| **the pilgrims' close** (`pilgrims_close`; hamlet, village) | who comes for the holy place sleeps, eats and buys a candle here | wayside shrine, bench, flower tubs | chapel or temple or holy well or stone circle; pilgrim hospice or inn | trading post, churchyard, almshouse, brewery. wealth 3: monastery | 40 % | at the end of the pilgrims' road | staffs against a wall, candles, a queue |
+| **the pilgrims' close** (`pilgrims_close`; hamlet, village) | who comes for the holy place sleeps, eats and buys a candle here | wayside shrine, candle stand, bench, flower tubs | chapel or temple or holy well or stone circle; pilgrim hospice or inn | trading post, churchyard, almshouse, brewery. wealth 3: monastery | 40 % | at the end of the pilgrims' road | staffs against a wall, candles, a queue |
 | **the post** (`post`; hamlet, village) | a palisade, a yard, and somebody awake | training yard, roadside well | watch house or barracks | watchtower, lockup, smithy, toll house, barn, tavern. wealth 2: fortified manor | 35 % | across the road at the border | sharpened stakes, a beacon, men who look first |
 | **the great pens** (`pens`; hamlet, village, town) | cattle and horses, bought by the head | great pens, shepherd fold, water trough, hitching rail | barn or stabbur or posting house | posting house, tannery, shambles, weaver, tavern, trading post. wealth 2: manor house | 50 % | at the pasture's edge, on the drove road | dust, lowing, a rail to sit on |
 | **the frames** (`hide_yard`; hamlet, village) | furs, hides and the men who know where the tracks go | hide frames, washing line, woodpile | hunting lodge or tannery | tannery, trading post, weaver, shambles, bowyer | 55 % | on the wood's side, downwind | hides on frames along the lane, dogs |
-| **the market green** (`market_green`; village) | one day in seven it is a town | market cross, market stall, bench | trading post or market hall | toll house, bakery, weaver, shambles, warehouse. wealth 2: guildhall; wealth 3: exchange | 40 % | where the roads meet, wide enough for carts | a cross on steps, posts for the stalls, ruts |
+| **the market green** (`market_green`; village) | one day in seven it is a town | market cross, stall posts, market stall, bench | trading post or market hall | toll house, bakery, weaver, shambles, warehouse. wealth 2: guildhall; wealth 3: exchange | 40 % | where the roads meet, wide enough for carts | a cross on steps, posts for the stalls, ruts |
 | **the market** (`market`; town, city, seat) | buy, sell, change and borrow | market cross, weigh house, market stall | market hall or covered bazaar; exchange | trading post, bakery, apothecary, weaver, goldsmith, merchant house, guildhall, shambles. wealth 2: goldsmith, merchant house; wealth 3: goldsmith, merchant house, printing house | 35 % | where the main ways cross | stalls in rows, awnings, the hall's roof |
-| **the inns** (`inns`; town, city, seat) | where a town spends its evenings | market fountain, bench, lamp post | inn or caravanserai; tavern; posting house or barn | tavern, bathhouse, gaming house, shambles, theatre. wealth 2: bathhouse, gaming house; wealth 3: bathhouse, gaming house, theatre | 35 % | between the main gate and the market, stables behind | lanterns, benches outside, music |
-| **the old town** (`old_core`; town, city, seat) | round the first thing that stood here | village well, tree ring | moot hall or council hall or clan hall | chapel, library, stone keep, courthouse, alchemist, guildhall | 60 % | round the ford, the keep or the shrine | crooked lanes, small plots, old roofs |
+| **the inns** (`inns`; town, city, seat) | where a town spends its evenings | market fountain, long table, bench, lamp post | inn or caravanserai; tavern; posting house or barn | tavern, bathhouse, gaming house, shambles, theatre. wealth 2: bathhouse, gaming house; wealth 3: bathhouse, gaming house, theatre | 35 % | between the main gate and the market, stables behind | lanterns, benches outside, music |
+| **the old town** (`old_core`; town, city, seat) | round the first thing that stood here | village well, first stone, tree ring | moot hall or council hall or clan hall | chapel, library, stone keep, courthouse, alchemist, guildhall | 60 % | round the ford, the keep or the shrine | crooked lanes, small plots, old roofs |
 | **the noble houses** (`noble`; town, city, seat) | gardens, gates, and nobody in a hurry | garden, tree ring, flower tubs | noble mansion or manor house or tower house | noble mansion, chapel, library, academy, goldsmith | 20 % | between the old town and the castle, on the high ground | walls with trees behind them, a coat of arms |
 | **the temple close** (`temple`; town, city, seat) | quiet, bells, the sick and the dead | flower tubs, bench | temple or cathedral or monastery | churchyard, almshouse, pilgrim hospice, library, columbarium, monastery. wealth 3: cathedral | 25 % | on the high ground, with its own gate | the great roof, a wall, yews |
 | **the lanes of the crafts** (`craft`; town, city, seat) | each trade with its sign, a guild over them | roadside well, handcart | guildhall | weaver, cooperage, bowyer, armourer, pottery, goldsmith, printing house, glassworks, smithy | 50 % | behind the market | a row of signs, open shutters, chips on the ground |
@@ -39,10 +39,10 @@ kinds of building can be raised today; the planner never asked for them.
 | **a people's own quarter** (`clan`; village, town, city, seat) | one people, its hall, its court, its houses | roadside campfire, bench | clan hall or moot hall or council hall or ancestor hall | chapel, weaver, smithy, ancestor hall | 75 % | with its own way in, an arch or a gate post | its own roofs, its own sign over the way in |
 | **the homes** (`homes`; village, town, city, seat) | where people live, and lend each other salt | village well, washing line, bench | homes alone | common oven, wash house, bakery, chapel, apothecary, tavern | 85 % | behind all the others | a well, washing, children |
 | **the foreigners' quarter** (`foreign`; city, seat) | who came with the caravans and stayed | market fountain, market stall | caravanserai or trading post | temple, covered bazaar, warehouse, merchant house | 55 % | by the trade gate | another people's roofs, another food's smell |
-| **the low quarter** (`poor`; town, city, seat) | who has nothing, and who lives off them | roadside well, washing line | tenement or shanty | tenement, shanty, gaming house, almshouse, tavern, plague house | 60 % | on the low ground and outside the wall | leaning roofs, one lamp, mud |
+| **the low quarter** (`poor`; town, city, seat) | who has nothing, and who lives off them | roadside well, rag shelter, washing line | tenement or shanty | tenement, shanty, gaming house, almshouse, tavern, plague house | 60 % | on the low ground and outside the wall | leaning roofs, one lamp, mud |
 | **the garrison** (`garrison`; town, city, seat) | drill, watch and the town's locked doors | training yard, roadside well | barracks or watch house; gaol or lockup | watchtower, armourer, courthouse, gatehouse, barn | 20 % | by the main gate and the castle | a yard of posts and straw men, spears in a rack |
 | **the castle** (`castle`; city, seat) | who rules here | training yard, roadside well | stone keep or citadel or concentric castle or fortified manor or palace | barracks, chapel, armourer, granary, council hall, barn. wealth 3: palace | 0 % | on the height, its gate to the old town | towers over everything |
-| **the games** (`games`; city, seat) | bouts, plays and wagers | notice board, bench | arena or theatre | theatre, tavern, gaming house, barn | 30 % | by a gate, with room for a crowd | a ring of banks, bills on a board |
+| **the games** (`games`; city, seat) | bouts, plays and wagers | bout ring, notice board, bench | arena or theatre | theatre, tavern, gaming house, barn | 30 % | by a gate, with room for a crowd | a ring of banks, bills on a board |
 <!-- /quarters -->
 Reading it: "or" means one of them stands there, the first unless the place has another already. The common thing is first in its list; the others stand round it and leave the way through free.
 
@@ -185,27 +185,11 @@ What each quarter wants beside the houses, so that one sees from the way in what
 <!-- quarters:wants -->
 | Quarter | Wanted |
 | --- | --- |
-| the heart | stools and a long table outdoors |
-| the farmyard | a yard wall with a gate |
 | the mill | white dust on the ground |
 | the orchard | trees in rows |
-| the pilgrims' close | a candle stand |
-| the post | a gate in a palisade for a village; a rack of spears |
-| the great pens | a loading ramp |
-| the market green | stall posts for days without a market |
-| the inns | tables outside |
-| the old town | a first stone or ford mark |
-| the noble houses | a garden wall with a gate |
-| the temple close | a close's wall with its gate |
 | the lanes of the crafts | chips, shavings and offcuts by trade |
-| the works | a drain that shows its colour |
-| the stores | a loading beam |
 | the homes | drying greens; a woodstack at each door |
-| the foreigners' quarter | a string of lanterns by people |
-| the low quarter | a lean-to of rags and boards |
-| the garrison | straw men; a rack of spears |
 | the castle | a gate court |
-| the games | benches in a ring |
 <!-- /quarters -->
 
 ## 8. How it gets into the game, and whose
