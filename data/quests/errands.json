@@ -121,7 +121,7 @@
     "at": "lyra_fenwick",
     "label": "Ask who leaves bread at the shrine",
     "says": "\"{edyth_barrow}. Before light, every day, with her hood up. She made me swear not to tell the Sister. I never swore not to tell you.\"",
-    "objective": "{edyth_barrow} leaves the bread, and does not want it known. Tell {odile_vane}, or do not."
+    "objective": "Tell {odile_vane} who leaves the bread, or do not. It is {edyth_barrow}, who does not want it known."
    },
    "ways": [
     {
@@ -270,7 +270,7 @@
     "at": "orin_forge",
     "label": "Show him the knife with the mark",
     "says": "\"That is mine. I made it for {ser_aldric}, years ago. He gave it to a boy, I think. The boy went away.\"",
-    "objective": "The knife was {ser_aldric}'s gift to a boy. Take it to him, or sell it to {orin_forge}."
+    "objective": "Take the knife to {ser_aldric}, or sell it to {orin_forge}. It was {ser_aldric}'s gift to a boy."
    },
    "ways": [
     {
@@ -320,7 +320,7 @@
     "at": "wendel_marsh",
     "label": "Ask how old he is",
     "says": "\"Sixty.\" He looks at the sky. \"At harvest. If you count from when my mother told people, it is sixty now.\"",
-    "objective": "{wendel_marsh} is sixty at harvest, and fifty-nine today. Tell {rowan_ash} what to write."
+    "objective": "Tell {rowan_ash} what to write. {wendel_marsh} is sixty at harvest, and fifty-nine today."
    },
    "ways": [
     {
@@ -458,7 +458,7 @@
     "at": "odile_vane",
     "label": "Ask her to read Ser Aldric's letter",
     "says": "She reads it twice and gives it back folded. \"His sister is ill. She asks him to come, or to write. She says that she forgives him for the pony. He cannot read, you know. He has never told anyone. Be careful with him.\"",
-    "objective": "His sister is ill, and asks {ser_aldric} to come or to write. Tell him what the letter says, or something kinder."
+    "objective": "Tell {ser_aldric} what the letter says, or something kinder. His sister is ill, and asks him to come or to write."
    },
    "ways": [
     {

@@ -784,13 +784,13 @@ func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 		var q := Vector3(p.x, gy, p.z)
 		var wy := terrain.water_y(q)
 		if absf(gy - c.y) > 0.7 and absf(gy - terrain.ground_y(c.x, c.z)) > 0.6:
-			refused.append("%.1f m under or over her" % (gy - c.y))
+			refused.append("%.1f m under or over her" % (gy - c.y))      # l10n: ok (why a spot was refused, for the tests)
 		elif world != null and not world.is_walkable(q):
-			refused.append("not walkable")
+			refused.append("not walkable")      # l10n: ok (why a spot was refused, for the tests)
 		elif is_finite(wy) and wy - gy > 0.5:
-			refused.append("deep water")
+			refused.append("deep water")      # l10n: ok (why a spot was refused, for the tests)
 		elif not _room_at(q, hb):
-			refused.append("no room")
+			refused.append("no room")      # l10n: ok (why a spot was refused, for the tests)
 		else:
 			return q + Vector3(0.0, 0.02, 0.0)
 	return Vector3.INF
