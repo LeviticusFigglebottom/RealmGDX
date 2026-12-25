@@ -74,7 +74,7 @@ func _run() -> void:
 				var b := SiteMouths.grow(_piece(eid, String(c[0]), int(c[1]), j)["spec"])
 				var dug := SiteMouths.strip(b, false)
 				proud += SiteMouths.steps(b, dug).size()
-				SiteMouths.ease(b, dug)
+				SiteMouths.lay_sills(b, dug)
 				for st: Array in SiteMouths.steps(b, dug):
 					high.append("%s %s %d/%d %s" % [eid, c[0], c[1], j, st])
 	_ok(high.is_empty(), "MW5 every step of a way in is one he walks up (%d were higher before their sills)" % proud, "%d: %s" % [high.size(), high.slice(0, 6)])

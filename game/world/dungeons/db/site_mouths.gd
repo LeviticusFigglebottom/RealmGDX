@@ -191,7 +191,7 @@ static func _columns(b: Dictionary) -> Dictionary:
 
 
 ## Takes the open ground off a grown piece. What is left: all that is built, let FOOT voxels into the land, and round a cut the
-## piece's own earth to its full depth. Its first steps get their sills (`ease`) unless `sills` is false. Returns the cut.
+## piece's own earth to its full depth. Its first steps get their sills (`lay_sills`) unless `sills` is false. Returns the cut.
 static func strip(b: Dictionary, sills := true) -> Rect2i:
 	var m := _columns(b)
 	var vol: VoxelVolume = b.volume
@@ -220,7 +220,7 @@ static func strip(b: Dictionary, sills := true) -> Rect2i:
 			else:
 				vol.fill_column(x, z, 0, G - 1 - FOOT, 0)
 	if sills:
-		ease(b, dug)
+		lay_sills(b, dug)
 	return dug
 
 
@@ -256,7 +256,7 @@ static func steps(b: Dictionary, dug: Rect2i) -> Array:
 
 ## Such a step gets a sill before it, half as high, as broad as the step itself and worn at its edge: the piece stands a voxel
 ## proud of the land, so a first tread of four voxels is five to him who comes from the road.
-static func ease(b: Dictionary, dug: Rect2i) -> void:
+static func lay_sills(b: Dictionary, dug: Rect2i) -> void:
 	var vol: VoxelVolume = b.volume
 	var W := int(b.size.x)
 	var Dz := int(b.size.z)
