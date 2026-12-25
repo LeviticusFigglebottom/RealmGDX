@@ -1,5 +1,7 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-25 19:15 UTC. New session started** on the lead's order of 19:10 UTC ("the wild round the outlying hamlets, and the thin spots"). Base: batch 10's head 10290b429. Order of work: WC5; `docs/cloud/y/BESIDE.md`; the thin spots; `shattered_provinces`' evening. If another Y session is awake: write here before you take one of the four.
+
 **2026-12-25 17:10 UTC. READY: `claude/cloud-y-fronts` 89ad835a9f8b521e65052cc93cb585cb6c8c0a11** (houses look to their road, new journeys only). With it the lead's order of 25 December, 10:11 UTC, is through: the 88 kinds (`cloud-y-worth`) and the prides and the first evening (`cloud-y-pride`) are in batch 10.
 - **Green on it:** places_apart 4/4, country_data 12/12, region_lay, country_kept, place_worth 16/16; on its parent place_signs 5/5, country_places 8/8, country_nests 8/8. **Red:** one script of batch 10's own does not load (`test_saddle_fight.gd`), known to Z.
 - **NOT seen by me:** any of the day's work on a screen: the ways, the crows, the fronts. The lead's eye is wanted there.
