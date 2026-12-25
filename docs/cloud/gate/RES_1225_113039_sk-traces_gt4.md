@@ -1,6 +1,6 @@
-# Result 1225_113039_sk-traces_gt4 (part, 15:58 UTC, 15 to come)
+# Result 1225_113039_sk-traces_gt4 (part, 16:03 UTC, 14 to come)
 - branch: claude/cloud-sk-magic-ten as joined into claude/cloud-z-batch10; run on 5c5f66ad; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 2 pass, 1 not green; SCRIPT ERROR 0
+- 3 pass, 1 not green; SCRIPT ERROR 0
 
 **Runs on batch 10, 5c5f66ad8, which holds this branch whole:** nobody had taken it for four hours, and the joined tree is what counts now. test_every_script_loads, test_bout_and_guard and test_yard_lessons_near run for 1225_152433_z-b10-second on the same tree.
 
@@ -11,6 +11,7 @@
 | test_sk_traces | - | PASS | 46 | 3.0 | 0 | - | 5c5f66ad |
 | test_rumours_journey | - | RED (exit 1) | 566 | 4.9 | 0 | 1415 | 5c5f66ad |
 | test_sk_traces_country | - | PASS | 299 | 4.9 | 0 | 1415 | 5c5f66ad |
+| test_sk_river | - | PASS | 288 | 4.8 | 0 | 1414 | 5c5f66ad |
 
 test_rumours_journey, the failing lines:
 ```
@@ -18,4 +19,4 @@ FAIL RJ8 a trader sells the valley's map: paid once, every road and its band rev
 RUMOURS JOURNEY: 11/12 passed
 ```
 
-To come: test_sk_river, test_sk_magic_saves, test_sk_old_rites_country, test_sk_places, test_rumours_model, test_country_rumours, test_map_stall, test_hungry_night, test_wild_places_data, test_wild_places_journey, test_dg_works_e2e, test_sk_magic_core, test_sk_magic_law, test_pad_first_hour, test_z_first_hour
+To come: test_sk_magic_saves, test_sk_old_rites_country, test_sk_places, test_rumours_model, test_country_rumours, test_map_stall, test_hungry_night, test_wild_places_data, test_wild_places_journey, test_dg_works_e2e, test_sk_magic_core, test_sk_magic_law, test_pad_first_hour, test_z_first_hour
