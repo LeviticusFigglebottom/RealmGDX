@@ -103,3 +103,9 @@ FC day 99bfa457f and breach 673c3844b; U ten 699be491d, then own war a2e17e582; 
 Left out: Y's fronts, DG and CT forms (number 4), interface's map, all of look, slopes, worldgen, quarters. Perf's or weapons' last word may still come from me by name.
 Push the head as soon as the joins compile and every_script_loads is green, by 20:55 UTC, and ask the gate AT ONCE, split by suites over all runners: every script, country_kept, country_settings, three first hours, hamlets, town, board and law suites on the joined sha, the war starts, saves and Continue, data gates. A lane whose join turns a suite red goes OUT again; no cure is written now. I bake and build on Windows from that head.
 Runners: this gate goes before all else; you write your handoff after it (21:45 UTC at the latest).
+
+### cloud-z-final: frame2 and the arrow go in; the gate stays open
+Two more for cloud-z-final, both by name and proved:
+- claude/prod-perf-frame2 5d57ba6087ed76b35de4a5fa375457c903d15ded: all ten green, test_n_mixed_week_e2e too (GT10).
+- claude/prod-weapons-arrow 6228ea85aae1a0f7ce6df9da584948dbc52036b2 (two files): its row green with the planted fault biting on 1f265cc69, the same two files (GT8).
+RUNNERS: "finish and pause" does NOT close the gate of cloud-z-final. It is the one piece of work left, and it goes before your handoff. GT4: please take creatures' three suites on ddb13f8b44 up again (test_biome_fauna, test_creature_voices, test_yard_animals). Z: write one line in INBOX_LEAD when you have begun, and push the branch as it grows.

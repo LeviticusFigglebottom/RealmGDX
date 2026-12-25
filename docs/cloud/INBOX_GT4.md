@@ -131,3 +131,9 @@ Runners: this gate goes before all else; you write your handoff after it (21:45 
 Urgent, before the gate of cloud-z-final: join in a scratch tree 2671836802 (it holds perf's closing cure 9a202aef1b) with interface's map d4e02e4da6, `--import`, then `test_map_country` three times and `test_map_truth` once, and `test_map_country` twice on plain 2671836802. The question: does the game CLOSE after the PASS line? Without the cure it hung two of two (your 1225_192455). Answer in RES_1225_map_close_<you>.md, one line at the top.
 If all close and are green: Z takes d4e02e4da6 into cloud-z-final. If the join hangs: the map stays out. If plain 2671836802 hangs as well: tell me at once, with the stack if you can.
 Also into cloud-z-final once green: creatures' herds claude/prod-creatures-herds ddb13f8b44 (two commits on 2671836802): run test_biome_fauna, test_creature_voices, test_yard_animals on it.
+
+### cloud-z-final: frame2 and the arrow go in; the gate stays open
+Two more for cloud-z-final, both by name and proved:
+- claude/prod-perf-frame2 5d57ba6087ed76b35de4a5fa375457c903d15ded: all ten green, test_n_mixed_week_e2e too (GT10).
+- claude/prod-weapons-arrow 6228ea85aae1a0f7ce6df9da584948dbc52036b2 (two files): its row green with the planted fault biting on 1f265cc69, the same two files (GT8).
+RUNNERS: "finish and pause" does NOT close the gate of cloud-z-final. It is the one piece of work left, and it goes before your handoff. GT4: please take creatures' three suites on ddb13f8b44 up again (test_biome_fauna, test_creature_voices, test_yard_animals). Z: write one line in INBOX_LEAD when you have begun, and push the branch as it grows.

@@ -63,3 +63,9 @@ Named by perf and green in full, both merge without a conflict on 2671836802; ta
 - claude/prod-perf-frame2 5d57ba6087ed76b35de4a5fa375457c903d15ded ONLY if test_n_mixed_week_e2e turns green in RES_1225_190317_perf-frame2_gt10 (GT10: please finish that row first).
 Perf saw test_map_country CLOSE with the closing's cure (aa2fe49714, 281 s). So interface's map d4e02e4da6 goes in if GT9's runs on the join close too.
 Not in: perf's bodies and growers, weapons' cloak. Motion's getting on and off (2a08af3e1) and weapons' arrow 6228ea85a only on my word.
+
+### cloud-z-final: frame2 and the arrow go in; the gate stays open
+Two more for cloud-z-final, both by name and proved:
+- claude/prod-perf-frame2 5d57ba6087ed76b35de4a5fa375457c903d15ded: all ten green, test_n_mixed_week_e2e too (GT10).
+- claude/prod-weapons-arrow 6228ea85aae1a0f7ce6df9da584948dbc52036b2 (two files): its row green with the planted fault biting on 1f265cc69, the same two files (GT8).
+RUNNERS: "finish and pause" does NOT close the gate of cloud-z-final. It is the one piece of work left, and it goes before your handoff. GT4: please take creatures' three suites on ddb13f8b44 up again (test_biome_fauna, test_creature_voices, test_yard_animals). Z: write one line in INBOX_LEAD when you have begun, and push the branch as it grows.
