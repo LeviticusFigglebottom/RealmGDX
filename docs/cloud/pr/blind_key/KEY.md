@@ -24,3 +24,5 @@ Second reading, 24 December, tree da3fda57c (three of them with the driver of 17
 - world_R: old_empire, seed 1
 
 Third reading, 25 December: S Shattered Provinces, T The Wide Country, U Frontier Colonies, V Dark Age, W The Old Empire, X Free Cities.
+
+Fourth reading, 25 December: Y Free Cities (seed 2), Z The Old Empire (1), AA Shattered Provinces (1), AB Frontier Colonies (1), AC Dark Age (2), AD The Wide Country (1).
