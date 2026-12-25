@@ -283,6 +283,7 @@ static func _dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 	for k: String in ["wide", "rolled"]:
 		if row.has(k) and not (k == "rolled" and trade):
 			out["wide_sleeve" if k == "wide" else k] = row[k]
+	out.plain = bool(row.get("plain", false))
 	if row.has("collar"):
 		out.collar = _pick(row.collar, sd, 40)
 	if row.get("mail", false):
@@ -573,12 +574,13 @@ func over() -> void:
 	var t := trim()
 	var au := gold()
 	if has("shawl"):
-		var pl := {mode = FigureOps.SHELL, thick = 0.34, pat = FigureOps.PLAID, pf = 0.7, ps = 0.2, mat2 = t}
+		var weave := {} if s.get("plain", false) else {pat = FigureOps.PLAID, pf = 0.7, ps = 0.2, mat2 = t}      # (white checks on a hermit's grey wool)
+		var pl := ({mode = FigureOps.SHELL, thick = 0.34} as Dictionary).merged(weave)
 		o.loft(TORSO, g, 0, 3, [[tt - 4.6, 0, -0.6, b.half - 0.3, 2.9], [tt - 2.2, 0, -0.2, b.half - 0.6, 2.8], [tt - 0.8, 0, -0.2, b.half - 1.8, 2.3], [tt + 0.2, 0, -0.25, b.neck() + 0.45, b.neck() + 0.4]], pl)
 		# over a rolled sleeve it ends where the roll does: lower, a forearm folded hard for a wind-up came through it
 		var low := maxf(tt - 2.9, b.elbow + 0.62 * maxf(tt - 1.65 - b.elbow, 0.2)) if s.rolled else tt - 2.9
 		for up: StringName in [&"upper_arm_r", &"upper_arm_l"]:
-			_shell(up, g, Vector3(0, (tt + 0.9 + low) * 0.5, 0), Vector3(12, (tt + 0.9 - low) * 0.5, 6), 0.26, {pat = FigureOps.PLAID, pf = 0.7, ps = 0.2, mat2 = t})
+			_shell(up, g, Vector3(0, (tt + 0.9 + low) * 0.5, 0), Vector3(12, (tt + 0.9 - low) * 0.5, 6), 0.26, weave)
 		o.ell(TORSO, -1, Vector3(0, tt - 0.4, 2.6), Vector3(0.85, 1.7, 1.4), {mode = FigureOps.CUT})
 	if has("apron_dress"):
 		# a tube of cloth to the armpits on two straps
