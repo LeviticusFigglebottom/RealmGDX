@@ -342,7 +342,18 @@ func _gate_places() -> void:
 		by_id[String(s["id"])] = s
 	var all: Array = pl.plan_list + pl.nest_list
 	var off: Array = []
+	# With the open country on, its dens and grounds are kept clear by the country's woods themselves (NaturePlaces.hold), not
+	# by the basin's clearings: such a spot must lie in a circle nothing is sown in.
+	var region: Object = v.world.get(&"region") as Object
+	var woods: Object = region.get(&"places") as Object if region != null else null
+	var held: Array[Vector3] = woods.call(&"held") if woods != null and woods.has_method(&"held") else ([] as Array[Vector3])
+	var kept := func(at: Vector3) -> bool: return held.any(func(c: Vector3) -> bool: return Vector2(c.x - at.x, c.y - at.z).length() <= c.z)
+	_ok("PLACES", "planted: a spot nobody kept is not taken for a clear one", not kept.call(Vector3(1.0e6, 0.0, 1.0e6)), "")
 	for p: Dictionary in all:
+		if String(p["id"]).begins_with("country_"):
+			if not kept.call(p["pos"]):
+				off.append(String(p["id"]))
+			continue
 		var s: Dictionary = by_id.get(String(p["id"]), {})
 		if s.is_empty() or Vector2((s["pos"] as Vector3).x - (p["pos"] as Vector3).x, (s["pos"] as Vector3).z - (p["pos"] as Vector3).z).length() > 0.5:
 			off.append(String(p["id"]))
