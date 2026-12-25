@@ -3,6 +3,7 @@
 ## 25 December, 18:52 UTC (newest)
 **READY for Z: `claude/cloud-t-country2` 04a222f6c279e5bcbcd6ca53d8d50c2107b692fb** (holds 9356d50f3; adds tests, tools and one line in `collision_stream.gd`: a room begun with no player in it kept floor without collision). What ran and what did not: INBOX_Z, 18:52 and 17:42. No `chronicle/`, no DLL, no golden, no cache.
 - **The lead's TOP, the sanitizer over batch 9 (8858bd9226): done, no second fault.** All three libraries under the address and undefined-behaviour sanitizers, the exact sequence, 9 of 9, no report; the core's 17 test programs the same. On Linux headless no Instance is leaked at close (six runs at different timings), so perf's leak does not show here. Covered and not covered: INBOX_LEAD, 16:20.
+- `test_fall` came in green after that word (34 minutes, 0 falls); its reason in `unlisted.json` is the only thing newer on the branch (802cfb4c2d).
 - **It stays in the gate:** `tools/ci/sanitizer_run.sh`, proved red with `--plant`.
 - **Order 1: of the 143 scripts in no list this morning, 116 are listed and green, 27 stay out with a reason** (a lane's own fault to mend, a time budget only the PC may judge, or longer than the runner's half hour).
 - **Order 2 is done** (`docs/cloud/t/COUNTRY_LIST.md`).
