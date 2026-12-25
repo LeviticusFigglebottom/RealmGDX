@@ -345,6 +345,7 @@ static func way_from(pz: Dictionary, s: Dictionary) -> Array:
 		return []
 	if String(pz.model) == "plates" and int(now.hold) < 0:
 		out.append(["plate%d" % int((pz.start as Array)[0]), Vector2.ZERO])
+	var v: Array = now.v
 	for m: String in sol.path:
 		var a := m.split(":")
 		match a[0]:
@@ -360,7 +361,11 @@ static func way_from(pz: Dictionary, s: Dictionary) -> Array:
 			"pour": out.append(["gate%d" % (a[1].to_int() * 8 + a[2].to_int()), Vector2.ZERO])
 			"take_key": out.append(["key0", Vector2.ZERO])
 			"use_key": out.append(["lock0", Vector2.ZERO])
-			"step": out.append(["plate" + a[1], Vector2.ZERO])
+			"step":
+				out.append(["plate" + a[1], Vector2.ZERO])
+				if (int(v[1]) >> a[1].to_int()) & 1 == 1:            # he treads a sunken one so that all come up: then he begins again
+					out.append(["plate%d" % int((pz.start as Array)[0]), Vector2.ZERO])
+				v = SitePuzzleModels.step(String(pz.model), pz.params, v, m).v
 			"put":
 				out.append(["weight" + a[1], Vector2.ZERO])
 				out.append(["pan0" if a[2] == "l" else "pan1", Vector2.ZERO])
