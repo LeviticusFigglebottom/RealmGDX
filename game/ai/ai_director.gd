@@ -469,7 +469,7 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		for i in actors.size():
 			var sl: Variant = (actors[i] as Node3D).get(&"slot")
 			if sl == null or int(sl) < 0 or int(sl) == local_slot:      # heard from where this screen's player stands
-				voices.tick(dt, pts[i] as Vector3, String((threats[i] as Dictionary)["gait"]), yard != null and yard._is_night(), _yards(), wildlife, traffic, combat)
+				voices.tick(dt, pts[i] as Vector3, String((threats[i] as Dictionary)["gait"]), yard != null and yard._is_night(), _yards(), wildlife, traffic, combat, region_fauna.heard if region_fauna != null else [])
 				break
 	tp = _part(parts, "voices", tp)
 	# Ambient lines go to the caption strip of the local slot, heard from where that player stands.

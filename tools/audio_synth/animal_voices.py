@@ -256,6 +256,30 @@ def animal_cue(name: str, buf: np.ndarray, rng: np.random.Generator) -> tuple[fl
                  [(0, [(1150, 480, 1.0), (2400, 800, 0.8), (3900, 1000, 0.35)])], HUMP, rng,
                  tilt=3.0, breath=0.22, rough_hz=88.0, rough=0.35), 0.60)
         return -1.8, 0.3, 0.11
+    if base == "camel_groan":                        # from far down, with water in it: up a little, a long shaking hold, and down
+        hz = 118 * k
+        shut = [(300, 180, 1.0), (760, 260, 0.3), (2000, 600, 0.05)]
+        wide = [(520, 230, 1.0), (1040, 320, 0.7), (2350, 650, 0.2)]
+        add(call(1.7 * long_k, [(0, hz * 0.8), (0.2, hz * 1.12), (0.45, hz), (0.7, hz * 1.08), (1, hz * 0.66)],
+                 [(0, shut), (0.25, wide), (0.7, wide), (1, shut)], HUMP, rng, tilt=4.0, breath=0.22,
+                 shake_hz=8.5, shake=0.03, shake_amp=0.35, rough_hz=27.0, rough=0.6, jitter=0.03))
+        return -2.0, 0.4, 0.14
+    if base == "camel_grumble":                      # to himself, as he chews
+        at = 0.01
+        for _ in range(2):
+            add(_grunt(rng, 96 * rng.uniform(0.95, 1.08), rng.uniform(0.3, 0.42), 0.75), at, rng.uniform(0.7, 1.0))
+            at += rng.uniform(0.36, 0.5)
+        return -2.6, 0.25, 0.08
+    if base == "reindeer_grunt":                     # short, through the throat, two to four on one breath
+        at = 0.01
+        for _ in range(2 + var):
+            add(_grunt(rng, 128 * k * rng.uniform(0.94, 1.08), rng.uniform(0.11, 0.17), 0.7), at, rng.uniform(0.65, 1.0))
+            at += rng.uniform(0.17, 0.24)
+        return -2.3, 0.25, 0.09
+    if base == "reindeer_blow":                      # she has winded him
+        add(hiss(0.3, 420, 3400, SNAP, rng, "pink"), 0.01, 0.9)
+        add(_grunt(rng, 150, 0.2, 0.6), 0.02, 0.45)
+        return -2.0, 0.35, 0.12
     if base == "goose_honk":                         # a low note that breaks upward, through the nose; two or three of them
         at = 0.01
         for i in range(2 + var % 2):

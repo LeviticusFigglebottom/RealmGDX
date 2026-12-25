@@ -58,6 +58,9 @@ func _data() -> void:
 	for s: String in WildlifeHerds.CREATURE.values():
 		if not (doc["species"] as Dictionary).has(s):
 			mute.append(s)
+	for r: Dictionary in SettlementAnimals.data()["rules"]:
+		if not (doc["species"] as Dictionary).has(String(r["species"])) and String(r["species"]) not in mute and String(r["species"]) != "wild_gull":      # (gulls are the shore's own bed of sound)
+			mute.append(String(r["species"]))
 	_ok("DATA", "no animal of the yard or the wilds is without a voice", mute.is_empty(), str(mute))
 
 
@@ -197,6 +200,15 @@ func _run() -> void:
 		howl = e if e["kind"] == "alarm" else howl
 	_ok("EVENTS", "the pack's leader howls, with its caption, and snarls as it springs", _count(v, "wolf", "alarm") == 1 and _count(v, "wolf", "strike") == 1 and String(howl.get("caption", "")) != "", str(howl.get("caption", "")))
 	# ---- the fight's own calls: a growl as the wind-up begins (once), a yelp when hurt, a whimper as it dies
+	v.said.clear()
+	var far_off := Vector3(9000.0, 0.0, 9000.0)
+	var cow_ := func(run: bool, at: float) -> Array: return [[901, "wild_reindeer_cow", far_off + Vector3(at, 0.0, 0.0), run], [902, "", far_off, run]]
+	v.tick(0.1, far_off, "walk", false, [] as Array[YardAnimals], null, null, null, cow_.call(false, 10.0))
+	var before := _count(v, "wild_reindeer_cow", "alarm")
+	for i in 6:
+		v.tick(0.1, far_off, "walk", false, [] as Array[YardAnimals], null, null, null, cow_.call(true, 10.0 + 0.8 * float(i)))
+	_ok("EVENTS", "the country's herds are heard: a reindeer blows once as she bolts, and her hooves (planted: at rest none, and one without a voice says nothing)",
+		before == 0 and _count(v, "wild_reindeer_cow", "alarm") == 1 and _count(v, "wild_reindeer_cow", "foot") >= 1 and v.said.all(func(e: Dictionary) -> bool: return e["species"] != ""), "%d calls" % v.said.size())
 	v.said.clear()
 	var hp0 := float(lead["hp"])
 	var no_yards: Array[YardAnimals] = []

@@ -240,6 +240,33 @@
       "alarm": {"cue": "goose_hiss", "loud": "small", "gap_s": 6, "reach": 16, "caption": "A goose hisses", "db": -15.8},
       "wings": {"cue": "wing_flap", "loud": "soft", "reach": 14, "db": -14.1}
     },
+    "wild_reindeer": {
+      "reach": 55,
+      "mouth_m": 1.4,
+      "idle": {"cue": "reindeer_grunt", "n": 2, "loud": "small", "every_s": [50, 140], "gap_s": 16, "when": "any", "caption_m": 30, "caption": "A reindeer grunts", "db": -12.9},
+      "alarm": {"cue": "reindeer_blow", "loud": "call", "gap_s": 5, "caption": "A reindeer blows a warning", "db": -6.7},
+      "foot": {"cue": "step_cloven", "n": 3, "loud": "step", "run_only": true, "run_m": 1.4, "pitch": 0.75, "reach": 20, "db": -21.5}
+    },
+    "wild_reindeer_cow": {
+      "reach": 55,
+      "mouth_m": 1.3,
+      "idle": {"cue": "reindeer_grunt", "n": 2, "loud": "small", "every_s": [50, 140], "gap_s": 16, "when": "any", "pitch": 1.15, "caption_m": 30, "caption": "A reindeer cow calls her calf", "db": -12.9},
+      "alarm": {"cue": "reindeer_blow", "loud": "call", "gap_s": 5, "pitch": 1.1, "caption": "A reindeer blows a warning", "db": -6.7},
+      "foot": {"cue": "step_cloven", "n": 3, "loud": "step", "run_only": true, "run_m": 1.3, "pitch": 0.85, "reach": 18, "db": -21.5}
+    },
+    "wild_reindeer_calf": {
+      "reach": 45,
+      "mouth_m": 0.8,
+      "idle": {"cue": "reindeer_grunt", "n": 2, "loud": "small", "every_s": [35, 100], "gap_s": 14, "pitch": 1.6, "caption_m": 24, "caption": "A calf answers", "db": -12.9}
+    },
+    "wild_camel": {
+      "reach": 70,
+      "mouth_m": 1.9,
+      "idle": {"cue": "camel_grumble", "loud": "small", "every_s": [40, 120], "gap_s": 20, "when": "any", "reach": 26, "caption_m": 20, "caption": "A camel grumbles", "db": -14.7},
+      "greet": {"cue": "camel_groan", "n": 2, "loud": "call", "near_m": 2.6, "rest_s": 80, "reach": 40, "caption": "The camel groans at you", "db": -10.5},
+      "alarm": {"cue": "camel_groan", "n": 2, "loud": "call", "gap_s": 8, "pitch": 1.1, "caption": "A camel bellows", "db": -10.5},
+      "foot": {"cue": "step_heavy", "n": 2, "loud": "step", "walk_m": 0.9, "run_m": 1.6, "pitch": 1.1, "reach": 10, "db": -22.7}
+    },
     "deer": {
       "reach": 50,
       "mouth_m": 1.2,

@@ -398,6 +398,78 @@
       "generator": "tools/audio_synth/generate_sfx_pack.py"
     },
     {
+      "name": "camel_groan_1",
+      "kind": "sfx",
+      "seconds": 2.2,
+      "prompt": "A camel groans long and wet, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:camel:alarm"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "camel_groan_2",
+      "kind": "sfx",
+      "seconds": 2.2,
+      "prompt": "A camel groans long and wet, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:camel:alarm"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "camel_grumble_1",
+      "kind": "sfx",
+      "seconds": 1.4,
+      "prompt": "A camel grumbles as it chews, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:camel:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "reindeer_grunt_1",
+      "kind": "sfx",
+      "seconds": 1.0,
+      "prompt": "A reindeer grunts, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:reindeer:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "reindeer_grunt_2",
+      "kind": "sfx",
+      "seconds": 1.2,
+      "prompt": "A reindeer grunts, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:reindeer:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "reindeer_blow_1",
+      "kind": "sfx",
+      "seconds": 0.8,
+      "prompt": "A reindeer blows a warning, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:reindeer:alarm"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
       "name": "goose_honk_1",
       "kind": "sfx",
       "seconds": 1.4,
