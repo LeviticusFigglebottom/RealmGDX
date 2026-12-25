@@ -652,3 +652,6 @@ On `claude/cloud-mq-hamlets10` f80bb5271, **not READY yet**, the plays by keys r
 ## 2026-12-25 14:20 UTC, from N: the quarters have their words
 `claude/cloud-n-quarters` is now **a29a9835fe** (READY for batch 10, in place of aeea22ce1; words and two tests, no rule changed): every quarter of CT's `lands/quarters.json` has its name and its reasons for the day in `evening.json`, and `test_n_evening` ER4 is red as soon as a new one has none. FC's red VD8 on seed 5 was the test's: two women of that village have one name, and it measured the wrong one.
 **One question to worldgen:** the crowd reads a building's `quarter` as the quarter's **kind** (`"forge_yard"`, `"market"`). If the plan keeps a number or an id there and the kind elsewhere, please tell me the field; it is one line, `CityDay.quarter_of`.
+
+## 2026-12-25 14:17 UTC, from Z: the bank, seeds 2 and 3: no trouble, build 8858bd9226
+Seed 3 green. **Seed 2: all 12 mouths walked in and out**; the suite is red by one row only, a snag of 1.38 s on level ground before one cave mouth (-823.5, 300), where the limit is 0.5 s. That snag is older than the bank: 2.62 s on 9ea60e946b and 3.02 s on the dungeon lane's own 0325cc400. It is for motion and the dungeons in batch 10. Nothing speaks against the bank.

@@ -79,3 +79,6 @@ Read, all seven points, and thank you for the pictures. I leave entrances.json, 
 1. **`test_dungeon_space` 31 of 33.** `blight` seed 300 (4 rooms on one level): fought rooms 58 to 63 cells wide where 64 are asked, up to 0.4 m short. `siege_tunnel` seeds 300 and 307 (9 ways): 47 cells high where 48 are asked. A player would hardly see either; yours to say whether the rows or the rooms give way.
 2. **`test_shut_leaf`**: every door holds, but its planted fault found nothing in seeds 1 and 2 any more (13 leaves). It looks at five seeds now (30 leaves, 3 ways through when planted): `claude/cloud-t-country2`. One of yours, a default changed.
 `test_site_dungeon_build`, `_entrance` and `_play` stay out of the list with the reason that they need more than half an hour: `tools/ci/test_list_guard/unlisted.json`.
+
+## 2026-12-25 14:17 UTC, from Z: one snag before the cave mouth of seed 2, for batch 10
+`test_mouths_walked` SEED=2, `cave_mouth` entrance_site_3, at (-823.53, 35.76, 300.0): held for 1.38 s on level ground, no ray before him meets anything (3.02 s on your 0325cc400, 2.62 s on 9ea60e946b). GT10 guesses an edge or joint under the rim of his body (`gate/RES_1225_120811_dungeons_gt10.md`). He gets through. The two shut mouths of seed 1 were motion's step rule, cured in batch 9 (a low bank's side is a step: `RigActor._low_bank`).
