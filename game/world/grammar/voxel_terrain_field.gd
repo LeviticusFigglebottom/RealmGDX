@@ -1097,6 +1097,8 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 	rr.resize(nw * nh)
 	var s := seed_val
 	var slopes := land_rev >= SLOPES_REV
+	var blocks := PackedByteArray()          # (ground 4) cells of the falls' rock and stones, margin and all
+	blocks.resize(w * wh)
 	for lj in wh:
 		var cj := cj0 + lj - MARGIN
 		var z := (float(cj) + 0.5) * CELL + z0
@@ -1204,15 +1206,21 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 				rock = _cliff_cell(x, z, h, river, s)
 				if rock.y < 0 and river > 1.0:
 					unit = mini(unit, 2)
-			if land_rev >= SPRAY_REV and rock.y < 0 and river < 0.5 and absf(x - RIFFLE_C.x) < RIFFLE_HALF.x and absf(z - RIFFLE_C.y) < RIFFLE_HALF.y:
+			# The stream above the falls and its banks lie in one slope, bed and turf: they stood in steps of clay along the foot of both hills.
+			var by_stream := land_rev >= SPRAY_REV and rock.y < 0 and not on_road and not padded and river < 14.0 and absf(x - RIFFLE_C.x) < RIFFLE_HALF.x and absf(z - RIFFLE_C.y) < RIFFLE_HALF.y
+			var rough := unit                 # how steep the ground is, to the materials
+			if by_stream:
+				unit = 1
+			if by_stream and river < 0.5:
 				# The bed comes down to the lip in tongues, not in bars across the stream.
 				h = design(d_h, x, z + riffle(x, z) + (ValleyLandscapeBuilder._vnoise(x * 1.3, z * 0.7, 6317) - 0.5) * 2.4)
-				unit = 1
 			var q := int(round(h * INV_CELL / float(unit))) * unit if rock.y < 0 else rock.x
 			hq[lj * w + li] = q
+			if rock.y >= 0:
+				blocks[lj * w + li] = 1
 			if inner_j and li >= MARGIN and li < MARGIN + nw:
 				var nr := r + (dg if tz > 0.5 else 0) + (1 if tx > 0.5 else 0)
-				var mb := _material(ci, cj, x, z, h, road, river, slope, unit, s, d_kind[nr], d_hw[nr], d_dir[nr]) if slopes else _material_stepped(ci, cj, x, z, h, road, river, slope, unit, s, d_kind[nr], d_hw[nr], d_dir[nr])
+				var mb := _material(ci, cj, x, z, h, road, river, slope, rough, s, d_kind[nr], d_hw[nr], d_dir[nr]) if slopes else _material_stepped(ci, cj, x, z, h, road, river, slope, unit, s, d_kind[nr], d_hw[nr], d_dir[nr])
 				if pad_mat >= 0 and (road > 0.4 or worn):
 					var paved := pad_mat == Mat.COBBLE or pad_mat == Mat.COBBLE_Z or pad_mat == Mat.FLAG or pad_mat == Mat.KERB
 					if not ((mb >> 2) == Mat.COBBLE or (mb >> 2) == Mat.COBBLE_Z or (mb >> 2) == Mat.FLAG or (mb >> 2) == Mat.KERB):
@@ -1233,6 +1241,9 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:
 						rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
 					continue
+				if by_stream and z < -181.0:
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = maxi(bend_flag(mb >> 2), LIES_BENT)
+					continue
 				if behind:
 					continue
 				# Road bed and shoulder, off the square and off levelled pads: drawn as a smooth grade. By the river all that stands over the
@@ -1246,6 +1257,16 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = bend_flag(mb >> 2)
 				elif _pool_shore(x, z) and h > water_level + 0.1:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_BENT      # the rock shelf before the falls and the pool's banks: worn by the water, in no steps
+	# Beside a stone that stands the stream's ground keeps its own height: a bent cell draws the wall up to its neighbour in its own stuff,
+	# and the rocks in the water wore skirts of clay.
+	if land_rev >= SPRAY_REV and blocks.has(1):
+		for j in nh:
+			for i in nw:
+				if rr[j * nw + i] < LIES_BENT or z0 + (float(cj0 + j) + 0.5) * CELL > -181.0:
+					continue
+				var k := (j + MARGIN) * w + i + MARGIN
+				if blocks[k - 1] + blocks[k + 1] + blocks[k - w] + blocks[k + w] > 0 and design(d_river, x0 + (float(ci0 + i) + 0.5) * CELL, z0 + (float(cj0 + j) + 0.5) * CELL) < 2.5:
+					rr[j * nw + i] = LIES_STEPPED
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
 	for _pass in MARGIN - 1:
 		var src := hq.duplicate()

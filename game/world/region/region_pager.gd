@@ -376,6 +376,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	M.ensure_tables()
 	_tables = {"top": M._top, "strata": M._strata, "earth": M._earth, "wet": M._wet, "kind": M._kind, "cls": M._class}
 	_water_mat = VoxelOverworld.water_material(ValleyLandscapeBuilder.WATER_LEVEL)
+	_water_mat.set_shader_parameter(&"home_woods", true)      # its river in Belorgard's upper channel runs between Belorgard's woods
 	water_flow = Water.flow_of(design)
 	if visuals and look != null:          # cloud L looks: the pages' own ground and water materials
 		_page_mat = look.page_material(overworld.terrain_material())

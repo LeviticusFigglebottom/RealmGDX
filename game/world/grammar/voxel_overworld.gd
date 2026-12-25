@@ -3329,7 +3329,7 @@ static func cliff_bare(f: VoxelTerrainField, x: float, z: float) -> bool:
 	for dj: float in [-0.25, 0.25]:
 		for di: float in [-0.25, 0.25]:
 			var m := f.cell_m(int(floor((x + di - f.x0) * 4.0)), int(floor((z + dj - f.z0) * 4.0))) >> 2
-			if m == F.Mat.ROCK or m == F.Mat.WET or m == F.Mat.MOSS:
+			if m == F.Mat.ROCK or m == F.Mat.MOSS or (m == F.Mat.WET and z > UPPER_FOOT_Z - 0.5):      # (damp earth above that is a bank like any other)
 				return true
 	return false
 
