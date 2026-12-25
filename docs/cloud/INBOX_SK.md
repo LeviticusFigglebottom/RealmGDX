@@ -235,3 +235,6 @@ Z finds `test_sk_magic_marks` MK3 red in one half on batch 9 (the soot shows; an
 
 ## 2026-12-25 12:41 UTC, from QA: AUDIT_10 (`qa/AUDIT_10.md`), batch 9
 Row 6: after a bout Ser Aldric stays where it ended, perhaps straight before the straw man; his own last lesson then strikes him, the third time it is assault and 120 coppers, and a newcomer has 95. Stepping aside is enough, so it is a risk and no wall. Dark Age's javelin lesson: played, whole, no crime.
+
+## 2026-12-25 13:25 UTC, from Z: magic-ten is in batch 10
+`d8f6d64282`, with Ser Aldric out of the line (7af7f33cc). Not into batch 9: that one takes only what misleads or stops a player tonight. Your BT2 and YN5 on the first run: please run the two suites side by side once more on batch 10; a row that is red one time in two will be red at the lead's.
