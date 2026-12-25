@@ -1,17 +1,16 @@
-# Result 1225_002850_motion-water_gt3 (part, 1 to come, 03:25 UTC, by GT3)
+# Result 1225_002850_motion-water_gt3 (final, 03:34 UTC, by GT3)
 - branch: claude/prod-motion-water @ ed3020681; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_out_of_the_water.** Whoever takes one of these: name it in your RES file, and it leaves this list.
-
-GT3 has the first ten; the other eight are GT4's (RES_1225_002850_motion-water_gt4.md).
+GT3 has the first ten, all answered now; the other eight are GT4's (RES_1225_002850_motion-water_gt4.md).
 
 **test_line_climb: 16 of 17, one row, LC5, at its very limit and older than this branch.** "He hangs there with the stick let go": 2.23 m, then 2.43, a rise of 0.20 where less than 0.20 is allowed: he ends the pull he has begun. The hub has the same row red without the ladders' work too (dungeons' ladders-2, dcf7410c3), and it has been green and red by turns since. A limit of a rung (0.25 m) would say what is meant.
 
-**test_out_of_the_water (still running, plate to come): nobody is held for good (OW1: 0 of 54, OW4 and OW7 green), but more places than allowed are slow.**
+**test_out_of_the_water: 6 rows red, no one is held for good (0 of 54 in cloth and in plate; OW3, OW4, OW7 green), but more places than allowed are slow.**
 - OW8, steered as a player does: 4 of 54 keep him over 10 s, in cloth (longest 33.1 s) and in plate (38.2 s); none allowed.
-- OW5: the shore before him refuses him for ten seconds at 7 places in cloth, 4 allowed. OW6: 3 low ledges, none allowed (1 on d5905cf0 and on batch 2, in plate).
+- OW5: the shore before him refuses him for ten seconds at 7 places in cloth (4 allowed) and 5 in plate (3 allowed). OW6: low ledges at 3 in cloth and 2 in plate, none allowed (1 on d5905cf0 and on batch 2, in plate).
 - **Where to look first:** at five of the seven the test says "the edge lies 0.20 to 0.89 m over the water, within his reach and yet refused", all on the lake's shore between z 165 and 211: the hands find the edge and the climb out is not given. The others are the pier's foot at the bridge (-69, 6 to 16), where a deck is over his head or the ledge ends.
-- The places, word for word:
+- In plate the same shore again: (-125.9, 165.6), (-127.6, 183.1), (-127.6, 210.4) "within his reach and yet refused"; new (-131.6, 173.9), "no floor within 1.7 m".
+- The places in cloth, word for word:
 ```
      A PLAYER (-65.4, 16.4) to (-73.6, 11.6), 0 kg: 13.2 s, at (-75.84, -1.02, 12.26)
      A PLAYER (-134.9, 190.1) to (-146.1, 188.6), 0 kg: 25.4 s, at (-147.88, -0.99, 196.75)
@@ -35,7 +34,7 @@ GT3 has the first ten; the other eight are GT4's (RES_1225_002850_motion-water_g
      LOW LEDGE (-69.9, -134.6) to (-68.7, -134.6), 45 kg, dry after ten seconds but no further that way: at (-68.22, -1.07, -134.67), 0.53 over the water
 ```
 
-8 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_ladder_in_play
+8 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_ladder_in_play, test_out_of_the_water
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -46,6 +45,7 @@ GT3 has the first ten; the other eight are GT4's (RES_1225_002850_motion-water_g
 | test_leap_out | PASS | 12 | 2.5 | 3 |
 | test_ledge | PASS | 64 | 2.5 | 3 |
 | test_line_climb | **red** | 91 | 2.5 | 2 |
+| test_out_of_the_water | **red** | 2617 | 3.8 | 1 |
 | test_site_ladders | PASS | 118 | 3.0 | 3 |
 | test_swim_pose | PASS | 65 | 2.5 | 2 |
 
@@ -53,6 +53,17 @@ test_line_climb:
 ```
   [FAIL] LC5 :: he hangs there with the stick let go (2.23, 2.43)
 LINE CLIMB: FAIL (16 of 17)
+```
+
+test_out_of_the_water:
+```
+  [FAIL] OW8 :: steered as a player does, 0 kg: 4 of 54 places keep him over 10 s, the longest 33.1 s
+  [FAIL] OW8 :: steered as a player does, 45 kg: 4 of 54 places keep him over 10 s, the longest 38.2 s
+  [FAIL] OW5 :: in cloth the shore before him refuses him for ten seconds at 7 places, 4 at most
+  [FAIL] OW6 :: in cloth he comes to stand dry on a low ledge and no further at 3 places, 0 at most
+  [FAIL] OW5 :: in plate at 5, 3 at most
+  [FAIL] OW6 :: in plate at 2, 0 at most
+OUT OF THE WATER: 6 FAILED
 ```
 
 test_site_ladders, whole output:
