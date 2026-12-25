@@ -1,7 +1,7 @@
 # RES 1225_023500_switch-country_gt7
-- **in work, 3 to go**, GT7, 2026-12-25 02:56 UTC. claude/pc-country-on 5ab585d86. **Taken by GT7, 02:22 UTC: test_town_home_country, test_town_every_house, test_town_city_walk, test_town_joins_a, test_town_joins_b, test_town_three_days, test_town_towns_journey.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2026-12-25 02:58 UTC. claude/pc-country-on 5ab585d86. **Taken by GT7, 02:22 UTC: test_town_home_country, test_town_every_house, test_town_city_walk, test_town_joins_a, test_town_joins_b, test_town_three_days, test_town_towns_journey.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **3 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
+- **4 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 4 suites.
 
 ## Red
 - `test_town_every_house` rc 124 (guard: cut for time), 1802 s, 0 SCRIPT ERROR, peak 5023 MB, 2 beside at start
@@ -13,3 +13,4 @@
 | test_town_home_country | 5ab585d86 | pass | 409 | 4.5 | yes |
 | test_town_joins_a | 5ab585d86 | pass | 613 | 4.1 | yes |
 | test_town_city_walk | 5ab585d86 | pass | 1663 | 4.2 | yes |
+| test_town_joins_b | 5ab585d86 | pass | 973 | 4.1 | yes |
