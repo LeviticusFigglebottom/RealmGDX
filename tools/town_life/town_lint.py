@@ -762,7 +762,7 @@ def validate_quarters(d: dict, kinds: dict, types: set[str]) -> list[str]:
     pens = "".join((ROOT / "game/world" / f).read_text(encoding="utf-8") for f in ("grammar/voxel_craft.gd", "settlement/dress/dress_props.gd", "structures/culture_forms.gd"))
     things = set(re.findall(r'&?"([a-z_]+)"\s*:', pens))
     for qid, q in [*qs.items(), *((f"{pid} {k}", v) for pid, p in d.get("peoples", {}).items() for k, v in p.items())]:
-        named2 = q.get("common", []) + [t for k in ("head", "along", "land") for t in q.get("jetty", {}).get(k, [])] + ([q["across"]] if q.get("across") else [])
+        named2 = q.get("common", []) + [t for k in ("head", "along", "land") for t in q.get("jetty", {}).get(k, [])] + [q[k] for k in ("across", "gate") if isinstance(q.get(k), str)]
         out += [f"Q09 {qid}: nobody draws a {t}" for t in named2 if t not in things | raised]
     drawn = set(re.findall(r"^func _(\w+)\(", (ROOT / "game/world/structures/culture_halls.gd").read_text(encoding="utf-8"), re.M))
     out += [f"Q08 {pid} has no gate that is drawn: {d.get('gates', {}).get(pid)}" for pid in d.get("peoples", {}) if d.get("gates", {}).get(pid) not in drawn]
