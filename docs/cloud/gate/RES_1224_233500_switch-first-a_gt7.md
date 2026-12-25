@@ -1,7 +1,7 @@
 # RES 1224_233500_switch-first-a_gt7
-- **in work, 5 to go**, GT7, 2026-12-25 00:08 UTC. claude/cloud-t-switch d7bfed25c, REALM_REGION unset (the open country ON). **Taken by GT7, 00:05 UTC the last of them: test_esc_hamlet_inn, test_we_horse_e2e, test_inn_hour, test_town_work_time, test_town_fair_day, test_wild_encounter_save, test_world_furnished_inn, test_orientation_save_and_multislot, test_flagon_night_counts, test_ws9_census_inn, test_inn_town, test_four_slot_lockstep_soak, test_db_site_after, test_db_barrow_traps, test_site_kept, test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts, test_we_horse_keys.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2026-12-25 00:10 UTC. claude/cloud-t-switch d7bfed25c, REALM_REGION unset (the open country ON). **Taken by GT7, 00:05 UTC the last of them: test_esc_hamlet_inn, test_we_horse_e2e, test_inn_hour, test_town_work_time, test_town_fair_day, test_wild_encounter_save, test_world_furnished_inn, test_orientation_save_and_multislot, test_flagon_night_counts, test_ws9_census_inn, test_inn_town, test_four_slot_lockstep_soak, test_db_site_after, test_db_barrow_traps, test_site_kept, test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts, test_we_horse_keys.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **12 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 12 suites.
+- **13 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 12 suites.
 
 - **`test_we_horse_e2e`: the switch's.** Country on: AWAY, BUY, BAGS, SAVE red (4); the same sha with REALM_REGION=0: green. In another town horses of home stand at a rail ([3, 1]), beside her the prompt is "Harrow's Stable" and not her name, and after the load he is not in the saddle.
 - `test_esc_hamlet_inn` is green but reaches 8.1 GB with the country on.
@@ -37,3 +37,4 @@
 | test_db_site_after | d7bfed25c | pass | 62 | 2.5 | 0 |
 | test_inn_town | d7bfed25c | pass | 183 | 4.9 | yes |
 | test_valley_site_draw | d7bfed25c | pass | 111 | 5.8 | 0 |
+| test_valley_spell_barrow | d7bfed25c | pass | 87 | 3.2 | 0 |
