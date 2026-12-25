@@ -986,6 +986,8 @@ $godotSuites = @(
     @{ Name = "test_sk_old_rites_live"; Script = "res://tests/sk/test_sk_old_rites_live.gd" },
     @{ Name = "test_sk_old_rites_all"; Script = "res://tests/sk/test_sk_old_rites_all.gd" },
     @{ Name = "test_sk_old_rites_country"; Script = "res://tests/sk/test_sk_old_rites_country.gd" },
+    @{ Name = "test_sk_traces"; Script = "res://tests/sk/test_sk_traces.gd" },
+    @{ Name = "test_sk_traces_country"; Script = "res://tests/sk/test_sk_traces_country.gd" },
     @{ Name = "test_w_bodies"; Script = "res://world/pois/bodies/w/tests/test_w_bodies.gd" },
     @{ Name = "test_w_bridges"; Script = "res://world/pois/bodies/w/tests/test_w_bridges.gd" },
     @{ Name = "test_place_bodies_walk"; Script = "res://tests/wild/test_place_bodies_walk.gd" },

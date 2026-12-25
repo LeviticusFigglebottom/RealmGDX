@@ -4,7 +4,7 @@ extends RefCounted
 ##   scorch   Flame on dry growing ground burns the grass off (GroundCarpet.burn_ground) and leaves it black; it greens
 ##            again from the edge inward over some days. Not in rain or frost, not on a road, a yard or bare rock.
 ##   ford     Frost that laid a floe on open water (RiverIce). The ice goes by itself; who came by speaks of it for days.
-##   beacon   Flame laid on a high place's own spot (data `beacon.kinds`) lights a watch-fire: seen from far, warm, until morning.
+##   beacon   Flame that comes down on the top of a high place (data `beacon.kinds`) lights a watch-fire: seen from far, warm, until morning.
 ## People speak of them as of any other place: `subjects` is asked by ValleyRumours, so what is told is true when he goes and
 ## looks, and no longer true once it is over.
 ##
@@ -212,7 +212,7 @@ func froze(slot: int, cells: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the watch-fire
 
-## A Flame that left a player's hand: did it fall on a high place's own spot? The place's row, {} for none.
+## A Flame that left a player's hand: did it come down on the top of a high place? {id, at: where the fire will stand}, {} for none.
 func _high_place(from: Vector3, to: Vector3) -> Dictionary:
 	var pl := _places()
 	if pl == null:
@@ -223,10 +223,25 @@ func _high_place(from: Vector3, to: Vector3) -> Dictionary:
 		var poi := String(p["poi"])
 		if not kinds.has(poi) or Vector2(o.x - from.x, o.z - from.z).length() > OldRites.NEAR_M + PoiBody.half_of(poi).length():
 			continue
-		var spot := spot_of(pl, p)
-		if spot.is_finite() and OldRites.laid_on(from, to, spot, num("beacon", "tall_m", 1.2), num("beacon", "wide_m", 0.6)):
-			return {"id": String(p["id"]), "at": spot}
+		var top := top_of(pl, p)
+		if not top.is_finite():
+			continue
+		var fell := _comes_down(from, to)
+		if fell.is_finite() and Vector2(fell.x - top.x, fell.z - top.z).length() <= num("beacon", "near_m", 6.0) and absf(fell.y - top.y) <= num("beacon", "level_m", 1.2):
+			return {"id": String(p["id"]), "at": fell}
 	return {}
+
+
+## Where a spell from hand to aim meets something one can lay a fire on; INF for a wall's face or the air.
+func _comes_down(from: Vector3, to: Vector3) -> Vector3:
+	var f := SpellField.of(lv())
+	var way := (to - from).normalized()
+	var hit := f._wall(from, to + way * 1.5)
+	if hit.is_empty():                                        # a hand held out over the ground
+		hit = f._wall(to, to + Vector3.DOWN * 1.8)
+	if hit.is_empty() or (hit["normal"] as Vector3).y < 0.7:
+		return Vector3.INF
+	return hit["position"]
 
 
 func _places() -> ValleyPlaces:
@@ -234,15 +249,14 @@ func _places() -> ValleyPlaces:
 	return vl.provider(ValleyPlaces.PROVIDER) as ValleyPlaces if vl != null else null
 
 
-## Where the fire of a high place is laid: a stride before the hook its body has for the outlook. INF while no body stands.
-static func spot_of(pl: ValleyPlaces, p: Dictionary) -> Vector3:
+## The top of a high place: the hook its body has for the outlook. INF while no body stands.
+static func top_of(pl: ValleyPlaces, p: Dictionary) -> Vector3:
 	var id := String(p["id"])
 	var hook := String((rules("beacon").get("kinds", {}) as Dictionary).get(String(p["poi"]), ""))
 	if hook == "" or not is_instance_valid(pl.bodies) or not pl.bodies.is_up(id):
 		return Vector3.INF
 	for h: Dictionary in pl.bodies.hooks_of(id, hook):
-		var yaw := float(h["yaw"])
-		return (h["pos"] as Vector3) + Vector3(sin(yaw), 0.0, cos(yaw)) * num("beacon", "before_m", 1.2)
+		return h["pos"]
 	return Vector3.INF
 
 

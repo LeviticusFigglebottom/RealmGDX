@@ -35,7 +35,7 @@ func _set_down(p: Vector2) -> bool:
 
 
 func _level(p: Vector2, r: float) -> bool:
-	var h := v.world.height_range(p.x, p.y, r, r)
+	var h: Vector2 = v.world.height_range_at(p.x, p.y, r, r)
 	return h.y - h.x < 0.6
 
 
@@ -100,6 +100,20 @@ func _plants_at(cols: Dictionary) -> int:
 				for o in range(0, b.size(), GroundCarpet.STRIDE):
 					n += 1 if cols.has(Vector2i(floori(b[o + 3] * 4.0), floori(b[o + 11] * 4.0))) else 0
 	return n
+
+
+## He stands on the top of a high place, on what its body has built there; a level point three metres before him, INF for none.
+func _on_top(id: String) -> Vector3:
+	var top := SpellTraces.top_of(_pl(), _pl().plan_row(id))
+	var f := SpellField.of(v)
+	v.world.teleport_player(v.player_actor, top + Vector3.UP * 0.3)
+	await J.frames(self, 30)
+	for a in 16:
+		var q := top + Vector3(3.0, 0.0, 0.0).rotated(Vector3.UP, TAU * float(a) / 16.0)
+		var hit := f._wall(q + Vector3.UP * 1.0, q + Vector3.DOWN * 1.0)
+		if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.9 and f._wall(top + Vector3.UP * 1.5, (hit["position"] as Vector3) + Vector3.UP * 0.15).is_empty():
+			return hit["position"]
+	return Vector3.INF
 
 
 func _spell(at: Vector3, spell: String) -> Dictionary:
@@ -186,15 +200,18 @@ func _run() -> void:
 		for f: Dictionary in _pl()._place_spec(v, id, {})["facts"]:
 			if String(f["k"]) == _tr()._word("fire"):
 				told = String(f["v"])
-		var spot := SpellTraces.spot_of(_pl(), _pl().plan_row(id))
-		await _spell(spot + Vector3.UP * 0.4, "Tide")
+		var spot := await _on_top(id)
+		if spot == Vector3.INF:
+			print("INFO %s: no level place on its top" % id)
+			continue
+		await _spell(spot, "Tide")
 		no_light = _of_kind("beacon").size()
-		dark = await _spell(spot + Vector3.UP * 0.4, "Flame")
+		dark = await _spell(spot, "Flame")
 		await create_timer(1.5).timeout
 		warm = _tr().warms(v.player_actor.global_position) and v._last_near_hearth
 		break
 	var lit := _of_kind("beacon")
-	_gate("TC3", told != "" and no_light == 0 and lit.size() == 1 and SpellTraces.is_lit(lit[0], _tr().now()) and int(lit[0]["until"]) - _tr().now() > 400 and warm and v.get_node_or_null("WatchFire") != null,
+	_gate("TC3", told != "" and no_light == 0 and lit.size() == 1 and SpellTraces.is_lit(lit[0], _tr().now()) and int(lit[0]["until"]) - _tr().now() > 400 and warm and SpellTraces.at(lit[0]).distance_to(Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z)) < 4.4 and v.get_node_or_null("WatchFire") != null,
 		"a watch-fire on a high place", "%d high places, %s; card '%s'; Tide lit %d; Flame %s; %s; warm %s; he %s" % [high.size(), id, told, no_light, dark.get("ok"), lit, warm, v.player_actor.global_position])
 
 	# what people say
