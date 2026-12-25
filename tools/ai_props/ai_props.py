@@ -35,6 +35,7 @@ import aip_places  # noqa: E402
 import aip_prides  # noqa: E402
 import aip_squares  # noqa: E402
 import aip_stations  # noqa: E402
+import aip_table  # noqa: E402
 import aip_waystones  # noqa: E402
 import aip_things  # noqa: E402
 
@@ -107,6 +108,7 @@ def build_all():
     models.update(aip_squares.build())
     models.update(aip_prides.build())
     models.update(aip_fronts.build())
+    models.update(aip_table.build())
     models.update(aip_mounts.build())
     models.update(aip_waystones.build())
     return models

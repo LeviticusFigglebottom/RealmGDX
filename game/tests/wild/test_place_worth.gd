@@ -15,6 +15,7 @@ extends "res://tests/wild/test_place_bodies_stand.gd"
 ## Each kind ends in a line "ROW|kind|draws|hands|carries|week|heard": the table is made of these.
 ## Env: Y_DENS=<kind,kind> asks the dens instead (wolf_den, monster_lair, bone_pit, termite_cathedral): the watching from cover, the driving off by its
 ## card; the town and the week after. That a den is cleared by the sword is test_wild_country_nests' and the living den's.
+## Env: Y_PRIDES=1 asks the places a town's pride came from (TownPrides, lane CT) for their line.
 ## Env: Y_MOUTHS=1 goes down the first dungeon of this country and comes up again: the town the day after, the words at the mouth a week
 ## later, before and after a load (what the fifteen mouths give is lane DB's table, docs/cloud/db/WORTH_MOUTHS.md). In by E, out by code.
 ## Env: Y_LANDS=<land,land> picks these lands in the wizard, for a den that lives in few.
@@ -68,6 +69,9 @@ func _run() -> void:
 	_gate("WO0", todo.size() == kinds.size(), "every kind asked for has a place in this country", "%d of %d" % [todo.size(), kinds.size()])
 	if OS.get_environment("Y_DENS") != "":
 		await _dens(p)
+		todo.clear()
+	if OS.get_environment("Y_PRIDES") != "":
+		await _prides(p)
 		todo.clear()
 	if OS.get_environment("Y_MOUTHS") != "":
 		await _mouth_told(p)
@@ -343,6 +347,28 @@ static func _card_words(v: LivingValley) -> String:
 		return ""
 	var spec: Dictionary = card.get(&"_spec")
 	return "%s | %s" % [spec.get("title", ""), spec.get("body", "")]
+
+
+## WO9: the place a town's pride came from says so on its card, and no other place of its kind does (planted: the same line asked elsewhere).
+func _prides(p: Variant) -> void:
+	var v: LivingValley = p.v
+	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
+	var lines := {}
+	for r: Dictionary in pl.country_list:
+		var t := TownPrides.told_at(v, String(r["id"]))
+		if t != "":
+			lines[String(r["id"])] = t
+	_gate("WO9 0", not lines.is_empty() and lines.size() < pl.country_list.size() / 3, "some place here is where a town's pride came from, most are not", "%d of %d" % [lines.size(), pl.country_list.size()])
+	for id: String in lines:
+		var text := await _card_at(p, id, {})
+		await p.close_all()
+		_gate("WO9 " + String(pl.plan_row(id)["poi"]), text.contains(String(lines[id])), "its card says what is missing here", text.replace("\n", " ").left(400))
+	for r: Dictionary in pl.country_list:
+		if not lines.has(String(r["id"])) and PoiBody.has_body(String(r["poi"])):
+			var text := await _card_at(p, String(r["id"]), {})
+			await p.close_all()
+			_gate("WO9p", text != "" and not lines.values().any(func(t: String) -> bool: return text.contains(t)), "planted: another place says nothing of the kind", String(r["poi"]))
+			break
 
 
 func _mouth_told(p: Variant) -> void:
