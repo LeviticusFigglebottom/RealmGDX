@@ -137,7 +137,7 @@ func _boots(a: RigActor, way: Vector3, flat := false) -> Dictionary:
 	var was := NAN
 	var skin := cloth_and_boots(a.rig)
 	var v := Vector3.ZERO
-	for f in 330:
+	for f in range(-90, 330):             # (what he did before has died down)
 		if f == 40:
 			a.rig._cloak_off.y = -1.0             # it hangs as it does when he has long stood
 		v = v.move_toward(way if f >= 60 and f < 270 else Vector3.ZERO, GAIN * DT)
