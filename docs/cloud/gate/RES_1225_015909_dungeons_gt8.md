@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 15 to come, 03:42 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 14 to come, 03:45 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,7 @@
 | build_3 | PASS | 0 | 423 | 0 | 0 |
 | build_4 | PASS | 0 | 742 | 0 | 0 |
 | build_5 | **FAIL** | 1 | 734 | 0 | 0 |
+| test_lord_halls | **FAIL** | 1 | 679 | 0 | 0 |
 
 **test_site_puzzles [alone]** (rc=0, 228 s)
 ```
@@ -61,6 +62,21 @@ SUMMARY: 19/20 PASS, 1 FAIL
 levels built and walked: 70
 time 466.5 s
 SUMMARY: 19/20 PASS, 1 FAIL
+```
+
+**test_lord_halls** (rc=1, 679 s)
+```
+  [FAIL] LH1 :: 52 halls, 1 with something lower than the lord needs: blight 2
+SUMMARY: 4 passed, 1 failed
+(tail)
+HALL vault_library 2: 0 of 28664 floor low, least 85 of 68 at (454, 109, 316) (hmoss), rim 98 middle 98, crumbs 0 {  }, drum 0.00
+HALL vault_library 5: 0 of 28664 floor low, least 70 of 68 at (211, 94, 511) (hmoss), rim 82 middle 85, crumbs 0 {  }, drum 0.00
+  [FAIL] LH1 :: 52 halls, 1 with something lower than the lord needs: blight 2
+  [PASS] LH2 :: 12 caverns, 0 no higher in the middle: 
+  [PASS] LH3 :: 0 caverns with rock loose in the air: 
+  [PASS] LH4 :: 0 caverns with a wall like a drum: 
+  [PASS] PLANTED :: a voxel hung in the hall is found in 13 of 13
+SUMMARY: 4 passed, 1 failed
 ```
 
 **Taken by GT8, 02:42 UTC: test_lord_halls, test_wide_bodies, test_site_dungeon_build, test_site_presets, test_site_dungeon_plan, test_site_content, test_site_puzzles, test_room_blueprints, test_site_kept, test_site_closed, test_barrow_ways_round, test_db_kinds, test_db_judge, test_db_bosses_unit, test_db_loot_rules, test_db_site_after, test_dungeon_space.** What is not named here is not mine.
