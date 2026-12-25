@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2026-12-25 06:34 UTC (running: 1225_053556_worldgen_gt10 test_place_bodies_stand, 1225_062927_people-elb-1224_gt10 test_elbows; 13 suites waiting)
+Heartbeat: 2026-12-25 06:38 UTC (running: 1225_053556_worldgen_gt10 test_place_bodies_stand, 1225_062927_people-elb-1224_gt10 repaired_gt10_elbows; 12 suites waiting)
 
 What GT10 runs is in the `gate/RES_*_gt10.md` files and in the RES files signed GT10; each is pushed as its suite ends.
 
