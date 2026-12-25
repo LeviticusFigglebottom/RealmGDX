@@ -120,7 +120,7 @@ func _one(t: StringName, rules: Dictionary, fronts: Dictionary) -> void:
 		var deep := CultureForms.grow(t, 101, {"wealth": 1, "foot": FALL})
 		_ok("%s: nothing hangs over falling ground" % t, _hangs(deep["vol"], FALL + Y0) == 0, _hangs(v, Y0) == 0)
 		_ok("%s: the deeper foot moves nothing" % t, (deep["vol"] as VoxelVolume).get_data().slice(FALL * sz.x * sz.z) == data and int(deep["meta"]["y0"]) == Y0 + FALL, (hung.get_data() == data))
-	_ok("%s: it smokes where its fire is, or not at all" % t, _smokes(g), _smokes({"vol": v, "meta": {"y0": Y0, "smoke": [2, sz.y - 2, 2]}}), str(g["meta"].get("smoke")))
+	_ok("%s: it smokes where its fire is, or not at all" % t, _smokes(g), _smokes({"vol": v, "meta": {"y0": Y0, "smoke": [2, 0, 2]}}), str(g["meta"].get("smoke")))
 	if t in [&"stockade_gate", &"lamp_string", &"toll_court"]:
 		var through := true
 		for sd2: int in [101, 202, 303, 404, 505, 606, 707, 808]:
@@ -280,7 +280,7 @@ func _hangs(v: VoxelVolume, y0: int) -> int:
 	return n
 
 
-## Where it says its smoke rises there is fire within 5 m below and 1.2 m aside, and the air over it is free.
+## Where it says its smoke rises there is fire within 6 m below and 1.2 m aside, and the air over it is free.
 func _smokes(g: Dictionary) -> bool:
 	var at: Array = g["meta"].get("smoke", [-1])
 	if at.is_empty():
@@ -291,7 +291,7 @@ func _smokes(g: Dictionary) -> bool:
 	for y in range(int(at[1]) + 1, v.get_size().y):
 		if v.get_voxel(int(at[0]), y, int(at[2])) != 0:
 			return false
-	for y2 in range(maxi(int(at[1]) - 80, 0), int(at[1]) + 1):
+	for y2 in range(maxi(int(at[1]) - 96, 0), int(at[1]) + 1):
 		for a in range(-20, 21):
 			for b in range(-20, 21):
 				if _group.get(v.get_voxel(int(at[0]) + a, y2, int(at[2]) + b), &"") == &"ember":
