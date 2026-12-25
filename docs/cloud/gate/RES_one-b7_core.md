@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 250 to go**, GT7, 2026-12-25 07:18 UTC. claude/cloud-z-batch9 **63154ca6c** since 06:33 UTC, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 249 to go**, GT7, 2026-12-25 07:19 UTC. claude/cloud-z-batch9 **63154ca6c** since 06:33 UTC, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **37 green, 21 red.** SCRIPT ERROR lines: 19. Orphan or leak lines: 38 suites.
+- **38 green, 21 red.** SCRIPT ERROR lines: 19. Orphan or leak lines: 38 suites.
 
 - **For DG and Z: `test_dg_country_build_e2e` was red once on batch 7 (the first house at (258, 30, -376) did not go up whole, all else followed) and green the second time: 1 of 2, not a steady fault. `test_dg_hold_e2e` is red on batch 7, green on DG's own trees;** hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). It runs again alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
@@ -13,6 +13,7 @@
 - **`test_inn_key_as_told` (dca0b2f01; killed for memory at 298 s, no verdict yet): the net under the inn's bodies caught the player 79 times**, "sunk 0.25 m into solid voxels" and put back at (-8.12, 3.05, 3.38), from the first place the test sets him on, (-2.22, 3.05, 1.98). Whether the test sets him down inside the floor or the inn's floor is wrong there, was not looked at; it runs again.
 - `test_envoys` EMBASSY: in 614 days no neighbour's court turned to him (wanted within two and a half years); red on the switch's list too.
 - `test_enlist_frontier`, `test_key_as_told_country` were killed for memory and run again.
+- **For PR and Z: `test_kin_greets` and its parts 2 to 5, red alike on dca0b2f01 and 63154ca6c.** Whoever knows him from his past comes on the first evening and stands there, but at 1.6 m, looked at, **no prompt comes up** ("not heard: caller (3.28, 3.25, 9.97), prompt '', player (3.28, 3.25, 8.37)"), so nobody can be heard: KG02 and KG03 fail in every origin tried. The SCRIPT ERROR is the test's (`_card_text`, line 88, reads a card that never opened). The test itself is of 23 December. Whether the prompt is withheld by one of the batch's joins, or its place is taken, was not looked at.
 
 ## Red
 - `test_camp_mod_e2e` [b9474058] rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
@@ -213,3 +214,4 @@
 | test_homes_inside | dca0b2f01 | pass | 133 | 3.1 | 0 |
 | test_horse_river | dca0b2f01 | pass | 155 | 4.4 | yes |
 | test_interior_blueprints | dca0b2f01 | pass | 56 | 3.0 | 0 |
+| test_known_land | 63154ca6c | pass | 2 | 0.0 | 0 |
