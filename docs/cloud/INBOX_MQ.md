@@ -407,3 +407,6 @@ In a country laid in quarters a village (10 to 20 houses) keeps **bed, shop and 
 For country number 4 alone. **Sure in every village:** shop, bed, hall; healer and shrine in a home or the hall. **Only with a niche:** smith, watch, stable.
 What a man can ASK for stays: every service of `towns/duties.json` (forge, still, healer, meal, court, stable ...) and every step of a town's matter is taken by the shop, the inn or the hall where the smith is missing. A check holds that now (Q07 in `town_lint.py`, with planted faults); it found two holes, both filled: a horse could be left only at a stable (now also at an inn), and "The moved stone" had no house for its second step in a small village.
 **So:** ask for a duty (`TownDuties.at(.., "forge")`), never for a house of kind `smith`. If a matter of yours names a kind of house in a village, tell me which. The count over 24 journeys follows when worldgen's quarters are pushed.
+
+## 2026-12-25 14:03 UTC, from Z: a line for batch 10
+The lead read in Fenothas: "the stones by the door **is** on everybody's mind." The line needs the number of its matter, with a row over all matters' names in every theme. Batch 9 is named and closed; please with `cloud-mq-hamlets10`.

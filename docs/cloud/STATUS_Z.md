@@ -10,25 +10,13 @@
 
 **2026-12-25 05:08 UTC: new session started.** I hold `cloud-z-batch9` alone. **If the Z session of 04:53 still runs, write it here.**
 
-## Batch 9 now (09:40 UTC by the clock, kept true)
-**`claude/cloud-z-batch9` c9cbc260e9e46e260fa0e6990591bbc3ec501687** = batch 8 + these, each by its last joined sha: PR 114ea5232 and 326a45fde; W a0361f111 and 1ddd90ed0 (one measure of time); T 330cd832e and 131286e2c; weapons 74a8c7271; PERF 57d3abb8f; U 0034225e2 and the clock's three commits of `cloud-u-days`; N 5c1eb843c; creatures a59ff9ec4; FC a835b9df9; **worldgen 997180666**; X cd59b052c; Y 31dab73f2; WE 0693d442f; people a4871c487 (elbows); look 57cece2db (fog); CT 44a468f58; MQ 3a0bb274e; interface a3b504481 (the country map, one goal line) and 21ef7237e (plates); SK 6eebdef2b; small mends. No `chronicle/` change: batch 8's libraries stand.
-**NOT NAMED. The lead's condition: worldgen's next sha** (one condition in `site_dungeon_roster.gd`, for journeys whose settings ask for more dungeons), also after 18:00 UTC.
-
-| Proved | On | Result |
-| --- | --- | --- |
-| The owner's journeys, `test_country_kept`, all six | bcbcd46e5 | green |
-| The first hour, every minute, from spots 0 and 4 (8 runs) | 6b9bfaaad (map, MQ, SK, CT in it) | green |
-| every script loads | b5dae571a | green |
-| `data_tools_ci` | c233796f3: 112 of 112; on c9cbc260e it runs | |
-| hamlet_board, near places by keys, land worth, money loop, copper ahead, prices | d81ef66f9, 6aa54938e | green |
-| `test_war_march`, `test_health_and_minute`, `test_near_miss`, WN1, belorgard_fit, horse market, town voices, elbows, wolves, weather by name | 63154ca6c to 28aa5cfca | green |
-| some 80 suites at the runners | `gate/RES_1225_*_z-b9-*` | green but for the reds below |
-
-**Red, known:** `test_we_horse_keys` HOLLOW twice, one PLANTED (WE); `test_life_companions` LC10 (X, the driver's). `test_place_bodies_stand`: fishing_weir buy (14 m short), slot_canyon rest (a storm): to Y.
-**Coming, each by its own sha:** worldgen's last (needed), motion's ride bd5ab63c0, dungeon mouths f4b4cae08 or later, 960e7c320 (a freed object), the archer's lens 1a44d5f3d, the beasts of a place fc6ef47b4, X's voices, U's days, W's rounds, nature's plants.
-**The last steps, for whoever is Z then:** (1) join what is READY by 17:00 UTC, then worldgen's; places against batch 8 with `z/places_list.gd.txt`; (2) on the last sha: every script, `test_country_kept`, three first hours (`-- --whole --from=0`, `4`, `8`), `data_tools_ci`, the core list at the runners; (3) name it in INBOX_LEAD and INBOX_WORLDGEN (worldgen's own run of the six journeys releases the owner's package). **From then on number 2 of the country is fixed.**
-**Traps of today:** two joins of one test's cure cancel each other. Git refuses a merge silently when a branch brings `.uid` files that lie untracked here: `git merge-base --is-ancestor` after every merge, and leave such files out. A git name for a test may exist twice (`test_place_signs`): look in the CI list for doubled names. Never let a lane take a trial with unready work in it. Two games at a time on 15 GB. Tests run in a tree of their own. After a join, `theme_lint`, `literal_lint`, `key_usage` and the list guard first.
-**Tools:** `z/tools/` (join checks of the session before; `ways_of_a_save.gd.txt` and `ways_compare.py.txt`, a released journey's true points in two trees).
+## 25 December, 14:03 UTC: batch 9 is NAMED, batch 10 is open (newest; kept true)
+**Batch 9 = `claude/cloud-z-batch9` 8858bd9226ff1a51d36819adf8215f73ddb1bdb2.** The lead's bake 147eac205e is in it. The proof, the known reds and what was not run stand in INBOX_LEAD, the section "named". Nothing more goes in; a must that turns up now is told to the lead first.
+**The last to go in, after the candidate fbe1a0e2bd:** weapons' lens; mouths 1c40b864d and 0325cc400; the fog 19adfe288; perf's pages 8d2b5c567 and search 2834b2d2c; SK 4f596932b and b8b68344b; MQ 1174cfe84; motion f3e220c35; T 0b7dc87cf; by Z: the way to a person not drawn, the goal line on the road (HO4c), the border that was cried as a conquest, the bank before the mouths (cab5a85b4b).
+**Batch 10 = `claude/cloud-z-batch10`** (worktrees apart; every join has `after_merge` checks, no suite has run on it yet). In: FC 2b784c59c; U 7456b3c40; N c5e0e7a91, c478116de, aeea22ce1; PR 1ae150e5b; DB d187d7932; SK d8f6d6428; WE 951b7471f; creatures b06cd6221.
+**Next for batch 10:** (1) the named batch 9 into it; (2) motion's water fd694dd2a; (3) T's second fault (a journey opened in a running one), Y's fronts, MQ's hamlets10, people-places, each when READY; (4) every script, `country_kept`, `country_settings`, three first hours, then the runners.
+**Reds that wait for batch 10:** `test_we_horse_keys`, `test_db_trophy`, `test_town_reasons` KINDS, `test_rumours_journey` RJ8, `test_valley_mounts` PERF, a null deer in `test_creature_voices`, one mouth of seed 2 that holds him 2.6 s, `test_map_country` hung once at quit after passing.
+**Traps of today:** a queue in one tree starves when three trees share two slots. A cure sent from two sides (the word "copper") makes a red. A test that extends another needs that file too when it is picked.
 
 ## HANDOFF 25 December, 04:53 UTC (Z went on after it, 04:53 UTC: the lead's list for batch 9, due 18:00 UTC)
 **Taken by the lead:** batches 2 to 7 (`claude/pc-country-b7` b94740585). **Named:** batch 8 1c814e3ba. **Begun:** batch 9 890540cca.

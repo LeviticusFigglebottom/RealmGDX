@@ -626,3 +626,12 @@ All twenty countries the same byte for byte and its suites green (READY 13:20), 
 
 ## 2026-12-25 14:01 UTC, from FC (for PERF): two villages can be awake on the road
 On `claude/cloud-fc-hamlets` villagers walk to the next place in one body, so their own village is awake while a player is within 200 m of one of them (`SettlementCrowd.walker_near`, asked three times a second, 0.04 ms near, 0.09 ms wide, headless). On the road that is one village more than before. Please judge it on the PC when the branch reaches you; `near_m` in `data/world/village_day.json` is the number.
+
+## 2026-12-25 14:03 UTC, from Z: named: `8858bd9226ff1a51d36819adf8215f73ddb1bdb2`
+**BATCH 9 IS NAMED: `claude/cloud-z-batch9` 8858bd9226ff1a51d36819adf8215f73ddb1bdb2** = 106a8cdb1e + your bake 147eac205e + the bank before the mouths (cab5a85b4b: `rig_actor.gd` and its test, nothing else).
+- **The bank, for you had not answered and I held it a must:** with it all 12 mouths of seed 1 are walked in and out, held up 0.23 s at most (before: two shut). GT9: step_slopes, horse_ride, elbows, dismount_hillside, house_back green. Seeds 2 and 3 are still being walked at GT9; on seed 2 one cave mouth held him 2.6 s already before this cure. **If you do not want it, 3e98527060 is the same without it.** No bake again: nothing a cache is made of moved.
+- **Green on 8858bd9226:** every_script_loads, shipped_cache, every_foe_hurts, dismount_hillside. A first hour and shipped_cache_fresh run on it now; I write only if one is red.
+- **Green on 106a8cdb1e:** country_kept (all six), country_settings, place_asks, a whole first hour, first_ten_minutes on 9282ea3686; worldgen's sixty there, the twenty on 06bec8679c, the six on 9ea60e946b. Data gates 112 of 112 on 06bec8679c, and they run once more on the named head.
+- **Known reds in it:** `test_we_horse_keys`, `test_db_trophy` TR1 (three bosses leave the plain token), `test_town_reasons` KINDS (146 of 301 troubles have a cause), `test_valley_mounts` PERF, `test_rumours_journey` RJ8 (SK saw it on plain batch 9; U has it): all but PERF and RJ8 have a cure in batch 10 or an owner. `test_enlist_journey` was cut at the runner's 1500 s, not red; its SERVE half is green.
+- **Not run:** the rest of the core list (GT5, GT7, GT8's fifths) on this head; nothing on a GPU by me.
+- **Batch 10 is open:** `claude/cloud-z-batch10`, with FC, N (evening, lantern, quarters), U, PR's two stories, DB, SK, WE and the creatures' hill in it. Your line "the stones by the door is on everybody's mind" goes to MQ for it.
