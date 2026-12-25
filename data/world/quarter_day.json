@@ -44,6 +44,56 @@
    {"id": "loom", "who": "trade", "by": ["weaver", "dyeworks"], "n": 2, "hours": [[7, 12], [13, 17]], "at": ["in:weaver", "in:dyeworks"], "sky": "any"},
    {"id": "cloth", "who": "hand", "n": 1, "hours": [[10, 11], [15, 17]], "at": ["door:dyeworks", "common"], "sky": "in", "does": "tend"}
   ],
+  "burners": [
+   {"id": "clamp", "who": "hand", "n": 1, "hours": [[6, 14]], "at": ["common"], "sky": "any", "rest": true, "feast": true, "does": "stoke"},
+   {"id": "clamp_night", "who": "hand", "n": 1, "hours": [[22, 24], [0, 6]], "at": ["common"], "sky": "any", "rest": true, "feast": true, "does": "lean_rest"},
+   {"id": "clamp_late", "who": "hand", "n": 1, "hours": [[14, 22]], "at": ["common"], "sky": "any", "rest": true, "feast": true, "does": "stoke"},
+   {"id": "fell", "who": "hand", "n": 2, "pair": true, "hours": [[7, 12], [13, 16]], "at": ["edge", "common"], "sky": "wet", "does": "stoke"},
+   {"id": "burner", "who": "trade", "by": ["charcoal_camp"], "n": 1, "hours": [[8, 12], [13, 17]], "at": ["door:charcoal_camp"], "sky": "wet", "does": "pack"}
+  ],
+  "orchard_yard": [
+   {"id": "pick", "who": "hand", "n": 3, "seasons": [[], [], [[7, 12], [13, 17]], []], "at": ["edge", "common"], "sky": "in", "does": "pack"},
+   {"id": "prune", "who": "hand", "n": 1, "seasons": [[[8, 11], [13, 15]], [], [], [[9, 12], [13, 15]]], "at": ["edge", "common"], "sky": "in", "does": "tend"},
+   {"id": "bees", "who": "elder", "n": 1, "seasons": [[], [[9, 11], [15, 17]], [], []], "at": ["common"], "sky": "in", "does": "tend"},
+   {"id": "press", "who": "trade", "by": ["brewery"], "n": 1, "seasons": [[[8, 12]], [[8, 12]], [[7, 12], [13, 18]], [[8, 12], [13, 15]]], "at": ["in:brewery"], "sky": "any"}
+  ],
+  "salt_pans": [
+   {"id": "rake", "who": "hand", "n": 2, "pair": true, "seasons": [[[7, 11], [14, 17]], [[6, 11], [14, 18]], [[7, 11], [14, 17]], []], "at": ["common"], "sky": "in", "does": "hoe", "tool": "hoe"},
+   {"id": "salt", "who": "hand", "n": 1, "hours": [[8, 12], [13, 16]], "at": ["door:salt_works", "common"], "sky": "in", "does": "sack", "tool": "sack"},
+   {"id": "boil", "who": "trade", "by": ["salt_works"], "n": 2, "hours": [[6, 12], [13, 18]], "at": ["in:salt_works"], "sky": "any"}
+  ],
+  "pilgrims_close": [
+   {"id": "candles", "who": "hand", "n": 1, "hours": [[8, 12], [13, 18]], "at": ["common"], "sky": "wet", "rest": true, "feast": true, "does": "hawk"},
+   {"id": "sweep", "who": "elder", "n": 1, "hours": [[7, 9]], "at": ["door:chapel", "door:temple", "common"], "sky": "in", "rest": true, "does": "sweep", "tool": "broom"},
+   {"id": "bread", "who": "hand", "n": 1, "hours": [[11, 14]], "at": ["door:pilgrim_hospice", "door:almshouse", "common"], "sky": "wet", "rest": true, "does": "sit_give"}
+  ],
+  "post": [
+   {"id": "sentry", "who": "hand", "n": 1, "hours": [[6, 14]], "at": ["bar", "common"], "sky": "any", "rest": true, "feast": true, "does": "guard", "tool": "spear"},
+   {"id": "sentry_night", "who": "hand", "n": 1, "hours": [[22, 24], [0, 6]], "at": ["bar", "common"], "sky": "any", "rest": true, "feast": true, "does": "guard", "tool": "spear"},
+   {"id": "sentry_late", "who": "hand", "n": 1, "hours": [[14, 22]], "at": ["bar", "common"], "sky": "any", "rest": true, "feast": true, "does": "guard", "tool": "spear"},
+   {"id": "drill", "who": "hand", "n": 2, "pair": true, "hours": [[8, 11], [14, 16]], "at": ["common"], "sky": "wet", "does": "drill", "tool": "spear"},
+   {"id": "armoury", "who": "trade", "by": ["watch_house", "barracks"], "n": 2, "hours": [[8, 12], [13, 17]], "at": ["door:watch_house", "door:barracks"], "sky": "in", "does": "tend"}
+  ],
+  "pens": [
+   {"id": "drover", "who": "hand", "n": 1, "hours": [[6, 9], [16, 18]], "at": ["beasts:cow", "beasts:horse", "common"], "sky": "wet", "rest": true, "does": "staff", "tool": "staff"},
+   {"id": "fodder", "who": "hand", "n": 1, "hours": [[9, 12], [13, 15]], "at": ["common", "door:barn"], "sky": "wet", "does": "pack"},
+   {"id": "muck", "who": "hand", "n": 1, "hours": [[7, 10]], "at": ["beasts:cow", "common"], "sky": "wet", "does": "hoe", "tool": "hoe"},
+   {"id": "tally", "who": "elder", "n": 1, "hours": [[14, 16]], "at": ["common"], "sky": "in", "does": "tally", "tool": "ledger"}
+  ],
+  "hide_yard": [
+   {"id": "scrape", "who": "hand", "n": 2, "hours": [[8, 12], [13, 16]], "at": ["common"], "sky": "in", "does": "stoke"},
+   {"id": "tan", "who": "trade", "by": ["tannery"], "n": 2, "hours": [[7, 12], [13, 17]], "at": ["door:tannery"], "sky": "wet", "does": "stoke"},
+   {"id": "hunter", "who": "trade", "by": ["hunting_lodge"], "n": 1, "hours": [[14, 17]], "at": ["common", "door:hunting_lodge"], "sky": "in", "does": "tend"}
+  ],
+  "market_green": [
+   {"id": "porter", "who": "hand", "n": 1, "hours": [[8, 11], [14, 16]], "at": ["door:trading_post", "door:market_hall", "common"], "sky": "wet", "does": "sack", "tool": "sack"}
+  ],
+  "clan": [
+   {"id": "hearth", "who": "elder", "n": 1, "hours": [[9, 10], [16, 18]], "at": ["common"], "sky": "in", "rest": true, "feast": true, "does": "crouch_fire"}
+  ],
+  "homes": [
+   {"id": "wash", "who": "hand", "n": 1, "hours": [[9, 11]], "at": ["door:wash_house", "common"], "sky": "in", "does": "tend"}
+  ],
   "posting_yard": [
    {"id": "bar", "who": "hand", "n": 1, "hours": [[6, 14]], "at": ["bar"], "sky": "any", "rest": true, "feast": true, "does": "lean_rest"},
    {"id": "bar_late", "who": "hand", "n": 1, "hours": [[14, 22]], "at": ["bar"], "sky": "any", "rest": true, "feast": true, "does": "lean_rest"},

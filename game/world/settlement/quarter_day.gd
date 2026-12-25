@@ -65,6 +65,7 @@ static func context(ctx: Dictionary, rec: Dictionary, cast: Dictionary, core := 
 	var hands: Array = []
 	var old: Array = []
 	var stay: Array = []
+	var house: Array = []
 	for ri in folk.size():
 		var r: Dictionary = folk[ri]
 		var id := String(r["id"])
@@ -81,9 +82,13 @@ static func context(ctx: Dictionary, rec: Dictionary, cast: Dictionary, core := 
 			stay.append([0 if band == "elder" and not (ctx["sits"] as Array).has(id) else 1 if keeps else 2, _lot(ctx, ri, 0), id])
 		if band == "elder":
 			old.append([_lot(ctx, ri, 1), id])
-		elif not keeps and not beasts and int(r.get("person", 0)) == 0 and String(ctx["lantern"]) != id and String(ctx["first"]) != id:
+		elif not keeps and not beasts and int(r.get("person", 0)) == 0 and String(ctx["lantern"]) != id and (String(ctx["first"]) != id or int(ctx["fields"]) == 0):
 			hands.append([-float((ctx["land"] as Dictionary).get(id, 0.0)), id])      # whom the land can spare the soonest
+		elif keeps and not beasts and int(r.get("person", 0)) == 0 and String(ctx["lantern"]) != id:
+			house.append([4.0 + _lot(ctx, ri, 11), id])       # and last of all those who keep a house, but one of them
 	stay.sort()
+	house.sort()
+	hands.append_array(house.slice(0, maxi(0, (ctx["water"] as Dictionary).size() - 1)))
 	hands.sort()
 	old.sort()
 	var kinds := {}
@@ -227,12 +232,14 @@ static func _each(spots: Array) -> Array:
 	return spots.map(func(s: Dictionary) -> Array: return [s])
 
 
+## The middle of its common thing; where no such thing found room, of its common ground.
 static func _common(q: Dictionary) -> Vector2:
-	return (q["common"] as Dictionary)["pos"]
+	var c: Dictionary = q.get("common", {})
+	return c["pos"] if c.has("pos") else SettlementCity.poly_mid(q["poly"])
 
 
 static func _face(q: Dictionary) -> Vector2:
-	var d: Vector2 = (q["common"] as Dictionary).get("dir", Vector2(0, 1))
+	var d: Vector2 = (q.get("common", {}) as Dictionary).get("dir", Vector2(0, 1))
 	return d.normalized() if d.length() > 0.1 else Vector2(0, 1)
 
 

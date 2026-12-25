@@ -382,8 +382,8 @@ static func yards_of(rec: Dictionary) -> Array:
 	var qs: Array = rec.get("quarters", [])
 	var sp: Dictionary = rec.get("space", {})
 	for q: Dictionary in qs:
-		var at: Vector2 = q["common"]["pos"]
-		var face: Vector2 = q["common"]["dir"]
+		var at := QuarterDay._common(q)
+		var face := QuarterDay._face(q)
 		var jet: Dictionary = sp.get("jetty", {})
 		var edge: Array = sp.get("edge_at", []) if sp.get("edge_at", []) is Array else []
 		if qs.size() == 1 and not jet.is_empty():                       # at the landward end of the boards

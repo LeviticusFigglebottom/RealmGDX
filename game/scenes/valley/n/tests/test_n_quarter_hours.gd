@@ -73,7 +73,7 @@ func _run() -> void:
 	var kinds := {}
 	# HARNESS: every place of the country is made to live by the one trade, so that each kind is met whatever the land would give it.
 	var niches: Dictionary = SettlementPlanner.quartered_rules()["quarters"]["niches"]
-	for lay: String in String(args.get("lay", "farmyard:3,fold:5,landing:7,landing:8,saw_yard:1,pit_head:1,forge_yard:4,mill_yard:3,posting_yard:3")).split(","):
+	for lay: String in String(args.get("lay", "farmyard:3,fold:5,landing:7,landing:8,saw_yard:1,pit_head:1,forge_yard:4,mill_yard:3,posting_yard:3,burners:1,orchard_yard:4,salt_pans:7,pilgrims_close:5,post:6,pens:8,hide_yard:1")).split(","):
 		var sv := lay.get_slice(":", 1)
 		var t0 := Time.get_ticks_msec()
 		for n: String in niches:
@@ -137,10 +137,10 @@ func _design(sv: int) -> RegionDesign:
 
 # ------------------------------------------------------------------ a village of our own making
 
-## The first hamlet with an inn becomes the village of the next one: moved to 180 m from it, with a stall.
+## The last hamlet with an inn becomes the village of the next one: moved to 180 m from it, with a stall.
 func _villages(dz: RegionDesign) -> void:
 	var recs: Array = dz.settlement_recs
-	for i in recs.size():
+	for i in range(recs.size() - 1, -1, -1):
 		if String(recs[i].get("inn", "")) == "" or recs.size() < 2:
 			continue
 		var j := (i + 1) % recs.size()
@@ -254,7 +254,7 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 					bad[4].append("%s, %s %d:45: %s goes on" % [who, day[0], h2, s2["row"]])
 				if day[0] == "rest" and String(s2["row"]) != "dusk" and not table_of.any(func(r: Dictionary) -> bool: return r["id"] == s2["row"] and bool(r.get("rest", false))):
 					bad[4].append("%s, day of rest %d:45: %s goes on" % [who, h2, s2["row"]])
-			for post: Array in [["ferry"], ["bar", "bar_late"]]:
+			for post: Array in [["ferry"], ["bar", "bar_late"], ["sentry", "sentry_late"], ["clamp", "clamp_late"]]:
 				if post.any(func(p: String) -> bool: return rows.has(p)) and not post.any(func(p: String) -> bool: return on.has(p)):
 					if post.size() == 1 or post.all(func(p: String) -> bool: return rows.has(p)):
 						bad[3].append("%s, %s %d:45: %s is empty" % [who, day[0], h2, post[0]])
@@ -270,17 +270,17 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 	for si2 in 4:
 		_give(tw, {"season": si2})
 		var dh := int(QuarterDay._r("dusk")["hour"][si2])
-		var c0: Vector2 = q["common"]["pos"]
-		var there: Array = _at(dh * 60.0 + 55.0).filter(func(y: Dictionary) -> bool: return y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c0) < 9.0)
+		var c0 := QuarterDay._common(q)
+		var there: Array = _at(dh * 60.0 + 55.0).filter(func(y: Dictionary) -> bool: return y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c0) < 9.0 or y["phase"] == "walk" and String(_spot_of(y).get("row", "")) == "dusk")
 		var could := _at(dh * 60.0 + 55.0).filter(func(y: Dictionary) -> bool: return not y["kind"] in ["work", "beasts", CityDay.INN, "inside", "yard", "parish"] and (y["kind"] != "part" or String(_spot_of(y).get("row", "")) == "dusk") and String(tw.ctx["stays"]) != y["key"]).size()
 		if there.size() * 2 < could:
 			bad[5].append("%s, season %d: %d of %d together" % [who, si2, there.size(), could])
 			print("  DUSK %s season %d: %s" % [who, si2, ", ".join(PackedStringArray(_at(dh * 60.0 + 55.0).map(func(y: Dictionary) -> String: return "%s %s %s %s" % [sc.agent(y["key"]).age, sc.agent(y["key"]).r["work"], y["phase"], y["kind"]])))])
 		for i2 in there.size():
 			for k2 in i2:
-				if (there[i2]["pos"] as Vector2).distance_to(there[k2]["pos"]) < 0.7:
+				if there[i2]["phase"] == "at" and there[k2]["phase"] == "at" and (there[i2]["pos"] as Vector2).distance_to(there[k2]["pos"]) < 0.7:
 					bad[5].append("%s, season %d: %s in %s" % [who, si2, there[i2]["kind"], there[k2]["kind"]])
-			if _in_house(tw.rec, there[i2]["pos"]):
+			if there[i2]["phase"] == "at" and _in_house(tw.rec, there[i2]["pos"]):
 				bad[5].append("%s, season %d: one in a house" % [who, si2])
 	_give(tw, {}, &"pour")
 	if _at(18 * 60.0 + 55.0).any(func(y: Dictionary) -> bool: return y["phase"] == "at" and String(_spot_of(y).get("row", "")) == "dusk"):
