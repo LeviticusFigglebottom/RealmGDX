@@ -11,6 +11,17 @@ The first row of test_db_mouths_walk (rc -15) I stopped for that: it is no verdi
 
 The unmarked test_db_mouths (rc -15) I stopped as well: it had read the mended line already; the marked row counts.
 
+**With that one line mended (rows "ease_mended"):**
+- **test_db_mouths_walk is wholly green,** no FAIL to quote. Every kind of mouth is walked down to its door and out again by the hero's own keys. MW4: never held up, 68 of 68. MW5, in full:
+```
+  [PASS] MW5 every step of a way in is one he walks up (48 were higher before their sills)
+  [PASS] MW3 planted: pieces without their sills are told
+  [PASS] MW3 planted: land left uncut over the stair of altar_ring is told
+  [PASS] MW3 planted: a wall across the way is told
+SUMMARY: 140/140 PASS, 0 FAIL
+```
+- **test_db_mouths is green.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_db_mouths | 4d7bd186 | **FAIL** rc=-15 | 72 | 3.1 | 0 |
