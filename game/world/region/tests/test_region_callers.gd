@@ -16,6 +16,7 @@ var _off_water := {}                  # Vector2 -> [query_water_y, water_level_a
 const Water := preload("res://world/region/region_water.gd")
 var _sheet: Array = []                 # the reach as it is drawn (_drawn), and its quads by half metre
 var _quads := {}
+var _builder: ValleyLandscapeBuilder
 
 
 ## Points over Belorgard's north-west quarter, where its upper river runs: every 1.5 m across the channel's
@@ -218,7 +219,7 @@ static func _page_points(p: Vector2i, n: int) -> Array[Vector2]:
 ## The river's surface over a point of that channel, read off the very triangles that are drawn there (Water.reach), or -1000.
 func _drawn(d: RegionDesign, bel: VoxelTerrainField, x: float, z: float) -> float:
 	if _sheet.is_empty():
-		_sheet = Water.reach(d, bel, WaterFlow.belorgard(bel))
+		_sheet = Water.reach(d, bel, WaterFlow.belorgard(_builder))
 		var pts: PackedVector3Array = _sheet[Mesh.ARRAY_VERTEX]
 		var up: PackedVector3Array = _sheet[Mesh.ARRAY_NORMAL]
 		var col: PackedColorArray = _sheet[Mesh.ARRAY_COLOR]
@@ -247,6 +248,7 @@ static func _off(told: float, drawn: float) -> bool:
 ## the reach's mesh draws, and away from it Belorgard's answers are what they are with the region off.
 func _reach_water(vw: ValleyWorld, rg: RegionPager, bel: VoxelTerrainField) -> void:
 	var d := rg.design
+	_builder = vw.landscape
 	if d.bel_reach.is_empty():
 		_ok(true, "Belorgard has no dry upper reach at this seed")
 		return
