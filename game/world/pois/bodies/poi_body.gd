@@ -537,11 +537,12 @@ static func _worn(c: PoiCanvas, spec: Dictionary) -> void:
 			if t < 0 or not turf.has(c.vol.get_voxel(i, t, k)):
 				continue
 			var near := Vector2(float(i - c.cx) * S - spot.x, float(k - c.cz) * S - spot.y).length()
-			var n := VoxelVolume.value_noise(float(i) / 11.0, float(k) / 11.0, c.seed_v + 501) * 0.6 + VoxelVolume.value_noise(float(i) / 4.0, float(k) / 4.0, c.seed_v + 502) * 0.25 + c.h(i, k, 59) * 0.15
+			# By patches, not by grains: every grain of another shade is triangles (the smugglers' cove went over its bounds).
+			var n := VoxelVolume.value_noise(float(i) / 11.0, float(k) / 11.0, c.seed_v + 501) * 0.75 + VoxelVolume.value_noise(float(i) / 5.0, float(k) / 5.0, c.seed_v + 502) * 0.25
 			if n + 0.3 * clampf(1.0 - near / 5.0, 0.0, 1.0) > WORN:
-				c.vol.set_voxel(i, t, k, c.shade("path" if n < 0.7 else "soil", i / 5, k / 5))
+				c.vol.set_voxel(i, t, k, c.shade("path", 0))
 			else:
-				c.vol.set_voxel(i, t, k, c.shade("ground", int(n * 23.0), i / 3 + k / 3))
+				c.vol.set_voxel(i, t, k, c.shade("ground", int(VoxelVolume.value_noise(float(i) / 9.0, float(k) / 9.0, c.seed_v + 503) * 3.99)))
 
 
 ## No rug under a place: earth, sand, ash or turf a kind laid no more than two voxels high thins out toward its rim, by patches, till the
@@ -632,6 +633,26 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array, water := NAN) -> void:
 				laid.append(i + k * c.sx)
 				next.append(i + k * c.sx)
 		from = next
+	# Where the kind drew its own way down (a ramp of earth), the bank beside and before it lies no more than a step a voxel above it.
+	var cap := PackedInt32Array()
+	cap.resize(c.sx * c.sz)
+	var down := PackedInt32Array()
+	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
+		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
+			var at := i + k * c.sx
+			var t := c.vol.get_column_top(i, k) if taken[at] != 0 else -1
+			if t >= 0 and t < c.gy - 2:
+				cap[at] = maxi(t, land[at])
+				down.append(at)
+	while not down.is_empty():
+		var on := PackedInt32Array()
+		for at in down:
+			for q: int in [at + 1, at - 1, at + c.sx, at - c.sx]:
+				if high[q] > cap[at] + 1 and (cap[q] == 0 or cap[q] > cap[at] + 1):
+					cap[q] = cap[at] + 1
+					high[q] = cap[q]
+					on.append(q)
+		down = on
 	# No tread higher than a man's step: a column is at most a voxel under its neighbour, and the bank goes on until it meets the land.
 	var todo := laid.duplicate()
 	while not todo.is_empty():
@@ -653,7 +674,10 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array, water := NAN) -> void:
 		var i := at % c.sx
 		var k := at / c.sx
 		var l := land[at]
-		if high[at] - l <= 1 and VoxelVolume.value_noise(float(i) / 4.0, float(k) / 4.0, c.seed_v + 403) * 0.7 + c.h(i, k, 58) * 0.3 > 0.45:      # (two would hold his foot)
+		var rim := high[at] - l <= 1
+		for q: int in [at + 1, at - 1, at + c.sx, at - c.sx]:      # what a two-high neighbour is climbed by stays
+			rim = rim and high[q] - land[q] <= 1 and taken[q] == 0
+		if rim and VoxelVolume.value_noise(float(i) / 4.0, float(k) / 4.0, c.seed_v + 403) * 0.7 + c.h(i, k, 58) * 0.3 > 0.45:      # (two would hold his foot)
 			continue                                                 # it runs out into the slope, no cut edge
 		# Turf as deep as its steps are high: with earth showing in every riser it looked like the benches of an arena.
 		c.fill("soil", i, maxi(l - 4, 1), k, i, high[at] - 1, k)

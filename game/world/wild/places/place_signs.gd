@@ -106,7 +106,7 @@ func setup(p_world: Object, t: WildCountry.CountryTerrain, list: Array, sites: A
 		for k: String in part("sites"):
 			if String(s["id"]).begins_with("poi_" + k):
 				var q: Vector2 = s["pos"]
-				rows[String(s["id"])] = {"pos": Vector3(q.x, t.height(q.x, q.y), q.y), "way": PackedVector2Array(), "sign": part("sites")[k], "seed": salt_of(String(s["id"])), "site": true}
+				rows[String(s["id"])] = {"pos": Vector3(q.x, t.height(q.x, q.y), q.y), "way": PackedVector2Array(), "sign": part("sites")[k], "seed": salt_of(String(s["id"])), "site": String((s.get("poi", {}) as Dictionary).get("state", "intact"))}
 
 
 ## `eyes`: where the players are. One way or one sky is made a call at the most.
@@ -132,20 +132,28 @@ func tend(eyes: Array[Vector3], hour: float) -> void:
 		var sg: Dictionary = r["sign"]
 		if sg.is_empty():
 			continue
-		var on := d < float(sg["m"]) + 40.0 and _shows(id, r, hour)
-		if on and not _skies.has(id) and not made:
-			_skies[id] = _sky(String(sg["sign"]), at, float(sg["m"]), int(r["seed"]))
-			add_child(_skies[id])
-			made = true
-		elif not on and _skies.has(id):
+		var what := _what(id, r, hour) if d < float(sg["m"]) + 40.0 else ""
+		if _skies.has(id) and what != String((_skies[id] as Node).get_meta(&"what")):
 			(_skies[id] as Node).queue_free()
 			_skies.erase(id)
+		if what != "" and not _skies.has(id) and not made:
+			_skies[id] = _sky(what, at, float(sg["m"]), int(r["seed"]))
+			(_skies[id] as Node).set_meta(&"what", what)
+			add_child(_skies[id])
+			made = true
 
 
-func _shows(id: String, r: Dictionary, hour: float) -> bool:
-	if String(r["sign"]["sign"]) == "birds":
-		return hour >= float(part("birds").get("from_h", 5.5)) and hour < float(part("birds").get("to_h", 20.0))
-	return r.has("site") or not state_of.is_valid() or String((state_of.call(id) as Dictionary).get("state", "intact")) in LIVED
+## What stands over it now: its smoke while somebody lives there, else the crows have it, by day.
+func _what(id: String, r: Dictionary, hour: float) -> String:
+	if String(r["sign"]["sign"]) == "smoke" and _lived(id, r):
+		return "smoke"
+	return "birds" if hour >= float(part("birds").get("from_h", 5.5)) and hour < float(part("birds").get("to_h", 20.0)) else ""
+
+
+func _lived(id: String, r: Dictionary) -> bool:
+	if r.has("site"):
+		return String(r["site"]) in LIVED
+	return not state_of.is_valid() or String((state_of.call(id) as Dictionary).get("state", "intact")) in LIVED
 
 
 func _live(way: PackedVector2Array) -> bool:
