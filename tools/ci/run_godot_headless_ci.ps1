@@ -183,6 +183,7 @@ $godotSuites = @(
     @{ Name = "test_town_feast"; Script = "res://tests/pr/test_town_feast.gd" },
     @{ Name = "test_household_service"; Script = "res://tests/pr/test_household_service.gd" },
     @{ Name = "test_q10_yard_spell"; Script = "res://tests/qa/pt10/test_q10_yard_spell.gd" },
+    @{ Name = "test_q11_law_on_the_road"; Script = "res://tests/qa/pt11/test_q11_law_on_the_road.gd" },
     @{ Name = "test_guided_road_laws"; Script = "res://tests/pr/test_guided_road_laws.gd" },
     @{ Name = "test_yard_dark_age"; Script = "res://tests/pr/test_yard_dark_age.gd" },
     @{ Name = "test_kin_greets"; Script = "res://tests/pr/test_kin_greets.gd" },
@@ -996,6 +997,7 @@ $godotSuites = @(
     @{ Name = "test_beast_places"; Script = "res://world/wild/beasts/tests/test_beast_places.gd" },
     @{ Name = "test_beast_lairs"; Script = "res://world/wild/beasts/tests/test_beast_lairs.gd" },
     @{ Name = "test_places_apart"; Script = "res://tests/wild/test_places_apart.gd" },
+    @{ Name = "test_place_asks"; Script = "res://tests/wild/test_place_asks.gd" },
     @{ Name = "test_country_elders"; Script = "res://tests/wild/test_country_elders.gd" },
     # Cloud T, 25 December 2026: the country's own rows beside suites that never leave Belorgard (docs/cloud/t/COUNTRY_LIST.md on the hub).
     @{ Name = "test_country_companion"; Script = "res://tests/country/test_country_companion.gd" },
