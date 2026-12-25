@@ -4,6 +4,8 @@
 
 **Taken by GT10, 23:27 UTC: test_wild_director, test_wild_encounters_journey, test_wild_evenings_journey, test_wild_evenings_journey_2, test_wild_evenings_journey_3, test_toll_takers_strike, test_wild_hunt_journey, test_wild_places_journey, test_wild_places_reach, test_wild_places_change, test_valley_memory_data, test_valley_memory_journey.** What is not named here is free (ten suites). REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
+**From 00:08 UTC on claude/pc-country-on 4d04747b (T's word): the commit is in each row.**
+
 **test_wild_evenings_journey and _3, 14 of 20 each: the same three rows in all four worlds (old_empire, dark_age, frontier_colonies, daggerfall_classic), nothing by chance.** First meeting, prompt, card and words are right (EJ0 to EJ2). Then:
 - EJ3: after F9 some answers find "no card" (pay and rob; talk and rob; help, talk and rob). EJ4 and EJ5 follow from it: the last answer is never given, so the log has no row and nobody tells the tale.
 - Likely cause, not proven: after a load the country holds him until the ground is live ("held at ... until the ground there is live"), and where the card is missing the log has no "set down" line before the test goes on. The load itself is one frame of 52 to 62 s here (four jobs on four cores).
