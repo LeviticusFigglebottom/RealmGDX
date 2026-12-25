@@ -133,3 +133,4 @@
 - heartbeat 2026-12-25 01:13 UTC: running sd.test_life_regard sd.test_stop_and_ask_tithe sd.test_stop_and_ask_toll; 32 parts waiting
 - heartbeat 2026-12-25 01:28 UTC: running se.test_sk_magic_core se.test_sk_magic_foes; 16 parts waiting
 - heartbeat 2026-12-25 01:44 UTC: running se.test_sk_points se.test_sk_presence se.test_sk_reach_player; 4 parts waiting
+- heartbeat 2026-12-25 02:00 UTC: running sf.BASE_REGION_0_test_story_anchor_reach sf.test_story_bots sf.test_story_play_crown; 9 parts waiting
