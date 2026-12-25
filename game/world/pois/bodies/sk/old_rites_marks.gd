@@ -20,7 +20,7 @@ static func lay(c: PoiCanvas, spec: Dictionary) -> void:
 			"fairy_ring.dance": _steps(c)
 			"ice_shrine.free": _freed(c)
 			"ice_shrine.watch": _knees(c)
-			"glass_garden.heal": _dye(c, "act:ritual", 0.0, 2.7, ["glass", "thin"], "ember", 1.0, 1.6)
+			"glass_garden.heal": _dye(c, "act:ritual", 0.0, 2.7, ["glass", "thin"], "ember", 0.3, 1.6)
 			"resonance_spire.answer": _dye(c, "", 0.0, 4.0, ["blue", "rose"], "vein", 0.14)
 			"skyshard_isle.moor": _moored(c)
 			"inverted_waterfall.climb": _collar(c)
@@ -49,32 +49,51 @@ static func _signs(c: PoiCanvas) -> void:
 	var lit := c.ids("gills")[0]
 	var o: Vector3 = h[0]
 	var way: Vector2 = h[1]
-	_sign(c, lit, o, way, 1.75, 3)
+	_sign(c, lit, o, way, 1.3, 15)
 	for q in 24:
 		var a := TAU * float(q) / 24.0
 		var d := Vector2(sin(a), cos(a))
 		if d.dot(way) < 0.9:
-			_sign(c, lit, o, d, 0.7, 1)
+			_sign(c, lit, o, d, 0.6, 8)
 	c.lamp_light("glow", o + Vector3(way.x, 0.0, way.y) * 0.5 + Vector3(0.0, 1.6, 0.0), 1.1, 6.0)
 
 
-## The sign (a stroke that forks, and a bar) on the first face met from `o` going `way`, `big` voxels a stroke's cell.
-static func _sign(c: PoiCanvas, id_v: int, o: Vector3, way: Vector2, y_m: float, big: int) -> void:
+## The sign, a voxel's stroke wide, on the first face met from `o` going `way`, its foot at `y_m`: an upright of `hi` voxels that forks
+## at its head, a bar across it, a point beside. What would fall on no face within a hand's breadth of the upright's is left out.
+static func _sign(c: PoiCanvas, id_v: int, o: Vector3, way: Vector2, y_m: float, hi: int) -> void:
+	var arm := maxi(hi / 4, 2)
+	var pts: Array[Vector2i] = []
+	for t in hi:
+		pts.append(Vector2i(0, t))
+	for t in arm:
+		pts.append(Vector2i(-1 - t, hi - 1 - arm + 2 + t))
+		pts.append(Vector2i(1 + t, hi - 1 - arm + 2 + t))
+		pts.append(Vector2i(-t, arm))
+		pts.append(Vector2i(t, arm))
+	pts.append(Vector2i(arm, hi / 2))
 	var side := Vector2(-way.y, way.x)
-	for p: Vector2i in [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(-1, 3), Vector2i(1, 3), Vector2i(-2, 4), Vector2i(2, 4), Vector2i(-1, 1), Vector2i(1, 1)]:
-		for u in big:
-			for v in big:
-				var off := side * float(p.x * big + u) * S
-				var y := c.vy(o.y + y_m) + p.y * big + v
-				for t in 72:                                         # nine metres
-					var q := Vector2(o.x, o.z) + off + way * (0.5 + float(t) * S)
-					var i := c.vi(q.x)
-					var k := c.vk(q.y)
-					if i < 2 or k < 2 or i >= c.sx - 2 or k >= c.sz - 2:
-						break
-					if c.vol.get_voxel(i, y, k) != 0:
-						c.vol.set_voxel(i, y, k, id_v)
-						break
+	var y0 := c.vy(o.y + y_m)
+	var face := _face(c, o, way, side, 0, y0 + arm)
+	if face < 0:
+		return
+	for p in pts:
+		var f := _face(c, o, way, side, p.x, y0 + p.y)
+		if f >= 0 and absi(f - face) <= 5:
+			var q := Vector2(o.x, o.z) + side * float(p.x) * S + way * (0.5 + float(f) * S)
+			c.vol.set_voxel(c.vi(q.x), y0 + p.y, c.vk(q.y), id_v)
+
+
+## How many voxels past half a metre the first face stands, within nine metres; -1 none.
+static func _face(c: PoiCanvas, o: Vector3, way: Vector2, side: Vector2, off: int, y: int) -> int:
+	for t in 72:
+		var q := Vector2(o.x, o.z) + side * float(off) * S + way * (0.5 + float(t) * S)
+		var i := c.vi(q.x)
+		var k := c.vk(q.y)
+		if i < 2 or k < 2 or i >= c.sx - 2 or k >= c.sz - 2 or y >= c.sy - 2:
+			return -1
+		if c.vol.get_voxel(i, y, k) != 0:
+			return t
+	return -1
 
 
 ## The well's water: at the kerb (`full`), or gone and the shaft dark.
