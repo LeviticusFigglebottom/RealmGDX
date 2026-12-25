@@ -311,7 +311,7 @@ func _run() -> void:
 	var up_off := 0.0
 	var up_where := ""
 	for h: Array in holds:
-		var q: Vector3 = (h[2] as Vector3) - sits
+		var q: Vector3 = (h[2] as Vector3) - sits - (RigAnimator.PALM if float(h[0]) >= 0.55 else Vector3.ZERO)
 		q.x *= float(h[3])
 		var fl := Geometry2D.get_closest_point_to_segment(Vector2(q.x, q.y), Vector2(0.0, RigAnimator.POMMEL.y), Vector2(RigAnimator.FLAP.x, RigAnimator.POMMEL.y + RigAnimator.FLAP.y))
 		var off := q.distance_to(Vector3(fl.x, fl.y, clampf(q.z, RigAnimator.CANTLE.z, RigAnimator.POMMEL.z)))

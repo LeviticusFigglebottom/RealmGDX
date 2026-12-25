@@ -2302,6 +2302,7 @@ const POMMEL := Vector3(0.0, 0.10, 0.29)       # from his hips in the saddle (m)
 const FLAP := Vector2(0.20, -0.42)             # from the top of the saddle to its flap: out to his side, and down
 const OFF_TURN := 65.0
 const CANTLE := Vector3(0.0, 0.06, -0.20)      # ... and over the seat's hind edge
+const PALM := Vector3(0.0, -0.09, -0.04)      # and where his fist is that leans on them: those are his wrist's places
 
 
 func _off_the_pommel(p: Dictionary, hang: Dictionary, u: float) -> void:
@@ -2324,7 +2325,7 @@ func _off_the_pommel(p: Dictionary, hang: Dictionary, u: float) -> void:
 func on_saddle(p: Dictionary, seat: Vector3, side: int, near: int, back: float, down: float, palm := false) -> Dictionary:
 	var hips := Basis.from_euler((p.get(&"hips", Vector3.ZERO) as Vector3) * (PI / 180.0))
 	var trunk := Basis.from_euler((p.get(&"torso", Vector3.ZERO) as Vector3) * (PI / 180.0))
-	var on_it := POMMEL.lerp(CANTLE, back) + Vector3(FLAP.x * -float(near), FLAP.y, 0.0) * down
+	var on_it := POMMEL.lerp(CANTLE, back) + (PALM + Vector3(0.05 * side, 0.0, 0.0) if palm else Vector3.ZERO) + Vector3(FLAP.x * -float(near), FLAP.y, 0.0) * down
 	var wrist := trunk.inverse() * (hips.inverse() * (seat + on_it - (p[&"hips_offset"] as Vector3)) - torso_at) / (S * arm_m / REACH_ARM_M)
 	var arm: Dictionary
 	if palm:
