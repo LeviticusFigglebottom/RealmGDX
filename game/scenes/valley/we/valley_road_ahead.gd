@@ -20,6 +20,7 @@ var look_ms := 0.0
 var _net_for := 0
 var _bad := {}                       # land -> its trouble in this hour
 var _bad_for := ""
+var _overs := {}                     # what is over in how many hours, as reckoned in this hour: key -> [tick, hours]
 var _next := 0
 var design: RegionDesign = null
 var _open: Array = [{}]             # [what the worker found]
@@ -44,6 +45,7 @@ func on_loaded() -> void:
 	ahead = {}
 	river = {}
 	_bad.clear()
+	_overs.clear()
 	_bad_for = ""
 	_join()
 	_open_for = ""
@@ -113,6 +115,7 @@ func bad_of(s: ValleySession) -> Callable:
 	if key != _bad_for:
 		_bad_for = key
 		_bad.clear()
+		_overs.clear()
 	return func(land: String) -> StringName:
 		if not _bad.has(land):
 			_bad[land] = WeRoadAhead.trouble(ws, land)
@@ -129,9 +132,18 @@ func before(s: ValleySession, n: WeRoadAhead.Net, p: Vector2, dir: Vector2, now 
 		return out
 	out["path"] = path
 	out["round"] = WeRoadAhead.round_way(n, path, bad)
-	out["over_h"] = WeRoadAhead.over_in_h(s.weather_sim, String(out["land"]), out["kind"])
+	out["over_h"] = _over_h("%s %s" % [out["land"], out["kind"]], s, func() -> float: return WeRoadAhead.over_in_h(s.weather_sim, String(out["land"]), out["kind"]))
 	out["open"] = _open_way(n, path, out, bad, now) if (out["round"] as Dictionary).is_empty() and out["kind"] != WeRoadAhead.MIST else {}
 	return out
+
+
+## The hours until something is over, reckoned once an hour of the clock (three days of ground are ten milliseconds) and counted down.
+func _over_h(key: String, s: ValleySession, reckon: Callable) -> float:
+	var now := s.weather_sim.current_tick
+	if not _overs.has(key):
+		_overs[key] = [now, float(reckon.call())]
+	var was: Array = _overs[key]
+	return maxf(0.0, float(was[1]) - float(now - int(was[0])) / 60.0) if float(was[1]) >= 0.0 else -1.0
 
 
 ## The way round over open ground, reckoned once an hour for a stretch.
@@ -175,6 +187,7 @@ func _notification(what: int) -> void:
 ## The river before somebody at `p` who goes `dir`, when it is up and no bridge stands where he would come to it, or {}.
 func river_before(lv: Node, n: WeRoadAhead.Net, p: Vector2, dir: Vector2) -> Dictionary:
 	var s := lv.get(&"session") as ValleySession
+	bad_of(s)                             # what was reckoned in another hour is dropped
 	var st := WeatherActs.river_state(s)
 	var d := ValleyOpenSky._design(lv)
 	if st == &"low" or d == null or dir.length() < 0.1:
@@ -191,7 +204,7 @@ func river_before(lv: Node, n: WeRoadAhead.Net, p: Vector2, dir: Vector2) -> Dic
 			var b := WeRoadAhead.bridge_near(n, here)
 			if b.is_finite() and b.distance_to(here) < WeRoadAhead.num("bridge_by_m", 40.0):
 				return {}                       # he goes to the bridge
-			return {"state": st, "at": here, "m": m, "bridge": b, "over_h": WeRoadAhead.river_falls_in_h(s.weather_sim, st)}
+			return {"state": st, "at": here, "m": m, "bridge": b, "over_h": _over_h("river " + String(st), s, func() -> float: return WeRoadAhead.river_falls_in_h(s.weather_sim, st))}
 	return {}
 
 
