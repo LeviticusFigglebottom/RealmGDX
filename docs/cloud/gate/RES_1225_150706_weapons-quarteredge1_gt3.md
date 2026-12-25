@@ -1,16 +1,31 @@
-# Result 1225_150706_weapons-quarteredge1_gt3 (part, 2 to come, 15:17 UTC, by GT3)
+# Result 1225_150706_weapons-quarteredge1_gt3 (part, 1 to come, 15:18 UTC, by GT3)
 - branch: claude/prod-slopes-edges @ da9ace185; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_quarter_edge, test_settlement_doors.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_settlement_doors.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+**test_quarter_edge: Q1 to Q8 pass (320 quarters, 0 faults), then it stands still at the row of the open side, and this one is in the game's code, not the test.** `SCRIPT ERROR: Trying to assign an array of type "Array" to a variable of type "Array[int]"`, QuarterEdge._trace (quarter_edge.gd:219, `var side := _open_side(...)`): _open_side is declared to give Array[int] and gives a plain Array on the way where a side IS open. `plan` then has no result, so every quarter with `open` set gets no edge at all, in the game too. GT3 stopped the run (the "red" by exit -15).
+test_quarter_edge_places does not meet it: green.
+
+**test_settlement_dress, one red:** `FAIL planted: a prop on a door path is named`: the prop laid 0.8 m and its half before the door is not called a fault ("door path"). All real rows pass.
+
+There is no suite test_square_ground in this commit.
+
+3 pass, 2 not; SCRIPT ERROR lines 3; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | PASS | 115 | 3.0 | 2 |
 | test_post_rail | PASS | 87 | 3.9 | 2 |
+| test_quarter_edge | **red** | 409 | 3.0 | 2 |
 | test_quarter_edge_places | PASS | 289 | 3.1 | 1 |
 | test_settlement_dress | **red** | 115 | 3.0 | 2 |
+
+test_quarter_edge:
+```
+SCRIPT ERROR: Trying to assign an array of type "Array" to a variable of type "Array[int]".
+SCRIPT ERROR: Invalid access to property or key 'along' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'open' on a base object of type 'Dictionary'.
+```
 
 test_settlement_dress:
 ```
