@@ -24,6 +24,13 @@ ambitious, loyal, hot). Each is an i8 near the culture's mean, with a spread of 
 | bandit chief / robber baron | the realm's "hard man": the notable with the highest bold - kind - honest, scoring +50 for a `criminal` and +20 for living by the lair. Rulers, heirs, children, priests and office holders are left out. A greedy noble (`ROBBER_GREED` 5) becomes a robber baron | the Chronicle lair nearest the valley whose occupant is `raider_hold`, or unnamed | the ruler |
 | cult leader | the priest with the highest pious - honest + ambitious | the nearest `sect_sanctum`, else the next free unnamed lair | the ruler |
 
+| syndic | the same person as the tyrant, where the realm's row says `free_city` or `council` (`TRADE_RULES`): a chair lent, and sold. The tyrant's places and mechanics (patrol, contact, fear, rising) in his own words; his men are met as `toll_clerk` | as the tyrant | as the tyrant |
+| guild master (`monopolist`) | in the same realms, in the usurper's slot: the realm's merchant, artisan or noble with the highest greedy + ambitious - honest, +60 for a merchant, +60 for living in the valley's town | a table on the green (`COUNTER_POS`): talk, pay, join, seize; no duel | the ruler |
+
+The guild master makes `goods` (villains.json) up to `DEAR_BP` dearer at the stall with his power
+(`ValleyVillains.apply_market`), so his fall is a lower price. A kind may bring its own words for a shared line
+(`kinds.<kind>.words`, `VillainRoll.word`). An older save keeps the villains it had.
+
 Role slots are filled in the order tyrant, usurper, outlaw, cult, with at most `MAX_ACTIVE` = 3 live villains. Old
 empire seed 13 casts Frey of Corumund as a greedy tyrant, Katla of Evifell as a plotting usurper and Isolde of
 Uliwyn as a bandit chief at lair 504403159339237393. Seed 11 has a kind ruler, so it casts no tyrant.

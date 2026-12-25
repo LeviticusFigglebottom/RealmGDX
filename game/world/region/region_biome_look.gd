@@ -550,6 +550,23 @@ func snow_at(x: float, y: float, z: float, ms: int) -> float:
 	return snow_edge(out, x, z)
 
 
+## How far slack water at height y is drawn frozen there, 0..1: lk_ice in region_look.gdshaderinc, the lands blended as they are drawn.
+func shore_ice(x: float, y: float, z: float) -> float:
+	var g := Vector2((x - map_origin.x) / map_cell - 0.5, (z - map_origin.y) / map_cell - 0.5)
+	var i0 := int(floor(g.x))
+	var j0 := int(floor(g.y))
+	var out := 0.0
+	for c4 in 4:
+		var tx := _texel(i0 + (c4 & 1), j0 + (c4 >> 1))
+		var wgt := ((g.x - float(i0)) if (c4 & 1) else 1.0 - g.x + float(i0)) * ((g.y - float(j0)) if (c4 >> 1) else 1.0 - g.y + float(j0)) * (1.0 - float(tx[3]))
+		for side in 2:
+			var share := wgt * (float(tx[2]) if side == 1 else 1.0 - float(tx[2]))
+			if share > 0.0:
+				var cold := _pc(int(tx[side]), C_PARAM_B).a
+				out += share * (1.0 if cold > 1.5 else cold * (1.0 - smoothstep(45.0, 110.0, _pc(int(tx[side]), C_PARAM_A).r - y)))
+	return clampf(out, 0.0, 1.0)
+
+
 ## The mottle at a point, 0..1: a warped swell `scale` across with a finer octave, so patches have ragged, organic
 ## edges rather than round blobs. Mirrors lk_mottle in region_look.gdshaderinc (not bit-equal: different hash).
 static func mottle_at(x: float, z: float, scale: float) -> float:

@@ -82,7 +82,7 @@ func settings_autosave_after_rest_off(menu: Node) -> bool:
 	return ok
 
 
-func boot(seed_val := 11, experience := "", road_key: Key = KEY_1, autosave_after_rest := true) -> bool:
+func boot(seed_val := 11, experience := "", road_key: Key = KEY_1, autosave_after_rest := true, preset := "") -> bool:
 	_tmp = OS.get_user_data_dir().path_join("story_play_" + tag)
 	DirAccess.make_dir_recursive_absolute(_tmp)
 	launcher = FD.make_launcher(tree, _tmp, tag)
@@ -96,6 +96,9 @@ func boot(seed_val := 11, experience := "", road_key: Key = KEY_1, autosave_afte
 		return false
 	nb.pressed.emit()                                  # the title's New Journey plaque, clicked
 	await frames(10)
+	if preset != "":
+		menu.call(&"select_preset", preset)            # the world chosen (its button's own call)
+		await frames(4)
 	var spin := menu.find_child("SeedSpin", true, false) as SpinBox
 	if spin != null:
 		spin.value = seed_val                          # the player types a seed (a reproducible run)

@@ -1138,6 +1138,89 @@
        "type": "int"
       },
       {
+       "name": "place_id",
+       "type": "int"
+      },
+      {
+       "name": "action",
+       "type": "int"
+      },
+      {
+       "name": "args",
+       "type": "PackedInt64Array"
+      },
+      {
+       "name": "name",
+       "type": "String"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit_place",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "place_id",
+       "type": "int"
+      },
+      {
+       "name": "action",
+       "type": "int"
+      },
+      {
+       "name": "args",
+       "type": "PackedInt64Array"
+      },
+      {
+       "name": "name",
+       "type": "String"
+      }
+     ],
+     "name": "place_check",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "since_index",
+       "type": "int"
+      }
+     ],
+     "name": "place_rejections",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_places",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
        "name": "action",
        "type": "int"
       },
@@ -1322,6 +1405,74 @@
       }
      ],
      "name": "seat_rejections",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "commoners",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "household_id",
+       "type": "int"
+      }
+     ],
+     "name": "household_people",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "household_id",
+       "type": "int"
+      },
+      {
+       "name": "member",
+       "type": "int"
+      },
+      {
+       "name": "role",
+       "type": "String"
+      }
+     ],
+     "name": "promote",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "plot_people",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "plot_friends",
      "return_value": {
       "type": "Array"
      }

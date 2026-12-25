@@ -183,6 +183,8 @@ class Terrain extends RefCounted:
 		return 999.0
 	func building_clear(_x: float, _z: float) -> bool:
 		return true
+	func taken(_mid: Vector2, _half: Vector2, _yaw: float) -> bool:      # does a box of ground lie on what something else holds?
+		return false
 	func forest(_x: float, _z: float) -> float:
 		return 0.0
 	func rock(_x: float, _z: float) -> float:
@@ -658,8 +660,13 @@ func choices_of(poi: String, states: Array[String]) -> Array:
 	for m_v: Variant in e.get("more", []):                 # acts only this place has, before the last ("go on your way")
 		rows.insert(maxi(0, rows.size() - 1), m_v)
 	var also: Dictionary = e.get("also", {})               # what a template's act does besides, here: {choice id: effect keys}
+	var says: Dictionary = e.get("says", {})               # its own words for what a template's act brings: {choice id: words; choice id + "_day": refused by day}
 	for c_v: Variant in rows:
 		var c: Dictionary = (c_v as Dictionary).duplicate(true)
+		if says.has(String(c.get("id", ""))):
+			c["result"] = String(says[String(c["id"])])
+		if says.has(String(c.get("id", "")) + "_day"):
+			c["refused_hours"] = String(says[String(c["id"]) + "_day"])
 		var eff: Dictionary = c.get("effect", {})
 		eff.merge(also.get(String(c.get("id", "")), {}) as Dictionary, true)
 		for k: Variant in eff.keys():
@@ -742,6 +749,7 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	out["ok"] = true
 	out["cost_cp"] = cost
 	out["pay_cp"] = int(eff.get("pay_cp", 0))
+	out["minutes"] = int(eff.get("minutes", 0))          # what the act takes of the day (ValleyPlaces passes it)
 	out["heal"] = float(eff.get("heal", 0.0))
 	out["hurt"] = float(eff.get("hurt", 0.0))
 	out["item"] = String(eff.get("item", ""))
