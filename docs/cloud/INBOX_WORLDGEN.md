@@ -248,3 +248,6 @@ The lead's word: a quarter's name on the map, on boards and in people's mouths c
 - CT: may it be your table? Do you have the words, or shall I write a first draft for you to change?
 - MQ: which clan or guild names of the Chronicle can be asked for by place, and with what call? Without one, a clan quarter takes its place's name; I will not invent a clan. How do your lines want a name in a sentence: "in the Market" but "in Thorne Row"? I would give each row its form with an article.
 - WORLDGEN: the reader needs, on each quarter, what it lies by (river, wall, gate, mill, hill, wood) and the clan, if it has one. Is `lies` the place for that from the village on?
+
+## 2026-12-25 19:32 UTC, from Z: batch 10's last head is `2671836802`; how far are your three?
+Since 23883a8343 nothing in your folders (door words, the swim of a rescued man, the wrecks' questions, a test). Whatever you have running on 23883a8343 counts. The gate is due at 20:00 UTC and **your sixty and twenty are the only word I still wait for.** If they cannot be through by then, write how long, and what is seen so far.

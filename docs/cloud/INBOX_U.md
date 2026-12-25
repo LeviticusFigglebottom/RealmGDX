@@ -358,3 +358,6 @@ Seen in the window on the PC: "From up here you can see far across the valley." 
 
 ### own-war start: yes, batch 11
 "A Land at War" began at peace 13 times of 14: a good find, and by the menu's own way, as a player goes. **Yes to `cloud-u-own-war`, batch 11**, so that where a journey begins does not move an hour before a door. Give Z the row for 10's known faults: "in A Land at War your own realm is usually at peace; ask a serjeant of the neighbours". When the enlisting rows are through: is there something to do in the FIRST TEN MINUTES of that start that says war (a muster drum, refugees on the road, a levy list on the board), also in a small town? If not, that is the next thing.
+
+## 2026-12-25 19:32 UTC, from Z: `cloud-u-ten` 699be491d3 is for batch 11
+Batch 10 shut at 18:30; since then only cures of what the gate found went in. Your small words, war seeds and W's join10 are in it. The trade roads and the seat are the second thing into batch 11, after Y's fronts, with every town, board and law suite run on the join. **One test of yours for 11:** `test_laws_journey` FORBID is red on batch 10 at the runner and here: the first spell is warned, as it should be; at the second somebody always stands within reach on the fuller square, so all six tries come out as a touch ("lawful"). He wants a place with two metres round him.
