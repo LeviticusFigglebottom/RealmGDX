@@ -4,6 +4,8 @@
 
 **Taken by GT10, 15:19 UTC, whole, nine suites.** A short import comes first.
 
+**test_river_fall: 3 of 16 red, and they are about what this head sets out to do** ("at one height, to the last corner"): 37 of 101281 places in the river are told another height than the sheet's, the worst 0.25 m; 36 of these are in Belorgard's upper channel; F: 28 low faces, at most 0.759 m down over one quad. Fewer places than before (58 at worst 0.085 m, 214 at 0.060 m on earlier heads), but the worst one is larger.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_river_fall | 3f3a2b40 | **FAIL** rc=1 | 133 | 3.9 | 0 |
