@@ -454,6 +454,17 @@ func _hung() -> void:
 	print("NOTE doorways still the planner's: %d, after %d ms" % [tw().unhung, Time.get_ticks_msec() - t0])
 
 
+## Every house of the city as its people and its record have it: id -> "type role, so many live there".
+func _stands() -> Dictionary:
+	var live := {}
+	for r: Dictionary in tw().cast["residents"]:
+		live[String(r["home"])] = int(live.get(String(r["home"]), 0)) + 1
+	var out := {}
+	for b: Dictionary in tw().rec["buildings"]:
+		out[String(b["id"])] = "%s %s, %d live there" % [b["type"], b["role"], int(live.get(String(b["id"]), 0))]
+	return out
+
+
 func _kept() -> void:
 	await hour_to(20.0)
 	var c: Vector2 = rec["pos"]
@@ -461,6 +472,7 @@ func _kept() -> void:
 	await _hung()
 	var before := _look()
 	var shops0 := TownCity.shops_of(tl, v, sid)
+	var stood0 := _stands()
 	var st0 := str([tw().day, SettlementTalk.crowd_of(v).sky_asks]).left(900)
 	var day := TownLife.today(v)
 	await D.press(&"quick_save")
@@ -487,6 +499,10 @@ func _kept() -> void:
 		for bid: String in shops0.merged(shops1):
 			if shops0.get(bid, "") != shops1.get(bid, ""):
 				print("NOTE house %s was a %s, is a %s" % [bid, shops0.get(bid, "-"), shops1.get(bid, "-")])
+		var stood1 := _stands()
+		for bid2: String in stood0.merged(stood1):
+			if stood0.get(bid2, "") != stood1.get(bid2, ""):
+				print("NOTE %s was %s, is %s" % [bid2, stood0.get(bid2, "-"), stood1.get(bid2, "-")])
 		var others := 0
 		for k: String in before:
 			var is_now: Array = now.get(k, [])

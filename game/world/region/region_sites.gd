@@ -448,7 +448,7 @@ static func plan_mouths(design: RegionDesign) -> Array:
 	var by_id := {}
 	for ps: Dictionary in design.plan.get("sites", []):
 		by_id[String(ps.get("id", ""))] = ps
-	var heads := SiteMouths.heads(design.plan, design.dungeon_roster) if not specs.is_empty() else {}
+	var heads := SiteMouths.heads(design.plan, design.dungeon_roster) if not specs.is_empty() and not RegionSwitch.first(design.country_rev) else {}      # the first country keeps its arches
 	for spec: Dictionary in specs:
 		var ps: Dictionary = by_id.get(String(spec.id), {})
 		if ps.is_empty():
@@ -1604,6 +1604,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var fbatch := Kit.Batch.new()        # ... and the panes of their coarse forms, whose walls stand a little further out
 	var chimneys := PackedVector3Array()
 	var places: Array = []                # [prefab key, transform]: collision shared by its repeats
+	var stall_craft := Craft.new() if visuals and dressed and (st["parts"] as Array).any(SettlementStall.is_stall) else null
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
 		if pf.is_empty():
@@ -1623,6 +1624,9 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 				faces.append_array(xf * cf)
 		if dressed and String(p["kind"]) == "structure":
 			faces.append_array(xf * door_ramp(pf))
+		if dressed and SettlementStall.is_stall(p):       # lane N: laid out and lit only while its keeper is behind it
+			SettlementStall.stand(node, xf, int(p["seed"]), func(what: String, sd: int) -> Dictionary: return SettlementDress._prefab(self, stall_craft, what, sd), visuals, dbatch, mat, glow_mat, ups)
+			continue
 		if not visuals or not (pf.has("mesh") or pf.has("surfaces")):
 			continue
 		# A town's wall pieces (`wall`): their caps look like chimney tops to _chimney_top, and nothing burns under them.

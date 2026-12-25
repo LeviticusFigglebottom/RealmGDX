@@ -41,6 +41,7 @@ var _sites: Array = []
 var _roads: Dictionary = {}
 var _junctions: Array = []
 var _others: Array = []         # the country's other settlements, Vector3(x, z, radius)
+var _grounds_of: Array = []     # the plan (ValleyPlaces.plan_list) whose grounds the sites keep clear of
 var _for_world := 0
 var _res: Dictionary = {}
 var _res_key := ""
@@ -101,8 +102,11 @@ func sites(lv: Node) -> Array:
 func _ensure_sites(lv: Node) -> void:
 	var w: Object = lv.get(&"world")
 	var wid := w.get_instance_id() if w != null else 0
-	if wid == _for_world and not _roads.is_empty():
+	var pl := _places(lv)
+	var plan: Array = pl.plan_list if pl != null else []
+	if wid == _for_world and not _roads.is_empty() and is_same(plan, _grounds_of):
 		return
+	_grounds_of = plan
 	_for_world = wid
 	_roads.clear()
 	_sites.clear()
@@ -127,15 +131,41 @@ func _ensure_sites(lv: Node) -> void:
 			"klass": String(r.get("klass", "")), "biome": String(rb.get(id, hb))}
 	var anchors: Array = []
 	var ls: Object = w.get(&"landscape") if w != null else null
-	var plan: Variant = ls.get(&"site_plan") if ls != null else null
-	var grammar: Variant = (plan as Object).get(&"grammar") if plan is Object else null
+	var site_plan: Variant = ls.get(&"site_plan") if ls != null else null
+	var grammar: Variant = (site_plan as Object).get(&"grammar") if site_plan is Object else null
 	if grammar is Object and (grammar as Object).has_method(&"get_vignette_anchors"):
 		anchors = (grammar as Object).call(&"get_vignette_anchors")
 	var water := Callable()
 	if ls != null and ls.has_method(&"_query_river_info"):
 		water = func(x: float, z: float) -> float: return float((ls.call(&"_query_river_info", x, z) as Vector2).x)
 	_others = _other_towns(w)
-	_sites = WaysideModel.sites_for(d, _roads, anchors, water, _junctions, Vector2.ZERO, _others)
+	_sites = WaysideModel.sites_for(d, _roads, anchors, water, _junctions, Vector2.ZERO, _others, grounds_of(pl))
+
+
+static func _places(lv: Node) -> ValleyPlaces:
+	var vl := ValleyLife.of(lv)
+	return vl.provider("places") as ValleyPlaces if vl != null else null
+
+
+## Every wild place's own ground as the road's scenes see it, Vector3(x, z, radius).
+static func grounds_of(pl: ValleyPlaces) -> Array:
+	var out: Array = []
+	if pl != null:
+		for p: Dictionary in pl.plan_list:
+			out.append(ground_of(p, pl.reach_of(String(p["id"]))))
+	return out
+
+
+## One place's ground: as far as its own prompt reaches (or its body stands) and a scene's prompt beyond that, so the two never
+## offer themselves to the same man at the same spot.
+static func ground_of(p: Dictionary, reach_m: float) -> Vector3:
+	var at: Vector3 = p["pos"]
+	return Vector3(at.x, at.z, maxf(reach_m, float(p.get("radius", 0.0))) + scene_reach_m())
+
+
+## How far from its spot a scene by the road is offered.
+static func scene_reach_m() -> float:
+	return float(WaysideModel.dens(WaysideModel.doc()).get("reach_m", 4.5)) + 2.5
 
 
 ## The country's settlements besides the walked one, Vector3(x, z, radius); [] with the country off.
@@ -301,7 +331,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	for sc: Dictionary in scenes_now(lv):
 		var sp: Vector2 = sc["pos"]
 		var crowd := bool(sc["unique"])
-		var reach := float(dd.get("watch_reach_m", 14.0)) if crowd else float(dd.get("reach_m", 4.5)) + 2.5
+		var reach := float(dd.get("watch_reach_m", 14.0)) if crowd else scene_reach_m()
 		if sp.distance_to(p2) > reach + 1.0:
 			continue
 		var cp := _ground_v3(lv, sp)

@@ -13,12 +13,13 @@ extends RefCounted
 ## begun keeps its own number, whatever the variable says.
 
 const NONE := -1                   # the old valley, with nothing beyond its rim
-const NEAR := 0                    # the near country, by region_rules.json
+const NEAR := 0                    # the near country as the owner first played it (0e1889845): three dungeon mouths, the first finder of wild places
 const WIDE := 1                    # the wide one, with a real town and a real, far city: wide_country.json laid over it
+const MOUTHS := 2                  # the near one with twelve mouths, each with a body of its kind, and the finder that tries again
 ## Raised by one whenever new journeys get another kind of country; what a lower number means is never changed again
 ## (RegionPlanInputs.build).
-## The lead, 24 December 2026: the near one, until the wide one has been ridden on a real card.
-const NEW_JOURNEYS := NEAR
+## The lead, 24 December 2026: a near one, until the wide one has been ridden on a real card.
+const NEW_JOURNEYS := MOUTHS
 const KEY := "country_rev"
 const UNSAID := -2                 # a save that does not carry the number
 
@@ -29,6 +30,16 @@ static var _now := NEW_JOURNEYS
 ## What a journey begun this moment gets.
 static func for_new() -> int:
 	return _told(WIDE if OS.get_environment("REALM_COUNTRY") == "wide" else NEW_JOURNEYS)
+
+
+## The wide country's number?
+static func wide(rev: int) -> bool:
+	return rev == WIDE
+
+
+## A journey of the first country: planned and searched for places as the game of 24 December did it, whatever the rules have learnt.
+static func first(rev: int) -> bool:
+	return rev <= NEAR
 
 
 ## What `rev`, a journey's own number, comes to today.

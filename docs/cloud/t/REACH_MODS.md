@@ -67,13 +67,7 @@ M1 proves the Mod Manager turns the pack on and the restart loads it; M9 that tu
 
 - **Region off is the default**: a pack biome or building is not on the default valley's ground. When the PC lead
   turns the region on by default, both are in the walked world with no further change.
-- **Cultures named by the Chronicle**: the Chronicle seeds `culture.count` (default 5) culture indices and the game
-  maps an index to an id through the fixed `HamletPlanAdapter.CULTURE_ORDER`; the schema's `culture.enabled` /
-  `culture.weights` options are a closed list (`config/` takes no pack overlay). A pack culture is therefore never a
-  Chronicle settlement's culture. Closing it needs the index map read from the layered registry and the knob options
-  opened to registry ids (C++ knob validation, like biomes): a later part.
-- **Errand goals** are one kind (bring a market good to the board). Visit, deliver-to-person and kill goals would use
-  the quest predicates; not done.
+- **Cultures named by the Chronicle** and **errand goals of more kinds**: closed since, section 9.
 - **No in-game installer**: the player copies the folder into the mods folder by hand (the Mods page opens it).
 - **Rendering**: llvmpipe / NOT GPU-verified. Nothing here was seen on a GPU.
 
@@ -134,3 +128,57 @@ the peat cutting's mouth and first room with `REALM_REGION=1`, seed 1 (slot 2, t
 | A pack that could not be used, or not whole | one line on the title, over the corner links | `test_pack_refs` R3 |
 
 Stories (`stories/lines`) name no goods today; the second setting's works, places and offers do, and are checked.
+
+## 9. A mod's people and land in the world, errands of four kinds (branch `claude/cloud-t-packs2`; V174, V175, L-248, L-254, L-458)
+
+### One table of culture numbers (`game/core/culture_registry.gd`)
+
+The Chronicle knows a culture by a number. Seven places turned it into a name, in two different orders and with three
+different ways out for a number or an id they did not know:
+
+| Place | Before | Now |
+|---|---|---|
+| `HamletPlanAdapter.culture_id`, `CottageGrammar._culture_id` | a list in the code (index order); an unknown id was hearthfolk, in silence | `CultureRegistry.builders_of` |
+| `SettlementPlanner.facts_from` | the same list, for v2 worlds too, whose numbers are sorted by text: a v2 town was built as another people's | `id_of` |
+| `HeraldryGenerator.culture_id_from_index` (some 35 callers) | sorted by text, for classic worlds too | `id_of` |
+| `M4BiomeData.resolve_culture_id` | no map: a number was the land's usual people | `id_of` |
+| `M6SpawnPicker._culture_meta_for` | the index with packs' rows, wrapped round | `id_of` |
+| `CultureDress.resolve_id(int)` | a place in the sorted people list | left: its numbers are draws, not the Chronicle's; an unknown id is said in the log |
+
+The order is the core's: v2 = the ids sorted by text (SIM_CONTRACT 14.3); classic = the rows of the index, as the walked
+towns had it. Packs' peoples come after, sorted by id; in a classic world they take the last of its `culture.count` seats.
+What changes without a mod: arms and house records in a classic world follow the people who live there (they named another),
+and with the country on a v2 world's towns are the people the Chronicle settled there. The Chronicle and the shipped caches do not change.
+
+### How the Chronicle is told, without a change in `chronicle/`
+
+The C++ core reads data beside the schema it is handed. For a v2 world with mods' peoples or lands
+`CultureRegistry.told` writes such a folder in the user's directory: the game's files, the mods' rows after them (their ids
+tagged so that they sort last), and the schema with `culture.enabled` starting from them. That rule is marked `staged`
+there, so its value stays out of the save's rule table, which the core checks against a compiled list. The save keeps the record
+(`TRVL` `pack_peoples`) and the folder is made anew from it. **No DLL is to be rebuilt.**
+
+### Proof
+
+| | What | Where |
+|---|---|---|
+| V174 | the table and every reader; the Chronicle founds towns of the Heathkin (v2 and classic); saved, mod off, opened, lived on, saved, opened; a later mod adds nobody | `test_pack_people_table` |
+| V174, V175 | New Journey by its buttons with the country on: into a town of theirs, then onto the Ember Heath: ground, plants, name | `test_pack_country_e2e` |
+| L-248 | the four kinds of errand from the board, by key and card, over a quick save and load | `test_pack_errands_e2e` |
+| refused | a kind there is not, a townsman, place or den nobody has, a people or a land without its file | the three above, `tools/mod_lint/tests/test_refs.py` |
+
+### Not done
+
+- `l10n/` and the rules' defaults stay closed, with the reasons and what to use instead in `docs/MODDING.md` 8.10. The third
+  thing in L-458, the dungeon's own cache key, needs nothing: that cache lives in memory (`SiteLive._cache`) and packs change only at a start.
+- Laws, dishes and the crime tables of a mod's people: those houses' models know a fixed list of ids (`CcData.CULTURE_IDS`,
+  `CulinaryBrewingSim.REGIONAL_TRADITIONS`) and take another people's for the rest.
+- Barns, halls and wells on a mod's land are of the common materials: `M4BiomeData` knows the materials of a fixed list of lands
+  and builds as on the meadow elsewhere, on most of the game's own lands too. The houses follow the land's and the people's files.
+- With the mod off, the people of such a town are named by the plain rules when their faces are made anew; the town's name stays.
+
+### To photograph (`REALM_REGION=1`)
+
+Seed 5, `world.generator` v2, `culture.enabled` heathkin alone, `biomes.weights` ember_heath 6: Ithomund at (-540, 260), a grain
+town of the Heathkin on the heath itself (61 buildings); Uliamund at (140, -560) and Asharmere at (340, 560); the open heath
+round the point `test_pack_country_e2e` prints. By day, for the heather and the gorse.

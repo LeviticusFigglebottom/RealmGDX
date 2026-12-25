@@ -111,7 +111,11 @@ func _test_presets_and_generated() -> void:
 		var partner_key := String(s.extra.get(partner, {}).get("key", ""))
 		var ctrl_pl: int = s.player_join(7, "Control", {"location": s.venue})
 		var raw_resp: Dictionary = svc.choose(pl, partner, "open")
+		# PLANTED: a word to a stranger in the partner's first talk (what marks the world), as DialogueService._open marks it.
+		(raw_resp["lines"] as Array).append({"who": partner, "text": "You'll be new. The crown is far.", "kind": "town", "to_known": "The crown is far."})
 		var enr_resp: Dictionary = dir.enrich_dialogue_response(0, pl, raw_resp)
+		var said: Array = (enr_resp["lines"] as Array).map(func(l: Dictionary) -> String: return String(l["text"]))
+		var one_face: bool = "The crown is far." in said and not str(said).contains("You'll be new")
 		var ctrl_resp: Dictionary = svc.choose(ctrl_pl, partner, "open")
 		var first_line := String((enr_resp.lines[0] as Dictionary).text) if not (enr_resp.lines as Array).is_empty() else ""
 		var first_kind := String((enr_resp.lines[0] as Dictionary).kind) if not (enr_resp.lines as Array).is_empty() else ""
@@ -123,7 +127,7 @@ func _test_presets_and_generated() -> void:
 				tok_hit = true
 				break
 		var secret_ok := (pid_str != "smuggler") or int(op.tie.get("secret", 0)) != 0
-		var ok_all := skills_ok \
+		var ok_all := skills_ok and one_face \
 			and String(op.tie.kind) == String(ps["expect_kind"]) \
 			and partner_key == String(ps["expect_partner"]) \
 			and bool(chk.loud_notable.ok) and bool(chk.boiling_situation.ok) and bool(chk.personal_tie.ok) \
