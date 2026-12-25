@@ -3791,7 +3791,10 @@
   "necromancer_tower": "black_tower",
   "sacrificial_altar": "altar_ring",
   "blight_heart": "blight_crater",
-  "lava_tube": "lava_tube_mouth"
+  "lava_tube": "lava_tube_mouth",
+  "haunted_manor": "manor_steps",
+  "ruined_tower": "tower_door",
+  "abandoned_mine": "mine_adit"
  },
  "poi_kind": {
   "barrow": {

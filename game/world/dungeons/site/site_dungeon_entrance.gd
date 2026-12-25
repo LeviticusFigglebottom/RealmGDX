@@ -775,7 +775,8 @@ class _B:
 		trees(4, 4, W - 5, bz0 - 4)
 
 	## A rock outcrop of piled blobs with a ragged dark mouth; the floor steps down in natural ledges.
-	func outcrop() -> void:
+	## `heart`: another stuff round the way's depth (an ice cave's blue behind its white lip).
+	func outcrop(heart: StringName = &"") -> void:
 		var a := rr("w", [96, 120]) / 2
 		var b := rr("d", [90, 110]) / 2
 		var hm := rr("h", [56, 72])
@@ -804,6 +805,10 @@ class _B:
 		var z_s := zc + int(b * 0.5)
 		var z_back := zc - int(b * 0.35)
 		var z_foot := z_s - going * n
+		if heart != &"":
+			for hz in range(z_back, z_s + int(b * 0.2), 6):
+				var hy := G if hz > z_s else (G - desc if hz <= z_foot else G - RISE * ((z_s - hz) / going + 1))
+				blob(Vector3(cx, hy + wh * 0.5, hz), Vector3(hw + 15, wh * 0.62 + 9, 9), heart, 0.55)
 		var z := z_back
 		while z <= z_m:
 			var fz := G if z > z_s else (G - desc if z <= z_foot else G - RISE * ((z_s - z) / going + 1))
@@ -824,14 +829,13 @@ class _B:
 			var zz := R.i(zc + b - 10, Dz - 8)
 			if not in_keep(x, zz, 8):
 				blob(Vector3(x, G, zz), Vector3(R.i(4, 9), R.i(3, 7), R.i(4, 8)), rock, 0.4)
-		var cov := StringName(String(fam.get("cover", "moss")))
-		cover_tops(0, 0, W - 1, Dz - 1, cov, 0.55, G + 4)
+		cover_tops(0, 0, W - 1, Dz - 1, m("cover"), 0.55, G + 4)
 		for k in 14:
 			var x := cx + (hw + R.i(1, 6)) * (1 if k % 2 == 0 else -1)
 			var y := G + wh + R.i(-4, 6)
 			var zz := zc + b + R.i(-4, 8)
 			if vol.get_voxel(x, y, zz) != 0 and vol.get_voxel(x, y - 1, zz) == 0:
-				vol.fill_column(x, zz, y - R.i(3, 8), y - 1, pal.pick(&"fern" if String(fam.get("cover", "")) == "moss" else rock2, x, y, zz))
+				vol.fill_column(x, zz, y - R.i(3, 8), y - 1, pal.pick(&"fern" if m("cover") == &"moss" else rock2, x, y, zz))
 		path_strip(z_m - 6, floor)
 		scatter(int(70 * s), 4, 4, W - 5, Dz - 5)
 		var tk := String(fam.get("tree", ""))
@@ -863,7 +867,13 @@ class _B:
 			if absi(x - cx) < hw + 14:
 				continue
 			var zf := z_face + int(16.0 * (1.0 - pow((x - cx) / (W * 0.5), 2.0)))
-			blob(Vector3(x, G + R.i(10, hm / 2), zf - R.i(8, 20)), Vector3(R.i(8, 14), R.i(7, 12), R.i(7, 12)), rock, 0.4)
+			var high := G + R.i(10, hm / 2)
+			var bz := zf - R.i(8, 20)
+			var br := Vector3(R.i(8, 14), R.i(7, 12), R.i(7, 12))
+			var under := vol.get_column_top(x, bz)           # bedded in the hill as it lies there, down to its lowest side: none hangs in the air
+			for q: Vector2i in [Vector2i(int(br.x * 0.7), 0), Vector2i(-int(br.x * 0.7), 0), Vector2i(0, int(br.z * 0.7))]:
+				under = mini(under, vol.get_column_top(clampi(x + q.x, 0, W - 1), clampi(bz + q.y, 0, Dz - 1)))
+			blob(Vector3(x, mini(high, maxi(under, G - 1) + 2), bz), br, rock, 0.4)
 		var timber := m("timber")
 		var plank := m("plank")
 		var zfc := z_face + 16

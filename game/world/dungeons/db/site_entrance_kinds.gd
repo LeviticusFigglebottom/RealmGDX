@@ -223,10 +223,10 @@ static func _gate_piers(b: Object) -> void:
 		_lamp(b, x, y + 31, z)
 
 
-## An ice mouth: the outcrop in blue ice, spikes of it standing up round the approach.
+## An ice mouth: the outcrop in white ice under snow, blue in its depth, spikes of the blue standing up round the approach.
 static func _ice_arch(b: Object) -> void:
-	b.outcrop()
 	var ice := _g(b, "ice", "stone")
+	b.outcrop(ice)
 	var R: SiteRng = b.R
 	for sp: Array in _spots(b, 4, int(b.Dz) - 6, 11, 9):
 		_spike(b, int(sp[0]), int(sp[1]), int(sp[2]), ice, R.i(8, 26), R.f() * 2.0 + 2.0)
