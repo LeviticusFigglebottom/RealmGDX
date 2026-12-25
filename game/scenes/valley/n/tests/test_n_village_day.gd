@@ -83,7 +83,7 @@ func _carried(dz: RegionDesign, w: FakeWorld, sv: int) -> String:
 		for _i2 in 200:
 			c._rigs.begin_frame()
 			c.tick(0.05, [Vector3(a.pos2.x, 0.0, a.pos2.y + 2.0)])
-		out += ", by day %s" % ("nothing" if a.tool_held != &"lantern" else "the lantern")
+		out += ", by day %s" % ("nothing" if a.tool_held != &"lantern" or not a.drawn else "the lantern")
 	c.teardown()
 	c.free()
 	return out
@@ -195,7 +195,7 @@ func _run() -> void:
 			town["people"] = TownSizes.people_of(tw.cast)
 			var at3 := {}
 			for x5: Dictionary in at(15.5 * 60.0):
-				at3[x5["name"]] = x5
+				at3[x5["key"]] = x5              # (by person: two of a place may have one name, seed 5)
 			for bz: Dictionary in TownModel.plan_town(sv, town):
 				var names: Array = (town["people"] as Dictionary).get(String(bz["building_id"]), [])
 				if names.is_empty():
@@ -207,8 +207,8 @@ func _run() -> void:
 			for r5: Dictionary in tw.cast["residents"]:
 				if String(r5["work"]) != "" and String(r5["role"]) != "innkeep" and not (tw.ctx["sellers"] as Dictionary).has(String(r5["id"])) and not r5.has("visitor"):
 					var d5: Vector2 = (tw.pieces[String(r5["work"])] as Dictionary)["door"]
-					if (at3[String(r5["name"])]["pos"] as Vector2).distance_to(d5) > 6.0:
-						nobody.append("%s %s is %.0f m from his door" % [who, r5["name"], (at3[String(r5["name"])]["pos"] as Vector2).distance_to(d5)])
+					if (at3[String(r5["id"])]["pos"] as Vector2).distance_to(d5) > 6.0:
+						nobody.append("%s %s is %.0f m from his door" % [who, r5["name"], (at3[String(r5["id"])]["pos"] as Vector2).distance_to(d5)])
 			# ---- the doors
 			var in_house := {}
 			var folk: Array = tw.cast["residents"]

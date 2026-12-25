@@ -26,6 +26,11 @@ var _failures: Array[String] = []
 var _digest_payload: Dictionary = {}
 
 
+## How many lands there are: the 37 of the first world, and those of the open country where a journey has it.
+func _lands() -> int:
+	return 37 + ((DataRoot.country_registry().get("add", []) as Array).size() if DataRoot.country_on() else 0)
+
+
 func _check(cond: bool, label: String, detail: String = "") -> void:
 	if cond:
 		_passed += 1
@@ -145,14 +150,14 @@ func _run() -> void:
 	var total_507 := menu.codex_model.total_entry_count() if menu.codex_model != null else 0
 	var ch_counts := menu.codex_model.chapter_counts() if menu.codex_model != null else {}
 	_check(
-		total_507 == 507
+		total_507 >= 507 and total_507 == int(ch_counts.values().reduce(func(a: int, b: int) -> int: return a + b, 0))
 		and int(ch_counts.get("architecture", 0)) == 132
-		and int(ch_counts.get("biomes", 0)) == 37
-		and int(ch_counts.get("wildlife", 0)) == 203
+		and int(ch_counts.get("biomes", 0)) == _lands()
+		and int(ch_counts.get("wildlife", 0)) >= 203
 		and int(ch_counts.get("heraldry", 0)) == 9
 		and int(ch_counts.get("arcana", 0)) == 38
 		and int(ch_counts.get("landmarks", 0)) == 88,
-		"1F. MainMenu World Codex indexes exact 507 live entries across all 6 chapters",
+		"1F. MainMenu World Codex indexes its live entries (507 and what came since) across all 6 chapters",
 		"total=%d counts=%s" % [total_507, str(ch_counts)]
 	)
 	if menu.codex_screen != null:
@@ -241,7 +246,7 @@ func _run() -> void:
 	var cmd_sc_auto := orch.dev_console.run_command("soundscape auto")
 	_check(
 		bool(cmd_sc_status.get("ok", false))
-		and int((cmd_sc_status.get("data", {}) as Dictionary).get("biome_count", 0)) == 37
+		and int((cmd_sc_status.get("data", {}) as Dictionary).get("biome_count", 0)) == _lands()
 		and bool(cmd_sc_biome.get("ok", false))
 		and bool(cmd_sc_auto.get("ok", false)),
 		"2G. DevConsole `soundscape [status|biome|preset|auto]` spans all 37 canonical biomes"
@@ -299,7 +304,7 @@ func _run() -> void:
 	_check(
 		bool(cmd_cx_st.get("ok", false)) and cx_total >= 490
 		and bool(cmd_cx_sr.get("ok", false)) and cx_matches >= 1
-		and bool(cmd_cx_ch.get("ok", false)) and int((cmd_cx_ch.get("data", {}) as Dictionary).get("count", 0)) == 37
+		and bool(cmd_cx_ch.get("ok", false)) and int((cmd_cx_ch.get("data", {}) as Dictionary).get("count", 0)) == _lands()
 		and bool(cmd_cx_sk.get("ok", false)) and String((cmd_cx_sk.get("data", {}) as Dictionary).get("skin", "")) == "imperial",
 		"3A. DevConsole `codex [status|search|chapter|skin]` works live inside LivingValley",
 		"total=%d matches=%d" % [cx_total, cx_matches]
@@ -407,7 +412,7 @@ func _run() -> void:
 	)
 	_check(
 		bool(r_fau.get("ok", false)) and bool(r_fau_b.get("ok", false)) and bool(r_fau_h.get("ok", false))
-		and int(((r_fau.get("data", {}) as Dictionary).get("summary", {}) as Dictionary).get("biome_count", 0)) == 37,
+		and int(((r_fau.get("data", {}) as Dictionary).get("summary", {}) as Dictionary).get("biome_count", 0)) == _lands(),
 		"5C. DevConsole `fauna`, `fauna biome alpine` & `fauna herds` inspect 37-biome ecology"
 	)
 	_check(

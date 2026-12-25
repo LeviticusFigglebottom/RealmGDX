@@ -180,6 +180,27 @@ static func _customs(rows: Array) -> Array:
 	return rows.filter(func(l: Dictionary) -> bool: return not bool(l.own)).map(func(l: Dictionary) -> String: return String(l.tag))
 
 
+## The people's side of a change: one law each, in their own words, every law of it heard from somebody, and over after a while.
+func _folk(b: RealmLawBook) -> void:
+	var sid := int(b.change["sid"])
+	var heard := {}
+	var longest := 0
+	for i in 200:
+		var f := b.folk_say(sid, "r%d" % i)
+		heard[String(f.get("id", ""))] = String(f.get("text", ""))
+		longest = maxi(longest, String(f.get("text", "")).length())
+	_ok("REIGN", "whoever is asked says one law of it, and every law is heard of", heard.size() == (b.change["rows"] as Array).size() + 1 and not heard.has(""), str(heard.values()))
+	_ok("REIGN", "in a breath, and no edict", longest > 0 and longest < 170 and not heard.values().any(func(t: String) -> bool: return t.contains("From today") or t.contains("{")), "%d letters" % longest)
+	_ok("REIGN", "the same one says the same; another town says nothing", b.folk_say(sid, "r1") == b.folk_say(sid, "r1") and b.folk_say(sid + 1, "r1").is_empty())
+	var b2 := RealmLawBook.new()
+	b2.session = b.session
+	b2.load_shared_dict(JSON.parse_string(JSON.stringify(b.save_shared_dict())))
+	_ok("REIGN", "and after a save the same", b2.folk_say(sid, "r1") == b.folk_say(sid, "r1"))
+	var t0 := int(b2.change["tick"])
+	b2.change["tick"] = t0 - (RealmLawBook.SAY_DAYS + 1) * RealmLawBook.TICKS_PER_DAY
+	_ok("REIGN", "two weeks later nobody talks of it", b2.folk_say(sid, "r1").is_empty())
+
+
 func _reign(s: ValleySession, tot: Dictionary) -> void:
 	var b := RealmLawBook.of(s)
 	b.check(b._now())
@@ -214,6 +235,8 @@ func _reign(s: ValleySession, tot: Dictionary) -> void:
 		var pr: Array = s.quest_board.proclamations
 		_ok("REIGN", "cried on the board", not pr.is_empty() and String(pr[0].text) == t, String(pr[0].title) if not pr.is_empty() else "")
 		var toasts: Array = s.notice_feed.get_toasts(0) + s.notice_feed.get_pending_toasts(0)
-		_ok("REIGN", "told to the player", toasts.any(func(x: Dictionary) -> bool: return String(x.get("text", "")) == t))
+		# One change whole; of more the first and a word of the board (QA AUDIT_10 row 5: seven edicts in one breath).
+		_ok("REIGN", "told to the player", toasts.any(func(x: Dictionary) -> bool: return String(x.get("text", "")) == t or String(x.get("text", "")) == b.line("change_new_ruler", _tags(b)[0]) + " " + b.line("change_rest")))
+		_folk(b)
 		_ok("REIGN", "and talked of", s.quest_log.get_rumors(0).any(func(x: Dictionary) -> bool: return String(x.get("text", "")).contains(t)))
 		_ok("REIGN", "once: the next hour says nothing", not bool(b.check(b._now()).changed) and b.proclaimed.size() == n0 + 1)
