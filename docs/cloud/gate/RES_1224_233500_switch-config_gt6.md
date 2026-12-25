@@ -4,6 +4,9 @@
 
 Taken by GT6, 25 December 01:59 UTC: test_config_live_people, test_config_live_quests, test_config_live_magic, test_config_live_camera, test_config_live_road_sims, test_config_live_wilds, which stood in nobody's RES file any more. claude/pc-country-on 4d04747b, REALM_REGION unset. A row marked (country_off) is the same suite with REALM_REGION=0.
 
+## Whose the reds are
+- **test_config_live_people: not the switch's.** The same row alone is red with the country off: `dialogue.quirk_tics` at 0.0 and at 1.0 give the same talk. Every newest earlier row of the suite on the hub was green, so something in next6 did it. It also prints 13 script errors, at `valley_deeds.gd:140`: `int(s.get(&"active_settlement_id"))` where the test's stand-in session has no such field. The game's own session has it, so that is the test's; whether it is also why the tics no longer show is not tried.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_config_live_people | 4d04747b | **FAIL** rc=1 | 38 | 2.7 | 13 |
