@@ -102,14 +102,14 @@ func _fossil_bed() -> void:
 	_solid(on(lx, face + 0.55, 0.8), Vector3(0.5, 1.6, 0.8))
 	# the dig: pegs and string over the floor before it
 	var dug := bool(state.get("looted", false))
-	var from := cx - s * rr(1.2, 2.2)
-	var cols := 3 + posmod(sd / 19, 3)
+	var from := cx - s * rr(0.4, 0.9)                    # on the hand away from where a visitor digs
+	var cols := 3 + posmod(sd / 19, 2)
 	for i in cols:
 		for j in 3:
-			var q := on(from + 1.0 * float(i) * s, face + 0.75 + 0.85 * float(j))
+			var q := on(from - 1.0 * float(i) * s, face + 0.75 + 0.85 * float(j))
 			limb(PackedVector3Array([q - Vector3(0, 0.1, 0), q + Vector3(0, 0.42, 0)]), PackedFloat32Array([0.025, 0.02]), "wood", 4)
 			if i > 0:
-				rope(q + Vector3(-1.0 * s, 0.36, 0), q + Vector3(0, 0.36, 0), 0.03, 0.007, "linen", 3)
+				rope(q + Vector3(1.0 * s, 0.36, 0), q + Vector3(0, 0.36, 0), 0.03, 0.007, "linen", 3)
 			if j > 0:
 				rope(q + Vector3(0, 0.36, -0.85), q + Vector3(0, 0.36, 0), 0.02, 0.007, "linen", 3)
 	_scholar(on(tent.x, tent.y), s, dug)

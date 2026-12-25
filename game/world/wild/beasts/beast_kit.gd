@@ -26,6 +26,14 @@ func _solid(ce: Vector3, size: Vector3, yaw := 0.0) -> void:
 	solids.append([ce.rotated(Vector3.UP, turn_y) + org, size, yaw + turn_y])
 
 
+## The ground under a piece that was put somewhere and turned (`_put`), in that piece's own axes: how high it lies over the piece's place.
+func gy(x: float, z: float) -> float:
+	if org == Vector3.ZERO and turn_y == 0.0:
+		return super.gy(x, z)
+	var q := Vector3(x, 0, z).rotated(Vector3.UP, turn_y) + org
+	return super.gy(q.x, q.z) - org.y
+
+
 ## What nobody makes out from a hundred metres is grown as ever, so that chance falls the same way after it, and left out:
 ## `_mark` before it, `_cut` after.
 func _mark() -> Vector3i:
@@ -223,7 +231,8 @@ func clay(o: Vector3, prof: PackedVector2Array, flutes: int, cut: float, lean: V
 ## The land's own shade where the place lies (role `land`, told by whoever grows it), else its grass.
 func _land_c(x: float, z: float, h: float, k := 1.0) -> Color:
 	if state.has("tint"):
-		return ((state["tint"] as Callable).call(x, z) as Color) * k
+		var q := Vector3(x, 0, z).rotated(Vector3.UP, turn_y) + org
+		return ((state["tint"] as Callable).call(q.x, q.z) as Color) * k
 	return col("land" if has("land") else "grass", h, k)
 
 

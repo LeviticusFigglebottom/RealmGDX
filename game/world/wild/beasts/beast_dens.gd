@@ -62,12 +62,14 @@ func _wolf_den() -> void:
 ## An old oak the wind threw: its root plate stands on edge like a wall, and under it, where the roots tore the bank open, is the den.
 func _den_root(s: float) -> void:
 	var hw := rr(3.9, 5.4)
+	var ox := rr(-1.5, 1.5)                              # it lies more to one hand, and has a tail of earth there
+	var tail := rr(-0.3, 0.45)
 	var high := rr(1.6, 2.5)
 	var cz := -4.6
 	var gap := 0.62                                     # half the width of the way in
 	var end_z := cz + 1.1
 	var h := func(x: float, z: float) -> float:
-		var q := Vector2(x / hw, (z - cz) / (3.3 if z < cz else 2.9))
+		var q := Vector2((x - ox) / (hw * (1.0 + tail * signf(x - ox) * signf(ox + 0.01))), (z - cz) / (3.3 if z < cz else 2.9))
 		var d := q.length()
 		if d >= 1.0:
 			return 0.0
@@ -76,7 +78,7 @@ func _den_root(s: float) -> void:
 			var k := smoothstep(gap, gap + 0.55, absf(x))
 			y *= k
 		return y
-	bank(-hw - 0.4, cz - 3.7, hw + 0.4, cz + 3.4, 0.42 if lod == NEAR else 0.9, h, _top(), "soil", 0.80)
+	bank(maxf(-7.9, ox - hw * 1.5 - 0.4), cz - 3.7, minf(7.9, ox + hw * 1.5 + 0.4), cz + 3.4, 0.42 if lod == NEAR else 0.9, h, _top(), "soil", 0.80)
 	# before the hill's own front, which would hide it; earth and turf lie over it
 	var front := end_z + 0.90
 	mouth(on(0, front, 0.0), 0.0, 1.40, 1.02, "soil", 0.16, 0.34)
@@ -224,6 +226,7 @@ func _den_rocks(s: float) -> void:
 	var q := Vector2(s * 4.6, -1.3)
 	_block(on(q.x, q.y, 0.42), Vector3(1.9, 0.95, 1.5), 0.3 * s, "stone", 0.0)
 	_solid(on(q.x, q.y, 0.42), Vector3(1.8, 0.9, 1.4), 0.3 * s)
+	deck(on(q.x, q.y, 0.87), Vector2(1.8, 1.4), 0.3 * s)
 	var seats := snag(on(-s * rr(2.6, 3.8), rr(-10.6, -9.4)), rr(8.0, 10.5), Vector3(s * rr(0.2, 1.0), 0, 0.6), 0.36, 8)
 	for i in 7:
 		_fern(on(rr(-6.0, 6.0), rr(-3.4, -2.2)), rr(0.5, 0.9))
@@ -358,7 +361,7 @@ func _lair_thicket(s: float) -> void:
 		for k in 3:
 			var x := 1.5 + rr(-0.12, 0.16)
 			curve(on(-x, z + rr(-0.2, 0.2), -0.1), on(x, z + rr(-0.2, 0.2), -0.1), Vector3(rr(-0.2, 0.2), rr(2.0, 2.4), 0), 0.07, 0.05, "thorn", 5, 9, 0.15)
-	crown(on(0, front - 0.7, 2.45), Vector3(2.0, 0.55, 1.2), "briar", 6.0, 0.26, 0.15, 0.6, 0.3)
+	crown(on(0, front - 0.7, 2.45), Vector3(2.0, 0.55, 1.2), "briar", 3.0, 0.40, 0.15, 0.6, 0.3)
 	mouth(on(0, front - 0.9), 0.0, 2.7, 2.0, "thorn", 0.14, 0.5)
 	_solid(on(0, front - 1.1, 1.1), Vector3(3.0, 2.2, 0.6))
 	for e: float in [-1.0, 1.0]:                          # two more, that the young ones use
@@ -564,22 +567,28 @@ func _bone_pit() -> void:
 
 
 func _pit_gully(s: float) -> void:
-	var high := rr(1.9, 3.1)
+	var high := rr(1.7, 3.3)
+	var wide := rr(0.86, 1.20)
+	var far := rr(4.3, 5.4)
+	var aim := rr(-0.40, 0.40)                          # which way it opens, a little to one hand
+	var worn := posmod(sd / 5, 3)                       # 0: both arms whole; else one of them has long been trodden down
 	var h := func(x: float, z: float) -> float:            # a horseshoe of banks open to +z
-		var q := Vector2(x / 1.16, z + 4.6)
-		var a := atan2(q.x, q.y)
+		var q := Vector2(x / wide, z + 5.0)
+		var a := wrapf(atan2(q.x, q.y) - aim, -PI, PI)
 		var d := q.length()
 		var open := smoothstep(0.42, 0.95, absf(a) + 0.10 * sin(x * 2.0))
-		var y := high * open * pow(maxf(0.0, 1.0 - pow((d - 5.0) / 2.15, 2.0)), 0.75) * (0.86 + 0.18 * sin(a * 3.0 + float(posmod(sd, 7))))
+		if worn > 0 and a * s < 0.0:
+			open *= smoothstep(0.9, 1.9, absf(a)) if worn == 1 else smoothstep(1.7, 2.6, absf(a))
+		var y := high * open * pow(maxf(0.0, 1.0 - pow((d - far) / 2.1, 2.0)), 0.75) * (0.86 + 0.18 * sin(a * 3.0 + float(posmod(sd, 7))))
 		return y if y > 0.04 else 0.0
-	bank(-9.0, -12.4, 9.0, 3.4, 0.5 if lod == NEAR else 1.0, h, _top(), "soil", 0.84)
+	bank(-8.4, -12.6, 8.4, 3.4, 0.5 if lod == NEAR else 1.0, h, _top(), "soil", 0.84)
 	_heap(Vector2(rr(-0.4, 0.4), -5.6), Vector2(1.0, 1.0), rr(0.85, 1.25))
 	# the dead tree that hangs over, and who sits in it
-	var tx := -5.2 * s
+	var tx := s * wide * far * 0.92
 	var tz := -6.0
 	var ty := float(h.call(tx, tz))
 	var foot := on(tx, tz, ty - 0.3)
-	var tr := curve(foot, foot + Vector3(1.9 * s, rr(4.0, 6.0), 0.9), Vector3(-0.5 * s, 0.2, 0), 0.34, 0.09, "dead", 8, 7, 0.2)
+	var tr := curve(foot, foot + Vector3(-1.9 * s, rr(4.0, 6.0), 0.9), Vector3(-0.5 * s, 0.2, 0), 0.34, 0.09, "dead", 8, 7, 0.2)
 	_solid(foot + Vector3(0.1 * s, 1.0, 0.1), Vector3(0.6, 2.0, 0.6))
 	for i in 6:
 		var q := along(tr, 0.42 + 0.10 * float(i))
@@ -625,8 +634,9 @@ func _pit_tree(s: float) -> void:
 		else:
 			bone(q + Vector3(0, -0.05, 0), q + Vector3(rr(-0.2, 0.2), -rr(0.5, 0.9), rr(-0.2, 0.2)), 0.04, "freshbone", 5)
 	_heap(Vector2(o.x, -5.7), Vector2(1.25, 1.15), rr(1.0, 1.5))
-	for i in 5:                                            # stones about it that were a ring once
-		var a := PI * 0.5 + 0.7 + (TAU - 1.4) * float(i) / 4.0 + rr(-0.1, 0.1)
+	var ring := 3 + posmod(sd / 5, 6)
+	for i in ring:                                         # stones about it that were a ring once
+		var a := PI * 0.5 + 0.7 + (TAU - 1.4) * float(i) / float(ring - 1) + rr(-0.1, 0.1)
 		var q := on(cos(a) * rr(4.6, 5.6), -5.2 + sin(a) * rr(4.4, 5.2), 0.5)
 		var tall := rr(0.8, 2.3)
 		_block(q, Vector3(rr(0.7, 1.1), tall, rr(0.45, 0.7)), r() * TAU, "stone", 0.35, rr(-0.22, 0.22))
@@ -642,14 +652,18 @@ func _pit_dugout(s: float) -> void:
 	var high := rr(1.5, 2.3)
 	var gap := rr(2.7, 3.2)
 	var ph := float(posmod(sd, 7))
+	var arm := [rr(-6.4, -0.2), rr(-3.2, 0.2)]             # how far each wall still comes out: shells took the rest
+	if s > 0.0:
+		arm.reverse()
+	var deep := rr(0.7, 1.0)
 	var h := func(x: float, z: float) -> float:
 		var u := absf(x) - gap
-		if u < 0.0 or z > 0.2 - 0.25 * absf(x):
-			if z > -9.0:
-				return 0.0
-		var side_y := smoothstep(0.0, 0.5, u) * (1.0 - smoothstep(1.7, 4.4, u)) if z > -9.2 else 0.0
+		if u < 0.0 and z > -9.0:
+			return 0.0
+		var side_y := smoothstep(0.0, 0.5, u) * (1.0 - smoothstep(1.7 * deep, 4.4 * deep, u)) if z > -9.2 else 0.0
 		var back := smoothstep(-8.6, -9.1, z) * (1.0 - smoothstep(-10.2, -11.8, z)) * (1.0 - smoothstep(4.6, 7.2, absf(x)))
-		var ends := 1.0 - smoothstep(-1.6, 0.2, z)
+		var to := float(arm[0 if x < 0.0 else 1])
+		var ends := 1.0 - smoothstep(to - 1.4, to, z)
 		var y := high * maxf(side_y * ends, back) * (0.88 + 0.16 * sin(x * 1.1 + z * 0.9 + ph))
 		return y if y > 0.05 else 0.0
 	bank(-7.6, -11.9, 7.6, 0.3, 0.5 if lod == NEAR else 1.0, h, _top(), "soil", 0.80)
@@ -657,6 +671,8 @@ func _pit_dugout(s: float) -> void:
 		for i in 5:
 			var z := -8.6 + 1.7 * float(i) + rr(-0.15, 0.15)
 			var tall := high * rr(0.7, 1.15)
+			if z > float(arm[0 if e < 0.0 else 1]) - 0.4:
+				break
 			limb(PackedVector3Array([on(e * (gap - 0.02), z, -0.2), on(e * (gap + rr(0.0, 0.12)), z, tall)]), PackedFloat32Array([0.10, 0.08]), "tar" if posmod(i, 2) == 0 else "wood", 6, 0.12)
 			for k in 3:
 				if i < 4 and posmod(i * 3 + k + sd, 5) != 0:

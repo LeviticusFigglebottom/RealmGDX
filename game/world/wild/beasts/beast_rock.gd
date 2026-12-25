@@ -124,6 +124,15 @@ func rock_beds(high: float, role := "stone") -> Array:
 	return out
 
 
+## The level top of a block or a stone, to stand on.
+func deck(ce: Vector3, size: Vector2, yaw: float) -> void:
+	var p: Array[Vector3] = []
+	for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		p.append(ce + Vector3(q.x * size.x * 0.5, 0, q.y * size.y * 0.5).rotated(Vector3.UP, yaw))
+	_wall3(p[0], p[1], p[2])
+	_wall3(p[0], p[2], p[3])
+
+
 ## Blocks that came down from it, about its foot from `a` to `b`.
 func fallen(a: Vector2, b: Vector2, count: int, big: float, roles: Array, off := Callable()) -> void:
 	for i in count:
@@ -220,5 +229,5 @@ func briar(o: Vector3, rad: Vector3) -> void:
 		for k in 3:
 			var q := along(cane, rr(0.25, 0.8))
 			curve(q, q + Vector3(rr(-0.2, 0.2), rr(0.0, 0.25), rr(-0.2, 0.2)), Vector3.ZERO, 0.02, 0.003, "thorn", 3, 1)
-	crown(o + Vector3(0, rad.y * 0.52, 0), rad * Vector3(1.0, 0.62, 1.0), "briar", 5.5, 0.26, 0.1, 0.6, 0.35)
+	crown(o + Vector3(0, rad.y * 0.52, 0), rad * Vector3(1.0, 0.62, 1.0), "briar", 2.2, 0.42, 0.1, 0.6, 0.35)
 	_solid(o + Vector3(0, rad.y * 0.45, 0), Vector3(rad.x * 1.3, rad.y * 0.95, rad.z * 1.3))

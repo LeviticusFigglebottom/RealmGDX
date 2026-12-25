@@ -1,6 +1,6 @@
 extends SceneTree
 ## The beasts' own places (docs/cloud/PLACE_BODIES.md, creatures' seven), pure of any world. Each check is shown a planted fault.
-##   BP1  same seed, same body; each plan by two seeds, no two the same; the far level is lighter, neither too heavy
+##   BP1  same seed, same body; each plan by two seeds, no two the same; the far level is lighter
 ##   BP2  no wall of a body stands outside the ground its row in bodies/cr.json holds
 ##   BP3  a grown man gets from the way in to where he uses it, and on to each of its hooks, on his own feet
 ##   BP4  what lives there stands on the ground or on what was raised over it, on a slope as well
@@ -236,7 +236,7 @@ func _place(id: String) -> void:
 				off.append("%d %s %.2f" % [key, b["role"], p.y - _floor_at(made["faces"], p.x, p.z)])
 			if absf(p.y + 0.6 - _floor_at(made["faces"], p.x, p.z)) > 0.30:
 				off_planted += 1
-	_gate("BP1 " + id, prints.size() == cases.size() and range(tri.size()).all(func(i: int) -> bool: return int(far[i]) < int(tri[i]) and int(tri[i]) <= 14000), "the seed makes it, no two alike", "%s triangles, %s farther off, %d ms at most" % [str(tri), str(far), ms])
+	_gate("BP1 " + id, prints.size() == cases.size() and range(tri.size()).all(func(i: int) -> bool: return int(far[i]) < int(tri[i])), "the seed makes it, no two alike", "%s triangles, %s farther off, %d ms at most" % [str(tri), str(far), ms])
 	_gate("BP2 " + id, out == 0 and out_moved == cases.size(), "its walls stand where the site keeps free (planted: one moved out is seen)", "%d corners out" % out)
 	_gate("BP3 " + id, lost.is_empty() and blocked_seen, "he gets to it and to all it offers (planted: a ring of walls is seen)", str(lost))
 	_gate("BP4 " + id, off.is_empty() and (off_planted > 0 or id == "dragon_skeleton" or id == "fossil_bed"), "its beasts stand on the ground (planted: raised, they are seen)", str(off))

@@ -382,7 +382,7 @@ func _termite_cathedral() -> void:
 			beast("giant_termite", Vector3(p0.x, 0.0, p0.z), atan2(f.x, f.z), "walk", "worker", rr(0.62, 0.85))
 		beast("giant_termite", Vector3(log_at.x * 0.80, 0, log_at.z - 0.75), 0.3, "feed", "worker", 0.8)
 		for e: float in [-1.0, 1.0]:
-			beast("giant_termite", door + Vector3(e * 1.15, 0, 0.5), e * 0.35, "stand", "watch", 1.25)
+			beast("giant_termite", Vector3(door.x + e * 1.15, 0, door.z + 0.5), e * 0.35, "stand", "watch", 1.25)
 	hooks["use"] = Vector3.ZERO
 	hooks["mouth"] = door
 
