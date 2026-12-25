@@ -360,7 +360,7 @@
         }
       ],
       "clock": {
-        "days": 1,
+        "days": 2,
         "next": "end:board",
         "text": "{counter} asked three times, the third time rather slowly. Then it was knocked in."
       }
@@ -472,7 +472,7 @@
         }
       ],
       "clock": {
-        "days": 1,
+        "days": 2,
         "next": "end:ruled",
         "text": "The count was held. Somebody asked what {lost} went out for, and nobody answered, and it was got through."
       }

@@ -296,6 +296,7 @@
     "1": "You're from {home}, where they count? We've started. We were two over. Nobody will say who."
    },
    "mark": {
+    "prop": "timber_stack",
     "prompt": "Look at the woodpile",
     "title": "Sixty-Two",
     "look": "One log each, with a number marked in ochre on the end. Sixty-one and sixty-two have been laid side by side, and somebody has moved them to the front, where the old ones can reach."
@@ -326,6 +327,7 @@
     "1": "{home}? We heard there was a stranger stood out in the cold there, so that an old body could sit. We've room by ours, if you're passing."
    },
    "mark": {
+    "prop": "timber_stack",
     "prompt": "Look at the woodpile",
     "title": "One Over",
     "look": "Halves, nearly all of it, and not one of them broken straight. On the rock above it there's a notch cut for everybody who sleeps in {home}, and one more, off to the side, with nothing under it. Nobody sweeps that bit. It's for whoever comes."
@@ -359,6 +361,7 @@
     "1": "{home} burns more wood than we do. They look warmer, I'll say that. I don't say wiser."
    },
    "mark": {
+    "prop": "old_spears",
     "prompt": "Look at the hand axes",
     "title": "By the Face",
     "look": "Nine hand axes and a rope, leaning on the drying racks, where the woodpile used to come up to the roof-poles. The rope has a loop in it for each hand. One of the loops is very small, and has been padded with a bit of hareskin."
@@ -389,6 +392,7 @@
     "1": "There was a dog lost at {home}, with a white ear. We've been listening for it. One feels sorry for it, out there."
    },
    "mark": {
+    "prop": "basket",
     "prompt": "Look at the bowl",
     "title": "A Brown One, with a White Ear",
     "look": "A bark bowl of water, and beside it a root with one bite out of it, set out behind the drying racks by a child, for the dog. The water has been changed this morning. The bite, from the size of it, is the child's."
@@ -419,6 +423,7 @@
     "1": "{home} got somebody back out of the wood alive, and then nobody would say what for. That's how it was told to me."
    },
    "mark": {
+    "prop": "stone_stack",
     "prompt": "Look at the stool",
     "title": "Sixty-One",
     "look": "The stool from the end of the row. It was in people's way by the fire, with nobody on it, so it has been put here, behind the woodpile. Somebody has brushed the snow off it, though there hasn't been any snow."
@@ -449,6 +454,7 @@
     "1": "{home} burned nine nights' wood to get one of theirs back. We've sent two sleds over. They'll not pay for it. That's understood."
    },
    "mark": {
+    "prop": "rubble",
     "prompt": "Look at the place where the wood was",
     "title": "Nine Nights in One",
     "look": "A square of bare ground with bark on it, and a broom leaning there, since somebody has swept up the bark twice to see if it would make a fire. In the middle, all alone, lies one good oak log with teeth marks at one end. Nobody will put it on."
@@ -482,6 +488,7 @@
     "1": "You'd be from {home}. No, sit down. You needn't say anything. Which of them was it?"
    },
    "mark": {
+    "prop": "timber_stack",
     "prompt": "Look at the wood shavings",
     "title": "The Third Time",
     "look": "The two stones where the board was scraped, and the shavings, still in one long curl. There's a second board under it, scraped on both sides, with no name on it. Somebody has turned it to the rock."
@@ -512,6 +519,7 @@
     "1": "They're saying their numbers very loudly now, in {home}. You can hear it from the trail."
    },
    "mark": {
+    "prop": "timber_stack",
     "prompt": "Look at the wood shavings",
     "title": "It Came Out Right",
     "look": "The two stones where the board was scraped. On the rock beside it there are three hands, in charcoal, a large one, an old one and one with a finger missing, and all three are touching at the thumb. People stop in front of it, and then go and tell somebody something"

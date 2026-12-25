@@ -204,7 +204,13 @@ and only where the world is such (`requires: ["guild_town"]`: the realm is a fre
 
 Two more of the kind (cloud PR, 25 December): `lines/petition.json`, "In Answer to Yours" (`requires: ["vast_realm"]`: one realm holds half the
 towns or more; The Old Empire), and `lines/beams.json`, "Twelve Beams" (`requires: ["young_town"]`: nobody rules, or a colony; Frontier Colonies). Both go once out into the
-open country (the quarry, the deepwood trail), end on the third or fourth day, and end without him if he does nothing. New in the form:
+open country (the quarry, the deepwood trail), end on the third or fourth day, and end without him if he does nothing.
+And two more of the same day: `lines/count.json`, "One Short" (`requires: ["hungry_land"]`: the roads are walked by night, `TownWorld.is_hungry`; Dark Age): somebody is
+missing at the dusk count, and it is about whose log is on the fire. `lines/drum.json`, "Nine to a File" (`requires: ["feuding_land"]`: many small lords; Shattered
+Provinces): the town's own file is one short, the drum beats on the second morning, both hands are up at the bridge and somebody throws a stone. It has nothing to do with
+enlisting (lane U): no roll, no host, no state of the war is read or moved. A hungry land goes before every other rule, as in the square, so a town has one such story, never two.
+
+New in the form (all four):
 
 - `lead.beside: true`: the line hangs on the board beside whatever lead a person has for him. It takes nobody's turn, holds no lead back, has no
   mark on the map and calls to nobody until he takes the notice down (`StoryEngine.beside`). So "Your own past" is still the first to ask for him.
