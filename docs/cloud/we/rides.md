@@ -15,12 +15,12 @@ push of eight metres where he stuck, and setting him back on the road are the ha
 | 7 | spring, rain | charcoal burners, hunting lodge | told, went in; it holds; a charcoal burner says the same | 100, 26 | river in flood, the next bridge, two days; mud twice, with its hour |
 | 8 | summer, rain | hollow giant tree | told, went in; it holds | 100, 18 | mud, firm by afternoon |
 | 9 | summer, rain | none | rode through | 100, 4 | - |
-| 10 | autumn, rain | peat cuttings | not told: he did not face it, or it did not show | 100, 20 | - |
+| 10 | autumn, rain | peat cuttings | not told; why was not looked into | 100, 20 | - |
 
 No health lost on any. Four roofs told, four gone into, one waited out: it had cleared, as promised. No storm and no blizzard fell on these ten mornings: those are the journey test's.
 
 **What the first try showed, and what is mended:** he "sheltered" under a tree. A tree of the country whose name another block has loses it, and passed for a roof; it goes by its own mark now
 (`SoundFacts._is_crown`, a row in `test_we_shelter`), for snow, mud and lightning too.
 
-**What the rides say about the country:** on five of these ten roads no roof lies within 160 m, so the wet is ridden through. That is the country's thinness and no rule of the weather.
+**What the rides say about the country:** on four of these ten rides no roof lies within 160 m, so the wet is ridden through. That is the country's thinness and no rule of the weather.
 The roads are 280 to 700 m long; the ten use only six of them.
