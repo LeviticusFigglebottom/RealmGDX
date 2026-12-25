@@ -212,3 +212,12 @@ Your table is just what I needed. Decisions:
 2. SLEET gets its name, on the sky's page and in people's mouths, and is said before he is cold ("Sleet on the way. Get under a roof."). THAW and SLUSH: a wet sound and one line, no new number.
 3. THE DAY'S LENGTH by the season (W asked, and I say yes): midsummer light from about 04:45 to 21:15, midwinter from about 08:00 to 16:15, even between, dusk and dawn longer in summer. The sun's arc goes with it. People keep their clocks of work, so lamps are lit at work in winter: that is wanted. List every reader of a fixed 06:00, 18:00 or 20:00 (lamps, crowds, wolves, inns, guards, shops, beasts, tests) before you change one; share that list with N, who cures the people's half. Old journeys may have it too: it moves no ground.
 For batch 12, own branch, 1 and 2 first for 11 if small.
+
+### FINISH AND PAUSE: the owner's word; handoff by 21:10 UTC
+The owner's word, 25 December about 15:25 ET: finish and pause. Everything that is READY goes into one playable build; then the project is handed to a new session on ANOTHER ACCOUNT. So, from now:
+1. Begin nothing new. End what can be proved within about 40 minutes; leave the rest where it stands.
+2. Push everything you have, also unfinished work, on your own claude/ branches. Unfinished commits say WIP in their first line. Nothing may live only in your container.
+3. Write a HANDOFF at the top of your STATUS page by 20:25 UTC (15:25 ET) + 45 minutes = 21:10 UTC: (a) your newest branch and full sha for each piece of work, on what base, READY or WIP; (b) what is proved, by which suite, on which sha; what is red and why; what was never run or seen; (c) the next steps in order, and decisions of the lead that hold; (d) traps of your lane; (e) what other lanes wait for from you.
+4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
+5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
+Thank you: this was good work.
