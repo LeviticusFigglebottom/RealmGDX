@@ -13,6 +13,8 @@
 **test_defeat_frame DF3 (no frame over 100 ms): a timing; the number, no verdict.** Alone on the box, best of three: 120 ms with the country, 108 ms with REALM_REGION=0 (d7bfed25, 4 cores). Over the limit on this machine either way; the country adds about 12 ms. DF3 stood at 104 ms on the feeder before the switch as well. With the country its other 18 rows are green, twice. In the one run with REALM_REGION=0 DF1b was red too (the notices of player 0, `PLYR/0/notice_feed`, differ between the two journeys); not repeated, the old valley alone shows it.
 **test_site_puzzles_by_hand: 65 of 65 with the country on** (45 minutes in one go; it was let run past the clock of 1500 s).
 
+**test_inn_purse: green, all rows, the old IP09 too** (alone; it was killed for memory twice beside others).
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_ws8_valley_dungeon_combat | - | PASS | 115 | 3.6 | 0 | 1414 | d7bfed25 |
