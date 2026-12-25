@@ -397,7 +397,7 @@ static func _words_of_nearest(lv: Node, key: String) -> String:
 	return ""
 
 
-## Where the free goal line leads (ValleyStories._wayfind: the compass): the edge of the village it names; once he is in it, the
+## Where the free goal line leads (ValleyStories._wayfind: the compass): into the village it names; once he is in it, the
 ## workhouse the matter stands before. INF when it is none of these lines.
 static func free_point(lv: Node, goal: String) -> Vector3:
 	var words := free_goal(lv)
@@ -406,7 +406,7 @@ static func free_point(lv: Node, goal: String) -> Vector3:
 		if not words.contains(nm) or not goal.contains(nm):
 			continue
 		if String(t.rec["hamlet_id"]) != of(lv)._in:
-			return _ground(lv, t.rec["arrival"])
+			return _ground(lv, t.rec["pos"])          # its middle: the edge lies outside of what counts as being there
 		var run := book(lv).run_of(_slot(lv), of(lv)._in)
 		return _ground(lv, _workhouse(t.rec, run)["at"]) if HamletBook.open(run) else Vector3.INF
 	return Vector3.INF
