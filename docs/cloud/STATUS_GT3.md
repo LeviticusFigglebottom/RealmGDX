@@ -770,3 +770,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 18:51 UTC: GT3 takes of 1225_183309_look (28987d00): test_country_kept. Results in RES_1225_183309_look_gt3.md.
 - 2026-12-25 18:51 UTC: GT3 takes of 1225_184316_creatures-lands (eea25941): test_biome_fauna test_creatures test_creature_voices test_settlement_animals test_yard_animals. Results in RES_1225_184316_creatures-lands_gt3.md.
 - 2026-12-25 19:05 UTC: heartbeat (running: nothing; 0 waiting)
+- 2026-12-25 19:11 UTC: GT3 takes of 1225_190551_creatures-quarters3 (0fe3ae44): test_quarter_beasts test_creature_voices test_yard_animals test_creatures. Results in RES_1225_190551_creatures-quarters3_gt3.md.
