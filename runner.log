@@ -313,3 +313,11 @@
 01:27:12 1225_011609_switch-bake_gt3 {'name': 'A3_shipped_cache_check.f3bd0f7e.REALM_REGION_0', 'verdict': 'PASS', 'rc': 0, 'sec': 186, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 3, 'end': '01:27'}
 01:27:24 1224_235524_joinec5_gt3 {'name': 'data_tools', 'verdict': 'red', 'rc': 1, 'sec': 1894, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:27'}
 01:27:37 1225_011609_switch-bake_gt3 {'name': 'A2_shipped_cache_check.4d04747b0', 'verdict': 'red', 'rc': 1, 'sec': 185, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 3, 'end': '01:27'}
+01:30:24 1224_233500_switch-mixed-2_gt3 {'name': 'test_wayside_journey', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 1015, 'peak': 4.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:30'}
+01:31:39 1225_011609_switch-bake_gt3 {'name': 'C_shipped_cache_check.85cb80fd4', 'verdict': 'red', 'rc': 1, 'sec': 223, 'peak': 3.7, 'se': 0, 'leak': False, 'beside': 3, 'end': '01:31'}
+01:33:09 1225_011609_switch-bake_gt3 {'name': 'B_biome_flora_digest.f3bd0f7e', 'verdict': 'PASS', 'rc': 0, 'sec': 289, 'peak': 3.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:33'}
+01:35:06 1225_012531_switch-mesh_gt3 {'name': 'mesh_1_2_3.f3bd0f7e', 'verdict': 'red', 'rc': -15, 'sec': 378, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 3, 'end': '01:35'}
+01:37:28 1225_011609_switch-bake_gt3 {'name': 'D_biome_flora_digest.85cb80fd4', 'verdict': 'PASS', 'rc': 0, 'sec': 349, 'peak': 3.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:37'}
+01:39:18 1224_000708_worldgen_gt3 {'name': 'test_biome_flora.800d2654b_6f49b6927_980789b18_ec723966e', 'verdict': 'red', 'rc': -15, 'sec': 369, 'peak': 3.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:39'}
+01:42:11 1224_233500_switch-mixed-2_gt3 {'name': 'test_story_play_crown', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 283, 'peak': 5.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:42'}
+01:42:11 1224_233500_switch-mixed-2_gt3 {'name': 'test_story_play_war', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 172, 'peak': 4.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '01:42'}
