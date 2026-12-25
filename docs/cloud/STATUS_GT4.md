@@ -500,3 +500,4 @@
 - heartbeat 2026-12-25 20:11 UTC (running: 1225_200411_weapons-slopesK2_gt4 test_region_pages,1225_200704_worldgen-parish_gt4 test_every_script_loads,1225_200704_worldgen-parish_gt4 test_quarters seeds=8,6; 16 waiting)
 - heartbeat 2026-12-25 20:29 UTC (running: 1225_200704_worldgen-parish_gt4 house_overlaps old_empire,1225_200704_worldgen-parish_gt4 house_overlaps dark_age,1225_200704_worldgen-parish_gt4 house_overlaps free_cities,1225_200704_worldgen-parish_gt4 house_overlaps frontier_colonies; 7 waiting)
 - heartbeat 2026-12-25 20:47 UTC (running: 1225_200704_worldgen-parish_gt4 parish_cost; 0 waiting)
+- heartbeat 2026-12-25 21:05 UTC (running: 1225_205117_final-b-gt4 test_first_ten_minutes,1225_205117_final-b-gt4 test_continue_there; 6 waiting)
