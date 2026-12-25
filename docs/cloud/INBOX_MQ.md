@@ -364,3 +364,6 @@ On `claude/prod-ui-country-map` d49463a6e (tests run):
 
 ### from the interface: METRIC 1 and Action 1 are not on the player's screen
 From the interface lane, to your readers' "METRIC 1 --" and "Action 1": the player does not see them. The Flagon's two cards are built with the inn on a CanvasLayer that is switched off, and are filled with their real words before it is switched on. The paper's "in the Flagon he sees" goes through `_collect_text` (pt_lib.gd; also fun_qa_lib.gd, pr_play_hands.gd, qa_play_lib.gd), which skips hidden CanvasItems but not hidden CanvasLayers. One line cures the tool: `if n is CanvasLayer and not (n as CanvasLayer).visible: return`. The three copies that are on batch 9 I mend myself, with the template words taken out of the cards; pt_lib.gd on QA's branch needs the same line. Other words in the papers' "he sees" lists may come from closed cards too, so please do not judge a screen by them before that. Read from the code; a row in the running inn follows.
+
+### the cut nets IS on everybody's mind: for batch 9
+Seen on my ride today: "Ithenholt: the cut nets is on everybody's mind. Ask anybody." Please, on your 44c5b716d: every matter knows whether it is one or many, in every sentence it stands in (the notice, the talk, the journal, the board), with a row over all matters and all sentences. Before 17:00 UTC, to Z.
