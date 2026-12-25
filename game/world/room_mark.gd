@@ -52,13 +52,17 @@ const LIBRARY := "../gdx/src"           # from the game's folder
 
 static var _found := {}
 static var _lock := Mutex.new()
+static var unread := PackedStringArray()      # what the last chain could not read
 
 
-## The mark of the sources as they lie here, or "" where they cannot be read (an exported game). `houses`: the houses'.
+## The mark of the sources as they lie here, or "" where they cannot be read: all of them in an exported game, one of them where
+## the chain comes to something nobody can follow (a fault, `may_ship`). `houses`: the houses'.
 static func of_sources(houses := false) -> String:
 	_lock.lock()
 	if not _found.has(houses):
 		_found[houses] = houses_of(read_file) if houses else mark_of(read_file)
+		if String(_found[houses]) == "" and from_source():
+			push_warning("RoomMark: no mark for the %s: %s. Nothing shipped is taken." % ["houses" if houses else "rooms", ", ".join(unread)])
 	var out := String(_found[houses])
 	_lock.unlock()
 	return out
@@ -66,20 +70,31 @@ static func of_sources(houses := false) -> String:
 
 ## True when a shipped room may be taken: this game's generator is the one MARK stands for, as far as can be read.
 static func current() -> bool:
-	var now := of_sources()
-	return now == "" or now == MARK
+	return may_ship(of_sources(), MARK, from_source())
 
 
 ## The same of a shipped house.
 static func houses_current() -> bool:
-	var now := of_sources(true)
-	return now == "" or now == HOUSES
+	return may_ship(of_sources(true), HOUSES, from_source())
 
 
-## What made the houses this game grows, for the key of the player's own copies: as the sources lie, or as written down.
+## `now`: the mark as the sources give it, `written`: as it was written down at the bake. Only a game without sources goes by the
+## written mark; where they lie and give none, the mark is broken and nothing shipped is taken. (An empty mark passed for a good
+## one until 25 December, and a stale room was taken without a word.)
+static func may_ship(now: String, written: String, sources: bool) -> bool:
+	return now == written if sources else true
+
+
+## Does this game run from its source folder? (An exported one carries project.binary.)
+static func from_source() -> bool:
+	return FileAccess.file_exists("res://project.godot")
+
+
+## What made the houses this game grows, for the key of the player's own copies: as the sources lie, or as written down. "" when the
+## sources lie here and give no mark: then no copy is kept, for nobody could tell when it is old.
 static func houses() -> String:
 	var now := of_sources(true)
-	return now if now != "" else HOUSES
+	return now if now != "" or from_source() else HOUSES
 
 
 static func read_file(p: String) -> String:
@@ -118,10 +133,12 @@ static func texts_of(read: Callable, first: Array[String], stops: Dictionary) ->
 		path_of[String(c["class"])] = String(c["path"])
 	var word := RegEx.create_from_string("\\b[A-Z]\\w+|\"res://[^\"]+\\.gd\"")
 	var texts := {}
+	unread = PackedStringArray()
 	for p: String in stops:
 		if not (stops[p] as Array).is_empty():
 			texts[p] = parts_of(String(read.call(p)), stops[p] as Array)
 			if texts[p] == "":
+				unread.append(p)
 				return {}
 	var left: Array[String] = first.duplicate()
 	while not left.is_empty():
@@ -133,6 +150,7 @@ static func texts_of(read: Callable, first: Array[String], stops: Dictionary) ->
 			if l.strip_edges() != "" and not l.strip_edges().begins_with("#"):
 				lines.append(l)
 		if lines.is_empty():
+			unread.append(p)
 			return {}
 		texts[p] = "\n".join(lines)
 		var words := {}

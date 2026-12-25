@@ -13,6 +13,7 @@ extends SceneTree
 ##   SC09  the shipped inn was made by the scripts that lie here (world/room_mark.gd): red after a change without a bake
 ##   SC10  the shipped houses were built by the scripts that lie here: each is named after its house and the houses' mark. A
 ##         loader whose builders changed refuses them and the player's own kept copy, grows the house once and keeps it
+##   SC12  a mark that cannot be read refuses what is shipped (it passed for a good one until 25 December); an exported game goes by the written one
 ##   SC11  the houses' mark moves with a builder, the parts of other scripts that reach a house, and the voxel library; not
 ##         with a comment, line endings or the rest of world/. No builder takes from a script the mark leaves out
 ##   SC08  a room of another generator is refused and built instead; planted: an older mark, and none
@@ -203,7 +204,12 @@ func _house_gate(files: Dictionary) -> void:
 		job._grow(0)
 		hits[step] = job.cache_hits
 		kept.append(path)
+	# a chain that gives no mark: nothing shipped is taken and no copy kept, unless the game carries no sources at all
+	RoomMarkT._found = {true: "", false: ""}
+	var none := [RoomMarkT.current(), RoomMarkT.houses_current(), JobT._sources_hash()]
 	RoomMarkT._found = real
+	_gate("SC12", none == [false, false, ""] and RoomMarkT.may_ship("", "a", false) and not RoomMarkT.may_ship("", "a", true) and not RoomMarkT.may_ship("b", "a", true) and RoomMarkT.may_ship("a", "a", true),
+		"an empty mark never counts as good", "room %s, houses %s, own copies' key '%s'" % none)
 	for p: String in kept:
 		DirAccess.remove_absolute(p)
 	_gate("SC10", hits["as it lies"] == (0 if houses.is_empty() else 1) and hits["a builder changed"] == 0 and hits["the same again"] == 1 and kept[0] != kept[1] and kept[1] == kept[2],

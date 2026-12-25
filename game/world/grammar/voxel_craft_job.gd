@@ -542,6 +542,8 @@ static func _sources_hash() -> String:
 		return ""
 	var files: Array[String] = []
 	var mark := _Mark.houses()
+	if mark == "":
+		return ""
 	if mark == "none":
 		# An export that was never baked has no mark: its compiled scripts (.gdc), whose bytes change exactly when the
 		# scripts do; without a key the export never used the cache and every load grew every building.
