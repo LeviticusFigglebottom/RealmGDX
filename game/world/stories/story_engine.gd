@@ -1076,6 +1076,7 @@ func marks_left() -> Array:
 		if a["you"] == "":
 			a["you"] = word("you")
 		a.merge(line(lid).get("args", {}), true)
+		a.merge(set_args(e), true)                         # which of the line's casts of words this world had
 		a.merge(e.get("names", {}), true)
 		var m := {"line": lid, "ending": String(e["ending"]), "at": String(mk["at"]), "off": mk["off"], "prop": String(mk["prop"])}
 		for k: String in ["prompt", "title", "look"]:
@@ -1418,7 +1419,7 @@ func _finish(s: int, run: Dictionary, en: String, d: int) -> void:
 	var nm := {}
 	for r: String in (run["cast"] as Dictionary).keys():
 		nm[r] = String(((run["cast"] as Dictionary)[r] as Dictionary).get("name", ""))
-	endings.push_front({"line": String(run["line"]), "ending": en, "day": d, "slot": s, "names": nm})
+	endings.push_front({"line": String(run["line"]), "ending": en, "day": d, "slot": s, "names": nm, "set": int(run.get("set", 0))})
 	if endings.size() > MAX_ENDINGS:
 		endings.resize(MAX_ENDINGS)
 	marks["%s.ending" % String(run["line"])] = en

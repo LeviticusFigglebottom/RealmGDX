@@ -11,7 +11,7 @@
       {"t": "the wagons that were lost on {fact.place} had my flour in.", "w": 3, "when": ["speaker.job == baker"]},
       {"t": "I prayed for the drivers on {fact.place}, and they came home. The wagons didn't, but I hadn't mentioned the wagons.", "w": 3, "when": ["speaker.role == role.priest"]},
       {"t": "I've two pages of claims for the wagons lost on {fact.place}. One of them's for a parrot.", "w": 3, "when": ["speaker.job == clerk"]},
-      {"t": "something bad happened at {fact.place}, and I'd sooner not say it twice.", "tags": ["nervous"]}
+      {"t": "they lost the wagons on {fact.place}. I knew one of the drivers, and I'd sooner not say it twice.", "tags": ["nervous"]}
     ],
     "rumour.intro": [
       {"t": "Rumours? Pull up a stool.", "tags": ["chatty", "gossip"]},

@@ -38,6 +38,7 @@ func _initialize() -> void:
 	_planted()
 	_late_wagons()
 	_dearth_over()
+	_ok("PN0", _checks >= 7, "every part ran to its end", _checks)      # a script error ends a part without a word
 	print("PLEAS BOARD: %d/%d passed in %d s" % [_checks - _failed, _checks, (Time.get_ticks_msec() - t0) / 1000])
 	quit(1 if _failed > 0 else 0)
 
@@ -93,6 +94,8 @@ func _no_end(s: ValleySession, bd: ValleyQuestBoard, n: Dictionary) -> String:
 		var g: Dictionary = bd.errand_book().row(qid.trim_prefix(ValleyErrands.ERRAND_PREFIX))["goal"]
 		var sold := String(g["good"]) == "grain" or (ValleyRoadTravel.cfg("stalls")["lines"] as Array).any(func(l: Array) -> bool: return g["good"] in l)
 		return "" if sold and int(s.surfaces.market.stock.get(StringName(String(g["good"])), 0)) >= int(g["count"]) else "no stall sells %s" % g["good"]
+	if String(n["source"]) == "story":                   # a matter of the town itself (cloud PR, lines/halls.json): taken here, met at its first place
+		return "" if String(StoryEngine.of(s).run_of(0, qid.trim_prefix(ValleyQuestBoard.STORY_PREFIX)).get("state", "")) == "active" else "the story was not taken up"
 	var q := ValleyPleas.quest(s, qid)
 	if String(q.get("situation_kind", "")) == "shortage":
 		if not q.has("subject_ids"):
@@ -166,7 +169,7 @@ func _first_evenings() -> void:
 			for f: String in _faults(s, bd, rows):
 				bad.append(tag + f)
 			for n: Dictionary in rows:
-				var k := "the town's work" if String(n["source"]) == "errand" else String(ValleyPleas.quest(s, String(n["quest_id"]))["situation_kind"])
+				var k := "the town's work" if String(n["source"]) == "errand" else ("a story" if String(n["source"]) == "story" else String(ValleyPleas.quest(s, String(n["quest_id"])).get("situation_kind", "?")))
 				kinds[k] = int(kinds.get(k, 0)) + 1
 			counts[rows.size()] = int(counts.get(rows.size(), 0)) + 1
 			if seed_v == 21 and preset == "old_empire":
