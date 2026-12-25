@@ -2,6 +2,8 @@
 - branch: claude/cloud-mq-next6; run on 093efc5f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
 
+**test_carters, 7 of 8: CA1 asks for the closed valley.** Its line 93 begins with `bd.roads_shut`, which is true only when no way leads to another town (`ValleyRoadTravel.roads_shut`: the country off), and wants the carters named in the notice's words. With the open country on by default the roads are open: everything else that the row prints is right (one notice, "A Hungry Season", for one town in want). Sending the grain by cart, the raiders, the save on the way, the arrival and the word of it (CA2 to CA8) are all green with the country. So for MQ to decide: the test sets the country off for CA1, or the row learns what the notice says when he can also ride there himself.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_carters | - | RED (exit 1) | 190 | 4.4 | 0 | 1414 | 093efc5f |
