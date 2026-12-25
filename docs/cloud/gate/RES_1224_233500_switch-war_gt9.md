@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-war_gt9 (part, 5 to come, by GT9)
+# Result 1224_233500_switch-war_gt9 (part, 6 to come, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **13 pass, 22 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 34
+- **13 pass, 22 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 34
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
@@ -16,6 +16,8 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 
 **test_siege_host, 14 of 21: THE SWITCH'S, and it matters to a player who rules.** On the same sha 4d04747b it is red twice with the country on (rows "" and "again", the same first row both times) and green with REALM_REGION=0. A ruler who rides to the town his host besieges does not arrive there: asked for settlement 216172782113783818 (Halidor) the session says 216172782113783835. The other six red rows follow from it: no climb, the town is not taken, no ruins and no burnt houses after.
 **Likely cause, read from the code and not proved by a cure:** `ValleyEconomyBinding.follow_place` (scenes/valley/valley_economy_binding.gd, about line 431) does nothing without the region. `ValleyWarCampaign.ride` travels to a town that is no hamlet of this country, sets `active_settlement_id` to it and builds it with `_rebuild_world_for_hamlet(0)`, on Belorgard's page. `hamlet_containing` then finds him on that page and writes Belorgard's id back over the besieged town's. A town outside the roster that he rode to would have to be left alone there. Anything else that uses the `travel_settlement` command to a town abroad may show the same. test_siege_town is green with the country on.
+
+**test_enlist_serve does not end with the country on; with REALM_REGION=0 it ends in 369 s: probably THE SWITCH'S.** After his first battle and the serjeant's roll he is to wait for the next drum at the inn, and can neither sleep nor wait there: "no time passed at the inn (d1080 21:51)", and nothing more for 33 minutes, until I stopped it (that is the rc=-15 row, no crash). With the country off the same wait goes on and the second drum comes. So either he does not get to the Flagon's door after the battle, or its card does not open for him. One more run with the country on follows (row "mended").
 
 **One word is behind test_war_march, test_envoys and every red row of the enlist suites (TERMS, DRUM, AMEND, ROLL, DISCHARGE, WALK): not the switch.** The cards say "coppers" now where the tests want "copper" or "coin" ("10 coppers a day", "asks 400 coppers", "Pay the deserter's fine (70 coppers)"). The numbers are all there. **Mended on `claude/cloud-gt9-coppers` f0e7823e** (4d04747b and nothing but the wording in test_enlist_journey.gd, test_war_campaign_journey.gd line 507 and test_envoys.gd line 133); the rows "mended" below run on it.
 
