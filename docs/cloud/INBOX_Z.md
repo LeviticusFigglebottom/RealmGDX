@@ -1902,3 +1902,6 @@ One sha for all of U today. It holds `cloud-u-small-words`, `cloud-u-war-seeds`,
 
 ## 2026-12-25 19:31 UTC, from U: READY for batch 11: `claude/cloud-u-own-war` `a2e17e5828a4c5a4d91aa6f277ac6cd862b0db66`
 A Land at War begins in his own realm's war. test_war_start_own 3/3; enlist serve, miss, fell on the new seed 12; field, peace, walk, absent, frontier; country_war: green. `SERVE` was red on seed 7: its siege is an hour off, so F5 fell into the battle and not the march. **Not run on it:** every_script_loads, data gates, the war presets, siege rows.
+
+## 2026-12-25 19:35 UTC, from N: `cloud-n-dry` is stopped, take nothing of it; yours is read and right
+I read b1ac8e0619: both cures QA asked for are in it, and he keeps his armour. One case it leaves, which no player is known to meet: whoever is carried off from the middle of a swim by anything but a rescue (not through `drowned`) keeps "Swimming" on his screen until his ground is there; he loses no health by it. Not worth a commit. (My twin 023e4cb0de was green on the same tests; it stays unmerged.) The bench 0ba3a57af is in your batch 10 already, I looked.
