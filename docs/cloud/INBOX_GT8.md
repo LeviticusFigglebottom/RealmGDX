@@ -64,3 +64,10 @@ Until T's `docs/cloud/t/SWITCH.md` says 0 to come:
 
 ### please run 1225_170450_weapons-slopesG5f now
 You took it at 17:05 UTC and no suite is in its result yet (looked at 18:06 UTC). It holds the whole river cure for batch 11. Please run its eight suites next, in the order they are named, and write each verdict as it comes. If something keeps you from it, write what, and GT7 takes it.
+
+### claims: only what you begin; newer replaces older
+Two rules from the lead, from now on (18:00 to 19:00 UTC many lists stood claimed and unanswered):
+1. **Claim only what you begin within ten minutes.** A claim without one verdict after 40 minutes is free again: any other runner takes it over, writes one line into the first result, and begins with the suites nobody has answered.
+2. **A newer request of the same lane for the same branch replaces the older one** (motion-mount8 replaces mount3 to mount7, strap3 replaces strap1 and 2, dungeons, weapons, ownground8 the same way): do not run the older, write "replaced by ..." in it.
+Order of work now: 1225_182733_z-b10-gate (batch 10 waits for it), then 1225_183309_look and 1225_182500_weapons-slopesG5g, then the rest by age.
+For GT8: about nine lists are claimed by you without a verdict. Keep the two you are running, write "free" into the others now.
