@@ -13,7 +13,9 @@ extends RefCounted
 ##
 ## The record (PLYR town_life.parts.bank, per slot):
 ##   accounts  sid -> {bal, day (interest paid to), rob_day (robberies settled to), guard_until (day, -1 none)}
-##   debts     sid -> {bid, principal, owed, due (day), late_weeks, deed (bool: gone to the law)}
+##   debts     sid -> {bid, principal, owed, due (day), late_weeks, deed (bool: gone to the law), told (the day he was reminded of
+##             it, -1), call ({} or the collector's own record, ValleyDebtCollector), fine (the fine it became, -1)}
+##   robbed    [day, coin] of the last robbery nobody has yet spoken of, or []
 ##   notes     [{id, from (sid), amount, day}]       letters of credit carried, cashed in another town only
 ##   ventures  [{sid, stake, due (day), pay}]         the return is drawn when bought, credited to the account at due
 ##   marks     int                                    marks carried (the changer's)
@@ -28,6 +30,10 @@ extends RefCounted
 const PART := "bank"
 const BP := 10000
 const MAX_WEEKS := 520
+const DAY := 1440
+const MORNING := 7.0
+const CLERKS := "clerk-"      # before the number of a letter that the clerk of the home market wrote
+const _ChronicleFmt := preload("res://core/chronicle_format.gd")
 
 
 # ------------------------------------------------------------------ the record (pure)
@@ -43,7 +49,8 @@ static func norm(rec: Dictionary) -> Dictionary:
 	for k: Variant in (rec.get("debts", {}) as Dictionary).keys():
 		var d: Dictionary = (rec["debts"] as Dictionary)[k]
 		debts[String(k)] = {"bid": String(d.get("bid", "")), "principal": int(d.get("principal", 0)), "owed": int(d.get("owed", 0)),
-			"due": int(d.get("due", 0)), "late_weeks": int(d.get("late_weeks", 0)), "deed": bool(d.get("deed", false))}
+			"due": int(d.get("due", 0)), "late_weeks": int(d.get("late_weeks", 0)), "deed": bool(d.get("deed", false)),
+			"told": int(d.get("told", -1)), "fine": int(d.get("fine", -1)), "call": _norm_call(d.get("call", {}))}
 	var notes: Array = []
 	for n_v: Variant in (rec.get("notes", []) as Array):
 		var n: Dictionary = n_v
@@ -64,7 +71,17 @@ static func norm(rec: Dictionary) -> Dictionary:
 	rec["weigh"] = wg
 	rec["serial"] = int(rec.get("serial", 0))
 	rec["tick_day"] = int(rec.get("tick_day", -1))
+	var rb: Variant = rec.get("robbed", [])
+	rec["robbed"] = [int((rb as Array)[0]), int((rb as Array)[1])] if rb is Array and (rb as Array).size() == 2 else []
 	return rec
+
+
+static func _norm_call(v: Variant) -> Dictionary:
+	if not (v is Dictionary) or (v as Dictionary).is_empty():
+		return {}
+	var c: Dictionary = v
+	return {"stage": String(c.get("stage", "due")), "from": int(c.get("from", 0)), "until": int(c.get("until", 0)), "paid": int(c.get("paid", 0)),
+		"asked": bool(c.get("asked", false)), "extra": int(c.get("extra", 0))}
 
 
 ## The account at `sid` (opened empty, settled from `today`, when there is none).
@@ -241,21 +258,21 @@ static func borrow(rec: Dictionary, cfg: Dictionary, sid: String, bid: String, a
 		return {"ok": false, "why": "credit_refused"}
 	var owed := amount + amount * int(cfg.get("credit_fee_bp", 1000)) / BP
 	var due := today + int(cfg.get("credit_days", 14))
-	(rec["debts"] as Dictionary)[sid] = {"bid": bid, "principal": amount, "owed": owed, "due": due, "late_weeks": 0, "deed": false}
+	(rec["debts"] as Dictionary)[sid] = {"bid": bid, "principal": amount, "owed": owed, "due": due, "late_weeks": 0, "deed": false, "told": -1, "fine": -1, "call": {}}
 	return {"ok": true, "n": amount, "owed": owed, "due": due, "why": ""}
 
 
 ## Brings the debt at `sid` up to `today`: each whole week late adds late_bp_week of the principal (up to
-## late_cap_bp of it in all) and sours the house (late_friend each); default_days late it goes to the law once.
-## {late_new (weeks), friend, defaulted (newly), owed}.
+## late_cap_bp of it in all) and sours the house (late_friend each). Once the collector is out for it, it stands still: what he
+## asks is what was said. {late_new (weeks), friend, owed}.
 static func settle_debt(rec: Dictionary, cfg: Dictionary, sid: String, today: int) -> Dictionary:
-	var out := {"late_new": 0, "friend": 0, "defaulted": false, "owed": 0}
+	var out := {"late_new": 0, "friend": 0, "owed": 0}
 	var debts: Dictionary = rec["debts"]
 	if not debts.has(sid):
 		return out
 	var d: Dictionary = debts[sid]
 	var late_days := today - int(d["due"])
-	if late_days > 0:
+	if late_days > 0 and not bool(d["deed"]) and (d["call"] as Dictionary).is_empty():
 		var weeks := (late_days + 6) / 7   # the first late day counts as a late week
 		var add := weeks - int(d["late_weeks"])
 		if add > 0:
@@ -266,11 +283,20 @@ static func settle_debt(rec: Dictionary, cfg: Dictionary, sid: String, today: in
 			d["late_weeks"] = weeks
 			out["late_new"] = add
 			out["friend"] = int(cfg.get("late_friend", -5)) * add
-		if late_days >= int(cfg.get("default_days", 28)) and not bool(d["deed"]):
-			d["deed"] = true
-			out["defaulted"] = true
 	out["owed"] = int(d["owed"])
 	return out
+
+
+## What the house does today about the debt at `sid`: "remind" (the day before it is due, or the first day after it that he can
+## be told: once, where and when), "send" (its collector sets out: call_after days late, and never before the day after he was
+## told), "" else. Nobody is called a debtor who was not told first, and the watch never comes before a person has.
+static func step(rec: Dictionary, cfg: Dictionary, sid: String, today: int) -> String:
+	var d: Dictionary = (rec["debts"] as Dictionary).get(sid, {})
+	if d.is_empty() or bool(d["deed"]) or not (d["call"] as Dictionary).is_empty():
+		return ""
+	if int(d["told"]) < 0:
+		return "remind" if today >= int(d["due"]) - 1 else ""
+	return "send" if today >= int(d["due"]) + int(cfg.get("call_after", 3)) and today > int(d["told"]) else ""
 
 
 ## Repays up to `amount` of the debt at `sid` (the caller holds `money`). {ok, n, left, why}.
@@ -296,6 +322,9 @@ static func grace(rec: Dictionary, cfg: Dictionary, sid: String) -> Dictionary:
 		return {"ok": false, "due": -1}
 	var d: Dictionary = debts[sid]
 	d["due"] = int(d["due"]) + int(cfg.get("grace_days", 7))
+	d["told"] = -1                       # he is told the new day in its time, and the collector goes home
+	if not bool(d["deed"]):
+		d["call"] = {}
 	return {"ok": true, "due": int(d["due"])}
 
 
@@ -461,11 +490,107 @@ static func _money_word() -> String:
 static func _w(cfg: Dictionary, key: String, v: Dictionary = {}) -> String:
 	var vv := v.duplicate()
 	vv["money"] = _money_word()
-	return TownModel.fill(String((cfg.get("words", {}) as Dictionary).get(key, "")), vv)
+	var own: Dictionary = cfg.get("words", {}) as Dictionary
+	if not own.has(key):                 # a hall that cashes letters has the bank's words for what is the same
+		own = (TownCatalog.kind(PART).get(PART, {}) as Dictionary).get("words", {})
+	return TownModel.fill(String(own.get(key, "")), vv)
+
+
+## A day as people say it: "day 24 of Ciderfall".
+static func day_name(d: int) -> String:
+	var said := _ChronicleFmt.format_calendar_tick(d * DAY).get_slice(",", 0)
+	return said.left(1).to_lower() + said.substr(1)
 
 
 func _day_w(cfg: Dictionary, d: int) -> String:
-	return _w(cfg, "day_fmt", {"d": d})
+	return _w(cfg, "day_fmt", {"d": day_name(d)})
+
+
+## The due day with the days left to it.
+func _due_w(cfg: Dictionary, lv: Node, d: int) -> String:
+	var left := d - int(TownLife.today(lv))
+	return _day_w(cfg, d) if left < 1 else _w(cfg, "due_tomorrow" if left == 1 else "due_in", {"day": _day_w(cfg, d), "n": left})
+
+
+static func _town_name(tl: Object, lv: Node, sid: String) -> String:
+	return String((tl.call(&"town_of", lv, sid) as Dictionary).get("name", ""))
+
+
+## In his journal: after a night or a wait many lines come at once, and a day he owes by must not be the one he missed.
+static func write_down(s: Object, slot: int, title: String, line: String) -> void:
+	var sf: Object = s.get(&"surfaces") if s != null else null
+	if sf != null and sf.has_method(&"submit"):
+		sf.call(&"submit", slot, &"add_journal", {"kind": &"road", "title": title, "body": line})
+		sf.call(&"flush")
+
+
+## The debts of `slot` its houses' collector is out for, or that stand on the name for him (ValleyDebtCollector.debts): the
+## records themselves, each with its `sid`.
+static func called(s: Object, slot: int) -> Array:
+	var log := TownLifeLog.of(s)
+	if log == null or log.part(slot, PART).is_empty():
+		return []
+	var debts: Dictionary = log.part(slot, PART).get("debts", {})
+	var out: Array = []
+	for sid: String in debts.keys():
+		var d: Dictionary = debts[sid]
+		if d.get("call") is Dictionary and not (d["call"] as Dictionary).is_empty():
+			d["sid"] = sid
+			out.append(d)
+	return out
+
+
+## Whether `slot` owes any house of the towns but the one at `but_sid`: the houses write to one another.
+static func owes(s: Object, slot: int, but_sid := "") -> bool:
+	var log := TownLifeLog.of(s)
+	return log != null and (log.part(slot, PART).get("debts", {}) as Dictionary).keys().any(func(k: Variant) -> bool: return String(k) != but_sid)
+
+
+## Whether he owes another house than this one: a town's, or the clerk's at the home market.
+static func owes_elsewhere(lv: Node, sid: String) -> bool:
+	var s := _session(lv)
+	return owes(s, _slot(lv), sid) or (s is ValleySession and ValleyDebtCollector.owes_clerk(s as ValleySession, _slot(lv)))
+
+
+## The debt is closed, whoever took the coin.
+static func strike(s: Object, slot: int, sid: String) -> void:
+	(TownLifeLog.of(s).part(slot, PART).get("debts", {}) as Dictionary).erase(sid)
+
+
+## Whether this house keeps accounts (a bank, not a changer or a hall that only cashes letters).
+static func keeps(biz: Dictionary) -> bool:
+	return "account" in (cfg_of(biz).get("services", []) as Array)
+
+
+## He was robbed of `taken` on the road (ValleyDefeat.pay): the next morning he hears where coin is safe.
+static func robbed(s: Object, slot: int, taken: int) -> void:
+	var log := TownLifeLog.of(s)
+	var ch: Object = s.get(&"chronicle") if s != null else null
+	if log != null and ch != null:
+		log.part(slot, PART)["robbed"] = [int(ch.call(&"get_tick")) / DAY, taken]
+
+
+## The morning after: the nearest house that keeps coin, by name; "" when he keeps coin at one, or the time is not come.
+func _after_robbery(tl: Object, lv: Node, rec: Dictionary) -> String:
+	var r: Array = rec["robbed"]
+	if r.is_empty() or int(TownLife.today(lv)) <= int(r[0]) or TownLife.hour_of(lv) < MORNING:
+		return ""
+	rec["robbed"] = []
+	if (rec["accounts"] as Dictionary).values().any(func(a: Dictionary) -> bool: return int(a["bal"]) > 0):
+		return ""
+	var pa: Variant = lv.get(&"player_actor")
+	if not (pa is Node3D):
+		return ""
+	var at := (pa as Node3D).global_position
+	var best: Dictionary = {}
+	for b: Dictionary in tl.call(&"businesses", lv) as Array:
+		if keeps(b) and (best.is_empty() or (b["pos"] as Vector3).distance_to(at) < (best["pos"] as Vector3).distance_to(at)):
+			best = b
+	var cfg: Dictionary = TownCatalog.kind(PART).get(PART, {}) as Dictionary
+	var table: Variant = ValleyTravelPlaces.ensure(lv).use_point("counting_house") if lv is LivingValley else null      # theme-lint: ok (a place id)
+	if table is Vector3 and (best.is_empty() or (table as Vector3).distance_to(at) < (best["pos"] as Vector3).distance_to(at)):
+		return _w(cfg, "after_robbery_clerk", {"n": int(r[1]), "town": String((_session(lv) as ValleySession).settlement_name(AwayTown.home_of(lv)))})
+	return _w(cfg, "after_robbery", {"n": int(r[1]), "house": String(best["name"]), "town": _town_name(tl, lv, String(best["sid"]))}) if not best.is_empty() else ""
 
 
 ## Settles the account and the debt at `biz`'s town and applies what the house now thinks of you. Returns the news.
@@ -499,15 +624,53 @@ func _settle_debt_at(tl: Object, lv: Node, rec: Dictionary, cfg: Dictionary, sid
 	if int(d["late_new"]) > 0:
 		effs.append({"friend": int(d["friend"])})
 		text = _w(cfg, "news_late", {"n": int(d["owed"])})
-	if bool(d["defaulted"]):
-		effs.append({"friend": int(cfg.get("default_friend", -30))})
-		effs.append({"law": String(cfg.get("default_law", "Theft"))})
-		text = _w(cfg, "news_default")
 	if not effs.is_empty() and not biz.is_empty():
 		var st: Dictionary = tl.call(&"state_of", lv, biz) as Dictionary
 		tl.call(&"apply_effects", lv, biz, st, effs)
 		TownLifeLog.of(_session(lv)).set_biz(_slot(lv), String(biz["bid"]), st)
 	return text
+
+
+## What a house does about its debt today (`step`), and what he is told of it.
+func _step_at(tl: Object, lv: Node, rec: Dictionary, cfg: Dictionary, sid: String, today: int, biz: Dictionary) -> String:
+	var d: Dictionary = (rec["debts"] as Dictionary).get(sid, {})
+	var said := {"n": int(d.get("owed", 0)), "house": String(biz.get("name", "")), "keeper": String(biz.get("keeper", "")), "town": _town_name(tl, lv, sid)}
+	match step(rec, cfg, sid, today):
+		"remind":
+			d["told"] = today
+			said["due"] = _due_w(cfg, lv, int(d["due"]))
+			return _w(cfg, "told" if today <= int(d["due"]) else "told_late", said)
+		"send":
+			var now := int(_session(lv).get(&"chronicle").call(&"get_tick"))
+			d["call"] = {"stage": "due", "from": now, "until": now + int(cfg.get("call_days", 21)) * DAY, "paid": 0, "asked": false, "extra": 0}
+			d["sid"] = sid                   # the one who is named is the one who comes
+			return ValleyDebtCollector.word("sent", {"place": said["town"], "name": ValleyDebtCollector.name_of(_session(lv), d)})
+	return ""
+
+
+## The debt at `sid` stands on his name now, as the fine `fid` the watch asks for (ValleyRoadTravel.post_debt).
+static func posted(s: Object, slot: int, sid: String, fid: int) -> void:
+	var log := TownLifeLog.of(s)
+	var d: Dictionary = (log.part(slot, PART).get("debts", {}) as Dictionary).get(sid, {})
+	if d.is_empty():
+		return
+	d["deed"] = true
+	d["fine"] = fid
+	var bid := String(d["bid"])
+	var st := log.biz(slot, bid)
+	if not st.is_empty():
+		st["friend"] = maxi(-100, int(st.get("friend", 0)) + int((TownCatalog.kind(bid.get_slice(":", 1)).get(PART, {}) as Dictionary).get("default_friend", -30)))
+
+
+## The fine a debt has become: {} when it has not, or it is not on the list any more.
+static func fine_of(s: Object, slot: int, d: Dictionary) -> Dictionary:
+	var sf: Object = s.get(&"surfaces") if s != null else null
+	if int(d.get("fine", -1)) < 0 or sf == null or not sf.has_method(&"player_state"):
+		return {}
+	for f: Dictionary in (sf.call(&"player_state", slot) as Dictionary).get("fines", []):
+		if int(f.get("id", -1)) == int(d["fine"]):
+			return f
+	return {}
 
 
 ## On the frame: once a valley day, every debt is brought up to date (a debt runs late whether or not you visit).
@@ -521,9 +684,14 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 	var raw := log.part(_slot(lv), PART)
 	if raw.is_empty():
 		return
-	var rec := norm(raw)
 	var today := int(TownLife.today(lv))
-	if int(rec["tick_day"]) == today:
+	if int(raw.get("tick_day", -1)) == today and (raw.get("robbed", []) as Array).is_empty():
+		return
+	var rec := norm(raw)
+	var morning := _after_robbery(tl, lv, rec)
+	if morning != "":
+		tl.call(&"_toast", lv, morning)
+	if int(rec["tick_day"]) == today or TownLife.hour_of(lv) < MORNING:      # no boy brings a note at midnight
 		return
 	rec["tick_day"] = today
 	for sid: String in (rec["debts"] as Dictionary).keys():
@@ -532,9 +700,16 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 		var cfg := cfg_of(biz) if not biz.is_empty() else (TownCatalog.kind(String(d["bid"]).get_slice(":", 1)).get(PART, {}) as Dictionary)
 		if cfg.is_empty():
 			continue
+		if bool(d["deed"]) and bool(fine_of(s, _slot(lv), d).get("paid", false)):      # paid to the watch: the house has its money
+			strike(s, _slot(lv), sid)
+			continue
 		var t := _settle_debt_at(tl, lv, rec, cfg, sid, today, biz)
-		if t != "":
-			tl.call(&"_toast", lv, t)
+		var told := _step_at(tl, lv, rec, cfg, sid, today, biz)
+		for line: String in [t, told]:
+			if line != "":
+				tl.call(&"_toast", lv, line)
+		if told != "":
+			write_down(s, _slot(lv), String(biz.get("name", _town_name(tl, lv, sid))), told)
 
 
 ## The services on a served kind's main card.
@@ -545,6 +720,8 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 		return out
 	for sv: Variant in (cfg.get("services", []) as Array):
 		var k := String(sv)
+		if k == "note" and not keeps(biz) and letters(lv, String(biz["sid"])).is_empty():
+			continue                         # a hall cashes letters and writes none
 		out.append({"id": "bank:" + k, "text": _w(cfg, k), "enabled": true, "hint": _w(cfg, k + "_hint")})
 	return out
 
@@ -633,17 +810,22 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 			op = "account"
 		"borrow":
 			_settle(tl, lv, biz)
-			r = borrow(rec, cfg, sid, String(biz["bid"]), int(arg), _limit(tl, lv, biz, cfg), today)
+			r = {"ok": false, "why": "credit_elsewhere"} if owes_elsewhere(lv, sid) else borrow(rec, cfg, sid, String(biz["bid"]), int(arg), _limit(tl, lv, biz, cfg), today)
 			if bool(r["ok"]):
 				tl.call(&"pay", lv, int(r["n"]))
-				text = _w(cfg, "done_borrow", {"n": int(r["n"]), "owed": int(r["owed"]), "due": _day_w(cfg, int(r["due"]))})
+				text = _w(cfg, "done_borrow", {"n": int(r["n"]), "owed": int(r["owed"]), "due": _due_w(cfg, lv, int(r["due"])), "house": String(biz["name"]), "town": _town_name(tl, lv, sid)})
 			op = "credit"
 		"repay":
 			_settle(tl, lv, biz)
-			var owed := int(((rec["debts"] as Dictionary).get(sid, {}) as Dictionary).get("owed", 0))
-			r = repay(rec, sid, owed if arg == "all" else int(arg), money)
+			var debt: Dictionary = (rec["debts"] as Dictionary).get(sid, {})
+			var fine := fine_of(s, slot, debt)
+			if fine.is_empty() or bool(fine.get("paid", false)):
+				r = repay(rec, sid, int(debt.get("owed", 0)) if arg == "all" else int(arg), money)
+				if bool(r["ok"]):
+					tl.call(&"pay", lv, -int(r["n"]))
+			else:
+				r = _lift_fine(s, slot, sid, fine, money)
 			if bool(r["ok"]):
-				tl.call(&"pay", lv, -int(r["n"]))
 				text = _w(cfg, "done_repaid" if int(r["left"]) <= 0 else "done_repay", {"n": int(r["n"]), "left": int(r["left"])})
 			op = "credit"
 		"write":
@@ -653,7 +835,8 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 				text = _w(cfg, "done_write", {"n": int(arg)})
 			op = "note"
 		"cash":
-			r = cash_note(rec, sid, id.substr(("bank:cash:").length()))
+			var nid := id.substr(("bank:cash:").length())
+			r = _cash_clerks(s, slot, int(biz.get("sid", "").trim_prefix("s")), nid) if nid.begins_with(CLERKS) else cash_note(rec, sid, nid)
 			if bool(r["ok"]):
 				tl.call(&"pay", lv, int(r["n"]))
 				text = _w(cfg, "done_cash", {"n": int(r["n"])})
@@ -699,6 +882,50 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 		"note": _present_note(tl, lv, biz, text)
 		"fx": _present_fx(tl, lv, biz, text)
 	return {"ok": r.get("ok", true) == true, "text": text}
+
+
+## A debt that stands on his name is paid where he owes it, and is off his name.
+func _lift_fine(s: Object, slot: int, sid: String, fine: Dictionary, money: int) -> Dictionary:
+	var n := int(fine["amount"])
+	if money < n:
+		return {"ok": false, "why": "no_money"}
+	var sf: Object = s.get(&"surfaces")
+	sf.call(&"submit", slot, &"pay", {"kind": &"fine", "fine_id": int(fine["id"])})
+	sf.call(&"flush")
+	if s.has_method(&"reconcile_purses"):
+		s.call(&"reconcile_purses")
+	strike(s, slot, sid)
+	return {"ok": true, "n": n, "left": 0}
+
+
+## The letters he carries that this house of `sid` could cash: [{id, n, from, here (it wrote it itself)}], the towns' own and
+## those of the clerk at the home market.
+static func letters(lv: Node, sid: String, tl: Object = null) -> Array:
+	var out: Array = []
+	for nt: Dictionary in rec_of(lv)["notes"] as Array:
+		out.append({"id": String(nt["id"]), "n": int(nt["amount"]), "from": _town_name(tl, lv, String(nt["from"])) if tl != null else "", "here": String(nt["from"]) == sid})
+	var s := _session(lv)
+	if s is ValleySession and (s as ValleySession).hub_m8 != null:
+		var all: Dictionary = (s as ValleySession).hub_m8.civic.letters_of_credit
+		for lid: Variant in all.keys():
+			var l: Dictionary = all[lid]
+			if int(l["owner_slot"]) == _slot(lv) and not bool(l["redeemed"]):
+				out.append({"id": CLERKS + str(int(lid)), "n": int(l["net_payout"]), "from": (s as ValleySession).settlement_name(int(l["issuer_branch_id"])),
+					"here": "s%d" % int(l["issuer_branch_id"]) == sid})
+	return out
+
+
+## Cashes a letter the clerk of the home market wrote. {ok, n, why}: the caller pays.
+static func _cash_clerks(s: Object, slot: int, sid: int, id: String) -> Dictionary:
+	if s is ValleySession and (s as ValleySession).hub_m8 != null:
+		var l: Dictionary = (s as ValleySession).hub_m8.civic.letters_of_credit.get(id.trim_prefix(CLERKS).to_int(), {})
+		if not l.is_empty() and int(l["owner_slot"]) == slot and not bool(l["redeemed"]):
+			if int(l["issuer_branch_id"]) == sid:
+				return {"ok": false, "n": 0, "why": "note_same_town"}
+			l["redeemed"] = true
+			l["redeemed_branch_id"] = sid
+			return {"ok": true, "n": int(l["net_payout"]), "why": ""}
+	return {"ok": false, "n": 0, "why": "note_unknown"}
 
 
 func _favour(lv: Node, fx: Dictionary) -> bool:
@@ -773,22 +1000,26 @@ func _present_credit(tl: Object, lv: Node, biz: Dictionary, extra: String) -> Di
 		var d: Dictionary = debts[sid]
 		var owed := int(d["owed"])
 		var late := int(TownLife.today(lv)) > int(d["due"])
-		body = _join(body, _w(cfg, "credit_late" if late else "credit_owed", {"owed": owed, "due": _day_w(cfg, int(d["due"]))}))
+		var fine := fine_of(_session(lv), _slot(lv), d)
+		if not fine.is_empty():
+			owed = int(fine["amount"])
+		body = _join(body, _w(cfg, "credit_posted" if not fine.is_empty() else ("credit_late" if late else "credit_owed"), {"owed": owed, "due": _due_w(cfg, lv, int(d["due"]))}))
 		facts.push_front({"k": _w(cfg, "fact_owed"), "v": "%d %s" % [owed, _money_word()]})
 		for a_v: Variant in (cfg.get("amounts", [10, 50]) as Array):
 			var n := int(a_v)
-			if n < owed:
+			if n < owed and fine.is_empty():
 				ch.append({"id": "bank:repay:%d" % n, "text": _w(cfg, "repay", {"n": n}), "enabled": money >= n, "hint": ""})
 		ch.append({"id": "bank:repay:all", "text": _w(cfg, "repay_all", {"n": owed}), "enabled": money >= owed, "hint": ""})
 	else:
-		var refused := has_default(rec)
+		var elsewhere := owes_elsewhere(lv, sid)
+		var refused := has_default(rec) or elsewhere
 		for a_v: Variant in (cfg.get("credit_amounts", [20, 50, 100]) as Array):
 			var n := int(a_v)
 			var owed2 := n + n * int(cfg.get("credit_fee_bp", 1000)) / BP
 			ch.append({"id": "bank:borrow:%d" % n, "text": _w(cfg, "borrow", {"n": n}), "enabled": n <= limit and not refused,
-				"hint": _w(cfg, "borrow_hint", {"owed": owed2, "due": _day_w(cfg, int(TownLife.today(lv)) + int(cfg.get("credit_days", 14)))})})
+				"hint": _w(cfg, "borrow_hint", {"owed": owed2, "due": _due_w(cfg, lv, int(TownLife.today(lv)) + int(cfg.get("credit_days", 14)))})})
 		if refused or limit <= 0:
-			body = _join(body, _w(cfg, "credit_refused"))
+			body = _join(body, _w(cfg, "credit_elsewhere" if elsewhere else "credit_refused"))
 	return _page(tl, lv, biz, "credit_title", _join(extra, body), facts, ch)
 
 
@@ -799,18 +1030,15 @@ func _present_note(tl: Object, lv: Node, biz: Dictionary, extra: String) -> Dict
 	var money := TownLife.money_of(_session(lv), _slot(lv))
 	var ch: Array = []
 	var full := (rec["notes"] as Array).size() >= int(cfg.get("notes_max", 5))
-	for a_v: Variant in (cfg.get("note_amounts", [50, 100]) as Array):
+	for a_v: Variant in (cfg.get("note_amounts", [50, 100]) as Array if keeps(biz) else []):
 		var n := int(a_v)
 		var cost := n + note_fee(cfg, n)
 		ch.append({"id": "bank:write:%d" % n, "text": _w(cfg, "write", {"n": n, "cost": cost}), "enabled": money >= cost and not full, "hint": ""})
-	for n_v: Variant in (rec["notes"] as Array):
-		var nt: Dictionary = n_v
-		var here := String(nt["from"]) == sid
-		var from_town: Dictionary = tl.call(&"town_of", lv, String(nt["from"])) as Dictionary
-		var from_name := String(from_town.get("name", String(nt["from"])))
-		ch.append({"id": "bank:cash:" + String(nt["id"]), "text": _w(cfg, "cash_here" if here else "cash", {"n": int(nt["amount"]), "from": from_name}),
-			"enabled": not here, "hint": ""})
-	var facts: Array = [{"k": _w(cfg, "fact_notes"), "v": str((rec["notes"] as Array).size())}, _purse_fact(lv)]
+	var carried := letters(lv, sid, tl)
+	for nt: Dictionary in carried:
+		ch.append({"id": "bank:cash:" + String(nt["id"]), "text": _w(cfg, "cash_here" if bool(nt["here"]) else "cash", {"n": int(nt["n"]), "from": String(nt["from"])}),
+			"enabled": not bool(nt["here"]), "hint": ""})
+	var facts: Array = [{"k": _w(cfg, "fact_notes"), "v": str(carried.size())}, _purse_fact(lv)]
 	var body := _w(cfg, "note_body", {"fee": int(cfg.get("note_fee_bp", 500)) / 100})
 	return _page(tl, lv, biz, "note_title", _join(extra, body), facts, ch)
 

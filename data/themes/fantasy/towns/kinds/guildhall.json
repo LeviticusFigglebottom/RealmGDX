@@ -165,5 +165,15 @@
   "famine": {"price_bp": 12000, "drop": ["guild_ale"]},
   "war": {"price_bp": 13000, "stock_bp": 7000},
   "unrest": {"hours": {"open": 9, "close": 13}}
+ },
+ "bank": {
+  "doc": "The hall cashes the letters of credit of other towns' banks and of the clerk at the home market (the part `bank`, TownBank); it writes none and keeps no accounts. Words that are not here are the bank's own.",
+  "services": ["note"],
+  "words": {
+   "note": "Cash a letter of credit",
+   "note_hint": "The guilds stand good for one another's paper.",
+   "note_title": "{name}: letters of credit",
+   "note_body": "The clerk holds the seal to the window, then to the light, then to his nose. \"Good,\" he says."
+  }
  }
 }

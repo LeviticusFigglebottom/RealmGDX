@@ -32,6 +32,7 @@ extends Node
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _PlayerWords := preload("res://ui/kit/player_words.gd")
+const _ChronicleFmt := preload("res://core/chronicle_format.gd")
 const NODE_NAME := "ValleyRoadTravel"
 const DATA_PATH := "travel/road_travel_live.json"
 const TRIP_PREFIX := "trip_"
@@ -51,6 +52,7 @@ var last_trip: Dictionary = {}
 var last_outcome: Dictionary = {}
 var last_card: Dictionary = {}
 var _card: InteractionCardPresenter = null
+var _reminded: Dictionary = {}      # "slot:loan" -> the clerk has said it (again after a load: better twice than never)
 var _card_kind := ""          # "bank" | "ferry" | "road" | "news"
 var _card_slot := 0
 var _accum := 0.0
@@ -1563,7 +1565,7 @@ func _present_bank(slot: int, notice: Dictionary) -> Dictionary:
 		if String(l["status"]) == "active":
 			active_loan = l
 		if String(l["status"]) != "repaid":
-			lo.append(word("bank_v_loan", {"id": int(l["loan_id"]), "balance": int(ceil(float(l["balance"]))), "due": int(l["due_day"]), "status": String(l["status"])}))
+			lo.append(word("bank_v_loan", {"id": int(l["loan_id"]), "balance": int(ceil(float(l["balance"]))), "due": _loan_day(l)}))
 	if not lo.is_empty():
 		facts.append({"k": word("bank_k_loans"), "v": "\n".join(PackedStringArray(lo))})
 	if int(st.get("bounty", 0)) > 0:
@@ -1578,11 +1580,14 @@ func _present_bank(slot: int, notice: Dictionary) -> Dictionary:
 		choices.append({"id": "bank_wd_%d" % dep, "text": word("bank_withdraw_all", {"amount": dep}), "hint": "", "enabled": true})
 	var face := int(bc.get("loc_face_cp", 100))
 	choices.append({"id": "bank_loc", "text": word("bank_loc", {"face": face, "fee": maxi(1, roundi(float(face) * M8EconomySiege.LOC_FEE_RATE))}), "hint": "", "enabled": dep >= face})
+	for tn: Dictionary in TownBank.letters(host as Node, "s%d" % int(bi["sid"]), ValleyLife.of(host).provider("townlife")):      # cloud X: a letter of a town's bank is good here too
+		if not String(tn["id"]).begins_with(TownBank.CLERKS):
+			choices.append({"id": "bank_town_" + String(tn["id"]), "text": word("bank_redeem_town", {"from": String(tn["from"]), "net": int(tn["n"])}), "hint": "", "enabled": not bool(tn["here"])})
 	for l: Dictionary in (st.get("letters", []) as Array):
 		choices.append({"id": "bank_redeem_%d" % int(l["id"]), "text": word("bank_redeem", {"id": int(l["id"]), "net": int(l["net_payout"])}), "hint": "", "enabled": true})
 	if active_loan.is_empty():
 		choices.append({"id": "bank_loan", "text": word("bank_loan", {"principal": int(bc.get("loan_principal_cp", 200)), "days": int(bc.get("loan_term_days", 7))}),
-			"hint": word("bank_loan_hint"), "enabled": int(st.get("debts", 0)) == 0})
+			"hint": word("bank_loan_other" if TownBank.owes(s, slot) else "bank_loan_hint"), "enabled": int(st.get("debts", 0)) == 0 and not TownBank.owes(s, slot)})
 	else:
 		var owed := int(ceil(float(active_loan["balance"])))
 		var amt2 := mini(owed, int(bc.get("repay_step_cp", 100)))
@@ -1603,6 +1608,12 @@ func bank_act(slot: int, choice: String) -> Dictionary:
 	var op := &""
 	var args := {}
 	var parts := choice.split("_")
+	if choice.begins_with("bank_town_"):
+		var got := TownBank.cash_note(TownBank.rec_of(host as Node), "s%d" % sid, choice.trim_prefix("bank_town_"))
+		if bool(got["ok"]):
+			(ValleyLife.of(host).provider("townlife") as TownLife).pay(host as Node, int(got["n"]))
+			return _done({"ok": true, "op": "bank_town", "text": word("bank_done")})
+		return _done({"ok": false, "error": String(got["why"]), "text": word("bank_refused", {"why": ScreenWords.w("valley.road_travel.no_branch")})})
 	if choice.begins_with("bank_dep_"):
 		op = &"bank_deposit"
 		args = {"branch_id": sid, "amount": int(parts[2])}
@@ -1641,12 +1652,13 @@ func check_defaults(slot: int) -> int:
 	var debts: Array = bs.get("debt_situations", [])
 	if not _debts_seen.has(slot):      # a loaded journey: a debt from before the collectors stands on the name already
 		_debts_seen[slot] = debts.size()
-		for old: Dictionary in ValleyDebtCollector.debts(s, slot):
+		for old: Dictionary in ValleyDebtCollector.clerks(s, slot):
 			if not old.has("call"):
 				old["call"] = {"stage": "posted"}
 	var seen := int(_debts_seen[slot])
 	var posted := 0
-	var own := ValleyDebtCollector.debts(s, slot)
+	var own := ValleyDebtCollector.clerks(s, slot)
+	_remind(slot, s)
 	for i in range(seen, own.size()):
 		if not (own[i] as Dictionary).has("call"):
 			ValleyDebtCollector.begin(s, own[i])
@@ -1657,6 +1669,24 @@ func check_defaults(slot: int) -> int:
 		posted += int(post_debt(slot, d))
 		_toast(ValleyDebtCollector.word("missed", {"sum": left}))
 	return posted
+
+
+## The clerk says it once, the day before: how much, where and by when. Nobody is looked for who was not told.
+func _remind(slot: int, s: ValleySession) -> void:
+	var m8 := s.hub_m8.civic
+	for l: Dictionary in (m8.bank_slots.get(slot, {}) as Dictionary).get("loans", []):
+		var left := int(l["due_day"]) - int(m8.sim_day)
+		if String(l["status"]) != "active" or left > 1 or _reminded.has("%d:%d" % [slot, int(l["loan_id"])]):
+			continue
+		_reminded["%d:%d" % [slot, int(l["loan_id"])]] = true
+		_toast(word("bank_remind", {"sum": int(ceil(float(l["balance"]))), "place": s.settlement_name(int(l["branch_id"])), "day": _loan_day(l)}))
+
+
+## A loan's last day as people say it: "day 24 of Ciderfall".
+func _loan_day(l: Dictionary) -> String:
+	var s := _session()
+	var said := _ChronicleFmt.format_calendar_tick(int(s.chronicle.call(&"get_tick")) + (int(l["due_day"]) - int(s.hub_m8.civic.sim_day)) * 1440).get_slice(",", 0)
+	return said.left(1).to_lower() + said.substr(1)
 
 
 ## The player's answer to the collector (RealmArrivalsView's card).
@@ -1675,6 +1705,12 @@ func answer_collector(slot: int, choice: String) -> Dictionary:
 ## The debt goes on the slot's name: what is still owed, as a fine the watch asks for.
 func post_debt(slot: int, d: Dictionary) -> bool:
 	(d["call"] as Dictionary)["stage"] = "posted"
+	if ValleyDebtCollector.is_town(d):
+		var s := _session()
+		var ok := _fine(slot, String(cfg("bank").get("default_jurisdiction", "counting_house")), ValleyDebtCollector.owed(d), ValleyDebtCollector.word("reason", {"place": ValleyDebtCollector.place_of(s, d)}))
+		var fines: Array = s.surfaces.player_state(slot).get("fines", [])
+		TownBank.posted(s, slot, String(d["sid"]), int((fines.back() as Dictionary)["id"]) if ok and not fines.is_empty() else -1)
+		return ok
 	return _fine(slot, String(cfg("bank").get("default_jurisdiction", "counting_house")), ValleyDebtCollector.owed(d), ScreenWords.w("valley.road_travel.loan_in_default", {"loan_id": int(d.get("loan_id", 0))}))
 
 
