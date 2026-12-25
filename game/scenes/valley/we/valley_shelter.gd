@@ -9,7 +9,8 @@ extends RefCounted
 ##   FIRE      wet or cold he can make a small fire, where the wet does not fall on it
 ##   A SIGN    in foul weather a roof he can see is told, once
 ##   COMPANY   somebody else may have come in out of it already: they stand there before he comes and are gone after it
-## Nothing is saved: who sheltered where hangs on the seed, the place and the turn of the weather, and a load finds them again.
+## Who comes hangs on the seed, the place and the turn of the weather; the turn in which they came is kept with the place (WildPlacesStore,
+## `shelters`), so a load finds the same person still there. Nothing else is saved.
 
 const NAME := "shelter"
 const READ_S := 0.25
@@ -17,6 +18,7 @@ const SLOW_S := 1.0
 const FIRE_S := 90.0
 const FIRE_WARM_M := 3.0
 const ID := "shelter:"
+const KEPT := "shelters"
 const HORSE_NEAR_M := 40.0
 
 var now: Dictionary = WeShelter.OPEN        # WeShelter.here where he stands
@@ -400,23 +402,33 @@ func _tend_company(lv: Node, pl: ValleyPlaces, me: Vector3) -> void:
 		var far := _off(c["at"], me) > WeShelter.num("unseen_m", 30.0)
 		if not pl.bodies.is_up(id) or far and (by == &"" or not _comes(lv, id, turn)):
 			_gone(id)
+			(pl.store(lv).places.get(id, {}) as Dictionary).erase(KEPT)
 	if by == &"":
 		return
 	for id: String in pl.bodies.rows:
 		if company.has(id) or not pl.bodies.is_up(id):
 			continue
 		var d := _off(pl.bodies.rows[id]["pos"], me)
-		if d > PoiBodyStand.PEOPLE_M or d < WeShelter.num("unseen_m", 30.0) and _fresh <= 0.0 or not _asked_in(pl, id) or not _comes(lv, id, turn):
+		if d > PoiBodyStand.PEOPLE_M or d < WeShelter.num("unseen_m", 30.0) and _fresh <= 0.0 or not _asked_in(pl, id) or not _comes(lv, id, turn) and _kept(lv, pl, id, turn) < 0:
 			continue
 		var spot := _seat(pl, id)
 		if spot.is_empty():
 			continue
-		var came := turn - 1 if _since_before(lv, id, turn) else turn
+		var came := _kept(lv, pl, id, turn)
+		if came < 0:
+			came = turn - 1 if _since_before(lv, id, turn) else turn
+			pl.store(lv).place(id)[KEPT] = came
 		var who := _who(lv, id, came)
 		company[id] = {"turn": came, "who": who, "at": spot["pos"], "yaw": spot["yaw"]}
 		if _people == null or not is_instance_valid(_people):
 			_people = StandIns.make(lv, "ShelterPeople")
 		_people.person(id, {"role": StringName(String(who.get("role", "commoner")))}, spot["pos"], float(spot["yaw"]), StringName(String(who.get("does", "idle_look"))))
+
+
+## The turn in which whoever is at `id` came, as the save has it; -1 nobody, or so long ago that they have gone on.
+static func _kept(lv: Node, pl: ValleyPlaces, id: String, turn: int) -> int:
+	var at := int((pl.store(lv).places.get(id, {}) as Dictionary).get(KEPT, -1))
+	return at if at >= 0 and turn - at >= 0 and turn - at <= 2 else -1
 
 
 func _gone(id: String) -> void:

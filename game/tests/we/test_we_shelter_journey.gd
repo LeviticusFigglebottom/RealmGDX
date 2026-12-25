@@ -242,7 +242,7 @@ func _talk(p: Variant, pl: ValleyPlaces, sh: ValleyShelter) -> void:
 	await p.frames(4)
 	var said: String = p.card_text()
 	await p.close_all()
-	_say_gate("SJ4", prompt.contains(String((c["who"] as Dictionary)["name"])) and greets.contains(ValleyShelter.word("company_sub")) and said.contains(a1.left(30)) and a2.length() > 20,
+	_say_gate("SJ4", prompt.contains(String((c["who"] as Dictionary)["name"])) and greets.contains(String((c["who"] as Dictionary)["title"])) and greets.contains("\"") and said.contains(a1.left(30)) and a2.length() > 20,
 		"the key speaks to whoever stands there, and both questions are answered", "'%s' | %s | %s | %s" % [prompt, greets.left(200), a1, a2])
 
 
