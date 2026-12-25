@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_map_wide, test_place_signs, test_place_book, test_map_old_save, test_compass_goal, test_rumours_model, test_rumours_journey, test_wild_places_journey, test_every_script_loads, test_whole_notices, test_pages_ahead
+
+## Notes
+- From here on these rows run on 0acb6255 (the newest commit of claude/prod-ui-country-map; e72fd72e, the sha asked for, is in it): test_compass_goal, test_every_script_loads, test_map_old_save, test_map_wide, test_pages_ahead, test_place_book, test_place_signs, test_rumours_journey, test_rumours_model, test_whole_notices, test_wild_places_journey.
