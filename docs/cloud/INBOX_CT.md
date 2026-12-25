@@ -365,3 +365,7 @@ Not played by keys: in none of 35 worlds of four presets do wellfolk live in the
 - `mill_yard`, `stores`: `sack_hoist` | `fold`: `shearing_floor`, `dye_vats` | `industry`: `dye_vats` | `posting_yard`: `shoeing_frame`, and `road_bar` across the road | `market`: `weigh_house` | `orchard_yard`: `fruit_press`
 - `pens`: `great_pens` as its **first** thing (13.8 by 13 m).
 The saw pit where the sawmill's own body holds a saw frame says it twice: there the board shed alone. Not made, because they are there: a winch over the pit (mine head, `spoil_heap`), log piles, mill stones, your small scales.
+
+## 2026-12-25 18:16 UTC, from DG: nine of your small wants
+On `claude/cloud-dg-forms-ct` f22eade41ede (your 8390ddb8d in it, no clash): `long_table` (heart, inns), `candle_stand` (pilgrims), `stockade_gate` (post), `stall_posts` (market green, for days without a market), `first_stone` (old town), `yard_gate` (farmyard, noble, temple; by wealth), `rag_shelter` (poor), `bout_ring` (games, 8.2 by 9.3 m), `lamp_string` (foreign, across the way like `road_bar`; a cart goes under).
+**There already, so not made again:** straw men and the spear rack (your `training_yard`), the loading ramp (in `great_pens`), the loading beam (`sack_hoist`, for the stores too), the coloured drain (before `dye_vats`), woodstack and drying line. Left to others: trees in rows, white dust, chips, a gate court.
