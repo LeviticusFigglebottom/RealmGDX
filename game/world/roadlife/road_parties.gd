@@ -166,6 +166,80 @@ static func facts_at(d: Dictionary, base: Dictionary, ctx: Dictionary, t: float)
 	return f
 
 
+## The numbers of the parties drawn so far, for the rows that count the work.
+static var drawn_n := 0
+
+
+## Everyone who came onto `road` in stream `dir` and may still be on it at ctx.T: [[n, tau, kind], ...]. It hangs on no party's halt,
+## flight or shelter, so it may be asked ahead of the look that needs it (RoadLife._draw_ahead).
+static func came_on(d: Dictionary, road: Dictionary, ctx: Dictionary, dir: int) -> Array:
+	var T := float(ctx.get("T", 0.0))
+	var seed := int(ctx.get("seed", 1))
+	var knob := RoadLifeMix.clamp_knob(d, float(ctx.get("knob", 1.0)))
+	var klass := String(road.get("klass", "lane"))
+	var tags: Array = road.get("tags", []) as Array
+	var base: Dictionary = ctx.get("facts", {}) as Dictionary
+	if knob <= 0.0 or float(road.get("len", 0.0)) <= 1.0:
+		return []
+	var H := headway_min(d)
+	var lam_max := 1.0 / H
+	var back := lookback_min(d, road)
+	var n0 := int(floor((T - back) / H))
+	var n1 := int(floor(T / H))
+	if _mix_cache.size() > MIX_CACHE_CAP:
+		_mix_cache.clear()
+	var danger_list: Array = ctx.get("danger", []) as Array
+	var dh := int(ctx["doc_hash"]) if ctx.has("doc_hash") else d.hash()
+	var fp := "%s|%d|%d|%s|%d|%d|%d" % [klass, tags.hash(), facts_key(d, dh, base), str(knob), int(ctx.get("market_every", 7)), int(ctx.get("market_offset", 6)), dh]
+	var ent := int(road.get("key", road_key(String(road.get("id", ""))))) * 2 + dir
+	var draw := func(from: int, to: int) -> Array:
+		drawn_n += to - from + 1
+		var came: Array = []
+		var last_ck := ""
+		var last_b := -0x7FFFFFFF
+		var last_dg := -1
+		var mix: Dictionary = {}
+		for n in range(from, to + 1):
+			var tau := (float(n) + 0.8 * (RealmRng.draw_f01(seed, ent, STREAM, n, SALT_JITTER) - 0.5)) * H
+			var bucket := int(floor(tau / MIX_BUCKET_MIN))
+			var dg := roundi(danger_at(d, danger_list, tau) * 20.0) if not danger_list.is_empty() else 0
+			if bucket != last_b or dg != last_dg:
+				last_b = bucket
+				last_dg = dg
+				last_ck = "%s|%d|%d|%d" % [fp, dir, bucket, dg]
+				mix = _mix_cache.get(last_ck, {})
+			if mix.is_empty():
+				var tb := (float(bucket) + 0.5) * MIX_BUCKET_MIN
+				var hour := fposmod(tb, 1440.0) / 60.0
+				var f := facts_at(d, base, ctx, tb)
+				var w := RoadLifeMix.weights(d, klass, hour, f, tags, dir)
+				var mpm := RoadLifeMix.mean_min_per_m(d, w)
+				var lam := (RoadLifeMix.per_km(d, klass, hour, f, knob) * 0.5) / 1000.0 / maxf(mpm, 0.000001) if mpm > 0.0 else 0.0
+				mix = {"w": w, "p": clampf(lam / lam_max, 0.0, 1.0)}
+				_mix_cache[last_ck] = mix
+			if RealmRng.draw_f01(seed, ent, STREAM, n, SALT_ACCEPT) >= float(mix["p"]):
+				continue
+			var kind := RoadLifeMix.pick(mix["w"] as Dictionary, RealmRng.draw_f01(seed, ent, STREAM, n, SALT_KIND))
+			if kind != "":
+				came.append([n, tau, kind])
+		return came
+	return _who_set_out("%s|%d|%d|%s|%d" % [fp, seed, ent, str(H), danger_list.hash()], n0, n1, draw)
+
+
+## What of the world's facts the mix reads, as one number: another purse or another name is not another crowd on the road.
+static var _facts_read: Dictionary = {}       # the document's hash -> the names it reads
+
+static func facts_key(d: Dictionary, dh: int, base: Dictionary) -> int:
+	if not _facts_read.has(dh):
+		if _facts_read.size() > 20:
+			_facts_read.clear()
+		_facts_read[dh] = RoadLifeMix.facts_read(d)
+	var vals: Array = []
+	for k: String in _facts_read[dh]:
+		vals.append(base.get(k, 0.0))
+	return vals.hash()
+
+
 ## Every party on `road` at valley minute ctx.T. ctx: {seed, T, knob, facts, market_every, market_offset,
 ## danger: [[t, level]], pauses: [[t0, t1]], rain_now, halts: {sid: min}, fled: {sid: {t, s, heading}},
 ## chronicle: [party, ...] (from chronicle_on_road)}. Returns [{id, sid, kind, road, s, heading, state, from, to,
@@ -177,11 +251,9 @@ static func parties_on(d: Dictionary, road: Dictionary, ctx: Dictionary) -> Arra
 	var knob := RoadLifeMix.clamp_knob(d, float(ctx.get("knob", 1.0)))
 	var klass := String(road.get("klass", "lane"))
 	var key := int(road.get("key", road_key(String(road.get("id", "")))))
-	var tags: Array = road.get("tags", []) as Array
 	var len_m := float(road.get("len", 0.0))
 	var s0 := float(road.get("s0", 0.0))
 	var s1 := float(road.get("s1", len_m))
-	var base: Dictionary = ctx.get("facts", {}) as Dictionary
 	var pauses: Array = ctx.get("pauses", []) as Array
 	var halts: Dictionary = ctx.get("halts", {}) as Dictionary
 	var fled: Dictionary = ctx.get("fled", {}) as Dictionary
@@ -190,48 +262,9 @@ static func parties_on(d: Dictionary, road: Dictionary, ctx: Dictionary) -> Arra
 	var ks := RoadLifeMix.kinds(d)
 	var camp_now := RoadLifeMix.in_camp_hours(d, fposmod(T, 1440.0) / 60.0)
 	if knob > 0.0 and len_m > 1.0:
-		var H := headway_min(d)
-		var lam_max := 1.0 / H
-		var back := lookback_min(d, road)
-		var n0 := int(floor((T - back) / H))
-		var n1 := int(floor(T / H))
-		if _mix_cache.size() > MIX_CACHE_CAP:
-			_mix_cache.clear()
-		var danger_list: Array = ctx.get("danger", []) as Array
-		var fp := "%s|%d|%d|%s|%d|%d|%d" % [klass, tags.hash(), base.hash(), str(knob), int(ctx.get("market_every", 7)), int(ctx.get("market_offset", 6)), d.hash()]
 		for dir in 2:
 			var ent := key * 2 + dir
-			var draw := func(from: int, to: int) -> Array:
-				var came: Array = []
-				var last_ck := ""
-				var last_b := -0x7FFFFFFF
-				var last_dg := -1
-				var mix: Dictionary = {}
-				for n in range(from, to + 1):
-					var tau := (float(n) + 0.8 * (RealmRng.draw_f01(seed, ent, STREAM, n, SALT_JITTER) - 0.5)) * H
-					var bucket := int(floor(tau / MIX_BUCKET_MIN))
-					var dg := roundi(danger_at(d, danger_list, tau) * 20.0) if not danger_list.is_empty() else 0
-					if bucket != last_b or dg != last_dg:
-						last_b = bucket
-						last_dg = dg
-						last_ck = "%s|%d|%d|%d" % [fp, dir, bucket, dg]
-						mix = _mix_cache.get(last_ck, {})
-					if mix.is_empty():
-						var tb := (float(bucket) + 0.5) * MIX_BUCKET_MIN
-						var hour := fposmod(tb, 1440.0) / 60.0
-						var f := facts_at(d, base, ctx, tb)
-						var w := RoadLifeMix.weights(d, klass, hour, f, tags, dir)
-						var mpm := RoadLifeMix.mean_min_per_m(d, w)
-						var lam := (RoadLifeMix.per_km(d, klass, hour, f, knob) * 0.5) / 1000.0 / maxf(mpm, 0.000001) if mpm > 0.0 else 0.0
-						mix = {"w": w, "p": clampf(lam / lam_max, 0.0, 1.0)}
-						_mix_cache[last_ck] = mix
-					if RealmRng.draw_f01(seed, ent, STREAM, n, SALT_ACCEPT) >= float(mix["p"]):
-						continue
-					var kind := RoadLifeMix.pick(mix["w"] as Dictionary, RealmRng.draw_f01(seed, ent, STREAM, n, SALT_KIND))
-					if kind != "":
-						came.append([n, tau, kind])
-				return came
-			for c: Array in _who_set_out("%s|%d|%d|%s|%d" % [fp, seed, ent, str(H), danger_list.hash()], n0, n1, draw):
+			for c: Array in came_on(d, road, ctx, dir):
 				if float(c[1]) > T:
 					continue
 				var spec: Dictionary = ks[c[2]]
