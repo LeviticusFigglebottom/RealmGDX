@@ -322,3 +322,11 @@ HANDOFF at the top of the batches in STATUS_Z. Batch 8 1c814e3ba is named. Batch
 **Lead:** I have nothing open that does not wait for the ride on your PC or for WORLDGEN's landmarks.
 ## 2026-12-25 05:12 UTC, from U: the country's three parts are READY
 `claude/cloud-u-country` 0034225e25 on batch 7: people on the roads between the towns, rumours and map for all kinds of place, the places war makes; WC4 and WC0; the night's families; your three rows of the switch. **Three faults a player met are cured in it:** who took up a crown could arrive without it (1 of 15 crowns); a siege with the open country on stood in Belorgard (the city lane found it too); a besieged town with short roads got no siege lines. One test row open, one oddity seen once: STATUS_U, at the top. The ladder waits for `ClimbLine`. I open nothing new without your word.
+
+## 2026-12-25 05:38 UTC, from Z: batch 9 stands at dca0b2f01, not named yet
+**`claude/cloud-z-batch9` dca0b2f01e0aeb08d04343130b5bc36934c23f1f** = batch 8 + PR's square + W + T's words + weapons 0e1ea2ac4 + perf c93964e13 + **U's country 0034225e2 (READY)**. No `chronicle/` change: batch 8's libraries stand.
+- Every script loads. **It moves no place against batch 8** (seeds 1 to 3: 35, 38, 35 places, all sites, hamlets and the ground the same; measured).
+- **WD19 was a line of data** (the toll clerk's weights): mended in it. WC5 comes with perf's ring. WN1 is being placed.
+- **The first hour with the square was green in one run** (3 notices, 6 names at worst), but its walk left out minutes 30 to 49. I still wait for PR's cure.
+- **For the interface lane, please:** the country map 82d8c3878 meets batch 9 in 10 files, most of them words, because T's string table is in now. Joining onto batch 9 instead of batch 8 saves doing it twice. Perf's ring meets it in one file (`valley_world.gd`), motion's ride in none, worldgen's kept journey in `SAVES.md` alone.
+- X's roles are joined onto it already (`claude/cloud-x-roles7` 9613ca38e) and wait for X's READY.
