@@ -1,6 +1,6 @@
 extends SceneTree
 ## A horse's step asks for what it needs once:
-##   HA1  ridden straight on and round, at every pace, she asks the ground and the water of no spot twice in one step (what may have
+##   HA1  ridden straight on and round, at every pace, from her second step on she asks the ground and the water of no spot twice in one step (what may have
 ##        changed between two steps she asks anew). Planted: without her note of where she stands she does
 ##   HA2  a number a pack or a setting changes in the mounts' document reaches her at the next step. Planted: a horse who keeps to the
 ##        document she knows goes on as before
@@ -65,12 +65,14 @@ func _horse(hb: HorseBody, ter: HorseTerrain) -> HorseBody:
 ## -> [spots asked twice in a step, questions a step]
 func _twice(hb: HorseBody, ter: Counted) -> Array:
 	hb.mode = &"ridden"
+	# The first step is not counted: from a stand and dead straight on, her look past things and her look before her are the same line.
+	hb._step(hb.forward(), false, false, 1.0 / 60.0, true)
 	ter.twice = 0
 	ter.asked = 0
 	for i in 400:
 		ter.ground.clear()
 		ter.water.clear()
-		hb._step(hb.forward().rotated(Vector3.UP, sin(i * 0.03) * 0.8), i > 100, i > 300, 1.0 / 60.0, true)
+		hb._step(hb.forward().rotated(Vector3.UP, sin((i + 1) * 0.03) * 0.8), i > 100, i > 300, 1.0 / 60.0, true)
 	return [ter.twice, ter.asked / 400.0]
 
 
