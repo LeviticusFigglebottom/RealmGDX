@@ -51,6 +51,7 @@
   "find_nowhere": "None in this country, that anybody knows of.",
   "found": "{house} is marked. {keeper} is there {hours}.",
   "always": "day and night",
+  "rest_day": "again tomorrow, for today is a day of rest",
   "hours": "{open} to {close}",
   "trade": "What sells where",
   "trade_hint": "What is cheap here, and who wants it.",
