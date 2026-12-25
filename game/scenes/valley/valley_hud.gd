@@ -677,6 +677,8 @@ func is_crosshair_visible() -> bool:
 func set_crosshair_spread(spread: float) -> void:
 	if _crosshair != null:
 		_crosshair.set_spread(clampf(spread, 0.0, 1.0))
+	if _wind_mark != null:
+		_wind_mark.set_spread(clampf(spread, 0.0, 1.0))
 
 
 ## Lock-on marker on a world point (the target's chest). The HUD projects it through the viewport's current
@@ -2983,11 +2985,18 @@ class _SideMark extends Control:
 
 ## A feather's vane, ivory on a dark edge, its quill toward the crosshair and a thin thread between: the shot in hand
 ## comes down at the vane's root.
+## The feather points with its tip to where the wind will put the shot. It keeps outside the crosshair's ticks: at its first place and
+## size it lay over them and over the shoulder of the deer he aimed at. While the shot comes down nearer than that, a pip as fine as a
+## pin's head stands on the place itself, and the feather points to it from outside, the more wind the further out.
 class _WindMark extends Control:
 	const IVORY := Color(0.93, 0.89, 0.78, 0.95)
 	const DARK := Color(0.04, 0.04, 0.05, 0.75)
-	const FEATHER := 1.7              # (at its first size it was lost among the flowers of a meadow)
+	const FEATHER := 1.0
+	const CLEAR := 17.0               # du from the middle: the ticks end at 14, and spread opens them by OPENS
+	const OPENS := 9.0
+	const PIP := 3.5                  # nearer the dot than this the two are one
 	var off := Vector2.ZERO
+	var spread := 0.0
 	var _s := 1.0
 
 	func _init() -> void:
@@ -3006,24 +3015,37 @@ class _WindMark extends Control:
 			off = o
 			queue_redraw()
 
+	func set_spread(v: float) -> void:
+		if absf(v - spread) > 0.004:
+			spread = v
+			queue_redraw()
+
+	## Where its tip stands: from the ticks' edge outwards, half as far as the shot is carried, until it has caught up with the place itself.
+	static func tip_at(o: Vector2, clear: float) -> Vector2:
+		return (o.normalized() if o.length() > 0.01 else Vector2.RIGHT) * maxf(o.length(), clear + o.length() * 0.5)
+
 	func _draw() -> void:
 		var c := size * 0.5
-		var at := c + off
-		var d := off.normalized() if off.length() > 1.0 else Vector2.RIGHT
+		var clear := (CLEAR + spread * OPENS) * _s
+		var at := c + tip_at(off, clear)
+		var d := (at - c).normalized()
 		var n := Vector2(-d.y, d.x)
-		if off.length() > 16.0 * _s:
-			draw_line(c + d * 9.0 * _s, at, Color(DARK, 0.4), 3.0 * _s, true)
-			draw_line(c + d * 9.0 * _s, at, Color(IVORY, 0.55), 1.4 * _s, true)
+		if off.length() >= clear * 2.0:
+			draw_line(c + d * clear, at, Color(DARK, 0.4), 3.0 * _s, true)
+			draw_line(c + d * clear, at, Color(IVORY, 0.55), 1.4 * _s, true)
+		elif off.length() > PIP * _s:
+			draw_circle(c + off, 2.0 * _s, DARK, true, -1.0, true)
+			draw_circle(c + off, 1.1 * _s, IVORY, true, -1.0, true)
 		var f := FEATHER * _s
 		var pts := PackedVector2Array([at, at + (d * 5.0 + n * 4.0) * f, at + (d * 14.0 + n * 3.2) * f, at + d * 19.0 * f,
 			at + (d * 12.0 - n * 2.6) * f, at + (d * 5.0 - n * 3.0) * f])
 		var back := PackedVector2Array()
 		var mid := at + d * 9.0 * f
 		for p: Vector2 in pts:
-			back.append(p + (p - mid).normalized() * 2.0 * _s)
+			back.append(p + (p - mid).normalized() * 1.5 * _s)
 		draw_colored_polygon(back, DARK)
 		draw_colored_polygon(pts, IVORY)
-		draw_line(at, at + d * 17.0 * f, DARK, 1.3 * _s, true)
+		draw_line(at, at + d * 17.0 * f, DARK, 1.0 * _s, true)
 
 
 class _Crosshair extends Control:
