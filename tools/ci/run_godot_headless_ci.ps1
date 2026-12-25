@@ -1895,7 +1895,9 @@ if ($Profile -eq "full") {
         @{ Name = "test_wave7_valley_stations"; Script = "res://tests/wave7_valley/test_wave7_valley_stations.gd" },
         @{ Name = "test_wave8_hud_perf_l10n"; Script = "res://tests/wave8_hud_wiring/test_wave8_hud_perf_l10n.gd" },
         @{ Name = "test_wave8_valley_encounters"; Script = "res://tests/wave8_encounters/test_wave8_valley_encounters.gd" },
-        @{ Name = "test_wave9_wilderness_sites"; Script = "res://tests/wave9_wilderness/test_wave9_wilderness_sites.gd" }
+        @{ Name = "test_wave9_wilderness_sites"; Script = "res://tests/wave9_wilderness/test_wave9_wilderness_sites.gd" },
+        @{ Name = "test_out_of_the_water"; Script = "res://tests/world/test_out_of_the_water.gd" },
+        @{ Name = "test_wave9_realm_travel"; Script = "res://tests/wave9_realm_travel/test_wave9_realm_travel.gd" }
     )
 }
 

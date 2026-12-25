@@ -168,7 +168,7 @@ func world_facts(lv: Node) -> Dictionary:
 func _land_key(lv: Node, w: ValleyWorld) -> String:
 	var region: Object = w.get(&"region")
 	var design: RegionDesign = region.get(&"design") if region != null else null
-	return "%d:%d:%d:%s" % [w.get_instance_id(), w.landscape.get_instance_id() if w.landscape != null else 0, _seed(lv), String(design.plan.get("digest", "")) if design != null else "none"]
+	return "%d:%s:%d:%s" % [w.get_instance_id(), w.home_ground(), _seed(lv), String(design.plan.get("digest", "")) if design != null else "none"]
 
 
 func ensure_plan(lv: Node) -> void:
