@@ -262,3 +262,4 @@
 - heartbeat 2026-12-25 13:09 UTC. 1225_111441_z-b9-core_gt7: 0 green, 0 red, 108 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go; 1225_102115_perf-horse1_gt7: 7 green, 2 red, 1 to go; 1225_081526_z-b9-late_gt7: 0 green, 6 red, 1 to go
 - heartbeat 2026-12-25 13:24 UTC. 1225_111441_z-b9-core_gt7: 11 green, 1 red, 96 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go; 1225_102115_perf-horse1_gt7: 7 green, 2 red, 1 to go
 - heartbeat 2026-12-25 13:40 UTC. 1225_111441_z-b9-core_gt7: 19 green, 2 red, 87 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go; 1225_102115_perf-horse1_gt7: 7 green, 2 red, 1 to go
+- 2026-12-25 13:53 UTC: **z-b9-core, fourth fifth, 9ea60e946: 23 done, 19 green; red: valley_memory_journey MJ3, wolves_wary WW2, pleas_chronicle (no debt plea came in 700 days), pleas_left LF2; read in the RES.** valley_mounts alone: 135 us on batch 9 6535d6f39, 165 on prod-motion-ride.
