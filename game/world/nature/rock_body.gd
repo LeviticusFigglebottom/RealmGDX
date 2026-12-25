@@ -128,14 +128,14 @@ static func _try(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, keep: 
 	var down: Vector2 = f[0]
 	if slope < STEEP:
 		# A few outcrops where the ground is nearly as steep: one small knot of stone in some thirty metres of slope.
-		if u > 0.10 or VLB._vnoise(p.x * 0.09 - 4.0, p.y * 0.09 + 6.0, seed_v + 7712) < 0.80 or not free(fld, p, keep, clear, 1.0):
+		if u > 0.10 or VLB._vnoise(p.x * 0.09 - 4.0, p.y * 0.09 + 6.0, seed_v + 7712) < 0.80 or not _clear(fld, p, keep, clear, 1.0):
 			return
 		got[2] += int(_ledge(rect, col, side, p, down, slope, kx, kz, seed_v, buf, shapes))
 		return
 	if u > LEDGE_K * broken and u < 1.0 - 0.10 * broken:
 		return
 	var run := run_at(rect, col, side, p, down)
-	if float(run[0]) < FALL_M or not free(fld, p, keep, clear, 1.0):
+	if float(run[0]) < FALL_M or not _clear(fld, p, keep, clear, 1.0):
 		return
 	if u <= LEDGE_K * broken:
 		got[0] += int(_ledge(rect, col, side, p, down, slope, kx, kz, seed_v, buf, shapes))
@@ -150,7 +150,7 @@ static func _try(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, keep: 
 		var size := lerpf(0.16, 0.42, big) if big < 0.86 else lerpf(0.5, 0.95, (big - 0.86) / 0.14)
 		var fq := fall_at(rect, col, side, at)
 		var y := ground(rect, col, side, at.x, at.y)
-		if is_nan(y) or float(fq[1]) > 0.7 or not free(fld, at, keep, clear, size):
+		if is_nan(y) or float(fq[1]) > 0.7 or not _clear(fld, at, keep, clear, size):
 			continue
 		var lie := Basis(Vector3.UP, _h(kx - k * 5, kz, seed_v + 8) * TAU)
 		var tip := Vector3(_h(kx, kz + k, seed_v + 9) - 0.5, 0.0, _h(kx + k, kz, seed_v + 10) - 0.5) * 0.5
@@ -200,7 +200,7 @@ static func _ledge(rect: Rect2, col: PackedFloat32Array, side: int, p: Vector2, 
 
 
 ## Whether nothing that people have made, no way and no water is within `r` of `p`.
-static func free(fld: F, p: Vector2, keep: Array, clear: Array, r: float) -> bool:
+static func _clear(fld: F, p: Vector2, keep: Array, clear: Array, r: float) -> bool:
 	for rc: Rect2 in keep:
 		if rc.grow(r).has_point(p):
 			return false
@@ -224,10 +224,10 @@ static func free(fld: F, p: Vector2, keep: Array, clear: Array, r: float) -> boo
 ## on top. `under`: with its underside, for what stands out over the air.
 static func _stone(buf: Buf, shapes: Array, xf: Transform3D, half: Vector3, trim: float, kx: int, kz: int, seed_v: int, under: bool) -> void:
 	var n := 5 + int(_h(kx, kz, seed_v + 20) * 2.99)
-	var rings: Array = []
+	var low := PackedVector3Array()
+	var waist := PackedVector3Array()
+	var top := PackedVector3Array()
 	var bent := Vector2(_h(kx, kz, seed_v + 21) - 0.5, _h(kx, kz, seed_v + 22) - 0.5) * 0.35
-	for r in 3:
-		rings.append(PackedVector3Array())
 	for k in n:
 		var a := TAU * (float(k) + 0.5 + (_h(kx + k * 13, kz, seed_v + 23) - 0.5) * 0.7) / float(n)
 		# Between a circle and a square: what breaks along beds and joints has corners.
@@ -235,14 +235,14 @@ static func _stone(buf: Buf, shapes: Array, xf: Transform3D, half: Vector3, trim
 		c *= lerpf(1.0, 1.0 / maxf(absf(c.x), absf(c.y)), 0.75) * lerpf(0.84, 1.0, _h(kx, kz + k * 13, seed_v + 24))
 		var chip := _h(kx + k * 7, kz + k * 3, seed_v + 25)
 		var foot := lerpf(0.80, 1.0, chip)
-		(rings[0] as PackedVector3Array).append(Vector3(c.x * foot, -1.0, c.y * foot))
-		(rings[1] as PackedVector3Array).append(Vector3(c.x, lerpf(0.30, 0.86, chip), c.y))
+		low.append(Vector3(c.x * foot, -1.0, c.y * foot))
+		waist.append(Vector3(c.x, lerpf(0.30, 0.86, chip), c.y))
 		var t := trim * lerpf(0.86, 1.0, chip)
-		(rings[2] as PackedVector3Array).append(Vector3(c.x * t, 1.0 + (c.x * bent.x + c.y * bent.y) * 0.5, c.y * t))
+		top.append(Vector3(c.x * t, 1.0 + (c.x * bent.x + c.y * bent.y) * 0.5, c.y * t))
+	var own := low + waist + top
 	var pts := PackedVector3Array()
-	for ring: PackedVector3Array in rings:
-		for q in ring:
-			pts.append(xf * (q * half))
+	for q in own:
+		pts.append(xf * (q * half))
 	for r in 2:
 		for k in n:
 			var k1 := (k + 1) % n
@@ -254,9 +254,8 @@ static func _stone(buf: Buf, shapes: Array, xf: Transform3D, half: Vector3, trim
 			_tri(buf, pts[0], pts[k], pts[k + 1], xf.origin)
 	if half.y * 2.0 >= FIRM_M:
 		var corners := PackedVector3Array()
-		for r in [0, 1, 2]:
-			for q: Vector3 in rings[r]:
-				corners.append(q * 0.5)
+		for q in own:
+			corners.append(q * 0.5)
 		shapes.append([half * 2.0, xf, corners])
 
 
