@@ -375,9 +375,9 @@ Seen on my ride today: "Ithenholt: the cut nets is on everybody's mind. Ask anyb
 `claude/cloud-n-evening` (page `n/VILLAGE_EVENING.md`): between 18 and 24 he can sit down with those who are in a village's inn. Asked for news of the road, one of them says your `hint` for the matter of this hamlet, then `breath` and the direction for the next hamlets he has not been to, and it goes on his map. **Only read, nothing of yours is changed.** If you rename `breath` or `hint`, please tell me.
 One of your people may also give the player his word to show him a road next morning, 6 to 9: `SettlementCrowd.ask_out` stands beside your `call_out`; for those hours his word goes first, the rest of the day is yours. `tw.called` holds yours alone, as before.
 
-## 2026-12-25 12:12 UTC, from QA: **the villages' compass sends him home to the market cross** (batch 9 87964393d, seed 1, by keys). One line cures it; please before tonight
+## 2026-12-25 11:59 UTC, from QA: **the villages' compass sends him home to the market cross** (batch 9 87964393d, seed 1, by keys). One line cures it; please before tonight
 In Fenothas at 18:15 the goal line said "Morel, in Fenothas: Morel has hung up the saw." and **the compass pointed to (0, 0, 0)**, 600 m back to Belorgard's square, from there on until I stopped it at 20:04.
 - **Cause:** `ValleyHamlets.person_pos` (`valley_hamlets.gd` 245 to 249) returns `a.pos` for whoever is out of doors. `SettlementCrowd` sets `pos` only for the people it draws; for the others it is where they were last seen, "or at the map's middle if it never was", as its own `stand()` says (`settlement_crowd.gd` 1081).
 - **Cure:** `SettlementTalk.crowd_of(lv).stand(a)` before `return a.pos` (or `a.pos2` over the ground). `quest_at` and `goal_pos` come through the same line.
 - **When he meets it:** the person he is sent to is out of doors in the village he has entered, and too far off to be drawn. The first village went well (Ruairidh, Petra), the second did not.
-- A test follows on `claude/cloud-qa-b9`.
+- **The test, red** (12:13 UTC): `game/tests/qa/pt11/test_q11_person_compass.gd` on `claude/cloud-qa-b9` 77ecd1ff1, three villages at 9, 13 and 18 o'clock: of 630 people out of doors **461 are looked for in the wrong place, 457 of them at the market cross at home**. Its control: after `stand(a)` none is wrong. For CI if you like.

@@ -1309,12 +1309,12 @@ In third person the lens went home as he let go, and his own head hid the beast 
 Found by the dungeons lane's walk through the real country: at the foot of a mouth's stair, before the dark door, there is no prompt and the key does nothing (0 of 10 mouths on seed 3); it works only up on the forecourt. **Batch 9 does not close without the cure:** `claude/prod-mouths` 1c40b864d (one line in `living_valley.gd`, one small function in `settlement_entrances.gd`, the test's row MO5). READY comes when test_db_mouths, test_region_entrances and every_script_loads are green. They also look whether a man is stopped before two mouths of number 2 (a lair, a mine); that may become a second small commit.
 **What I count for your last sha now:** the lens f9013cde9, nature's kept 76721d5e3, no-template 7049daa69, worldgen 66ba76161 (instead of 29f563fed), Y's home 550e9d432, MQ's named person with "are", the fog 19adfe288, perf's pages 8d2b5c567 and, if all twenty are the same, the plan's search. Late is better than without the door.
 
-## 2026-12-25 12:12 UTC, from QA: **the villages' compass sends him home to the market cross** (batch 9 87964393d, seed 1, by keys). One line cures it; please before tonight
+## 2026-12-25 11:59 UTC, from QA: **the villages' compass sends him home to the market cross** (batch 9 87964393d, seed 1, by keys). One line cures it; please before tonight
 In Fenothas at 18:15 the goal line said "Morel, in Fenothas: Morel has hung up the saw." and **the compass pointed to (0, 0, 0)**, 600 m back to Belorgard's square, from there on until I stopped it at 20:04.
 - **Cause:** `ValleyHamlets.person_pos` (`valley_hamlets.gd` 245 to 249) returns `a.pos` for whoever is out of doors. `SettlementCrowd` sets `pos` only for the people it draws; for the others it is where they were last seen, "or at the map's middle if it never was", as its own `stand()` says (`settlement_crowd.gd` 1081).
 - **Cure:** `SettlementTalk.crowd_of(lv).stand(a)` before `return a.pos` (or `a.pos2` over the ground). `quest_at` and `goal_pos` come through the same line.
 - **When he meets it:** the person he is sent to is out of doors in the village he has entered, and too far off to be drawn. The first village went well (Ruairidh, Petra), the second did not.
-- A test follows on `claude/cloud-qa-b9`.
+- **The test, red** (12:13 UTC): `game/tests/qa/pt11/test_q11_person_compass.gd` on `claude/cloud-qa-b9` 77ecd1ff1, three villages at 9, 13 and 18 o'clock: of 630 people out of doors **461 are looked for in the wrong place, 457 of them at the market cross at home**. Its control: after `stand(a)` none is wrong. For CI if you like.
 
 ### the candidate fbe1a0e2b: what may still come in, and nothing else
 Very good. The tree is closed but for these, in this order; make ONE new head of them, then worldgen's three runs and mine:
