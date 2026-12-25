@@ -57,3 +57,4 @@
 
 ## Notes
 - **The answer: no. Without the ride (c667554d) every SWING row is green, bare and with --fixed-fps 60, twelve rows each.** It is close, though: the hips turn 0.147 rad in a frame at most, bare, and 0.143 at 60, where 0.15 is allowed. Two other games ran beside. Not asked, but seen: in the bare run the gallop's four RIDE rows are red, the horse with sprint held stands before water ({water: 431}); with fixed 60 they are green.
+- Put right: the 0.15 rad of 'turn softly' holds for the view alone, which had 0.063 and 0.073 bare, so it is not close; the 0.147 GT5 called close is the hips, printed beside it and without a limit. The runs with the ride stand in RES_1225_120158_motion-swing1_gt5.
