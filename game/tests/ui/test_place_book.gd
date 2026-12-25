@@ -101,7 +101,7 @@ func _go() -> void:
 	await _frames(5)
 	var page := host.map_screen
 	page.select_site(int(h["id"]))
-	await _frames(3)
+	await _frames(6)
 	var line := String(pl.wp.places[String(out_there[0]["poi"])]["line"])
 	var told := _page_words(page)
 	u.check(told.contains(words) and told.contains(Source.words("legend.heard")) and not told.contains(line), "PB2: the page tells what Marta said and nothing of the place's own", told)

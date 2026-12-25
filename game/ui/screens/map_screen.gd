@@ -35,6 +35,8 @@ const MARK_KINDS: Array[String] = ["danger", "harvest", "shelter", "cache", "err
 const ZOOM_LOCAL := &"local"
 const ZOOM_WORLD := &"world"
 const COLUMN_DU := 264.0                 # the column beside the chart: its words and buttons go on to a second line, they never widen it
+const MATTERS := ["shortage", "famine", "feud", "threat", "debt", "missing_person", "succession", "plot_forming", "caravan_missing", "ambition_blocked", "heresy", "siege",
+	"lost_item", "fire", "opportunity", "crisis", "granary_burnt", "grain_relief", "raid_threat", "raiders_cleared"]
 const TOWN_M := 85.0                     # within so much of its green he is in the town
 
 const STRINGS := {
@@ -216,6 +218,7 @@ func _keep_where_true() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree() and _chart_source.is_valid():
 		_read_chart()
+		_inspector_scroll.scroll_vertical = 0         # opened anew: where he stands comes first
 
 
 ## The hero may walk on behind the open page, and the ground may still be drying: looked at twice a second.
@@ -387,7 +390,14 @@ func _turn_to_chosen() -> void:
 		return
 	await get_tree().process_frame                # the words are laid out first
 	var rule := _inspector_box.get_node_or_null("ChosenRule") as Control
-	if rule != null:
+	var foot := _inspector_box.get_node_or_null("Foot") as Control
+	if rule == null or foot == null:
+		return
+	var high := _inspector_scroll.size.y
+	var full := foot.position.y - _inspector_box.get_theme_constant("separation")
+	foot.custom_minimum_size.y = maxf(0.0, high - (foot.position.y - rule.position.y)) if full > high else 0.0       # room below, so that this section can stand at the top
+	await get_tree().process_frame
+	if is_instance_valid(rule):
 		_inspector_scroll.scroll_vertical = int(rule.position.y)
 
 
@@ -1064,8 +1074,18 @@ func _draw_legend_sign(ci: Control, k: String, u: float) -> void:
 func _render_inspector() -> void:
 	var held := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
 	var held_name := held.name if held != null and _inspector_box.is_ancestor_of(held) else &""
+	var rule := _inspector_box.get_node_or_null("ChosenRule") as Control
+	var foot := _inspector_box.get_node_or_null("Foot") as Control
+	var turned := rule != null and _inspector_scroll.scroll_vertical > 0 and absf(rule.position.y - _inspector_scroll.scroll_vertical) < 2.0
+	var room := foot.custom_minimum_size.y if foot != null else 0.0
 	_clear_box(_inspector_box)
 	_write_inspector()
+	foot = Control.new()
+	foot.name = "Foot"
+	foot.custom_minimum_size.y = room if turned else 0.0
+	_inspector_box.add_child(foot)
+	if turned:                                    # it stood at the head of the chosen place, and does so with the new words
+		_turn_to_chosen()
 	if held_name != &"":                          # the pad stays where it was
 		var again := _inspector_box.find_child(held_name, true, false) as Button
 		if again != null and not again.disabled:
@@ -1099,14 +1119,6 @@ func _write_inspector() -> void:
 	var kind_s: String = String(site.get("kind", "settlement"))
 	var status_s: String = String(site.get("status", "Calm"))
 	var has_crisis: bool = bool(site.get("has_crisis", false))
-	var badge_sym: String = "!" if has_crisis else ("▼" if kind_s == "dungeon" else "◆")
-
-	var shdr := Label.new()
-	shdr.theme_type_variation = "SectionLabel"
-	shdr.text = "%s %s · %s" % [badge_sym, kind_s.capitalize(), status_s.to_lower()]
-	shdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	shdr.custom_minimum_size = Vector2(80, 0)
-	_inspector_box.add_child(shdr)
 
 	var stitle := Label.new()
 	stitle.name = "SelectedSiteTitle"
@@ -1115,6 +1127,12 @@ func _write_inspector() -> void:
 	stitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stitle.custom_minimum_size = Vector2(80, 0)
 	_inspector_box.add_child(stitle)
+	var matters := matters_of(status_s)
+	_said("WhatItIs", false).text = " ".join(PackedStringArray([_words("is.%s%s" % [kind_s if kind_s in ["settlement", "dungeon"] else "landmark",
+			"_quiet" if kind_s == "settlement" and matters.is_empty() and not has_crisis else ""])] + matters))
+	for p: Dictionary in _chart.get("places", []):
+		if int(p["id"]) == int(site["id"]):
+			_say_quest(p["at"], TOWN_M if kind_s == "settlement" else 14.0)
 
 	var biome_s: String = String(site.get("biome", "Valley"))
 	var cult_s: String = String(site.get("culture", origin_culture)).replace("_", " ").capitalize()
@@ -1132,14 +1150,16 @@ func _write_inspector() -> void:
 	_inspector_box.add_child(sub)
 
 	# Local rumour & live map_marker alerts
-	var ahdr := Label.new()
-	ahdr.theme_type_variation = "SectionLabel"
-	ahdr.text = tr_key("ui.map.sec_alerts")
-	_inspector_box.add_child(ahdr)
-
 	var markers: Array = site.get("markers", [])
 	var rumour_s: String = String(site.get("rumour", "")).strip_edges()
-	if markers.is_empty() and rumour_s == "":
+	if not markers.is_empty() or rumour_s != "" or matters.is_empty():         # the roads are not quiet when he has just been told of a matter
+		var ahdr := Label.new()
+		ahdr.theme_type_variation = "SectionLabel"
+		ahdr.text = tr_key("ui.map.sec_alerts")
+		_inspector_box.add_child(ahdr)
+	if not matters.is_empty() and markers.is_empty() and rumour_s == "":
+		pass
+	elif markers.is_empty() and rumour_s == "":
 		var quiet := Label.new()
 		quiet.theme_type_variation = "SubtitleLabel"
 		quiet.text = tr_key("ui.map.no_alerts")
@@ -1217,6 +1237,23 @@ func _write_inspector() -> void:
 			Page.toolbar_button(sb, page_theme(), text_scale, sid == _selected_site_id)
 			sb.pressed.connect(select_site.bind(sid))
 			pair.add_child(sb)
+
+
+## What goes on in a town, in words: of its state ("Missing Person", "Famine, raid threat").
+static func matters_of(status: String) -> Array[String]:
+	var out: Array[String] = []
+	for s: String in status.to_lower().split(",", false):
+		var k := s.strip_edges().replace(" ", "_")
+		if MATTERS.has(k):
+			out.append(_words("matter." + k))
+	return out
+
+
+## If the quest he follows leads to this place, its name.
+func _say_quest(at: Vector2, within: float) -> void:
+	var g: Dictionary = _chart.get("goal", {})
+	if g.has("at") and String(g.get("title", "")) != "" and at.distance_to(g["at"]) < within:
+		_said("QuestHere", false).text = _words("quest_here").format({"quest": String(g["title"])})
 
 
 ## The first thing he reads: where he is, by the nearest place he knows.
@@ -1392,6 +1429,8 @@ func _render_local_place(site: Dictionary) -> void:
 	_inspector_box.add_child(title)
 	if String(site.get("kind", "")) == "wild":
 		_say_wild(site)
+	if float(site.get("area", 0.0)) == 0.0:                # of a place he only heard of he does not know that it is the one
+		_say_quest(site["at"], 14.0)
 	if _chart.get("hero", {}).has("at"):
 		var far := Label.new()
 		far.theme_type_variation = "SubtitleLabel"

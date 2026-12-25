@@ -45,6 +45,7 @@ var _mask := PackedByteArray()
 var _relief := PackedByteArray()
 var _samples := -1                           # the rows' group, then
 var _task := -1                              # the pen's
+var _gone := false                           # its valley went while it was drawn: the workers stop at their next step, and it is never `ready`
 var _t0 := 0
 var _vp: SubViewport = null
 var _wood := PackedFloat32Array()
@@ -153,6 +154,8 @@ func _notification(what: int) -> void:
 			WorkerThreadPool.wait_for_group_task_completion(_samples)
 		if _task >= 0:
 			WorkerThreadPool.wait_for_task_completion(_task)
+		if is_instance_valid(_vp):
+			_vp.queue_free()                          # its picture hangs in the world's node, which outlives a load
 
 
 func to_sheet(p: Vector2) -> Vector2:
@@ -182,6 +185,8 @@ func _slope(p: Vector2, d: float) -> Vector2:
 # ------------------------------------------------------------------ the worker
 
 func _read() -> void:
+	if _gone:
+		return
 	var ls := _ls
 	var design := _design
 	for b: Array in _bands:
@@ -198,11 +203,10 @@ func _read() -> void:
 		_mask[k * 3 + 2] = int(_field[k] * 255.0)
 	_relief = heights.to_byte_array()
 	_read_ways(ls, design)
-	_draw_fields(ls)
-	_draw_hachures()
-	_draw_roads()
-	_draw_houses(ls, design)
-	_draw_trees()
+	for step: Callable in [_draw_fields.bind(ls), _draw_hachures, _draw_roads, _draw_houses.bind(ls, design), _draw_trees]:
+		if _gone:
+			return
+		step.call()
 	build_ms = (Time.get_ticks_usec() - _t0) / 1000.0
 
 
@@ -213,6 +217,8 @@ func _reach() -> float:
 
 ## One row of samples, into its own arrays: many rows are read at once.
 func _read_row(j: int) -> void:
+	if _gone:
+		return
 	var h := PackedFloat32Array()
 	var w := PackedFloat32Array()
 	var wood := PackedFloat32Array()
@@ -325,6 +331,8 @@ func _fill(pts: PackedVector2Array, col: Color) -> void:
 func _draw_hachures() -> void:
 	var gap := rect.size.x / 118.0
 	for j in 118:
+		if _gone:
+			return
 		for i in 118:
 			var p := rect.position + Vector2(i + 0.15 + 0.7 * _rand(i, j, 31), j + 0.15 + 0.7 * _rand(i, j, 37)) * gap
 			var g := _slope(p, gap * 0.7)
@@ -423,6 +431,8 @@ func _draw_trees() -> void:
 	var ls := _ls
 	var design := _design
 	for j in 62:
+		if _gone:
+			return
 		for i in 62:
 			var p := rect.position + Vector2(i + 0.5 + 0.8 * (_rand(i, j, 5) - 0.5) + 0.5 * (j % 2), j + 0.5 + 0.7 * (_rand(i, j, 9) - 0.5)) * gap
 			if not rect.grow(-gap * 0.6).has_point(p):
@@ -470,6 +480,7 @@ func _tree(p: Vector2, r: float, fir: bool) -> void:
 # ------------------------------------------------------------------ the main thread
 
 func _poll() -> void:
+	_gone = not is_instance_valid(_world) or _world.landscape != _ls       # a load keeps the world's node and gives it another valley
 	if _samples >= 0:
 		if not WorkerThreadPool.is_group_task_completed(_samples):
 			return
@@ -477,12 +488,13 @@ func _poll() -> void:
 		_samples = -1
 		_task = WorkerThreadPool.add_task(_read, false, "the map's ground")
 		return
-	if not is_instance_valid(_world):                  # the world went while its ground was read
+	if _gone:                                          # the world went while its ground was read
 		if _task < 0 or WorkerThreadPool.is_task_completed(_task):
 			if _task >= 0:
 				WorkerThreadPool.wait_for_task_completion(_task)
 				_task = -1
 			_forget()
+			let_go()
 			(Engine.get_main_loop() as SceneTree).process_frame.disconnect(_poll)
 		return
 	if not _world.is_inside_tree():

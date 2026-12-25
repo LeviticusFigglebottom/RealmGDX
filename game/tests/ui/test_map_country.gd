@@ -23,6 +23,7 @@ const SPANS: Array[float] = [0.0, 1500.0, 700.0, 330.0, 210.0]      # 0: the who
 
 var u: Object
 var v: LivingValley
+var launcher: RealmLauncher
 
 
 func _initialize() -> void:
@@ -62,7 +63,7 @@ func _overlaps(rows: Array, shape: Vector2) -> Array:
 		if not Rect2(Vector2.ZERO, shape).encloses(la):
 			out.append("cut: %s" % rows[a]["text"])
 		for b in rows.size():
-			if a != b and ((b > a and la.intersects(rows[b]["label"])) or la.intersects((rows[b]["mark"] as Rect2).grow(-0.5))):
+			if a != b and ((b > a and la.intersects(rows[b]["label"])) or ((rows[b]["mark"] as Rect2).has_area() and la.intersects((rows[b]["mark"] as Rect2).grow(-0.5)))):
 				out.append("%s on %s" % [rows[a]["text"], rows[b]["text"] if String(rows[b]["text"]) != "" else rows[b]["what"]])
 	return out
 
@@ -233,6 +234,70 @@ func _go() -> void:
 	await _send(&"map_closer")
 	u.check(off > was * 1.2 and absf((canvas.call(&"_target") as Rect2).size.y - was) < was * 0.02, "CM4: farther and closer again by their keys", [was, off])
 
+	# CM12
+	var bare := {"covered": [], "aside": 0, "seen": 0}
+	var goal_at := Vector2((towns_at(canvas)[0] as Vector2))
+	for scale: float in [1.0, 1.5]:
+		for shape: Vector2 in SHAPES:
+			for up: int in 24:                         # the town he is sent to goes up over the upper edge, step by step, and to the left and right of it
+				var c: Control = (canvas.get_script() as GDScript).new()
+				for k: String in ["ground", "hero", "places", "name_font", "small_font", "words"]:
+					c.set(k, canvas.get(k))
+				c.set(&"goal", {"at": goal_at + Vector2(0, -20), "title": "Down the Meadow Road"})
+				c.set(&"text_scale", scale)
+				c.size = shape
+				c.set(&"_free_span", 700.0)
+				c.set(&"_free_at", goal_at + Vector2((up % 3 - 1) * 160.0, 280.0 + up * 5.0))
+				var laid: Array = c.call(&"layout")
+				var flag: Dictionary = laid.filter(func(r: Dictionary) -> bool: return r["what"] == "goal")[0]
+				var true_at: Vector2 = c.call(&"to_canvas", goal_at + Vector2(0, -20))
+				if absf((flag["at"] as Vector2).y - true_at.y) > 1.0:
+					bare["seen"] += 1
+					bare["aside"] += int(absf((flag["at"] as Vector2).x - true_at.x) > 1.0)
+					if _on_town(laid):
+						bare["covered"].append([scale, shape, up])
+				c.free()
+	u.check((bare["covered"] as Array).is_empty() and bare["aside"] > 10, "CM12: the banner of his quest hangs beside the town's sign at the upper edge, not on it: %d views, %d stepped aside" % [bare["seen"], bare["aside"]], bare)
+	var hung: Array[Dictionary] = [{"what": "goal", "mark": Rect2(0, 0, 30, 34)}, {"what": "town", "mark": Rect2(10, 20, 11, 11)}]
+	u.check(_on_town(hung), "CM12 planted: a banner on the town's sign is caught")
+	u.check((canvas.get_script() as GDScript).call(&"drawn_order", hung)[-1]["what"] == "goal", "CM12: it is drawn over every other sign")
+
+	# CM13
+	var home_id := int(town["id"])
+	var scroll := page.find_child("InspectorScroll", true, false) as ScrollContainer
+	var rests := func() -> bool:
+		var rule := page.find_child("ChosenRule", true, false) as Control
+		return scroll.scroll_vertical == 0 or absf(rule.position.y - scroll.scroll_vertical) < 2.0
+	var still: Array = []
+	(page.get(&"_chart") as Dictionary)["goal"] = {"at": goal_at, "title": "Down the Meadow Road"}
+	for scale: float in [1.0, 1.5]:
+		page.set(&"text_scale", scale)
+		page.call(&"_render_all")
+		await _frames(4)
+		page.select_site(home_id)
+		await _frames(6)
+		still.append([bool(rests.call()), scroll.scroll_vertical])
+		page.call(&"_render_all")                      # written anew under his eyes
+		await _frames(6)
+		still.append([bool(rests.call()), scroll.scroll_vertical])
+	u.check(still.all(func(s: Array) -> bool: return s[0] and s[1] > 0), "CM13: the column stands at the beginning of the chosen place, at both text sizes and written anew", still)
+	scroll.scroll_vertical -= 37
+	u.check(not bool(rests.call()), "CM13 planted: a column in the middle of a section is caught", scroll.scroll_vertical)
+	page.set(&"text_scale", 1.0)
+	page.call(&"_render_all")
+	await _frames(4)
+	var said := " ".join(PackedStringArray(page.find_child("InspectorBody", true, false).find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)))
+	u.check(said.contains("Your quest leads here: Down the Meadow Road.") and not said.to_lower().contains("settlement"), "CM13: the town is told in words, with the quest that leads there", said)
+	var dumb: Array = preload("res://people/people_enums.gd").SITUATION_KINDS.filter(func(k: StringName) -> bool:
+		var m := MapScreen.matters_of(String(k).replace("_", " ").capitalize())
+		return m.size() != 1 or m[0].contains("screen.map") or not m[0].ends_with("."))
+	u.check(dumb.is_empty() and MapScreen.matters_of("Calm").is_empty() and MapScreen.matters_of("Famine, raid threat").size() == 2, "CM13: every matter the realm knows has its sentence", dumb)
+	host.close()
+	await _frames(3)
+	host.open_screen(&"map")
+	await _frames(4)
+	u.check(scroll.scroll_vertical == 0, "CM13: opened anew, where he stands comes first", scroll.scroll_vertical)
+
 	# CM5
 	canvas.grab_focus()
 	await _frames(2)
@@ -288,7 +353,73 @@ func _go() -> void:
 	page.call(&"_read_chart")
 	print("CM7: the page opens in %.1f ms, is read again in %.1f ms, with new ground seen in %.1f ms; the whole country was read in %.0f ms on a worker, a fine sheet in %s ms"
 		% [open_ms, read_ms, (Time.get_ticks_usec() - t) / 1000.0, whole.get(&"build_ms"), (w.landscape.get_meta(Ground.LANDS, []) as Array).map(func(g: RefCounted) -> int: return roundi(g.get(&"build_ms")))])
+
+	# CM14
+	host.close()
+	await _frames(3)
+	var ear := Ear.new()
+	OS.add_logger(ear)
+	await _send(&"quick_save")
+	await _frames(10)
+	var left: Array[RefCounted] = []
+	var half_drawn: Array[bool] = []
+	for k: String in ["valley", "country", "land:768:600:600"]:      # each cut off in the middle by a load
+		var g: RefCounted = Ground.new()
+		g.call(&"_start", v.world, k)
+		host.open_screen(&"map")
+		await _frames(1)
+		host.close()
+		await _frames(1)
+		half_drawn.append(not bool(g.get(&"ready")))
+		var land_was := v.world.landscape
+		await _send(&"quick_load")
+		u.check(await _until(func() -> bool: return v.world.landscape != land_was and not bool(launcher.get(&"_veiled_busy")), 60000), "CM14: the quick load gives him another valley (%s)" % k)
+		left.append(g)
+	var stopped := await _until(func() -> bool: return left.all(func(g: RefCounted) -> bool: return g.get(&"_ls") == null), 20000)
+	u.check(half_drawn == [true, true, true] and stopped and not left.any(func(g: RefCounted) -> bool: return g.get(&"ready")), "CM14: loaded while the map is drawn, the sheets of the valley he left stop, and none of them counts as drawn",
+		[half_drawn, left.map(func(g: RefCounted) -> Array: return [g.get(&"kind"), g.get(&"ready"), g.get(&"_gone")])])
+	var anew := Ground.of(v.world, "valley")
+	host.open_screen(&"map")
+	u.check(not left.has(anew) and await _until(func() -> bool: return bool(anew.get(&"ready")) and (page.get(&"_chart") as Dictionary)["ground"] != null, 120000) and (anew.get(&"houses") as Array).size() > 0, "CM14: the journey he went back to draws its own")
+	await _frames(5)
+	var before := _sheets_kept(v.world)
+	var old: RefCounted = Ground.new()                 # headless draws no picture: one is hung up by hand
+	var picture := SubViewport.new()
+	picture.name = "ChartSheet_old"
+	v.world.add_child(picture)
+	old.set(&"_vp", picture)
+	await _frames(2)
+	var hung_up := _sheets_kept(v.world)
+	old = null
+	await _frames(2)
+	u.check(hung_up == before + 1 and _sheets_kept(v.world) == before and before == 0, "CM14: a sheet nobody holds any more takes its picture out of the world", [before, hung_up, _sheets_kept(v.world)])
+	u.check(ear.heard.is_empty(), "CM14: and nothing cried out on the way", ear.heard.slice(0, 4))
+	ear.call(&"_log_error", "f", "chart_ground.gd", 1, "planted", "", false, Logger.ERROR_TYPE_SCRIPT, [] as Array[ScriptBacktrace])
+	u.check(ear.heard.size() > 0, "CM14 planted: a script's error is heard")
+	OS.remove_logger(ear)
 	quit(u.finish())
+
+
+## Hears the script errors, from the workers too.
+class Ear extends Logger:
+	var heard: Array[String] = []
+
+	func _log_error(_function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _traces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_SCRIPT:
+			heard.append("%s:%d %s %s" % [file, line, code, rationale])
+
+
+static func towns_at(canvas: Control) -> Array:
+	return (canvas.get(&"places") as Array).filter(func(p: Dictionary) -> bool: return String(p["kind"]) == "town").map(func(p: Dictionary) -> Vector2: return p["at"])
+
+
+static func _on_town(rows: Array) -> bool:
+	var flags := rows.filter(func(r: Dictionary) -> bool: return r["what"] == "goal")
+	return rows.any(func(r: Dictionary) -> bool: return r["what"] == "town" and (r["mark"] as Rect2).intersects(flags[0]["mark"]))
+
+
+func _sheets_kept(w: ValleyWorld) -> int:
+	return w.get_children().filter(func(c: Node) -> bool: return String(c.name).contains("ChartSheet")).size()
 
 
 func _has_roof(roofs: Array, at: Vector2) -> bool:
@@ -297,9 +428,10 @@ func _has_roof(roofs: Array, at: Vector2) -> bool:
 
 func _boot() -> LivingValley:
 	var tmp := OS.get_user_data_dir().path_join("map_country")
+	DirAccess.remove_absolute(tmp.path_join("quick.rlmsav"))
 	for d: String in ["saves", "prefs"]:
 		DirAccess.make_dir_recursive_absolute(tmp.path_join(d))
-	var launcher := (load("res://scenes/launcher.tscn") as PackedScene).instantiate() as RealmLauncher
+	launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate() as RealmLauncher
 	launcher.parse_cli_on_ready = false
 	launcher.auto_quit_on_exit = false
 	launcher.enable_menu_backdrop = false
@@ -317,6 +449,7 @@ func _boot() -> LivingValley:
 	var lv := launcher.active_world as LivingValley
 	if lv == null:
 		return null
+	lv.quick_save_base = tmp.path_join("quick.rlmsav")
 	await _until(func() -> bool: return not ValleyArrival.is_arriving(lv), 60000)
 	ValleyOrientation.of(lv).choose("begin")
 	await _frames(5)
