@@ -6,7 +6,7 @@ extends "res://tests/qa/pt10/pu_base.gd"
 var idx := 1
 var hour0 := 16.5
 var nights := 2
-var inn := {}
+var tap := {}
 var tl: TownLife
 var said_before := {}
 var word_for_word := 0
@@ -49,9 +49,9 @@ func _run() -> void:
 	for b: Dictionary in tl.businesses(p.v):
 		if String(b["kind"]) in ["inn", "tavern", "alehouse"] and (b["pos"] as Vector3).distance_to(c) < float(pl["radius_m"]) + 60.0:
 			print("[eve] a house: %s (%s, %s) %s" % [b["name"], b["kind"], b["keeper"], "open" if tl.is_open_now(p.v, b) else "SHUT"])
-			if inn.is_empty() or String(b["kind"]) == "inn":
-				inn = b
-	if inn.is_empty():
+			if tap.is_empty() or String(b["kind"]) == "inn":
+				tap = b
+	if tap.is_empty():
 		out("NO INN")
 		quit(0)
 		return
@@ -72,9 +72,9 @@ func _run() -> void:
 
 ## Before the door; the words he gets there as he turns round.
 func to_door() -> void:
-	await travel(inn["pos"], 1.6, 150.0)
+	await travel(tap["pos"], 1.6, 150.0)
 	for q in 12:
-		if p.hud_prompt().contains(String(inn["name"])):
+		if p.hud_prompt().contains(String(tap["name"])):
 			break
 		p.look_at(p.v.player_actor.global_position + Vector3(sin(q * TAU / 12.0), 0, cos(q * TAU / 12.0)) * 3.0)
 		await p.idle(0.2)
@@ -166,7 +166,7 @@ func evening(n: int) -> void:
 		out("  to %s, %.1f m: '%s' -> talk open %s: %s" % [s["name"], d, pr, str(talk.is_open()), page])
 		spoke += 1
 		await p.close_all()
-	out("where he stands: %.1f m from the inn's door, on the floor %s" % [pc.global_position.distance_to(inn["pos"]), str(pc.is_on_floor())])
+	out("where he stands: %.1f m from the inn's door, on the floor %s" % [pc.global_position.distance_to(tap["pos"]), str(pc.is_on_floor())])
 
 
 ## Up to bed as the page words it: the table's own row, or the house's.
@@ -177,7 +177,7 @@ func bed() -> void:
 		if p.tick() - tk > 240:
 			break
 		if p.card_ids().is_empty():
-			if not p.hud_prompt().contains(String(inn["name"])):
+			if not p.hud_prompt().contains(String(tap["name"])):
 				await to_door()
 			await p.key("E")
 			await p.idle(1.2)

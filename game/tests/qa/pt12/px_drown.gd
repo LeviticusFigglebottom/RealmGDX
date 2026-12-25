@@ -46,6 +46,11 @@ func _run() -> void:
 	quit(0)
 
 
+## Seconds of the game's own time (a loaded machine takes several ticks a picture).
+func secs(from: int) -> float:
+	return float(Engine.get_physics_frames() - from) / float(Engine.physics_ticks_per_second)
+
+
 func deep() -> Vector3:
 	var best := Vector3.INF
 	var from := Vector2(road_out()[0])
@@ -66,10 +71,11 @@ func once(vw: ValleyWater, n: int) -> void:
 	var t0 := p.tick()
 	var last := ""
 	Input.action_press(&"crouch")
+	var f0 := Engine.get_physics_frames()
 	var t := 0.0
 	while t < 60.0 and not a.is_down():
-		await p.frames(15)
-		t += 0.25
+		await p.frames(4)
+		t = secs(f0)
 		var now := " | ".join(on_screen())
 		if now != last:
 			last = now
@@ -78,10 +84,11 @@ func once(vw: ValleyWater, n: int) -> void:
 	Input.action_release(&"crouch")
 	out("DOWN %s after %.1f s: %s" % [str(a.is_down()), t, " | ".join(on_screen()).left(400)])
 	t = 0.0
+	f0 = Engine.get_physics_frames()
 	last = ""
 	while t < 45.0:
-		await p.frames(15)
-		t += 0.25
+		await p.frames(4)
+		t = secs(f0)
 		var now2 := " | ".join(on_screen())
 		if now2 != last:
 			last = now2
@@ -93,7 +100,15 @@ func once(vw: ValleyWater, n: int) -> void:
 	if q.distance_to(vw.post_pos) < 12.0:
 		p.look_at(vw.wade_pos())
 		await p.idle(0.8)
-		out("beside Osric: '%s'" % p.hud_prompt())
+		out("beside Osric, where he wakes: '%s'" % p.hud_prompt())
+		if p.hud_prompt() == "":
+			for r: float in [1.2, 0.6]:
+				await p.walk_keys(vw.wade_pos(), r, 5.0)
+				p.look_at(vw.wade_pos())
+				await p.idle(0.8)
+				out("up to him, %.1f m from him, %.1f m from his post: '%s'" % [a.global_position.distance_to(vw.wade_pos()), a.global_position.distance_to(vw.post_pos), p.hud_prompt()])
+				if p.hud_prompt() != "":
+					break
 		await p.key("E")
 		await p.idle(1.2)
 		out("E: %s || rows %s | whole %s" % [p.card_text(), str(p.card_ids()), " | ".join(on_screen()).left(700)])
@@ -136,3 +151,45 @@ func differs(a: Dictionary, b: Dictionary) -> Array:
 		if str(a[k]) != str(b.get(k)):
 			r.append("%s: %s -> %s" % [k, str(a[k]).left(200), str(b.get(k)).left(200)])
 	return r
+
+
+# as pq_folk has them (that one stands in another family of drivers)
+func on_screen() -> Array:
+	var r: Array = []
+	for c: Node in root.find_children("*", "Control", true, false):
+		if not (c as Control).is_visible_in_tree():
+			continue
+		var t := ""
+		if c is Label or c is Button:
+			t = String(c.get("text"))
+		elif c is RichTextLabel:
+			t = (c as RichTextLabel).get_parsed_text()
+		t = t.strip_edges().replace("\n", " ")
+		if t.length() > 1 and not r.has(t):
+			r.append(t)
+	return r
+
+
+func one(o: Dictionary) -> void:
+	for _t in 3:
+		var at := where_now(str(o.id))
+		if at == Vector3.INF or p.v.player_actor.global_position.distance_to(at) < 2.4:
+			break
+		await p.go(at, 1.5, false)
+	var at2 := where_now(str(o.id))
+	if at2 == Vector3.INF:
+		return
+	p.look_at(at2)
+	await p.idle(0.8)
+	var pr := p.hud_prompt()
+	await p.key("E")
+	await p.idle(1.4)
+	out("speaks with %s: '%s': %s" % [str(o.get("name", o.id)), pr, " | ".join(on_screen()).left(700)])
+	await p.close_all()
+
+
+func where_now(id: String) -> Vector3:
+	for o: Dictionary in p.v._deeds_presenter().observers():
+		if str(o.id) == id:
+			return o.pos
+	return Vector3.INF
