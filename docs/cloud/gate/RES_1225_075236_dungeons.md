@@ -1,6 +1,6 @@
-# Result 1225_075236_dungeons (part, 5 to come, by GT6)
+# Result 1225_075236_dungeons (part, 4 to come, by GT6)
 - branch: claude/prod-mouths @ 4d7bd186; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 5 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 0
+- **1 pass, 2 red, 4 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 0
 
 Taken by GT6 whole, 07:53 UTC: test_db_mouths_walk first, then test_db_mouths, test_site_dungeon_entrance, test_region_entrances, then test_country_kept.
 
@@ -15,6 +15,7 @@ The unmarked test_db_mouths (rc -15) I stopped as well: it had read the mended l
 |---|---|---|---|---|---|
 | test_db_mouths | 4d7bd186 | **FAIL** rc=-15 | 72 | 3.1 | 0 |
 | test_db_mouths_walk [--fixed-fps 60] | 4d7bd186 | **FAIL** rc=-15 | 185 | 3.2 | 56 |
+| test_db_mouths (ease_mended) | 4d7bd186 | pass | 249 | 3.3 | 0 |
 
 **test_db_mouths** @ 4d7bd186 (rc=-15, 72 s)
 ```
