@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 02:01 UTC, by GT5; 42 of 51)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 02:03 UTC, by GT5; 43 of 51)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -46,8 +46,9 @@
 | test_world_audio_bridge | 85 of 85 passed in its first minute, then it did not exit; ended by GT5 after 19 min | 1198 | 2.8 | 0 | 0 |
 | test_release_dev_gate | PASS | 264 | 4.0 | 0 | 1 |
 | test_release_flow_probe | PASS | 272 | 3.9 | 0 | 2 |
+| test_journey_continuity_REGION_0 | **red** (exit 1) | 243 | 5.1 | 0 | 1 |
 
-Still to come: test_journey_continuity_REGION_0, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
@@ -135,6 +136,11 @@ TEST living_den FAIL (13 checks, 2 failed)
   [FAIL] [JC15] F7 back to the valley keeps the Chronicle hash -- 0xa38321b9b5a048 -> 0x7b55d857ac053b
 ```
 
+
+### test_journey_continuity_REGION_0: failing lines
+```
+  [FAIL] [JC15] F7 back to the valley keeps the Chronicle hash -- 0xa38321b9b5a048 -> 0x7b55d857ac053b
+```
 
 ## Notes
 - **test_data_packs, 25 rows, one cause and the test's: DataPacks.list_json('biomes') adds the country's own biomes when the country is on (data_packs.gd:552, on purpose), and the test holds every listing and digest against the plain folder.** So the switch's, no fault in play as far as the code reads. One run with REALM_REGION=0 to confirm it.
