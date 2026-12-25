@@ -4,6 +4,8 @@
 
 **Taken by GT10, 18:20 UTC, whole, first on this box.** An import comes first.
 
+**(1) PH7 is green, all its lines below; the one FAIL is the known PH1 plate4 of s3_site_12 (25 of 26).** test_every_script_loads: green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_site_puzzles_by_hand (PURE) | c486b783 | **FAIL** rc=1 | 620 | 4.2 | 0 |
