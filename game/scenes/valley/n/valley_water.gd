@@ -56,6 +56,7 @@ var _prompt_owned := false
 var _seen_load := 0
 var _saved_layers: Dictionary = {}   # actor instance id -> [layer, mask]
 var drowned: Dictionary = {}         # slot -> where the water beat him, until he is told what came of it
+var _had_out: Dictionary = {}        # slot -> true from the plan of his rescue until he is set down on dry land
 var _fight_told: Dictionary = {}     # slot -> true while the fight he was told of goes on
 var _gasp_lock: Dictionary = {}      # slot -> true until breath is back
 const COUGH_S := 2.5                 # he bobs at the surface as he comes up: that is one cough, not one for each wave over his face
@@ -772,6 +773,15 @@ func _tick_swim(slot: int, dt: float) -> void:
 	var a := _actor(slot)
 	if sess == null or sess.swim == null or a == null or not sess.swim.has_slot(slot):
 		return
+	# He who was had out of the water is set down where the land may still be being laid, and nobody steps his swim there: it stayed the
+	# one he drowned in, and he choked on, on dry land, until he fell a second time (QA AUDIT_11).
+	if _had_out.has(slot) and not a.is_down():
+		_had_out.erase(slot)
+		sess.swim.had_out(slot)
+		a.in_water = false
+		a.is_swimming = false
+	if world != null and world.is_held(a) and sess.swim.fight_of(slot) <= 0.0 and bool(sess.swim.state_of(slot).get("head_under", false)):
+		return                                           # (taken up again under water: he holds his breath until the water is there)
 	var sst := sess.swim.state_of(slot)
 	var swimming := bool(sst.get("swimming", false))
 	if swimming and a.vitals != null:
@@ -837,6 +847,7 @@ static func rescue(p_host: Node, plan: Dictionary) -> Dictionary:
 		return plan
 	var at: Vector3 = w.drowned[slot]
 	w.drowned.erase(slot)
+	w._had_out[slot] = true
 	var out := plan.duplicate()
 	out["victor"] = &"water"
 	var taken := int(out.get("coin_taken", 0))
