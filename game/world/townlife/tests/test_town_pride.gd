@@ -29,7 +29,11 @@ func _ok(id: String, ok: bool, what: String, detail := "") -> void:
 
 static func rows_of(d: RegionDesign, seed: int) -> Array:
 	var out: Array = []
-	for rec: Dictionary in d.settlement_recs:
+	for i in d.settlement_recs.size():
+		var rec: Dictionary = d.settlement_recs[i]
+		if int(rec.get("settlement_id", 0)) == 0:              # a plan without a Chronicle names nobody
+			rec["settlement_id"] = seed * 100 + i + 1
+			rec["name"] = "Testham" + ["ford", "wick", "stead", "mere"][i % 4]
 		var t := TownSizes.from_record(rec)
 		t["own_people"] = true
 		t["people"] = TownSizes.people_of(SettlementPeople.cast(rec, d.seed_val))
@@ -179,7 +183,7 @@ func _said(first: Array) -> void:
 		var of_own := told.filter(func(x: String) -> bool: return own.has(x)).size()
 		var of_near := told.filter(func(x: String) -> bool: return theirs.has(x)).size()
 		if own.size() != 3 or theirs.size() != 4 or not theirs.all(func(x: String) -> bool: return near.any(func(n: Dictionary) -> bool: return x.contains(n["name"]))) \
-				or not (own.has(told[0]) or theirs.has(told[0])) or of_own < 1 or of_own + of_near < 3 or _uniq(told) != told.size() or str(vs).contains("{"):
+				or not own.has(told[0]) or of_own < 1 or of_own + of_near < 3 or _uniq(told) != told.size() or vs.any(func(x: Dictionary) -> bool: return String(x["t"]).contains("{")):
 			wrong.append("%s: first '%s', own %d, near %d of %d" % [t["name"], told[0], of_own, of_near, told.size()])
 		var ab := TownIdentity.about(t, rows, 0, false)
 		if not String(ab[0]).contains(String(TownPride.of_town(t)["known"])) or not ab.any(func(l: String) -> bool: return theirs.has(l)):

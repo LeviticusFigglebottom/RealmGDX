@@ -133,14 +133,14 @@ static func near_line(nb: Dictionary, by: Dictionary) -> String:
 
 
 ## What the people of `town` may say of their own accord (SettlementVoice): of their own pride, and of their neighbours'.
-## [{t, who?, see}].
+## [{t, who?, see?, own?}].
 static func voices(town: Dictionary, near: Array) -> Array:
 	var out: Array = []
 	var args := {"town": town.get("name", "")}
 	for l: Dictionary in (of_town(town).get("say", []) as Array):
-		var x := {"t": TownModel.fill(String(l["t"]), args)}
+		var x := {"t": TownModel.fill(String(l["t"]), args), "own": true}
 		if l.has("who"):
-			x["who"] = l["who"]
+			x["who"] = (l["who"] as Array) + (["youth"] if (l["who"] as Array).has("adult") else [])
 		out.append(x)
 	for nb: Dictionary in near:
 		for n: Variant in (of_town(nb).get("near", []) as Array):

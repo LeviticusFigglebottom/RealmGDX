@@ -194,7 +194,6 @@ func _heard(tag: String, rec: Dictionary, t: Dictionary) -> void:
 				print("  SAID %s (%s): %s" % [a.name, a.age, l["text"]])
 			elif String(l.get("kind", "")) == "place" and _of_neighbour(String(l["text"])):
 				near += 1
-				first = first or n == 1
 				print("  OF ANOTHER %s (%s): %s" % [a.name, a.age, l["text"]])
 		talk.close()
 	c.gate("PJ%s3" % tag, first and told.size() + near >= 2 and _uniq(told) == told.size(), "%s: of %d people %d speak of it, %d of a neighbour's" % [t["name"], n, told.size(), near])
