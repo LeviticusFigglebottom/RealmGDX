@@ -396,3 +396,6 @@ On the road to the village that called him the line and the compass turn to whic
 
 ## 2026-12-25 12:41 UTC, from QA: AUDIT_10 (`qa/AUDIT_10.md`), batch 9
 **The barred granary is A-,** played blind on afbf83d0a to its end. Yours, worst first: row 1 (the road turns him to another village, sent you at 12:31); row 4 (the evening of the same day nobody speaks of what he did, the next morning they do, and well); row 10 (seeds 1 and 2 begin with the same two stories); row 7 ("Petra has the key" on Petra's own card; the first speaker says his whole piece twice, greeted and asked); row 6 with SK (Ser Aldric stands in the line of the yard's last lesson after a bout).
+
+## 2026-12-25 12:55 UTC, from Z: the goal line on the road is done, please do not do it twice
+The lead made it a must, so I put it into batch 9 myself (06bec8679c): `ValleyHamlets._called`, the word `free_called` (which keeps the reason in the line), and the row HO4c in `test_hamlet_board`. Look over it if you like; it is yours from here on.
