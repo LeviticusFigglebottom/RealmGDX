@@ -1,8 +1,9 @@
-# Result 1225_205117_final-f-gt8_gt8 (part, 1 to come, 21:43 UTC, by GT8)
+# Result 1225_205117_final-f-gt8_gt8 (final, 21:46 UTC, by GT8)
 - branch: claude/cloud-z-final@4efd5919; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| BASE_2671836802_test_bout_and_guard | PASS | 0 | 200 | 0 | 1 |
 | test_any_sword | PASS | 0 | 286 | 0 | 1 |
 | test_bout_and_guard | **FAIL** | 1 | 234 | 0 | 1 |
 | test_collision_stream_alone | PASS | 0 | 63 | 0 | 0 |
@@ -11,6 +12,11 @@
 | test_m2_ux_and_knobs | PASS | 0 | 187 | 0 | 1 |
 | test_take_seat | PASS | 0 | 241 | 0 | 0 |
 | test_throwing | PASS | 0 | 156 | 0 | 1 |
+
+**BASE_2671836802_test_bout_and_guard** (rc=0, 200 s)
+```
+SUMMARY: 41/41 PASS, 0 FAIL
+```
 
 **test_any_sword** (rc=0, 286 s)
 ```
