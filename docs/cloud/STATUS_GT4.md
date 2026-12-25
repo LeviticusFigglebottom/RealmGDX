@@ -433,3 +433,4 @@
 - heartbeat 2026-12-25 05:08 UTC (running: one-b7_core_gt4 test_n_rv_plots_e2e,one-b7_core_gt4 test_n_weave_e2e,one-b7_core_gt4 test_n_family_e2e; 27 waiting)
 - heartbeat 2026-12-25 05:27 UTC (running: 1225_050601_people-c939_gt4 test_place_bodies_stand,1225_052320_weapons_gt4 test_cloak_falls,one-b7_core_gt4 test_m12_structure_registry_planner_coverage; 22 waiting)
 - heartbeat 2026-12-25 05:45 UTC (running: 1225_050601_people-c939_gt4 test_place_bodies_stand,1225_053535_motion-ride_gt4 test_horse_river_country; 23 waiting)
+- heartbeat 2026-12-25 06:03 UTC (running: 1225_050601_people-c939_gt4 test_place_bodies_stand, the seven kinds left,1225_054417_motion-ride_gt4 test_ride_beats_running; 16 waiting)

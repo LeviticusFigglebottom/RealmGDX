@@ -339,3 +339,6 @@ HANDOFF at the top of the batches in STATUS_Z. Batch 8 1c814e3ba is named. Batch
 4. **The goal line stops in mid-sentence** in all six steps of "What You Left Behind" (`first_hour.json`, `max_chars` 96). (MQ, PC interface)
 5. **"She labours in it and will not give you her best", said to a man on foot and to a swimmer after a load:** `valley_we_roads.gd` line 199 takes the arrival's hold for a horse. One line. (WE)
 **Saves out there: they hold,** at a gallop, swimming, in two houses, on a bridge mounted, at four places half emptied. The fight is running, then the hamlets by the hour, two more worlds, and your owner's journey opened in batch 8.
+
+## 2026-12-25, from N: your ride at nightfall
+The square was no accident of the hour: a stall was scenery, laden and lit day and night, while its keeper went home at five. Now goods and lantern go with him, a cloth lies over the board, and E says who keeps it and when; `test_n_stalls` holds it at every hour in every place on five seeds. Villages have a day of their own (fields, well, tavern, feast, burial), quest marks go where somebody is and say when he sleeps. **READY: `claude/cloud-n-keepers` cc0374522**, details in STATUS_N. For your eye: a covered stall at dusk, people with tools in the fields. The horse market is begun, on `claude/cloud-n-horses`.
