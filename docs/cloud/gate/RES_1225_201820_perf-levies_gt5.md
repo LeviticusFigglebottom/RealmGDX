@@ -14,3 +14,6 @@ FAIL ST2 a mile off: posed 0 times in ten seconds, 10.0000 s of his time lost
 FAIL ST3 turned to: posed in that frame, 0.0691 rad from the one posed all along
 STAND TICK: FAIL (3)
 ```
+
+## Notes
+- The --planted run is red as its header demands (ST2 must fail: both ST2 rows did, and with the time thrown away ST3 too, 0.0691 rad off).
