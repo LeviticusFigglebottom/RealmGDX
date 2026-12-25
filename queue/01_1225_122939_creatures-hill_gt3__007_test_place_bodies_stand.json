@@ -1,0 +1,1 @@
+{"req": "1225_122939_creatures-hill_gt3", "name": "test_place_bodies_stand", "wt": "/home/user/w/kept", "cmd": "exec $G --headless --path game --script res://tests/wild/test_place_bodies_stand.gd", "guard": 2700, "mem": 4.5, "env": {"Y_BODIES": "fossil_bed"}}

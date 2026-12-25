@@ -483,5 +483,17 @@
  "1225_115602_perf-same3_gt3": {
   "branch": "claude/prod-perf-plan-cmp",
   "commit": "bd52a9de5"
+ },
+ "1225_125231_motion-water12c_gt3": {
+  "branch": "claude/prod-motion-water",
+  "commit": "00f623297"
+ },
+ "1225_125444_weapons_gt3": {
+  "branch": "claude/prod-weapons-probe",
+  "commit": "58eec4e2c"
+ },
+ "1225_122939_creatures-hill_gt3": {
+  "branch": "claude/prod-creatures-hill",
+  "commit": "b06cd6221"
  }
 }

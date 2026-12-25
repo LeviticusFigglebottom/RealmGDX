@@ -1,0 +1,1 @@
+{"req": "1225_125231_motion-water12c_gt3", "name": "test_defeat_frame", "wt": "/home/user/w/mwat", "cmd": "exec $G --headless --path game --script res://tests/life/test_defeat_frame.gd", "guard": 2700, "mem": 4.8}

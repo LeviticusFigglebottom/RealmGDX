@@ -603,3 +603,5 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 12:45:00 1225_102226_worldgen_gt3 {'name': 'test_place_room', 'verdict': 'PASS', 'rc': 0, 'sec': 584, 'peak': 3.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '12:45'}
 12:48:02 1225_123345_weapons_gt3 {'name': 'test_throwing', 'verdict': 'PASS', 'rc': 0, 'sec': 181, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '12:48'}
 12:48:51 1225_123345_weapons_gt3 {'name': 'test_shot_as_drawn', 'verdict': 'PASS', 'rc': 0, 'sec': 357, 'peak': 4.4, 'se': 0, 'leak': True, 'beside': 2, 'end': '12:48'}
+12:54:23 1225_123345_weapons_gt3 {'name': 'test_aim_clear', 'verdict': 'PASS', 'rc': 0, 'sec': 331, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 1, 'end': '12:54'}
+12:58:06 1225_115602_perf-same3_gt3 {'name': 'plan_cmp_15_19', 'verdict': 'PASS', 'rc': 0, 'sec': 605, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '12:58'}
