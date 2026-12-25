@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-first-a_gt3 (part, 5 to come, 00:22 UTC, by GT3)
+# Result 1224_233500_switch-first-a_gt3 (part, 4 to come, 00:31 UTC, by GT3)
 - branch: claude/cloud-t-switch @ d7bfed25c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **From 00:08 UTC on `claude/pc-country-on` 4d04747b0:** test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts and a second look at the crash (row test_config_menu_offer.on_4d04747b). All others here are d7bfed25c. test_ws8b_valley_barrow, test_barrow_end and test_valley_save_behind_play are GT4's.
@@ -18,7 +18,7 @@ What follows is d7bfed25c. **test_config_menu_offer: the switch's, twice over (w
 
 **test_we_horse_keys: 27/30, three rows; whose they are comes with .region_0.** (1) RIDE "the move keys take her out from the rail": she is caught at a wall at (19.4, -9.9), 8.4 m from home. (2, 3) HOLLOW: in Stag Hollow the key offers "Read the tracks in Stag Hollow (your licence covers it)" where the test wants the word "Hunt", and in six days no deer falls to him.
 
-11 pass, 7 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e, test_pad_first_hour, test_save_memory, test_save_memory.region_0, test_save_memory.run2_after_settling, test_text_fit_inn_talk, test_we_horse_keys
+11 pass, 8 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e, test_pad_first_hour, test_save_memory, test_save_memory.region_0, test_save_memory.run2_after_settling, test_text_fit_inn_talk, test_we_horse_keys, test_we_horse_keys.region_0
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -38,6 +38,7 @@ What follows is d7bfed25c. **test_config_menu_offer: the switch's, twice over (w
 | test_save_memory.run2_after_settling | PASS | 414 | 4.3 | 2 |
 | test_text_fit_inn_talk | PASS | 98 | 4.8 | 1 |
 | test_we_horse_keys | **red** | 579 | 4.1 | 1 |
+| test_we_horse_keys.region_0 | **red** | 502 | 4.1 | 2 |
 | test_world_days_follow | PASS | 52 | 2.7 | 2 |
 | test_ws8b_barrow_save | PASS | 219 | 2.9 | 3 |
 
@@ -92,6 +93,12 @@ SAVE MEMORY: FAIL (5/6)
 test_we_horse_keys:
 ```
   [FAIL] RIDE :: the move keys take her out from the rail -- 8.4 m from home
+  [FAIL] HOLLOW :: in the hollow the key hunts, and says the licence covers it -- [@interact] Read the tracks in Stag Hollow (your licence covers it)
+  [FAIL] HOLLOW :: a deer falls to him, and it is no deed -- 0 pieces, deeds 1 -> 1
+```
+
+test_we_horse_keys.region_0:
+```
   [FAIL] HOLLOW :: in the hollow the key hunts, and says the licence covers it -- [@interact] Read the tracks in Stag Hollow (your licence covers it)
   [FAIL] HOLLOW :: a deer falls to him, and it is no deed -- 0 pieces, deeds 1 -> 1
 ```
