@@ -1,11 +1,12 @@
-# Result 1225_064638_motion-water_gt9 (part, 6 to come, by GT9)
+# Result 1225_064638_motion-water_gt9 (part, 5 to come, by GT9)
 - branch: claude/prod-motion-water @ 932b1774; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 06:49 UTC: test_shoulder_closed, test_shoulder_attach, test_at_ease, test_step_slopes, test_ride_pose, test_horse_ride, test_valley_saddle.** What is not named here is free.
 test_every_script_loads, test_ladder_in_play and test_site_ladders are GT10's.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_shoulder_closed | 932b1774 | pass | 407 | 3.3 | 0 |
 | test_shoulder_attach | 932b1774 | pass | 46 | 3.1 | 0 |
 
