@@ -38,7 +38,9 @@
 
 **Taken by GT8, 12:58 UTC: test_cloak_falls.** What is not named here is not mine.
 
-All its lines (long ones cut at 300 characters):
+**54 of 64; the engine refuses 644 meshes on the way:** `Condition "!fc || ((fc % 3) != 0)" is true` at triangle_mesh.cpp create, called from boots_through (test_cloak_falls.gd, by _boots, _person). A face list that is empty or no multiple of three makes no triangle mesh, so in those looks nothing can go through the cloth: "0.0 cm in 0 of 90 looks" may be a look that did not look.
+
+All CF lines (the test's own words: ok or BAD counts):
 ```
   [PASS] CF0 ok   cloak: his near body is there, and the cloak on it
   [PASS] CF1 ok   cloak, walk: the hem goes 40 mm in a frame at most (17 frames after he sets off), a foot 72
@@ -70,125 +72,40 @@ All its lines (long ones cut at 300 characters):
   [PASS] CF7 ok   walks and strikes: the hem goes 40 mm in a frame at most (planted, it is where it has to be at once: 75)
   [PASS] CF7 ok   runs and strikes: the hem goes 40 mm in a frame at most (planted, it is where it has to be at once: 59)
   [PASS] CF7 ok   planted, it is where it has to be at once: [69, 75, 59] mm in a frame, still, walking, running
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
-   at: create (core/math/triangle_mesh.cpp:114)
-   GDScript backtrace (most recent call first):
-       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
-       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
-       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
-       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
-ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+  [PASS] CF5 ok   hem 1.6 under the knee, walks: a boot or calf 0.0 cm through the cloth at (0.0, 0.0, 0.0), frame 0, in 0 of 90 looks; 201722 corners met cloth
+  [PASS] CF5 ok   hem 1.6 under the knee, trots: a boot or calf 0.0 cm through the cloth at (0.0, 0.0, 0.0), frame 0, in 0 of 90 looks; 246127 corners met cloth
+  [PASS] CF5 ok   hem 1.6 under the knee, runs: a boot or calf 0.0 cm through the cloth at (0.0, 0.0, 0.0), frame 0, in 0 of 90 looks; 195940 corners met cloth
+  [PASS] CF5 ok   hem 1.6 under the knee, back: a boot or calf 0.0 cm through the cloth at (0.0, 0.0, 0.0), frame 0, in 0 of 90 looks; 274046 corners met cloth
+  [PASS] CF5 ok   hem 1.6 under the knee, left: a boot or calf 0.0 cm through the cloth at (0.0, 0.0, 0.0), frame 0, in 0 of 90 looks; 42853 corners met cloth
+  [PASS] CF5 ok   hem 1.6 under the knee, right: a boot or calf 0.0 cm through the cloth at (0.0, 0.0, 0.0), frame 0, in 0 of 90 looks; 206804 corners met cloth
+  [PASS] CF6 ok   hem 1.6, planted, a cloak that stands off for nobody, he runs: 25.0 cm (217594 corners met cloth, 1167492 in the rows above)
+  [FAIL] CF8 ok   shield on his back, walks: a boot or calf 0.0 cm through the cloth at (0.0, 0.0, 0.0), frame 0, in 0 of 90 looks; 44020 corners met cloth; the hem goes 40 mm in a frame at most
+  [FAIL] CF8 ok   ... and the cloth is 0.0 cm before the board at most (188018 places looked at); it tips by 10.1 degrees at most
+  [FAIL] CF9 ok   ... no cloth further forward than 7.2 cm before the middle of his hips, at (4.1, -5.4, 1.2)
+  [FAIL] CF10 BAD  ... and at rest its hem hangs 22.8 cm behind his calf
+  [FAIL] CF8 BAD  shield on his back, trots: a boot or calf 4.1 cm through the cloth at (-4.1, -10.5, -8.0), frame 189, in 6 of 90 looks; 70986 corners met cloth; the hem goes 40 mm in a frame at most
+  [FAIL] CF8 ok   ... and the cloth is 0.0 cm before the board at most (187949 places looked at); it tips by 10.2 degrees at most
+  [FAIL] CF9 ok   ... no cloth further forward than 6.8 cm before the middle of his hips, at (4.4, -4.8, 1.1)
+  [FAIL] CF10 BAD  ... and at rest its hem hangs 23.8 cm behind his calf
+  [FAIL] CF8 BAD  shield on his back, runs: a boot or calf 6.8 cm through the cloth at (-4.2, -10.4, -8.5), frame 15, in 1 of 90 looks; 118987 corners met cloth; the hem goes 40 mm in a frame at most
+  [FAIL] CF8 ok   ... and the cloth is 0.0 cm before the board at most (188083 places looked at); it tips by 10.1 degrees at most
+  [FAIL] CF9 ok   ... no cloth further forward than 4.6 cm before the middle of his hips, at (4.0, -5.2, 0.7)
+  [FAIL] CF10 BAD  ... and at rest its hem hangs 17.2 cm behind his calf
+  [FAIL] CF8 BAD  shield on his back, back: a boot or calf 7.0 cm through the cloth at (-3.6, -6.7, -3.1), frame 93, in 1 of 90 looks; 78747 corners met cloth; the hem goes 40 mm in a frame at most
+  [FAIL] CF8 ok   ... and the cloth is 0.0 cm before the board at most (189623 places looked at); it tips by 10.1 degrees at most
+  [FAIL] CF9 BAD  ... no cloth further forward than 15.1 cm before the middle of his hips, at (3.6, -5.4, 2.4)
+  [FAIL] CF10 BAD  ... and at rest its hem hangs 26.2 cm behind his calf
+  [FAIL] CF8 ok   shield on his back, left: a boot or calf 0.0 cm through the cloth at (0.0, 0.0, 0.0), frame 0, in 0 of 90 looks; 43320 corners met cloth; the hem goes 40 mm in a frame at most
+  [FAIL] CF8 ok   ... and the cloth is 0.0 cm before the board at most (188659 places looked at); it tips by 10.0 degrees at most
+  [FAIL] CF9 ok   ... no cloth further forward than 10.2 cm before the middle of his hips, at (3.7, -5.5, 1.6)
+  [FAIL] CF10 BAD  ... and at rest its hem hangs 18.1 cm behind his calf
+  [FAIL] CF8 ok   shield on his back, right: a boot or calf 0.0 cm through the cloth at (0.0, 0.0, 0.0), frame 0, in 0 of 90 looks; 43551 corners met cloth; the hem goes 40 mm in a frame at most
+  [FAIL] CF8 ok   ... and the cloth is 0.0 cm before the board at most (188798 places looked at); it tips by 9.9 degrees at most
+  [FAIL] CF9 ok   ... no cloth further forward than 11.0 cm before the middle of his hips, at (4.1, -5.4, 1.8)
+  [FAIL] CF10 BAD  ... and at rest its hem hangs 22.4 cm behind his calf
+  [FAIL] CF9 ok   planted, one stiff piece: 54.8 cm
+  [FAIL] CF10 ok   planted, the hem held out: 26.8 cm
+  [FAIL] CF8 ok   planted, the board does not go with the cloth: that is 44.2 cm before it
+CLOAK FALLS: 54 of 64
 ```
 
