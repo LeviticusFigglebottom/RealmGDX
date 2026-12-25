@@ -42,6 +42,17 @@ func _aldric() -> Dictionary:
 	return ce._targets_by_id["duelist_ser_aldric"]
 
 
+## A cut at Ser Aldric from where he is struck at: within a step of him and toward him, wherever the bout has left the two. (It went to the
+## north whoever stood where, and reached him one time in two.)
+func _cut() -> Dictionary:
+	var to: Vector3 = _aldric()["pos"]
+	var way := Vector3(to.x - a.global_position.x, 0.0, to.z - a.global_position.z)
+	if way.length() > 1.3:
+		lv.world.teleport_player(a, to - way.normalized() * 1.2 + Vector3.UP * 0.05)
+	way = way.normalized() if way.length() > 0.01 else Vector3.FORWARD
+	return ce.apply_player_melee_hit(to + Vector3.UP, way, lv.weapon_loadout.get_active_moveset(), a.global_position)
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "1")
 	var base := OS.get_user_data_dir().path_join("test_bout_and_guard")
@@ -183,13 +194,13 @@ func _bouts() -> void:
 		swung = swung or String(_aldric()["state"]) in ["windup", "active"]
 	_ok("BT1", not (_aldric()["actor"] as RigActor).anim.ready, "and his blade and shield still hang")
 	_ok("BT1", least >= a.vitals.max_hp - 0.5 and not swung, "half a minute beside him: not one blow, health never under %.0f" % least)
-	var hit := ce.apply_player_melee_hit((_aldric()["pos"] as Vector3) + Vector3(0, 1.0, 0.3), Vector3(0, 0, -1), lv.weapon_loadout.get_active_moveset(), a.global_position)
+	var hit := _cut()
 	await _phys(60)
-	_ok("BT2", not bool(_aldric()["spar_active"]) and float(_aldric()["hp"]) >= float(_aldric()["max_hp"]) and not bool(hit.get("hit", false)), "a cut at him starts no bout and does him no harm (%s)" % hit.get("reason", "landed"))
+	_ok("BT2", not bool(_aldric()["spar_active"]) and float(_aldric()["hp"]) >= float(_aldric()["max_hp"]) and String(hit.get("reason", "")) == "no_bout", "a cut at him starts no bout and does him no harm (%s)" % hit.get("reason", "landed"))
 	var dl := lv.session.deeds as ValleyDeeds
 	var before := dl.log.size()
 	for i in 2:
-		ce.apply_player_melee_hit((_aldric()["pos"] as Vector3) + Vector3(0, 1.0, 0.3), Vector3(0, 0, -1), lv.weapon_loadout.get_active_moveset(), a.global_position)
+		_cut()
 		if i == 0:
 			_ok("BT2", dl.log.size() == before, "the second cut is a warning")
 	await _phys(5)
