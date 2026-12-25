@@ -4,7 +4,7 @@ extends SceneTree
 ## what he gathered stays gathered. Where a tree of today would stand in his way it is left out for that journey (KeptPlaces).
 ##   godot --headless --path game --script res://tests/saves/test_home_plants.gd [-- plant=1] [only=<part of a save's name>|new]
 ## plant=1: the places are not kept. The tree that stands where he laid a thing must then be found, and the test fails.
-## plant=earth: the earth put in place of the ground round a lode lies a foot (0.3 m) too low. The plants over it must be found.
+## plant=earth: the earth put in place of the ground round a lode lies a foot (0.3 m) too low. It must be found under the plants there.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const DIR := "res://tests/saves/fixtures/released/"
@@ -99,9 +99,12 @@ func _in_the_way(lv: LivingValley, all: Array) -> Dictionary:
 		var floor_hit := space.intersect_ray(ray) if not earth.is_empty() else {}
 		if not floor_hit.is_empty() and earth.has(floor_hit["rid"]):
 			on_earth += 1
-			var up_by := at.y - (floor_hit["position"] as Vector3).y + earth_down
-			if up_by < -0.15 or up_by > 0.1:
-				say.call("the opened ground's height (%+.2f)" % snappedf(up_by, 0.05), p)
+			var sown := float(lv.world.natural_y_at(at.x, at.z))         # a plant on a slope is set as low as its foot's lowest edge: the ground is asked, not the plant
+			var off := (floor_hit["position"] as Vector3).y - earth_down - sown
+			if at.y - sown < -0.15:
+				print("     on opened ground %s (%.1f, %.1f): %.2f m under the ground it was sown on, the opened ground %+.2f from it" % [p[0], at.x, at.z, sown - at.y, off])
+			if absf(off) > 0.13:                             # half a cell
+				say.call("the opened ground's height (%+.2f)" % snappedf(off, 0.05), p)
 		round.radius = 1.0 + foot
 		q.transform = Transform3D(Basis.IDENTITY, at + Vector3.UP * 1.0)
 		for hit: Dictionary in space.intersect_shape(q, 4):
