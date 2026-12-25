@@ -6,6 +6,8 @@
 
 **test_region_pages, one row red, the shipped cache alone:** Belorgard's field on this tree is 77efe620d196a25584e3cbba and no shipped file has that name; the caches want baking on the final tree.
 
+**test_region_places and test_region_readers: again, disk.** Their first start at 09:14 UTC found no room and was no run; the others had begun before or after.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_region_pages | e6a20152 | **FAIL** rc=1 | 410 | 4.6 | 0 |
