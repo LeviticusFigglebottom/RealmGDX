@@ -16,6 +16,7 @@ extends Node
 ## The pack is the journey's own (VaultJourney), so what it has eaten is eaten at home too. No number of the fight is
 ## written here (data/combat/encounter_tuning.json has them); randomness is RealmRng's, by the vault's seed.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const FY := DungeonBuilder.FY
 const LINES_REL := "dungeons/vault_lodgers.json"
 const OOZE := "ooze"
@@ -169,11 +170,11 @@ func corrode(slot: int, it: ItemModel, by: String) -> bool:
 	if led == null or not eats(it):
 		return false
 	var before := int(it.condition.get("corrosion_steps", 0))
-	var r: Dictionary = led.submit_command(slot, "corrode_item", {"item_id": it.item_id, "steps": 1, "place": "the Sunken Vault", "cause": OOZE})
+	var r: Dictionary = led.submit_command(slot, "corrode_item", {"item_id": it.item_id, "steps": 1, "place": ScreenWords.w("dungeon.vault_journey.the_sunken_vault"), "cause": OOZE})
 	if not bool(r.get("ok", false)) or int(it.condition.get("corrosion_steps", 0)) == before:
 		return false
 	led.submit_command(slot, "wear_item", {"item_id": it.item_id, "hits_lost": maxi(1, roundi(float(it.condition.get("max_durability_hits", 1)) * WEAR_SHARE)),
-		"place": "the Sunken Vault"})
+		"place": ScreenWords.w("dungeon.vault_journey.the_sunken_vault")})
 	corroded.append({"item_id": it.item_id, "name": it.display_name, "steps": int(it.condition["corrosion_steps"]), "by": by})
 	return true
 

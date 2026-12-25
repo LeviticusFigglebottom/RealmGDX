@@ -22,6 +22,7 @@ signal filter_changed(slot: int, preset_id: StringName)
 signal hud_visibility_changed(slot: int, hud_hidden: bool)
 signal photo_exported(slot: int, receipt: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 
 const DEFAULT_EXPORT_DIR := "user://photos"
@@ -652,7 +653,7 @@ func build_hud(viewport_h: int = 900, text_scale: float = 0.90) -> CanvasLayer:
 	var eyebrow := Label.new()
 	eyebrow.name = "PhotoEyebrow"
 	eyebrow.theme_type_variation = &"SectionLabel"
-	eyebrow.text = "PHOTO MODE"
+	eyebrow.text = ScreenWords.w("photo.photo_mode")
 	eyebrow.rotation = 0.0
 	vb.add_child(eyebrow)
 
@@ -726,22 +727,16 @@ func _refresh_hud_text() -> void:
 	if not _hud_built or not is_instance_valid(_hud_panel):
 		return
 	var pname := String(PRESET_LABELS.get(filter_preset, String(filter_preset)))
-	_preset_lbl.text = "Filter: %s" % pname
+	_preset_lbl.text = ScreenWords.w("photo.filter", {"pname": pname})
 	var pos := compute_bounded_camera_pos()
 	var dist := pos.distance_to(anchor_pos)
-	_metrics_lbl.text = "%.0f steps away  ·  View %.0f° wide  ·  Tilt %.0f°\nBrightness %.0f%%  ·  Dark edges %.0f%%" % [
-		dist / 0.75,
-		fov_deg,
-		roll_deg,
-		exposure * 100.0,
-		vignette * 100.0,
-	]
-	var cap_hint := KeyCapKit.prompt_line(ACTION_CAPTURE, "Take the picture")
-	var hid_hint := KeyCapKit.prompt_line(ACTION_TOGGLE_HUD, "Hide this card")
-	var flt_hint := KeyCapKit.prompt_line(ACTION_FILTER_NEXT, "Filter")
-	var ext_hint := KeyCapKit.prompt_line(ACTION_EXIT, "Leave")
+	_metrics_lbl.text = ScreenWords.w("photo.steps_away_view_wide_tilt", {"dist": "%.0f" % [dist / 0.75], "fov_deg": "%.0f" % [fov_deg], "roll_deg": "%.0f" % [roll_deg], "exposure": "%.0f" % [exposure * 100.0], "vignette": "%.0f" % [vignette * 100.0]})
+	var cap_hint := KeyCapKit.prompt_line(ACTION_CAPTURE, ScreenWords.w("photo.take_the_picture"))
+	var hid_hint := KeyCapKit.prompt_line(ACTION_TOGGLE_HUD, ScreenWords.w("photo.hide_this_card"))
+	var flt_hint := KeyCapKit.prompt_line(ACTION_FILTER_NEXT, ScreenWords.w("photo.filter_2"))
+	var ext_hint := KeyCapKit.prompt_line(ACTION_EXIT, ScreenWords.w("photo.leave"))
 	_hints_lbl.text = "%s  ·  %s  ·  %s  ·  %s" % [cap_hint, hid_hint, flt_hint, ext_hint]
-	_status_lbl.text = "Pictures are kept in the game's photos folder." if _pictures_taken == 0 else "Picture taken. It is in the game's photos folder."
+	_status_lbl.text = ScreenWords.w("photo.pictures_are_kept_in_the_games") if _pictures_taken == 0 else ScreenWords.w("photo.picture_taken_it_is_in_the")
 
 
 func hud_panel_visible() -> bool:

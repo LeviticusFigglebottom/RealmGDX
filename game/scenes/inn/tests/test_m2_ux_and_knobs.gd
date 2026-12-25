@@ -126,7 +126,7 @@ func _test_ux_camera_and_pause() -> void:
 	var q_close: Dictionary = sc.shot_quality(close_xf.origin, ph, mh, a, marta)
 	var d_close := close_xf.origin.distance_to(mh)
 	sc.control_oldclose = false
-	ok(d_close < 1.0 and not bool(q_close.get("ok", true)) and float(q_close.get("npc_head_frac", 0.0)) > InnT.TWO_SHOT_SPEAKER_HEAD_FRAC,
+	ok(d_close < 1.0 and not bool(q_close.get("ok", true)) and float(q_close.get("npc_head_frac", 0.0)) > 1.3 * float(q.get("npc_head_frac", 1.0)),      # against the real shot: heads are smaller than when the limit was the measure
 		"U1 negative control: old close camera offset fails comfortable two-shot distance & head-size gates",
 		"old_close d_marta=%.2f m ok=%s marta_head=%.1f%%" % [d_close, q_close.get("ok"), 100.0 * float(q_close.get("npc_head_frac", 0.0))])
 

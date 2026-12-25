@@ -141,7 +141,7 @@ func _xz(p: Vector3) -> Vector2:
 
 
 func _run() -> void:
-	var opt := {"minutes": 60.0, "long": 50.0, "near": 140.0, "plant": 0.0, "tour": 0.0, "parts": 0.0, "shots": 0.0}
+	var opt := {"minutes": 60.0, "long": 50.0, "near": 140.0, "plant": 0.0, "tour": 0.0, "parts": 0.0, "shots": 0.0, "skip": 0.0}
 	for a: String in OS.get_cmdline_user_args():
 		if opt.has(a.get_slice("=", 0)):
 			opt[a.get_slice("=", 0)] = a.get_slice("=", 1).to_float()
@@ -168,6 +168,15 @@ func _run() -> void:
 		else:
 			orient.choose("skip")
 		orient.choose("hide")
+	if opt["skip"] > 0.0:                    # so many hours pass before he sets out: what begins on the second day only is in the ride
+		var ck := lv.living_clock as LivingClock
+		ck.advance_minutes(roundi(opt["skip"] * 60.0))
+		await _until(func() -> bool: return ck.pending_jobs().is_empty() and not ck.passing(), 60.0)
+		ck.rig.set_hour(posmod(ck._tick(), 1440) / 60.0, false)       # the sky to the Chronicle's minute, and both run on from here
+		ck._last_run_minutes = ck.rig.get_run_minutes()
+		ck.settle(0)
+		await _seconds(4.0)
+		print("LATER %.0f hours on, it is day %d, %.2f h" % [opt["skip"], ck._tick() / 1440, ck.rig.get_hour()])
 	var rg: RegionPager = lv.world.region
 	var vm := ValleyMounts.of(lv)
 	var slot := lv.local_slot
