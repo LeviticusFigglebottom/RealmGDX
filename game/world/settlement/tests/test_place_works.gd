@@ -12,6 +12,8 @@ extends SceneTree
 ##   PW8  a place has as many houses with these lists as without (one in ten more or less: a home does not always find its plot, a public house does)
 ##   PW9  a village laid in quarters (record key `quarters`) has bed, shop, healer and shrine whatever stands there, and smith, watch and stable only
 ##        where a house of theirs does; laid as before it has all seven
+##   PW10 a people's own forms stand (DG's stores, halls, banks, stables): its store in every village and one form more in the country (not
+##        hedgefolk and forgefolk: they have the store alone), every house of such a type in its form; the great ones from a city on
 ##   planted: with the old lists PW1 to PW4 fail
 ##   godot --headless --path game --script res://world/settlement/tests/test_place_works.gd [-- half=0|1]    (0, 1: five peoples each)
 
@@ -93,10 +95,12 @@ func _run() -> void:
 	var bad: Array = []
 	var no_bank: Array = []
 	var lacks: Array = []
+	var plain: Array = []
 	var pw: Dictionary = SettlementPlanner.shaped_rules()["place_works"]
 	for p: String in some:
 		var es := laid(bel, 1, p, [1, 2, 1] if some.find(p) % 2 == 0 else [1, 2, 0], RegionSwitch.GROUNDED)      # the third a second village, or a hamlet
 		var here := {}
+		var own := {}
 		for e: Dictionary in es:
 			var tier := String(e["rec"]["tier"])
 			var name := "%s %s (%s, %d)" % [p, tier, e["rec"]["trade"], e["rec"]["wealth"]]
@@ -105,6 +109,14 @@ func _run() -> void:
 			if here.has(key):
 				twins.append(name)
 			here[key] = true
+			var swap: Dictionary = SettlementCity.culture_rules(SettlementPlanner.shaped_rules(), p, tier).get("swap", {})
+			for b: Dictionary in e["rec"]["buildings"]:
+				if _hall(String(swap.get(b["type"], ""))):
+					own[swap[b["type"]]] = true
+					if String(b["model"]) != String(swap[b["type"]]):
+						plain.append("%s: the %s is a %s" % [name, b["type"], b["model"]])
+			if tier == "village" and not (e["list"] as Array).any(func(t: String) -> bool: return t in ["trading_post", "market_hall", "covered_bazaar"]):
+				plain.append(name + ": no store")
 			if tier != "hamlet":                       # a hamlet keeps its old list
 				lists[key] = (lists.get(key, []) as Array) + [p]
 			for w: String in (astray(e) if tier != "hamlet" else []):
@@ -119,6 +131,11 @@ func _run() -> void:
 			for row: Array in TownCatalog.top()["duties"].get(tier, []):
 				if not (e["biz"] as Array).any(func(z: Dictionary) -> bool: return row.has(z["kind"])):
 					lacks.append("%s: no %s" % [name, row[0]])
+		print("  %s, forms of its own: %s" % [p, ", ".join(PackedStringArray(own.keys()))])
+		if own.size() < (1 if p in ["hedgefolk", "forgefolk"] else 2):
+			plain.append("%s: only %s" % [p, own.keys()])
+	var court := func(tier2: String) -> String: return String((SettlementCity.culture_rules(SettlementPlanner.shaped_rules(), "imperial", tier2)["swap"] as Dictionary).get("courthouse", ""))
+	_ok("PW10", plain.is_empty() and court.call("city") == "basilica" and court.call("capital") == "basilica" and court.call("town") != "basilica", "each people's own forms stand, the great ones from a city on", str(plain))
 	var shared: Array = lists.keys().filter(func(k: String) -> bool: return _uniq(lists[k]) > 1)
 	_ok("PW1", shared.is_empty() and no_great.is_empty(), "%d peoples, no list of public houses shared; each village has its people's own house" % some.size(), str(shared) + str(no_great))
 	_ok("PW2", twins.is_empty(), "no two villages of a country alike", str(twins))
@@ -132,6 +149,12 @@ func _run() -> void:
 	_old(bel, some[0], some[1])
 	print("RESULT place_works %s" % ("ALL_PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(int(fails > 0))
+
+
+## Is `form` one of DG's houses (CultureHalls), no older form of the peoples?
+static func _hall(form: String) -> bool:
+	var f := CultureForms.new()
+	return form != "" and not f.has_method("_" + form) and (load(CultureForms.HALLS) as GDScript).new().has_method("_" + form)
 
 
 static func _uniq(a: Array) -> int:

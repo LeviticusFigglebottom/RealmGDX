@@ -1,5 +1,5 @@
 {
- "doc": "Cloud CT (docs/cloud/ct/BUILDINGS.md): which public houses a place has, by its size, its people, its trade and its wealth, for a country with grounded places (RegionSwitch.GROUNDED): laid over settlement_rules.json as village_shapes.json is; a journey with a lower number keeps the old lists (classic_works, duties). Read by PlaceWorks (game/world/settlement/place_works.gd). A size that has no row in must keeps its old list whole (a hamlet: quarters.json will make it). must: rows of which one stands there, the first where none does; trade: trade_n of them that are not there yet; wealth: by 0 to 3, wealth_n of them; peoples: `must` before the size's own, `some` one of them by the seed, `instead` this people's house for a type, `only_from` no such house below that size. Every type is one a builder raises. swap: forms these peoples give the new types.",
+ "doc": "Cloud CT (docs/cloud/ct/BUILDINGS.md): which public houses a place has, by its size, its people, its trade and its wealth, for a country with grounded places (RegionSwitch.GROUNDED): laid over settlement_rules.json as village_shapes.json is; a journey with a lower number keeps the old lists (classic_works, duties). Read by PlaceWorks (game/world/settlement/place_works.gd). A size that has no row in must keeps its old list whole (a hamlet: quarters.json will make it). must: rows of which one stands there, the first where none does; trade: trade_n of them that are not there yet; wealth: by 0 to 3, wealth_n of them; peoples: `must` before the size's own, `some` one of them by the seed, `instead` this people's house for a type, `only_from` no such house below that size. Every type is one a builder raises. swap: forms these peoples give the new types. swap_from: the same from a size on. The forms are DG's (docs/cloud/dg/HOUSES.md).",
  "settlement": {
   "place_works": {
    "must": {
@@ -16,6 +16,11 @@
       "warehouse",
       "stabbur",
       "corn_kiln"
+     ],
+     [
+      "trading_post",
+      "market_hall",
+      "covered_bazaar"
      ]
     ],
     "town": [
@@ -39,6 +44,11 @@
      ],
      [
       "granary"
+     ],
+     [
+      "trading_post",
+      "market_hall",
+      "covered_bazaar"
      ]
     ],
     "city": [
@@ -1359,7 +1369,10 @@
    "clanfolk": {
     "swap": {
      "exchange": "roundhouse",
-     "courthouse": "blackhouse"
+     "courthouse": "blackhouse",
+     "clan_hall": "chief_blackhouse",
+     "trading_post": "clan_store",
+     "posting_house": "clan_stable"
     }
    },
    "steppe_riders": {
@@ -1370,18 +1383,26 @@
      "watch_house": "yurt",
      "weaver": "wagon_tent",
      "bowyer": "wagon_tent",
-     "posting_house": "yurt_great",
+     "posting_house": "horse_lines",
      "apothecary": "yurt",
      "dyeworks": "wagon_tent",
      "goldsmith": "yurt",
-     "warehouse": "wagon_tent"
+     "warehouse": "wagon_tent",
+     "trading_post": "trade_tent"
     }
    },
    "imperial": {
     "swap": {
-     "exchange": "podium_temple",
+     "exchange": "argentaria",
      "gaming_house": "insula",
-     "shambles": "insula"
+     "shambles": "insula",
+     "trading_post": "taberna",
+     "manor_house": "villa_farm"
+    },
+    "swap_from": {
+     "city": {
+      "courthouse": "basilica"
+     }
     }
    },
    "fenfolk": {
@@ -1389,14 +1410,18 @@
      "exchange": "stilt_long",
      "shambles": "stilt_long",
      "courthouse": "stilt_long",
-     "watch_house": "stilt_house"
+     "watch_house": "stilt_house",
+     "moot_hall": "polder_hall",
+     "trading_post": "stilt_store"
     }
    },
    "wellfolk": {
     "swap": {
-     "exchange": "wind_house",
+     "exchange": "money_court",
      "shambles": "dome_house",
-     "watch_house": "wind_house"
+     "watch_house": "wind_house",
+     "council_hall": "water_court",
+     "trading_post": "spice_store"
     }
    },
    "canopy_kin": {
@@ -1405,7 +1430,14 @@
      "shambles": "saddle_house",
      "watch_house": "tree_house",
      "courthouse": "saddle_house",
-     "ancestor_hall": "spirit_house"
+     "ancestor_hall": "spirit_house",
+     "moot_hall": "council_longhouse",
+     "trading_post": "canopy_store"
+    },
+    "swap_from": {
+     "city": {
+      "council_hall": "ziggurat_court"
+     }
     }
    },
    "hedgefolk": {
@@ -1413,15 +1445,18 @@
      "exchange": "hat_house",
      "courthouse": "burrow_long",
      "watch_house": "hat_house",
-     "apothecary": "hat_house"
+     "apothecary": "hat_house",
+     "trading_post": "burrow_store"
     }
    },
    "fjordfolk": {
     "swap": {
      "exchange": "boat_longhouse",
      "shambles": "boat_longhouse",
-     "clan_hall": "stave_hall",
-     "watch_house": "stabbur"
+     "clan_hall": "chief_mead_hall",
+     "watch_house": "stabbur",
+     "trading_post": "fjord_store",
+     "manor_house": "fjord_farm"
     }
    },
    "forgefolk": {
@@ -1430,7 +1465,17 @@
      "shambles": "hold_house",
      "courthouse": "hold_hall",
      "watch_house": "hold_house",
-     "ancestor_hall": "hold_hall"
+     "ancestor_hall": "hold_hall",
+     "trading_post": "hold_store"
+    }
+   },
+   "hearthfolk": {
+    "swap": {
+     "moot_hall": "village_hall",
+     "exchange": "bank_house",
+     "trading_post": "general_store",
+     "posting_house": "stable_yard",
+     "manor_house": "manor_farm"
     }
    }
   }

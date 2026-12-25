@@ -683,7 +683,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var gy := float(hm["ground_y"])
 	var wealth := int(pf["wealth"])
 	var culture := String(pf["culture"])
-	var cr := culture_rules(r, culture)
+	var cr := culture_rules(r, culture, tier)
 	var s := cx.s
 	var ent := cx.ent
 	var sid := "settlement_%s" % String(hm["id"])
@@ -1077,10 +1077,15 @@ static func _types_used(r: Dictionary, tr: Dictionary, cr: Dictionary) -> Array:
 
 
 ## The town rules of a culture (rules "town_cultures"): its own over "default".
-static func culture_rules(r: Dictionary, culture: String) -> Dictionary:
+## With a `tier`, "swap_from" {tier: {type: form}} too: the forms this people gives a type from that size on (a basilica, no village's court).
+static func culture_rules(r: Dictionary, culture: String, tier := "") -> Dictionary:
 	var tc: Dictionary = r.get("town_cultures", {})
 	var out: Dictionary = (tc.get("default", {}) as Dictionary).duplicate(true)
 	out.merge(tc.get(culture, {}) as Dictionary, true)
+	var order: Array = (r["tiers"] as Dictionary)["order"] if out.has("swap_from") and tier != "" else []
+	for t: String in order:
+		if order.find(t) <= order.find(tier) and (out["swap_from"] as Dictionary).has(t):
+			out["swap"] = (out.get("swap", {}) as Dictionary).merged(out["swap_from"][t], true)
 	return out
 
 

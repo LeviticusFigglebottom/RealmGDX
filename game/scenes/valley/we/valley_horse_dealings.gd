@@ -835,6 +835,12 @@ func lawless(lv: Node) -> bool:
 	return d != null and (d.captain_alive() or ValleySiegeLook.stalls_shut(lv.get(&"session")))
 
 
+## How far out of town `p` is, as the rule `stolen.town_m` counts it: from Belorgard's middle, or past the last houses of the nearest
+## other town of the country. (A horse left at an inn's door out there stood in the wild.)
+static func town_m(world: ValleyWorld, p: Vector3) -> float:
+	return minf(Vector2(p.x, p.z).length(), world.past_towns(p) if world != null else INF)
+
+
 func _tick_own(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
 	var b := book(lv)
 	var s := b.st(slot)
@@ -855,7 +861,7 @@ func _tick_own(lv: Node, vm: ValleyMounts, slot: int, a: RigActor) -> void:
 		if String(vm.owned[slot][h]) == ValleyMounts.TAKEN:
 			continue
 		var hb := vm.body(slot, hid)
-		var risk := HorseBook.at_risk({"loose": hb.mode == &"idle", "town_m": Vector2(hb.global_position.x, hb.global_position.z).length(),
+		var risk := HorseBook.at_risk({"loose": hb.mode == &"idle", "town_m": town_m(vm.world, hb.global_position),
 			"lawless": lawless(lv), "last_theft": int(s["last_theft"]), "now": now})
 		if not bool(risk["risk"]):
 			continue
@@ -907,7 +913,7 @@ func den_for(lv: Node, slot: int, hid: String, from: Vector3) -> Vector3:
 		var ang := a0 + float(i) * 2.399963
 		var d := lerpf(float(r[0]), float(r[1]), float(i % 9) / 8.0)
 		var p := Vector2(from.x + cos(ang) * d, from.z + sin(ang) * d).round()
-		if p.length() < HorseStock.rule("stolen", "town_m", 42.0) + 20.0 or not vm.terrain.inside(p.x, p.y):
+		if town_m(vm.world, Vector3(p.x, 0.0, p.y)) < HorseStock.rule("stolen", "town_m", 42.0) + 20.0 or not vm.terrain.inside(p.x, p.y):
 			continue
 		var at := Vector3(p.x, vm.terrain.ground_y(p.x, p.y), p.y)
 		if not vm.world.is_walkable(at) or gp._blocked(p, {"road_min": 4.0}) != "" or hb.refuses_at(at, 0.0):
