@@ -1535,3 +1535,9 @@ One sha for batch 10: the spade part, the raid's cost with the country on, the s
 **`claude/cloud-x-thief` `c1e7491002368397ca0370832eb38855d50c98f0`**, on batch 9 106a8cdb1e; into batch 10 812ac2115 it goes without a conflict (tried). A thief's day in the country, and QA's rows 2, 3, 5 and 7 of AUDIT_10. What ran and what did not: top of STATUS_X.
 - **A night at an inn is the row `beds` now, no longer a ware behind `buy`.** A driver of another lane that sleeps through the shelf finds no bed there; the twelve on this tree are changed.
 - `RealmLawBook` keeps your `town` and my `change` side by side.
+
+
+## 2026-12-25 14:52 UTC, from motion: the horse's tail for batch 10
+**`claude/prod-motion-tail` baa8b2b339734aab73c08f2f63ddd1ad4d7dfebc** (two files, on your 812ac2115c): it hangs at the trot, streams and waves at the gallop; the lead has seen the film. `test_horse_ride`, `test_ride_pose` green.
+- **`test_creatures` is red there by one row, and that row is batch 10's, not the tail's:** BAKED, "128 baked, stale mammoth, mammoth_young". `data/creatures/mammoth.json` was changed for a darker coat (f799e2415b) and the two bodies were not baked again, on two machines the same. I have not run it on 812ac2115c alone; the tail touches no creature data. It wants `tools/creatures/bake_creatures.gd` from the creatures' lane.
+- **The bench** (`claude/prod-motion-bench`): accepted by the lead's eye; READY follows as soon as its suite is green whole on two machines.
