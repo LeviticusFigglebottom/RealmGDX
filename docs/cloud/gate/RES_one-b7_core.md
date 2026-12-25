@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 292 to go**, GT7, 2026-12-25 05:00 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 291 to go**, GT7, 2026-12-25 05:02 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **19 green, 6 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 10 suites.
+- **19 green, 7 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 11 suites.
 
 ## Red
 - `test_camp_mod_e2e` rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
@@ -31,6 +31,14 @@
     -   [PASS] ORE :: from ore to ore he digs a measure of iron out of the ground; fault caught -- 4 ore cells, 41 blows, 12 cells dug, parts { "stone": 6, "red_ore": 0, "stained": 1 }; Red ore, and heavy. A measure of iron.
     -   [PASS] SOLD :: the buyer at the market cross pays for the ore; fault caught -- 13 copper; 'The buyer weighs it and counts out 13 for 1 Iron (13 each).'
     -   [PASS] HUT :: he has a mallet and a saw of the smith; fault caught
+- `test_dg_country_build_e2e` rc 1, 354 s, 2 SCRIPT ERROR, peak 4823 MB, 2 beside at start
+    - [FAIL] HOUSE :: a house goes up whole on the country's ground (holds false, with the fault false) -- (258.0, 30.19271, -376.0), 6 pieces
+    - [FAIL] PLACE :: two houses and a hearth are no place (holds false, with the fault true) -- 0 houses
+    - [FAIL] PLACE :: three houses and a hearth stand on the page (holds false, with the fault false) -- 0
+    - [FAIL] PLACE :: E at the hearth opens its card and it asks for a name (holds false, with the fault false)
+    - [FAIL] FOLK :: a household has come to live there (holds false, with the fault false) -- 0 people after 60 days
+    - SCRIPT ERROR: Invalid access to property or key 'population' on a base object of type 'Dictionary'.
+    - SCRIPT ERROR: Invalid access to property or key 'id' on a base object of type 'Dictionary'.
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
