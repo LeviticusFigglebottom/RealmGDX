@@ -1,6 +1,6 @@
-# Result 1225_063239_country-map9_gt4 (part, 08:48 UTC, 1 to come)
+# Result 1225_063239_country-map9_gt4 (final)
 - branch: claude/prod-ui-country-map; run on d49463a6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 12 pass, 4 not green; SCRIPT ERROR 0
+- 6 pass, 4 not green; SCRIPT ERROR 0
 
 GT9 has test_quest_where to test_story_play_past; all the others run here.
 
@@ -16,7 +16,50 @@ GT9 has test_quest_where to test_story_play_past; all the others run here.
 
 **test_free_goal, the new one: green** (356 s, 5.3 GB, no script error).
 
-**test_map_country: 42 of 42 rows green, and then the game did not close.** It printed its PASS at 07:54:15 and was still there at 08:02, asleep; I ended it. Read with gdb before that (the engine has no symbols, so by the locks): the main thread is out of its loop, in the engine's own ending, and waits on the lock of the worker pool; all four workers sleep idle in the same pool, and nobody is left to wake it. That is a deadlock at the exit, not slow work. In a player's game it would be a window that is gone and a process that stays. Whether it repeats is being asked now; the cause is not known. It may be the engine's or a task left lying in the pool when the test quits right after loads that stop map sheets half way (CM14).
+**test_map_country: 42 of 42 rows green, and then the game does not close: twice of twice. The cause is the engine's worker pool, and it is not the map's alone.**
+- After its PASS the process stays, asleep (ended by hand after 8 and 5 minutes). gdb: the main thread waits on the pool's lock in the engine's ending, all four workers sleep idle.
+- **Shown with an empty project, Godot 4.8-beta5, Linux headless: whoever quits while LOW priority work is still queued in `WorkerThreadPool` never gets out.** One group of 600 light rows, `quit()` two frames later:
+
+| what is left in the pool at the quit | closes |
+|---|---|
+| a group, low priority (`high_priority` false) | **never, 2 of 2** (no processor time used after 12 s) |
+| the same group, high priority | after 1.5 s |
+| the same group, low, waited for before the quit | after 2 s (the whole work) |
+| 1 or 5 single tasks, low | closes |
+| 200 or 2000 single tasks, low | **never, 3 of 3** |
+| 2000 single tasks, high | after 1.5 s |
+
+- In the game (trial copies, not pushed, one run each): closing works from a fresh journey, after three loads, after three loads with cut-off sheets, with a sheet half read, and with the map just opened. A load, the map opened, and the quit a few frames later hung once and closed once. So it hangs on what is still queued at that moment.
+- Who queues groups at low priority: `chart_ground.gd:147`, `region_page_field.gd:189`, `collision_stream.gd:202`, `region_biome_look.gd:119`, `biome_flora_set.gd:97`, `dungeon_walkability.gd:265` and `272`; and about thirty single tasks. A player who quits while the country is being built or the map drawn may be left with a process that stays. Not tried on Windows; the pool is the same code there.
+- Cures: let the one way out of the game wait for what it has begun before it calls `quit()` (stop beginning new work, then wait), or give these groups high priority. For the test: wait for the sheets before the quit.
+
+The script, to be run with `godot --headless --script c.gd -- low` (or `high`, or `low wait`):
+```
+extends SceneTree
+# n rows of light work; `high` or low; `wait`: quits only when all is done
+var done := 0
+var mx := Mutex.new()
+func _busy(_i := 0) -> void:
+    var x := 0.0
+    for k in 20000:
+        x += sqrt(float(k))
+    mx.lock()
+    done += 1
+    mx.unlock()
+func _initialize() -> void:
+    _go.call_deferred()
+func _go() -> void:
+    var a := OS.get_cmdline_user_args()
+    var g := WorkerThreadPool.add_group_task(_busy, 600, -1, a.has("high"))
+    await process_frame
+    await process_frame
+    if a.has("wait"):
+        while not WorkerThreadPool.is_group_task_completed(g):
+            await process_frame
+        WorkerThreadPool.wait_for_group_task_completion(g)
+    print("quits with ", done, " of 600 done")
+    quit()
+```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -30,12 +73,6 @@ GT9 has test_quest_where to test_story_play_past; all the others run here.
 | test_player_screens | --fixed-fps 30 | PASS | 55 | 3.0 | 0 | - | d49463a6 |
 | test_player_words | - | RED (exit 1) | 164 | 4.1 | 0 | 1416 | d49463a6 |
 | test_free_goal, once more | - | PASS | 356 | 5.3 | 0 | 1415 | d49463a6 |
-| t_map_quit none | - | PASS | 202 | 4.1 | 0 | 1414 | d49463a6 |
-| t_map_quit sheets | - | PASS | 224 | 4.6 | 0 | 1414 | d49463a6 |
-| t_map_quit loads | - | PASS | 233 | 4.6 | 0 | 1414 | d49463a6 |
-| t_map_quit mid | - | PASS | 181 | 4.2 | 0 | 1414 | d49463a6 |
-| t_map_quit open | - | PASS | 181 | 4.1 | 0 | 1414 | d49463a6 |
-| t_map_quit end_ear | - | PASS | 257 | 4.4 | 0 | 1414 | d49463a6 |
 
 test_map_old_save, the failing lines:
 ```
@@ -57,50 +94,3 @@ test_player_words, the failing lines:
 ```
   [FAIL] [PW1] every page of the codex in plain words -- 929 entries, 12 about the program left out, 0 words, 1 thin
 ```
-
-t_map_quit none, the lines asked for:
-```
-TRIAL booted, mode none
-TRIAL quits
-```
-
-t_map_quit sheets, the lines asked for:
-```
-TRIAL booted, mode sheets
-TRIAL load valley true
-TRIAL stopped true
-TRIAL load country true
-TRIAL stopped true
-TRIAL load land:768:600:600 true
-TRIAL stopped true
-TRIAL quits
-```
-
-t_map_quit loads, the lines asked for:
-```
-TRIAL booted, mode loads
-TRIAL load valley true
-TRIAL load country true
-TRIAL load land:768:600:600 true
-TRIAL quits
-```
-
-t_map_quit mid, the lines asked for:
-```
-TRIAL booted, mode mid
-TRIAL quits, sheet ready false samples 1601
-```
-
-t_map_quit open, the lines asked for:
-```
-TRIAL booted, mode open
-TRIAL quits, the open map's sheet ready false samples 1492 task -1
-```
-
-t_map_quit end_ear, the lines asked for:
-```
-TRIAL booted, mode end_ear
-TRIAL quits
-```
-
-To come: t_map_quit end

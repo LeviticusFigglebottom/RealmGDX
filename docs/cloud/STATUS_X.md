@@ -63,6 +63,24 @@
 **2026-12-24 01:06 UTC.** Z says next6, so X's join stands on it now: **`claude/cloud-x-join4` `61c4f6e01`** = `cloud-x-join3` + `claude/one` 37ceeb025 + `cloud-z-next6` 2f63e23b4 (40 files settled by hand). **Not loaded yet, not READY.** `cloud-x-join3` is not tested any further by itself: its rows run on `-join4`. `-friends` and `-roles` are being finished beside it.
 - Settled: **one eye** (T's; X's small one is out; T's reads the crouch, the dark, open pockets and the strongbox); **one rule for who sees a deed** (`CrimeWitness.notice_pm`, with X's hearing); **one way to lift a purse** (X's; SK's `roguery.act_purse` now makes the hand in a purse sure, `ValleyDeeds.pick_purse` is gone); courting by Z's rule (from the second talk on); PR's hopes where the world is of another kind, else each person's own want.
 
+<!-- photo-list-x -->
+### X's photo list for the PC (asked by the lead 25 December; nothing of this has been seen on a screen)
+
+Old Empire, seed 1, the near country (what New Journey gives). Metres are the world's x, z. Any commit with `cloud-x-talk9` in it.
+
+| No. | Where | Hour | What to look at |
+| --- | --- | --- | --- |
+| 1 | Fenothas (city), the lock-up by The Fenothas Clink, (-531, 210) | noon | the pen stands clear of houses, street and stalls; the way to its gate |
+| 2 | the same, inside, after a theft and "go quietly" | noon and 23:00 | he in the cell, the guard, the card "The Lock-up" |
+| 3 | Cedric's Bench, (-525, 190) | 11:00 | the court's door, the row "go before the assize" on its card |
+| 4 | the alley behind The Foaming Jug, (-506, 251) | 14:00 empty, 23:00 | the hooded man and his lantern, not in a wall |
+| 5 | Achbrae House for sale, (-424, 357) | 10:00 | the door and its prompt; then bought: the room, bed and chest, the light at night |
+| 6 | Draunbrook (village), The Brazier Tower: lock-up (307, -508), court (301, -512) | noon | tower and pen close together: do they crowd each other |
+| 7 | Draunbrook, Torgowan House for sale, (286, -605) | 10:00 | as 5, a village's house |
+| 8 | Ithenholt (village), the pen by the Lookout, (-219, 634) | noon | it stands 6 m from the middle of the square: in the way of stalls or well? |
+| 9 | any stall of Fenothas with its keeper, E | 11:00 | the card with "A word with ..." and "Lift something while ... looks away": does it still fit |
+| 10 | the same keeper a day after he bought there | 11:00 | the talk panel with the line that remembers him |
+
 <!-- handoff-23-dec -->
 ## HANDOFF 23 Dec (fourth X session; kept true with every push)
 

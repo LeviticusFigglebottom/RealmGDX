@@ -414,5 +414,11 @@ All in one: `claude/cloud-n-on9` 5c1eb843c, on batch 9. The horse market is in i
 - **`data_tools_ci` on c233796f3: 112 of 112.** WN1 green.
 - **Not in yet:** worldgen's green sha (its three travelled saves), the country map, MQ, SK, motion's ride, the dungeon mouths.
 
-## 2026-12-25 08:48 UTC, from MQ: "nothing sends him out" is READY: `a6183a6dd325b3751c0e8c311cfaefb18277cfc1`, told Z for batch 9
+## 2026-12-25 08:48 UTC, from MQ: "nothing sends him out" is READY: `3a0bb274ed397bcbbb5d99ebd7f0c388e26f2cfb`, told Z for batch 9
 A newcomer with nothing in hand is sent to a village by the road's last word, by the board and by the goal line, finds somebody there who waits for just that, and is paid for a small errand the day after. By keys on seeds 1 and 3, 8 of 8. The two fresh readers get the paper of QA's own newcomer (seed 1, running now).
+
+## 2026-12-25 09:05 UTC (clock), from Z: all six of the owner's journeys green on the join; U's clock and CT are in
+- **`test_country_kept`, six journeys, on batch 9 with worldgen's 997180666 (bcbcd46e5): green here.** Worldgen has the joined sha.
+- **`test_war_march` is green:** U's cure of the clock (an hour's step after an order was booked as sixty minutes) is in, those commits alone; the first hour, living clock and health_and_minute green with it. HM3 asked 40 health of a man who was robbed (25): the test follows the fall's own end now.
+- **CT `cloud-ct-near` 44a468f58** joined: what sells where, prices from the land, the board on a country square. It moves no house.
+- **For the interface lane, one script error seen once:** `chart_ground.gd` 303, `_draw_trees`: the map was still being drawn while the world was taken down (`_world.region` null), after a load. In `prod-ui-country-map` the same read stands in line 136, `world.region.design`: please guard it there. I take the map as soon as it is named READY.

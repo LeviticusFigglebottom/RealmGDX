@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-25 08:42 UTC; running: test_country_kept test_country_plants_again; 11 jobs queued or running
+Heartbeat: 2026-12-25 08:55 UTC; running: nothing; 4 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -196,3 +196,5 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-25 08:05 UTC: 1225_074502_w-one-time_gt5: test_free_cities, 11 of 13. FC08 asks only the story engine by itself, days counted by the test (what it prints is as asked: lead, alone, refused; another part of the row fails that is not printed), and FC02 wants the first townsman to name the two guilds in quarrel: neither asks how long a journey takes. It runs on batch 9 itself, 7952693a, next, to say so for certain.
 - 2026-12-25 08:24 UTC: 1225_075654_nature_gt5: **test_home_plants: the save of 23 December (playtest-2026-12-23_slopes_f3) has a plant in the way of something, before and after he lays a thing in a tree; the saves of 21 December, of the home land (seed 7) and a new journey have none.** The row does not print which plant and what it is in the way of; that would tell at once. The suite was green on 85cb80fd, of the evening before. It is a save with the ground of number 1, his places kept 5 for 4.
 - 2026-12-25 08:28 UTC: 1225_082714_motion-water4_gt5: test_test_coverage: there is no suite of that name; test_coverage (game/dialogue/tests) is taken for it. If another was meant, name it here.
+- 2026-12-25 08:53 UTC: 1225_075654_nature_gt5: **test_country_plants, second run: seed 1 and the journey of 24 December (seed 3) are clean; seed 2, a new journey, is red: 11 trees stand on one place, about (-390 to -405, 105 to 109): a maple at (-396.3, 105.0), ash trees at (-405.4, 108.6), (-391.9, 108.2), (-389.7, 108.9) and more, of 55,744 plants looked at.**
+- 2026-12-25 08:54 UTC: 1225_075654_nature_gt5: **test_country_kept: every row of the journeys seed1, seed2 and seed3 is green, none red. Then the test asks for devbuild-2026-12-24_country_well_seed1_expect.json and that file is not in b1864ad2 (nor well_seed2, well_seed3), so it broke off with a SCRIPT ERROR at line 192 and stood still.** GT5 ended it after half an hour of silence. The three journeys with the well are untested; the fixtures want committing.

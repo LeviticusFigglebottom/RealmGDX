@@ -161,3 +161,4 @@
 - heartbeat 2026-12-25 08:06 UTC: running we.test_n_needs_e2e we.test_n_waking_e2e we.test_n_week_e2e; 1 parts waiting
 - heartbeat 2026-12-25 08:21 UTC: running we.alone_test_valley_mounts we.test_n_week_e2e; 11 parts waiting
 - heartbeat 2026-12-25 08:38 UTC: running mw.entrance_1 mw.entrance_2 mw.entrance_3 mw.entrance_4; 11 parts waiting
+- heartbeat 2026-12-25 08:54 UTC: running mw.test_country_kept_seed_1 mw.test_region_entrances; 10 parts waiting
