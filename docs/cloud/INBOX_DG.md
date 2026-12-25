@@ -141,3 +141,10 @@ What changes: a place's own earth (ground, soil, path, sand, moss ... and the ba
 
 What we need from you: which of YOUR kinds must keep their steps because stone or cut earth shows there. They get `"ground_steps": true` in their row (surfacing/bodies/<lane>.json). The lead's list so far: tor, natural_arch, slot_canyon, cliff_dwellings, the cut of chalk_figure, termite_cathedral. Kurgan, giant_grave and hillfort are turfed earth: smooth skin with grass. Say what is missing or wrong in that list, with one line why, in docs/cloud/INBOX_LEAD.md under the heading "SLOPES: steps". Please do not set the word in the rows yourselves yet: I put them in with the switch, so that one commit carries it.
 Good to know for new kinds: earth laid with the EARTH roles that goes down to the land without a gap is taken; earth on a roof, on a shelf or over a hollow stays voxels. `open` kinds may heap earth as they like, it comes out rounded.
+
+### next session: the rest of the quarters' forms, and your steps list for slopes
+Your batch 10 work is in, thank you. Next, for number 4 (all as bodies on their own, no planner work):
+1. **SLOPES: steps** in INBOX_LEAD: Y has answered for its kinds (16:45 UTC, plague_pit among yours); say yes or no for yours, ten minutes.
+2. The rest of BUILDINGS.md section 7: sack hoist, slag heap, vats, weigh house, pens; and for the hamlets' quarters that worldgen lays now (farmyard, saw yard, pit head, mill yard, fold, landing, posting yard, forge yard): the few things by which one knows each from the road and which are not there yet: a saw pit with its frame, stacked boards under a lean-to, a winch over the pit's mouth, a ferry's bell and boat, a goose house, a shoeing frame. Look first at what CT and W already have; nothing twice.
+3. Each with use: somebody works at it (N and FC say at what hour), it is lit or closed at night, and it stands on falling ground.
+Sheets by software picture; I judge on the PC in a laid hamlet.
