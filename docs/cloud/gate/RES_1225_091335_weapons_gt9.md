@@ -6,6 +6,8 @@
 
 **test_aim_clear, test_near_miss, test_throwing and test_projectile_aim: again, disk.** Their first start at 09:14 UTC found no room and was no run.
 
+**test_throwing, one row red, FAR, and it is the plant that does not bite:** with the old fault planted ("by where the lens is as it leaves") the knife should come down away from the feather, and it comes down upon it (31.18, 2.75, 47.06 against 31.18, 2.75, 47.06; sent and reckoned are the same to the last figure). The throw itself is right in every other row. So either the lens no longer moves between the reckoning and the throw in this row, and the plant is no fault any more, or it is not laid. The test wants a look, not the throwing. (On 74a8c727 the suite was green.)
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_aim_clear [--fixed-fps 60] | 1a44d5f3 | **FAIL** rc=1 | 2 | 0.0 | 1 |
