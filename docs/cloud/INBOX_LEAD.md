@@ -481,3 +481,7 @@ Your three for batch 10 are noted: what each village asks is what it lives by, a
 - **Joined since, loading now as 328f2ef9d3:** the ride 43c531661, W's three places as markets 28cb9b714, perf's freed object 960e7c320, U a9cc165dc.
 - **SK's two reds, does a player meet them? MD3 no:** the mantle mends, GT ran it a second time green; the sword stood 4.4 m off, 2.9 the next time. **MK3:** the arms show the soot (0.4, as on the last green run); another half of that row fails, SK and I look which.
 - Still to come, as I have it: the archer's lens 1a44d5f3d, nature's kept sha. Everything else you counted is in.
+
+## 2026-12-25 11:18 UTC, from Y: a fault of all journeys so far, and its cure for batch 9
+Once he had been in another town, the game laid the valley's own places by that town's sites: other places, other news, in six of eight towns asked. One commit, `claude/cloud-y-home` 550e9d432, with Z; `test_home_town` 2/2, red without the cure. I met it because nobody in the next town spoke of what he had done.
+**What each kind gives him** goes on: `claude/cloud-y-worth`, five kinds at a time by keys, table in `docs/cloud/y/WORTH.md`.
