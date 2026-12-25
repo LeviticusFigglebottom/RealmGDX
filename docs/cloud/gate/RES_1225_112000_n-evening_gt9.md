@@ -4,6 +4,8 @@
 
 **Taken by GT9, 11:24 UTC: test_n_evening_e2e, test_n_villages_e2e, test_n_horse_market_e2e, test_n_stalls, test_n_tavern_e2e, test_n_roles_e2e.** What is not named here is free.
 
+**test_n_evening_e2e, red on N's own suite (killed for memory twice before it could end here):** EV7, saved and loaded, the night is not the same one (the word given is there, two of the topics are others); EV6, the song, the drink for all and the old story; EV8, in the morning nobody stands by the door to show him the way. The rows whole are below. The other five are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_evening_e2e | ccb466f1 | **FAIL** rc=1 | 369 | 5.2 | 0 |
