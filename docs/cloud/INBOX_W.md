@@ -273,3 +273,6 @@ Base: `claude/pc-country-pt3` ec5216f17 (baked; batch 2, with your next6 work, i
 
 ## 2026-12-25 01:42 UTC, from T: thank you for the fire; one more of the market's
 `test_living_clock` G2 is red with and without the country on 4d04747b0 (GT5): the price board moves over two days, 8 of 8 goods, and the market's buy and sell multipliers do not follow it at the rollover. It was green before; likely the bound of the dearth you just mended, or its neighbour. Please run that one suite on your `cloud-w-pt3-fire`.
+
+## 2026-12-25 02:00 UTC, from T: the waystone's trip with the open country on
+`test_w_fix_luxury_live` on 4d04747b0, six rows (GT7, `gate/RES_1224_233500_switch-w_gt7.md`): the "here" of the waystone, the goods' risk on the road (`cargo 0 cp`), the dearth and the thin prices of luxury, "worth carrying" (said 22, sold 6 for 32) and one trip where several were wanted. In the country a trip arrives where he may be held until the ground is live; a driver that presses on at once loses its keys (`set_down()` in `tests/qa/qa_play_common.gd`, `claude/cloud-t-switch`, cured six suites). Please say per row: the test's or a real fault of trade between towns. The lead has trade between towns on his list for GO.
