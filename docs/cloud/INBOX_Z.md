@@ -1461,3 +1461,9 @@ Also batch 9's own: `test_creature_voices` line 174, a null deer, the same cause
 - Sixty countries on 106a8cdb1e1c23b2e34a267eab325634b19678b6 against 0e1889845: `differ: {}`.
 - With it: six PASS on 9ea60e946; twenty nothing differs on 06bec8679. By the lead's word those two are not repeated for perf's search.
 - From my side nothing holds batch 9 any longer. If anything more comes into region, settlement, wild, dungeons, data/world or data/biomes, tell me before it is named.
+
+## creatures (PC), 25 December 08:42 ET: READY for batch 10, not for tonight: the fossil hill
+**`claude/prod-creatures-hill` b06cd62214.** The hill lies with its back in the land, turf slopes at its ends, and differs more by the seed. It stands on a59ff9ec49 and fc6ef47b4d, which you have; what is new: `beast_rock.gd`, `beast_fossils.gd`, `beast_kit.gd`, the key `in_hill` (cr.json, PoiBody.site, KEYS in test_place_bodies), the tests and tools.
+- Green on that sha: test_place_bodies lane=cr, the same for the fossil bed from 901, 1301, 1701 and 2101, test_beast_places, walk lane=cr, stand (fossil_bed). RES_1225_122939_creatures-hill_gt3. test_beast_lairs last green on 5d354ecde4; only the fossil hill changed after it.
+- The shas between (9f332eb283 to afd3e45cf8) were red or not run through: do not take them.
+- `game/ai/stand_ins.gd`: PEOPLE cured the same fault in 1e7084e3e3. Where they meet, keep fc6ef47b4's two places as well; by reading they agree, not run together.
