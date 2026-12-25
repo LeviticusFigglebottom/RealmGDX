@@ -6,6 +6,8 @@ extends SceneTree
 ##            the canter by herself; that canter she holds for as long as sprint is held; pressed afresh it spurs her,
 ##            and only then is she blown at 0 and keeps to a trot until stamina is back to blown_until
 ##   FOLK     sprint held, she comes down from the gallop to a walk by herself before somebody on foot in her way, and never stands
+##   WALL     the key held toward a post, she goes past it by herself; before a house at the gallop she pulls up in a horse's way,
+##            never from full speed to nothing in a step; along a wall and past one beside her line she is not slowed
 ##   TURN     the turn rate she reaches falls with speed (walk > trot > canter > gallop) and the turn is wider; she
 ##            carries momentum (a released gallop runs on; the travel direction lags the heading in a bend)
 ##   SLOPE    she climbs a 20 degree hill, refuses a 50 degree face and a 2 m drop, and never ends up above the foot
@@ -284,10 +286,95 @@ func _drive(hb: HorseBody, secs: float, dir: Vector3, sprint := false, collect :
 		hb._step(dir, sprint, collect, DT, true)
 
 
+func _gate_wall() -> void:
+	var X := Vector3(1, 0, 0)
+	for speeds: Array in [[false, "at the trot"], [true, "at the gallop"]]:
+		var post := _wall(Vector3(40.0, 1.0, 0.03), Vector3(0.25, 2.0, 0.25))
+		var hb := _horse("flat")
+		await physics_frame
+		await physics_frame
+		var near := INF
+		var low := INF
+		for i in roundi(12.0 / DT):
+			hb._step(X, speeds[0], false, DT, true)
+			near = minf(near, Vector2(hb.global_position.x - 40.0, hb.global_position.z).length())
+			if hb.global_position.x > 30.0 and hb.global_position.x < 40.0:
+				low = minf(low, hb.speed)
+		_ok("WALL", "a post in her way %s: she goes past it by herself" % speeds[1], hb.global_position.x > 50.0 and near > 0.4 and absf(hb.global_position.z) < 8.0,
+			"%.1f m on, %.2f m from it at the nearest, slowest %.1f m/s" % [hb.global_position.x, near, low])
+		hb.free()
+		post.free()
+	# A post with a fence beside it, a gap between that she does not fit: round the free side, never through.
+	var post2 := _wall(Vector3(12.0, 1.0, 0.0), Vector3(0.25, 2.0, 0.25))
+	var rail := _wall(Vector3(12.0, 1.0, 4.9), Vector3(0.25, 2.0, 8.0))
+	for first: float in [-1.0, 1.0]:
+		var g := _horse("flat")
+		g._past_side = first
+		await physics_frame
+		await physics_frame
+		var at_z := INF
+		for i in roundi(8.0 / DT):
+			g._step(X, false, false, DT, true)
+			if at_z == INF and g.global_position.x >= 12.0:
+				at_z = g.global_position.z
+		_ok("WALL", "a gap too narrow for her beside the post (first look %s): she takes the free side" % ("to it" if first < 0.0 else "from it"), at_z < -0.4 and at_z > -4.0, "%.2f m to the side as she passes" % at_z)
+		g.free()
+	rail.free()
+	# With the lance down she goes where he steers.
+	var sf := SaddleFight.new()
+	var man := RigActor.new()
+	man.saddle = sf
+	var c := _horse("flat")
+	c.rider = man
+	c.place(Vector3(10.6, 0.0, 0.0), PI * 0.5)
+	await physics_frame
+	await physics_frame
+	var free_way := c._past(c.global_position, X)
+	sf.lance_down = 1.0
+	_ok("WALL", "with the lance down she never turns off his line", c._past(c.global_position, X) == X and free_way != X, "with it up she goes %.0f degrees aside" % rad_to_deg(free_way.angle_to(X)))
+	c.rider = null
+	c.free()
+	man.free()
+	post2.free()
+	var house := _wall(Vector3(64.0, 2.0, 0.0), Vector3(8.0, 4.0, 12.0))
+	for look: bool in [true, false]:
+		var hb := _horse("flat")
+		await physics_frame
+		await physics_frame
+		var worst := 0.0
+		var top := 0.0
+		for i in roundi(9.0 / DT):
+			var was := hb.speed
+			# Planted: she looks no farther than her chest, as before.
+			hb.sees_walls = look
+			hb._step(X, true, false, DT, true)
+			top = maxf(top, hb.speed)
+			worst = maxf(worst, was - hb.speed)
+		if look:
+			_ok("WALL", "at a house from the gallop she pulls up, no more than a walk's pace gone in a step", top > 9.0 and hb.speed < 0.05 and worst < 1.8 and hb.global_position.x > 56.0,
+				"from %.1f m/s, %.2f m/s in the hardest step, stands %.1f m from it" % [top, worst, 60.0 - hb.global_position.x])
+		else:
+			_ok("WALL", "planted: as she did it before, the whole gallop is gone in one", worst > 6.0, "%.2f m/s" % worst)
+		hb.free()
+	house.free()
+	var side := _wall(Vector3(60.0, 2.0, 1.6), Vector3(100.0, 4.0, 0.4))
+	var hb := _horse("flat")
+	await physics_frame
+	await physics_frame
+	_drive(hb, 5.0, X, true)
+	_ok("WALL", "along a wall she gallops as in the open", hb.speed > MountData.gait_speed(&"gallop") - 0.05, "%.2f m/s" % hb.speed)
+	hb.free()
+	side.free()
+
+
 func _run() -> void:
 	print("== prod-mount: the horse's ride ==")
 	if OS.has_environment("COME_ONLY"):
 		await _gate_come()
+		quit(_failed)
+		return
+	await _gate_wall()
+	if OS.has_environment("WALL_ONLY"):
 		quit(_failed)
 		return
 	var X := Vector3(1, 0, 0)

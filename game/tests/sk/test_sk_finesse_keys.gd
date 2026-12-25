@@ -111,7 +111,7 @@ func _run() -> void:
 	_gate("FINK6", is_equal_approx(float(s1a["speed"]), 1.12) and is_equal_approx(float(s1a["drain"]), 1.0) and is_equal_approx(float(s1a["call"]), 2.0)
 		and is_equal_approx(float(s1b["speed"]), 1.0) and is_equal_approx(float(s1b["drain"]), 0.8) and is_equal_approx(float(s1b["call"]), 1.0)
 		and str(s0) == str({"speed": 1.0, "drain": 1.0, "call": 1.0})
-		and drain_b < drain_a - 1.0 and is_equal_approx(drain_a, float(MountData.gait(&"gallop").get("drain", 0.0))),
+		and is_equal_approx(drain_b, drain_a * 0.8) and is_equal_approx(drain_a, float(MountData.gait(&"gallop").get("drain", 0.0))),
 		"Long Stride / Easy on Her / Far Whistle: each moves only its own number; a ridden gallop costs her less wind with 1b",
 		"1a %s 1b %s; a second's gallop costs %.2f (1a) vs %.2f (1b)" % [str(s1a), str(s1b), drain_a, drain_b])
 

@@ -12,7 +12,8 @@ extends SceneTree
 ##   GALLOP    the forward seat: the trunk folded forward, the seat off the saddle
 ##   LEAN      in a bend at the canter the rider leans into it
 ##   MOUNT     getting on starts where the hips stood beside her, never jumps, and ends on the seat
-##   DISMOUNT  getting off starts in the saddle, never jumps, and ends standing
+##   DISMOUNT  getting off starts in the saddle, never jumps, and ends standing; his knees are the seat's in the first frame, his
+##             hands are on the pommel and the cantle until his feet are down, and none reaches out into the air
 ##   WHISTLE   the call: the left hand comes to the mouth, the `whistle` beat is emitted
 ## Exit code = failures. Run: godot --headless --path game --script res://mounts/tests/test_ride_pose.gd
 
@@ -366,7 +367,16 @@ func _run() -> void:
 	hb.mode = &"idle"
 	a.global_position = spot
 	a.face_yaw = hb.heading
+	var thigh := func() -> float: return ((a.rig.bones[&"lower_leg_l"] as Node3D).global_position - (a.rig.bones[&"upper_leg_l"] as Node3D).global_position).dot(hb.forward())
+	var knee_was: float = thigh.call()
 	a.begin_mount_clip(&"dismount", in_saddle)
+	var knee_now: float = thigh.call()
+	var horn := in_saddle + hb.global_basis * RigAnimator.POMMEL
+	var cantle := in_saddle + hb.global_basis * RigAnimator.CANTLE
+	var near_sd := "r" if (in_saddle - spot).dot(hb.global_basis.x) < 0.0 else "l"
+	var held_off := 0.0
+	var held_n := 0
+	var air := -INF
 	prev = in_saddle
 	jump = 0.0
 	jerk = 0.0
@@ -375,6 +385,17 @@ func _run() -> void:
 	for i in 60:
 		a.tick(DT)
 		var h := _hips(a)
+		for sd: String in ["r", "l"]:
+			var wr := (a.rig.bones[StringName("hand_" + sd)] as Node3D).global_position
+			var sh := (a.rig.bones[StringName("upper_arm_" + sd)] as Node3D).global_position
+			var off := minf(wr.distance_to(horn), Geometry3D.get_closest_point_to_segment(wr, horn, cantle).distance_to(wr) if sd == near_sd else INF)
+			if OS.has_environment("DISMOUNT_TRACE"):
+				print("   f%02d %s wrist to pommel %.2f, shoulder to pommel %.2f, wrist below shoulder %.2f" % [i, sd, off, sh.distance_to(horn), sh.y - wr.y])
+			if i >= 6 and i <= 34:
+				held_off = maxf(held_off, off)
+				held_n += 1
+			if off > 0.25:
+				air = maxf(air, wr.y - sh.y)
 		if first == Vector3.INF:
 			first = h
 		else:
@@ -383,6 +404,9 @@ func _run() -> void:
 		last_step = h.distance_to(prev)
 		prev = h
 	await _ride(a, hb, 0.5, Vector3.ZERO)
+	_ok("DISMOUNT", "in the first frame he still sits: his knee is where it was", absf(knee_now - knee_was) < 0.05 and knee_was > 0.1, "%.2f m before the hip, %.2f before" % [knee_now, knee_was])
+	_ok("DISMOUNT", "his hands are on pommel and cantle until his feet are down", held_n >= 50 and held_off < 0.12, "%d ticks, %.3f m off at the worst" % [held_n, held_off])
+	_ok("DISMOUNT", "no hand reaches out into the air: what holds nothing hangs", air < -0.12, "%.2f m above his shoulder at the highest" % air)
 	var stand := a.global_position
 	var hs := _hips(a)
 	_ok("DISMOUNT", "the descent starts in the saddle", first.distance_to(in_saddle) < 0.06, "%.3f m" % first.distance_to(in_saddle))

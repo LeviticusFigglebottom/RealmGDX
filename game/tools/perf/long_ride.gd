@@ -157,6 +157,8 @@ func _run() -> void:
 	await _seconds(1.0)
 	_menu().call("launch_new_world")
 	await _until(func() -> bool: return _valley() != null, 90.0)
+	# The loading card lets go of every key as it lifts: whoever sets off beneath it stands still for the whole ride.
+	await _until(func() -> bool: return not root.find_children("*", "LoadingVeil", true, false).any(func(vl: Node) -> bool: return vl.call(&"is_up")), 180.0)
 	await _seconds(8.0)
 	var lv := _valley() as LivingValley
 	var orient := ValleyOrientation.of(lv)

@@ -312,7 +312,8 @@ func _gate_mount_ride(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 	sc.player_ctrl.cam_yaw = hb.heading + PI
 	await _frames(240)
 	_ok("RIDE", "sprint held gallops", hb.gait == &"gallop" or hb.speed > 8.0, "%.2f m/s %s refusal %s" % [hb.speed, hb.gait, hb.refusals])
-	_ok("RIDE", "the gallop drains her stamina", hb.stamina < st0 - 5.0, "%.1f -> %.1f" % [st0, hb.stamina])
+	# (Four seconds of sprint: the first is canter, which costs nothing.)
+	_ok("RIDE", "the gallop drains her stamina", hb.stamina < st0 - 2.0 * float(MountData.gait(&"gallop")["drain"]), "%.1f -> %.1f" % [st0, hb.stamina])
 	_ok("RIDE", "the boom and FOV grow with the gait", sc.player_ctrl.tp_distance > d_trot + 0.3 and sc.player_ctrl.tp_fov_offset > 3.0,
 		"boom %.2f -> %.2f, fov +%.1f" % [d_trot, sc.player_ctrl.tp_distance, sc.player_ctrl.tp_fov_offset])
 	_ok("RIDE", "the rider is carried at her speed (what the wildlife reads)", a.velocity.length() > 5.0 and WildlifeHerds.gait_of(a) == "sprint", "%s" % WildlifeHerds.gait_of(a))

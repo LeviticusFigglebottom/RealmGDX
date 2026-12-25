@@ -198,7 +198,7 @@ func _take_ride_tie() -> void:
 	_ok("PLANTED", "pulled out of the key's list, she has no words", not _words().contains("Crumb"), _words())
 	(vl.get(&"_order") as Array).append("horses")
 	await _frames(4)
-	_ok("PLANTED", "and has them again when it is back", vl.provider("horses") == p and _words().contains("Crumb"))
+	_ok("PLANTED", "and has them again when it is back", vl.provider("horses") == p and _words().contains("Crumb"), _words())
 	await _key(&"interact")
 	_ok("TAKE", "the key opens her card", LJ.card_ids(v).has("ride"), str(LJ.card_ids(v)))
 	await _card("ride")

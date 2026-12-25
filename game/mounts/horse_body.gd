@@ -46,6 +46,9 @@ const BEND_FULL := 0.90              # ... and here she is down to BEND_PACE
 const BEND_PACE := 3.9               # m/s, a short trot: her circle is two and a half metres then, and she can turn in a yard
 const BEND_BRAKE := 6.0              # m/s per second while she does: a turn of 120 degrees where two roads meet, at the full gallop
 const ABOUT_FROM := 1.9              # rad: at more than a short trot asked to go back the way she came (at the end of a lane, or the view turned round) she is pulled up first ...
+const WALL_BRAKE := 5.0              # m/s2 of the pace she keeps before a wall (she brakes with BEND_BRAKE), down to a walk at it
+const WALL_PACE := 1.7
+const HALF_WIDE := 0.45              # m from her middle line to her side, with his knee
 const ABOUT_DONE := 0.6              # ... comes round at a walk, and strides out again when she looks that way
 const ABOUT_BRAKE := 8.0             # m/s per second; and she hardly turns before she is down to it: at a trot her half turn was five and a half metres wide
 static var hill := true              # tests: false = her height eased onto the ground alone
@@ -151,6 +154,8 @@ var _fan_t := 0.0
 var _settled := false
 var _fan_dir := Vector3.ZERO
 var _detour_t := 0.0
+var _past_side := 1.0
+var sees_walls := true              # test_horse_ride plants false: she looks no farther than her chest
 var _detour_clear := 0.0
 
 
@@ -385,6 +390,8 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 					_detour_t = 0.0
 				elif _detour_t > 0.0 or why_not == &"slope" or why_not == &"wall":
 					dir = _fan(dir, dt)
+			if ridden and comes == null:
+				dir = _past(pos, dir)
 			var err := wrapf(atan2(dir.x, dir.z) - heading, -PI, PI)
 			var g := &"trot"
 			if collect:
@@ -412,6 +419,11 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			if ridden and comes == null and folk_pace < want:
 				want = folk_pace
 				bending = true
+			if ridden and comes == null and sees_walls and want > BEND_PACE and speed > BEND_PACE and absf(err) < BEND_FROM:
+				var clear := _clear_ahead(pos, fwd)
+				if clear < want:
+					want = clear
+					bending = true
 			want_rate = clampf(err * 2.5, -max_turn, max_turn) * (1.0 - 0.8 * smoothstep(2.0, 4.0, speed) if _about else 1.0)
 			if comes != null:
 				want = minf(comes.speed, MountData.gait_speed(&"trot")) if blown or absf(err) > 1.3 else comes.speed
@@ -642,14 +654,46 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 
 ## A wall before her chest from `p` along `d`, looked for `up` higher than on the level.
 func _wall_along(p: Vector3, d: Vector3, up: float) -> bool:
+	return is_finite(_wall_at(p, d, up, BODY_HALF + 0.6))
+
+
+## How far along `d` a wall stands, looking `reach` metres (INF: none).
+func _wall_at(p: Vector3, d: Vector3, up: float, reach: float) -> float:
 	if not is_inside_tree():
-		return false
+		return INF
 	var space := get_world_3d().direct_space_state
 	if space == null:
-		return false
+		return INF
 	var from := p + Vector3(0.0, WALL_RAY_Y + up, 0.0)
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + d * (BODY_HALF + 0.6), 1, exclude))
-	return not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + d * reach, 1, exclude))
+	if hit.is_empty() or (hit["normal"] as Vector3).y >= 0.6:
+		return INF
+	return from.distance_to(hit["position"] as Vector3)
+
+
+## The way she takes when `dir` is asked of her and something no wider than herself stands in it: past it, on the side she began.
+## (She stood before a post for as long as the key was held.) Before a wall she has no such way and stays, and none is a gap narrower
+## than she is. With a lance down or a blow in hand she goes where he steers.
+func _past(p: Vector3, dir: Vector3) -> Vector3:
+	if not _wall_along(p, dir, 0.0):
+		return dir
+	var s: SaddleFight = rider.saddle if rider != null and is_instance_valid(rider) else null
+	if s != null and (s.lance_down > 0.05 or s.hands_busy()):
+		return dir
+	for off: float in [0.35 * _past_side, -0.35 * _past_side, 0.7 * _past_side, -0.7 * _past_side]:
+		var c := dir.rotated(Vector3.UP, off)
+		var beside := Vector3(c.z, 0.0, -c.x) * HALF_WIDE
+		if _blocked_along(c, 1.0) == &"" and not _wall_along(p + beside, c, 0.0) and not _wall_along(p - beside, c, 0.0):
+			_past_side = signf(off)
+			return c
+	return dir
+
+
+## The most she goes with a wall before her: she sees it and gathers herself, instead of stopping dead at it from the gallop.
+func _clear_ahead(p: Vector3, fwd: Vector3) -> float:
+	var stop := BODY_HALF + 0.6
+	var at := _wall_at(p, fwd, 0.0, stop + speed * speed / (2.0 * WALL_BRAKE))
+	return INF if not is_finite(at) else sqrt(WALL_PACE * WALL_PACE + 2.0 * WALL_BRAKE * maxf(0.0, at - stop))
 
 
 # ------------------------------------------------------------------ drawing
