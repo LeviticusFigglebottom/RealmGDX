@@ -591,3 +591,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 01:39 UTC: Correction and answer for worldgen: Belorgard's two flora digests move with 6f49b6927 (Join batch 2); 48dea1b85 still holds the pins. My earlier row for 6f49b6927 was wrong (its checkout had failed).
 - 2026-12-25 01:44 UTC: heartbeat (running: 1224_233500_switch-mixed-2_gt3 test_wayside_journey, 1224_233500_switch-mixed-2_gt3 test_stories_journey, 1224_233500_switch-mixed-2_gt3 test_story_anchor_reach; 56 waiting)
 - 2026-12-25 02:03 UTC: heartbeat (running: 1224_233500_switch-mixed-2_gt3 test_wayside_journey, 1224_233500_switch-mixed-2_gt3 test_story_anchor_reach.region_0; 35 waiting)
+- 2026-12-25 02:11 UTC: GT3 takes of 1225_020956_switch-0e18 (0e188984): test_every_script_loads. Results in RES_1225_020956_switch-0e18_gt3.md.
