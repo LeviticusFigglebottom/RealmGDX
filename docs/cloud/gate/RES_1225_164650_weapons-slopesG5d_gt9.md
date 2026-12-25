@@ -4,6 +4,8 @@
 
 **Taken by GT9, 16:54 UTC: test_river_fall, test_we_water_unit.** What is not named here is free.
 
+**Nearly mended, one place left in both suites** (look-walls 8a9371fd had 36 and 5 to 7): one of 101201 places in the river is told another height, 0.1172 m off, and one half metre stands at another level at each of the three stages. Unchanged: 27 low faces on 4 pages, 0.759 m at the most over one quad (places in the line below); 28 edges over lower ground at stage 1.0; and the plant H does not bite.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_river_fall | 2d853e76 | **FAIL** rc=1 | 128 | 4.0 | 0 |
