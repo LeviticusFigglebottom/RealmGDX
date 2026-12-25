@@ -1,6 +1,6 @@
-# Result 1225_053556_worldgen_gt6 (part, 2 to come, by GT6)
+# Result 1225_053556_worldgen_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-worldgen-kept @ 3b0d1ee1; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **0 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_country_kept, test_wild_country_nests, test_wild_country_places, 05:39 UTC. **What is not named here is free.**
 The row of the roads and the river in test_country_kept will be red here again by the halves (RES_1225_052511_worldgen_gt6.md); what counts is that no other line is.
@@ -10,6 +10,7 @@ The row of the roads and the river in test_country_kept will be red here again b
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_country_kept | 3b0d1ee1 | **FAIL** rc=1 | 331 | 4.8 | 0 |
+| test_wild_country_nests | 3b0d1ee1 | **FAIL** rc=1 | 439 | 4.8 | 0 |
 
 **test_country_kept** @ 3b0d1ee1 (rc=1, 331 s)
 ```
@@ -20,4 +21,10 @@ FAIL seed 2, saved by today's game and opened again: all 247 things of the count
 FAIL seed 3, opened: all 395 things of the country he knows are where they were, 2 are new [{ "river": 1, "road": 17, "wayside": 2 }, { "river": [[253, "8cebf76eb3bb"], [253.0, "e146ea9a7049"]], "road:east_caravan_highroad": [[49, "8a420d945ce6"], [49.0, "c86f6ad2ad42"]], "road:east_farmland_lane": [[33, "657a47a13cf1"], [33.0, "1b3410f228b0"]], "road:road_1": [[134, "ed98d857748a"], [134.0, "e3ba4b1e82d9"]] }]
 FAIL seed 3, saved by today's game and opened again: all 395 things of the country he knows are where they were, 2 are new [{ "river": 1, "road": 17, "wayside": 2 }, { "river": [[253, "8cebf76eb3bb"], [253.0, "e146ea9a7049"]], "road:east_caravan_highroad": [[49, "8a420d945ce6"], [49.0, "c86f6ad2ad42"]], "road:east_farmland_lane": [[33, "657a47a13cf1"], [33.0, "1b3410f228b0"]], "road:road_1": [[134, "ed98d857748a"], [134.0, "e3ba4b1e82d9"]] }]
 COUNTRY_KEPT: FAIL 6
+```
+
+**test_wild_country_nests** @ 3b0d1ee1 (rc=1, 439 s)
+```
+FAIL WN1 they keep their rules on the real country  [live lairs known true, faults ["country_saiga_flats: place"]]
+PASS WN6 no SCRIPT ERROR; walked by keys (no teleport); never fell through the world  [errors 0 [] | how { "keys": 63, "step": 0, "tp": 0, "code": 0 } | FallNet respawns 0]
 ```
