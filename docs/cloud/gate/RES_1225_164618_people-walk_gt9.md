@@ -4,6 +4,10 @@
 
 **Taken by GT9, 17:07 UTC: test_place_herd, test_place_beasts, test_shoulder_cloth, test_body_rules, test_figure_sculpt, test_arm_clear, test_arms_worn, test_figures, test_npc_kits, test_headgear.** What is not named here is free.
 
+**test_place_beasts, 32 of 33:** only BS0 is red, 15 of the 28 kinds asked for have a place in this seed's country; every act and every beast that is there is green.
+**test_shoulder_cloth, 3 of 4:** SC1, clothes show through it at 192 places; the test's lines are below.
+The other eight are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_place_herd | 27f16da9 | pass | 36 | 3.2 | 0 |
