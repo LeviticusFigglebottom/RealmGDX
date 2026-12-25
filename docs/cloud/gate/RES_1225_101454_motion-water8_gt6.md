@@ -1,6 +1,6 @@
-# Result 1225_101454_motion-water8_gt6 (part, 3 to come, by GT6)
+# Result 1225_101454_motion-water8_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-motion-water @ c2766f79; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_n_water_e2e (once, as one of the three machines), test_climb_out, test_line_climb, test_n_water_rules, 10:15 UTC. **What is not named here is free.**
 
@@ -11,6 +11,7 @@ taken by GT6: suites test_n_water_e2e (once, as one of the three machines), test
 |---|---|---|---|---|---|
 | test_climb_out | c2766f79 | **FAIL** rc=5 | 269 | 3.1 | 0 |
 | test_line_climb | c2766f79 | pass | 84 | 3.1 | 0 |
+| test_n_water_rules | c2766f79 | pass | 141 | 4.3 | 0 |
 
 **test_climb_out** @ c2766f79 (rc=5, 269 s)
 ```
@@ -35,4 +36,21 @@ test_climb_out @ c2766f79, lines asked for:
 test_line_climb @ c2766f79, lines asked for:
 ```
   [PASS] LC11 :: set down elsewhere off the ladder he is there, 6.00 m from it
+```
+
+test_n_water_rules @ c2766f79, lines asked for:
+```
+  [PASS] CHOKE :: a second without breath costs health and does not yet beat him -- hp 26.0
+  [PASS] CHOKE :: at no health left the water has beaten him: down, not dead
+  [PASS] CHOKE :: rescued: hours, health, wound and purse as after any other fall, told in the water's words -- { "outcome": &"rescued", "victor": &"water", "hours": 4, "hp": 0.5, "coin_taken": 0, "wound": &"minor", "wound_chance": 0.4, "text": "Osric Wade saw you go under and had you out with a boathook. He would take nothing for it.", "wound_text": "There is still water in your chest. It will be a while before you are what you were.", "wake_at": (-55.0, -0.107107, 28.4) }
+  [PASS] CHOKE :: rescued: he does not wake in the water -- (-55.0, -0.107107, 28.4)
+  [PASS] CHOKE :: rescued: told once, the next fall is its own
+  [PASS] CHOKE :: robbed: hours, health, wound and purse as after any other fall, told in the water's words -- { "outcome": &"robbed", "victor": &"water", "hours": 4, "hp": 0.5, "coin_taken": 40, "wound": &"minor", "wound_chance": 0.4, "text": "Somebody had you out of the water, and your purse out of your belt. You wake on the bank, 40 coppers the poorer.", "wound_text": "There is still water in your chest. It will be a while before you are what you were.", "wake_at": (17.33119, 2.251807, 42.96247) }
+  [PASS] CHOKE :: robbed: he does not wake in the water -- (17.33119, 2.251807, 42.96247)
+  [PASS] CHOKE :: robbed: told once, the next fall is its own
+  [PASS] CHOKE :: left: hours, health, wound and purse as after any other fall, told in the water's words -- { "outcome": &"left", "victor": &"water", "hours": 4, "hp": 0.5, "coin_taken": 0, "wound": &"minor", "wound_chance": 0.4, "text": "Nobody saw you go under. The water laid you on the bank, and it is hours later.", "wound_text": "There is still water in your chest. It will be a while before you are what you were.", "wake_at": (17.33119, 2.251807, 42.96247) }
+  [PASS] CHOKE :: left: he does not wake in the water -- (17.33119, 2.251807, 42.96247)
+  [PASS] CHOKE :: left: told once, the next fall is its own
+  [PASS] EDGE :: nothing in the shallows, more with less air, and closing as he goes under
+  [PASS] EDGE :: a line the first time in his journey, and not again -- Your arms are heavy. Make for the bank.
 ```
