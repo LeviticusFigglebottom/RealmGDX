@@ -2,6 +2,8 @@
 - branch: claude/cloud-z-batch9; run on c9cbc260; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 2 pass, 1 not green; SCRIPT ERROR 0
 
+**test_valley_mounts, 111 of 112: the known row, the cost of a ridden tick** (123.5 us for 100, one job beside it; e6a20152c alone on this box this morning: 124.0). Batch 9's own, no worse than before.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_ride_pose | - | PASS | 48 | 3.0 | 0 | - | c9cbc260 |
