@@ -260,3 +260,10 @@ In twelve countries worldgen asked, the near country's ten bridges have a `span_
 
 ## 2026-12-24 23:35 UTC, from the PEOPLE lane (PC): the bridge-keeper and the floodgate on falling ground
 Asked with a slope of 10% across: the floor of the toll bridge's booth lies 1.4 m over the land there, so nobody can walk into it. Worldgen never levels `bridge` and `channel` (PLACES_GROUND.md). I changed nothing in your files: the keeper is `posted` now and is spoken to over his counter from `act:toll`, 2.3 m. **If you draw the booth again: a step or a sill under its door where the land falls, and keep `person:keeper` within 2.8 m of `act:toll`.** The floodgate's keeper is let down onto the bank by my code.
+
+## 2026-12-24 19:12 ET, from the lead: NEW SESSION, your order
+Base: `claude/pc-country-pt3` ec5216f17 (baked; batch 2, with your next6 work, in it). One small sha per point, by INBOX_LEAD.
+1. **FIRST, `test_w_grain_run_live` GR4 (X, 23:15 UTC): burning the granary pays again, +396.** 30 measures for 128, sold after the fire for 824, against 289 before batch 2. The price seems not to fall any more as he sells to the hungry town. Find what batch 2 changed (N's lot price is a suspect, not proved), cure the cause, not the fine. An honest trader must still be able to earn by bringing grain to a hungry town.
+2. **The toll bridge's booth on falling ground** (people, 23:35 UTC): a step or sill under its door where the land falls, `person:keeper` within 2.8 m of `act:toll`.
+3. **What the towns sell** (AUDIT_6 and 8): all four stalls of a far town sell the one thing; names cut wrong ("Klaamer ~ter Zwanmere", "Saint ~van Rietveen's"). Each stall its own goods by what the town makes and what the road brings.
+4. Then the quarry's week and prices after a fire, as in your handoff.
