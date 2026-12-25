@@ -154,7 +154,7 @@ static func _give_lantern(ctx: Dictionary, rec: Dictionary, residents: Array) ->
 		var r: Dictionary = residents[ri]
 		if String(r.get("age_band", "")) == "adult" and String(r.get("work", "")) == "" and String(r.get("role", "")) != "innkeep" and int(r.get("person", 0)) == 0 and not r.has("visitor") \
 				and not (ctx["sellers"] as Dictionary).has(String(r["id"])) and not String(r["id"]) in (ctx["regulars"] as Array) and not (ctx["water"] as Dictionary).has(String(r["id"])):
-			var u := _f(ctx, ri, 14)
+			var u := _f(ctx, ri, 21)
 			if u < best:
 				best = u
 				ctx["lantern"] = String(r["id"])
@@ -256,9 +256,9 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	var ta := _r("evening")
 	if band != "child" and not keeper:
 		var u := _f(ctx, ri, 8)
-		var lot := int(st.get("lot", 0))                     # not the same people every night, but for the regulars (CityDay._tonight)
-		if lot != 0:
-			var u2 := RealmRng.draw_f01(int(ctx["seed"]), int(ctx["ent"]) * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + 15, lot)
+		var nth := int(st.get("lot", 0))                     # not the same people every night, but for the regulars (CityDay._tonight)
+		if nth != 0:
+			var u2 := RealmRng.draw_f01(int(ctx["seed"]), int(ctx["ent"]) * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + 22, nth)
 			if u < float(ta["p"]) and u2 >= float(ta["wont_p"]):
 				u = 1.0
 			elif u >= float(ta["p"]) and u2 < float(ta["other_p"]):
@@ -311,13 +311,6 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 		for h8 in range(int(fe["from"]), in_by):
 			if not keeper:
 				out[h8] = green
-	# ---- off to the next place, and home again
-	var trip: Dictionary = NeighbourWalk.gone(st).get(id, {})
-	if not trip.is_empty() and not hard:
-		for h18 in range(int(trip["leave"]), int(trip["until"])):
-			out[h18] = home if h18 >= int(trip["back"]) else ["lodging" if h18 >= int(trip["bed_h"]) else "abroad", String(trip["key"])]
-		for h19 in int(CityDay.rules()["turn_h"]):          # the day ends in the small hours
-			out[h19] = home if String(trip["leg"]) != "out" else ["lodging", String(trip["key"])]
 	# ---- the lantern's round
 	var doors: Array = ctx["round"]
 	if String(ctx["lantern"]) == id and not doors.is_empty() and planted != "dark":
@@ -327,6 +320,13 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 				out[h12] = ["post", "b:" + String(doors[posmod(h12 - int(ro["from"]), 24) % doors.size()])]
 			elif CityDay._in(h12, int(ro["until"]), int(ro["sleep_until"])):
 				out[h12] = home
+	# ---- off to the next place, and home again
+	var trip: Dictionary = NeighbourWalk.gone(st).get(id, {})
+	if not trip.is_empty() and not hard:
+		for h18 in range(int(trip["leave"]), int(trip["until"])):
+			out[h18] = home if h18 >= int(trip["back"]) else ["lodging" if h18 >= int(trip["bed_h"]) else "abroad", String(trip["key"])]
+		for h19 in int(CityDay.rules()["turn_h"]):          # the day ends in the small hours
+			out[h19] = home if String(trip["leg"]) != "out" else ["lodging", String(trip["key"])]
 	if hard:
 		for h9 in 24:
 			if String((out[h9] as Array)[0]) in ["field", "meal", "centre", CityDay.INN, "mourn", "rite", "post"] and not (h9 == 10 and (ctx["water"] as Dictionary).has(id)):

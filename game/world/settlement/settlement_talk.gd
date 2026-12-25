@@ -208,6 +208,9 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	if opening and ag != null:
 		lines = _greeting(npc, ag, b, lines)
 		resp["lines"] = lines
+	if opening and ag != null and not child:
+		resp = PlaceWord.say(host, resp, _here_sid(), true)      # cloud Y: what he did at a place near by is spoken of
+		lines = resp.get("lines", lines)
 	if opening and child:                 # prices, harvests and proclamations are their elders' talk
 		lines = lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) != "town")
 		resp["lines"] = lines
@@ -273,7 +276,8 @@ func _today(a: SettlementCrowd.Agent, b: Dictionary) -> Dictionary:
 		var vp := life.provider("places") as ValleyPlaces if life != null else null
 		b["voice"] = {"day": day, "said": SettlementVoice.next_day((b.get("voice", {}) as Dictionary).get("said", {})), "facts": SettlementVoice.town_facts(a.town.rec, a.town.cast, recs, shops,
 			vp.titled(vp.country_list) if vp != null else [], tl.crises_at(host, key) if tl != null else [],
-			SettlementVoice.past_of(ch as Object if ch is Object else null, int(a.town.rec.get("settlement_id", 0))))}
+			SettlementVoice.past_of(ch as Object if ch is Object else null, int(a.town.rec.get("settlement_id", 0))),
+			TownPride.voices(tl.town_of(host, key), TownIdentity.neighbours(tl.town_of(host, key), tl.towns(host), 2)) if tl != null else [])}
 	return b["voice"]
 
 
@@ -293,7 +297,7 @@ func _greeting(npc: int, a: SettlementCrowd.Agent, b: Dictionary, lines: Array) 
 			mem.tell(player_slot, sid, a.name, row, _tick())
 			if greeted:
 				out.pop_front()
-			out.push_front({"who": npc, "text": text, "kind": "remember", "place": _cur, "feel": "stern" if String(row["kind"]) == "caught" else "pleased"})
+			out.push_front({"who": npc, "text": text, "kind": "remember", "place": _cur, "feel": {"caught": "stern", "robbed": "stern", "loss": "weary", "afar": "curious"}.get(String(row["kind"]), "pleased")})
 			greeted = false
 			break
 	if greeted:
@@ -373,7 +377,12 @@ func _news(npc: int, b: Dictionary) -> Array:
 		if not (b["news_said"] as Dictionary).has(line):
 			(b["news_said"] as Dictionary)[line] = true
 			out.append({"who": npc, "text": line, "kind": "news", "place": _cur, "feel": "pleased"})
-			break
+			return out
+	var laws := RealmLawBook.of(sess as Object)      # cloud X: one law a person, as it touches them, and each told once
+	var say := laws.folk_say(int(tw.rec.get("settlement_id", 0)), talking_key) if laws != null else {}
+	if not say.is_empty() and not (b["news_said"] as Dictionary).has(say["id"]):
+		(b["news_said"] as Dictionary)[say["id"]] = true
+		out.append({"who": npc, "text": String(say["text"]), "kind": "news", "place": _cur})
 	return out
 
 

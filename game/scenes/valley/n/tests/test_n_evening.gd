@@ -10,6 +10,8 @@ extends SceneTree
 ##               them only; of those in a tavern most work or live nearer to it than to the inn, and each has a quarter with words. On a market day, a
 ##               day of rest and a feast somebody sits in each too. Planted "one_room": the whole town in one
 ##   ER4 WORDS   every line of the file fills all its names
+##   ER6 LET     a home that lets a bed (worldgen's hamlets have no inn house) has places for the keeper, a guest and him, for every people met
+##   ER7 KIND    a quarter's words go by its kind, whether two houses share one by its id
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_evening.gd [-- seeds=1,2 report=1]
 
 const Cost := preload("res://world/region/tools/wide_cost.gd")
@@ -27,6 +29,9 @@ class FakeWorld extends Node3D:
 
 	func ground_y_at(_x: float, _z: float) -> float:
 		return 0.0
+
+
+const LET_PLACES := 3              # the keeper, one guest and he
 
 
 func _ok(c: bool, what: String, detail := "") -> void:
@@ -80,6 +85,7 @@ func _rooms(report: bool, seeds: String) -> void:
 	var late := PackedStringArray()
 	var green := 0
 	var places := 0
+	var lets := {}                   # people and house -> [seats, stands]
 	for sv: String in seeds.split(","):
 		var dz: RegionDesign = (Cost.lay("old_empire", int(sv), 0) as Dictionary)["design"]
 		var w := FakeWorld.new()
@@ -120,6 +126,19 @@ func _rooms(report: bool, seeds: String) -> void:
 					InnRoom.planted = "blind"
 					blind += int((InnRoom.measure(pf["col"], dw["at"], dw["n"])["seats"] as Array).is_empty())
 					InnRoom.planted = ""
+			# ---- and the homes that could let a bed: a hamlet laid in quarters has no inn house, its bed is in one of them (worldgen, INBOX_N 14:58)
+			for hb: Dictionary in tw.rec["buildings"]:
+				if String(hb.get("role", "")) != "home":
+					continue
+				var hk := "%s %s" % [tw.rec["culture"], hb["type"]]
+				if lets.has(hk):
+					continue
+				var hp := kit.prefab(SettlementDoors.part_of(dz, hb))
+				var hd := SettlementDoors.doorway_of(hp)
+				if hd.is_empty():
+					continue
+				var hr := InnRoom.measure(hp["col"], hd["at"], hd["n"])
+				lets[hk] = [(hr["seats"] as Array).size(), (hr["stands"] as Array).size()]
 			# ---- who sits there
 			if not VillageDay.has_day(tw.rec):
 				continue
@@ -148,6 +167,9 @@ func _rooms(report: bool, seeds: String) -> void:
 	_ok(n_inns >= 2 and bad.is_empty(), "ER1 %d inns, each with places for six and more; %d have benches; %.0f ms at the most, on a worker" % [n_inns, benches, ms], "; ".join(bad.slice(0, 8)))
 	_ok(benches * 2 >= n_inns and blind == n_inns, "ER1 most have benches to sit on; planted: found in %d" % blind)
 	_ok(places >= 1 and empty.is_empty() and green == places, "ER2 at half past eight they sit in the inn, not on the green; planted: found in %d of %d" % [green, places], "; ".join(empty))
+	var tight := lets.keys().filter(func(k: String) -> bool: return int(lets[k][0]) + int(lets[k][1]) < LET_PLACES)
+	print("NOTE homes as inns, [seats, stands]: %s" % str(lets))
+	_ok(lets.size() >= 4 and tight.is_empty(), "ER6 %d kinds of home hold an evening when they let a bed: %d places and more" % [lets.size(), LET_PLACES], ", ".join(tight))
 	_ok(late.is_empty(), "ER2 somebody has the last table at half past ten", "; ".join(late))
 
 
@@ -299,6 +321,8 @@ func _dice() -> void:
 
 
 func _words() -> void:
+	var q1 := {"quarter": "q1", "quarter_kind": "forge_yard", "district": "craft"}
+	_ok(CityDay.quarter_of(q1) == "forge_yard" and CityDay.quarter_id(q1) == "q1" and CityDay.quarter_of({"district": "craft"}) == "craft" and CityDay.quarter_id({"district": "craft"}) == "craft", "ER7 a quarter by its kind and by its id, and the old districts as they were")
 	var bad := PackedStringArray()
 	var full := {}
 	for k: String in ["who", "keeper", "town", "house", "clock", "n", "min", "stake", "money", "cost", "place", "from", "until", "item", "price", "sum", "throws", "pot", "way", "dir", "days", "text", "feast",

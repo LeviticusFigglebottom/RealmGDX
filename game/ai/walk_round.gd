@@ -164,8 +164,9 @@ func aim(from: Vector2, goal: Vector2, dt: float) -> Vector2:
 		if to == Vector2.INF:
 			to = outside(goal)
 		var made := HandBars.crosses(from, to, hands) or HandBars.barred(from, hands)
-		if not (made and (_lets_another_first() or turns and not path.is_empty() and HandBars.made_ready(from, hands))):
+		if not (made and (_lets_another_first() or _makes_ready(from, to))):
 			_wait = LOOK_S
+			_late = 0
 			_goal = goal
 			if n.box_index_at(from, BODY_M) < 0 and n.is_clear(from, to) and to.distance_to(goal) < 0.01 and not made:
 				path.clear()
@@ -184,15 +185,23 @@ func aim(from: Vector2, goal: Vector2, dt: float) -> Vector2:
 
 
 ## A way through a hamlet costs a millisecond and more, and a band that comes together looks for it together: one such
-## search a frame. Whoever has a way already walks on along it meanwhile, and nobody waits more than TURNS times.
+## search a frame. Whoever waits walks on along the way he has, or straight on (no wall lets him in),
+## and nobody waits more than TURNS times.
 func _lets_another_first() -> bool:
 	var now := own_frame if own_frame >= 0 else Engine.get_process_frames()
-	if turns and _dear_at == now and _late < TURNS and not path.is_empty():
+	if turns and _dear_at == now and _late < TURNS:
 		_late += 1
 		return true
-	_late = 0
 	_dear_at = now
 	return false
+
+
+## The grid of that ground made anew is work for a frame by itself: the way is looked for in the next one.
+func _makes_ready(from: Vector2, to: Vector2) -> bool:
+	if not turns or _late >= TURNS or not HandBars.made_ready(from, to, hands):
+		return false
+	_late += 1
+	return true
 
 
 ## Whether the way they found leads over a fence or a pit's side (there was no other).

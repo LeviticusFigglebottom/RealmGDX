@@ -359,7 +359,7 @@ func _rest() -> void:
 	var t0 := TownLife.now_min(v)
 	var slept := false
 	if String(b["kind"]) in (TownDuties.row_of("bed")["own"] as Array):
-		await D.click("buy")
+		await D.click("beds")
 		for id: String in Array(D.card_ids()):
 			if not slept and id in ["buy:common_bed", "buy:private_room"]:
 				slept = await D.click(id)

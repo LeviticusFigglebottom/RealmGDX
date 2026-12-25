@@ -923,14 +923,17 @@ func _reopen_stall() -> void:
 		open_stall(k)
 
 
-func _done(rec: Dictionary) -> void:
+## `quiet`: it belongs to the deed told a moment ago.
+func _done(rec: Dictionary, quiet := false) -> void:
 	if not bool(rec.get("ok", false)):
 		var why := String(rec.get("error", ScreenWords.w("valley.deeds_presenter.nothing_happens")))
 		_toast(why.left(1).to_upper() + why.substr(1) + ".")
 		return
 	var w: Array = rec.get("witnesses", [])
 	var stand := where_you_stand(rec)
-	if stand != "":
+	if quiet:
+		pass
+	elif stand != "":
 		_toast(stand)
 	elif not w.is_empty():
 		_toast(ScreenWords.w("valley.deeds_presenter.saw_you", {"deeds": _deeds().store.first_name(int(w[0]))}) + (ScreenWords.w("valley.deeds_presenter.so_did", {"count": VoiceWords.count(w.size() - 1, "other")}) if w.size() > 1 else ""))

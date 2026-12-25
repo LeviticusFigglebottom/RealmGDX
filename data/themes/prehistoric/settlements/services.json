@@ -11,6 +11,7 @@
   "leave_stall": "Walk on",
   "stall_title": "%s's Hide",
   "stall_title_anon": "A Trading Hide",
+  "stall_night": "%s has rolled the hides up for the night.",
   "stall_road": "The %s was carried here from %s.",
   "stall_body": "Things laid out for swapping at %s.",
   "fact_purse": "Your shells",
