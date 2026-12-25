@@ -1,6 +1,6 @@
-# Result 1225_165552_dungeons_gt6 (part, 3 to come, by GT6)
+# Result 1225_165552_dungeons_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-z-batch9 @ 8858bd92; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT6, 16:57 UTC, on 8858bd92: test_site_puzzles_by_hand with REALM_PZ_ONLY=s1_, s2_, s3_, s4_.** What is not named here is free: s5_ to s12_ and the six hand-made places. (Half an hour each by GT8's times.)
 
@@ -12,6 +12,7 @@
 |---|---|---|---|---|---|
 | test_site_puzzles_by_hand (s1_) | 8858bd92 | **FAIL** rc=1 | 1628 | 4.6 | 0 |
 | test_site_puzzles_by_hand (s2_) | 8858bd92 | **FAIL** rc=1 | 1496 | 4.5 | 0 |
+| test_site_puzzles_by_hand (s1_site_12_why) | 8858bd92 | **FAIL** rc=1 | 311 | 4.1 | 0 |
 
 **test_site_puzzles_by_hand (s1_)** @ 8858bd92 (rc=1, 1628 s)
 ```
@@ -104,4 +105,24 @@ test_site_puzzles_by_hand (s2_) @ 8858bd92, lines asked for:
   [PASS] PH6 s2_site_11 haunted_manor: 2 puzzles, 9 rooms, 5 min -- []  (51030 ms)
   [PASS] PH6 s2_site_12 cult_shrine: 2 puzzles, 10 rooms, 3 min -- []  (30390 ms)
 SUMMARY: 34/35 PASS, 1 FAIL
+```
+
+**test_site_puzzles_by_hand (s1_site_12_why)** @ 8858bd92 (rc=1, 311 s)
+```
+  [FAIL] PH6 s1_site_12 spire: 3 puzzles, 14 rooms, 7 min -- ["lock lock0", "never in L5R01"] [] (53968 ms)
+SUMMARY: 20/21 PASS, 1 FAIL
+```
+
+test_site_puzzles_by_hand (s1_site_12_why) @ 8858bd92, lines asked for:
+```
+  [PASS] PH0 13 places, 37 puzzles, 11 families -- { "mirror_beam": 6, "star_dials": 6, "bell_chime": 7, "water_channels": 5, "history_seal": 2, "counterweight_scales": 1, "ancestor_bones": 1, "statue_push": 4, "brazier_ring": 1, "sluice_pools": 2, "many_way_lock": 2 }
+  [PASS] PH3 the save keeps one line a puzzle -- {"plans":{"a":{"rev":3}},"schema_version":1,"sites":{"a":{"boss_slain":0,"cleared":0,"locks_opened":[],"oneways_opened":[],"packs_slain":[],"puzzle_marks":["pz0=2;0;3","pz1=1,1;1;0"],"rewards_looted":[],"secrets_opened":[],"shortcut_opened":0,"traps_sprung":[]}}}
+   task point key:lock0 path=17
+   task point key:lock0 path=87
+    ended stuck; refused: L3 reward:2 (the_mechanism_holds_it) from L3R01
+      refused: L4 key:lock0 (the_mechanism_holds_it) from L4R01
+      not seen: L5 L5R01 (boss)
+      lock lock0 kind=key open=false key=true
+  [FAIL] PH6 s1_site_12 spire: 3 puzzles, 14 rooms, 7 min -- ["lock lock0", "never in L5R01"] [] (53968 ms)
+SUMMARY: 20/21 PASS, 1 FAIL
 ```
