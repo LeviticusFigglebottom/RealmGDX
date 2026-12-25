@@ -2,6 +2,8 @@
 - branch: claude/prod-worldgen-places; run on 0b59c99d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 5 pass, 1 not green; SCRIPT ERROR 0
 
+**test_region_pages: only the row the lane expects, the shipped field cache (nobody has baked since the ground changed).**
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_region_plan | - | PASS | 77 | 2.7 | 0 | - | 0b59c99d |
