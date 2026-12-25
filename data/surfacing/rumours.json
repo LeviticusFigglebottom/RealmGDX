@@ -218,6 +218,8 @@
     "radius_max_m": 260.0,
     "toast": "From up here you can see far across the valley.",
     "height_m": 320.0,
+    "view_doc": "The toast is said only where one truly sees far (ValleyRumours.blind_why): by day, sight_least of the air's clearness, no wood round him, and in open_sides of 16 directions the ground is clear of his eyes out to far_m and lies drop_m lower there.",
+    "dark_most": 0.5, "sight_least": 0.7, "wood_most": 0.3, "open_sides": 5, "far_m": 240.0, "drop_m": 8.0,
     "cell_m": 32.0
   },
   "danger": {
