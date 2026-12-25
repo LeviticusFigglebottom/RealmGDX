@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://world/dungeons/db/tools/run_db_fifteen.gd -- [--count=1] [--each=5] [--worlds=60] \
 ##     [--pois=crypt,barrow] [--skills=looker] [--on=0,2] [--out=<results .jsonl>]
 ## `on`: the hero is fit for the place's tier and so many tiers more (bots.json `fit`): 0 as he first finds it, 2 one row of `fit` on.
+## A run cut short goes on where it stopped when it is given the same `out`.
 ## `count`: only say how many each kind has.
 
 const FIFTEEN := ["abandoned_mine", "cave_mouth", "ice_cave", "lava_tube", "sinkhole", "buried_city", "sunken_temple", "overgrown_ziggurat",
@@ -49,7 +50,14 @@ func _run() -> void:
 	if _arg("count") == "1":
 		quit(0)
 		return
-	var f: FileAccess = FileAccess.open(_arg("out"), FileAccess.WRITE) if _arg("out") != "" else null
+	var f: FileAccess = null
+	var done := {}                          # an `out` that is there already is gone on with
+	if _arg("out") != "":
+		for line: String in FileAccess.get_file_as_string(_arg("out")).split("\n", false) if FileAccess.file_exists(_arg("out")) else PackedStringArray():
+			var x: Dictionary = JSON.parse_string(line)
+			done["%s|%d|%d" % [x.poi, int(x.seed), int(x.on)]] = true
+		f = FileAccess.open(_arg("out"), FileAccess.READ_WRITE if not done.is_empty() else FileAccess.WRITE)
+		f.seek_end()
 	var vs := DelveBotRun.boot("")
 	var world := DelveBotWorld.new()
 	world.name = "DelveBotWorld"
@@ -59,7 +67,10 @@ func _run() -> void:
 	for p: String in pois:
 		for r: Array in got[p]:
 			for on: String in _arg("on", "0").split(",", false):
+				if done.has("%s|%d|%d" % [p, int(r[1]), int(on)]):
+					continue
 				var plan := SiteDungeonPlanner.plan(r[0], knobs)
+				plan.site_id = "w%d_%s" % [r[1], plan.site_id]      # (two countries call their places alike, and the save would take the one for the other)
 				var cfg := DelveBotRun.config().duplicate(true)
 				cfg["fit_up"] = int(on)
 				var row := {plan = plan, kind = String(plan.kind), size = String(plan.size), tier = int(plan.tier), seed = int(r[1]), minutes_band = []}

@@ -123,6 +123,8 @@ var _hamlet_idx := 0
 var _in_dungeon := false
 ## Site dungeons (WIRING.md item 5): the room the banner last named in the site level the player is in, and a clock.
 var _site_room := ""
+const LOAD_GRACE_S := 1.5             # so long the foes stand still when a load has set him down among them (cloud DB)
+var _load_grace_t := 0.0              # what is left of it; his own blow ends it
 var _site_lines := {}                  # what the rooms of this visit have said: each says a thing once (cloud DB)
 var _site_room_t := 0.0
 var _site_told := ""                   # the place under ground the last room line was of
@@ -2045,12 +2047,14 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+	if _load_grace_t > 0.0 and not world.is_held(player_actor):
+		_load_grace_t = 0.0 if player_actor.fsm != null and player_actor.fsm.is_attack() else _load_grace_t - dt
 	var we := WeWeatherLife.on(self) if df is WildBestiary else null      # under the ground there is no weather
 	var res := df.tick_combat(dt, [{
 		"scent": we.scent() if we != null else 1.0,
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
-	}], frozen or SiteDescent.is_waiting(self))     # cloud DB: behind the loading card of a stair nobody strikes him
+	}], frozen or SiteDescent.is_waiting(self) or _load_grace_t > 0.0)     # cloud DB: behind the loading card of a stair nobody strikes him, nor in the moment after a load
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
 	if _downed_t < 0.0 and player_actor.is_down():

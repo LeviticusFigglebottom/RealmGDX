@@ -40,7 +40,7 @@ static func out_of_reach(built: Dictionary, plan: Dictionary, level: int) -> Arr
 				for z in range(int(at.z - r), int(at.z + r) + 1):
 					if Vector2(x - at.x, z - at.z).length() > r:
 						continue
-					for y in range(int(at.y) - 8, int(at.y) + 9):
+					for y in range(int(at.y) - 19, int(at.y) + 20):      # (a thing on a table: 1.2 m, as the bots ask it)
 						if reach.has(Vector3i(x, y, z)):
 							near = true
 							break
@@ -54,7 +54,7 @@ static func out_of_reach(built: Dictionary, plan: Dictionary, level: int) -> Arr
 
 
 func _run() -> void:
-	var n_seeds := 2
+	var n_seeds := 1
 	var kinds: Array = SiteDungeonPlanner.theme_kinds().kinds.keys()
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seeds="):
@@ -73,7 +73,7 @@ func _run() -> void:
 		for ti in TIERS.size():
 			for s in n_seeds:
 				var plan := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "rr", seed = 9100 + 613 * s + 7 * ti, kind = kind, tier = TIERS[ti], biome = "mixed_forest"}), knobs)
-				for lv in mini((plan.levels as Array).size(), 2):
+				for lv in (plan.levels as Array).size():
 					var built := SiteDungeonBuilder.build_level(plan, lv)
 					SiteLive.site(plan)
 					var bare: Array = SiteDungeonWalk.lint(built, plan, lv).violations
