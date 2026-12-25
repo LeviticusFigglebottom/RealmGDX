@@ -280,6 +280,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	if int(session_config.get("home_land_seed", 0)) > 0:      # back from another scene: the ground this journey stands on
 		opts["home_land_seed"] = int(session_config["home_land_seed"])
 		opts["home_land_rev"] = int(session_config.get("home_land_rev", ValleySession.GROUND_REV))
+	if session_config.has(RegionSwitch.KEY):
+		opts[RegionSwitch.KEY] = int(session_config[RegionSwitch.KEY])
 	if session_config.has("home_land"):
 		opts["home_land"] = String(session_config["home_land"])
 	if travel_back:
@@ -331,6 +333,7 @@ func journey_state() -> Dictionary:
 		out["home_land_seed"] = session.home_land_seed
 		out["home_land"] = session.home_land if session.lands_told else "?"
 		out["home_land_rev"] = session.home_land_rev
+		out[RegionSwitch.KEY] = session.country_rev
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
 		out["settlement_id"] = session.active_settlement_id
@@ -5172,7 +5175,9 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 		return {"ok": false}
 	if element == "arcane":
 		element = _valley_spells().element_of(local_slot)
-	if _valley_spells().magic_silent():            # a journey begun without magic: the staff is a stick, no bolt flies
+	# A journey begun without magic: the staff is a stick, no bolt flies. Nor does one from a caster whose Will is spent (it did, at
+	# once and for nothing: the shot was let go before his Will was asked for); `cast` refuses and says why.
+	if _valley_spells().magic_silent() or _valley_spells().will_short(local_slot):
 		_set_staff_rig_charge(0.0)
 		_staff_charge_t = 0.0
 		return {"ok": false, "spell": _valley_spells().cast(local_slot, player_actor.global_position, player_actor.global_position)}
