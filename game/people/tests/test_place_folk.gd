@@ -194,7 +194,7 @@ func _ways() -> void:
 			if not over.is_empty():
 				var gap: Vector3 = spot[over[0]] - spot[over[1]]
 				_ok("PF8", ways.way(ways.front, spot[over[1]]).size() > 1 and Vector2(gap.x, gap.z).length() <= PoiBodyStand.TALK_M,
-					"%s %d: he is spoken to over his counter" % [kind, i], "%.1f m" % Vector2(gap.x, gap.z).length())
+					"%s %d: he is spoken to over his counter" % [kind, i], "%.1f m; %s" % [Vector2(gap.x, gap.z).length(), ways.nav.find_path(ways.front * 8.0 + ways._off, (spot[over[1]] as Vector3) * 8.0 + ways._off)["why"]])
 			if need.is_empty():
 				continue
 			var ms := float(Time.get_ticks_usec() - t0) / 1000.0

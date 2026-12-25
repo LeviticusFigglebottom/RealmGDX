@@ -192,7 +192,7 @@ func _run() -> void:
 		here.append(Vector2.ZERO)
 		called.append(a.key)
 		turned.append(int(res._look_person(a)["turn"]))
-		stays = stays and (turned[-1] == 0 or res.table.is_drawn_up(a.person))
+		stays = stays and (turned[-1] == int((a.person["look"] as Dictionary).get("turn", 0)) or res.table.is_drawn_up(a.person))
 	var none := PackedInt32Array()
 	none.resize(turned.size())
 	var t_was := _twins(folk, here, none, called)

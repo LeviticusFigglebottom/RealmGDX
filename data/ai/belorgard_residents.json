@@ -342,7 +342,8 @@
         "role": "merchant",
         "sex": "f",
         "age_band": "adult",
-        "wealth": "wealthy"
+        "wealth": "wealthy",
+        "turn": 1
       },
       "speaker": "Vela Ashcombe"
     },
@@ -448,7 +449,8 @@
         "role": "merchant",
         "sex": "f",
         "age_band": "adult",
-        "wealth": "common"
+        "wealth": "common",
+        "turn": 3
       },
       "speaker": "Tessa Merrow"
     },

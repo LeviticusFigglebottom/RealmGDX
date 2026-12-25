@@ -25,7 +25,7 @@ const TABLE := {
 	"glances down the lane at someone": &"glance", "looks over a shoulder": &"glance",
 	"shudders": &"shudder", "shivers at the sound of the river": &"shudder", "flinches at the hearth": &"shudder",
 	"adjusts their hair": &"hair", "preens": &"hair", "touches a cord on their wrist - the oath": &"wrist",
-	"sniffs": &"sniff", "smells the air for smoke": &"sniff", "spits": &"spit", "peers at your gear": &"peer",
+	"sniffs": &"sniff", "smells the air for smoke": &"sniff", "spits": &"spit", "cough": &"cough", "peers at your gear": &"peer",
 	"does the thing they always do": STILL, "counts your buttons under their breath": STILL, "edges away from the trough": STILL,
 	"smiles dreamily": STILL, "makes a small odd sign with two fingers, then hides it": STILL, "blushes for no reason": STILL,
 	"checks their reflection in a puddle": STILL,

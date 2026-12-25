@@ -99,6 +99,15 @@
 		"plague_pit": {"empty": {"why": "nobody comes here", "trace": "a post with a ribbon gone grey"}},
 		"giant_grave": {"empty": {"why": "nobody will say how long he was", "trace": "one white stone, always set upright again"}},
 		"site:camp_ground": {"empty": {"why": "the tents have gone with the season", "trace": "rings of pale grass, a cold hearth, dung in lines"}},
-		"bog_body_site": {"empty": {"why": "the ground keeps what stands on it", "trace": "planks laid by somebody who came back"}}
+		"bog_body_site": {"empty": {"why": "the ground keeps what stands on it", "trace": "planks laid by somebody who came back"}},
+		"frozen_ship": {"empty": {"why": "the ice has her crew, and nobody else would sleep there", "trace": "a shaft somebody sank beside her and left"}},
+		"sand_swallowed_caravan": {"empty": {"why": "nobody came back for it", "trace": "the stump of a lance beside smooth sand"}},
+		"dragon_skeleton": {"empty": {"why": "those who scratch marks here do it unseen", "trace": "strips of red cloth on the ribs, scratched signs"}},
+		"termite_cathedral": {"empty": {"why": "it is lived in from the root to the tip, and not by people", "trace": "clay fallen from the spire, baked hard"}},
+		"wolf_den": {"empty": {"why": "it is the wolves' own", "trace": "gnawed bones before the hole"}},
+		"mammoth_graveyard": {"empty": {"why": "the ivory hunters come for a few days in summer and go", "trace": "a sledge, a sawn stump, the ash of their fire"}},
+		"fossil_bed": {"empty": {"why": "the scholars go home when the money does", "trace": "pegs and string over the ribs, drawings on a table"}},
+		"monster_lair": {"empty": {"why": "what lives there does not share", "trace": "bones under the slab"}},
+		"bone_pit": {"empty": {"why": "who came here was carried", "trace": "bones of three ages in one heap"}}
 	}
 }

@@ -20,7 +20,8 @@ const HAT_COST := 0.5
 
 
 ## One turn a person. `people`: [[person, ctx], ...]; `homes`: where each lives (m); `days`: where each is by day, some
-## places or none. A person with `alike` set is let look as he will; one with `as_is` keeps his clothes and the others mind them.
+## places or none. A person with `alike` set is let look as he will; one with `as_is` keeps his clothes (his own `turn`, 0 without) and
+## the others mind them.
 static func turns(people: Array, homes: PackedVector2Array, days: Array = []) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	out.resize(people.size())
@@ -37,7 +38,10 @@ static func turns(people: Array, homes: PackedVector2Array, days: Array = []) ->
 		if got.is_empty() or p.get("alike", false):
 			continue
 		var near: Array = worn.get_or_add(sort_of(look), [])
-		if not p.get("as_is", false):
+		if p.get("as_is", false):
+			out[i] = int(p.get("turn", 0))
+			got = FigureGarb.seen(look, out[i], known)
+		else:
 			# what each colour, each family of colours and each colour with its hat would cost him
 			var by := {}
 			for o: Array in near:

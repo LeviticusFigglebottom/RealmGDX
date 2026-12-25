@@ -77,6 +77,8 @@ const SAID := {
 		things = {l = &"candle"}, soft = true},
 	&"munch": {r = [Vector3(-1.7, 1.5, 3.7), Vector3(-1.0, -0.8, 0.0)], up = [Vector3(-0.7, 6.5, 3.2), Vector3(-1.0, -0.6, 0.2)], every = 3.6, share = 0.42,
 		things = {r = &"morsel"}},
+	&"cough": {r = [Vector3(-1.4, 2.6, 4.0), Vector3(-1.0, -0.8, 0.0)], up = [Vector3(-0.6, 6.0, 3.9), Vector3(-1.0, -0.6, 0.2)], trunk = Vector3(4, 0, 0), head_up = Vector3(12, 0, 0),
+		every = 2.4, share = 0.5, first = 0.1},
 	&"count": {l = [Vector3(1.0, 2.0, 4.3), Vector3(1.0, -0.8, 0.0)], r = [Vector3(-0.7, 2.5, 4.4), Vector3(-1.0, -0.8, 0.0)], head = Vector3(15, 0, 0),
 		stroke = Vector3(0.4, 0.15, 0.0), rate = 4.0, soft = true},
 	&"fiddle": {both = [Vector3(0.75, 0.9, 4.0), Vector3(1.0, -0.7, 0.0)], stroke = Vector3(0.15, 0.3, 0.0), rate = 6.0, head = Vector3(5, 0, 0), soft = true},

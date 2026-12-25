@@ -1084,6 +1084,7 @@ func _person_of(a: Agent) -> Dictionary:
 		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF) + (gen >> 1) * 104729,
 		lineage_seed = (AiData.key_id(String(a.person.get("home", ""))) & 0xFFFF) + 1,
 		culture = culture,
+		turn = int(lk.get("turn", 0)),               # (two whom the data names had drawn the same gown)
 		role = StringName(String(lk.get("role", "commoner"))),
 		wealth = StringName(String(lk.get("wealth", "common"))),
 		sex = StringName(String(lk.get("sex", "m"))),
