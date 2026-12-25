@@ -16,7 +16,7 @@
 3. **Then, as each writes READY:** T `cloud-t-join` (joins itself onto batch 9: 15 files of moved sentences), U `cloud-u-country`, X `cloud-x-roles7`, SK `cloud-sk-rites` after SK-A's magic, Y `cloud-y-land`. Not before the cure: DB `-under`, Y `-fronts`.
 4. **Every new lane: run the places script** and compare with batch 8. PR's square and W moved nothing.
 **Red in the wide country only (not the default):** `test_wide_journey` WJ2, a wall 135 m along the road (FC asked); `test_n_city_e2e` CE6, a day saved and loaded (N asked). Asked for with `REALM_COUNTRY=wide`.
-**Known red elsewhere:** the creatures' six look-alikes (PB13); R1 of `test_region_safety`, a clock beside other games; `test_data_packs` until the bake.
+**Known red elsewhere:** the creatures' six look-alikes (PB13); R1 of `test_region_safety` only beside other games (alone 90 of 90 on batch 8); `test_data_packs` until the bake.
 **Lessons:** a merge is only in when `git merge-base --is-ancestor` says so (one failed silently and was told as done). Git joins the same row twice without a conflict (register of packs, a provider, a test's variable). A renamed function keeps its old callers: look for calls that exist nowhere.
 
 ## 25 December, 00:16 UTC: where the batches stand (newest; kept true)
