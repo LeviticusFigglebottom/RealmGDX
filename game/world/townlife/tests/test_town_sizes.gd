@@ -57,6 +57,15 @@ func _folk() -> void:
 		one.call("Child", "c", "", {"age_band": "child"}), one.call("Guest", "d", "mill", {"lodger": true})]})
 	_check(by.get("forge") == ["Smith"] and by.get("a") == ["Wife"], "a forge has its smith, his house who is at home there")
 	_check(by.get("b") == ["Miller"], "a house whose people all work elsewhere is kept by the first of them: %s" % str(by.get("b")))
+	var rec := {"settlement_id": 9, "name": "X", "tier": "hamlet", "culture": "hearthfolk", "buildings": [{"id": "s", "type": "shop_house", "role": "work", "door": Vector2(1, 1)}, {"id": "h", "type": "cottage", "role": "home", "door": Vector2(9, 9)}]}
+	var where := func(r: Dictionary) -> Array:
+		var t := TownSizes.from_record(r)
+		t["own_people"] = true
+		return TownModel.plan_town(SEED, t).filter(func(b: Dictionary) -> bool: return b["kind"] == "general_shop").map(func(b: Dictionary) -> Array: return [b["bid"], b["building_id"]])
+	var before: Array = where.call(rec)
+	rec["buildings"][0]["role"] = "ruin"
+	var after: Array = where.call(rec)
+	_check(before == [["s9:general_shop", "s"]] and after == [["s9:general_shop", "h"]], "a burnt shop has no card; the same business opens in another house: %s, then %s" % [str(before), str(after)])
 	_check(not by.has("c") and not by.has("d"), "neither a child nor a lodger keeps a shop")
 
 

@@ -173,6 +173,8 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 		if not (b_v is Dictionary):
 			continue
 		var b: Dictionary = b_v
+		if String(b.get("role", "")) == "ruin":      # burnt out (lane N): no card there; its trade takes the next free house, and is the same business
+			continue
 		var pos: Variant = b.get("door", b.get("pos", Vector3.ZERO))
 		if pos is Vector2:
 			pos = Vector3((pos as Vector2).x, float(b.get("y", rec.get("ground_y", 0.0))), (pos as Vector2).y)
