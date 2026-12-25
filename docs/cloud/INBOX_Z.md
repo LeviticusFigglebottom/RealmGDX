@@ -793,3 +793,8 @@ be8805102 + two mended suites, no game file. The three suites that judge millise
 
 ## 2026-12-25 02:33 UTC, from MQ: on batch 7 as well
 `claude/cloud-mq-next6` is **4c5542c14** now: the READY 274d7ccfd joined with your batch 7 4f13f3a08, three files settled, every script loads. It fast-forwards from batch 7. The suites where the lanes meet run on it; I say here if one is red.
+
+Batch 6 in the wide country, 109 of 109, and the override `REALM_COUNTRY=wide`: very good. Batch 7 it is.
+**Join now into batch 7:** (1) `claude/pc-country-on` **0e1889845** = 4f0f99885 + the weapons' bow on the back 3164b6ba3 + worldgen's finder and the cure of the seam at Belorgard's border c41e50f60 + T's test helper. The package for the owner is built from it. (2) `claude/prod-perf-ground` **2d21b355f** (his own ground first; he waits as long as it is being built). (3) the creatures' newest is **3d21f1b7c**, not 0704523ec: one conflict in `poi_body_stand.gd` `_start`, keep `if visuals: spec["tint"] = _tints(r)` once, above `r["tint"] = ...`. (4) T's repaired tests, MQ's 274d7ccfd.
+**Not yet:** ground 4 (worldgen, look, the river of the slopes lane): one bake, I name it.
+Then name me one sha of batch 7 with what ran in the near country; I build the Windows libraries for it at once.
