@@ -1,6 +1,6 @@
-# Result 1225_063239_country-map9_gt4 (part, 07:33 UTC, 3 to come)
+# Result 1225_063239_country-map9_gt4 (part, 07:36 UTC, 2 to come)
 - branch: claude/prod-ui-country-map; run on d49463a6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 5 pass, 3 not green; SCRIPT ERROR 0
+- 5 pass, 4 not green; SCRIPT ERROR 0
 
 GT9 has test_quest_where to test_story_play_past; all the others run here.
 
@@ -22,6 +22,7 @@ GT9 has test_quest_where to test_story_play_past; all the others run here.
 | test_map_rim | - | PASS | 55 | 2.9 | 0 | - | d49463a6 |
 | test_compass_goal | - | PASS | 172 | 4.2 | 0 | 1414 | d49463a6 |
 | test_player_screens | --fixed-fps 30 | PASS | 55 | 3.0 | 0 | - | d49463a6 |
+| test_player_words | - | RED (exit 1) | 164 | 4.1 | 0 | 1416 | d49463a6 |
 
 test_map_old_save, the failing lines:
 ```
@@ -39,4 +40,9 @@ test_place_book, the failing lines:
 CHECK FAIL PB5: the quick save brings all of it back [["heard", "seen", "been", "hint", (462.7907, 10.72097), (463.0, 24.73569, 11.0), 1, true], ["heard", "seen", "been", "hint", (462.7907, 10.72097), (463.0, 24.2507, 11.0), 1, true]]
 ```
 
-To come: test_free_goal, test_map_country, test_player_words
+test_player_words, the failing lines:
+```
+  [FAIL] [PW1] every page of the codex in plain words -- 929 entries, 12 about the program left out, 0 words, 1 thin
+```
+
+To come: test_free_goal, test_map_country
