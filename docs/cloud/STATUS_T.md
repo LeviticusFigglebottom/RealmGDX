@@ -1,5 +1,7 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
+**2026-12-25 15:41 UTC: the lead's TOP taken: heap corruption at closing (8858bd9226).** T builds the three libraries under the address sanitizer now; everything else rests.
+
 ## 25 December, 14:25 UTC (newest)
 **READY for Z: `claude/cloud-t-country2` 9356d50f3f47fd52f9ae43f0bf0b99f15efcecd3** (on batch 9 06bec8679, which holds T's country rows already). What ran: INBOX_Z, 14:25. No `chronicle/`, no DLL, no golden, no cache.
 - **Order 2 is done** (`docs/cloud/t/COUNTRY_LIST.md`). U and X have since cured the curfew, the border and the night's watch in the country's towns.
