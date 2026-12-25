@@ -1,1 +1,1 @@
-# Result 1225_075236_dungeons_gt3 (taken by GT3, 07:53 UTC: test_db_mouths_walk test_db_mouths test_site_dungeon_entrance test_region_entrances)
+# Result 1225_075236_dungeons_gt3 (GT3, withdrawn 07:56 UTC): GT6 took the whole request in the same minute and has it (RES_1225_075236_dungeons.md). GT3 runs none of it; its box finishes test_country_kept on 83d5fa033 for the owner's version.
