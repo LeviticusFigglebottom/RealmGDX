@@ -438,11 +438,11 @@ func _homes(rec: Dictionary, full: bool) -> Dictionary:
 	return out
 
 
-## PLANTED FAULT: the healer's house is taken from the plan of the last place.
+## PLANTED FAULT: every house that could heal (the table names several, one stands in for the other) is taken from the plan of the last place.
 func _planted(seed_val: int, rec: Dictionary) -> void:
 	for t: Dictionary in c.tl().towns(c.v):
 		if String((t["town"] as Dictionary)["sid"]) == "s%d" % int(rec["settlement_id"]):
-			t["businesses"] = (t["businesses"] as Array).filter(func(b: Dictionary) -> bool: return not String(b["kind"]) in ["apothecary", "hospital"])
+			t["businesses"] = (t["businesses"] as Array).filter(func(b: Dictionary) -> bool: return not String(b["kind"]) in (TownDuties.row_of("healer")["kinds"] as Array))
 	var d := await _door(rec, "healer")
 	_line(not bool(d["ok"]) and String(d["how"]) == "no house for it", "planted: the healer's house taken away is missed at %s" % _label(seed_val, rec), String(d["how"]))
 	c.tl().replan()
