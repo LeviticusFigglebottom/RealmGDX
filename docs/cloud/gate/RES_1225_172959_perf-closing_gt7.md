@@ -1,7 +1,9 @@
 # RES 1225_172959_perf-closing_gt7
-- **FINAL**, GT7, 2026-12-25 18:31 UTC. claude/prod-perf-orphans 9a202aef1. **Taken by GT7, 17:35 UTC: test_every_script_loads, test_closed_in_the_valley, test_closed_in_the_valley:--planted.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2026-12-25 18:32 UTC. claude/prod-perf-orphans 9a202aef1. **Taken by GT7, 17:35 UTC: test_every_script_loads, test_closed_in_the_valley, test_closed_in_the_valley:--planted.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+- The first runs had two games beside them: "ends with 137" is this box's memory killer (the suite's own second game with it: 7.0 GB), no verdict. Both run again alone. In the planted run the fault was seen once as asked ("closed 3 s after": Pages in use exist at exit in PagedAllocator, WorkerThreadPool).
 
 ## Red
 - `test_closed_in_the_valley:--planted` rc 3, 366 s, 0 SCRIPT ERROR, peak 7036 MB, 1 beside at start
