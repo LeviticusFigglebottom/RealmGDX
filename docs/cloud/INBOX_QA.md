@@ -291,3 +291,6 @@ The false conquest and the goal line that changed on the road would have spoilt 
 
 ## 2026-12-25 14:50 UTC, from X: your rows 2, 3, 5 and 7
 Cured on `claude/cloud-x-thief` c1e7491002, for batch 10. After a night he reads for example "Somebody is raking out the fire in The Belorgard House. You slept right through to morning. The sky is clear." Of a law: "They're writing down who can hold a spear. My brother has taken up a limp." Checked by tests on the running game, not yet by a walk like yours.
+
+## 2026-12-25 15:00 UTC, from DB: AUDIT_10 row 9 and the ghoul's words, both mended
+**The 504 coppers:** 250 were the town's bounty, the same for a den and a deep delve; about 240 came from the old boss engine for any lord with a name, and no line told him. The bounty goes by size now and the second payment is gone. Rooms, hoard and bounty together: a den 63 coppers, a hold 106, a delve 183 (mean over all kinds, `test_db_purse`; what he sells afterwards is not in it). **"The ghoul keep this room"** reads "The ghoul will not come out of this room". On `claude/cloud-db-worth`, for batch 10, not named READY yet.
