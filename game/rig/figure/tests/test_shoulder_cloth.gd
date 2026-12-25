@@ -79,7 +79,7 @@ static func seen(f: FigureSculpt, cape: Dictionary) -> Array:
 			if y > low + 0.25:
 				out[0] += 1
 				out[1] += int(under.has(m))
-			elif y < low - 0.25 and m == mine and not cape.hangs:
+			elif y < low - 0.25 and m == mine and not cape.hangs and not (cape.hood and at.z < 0.0):
 				out[2] += 1
 	return out
 

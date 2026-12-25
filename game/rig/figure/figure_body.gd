@@ -618,8 +618,8 @@ func _overs() -> void:
 			# from the clasp its edges fall apart over the chest to the sides, one cloth with the back: cut off level, it was a
 			# collar and a board (the owner, 23 December)
 			# (and they reach the side at the armpit, where the arm's cloth hides their end: lower, that end hung out in teeth)
-			# (under a cape of fur they stay away: two dark tongues of the cloak hung out below the lady's ermine)
-			var furred: bool = ["ermine_cape", "fur_shoulders"].any(func(x: String) -> bool: return (s.get("extras", {}) as Dictionary).has(x))
+			# (under a cape of fur or leaves they stay away: two dark tongues of the cloak hung out below the lady's ermine)
+			var furred: bool = ["ermine_cape", "fur_shoulders", "leaf_collar", "leaf_cape"].any(func(x: String) -> bool: return (s.get("extras", {}) as Dictionary).has(x))
 			for side: int in ([-1, 1] if not furred or planted_short else []):
 				o.box(TORSO, g, Vector3(side * 7.07, tt - 1.7, 5.15), Vector3(5.0, 5.0, 6.0), 0.0, {mode = FigureOps.SHELL, thick = 0.34, rot = Vector3(0, 0, PI / 4.0), pat = FigureOps.PLEATS, pf = 10.0, ps = 0.25})
 			o.box(TORSO, g, Vector3(0, tt - 7.4, 5.2), Vector3(12, 3.0, 6.0), 0.0, {mode = FigureOps.CUT, only = g})
@@ -740,7 +740,8 @@ func tabard(g: int, trim: int) -> void:
 ## over whatever the trunk wears there, on any chest and any back, so its edge is one level line. Never cut one to a measured shape:
 ## where a bust or a broad back stands further out the cloth ends inside the shape, in shreds and holes (the lady's ermine, the
 ## shepherdess's cloak, 25 December). test_shoulder_cloth looks at every one of them.
-## `how`: open (half the width of what is cut out of it in front), hangs (more of the same cloth below), neck (open round it by a finger).
+## `how`: open (half the width of what is cut out of it in front), hangs (more of the same cloth below), neck (open round it by a finger), hood (one lies rolled on it
+## behind, longer than it).
 func over_shoulders(mat: int, low: float, op: Dictionary, how := {}) -> void:
 	var shell := ({mode = FigureOps.SHELL, thick = 0.3} as Dictionary).merged(op, true)
 	var top := tt + 0.45
@@ -750,7 +751,7 @@ func over_shoulders(mat: int, low: float, op: Dictionary, how := {}) -> void:
 		o.box(TORSO, mat, Vector3(0, (low + top) * 0.5, 0), Vector3(12, (top - low) * 0.5, 9), 0.0, shell)
 	if how.get("neck", false):
 		o.loft(TORSO, -1, 0, 2, [[tt - 0.5, 0, -0.2, neck() + 0.12, neck() + 0.08], [tt + 1.2, 0, -0.2, neck() + 0.3, neck() + 0.26]], {mode = FigureOps.CUT, only = mat})
-	capes.append({"mat": mat, "low": low, "open": float(how.get("open", 0.0)), "hangs": bool(how.get("hangs", false))})
+	capes.append({"mat": mat, "low": low, "open": float(how.get("open", 0.0)), "hangs": bool(how.get("hangs", false)), "hood": bool(how.get("hood", false))})
 	s["capes"] = capes
 
 
@@ -794,7 +795,7 @@ func _armour() -> void:
 					_stud(m(&"metal"), side * 1.375, tt - 2.6 - i * 1.2, 0.125, 0.125)
 	var mantle: int = piece("mantle", -1)
 	if mantle >= 0:
-		over_shoulders(mantle, tt - 2.3, {thick = 0.4, pat = FigureOps.PLEATS, pf = 11.0, ps = 0.25, pd = 0.08}, {open = 0.9})
+		over_shoulders(mantle, tt - 2.3, {thick = 0.4, pat = FigureOps.PLEATS, pf = 11.0, ps = 0.25, pd = 0.08}, {open = 0.9, hood = piece("hood_roll", false)})
 		_over_nape(mantle, {})
 		o.ell(TORSO, -1, Vector3(0, tt + 0.1, 2.2), Vector3(0.8, 1.2, 1.2), {mode = FigureOps.CUT})
 		if piece("hood_roll", false):
