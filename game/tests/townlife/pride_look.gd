@@ -56,6 +56,13 @@ func _run() -> void:
 		var end := Time.get_ticks_msec() + 60000                 # the ground, the houses and the crowd are built a piece a frame
 		while Time.get_ticks_msec() < end:
 			await process_frame
+		# In software the country grows for minutes: wait until no card veils it any more, half an hour at the most.
+		var patience := Time.get_ticks_msec() + 1800000
+		while Time.get_ticks_msec() < patience and root.find_children("*", "CanvasLayer", true, false).any(func(l: Node) -> bool: return (l as CanvasLayer).visible and _veils(l)):
+			await process_frame
+		print("LOOK waited %.0f s for the cards" % ((Time.get_ticks_msec() - end + 60000) / 1000.0))
+		for l2: Node in root.find_children("*", "CanvasLayer", true, false):      # nothing of the screen's words over the picture
+			(l2 as CanvasLayer).visible = false
 		var at: Vector2 = s["pos"]
 		var front := Vector2(sin(float(s["yaw"])), cos(float(s["yaw"])))
 		var edge: Vector2 = rec.get("arrival", rec["pos"])
@@ -74,3 +81,9 @@ func _run() -> void:
 			root.get_texture().get_image().save_png(String(opt.out).path_join("s%s_%s_%s.png" % [opt.seed, id, n]))
 		print("LOOK %s: %s at %s, %.0f m from the middle" % [t["name"], id, at.snappedf(0.1), at.distance_to(rec["pos"])])
 	quit(0)
+
+
+## Is this a card that hides the world while it is laid (the launcher's or ArrivalCard's)?
+static func _veils(l: Node) -> bool:
+	var sc := l.get_script() as Script
+	return sc != null and sc.resource_path.get_file() == "loading_veil.gd"
