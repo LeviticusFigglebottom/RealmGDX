@@ -447,3 +447,4 @@
 - heartbeat 2026-12-25 09:03 UTC (running: 1225_084342_motion-b9c_gt4 test_whistle_town; 18 waiting)
 - heartbeat 2026-12-25 09:21 UTC (running: 1225_084239_weapons-slopesE1_gt4 test_old_jetty,1225_091407_motion-corner_gt4 test_valley_mounts; 30 waiting)
 - heartbeat 2026-12-25 09:39 UTC (running: 1225_093000_unlisted-region_gt4 test_ways_ridden,1225_093001_unlisted-home_gt4 test_home_plants; 21 waiting)
+- heartbeat 2026-12-25 09:57 UTC (running: 1225_093906_z-b9-country_gt4 test_we_horse_e2e,1225_093906_z-b9-country_gt4 test_life_companions,1225_093906_z-b9-country_gt4 test_n_hunt_e2e; 26 waiting)
