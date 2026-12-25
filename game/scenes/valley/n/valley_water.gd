@@ -402,6 +402,8 @@ func card_choices(slot: int) -> Array:
 	var open := boatwright_open()
 	var out: Array = []
 	var purse_hint := String(card.get("purse", "")).format({"have": have})
+	if _to_thank():
+		out.append({"id": "thank", "text": String(card.get("thank", "")), "hint": String(card.get("thank_hint", "")), "enabled": true})
 	if hires.has(slot):
 		var bid := int((hires[slot] as Dictionary)["boat_id"])
 		var at_jetty := is_at_jetty(bid)
@@ -418,10 +420,24 @@ func card_choices(slot: int) -> Array:
 	return out
 
 
+## Whether Osric Wade had him out of the water today or yesterday, and he has not thanked him yet.
+func _to_thank() -> bool:
+	var s := _session()
+	return s != null and s.journey.has("wade_saved") and _day() - int(s.journey["wade_saved"]) in [0, 1]
+
+
+func _day() -> int:
+	return floori(TownLife.now_min(host) / 1440.0)
+
+
 ## The card's choice `choice_id` for `slot` (the buttons call this): {ok, line, boat_id?}.
 func choose(slot: int, choice_id: String) -> Dictionary:
 	var sk := skiff()
 	match choice_id:
+		"thank":
+			if _to_thank():
+				_session().journey.erase("wade_saved")
+			return {"ok": false, "line": line("thanked")}      # (his card stays up)
 		"hire":
 			if not boatwright_open():
 				return {"ok": false, "line": line("shut")}
@@ -492,7 +508,7 @@ func _present_card(notice: Dictionary) -> void:
 	_card.present({
 		"title": String(card.get("title", "")),
 		"subtitle": String(card.get("subtitle", "")),
-		"body": line("greet") if boatwright_open() else line("shut"),
+		"body": line("saved") if _to_thank() else line("greet") if boatwright_open() else line("shut"),
 		"facts": [{"k": String(sk.get("name", "")), "v": "%d / %d" % [int(sk.get("hire_cp", 6)), int(sk.get("price_cp", 90))]}],
 		"notice": notice,
 		"choices": card_choices(_card_slot),
@@ -858,6 +874,9 @@ static func rescue(p_host: Node, plan: Dictionary) -> Dictionary:
 		out["text"] = VoiceWords.fill(prompt("rescue_robbed"), {"paid": VoiceWords.money(taken)}) if taken > 0 else prompt("rescue_alone")
 	elif w.post_pos.is_finite() and at.distance_to(w.post_pos) <= w.rf("swim", "rescue_reach_m", 160.0):
 		out["text"] = prompt("rescue_wade")
+		var s := w._session()
+		if s != null:
+			s.journey["wade_saved"] = w._day()             # his first word that day is for that, and there is a row to thank him (JSON, saved)
 		out["wake_at"] = w.beside_wade()
 		out["wake_toward"] = w.wade_pos()
 	else:
@@ -945,6 +964,8 @@ func _own_interact_target(slot: int) -> Dictionary:
 				best = {"kind": "board" if bool(may["ok"]) else "iced", "boat": bid, "distance_m": d}
 	if post_pos.is_finite() and not a.is_riding():
 		var dp := Vector2(a.global_position.x - post_pos.x, a.global_position.z - post_pos.z).length()
+		if _to_thank():                                          # he stands before the man who had him out: that is who he speaks with
+			dp = minf(dp, Vector2(a.global_position.x - wade_pos().x, a.global_position.z - wade_pos().z).length())
 		if dp <= POST_REACH_M and absf(a.global_position.y - post_pos.y) < 2.5 and dp < best_d:
 			best = {"kind": "post", "distance_m": dp}
 	return best

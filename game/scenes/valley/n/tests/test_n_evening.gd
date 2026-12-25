@@ -13,6 +13,8 @@ extends SceneTree
 ##   ER6 LET     a home that lets a bed (worldgen's hamlets have no inn house) has places for the keeper, a guest and him, for every people met
 ##   ER8 YARD    the inns of all ten peoples have places, the wellfolk's round their yard under the open sky too (cloud CT found it had none).
 ##               Planted "roofed" (as it was): found
+##   ER9 KEPT    whom he stood a drink greets him by it the next day, not as a stranger; and what the Chronicle writes is told without its counters.
+##               Planted: nobody was noted (nothing to say), and the raw line (it has its counter)
 ##   ER7 KIND    a quarter's words go by its kind, whether two houses share one by its id
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_evening.gd [-- seeds=1,2 report=1]
 
@@ -55,6 +57,7 @@ func _run() -> void:
 	await _towns(String(args.get("towns", "3")))
 	_dice()
 	_words()
+	_kept()
 	_peoples()
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
@@ -388,3 +391,22 @@ func _words() -> void:
 			if not String(t["if"]) in ["", "market", "rest", "feast", "fire", "curfew", "crisis_famine", "crisis_war", "crisis_siege", "crisis_plague", "crisis_unrest"]:
 				bad.append("%s waits for \"%s\", which never is" % [q2, t["if"]])
 	_ok(bad.is_empty(), "ER4 every line fills its names", ", ".join(bad))
+
+
+func _kept() -> void:
+	var m := TownMemory.new()
+	var row := [1, 1440 * 40 + 1200, "", -1, 0]          # the evening of day 40
+	m._slots = {0: {"7": {"Ruadhain Moss": {"met": [3, 1440 * 40 + 1200, "", -1, 0], "drank": row}}}}
+	var bad := PackedStringArray()
+	for age: String in ["youth", "adult", "elder"]:
+		for d: int in [1, 2, 6]:
+			var rows := m.to_tell(0, 7, "Ruadhain Moss", 1440 * (40 + d) + 1000)
+			var said := SettlementVoice.recall({}, {"age_band": age, "id": "x", "name": "Ruadhain Moss"}, rows[0], 40 + d, {}, 3) if not rows.is_empty() else ""
+			if rows.is_empty() or String(rows[0]["kind"]) != "drank" or said == "" or said.contains("{"):
+				bad.append("%s after %d days: '%s'" % [age, d, said])
+	if not m.to_tell(0, 7, "Somebody Else", 1440 * 41).is_empty():
+		bad.append("one who was not there remembers him")
+	_ok(bad.is_empty(), "ER9 whom he stood a drink remembers it", ", ".join(bad))
+	var raw := "The feud in Draunbrook escalates (strike 2)"
+	var told := TownEvening.told_as(raw, 0)
+	_ok(not told.contains("(") and told.begins_with("The feud") and told.ends_with(".") and raw.contains("(strike"), "ER9 the old story without the Chronicle's counters", told)

@@ -485,6 +485,10 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 			choices.append({"id": "buy", "text": TownCatalog.word("buy"), "enabled": true, "hint": TownCatalog.word("buy_hint")})
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
+	elif not refuses and not banned(st) and opens_to_a_knock(lv, b):
+		var late := _beds(lv, b, st, crises)
+		if not late.is_empty():
+			choices.append(late)
 	if not banned(st) and not refuses:
 		var ctx := act_ctx(lv, b, st)
 		for e: Dictionary in TownModel.acts_for(b, ctx):
@@ -545,6 +549,12 @@ static func keeper_by(lv: Node, b: Dictionary) -> String:
 
 
 ## The row for a night's sleep here, {} where no bed is let. Shut with the reason by day, and when none is left.
+## Whether the house `b` is barred now by the bell alone (a curfew), not by its own hours: whoever knocks for a bed is let in to it, for the
+## law wants him off the street (QA AUDIT_11 row 2: he got up from the table and was locked out of his bed).
+func opens_to_a_knock(lv: Node, b: Dictionary) -> bool:
+	return planted != "no_knock" and not is_open_now(lv, b) and TownModel.is_open(b, hour_of(lv), crises_at(lv, String(b["sid"])))
+
+
 func _beds(lv: Node, b: Dictionary, st: Dictionary, crises: Array) -> Dictionary:
 	var least := -1
 	var n := 0
@@ -714,7 +724,7 @@ func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 	var crises := crises_at(lv, String(b["sid"]))
 	var r := TownModel.row_of(b, row_id, crises)
 	var mw := String(TownCatalog.top().get("money_word", ""))
-	if r.is_empty() or not is_open_now(lv, b) or banned(st):
+	if r.is_empty() or banned(st) or not is_open_now(lv, b) and not (TownModel.sleeps(r.get("use", {})) and opens_to_a_knock(lv, b)):
 		return {"ok": false, "text": ""}
 	var left := int((st["stock"] as Dictionary).get(row_id, 0))
 	if left <= 0:

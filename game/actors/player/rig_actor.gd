@@ -592,15 +592,16 @@ func tick(dt: float) -> void:
 # ---------- movement ----------
 
 ## He sits down on a bench: `at` is the floor under the seat (the people's own origin there), `yaw` the way he looks. False
-## where he cannot now: down, riding, in the water, climbing, in the middle of a blow.
-func take_seat(at: Vector3, yaw: float) -> bool:
+## where he cannot now: down, riding, in the water, climbing, in the middle of a blow. By a seat that is not as high as the
+## people's (7 voxels), `at` is 7 voxels under its top and `floor_y` the floor's height: his legs bend to that.
+func take_seat(at: Vector3, yaw: float, floor_y := NAN) -> bool:
 	if is_down() or dead or yielded or is_riding() or is_swimming or climbing() or on_line != null or bench != null or not is_inside_tree() \
 			or fsm.state not in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
 		return false
 	if fsm.state == ActionFSM.State.BLOCK:
 		fsm.set_block(false)
 	sitting = &""
-	bench = BenchSeat.new(self, at, yaw)
+	bench = BenchSeat.new(self, at, yaw, floor_y)
 	return true
 
 

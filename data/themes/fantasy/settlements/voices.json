@@ -1212,6 +1212,36 @@
    ]
   },
   {
+   "kind": "drank",
+   "t": "The one who stood us all a drink {ago}. Sit where you like, any evening.",
+   "days": [1, 3],
+   "who": ["youth", "adult", "elder"]
+  },
+  {
+   "kind": "drank",
+   "t": "I know that face. It bought me a pot {ago}, and I have not forgotten which hand it came from.",
+   "days": [1, 20],
+   "who": ["adult", "elder"]
+  },
+  {
+   "kind": "drank",
+   "t": "You sat with us {ago}. I told them you'd be back, and nobody bet against me.",
+   "days": [1, 20],
+   "who": ["youth", "adult", "elder"]
+  },
+  {
+   "kind": "drank",
+   "t": "Ah, the drink's own friend. My mother asks when you are coming again.",
+   "days": [2, 40],
+   "who": ["youth"]
+  },
+  {
+   "kind": "drank",
+   "t": "We drank to you {ago}. It has done you no harm, I see.",
+   "days": [2, 40],
+   "who": ["adult", "elder"]
+  },
+  {
    "kind": "slept",
    "t": "You slept here {ago}. You talk in your sleep, did you know? Nothing I'd repeat.",
    "who": [
