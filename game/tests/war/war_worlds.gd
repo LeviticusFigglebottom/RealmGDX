@@ -46,14 +46,22 @@ static func open(ch: Object, sid: int, at_war := false) -> Object:
 
 
 ## The first seed (`first`, then 1 to 20) whose crown `crown` (CrownPicker's row) fits `fits` (Chronicle, row). 0: none.
-static func crown_where(preset: String, crown: String, fits: Callable, first := 11) -> int:
+## `joined`: he takes the crown before the days to the opening pass, as the wizard has it, and it opens at once where he would lose it.
+static func crown_where(preset: String, crown: String, fits: Callable, first := 11, joined := false) -> int:
 	for sd: int in [first] + range(1, 21):
 		var ch := grow(preset, sd)
 		for r: Dictionary in CrownPicker.pick(ch).rows:
-			if String(r.id) == crown and bool(fits.call(open(ch, int(r.get("seat", 0))), r)):
+			if String(r.id) == crown and bool(fits.call(open(ch, int(r.get("seat", 0)), joined and _sits_uneasy(ch, r)), r)):
 				print("  the world: %s, seed %d (%s)" % [preset if preset != "" else DEFAULT, sd, crown])
 				return sd
 	return 0
+
+
+static func _sits_uneasy(ch: Object, r: Dictionary) -> bool:
+	ch.call(&"player_join", 0, int(r.get("seat", 0)), int(r.ruler))
+	ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 60)
+	const Start := preload("res://scenes/valley/journey_start.gd")
+	return not Knobs.holds_until_opening(ch, int(r.get("seat", 0)), int(r.ruler), Start.DEFAULT_NEAR_HOLIDAY_DAYS, DataRoot.schema_path())
 
 
 ## The first seed whose town a newcomer begins in (the largest) fits `fits` (Chronicle, get_settlements row). 0: none.

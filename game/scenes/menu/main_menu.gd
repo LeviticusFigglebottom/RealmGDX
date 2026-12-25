@@ -1267,6 +1267,9 @@ func launch_new_world() -> Dictionary:
 		(session_config["overrides"] as Dictionary)[JourneyStartT.NEAR_HOLIDAY_KNOB] = 0
 	elif _opening_near >= 0:                                # a land at war begins on the day the war is on, holiday or not
 		(session_config["overrides"] as Dictionary)[JourneyStartT.NEAR_HOLIDAY_KNOB] = _opening_near
+	elif not JourneyKnobsT.holds_until_opening(watch_mode.ch, sid, int(session_config["adopt_person"]),      # he would lose his crown or his life first
+			int((session_config["overrides"] as Dictionary).get(JourneyStartT.NEAR_HOLIDAY_KNOB, JourneyStartT.DEFAULT_NEAR_HOLIDAY_DAYS)), schema_config.schema_path):
+		(session_config["overrides"] as Dictionary)[JourneyStartT.NEAR_HOLIDAY_KNOB] = 0
 	HeroLook.set_creator_for_slot(player_slot, creator)
 	start_world.emit(session_config)
 	return session_config
