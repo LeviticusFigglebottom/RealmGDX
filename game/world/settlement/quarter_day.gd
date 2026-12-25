@@ -245,7 +245,11 @@ static func _shore(rec: Dictionary) -> Array:
 static func _about(ctx: Dictionary, rec: Dictionary, q: Dictionary, n: int) -> Array:
 	var sh := _shore(rec)
 	if not sh.is_empty() and String((q.get("common", {}) as Dictionary).get("type", "")) in ["jetty", "ferry_stage"]:
-		return _ring(ctx, rec, (sh[0] as Vector2) - (sh[1] as Vector2) * 3.0, sh[1], n, true)
+		var bank := _ring(ctx, rec, (sh[0] as Vector2) - (sh[1] as Vector2) * 3.0, sh[1], n, true)
+		if bank.size() < n and q.has("poly"):                  # and who finds no room there, on the common ground behind
+			var held := ctx.merged({"parts": (ctx["parts"] as Array) + bank}, true)
+			bank.append_array(_ring(held, rec, SettlementCity.poly_mid(q["poly"]), _face(q), n - bank.size(), false))
+		return bank
 	return _ring(ctx, rec, _common(q), _face(q), n, false)
 
 
@@ -396,8 +400,12 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 	var early := floori(float(pa["early_h"]))
 	var go := func(kind: String, from: int, until: int) -> void:
 		var off := floori(float(from) - float(pa["early_h"]))
-		if not bool(free.call(off)):
+		while off < from and not bool(free.call(off)):
 			off += 1                                          # he finishes what he is at, and is there later
+		if kind == "tap":                                         # ... and stays the later, or does not go so far for nothing
+			until = maxi(until, ceili(float(off) + float(pa["early_h"])) + 2)
+			if until > 24:
+				return
 		for h in range(off, until):
 			if not bool(free.call(h)):
 				return                                    # there is something he may not leave

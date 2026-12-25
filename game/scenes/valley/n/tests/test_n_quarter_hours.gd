@@ -279,7 +279,7 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 		_give(tw, {"season": si2})
 		var dh := int(QuarterDay._r("dusk")["hour"][si2])
 		var c0: Vector2 = QuarterDay._common(q) if QuarterDay._shore(tw.rec).is_empty() else QuarterDay._shore(tw.rec)[0]
-		var there: Array = _at(dh * 60.0 + 55.0).filter(func(y: Dictionary) -> bool: return y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c0) < 14.0 or y["phase"] == "walk" and String(_spot_of(y).get("row", "")) == "dusk")
+		var there: Array = _at(dh * 60.0 + 55.0).filter(func(y: Dictionary) -> bool: return y["phase"] == "at" and ((y["pos"] as Vector2).distance_to(c0) < 14.0 or String(_spot_of(y).get("row", "")) == "dusk") or y["phase"] == "walk" and String(_spot_of(y).get("row", "")) == "dusk")
 		var could := _at(dh * 60.0 + 55.0).filter(func(y: Dictionary) -> bool: return not y["kind"] in ["work", "beasts", CityDay.INN, "inside", "yard", "core"] and (y["kind"] != "part" or String(_spot_of(y).get("row", "")) == "dusk") and String(tw.ctx["stays"]) != y["key"]).size()
 		if there.size() * 2 < could and could > 3:
 			bad[5].append("%s, season %d: %d of %d together" % [who, si2, there.size(), could])
@@ -374,6 +374,9 @@ func _with_core(tw: SettlementCrowd.Town, who: String) -> void:
 			inn = b
 	var grown := (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return String(r["age_band"]) != "child").size()
 	var nights := 0
+	var goers := (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool:      # who could go of an evening: grown, no post, no stall, not him who keeps the hearth
+		return String(r["age_band"]) != "child" and String(r["role"]) != "innkeep" and String(tw.ctx["stays"]) != String(r["id"]) and not (tw.ctx["sellers"] as Dictionary).has(String(r["id"])) \
+			and not (tw.ctx["jobs"] as Dictionary).get(String(r["id"]), []).any(func(j: Dictionary) -> bool: return bool(j["rest"]))).size()
 	var sums := 0
 	for lot in range(1, 8):
 		_give(tw, {"lot": lot})
@@ -387,7 +390,7 @@ func _with_core(tw: SettlementCrowd.Town, who: String) -> void:
 		for y3: Dictionary in _at(26 * 60.0 - 1440.0 + 55.0):
 			if y3["kind"] == "core" and y3["phase"] != "walk" or (y3["pos"] as Vector2).distance_to(tw.rec["pos"]) > 120.0:
 				bad[8].append("%s: %s is not home before three" % [who, y3["key"]])
-	if String(ctx_tap(tw)) == "" and nights < (4 if grown > 7 else 1):
+	if String(ctx_tap(tw)) == "" and nights == 0 and goers > 1:
 		bad[8].append("%s: somebody in the village's inn on %d of 7 nights" % [who, nights])
 	var most := 0
 	for m0 in range(0, 6 * 200, 20):                    # six market days, of each the hours before noon

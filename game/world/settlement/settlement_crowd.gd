@@ -1635,7 +1635,7 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			# (by the water on the landward side only)
 			var out6 := (-yf).rotated((float(k6 % 8) - 3.5) / 8.0 * PI) if bool(yd["water"]) else yf.rotated(float(k6 % 8) / 8.0 * TAU)
 			yp = ya + out6 * lerpf(float(yr["from_m"]), float(yr["to_m"]), float(k6 % 3) * 0.5)
-			if _room(tw, "yard:" + id, yp) and not (tw.rec["buildings"] as Array).any(func(b6: Dictionary) -> bool: return Rect2((b6["pos"] as Vector2) - (b6["half"] as Vector2), (b6["half"] as Vector2) * 2.0).grow(0.4).has_point(yp)) \
+			if _room(tw, "yard:" + id, yp) and not (tw.ctx.get("parts", []) as Array).any(func(p7: Dictionary) -> bool: return p7.has("pt") and (p7["pt"] as Vector2).distance_to(yp) < 0.9) and not (tw.rec["buildings"] as Array).any(func(b6: Dictionary) -> bool: return Rect2((b6["pos"] as Vector2) - (b6["half"] as Vector2), (b6["half"] as Vector2) * 2.0).grow(0.4).has_point(yp)) \
 					and not (tw.rec.get("centre_pieces", []) as Array).any(func(p6: Dictionary) -> bool: return (p6["pos"] as Vector2).distance_to(yp) < 1.1):
 				break
 		_stand(tw, "yard:" + id, yp)
@@ -1803,9 +1803,9 @@ func _in_core(tw: Town, ri: int, what: String) -> Dictionary:
 	var pa: Dictionary = tw.ctx.get("core", {})
 	var home := {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": true, "kind": "core"}
 	var ct := core_of(tw)
-	if pa.is_empty() or ct == null:
+	if pa.is_empty() or not ct is Town:
 		return home
-	if tw.village == null:
+	if not tw.village is Town:
 		tw.village = _lanes_of(ct)
 	var there := tw.village
 	var bmap := there.pieces
