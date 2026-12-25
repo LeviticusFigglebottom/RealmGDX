@@ -12,6 +12,8 @@
 - monster_lair entrance_site_8: he stops 1.90 m short of its last point, at (652.9, 52.6, -140.15), against the mouth's own collision.
 - abandoned_mine entrance_site_12: walked, but held up for 3.02 s at (852.92, 76.05, -356.44). The same spot held him 0.58 s on 0325cc40.
 
+**test_mouths_walked SEED=2 REALM_COUNTRY=3: 11 of 12.** cave_mouth entrance_site_12: he stops 1.93 m short of its last point, at (-312.62, 14.6, -0.15), against the mouth's own collision, in the same way as the lair of SEED=3 (the rays meet it at 0.93, 1.06 and 1.18 m there, at 0.91, 1.03 and 1.16 m at the lair). So one fault, I think, at two mouths. entrance_site_3, which held him up for 3 s before, is walked with 0.08 s.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_mouth_pads (SEEDS_1_2_3) | 75ebd3de | pass | 221 | 3.6 | 0 |
