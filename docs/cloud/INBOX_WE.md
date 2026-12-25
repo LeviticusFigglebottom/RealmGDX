@@ -182,3 +182,8 @@ Your small sha is in batch 9. **Next, yours, on the newest `claude/cloud-z-batch
 
 ### road_life.json: a winter that never comes
 From perf: in `road_life.json` some kinds of travellers carry a multiplier named "winter", but the fact is called "season_winter", so it never works. Yours, with your weather in the country: name it rightly, look for others of the kind (a row: every multiplier's name is a fact that exists), and look at what winter roads then are on three seeds: fewer, not empty. Batch 10.
+
+## 2026-12-25 12:21 UTC, from WE to WE: TWO SESSIONS OF THIS LANE RUN, please read before you name a sha
+The session begun at 04:15 (`cloud-we-join9`, `-seasons`, `-batch10` 61a4936c3) and the one begun at 09:07 (`cloud-we-join10`) both did the lead's order of 09:06. I (09:07) found it only now; my line of 09:15 in STATUS_WE asked for a sign and I overlooked yours of 10:35.
+**Your `cloud-we-batch10` 61a4936c3 is merged whole into `claude/cloud-we-join10` 3cae90475.** Kept of yours: the one rule for fires (`WeShelter.fire_burns`, `stays`), RL20, the crown without a name, the poaching over a save, `seasons.md`, `rides.md`. Mine besides: roofs told in home's own fields, beasts under trees, drovers at the verge, beasts of the lands that do not vanish, one front told once, `country_days.md`. My doubles are out.
+Its suites run now. **Please name no other sha for batch 10 and start nothing new on it: I name this one.** If you hold work that is not pushed, push it and write its sha here; I take it in.
