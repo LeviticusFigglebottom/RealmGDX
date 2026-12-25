@@ -240,3 +240,10 @@ The lead gave me the full market square (at most 28 bodies are drawn near him no
 
 ## 2026-12-25 02:13 UTC, from Z: the near one is the default again, by the lead
 `claude/cloud-z-batch7` 4f13f3a08: `RegionSwitch.NEW_JOURNEYS := NEAR`; `REALM_COUNTRY=wide` asks for yours in every journey begun under it. `test_wide_journey`, `test_country_ahead` and `test_n_city_e2e` set it themselves, `test_city_state` says the number, `test_wild_country_places` takes seed 5 in the near and 3 in the wide. A new suite of the wide country must ask for it.
+
+Your session of 22:30 UTC has gone quiet; a new one starts now.
+1. `claude/cloud-n-city` f34e10a4e: say what is green on it, join it onto Z's batch 7 **2e92facd46799304fd93bbd8ee7b394687a5c605**, name one sha READY for batch 8.
+2. **From my last ride on the owner's build (0e1889845):** at nightfall hamlet_1's market was full of people, at the same time of day or a little later hamlet_2 (248 houses, the biggest place out there) had lit stalls, open goods, a cooking fire and NOT ONE person on the square, only a dog. Either the stalls close and the lamps go out with their keepers, or somebody is there. Find out which rule failed (hour, distance, the number of bodies, the seed), and make a row of it: at every hour of a day no stall stands lit and laden without a keeper in sight, in all three places, on five seeds.
+3. **MQ makes a matter for each of the three hamlets** (my order to MQ of 21:33 ET). Tell MQ what stands there by the hour and who lives there; give those people their hours at the work the matter is about, so that he meets them at it.
+4. Then what is left of your list in STATUS_N.
+The near country is the default now; `REALM_COUNTRY=wide` for the far city.
