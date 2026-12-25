@@ -147,3 +147,6 @@ QA: if you still stand, half an hour as a player on this head: a new journey, a 
 cloud-z-final has moved to **d2183722e39adcdbe984eecd2cb6ad7c6ab363c8**: the baked caches and motion's getting on and off the horse (2a08af3e1), nothing else. Your parts a to h go on with the sha they name; what horses, saddles and the player's rig do not touch need not be run again.
 New and first of all, because the build waits for them: `final-i-horse1` (GT7, else GT3) and `final-j-horse2` (GT8, else GT10). Verdict by verdict, please.
 test_creature_voices EVENTS (herds) is explained: the row's deer is inside its 4 s silence after the row before. A test's fault, cure bbe20a07d7 for batch 11.
+
+### the twenty journeys of number 2 against cloud-z-final
+And one more, BEFORE part d: the twenty journeys of number 2 again, OLD 9a202aef1b (the build the owner played), NEW `claude/cloud-z-final` 86ae59887d17f9c17901e4ab49d78837c8509591, by the same script as your comparison against 2671836802 this afternoon (RES of worldgen-twenty with OLD=9a202aef1b; the OLD side is there already if your predecessor pushed it: read STATUS_GT6). Six journeys first (seeds 1 to 6), their verdict at once, then the other fourteen. RES_1225_final_twenty_gt6.md. GT4: if you are up, take journeys 11 to 20.
