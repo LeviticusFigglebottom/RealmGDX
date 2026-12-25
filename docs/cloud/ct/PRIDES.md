@@ -3,6 +3,10 @@
 The lead's order: the country's towns as different PLACES to a man with ears and a purse. Each town has one thing it is proud of. It stands on
 the square, its people speak of it, its neighbours speak of it otherwise, and there is something to do there with hand or purse.
 
+![the twenty-six things](prides_sheet.jpg)
+
+*Drawn by a script from the voxels: no engine, no light. **NOT GPU-verified.** The goat, the pig, the dog, the crow and the cock are missing here: in the game they are live animals.*
+
 ## The rule
 - **26 prides** in `data/themes/fantasy/towns/prides.json`, of six sorts: seven of a trade, three dishes, four buildings, three saints, three
   quarrels, six beasts. One row holds everything: what it needs (trade, house, walls), the thing, its words, the deeds, three lines
