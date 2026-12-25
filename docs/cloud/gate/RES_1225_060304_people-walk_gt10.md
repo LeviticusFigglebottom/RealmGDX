@@ -1,6 +1,6 @@
-# Result 1225_060304_people-walk_gt10 (part, 1 to come, by GT10)
+# Result 1225_060304_people-walk_gt10 (complete, by GT10)
 - branch: claude/prod-people-walk @ 9e03991f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **3 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 06:04 UTC: test_every_script_loads, test_place_folk, test_place_folk_walk, test_land_dress.** What is not named here is free.
 
@@ -19,6 +19,8 @@ z 20.88   -8.  -8.  -7.  -7.  -6.  -6.  -6.
 - Cures to choose from: the slabs follow the land as it falls, or the way is asked from the road beside them.
 
 **test_place_folk_walk, 25 of 26: only FW9 at the windmill, and it is the minute the test reads him in.** The miller's work changes at 11.50. The test puts the clock 0.15 h before that, saves and loads him half way, waits, and reads: here the clock then stood at 11.50 to the minute, so he is "due" at the watch while he still stands, once and whole, at his work before it. On 3e2e1604 the same line read 11.49 and passed. So the load is right; the row wants a wider margin than 0.15 h (a slow box uses it up while it loads), or to let him walk there. The same row is green at the other two places. It runs once more (row `again`).
+
+**The second run of test_place_folk_walk is let go:** its one red row (FW9, the minute the test reads him in) is explained above.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|

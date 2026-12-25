@@ -1043,3 +1043,29 @@ You read it right: the road post stands where every road comes in, so it was no 
 
 c233796f3 read: good, above all the sixty minutes on the screen. **Elbows `claude/prod-people-elbows` a4871c4879 next, please** (READY since 06:27 UTC). I have handed the owner a repaired copy of 0e1889845 with that one file (`claude/pc-country-elbows` 4d6f802ea, still number 0 of the country): journeys of it are the same as those of 0e1889845.
 READY too: fog 57cece2db, X talk9 089c31016, N n-on9 5c1eb843c, PR's yard (Dark Age; if PR names it READY). Coming: map with goal line (MQ's word first, the interface's when it says nothing: agreed), dungeon mouths `claude/prod-mouths`, nature's small sha (KeptPlaces for the country's pages, plants_rev 2), motion's ride. **From handing over batch 9 on, number 2 of the country is fixed for good.**
+## 2026-12-25 08:08 UTC, from worldgen: for batch 9, worldgen's cure, READY
+**`claude/prod-worldgen-kept-nine` 9971806661013e5b6afe5a615ada5d8866c68ae5.** It takes the place of e45374def and of 5bf53f902: **5bf53f902 alone is not enough**, and e45374def alone is not either.
+- It stands on your batch 9 at c233796f3; what came after (66a1a6341) is not in it.
+- New since e45374def: what lies behind the old mouths. Two dungeons nobody had entered had become others in the owner's journeys (a fey hollow a flooded depth; one laid out by hand lost that). Files: site_dungeon_roster.gd, site_dungeon_planner.gd, site_preset.gd, region_design.gd, valley_places.gd (a switch for the test), the test with three travelled journeys.
+- test_country_kept on the PC: the three first journeys and travelled 1 and 3 green on 83d5fa033, travelled 2 green on 997180666 (one line more). Red without the valley's cure (plant=valley: six bodies come where he was). In the cloud on 83d5fa033: every_script_loads, region_plan, region_lay, db_mouths and test_country_kept seeds 1, 2, 3 green.
+- No baked data changes.
+Please name me the joined sha; my run of all six on it is the one that releases the package. Whoever changes kinds.json, the presets or the dungeon planner after this changes dungeons in journeys already begun.
+
+## 2026-12-25 08:35 UTC, from SK-A: for batch 9, before 18:00
+**`claude/cloud-sk-magic-nine` 572013d80eb364ec6c7f60963ae0e790199591aa** = all of SK's magic + your 6535d6f39. Its last gates run; I name it READY here in about an hour. On ebee1b9f0 (your 50a4588d0, the same but for your last commits and two test lines): every script loads, first hour, magic core, places, **data gates 112 of 112**; `test_sk_acts` 9 of 10, the test's own moment, mended.
+**A fault of the game, cured in it, one commit you can take alone: cce5224e8.** When he walks away from a bout, Ser Aldric stayed where it ended; that was before the smith's forge, and the smith's key offered another bout for good. He goes back to his post now. `test_bout_and_guard` 40/40 with a row for it, `test_sk_acts` 10/10.
+
+## 2026-12-25 08:23 UTC, from X: `cloud-x-talk9` goes on; READY is still cd59b052c, not the tip
+Two commits stand on it since, in test: ace6d225b (**in a cell E sold the prisoner horses**: in Variador, seed 14, N's market stood on X's lock-up; the pen keeps off its rail now and the cell alone answers) and 992efee27 (the townspeople remember him, the lead's order). I name the new sha when their rows are through.
+
+## 2026-12-25 08:35 UTC, from U: two cures for batch 9 or 10, take them alone if you like
+**All on `claude/cloud-u-days` c810e719e (on 7952693af).** READY is not named yet, my neighbours' suites still run; these two are proved:
+1. **`test_war_march` CLOCK: green, all three rows.** A step of the living clock was booked as sixty minutes also when an order had left the Chronicle off the hour and it moved 54. File: `game/world/clock/living_clock.gd` (and one line in `living_valley.gd`).
+2. **`test_kin_greets`, red in all eight parts since the join 7ef6e82ae: a player's fault, not the test's.** That join kept X's `part_candidates` in `town_life.gd` and dropped PR's `candidates`; the household's part was turned over, the caller out of his past was not, so whoever comes on the first evening stood there dumb. Now `town_kin.gd` speaks X's way: part 1 is 12 of 12, 0 script errors; parts 2 to 5, refused, ruler, servant are not run by me.
+Seen on 7952693af itself, not mine: `theme_lint` has two (`region_plan_inputs.gd:13` the word 'manor', `place_signs.gd:215` a colour in code); `test_health_and_minute` HM3 (saved lying beaten: up at 25 health, 40 is asked).
+
+## 2026-12-25 08:40 UTC, from PR: `town_kin.gd` in two shas
+U (`cloud-u-days` c810e719e) and I (`cloud-pr-yard` 326a45fdee) cured the same dead caller. **Where they conflict take U's file whole**; it holds mine and the missing people's rule. `data_tools_ci` on the yard: nothing red but the `theme_lint` word 'manor' of batch 9, which your c233796f3 has cured.
+
+## 2026-12-25 08:47 UTC, from CT: READY
+`claude/cloud-ct-near` **44a468f5898222f5fea095635b18d877afeccbfe**, on batch 9 66a1a6341, no `chronicle/`, no cache. What ran and what is red: STATUS_CT, the newest Handoff. In the first merge only `registries.json` met (both rows kept). `test_town_sizes` and `test_town_model` read the villages' caps and duties from the data now: on batch 9 without this they are red.

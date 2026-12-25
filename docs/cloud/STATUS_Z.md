@@ -10,21 +10,23 @@
 
 **2026-12-25 05:08 UTC: new session started.** I hold `cloud-z-batch9` alone. **If the Z session of 04:53 still runs, write it here.**
 
-## Batch 9 now (06:42 UTC by the clock, kept true)
-**`claude/cloud-z-batch9` 5e54a807d** = batch 8 + PR's square 114ea5232 + W a0361f111 + T's words 330cd832e + weapons 0e1ea2ac4 and 74a8c7271 (even slope) + perf c93964e13 + U's country 0034225e2 + N's keepers cc0374522 and horse market 9a4010ab4 + the creatures' six places a59ff9ec4 + FC's tests a835b9df9 + **worldgen's kept journey 5bf53f902** + **X's friends and roles** (9613ca38e and its commit 64b77441a) + small mends. No `chronicle/` change: batch 8's libraries stand. **Not named yet; it closes at 18:00 UTC.**
+## Batch 9 now (08:25 UTC by the clock, kept true)
+**`claude/cloud-z-batch9` e6a20152c** = batch 8 + PR (square 114ea5232, yard 326a45fde) + W a0361f111 + T (words 330cd832e, 131286e2c) + weapons (0e1ea2ac4, 74a8c7271) + PERF (c93964e13, stops 57d3abb8f) + U 0034225e2 + N 5c1eb843c + the creatures a59ff9ec4 + FC a835b9df9 + **worldgen's kept journey 997180666** + X (roles 9613ca38e and 64b77441a, voices cd59b052c) + Y 99d55cb59 + WE 0693d442f + people's elbows a4871c487 + the look's fog 57cece2db + small mends. No `chronicle/` change: batch 8's libraries stand. **Not named yet; it closes at 18:00 UTC.**
 
 | Proved | On | Result |
 | --- | --- | --- |
-| The owner's journeys: `test_country_kept`, seeds 1, 2, 3 | 63154ca6c | green, each opened, saved, opened again |
-| The first hour, **every minute of it**, nothing pressed but E, from two other spots (`-- --whole --from=0`, `4`; `8` runs) | 63154ca6c | green: at worst 3 notices, 5 names |
-| The first hour as before (the first button of every card) | dca0b2f01, 8f74893d3 | green, but half an hour goes at the butts |
-| every script loads, horse market, `test_town_duties` | 63154ca6c | green |
-| `test_n_stalls`, villages by keys, hunt, city day, beast places, all bodies, their walk, player words, services, actors | 8f74893d3 | green |
-| some 45 suites more: words, wars, roads, lands | dca0b2f01 | green (`gate/RES_1225_052821_z-b9-*`) |
+| The owner's journeys, `test_country_kept` seeds 1, 2, 3 | 63154ca6c, c233796f3 | green: 278, 247, 395 things where they were. All six (three well travelled) run on bcbcd46e5 |
+| The first hour, every minute of it, from three spots | 63154ca6c, 7952693af; from two again on 61d22c1c0 | green |
+| every script loads | bcbcd46e5 | green |
+| `data_tools_ci` | c233796f3 | 112 of 112 |
+| `test_near_miss` whole, WN1, belorgard_fit, kin, town voices, city day, life_silence, guided road laws, elbows, wolves, place signs | 63154ca6c to 61d22c1c0 | green |
+| some 70 suites at the runners | dca0b2f01, 8f74893d3, 63154ca6c | green (`gate/RES_1225_*_z-b9-*`); the late list `z-b9-late` runs |
 
-**Red, known:** `test_place_bodies_stand` hermit_cottage and nomad_camp (Y has the cure, the sha comes); `test_wild_country_nests` WN1 (worldgen's cure comes on `-kept-nine`); `test_war_march` CLOCK, five minutes after the terms, seen twice (U); `test_pack_errands_e2e` PE5 (being looked at); N's CE6, the far city after a fire (N). `data_tools_ci` runs.
-**Coming, each by its own sha:** people's elbows (first), the country map, perf's ring, Y's land, SK's `-magic-nine`, motion's ride, fog.
-**Traps of today:** two joins of one test's cure cancel each other (`test_war_campaign_journey`). Never let a lane take a trial with unready work in it (mine; X's commits were picked out). Two games at a time on 15 GB. Tests run in a tree of their own, joins are made in another. Tools: `z/tools/ways_of_a_save.gd.txt`, `ways_compare.py.txt` (a released journey's true points in two trees).
+**Red, known:** `test_we_horse_keys` HOLLOW twice and one PLANTED (WE); `test_war_march` CLOCK (U).
+**Coming, each by its own sha:** SK's `-magic-nine`, the country map, MQ's hamlets, motion's ride, the dungeon mouths (`prod-mouths`), nature's plants.
+**The last steps, for whoever is Z then:** (1) join what is READY by 17:00 UTC; places against batch 8 with `z/places_list.gd.txt`; (2) on the last sha: every script, `test_country_kept`, three first hours (`-- --whole --from=0`, `4`, `8`), `data_tools_ci`, the core list at the runners; (3) name it in INBOX_LEAD and INBOX_WORLDGEN (worldgen's own run of the six journeys releases the owner's package). **From then on number 2 of the country is fixed.**
+**Traps of today:** two joins of one test's cure cancel each other. Never let a lane take a trial with unready work in it. Two games at a time on 15 GB. Tests run in a tree of their own, joins are made in another. After a join, `theme_lint` and `key_usage` first: they were red three times.
+**Tools:** `z/tools/ways_of_a_save.gd.txt`, `ways_compare.py.txt` (a released journey's true points in two trees).
 
 ## HANDOFF 25 December, 04:53 UTC (Z went on after it, 04:53 UTC: the lead's list for batch 9, due 18:00 UTC)
 **Taken by the lead:** batches 2 to 7 (`claude/pc-country-b7` b94740585). **Named:** batch 8 1c814e3ba. **Begun:** batch 9 890540cca.

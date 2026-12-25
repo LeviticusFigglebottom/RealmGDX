@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 238 to go**, GT7, 2026-12-25 08:09 UTC. claude/cloud-z-batch9 **63154ca6c** since 06:33 UTC, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 221 to go**, GT7, 2026-12-25 08:47 UTC. claude/cloud-z-batch9 **6535d6f39** since 08:33 UTC, 63154ca6c since 06:33, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **45 green, 27 red.** SCRIPT ERROR lines: 27. Orphan or leak lines: 49 suites.
+- **60 green, 29 red.** SCRIPT ERROR lines: 27. Orphan or leak lines: 52 suites.
 
 - **For DG and Z: `test_dg_country_build_e2e` was red once on batch 7 (the first house at (258, 30, -376) did not go up whole, all else followed) and green the second time: 1 of 2, not a steady fault. `test_dg_hold_e2e` is red on batch 7, green on DG's own trees;** hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). It runs again alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
@@ -15,6 +15,7 @@
 - `test_enlist_frontier`, `test_key_as_told_country` were killed for memory and run again.
 - **For PR and Z: `test_kin_greets`, its parts 2 to 5, `_refused`, `_ruler` and `_servant`, all eight red alike on dca0b2f01 and 63154ca6c.** Whoever knows him from his past comes on the first evening and stands there, but at 1.6 m, looked at, **no prompt comes up** ("not heard: caller (3.28, 3.25, 9.97), prompt '', player (3.28, 3.25, 8.37)"), so nobody can be heard: KG02 and KG03 fail in every origin tried. The SCRIPT ERROR is the test's (`_card_text`, line 88, reads a card that never opened). The test itself is of 23 December. Whether the prompt is withheld by one of the batch's joins, or its place is taken, was not looked at.
 - For X (63154ca6c): **`test_life_house_inside` HI0:** three houses, one in each hamlet (b24 of Halafell, b12 of Belunford, b9 of Beliawyn), have no inside with bed, chest and hearth. **`test_life_lines` LN1:** 105 of 856 sentences come from two or more mouths in one afternoon, under one in ten wanted.
+- **For PR: `test_news_has_words` NW2** (63154ca6c): "a caravan lost is told as one": the words are there ("a line of wheel marks on Belorgard that goes off into the trees and doesn't come out"), but in the town where it is told they read "on Belorgard", "at Belorgard".
 
 ## Red
 - `test_camp_mod_e2e` [b9474058] rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
@@ -221,6 +222,11 @@
     - PASS LS1 the watch comes and takes them by the arm; held until the bench opens, the case on its docket  [You shout for the watch. Watchman Jory Wick comes at a run. | led | { "id": 3, "day": 1997, "accused": 72057594037927941, "name": "Brok
     - PASS LS7 a theft nobody told of is no case; told of, it is one
     - PASS LS1b led to the lock-up on their own feet  [62 m, then 0.0 m]
+- `test_news_has_words` [63154ca6] rc 1, 60 s, 0 SCRIPT ERROR, peak 3066 MB, 2 beside at start
+    - CHECK FAIL NW2 a caravan lost is told as one ["There\'s a line of wheel marks on Belorgard that goes off into the trees and doesn\'t come out. Mark my words, there\'s more to it.", "Someone says the wagons never came through at Belorgard. The men on the crag had them, everybody says so."]
+    - TEST news_has_words FAIL (5 checks, 1 failed)
+- `test_n_city_e2e` [63154ca6] rc 1, 1123 s, 0 SCRIPT ERROR, peak 4929 MB, 2 beside at start
+    - [FAIL] CE6 :: saved and loaded in the city at eight in the evening: the same day for everybody; a week on it is awake -- same false, day 2002 and 2002, 240 out of doors a week later at eleven
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
@@ -270,3 +276,18 @@
 | test_life_lock_purse | 63154ca6c | pass | 385 | 4.6 | yes |
 | test_life_stealth | 63154ca6c | pass | 358 | 4.6 | yes |
 | test_life_permadeath | 63154ca6c | pass | 1026 | 5.6 | yes |
+| test_main_thread_priority | 63154ca6c | pass | 2 | 0.0 | 0 |
+| test_lives_rules | 63154ca6c | pass | 60 | 3.1 | 0 |
+| test_mix_desk | 63154ca6c | pass | 50 | 3.1 | 0 |
+| test_modkit_pack_e2e | 63154ca6c | pass | 111 | 3.1 | 0 |
+| test_n_city_day | 63154ca6c | pass | 146 | 3.0 | 0 |
+| test_n_hands_unit | 63154ca6c | pass | 44 | 3.0 | 0 |
+| test_n_horse_unit | 63154ca6c | pass | 54 | 3.1 | 0 |
+| test_living_den | 63154ca6c | pass | 389 | 4.4 | yes |
+| test_n_tavern_unit | 63154ca6c | pass | 48 | 3.1 | 0 |
+| test_n_waking_unit | 63154ca6c | pass | 64 | 3.1 | 0 |
+| test_opening_habits | 63154ca6c | pass | 46 | 3.1 | 0 |
+| test_pack_refs | 63154ca6c | pass | 61 | 3.2 | 0 |
+| test_pack_swim_words | 63154ca6c | pass | 218 | 4.3 | yes |
+| test_pad_layout_routes | 63154ca6c | pass | 58 | 3.1 | 0 |
+| test_n_roles_count | 63154ca6c | pass | 698 | 3.1 | 0 |

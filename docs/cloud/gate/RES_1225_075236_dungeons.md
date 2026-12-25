@@ -1,6 +1,6 @@
-# Result 1225_075236_dungeons (part, 4 to come, by GT6)
+# Result 1225_075236_dungeons (complete, by GT6)
 - branch: claude/prod-mouths @ 4d7bd186; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 4 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 0
+- **4 pass, 6 red, 0 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 1
 
 Taken by GT6 whole, 07:53 UTC: test_db_mouths_walk first, then test_db_mouths, test_site_dungeon_entrance, test_region_entrances, then test_country_kept.
 
@@ -24,12 +24,25 @@ SUMMARY: 140/140 PASS, 0 FAIL
 
 **The cure is pushed: 3fbae597** gives the sills' function another name. test_every_script_loads and test_country_kept run on that sha.
 
+- **test_region_entrances is green** (with the line mended, 550 s).
+- test_site_dungeon_entrance (rc -15): stopped by me at 820 s, green as far as it had come. In one piece it takes some 49 minutes, more than my limit; it runs again on 3fbae597 in four parts by `--id`, all 34 mouths together.
+
+**On 3fbae597 every script loads: the cure compiles.** Its code is else the one tried above, so the walk (140 of 140), test_db_mouths and test_region_entrances stand for it too.
+
+**Closed: f4b4cae0 takes its place (REQ_1225_082327_dungeons.md, whole with GT8).** The three parts of test_site_dungeon_entrance on 3fbae597 (rc -15) I stopped for that: 68 checks by then, none red. test_country_kept was not begun here.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_db_mouths | 4d7bd186 | **FAIL** rc=-15 | 72 | 3.1 | 0 |
 | test_db_mouths_walk [--fixed-fps 60] | 4d7bd186 | **FAIL** rc=-15 | 185 | 3.2 | 56 |
 | test_db_mouths (ease_mended) | 4d7bd186 | pass | 249 | 3.3 | 0 |
+| test_site_dungeon_entrance (ease_mended) | 4d7bd186 | **FAIL** rc=-15 | 849 | 3.2 | 0 |
+| test_region_entrances (ease_mended) | 4d7bd186 | pass | 550 | 6.1 | 0 |
 | test_db_mouths_walk (ease_mended) [--fixed-fps 60] | 4d7bd186 | pass | 327 | 3.5 | 0 |
+| test_every_script_loads | 3fbae597 | pass | 143 | 3.2 | 0 |
+| test_site_dungeon_entrance -- --id altar_ring,bone_chapel,drowned_shaft,hold_gate,library_door,nest_hole,sap_head,sink_pit,warren_hole (part_1_of_4) | 3fbae597 | **FAIL** rc=-15 | 532 | 3.2 | 0 |
+| test_site_dungeon_entrance -- --id barrow_mound,buried_street,gaol_hatch,ice_mouth,manor_steps,roost_ledge,sea_cave_mouth,smoking_vent,ziggurat_door (part_2_of_4) | 3fbae597 | **FAIL** rc=-15 | 492 | 3.2 | 0 |
+| test_site_dungeon_entrance -- --id black_tower,cave_mouth,geode_mouth,lair_mouth,mausoleum_door,root_door,sewer_grate,temple_steps (part_3_of_4) | 3fbae597 | **FAIL** rc=-15 | 227 | 3.2 | 0 |
 
 **test_db_mouths** @ 4d7bd186 (rc=-15, 72 s)
 ```
@@ -146,6 +159,23 @@ SCRIPT ERROR: Invalid access to property or key 'door' on a base object of type 
 SCRIPT ERROR: Invalid access to property or key 'door' on a base object of type 'Dictionary'.
 ```
 
+**test_site_dungeon_entrance (ease_mended)** @ 4d7bd186 (rc=-15, 849 s)
+```
+... last lines:
+  [PASS] [U:buried_street] inside budget -- max 12108375 cells, 3231040 solid, 14.9 m wide; build mean 576 ms max 684 ms
+  [PASS] [V:buried_street] every seed/tier/family gives different voxels -- 240 distinct / 240
+  [PASS] [D:buried_street] same plan, same voxels -- 2a1804aca5ea0243
+  [PASS] [W:buried_street] 24 walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6
+  [PASS] [Z:buried_street] every size band from den to deep delve walks and keeps the budget -- biggest (266, 232, 227)
+  [PASS] [F:buried_street] nothing hangs in the air (2 seeds x 3 tiers x 2 families)
+  [PASS] [S:buried_street] size, door, mouth and cut do not depend on family or culture
+  [PASS] [B:cave_mouth] 240 builds (4 families x tiers 1/3/5 x 20 seeds), door and trigger inside
+  [PASS] [U:cave_mouth] inside budget -- max 7140672 cells, 1710539 solid, 12.4 m wide; build mean 154 ms max 286 ms
+  [PASS] [V:cave_mouth] every seed/tier/family gives different voxels -- 240 distinct / 240
+  [PASS] [D:cave_mouth] same plan, same voxels -- c6f2b46f1e6e2e25
+  [PASS] [W:cave_mouth] 24 walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6
+```
+
 test_db_mouths_walk (ease_mended) [--fixed-fps 60] @ 4d7bd186, lines asked for:
 ```
   [PASS] MW4 altar_ring hold 1: never held up
@@ -218,4 +248,55 @@ test_db_mouths_walk (ease_mended) [--fixed-fps 60] @ 4d7bd186, lines asked for:
   [PASS] MW4 ziggurat_door den 1: never held up
   [PASS] MW5 every step of a way in is one he walks up (48 were higher before their sills)
 SUMMARY: 140/140 PASS, 0 FAIL
+```
+
+**test_site_dungeon_entrance -- --id altar_ring,bone_chapel,drowned_shaft,hold_gate,library_door,nest_hole,sap_head,sink_pit,warren_hole (part_1_of_4)** @ 3fbae597 (rc=-15, 532 s)
+```
+... last lines:
+  [PASS] [F:bone_chapel] nothing hangs in the air (2 seeds x 3 tiers x 2 families)
+  [PASS] [S:bone_chapel] size, door, mouth and cut do not depend on family or culture
+  [PASS] [B:drowned_shaft] 240 builds (4 families x tiers 1/3/5 x 20 seeds), door and trigger inside
+  [PASS] [U:drowned_shaft] inside budget -- max 5098320 cells, 2167047 solid, 11.2 m wide; build mean 331 ms max 545 ms
+  [PASS] [V:drowned_shaft] every seed/tier/family gives different voxels -- 240 distinct / 240
+  [PASS] [D:drowned_shaft] same plan, same voxels -- da85088dbddfd364
+  [PASS] [W:drowned_shaft] 24 walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6
+  [PASS] [B:hold_gate] 240 builds (4 families x tiers 1/3/5 x 20 seeds), door and trigger inside
+  [PASS] [U:hold_gate] inside budget -- max 13597584 cells, 4022695 solid, 17.8 m wide; build mean 337 ms max 579 ms
+  [PASS] [V:hold_gate] every seed/tier/family gives different voxels -- 240 distinct / 240
+  [PASS] [D:hold_gate] same plan, same voxels -- a53c27c4f8491167
+  [PASS] [W:hold_gate] 24 walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6
+```
+
+**test_site_dungeon_entrance -- --id barrow_mound,buried_street,gaol_hatch,ice_mouth,manor_steps,roost_ledge,sea_cave_mouth,smoking_vent,ziggurat_door (part_2_of_4)** @ 3fbae597 (rc=-15, 492 s)
+```
+... last lines:
+  [PASS] [F:buried_street] nothing hangs in the air (2 seeds x 3 tiers x 2 families)
+  [PASS] [S:buried_street] size, door, mouth and cut do not depend on family or culture
+  [PASS] [B:gaol_hatch] 240 builds (4 families x tiers 1/3/5 x 20 seeds), door and trigger inside
+  [PASS] [U:gaol_hatch] inside budget -- max 5814000 cells, 2496709 solid, 11.9 m wide; build mean 375 ms max 599 ms
+  [PASS] [V:gaol_hatch] every seed/tier/family gives different voxels -- 240 distinct / 240
+  [PASS] [D:gaol_hatch] same plan, same voxels -- 1f929a07188ab6f5
+  [PASS] [W:gaol_hatch] 24 walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6
+  [PASS] [B:ice_mouth] 240 builds (4 families x tiers 1/3/5 x 20 seeds), door and trigger inside
+  [PASS] [U:ice_mouth] inside budget -- max 7786800 cells, 1982851 solid, 12.5 m wide; build mean 195 ms max 359 ms
+  [PASS] [V:ice_mouth] every seed/tier/family gives different voxels -- 240 distinct / 240
+  [PASS] [D:ice_mouth] same plan, same voxels -- 5c4300a52c3498ee
+  [PASS] [W:ice_mouth] 24 walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6
+```
+
+**test_site_dungeon_entrance -- --id black_tower,cave_mouth,geode_mouth,lair_mouth,mausoleum_door,root_door,sewer_grate,temple_steps (part_3_of_4)** @ 3fbae597 (rc=-15, 227 s)
+```
+... last lines:
+  [PASS] [U:black_tower] inside budget -- max 10353680 cells, 1879513 solid, 10.6 m wide; build mean 402 ms max 656 ms
+  [PASS] [V:black_tower] every seed/tier/family gives different voxels -- 240 distinct / 240
+  [PASS] [D:black_tower] same plan, same voxels -- ef81c2b0566b8a57
+  [PASS] [W:black_tower] 24 walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6
+  [PASS] [Z:black_tower] every size band from den to deep delve walks and keeps the budget -- biggest (181, 331, 195)
+  [PASS] [F:black_tower] nothing hangs in the air (2 seeds x 3 tiers x 2 families)
+  [PASS] [S:black_tower] size, door, mouth and cut do not depend on family or culture
+  [PASS] [B:cave_mouth] 240 builds (4 families x tiers 1/3/5 x 20 seeds), door and trigger inside
+  [PASS] [U:cave_mouth] inside budget -- max 7140672 cells, 1710539 solid, 12.4 m wide; build mean 170 ms max 345 ms
+  [PASS] [V:cave_mouth] every seed/tier/family gives different voxels -- 240 distinct / 240
+  [PASS] [D:cave_mouth] same plan, same voxels -- c6f2b46f1e6e2e25
+  [PASS] [W:cave_mouth] 24 walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6
 ```

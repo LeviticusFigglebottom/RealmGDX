@@ -1,0 +1,5 @@
+# Request 1225_084239_weapons-slopesE1
+- lane: weapons-slopesE1
+- branch: claude/prod-living-waters
+- commit: 4e18eaf3c575ae92c698c6808cd49c6fc2eb59ab
+- suites: test_old_jetty test_out_of_the_water test_post_rail test_river_fall test_region_callers test_region_pages test_settlement_dress test_yard_animals test_town_variants test_built_waters test_built_waters_weather test_water_query_wired test_we_water_unit test_rig test_swim_and_needs test_every_script_loads

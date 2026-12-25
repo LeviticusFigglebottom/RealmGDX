@@ -441,3 +441,5 @@
 - heartbeat 2026-12-25 07:33 UTC (running: 1225_064122_motion-final_gt4 test_wild_country_places,1225_063239_country-map9_gt4 test_player_screens; 22 waiting)
 - heartbeat 2026-12-25 07:51 UTC (running: 1225_064638_motion-water_gt4 test_out_of_the_water,1225_063239_country-map9_gt4 test_map_country, once more; 6 waiting)
 - heartbeat 2026-12-25 08:09 UTC (running: 1225_064638_motion-water_gt4 test_out_of_the_water,1225_072427_we-join9_gt4 test_place_bodies; 6 waiting)
+- heartbeat 2026-12-25 08:27 UTC (running: 1225_064638_motion-water_gt4 test_out_of_the_water,1225_063239_country-map9_gt4 t_map_quit sheets,1225_063239_country-map9_gt4 t_map_quit loads; 7 waiting)
+- heartbeat 2026-12-25 08:45 UTC (running: 1225_063239_country-map9_gt4 t_map_quit end,1225_063239_country-map9_gt4 t_map_quit end_ear; 3 waiting)

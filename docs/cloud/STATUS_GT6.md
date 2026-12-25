@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 08:08 UTC (running: 1225_075236_dungeons test_site_dungeon_entrance, 1225_075236_dungeons test_region_entrances; 14 suites waiting)
+Heartbeat: 2026-12-25 08:36 UTC (running: 1225_081242_goal-mq_gt6 test_hamlet_board, 1225_081526_z-b9-late_gt6 test_place_bodies; 19 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -180,3 +180,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-25 07:12 UTC: motion-final 7707490c my four green, the long ride 203 s against 394 s; motion-water: two old reds in the tests; the elbow test measures now; flora pins of batch 9 (GT10) also missing in 63154ca6 and e45374de; under way: z-b9-kept, look 4cf6a884, then worldgen e45374de.
 - 2026-12-25 07:27 UTC: the container was restarted at 07:26; nothing on disk was lost. wild_country_places (e45374de) and out_of_the_water (4cf6a884) were cut off and run again. Taken: we-join9 (7).
 - 2026-12-25 07:59 UTC: for the owner's version: prod-mouths 4d7bd186 taken whole, the walk through the mouths first; batch 9 50a4588d: hermit_cottage and nomad_camp mended, green; look 4cf6a884 four green (out_of_the_water needs 1649 s now); worldgen e45374de three green.
+- 2026-12-25 08:26 UTC: prod-mouths: 4d7bd186 did not compile (a function named ease), cure 3fbae597 compiles, walk 140 of 140; f4b4cae0 is GT8's. Next: motion on batch 9, the goal line, we-join9, w-one-time.
