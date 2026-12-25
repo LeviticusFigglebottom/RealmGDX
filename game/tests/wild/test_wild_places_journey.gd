@@ -76,8 +76,9 @@ func _run() -> void:
 	for n: Dictionary in pl.nest_list:
 		names.append("%s@(%d,%d)" % [String(n.id), int((n.pos as Vector3).x), int((n.pos as Vector3).z)])
 	print("  places: ", ", ".join(names))
-	_gate("WJ1", pl.plan_list.size() >= 6 and pl.plan_list.size() <= int(pl.wp.valley["max_places"]) and shrine_id != "" and pl.nest_list.size() == pl.wn.ids.size(),
-		"the valley's wild places, the shrine among them, and its nests and grounds", "%d places, %d nests/grounds" % [pl.plan_list.size(), pl.nest_list.size()])
+	var own := pl.plan_list.size() - pl.country_list.size()      # with the open country on, its places are in the list too, under their own rule
+	_gate("WJ1", own >= 6 and own <= int(pl.wp.valley["max_places"]) and shrine_id != "" and pl.nest_list.size() == pl.wn.ids.size(),
+		"the valley's wild places, the shrine among them, and its nests and grounds", "%d places, %d of them the country's, %d nests/grounds" % [pl.plan_list.size(), pl.country_list.size(), pl.nest_list.size()])
 
 	# WJ2-WJ6: the wayside shrine.
 	var shrine := pl.pos_of(v, shrine_id)
