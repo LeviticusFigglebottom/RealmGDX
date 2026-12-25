@@ -303,7 +303,7 @@ const VIEW_CELL_M := 12.0
 var _open_from := {}                   # SiteRun -> whether the land leaves the line to it free, from _open_eye
 var _open_eye := Vector3.INF
 var awaited_first := true              # false: the ground under what the card waits for comes in the order of its distance, the last of all (tests: the planted fault)
-var _awaited := {}                     # Block -> true: a place stands on it that a held arrival waits for (_note_awaited)
+var _awaited := {}                     # Block and its Page -> true: a place stands on it that a held arrival waits for (_note_awaited)
 var shy := true                        # false: what an arrival did not wait for comes when it is ready, before his eyes or not (tests: the planted fault)
 var _late := {}                        # pages an arrival was let go without: their silhouettes were behind him or a hill
 var _late_steps: Array = []            # [step, what it brings (SiteRun or page)]: ready, and waiting until he looks elsewhere
@@ -971,6 +971,12 @@ func _block_soon(b: Block) -> float:
 	return minf(d, HOUSES_WHOLE_M) if _awaited.has(b) else d
 
 
+## The same of a page, whose field its blocks need first (they are made one after another).
+func _page_soon(p: Vector2i) -> float:
+	var d := _soon(RegionGrid.page_rect(p))
+	return minf(d, HOUSES_WHOLE_M) if _awaited.has(pages[p]) else d
+
+
 func _want_pages(focus: Array[Vector3]) -> void:
 	for k in range(_drop_tasks.size() - 1, -1, -1):
 		if WorkerThreadPool.is_task_completed(_drop_tasks[k]):
@@ -1009,7 +1015,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 			continue
 		_near_to(d, FIELD_M if pg.field == null else FIELD_DROP_M)
 		if pg.field == null and d < FIELD_M and pg.failed < TRIES:
-			var soon := _soon(RegionGrid.page_rect(p))          # where he is going first: one after another they take their time
+			var soon := _page_soon(p)          # where he is going first: one after another they take their time
 			if soon < next_d:
 				next = pg
 				next_d = soon
@@ -2254,6 +2260,7 @@ func _note_awaited(seen: Dictionary) -> void:
 			var page := run.block.page.id
 			if run.state != LIVE and seen.has(page) and not far_sites.has(page) and _distance(run.rect, here) <= load_m and _in_view(run, v):
 				_awaited[run.block] = true
+				_awaited[run.block.page] = true
 
 
 ## Whether `run` must not come to stand now: an arrival did not wait for it, and he has turned to where it will be. It comes as

@@ -2,7 +2,7 @@ extends SceneTree
 ## What the card waits for comes before what it does not wait for (RegionPager._note_awaited, _block_soon), on three lands, for one set
 ## down in the middle and by the roads who looks each of eight ways:
 ##   CW1  each place the card waits for (houses_stand) stands on ground that comes before every block beyond HOUSES_WHOLE_M that
-##        holds none; there are such places, or the row says nothing. Planted: by distance alone some come after such ground
+##        holds none, and on a page whose field comes before every such page; there are such places, or the row says nothing. Planted: by distance alone some come after such ground
 ##   CW2  once nobody is held the ground comes in the order of its distance again
 ## Run: godot --headless --path game --script res://world/region/tests/test_card_waits.gd
 
@@ -36,9 +36,17 @@ func _late_ones(rg: RegionPager, at: Vector3, view: Array) -> Array:
 	for b in rg._all_blocks:
 		if not waits.has(b) and rg._distance(b.rect, here) > RegionPager.HOUSES_WHOLE_M and rg._distance(b.rect, here) <= rg.load_m:
 			first_idle = minf(first_idle, rg._block_soon(b))
+	var page_idle := INF                        # the same of the pages: none of whose places is waited for
+	var held_pages := {}
+	for b1: RegionPager.Block in waits:
+		held_pages[b1.page.id] = true
+	for p: Vector2i in rg.pages:
+		var pd := rg._distance(RegionGrid.page_rect(p), here)
+		if not held_pages.has(p) and pd > RegionPager.HOUSES_WHOLE_M and pd <= rg.load_m:
+			page_idle = minf(page_idle, rg._page_soon(p))
 	var late: Array[String] = []
 	for b2: RegionPager.Block in waits:
-		if rg._block_soon(b2) > first_idle:
+		if rg._block_soon(b2) > first_idle or rg._page_soon(b2.page.id) > page_idle:
 			late.append("%s %.0f m" % [(waits[b2] as RegionPager.SiteRun).st["id"], rg._distance((waits[b2] as RegionPager.SiteRun).rect, here)])
 	return [waits.size(), late]
 
