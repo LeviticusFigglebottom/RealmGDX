@@ -39,3 +39,6 @@ Order of work now: 1225_182733_z-b10-gate (batch 10 waits for it), then 1225_183
 
 ### worldgen-twenty first
 Urgent, batch 10 waits: `..._worldgen-twenty` goes before every other list, on the first runner that is free; split it by seeds over two runners if one is free beside it. `..._worldgen-sixty` after it, in the ordinary order. test_country_kept for look (1225_193554_look) next.
+
+### twenty once more: begun on 9a202aef1b, read by 2671836802 (GT6 first, else GT4)
+Urgent, batch 10 waits for it: the same twenty as 1225_193804_worldgen-twenty (four strands of five, your way was the quickest), but OLD = 9a202aef1b (the owner s build of this afternoon, new journeys there are country number 2), NEW = 2671836802. OLD begins and saves, NEW reads. If the script begins its journeys with number 0 by itself, let them begin as a player does (NEW_JOURNEYS), and say in the result which number they had. Word to worldgen and to the lead.
