@@ -135,8 +135,9 @@ func _judge(lv: LivingValley, name: String) -> Dictionary:
 					bad["before a door"] = (bad.get("before a door", []) as Array) + [where]
 				if mouths.any(func(q: Vector2) -> bool: return q.distance_to(at) < foot + 1.0):
 					bad["before a mouth"] = (bad.get("before a mouth", []) as Array) + [where]
-				if here_b.any(func(b: Array) -> bool: return Geometry2D.is_point_in_polygon(at, b[1])):
-					bad["on a place"] = (bad.get("on a place", []) as Array) + [where]
+				for hb: Array in here_b:
+					if Geometry2D.is_point_in_polygon(at, hb[1]):
+						bad["on a place"] = (bad.get("on a place", []) as Array) + ["%s on %s, middle %s" % [where, hb[0], hb[2]]]
 				if his.any(func(q: Vector2) -> bool: return q.distance_to(at) < foot + 1.0):
 					bad["on what is his"] = (bad.get("on what is his", []) as Array) + [where]
 		last = bad
@@ -158,9 +159,9 @@ func _laid(lv: LivingValley, tmp: String, name: String) -> void:
 	for q: Vector2i in lv.world.region.design.open_pages():
 		if RegionGrid.page_rect(q).has_point(me):
 			pid = q
-	if pid == Vector2i.ZERO:
-		_ok(false, "%s: he stands in the country" % name)
-		return
+	if pid == Vector2i.ZERO:                            # he is at home: he rode out, laid it down and came back
+		pid = _pages(lv, lv.world.region.design.settlement_recs.map(func(rec: Dictionary) -> Vector2: return (rec["buildings"] as Array)[0]["pos"]))[0]
+		me = RegionGrid.page_rect(pid).get_center()
 	var best: Array = []
 	for p: Array in _sown(lv, pid, true):
 		var at := p[1] as Vector3
