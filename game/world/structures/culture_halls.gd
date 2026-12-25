@@ -2172,7 +2172,7 @@ func _salt_pans() -> void:
 		for gz in range(10, 65):
 			for gy in range(36, _under(cx - 62, 10, cx + 62, 64, 36, 66, 6, true, gx, gz) + 1):
 				box(gx, gy, gz, gx + 2, gy, gz, &"plank")
-	smoke = [cx - 25, 68, 37]
+	smoke = Vector3i(cx - 25, 68, 37)
 	box(cx - 46, 1, 22, cx - 4, 9, 44, &"brick")
 	box(cx - 42, 1, 40, cx - 8, 6, 45, &"ember")
 	box(cx - 47, 10, 21, cx - 3, 13, 45, &"lead")

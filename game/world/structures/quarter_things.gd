@@ -463,7 +463,7 @@ func _smokehouse() -> void:
 		bx(28, (c / 5) * 4, 16 + (c % 5) * 8, 36, 3 + (c / 5) * 4, 22 + (c % 5) * 8, &"bark" if c % 3 != 0 else &"freshoak")
 	pole(24, zz + 2, 34, 1)
 	lamp(24, zz + 2, 26, -4)
-	smoke = [cx, 86, (z0 + z1) / 2]
+	smoke = Vector3i(cx, 86, (z0 + z1) / 2)
 	works_at("hang", 0, z0 + 36, 0, z0 + 20, 1)
 	works_at("rail", -33, zz + 10, -33, zz)
 
@@ -752,7 +752,7 @@ func _dye_vats() -> void:
 	basket(30, 82, &"linen")
 	basket(-34, 83, &"rpaint")
 	lamp(-20, 14, 40, 4)
-	smoke = [at(first), 24, 48]
+	smoke = Vector3i(at(first), 24, 48)
 	works_at("stir", first + 16, 62, first + 4, 50)
 	works_at("stir", first + step * (n - 1) + 1, 66, first + step * (n - 1), 50)
 	works_at("hang", 0, 26, 0, 14)
@@ -1273,7 +1273,7 @@ func _rag_shelter() -> void:
 		bx(8 + roundi(cos(TAU * a / 8.0) * 5.0), 0, 56 + roundi(sin(TAU * a / 8.0) * 5.0), 9 + roundi(cos(TAU * a / 8.0) * 5.0), 2, 57 + roundi(sin(TAU * a / 8.0) * 5.0), &"cobble")
 	tub(8, 56, 0, 1, 0.0, 3.6, &"ember")
 	tub(8, 56, 2, 7, 1.6, 3.0, IRON)
-	smoke = [at(8), 8, 56]
+	smoke = Vector3i(at(8), 8, 56)
 	works_at("cook", 8, 68, 8, 57)
 	works_at("sit", -12, 50, -4, 52)
 	door = [cx, 0, d - 1, 20, 34]

@@ -225,7 +225,7 @@ func _wash_stage() -> void:
 		put(at(42 + f), 2, 46, &"ember")
 	tub(42, 40, 9, 14, 7.0, 9.4, IRON)
 	tub(42, 40, 9, 12, 0.0, 7.0, &"bluewash")
-	smoke = [at(42), 15, 40]
+	smoke = Vector3i(at(42), 15, 40)
 	var y1 := 36                                                       # the lines, toward the land
 	var rows := 1 + int(rnd(3) * 1.99)
 	for r in rows:
@@ -561,7 +561,7 @@ func _charcoal_clamp() -> void:
 	var ty := int(hh)
 	tub(0, zc, ty - 3, ty - 1, 0.0, 5.0, &"ash")
 	tub(0, zc, ty - 1, ty, 0.0, 2.6, &"ember")
-	smoke = [cx, ty + 1, zc]
+	smoke = Vector3i(cx, ty + 1, zc)
 	for l: int in [-5, 5]:                                                     # the ladder against it
 		bar(Vector3(-int(r) - 9, 0, zc + 10 + l), Vector3(-8, hh + 1.0, zc + 6 + l), 0.8)
 	for k in 7:

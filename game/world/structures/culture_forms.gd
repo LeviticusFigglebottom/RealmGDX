@@ -85,7 +85,7 @@ var uses := []                         # [what, [[x, z], ..]]: what the house is
 var board := []                        # [x, y, z] of its sign over the street
 var works := []                        # [what, x, y, z, look x, look z]: who works at it stands there (QuarterThings)
 var keeps := []                        # [species, x, z, radius]: beasts kept in it
-var smoke := []                        # [x, y, z]: where smoke rises from a thing's fire
+var smoke := Vector3i(-1, 0, 0)       # the first empty voxel over the smoke's way out (x < 0: none, no fire is kept there)
 var shut := false                      # by night: a bar is down
 var afloat := false                    # only what stands on the bed goes down with ctx.foot
 var door := []                        # [x, y, z, w, h] in the form's own frame (y over the ground)
@@ -138,7 +138,7 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	if not f.keeps.is_empty():
 		meta["keeps"] = f.keeps
 	if THING_SIZES.has(t):                           # said, not guessed: the tip of a saw or a mast is no chimney (VoxelCraft.finish_structure)
-		meta["smoke"] = [] if f.smoke.is_empty() else [int(f.smoke[0]), int(f.smoke[1]) + gy, int(f.smoke[2])]
+		meta["smoke"] = [f.smoke.x, f.smoke.y + gy, f.smoke.z] if f.smoke.x >= 0 else []
 	if not f.uses.is_empty():
 		meta["uses"] = f.uses
 	if not f.board.is_empty():
