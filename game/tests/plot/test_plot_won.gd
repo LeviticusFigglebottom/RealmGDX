@@ -11,7 +11,7 @@ const TRIES := 4
 
 func _run() -> void:
 	print("== a plot that takes the seat ==")
-	await _journey(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else WW.town_where("", "sandbox", WW.plotted_well, 26))
+	await _journey(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else WW.town_where("", "sandbox", WW.plotted_well, 146))
 	_ok("END", "the seat was taken", _way_it_went == "won", _way_it_went)
 	print("plot_won: %d/%d checks pass" % [_checks - _fails, _checks])
 	quit(1 if _fails > 0 or _checks == 0 else 0)
