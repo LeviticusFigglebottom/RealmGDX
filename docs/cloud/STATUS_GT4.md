@@ -417,3 +417,4 @@
 - 2026-12-25 02:36 UTC: **for motion, prod-motion-water ed302068: test_n_water_e2e 57 of 65: the couched lance is lost again (green on 67e29b01, which is in the branch: one of the three merges after it took it), and nobody drowns in 25 s (78.8 health left).**
 - heartbeat 2026-12-25 02:44 UTC (running: 1225_002850_motion-water_gt4 test_shoulder_closed,1225_024008_look_gt4 test_snow_rule,1225_005656_worldgen_gt4 test_settlement_planner,1225_005656_worldgen_gt4 test_settlement_tiers; 5 waiting)
 - 2026-12-25 02:48 UTC: **switch-mixed-2, GT4's eighteen: final, all green with the country on.** switch-first-a, first-b and mixed-3 of GT4 are final too. Now 1225_024615_weapons, then the seven of 1225_005656_worldgen; 1225_024008_look is final, both green.
+- heartbeat 2026-12-25 03:02 UTC (running: 1225_023944_worldgen_gt4 test_region_pages,1225_023944_worldgen_gt4 test_settlement_looks; 1 waiting)
