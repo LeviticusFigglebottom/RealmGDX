@@ -19,6 +19,8 @@ instance uniform float fade = 0.0;
 instance uniform vec4 body_marks = vec4(0.0);   // soot, frost, rot, light on bare skin (BodyMarks, VoxelRig.set_marks)
 // 0 = hale .. 1 = deathly pale: the blood gone out of the skin (VoxelRig.set_pallor; cloud WE, the sick).
 instance uniform float pallor = 0.0;
+// 0 dry .. 1 come out of the water: hair, cloth and leather darker, with a little sheen (VoxelRig.soak)
+instance uniform float wet = 0.0;
 // Wood and leather: a hint of sheen only. At 0.25 the side of a brown boot in a low sun turned as pale as a bare foot.
 // No test sees a highlight: after a change look at rig/figure/tools/heads.gd only=leather.
 uniform float leather_spec = 0.06;
@@ -117,6 +119,13 @@ void fragment() {
 			EMISSION = ALBEDO * vec3(0.115, 0.072, 0.036) * pale;
 			v_under = clamp(-(INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, 0.0, 1.0);
 		}
+	}
+	if (wet > 0.0 && glow < 0.5 && mirror <= 0.0) {
+		float skin = abs(kind - KIND_SKIN) < 0.5 ? 1.0 : 0.0;
+		ALBEDO *= mix(1.0, mix(0.62, 0.92, skin), wet);
+		EMISSION *= 1.0 - 0.6 * wet;
+		rough = mix(rough, 0.45, wet);
+		spec = mix(spec, 0.22, wet);
 	}
 	METALLIC = mirror;
 	ROUGHNESS = mirror > 0.0 ? metal_polish : rough;

@@ -637,6 +637,8 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 	var actor := EncounterActor.new()
 	actor.name = "Fighter_" + String(spec["id"])
 	actor.encounter_id = String(spec["id"])
+	if _world != null and is_instance_valid(_world):
+		actor.water_at = _world.query_water_y
 	parent.add_child(actor)
 	var foe_no := (RealmRng.hash_string("%s|%d" % [String(spec["id"]), world_seed]) & 0x7FFFFFFFFFFF)
 	var weapon_id := ItemSources.foe_weapon(arch, foe_no, world_seed) if kind == "bandit" else ""
@@ -2734,7 +2736,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		if fw.gives_up(f) and String(f["state"]) == "chase":
 			_give_up(f)
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
-	if fw != null:
+	pos = actor.afloat(pos, dt)
+	if fw != null and not actor.is_swimming:
 		pos.y = fw.feet_y(pos, pos.y)
 	f["pos"] = pos
 
@@ -2766,8 +2769,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		pos = round_it.next(pos, pos + step, 0.0)
 		if fw != null:
 			pos = fw._hold(f["pos"], pos)
-		pos.y = _ground_y(pos.x, pos.z, pos.y)
-		if fw != null:
+		pos.y = _ground_y(pos.x, pos.z, pos.y) if not actor.is_swimming else actor.global_position.y
+		if fw != null and not actor.is_swimming:
 			pos.y = fw.feet_y(pos, pos.y)
 		f["pos"] = pos
 		actor.global_position = pos

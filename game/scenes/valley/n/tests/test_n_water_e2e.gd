@@ -26,6 +26,7 @@ extends SceneTree
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
 const YARD_GATE_Z := 16.0          # the training yard's west gate (its fence is open there), seed 1
 
+var _hurt := 1.0
 var _passed := 0
 var _failed := 0
 var _root_dir := ""
@@ -354,6 +355,9 @@ func _water(lv: LivingValley) -> void:
 	await _seconds(0.5)
 	_ok("SWIM", "swimming back, the player walks out of the water", not bool(sess.swim.state_of(slot).get("in_water", true)), str(a.global_position))
 	await _drown(lv, vw, slot)
+	a = lv.player_actor
+	a.vitals.hp = a.vitals.max_hp * 0.42            # (hurt, as he is saved)
+	_hurt = a.vitals.hp / a.vitals.max_hp
 
 	# SAVE -> Continue: the boat lies where she was left, the hire is kept.
 	lv = await _save_and_continue()
@@ -363,6 +367,13 @@ func _water(lv: LivingValley) -> void:
 	vw = ValleyWater.of(lv)
 	rb = vw.rowboats()
 	var p_back: Vector3 = rb.state_of_boat(bid)["pos"] if rb.has_boat(bid) else Vector3.INF
+	var now: RigActor = lv.player_actor
+	_ok("SAVE", "a load does not heal him", absf(now.vitals.hp / now.vitals.max_hp - _hurt) < 0.08, "%.2f, saved at %.2f" % [now.vitals.hp / now.vitals.max_hp, _hurt])
+	now.vitals.hp = 0.0
+	now._fall({"attacker": null, "family": &"water", "kind": &"environment", "dtype": "crush", "zone": &"torso"}, Vector3.ZERO, 0)
+	var falls := ((lv.session.journey as Dictionary).get("defeats", []) as Array).size()
+	lv.action_quick_save(true)
+	_ok("SAVE", "a save made as he goes down has the fall in it", not now.is_down() and ((lv.session.journey as Dictionary).get("defeats", []) as Array).size() == falls + 1)
 	_ok("SAVE", "the boat lies where she was left", p_back.is_finite() and Vector2(p_back.x - p_left.x, p_back.z - p_left.z).length() < 0.1, "%s vs %s" % [str(p_back), str(p_left)])
 	_ok("SAVE", "the hire and its deposit are kept", vw.hires.has(slot) and int((vw.hires[slot] as Dictionary)["boat_id"]) == bid
 		and int((vw.hires[slot] as Dictionary)["deposit_cp"]) == int(sk["deposit_cp"]), str(vw.hires))

@@ -191,23 +191,30 @@ static func dodge_body(kind: StringName, local_dir: Vector3, u: float) -> Dictio
 		var tuck := smoothstep(0.0, 0.18, u) * (1.0 - smoothstep(0.78, 1.0, u))
 		out.root_rot = Vector3(TAU * spin * sgn, 0.0, 0.0)
 		out.root_pivot = Vector3(0.0, 8.0 * S, 0.0)
+		# Down into it and up out of it he squats over his own soles (thigh and shin 3 voxels each); between, the legs are tucked.
+		var air := smoothstep(0.10, 0.26, u) * (1.0 - smoothstep(0.72, 0.86, u))
+		var bend := rad_to_deg(acos(clampf(1.0 - 5.5 * tuck / 6.0, 0.0, 1.0)))
+		var thigh := lerpf(-bend, -110.0 * tuck, air)
+		var shin := lerpf(2.0 * bend, 130.0 * tuck, air)
+		var sole := lerpf(-bend, -20.0 * tuck, air)
 		out.pose = {hips_offset = Vector3(0.0, -5.5 * tuck, 0.0), torso = Vector3(48.0 * tuck, 0, 0), head = Vector3(30.0 * tuck, 0, 0),
-			upper_leg_r = Vector3(-110.0 * tuck, 0, -6.0 * tuck), lower_leg_r = Vector3(130.0 * tuck, 0, 0), foot_r = Vector3(-20.0 * tuck, 0, 0),
-			upper_leg_l = Vector3(-110.0 * tuck, 0, 6.0 * tuck), lower_leg_l = Vector3(130.0 * tuck, 0, 0), foot_l = Vector3(-20.0 * tuck, 0, 0)}
+			upper_leg_r = Vector3(thigh, 0, -6.0 * tuck), lower_leg_r = Vector3(shin, 0, 0), foot_r = Vector3(sole, 0, 0),
+			upper_leg_l = Vector3(thigh, 0, 6.0 * tuck), lower_leg_l = Vector3(shin, 0, 0), foot_l = Vector3(sole, 0, 0)}
 		out.arms_tuck = tuck
 		return out
 	if kind == &"roll" or kind == &"step":
 		# A sidestep (or a first-person step): low, the trunk leaning into the move, the trailing leg pushing off.
 		var big := 1.0 if kind == &"roll" else 0.6
 		var lean := Vector3(-d.z * 16.0, 0.0, d.x * 20.0) * crouch * big   # pitch toward a forward move, roll toward a side
+		var bend := rad_to_deg(acos(1.0 - 2.4 * crouch * big / 6.0))      # (he squats over his soles)
 		var push_r := clampf(d.x, 0.0, 1.0)                                # moving left: the right leg pushes
 		var push_l := clampf(-d.x, 0.0, 1.0)
 		out.pose = {hips_offset = Vector3(d.x * 1.4 * crouch * big, -2.4 * crouch * big, d.z * 1.0 * crouch * big),
 			hips = Vector3(lean.x * 0.4, 0.0, lean.z * 0.6), torso = Vector3(lean.x * 0.6 + 8.0 * crouch * big, 0.0, lean.z * 0.4),
 			head = Vector3(-lean.x * 0.5, 0.0, -lean.z * 0.7),
-			upper_leg_r = Vector3(-28.0 * crouch * big, 0.0, (-6.0 - 18.0 * push_r) * crouch * big), lower_leg_r = Vector3(48.0 * crouch * big, 0, 0),
-			foot_r = Vector3(-20.0 * crouch * big, 0, 0),
-			upper_leg_l = Vector3(-28.0 * crouch * big, 0.0, (6.0 + 18.0 * push_l) * crouch * big), lower_leg_l = Vector3(48.0 * crouch * big, 0, 0),
-			foot_l = Vector3(-20.0 * crouch * big, 0, 0)}
+			upper_leg_r = Vector3(-bend, 0.0, (-6.0 - 18.0 * push_r) * crouch * big), lower_leg_r = Vector3(2.0 * bend, 0, 0),
+			foot_r = Vector3(-bend, 0, 0),
+			upper_leg_l = Vector3(-bend, 0.0, (6.0 + 18.0 * push_l) * crouch * big), lower_leg_l = Vector3(2.0 * bend, 0, 0),
+			foot_l = Vector3(-bend, 0, 0)}
 		return out
 	return out

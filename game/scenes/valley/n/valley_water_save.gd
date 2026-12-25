@@ -3,7 +3,7 @@ extends RefCounted
 ## Lane N water: what the boats and the horse's gear keep with the journey that the sims do not (docs/SAVES.md row
 ## `n_water`). A GameSession subsystem adapter in the TRVL chunk, mixed scope like `valley_mounts`. Per player slot:
 ## `hire` (the skiff hired from the boatwright: its boat id and the deposit he holds, {} for none) and `gear` (the
-## horse gear bought and the set fitted). The boats themselves (where they lie, afloat or moored, who is aboard)
+## horse gear bought and the set fitted) and `body` (his health and his wind, thousandths of the most; {} is whole). The boats themselves (where they lie, afloat or moored, who is aboard)
 ## save with the livelihoods state (RowboatSim, valley_state). Whole numbers only, so Continue gives back the same
 ## bytes. The live capture is ValleyWater.capture_slot / ValleySaddle.capture_slot; a load stages what it read until
 ## the valley's world is ready (ValleyWater.build, ValleySaddle.build).
@@ -15,6 +15,7 @@ const META := &"n_water_save"
 class Adapter extends RefCounted:
 	var capture_boats: Callable = Callable()
 	var capture_gear: Callable = Callable()
+	var capture_body: Callable = Callable()
 	var _slots: Dictionary = {}          # slot -> last captured or loaded record
 	var restored: Dictionary = {}        # slot -> record read by the last load, until the valley applies it
 	var load_seq := 0
@@ -39,10 +40,11 @@ class Adapter extends RefCounted:
 
 	func to_dict(slot: int) -> Dictionary:
 		var rec: Dictionary = (_slots.get(slot, {}) as Dictionary).duplicate(true)
-		if capture_boats.is_valid() or capture_gear.is_valid():
+		if capture_boats.is_valid() or capture_gear.is_valid() or capture_body.is_valid():
 			rec = ValleyWaterSave.make_slot(
 				capture_boats.call(slot) if capture_boats.is_valid() else rec.get("hire", {}),
-				capture_gear.call(slot) if capture_gear.is_valid() else rec.get("gear", {}))
+				capture_gear.call(slot) if capture_gear.is_valid() else rec.get("gear", {}),
+				capture_body.call(slot) if capture_body.is_valid() else rec.get("body", {}))
 			_slots[slot] = rec.duplicate(true)
 		return rec
 
@@ -60,7 +62,7 @@ class Adapter extends RefCounted:
 		return {"ok": true, "error": ""}
 
 	## What the last load read for `slot` ({} when it had nothing). Kept until both readers took it: `part` is
-	## "hire" or "gear".
+	## "hire", "gear" or "body" (the body first: the record goes with the other two).
 	func take_restored(slot: int, part: String) -> Variant:
 		var d: Dictionary = restored.get(slot, {})
 		if d.is_empty():
@@ -72,10 +74,11 @@ class Adapter extends RefCounted:
 		return v
 
 
-static func make_slot(hire: Variant, gear: Variant) -> Dictionary:
+static func make_slot(hire: Variant, gear: Variant, body: Variant = {}) -> Dictionary:
 	return {"schema_version": SCHEMA_VERSION,
 		"hire": (hire as Dictionary).duplicate(true) if hire is Dictionary else {},
-		"gear": (gear as Dictionary).duplicate(true) if gear is Dictionary else {}}
+		"gear": (gear as Dictionary).duplicate(true) if gear is Dictionary else {},
+		"body": (body as Dictionary).duplicate(true) if body is Dictionary else {}}
 
 
 static func _whole(v: Variant) -> bool:
@@ -104,6 +107,12 @@ static func validate(d: Dictionary) -> String:
 			return "gear.owned holds a non-string"
 	if not ((g as Dictionary).get("fitted", {}) is Dictionary):
 		return "gear.fitted must be a Dictionary"
+	var b: Variant = d.get("body", {})
+	if not (b is Dictionary):
+		return "body must be a Dictionary"
+	for k: String in (b as Dictionary):
+		if not (k in ["hp_pm", "wind_pm"]) or not _whole((b as Dictionary)[k]) or int((b as Dictionary)[k]) < 0 or int((b as Dictionary)[k]) > 1000:
+			return "body.%s must be a whole number of thousandths" % k
 	return ""
 
 

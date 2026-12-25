@@ -59,6 +59,7 @@
     "rescue_wade": "Osric Wade saw you go under and had you out with a boathook. He sat by you until you could breathe, and he asks {paid} for the wet night.",
     "rescue_far": "Somebody on the bank saw you go under. You wake in the town, wrapped in a borrowed blanket, {paid} the poorer.",
     "rescue_poor": "Somebody saw you go under and pulled you out. You had nothing to give for it, and nobody asked.",
+    "armour": "Your armour drags you down. Walk for the bank and haul yourself up!",
     "tired": "Your arms are heavy. Make for the bank.",
     "sunk": "Your boat has swamped. Swim for it!"
   },

@@ -13,7 +13,7 @@ extends Node3D
 ##     The valley's rules on top: a swimmer spends stamina (stroking more than treading) and is told to make for the
 ##     bank when it runs out; at no breath the swimmer chokes, and who is not up in time is defeated by the water
 ##     (`_choke`, `rescue`): pulled out, some hours and some coin the poorer.
-##     He is warned before that.
+##     He is warned before that, and told when his armour drags him down.
 ## One node under LivingValley (`of()`), built from ValleyEconomyBinding.after_world_ready, keyed by player slot; the
 ## local slot's interact arrives here before the scene's own (a later child gets _unhandled_input first).
 
@@ -150,6 +150,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	var ad := ValleyWaterSave.adapter_of(sess) if sess != null else null
 	if ad != null:
 		ad.capture_boats = Callable(self, &"capture_slot")
+		ad.capture_body = Callable(self, &"capture_body")
 	if not p_world.ground_is_another.is_connected(_on_ground):
 		p_world.ground_is_another.connect(_on_ground)
 	if p_world != world or _stale:
@@ -162,6 +163,8 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 			_build_post_visual()
 	if ad != null and ad.load_seq != _seen_load:
 		_seen_load = ad.load_seq
+		var body: Variant = ad.take_restored(_slot(), "body")
+		restore_body(_slot(), body as Dictionary if body is Dictionary else {})
 		var r: Variant = ad.take_restored(_slot(), "hire")
 		apply_restored(_slot(), r as Dictionary if r is Dictionary else {})
 	_sync_boats()
@@ -185,6 +188,7 @@ func _exit_tree() -> void:
 	var ad := ValleyWaterSave.adapter_of(sess) if sess != null else null
 	if ad != null:
 		ad.capture_boats = Callable()
+		ad.capture_body = Callable()
 	for slot: Variant in aboard.keys():
 		_release_rider(int(slot), false)      # the valley is going: nothing to take up again
 	aboard.clear()
@@ -718,6 +722,10 @@ func _tick_swim(slot: int, dt: float) -> void:
 		_warn(slot, "breath", prompt("breath"))
 	elif breath > rf("swim", "warn_breath", 35.0):
 		_warned.erase("%d:breath" % slot)
+	if under and float(sst.get("armour_mass_kg", 0.0)) > SwimController.HEAVY_ARMOUR_KG:
+		_warn(slot, "armour", prompt("armour"))
+	elif not under:
+		_warned.erase("%d:armour" % slot)
 	if breath <= 0.0 and under and a.vitals != null and not a.is_down():
 		_choke(slot, a, float(sst.get("water_y", a.global_position.y)), dt)
 	elif not under and _gasp_lock.has(slot):
@@ -900,6 +908,23 @@ func capture_slot(slot: int) -> Dictionary:
 		return {}
 	var h: Dictionary = hires[slot]
 	return {"boat_id": int(h["boat_id"]), "deposit_cp": int(h.get("deposit_cp", 0))}
+
+
+## How he is, for the save: a load must not heal him (nor give him back the breath he drowns for: that is in the swim state).
+func capture_body(slot: int) -> Dictionary:
+	var a := _actor(slot)
+	if a == null or a.vitals == null or a.is_down():
+		return {}
+	return {"hp_pm": clampi(roundi(a.vitals.hp / maxf(a.vitals.max_hp, 1.0) * 1000.0), 1, 1000),
+		"wind_pm": clampi(roundi(a.vitals.stamina / maxf(a.vitals.max_stamina, 1.0) * 1000.0), 0, 1000)}
+
+
+func restore_body(slot: int, d: Dictionary) -> void:
+	var a := _actor(slot)
+	if a == null or a.vitals == null or d.is_empty():
+		return
+	a.vitals.hp = a.vitals.max_hp * float(d.get("hp_pm", 1000)) / 1000.0
+	a.vitals.stamina = a.vitals.max_stamina * float(d.get("wind_pm", 1000)) / 1000.0
 
 
 ## Puts back what a load read for `slot`: the hire; and whoever was aboard is seated again (_sync_boats).
