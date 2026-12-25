@@ -55,6 +55,7 @@ var flora_k := 1.0                            # content.flora_density
 var weather_fn := Callable()                 # () -> {state: String}: the small fliers keep under leaves in rain (AiDirector)
 var calm := 1.0
 var _year := Vector2(-1.0, -1.0)
+var _plant_year := Vector2(-1.0, -1.0)
 var _dark := false
 var stats := {"cells": 0, "plants": 0, "kinds": 0, "cell_us": 0, "tris": 0}
 
@@ -248,6 +249,11 @@ func _process(dt: float) -> void:
 		var wx: Dictionary = weather_fn.call()
 		var want := float(CALM.get(String(wx.get("state", "clear")), 1.0))
 		var yr := year_of(int(wx.get("season", 1)), float(wx.get("season_t", 0.5)))
+		if not yr.is_equal_approx(_plant_year):      # no flower stands in winter, near or far
+			_plant_year = yr
+			_mat.set_shader_parameter(&"year", yr)
+			if bloom != null:
+				bloom.flowering = 1.0 - smoothstep(0.64, 0.98, yr.x)
 		if not yr.is_equal_approx(_year) and overworld != null and VoxelOverworld.Bank.Fine.on():
 			_year = yr
 			overworld.tree_material().set_shader_parameter(&"year", yr)
