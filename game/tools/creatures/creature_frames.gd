@@ -115,7 +115,7 @@ func _run() -> void:
 	cam.far = 600.0
 	lv.add_child(cam)
 	cam.make_current()
-	for part: String in ["turn", "gaits", "feet", "ride", "herd", "wolf", "yard", "pens", "road", "pack", "barrow", "draws", "lie", "root", "dead", "canopy", "swing"]:
+	for part: String in ["turn", "gaits", "feet", "ride", "herd", "wolf", "yard", "pens", "road", "pack", "barrow", "draws", "lie", "root", "dead", "canopy", "swing", "change"]:
 		if _wants(part) and has_method("_" + part):
 			print("-- %s" % part)
 			await call(StringName("_" + part))

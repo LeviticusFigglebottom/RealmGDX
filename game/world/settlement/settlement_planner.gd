@@ -177,13 +177,14 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 	var want := {}
 	for i: Variant in ids:
 		want[int(i)] = true
-	for st: Variant in chronicle.call(&"get_settlements"):
+	var world: Array = chronicle.call(&"get_settlements")
+	for st: Variant in world:
 		if not (st is Dictionary) or not want.has(int((st as Dictionary).get("id", 0))):
 			continue
 		var d: Dictionary = st
 		var fr: Variant = d.get("founding_reason", "")
 		var f := {"prosperity": float(d.get("prosperity", 0.5)), "unrest": float(d.get("unrest", 0.0)),
-			"founding_reason": str(fr) if fr != null else ""}
+			"founding_reason": str(fr) if fr != null else "", "border": _at_border(d, world)}
 		# Worldgen v2: the settlement's own plan (kind, tier, structures, walls, districts, history), "null" on classic.
 		if chronicle.has_method(&"get_site_plan_json"):
 			var pj: Variant = JSON.parse_string(str(chronicle.call(&"get_site_plan_json", int(d["id"]))))
@@ -194,6 +195,21 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 			f["culture"] = folk
 		out[int(d["id"])] = f
 	return out
+
+
+## Cloud W: does the nearest other settlement of the world answer to another realm?
+static func _at_border(d: Dictionary, world: Array) -> bool:
+	var best := 0
+	var other: Dictionary = {}
+	for o: Variant in world:
+		if o is Dictionary and int(o.get("id", 0)) != int(d["id"]):
+			var dx := int(o.get("x", 0)) - int(d.get("x", 0))
+			var dz := int(o.get("z", 0)) - int(d.get("z", 0))
+			var q := dx * dx + dz * dz
+			if other.is_empty() or q < best:
+				best = q
+				other = o
+	return int(d.get("owner", 0)) != 0 and int(other.get("owner", 0)) != 0 and int(d["owner"]) != int(other["owner"])
 
 
 static var _cultures := {}                      # chronicle, settlement and its name -> its people's number
@@ -597,6 +613,7 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		out[bi]["trade_rec"] = trades[bt]
 		taken_t[bt] = true
 		left.erase(bi)
+	_niches(design, out, trades)
 	# Centre and pattern, hamlet by hamlet: centres differ, (pattern, centre) differs from the hub's and each other's.
 	var used_c := {}
 	var used_p := {}
@@ -677,6 +694,22 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 					break
 		of_kin[0] = int(of_kin[0]) + 1
 	return out
+
+
+## Cloud W (docs/cloud/w/NICHES.md): what each place lives by. In a country of number TownNiches.FROM or later the niche comes first and
+## gives the trade and the goods; in an older one it is read out of the trade the place was built for, and nothing else changes.
+static func _niches(design: RegionDesign, out: Array, trades: Array) -> void:
+	var bound := design.country_rev < TownNiches.FROM
+	var got := TownNiches.plan(TownNiches.places_of(design, out, bound), design.seed_val)
+	for i in out.size():
+		var n: Dictionary = got[i]
+		(out[i] as Dictionary).merge(TownNiches.told(n, out), true)
+		if bound or n.is_empty():
+			continue
+		for t: Dictionary in trades:
+			if String(t["id"]) == String(n["trade"]):
+				out[i]["trade"] = String(t["id"])
+				out[i]["trade_rec"] = t.merged({"goods": n["goods"]}, true)
 
 
 ## The inn a settlement builds (rules.inns, SETTLEMENTS.md 18): one its wealth allows, not yet taken in this valley
@@ -1131,6 +1164,9 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		"pattern": String(pf["pattern"]), "landmark": String(pf.get("landmark", "")), "inn": String(inn_v.get("id", "")), "fit": pf["fit"], "buildings": buildings, "centre_pieces": pieces,
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
+	for k8: String in TownNiches.KEYS:
+		if pf.has(k8):
+			rec[k8] = pf[k8]
 	if bool(o["town"]):
 		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground"]:
 			rec[k9] = o[k9]

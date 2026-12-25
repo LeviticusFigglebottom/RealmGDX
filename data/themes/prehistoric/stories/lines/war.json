@@ -51,20 +51,20 @@
       "along": {"text": "Sleep at the band's fire.", "note": "There are eleven of you round a fire for eight. Somebody talks all night, about marrow."}
     },
     "march": {
-      "title": "The East Trail",
-      "body": "Three days of trail dust. {sergeant} works the band like a dog works reindeer. At a gatherers' camp by the east trail the word comes down from the war leader: strip it. The nut store, the goat, the hut poles for firewood. A woman stands by her fire holding a digging stick she has never once swung at a person. {sergeant} looks at you. \"Orders. Unless you'd like to tell the war leader the band eats moss.\"",
-      "journal": "The band walks east along the trail. There is an order to strip a gatherers' camp.",
+      "title": "The Camp by the Trail",
+      "body": "Three days of trail dust. {sergeant} works the band like a dog works reindeer. At a gatherers' camp by {village} the word comes down from the war leader: strip it. The nut store, the goat, the hut poles for firewood. A woman stands by her fire holding a digging stick she has never once swung at a person. {sergeant} looks at you. \"Orders. Unless you'd like to tell the war leader the band eats moss.\"",
+      "journal": "The band has come as far as {village}. There is an order to strip a gatherers' camp there.",
       "choices": {
         "strip": {"text": "Take everything. The war leader said.",
                   "hint": "The band eats tonight. The camp does not eat this winter, and the trail remembers.",
                   "result": "You take the hut poles last. The woman watches the whole time. She never once puts the digging stick down.",
-                  "effects": {"1": {"text": "A gatherers' camp on the east trail was stripped to the bare ground by {realm}'s war band. They took the hut poles."}}},
+                  "effects": {"1": {"text": "A gatherers' camp by {village} was stripped to the bare ground by {realm}'s war band. They took the hut poles."}, "2": {"text": "You were with the war band. She has hung a hide where the wall was. When it's windy she stands and holds it."}}},
         "half": {"text": "Take half. Leave the seed nuts.",
                  "hint": "A thinner supper for the band. {sergeant} sees, and says nothing yet.",
-                 "result": "\"Half,\" {sergeant} repeats. \"Half's a number the war leader can't count. Lucky you.\""},
+                 "result": "\"Half,\" {sergeant} repeats. \"Half's a number the war leader can't count. Lucky you.\"", "effects": {"0": {"text": "Half, you left her. She's told everybody. She can't make up her mind whether she's telling it for you or against you."}}},
         "pay": {"text": "Pay her for it out of your own pouch.",
-                "hint": "Your own shells feed the band. The camp will speak kindly of you, and nobody else will know.",
-                "result": "She takes the shells like they might bite. Then she gives you the goat's cheese too, which you did not pay for."},
+                "hint": "Your own shells feed the band. The camp will speak kindly of you, and the war leader needn't know.",
+                "result": "She takes the shells like they might bite. Then she gives you the goat's cheese too, which you did not pay for.", "effects": {"0": {"text": "You're the spear who paid! We don't believe it either. She keeps the shells by the fire, so that people can come and look."}}},
         "run": {"text": "Walk into the trees tonight.",
                 "hint": "Running. The old spear will come looking, and the old spear finds people.",
                 "result": "Nobody stops you. That is worse, somehow."}

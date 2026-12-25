@@ -5,7 +5,63 @@ between them that feeds a man and his horse, but is not better than a good erran
 round on them. Played by `game/tests/w_travel/test_w_trading_days_live.gd`: New Journey as it stands, 225 copper in the purse. Headless; nothing here was
 seen on a card.
 
-## What it brings
+## Newer: with the long carts and the new horse (25 December, 17:50 UTC)
+| Country | After ten days | Clear a day, after bed and board | This morning | Without either change, first measure |
+| --- | --- | --- | --- | --- |
+| seed 1 | 815 | **+59** | +41 | +21 |
+| seed 2 | 668 | **+44** | +21 | +3 |
+| seed 3 | 671 | **+45** | +2 | -20 |
+
+A trader who knows every price gets +42 on seed 3: knowing all is worth no more than asking. A good errand brings 75 still. Seed 3, the thin one, lives by its cart day (day 2: +280, `ROAD_DAYS.md`), and by the third trip a
+day that the road post allows since it reckons with the horse he has (6.4 m/s, `reach/travel.md`). The ten days of each, as played on `claude/cloud-w-join10`:
+
+**Seed 1**
+
+| Day | Evening in | What he did | Bed and board | Purse | The day | To sell |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Ithenholt | Belorgard to Ithenholt, 8.1 to 10.6 h: 5 timber for 37, sold for 49; Ithenholt to Belorgard, 10.7 to 13.2 h: 12 meat & fish for 129, sold for 350; Belorgard to Ithenholt, 13.4 to 15.9 h: 1 timber for 8, sold for 9 | 19 | 440 | +215 | 0 |
+| 2 | Ithenholt | Ithenholt to Belorgard, 8.0 to 10.5 h: 7 meat & fish for 81, sold for 156; Belorgard to Fenothas, 10.6 to 12.1 h: 2 iron for 41, sold for 52; Fenothas to Ithenholt, 12.4 to 15.4 h: 2 tools & weapons for 58, 5 timber for 30, sold for 118 | 19 | 537 | +97 | 0 |
+| 3 | Fenothas | Ithenholt to Draunbrook, 8.0 to 12.0 h: 11 meat & fish for 154, sold for 219; Draunbrook to Fenothas, 12.1 to 16.1 h: 9 grain for 60, sold for 43 | 19 | 566 | +29 | 0 |
+| 4 | Fenothas | Fenothas to Ithenholt, 8.0 to 10.5 h: 5 timber for 31, 1 grain for 8, sold for 53; Ithenholt to Belorgard, 10.6 to 13.1 h: 5 meat & fish for 89, sold for 119; Belorgard to Fenothas, 13.1 to 14.6 h: 2 iron for 41, sold for 49 | 19 | 599 | +33 | 0 |
+| 5 | Belorgard | Fenothas to Belorgard, 8.0 to 9.5 h: empty; met caravan_merchant; Belorgard to Fenothas, 9.6 to 11.1 h: empty; Fenothas to Belorgard, 11.1 to 12.6 h: empty | 16 | 613 | +14 | 0 |
+| 6 | Fenothas | Belorgard to Ithenholt, 8.1 to 10.6 h: 3 timber for 21, sold for 26; Ithenholt to Belorgard, 10.6 to 13.2 h: 6 meat & fish for 98, sold for 141; Belorgard to Fenothas, 13.2 to 14.8 h: 1 tools & weapons for 42, 2 iron for 41, sold for 98 | 19 | 657 | +44 | 0 |
+| 7 | Draunbrook | Fenothas to Ithenholt, 8.0 to 10.5 h: 14 timber for 93, sold for 154; Ithenholt to Fenothas, 10.6 to 13.2 h: 5 stone for 48, 4 cloth for 58, 4 meat & fish for 66, sold for 219; Fenothas to Draunbrook, 13.2 to 16.7 h: 1 timber for 7, sold for 9 | 19 | 748 | +91 | 0 |
+| 8 | Fenothas | Draunbrook to Ithenholt, 8.0 to 12.0 h: 9 grain for 60, sold for 82; Ithenholt to Belorgard, 12.1 to 15.1 h: 5 meat & fish for 83, sold for 119; Belorgard to Fenothas, 15.2 to 16.7 h: 1 iron for 22, sold for 25 | 19 | 790 | +42 | 0 |
+| 9 | Belorgard | Fenothas to Belorgard, 8.0 to 9.5 h: empty; Belorgard to Draunbrook, 9.6 to 11.6 h: 3 timber for 21, sold for 27; Draunbrook to Belorgard, 11.6 to 13.6 h: empty | 16 | 780 | -10 | 0 |
+| 10 | Fenothas | Belorgard to Ithenholt, 8.0 to 10.6 h: 1 timber for 7, sold for 8; Ithenholt to Belorgard, 10.6 to 13.1 h: 6 meat & fish for 97, sold for 141; Belorgard to Fenothas, 13.2 to 14.8 h: 2 iron for 41, 1 tools & weapons for 42, sold for 92 | 19 | 815 | +35 | 0 |
+
+**Seed 2**
+
+| Day | Evening in | What he did | Bed and board | Purse | The day | To sell |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Yrorwick | Belorgard to Keluthas, 8.1 to 10.2 h: empty; Keluthas to Belorgard, 10.2 to 12.2 h: 4 iron for 142, sold for 236; Belorgard to Yrorwick, 12.3 to 14.3 h: empty | 29 | 290 | +65 | 0 |
+| 2 | Draarwyn | Yrorwick to Belorgard, 8.0 to 10.1 h: 10 meat & fish for 89, 1 tools & weapons for 92, sold for 271; Belorgard to Keluthas, 10.2 to 12.2 h: 3 meat & fish for 54, sold for 69; Keluthas to Draarwyn, 12.3 to 13.8 h: 13 timber for 90, sold for 158 | 29 | 434 | +144 | 0 |
+| 3 | Belorgard | Draarwyn to Belorgard, 8.0 to 11.1 h: 7 iron for 157, sold for 264; Belorgard to Yrorwick, 11.2 to 14.2 h: 2 iron for 54, 5 timber for 41, sold for 128; met broken_wagon; Yrorwick to Belorgard, 14.3 to 16.4 h: 8 meat & fish for 81, 1 tools & weapons for 98, sold for 232 | 21 | 616 | +182 | 0 |
+| 4 | Yrorwick | Belorgard to Yrorwick, 8.1 to 10.6 h: 1 timber for 9, sold for 10; Yrorwick to Belorgard, 10.7 to 12.7 h: 5 meat & fish for 53, sold for 71; Belorgard to Yrorwick, 12.8 to 15.3 h: empty | 29 | 606 | -10 | 0 |
+| 5 | Belorgard | Yrorwick to Belorgard, 8.1 to 10.1 h: 5 meat & fish for 54, 1 iron for 57, 1 tools & weapons for 99, sold for 229; Belorgard to Yrorwick, 10.2 to 12.7 h: 1 timber for 9, sold for 10; Yrorwick to Belorgard, 12.8 to 14.8 h: 2 meat & fish for 23, sold for 26 | 21 | 608 | +2 | 0 |
+| 6 | Keluthas | Belorgard to Yrorwick, 8.1 to 10.1 h: 1 timber for 8, sold for 10; Yrorwick to Belorgard, 10.2 to 12.2 h: 3 meat & fish for 33, 1 iron for 56, 1 tools & weapons for 98, sold for 197; Belorgard to Keluthas, 12.3 to 14.4 h: 2 meat & fish for 36, sold for 23; met road_bandits | 29 | 520 | -88 | 1 |
+| 7 | Belorgard | Keluthas to Belorgard, 8.0 to 10.1 h: 4 iron for 142, sold for 198; Belorgard to Yrorwick, 10.2 to 12.7 h: 9 timber for 82, sold for 115; Yrorwick to Belorgard, 12.8 to 14.8 h: 5 iron for 87, 4 meat & fish for 45, sold for 135 | 21 | 591 | +71 | 1 |
+| 8 | Keluthas | Belorgard to Yrorwick, 8.0 to 10.1 h: empty; Yrorwick to Belorgard, 10.1 to 12.1 h: 4 iron for 91, 3 meat & fish for 33, 1 tools & weapons for 98, sold for 229; Belorgard to Keluthas, 12.2 to 14.3 h: 2 meat & fish for 36, sold for 45; met patrol_watch | 29 | 578 | -13 | 1 |
+| 9 | Keluthas | Keluthas to Draarwyn, 8.0 to 9.6 h: 14 timber for 107, 2 iron for 75, sold for 242; Draarwyn to Belorgard, 9.6 to 12.7 h: empty; met pilgrim_news; Belorgard to Keluthas, 12.7 to 15.3 h: empty | 29 | 604 | +26 | 1 |
+| 10 | Belorgard | Keluthas to Belorgard, 8.0 to 10.1 h: 1 iron for 37, sold for 54; Belorgard to Yrorwick, 10.2 to 12.7 h: 1 timber for 8, sold for 9; Yrorwick to Belorgard, 12.8 to 15.3 h: 2 iron for 43, 6 meat & fish for 68, 1 tools & weapons for 98, sold for 276 | 21 | 668 | +64 | 1 |
+
+**Seed 3**
+
+| Day | Evening in | What he did | Bed and board | Purse | The day | To sell |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Evilfell | Belorgard to Draagard, 8.1 to 10.6 h: 5 timber for 39, sold for 0; Draagard to Evilfell, 10.7 to 17.3 h: 7 iron for 98, sold for 163 | 22 | 229 | +4 | 0 |
+| 2 | Rosenfell | Evilfell to Rosenfell, 8.1 to 11.1 h: 16 timber for 91, 2 iron for 56, sold for 244; Rosenfell to Belorgard, 11.2 to 13.2 h: 10 meat & fish for 101, sold for 306; Belorgard to Rosenfell, 13.2 to 15.2 h: empty | 22 | 509 | +280 | 0 |
+| 3 | Belorgard | Rosenfell to Evilfell, 8.0 to 10.6 h: 14 grain for 85, sold for 135; Evilfell to Rosenfell, 10.7 to 13.2 h: 1 timber for 6, sold for 7; Rosenfell to Belorgard, 13.2 to 15.3 h: 3 grain for 21, sold for 31 | 16 | 554 | +45 | 0 |
+| 4 | Rosenfell | Belorgard to Draagard, 8.0 to 10.6 h: 4 timber for 32, sold for 39; Draagard to Rosenfell, 10.6 to 16.1 h: 7 iron for 96, sold for 137 | 22 | 580 | +26 | 0 |
+| 5 | Belorgard | Rosenfell to Belorgard, 8.0 to 10.0 h: 5 grain for 30, sold for 42; Belorgard to Draagard, 10.2 to 12.7 h: 1 timber for 8, sold for 9; Draagard to Belorgard, 12.7 to 15.8 h: 1 iron for 16, sold for 19 | 16 | 580 | +0 | 0 |
+| 6 | Belorgard | Belorgard to Rosenfell, 8.0 to 11.1 h: 1 timber for 8, sold for 9; met broken_wagon; Rosenfell to Evilfell, 11.1 to 13.7 h: 5 grain for 31, sold for 43; Evilfell to Belorgard, 13.8 to 16.3 h: empty | 16 | 587 | +7 | 0 |
+| 7 | Evilfell | Belorgard to Draagard, 8.1 to 10.6 h: 3 timber for 24, sold for 28; Draagard to Evilfell, 10.6 to 17.2 h: 7 iron for 118, sold for 177 | 22 | 628 | +41 | 0 |
+| 8 | Belorgard | Evilfell to Rosenfell, 8.0 to 10.6 h: 12 timber for 71, sold for 102; Rosenfell to Evilfell, 10.7 to 13.8 h: 5 grain for 30, sold for 41; Evilfell to Belorgard, 13.8 to 16.3 h: empty | 16 | 654 | +26 | 0 |
+| 9 | Belorgard | Belorgard to Rosenfell, 8.0 to 10.1 h: empty; Rosenfell to Evilfell, 10.1 to 13.2 h: 4 grain for 24, sold for 30; Evilfell to Belorgard, 13.2 to 15.8 h: empty | 16 | 644 | -10 | 0 |
+| 10 | Rosenfell | Belorgard to Draagard, 8.1 to 10.6 h: 4 timber for 32, sold for 37; Draagard to Rosenfell, 10.6 to 16.1 h: 7 iron for 115, sold for 159; met pilgrim_news | 22 | 671 | +27 | 0 |
+
+## The first measure
+### What it brought
 | Country | Began | After ten days | Clear a day, after bed and board | Before the change | A trader who knows every price |
 | --- | --- | --- | --- | --- | --- |
 | seed 1 | 225 | 637 | **+41** | +21 | +40 |

@@ -17,6 +17,7 @@ var _p := 0
 var _f := 0
 var _planted := 0
 var _stuck := 0
+var _walled := 0                     # levels where one came round a wall
 var lv: LivingValley
 var a: RigActor
 
@@ -81,6 +82,7 @@ func _run() -> void:
 	Input.action_release(HOLD)
 	# (over the levels together: whether one wall can be slid round is that wall's luck, and a level may offer one case)
 	_ok("FC4", _stuck >= 3, "planted, without the paths %d of %d stood behind their wall" % [_stuck, _planted])
+	_ok("FC3", want.size() < 2 or _walled >= 2, "on %d of %d levels somebody came round a wall" % [_walled, want.size()])
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
 	lv.free()
@@ -164,6 +166,7 @@ func _behind_walls(slot: int, b: DungeonBestiary, foes: Array) -> void:
 	var worst := 0.0
 	var stuck := 0
 	var planted := 0
+	var tried := 0
 	for r: Dictionary in foes:
 		_reset(r, Vector3(r.home), true)
 	for r: Dictionary in foes:
@@ -189,6 +192,7 @@ func _behind_walls(slot: int, b: DungeonBestiary, foes: Array) -> void:
 				way_m = m
 		if spot == Vector3.INF:
 			continue
+		tried += 1
 		var hears := way_m <= DungeonBestiary.WAKE_M * DungeonBestiary.WAY_ROUND * 0.9
 		for plant in ([false, true] if hears and planted < 4 else [false]):
 			b.paths = null if plant else keep
@@ -216,7 +220,8 @@ func _behind_walls(slot: int, b: DungeonBestiary, foes: Array) -> void:
 				late.append("%s (%s) %.1f m by a way of %.1f m, %.1f m off after %.1f s, awake %s" % [r.id, r.species, home.distance_to(spot) / 16.0, way_m, b.cell_to_world(Vector3(r.cell)).distance_to(a.global_position), took, r.awake])
 			_reset(r, home, true)
 	b.paths = keep
-	_ok("FC3", late.is_empty() and came > 0, "slot %d: behind a wall %d came round and struck (the slowest after %.1f s), %d too far round to know of him %s" % [slot, came, worst, deaf, "; ".join(late.slice(0, 5))])
+	_walled += int(came > 0)
+	_ok("FC3", late.is_empty() and (came > 0 or tried == 0), ("" if tried > 0 else "(no foe of this level has a wall within 6 m that a way leads round) ") + "slot %d: behind a wall %d came round and struck (the slowest after %.1f s), %d too far round to know of him %s" % [slot, came, worst, deaf, "; ".join(late.slice(0, 5))])
 	_planted += planted
 	_stuck += stuck
 	print("    slot %d: planted, without the paths %d of %d stood behind the wall" % [slot, stuck, planted])

@@ -35,7 +35,7 @@ func _sits(ev: TownEvening, name: String) -> String:
 		if (TownTables.who_sits(c.tl(), c.v)["sitters"] as Array).any(func(x: Dictionary) -> bool: return x["key"] == "me"):
 			break
 	var who := TownTables.who_sits(c.tl(), c.v)
-	var things := TableSets.plan(who["sitters"], TownTables.top_of(c.v, fl), who["hour"], who["people"], who["wealth"], int(who["seed"]), who["seats"], int(who["day"]))
+	var things := TableSets.plan(who["sitters"], TownTables.top_of(c.v, fl), who["hour"], who["people"], who["wealth"], int(who["seed"]), int(who["day"]), who["tables"])
 	var out := ""
 	if not (who["sitters"] as Array).any(func(x: Dictionary) -> bool: return x["key"] == "me"):
 		out = name + ": he is not among them"
@@ -92,9 +92,13 @@ func _run() -> void:
 			continue
 		met += 1
 		var fl: float = sit[0]["pos"].y
+		for a: Dictionary in ev.seated.values():
+			for t: Dictionary in ev.room.get("tables", []):
+				if not bool(a["sit"]) and Vector2(a["pos"].x, a["pos"].z).distance_to(Vector2(t["pos"].x, t["pos"].z)) < 0.5:
+					bad.append("%s: %s stands in a table" % [inn[0], a["name"]])
 		var feel := TownTables.top_of(c.v, fl)
 		var t0 := Time.get_ticks_usec()
-		var things := TableSets.plan(sit, feel, who["hour"], who["people"], who["wealth"], int(who["seed"]), who["seats"], int(who["day"]))
+		var things := TableSets.plan(sit, feel, who["hour"], who["people"], who["wealth"], int(who["seed"]), int(who["day"]), who["tables"])
 		var ms := (Time.get_ticks_usec() - t0) / 1000.0
 		var at_table := sit.filter(func(s: Dictionary) -> bool:
 			var y := float(feel.call(Vector2(s["pos"].x, s["pos"].z) + Vector2(sin(float(s["yaw"])), cos(float(s["yaw"]))) * TableSets.rule("reach_m")))

@@ -86,6 +86,9 @@
  "words": {
   "prompt_open": "[@interact] {verb} {name}",
   "prompt_closed": "[@interact] {name} (shut: opens at {open})",
+  "prompt_closed_why": "[@interact] {name} (shut: {why})",
+  "why_rest": "it is the day of rest",
+  "why_curfew": "the curfew is on",
   "title": "{name}",
   "subtitle": "{noun} · {keeper} · {state}",
   "state_open": "open",
@@ -131,6 +134,8 @@
   "till_short": "{keeper} cannot pay for that today.",
   "nothing_to_sell": "You carry nothing {keeper} buys.",
   "closed_body": "The door is barred. {name} opens at {open}.",
+  "closed_rest": "The door is barred: it is the day of rest, and {keeper} keeps it. {name} opens again tomorrow at {open}.",
+  "closed_curfew": "The door is barred: the curfew is on, and nobody is served while it stands.",
   "banned_body": "{keeper} will not serve you after what you did.",
   "act_done": "{text}",
   "caught": "{keeper} catches you at it!",

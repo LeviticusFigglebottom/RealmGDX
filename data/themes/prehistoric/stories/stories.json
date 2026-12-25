@@ -97,6 +97,9 @@
     "yard": {
       "name": "the spear ground"
     },
+    "out_village": {
+      "name": "by {village}"
+    },
     "highroad": {
       "name": "the east trail"
     },
@@ -265,6 +268,7 @@
       "Edda Rack-Keeper"
     ]
   },
+  "out_village": "the east trail",
   "where_when": "{where}, {when}",
   "hours": {
     "dawn": {

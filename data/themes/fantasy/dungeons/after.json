@@ -43,6 +43,7 @@
   },
   "default_newcomers": {"bandits": 3, "beasts": 3, "goblins": 2, "vermin": 1},
   "text": {
+    "nobody_near": "the country round",
     "state": {
       "cleared":    {"mouth": "empty since you cleared it", "banner": "", "talk": ["Word is {site} stands empty again. Somebody saw to that.", "Nobody's come up out of {site} in days. They say it's clean."]},
       "entered":    {"mouth": "", "banner": "", "talk": []},

@@ -3170,7 +3170,7 @@ static func _site_use_line(res: Dictionary) -> String:
 	if not (res.get("opened", []) as Array).is_empty():
 		return ScreenWords.w("valley.living.something_gives_way")
 	match String(res.get("why", "")):
-		"no_key": return "It is locked. The key must be somewhere below."
+		"no_key": return ScreenWords.w("valley.site_dungeons.the_key_is_in_this_place")
 		"barred_from_this_side": return "It is barred from the other side."
 		"the_mechanism_holds_it": return "It will not move. The mechanism in this room holds it."
 		"already_open": return "It already stands open."
@@ -5050,6 +5050,7 @@ func _hero_shot_way() -> Vector3:
 		grav = RangedArrowProjectile.GRAVITY
 	# (while the button is down he follows the lens; let go at once, the shot goes where he looked at the press)
 	var shot := _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)
+	player_actor.shot_look = shot["look"]
 	return Throwing.lofted(shot["velocity"], shot["look"], Throwing.model(_equipped_world_weapon)) if throws else shot["velocity"]
 
 

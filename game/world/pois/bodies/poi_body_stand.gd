@@ -116,6 +116,11 @@ func is_up(id: String) -> bool:
 	return _up.has(id)
 
 
+## Does it stand as it will stay: grown on the ground itself, not on the plan of a page still to come, and not being grown anew?
+func is_settled(id: String) -> bool:
+	return _up.has(id) and not _busy.has(id) and bool((rows[id] as Dictionary).get("settled", false))
+
+
 func node_of(id: String) -> Node3D:
 	return (_up[id] as Dictionary)["node"] as Node3D if _up.has(id) else null
 

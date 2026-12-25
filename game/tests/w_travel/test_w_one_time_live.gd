@@ -5,6 +5,7 @@ extends "res://world/region/tests/test_wide_journey.gd"
 ##   OT2  he rides there by keys, never stopped, and the clock the player sees has run a like time: he is there sooner than the
 ##        post would be, and not in less than half its hours
 ##   OT3  the trip itself runs the clock on by what its line said
+##   OT5  the post's pace is her own trot on a road less a rest (mounts.json): 0.75 to 1 of it; planted: the old horse's 4.2 is not
 ##   OT4  planted: with the kilometres of the Chronicle's map the two are not alike
 ##   godot --headless --path game --script res://tests/w_travel/test_w_one_time_live.gd -- [seed=1]
 
@@ -51,6 +52,10 @@ func _run() -> void:
 	if pick.is_empty():
 		quit(1)
 		return
+	var her: Dictionary = DataRoot.load_json("ai/mounts.json")
+	var trot := float(her["gaits"]["trot"]["speed"]) * float(her["ride"]["road_bonus"])
+	var pace := float((DataRoot.load_json("travel/road_travel_live.json") as Dictionary)["way"]["ride_mps"])
+	_ok(pace <= trot and pace >= trot * 0.75 and 4.2 < trot * 0.75, "OT5 the post reckons with the horse he has", "%.1f m/s, her trot on a road %.1f" % [pace, trot])
 	var road: PackedVector2Array = RR._points(dz, ways[pick["id"]]["legs"])
 	rr.free()
 	var first := 0                                # past the basin's own lanes, as test_wide_journey: his start on the road is the harness's

@@ -6,6 +6,8 @@ extends "res://scenes/valley/tests/test_near_miss.gd"
 ##   AC2 from the release until the shot has come to it, or down before it, and a tenth of a second more
 ##   AC3 then the lens goes home
 ##   AC5 he draws again at once: the lens stays where it is; he turns away or runs off: it goes home while the arrow still flies
+##   AC6 held at full draw the view draws in by a tenth to a seventh, slowly, in third person and by his own eyes, and is out again
+##        after the shot; with motion reduced it does not
 ##   AC4 planted: a lens straight behind him, and one that goes home as he lets go, have him before it
 ##   godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_aim_clear.gd
 
@@ -70,6 +72,18 @@ func _run() -> void:
 			_ok("AC5", r.least > 0.7, "he %s: the lens stays %.2f m to his side at least" % [what, r.least])
 		else:
 			_ok("AC5", r.flew and r.end < 0.1, "he %s: the lens is %.2f m to his side 0.6 s later; the arrow still flies: %s" % [what, r.end, r.flew])
+	for view: StringName in [&"tp", &"fp"]:
+		lv.player_ctrl.set_view(view)
+		for calm: bool in [false, true]:
+			lv.player_ctrl.motion_reduction = calm
+			var r := await _closer()
+			if calm:
+				_ok("AC6", absf(r.held - 1.0) < 0.002, "%s, motion reduced: held at full draw what he sees is %.3f times as large" % [view, r.held])
+			else:
+				_ok("AC6", r.held >= 1.10 and r.held <= 1.15, "%s: held at full draw what he sees is %.3f times as large as when he got there" % [view, r.held])
+				_ok("AC6", r.most < 0.35, "%s: the view goes in and out by %.2f degrees in a frame at most" % [view, r.most])
+				_ok("AC6", absf(r.after - 1.0) < 0.002, "%s: after the shot it is %.3f times what it was before he drew" % [view, r.after])
+		lv.player_ctrl.motion_reduction = false
 	print("AIM CLEAR: %d of %d" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
 
@@ -116,6 +130,43 @@ func _shot(far: float, slope: float) -> Dictionary:
 		await physics_frame
 		await process_frame
 	r.home = absf(lv.player_ctrl._tp_shoulder_cur)
+	return r
+
+
+## Holds at full draw for two and a half seconds and lets go. {held: how much larger things are then than as he got there, after: ...
+## three seconds after the shot than before he drew, most: the fastest the view narrows or widens while he holds (degrees in a frame)}
+func _closer() -> Dictionary:
+	var r := {held = 0.0, after = 0.0, most = 0.0}
+	var pc := lv.player_ctrl
+	var wide := func() -> float: return tan(deg_to_rad(pc.cam.fov) * 0.5)
+	pc.cam_pitch = 0.1
+	a.vitals.reset()
+	for i in 60:
+		await physics_frame
+		await process_frame
+	var before: float = wide.call()
+	Input.action_press(&"attack")
+	for i in 200:
+		await physics_frame
+		await process_frame
+		if pc.ranged_draw >= 0.98:
+			break
+	for i in 14:                     # (the lens is still on its way over his shoulder)
+		await physics_frame
+		await process_frame
+	var full: float = wide.call()
+	var was := pc.cam.fov
+	for i in 150:
+		await physics_frame
+		await process_frame
+		r.most = maxf(r.most, absf(pc.cam.fov - was))
+		was = pc.cam.fov
+	r.held = full / float(wide.call())
+	Input.action_release(&"attack")
+	for i in 330:
+		await physics_frame
+		await process_frame
+	r.after = before / float(wide.call())
 	return r
 
 

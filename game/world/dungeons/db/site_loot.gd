@@ -135,6 +135,14 @@ static func after_progress(session: Object, slot: int, site_id: String, action: 
 	return out
 
 
+## What the town pays when a place is cleared for the first time: for its lord, and for its peace, by the size of the place
+## (loot_rules caps.bounty). A place that is on no roster pays what it always paid.
+static func bounty_cp(plan: Dictionary, boss_slain: bool, cleared: bool) -> int:
+	var B: Dictionary = SiteLootCatalog.get_default().caps().get("bounty", {})
+	var row: Array = B.get(String(plan.get("size", "")), B.get("other", [150, 100]))
+	return (int(row[0]) if boss_slain else 0) + (int(row[1]) if cleared else 0)
+
+
 static func _boss(session: Object, slot: int, plan: Dictionary, m: Dictionary, save: SiteDungeonSave, cat: SiteLootCatalog) -> Dictionary:
 	var site_id := String(plan.get("site_id", ""))
 	if SiteLootBook.boss_taken(save, site_id):

@@ -136,9 +136,12 @@ its unique: set, book, then relic), `SiteLoot._grant` (a relic already in the pa
 
 ## Not measured / open (for the lead)
 
-- **The town's bounty is the money**: `ValleyCausalRipples.on_site_dungeon_event` 3B pays 150 cp for any boss slain
-  and 100 cp for any site cleared, whatever the tier: 2500 cp over ten dungeons, i.e. the manor, beside 160..604 cp of
-  loot. Not DB's to change (not touched); suggest scaling it by tier (e.g. 15 + 10 x tier) by its owner.
+- **The town's bounty was the money. Changed on 25 December 2026** (QA, AUDIT_10 row 9: one hold worth twelve trading days). It paid
+  250 cp for any place, and the old boss engine (`BossEncounterSim.claim_relic`) paid 240 to 340 more for every lord with a name, told
+  to nobody. Now the bounty goes by size (`loot_rules.json` `caps.bounty`: den 50, hold 90, delve 160, deep delve 250) and the engine
+  pays nothing for a lord slain in the flesh. In all, rooms and hoard and bounty: a den 63, a hold 106, a delve 183 on the mean of
+  every kind (before: a named lord's den about 350); a trading day clears 2 to 41, a good errand 75. `test_db_purse` counts it place
+  by place and tells any coin nobody named. The dragon's hoard is as it was. What he sells afterwards is not counted here.
 - **Relics and curios have no buyer** (`ItemTrade.refuses`: "I would not know what to give you for it"): their catalogue
   `value` is never realised. A jeweller or the fence buying curios (Items lane) would turn them from trophies into
   money; then their value bands should be checked against the house as here.
