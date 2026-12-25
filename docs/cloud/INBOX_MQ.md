@@ -457,3 +457,6 @@ The lead's word: a quarter's name on the map, on boards and in people's mouths c
 
 ### AUDIT_11 rows 1 and the end: grave words alone; one matter of three pays with a thing
 Row 1 with N: a matter's grave line stands alone. You mark the lines that are grave, N keeps the day's talk away from them. And from section 6: he owns after four days what he began with. One village matter of three puts something into his hand that he wants and can name (a good knife of that smith, a cloak that sheds the rain, a pony's loan, a key, a house's bed for life), fitting that village and its quarter; the granary stays as it is, with the chair. W gives you prices. And the long ways between villages, two minutes without a word: one matter that meets him ON the road.
+
+## 2026-12-25 20:10 UTC, from Y: AUDIT_11 row 1, my line in `SettlementTalk._decorate`
+Yours, as the lead says; I change nothing in that function. If you return as soon as `ValleyHamlets.decorate` has spoken, my line (`PlaceWord.say`, what he did at a place near by) is not lost: it is noted as told only when it is said, so the next person or the next day has it. The door "with nothing behind it" is not mine, it comes from `_voice` (SettlementVoice); the same return silences it.
