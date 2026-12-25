@@ -1,4 +1,4 @@
-# Result 1225_103351_dungeons_gt3 (part, 4 to come, 12:27 UTC, by GT3)
+# Result 1225_103351_dungeons_gt3 (part, 4 to come, 13:09 UTC, by GT3)
 - branch: claude/prod-places @ f35150f82; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_site_puzzles_by_hand.PH6_laid_out_by_hand_and_seed_6, test_site_puzzles_by_hand.PH6_seeds_11_12, test_site_puzzles_by_hand.PH6_seeds_7_8, test_site_puzzles_by_hand.PH6_seeds_9_10.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -7,6 +7,10 @@
 - `PH1 9801 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]`. The place itself was played through by hand to its end: PH6 s3_site_12 is green.
 - `PH6 s1_site_12 spire: 3 puzzles, 14 rooms, 7 min -- ["lock lock0", "never in L5R01"] []`: played by hand he never opens lock0 and never comes into room L5R01.
 The other five suites are green.
+
+From a run stopped on the way (its room went to a request for batch 9), so not in the rows of seed 6 below:
+- `[PASS] PH6 s6_site_1 barrow: 2 puzzles, 13 rooms, 4 min -- []  (55984 ms)`
+- `[PASS] PH6 s6_site_2 crypt: 2 puzzles, 14 rooms, 5 min -- []  (44165 ms)`
 
 5 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
