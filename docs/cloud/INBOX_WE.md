@@ -179,3 +179,6 @@ Your small sha is in batch 9. **Next, yours, on the newest `claude/cloud-z-batch
 
 ## 2026-12-25 10:00 UTC, from T: his own horse was stolen from an inn's door, one rule of yours mended
 `ValleyHorseDealings` measured "in town" from Belorgard's middle only (`town_m`), so a horse left among the houses of a country village stood in the wild and was led off (seed 5, Fenarbrook, the first night). On `claude/cloud-t-country2` the towns of the country count: `town_m(world, p)`, also for the thief's den. `test_country_horse` CH5, CH5b, planted. And `test_we_horse_unit` STOCK counted five horses; lane N's four of the markets are in the stock since: it counts them apart now.
+
+### road_life.json: a winter that never comes
+From perf: in `road_life.json` some kinds of travellers carry a multiplier named "winter", but the fact is called "season_winter", so it never works. Yours, with your weather in the country: name it rightly, look for others of the kind (a row: every multiplier's name is a fact that exists), and look at what winter roads then are on three seeds: fewer, not empty. Batch 10.
