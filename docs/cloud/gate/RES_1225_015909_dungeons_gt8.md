@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 1 to come, 04:47 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (final, 05:12 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -21,6 +21,7 @@
 | test_site_closed | PASS | 0 | 1698 | 0 | 0 |
 | test_site_content | PASS | 0 | 521 | 0 | 0 |
 | test_site_dungeon_plan | PASS | 0 | 1422 | 0 | 0 |
+| test_site_kept | **FAIL** | 1 | 3533 | 0 | 0 |
 | test_site_presets | **FAIL** | 1 | 344 | 0 | 0 |
 | test_wide_bodies | **FAIL** | 1 | 714 | 0 | 0 |
 
@@ -165,6 +166,21 @@ SUMMARY test_site_content: 3 passed, 0 failed
 **test_site_dungeon_plan** (rc=0, 1422 s)
 ```
 SUMMARY: 144/144 PASS, 0 FAIL
+```
+
+**test_site_kept** (rc=1, 3533 s)
+```
+  [FAIL] KE6 rev 2: 270 levels, 2 with a fault: cave 2 1 L1 ["HEADROOM_LOW:30<32@(490, 28, 575)"]; cave 3 1 L2 ["HEADROOM_LOW:28<32@(1000, 33, 872)"]
+SUMMARY test_site_kept: 15 passed, 1 failed
+(tail)
+  [FAIL] KE6 rev 2: 270 levels, 2 with a fault: cave 2 1 L1 ["HEADROOM_LOW:30<32@(490, 28, 575)"]; cave 3 1 L2 ["HEADROOM_LOW:28<32@(1000, 33, 872)"]
+  [PASS] KE3 rev 2: the mine is that of that playtest: true (today's would be another: true); the barrow never entered is today's: true
+  [PASS] KE3 it mounts; 5 of 5 rooms stand where they stood; the walk finds []
+  [PASS] KE3 lock lock0 is open, the chest of L0R03 empty, of the pack of 2 that fell nobody stands again (5 stand, 5 due); open: ["lock:lock0"]
+  [PASS] KE4 the save has the plan (3282 letters), and it is the one he gets
+  [PASS] KE5 the catacomb entered today is the same under another planner: true
+  [PASS] KE7 a save of the 21st, of the 23rd, and one of the 21st saved again since are told apart
+SUMMARY test_site_kept: 15 passed, 1 failed
 ```
 
 **test_site_presets** (rc=1, 344 s)
