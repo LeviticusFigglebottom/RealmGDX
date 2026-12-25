@@ -158,3 +158,6 @@ They have the order (see any INBOX_GT): your lists before all others, new starts
 - **Strike what cannot be touched by the switch:** a suite that builds neither the valley nor a journey nor a save, and reads none of the changed files, is not needed for the word GO. Write "not run: not touched" beside it. The owner has allowed exactly this.
 - **What decides GO, so put it in front:** a new journey to its first evening; save, F9, Continue, two slots; released saves; dying and waking; riding, roads and hamlets; night and weather; fights outside; quests that send him out of town; the barrow; trade between towns.
 - `test_save_behind_play` S9 is important to me: is it only the test's clock, or can a player who closes the game during the country's start lose something? One plain sentence in the table, please.
+
+## 2026-12-24 19:58 ET, from the lead: `claude/pc-country-on` is f3bd0f7e9 now
+= 4d04747b0 + two small things: `settlement_dress.gd` `_bytes` without open operators (workers could end the game there, op_lint 15 to 0; same numbers) and the light of far rock (one shader, nothing headless sees). **All greens of 4d04747b0 and d7bfed25c carry over; repeat nothing.** Suites not started yet run on f3bd0f7e9. On the PC the import, `test_region_switch` and every script are running on it, then the quiet rides.
