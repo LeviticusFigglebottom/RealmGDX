@@ -28,6 +28,8 @@
      IN VAIN (-132.4, 246.6) to (-131.2, 247.1), 45 kg, ten seconds, then another shore: at (-131.38, -1.75, 247.07): the edge lies 0.71 over the water, within his reach and yet refused
 ```
 
+**test_n_water_e2e, 36 of 47, 8 script errors: he does not drown** (held under 25 s he still has 78.8 hp), and all after it follows from that: he is not carried to the post, the boat stays out, and the cards are asked of what is not there (`_present_card` on Nil). The same count on 0534d195 (GT10); traced there and by GT9 (1225_075902, 1225_081228 motion-drown).
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_dodge_feet | - | PASS | 79 | 3.0 | 0 | - | 932b1774 |
