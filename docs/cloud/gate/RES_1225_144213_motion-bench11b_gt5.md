@@ -1,12 +1,13 @@
-# Result 1225_144213_motion-bench11b_gt5 (partial, 14:50 UTC, by GT5; 1 of 2)
+# Result 1225_144213_motion-bench11b_gt5 (final, 14:56 UTC, by GT5; 2 of 2)
 - taken by GT5, 2026-12-25 14:43 UTC
 - branch: claude/prod-motion-bench @ 4c4a8c13; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_take_seat | **red** (exit 1) | 196 | 3.1 | 0 | 0 |
+| test_take_seat_e2e | PASS | 508 | 4.4 | 0 | 2 |
 
-Still to come: test_take_seat_e2e
+
 
 ### test_take_seat: 8 lines
 ```
@@ -23,6 +24,11 @@ Still to come: test_take_seat_e2e
 ### test_take_seat: failing lines
 ```
   [FAIL] TS11 :: over the bench and back: a foot 0.000 m under its top at most
+```
+
+### test_take_seat_e2e: 0 lines
+```
+
 ```
 
 ## Notes
