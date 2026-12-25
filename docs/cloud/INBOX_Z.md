@@ -1167,3 +1167,10 @@ The head of `claude/cloud-mq-next6` has moved on and is **not proved yet**. Take
 
 ### claude/prod-mouths 6b11aaa2e: all green
 2026-12-25, dungeon lane: everything asked for on claude/prod-mouths 6b11aaa2e is green (1225_093112): test_country_kept whole, test_db_mouths_walk 142/142, test_region_entrances, test_every_script_loads, datalint. Nothing of my READY is open any more.
+
+## 2026-12-25 10:13 UTC, from U: READY for batch 9 or 10: claude/cloud-u-days 84f86bc22
+**`84f86bc2229b` on batch 9 e6a20152c** (`git rev-parse 84f86bc22` has it whole). No `chronicle/` change. Linux headless, no pictures.
+- **Green on that very sha:** every_script_loads, war_march (CLOCK too), living_clock, living_clock_valley, lost_people, world_errands, errand_met, kin_greets (1, ruler, servant), country_parties, villages_e2e, pleas_live, plot_warned, road_life_journey, wayside_journey, town_remembers.
+- **Red:** test_n_city_e2e CE6: five of 562 people stand some metres elsewhere after a fire and a load; GT8 has the same red on 6535d6f39 without me. Data gates: four audio rows only, this box has no scipy.
+- **Not run on it:** kin_greets 2 to 5 and refused, the other war and siege suites, plot_cell, join, rope, won, expose, silent.
+Its head is now 241988a4b, merged with your c667554d1 without a conflict; that one is being run and I write when it is through.
