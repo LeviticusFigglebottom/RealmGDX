@@ -1,7 +1,5 @@
-# Result 1225_164015_worldgen_gt3 (part, 1 to come, 17:55 UTC, by GT3)
+# Result 1225_164015_worldgen_gt3 (final, 18:13 UTC, by GT3)
 - branch: claude/prod-worldgen-horse @ bad9e4fc6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_dg_hold_e2e.alone.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **So far: home_land, kept_ground, kept_ground_newer, home_roads_ridden, horse_river, horse_river_country, every_script_loads GREEN. Red: **country_kept (journeys already begun)**, horse_comes_back (2 rows), horse_ride (2 rows); we_water_unit (4 rows), whistle_town (1); valley_mounts only the tick cost.**
 
@@ -17,7 +15,7 @@ So an old journey's country is laid with another height rule than when it was wr
 - `P river at 0.0: 20808 half metres of water in both; only the rule 0, only the picture 0, at another level 7`, at 0.5: 21644 and 7, at 1.0: 22101 and 5, edges over lower ground 28.
 - `H (fault) with a cell before her that she never asked about she slipped through at 0`: the planted fault finds nothing any more.
 
-**test_dg_hold_e2e: 19 of 20,** `HO4 :: two hundred strokes: each job taken and started in time ... longest 13841 us (floor 13771)`, bound 4 ms: a measure of time with two games beside it; it runs once more alone.
+**test_dg_hold_e2e: 19 of 20,** `HO4 :: two hundred strokes: each job taken and started in time ... longest 13841 us (floor 13771)`, bound 4 ms: a measure of time with two games beside it: no judgement. It is not repeated here, since this merge cannot stand as it is; it belongs on the next one.
 
 **test_whistle_town, one red:** `COMES :: every whistle with a way brings her -- 60 whistles, 1 without any way for a horse, 1 she did not come to, the longest of the others 29.2 s`. The one: he at (20.6, 2.9, 31.6), she from (62.9, 3.0, 74.0): 19.1 m off after 13.7 s, she stands at (27.6, 3.2, 49.3), refused by a `wall` 61 times. BOOT, ROUND and PLANTED pass.
 
