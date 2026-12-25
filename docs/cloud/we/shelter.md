@@ -14,7 +14,7 @@ walls in the way of the wind. No list of kinds. It is asked in two ways that say
 | --- | --- | --- | --- |
 | in the open | all of it | a cold gale goes through his coat | as it is |
 | behind a wall | all of it | none | as it is |
-| under a roof, open to the wind | up to a third, in a full gale | as in the open | as it is |
+| under a roof, open to the wind | none | as in the open | as it is |
 | in a room (six of eight sides walled) | none | none | up to 6 degrees milder, 13 at the most |
 
 ## What a player meets

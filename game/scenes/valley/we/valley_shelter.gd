@@ -75,7 +75,7 @@ static func env(host: Node, slot: int, e: Dictionary) -> Dictionary:
 	var h := o.read(host)
 	var gale := float(WeatherActs.loads(host)[&"gale"])
 	if bool(h["roof"]):
-		e["rain"] = float(e.get("rain", 0.0)) * (0.0 if bool(h["lee"]) else WeShelter.num("driven", 0.35) * gale)
+		e["rain"] = 0.0
 	if h["kind"] == &"room":
 		var air := float(e.get("ambient_temp_c", 12.0))
 		e["ambient_temp_c"] = maxf(air, minf(air + WeShelter.num("room_c", 6.0), WeShelter.num("room_most_c", 13.0)))

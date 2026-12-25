@@ -3,7 +3,7 @@ extends SceneTree
 ##   SH1  the rule on boxes: a slab is a roof, a beam, a branch and a tree's crown are none; a wall keeps off the wind that comes over it and no other
 ##   SH2  every kind of place that has a body, on three seeds: where one can walk in and stand dry; every room a body names (hook `inside`) that has a
 ##        roof is found by itself, without a list
-##   SH3  the grown body and the world as it stands say the same: at each dry spot the rays find roof and walls, at the open ground round it none
+##   SH3  what the grown body promises the world keeps: at each dry spot the rays find a roof, and the walls it names; over the open ground round it none
 ##   SH4  the same seed the same spots; what it costs on the worker
 ##   SH5  what it does to a body: an hour of a storm in the open, under a roof, in a room, by the sim's own steps
 ##   SH6  planted: a body with its roof taken off has no dry spot; rays that take a crown for a roof are caught
@@ -97,12 +97,12 @@ func _bodies(root: Node3D) -> void:
 	var n_open_wrong := 0
 	var n_open := 0
 	for kind: String in kinds:
+		var began := Time.get_ticks_msec()
 		var any := 0
 		var room := 0
 		for seed_v: int in [3, 11, 27]:
 			var made := _made(kind, seed_v)
 			var cover: Array = made["cover"]
-			var t0 := Time.get_ticks_usec()
 			if seed_v == 3:
 				var again := _made(kind, seed_v)
 				if str(again["cover"]) != str(cover):
@@ -127,8 +127,13 @@ func _bodies(root: Node3D) -> void:
 			for r: Dictionary in cover:
 				n_spots += 1
 				var p: Vector3 = (r["pos"] as Vector3) + Vector3(0, 0.05, 0)
-				if not WeShelter.over(sp, p) or absi(WeShelter.count(WeShelter.walls_at(sp, p)) - WeShelter.count(int(r["bits"]))) > 1:
+				var no_roof := not WeShelter.over(sp, p)
+				var by_rays := WeShelter.walls_at(sp, p)
+				var too_much := WeShelter.count(int(r["bits"]) & ~by_rays)      # a post or a table's edge a ray meets is passed over by voxels: that promises less, which is no fault
+				if no_roof or too_much > 1:
 					bad += 1
+					if opt.has("table"):
+						print("    %s/%d at %s: %s, walls %s by rays, %s by voxels" % [kind, seed_v, p, "no roof" if no_roof else "a roof", String.num_int64(by_rays, 2), String.num_int64(int(r["bits"]), 2)])
 			if bad * 10 > cover.size():
 				disagree.append("%s/%d: %d of %d" % [kind, seed_v, bad, cover.size()])
 			for h: Dictionary in made["hooks"]:
@@ -140,6 +145,8 @@ func _bodies(root: Node3D) -> void:
 				n_open += 1
 				n_open_wrong += 1 if WeShelter.over(sp, Vector3(q.x, 0.05, q.y)) else 0
 			body.queue_free()
+		if opt.has("table"):
+			print("  %s: %d of 3, room %d, %d ms" % [kind, any, room, Time.get_ticks_msec() - began])
 		if any > 0:
 			with_roof.append("%s %d/3%s" % [kind, any, " room" if room > 0 else ""])
 			if room > 0:
@@ -185,12 +192,12 @@ func _on_a_body() -> void:
 	for k: String in ["open", "roof", "room"]:
 		var n := NeedsSim.new(NeedsSim.MODE_WET_COLD)
 		n.register_slot(0)
-		var rain: float = {"open": 0.9, "roof": 0.9 * WeShelter.num("driven", 0.35), "room": 0.0}[k]
+		var rain: float = {"open": 0.9, "roof": 0.0, "room": 0.0}[k]
 		var e := {"rain": rain, "ambient_temp_c": 4.0 + (WeShelter.num("room_c", 6.0) if k == "room" else 0.0), "insulation": 0.3, "body_tau_s": 120.0,
 			"wind_chill": 0.0 if k == "room" else WeShelter.num("wind_chill", 1.2)}
 		for _i in 600:
 			n.tick_slot(0, 1.0, e)
 		out[k] = [snappedf(float(n.state_of(0)["wetness"]), 0.1), snappedf(float(n.state_of(0)["cold"]), 0.1)]
-	_ok("SH5", float(out["open"][0]) > 90.0 and float(out["room"][0]) < 1.0 and float(out["open"][1]) > float(out["roof"][1]) - 0.01 and float(out["roof"][1]) > float(out["room"][1]),
+	_ok("SH5", float(out["open"][0]) > 90.0 and float(out["room"][0]) < 1.0 and float(out["open"][1]) > float(out["roof"][1]) + 5.0 and float(out["roof"][1]) > float(out["room"][1]),
 		"wet and cold in the open, less under a roof, dry in a room", out)
 	_ok("SH5", float(out["room"][1]) < 35.0 and float(out["open"][1]) >= 50.0, "in a room he does not shiver, outside he does", out)

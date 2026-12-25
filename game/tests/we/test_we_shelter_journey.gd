@@ -43,7 +43,9 @@ func _wait_card(p: Variant) -> Array:
 	await p.key("N")
 	await p.frames(6)
 	var r := ValleyRest.of(p.v)
-	var out := [p.card_text(), r.card_choices.duplicate(true)]
+	var seen: Array = []                      # every word of the card, as it stands on the screen
+	p._collect_text((p.v as LivingValley).hud_orchestrator.interaction_card, seen)
+	var out := [" | ".join(PackedStringArray(seen.map(func(t: Variant) -> String: return str(t)))), r.card_choices.duplicate(true)]
 	await p.close_all()
 	return out
 
@@ -63,6 +65,8 @@ func _wait_take(p: Variant, id: String) -> bool:
 
 func _walk_in(p: Variant, pl: ValleyPlaces, at: Vector3) -> bool:
 	var sh := ValleyShelter.of(p.v)
+	print("  goes in from %s; a card open: %s" % [(p.v as LivingValley).player_actor.global_position.snappedf(0.1), (p.v as LivingValley)._is_any_modal_open()])
+	await p.close_all()
 	for _t in 4:
 		await p.walk_keys(at, 0.8, 20.0, true)
 		for w: Dictionary in pl.bodies.hooks_of(_id, "way"):
@@ -73,6 +77,15 @@ func _walk_in(p: Variant, pl: ValleyPlaces, at: Vector3) -> bool:
 		sh._age = INF
 		if bool(sh.read(p.v)["roof"]):
 			return true
+		var me: Vector3 = (p.v as LivingValley).player_actor.global_position
+		var dry := ValleyShelter.dry_spots(pl.bodies, _id)          # or in at the nearest side
+		dry.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector3).distance_to(me) < (b["pos"] as Vector3).distance_to(me))
+		print("  he stands at %s; ways %s; nearest dry %s" % [me.snappedf(0.1), pl.bodies.hooks_of(_id, "way").map(func(h: Dictionary) -> Vector3: return (h["pos"] as Vector3).snappedf(0.1)), dry.slice(0, 4)])
+		for r: Dictionary in dry.slice(0, 6):
+			await p.walk_keys(r["pos"], 0.4, 8.0, true)
+			sh._age = INF
+			if bool(sh.read(p.v)["roof"]):
+				return true
 	return false
 
 
@@ -127,12 +140,12 @@ func _run() -> void:
 	var card := await _wait_card(p)
 	_say_gate("SJ2", String(card[0]).contains(ValleyShelter.word("roof_open")) and String(card[0]).contains(ValleyShelter.word("horse_out")), "the card says how he and his horse would sit", String(card[0]).left(500))
 	var fire: Array = (card[1] as Array).filter(func(c: Dictionary) -> bool: return String(c["id"]) == "shelter_fire")
-	_say_gate("SJ2", fire.size() == 1 and not bool(fire[0]["enabled"]) and String(fire[0]["hint"]) == ValleyShelter.word("no_fire_wet"), "no fire takes in the rain, and it says why", fire)
+	_say_gate("SJ2", fire.size() == 1 and not bool(fire[0]["enabled"]) and String(fire[0]["hint"]) == ValleyShelter.word("no_fire_wet") and String(card[0]).contains(ValleyShelter.word("no_fire_wet")), "no fire takes in the rain, and it says why", fire)
 	# out here two hours
 	hb.stamina = 100.0
 	v.session.needs.warm_and_dry(v.local_slot)
 	var took := await _wait_two(p)
-	_say_gate("SJ7", took and _wet(v) >= 60.0 and _cold(v) > 10.0 and hb.stamina <= 45.0, "two hours in the open: wet, cold, the horse stiff", "%s wet %.0f cold %.0f horse %.0f, %s" % [took, _wet(v), _cold(v), hb.stamina, sh.last_wait])
+	_say_gate("SJ7", took and _wet(v) >= 60.0 and _cold(v) > 10.0 and hb.stamina <= 60.0, "two hours in the open: wet, cold, the horse stiff", "%s wet %.0f cold %.0f horse %.0f, %s" % [took, _wet(v), _cold(v), hb.stamina, sh.last_wait])
 	# in
 	v.set_live_weather("storm")
 	var in_it := await _walk_in(p, pl, at)

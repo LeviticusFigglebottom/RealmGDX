@@ -201,19 +201,19 @@ static func _roofed(c: PoiCanvas, i: int, k: int, y: int, soft: Dictionary) -> b
 				break
 		if hit:
 			n += 1
-		elif o == Vector2i.ZERO:
+		else:
 			return false
-	return n >= 4
+	return n == 5                                # a hand's breadth within the eaves: he is dry there for certain
 
 
 static func _walls(c: PoiCanvas, i: int, k: int, y: int) -> int:
 	var out := 0
-	var h := y + int(CHEST_M * PoiCanvas.INV)
+	var h := y + roundi(CHEST_M * PoiCanvas.INV)
 	if h >= c.sy:
 		return 0
 	for n in DIRS.size():
 		var d := Vector2(DIRS[n]).normalized()
-		for t in range(3, int(WALL_M * PoiCanvas.INV) + 1):
+		for t in range(1, int(WALL_M * PoiCanvas.INV) + 1):
 			var x := i + roundi(d.x * float(t))
 			var z := k + roundi(d.y * float(t))
 			if x < 0 or z < 0 or x >= c.sx or z >= c.sz:
