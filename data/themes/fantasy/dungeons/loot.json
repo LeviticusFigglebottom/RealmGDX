@@ -15,6 +15,9 @@
   "u_cantors_bell": {"name": "The Cantor's Bell", "base": "curio", "maker": "the bell-founders of the drowned temple", "made_ago": 520, "past": "It gave the choir its first note every evening for two hundred years. The drowned still stop to listen for the second.", "kinds": ["sunken_temple"], "min_tier": 1, "value": 14.0, "laid_in": "drowned_choir", "quiet": {"species": ["drowned_dead", "bog_body", "nixie", "giant_leech", "restless_ghost"], "mult": 0.3}},
   "u_sorrowmere": {"name": "Sorrowmere", "base": "wpn.blade.long", "maker": "Aud the Grave-Smith", "made_ago": 340, "past": "Laid across the knees of the last mound-king, who swore he would rise if his line ever failed.", "kinds": ["barrow", "crypt"], "min_tier": 2, "value": 9.0},
   "u_lanternjaw": {"name": "Lanternjaw, the Ossuary Maul", "base": "wpn.blunt.warhammer", "maker": "the Bone-Wardens of the low vaults", "made_ago": 210, "past": "The bone-wardens broke the risen dead with it; the head is packed with the ashes of the first warden.", "kinds": ["catacomb", "crypt", "haunted_manor"], "min_tier": 1, "value": 7.0},
+  "u_quiet_pick": {"name": "The Quiet Pick", "base": "wpn.heavy.war_pick", "maker": "the foreman of the hollow stone", "made_ago": 60, "past": "Its head is wrapped in felt, and the felt is worn through at the point. He found out early what the stone does when it is struck and rings.", "kinds": ["geode"], "min_tier": 1, "value": 6.0},
+  "u_well_wardens_staff": {"name": "The Well-Warden's Staff", "base": "wpn.blunt.staff", "maker": "a village that had one good carpenter", "made_ago": 90, "past": "She stood by the well with it for eleven days and let nobody drink. On the twelfth they took it from her, and drank.", "kinds": ["blight"], "min_tier": 1, "value": 5.0},
+  "u_noon_edge": {"name": "Noon-Edge", "base": "wpn.blade.long", "maker": "a day-keeper with no other work to do", "made_ago": 700, "past": "One stroke of the whetstone a day, at noon, for as long as the count went on. It was never meant to be used, only to be ready.", "kinds": ["ziggurat"], "min_tier": 1, "value": 7.0},
   "u_coalbiter": {"name": "Coalbiter", "base": "wpn.heavy.war_pick", "maker": "Hedda Coalbiter, first delver of the deep seam", "made_ago": 160, "past": "She broke into the hollow under the mountain with it and was never seen to put it down again.", "kinds": ["mine", "delve_hold"], "min_tier": 1, "value": 8.0},
   "u_threnody_bow": {"name": "The Threnody Bow", "base": "wpn.ranged.longbow", "maker": "Ysmay Reedhand", "made_ago": 90, "past": "Strung with her own hair after the flood took her village; it is said to sing when it is drawn.", "kinds": ["flooded_depth", "sunken_temple", "fey_hollow"], "min_tier": 2, "value": 8.0},
   "u_gutterking": {"name": "The Gutter-King's Knife", "base": "wpn.short.stiletto", "maker": "unknown hands in the old drains", "made_ago": 60, "past": "Passed from boss to boss of the under-town; each wore it on a string at the throat until the next one took it.", "kinds": ["sewer", "smugglers_cove", "ruin_hideout"], "min_tier": 1, "value": 5.0},
@@ -59,7 +62,7 @@
    {"id": "keeper_tunic", "name": "Vault-Keeper's Tunic", "base": "clo.tunic_fine"}]}
  },
  "tools": {
-  "t_grapnel": {"name": "Ash-shafted grapnel", "tool": "grapnel", "base": "rope", "value": 0.6, "past": "Three hooks on a coil of tarred line. Somebody climbed out of here with it once.", "kinds": ["siege_tunnel", "mine", "spire", "ice_cavern", "cave", "flooded_depth", "lava_depth", "delve_hold", "dragon_roost"]},
+  "t_grapnel": {"name": "Ash-shafted grapnel", "tool": "grapnel", "base": "rope", "value": 0.6, "past": "Three hooks on a coil of tarred line. Somebody climbed out of here with it once.", "kinds": ["siege_tunnel", "mine", "spire", "ice_cavern", "cave", "flooded_depth", "lava_depth", "delve_hold", "dragon_roost", "ziggurat"]},
   "t_lantern": {"name": "Delver's dark-lantern", "tool": "lantern", "base": "lantern", "value": 0.8, "past": "Its shutter is pierced so the flame leans toward any draught: it is how the delvers found the hidden ways.", "kinds": ["catacomb", "crypt", "sewer", "delve_hold", "haunted_manor", "vault_library", "barrow", "warren"]},
   "t_key_ring": {"name": "The gaoler's key ring", "tool": "key_ring", "base": "curio", "value": 0.7, "past": "Forty keys on an iron hoop. One of them seems to fit any lock, if you are patient.", "kinds": ["oubliette", "ruin_hideout", "smugglers_cove", "haunted_manor", "sewer", "spire", "vault_library"]}
  },
@@ -72,6 +75,9 @@
   "l_burning_stair": {"name": "Notes on the Burning Stair", "kinds": ["lava_depth"], "value": 1.5, "book_teaches": "magma_wyrm", "text": "Below the stair the fire has a body. It cools and slows where the old cisterns break; the ash-smiths drowned the last one that way."},
   "l_herb_wife": {"name": "A Herb-Wife's Warnings", "kinds": ["fey_hollow", "haunted_manor", "cult_shrine"], "value": 0.8, "book_teaches": "hag", "text": "Never eat at her table. Never give her your name. If she asks for a gift, give iron, and leave before she thanks you."},
   "l_book_of_dens": {"name": "A Huntsman's Book of Dens", "kinds": ["lair", "beast_nest", "ice_cavern", "insect_hive", "cave"], "value": 0.7, "book_teaches": "basilisk", "text": "Do not meet the eye. A polished shield held low shows it its own; my father went into the den that way and came out."},
+  "l_cutters_ear": {"name": "The Cutter's Ear", "kinds": ["geode"], "value": 1.0, "book_teaches": "crystal_golem", "text": "How to listen to crystal, by a man who cut it for thirty years. If a cluster hums before you have touched it, put down the chisel and take up the maul. An edge only skates on one of those. A good flat blow, and it is gravel."},
+  "l_water_book": {"name": "The Water-Book", "kinds": ["blight"], "value": 0.8, "text": "A healer's daybook. Who drank from which bucket, house by house, and a cross beside every house on the one well. The last page is in another hand: she was right."},
+  "l_knotted_year": {"name": "The Knotted Year", "kinds": ["ziggurat"], "value": 1.0, "book_teaches": "were_jaguar", "text": "A book of cords, read with the fingers. Every knot is a night when one of the priests went out on four feet. After the black knots, the burnt ones: those did not heal, and they walked home on two."},
   "l_white_cave": {"name": "Saga of the White Cave", "kinds": ["ice_cavern"], "value": 1.0, "book_teaches": "frost_wyrm", "text": "The cold one sleeps through summer. In the thaw its ice is rotten, and a fire under the ceiling brings the cave down on it."},
   "l_roost_watch": {"name": "The Roost-Watch Chronicle", "kinds": ["dragon_roost"], "value": 2.5, "book_teaches": "", "text": "Forty years of the watch on the roost: every flight, every burning, every lord who went up with a sword and the day each of them did not come down."},
   "l_tide_table": {"name": "A Smuggler's Tide-Table", "kinds": ["smugglers_cove", "sewer", "ruin_hideout"], "value": 0.5, "book_teaches": "", "text": "Low water at the second bell; the sea-gate opens on the ebb. Names of the harbour men who are paid, and how much."},
@@ -154,11 +160,14 @@
    "insects": "beasts", "hive": "beasts", "fey": "fey", "fae": "fey", "haunts": "dead", "ghosts": "dead",
    "prisoners": "bandits", "gaolers": "bandits", "sappers": "forgefolk", "besiegers": "forgefolk",
    "scholars": "makers", "vault_guardians": "makers", "forgefolk": "forgefolk",
-   "house_dead": "dead", "dragon_brood": "dragon", "wild_pack": "beasts", "swarm": "beasts", "forgotten": "dead",
+   "house_dead": "dead", "dragon_brood": "dragon", "wild_pack": "beasts", "swarm": "beasts", "crystal_brood": "beasts", "blighted": "dead", "day_keepers": "cult", "forgotten": "dead",
    "sea_raiders": "smugglers", "haunting": "dead", "frost_folk": "beasts", "fey_court": "fey", "siege_dead": "forgefolk",
    "wardens": "makers"
   },
   "by_kind": {
+   "geode": "makers",
+   "ziggurat": "cult",
+   "blight": "dead",
    "barrow": "dead", "catacomb": "dead", "cave": "beasts", "mine": "forgefolk", "ruin_hideout": "bandits",
    "sunken_temple": "cult", "delve_hold": "forgefolk", "spire": "makers", "sewer": "smugglers", "warren": "raiders",
    "flooded_depth": "drowned", "lava_depth": "makers", "lair": "beasts", "crypt": "dead", "dragon_roost": "dragon",
@@ -182,6 +191,9 @@
   "dragon": {"cp": 2.0, "line": "a dragon's bed of gold", "goods": [{"id": "luxury", "count": [1, 2], "weight": 4}, {"id": "drake_scale", "count": [1, 2], "weight": 1}]}
  },
  "boss_hoards": {
+  "geode": {"cp": [7, 13], "goods": 1, "things": 1, "line": "Clear points the length of a hand, set by in a row where someone meant to come back for them."},
+  "ziggurat": {"cp": [9, 18], "goods": 1, "things": 2, "line": "Jade, and gold leaf, and a mask of the sun with somebody's breath still wet on the inside."},
+  "blight": {"cp": [6, 12], "goods": 1, "things": 1, "line": "What the healers brought, and what the ones before them brought."},
   "_doc": "The boss hoard by kind (granted once per site: when the boss is slain, or when its room's reward is opened first). cp [lo, hi] at tier 3 (scaled by loot_rules boss_tier_mult, then capped by boss_cp_max or, for a grand hoard, the ceilings); goods: stacks of the dwellers' goods; things: meant things (the first a unique of the kind when one is left in the world, boss-only uniques first); grand: the biggest prize in the game, held only by the ceilings.",
   "_default": {"cp": [7, 16], "goods": 1, "things": 1, "line": "What the master of this place kept for itself."},
   "barrow": {"cp": [10, 19], "goods": 1, "things": 2, "line": "The mound-king's grave-hoard, laid round the bier."},

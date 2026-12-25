@@ -71,7 +71,8 @@
   }
  },
  "programme": {
-  "built_for": "chewed out of clay grain by grain and built back with wood-pulp, cell on cell, round a queen who has not moved in years",
+  "built_for": "a queen and her brood",
+  "wild_origin": "This was chewed out of clay grain by grain and built back with wood-pulp, cell on cell, round a queen who has not moved in years",
   "rooms": [
    {
     "purpose": "hive_mouth",

@@ -4,7 +4,7 @@ extends SceneTree
 ##           is to be won, how the steps follow each other and end
 ##   SAVE    a thread's JSON round trip keeps 64-bit ids; a bad save is refused
 ##   DESK    a real session (The Old Empire, seed 23): a nobody hears, joins, wins people; the leader refuses the word, then strikes on it
-##   GIVEN   the same (seed 4): the plot is given up: the reward, the leader's sentence, those he sold
+##   GIVEN   the same (the first seed from 4 on that has a plot): the plot is given up: the reward, the leader's sentence, those he sold
 ## Run: godot --headless --path game --script res://tests/plot/test_plot_thread.gd
 
 const DAY := 1440
@@ -170,9 +170,17 @@ func _desk() -> void:
 
 
 func _given() -> void:
-	var s := _session(4)
+	var s: ValleySession = null                       # the first world with a plot in it (seed 4 had one until the worlds' histories changed)
+	for sd in range(4, 34):
+		s = _session(sd)
+		if s != null and int(s.plot_desk().state(0).get("plot", 0)) != 0:
+			print("     given up in seed %d" % sd)
+			break
+		if s != null:
+			s.release()
+		s = null
 	if s == null:
-		_ok("GIVEN", "a session", false)
+		_ok("GIVEN", "a world with a plot in it", false)
 		return
 	var desk := s.plot_desk()
 	var st := desk.state(0)
