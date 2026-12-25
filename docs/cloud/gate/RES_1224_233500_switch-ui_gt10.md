@@ -6,6 +6,8 @@
 
 **00:30 UTC, the rest of the list too, so all of it is GT10's:** test_pad_reach_in_world, test_world_key_receivers, test_world_key_receivers_below, test_input_prompt_words, test_text_fit_largest, test_ui_scale_limit, test_text_fit_in_world, test_text_fit_world_cards, test_every_card, test_every_place_page, test_every_place_page_hamlet, test_every_place_page_vault, test_pad_creator, test_journey_rules_page, test_journey_forecast, test_journey_clash, test_esc_takes_the_top, test_leaving_asks, test_press_every_button, test_m6_integrated.
 
+**test_every_card, 4006 of 4007, and the one row does not come again:** at text 1.75 on 914x514 the focused choice of the fairy ring's card (Choice_ritual) was not in view at the moment it was asked. Walked alone (CARD_ONLY=fairy) with the country on, the same card is green on all three screens. So no fault of the switch; most likely the page had not scrolled yet on a full box.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_rules | 4d04747b | pass | 56 | 2.7 | 0 |
