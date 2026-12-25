@@ -1027,7 +1027,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		"volume_height": float(opts.get("volume_height", 13.0)),
 		"apply_shader_globals": DisplayServer.get_name() != "headless",
 		"precip_density_scale": float(opts.get("precip_density_scale", 1.0)),
-		"shelter_aabb": ValleyHouseInside.roof_box(self),     # lane N V118: it does not rain in his house
+		"shelter_aabb": ValleyShelter.rain_box(self),     # lane N V118: it does not rain in his house; cloud WE: nor under any roof
 	}
 	for k in opts.keys():
 		if not rig_opts.has(k):
@@ -2199,7 +2199,7 @@ func _process(dt: float) -> void:
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
-		var near_h := (not _in_dungeon) and (player_actor.global_position.distance_to(hearth_w) < 4.5 or ValleyWorks.of(self).near_hearth(player_actor.global_position))  # lane DG: or a fire he built
+		var near_h := (not _in_dungeon) and (player_actor.global_position.distance_to(hearth_w) < 4.5 or ValleyWorks.of(self).near_hearth(player_actor.global_position) or SpellTraces.of(self).warms(player_actor.global_position))  # lane DG: or a fire he built; cloud SK: a watch-fire
 		var amb_temp := 8.0 if _in_dungeon else WeatherActs.air_c(session)
 		var rain_lvl := 0.0
 		if (not _in_dungeon) and session.weather_sim != null and (session.weather_sim.weather_state in ["rain", "storm"]):
@@ -2208,7 +2208,7 @@ func _process(dt: float) -> void:
 			rain_lvl = 0.0
 			near_h = near_h or ValleyHouseInside.by_fire(self)
 			amb_temp = maxf(amb_temp, 13.0)      # walls keep the frost out; the fire does the rest
-		session.needs.tick_slot(local_slot, dt, ValleyNeeds.body_env(self, local_slot, {      # lane N cold: at the body's pace
+		session.needs.tick_slot(local_slot, dt, ValleyShelter.env(self, local_slot, ValleyNeeds.body_env(self, local_slot, {      # lane N cold: at the body's pace; cloud WE: what keeps the weather off him
 			in_water = bool(sst.get("in_water", false)),
 			submersion = float(sst.get("submersion", 0.0)),
 			rain = rain_lvl,
@@ -2217,7 +2217,7 @@ func _process(dt: float) -> void:
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
 			heat_load = ValleyOpenSky.load_of(self),      # cloud WE: the open country's sun
-		}))
+		})))
 		# lane N needs: player.needs = full drains on the game clock in ValleyNeeds (scenes/valley/n/valley_needs.gd)
 		if near_h != _last_near_hearth:
 			_last_near_hearth = near_h
@@ -4226,6 +4226,7 @@ func _mount_combat_stack() -> void:
 		combat_encounters.loot_dropped.connect(_on_loot_dropped)
 	if not combat_encounters.spar_completed.is_connected(_on_spar_completed):
 		combat_encounters.spar_completed.connect(_on_spar_completed)
+		combat_encounters.pupil_fn = _at_the_straw
 		combat_encounters.duelist_said.connect(func(t: String, call_watch: bool) -> void:
 			if hud != null:
 				hud.show_toast(t)
@@ -4560,6 +4561,11 @@ func _active_archetype() -> String:
 var _staff_blow_id := -1
 var _staff_blow := false
 const STAFF_BLOW_HALF_ARC_COS := 0.7071
+
+
+## Whether the lesson on the straw men is open (CombatEncounters.pupil_fn).
+func _at_the_straw() -> bool:
+	return ValleyOrientation.of(self).step_now() == "straw"
 
 
 func staff_blow_wanted(heavy: bool) -> bool:

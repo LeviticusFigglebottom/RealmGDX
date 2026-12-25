@@ -8915,6 +8915,7 @@
     "valley.combat_encounters.ser_aldric_turns_the_blow_aside": "Ser Aldric turns the blow aside. ",
     "valley.combat_encounters.ask_first_and_i_will_cross": "\"Ask first, and I will cross blades with you.\"",
     "valley.combat_encounters.twice_now_put_it_up_or_i_call": "\"Twice, now. Put it up, or I call the watch.\"",
+    "valley.combat_encounters.past_me_not_at_me": "\"Past me, not at me.\" He steps out of your line.",
     "valley.combat_encounters.watch_to_the_yard": "\"Watch! To the yard!\"",
     "valley.combat_encounters.search": "[@interact] Search {name}",
     "valley.combat_encounters.the_fallen": "the fallen",

@@ -63,6 +63,8 @@ const BENCH_Z := 0.14                   # his hips over the seat's front half
 const GROUND_UP := 0.14                 # who sits on the bare ground: his calves lie on it, not in it
 const BENCH_UP := 0.2                   # its seat is so much higher than the sitting pose was made for (SCALE.md: 0.44 m)
 const SKY_WALK_MIN := 120.0
+## Cloud WE: where nobody stands while it rains.
+const WELLS: Array[String] = ["village_well", "roadside_well", "market_fountain"]
 ## Who keeps their post in any weather.
 const ON_DUTY: Array[String] = ["guard", "watch", "soldier"]
 const WALK_SPEED := ValleyResidents.WALK_SPEED
@@ -1076,7 +1078,8 @@ func _set_out(a: Agent, plan: Dictionary, from: Vector2) -> void:
 	a.walk_to = to
 
 
-## Cloud WE: what the weather asks of people now (WeatherActs.shelter: &"", &"wet" or &"hard"), from clock minute
+## Cloud WE: what the weather asks of people now (WeatherActs.shelter: &"", &"wet" or &"hard"; &"pour": wet, and it rains: nobody
+## stands at a well either; WeWeatherLife.crowd_asks), from clock minute
 ## `minute` on. `first`: it has been so for long (a journey just opened): nobody walks for it.
 func sky(asks: StringName, minute: float, first := false) -> void:
 	if asks == sky_asks:
@@ -1103,9 +1106,12 @@ func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 		for h in 24:            # the sick show themselves for an hour or two at noon, the children are kept in
 			if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and not (a.ill and asks == &"" and h >= ILL_OUT_H[0] and h < ILL_OUT_H[1]):
 				out[h] = a.under_roof
+	var only_well := asks == &"pour" and not a.idle          # rain on people at work: they leave the well, not the work
 	if asks == &"" or a.under_roof < 0 or a.on_duty or (asks == &"wet" and not a.idle):
 		return out
 	for h in 24:
+		if only_well and not bool((a.spots[out[h]] as Dictionary).get("well", false)):
+			continue
 		var kind := String((a.spots[out[h]] as Dictionary)["kind"])
 		if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and kind != "queue" and not VillageDay.stays_out(kind, asks, a.r, a.town.ctx):      # hunger and a fire do not wait for the sun
 			out[h] = int(a.within.get(out[h], a.under_roof))
@@ -1508,7 +1514,7 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 				d = dirs[di >> 1] if di % 2 == 0 else (dirs[di >> 1] + dirs[((di >> 1) + 1) % dirs.size()]).normalized()
 				pt = pp + d * (1.5 + fmod(rad - 1.5 + float(turn) * 0.9, 3.5))
 			_stand(tw, "piece:%d" % pick, pt)
-			return {"anchor": "piece:%d" % pick, "apt": pp, "pt": pt, "yaw": atan2(-d.x, -d.y), "indoors": false, "kind": kind}
+			return {"anchor": "piece:%d" % pick, "apt": pp, "pt": pt, "yaw": atan2(-d.x, -d.y), "indoors": false, "kind": kind, "well": id in WELLS}
 		return {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": false, "kind": kind}
 	if kind == "field":                     # lane N: a strip of his own in the field, along its longer side
 		var fs: Array = tw.rec.get("fields", [])

@@ -215,7 +215,8 @@ func _seat(lv: Node, tw: SettlementCrowd.Town) -> void:
 			continue
 		taken[place] = true
 		var sit := place.begins_with("s")
-		var pos := Vector3((p["at"] as Vector3).x, float(room["floor"]), (p["at"] as Vector3).z)
+		var up := maxf(0.0, float(p["h"]) - InnRoom.POSE_SEAT_M) if sit else 0.0      # on the bench, not in it
+		var pos := Vector3((p["at"] as Vector3).x, float(room["floor"]) + up, (p["at"] as Vector3).z)
 		seated[key2] = {"place": place, "pos": pos, "yaw": float(p["yaw"]), "sit": sit, "name": a2.name}
 		if StandIns.shown():
 			if _people == null or not is_instance_valid(_people):
