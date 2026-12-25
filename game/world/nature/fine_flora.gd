@@ -1803,7 +1803,8 @@ func _bed_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: floa
 		var lip := girth * rr(0.95, 0.99)
 		levels.append(Vector2(y, lip))
 		if k < layers - 1:
-			girth = clampf(girth * (rr(0.84, 0.93) if r() < 0.6 else rr(1.0, 1.05)), 0.62, 1.08)
+			var back := minf(rr(0.07, 0.16), 0.17 / maxf(half_x, half_z))      # a ledge no deeper than a hand is long: its body is one hull
+			girth = clampf(girth * (1.0 - back if r() < 0.6 else rr(1.0, 1.02)), 0.62, 1.08)
 			levels.append(Vector2(y, girth))
 			tones.append(Vector2(hard.x, 1.12 if girth < lip else 0.62))
 	var rings: Array[PackedVector3Array] = []

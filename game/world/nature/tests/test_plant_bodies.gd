@@ -120,7 +120,7 @@ func _run() -> void:
 	bank.finish(null)
 	var kinds: Array[String] = []
 	for v: String in lands.variants:
-		if lands.is_solid(v) and not lands.is_tree(v):
+		if lands.is_solid(v) and (not lands.is_tree(v) or String((lands.variants[v] as Dictionary)["form"]) == "ice"):
 			kinds.append(v)
 	lands.start(kinds, null)
 	lands.ensure()
