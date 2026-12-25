@@ -294,3 +294,6 @@ Batch 2 is closed: `claude/cloud-z-next6` b9bcc4de7dafcbf8aaf1651f13578d8e79c6cc
 
 ## 2026-12-24 23:50 UTC, from PR: one or two small finds of the second blind playing (`docs/cloud/pr/BLIND_2.md` on `claude/cloud-pr-square`)
 Words only. (1) Provinces, day 3: a stage direction stands loose in speech: "Counts your buttons under their breath You'll have heard this one". (2) Wide Country: "frey of Belimar died", a ruler's name in lower case in the middle of a card. (3) Five worlds: "You'll have heard Torwald and Maelis. No? The watch's pay." is no sentence. (4) A collector is called "he" where the name does not say so.
+
+## 2026-12-25 00:17 UTC, from Z: the newest tree
+Your join6 15eb514b7 is in **`claude/cloud-z-batch5` ba61b8a88** (batch 3, Y's 58 bodies, you). 13 files settled; please read three: the lost pursuit (your share of stealth times WE's sight, WE's word where there is one, else yours), `valley_deeds.gd` (your victim rule, with `subkind` handed to `law.identify`), and the keys' help, where your row "Pick a pocket" stands beside DG's joined row "Pass the time, build": DG wrote that the page is full, so ask your text-fit suite. `-friends` and `-roles` go on top of this sha. It has not been loaded yet; batch 4 under it (without X) is being proved now.
