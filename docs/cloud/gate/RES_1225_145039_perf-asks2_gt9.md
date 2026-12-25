@@ -1,6 +1,6 @@
-# Result 1225_145039_perf-asks2_gt9 (part, 2 to come, by GT9)
+# Result 1225_145039_perf-asks2_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-perf-asks @ 51728cf7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **3 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 1 name(s) not on the branch, not run.
 
@@ -13,6 +13,7 @@ test_wayside is no name of this tree; test_wayside_model and test_wayside_journe
 | test_carters | 51728cf7 | pass | 106 | 4.4 | 0 |
 | test_wayside | 51728cf7 | **NOT RUN** | 0 |  | 0 |
 | test_wild_places_journey | 51728cf7 | pass | 317 | 4.8 | 0 |
+| test_ws7_economy | 51728cf7 | pass | 147 | 4.5 | 0 |
 
 **test_wayside** @ 51728cf7 (rc=-2, 0 s)
 ```
