@@ -1,10 +1,31 @@
-# Result 1225_final_twenty_gt6 (part, 7 to come, by GT6)
+# Result 1225_final_twenty_gt6 (part, 6 to come, by GT6)
 - branch: claude/cloud-z-final @ 9a202aef; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT6, 21:12 UTC, before part d, by the lead's word: journeys of number 2 begun and saved on OLD = 9a202aef1b (the build the owner played), read by OLD and by NEW = claude/cloud-z-final 86ae59887d17f9c17901e4ab49d78837c8509591.** Journeys 0 to 5 first (the script counts from 0), then 6 to 19. Of country_by_setting.gd only the loop's bounds come from outside. OLD's side is begun anew: the files of this afternoon were not pushed. GT4: say here in your own RES if you take 10 to 19; until then they stay in my list.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| final_0_1 | 9a202aef | pass | 229 | 3.4 | 0 |
 
-
+final_0_1 @ 9a202aef, lines asked for:
+```
+== OLD 9a202aef, journeys 0 to 1
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+SAVED 0 true true  { "preset": "old_empire", "seed": 104729, "jump_in_year": 2, "player_slots": [0], "home_land": "" }
+WAY 0 ["old_empire", 104729, "", 2] things 321 37178 ms
+SAVED 1 true true  { "preset": "dark_age", "seed": 110880, "jump_in_year": 22, "player_slots": [0], "home_land": "deepwood" }
+WAY 1 ["dark_age", 110880, "deepwood", 2] things 467 33585 ms
+WAYS: done
+rc 0
+== NEW 86ae5988
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+WAY 0 ["old_empire", 104729, "", 2] things 321 34076 ms
+WAY 1 ["dark_age", 110880, "deepwood", 2] things 467 37079 ms
+WAYS: done
+rc 0
+== compare
+2 countries {'bridge': 2, 'dungeon': 30, 'ground': 168, 'hamlet': 8, 'house': 150, 'journey': 2, 'nest': 7, 'place': 71, 'river': 2, 'road': 86, 'site': 172, 'wayside': 90}
+differ: {}
+compare rc 0
+```
