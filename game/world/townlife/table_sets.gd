@@ -43,8 +43,9 @@ static func half_of(model: String) -> float:
 
 ## `sitters` [{key, pos (Vector3, the floor under him), yaw}]; `top_at` (Vector2 x, z) -> the height of what is highest there under a man's
 ## chest, NAN for none. [{model, pos, yaw, key ("" for what is shared)}].
+## `day`: nobody eats today what he ate yesterday, nor what his neighbour at the table has, as long as the kitchen knows two dishes.
 ## `seats`: every bench place of the room [{pos, yaw}]; before those without a table the house's small one stands, whoever sits there.
-static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, wealth: int, seed: int, seats: Array = []) -> Array:
+static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, wealth: int, seed: int, seats: Array = [], day := 0) -> Array:
 	var f := fare(people)
 	var small := stands(seats, top_at_in, people)
 	var wide := float((doc()["stands"] as Dictionary)["half"])
@@ -58,7 +59,9 @@ static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, 
 	var late := h >= rule("late_from") or h < 5.0
 	var out: Array = small.map(func(t: Dictionary) -> Dictionary: return {"model": t["model"], "pos": t["pos"], "yaw": t["yaw"], "key": "", "solid": not bool(t["his"])})
 	var tables: Array = []                                # [{mid: Vector2, n, y, dir}]
+	var turn := -1                                        # one beside the other is served the next dish of the card, and tomorrow each the one after
 	for s: Dictionary in sitters:
+		turn += 1
 		var at := Vector2(s["pos"].x, s["pos"].z)
 		var fwd := Vector2(sin(float(s["yaw"])), cos(float(s["yaw"])))
 		var right := Vector2(-fwd.y, fwd.x)
@@ -73,13 +76,17 @@ static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, 
 		if p == Vector2.INF:                               # a bench by the wall, a settle by the fire
 			continue
 		var id := AiData.key_id(String(s["key"]))
-		var draw := func(n: int) -> float: return RealmRng.draw_f01(seed, id, RealmRng.STREAM_TWN_LIFE, SALT + int(h) * 16, n)
+		var draw := func(n: int) -> float: return RealmRng.draw_f01(seed, id, RealmRng.STREAM_TWN_LIFE, SALT + int(h) * 16 + day * 512, n)
 		var empty: bool = draw.call(0) < (0.75 if late else 0.2)
 		var ware: String = (f["mugs"] as Array)[mini(w, (f["mugs"] as Array).size() - 1)]
 		_put(out, "mug_" + ware + ("_e" if empty else ""), p + right * 0.21 + fwd * 0.05, y, float(s["yaw"]) + 0.5 + draw.call(4), s["key"], top_at, [Vector2.ZERO, -right * 0.42, -right * 0.12 + fwd * 0.16, fwd * 0.1, -right * 0.21 - fwd * 0.08, -right * 0.21 - fwd * 0.16])
 		if meal[0] != "" and draw.call(1) < rule("eats"):
 			var menu: Array = f[meal[0]]
-			var dish: String = menu[mini(int(draw.call(2) * float(w + 1)), menu.size() - 1)]
+			var card: Array = []
+			for m: String in menu.slice(0, maxi(2, w + 1)):
+				if not card.has(m):
+					card.append(m)
+			var dish: String = card[posmod(turn + day, card.size())]
 			if float(meal[1]) > 0.35 + 0.6 * draw.call(3):
 				dish = "done"
 			_put(out, "dish_" + dish, p, y, float(s["yaw"]), s["key"], top_at, [Vector2.ZERO, fwd * 0.06, -right * 0.08])
@@ -95,7 +102,7 @@ static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, 
 	for t2: Dictionary in tables:
 		var mid: Vector2 = t2["mid"]
 		var dir: Vector2 = t2["dir"]
-		var draw2 := func(n: int) -> float: return RealmRng.draw_f01(seed, int(t2["id"]), RealmRng.STREAM_TWN_LIFE, SALT + 7 + int(h) * 16, n)
+		var draw2 := func(n: int) -> float: return RealmRng.draw_f01(seed, int(t2["id"]), RealmRng.STREAM_TWN_LIFE, SALT + 7 + int(h) * 16 + day * 512, n)
 		var things: Array = []
 		if dark(h):
 			things.append("candle_lit")
@@ -150,13 +157,15 @@ static func stands(seats: Array, top_at: Callable, people: String) -> Array:
 ## Puts `model` at `p`, or at the first of `p` + `tries` where the board bears it whole and nothing stands; not at all where there is no room.
 static func _put(out: Array, model: String, p: Vector2, y: float, yaw: float, key: String, top_at: Callable, tries: Array) -> bool:
 	var r := half_of(model)
-	for o: Vector2 in tries:
-		var q := p + o
+	var edge := rule("edge_m") if model.begins_with("mug_") else 0.0         # a hand's breadth from the edge, where the board is wide enough
+	for n in tries.size() * (2 if edge > 0.0 else 1):
+		var q: Vector2 = p + tries[n % tries.size()]
+		var brim := r * 0.85 + (edge if n < tries.size() else 0.0)
 		if out.any(func(x: Dictionary) -> bool: return Vector2(x["pos"].x, x["pos"].z).distance_to(q) < r + half_of(x["model"]) and absf(x["pos"].y - y) < 0.3):
 			continue
 		var borne := true
-		for c: Vector2 in [Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)]:
-			var ty := float(top_at.call(q + c * 0.85))
+		for c: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+			var ty := float(top_at.call(q + c * brim))
 			borne = borne and not is_nan(ty) and absf(ty - y) < 0.05
 		if borne:
 			out.append({"model": model, "pos": Vector3(q.x, y, q.y), "yaw": yaw, "key": key})

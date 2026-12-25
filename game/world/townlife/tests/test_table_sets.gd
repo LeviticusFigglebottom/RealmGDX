@@ -9,6 +9,7 @@ extends SceneTree
 ##   TS7  a house whose benches have no table gets its people's small ones: before each bench place or its neighbour's, a mug on it, never where the
 ##        way past would be shut (planted: a wall 1.2 m before the bench) nor before a bench that has its table; as high as its body is drawn
 ##   TS8  the bench place that is left for the player (the last) has its table first, and that one has no body: he comes and goes freely
+##   TS9  nobody eats today what he ate yesterday, and four at one table do not all eat the same; between a mug and the edge is a hand's breadth
 ##   godot --headless --path game --script res://world/townlife/tests/test_table_sets.gd
 
 const Y := 0.875
@@ -123,5 +124,27 @@ func _run() -> void:
 	var nodes := TownTables.lay(root, TableSets.plan(bench, hall, 19.0, "clanfolk", 1, 7, bench))
 	var solid := nodes.find_children("*", "StaticBody3D", false, false).size()
 	_ok("TS8", bool(his[0]["his"]) and absf(his[0]["pos"].x - bench[3]["pos"].x) < 0.01 and his.size() == solid + 1 and not bool(his[1]["his"]), "the place left for him has its table before the others, and it alone is no wall", "%d tables, %d solid" % [his.size(), solid])
+	var same: Array = []
+	var near_edge: Array = []
+	for p7: String in PEOPLES:
+		for w3 in 4:
+			var was := {}
+			for day in 6:
+				var things2 := TableSets.plan(four(), top, 17.5, p7, w3, 7, [], day)
+				var had := {}
+				for x: Dictionary in things2:
+					if String(x["model"]).begins_with("dish_"):
+						had[x["key"]] = x["model"]
+						if was.get(x["key"], "") == x["model"]:
+							same.append("%s %d: %s on day %d again" % [p7, w3, x["model"], day])
+					elif String(x["model"]).begins_with("mug_") and (0.4 - absf(x["pos"].z) - 0.051 < 0.079 or 1.25 - absf(x["pos"].x) - 0.051 < 0.079):
+						near_edge.append("%s: %s" % [p7, x["pos"]])
+				var kinds := {}
+				for k3: String in had:
+					kinds[had[k3]] = true
+				if had.size() >= 3 and kinds.size() < 2:
+					same.append("%s %d: all eat %s" % [p7, w3, kinds.keys()])
+				was = had
+	_ok("TS9", same.is_empty() and near_edge.is_empty(), "another dish each day and beside each other, no mug at the brink", str(same.slice(0, 4)) + str(near_edge.slice(0, 4)))
 	print("RESULT table_sets %s" % ("ALL_PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(int(fails > 0))

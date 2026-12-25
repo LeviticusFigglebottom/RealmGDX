@@ -9,6 +9,10 @@
   "high_m": 1.1,
   "draw_m": 16.0,
   "shared_m": 1.7,
+  "edge_m": 0.08,
+  "lights": 3,
+  "light_m": 3.6,
+  "light_e": 0.7,
   "eats": 0.75,
   "games_from": 18,
   "late_from": 22,
@@ -26,9 +30,9 @@
   "fjordfolk": {"stand": "board", "mugs": ["wood", "horn", "horn", "horn"], "morning": ["porridge"], "day": ["fish", "stew", "fish", "trencher"], "jug": "jug_clay", "shared": ["loaf_round", "cheese_cut"], "games": ["dice_cup"]},
   "fenfolk": {"stand": "barrel", "mugs": ["clay", "clay", "clay", "pewter"], "morning": ["porridge"], "day": ["fish", "stew", "fish", "pie"], "jug": "jug_clay", "shared": ["loaf_round", "cheese_cut"], "games": ["card_game", "dice_cup"]},
   "imperial": {"stand": "round", "mugs": ["clay", "cup", "cup", "cup"], "morning": ["flat"], "day": ["flat", "fish", "trencher", "fish"], "jug": "jug_wine", "shared": ["loaf_round", "cheese_cut"], "games": ["dice_cup"]},
-  "wellfolk": {"stand": "tray", "mugs": ["clay", "glass", "glass", "glass"], "morning": ["flat"], "day": ["flat", "flat", "stew", "rice"], "jug": "jug_clay", "shared": ["loaf_flat"], "games": ["dice_cup"]},
+  "wellfolk": {"stand": "tray", "mugs": ["clay", "glass", "glass", "glass"], "morning": ["flat"], "day": ["flat", "stew", "rice", "flat"], "jug": "jug_clay", "shared": ["loaf_flat"], "games": ["dice_cup"]},
   "steppe_riders": {"stand": "painted", "mugs": ["bowl", "bowl", "bowl", "cup"], "morning": ["flat"], "day": ["stew", "trencher", "stew", "trencher"], "jug": "jug_clay", "shared": ["loaf_flat", "cheese_cut"], "games": ["dice_cup"]},
-  "canopy_kin": {"stand": "cane", "mugs": ["cane", "cane", "cane", "bowl"], "morning": ["rice"], "day": ["rice", "rice", "fish", "rice"], "jug": "jug_clay", "shared": ["loaf_flat"], "games": ["dice_cup"]},
+  "canopy_kin": {"stand": "cane", "mugs": ["cane", "cane", "cane", "bowl"], "morning": ["rice"], "day": ["rice", "stew", "fish", "rice"], "jug": "jug_clay", "shared": ["loaf_flat"], "games": ["dice_cup"]},
   "hedgefolk": {"stand": "stump", "mugs": ["clay", "clay", "clay", "clay"], "morning": ["porridge"], "day": ["pie", "stew", "pie", "pie"], "jug": "jug_clay", "shared": ["cheese_cut", "loaf_cut"], "games": ["card_game"]},
   "forgefolk": {"stand": "board", "mugs": ["clay", "pewter", "pewter", "pewter"], "morning": ["porridge"], "day": ["stew", "trencher", "trencher", "pie"], "jug": "jug_pewter", "shared": ["loaf_round", "cheese_cut"], "games": ["dice_cup"]}
  }

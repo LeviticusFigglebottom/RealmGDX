@@ -59,7 +59,7 @@ func _run() -> void:
 		var fl: float = sit[0]["pos"].y
 		var feel := TownTables.top_of(c.v, fl)
 		var t0 := Time.get_ticks_usec()
-		var things := TableSets.plan(sit, feel, who["hour"], who["people"], who["wealth"], int(who["seed"]), who["seats"])
+		var things := TableSets.plan(sit, feel, who["hour"], who["people"], who["wealth"], int(who["seed"]), who["seats"], int(who["day"]))
 		var ms := (Time.get_ticks_usec() - t0) / 1000.0
 		var at_table := sit.filter(func(s: Dictionary) -> bool:
 			var y := float(feel.call(Vector2(s["pos"].x, s["pos"].z) + Vector2(sin(float(s["yaw"])), cos(float(s["yaw"]))) * TableSets.rule("reach_m")))

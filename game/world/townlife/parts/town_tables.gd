@@ -29,25 +29,26 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 	_t = POLL_S
 	var here := who_sits(tl, lv)
 	var h: float = here.get("hour", 12.0)
-	var key := 0 if (here["sitters"] as Array).is_empty() else hash([int(h * 2.0), here["people"], here["wealth"],
+	var key := 0 if (here["sitters"] as Array).is_empty() else hash([int(here["day"]), int(h * 2.0), here["people"], here["wealth"],
 		(here["sitters"] as Array).map(func(s: Dictionary) -> Array: return [s["key"], (s["pos"] as Vector3).snappedf(0.05), snappedf(float(s["yaw"]), 0.05)])])
 	if key == _key and (key == 0 or is_instance_valid(_root)):
 		return
 	_key = key
-	_things = [] if key == 0 else TableSets.plan(here["sitters"], top_of(lv, float(here["sitters"][0]["pos"].y), _solid()), h, here["people"], here["wealth"], int(here["seed"]), here["seats"])
+	_things = [] if key == 0 else TableSets.plan(here["sitters"], top_of(lv, float(here["sitters"][0]["pos"].y), _solid()), h, here["people"], here["wealth"], int(here["seed"]), here["seats"], int(here["day"]))
 	if _things.is_empty():
 		_draw(lv, [])
 
 
 ## {sitters, people, wealth, hour, seed}: everybody on a bench within draw_m of him, and himself.
 static func who_sits(tl: Object, lv: Node) -> Dictionary:
-	var out := {"sitters": [], "seats": [], "people": "", "wealth": 1, "seed": 1, "hour": 12.0}
+	var out := {"sitters": [], "seats": [], "people": "", "wealth": 1, "seed": 1, "hour": 12.0, "day": 0}
 	var body := lv.get(&"player_actor") as Node3D
 	if body == null or not is_instance_valid(body) or bool(lv.get(&"_in_dungeon")):
 		return out
 	var me := body.global_position
 	var far := TableSets.rule("draw_m")
 	out["hour"] = TownLife.hour_of(lv)
+	out["day"] = TownLife.today(lv)
 	var d: Variant = lv.get(&"ai_director")
 	var res: ValleyResidents = (d as AiDirector).residents if d is AiDirector and is_instance_valid(d) else null
 	if res != null:
@@ -123,6 +124,16 @@ static func lay(host: Node, things: Array) -> Node3D:
 			b.add_child(cs)
 			root.add_child(b)
 			b.global_position = (t["pos"] as Vector3) + Vector3(0.0, cy.height * 0.5, 0.0)
+	var lit := 0
+	for t2: Dictionary in things:
+		if t2["model"] == "candle_lit" and lit < int(TableSets.rule("lights")):       # a hall of candles gives the light of a few
+			lit += 1
+			var o := OmniLight3D.new()
+			o.light_color = Color(1.0, 0.76, 0.45)
+			o.light_energy = TableSets.rule("light_e")
+			o.omni_range = TableSets.rule("light_m")
+			root.add_child(o)
+			o.global_position = (t2["pos"] as Vector3) + Vector3(0.0, 0.24, 0.0)
 	for m: String in by:
 		var mm := AiVoxelModels.make_multimesh("Table_" + m, m, (by[m] as Array).size())
 		if mm == null:
