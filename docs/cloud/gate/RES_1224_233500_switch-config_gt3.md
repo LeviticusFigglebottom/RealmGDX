@@ -1,0 +1,1 @@
+# Result 1224_233500_switch-config_gt3 (taken by GT3, 00:06 UTC: test_config_region_reach test_config_seed_worlds test_config_live_world test_config_live_wilds test_preset_rules_by_rule test_preset_rules_reach test_config_chronicle_reach test_world_living_economy)
