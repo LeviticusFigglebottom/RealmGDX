@@ -1083,7 +1083,7 @@ func _someone_inside() -> bool:
 
 ## RigActor._move hands the carried body here instead of walking it (the RigActor.carrier hook).
 func carry(actor: RigActor, _dt: float) -> void:
-	if lets_off:
+	if lets_off and actor.fsm.hitstop <= 0.0:      # (struck, his body is held for a moment, and is drawn as it was)
 		lets_off = false
 		if actor == rider and let_off.is_valid() and bool(let_off.call()):
 			return

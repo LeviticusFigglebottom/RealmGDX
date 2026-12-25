@@ -215,7 +215,7 @@ var _hung_low := 0.0
 var _by := ""
 
 
-func _carry(a: RigActor, hb: HorseBody, tick: int) -> void:
+func _carried_by(a: RigActor, hb: HorseBody, tick: int) -> void:
 	var by := _held(a, hb)
 	if not _by.ends_with(String(by[0]) + " ") or by[0] == "" and not _by.ends_with("- "):
 		_by += "%d:%s " % [tick, by[0] if by[0] != "" else "-"]
@@ -300,7 +300,7 @@ func _run() -> void:
 		last_step = h.distance_to(prev)
 		peak_y = maxf(peak_y, h.y)
 		prev = h
-		_carry(a, hb, i)
+		_carried_by(a, hb, i)
 		var way := a.anim.mount_u()
 		if a.anim.getting_on != null and way > 0.37 and way < 0.83:
 			var top := hb.seat_world()
@@ -483,7 +483,7 @@ func _run() -> void:
 		jump = maxf(jump, h.distance_to(prev))
 		last_step = h.distance_to(prev)
 		prev = h
-		_carry(a, hb, i)
+		_carried_by(a, hb, i)
 	_told("DISMOUNT")
 	a.rig.position.y += 0.3
 	var hung := _held(a, hb)

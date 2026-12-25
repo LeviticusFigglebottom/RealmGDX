@@ -182,12 +182,12 @@ func _run() -> void:
 				a.receive_hit({attacker = null, attacker_id = 99, target = a, target_id = a.actor_id, zone = &"torso", bone = &"", point = a.global_position,
 					from = a.global_position + Vector3(1.0, 0.0, 0.0), dir = Vector3.LEFT, push = Vector3.LEFT, swing = &"right", heavy = false, family = &"sword", kind = &"swing",
 					style = &"simple", stance = &"guard", from_back = false, damage = 12.0, dtype = "slash", knock = 0.3, poise = 2.0})
-		var i := await _ticks(6, _free_again)
+		var i := await _ticks(12, _free_again)
 		var off := a.global_position.y - vm._floor_at(a.global_position, spot.y)
 		var busy := a.fsm.is_busy()
 		var p := a.global_position
 		await _ticks(40)
-		var good := i <= 3 and _free_again() and absf(off) < 0.12 and _most < (hop + 0.03 if what == "a dodge" else 0.12) and _nearest > 0.3
+		var good := i <= (10 if what == "a blow" else 3) and _free_again() and absf(off) < 0.12 and _most < (hop + 0.03 if what == "a dodge" else 0.12) and _nearest > 0.3
 		if what == "a dodge":
 			good = good and busy and a.global_position.x - p.x > 0.5
 		elif what == "a stroke":
