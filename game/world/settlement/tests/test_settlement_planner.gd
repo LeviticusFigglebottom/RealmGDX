@@ -321,7 +321,7 @@ func _run() -> void:
 	_ok(strays.is_empty() and seen_n[0] >= PEOPLES.size() * 10, "no house of %d hamlets of %d peoples (%d homes) stands outside its hamlet %s" % [seen_n[0], PEOPLES.size(), seen_n[1], str(strays)])
 	var planted: Array[String] = []
 	SettlementCity.tool_no_verge = true
-	_strays("imperial", [1, 2], planted, [0, 0])
+	_strays("imperial", [1, 2, 3, 4], planted, [0, 0])
 	SettlementCity.tool_no_verge = false
 	_ok(planted.size() >= 2, "planted: hamlets that string out along the road are found (%d)" % planted.size())
 	# A village keeps its shape: whichever of them it has, its homes stand in it and not in a row down the road.

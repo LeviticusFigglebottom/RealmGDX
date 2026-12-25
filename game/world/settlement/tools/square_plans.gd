@@ -2,10 +2,12 @@ extends SceneTree
 ## Squares from above, close: the middle of each outlying place of a few worlds, its ground by material, its houses with their doors,
 ## its things by kind; with `before=1` the same places with the squares of an older country beside them. Headless:
 ##   godot --headless --path game --script res://world/settlement/tools/square_plans.gd -- out=/abs/dir [seeds=1,2,3,4] [tiers=0,1,2,3] [span=76] [before=1] [folk=hearthfolk,clanfolk]
-## Prints a line for each: SQUARE seed place tier people form, how much of its rim is fronted, its things, its faults.
+## With `journey=1` (REALM_REGION=1) the country of a journey begun with that seed: its people, trades and names, as he who plays it meets them.
+## `flat=1`: no pictures. Prints a line for each: SQUARE seed place tier people form, how much of its rim is fronted, its things, its faults.
 
 const D := preload("res://world/region/region_design.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
+const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
 const M := 0.125
 const THINGS := {"market_stall": Color(0.85, 0.2, 0.15), "village_well": Color(0.1, 0.4, 0.95), "roadside_well": Color(0.1, 0.4, 0.95), "market_fountain": Color(0.1, 0.4, 0.95),
 	"water_trough": Color(0.35, 0.7, 1.0), "bench": Color(0.45, 0.2, 0.05), "notice_board": Color(1.0, 0.9, 0.1), "tree_ring": Color(0.05, 0.35, 0.05),
@@ -26,31 +28,45 @@ func _run() -> void:
 	SettlementPlanner.tool_tiers = tiers
 	Quarter.tool_on = args.has("quarters")
 	SettlementPlanner.tool_facts = Array(String(args.get("folk", "")).split(",", false)).map(func(c: String) -> Dictionary: return {"culture": c})
+	var kinds := {}
 	for sv: String in String(args.get("seeds", "1,2,3,4")).split(",", false):
 		var bel := ValleyLandscapeBuilder.new()
 		bel.prepare(int(sv))
 		for old: bool in ([true, false] if args.has("before") else [false]):
 			MarketPlace.tool_off = old
-			var plan := D.make_plan(int(sv), [], 0, {})
+			var d := JourneyCountry.lay(int(sv), String(args.get("preset", "old_empire"))) if args.has("journey") else D.new()
+			var plan := D.make_plan(int(sv), [], 0, {}) if not args.has("journey") else d.plan
 			var k := 0
 			for h: Dictionary in plan["hamlets"]:
 				if String(h["id"]) != "hub" and k < tiers.size():
 					h["tier"] = tiers[k]
 					k += 1
-			var d := D.new()
-			d.setup(bel, int(sv), plan, true)
+			if not args.has("journey"):
+				d.setup(bel, int(sv), plan, true)
+			if args.has("journey"):                    # what the Chronicle says of each, and what its ground is worth to every trade
+				var trades: Array = SettlementPlanner.rules_of(d)["trades"]
+				for pf: Dictionary in SettlementPlanner.profiles(d, d.settlement_facts, d.settlement_knobs):
+					var hm: Dictionary = pf["hamlet"]
+					var worth := {}
+					for t in trades.size():
+						worth[trades[t]["id"]] = snappedf(float(pf["scores"][t]), 0.01)
+					print("PLACE %s %s souls %d tier %d wealth %d people %s land %s, lives by %s | fit %s | worth %s" % [sv, hm["id"], int(hm.get("population", 0)), int(hm.get("tier", 0)), int(pf["wealth"]), pf["culture"], hm.get("biome", ""), pf["trade"], pf["fit"], worth])
 			for rec: Dictionary in d.settlement_recs:
 				var pcs: Array = rec["centre_pieces"]
 				var faults: Array = SettlementAudit.faults(d, rec).filter(func(f: String) -> bool: return f.contains("square") or f.contains("quarter") or f.contains("door"))
 				print("SQUARE %s %s %-7s %-11s %-9s %s fronted %.2f | %s | misses %s | %s" % [sv, rec["hamlet_id"], rec["tier"], rec["culture"], (rec["space"]["form"] if rec.has("space") else "before"),
 					(rec["square"] as Rect2).size.snappedf(1.0), MarketPlace.fronted(rec) if rec.has("space") else 0.0, pcs.map(func(p: Dictionary) -> String: return "%s:%s" % [p["type"], p.get("by", "")]), rec["misses"], faults])
 				for q0: Dictionary in rec.get("quarters", []):
+					kinds[q0["kind"]] = int(kinds.get(q0["kind"], 0)) + 1
 					print("QUARTER %s %s %s lies %s, trade %s, %d roads, %s; houses %s" % [sv, rec["hamlet_id"], q0["kind"], q0["lies"], rec["trade"], SettlementPlanner.road_arms(d, {"id": rec["hamlet_id"], "node": rec["hamlet_id"]}).size(),
 						"open" if q0["open"] != Vector2.ZERO else "closed", (rec["buildings"] as Array).map(func(b0: Dictionary) -> String: return "%s>%s" % [b0["type"], b0["model"]])])
 					if q0["open"] != Vector2.ZERO or q0["lies"] == "climb":
 						var li := VillageShape.lie(d, rec["pos"])
 						print("   lie: water %.0f slope %.3f knoll %.1f" % [li["water"], li["slope"], li["knoll"]])
+				if args.has("flat"):
+					continue
 				_picture(d, rec, out.path_join("sq_s%s_%s_%s_%s.png" % [sv, rec["hamlet_id"], rec["tier"], "before" if old else "after"]), String(args.get("span", "76")).to_float())
+	print("KINDS %s: %s" % [args.get("preset", "old_empire") if args.has("journey") else "demo", kinds])
 	print("SQUARE_PLANS: done")
 	quit()
 

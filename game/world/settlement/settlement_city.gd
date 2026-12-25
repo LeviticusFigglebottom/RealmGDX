@@ -744,6 +744,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	if not qr.is_empty():
 		var wet_m := float(VillageShape.lie(design, c)["water"])
 		qk = Quarter.hamlet_kind(r, pf, culture, wet_m, s, ent)
+		if tier == "village":
+			qk = Quarter.village_kind(r, qr, qk, culture, s, ent)
 		var own := Quarter.houses(r, qr, qk, homes_n, pf, work, wet_m, s, ent)
 		work = own["works"]
 		homes_n = int(own["homes"])
@@ -761,7 +763,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var sq: Array = tr.get("square", [12.0, 10.0])
 	# ---- a village's shape: what its ground offers and its people like
 	var sh := {}
-	if tier == "village":
+	if tier == "village" and qr.is_empty():
 		g.lie = VillageShape.lie(design, c)
 		var shape := VillageShape.pick(r, cr, g.lie, String(hm.get("shape", pf.get("shape", ""))), s, ent)
 		town["shape"] = shape
@@ -987,7 +989,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	if String(cr.get("walls", "")) != "" and String(wspec.get("type", "none")) != "none":
 		wspec = wspec.duplicate()
 		wspec["type"] = String(cr["walls"])
-	var walled: bool = String(wspec.get("type", "none")) != "none" and not (tr.get("walls", {}) as Dictionary).get(String(wspec.get("type", "none")), {}).is_empty()
+	var walled: bool = qr.is_empty() and String(wspec.get("type", "none")) != "none" and not (tr.get("walls", {}) as Dictionary).get(String(wspec.get("type", "none")), {}).is_empty()
 	var suburb := int(round(float(homes_n) * float(tr.get("suburb", 0.08)))) if walled else 0
 	ringed = maxi(ringed, 0)
 	var made := ringed + b.fill_homes(homes_n - suburb - ringed, trade, spread)
@@ -2572,7 +2574,7 @@ class Build:
 				var sp := spot(int(cd[1]), float(cd[2]), side, model, 0.3 if cx.rows else 0.8)
 				if not fits(sp, 0.1 if cx.rows else 0.6, anyhow):
 					continue
-				if not space.is_empty() and (["landmark", "inn"].has(role) or MarketPlace.HALLS.has(type)) \
+				if not space.is_empty() and MarketPlace.faces_it({"role": role, "type": type}) \
 						and MarketPlace.turns_away(sp["pos"], sp["dir"], half_of(model, 0), space["poly"]):
 					continue
 				var extra := {}

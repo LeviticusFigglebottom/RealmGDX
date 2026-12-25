@@ -5,6 +5,9 @@ extends SceneTree
 ## Also how often each place was planned (a town short of its houses is planned again, reaching farther).
 
 
+const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -21,26 +24,14 @@ func _run() -> void:
 			var got := _one(int(sv), int(rev), String(args.get("preset", "old_empire")))
 			houses += got.x
 			all += got.y
-		print("OVERLAPS rev %s: %d pairs among %d houses" % [rev, all, houses])
+		print("OVERLAPS %s rev %s: %d pairs among %d houses" % [args.get("preset", "old_empire"), rev, all, houses])
 	quit()
 
 
 func _one(sv: int, rev: int, preset: String) -> Vector2i:
-	var s := ValleySession.new()
-	s.boot({"seed": sv, "jump_in_year": 2, "player_slots": [0], "preset": preset})
-	var plan := RegionDesign.plan_for(s, s.active_settlement_id, s.world_seed, {})
-	var given: Dictionary = SettlementPlanner.journey_inputs(s, plan, RegionLay.key_of(s.world_seed, s.active_settlement_id))
-	var bel := ValleyLandscapeBuilder.new()
-	bel.prepare(s.home_land_seed, &"temperate_meadow", false, s.home_land_rev)
-	var d := RegionDesign.new()
-	d.country_rev = rev
-	d.settlement_facts = given.get("facts", {})
-	d.settlement_knobs = given.get("knobs", {})
-	d.variant_of = given.get("variant_of", Callable())
-	d.ruined = given.get("ruined", {})
 	var laps := {}
 	SettlementPlanner._Ctx.on_lap = func(what: String) -> void: laps[what] = int(laps.get(what, 0)) + 1
-	d.setup(bel, s.world_seed, plan, true)
+	var d := JourneyCountry.lay(sv, preset, rev)
 	SettlementPlanner._Ctx.on_lap = Callable()
 	var out := Vector2i.ZERO
 	for rec: Dictionary in d.settlement_recs:

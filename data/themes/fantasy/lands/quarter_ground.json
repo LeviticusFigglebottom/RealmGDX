@@ -1,9 +1,17 @@
 {
  "format": "realm-quarter-ground",
  "schema_version": 1,
- "doc": "How a quarter lies on its ground (Quarter); WHAT it is made of stands in quarters.json beside this. tiers: the sizes of place laid out as quarters so far; asked: the homes the records' rules would give, least and most, read as the span of `houses` there; wide, long: metres of the common ground for the fewest and the most houses; garden_m behind each house; front_m: metres of the common ground's rim for each house; free_m: a cart's way round the common thing. reasons: by kind of quarter, what makes its form, the first whose lie is there (a third of them the next). lays: each reason. when: spans of the lie (VillageShape.lie: water metres, slope, knoll; ways: how many roads go out). open: the side where no house stands, towards the water, the hill, the fields across the way or the wood. long, wide: times the ground's own. back, gap: metres a house stands back, and from its neighbour, least and most. row: metres of the lane up the hill on which the homes stand. alehouse: only there an inn has a house of its own; elsewhere the bed is in one of the homes. region: laid over the region's rules in such a country: hamlets are founded on a bank, a slope and under a hill as villages are, with less of the land levelled, and through_share of home's own lie on a road that goes on. acres: fields of a kind of quarter, laid from its open side in long strips. beside: what else lies about on its ground. trades: digging trades belong to land whose economy has at least ore_from of stone or iron; elsewhere they are worth so much of it, and one place in the country has one; neighbour_m: how near two places of one trade are too many.",
+ "doc": "How a quarter lies on its ground (Quarter); WHAT it is made of stands in quarters.json beside this. tiers: the sizes of place laid out as quarters so far; houses: the fewest and the most there, one more for a rich place; souls: how many of the Chronicle's people make the fewest and the most; asked, where nobody is counted: the homes the records' rules would give, least and most, read as the span of `houses` there; wide, long: metres of the common ground for the fewest and the most houses; garden_m behind each house; front_m: metres of the common ground's rim for each house; free_m: a cart's way round the common thing. reasons: by kind of quarter, what makes its form, the first whose lie is there (a third of them the next). lays: each reason. when: spans of the lie (VillageShape.lie: water metres, slope, knoll; ways: how many roads go out). open: the side where no house stands, towards the water, the hill, the fields across the way or the wood. long, wide: times the ground's own. back, gap: metres a house stands back, and from its neighbour, least and most. row: metres of the lane up the hill on which the homes stand. alehouse: only there an inn has a house of its own; elsewhere the bed is in one of the homes. region: laid over the region's rules in such a country: hamlets are founded on a bank, a slope and under a hill as villages are, with less of the land levelled, and through_share of home's own lie on a road that goes on. acres: fields of a kind of quarter, laid from its open side in long strips. beside: what else lies about on its ground. trades: digging trades belong to land whose economy has at least ore_from of stone or iron; elsewhere they are worth so much of it, and one place in the country has one; neighbour_m: how near two places of one trade are too many.",
  "tiers": {
   "hamlet": {
+   "houses": [
+    4,
+    8
+   ],
+   "souls": [
+    30,
+    140
+   ],
    "asked": [
     6,
     15
@@ -246,6 +254,16 @@
    "through_share": 0.34
   }
  },
+ "names": {
+  "farmyard": ["%s Grange", "%s Crofts", "Nether %s"],
+  "mill_yard": ["%s Mill", "%s Mill End"],
+  "landing": ["%s Landing", "%s Staithe"],
+  "saw_yard": ["%s Wood", "%s Clearing"],
+  "pit_head": ["%s Pit", "%s Delf"],
+  "forge_yard": ["%s Forge", "%s Smithy"],
+  "fold": ["%s Fold", "%s Sheepcote"],
+  "posting_yard": ["%s Cross", "%s Stage"]
+ },
  "acres": {
   "farmyard": 3,
   "mill_yard": 2
@@ -264,6 +282,18 @@
   ],
   "ore_from": 1.4,
   "elsewhere": 0.45,
-  "neighbour_m": 1200.0
+  "neighbour_m": 1200.0,
+  "neighbour": 0.7,
+  "again": 0.75,
+  "usual": {"grain": 0.59, "fish": 0.94, "timber": 0.61, "stone": 0.85, "iron": 0.51, "cloth": 0.65, "trade": 0.95},
+  "ground": {
+   "grain": {"base": 0.55, "fit": {"open": 0.5, "flat": 0.3}},
+   "fish": {"base": 1.35, "water_m": 60.0},
+   "timber": {"base": 0.15, "fit": {"wood": 1.0}},
+   "stone": {"base": 0.45, "fit": {"relief": 0.45}},
+   "iron": {"base": 0.4, "fit": {"relief": 0.35, "site": 0.3}},
+   "cloth": {"base": 0.4, "fit": {"open": 0.6, "relief": 0.15}},
+   "trade": {"base": 0.35, "fit": {"roads": 1.7}}
+  }
  }
 }
