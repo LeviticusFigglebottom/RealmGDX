@@ -26,6 +26,17 @@ FAIL A Belorgard's flora scatter and shared variants unchanged (e49e11a9e773e9be
 ```
 So the shipped ground gives the same plants as a fresh one, both digests. The FAIL is the same in both runs: it is the number written into the test (`BEL_DIGEST` ba7fc91e..., `LIVE_DIGEST` 707b5885.../6198 at test_biome_flora.gd:26 and 34) that no longer fits this tree, not the cache.
 
+**WHY THE TERRAIN DIFFERS (01:29 UTC): THE SWITCH, nothing else.** Three bakes on f3bd0f7e, one box:
+
+| terrain_c2a361a87bab899d4d1e163f.bin | bytes | sha256 |
+|---|---|---|
+| shipped | 10115928 | 404c2537425268be |
+| fresh, as it is (country on) | 10129931 | 03ac8a3057a47750 |
+| fresh, REALM_REGION=0 | 10115928 | **404c2537425268be, the shipped one** |
+
+So it is neither chance nor PC against Linux: the shipped file was baked while the country was off, and with it on the home valley's terrain meshes come out otherwise. The field is the same in all three (dee75c3dfa94fb7c). The digests say the same: 85cb80fd, where the country is off by default, gives the test's own numbers (ba7fc91e1d7def84/11126, 707b5885e203055b/6198); f3bd0f7e with it on gives e49e11a9.../958a15b2.
+**What follows:** bake once more with the switch ON (`shipped_cache_check.sh --write` on the final sha) and set the two pins of test_biome_flora anew. Mind that a journey with the country off then asks for the other mesh: both have the same file name, so the name does not tell the two apart. Whether the game notices, or a journey of the one kind is given the other's mesh, is to be looked at (by the name alone, not tried).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | shipped_cache_check (rows_A_and_B) | f3bd0f7e | **FAIL** rc=1 | 299 | 4.0 | 0 |
