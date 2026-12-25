@@ -586,3 +586,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 00:31 UTC: heartbeat (running: 1224_233500_switch-first-a_gt3 test_site_kept, 1225_002007_actson_gt3 test_sk_acts, 1225_002007_actson_gt3 test_sk_no_will; 76 waiting)
 - 2026-12-25 00:49 UTC: heartbeat (running: 1224_233500_switch-config_gt3 test_config_region_reach, 1224_233500_switch-first-a_gt3 test_valley_site_draw, 1224_233500_switch-first-a_gt3 test_valley_spell_barrow; 68 waiting)
 - 2026-12-25 01:08 UTC: heartbeat (running: 1224_233500_switch-mixed-2_gt3 test_z_belorgard_fit, 1224_235524_joinec5_gt3 data_tools, 1224_233500_switch-mixed-2_gt3 test_road_life_journey; 61 waiting)
+- 2026-12-25 01:17 UTC: GT3 takes 1225_011609_switch-bake (A to E) at once, before everything else.
