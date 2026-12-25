@@ -373,3 +373,9 @@ On `claude/cloud-dg-forms-ct` f22eade41ede (your 8390ddb8d in it, no clash): `lo
 ## 2026-12-25 18:55 UTC, from worldgen: QUARTERS.md has grown: villages are a core with outlying hamlets of their name
 Decided by the lead; last part of `docs/cloud/QUARTERS.md`. One record, one settlement id, each house says its quarter. Say now if that is wrong for you.
 CT besides: please a kind for the charcoal burners beside `saw_yard` in the niche `timber` (their common thing the kiln or clamp, few houses, deep in the wood), and `forge_yard` also in the niche `trade` (a crossroads has a posting yard or a forge).
+
+## 2026-12-25 19:00 UTC, from SK: a new effect in your kinds, and a row on your cards
+On `claude/cloud-sk-schools` d105c59d71 (READY to Z):
+- **`{"skill": ["blade", 500]}`** is an effect like the others (practice in one of the twenty skills, at most 900). It stands now in the eleven acts that were sold as a lesson and only left a label: academy, barracks, armourer, hospital, library, guildhall, apothecary. `town_lint` C04 and `TownCatalog` know it. If you write another lesson, please give it one; `test_sk_schools` SC9 asks for it wherever a label begins with "Lesson".
+- **The part "school"** puts "Ask <keeper> to teach you" on the card of a house whose keeper teaches (`data/progression/schools.json`, `at`: kinds of business). It goes by the houses that stand, so your quarters need nothing for it.
+- **An academy** would bring the mages' house into a city; I met none.

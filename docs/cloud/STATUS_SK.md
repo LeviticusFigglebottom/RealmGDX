@@ -1,5 +1,16 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+**2026-12-25 19:00 UTC. HANDOFF, the newest; read this one.**
+| Part | Branch, sha | State |
+|---|---|---|
+| teachers and schools in the country's places | `claude/cloud-sk-schools` d105c59d715a59274fb82b61b11c8ce319610567 | **READY for batch 10** (INBOX_Z: what ran where, and three reds of plain batch 10) |
+| what a spell leaves; Ser Aldric steps aside | `cloud-sk-magic-ten`, `cloud-sk-aldric-aside` | in batch 10 |
+
+- **Page:** `sk/reach/schools.md` on the branch; table `sk/TEACHERS_TOWNS.md`. **NOT GPU-verified**, photo list at the page's end.
+- **Not proved:** a city's mages (no journey met had an academy); the drills by saddle, forge, forage, bargain, charm and new ground (they count what the skills' own tests play); the prehistoric theme played.
+- **Next, if the lead wants it:** the academy as a must of a city (asked in INBOX_LEAD); a quarter's own name in the talk of who teaches, once worldgen's plan carries quarters; rivals.
+- **Traps:** two valley walks at once, not three beside a long one (a walk grows to 5.4 GB). Both `town_lint.py` and `TownCatalog.EFFECT_KEYS` list the effects. What `SkillBook.fx` keeps goes by `fx_sign`.
+
 **2026-12-25 16:15 UTC, teachers and schools: `claude/cloud-sk-schools` 0905f1aaa92572345f154aa25ffa26a6a9183787, on batch 10 b53f752c53. NOT READY yet, its neighbours run.** Page: `sk/reach/schools.md` on the branch; table: `sk/TEACHERS_TOWNS.md`.
 - One teacher in a hamlet, two in a village, seven in a town and twelve in a city, one more by night; each keeps a house that stands there. Taken on by coin, work, herbs or a proof; after two lessons a step he does by his own keys and keeps.
 - Green here: `test_sk_schools` 9/9 (nine planted faults caught), `test_sk_schools_live` by keys from New Journey: yard 7/7, hamlet 5/5, night 5/5, drills 6/6; every script loads; book 11/11, teachers 9/9, tree page, knobs.

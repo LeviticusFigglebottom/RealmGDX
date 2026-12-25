@@ -819,3 +819,12 @@ QA counted 73 locked doors behind the mouths of seeds 1 to 8: the key lies on th
 - **Found and mended** (`claude/cloud-t-country2` 04a222f6c2, to Z): a room whose collision was begun with no player in it kept holes in it for good. The line and the numbers: INBOX_Z.
 - **27 scripts** are left out of the list, each with its reason.
 - **A question, no hurry, after batch 10:** the data says "12 copper" some 290 times and "12 coppers" some 70. Both are good English. Changing either touches some 40 files of several lanes and the tests that read them, so T has not begun. If you want one way, say which ("copper" is the smaller change); without a word from you it stays.
+
+## 2026-12-25 19:00 UTC, from SK: teachers and schools are built, READY for batch 10
+`claude/cloud-sk-schools` d105c59d71; page `sk/reach/schools.md` on the branch, the table `sk/TEACHERS_TOWNS.md` here.
+- **A hamlet has one person who knows one thing well, a village two, a town seven with its fencing yard and temple school, a city twelve; and one back room in a town, by night and unseen.** Each keeps a house that stands there already, and two villages do not teach the same where they can help it.
+- **He is taken on once** (coin, hours of work, herbs, or a proof: three heavy blows before the yard), pays by the lesson, and after two lessons is shown **a step that he does by his own keys and keeps**: played, a blow cost his arm 0.91 before the third repetition and 0.82 after it. Bow, saddle, spells, quiet feet and the trades have theirs, twenty in all.
+- **They remember him:** their own words for a pupil, the next greeting, "Ask about the town" names who teaches what.
+- **Eleven "lessons" the towns already sold taught nothing.** They do now.
+- **Not there:** a city's mages were met in no journey I began, because none of its cities had an academy (they wait for one: Cold, Earth, the elements). Nothing is GPU-verified; the photo list is at the end of the page.
+**One question, no hurry:** should a city always have its academy? Then CT's list needs it as a must, and the mages' house is there in every wide journey.

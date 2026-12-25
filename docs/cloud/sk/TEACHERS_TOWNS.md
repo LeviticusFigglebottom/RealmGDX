@@ -1,6 +1,6 @@
 # Who teaches where (cloud SK, 25 December; asked for by the lead at 10:08 ET)
 
-Read in the code of batch 10 (501ccb32a8), not played yet. **exists**: he can learn it there today. **hollow**: the card says "lesson" and takes his coin, and no skill
+**Built since: `claude/cloud-sk-schools` d105c59d71, READY; how it plays: `reach/schools.md` there.** Section 1 is how it was, read in the code of batch 10 (501ccb32a8). **exists**: he can learn it there today. **hollow**: the card says "lesson" and takes his coin, and no skill
 changes. **joined**: the person and the house stand there already, and get a true lesson. **new**: nothing of the kind.
 
 **In one line: Belorgard teaches nineteen of the twenty skills; every other place in the country teaches none. Five of its houses sell lessons that leave a label for some days which nothing reads.**
@@ -31,7 +31,7 @@ changes. **joined**: the person and the house stand there already, and get a tru
 | **Low quarter, any town** | 1 of these | the gaming house, the slum lodging or the pawnbroker | roguery, short blade, Rot | 90 | new |
 
 Which of them a place has goes by the houses it truly has, then by its seed, so two towns differ. No place has a second teacher of one skill.
-A quarter's name is used as soon as worldgen's plan carries it (`CityDay.quarter_of`); the choice goes by the houses, so it holds before and after.
+The choice goes by the houses that stand, so it holds before and after the quarters are laid.
 
 ## 3. How it goes
 1. **Being taken on, once.** Each asks one thing: coin; a favour (herbs, some hours' work); or a proof done before their eyes (three heavy blows, three arrows at full draw). It is asked in their words.
