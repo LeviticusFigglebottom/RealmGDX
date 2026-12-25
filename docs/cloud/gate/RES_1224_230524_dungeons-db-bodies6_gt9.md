@@ -6,6 +6,8 @@
 
 **test_foes_come, 14 of 16:** FC2, six of seven foes noticed him and struck, barrow_goblin_tribe_7 came too late; FC6, the ghoul site_0/L0R03/ghoul#0 did not stand in the shut door's place within 10 s. On 1ea49abc it was green twice (GT8, GT9). It runs once more here (row "again").
 
+**test_region_sweep, one row red, known and cured elsewhere:** kept town furniture 6.2 MB of 5 allowed. The branch has the dressed plots and not yet 85cb80fd, which bounds them (3.0 MB there); the next merge of the country mends it. Not DB's.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_foes_come | 3a1efe52 | **FAIL** rc=1 | 516 | 4.3 | 0 |
