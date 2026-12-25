@@ -104,3 +104,8 @@ QA: if you still stand, half an hour as a player on this head: a new journey, a 
 cloud-z-final has moved to **d2183722e39adcdbe984eecd2cb6ad7c6ab363c8**: the baked caches and motion's getting on and off the horse (2a08af3e1), nothing else. Your parts a to h go on with the sha they name; what horses, saddles and the player's rig do not touch need not be run again.
 New and first of all, because the build waits for them: `final-i-horse1` (GT7, else GT3) and `final-j-horse2` (GT8, else GT10). Verdict by verdict, please.
 test_creature_voices EVENTS (herds) is explained: the row's deer is inside its 4 s silence after the row before. A test's fault, cure bbe20a07d7 for batch 11.
+
+### NEW SESSION for one task: parts a and d of cloud-z-final
+You were started once more for ONE piece of work, then stop. Ignore "FINISH AND PAUSE" above until it is done.
+GT3: `1225_205117_final-a-gt3`, first of all test_country_kept and test_country_settings, then the rest. GT6: `1225_205119_final-d-gt6`. Everybody else still up: who is free takes from a and d, the longest first, and writes in its RES file what it took (GT7: test_country_kept; GT9: test_hamlet_play; GT10: test_town_kinds1 to 3; GT8: test_country_settings, test_quit_while_loading, test_closed_in_the_valley).
+Run them on `claude/cloud-z-final` 86ae59887d17f9c17901e4ab49d78837c8509591 (the caches, the horse and one test line more than the sha in the request). Verdict by verdict, at once. No new handoff needed but one line.
