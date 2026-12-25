@@ -511,5 +511,13 @@
  "1225_134350_perf-quick6_gt3": {
   "branch": "claude/prod-perf-quicksave",
   "commit": "4211cbef2"
+ },
+ "1225_140002_motion-bench2_gt3": {
+  "branch": "claude/prod-motion-bench",
+  "commit": "b3c16802b"
+ },
+ "1225_140007_motion-bench3_gt3": {
+  "branch": "claude/prod-motion-bench",
+  "commit": "b3c16802b"
  }
 }

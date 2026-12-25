@@ -621,3 +621,9 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 13:35:48 1225_132523_motion-water13b_gt3 {'name': 'test_n_water_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 449, 'peak': 4.9, 'se': 0, 'leak': True, 'beside': 2, 'end': '13:35'}
 13:37:18 1225_122939_creatures-hill_gt3 {'name': 'test_place_bodies_stand', 'verdict': 'PASS', 'rc': 0, 'sec': 243, 'peak': 4.3, 'se': 1, 'leak': True, 'beside': 1, 'end': '13:37'}
 13:38:00 1225_133004_perf-room3_gt3 {'name': 'test_wild_scenic', 'verdict': 'PASS', 'rc': 0, 'sec': 41, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 1, 'end': '13:37'}
+13:51:08 1225_133004_perf-room3_gt3 {'name': 'plan_cmp_13_19', 'verdict': 'PASS', 'rc': 0, 'sec': 829, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '13:51'}
+13:53:01 1225_134221_motion-bench1_gt3 {'name': 'test_take_seat', 'verdict': 'red', 'rc': 1, 'sec': 113, 'peak': 3.1, 'se': 2, 'leak': False, 'beside': 2, 'end': '13:53'}
+13:54:21 1225_134221_motion-bench1_gt3 {'name': 'test_ledge', 'verdict': 'PASS', 'rc': 0, 'sec': 79, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '13:54'}
+13:56:19 1225_134221_motion-bench1_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 117, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '13:56'}
+13:59:04 1225_103351_dungeons_gt3 {'name': 'test_site_puzzles_by_hand.PH6_laid_out_by_hand_and_seed_6', 'verdict': 'PASS', 'rc': 0, 'sec': 1396, 'peak': 3.4, 'se': 0, 'leak': False, 'beside': 1, 'end': '13:59'}
+14:03:49 1225_134350_perf-quick6_gt3 {'name': 'test_owned_places', 'verdict': 'PASS', 'rc': 0, 'sec': 285, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 1, 'end': '14:03'}
