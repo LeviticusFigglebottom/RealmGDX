@@ -375,19 +375,37 @@ func _make_body(root: Node3D, cp: CompanionParty, slot: int, cid: String, at: Ve
 	return a
 
 
+var _pose_due := {}                    # companion id -> seconds since the last pose
+var _pose_seen := {}                   # companion id -> whether the eye could see him at the last look
+
+
 func _pose_candidates(lv: Node, dt: float) -> void:
+	var cam: Camera3D = lv.get_viewport().get_camera_3d() if lv.is_inside_tree() else null
 	var pa: Variant = lv.get(&"player_actor")
 	var pp: Vector3 = (pa as Node3D).global_position if pa != null and is_instance_valid(pa) else Vector3.ZERO
 	for cid: String in _cand:
 		var a := _cand[cid] as EncounterActor
 		if a == null or not is_instance_valid(a):
 			continue
-		if Vector2(a.global_position.x - pp.x, a.global_position.z - pp.z).length() > POSE_RADIUS_M:
+		var far := Vector2(a.global_position.x - pp.x, a.global_position.z - pp.z).length()
+		if far > POSE_RADIUS_M:
 			continue
+		# Posed as often as every body that stands in the square (ValleyResidents.pose_step), and seldom while the eye cannot see him.
+		var due := float(_pose_due.get(cid, 0.0)) + dt
+		_pose_due[cid] = due
+		# "Seen" reaches well past the picture's edge (78 degrees off its middle), and whoever comes into it is posed in that same frame:
+		# the eye that turns to him finds him as he should stand.
+		var to := a.global_position + Vector3.UP - cam.global_position if cam != null else Vector3.ZERO
+		var shown := cam == null or to.length() < 4.0 or to.normalized().dot(-cam.global_basis.z) > 0.2
+		var came := shown and not bool(_pose_seen.get(cid, false))
+		_pose_seen[cid] = shown
+		if not came and due < (ValleyResidents.pose_step(far, false) if shown else ValleyResidents.OVERLOOKED_S):
+			continue
+		_pose_due[cid] = 0.0
 		a.targets = []
 		a.move_speed_now = 0.0
 		a.at_peace(true)                                 # at ease: nobody waits for work with a bare blade
-		a.encounter_tick(dt)
+		a.encounter_tick(due)
 
 
 func candidate_body(cid: String) -> EncounterActor:
