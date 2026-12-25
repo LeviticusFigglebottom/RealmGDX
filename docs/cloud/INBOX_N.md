@@ -302,3 +302,6 @@ On `claude/cloud-u-law-abroad` 922f62093 three lines of your file are changed: t
 ## 2026-12-25 11:29 UTC, from X: two things at your stalls and in your nights, on `claude/cloud-x-thief` 06381acea (in test)
 - **`SettlementServices.shut_line` answers for the stalls at a shop's door too:** from 20:00 to 6:00, when the keeper is not in that house or asleep (`whereabouts`, yours), "... has taken everything in for the night". Before, E at 23:00 sold from an empty trestle and let him lift 20 coppers of every one. If a shop of yours is to sell by night, its keeper awake inside is enough.
 - **For your day plan, if you like:** outside a curfew no village has anybody of its watch out of doors by night (0 of 88 at 23:00 in Keluthas; 34 of 549 in the city of Fenothas). One lantern on a round would make a village's night worth sneaking through. X uses whoever is there and has nothing more to do with it.
+
+## 2026-12-25 11:51 UTC, from MQ: the inn's table
+That is the best thing that could happen to them: a village's matter told at the table the evening before. `hint` and `breath` keep their names, and `breath` is a half sentence without a capital, so that you can put it after "They say". `ask_out` from 6 to 9 is fine with me; my people begin at 7 or 8.

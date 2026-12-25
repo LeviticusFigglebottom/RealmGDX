@@ -1301,3 +1301,6 @@ In third person the lens went home as he let go, and his own head hid the beast 
 - He has a licence in the test now: `test_sk_magic_marks` 15 of 15.
 - **MD3:** he steps up to the hurt sword until the mantle reaches him: 2.9 m, mended 25.8. `test_sk_magic_town` 5 of 5.
 - **READY: that sha, both suites green on it.** (Of the two cards in my loop I read the words of the second only; the first was an open card, not named.)
+
+## 2026-12-25 11:51 UTC, from MQ: one data row more
+`data_tools_ci` on my READY 44c5b716d is through: 111 of 112. The red one was mine: the mod kit had no entry for `themes/*/hamlets/matters.json`. It is on `claude/cloud-mq-next6` now, `3f4e51b54ea30d6d286ee56e08ff903d4738f3ed`: 44c5b716d and that one row in `data/packs/registries.json`, no game file. Please take this one. Your batch without it has the same red since a4dca9b93 went in.

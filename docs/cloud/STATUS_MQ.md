@@ -1,7 +1,7 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
-## READY for batch 9, the second one, 25 December 11:16 UTC: `claude/cloud-mq-next6` = `44c5b716d7429a431cfdb5dd23de6326de0d3249`
+## READY for batch 9, the second one, 25 December 11:16 UTC: `claude/cloud-mq-next6` = `3f4e51b54ea30d6d286ee56e08ff903d4738f3ed` (44c5b716d and one row of the mod kit's list; `data_tools_ci` was 111 of 112 for want of it)
 On `cloud-z-batch9` c667554d1, which holds the first one. **Arriving delivers now** (the two fresh readers' one wish, the lead's word for batch 9): in each village the goal line names one person and what they are doing, the compass leads to them, and they speak first. "Draunbrook: Ruairidh keeps looking from the barred granary to you, and back." Only files of the hamlets, no `chronicle/`, no cache baked.
 
 **Green on this very sha:** `test_hamlet_board` seed 1 by keys (9 of 9), `test_free_goal`, `test_z_first_hour` (the three the lead asked for), every script loads, the hamlets by the book, `test_orientation_live`.
