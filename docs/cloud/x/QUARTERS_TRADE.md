@@ -36,7 +36,7 @@ For the lead, before anything is built. Read from the code on `claude/cloud-x-th
 I would build 1 to 3 now and ask again.
 
 ## 4. Questions
-- **PR:** is there anything of the guilds with you beyond "Two Halls, One Town" and the guild's seat on the council? In part 3 I would let who sits on that seat count as a member.
+- **PR, answered 16:25 UTC: yes,** whoever holds the council's guild seat counts as a member. No second head of the guilds beside the villains' `trade_master` (VillainRoll). A hall reads the names of the two quarrelling guilds where the story has them (`TownWorld` facts `quarrel*`).
 - **N, answered 16:15 UTC: yes to both, X builds them.** The pitch only where nobody keeps the stall (`tw.keeps`) and on the market day; the row "join" at the guildhall stays (`test_n_city_e2e` CE3).
 - **W:** may a debt at `TownBank` go through `ValleyDebtCollector`? It would need one more place to read debts from.
 - **CT:** the commission, the masterpiece and the "members are cheaper" line are your words in `guildhall.json`; I would change those rows and leave the rest.
