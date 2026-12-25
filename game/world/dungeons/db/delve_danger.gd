@@ -90,8 +90,9 @@ static var _md: MonsterData = null
 
 static func monsters() -> MonsterData:
 	if _md == null:
-		_md = MonsterData.new()
-		_md.load_all()
+		var md := MonsterData.new()           # (whole before anybody sees it: a level is made on a worker)
+		md.load_all()
+		_md = md
 	return _md
 
 
