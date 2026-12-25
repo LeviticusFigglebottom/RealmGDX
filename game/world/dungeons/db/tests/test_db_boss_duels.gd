@@ -17,6 +17,7 @@ extends SceneTree
 const SLOT := 1
 const STYLES := ["parry", "dodge", "guard"]
 static var shift := 0
+static var _nth := 0
 
 var _passed := 0
 var _failed := 0
@@ -108,7 +109,8 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 	var reader := style != "stranger"
 	var w0 := Time.get_ticks_msec()
 	var plan := plan0.duplicate(true)
-	plan.site_id = "%s_%s" % [String(plan0.site_id), style]
+	_nth += 1                                   # a place of its own each time: the save remembers who was slain and how far a fight had come
+	plan.site_id = "%s_%s_%d" % [String(plan0.site_id), style, _nth]
 	world.set_sites([{site_id = plan.site_id, plan = plan, slot = SLOT}])
 	var c := cfg.duplicate(true)
 	var D: Dictionary = cfg.get("duels", {})
