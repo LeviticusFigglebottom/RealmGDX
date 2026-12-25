@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:51 UTC, by GT5; 37 of 50)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:56 UTC, by GT5; 38 of 50)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -41,8 +41,9 @@
 | test_pack_story_play | PASS | 484 | 5.5 | 1 | 1 |
 | test_release_readiness | PASS | 380 | 5.1 | 0 | 8 |
 | test_we_start_season | PASS | 65 | 2.7 | 0 | 0 |
+| test_journey_continuity | **red** (exit 1) | 386 | 4.9 | 0 | 1 |
 
-Still to come: test_world_audio_bridge, test_journey_continuity, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_world_audio_bridge, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
@@ -123,6 +124,11 @@ TEST modkit_pack_e2e FAIL (33 checks, 1 failed)
 CHECK FAIL LD06 with no dens in the Chronicle the wolves live as before { "n": 17.3807, "cleared_day": 10, "resettle_day": -1, "paused_until": -1, "hunted": 0, "day": 400 }
 CHECK FAIL LD10 no dead shock is offered ["plague", "drought", "ore_strike"]
 TEST living_den FAIL (13 checks, 2 failed)
+```
+
+### test_journey_continuity: failing lines
+```
+  [FAIL] [JC15] F7 back to the valley keeps the Chronicle hash -- 0xa38321b9b5a048 -> 0x7b55d857ac053b
 ```
 
 ## Notes
