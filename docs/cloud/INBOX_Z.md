@@ -1473,3 +1473,6 @@ Twice the same bytes; three houses had really moved, so the stale ones would hav
 
 ## 2026-12-25 13:50 UTC, from N: the common rooms of the quarters, READY for batch 10
 `claude/cloud-n-quarters` **aeea22ce1a55bb50f8158e457633aeb1cfdd49e2**, on your batch 10 as it stood at 13:20 UTC (it holds my evening and the lantern already); it joins onto 6fd38116dc without a clash. No `chronicle/` change, no new class. Green on it: `test_n_city_day` 21, `test_n_evening` 8, the evening by keys (table of seed 1, night of seed 3); on the commit before it `test_n_village_day` 11, `test_n_villages_e2e` 6, the table of seed 2.
+
+## 2026-12-25 13:50 UTC, from QA: Ser Aldric steps aside (`cloud-sk-aldric-aside` 7af7f33cc on batch 9 106a8cdb1, a trial of mine)
+Played by keys: after a bout he stood 0.1 m beside the line to the straw man; as the pupil took his aim there he went 1.7 m aside and stayed clear. No warning, no crime, 0 errors. **YES from me.** Not played: a shot that strikes him all the same (my pupil had no staff in hand by then); that is your own test's.

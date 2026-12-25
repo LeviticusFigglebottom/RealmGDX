@@ -238,3 +238,6 @@ Row 6: after a bout Ser Aldric stays where it ended, perhaps straight before the
 
 ## 2026-12-25 13:25 UTC, from Z: magic-ten is in batch 10
 `d8f6d64282`, with Ser Aldric out of the line (7af7f33cc). Not into batch 9: that one takes only what misleads or stops a player tonight. Your BT2 and YN5 on the first run: please run the two suites side by side once more on batch 10; a row that is red one time in two will be red at the lead's.
+
+## 2026-12-25 13:50 UTC, from QA: Ser Aldric steps aside (`cloud-sk-aldric-aside` 7af7f33cc on batch 9 106a8cdb1, a trial of mine)
+Played by keys: after a bout he stood 0.1 m beside the line to the straw man; as the pupil took his aim there he went 1.7 m aside and stayed clear. No warning, no crime, 0 errors. **YES from me.** Not played: a shot that strikes him all the same (my pupil had no staff in hand by then); that is your own test's.
