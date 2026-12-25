@@ -23,6 +23,7 @@ const SPANS: Array[float] = [0.0, 1500.0, 700.0, 330.0, 210.0]      # 0: the who
 
 var u: Object
 var v: LivingValley
+var launcher: RealmLauncher
 
 
 func _initialize() -> void:
@@ -62,7 +63,7 @@ func _overlaps(rows: Array, shape: Vector2) -> Array:
 		if not Rect2(Vector2.ZERO, shape).encloses(la):
 			out.append("cut: %s" % rows[a]["text"])
 		for b in rows.size():
-			if a != b and ((b > a and la.intersects(rows[b]["label"])) or la.intersects((rows[b]["mark"] as Rect2).grow(-0.5))):
+			if a != b and ((b > a and la.intersects(rows[b]["label"])) or ((rows[b]["mark"] as Rect2).has_area() and la.intersects((rows[b]["mark"] as Rect2).grow(-0.5)))):
 				out.append("%s on %s" % [rows[a]["text"], rows[b]["text"] if String(rows[b]["text"]) != "" else rows[b]["what"]])
 	return out
 
@@ -361,22 +362,19 @@ func _go() -> void:
 	await _send(&"quick_save")
 	await _frames(10)
 	var left: Array[RefCounted] = []
-	for i in 3:                                       # home, the country and a fine sheet, each cut off in the middle by the load
-		var old_world := v.world
-		await _send(&"quick_load")
-		await _until(func() -> bool: return is_instance_valid(v.world) and v.world != old_world and v.world.landscape != null and v.world.region != null, 120000)
-		var g: RefCounted = Ground.of(v.world, ["valley", "country", "country"][i])
-		if i == 2:
-			g = Ground.new()
-			g.call(&"_start", v.world, "land:768:1000:1000")
+	var half_drawn: Array[bool] = []
+	for k: String in ["valley", "country", "land:768:600:600"]:      # each cut off in the middle by a load
+		var g: RefCounted = Ground.new()
+		g.call(&"_start", v.world, k)
 		host.open_screen(&"map")
-		await _frames(2)
+		await _frames(1)
 		host.close()
+		await _frames(1)
+		half_drawn.append(not bool(g.get(&"ready")))
+		var land_was := v.world.landscape
+		await _send(&"quick_load")
+		u.check(await _until(func() -> bool: return v.world.landscape != land_was and not bool(launcher.get(&"_veiled_busy")), 60000), "CM14: the quick load gives him another valley (%s)" % k)
 		left.append(g)
-	var last := v.world
-	var half_drawn := left.map(func(g: RefCounted) -> bool: return not g.get(&"ready"))
-	await _send(&"quick_load")
-	await _until(func() -> bool: return is_instance_valid(v.world) and v.world != last, 120000)
 	var stopped := await _until(func() -> bool: return left.all(func(g: RefCounted) -> bool: return g.get(&"_ls") == null), 20000)
 	u.check(half_drawn == [true, true, true] and stopped and not left.any(func(g: RefCounted) -> bool: return g.get(&"ready")), "CM14: loaded while the map is drawn, the sheets of the valley he left stop, and none of them counts as drawn",
 		[half_drawn, left.map(func(g: RefCounted) -> Array: return [g.get(&"kind"), g.get(&"ready"), g.get(&"_gone")])])
@@ -384,6 +382,17 @@ func _go() -> void:
 	host.open_screen(&"map")
 	u.check(not left.has(anew) and await _until(func() -> bool: return bool(anew.get(&"ready")) and (page.get(&"_chart") as Dictionary)["ground"] != null, 120000) and (anew.get(&"houses") as Array).size() > 0, "CM14: the journey he went back to draws its own")
 	await _frames(5)
+	var before := _sheets_kept(v.world)
+	var old: RefCounted = Ground.new()                 # headless draws no picture: one is hung up by hand
+	var picture := SubViewport.new()
+	picture.name = "ChartSheet_old"
+	v.world.add_child(picture)
+	old.set(&"_vp", picture)
+	await _frames(2)
+	var hung_up := _sheets_kept(v.world)
+	old = null
+	await _frames(2)
+	u.check(hung_up == before + 1 and _sheets_kept(v.world) == before and before == 0, "CM14: a sheet nobody holds any more takes its picture out of the world", [before, hung_up, _sheets_kept(v.world)])
 	u.check(ear.heard.is_empty(), "CM14: and nothing cried out on the way", ear.heard.slice(0, 4))
 	ear.call(&"_log_error", "f", "chart_ground.gd", 1, "planted", "", false, Logger.ERROR_TYPE_SCRIPT, [])
 	u.check(ear.heard.size() > 0, "CM14 planted: a script's error is heard")
@@ -409,6 +418,10 @@ static func _on_town(rows: Array) -> bool:
 	return rows.any(func(r: Dictionary) -> bool: return r["what"] == "town" and (r["mark"] as Rect2).intersects(flags[0]["mark"]))
 
 
+func _sheets_kept(w: ValleyWorld) -> int:
+	return w.get_children().filter(func(c: Node) -> bool: return String(c.name).contains("ChartSheet")).size()
+
+
 func _has_roof(roofs: Array, at: Vector2) -> bool:
 	return roofs.any(func(r: Rect2) -> bool: return r.get_center().distance_to(at) < 0.6)
 
@@ -418,7 +431,7 @@ func _boot() -> LivingValley:
 	DirAccess.remove_absolute(tmp.path_join("quick.rlmsav"))
 	for d: String in ["saves", "prefs"]:
 		DirAccess.make_dir_recursive_absolute(tmp.path_join(d))
-	var launcher := (load("res://scenes/launcher.tscn") as PackedScene).instantiate() as RealmLauncher
+	launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate() as RealmLauncher
 	launcher.parse_cli_on_ready = false
 	launcher.auto_quit_on_exit = false
 	launcher.enable_menu_backdrop = false

@@ -154,6 +154,8 @@ func _notification(what: int) -> void:
 			WorkerThreadPool.wait_for_group_task_completion(_samples)
 		if _task >= 0:
 			WorkerThreadPool.wait_for_task_completion(_task)
+		if is_instance_valid(_vp):
+			_vp.queue_free()                          # its picture hangs in the world's node, which outlives a load
 
 
 func to_sheet(p: Vector2) -> Vector2:
@@ -478,7 +480,7 @@ func _tree(p: Vector2, r: float, fir: bool) -> void:
 # ------------------------------------------------------------------ the main thread
 
 func _poll() -> void:
-	_gone = not is_instance_valid(_world)
+	_gone = not is_instance_valid(_world) or _world.landscape != _ls       # a load keeps the world's node and gives it another valley
 	if _samples >= 0:
 		if not WorkerThreadPool.is_group_task_completed(_samples):
 			return
@@ -492,6 +494,7 @@ func _poll() -> void:
 				WorkerThreadPool.wait_for_task_completion(_task)
 				_task = -1
 			_forget()
+			let_go()
 			(Engine.get_main_loop() as SceneTree).process_frame.disconnect(_poll)
 		return
 	if not _world.is_inside_tree():
