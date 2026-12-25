@@ -736,3 +736,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 15:40 UTC: GT3 takes of 1225_153322_weapons-slopesJ1 (522eac8c): test_post_feet test_old_jetty test_craft_cache_roundtrip test_every_script_loads test_list_guard. Results in RES_1225_153322_weapons-slopesJ1_gt3.md.
 - 2026-12-25 15:42 UTC: heartbeat (running: 1225_152433_z-b10-second_gt3 test_dg_perils_dead_e2e, 1225_152433_z-b10-second_gt3 test_dg_alive_walls_e2e, 1225_152433_z-b10-second_gt3 test_culture_halls; 9 waiting)
 - 2026-12-25 15:46 UTC: GT3 takes of 1225_152433_z-b10-second (5c5f66ad): test_elbows test_realm_law_book test_hamlet_board. Results in RES_1225_152433_z-b10-second_gt3.md.
+- 2026-12-25 16:00 UTC: heartbeat (running: 1225_152433_z-b10-second_gt3 test_hamlet_play, 1225_152433_z-b10-second_gt3 test_hamlet_board, 1225_153322_weapons-slopesJ1_gt3 test_craft_cache_roundtrip; 5 waiting)
