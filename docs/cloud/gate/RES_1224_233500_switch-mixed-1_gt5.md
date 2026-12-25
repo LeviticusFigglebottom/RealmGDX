@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 02:04 UTC, by GT5; 45 of 51)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 02:05 UTC, by GT5; 46 of 51)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -49,8 +49,9 @@
 | test_journey_continuity_REGION_0 | **red** (exit 1) | 243 | 5.1 | 0 | 1 |
 | test_ws8b_ranged_spells | PASS | 92 | 3.0 | 0 | 1 |
 | test_ws8c_lurk_lock | PASS | 81 | 2.9 | 0 | 1 |
+| test_ws8b_species_hooks | PASS | 114 | 2.9 | 0 | 1 |
 
-Still to come: test_ai_round_three, test_ws8b_species_hooks, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_ai_round_three, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
