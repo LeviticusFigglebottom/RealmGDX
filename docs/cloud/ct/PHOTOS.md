@@ -37,3 +37,8 @@ Also to judge:
 - **How:** any new journey with 400 coppers and more; the general shop's card, "Rent a frontage to open a business of your own", cookshop. Then its own card, "Look over your business", staff, hire.
 - **Where and when:** x -12, z -19, by the market cross, facing -x; once with nobody hired, once at noon with a hand hired. All eight kinds that can be founded put other goods out (`own.json`, `found.stand`).
 - **The look wanted:** one sees from across the square that this is a stall and what it sells, and whether somebody minds it. Not judged here at all.
+
+## The board of a country square
+- **Where and when:** The Old Empire, seed 1, Draunbrook (the village by the first road), noon; the board stands at the edge of its square, facing in. Key at it, then "Where do I find...", then a house: the pin on the compass.
+- **The look wanted:** the prompt is met by who walks across the square; eight rows with their hints fit the card without scrolling at 1080 lines; the pin's name is read on the map. Not seen here on any card.
+
