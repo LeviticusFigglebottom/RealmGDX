@@ -9,7 +9,7 @@ extends RefCounted
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const EVERY_S := 0.1             # the shot is solved anew this often while drawn
-const SHOW_M := 0.08
+const SHOW_M := 0.10            # a hand's breadth: less than that he need not know
 const SHORT_M := 1.5             # a throw that comes down this far before the mark falls short of it
 const FALL_S := 5.0
 const FALL_STEP_S := 0.05

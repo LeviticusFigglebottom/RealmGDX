@@ -87,6 +87,29 @@ func _run() -> void:
 	_ok(j.wind == Vector3.ZERO, "W6 what has struck and falls is not carried on")
 	j.free()
 
+	# The feather leaves the crosshair free, points the way the shot goes and moves out with the wind.
+	var wm := load("res://scenes/valley/valley_hud.gd").get_script_constant_map()["_WindMark"] as GDScript
+	var clear: float = wm.get_script_constant_map()["CLEAR"]
+	var free_of := INF
+	var astray := 0.0
+	var last := 0.0
+	var falls_back := 0
+	for k in 120:
+		var o := Vector2.from_angle(k * 0.7) * k * 0.5
+		var tip: Vector2 = wm.call(&"tip_at", o, clear)
+		free_of = minf(free_of, tip.length())
+		if k > 0:
+			astray = maxf(astray, absf(tip.angle_to(o)))
+		if o.length() >= clear * 2.0:
+			astray = maxf(astray, tip.distance_to(o))
+		falls_back += int(k > 0 and tip.length() < last + 0.1)
+		last = tip.length()
+	_ok(free_of >= TICKS_END + 2.0 and astray < 0.001 and falls_back == 0, "W7 the feather's tip is never nearer the middle than %.1f (the ticks end at %.0f), on the shot's side, further out with every bit of wind, and in the end on the place itself" % [free_of, TICKS_END])
+	_ok((wm.call(&"tip_at", Vector2(4.0, 0.0), 0.0) as Vector2).length() < TICKS_END, "W7 PLANTED: without its distance it lies on the ticks")
+	_ok(ValleyWindAim.SHOW_M >= 0.1 and ValleyWindAim.SHOW_M <= 0.12, "W7 less than a hand's breadth is not shown (%.2f m)" % ValleyWindAim.SHOW_M)
+
+
+const TICKS_END := 14.0            # du: as the art is drawn (hud_iron/crosshair, 28 du wide)
 
 ## The planted flight: velocity and place stepped one after the other.
 func _euler(a: Vector3, hz: float) -> float:
