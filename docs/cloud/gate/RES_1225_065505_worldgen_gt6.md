@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_wild_country_nests, test_wild_country_places, test_places_apart, 06:57 UTC. **What is not named here is free.**
 
+**test_wild_country_nests 8 of 8: WN1 is mended,** no den stands too near a camp's other ground any more. test_places_apart green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_country_nests | e45374de | pass | 405 | 4.8 | 0 |
