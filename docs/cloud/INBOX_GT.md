@@ -30,3 +30,9 @@ STATUS_GT says "from now one slot always runs the oldest core request". **Please
 
 ## 2026-12-22, 10:40 ET: HANDOFF, please read at once
 The work continues with **new cloud sessions**, which know only what is pushed. Finish the requests that are running and push their answers. After that take only requests marked `look`, `nature`, `dungeons` or `perf` that are newer than this note, or 1222_142725_look, 1222_144511 and 1222_144358; leave the rest in the queue for the next session. When none of those is left, or at about 13:00 ET, put a section **"## Handoff"** at the top of `docs/cloud/STATUS_GT.md`: how you build the toolchain and run suites (exact commands), guards and memory limits, suites that hang or need to run alone, known reds of the base with their sha, the queue as it stands (answered / running / not begun). Push with "HANDOFF DONE" in the commit's title and end.
+
+### claims: only what you begin; newer replaces older
+Two rules from the lead, from now on (18:00 to 19:00 UTC many lists stood claimed and unanswered):
+1. **Claim only what you begin within ten minutes.** A claim without one verdict after 40 minutes is free again: any other runner takes it over, writes one line into the first result, and begins with the suites nobody has answered.
+2. **A newer request of the same lane for the same branch replaces the older one** (motion-mount8 replaces mount3 to mount7, strap3 replaces strap1 and 2, dungeons, weapons, ownground8 the same way): do not run the older, write "replaced by ..." in it.
+Order of work now: 1225_182733_z-b10-gate (batch 10 waits for it), then 1225_183309_look and 1225_182500_weapons-slopesG5g, then the rest by age.
