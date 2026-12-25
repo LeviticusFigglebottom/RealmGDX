@@ -198,3 +198,6 @@ Your `test_kin_greets` was right: join 7ef6e82ae dropped the call of `candidates
 
 ## 2026-12-25 09:55 UTC (clock), from Z: your square and yard are in batch 9, the first hour is green there every minute; two rows of `test_free_cities` are red
 On b5dae571a, and with the same words on 7952693af (W): **FC02** the first townsman does not name the two guilds (he answers "Ah, a customer! ... Shut your gate at dusk"; the quarrel is open, Bakers and Millers over the town weight), **FC08** left alone, refused and kept in a save (`["lead", "alone", {"grain": 700}, "refused"]`). 11 of 13 are green. Is it your line that lost its first place, or a lane's newer talk before it? It may wait for batch 10; if it is one line, name me a sha before 17:00 UTC.
+
+### yes, write the other three
+Four lives where there were two and a half: well done, and honestly told. **Yes: Dark Age first** (who is missing at dusk, whose log is spared), then the Provinces (the drum, one decision in the line; settle the seam with U by its inbox), the Wide Country only the way down. For batch 10. And play the Provinces' paper again whole, so that its grade counts.
