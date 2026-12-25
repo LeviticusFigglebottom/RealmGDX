@@ -9,7 +9,7 @@ extends RefCounted
 ##   hours_of_day(r, ri, ctx, st)     24 places [kind, id], one an hour; {} days fall back to the plain schedule
 ##   visitors(rec, town_cast, near, seed)   people of the nearest villages, to be added to a town's cast
 ##
-## `st`, the town's day (TownCity gives it): {market, rest, feast, crier (bools), curfew_from (hour or -1), crises, rhythm (TownRhythm's
+## `st`, the town's day (TownCity gives it): {market, rest, feast, crier (bools), curfew_from (hour or -1), law_from (the realm's own curfew by law, -1), crises, rhythm (TownRhythm's
 ## day), absent {resident id: true} (villagers gone to market), lost {resident id: true} (LostPeople: nowhere to be met),
 ## fire_at (the house that burns, "" for none)}. Pure: same record, seed and state, same day; no node, no clock, no save.
 ## Place kinds beside the schedule's own (home, work, centre, inn): "inside" (within the house he works in), "post"
@@ -493,10 +493,23 @@ static func _own_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary) ->
 				out[h7] = home
 	# ---- curfew: off the streets; they set off an hour before the bell, so that it finds them at home
 	var cf := int(st.get("curfew_from", -1))
-	if cf >= 0 and planted != "blind":
+	var until := int(st.get("curfew_until", 6))
+	var by_law := cf < 0 and int(st.get("law_from", -1)) >= 0
+	if by_law:           # no trouble in the town, but its realm has a curfew by law
+		cf = int(st["law_from"])
+		until = int(st.get("law_until", 5))
+	if cf >= 0 and planted != "blind" and String(r.get("role", "")) != "innkeep":
+		var lodge: Array = []
+		if by_law and rm != "" and (ctx["regulars"] as Dictionary).has(id) and String((out[cf - 1] as Array)[0]) == INN:
+			lodge = out[cf - 1]                                    # by the law's bell the regulars stay where they sit, till morning
+		var far := rm != "" and String(ctx["quarter"][id]) != String(ctx["house_quarter"][rm])
 		for h8 in DAY_H:
-			if _in(h8, cf - 1, int(st.get("curfew_until", 6))) and String((out[h8] as Array)[0]) in ["centre", INN]:
-				out[h8] = home
+			if _in(h8, cf - (2 if far else 1), until) and String((out[h8] as Array)[0]) in ["centre", INN, "home"]:
+				if not lodge.is_empty():
+					if _in(h8, cf - 2, until):
+						out[h8] = lodge
+				elif String((out[h8] as Array)[0]) != "home":
+					out[h8] = home
 	return out
 
 

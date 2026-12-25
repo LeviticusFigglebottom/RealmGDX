@@ -23,6 +23,8 @@
   "body": "The benches are taken. Somebody moves up for you without being asked.",
   "body_late": "The last table. The fire has been let down to red, and nobody speaks loudly any more.",
   "body_feast": "They are out on the green tonight, for {feast}; you hear it through the shutters. In here is {keeper}'s side of it: whoever has danced enough, and whoever never does.",
+  "body_stay": "The bell has gone at {clock}, and who is in here now stays till morning, by law. They have known that since supper, and have not hurried.",
+  "body_bell": "The bell goes at {clock} in this realm, and they have all run for it. The pots stand where they were put down. {keeper} sits down at last, there being nobody left to see it.",
   "body_none": "Only {keeper} is here, and the fire. It is early, or it is late, or they have reason to be at home.",
   "more": "And {n} more along the wall.",
   "fact_time": "Time",

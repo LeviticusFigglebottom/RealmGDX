@@ -74,7 +74,7 @@ static func is_tap(lv: Node, biz: Dictionary) -> bool:
 
 ## Whether `a` is in the house `bid` now, as a guest or as its keeper.
 static func _in_house(a: SettlementCrowd.Agent, bid: String) -> bool:
-	return a.phase == SettlementCrowd.PH_INDOORS and a.place_kind in [CityDay.INN, "inside"] and String((a.spots[a.entry] as Dictionary)["anchor"]) == "b:" + bid
+	return a.phase == SettlementCrowd.PH_INDOORS and (a.place_kind in [CityDay.INN, "inside"] or String(a.r.get("role", "")) == "innkeep") and String((a.spots[a.entry] as Dictionary)["anchor"]) == "b:" + bid
 
 
 ## Whether they keep it.
@@ -392,7 +392,10 @@ func _page(tl: TownLife, lv: Node, biz: Dictionary, said: String) -> void:
 	var body := said
 	if said == "":
 		var fete := tw != null and bool(tw.day.get("feast", false)) and h < 22.0 and String(tw.day.get("feast_name", "")) != ""
-		var lines := PackedStringArray([TavernEvening.word("body_feast", {"keeper": keeper, "feast": tw.day["feast_name"]}) if fete else TavernEvening.word("body_none" if who.is_empty() or bool(who[0]["keeper"]) else ("body_early" if h < 19.0 else ("body_late" if h >= 21.0 else "body")), {"keeper": keeper})])
+		var bell := maxi(int(tw.day.get("curfew_from", -1)), int(tw.day.get("law_from", -1))) if tw != null else -1
+		var alone := who.is_empty() or bool(who[0]["keeper"])
+		var rung := bell >= 0 and h >= float(bell) - (1.0 if alone else 0.0) and not fete
+		var lines := PackedStringArray([TavernEvening.word("body_feast", {"keeper": keeper, "feast": tw.day["feast_name"]}) if fete else TavernEvening.word("body_bell" if alone else "body_stay", {"keeper": keeper, "clock": ValleyRest.clock_text(bell * 60)}) if rung else TavernEvening.word("body_none" if who.is_empty() or bool(who[0]["keeper"]) else ("body_early" if h < 19.0 else ("body_late" if h >= 21.0 else "body")), {"keeper": keeper})])
 		var from := quarters(tw, who, u)
 		lines.append_array(PackedStringArray(from))
 		for i in mini(who.size(), 4 if from.is_empty() else 2):

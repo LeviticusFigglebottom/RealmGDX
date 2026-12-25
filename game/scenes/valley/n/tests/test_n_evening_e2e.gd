@@ -82,6 +82,10 @@ func go(rec: Dictionary) -> bool:
 
 
 func at_door(rec: Dictionary, bz: Dictionary) -> void:
+	for _k in 3:                                    # the watch may have stopped him on the way, where the realm has a curfew: he says that he is going home
+		if Array(D.card_ids()).has("home"):
+			await D.click("home")
+			await D.frames(6)
 	var tw := town(rec)
 	for _i in 900:                                  # the inn's own doorway, once it has grown
 		if String((tw.doors.get(String(bz["building_id"]), {}) as Dictionary).get("source", "")) == "prefab":
@@ -211,7 +215,7 @@ func _table(recs: Array) -> void:
 				for a8: SettlementCrowd.Agent in t9.agents:
 					if a8.key in (t9.ctx.get("regulars", []) as Array):
 						print("NOTE   %s: %s; as laid %s, as lived %s, rev %d" % [a8.name, str(CityDay.hours_of_day(a8.r, a8.ri, t9.ctx, t9.day).slice(16, 24)), str(Array(a8.by_hour).slice(16, 24).map(func(e: int) -> String: return String(a8.spots[e]["kind"]))), str(Array(a8.hours).slice(16, 24).map(func(e: int) -> String: return String(a8.spots[e]["kind"]))), a8.day_rev])
-			if ids.size() < 3 or who.is_empty() or (h >= 20.0 and bool(who[0]["keeper"])):
+			if ids.size() < 3 or who.is_empty() or (h >= 20.0 and bool(who[0]["keeper"]) and (h < 21.5 or int(town(rec).day.get("law_from", -1)) < 0)):
 				poor.append("%s at %.1f: %d there, %s" % [rec["name"], h, who.size(), str(ids)])
 			if CityDay.has_day(rec):
 				print("NOTE   %s" % String(tl.last_card.get("body", "")).replace("\n", " / "))

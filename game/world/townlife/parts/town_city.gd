@@ -29,6 +29,7 @@ var fire: CityFire = null        # the house in flames, when he is near one
 var _fire_town := -1
 var _fires: Dictionary = {}      # town index -> the building that burns there
 var _news: Dictionary = {}       # town index -> what its crier has (news)
+var _law: Dictionary = {}        # town index -> [from, until]: the curfew of the realm that holds it (law_bell)
 var _dead: Dictionary = {}       # town index -> whom a village has buried (dead_of)
 var _lost: Dictionary = {}       # town index -> [hour, whom nobody can meet] (lost_of)
 var _crowd_id := 0
@@ -131,11 +132,13 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 	if int(_asked.get(tw.idx, -1)) != hour:
 		_asked[tw.idx] = hour
 		_news[tw.idx] = news(lv, int(tw.rec.get("settlement_id", 0)))
+		_law[tw.idx] = law_bell(lv, int(tw.rec.get("settlement_id", 0)))
 	var cries: Array = _news[tw.idx]
 	var burning := burning_house(lv, tw, crises)
 	_see_fire(lv, crowd, tw, burning)
 	var lost := lost_of(lv, tw)
-	var key := "%d|%s|%s|%s|%s" % [day, ",".join(PackedStringArray(crises)), "cry" if not cries.is_empty() else "", String(burning.get("id", "")), str(lost.keys())]
+	var bell: Array = _law.get(tw.idx, [-1, -1])
+	var key := "%d|%s|%s|%s|%s|%s" % [day, ",".join(PackedStringArray(crises)), "cry" if not cries.is_empty() else "", String(burning.get("id", "")), str(lost.keys()), str(bell)]
 	if _given.get(tw.idx, "") == key:
 		return
 	var ctx := {}
@@ -143,7 +146,22 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 		_ctx[tw.idx] = CityDay.context(tw.rec, tw.cast, shops_of(tl, lv, sid), crowd.seed_val)
 		ctx = _ctx[tw.idx]
 	_given[tw.idx] = key
-	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty(), "fire_at": String(burning.get("id", "")), "lost": lost, "lot": day}), ctx)
+	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty(), "fire_at": String(burning.get("id", "")), "lost": lost, "lot": day,
+		"law_from": int(bell[0]), "law_until": int(bell[1])}), ctx)
+
+
+## The hours of the curfew that the realm of settlement `sid` keeps by law (RealmLawBook), [-1, -1] for none. RealmLawLife stops the player by it in
+## every town with a watch: the town's own people keep it as well.
+static func law_bell(lv: Node, sid: int) -> Array:
+	var s: Object = lv.get(&"session")
+	var b := RealmLawBook.of(s)
+	var ch: Variant = s.get(&"chronicle") if s != null else null
+	if b == null or sid == 0 or not (ch is Object) or ch == null:
+		return [-1, -1]
+	for t: Dictionary in (ch as Object).call(&"get_settlements"):
+		if int(t.get("id", 0)) == sid and int(t.get("owner", 0)) != 0 and b.stands("curfew", int(t["owner"])):
+			return [b.n_of("curfew", "from_hour", int(t["owner"])), b.n_of("curfew", "until_hour", int(t["owner"]))]
+	return [-1, -1]
 
 
 ## building id -> kind of business in it, as the town's cards have it.
