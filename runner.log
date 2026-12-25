@@ -811,3 +811,16 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 19:19:16 1225_185823_creatures-hill-c_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_2501', 'verdict': 'PASS', 'rc': 0, 'sec': 60, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:19'}
 19:19:51 1225_190551_creatures-quarters3_gt3 {'name': 'test_creatures', 'verdict': 'red', 'rc': 1, 'sec': 92, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:19'}
 19:21:29 1225_183309_look_gt3 {'name': 'test_country_kept.with_the_planners_belorgard_on_ground_3', 'verdict': 'PASS', 'rc': 0, 'sec': 670, 'peak': 4.7, 'se': 0, 'leak': True, 'beside': 0, 'end': '19:21'}
+19:23:41 1225_190551_creatures-quarters3_gt3 {'name': 'test_creature_voices', 'verdict': 'PASS', 'rc': 0, 'sec': 132, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '19:23'}
+19:23:48 1225_185823_creatures-hill-c_gt3 {'name': 'test_place_bodies_stand', 'verdict': 'PASS', 'rc': 0, 'sec': 237, 'peak': 4.6, 'se': 1, 'leak': True, 'beside': 1, 'end': '19:23'}
+19:24:23 1225_190614_dungeons_gt3 {'name': 'test_lord_halls', 'verdict': 'red', 'rc': 1, 'sec': 3, 'peak': 0, 'se': 3, 'leak': False, 'beside': 1, 'end': '19:24'}
+19:24:23 1225_190614_dungeons_gt3 {'name': 'test_wide_bodies', 'verdict': 'red', 'rc': 1, 'sec': 2, 'peak': 0, 'se': 2, 'leak': False, 'beside': 2, 'end': '19:24'}
+19:24:27 1225_190614_dungeons_gt3 {'name': 'test_site_dungeon_build.part1', 'verdict': 'red', 'rc': 1, 'sec': 3, 'peak': 0, 'se': 8, 'leak': False, 'beside': 1, 'end': '19:24'}
+19:24:27 1225_190614_dungeons_gt3 {'name': 'test_site_dungeon_build.part2', 'verdict': 'red', 'rc': 1, 'sec': 2, 'peak': 0, 'se': 8, 'leak': False, 'beside': 2, 'end': '19:24'}
+19:24:31 1225_190614_dungeons_gt3 {'name': 'test_site_dungeon_build.part3', 'verdict': 'red', 'rc': 1, 'sec': 3, 'peak': 0, 'se': 8, 'leak': False, 'beside': 1, 'end': '19:24'}
+19:24:31 1225_190614_dungeons_gt3 {'name': 'test_site_dungeon_build.part4', 'verdict': 'red', 'rc': 1, 'sec': 2, 'peak': 0, 'se': 8, 'leak': False, 'beside': 2, 'end': '19:24'}
+19:25:32 1225_190551_creatures-quarters3_gt3 {'name': 'test_yard_animals', 'verdict': 'PASS', 'rc': 0, 'sec': 104, 'peak': 4.3, 'se': 0, 'leak': True, 'beside': 0, 'end': '19:25'}
+19:33:17 1225_192412_z-b10-last_gt3 {'name': 'test_n_water_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 381, 'peak': 5.3, 'se': 0, 'leak': True, 'beside': 1, 'end': '19:33'}
+19:35:14 1225_192412_z-b10-last_gt3 {'name': 'test_n_water_rules', 'verdict': 'PASS', 'rc': 0, 'sec': 117, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '19:35'}
+19:37:36 1225_192412_z-b10-last_gt3 {'name': 'test_grounded_props', 'verdict': 'PASS', 'rc': 0, 'sec': 140, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '19:37'}
+19:37:50 1225_192412_z-b10-last_gt3 {'name': 'test_country_kept', 'verdict': 'PASS', 'rc': 0, 'sec': 655, 'peak': 4.7, 'se': 0, 'leak': True, 'beside': 0, 'end': '19:37'}

@@ -1,1 +1,0 @@
-{"req": "1225_190551_creatures-quarters3_gt3", "name": "test_yard_animals", "wt": "/home/user/w/quick", "cmd": "exec $G --headless --path game --script res://ai/tests/test_yard_animals.gd", "guard": 2700, "mem": 4.7}

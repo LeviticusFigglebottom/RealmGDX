@@ -1,1 +1,0 @@
-{"req": "1225_190614_dungeons_gt3", "name": "test_site_dungeon_build.part3", "wt": "/home/user/w/pcon", "cmd": "exec $G --headless --path game --script res://world/dungeons/tests/test_site_dungeon_build.gd -- --kinds insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout,sewer", "guard": 2600, "mem": 3.8}

@@ -1,1 +1,0 @@
-{"req": "1225_190614_dungeons_gt3", "name": "test_site_dungeon_build.part4", "wt": "/home/user/w/pcon", "cmd": "exec $G --headless --path game --script res://world/dungeons/tests/test_site_dungeon_build.gd -- --kinds siege_tunnel,smugglers_cove,spire,sunken_temple,vault_library,warren,ziggurat", "guard": 2600, "mem": 3.8}

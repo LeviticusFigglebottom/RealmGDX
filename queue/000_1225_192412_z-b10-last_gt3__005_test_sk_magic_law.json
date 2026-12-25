@@ -1,0 +1,1 @@
+{"req": "1225_192412_z-b10-last_gt3", "name": "test_sk_magic_law", "wt": "/home/user/w/mwat", "cmd": "exec $G --headless --path game --script res://tests/sk/test_sk_magic_law.gd", "guard": 2700, "mem": 3.3}

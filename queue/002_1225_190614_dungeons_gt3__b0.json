@@ -1,1 +1,0 @@
-{"req": "1225_190614_dungeons_gt3", "name": "test_site_dungeon_build.part1", "wt": "/home/user/w/pcon", "cmd": "exec $G --headless --path game --script res://world/dungeons/tests/test_site_dungeon_build.gd -- --kinds barrow,beast_nest,blight,catacomb,cave,crypt,cult_shrine", "guard": 2600, "mem": 3.8}
