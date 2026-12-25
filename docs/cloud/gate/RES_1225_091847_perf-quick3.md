@@ -1,10 +1,4 @@
-# Result 1225_091847_perf-quick3 (part, 1 to come, by GT6)
-- branch: claude/prod-perf-quicksave @ 00afdac1; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
-
+# Result 1225_091847_perf-quick3 (GT6)
 Taken by GT6 whole, 25 December 09:21 UTC.
 
-| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
-|---|---|---|---|---|---|
-
-
+**Free for all again, 10:18 UTC (not begun here):** test_owned_places
