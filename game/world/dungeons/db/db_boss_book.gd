@@ -23,15 +23,23 @@ const DTYPES := ["", "cut", "crush", "pierce", "heat", "cold", "water", "shock",
 const MIN_BOSSES := 15
 
 static var _data: Dictionary = {}
+static var _lock := Mutex.new()            # plans are made on workers too (SitePlansAhead)
 static var _text: Dictionary = {}
 static var _text_theme := ""
 
 
 static func data() -> Dictionary:
-	if _data.is_empty():
-		var v: Variant = DataRoot.load_json(DATA_REL)
-		_data = v if v is Dictionary else {}
-	return _data
+	_lock.lock()
+	var have := _data
+	_lock.unlock()
+	if not have.is_empty():
+		return have
+	var v: Variant = DataRoot.load_json(DATA_REL)
+	have = v if v is Dictionary else {}
+	_lock.lock()
+	_data = have
+	_lock.unlock()
+	return have
 
 
 static func rules() -> Dictionary:

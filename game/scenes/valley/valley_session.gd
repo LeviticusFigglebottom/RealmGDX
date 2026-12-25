@@ -64,6 +64,7 @@ var theme_id: String = ThemeData.DEFAULT_ID
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
 var own_rules: Dictionary = {}          # the rows the player changed in New Journey (saved; the world's own come from preset_name)
+var site_plans_rev := 2                 # which published build's planner made the dungeons of a save that has no plans (SiteKept)
 var rules_kept := true                  # false: loaded from a save older than the rules field; it plays on by the rules it had
 var world_seed: int = 1
 ## The seed of the home valley's ground, plots and growth (Belorgard, hamlet 0). It is one hand-made place, HOME_LAND, in every
@@ -3531,11 +3532,13 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 ## `get_sites()` rows or an explicit `region_plan`. Pure headless; zero 3D or rendering state.
 func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: bool = false) -> Dictionary:
 	if not force_rebuild and not site_dungeon_roster.is_empty() and region_plan.is_empty():
+		SiteKept.lay(self, site_dungeon_roster)                          # a site entered since keeps the plan it has
 		return SiteAfterLive.overlay_roster(self, site_dungeon_roster)   # cloud DB life after: plans as they stand now
 	var ov := _JourneyKnobs.overrides_of(self)
 	var knobs := DungeonRoster.resolve_knobs(ov)
 	if not region_plan.is_empty():
-		site_dungeon_roster = SiteDungeonRoster.from_region_plan(region_plan, knobs, {}, ov)
+		site_dungeon_roster = SitePlansAhead.take(region_plan, knobs, ov)
+		SiteKept.lay(self, site_dungeon_roster)
 		return SiteAfterLive.overlay_roster(self, site_dungeon_roster)
 	if chronicle != null and chronicle.has_method(&"get_sites"):
 		var world := {}
@@ -3546,6 +3549,7 @@ func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: boo
 		if chronicle.has_method(&"get_year"):
 			world["year"] = int(chronicle.call(&"get_year"))
 		site_dungeon_roster = SiteDungeonRoster.from_chronicle(chronicle, knobs, world, ov)
+	SiteKept.lay(self, site_dungeon_roster)
 	return SiteAfterLive.overlay_roster(self, site_dungeon_roster)
 
 
@@ -3872,6 +3876,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"voxel_summary": _session.last_voxel_state_summary.duplicate(true),
 			"valley_map": _session.valley_map.to_dict(),
 		}
+		if _session.site_plans_rev < 2:
+			out["site_plans_rev"] = _session.site_plans_rev
 		if not _session.kept_places.is_empty():
 			out["kept_places"] = KeptPlaces.to_save(_session.kept_places)
 		if _session.rules_kept:
@@ -3942,6 +3948,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.rules_kept = vs.has("own_rules")
 		_session.own_rules = (vs.get("own_rules", {}) as Dictionary).duplicate(true)
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
+		_session.site_plans_rev = SiteKept.rev_of(vs)
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
 		_session.plants_rev = int(vs.get("plants_rev", 0))

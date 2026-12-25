@@ -33,6 +33,8 @@ var after: Dictionary = {}
 ## per slot keepsake promises, charts, the key ring's spent locks. Written as "loot" only when not empty.
 var loot_world: Dictionary = {}
 var loot_slots: Dictionary = {}      # player_slot (int) -> SiteLootBook slot row
+## The plans of the sites that have a record (SiteKept): site_id -> {rev, plan}; written as "plans" only when there is one.
+var kept: Dictionary = {}
 
 
 ## Registers the adapter on `session.game_session` (idempotent); null when the session has none.
@@ -88,6 +90,7 @@ static func _blank_slot_site() -> Dictionary:
 
 func _site(site_id: String) -> Dictionary:
 	if not shared.has(site_id):
+		_first(site_id)
 		shared[site_id] = _blank_site()
 	return shared[site_id]
 
@@ -97,8 +100,15 @@ func _slot_site(player_slot: int, site_id: String) -> Dictionary:
 		slots[player_slot] = {}
 	var s: Dictionary = slots[player_slot]
 	if not s.has(site_id):
+		_first(site_id)
 		s[site_id] = _blank_slot_site()
 	return s[site_id]
+
+
+## The first record of a site: its plan is today's (SiteKept).
+func _first(site_id: String) -> void:
+	if not kept.has(site_id) and not site_ids().has(site_id):
+		kept[site_id] = {"rev": SiteKept.REV}
 
 
 ## Adds `v` to the sorted set `arr`; true when it was not there.
@@ -282,6 +292,11 @@ func save_shared_dict() -> Dictionary:
 	var lw := SiteLootBook.canon_world(loot_world)   # cloud DB loot: only when something was found
 	if not lw.is_empty():
 		out["loot"] = lw
+	if not kept.is_empty():
+		var ks := {}
+		for id2: Variant in _sorted(kept.keys()):
+			ks[String(id2)] = (kept[id2] as Dictionary).duplicate()
+		out["plans"] = ks
 	return out
 
 
@@ -290,6 +305,16 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		return {"ok": false, "error": "DUNG[255].site_dungeons is not a Dictionary"}
 	var dd: Dictionary = d
 	loot_world = SiteLootBook.clean_world(dd.get("loot", {}))   # cloud DB loot
+	kept = {}
+	var ks: Variant = dd.get("plans", {})
+	if ks is Dictionary:
+		for id2: Variant in (ks as Dictionary).keys():
+			var k: Variant = ks[id2]
+			if k is Dictionary:
+				var kr := {"rev": int((k as Dictionary).get("rev", 1))}
+				if (k as Dictionary).get("plan") is String:
+					kr["plan"] = String(k.plan)
+				kept[String(id2)] = kr
 	if dd.is_empty():
 		shared = {}
 		after = {}
@@ -365,6 +390,7 @@ func from_dict(player_slot: int, d: Variant) -> Dictionary:
 ## A canonical hash of the whole state (tests: equal state, equal hash).
 func state_hash() -> String:
 	var parts := {"shared": save_shared_dict()}
+	(parts.shared as Dictionary).erase("plans")        # (what the planner made, not what happened)
 	var ids := slots.keys()
 	for ls: Variant in loot_slots.keys():   # cloud DB loot: a slot with loot rows only
 		if not ids.has(ls):

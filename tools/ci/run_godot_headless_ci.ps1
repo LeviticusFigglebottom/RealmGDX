@@ -314,6 +314,9 @@ $godotSuites = @(
     @{ Name = "test_torch_at_brazier"; Script = "res://scenes/valley/tests/test_torch_at_brazier.gd" },
     @{ Name = "test_site_closed"; Script = "res://world/dungeons/tests/test_site_closed.gd" },
     @{ Name = "test_near_things"; Script = "res://world/dungeons/tests/test_near_things.gd" },
+    @{ Name = "test_site_content"; Script = "res://world/dungeons/tests/test_site_content.gd" },
+    @{ Name = "test_lord_halls"; Script = "res://world/dungeons/tests/test_lord_halls.gd" },
+    @{ Name = "test_site_kept"; Script = "res://world/dungeons/tests/test_site_kept.gd" },
     # Cloud DB kinds and sizes: the twelve new kinds (text, species, programmes, region reach), dens and size bands,
     # the mouth line; planted faults caught (docs/cloud/db/KINDS.md).
     @{ Name = "test_db_kinds"; Script = "res://world/dungeons/db/tests/test_db_kinds.gd" },
