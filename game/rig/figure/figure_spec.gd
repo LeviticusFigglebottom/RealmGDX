@@ -94,7 +94,14 @@ func _group(name: StringName) -> StringName:
 
 func _mat(role: StringName, group: StringName) -> void:
 	var g := _group(group)
-	if g != &"":
+	if g == &"gear_mail":
+		# Its darkest paint is met only where the light is gone too (under a belt, inside an arm): shade upon shade, and it read as a hole
+		# (25 December). Two thirds of the lit rings is as dark as the paint goes; the rest is the light's own.
+		var ramp := FigureOps.full_ramp(_colours(g))
+		for i in range(2, ramp.size()):
+			ramp[i] = (ramp[1] as Color).lerp(Color.BLACK, 0.11 * (i - 1))
+		out.mats[role] = o.mat(role, ramp, GearLayers.GROUPS[g][1])
+	elif g != &"":
 		out.mats[role] = o.mat_group(pal, g, role)
 	elif GearLayers.GROUPS.has(group):
 		out.mats[role] = o.mat(role, FigureOps.full_ramp(GearLayers.GROUPS[group][0]), GearLayers.GROUPS[group][1])
