@@ -727,3 +727,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 15:04 UTC: heartbeat (running: 1225_140716_perf-marks3_gt3 day_turn; 9 waiting)
 - 2026-12-25 15:10 UTC: GT3 takes of 1225_150706_weapons-quarteredge1 (da9ace18): test_quarter_edge_places test_quarter_edge test_settlement_dress test_post_rail test_every_script_loads test_settlement_doors test_square_ground. Results in RES_1225_150706_weapons-quarteredge1_gt3.md.
 - 2026-12-25 15:18 UTC: GT3 takes of 1225_151707_weapons (309da730): test_cloak_falls test_figure_bones test_shoulder_closed test_at_ease test_arms_worn test_every_script_loads. Results in RES_1225_151707_weapons_gt3.md.
+- 2026-12-25 15:18 UTC: GT3 takes of 1225_151646_weapons (5e51fa31): test_fig_hash. Results in RES_1225_151646_weapons_gt3.md.
