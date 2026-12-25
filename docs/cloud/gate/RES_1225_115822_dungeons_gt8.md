@@ -1,4 +1,4 @@
-# Result 1225_115822_dungeons_gt8 (part, 2 to come, 12:20 UTC, by GT8)
+# Result 1225_115822_dungeons_gt8 (part, 2 to come, 12:30 UTC, by GT8)
 - branch: claude/prod-mouths-ten@982ded9e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -223,5 +223,26 @@ WARNING: 1415 ObjectDB instances were leaked at exit (run with `--verbose` for d
   ok   MP2 number 2's pads are the ones it always had
   ok   MP3 no metre of a walk rises more than 0.46 m
   MOUTH PADS: FAILED (3 passed, 1 failed)
+```
+
+**test_mouths_walked SEED=1 REALM_COUNTRY=2: green.** All its lines:
+```
+  sacrificial_altar entrance_site_1: walked; longest held up 0.12 s
+  haunted_manor entrance_site_2: walked; longest held up 0.08 s
+  crypt entrance_site_3: walked; longest held up 0.08 s
+  sinkhole entrance_site_4: walked; longest held up 0.08 s
+  sacrificial_altar entrance_site_5: walked; longest held up 0.13 s
+  abandoned_mine entrance_site_6: walked; longest held up 0.07 s
+  ice_cave entrance_site_7: walked; longest held up 0.18 s
+  monster_lair entrance_site_8: walked; longest held up 0.07 s
+  barrow entrance_site_9: walked; longest held up 0.07 s
+  sunken_temple entrance_site_10: walked; longest held up 0.08 s
+  cave_mouth entrance_site_11: walked; longest held up 0.08 s
+  ruined_tower entrance_site_12: walked; longest held up 0.18 s
+  ok   W1 12 of 12 mouths walked in and out by the forward key
+  ok   W1 never held up more than 0.18 s
+  ok   W2 at the foot of 12 of 12 the key picks the mouth
+  ok   W3 the plant: a wall across the way is told
+  MOUTHS WALKED: PASS (4 checks, 0 failed)
 ```
 
