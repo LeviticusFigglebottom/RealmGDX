@@ -1021,6 +1021,7 @@ class _B extends RefCounted:
 					if _gap(mouths[m], x, z) <= ROUGH_KEEP:
 						low = maxi(low, mouth_top[m] + 6)
 				var run := -1                                       # one column of it: cut where the wall goes back this far
+				var inmost := 0
 				var c := x + sx * z
 				for h in range(2, top):
 					var solid_here := d[lay * (fy + h) + c] != 0
@@ -1036,20 +1037,43 @@ class _B extends RefCounted:
 					if solid_here and in_by <= b:
 						if run < 0:
 							run = h
+							inmost = 0
+						inmost = maxi(inmost, in_by)
 						continue
 					if solid_here and in_by < STOOD:
 						in_by = STOOD                                   # what stands holds all behind it
 						here[h] = STOOD
 					if run >= 0:
-						vol.fill_column(x, z, fy + run, fy + h, 0)
+						if _low_niche(d, c + lay * fy, lay, run, h, inmost):
+							for q in range(run, h):
+								here[q] = STOOD
+						else:
+							vol.fill_column(x, z, fy + run, fy + h, 0)
 						run = -1
 					if solid_here and in_by < KEPT and in_by >= STOOD:
 						var hue := VoxelVolume.value_noise((x + h * 0.6) / 15.0, (z - h * 0.5) / 15.0, seed + 31) * 0.6 + VoxelVolume.value_noise((x + z) / 60.0, (h + (x + z) * 0.12) / 6.0, seed + 33) * 0.3 + VoxelVolume.hash3(x, h, z) * 0.1
 						vol.set_voxel(x, fy + h, z, mix[clampi(int(hue * nm), 0, mix.size() - 1)])
 				if run >= 0:
-					vol.fill_column(x, z, fy + run, fy + top, 0)
+					if _low_niche(d, c + lay * fy, lay, run, top, inmost):
+						for q in range(run, top):
+							here[q] = STOOD
+					else:
+						vol.fill_column(x, z, fy + run, fy + top, 0)
 				now[i] = here
 			in_rock = now
+
+	## A cut one could step up into from the floor and not stand in: deeper than a hand, its foot in reach, its roof lower than
+	## a head. `c` is the column at the floor; the cut goes from `run` to `end` above it.
+	static func _low_niche(d: PackedByteArray, c: int, lay: int, run: int, end: int, inmost: int) -> bool:
+		if inmost <= 2 or run > 30 or d[c + lay * (run - 1)] == 0:
+			return false
+		var y := end
+		while y - run < HEAD + 2:
+			var i := c + lay * y
+			if i >= d.size() or d[i] != 0:
+				return true
+			y += 1
+		return false
 
 	## The bands of height (8 voxels, a bit to each) in which the column up from `c` has air.
 	static func _air_bands(d: PackedByteArray, c: int, lay: int, high: int) -> int:
