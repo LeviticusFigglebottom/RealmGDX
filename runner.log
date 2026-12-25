@@ -742,3 +742,9 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 17:19:27 1225_164015_worldgen_gt3 {'name': 'test_we_water_unit', 'verdict': 'red', 'rc': 1, 'sec': 175, 'peak': 3.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '17:19'}
 17:19:30 1225_171451_motion-mount2_gt3 {'name': 'test_getting_on', 'verdict': 'red', 'rc': 1, 'sec': 2, 'peak': 0, 'se': 1, 'leak': False, 'beside': 2, 'end': '17:19'}
 17:20:18 1225_171451_motion-mount2_gt3 {'name': 'test_ride_pose', 'verdict': 'PASS', 'rc': 0, 'sec': 47, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '17:20'}
+17:23:34 1225_164015_worldgen_gt3 {'name': 'test_dg_hold_e2e', 'verdict': 'red', 'rc': 1, 'sec': 278, 'peak': 4.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '17:23'}
+17:24:48 1225_171451_motion-mount2_gt3 {'name': 'test_getting_on.with_set_renamed', 'verdict': 'red', 'rc': 4, 'sec': 202, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 2, 'end': '17:24'}
+17:28:55 1225_171451_motion-mount2_gt3 {'name': 'test_valley_mounts', 'verdict': 'red', 'rc': 2, 'sec': 247, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 1, 'end': '17:28'}
+17:33:06 1225_164015_worldgen_gt3 {'name': 'test_whistle_town', 'verdict': 'red', 'rc': 1, 'sec': 875, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 1, 'end': '17:33'}
+17:33:24 1225_171451_motion-mount2_gt3 {'name': 'test_valley_saddle', 'verdict': 'red', 'rc': -15, 'sec': 18, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 1, 'end': '17:33'}
+17:37:40 1225_173044_motion-mount3_gt3 {'name': 'test_getting_on', 'verdict': 'red', 'rc': 1, 'sec': 189, 'peak': 4.3, 'se': 0, 'leak': True, 'beside': 1, 'end': '17:37'}

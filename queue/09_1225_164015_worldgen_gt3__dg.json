@@ -1,0 +1,1 @@
+{"req": "1225_164015_worldgen_gt3", "name": "test_dg_hold_e2e.alone", "wt": "/home/user/w/kept", "cmd": "exec $G --headless --path game --script res://scenes/valley/dg/tests/test_dg_hold_e2e.gd", "guard": 1500, "mem": 4.8, "alone": true}

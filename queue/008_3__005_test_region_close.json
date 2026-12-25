@@ -1,0 +1,1 @@
+{"req": "1225_173252_z-b10-fourth_gt3", "name": "test_region_close", "wt": "/home/user/w/mwat", "cmd": "exec $G --headless --path game --script res://world/region/tests/test_region_close.gd", "guard": 2700, "mem": 9.0}
