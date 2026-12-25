@@ -129,9 +129,9 @@ def sign_tavern():
 
 
 def sign_smith():
-    """A black horseshoe with a hammer standing in it, on a pale board."""
-    return _sign("iron", ("ii.......ii", "ii.sssss.ii", "ni.sssss.in", "ii.sssss.ii", "in...w...ni", "ii...w...ii", "ni...w...in", "iii..w..iii", ".iii.w.iii.",
-                         "..iiiwiii..", "...iiwii..."),
+    """A dark horseshoe with a hammer standing in it, on a pale board that shows all round it."""
+    return _sign("iron", ("...........", ".ii.....ii.", ".ii.sss.ii.", ".ni.sss.in.", ".ii..w..ii.", ".in..w..ni.", ".ii..w..ii.", ".iii...iii.", "..iiiiiii..",
+                          "...iiiii...", "..........."),
                  {"i": ("iron_d", 2), "n": ("steel", 2), "s": ("scale_d", 3), "w": ("wood", 3)}, "cream")
 
 
@@ -198,6 +198,12 @@ def sign_brewery():
 
 
 def sign_bank():
+    """A big iron key over a stack of gold coins, on a pale board."""
+    return _sign("iron", (".iii.......", "ii.ii......", "i...iiiiiii", "ii.ii...i.i", ".iii....i.i", "...........", "...lllll...", "...ggggg...", ".lllllllll.",
+                          ".ggggggggg.", ".lllllllll."), {"i": ("iron_d", 2), "l": ("gilt", 3), "g": ("bronze", 3)}, "cream")
+
+
+def sign_pawnbroker():
     """Three gilt balls on a gilt bracket, two over one."""
     s = _sign("iron", (), {}, hang=())
     s.box(2, 43, -1, 12, 43, 0, "iron")
@@ -207,13 +213,6 @@ def sign_bank():
     s.box(4, 44, -1, 4, 44, 0, "iron_d")
     s.box(10, 44, -1, 10, 44, 0, "iron_d")
     return s
-
-
-def sign_pawnbroker():
-    """A ring with a red stone and a watch with its white face, both dull brass, on one chain over a dark cloth board."""
-    return _sign("oak", ("..bbbbbbb..", "..b.....b..", "..b.....b..", ".ggg....b..", ".ggg...bbb.", "bbbbb.bfffb", "bb.bb.bfkfb", "b...b.bfkkb", "bb.bb.bfffb",
-                         ".bbb...bbb.", "..........."),
-                 {"b": ("brass_l", 2), "g": ("red_g", 3), "f": ("foam", 2), "k": ("dark", 2)}, "felt_d")
 
 
 def sign_stable():
@@ -256,9 +255,9 @@ def sign_goldsmith():
 
 
 def sign_guildhall():
-    """A gilt cogwheel with a hammer in it on a blue shield."""
-    return _sign("oak", ("...o.o.o...", "..ooooooo..", ".oo.....oo.", "..ossssso..", ".oosssssoo.", "..o..w..o..", ".oo..w..oo.", "..ooowooo..", "...o.w.o...", "...........",
-                         "..........."), {"o": ("gilt", 2), "s": ("silver", 3), "w": ("raw", 3)}, "sky", "shield", rim="night")
+    """A gold cogwheel alone on a blue shield."""
+    return _sign("oak", ("...o.o.o...", "..ooooooo..", ".ooo...ooo.", "..oo...oo..", ".ooo...ooo.", "..oo...oo..", ".ooo...ooo.", "..ooooooo..", "...o.o.o...",
+                         "...........", "..........."), {"o": ("gilt", 2)}, "sky", "shield")
 
 
 def sign_barracks():
