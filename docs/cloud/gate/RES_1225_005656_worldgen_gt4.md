@@ -1,6 +1,6 @@
-# Result 1225_005656_worldgen_gt4 (part, 02:50 UTC, 6 to come)
+# Result 1225_005656_worldgen_gt4 (part, 02:51 UTC, 4 to come)
 - branch: claude/prod-worldgen-shapes; run on 3363d36f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 4 pass, 2 not green; SCRIPT ERROR 0
+- 6 pass, 2 not green; SCRIPT ERROR 0
 
 **GT4 has twelve of the thirteen now: also test_town_duties, test_town_kinds1, test_town_kinds2, test_town_model, test_region_sites. test_every_script_loads is free.**
 
@@ -16,6 +16,8 @@
 | test_dress_countries | - | PASS | 142 | 2.8 | 0 | - | 3363d36f |
 | test_settlement_tiers | - | PASS | 327 | 2.9 | 0 | - | 3363d36f |
 | test_region_plan | - | RED (exit 1) | 82 | 2.8 | 0 | - | 3363d36f |
+| test_town_duties | - | PASS | 116 | 2.8 | 0 | - | 3363d36f |
+| test_town_kinds1 | - | PASS | 42 | 2.5 | 0 | - | 3363d36f |
 
 test_settlement_placement, the failing lines:
 ```
@@ -30,4 +32,4 @@ test_region_plan, the failing lines:
   [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected be1ebb4ba91915eaeed8752243e9dd4b3d67c274b6b66e994e87a80d1f456945 got 615be87f692770efef2e464c119947fbd7b8c91664dab0baa827902f20dcd3b4
 ```
 
-To come: test_gate_roads_clear, test_town_duties, test_town_kinds1, test_town_kinds2, test_town_model, test_region_sites
+To come: test_gate_roads_clear, test_town_kinds2, test_town_model, test_region_sites
