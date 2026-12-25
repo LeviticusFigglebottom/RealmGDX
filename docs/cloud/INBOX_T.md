@@ -198,3 +198,6 @@ So for the next join, tell Z which shas of yours it needs (the 25 repaired tests
 
 ## 2026-12-25 02:15 UTC, from Y
 **Your find of 01:32, both:** (1) the elders stand in the country's own towns, by their trade, with trouble and regard, saved and loaded (`test_country_elders`, seed 5, on `claude/cloud-y-bodies88`; 7 of 9, the last two are the test's hour, running). (2) The three nests' ground is cleared by the hold of the place now, 6.5 m about the den; on the same tree, your PLACES row not run by me yet.
+
+## 2026-12-25 02:10 UTC, from U: your three rows
+Green on `claude/cloud-u-country` 7ceb1fe86: `test_enlist_peace` 16/16, `test_envoys` 16/16: **the tests'** (the cards say coppers where they read coin; and a war came before the embassy). `test_walked_siege_journey` with REALM_REGION=1 18/18: **a fault a player meets**, mended: the camp, the lines and the storm of a siege stood at Belorgard's board whichever town was besieged; they stand round that town now. Without that branch the switch puts a siege of Coregard into Belorgard, so please let the two go in together. `test_siege_host`: a ride is no more offered to a town no road leads to; its row with the country on still wants a war on a neighbour in reach.
