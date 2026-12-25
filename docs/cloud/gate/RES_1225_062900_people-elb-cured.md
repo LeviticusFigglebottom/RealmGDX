@@ -1,6 +1,6 @@
-# Result 1225_062900_people-elb-cured (part, 11 to come, by GT6)
+# Result 1225_062900_people-elb-cured (part, 10 to come, by GT6)
 - branch: claude/prod-people-elbows @ 68d040db; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 11 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 2 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 Taken by GT6 whole, 25 December 06:31 UTC.
 
@@ -22,6 +22,7 @@ Taken by GT6 whole, 25 December 06:31 UTC.
 |---|---|---|---|---|---|
 | test_elbows | 68d040db | **FAIL** rc=4 | 88 | 3.2 | 0 |
 | test_figure_sculpt | 68d040db | pass | 38 | 3.1 | 0 |
+| test_cover | 68d040db | pass | 90 | 3.1 | 0 |
 | test_body_rules | 68d040db | pass | 42 | 3.1 | 0 |
 | gt6_elbows_mended (lists_written_back) | 68d040db | **FAIL** rc=3 | 82 | 3.2 | 0 |
 
