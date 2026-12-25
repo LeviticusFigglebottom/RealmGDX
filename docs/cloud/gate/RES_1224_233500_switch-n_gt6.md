@@ -1,6 +1,6 @@
 # Result 1224_233500_switch-n_gt6 (part, 5 to come, by GT6)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **19 pass, 3 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 30
+- **19 pass, 4 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 31
 
 taken by GT6, 23:30 UTC, begun at once: the first twelve, test_n_land_e2e to test_n_tavern_e2e. The rest follows here by dozens; **whoever is free may take from the bottom, test_n_month_e2e upward: name them in your RES.**
 
@@ -37,6 +37,7 @@ From 00:08 UTC on what had not begun runs on claude/pc-country-on 4d04747b (the 
 | test_n_cards_e2e | d7bfed25 | pass | 157 | 3.9 | 0 |
 | test_n_rv_words_e2e | d7bfed25 | pass | 422 | 4.0 | 0 |
 | test_n_rv_plots_e2e | d7bfed25 | pass | 257 | 4.5 | 0 |
+| test_n_band_e2e | d7bfed25 | **FAIL** rc=1 | 319 | 4.0 | 0 |
 
 **test_n_hunt_e2e [--fixed-fps 60]** @ d7bfed25 (rc=3, 197 s)
 ```
@@ -53,4 +54,10 @@ From 00:08 UTC on what had not begun runs on claude/pc-country-on 4d04747b (the 
 **test_n_water_e2e (country_off)** @ d7bfed25 (rc=1, 309 s)
 ```
   [FAIL] SADDLE :: and the steel is in him -- 0.34 m from his body
+```
+
+**test_n_band_e2e** @ d7bfed25 (rc=1, 319 s)
+```
+  [FAIL] PLACES :: every place, nest and ground stands where the world cleared for it (51) -- not cleared: ["wc:farmstead:359_-33", "wc:nomad_camp:38_-405", "wc:hanging_tree:-864_343", "wc:tor:334_-513", "wc:barrow:628_174", "wc:hermit_cottage:-624_-571", "wc:fishing_weir:-73_-897", "wc:caravanserai:-515_-40", "wc:sacrificial_altar:947_-53", "wc:gallows_hill:-551_522", "wc:plague_pit:33_490", "wc:mushroom_hollow:826_543", "wc:gibbet_cage:-523_931", "wc:oracle_cave:390_865", "wc:sc:drowned_light:309_99", "wc:sc:moss_king:724_-380", "wc:sc:lace_lady:955_102", "wc:sc:post_office:853_290", "wc:sc:
+  [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
 ```
