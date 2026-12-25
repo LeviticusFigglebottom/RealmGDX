@@ -95,7 +95,7 @@ func net_for(lv: Node, now := true) -> WeRoadAhead.Net:
 		design = d
 		net = null
 		_made = [null]
-		_net_task = WorkerThreadPool.add_task(_make_net.bind(d, (lv.get(&"session") as ValleySession).home_biome(), _made), false, "net of the ways")
+		_net_task = WorkerThreadPool.add_task(_make_net.bind(d, (lv.get(&"session") as ValleySession).home_biome(), _made), false, "net of the ways")      # l10n: ok (a task in the profiler)
 	if _net_task >= 0 and (now or WorkerThreadPool.is_task_completed(_net_task)):
 		WorkerThreadPool.wait_for_task_completion(_net_task)
 		_net_task = -1
@@ -159,7 +159,7 @@ func _open_way(n: WeRoadAhead.Net, path: PackedInt32Array, a: Dictionary, bad: C
 			for l: String in design.biome_ids:
 				if StringName(bad.call(l)) != WeRoadAhead.NONE:
 					lands[l] = true
-			_task = WorkerThreadPool.add_task(_find_open.bind(design, line, lands, WeRoadAhead.numbers(), _open), false, "way round a bad stretch")
+			_task = WorkerThreadPool.add_task(_find_open.bind(design, line, lands, WeRoadAhead.numbers(), _open), false, "way round a bad stretch")      # l10n: ok (a task in the profiler)
 	if _task >= 0:
 		if not now and not WorkerThreadPool.is_task_completed(_task):
 			return {"wait": true}
