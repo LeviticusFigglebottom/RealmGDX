@@ -4,6 +4,8 @@
 
 Also taken: test_place_bodies_stand part 3 (hermit_cottage to obsidian_quarry). Parts 4 (witch_hut to toll_bridge) and 5 (hunting_lodge to hot_spring) are free.
 
+**test_place_bodies: only PB13 ("twenty seeds are twenty places"), and only the six kinds of the creatures' lane** (termite_cathedral, wolf_den, mammoth_graveyard, fossil_bed, monster_lair, bone_pit): none of the people's. The creatures' own branch has newer plans of them, where wolf_den, bone_pit and fossil_bed are down from 41, 190 and 100 pairs alike to 3, 4 and 11 of 190 and the other kinds pass (f36351e50, 084911f34); this tree has the older ones.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_place_bodies | - | RED (exit 1) | 728 | 3.4 | 0 | - | 9e03991f |
