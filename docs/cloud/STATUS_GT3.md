@@ -610,3 +610,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 02:56 UTC: GT3 takes of 1225_025508_weapons (082be607): test_throwing test_shot_as_drawn test_we_wind_shot test_we_fire_journey test_p6b_live_combat test_projectile_aim test_saddle_fight. Results in RES_1225_025508_weapons_gt3.md.
 - 2026-12-25 03:09 UTC: heartbeat (running: 1225_002850_motion-water_gt3 test_out_of_the_water, 1225_023442_perf-life2_gt3 test_town_towns_journey, 1225_023442_perf-life2_gt3 test_town_home_country; 16 waiting)
 - 2026-12-25 03:11 UTC: GT3 takes of 1225_030939_weapons (88aa8819): test_near_miss test_every_script_loads. Results in RES_1225_030939_weapons_gt3.md.
+- 2026-12-25 03:28 UTC: heartbeat (running: 1225_002850_motion-water_gt3 test_out_of_the_water; 11 waiting)
