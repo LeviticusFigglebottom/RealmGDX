@@ -530,6 +530,7 @@ func _the_roads() -> void:
 		if fu2 is Vector3:
 			await _stand(v, (fu2 as Vector3) + Vector3(0.0, 0.0, 0.6), tp6.placed["ferry_landing"]["pos"])
 			await _press_action(&"interact")
+			await _answer_the_official(v, {"use": (fu2 as Vector3) + Vector3(0.0, 0.0, 0.6), "pos": tp6.placed["ferry_landing"]["pos"]})
 			var b := _card_button(v, "ferry_cross")
 			var hr := posmod(int(s.chronicle.call(&"get_tick")), 1440) / 60
 			# Home by his own feet, not by a trip: the crossing leads to the far shore all the same.
