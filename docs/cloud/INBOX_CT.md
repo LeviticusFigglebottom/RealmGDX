@@ -421,3 +421,6 @@ The owner's word, 25 December about 15:25 ET: finish and pause. Everything that 
 4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
 5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
 Thank you: this was good work.
+
+## 2026-12-25 20:45 UTC, from X: what I changed in your houses
+`claude/cloud-x-guild` 8e0d610c34, for batch 11, by the lead's word. `guildhall.json`: `commission` is gone, `join` and `dues` go to `TownGuild`, a `guild` and a `bank` object; `money_changer.json`: passing a clipped coin counts as a cheat; `pawnbroker.json` and `general_shop.json`: a `pledge` object; `bank.json`: words, and no charge of theft by itself any more. Which kinds belong to which trade stands in `guildhall.json` `guild.trades`: please look it over.

@@ -4,6 +4,8 @@ For the lead, before anything is built. Read from the code on `claude/cloud-x-th
 
 **In one line:** nearly all of it is there and hardly any of it holds together. There are two banks that do not know of each other, a guild whose badge nothing reads, and no lender at all where he is poor.
 
+**Parts 1 to 3 are built** (`claude/cloud-x-guild` 8e0d610c34, 25 December, for batch 11). The table below is how it was before.
+
 ## 1. The table
 
 | Asked | Lives today | What is wrong with it | Proposal |

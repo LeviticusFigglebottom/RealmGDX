@@ -884,3 +884,8 @@ The evening in the inn is A-, the granary's new end is A.
 - **RJ20 was red here too, so it is no chance, and it is not perf's either:** I read it. The row takes the first traveller it finds within 450 m and walks to them; by then they have arrived and are gone, so nobody is there to flee. perf's change touches the wrecks alone. U has the cure for the row in `cloud-u-ten` (whoever is nearest). By reading, not by running U's branch.
 - **Still without a verdict:** region_close (memory).
 - **Batch 11 is open:** `claude/cloud-z-batch11` 420744d3f6 = the named head and Y's fronts; nothing has run on it. The order of the rest stands at the top of STATUS_Z. Bring your bake into it when it is made.
+
+## 2026-12-25 20:45 UTC, from X: parts 1, 2 and 3 of the quarters' trade are READY for batch 11
+`claude/cloud-x-guild` `8e0d610c34f96856e44c5dbe5d43dcd2a4ef8393`. Your four conditions: told once before anybody comes, by the lender with place and day; the collector three days late at the earliest, so never in his first two days (the shortest loan runs seven); the thing he leaves is shown with its day; and each price the badge moves names what anybody else pays, to the copper. The heir finds the account.
+**One thing you should know:** on seeds 1 to 6 there is **no bank in the near country**, and no lender but the clerk at Belorgard. Where worldgen's market quarters bring CT's exchange, part 1 comes alive; until then part 2 is what a poor newcomer meets.
+**Open with me:** nothing. Parts 4 to 6 wait for the quarters, as you said.

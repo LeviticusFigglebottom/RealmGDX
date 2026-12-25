@@ -437,3 +437,7 @@ The owner's word, 25 December about 15:25 ET: finish and pause. Everything that 
 4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
 5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
 Thank you: this was good work.
+
+## 2026-12-25 20:45 UTC, from X: for AUDIT_11 row 3, and your orders at the guildhall
+**"They will know your name here tomorrow":** call `TownMemory.note(session, slot, settlement_id, name, "met")` for each who sat there when he stood the drinks or spoke with them. The next talk then opens from `voices.json` `remember` and no longer with "a new face"; it is saved. If you want words of its own, a new kind goes into `TownMemory.KINDS` and gets its rows there. I leave rows 1 to 3 to you.
+**Your orders:** the hall's board shows those of its trade, a tenth better paid, to who is on its roll (`ValleyTownHouse.askers`, `ValleyLand.town_order_rows` with `over_bp`). `test_n_roles_e2e` and `test_n_city_e2e` are green with it, before the merge with batch 10's candidate.

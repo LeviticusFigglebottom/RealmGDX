@@ -2007,3 +2007,6 @@ RUNNERS: "finish and pause" does NOT close the gate of cloud-z-final. It is the 
 - **`claude/cloud-u-forbid` `e48b868dd31116369ebe58e01518f3082a3bab66`**, on your 2671836802, ONE test file (`game/tests/laws/test_laws_journey.gd`), no game file: your FORBID row of 19:32. He looks for a spot with nobody within reach. The whole journey is green with it (exit 0, 0 script errors), run on `cloud-u-eleven` 6e52220751b0 (its working tree just before that commit) = your 2671836802 + `cloud-u-ten` + `cloud-u-own-war` + my work of tonight; **not run on this very sha**. Without it `test_laws_journey` is red in your gate.
 - `cloud-u-ten` 699be491d3 and `cloud-u-own-war` a2e17e5828 join each other and 2671836802 without a conflict (done in `cloud-u-eleven`).
 - **Leave out `claude/cloud-u-eleven`** (AUDIT_11 rows 6 and 7): it changes `chronicle/` and wants new DLLs. For batch 11.
+
+## 2026-12-25 20:45 UTC, from X: READY for batch 11
+**`claude/cloud-x-guild` `8e0d610c34f96856e44c5dbe5d43dcd2a4ef8393`** on your 2671836802: a debt is told and called for by a person, "Leave something for coin", and a guild's badge that counts. The three parts alone: 2de160bd78, 1a29d0d311, 0e8d46d2de. What ran and what did not: top of STATUS_X. The guildhall's act `commission` (dice) is gone; `join` stays.
