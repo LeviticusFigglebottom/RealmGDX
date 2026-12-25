@@ -186,3 +186,13 @@ All three registered in `tools/ci/run_godot_headless_ci.ps1`.
 - The stall surcharge is small where a price already sits at the 4.0x ceiling (old_empire's dear goods).
 - The rest at the Flagon sometimes runs 32-38 h instead of to the next morning (`ValleyOrientation.sleep_until_morning` reads
   the sky's hour, which can differ from the Chronicle's): seen in the tests, not changed here.
+
+## One measure of time (25 December; the lead's order from FC's note)
+A ride of 3,840 m took ten hours of the day, and the road post offered farther places in one. Two maps were the reason: the post's
+kilometres came from the Chronicle's map of the whole world, the ride's from the ground.
+- In the open country the post, the map and everything that asks `ValleySession.plan_settlement_travel` (carters, the hunt's share, a war's
+  road) count metres along the plan's own roads (`RoadWays.between`, kept in `ValleyMap.ways_m`, made anew whenever the country is laid).
+- The hours are those of that ground at the post's pace: a walk (2.8 m/s), or a trot with rests (4.2 m/s), by the day's own length
+  (`way` in `data/travel/road_travel_live.json`). Weather, mud, shut passes, guides and athletics work on them as before.
+- Riding oneself is worth it: at a canter 2.3 hours to a village the post reaches in 3 (`test_w_one_time_live`, by keys).
+- The clock is as it was. The old valley (the country off) keeps the Chronicle's kilometres: there is no road on the ground to measure.

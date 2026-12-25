@@ -103,7 +103,7 @@ func _go() -> void:
 	u.check(is_equal_approx(got["planted"][0], 1.0) and is_equal_approx(got["planted"][1], oe["night"]), "FE06 planted fault: untold rules, the same night", got["planted"])
 	var now := ValleyQuestBoard.clock_text({"state": "active", "clock": {"days_remaining": 1, "stage": "boil", "strikes": 0}})
 	var after := ValleyQuestBoard.clock_text({"state": "active", "clock": {"days_remaining": 3, "stage": "simmer", "strikes": 1}})
-	u.check(now == "1 day left; it is coming to the boil" and after == "it has struck once already; 3 days before the next", "FE07 a blow that fell is said", [now, after])
+	u.check(now == "1 day left, and it grows worse" and after == "it has happened once already, and may again within 3 days", "FE07 a blow that fell is said", [now, after])
 	u.check(not RegEx.create_from_string("(?i)plenty for|everyone's buying|best harvest").search(str(oe["first"]) + str(sp["first"])), "FE02b a good season does not come first", [oe["first"], sp["first"]])
 	u.check(int(sp["world"].get("wars", 0)) > 0 and String(sp["world"].get("rule", "")) != "vast" and String(oe["world"].get("rule", "")) == "vast", "FE08 the war is his own", [sp["date"], sp["world"], oe["world"]])
 	var rl := RoadLife.new()
