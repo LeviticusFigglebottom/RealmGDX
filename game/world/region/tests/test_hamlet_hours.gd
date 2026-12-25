@@ -120,7 +120,8 @@ func _run() -> void:
 func _place(tw: SettlementCrowd.Town, who: String, sv: int, bad: Dictionary, table: bool) -> void:
 	var folk: Array = tw.cast["residents"]
 	var own := folk.filter(func(r: Dictionary) -> bool: return not r.has("visitor"))
-	var herds := SettlementAnimals.plan(tw.rec, sv)
+	# (gulls, cats and sparrows see to themselves)
+	var herds := SettlementAnimals.plan(tw.rec, sv).filter(func(f: Dictionary) -> bool: return String(f["species"]) in (VillageDay._r("beasts")["species"] as Array))
 	var fields: Array = tw.rec.get("fields", [])
 	print("PLACE %s: a %s by its %s, %d houses, %d people, %d fields, inn %s, beasts %s, on the green %s" % [who, tw.rec.get("tier", "?"), tw.rec["trade"], (tw.rec["buildings"] as Array).size(), own.size(), fields.size(),
 		"yes" if String(tw.rec.get("inn", "")) != "" else "no", str(herds.map(func(f: Dictionary) -> String: return "%d %s" % [f["n"], f["species"]])), str((tw.rec["centre_pieces"] as Array).map(func(p: Dictionary) -> String: return String(p["type"])))])

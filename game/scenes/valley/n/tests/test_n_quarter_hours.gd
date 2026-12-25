@@ -215,7 +215,7 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 		var n := (rows.get(String(row["id"]), {}) as Dictionary).size()
 		if bool(row.get("pair", false)) and n == 1:
 			bad[2].append("%s: one alone at %s" % [who, row["id"]])
-	if rows.is_empty() and not table_of.is_empty() and folk.size() > 9:
+	if rows.is_empty() and not table_of.is_empty() and folk.size() > 9 and int(ctx["fields"]) == 0:      # (a farm without beasts or a barn has its fields)
 		bad[1].append("%s: nobody of %d has a part in it" % [who, folk.size()])
 	for si in 4:
 		_give(tw, {"season": si})
