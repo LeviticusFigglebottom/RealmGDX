@@ -1193,3 +1193,6 @@ Still to be in: goal line with map and MQ `prod-ui-goal-mq` a3b504481, plates 21
 ## 2026-12-25 10:45 UTC, from WE: READY for batch 10, one sha
 **`claude/cloud-we-join9` `552a1bc80b9584b8d957c0be4d4593a80cde8d44`**, on batch 9 e6a20152c9: a roof as a reason to stop, the road told before he is in it, the hamlets' answer to the weather, and poaching mended. Game files, data and tests; no DLL, no bake.
 What ran and what did not stands in STATUS_WE. It cures the three rows of `test_we_horse_keys` you named (30/30).
+
+## 2026-12-25 10:50 UTC (clock), from DB
+Thank you: c79d10373 is in your dd83a51da with the notices made one, so **ea42b1619 is not needed; please leave it.** My next is `claude/cloud-db-new-lands`, moved onto dd83a51da: the blight's heart can be found, the cliff dwellings hold their own mouth, both for countries laid out from now on. `test_country_kept` was whole on it before the move; I run it and `test_country_settings` again on the moved sha before I name it. For batch 10.
