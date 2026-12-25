@@ -236,11 +236,18 @@ func free_days() -> void:
 				await p.key("E")
 				await p.idle(1.0)
 				say("E: %s || %s" % [p.card_text(), str(p.card_ids())])
-				var c := PT.choose(p.card_ids(), ["accept", "take", "help", "yes", "ask"], ["steal", "burn", "attack", "leave", "close"])
+				var c := PT.choose(p.card_ids(), ["hamlet:", "accept", "take", "help", "yes", "ask"], ["steal", "burn", "attack", "leave", "close"])
 				if c != "":
 					await p.press_card(c)
 					await p.idle(1.0)
-					say("pressed '%s': %s" % [c, p.card_text()])
+					say("pressed '%s': %s || whole %s" % [c, p.card_text(), " | ".join(on_screen()).left(900)])
+					for bt: Button in root.find_children("*", "Button", true, false):      # what the matter itself lets him say comes first in a talk
+						if c.begins_with("hamlet:") and bt.is_visible_in_tree() and not bt.disabled and bt.text.begins_with("1."):
+							var tx1 := bt.text
+							bt.pressed.emit()
+							await p.idle(1.0)
+							say("says '%s': %s" % [tx1, " | ".join(on_screen()).left(900)])
+							break
 				await p.close_all()
 			continue
 		var b := ValleyDeeds.NOTICE_BOARD_POS

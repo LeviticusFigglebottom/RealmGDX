@@ -3,7 +3,8 @@ extends "res://tests/qa/pt10/pu_saves.gd"
 ## (ValleyWorld.is_held) his swim is the old one: no breath, the head under; ValleyWater._tick_swim goes on choking him, 14 health a second.
 ##   WD1  drowned far from Wade he goes down, and comes to himself on dry land
 ##   WD2  from his waking until ten seconds after he is let go he loses no health (red: 50 at waking, about 1 three seconds later)
-##   WD3  the same with a longer hold than his health lasts: he does not fall a second time (hold=1: HARNESS holds him six seconds more)
+##   WD3  the same with a longer hold than his health lasts: he does not fall a second time (hold=1: HARNESS sets him
+##        down once more, as he wakes, by the village furthest from there, whose ground is not laid either: a second hold)
 ## Run: godot --headless --path game --script res://tests/qa/pt12/test_q12_wakes_dry.gd -- seed=1
 var bad := 0
 
@@ -49,6 +50,12 @@ func _run() -> void:
 	while a.is_down() and Engine.get_physics_frames() - f0 < 60 * 60:
 		await physics_frame
 	var woke := a.vitals.hp
+	if OS.get_cmdline_user_args().has("hold=1"):
+		var far := Vector2.ZERO
+		for h2: Dictionary in w.hamlet_places:
+			if (h2["pos"] as Vector2).distance_to(Vector2(a.global_position.x, a.global_position.z)) > far.distance_to(Vector2(a.global_position.x, a.global_position.z)):
+				far = h2["pos"]
+		w.teleport_player(a, Vector3(far.x, w.ground_y_at(far.x, far.y) + 0.1, far.y))
 	var low := woke
 	var held := 0
 	var again := false

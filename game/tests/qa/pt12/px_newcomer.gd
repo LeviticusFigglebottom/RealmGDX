@@ -36,3 +36,22 @@ func keep(how: String) -> int:
 		last_g = p.goal()
 		last_prompt = p.hud_prompt()
 	return n
+
+
+## Out in the country he goes by the roads right up to whom he looks for, and round what stands in his way (a low wall held the older driver
+## for three hours of the clock in Fenothas; a person walks round it).
+func follow(stop := 1.4) -> bool:
+	var at := goal_at()
+	if at == Vector3.INF or p.v.world.region == null or ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(Vector2(at.x, at.z)):
+		return await super.follow(stop)
+	for _k in 4:
+		at = goal_at()
+		if at == Vector3.INF:
+			return false
+		await travel(at, stop, 600.0, func() -> void: keep("on the road"))
+		var h := p.v.player_actor.global_position
+		if goal_at() != Vector3.INF and Vector2(goal_at().x - h.x, goal_at().z - h.z).length() < stop + 1.5:
+			p.look_at(goal_at())
+			await p.idle(0.8)
+			return true
+	return false
