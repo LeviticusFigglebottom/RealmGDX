@@ -4,7 +4,8 @@ extends SceneTree
 ## under the valley and of the objects they hold is walked; what differs between two openings by itself (who walks about, the
 ## clock) is left out.
 ##   godot --headless --path game --script res://tests/saves/test_another_ground.gd   [-- all=1]
-## Planted, each run: the stable stays where the other ground had it; it must be found.
+## Planted, each run: the stable stays where the other ground had it; it must be found. With -- plant=places the bodies of the wild places
+## stay on the ground of the journey he left, as they did until 25 December 2026 (ValleyPlaces._stand_bodies): the test fails.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const FIX := "res://tests/saves/fixtures/released/playtest-2026-12-23_slopes"
@@ -13,8 +14,10 @@ const NEAR_M := 0.02              # up or down: what the ground does; aside a bo
 const AWAY_M := 0.4
 const ROWS := 400                 # entries of one list that are looked at
 ## Not held places but what goes on: the carts under way (by the hour), where a body's limbs are in its idle sway, the sounds just played, which way
-## the camera looks, where a body's last step had left it, which lights the lamp's pool has lent to the eye.
-const GOES_ON: Array[String] = ["/RoadTraffic~1.groups[", "[anim]._", "/WildlifeHerds~1._carts[", "/Rig~", ".anim.", "._seg_prev", "/SoundBank~", "/WorldAudioBridge~", "/PlayerController~", "._was_at", "/FlagonLamp~1/OmniLight3D~"]
+## the camera looks, where a body's last step had left it, which lights the lamp's pool has lent to the eye, where a wolf was about to
+## leap or go round (it has these from its first such step on), which body of a place a worker has in hand, which cells somebody has asked about.
+const GOES_ON: Array[String] = ["/RoadTraffic~1.groups[", "[anim]._", "/WildlifeHerds~1._carts[", "/Rig~", ".anim.", "._seg_prev", "/SoundBank~", "/WorldAudioBridge~", "/PlayerController~", "._was_at", "/FlagonLamp~1/OmniLight3D~",
+	"[walk_round]", "[lunge_dir]", "[ashore]", "/PlaceBodies~1._busy[", "/MemoryPlaces~1._busy[", "/ValleyGroundedProps~1._near_cells["]
 
 var fails := 0
 var _seen := {}
@@ -98,6 +101,7 @@ static func _same(a: Variant, b: Variant) -> bool:
 
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "0")
+	ValleyPlaces.planted_old_ground = "plant=places" in OS.get_cmdline_user_args()
 	var tmp := OS.get_user_data_dir().path_join("another_ground")
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var want: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIX + "_expect.json"))
@@ -115,12 +119,16 @@ func _run() -> void:
 			var before := Vector3(ValleyMounts.of(lv).stable["pos"])
 			_ok(bool(lv.action_quick_load().get("ok", false)), "the old journey is opened inside the running new one")
 			await _wait(90)
+			ValleyEarth.of(lv).settle()                  # what hands dug opens piece by piece (its _process): a machine under load had not done it in 90 ticks
+			await process_frame
 			_judge(alone, _held(lv), before)
 		else:
 			await Lib.close(self, lv)
 			lv = await Lib.open(self, tmp, {"seed": int(want["seed"]), "save_path": p})
 			for _k in 2:                                 # what moves meanwhile is somebody's walk
 				await _wait(45)
+				ValleyEarth.of(lv).settle()
+				await process_frame
 				alone.append(_held(lv))
 		await Lib.close(self, lv)
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))

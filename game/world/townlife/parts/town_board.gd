@@ -70,6 +70,8 @@ static func _choice(id: String, text: String, hint := "", on := true) -> Diction
 
 
 static func hours_words(h: Dictionary) -> String:
+	if bool(h.get("shut", false)):                 # the day of rest: its hours are another day's
+		return word("rest_day")
 	var o := float(h.get("open", 0))
 	var c := float(h.get("close", 24))
 	if fposmod(o, 24.0) == fposmod(c, 24.0):
@@ -170,9 +172,8 @@ func _find(tl: TownLife, lv: Node, who: Dictionary, said: String) -> void:
 			var other := nearest_with(tl.towns(lv), town, r)
 			choices.append(_choice(PART + ":go:" + String(r["id"]), word("find_none", {"label": r["label"]}), word("find_other" if other != "" else "find_nowhere", {"other": other}), false))
 		else:
-			var why := tl.shut_why(lv, b)
 			choices.append(_choice(PART + ":go:" + String(r["id"]), word("find_row", {"label": r["label"], "house": b["name"]}),
-				word("find_open" if tl.is_open_now(lv, b) else ("find_shut" if why == "" else "find_shut_why"), {"keeper": b["keeper"], "hours": hours_words(_hours(tl, lv, b)), "why": TownLife.why_words(why)})))
+				word("find_open" if tl.is_open_now(lv, b) else "find_shut", {"keeper": b["keeper"], "hours": hours_words(_hours(tl, lv, b))})))
 	choices.append(_back(who))
 	tl.show_page(lv, PART, {"title": word("find_title", {"town": town.get("name", "")}), "subtitle": String(who.get("keeper", "")), "body": said if said != "" else word("find_body"),
 		"facts": [], "choices": choices, "show_hints": true})

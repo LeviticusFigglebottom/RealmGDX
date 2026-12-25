@@ -1620,6 +1620,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var chimneys := PackedVector3Array()
 	var places: Array = []                # [prefab key, transform]: collision shared by its repeats
 	var stall_craft := Craft.new() if visuals and dressed and (st["parts"] as Array).any(SettlementStall.is_stall) else null
+	var wins: Array = []                  # cloud WE: its houses' windows, for the shutters (HamletSky)
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
 		if pf.is_empty():
@@ -1656,6 +1657,8 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			var lit: Variant = (inst[ik]["solid"] as Array)[1]
 			if typeof(lit) != TYPE_NIL:                     # its few lit panes join the site's one glow mesh, not a draw a house
 				(sbatch if dressed else batch if merged else pbatch).add_arrays(lit as Array, xf, true)
+				if dressed and String(p["kind"]) == "structure":
+					HamletSky.set_at(HamletSky.windows_of(ik, [lit]), xf, wins)
 			for cf2: Array in inst[ik]["coarse"]:
 				if bool(cf2[1]):
 					fbatch.add_arrays(cf2[0] as Array, xf, true)
@@ -1666,8 +1669,11 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			var into := batch
 			if dressed:
 				into = sbatch if String(p["kind"]) == "structure" else dbatch
-			for sf: Array in _surface_arrays(part_key(p)):
+			var own := _surface_arrays(part_key(p))
+			for sf: Array in own:
 				into.add_arrays(sf[0] as Array, xf, bool(sf[1]))
+			if dressed and String(p["kind"]) == "structure":
+				HamletSky.set_at(HamletSky.learn(part_key(p), own), xf, wins)
 		else:
 			var msh := _mesh_of(part_key(p), pf)
 			var mi := MeshInstance3D.new()
@@ -1719,6 +1725,8 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 		node.add_child(stmi)
 	if dressed:
 		faces = SettlementDress.build(st, self, node, faces, visuals, mat, glow_mat, craft, dbatch, chimneys, ups)
+		if visuals:
+			HamletSky.mark(node, wins)
 	var hedge := Kit.Batch.new() if not merged else batch
 	_boundaries(st, craft, hedge if visuals else null, faces)
 	if merged and not batch.is_empty():

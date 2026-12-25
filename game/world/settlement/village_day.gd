@@ -182,6 +182,13 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	var ta := _r("evening")
 	if band != "child" and not keeper:
 		var u := _f(ctx, ri, 8)
+		var lot := int(st.get("lot", 0))                     # not the same people every night, but for the regulars (CityDay._tonight)
+		if lot != 0:
+			var u2 := RealmRng.draw_f01(int(ctx["seed"]), int(ctx["ent"]) * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + 15, lot)
+			if u < float(ta["p"]) and u2 >= float(ta["wont_p"]):
+				u = 1.0
+			elif u >= float(ta["p"]) and u2 < float(ta["other_p"]):
+				u = float(ta["p"]) * 0.99
 		var regular := (ctx["regulars"] as Array).find(id)
 		if regular >= 0:
 			u = 0.0 if regular < 2 else minf(u, float(ta["p"]) * 0.99)

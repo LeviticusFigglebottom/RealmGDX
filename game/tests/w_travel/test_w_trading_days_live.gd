@@ -287,6 +287,18 @@ func _text_of(id: String) -> String:
 	return b.text if b != null else ""
 
 
+## [row id, its price] of the cheapest thing for `use` on the open page of `b`; ["", 0] when there is none.
+func _least(b: Dictionary, use: String) -> Array:
+	var out := ["", 0]
+	for id: String in Array(D.card_ids()):
+		if id.begins_with("buy:") and (TownModel.row_of(b, id.substr(4)).get("use", {}) as Dictionary).has(use):
+			var rx := RegEx.create_from_string("(\\d+) copper").search(_text_of(id))
+			var asks := int(rx.get_string(1)) if rx != null else 999
+			if out[0] == "" or asks < int(out[1]):
+				out = [id, asks]
+	return out
+
+
 ## Supper and a bed where he is, by the inn's own card. Copper paid, -1 when he found no bed.
 func _night() -> int:
 	var p0 := _purse()
@@ -310,27 +322,16 @@ func _night() -> int:
 	if not tl.card_open():
 		print("    no card at %s: '%s'" % [b.get("name", "?"), v.interact_prompt()])
 		return -1
-	await D.click("buy")
-	var bed := ""
-	var food := ""
-	var least_bed := 1 << 30
-	var least_food := 1 << 30
-	for id: String in Array(D.card_ids()):           # the cheapest supper, then the cheapest bed
-		if id.begins_with("buy:"):
-			var use: Dictionary = TownModel.row_of(b, id.substr(4)).get("use", {})
-			var rx := RegEx.create_from_string("(\\d+) copper").search(_text_of(id))
-			var asks := int(rx.get_string(1)) if rx != null else 999
-			if use.has("sleep") and asks < least_bed:
-				bed = id
-				least_bed = asks
-			elif use.has("eat") and asks < least_food:
-				food = id
-				least_food = asks
-	if food != "":
-		await D.click(food)
+	await D.click("buy")                             # the cheapest supper, then the cheapest bed
+	var food := _least(b, "eat")
+	if food[0] != "":
+		await D.click(food[0])
+	await D.click("back")
+	await D.click("beds")
+	var bed := _least(b, "sleep")
 	if _trace:
-		print("    %s: supper %s %d, bed %s %d" % [b["name"], food, least_food, bed, least_bed])
-	if bed == "" or not await D.click(bed):
+		print("    %s: supper %s %d, bed %s %d" % [b["name"], food[0], food[1], bed[0], bed[1]])
+	if bed[0] == "" or not await D.click(bed[0]):
 		await D.click("back")
 		for id2: String in Array(D.card_ids()):
 			if id2.begins_with("service:bed") and await D.click(id2):

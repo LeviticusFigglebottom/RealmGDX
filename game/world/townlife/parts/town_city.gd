@@ -29,6 +29,7 @@ var fire: CityFire = null        # the house in flames, when he is near one
 var _fire_town := -1
 var _fires: Dictionary = {}      # town index -> the building that burns there
 var _news: Dictionary = {}       # town index -> what its crier has (news)
+var _law: Dictionary = {}        # town index -> [from, until]: the curfew of the realm that holds it (law_bell)
 var _dead: Dictionary = {}       # town index -> whom a village has buried (dead_of)
 var _lost: Dictionary = {}       # town index -> [hour, whom nobody can meet] (lost_of)
 var _crowd_id := 0
@@ -131,11 +132,13 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 	if int(_asked.get(tw.idx, -1)) != hour:
 		_asked[tw.idx] = hour
 		_news[tw.idx] = news(lv, int(tw.rec.get("settlement_id", 0)))
+		_law[tw.idx] = law_bell(lv, int(tw.rec.get("settlement_id", 0)))
 	var cries: Array = _news[tw.idx]
 	var burning := burning_house(lv, tw, crises)
 	_see_fire(lv, crowd, tw, burning)
 	var lost := lost_of(lv, tw)
-	var key := "%d|%s|%s|%s|%s" % [day, ",".join(PackedStringArray(crises)), "cry" if not cries.is_empty() else "", String(burning.get("id", "")), str(lost.keys())]
+	var bell: Array = _law.get(tw.idx, [-1, -1])
+	var key := "%d|%s|%s|%s|%s|%s" % [day, ",".join(PackedStringArray(crises)), "cry" if not cries.is_empty() else "", String(burning.get("id", "")), str(lost.keys()), str(bell)]
 	if _given.get(tw.idx, "") == key:
 		return
 	var ctx := {}
@@ -143,7 +146,22 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 		_ctx[tw.idx] = CityDay.context(tw.rec, tw.cast, shops_of(tl, lv, sid), crowd.seed_val)
 		ctx = _ctx[tw.idx]
 	_given[tw.idx] = key
-	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty(), "fire_at": String(burning.get("id", "")), "lost": lost}), ctx)
+	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty(), "fire_at": String(burning.get("id", "")), "lost": lost, "lot": day,
+		"law_from": int(bell[0]), "law_until": int(bell[1])}), ctx)
+
+
+## The hours of the curfew that the realm of settlement `sid` keeps by law (RealmLawBook), [-1, -1] for none. RealmLawLife stops the player by it in
+## every town with a watch: the town's own people keep it as well.
+static func law_bell(lv: Node, sid: int) -> Array:
+	var s: Object = lv.get(&"session")
+	var b := RealmLawBook.of(s)
+	var ch: Variant = s.get(&"chronicle") if s != null else null
+	if b == null or sid == 0 or not (ch is Object) or ch == null:
+		return [-1, -1]
+	for t: Dictionary in (ch as Object).call(&"get_settlements"):
+		if int(t.get("id", 0)) == sid and int(t.get("owner", 0)) != 0 and b.stands("curfew", int(t["owner"])):
+			return [b.n_of("curfew", "from_hour", int(t["owner"])), b.n_of("curfew", "until_hour", int(t["owner"]))]
+	return [-1, -1]
 
 
 ## building id -> kind of business in it, as the town's cards have it.
@@ -214,7 +232,7 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 	if tw.ctx.is_empty():
 		ctx = VillageDay.context(tw.rec, tw.cast, crowd.seed_val)
 	crowd.day_of_town(tw.idx, {"absent": absent, "season": maxi(0, SEASONS.find(String(rh.get("season", "summer")))), "feast": String(rh.get("feast", "")) != "",
-		"feast_name": String(rh.get("feast_name", "")), "sorrow": not dead.is_empty(), "dead": dead, "crises": crises.duplicate(), "lost": lost}, ctx)
+		"feast_name": String(rh.get("feast_name", "")), "sorrow": not dead.is_empty(), "dead": dead, "lot": day, "crises": crises.duplicate(), "lost": lost}, ctx)
 
 
 ## Whom of its people nobody can meet now (LostPeople), read once an hour.
@@ -470,11 +488,6 @@ static func guest_line(lv: Node, crowd: SettlementCrowd, a: SettlementCrowd.Agen
 
 # ------------------------------------------------------------------ the bells
 
-## A village has a bell of its own as a city has (rhythm.json bells.tier_min); a hamlet has none.
-static func _has_bell(rec: Dictionary) -> bool:
-	return CityDay.has_day(rec) or TownCatalog.tier_index(String(rec.get("tier", ""))) >= TownCatalog.tier_index(String((TownRhythm.doc()["bells"] as Dictionary).get("tier_min", "village")))
-
-
 ## The town's bell in words, where he stands within its walls: as the home valley's (TownRhythm.tick), and like it silent until he
 ## has used one of the world's houses. The dusk bell speaks of tomorrow's market.
 func _bell(tl: TownLife, lv: Node, crowd: SettlementCrowd, at: Vector2) -> void:
@@ -485,7 +498,7 @@ func _bell(tl: TownLife, lv: Node, crowd: SettlementCrowd, at: Vector2) -> void:
 		return
 	var here: SettlementCrowd.Town = null
 	for tw: SettlementCrowd.Town in crowd.towns:
-		if at.distance_to(tw.rec["pos"]) <= maxf(float(tw.rec.get("radius", 0.0)), 40.0) + 20.0 and _has_bell(tw.rec):
+		if at.distance_to(tw.rec["pos"]) <= maxf(float(tw.rec.get("radius", 0.0)), 40.0) + 20.0 and CityDay.has_day(tw.rec):
 			here = tw
 	var s: Object = lv.get(&"session")
 	if here == null or s == null or (TownLifeLog.of(s).slot(TownLife._slot(lv))["biz"] as Dictionary).is_empty():
@@ -501,7 +514,7 @@ func _bell(tl: TownLife, lv: Node, crowd: SettlementCrowd, at: Vector2) -> void:
 	if ring.is_empty():
 		return
 	var line := String(ring.get("words", ""))
-	if String(ring["id"]) == "dusk" and CityDay.has_day(here.rec) and market_held(tl, lv, sid, floori(now / 1440.0) + 1):
+	if String(ring["id"]) == "dusk" and market_held(tl, lv, sid, floori(now / 1440.0) + 1):
 		var from := villages_words(crowd, sid)
 		if from != "":
 			line = TownModel.fill(String((doc()["market"] as Dictionary)["eve"]), {"town": String(town.get("name", "")), "villages": from})

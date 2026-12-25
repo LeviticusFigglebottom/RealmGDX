@@ -62,22 +62,34 @@ func told(slot: int, ev: Dictionary) -> void:
 		a.pop_front()
 
 
-## Who of `was` is not in `now`: the first grown member whose household is one smaller, {hid, mi, sex, age}; {} for none.
+## Who of `was` is not in `now`, {hid, mi, sex, age}; {} for none. The Chronicle takes the first grown member of a household
+## (places.cpp sack_place), so it is the first grown one without whom the household of then is that of now. A child born since
+## stands at the end of today's list; who was fifteen the evening before may have come of age that night.
 static func missing(was: Array, now: Array) -> Dictionary:
 	for h: Dictionary in was:
 		for g: Dictionary in now:
 			if int(g["id"]) != int(h["id"]):
 				continue
 			var a: Array = h["members"]
-			var b: Array = g["members"]
-			if b.size() >= a.size():
+			var b: Array = (g["members"] as Array).duplicate()
+			while b.size() >= a.size() and not b.is_empty() and int(b[-1]["age"]) == 0:
+				b.pop_back()
+			if b.size() != a.size() - 1:
 				continue
-			for i in a.size():
-				if i < b.size() and int(a[i]["sex"]) == int(b[i]["sex"]) and absi(int(a[i]["age"]) - int(b[i]["age"])) <= 1 and planted != &"any_of_them":
-					continue
-				if int(a[i]["age"]) >= 16:
-					return {"hid": int(h["id"]), "mi": i, "sex": int(a[i]["sex"]), "age": int(a[i]["age"])}
+			for grown: int in [16, 15]:
+				for i in a.size():
+					if int(a[i]["age"]) >= grown and (planted == &"any_of_them" or _same_but(a, b, i)):
+						return {"hid": int(h["id"]), "mi": i, "sex": int(a[i]["sex"]), "age": int(a[i]["age"])}
 	return {}
+
+
+## Whether `a` without its member `gone` is `b`, each a year older at most.
+static func _same_but(a: Array, b: Array, gone: int) -> bool:
+	for k in b.size():
+		var m: Dictionary = a[k if k < gone else k + 1]
+		if int(m["sex"]) != int(b[k]["sex"]) or int(b[k]["age"]) - int(m["age"]) not in [0, 1]:
+			return false
+	return true
 
 
 ## Settlers' names go by their place in the household. Those after a dead one move up in the Chronicle's list; here they
