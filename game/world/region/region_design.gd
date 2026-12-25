@@ -792,7 +792,7 @@ func river_fall(x: float, z: float, w: float) -> float:
 			y += (top - ((_up_base + lip - _s_in) if lip >= _s_mid else (_dn_base + lip - _s_out))) * (1.0 - _ss(0.0, 1.0, s - lip))
 	var own := y                               # what the cells were cut by: by the border the drawn river may lie further off them than elsewhere
 	y = lerpf(_up_base if s >= _s_mid else _dn_base, y, _ss(0.0, REACH_JOIN_M, -inside))      # Belorgard's level all along its border
-	if minf(absf(y - w), absf(own - w)) > 0.2:
+	if absf(y - w) > 0.2 and (absf(own - w) > 0.2 or bel.land_rev < VoxelTerrainField.SPRAY_REV):      # (a journey of an older ground keeps its river)
 		return w
 	return lerpf(y, w, _ss(5.0, 11.0, o[O_EDGE]))       # beside the river its level is a lake's, or nobody's
 
