@@ -48,6 +48,33 @@ static func word(key: String, args: Dictionary = {}) -> String:
 	return VoiceWords.fill(String((data().get("words", {}) as Dictionary).get(key, key)), args)
 
 
+# ------------------------------------------------------------------ a keeper and a wanted man (SP S26)
+
+## Tests only (test_life_wanted, the planted fault): every keeper serves a wanted man as before.
+static var planted_blind := false
+
+
+## How a keeper meets a man the watch holds a warrant for: "refuse", "dear", "warn", or "" when nothing is held against
+## him (or his hood hides him). By the keeper's nature: greed sells dear, honesty and fear shut the stall, the rest warn.
+static func keeper_manner(session: Object, slot: int, store: Object, person: int) -> String:
+	var law := ValleyLaw.of(session) if session != null else null
+	if planted_blind or law == null or store == null or not (store.get(&"persons") as Dictionary).has(person) or not law.wanted_here(slot):
+		return ""
+	return manner_of((store.get(&"persons") as Dictionary)[person].traits as Array)
+
+
+static func manner_of(traits: Array) -> String:
+	var greedy := maxi(PeopleEnums.pole(traits, &"greedy"), PeopleEnums.pole(traits, &"deceitful"))
+	var strict := maxi(PeopleEnums.pole(traits, &"honest"), PeopleEnums.pole(traits, &"timid"))
+	if greedy > 0 and greedy >= strict:
+		return "dear"
+	return "refuse" if strict > 0 and strict >= PeopleEnums.pole(traits, &"kind") else "warn"
+
+
+static func keeper_line(manner: String, name: String) -> String:
+	return String((data().get("keepers", {}) as Dictionary).get(manner, "")).format({"name": name})
+
+
 # ------------------------------------------------------------------ the reading
 
 ## The regard for a rep row ({rank_index, standing}). Pure: `station` is "", "born" or "ruler".

@@ -9,7 +9,7 @@ extends SceneTree
 ##         a resident does nothing; the cast key with a sword in hand is refused; the forge's card has no "Break up"
 ##   ACT2  a night at the Flagon; the card's buttons choose the acts
 ##   ACT3  the shove key, bare hands, before Ser Aldric in a bout: dirt in his eyes, he begins no blow while he blinks
-##   ACT4  crouch and the steal key behind a resident: their purse, a Theft in the town's own record
+##   ACT4  crouch and the steal key behind a resident (ValleyThiefLife): their purse, never felt; the town's own record
 ##   ACT5  the readied spell brought to Tide by its key, the cast key with the sword in hand: the touch goes, for Will
 ##   ACT6  the forge's card: "Break up" the spare blade: a bar of iron in the pack, a sack of charcoal gone
 ##   ACT7  the jump key and forward at a waist-high wall set in the green: on top of it; before the perk, at its foot
@@ -170,7 +170,8 @@ func _soft_near() -> Vector3:
 ## Crouched behind one of the town's people out in the open, the steal key. {ok, victim, tried}.
 func _steal(tries: int) -> Dictionary:
 	var dp := v._deeds_presenter()
-	var out := {"ok": false, "tried": 0, "why": []}
+	var th := ValleyThiefLife.of(v)
+	var out := {"open": false, "tried": 0, "why": []}
 	_key(&"crouch", true)
 	await _frames(10)
 	for _t in tries:
@@ -182,16 +183,21 @@ func _steal(tries: int) -> Dictionary:
 			LJ.stand(v, spot, o["pos"])
 			await _look(o["pos"])
 			await _frames(2)
-			_acts().last = {}
+			th.last_line = ""
 			await _press(&"steal")
 			out["tried"] = int(out["tried"]) + 1
-			(out["why"] as Array).append(String(_acts().last.get("why", "nothing")))
-			if bool(_acts().last.get("ok", false)):
-				out["ok"] = true
-				out["victim"] = int(String(_acts().last["target_id"]))
+			(out["why"] as Array).append(th.last_line)
+			if th.is_open() and LJ.card_ids(v).has("lift:purse"):
+				out["open"] = true
+				LJ.press_card(v, "lift:purse")
+				await _frames(4)
+				out["odds"] = th.last_odds
 				_key(&"crouch", false)
 				await _frames(10)
 				return out
+			if th.is_open():
+				LJ.press_card(v, "leave")
+				await _frames(4)
 			if int(out["tried"]) >= tries:
 				break
 	_key(&"crouch", false)
@@ -320,7 +326,7 @@ func _run() -> void:
 	var bare0 := await _bare()
 	var sw0 := _acts().done.size()
 	var f1 := await _shove_him(3)
-	var steal0 := await _steal(4)
+	var steal0 := await _steal(40)
 	var blade0 := await _hold_blade()
 	var tide0 := await _tide()
 	var w0 := float(v._valley_spells().will_of(v.player_actor.actor_id).cur)
@@ -332,7 +338,7 @@ func _run() -> void:
 	LJ.press_card(v, "leave")
 	await _frames(6)
 	var foot := await _at_the_wall()
-	_gate("ACT1", bout0 and bare0 and f1.is_empty() and _acts().done.size() == sw0 and not bool(steal0["ok"]) and int(steal0["tried"]) >= 3 and blade0 and tide0 and w1 >= w0 - 0.01
+	_gate("ACT1", bout0 and bare0 and f1.is_empty() and _acts().done.size() == sw0 and bool(steal0["open"]) and float(steal0.get("odds", 1.0)) < 1.0 and blade0 and tide0 and w1 >= w0 - 0.01
 		and forge0 and not rows0.has("melt") and foot < -0.4,
 		"planted fault: without the perks the shove, the steal key, the cast key without a staff, the forge's card and the wall are as they always were",
 		"bout %s bare %s shove %s steal %s blade %s tide %s will %.1f -> %.1f forge %s %s wall %.2f" % [str(bout0), str(bare0), str(f1), str(steal0), str(blade0), str(tide0), w0, w1, str(forge0), str(rows0), foot])
@@ -376,8 +382,8 @@ func _run() -> void:
 	var thefts := v.session.deeds.log.size()
 	var stolen := await _steal(40)
 	var rec: Dictionary = v.session.deeds.log.back() if v.session.deeds.log.size() > 0 else {}
-	_gate("ACT4", bool(stolen["ok"]) and v.session.surfaces.coin_of(slot) > c0 and v.session.deeds.log.size() > thefts and String(rec.get("kind", "")) == "Theft" and String(rec.get("subkind", "")) == "purse",
-		"crouched behind a resident the steal key has their purse, and the town's record has a theft", "%s coin %d -> %d, seen by %s" % [str(stolen).right(200), c0, v.session.surfaces.coin_of(slot), str(rec.get("witnesses", []))])
+	_gate("ACT4", bool(stolen["open"]) and float(stolen.get("odds", 0.0)) == 1.0 and v.session.surfaces.coin_of(slot) > c0 and v.session.deeds.log.size() > thefts and String(rec.get("kind", "")) == "Pickpocket" and String(rec.get("subkind", "")) == "purse",
+		"crouched behind a resident their purse is never felt going, and the town's record has the deed", "%s coin %d -> %d, seen by %s" % [str(stolen).right(200), c0, v.session.surfaces.coin_of(slot), str(rec.get("witnesses", []))])
 
 	# ---- ACT5 the open hand
 	var blade := await _hold_blade()
