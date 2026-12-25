@@ -1,4 +1,4 @@
-# Result 1225_180156_creatures-quarters_gt3 (final, 18:33 UTC, by GT3)
+# Result 1225_180156_creatures-quarters_gt3 (final, 18:34 UTC, by GT3)
 - branch: claude/prod-creatures-quarters @ e6f3c75fa; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_quarter_beasts, 4 rows red, and 652 times one SCRIPT ERROR under them:** `Invalid access to property or key 'rot'`, SettlementPlanner.own_half (settlement_planner.gd:483), asked by settlement_animals.gd:673 (_fit) from the test's own plan (test_quarter_beasts.gd:81): the houses the test makes have no `rot`. Where _fit breaks off, no beast is put: that is most likely QB1's "no horse in the posting_yard, no cow in the farmyard, no mule in the market_green". Give the test's houses a `rot`, or ask it with a default there, before QB4, QB5 (no bird went up, 0.0 m) and QB7 are judged.
@@ -8,6 +8,8 @@
 - `[FAIL] QB5 birds go up from him, come down again, and roost elsewhere (planted: with him far off none went up) -- 0, up 0.0 m, down true, gone true`
 
 **test_creatures, 930 of 932:** `FLOOR :: goose: no part of it is in the ground - lowest -126.0 mm ["peck: head 126 mm", "sit: body 37 mm"]`; `BAKED :: 128 baked, stale ["goose", "mammoth", "mammoth_young", "pony", "pony+riding_tack"] (run tools/creatures/bake_creatures.gd)`.
+
+**test_creature_voices stands still after "the cockerel is heard as his crow begins":** `Invalid access to property or key 'pos' on a base object of type 'Nil'`, test_creature_voices.gd:174: `wild.nearest("deer", Vector3.ZERO)` finds no deer. All rows before it pass; GT3 stopped the run after 8 minutes.
 
 1 pass, 3 not; SCRIPT ERROR lines 653; leaks at exit: none
 
