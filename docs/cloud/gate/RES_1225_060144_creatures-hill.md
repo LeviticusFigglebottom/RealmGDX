@@ -1,6 +1,6 @@
-# Result 1225_060144_creatures-hill (part, 1 to come, by GT6)
+# Result 1225_060144_creatures-hill (complete, by GT6)
 - branch: claude/prod-creatures-hill @ 084911f3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 Taken by GT6 whole, 25 December 06:03 UTC.
 
@@ -13,6 +13,7 @@ Taken by GT6 whole, 25 December 06:03 UTC.
 | test_beast_places | 084911f3 | pass | 54 | 2.9 | 0 |
 | test_place_bodies -- lane=cr | 084911f3 | **FAIL** rc=1 | 104 | 3.1 | 0 |
 | test_place_bodies_walk -- lane=cr [--fixed-fps 60] | 084911f3 | pass | 46 | 2.8 | 0 |
+| test_place_bodies_stand | 084911f3 | pass | 181 | 4.6 | 0 |
 
 **test_place_bodies -- lane=cr** @ 084911f3 (rc=1, 104 s)
 ```
