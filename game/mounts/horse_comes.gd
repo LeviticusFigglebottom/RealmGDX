@@ -54,8 +54,9 @@ const SEEK_A_TICK := 3
 const SEEK_MOST := 2500
 const SEEK_NEAR_M := 2.6
 static var seeks := true             # test_whistle_town plants false: she only feels her way, as before
-var _best := INF                     # the nearest she has been to him, and how long ago
+var _best := INF                     # the nearest she has been to him, where she was then, and how long she has stood about there
 var _best_t := 0.0
+var _from := Vector3.INF
 var _seek := {}                      # {from, goal, open, cost, prev, n, near: the cell nearest him so far}
 var _road := PackedVector3Array()
 var _road_at := 0
@@ -235,8 +236,10 @@ func _round_about(p: Vector3, h: Vector3, far: float, dt: float) -> bool:
 		_road_goal = Vector3.INF
 		_road_end = false
 		_best = INF
-	if far < _best - 0.5:
-		_best = far
+	# No headway: no nearer to him, and no farther from where she was either (she who goes round a cliff needs no help).
+	if far < _best - 0.5 or not _from.is_finite() or Vector2(p.x - _from.x, p.z - _from.z).length() > 3.0:
+		_best = minf(_best, far)
+		_from = p
 		_best_t = 0.0
 	else:
 		_best_t += dt
@@ -267,11 +270,18 @@ func _round_about(p: Vector3, h: Vector3, far: float, dt: float) -> bool:
 	if _seek.is_empty():
 		if _best_t < SEEK_AFTER_S or _seeks_left <= 0:
 			return false
+		speed = 0.0                               # she stands and looks about her while she seeks: the way begins where she is
+		brake = 6.0
+		dir = _hb.forward()
+		if absf(_hb.speed) > 0.1:
+			return true
 		_seeks_left -= 1
 		_road_goal = h
 		_seek = {"from": p, "goal": h, "open": [[0.0, Vector2i.ZERO]], "cost": {Vector2i.ZERO: 0.0}, "prev": {}, "n": 0, "near": Vector2i.ZERO, "near_m": far}
+	speed = 0.0
+	dir = _hb.forward()
 	_search()
-	return false
+	return true
 
 
 func _cell(c: Vector2i) -> Vector3:
