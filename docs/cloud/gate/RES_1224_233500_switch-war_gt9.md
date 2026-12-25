@@ -10,6 +10,10 @@
 
 **test_war_preset_frontier, 7 of 8, not the switch's:** the same row is red with REALM_REGION=0 ("the battle is fought and the ruler, who stayed, hears of it", no word comes). It was red on next5 on 23 December too.
 
+**test_war_preset_bound, 2 of 3, not the switch's:** the same row is red with REALM_REGION=0, and was on next5 on 23 December: the card says "The wars here are yours to begin" where the test wants a seed on which no war can be declared.
+
+**test_war_preset_wide, 12 of 13:** "the league was called by the click". Known red on next5 on 23 December; the run with REALM_REGION=0 follows.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_war_march | d7bfed25 | **FAIL** rc=1 | 444 | 4.4 | 0 |
