@@ -1225,10 +1225,11 @@ func _run_steps(t0: int) -> void:
 		if not held and misc_first and not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or not one_last or not _misc_steps[0].get_method() in _LAST):
 			var ms := Time.get_ticks_usec()
 			var mstep: Callable = _misc_steps.pop_front()
-			mstep.call()
 			var of: Variant = mstep.get_bound_arguments()[0] if mstep.get_bound_arguments_count() > 0 else null
-			if of is SiteRun:
+			if of is SiteRun:                  # asked before its turn: a node let go (_step_unhang) may be freed on a worker by the end of it
 				(of as SiteRun).did += 1
+			of = null
+			mstep.call()
 			_note_step(str(mstep.get_method()), Time.get_ticks_usec() - ms)
 			ran += 1
 			_turn += 1

@@ -2,8 +2,12 @@ extends SceneTree
 ## Lane prod-mount: the horse's ride on made-up ground, headless and deterministic (docs/slice/prod-mount/README.md).
 ##   GAIT     forward trots, sprint canters and breaks into a gallop when held, crouch collects her to a walk, back
 ##            reins her in; each settles at its data speed
-##   STAMINA  the gallop and canter drain at their rates, the walk and the halt recover; at 0 she is blown and keeps to
-##            a trot until stamina is back to blown_until
+##   STAMINA  the gallop and canter drain at their rates, the walk and the halt recover; winded she falls from the gallop to
+##            the canter by herself; that canter she holds for as long as sprint is held; pressed afresh it spurs her,
+##            and only then is she blown at 0 and keeps to a trot until stamina is back to blown_until
+##   FOLK     sprint held, she comes down from the gallop to a walk by herself before somebody on foot in her way, and never stands
+##   WALL     the key held toward a post, she goes past it by herself; before a house at the gallop she pulls up in a horse's way,
+##            never from full speed to nothing in a step; along a wall and past one beside her line she is not slowed
 ##   TURN     the turn rate she reaches falls with speed (walk > trot > canter > gallop) and the turn is wider; she
 ##            carries momentum (a released gallop runs on; the travel direction lags the heading in a bend)
 ##   SLOPE    she climbs a 20 degree hill, refuses a 50 degree face and a 2 m drop, and never ends up above the foot
@@ -282,10 +286,186 @@ func _drive(hb: HorseBody, secs: float, dir: Vector3, sprint := false, collect :
 		hb._step(dir, sprint, collect, DT, true)
 
 
+## A hill in steps of half a metre, as the country's ground is: she gallops up it as straight and as fast as if it were smooth.
+func _gate_steps() -> void:
+	var X := Vector3(1, 0, 0)
+	var got: Array[Vector2] = []                # how far she comes in six seconds, and how far aside
+	for how: String in ["smooth", "stepped", "level"]:
+		var steps: Array[StaticBody3D] = []
+		if how != "smooth":
+			var run := 0.5 / tan(deg_to_rad(20.0))
+			for i in 60:                          # (its top is where the ground is at the middle of the step)
+				var top := 0.5 * float(i) + 0.25
+				steps.append(_wall(Vector3(10.0 + run * (float(i) + 0.5), top - 1.0, 0.0), Vector3(run, 2.0, 60.0)))
+		var hb := _horse("hill20")
+		hb.along_ground = how != "level"
+		await physics_frame
+		await physics_frame
+		var aside := 0.0
+		for i in roundi(6.0 / DT):
+			hb._step(X, true, false, DT, true)
+			aside = maxf(aside, absf(hb.global_position.z))
+		got.append(Vector2(hb.global_position.x, aside))
+		hb.free()
+		for s: StaticBody3D in steps:
+			s.free()
+	_ok("WALL", "up a hill of half-metre steps she gallops as up a smooth one, straight on", absf(got[1].x - got[0].x) < 1.0 and got[1].y < 0.1, "%.1f m and %.1f m, %.2f m aside" % [got[1].x, got[0].x, got[1].y])
+	_ok("WALL", "planted: looking level she takes the steps for walls", got[2].x < got[0].x - 3.0 or got[2].y > 0.5, "%.1f m, %.2f m aside" % [got[2].x, got[2].y])
+
+
+## A yard open toward her, him behind its far wall: she runs in and has to come out again to get to him.
+func _gate_dead_end() -> void:
+	var walls: Array[StaticBody3D] = [_wall(Vector3(20.0, 1.0, 0.0), Vector3(0.4, 2.0, 20.0)), _wall(Vector3(12.0, 1.0, 10.0), Vector3(16.0, 2.0, 0.4)),
+		_wall(Vector3(12.0, 1.0, -10.0), Vector3(16.0, 2.0, 0.4))]
+	var got := {}
+	for look: bool in [true, false]:
+		HorseComes.seeks = look
+		var hb := _horse("flat")
+		await physics_frame
+		await physics_frame
+		var him := Vector3(32.0, 0.0, 0.0)
+		hb.call_to(him)
+		var t := 0.0
+		while hb.mode == &"called" and t < 95.0:
+			hb.tick(DT)
+			t += DT
+		got[look] = [t, Vector2(hb.global_position.x - him.x, hb.global_position.z).length(), hb.global_position]
+		hb.free()
+	HorseComes.seeks = true
+	for w: StaticBody3D in walls:
+		w.free()
+	_ok("CALL", "called over a yard with one open side, she comes out of it and round", float(got[true][1]) < 4.0 and float(got[true][0]) < 45.0, "%.1f s, %.1f m from him" % got[true].slice(0, 2))
+	_ok("CALL", "planted: without her search she ends in the yard", float(got[false][1]) > 8.0, "%.1f s, %.1f m from him, at %s" % got[false])
+
+
+func _gate_wall() -> void:
+	var X := Vector3(1, 0, 0)
+	for speeds: Array in [[false, "at the trot"], [true, "at the gallop"]]:
+		var post := _wall(Vector3(40.0, 1.0, 0.03), Vector3(0.25, 2.0, 0.25))
+		var hb := _horse("flat")
+		await physics_frame
+		await physics_frame
+		var near := INF
+		var low := INF
+		for i in roundi(12.0 / DT):
+			hb._step(X, speeds[0], false, DT, true)
+			near = minf(near, Vector2(hb.global_position.x - 40.0, hb.global_position.z).length())
+			if hb.global_position.x > 30.0 and hb.global_position.x < 40.0:
+				low = minf(low, hb.speed)
+		_ok("WALL", "a post in her way %s: she goes past it by herself, and does not stop for it" % speeds[1], hb.global_position.x > 50.0 and near > 0.45 and low > 3.0 and absf(hb.global_position.z) < 8.0,
+			"%.1f m on, %.2f m from it at the nearest, slowest %.1f m/s" % [hb.global_position.x, near, low])
+		hb.free()
+		post.free()
+	# A post with a fence beside it, a gap between that she does not fit: round the free side, never through.
+	var post2 := _wall(Vector3(12.0, 1.0, 0.0), Vector3(0.25, 2.0, 0.25))
+	var rail := _wall(Vector3(12.0, 1.0, 4.9), Vector3(0.25, 2.0, 8.0))
+	for first: float in [-1.0, 1.0]:
+		var g := _horse("flat")
+		g._past_side = first
+		await physics_frame
+		await physics_frame
+		var at_z := INF
+		for i in roundi(8.0 / DT):
+			g._step(X, false, false, DT, true)
+			if at_z == INF and g.global_position.x >= 12.0:
+				at_z = g.global_position.z
+		_ok("WALL", "a gap too narrow for her beside the post (first look %s): she takes the free side" % ("to it" if first < 0.0 else "from it"), at_z < -0.4 and at_z > -4.0, "%.2f m to the side as she passes" % at_z)
+		g.free()
+	rail.free()
+	# With the lance down she goes where he steers.
+	var sf := SaddleFight.new()
+	var man := RigActor.new()
+	man.saddle = sf
+	var c := _horse("flat")
+	c.rider = man
+	c.place(Vector3(10.6, 0.0, 0.0), PI * 0.5)
+	await physics_frame
+	await physics_frame
+	var free_way := c._past(c.global_position, X)
+	sf.lance_down = 1.0
+	_ok("WALL", "with the lance down she never turns off his line", c._past(c.global_position, X) == X and free_way != X, "with it up she goes %.0f degrees aside" % rad_to_deg(free_way.angle_to(X)))
+	sf.lance_down = 0.0
+	sf.rider = man
+	man.fsm = ActionFSM.new(null)
+	man.fsm.state = ActionFSM.State.ACTIVE
+	_ok("WALL", "nor with a sword's blow in hand", sf.hands_busy() and c._past(c.global_position, X) == X, "hands busy %s" % sf.hands_busy())
+	man.fsm.state = ActionFSM.State.IDLE
+	_ok("WALL", "planted: the blow over, she goes past again", not sf.hands_busy() and c._past(c.global_position, X) != X)
+	c.rider = null
+	c.free()
+	man.free()
+	post2.free()
+	var house := _wall(Vector3(64.0, 2.0, 0.0), Vector3(8.0, 4.0, 12.0))
+	for look: bool in [true, false]:
+		var hb := _horse("flat")
+		await physics_frame
+		await physics_frame
+		var worst := 0.0
+		var top := 0.0
+		for i in roundi(9.0 / DT):
+			var was := hb.speed
+			# Planted: she looks no farther than her chest, as before.
+			hb.sees_walls = look
+			hb._step(X, true, false, DT, true)
+			top = maxf(top, hb.speed)
+			worst = maxf(worst, was - hb.speed)
+		if look:
+			_ok("WALL", "at a house from the gallop she pulls up, no more than a walk's pace gone in a step", top > 9.0 and hb.speed < 0.05 and worst < 1.8 and hb.global_position.x > 56.0,
+				"from %.1f m/s, %.2f m/s in the hardest step, stands %.1f m from it" % [top, worst, 60.0 - hb.global_position.x])
+		else:
+			_ok("WALL", "planted: as she did it before, the whole gallop is gone in one", worst > 6.0, "%.2f m/s" % worst)
+		hb.free()
+	house.free()
+	# Round a corner at the gallop, and there is a wall across her way: she meets it no later for looking ahead at every third tick only.
+	var corner := _wall(Vector3(20.0, 2.0, 6.5), Vector3(32.0, 4.0, 8.0))            # (it hides the wall until she is round it)
+	for across: float in [14.0, 17.0, 20.0]:
+		var end := _wall(Vector3(48.0, 2.0, across), Vector3(24.0, 4.0, 0.5))
+		var stood := {}
+		for run: Array in [["each", false, 0], ["a", true, 0], ["b", true, 1], ["c", true, 2]]:
+			var hb := _horse("flat")
+			hb.spares_looks = run[1]
+			hb._look_n = run[2]
+			await physics_frame
+			await physics_frame
+			var hard := 0.0
+			var quick := 0.0
+			for i in roundi(11.0 / DT):
+				var was := hb.speed
+				hb._step(X if hb.global_position.x < 36.0 else Vector3(0, 0, 1), true, false, DT, true)
+				quick = maxf(quick, was)
+				hard = maxf(hard, was - hb.speed)
+			stood[run[0]] = [across - 0.25 - hb.global_position.z, hard, quick, hb.speed]
+			hb.free()
+		var each: Array = stood["each"]
+		var worse := ""
+		for k: String in ["a", "b", "c"]:
+			var s: Array = stood[k]
+			if float(s[0]) < float(each[0]) - 0.02 or float(s[1]) > float(each[1]) + 0.05:
+				worse += " %s" % k
+		_ok("WALL", "a wall %.0f m round the corner, from the gallop: she meets it no later than looking at every tick" % across, worse == "" and float(each[2]) > 9.0 and float(each[3]) < 0.05,
+			"every tick: %.2f m from it, %.2f m/s in the hardest step, %.1f at the most; every third: %s%s" % [each[0], each[1], each[2], [stood["a"], stood["b"], stood["c"]].map(func(s: Array) -> String: return "%.2f m, %.2f m/s" % [s[0], s[1]]), worse])
+		end.free()
+	corner.free()
+	var side := _wall(Vector3(60.0, 2.0, 1.6), Vector3(100.0, 4.0, 0.4))
+	var hb := _horse("flat")
+	await physics_frame
+	await physics_frame
+	_drive(hb, 5.0, X, true)
+	_ok("WALL", "along a wall she gallops as in the open", hb.speed > MountData.gait_speed(&"gallop") - 0.05, "%.2f m/s" % hb.speed)
+	hb.free()
+	side.free()
+
+
 func _run() -> void:
 	print("== prod-mount: the horse's ride ==")
 	if OS.has_environment("COME_ONLY"):
 		await _gate_come()
+		quit(_failed)
+		return
+	await _gate_wall()
+	await _gate_dead_end()
+	await _gate_steps()
+	if OS.has_environment("WALL_ONLY"):
 		quit(_failed)
 		return
 	var X := Vector3(1, 0, 0)
@@ -318,12 +498,22 @@ func _run() -> void:
 	var gallop_drain := (s0 - hb.stamina) / 5.0
 	_ok("STAMINA", "the gallop drains at its rate", absf(gallop_drain - float(MountData.gait(&"gallop")["drain"])) < 0.2, "%.2f/s (data %.1f)" % [gallop_drain, float(MountData.gait(&"gallop")["drain"])])
 	var blown_at := -1.0
-	for i in 1800:
+	for i in 3000:
 		hb._step(X, true, false, DT, true)
+	_ok("STAMINA", "galloped out she canters on by herself, at the wind the data keeps for it", hb.winded and not hb.blown and hb.gait == &"canter" and absf(hb.stamina - MountData.rf("winded_at", 30.0)) < 12.0, "%s, stamina %.1f" % [hb.gait, hb.stamina])
+	var wind := hb.stamina
+	_drive(hb, 600.0, X, true)
+	_ok("STAMINA", "sprint held, she holds that canter: ten minutes on she is not blown and no slower", not hb.blown and hb.gait == &"canter" and hb.speed > MountData.gait_speed(&"canter") - 0.05 and hb.stamina >= wind - 0.1,
+		"%s %.2f m/s, stamina %.1f" % [hb.gait, hb.speed, hb.stamina])
+	hb._step(X, false, false, DT, true)
+	for i in 3000:
 		if hb.blown:
-			blown_at = float(i) * DT
 			break
-	_ok("STAMINA", "galloped out she is blown at 0", hb.blown and hb.stamina <= 0.0, "after %.1f s more, stamina %.1f" % [blown_at, hb.stamina])
+		blown_at = float(i) * DT
+		hb._step(X, true, false, DT, true)
+		if i == 120:
+			_ok("STAMINA", "pressed afresh at that canter it spurs her into a gallop", hb.gait == &"gallop", "%s %.2f m/s" % [hb.gait, hb.speed])
+	_ok("STAMINA", "and spurred out she is blown at 0", hb.blown and hb.stamina <= 0.0 and blown_at > 8.0, "after %.1f s, stamina %.1f" % [blown_at, hb.stamina])
 	_drive(hb, 4.0, X, true)
 	_ok("STAMINA", "blown, sprint gives only a trot", hb.gait == &"trot" and hb.speed <= MountData.gait_speed(&"trot") + 0.01, "%s %.2f m/s" % [hb.gait, hb.speed])
 	_drive(hb, 6.0, X, false, true)
@@ -345,9 +535,29 @@ func _run() -> void:
 	var c1 := hb.stamina
 	_drive(hb, 0.5, X, true)
 	_ok("STAMINA", "the canter drains less than the gallop", c0 >= c1 and float(MountData.gait(&"canter")["drain"]) < float(MountData.gait(&"gallop")["drain"]), "%.1f -> %.1f" % [c0, c1])
+	# ---- FOLK: somebody on foot in her way, at the full gallop
+	hb.stamina = 100.0
+	hb.winded = false
+	_drive(hb, 8.0, X, true)
+	var full := hb.speed
+	var man := hb.global_position.x + 24.0
+	var at_him := 99.0
+	for _i in 600:
+		hb.folk_pace = HorseBody.pace_for(man - hb.global_position.x, 0.0, 1.4)
+		if man - hb.global_position.x <= HorseBody.FOLK_NEAR:
+			at_him = hb.speed
+			break
+		hb._step(X, true, false, DT, true)
+	_drive(hb, 1.0, X, true)
+	var behind := hb.speed
+	hb.folk_pace = INF
+	_drive(hb, 5.0, X, true)
+	_ok("FOLK", "she comes down to a walk before somebody in her way, walks on behind him, and goes on once he is past", full > 10.0 and at_him < 2.3 and behind > 1.2 and hb.speed > 10.0,
+		"%.1f, %.1f before him, %.1f behind him, %.1f after" % [full, at_him, behind, hb.speed])
 	hb.queue_free()
 
-	# ---- TURN
+	# ---- TURN (how she turns; that she slows for a bend is test_horse_gaits' BEND)
+	HorseBody.gathers = false
 	var rates := {}
 	var radii := {}
 	for g: StringName in [&"walk", &"trot", &"canter", &"gallop"]:
@@ -361,6 +571,7 @@ func _run() -> void:
 				hb.sprint_t = 0.0
 		var y0 := hb.heading
 		var peak := 0.0
+		var over := 0.0
 		var p0 := hb.global_position
 		for _i in 120:                                    # 2 s asking for a steady right turn (0.6 rad off the nose)
 			var right := hb.forward().rotated(Vector3.UP, -0.6)
@@ -368,6 +579,8 @@ func _run() -> void:
 			if g == &"canter":
 				hb.sprint_t = 0.0
 			peak = maxf(peak, absf(hb.yaw_rate))
+			over = maxf(over, absf(hb.yaw_rate) - MountData.turn_rate_at(hb.speed))
+		_ok("TURN", "at the %s she turns no faster than her speed allows" % g, over < 0.1, "%.2f rad/s over" % over)
 		rates[g] = peak
 		var turned := absf(wrapf(hb.heading - y0, -PI, PI))
 		radii[g] = hb.global_position.distance_to(p0) / maxf(turned, 0.01)
@@ -376,6 +589,7 @@ func _run() -> void:
 	_ok("TURN", "the turn rate falls with speed", rates[&"walk"] > rates[&"trot"] and rates[&"trot"] > rates[&"canter"] and rates[&"canter"] > rates[&"gallop"], str(rates))
 	_ok("TURN", "the gallop turns no faster than its data rate", rates[&"gallop"] <= float(MountData.gait(&"gallop")["turn"]) + 0.15, "%.2f rad/s" % rates[&"gallop"])
 	_ok("TURN", "the faster, the wider the turn", radii[&"gallop"] > radii[&"trot"] * 2.0 and radii[&"trot"] > radii[&"walk"], str(radii))
+	HorseBody.gathers = true
 	hb = _horse("flat")
 	_drive(hb, 6.0, X, true)
 	var p_rel := hb.global_position

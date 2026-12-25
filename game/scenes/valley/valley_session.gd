@@ -775,6 +775,7 @@ func _register_session_subsystems() -> void:
 	OnwardLog.register(self)  # cloud Y: the threads of days two to four, per slot (PLYR, onward)
 	RoadLifeLog.register(self)  # cloud U: the road's people met, per slot (PLYR, road_life)
 	TownLifeLog.register(self)  # cloud CT: shelves, keepers' friendship and buffs at the towns' businesses, per slot (PLYR, town_life)
+	TownMemory.register(self)  # cloud X: what the country's townspeople remember of him, per slot (PLYR, town_memory)
 	WaysideLog.register(self)  # cloud U: life beside the road and animals seen, per slot (PLYR, wayside)
 	WarCampaignLog.register(self)  # cloud U war: what each slot was told of the realm's war, its march (PLYR, war_campaign)
 	ServiceLog.register(self)  # cloud U enlist: the slot's service in a realm's host (PLYR, war_service)

@@ -1,7 +1,7 @@
 {
  "format": "realm-settlement-voices",
  "schema_version": 1,
- "doc": "What one person of a country town says as a talk opens (game/world/settlement/settlement_voice.gd): by age, calling, house, hour, weather and the town's own matter. who: age bands; job: role or calling (a word or a list); working: has a place of work; when: morning (before 9), evening (from 18), wet; past, saw: only where that happened (see past), said by those who were old enough then (saw) or by those who were not; {ago} how long since; shop: the kinds of shop it may name (town_life kinds), any without; matter: only while the town has that crisis (town_life.json crisis_order). A row is used only where each of its {tokens} is known: {mate} somebody of the same house, {folkn} how many live there, {home}, {age}, {work}, {place}, {centre}, {doors}, {goods}, {shop} {keeper} {shopdir}, {near} {neardir}, {wild} {wilddir} {wildfar}. Rows that name a shop, a neighbour town or a wild place are the ones that send him somewhere: at least see_share of what is said in a day is such a row, and while the town has a matter at least matter_share is of it.",
+ "doc": "What one person of a country town says as a talk opens (game/world/settlement/settlement_voice.gd): by age, calling, house, hour, weather and the town's own matter. who: age bands; job: role or calling (a word or a list); working: has a place of work; when: morning (before 9), evening (from 18), wet; past, saw: only where that happened (see past), said by those who were old enough then (saw) or by those who were not; {ago} how long since; shop: the kinds of shop it may name (town_life kinds), any without; matter: only while the town has that crisis (town_life.json crisis_order). A row is used only where each of its {tokens} is known: {mate} somebody of the same house, {folkn} how many live there, {home}, {age}, {work}, {place}, {centre}, {doors}, {goods}, {shop} {keeper} {shopdir}, {near} {neardir}, {wild} {wilddir} {wildfar}. Rows that name a shop, a neighbour town or a wild place are the ones that send him somewhere: at least see_share of what is said in a day is such a row, and while the town has a matter at least matter_share is of it. pride_share: how much of a day's talk may be of what the town is proud of, or of a neighbour's pride (towns/prides.json `say`, `near`), each line to him once. remember: what somebody says first to a player they have had to do with (TownMemory): kind; least, most: how many times; days: how long ago; tokens {what}, {n}, {ago}, {place}, {mate}. greet: how they say good day when the usual greeting has been heard in this place today.",
  "far": [
   [
    250,
@@ -1112,6 +1112,7 @@
   }
  ],
  "see_share": 0.4,
+ "pride_share": 0.25,
  "matter_share": 0.3,
  "past": {
   "doc": "The Chronicle's events (PeopleEnums.EVENT_KINDS) a place still speaks of, for so many years; the newest of each.",
@@ -1130,5 +1131,674 @@
    "OreStrike": "ore",
    "Battle": "battle"
   }
- }
+ },
+ "remember": [
+  {
+   "kind": "bought",
+   "t": "You had {what} off me {ago}. You're still standing, so it can't have been bad.",
+   "most": 2,
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "bought",
+   "t": "Back again. How was {what}?",
+   "most": 2,
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "bought",
+   "t": "{what_c}, {ago}. I never forget a thing I've sold. Faces, sometimes.",
+   "most": 2,
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "bought",
+   "t": "There's my best customer. I've stopped looking up, I know the step.",
+   "least": 3,
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "bought",
+   "t": "You again! {mate} says I should have your name painted on the counter.",
+   "least": 3,
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "bought",
+   "t": "You've bought from me {n} times now. That's more than my own cousin.",
+   "least": 3,
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "sold",
+   "t": "What you sold me {ago} is gone already. Have you more?",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "sold",
+   "t": "{what_c}, {ago}, and a fair price. I'd deal with you again.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "slept",
+   "t": "You slept here {ago}. You talk in your sleep, did you know? Nothing I'd repeat.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "slept",
+   "t": "Your bed's been aired since {ago}. I'll say that much for it.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "slept",
+   "t": "Look who the road brought back. The same bed, if you want it.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "paid",
+   "t": "I had your coin {ago}, and it was good coin. Come in, come in.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "paid",
+   "t": "You paid without being asked, {ago}. I tell people about that.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "caught",
+   "t": "I know your hands. I watched them {ago}. I'm watching them now.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "caught",
+   "t": "You've a nerve. {ago_c} I had you by the sleeve, and here you stand.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "caught",
+   "t": "Say what you want and keep off the counter. I've not forgotten.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "helped",
+   "t": "You're the one who helped us {ago}. {mate} still talks of it.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "helped",
+   "t": "We'd be in a worse way without you. I wanted to say it, and now I've said it.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "helped",
+   "t": "People here know what you did {ago}. You'll not go thirsty in {place}.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "helped",
+   "t": "You're the one! {mate} said you were taller.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "kind": "mount",
+   "t": "That's the horse you bought here {ago}, is it? She's looking well on it.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "mount",
+   "t": "{what_c}'s looking well. I knew her when she bit everybody.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "mount",
+   "t": "You bought the horse! Can I sit on the horse?",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "kind": "house",
+   "t": "Good day, neighbour. It's good to see a light in the {what} again.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "house",
+   "t": "So you've taken the {what}. The roof's sound. The mice think it's theirs.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "house",
+   "t": "You're one of us now, near enough. We mend the well at midsummer. Bring a rope.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "house",
+   "t": "You live in the {what} now. I used to climb in the back. I don't any more. Much.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "kind": "met",
+   "t": "You were here {ago}. I said you'd be back. I say that of everyone, but still.",
+   "days": [
+    1,
+    400
+   ],
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "met",
+   "t": "I've seen you before. {ago_c}, wasn't it? The boots, I remember the boots.",
+   "days": [
+    1,
+    400
+   ],
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "met",
+   "t": "So you found your way back to {place}.",
+   "days": [
+    1,
+    400
+   ],
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "met",
+   "t": "You came before! I told {mate} and {mate} said I made you up.",
+   "days": [
+    1,
+    400
+   ],
+   "who": [
+    "child"
+   ]
+  }
+ ],
+ "greet": [
+  {
+   "t": "Morning. If it is one.",
+   "when": "morning",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "t": "You're about early. So's the damp.",
+   "when": "morning",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "t": "Good morning. The bread's late and so am I.",
+   "when": "morning",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "t": "Evening. Mind the step, it moves.",
+   "when": "evening",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "t": "Good evening to you. The light's going and I'm going with it.",
+   "when": "evening",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "t": "You'll want a roof soon. It gets dark all at once here.",
+   "when": "evening",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "t": "Come out of the wet, if you've any sense.",
+   "when": "wet",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "t": "Lovely weather, for a frog.",
+   "when": "wet",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "t": "Hello! Who are you?",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "Hello. I'm not allowed to talk to you for long.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "Are you from the road?",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "You're tall. Is it cold up there?",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "Watch this! No, you missed it.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "Hello. This is my stick.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "Do you know any songs?",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "What's in your bag?",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "I saw you before you saw me.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "Hello! We've got a hen that hates everyone.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "I'm not doing anything.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "Hello. Can you whistle?",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "t": "Hey. You're new.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "Hello there. Lost, or just passing?",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "All right? Nobody ever stops here.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "Oh, hello. I wasn't doing anything.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "You've come a way, by the look of your boots.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "Hello. If you're looking for somebody, it isn't me.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "What's the road like? Is it true about the inns?",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "Hey. Got news? Any news. Old news.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "Don't tell me. You want directions.",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "Hello. Is that how they wear it where you're from?",
+   "who": [
+    "youth"
+   ]
+  },
+  {
+   "t": "Good day to you.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Road keep you, traveller. What do you need?",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Well met. I've a moment, not two.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Good day. You'll excuse my hands.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "You're welcome in {place}, if you wipe your feet.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Hello, stranger. Stand where I can see you. There, that's friendly.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Good day. If you're selling, no. If you're buying, sit.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Good day. What can I do for you?",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Welcome. You've picked a day for it.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Good day. I was just saying we never see anyone.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Yes? Oh. Good day. I took you for my brother-in-law.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Peace on you. And on your feet, they look sore.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Good day to you, and mind the dog. There's no dog, but mind it.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Hello. You've a travelling face.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Well, well. Company.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Greetings. That's what they say in the big towns, isn't it?",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Good day. Speak up, I've been standing by the forge.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Hello to you. Don't mind me, I'm counting.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "t": "Come closer. I don't bite, I haven't the teeth.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "Good day, child. Everyone's a child to me.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "Ah. A new face. I'd nearly finished with the old ones.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "Sit down, you're making me tired.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "Good day. If you've come to ask how I do, I do slowly.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "Bless you for stopping. Most don't.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "Hm? Oh, good day. I was somewhere else, about forty years back.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "You'll forgive me if I don't get up.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "Good day. Let me look at you. No, I don't know you either.",
+   "who": [
+    "elder"
+   ]
+  },
+  {
+   "t": "You've your mother's eyes. I don't know your mother. It's a thing one says.",
+   "who": [
+    "elder"
+   ]
+  }
+ ]
 }

@@ -4,6 +4,8 @@ extends SceneTree
 ##   TV1  what each says of their own accord is said once a day in the place, and not first again the next day
 ##   TV2  one in three names a shop, a town or a wild place that is there
 ##   TV3  no child speaks of prices, harvests or proclamations
+##   TV5  he buys at a stall by its card; the next day its keeper says so first, and after F5 and F9 on the day after that again
+##   TV6  in one place on one day no greeting comes twice
 ##   TV4  after F5 and F9 they still have something to say
 ## It prints every sentence, and how often a greeting came twice.
 ##   godot --headless --path game --script res://tests/life/test_town_voices_live.gd
@@ -30,8 +32,9 @@ func _run() -> void:
 	var grown: Array = []
 	var places := 0
 	var heard := 0
-	var greets := {}
-	var greet_twice := 0
+	var greet_twice: Array = []
+	var customer: Array = []                # [place's record id, keeper's key, name, what the card said]
+	var recalled := ""
 	for rec: Dictionary in SettlementServices.design_of(c.v).settlement_recs:
 		await c.pass_to_hour(10.0)
 		await c.into(rec)
@@ -47,7 +50,12 @@ func _run() -> void:
 				if String(t.rec["id"]) == String(rec["id"]):
 					tw = t
 			var said := {}
+			var greets := {}
 			var see := 0
+			if day == 0 and customer.is_empty():
+				customer = await _buy(rec, tw)
+			elif day == 1 and not customer.is_empty() and customer[0] == rec["id"]:
+				recalled = _remembers(talk, customer)
 			var n := 0
 			var step := maxi(1, tw.agents.size() / ASKED)
 			for i in range(0, tw.agents.size(), step):
@@ -64,8 +72,9 @@ func _run() -> void:
 					var text := String(l.get("text", ""))
 					if String(l.get("kind", "")) == "place":
 						own = text
-					elif String(l.get("kind", "")) == "greet":
-						greet_twice += int(greets.has(text))
+					elif String(l.get("kind", "")) in ["greet", "remember"]:
+						if greets.has(text):
+							greet_twice.append("%s day %d: %s" % [rec["name"], day, text])
 						greets[text] = true
 					if a.age == "child" and String(l.get("kind", "")) in ["town", "news"]:
 						grown.append(text)
@@ -91,9 +100,48 @@ func _run() -> void:
 		for a2: SettlementCrowd.Agent in t2.agents.slice(0, 3):
 			after += int((again.talk_to_key(a2.key).get("lines", []) as Array).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "place"))
 			again.close()
+	c.gate("TV6", greet_twice.is_empty(), "no greeting twice in one place on one day", str(greet_twice.slice(0, 5)))
+	await c.pass_to_hour(9.0)
+	await c.pass_to_hour(10.0)
+	for back: Dictionary in SettlementServices.design_of(c.v).settlement_recs:      # he goes back to that place: far off nobody is awake
+		if not customer.is_empty() and String(back["id"]) == String(customer[0]):
+			await c.into(back)
+	var after_load := _remembers(SettlementTalk.of(c.v), customer)
+	c.gate("TV5", not customer.is_empty() and recalled != "" and after_load != "", "the keeper he bought from remembers it, and still after F9", "%s | %s | %s" % [str(customer), recalled, after_load])
 	c.gate("TV4", after >= 3, "after F5 and F9 they still have something to say", str(after))
-	print("  %d talks; %d greetings came a second time" % [heard, greet_twice])
+	print("  %d talks" % heard)
 	quit(await c.end("TOWN VOICES"))
+
+
+## Buys one thing at a kept stall of the place, by E and the card's button. (STAGED: the purse.)
+func _buy(rec: Dictionary, tw: SettlementCrowd.Town) -> Array:
+	c.v.session.surfaces.pack_adjust(c.v.local_slot, 200, 0) if c.v.session.surfaces.has_method(&"pack_adjust") else c.v.session.deeds._pack_adjust(c.v.local_slot, 200, 0, "", "")
+	var svc := SettlementServices.of(c.v)
+	for pt: Dictionary in SettlementServices.points_of(SettlementServices.design_of(c.v), SettlementServices.kit_of(c.v)):
+		if String(pt["kind"]) != "stall" or String(pt["settlement"]) != String(rec["id"]):
+			continue
+		await c.walk_and_press(pt["pos"], 1.0)
+		for id: String in c.D.card_ids():
+			if id.begins_with("buy:") and svc.is_card_open():
+				var who := String(svc._card_ctx["pt"].get("seller", ""))
+				if await c.D.click(id) and TownMemory.of(c.v.session).town(c.v.local_slot, int(rec["settlement_id"])).has(who):
+					svc.close_card()
+					for a: SettlementCrowd.Agent in tw.agents:
+						if a.name == who:
+							return [rec["id"], a.key, who, id]
+		svc.close_card()
+	return []
+
+
+func _remembers(talk: SettlementTalk, customer: Array) -> String:
+	if customer.is_empty():
+		return ""
+	var r := talk.talk_to_key(String(customer[1]))
+	talk.close()
+	for l: Dictionary in r.get("lines", []):
+		if String(l.get("kind", "")) == "remember":
+			return String(l["text"])
+	return ""
 
 
 ## Whether `text` names a shop of the place, a neighbour town or a wild place, by the very lists the town has.

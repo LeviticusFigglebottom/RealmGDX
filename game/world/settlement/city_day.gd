@@ -10,7 +10,7 @@ extends RefCounted
 ##   visitors(rec, town_cast, near, seed)   people of the nearest villages, to be added to a town's cast
 ##
 ## `st`, the town's day (TownCity gives it): {market, rest, feast, crier (bools), curfew_from (hour or -1), crises, rhythm (TownRhythm's
-## day), absent {resident id: true} (villagers gone to market),
+## day), absent {resident id: true} (villagers gone to market), lost {resident id: true} (LostPeople: nowhere to be met),
 ## fire_at (the house that burns, "" for none)}. Pure: same record, seed and state, same day; no node, no clock, no save.
 ## Place kinds beside the schedule's own (home, work, centre, inn): "inside" (within the house he works in), "post"
 ## ("gate:<i>", "b:<building>" or "square"), "queue" (in line before a door), "away" (down the road from gate <i>).
@@ -22,7 +22,8 @@ const DAY_H := 24
 const INN := "inn"      # theme-lint: ok (the schedule's place kind, SettlementPeople)
 
 ## Planted faults for the tests: "seven_to_six" (everybody by the plain day), "sleepy" (no night watch),
-## "no_market" (a market day like any other), "blind" (no crisis is seen).
+## "no_market" (a market day like any other), "blind" (no crisis is seen), "alone" (a house's one keeper goes to the square, to his
+## stall or to bed, and its door says open).
 static var planted := ""
 
 
@@ -101,30 +102,47 @@ static func context(rec: Dictionary, cast: Dictionary, shops: Dictionary, seed: 
 		var id0 := String(b0["id"])
 		if shops.has(id0) and not kept.has(id0) and not String(b0.get("role", "")) in [INN, "ruin"] and hands.size() - taken.size() > 20:
 			kept[id0] = true
-			var hid := ""
-			var least := INF
-			for hd: Array in hands:
-				var u0 := fposmod(float(hd[0]) - float(RealmRng.hash_string(id0) % 9973) / 9973.0, 1.0)
-				if u0 < least and not taken.has(hd[1]):
-					least = u0
-					hid = String(hd[1])
-			taken[hid] = true
-			keeps[hid] = id0
+			keeps[_minder(hands, taken, id0)] = id0
 	ctx["keeps"] = keeps
 	ctx["sellers"] = {}                # who has a stall on the square
 	for s0: Dictionary in cast.get("stalls", []):
 		if s0.has("piece_index"):
 			ctx["sellers"][String(s0.get("seller", ""))] = true
+	# Whoever stands at a stall all day minds no house, and one man does not keep a house open day and night: another hand comes there too.
+	var minders := {}
+	var sleeps := {}                   # houses somebody lives in: by night there is a door to knock at
+	for r1: Dictionary in cast.get("residents", []):
+		sleeps[String(r1.get("home", ""))] = true
+		var w1 := work_of(r1, ctx)
+		if w1 != "" and not (ctx["sellers"] as Dictionary).has(String(r1["id"])):
+			minders[w1] = int(minders.get(w1, 0)) + 1
+	for b1: Dictionary in rec.get("buildings", []):
+		var id1 := String(b1["id"])
+		if not kept.has(id1) or not shops.has(id1) or String(b1.get("role", "")) in [INN, "ruin"] or planted == "alone":
+			continue
+		for _k in range(int(minders.get(id1, 0)), 2 if _always(hours_of(ctx, {}, id1)) and not sleeps.has(id1) else 1):
+			if hands.size() - taken.size() > 20:
+				keeps[_minder(hands, taken, id1)] = id1
 	var line: Array = []               # one of each household, by lot: who stands in line when bread is short
 	var stood := {}
 	var residents: Array = cast.get("residents", [])
+	for seller: bool in [false, true]:         # the first hand is one who is in the house
+		for r2: Dictionary in residents:
+			var w2 := work_of(r2, ctx)
+			if w2 != "" and seller == ((ctx["sellers"] as Dictionary).has(String(r2["id"])) and planted != "alone"):
+				hand[String(r2["id"])] = int(of_house.get(w2, 0))
+				of_house[w2] = int(of_house.get(w2, 0)) + 1
+	ctx["opens"] = {}                  # who opens a house or a stall: he is there when his hour comes, however long his way (SettlementCrowd.sets_out)
+	for r3: Dictionary in residents:
+		var id3 := String(r3["id"])
+		if planted != "alone" and ((ctx["sellers"] as Dictionary).has(id3) or int(hand.get(id3, 9)) < (2 if _always(hours_of(ctx, {}, work_of(r3, ctx))) else 1)):
+			ctx["opens"][id3] = true
 	for ri in residents.size():
 		var r: Dictionary = residents[ri]
 		var w := work_of(r, ctx)
 		if w != "":
-			hand[String(r["id"])] = int(of_house.get(w, 0))
-			of_house[w] = int(of_house.get(w, 0)) + 1
-		elif String(r.get("age_band", "")) in ["adult", "youth"] and not r.has("watch") and not r.has("visitor") and not stood.has(String(r["household"])):
+			continue
+		if String(r.get("age_band", "")) in ["adult", "youth"] and not r.has("watch") and not r.has("visitor") and not stood.has(String(r["household"])):
 			stood[String(r["household"])] = true
 			line.append([RealmRng.draw_f01(seed, int(ctx["ent"]) * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + 1, 0), String(r["id"])])
 	line.sort()
@@ -133,6 +151,25 @@ static func context(rec: Dictionary, cast: Dictionary, shops: Dictionary, seed: 
 	for i in mini(line.size(), int(_r("queue").get("most", 14))):
 		ctx["line"][String((line[i] as Array)[1])] = i
 	return ctx
+
+
+## The one of `hands` ([lot, id] rows) who comes to the house `bid`, by a place in their order of its own; marked in `taken`.
+static func _minder(hands: Array, taken: Dictionary, bid: String) -> String:
+	var hid := ""
+	var least := INF
+	for hd: Array in hands:
+		var u := fposmod(float(hd[0]) - float(RealmRng.hash_string(bid) % 9973) / 9973.0, 1.0)
+		if u < least and not taken.has(hd[1]):
+			least = u
+			hid = String(hd[1])
+	taken[hid] = true
+	return hid
+
+
+static func _always(hrs: Dictionary) -> bool:
+	var o := int(hrs.get("open", 7))
+	var c := int(hrs.get("close", 18))
+	return not bool(hrs.get("shut", false)) and not hrs.is_empty() and (o == c or (o <= 0 and c >= DAY_H))
 
 
 ## The ways into a walled place, as FC wrote them down: rows of `walls` with `gate` true and `side` "gate".
@@ -243,6 +280,11 @@ static func _any(st: Dictionary, of: Array) -> bool:
 
 ## The place of each hour, [[kind, id], ...] x 24. `st.called` (SettlementCrowd.call_out) goes over whatever the day would have.
 static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary) -> Array:
+	if (st.get("lost", {}) as Dictionary).has(String(r["id"])):      # missing, or dead since the town was peopled: at no hour, not even at home
+		var nowhere: Array = []
+		for _h in DAY_H:
+			nowhere.append(["lost", String(r["home"])])
+		return nowhere
 	var out := _own_day(r, ri, ctx, st)
 	for c: Array in (st.get("called", {}) as Dictionary).get(String(r["id"]), []):
 		for h in DAY_H:
@@ -409,12 +451,13 @@ static func _at_trade(r: Dictionary, wid: String, ri: int, ctx: Dictionary, st: 
 	var o := int(hrs.get("open", 7))
 	var c := int(hrs.get("close", 18))
 	var shut := bool(hrs.get("shut", false))
-	var always := not shut and (o == c or (o <= 0 and c >= 24))
+	var always := _always(hrs)
 	if always:
 		var al := _r("always")
 		o = int(al.get("night_from", 20)) if hand == 1 else int(al.get("night_until", 6))
 		c = int(al.get("night_until", 6)) if hand == 1 else int(al.get("night_from", 20))
-	var first := posmod(o - (int(w.get("early_h", 1)) if hand == 0 and not always else 0), DAY_H)
+	var first := posmod(o - (int(w.get("early_h", 1)) if hand == 0 or (always and hand == 1) else 0), DAY_H)
+	var stays := (hand == 0 or (always and hand == 1)) and planted != "alone"      # somebody is there while the door is open: not he goes to the square at noon
 	# The gates want every man of the watch while a host lies before them.
 	var to_gate := kind in (wt.get("house_kinds", []) as Array) and _any(st, _r("siege").get("crises", []) as Array)
 	var n_gates := (ctx["posts"] as Array).filter(func(p: String) -> bool: return p.begins_with("gate:")).size()
@@ -425,7 +468,7 @@ static func _at_trade(r: Dictionary, wid: String, ri: int, ctx: Dictionary, st: 
 		if not shut and _in(h, first, c):
 			if to_gate and n_gates > 0:
 				out.append(["post", "gate:%d" % (ri % n_gates)])
-			elif String(p[0]) == "centre" and h >= 7 and h < 18:
+			elif String(p[0]) == "centre" and h >= 7 and h < 18 and (not stays or (ctx.get("sellers", {}) as Dictionary).has(String(r["id"]))):
 				out.append(p)                                    # his stall, or his midday on the square
 			elif h < int(w.get("door_from", 6)) or h >= int(w.get("door_until", 20)):
 				out.append(["inside", wid])

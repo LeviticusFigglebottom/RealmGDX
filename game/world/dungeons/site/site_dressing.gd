@@ -14,7 +14,9 @@ const V := preload("res://world/dungeons/site/site_dressing_rooms.gd")
 const LITTER := {"axial": [&"bone", &"dcobble", &"rag"], "lattice": [&"bone", &"bone", &"dcobble"], "organic": [&"drock", &"drock", &"bone"],
 	"drift": [&"drock", &"dtimber", &"rust"], "compound": [&"dcobble", &"dplank", &"straw"], "concentric": [&"clay", &"cstone", &"dmoss"],
 	"great_halls": [&"cstone", &"sbasalt", &"rust"], "stack": [&"book", &"wax", &"dplaster"], "channel_grid": [&"silt", &"rag", &"bone"],  # theme-lint: ok (VoxelPalette group ids)
-	"burrow": [&"bone", &"straw", &"rag"], "terraced": [&"drock", &"silt", &"bone"], "den": [&"bone", &"bone", &"fur"]}
+	"burrow": [&"bone", &"straw", &"rag"], "terraced": [&"drock", &"silt", &"bone"], "den": [&"bone", &"bone", &"fur"],
+	"hollow_stone": [&"sice", &"drock", &"sice"], "rootwork": [&"dtimber", &"bone", &"silt"],
+	"stepped_mount": [&"cstone", &"dtimber", &"clay"]}
 
 
 ## The one large piece a room is built round, set before pillars, props and the mission's own things take the floor.
@@ -53,6 +55,16 @@ static func first(b: RefCounted) -> void:
 			"organic":
 				if big and not entry and b.R.chance(0.35):
 					V.shaft(b, rm, "crystal")
+			"hollow_stone":                          # the stone is dull at its rind and lit at its heart
+				if not entry:
+					K.crystal_lining(b, rm, 1.0 if grand else (0.55 if big else 0.3))
+			"stepped_mount":
+				for i in (4 if grand else (2 if big and not entry else 1)):
+					K.stone_cat(b, rm)
+			"rootwork":
+				if grand:
+					K.sick_heart(b, rm)
+				K.sick_roots(b, rm, 7 if grand else (4 if big else 2))
 
 
 static func dress(b: RefCounted) -> void:
@@ -77,6 +89,15 @@ static func dress(b: RefCounted) -> void:
 				else:
 					_drowned(b, rm, big, grand)
 			"den": _den(b, rm, big, grand)
+			"hollow_stone":
+				if String(rm.role) != "entrance":
+					K.crystals(b, rm, 5 if grand else (3 if big else 1))
+			"stepped_mount": _mount(b, rm, big, grand)
+			"rootwork":
+				K.root_pillar(b, rm)
+				if b.R.chance(0.5):
+					K.shrouded(b, rm)
+				K.glow_strands(b, rm, 10 if big else 4)
 		if String(b.style) != "stack" and String(rm.role) != "entrance" and b.R.chance(0.28):
 			V.collapse(b, rm)
 		if not grand and b.R.chance(0.35):
@@ -164,6 +185,21 @@ static func _great_halls(b: RefCounted, rm: Dictionary, big: bool, grand: bool) 
 		K.banner(b, rm, &"rug", 0)
 		K.banner(b, rm, &"rug", 0)
 		K.chandelier(b, rm, K.IRON)
+
+
+## Terraces under a forest: light down a shaft where there is sky to have, a sun on the wall, offerings, roots through the roof.
+static func _mount(b: RefCounted, rm: Dictionary, big: bool, grand: bool) -> void:
+	if int(b.level) == 0 and String(rm.role) != "entrance" and (grand or b.R.chance(0.2)):
+		K.sky_shaft(b, rm, 6)
+	if grand:
+		K.star_floor(b, rm)
+	K.mural(b, rm, K.SUNBURST if grand or b.R.chance(0.5) else K.FRET, 2, &"rug", 14)
+	if grand or b.R.chance(0.4):
+		K.flame_bowl(b, rm)
+	K.urns(b, rm)
+	if not grand and b.R.chance(0.45):
+		K.root_pillar(b, rm)
+	K.vines(b, rm, 2 if big else 1)
 
 
 static func _stack(b: RefCounted, rm: Dictionary, big: bool, grand: bool) -> void:

@@ -76,8 +76,9 @@ static func pointer(design: Object, st: Dictionary) -> String:
 				var ang := fposmod(atan2(dv.x, -dv.y), TAU)
 				var di := int(roundf(ang / (TAU / float(dirs.size())))) % dirs.size()
 				var paces := int(roundf(dv.length() / 0.75 / 50.0)) * 50
-				return _fill(_pick(tx.get("pointer_dungeon", []), st, 3), {"dir": dirs[di], "dist": str(maxi(paces, 50)),
+				var said := _fill(_pick(tx.get("pointer_dungeon", []), st, 3), {"dir": dirs[di], "dist": str(maxi(paces, 50)),
 					"target": String((tx.get("targets", {}) as Dictionary).get("dungeon", "a way down"))})
+				return said.left(1).to_upper() + said.substr(1)      # a sentence of its own, also where it begins with the direction
 	if lead.begins_with("quest:"):
 		var q := String((tx.get("quests", {}) as Dictionary).get(lead.substr(6), lead.substr(6).replace("_", " ")))
 		return _fill(_pick(tx.get("pointer_quest", []), st, 4), {"quest": q})

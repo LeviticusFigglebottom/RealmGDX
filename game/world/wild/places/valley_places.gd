@@ -160,11 +160,20 @@ func world_facts(lv: Node) -> Dictionary:
 
 # ------------------------------------------------------------------ the plan
 
+## Which land stands round him: its seed and its plan's digest. A load builds the new land into the world that stands, so by the world
+## alone a journey of the near country opened in one of the wide kept the wide one's places and dens. Asked of the land and not of the
+## session, which is the new one already while the old land still stands.
+func _land_key(lv: Node, w: ValleyWorld) -> String:
+	var region: Object = w.get(&"region")
+	var design: RegionDesign = region.get(&"design") if region != null else null
+	return "%d:%d:%s" % [w.get_instance_id(), _seed(lv), String(design.plan.get("digest", "")) if design != null else "none"]
+
+
 func ensure_plan(lv: Node) -> void:
 	var w := _world(lv)
 	if w == null or w.landscape == null:
 		return
-	var key := "%d:%d" % [w.get_instance_id(), today(lv)]
+	var key := "%s:%d" % [_land_key(lv, w), today(lv)]
 	if key == _plan_key:
 		return
 	_plan_key = key
@@ -477,7 +486,7 @@ func _plan_country(lv: Node) -> void:
 		country_nests = []
 		wn.set_country([])
 		return
-	var key := "%d:%d" % [w.get_instance_id(), _seed(lv)]
+	var key := _land_key(lv, w)
 	if key == _country_key:
 		return
 	_country_key = key

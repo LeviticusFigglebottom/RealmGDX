@@ -124,7 +124,11 @@ var _hamlet_idx := 0
 var _in_dungeon := false
 ## Site dungeons (WIRING.md item 5): the room the banner last named in the site level the player is in, and a clock.
 var _site_room := ""
+const LOAD_GRACE_S := 1.5             # so long the foes stand still when a load has set him down among them (cloud DB)
+var _load_grace_t := 0.0              # what is left of it; his own blow ends it
+var _site_lines := {}                  # what the rooms of this visit have said: each says a thing once (cloud DB)
 var _site_room_t := 0.0
+var _site_told := ""                   # the place under ground the last room line was of
 var _dark_dread_override := false
 var _last_near_hearth := false
 var _look_key := ""                  # cloud L looks: the region biome blend last applied to the sky
@@ -1901,6 +1905,9 @@ func _settle_in_save() -> void:
 func settle_fall() -> bool:
 	if session != null and session.game_session != null and session.game_session.before_save == _settle_in_save:
 		session.game_session.before_save = Callable()
+	if _downed_t < 0.0 and player_actor != null and is_instance_valid(player_actor) and player_actor.is_down():
+		_downed_t = 0.0                    # he fell in this very tick, and nothing has counted it yet
+		_plan_defeat()
 	if _downed_t < 0.0 or _bout_lost or ValleyPassage.is_running(self):
 		return false
 	_wake_from_defeat()
@@ -2135,12 +2142,14 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+	if _load_grace_t > 0.0 and not world.is_held(player_actor):
+		_load_grace_t = 0.0 if player_actor.fsm != null and player_actor.fsm.is_attack() else _load_grace_t - dt
 	var we := WeWeatherLife.on(self) if df is WildBestiary else null      # under the ground there is no weather
 	var res := df.tick_combat(dt, [{
 		"scent": we.scent() if we != null else 1.0,
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
-	}], frozen or SiteDescent.is_waiting(self))     # cloud DB: behind the loading card of a stair nobody strikes him
+	}], frozen or SiteDescent.is_waiting(self) or _load_grace_t > 0.0)     # cloud DB: behind the loading card of a stair nobody strikes him, nor in the moment after a load
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
 	if _downed_t < 0.0 and player_actor.is_down():
@@ -2875,6 +2884,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 			if not restoring:
 				hud.show_toast(SettlementEntrances.enter_line(self, String(BarrowEnd.text()["going_in"])))  # B1: the site gone in by
 		_site_room = ""
+		_site_lines.clear()
 		_site_level_visited()
 		LoadTrace.add("enter.hud", lt)
 		lt = Time.get_ticks_usec()
@@ -3176,6 +3186,10 @@ func site_dungeon_room_tick(dt: float) -> String:
 	_site_room = rid
 	var b := world.site_dungeons.banner(slot, rid, local_slot)
 	if hud != null and not b.is_empty():
+		var told := "%s|%s" % [String(b.get("site_id", "")), String(b.get("title", ""))]
+		if _site_told != "" and _site_told != told:
+			hud.toasts_anew()                       # the words of the place he has left do not stand in this one
+		_site_told = told
 		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
 		if String(b.get("era_line", "")) != "":
 			line += ". " + String(b.era_line)
@@ -3185,7 +3199,10 @@ func site_dungeon_room_tick(dt: float) -> String:
 			line = _full_stop(line) + " " + String(b.after_line)   # cloud DB life after: what the place has become since
 		if String(b.get("moment_line", "")) != "":
 			line = _full_stop(line) + " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
-		hud.show_toast(line)
+		var once := "%d|%s|%s" % [int(b.get("level", -1)), rid, line]
+		if not _site_lines.has(once):               # crossing a threshold again says nothing, unless there is something new
+			_site_lines[once] = true
+			hud.show_toast(line)
 	return rid
 
 
