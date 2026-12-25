@@ -7,12 +7,22 @@
 
 **17:45 UTC:** the owner's order of today (16 bodies for places) is read and taken: `claude/cloud-ct-bodies`, on Y's contract as soon as it is pushed; until then CT draws up its kinds. Civic's list runs beside it. `cloud-ct-civic` is `98760ac96` now: one line of words more (next6's own red in `test_panel_models`: a pact refused by a cold ruler had none). `cloud-ct-penance` loads every script with X's join4 in it.
 
-## 25 December, 02:01 UTC (newest)
+## HANDOFF, 25 December, 02:25 UTC (newest; everything older below is history)
+| Branch | State |
+| --- | --- |
+| `claude/cloud-ct-join5` 01d8d39b6 | **READY**, on batch 5; holds civic (in batch 2 already), cards2 and the penance. Waits for Z |
+| `claude/cloud-ct-bodies` ea239dd3d | the sixteen bodies, the same files as in Y's READY sha 41141e880, which is in batch 4. Done but for the look on a real card |
+| `-civic`, `-cards2`, `-penance`, `-penance2` | inside the above; nothing to take from them |
+
+**The lead's list is done.** Open, and whose: a look at the sixteen on a real card (lead, look); the shipped caches (lead); the join into batch 6 meets in `registries.json` and `SAVES.md` alone (Z; CT settles it on a word). Not proved: a rider at the seer's cave and the mushroom on a steep slope (the test sets the horse down on the slope); lepers, manor and lighthouse were walked before Y's last cures of the ground; plague village, block and pirates' gibbets have no walk by CT itself in the open country (Y's runners took them).
+**Next, if nothing else is asked:** PEOPLE's folk for the sixteen when they write.
+
+## 25 December, 02:01 UTC
 **READY for Z: `claude/cloud-ct-join5` `01d8d39b67a2f7948e9c1c759d0ccf0558ee02ac`** = batch 5 39db27bdb + `cloud-ct-cards2` + the temple's penance (A48: confess, then coin, three hours on the steps, or a word to the face of whom he wronged). It takes the place of cards2 and penance2. Game files only, no `chronicle/`, no cache.
 - **Green on it:** every script loads (on 8efeeb02e, one presenter row and tests since), penance 7/7 (new suite), X's house inside, inheritance, wild places journey, WE's places journey; `data_tools_ci` 108 of 109, the one red is `op_lint` (`settlement_dress.gd::_bytes`), known on batch 4 and cured by the lead's f3bd0f7e9.
 - **Found on the way:** on the new tree a young journey may have three of Belorgard's tradesmen away with the levy, and by day a stallholder can only be traded with. So who owes a stallholder a word says it on the stall's card now.
 - WJ1 of the wild places journey was red on batch 5 by itself (it counted the country's places, on in a new journey since batch 4, against the valley's bound): mended here. **Against batch 6 58cff16d6** two files meet, `registries.json` and `SAVES.md`: keep both rows.
-**Civic's long suites, on batch 2 + cards2:** city walk, every house (15 of 15 over two runs; the city alone again after the test's round was put in order), joins a: green. Joins b and towns journey run now, three days after them.
+**Civic's six long suites, on batch 2 + cards2, all green now:** city walk, every house (15 of 15 over two runs; the city alone again after the test's round was put in order), joins a, joins b, towns journey, three days.
 
 ## 25 December, 00:55 UTC
 **READY for Z: `claude/cloud-ct-cards2` `9314aa436`** on batch 2 b9bcc4de7. A choice that would be refused is a shut button with its reason (road's card, exchequer, realm's hall, house, places in the wild); a barred shop's shutter is a night's work of its own. No `chronicle/`, no cache.
