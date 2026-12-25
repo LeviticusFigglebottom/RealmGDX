@@ -279,9 +279,7 @@ func _run() -> void:
 	var peak_y := -INF
 	var put_at := -1
 	var left_at := -1
-	var up_off := 0.0
-	var up_n := 0
-	var up_where := ""
+	var holds: Array[Array] = []
 	for i in 110:
 		a.tick(DT)
 		hb.tick(DT)
@@ -303,20 +301,26 @@ func _run() -> void:
 		_carried_by(a, hb, i)
 		var way := a.anim.mount_u()
 		if a.anim.getting_on != null and way > 0.37 and way < 0.83:
-			var top := hb.seat_world()
 			for sd: String in ["r", "l"]:
-				var q := hb.global_basis.inverse() * ((a.rig.bones[StringName("hand_" + sd)] as Node3D).global_position - top)
-				var on_near := q.x * a.anim.getting_on.near
-				var fl := Geometry2D.get_closest_point_to_segment(Vector2(on_near, q.y), Vector2(0.0, RigAnimator.POMMEL.y), Vector2(RigAnimator.FLAP.x, RigAnimator.POMMEL.y + RigAnimator.FLAP.y))
-				var off := Vector3(on_near, q.y, q.z).distance_to(Vector3(fl.x, fl.y, clampf(q.z, RigAnimator.CANTLE.z, RigAnimator.POMMEL.z)))
-				if off > up_off:
-					up_off = off
-					up_where = "%s at %.2f, from the seat %s" % [sd, way, q]
-				up_n += 1
-				if OS.has_environment("MOUNT_TRACE") and i % 4 == 0:
-					print("   TR %.2f %s from the seat %s, %.2f off" % [way, sd, q, off])
+				var hand := a.rig.bones[StringName("hand_" + sd)] as Node3D
+				# (low on the flap his wrist, over it his fist)
+				var at := hand.global_position if way < 0.55 else hand.global_transform * (HorseBody.FIST / 16.0)
+				holds.append([way, sd, hb.global_basis.inverse() * (at - hb.seat_world()), a.anim.getting_on.near])
 	_told("MOUNT")
-	_ok("MOUNT", "both hands are on the saddle until he is over it", up_n > 60 and up_off < 0.12, "%d readings, %.3f m off at the worst: %s" % [up_n, up_off, up_where])
+	var sits: Vector3 = hb.global_basis.inverse() * (_hips(a) - hb.seat_world())      # POMMEL and CANTLE are from his hips as he sits
+	var up_off := 0.0
+	var up_where := ""
+	for h: Array in holds:
+		var q: Vector3 = (h[2] as Vector3) - sits
+		q.x *= float(h[3])
+		var fl := Geometry2D.get_closest_point_to_segment(Vector2(q.x, q.y), Vector2(0.0, RigAnimator.POMMEL.y), Vector2(RigAnimator.FLAP.x, RigAnimator.POMMEL.y + RigAnimator.FLAP.y))
+		var off := q.distance_to(Vector3(fl.x, fl.y, clampf(q.z, RigAnimator.CANTLE.z, RigAnimator.POMMEL.z)))
+		if OS.has_environment("MOUNT_TRACE"):
+			print("   TR %.2f %s %s, %.2f off" % [h[0], h[1], q, off])
+		if off > up_off:
+			up_off = off
+			up_where = "%s at %.2f, %s" % [h[1], h[0], q]
+	_ok("MOUNT", "both hands are on the saddle until he is over it", holds.size() > 60 and up_off < 0.12, "%d readings, %.3f m off at the worst: %s" % [holds.size(), up_off, up_where])
 	var seat := hb.seat_world()
 	_ok("MOUNT", "the climb starts where the hips stood beside her", first.distance_to(stand_hips) < 0.06, "%.3f m" % first.distance_to(stand_hips))
 	_ok("MOUNT", "the hips never jump: at most 5.4 m/s, and no tick's step differs from the last by 2 cm", jump < 0.09 and jerk < 0.02, "largest step %.3f m, largest change %.3f m" % [jump, jerk])

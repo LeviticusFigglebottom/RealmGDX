@@ -35,12 +35,13 @@ func lay(p: Dictionary, u: float, body: RigAnimator) -> void:
 		iron = Vector3(seat.x + near * 0.34, seat.y - 0.83, seat.z + 0.05)
 	var hips := from.lerp(by, smoothstep(0.0, 0.3, u))
 	var over := smoothstep(0.46, 0.88, u)
-	hips = Vector3(lerpf(hips.x, seat.x, over), lerpf(hips.y, seat.y, smoothstep(0.4, 0.84, u)) + 0.08 * sin(PI * clampf((u - 0.6) / 0.38, 0.0, 1.0)), lerpf(hips.z, seat.z, over))
+	hips = Vector3(lerpf(hips.x, seat.x, over), lerpf(hips.y, seat.y, smoothstep(0.4, 0.84, u)) + 0.05 * sin(PI * clampf((u - 0.6) / 0.38, 0.0, 1.0)), lerpf(hips.z, seat.z, over))
 	p[&"hips_offset"] = hips
 	p[&"hips_abs"] = Vector3.ONE
 	p.erase(&"plant")
 	if u < 0.66:
 		p.erase(&"astride")              # (his cloak would make room for a saddle that is not under him yet)
+	p[&"cloak_heavy"] = Vector3.ONE    # (it hangs by its weight, whatever his leg does under it)
 	var in_seat := smoothstep(0.75, 1.0, u)
 	var to_her := deg_to_rad(-near * TURNED)
 	var yaw := turn * (1.0 - smoothstep(0.03, 0.32, u)) + to_her * smoothstep(0.1, 0.34, u) * (1.0 - smoothstep(0.6, 0.9, u))
@@ -125,9 +126,18 @@ func _hands(p: Dictionary, u: float, body: RigAnimator, seat: Vector3) -> void:
 	var side_near := -1 if near > 0.0 else 1          # the hand on her hind side, once he has turned to her
 	for side: int in [-1, 1]:
 		var sfx := "_r" if side < 0 else "_l"
-		var arm := body.on_saddle(p, seat, side, side_near, 1.0 - smoothstep(0.72, 0.9, u) if side == side_near else 0.0, 1.0 - smoothstep(0.42, 0.68, u))
+		var back := 1.0 - smoothstep(0.56, 0.74, u) if side == side_near else 0.0      # (off the cantle before his leg comes over it)
+		var down := 1.0 - smoothstep(0.42, 0.68, u)
+		var arm := body.on_saddle(p, seat, side, side_near, back, down)
+		var press := body.on_saddle(p, seat, side, side_near, back, down, true)         # over it he leans on his palms
 		var hold := takes * (1.0 - smoothstep(10.0, 13.0, float(arm["far"])))
+		var leans := smoothstep(0.46, 0.64, u)
 		for b: String in ["upper_arm", "lower_arm", "hand", "shoulder"]:
 			var k := StringName(b + sfx)
 			var hangs := Vector3(0.0, 0.0, 5.0 * side) if b == "upper_arm" else Vector3.ZERO
-			p[k] = RigAnimator._lerp_near(RigAnimator._lerp_near(hangs, arm[k], hold), p.get(k, Vector3.ZERO), rides)
+			if b == "shoulder":
+				p[k] = hangs.lerp((arm[k] as Vector3).lerp(press[k], leans), hold).lerp(p.get(k, Vector3.ZERO), rides)
+			else:
+				var q := RigPoseKit._of_deg(arm[k]).slerp(RigPoseKit._of_deg(press[k]), leans)
+				q = RigPoseKit._of_deg(hangs).slerp(q, hold).slerp(RigPoseKit._of_deg(p.get(k, Vector3.ZERO)), rides)
+				p[k] = RigPoseKit._deg(q.get_euler())

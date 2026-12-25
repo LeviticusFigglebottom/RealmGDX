@@ -2320,13 +2320,18 @@ func _off_the_pommel(p: Dictionary, hang: Dictionary, u: float) -> void:
 
 
 ## An arm to the saddle whose seat (his hips in it) is at `seat`: the wrist on the pommel, `back` of the way to the cantle, `down`
-## of the way down the flap on his side (`near`: the side of him that is next to her). "far": voxels from the shoulder.
-func on_saddle(p: Dictionary, seat: Vector3, side: int, near: int, back: float, down: float) -> Dictionary:
+## of the way down the flap on his side (`near`: the side of him that is next to her); `palm`: his fist is there, bent down onto it. "far": voxels from the shoulder.
+func on_saddle(p: Dictionary, seat: Vector3, side: int, near: int, back: float, down: float, palm := false) -> Dictionary:
 	var hips := Basis.from_euler((p.get(&"hips", Vector3.ZERO) as Vector3) * (PI / 180.0))
 	var trunk := Basis.from_euler((p.get(&"torso", Vector3.ZERO) as Vector3) * (PI / 180.0))
 	var on_it := POMMEL.lerp(CANTLE, back) + Vector3(FLAP.x * -float(near), FLAP.y, 0.0) * down
 	var wrist := trunk.inverse() * (hips.inverse() * (seat + on_it - (p[&"hips_offset"] as Vector3)) - torso_at) / (S * arm_m / REACH_ARM_M)
-	var arm := RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(wrist), out = Vector3(0.3 * side, 1.0, 0.2), pole = Vector3(0.8 * side, -0.5, -0.4)})
+	var arm: Dictionary
+	if palm:
+		var up := Vector3(0.0, 0.9, -0.45).normalized()
+		arm = RigPoseKit.arm(side, {fist = RigPoseKit.to_board(wrist), fwd = Vector3(-side, 0.0, 0.0), up = up, pole = Vector3(0.9 * side, -0.4, -0.5)})
+	else:
+		arm = RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(wrist), out = Vector3(0.3 * side, 1.0, 0.2), pole = Vector3(0.8 * side, -0.5, -0.4)})
 	arm["far"] = wrist.distance_to(Vector3(RigPoseKit.SHOULDER.x * side, RigPoseKit.SHOULDER.y, RigPoseKit.SHOULDER.z))
 	return arm
 
