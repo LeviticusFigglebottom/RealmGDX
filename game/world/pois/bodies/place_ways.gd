@@ -38,15 +38,19 @@ func _init(kind: String, c: PoiCanvas, land: PackedInt32Array) -> void:
 static func settle(c: PoiCanvas, land: PackedInt32Array, hooks: Array) -> void:
 	for h: Dictionary in hooks:
 		var p: Vector3 = h["pos"]
-		if absf(p.y) > 0.01 or not String(h["kind"]).get_slice(":", 0) in STANDS:
+		if not String(h["kind"]).get_slice(":", 0) in STANDS:
 			continue
 		var i := clampi(c.vi(p.x), 0, c.sx - 1)
 		var k := clampi(c.vk(p.z), 0, c.sz - 1)
-		var y := c.gy
-		var low := mini(land[i + k * c.sx], c.gy) if not land.is_empty() else c.gy
+		var y := c.gy + roundi(p.y * PoiCanvas.INV)
+		var low := mini(land[i + k * c.sx], y) if not land.is_empty() else mini(c.gy, y)
+		if absf(p.y) > 0.01:                               # a height of its script's own: a step at most, where a stone it counted on is gone
+			low = maxi(low, y - 2)
+		var was := y
 		while y > low and c.vol.get_voxel(i, y - 1, k) == 0:
 			y -= 1
-		h["pos"] = Vector3(p.x, float(y - c.gy) / PoiCanvas.INV, p.z)
+		if y < was:
+			h["pos"] = Vector3(p.x, float(y - c.gy) / PoiCanvas.INV, p.z)
 
 
 ## A pool or a pit was drawn there: its floor lies deeper and is its own.
