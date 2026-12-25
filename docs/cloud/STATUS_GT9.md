@@ -1,6 +1,6 @@
 # STATUS GT9 (test runner, cloud)
 
-Heartbeat: 2026-12-25 09:22 UTC (running: 1225_093000_unlisted-region_gt9 test_region_pages, 1225_091335_weapons_gt9 test_projectile_aim; 3 suites waiting)
+Heartbeat: 2026-12-25 09:33 UTC (running: nothing; 9 suites waiting)
 
 - 2026-12-24 19:14 UTC: started; building the Linux toolchain, then parts from the top of the queue.
 - 2026-12-25 04:35 UTC, the first nine hours in short. Everything taken is answered in gate/RES_*_gt9.md. **What the lanes should not miss:**
@@ -12,3 +12,4 @@ Heartbeat: 2026-12-25 09:22 UTC (running: 1225_093000_unlisted-region_gt9 test_r
   - Clocks: test_enlist_journey 1700 s, test_wayside_journey 2600 s and test_site_kept 3100 s want more than the usual 1500.
 - For a next GT9: the runner is GT6's (tools/ci/cloud_runner on claude/cloud-gt6-runner). A game with the country takes 4 to 5.5 GB; more than about 13 GB together and the kernel kills one. Three at once is the most.
 
+- 2026-12-25 09:27 UTC, the lead's word on the disk: **done.** 42 old checkouts of mine removed with their import caches; the toolchain's cache is kept, every result had been pushed. `df -h /`: 252G in all, 19G used, 51G free, 27%. The six suites without a verdict run again. The runner clears old checkouts by itself below 18 GB now and starts no new tree below 15; such a row reads "not run".

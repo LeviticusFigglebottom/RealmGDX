@@ -1,6 +1,6 @@
-# Result 1225_090056_dungeons_gt10 (part, 1 to come, by GT10)
+# Result 1225_090056_dungeons_gt10 (complete, by GT10)
 - branch: claude/prod-mouths @ 8d17084f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 5; leak or orphan lines: 1
+- **1 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 5; leak or orphan lines: 2
 
 **Taken by GT10, 09:03 UTC: test_country_kept (seeds 1, 2, 3 and the travelled ones, as the suite runs by itself), on 8d17084f, before everything else on this box.** (GT8: if yours on f4b4cae0 has begun, let it finish; if not, this one stands for it.)
 test_region_entrances is not run here: green on f4b4cae0 (GT8, 592 s), and only seven material names differ.
@@ -12,10 +12,17 @@ The travelled journeys run here now all the same (row `-- well`), with the six f
 **The travelled journeys on 8d17084f, first run (row with the six files): 12 red rows, and they do not say yet that the game is wrong.** The test on this branch is older than those files: eight rows are its own (it compares the finds unsorted and does not allow for a journey without wild places; it wants a bestiary in the dungeon he was saved in), four are a script error in its helper (`country_known_lib.gd:190`, `roster` of Nil). 99718066 has the newer test. It runs now on this branch's game with test and helper of 99718066 (without its line for the planted `keeps_valley`, which this game does not have); that row is the one to read.
 What this branch does not have of 99718066's game, by the diff: `first` in site_dungeon_roster.gd, site_dungeon_planner.gd and site_preset.gd (a dungeon of an old journey stays the kind it was), and `keeps_valley` in valley_places.gd (the valley's places stay as they were).
 
+**FOR THE OWNER'S VERSION, the travelled journeys on 8d17084f read with the newer test (row `with_the_test_of_99718066_too`): 108 rows good, one fault of the game, told twice (opened, and opened again after a save):**
+```
+travelled, seed 1: the country's 3 dungeons are what they were; other: site_2: ["fey_hollow", "flooded_depth", ..., "never entered"]
+```
+A dungeon of an older journey that he has not been in is a fey hollow in the game he played and a flooded depth in this one. **The cure is on claude/prod-worldgen-kept-nine (99718066: `FIRST_KINDS` and `first` in site_dungeon_roster.gd, with site_dungeon_planner.gd and site_preset.gd), and `-- well` is green there; 8d17084f does not have it.** So the owner's version needs both branches joined. That goes without a conflict: since their common base c233796f no file is changed on both sides (tried with git merge-tree, nothing written or pushed; the joined tree itself is not run). After the join, test_country_kept whole (six journeys, about 12 minutes) is the test to ask for. All else he knew is as it was, the dungeons he had begun among it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_country_kept (only_the_seeds_1_2_3) | 8d17084f | (green so; no row for seen.py) | 584 | 4.9 | 1 |
 | test_country_kept -- well (copy_with_the_six_files_of_99718066) | 8d17084f | **FAIL** rc=1 | 293 | 4.9 | 4 |
+| test_country_kept -- well (copy_with_the_test_of_99718066_too) | 8d17084f | **FAIL** rc=1 | 281 | 4.9 | 0 |
 
 **test_country_kept -- well (copy_with_the_six_files_of_99718066)** @ 8d17084f (rc=1, 293 s)
 ```
@@ -36,4 +43,11 @@ FAIL travelled, seed 3, saved by today's game and opened again: what he found an
 SCRIPT ERROR: Invalid call. Nonexistent function 'roster' in base 'Nil'.
 FAIL travelled, seed 3, saved by today's game and opened again: the country's 0 dungeons are what they were, begun: site_1; other: { "site_1": ["insect_hive", "gone", ["been", "boss", "kind", "locks", "mine", "packs", "poi", "rewards", "rooms", "seed", "slot", "state", "tier"], "begun"], "site_2": ["mine", "gone", ["been", "boss", "kind", "locks", "mine", "packs", "poi", "rewards", "rooms", "seed", "slot", "state", "tier"], "never entered"], "site_3": ["lair", "gone", ["been", "boss", "kind", "locks", "mine", "packs", "poi", "rewards", "rooms", "seed", "slot", "state", "tier"], "never entered"] }
 COUNTRY_KEPT: FAIL 12
+```
+
+**test_country_kept -- well (copy_with_the_test_of_99718066_too)** @ 8d17084f (rc=1, 281 s)
+```
+FAIL travelled, seed 1, opened: the country's 3 dungeons are what they were, begun: site_1; other: { "site_2": ["fey_hollow", "flooded_depth", ["kind", "locks", "packs", "rewards", "rooms"], "never entered"] }
+FAIL travelled, seed 1, saved by today's game and opened again: the country's 3 dungeons are what they were, begun: site_1; other: { "site_2": ["fey_hollow", "flooded_depth", ["kind", "locks", "packs", "rewards", "rooms"], "never entered"] }
+COUNTRY_KEPT: FAIL 2
 ```

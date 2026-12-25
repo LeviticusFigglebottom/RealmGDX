@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 09:18 UTC (running: 1225_090040_goal-mq2 test_free_goal, 1225_090040_goal-mq2 test_hamlet_board; 29 suites waiting)
+Heartbeat: 2026-12-25 09:32 UTC (running: 1225_090040_goal-mq2 test_hamlet_board, 1225_091335_weapons_gt6 test_shot_as_drawn; 33 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -182,3 +182,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-25 07:59 UTC: for the owner's version: prod-mouths 4d7bd186 taken whole, the walk through the mouths first; batch 9 50a4588d: hermit_cottage and nomad_camp mended, green; look 4cf6a884 four green (out_of_the_water needs 1649 s now); worldgen e45374de three green.
 - 2026-12-25 08:26 UTC: prod-mouths: 4d7bd186 did not compile (a function named ease), cure 3fbae597 compiles, walk 140 of 140; f4b4cae0 is GT8's. Next: motion on batch 9, the goal line, we-join9, w-one-time.
 - 2026-12-25 08:54 UTC: batch 9 late: place_bodies 843 of 843; goal-mq three green; fossil hill e1d84a31 84 of 84; cloak c7cdf90b: numbers for CF8; motion-water5: swim_pose 3 red with their terms, line_climb mended; under way: slopesE1 (8), then batch 9's country walks, we-join9, w-one-time, w-markets (4).
+- 2026-12-25 09:29 UTC: prod-mouths 8d17084f: walk 142 of 142 and db_mouths green; batch 9: wild_country_places 8 of 8; goal-mq2 two of three green; T's unlisted-home: hamlets_whole red (a fold before a door); taken: w-rounds (6), cloak_valley, fossil hill fc6ef47b.

@@ -1,6 +1,6 @@
-# Result 1225_073853_worldgen_gt10 (part, 1 to come, by GT10)
+# Result 1225_073853_worldgen_gt10 (complete, by GT10)
 - branch: claude/prod-worldgen-kept-nine @ 83d5fa03; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **0 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 07:41 UTC: test_site_kept, test_place_bodies_stand, test_wild_country_places.** What is not named here is free.
 
@@ -10,6 +10,8 @@
 - BS0 "16 of 77": the way of asking (all kinds at once), no fault.
 - hillfort view (9.0 m short) and battlefield names, search, bury (8.4, 1.8 and 9.9 m short): GT3 has found both causes on batch 9 (RES_1225_060804_z-b9-stand_gt3.md): the way up the hillfort has no hook, and at the battlefield a rim half a metre high with something upright on either side of his line holds him at (768, 416).
 - the camp ground's track and rest: done, answered and kept, only nothing of the body changes to be seen.
+
+**test_wild_country_places is not run on 83d5fa03: superseded by 16d296f1 (request 1225_090401_worldgen, prod-worldgen-places), taken there.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|

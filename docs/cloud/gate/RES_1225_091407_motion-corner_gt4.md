@@ -2,6 +2,10 @@
 - branch: claude/prod-motion-ride; run on 484f2d65; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
+**test_horse_ride: 96 of 96,** the three walls round a corner (14, 17 and 20 m) among them; all WALL lines are below.
+
+**test_valley_mounts: 111 of 112, only the tick's cost.** 171.0 us ridden was measured beside two other journeys and is not to be set against anything. Not run again alone: 0e9ce8d3d replaces this commit and GT5 measures it there, alone and in turn with batch 9 (1225_092400_motion-cost3).
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_horse_ride | - | PASS | 57 | 2.8 | 0 | - | 484f2d65 |

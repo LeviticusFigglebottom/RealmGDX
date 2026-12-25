@@ -1,4 +1,4 @@
-# Result 1225_082327_dungeons_gt8 (part, 3 to come, 09:01 UTC, by GT8)
+# Result 1225_082327_dungeons_gt8 (final, 09:26 UTC, by GT8)
 - branch: claude/prod-mouths@f4b4cae0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,8 @@
 | entrance_2 | PASS | 0 | 1013 | 0 | 0 |
 | entrance_3 | PASS | 0 | 790 | 0 | 0 |
 | entrance_4 | PASS | 0 | 878 | 0 | 0 |
+| test_country_kept_seed_1 | no verdict (killed) | 143 | 1975 | 1 | 0 |
+| test_country_kept_seed_2 | no verdict (killed) | 143 | 1549 | 1 | 0 |
 | test_db_mouths | PASS | 0 | 259 | 0 | 0 |
 | test_db_mouths_walk | **FAIL** | 1 | 306 | 0 | 0 |
 | test_every_script_loads | PASS | 0 | 145 | 0 | 0 |
@@ -30,6 +32,34 @@ SUMMARY: 50 passed, 0 failed (743512 ms)
 **entrance_4** (rc=0, 878 s)
 ```
 SUMMARY: 50 passed, 0 failed (836050 ms)
+```
+
+**test_country_kept_seed_1** (rc=143, 1975 s)
+```
+SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
+(tail)
+       [0] _run (res://tests/saves/test_country_kept.gd:192)
+       [1] close (res://tests/saves/home_land_lib.gd:24)
+SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
+          at: _run (res://tests/saves/test_country_kept.gd:192)
+          GDScript backtrace (most recent call first):
+              [0] _run (res://tests/saves/test_country_kept.gd:192)
+              [1] close (res://tests/saves/home_land_lib.gd:24)
+Terminated
+```
+
+**test_country_kept_seed_2** (rc=143, 1549 s)
+```
+SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
+(tail)
+       [0] _run (res://tests/saves/test_country_kept.gd:192)
+       [1] close (res://tests/saves/home_land_lib.gd:24)
+SCRIPT ERROR: Trying to assign value of type 'Nil' to a variable of type 'Dictionary'.
+          at: _run (res://tests/saves/test_country_kept.gd:192)
+          GDScript backtrace (most recent call first):
+              [0] _run (res://tests/saves/test_country_kept.gd:192)
+              [1] close (res://tests/saves/home_land_lib.gd:24)
+Terminated
 ```
 
 **test_db_mouths** (rc=0, 259 s)
@@ -210,7 +240,7 @@ SUMMARY: 141/142 PASS, 1 FAIL
 REGION ENTRANCES: PASS (104 passed, 0 failed)
 ```
 
-**Taken by GT8 whole, 08:25 UTC, before everything else on this box: test_db_mouths_walk, test_db_mouths, test_every_script_loads, test_site_dungeon_entrance (in parts by --id), test_region_entrances, then test_country_kept seeds 1, 2, 3.**
+**Closed 09:27 UTC: everything asked for has an answer.** Taken by GT8 whole, 08:25 UTC, before everything else on this box: test_db_mouths_walk, test_db_mouths, test_every_script_loads, test_site_dungeon_entrance (in parts by --id), test_region_entrances, then test_country_kept seeds 1, 2, 3.**
 test_site_dungeon_entrance runs in four parts by --id, all 34 entrances whole (its own seeds and walks).
 
 **test_db_mouths_walk: 141 of 142, red is MW6: seven mouths ask for materials that are not there.** Every mouth is walked into and none is held up (MW4), every step is one he walks up (MW5). The lines asked for, whole:
@@ -219,4 +249,8 @@ test_site_dungeon_entrance runs in four parts by --id, all 34 entrances whole (i
 [FAIL] MW6 every material of every mouth is there -- ["bone_chapel: slate", "buried_street: ochre", "library_door: whitewash", "library_door: rpaint", "mausoleum_door: whitewash", "roost_ledge: ochre", "shrine_porch: slate", "ziggurat_door: rpaint"]
 ```
 So slate, ochre, whitewash and rpaint are the four names without a material. test_db_mouths 13 of 13 and test_every_script_loads are green.
+
+**All 34 entrances are green** (entrance_1 to _4: 213 rows), and test_region_entrances. The red MW6 above is mended on 8d17084f: 142 of 142 there (GT6, RES_1225_090056_dungeons_gt6).
+
+**test_country_kept, seeds 1 and 2: all 27 rows green each, but the suite never ends,** so its table row says no verdict: after them it goes on to the travelled journeys, whose files are not on this branch, runs into a SCRIPT ERROR of its own (test_country_kept.gd:192, a Dictionary from Nil) and hangs. GT8 stopped it. Seed 3 did not begin here. GT10 has the three seeds green on 8d17084f and the travelled ones explained (RES_1225_090056_dungeons_gt10).
 
