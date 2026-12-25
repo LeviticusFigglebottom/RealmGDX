@@ -1,5 +1,8 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+**2026-12-25 11:40 UTC.** **MK3 settled: the test's, no player sees it** (the watch's arrest card holds his keys; INBOX_Z). `claude/cloud-sk-mk3` 4f596932bb98ef9ad5b2ea7dca50ca8c317849f7, tests only: `test_sk_magic_marks` 15/15; `test_sk_magic_town` with MD3 mended still runs.
+**Batch 10: `claude/cloud-sk-magic-ten`, NOT READY yet:** burnt grass, a frozen ford, a watch-fire on a hilltop, and people who speak of them (`docs/cloud/sk/reach/magic_traces.md`). In the open country by his keys 7/7 before a last review; it runs again, neighbours are requested (`REQ_*_sk-traces`). The trees on the K page are in batch 9 already.
+
 **2026-12-25 11:15 UTC: new SK session started.** Nothing was pushed by SK since 09:15 UTC. First: MK3 (and the row MD3) on `cloud-z-batch9` 87964393d, for Z before 16:00 UTC. Then for batch 10, on `claude/cloud-sk-magic-ten`: what a spell leaves in the open country (scorched grass, frozen ford, lit beacon), and who speaks of it.
 
 **2026-12-23 00:10 UTC: new session started** (carries on from the magic Handoff; INBOX 19:10 ET: magic onto `claude/cloud-z-nextfix` as `claude/cloud-sk-magic-next`).
