@@ -1,7 +1,9 @@
-# Result 1225_122939_creatures-hill_gt3 (part, 1 to come, 13:37 UTC, by GT3)
+# Result 1225_122939_creatures-hill_gt3 (closed 20:45 UTC, by GT3; NOT RUN here: test_place_bodies_stand)
+
+**test_place_bodies_stand: never finished by GT3, no verdict, and free.** Set aside for newer work, then the pause of 25 December; ask again on the newest commit if it is still wanted.
+
 - branch: claude/prod-creatures-hill @ b06cd6221; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_place_bodies_stand.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 Answers for the branch's newest commit; the open 1225_114808, 1225_114851 (24aaac549) and 1225_120727 (afd3e45cf) are older and are not run.
 

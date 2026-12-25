@@ -1,7 +1,9 @@
-# Result 1225_125231_motion-water12c_gt3 (part, 1 to come, 13:27 UTC, by GT3)
+# Result 1225_125231_motion-water12c_gt3 (closed 20:45 UTC, by GT3; NOT RUN here: test_defeat_frame)
+
+**test_defeat_frame: never finished by GT3, no verdict, and free.** Set aside for newer work, then the pause of 25 December; ask again on the newest commit if it is still wanted.
+
 - branch: claude/prod-motion-water @ 00f623297; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_defeat_frame.alone.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_n_water_e2e: 67 of 68, the red one is the second new DROWN row, and it is not the machine:** GT8 has the same (after 5.2 s there, 5.5 s here). The time is as wanted and the line is there; so what fails must be the row's other half, the goal panel, which is not visible at that moment though there is a goal. **A copy that prints it says why: the game is right, the row too strict.** At that moment and for ten seconds after: goal text "Reach the door of the Sunken Flagon before full dark.", `_goal_on_card` TRUE, alone 0.00, no overlay, no dialogue, nothing suppressed. The guided road's card is open and says the same step, so the panel is put away on purpose (`_sync_ambient_visibility`). The row should take `_goal_on_card` as well as `goal.visible`.
 
