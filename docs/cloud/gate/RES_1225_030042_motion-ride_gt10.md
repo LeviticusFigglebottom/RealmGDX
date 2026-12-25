@@ -1,6 +1,6 @@
-# Result 1225_030042_motion-ride_gt10 (part, 1 to come, by GT10)
+# Result 1225_030042_motion-ride_gt10 (complete, by GT10)
 - branch: claude/prod-motion-ride @ 8822956c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **3 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT10, 03:04 UTC: test_every_script_loads, test_we_horse_unit, test_we_horse_keys, test_we_water_e2e.** What is not named here is free.
 
@@ -8,5 +8,14 @@
 |---|---|---|---|---|---|
 | test_every_script_loads | 8822956c | pass | 163 | 2.6 | 0 |
 | test_we_horse_unit | 8822956c | pass | 38 | 2.6 | 0 |
+| test_we_horse_keys | 8822956c | **FAIL** rc=4 | 482 | 4.2 | 0 |
 | test_we_water_e2e | 8822956c | pass | 326 | 4.2 | 0 |
 
+**test_we_horse_keys** @ 8822956c (rc=4, 482 s)
+```
+  [FAIL] PLANTED :: and has them again when it is back
+  [FAIL] RIDE :: the move keys take her out from the rail -- 16.0 m from home
+  [FAIL] HOLLOW :: in the hollow the key hunts, and says the licence covers it -- [@interact] Read the tracks in Stag Hollow (your licence covers it)
+  [FAIL] HOLLOW :: a deer falls to him, and it is no deed -- 0 pieces, deeds 1 -> 1
+SUMMARY 26/30
+```
