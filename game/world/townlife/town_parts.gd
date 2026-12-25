@@ -34,5 +34,6 @@ static func register_all(tl: Object) -> void:
 	(tl as Object).call(&"add_handler", "own", TownOwn.new())  # cloud CT: buy or found a business (parts/town_own.gd)
 	(tl as Object).call(&"add_handler", "penance", TownPenance.new())  # cloud CT: confession, and what takes a little off a bad name (parts/town_penance.gd)
 	(tl as Object).call(&"add_handler", "rhythm", TownRhythm.new())  # cloud CT: market days, feasts, curfew, bells (parts/town_rhythm.gd)
+	(tl as Object).call(&"add_handler", "road", TownRoad.new())  # cloud W: the days the long carts stand in one place of the country (parts/town_road.gd)
 	(tl as Object).call(&"add_handler", "service", TownDuties.new())  # cloud W: forge, kitchen and still at the town's own houses, by role (parts/town_duties.gd)
 	(tl as Object).call(&"add_handler", "visitors", TownVisitors.new())  # cloud CT: three traders from away on market day (parts/town_visitors.gd)

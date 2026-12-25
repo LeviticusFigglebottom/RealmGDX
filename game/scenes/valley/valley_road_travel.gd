@@ -489,6 +489,9 @@ func waystone_card(slot: int) -> Dictionary:
 	var great := great_place(slot)
 	if great != "":
 		facts.append({"k": word("great_k"), "v": great})
+	var carts := TownRoad.word_of(host as Node, "s%d" % _here(slot)) if host is Node else ""      # cloud W: where the long carts stand next (RoadDays)
+	if carts != "":
+		facts.append({"k": RoadDays.word("fact"), "v": carts})
 	var busy := _busy(slot)
 	for d: Dictionary in dests:
 		var plan: Dictionary = d["plan"]
