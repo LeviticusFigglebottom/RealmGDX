@@ -1645,6 +1645,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_figure_bones"; Script = "res://rig/figure/tests/test_figure_bones.gd" },
         @{ Name = "test_figure_sculpt"; Script = "res://rig/figure/tests/test_figure_sculpt.gd" },
         @{ Name = "test_headgear"; Script = "res://rig/figure/tests/test_headgear.gd" },
+        @{ Name = "test_shoulder_cloth"; Script = "res://rig/figure/tests/test_shoulder_cloth.gd" },
         @{ Name = "test_skirts"; Script = "res://rig/figure/tests/test_skirts.gd" },
         @{ Name = "test_worker_readback"; Script = "res://rig/figure/tests/test_worker_readback.gd" },
         @{ Name = "test_worn_tools"; Script = "res://rig/figure/tests/test_worn_tools.gd" },

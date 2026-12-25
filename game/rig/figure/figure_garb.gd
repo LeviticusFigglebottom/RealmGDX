@@ -576,7 +576,7 @@ func over() -> void:
 	if has("shawl"):
 		var weave := {} if s.get("plain", false) else {pat = FigureOps.PLAID, pf = 0.7, ps = 0.2, mat2 = t}      # (white checks on a hermit's grey wool)
 		var pl := ({mode = FigureOps.SHELL, thick = 0.34} as Dictionary).merged(weave)
-		_cape(g, tt - 4.4, pl)
+		b.over_shoulders(g, tt - 4.4, pl, {open = 0.95, neck = true})
 		# over a rolled sleeve it ends where the roll does: lower, a forearm folded hard for a wind-up came through it
 		var low := maxf(tt - 2.9, b.elbow + 0.62 * maxf(tt - 1.65 - b.elbow, 0.2)) if s.rolled else tt - 2.9
 		for up: StringName in [&"upper_arm_r", &"upper_arm_l"]:
@@ -636,7 +636,7 @@ func over() -> void:
 	if has("leaf_collar") or has("leaf_cape"):
 		var lf := _named("leaf")
 		var low := tt - (2.6 if has("leaf_collar") else 6.0)
-		_cape(lf, low, {mode = FigureOps.SHELL, thick = 0.3, pat = FigureOps.SCALES, pf = 0.95, ps = 0.7, mat2 = _named("forest"), pd = 0.05})
+		b.over_shoulders(lf, low, {mode = FigureOps.SHELL, thick = 0.3, pat = FigureOps.SCALES, pf = 0.95, ps = 0.7, mat2 = _named("forest"), pd = 0.05}, {neck = true, open = 1.7 if has("leaf_cape") else 0.0})
 		if has("leaf_cape"):
 			o.box(TORSO, -1, Vector3(0, tt - 4.4, 4.6), Vector3(1.6, 3.4, 4.0), 0.0, {mode = FigureOps.CUT, only = lf})
 	if has("fall_collar"):
@@ -712,14 +712,6 @@ func _toga(g: int, whole: bool) -> void:
 		b._panel(trim(), -3.6, 9.0, low, low + 0.5, true, 0.32)
 
 
-## Cloth or fur over the shoulders down to the height `low`: everything the trunk wears there is under it, so its edge is one level
-## line. Open round the neck by a finger's breadth.
-func _cape(mat: int, low: float, op: Dictionary) -> void:
-	var top := b.tt + 0.4
-	_shell(TORSO, mat, Vector3(0, (low + top) * 0.5, 0), Vector3(12, (top - low) * 0.5, 9), float(op.get("thick", 0.3)), op)
-	o.loft(TORSO, -1, 0, 2, [[b.tt - 0.5, 0, -0.2, b.neck() + 0.12, b.neck() + 0.08], [b.tt + 1.2, 0, -0.2, b.neck() + 0.3, b.neck() + 0.26]], {mode = FigureOps.CUT, only = mat})
-
-
 ## Fur over the shoulders, one closed shape over whatever is worn there, its edge one level line all round and over the arms. (Cut
 ## to a measured shape it ended inside the cloak where a bust or a broad back stood further out: shreds of blue on white, 25 December.)
 ## Ermine has a border and its tails in two even rows.
@@ -730,7 +722,7 @@ func _fur_cape(ermine: bool) -> void:
 	var op := {} if ermine else {pat = FigureOps.FUR, pf = 1.2, ps = 0.7, pd = 0.16}
 	var thick := 0.36 if ermine else 0.44
 	var arms: Array = [&"upper_arm_r", &"upper_arm_l"]
-	_cape(fur, low, op.merged({thick = thick}))
+	b.over_shoulders(fur, low, op.merged({thick = thick}), {neck = true})
 	for up: StringName in arms:
 		_shell(up, fur, Vector3(0, (low + tt + 1.0) * 0.5, 0), Vector3(12, (tt + 1.0 - low) * 0.5, 9), 0.3, op)
 	if not ermine:
