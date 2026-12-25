@@ -12,6 +12,8 @@ extends SceneTree
 ##       stands in the way in; as a place's state changes its things change with it, and far from it they are taken down
 ##   MO7 every kind of the 88 that promises an inside has one: a place the country calls an `entrance` (surfacing/wild_places.json),
 ##       DB's fifteen and all that is tagged leads below (dungeon_entry) into a kind of its own row (poi_kind), by a piece that exists
+##   MO8 a kind whose own body has the mouth in it (PoiBody.holds_mouth): the region lays its ground and builds no piece there, the
+##       body gets a row of its own, the way out leads out of it, and its hook `mouth` is where its row says in twenty seeds
 ##   F*  planted: a row out of date, a head that names another kind, land left uncut, a floor taken out: each is caught
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_mouths.gd
 
@@ -51,6 +53,7 @@ func _run() -> void:
 	_walk(designs)
 	_prompt(designs[1])
 	_signs(designs[1])
+	_bodies()
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
 	quit(0 if _fail == 0 else 1)
 
@@ -204,6 +207,10 @@ func _stand(designs: Dictionary) -> void:
 		for e: Dictionary in d.entrances:
 			n += 1
 			var st := _site(d, String(e.id))
+			if e.has("body"):                          # its own body stands there (MO8)
+				if not (st.get("parts", []) as Array).is_empty() or String(e.body) != String(e.poi):
+					bad.append("seed %d %s: a piece in its body" % [s, e.poi])
+				continue
 			var part: Dictionary = (st.get("parts", [{}]) as Array)[0]
 			if String(part.get("kind", "")) != "mouth" or not part.has("spec"):
 				bad.append("seed %d %s: %s" % [s, e.poi, part.get("type", "nothing")])
@@ -266,6 +273,8 @@ func _walk(designs: Dictionary) -> void:
 	for s: int in designs:
 		var d: RegionDesign = designs[s]
 		for e: Dictionary in d.entrances:
+			if e.has("body"):
+				continue                               # walked by the hero himself (test_db_mouths_walk MW4)
 			var part: Dictionary = (_site(d, String(e.id)).parts as Array)[0]
 			if not part.has("spec"):
 				continue
@@ -289,7 +298,7 @@ func _prompt(d: RegionDesign) -> void:
 	var bad: Array = []
 	for e: Dictionary in d.entrances:
 		var m: Vector2 = e["mouth"]
-		var door: Vector3 = e["door"]
+		var door: Vector3 = e.get("door", Vector3(m.x, float(e.y), m.y))
 		if String(SettlementEntrances.nearest(d.entrances, Vector3(m.x, float(e.y), m.y)).get("id", "")) != String(e.id):
 			bad.append("%s: not at its mouth" % e.poi)
 		if String(SettlementEntrances.nearest(d.entrances, door).get("id", "")) != String(e.id):
@@ -302,6 +311,62 @@ func _prompt(d: RegionDesign) -> void:
 
 
 ## Things of `rows` that stand in the way in, or that no model is drawn for.
+## How far the hook `mouth` of a kind's body lies from where its row says, at the worst of `n` seeds.
+static func _hook_off(kind: String, at: Vector2, n: int) -> float:
+	var worst := 0.0
+	for i in n:
+		var spec := PoiBody.spec_of(kind, 900 + 131 * i, "redrock_canyon" if i % 2 == 0 else "badlands")
+		spec["only_canvas"] = true
+		var hs: Array = (PoiBody.make(spec, false)["hooks"] as Array).filter(func(h: Dictionary) -> bool: return String(h["kind"]) == "mouth")
+		if hs.size() != 1:
+			return INF
+		var p: Vector3 = hs[0]["pos"]
+		worst = maxf(worst, Vector2(p.x, p.z).distance_to(at))
+	return worst
+
+
+func _bodies() -> void:
+	var held := PoiBody.rows().keys().filter(func(k: Variant) -> bool: return PoiBody.holds_mouth(String(k)))
+	held.sort()
+	var off := {}
+	for k: String in held:
+		off[k] = _hook_off(k, PoiBody.mouth_of(k), 20)
+	_ok(not held.is_empty() and off.values().all(func(o: float) -> bool: return o < 0.3), "MO8 %d bodies hold their mouth, each where its row says, in 20 seeds" % held.size(), str(off))
+	if held.is_empty():
+		return
+	_ok(_hook_off(String(held[0]), PoiBody.mouth_of(String(held[0])) + Vector2(0, 1), 2) > 0.3, "F8 planted: a row a metre off its hook is caught")
+	# a country in which each of them has a dungeon: the plan's first sites are made such places
+	var bel := ValleyLandscapeBuilder.new()
+	bel.prepare(1)
+	var plan := RegionDesign.make_plan(1, [], 0, {})
+	for i in held.size():
+		plan["sites"][i]["poi"] = held[i]
+	var d := RegionDesign.new()
+	d.setup(bel, 1, plan, true)
+	var bad: Array = []
+	var stood: Array = d.entrances.filter(func(e: Dictionary) -> bool: return e.has("body"))
+	for e: Dictionary in stood:
+		var st := _site(d, String(e.id))
+		var m: Vector2 = e.mouth
+		var o: Vector2 = e.out
+		if not (st.parts as Array).is_empty():
+			bad.append("%s: a piece stands in it" % e.poi)
+		var there := (e.pos as Vector2) + o * PoiBody.mouth_of(String(e.body)).y
+		if m.distance_to(there) > 0.1 or absf(d.sample_height(m.x, m.y) - float(e.y)) > 0.3:
+			bad.append("%s: its mouth %s is not in its body (%s), or its ground is not laid" % [e.poi, m, there])
+		var step := SettlementEntrances.exit_point(e)
+		if (Vector2(step.x, step.z) - m).dot(o) <= 0.0:
+			bad.append("%s: the way out leads into its rock" % e.poi)
+		var g: Vector2 = st.gate
+		if (g - (e.pos as Vector2)).dot(o) < PoiBody.half_of(String(e.body)).y:
+			bad.append("%s: its road ends in it" % e.poi)
+	var rows := ValleyPlaces.mouth_rows(d.entrances)
+	for r in rows:
+		if PoiBody.planned(r).is_empty() or not PoiBody.has_body(String(r["poi"])):
+			bad.append("%s: no ground for it" % r["poi"])
+	_ok(stood.size() == held.size() and rows.size() == held.size() and bad.is_empty(), "MO8 %d of %d stand in a country, no piece in them, the way out leads out" % [stood.size(), held.size()], str(bad))
+
+
 static func _in_the_way(state: String, rows: Array) -> Array:
 	var out: Array = []
 	for t: Dictionary in rows:

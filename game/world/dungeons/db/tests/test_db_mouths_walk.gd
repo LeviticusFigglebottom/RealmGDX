@@ -3,6 +3,7 @@ extends SceneTree
 ## with the cut the region makes under its stair (the voxels of a stair may look right and hold him all the same).
 ##   MW1  from four metres before the mouth to the foot of the way in, on its floor
 ##   MW2  and up again to the mouth
+##   MW4  the bodies that hold a mouth themselves (PoiBody.holds_mouth), six seeds each: from their forecourt to the mouth and out again
 ##   MW3  planted: land left uncut over a stair, and a wall across the way, are told
 ## godot --headless --fixed-fps 60 --path game --script res://world/dungeons/db/tests/test_db_mouths_walk.gd [-- ids=mine_adit,... n=2 say=1]
 ## (After Y's test_place_bodies_walk.)
@@ -57,6 +58,16 @@ func _run() -> void:
 				kept = piece
 			stood.queue_free()
 			await physics_frame
+	var held := PoiBody.rows().keys().filter(func(k: Variant) -> bool: return PoiBody.holds_mouth(String(k)) and (only.is_empty() or only.has(String(k))))
+	held.sort()
+	for k: String in held:
+		for j in maxi(n, 6):
+			var in_body := _body_piece(k, 4100 + 77 * j)
+			var stood2 := await _stand(in_body)
+			var why2 := await _walk(in_body)
+			_ok(why2 == "", "MW4 %s, seed %d: across its forecourt to the mouth in it and out again" % [k, j], why2)
+			stood2.queue_free()
+			await physics_frame
 	if not kept.is_empty():
 		var bare := await _stand(kept, true)
 		_ok(await _walk(kept) != "", "MW3 planted: land left uncut over the stair of %s is told" % String(kept.type).get_slice("/", 0))
@@ -78,6 +89,12 @@ static func _piece(eid: String, band: String, tier: int, j: int) -> Dictionary:
 	return {}
 
 
+## A body with a mouth in it, as a piece of this test: its solid, its forecourt's edge and where one stands before the mouth.
+static func _body_piece(kind: String, sd: int) -> Dictionary:
+	var at := PoiBody.mouth_of(kind)
+	return {"col": PoiBody.make(PoiBody.spec_of(kind, sd), false)["faces"], "dug": Rect2(), "mouth_m": PoiBody.half_of(kind).y, "door": Vector3(at.x, 0.125, at.y)}
+
+
 static func _box(body: Node, at: Vector3, size: Vector3) -> void:
 	var cs := CollisionShape3D.new()
 	var bx := BoxShape3D.new()
@@ -90,7 +107,7 @@ static func _box(body: Node, at: Vector3, size: Vector3) -> void:
 ## The piece on its land: the ground a plain with the cut in it, as the region's pads lay it (the cut's edge half a metre out).
 func _stand(piece: Dictionary, uncut := false) -> StaticBody3D:
 	var body := StaticBody3D.new()
-	var col: PackedVector3Array = SiteMouths.prefab(piece)["col"]
+	var col: PackedVector3Array = piece["col"] if piece.has("col") else SiteMouths.prefab(piece)["col"]
 	var sh := ConcavePolygonShape3D.new()
 	sh.set_faces(col)
 	sh.backface_collision = true
