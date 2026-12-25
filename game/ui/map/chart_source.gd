@@ -36,7 +36,7 @@ static func read(lv: Node, slot: int, sites: Array) -> Dictionary:
 			var gp: Vector3 = g["pos"]
 			if ValleyWorld.in_dungeon(gp):
 				gp = w.dungeon_entrance_world()
-			out["goal"] = {"at": Vector2(gp.x, gp.z), "title": String(g["title"])}
+			out["goal"] = {"at": Vector2(gp.x, gp.z), "title": " ".join(PackedStringArray([String(g["title"]), QuestGoal.sleeps(lv, slot)])).strip_edges()}
 	var pin := QuestGoal.pin(lv, slot)
 	if not pin.is_empty():
 		out["pins"] = [{"id": pin["id"], "at": Vector2(pin["pos"].x, pin["pos"].z), "label": String(pin["title"]), "kind": "waypoint"}]

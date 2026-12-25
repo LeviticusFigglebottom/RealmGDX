@@ -83,9 +83,10 @@ static func problem(row: Variant, col: Dictionary, rel: String, doc: Variant, sp
 	return ""
 
 
-## "" when the row is of a kind there is and says what that kind needs, else the reason.
+## "" when the row is of a kind there is and says what that kind needs, else the reason. A row that has the field `unless`
+## names is of another sort and is not asked (an errand a resident asks in talk ends by its `ways`).
 static func _choice(row: Variant, ch: Dictionary) -> String:
-	if row is Dictionary and ch.has("unless") and (row as Dictionary).has(ch["unless"]):      # it is ended in another way (an errand with two `ways`)
+	if ch.has("unless") and row is Dictionary and (row as Dictionary).get(ch["unless"]) is Array and not ((row as Dictionary)[ch["unless"]] as Array).is_empty():
 		return ""
 	var parts := String(ch["field"]).split(".")
 	var at: Variant = row

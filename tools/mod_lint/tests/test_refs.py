@@ -152,6 +152,17 @@ def test_the_four_kinds_of_errand_and_no_other(tmp_path):
     assert code == 1 and "there is no townsman 'the_moon' (goal.to)" in text, text
 
 
+def test_an_errand_asked_in_talk_ends_by_its_ways_and_needs_no_goal(tmp_path):
+    def talk(pid, ways):
+        row = errand()
+        row["errands"][0].update(goal={}, ways=ways)
+        return lint(pack(tmp_path, {"quests/errands.json": row}, pid))
+    code, text = talk("asked", [{"id": "quiet", "at": "rowan_ash", "label": "l", "says": "s", "did": "d"}])
+    assert code == 0, text
+    code, text = talk("endless", [])                 # planted: neither a goal nor a way to end it
+    assert code == 1 and "needs \"good\" (goal)" in text, text
+
+
 def test_a_people_or_a_land_without_its_file_is_refused(tmp_path):
     code, text = lint(pack(tmp_path, {"cultures/_index.json": {"cultures": [{"id": "hollowfolk", "kind": "people"}]}}))
     assert code == 1 and "the people 'hollowfolk' has no file cultures/hollowfolk.json" in text, text

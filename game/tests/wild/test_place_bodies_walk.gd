@@ -53,7 +53,7 @@ func _run() -> void:
 	for kind: String in PoiBody.rows():
 		if (not only.is_empty() and kind not in only) or (a.has("lane") and String(a["lane"]) != String(PoiBody.row(kind)["lane"])):
 			continue
-		for i in 2:
+		for i in int(a.get("seeds", 2)):                  # seeds=8: more of them, for a body whose layout hangs on its seed
 			await _one(kind, 11 + i * 101)
 			if i == 0 and String(PoiBody.row(kind).get("lay", "level")) == "level" and String(PoiBody.row(kind).get("ground", "level")) not in PoiBody.CROSSINGS:
 				await _hang(kind)

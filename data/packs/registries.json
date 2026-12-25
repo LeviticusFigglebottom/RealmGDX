@@ -3911,6 +3911,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.war_places",
+   "match": "surfacing/war_places.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.entering",
    "match": "surfacing/entering.json",
    "collections": []
@@ -4852,6 +4857,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.horses",
+   "match": "themes/*/towns/horses.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.penance",
    "match": "themes/*/towns/penance.json",
    "collections": []
@@ -5013,6 +5023,11 @@
   {
    "id": "world.city_day",
    "match": "world/city_day.json",
+   "collections": []
+  },
+  {
+   "id": "world.village_day",
+   "match": "world/village_day.json",
    "collections": []
   },
   {

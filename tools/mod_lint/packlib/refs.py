@@ -74,8 +74,9 @@ def problem(row, col: dict, rel: str, doc, spec, load, memo: dict) -> str:
 
 
 def choice(row, ch: dict) -> str:
-    """'' when the row is of a kind there is and says what that kind needs, else the reason."""
-    if isinstance(row, dict) and ch.get("unless") in row:      # it is ended in another way (an errand with two `ways`)
+    """'' when the row is of a kind there is and says what that kind needs, else the reason. A row that has the
+    field `unless` names is of another sort and is not asked (an errand a resident asks in talk ends by its `ways`)."""
+    if ch.get("unless") and row.get(ch["unless"]):
         return ""
     *way, last = ch["field"].split(".")
     at = row

@@ -474,6 +474,8 @@ const AIM_HIPS := 0.24
 const AIM_PELVIS := Vector2(1.6, 1.9)       # voxels at a right angle: toward the mark, and down
 func _aim_from_the_hips(out: Dictionary) -> void:
 	var up := aim_off.y * aim_w * (1.0 - ride_w) * (1.0 - sit_w)
+	if throwing != &"" and up > 0.0 and not RigAim.leans:
+		return                                 # (who throws goes forward into it: RigAim.THROWN_BACK)
 	if absf(up) < 0.01:
 		return
 	var face := Basis(Vector3.UP, aim_off.x)
@@ -1044,7 +1046,7 @@ func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
 		# The held strain is let go over the drive (with the hold's sink), not dropped on the blow's first tick.
 		charge = _tele_carry(c).z
 	var legs := (1.0 - gait_w) * (1.0 - crouch_w) * (1.0 - sit_w)
-	var bp := RigCombatMotion.attack_body(c, _tele_t(c), dir, heavy_body, charge, t, legs, scale)
+	var bp := RigCombatMotion.attack_body(c, _tele_t(c), dir, heavy_body, charge, t, legs, scale, 0.0 if throwing != &"" and not RigAim.leans else 1.0)
 	if _on_line():
 		for bn: StringName in [&"hips", &"head", &"upper_leg_l", &"upper_leg_r"]:
 			if bp.has(bn):

@@ -671,6 +671,10 @@ func _pay_out(slot: int, st: Dictionary) -> int:
 	return cp
 
 
+static func _battles(n: int) -> String:
+	return "%d %s" % [n, W("battle" if n == 1 else "battles")]
+
+
 func answer_roll(slot: int) -> Dictionary:
 	var st := state(slot)
 	_accrue(st)
@@ -775,7 +779,7 @@ func muster_out(slot: int) -> Dictionary:
 	var sum := maxi(0, discharge_sum(slot) + int(st.owed))
 	var paid := sum if realm_can_pay(int(st.realm)) else sum / 2
 	_purse(slot, paid)
-	var line := W("discharged") % [String(st.realm_name), ServiceTerms.rank_word(int(st.rank)), int(st.battles), serjeant_name(), paid]
+	var line := W("discharged") % [String(st.realm_name), ServiceTerms.rank_word(int(st.rank)), _battles(int(st.battles)), serjeant_name(), paid]
 	if paid < sum:
 		line += W("discharged_late") % (sum - paid)
 	var d := ServiceTerms.sub("discharge")
@@ -1122,7 +1126,7 @@ func post_spec(slot: int) -> Dictionary:
 	var choices: Array = []
 	if not rules_here(slot) and mult > 0.0:
 		if battles > 0:
-			body += W("body_vet") % battles
+			body += W("body_vet") % _battles(battles)
 		for b: Dictionary in bs:
 			choices.append(_row("terms:%d" % int(b.realm), W("terms") % String(b.name), _war_line(b)))
 	choices.append(_row("stands", ValleyWarCampaign.words("stands.choice")))
@@ -1167,7 +1171,7 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 	var nxt := ""
 	if rank + 1 < ServiceTerms.ranks().size():
 		var nr := ServiceTerms.rank_row(rank + 1)
-		nxt = W("fact.marks_next") % [ServiceTerms.rank_word(rank + 1), int(nr.get("marks", 0)), int(nr.get("battles", 0))]
+		nxt = W("fact.marks_next") % [ServiceTerms.rank_word(rank + 1), int(nr.get("marks", 0)), _battles(int(nr.get("battles", 0)))]
 	var every := int(ServiceTerms.doc().get("roll_every_days", 3))
 	var facts: Array = [_fact("rank", _cap(ServiceTerms.rank_word(rank))), _fact("wage", W("fact.wage_v") % ServiceTerms.wage(rank, mult)),
 		_fact("owed", W("fact.owed_v") % int(st.owed)), _fact("next", W("fact.next_v") % [PlayerWords.day_words(int(st.roll) + every), PlayerWords.day_words(day)]),
