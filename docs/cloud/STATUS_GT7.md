@@ -281,3 +281,4 @@
 - heartbeat 2026-12-25 16:52 UTC. 1225_111441_z-b9-core_gt7: 77 green, 15 red, 92 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go; 1225_102115_perf-horse1_gt7: 7 green, 2 red, 1 to go
 - heartbeat 2026-12-25 17:08 UTC. 1225_111441_z-b9-core_gt7: 82 green, 15 red, 87 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go; 1225_102115_perf-horse1_gt7: 7 green, 2 red, 1 to go
 - heartbeat 2026-12-25 17:25 UTC. 1225_111441_z-b9-core_gt7: 86 green, 16 red, 82 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go; 1225_102115_perf-horse1_gt7: 7 green, 2 red, 1 to go
+- 2026-12-25 17:35 UTC: Taken: 1225_172959_perf-closing whole. **z-b9-core: 106 of 185 done, 90 green, 16 red. New: wild_places_change WC5 (Y), we_places_journey stops at its own line 102 (it wants a place without a body as stand-in, and none is left; WE).**
