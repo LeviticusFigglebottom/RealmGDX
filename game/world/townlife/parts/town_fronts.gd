@@ -26,7 +26,7 @@ static func rule(key: String) -> float:
 
 
 ## What stands before the doors of the place `rec`: [{bid, model, counter (bool), pos: Vector2, yaw}]. A sign stands at the door's one side, a counter
-## at the other, or on the sign's side where only there is room; one for which there is none is left out. `solids`: TownPride.solids_of.
+## at the other (a house that hangs its own sign, `own_sign`, gets no second), or on the sign's side where only there is room; one for which there is none is left out. `solids`: TownPride.solids_of.
 static func plan(rec: Dictionary, businesses: Array, wealth: int, solids: Array = []) -> Array:
 	var d := doc()
 	var half: Array = (d["rules"] as Dictionary)["half"]
@@ -45,7 +45,7 @@ static func plan(rec: Dictionary, businesses: Array, wealth: int, solids: Array 
 		var side := Vector2(-o.y, o.x)
 		var yaw := atan2(o.x, o.y)
 		var sign_at := 0.0
-		if row.has("sign"):
+		if row.has("sign") and not String(b2.get("model", "")) in ((d.get("own_sign", {}) as Dictionary).get(String(z["kind"]), []) as Array):
 			for s: float in [1.0, -1.0]:
 				var p := door + side * s * rule("sign_side_m") + o * rule("sign_out_m")
 				if _free(rec, b2, p, 0.25, taken):
@@ -130,7 +130,7 @@ func _make(lv: Node, d: RegionDesign, t: Dictionary, bs: Array) -> void:
 			continue
 		var solids := TownPride.solids_of(d, rec)
 		var pr := TownPride.of_town(t)
-		var sp := TownPride.spot(rec, float(pr["thing"]["half"]), solids) if not pr.is_empty() else {}
+		var sp := TownPride.spot(rec, float(pr["thing"]["half"]), solids, float(pr["thing"].get("deep", 0.0))) if not pr.is_empty() else {}
 		if not sp.is_empty():
 			solids.append(Vector3(sp["pos"].x, sp["pos"].y, float(pr["thing"]["half"])))
 		for x: Dictionary in plan(rec, bs, int(t.get("wealth", 1)), solids):

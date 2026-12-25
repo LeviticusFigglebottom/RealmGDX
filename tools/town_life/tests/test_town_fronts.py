@@ -25,6 +25,8 @@ def test_shipped_fronts_are_clean():
     ("T02", lambda d: d["kinds"]["inn"].update(sign="sign_moon")),
     ("T02", lambda d: d.update(poor="front_nothing")),
     ("T03", lambda d: d["kinds"].pop("bakery")),
+    ("T04", lambda d: d["own_sign"]["bank"].remove("bank_house")),
+    ("T04", lambda d: d["own_sign"]["bank"].append("village_hall")),
 ])
 def test_planted(code, fault):
     d = copy.deepcopy(DOC)

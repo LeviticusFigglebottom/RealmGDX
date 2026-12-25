@@ -13,6 +13,12 @@
    0.65
   ]
  },
+ "own_sign_doc": "Houses that hang their own trade's sign over the street (CultureHalls, meta.sign): no second one is set before them.",
+ "own_sign": {
+  "bank": ["bank_house", "argentaria", "money_court"],
+  "general_shop": ["general_store", "clan_store", "fjord_store", "taberna", "stilt_store", "spice_store", "trade_tent", "canopy_store", "burrow_store", "hold_store"],
+  "stable": ["stable_yard", "clan_stable", "horse_lines"]
+ },
  "poor": "front_poor",
  "poor_for": [
   "general_shop",

@@ -81,5 +81,11 @@ func _run() -> void:
 	TownFronts.doc()["kinds"] = {}
 	_ok("TF1p", TownFronts.plan(first, [{"bid": "x", "kind": "general_shop", "building_id": first["buildings"][0]["id"]}], 1).is_empty(), "planted: without its row a shop says nothing")
 	TownFronts.doc()["kinds"] = was
+	var signs := func(model: String, kind: String) -> Array:
+		var r2: Dictionary = first.duplicate(true)
+		r2["buildings"][0]["model"] = model
+		return TownFronts.plan(r2, [{"bid": "x", "kind": kind, "building_id": r2["buildings"][0]["id"]}], 1).filter(func(x: Dictionary) -> bool: return not bool(x["counter"]))
+	_ok("TF5", (signs.call("bank_house", "bank") as Array).is_empty() and (signs.call("cottage", "bank") as Array).size() == 1 and (signs.call("stable_yard", "inn") as Array).size() == 1,
+		"a house that hangs its trade's sign gets no second one; an inn in a stable yard has its own", str(signs.call("cottage", "bank")))
 	print("RESULT town_fronts %s" % ("ALL_PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(int(fails > 0))

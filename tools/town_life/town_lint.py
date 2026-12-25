@@ -695,12 +695,26 @@ def validate_board(d: dict, top: dict, duties: set[str], asked: set[str]) -> lis
     return out
 
 
+def signed_houses(path: Path = ROOT / "game/world/structures/culture_halls.gd") -> set[str]:
+    """The forms of CultureHalls that draw a sign over the street (their `board`)."""
+    out: set[str] = set()
+    for part in re.split(r"^func _", path.read_text(encoding="utf-8"), flags=re.M)[1:]:
+        name, body = part.split("(", 1)
+        if re.search(r"^\t+(_sign\(|_hung_sign\(|board = )", body, re.M) and not name.endswith("sign"):
+            out.add(name)
+    return out
+
+
 def validate_fronts(d: dict, kinds: dict, models: set[str]) -> list[str]:
-    """T01 a kind that is none, T02 a thing that is no model, T03 a trade that may live in a home and has nothing before its door."""
+    """T01 a kind that is none, T02 a thing that is no model, T03 a trade that may live in a home and has nothing before its door,
+    T04 a house said to hang its own sign that draws none, or one that draws one and is not said to."""
     out = [f"T01 {k}" for k in list(d.get("kinds", {})) + d.get("poor_for", []) if k not in kinds]
     out += [f"T02 {k}: {m}" for k, r in d.get("kinds", {}).items() for m in r.values() if m not in models]
     if d.get("poor") not in models:
         out.append(f"T02 poor: {d.get('poor')}")
+    drawn = signed_houses()
+    said = {m for v in d.get("own_sign", {}).values() for m in v}
+    out += [f"T04 {m}" for m in sorted(said ^ drawn)] + [f"T01 {k}" for k in d.get("own_sign", {}) if k not in kinds]
     top = json.loads((THEME / "town_life.json").read_text(encoding="utf-8"))
     at_home = [k for k, v in kinds.items() if v.get("frontage", True) and k not in top.get("own_house_kinds", [])]
     speaks = {"temple", "courthouse", "gaol", "guard_tower", "noble_house"}
