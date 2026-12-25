@@ -1,35 +1,36 @@
 # STATUS GT7 (cloud test runner: z*, one*, claude/one and its feeder, claude/pc-one-*, claude/cloud-*)
 
-## HANDOFF 23 Dec
-(kept true by GT7 while it runs; written 23 Dec 20:10 UTC; the next steps renewed 24 Dec 17:12 UTC)
+## HANDOFF 25 Dec (written 25 Dec 20:34 UTC; the owner's word "finish and pause")
+GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate/RES_*_gt7.md` (and `RES_z-next5_core.md`, `RES_one-b7_core.md`), every verdict was pushed as it came. Nothing lives only in the container.
 
-**What is where**
-| thing | state |
-|---|---|
-| `claude/cloud-gt7-driver` f442bcf4d | the runner's scripts, `tools/ci/cloud_runner/` with a README; tools only, not run in CI; no need to merge it |
-| no other branch | GT7 only tests: everything found is in `gate/RES_*.md` |
+**(a) Branches**
+| branch | sha | state |
+|---|---|---|
+| `claude/cloud-gt7-driver` | 4c3c2c9a88244577de3a11a7ba73ae6094ca095e | the runner's scripts and a README with its traps, on f442bcf4d; tools only, nothing to merge |
 
-**Finished today** (each in its `gate/RES_<name>.md`): 072905_one-batch1, 070900_z-next3 (closed), z-next4_core (818bd4e47, closed when the trunk moved), 124256, 132446, 145409, 145422, 150748, 181525 (prod-slopes-keep), 172749_motion-stand, and rows 1 to 228 of 155637_one-playtest3 with the lead's named suites on the frozen 5ab9c11bf.
+**(b) What is proved, and what is red**
+- **Batch 10, 2671836802: the country of a journey begun on 0e1889845 is the same on sixty seeds, nothing differs** (RES_1225_193803_worldgen-sixty_gt7).
+- **Batch 10, the core's fourth fifth, the part batch 9 had left** (23883a834, then 267183680): 35 green, 4 red of 53, 14 without a verdict (RES_1225_182733_z-b10-gate_gt7).
+- **Batch 9, the core's fourth fifth, places 572 to 761** (9ea60e946, then the named head 8858bd922): 131 of 190 run, 115 green, 16 red (one of the 190 needed no run, 4 stand with other runners, 53 went to batch 10) (RES_1225_111441_z-b9-core_gt7). The reds of the game or its data, not yet seen mended by GT7:
+  - `valley_memory_journey` MJ3 (the chronicle's book opens at the wrong leaf), `pleas_left` LF2 (nobody tells the end of what he left), `ws3_talk` T3 (the clerk's work is not taken into the journal; batch 10), `z_stations_purse` SA3 (the watch pays nothing for `hungry_night`), `z_audit2` ZC2 (the stars can be read twice in a night), `valley_habits` VH1 (the night watch has no habit), `onward_villages` VW7 (Ser Alden is not back), `story_theme_words` TW3 (three prehistoric lines missing), `wild_places_change` WC5, `wild_scenic_stand` (he does not get off his horse at some places; GT8's finding), `story_den` SW3 and SW4, `wolves_wary` WW2.
+  - `place_bodies_walk` and `_stand`: `drowned_village` has no way in (batch 9 and batch 10), also red when walked: `stilt_village_ruin`, `plague_village`, `hillfort`, `battlefield`, `troll_bridge`, `fishing_weir`, `site:camp_ground` (RES_1225_081526_z-b9-late_gt7).
+- Red by the TEST, not the game: `we_places_journey` (wants a kind without a body, none is left), `wild_country_nests` (prints `stats["ms"]`, gone), `town_own_card` and `town_credit` (their small session lacks `ensure_election_sim`), `pleas_chronicle` (no debt plea in 700 days).
+- **Open findings of weight on the lanes' branches:** the mark of the building scripts is empty since `theme_data.gd` names `theme_wording.gd`, so a stale shipped room is no longer refused (RES_1225_110941_people-places_gt7; people, Z); no seller haggles in Halafell on cloud-w-markets (W); all eight `kin_greets` suites red on batch 9 of the morning, no prompt at the caller (PR; not run again since); `region_pager.gd:1622` threw on a freed node on 24 December (Y's cure b903d0e64 is in the joins by T's word of 25 December 03:22; not run again here).
+- Times, alone on this box: a ridden horse's tick 98 us on next5, 135 on batch 9 (6535d6f39), 126 on prod-perf-mounts 7f92c69b5, 100 allowed; the loading card after a teleport 823 and 837 ms on batch 9, 555 before the batches.
+- **Never run here:** of batch 10's core part: test_map_stall, test_place_book, test_main_thread_priority, test_z_belorgard_fit, test_known_land, test_map_truth, test_rumours_journey, test_map_wide, test_quest_where, test_orientation_live, test_compass_goal, test_ws3_bribe_kept, test_map_old_save, test_map_country; `test_m2_ux_and_knobs` (killed for memory twice, unlisted-old1); from batch 9's list also nothing on a screen: this box has no GPU.
 
-**Next steps, in order** (written 25 Dec 04:00 UTC)
-1. Requests as they come, in parts, by QUEUE.md and the owner's word on tests (`gate/seen.py` first).
-2. Between them claude/pc-country-b7 b94740585, batch 7: the 192 core suites that never had a green row, then the 123 whose own file changed (RES_one-b7_core.md). It moves to batch 8 when Z names it.
-3. The rehearsal of the switch is done here: first-a, valley, towns, w (upper part), config (last ten), country (seven), each in its `RES_..._gt7.md`.
+**(c) Next steps, in order**
+1. The core list on the final sha of the next build, shared by fifths as Z did on 25 December (`gate/REQ_1225_111441_z-b9-core.md`); the reds above first, each alone.
+2. `gate/seen.py` before every run (the owner's word of 24 December 17:40 ET, in `gate/QUEUE.md`); a claim only for what begins within ten minutes; a newer request of a lane replaces the older one.
+3. The eight `kin_greets` suites and `shipped_cache` on that sha.
 
-**Known reds, not to be hunted again**
-- `test_ws8_dungeon_occupants` W3 (the spider's web): old, on every tree. `test_ai_round_three` R3-PERF-02: red on this box even alone (with a rig build 20 to 22 ms, 16 allowed).
-- `test_esc_takes_the_top` ET5: the test's planted menu no longer bites since Y's guard; the game is right (RES_z-next4_core.md).
-- `test_fix_companions` on 818bd4e47: true, mended by 060583e7. `test_house_room` (imperial cottages): mended in batch 3. `test_at_ease` crossbow row 14.9 cm of 14: known to the lead.
-- Timings that turn red with jobs beside and were level alone: `test_valley_matter_perf`, `test_valley_mounts` PERF. `test_valley_deeds_live` "the card closes": a race with the arrest card (1 of 3).
-- `test_ways_ridden` set 0: slow, not missing; house prefabs grow one at a time on under 12 threads.
-- Open on prod-slopes-keep: `test_border_walk` BW1 (five of 72 ways out blocked) and BW3 (one ray, ground 1); no clear ground for the minstrel in land 1515112798 and the stable in land 987654321 on dc2e9abb1.
+**(d) Traps** (more in the driver's README)
+- A journey in the open country holds 4 to 5 GB, a suite with two towns 7 to 8: two at a time on 15 GB, a third only when it is light. Exit 137 or -9 is memory, 124 the clock: no verdict.
+- Read every line of a request: on 25 December GT7 overlooked for two hours that a fifth of batch 9's core was its own.
+- `test_place_bodies_stand` takes 15 kinds a run (`Y_BODIES=...`, 2400 s and more); `test_site_kept` wants 2400 s; `test_town_every_house` wants `only=a|b|c`; `test_weapon_fit` never exits on Linux.
+- The box is wiped when the session ends: toolchain 12 to 18 minutes from nothing.
 
-**Decisions and traps**
-- A red is only called old or load after a run on the base, or alone in turn with it. The shells share 13.4 GB: 3 to 4 suites at a time, builds one by one.
-- The box is wiped when the session ends: toolchain about 12 minutes from nothing, 1 to 2 for each further commit.
-- `gate/RES_*` is written from the runner's own results, never by hand, except the notes at its top.
-
-**Waiting for**: the new playtest sha (5ab9c11bf is thawed, lead 14:32 ET: no whole round on it anew); the lead's word which test is meant by `test_z_opening_play` (it exists on no branch).
+**(e) Who waits for GT7:** nobody, as far as the hub says. All parts taken are answered or closed with a line.
 
 <!-- end of handoff -->
 
@@ -299,3 +300,4 @@
 - 2026-12-25 19:54 UTC: Batch 10, the core behind the gate, goes on on 267183680. **For Y: place_bodies PB1 (cliff_dwellings: key 'mouth' unknown to the check), place_bodies_walk: execution_block and drowned_village (no way in in two layouts).**
 - heartbeat 2026-12-25 20:06 UTC. 1225_182733_z-b10-gate_gt7: 28 green, 4 red, 21 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go
 - heartbeat 2026-12-25 20:21 UTC. 1225_182733_z-b10-gate_gt7: 33 green, 4 red, 16 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go
+- 2026-12-25 20:33 UTC: **INBOX (FINISH AND PAUSE) read at 20:33. GT7 begins nothing new: the last rows of batch 10's core end until about 21:00, then the handoff and stop.**
