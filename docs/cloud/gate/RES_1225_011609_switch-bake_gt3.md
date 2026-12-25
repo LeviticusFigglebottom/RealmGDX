@@ -1,4 +1,4 @@
-# Result 1225_011609_switch-bake_gt3 (part, 1 to come, 01:33 UTC, by GT3)
+# Result 1225_011609_switch-bake_gt3 (part, 1 to come, 01:35 UTC, by GT3)
 - branch: claude/pc-country-on @ f3bd0f7e9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **In one sentence: the shipped terrain mesh is that of the old valley; with the country on the game makes another one, under the same file name. Not rounding, not the machine.**
@@ -22,7 +22,22 @@ So the ground itself (the field), the craft files and the dungeon are the same w
 
 **A2, the same check on 4d04747b0 (switch on, without look-ground2 21dcf4ec6): RED just the same,** `16412565 bytes, 137.8 s`, `terrain_c2a361a87bab899d4d1e163f.bin differs`. So the cliffs' merge has no part in it.
 
-B, C and D follow.
+**B, f3bd0f7e9: the same plants with and without the shipped files.** Word for word:
+```
+as it is:
+     Belorgard flora digest e49e11a9e773e9be/11126 (18320 ms)
+     Belorgard live digest 958a15b216946b3b/6196
+REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1:
+     Belorgard flora digest e49e11a9e773e9be/11126 (78549 ms)
+     Belorgard live digest 958a15b216946b3b/6196
+```
+The two pins of the test (ba7fc91e.../11126, 707b5885.../6198) are red in both. **That is not the switch** (GT6 reads it so): e3c1bbae2 has the very same two digests with the country off, before RegionSwitch was there. Which commit moved them is being looked for in 1224_000708_worldgen_gt3.
+
+**C, 85cb80fd4: RED as expected.** 15 files of 23 December shipped, 20 made: field, terrain, dungeon and craft files all have other names now. Its fresh bake has 16398562 bytes, the very size shipped on f3bd0f7e9. All lines are in GT6's file.
+
+**D, 85cb80fd4:** as it is `ba7fc91e1d7def84/11126` and `707b5885e203055b/6198`, both pins held; **without the caches the same two (GT6's run).** My own second run of D is void: my tree was moved to another commit while it started (f4187c12fde929f8/11107 and ef30a38ecb70e9f0/6175 belong to no commit; pay them no heed).
+
+E is not begun by GT3.
 
 2 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
 
