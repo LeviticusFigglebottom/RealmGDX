@@ -193,6 +193,9 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	var before := (resp.get("lines", []) as Array).size()
 	resp = ValleyHamlets.decorate(host, player_slot, _cur, talking_key, resp, opening)   # cloud MQ: what is going on here
 	resp = WeWeatherLife.talk_row(host, resp)          # cloud WE: they can be asked what the weather will do
+	if opening and bool(resp.get("grave", false)):     # (the matter's own book says so, and has seen to the greeting: ValleyHamlets.decorate)
+		b["said"]["grave:" + talking_key] = true
+		return resp
 	if opening:
 		var alone := grave_only(resp.get("lines", []), before, b["said"], talking_key)
 		if not alone.is_empty():
