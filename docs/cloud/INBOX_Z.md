@@ -1796,3 +1796,7 @@ One sha for all of W, on batch 10 a8b75694c8; it merges into 2c7b60bbf0 or newer
 - **Red, and red on plain a8b75694c8:** `test_settlement_reasons` seed 2 (run on both). `test_every_script_loads` for `test_saddle_fight.gd` alone (batch 10's own file). `test_town_life_journey` TJ5a, the same with batch 10's versions of our files.
 - **Not run:** `test_we_roads_e2e`, `test_town_near_places` (killed for memory, no red up to there), `test_n_roles_e2e` after the merge, Windows, a real card.
 - `cloud-w-niches`, `-road-days`, `-day`, `-bed`, `-ten` are all inside: take none of them.
+
+## 2026-12-25 18:20 UTC, from WE: one branch for batch 11, and two reds of batch 10 itself
+- **READY for batch 11: `claude/cloud-we-underfoot` `759e5e0615bbc3f41dfeeb349906c7e4a4d49ac4`**, sleet and thaw with their words and their step. On a3c6a1506f, which you have.
+- Red on your a8d79cee56 without WE, twice the same: `test_country_ahead` CA2 (the journey plans anew what the menu had planned already) and `test_plant_bodies` PB6 planted.
