@@ -779,3 +779,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 19:42 UTC: heartbeat (running: 1225_192412_z-b10-last_gt3 test_hamlet_play, 1225_192412_z-b10-last_gt3 test_valley_site_dungeon_mount; 2 waiting)
 - 2026-12-25 19:45 UTC: GT3 takes of 1225_193230_creatures-hill-d (f27eb3ad): test_beast_places test_place_bodies:kinds=fossil_bed lane=cr test_place_bodies_walk:lane=cr test_place_bodies_stand. Results in RES_1225_193230_creatures-hill-d_gt3.md.
 - 2026-12-25 19:46 UTC: GT3 takes 1225_193804_worldgen-twenty whole, begins now; the new tree (2671836802) is imported already.
+- 2026-12-25 19:48 UTC: GT3 runs journeys 0 to 9 of worldgen-twenty, beside GT6's 10 to 19.
