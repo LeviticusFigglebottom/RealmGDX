@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 259 to go**, GT7, 2026-12-25 06:31 UTC. claude/cloud-z-batch9 **dca0b2f01** since 05:45 UTC (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 258 to go**, GT7, 2026-12-25 06:31 UTC. claude/cloud-z-batch9 **dca0b2f01** since 05:45 UTC (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **37 green, 15 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 32 suites.
+- **37 green, 16 red.** SCRIPT ERROR lines: 5. Orphan or leak lines: 33 suites.
 
 - **For DG and Z: `test_dg_country_build_e2e` was red once on batch 7 (the first house at (258, 30, -376) did not go up whole, all else followed) and green the second time: 1 of 2, not a steady fault. `test_dg_hold_e2e` is red on batch 7, green on DG's own trees;** hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). It runs again alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
@@ -103,6 +103,17 @@
     - ValleyWorld arrival: Actor1001 held at (472.10, 32.05, 499.75) until the ground there is live
     - ValleyWorld arrival: Actor1001 set down at (472.10, 32.05, 499.75) after 9.0 s
     - ValleyWorld arrival: Actor1001 held at (-773.75, 46.05, -180.00) until the ground there is live
+- `test_kin_greets` [dca0b2f0] rc 1, 351 s, 3 SCRIPT ERROR, peak 4452 MB, 2 beside at start
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 seed 11 history_forged: his name, the tie, the same person ["Osric Redbrook", "mentor", "Yvain of Halilwyn", "Yvain of Halilwyn", true, ""]
+    - CHECK FAIL KG03 seed 11 history_forged: the want is met [false, "", "due", 0, 15, 0, 35]
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 seed 11 market_craft: his name, the tie, the same person ["Aldwin Wainwright", "debt_owed", "Aldric of Elilmar", "Aldric of Elilmar", true, ""]
+    - CHECK FAIL KG03 seed 11 market_craft: the want is met [true, "", "due", 0, -24, 0, -15]
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 seed 11 culture_kin: his name, the tie, the same person ["Rowan of the Ford", "kin", "Yvain of Halilwyn", "Yvain of Halilwyn", true, ""]
+    - CHECK FAIL KG03 seed 11 culture_kin: the want is met [false, "", "due", 0, 20, 0, 45]
+    - TEST kin_greets_1 FAIL (12 checks, 6 failed)
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
