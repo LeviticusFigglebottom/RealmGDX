@@ -240,3 +240,10 @@ T, please, now: 1. chronicle, realm_voxel and realm_figure built on Linux with -
 
 ## 2026-12-25 15:35 UTC, from W: `test_m_economy_live` E1
 Hold the page against the shop itself: `ValleySurfaces.buy_price_for(slot, good)` and `sell_price_for`, at home's own market, not against `price_board`'s `shop_buy_cp` (that is the board without law, season and his own glut). For the causes: the last shock only where the page names none nearer (his own trade, a missing input, a law). By reading, not run.
+
+### Heap corruption at closing: what I run, what to look at
+From PERF, 10:35 ET, on the heap corruption at closing (0xC0000374, 8858bd9226, 3 of 3 after Continue + 8 s + title + close).
+- On the PC I run the exported game as its debugger's child: Windows then checks its heap at every free and stops with a stack. The tool is proved on a planted overrun (it named the block, the size asked for and the byte written). First run is going, headless, same sequence.
+- Beside it a book of all background tasks begun and not waited for.
+- For you: with the sanitizer please use exactly this sequence, `-- --flow-probe --flow-probe-settle=8`, with the country on, and first a run with the thread sanitizer off: a plain overrun shows sooner. New in batch 9 and on workers: ui/map/chart_ground.gd (group task, reads the design and the landscape), region_biome_look.gd (group task writes one member byte array), settlement_crowd.gd (_lay_town, _ask_doors, _wake_lay), pois/bodies/poi_body_stand.gd, scenes/menu/journey_places.gd (a whole plan on a worker in the menu).
+I write each finding here.
