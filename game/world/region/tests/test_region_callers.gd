@@ -14,6 +14,8 @@ var fails := 0
 var checks := 0
 var _off_water := {}                  # Vector2 -> [query_water_y, water_level_at, is_walkable] with the region off
 const Water := preload("res://world/region/region_water.gd")
+var _sheet: Array = []                 # the reach as it is drawn (_drawn), and its quads by half metre
+var _quads := {}
 
 
 ## Points over Belorgard's north-west quarter, where its upper river runs: every 1.5 m across the channel's
@@ -213,11 +215,32 @@ static func _page_points(p: Vector2i, n: int) -> Array[Vector2]:
 ## How far the design's answers (a page not built) are from the field's (built), over 4096 points of page (1, 0).
 ## (Walkability is not compared within 2 m of Belorgard's border: there it reads the neighbour page's ground
 ## through the border strip, region on, whatever the reach does.)
-## The river's surface over a point of that channel as its mesh draws it (test_river_fall holds the mesh to it), or -1000.
+## The river's surface over a point of that channel, read off the very triangles that are drawn there (Water.reach), or -1000.
 func _drawn(d: RegionDesign, bel: VoxelTerrainField, x: float, z: float) -> float:
-	if Water.reach_top(d, bel, int(floor((x - bel.x0) * 2.0)), int(floor((z - bel.z0) * 2.0))) < -999.0:
+	if _sheet.is_empty():
+		_sheet = Water.reach(d, bel, WaterFlow.belorgard(bel))
+		var pts: PackedVector3Array = _sheet[Mesh.ARRAY_VERTEX]
+		var up: PackedVector3Array = _sheet[Mesh.ARRAY_NORMAL]
+		var col: PackedColorArray = _sheet[Mesh.ARRAY_COLOR]
+		for q in range(0, pts.size(), 4):
+			if col[q].a >= 0.5 and up[q].y > 0.5:          # water, no upright and no wet shore
+				for i in roundi((pts[q + 1].x - pts[q].x) * 2.0):
+					_quads[Vector2i(roundi(pts[q].x * 2.0) + i, roundi(pts[q].z * 2.0))] = q
+	var at := Vector2i(int(floor(x * 2.0)), int(floor(z * 2.0)))
+	if not _quads.has(at):
 		return -1000.0
-	return d.river_fall(x, z, d.bel_reach_level(x, z))
+	var v: PackedVector3Array = _sheet[Mesh.ARRAY_VERTEX]
+	var k: int = _quads[at]
+	var u := (x - v[k].x) / (v[k + 1].x - v[k].x)
+	var w := (z - v[k].z) / (v[k + 2].z - v[k].z)
+	if u > w:
+		return v[k].y + (v[k + 1].y - v[k].y) * u + (v[k + 2].y - v[k + 1].y) * w
+	return v[k].y + (v[k + 2].y - v[k + 3].y) * u + (v[k + 3].y - v[k].y) * w
+
+
+## A flat run of the sheet may lie so far off the stream it stands for (WaterSurface.mesh).
+static func _off(told: float, drawn: float) -> bool:
+	return absf(told - drawn) > WaterSurface.STEP_M + 0.002
 
 
 ## Water that is drawn is water to the game: down Belorgard's upper channel every water query answers the surface
@@ -238,7 +261,7 @@ func _reach_water(vw: ValleyWorld, rg: RegionPager, bel: VoxelTerrainField) -> v
 		var z := sz[st]
 		var drawn := _drawn(d, bel, x, z)
 		var q := vw.query_water_y(Vector3(x, 0.0, z))
-		if q != drawn or drawn < lv[st] - 0.16 or vw.water_level_at(x, z) != lv[st] or rg.reach_water_y(x, z) != drawn:
+		if _off(q, drawn) or drawn < lv[st] - 0.16 or vw.water_level_at(x, z) != lv[st] or rg.reach_water_y(x, z) != q:
 			bad += 1
 		shown.append("%.2f" % q)
 	_ok(bad == 0, "down Belorgard's upper channel query_water_y is the drawn surface at 10 stations from the border to the lip (%d differ): %s" % [bad, ", ".join(shown)])
@@ -252,7 +275,7 @@ func _reach_water(vw: ValleyWorld, rg: RegionPager, bel: VoxelTerrainField) -> v
 		var st := int(float(k) * float(sx.size() - 1) / 9.0)
 		var foot := Vector3(sx[st], vw.terrain_y_at(sx[st], sz[st]) + 0.02, sz[st])
 		var drawn := _drawn(d, bel, foot.x, foot.z)
-		if swim.query_water_y(foot) != drawn or ValleyGround.surface_at(vw, foot) != VoxelPalette.Surface.SEEP or foot.y >= drawn:
+		if _off(swim.query_water_y(foot), drawn) or ValleyGround.surface_at(vw, foot) != VoxelPalette.Surface.SEEP or foot.y >= drawn:
 			dry_feet += 1
 	_ok(dry_feet == 0, "a foot on the bed of Belorgard's upper channel is in water to the swimmer, to footfalls and splashes (%d of 10 stations dry)" % dry_feet)
 	# Everywhere else in that quarter of Belorgard: as with the region off. In the reach: the drawn surface.
@@ -260,6 +283,8 @@ func _reach_water(vw: ValleyWorld, rg: RegionPager, bel: VoxelTerrainField) -> v
 	var wet := 0
 	var wrong := 0
 	var deep := 0
+	var worst := 0.0
+	var beside := 0                        # planted: the level at the point itself instead of the sheet between its corners
 	for p: Vector2 in _off_water:
 		var was: Array = _off_water[p]
 		var drawn := _drawn(d, bel, p.x, p.y)
@@ -267,14 +292,16 @@ func _reach_water(vw: ValleyWorld, rg: RegionPager, bel: VoxelTerrainField) -> v
 		var walk := vw.is_walkable(Vector3(p.x, 0.0, p.y))
 		if drawn > -999.0:
 			wet += 1
-			if q != drawn:
-				wrong += 1
+			worst = maxf(worst, absf(q - drawn))
+			wrong += int(_off(q, drawn))
+			beside += int(_off(d.river_fall(p.x, p.y, d.bel_reach_level(p.x, p.y)), drawn))
 			if bool(was[2]) and not walk:
 				deep += 1
 		elif q != float(was[0]) or (walk != bool(was[2]) and maxf(absf(p.x), absf(p.y)) < 254.0) or (d.bel_reach_level(p.x, p.y) < -999.0 and vw.water_level_at(p.x, p.y) != float(was[1])):
 			changed += 1
 			print("     changed at %s: water %s (was %s), level %s (was %s), walkable %s (was %s)" % [p, q, was[0], vw.water_level_at(p.x, p.y), was[1], walk, was[2]])
 	_ok(changed == 0 and wrong == 0 and wet > 100, "at %d points of Belorgard's north-west quarter: %d lie in the reach's water and answer its surface (%d wrong; %d of them too deep to walk now), the other %d answer as with the region off (%d changed)" % [_off_water.size(), wet, wrong, deep, _off_water.size() - wet, changed])
+	_ok(beside > 0, "planted, the level at the point itself: %d of %d are seen to be off the sheet (the game's own answer is off by %.3f m at most)" % [beside, wet, worst])
 
 
 func _measure(page: RegionPageField, d: RegionDesign) -> void:
