@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 23:57 UTC, renewed by a script every quarter of an hour)
+(state of 00:12 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,9 +39,11 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
+| 1224_000708_worldgen_gt3 | claude/prod-worldgen-country 85cb80fd4 | 1 green, 0 not | test_biome_flora.f78f54926_then_85cb80fd4 | - |
 | 1224_231224_look_gt3 | claude/look-weather 5eadbf686 | 2 green, 0 not | - | test_snow_rule, test_we_land_snow |
-| 1224_233500_switch-first-a_gt3 | claude/cloud-t-switch d7bfed25c | 7 green, 4 not | test_pad_first_hour, test_site_kept | test_valley_mounts, test_valley_site_draw, test_valley_spell_barrow |
-| 1224_234836_worldgen_gt3 | claude/prod-worldgen-country e3c1bbae2 | 0 green, 0 not | test_biome_flora | - |
+| 1224_233500_switch-config_gt3 | claude/pc-country-on 4d04747b0 | 0 green, 0 not | test_config_live_world | test_config_chronicle_reach, test_config_live_wilds, test_config_region_reach, test_config_seed_worlds, test_preset_rules_by_rule, test_preset_rules_reach, test_world_living_economy |
+| 1224_233500_switch-first-a_gt3 | claude/cloud-t-switch d7bfed25c | 8 green, 8 not | test_site_kept, test_config_menu_offer.on_4d04747b.region_0 | test_save_memory.region_0, test_valley_mounts, test_valley_site_draw, test_valley_spell_barrow, test_we_horse_keys.region_0 |
+| 1224_235524_joinec5_gt3 | claude/pc-country-pt3 ec5216f17 | 0 green, 0 not | - | data_tools, test_card_keeps_keys, test_journey_card, test_owned_places |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
