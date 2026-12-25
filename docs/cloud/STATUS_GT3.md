@@ -754,3 +754,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 17:14 UTC: heartbeat (running: 1225_164015_worldgen_gt3 test_valley_mounts, 1225_164015_worldgen_gt3 test_horse_river_country, 1225_164015_worldgen_gt3 test_home_roads_ridden; 6 waiting)
 - 2026-12-25 17:16 UTC: GT3 takes of 1225_171451_motion-mount2 (3c669997): test_getting_on test_ride_pose test_valley_mounts test_valley_saddle. Results in RES_1225_171451_motion-mount2_gt3.md.
 - 2026-12-25 17:32 UTC: heartbeat (running: 1225_164015_worldgen_gt3 test_whistle_town, 1225_164015_worldgen_gt3 test_country_kept; 2 waiting)
+- 2026-12-25 17:33 UTC: GT3 takes of 1225_173044_motion-mount3 (39de4d1c): test_getting_on test_valley_saddle test_every_script_loads test_we_horse_keys test_key_as_told test_n_horse_e2e. Results in RES_1225_173044_motion-mount3_gt3.md.
