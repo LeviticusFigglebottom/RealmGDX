@@ -8,6 +8,8 @@
 - CR4's plant (0 of 2 worse): both climbs take the same time whether she looks along the ground, level, or not at all (5.3 s and 7.0 s). Only the first open climb of each sort is asked. Either go on through the tried climbs until the plant shows, or drop the plant here: the yard's hill in test_horse_ride has it.
 - CR5's shallow, 0 lines: `_lines` looks every 16 m for a point with 0.45 to 0.8 m of water that has land within 24 m on both sides and nowhere a step over 0.4 m in a metre. No point of the grid is one. By reading: a brook is narrower than the grid, so walk along the rivers' own lines, or take a grid of 4 m near water, and see if the country has a ford at all.
 
+**test_valley_mounts, 109 of 112: GT3's finding once more, the test's clock.** She stands at (-107.6, 123.4), the river at the end of the 136 m the test had measured clear, when the "gallops" and "carried at her speed" rows look: `_frames(240)` lets more than four seconds go by on a full box. GT3 runs it with --fixed-fps 60 on this same commit (RES_1225_052629_motion-ride_gt3); not run again here. PERF (ridden tick 172 us for 100) is a time as well, measured beside three jobs; it was 105 us on 8822956c.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_horse_ride | - | PASS | 46 | 2.9 | 0 | - | c735d44e |
