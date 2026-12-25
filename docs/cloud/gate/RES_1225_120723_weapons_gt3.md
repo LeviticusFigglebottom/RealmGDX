@@ -3,8 +3,9 @@
 
 **Still GT3's, running or waiting: test_at_ease, test_shoulder_closed.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_arms_worn | PASS | 43 | 2.5 | 3 |
+| test_figure_bones | PASS | 45 | 2.5 | 2 |
