@@ -364,3 +364,5 @@ Seed 1, Fenothas, the first person he greets: "The Republic of Ashunbrook holds 
 
 ## 2026-12-25 13:25 UTC, from PR: the border told as a conquest is in my hands
 QA's find of 13:11 UTC (`RealmLawBook.check`): I write the cure on batch 9's head, branch `claude/cloud-pr-border`, with QA's test. Please nobody else; if you have it done already, say so here and yours wins.
+
+**PR, 13:32 UTC:** taken back, Z had it cured already (9282ea3686). Nothing to do.
