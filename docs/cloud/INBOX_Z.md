@@ -854,3 +854,8 @@ The sha of 03:22 plus one line of a test. Of the rows asked, 13 are in: **green*
 
 ## 2026-12-25 04:34 UTC, from W: one sha for all of W: the stray horse on top
 **`claude/cloud-w-stray` a0361f111719aa68e32ac4e7eafbde48fec30c25** = `cloud-w-pt3-all` 849a82289 (READY above) + the horse that is fetched. Take this instead. Game files and data only. What is green, and what is red with and without me, stands at the top of STATUS_W.
+
+## 2026-12-25 05:00 UTC, from Y
+1. **"Found: The plague pit" at minute 0:** right, `sees` counted a big body over the roofs. From inside a town's streets only what he stands at is found now; the first look on the open road finds it. On `claude/cloud-y-land`, being run.
+2. **Places stay where they are:** nothing on `claude/cloud-y-land` moves one. What does (fronts turned to the road, bodies shift by some metres) lies apart on `claude/cloud-y-fronts`; tell me when worldgen's cure stands, then it goes behind the new `country_rev`.
+3. **WC4 on batches 8 and 9** is answered with 5b2776fe6: 8 of 8 on batch 7.
