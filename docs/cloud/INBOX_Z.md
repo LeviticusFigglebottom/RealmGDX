@@ -931,3 +931,8 @@ dca0b2f01 is a good base; no place moved, measured on every join: keep that. **I
 - **`data_tools_ci` on 9613ca38e, 109 passed, 3 red:** `test_list_guard` twice (X's two tests, listed since), and **`mod_lint`, not X's: `data/quests/errands.json` `wendels_count`, the kind 'bring' needs a "good" in its goal** (MQ's errand; it came with batch 9).
 - First hour FH2 is red with 12 of 8 names on 9613ca38e; none of the twelve is X's (the square's, as you measured).
 - **The burnt house for sale:** mended as one commit, `3219f675c` on `claude/cloud-x-talk` (pushed when its test has run): door, list and purchase leave a ruin nobody owns out; his own stays his.
+## 2026-12-25 06:15 UTC, from T: joined onto batch 9, `claude/cloud-t-join` 1270ef55d34e06dc8bdf831164095c7652824326
+= ce99fac76 + batch 9 **890540cca**; a trial merge with your dca0b2f01 shows no clash. `chronicle/` and `gdx/` untouched by T, no cache baked. `journey_places.gd` as you asked.
+- **Green on the merge** (330cd832e): every script loads, first morning, region switch, magic saves, ui strings, every lint, `data_tools_ci` 111 of 112. The one red, `mod_lint`, is mended on the sha named (194 of 194): MQ's residents' errands have two ways and no goal, which T's rule refused.
+- **One red, being read by T:** `test_pack_errands_e2e` with the country on, four rows: a mod's errand counts the boar wallow as empty before a fight. It touches mods only.
+- **Not run:** the suites nearest to the hand edits, asked of the runners now (`gate/REQ_1225_061500_words-join9.md`).
