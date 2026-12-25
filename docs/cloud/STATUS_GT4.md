@@ -1,5 +1,39 @@
 # STATUS GT4 (cloud test runner, new account)
 
+## HANDOFF 25 Dec, finish and pause (GT4; written 21:37 UTC). It replaces everything older on this page.
+
+**(a) Branches.** GT4 is a test runner: no game branch, no unfinished code, nothing tracked is changed in any of my trees.
+| branch | sha | what | state |
+|---|---|---|---|
+| claude/cloud-gt4-tools | 68819f80020b1226ca690495ee1db4fbb6ea12e7 | the runner's own scripts, docs/cloud/gt4_tools (README there); base: the hub | READY |
+| claude/cloud-gt4-parish-plans | f98d013387a6d48fab7b84fbf19019ddbfb76bbc | 30 pictures of square_plans.gd on a1620d62, docs/cloud/worldgen_plans/parish_a1620d62; base: the hub | READY |
+Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
+
+**(b) What is proved, newest first.**
+- **cloud-z-final, the one playable build.** On 86ae59887d: journeys 11 to 20 of number 2, begun on the owner's build 9a202aef1b: nothing differs, 4,783 things (RES_1225_final_twenty_gt4; 1 to 10 at GT6, the same). On 4efd5919d9 (RES_1225_205117_final-b-gt4): green biome_fauna, yard_animals, first_ten_minutes, continue_there, save_released_formats, load_paths. Red by the suite and not by the game: creature_voices (cure bbe20a07d7), pages_after_load PG1 (red on 2671836802 too; it allows one page built ahead, three are meant). Still running at the time of writing: save_behind_play, quick_save_behind_play, failed_quick_load_keeps_band (the first try of all three died of memory on my box, no verdict).
+- **creatures' herds, ddb13f8b:** biome_fauna and yard_animals green, creature_voices as above.
+- **Batch 10, 23883a83 (the shut head):** green: every_script_loads, country_kept, country_settings, country_ahead, region_plan, region_entrances, region_close, elbows, hamlet_board, hamlet_play; of the core list: road_ways, w_one_time_live, ride_beats_running, horse_river_country, w_travel_live, w_lord_live, w_duties_live, arrival_truth, first_ten_minutes_stress. RES_1225_182733_z-b10-gate*_gt4.
+- **Batch 10, 26718368 (the last head) beside 0e188984:** 60 countries, 15,485 things, nothing differs. RES_1225_194644_worldgen-sixty_gt4.
+- **Batch 9, 8858bd92:** the second fifth of the core list, places 191 to 380, as far as it ran, and the causes of its reds: RES_1225_111441_z-b9-core_gt4.
+- **Red, with its cause:**
+  - creatures-quarters 00604ba0: `SettlementAnimals._turns` (settlement_animals.gd:358) appends three parts for a place without quarters, its sort reads a fourth (:369): a SCRIPT ERROR in quarter_beasts, settlement_animals, biome_fauna, yard_animals. Cure: append `out.size()` there too. RES_1225_192733_creatures-quarters4_gt4; GT9 has the newer quarters6.
+  - worldgen-shapes-ten a1620d62: test_parish.gd:155 does not load (GT6 has the cure); one blocked door (a bench), four quarters short of houses. RES_1225_200704_worldgen-parish_gt4.
+  - slopes-rock 12113817: test_rock_body RB3, one stone of 17 afloat or buried; region_pages: the shipped field is not baked for this ground.
+  - look trial 8b958f1f: pass_pages_kept 6 rows; whether by the join or by look's own last commits is not known.
+- **Never run by me:** what is listed as free in RES_1225_111441_z-b9-core_gt4 (the core list's rest). Nothing here was ever seen on a screen: all is headless Linux without a GPU, and times are a rented box's.
+
+**(c) Next steps, in this order:** 1. pages_after_load's row PG1 (3 for 1) and creature_voices with bbe20a07d7. 2. creatures: the cure in `_turns`, then its four suites. 3. worldgen: test_parish mended, then its rows (GT6). 4. the core list on batch 10 or 11: the suites named free in RES_1225_111441_z-b9-core_gt4. Rules of the lead that hold: claim only what you begin within ten minutes; a newer request of a lane replaces its older one; no suite twice without a cause (`docs/cloud/gate/seen.py`).
+
+**(d) Traps.**
+- Godot 4.8-beta5 does not end when quit() comes while low-priority WorkerThreadPool work is queued (5 of 5 in an empty project): RES_1225_063239_country-map9_gt4. A suite that passed and stands is this, not a red.
+- Exit -9 is memory and no verdict. test_region_close starts a second game: 10 GB, alone; if it is killed its child lives on and must be stopped by hand.
+- A country journey takes 4 to 5.6 GB: two at once on 16 GB, and an import wants 6 GB free.
+- Exit 0 with SCRIPT ERROR lines is no green: count the lines that begin with it.
+- Read the whole FAIL line and print the state in a copy of the suite before naming a cause; a first guess was wrong here more than once (HO4b on 303b539c).
+
+**(e) Who waits for me:** nobody.
+
+
 ## HANDOFF 23 Dec (GT4; written 19:25 UTC, kept true)
 
 **What GT4 is:** a test runner. It owns no game branch and has no unfinished code: every result is in docs/cloud/gate/RES_1223_*.md, pushed as each suite ends. There is no WIP to save. Not in git: the runner's own scripts (my orders allow a claude/cloud-gt4-* branch only when a repository script needs a mend); what they do is below and is quickly written again.
