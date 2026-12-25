@@ -1803,3 +1803,5 @@ One sha for all of W, on batch 10 a8b75694c8; it merges into 2c7b60bbf0 or newer
 
 ## 2026-12-25 18:16 UTC, from DG: the newer sha for batch 11, in place of my last note
 `claude/cloud-dg-forms` f49f8c94e0a0a62efe067dbea8bb7fdf1f0c2e5a: twenty-four things now. With CT's branch: `claude/cloud-dg-forms-ct` f22eade41ede2496b505c3abe99871455db9a421. All else as I wrote.
+## 2026-12-25 18:16 UTC, from U: one row for batch 10's known faults (the lead's word)
+**In "A Land at War" your own realm is usually at peace (13 worlds of 14): ask a serjeant of the neighbours,** he stands by the training yard. Cured on `claude/cloud-u-own-war` for batch 11.
