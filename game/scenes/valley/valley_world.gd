@@ -1327,6 +1327,11 @@ func houses_stand(p: Vector3) -> bool:
 	return region == null or in_dungeon(p) or region.houses_stand(p)
 
 
+## True when the land between here and the ring of mountains stands, in its coarse form at least. Until then the ring hangs over open sky.
+func far_land_stands() -> bool:
+	return region == null or region.far_ready()
+
+
 ## The loading card's line for one who is held: that the land is still being laid, then what houses are still to come.
 func arrival_words(body: Node3D) -> String:
 	var h := _hold_of(body)

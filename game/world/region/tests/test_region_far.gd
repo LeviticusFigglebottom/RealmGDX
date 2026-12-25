@@ -394,6 +394,28 @@ func _fine_trees(rg: RegionPager, at: Vector3) -> void:
 	ff.focus_fn = eyes
 
 
+class FirstLook extends Node:
+	var world: ValleyWorld
+	var player_actor: Node3D
+
+
+## In how many of 256 directions from `eye` the ground breaks off before the ring of mountains begins.
+func _open_sky(rg: RegionPager, eye: Vector2) -> int:
+	var ext := rg.design.extent()
+	var home := RegionGrid.page_at(0.0, 0.0)
+	var n := 0
+	for k in 256:
+		var d := Vector2.from_angle(TAU * k / 256.0)
+		var p := eye
+		while ext.has_point(p):
+			var pg := RegionGrid.page_at(p.x, p.y)
+			if pg != home and not rg.far_ground.has(pg):
+				n += 1
+				break
+			p += d * 16.0
+	return n
+
+
 func _run() -> void:
 	var counter := ErrCount.new()
 	OS.add_logger(counter)
@@ -413,10 +435,42 @@ func _run() -> void:
 	# ---- every page's far ground arrives, a page a frame
 	t0 = Time.get_ticks_msec()
 	var most := 0
+	# The first look from a high place (the bandits' crag by Belorgard): the card stays up while the ring of mountains hangs over open
+	# sky. The launcher's own wait, for one who stands where no plant and no house is still to come.
+	var eye := Vector2(-52.6, 174.7)
+	var stub := FirstLook.new()
+	stub.world = vw
+	stub.player_actor = Node3D.new()
+	root.add_child(stub)
+	root.add_child(stub.player_actor)
+	stub.player_actor.global_position = at[0]
+	var launcher: Node = (load("res://scenes/launcher.gd") as GDScript).new()
+	launcher.set("active_world", stub)
+	var open0 := _open_sky(rg, eye)
+	var seen := [-1]                       # the directions with sky under the mountains in the frame he is let go
+	(func() -> void:
+		await launcher.call("_ground_grown")
+		seen[0] = _open_sky(rg, eye)).call()
+	_ok(open0 > 0 and seen[0] < 0, "right after the build sky stands under the mountains in %d of 256 directions, and the card stays" % open0)
+	var too_soon := 0                      # frames in which plants and houses stood and that land did not: the card used to lift then
 	while not rg.far_ready() and Time.get_ticks_msec() - t0 < 300000:
 		var before := rg.far_ground.size()
 		await process_frame
 		most = maxi(most, rg.far_ground.size() - before)
+		too_soon += int((vw.plants_stand(at[0]) or Time.get_ticks_msec() - t0 > int(ValleyWorld.PLANTS_WAIT_S * 1000.0)) and vw.houses_stand(at[0]) and _open_sky(rg, eye) > 0)
+	for k in 600:
+		if seen[0] >= 0:
+			break
+		await process_frame
+	_ok(seen[0] == 0, "in the frame the card lifts there is land up to the mountains in all 256 directions (open: %d)" % seen[0])
+	_ok(too_soon > 0, "planted: by plants and houses alone the card would have lifted under open sky (%d frames)" % too_soon)
+	launcher.free()
+	stub.player_actor.free()
+	stub.free()
+	var kept: MeshInstance3D = rg.far_ground[rg.open_pages[0]]
+	rg.far_ground.erase(rg.open_pages[0])
+	_ok(_open_sky(rg, Vector2.ZERO) > 0, "planted: one page's far ground gone, the gap is seen")
+	rg.far_ground[rg.open_pages[0]] = kept
 	var verts := int(rg.far_stats["verts"])
 	_ok(rg.far_ready() and rg.far_ground.size() == rg.open_pages.size(), "the far ground of all %d open pages is in the tree %d ms after the build: %d vertices in all (%.1f MB of vertex and index data), %.0f ms of worker time a page; at most %d page(s) entered in one frame" % [
 		rg.open_pages.size(), Time.get_ticks_msec() - t0, verts, float(verts) * (48.0 + 6.0) / 1048576.0, float(rg.far_stats["ms"]) / maxf(float(rg.far_stats["pages"]), 1.0), most])

@@ -1072,7 +1072,7 @@ func _veiled(title: String, line: String, place: String, job: Callable) -> void:
 	_veiled_busy = false
 	await v.call(&"lower")
 	last_veiled_timings = {"raised_at_us": t0, "card_drawn_ms": (t1 - t0) / 1000, "job_ms": (t2 - t1) / 1000,
-		"lower_ms": (Time.get_ticks_usec() - t2) / 1000, "grown_ms": grown_ms}
+		"lower_ms": (Time.get_ticks_usec() - t2) / 1000, "grown_ms": grown_ms, "land_ms": _land_ms}
 	print("LOADING_CARD ", last_veiled_timings)
 
 
@@ -1107,19 +1107,38 @@ func _build_then_calm(job: Callable) -> void:
 
 
 ## Behind the card: waits until the plants and houses the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S and
-## HOUSES_WAIT_S), so the card never lifts off bare ground or on half a town.
+## HOUSES_WAIT_S), so the card never lifts off bare ground or on half a town; and until the country stands up to the mountains, which
+## from a high place hung in the sky with their foot cut off.
 func _ground_grown() -> void:
 	var w: Variant = active_world.get(&"world") if active_world != null and is_instance_valid(active_world) else null
 	var who: Variant = active_world.get(&"player_actor") if w is ValleyWorld else null
 	if not (who is Node3D) or not (who as Node3D).is_inside_tree():
 		return
 	var t0 := Time.get_ticks_msec()
+	var rg: RegionPager = (w as ValleyWorld).region
+	if rg != null:
+		rg.far_hurry = true
+	await _grown_round(w, who, t0)
+	if is_instance_valid(rg):
+		rg.far_hurry = false
+
+
+var _land_ms := 0                    # how long the last card stood for the land up to the mountains alone
+
+func _grown_round(w: Variant, who: Variant, t0: int) -> void:
+	_land_ms = 0
+	var from := -1                    # since when everything but that land has stood
 	while Time.get_ticks_msec() - t0 < int(ValleyWorld.HOUSES_WAIT_S * 1000.0) and is_instance_valid(w) and is_instance_valid(who) and (w as Node).is_inside_tree():
 		var at := (who as Node3D).global_position
 		var plants := (w as ValleyWorld).plants_stand(at) or Time.get_ticks_msec() - t0 > int(ValleyWorld.PLANTS_WAIT_S * 1000.0)
+		var land := ValleyWorld.in_dungeon(at) or (w as ValleyWorld).far_land_stands()
 		if plants and (w as ValleyWorld).houses_stand(at):
-			return
-		loading_veil().call(&"tell", (w as ValleyWorld).houses_words(at))
+			from = Time.get_ticks_msec() if from < 0 else from
+			_land_ms = Time.get_ticks_msec() - from
+			if land:
+				return
+		var words := (w as ValleyWorld).houses_words(at)
+		loading_veil().call(&"tell", words if words != "" or land else "The land is being laid as far as the mountains.")
 		await get_tree().process_frame
 
 

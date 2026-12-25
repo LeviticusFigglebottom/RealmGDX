@@ -2925,13 +2925,19 @@ func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
 
 ## A few pages at a time: the pool's low-priority slots (a third of its threads) are where the engine's own threaded loads
 ## run too, and with every page queued at once the staged inn's load waited 38 s for a slot, the main thread with it.
+## Behind the loading card (`far_hurry`) the card waits for these very pages: half the threads, and not from the low-priority slots.
 var _far_ground_todo: Array = []              # [page, material], nearest first
+var far_hurry := false:
+	set(v):
+		far_hurry = v
+		if v:
+			_far_dispatch()
 
 func _far_dispatch() -> void:
-	while not _far_ground_todo.is_empty() and _far_jobs.size() < maxi(1, OS.get_processor_count() / 8):
+	while not _far_ground_todo.is_empty() and _far_jobs.size() < maxi(1, OS.get_processor_count() / (2 if far_hurry else 8)):
 		var next: Array = _far_ground_todo.pop_front()
 		var slot := {}
-		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(next[0], slot, next[1]), false, "region far ground"), slot, next[0]])
+		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(next[0], slot, next[1]), far_hurry, "region far ground"), slot, next[0]])
 
 
 ## Belorgard's own far ground. Seen from another page its terrain tiles past 416 m are not drawn
