@@ -146,7 +146,7 @@ void fragment() {
 	vec3 dc_ = deep_color;
 	float clear = clarity;
 	float icy = 0.0;
-	if (region_look) {
+	if (region_look && !(look_home_only && look_home_row < 0)) {
 		vec2 more = look_water(wpos, sc_, dc_);   // region water only (RegionBiomeLook)
 		clear = more.x;
 		icy = more.y;
