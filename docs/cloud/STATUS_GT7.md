@@ -216,3 +216,4 @@
 - heartbeat 2026-12-25 04:26 UTC. one-b7_core: 3 green, 1 red, 311 to go
 - heartbeat 2026-12-25 04:42 UTC. one-b7_core: 13 green, 4 red, 299 to go
 - heartbeat 2026-12-25 04:58 UTC. one-b7_core: 18 green, 6 red, 293 to go
+- 2026-12-25 05:07 UTC: **Batch 7 b94740585, 30 of the never-green done: 21 green. For DG and Z: dg_country_build_e2e (the first house in the country does not go up whole) and dg_hold_e2e (shots pass through a pit's wall and floor) are red there, green on DG's own trees; both run again.** The three camp suites wait for T's ade0b6197, which batch 7 lacks. db_barrow_e2e BE1: stuck 73 m before the barrow's mouth.
