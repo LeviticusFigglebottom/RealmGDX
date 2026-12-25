@@ -790,3 +790,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 20:17 UTC: GT3 takes of 1225_201703_motion-down3 (f32b58fe): test_getting_down test_mount_saved_e2e test_ride_pose. Results in RES_1225_201703_motion-down3_gt3.md.
 - 2026-12-25 20:18 UTC: heartbeat (running: 1225_195918_motion-down2_gt3 test_valley_saddle, 1225_195918_motion-down2_gt3 test_n_horse_e2e; 4 waiting)
 - 2026-12-25 20:34 UTC: GT3 paused on the owner's word: nothing running, handoff at the top of this page, scripts on claude/cloud-gt3-runner.
+- 2026-12-25 21:08 UTC: GT3, a fresh session, started for ONE task: 1225_205117_final-a-gt3 on cloud-z-final 86ae59887d. Building the toolchain now; test_country_kept and test_country_settings first.
