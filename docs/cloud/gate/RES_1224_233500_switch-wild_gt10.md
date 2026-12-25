@@ -2,6 +2,12 @@
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **16 pass, 8 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 20
 
+**THE LIST IS THROUGH, all 22 suites. In short:**
+- **The switch's, tests only:** test_wild_evenings_journey, _2, _3 (press a key while he is still held after F9), test_wild_places_journey and test_valley_memory_journey (count the country's places as the valley's).
+- **The switch's, and something for the game:** test_onward_villages. Y's towns with their elders and troubles are met by nobody while the country is on.
+- **Not the switch's:** test_wild_scenic_stand (the same 81 of 91 as before it); test_wild_hunt_journey HJ8 (three deer lie there where the test shot two; T has mended the test).
+- Green: the other fourteen.
+
 **Taken by GT10, 23:27 UTC: test_wild_director, test_wild_encounters_journey, test_wild_evenings_journey, test_wild_evenings_journey_2, test_wild_evenings_journey_3, test_toll_takers_strike, test_wild_hunt_journey, test_wild_places_journey, test_wild_places_reach, test_wild_places_change, test_valley_memory_data, test_valley_memory_journey.** What is not named here is free (ten suites). REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
 **From 00:08 UTC on claude/pc-country-on 4d04747b (T's word): the commit is in each row.**
