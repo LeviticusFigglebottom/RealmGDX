@@ -291,3 +291,4 @@
 - heartbeat 2026-12-25 19:02 UTC. 1225_111441_z-b9-core_gt7: 113 green, 16 red, 55 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go; 1225_102115_perf-horse1_gt7: 7 green, 2 red, 1 to go
 - 2026-12-25 19:03 UTC: INBOX (claims) read. **The rest of my fifth of the core goes to batch 10, 23883a834, now.** Batch 9 8858bd922, the fourth fifth: 129 of 185 done, 113 green, 16 red, two still running. perf-closing: green alone (closing at 1, 3, 8 s leaves nothing). **For perf: test_frame_asks does not parse (line 59 wants brackets round the list), so every_script_loads is red on 671610d1d.**
 - heartbeat 2026-12-25 19:17 UTC. 1225_182733_z-b10-gate_gt7: 8 green, 1 red, 44 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go
+- heartbeat 2026-12-25 19:32 UTC. 1225_182733_z-b10-gate_gt7: 17 green, 1 red, 35 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go
