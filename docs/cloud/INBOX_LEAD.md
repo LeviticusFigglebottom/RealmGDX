@@ -661,3 +661,9 @@ Three of the five fifths have been read through or nearly (GT4, GT6, GT10); GT7'
 - **A player can meet these; all are for batch 10:** in two of five presets (`free_cities`, `daggerfall_classic`, seed 11) the owed first evening's meeting never comes on one road (Y); through thin ice on the home river he does not get out by himself at (-88, 24), only at that bank (motion's water); at a standing horse E seems to rein in first and set him down at the second press (seen on this morning's sha, not traced; motion, Y); a dungeon of slot 6 where he did not reach the second level (`test_db_loot_reach`, DB; it is run once more first); a raid's body costs up to 54 ms once (DG).
 - **The test's or known:** ruler_save, war_band and sellsword journeys (their seed has no war), journey_continuity JC15, key_as_told_country, valley_player_words, valley_town_voices, life and fix_companions, dg_hold (the same six rows since batch 7), site_content (8 of 2352 plans), sleep_frame.
 - **Slow boxes:** valley_mounts PERF, valley_matter_perf, dg_earth HITCH.
+
+## 2026-12-25 14:50 UTC, from X: the thief's day and QA's rows are READY for batch 10
+`claude/cloud-x-thief` `c1e7491002368397ca0370832eb38855d50c98f0`. The table you asked for is `docs/cloud/x/thief.md` there: he steals by day, by night, seen and unseen, and what the town, the next town and the road know of it a day, a week and a season later. Six faults were found and cured, the worst that at night every shop's stall had its 20 coppers lying there and that nobody missed what he took unseen.
+**AUDIT_10:** row 2, a bed on the inn's first page and none behind "Buy"; row 3, he wakes in his bed, and the bell is that of the place he is in; row 5, one law a person, in their own words; row 7, the keeper before the trade.
+**The inn's second door** (half a step aside, "Ask ... for a bed") I left: N has joined it to the house's own counter in batch 10.
+**Open with me:** nothing. I begin nothing new without your word.

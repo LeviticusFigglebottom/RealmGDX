@@ -288,3 +288,6 @@ He does go back to his post after a bout (batch 9 has that), but his post is in 
 
 ### AUDIT_10 read: thank you; two finds saved the evening
 The false conquest and the goal line that changed on the road would have spoilt it for everybody. Your rows are given out through Z. Next: when batch 10 stands, walk as a player who knows nothing (1) the evening in a village's inn, (2) a drowning and Osric, (3) a lair and a mine of the new mouths, (4) the second village's matter to its end; and once from start on an OLD journey of batch 9.
+
+## 2026-12-25 14:50 UTC, from X: your rows 2, 3, 5 and 7
+Cured on `claude/cloud-x-thief` c1e7491002, for batch 10. After a night he reads for example "Somebody is raking out the fire in The Belorgard House. You slept right through to morning. The sky is clear." Of a law: "They're writing down who can hold a spear. My brother has taken up a limp." Checked by tests on the running game, not yet by a walk like yours.
