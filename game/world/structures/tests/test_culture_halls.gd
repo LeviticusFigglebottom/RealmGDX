@@ -1,13 +1,13 @@
 extends SceneTree
-## Gates for the houses a community is known by (CultureHalls, docs/cloud/dg/HOUSES.md): each of the six in the form of three
-## peoples, and in each what it is for.
+## Gates for the houses a community is known by (CultureHalls, docs/cloud/dg/HOUSES.md): each in the form of its
+## people, and in each what it is for.
 ##   USE     three metres of open floor, a door a man fits, and a way a metre wide to every use it names (HouseRoom)
 ##   WAY     from the lot's front edge a way two metres wide leads to its door, through whatever yard it has
 ##   MONEY   a bank: nobody comes to the strongroom but through its iron door; there is iron before every window on the ground floor
 ##   BOXES   a stable: four boxes or a line for eight, each with a manger or trough
 ##   SIGN    bank, store and stable say what they are to somebody in the street, without letters
 ##   FOOT    the rules' own footprint (settlement_rules.json bodies) holds what is grown
-##   APART   no two of the three forms of one house look alike from the front
+##   APART   no two forms of one house look alike from the front
 ## Every gate has its planted fault.
 ## godot --headless --path game --script res://world/structures/tests/test_culture_halls.gd
 
@@ -15,10 +15,13 @@ const KINDS := {
 	"chief's hall": [&"chief_blackhouse", &"chief_mead_hall", &"water_court"],
 	"meeting hall": [&"village_hall", &"polder_hall", &"council_longhouse"],
 	"bank": [&"bank_house", &"argentaria", &"money_court"],
-	"store": [&"general_store", &"clan_store", &"stilt_store"],
+	"store": [&"general_store", &"clan_store", &"stilt_store", &"fjord_store", &"taberna", &"spice_store", &"trade_tent", &"canopy_store", &"burrow_store", &"hold_store"],
 	"stable": [&"stable_yard", &"clan_stable", &"horse_lines"],
 	"farm": [&"manor_farm", &"fjord_farm", &"villa_farm"],
+	"seat of a realm": [&"basilica", &"ziggurat_court"],
+	"shared thing": [&"common_oven", &"wash_house"],
 }
+const SHEDS: Array[StringName] = [&"common_oven", &"wash_house"]          # open sheds: no room of three metres
 const Y0 := CultureForms.Y0
 
 var _good := 0
@@ -52,11 +55,11 @@ func _at(v: VoxelVolume, x: int, y: int, z: int) -> StringName:
 
 
 ## What a house lacks to be used, "" for nothing.
-func _unused(g: Dictionary) -> String:
+func _unused(g: Dictionary, need := 48) -> String:
 	var m := HouseRoom.measure(g["vol"], g["meta"], _solid)
 	if m.is_empty():
 		return "no way in"
-	if int(m["clear"]) < 48:
+	if int(m["clear"]) < need:
 		return "open floor %.1f m" % (float(m["clear"]) / 16.0)
 	if int(m["door"]) < 19 or (m["ways"] as Array).size() < 2:
 		return "door %d, ways %s" % [m["door"], m["ways"]]
@@ -236,7 +239,7 @@ func _run() -> void:
 			var g := {}
 			for sd: int in [101, 202, 303]:
 				g = CultureForms.grow(t, sd, {"wealth": sd / 101})
-				var u := _unused(g)
+				var u := _unused(g, 14 if t in SHEDS else 48)
 				if u != "":
 					faults.append("%d: %s" % [sd, u])
 				if not _way_in(g):
@@ -277,10 +280,13 @@ func _run() -> void:
 			var z1 := int(fd[2])
 			v.fill_box(Vector3i(0, int(fd[1]), z1 - 34), Vector3i(v.get_size().x - 1, int(fd[1]) + 12, z1 - 30), 5)
 			var u_f := _unused(g)
-			v.fill_box(Vector3i(0, Y0, v.get_size().z - 3), Vector3i(v.get_size().x - 1, Y0 + 40, v.get_size().z - 2), 5)
+			v.fill_box(Vector3i(0, Y0, v.get_size().z - 3), Vector3i(v.get_size().x - 1, int(fd[1]) + 34, v.get_size().z - 2), 5)
 			_ok("%s, %s: one comes in from the street, and to all that it is for" % [kind, t], faults.is_empty(), u_f == "" or _way_in(g), ", ".join(faults))
 			await process_frame
-		var most := maxf(_alike(fronts[0], fronts[1]), maxf(_alike(fronts[0], fronts[2]), _alike(fronts[1], fronts[2])))
-		_ok("%s: three peoples, three houses" % kind, most < 0.5, _alike(fronts[0], fronts[0]) < 0.5, "the two most alike share %.0f of 100 squares" % (most * 100.0))
+		var most := 0.0
+		for a in fronts.size():
+			for b in a:
+				most = maxf(most, _alike(fronts[a], fronts[b]))
+		_ok("%s: no two alike from the street" % kind, most < 0.5, _alike(fronts[0], fronts[0]) < 0.5, "the two most alike share %.0f of 100 squares" % (most * 100.0))
 	print("CULTURE_HALLS_SUMMARY: passed=%d failed=%d" % [_good, _bad])
 	quit(0 if _bad == 0 else 1)

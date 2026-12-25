@@ -33,6 +33,10 @@ const LOT_SIZES := {
 	&"bank_house": Vector3i(136, 126, 132), &"argentaria": Vector3i(140, 92, 146), &"money_court": Vector3i(144, 84, 132),
 	&"general_store": Vector3i(152, 98, 112), &"clan_store": Vector3i(168, 74, 112), &"stilt_store": Vector3i(148, 124, 148),
 	&"stable_yard": Vector3i(212, 98, 212), &"clan_stable": Vector3i(208, 72, 200), &"horse_lines": Vector3i(208, 82, 204),      # theme-lint: ok, ids of forms
+	&"fjord_store": Vector3i(132, 102, 118), &"taberna": Vector3i(128, 116, 108), &"spice_store": Vector3i(148, 86, 126),
+	&"trade_tent": Vector3i(176, 74, 130), &"canopy_store": Vector3i(152, 136, 170), &"burrow_store": Vector3i(168, 72, 120),
+	&"hold_store": Vector3i(152, 84, 116), &"basilica": Vector3i(176, 122, 196), &"ziggurat_court": Vector3i(184, 158, 226),
+	&"common_oven": Vector3i(100, 78, 88), &"wash_house": Vector3i(128, 62, 104),
 	&"manor_farm": Vector3i(272, 124, 264), &"fjord_farm": Vector3i(264, 106, 256), &"villa_farm": Vector3i(272, 106, 264),      # theme-lint: ok, ids of forms
 	&"burrow": Vector3i(124, 66, 108), &"burrow_long": Vector3i(164, 62, 108), &"hat_house": Vector3i(96, 140, 96),
 }

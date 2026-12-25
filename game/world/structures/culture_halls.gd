@@ -1517,3 +1517,522 @@ func _walls_gable(x0: int, z0: int, x1: int, z1: int, eave: int, ridge: int, ove
 		for ix in range(x0, x1 + 1):
 			for y2 in range(eave - 2, _under(x0, z0, x1, z1, eave - 2, ridge, over, true, ix, z) + 1):
 				shade(ix, y2, z, &"logwall", 0)
+
+
+# ------------------------------------------------------------------ the general store of the other peoples
+
+## Fjordfolk: a boat shed that sells: tarred boards under turf, half of its gable end let down for a counter, a prow over the door.
+func _fjord_store() -> void:
+	var x0 := 14
+	var x1 := w - 15
+	var z0 := 10
+	var z1 := 96
+	_walls(x0, z0, x1, z1, 30, 84, 9, &"logwall", &"plank", false, 4, 0.9)
+	_gable(x0, z0, x1, z1, 30, 84, 9, &"turf", false, 0.9)
+	doorway(cx, 1, z1 - 4, z1, 20, 32, &"rpaint")
+	for s: int in [-1, 1]:
+		rod(Vector3(cx - s * 50, 30, z1 + 9), Vector3(cx + s * 5, 90, z1 + 9), 1.3, &"rpaint")
+	rod(Vector3(cx, 80, z1 + 4), Vector3(cx, 96, z1 + 12), 1.8, &"oak")
+	rod(Vector3(cx, 96, z1 + 12), Vector3(cx, 98, z1 + 18), 1.5, &"oak")
+	put(cx, 98, z1 + 19, &"ochre")
+	_hatch(cx + 34, 13, 11, z1, 4, &"oak")
+	window(cx - 32, 13, z1, 10, 10, &"oak")
+	post(cx - 17, 0, z1 + 8, 44, 1, &"oak")
+	_sign(cx - 17, 41, z1 + 9, SCALES, {"o": &"ochre"}, &"rpaint")
+	_barrel(cx - 32, 0, z1 + 7)
+	for k in 5:                                                    # stockfish on a pole
+		box(cx + 20 + k * 6, 26 + 6, z1 + 4, cx + 22 + k * 6, 40, z1 + 4, &"linen")
+	box(cx + 16, 41, z1 + 4, cx + 48, 41, z1 + 4, &"oak")
+	for px: int in [cx + 16, cx + 48]:
+		post(px, 0, z1 + 4, 41, 0, &"oak")
+	_shelves(x0 + 8, x1 - 8, z0 + 4, 1, 1, 2)
+	_counter(cx - 32, z0 + 20, cx + 32, z0 + 25, 1)
+	_fire(x0 + 12, 1, z1 - 18, 4, 4)
+	drum(x1 - 12, z0 + 36, 1, 4, 1.6, 5.0, &"rope")
+	drum(x1 - 12, z0 + 36, 5, 7, 1.8, 4.4, &"rope")
+	_barrel(x1 - 12, 1, z0 + 50)
+	uses.append_array([["counter", [[cx, z0 + 36]]], ["hatch", [[cx + 34, z1 - 14]]], ["hearth", [[x0 + 26, z1 - 22]]]])
+
+
+## An opening in a front wall with a board let down before it, goods upon it. `x` its middle, `y` the board's height over the ground.
+func _hatch(x: int, half: int, y: int, z: int, thick: int, wood: StringName, foot := 0) -> void:
+	for ix in range(x - half, x + half + 1):
+		for iy in range(y + 1, y + 17):
+			for t in thick:
+				gone(ix, iy, z - t)
+	box(x - half - 2, y, z - thick + 1, x + half + 2, y, z + 7, &"plank")
+	box(x - half - 2, y - 1, z - thick + 1, x + half + 2, y - 1, z + 7, wood)
+	for px: int in [x - half - 1, x + half + 1]:
+		post(px, foot, z + 6, y - 1, 0, wood)
+	var goods: Array[StringName] = [&"linen", &"straw", &"rpaint", &"ochre", &"tunic"]
+	var k := 0
+	for gx in range(x - half + 3, x + half - 2, 7):
+		_sack_low(gx, y + 1, z + 3, goods[posmod(k + sd, goods.size())])
+		k += 1
+
+
+## Imperial: a taberna: a wide arch to the street with a marble counter in it, jars sunk in its top, two rooms of the block over it.
+func _taberna() -> void:
+	var x0 := 10
+	var x1 := w - 11
+	var z0 := 8
+	var z1 := 88
+	var up: StringName = &"ochre" if rnd(4) < 0.5 else &"rosewash"
+	for iz in range(z0, z1 + 1):
+		for ix in range(x0, x1 + 1):
+			var e := mini(mini(ix - x0, x1 - ix), mini(iz - z0, z1 - iz))
+			if e < 4:
+				for y in range(-6, 90):
+					if y < 44:
+						stone(ix, y, iz, &"brick", ix + iz, 4, 9)
+					else:
+						put(ix, y, iz, &"ashlar" if y in [44, 45, 88, 89] else up)
+			else:
+				put(ix, 0, iz, &"slab")
+				put(ix, -1, iz, &"found")
+				put(ix, 44, iz, &"plank")
+				put(ix, 89, iz, &"plank")
+	_tiles(x0 - 6, z0 - 6, x1 + 6, z1 + 6, func(ix: int, iz: int) -> float:
+		return 87.0 + float(mini(mini(ix - x0 + 6, x1 + 6 - ix), mini(iz - z0 + 6, z1 + 6 - iz))) * 0.42)
+	doorway(cx - 28, 1, z1 - 3, z1, 20, 33, &"ashlar", true)
+	var a := cx + 20                                                  # the shop's arch
+	for ix2 in range(a - 26, a + 27):
+		var q := float(ix2 - a) / 27.0
+		for y2 in range(12, 26 + int(sqrt(1.0 - q * q) * 14.0)):
+			for t in 4:
+				gone(ix2, y2, z1 - t)
+	box(a - 26, 1, z1 - 7, a + 26, 12, z1 + 1, &"whitewash")
+	box(a - 27, 13, z1 - 8, a + 27, 13, z1 + 2, &"ashlar")
+	for k in 4:                                                       # the jars' mouths
+		drum(a - 20 + k * 13, z1 - 3, 13, 14, 1.6, 4.0, &"pot")
+		put(a - 20 + k * 13, 13, z1 - 3, [&"straw", &"rpaint", &"ochre", &"tunic"][k])
+	_awning(a - 28, x1 + 4, 42, z1 + 1, z1 + 16, 0, 2)
+	for x: int in [cx - 36, cx - 12, cx + 12, cx + 36]:
+		window(x, 56, z1, 8, 16, &"ashlar")
+	_sign(cx - 44, 40, z1 + 1, SCALES, {"o": &"ochre"}, &"rpaint")
+	_shelves(x0 + 6, x1 - 6, z0 + 4, 1, 1, 3)
+	_counter(cx - 26, z0 + 15, cx + 40, z0 + 19, 1)
+	for j in 3:                                                       # amphorae in a rack
+		drum(x1 - 10, z0 + 34 + j * 9, 1, 12, 0.0, 3.4, &"pot")
+		drum(x1 - 10, z0 + 34 + j * 9, 13, 17, 0.0, 1.4, &"pot")
+	_lantern(cx, 32, 50)
+	uses.append_array([["counter", [[cx, z0 + 34]]], ["shop's arch", [[a, z1 - 18]]]])
+
+
+## Wellfolk: a deep shop under a wind scoop: one tall arch with its shutters back, carpets over the wall, spice in cones on a tiled bench.
+func _spice_store() -> void:
+	var g := _mud_wall()
+	var x0 := 8
+	var x1 := w - 9
+	var z0 := 8
+	var z1 := d - 26
+	_mud_house(x0, z0, x1, z1, 50, g)
+	clear(x0 + 4, 1, z0 + 4, x1 - 4, 45, z1 - 4)
+	for y in range(47, 80):                                           # the scoop on the roof, open to the sea wind
+		for iz in range(16, 37):
+			for ix in range(x1 - 36, x1 - 13):
+				var e := mini(mini(ix - x1 + 36, x1 - 14 - ix), mini(iz - 16, 36 - iz))
+				if e < 3 and not (iz > 33 and y > 58 and y < 74 and e < 3 and ix > x1 - 33 and ix < x1 - 17):
+					put(ix, y, iz, g)
+	box(x1 - 37, 80, 15, x1 - 13, 82, 38, g)
+	doorway(cx, 1, z1 - 4, z1, 24, 38, &"tunic", true)
+	for ix2 in range(cx - 17, cx + 18):
+		for y2 in range(1, 46):
+			if filled(ix2, y2, z1) and (absi(ix2 - cx) > 13 or y2 > 40):
+				put(ix2, y2, z1, &"bluewash" if posmod(ix2 + y2, 4) < 2 else &"tunic")
+	for s: int in [-1, 1]:
+		var bx: int = cx + s * 38
+		box(bx - 16, 0, z1 + 1, bx + 16, 9, z1 + 12, &"bluewash")          # the bench
+		box(bx - 17, 10, z1 + 1, bx + 17, 10, z1 + 13, &"whitewash")
+		for k in 3:
+			for c in 6:                                                 # cones of spice in their bowls
+				drum(bx - 10 + k * 10, z1 + 7, 11 + c, 11 + c, 0.0, 3.8 - float(c) * 0.7, [&"ochre", &"rpaint", &"straw", &"brick", &"turf", &"soil"][k + (3 if s > 0 else 0)])
+		box(bx - 12, 18, z1 + 1, bx + 12, 40, z1 + 1, &"rug")               # a carpet hung over the wall
+		for ix3 in range(bx - 12, bx + 13):
+			for y3 in range(18, 41):
+				var e2 := mini(mini(ix3 - bx + 12, bx + 12 - ix3), mini(y3 - 18, 40 - y3))
+				shade(ix3, y3, z1 + 1, &"rug", 2 if e2 < 2 else (1 if e2 < 5 else (0 if absi(ix3 - bx) + absi(y3 - 29) > 5 else 2)))
+	for iz2 in range(z1 + 1, z1 + 22):                                  # cloth across the whole front
+		for ix4 in range(x0 + 2, x1 - 1):
+			cloth(ix4, 48 - (iz2 - z1) / 4, iz2, 1 if posmod(ix4, 18) < 9 else 0)
+	for px: int in [x0 + 3, cx - 20, cx + 20, x1 - 3]:
+		post(px, 0, z1 + 20, 42, 1, &"wood")
+	_sign(cx + 21, 41, z1 + 6, SCALES, {"o": &"ochre"}, &"tunic")
+	box(cx + 21, 43, z1 + 1, cx + 21, 44, z1 + 8, IRON)
+	_shelves(x0 + 8, x1 - 8, z0 + 4, 1, 1, 3)
+	_counter(cx - 36, z0 + 19, cx + 30, z0 + 23, 1)
+	rug(x0 + 20, 1, z1 - 22, 11, 11)
+	box(x0 + 5, 1, z1 - 30, x0 + 9, 5, z1 - 14, &"rpaint")
+	_fire(x1 - 16, 1, z1 - 22, 4, 4)
+	_lantern(cx, 34, 60)
+	uses.append_array([["counter", [[cx, z0 + 34]]], ["carpet", [[x0 + 24, z1 - 22]]]])
+
+
+## Steppe riders: the trader's tent: felt on its hoops, one side rolled up over a long trestle, bales by the wheel of his wagon.
+func _trade_tent() -> void:
+	var zt := 62
+	var r := 48.0
+	_felt(cx - 18, zt, r, 32, 32, 3)
+	_yurt_door(cx - 18, zt, int(r), 32)
+	clear(cx - 30, 1, zt + int(r) + 2, cx - 6, 36, zt + int(r) + 3)              # its door rug stays inside: people come and go here
+	for ix in range(cx + 32, w - 4):                                     # the awning at its side
+		for iz in range(zt - 26, zt + 44):
+			if ix < w and iz < d:
+				cloth(ix, 40 - (ix - cx - 32) / 5, iz, 0 if posmod(iz, 16) < 8 else 2)
+	for z: int in [zt - 24, zt + 8, zt + 42]:
+		post(w - 6, 0, z, 34, 1, &"oak")
+		post(cx + 34, 0, z, 38, 1, &"oak")
+	_table(cx + 44, zt - 18, cx + 54, zt + 34, 0, false)
+	for k in 6:
+		_sack_low(cx + 49, 12, zt - 13 + k * 8, [&"linen", &"rug", &"straw", &"belt", &"rpaint", &"ochre"][k])
+	for b in 3:                                                          # bales
+		box(cx + 36, 0 + b * 7, zt - 24 + b * 2, cx + 46, 6 + b * 7, zt - 16 - b, [&"belt", &"linen", &"rug"][b])
+	post(cx + 12, 0, zt + int(r) + 14, 46, 1, &"oak")
+	_sign(cx + 12, 43, zt + int(r) + 15, SCALES, {"o": &"ochre"}, &"linen")
+	_table(cx - 44, zt - 34, cx + 8, zt - 27, 1, false)
+	for j in 5:
+		box(cx - 41 + j * 10, 13, zt - 33, cx - 36 + j * 10, 14 + j % 3, zt - 28, [&"rug", &"ochre", &"tunic", &"belt", &"linen"][j])
+	_fire(cx - 46, 1, zt + 2, 4, 4)
+	rug(cx - 18, 1, zt + 14, 12, 14)
+	for c in 2:
+		box(cx + 14, 1, zt - 12 + c * 14, cx + 24, 9, zt - 4 + c * 14, &"oak")
+	uses.append_array([["counter", [[cx - 18, zt - 14]]], ["hearth", [[cx - 34, zt + 6]]]])
+
+
+## Canopy kin: a landing among the trees: a deck on posts, half of it house with a horned roof, half of it shop floor under leaves.
+func _canopy_store() -> void:
+	var y := 26
+	var z1 := 112
+	for x in range(14, w - 10, 30):
+		for z in range(14, z1, 28):
+			post(x, -8, z, y - 1, 2, &"trunk")
+	for iz in range(8, z1 + 1):
+		for ix in range(8, w - 8):
+			shade(ix, y, iz, &"plank", posmod(iz / 5, 3))
+			put(ix, y - 1, iz, &"goak")
+	var hx0 := cx - 42
+	var hx1 := cx + 42
+	for iz2 in range(14, 87):
+		for ix2 in range(hx0, hx1 + 1):
+			if mini(mini(ix2 - hx0, hx1 - ix2), mini(iz2 - 14, 86 - iz2)) < 3:
+				for yy in range(y + 1, y + 40):
+					shade(ix2, yy, iz2, &"rug" if yy in [y + 4, y + 5, y + 33, y + 34] else &"goak", posmod((ix2 + iz2) / 4, 2))
+	_saddle(2, 108, 56, y + 34, y + 62, 30, &"reedthatch")
+	for s: int in [-1, 1]:
+		for zg: int in [2, 108]:
+			rod(Vector3(cx, y + 90, zg), Vector3(cx + s * 9, y + 101, clampi(zg + (5 if zg > 50 else -1), 1, d - 2)), 1.3, &"whitewash")
+	clear(hx0 + 3, y + 1, 17, hx1 - 3, y + 33, 83)
+	doorway(cx, y + 1, 83, 86, 20, 31, &"rpaint")
+	_hatch(cx + 28, 9, y + 11, 86, 3, &"goak", y + 1)
+	_hatch(cx - 28, 9, y + 11, 86, 3, &"goak", y + 1)
+	_rail(8, 8, w - 9, z1, y, cx - 14, cx + 14)
+	steps(cx, z1 + 1, y + 1, 10, &"trunk")
+	for f in 6:                                                          # fruit and gourds hung along the eave
+		var fx := cx - 50 + f * 20
+		if absi(fx - cx) > 13:
+			post(fx, y + 1, 102, y + 46, 0, &"trunk")
+			drum(fx + 2, 102, y + 28, y + 32, 0.0, 2.6, [&"ochre", &"rpaint", &"turf"][f % 3])
+	post(cx - 15, y + 1, 105, y + 42, 1, &"rpaint")
+	_sign(cx - 15, y + 40, 106, SCALES, {"o": &"ochre"}, &"rpaint")
+	_shelves(hx0 + 7, hx1 - 7, 17, y + 1, 1, 2)
+	_counter(cx - 26, 29, cx + 24, 32, y + 1)
+	_barrel(hx0 + 9, y + 1, 40)
+	uses.append_array([["counter", [[cx, 42]]], ["hatch", [[cx + 24, 72]]]])
+
+
+## Hedgefolk: a shop in a mound, its round window as wide as its door, a bench of cheeses under a blind, a crooked pipe.
+func _burrow_store() -> void:
+	var wall: StringName = [&"rosewash", &"plast", &"ochre"][int(rnd(13) * 2.99)]
+	_mound(82.0, 58.0, 54, 58, 102)
+	_burrow_room(26, 100, 48)
+	_burrow_front(102, 68, 44, wall)
+	_hobbit_door(cx - 30, 102)
+	var b := cx + 36                                                     # the shop's own round window, open, and its bench
+	_round(b, 22, 102, 14, &"dpaint", false)
+	for iy in range(-14, 15):
+		for ix in range(-14, 15):
+			if ix * ix + iy * iy <= 196:
+				for dz in range(-10, 2):
+					gone(b + ix, 22 + iy, 102 + dz)
+	box(b - 18, 9, 96, b + 18, 11, 110, &"plank")
+	for px: int in [b - 16, b + 16]:
+		post(px, 0, 109, 8, 1, &"oak")
+	for k in 4:
+		drum(b - 12 + k * 8, 105, 12, 14, 0.0, 3.4, [&"ochre", &"straw", &"rosewash", &"ochre"][k])
+	_awning(b - 18, b + 18, 42, 103, 114, 1, 2)
+	_pipe(cx - 46, 40, 40, 62)
+	post(cx + 9, 0, 110, 44, 1, &"oak")
+	_sign(cx + 9, 41, 111, SCALES, {"o": &"ochre"}, &"dpaint")
+	_shelves(cx - 28, cx + 28, 27, 1, 1, 2)
+	_counter(cx - 26, 40, cx + 26, 44, 1)
+	_fire(cx + 36, 1, 60, 4, 4)
+	_barrel(cx - 38, 1, 50, 4, 9)
+	uses.append_array([["counter", [[cx, 56]]], ["window", [[b, 84]]], ["hearth", [[cx + 24, 66]]]])
+
+
+## Forgefolk: a shop cut in the rock: a squared front with a stone counter in its window, bins hewn from the wall, a vent over the lamp oil.
+func _hold_store() -> void:
+	_crag(2, 2, w - 3, 100, 54, 74)
+	_hold_front(102, 58, 50, 22, 34)
+	_hold_room(22, 98, 40, 38)
+	clear(cx - 10, 1, 92, cx + 10, 34, 104)
+	for s: int in [-1, 1]:
+		var b: int = cx + s * 42                                          # two openings with their counters
+		for iy in range(13, 30):
+			var hw := 11 - (iy - 13) / 6
+			for ix in range(b - hw, b + hw + 1):
+				for dz in range(-10, 1):
+					gone(ix, iy, 102 + dz)
+		box(b - 14, 9, 94, b + 14, 12, 108, &"basalt")
+		box(b - 12, 0, 100, b + 12, 8, 105, &"ashlar")
+		for k in 3:
+			_sack_low(b - 8 + k * 8, 13, 105, [&"flint", &"ochre", &"rpaint", &"straw", &"tunic", &"brick"][k + (3 if s > 0 else 0)])
+		clear(mini(b - s * 14, b), 13, 86, maxi(b - s * 14, b), 28, 94)
+	_vent(cx + 50, 40, 44, 78, 8)
+	box(cx - 14, 40, 103, cx - 14, 50, 104, IRON)
+	_sign(cx - 14, 40, 103, SCALES, {"o": &"ochre"}, &"basalt")
+	for c in 5:                                                           # bins hewn in the back wall
+		box(cx - 38 + c * 16, 1, 22, cx - 25 + c * 16, 9, 30, &"ashlar")
+		clear(cx - 36 + c * 16, 7, 24, cx - 27 + c * 16, 9, 28)
+		box(cx - 36 + c * 16, 6, 24, cx - 27 + c * 16, 7, 28, [&"flint", IRON, &"ochre", &"straw", &"char"][c])
+	_counter(cx - 26, 40, cx + 28, 44, 1)
+	_fire(cx - 32, 1, 60, 4, 4)
+	uses.append_array([["counter", [[cx, 56]]], ["hearth", [[cx - 20, 64]]]])
+
+
+# ------------------------------------------------------------------ what a town meets in, and what a village shares
+
+## Imperial: the basilica on its forum: a high nave between two aisles of columns, the judge's niche at its end, steps the width of the front;
+## law on the dais, money and bargains along the aisles.
+func _basilica() -> void:
+	var x0 := 14
+	var x1 := w - 15
+	var z0 := 24
+	var z1 := d - 44
+	box(x0 - 6, -6, z0 - 6, x1 + 6, 5, z1 + 24, &"ashlar")
+	for iz in range(z0, z1 + 1):
+		for ix in range(x0, x1 + 1):
+			var e := mini(mini(ix - x0, x1 - ix), mini(iz - z0, z1 - iz))
+			if e < 5:
+				for y in range(6, 54):
+					put(ix, y, iz, &"rpaint" if y < 18 else (&"ochre" if y in [18, 48] else &"whitewash"))
+			else:
+				put(ix, 5, iz, (&"whitewash" if posmod(ix / 8 + iz / 8, 2) == 0 else &"slab") if absi(ix - cx) < 34 else &"slab")
+	# the aisles' low roofs, the nave's high one with its row of windows
+	_tiles(x0 - 5, z0 - 5, x1 + 5, z1 + 5, func(ix: int, _iz: int) -> float: return 54.0 + float(mini(ix - x0 + 5, x1 + 5 - ix)) * 0.34)
+	clear(cx - 32, 40, z0 + 5, cx + 32, 100, z1 - 5)
+	for iz2 in range(z0, z1 + 1):
+		for s: int in [-1, 1]:
+			for t in 4:
+				for y2 in range(46, 96):
+					var pane := y2 > 74 and y2 < 90 and posmod(iz2 - z0, 20) in [8, 9, 10, 11, 12, 13]
+					put(cx + s * (36 - t), y2, iz2, (&"pane" if t == 0 else &"doak") if pane and t < 1 else &"whitewash")
+					if pane and t > 0:
+						gone(cx + s * (36 - t), y2, iz2)
+	for ix2 in range(cx - 36, cx + 37):
+		for z2: int in [z0, z0 + 1, z1 - 1, z1]:
+			for y3 in range(46, 96 + int(float(36 - absi(ix2 - cx)) * 0.5)):
+				put(ix2, y3, z2, &"whitewash")
+	_tiles(cx - 42, z0 - 4, cx + 42, z1 + 5, func(ix: int, _iz: int) -> float: return 116.0 - float(absi(ix - cx)) * 0.5)
+	for z3 in range(z0 + 22, z1 - 8, 28):                                 # the two rows of columns
+		for s2: int in [-1, 1]:
+			_column(cx + s2 * 34, z3, 6, 46, 3)
+	# the niche and the judge's dais
+	for iy in range(6, 54):
+		for a in range(-24, 25):
+			for b in range(0, 21):
+				var q := sqrt(float(a * a + b * b))
+				if q <= 24.0:
+					if q > 19.5 and z0 - b >= 0:
+						put(cx + a, iy, z0 + 4 - b, &"whitewash" if iy > 18 else &"rpaint")
+					elif z0 + 4 - b >= 0:
+						gone(cx + a, iy, z0 + 4 - b)
+	round_roof(cx, z0 + 4, 24.0, 3, &"tile", func(q: float) -> float: return 54.0 + sqrt(maxf(576.0 - q * q, 0.0)) * 0.5)
+	clear(cx - 18, 6, z0 - 2, cx + 18, 50, z0 + 8)
+	box(cx - 19, 6, z0 - 10, cx + 19, 8, z0 + 14, &"whitewash")
+	_high_seat(cx, z0, 9, 1, 1, &"rpaint")
+	for s3: int in [-1, 1]:
+		drum(cx + s3 * 15, z0 + 10, 9, 30, 0.0, 1.0, IRON)
+		box(cx + s3 * 15 - 2, 31, z0 + 8, cx + s3 * 15 + 2, 33, z0 + 12, &"ember")
+	# in the aisles: the money changers' tables on one side, scribes on the other
+	for k in 3:
+		for s4: int in [-1, 1]:
+			var tx: int = cx + s4 * 61
+			_table(tx - 5, z0 + 40 + k * 28, tx + 5, z0 + 54 + k * 28, 6, false)
+			box(tx - 2, 18, z0 + 44 + k * 28, tx + 2, 18 + (k % 2 if s4 < 0 else 0), z0 + 49 + k * 28, &"ochre" if s4 < 0 else &"linen")
+	# the front: six columns, a pediment, steps as wide as the porch
+	for c: int in [-64, -43, -22, 22, 43, 64]:                              # the way in stays open between the middle two
+		_column(cx + c, z1 + 18, 6, 46, 4)
+	box(x0 - 3, 47, z1 + 13, x1 + 3, 53, z1 + 23, &"whitewash")
+	for iz4 in range(z1 + 1, z1 + 26):
+		for ix4 in range(x0 - 5, x1 + 6):
+			var top := 54 + int(float(mini(ix4 - x0 + 5, x1 + 5 - ix4)) * 0.3)
+			for y4 in range(mini(top - 2, 54), top + 1):
+				if y4 > top - 3 or iz4 > z1 + 21:
+					if y4 > top - 3:
+						shade(ix4, y4, iz4, &"tile", 2 if posmod(ix4, 5) < 2 else 0)
+					else:
+						put(ix4, y4, iz4, &"whitewash" if posmod(ix4, 9) != 0 else &"ochre")
+	doorway(cx, 6, z1 - 5, z1, 30, 42, &"ashlar", true)
+	for x2: int in [cx - 52, cx + 52]:
+		window(x2, 24, z1, 9, 14, &"ashlar")
+	steps(cx, z1 + 25, 6, 60, &"ashlar")
+	uses.append_array([["judge's seat", [[cx, z0 + 22]]], ["changers", [[cx - 47, z0 + 60]]], ["scribes", [[cx + 47, z0 + 60]]]])
+
+
+## Canopy kin: the seat of their realm: four steps of stone with green on their ledges, a stair up the middle, the court on the top under horns.
+func _ziggurat_court() -> void:
+	var zc := 92
+	var tops: Array[int] = [16, 32, 48]
+	var halves: Array[int] = [88, 72, 58]
+	for t in 3:
+		var hf: int = halves[t]
+		var y0: int = -6 if t == 0 else tops[t - 1] + 1
+		for iz in range(zc - hf + 4, zc + hf - 4 + 1):
+			for ix in range(cx - hf, cx + hf + 1):
+				var e := mini(hf - absi(ix - cx), hf - 4 - absi(iz - zc))
+				for y in range(y0, tops[t] + 1):
+					if e < 5:
+						stone(ix, y, iz, &"ashlar" if y < tops[t] - 3 else &"drystone", ix + iz, 8, 16)
+					elif y > tops[t] - 2:
+						put(ix, y, iz, &"slab")
+					elif e < 9 or y < y0 + 2:
+						put(ix, y, iz, &"found")
+				if t < 2 and e > 5 and e < 13:                                # earth and leaves along the ledge
+					if VoxelVolume.hash3(ix / 3, t, iz / 3) > 0.35:
+						put(ix, tops[t] + 1, iz, &"moss")
+						if VoxelVolume.hash3(ix / 2, t + 5, iz / 2) > 0.7:
+							box(ix, tops[t] + 2, iz, ix, tops[t] + 3 + int(VoxelVolume.hash3(ix, t, iz) * 5.0), iz, &"leaf")
+				if e == 0 and VoxelVolume.hash3(ix / 4, t + 9, iz / 4) > 0.72:          # creepers down the face
+					for yy in range(tops[t] - int(VoxelVolume.hash3(ix, 2, iz) * 14.0), tops[t] + 1):
+						put(ix, yy, iz, &"moss")
+	# the court on the top: walls of carved panels, a steep roof
+	var y1 := 49
+	var hh := 40
+	for iz2 in range(zc - hh, zc + hh - 7):
+		for ix2 in range(cx - hh, cx + hh + 1):
+			if mini(hh - absi(ix2 - cx), mini(iz2 - zc + hh, zc + hh - 8 - iz2)) < 4:
+				for y2 in range(y1, y1 + 42):
+					if y2 < y1 + 8 or y2 > y1 + 37:
+						stone(ix2, y2, iz2, &"ashlar", ix2 + iz2, 8, 14)
+					else:
+						shade(ix2, y2, iz2, &"rpaint" if posmod((ix2 + iz2) / 6 + y2 / 6, 2) == 0 else &"ochre", (ix2 + y2) % 3)
+	_saddle(zc - hh - 10, zc + hh + 2, 52, y1 + 40, y1 + 66, 26, &"reedthatch")
+	for zg: int in [zc - hh - 10, zc + hh + 2]:
+		for s: int in [-1, 1]:
+			rod(Vector3(cx, y1 + 90, zg), Vector3(cx + s * 11, y1 + 103, zg), 1.4, &"ochre")
+	clear(cx - hh + 4, y1, zc - hh + 4, cx + hh - 4, y1 + 40, zc + hh - 12)
+	doorway(cx, y1, zc + hh - 11, zc + hh - 8, 26, 36, &"ochre")
+	# the stair: from the ground to the court in one flight, a beast in stone at each side of its foot
+	var zs := zc + 54
+	var yy2 := y1 - 1
+	box(cx - 16, 40, zc + 28, cx + 16, y1 - 1, zs, &"slab")
+	while yy2 >= 0 and zs < d:
+		box(cx - 14, -4, zs, cx + 14, yy2, zs + 2, &"slab")
+		clear(cx - 14, yy2 + 1, zs, cx + 14, yy2 + 36, zs + 2)
+		for s2: int in [-1, 1]:
+			box(cx + s2 * 17 - 2, -4, zs, cx + s2 * 17 + 2, yy2 + 4, zs + 2, &"ashlar")
+		yy2 -= 2
+		zs += 3
+	for s3: int in [-1, 1]:
+		box(cx + s3 * 28 - 6, -4, d - 26, cx + s3 * 28 + 6, 7, d - 12, &"drystone")
+		vol.fill_blob(Vector3(cx + s3 * 28, Y0 + 14, d - 19), Vector3(6, 7, 7), PackedInt32Array(pal.groups[&"ashlar"]), 0.2, sd)
+		drum(cx + s3 * 24, zc + 42, y1, y1 + 8, 0.0, 3.0, &"basalt")
+		drum(cx + s3 * 24, zc + 42, y1 + 9, y1 + 11, 0.0, 4.2, &"ember")
+	_high_seat(cx, zc - hh + 10, y1, 1, 1, &"ochre")
+	rug(cx, y1, zc - 8, 9, 14)
+	for s4: int in [-1, 1]:
+		_bench(cx + s4 * 32 - 3, zc - 24, cx + s4 * 32 + 1, zc + 8, y1)
+	uses.append_array([["high seat", [[cx, zc - 14]]], ["benches", [[cx + 18, zc]]]])
+
+
+## Any village: the common oven under its own small roof: a domed oven of clay, wood stacked under a lean-to, a trough table, loaves on boards.
+func _common_oven() -> void:
+	var z1 := d - 20
+	box(6, -4, 8, w - 7, -1, z1, &"found")
+	box(6, 0, 8, w - 7, 0, z1, &"cobble")
+	for x: int in [8, w - 9]:
+		for z: int in [10, z1 - 2]:
+			post(x, 1, z, 40, 2, &"oak")
+	_walls_back(6, 8, w - 7, 11, 38, &"drystone")
+	_gable(6, 8, w - 7, z1, 38, 66, 6, &"thatch" if wealth < 2 else &"tile")
+	for s: int in [6, w - 9]:                                                 # boarded gables
+		for iz in range(8, z1 + 1):
+			for y in range(38, _under(6, 8, w - 7, z1, 38, 66, 6, true, s, iz) + 1):
+				box(s, y, iz, s + 2, y, iz, &"plank")
+	var ox := cx + 22
+	drum(ox, 26, 1, 12, 0.0, 16.0, &"cobble", true)
+	round_roof(ox, 26, 16.0, 5, &"daub", func(q: float) -> float: return 12.0 + sqrt(maxf(256.0 - q * q, 0.0)))
+	for iy in range(13, 22):
+		for ix in range(ox - 6, ox + 7):
+			if absi(ix - ox) * 2 + (iy - 13) < 17:
+				for z2 in range(28, 46):
+					gone(ix, iy, z2)
+				put(ix, 13, 32, &"ember")
+	box(ox - 5, 13, 27, ox + 5, 13, 33, &"ember")
+	box(ox - 9, 11, 41, ox + 9, 12, 45, &"slab")
+	box(ox - 3, 22, 20, ox + 3, 74, 26, &"brick")
+	_table(12, 20, 20, 48, 1, false)
+	for k in 5:
+		drum(16, 23 + k * 6, 13, 14, 0.0, 2.6, &"ochre")
+	for r in 4:                                                              # split wood
+		for c in 7:
+			box(26 + c * 4, 1 + r * 4, 13, 28 + c * 4, 4 + r * 4, 20, &"freshoak" if (r + c) % 3 != 0 else &"bark")
+	_bench(cx - 24, z1 - 6, cx - 8, z1 - 3)
+	rod(Vector3(cx - 2, 1, 18), Vector3(cx - 2, 36, 13), 0.7, &"oak")                  # the peel, against the wall
+	box(cx - 4, 34, 12, cx, 41, 13, &"plank")
+	door = [cx, 1, z1, 34, 34]
+	uses.append_array([["oven", [[ox, 56]]], ["table", [[30, 40]]]])
+
+
+func _walls_back(x0: int, z0: int, x1: int, z1: int, hh: int, g: StringName) -> void:
+	for iz in range(z0, z1 + 1):
+		for ix in range(x0, x1 + 1):
+			for y in range(1, hh + 1):
+				stone(ix, y, iz, g, ix, 5, 9)
+
+
+## Any village: the wash house: a long basin with sloped stones on three sides, a roof on posts open in its middle to the rain, linen on the line.
+func _wash_house() -> void:
+	var x0 := 8
+	var x1 := w - 9
+	var z0 := 8
+	var z1 := d - 14
+	box(x0, -4, z0, x1, -1, z1, &"found")
+	box(x0, 0, z0, x1, 0, z1, &"slab")
+	for x in range(x0 + 3, x1, (x1 - x0 - 6) / 4):
+		for z: int in [z0 + 3, z1 - 3]:
+			if z > cz and absi(x - cx) < 16:
+				continue
+			post(x, 1, z, 38, 2, &"oak")
+	for iz in range(z0 - 4, z1 + 5):
+		for ix in range(x0 - 4, x1 + 5):
+			var e := mini(mini(ix - x0 + 4, x1 + 4 - ix), mini(iz - z0 + 4, z1 + 4 - iz))
+			if e > 34 or ix < 0 or iz < 0 or ix >= w or iz >= d:
+				continue
+			for t in 3:
+				shade(ix, 36 + e / 2 - t, iz, &"tile" if wealth > 1 else &"shingle", (e / 4) % 3)
+	for ix2 in range(x0 + 2, x1 - 1):
+		for z2: int in [z0 + 3, z1 - 3]:
+			box(ix2, 35, z2 - 1, ix2, 37, z2 + 1, &"oak")
+	# the basin toward the back, its washing stones, the spout
+	box(cx - 44, 1, z0 + 12, cx + 44, 9, z0 + 38, &"ashlar")
+	box(cx - 39, 6, z0 + 16, cx + 39, 9, z0 + 34, &"tunic")
+	for ix3 in range(cx - 44, cx + 45):
+		for k in 4:
+			if posmod(ix3, 12) > 1:
+				put(ix3, 9 - k / 2, z0 + 36 - 3 + k, &"slab")
+	box(cx - 5, 1, z0 + 4, cx + 5, 22, z0 + 11, &"ashlar")
+	box(cx - 1, 16, z0 + 12, cx + 1, 17, z0 + 15, IRON)
+	box(cx, 9, z0 + 16, cx, 16, z0 + 16, &"bluewash")
+	for l: int in [x0 + 9, x1 - 9]:                                             # linen on the lines at both ends
+		box(l, 30, z0 + 3, l, 30, z1 - 3, &"rope")
+		for lz: int in [z0 + 3, z1 - 3]:
+			post(l, 1, lz, 36, 1, &"oak")
+		for c in 3:
+			box(l, 18 + c % 2 * 3, z0 + 40 + c * 11, l, 29, z0 + 48 + c * 11, [&"linen", &"tunic", &"whitewash"][c])
+	for b in 2:                                                                # baskets
+		drum(cx - 30 + b * 58, z1 - 14, 1, 6, 0.0, 4.6, &"ligger")
+		drum(cx - 30 + b * 58, z1 - 14, 7, 8, 0.0, 3.8, &"linen")
+	door = [cx, 1, z1, 24, 34]
+	uses.append_array([["basin", [[cx, z0 + 48]]], ["line", [[x0 + 24, z0 + 58]]]])
