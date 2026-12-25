@@ -4,6 +4,7 @@ extends SceneTree
 ##   SEAT      at a halt the hips are on the saddle's seat
 ##   CLEAR     at every gait, through a whole stride, no point of the rider's legs is inside her as she is drawn
 ##   STIRRUP   the ball of each foot stands on its iron's tread, at the halt and at every gait
+##   STRAP     the iron hangs from the saddle's bar by the same length with nobody in it, at the halt and at every gait
 ##   KNEE      at the halt the leg hangs long: each knee below its hip, the heel under the hip (the lead, 12-17: not a jockey)
 ##   SHEATHE   the sword goes to the belt and the shield to the back before he climbs up; a blow from the saddle has it out
 ##   SWORD     at every gait the drawn sword is clear of her neck, chest and shoulders (carried outward and up)
@@ -163,6 +164,11 @@ func _on_tread(a: RigActor, hb: HorseBody, sd: String) -> Vector3:
 	return (hb._ball_of(sd) - foot.global_transform.affine_inverse() * tread) / S
 
 
+## From the bar on the saddle to the iron's tread (m).
+func _strap(hb: HorseBody, sd: String) -> float:
+	return (hb.rig.point("stirrup_" + sd) - hb.rig.point("seat") - Vector3(HorseBody.STRAP.x * (1.0 if sd == "l" else -1.0), HorseBody.STRAP.y, HorseBody.STRAP.z)).length()
+
+
 func _ride(a: RigActor, hb: HorseBody, secs: float, dir: Vector3, sprint := false, collect := false, each := Callable()) -> void:
 	a.command(&"move", {"dir": dir, "sprint": sprint})
 	a.command(&"crouch", {"on": collect})
@@ -262,6 +268,9 @@ func _run() -> void:
 		a.tick(DT)
 	await process_frame
 
+	hb.animate(DT)
+	hb.animate(DT)
+	var strap := _strap(hb, "l")
 	# ---- MOUNT (what ValleyMounts.mount does, then the clip)
 	var stand_hips := _hips(a)
 	var hips_before := _hips(a)
@@ -379,6 +388,9 @@ func _run() -> void:
 		_ok("KNEE", "halt: the %s knee is below its hip and the heel under the hip" % ("left" if sd == "l" else "right"),
 			knee.y < hip.y - 1.0 and absf(heel.z - hip.z) < 3.0,
 			"knee %.1f voxels below the hip, heel %.1f voxels before it" % [hip.y - knee.y, heel.z - hip.z])
+		var bent := rad_to_deg((hip - knee).angle_to(knee - heel))
+		_ok("KNEE", "halt: it is bent, not drawn up", bent > 10.0 and bent < 70.0, "%.0f degrees" % bent)
+		_ok("STRAP", "halt: as long as with nobody in the iron", absf(_strap(hb, sd) - strap) < 0.05, "%.3f m, %.3f with nobody" % [_strap(hb, sd), strap])
 	var torso := a.rig.bones[&"torso"] as Node3D
 	var tinv := torso.global_transform.affine_inverse()
 	var hl := tinv * (a.rig.bones[&"hand_l"] as Node3D).global_position / S
@@ -395,6 +407,7 @@ func _run() -> void:
 		var bad := [0, 0]
 		var stats := {"gait": hb.gait}
 		var off := [0.0]
+		var slack := [0.0]
 		var blade := [-1.0]
 		_deepest = 0.0
 		var each := func() -> void:
@@ -402,6 +415,7 @@ func _run() -> void:
 			bad[1] += 1
 			for sd: String in ["l", "r"]:
 				off[0] = maxf(off[0], _on_tread(a, hb, sd).length())
+				slack[0] = maxf(slack[0], absf(_strap(hb, sd) - strap))
 			blade[0] = maxf(blade[0], _sword_depth(a, hb))
 			var h := _hips(a)
 			var sy := hb.seat_world().y
@@ -421,6 +435,7 @@ func _run() -> void:
 		_ok("CLEAR", "%s: no point of the legs inside her" % name, int(bad[0]) == 0 and _tri_keep.size() > 100,
 			"%d of %d samples' points deeper than %.1f voxel; deepest %.2f (gait %s)" % [bad[0], int(bad[1]) * 30, PRESS, _deepest, stats.gait])
 		_ok("STIRRUP", "%s: both feet stay on their treads" % name, off[0] < 0.15, "worst %.2f voxels" % off[0])
+		_ok("STRAP", "%s: it stays that long" % name, float(slack[0]) < 0.08, "%.3f m longer or shorter at worst" % slack[0])
 		_ok("SWORD", "%s: the drawn sword stays clear of her neck, chest and shoulders" % name, float(blade[0]) >= 0.0 and float(blade[0]) <= PRESS,
 			("no sword in hand" if float(blade[0]) < 0.0 else "deepest %.2f voxels" % float(blade[0])))
 	_ok("POST", "at the trot the rider rises and sits", st.post_hi - st.post_lo > 0.1 and st.post_lo < 0.18, "hips over the seat %.3f .. %.3f m" % [st.post_lo, st.post_hi])

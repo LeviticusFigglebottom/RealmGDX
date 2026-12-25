@@ -61,6 +61,8 @@ const FOLK_NEAR := 3.0               # m before them she is down to it
 static var gathers := true           # tests: false = as it was, she slows for a bend only past 74 degrees
 static var water_between := true     # tests: false = as it was, one cell before her never asked about
 static var scramble := true          # tests: false = as it was, no way out of a river over its bank
+const ANKLE := 0.08                 # m his ankle is over his sole
+const STRAP := Vector3(0.265, -0.13, 0.11)      # m from the seat: the bar the strap hangs on
 const BALL := 1.15                  # how far before his ankle the ball of the rider's foot is (voxels, his size 1)
 const FIST := Vector3(0.0, -RigPhysique.FIST, 0.0)    # the middle of his fist from the hand bone, where his hand has no socket
 const STIRRUP_REACH := 13.0          # voxels the irons and reins may be drawn from where they hang
@@ -841,6 +843,8 @@ func animate(dt: float) -> void:
 		rig.play("walk", 0.25)
 	else:
 		_idle(dt, cam)
+	if rider == null:
+		_irons_hang()
 	rig.advance(dt, moving)
 	if rider != null and is_instance_valid(rider) and mode == &"ridden":
 		_place_rider()
@@ -939,6 +943,24 @@ func befriend(a: Node3D) -> void:
 	_friend = a
 
 
+## Where the iron's tread hangs with nobody in it (m, her drawn frame): the strap is as long as a rider's leg asks for (RigAnimator.IRON).
+func iron_hangs(sd: String) -> Vector3:
+	var out := 1.0 if sd == "l" else -1.0
+	return rig.point("seat") + Vector3(RigAnimator.IRON.x * out, RigAnimator.IRON.y - ANKLE, RigAnimator.IRON.z + BALL * S)
+
+
+## ... and the middle of its strap.
+func _strap_hangs(sd: String) -> Vector3:
+	var out := 1.0 if sd == "l" else -1.0
+	return iron_hangs(sd).lerp(rig.point("seat") + Vector3(STRAP.x * out, STRAP.y, STRAP.z), 0.5) + Vector3(0.0, 0.08, 0.0)
+
+
+func _irons_hang() -> void:
+	for sd: String in ["l", "r"]:
+		rig.pull("stirrup_" + sd, iron_hangs(sd), STIRRUP_REACH)
+		rig.pull("leather_" + sd, _strap_hangs(sd), STIRRUP_REACH)
+
+
 ## The irons come to the rider's feet and the reins to his hands, whatever the length of his legs.
 func _meet_rider(dt: float) -> void:
 	if rider.rig == null:
@@ -955,13 +977,13 @@ func _meet_rider(dt: float) -> void:
 			if not gets_on or float(_met[sd]) > 0.0 or ball.distance_to(rig.point("stirrup_" + sd)) < 0.16:
 				_met[sd] = minf(1.0, float(_met[sd]) + dt / 0.2)
 			var comes := smoothstep(0.0, 1.0, float(_met[sd]))
-			rig.pull("stirrup_" + sd, ball, STIRRUP_REACH, comes)
+			rig.pull("stirrup_" + sd, iron_hangs(sd).lerp(ball, comes), STIRRUP_REACH)
 			# The leather runs from the saddle's bar over the outside of his knee and down his calf to the iron's eye, so it is seen.
 			var shin: Variant = rider.rig.bones.get(StringName("lower_leg_" + sd))
 			if shin is Node3D:
 				var calf := inv * (shin as Node3D).global_position.lerp((f as Node3D).global_position, 0.1)
 				calf.x += CALF * S * (1.0 if sd == "l" else -1.0)
-				rig.pull("leather_" + sd, calf, STIRRUP_REACH, comes)
+				rig.pull("leather_" + sd, _strap_hangs(sd).lerp(calf, comes), STIRRUP_REACH)
 		var h: Variant = rider.rig.bones.get(StringName("hand_" + sd))
 		if h is Node3D:
 			var grip := rider.rig.sockets.get(StringName("weapon_" + sd)) as Node3D

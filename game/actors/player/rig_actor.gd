@@ -2067,7 +2067,7 @@ func _beside_her(on: GettingOn, body: Node3D) -> void:
 		on.floor_from = floors[0]
 	on.floor_by = floors[1] if absf(floors[1] - est) < 0.6 else on.floor_from
 	if hb.rig != null:
-		var tread := inv * (hb.rig.global_transform * hb.rig.point("stirrup_l" if on.near > 0.0 else "stirrup_r"))
+		var tread := inv * (hb.rig.global_transform * hb.iron_hangs("l" if on.near > 0.0 else "r"))
 		on.iron = tread - hips + Vector3(0.0, anim.ankle_rest, -HorseBody.BALL * S)
 
 

@@ -1758,7 +1758,37 @@ func _ride_pose(dt: float) -> Dictionary:
 	for b in arms:
 		if b in ARMS:
 			sp[b] = arms[b]
+	_ride_legs(sp)
 	return sp
+
+
+## Where his ankles are over the irons, from his hips' place in the saddle (m; her left, up, forward), for a leg of IRON_LEG from
+## joint to ankle. The straps have one length: at every gait, sitting or risen, his feet are there, and his legs follow his hips.
+const IRON := Vector3(0.37, -0.49, 0.02)
+const IRON_LEG := 0.725
+const RIDE_REACH := 0.985         # of his leg's length: he rises no higher in the irons than that
+
+
+func iron_ankle(sfx: String) -> Vector3:
+	return Vector3(IRON.x if sfx == "_l" else -IRON.x, IRON.y * (leg_long.x + leg_long.y) / IRON_LEG, IRON.z)
+
+
+func _ride_legs(sp: Dictionary) -> void:
+	var ho := VoxelRig.real_hips((sp.get(&"hips_offset", Vector3.ZERO) as Vector3) * S, leg_k, hips_rest)
+	var turned := RigPoseKit._of_deg(sp.get(&"hips", Vector3.ZERO))
+	var long := (leg_long.x + leg_long.y) * RIDE_REACH
+	for sfx: String in ["_r", "_l"]:
+		var to := iron_ankle(sfx) - ho - turned * (leg_at[sfx] as Vector3)
+		var flat := Vector2(to.x, to.z).length()
+		if to.length() > long and to.y < 0.0:
+			ho.y -= -to.y - sqrt(maxf(0.0, long * long - flat * flat))
+	sp[&"hips_offset"] = Vector3((sp.get(&"hips_offset", Vector3.ZERO) as Vector3).x, ho.y / S, (sp.get(&"hips_offset", Vector3.ZERO) as Vector3).z)
+	var q := {&"hips_offset": ho, &"hips": sp.get(&"hips", Vector3.ZERO)}
+	for sfx: String in ["_r", "_l"]:
+		var out := 1.0 if sfx == "_l" else -1.0
+		GettingOn._leg(q, self, sfx, iron_ankle(sfx), 0.0, Vector3(0.75 * out, 0.0, 0.0), deg_to_rad(10.0 * out), -8.0, 1.0)
+		for b: String in ["upper_leg", "lower_leg", "foot"]:
+			sp[StringName(b + sfx)] = q[StringName(b + sfx)]
 
 
 const RIDE_FADE_S := 0.13
@@ -2330,7 +2360,7 @@ func on_saddle(p: Dictionary, seat: Vector3, side: int, near: int, back: float, 
 	var arm: Dictionary
 	if palm:
 		var up := Vector3(0.0, 0.9, -0.45).normalized()
-		arm = RigPoseKit.arm(side, {fist = RigPoseKit.to_board(wrist), fwd = Vector3(-side, 0.0, 0.0), up = up, pole = Vector3(0.9 * side, -0.4, -0.5)})
+		arm = RigPoseKit.arm(side, {fist = RigPoseKit.to_board(wrist), fwd = Vector3(-side, 0.0, 0.0), up = up, pole = Vector3(0.7 * side, -1.0, -0.5)})
 	else:
 		arm = RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(wrist), out = Vector3(0.3 * side, 1.0, 0.2), pole = Vector3(0.8 * side, -0.5, -0.4)})
 	arm["far"] = wrist.distance_to(Vector3(RigPoseKit.SHOULDER.x * side, RigPoseKit.SHOULDER.y, RigPoseKit.SHOULDER.z))
