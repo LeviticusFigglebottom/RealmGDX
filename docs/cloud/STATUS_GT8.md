@@ -148,3 +148,4 @@
 - heartbeat 2026-12-25 04:53 UTC: running nc.test_town_city_walk v5.test_site_kept wq.test_wild_country_places; 6 parts waiting
 - heartbeat 2026-12-25 05:09 UTC: running nc.test_town_city_walk nc.test_town_every_house v5.test_site_kept; 5 parts waiting
 - heartbeat 2026-12-25 05:25 UTC: running nc.test_town_city_walk nc.test_town_every_house_only_b nc.test_town_every_house_only_c; 4 parts waiting
+- heartbeat 2026-12-25 05:42 UTC: running nc.test_town_city_walk v6.build_1 v6.build_2; 21 parts waiting
