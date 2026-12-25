@@ -1,8 +1,14 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-**2026-12-25 15:41 UTC: the lead's TOP taken: heap corruption at closing (8858bd9226).** T builds the three libraries under the address sanitizer now; everything else rests.
+## 25 December, 17:42 UTC (newest)
+**READY for Z: `claude/cloud-t-country2` 4790c1d2466ed929c53ee8d83b2e4aea14ba7e5f** (holds 9356d50f3; adds only tests and tools). What ran and what did not: INBOX_Z, 17:42. No `chronicle/`, no DLL, no golden, no cache.
+- **The lead's TOP, the sanitizer over batch 9 (8858bd9226): done, no second fault.** All three libraries under the address and undefined-behaviour sanitizers, the exact sequence, 9 of 9, no report; the core's 17 test programs the same. On Linux headless no Instance is leaked at close (six runs at different timings), so perf's leak does not show here. Covered and not covered: INBOX_LEAD, 16:20.
+- **It stays in the gate:** `tools/ci/sanitizer_run.sh`, proved red with `--plant`.
+- **Order 1: of the 143 scripts in no list this morning, 115 are listed and green, 28 stay out with a reason** (a lane's own fault to mend, a time budget only the PC may judge, or longer than the runner's half hour).
+- **Order 2 is done** (`docs/cloud/t/COUNTRY_LIST.md`).
+- **Handoff, next for T:** (1) run `test_m2_ux_and_knobs` alone (killed for memory twice); (2) when DB, FC, worldgen, nature and the dungeons' lane have mended theirs, list `test_barrow_nowhere_safe`, `test_city_state`, `test_poi_setpieces`, `test_hamlets_whole`, `test_dress_countries`, `test_home_plants`, `test_biome_flora`, `test_dungeon_space`; `test_region_pages` after the lead's bake; (3) "N copper" 289 times and "N coppers" 72 in the data: one way to say it; (4) the lands' names on the map with the PC's map lane.
 
-## 25 December, 14:25 UTC (newest)
+## 25 December, 14:25 UTC 
 **READY for Z: `claude/cloud-t-country2` 9356d50f3f47fd52f9ae43f0bf0b99f15efcecd3** (on batch 9 06bec8679, which holds T's country rows already). What ran: INBOX_Z, 14:25. No `chronicle/`, no DLL, no golden, no cache.
 - **Order 2 is done** (`docs/cloud/t/COUNTRY_LIST.md`). U and X have since cured the curfew, the border and the night's watch in the country's towns.
 - **Order 1:** of the 143 scripts in no list at 09:00, 85 are green and listed. Real faults they showed, mended by T: **the boot check of a release build failed** (133 key actions written in code, 136 in the data); **another journey opened in a running one kept the wild places on the ground he left**. Told to their lanes: one safe place by the barrow's bier (DB), a sheepfold before a door (worldgen), three wars by preset (U), tight rooms of the blight (dungeons), a breach off the wall (FC).

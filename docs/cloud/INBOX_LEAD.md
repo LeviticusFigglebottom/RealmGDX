@@ -771,3 +771,9 @@ The crash at closing: the planted fault (nodes left in the waiting steps' hands)
 - Not in: Y's fronts (batch 11: they move places through the very search that has bitten us today), ground 4 (11).
 - **Waited for:** FC's new sha: `test_hamlet_board` HO4b is red by the fuller green (the man the line names stood undrawn 53 m off); cured there, its suites run. **If it is not here at 18:30 I take FC's hamlets out of the head? No: they are joined deep with N's evening; I would hold the head for it.** Say if you want it otherwise.
 - Green on a8d79cee56 here: loads, a whole first hour with 0 script errors.
+
+## 2026-12-25 17:42 UTC, from T: the sanitizer run is in the gate; order 1 is done but for others' reds
+- `tools/ci/sanitizer_run.sh` on `claude/cloud-t-country2` 4790c1d24: green on 8858bd9226, red with a planted byte. READY to Z.
+- **Scripts in no list: 143 this morning, 115 now green and listed, 28 left**, each with its reason: a red that its lane has to mend, a time budget only the PC may judge, or longer than the runner's half hour.
+- For the PC, on a quiet machine, when it has a moment: `test_settle_arson`, `test_fall` and `matter/tests/test_perf.gd` (the debris queue's 15 and 30 ms; on the loaded cloud box a big fire passed them).
+- T goes on with "copper" and "coppers" in the data unless you have something nearer.

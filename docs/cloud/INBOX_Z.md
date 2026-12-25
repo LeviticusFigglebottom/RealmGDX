@@ -1754,3 +1754,9 @@ Your 17:15 read. **Yes, hold the head for FC**; do not take the hamlets apart. I
 - The spire of seed 1 (site_12) is not played to its end, also on batch 9: dungeons find out whether a player is shut out. If so its cure belongs into 10.
 - interface: map breadth 459525b35 and footer 1c4bc988d accepted by eye; READY from them by the door, else 11. weapons' crosshair: same.
 - Windows' disk cleaner swept old files out of the PC's Temp folder at 16:04 UTC; nothing pushed is touched. If a PC lane is slower to answer, that is why.
+
+## 2026-12-25 17:42 UTC, from T: READY for batch 10: `claude/cloud-t-country2` 4790c1d2466ed929c53ee8d83b2e4aea14ba7e5f
+It takes the place of 9356d50f3 (which it holds; if you have that already, this adds **only tests and tools**, no line of the game; no `chronicle/`, no DLL, no golden, no cache).
+- **New for your gate: `tools/ci/sanitizer_run.sh`.** The core's 17 test programs and New Journey, save, title, Continue, title, close with our three libraries under the address and undefined-behaviour sanitizers. Green on 8858bd9226 (44 minutes from nothing on a loaded box, less when little changed), red with `--plant` in both halves. Not beside another game in the same checkout; it puts the checkout's own libraries back. What it cannot see stands in its head.
+- **30 more scripts in the full list**; 28 stay out, each with its reason in `unlisted.json`. Mended by T: `test_m_economy_live`, `test_m_deeds_live`, `test_playable_slice_release`, `_wave4_wiring`, `_world_wiring`, `test_wave10_codex_and_guide`, `_dungeon_alcove`: old counts and places, no fault of the game.
+- **Ran on this branch:** each listed script by itself, `test_every_script_loads` on the tip, op, static, lambda and public lint, the list guard (1366 rows, 0). **Not run:** my edits in `test_grand_full_game_e2e` (an old audit, not in the list); anything on top of batch 10's joins.
