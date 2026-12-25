@@ -227,12 +227,36 @@ static func with_ground(rows: Array) -> Array:
 
 
 ## New places for a journey that began before there were any on ground of their own. `there`: its rows, which stay as they are and
-## keep their room; `closed` (where, reach) says why nothing new may stand there. The rows to add.
-static func grow(design: RegionDesign, there: Array, closed: Callable, stats_out := {}) -> Array:
+## keep their room; `closed` (where, reach) says why nothing new may stand there. The rows to add: each a kind the country has not
+## (`repeat_m`), over all of it in an order drawn from the seed, `grow_spacing_m` from any other, `grow_most` at most. (By the rules of a
+## new country, which want 150 m, two or three found room beside the 34 that are there.)
+const GROW_STEP_M := 90.0
+
+static func grow(design: RegionDesign, there: Array, valley: Array, closed: Callable, stats_out := {}) -> Array:
 	var w := WildCountry.new(WildPlaces.new(WildPlaces.whole(WildPlaces.load_json("surfacing/nature_acts.json"))))
 	var t := DesignTerrain.new(design)
 	t.pg.closed = closed
-	var out := w.plan(design.seed_val, t, [], there).slice(there.size())
+	w._grounded = true
+	for v: Dictionary in valley + there:             # what is there already takes no draw (`repeat_m` is wider than this country)
+		w._known[String(v.get("poi", ""))] = true
+	w.stats = {"roads_m": 0.0, "by_source": {}, "tried": 0}
+	w.rules = w.rules.merged({"spacing_m": float(w._r("grow_spacing_m", 110.0))}, true)
+	var land := t.playable()
+	var cells: Array = []
+	for iz in int(land.size.y / GROW_STEP_M):
+		for ix in int(land.size.x / GROW_STEP_M):
+			var key := 0x20000 + iz * 256 + ix
+			var at := land.position + (Vector2(ix, iz) + Vector2(RealmRng.draw_f01(design.seed_val, ENTITY, STREAM_PLACE, key, 1),
+				RealmRng.draw_f01(design.seed_val, ENTITY, STREAM_PLACE, key, 2))) * GROW_STEP_M
+			cells.append([RealmRng.draw_f01(design.seed_val, ENTITY, STREAM_PLACE, key, 3), key, at])
+	cells.sort()
+	var all := there.duplicate()
+	for c: Array in cells:
+		if all.size() >= there.size() + int(w._r("grow_most", 8)):
+			break
+		if w.ground_ok(t, c[2].x, c[2].y) == "" and closed.call(c[2], 0.0) == "":
+			w._settle(design.seed_val, t, c[2], all, c[1], "grown")
+	var out := all.slice(there.size())
 	for row: Dictionary in out:
 		if PlaceGround.row_of(String(row["poi"])).has("lands"):
 			row["grounds"] = t.pg.seasons(row["ground"])

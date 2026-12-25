@@ -312,7 +312,8 @@ static func grow_country(landscape: Object, region: RegionPager, hamlets: Array,
 		return 0
 	var d := region.design
 	var vp := ValleyPlaces.new()
-	var list := _country_places(vp.wp, WildCountry.RegionTerrain.new(d, hamlets), seed_v, vp.layout(landscape, s)["places"], s, key)
+	var valley: Array = vp.layout(landscape, s)["places"]
+	var list := _country_places(vp.wp, WildCountry.RegionTerrain.new(d, hamlets), seed_v, valley, s, key)
 	var mon := WildMonsters.for_plan(world, seed_v, s.game_session.config_overrides)
 	if lay.said(key, "nests") == "":
 		var found := WildCountryNests.new(WildCountry.new(vp.wp)).plan(seed_v, WildCountry.RegionTerrain.new(d, hamlets, mon), list)
@@ -338,7 +339,7 @@ static func grow_country(landscape: Object, region: RegionPager, hamlets: Array,
 			if at.distance_to(Vector2(c.x, c.y)) < c.z + reach:
 				return "known"
 		return "his" if not blind and mk.anyone_was_near(at, reach + UNSEEN_M) else ""
-	var new := WildCountry.grow(d, list, closed, d.place_why)
+	var new := WildCountry.grow(d, list, valley, closed, d.place_why)
 	list.append_array(new)
 	lay.say(key, "places", list)
 	lay.say(key, "grown", [new.size()])
@@ -346,7 +347,7 @@ static func grow_country(landscape: Object, region: RegionPager, hamlets: Array,
 	d.index_site_pads()
 	d.grounds()
 	LoadTrace.add("world.grow_country", t0)
-	print("the country's places, for a journey from before they had ground: %d new, %d old, %d ms" % [new.size(), list.size() - new.size(),
+	print("the country's places, for a journey from before they had ground: %d new %s, %d old, %d ms" % [new.size(), str(new.map(func(r: Dictionary) -> String: return String(r["poi"]))), list.size() - new.size(),
 		(Time.get_ticks_usec() - t0) / 1000])
 	return new.size()
 
