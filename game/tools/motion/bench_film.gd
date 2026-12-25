@@ -79,7 +79,17 @@ func _film(eye: String, at: Vector3, yaw: float) -> void:
 		cam = Camera3D.new()
 		cam.fov = 50.0
 		root.add_child(cam)
-		cam.look_at_from_position(at + fwd * 0.5 + fwd.cross(Vector3.UP) * 2.3 + Vector3(0, 1.0, 0), at + Vector3(0, 0.6, 0) - fwd * 0.15)
+		cam.look_at_from_position(at - fwd * 0.2 + fwd.cross(Vector3.UP) * 2.1 + Vector3(0, 0.32, 0), at + Vector3(0, 0.62, 0) - fwd * 0.2)
+		var line := MeshInstance3D.new()          # the floor, drawn: a line under him, and one beside each of his feet's ways
+		var strip := BoxMesh.new()
+		strip.size = Vector3(0.012, 0.004, 2.6)
+		line.mesh = strip
+		var red := StandardMaterial3D.new()
+		red.albedo_color = Color(1.0, 0.1, 0.05)
+		red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		line.material_override = red
+		root.add_child(line)
+		line.global_transform = Transform3D(Basis(Vector3.UP, yaw), at + fwd.cross(Vector3.UP) * 0.16 + Vector3(0, 0.004, 0))
 		cam.make_current()
 	for i in 60:
 		await process_frame
