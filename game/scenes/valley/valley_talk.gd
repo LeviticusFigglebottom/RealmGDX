@@ -541,10 +541,10 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 		resp["lines"] = lines
 		return
 	var where := String(n.get("settlement_name", ""))
-	var days := int(n.get("days_remaining", 0))
+	var days := int(n.get("days_said", n.get("days_remaining", 0)))      # cloud PR: -1, it hangs until somebody goes
 	var cb: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 	cb["board"] = {"title": String(n.title), "where": (" in " + where) if where != "" and not bool(n.get("local", false)) else "",
-		"left": "" if String(n.get("clock", "")) == "" else (ScreenWords.w("valley.talk.less_than_a_day_left") if days <= 0 else (ScreenWords.w("valley.talk.a_day_left") if days == 1 else ScreenWords.w("valley.talk.days_left", {"days": VoiceWords.count(days, "day")})))}
+		"left": "" if String(n.get("clock", "")) == "" or days < 0 else (ScreenWords.w("valley.talk.less_than_a_day_left") if days <= 0 else (ScreenWords.w("valley.talk.a_day_left") if days == 1 else ScreenWords.w("valley.talk.days_left", {"days": VoiceWords.count(days, "day")})))}
 	var work := String(svc.get(&"grammar").call(&"realise", "request.board", cb, svc.call(&"_seed", npc, "board", 0), {"transforms": false, "memory": svc.call(&"memory", pid)}))
 	if String(n.get("way_words", "")) != "":
 		work += " " + String(n["way_words"])      # how it is done from here today (QuestWays)

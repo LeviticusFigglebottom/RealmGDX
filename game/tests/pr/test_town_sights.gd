@@ -7,12 +7,19 @@ extends SceneTree
 ##   TS05 it comes back from a save as it was (through JSON)
 ##   TS06 stone stays when the realm falls: the kit does not change, the words do
 ##   TS07 every model is there; nothing stands on the watch's round or in a wall of the square
+##   TS09 each world has its own story and no other's (StoryEngine.requires_met on its first morning); planted: without the world's
+##        rules a wide land passes for one of feuding lords
+##   TS10 in the hungry land the count is one short the night he is beaten down, and three things tell him so, once each; elsewhere,
+##        and by day, nobody counts him; nobody on the boards of the lost lives in the town
+##   TS11 the old teacher's errand has the words of the land
 ##   TS08 PLANTED: a plain crown has no kit, an unknown fact is not said, a stake on the watch's round is found
 ##   godot --headless --path game --script res://tests/pr/test_town_sights.gd   (exit = failures; no valley, about a minute)
 
 const U := preload("res://people/tests/t_util.gd")
 const F := preload("res://tests/pr/pr_first_seeds.gd")
 const JK := preload("res://core/journey_knobs.gd")
+const OWN_STORY := {"old_empire": "petition", "shattered_provinces": "drum", "free_cities": "halls", "frontier_colonies": "beams", "dark_age": "count", "daggerfall_classic": ""}
+const TEACHER := {"old_empire": "vast", "shattered_provinces": "lords", "free_cities": "", "frontier_colonies": "young", "dark_age": "hungry", "daggerfall_classic": "holes"}
 const CUSTOM_AT := {"hungry_dark": "fire", "many_holes": "knots", "first_comers": "post", "free_scales": "scales", "many_lords": "poles", "one_crown": "box"}
 
 
@@ -66,6 +73,41 @@ static func in_the_way(things: Array) -> Array:
 	return out
 
 
+func _fall(u: Object, s: S, p: String) -> void:
+	var rec := TownSights.record(s, 0)
+	var folk := {}
+	for n: Dictionary in preload("res://scenes/valley/journey_start.gd").settlement_residents(s.chronicle, s.active_settlement_id, 0):
+		folk[String(n["name"])] = true
+	var met := (rec["lost"] as Array).filter(func(n: String) -> bool: return folk.has(n))
+	TownSights.he_fell(s, 0, 14.0)
+	var by_day := rec.has("fell")
+	TownSights.he_fell(s, 0, 22.0)
+	var same := TownSights.fall_due(s, 0)
+	var was := s.chronicle
+	var l := Later.new()
+	l.ch = was
+	l.days = 1
+	s.chronicle = l
+	var due := TownSights.fall_due(s, 0)
+	var again := TownSights.fall_due(s, 0)
+	var said: Array = []
+	for r: Dictionary in (TownSights.kit_row(String(rec["kit"])).get("things", []) as Array) + (TownSights.kit_row(String(rec["kit"])).get("people", []) as Array):
+		if not TownSights.fall_words(s, rec, r).is_empty():
+			said.append(r["id"])
+			rec["fell_said"] = String(rec["fell_said"]) + String(r["id"]) + "|"
+			if not TownSights.fall_words(s, rec, r).is_empty():
+				said.append("twice")
+	l.days = 9
+	s.chronicle = was
+	if p == "dark_age":
+		u.check(met.is_empty() and not by_day and same.is_empty() and String(due.get("text", "")).contains("one short") and not String(due["text"]).contains("{") and again.is_empty() and said == ["boards", "fire_keeper"],
+			"TS10 one short, and it was he", [met, by_day, same, due, again, said])
+	else:
+		u.check(met.is_empty() and not rec.has("fell") and due.is_empty() and said.is_empty(), "TS10 %s counts nobody" % p, [met, due, said])
+	rec.erase("fell")
+	rec.erase("fell_said")
+
+
 func _go() -> void:
 	await process_frame
 	var u: Object = U.new("town_sights")
@@ -83,6 +125,13 @@ func _go() -> void:
 		var ms := Time.get_ticks_msec() - t0
 		var kit := String(rec["kit"])
 		kits[p] = kit
+		var snap := ValleyStories.snapshot(s)
+		var own := OWN_STORY.values().filter(func(l: String) -> bool: return l != "" and StoryEngine.requires_met(snap, StoryEngine.line(l)))
+		var fooled := snap.duplicate()
+		fooled.erase("rules")
+		u.check(own == ([OWN_STORY[p]] if OWN_STORY[p] != "" else []) and (p != "daggerfall_classic" or StoryEngine.requires_met(fooled, StoryEngine.line("drum"))), "TS09 %s has its own story alone" % p, own)
+		u.check(TownKin.world_of(s, "mentor") == TEACHER[p] and TownKin.world_of(s, "rival") == "", "TS11 %s: whose words the teacher has" % p, TownKin.world_of(s, "mentor"))
+		_fall(u, s, p)
 		var row := TownSights.kit_row(kit)
 		var args := TownSights.args_of(s, 0)
 		print("KIT %s: %s (%d ms, %d events) %s" % [p, kit, ms, s.chronicle.call(&"event_count"), args])

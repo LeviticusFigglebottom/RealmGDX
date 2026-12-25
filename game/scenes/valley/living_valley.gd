@@ -1988,6 +1988,8 @@ func _foes_stand_down() -> void:
 
 func _rise_from_defeat(plan: Dictionary) -> void:
 	_foes_stand_down()                     # while he is still among them: they are asked for by where he stands
+	if not _in_dungeon:
+		TownSights.he_fell(session, local_slot, WildEncounters.hour_of(self))   # cloud PR: before the hours pass
 	_downed_t = -1.0
 	_hud_last_sig = ""
 	last_defeat = _ValleyDefeat.rise(plan, player_actor, session, local_slot)

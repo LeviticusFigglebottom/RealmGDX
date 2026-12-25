@@ -777,19 +777,28 @@ static func requires_met(snap: Dictionary, def: Dictionary) -> bool:
 			"young_town":                   # nobody over them, or a colony far from one
 				if not _rule_of(snap, ours) in ["none", "colony"]:
 					return false
+			"feuding_land":                 # many small lords, and none of them large (TownWorld's `feuding`)
+				if _rule_of(snap, ours) != "feuding":
+					return false
+			"hungry_land":                  # the roads are walked by night (TownWorld.is_hungry), whoever rules
+				if not bool(snap.get("hungry", false)):
+					return false
 			_:
 				return false
 	return true
 
 
 ## What kind of rule the walked town stands under (TownWorld.facts `rule`), from the snapshot's realms.
+## "hungry" goes before all of them, as in the square (towns/sights.json): a town has one story of its own, not two.
 static func _rule_of(snap: Dictionary, ours: int) -> String:
+	if bool(snap.get("hungry", false)):
+		return "hungry"
 	var all := (snap.get("realms", []) as Array).filter(func(r: Variant) -> bool:
 		return r is Dictionary and bool((r as Dictionary).get("alive", true)) and int((r as Dictionary).get("settlements", 0)) > 0)
 	var held := 0
 	for r: Dictionary in all:
 		held += int(r["settlements"])
-	return String(TownWorld.facts(all.size(), StoryCast.realm_row(snap, ours), held, {}, all)["rule"])
+	return String(TownWorld.facts(all.size(), StoryCast.realm_row(snap, ours), held, snap.get("rules", {}), all)["rule"])
 
 
 # ------------------------------------------------------------------ the day
@@ -1672,7 +1681,10 @@ func fight_over(s: int, line_id: String, won: bool) -> Dictionary:
 		return {"ok": false, "why": "no_fight"}
 	run.erase("fight")
 	_hist(run, day, String(f["stage"]), "won" if won else "lost")
+	_note(s, run, day, word("fight.won" if won else "fight.lost"))
 	_go(s, run, String(f["win"] if won else f["lose"]), day)
+	if String(run["state"]) == "done":
+		run["untold"] = 1                        # no card was open as the last blow fell: how it ended is told to him once
 	var effs := drain_line(s, line_id) if String(run["state"]) == "done" else []
 	return {"ok": true, "won": won, "state": String(run["state"]), "ending": String(run.get("ending", "")), "effects": effs}
 
@@ -1715,7 +1727,7 @@ func board(s: int) -> Array:
 		var by := int(run.get("started", day)) + int((lead.get("settles", {}) as Dictionary).get("days", 0))
 		if not _untouched(run):
 			by = int(run.get("clock_due", -1)) if int(run.get("clock_due", -1)) >= 0 else day
-		out.append({"line": lid, "title": fmt(s, run, String(nt["title"])), "offer": fmt(s, run, String(nt["text"])), "objective": fmt(s, run, String(nt["objective"])),
+		out.append({"line": lid, "title": fmt(s, run, String(nt["title"])), "offer": fmt(s, run, String(nt["text"] if _untouched(run) else stage_of(run).get("journal", nt["text"]))), "objective": fmt(s, run, String(nt["objective"])),
 			"days": maxi(0, by - day), "taken": String(run["state"]) == "active"})
 	return out
 

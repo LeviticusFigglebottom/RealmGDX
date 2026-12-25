@@ -141,6 +141,12 @@
     },
     "timber": {
       "name": "the wood by the south trail"
+    },
+    "firelight": {
+      "name": "by the watch fire"
+    },
+    "stakes": {
+      "name": "by the stakes on the south trail"
     }
   },
   "site_names": {

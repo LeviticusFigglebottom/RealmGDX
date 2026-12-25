@@ -369,6 +369,18 @@
         11.8
       ],
       "_src": "cloud PR: before the new timber of a young town (towns/sights.json first_comers, at (9.2,11.8)); lines/beams.json only"
+    },
+    "firelight": {
+      "name": "by the watch fire",
+      "at": [-8.3, -4.4],
+      "face": [-5.2, -5.7],
+      "_src": "cloud PR: across the watch fire of a hungry land from the woman who minds it (towns/sights.json hungry_dark, fire at (-5.2,-5.7)); lines/count.json only"
+    },
+    "stakes": {
+      "name": "by the stakes on the south road",
+      "at": [7.0, 13.4],
+      "face": [9.2, 11.8],
+      "_src": "cloud PR: before the stakes of a land of many lords (towns/sights.json many_lords, at (9.2,11.8)); lines/drum.json only"
     }
   },
   "site_names": {

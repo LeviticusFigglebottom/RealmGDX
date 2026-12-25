@@ -57,6 +57,12 @@
     "hungry": true
    },
    "history": true,
+   "fall": {
+    "title": "One short at {town}",
+    "text": [
+     "They counted at {town} last night, and were one short. It was you."
+    ]
+   },
    "things": [
     {
      "id": "fire",
@@ -88,6 +94,39 @@
       0
      ],
      "prompt": "[@interact] Read the boards",
+     "story": {
+      "line": "count",
+      "said": {
+       "whole": [
+        "A board was planed this week for somebody else. It has gone on the fire instead."
+       ],
+       "split": [
+        "Somebody has sawn a new board in two, and hung the halves up for a shelf. There's half a log on it."
+       ],
+       "names": [
+        "Beside the boards hangs a list, quite new, of everybody who is here."
+       ],
+       "goat": [
+        "Right at the edge a child has put up a very small board. It has a picture of a goat."
+       ],
+       "ruled": [
+        "One board has been planed and never cut. It stands with its face to the others."
+       ],
+       "lit": [
+        "There's a gap where a board stood ready. They burned that too, and nobody misses it."
+       ],
+       "board": [
+        "There's a new one, and it's very white. The count goes: sixty, and then they look at it."
+       ],
+       "alone": [
+        "There's a new one, and it's very white. Under the name somebody has cut three hands."
+       ]
+      }
+     },
+     "fell": [
+      "At the end there's a new one, and it isn't finished. It has your name on it, as far as the third letter.",
+      "Whoever was cutting it has stopped in the middle of a stroke. The knife is still lying there."
+     ],
      "title": "The boards",
      "body": [
       "There is no body under any of these. A board goes up when they stop looking.",
@@ -119,6 +158,10 @@
       -115
      ],
      "prompt": "[@interact] Speak with the woman at the fire",
+     "fell": [
+      "\"We were one short last night,\" she says, and looks at you for some time. \"I said your name. One says it three times. After the second I had to stop and see to the fire.\"",
+      "\"It didn't need seeing to,\" she says. \"Lay your log. Lay it early.\""
+     ],
      "title": "The woman at the fire",
      "body": [
       "\"One log each. Whoever sleeps here tonight lays one, lord or beggar. That's the only tax we have that nobody grumbles at.\"",
@@ -222,7 +265,21 @@
      "first": [
       "You tie a knot before you go under the hills. You undo it when you are home.",
       "The grey ones at the end have been here longest. Nobody cuts them off."
-     ]
+     ],
+     "below": {
+      "job": "lamp",
+      "said": {
+       "open": "The blue one is nine days old. A woman comes at dusk and looks whether it is still tied.",
+       "found": "The blue one is {lost}'s. It is still tied.",
+       "cut": "The blue one has been cut off, in one pull. {who} did it herself, and borrowed the knife from the watch.",
+       "cut:next": "There is a gap where the blue one was. Nobody has moved up. The three cords the hill people kept here are gone as well.",
+       "fetched": "The blue one is {lost}'s. It stays tied until tomorrow, and there are three new ones beside it.",
+       "fetched:next": "The blue one is undone, and the three beside it. It took her a long time. Nobody clapped, and nobody went away.",
+       "worn": "The blue one has been pushed along to the end, to the grey ones.",
+       "worn:next": "The blue one hangs with the grey ones. There is a new one, tied by somebody who has only just learned the knot.",
+       "alone": "The blue one is undone. So is the one that {who} tied beside it at noon."
+      }
+     }
     },
     {
      "id": "ropes",
@@ -304,6 +361,12 @@
       "after": [
        "It has pulled tight and it takes you a while. When it comes loose the people nearest clap, twice, no more than that, and go on with what they were doing."
       ],
+      "after_below": {
+       "job": "lamp",
+       "said": {
+        "found": "It has pulled tight and it takes you a while. Nobody claps. They have seen the lamp. Somebody says {lost}'s name, and somebody else goes to fetch a chair for {who}, who hasn't been told yet that she'll need one."
+       }
+      },
       "journal": "I undid my knot on the rail at {town}. I came back."
      },
      {
@@ -722,6 +785,44 @@
       0
      ],
      "prompt": "[@interact] Look at the poles",
+     "story": {
+      "line": "drum",
+      "said": {
+       "held": [
+        "Under today's colours hangs a strip of theirs, from the bridge. She folds it in when it's windy."
+       ],
+       "broken": [
+        "Somebody has hung a shoe on the middle pole. It's still waiting for its foot."
+       ],
+       "stone": [
+        "Two empty flour sacks hang from the rope, side by side. They seem to have won."
+       ],
+       "gap": [
+        "There are eight notches in the middle pole, and a place planed smooth."
+       ],
+       "burnt": [
+        "There's soot on the colours. It came over from the mill, and it has fallen on both sorts."
+       ],
+       "days": [
+        "On the middle pole there's a table of days: ours, theirs, ours, theirs, and on the seventh a drawing of two feet."
+       ],
+       "nine": [
+        "Round the middle pole goes a list of names, and round again. The first is one you know."
+       ],
+       "sleeve": [
+        "A bit of gold braid is tied round the middle pole, at the height of a cuff. Nobody has seen who did it."
+       ],
+       "named": [
+        "A nail in the middle pole, at the height of a head, has nothing hanging on it. A coat used to hang there."
+       ],
+       "victory": [
+        "There's a wreath on the middle pole for ninety of the enemy. They sent it themselves."
+       ],
+       "alone": [
+        "Eight people have cut a mark in the middle pole. They left room for one."
+       ]
+      }
+     },
      "title": "Three poles, one town",
      "body": [
       "The colours on the middle pole are those of {realm}.",
