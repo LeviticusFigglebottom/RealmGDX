@@ -4586,45 +4586,6 @@
    "collections": []
   },
   {
-   "id": "themes.hamlets.matters",
-   "match": "themes/*/hamlets/matters.json",
-   "collections": [
-    {
-     "path": "matters",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "trade",
-      "title",
-      "notice",
-      "breath",
-      "arrive",
-      "people",
-      "sight",
-      "says",
-      "trace",
-      "ways",
-      "goal",
-      "ends"
-     ]
-    },
-    {
-     "path": "errands",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "pick",
-      "title",
-      "offer",
-      "label",
-      "say"
-     ]
-    }
-   ]
-  },
-  {
    "id": "themes.towns.matters",
    "match": "themes/*/towns/matters.json",
    "collections": [
