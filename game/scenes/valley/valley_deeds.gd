@@ -357,6 +357,8 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 		if dialogue != null and dialogue.grammar != null and not bool(dialogue.grammar.names_kind("rumour.body", "event.%s" % E.EVENT_KINDS[k])) \
 				and (PeopleTies.news_words(String(ev.get("text", ""))) == "" or E.EVENT_KINDS[k] == &"InjectorStarted"):
 			continue                                  # nobody has words for it
+		if E.EVENT_KINDS[k] == &"Feast" and TownWorld.is_hungry(TownWorld.JK.overrides_of(session)):
+			continue                                  # kept behind barred doors there (TownFeast): nobody danced
 		var here := int(ev.get("place", 0)) == sid or int(ev.get("home", 0)) == sid
 		var founded := ValleyHamlet.founded_row(ch, int(ev.get("place", 0))) if k >= ValleyHamlet.EK_FOUNDED_PLACE else {}   # lane DG: the player's place next door is the town's talk
 		if founded.is_empty() and not living:
