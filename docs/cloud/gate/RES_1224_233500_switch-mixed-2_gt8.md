@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-2_gt8 (part, 4 to come, 02:54 UTC, by GT8)
+# Result 1224_233500_switch-mixed-2_gt8 (part, 2 to come, 02:57 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -21,6 +21,9 @@
 | test_story_play_guilds | no verdict (killed) | 137 | 181 | 0 | 0 |
 | test_story_play_past | **FAIL** | 1 | 368 | 0 | 1 |
 | test_story_play_war | no verdict (killed) | 137 | 265 | 0 | 0 |
+| test_story_play_wild | no verdict (killed) | 137 | 1149 | 0 | 0 |
+| test_z_one_on_the_way | PASS | 0 | 131 | 0 | 1 |
+| test_z_one_teacher | PASS | 0 | 91 | 0 | 1 |
 
 **test_story_anchor_reach (REALM_REGION=0)** (rc=1, 286 s)
 ```
@@ -181,6 +184,29 @@ WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for d
   STEP 16 [d3 07:00 3325 MB] (-23,-16) sleep at the Flagon (E on the forecourt) (the goal line says when: 'The War: Gisla of Rosenias, the east highroad, in 3 days. The levy marches east along the ') => HUD said '[@interact] Rest at the tavern'; clock +1380 min; You take a room for the night and sle
 Lyra Fenwick is chosen, 4 to 3. The watch gets i | goal 'The War: Gisla of Rosenias, the east highroad, in 3 days. The levy marches east along the highr…' | prompt '[@interact] Rest at the tavern'
 ./g.sh: line 8:  9625 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
+```
+
+**test_story_play_wild** (rc=137, 1149 s)
+```
+(tail)
+  STEP 36 [d7 18:00 3265 MB] (24,14) wait for the hours (the goal line says when: 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the hills: dea') => wait key: wait_dusk; clock +660 min | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in t
+  STEP 37 [d7 18:00 3287 MB] (132,148) walk to the den in the hills, at dusk (The Wild) => the goal line names the den in the hills; the map pin 'the den in the hills, at dusk (The Wild)'; 1.8 m short; HUD prompt '' | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in 
+  STEP 38 [d8 07:00 3268 MB] (-23,-16) sleep at the Flagon (E on the forecourt) (waiting: 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the ') => HUD said '[@interact] Rest at the tavern'; clock +720 min; You take a room for the night and sleep. You wake warm, dry and 
+  STEP 39 [d8 07:00 3269 MB] (23,14) a shift at the forge => HUD said '[@interact] Work at the forge'; purse 66 -> 66; clock +0 min; A proclamation is nailed to the notice board: The council sits this evening
+You take a room for the  | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the hills: dead bir…' | prompt '[@interact] Work at the forge'
+  STEP 40 [d8 18:00 3269 MB] (24,14) wait for the hours (the goal line says when: 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the hills: dea') => wait key: wait_dusk; clock +660 min | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in t
+  STEP 41 [d8 18:00 3291 MB] (132,148) walk to the den in the hills (The Wild) => the goal line names the den in the hills; the map pin 'the den in the hills (The Wild)'; 1.7 m short; HUD prompt '' | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the hills: dead bi
+./g.sh: line 8: 11780 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
+```
+
+**test_z_one_on_the_way** (rc=0, 131 s)
+```
+ONE ON THE WAY: 9/9 passed
+```
+
+**test_z_one_teacher** (rc=0, 91 s)
+```
+ONE TEACHER: 3/3 passed
 ```
 
 **GT3 has this list and 36 suites still to go; GT8 takes the lower eighteen from the bottom up, 01:48 UTC, on claude/pc-country-on 4d04747b, REALM_REGION unset: test_z_one_on_the_way, test_q6_lent_arms, test_q6_morning_errand, test_z_one_teacher, test_z_view_kept, test_rumours_journey, test_wayside_journey, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_anchor_reach, test_story_play_past, test_story_play_war, test_story_bots, test_story_hours, test_story_engine, test_story_fight.** GT3 keeps the upper part.
