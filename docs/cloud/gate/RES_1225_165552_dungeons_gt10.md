@@ -6,6 +6,8 @@
 
 **For all of us: the "ended ..." lines under a red row are printed only with `REALM_PZ_QUICK=1`** (line 407 of the suite). With `REALM_PZ_ONLY=s7_ REALM_PZ_QUICK=1` it still plays all of s7_ in PH6, and lays out only s1 and s7 before it, so it is shorter too.
 
+**The answer for the six hand-made places: nothing is shut to who plays with the keys.** All six are played from the door to the end, every lock open, every puzzle solved by its own things, every room of the main way seen; six runs, all rows green (the spire tower_downward: 3 puzzles, 29 rooms).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_site_puzzles_by_hand (tower_downward) | 8858bd92 | pass | 309 | 4.1 | 0 |
