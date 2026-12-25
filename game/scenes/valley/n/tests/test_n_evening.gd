@@ -399,10 +399,11 @@ func _kept() -> void:
 	var row := [1, 1440 * 40 + 1200, "", -1, 0]          # the evening of day 40
 	m._slots = {0: {"7": {"Ruadhain Moss": {"met": [3, 1440 * 40 + 1200, "", -1, 0], "drank": row}}}}
 	var bad := PackedStringArray()
+	var facts := SettlementVoice.town_facts({"id": "s", "name": "Draunbrook", "pos": Vector2.ZERO, "buildings": []}, {"residents": []}, [], [], [], [])
 	for age: String in ["youth", "adult", "elder"]:
 		for d: int in [1, 2, 6]:
 			var rows := m.to_tell(0, 7, "Ruadhain Moss", 1440 * (40 + d) + 1000)
-			var said := SettlementVoice.recall({}, {"age_band": age, "id": "x", "name": "Ruadhain Moss"}, rows[0], 40 + d, {}, 3) if not rows.is_empty() else ""
+			var said := SettlementVoice.recall(facts, {"age_band": age, "id": "x", "name": "Ruadhain Moss", "household": "", "home": "", "work": ""}, rows[0], 40 + d, {}, 3) if not rows.is_empty() else ""
 			if rows.is_empty() or String(rows[0]["kind"]) != "drank" or said == "" or said.contains("{"):
 				bad.append("%s after %d days: '%s'" % [age, d, said])
 	if not m.to_tell(0, 7, "Somebody Else", 1440 * 41).is_empty():

@@ -488,6 +488,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 	elif not refuses and not banned(st) and opens_to_a_knock(lv, b):
 		var late := _beds(lv, b, st, crises)
 		if not late.is_empty():
+			body = (extra + "\n\n" if extra != "" else "") + TownModel.fill(TownCatalog.word("closed_knock"), v)
 			choices.append(late)
 	if not banned(st) and not refuses:
 		var ctx := act_ctx(lv, b, st)
@@ -552,10 +553,10 @@ static func keeper_by(lv: Node, b: Dictionary) -> String:
 
 
 ## The row for a night's sleep here, {} where no bed is let. Shut with the reason by day, and when none is left.
-## Whether the house `b` is barred now by the bell alone (a curfew), not by its own hours: whoever knocks for a bed is let in to it, for the
-## law wants him off the street (QA AUDIT_11 row 2: he got up from the table and was locked out of his bed).
+## Whether the house `b` is barred now only because of the bell or the times, and not by its own hours: whoever knocks for a bed is let in to
+## it (QA AUDIT_11 row 2: he got up from the table and was locked out of his bed). In a plague nobody is let in by night.
 func opens_to_a_knock(lv: Node, b: Dictionary) -> bool:
-	return planted != "no_knock" and not is_open_now(lv, b) and TownModel.is_open(b, hour_of(lv), crises_at(lv, String(b["sid"])))
+	return planted != "no_knock" and not is_open_now(lv, b) and TownModel.is_open(b, hour_of(lv), []) and not "plague" in crises_at(lv, String(b["sid"]))
 
 
 func _beds(lv: Node, b: Dictionary, st: Dictionary, crises: Array) -> Dictionary:

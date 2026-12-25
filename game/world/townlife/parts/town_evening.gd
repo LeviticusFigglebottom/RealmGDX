@@ -36,7 +36,7 @@ static func _rec(lv: Node) -> Dictionary:
 	if int(rec.get("night", -1)) != night:
 		var guide: Variant = rec.get("guide", {})
 		var was := {"night": int(rec.get("night", -1)), "sid": String(rec.get("sid", "")), "sat": bool(rec.get("sat", false)), "won": int(rec.get("won", 0)),
-			"drinks": bool(rec.get("drinks", false)), "song": bool(rec.get("song", false))}
+			"drinks": bool(rec.get("drinks", false)), "song": bool(rec.get("song", false)), "road": (rec.get("road", []) as Array).duplicate()}
 		rec.clear()
 		rec.merge({"night": night, "sid": "", "sat": false, "heard": [], "road": [], "rounds": 0, "won": 0, "game": {}, "song": false, "drinks": false, "tale": false,
 			"guide": guide if guide is Dictionary else {}, "last": was})
@@ -754,10 +754,16 @@ func roads(tl: TownLife, lv: Node, tw: SettlementCrowd.Town) -> Array:
 
 
 func _next_road(tl: TownLife, lv: Node, _biz: Dictionary, tw: SettlementCrowd.Town, rec: Dictionary) -> Dictionary:
+	var old := {}                                     # what was told last night comes last tonight
+	var last: Array = (rec.get("last", {}) as Dictionary).get("road", [])
 	for r: Dictionary in roads(tl, lv, tw):
-		if not r["id"] in (rec["road"] as Array):
+		if r["id"] in (rec["road"] as Array):
+			continue
+		if not r["id"] in last:
 			return r
-	return {}
+		if old.is_empty():
+			old = r
+	return old
 
 
 func _tell_road(tl: TownLife, lv: Node, biz: Dictionary, tw: SettlementCrowd.Town, who: Array, rec: Dictionary) -> Dictionary:
