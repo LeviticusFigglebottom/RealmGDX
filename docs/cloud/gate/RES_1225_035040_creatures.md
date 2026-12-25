@@ -1,6 +1,6 @@
-# Result 1225_035040_creatures (part, 4 to come, by GT6)
+# Result 1225_035040_creatures (part, 3 to come, by GT6)
 - branch: claude/prod-creatures-bodies @ 6bb04a5d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 4 red, 4 to come**; SCRIPT ERROR lines: 677; leak or orphan lines: 0
+- **3 pass, 4 red, 3 to come**; SCRIPT ERROR lines: 677; leak or orphan lines: 0
 
 Taken by GT6, 25 December 03:51 UTC.
 
@@ -17,6 +17,7 @@ The first `test_place_bodies_stand` row (rc -15) I stopped myself: it had nothin
 | test_beast_lairs | 6bb04a5d | **FAIL** rc=1 | 2 | 0.0 | 1 |
 | test_place_bodies_walk -- lane=cr [--fixed-fps 60] | 6bb04a5d | pass | 73 | 2.8 | 46 |
 | test_place_bodies_stand (seven_kinds) | 6bb04a5d | **FAIL** rc=-15 | 52 | 2.8 | 0 |
+| test_beast_places (t_renamed) | 6bb04a5d | pass | 90 | 2.9 | 0 |
 | test_place_bodies_walk -- lane=cr (t_renamed) [--fixed-fps 60] | 6bb04a5d | pass | 84 | 2.8 | 0 |
 
 **test_beast_places** @ 6bb04a5d (rc=1, 2 s)
