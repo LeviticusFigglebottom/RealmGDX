@@ -115,6 +115,8 @@ func _open_card(v: LivingValley, cid: String, want: String) -> bool:
 		return false
 	for _try in 4:
 		a = life._body_actor(v, v.local_slot, cid)
+		if _try > 0:                      # somebody else stands nearer on this side: he steps round them, as anybody would
+			await LJ.walk_to(self, v, a.global_position + Vector3(2.2, 0, 0).rotated(Vector3.UP, TAU * float(_try) / 3.0), 0.4)
 		await LJ.walk_to(self, v, a.global_position, 1.0)
 		if String(v.interact_target().get("id", "")) == "comp:card:" + cid:
 			break
@@ -122,6 +124,8 @@ func _open_card(v: LivingValley, cid: String, want: String) -> bool:
 		print("  (interact would use %s)" % str(v.interact_target().get("id", "nothing")))
 		return false
 	await LJ.press(self, v, &"interact")
+	if not (want in LJ.card_ids(v)):
+		print("  (%s: the card has %s; E would use %s now; he stands %.1f m off)" % [cid, str(LJ.card_ids(v)), str(v.interact_target().get("id", "nothing")), v.player_actor.global_position.distance_to(a.global_position)])
 	return want in LJ.card_ids(v)
 
 
