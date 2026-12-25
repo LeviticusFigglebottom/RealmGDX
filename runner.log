@@ -798,3 +798,16 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 19:04:34 zz_gt3_probe {'name': 'kept_list', 'verdict': 'red', 'rc': -15, 'sec': 100, 'peak': 4.1, 'se': 0, 'leak': False, 'beside': 0, 'end': '19:04'}
 19:07:17 zz_gt3_probe {'name': 'base_kept', 'verdict': 'PASS', 'rc': 0, 'sec': 131, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 0, 'end': '19:07'}
 19:07:17 zz_gt3_probe {'name': 'base_mwat', 'verdict': 'PASS', 'rc': 0, 'sec': 130, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '19:07'}
+19:09:34 zz_gt3_probe {'name': 'kd_kept', 'verdict': 'PASS', 'rc': 0, 'sec': 118, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 0, 'end': '19:09'}
+19:09:34 zz_gt3_probe {'name': 'kd_mwat', 'verdict': 'PASS', 'rc': 0, 'sec': 117, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '19:09'}
+19:14:11 1225_185823_creatures-hill-c_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr', 'verdict': 'PASS', 'rc': 0, 'sec': 63, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:14'}
+19:15:13 1225_185823_creatures-hill-c_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_901', 'verdict': 'PASS', 'rc': 0, 'sec': 61, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:15'}
+19:16:04 1225_190551_creatures-quarters3_gt3 {'name': 'test_quarter_beasts', 'verdict': 'red', 'rc': 1, 'sec': 228, 'peak': 3.2, 'se': 0, 'leak': False, 'beside': 1, 'end': '19:16'}
+19:16:12 1225_185823_creatures-hill-c_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_1301', 'verdict': 'PASS', 'rc': 0, 'sec': 58, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:16'}
+19:17:02 1225_185823_creatures-hill-c_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_1701', 'verdict': 'PASS', 'rc': 0, 'sec': 58, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:17'}
+19:17:10 1225_185823_creatures-hill-c_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_2101', 'verdict': 'PASS', 'rc': 0, 'sec': 57, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:17'}
+19:18:15 1225_185823_creatures-hill-c_gt3 {'name': 'test_beast_places', 'verdict': 'PASS', 'rc': 0, 'sec': 72, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:18'}
+19:18:18 1225_185823_creatures-hill-c_gt3 {'name': 'test_place_bodies_walk_lane_cr', 'verdict': 'PASS', 'rc': 0, 'sec': 68, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:18'}
+19:19:16 1225_185823_creatures-hill-c_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_lane_cr_layouts_1_from_2501', 'verdict': 'PASS', 'rc': 0, 'sec': 60, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:19'}
+19:19:51 1225_190551_creatures-quarters3_gt3 {'name': 'test_creatures', 'verdict': 'red', 'rc': 1, 'sec': 92, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:19'}
+19:21:29 1225_183309_look_gt3 {'name': 'test_country_kept.with_the_planners_belorgard_on_ground_3', 'verdict': 'PASS', 'rc': 0, 'sec': 670, 'peak': 4.7, 'se': 0, 'leak': True, 'beside': 0, 'end': '19:21'}

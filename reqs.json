@@ -667,5 +667,17 @@
  "1225_184316_creatures-lands_gt3": {
   "branch": "claude/prod-creatures-quarters",
   "commit": "eea259418"
+ },
+ "1225_190551_creatures-quarters3_gt3": {
+  "branch": "claude/prod-creatures-quarters",
+  "commit": "0fe3ae44d"
+ },
+ "1225_185823_creatures-hill-c_gt3": {
+  "branch": "claude/prod-creatures-yards",
+  "commit": "3cb9b2143"
+ },
+ "1225_190614_dungeons_gt3": {
+  "branch": "claude/prod-places",
+  "commit": "3cd68da85"
  }
 }
