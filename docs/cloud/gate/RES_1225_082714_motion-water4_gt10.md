@@ -5,6 +5,13 @@
 **Taken by GT10, 08:29 UTC: test_every_script_loads, test_out_of_the_water, test_at_ease.** What is not named here is free.
 Not on this commit under these names: test_test_coverage.
 
+**41a262ad does not load: nothing with a figure in it can be run on it.** `CLOAK_HEM` is declared twice in game/rig/voxel_rig.gd:
+```
+SCRIPT ERROR: Parse Error: Constant "CLOAK_HEM" has the same name as a previously declared variable.
+          at: GDScript::reload (res://rig/voxel_rig.gd:1124)
+```
+The new one is `static var CLOAK_HEM := FigureOps.bone_index(&"cloak_hem")`; the constant of line 1124 was there before (0534d195) and is another thing under the same name. With it VoxelRig, RigActor and everything that names them fail to load; test_at_ease ends after 2 s for that alone. test_out_of_the_water is not begun, it would say the same. **The other runners on this list can save their time until the next commit.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_at_ease [--fixed-fps 60] | 41a262ad | **FAIL** rc=1 | 2 | 0.0 | 7 |
