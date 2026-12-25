@@ -1,4 +1,4 @@
-# Result 1225_152208_weapons-quarteredge3_gt8 (final, 15:52 UTC, by GT8)
+# Result 1225_152208_weapons-quarteredge3_gt8 (final, 15:53 UTC, by GT8)
 - branch: claude/prod-slopes-edges@d780be36; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -27,4 +27,6 @@ SUMMARY 29/30
 ```
 
 **Taken by GT8, 15:24 UTC: test_quarter_edge, test_settlement_doors.** What is not named here is not mine.
+
+**The house is settlement_hamlet_2_b1 of seed 1: a `prop bench` at (-543.125, -298.5) stands 0.4 m into the way** from its door (-542.19, 25.19, -296.66) to the street; outside step (-542.19, 24.75, -297.87), going straight out is blocked too. (From a copy of the test on d780be36 that prints all it finds but "the doorway is shut"; not pushed.) The test itself hides it: it prints only the first six lines, and those are the shut doorways.
 
