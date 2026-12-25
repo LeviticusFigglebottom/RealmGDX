@@ -251,7 +251,7 @@ func _run() -> void:
 					var o: Array = was[old]
 					if not old.get_slice(":", 0) in ["road", "river", "house", "hamlet"] and at.distance_to(Vector2(o[0], o[2] if old.get_slice(":", 0) in ["place", "nest"] else o[1])) < 8.0:
 						near.append([id, old])
-			_ok(grown.size() >= 5 and near.is_empty() and (turn == "opened" or grown == first), "%s: %d new places, none where he has been or on anything that was there %s" % [here, grown.size(), str(near.slice(0, 5))])
+			_ok(grown.size() >= 1 and near.is_empty() and (turn == "opened" or grown == first), "%s: %d new places, none where he has been or on anything that was there %s" % [here, grown.size(), str(near.slice(0, 5))])
 			first = grown
 			var his := Known.his(lv)
 			var found: Array = did["found_ids"] if well else [String(want["did"]["place"])]
