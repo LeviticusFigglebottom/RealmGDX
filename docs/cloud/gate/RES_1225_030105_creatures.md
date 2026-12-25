@@ -1,6 +1,6 @@
 # Result 1225_030105_creatures (part, 3 to come, by GT6)
 - branch: claude/prod-creatures-bodies @ 3f5a0048; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 Taken by GT6 whole, 25 December 03:08 UTC.
 
@@ -12,6 +12,7 @@ Taken by GT6 whole, 25 December 03:08 UTC.
 |---|---|---|---|---|---|
 | test_beast_places | 3f5a0048 | **FAIL** rc=1 | 74 | 2.9 | 0 |
 | test_beast_lairs | 3f5a0048 | **FAIL** rc=1 | 44 | 3.1 | 0 |
+| test_place_bodies_walk -- lane=cr [--fixed-fps 60] | 3f5a0048 | pass | 66 | 2.8 | 0 |
 
 **test_beast_places** @ 3f5a0048 (rc=1, 74 s)
 ```
