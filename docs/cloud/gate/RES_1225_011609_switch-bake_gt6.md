@@ -13,6 +13,19 @@ shipped_cache_check: STALE -- rebake with tools/ci/shipped_cache_check.sh --writ
 exit 1
 ```
 
+**Row B is in (01:24 UTC): shipped and fresh are the same.** Word for word:
+```
+B1, as it is:
+     Belorgard flora digest e49e11a9e773e9be/11126 (10197 ms)
+FAIL A Belorgard's flora scatter and shared variants unchanged (e49e11a9e773e9be/11126, expected ba7fc91e1d7def84/11126)
+     Belorgard live digest 958a15b216946b3b/6196
+B2, REALM_NO_SHIPPED_CACHE=1 REALM_NO_FIELD_CACHE=1:
+     Belorgard flora digest e49e11a9e773e9be/11126 (49831 ms)
+FAIL A Belorgard's flora scatter and shared variants unchanged (e49e11a9e773e9be/11126, expected ba7fc91e1d7def84/11126)
+     Belorgard live digest 958a15b216946b3b/6196
+```
+So the shipped ground gives the same plants as a fresh one, both digests. The FAIL is the same in both runs: it is the number written into the test (`BEL_DIGEST` ba7fc91e..., `LIVE_DIGEST` 707b5885.../6198 at test_biome_flora.gd:26 and 34) that no longer fits this tree, not the cache.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | shipped_cache_check (rows_A_and_B) | f3bd0f7e | **FAIL** rc=1 | 299 | 4.0 | 0 |
