@@ -1,6 +1,6 @@
-# Result 1225_165552_dungeons_gt6 (part, 2 to come, by GT6)
+# Result 1225_165552_dungeons_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-z-batch9 @ 8858bd92; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 5 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 5 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT6, 16:57 UTC, on 8858bd92: test_site_puzzles_by_hand with REALM_PZ_ONLY=s1_, s2_, s3_, s4_.** What is not named here is free: s5_ to s12_ and the six hand-made places. (Half an hour each by GT8's times.)
 
@@ -30,6 +30,7 @@ plan links ["K00:-1->0 surface", "K01:0->1 spiral", "K02:1->2 spiral", "K03:2->3
 | test_site_puzzles_by_hand (s3_) | 8858bd92 | **FAIL** rc=1 | 1616 | 4.4 | 0 |
 | test_site_puzzles_by_hand (s1_site_12_why) | 8858bd92 | **FAIL** rc=1 | 311 | 4.1 | 0 |
 | test_site_puzzles_by_hand (s1_site_12_bot_mended) | 8858bd92 | **FAIL** rc=-15 | 393 | 4.2 | 0 |
+| test_site_puzzles_by_hand (s1_site_12_led_to_the_lock) | 8858bd92 | pass | 333 | 4.1 | 0 |
 
 **test_site_puzzles_by_hand (s1_)** @ 8858bd92 (rc=1, 1628 s)
 ```
@@ -213,4 +214,15 @@ test_site_puzzles_by_hand (s1_site_12_bot_mended) @ 8858bd92, lines asked for:
   [PASS] PH3 the save keeps one line a puzzle -- {"plans":{"a":{"rev":3}},"schema_version":1,"sites":{"a":{"boss_slain":0,"cleared":0,"locks_opened":[],"oneways_opened":[],"packs_slain":[],"puzzle_marks":["pz0=2;0;3","pz1=1,1;1;0"],"rewards_looted":[],"secrets_opened":[],"shortcut_opened":0,"traps_sprung":[]}}}
    task point key:lock0 path=17
    task point key:lock0 path=87
+```
+
+test_site_puzzles_by_hand (s1_site_12_led_to_the_lock) @ 8858bd92, lines asked for:
+```
+  [PASS] PH0 13 places, 37 puzzles, 11 families -- { "mirror_beam": 6, "star_dials": 6, "bell_chime": 7, "water_channels": 5, "history_seal": 2, "counterweight_scales": 1, "ancestor_bones": 1, "statue_push": 4, "brazier_ring": 1, "sluice_pools": 2, "many_way_lock": 2 }
+  [PASS] PH3 the save keeps one line a puzzle -- {"plans":{"a":{"rev":3}},"schema_version":1,"sites":{"a":{"boss_slain":0,"cleared":0,"locks_opened":[],"oneways_opened":[],"packs_slain":[],"puzzle_marks":["pz0=2;0;3","pz1=1,1;1;0"],"rewards_looted":[],"secrets_opened":[],"shortcut_opened":0,"traps_sprung":[]}}}
+   task point key:lock0 path=17
+   task point key:lock0 path=87
+   task point lock:lock0 path=79
+  [PASS] PH6 s1_site_12 spire: 3 puzzles, 15 rooms, 7 min -- []  (65544 ms)
+SUMMARY: 21/21 PASS, 0 FAIL
 ```
