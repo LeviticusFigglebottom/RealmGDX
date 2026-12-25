@@ -84,3 +84,4 @@ TEST map_country PASS (42 checks, 0 failed)
 
 ## Notes
 - the --planted run is the planted fault: see its rows; red is what it should give.
+- test_map_country: all 42 rows green, 'TEST map_country PASS (42 checks, 0 failed)' at 19:20, 0 script errors, and then the game does not close; I ended it by hand after 24 silent minutes, so the red in the table is only my kill. Main thread in a condition wait with no time limit, all four pool workers asleep: the same as GT9 twice on d4e02e4d and GT4's cause in RES_1225_063239_country-map9_gt4 (work still queued in WorkerThreadPool at the quit). The --planted run is red exactly in PN1, as its header demands. So: 6 of 6 as they should be, apart from that hang.
