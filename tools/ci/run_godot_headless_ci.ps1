@@ -764,6 +764,8 @@ $godotSuites = @(
     @{ Name = "test_toll_takers_strike"; Script = "res://tests/wild/test_toll_takers_strike.gd" },
     # Cloud U part 1: road life, pure (the mean by class and hour, war, fair, night camps, rain, flight, caps; planted faults).
     @{ Name = "test_road_life_model"; Script = "res://tests/roadlife/test_road_life_model.gd" },
+    @{ Name = "test_companion_pose"; Script = "res://scenes/valley/tests/test_companion_pose.gd" },
+    @{ Name = "test_town_nav"; Script = "res://ai/tests/test_town_nav.gd" },
     # Cloud U part 1: traffic from New Journey by player commands (meet kinds, prompt, card, news, trade, help, save, flight).
     @{ Name = "test_road_life_journey"; Script = "res://tests/roadlife/test_road_life_journey.gd" },
     # Cloud U war (AUDIT_2 #1): a declared war from New Journey: price, march, battle, terms; win, stay, lose; F5/F9 (about 8 min).
@@ -845,6 +847,7 @@ $godotSuites = @(
     @{ Name = "test_town_sizes"; Script = "res://world/townlife/tests/test_town_sizes.gd" },
     # Cloud CT: a region town's crises read live from a real Chronicle (a siege begins and ends, a fire is lit) with no replan.
     @{ Name = "test_town_crises"; Script = "res://world/townlife/tests/test_town_crises.gd" },
+    @{ Name = "test_town_plans"; Script = "res://world/townlife/tests/test_town_plans.gd" },
     @{ Name = "test_town_bank"; Script = "res://world/townlife/tests/test_town_bank.gd" },
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
     @{ Name = "test_town_own_card"; Script = "res://world/townlife/tests/test_town_own_card.gd" },
@@ -937,6 +940,7 @@ $godotSuites = @(
     @{ Name = "test_wild_scenic_stand"; Script = "res://tests/wild/test_wild_scenic_stand.gd" },
     # Cloud Y, days two to four: the threads that call him onward, their data and rules (headless, seconds).
     @{ Name = "test_onward_data"; Script = "res://tests/wild/test_onward_data.gd" },
+    @{ Name = "test_onward_start"; Script = "res://tests/wild/test_onward_start.gd" },
     # The same as a player meets them: New Journey by clicks, keys and card buttons, a load in the middle (minutes).
     @{ Name = "test_onward_journey"; Script = "res://tests/wild/test_onward_journey.gd" },
     # Cloud Y part 2: villains cast from the live Chronicle, their rise, fall, grudges and save (unit, about 10 s).
