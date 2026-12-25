@@ -67,12 +67,16 @@ static func _been(lv: LivingValley, at: Vector2, m: float) -> bool:
 	return false
 
 
+var _lies := ""
+
+
 ## The bodies the places have got since: none where he has been, and none on a road, in water, on a site or on a stone by the road.
 func _bodies(lv: LivingValley, name: String, taken: String) -> void:
 	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces
 	var stood := 0
 	var bare := 0
 	var wrong: Array = []
+	var lies := {}
 	for r: Dictionary in vp.country_list + ValleyPlaces.nest_bodies(vp.wn, vp.country_nests):
 		var id := String(r["id"])
 		if not PoiBody.has_body(String(r["poi"])):
@@ -82,12 +86,16 @@ func _bodies(lv: LivingValley, name: String, taken: String) -> void:
 			continue
 		stood += 1
 		var lie: Dictionary = vp.bodies.rows[id]["lie"]
+		lies[id] = [Known._v2(lie["mid"]), snappedf(lie["yaw"], 0.001), snappedf(lie["y"], 0.01)]
 		if not bool(lie["clear"]) or id == taken:
 			wrong.append(id)
 		var box := PoiBody.corners(lie["mid"], PoiBody.half_of(String(r["poi"])), float(lie["yaw"]))
 		for it: Dictionary in lv.world.region.roadside.items:
 			if Geometry2D.is_point_in_polygon(it["pos"], box):
 				wrong.append([id, it["kind"], it["pos"]])
+	var said := JSON.stringify(lies, "", true)
+	_ok(_lies == "" or _lies == said, "%s: they lie as they lay when it was first opened" % name)
+	_lies = said
 	_ok(stood > 0 and bare > 0 and wrong.is_empty() and not vp.bodies.rows.has(taken), "%s: %d old places and dens have got a body, %d stay as they were; wrong: %s" % [name, stood, bare, str(wrong)])
 
 
@@ -134,6 +142,7 @@ func _run() -> void:
 		f.close()
 		var name := "seed %d" % seed_v
 		var first: Array = []
+		_lies = ""
 		for turn: String in ["opened", "saved by today's game and opened again"]:
 			ValleyPlaces.blind = args.has("plant=blind")
 			var lv: LivingValley = await Lib.open(self, tmp, {"seed": seed_v, "save_path": p})

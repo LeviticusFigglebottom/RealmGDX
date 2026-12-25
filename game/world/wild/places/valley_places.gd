@@ -253,6 +253,7 @@ static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, worl
 		else:
 			leave_bare(t, list, s)
 			leave_bare(t, dens, s)
+		lay_bodies(t, list)
 		if lay != null:
 			said = lay.say(lay_key, "places", list)
 	_country_kept = {"design": id, "seed": world_seed, "list": list, "said": said, "dens": nest_bodies(null, dens), "nests": dens.map(func(d: Dictionary) -> Vector3: return d["pos"]),
@@ -269,6 +270,7 @@ func _country_dens(t: WildCountry.RegionTerrain, world_seed: int, s: ValleySessi
 	var rows := wcn.plan(world_seed, t, country_list)
 	if s != null and RegionSwitch.first(s.country_rev):
 		leave_bare(WildCountry.RegionTerrain.new(t.d, t.hamlet_places), rows, s)
+	lay_bodies(WildCountry.RegionTerrain.new(t.d, t.hamlet_places), rows)
 	if lay != null:
 		lay.say(lay_key, "nests", WildCountryNests.to_keep(rows))
 	return rows
@@ -349,6 +351,17 @@ static func leave_bare(t: WildCountry.RegionTerrain, rows: Array, s: ValleySessi
 			known = known or mk.world_pins(slot2, 0).any(func(m: Dictionary) -> bool: return Vector2(float(m["x"]), float(m["z"])).distance_to(at) < far)
 		if known or not bool(PoiBody.site(t, poi, {"poi": poi, "pos": r["pos"]})["clear"]):
 			r["bare"] = true
+
+
+## How each body lies on its spot, into its row (`lay`): a later rule for fronts, or a body of another size, turns no house round that
+## he knows (PoiBody.site).
+static func lay_bodies(t: WildCountry.RegionTerrain, rows: Array) -> void:
+	for r: Dictionary in rows:
+		var poi := String((r["rec"] as Dictionary).get("poi", "") if r.has("rec") else r["poi"])
+		if not PoiBody.has_body(poi) or bool(r.get("bare", false)) or not PoiBody.planned(r).is_empty():
+			continue
+		var lie := PoiBody.site(t, poi, {"poi": poi, "pos": r["pos"]})
+		r["lay"] = {"at": r["pos"], "mid": lie["mid"], "yaw": lie["yaw"], "fall": lie["fall"], "clear": lie["clear"]}
 
 
 ## A place whose body finds no clear ground where it was laid (a battlefield is forty metres wide, a road post three) goes further into
@@ -531,7 +544,7 @@ static func nest_bodies(p_wn: WildNests, list: Array) -> Array:
 	for n: Dictionary in list:
 		var poi := String((n["rec"] as Dictionary if n.has("rec") else p_wn.rec(String(n["id"]))).get("poi", ""))
 		if poi != "" and PoiBody.has_body(poi) and not bool(n.get("bare", false)):
-			out.append({"id": String(n["id"]), "poi": poi, "pos": n["pos"], "nest": true})
+			out.append({"id": String(n["id"]), "poi": poi, "pos": n["pos"], "nest": true, "lay": n.get("lay")})
 	return out
 
 
