@@ -47,6 +47,8 @@
   "free_called": "{village}, {dir} by the road: {breath}.",
   "objective_hands": "{place}: {why} ({done} of {all}).",
   "pin_hands": "{title}: {why}",
+  "card_talk": "Speak with {who} about {about}",
+  "card_talk_hint": "Not about the shop.",
   "keep_prompt": "[@interact] Look at {thing}",
   "free_road": "{village} is the nearest place from here, {dir} by the road.",
   "errand_objective": "{who}, in {village}: {why}.",
@@ -1265,7 +1267,7 @@
       "steps": [
        "The first comes out screaming. So does the second.",
        "Twenty. Your palms have noticed.",
-       "{mate} comes up at noon, sees the tongs, and understands.",
+       "{mate} comes up with the bread, sees the tongs, and understands.",
        "{mate} sits on a stump and holds the pail, with the good hand.",
        "That's the last. {sawyer} counts them, and then counts them again."
       ]
