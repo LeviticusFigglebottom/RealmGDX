@@ -43,13 +43,19 @@ func _run() -> void:
 		await p.frames(90)
 		var who := String(ValleyVillages.elder(v).get("name", ""))
 		var told := false
-		for f in 1800:                                    # one thing at a time (ValleyFirstHour): it may wait its turn
+		# one thing at a time (ValleyFirstHour): an arrival has one notice, the next comes when its ten minutes are over.
+		# The wait is by the game's clock, a quarter of an hour of it; frames say nothing of it without a screen.
+		var fh := v.get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour
+		var from_min := fh.now_min()
+		for f in 20000:
+			if fh.now_min() - from_min > 15:
+				break
 			for i in range(toasts0, p.toasts.size()):
 				told = told or (who != "" and String((p.toasts[i] as Dictionary).get("text", "")).contains(who))
 			if told:
 				break
 			await p.frames(1)
-		_gate("CE1 " + str(t["settlement_id"]), at_home and outside and told, "coming in he is told who to ask for; not at home, not on the road", "'%s', outside %s, home %s, %d toasts" % [who, outside, at_home, p.toasts.size() - toasts0])
+		_gate("CE1 " + str(t["settlement_id"]), at_home and outside and told, "coming in he is told who to ask for; not at home, not on the road", "'%s', outside %s, home %s, %d toasts, %d minutes" % [who, outside, at_home, p.toasts.size() - toasts0, fh.now_min() - from_min])
 		var post := vv.post_pos(v)
 		var left: float = await p.walk_keys(post, 1.6, 25.0, true)
 		p.look_at(post)

@@ -529,9 +529,15 @@ func _sync_arrival(lv: Node) -> void:
 	if not c.is_empty():                                # the country has its own words for coming in (FC); these say who to ask for, once
 		if _told_for != sid and elder_there(lv) and not (lv.has_method(&"_is_any_modal_open") and bool(lv.call(&"_is_any_modal_open"))) \
 				and (lv.get(&"player_actor") as Node3D).global_position.distance_to(Vector3(c["pos"].x, (lv.get(&"player_actor") as Node3D).global_position.y, c["pos"].y)) < 60.0:
-			_told_for = sid
-			if not bool(VillagesLog.of(_session(lv)).town(_slot(lv), sid_in(lv))["met"]):
-				ValleyFirstHour.tell(lv, fill(String(entry(lv)["find"]), vars_of(lv)), "news", 6.0)
+			if bool(VillagesLog.of(_session(lv)).town(_slot(lv), sid_in(lv))["met"]):
+				_told_for = sid
+				return
+			# it is not queued: a line that waits its turn would name the elder to one who has already spoken to them
+			var words := fill(String(entry(lv)["find"]), vars_of(lv))
+			var fh := lv.get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour
+			if fh == null or fh.may_show(words, "news"):
+				_told_for = sid
+				ValleyFirstHour.tell(lv, words, "news", 6.0)
 		return
 	if not AwayTown.is_away(lv):
 		_told_for = sid
