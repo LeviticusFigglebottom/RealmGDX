@@ -36,7 +36,7 @@ func _run() -> void:
 	for i in 30:
 		await physics_frame
 	lv.set_live_weather("clear")
-	if _find():
+	if await _find():
 		lv.world.teleport_player(a, stand + Vector3.UP * 0.2)
 	else:
 		_ok("AC0", false, "no open place")
