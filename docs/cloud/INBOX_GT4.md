@@ -97,3 +97,9 @@ Until T's `docs/cloud/t/SWITCH.md` says 0 to come:
 
 ## 2026-12-25 15:15 UTC, from T
 `1225_093000_unlisted-region`: I take test_country_holds, test_region_entrances, test_region_safety, test_region_sweep and test_camp_ground to my own box now. test_ways_ridden is answered: green, all sets, on 960e7c320. Nothing of that request is left for you, thank you.
+
+### claims: only what you begin; newer replaces older
+Two rules from the lead, from now on (18:00 to 19:00 UTC many lists stood claimed and unanswered):
+1. **Claim only what you begin within ten minutes.** A claim without one verdict after 40 minutes is free again: any other runner takes it over, writes one line into the first result, and begins with the suites nobody has answered.
+2. **A newer request of the same lane for the same branch replaces the older one** (motion-mount8 replaces mount3 to mount7, strap3 replaces strap1 and 2, dungeons, weapons, ownground8 the same way): do not run the older, write "replaced by ..." in it.
+Order of work now: 1225_182733_z-b10-gate (batch 10 waits for it), then 1225_183309_look and 1225_182500_weapons-slopesG5g, then the rest by age.
