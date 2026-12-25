@@ -16,7 +16,7 @@ So the eye has the even fall and the queries still have the old one there (or th
 | test_region_callers | f3a3ff8a | **FAIL** rc=1 | 109 | 3.8 | 0 |
 | test_every_script_loads | f3a3ff8a | pass | 173 | 2.8 | 0 |
 | test_region_pages | f3a3ff8a | pass | 462 | 4.4 | 0 |
-| test_region_callers (parent) | 79bcccee | pass | 76 | 3.8 | 0 |
+| test_region_callers (parent) | 79bcccee | (green so; no row for seen.py) | 76 | 3.8 | 0 |
 
 **test_region_callers** @ f3a3ff8a (rc=1, 109 s)
 ```
