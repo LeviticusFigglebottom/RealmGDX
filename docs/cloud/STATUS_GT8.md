@@ -3,6 +3,8 @@
 ## HANDOFF 25 Dec
 (GT8, written 20:42 UTC, brought up to date 22:05 UTC, for a session on another account. The box goes with the session; what counts stands in `docs/cloud/gate/RES_*_gt8.md` and on the two branches below. This part replaces the handoff of 23 Dec further down.)
 
+**22:26 UTC: everything asked of GT8 is answered or marked FREE; nothing runs; GT8 has stopped.**
+
 **(a) Branches.** GT8 has no game code and nothing for Z to take.
 - `claude/cloud-gt8-tools` 27c29d58a0be95d0d9ce901c70960cc253c1143d: the runner's scripts; the newest are in `docs/cloud/gt8/dec25/`, with a README on how to use them. READY.
 - `claude/cloud-gt8-mouth-pieces` 34177d4cf69d72114b4e713a324217c91fb378c6: the dungeons lane's 81b27633 and one file on top, `data/themes/fantasy/dungeons/mouth_pieces.json`, as bake_mouths.gd wrote it (1225_201536). It is the lane's to take; WIP with their mouths.
