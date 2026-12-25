@@ -1,9 +1,11 @@
-# Result 1225_110636_dungeons_gt8 (part, 5 to come, 11:30 UTC, by GT8)
+# Result 1225_110636_dungeons_gt8 (part, 3 to come, 11:33 UTC, by GT8)
 - branch: claude/prod-mouths-ten@a2b317d6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_db_mouths | PASS | 0 | 207 | 0 | 0 |
+| test_every_script_loads | **FAIL** | 1 | 127 | 2 | 0 |
+| test_mouth_pads | **FAIL** | 1 | 1 | 2 | 0 |
 
 **test_db_mouths** (rc=0, 207 s)
 ```
@@ -23,6 +25,25 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] F6 planted: a crate in the way in, and a thing nobody has drawn, are caught
   [PASS] MO6 they change with the place, and are taken down when he is far -- [0, 2, 4, 4], wanted [0, 2, 4, 4], left 0
 SUMMARY: 13/13 PASS, 0 FAIL
+```
+
+**test_every_script_loads** (rc=1, 127 s)
+```
+SCRIPT ERROR: Parse Error: Identifier "RegionPlanInputs" not declared in the current scope.
+SCRIPT ERROR: Parse Error: Identifier "RegionPlanner" not declared in the current scope.
+FAIL ES0 3346 scripts load  [res://world/region/tests/test_mouth_pads.gd]
+```
+
+**test_mouth_pads** (rc=1, 1 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Identifier "RegionPlanInputs" not declared in the current scope.
+          at: GDScript::reload (res://world/region/tests/test_mouth_pads.gd:37)
+SCRIPT ERROR: Parse Error: Identifier "RegionPlanner" not declared in the current scope.
+          at: GDScript::reload (res://world/region/tests/test_mouth_pads.gd:37)
+ERROR: Failed to load script "res://world/region/tests/test_mouth_pads.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
 ```
 
 **Taken by GT8, 11:24 UTC: test_db_mouths, test_every_script_loads, test_mouth_pads, test_mouths_walked.** What is not named here is not mine.
