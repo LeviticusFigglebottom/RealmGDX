@@ -1,4 +1,4 @@
-# Result 1225_205117_final-f-gt8_gt8 (final, 21:46 UTC, by GT8)
+# Result 1225_205117_final-f-gt8_gt8 (final, 22:01 UTC, by GT8)
 - branch: claude/cloud-z-final@4efd5919; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -61,6 +61,8 @@ WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for d
 **test_throwing** (rc=0, 156 s)
 ```
 ```
+
+**Part f is answered whole, 22:02 UTC: all ten green but one row that comes and goes.** test_any_sword, test_take_seat, test_m2_ux_and_knobs, test_collision_stream_alone, test_throwing, test_crowd_leaves and test_frame_asks green on 4efd5919; test_shot_as_drawn green and test_valley_mounts 111/112 (PERF only) on d2183722 (1225_210112). test_bout_and_guard was red once in `[BT2] and is on his guard for it` (40/41, with others beside); all five of GT5's runs with nothing beside are 41/41 (RES_1225_205117_final-f-bout_gt5), and so is my one run on the plain 2671836802. So the join did not do it: the row hangs on the load of the box.
 
 **Taken by GT8, 20:55 UTC: test_shot_as_drawn, test_any_sword, test_bout_and_guard, test_take_seat, test_m2_ux_and_knobs, test_collision_stream_alone, test_throwing, test_crowd_leaves, test_frame_asks, test_valley_mounts.** What is not named here is not mine.
 
