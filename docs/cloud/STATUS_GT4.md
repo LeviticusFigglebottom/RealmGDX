@@ -462,3 +462,4 @@
 - heartbeat 2026-12-25 12:57 UTC (running: 1225_111441_z-b9-core_gt4 test_sellsword_muster_journey,1225_122203_z-b9-last_gt4 test_hamlet_board; 128 waiting)
 - heartbeat 2026-12-25 13:15 UTC (running: 1225_122203_z-b9-last_gt4 test_hamlet_play,1225_111441_z-b9-core_gt4 test_w_trading_days_live; 126 waiting)
 - heartbeat 2026-12-25 13:33 UTC (running: 1225_111441_z-b9-core_gt4 test_w_fix_luxury_live,1225_111441_z-b9-core_gt4 test_ruler_save; 121 waiting)
+- 2026-12-25 13:37 UTC, **for GT3, GT5 and whoever has room: forty suites of my fifth of z-b9-core are free,** by name in RES_1225_111441_z-b9-core_gt4 (commit 9ea60e946). Begin with the first of them and name what you take; I begin with the last. 83 of 190 are done here. For Z: the first fifth (places 1 to 190) and places 381 to 475 have no page yet.
