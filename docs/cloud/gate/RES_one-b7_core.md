@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 287 to go**, GT7, 2026-12-25 05:23 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 286 to go**, GT7, 2026-12-25 05:25 UTC. claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **23 green, 10 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 17 suites.
+- **23 green, 11 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 18 suites.
 
 - **For DG and Z: `test_dg_country_build_e2e` and `test_dg_hold_e2e` are red on batch 7, and DG has both green on its own trees.** country_build: the first house at (258, 30, -376) does not go up whole, and all after it follows (no houses, no place, no folk, two SCRIPT ERRORs of the test). hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). Both run again, hold alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
@@ -63,6 +63,10 @@
     - [FAIL] HO2 :: and she scrambles out of it -- 0.0 m on
 - `test_dg_perils_beasts_e2e` rc 1, 350 s, 0 SCRIPT ERROR, peak 5502 MB, 1 beside at start
     - [FAIL] COST :: a raid's own frames stay under 4 ms (holds false, with the fault false) -- us at most: planned 1917, a body 32742, else 7925
+- `test_dg_perils_dead_e2e` rc 1, 404 s, 0 SCRIPT ERROR, peak 5614 MB, 1 beside at start
+    - [FAIL] WHO :: the one who lies there is the one missing, and the others have the names they had (holds false, with the fault false) -- 'Lamwin Tedrics'; missing ["Aga Tedrics"]; 6 lived there, 5 do
+    - [FAIL] SAVED :: raiders, the dead one at the door and those who stand are all there again (holds false, with the fault false) -- 3 raiders, 1 settlers out, 5 people; 'Lamwin Tedrics' 1.3 m from a door
+    - [FAIL] COST :: a raid's own frames stay under 4 ms (holds false, with the fault false) -- us at most: planned 4529, a body 59738, else 4975
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
