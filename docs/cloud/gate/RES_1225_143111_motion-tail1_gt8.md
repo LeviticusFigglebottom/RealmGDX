@@ -1,9 +1,10 @@
-# Result 1225_143111_motion-tail1_gt8 (part, 1 to come, 14:43 UTC, by GT8)
+# Result 1225_143111_motion-tail1_gt8 (final, 14:46 UTC, by GT8)
 - branch: claude/prod-motion-tail@baa8b2b3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_creatures | **FAIL** | 1 | 109 | 0 | 1 |
+| test_every_script_loads | PASS | 0 | 124 | 0 | 0 |
 
 **test_creatures** (rc=1, 109 s)
 ```
@@ -18,6 +19,10 @@ SUMMARY 910/911
   [PASS] PACK :: a pack's horned horse in a pack's cover builds from its own folder - 1652 triangles
   [PASS] ORPHANS :: no orphan nodes - orphans=0
 SUMMARY 910/911
+```
+
+**test_every_script_loads** (rc=0, 124 s)
+```
 ```
 
 **Taken by GT8, 14:32 UTC: test_creatures, test_horse_ride, test_ride_pose, test_every_script_loads.** What is not named here is not mine.
