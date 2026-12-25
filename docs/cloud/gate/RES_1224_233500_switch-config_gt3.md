@@ -1,5 +1,7 @@
-# Result 1224_233500_switch-config_gt3 (part, 6 to come, 00:15 UTC, by GT3)
+# Result 1224_233500_switch-config_gt3 (part, 20 to come, 00:30 UTC, by GT3)
 - branch: claude/pc-country-on @ 4d04747b0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+The whole list is GT3's (22 suites), claimed 00:29 UTC; on 4d04747b0 (claude/pc-country-on).
 
 2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
