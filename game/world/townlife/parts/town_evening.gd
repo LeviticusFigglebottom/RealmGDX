@@ -720,8 +720,9 @@ func _song(tl: TownLife, lv: Node, biz: Dictionary, tw: SettlementCrowd.Town, si
 			plain.append(s)
 		elif pick.is_empty() and (s["if"] as Array).any(func(k: Variant) -> bool: return String(k) in why) and (not String(s["title"]).contains("{enemy}") or String(names.get("enemy", "")) != ""):
 			pick = s
-	if pick.is_empty():
-		pick = plain[posmod(night, plain.size())]
+	if pick.is_empty() or posmod(night, 2) == 1:            # their own trouble every second night, no oftener
+		@warning_ignore("integer_division")
+		pick = plain[posmod(night / 2, plain.size())]
 	TownLifeLog.of(lv.get(&"session")).add_fame(TownLife._slot(lv), String(biz["sid"]), 1)
 	var said := TavernEvening.list("song_said")
 	return "%s\n\n%s\n%s" % [VoiceWords.fill(String(said[posmod(night, said.size())]), {"who": singer["name"]}), VoiceWords.fill(String(pick["title"]), names),
