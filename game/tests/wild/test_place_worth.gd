@@ -13,6 +13,8 @@ extends "res://tests/wild/test_place_bodies_stand.gd"
 ##   WO8  in another town the valley's town and its places stay where they are (the session's active town is by then another: the fault of
 ##        25 December, when the town he visited was taken for the one at the middle of the land)
 ## Each kind ends in a line "ROW|kind|draws|hands|carries|week|heard": the table is made of these.
+## Env: Y_DENS=1 asks the dens instead (wolf_den, monster_lair, bone_pit, termite_cathedral): the watching from cover, the driving off by its
+## card; the town and the week after. That a den is cleared by the sword is test_wild_country_nests' and the living den's.
 ## Env: Y_COUNTRY_SEED (5), Y_BODIES=<kind,kind> (default: the hermit; the table was made with all of them, five at a time)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_worth.gd   (some minutes)
 
@@ -53,6 +55,9 @@ func _run() -> void:
 			todo.append([k, String(own[0]["id"])])
 	_dress(pl, v, wear)
 	_gate("WO0", todo.size() == kinds.size(), "every kind asked for has a place in this country", "%d of %d" % [todo.size(), kinds.size()])
+	if OS.get_environment("Y_DENS") != "":
+		await _dens(p)
+		todo.clear()
 	for t: Array in todo:
 		await _worth(p, String(t[0]), String(t[1]), wear)
 	_gate("WO7", p.trap.count == 0, "no SCRIPT ERROR", "%d %s" % [p.trap.count, str(p.trap.lines.slice(0, 4))])
@@ -229,6 +234,89 @@ func _worth(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	_gate("WO4 " + kind, again != "" and after.contains(again), "after a week it shows what became of it, and after a load the same", "%s | to look at: %s after the act, %s a week later" % [again, "changed" if look1 != look0 else "the same", "changed" if look2 != look0 else "as at first"])
 	print("ROW|%s|%s|%s|%s|%s|%s" % [kind, ", ".join(draws), ", ".join(hands) + ("; asks: " + ", ".join(asks) if not asks.is_empty() else ""), ", ".join(carries),
 		again + (" (and looks other than at first)" if look2 != look0 else ""), said])
+
+
+## The dens, one of each kind this world has: their card has rows of its own.
+func _dens(p: Variant) -> void:
+	var v: LivingValley = p.v
+	var slot := int(v.local_slot)
+	var seen := {}
+	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
+	for r: Dictionary in pl.told_rows():
+		if (pl.wp.places.get(String(r["poi"]), {}) as Dictionary).get("template", "") == "nest" and not seen.has(String(r["poi"])):
+			seen[String(r["poi"])] = r
+	_gate("WO0 dens", not seen.is_empty(), "this world has dens", str(seen.keys()))
+	for kind: String in seen:
+		var id := String(seen[kind]["id"])
+		var at: Vector3 = seen[kind]["pos"]
+		if ValleyPlaces.hour(v) < 8.0 or ValleyPlaces.hour(v) > 14.0:
+			await _days(p, 1)
+		var draws: Array[String] = DrawsTool.draws(land, road_pts, id, kind, at)
+		_gate("WO1 " + kind, not draws.is_empty(), "something draws him in from the road", ", ".join(draws))
+		var used: Dictionary = pl.store(v).slot(slot)["used"]
+		var first := await _den_card(p, id, at)
+		var again_w := String(PlaceWord.row(pl.wp, kind, "drive")["again"])
+		_gate("WO6 " + kind, first != "" and not first.contains(again_w), "planted: before he did anything there nothing is said of him", first.left(90).replace("\n", " "))
+		var s0 := _has(p, pl)
+		var hands: Array[String] = []
+		var carries: Array[String] = []
+		var words := ""
+		for act: String in ["scout", "drive"]:
+			if not act in p.card_ids() and await _den_card(p, id, at) == "":
+				continue
+			await p.press_card(act)
+			await p.frames(8)
+			words = String(pl.last_outcome.get("text", ""))
+			print("    %s: %s" % [act, words.left(200).replace("\n", " ")])
+			if bool(pl.last_outcome.get("ok", false)):
+				hands.append(act)
+			await p.close_all()
+		carries = _gained(s0, _has(p, pl))
+		_gate("WO2 " + kind, not hands.is_empty(), "there is something for his hands", ", ".join(hands))
+		_gate("WO3 " + kind, not carries.is_empty(), "he does not go away with nothing", ", ".join(carries))
+		var act2 := "drive"
+		if not "drive" in hands:                       # too many to be driven: emptied by code, as the sword does it
+			pl.clear_nest(v, id)
+			act2 = "clear"
+		var w := PlaceWord.row(pl.wp, kind, act2)
+		await _days(p, 1)
+		var town := _next_town(pl, v, at)
+		var said := await _town_talk(p, pl, town, [String(w["heard"])] as Array[String])
+		_gate("WO5 " + kind, said != "", "the next town speaks of it", "%s, %d m off: %s" % [town.get("name", "?"), roundi(float(town["m"])), said])
+		await _days(p, 6)
+		var text := await _den_card(p, id, at)
+		await p.close_all()
+		await p.key("F5")
+		await p.frames(10)
+		used.clear()
+		await p.key("F9")
+		await p.frames(60)
+		pl = ValleyLife.of(v).provider("places") as ValleyPlaces
+		var after := await _den_card(p, id, at)
+		await p.close_all()
+		_gate("WO4 " + kind, text.contains(String(w["again"])) and after.contains(String(w["again"])), "after a week it shows what became of it, and after a load the same", text.left(300).replace("\n", " "))
+		print("ROW|%s|%s|%s|%s|%s|%s" % [kind, ", ".join(draws), ", ".join(hands) + ("" if act2 == "drive" else "; cleared by the sword"), ", ".join(carries), String(w["again"]), said])
+
+
+func _den_card(p: Variant, id: String, at: Vector3) -> String:
+	var v: LivingValley = p.v
+	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
+	pl.ensure_plan(v)
+	v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+	var q := v.player_actor.global_position
+	if Vector2(q.x - at.x, q.z - at.z).length() > 45.0:
+		for more in 6:
+			if await _stand_near(p, at, 0.0, 24.0):
+				break
+	for _i in 3:
+		await _come(p, at)
+		await p.key("E")
+		await p.frames(6)
+		if "scout" in p.card_ids():
+			return p.card_text()
+		await p.close_all()
+	print("    no card at %s: '%s', %.1f m off" % [id, p.hud_prompt(), v.player_actor.global_position.distance_to(at)])
+	return ""
 
 
 func _acts_of(pl: ValleyPlaces, kind: String) -> Array:
