@@ -1830,7 +1830,7 @@ static func _boundaries(st: Dictionary, craft: Craft, batch: Kit.Batch, faces: P
 		var wx2 := (float(c3.x) + 0.5) * 0.5
 		var wz2 := (float(c3.y) + 0.5) * 0.5
 		if is_instance_valid(batch):
-			batch.add_arrays(craft.boundary_piece("fence_post", 0), Transform3D(Basis.IDENTITY, Vector3(wx2, y, wz2)))
+			batch.add_arrays(craft.boundary_piece("rail_post", 0), Transform3D(Basis.IDENTITY, Vector3(wx2, y, wz2)))
 		VoxelOverworld._box_faces(faces, Vector3(wx2 - 0.25, y - 0.25, wz2 - 0.25), Vector3(wx2 + 0.25, y + 0.9, wz2 + 0.25))
 
 

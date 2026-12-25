@@ -885,7 +885,8 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 
 
 ## Boundary pieces on the 0.5 m lattice (8 x 8 voxels), greedy-meshed: {arrays}. Courses and clumps are whole
-## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | dry_wall | dry_wall_cap | thorn_hedge | hedge | fence_post | fence_rail_x.
+## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | dry_wall | dry_wall_cap | thorn_hedge | hedge,
+## and PostRail's own: rail_post, rail_gate (they go half a metre into the ground; the stout one stands at a gate) | rail_bay (two rails, 2 m along x round the middle).
 func boundary_piece(kind: String, variant: int) -> Array:
 	var key := "b|%s|%d" % [kind, variant]
 	if _cache.has(key):
@@ -904,6 +905,9 @@ func boundary_piece(kind: String, variant: int) -> Array:
 			_cache[key] = Fine.hedge(variant * 3 + 2, {"leaf": cols["deadwood"], "new": cols["thatch"], "bark": cols["deadwood"], "berry": cols["thatch"]})
 			return _cache[key]
 		_cache[key] = Fine.hedge(variant, {"leaf": cols["bush"], "new": cols["fern"], "bark": cols["bark"], "berry": cols["flower"]})
+		return _cache[key]
+	if kind == "rail_post" or kind == "rail_gate" or kind == "rail_bay":
+		_cache[key] = _post_rail(kind, variant)
 		return _cache[key]
 	var p := Pen.new(pal, 8, 28, 8, 300 + variant * 17)
 	p.cx = 0
@@ -951,19 +955,32 @@ func boundary_piece(kind: String, variant: int) -> Array:
 			if variant == 1:
 				var fcap := top - 3 + int(VoxelVolume.hash3(2 + variant * 7, 77, 2) * 3.0)
 				p.box(&"flower", 2, fcap + 1, 2, 3, fcap + 1, 3)
-		"fence_post":
-			p.vol.fill_box(Vector3i(2, p.gy, 2), Vector3i(5, p.gy + 17, 5), pal.groups[&"oak"][0])
-			p.vol.fill_box(Vector3i(0, p.gy + 7, 3), Vector3i(7, p.gy + 8, 4), pal.groups[&"plank"][0])
-			p.vol.fill_box(Vector3i(0, p.gy + 13, 3), Vector3i(7, p.gy + 14, 4), pal.groups[&"plank"][1])
-			p.vol.fill_box(Vector3i(3, p.gy + 7, 0), Vector3i(4, p.gy + 8, 7), pal.groups[&"plank"][0])
-			p.vol.fill_box(Vector3i(3, p.gy + 13, 0), Vector3i(4, p.gy + 14, 7), pal.groups[&"plank"][1])
-		"fence_rail_x":
-			p.vol.fill_box(Vector3i(0, p.gy + 7, 3), Vector3i(7, p.gy + 8, 4), pal.groups[&"plank"][variant % 2])
-			p.vol.fill_box(Vector3i(0, p.gy + 13, 3), Vector3i(7, p.gy + 14, 4), pal.groups[&"plank"][(variant + 1) % 2])
 	p.footing()
 	var arr: Array = Kit.greedy(p.vol.get_data(), p.size, pal._entries, 1, Vector3(4.0, float(p.gy), 4.0), false)
 	_cache[key] = arr
 	return arr
+
+
+func _post_rail(kind: String, variant: int) -> Array:
+	var plank: Array = pal.groups[&"plank"]      # one wood for all of it: posts of oak stood black beside the rails
+	if kind == "rail_gate":
+		var g := Pen.new(pal, 6, 22, 6, 710 + variant)
+		g.vol.fill_box(Vector3i(1, 0, 1), Vector3i(4, g.gy + 19, 4), plank[1])
+		g.vol.fill_box(Vector3i(0, g.gy + 18, 0), Vector3i(5, g.gy + 18, 5), plank[variant % 2 * 2])      # its cap
+		return Kit.greedy(g.vol.get_data(), g.size, pal._entries, 1, Vector3(3.0, float(g.gy), 3.0), false)
+	if kind == "rail_post":
+		var p := Pen.new(pal, 5, 20, 5, 700 + variant)
+		var tall := 16 + (variant + 1) % 2
+		p.vol.fill_box(Vector3i(1, 0, 1), Vector3i(3, p.gy + tall, 3), plank[1])
+		p.vol.set_voxel(1 + (variant % 2) * 2, p.gy + tall, 1, 0)          # hewn, not sawn: a corner off its head
+		return Kit.greedy(p.vol.get_data(), p.size, pal._entries, 1, Vector3(2.5, float(p.gy), 2.5), false)
+	var r := Pen.new(pal, 32, 16, 4, 720 + variant)
+	for lay in 2:
+		var y := r.gy + 7 + lay * 6
+		r.vol.fill_box(Vector3i(0, y, 1), Vector3i(31, y + 1, 2), plank[(variant + lay) % plank.size()])
+		var knot := 5 + int(r.r(lay + 3) * 20.0)
+		r.vol.fill_box(Vector3i(knot, y + (variant + lay) % 2, 2), Vector3i(knot + 1, y + (variant + lay) % 2, 2), plank[(variant + lay + 1) % plank.size()])
+	return Kit.greedy(r.vol.get_data(), r.size, pal._entries, 1, Vector3(16.0, float(r.gy), 2.0), false)
 
 
 func _milestone(sd: int) -> Dictionary:
