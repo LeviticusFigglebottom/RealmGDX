@@ -446,3 +446,4 @@
 - **2026-12-25 08:55 UTC, for the lead, T, Z and perf: the game can fail to close.** Godot 4.8-beta5 never ends when quit() comes while low priority work (WorkerThreadPool, high_priority false) is still queued: shown in an empty project, 5 of 5; at high priority or waited for it closes. The country pages, the collision and the map queue such work. Table, script and cures: RES_1225_063239_country-map9_gt4, test_map_country.
 - heartbeat 2026-12-25 09:03 UTC (running: 1225_084342_motion-b9c_gt4 test_whistle_town; 18 waiting)
 - heartbeat 2026-12-25 09:21 UTC (running: 1225_084239_weapons-slopesE1_gt4 test_old_jetty,1225_091407_motion-corner_gt4 test_valley_mounts; 30 waiting)
+- heartbeat 2026-12-25 09:39 UTC (running: 1225_093000_unlisted-region_gt4 test_ways_ridden,1225_093001_unlisted-home_gt4 test_home_plants; 21 waiting)
