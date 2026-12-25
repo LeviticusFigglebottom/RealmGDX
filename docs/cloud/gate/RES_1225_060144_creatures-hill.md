@@ -8,6 +8,8 @@ Taken by GT6 whole, 25 December 06:03 UTC.
 - **PB1 `fossil_bed`, "unknown key in_hill":** the row's new key in `bodies/cr.json` is read by `poi_body.gd:193`, but the test's own list does not have it: `KEYS`, `game/tests/wild/test_place_bodies.gd:29`. One word there.
 - **PB13 `fossil_bed`, twenty seeds are not twenty places any more:** 11 of 190 pairs are one plan (2 allowed), most alike 0.94, on average 0.60. On 3f5a0048 it was 0 pairs, 0.74 and 0.38; on 6bb04a5d 0 pairs, 0.80 and 0.45; green on 76adddf5. By reading: the new earth round the rocks (`_lap`) covers much the same ground at every seed (its own spread is only a sine of `sd % 13`, a few decimetres), and the rocks' ranges were drawn in with it (`rr(9.2, 10.4)` to `rr(8.4, 9.4)`, `rr(3.0, 6.0)` to `rr(3.0, 5.0)`, and the like). The outline the test takes sees the earth like the stone. More spread in where the earth runs out (one end long, one short, by the seed) would tell them apart.
 
+**test_place_bodies_stand `fossil_bed`: green, all of it.** The two acts that were out of reach on 3f5a0048 and 6bb04a5d ("Pay your respects", "Dig for grave goods") are done at their own things now.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_beast_places | 084911f3 | pass | 54 | 2.9 | 0 |
