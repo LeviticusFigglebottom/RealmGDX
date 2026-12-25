@@ -1,6 +1,6 @@
-# Result 1225_060304_people-walk_gt10 (part, 2 to come, by GT10)
+# Result 1225_060304_people-walk_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-people-walk @ 9e03991f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 06:04 UTC: test_every_script_loads, test_place_folk, test_place_folk_walk, test_land_dress.** What is not named here is free.
 
@@ -22,9 +22,16 @@ z 20.88   -8.  -8.  -7.  -7.  -6.  -6.  -6.
 |---|---|---|---|---|---|
 | test_every_script_loads | 9e03991f | pass | 124 | 3.0 | 0 |
 | test_place_folk | 9e03991f | **FAIL** rc=1 | 102 | 3.1 | 0 |
+| test_place_folk_walk | 9e03991f | **FAIL** rc=1 | 869 | 5.0 | 0 |
 | trace_gt10_toll (copy_that_tells_where_the_way_ends) | 9e03991f | (green so; no row for seen.py) | 38 | 3.1 | 0 |
 
 **test_place_folk** @ 9e03991f (rc=1, 102 s)
 ```
 FAIL PF8 toll_bridge 2: he is spoken to over his counter  [2.3 m; goal not reachable]
+```
+
+**test_place_folk_walk** @ 9e03991f (rc=1, 869 s)
+```
+FAIL FW9 windmill saved half way between two works, he is at his work after the load  [half way: true; at 11.50 due at watch (353.7942, 27.03, 325.0521), stands at (354.3942, 26.78, 319.5521)]
+PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 44, "dropped": 34, "make_ms_max": 3618.285, "set_ms_max": 71.87, "faces": 30304 }]
 ```
