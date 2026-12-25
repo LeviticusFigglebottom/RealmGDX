@@ -73,6 +73,9 @@ var world_seed: int = 1
 ## field was played on the ground of its own world_seed and keeps that.
 const HOME_LAND := 1
 var home_land_seed: int = HOME_LAND
+## Which country lies round this journey's valley (RegionSwitch): decided when it is begun, then only read. A save without it stays
+## in the old valley.
+var country_rev: int = RegionSwitch.for_new()
 ## What that ground wears in this world's climate (HomeLand): "" the temperate meadow it was made in, else a land's id. Decided when a
 ## journey is begun; a save without the field keeps the meadow it was played on.
 const HomeLandT := preload("res://world/region/home_land.gd")
@@ -862,6 +865,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		world_seed = int(wizard_ch.call(&"get_seed"))
 	# Decided once, here, and then only read: the switch may have moved when the save is opened. A journey begun with the country
 	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
+	country_rev = int(opts.get(RegionSwitch.KEY, RegionSwitch.for_new()))
+	RegionSwitch.play(country_rev)
 	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() and ThemeTown.country() else HOME_LAND))
 	home_land_rev = int(opts.get("home_land_rev", GROUND_REV))
 	var land_word := String(opts.get("home_land", HomeLandT.begin(preset_name, own_rules, overrides, world_seed)))
@@ -3236,6 +3241,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyHomesteadSave.begin_load(self)  # lane N home
 	ValleyWorksSave.begin_load(self)  # lane DG: built pieces
 	ValleyHamletSave.begin_load(self)  # lane DG
+	RegionLay.begin_load(self)      # a save from before the country has no record, and must not inherit the running journey's
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
@@ -3430,6 +3436,11 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		home_land_seed = world_seed      # a save from before the valley kept its own state
 		home_land = ""
 		lands_told = false
+		country_rev = RegionSwitch.UNSAID
+	if country_rev == RegionSwitch.UNSAID:
+		var lay := RegionLay.register(self)
+		country_rev = RegionSwitch.of_save(country_rev, lay != null and not lay.records.is_empty())
+	RegionSwitch.play(country_rev)
 	var env: Dictionary = res.get("envelope", {})
 	var hdr_after: Dictionary = env.get("header", {})
 	if _valley_adapter.restored_theme_id != "":
@@ -3953,6 +3964,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"world_seed": _session.world_seed,
 			"home_land_seed": _session.home_land_seed,
 			"home_land_rev": _session.home_land_rev,
+			RegionSwitch.KEY: _session.country_rev,
 			"ground_rev": _session.ground_rev,
 			"plants_rev": _session.plants_rev,
 			"jump_in_year": _session.jump_in_year,
@@ -4043,6 +4055,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
 		_session.site_plans_rev = SiteKept.rev_of(vs)
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
+		_session.country_rev = int(vs.get(RegionSwitch.KEY, RegionSwitch.UNSAID))
 		_session.home_land = HomeLandT.known(String(vs.get("home_land", "")))
 		_session.lands_told = vs.has("home_land")
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
@@ -4226,7 +4239,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.pack_preset must be a Dictionary"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
-		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "ground_rev", "plants_rev", "jump_in_year", "active_settlement_id"]:
+		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "country_rev", "ground_rev", "plants_rev", "jump_in_year", "active_settlement_id"]:
 			if vs.has(nk) and not ValleySession._is_num(vs[nk]):
 				return "TRVL.%s must be numeric" % nk
 		var st: Variant = vs.get("structure_states", {})
