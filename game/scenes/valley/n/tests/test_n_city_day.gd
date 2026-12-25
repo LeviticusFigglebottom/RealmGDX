@@ -146,10 +146,10 @@ func disagree(st: Dictionary) -> Array:
 
 
 ## Everybody's name, house and day by the record as it stands: id -> [name, home, 24 places].
-func _days(shops_now := {}) -> Dictionary:
+func _days() -> Dictionary:
 	var cast := SettlementPeople.cast(tw.rec, sc.seed_val)
 	CityDay.appoint(tw.rec, cast, sc.seed_val)
-	var ctx := CityDay.context(tw.rec, cast, shops_now if not shops_now.is_empty() else shops, sc.seed_val)
+	var ctx := CityDay.context(tw.rec, cast, shops, sc.seed_val)
 	var out := {}
 	for ri in (cast["residents"] as Array).size():
 		var r: Dictionary = cast["residents"][ri]
@@ -159,11 +159,7 @@ func _days(shops_now := {}) -> Dictionary:
 
 ## [how many of the burnt houses live elsewhere now, those of other houses who have another name, home or day].
 func _moved(was: Dictionary, marks: Dictionary) -> Array:
-	var left := {}
-	for bid: String in shops:
-		if not marks.has(bid):
-			left[bid] = shops[bid]
-	var now := _days(left)
+	var now := _days()                         # with the shops as the cards have them: a burnt one still stands in that list
 	var n := 0
 	var others: Array = []
 	for id: String in was:
@@ -383,7 +379,16 @@ func _run() -> void:
 	SettlementPeople.planted = "by_role"
 	var old_way := _moved(rows0, marks)
 	SettlementPeople.planted = ""
+	var in_ruins := PackedStringArray()                # and nobody lives, works or minds a shop in one, however much has burnt
+	for share: float in [0.12, 0.3, 0.5, 0.7]:
+		var more := SettlementPlanner.ruin_marks(tw.rec, share, seed_v)
+		SettlementPlanner.apply_marks(dz, tw.rec, func(_s: int, house: String) -> String: return String(more.get(house, "")))
+		for row: Array in _days().values():
+			for m: String in more:
+				if str(row[2]).contains("\"%s\"" % m):
+					in_ruins.append("%s in %s" % [row[0], m])
 	SettlementPlanner.apply_marks(dz, tw.rec, func(_s: int, _h: String) -> String: return "")
+	_ok(in_ruins.is_empty(), "CD9 nobody is sent into a ruin", "%d: %s" % [in_ruins.size(), ", ".join(in_ruins.slice(0, 4))])
 	_ok(marks.size() >= 6 and burnt[0] > 20 and burnt[1].is_empty() and old_way[1].size() > 50, "CD9 %d homes in ruins: %d people live next door, and nobody else has another house, name or day" % [marks.size(), burnt[0]],
 		"%d others: %s; planted: %d others" % [burnt[1].size(), ", ".join(PackedStringArray(burnt[1].slice(0, 4))), old_way[1].size()])
 
