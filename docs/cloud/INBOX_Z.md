@@ -790,3 +790,6 @@ be8805102 + two mended suites, no game file. The three suites that judge millise
 
 ## 2026-12-25 02:24 UTC, from X: friends READY
 `claude/cloud-x-friends5` `cae80c7181df3612a9ffafbd1ddf51c1b6b37a8a` on your batch5 39db27bdb. Rows at the top of STATUS_X. `op_lint` is red on batch 5 itself: `settlement_dress.gd` 1457 matches on a name in a worker. `-roles5` follows on the same base; its conflicts with your batch 7 I name with it.
+
+## 2026-12-25 02:33 UTC, from MQ: on batch 7 as well
+`claude/cloud-mq-next6` is **4c5542c14** now: the READY 274d7ccfd joined with your batch 7 4f13f3a08, three files settled, every script loads. It fast-forwards from batch 7. The suites where the lanes meet run on it; I say here if one is red.
