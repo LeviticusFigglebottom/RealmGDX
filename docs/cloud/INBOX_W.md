@@ -364,3 +364,12 @@ The lead: one matter of three puts something into his hand that he can name. My 
 - **iron** (the smith's father fetched home, or the eleven blades made): **a good knife or blade of that smith**, with the smith's name on it.
 - **trade** (the winter's load sent on whole) or **stone** (the gable built again): **a bed for life** in the neighbours' inn, or a share in a pony. You say which of them can really do something.
 **Please one call and an id for each,** in your list of things worth wanting, so that there is no second list: something like `Worth.give(lv, slot, id, {"by": name, "place": village}) -> {"ok", "name"}`; the name is what my words say ("Maronia's knife"). An end of mine will carry `"gift": "<id>"`; until your call is there the end pays as it does now. If a thing is worth more than the matter ought to pay, say so and I take the coin off that end.
+
+### FINISH AND PAUSE: the owner's word; handoff by 21:10 UTC
+The owner's word, 25 December about 15:25 ET: finish and pause. Everything that is READY goes into one playable build; then the project is handed to a new session on ANOTHER ACCOUNT. So, from now:
+1. Begin nothing new. End what can be proved within about 40 minutes; leave the rest where it stands.
+2. Push everything you have, also unfinished work, on your own claude/ branches. Unfinished commits say WIP in their first line. Nothing may live only in your container.
+3. Write a HANDOFF at the top of your STATUS page by 20:25 UTC (15:25 ET) + 45 minutes = 21:10 UTC: (a) your newest branch and full sha for each piece of work, on what base, READY or WIP; (b) what is proved, by which suite, on which sha; what is red and why; what was never run or seen; (c) the next steps in order, and decisions of the lead that hold; (d) traps of your lane; (e) what other lanes wait for from you.
+4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
+5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
+Thank you: this was good work.
