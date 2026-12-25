@@ -102,14 +102,15 @@ static func high(c: PoiCanvas, x: float, z: float, r: float) -> int:
 	return out
 
 
-## What has its foot at layer `y` in a rect goes down into the land under it.
-static func sink(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, y: int, role := "") -> void:
+## What has its foot at layer `y` in a rect goes down into the land under it. `land`: the first free layer of the land a column as it
+## was before anything was raised there (PoiCanvas.stand); without it a floor that was raised is a slab over a hollow.
+static func sink(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, y: int, role := "", land := PackedInt32Array()) -> void:
 	for k in range(c.vk(z0), c.vk(z1) + 1):
 		for i in range(c.vi(x0), c.vi(x1) + 1):
 			if i < PoiCanvas.BORDER or k < PoiCanvas.BORDER or i >= c.sx - PoiCanvas.BORDER or k >= c.sz - PoiCanvas.BORDER:
 				continue
 			var v := c.vol.get_voxel(i, y, k)
-			var g := c.ground_at(i, k)
+			var g := c.ground_at(i, k) if land.is_empty() else land[i + k * c.sx]
 			if v != 0 and g < y:
 				var y1 := y - 1
 				while y1 >= g - 6 and y1 > 0:
@@ -131,6 +132,84 @@ static func steps(c: PoiCanvas, from: Vector2, dir: Vector2, y: int, wide: float
 			var g := c.ground_at(c.vi(q.x), c.vk(q.y))
 			if t > g:
 				c.fill(role, c.vi(q.x), maxi(g - 3, 1), c.vk(q.y), c.vi(q.x), t - 1, c.vk(q.y))
+
+
+## Makes a way walkable whatever the land does under it: over a band `wide` metres broad along `pts` the ground (land, and what was
+## raised on it) is filled up, never cut, to the lowest ground that nowhere climbs steeper than one voxel in two. So a riser is
+## one voxel, and both ends run out into the ground that is there. Where it already climbs gently nothing is laid.
+static func ease(c: PoiCanvas, pts: PackedVector2Array, wide: float, role := "path", under := "rubble") -> void:
+	var box := Rect2(pts[0], Vector2.ZERO)
+	for p in pts:
+		box = box.expand(p)
+	box = box.grow(wide * 0.5 + 0.25)
+	var i0 := maxi(c.vi(box.position.x), PoiCanvas.BORDER + 1)
+	var k0 := maxi(c.vk(box.position.y), PoiCanvas.BORDER + 1)
+	var w := mini(c.vi(box.end.x), c.sx - PoiCanvas.BORDER - 2) - i0 + 1
+	var d := mini(c.vk(box.end.y), c.sz - PoiCanvas.BORDER - 2) - k0 + 1
+	if w < 3 or d < 3:
+		return
+	var hs := PackedInt32Array()                # quarters of a voxel, 0 off the way
+	hs.resize(w * d)
+	for q in range(1, d - 1):
+		for p2 in range(1, w - 1):
+			var i := i0 + p2
+			var k := k0 + q
+			if near_way(pts, Vector2(float(i - c.cx) + 0.5, float(k - c.cz) + 0.5) * PoiCanvas.S) <= wide * 0.5:
+				hs[p2 + q * w] = c.ground_at(i, k) * 4
+	var on := true
+	var turns := 0
+	while on and turns < 24:                      # forth and back until nothing moves: a bend wants a second look
+		on = false
+		turns += 1
+		for back in 2:
+			var s := -1 if back == 0 else 1
+			for q2 in d - 2:
+				for p3 in w - 2:
+					var at := (p3 + 1 + (q2 + 1) * w) if back == 0 else (w - 2 - p3 + (d - 2 - q2) * w)
+					var h := hs[at]
+					if h == 0:
+						continue
+					var n := maxi(maxi(hs[at + s], hs[at + s * w]) - 2, maxi(hs[at + s * (w + 1)], hs[at + s * (w - 1)]) - 3)
+					if n > h:
+						hs[at] = n
+						on = true
+	for q3 in range(1, d - 1):
+		for p4 in range(1, w - 1):
+			var t := mini((hs[p4 + q3 * w] + 3) / 4, c.sy - 5)
+			var i2 := i0 + p4
+			var k2 := k0 + q3
+			var g := c.ground_at(i2, k2)
+			if t <= g:
+				continue
+			if t - 2 >= g - 1:
+				c.fill_id(c.shade(under, i2 / 12, k2 / 12), i2, maxi(g - 1, 1), k2, i2, t - 2, k2)
+			c.fill_id(c.shade(role, i2 / 12, k2 / 12), i2, t - 1, k2, i2, t - 1, k2)
+			c.stand[i2 + k2 * c.sx] = t
+
+
+## Where a way down from a floor at layer `y` comes to the land when it falls one in two: straight on along +Z, or, where the land
+## falls away before it for too long, aslant to the side on which it gets there soonest. The point just past its foot.
+static func foot_of(c: PoiCanvas, from: Vector2, y: int, edge: Rect2) -> Vector2:
+	var best := from + Vector2(0.0, 1.0)
+	var left := 1 << 20
+	for a: float in [0.0, 0.35, -0.35, 0.7, -0.7, 1.0, -1.0, 1.25, -1.25]:
+		var dir := Vector2(sin(a), cos(a))
+		var p := from
+		var s := 0
+		var over := y - c.ground_m(p.x, p.y)
+		while over > 0:
+			var n := from + dir * float(s + 1) * PoiCanvas.S
+			if not edge.has_point(n + dir * 0.6):
+				break
+			p = n
+			s += 1
+			over = y - s / 2 - c.ground_m(p.x, p.y)
+		if over < left:
+			left = over
+			best = p + dir * 0.6
+		if over <= 0:
+			break
+	return best
 
 
 ## What the years and the land lay over it, last of all: sand, char, moss. An old place is weathered whatever is done in it.

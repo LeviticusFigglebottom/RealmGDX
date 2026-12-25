@@ -56,6 +56,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	for q in 5:
 		c.take(side * 1.6 * float(q) / 4.0, lerpf(6.4, -4.4, float(q) / 4.0), 1.0, 1.5)
 	_hollow(c, e, spec, way, side, lived, raided)
+	_shelf(c, spec)
 	_lookout(c, e, spec, lx, high, side, lived, gone)
 	_ground(c, spec)
 	_fire(c, e, spec, side, lived, raided, gone)
@@ -99,7 +100,8 @@ static func _hollow(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, way: Array[Vec
 	if lived:
 		D.lantern(c, Vector3(x + 1.0, hv - 0.25, -6.9), true, 5.0, 0.9)
 	c.hook("act:raid", Vector3(x, 0.0, -5.2), PI)
-	c.hook("way", Vector3(x, 0.0, -5.0), PI)
+	for q3: Vector3 in [Vector3(0.0, 0.0, 11.4), Vector3(0.0, 0.0, 7.6), Vector3(side * 0.4, 0.0, 3.0), Vector3(x, 0.0, -2.6), Vector3(x, 0.0, -5.0)]:      # in by the gap, past the fire
+		c.hook("way", q3, PI)
 	c.hook("inside", Vector3(x, 0.0, -6.8), PI)
 	c.take(x, -5.0, 1.8, 1.6)
 
@@ -155,11 +157,43 @@ static func _lookout(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, x: float, hig
 	c.hook("person:lookout", f.w(Vector3(0.1, 0.0, 0.2)))
 
 
+## Where the land lies under the camp's floor the yard is a shelf of earth: whole under everything that stands on it. From its rim a
+## bank rolls down till it meets the land, one voxel at a time and no steeper than it must; the contract's own (`PoiBody._bank`)
+## finds the ground taken. On level ground there is neither.
+static func _shelf(c: PoiCanvas, spec: Dictionary) -> void:
+	if (spec.get("relief", PackedFloat32Array()) as PackedFloat32Array).is_empty():
+		return
+	var soil := c.shade("soil", 1)
+	var out := Vector2(float(c.cx - PoiCanvas.BORDER), float(c.cz - PoiCanvas.BORDER)) * D.S
+	var rim := c.half - Vector2(5.2, 5.2)                         # its corners are round: 4.4 m
+	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
+		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
+			if c.vol.get_voxel(i, c.gy - 1, k) != 0:
+				continue
+			var p := c.at_m(i, c.gy, k)
+			var l := PoiBody.land_at(spec, p.x, p.z)
+			if l > -0.06:
+				continue
+			var q := Vector2(absf(p.x), absf(p.z)) - rim
+			var d := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() - 4.4
+			d += (VoxelVolume.value_noise(float(i) / 40.0, float(k) / 40.0, c.seed_v + 17) - 0.5) * 1.6 * clampf((absf(p.x) - 2.0) / 3.0, 0.0, 1.0)
+			var y := c.gy - 1
+			if d > 0.0 and c.vol.get_voxel(i, c.gy, k) == 0:
+				var way := maxf(minf(out.x - rim.x, out.y - rim.y) - 5.2, 2.0)       # so far it can run before the canvas ends
+				var far := q.max(Vector2.ZERO).normalized() * (4.4 + way) + rim
+				var fall := -PoiBody.land_at(spec, minf(far.x, out.x) * signf(p.x), minf(far.y, out.y) * signf(p.z))
+				y -= int(ceilf(d * clampf(fall / way, 0.5, 0.92) * PoiCanvas.INV))
+			var g := c.gy + int(roundf(l * PoiCanvas.INV))
+			if y < g or y < 2:
+				continue
+			var foot := maxi(mini(g - 4, y - 8), 1)
+			c.vol.fill_column(i, k, foot, y - 1, soil)
+			c.vol.set_voxel(i, y, k, c.shade("ground", i / 30, k / 30))
+
+
 ## Trodden earth, flush with the grass.
 static func _ground(c: PoiCanvas, spec: Dictionary) -> void:
 	for k in range(c.vk(-3.4), c.vk(13.6)):
-		if k > c.vk(10.6) and PoiBody.land_at(spec, 0.0, float(k - c.cz) * D.S) < -0.15:
-			break                                   # here the bank begins
 		for i in range(c.vi(-6.0), c.vi(6.0)):
 			var p := c.at_m(i, c.gy, k)
 			var d := minf(Vector2(p.x / 5.6, (p.z - 1.0) / 4.4).length(), maxf(absf(p.x) / 1.5, absf(p.z - 9.0) / 4.4))

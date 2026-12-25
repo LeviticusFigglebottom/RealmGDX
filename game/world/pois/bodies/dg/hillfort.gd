@@ -95,13 +95,18 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		radii.append(r)
 		if r == 0.0:
 			continue
-		pads.append(Vector4(p.x, p.y, r + 0.7, FLOOR))
+		# Level with the highest ground under it: on a slope the hill would else lie in its door.
+		pads.append(Vector4(p.x, p.y, r + 0.7, maxf(FLOOR, float(D.high(c, p.x, p.y, r + 0.4) - c.ground_m(p.x, p.y)) * PoiCanvas.S + 0.125)))
 	# Banks in half-metre steps, too high to run up; the gate and the way up to the crest inside in single voxels.
 	D.land(c, Rect2(-c.half.x, -c.half.y, c.half.x * 2.0, c.half.y * 2.0), rule, "ground", "soil", ["ground", "deadwood" if not live else "timber", "stone"][plan], pads, 4, 4, func(x: float, z: float) -> bool:
 		if z > gz0 - 4.0 and z < gz0 + 3.0 and absf(x - g2) < 1.7:
 			return true
 		var on_way := Geometry2D.get_closest_point_to_segment(Vector2(x, z), way_a, way_b)
 		return on_way.distance_to(Vector2(x, z)) < 0.9)
+	# From the land before the gate to the middle and to the first door: the hill may fall as it likes.
+	var into := (post - homes[1]).normalized()
+	var sill := homes[1] + into * (radii[1] + 1.1)
+	D.ease(c, PackedVector2Array([Vector2(g2, 19.4), Vector2(g2, gz0 - 1.0), post, sill, homes[1] + into * (radii[1] - 0.6)]), 1.8, "path", "soil")
 	_palisade(c, ring_at, 0.4 if plan == 2 else 0.0, (Vector2(g2, gz0) - mid).angle(), 1.9 / Vector2(g2, gz0).distance_to(mid), live, burnt, D.wear(spec))
 	# The outer crest keeps only stumps.
 	if plan != 1 and not live:
@@ -163,6 +168,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.hook(c, "act:view", vp.x, vp.y, 0.0, atan2(vp.x - mid.x, vp.y - mid.y))
 	D.hook(c, "act:read", sp.x + side * 0.9, sp.y + 0.8, 0.0, PI)
 	D.hook(c, "dig", dp.x, dp.y)
+	for w: Vector2 in [Vector2(g2, minf(gz0 + 4.6, 19.4)), Vector2(g2, gz0 + 1.6), Vector2(g2, gz0 - 2.6), post]:      # whoever comes over the bank beside the gate is led round to it
+		D.hook(c, "way", w.x, w.y)
 	D.hook(c, "inside", homes[1].x, homes[1].y)
 	D.hook(c, "way", door.x, door.y)
 
