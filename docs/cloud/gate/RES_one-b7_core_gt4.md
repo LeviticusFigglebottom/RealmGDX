@@ -10,6 +10,12 @@ Nobody asked: this fills the gaps between requests, beside GT7's `RES_one-b7_cor
 
 **test_db_boss_duels, 9 of 10: DD1, the known row** (barrow_king met by guard: the one who guards falls with the boss at 22%, 24 of 25 are beaten all three ways). The same as with GT7 and GT3 on DB's newer branch.
 
+**test_prop_collision, 41 of 45: the test is older than the valley, the props are right.** The same four rows as on 4d04747b (GT7: red without the country too). By reading:
+- REACH, twice, and the count under it: the spoor post and the hunter's blind open no window any more, on purpose. `WildHunt.LED` (Y's 2f9a662b8, "one way in") makes both of them tell where the game stands, as the warden does; the key is answered with a line (`_tell`). The row still asks for `is_modal_open()`. For these two it should ask `WildHunt.last_line`.
+- SHAPE: 18 for 16 are the loom and the spinning wheel, which came after the row; both are solid and open (REACH has them green).
+
+**test_ws9_census_valley, four budgets over: the same numbers to the piece as on 4d04747b** (start view 66 for 35, worst heading 81 for 48, geometry 72 for 49, surfaces 73 for 50); see RES_1224_233500_switch-mixed-3_gt4. Nothing worse came with the batches since.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_n_upland_unit | - | PASS | 91 | 2.9 | 0 | - | b9474058 |
