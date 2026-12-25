@@ -4,6 +4,9 @@
 
 Taken by GT6, 25 December 00:29 UTC, **the whole list, 31 suites**, on claude/pc-country-on 4d04747b, REALM_REGION unset; it follows the last rows of switch-n. A row marked (country_off) is the same suite with REALM_REGION=0.
 
+## Whose the reds are
+- **test_w_grain_run_live GR4: not the switch's, the tree's own, and a hole a player can use.** Red with the country on (+396 copper) and off (+396 copper). He buys 30 measures for 128, burns the granary, grain goes from 6 to 48 copper, he sells them again and keeps a gain after the fine; wanted is less than an honest day. GR1 (the price rises as he buys) is green, so it is the jump of the price after the fire that pays. For PR and W.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_w_feared_roads | 4d04747b | pass | 36 | 2.6 | 0 |
