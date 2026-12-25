@@ -1,10 +1,10 @@
-# Result 1225_023944_worldgen_gt10 (part, 7 to come, by GT10)
+# Result 1225_023944_worldgen_gt10 (part, 6 to come, by GT10)
 - branch: claude/prod-worldgen-places @ 0b59c99d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 02:46 UTC: test_place_ground, test_place_room, test_wild_places_data, test_wild_country_data, test_culture_forms, test_wild_scenic_lands, test_wild_country_nests.** What is not named here is free. (test_scenic_lands, test_scenic_reach and test_country_nests are on the branch as test_wild_scenic_lands, test_wild_scenic_reach and test_wild_country_nests.)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
-
+| test_wild_places_data | 0b59c99d | pass | 42 | 2.6 | 0 |
 
