@@ -17,6 +17,8 @@
 
 **test_wild_places_journey (4d04747b), 12 of 13: WJ1 counts, and the country's places are in the list now.** `plan_list` holds 43 places, 13 of the valley (`wp:`) and 30 of the country (`wc:`); the row wants at most the valley's own `max_places`. Everything played is green: prompts, cards, acts, saves. The row should count the valley's own places (`wp:` ids) only. A run with REALM_REGION=0 follows and says whether that is all.
 
+**test_wild_hunt_journey (4d04747b), 12 of 13: HJ8, and the game does right.** The row wants exactly two deer lying there at F5; three lie there. All three come back with F9, all three are dressed (7 of meat, 3 hides), the ground's number is the same. So one deer more has died before that point than the test shot for. The run with REALM_REGION=0 follows.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_director | d7bfed25 | pass | 38 | 2.6 | 0 |
