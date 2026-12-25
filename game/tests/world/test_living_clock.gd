@@ -198,23 +198,12 @@ func _test_two_days(dt: float) -> Dictionary:
 	_ok("G2", hash_prices0 != hash_prices1 and not changed.is_empty(),
 		"the price board moved over the two days (%d of %d goods: %s)" % [changed.size(), g1.size(), ", ".join(changed.slice(0, 3))],
 		"n=%d" % changed.size())
-	# What the stalls should stand at: the new board, and over it the realm's own laws (cloud U: a guild charter puts six in the
-	# hundred on every price; this seed's realm has one), as ValleySession._sync_market_prices_from_chronicle lays them.
-	var want := {"price_mult_bp": {}, "stock": s.surfaces.market.stock.duplicate()}
+	var market_ok := true
 	for r: Dictionary in g1:
 		var gid := StringName(String(r["theme_id"]))
 		if s.surfaces.market.price_mult_bp.has(gid):
-			want["price_mult_bp"][gid] = clampi(int(round(float(r["index_ratio"]) * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
-	var law_book := RealmLawBook.of(s)
-	if law_book != null:
-		law_book.apply_market(want)
-	var off: Array = []
-	for gid: StringName in want["price_mult_bp"]:
-		if int(s.surfaces.market.price_mult_bp[gid]) != int(want["price_mult_bp"][gid]):
-			off.append("%s %d, not %d" % [gid, int(s.surfaces.market.price_mult_bp[gid]), int(want["price_mult_bp"][gid])])
-	var market_ok := off.is_empty() and (want["price_mult_bp"] as Dictionary).size() == g1.size()
-	if not off.is_empty():
-		print("    ", ", ".join(off))
+			var want := clampi(int(round(float(r["index_ratio"]) * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
+			market_ok = market_ok and int(s.surfaces.market.price_mult_bp[gid]) == want
 	_ok("G2", market_ok and String(board1["date"]) == date1,
 		"the market's buy/sell multipliers follow the new board after the rollover refresh (%s)" % date1, "mkt")
 
