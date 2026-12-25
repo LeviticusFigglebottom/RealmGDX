@@ -43,3 +43,18 @@ line in `road_life.gd`. Who has gone away: one line in N's `town_city.gd`. Price
 ## Proof wanted
 Every matter, every end, by the book alone (no world); five seeds that are not 1 have a whole matter in each hamlet (people, place,
 neighbour); one played by keys as a newcomer, saved in the middle, F9, and the week after.
+
+## What stands (25 December, 12:00 UTC)
+**In batch 9 by Z:** all of the above, and the way there (QA AUDIT_9):
+- the guided road's last word names the nearest village and why (`breath`), the goal line at home the same, its compass leads into it;
+- a notice a day on the home board, second from the top: the villages' own matters first (`notice`), then small errands to somebody there (`errands`, eight; paid there);
+- in the village the line names one person and what they are doing (`arrive`), the compass leads to them, and **they speak first**;
+- whoever a matter needs comes before the shop's door they stand at; the counters say whom to ask (`TownHamlet.about_more`).
+
+**For batch 10, on `claude/cloud-mq-hamlets10`:** once it is over they know him: somebody calls out to him whenever he comes (`greet`, one for each of the 31 ends).
+
+**Who reads these words elsewhere:** N's evening at the inn (`hint`, `breath`), CT's prides (`HamletBook.runs`, `open`), U's road talk (`road`), the interface's goal line (`free_goal`, `free_point`). Do not rename them without telling these four.
+
+**Tests:** `test_hamlet_book` (no world, five seeds, ten planted faults), `test_hamlet_board` (what sends him out, about 20 min, any seed), `test_hamlet_play` (one matter to the week after its end, about 25 min, any seed). `-- seed=N`; the last two also take `arrive` and `after` for a short look.
+
+**Learnt:** what a goal line says must be a person, not a crowd ("Ask anybody" read as a template the second time). A shop's door takes the key from whoever stands before it. Rain sends people home from the green, not from before a house. Two readers who know nothing find in ten seconds what ten suites do not.
