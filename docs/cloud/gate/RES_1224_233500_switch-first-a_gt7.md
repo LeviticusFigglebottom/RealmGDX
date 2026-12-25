@@ -1,5 +1,5 @@
 # RES 1224_233500_switch-first-a_gt7
-- **in work, 4 to go**, GT7, 2026-12-25 00:15 UTC. claude/cloud-t-switch d7bfed25c, REALM_REGION unset (the open country ON). **Taken by GT7, 00:05 UTC the last of them: test_esc_hamlet_inn, test_we_horse_e2e, test_inn_hour, test_town_work_time, test_town_fair_day, test_wild_encounter_save, test_world_furnished_inn, test_orientation_save_and_multislot, test_flagon_night_counts, test_ws9_census_inn, test_inn_town, test_four_slot_lockstep_soak, test_db_site_after, test_db_barrow_traps, test_site_kept, test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts, test_we_horse_keys.** What is not named here is not mine.
+- **in work, 3 to go**, GT7, 2026-12-25 00:17 UTC. claude/cloud-t-switch d7bfed25c, REALM_REGION unset (the open country ON). **Taken by GT7, 00:05 UTC the last of them: test_esc_hamlet_inn, test_we_horse_e2e, test_inn_hour, test_town_work_time, test_town_fair_day, test_wild_encounter_save, test_world_furnished_inn, test_orientation_save_and_multislot, test_flagon_night_counts, test_ws9_census_inn, test_inn_town, test_four_slot_lockstep_soak, test_db_site_after, test_db_barrow_traps, test_site_kept, test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts, test_we_horse_keys.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **13 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 13 suites.
 
@@ -26,7 +26,7 @@
     - [FAIL] RIDE :: the boom and FOV grow with the gait — boom 5.60 -> 5.01, fov +0.0
     - [FAIL] RIDE :: the rider is carried at her speed (what the wildlife reads) — sneak
     - [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 137.4 us, idle 6.8 us, live average 261.9 us
-    - the same sha with REALM_REGION=0 (green there = it is the switch, red there = it is the tree): still to run
+    - the same sha with REALM_REGION=0 (green there = it is the switch, red there = it is the tree): RED too (rc 1): [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 171.8 us, idle 9.9 us, live average 187.4 us 203 s
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
