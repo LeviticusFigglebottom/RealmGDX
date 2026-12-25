@@ -1,4 +1,4 @@
-# Result 1225_205117_final-a-gt3_gt3 (final, 22:02 UTC, by GT3)
+# Result 1225_205117_final-a-gt3_gt3 (final, 22:12 UTC, by GT3)
 - branch: claude/cloud-z-final @ 86ae59887; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **country_kept, every_script_loads, place_worth, wide_bodies green. data_tools 109 of 112: one real cause, a line of a list, nothing of the game. closed_in_the_valley: all nine rows of the game green, only the planted row is red.**
@@ -10,6 +10,8 @@
 **test_closed_in_the_valley**, the repeat of GT8's red: CV1 and CV2 (closed after 1, 3 and 8 s: ends with 0, nothing left at work) are green here again. CV3, the planted fault, is red, and for another reason than a fast miss: the planted game printed no end and stood still for over 13 minutes, its main thread and its four workers all waiting (no CPU used). **I stopped that child by hand**, so its row and the 1311 s of the suite are not the test's own; its log so far says nothing of the pool. Only the plant leaves the sheets at work; the game's own way of closing does not.
 
 test_place_worth: the "SCRIPT ERROR" its log holds is only the wording of its row WO7. test_country_settings, test_quit_while_loading and the first run of test_closed_in_the_valley are GT8's.
+
+**The plant of closed_in_the_valley, six times more, each by itself (`-- after=1.0 --planted`, two at a time, a limit of 200 s):** 6 of 6 print "CLOSED after 1.0 s: 2 sheets", "LEFT 2" and then never end; none gets as far as the engine's word about the pool. So on this box CV3 is red each time because the planted game hangs, not by chance. Not measured: the same on plain 2671836802, so whether it is new is open. For the next session: CV3 should give its child a time limit and count "hangs" as found, too.
 
 4 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_country_kept, test_place_worth
 
