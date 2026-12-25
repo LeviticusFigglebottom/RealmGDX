@@ -1,4 +1,4 @@
-# Result 1225_143111_motion-tail1_gt5 (partial, 14:43 UTC, by GT5; 2 of 4)
+# Result 1225_143111_motion-tail1_gt5 (partial, 14:44 UTC, by GT5; 3 of 4)
 - taken by GT5, 2026-12-25 14:33 UTC
 - branch: claude/prod-motion-tail @ baa8b2b3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,5 +6,11 @@
 |---|---|---|---|---|---|
 | test_ride_pose | PASS | 72 | 3.1 | 0 | 1 |
 | test_horse_ride | PASS | 93 | 2.9 | 0 | 1 |
+| test_creatures | **red** (exit 1) | 151 | 3.0 | 0 | 1 |
 
-Still to come: test_creatures, test_every_script_loads
+Still to come: test_every_script_loads
+
+### test_creatures: failing lines
+```
+  [FAIL] BAKED :: every creature is baked from its present data - 128 baked, stale ["mammoth", "mammoth_young"] (run tools/creatures/bake_creatures.gd)
+```
