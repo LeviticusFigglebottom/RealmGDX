@@ -1,6 +1,6 @@
 # STATUS QA (independent auditor)
 
-**2026-12-25 12:05 UTC, LEAD: AUDIT_10 on batch 9 87964393d (`claude/cloud-qa-b9`), first answers. Nothing so far that must stop tonight.**
+**2026-12-25 11:50 UTC, LEAD: AUDIT_10 on batch 9 87964393d (`claude/cloud-qa-b9`), first answers. Nothing so far that must stop tonight.**
 - **His old journey (made on 0e1889845, in the saddle by Beloias): opens whole, and nothing has moved.** Place, purse, health, horse, lease, all 15 things by their ids, the four places round him, his map's marks: the same. Changed for the better: Bertha is not at the Flagon any more, Wynn waits there. Saves there, title, Continue: the same again. 0 errors of the game.
 - **AUDIT_9's worst, "nothing sends him out": gone.** The free start's first line is "In Draunbrook, north-east of here, they've barred their granary, and nobody says why". A blind player who only follows goal line and compass got from the board to the village, to the man who talks, to the turned earth and to a hard choice in 45 minutes of the clock. It is the best hour out there I have met.
 - **A bed in a country inn is hidden:** the door says "Take a room at The Drover's Bed"; the card has no row for a room, only "Sit by the fire a while: One sleep a night, from dusk. Until then there is the bench", at 20:40 and at 00:54 alike. The bed is a ware behind "Buy". My player sat on the bench five times in one night. (X, W, PC interface)
