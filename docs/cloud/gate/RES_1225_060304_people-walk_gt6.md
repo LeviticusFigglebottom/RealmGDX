@@ -1,6 +1,6 @@
 # Result 1225_060304_people-walk_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-people-walk @ 9e03991f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_elbows, test_worn_tools, test_headgear, test_body_rules, test_prop_solids, and test_place_bodies_stand parts 1 (lighthouse to wayshrine) and 2 (shepherd_hut to peat_cuttings), 06:05 UTC. **What is not named here is free.**
 
@@ -12,6 +12,7 @@ taken by GT6: suites test_elbows, test_worn_tools, test_headgear, test_body_rule
 | test_body_rules | 9e03991f | pass | 46 | 3.1 | 0 |
 | test_prop_solids | 9e03991f | pass | 32 | 3.1 | 0 |
 | test_elbows (traced) | 9e03991f | **FAIL** rc=2 | 48 | 3.2 | 0 |
+| test_elbows (along_the_arm) | 9e03991f | **FAIL** rc=2 | 48 | 3.2 | 0 |
 
 **test_elbows** @ 9e03991f (rc=2, 50 s)
 ```
@@ -35,6 +36,50 @@ test_elbows (traced) @ 9e03991f, lines asked for:
   GT6 hearthfolk f child, walking, r bone 4: as tested 0.013 | any share 0.013 | half share 0.013 | any bone's corner 0.013 | any bone's face 0.004 | corners within 12 cm by first bone { "0": 55, "1": 106, "3": 25, "4": 252 }
   GT6 hearthfolk f child, walking, l bone 6: as tested 0.105 | any share 0.105 | half share 0.105 | any bone's corner 0.013 | any bone's face 0.004 | corners within 12 cm by first bone { "0": 91, "1": 137, "6": 31, "7": 252 }
   GT6 hearthfolk f child, walking, l bone 7: as tested 0.013 | any share 0.013 | half share 0.013 | any bone's corner 0.013 | any bone's face 0.004 | corners within 12 cm by first bone { "0": 91, "1": 137, "6": 31, "7": 252 }
+FAIL EL2 native bones: no air at the elbow  [0.110 m to the skin: hearthfolk f child, walking, r upper]
+FAIL EL2 script: no air at the elbow  [0.110 m to the skin: hearthfolk f child, walking, r upper]
+```
+
+**test_elbows (along_the_arm)** @ 9e03991f (rc=2, 48 s)
+```
+FAIL EL2 native bones: no air at the elbow  [0.110 m to the skin: hearthfolk f child, walking, r upper]
+FAIL EL2 script: no air at the elbow  [0.110 m to the skin: hearthfolk f child, walking, r upper]
+```
+
+test_elbows (along_the_arm) @ 9e03991f, lines asked for:
+```
+  GT6 hearthfolk f adult, standing, r: tested 0.094 | shoulder is 27.7 cm up | upper arm's skin from 9.4 to 25.4 | forearm's from -24.8 to 3.0 | centimetres with no skin of either: [3, 4, 5, 6, 7, 8]
+  GT6 hearthfolk f adult, standing, l: tested 0.094 | shoulder is 27.6 cm up | upper arm's skin from 9.4 to 25.3 | forearm's from -25.1 to 2.9 | centimetres with no skin of either: [3, 4, 5, 6, 7, 8]
+  GT6 hearthfolk f adult, walking, r: tested 0.097 | shoulder is 28.4 cm up | upper arm's skin from 9.6 to 26.1 | forearm's from -24.5 to 3.1 | centimetres with no skin of either: [4, 5, 6, 7, 8]
+  GT6 hearthfolk f adult, walking, l: tested 0.094 | shoulder is 27.6 cm up | upper arm's skin from 9.4 to 25.3 | forearm's from -23.7 to 3.2 | centimetres with no skin of either: [4, 5, 6, 7, 8]
+  GT6 hearthfolk m adult, standing, r: tested 0.082 | shoulder is 27.2 cm up | upper arm's skin from 8.2 to 27.1 | forearm's from -25.9 to 4.3 | centimetres with no skin of either: [5, 6, 7]
+  GT6 hearthfolk m adult, standing, l: tested 0.082 | shoulder is 27.1 cm up | upper arm's skin from 8.1 to 27.0 | forearm's from -26.2 to 4.3 | centimetres with no skin of either: [5, 6, 7]
+  GT6 hearthfolk m adult, walking, r: tested 0.084 | shoulder is 27.9 cm up | upper arm's skin from 8.4 to 27.9 | forearm's from -25.6 to 4.2 | centimetres with no skin of either: [5, 6, 7]
+  GT6 hearthfolk m adult, walking, l: tested 0.082 | shoulder is 27.1 cm up | upper arm's skin from 8.1 to 27.0 | forearm's from -24.7 to 4.1 | centimetres with no skin of either: [5, 6, 7]
+  GT6 hearthfolk f child, standing, r: tested 0.106 | shoulder is 22.0 cm up | upper arm's skin from 10.6 to 19.8 | forearm's from -20.6 to 1.1 | centimetres with no skin of either: [2, 3, 4, 5, 6, 7, 8, 9]
+  GT6 hearthfolk f child, standing, l: tested 0.106 | shoulder is 21.9 cm up | upper arm's skin from 10.5 to 19.8 | forearm's from -20.8 to 1.0 | centimetres with no skin of either: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  GT6 hearthfolk f child, walking, r: tested 0.110 | shoulder is 22.9 cm up | upper arm's skin from 11.0 to 20.7 | forearm's from -20.6 to 1.1 | centimetres with no skin of either: [2, 3, 4, 5, 6, 7, 8, 9, 10]
+  GT6 hearthfolk f child, walking, l: tested 0.105 | shoulder is 21.8 cm up | upper arm's skin from 10.5 to 19.7 | forearm's from -19.2 to 1.5 | centimetres with no skin of either: [2, 3, 4, 5, 6, 7, 8, 9]
+  GT6 hearthfolk m child, standing, r: tested 0.087 | shoulder is 23.0 cm up | upper arm's skin from 8.7 to 21.2 | forearm's from -22.3 to 2.3 | centimetres with no skin of either: [3, 4, 5, 6, 7]
+  GT6 hearthfolk m child, standing, l: tested 0.087 | shoulder is 23.0 cm up | upper arm's skin from 8.7 to 21.2 | forearm's from -22.6 to 2.2 | centimetres with no skin of either: [3, 4, 5, 6, 7]
+  GT6 hearthfolk m child, walking, r: tested 0.090 | shoulder is 23.9 cm up | upper arm's skin from 9.0 to 22.1 | forearm's from -22.3 to 2.3 | centimetres with no skin of either: [3, 4, 5, 6, 7, 8]
+  GT6 hearthfolk m child, walking, l: tested 0.087 | shoulder is 22.9 cm up | upper arm's skin from 8.6 to 21.0 | forearm's from -20.9 to 2.6 | centimetres with no skin of either: [3, 4, 5, 6, 7]
+  GT6 fjordfolk f elder, standing, r: tested 0.034 | shoulder is 28.4 cm up | upper arm's skin from 3.2 to 25.6 | forearm's from -24.2 to 2.6 | centimetres with no skin of either: []
+  GT6 fjordfolk f elder, standing, l: tested 0.034 | shoulder is 28.3 cm up | upper arm's skin from 3.2 to 25.5 | forearm's from -24.5 to 2.7 | centimetres with no skin of either: []
+  GT6 fjordfolk f elder, walking, r: tested 0.035 | shoulder is 29.1 cm up | upper arm's skin from 3.3 to 26.2 | forearm's from -23.9 to 2.6 | centimetres with no skin of either: []
+  GT6 fjordfolk f elder, walking, l: tested 0.034 | shoulder is 28.3 cm up | upper arm's skin from 3.2 to 25.5 | forearm's from -23.3 to 2.6 | centimetres with no skin of either: []
+  GT6 fjordfolk m adult, standing, r: tested 0.064 | shoulder is 29.2 cm up | upper arm's skin from 6.2 to 31.7 | forearm's from -27.5 to 3.5 | centimetres with no skin of either: [4, 5]
+  GT6 fjordfolk m adult, standing, l: tested 0.063 | shoulder is 29.1 cm up | upper arm's skin from 6.2 to 31.6 | forearm's from -27.8 to 3.5 | centimetres with no skin of either: [4, 5]
+  GT6 fjordfolk m adult, walking, r: tested 0.065 | shoulder is 29.9 cm up | upper arm's skin from 6.4 to 32.4 | forearm's from -27.0 to 3.6 | centimetres with no skin of either: [4, 5]
+  GT6 fjordfolk m adult, walking, l: tested 0.063 | shoulder is 29.1 cm up | upper arm's skin from 6.2 to 31.6 | forearm's from -26.4 to 3.6 | centimetres with no skin of either: [4, 5]
+  GT6 wellfolk f adult, standing, r: tested 0.021 | shoulder is 29.6 cm up | upper arm's skin from 1.9 to 27.3 | forearm's from -25.5 to 4.2 | centimetres with no skin of either: []
+  GT6 wellfolk f adult, standing, l: tested 0.021 | shoulder is 29.5 cm up | upper arm's skin from 1.9 to 27.2 | forearm's from -25.8 to 4.3 | centimetres with no skin of either: []
+  GT6 wellfolk f adult, walking, r: tested 0.021 | shoulder is 30.3 cm up | upper arm's skin from 1.9 to 28.0 | forearm's from -25.2 to 4.2 | centimetres with no skin of either: []
+  GT6 wellfolk f adult, walking, l: tested 0.021 | shoulder is 29.5 cm up | upper arm's skin from 1.9 to 27.2 | forearm's from -24.6 to 4.1 | centimetres with no skin of either: []
+  GT6 clanfolk m elder, standing, r: tested 0.023 | shoulder is 27.1 cm up | upper arm's skin from 1.7 to 26.9 | forearm's from -25.5 to 2.4 | centimetres with no skin of either: []
+  GT6 clanfolk m elder, standing, l: tested 0.023 | shoulder is 27.0 cm up | upper arm's skin from 1.7 to 26.8 | forearm's from -25.8 to 2.4 | centimetres with no skin of either: []
+  GT6 clanfolk m elder, walking, r: tested 0.023 | shoulder is 27.8 cm up | upper arm's skin from 1.7 to 27.6 | forearm's from -25.3 to 2.5 | centimetres with no skin of either: []
+  GT6 clanfolk m elder, walking, l: tested 0.023 | shoulder is 27.0 cm up | upper arm's skin from 1.7 to 26.8 | forearm's from -24.3 to 2.5 | centimetres with no skin of either: []
 FAIL EL2 native bones: no air at the elbow  [0.110 m to the skin: hearthfolk f child, walking, r upper]
 FAIL EL2 script: no air at the elbow  [0.110 m to the skin: hearthfolk f child, walking, r upper]
 ```
