@@ -34,3 +34,5 @@ FIX CRIME: 14/14 passed
 
 **Taken by GT8 on claude/pc-country-on 4d04747b: test_crime_seen, test_fix_companions, test_fix_crime, test_fix_forge, test_fix_lessons, test_groom_bound, test_laws_journey, test_life_bond, test_life_companions, test_life_factions, test_life_family_home, test_life_inheritance.** What is not named here is not mine.
 
+
+**GT8 has this whole list: also test_life_law, test_life_property, test_life_regard, test_life_regard_station, test_life_silence, test_life_skills, test_realm_law_book, test_silence_rules, test_sleep_frame, test_stop_and_ask_tithe, test_stop_and_ask_toll, test_valley_life_hook, test_w_dear_morning, test_w_watch_comes, test_we_house_e2e.**
