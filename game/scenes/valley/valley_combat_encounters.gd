@@ -2802,7 +2802,9 @@ func _spar_over(f: Dictionary, rows: Array, dt: float) -> void:
 	for r: Dictionary in rows:
 		if bool(r.get("ally", false)):
 			continue
-		near = minf(near, _flat_dist(f["pos"] as Vector3, r["pos"] as Vector3))
+		# From where the bout began, not from him: he comes after a man who walks off, and measured from him nobody ever left (the
+		# town offers nothing in a bout, so the smith's and the inn's keys were dead for its three minutes).
+		near = minf(near, _flat_dist(f.get("spar_at", f["pos"]) as Vector3, r["pos"] as Vector3))
 		if bool(r["down"]) and (int(r["slot"]) == int(f.get("target_slot", -1)) or rows.size() == 1):
 			why = "hero_down"
 	f["spar_far_t"] = float(f.get("spar_far_t", 0.0)) + dt if near > SPAR_LEFT_M else 0.0
@@ -3470,6 +3472,7 @@ func start_sparring_duel() -> Dictionary:
 		_brain_select_attack(duelist, "")
 	duelist["spar_t"] = 0.0
 	duelist["spar_far_t"] = 0.0
+	duelist["spar_at"] = duelist["pos"]
 	duelist["state"] = "chase"
 	duelist["state_t"] = 0.0
 	duelist["cooldown_t"] = 0.65

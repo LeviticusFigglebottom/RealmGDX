@@ -77,9 +77,7 @@ func _save() -> void:
 	await J.press(self, &"quick_save")
 
 
-## In the open country a load holds him under the loading card till his ground is live, and a key pressed under it is not taken: he waits before and after.
 func _load() -> void:
-	await _set_down()
 	await J.press(self, &"quick_load")
 	await J.frames(self, 4)
 	field = SpellField.of(v)
@@ -88,12 +86,6 @@ func _load() -> void:
 	await _set_down()
 	var b := field.pack_slot(slot)
 	under.append([snappedf(float(Time.get_ticks_msec() - t0) / 1000.0, 0.1), a, b, int(_caster().stats.begun) if _caster() != null else 0])
-
-
-func _set_down() -> void:
-	var t0 := Time.get_ticks_msec()
-	while v.world.is_held(v.player_actor) and Time.get_ticks_msec() - t0 < 90000:
-		await J.frames(self, 1)
 
 
 ## A spell of `school` on one body, from two metres off, as a bolt that has reached him.
