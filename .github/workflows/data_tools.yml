@@ -26,6 +26,8 @@ jobs:
             tools/textgen_preview/requirements.txt
             tools/m4_check/requirements.txt
             tools/ui_art/requirements.txt
+      - name: Install ffmpeg (audio_audit, audio_synth, level_audit and music_synth read and write audio through it)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Install requirements
         run: python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt -r tools/m4_check/requirements.txt -r tools/ui_art/requirements.txt
       - name: Data tool gates
