@@ -459,3 +459,4 @@
 - heartbeat 2026-12-25 12:03 UTC (running: 1225_111441_z-b9-core_gt4 test_db_riddle_reach,1225_111441_z-b9-core_gt4 test_site_content,1225_111441_z-b9-core_gt4 test_room_blueprints,1225_111441_z-b9-core_gt4 test_matter_watch_moves; 163 waiting)
 - heartbeat 2026-12-25 12:21 UTC (running: 1225_111441_z-b9-core_gt4 test_db_riddle_reach,1225_111441_z-b9-core_gt4 test_lock_sight,1225_111441_z-b9-core_gt4 test_valley_player_words; 147 waiting)
 - heartbeat 2026-12-25 12:39 UTC (running: 1225_111441_z-b9-core_gt4 test_db_riddle_reach,1225_111441_z-b9-core_gt4 test_war_band_journey,1225_122203_z-b9-last_gt4 test_land_haze; 144 waiting)
+- heartbeat 2026-12-25 12:57 UTC (running: 1225_111441_z-b9-core_gt4 test_sellsword_muster_journey,1225_122203_z-b9-last_gt4 test_hamlet_board; 128 waiting)
