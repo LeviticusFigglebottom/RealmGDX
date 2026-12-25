@@ -79,7 +79,7 @@ static func his(lv: LivingValley) -> Dictionary:
 		heaps.append(_v3(ValleyGear._heap_at(h)))
 	var st: Dictionary = WildPlacesStore.of(lv.session).save_shared_dict()
 	return {"horse_is": String(ValleyMounts.of(lv).body(lv.local_slot).mode), "hero": _v3(lv.player_actor.global_position), "horse": _v3(ValleyMounts.of(lv).body(lv.local_slot).global_position), "heaps": heaps,
-		"places": JSON.parse_string(JSON.stringify(st["places"], "", true)), "found": WildPlacesStore.of(lv.session).slot(lv.local_slot)["discovered"].size(),
+		"places": JSON.parse_string(JSON.stringify(st["places"], "", true)), "found": WildPlacesStore.of(lv.session).slot(lv.local_slot)["discovered"].size(), "found_ids": WildPlacesStore.of(lv.session).slot(lv.local_slot)["discovered"].keys(),
 		"seen": MapKnowledge.of(lv).revealed_cells(lv.local_slot), "deed": lv.session.country_rev, "listed": vp.country_list.size()}
 
 

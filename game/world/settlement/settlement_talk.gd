@@ -183,7 +183,8 @@ func choose(choice: String) -> Dictionary:
 
 
 ## The settlement's own lines on top of the service's: one as the talk opens, RUMOUR_LINES under "Rumours?".
-func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
+func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
+	var resp := ValleyCarters.far_decorate(host, player_slot, _here_sid(), resp_in)   # cloud MQ: grain he has brought them
 	var npc := int(resp.get("npc", 0))
 	var b := _book()
 	if npc == 0 or b.is_empty() or bool(resp.get("closed", false)):
@@ -195,6 +196,11 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		return resp
 	var said: Dictionary = b["said"]
 	var lines: Array = resp.get("lines", [])
+	var guest := TownCity.guest_line(host, crowd(), crowd().agent(talking_key)) if opening and crowd() != null else ""      # lane N: in from a village for the market
+	if guest != "":
+		lines.append({"who": npc, "text": guest, "kind": "place", "place": _cur})
+		resp["lines"] = lines
+		return resp
 	if opening:
 		lines.append_array(_trouble(npc))
 		lines.append_array(_news(npc, b))
@@ -212,6 +218,16 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	return resp
 
 
+## The Chronicle's id of the settlement whose people he talks with (0: none).
+func _here_sid() -> int:
+	var sc := crowd()
+	if sc != null:
+		for t: SettlementCrowd.Town in sc.towns:
+			if String(t.rec["id"]) == _cur:
+				return int(t.rec.get("settlement_id", 0))
+	return 0
+
+
 ## Cloud Y (G128): what is wrong in the town he has just come into, from the first person he talks to there.
 func _trouble(npc: int) -> Array:
 	var out: Array = []
@@ -224,10 +240,16 @@ func _trouble(npc: int) -> Array:
 
 
 func _scene_choice(choice: String) -> Dictionary:
-	if choice != WeWeatherLife.ASK_ID:
+	if choice == WeWeatherLife.ASK_ID:
+		var a := crowd().agent(talking_key) if crowd() != null else null
+		return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
+	if choice != ValleyCarters.BROUGHT:
 		return {}
-	var a := crowd().agent(talking_key) if crowd() != null else null
-	return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
+	var said := ValleyCarters.far_give(host, player_slot, _here_sid())
+	var out: Dictionary = last_response.duplicate(true)
+	out["lines"] = [{"who": talking, "text": said, "kind": "deed", "feel": "pleased"}]
+	out["menu"] = (out.get("menu", []) as Array).filter(func(r: Dictionary) -> bool: return String(r.get("id", "")) != ValleyCarters.BROUGHT)
+	return out
 
 
 ## Section 14: the work done here is heard here. The first resident talked to after a quest, contract, caravan or deed

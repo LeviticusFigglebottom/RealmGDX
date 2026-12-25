@@ -3,7 +3,7 @@
   "schema_version": 1,
   "doc": "Where monsters live in the open country (game/ai/wild_monsters.gd). The country is cut in cells of cell_m; each may hold one lair, chosen from its biome's own monsters[] rows (data/biomes/<id>.json: species, weight, lair) with the weights turned by tone (content.whimsy, content.dark_places). Who is there is the same on every visit; a lair that was cleared stays empty for the journey.",
   "cell_m": 176,
-  "chance": {"off": 0.0, "low": 0.42, "normal": 0.6, "high": 0.82},
+  "chance": {"off": 0.0, "none": 0.0, "low": 0.42, "normal": 0.6, "medium": 0.6, "high": 0.82, "very_high": 0.95},
   "stream_m": 170,
   "town_margin_m": 45,
   "hub_radius_m": 300,

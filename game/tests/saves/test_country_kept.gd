@@ -39,7 +39,7 @@ static func _same(a: Variant, b: Variant) -> bool:
 static func _wild(st: Dictionary) -> String:
 	var out := {}
 	for id: String in st:
-		if id.begins_with("wc:"):
+		if id.begins_with("wc:") and not (st[id] as Dictionary).is_empty():      # asked after, nothing done there
 			out[id] = st[id]
 	return JSON.stringify(out, "", true)
 
@@ -65,6 +65,46 @@ static func _been(lv: LivingValley, at: Vector2, m: float) -> bool:
 			if Vector2(x, z).distance_to(at) <= m and mk.is_revealed(lv.local_slot, x, z):
 				return true
 	return false
+
+
+## The bodies the places have got since: none where he has been, and none on a road, in water, on a site or on a stone by the road.
+func _bodies(lv: LivingValley, name: String, taken: String) -> void:
+	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	var stood := 0
+	var bare := 0
+	var wrong: Array = []
+	for r: Dictionary in vp.country_list + ValleyPlaces.nest_bodies(vp.wn, vp.country_nests):
+		var id := String(r["id"])
+		if not PoiBody.has_body(String(r["poi"])):
+			continue
+		if not vp.bodies.rows.has(id):
+			bare += 1
+			continue
+		stood += 1
+		var lie: Dictionary = vp.bodies.rows[id]["lie"]
+		if not bool(lie["clear"]) or id == taken:
+			wrong.append(id)
+		var box := PoiBody.corners(lie["mid"], PoiBody.half_of(String(r["poi"])), float(lie["yaw"]))
+		for it: Dictionary in lv.world.region.roadside.items:
+			if Geometry2D.is_point_in_polygon(it["pos"], box):
+				wrong.append([id, it["kind"], it["pos"]])
+	_ok(stood > 0 and bare > 0 and wrong.is_empty() and not vp.bodies.rows.has(taken), "%s: %d old places and dens have got a body, %d stay as they were; wrong: %s" % [name, stood, bare, str(wrong)])
+
+
+## The place he half emptied: no body, but the marker and the folk it had (built as for every place without a body), the words of its card
+## and its state. `was` (wild_places.json of 0e1889845, written into the expectation from its own file).
+func _as_he_knew_it(lv: LivingValley, name: String, id: String, was: Dictionary) -> void:
+	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	var row: Dictionary = vp.plan_row(id)
+	var poi := String(row["poi"])
+	var e: Dictionary = vp.wp.places[poi]
+	var tpl := String(e["template"])
+	var props: Dictionary = vp.wp.valley["props"]
+	var now := {"poi": poi, "title": e["title"], "prompt": e["prompt"], "line": e["line"], "item": e.get("item", ""), "occupants": e.get("occupants", {}),
+		"prop": props["places"].get(poi, props["templates"].get(tpl, props["templates"]["wonder"])), "folk": props["people"].get(poi, props["people"].get(tpl, {}))}
+	var ctx: Dictionary = vp._ctx(lv, row)
+	var states: Array = vp.wp.states_of(poi, ctx["st"], int(ctx["day"]), float(ctx["hour"]), ctx["facts"])
+	_ok(not PoiBody.stands(row) and now == was and "looted" in states, "%s: %s is as he knew it, states %s" % [name, str(was["title"]), str(states)])
 
 
 func _on_ground(lv: LivingValley, name: String) -> void:
@@ -120,14 +160,38 @@ func _run() -> void:
 			_ok(grown.size() >= 20 and near.is_empty() and (turn == "opened" or grown == first), "%s: %d new places, none where he has been or on anything that was there %s" % [here, grown.size(), str(near.slice(0, 5))])
 			first = grown
 			var his := Known.his(lv)
-			_ok(_wild(his["places"]) == _wild(did["places"]) and _wild(did["places"]) != "{}" and int(his["found"]) == int(did["found"]), here + ": what he found and took is as he left it")
+			_ok(_wild(his["places"]) == _wild(did["places"]) and _wild(did["places"]) != "{}" and his["found_ids"] == [String(want["did"]["place"])], "%s: what he found and took is as he left it: %s, found %s (was %s, %s)" % [here, _wild(his["places"]), str(his["found_ids"]), _wild(did["places"]), str(want["did"]["place"])])
 			_ok((his["heaps"] as Array).size() == (did["heaps"] as Array).size(), "%s: %d heaps lie there" % [here, (his["heaps"] as Array).size()])
-			_ok(_same(his["horse"], did["horse"]) and Vector2(his["hero"][0], his["hero"][2]).distance_to(Vector2(did["hero"][0], did["hero"][2])) < 0.3,
+			_ok(["hero", "horse"].all(func(k: String) -> bool: return Vector2(his[k][0], his[k][2]).distance_to(Vector2(did[k][0], did[k][2])) < 0.3),
 				"%s: he stands at %s and she at %s" % [here, str(his["hero"]), str(his["horse"])])
+			_bodies(lv, here, String(want["did"]["place"]))
+			_as_he_knew_it(lv, here, String(want["did"]["place"]), want["view"])
 			_on_ground(lv, here)
+			for a: String in args:
+				if a.begins_with("ground="):          # the heights of that game (gen_country_kept_fixture.gd): how far the land has moved
+					var then: PackedFloat64Array = FileAccess.open(a.trim_prefix("ground=").path_join(FIX.get_file() % seed_v + "_ground.bin"), FileAccess.READ).get_var()
+					var today := Known.ground(lv)
+					var n := 0
+					var most := 0.0
+					for i in then.size():
+						n += int(absf(then[i] - today[i]) > 0.05)
+						most = maxf(most, absf(then[i] - today[i]))
+					print("ground: %d of %d points moved, %.2f m at the most" % [n, then.size(), most])
 			var lay: RegionLay = RegionLay.register(lv.session)
 			var key := RegionLay.key_of(seed_v, lv.world.settlement_id)
-			_ok(lay.said(key, "places") != "" and lay.said(key, "nests") != "", "%s: its places are written down (%d KB)" % [here, lay.said(key, "places").length() / 1024])
+			_ok(lay.said(key, "places") != "" and lay.said(key, "nests") != "" and lay.said(key, "plan") != "", "%s: its plan and its places are written down (%d and %d KB)" % [here, lay.said(key, "plan").length() / 1024, lay.said(key, "places").length() / 1024])
+			if args.has("cost"):                      # what the plan in the record adds to a save, on the main thread
+				var rec: Dictionary = lay.records[key]
+				var ms := {true: [], false: []}
+				for k in 6:
+					var plan_said: String = rec["plan"]
+					if k % 2 == 1:
+						rec["plan"] = ""
+					var t0 := Time.get_ticks_usec()
+					lv.action_quick_save()
+					(ms[k % 2 == 0] as Array).append(snappedf((Time.get_ticks_usec() - t0) / 1000.0, 0.1))
+					rec["plan"] = plan_said
+				print("cost: a save with the plan %s ms, without %s ms" % [str(ms[true]), str(ms[false])])
 			_ok(bool(lv.action_quick_save().get("ok", false)), here + ": saves")
 			p = tmp.path_join("again%d.rlmsav" % seed_v)
 			DirAccess.copy_absolute(lv.quick_save_path(), p)

@@ -125,33 +125,6 @@ func fit(kind: String, near: Vector2, reach := 0.0, over := {}) -> Dictionary:
 	return best
 
 
-const BEHIND: Array[String] = ["level", "open", "wood", "roadside"]      # the words whose ground may lie anywhere: what `behind` can try
-
-## Ground for `kind` so that one who comes to it stands at `at`: the thing itself behind him, looking to him and the road, or a
-## little aside of it. {} where it does not fit just there; no other spot is looked for.
-func behind(kind: String, at: Vector2) -> Dictionary:
-	var row := row_of(kind)
-	if row.is_empty() or not String(row["ground"]) in BEHIND or row.has("lands") or row.has("flat_behind"):
-		return {}
-	var road := road_near(at)
-	if not (road[0] as Vector2).is_finite():
-		return {}
-	var lh := _lh(row)
-	var off := _off(row)
-	for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0]:
-		var yaw := _yaw_to(at, road[0]) + turn
-		var c := at - Poi.turn_yaw(yaw, Vector2(0.0, lh.y + 1.5))
-		var rd := _road_m(c) - lh.length() * 0.6
-		if rd < off.x - 16.0 or rd > off.y or row.has("woods") and design.woods(c.x, c.y) < float(row["woods"]):
-			continue
-		var g := _look(kind, row, c, yaw, {})
-		if not g.is_empty() and (g["call"] as Vector2).distance_to(at) < 1.0:
-			g["call"] = at
-			(g["keep_clear"] as Array).append(Vector3(at.x, at.y, KEEP_M))
-			return g
-	return {}
-
-
 ## How far the ground behind a place runs on open, dry and within a metre and a half of its own level, `most` at the most.
 func _flat_behind(g: Dictionary, most: float) -> float:
 	var lh: Vector2 = g["half"]

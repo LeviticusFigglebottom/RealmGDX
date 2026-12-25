@@ -56,6 +56,26 @@ static func of(holder: Object) -> MapKnowledge:
 	return register(s)
 
 
+func slots() -> Array:
+	return _slots.keys()
+
+
+## Has anyone been, or seen from a height, within `m` metres of a point? Yes beyond the map's edge: there it does not know.
+func anyone_was_near(at: Vector2, m: float) -> bool:
+	var c0 := cell_of(at.x - m, at.y - m)
+	var c1 := cell_of(at.x + m, at.y + m)
+	if not in_grid(c0) or not in_grid(c1):
+		return true
+	for s: int in _slots:
+		var fog: PackedByteArray = _slots[s]["fog"]
+		for cz in range(c0.y, c1.y + 1):
+			for cx in range(c0.x, c1.x + 1):
+				var i := cz * GRID + cx
+				if (fog[i >> 3] >> (i & 7)) & 1 == 1 and Rect2(ORIGIN_M + cx * CELL_M, ORIGIN_M + cz * CELL_M, CELL_M, CELL_M).grow(m).has_point(at):
+					return true
+	return false
+
+
 static func register(session: Object) -> MapKnowledge:
 	if session == null:
 		return null

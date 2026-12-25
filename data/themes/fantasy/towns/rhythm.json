@@ -67,6 +67,7 @@
    "rich": "Today. The barns are full, and the town pays for the most of your seat.",
    "plain": "Today. All are welcome. A seat costs {cost} {money}.",
    "none.hunger": "{Said}. No feast is held. What is in the bins has to last.",
+   "none.dark": "{Said}. No fire in the square, no fiddler. Keep it at your own hearth, and be there before dusk.",
    "none.siege": "{Said}. No feast is held while the gates are watched.",
    "none.fire": "{Said}. No feast is held. Every hand is wanted at the pumps."
   },

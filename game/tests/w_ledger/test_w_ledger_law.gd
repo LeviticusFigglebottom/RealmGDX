@@ -127,6 +127,8 @@ func _rest() -> int:
 		await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
 		await LJ.press(self, v, &"interact")
 		await _frames(2)
+		LJ.take_shift(v)          # the smith asks first
+		await _frames(4)
 	# 2 m out from the door, facing out (E acts only under the rest's words: QA audit 1 item 3).
 	await LJ.walk_to(self, v, door + od * 2.0, 0.0)
 	LJ.face(v, door + od * 9.0)
@@ -237,7 +239,9 @@ func _run() -> void:
 
 	# ---- WL5: the honest stall reads the mark ----
 	var c5 := purse()
+	ValleyRegard.planted_blind = true      # this is of the mark on the ware: a keeper who knew him wanted would not trade at all (SP S26)
 	var offered := await _at_stall(st, "offer_goods")
+	ValleyRegard.planted_blind = false
 	await _clear_cards()
 	var tx: Array = v.session.hub_cc.underworld.ledger_by_slot.get(slot, [])
 	var last_tx: Dictionary = tx[-1] if not tx.is_empty() else {}
