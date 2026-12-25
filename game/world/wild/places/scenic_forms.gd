@@ -95,7 +95,7 @@ static func make_form(id: String, key: int, ground := PackedFloat32Array(), leve
 	m.call(&"set_groups", _roles)
 	m.call(&"_shape_it", id)
 	var out: Dictionary = m.call(&"result")
-	for k: String in ["solids", "water", "lights", "beasts", "swing", "ride", "lamp"]:
+	for k: String in ["solids", "water", "lights", "beasts", "swing", "ride", "lamp", "lost"]:
 		out[k] = m.get(StringName(k))
 	out["spot"] = f["spot"]
 	out["radius"] = f["radius"]

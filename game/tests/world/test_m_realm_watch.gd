@@ -250,7 +250,7 @@ func _test_journey_start(j: Dictionary) -> Dictionary:
 	_ok("W1", not war.is_empty() and String(war.text).contains("at war with") and String(war.text).contains("souls"),
 		"the war already running is proclaimed: %s" % String(war.get("text", "")), "war")
 	var siege: Dictionary = kinds.get("siege", {})
-	_ok("W1", not siege.is_empty() and String(siege.text).contains("besieged by") and String(siege.text).contains(" m from"),
+	_ok("W1", not siege.is_empty() and String(siege.text).contains("besieged by") and String(siege.text).contains("walk from"),
 		"the siege within reach is proclaimed: %s" % String(siege.get("text", "")), "siege")
 	var levy: Dictionary = kinds.get("levy", kinds.get("levy_ongoing", {}))
 	var marched: Array = levy.get("marched", [])

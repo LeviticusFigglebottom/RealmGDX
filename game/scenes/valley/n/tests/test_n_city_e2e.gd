@@ -11,7 +11,7 @@ extends SceneTree
 ##   CE9 CURFEW   a war's curfew: one of the watch tells him to go in, and an hour later the next takes a fine, once a night
 ##   CE8 FIRE     the Chronicle's own fire in the city (lit by a deed, by code): a house in flames, people with buckets, he among them by E
 ##   CE5 QUARTER  a keeper in the fine quarter asks more for the same thing than one in the poor (where the city has both)
-##   CE6 KEPT     F5 and F9 in the city: the same day, the same people in the same places; a week on, it lives again
+##   CE6 KEPT     F5 and F9 in the city: the same day, the same people in the same places, but those whose house has burnt since, who live next door; a week on, it lives again
 ## Planted: N_CITY_PLANT=seven_to_six (the plain day): CE1 red.
 ##   REALM_REGION=1 godot --headless --path game --script res://scenes/valley/n/tests/test_n_city_e2e.gd [-- preset=old_empire seed=1]
 
@@ -437,11 +437,11 @@ func _look() -> Dictionary:
 
 ## The same place in every hour, to a hand's breadth. (It found a fault: a town that woke before its houses had grown kept the planner's
 ## doors, up to 1.8 m beside the doorway, and had others after a load. SettlementCrowd._hang_doors.)
-static func _same_day(a: Array, b: Array) -> bool:
+static func _same_day(a: Array, b: Array, breadth := 0.1) -> bool:
 	if a.size() != b.size():
 		return false
 	for h in a.size():
-		if a[h][0] != b[h][0] or a[h][1] != b[h][1] or (a[h][2] as Vector2).distance_to(b[h][2]) > 0.1:
+		if a[h][0] != b[h][0] or a[h][1] != b[h][1] or (a[h][2] as Vector2).distance_to(b[h][2]) > breadth:
 			return false
 	return true
 
@@ -492,21 +492,32 @@ func _kept() -> void:
 	await _hung()
 	clear_fights()
 	var now := _look()
-	var same := now.size() == before.size() and before.keys().all(func(k: String) -> bool: return _same_day(before[k], now.get(k, [])))
+	# What the fire of CE8 has ruined is seen in ruins after a load (FC): its people live next door then. Everybody else has the same day.
+	var stood1 := _stands()
+	var burnt: Array = stood0.keys().filter(func(b9: String) -> bool: return not String(stood0[b9]).contains(" ruin,") and String(stood1.get(b9, "")).contains(" ruin,"))
+	var hit := func(k: String) -> bool: return (before[k] as Array).any(func(p: Array) -> bool: return String(p[1]).trim_prefix("b:") in burnt)
+	var housed := burnt.all(func(b9: String) -> bool: return String(stood1[b9]).contains(", 0 live there"))
+	print("NOTE in ruins since: %d houses, %d people" % [burnt.size(), before.keys().filter(hit).size()])
+	# Where nobody stands inside another (SettlementCrowd._room), who comes later steps aside. A guest from a burnt house has other places to
+	# go, so a few who come after him in the list stand a step or five from where they stood, at the same thing in the same hour: 5 of 562 in
+	# FC's run (INBOX_N, 25 December 09:43 UTC). That is no other day. More than one in fifty, or anybody at another thing, is.
+	var aside := before.keys().filter(func(k: String) -> bool: return not hit.call(k) and not _same_day(before[k], now.get(k, [])) and _same_day(before[k], now.get(k, []), 5.0)).size()
+	print("NOTE a few steps aside: %d of %d" % [aside, before.size()])
+	var same: bool = now.size() == before.size() and housed and aside * 50 <= before.size() and (not burnt.is_empty() or aside == 0) \
+		and before.keys().all(func(k: String) -> bool: return hit.call(k) or _same_day(before[k], now.get(k, []), 5.0))
 	if not same:
 		print("NOTE before %s\nNOTE after  %s" % [st0, str([tw().day, SettlementTalk.crowd_of(v).sky_asks]).left(900)])
 		var shops1 := TownCity.shops_of(tl, v, sid)
 		for bid: String in shops0.merged(shops1):
 			if shops0.get(bid, "") != shops1.get(bid, ""):
 				print("NOTE house %s was a %s, is a %s" % [bid, shops0.get(bid, "-"), shops1.get(bid, "-")])
-		var stood1 := _stands()
 		for bid2: String in stood0.merged(stood1):
 			if stood0.get(bid2, "") != stood1.get(bid2, ""):
 				print("NOTE %s was %s, is %s" % [bid2, stood0.get(bid2, "-"), stood1.get(bid2, "-")])
 		var others := 0
 		for k: String in before:
 			var is_now: Array = now.get(k, [])
-			if not _same_day(before[k], is_now):
+			if not hit.call(k) and not _same_day(before[k], is_now):
 				others += 1
 				if others <= 6:
 					for h in 24:

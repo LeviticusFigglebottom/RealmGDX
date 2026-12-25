@@ -78,12 +78,15 @@ func _talk() -> void:
 	var ids: Array = st.persons.keys().filter(func(i: int) -> bool: return i != pid and String(st.token(int(st.persons[i].get("role", 0)))).begins_with("role."))
 	ids.sort()
 	var told: Array = []
+	var for_known := 0
 	for i: int in ids.slice(0, 6):
-		v.session.deeds.dialogue.choose(pid, i, "open")
+		for l0: Dictionary in (v.session.deeds.dialogue.choose(pid, i, "open") as Dictionary).get("lines", []):
+			for_known += int(l0.has("to_known") and String(l0["to_known"]) != "" and not hello.has(String(l0["to_known"])))
 		for l: Dictionary in (v.session.deeds.dialogue.choose(pid, i, "topic:rumours") as Dictionary).get("lines", []):
 			if l.has("fate"):
 				told.append(String(l["text"]))
 	print("  news: %s" % str(told))
+	u.check(for_known > 0, "AS06b what marks the world has words for one who knows him, too", for_known)
 	u.check(told.any(func(t: String) -> bool: return rows.any(func(r: Dictionary) -> bool: return t.contains(String(r["realm"])) or t.contains(String(r["old_realm"])))) and not str(told).contains("{"),
 		"AS06 asked for news they tell of a taken town by name", told)
 

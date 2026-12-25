@@ -378,7 +378,7 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 	ids.sort()
 	for id: int in ids:
 		var f := int(store.persons[id].flags)
-		if (f & E.P_ALIVE) != 0 and (f & (E.P_PLAYER | E.P_OUTLAW | E.P_CAPTIVE)) == 0:
+		if (f & E.P_ALIVE) != 0 and (f & (E.P_PLAYER | E.P_OUTLAW | E.P_CAPTIVE)) == 0 and not store.is_visitor(id):
 			hearers.append(id)
 	if hearers.is_empty():
 		return 0
@@ -707,7 +707,8 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	var observers: Array = opts.get("observers", [])
 	var los: Callable = opts.get("los", Callable())
 	var wit: Array = Witness.witnesses(store, agent, victim, pos, observers, los, String(opts.get("mode", "")))
-	var hid: Array = Witness.hidden_from(store, agent, victim, pos, observers, los, String(opts.get("mode", "")))   # cloud WE: the weather hid it from these
+	var hid: Array = Witness.hidden_from(store, agent, victim, pos, observers, los, String(opts.get("mode", ""))).filter(func(h: int) -> bool: return h > 0)   # cloud WE: the weather hid it from these
+	wit = enter_guests(observers, wit, Judge.is_crime(kind))
 	# Cloud X B2 law (ValleyLaw): a disguised agent is seen, but only someone close knows the face under the hood; a
 	# deed nobody can put a name to is journaled with no agent (witnessed, not identified).
 	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
@@ -724,7 +725,9 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	if stealth and wit.is_empty():
 		ident = {"identified": false, "by": [], "unseen": true}
 	var named := agent if bool(ident.get("identified", true)) else 0
-	var place := int(store.place_by_key(StringName(String(opts.get("place_key", "")))))
+	var place := law.place_here() if law != null else 0          # in a town of the country it was done in that town
+	if place == 0:
+		place = int(store.place_by_key(StringName(String(opts.get("place_key", "")))))
 	if place == 0:
 		place = int(store.venue)
 	var targets: Array = [victim] if victim != 0 else []
@@ -754,11 +757,31 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 		"chronicle_result": ch_res, "identified": bool(ident.get("identified", true)), "identified_by": ident.get("by", wit),
 		"weather_hid": hid, "caught": stealth and caught,
 	}
+	if bool(opts.get("cries", false)):
+		rec["cries"] = true                  # the victim caught them at it (ValleyLawTowns.business_deed)
 	if law != null:
 		law.on_deed(slot, rec, observers)    # a named crime posts its bounty and the hue and cry reaches the watch
 	remember(rec)
 	deed_recorded.emit(rec)
 	return rec
+
+
+## Of the observer rows `observers`, whoever is not in the store yet (an id below 0: a town of the country's own people,
+## ValleyLawTowns) and saw the deed (`wit`), or on a `crime` keeps that town's watch, is entered in it; their rows and the
+## returned witnesses (8 at most) carry the id they have from then on.
+static func enter_guests(observers: Array, wit: Array, crime: bool) -> Array:
+	if not observers.any(func(o: Dictionary) -> bool: return int(o.get("id", 0)) < 0):
+		return wit
+	var out := wit.slice(0, 8)
+	for o: Dictionary in observers:
+		var id := int(o.get("id", 0))
+		if id >= 0 or not o.has("enrol") or not (out.has(id) or crime and bool(o.get("watch", false))):
+			continue
+		o["id"] = int((o["enrol"] as Callable).call())
+		if out.has(id):
+			out[out.find(id)] = int(o["id"])
+	out.sort()
+	return out
 
 
 ## What passes between two people talking (a purse, a threat) is seen by whoever stands this close and looks, not by
@@ -779,7 +802,7 @@ func talk_witnesses(agent: int, target: int) -> Array:
 	if e.is_empty():
 		return dialogue.venue_witnesses(agent, target)
 	var at: Vector3 = e.pos
-	var near := (e.observers as Array).filter(func(o: Dictionary) -> bool: return Vector2(o.pos.x - at.x, o.pos.z - at.z).length() <= TALK_SEEN_M)
+	var near := (e.observers as Array).filter(func(o: Dictionary) -> bool: return int(o.id) > 0 and Vector2(o.pos.x - at.x, o.pos.z - at.z).length() <= TALK_SEEN_M)
 	return Witness.witnesses(store, agent, target, at, near, e.los)
 
 
@@ -911,9 +934,12 @@ static func lift_coin(p_session: Object, slot: int, coin: int) -> int:
 
 
 ## Lifting goods from a market stall: Theft from its keeper (the nearest stall-keeper in `observers`).
-func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), coin: int = -1) -> Dictionary:
+## `who` {keeper: Person id, flags}: a stall whose keeper the caller knows (a country town's, ValleyLawTowns).
+func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), coin: int = -1, who: Dictionary = {}) -> Dictionary:
 	ensure()
-	var keeper := People.stall_keeper_near(store, observers, pos)
+	var keeper := int(who.get("keeper", 0))
+	if keeper == 0:
+		keeper = People.stall_keeper_near(store, observers, pos)
 	if keeper == 0:
 		return {"ok": false, "error": "no stall-keeper within reach"}
 	var till := int(store.persons[keeper].wealth / E.FX_ONE)
@@ -925,7 +951,7 @@ func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable =
 	if take <= 0:
 		return {"ok": false, "error": "nothing worth lifting"}
 	var rec := record(slot, &"Theft", {"victim": keeper, "pos": pos, "observers": observers, "los": los,
-		"magnitude": 0.6, "coin": take, "subkind": "stall", "place_key": "market"})
+		"magnitude": 0.6, "coin": take, "subkind": "stall", "place_key": "market", "flags": int(who.get("flags", 0))})
 	# The Theft deed moved the coin in Belorgard's ledger (keeper -> player); record() carried it into the purse. A
 	# thief nobody could name (ValleyLaw: disguised, nobody close) took it from the keeper to no one: it is added here.
 	var named := bool(rec.get("identified", true))
@@ -1149,19 +1175,26 @@ func second_hand_holders(slot: int) -> Array:
 	return out
 
 
-## The watch member holding an arrest goal on `slot`'s player: {guard, guard_key, guard_name, cause} or {}.
+## The watch member holding an arrest goal on `slot`'s player: {guard, guard_key, guard_name, cause, here} or {}. `here`: he
+## keeps the watch where the player stands (one who does comes before any other).
 func arrest_goal(slot: int) -> Dictionary:
 	if store == null:
 		return {}
 	var pid := person_of(slot)
 	var ids: Array = store.goals.keys()
 	ids.sort()
+	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
+	var out := {}
 	for g: int in ids:
 		var gl: Dictionary = store.goals[g]
 		if StringName(gl.get("goal", "")) == &"arrest" and int(gl.get("target", 0)) == pid:
-			return {"guard": g, "guard_key": String(store.extra[g].get("key", "")), "guard_name": store.display_name(g),
-				"cause": int(gl.get("cause", 0))}
-	return {}
+			var local := law == null or law.is_local_guard(g)
+			if local or out.is_empty():
+				out = {"guard": g, "guard_key": String(store.extra[g].get("key", "")), "guard_name": store.display_name(g),
+					"cause": int(gl.get("cause", 0)), "here": local}
+			if local:
+				break
+	return out
 
 
 ## The arrest conversation: "open" (the guard's challenge and menu), then "pay" | "jail" | "resist".
@@ -1182,7 +1215,7 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 	if law != null:
 		law.sync_warrant(slot)
 		law.charge_known(slot)
-		sheet = law.open_charges(slot)
+		sheet = law.charges_here(slot)
 		if not sheet.is_empty():
 			fine = maxi(1, law.fine_due(slot, sheet))
 	var sheet_fine := fine
@@ -1191,7 +1224,11 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 		words = Judge.charge_word(store, store.event(int(g.cause)))
 	dialogue.arrest_fine_fn = (func(_p: int, _c: int) -> int: return sheet_fine) if not sheet.is_empty() else Callable()
 	dialogue.arrest_charge_fn = func(_p: int, _c: int) -> String: return words
+	var own: Dictionary = store.settlement_info
+	if law != null and law.here_sid() != 0:                      # "we don't draw steel in ...": the guard's own town, and its law
+		store.settlement_info = own.merged({"name": law.here_name(), "ruler": ScreenWords.w("valley.deeds.the_law_of", {"town": law.here_name()})}, true)
 	var r: Dictionary = dialogue.choose(pid, int(g.guard), "open" if choice == "open" else "arrest:" + choice)
+	store.settlement_info = own
 	dialogue.arrest_fine_fn = Callable()
 	dialogue.arrest_charge_fn = Callable()
 	store.advance_ticks(0)

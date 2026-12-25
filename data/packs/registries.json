@@ -430,6 +430,37 @@
    ]
   },
   {
+   "id": "themes.hamlets.matters",
+   "match": "themes/*/hamlets/matters.json",
+   "collections": [
+    {
+     "path": "errands",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "title",
+      "offer",
+      "pick",
+      "say"
+     ]
+    },
+    {
+     "path": "matters",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "trade",
+      "title",
+      "people",
+      "ways",
+      "ends"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.stories.lines",
    "match": "themes/*/stories/lines/*.json",
    "collections": [
@@ -3890,6 +3921,11 @@
    ]
   },
   {
+   "id": "surfacing.road_errands",
+   "match": "surfacing/road_errands.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.road_quiet",
    "match": "surfacing/road_quiet.json",
    "collections": []
@@ -3926,6 +3962,22 @@
    "collections": []
   },
   {
+   "id": "surfacing.place_word",
+   "match": "surfacing/place_word.json",
+   "collections": [
+    {
+     "path": "places",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "surfacing.place_signs",
+   "match": "surfacing/place_signs.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.villages",
    "match": "surfacing/villages.json",
    "collections": []
@@ -3956,6 +4008,20 @@
    "collections": []
   },
   {
+   "id": "surfacing.old_rites",
+   "match": "surfacing/old_rites.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": [
+      "said",
+      "rites"
+     ]
+    }
+    ]
+   },
+   {
    "id": "themes.chronicle.chroniclers",
    "match": "themes/*/chronicle/chroniclers.json",
    "collections": [
@@ -4781,6 +4847,11 @@
    "collections": []
   },
   {
+   "id": "themes.settlements.voices",
+   "match": "themes/*/settlements/voices.json",
+   "collections": []
+  },
+  {
    "id": "themes.crafting.town_stations",
    "match": "themes/*/crafting/town_stations.json",
    "collections": []
@@ -4857,6 +4928,41 @@
    "collections": []
   },
   {
+   "id": "themes.towns.board",
+   "match": "themes/*/towns/board.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.prides",
+   "match": "themes/*/towns/prides.json",
+   "collections": [
+    {
+     "path": "prides",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "sort",
+      "known",
+      "thing",
+      "acts",
+      "say",
+      "near"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.towns.horses",
+   "match": "themes/*/towns/horses.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.evening",
+   "match": "themes/*/towns/evening.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.penance",
    "match": "themes/*/towns/penance.json",
    "collections": []
@@ -4882,13 +4988,28 @@
    "collections": []
   },
   {
+   "id": "magic.places",
+   "match": "magic/places.json",
+   "collections": []
+  },
+  {
    "id": "magic.body_marks",
    "match": "magic/body_marks.json",
    "collections": []
   },
   {
+   "id": "themes.progression.sheet",
+   "match": "themes/*/progression/sheet.json",
+   "collections": []
+  },
+  {
    "id": "themes.magic.walked",
    "match": "themes/*/magic/walked.json",
+   "collections": []
+  },
+  {
+   "id": "themes.magic.places",
+   "match": "themes/*/magic/places.json",
    "collections": []
   },
   {
@@ -4900,6 +5021,38 @@
    "id": "combat.service",
    "match": "combat/service.json",
    "collections": []
+  },
+  {
+   "id": "progression.skill_teachers",
+   "match": "progression/skill_teachers.json",
+   "collections": [
+    {
+     "path": "lessons",
+     "kind": "list",
+     "key": "skill",
+     "required": [
+      "skill",
+      "who",
+      "price_cp",
+      "minutes",
+      "xp"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.progression.skill_teachers",
+   "match": "themes/*/progression/skill_teachers.json",
+   "collections": [
+    {
+     "path": "skills",
+     "kind": "map",
+     "required": [
+      "ask",
+      "says"
+     ]
+    }
+   ]
   },
   {
    "id": "themes.realm.service_words",

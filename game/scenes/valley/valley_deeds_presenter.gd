@@ -89,7 +89,17 @@ func observers(by_fire := false, upright := false) -> Array:
 	if dl == null:
 		return []
 	dl.know_night_watch(_residents())
-	return ValleyStealth.mark_rows(valley, People.observers_from_residents(dl.ensure(), _residents()), by_fire, upright)
+	var out: Array = People.observers_from_residents(dl.ensure(), _residents())
+	var life := ValleyLawLife.of(valley)
+	if life != null:
+		out.append_array(life.towns_of(valley).observers(dl.ensure()))        # in a town of the country: its own people
+	return ValleyStealth.mark_rows(valley, out, by_fire, upright)
+
+
+## The body of resident `key`, Belorgard's or a country town's (null when nowhere about).
+func _body_of(key: String) -> Object:
+	pursuit.crowd = SettlementTalk.crowd_of(valley)
+	return pursuit.agent(_residents(), key)
 
 
 ## How high above their feet the hands and chest of somebody at work are (m).
@@ -605,7 +615,7 @@ func open_arrest() -> Dictionary:
 		facts.append({"k": "Fine", "v": VoiceWords.money(int(r.get("fine", 0)))})  # l10n: ok (kinds of deeds, as the Chronicle files them)
 	facts.append_array(RealmLawLife.sheet_facts(_session(), r.get("charges", [])))   # cloud U laws: which law asks it
 	facts.append({"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": VoiceWords.money(int(r.get("purse", 0)))})
-	return _card.present({"title": String(r.guard.guard_name), "subtitle": ScreenWords.w("valley.deeds_presenter.the_watch_of", {"session": _session().settlement_name()}),
+	return _card.present({"title": String(r.guard.guard_name), "subtitle": ScreenWords.w("valley.deeds_presenter.the_watch_of", {"session": ValleyLaw.of(_session()).here_name()}),
 		"body": "\n".join(r.lines), "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
@@ -913,14 +923,17 @@ func _reopen_stall() -> void:
 		open_stall(k)
 
 
-func _done(rec: Dictionary) -> void:
+## `quiet`: it belongs to the deed told a moment ago.
+func _done(rec: Dictionary, quiet := false) -> void:
 	if not bool(rec.get("ok", false)):
 		var why := String(rec.get("error", ScreenWords.w("valley.deeds_presenter.nothing_happens")))
 		_toast(why.left(1).to_upper() + why.substr(1) + ".")
 		return
 	var w: Array = rec.get("witnesses", [])
 	var stand := where_you_stand(rec)
-	if stand != "":
+	if quiet:
+		pass
+	elif stand != "":
 		_toast(stand)
 	elif not w.is_empty():
 		_toast(ScreenWords.w("valley.deeds_presenter.saw_you", {"deeds": _deeds().store.first_name(int(w[0]))}) + (ScreenWords.w("valley.deeds_presenter.so_did", {"count": VoiceWords.count(w.size() - 1, "other")}) if w.size() > 1 else ""))
@@ -956,7 +969,10 @@ func where_you_stand(rec: Dictionary) -> String:
 		return ""
 	var dead := StringName(String(rec.get("kind", ""))) == &"Kill"      # the dead name nobody
 	var victim_knows := not dead and vname != "" and ev != 0 and bool(rec.get("identified", true)) and not (st.info_row(vic, ev) as Dictionary).is_empty()
-	if w.is_empty() and victim_knows:
+	if victim_knows and bool(rec.get("cries", false)):
+		out = ScreenWords.w("valley.deeds_presenter.cries_thief_and_knows_your_face" if String(rec.get("kind", "")) in ["Theft", "Pickpocket"] else "valley.deeds_presenter.cries_out_and_knows_your_face", {"vname": vname})
+		out += _cry_words(rec)
+	elif w.is_empty() and victim_knows:
 		out = ScreenWords.w("valley.deeds_presenter.nobody_else_saw_you_but_knows", {"vname": vname})
 	elif w.is_empty():
 		out = ScreenWords.w("valley.deeds_presenter.nobody_saw_you_nobody_can_name")
@@ -964,12 +980,7 @@ func where_you_stand(rec: Dictionary) -> String:
 		out = ScreenWords.w("valley.deeds_presenter.saw_someone_but_under_the_hood", {"st": st.first_name(int(w[0]))})
 	else:
 		out = ScreenWords.w("valley.deeds_presenter.saw_you_2", {"st": st.first_name(int(w[0]))}) + (ScreenWords.w("valley.deeds_presenter.and", {"count": VoiceWords.count(w.size() - 1, "other")}) if w.size() > 1 else "") + "."
-		var guard := String(rec.get("hue_and_cry", ""))
-		var gid := int(st.person_by_key(StringName(guard))) if guard != "" else 0
-		if gid != 0:
-			out += ScreenWords.w("valley.deeds_presenter.the_cry_reaches_of_the_watch", {"st": st.display_name(gid)})
-		else:
-			out += ScreenWords.w("valley.deeds_presenter.no_guard_was_near_enough_to")
+		out += _cry_words(rec)
 	var law_book := RealmLawBook.of(_session())
 	var by_law := law_book.crime_line(String(rec.get("kind", ""))) if law_book != null and not w.is_empty() else ""
 	if by_law != "":
@@ -979,6 +990,16 @@ func where_you_stand(rec: Dictionary) -> String:
 		out += we.hid_line(rec.get("weather_hid", []), st, String(rec.get("kind", "")) == "Arson")   # cloud WE: whom the weather kept from seeing it
 	last_stand = out
 	return out
+
+
+## Whom the cry over `rec` reached.
+func _cry_words(rec: Dictionary) -> String:
+	var st: Object = _deeds().store
+	var guard := String(rec.get("hue_and_cry", ""))
+	var gid := int(st.person_by_key(StringName(guard))) if guard != "" else 0
+	if gid != 0:
+		return ScreenWords.w("valley.deeds_presenter.the_cry_reaches_of_the_watch", {"st": st.display_name(gid)})
+	return ScreenWords.w("valley.deeds_presenter.no_guard_was_near_enough_to")
 
 
 ## A deed of the local player's war band (ValleyWarBand: the captain cut down by a member): the world's side of
@@ -1024,9 +1045,8 @@ func _law_holds(dl: Object, pos: Vector3, dt: float) -> bool:
 		return false
 	var gpos := Vector3.INF
 	var g: Dictionary = dl.arrest_goal(player_slot)
-	var res := _residents()
-	if not g.is_empty() and res != null:
-		var a: Object = res.call(&"agent", String(g.guard_key))
+	if not g.is_empty():
+		var a: Object = _body_of(String(g.guard_key))
 		if a != null and not (StringName(a.get(&"phase")) in [&"indoors", &"away"]):
 			gpos = a.get(&"pos") as Vector3        # a guard indoors does not see through walls
 	# Giving yourself up: at the assize the court has you, and the watch gives you COURT_GRACE_S to go before it (ValleyLawLife).
@@ -1050,7 +1070,7 @@ func on_combat_hit(hit: Dictionary) -> void:
 	if not bool(hit.get("defeated", false)) or String(hit.get("target_kind", "")) != "bandit":
 		return
 	var dl := _deeds()
-	if dl == null:
+	if dl == null or not (String(hit.get("target_id", "")) in ValleyDeeds.BANDIT_KEYS):      # robbers elsewhere are no deed of the crag's
 		return
 	var at: Vector3 = hit.get("spark_pos", _player_pos())
 	_done(dl.bandit_slain(player_slot, String(hit.get("target_id", "")), at, observers()))
@@ -1135,7 +1155,8 @@ func tick(dt: float) -> void:
 	if pos != Vector3.INF and pid != 0 and dl.barks != null:
 		var speakers := {}
 		for o: Dictionary in observers():
-			speakers[int(o.id)] = o.pos
+			if int(o.id) > 0:
+				speakers[int(o.id)] = o.pos
 		dl.barks.update(dt, [{"id": pid, "pos": pos}], speakers)
 		while not dl.barks.log.is_empty():
 			var l: Dictionary = dl.barks.log.pop_front()
@@ -1146,6 +1167,7 @@ func tick(dt: float) -> void:
 	if law_hold:
 		pursuit.release(_residents())
 	else:
+		pursuit.crowd = SettlementTalk.crowd_of(valley)
 		var we := WeWeatherLife.on(valley)
 		if bool(pursuit.tick(dt, dl, _residents(), pos, (we.eyes() if we != null else 1.0) * ValleyStealth.share(valley)).get("lost", false)):
 			var in_what := we.air() if we != null else ""
@@ -1178,8 +1200,7 @@ func tick(dt: float) -> void:
 			# Cloud Z first hour: news, not the player's act: through the pacing gate (held to the first morning).
 			ValleyFirstHour.tell(valley, ScreenWords.w("valley.deeds_presenter.a_proclamation_is_nailed_to_the", {"bd": String((bd.proclamations[0] as Dictionary).title)}), "proclamation")
 	var g: Dictionary = dl.arrest_goal(player_slot)
-	var res := _residents()
-	var agent: Object = res.call(&"agent", String(g.guard_key)) if res != null and not g.is_empty() else null
+	var agent: Object = _body_of(String(g.guard_key)) if not g.is_empty() else null
 	# The arrest card is a word with the guard at your side: with no warrant left, or once you have walked off from
 	# him, it is put away (he comes after you again).
 	if _card_kind == "arrest" and is_card_open() and pos != Vector3.INF \
@@ -1188,9 +1209,12 @@ func tick(dt: float) -> void:
 	if g.is_empty() or not ThemeTown.offers("card:arrest"):      # B5: a theme's own town rights a wrong in its own way
 		_announced_arrest = 0
 		return
-	if _announced_arrest != int(g.cause):
+	if _announced_arrest != int(g.cause) and bool(g.get("here", true)):
 		_announced_arrest = int(g.cause)
 		_toast(ScreenWords.w("valley.deeds_presenter.of_the_watch_is_asking_after", {"g": String(g.guard_name)}))
+	var bench := ValleyLawLife.of(valley)
+	if bench != null and bench.card_kind() == "court":
+		return                      # he stands before the bench: the watch waits for what it says
 	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0 or _in_a_fight():
 		return
 	if agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) <= GUARD_REACH_M:

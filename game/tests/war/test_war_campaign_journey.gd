@@ -519,7 +519,7 @@ func _journey_march() -> void:
 	_ok("MARCH", "at 08:00 the host marches out and asks the pledged player to fall in", _wc().card_kind() == "march" and not _told("marched").is_empty(),
 		"after %d h; card '%s'; told %s" % [waited, _wc().card_kind(), str(_told("marched"))])
 	var card := _card_text()
-	_ok("MARCH", "the march card names both hosts and the war's daily cost", card.contains("men") and card.contains("coppers a day"), card.left(300))
+	_ok("MARCH", "the march card names both hosts and the war's daily cost", card.contains("men") and card.contains("coin a day"), card.left(300))
 	await _click("march_now")
 	var vb := ValleyBattle.of(v)
 	for _i in 2400:

@@ -85,7 +85,7 @@ const FAMILY_DRESS := {
 }
 
 ## Kinds in whose rock crystal grows. (In the wreckers' cave of the Widow's Light, in dens and burrows, it said nothing.)
-const CRYSTAL_KINDS := ["cave", "flooded_depth", "lava_depth", "ice_cavern", "fey_hollow"]
+const CRYSTAL_KINDS := ["cave", "flooded_depth", "lava_depth", "ice_cavern", "fey_hollow", "geode"]
 
 ## Masonry by culture masonry.style (data/cultures/*.json architecture.masonry.style).
 const MASONRY_STYLE := {
@@ -144,6 +144,7 @@ class _B extends RefCounted:
 	var doors: Array = []
 	var stairs: Array = []
 	var link_points := {}
+	var ladders: Array = []          # what a body can climb: [{link, down, foot, top, face, w, rung}] (cells of the volume)
 	var mission_points := {}
 	var blockers: Array = []
 	var water_pools: Array = []
@@ -242,7 +243,7 @@ class _B extends RefCounted:
 			if c != "":
 				kind_natural = false
 		culture = String(breach.get("culture", "")) if layer == "breach" else String(builder.get("culture", ""))
-		natural = kind_natural or style in ["organic", "burrow", "den", "terraced"] or (culture == "" and style != "drift")
+		natural = kind_natural or style in ["organic", "burrow", "den", "terraced", "hollow_stone", "rootwork"] or (culture == "" and style != "drift")
 		var stone: StringName = SiteDungeonBuilder.STONE_GROUP.get(String(amb.get("stone", "cobble")), &"dcobble")
 		rock_g = &"drock"
 		if fluid == "lava" or lkind.contains("lava") or stone == &"sbasalt":
@@ -270,7 +271,7 @@ class _B extends RefCounted:
 		if natural:
 			wall_g = rock_g if style != "burrow" else &"ddirt"
 			wall_pat = "rough" if style != "burrow" else "dirt"
-			floor_g = &"ddirt" if style in ["burrow", "den", "organic"] else rock_g
+			floor_g = &"ddirt" if style in ["burrow", "den", "organic", "rootwork"] else rock_g
 			floor_pat = "dirt" if floor_g == &"ddirt" else "rock"
 			ceil_g = wall_g
 			trim_g = rock_g
@@ -506,6 +507,7 @@ class _B extends RefCounted:
 			sol[i] = 1 if float(e[i][1]) <= 0.0 else 0
 		for id: String in room_ids:
 			_headroom_guard(rooms[id], d, sol)
+		_rungs()                                   # (last: the guard cuts rock out of low places, and a rung is no rock)
 		_tick("guard")
 
 	## No standing surface near a room's floor (rubble slopes, the dais, props) under less than 32 of headroom: a
@@ -1019,7 +1021,7 @@ class _B extends RefCounted:
 			row += 1
 
 	func _coursed(pat: String) -> bool:
-		return pat == "ashlar" and style in ["great_halls", "concentric"]
+		return pat == "ashlar" and style in ["great_halls", "concentric", "stepped_mount"]
 
 	func _stone_len(row: int) -> int:
 		return 11 + int(VoxelVolume.hash3(row, 3, 23) * 9.99)
@@ -1494,7 +1496,7 @@ class _B extends RefCounted:
 				pt = _shaft(rm, r, down)
 				access = pt
 			"ladder":
-				pt = _ladder(rm, r, down)
+				pt = _ladder(rm, r, down, id)
 				access = pt
 			"drop":
 				pt = _sinkhole(rm, r) if down else _rubble_mound(rm, r)
@@ -1757,7 +1759,7 @@ class _B extends RefCounted:
 		if down:
 			carve(Vector3i(s.position.x, 2, s.position.y), Vector3i(s.end.x, fy, s.end.y))
 		else:
-			carve(Vector3i(s.position.x, fy + HEAD, s.position.y), Vector3i(s.end.x, size.y - 1, s.end.y))
+			carve(Vector3i(s.position.x, fy, s.position.y), Vector3i(s.end.x, size.y - 1, s.end.y))     # (the roof bends down toward the walls)
 		for cn: Vector2i in [s.position - Vector2i.ONE, Vector2i(s.end.x, s.position.y - 1), Vector2i(s.position.x - 1, s.end.y), s.end]:
 			for y in range(fy, fy + HEAD + 2):
 				put(cn.x, y, cn.y, &"dtimber")
@@ -1768,30 +1770,47 @@ class _B extends RefCounted:
 			put(c.x + out.x * 3, y, c.y + out.y * 3, &"rope")
 		return Vector3i(c.x - out.x * 8, fy, c.y - out.y * 8)
 
-	func _ladder(rm: Dictionary, r: Rect2i, down: bool) -> Vector3i:
+	## A shaft with a ladder a body can climb (`ladders`: ClimbLine's measures, in cells): 14 cells square, the rungs five
+	## wide and a quarter of a metre apart from the foot on. One that leads down has them under the edge he walks over; one
+	## that leads up has them on the far wall, before him.
+	const PIT := 44                      # how deep a shaft goes down: under the level's own volume it goes on as a `well`
+
+	func _ladder(rm: Dictionary, r: Rect2i, down: bool, id := "") -> Vector3i:
 		var fy := int(rm.fy)
 		var out := _wall_dir(rm, r)
 		var c := r.get_center()
-		var s := Rect2i(c.x - 4 + out.x * 5, c.y - 4 + out.y * 5, 8, 8)
+		var s := Rect2i(c.x - 7 + out.x * 3, c.y - 7 + out.y * 3, 14, 14)
+		var y0 := fy - PIT if down else fy
+		var y1 := fy if down else mini(size.y - 2, fy + 90)
 		if down:
-			carve(Vector3i(s.position.x, fy - 20, s.position.y), Vector3i(s.end.x, fy, s.end.y))
+			for x in range(s.position.x, s.end.x):               # through the bottom of the level, where the well takes it on
+				for z in range(s.position.y, s.end.y):
+					for y in range(maxi(0, y0), fy):
+						vol.set_voxel(x, y, z, 0)
 			for x in range(s.position.x - 1, s.end.x + 1):
 				for z in range(s.position.y - 1, s.end.y + 1):
 					if not s.has_point(Vector2i(x, z)) and solid(x, fy - 1, z):
 						put(x, fy - 1, z, &"iron")
 		else:
-			carve(Vector3i(s.position.x, fy + HEAD, s.position.y), Vector3i(s.end.x, size.y - 1, s.end.y))
-		var wx := (s.position.x + (s.size.x if out.x > 0 else -1)) if out.x != 0 else c.x + out.x * 5
-		var wz := (s.position.y + (s.size.y if out.y > 0 else -1)) if out.y != 0 else c.y + out.y * 5
-		var y0 := fy - 20 if down else fy + 4
-		var y1 := fy if down else mini(size.y - 2, fy + 90)
-		for y in range(y0, y1, 4):
-			for q in range(-2, 3):
-				var x := wx - out.x if out.x != 0 else wx + q
-				var z := wz - out.y if out.y != 0 else wz + q
-				if air(x, y, z):
-					put(x, y, z, &"iron")
-		return Vector3i(c.x - out.x * 7, fy, c.y - out.y * 7)
+			carve(Vector3i(s.position.x, fy, s.position.y), Vector3i(s.end.x, size.y - 1, s.end.y))     # (the roof bends down toward the walls)
+		var at := -out if down else out                         # the wall that bears the rungs
+		var wx := (s.end.x - 1 if at.x > 0 else s.position.x) if at.x != 0 else c.x
+		var wz := (s.end.y - 1 if at.y > 0 else s.position.y) if at.y != 0 else c.y
+		var plane := Vector3(wx + 0.5 - at.x * 0.5, 0.0, wz + 0.5 - at.y * 0.5)      # the face of the rungs, toward him
+		ladders.append({link = id, down = down, foot = plane + Vector3(0.0, y0, 0.0), top = plane + Vector3(0.0, y1, 0.0), face = Vector3(at.x, 0.0, at.y), w = 5, rung = 0.25, shaft = s, rows = [Vector3i(wx, y0, wz), y1, Vector3i(int(at.x == 0), 0, int(at.x != 0))]})
+		return Vector3i(c.x - out.x * 8, fy, c.y - out.y * 8)
+
+	func _rungs() -> void:
+		for l: Dictionary in ladders:
+			var foot: Vector3i = (l.rows as Array)[0]
+			var side: Vector3i = (l.rows as Array)[2]
+			var s: Rect2i = l.shaft
+			if not bool(l.down):                   # nothing hung or grown since stands in the way up
+				carve(Vector3i(s.position.x, foot.y, s.position.y), Vector3i(s.end.x, size.y - 1, s.end.y))
+			for y in range(foot.y + 4, int((l.rows as Array)[1]), 4):
+				for q in range(-2, 3):
+					if y >= 0:
+						put(foot.x + side.x * q, y, foot.z + side.z * q, &"iron")
 
 	func _sinkhole(rm: Dictionary, r: Rect2i) -> Vector3i:
 		var fy := int(rm.fy)
@@ -1990,14 +2009,15 @@ class _B extends RefCounted:
 		match style:
 			"axial": _style_axial()
 			"lattice": _style_lattice()
-			"organic", "terraced": _style_organic()
+			"organic", "terraced", "hollow_stone": _style_organic()
 			"drift": _style_drift()
 			"compound": _style_compound()
 			"concentric": _style_concentric()
 			"great_halls": _style_great_halls()
+			"stepped_mount": _style_mount()
 			"stack": _style_stack()
 			"channel_grid": _style_channel()
-			"burrow": _style_burrow()
+			"burrow", "rootwork": _style_burrow()
 			"den": _style_den()
 		if runes:
 			for id: String in room_ids:
@@ -2382,6 +2402,15 @@ class _B extends RefCounted:
 			var rm: Dictionary = rooms[id]
 			if String(rm.shape) in ["hall", "rect", "chasm"] and (int(rm.hx) >= 22 or int(rm.hz) >= 22):
 				_pillar_rows(rm)
+
+	## Stepped mount: square piers down the long halls and a painted course round every wall.
+	func _style_mount() -> void:
+		for id: String in room_ids:
+			var rm: Dictionary = rooms[id]
+			if String(rm.role) == "hall" and (int(rm.hx) >= 22 or int(rm.hz) >= 22) and not (rm.feats as Dictionary).has("pillar_rows"):
+				_pillar_rows(rm)
+			if not bool(rm.blobby):
+				_band(rm, int(rm.fy) + 18, &"rug", 2)
 
 	func _pillar_rows(rm: Dictionary) -> void:
 		var along_x := int(rm.hx) >= int(rm.hz)
@@ -2804,28 +2833,44 @@ class _B extends RefCounted:
 				put(wx, p.y + 1, wz, &"iron")
 
 	func _ore_veins(rm: Dictionary, g: StringName) -> void:
+		if String(rm.get("veined", "")) == String(g):          # the same seams again (nine times over in a great cavern: 20 s)
+			return
+		rm["veined"] = String(g)
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
 		var fy := int(rm.fy)
 		var seed := int(rm.c.x) * 7 + int(rm.c.y)
+		# A few long seams, unbroken, that slant up the wall, thick at the heart and running out to nothing (thin ones with voxels
+		# left out read as blue specks, not as a thing in the rock). They run by x + z and the height alone, so each line of the
+		# rock is drawn once: [height, shade], shade 2 the dull rind.
+		var y1 := mini(int(hi.y), fy + 40)
+		var lines := {}
+		for ui in range(lo.x + lo.z - 6, hi.x + hi.z + 6):
+			var u := float(ui)
+			var marks := PackedInt32Array()
+			for y in range(fy + 2, y1):
+				var full := smoothstep(0.52, 0.74, VoxelVolume.value_noise(u / 26.0, y / 26.0, seed + 5))
+				if full <= 0.0:
+					continue
+				var off := absf(VoxelVolume.value_noise((u + y * 0.6) / 15.0, (y - u * 0.35) / 13.0, seed) - 0.5)
+				if off < 0.05 * full:
+					marks.append(y * 4 + (1 if off < 0.02 * full else 0))
+				elif g == &"scrystal" and off < 0.05 * full + 0.03:
+					marks.append(y * 4 + 2)          # its dull rind: only the heart of a seam shines
+			if not marks.is_empty():
+				lines[ui] = marks
 		for z in range(lo.z - 3, hi.z + 3):
 			for x in range(lo.x - 3, hi.x + 3):
-				if inside(rm, x, z):
+				if not lines.has(x + z) or inside(rm, x, z):
 					continue
-				for y in range(fy + 2, mini(int(hi.y), fy + 40)):
+				for m: int in lines[x + z]:
+					var y := m >> 2
 					if not solid(x, y, z) or not (air(x + 1, y, z) or air(x - 1, y, z) or air(x, y, z + 1) or air(x, y, z - 1)):
 						continue
-					# a few long seams, unbroken, that slant up the wall, thick at the heart and running out to nothing (thin ones
-					# with voxels left out read as blue specks, not as a thing in the rock)
-					var u := float(x + z)
-					var full := smoothstep(0.52, 0.74, VoxelVolume.value_noise(u / 26.0, y / 26.0, seed + 5))
-					if full <= 0.0:
-						continue
-					var off := absf(VoxelVolume.value_noise((u + y * 0.6) / 15.0, (y - u * 0.35) / 13.0, seed) - 0.5)
-					if off < 0.05 * full:
-						put(x, y, z, g, 1 if off < 0.02 * full else 0)
-					elif g == &"scrystal" and off < 0.05 * full + 0.03:
-						put(x, y, z, &"sice", 2)          # its dull rind: only the heart of a seam shines
+					if (m & 3) == 2:
+						put(x, y, z, &"sice", 2)
+					else:
+						put(x, y, z, g, m & 3)
 		if g == &"scrystal":
 			SiteDressingKit.anchor(self, "crystal", Vector3(rm.c.x, fy + 20, rm.c.y))
 
@@ -3419,7 +3464,7 @@ class _B extends RefCounted:
 		var p := spot(rm, 18, 12, 30, true, 30)
 		if p != NONE:
 			match style:
-				"organic", "terraced", "den", "burrow":
+				"organic", "terraced", "den", "burrow", "hollow_stone", "rootwork":
 					vol.fill_cone(Vector3(p.x + 9, p.y, p.z + 6), 22.0, 7.0, 1.0, ids(rock_g), 0.35, p.x, true)
 					if lkind in SiteDungeonBuilder.CRYSTAL_KINDS:
 						_ore_veins(rm, &"scrystal")
@@ -3816,5 +3861,6 @@ class _B extends RefCounted:
 			entrance_pos = Vector3i(int(ent_rm.c.x), int(ent_rm.fy), int(ent_rm.c.y)) + origin,
 			hero_room_pos = Vector3i(int(hero_rm.c.x), int(hero_rm.fy), int(hero_rm.c.y)) + origin,
 			doors = dr, stair_links = st, blockers = bl, water_pools = wp, dark_anchors = da, anchors = an,
+			ladders = ladders,
 			link_points = lp, mission_points = mp, floors = fl, voxel_hash = hx, hash = hx, ms = prof, columns = columns,
 		}

@@ -19,6 +19,8 @@ const FAR := 4                           # a far cell is this many voxels (0.5 m
 const RELIEF := 17                       # the ground under a body is read at so many points a side (row `relief`: more, for what lies flat on it)
 const BANK_M := 6.0                       # an earth bank from a level floor down to the land reaches at the most this far out
 const RELIEF_PAST_M := 6.0               # ... this far past its half extents
+const WORN := 0.62                       # ... from this much on the turf before a place is trodden through
+const TINT := 5                          # points a side the land's own colour is asked at (row `tint`)
 const DEEP_MIN_M := 1.0                  # foundations go this far under the floor (worldgen: a plot's edge may fall by as much)
 const DEEP_MAX_M := 6.0
 const DID_DAYS := 8                      # what was done here is seen for so many days
@@ -64,6 +66,11 @@ static func has_body(kind: String) -> bool:
 	return rows().has(kind)
 
 
+## Does this place (a row of a plan) have one? An old place of a journey from before there were bodies may have none (ValleyPlaces.leave_bare).
+static func stands(r: Dictionary) -> bool:
+	return has_body(String(r["poi"])) and not bool(r.get("bare", false))
+
+
 static func row(kind: String) -> Dictionary:
 	return rows().get(kind, {})
 
@@ -75,6 +82,16 @@ static func half_of(kind: String) -> Vector2:
 ## Where one stands to use it, from its middle (metres; +Z is its front).
 static func spot_of(kind: String) -> Vector2:
 	return _v2(row(kind).get("spot", [0.0, half_of(kind).y - 1.0]))
+
+
+## Does this body hold the mouth of the dungeon below it (row `mouth`: where one stands before it, metres from its middle, x 0; its
+## hook `mouth` is there in every seed)? Then the region sets this body at the dungeon's place, and no entrance piece (RegionSites).
+static func holds_mouth(kind: String) -> bool:
+	return row(kind).has("mouth")
+
+
+static func mouth_of(kind: String) -> Vector2:
+	return _v2(row(kind).get("mouth", [0.0, half_of(kind).y]))
 
 
 ## How far off it is made out, and how high it stands.
@@ -152,8 +169,27 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 		return {"mid": gr["pos"], "yaw": float(gr["yaw"]), "y": float(gr["y"]), "fall": 0.0, "clear": true}
 	var spot := spot_of(kind)
 	var open := String(row(kind).get("lay", "level")) == "open"
+	var lay: Variant = r.get("lay")                              # written down with its place (ValleyPlaces): it lies so for good, its floor on the ground as it is
+	if lay is Dictionary and ((lay as Dictionary)["at"] as Vector3).is_equal_approx(at3):
+		var on: Vector2 = lay["mid"]
+		var hs2 := PackedFloat32Array()
+		for j2 in 5:
+			for i2 in 5:
+				var q2 := on + turn(Vector2((float(i2) * 0.5 - 1.0) * half.x, (float(j2) * 0.5 - 1.0) * half.y), float(lay["yaw"]))
+				hs2.append(t.height(q2.x, q2.y))
+		return {"mid": on, "yaw": float(lay["yaw"]), "y": t.height(on.x, on.y) if open else floor_of(hs2), "fall": float(lay["fall"]), "clear": bool(lay["clear"])}
 	var best := {}
 	var best_s := INF
+	var road_at := t.road_edge(at.x, at.y)
+	var grid := PackedVector2Array()                             # five by five points of its ground, and the foot of his way in
+	for j in 5:
+		for i in 5:
+			grid.append(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y))
+	grid.append(Vector2(spot.x, half.y + BANK_M - 1.0))
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	xs.resize(grid.size())
+	zs.resize(grid.size())
 	for k in 16 * (1 + SHIFTS):                                  # no way it can face is clear: a few steps aside, still within its call
 		if k == 16 and bool(best["clear"]):
 			break
@@ -166,13 +202,19 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 		var s := 0.0
 		var clear := true
 		var hs := PackedFloat32Array()
-		for j in 5:
-			for i in 5:
-				var q := mid + turn(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y), yaw)
-				var h := t.height(q.x, q.y)
-				lo = minf(lo, h)
-				hi = maxf(hi, h)
-				hs.append(h)
+		for i in grid.size():
+			var q := mid + turn(grid[i], yaw)
+			xs[i] = q.x
+			zs[i] = q.y
+		var ys := t.grounds(xs, zs)
+		for i in 25:
+			lo = minf(lo, ys[i])
+			hi = maxf(hi, ys[i])
+			hs.append(ys[i])
+		var by_road := clampf(t.road_edge(mid.x, mid.y) - road_at, -6.0, 6.0) * 0.15
+		# What stands in its way only counts against it: a way that is behind already is not asked for that, the dearest question.
+		if (hi - lo) * (1.0 if open else 4.0) + (3.0 if k >= 16 else 0.0) - by_road > best_s + 0.001:
+			continue
 		var way := crossed(t, mid, half, yaw)                    # a road, water, a house
 		if way > 0:
 			s += 40.0 * float(way)
@@ -181,8 +223,7 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 			s += 400.0
 			clear = false
 		if not open:                                             # his way in: the bank comes down BANK_M wide and no steeper than a man walks
-			var foot := mid + turn(Vector2(spot.x, half.y + BANK_M - 1.0), yaw)
-			var down := floor_of(hs) - t.height(foot.x, foot.y)
+			var down := floor_of(hs) - ys[25]
 			if down > DOWN_M or down < -UP_M or hi - lo > FALL_M:
 				s += 60.0 + 20.0 * absf(down)
 				clear = false
@@ -190,12 +231,58 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 			s += 60.0                                            # too steep to walk up into, though it lies as the land lies
 			clear = false
 		s += (hi - lo) * (1.0 if open else 4.0)
+		if bool(row(kind).get("in_hill", false)):                # what comes out of the land has its back to the higher ground
+			var up := 0.0
+			for i in 5:
+				up += (hs[i] - hs[20 + i]) / 5.0
+			s -= 1.5 * clampf(up, -2.5, 2.5)
 		s += 3.0 if k >= 16 else 0.0
-		s -= clampf(t.road_edge(mid.x, mid.y) - t.road_edge(at.x, at.y), -6.0, 6.0) * 0.15      # its back is to the wild
+		s -= by_road                                             # its back is to the wild
 		if s < best_s - 0.0001:
 			best_s = s
 			best = {"mid": mid, "yaw": yaw, "y": t.height(mid.x, mid.y) if open else floor_of(hs), "fall": hi - lo, "clear": clear}
 	return best
+
+
+## Whether a body of `kind` finds clear ground from the spot `at`: `site`'s own "clear", for whoever asks nothing else. A clear way always
+## stands before one that is not (its fall and its steps aside weigh less than one thing in the way), so the first clear one is the
+## answer, and a way is given up at the first thing that stands in it.
+static func has_room(t: WildPlaces.Terrain, kind: String, at: Vector2) -> bool:
+	var half := half_of(kind)
+	var spot := spot_of(kind)
+	var open := String(row(kind).get("lay", "level")) == "open"
+	var most := OPEN_FALL_M * maxf(half.x, half.y) / 10.0 if open else FALL_M
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	xs.resize(26)
+	zs.resize(26)
+	for k in 16 * (1 + SHIFTS):
+		var yaw := TAU * float(k % 16) / 16.0
+		var mid := at - turn(spot, yaw)
+		if k >= 16:
+			mid += Vector2.from_angle(TAU * float(k / 16 - 1) / float(SHIFTS)) * SHIFT_M
+		for i in 26:
+			var g := Vector2((float(i % 5) * 0.5 - 1.0) * half.x, (float(i / 5) * 0.5 - 1.0) * half.y) if i < 25 else Vector2(spot.x, half.y + BANK_M - 1.0)
+			var q := mid + turn(g, yaw)
+			xs[i] = q.x
+			zs[i] = q.y
+		var ys := t.grounds(xs, zs)
+		var lo := INF
+		var hi := -INF
+		var hs := PackedFloat32Array()
+		for i in 25:
+			lo = minf(lo, ys[i])
+			hi = maxf(hi, ys[i])
+			hs.append(ys[i])
+		if hi - lo > most:
+			continue
+		if not open:
+			var down := floor_of(hs) - ys[25]
+			if down > DOWN_M or down < -UP_M:
+				continue
+		if crossed(t, mid, half, yaw, 1) == 0 and not t.taken(mid, half, yaw):
+			return true
+	return false
 
 
 ## A level body's floor over 5 x 5 heights of its ground, row by row: over the highest in its middle half, where its walls are, and not
@@ -210,8 +297,8 @@ static func floor_of(hs: PackedFloat32Array) -> float:
 	return maxf(top, all[15])
 
 
-## At how many points of its ground, no further apart than a lane is wide, a road, water or a house lies.
-static func crossed(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: float) -> int:
+## At how many points of its ground, no further apart than a lane is wide, a road, water or a house lies (`most`: no need to count on).
+static func crossed(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: float, most := 1 << 30) -> int:
 	var far := half.length() + 1.0
 	if t.road_edge(mid.x, mid.y) > far and t.river_edge(mid.x, mid.y) > far and far < 8.0:
 		return 0
@@ -225,6 +312,8 @@ static func crossed(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: flo
 			var q := mid + turn(Vector2((float(i) / float(nx) * 2.0 - 1.0) * half.x, (float(j) / float(nz) * 2.0 - 1.0) * half.y), yaw)
 			if (roads and t.road_edge(q.x, q.y) < 0.5) or (rivers and t.river_edge(q.x, q.y) < 1.0) or ((i % 3 == 0 and j % 3 == 0) and not t.building_clear(q.x, q.y)):
 				n += 1
+				if n >= most:
+					return n
 	return n
 
 
@@ -302,7 +391,7 @@ static func land_at(spec: Dictionary, x: float, z: float) -> float:
 ## The ground's own colour under and round a body, as it is drawn there (linear), row `tint` points a side over the same reach as the
 ## relief; `colour(x, z)`. For what fades out into the land it lies in.
 static func tints(kind: String, mid: Vector2, yaw: float, colour: Callable) -> PackedColorArray:
-	var n := maxi(int(row(kind).get("tint", 0)), 0)
+	var n := maxi(int(row(kind).get("tint", TINT)), 0)
 	var out := PackedColorArray()
 	var h := half_of(kind) + Vector2.ONE * RELIEF_PAST_M
 	if n < 2:
@@ -326,6 +415,22 @@ static func tint_at(spec: Dictionary, x: float, z: float) -> Color:
 	var i := int(u)
 	var j := int(v)
 	return g[j * n + i].lerp(g[j * n + i + 1], u - i).lerp(g[(j + 1) * n + i].lerp(g[(j + 1) * n + i + 1], u - i), v - j)
+
+
+## Four shades of the ground it stands on, darkest first, as the palette wants them ([] where nothing was asked: a stage, a test). The
+## heather of a moor is in the tufts on it; the ground is brown (the lead's ride, 25 December: a rampart bright pink from end to end).
+static func turf_of(spec: Dictionary) -> Array[String]:
+	var g: PackedColorArray = spec.get("tint", PackedColorArray())
+	var out: Array[String] = []
+	if g.size() < 4:
+		return out
+	var by := Array(g)
+	by.sort_custom(func(a: Color, b: Color) -> bool: return a.get_luminance() < b.get_luminance())
+	for q in 4:
+		var col: Color = by[clampi(int((float(q) + 0.5) / 4.0 * float(by.size())), 0, by.size() - 1)]
+		var k := 0.88 + 0.08 * float(q)                          # where the land is of one shade, the turf still is not
+		out.append("#" + Color(col.r * k, col.g * k, col.b * k).linear_to_srgb().clamp().to_html(false))
+	return out
 
 
 # ------------------------------------------------------------------ growing one
@@ -406,6 +511,11 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	var style := PoiStyle.make(String(spec["culture"]), String(spec["biome"]))
 	(style["pal"] as VoxelPalette).register_group(&"pane", PoiStyle.group_hexes("pane", {}), 0.0, true)      # last, so no other shade moves
 	(style["roles"] as Dictionary)["pane"] = &"pane"
+	var turf := turf_of(spec)
+	if not turf.is_empty():                                       # its turf is the land's as it lies there, not the name of the land in one bright shade
+		var was: Array = (style["pal"] as VoxelPalette).groups.get((style["roles"] as Dictionary)["ground"], [])
+		(style["pal"] as VoxelPalette).register_group(&"turf_here", turf, 0.0, false, (style["pal"] as VoxelPalette).surface_of(int(was[0])) if not was.is_empty() else -1)
+		(style["roles"] as Dictionary)["ground"] = &"turf_here"
 	style["road_lane_m"] = float(r.get("road_lane_m", 3.2))
 	var open := String(r.get("lay", "level")) == "open"
 	var g: PackedFloat32Array = spec["relief"]
@@ -431,11 +541,13 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		if open:
 			c.stand = land.duplicate()
 	scr.call(&"draw", c, spec)
+	OldRitesMarks.lay(c, spec)                                   # cloud SK: what an old rite left on it, at the kind's own hooks
 	var passes: Array = r.get("passes", ["state", "land"])
 	if "state" in passes:
 		PoiSetpieceGrammar._state_pass(c, spec)
 	if "land" in passes:
 		PoiSetpieceGrammar._biome_pass(c, spec)
+	_worn(c, spec)
 	if bool(r.get("fray", true)):
 		_fray(c, land, open)
 	PoiSky.lay(c, spec)
@@ -447,8 +559,10 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	if bool(spec.get("only_canvas", false)):                      # what a test needs of twenty builds
 		return {"kind": kind, "canvas": c, "hooks": c.hooks}
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
-	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
+	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts, "lost": c.lost,
 		"spec": spec, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
+	if bool(spec.get("cover", false)):
+		out["cover"] = WeShelter.cover(c, land)                   # cloud WE: where in it one stands dry
 	if scr.has_method(&"skin"):
 		out.merge(scr.call(&"skin", spec, visuals), true)
 	if scr.has_method(&"parts"):
@@ -461,6 +575,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 			var pc := PoiCanvas.new(style, p["half"], float(p.get("height", 1.0)), float(p.get("footing", 1.0)), int(spec["seed"]) ^ (hash(String(p["id"])) & 0xFFFF), String(spec["state"]), String(spec["gore"]))
 			scr.call(&"draw_part", String(p["id"]), pc, spec)
 			pc.clear_border()
+			(out["lost"] as Dictionary).merge(pc.lost)
 			var made := _shape(pc, visuals, Vector3(-pc.cx, -pc.gy, -pc.cz), bool(p.get("solid", false)))
 			made.merge(p)
 			(out["parts"] as Array).append(made)
@@ -476,6 +591,11 @@ static func _found(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
 	if land.is_empty():
 		c.footing()
 		return
+	if not open:                                                 # a floor of boards goes one board deep: what fills the slope under it is earth
+		for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
+			for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
+				if c.vol.get_voxel(i, c.gy, k) != 0 and c.vol.get_voxel(i, c.gy - 1, k) == 0 and c.vol.get_voxel(i, c.gy + 1, k) == 0:
+					c.fill("soil", i, maxi(mini(c.gy, land[i + k * c.sx]) - 6, 1), k, i, c.gy - 1, k)
 	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
 		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
 			var l := land[i + k * c.sx]
@@ -490,6 +610,27 @@ static func _found(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
 			var to := maxi(mini(y, l) - 6, 1)
 			if y > to and y >= l - 2:
 				c.vol.fill_column(i, k, to, y - 1, v)
+
+
+## No lawn before a place: where a kind laid turf, feet have been. Trodden earth in patches, most of it about the spot he comes to, and the
+## turf between them of more than one shade. Colour only: nothing is higher or lower for it.
+static func _worn(c: PoiCanvas, spec: Dictionary) -> void:
+	var turf := {}
+	for id_v: int in c.ids("ground"):
+		turf[id_v] = true
+	var spot := spot_of(String(spec["kind"]))
+	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
+		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
+			var t := c.vol.get_column_top(i, k)
+			if t < 0 or not turf.has(c.vol.get_voxel(i, t, k)):
+				continue
+			var near := Vector2(float(i - c.cx) * S - spot.x, float(k - c.cz) * S - spot.y).length()
+			# By patches, not by grains: every grain of another shade is triangles (the smugglers' cove went over its bounds).
+			var n := VoxelVolume.value_noise(float(i) / 11.0, float(k) / 11.0, c.seed_v + 501) * 0.75 + VoxelVolume.value_noise(float(i) / 5.0, float(k) / 5.0, c.seed_v + 502) * 0.25
+			if n + 0.3 * clampf(1.0 - near / 5.0, 0.0, 1.0) > WORN:
+				c.vol.set_voxel(i, t, k, c.shade("path", 0))
+			else:
+				c.vol.set_voxel(i, t, k, c.shade("ground", int(VoxelVolume.value_noise(float(i) / 9.0, float(k) / 9.0, c.seed_v + 503) * 3.99)))
 
 
 ## No rug under a place: earth, sand, ash or turf a kind laid no more than two voxels high thins out toward its rim, by patches, till the
@@ -580,6 +721,26 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array, water := NAN) -> void:
 				laid.append(i + k * c.sx)
 				next.append(i + k * c.sx)
 		from = next
+	# Where the kind drew its own way down (a ramp of earth), the bank beside and before it lies no more than a step a voxel above it.
+	var cap := PackedInt32Array()
+	cap.resize(c.sx * c.sz)
+	var down := PackedInt32Array()
+	for k in range(PoiCanvas.BORDER, c.sz - PoiCanvas.BORDER):
+		for i in range(PoiCanvas.BORDER, c.sx - PoiCanvas.BORDER):
+			var at := i + k * c.sx
+			var t := c.vol.get_column_top(i, k) if taken[at] != 0 else -1
+			if t >= 0 and t < c.gy - 2:
+				cap[at] = maxi(t, land[at])
+				down.append(at)
+	while not down.is_empty():
+		var on := PackedInt32Array()
+		for at in down:
+			for q: int in [at + 1, at - 1, at + c.sx, at - c.sx]:
+				if high[q] > cap[at] + 1 and (cap[q] == 0 or cap[q] > cap[at] + 1):
+					cap[q] = cap[at] + 1
+					high[q] = cap[q]
+					on.append(q)
+		down = on
 	# No tread higher than a man's step: a column is at most a voxel under its neighbour, and the bank goes on until it meets the land.
 	var todo := laid.duplicate()
 	while not todo.is_empty():
@@ -601,10 +762,14 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array, water := NAN) -> void:
 		var i := at % c.sx
 		var k := at / c.sx
 		var l := land[at]
-		if high[at] - l <= 1 and VoxelVolume.value_noise(float(i) / 4.0, float(k) / 4.0, c.seed_v + 403) * 0.7 + c.h(i, k, 58) * 0.3 > 0.45:      # (two would hold his foot)
+		var rim := high[at] - l <= 1
+		for q: int in [at + 1, at - 1, at + c.sx, at - c.sx]:      # what a two-high neighbour is climbed by stays
+			rim = rim and high[q] - land[q] <= 1 and taken[q] == 0
+		if rim and VoxelVolume.value_noise(float(i) / 4.0, float(k) / 4.0, c.seed_v + 403) * 0.7 + c.h(i, k, 58) * 0.3 > 0.45:      # (two would hold his foot)
 			continue                                                 # it runs out into the slope, no cut edge
+		# Turf as deep as its steps are high: with earth showing in every riser it looked like the benches of an arena.
 		c.fill("soil", i, maxi(l - 4, 1), k, i, high[at] - 1, k)
-		c.fill_id(c.shade("ground", int(VoxelVolume.value_noise(float(i) / 5.0, float(k) / 5.0, c.seed_v + 404) * 9.0), i / 7), i, high[at], k, i, high[at], k)
+		c.fill_id(c.shade("ground", int(VoxelVolume.value_noise(float(i) / 5.0, float(k) / 5.0, c.seed_v + 404) * 9.0), i / 7), i, maxi(high[at] - 2, maxi(l - 4, 1)), k, i, high[at], k)
 
 
 static func _shape(c: PoiCanvas, visuals: bool, off: Vector3, solid := true) -> Dictionary:

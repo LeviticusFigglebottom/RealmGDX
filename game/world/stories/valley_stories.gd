@@ -13,6 +13,7 @@ extends RefCounted
 ##
 ## MULTIPLAYER_READY: everything is for lv.local_slot; the lines' lasting marks are StoryEngine's shared state.
 
+const FreeGoal := preload("res://scenes/valley/free_goal.gd")
 const NAME := "stories"
 const ASK_ID := "stories:ask"
 const ID_PREFIX := "stories:"
@@ -87,7 +88,12 @@ static func snapshot(session: Object) -> Dictionary:
 			roll.advance(ValleyVillains.snapshot(session))
 		if roll.live_of("monopolist") != "":
 			master = int((roll.villains[roll.live_of("monopolist")] as Dictionary)["person"])
-	return {"guilds": guilds, "trade_master": master, "players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
+	var lost := {}                       # whom a notice calls missing: not cast, and asks for nobody
+	var qd: Object = session.get(&"quest_director")
+	for q: Dictionary in (qd.call(&"get_quests_by_state", "active") if qd != null else []):
+		if String(q.get("situation_kind", "")) == "missing_person" and q.get("subject_ids") is Array and not (q["subject_ids"] as Array).is_empty():
+			lost[int(q["subject_ids"][0])] = true
+	return {"missing": lost, "guilds": guilds, "trade_master": master, "players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
 		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
 		"notables": ch.call(&"get_notables", 0), "sites": ch.call(&"get_sites", ""), "parties": ch.call(&"get_parties"), "past": past}
 
@@ -145,7 +151,26 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		sync(lv)
 		_sync_bodies(lv)
 		_call_out(lv)
+		_tell_him(lv)
 	_watch_fight(lv)
+
+
+## A thing he had taken up and then let run out is told to him once, on a card, when nothing else asks for him: who said "the
+## wall" and slept through the night read of it on the notice board or not at all.
+func _tell_him(lv: Node) -> void:
+	var e := _engine(lv)
+	if e == null or planted_no_way or bool(lv.get(&"_in_dungeon")) or (_card != null and is_instance_valid(_card) and not _ctx.is_empty()) \
+			or (lv.has_method(&"_is_any_modal_open") and bool(lv.call(&"_is_any_modal_open"))):
+		return
+	var slot := int(lv.get(&"local_slot"))
+	var run := e.untold(slot)
+	var ce: Variant = lv.get(&"combat_encounters")
+	if run.is_empty() or (ce is Object and is_instance_valid(ce) and bool((ce as Object).call(&"is_player_in_combat", slot))):
+		return
+	run["untold"] = 0
+	_ctx = {"line": String(run["line"])}
+	last_result = {"line": String(run["line"]), "text": StoryEngine.last_note(run)}
+	_present(lv)
 
 
 ## The one who asks for him calls out the first time he comes by, in the bark strip's own rules (never over another's words, not
@@ -158,7 +183,7 @@ func _call_out(lv: Node) -> void:
 		return
 	var slot := int(lv.get(&"local_slot"))
 	for s: Dictionary in spots(lv):
-		if not bool(s.get("lead", false)):
+		if not bool(s.get("lead", false)) or StoryEngine.beside(String(s["line"])):
 			continue
 		var lid := String(s["line"])
 		var text := e.call_line(slot, lid)
@@ -274,6 +299,8 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 			continue
 		if state == "lead" and e.quiet(slot) and not bool((StoryEngine.line(line_id).get("lead", {}) as Dictionary).get("first_hour", false)):
 			continue                    # the first hour's quiet (MQ night): this lead is not offered yet
+		if state == "lead" and StoryEngine.beside(line_id):
+			continue                    # it hangs on the board, and nobody runs after him with it
 		var at := String(e.stage_of(e.run_of(slot, line_id)).get("at", ""))
 		var where := anchor_pos(at)
 		# play: the pin says when, too; while the guided road holds the goal line nothing else on screen does (PLAY.md G12)
@@ -296,6 +323,10 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		point = ValleyPleas.goal_point(lv, goal)     # the goal line names somebody a notice is about
 	if point == Vector3.INF and goal == UiPanelModel.shared_strings().tr_key("hud.goal.free"):
 		point = lead_point
+	elif point == Vector3.INF and goal != "":
+		var idle := FreeGoal.read(lv)
+		if String(idle["words"]).begins_with(goal):
+			point = idle["at"]           # INF when nothing is known of a place: no mark
 	if hud is Object and is_instance_valid(hud) and "goal_point" in (hud as Object):
 		(hud as Object).set(&"goal_point", point)
 
@@ -445,6 +476,19 @@ func spots(lv: Node) -> Array:
 	if not e.songs.is_empty() or _sings_tonight(lv, e):
 		out.append({"line": "", "singer": true, "at": "singer", "pos": anchor_pos("singer"), "who": {"name": StoryEngine.word("singer.name")}})
 	return out
+
+
+## Who waits for him tonight at an hour when nobody else is about: their name, "" for nobody. (The curfew's "reason", RealmLawLife:
+## no story sends a man out after dark to be fined for going.)
+static func night_call(lv: Node) -> String:
+	var e := _engine(lv)
+	if e == null or AwayTown.is_away(lv):
+		return ""
+	var slot := int(lv.get(&"local_slot"))
+	for m: Dictionary in e.meetings(slot):
+		if not bool(m.get("lead", false)) and not bool(m.get("after", false)) and String(e.stage_of(e.run_of(slot, String(m["line"]))).get("hours", "")) == "night":
+			return String((m.get("who", {}) as Dictionary).get("name", ""))
+	return ""
 
 
 const SEASON_DAYS := 28
@@ -1016,7 +1060,10 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 				return false
 			var out: Dictionary = desk.call(&"issue", slot, String(ef.get("act", "start")))
 			return bool(out.get("ok", false))
-		"fight", "item":
+		"item":      # something to learn from, as pay (cloud SK): {do: item, thing: an id of data/magic/walked.json}
+			var craft := ValleyMagicLife.craft(lv)
+			return craft != null and craft.give_thing(slot, String(ef.get("thing", ""))) != 0
+		"fight":
 			return false
 	return false
 

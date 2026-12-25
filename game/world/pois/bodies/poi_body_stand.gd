@@ -49,7 +49,7 @@ func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> 
 	var now := {}
 	for r: Dictionary in list:
 		var kind := String(r["poi"])
-		if not PoiBody.has_body(kind):
+		if not PoiBody.stands(r):
 			continue
 		var id := String(r["id"])
 		var old: Dictionary = rows.get(id, {})
@@ -81,7 +81,7 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 	var floors: Array = []
 	for r: Dictionary in list:
 		var kind := String(r["poi"])
-		if not PoiBody.has_body(kind):
+		if not PoiBody.stands(r):
 			if not kind.contains(":"):                        # its body is still to come: what marks it keeps its few steps
 				circles.append(Vector3((r["pos"] as Vector3).x, (r["pos"] as Vector3).z, 5.0))
 			continue
@@ -89,7 +89,11 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 		var half := PoiBody.half_of(kind)
 		var mid: Vector2 = lie["mid"]
 		circles.append_array(PoiBody.keep_of(kind, lie, Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z))["keep_clear"])
-		floors.append([mid, float(lie["yaw"]), half * (1.0 if String(PoiBody.row(kind).get("lay", "level")) == "level" else 0.85)])      # no blade stands in it, high grass begins at its edge
+		var level := String(PoiBody.row(kind).get("lay", "level")) == "level"
+		var f: Array = [mid, float(lie["yaw"]), half * (1.0 if level else 0.85)]      # no blade stands in it, high grass begins at its edge
+		if not level:
+			f.append(true)                                    # ... but on open land short tufts do, in patches (no lawn of the bare ground's green)
+		floors.append(f)
 	return [circles, floors]
 
 
@@ -251,7 +255,17 @@ func _ground_moved(r: Dictionary) -> bool:
 		if i >= then.size() or absf(now[i] - then[i]) > 0.001:
 			return true
 	# Its colours too: from afar the woods' floor is not known yet, only that there is ground.
-	return visuals and _tints(r) != (r.get("tint", PackedColorArray()) as PackedColorArray)
+	return visuals and _other_land(_tints(r), r.get("tint", PackedColorArray()))
+
+
+## Is the land of another colour than the body was grown with? A shade's difference is not worth growing it again.
+static func _other_land(a: PackedColorArray, b: PackedColorArray) -> bool:
+	if a.size() != b.size():
+		return true
+	var d := 0.0
+	for i in a.size():
+		d += absf(a[i].r - b[i].r) + absf(a[i].g - b[i].g) + absf(a[i].b - b[i].b)
+	return not a.is_empty() and d / float(a.size()) > 0.02
 
 
 ## Is the ground itself there under all of a body and its bank, not only its plan?
@@ -295,6 +309,7 @@ func _tints(r: Dictionary) -> PackedColorArray:
 
 
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
+	spec["cover"] = true
 	var made := PoiBody.make(spec, p_visuals)
 	made["shape"] = shape_of(made["faces"])
 	for p: Dictionary in made["parts"]:
@@ -359,7 +374,7 @@ func _mats() -> Array:
 ## The node of a grown body: near and far mesh, walls, parts, lamps. The studio builds with it too.
 static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float, fine: Material = null) -> Dictionary:
 	var node := Node3D.new()
-	var out := {"node": node, "parts": [], "lights": [], "body": null}
+	var out := {"node": node, "parts": [], "lights": [], "flames": [], "body": null}
 	var body := StaticBody3D.new()
 	body.name = "Walls"
 	node.add_child(body)
@@ -380,6 +395,7 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 			fl.position = f["pos"]
 			fl.visibility_range_end = FLAME_M
 			node.add_child(fl)
+			(out["flames"] as Array).append(fl)
 		for l: Dictionary in made["lights"]:
 			var om := OmniLight3D.new()
 			om.light_color = l["color"]
@@ -493,11 +509,35 @@ func _tend_one(id: String, d: float) -> void:
 	var body: StaticBody3D = u["body"]
 	if (body.collision_layer != 0) != on:
 		body.collision_layer = 1 if on else 0
+	var dead := _tend_flames(id, u) if on else []
 	for l: Dictionary in u["lights"]:
 		var om: OmniLight3D = l["light"]
-		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0
+		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0 and not _out_of_fire(om, dead)
 		om.light_energy = float(l["energy"]) * _night
 	_tend_people(id, u, d)
+
+
+## Cloud WE: an open fire of the place goes down while rain or snow falls on it, and burns again after it. One under a roof burns on, and so does
+## one that is somebody's duty (a lighthouse: the row's `stays`). Returns those that are out: their light goes with them (_out_of_fire).
+func _tend_flames(id: String, u: Dictionary) -> Array:
+	var out: Array = []
+	var sky := sky_at(id)
+	var burns := not bool(sky["acts"]) or bool(PoiSky.row(String(rows[id]["kind"])).get("stays", false)) or WeShelter.fire_burns(String(sky["state"]))
+	u["stood"] = int(u.get("stood", 0)) + 1              # its walls are in the physics a look or two after they are set down: asked at once, every roof was none
+	for fl: Node3D in u["flames"]:
+		if not burns and not fl.has_meta(&"dry"):
+			if not fl.is_inside_tree() or int(u["stood"]) < 4:
+				continue
+			fl.set_meta(&"dry", WeShelter.over(fl.get_world_3d().direct_space_state, fl.global_position + Vector3(0.0, 0.1 - WeShelter.HEAD_M + 0.6, 0.0)))
+		fl.visible = burns or bool(fl.get_meta(&"dry"))
+		if not fl.visible:
+			out.append(fl)
+	return out
+
+
+## Whether light `om` is the light of one of these fires.
+static func _out_of_fire(om: OmniLight3D, dead: Array) -> bool:
+	return dead.any(func(f: Node3D) -> bool: return f.position.distance_to(om.position) < 1.6)
 
 
 ## Somebody is at work there: an hour of its people's, and it is no ruin.

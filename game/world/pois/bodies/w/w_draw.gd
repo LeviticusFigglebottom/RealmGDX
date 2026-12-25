@@ -95,13 +95,37 @@ static func within(c: PoiCanvas, z: float, r: float) -> float:
 	return clampf(z, r - c.half.y, c.half.y - r)
 
 
-## Standing water over a rectangle with a wandering shore on its `+z` side, for a place whose ground has none.
+## Standing water for a place whose ground has none: a pool with a wandering shore. The side he comes to (`+z`) runs along z1, the others
+## go round (the lead: the water ended in a straight cut with square corners). A rim of mud and turf holds it all about.
 static func pond(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, shore := 0.8) -> void:
-	for i in range(c.vi(x0), c.vi(x1)):
+	var mx := (x0 + x1) * 0.5
+	var hx := (x1 - x0) * 0.5
+	var i_a := c.vi(x0)
+	var i_b := c.vi(x1)
+	for i in range(i_a, i_b):
 		var e := z1 + (VoxelVolume.value_noise(float(i) / 14.0, 3.0, c.seed_v + 41) - 0.5) * shore * 2.0
 		for k in range(c.vk(z0), c.vk(e)):
-			if c.vol.get_voxel(i, c.gy - 1, k) == 0:
+			if c.vol.get_voxel(i, c.gy - 1, k) != 0:
+				continue
+			var x := float(i - c.cx) * PoiCanvas.S - mx
+			var z := float(k - c.cz) * PoiCanvas.S
+			var ragged := (VoxelVolume.value_noise(float(i) / 17.0, float(k) / 17.0, c.seed_v + 43) * 2.4) * clampf((z1 - z) / 4.0, 0.0, 1.0)      # the front keeps its line
+			var out := _out_of_pond(x, z, hx, z0, z1 + shore) + ragged
+			if out < 0.0:
 				c.fill_id(earth(c, "water", i, k), i, 1, k, i, c.gy - 1, k)
+			elif out < 1.6 + c.h(i, k, 44) * 0.5:                 # mud by the water, then turf; past it the land takes over
+				c.fill("soil", i, 1, k, i, c.gy - 2, k)
+				c.fill_id(c.shade("path" if out < 0.5 else "ground", i / 5, k / 5), i, c.gy - 1, k, i, c.gy - 1, k)
+				if out > 0.15 and out < 0.8 and c.h(i, k, 45) < 0.05:
+					c.fill("leaf", i, c.gy, k, i, c.gy + 2 + int(c.h(i, k, 46) * 6.0), k)
+
+
+## Metres outside the pool's shape, a box with round corners (negative in it).
+static func _out_of_pond(x: float, z: float, hx: float, z0: float, z1: float) -> float:
+	var hz := (z1 - z0) * 0.5
+	var r := minf(hx, hz) * 0.7
+	var q := Vector2(absf(x) - hx + r, absf(z - (z0 + z1) * 0.5) - hz + r)
+	return Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - r
 
 
 ## A box in metres; `how`: fill (one shade), bands (planks, logs), courses (masonry).

@@ -288,10 +288,12 @@ Chronicle, villages, and ways between them. Everything above holds for it but wh
 unchanged: a reader that ignores keys it does not know reads a wide plan rightly.
 
 - **Which journeys.** `ValleySession.country_rev` (save chunk `TRVL`), set when a journey is begun (`RegionSwitch.WIDE`, 1) and kept
-  for its life. A save without it is 0: the near country, by `data/world/region_rules.json` alone, to the bit. For 1,
+  for its life. 2 (`RegionSwitch.MOUTHS`, what new journeys get) is the near country by `data/world/region_rules.json` alone. 0, or a save
+  without it, is the first country (0e1889845): the same with what those rules and `_pois.json` have changed since put back
+  (`RegionPlanInputs.FIRST_RULES`, `FIRST_MOUTHS`), its barrow arches and its own finder of wild places; `test_country_kept` holds it. For 1,
   `RegionPlanInputs.build(..., country_rev)` lays `rules` of `data/themes/fantasy/lands/wide_country.json` over those rules. That file is
   not under `data/world`, whose files are the key of the shipped caches.
-- **Where the plan is kept.** With the journey (`RegionLay.plan`, about 200 KB), so a planner that changes later does not move a journey
+- **Where the plan is kept.** With the journey (`RegionLay.plan`, about 200 KB; a near one the same way, about 40 KB), so a planner that changes later does not move a journey
   begun before; and on disk by a hash of its inputs and of the planner (`region_plan_shelf.gd`, `user://cache/plan_*.bin`), so the menu
   can make it while the player makes his character.
 - **`bounds`:** as small as holds town and city with `far.edge_m` behind them. Home stays in the middle; `half_m` is at most 3920.

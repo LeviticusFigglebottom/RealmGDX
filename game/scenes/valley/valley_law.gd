@@ -93,6 +93,9 @@ var session: Object:
 		_session_ref = weakref(v) if v != null else null
 var _session_ref: WeakRef = null
 var _slots: Dictionary = {}      # slot -> state (see _st)
+## The law in the country's towns (ValleyLawTowns, set by ValleyLawLife; null with no walked world): where the player
+## stands, who keeps the watch and who sits in court there.
+var towns: ValleyLawTowns = null
 var _blaze: Dictionary = {}      # slot -> {ev, pos, left, until} an unseen fire just catching (not saved: seconds)
 var _known_sig: Dictionary = {}  # slot -> what charge_known last looked at (skips an unchanged town)
 var _hue: Dictionary = {}        # slot -> [{guard, ev, teller}] cries not yet carried to the watch (not saved: seconds)
@@ -395,6 +398,8 @@ func on_deed(slot: int, rec: Dictionary, observers: Array) -> void:
 	var wit: Array = rec.get("witnesses", [])
 	if ev == 0:
 		return
+	if wit.is_empty() and bool(rec.get("cries", false)) and int(rec.get("victim", 0)) != 0:
+		wit = [int(rec["victim"])]           # caught with a hand in the drawer: the keeper is witness enough
 	if wit.is_empty():
 		if kind == &"Arson":
 			_blaze[slot] = {"ev": ev, "pos": rec.get("pos", Vector3.ZERO), "left": BLAZE_S, "until": now_tick() + 60}
@@ -410,7 +415,7 @@ func _charge_seen(slot: int, ev: int, rec: Dictionary, observers: Array, wit: Ar
 	var fire := String(rec.get("kind", "")) == "Arson"
 	var guard := _nearest_guard(observers, rec.get("pos", Vector3.ZERO) as Vector3, int(rec.get("agent", 0)), INF if fire else HUE_M)
 	if guard == "" and fire:
-		guard = ValleyDeeds.WATCH_CAPTAIN_KEY
+		guard = captain_key(ev)
 	if guard != "":
 		# The cry is carried to the guard by the walked town (ValleyLawLife's frame calls raise_hue): a headless
 		# session without bodies keeps the old chain (the nightly report).
@@ -456,7 +461,7 @@ func watch_blaze(slot: int, dt: float, player_pos: Vector3, observers: Array, lo
 	if saw.is_empty():
 		return []
 	saw.sort()
-	saw = saw.slice(0, 8)
+	saw = ValleyDeeds.enter_guests(observers, saw, true)
 	_blaze.erase(slot)
 	for id: int in saw:
 		s.add_info(id, ev, 0, 230, 0, 0, 230)
@@ -470,6 +475,121 @@ func watch_blaze(slot: int, dt: float, player_pos: Vector3, observers: Array, lo
 			break
 	_charge_seen(slot, ev, {"kind": "Arson", "pos": at, "agent": pid}, observers, saw)  # l10n: ok (a deed's kind in the rules)
 	return saw
+
+
+# ------------------------------------------------------------------ which town's (docs/cloud/x/roles.md)
+
+## So long after a crime the other towns of the same realm have word of it, and their watch asks for it too.
+const WORD_TICKS := 1440
+
+
+## The country town the local player stands in: its settlement id, 0 for the home valley and the open country.
+func here_sid() -> int:
+	return int(towns.here().sid) if towns != null else 0
+
+
+## The name of the town whose law answers here.
+func here_name() -> String:
+	if here_sid() != 0:
+		return String(towns.here().name)
+	return String(session.call(&"settlement_name")) if session != null and session.has_method(&"settlement_name") else ""
+
+
+## The store's place of the country town he stands in (0: the home valley's own places). A deed done now lies there.
+func place_here() -> int:
+	return towns.place_of(store(), towns.town(here_sid())) if here_sid() != 0 else 0
+
+
+## The town crime `ev` was done in: {sid, name}; sid 0 for the home valley's (and for every deed of an older save).
+func town_of(ev: int) -> Dictionary:
+	var s: Object = store()
+	var e: Dictionary = s.events.get(ev, {}) if s != null else {}
+	var pl: Dictionary = s.places.get(int(e.get("place", 0)), {}) if s != null else {}
+	var key := String(pl.get("key", ""))
+	if key.begins_with(ValleyLawTowns.PLACE_KEY):
+		return {"sid": key.trim_prefix(ValleyLawTowns.PLACE_KEY).to_int(), "name": String(pl.name)}
+	return {"sid": 0, "name": String((s.places.get(int(s.settlement_id), {}) as Dictionary).get("name", "")) if s != null else ""}
+
+
+var _realms: Dictionary = {}         # settlement id -> the realm that holds it, as of `_realms_h`
+var _realms_h := -1
+
+
+## The realm that holds town `sid` today (0 for the home valley's town; the answer 0: nobody's).
+func realm_of(sid: int) -> int:
+	var h := now_tick() / 60
+	if h != _realms_h and session != null and session.get(&"chronicle") != null:
+		_realms_h = h
+		_realms.clear()
+		for row: Variant in session.chronicle.call(&"get_settlements"):
+			if row is Dictionary:
+				_realms[int((row as Dictionary).get("id", 0))] = int((row as Dictionary).get("owner", 0))
+	return int(_realms.get(sid if sid != 0 else home_sid(), 0))
+
+
+## The Chronicle's id of the home valley's own town.
+func home_sid() -> int:
+	var h := ValleyHomes.of(session)
+	return h.hub_settlement_id() if h != null else 0
+
+
+## Does the watch of where he stands ask for crime `ev`? Its own town always; another of the same realm once word is there.
+func asked_here(ev: int) -> bool:
+	var at := int(town_of(ev).sid)
+	var here := here_sid()
+	if at == here:
+		return true
+	var s: Object = store()
+	var r := realm_of(here)
+	return s != null and s.events.has(ev) and r != 0 and r == realm_of(at) and now_tick() - int((s.events[ev] as Dictionary).tick) >= WORD_TICKS
+
+
+## The part of the one sheet that is asked for where he stands.
+func charges_here(slot: int) -> Array:
+	return open_charges(slot).filter(func(ch: Dictionary) -> bool: return int(ch.ev) == 0 or asked_here(int(ch.ev)))
+
+
+## Who in the town of crime `ev` is told of it ("" when nobody of that town can be).
+func captain_key(ev: int) -> String:
+	var sid := int(town_of(ev).sid)
+	if sid == 0:
+		return ValleyDeeds.WATCH_CAPTAIN_KEY
+	return towns.watch_key(sid) if towns != null else ""
+
+
+## Whether guard `g` keeps the watch where the player stands.
+func is_local_guard(g: int) -> bool:
+	var s: Object = store()
+	if not s.persons.has(g):
+		return false
+	var place := place_here()
+	return int(s.persons[g].residence) == (place if place != 0 else int(s.settlement_id))
+
+
+## The warrant goes where he goes: what is asked for here and is in the hands of another town's guard (or of nobody, and
+## was done elsewhere) is taken up by this town's watch. One guard at a time; true when somebody took it.
+func carry_warrant(slot: int) -> bool:
+	var s: Object = store()
+	if s == null or towns == null or bool((deeds().call(&"arrest_goal", slot) as Dictionary).get("here", false)):
+		return false
+	for ch: Dictionary in open_charges(slot):
+		var ev := int(ch.ev)
+		if ev == 0 or not s.events.has(ev) or not asked_here(ev):
+			continue
+		var holder := PeopleSim._warrant_holder(s, ev)
+		if holder == 0 and int(town_of(ev).sid) == here_sid():
+			continue                             # its own town's hue and cry sees to it
+		var key := ValleyDeeds.WATCH_CAPTAIN_KEY if here_sid() == 0 else towns.watch_key(here_sid())
+		var g := int(s.person_by_key(StringName(key))) if key != "" else 0
+		if g == 0 or not (s.goals.get(g, {}) as Dictionary).is_empty():
+			return false
+		if holder != 0:
+			s.goals.erase(holder)
+			s._touch("goals", holder)
+		deeds().call(&"_tell", key, ev, _teller_of(ev))
+		PeopleSim._apply_goal(s, {"issuer": g, "target": int(deeds().call(&"person_of", slot)), "event": ev})
+		return true
+	return false
 
 
 ## The hue and cry of named crimes reaches the guards called (once each), and each guard told takes the warrant at
@@ -498,6 +618,8 @@ func _nearest_guard(observers: Array, at: Vector3, agent: int, within := HUE_M) 
 	for o: Dictionary in observers:
 		var id := int(o.get("id", 0))
 		if id == agent or not s.persons.has(id) or s.token(int(s.persons[id].role)) != &"role.guard":
+			continue
+		if not is_local_guard(id):
 			continue
 		var p: Vector3 = o.get("pos", Vector3.INF)
 		var d := Vector2(p.x - at.x, p.z - at.z).length()
@@ -664,8 +786,9 @@ func answer_all(slot: int) -> int:
 	if c == null or s == null:
 		return 0
 	var ids: Array = []
-	for ch: Dictionary in open_charges(slot):
+	for ch: Dictionary in charges_here(slot):       # another realm's watch still has its own to ask
 		ids.append(int(ch.crime_id))
+		TownMemory.answered(session, slot, int(ch.sid))
 	var removed := c.trials.resolve_crimes(slot, ids)
 	var pid := int(deeds().call(&"person_of", slot))
 	var evs: Array = s.events.keys()
@@ -675,7 +798,7 @@ func answer_all(slot: int) -> int:
 		if int(e.get("kind", -1)) != E.event_kind(&"Deed") or (e.actors as Array).is_empty() or int(e.actors[0][0]) != pid:
 			continue
 		var dk := int(e.get("deed_kind", -1))
-		if dk >= 0 and dk < E.DEED_KINDS.size() and Judge.is_crime(E.DEED_KINDS[dk], s.token(int(e.get("subkind", 0)))):
+		if dk >= 0 and dk < E.DEED_KINDS.size() and Judge.is_crime(E.DEED_KINDS[dk], s.token(int(e.get("subkind", 0)))) and asked_here(ev):
 			PeopleSim._close_warrant(s, ev)
 			_mark_answered(slot, ev)          # served: a late report of it is old news (QA R3-C8)
 	_blaze.erase(slot)
@@ -747,7 +870,7 @@ func record(slot: int) -> Dictionary:
 
 ## The open charges' crimes in words, the gravest first: "arson and theft".
 func charge_words(slot: int, charges: Array = []) -> String:
-	var rows: Array = charges if not charges.is_empty() else open_charges(slot)
+	var rows: Array = charges if not charges.is_empty() else charges_here(slot)
 	rows = rows.duplicate()
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.bounty) > int(b.bounty) or (int(a.bounty) == int(b.bounty) and int(a.crime_id) < int(b.crime_id)))
 	var words: Array = []
@@ -796,7 +919,7 @@ static func _crime_word(kind: String, subtype := "") -> String:
 
 ## What the watch asks to settle the charges on the sheet: their bounties, never above the caps (cap_of).
 func fine_due(slot: int, charges: Array = []) -> int:
-	var rows: Array = charges if not charges.is_empty() else open_charges(slot)
+	var rows: Array = charges if not charges.is_empty() else charges_here(slot)
 	var grave := _grave_cp(rows)
 	var sum := -grave
 	for ch: Dictionary in rows:
@@ -854,7 +977,9 @@ func charge_known_live(slot: int) -> int:
 			if int(ch.ev) != 0 and not planted_no_word and not watch_told(int(ch.ev)) and not _called(slot, int(ch.ev)):
 				if not _hue.has(slot):
 					_hue[slot] = []
-				(_hue[slot] as Array).append({"guard": ValleyDeeds.WATCH_CAPTAIN_KEY, "ev": int(ch.ev), "teller": _teller_of(int(ch.ev))})
+				var captain := captain_key(int(ch.ev))
+				if captain != "":
+					(_hue[slot] as Array).append({"guard": captain, "ev": int(ch.ev), "teller": _teller_of(int(ch.ev))})
 	return n
 
 
@@ -921,6 +1046,7 @@ func answer_charges(slot: int, charges: Array) -> int:
 	var ids: Array = []
 	for ch: Dictionary in charges:
 		ids.append(int(ch.crime_id))
+		TownMemory.answered(session, slot, int(ch.get("sid", 0)))
 		if int(ch.get("ev", 0)) != 0 and s != null:
 			PeopleSim._close_warrant(s, int(ch.ev))
 	_st(slot).erase("word_until")
@@ -968,7 +1094,7 @@ func refuses_rest(slot: int) -> bool:
 ## (ValleyRegard.keeper_manner), guest-right or none: that law keeps the watch from an inn's beds, not a tradesman from knowing him.
 func wanted_here(slot: int) -> bool:
 	var d := deeds()
-	return d != null and d.get(&"store") != null and not (d.call(&"arrest_goal", slot) as Dictionary).is_empty() and not disguised(slot)
+	return d != null and d.get(&"store") != null and bool((d.call(&"arrest_goal", slot) as Dictionary).get("here", false)) and not disguised(slot)
 
 
 ## The road watch's patrol (ValleyRoadTravel) settles the whole record: after the road's own fines are paid, what
@@ -1058,7 +1184,7 @@ func on_fine(slot: int, op: StringName, fine: Dictionary, extra: int = 0) -> voi
 				break
 
 
-## Open crimes of the slot in the court's jurisdiction: [{crime_id, ev, kind, bounty}].
+## Open crimes of the slot in the court's jurisdiction, in every town: [{crime_id, ev, kind, subtype, bounty, sid, town (done in)}].
 func open_charges(slot: int) -> Array:
 	var c := cc(slot)
 	var out: Array = []
@@ -1069,9 +1195,17 @@ func open_charges(slot: int) -> Array:
 		var crime: Dictionary = c_v
 		if bool(crime.get("resolved", false)) or String(crime.get("faction_id", "")) != JURISDICTION:
 			continue
+		var at := town_of(int(cr.get(str(int(crime.crime_id)), 0)))
 		out.append({"crime_id": int(crime.crime_id), "ev": int(cr.get(str(int(crime.crime_id)), 0)),
-			"kind": String(crime.deed_kind), "subtype": String(crime.get("subtype", "")), "bounty": int(crime.bounty_delta)})
+			"kind": String(crime.deed_kind), "subtype": String(crime.get("subtype", "")), "bounty": int(crime.bounty_delta),
+			"sid": int(at.sid), "town": String(at.name)})
 	return out
+
+
+## "theft (30), in Ashby": a charge as the sheet reads it; the town is named when it is not the one he stands in.
+func charge_line(ch: Dictionary) -> String:
+	return "%s (%d)" % [charge_word(ch), int(ch.bounty)] \
+		+ (", in %s" % String(ch.town) if int(ch.ev) != 0 and int(ch.sid) != here_sid() else "")
 
 
 ## Whether the watch leaves the player be: serving a sentence, standing trial, or under a disguise the warrant's
@@ -1271,8 +1405,9 @@ func start_sentence(slot: int, hours: int, reason: String, cause: int = 0) -> Di
 	_st(slot)["owed"] = {}
 	var now := now_tick()
 	_st(slot)["sentence"] = {"start_tick": now, "release_tick": now + hours * 60, "hours": hours, "reason": reason,
-		"cause": cause, "held_inv": held_inv, "held_goods": held_goods}
-	_journal(slot, ScreenWords.w("valley.law.locked_up"), ScreenWords.w("valley.law.you_were_locked_up_for_hours", {"hours": hours, "reason": reason}))
+		"cause": cause, "sid": here_sid(), "held_inv": held_inv, "held_goods": held_goods}
+	_journal(slot, ScreenWords.w("valley.law.locked_up"), ScreenWords.w("valley.law.you_were_locked_up_for_hours", {"hours": hours, "reason": reason}) if here_sid() == 0
+		else ScreenWords.w("valley.law.you_were_locked_up_in_for_hours", {"town": here_name(), "hours": hours, "reason": reason}))
 	return {"ok": true, "hours": hours, "held_inv": held_inv.duplicate(), "held_items": held_count(slot)}
 
 
@@ -1791,8 +1926,11 @@ func magistrate() -> Dictionary:
 	var s: Object = store()
 	var ids: Array = s.persons.keys()
 	ids.sort()
+	var bench := towns.judge(here_sid()) if here_sid() != 0 else 0        # another town's court: whoever keeps its house
+	if bench != 0:
+		ids = [bench]
 	for id: int in ids:
-		if s.token(int(s.persons[id].role)) == &"role.noble" and (int(s.persons[id].flags) & E.P_ALIVE):
+		if (id == bench or s.token(int(s.persons[id].role)) == &"role.noble" and not s.is_visitor(id)) and (int(s.persons[id].flags) & E.P_ALIVE):
 			var t: Array = s.persons[id].traits
 			return {"judge_id": id, "name": s.display_name(id), "culture_id": "hearthfolk",
 				"honest": clampi(E.pole(t, &"honest"), -100, 100), "cruel": clampi(E.pole(t, &"cruel"), -100, 100),
@@ -1806,7 +1944,7 @@ func court_witnesses(slot: int) -> Array:
 	var s: Object = store()
 	var rows: Array = []
 	var seen := {}
-	for ch: Dictionary in open_charges(slot):
+	for ch: Dictionary in charges_here(slot):
 		var ev := int(ch.ev)
 		if ev == 0 or not s.events.has(ev):
 			continue
@@ -1835,7 +1973,7 @@ func silent_witnesses(slot: int) -> int:
 	var s: Object = store()
 	var speaks := {}
 	var quiet := {}
-	for ch: Dictionary in open_charges(slot):
+	for ch: Dictionary in charges_here(slot):
 		for id: int in (s.persons.keys() if s.events.has(int(ch.ev)) else []):
 			if s.is_player(id) or (s.info_row(id, int(ch.ev)) as Dictionary).is_empty():
 				continue
@@ -1979,6 +2117,17 @@ func silence_told(slot: int, rec: Dictionary, stake: Dictionary) -> String:
 	return line
 
 
+## The bench's own part of a trial: begun, pleaded, decided. {ok, docket} or {ok: false, error, line}.
+func _try(c: CcSession, slot: int, guilty: bool, wit: Array) -> Dictionary:
+	var b: Dictionary = c.trials.begin_trial(slot, JURISDICTION, magistrate(), wit, [], "surrender", now_tick())
+	if not bool(b.get("ok", false)):
+		return {"ok": false, "error": String(b.get("error", "")), "line": ScreenWords.w("valley.law.the_court_will_not_hear_you")}
+	if guilty:
+		c.trials.submit_defense(slot, "plead_guilty", {})
+	var r: Dictionary = c.trials.resolve_trial(slot)
+	return {"ok": true, "docket": r.docket} if bool(r.get("ok", false)) else {"ok": false, "error": String(r.get("error", ""))}
+
+
 ## The slot gives itself up to the assize and pleads (`guilty` true: TrialSim plead_guilty; false: not guilty).
 ## The verdict is applied: acquitted or fined (from the purse, at most BOUNTY_CAP_CP) closes the charges and their
 ## warrants; the stocks and gaol are a sentence in the cell (start_sentence); exile leaves the bounty standing.
@@ -1988,7 +2137,7 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 		return {"ok": false, "error": "no_models"}
 	sync_warrant(slot)
 	charge_known(slot)                          # the court hears every charge the town can put to you
-	var charges := open_charges(slot)
+	var charges := charges_here(slot)
 	if charges.is_empty():
 		return {"ok": false, "error": "no_active_charges", "line": ScreenWords.w("valley.law.the_clerk_finds_no_charge")}
 	if serving(slot):
@@ -1998,15 +2147,20 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 	var before := reconcile(slot)
 	var cap := cap_of(slot)
 	var fires := mini(_grave_cp(charges), GRANARY_MAX_CP)
-	var b: Dictionary = c.trials.begin_trial(slot, JURISDICTION, magistrate(), wit, [], "surrender", now_tick())
-	if not bool(b.get("ok", false)):
-		return {"ok": false, "error": String(b.get("error", "")), "line": ScreenWords.w("valley.law.the_court_will_not_hear_you")}
-	if guilty:
-		c.trials.submit_defense(slot, "plead_guilty", {})
-	var r: Dictionary = c.trials.resolve_trial(slot)
-	if not bool(r.get("ok", false)):
-		return {"ok": false, "error": String(r.get("error", ""))}
-	var dk: Dictionary = r.docket
+	# What another realm holds against him is not before this bench: set aside while it sits, and it stands after.
+	var mine := {}
+	for ch0: Dictionary in charges:
+		mine[int(ch0.crime_id)] = true
+	var aside: Array = (c.trials.crimes_by_slot.get(slot, []) as Array).filter(func(cr0: Dictionary) -> bool:
+		return not bool(cr0.get("resolved", false)) and String(cr0.get("faction_id", "")) == JURISDICTION and not mine.has(int(cr0.crime_id)))
+	for cr1: Dictionary in aside:
+		cr1["faction_id"] = JURISDICTION + "_elsewhere"
+	var tried := _try(c, slot, guilty, wit)
+	for cr2: Dictionary in aside:
+		cr2["faction_id"] = JURISDICTION
+	if not bool(tried.get("ok", false)):
+		return tried
+	var dk: Dictionary = tried.docket
 	var verdict := String(dk.verdict)
 	# TrialSim took the fine from its coin, which the purse mirrors; never more than the cap.
 	var fine := before - reconcile(slot)
@@ -2254,7 +2408,7 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		for g: Variant in (sn.get("held_inv", {}) as Dictionary).keys():
 			hi[String(g)] = int(sn.held_inv[g])
 		sn = {"start_tick": int(sn.get("start_tick", 0)), "release_tick": int(sn.get("release_tick", 0)),
-			"hours": int(sn.get("hours", 0)), "reason": String(sn.get("reason", "")), "cause": int(sn.get("cause", 0)),
+			"hours": int(sn.get("hours", 0)), "reason": String(sn.get("reason", "")), "cause": int(sn.get("cause", 0)), "sid": int(sn.get("sid", 0)),
 			"held_inv": hi, "held_goods": _load_held(sn), "bars": int(sn.get("bars", 0)), "watched": int(sn.get("watched", 0))}
 	var owed: Dictionary = (dd["owed"] as Dictionary).duplicate(true) if dd.get("owed") is Dictionary else {}
 	if not owed.is_empty():

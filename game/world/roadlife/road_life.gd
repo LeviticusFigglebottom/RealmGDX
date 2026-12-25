@@ -68,6 +68,10 @@ var _home_sid := 0
 var _names_by_sid: Dictionary = {}
 var _net: Dictionary = {}            # the country's roads as a net (RoadRoutes.graph); {} without the open country
 var _under_way: Dictionary = {}      # chronicle id -> its record on each road of its way
+var _errands: Dictionary = {}        # WorldErrands' id -> its record on each road of its way
+var _hear_t := 0.0
+var _errand_seed := 0
+var _errand_days: Dictionary = {}    # what WorldErrands.under_way keeps of the days
 var _world_names: Dictionary = {}    # WildWorldRead's words: realm, enemy, place, home
 
 
@@ -150,6 +154,10 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		if _real_t - _facts_t >= FACTS_S:
 			_facts_t = _real_t
 			_read_world(lv, pos, T)
+		_hear_t -= TICK_S
+		if _hear_t <= 0.0:
+			_hear_t = 1.0
+			_hear(lv, pos, T)
 		_near = parties_near(lv, pos, float(_view_doc().get("drop_ring_m", 190.0)) + 10.0)
 		_dangers(lv, pos, T)
 	_ensure_view(lv)
@@ -285,6 +293,7 @@ func _read_chronicle(lv: Node, T: float) -> void:
 	if ch == null or not ch.has_method(&"get_settlements"):
 		return
 	_home_sid = _town_sid(lv)
+	_errand_seed = _seed(s)
 	var names: Dictionary = {0: String(_places_doc().get("fallback_settlement_words", ""))}
 	for st_v: Variant in ch.call(&"get_settlements"):
 		if st_v is Dictionary:
@@ -368,6 +377,10 @@ func _country_parties(ch: Object, vw: Object, bound: Dictionary, names: Dictiona
 			rec["load"] = load_words(cp.get("cargo_manifest", {}))
 			kept[id] = RoadRoutes.on_roads(rt, rec)
 	_under_way = kept
+	_errands = _read_errands(ch, vox, names, T)
+	for id: int in _errands:
+		for rec: Dictionary in _errands[id]:
+			(_chron.get_or_add(rec["road"], []) as Array).append(rec)
 	var ids: Array = kept.keys()
 	ids.sort()
 	for id: int in ids:
@@ -375,6 +388,79 @@ func _country_parties(ch: Object, vw: Object, bound: Dictionary, names: Dictiona
 			if not _chron.has(rec["road"]):
 				_chron[rec["road"]] = []
 			(_chron[rec["road"]] as Array).append(rec)
+
+
+## Cloud U: those whom a matter of the wider world brings over this country's roads (WorldErrands).
+func _read_errands(ch: Object, vox: Dictionary, names: Dictionary, T: float) -> Dictionary:
+	var by := {}
+	var who := func(pid: int) -> String:
+		if by.is_empty() and pid != 0:
+			for n: Dictionary in ch.call(&"get_notables", 0):
+				by[int(n["id"])] = String(n["name"])
+		return String(by.get(pid, ""))
+	return WorldErrands.under_way(ch, RoadLifeMix.doc(), _net, vox, _home_vox, names, _errand_seed, T, who, _errand_days)
+
+
+## All of them on the roads now: {id: [its record on each road]}.
+func errands() -> Dictionary:
+	return _errands
+
+
+## Whoever he passes in a town tells him once of those on the roads, so that he knows somebody is there to be met.
+func _hear(lv: Node, pos: Vector3, T: float) -> void:
+	var r: Dictionary = WorldErrands.doc().get("hear", {})
+	var h := fposmod(T, 1440.0) / 60.0
+	if _errands.is_empty() or h < float(r.get("from_h", 8)) or h >= float(r.get("to_h", 19)) or not _somebody_by(lv, pos, float(r.get("reach_m", 9.0))):
+		return
+	var log := RoadLifeLog.of(lv.get(&"session"))
+	for id: int in _errands:
+		var recs: Array = _errands[id]
+		var told := (recs[0] as Dictionary).duplicate()
+		told["sid"] = String(told["sid"]) + ":heard"
+		var on := errand_on(id, T)
+		if on.is_empty() or not log.memory_of(_slot(lv), String(told["sid"])).is_empty() or not log.memory_of(_slot(lv), String((recs[0] as Dictionary)["sid"])).is_empty():
+			continue
+		log.remember(_slot(lv), told, "", T, int(_talk_doc().get("remember_cap", 64)))
+		ValleyFirstHour.tell(lv, _errand_word(on, "hear"), "story")
+		return
+
+
+## Its record on the road it walks at `T`, with "s"; {} when it is on none.
+func errand_on(id: int, T: float) -> Dictionary:
+	for rec: Dictionary in _errands.get(id, []):
+		var on := RoadParties.moving_min(RoadLifeMix.doc(), float(rec["t_at"]), T, true, false, [], float(_halts.get(String(rec["sid"]), 0.0)))
+		var s := float(rec["s_at"]) + float(rec["heading"]) * RoadLifeMix.m_per_game_min(float(rec["speed_mps"])) * on
+		if s >= 0.0 and s <= float((_roads.get(String(rec["road"]), {}) as Dictionary).get("len", 0.0)):
+			var out := rec.duplicate()
+			out["s"] = s
+			return out
+	return {}
+
+
+func _errand_word(p: Dictionary, key: String) -> String:
+	var d := WorldErrands.doc()
+	var pw: Dictionary = d.get("people_words", {})
+	var v := vars_of(p)
+	v["people"] = String(pw.get("few" if int(p.get("people", 2)) <= 2 else "more", ""))
+	if key == "hear" and bool(p.get("over", false)):
+		return fill(String(d.get("hear_over", "")), v)
+	var said: Dictionary = (d["kinds"] as Dictionary)[String(p["errand"])]
+	return fill(String(said.get(key + "_none" if String(v.get("who", "")) == "" and said.has(key + "_none") else key, "")), v)
+
+
+## One of the townsfolk who is about within `reach` metres.
+static func _somebody_by(lv: Node, pos: Vector3, reach: float) -> bool:
+	var ai: Variant = lv.get(&"ai_director")
+	var res := (ai as Object).get(&"residents") as ValleyResidents if ai is Object and is_instance_valid(ai) else null
+	for a: ValleyResidents.Agent in res.agents if res != null else []:
+		if a.speaker != "" and a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and a.pos.distance_to(pos) <= reach:
+			return true
+	var crowd := SettlementTalk.crowd_of(lv)
+	for tw: SettlementCrowd.Town in crowd.towns if crowd != null else []:
+		for c: SettlementCrowd.Agent in tw.agents if tw.live else []:
+			if c.phase != SettlementCrowd.PH_INDOORS and c.age != "child" and c.pos2.distance_to(Vector2(pos.x, pos.z)) <= reach:
+				return true
+	return false
 
 
 ## What a caravan carries, the most of it first: "grain, cloth and salt"; "" when it goes empty.
@@ -491,6 +577,8 @@ func _ensure_roads(lv: Node) -> void:
 	_roads = build_roads(lv)
 	_net = {}
 	_under_way = {}
+	_errands = {}
+	_errand_days = {}
 	var plan := plan_of(lv)
 	if not plan.is_empty():
 		_net = RoadRoutes.graph(_roads, plan)
@@ -828,6 +916,8 @@ func open_card(lv: Node, p: Dictionary) -> Dictionary:
 		body = String(td.get("body_again_helped", ""))
 	elif not prior.is_empty():
 		body = String(td.get("body_again_met", ""))
+	elif p.has("errand"):
+		return _present_talk(lv, _errand_word(p, "over" if bool(p.get("over", false)) else "body"))
 	return _present_talk(lv, fill(body, v))
 
 
@@ -1045,7 +1135,15 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 
 
 func _news(lv: Node, p: Dictionary, v: Dictionary) -> String:
+	if p.has("errand") and not bool(p.get("over", false)):
+		return _errand_word(p, "news")
 	var vl := ValleyLife.of(lv)
+	var hm := ValleyHamlets.road_line(lv, String(p["sid"]))      # cloud MQ: what came of a hamlet's matter
+	if hm != "":
+		return hm
+	var th := TownMemory.of(lv.get(&"session")).on_the_road(_slot(lv), String(p["sid"]), TownMemory.tick_of(lv.get(&"session")))      # cloud X: a theft in a town he comes from
+	if not th.is_empty() and SettlementVoice.road_line(th) != "":
+		return SettlementVoice.road_line(th)
 	var rum: Object = vl.provider("rumours") if vl != null else null
 	if rum != null and rum.has_method(&"tell"):
 		var teller := {"kind": String(p.get("teller", "traveller")), "id": PROVIDER + ":" + String(p["sid"]), "pos": p.get("pos", Vector3.ZERO),
@@ -1071,6 +1169,8 @@ func vars_of(p: Dictionary) -> Dictionary:
 	var d := RoadLifeMix.doc()
 	var td := _talk_doc()
 	var spec: Dictionary = RoadLifeMix.kinds(d).get(String(p.get("kind", "")), (d.get("chronicle", {}) as Dictionary).get(String(p.get("kind", "")), {}))
+	if p.has("errand"):
+		spec = (WorldErrands.doc()["kinds"] as Dictionary)[String(p["errand"])]
 	var names: Array = p.get("names", []) as Array
 	var kw := String(spec.get("words", p.get("kind", "")))
 	var r: Dictionary = _roads.get(String(p.get("road", "")), {})
@@ -1090,6 +1190,9 @@ func vars_of(p: Dictionary) -> Dictionary:
 		out["road"] = String(rn.get("", ""))
 	for k: String in ["realm", "enemy", "place"]:
 		out[k] = String(_world_names.get(k, ""))
+	if p.has("errand"):
+		out["place"] = String(p.get("from", ""))
+		out["who"] = String(p.get("who", "")).trim_suffix(" of " + String(p.get("from", "")))
 	return out
 
 

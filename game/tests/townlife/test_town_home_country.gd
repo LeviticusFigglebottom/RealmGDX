@@ -8,6 +8,7 @@ extends SceneTree
 ##   HC3  the room is looked round with the key, and says how many live there
 ##   HC4  the key at the door sets him outside
 ##   HC5  no house answers for a business's door
+##   HC7  an empty house of the village answers with its sale card alone (cloud X roles), never with a knock
 ##   HC6  planted: at midnight the same door offers no way in
 ##   godot --headless --path game --script res://tests/townlife/test_town_home_country.gd
 
@@ -41,7 +42,7 @@ func _run() -> void:
 	for r: Dictionary in design.settlement_recs:
 		if String(r["name"]) == TOWN:
 			rec = r
-	var free: Array = (rec.get("buildings", []) as Array).filter(func(b: Dictionary) -> bool: return String(b.get("role", "")) == "home" and not hv._is_shop(v, String(b["id"])))
+	var free: Array = (rec.get("buildings", []) as Array).filter(func(b: Dictionary) -> bool: return String(b.get("role", "")) == "home" and not hv._is_shop(v, String(b["id"])) and not SettlementPeople.vacant_homes(rec).has(String(b["id"])))
 	_gate("HC0", free.size() >= 6, "%s has %d ordinary houses" % [TOWN, free.size()])
 	var shop_doors := 0
 	var bad1: Array = []
@@ -118,6 +119,15 @@ func _run() -> void:
 				for c: Dictionary in hv._town_candidates(v, z["pos"]):
 					shop_doors += int(String(c["id"]).ends_with(":" + String(z["building_id"])))
 	_gate("HC5", shop_doors == 0, "no business's door is a house's")
+	var sale := 0
+	var knocks := 0
+	for id: String in SettlementPeople.vacant_homes(rec):
+		var ed: Dictionary = hv.town_house(v, id)["door"]
+		var before := (ed["door"] as Vector3) + (ed["out_dir"] as Vector3) * 1.0
+		for c2: Dictionary in ValleyLife.of(v).candidates(v, before, -(ed["out_dir"] as Vector3)):
+			sale += int(String(c2["id"]).begins_with("home:") and String(c2["id"]).ends_with(id))
+			knocks += int(String(c2["id"]) == HomeVisits.ID_TOWN + id)
+	_gate("HC7", sale == SettlementPeople.vacant_homes(rec).size() and sale > 0 and knocks == 0, "an empty house answers with its sale card alone", "%d for sale, %d knocks" % [sale, knocks])
 	if one != "":
 		var h := hv.town_house(v, one)
 		var night := SettlementDoors.open_for(h["door"], hv._cast(v, h), 0)

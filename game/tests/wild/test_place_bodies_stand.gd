@@ -276,8 +276,18 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	_gate("BS11 " + kind, trots.contains(String(rec["title"])) and trots != reads and asked, "at a trot the key reins in and asks; the next one sets him down", "'%s' -> '%s', %.1f m/s" % [trots, p.hud_prompt(), hb.speed])
 	await p.key("E")
 	await p.frames(70)
+	if vm.is_mounted(v.local_slot) and not vm.refused.is_empty() and vm.refused.all(func(why: String) -> bool: return why.contains("under or over") or why == "not walkable"):
+		print("  she stopped in a ditch, nobody gets down there: he rides on. ", vm.refused)
+		for m: float in [16.0, 22.0, 28.0]:
+			hb.place(at + Vector3(sin(yaw), 0, cos(yaw)) * m, yaw)
+			hb.speed = 0.0
+			await p.frames(20)
+			await p.key("E")
+			await p.frames(70)
+			if not vm.is_mounted(v.local_slot):
+				break
 	hb.place(at + Vector3(sin(yaw), 0, cos(yaw)) * 40.0, yaw)
-	_gate("BS9 " + kind, in_saddle and reads.contains(String(rec["title"])) and not vm.is_mounted(v.local_slot), "from the saddle he reads where he is", "'%s'" % reads)
+	_gate("BS9 " + kind, in_saddle and reads.contains(String(rec["title"])) and not vm.is_mounted(v.local_slot), "from the saddle he reads where he is", "'%s'%s" % [reads, "" if not vm.is_mounted(v.local_slot) else " | refused: %s" % str(vm.refused)])
 	# F5, away with the marks, F9.
 	var keep := String(pl.bodies.made_of(id)["vdigest"])
 	var spec0 := _spec_told(pl, id)

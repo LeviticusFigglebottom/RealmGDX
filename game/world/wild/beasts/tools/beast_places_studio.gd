@@ -57,6 +57,11 @@ func _run() -> void:
 
 func _one(id: String, key: int, g: Callable, st: Dictionary, a: Dictionary, views: PackedStringArray, out: String, mats: Array, stand: ScenicStand, hour: String) -> void:
 	var land := String(a.get("land", "dry" if id == "termite_cathedral" else "temperate"))
+	var shade := Color(String(LAND.get(land, FLOOR.get(id, "#66793f"))))
+	var lies := shade.srgb_to_linear() * VoxelOverworld.ALBEDO_GAIN      # the body asks the ground it stands on, here as in the country
+	lies.a = 1.0
+	st["tint"] = func(_x: float, _z: float) -> Color: return lies
+	st["land"] = [lies, lies, lies, lies]
 	var t0 := Time.get_ticks_usec()
 	var made := BeastPlaces.grow(id, key, g, st, land)
 	var ms := float(Time.get_ticks_usec() - t0) / 1000.0
@@ -64,7 +69,7 @@ func _one(id: String, key: int, g: Callable, st: Dictionary, a: Dictionary, view
 	var node := Node3D.new()
 	world.add_child(node)
 	ScenicView.dress(node, made, mats[0], mats[1], stand.pool_material())
-	node.add_child(_floor(g, Color(String(LAND.get(land, FLOOR.get(id, "#66793f"))))))
+	node.add_child(_floor(g, shade))
 	for l: Dictionary in made["lamps"]:
 		var om := OmniLight3D.new()
 		om.light_color = l["color"]

@@ -10,6 +10,8 @@ extends RefCounted
 ##     buys stolen goods at his cut, sells a disguise and gives the syndicate's job (a parcel to the well's drop);
 ##     by day the alley is empty and you may wait there until dark. The alley is also where a bought disguise is put
 ##     on and taken off, by day or night.
+## In a town of the country the same places are that town's own, by role (ValleyLawTowns, TownDuties' rows): the pen by its
+## gaol or watch tower, the bench a row on the card of its courthouse, the alley behind its tavern (docs/cloud/x/roles.md).
 ## Per player slot (lv.local_slot); the bodies are drawn only with a display (headless keeps the rules alone).
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
@@ -27,9 +29,11 @@ const TAVERN_POS := Vector2(-23.0, -23.25)    # world/grammar/valley_site_plan.g
 var _card: InteractionCardPresenter = null
 var _card_kind := ""
 var _acc := 0.0
-var _places: Dictionary = {}
+var _places: Dictionary = {}          # settlement id (0: the home valley) -> places
 var _places_world := 0
+var _towns: ValleyLawTowns = null
 var _props: Node3D = null
+var _props_sid := 0
 var _fence_rig: Node3D = null
 var _fence_anim: RefCounted = null
 var _fence_look: RefCounted = null
@@ -45,18 +49,49 @@ static func of(lv: Node) -> ValleyLawLife:
 
 
 func law(lv: Node) -> ValleyLaw:
-	return ValleyLaw.of(lv.get(&"session")) if lv != null else null
+	var lw := ValleyLaw.of(lv.get(&"session")) if lv != null else null
+	if lw != null:
+		lw.towns = towns_of(lv)
+	return lw
+
+
+## The law's eyes and hands in the country's towns.
+func towns_of(lv: Node) -> ValleyLawTowns:
+	if _towns == null or _towns._valley() != lv:
+		_towns = ValleyLawTowns.new(lv)
+	return _towns
 
 
 # ------------------------------------------------------------------ places
 
-## Where the law's places stand in this world: {cell, cell_door, court, fence, drop} (Vector3, on the ground).
+## Where the law's places stand for the player: {cell, cell_door, court, fence, drop} (Vector3, on the ground), {sid, town} in
+## a town of the country. Those of the town that locked him up while he serves, else of the town he stands in, else the
+## home valley's.
 func places(lv: Node) -> Dictionary:
 	var world: Variant = lv.get(&"world")
 	if world == null or not is_instance_valid(world):
 		return {}
-	if _places_world == (world as Object).get_instance_id() and not _places.is_empty():
-		return _places
+	if _places_world != (world as Object).get_instance_id():
+		_places_world = (world as Object).get_instance_id()
+		_places.clear()
+	var lw := law(lv)
+	var slot := int(lv.get(&"local_slot"))
+	var sid := 0
+	if lw != null:
+		sid = int(lw.sentence(slot).get("sid", 0)) if lw.serving(slot) else lw.here_sid()
+	if not _places.has(sid):
+		var pl := home_places(lv) if sid == 0 else towns_of(lv).places(sid)
+		if pl.is_empty():
+			return home_places(lv)           # a town that is not in this world (its country left out)
+		_places[sid] = pl
+	return _places[sid]
+
+
+## The home valley's own, where its site plan and its stones have them (TownDuties.at answers from here for the home town).
+func home_places(lv: Node) -> Dictionary:
+	var world: Variant = lv.get(&"world")
+	if world == null or not is_instance_valid(world):
+		return {}
 	var out := {}
 	# The lock-up stands behind the road watch's checkpoint (its use point faces the road).
 	var cp: Variant = ValleyGroundedProps.use_point_of(lv, "road_patrol")
@@ -86,8 +121,6 @@ func places(lv: Node) -> Dictionary:
 		out["drop"] = _ground(lv, w)
 	else:
 		out["drop"] = _ground(lv, Vector2(-8.5, 6.5))
-	_places = out
-	_places_world = (world as Object).get_instance_id()
 	return out
 
 
@@ -123,6 +156,12 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 
 # ------------------------------------------------------------------ the interact key (ValleyLife provider)
 
+## Who serves a sentence has only the cell to turn to (ValleyLife.room_of): no stall, shop or horse market beside the pen.
+func holds_player(lv: Node, _pos: Vector3) -> bool:
+	var lw := law(lv)
+	return lw != null and lw.serving(int(lv.get(&"local_slot")))
+
+
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var lw := law(lv)
 	var pl := places(lv)
@@ -135,7 +174,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		return [{"id": "law:cell", "pos": Vector3(pl.cell.x, pos.y, pl.cell.z), "reach": CELL_REACH_M, "fixed": true, "what": "cell"}]
 	if lw.owed_hours(slot) > 0 and _flat(pl.cell_door, pos) <= 6.0:       # cloud SK magic: back of his own will
 		out.append({"id": "law:back", "pos": Vector3(pl.cell_door.x, pos.y, pl.cell_door.z), "reach": COURT_REACH_M, "fixed": true, "what": "back"})
-	for k: String in ["court", "fence"]:
+	for k: String in (["court", "fence"] if int(pl.get("sid", 0)) == 0 else ["fence"]):     # elsewhere the court is a row on its house's card
 		var at: Vector3 = pl[k]
 		if _flat(at, pos) <= 6.0:
 			out.append({"id": "law:" + k, "pos": Vector3(at.x, pos.y, at.z), "reach": COURT_REACH_M if k == "court" else FENCE_REACH_M,
@@ -234,8 +273,11 @@ func open_cell(lv: Node) -> Dictionary:
 	var held_n := lw.held_count(slot)
 	for g: Variant in held.keys():
 		held_n += int(held[g])
-	var spec := {"title": ScreenWords.w("valley.law_life.the_lock_up"), "subtitle": ScreenWords.w("valley.law_life.the_road_watchs_checkpoint"),
-		"body": ScreenWords.w("valley.law_life.stout_posts_and_a_barred_gate_a", {"reason": String(sn.get("reason", ScreenWords.w("valley.law_life.locked_up")))}),
+	var pl := places(lv)
+	var town := int(pl.get("sid", 0)) != 0
+	var why := String(sn.get("reason", ScreenWords.w("valley.law_life.locked_up")))
+	var spec := {"title": ScreenWords.w("valley.law_life.the_lock_up"), "subtitle": "%s, %s" % [pl.cell_house, pl.town] if town else ScreenWords.w("valley.law_life.the_road_watchs_checkpoint"),
+		"body": ScreenWords.w("valley.law_life.stout_posts_and_a_barred_gate_wall" if town else "valley.law_life.stout_posts_and_a_barred_gate_a", {"reason": why}),
 		"facts": [{"k": ScreenWords.w("valley.law_life.time_left"), "v": _hours(left)}, {"k": ScreenWords.w("valley.law_life.held_by_the_watch"), "v": ScreenWords.w("valley.law_life.from_your_pack", {"count": VoiceWords.count(held_n, "thing")})}],
 		"choices": [
 			{"id": "wait_hour", "text": ScreenWords.w("valley.law_life.wait_an_hour"), "enabled": left > 0, "hint": ScreenWords.w("valley.law_life.the_day_goes_on_outside_the")},
@@ -254,10 +296,12 @@ func open_court(lv: Node) -> Dictionary:
 	var slot := int(lv.get(&"local_slot"))
 	lw.sync_warrant(slot)
 	lw.charge_known(slot)            # the clerk's sheet is whole before you plead: you confess to what you read here
-	var charges := lw.open_charges(slot)
+	var charges := lw.charges_here(slot)
 	var judge := lw.magistrate()
 	var facts: Array = [{"k": ScreenWords.w("valley.law_life.bounty_on_you"), "v": VoiceWords.money(lw.bounty(slot))}]
-	var body := ScreenWords.w("valley.law_life.the_assize_sits_under_the", {"judge": String(judge.name)})
+	var pl := places(lv)
+	var body := ScreenWords.w("valley.law_life.the_assize_sits_under_the", {"judge": String(judge.name)}) if int(pl.get("sid", 0)) == 0 \
+		else ScreenWords.w("valley.law_life.the_court_of_sits_at", {"town": pl.town, "house": pl.court_house, "judge": String(judge.name)})
 	var choices: Array = []
 	# What is posted on your name (a bailiff's fine, a loan in default: ValleySurfaces' fines, mirrored into the one
 	# wanted record) is paid here too (QA round 2: a default nobody collected).
@@ -271,7 +315,7 @@ func open_court(lv: Node) -> Dictionary:
 	else:
 		var wit := lw.court_witnesses(slot)
 		var saw := wit.filter(func(w: Dictionary) -> bool: return int(w.hops) == 0).size()
-		var kinds: Array = charges.map(func(c: Dictionary) -> String: return "%s (%d)" % [lw.charge_word(c), int(c.bounty)])
+		var kinds: Array = charges.map(func(c: Dictionary) -> String: return lw.charge_line(c))
 		facts.append({"k": ScreenWords.w("valley.law_life.charges"), "v": ", ".join(kinds)})
 		facts.append({"k": ScreenWords.w("valley.law_life.witnesses"), "v": ScreenWords.w("valley.law_life.saw_it_heard_it_said", {"saw": int(saw), "wit": int(wit.size() - saw)})})
 		var quiet := lw.silent_witnesses(slot)
@@ -284,7 +328,7 @@ func open_court(lv: Node) -> Dictionary:
 		choices.append_array(ValleyHuntingLaw.of(lv).court_rows(lv, slot))   # cloud WE: the village was hungry
 	choices.append_array(ValleyNightLife.of(lv).court_choices(lv))      # somebody he saw in the night (cloud X night)
 	MagicLaw.on_court_card(lv, slot, facts, choices)   # cloud SK magic: the casting licence
-	return _present(lv, "court", {"title": ScreenWords.w("valley.law_life.the_assize"), "subtitle": ScreenWords.w("valley.law_life.s_court", {"session": String(lv.get(&"session").call(&"settlement_name"))}), "body": body, "facts": facts,
+	return _present(lv, "court", {"title": ScreenWords.w("valley.law_life.the_assize"), "subtitle": ScreenWords.w("valley.law_life.s_court", {"session": lw.here_name()}), "body": body, "facts": facts,
 		"choices": choices, "realm_material": "manuscript"})
 
 
@@ -295,7 +339,7 @@ func open_verdict(lv: Node, title: String, line: String, jailed: bool) -> Dictio
 		return {}
 	var lw := law(lv)
 	var slot := int(lv.get(&"local_slot"))
-	return _present(lv, "verdict", {"title": ScreenWords.w("valley.law_life.the_assize"), "subtitle": ScreenWords.w("valley.law_life.belorgards_court"),
+	return _present(lv, "verdict", {"title": ScreenWords.w("valley.law_life.the_assize"), "subtitle": ScreenWords.w("valley.law_life.s_court", {"session": lw.here_name()}),
 		"body": ScreenWords.w("valley.law_life.puts_down_the_pen", {"lw": String(lw.magistrate().name)}),
 		"notice": {"title": title, "text": line},
 		"facts": [{"k": ScreenWords.w("valley.law_life.bounty_on_you"), "v": "%d %s" % [lw.bounty(slot), ValleyLaw.COIN_WORD]},
@@ -308,10 +352,11 @@ func open_verdict(lv: Node, title: String, line: String, jailed: bool) -> Dictio
 func open_fence(lv: Node) -> Dictionary:
 	var lw := law(lv)
 	var slot := int(lv.get(&"local_slot"))
+	var house := String(places(lv).get("fence_house", ""))
 	if not fence_here(lv):
 		var ch: Array = [{"id": "wait_dark", "text": ScreenWords.w("valley.law_life.wait_in_the_alley_until_dark"), "enabled": true, "hint": ScreenWords.w("valley.law_life.the_hours_pass_in_the_shadow_of")}]
 		ch.append_array(_disguise_rows(lw, slot))
-		return _present(lv, "alley", {"title": ScreenWords.w("valley.law_life.behind_the_flagon"), "subtitle": ScreenWords.w("valley.law_life.a_back_alley"),
+		return _present(lv, "alley", {"title": ScreenWords.w("valley.law_life.behind_the_flagon") if house == "" else ScreenWords.w("valley.law_life.behind_the_house", {"house": house}), "subtitle": ScreenWords.w("valley.law_life.a_back_alley"),
 			"body": ScreenWords.w("valley.law_life.barrels_a_rain_butt_and_a_shut"),
 			"choices": ch})
 	var goods := lw.stolen_goods(slot)
@@ -346,7 +391,7 @@ func open_fence(lv: Node) -> Dictionary:
 	elif String(job.get("stage", "")) == "delivered":
 		choices.append({"id": "collect_job", "text": ScreenWords.w("valley.law_life.tell_him_the_parcel_is_at_the"), "enabled": true, "hint": ScreenWords.w("valley.law_life.waiting", {"money": VoiceWords.money(int(job.reward))})})
 	var h := lw.heat()
-	return _present(lv, "fence", {"title": ScreenWords.w("valley.law_life.the_hooded_man"), "subtitle": ScreenWords.w("valley.law_life.behind_the_sunken_flagon"),
+	return _present(lv, "fence", {"title": ScreenWords.w("valley.law_life.the_hooded_man"), "subtitle": ScreenWords.w("valley.law_life.behind_the_sunken_flagon") if house == "" else ScreenWords.w("valley.law_life.behind_the_house", {"house": house}),
 		"body": ScreenWords.w("valley.law_life.a_man_in_a_dark_hood_leans_by"),
 		"facts": [{"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": VoiceWords.money(lw.purse(slot))},
 			{"k": ScreenWords.w("valley.law_life.watch_on_the_street"), "v": "quiet" if h < 0.4 else ("wary" if h < 0.7 else "everywhere")}]
@@ -573,6 +618,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 				_say(lv, ScreenWords.w("valley.law_life.sees_you_by_the_light_of_the", {"lw": String(lw.store().call(&"first_name", int(saw[0])))}))
 	lw.decay(slot)                 # first: a crime that comes out after days away does not wear off for the days before it did
 	lw.charge_known_live(slot)
+	lw.carry_warrant(slot)
 	lw.sync_warrant(slot)
 
 
@@ -581,15 +627,20 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 func _draw(lv: Node, dt: float) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	var pl := places(lv)
+	if pl.is_empty():
+		return
+	if _props != null and is_instance_valid(_props) and _props_sid != int(pl.get("sid", 0)):
+		_props.queue_free()                                    # another town: its own pen and its own alley
+		_props = null
+		_fence_rig = null
 	if _props == null or not is_instance_valid(_props):
-		var pl := places(lv)
-		if pl.is_empty():
-			return
+		_props_sid = int(pl.get("sid", 0))
 		_props = Node3D.new()
 		_props.name = "ValleyLawProps"
 		lv.add_child(_props)
 		_props.add_child(_pen(pl.cell as Vector3, pl.cell_door as Vector3))
-		if StandIns.shown():                                   # the clerk of the assize waits by the stone
+		if StandIns.shown() and _props_sid == 0:                                   # the clerk of the assize waits by the stone
 			var clerk := StandIns.make(lv, "AssizeClerk")
 			clerk.person("clerk", {"role": &"official", "wealth": &"wealthy", "sex": &"m"}, pl.court as Vector3, StandIns.yaw_to(pl.court, Vector3((pl.court as Vector3).x, 0.0, 0.0)), &"idle_look", &"ledger")
 	PrisonBars.draw_marks(lv, _props, places(lv))         # cloud SK magic: the bars that rot has eaten lie before the gate
@@ -638,7 +689,7 @@ func _build_fence(lv: Node) -> void:
 	_props.add_child(rig)
 	var pl := places(lv)
 	rig.position = pl.fence
-	var door: Vector3 = (lv.get(&"world") as Object).call(&"world_pos", Vector3((lv.get(&"world") as Object).get(&"anchors").tavern_door))
+	var door: Vector3 = pl.drop if _props_sid != 0 else (lv.get(&"world") as Object).call(&"world_pos", Vector3((lv.get(&"world") as Object).get(&"anchors").tavern_door))
 	rig.rotation.y = atan2(door.x - (pl.fence as Vector3).x, door.z - (pl.fence as Vector3).z)
 	rig.hold(&"weapon_r", AiProps.make_prop(&"lantern"))
 	_fence_rig = rig

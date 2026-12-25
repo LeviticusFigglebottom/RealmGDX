@@ -435,7 +435,7 @@ func _env(slot: int, exertion: float) -> Dictionary:
 	if ValleyHouseInside.sheltered(host) and slot == _slot():      # V118: under his own roof, by his own fire
 		rain = 0.0
 		near_h = near_h or ValleyHouseInside.by_fire(host)
-	return {
+	return ValleyShelter.env(host, slot, {      # cloud WE: a roof, a wall, the open wind
 		"exertion": exertion,
 		"ambient_temp_c": amb,
 		"rain": rain,
@@ -448,7 +448,7 @@ func _env(slot: int, exertion: float) -> Dictionary:
 		"wet_cold_dt_sec": 0.0,        # NeedsSim's wet and cold are stepped by the frame (LivingValley._process)
 		"tick": _tick_now(),
 		"settlement_id": maxi(1, s.active_settlement_id),
-	}
+	})
 
 
 ## LivingClock.chronicle_advanced: the game minutes it moved wait for the next drain (only with needs full).
@@ -690,21 +690,36 @@ func readout_parts(slot: int) -> PackedStringArray:
 	if not active():
 		return out
 	var st := _state(slot)
+	for id: String in felt(st):
+		out.append(ScreenWords.w("valley.needs." + id))
+	out.append_array(PackedStringArray(felt_sicknesses(st)))
+	return out
+
+
+## Which needs are felt in a FullNeedsDiseaseSim state, as ids (the HUD's line above and the character page say them).
+static func felt(st: Dictionary) -> Array[String]:
+	var out: Array[String] = []
 	var hunger := float(st.get("hunger", 0.0))
 	var thirst := float(st.get("thirst", 0.0))
 	var fatigue := float(st.get("fatigue", 0.0))
 	if hunger >= 70.0:
-		out.append(ScreenWords.w("valley.needs.famished"))
+		out.append("famished")
 	elif hunger >= 45.0:
-		out.append(ScreenWords.w("valley.needs.hungry"))
+		out.append("hungry")
 	if thirst >= 70.0:
-		out.append(ScreenWords.w("valley.needs.parched"))
+		out.append("parched")
 	elif thirst >= 45.0:
-		out.append(ScreenWords.w("valley.needs.thirsty"))
+		out.append("thirsty")
 	if fatigue >= 75.0:
-		out.append(ScreenWords.w("valley.needs.exhausted"))
+		out.append("exhausted")
 	elif fatigue >= 50.0:
-		out.append(ScreenWords.w("valley.needs.weary"))
+		out.append("weary")
+	return out
+
+
+## The names of the sicknesses he can tell he has.
+static func felt_sicknesses(st: Dictionary) -> Array[String]:
+	var out: Array[String] = []
 	for did: String in _shown_diseases(st):
 		out.append(String(FullNeedsDiseaseSim.DISEASES[did]["name"]))
 	return out
@@ -1014,6 +1029,7 @@ func after_sleep(slot: int, rest_count_before: int, hours := 8.0) -> Dictionary:
 		return {"ok": false, "reason": ScreenWords.w("valley.needs.no_rest")}
 	var d := drain_to_now(slot, true)
 	var r := s.submit_sim_command(slot, &"needs_rest", {"hours": hours, "bed_quality": 1.2, "near_hearth": true})
+	_dry_clothes(slot)
 	# cloud SK: medicine.night_cure: the sleeper doses their own felt sickness (night_cure_for), free.
 	var self_rem := night_cure_for(LoreSk.book(s), slot, _shown_diseases(_state(slot)))
 	if self_rem != "":
@@ -1035,7 +1051,16 @@ func lived_along(slot: int) -> void:
 	s.submit_sim_command(slot, &"needs_consume", {"kind": "food", "nutrition": 60.0})
 	s.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 60.0})
 	s.submit_sim_command(slot, &"needs_rest", {"hours": 8.0, "bed_quality": 0.7, "near_hearth": false})
+	_dry_clothes(slot)
 	_after_drain(slot)
+
+
+## Slept in them or hung them by the bed: what he wears is dry in the morning (RigActor.soaked_through, VoxelRig.soak).
+func _dry_clothes(slot: int) -> void:
+	var a := _actor(slot)
+	if a != null and a.rig != null:
+		a.rig.wetness = 0.0
+		a.rig.soak(false, 0.0)
 
 
 func buy_remedy(slot: int, remedy_id: String) -> Dictionary:
@@ -1224,6 +1249,8 @@ func card_choices(slot: int) -> Array:
 		var dp := dressing_price(slot)
 		if dp > 0:     # lane N (QA audit 1 round 2): she sees to the hurt too, not only the fevered
 			out.append({"id": "dress", "text": ScreenWords.put(ScreenWords.w(L["dress"]), [dp]), "hint": ScreenWords.w(L["dress_hint"]), "enabled": have >= dp})
+		out.append_array(ValleyMagicLife.healer_rows(host, HEALER_KEY))     # cloud SK: she teaches too, and this card may have the key before her talk
+		out.append_array(ValleyTeachers.healer_rows(host, HEALER_KEY))
 	out.append({"id": "leave", "text": ScreenWords.w(L["leave"]), "hint": "", "enabled": true})
 	return out
 
@@ -1272,6 +1299,14 @@ func _on_card_choice(choice_id: String) -> void:
 	if choice_id == "room":
 		_card.dismiss()
 		choose(_card_slot, choice_id)
+		return
+	if choice_id == ValleyMagicLife.ASK:
+		_card.dismiss()
+		ValleyMagicLife.open_tutor.call_deferred(host)
+		return
+	if choice_id.begins_with(ValleyTeachers.ASK):
+		_card.dismiss()
+		ValleyTeachers.open_lesson.call_deferred(host, HEALER_KEY, choice_id.trim_prefix(ValleyTeachers.ASK))
 		return
 	var out := choose(_card_slot, choice_id)
 	_present_card({"title": ScreenWords.w(L["hatch_title"]) if _card_kind == "hatch" else say("healer_title"), "text": String(out.get("line", ""))})

@@ -9,7 +9,7 @@ extends SceneTree
 ##   SL6  a body that stands in the leaf when it shuts, or against it, gets free, and to its own side
 ##   SLP  planted: felt as thin as it is, ways lead through it
 ## (Companions do not come below ground; hired and hostile people walk by the same DungeonPaths.)
-##   godot --headless --path game --script res://world/dungeons/tests/test_shut_leaf.gd [-- --kinds=delve_hold,sewer|all --seeds=1-3]
+##   godot --headless --path game --script res://world/dungeons/tests/test_shut_leaf.gd [-- --kinds=delve_hold,sewer|all --seeds=1-3]  (seeds 1-5 when not told: in 1 and 2 no thin leaf stands where the planted fault could show)
 
 const S := 1.0 / 16.0
 const PACES: Array[float] = [0.9, 1.6, 2.9, 5.0, 8.0, 14.0, 30.0]
@@ -59,7 +59,7 @@ func _run() -> void:
 	await physics_frame
 	hero = RigWorld.spawn_player(arena, arena.ground(60, 100, 0.5), 0.0, arena.mat, arena.glow).actor
 	hero.process_mode = Node.PROCESS_MODE_DISABLED                       # (he only stands there)
-	var span := _arg("seeds", "1-2").split("-")
+	var span := _arg("seeds", "1-5").split("-")
 	var asked := _arg("kinds", "delve_hold,sewer")
 	var kinds: PackedStringArray = PackedStringArray((ThemeData.table("dungeons/kinds.json").kinds as Dictionary).keys()) if asked == "all" else asked.split(",")
 	for kind: String in kinds:

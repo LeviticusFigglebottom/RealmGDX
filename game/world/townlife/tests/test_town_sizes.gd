@@ -43,8 +43,80 @@ func _run() -> void:
 	print("kinds with files: %d %s" % [ids.size(), ids])
 	_sizes(ids)
 	_facts()
+	_folk()
+	_fires()
 	_coast(ids)
 	_rhythm()
+
+
+## Who keeps a house: whoever works there, else whoever lives there without a trade, else the first who lives there; never a child, a
+## lodger or a watchman, and an empty house nobody.
+func _folk() -> void:
+	var one := func(n: String, home: String, work := "", more := {}) -> Dictionary:
+		return {"name": n, "home": home, "work": work, "age_band": "adult"}.merged(more, true)
+	var by := TownSizes.people_of({"residents": [one.call("Smith", "a", "forge"), one.call("Wife", "a"), one.call("Miller", "b", "mill"), one.call("Carter", "b", "mill"),
+		one.call("Child", "c", "", {"age_band": "child"}), one.call("Guest", "d", "mill", {"lodger": true})]})
+	_check(by.get("forge") == ["Smith"] and by.get("a") == ["Wife"], "a forge has its smith, his house who is at home there")
+	_check(by.get("b") == ["Miller"], "a house whose people all work elsewhere is kept by the first of them: %s" % str(by.get("b")))
+	var rec := {"settlement_id": 9, "name": "X", "tier": "hamlet", "culture": "hearthfolk", "buildings": [{"id": "s", "type": "shop_house", "role": "work", "door": Vector2(1, 1)}, {"id": "h", "type": "cottage", "role": "home", "door": Vector2(9, 9)}]
+		+ [1, 2, 3, 4, 5, 6].map(func(i: int) -> Dictionary: return {"id": "h%d" % i, "type": "cottage", "role": "home", "door": Vector2(9, 9 + i)})}
+	var where := func(r: Dictionary) -> Array:
+		var t := TownSizes.from_record(r)
+		t["own_people"] = true
+		return TownModel.plan_town(SEED, t).filter(func(b: Dictionary) -> bool: return b["kind"] == "general_shop").map(func(b: Dictionary) -> Array: return [b["bid"], b["building_id"]])
+	var before: Array = where.call(rec)
+	rec["buildings"][0]["role"] = "ruin"
+	rec["buildings"][0]["was"] = "work"
+	var after: Array = where.call(rec)
+	_check(before == [["s9:general_shop", "s"]] and after.size() == 1 and after[0][0] == "s9:general_shop" and after[0][1] != "s", "a burnt shop has no card; the same business opens in another house: %s, then %s" % [str(before), str(after)])
+	_check(not by.has("c") and not by.has("d"), "neither a child nor a lodger keeps a shop")
+
+
+## A fire moves the trade of the house that burnt, and no other (lane N, 25 December: one tavern burnt, and five trades had changed houses).
+func _fires() -> void:
+	var fires := 0
+	var moved := 0
+	var kept := 0
+	var gone := 0
+	var in_ruins := 0
+	var shifted := 0                                  # planted: a ruin that says nothing of what it was, as before the cure
+	for tier: String in ["village", "town", "city"]:
+		for i in 3:
+			var rec := TownSizes.synth(SEED, tier, i)
+			for b0: Dictionary in rec["buildings"]:
+				b0["role"] = String(b0.get("role", "work"))
+			for h in 6:                                 # and homes, as every place has
+				(rec["buildings"] as Array).append({"id": "home%d" % h, "type": "cottage", "role": "home", "pos": Vector2(40.0 + h * 12.0, 0.0)})
+			var houses := func(r: Dictionary) -> Dictionary:
+				var t := TownSizes.from_record(r)
+				t["own_people"] = true
+				var out := {}
+				for z: Dictionary in TownModel.plan_town(SEED, t):
+					out[z["bid"]] = [z["building_id"], z["name"]]
+				return out
+			var before: Dictionary = houses.call(rec)
+			for bid: String in before.keys().slice(0, 12):
+				for said: bool in [true, false]:
+					var r2: Dictionary = rec.duplicate(true)
+					for b: Dictionary in r2["buildings"]:
+						if String(b["id"]) == String(before[bid][0]):
+							if said:
+								b["was"] = b["role"]
+							b["role"] = "ruin"
+					var after: Dictionary = houses.call(r2)
+					var others := 0
+					for o: String in before:
+						others += int(o != bid and (not after.has(o) or after[o] != before[o]))
+					if not said:
+						shifted += others
+						continue
+					fires += 1
+					moved += others
+					kept += int(after.has(bid))
+					gone += int(not after.has(bid))
+					in_ruins += int(after.has(bid) and after[bid][0] == before[bid][0])
+	_check(moved == 0 and shifted > 0, "%d fires, and no trade but the burnt house's own has moved (planted: %d had, before the cure)" % [fires, shifted])
+	_check(kept > 0 and in_ruins == 0, "of the burnt %d have found another house, %d wait until theirs stands again, none trades in a ruin" % [kept, gone])
 
 
 # ------------------------------------------------------------------ by size
@@ -55,8 +127,15 @@ func _sizes(ids: Array) -> void:
 	for k: String in ids:
 		if TownCatalog.tier_index(String(TownCatalog.kind(k).get("tier_min", "hamlet"))) <= city_ti:
 			n_city_kinds += 1
-	var always: Array = TownSizes.doc().get("always", []) as Array
+	# Since batch 9 a settlement has duties by its tier (town_life.json `duties`, the lead's order of 24 December: every village has its
+	# smith, healer, temple, watch and stable, a town its court and gaol too): those stand everywhere on purpose; no other kind may.
+	var caps: Array = (TownCatalog.top()["tiers"] as Dictionary)["kinds_max"]
+	var duties: Dictionary = TownCatalog.top().get("duties", {})
 	for tier: String in ["hamlet", "village", "town", "city"]:
+		var ti := TownCatalog.tier_index(tier)
+		var always: Array = (TownSizes.doc().get("always", []) as Array).duplicate()
+		for row: Variant in duties.get(tier if duties.has(tier) else "town", []):
+			always.append_array(row as Array)
 		var seen: Dictionary = {}
 		var counts: Array = []
 		var ok_size := true
@@ -73,13 +152,13 @@ func _sizes(ids: Array) -> void:
 					possible += 1
 			match tier:
 				"hamlet":
-					ok_size = ok_size and plan.size() <= 3
+					ok_size = ok_size and plan.size() <= int(caps[ti])
 				"village":
-					ok_size = ok_size and plan.size() <= 8 and plan.size() >= mini(2, possible)
+					ok_size = ok_size and plan.size() <= int(caps[ti]) and plan.size() >= mini(2, possible)
 				"town":
 					if plan.size() < mini(5, possible):
 						print("  town %d: %d businesses (may have %d); missing: %s" % [i, plan.size(), possible, _missing(town, plan, ids)])
-					ok_size = ok_size and plan.size() <= 18 and plan.size() >= mini(5, possible)
+					ok_size = ok_size and plan.size() <= int(caps[ti]) and plan.size() >= mini(5, possible)
 				"city":
 					var want := mini(30, mini(n_city_kinds, possible))
 					if plan.size() < want:
@@ -87,9 +166,9 @@ func _sizes(ids: Array) -> void:
 					ok_size = ok_size and plan.size() >= want
 		print("%s: businesses per town %s" % [tier, counts])
 		match tier:
-			"hamlet": _check(ok_size, "a hamlet keeps at most 3 businesses")
-			"village": _check(ok_size, "a village keeps a handful (2..8 when it may)")
-			"town": _check(ok_size, "a town keeps up to 18")
+			"hamlet": _check(ok_size, "a hamlet keeps at most %d businesses" % int(caps[ti]))
+			"village": _check(ok_size, "a village keeps a handful (2..%d when it may)" % int(caps[ti]))
+			"town": _check(ok_size, "a town keeps up to %d" % int(caps[ti]))
 			"city": _check(ok_size, "a city keeps >= min(30, %d kinds up to city tier, what it may have)" % n_city_kinds)
 		var everywhere: Array = []
 		for k: String in seen.keys():
@@ -284,9 +363,18 @@ func _walked(tl: TownLife, day: int) -> void:
 	_check(lv.hud.toasts.size() == 1, "and only once")
 	ch.t = day * 1440 + 13 * 60
 	tl.on_valley_tick(lv, 0.1)
+	var dusk := 0
+	for b: Dictionary in rh["bells"]:
+		dusk = maxi(dusk, int(b["hour"]))
+	ch.t = day * 1440 + dusk * 60 + 10
+	tl.on_valley_tick(lv, 0.1)
 	ch.t = day * 1440 + 23 * 60 + 50
 	tl.on_valley_tick(lv, 0.1)
 	_check(lv.hud.toasts.size() == 3, "noon and dusk ring too, nothing else (%d toasts)" % lv.hud.toasts.size())
+	# Cloud X, batch 10: a bell that rang more than TownRhythm.BELL_LATE_MIN ago, while he slept or waited, is not told any more.
+	ch.t = (day + 1) * 1440 + 12 * 60 + 200
+	tl.on_valley_tick(lv, 0.1)
+	_check(lv.hud.toasts.size() == 3, "a bell long past is not told (%d toasts)" % lv.hud.toasts.size())
 	lv.free()
 
 

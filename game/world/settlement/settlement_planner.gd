@@ -47,6 +47,35 @@ static func rules() -> Dictionary:
 	return d
 
 
+## The rules a design's towns are planned by: today's, and for a journey of the first country (RegionSwitch.first) as they were when it
+## was begun, else its towns would stand elsewhere at the next opening: no building raised for a duty the plan has none for, no
+## footprint for a farmstead or a barn, and a barn is a barn, whatever its people build (docs/cloud/x/roles.md).
+static func rules_of(design: RegionDesign) -> Dictionary:
+	return first_rules() if RegionSwitch.first(design.country_rev) else rules()
+
+
+static func first_rules() -> Dictionary:
+	var key := DataRoot.path(RULES_REL) + "#first"
+	_cache_mutex.lock()
+	var kept: Variant = _rules_cache.get(key)
+	_cache_mutex.unlock()
+	if kept is Dictionary:
+		return kept
+	var r := rules().duplicate(true)
+	for tier: String in r.get("tiers", {}):
+		if r["tiers"][tier] is Dictionary:
+			(r["tiers"][tier] as Dictionary).erase("duties")
+	for type: String in ["farmstead", "barn"]:
+		(r.get("footprints", {}) as Dictionary).erase(type)
+	for people: Variant in (r.get("town_cultures", {}) as Dictionary).values():
+		if people is Dictionary:
+			((people as Dictionary).get("swap", {}) as Dictionary).erase("barn")
+	_cache_mutex.lock()
+	_rules_cache[key] = r
+	_cache_mutex.unlock()
+	return r
+
+
 static func clear_cache() -> void:
 	_cache_mutex.lock()
 	_rules_cache.clear()
@@ -249,7 +278,7 @@ static func plan_of(pf: Dictionary) -> Dictionary:
 static func plan_footprint(type: String) -> Array:
 	var kn := StringName(type)
 	var lot: Variant = null
-	for tbl: Dictionary in [CultureForms.LOT_SIZES, M7StructureBuilder.LOT_SIZES, M8TownStructureBuilder.LOT_SIZES, M8CityStructureBuilder.LOT_SIZES,
+	for tbl: Dictionary in [CultureForms.LOT_SIZES, CultureForms.THING_SIZES, M7StructureBuilder.LOT_SIZES, M8TownStructureBuilder.LOT_SIZES, M8CityStructureBuilder.LOT_SIZES,
 			M4StructureBuilder.LOT_SIZES, M5StructureBuilder.LOT_SIZES, M9Structures.LOT_SIZES, M12CraftCivicBuilder.LOT_SIZES,
 			M12GrandSacredBuilder.LOT_SIZES]:
 		if tbl.has(kn):
@@ -476,7 +505,7 @@ static func culture_of(hm: Dictionary, facts: Dictionary, s: int, ent: int) -> S
 ## The profile of every outlying hamlet of the design, chosen together so that no two share a trade or a form.
 ## `facts`: settlement id -> Chronicle facts ({culture, prosperity, ...}); `knobs`: settlement knobs (resolved).
 static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictionary = {}) -> Array:
-	var r := rules()
+	var r := rules_of(design)
 	if r.is_empty():
 		return []
 	var s := design.seed_val
@@ -953,7 +982,7 @@ static var tool_facts: Array = []
 ## Plans one settlement from its profile. Returns {record, sites}.
 static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {}) -> Dictionary:
 	var plan := plan_of(pf)
-	var r := rules_for_plan(rules(), plan)
+	var r := rules_for_plan(rules_of(design), plan)
 	var hm: Dictionary = pf["hamlet"]
 	var hk := String(hm.get("id", "")).trim_prefix("hamlet_").to_int() - 1
 	if hk >= 0 and hk < tool_tiers.size():
@@ -973,7 +1002,10 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	var tier := SettlementTown.tier_of(hm, plan)
 	var tw := SettlementTown.tier_rules(r, tier)
 	cx.cell_m = float(tw.get("group_cell_m", 40.0))
-	return SettlementCity.plan(cx, pf, knobs, r, plan, tier, tw)
+	var out := SettlementCity.plan(cx, pf, knobs, r, plan, tier, tw)
+	if RegionSwitch.first(design.country_rev) and out.get("record") is Dictionary:
+		(out["record"] as Dictionary)["first"] = true       # nobody he knows there loses their house (SettlementPeople.vacant_homes)
+	return out
 
 
 ## The end of a settlement's plan, the hamlet's and the town's (SettlementCity): the parts and pads grouped into sites, and

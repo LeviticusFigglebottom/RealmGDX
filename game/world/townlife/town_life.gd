@@ -20,16 +20,20 @@ var last_outcome: Dictionary = {}
 var name_clashes: PackedStringArray = []      # names two parts asked for (must stay empty: test_w_duties_live TD0)
 var handlers: Dictionary = {}      # handler name -> Object with handle(tl, lv, biz, act, ctx) -> Dictionary, card_rows(...)
 var _towns: Array = []             # [{town, businesses}]
+var _lands_key := ""
 var _towns_key := ""
 var _region_rows: Array = []       # the region's own rows of `_towns`, kept while the records they were planned from are the same
 var _region_recs: Array = []       # those records, as they were before TownIdentity wrote on them
 var _region_key := ""
+var _prides_kept: Dictionary = {}  # what the journey's towns were proud of before (TownPrides.kept)
 var region_plans := 0              # how often the region's towns were planned (the tests ask)
 var _crises: Dictionary = {}       # region sid -> its crises in the Chronicle's hour `_crises_key`
 var _crises_key := ""
 var _card: InteractionCardPresenter = null
 var _talk: Dictionary = {}         # the business whose card is open
 var _page := "main"
+var _slept := false                # the last thing bought was a night, and it was slept
+var _wake_line := false            # that night is to end with a morning's words (an act has its own)
 var _lv: Node = null
 
 
@@ -56,6 +60,7 @@ func towns(lv: Node) -> Array:
 	_towns_key = key
 	var s: Object = lv.get(&"session")
 	var seed := _seed(s)
+	_prides_kept = TownPrides.kept(s)
 	var vt := valley_town(lv)
 	if not vt.is_empty():
 		_towns.append({"town": vt, "businesses": TownModel.plan_town(seed, vt)})
@@ -74,7 +79,7 @@ func _region_planned(seed: int, key: String, recs: Array) -> Array:
 	_region_rows = []
 	for t: Dictionary in recs:
 		_region_rows.append({"town": t, "businesses": TownModel.plan_town(seed, t)})
-	TownIdentity.decorate(_region_rows)   # each generated town's headline, its lacks and the one thing only it has
+	TownIdentity.decorate(_region_rows, seed, _prides_kept)   # each generated town's headline, its lacks and the one thing only it has
 	region_plans += 1
 	return _region_rows
 
@@ -131,7 +136,8 @@ func valley_town(lv: Node) -> Dictionary:
 		var pos := (at as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))
 		places.append({"kind": String(p["kind"]), "pos": pos, "building_id": "valley:" + String(p.get("landmark", ""))})
 	var s: Object = lv.get(&"session")
-	var name := String(s.call(&"settlement_name")) if s != null and s.has_method(&"settlement_name") else ""
+	# In the open country the walked place is another town and this one stays home by its own name (`settlement_name()` is where he stands).
+	var name := String(s.call(&"settlement_name", AwayTown.sid_of(lv) if AwayTown.is_away(lv) else AwayTown.home_of(lv))) if s != null and s.has_method(&"settlement_name") else ""
 	# Cloud Y: down the road (region off) the same doors are another town's, with its own keepers, shelves and friends.
 	var away := AwayTown.sid_of(lv) & 0xFFFFFF if AwayTown.is_away(lv) else 0
 	return {"sid": VALLEY_SID if away == 0 else "%s_%d" % [VALLEY_SID, away], "entity": 1 + away, "name": name, "tier": String(vd.get("tier", "village")), "wealth": int(vd.get("wealth", 1)),
@@ -171,6 +177,10 @@ func region_towns(lv: Node) -> Array:
 			var cast_v: Variant = casts.get(String(r.get("id", "")), null)
 			var cast: Dictionary = cast_v if cast_v is Dictionary else SettlementPeople.cast(r, seed_val)
 			t["own_people"] = true
+			var vacant: Array = SettlementPeople.vacant_homes(r)      # cloud X roles: an empty house for sale is no shop front
+			t["buildings"] = (t["buildings"] as Array).filter(func(bl: Dictionary) -> bool: return not vacant.has(String(bl["id"])))
+			if t.has("fallen"):
+				t["fallen"] = (t["fallen"] as Array).filter(func(bl: Dictionary) -> bool: return not vacant.has(String(bl["id"])))
 			t["people"] = TownSizes.people_of(cast)
 			out.append(t)
 	return out
@@ -278,6 +288,12 @@ func rhythm_at(lv: Node, sid: String) -> Dictionary:
 	return {}
 
 
+## How this business's keeper meets a man his town's watch holds a warrant for (ValleyLawTowns.shop_manner).
+func manner_of(lv: Node, b: Dictionary) -> String:
+	var ll := ValleyLawLife.of(lv) if lv is LivingValley else null
+	return String(ll.towns_of(lv).shop_manner(b)["manner"]) if ll != null else ""
+
+
 func banned(st: Dictionary) -> bool:
 	return int(st.get("friend", 0)) < int((TownCatalog.top().get("friend", {}) as Dictionary).get("banned_below", -40))
 
@@ -318,10 +334,21 @@ func open_part_page(lv: Node, who: Dictionary, page: String, spec: Dictionary) -
 
 ## Each part's handler that lives on the frame (bells, a bank's due loans, a business's takings) has `tick(tl, lv, dt)`.
 func on_valley_tick(lv: Node, dt: float) -> void:
+	_bind_lands(lv)
 	for hn: String in handlers.keys():
 		var h: Object = handlers[hn]
 		if h.has_method(&"tick"):
 			h.call(&"tick", self, lv, dt)
+
+
+## The session knows each country place by its land, for the prices told of it from afar (LandWorth), as soon as the country lies.
+func _bind_lands(lv: Node) -> void:
+	var s: Object = lv.get(&"session")
+	var d := SettlementServices.design_of(lv)
+	var key := "%d:%d:%d" % [s.get_instance_id(), (s.get(&"valley_map") as Object).get_instance_id() if s.get(&"valley_map") is Object else 0, d.get_instance_id() if d != null else 0] if s != null else ""
+	if s != null and key != _lands_key:
+		_lands_key = key
+		LandWorth.bind(s, d)
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
@@ -430,13 +457,20 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 	if extra != "":
 		body = extra + ("\n\n" + body if body != "" else "")
 	var money := money_of(s, slot)
-	if open and not banned(st):
-		if not TownModel.rows_of(b, crises).is_empty():
+	var refuses := manner_of(lv, b) == "refuse"           # cloud X roles: he serves nobody the watch is asking for (his line: TownDuties)
+	var who := keeper_by(lv, b)
+	if who != "":
+		choices.append({"id": "talk", "text": TownMatters.word("stall_talk", {"who": String(b["keeper"]).get_slice(" ", 0)}), "enabled": true, "hint": TownMatters.word("stall_talk_hint")})
+	if open and not banned(st) and not refuses:
+		var beds := _beds(lv, b, st, crises)
+		if not beds.is_empty():               # cloud X (QA AUDIT_10): who comes in for a room finds it on the first page
+			choices.append(beds)
+		if TownModel.rows_of(b, crises).any(func(r: Dictionary) -> bool: return not TownModel.sleeps(r.get("use", {}))):
 			choices.append({"id": "buy", "text": TownCatalog.word("buy"), "enabled": true, "hint": TownCatalog.word("buy_hint")})
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
-	if not banned(st):
-		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money, "crises": crises, "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv), "watched": _watched(lv, slot), "own": _owns(lv, slot, b)}
+	if not banned(st) and not refuses:
+		var ctx := act_ctx(lv, b, st)
 		for e: Dictionary in TownModel.acts_for(b, ctx):
 			var a: Dictionary = e["act"]
 			var cost := int(a.get("cost", 0))
@@ -476,7 +510,43 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		"facts": facts, "choices": choices, "show_hints": true})
 
 
-func _present_buy(lv: Node, extra: String) -> Dictionary:
+## The key of the keeper of `b` in the crowd when they stand by its door now, "" when not: a word with them is a row on the
+## card their door brings up (QA AUDIT_10 row 7: the key took the brewery before the brewer).
+static func keeper_by(lv: Node, b: Dictionary) -> String:
+	var crowd := SettlementTalk.crowd_of(lv)
+	var at: Vector3 = b["pos"]
+	for tw: SettlementCrowd.Town in (crowd.towns if crowd != null else []):
+		if "s%d" % int(tw.rec.get("settlement_id", 0)) != String(b["sid"]):
+			continue
+		for a: SettlementCrowd.Agent in tw.agents:
+			if a.name == String(b["keeper"]) and a.drawn and a.phase != SettlementCrowd.PH_INDOORS and a.pos2.distance_to(Vector2(at.x, at.z)) <= SettlementServices.TALK_M:
+				return a.key
+	return ""
+
+
+## The row for a night's sleep here, {} where no bed is let. Shut with the reason by day, and when none is left.
+func _beds(lv: Node, b: Dictionary, st: Dictionary, crises: Array) -> Dictionary:
+	var least := -1
+	var n := 0
+	var any := false
+	for r: Dictionary in TownModel.rows_of(b, crises):
+		if not TownModel.sleeps(r.get("use", {})):
+			continue
+		any = true
+		if int((st["stock"] as Dictionary).get(String(r["id"]), 0)) > 0:
+			var price := row_price(lv, b, r, crises, int(st.get("friend", 0)), TownLifeLog.of(lv.get(&"session")).buffs_at(_slot(lv), now_min(lv)))
+			least = price if least < 0 else mini(least, price)
+			n += 1
+	if not any:
+		return {}
+	var shut := no_bed(lv)
+	if shut == "" and n == 0:
+		shut = TownCatalog.word("beds_full")
+	return {"id": "beds", "text": TownCatalog.word("beds"), "enabled": shut == "",
+		"hint": shut if shut != "" else TownModel.fill(TownCatalog.word("beds_hint"), {"n": n, "price": least, "money": String(TownCatalog.top().get("money_word", ""))})}
+
+
+func _present_buy(lv: Node, extra: String, beds_only := false) -> Dictionary:
 	var b := _talk
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
@@ -487,6 +557,8 @@ func _present_buy(lv: Node, extra: String) -> Dictionary:
 	var bed := no_bed(lv)
 	var choices: Array = []
 	for r: Dictionary in TownModel.rows_of(b, crises):
+		if beds_only != TownModel.sleeps(r.get("use", {})):       # a night is no ware: it has its own page
+			continue
 		var left := int((st["stock"] as Dictionary).get(String(r["id"]), 0))
 		var price := row_price(lv, b, r, crises, int(st.get("friend", 0)), buffs)
 		var v := {"item": String(r["words"]), "price": price, "money": String(TownCatalog.top().get("money_word", "")), "left": left}
@@ -554,11 +626,21 @@ func choose(lv: Node, id: String) -> Dictionary:
 		_present_main(lv, "")
 	elif id == "buy":
 		_present_buy(lv, "")
+	elif id == "beds":
+		_present_buy(lv, "", true)
+	elif id == "talk":
+		var who := keeper_by(lv, _talk)
+		put_down()
+		if who != "":
+			SettlementTalk.of(lv).talk_to_key(who)
 	elif id == "sell":
 		_present_sell(lv, "")
 	elif id.begins_with("buy:"):
 		out = buy(lv, _talk, id.substr(4))
-		_present_buy(lv, String(out.get("text", "")))
+		if bool(out.get("slept", false)):      # the night is over: he wakes in his bed, not on the price list
+			put_down()
+		else:
+			_present_buy(lv, String(out.get("text", "")), TownModel.sleeps(TownModel.row_of(_talk, id.substr(4)).get("use", {})))
 	elif id.begins_with("sell:"):
 		out = sell(lv, _talk, id.substr(5))
 		_present_sell(lv, String(out.get("text", "")))
@@ -600,6 +682,8 @@ func row_price(lv: Node, b: Dictionary, r: Dictionary, crises: Array, friend: in
 	var sf: Object = s.get(&"surfaces") if s != null else null
 	if g is Array and (g as Array).size() == 2 and sf != null and sf.has_method(&"buy_price"):
 		price = maxi(price, int((g as Array)[1]) * int(sf.call(&"buy_price", StringName(String((g as Array)[0])), market_of(lv, b))))
+	if manner_of(lv, b) == "dear":           # what the risk of serving him costs (SP S26)
+		price = ceili(float(price) * float((ValleyRegard.data().get("keepers", {}) as Dictionary).get("dear_bp", 15000)) / 10000.0)
 	return price
 
 
@@ -625,10 +709,19 @@ func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 	st["till"] = int(st.get("till", 0)) + price
 	var fr := TownCatalog.top().get("friend", {}) as Dictionary
 	_friend(st, int(fr.get("per_buy", 1)))
+	_slept = false
+	_wake_line = TownModel.sleeps(r.get("use", {}))
 	var applied := apply_effects(lv, b, st, _use_effects(r.get("use", {})))
+	_wake_line = false
 	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
+	_minded(lv, b, "slept" if TownModel.sleeps(r.get("use", {})) else "bought", TownMemory.thing(String(r["words"])))
 	var text := TownModel.fill(TownCatalog.word("bought"), {"item": String(r["words"]), "price": price, "money": mw})
-	return {"ok": true, "text": text, "price": price, "row": row_id, "applied": applied}
+	return {"ok": true, "text": text, "price": price, "row": row_id, "applied": applied, "slept": _slept}
+
+
+## Cloud X: the keeper of `b` keeps him in mind for it (TownMemory), in the country's towns.
+func _minded(lv: Node, b: Dictionary, kind: String, what := "") -> void:
+	TownMemory.note(lv.get(&"session"), _slot(lv), int(town_of(lv, String(b["sid"])).get("settlement_id", 0)), String(b.get("keeper", "")), kind, what)
 
 
 ## What the parts add to a business's prices now, in basis points (a town's matter that came out well or badly).
@@ -655,7 +748,7 @@ static func _use_effects(use_v: Variant) -> Array:
 func market_of(lv: Node, b: Dictionary) -> StringName:
 	var s := lv.get(&"session") as ValleySession
 	var rec := ValleyTownHouse.record(lv, int(town_of(lv, String(b["sid"])).get("settlement_id", 0))) if s != null and s.surfaces != null else {}
-	return SettlementServices.open_market(s.surfaces, rec, s.chronicle) if not rec.is_empty() else &""
+	return SettlementServices.open_market(s.surfaces, rec, s.chronicle, s) if not rec.is_empty() else &""
 
 
 func sell_price(lv: Node, b: Dictionary, good: String) -> int:
@@ -703,6 +796,13 @@ func settle(lv: Node, b: Dictionary) -> Dictionary:
 	return {"ok": true, "text": TownModel.fill(TownCatalog.word("settled"), {"debt": owed, "money": String(TownCatalog.top().get("money_word", ""))})}
 
 
+## What TownModel.acts_for asks of the slot and the hour at the business `b` (its state `st`).
+func act_ctx(lv: Node, b: Dictionary, st: Dictionary) -> Dictionary:
+	var slot := _slot(lv)
+	return {"open": is_open_now(lv, b), "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(lv.get(&"session"), slot),
+		"crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv), "watched": _watched(lv, slot), "own": _owns(lv, slot, b)}
+
+
 func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
@@ -710,8 +810,7 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	var e := TownModel.act_by_id(b, aid)
 	if e.is_empty() or banned(st):
 		return {"ok": false, "text": ""}
-	var open := is_open_now(lv, b)
-	var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(s, slot), "crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv), "watched": _watched(lv, slot), "own": _owns(lv, slot, b)}
+	var ctx := act_ctx(lv, b, st)
 	var listed := TownModel.acts_for(b, ctx)
 	var ok := false
 	for x: Dictionary in listed:
@@ -744,6 +843,12 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	for a: Dictionary in applied:
 		if String(a["key"]) in ["rumour", "bless"] and String(a["value"]) != "":
 			text = (text + " " + String(a["value"])).strip_edges()
+	if role == "thief" and res.get("won", null) == true and int(town_of(lv, String(b["sid"])).get("settlement_id", 0)) != 0:
+		_unnoticed(lv, b, act)      # cloud X roles: the keeper was none the wiser; the street may have been
+	if role == "thief" and res.get("won", null) == false:
+		_minded(lv, b, "caught")
+	elif went and role == "acts" and int(act.get("cost", 0)) > 0:
+		_minded(lv, b, "paid")
 	if role == "thief" and res.get("won", null) == false:
 		text = TownModel.fill(TownCatalog.word("caught"), vars_of(lv, b)) + " " + text
 	return {"ok": bool(res.get("ok", true)), "text": text, "won": res.get("won", null), "role": role, "applied": applied}
@@ -895,14 +1000,30 @@ func _sleep(lv: Node, slot: int, b: Dictionary) -> bool:
 	var after := int((sf.call(&"player_state", slot) as Dictionary).get("rest_count", 0))
 	if after <= before:
 		return false
-	ValleyOrientation.after_rest(lv, before, _woken.bind(lv, slot, before, String(b.get("name", ""))))
+	ValleyOrientation.after_rest(lv, before, _woken.bind(lv, slot, before, b, _wake_line))
+	_slept = true
 	return true
 
 
-static func _woken(lv: Node, slot: int, before: int, place: String) -> void:
+static func _woken(lv: Node, slot: int, before: int, b: Dictionary, say: bool) -> void:
 	ValleyNeeds.of(lv).after_sleep(slot, before)
+	var place := String(b.get("name", ""))
+	var hud: Variant = lv.get(&"hud")
+	if say and hud is Object and hud != null and (hud as Object).has_method(&"show_toast"):
+		(hud as Object).call(&"show_toast", woke_words(lv, b))
 	if lv.has_method(&"request_valley_autosave"):
 		lv.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, place, true)
+
+
+## The first words of the morning in a bed he paid for: the house, and the sky over it.
+static func woke_words(lv: Node, b: Dictionary) -> String:
+	var w: Dictionary = TownCatalog.top().get("words", {})
+	var lines: Array = w.get("woke", [])
+	if lines.is_empty():
+		return ""
+	var t := TownModel.fill(String(lines[posmod(hash("%s:%d" % [b.get("bid", ""), today(lv)]), lines.size())]), {"name": String(b.get("name", "")), "keeper": String(b.get("keeper", "")).get_slice(" ", 0)})
+	var sky := String((w.get("woke_sky", {}) as Dictionary).get(WeatherActs.state(lv), ""))
+	return t + (" " + sky if sky != "" else "")
 
 
 static func _buff_arg(v: Dictionary) -> Dictionary:
@@ -954,9 +1075,19 @@ func _deed(lv: Node, slot: int, b: Dictionary, k: String, kind: String) -> bool:
 	var dl: Object = s.get(&"deeds")
 	if dl == null:
 		return false
+	if int(town_of(lv, String(b["sid"])).get("settlement_id", 0)) != 0:      # cloud X roles: seen and charged by that town's own people
+		return ValleyLawLife.of(lv).towns_of(lv).business_deed(b, kind, true)
 	var rec: Dictionary = dl.call(&"record", slot, StringName(kind), {"pos": b.get("pos", Vector3.ZERO), "observers": [], "magnitude": 1.0,
 		"subkind": "town_" + String(b["kind"]), "flags": 0}) as Dictionary
 	return bool(rec.get("ok", false))
+
+
+## A thief's act that came off, in a town of the country: the crime it would have been, for whoever outside saw it.
+func _unnoticed(lv: Node, b: Dictionary, act: Dictionary) -> void:
+	for e_v: Variant in ((act.get("chance", {}) as Dictionary).get("lose", []) as Array):
+		if e_v is Dictionary and (e_v as Dictionary).has("law"):
+			ValleyLawLife.of(lv).towns_of(lv).business_deed(b, String((e_v as Dictionary)["law"]), false)
+			return
 
 
 ## The rumours provider tells one through this business's keeper (a teller of the kind's `teller` kind, townsfolk by

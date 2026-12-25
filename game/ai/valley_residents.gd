@@ -805,7 +805,10 @@ func _tick_agent(a: Agent, dt: float) -> void:
 		a.put = a.pos
 	var was := Vector2(a.pos.x, a.pos.z)
 	_live(a, dt)
-	if a.tier == TIER_A and (Engine.get_process_frames() + a.eid) % 4 == 0:
+	if a.tier != TIER_A:
+		a.aside.want = Vector2.ZERO          # they look round no more, so they go back to their place: the last wish held them a pace beside it for good
+		a.aside.hurry = false
+	elif (Engine.get_process_frames() + a.eid) % 4 == 0:
 		_look_round(a)
 	if a.seat_id != "" and a.phase == PH_AT:
 		a.aside.want = Vector2.ZERO          # whoever sits, sits

@@ -184,23 +184,34 @@ func _paved(p: Vector3) -> bool:
 func _roofed(a: RigActor, crowns := false) -> bool:
 	if not a.is_inside_tree():
 		return false
+	if not crowns and not planted_crowns:
+		return WeShelter.over(a.get_world_3d().direct_space_state, a.global_position, [a.get_rid()])      # the one rule of what a roof is
 	var from := a.global_position + Vector3(0.0, RigActor.HEIGHT + 0.1, 0.0)
 	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0.0, ROOF_M, 0.0), 1, [a.get_rid()])
 	for _i in 8:
 		var hit := a.get_world_3d().direct_space_state.intersect_ray(q)
 		if hit.is_empty():
 			return false
-		if crowns or planted_crowns or not (hit["collider"] is Node) or not String((hit["collider"] as Node).name).begins_with(SoundFacts.CROWNS):
+		if crowns or planted_crowns or not SoundFacts._is_crown(hit["collider"]):
 			return true
 		q.exclude = q.exclude + [hit["rid"]]
 	return false
 
 
+## On whose feet he goes over the ground: FOOT, MOUNT, or &"" for nobody's: he stands, he swims, a boat has him, or a load holds him where he is
+## (ValleyWorld's pin is a carrier too, and no horse).
+static func goes_by(carrier: Node, speed: float, in_water: bool) -> StringName:
+	if carrier is HorseBody:
+		return WeatherActs.MOUNT
+	return &"" if carrier != null or in_water or speed < 0.6 else WeatherActs.FOOT
+
+
 ## One word when he first steps into it, and again only when it is something else or another day.
 func _say(s: ValleySession, slot: int, a: RigActor, firm: bool) -> void:
-	if firm or Vector2(a.velocity.x, a.velocity.z).length() < 0.6 and a.carrier == null:
+	var in_water := bool(s.swim.state_of(slot).get("in_water", false)) if s.swim != null else false
+	var who := goes_by(a.carrier, Vector2(a.velocity.x, a.velocity.z).length(), in_water)
+	if firm or who == &"":
 		return
-	var who := WeatherActs.MOUNT if a.carrier != null else WeatherActs.FOOT
 	var why := WeatherActs.pace_why(s, who)
 	if why == &"":
 		return

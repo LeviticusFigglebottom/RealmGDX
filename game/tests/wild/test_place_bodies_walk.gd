@@ -5,9 +5,11 @@ extends SceneTree
 ##   PW2  from its spot to each thing an act is done at, and back to the spot
 ##   PW3  by the hooks `way` in to `inside`, up its stairs, and out again the same way
 ##   PW4  a man is not held by what is round it: from 3 m off its left side, he gets to its right side going round behind it
+##   PW7  the same way in when everything a card offers there has been done and has left its mark
+##   PW8  where the land falls away, off the laid way of W's kinds to both sides and up again
 ##   PW6  where the land falls away under it, to the front and to the side: from below, up to its spot and to each act's thing
 ##   PW5  planted: a wall across the way in is told
-## Run: godot --headless --fixed-fps 60 --path game --script res://tests/wild/test_place_bodies_walk.gd [-- kinds=windmill lane=w say=1]
+## Run: godot --headless --fixed-fps 60 --path game --script res://tests/wild/test_place_bodies_walk.gd [-- kinds=windmill lane=w seeds=8 first=3 toll=1 say=1]
 
 var checks := 0
 var fails := 0
@@ -53,11 +55,15 @@ func _run() -> void:
 	for kind: String in PoiBody.rows():
 		if (not only.is_empty() and kind not in only) or (a.has("lane") and String(a["lane"]) != String(PoiBody.row(kind)["lane"])):
 			continue
-		for i in int(a.get("seeds", 2)):                  # seeds=8: more of them, for a body whose layout hangs on its seed
+		for i in range(int(a.get("first", "0")), int(a.get("seeds", "2"))):
 			await _one(kind, 11 + i * 101)
 			if i == 0 and String(PoiBody.row(kind).get("lay", "level")) == "level" and String(PoiBody.row(kind).get("ground", "level")) not in PoiBody.CROSSINGS:
 				await _hang(kind)
+		if String(PoiBody.row(kind)["lane"]) == "w" and (kind != "toll_bridge" or a.has("toll")):      # those with a laid way (WDraw.way); the toll bridge's is the people lane's
+			for i in 3:
+				await _off_the_way(kind, 11 + i * 101)
 	await _plant()
+	await _plant_island()
 	print("test_place_bodies_walk: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
 
@@ -128,11 +134,23 @@ func _to_thing(made: Dictionary, to: Vector3) -> float:
 	await _put(from + Vector3(0, 0.1, 0))
 	for w: Dictionary in _hooks(made, "way") + _hooks(made, "inside"):
 		await _go(w["pos"])
-		if absf(A.global_position.y - to.y) <= 0.6 and absf((w["pos"] as Vector3).y - to.y) <= 0.6:      # he leaves the stair on the thing's own floor
+		if absf(A.global_position.y - to.y) <= 0.35 and absf((w["pos"] as Vector3).y - to.y) <= 0.35:      # he leaves the stair on the thing's own floor
 			left = await _go(to, 0.35, 3.0)
 			if left <= PoiBodyStand.ACT_M - 0.5 and absf(A.global_position.y - to.y) <= 2.0:
 				return left
 	return left
+
+
+## Back to the spot: straight, or where something lies between (a cook fire) by the way in, backwards.
+func _back(made: Dictionary, spot: Vector3) -> float:
+	var left := await _go(spot)
+	if left <= 0.6:
+		return left
+	var ways := _hooks(made, "way")
+	ways.reverse()
+	for w: Dictionary in ways:
+		await _go(w["pos"], 0.35, 4.0)
+	return await _go(spot)
 
 
 func _one(kind: String, seed_v: int) -> void:
@@ -153,7 +171,7 @@ func _one(kind: String, seed_v: int) -> void:
 			bad.append("%s from the spot, stopped at %s" % [h["kind"], A.global_position.snappedf(0.1)])
 		elif absf(A.global_position.y - hp.y) > 2.0:         # it is offered within 2.2 m of his height: not from under it
 			bad.append("%s is %.1f m over or under him" % [h["kind"], hp.y - A.global_position.y])
-		elif absf(A.global_position.y - spot.y) < 1.0 and await _go(spot) > 0.6:
+		elif absf(A.global_position.y - spot.y) < 1.0 and await _back(made, spot) > 0.6:
 			bad.append("back from %s, stopped at %s" % [h["kind"], A.global_position.snappedf(0.1)])
 	_gate("PW2 " + tag, bad.is_empty(), "to each thing and back", ", ".join(bad))
 	var ins := _hooks(made, "inside")
@@ -181,6 +199,81 @@ func _one(kind: String, seed_v: int) -> void:
 	_gate("PW4 " + tag, round_ok, "round behind it", str(A.global_position.snappedf(0.1)))
 	(u["node"] as Node).queue_free()
 	await physics_frame
+	if not ins.is_empty():
+		await _when_done(kind, seed_v, tag)
+
+
+## PW7: what he did there has left something standing (a stack of kindling, a gift): the way in is free all the same.
+func _when_done(kind: String, seed_v: int, tag: String) -> void:
+	var did := {}
+	for h: Dictionary in _hooks((PoiBody.make(PoiBody.spec_of(kind, seed_v, "temperate_meadow", "hearthfolk"), false)), "act"):
+		did[String(h["kind"]).get_slice(":", 1)] = 0
+	var spec := PoiBody.spec_of(kind, seed_v, "temperate_meadow", "hearthfolk")
+	(spec["marks"] as Dictionary)["did"] = did
+	var made := PoiBody.make(spec, false)
+	var u := PoiBodyStand.build(made, false, null, null, 100.0)
+	root.add_child(u["node"])
+	(u["node"] as Node3D).position.y = PoiBodyStand.LIFT_M
+	await physics_frame
+	var sp := PoiBody.spot_of(kind)
+	await _put(Vector3(sp.x, 0.6, sp.y))
+	var stuck := ""
+	for h: Dictionary in _hooks(made, "way") + _hooks(made, "inside"):
+		await _go(h["pos"])
+		if not _is_at(h["pos"]):
+			stuck = "at %s, wanted %s" % [A.global_position.snappedf(0.1), (h["pos"] as Vector3).snappedf(0.1)]
+			break
+	_gate("PW7 " + tag, stuck == "", "in by its way when all is done that can be done there", stuck)
+	(u["node"] as Node).queue_free()
+	await physics_frame
+
+
+## PW8 (the people lane's find at the toll bridge): where the land falls away, whoever stands on the trodden way before a place can step
+## off it to either side and up again: no island. A wall or a wagon may stand at one spot of it, not along all of it.
+func _off_the_way(kind: String, seed_v: int) -> void:
+	var half := PoiBody.half_of(kind)
+	var hs := PackedFloat32Array()
+	for j in 5:
+		for i in 5:
+			hs.append(_steep((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y))
+	var y := PoiBody.floor_of(hs)
+	var u: Dictionary = await _stand(kind, seed_v, {"relief": PoiBody.relief(kind, Vector2.ZERO, 0.0, y, _steep)})
+	(u["node"] as Node3D).position.y = y + PoiBodyStand.LIFT_M
+	var n := Vector3(0.08, 1.0, 0.16).normalized()
+	var was := ground.global_transform
+	ground.global_transform = Transform3D(Basis(Vector3(1.0, -0.08, 0.0).normalized(), n, Vector3(1.0, -0.08, 0.0).normalized().cross(n)), Vector3.ZERO)
+	var sp := PoiBody.spot_of(kind)
+	var shut := await _sides(sp.x, sp.y, half.y, y)
+	_gate("PW8 %s %d" % [kind, seed_v], shut.is_empty(), "off its way to both sides and up again, where the land falls away", ", ".join(shut))
+	ground.global_transform = was
+	(u["node"] as Node).queue_free()
+	await physics_frame
+
+
+## From the middle line x between z0 and z1 to both sides and back: what does not go ([] when all does).
+func _sides(x: float, z0: float, z1: float, y: float) -> Array[String]:
+	var shut: Array[String] = []
+	for side: float in [-1.0, 1.0]:
+		var off := false
+		var back := false
+		for f: float in [0.35, 0.6, 0.85, 1.05]:
+			var z := lerpf(z0, z1, f)
+			await _put(Vector3(x, y + 0.4, z))
+			await _go(Vector3(x + side * 4.5, 0.0, z), 0.5, 6.0)
+			if absf(A.global_position.x - x) < 3.4:
+				continue
+			off = true
+			back = back or await _go(Vector3(x, 0.0, z), 0.6, 6.0) <= 0.6
+			if back:
+				break
+		if not (off and back):
+			shut.append("%s: off %s, back %s" % ["left" if side < 0.0 else "right", off, back])
+	return shut
+
+
+## As steep as a place may lie (PoiBody.site: FALL_M, OPEN_FALL_M): 16 in 100 to the front, 8 to the side.
+static func _steep(x: float, z: float) -> float:
+	return -0.16 * z - 0.08 * x
 
 
 ## Land that falls 9 in 100 to the front and 5 to the side.
@@ -233,3 +326,19 @@ func _plant() -> void:
 	_gate("PW5", left > 1.0, "planted: a wall across the way in is told", "%.1f m short" % left)
 	wall.queue_free()
 	(u["node"] as Node).queue_free()
+
+
+## PW8's fault: a slab a man's chest over the land, as the toll bridge's way was: he comes down and not up again.
+func _plant_island() -> void:
+	var isle := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(2.5, 0.3, 8.0)
+	cs.shape = bx
+	isle.add_child(cs)
+	root.add_child(isle)
+	isle.position = Vector3(0.0, 0.95, 4.0)
+	await physics_frame
+	var shut := await _sides(0.0, 1.0, 7.0, 1.1)
+	_gate("PW8", shut.size() == 2, "planted: a way that is an island is told", ", ".join(shut))
+	isle.queue_free()

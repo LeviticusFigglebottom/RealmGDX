@@ -209,7 +209,9 @@ func _mark() -> void:
 	await hour_to(2.0)
 	await D.frames(200)
 	var t := SettlementReasons.target(v.session, sid, pid)
-	var home: Vector2 = (tw().pieces[String(one.r["home"])] as Dictionary)["door"]
+	# His true doorway: the grown house's own, which may stand up to three metres from the plan's (SettlementDoors).
+	var dw: Vector3 = (tw().doors[String(one.r["home"])] as Dictionary)["threshold"]
+	var home := Vector2(dw.x, dw.z)
 	var night: float = Vector2((t["pos"] as Vector3).x, (t["pos"] as Vector3).z).distance_to(home)
 	# a quest of his, as the board would write it into the journal, tracked
 	var ql: PlayerQuestLog = v.session.quest_log
@@ -224,7 +226,7 @@ func _mark() -> void:
 		ql.pin_quest(v.local_slot, qid)
 		await D.frames(20)
 		line = QuestGoal.sleeps(v, v.local_slot)
-	_ok("VE4", off < 1.5 and night < 2.5 and bool(who["asleep"]) and line.contains("asleep"), "the mark leads to %s where he is, by night to his own door, and says he sleeps" % one.name,
+	_ok("VE4", off < 1.5 and night < 1.0 and bool(who["asleep"]) and line.contains("asleep"), "the mark leads to %s where he is, by night to his own door, and says he sleeps" % one.name,
 		"%.2f m off by day, %.2f m from his door at two; \"%s\"%s" % [off, night, line, "" if qid != "" else " (nobody here has a quest today: the words alone)"])
 
 

@@ -179,7 +179,7 @@ func _sleep_at_inn(v: LivingValley, inn: Dictionary) -> bool:
 	var t0 := TownLife.now_min(v)
 	await D.go_to(inn)
 	await D.press(&"interact")
-	await _click("buy")
+	await _click("beds")
 	var slept := false
 	for cid: String in LJ.card_ids(v):
 		var r := TownModel.row_of(inn, cid.substr(4)) if cid.begins_with("buy:") else {}

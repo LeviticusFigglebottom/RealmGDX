@@ -126,7 +126,8 @@ static func wealth_of(rec: Dictionary, chron: Dictionary = {}) -> int:
 
 
 ## The people of a settlement by building, from its cast (SettlementPeople.cast: the folk the crowd walks): {building id:
-## [names]}, those who work there first, then the grown members of the household that lives there. A business in that
+## [names]}, those who work there first, then the grown members of the household that lives there without work of their own, and where all
+## have some, the first of them. A business in that
 ## building is kept by them (TownModel._make with `own_people`).
 static func people_of(cast: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
@@ -138,6 +139,12 @@ static func people_of(cast: Dictionary) -> Dictionary:
 		var r2: Dictionary = r_v2
 		if String(r2.get("work", "")) == "" and String(r2.get("age_band", "")) in ["adult", "elder"] and not bool(r2.get("lodger", false)) and not r2.has("watch"):
 			(out.get_or_add(String(r2.get("home", "")), []) as Array).append(String(r2.get("name", "")))
+	# A shop in a house whose grown people all have work elsewhere (lane N): the first of them, somebody who lives there, and not a
+	# name nobody of the place bears.
+	for r_v3: Variant in (cast.get("residents", []) as Array):
+		var r3: Dictionary = r_v3
+		if String(r3.get("home", "")) != "" and not out.has(String(r3["home"])) and String(r3.get("age_band", "")) in ["adult", "elder"] and not bool(r3.get("lodger", false)) and not r3.has("watch"):
+			out[String(r3["home"])] = [String(r3.get("name", ""))]
 	return out
 
 
@@ -162,19 +169,31 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 		if not (String(t) in trades):
 			trades.append(String(t))
 	var bs: Array = []
+	var fallen: Array = []                               # burnt out (lane N): no card there; its trade alone takes the next free house, and is the same business
 	for b_v: Variant in (rec.get("buildings", []) as Array):
 		if not (b_v is Dictionary):
 			continue
 		var b: Dictionary = b_v
+		var role := String(b.get("role", ""))
+		var was := String((b.get("laid", {}) as Dictionary).get("role", b.get("was", ""))) if role == "ruin" else ""
+		if role == "ruin" and was == "":                 # one that lay in ruins from the first: nothing was in it
+			continue
 		var pos: Variant = b.get("door", b.get("pos", Vector3.ZERO))
 		if pos is Vector2:
 			pos = Vector3((pos as Vector2).x, float(b.get("y", rec.get("ground_y", 0.0))), (pos as Vector2).y)
-		bs.append({"id": String(b.get("id", "")), "type": String(b.get("type", "")), "pos": pos if pos is Vector3 else Vector3.ZERO,
-			"district": String(b.get("district", "")), "role": String(b.get("role", ""))})
+		var row := {"id": String(b.get("id", "")), "type": String(b.get("type", "")), "pos": pos if pos is Vector3 else Vector3.ZERO,
+			"district": String(b.get("district", "")), "role": role if was == "" else was}
+		if was != "":
+			fallen.append(row.merged({"before": bs.map(func(x: Dictionary) -> String: return String(x["id"]))}))
+		else:
+			bs.append(row)
 	var cid := String(chron.get("culture", rec.get("culture", "")))
-	return {"sid": "s%d" % sid_n, "settlement_id": sid_n, "entity": sid_n + 7, "name": String(rec.get("name", "")), "tier": String(rec.get("tier", "hamlet")),
+	var out := {"sid": "s%d" % sid_n, "settlement_id": sid_n, "entity": sid_n + 7, "name": String(rec.get("name", "")), "tier": String(rec.get("tier", "hamlet")),
 		"wealth": wealth_of(rec, chron), "culture": cid, "family": family_of(cid), "trades": trades, "facts": facts,
 		"crises": crises, "buildings": bs, "places": [], "centre": rec.get("pos", Vector2.ZERO) if rec.get("pos", null) is Vector2 else Vector2.ZERO}
+	if not fallen.is_empty():
+		out["fallen"] = fallen
+	return out
 
 
 ## Why `town` has no `kid` ("" when it may have one): "tier", "house" (it needs its own, and none stands), "wealth", "trade", "fact:<f>", "rare", "unknown". The

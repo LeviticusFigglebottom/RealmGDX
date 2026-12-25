@@ -48,7 +48,7 @@ static func ids(which: String) -> Array[String]:
 	var out: Array[String] = []
 	for h_v: Variant in (doc().get("horses", []) as Array):
 		var h: Dictionary = h_v
-		if which == "" or (which == "sale" and bool(h.get("for_sale", false))) or (which == "owned" and String(h.get("owner", "")) != ""):
+		if which == "" or (which == "sale" and bool(h.get("for_sale", false))) or (which == "market" and bool(h.get("market", false))) or (which == "owned" and String(h.get("owner", "")) != ""):
 			out.append(String(h["id"]))
 	return out
 

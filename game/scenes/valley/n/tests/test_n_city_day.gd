@@ -2,6 +2,7 @@ extends SceneTree
 ## Lane N, the city by the hour (docs/cloud/n/CITY_LIFE.md), on the city a new journey's wide country lays, without a window:
 ## CityDay over the crowd's own people and the houses as their cards have them.
 ##   CD1 TRADES   at every hour a house of business has somebody of its own there while its card says open, and nobody when shut
+##   CD10 OPENS   at the very minute a door opens somebody is behind it, wherever in the town he lives
 ##   CD2 NIGHT    between two and four only the watch is out of doors (and who goes to a house about to open), all of it, and it goes round the gates and the square
 ##   CD3 MARKET   a market day fills the square; true people of the nearest villages come in by the gate, and are missed at home
 ##   CD4 HARD     a dearth: a line before one baker's door; a siege: the gates manned by day; a curfew: the streets empty but the watch;
@@ -9,10 +10,12 @@ extends SceneTree
 ##   CD5 FEAST    half the town and more on the square at five in the afternoon; none in a hungry year
 ##   CD6 SAME     the same day twice is the same to the bit, and another crowd has it too
 ##   CD7 WALK     when the day turns under one who is out, he walks from where he stands: no step longer than a stride allows
+##   CD9 RUINS    some homes burnt and in ruins after a load: their people live next door, and nobody else has another house, name, trade or
+##                hour. Planted: SettlementPeople.planted "by_role" (test_n_city_e2e CE6 found it)
 ##   CD8 COST     the crowd's tick on a market day is no dearer than with the plain day by more than 0.3 ms. (Not the tenth CITY_LIFE.md
 ##                first named: as many are drawn, but on a full square more of them walk and each has more neighbours to step round,
 ##                measured 19 walkers of 26 for 15. That is the crowd asked for, and the caps bound it.)
-## Planted: CityDay.planted "seven_to_six", "sleepy", "no_market", "blind": CD1, CD2, CD3, CD4 are found red by them.
+## Planted: CityDay.planted "seven_to_six", "sleepy", "no_market", "blind": CD1, CD2, CD3, CD4 are found red by them; "alone": CD1 and CD10.
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_city_day.gd [-- preset=old_empire seed=1]
 
 const Cost := preload("res://world/region/tools/wide_cost.gd")
@@ -118,6 +121,9 @@ func disagree(st: Dictionary) -> Array:
 	var out: Array = []
 	var ctx := CityDay.context(tw.rec, tw.cast, shops, sc.seed_val)
 	var staff := {}
+	var lived := {}
+	for r0: Dictionary in tw.cast["residents"]:
+		lived[String(r0.get("home", ""))] = true
 	unkept.clear()
 	var res: Array = tw.cast["residents"]
 	for ri in res.size():
@@ -130,16 +136,71 @@ func disagree(st: Dictionary) -> Array:
 			unkept.append("%s in a %s (%s)" % [shops[bid0], bt[0]["type"] if not bt.is_empty() else "?", bt[0]["role"] if not bt.is_empty() else bid0])
 	for bid: String in staff:
 		for h in 24:
-			var there := (staff[bid] as Array).any(func(p: Array) -> bool: return String(p[h][0]) in ["work", "inside", "post"] or (String(p[h][0]) == "centre" and h >= 7 and h < 18))
+			# Who is at his stall or on the square is not in the house (until 25 December that counted as being there).
+			var there := (staff[bid] as Array).any(func(p: Array) -> bool: return String(p[h][0]) in ["work", "inside", "post"])
 			var open := CityDay.is_open(ctx, st, bid, h)
 			var opening := CityDay.is_open(ctx, st, bid, (h + 1) % 24)      # the keeper comes an hour before
 			var always := CityDay.hours_of(ctx, st, bid)
 			if int(always.get("open", 0)) == int(always.get("close", 24)) or int(always.get("close", 24)) - int(always.get("open", 0)) >= 24:
+				if not there and not lived.has(bid):
+					out.append("%s at %d: never shut, nobody there" % [shops[bid], h])
 				continue
 			if open and not there:
 				out.append("%s at %d: open, nobody there" % [shops[bid], h])
 			elif not open and not opening and (staff[bid] as Array).any(func(p: Array) -> bool: return String(p[h][0]) in ["work", "inside"] and String(p[h][1]) == bid):
 				out.append("%s at %d: shut, somebody works" % [shops[bid], h])
+	return out
+
+
+## Everybody's name, house and day by the record as it stands: id -> [name, home, 24 places].
+func _days() -> Dictionary:
+	var cast := SettlementPeople.cast(tw.rec, sc.seed_val)
+	CityDay.appoint(tw.rec, cast, sc.seed_val)
+	var ctx := CityDay.context(tw.rec, cast, shops, sc.seed_val)
+	var out := {}
+	for ri in (cast["residents"] as Array).size():
+		var r: Dictionary = cast["residents"][ri]
+		out[String(r["id"])] = [r["name"], r["home"], CityDay.hours_of_day(r, ri, ctx, tw.day)]
+	return out
+
+
+## [how many of the burnt houses live elsewhere now, those of other houses who have another name, home or day].
+func _moved(was: Dictionary, marks: Dictionary) -> Array:
+	var now := _days()                         # with the shops as the cards have them: a burnt one still stands in that list
+	var n := 0
+	var others: Array = []
+	for id: String in was:
+		if marks.has(was[id][1]):
+			n += int(now.has(id) and now[id][0] == was[id][0] and not marks.has(now[id][1]))
+		elif not now.has(id) or str(now[id]) != str(was[id]):
+			if marks.keys().any(func(m: String) -> bool: return str(was[id][2]).contains("\"%s\"" % m)):
+				continue                       # the house he worked in has burnt
+			var why := "gone"
+			if now.has(id):
+				why = "%s %s" % [now[id][0], now[id][1]]
+				for h in 24:
+					if str(now[id][2][h]) != str(was[id][2][h]):
+						why += " at %d %s not %s" % [h, now[id][2][h], was[id][2][h]]
+						break
+			others.append("%s, %s of %s" % [why, was[id][0], was[id][1]])
+	return [n, others]
+
+
+## The houses whose door opens with nobody behind it yet, each asked at the minute its own card says open: who opens it lives across the town.
+func late(st: Dictionary) -> Array:
+	give(st)
+	var out: Array = []
+	for bid: String in shops:
+		var hrs := CityDay.hours_of(tw.ctx, tw.day, bid)
+		if bool(hrs.get("shut", false)) or CityDay._always(hrs) or not tw.ctx["hand"].values().has(0):
+			continue
+		var staff := {}
+		for a: SettlementCrowd.Agent in tw.agents:
+			if CityDay.work_of(a.r, tw.ctx) == bid and String(a.r["role"]) != "innkeep":
+				staff[a.key] = true
+		if not staff.is_empty() and not at(float(int(hrs["open"]) * 60) + 0.5).any(func(x: Dictionary) -> bool:
+				return staff.has(x["key"]) and x["phase"] != "walk" and String(x["kind"]) in ["work", "inside", "post"]):
+			out.append("%s at %d" % [shops[bid], int(hrs["open"])])
 	return out
 
 
@@ -187,8 +248,17 @@ func _run() -> void:
 	var all := bad + (disagree(st_on(md)) if md >= 0 else []) + (disagree(st_on(rd)) if rd >= 0 else [])
 	CityDay.planted = "seven_to_six"
 	var old := disagree(st_on(pd))
+	CityDay.planted = "alone"
+	var alone := disagree(st_on(pd))
 	CityDay.planted = ""
+	_ok(alone.size() >= 5, "CD1 planted: one keeper to a house, off to his stall, the square or bed: found", "%d hours %s" % [alone.size(), str(alone.slice(0, 4))])
 	_ok(all.is_empty() and unkept.is_empty() and old.size() > 20, "CD1 whoever keeps a house is there while its card says open, and not when it is shut", "without anybody: %s; %d hours wrong %s; by the plain day %d: %s" % [str(unkept), all.size(), str(all.slice(0, 4)), old.size(), str(old.slice(0, 3))])
+
+	var tardy := late(st_on(pd)) + (late(st_on(md)) if md >= 0 else [])
+	CityDay.planted = "alone"
+	var tardy0 := late(st_on(pd))
+	CityDay.planted = ""
+	_ok(tardy.is_empty() and tardy0.size() >= 3, "CD10 whoever opens a house is behind its door when its card says open, however long his way", "late: %s; planted, each at his own minute: %s" % [str(tardy), str(tardy0)])
 
 	# ---- CD2
 	give(st_on(pd))
@@ -285,6 +355,13 @@ func _run() -> void:
 	var idle_out := out_at(15 * 60.0).size()
 	give(st_on(pd, ["unrest"]))
 	var late_ones := out_at(22.0 * 60.0).size() - want * 2
+	var from_where := {}
+	for x9: Dictionary in out_at(22.0 * 60.0):
+		if not watch.has(x9["key"]):
+			var a9 := sc.agent(x9["key"])
+			var was := String(a9.spots[a9.hours[20]]["kind"]) + ">" + String(a9.spots[a9.hours[21]]["kind"]) + ">" + String(a9.spots[a9.hours[22]]["kind"])
+			from_where[was] = int(from_where.get(was, 0)) + 1
+	print("NOTE on the road at ten under the curfew, by what they did at eight, nine and ten: %s; the curfew is from %d" % [str(from_where), int(tw.day.get("curfew_from", -1))])
 	var broke := out_at(23.0 * 60.0).filter(func(x: Dictionary) -> bool: return not watch.has(x["key"]))
 	var curfew := broke.size()
 	for x2: Dictionary in broke.slice(0, 5):
@@ -292,6 +369,9 @@ func _run() -> void:
 	var doubled := out_at(23.75 * 60.0).size()
 	give(st_on(pd))
 	var free_night := out_at(21.5 * 60.0).size()
+	give(st_on(pd).merged({"law_from": 22, "law_until": 5}, true))
+	var by_law := out_at(23.0 * 60.0).filter(func(x: Dictionary) -> bool: return not watch.has(x["key"])).size()
+	var in_law := at(22.5 * 60.0).filter(func(x: Dictionary) -> bool: return x["kind"] == CityDay.INN and String(sc.agent(x["key"]).r.get("role", "")) != "innkeep").size()
 	CityDay.planted = "blind"
 	give(st_on(pd, ["famine"]))
 	var no_line := at(7.75 * 60.0).filter(func(x: Dictionary) -> bool: return x["kind"] == "queue").size()
@@ -299,6 +379,8 @@ func _run() -> void:
 	_ok(line.size() >= 8 and apart >= 0.7 and no_line == 0, "CD4 a dearth: %d stand in line before the baker's at a quarter to eight" % line.size(), "nearest two %.2f m apart; planted: %d" % [apart, no_line])
 	var has_guards := kinds.has("gatehouse") or kinds.has("barracks") or kinds.has("guard_tower")
 	_ok(not has_guards or manned.size() > 0, "CD4 a siege: %d of %d gates manned at three in the afternoon" % [manned.size(), CityDay.gates_of(tw.rec).size()], "%d out in the whole town, garrison houses: %s" % [idle_out, has_guards])
+	# (the watch gives whoever says he is on his way home an hour: RealmLaws grace_min)
+	_ok(by_law * 8 < free_night and in_law >= 1 and in_law <= (tw.ctx["regulars"] as Dictionary).size(), "CD4 a curfew by the realm's law, from ten: hardly anybody but the watch is abroad at eleven, and the inns keep their regulars till morning", "%d abroad, %d in the inns" % [by_law, in_law])
 	_ok(late_ones * 4 < free_night and curfew <= 2 and doubled == want * 2, "CD4 a curfew: the last who had far to go are home by eleven, the watch alone is about, and that twice as strong", "%d others at ten, %d at eleven, %d of the watch; without one %d are out at half past nine" % [late_ones, curfew, doubled, free_night])
 
 	var burns := CityFire.house_of(tw.rec, 77)
@@ -333,6 +415,28 @@ func _run() -> void:
 	var wet_line := at(7.75 * 60.0).filter(func(x: Dictionary) -> bool: return x["kind"] == "queue" and x["phase"] == "at").size()
 	sc.sky(&"", 600.0, true)
 	_ok(trades > 20 and kept_in == trades and wet == 0 and wet_line >= 8, "CD4 a cloudburst: nobody without a duty stands in it, and each of the %d at work goes into his own shop, not home" % trades, "%d there, %d stand in the street; the hungry stay in their line: %d" % [kept_in, wet, wet_line])
+
+	# ---- CD9
+	give(st_on(pd))
+	var rows0 := _days()
+	var marks := SettlementPlanner.ruin_marks(tw.rec, 0.12, seed_v)
+	SettlementPlanner.apply_marks(dz, tw.rec, func(_s: int, house: String) -> String: return String(marks.get(house, "")))
+	var burnt := _moved(rows0, marks)
+	SettlementPeople.planted = "by_role"
+	var old_way := _moved(rows0, marks)
+	SettlementPeople.planted = ""
+	var in_ruins := PackedStringArray()                # and nobody lives, works or minds a shop in one, however much has burnt
+	for share: float in [0.12, 0.3, 0.5, 0.7]:
+		var more := SettlementPlanner.ruin_marks(tw.rec, share, seed_v)
+		SettlementPlanner.apply_marks(dz, tw.rec, func(_s: int, house: String) -> String: return String(more.get(house, "")))
+		for row: Array in _days().values():
+			for m: String in more:
+				if str(row[2]).contains("\"%s\"" % m):
+					in_ruins.append("%s in %s" % [row[0], m])
+	SettlementPlanner.apply_marks(dz, tw.rec, func(_s: int, _h: String) -> String: return "")
+	_ok(in_ruins.is_empty(), "CD9 nobody is sent into a ruin", "%d: %s" % [in_ruins.size(), ", ".join(in_ruins.slice(0, 4))])
+	_ok(marks.size() >= 6 and burnt[0] > 20 and burnt[1].is_empty() and old_way[1].size() > 50, "CD9 %d homes in ruins: %d people live next door, and nobody else has another house, name or day" % [marks.size(), burnt[0]],
+		"%d others: %s; planted: %d others" % [burnt[1].size(), ", ".join(PackedStringArray(burnt[1].slice(0, 4))), old_way[1].size()])
 
 	# ---- whoever knocks finds them at home by today's hours: TownCity.household_today over the crowd (a host with it alone)
 	give(st_on(md))
