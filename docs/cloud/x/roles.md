@@ -1,36 +1,31 @@
 # The law, a house and the realm's hall in any town (cloud X, branch `claude/cloud-x-roles`)
 
-## State (handoff, 2026-12-23 evening)
+## State (2026-12-25, `claude/cloud-x-roles7` on Z's batch 7)
 
-The branch holds `claude/cloud-x-join` 6932c0b3b (all of X, `claude/one` 5db69a54), `claude/cloud-w-duties` and `claude/prod-worldgen-duty` 3a37f1082.
-`game/shipped_cache` is the trunk's as it was: the lead bakes, this branch does not.
+**The gate: 20 of its 40 places whole, every service used.** The first ten (one of each people: seeds 5, 6, 7 and seed 8's first) before the join; the second
+ten on batch 5 and batch 7: Gwyniford (hearthfolk, town) and Yrumund (fjordfolk, village) of seed 9, and:
 
-**Proved**
-- After the join, on 14bca0919 or later: `test_every_script_loads`, `test_life_wanted` 9/9, `test_valley_mounts` 112/112.
-- `test_life_law_country` 14/14 on 6d6aedb99, LC4b (the keepers and a wanted man, with its planted fault) among them.
-- The gate's second ten, on 6d6aedb99: Gwyniford (hearthfolk, town, seed 9) whole; Yrumund (fjordfolk, village, seed 9) all but the lock-up, where no theft was charged
-  (few people about). The test now waits the hour in which a robbed keeper counts the till; to be run again.
-- Before the join, about 6b2c1a0cd: law_country 13/13, home_country 11/11, and the gate's first ten places, one of each people, every service used
-  (seeds 5, 6 and 7 whole, seed 8 `settlement_hamlet_1`); the planted fault is caught by name.
+| Seed | Place | People | Tier | healer | watch | gaol | court | stable | homes | river | witness |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 9 | Torunholt settlement_hamlet_3 | imperial | town | The Hospital of Torunholt, healed | The Crow's Perch | The Debtors' Hole, served | The Torunholt Assize, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 8 say so |
+| 9 | Torunholt settlement_hamlet_3 | imperial | town | The Hospital of Torunholt, healed | The Crow's Perch | The Debtors' Hole, served | The Torunholt Assize, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 8 say so |
+| 10 | Selomar settlement_hamlet_1 | clanfolk | village | Edda's Physic, healed | The Selomar Lookout | The Debtors' Hole, served | The Selomar Lookout, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 8 say so |
+| 10 | Selomar settlement_hamlet_1 | clanfolk | village | Edda's Physic, healed | The Selomar Lookout | The Debtors' Hole, served | The Selomar Lookout, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 8 say so |
+| 10 | Belilric settlement_hamlet_2 | fenfolk | town | The Hospital of Belilric, healed | The Brazier Tower | The Keys of Belilric, served | Fema's Bench, plea heard | The Hay and Halter, in and out | bought, slept in | - | 2 of 9 say so |
+| 10 | Belilric settlement_hamlet_2 | fenfolk | town | The Hospital of Belilric, healed | The Brazier Tower | The Keys of Belilric, served | Fema's Bench, plea heard | The Hay and Halter, in and out | bought, slept in | - | 2 of 9 say so |
+| 10 | Drailwick settlement_hamlet_3 | wellfolk | village | The Green Jar, healed | The Long Watch | The Debtors' Hole, served | The Long Watch, plea heard | The Painted Mare, in and out | bought, slept in | - | 2 of 6 say so |
+| 10 | Drailwick settlement_hamlet_3 | wellfolk | village | The Green Jar, healed | The Long Watch | The Debtors' Hole, served | The Long Watch, plea heard | The Painted Mare, in and out | bought, slept in | - | 2 of 6 say so |
+| 11 | Belunford settlement_hamlet_2 | canopy_kin | village | The Willow Leaf, healed | The Brazier Tower | The Stone Jug, served | The Brazier Tower, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 6 say so |
+| 11 | Belunford settlement_hamlet_2 | canopy_kin | village | The Willow Leaf, healed | The Brazier Tower | The Stone Jug, served | The Brazier Tower, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 6 say so |
+| 11 | Beliawyn settlement_hamlet_3 | hedgefolk | town | The Hospice of the Open Hand, healed | The Crow's Perch | The Debtors' Hole, served | Bramble's Bench, plea heard | The Hay and Halter, in and out | bought, slept in | - | 2 of 6 say so |
+| 11 | Beliawyn settlement_hamlet_3 | hedgefolk | town | The Hospice of the Open Hand, healed | The Crow's Perch | The Debtors' Hole, served | Bramble's Bench, plea heard | The Hay and Halter, in and out | bought, slept in | - | 2 of 6 say so |
+| 12 | Yraholt settlement_hamlet_1 | forgefolk | village | The Green Jar, healed | Wynn's Tower | Korrim's Lockhouse, served | Wynn's Tower, plea heard | The Horseshoe Yard, in and out | bought, slept in | - | 2 of 8 say so |
+| 12 | Yraholt settlement_hamlet_1 | forgefolk | village | The Green Jar, healed | Wynn's Tower | Korrim's Lockhouse, served | Wynn's Tower, plea heard | The Horseshoe Yard, in and out | bought, slept in | - | 2 of 8 say so |
 
-**Mounts, settled.** 106/112 was seen once, on this branch with `prod-worldgen-duty` and without the trunk. `prod-worldgen-duty` alone: 111/112, red in STABLE
-(48.7 m out, the road 9.3 m off, at most 8), so that one is not X's. X's join without it: 111/112, a turn of the camera (SWING). With both: 112/112. The four RIDE
-reds of the first run did not come back in any of the three; their cause was not found.
+Parts 3 and 4 of `GATE_PART` (the last twenty) have not been run.
 
-**Red, not from here**
-- `test_settlement_actors` 36/39: hamlets have no workplaces, so nobody walks at seven; the same with no house left empty.
-- `test_life_silence` 6/8 on this branch before the join; the same two reds in a run of the base.
-- `theme_lint`: files of the worldgen lane.
-
-**Not run since the join:** `test_life_home_country`, `test_life_law`, `test_life_property`, the settlement tests, `data_tools_ci`; anything in a window. The merge of
-`region_look.gdshaderinc` and `voxel_terrain.gdshader` was done by hand (snow on the ground with the trunk's saving of work) and has never been drawn: the
-PC should look at snow at a biome's border and at far ground. `test_town_every_house` was killed for memory twice.
-
-**Next three steps**
-1. Seed 9 `settlement_hamlet_2` again, then
-2. the rest of the gate's second ten: `GATE_BOOTS` of part 2 in `test_town_services_gate.gd`, one place a run with `GATE_ONLY=settlement_hamlet_1` (then `_2`, `_3`; of seed 12 only
-   `_1`). Print the table. Parts 3 and 4 are the last twenty.
-3. `test_life_home_country`, `test_life_law` and the settlement tests on the joined tree.
+**What the second ten found:** a watchman who sat indoors and had never been drawn had their body at the map's middle, so the pursuit gave up at once and nobody
+came for the thief (Selomar). In Corathas 124 of 140 people out of sight stood somewhere else than their day has them. `SettlementCrowd.stand` sets them; `LC1b` holds it.
 
 **Traps**
 - One place a run: three places with their F5/F9 grow to 4.8 GB and are killed (RC=137). Each row is printed as its place is done.
