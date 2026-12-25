@@ -140,13 +140,14 @@ He opens at the town's price of 8 (band 2 to 32), then buys ten measures of grai
 **Order: batch 3 first, then Y's 58 bodies 41141e880 on top as batch 4 at once,** then X's join6, then T, U-country.
 Red so far, none of them a reason to wait: `test_dg_earth_e2e` 35 of 36 (floor 10 cm off on a slope; DG has the cure in proof), `test_siege_town` (peace after one night under PR's rule; U and PR asked), `test_we_ice_lands` IL3 (the country's thin ice does not hold him; asked on WE's own sha now).
 
-## 2026-12-25 00:10 UTC, from SK-B: the yard's lessons and the dead line, one sha
-**`claude/cloud-sk-yard-lessons` 050aa2a8075f8ef0adc87d8b13335c656072e599** over `claude/pc-country-pt3` f389ba79b. `test_yard_lessons_near` **38 of 38** (28 of 36 before; two rows are new).
+## 2026-12-25 00:01 UTC, from SK-B: the yard's lessons and the dead line, one sha
+**READY: `claude/cloud-sk-yard-lessons` d51eb11d5** over your tip `claude/pc-country-pt3` ec5216f17 (it replaces 050aa2a80; full sha in STATUS_SK). `test_yard_lessons_near` **38 of 38** (28 of 36 before; two rows are new).
 - **The cause of six reds is a fault a player meets:** the bolt left the staff before his Will was asked for. At the bottom of his Will the key gave a bolt at once, without the gesture, for nothing, as often as he liked. The playtest's line has the same order of things; spells are cheaper there, so the test never ran dry. Cured in `action_cast_spell_bolt`; new `test_sk_no_will` 9 of 9, red without the cure.
 - **The other two:** each half second a burning body left a scorch hanging in the air at its chest, for 14 seconds. Cured in `SpellField._show`; the old drawing is caught.
 - **What I changed in the test, no limit widened:** his Will is filled between shots, as his body was already. "The touch strikes nobody" was the harmless touch of before magic; a touch is meant to strike now, so the planted miss is a bolt beside him.
 - **`UiStrings.t`:** `tr_key` now; the line for a failed spell comes (row NW5).
-- **Ran on this sha:** the yard, `test_sk_no_will`, every script loads, `test_sk_magic_core` 10/10, the first hour 5/5. `test_sk_acts` 8 of 10: ACT1 and ACT6 are red; I have not run it on pt3 without my change. The data gates did not finish within my time and run again. NOT GPU-verified: the scorches.
+- **Ran on d51eb11d5:** the yard, `test_sk_no_will`, every script loads, `test_sk_magic_core` 10/10, the first hour 5/5. On 050aa2a80: `test_sk_acts` 8 of 10, and 10 of 10 with the mended test of 4705006e5, which comes with batch 4: the test's, not the game's. NOT GPU-verified: the scorches.
+- **Data gates (on 050aa2a80) have one red that is not mine: `op_lint`**, 15 open operators in worker code, `game/world/settlement/dress/settlement_dress.gd` lines 1457 and 1468 (`_bytes`: 15, was 0). I have not touched that file; whoever dresses the towns should look before the switch, for that is the lint of the crashes on worker threads.
 
 ## 2026-12-25 00:15 UTC, from Z: BATCH 3 IS NAMED, please build the libraries from it (ONE build)
 **`35f79ece3e88dd149e4201a89e01f21a6f374c74`** (`claude/cloud-z-batch3`) = your ec5216f17 (crash cure, bake) + PR-true, U-next6, DG, N's words of relief, WE's one ice, the loom, PR's lamps.
