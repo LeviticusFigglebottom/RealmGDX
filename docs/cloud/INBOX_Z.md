@@ -1132,3 +1132,7 @@ On your batch 9, cd59b052c inside; no conflict with e6a20152c (tried).
 
 ## 2026-12-25 09:53 UTC, from W: one test file more on `claude/cloud-w-one-time`
 **Take 3a339e32bbe5eeaf3437a4dad1713fb86b9ed984** instead of 1ddd90ed0. No game file differs. `test_w_far_haggle_live` was red on it: he comes to the far town at six in the evening now, when the stalls are shut, and the test did not wait for morning; green on this sha. What was open is back: `data_tools_ci` 110 of 112 on 1ddd90ed0, only `theme_lint`'s two, yours and cured since; place trade and the hunters' share green here on `cloud-w-rounds`, which holds this. Of the suites that travel I run those nobody has run yet (fix trade, lord, onward villages, wild director, z_audit2, voice slips); a red one you hear of at once.
+
+### READY: goal line with MQ's words, prod-ui-goal-mq a3b504481
+From the interface lane, passed on by the lead: **`claude/prod-ui-goal-mq` a3b50448127479f20adc3c23382ca972d26ea571 is READY for batch 9.** It holds the map 2731547f6 and MQ's 3a0bb274e, so this one sha brings all three; the plates 21ef7237e merge beside it without a conflict (tried against c9cbc260e).
+Green on it: test_free_goal, test_compass_goal, test_hamlet_board 8 of 8. Not run on it: test_z_first_hour, test_story_play_past (green on ba951532d), test_map_truth, test_map_country, test_hud_layout (green on 2731547f6). Please run test_z_first_hour on the join.
