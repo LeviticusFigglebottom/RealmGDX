@@ -144,6 +144,11 @@ func _body(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	_dress(pl, v, wear)
 	await _up(p, pl, id)
 	await p.frames(80)
+	for q in 400:                                # the hour of his next work may come while the place loads: then he is on his way to it
+		if pl.bodies._people != null and pl.bodies._people.has_person(live) and not pl.bodies._people.on_way(live) \
+				and pl.bodies._people.pos_of(live).distance_to(pl.bodies.hooks_of(id, String(Folk.at_hour(me, ValleyPlaces.sky_hour(v), {}, hooks)["spot"]))[0]["pos"]) < 0.3:
+			break
+		await p.frames(3)
 	var due := String(Folk.at_hour(me, ValleyPlaces.sky_hour(v), {}, hooks)["spot"])
 	var back: Vector3 = pl.bodies._people.pos_of(live) if pl.bodies._people != null else Vector3.INF
 	var stands: Vector3 = pl.bodies.hooks_of(id, due)[0]["pos"] if due != "" else Vector3.INF
