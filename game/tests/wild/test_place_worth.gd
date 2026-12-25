@@ -13,10 +13,11 @@ extends "res://tests/wild/test_place_bodies_stand.gd"
 ##   WO8  in another town the valley's town and its places stay where they are (the session's active town is by then another: the fault of
 ##        25 December, when the town he visited was taken for the one at the middle of the land)
 ## Each kind ends in a line "ROW|kind|draws|hands|carries|week|heard": the table is made of these.
-## Env: Y_DENS=1 asks the dens instead (wolf_den, monster_lair, bone_pit, termite_cathedral): the watching from cover, the driving off by its
+## Env: Y_DENS=<kind,kind> asks the dens instead (wolf_den, monster_lair, bone_pit, termite_cathedral): the watching from cover, the driving off by its
 ## card; the town and the week after. That a den is cleared by the sword is test_wild_country_nests' and the living den's.
 ## Env: Y_MOUTHS=1 goes down the first dungeon of this country and comes up again: the town the day after, the words at the mouth a week
 ## later, before and after a load (what the fifteen mouths give is lane DB's table, docs/cloud/db/WORTH_MOUTHS.md). In by E, out by code.
+## Env: Y_LANDS=<land,land> picks these lands in the wizard, for a den that lives in few.
 ## Env: Y_COUNTRY_SEED (5), Y_BODIES=<kind,kind> (default: the hermit; the table was made with all of them, five at a time)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_worth.gd   (some minutes)
 
@@ -31,7 +32,11 @@ func _run() -> void:
 	var p := QP.new(self, "y_worth")
 	var wall := Time.get_ticks_msec()
 	var seed_s := OS.get_environment("Y_COUNTRY_SEED")
-	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else 5, {"monsters.pressure": "none"})
+	var lands := OS.get_environment("Y_LANDS").split(",", false)
+	var more := {} if OS.get_environment("Y_DENS") != "" else {"monsters.pressure": "none"}
+	if not lands.is_empty():
+		more.merge({"biomes.enabled": Array(lands) + ["temperate_meadow", "mixed_forest"], "biomes.target_count": lands.size() + 2, "biomes.overlay_rate": 4.0})
+	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else 5, more)
 	var v: LivingValley = p.v if booted else null
 	if v == null or v.world == null or v.world.region == null:
 		_gate("WO0", false, "New Journey boots with the country on")
@@ -269,8 +274,17 @@ func _dens(p: Variant) -> void:
 	for r: Dictionary in pl.told_rows():
 		if (pl.wp.places.get(String(r["poi"]), {}) as Dictionary).get("template", "") == "nest" and not seen.has(String(r["poi"])):
 			seen[String(r["poi"])] = r
+	for k: String in OS.get_environment("Y_DENS").split(","):
+		if not seen.has(k) and _den_lent(pl, v, k):
+			print("  %s: none in this country; one of its hunting grounds is it for this run" % k)
+			for r: Dictionary in pl.told_rows():
+				if String(r["poi"]) == k:
+					seen[k] = r
 	_gate("WO0 dens", not seen.is_empty(), "this world has dens", str(seen.keys()))
+	var want := OS.get_environment("Y_DENS")
 	for kind: String in seen:
+		if not kind in want.split(","):
+			continue
 		var id := String(seen[kind]["id"])
 		var at: Vector3 = seen[kind]["pos"]
 		if ValleyPlaces.hour(v) < 8.0 or ValleyPlaces.hour(v) > 14.0:
@@ -292,7 +306,7 @@ func _dens(p: Variant) -> void:
 			await p.frames(8)
 			words = String(pl.last_outcome.get("text", ""))
 			print("    %s: %s" % [act, words.left(200).replace("\n", " ")])
-			if bool(pl.last_outcome.get("ok", false)):
+			if act == "scout" or used.has("did|%s|%s" % [id, act]):
 				hands.append(act)
 			await p.close_all()
 		carries = _gained(s0, _has(p, pl))
@@ -393,23 +407,55 @@ func _go_down(p: Variant, e: Dictionary) -> bool:
 	return false
 
 
+## A den that lives in lands this country has not got takes the place of one of the country's own grounds.
+func _den_lent(pl: ValleyPlaces, v: LivingValley, kind: String) -> bool:
+	for k: Dictionary in pl.wcn.kinds:
+		if String((k["rec"] as Dictionary).get("poi", "")) != kind:
+			continue
+		for i in pl.country_nests.size():
+			var r: Dictionary = pl.country_nests[i]
+			if String((r["rec"] as Dictionary).get("poi", "")) == "" and String(r["id"]) != "":
+				var rec: Dictionary = (k["rec"] as Dictionary).duplicate(true)
+				rec["id"] = "country_" + String(k["id"])
+				rec["source"] = "country"
+				rec["kind"] = "nest"
+				var row := r.duplicate(true)
+				row.merge({"id": rec["id"], "kind": "nest", "kind_id": k["id"], "rec": rec}, true)
+				row.erase("lay")
+				var rows: Array = pl.country_nests.duplicate()
+				rows[i] = row
+				pl.country_nests = rows
+				pl.wn.set_country(rows)
+				pl.nest_list = pl.nest_list.filter(func(n: Dictionary) -> bool: return String(n["id"]) != String(r["id"])) + [{"id": rec["id"], "kind": "nest", "pos": row["pos"]}]
+				pl._stand_bodies(v, v.world)
+				return true
+	return false
+
+
 func _den_card(p: Variant, id: String, at: Vector3) -> String:
 	var v: LivingValley = p.v
 	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
 	pl.ensure_plan(v)
+	for k: String in OS.get_environment("Y_DENS").split(","):
+		if pl.wn.rec(id).is_empty():
+			_den_lent(pl, v, k)                                            # a load has laid the country's own again
 	v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
 	var q := v.player_actor.global_position
 	if Vector2(q.x - at.x, q.z - at.z).length() > 45.0:
 		for more in 6:
 			if await _stand_near(p, at, 0.0, 24.0):
 				break
-	for _i in 3:
+	for _i in 6:
 		await _come(p, at)
 		await p.key("E")
 		await p.frames(6)
 		if "scout" in p.card_ids():
 			return _card_words(v)
+		print("    try %d: '%s', %.1f m off, a fight %s, health %.0f, card '%s'" % [_i, p.hud_prompt(), Vector2(v.player_actor.global_position.x - at.x, v.player_actor.global_position.z - at.z).length(), ValleyKeyGate.fight_on(v), v.player_actor.vitals.hp, _card_words(v).left(60)])
 		await p.close_all()
+		await _stand_near(p, at, _i * 1.1, 45.0)                      # its beasts are at him, and nobody creeps up in a fight: off again, till they have done
+		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+		await p.idle(8.0)
 	print("    no card at %s: '%s', %.1f m off" % [id, p.hud_prompt(), v.player_actor.global_position.distance_to(at)])
 	return ""
 
