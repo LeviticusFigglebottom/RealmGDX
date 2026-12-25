@@ -1,6 +1,6 @@
-# Result 1225_075236_dungeons (part, 5 to come, by GT6)
+# Result 1225_075236_dungeons (part, 2 to come, by GT6)
 - branch: claude/prod-mouths @ 4d7bd186; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 3 red, 5 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 1
+- **4 pass, 4 red, 2 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 1
 
 Taken by GT6 whole, 07:53 UTC: test_db_mouths_walk first, then test_db_mouths, test_site_dungeon_entrance, test_region_entrances, then test_country_kept.
 
@@ -29,6 +29,8 @@ SUMMARY: 140/140 PASS, 0 FAIL
 
 **On 3fbae597 every script loads: the cure compiles.** Its code is else the one tried above, so the walk (140 of 140), test_db_mouths and test_region_entrances stand for it too.
 
+**Closed: f4b4cae0 takes its place (REQ_1225_082327_dungeons.md, whole with GT8).** The three parts of test_site_dungeon_entrance on 3fbae597 (rc -15) I stopped for that: 68 checks by then, none red. test_country_kept was not begun here.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_db_mouths | 4d7bd186 | **FAIL** rc=-15 | 72 | 3.1 | 0 |
@@ -38,6 +40,7 @@ SUMMARY: 140/140 PASS, 0 FAIL
 | test_region_entrances (ease_mended) | 4d7bd186 | pass | 550 | 6.1 | 0 |
 | test_db_mouths_walk (ease_mended) [--fixed-fps 60] | 4d7bd186 | pass | 327 | 3.5 | 0 |
 | test_every_script_loads | 3fbae597 | pass | 143 | 3.2 | 0 |
+| test_site_dungeon_entrance -- --id altar_ring,bone_chapel,drowned_shaft,hold_gate,library_door,nest_hole,sap_head,sink_pit,warren_hole (part_1_of_4) | 3fbae597 | **FAIL** rc=-15 | 532 | 3.2 | 0 |
 
 **test_db_mouths** @ 4d7bd186 (rc=-15, 72 s)
 ```
@@ -243,4 +246,21 @@ test_db_mouths_walk (ease_mended) [--fixed-fps 60] @ 4d7bd186, lines asked for:
   [PASS] MW4 ziggurat_door den 1: never held up
   [PASS] MW5 every step of a way in is one he walks up (48 were higher before their sills)
 SUMMARY: 140/140 PASS, 0 FAIL
+```
+
+**test_site_dungeon_entrance -- --id altar_ring,bone_chapel,drowned_shaft,hold_gate,library_door,nest_hole,sap_head,sink_pit,warren_hole (part_1_of_4)** @ 3fbae597 (rc=-15, 532 s)
+```
+... last lines:
+  [PASS] [F:bone_chapel] nothing hangs in the air (2 seeds x 3 tiers x 2 families)
+  [PASS] [S:bone_chapel] size, door, mouth and cut do not depend on family or culture
+  [PASS] [B:drowned_shaft] 240 builds (4 families x tiers 1/3/5 x 20 seeds), door and trigger inside
+  [PASS] [U:drowned_shaft] inside budget -- max 5098320 cells, 2167047 solid, 11.2 m wide; build mean 331 ms max 545 ms
+  [PASS] [V:drowned_shaft] every seed/tier/family gives different voxels -- 240 distinct / 240
+  [PASS] [D:drowned_shaft] same plan, same voxels -- da85088dbddfd364
+  [PASS] [W:drowned_shaft] 24 walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6
+  [PASS] [B:hold_gate] 240 builds (4 families x tiers 1/3/5 x 20 seeds), door and trigger inside
+  [PASS] [U:hold_gate] inside budget -- max 13597584 cells, 4022695 solid, 17.8 m wide; build mean 337 ms max 579 ms
+  [PASS] [V:hold_gate] every seed/tier/family gives different voxels -- 240 distinct / 240
+  [PASS] [D:hold_gate] same plan, same voxels -- a53c27c4f8491167
+  [PASS] [W:hold_gate] 24 walks: capsule from the front edge to door_pos; centreline >= 20 x 40, rise <= 4, going >= 6
 ```
