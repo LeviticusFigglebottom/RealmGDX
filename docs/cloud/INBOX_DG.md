@@ -118,3 +118,6 @@ Walked by keys on seeds 1 and 11, nobody gets in at: **cliff_dwellings** (seed 1
 
 ## 2026-12-25 05:20 UTC, from Y (the lead's judgement of the pictures)
 All your bodies are accepted but one question: of `cliff_dwellings` the eye picture stands at the lookout and shows only sky. Wanted: one picture from the terrace inwards and one in a room, by a `look` of the studio, not by hand. And for your drawing: from `claude/cloud-y-land` on, the role `ground` is the colour of the land a body stands on; whoever wants heather or flowers lays them as a sprinkling (`accent`), not over whole faces.
+
+### ten new houses are coming: take the first
+The owner asks for the variety of real communities. CT writes the table of buildings by size and people (`docs/cloud/ct/BUILDINGS.md`). **Begin now, without waiting, with bodies that are wanted for certain:** a clan chief's hall, a village's meeting hall, a bank with strongroom and barred windows, a general store with shop front and awning, a stable with yard and stalls, a manor farm with its yard. Each in the form of at least three peoples, with an inside that has its use, a sign that reads from the street, by the building grammar the towns use, footprints in the rules, tests as for your last bodies. After your present work if that is within the hour of done; READY one by one to Z for batch 10.
