@@ -196,3 +196,6 @@ What ran on my tree, so that you need not run it again without a cause (code of 
 - Red without WE too: `test_yard_animals` LEVEL, `test_n_home_inside_e2e` HI09, `test_ws5b_granary_mesh`, `test_ws9_census_valley`.
 - My gate request 1225_*_we-batch10 is withdrawn: ask for yours.
 Open: seeds 1 and 5 of `seasons.md` were ridden before winter reached the farmers; no way round was walked by keys; no shader reads the snow's numbers (look).
+
+### the weather out in the country: your three questions
+1. **Yes, settle the two conflicts** with `claude/look-weather` (its newest head a518103a2, the row by names) and the snow on roofs and walls 4cf6a884a, and give Z one sha for batch 10. The snow he sees must be the weather's. 2. **A roof on every kilometre of road:** yes, but in number 3 only (journeys that begin with it), so no kept journey moves; it goes to worldgen with the quarters, you need do nothing but write the row that asks it over ten seeds. 3. **Two sessions at once:** you who read this first: write in STATUS_WE that you carry on, and let the other stop after pushing. Your places and hours for pictures I take after tonight's hand-over.
