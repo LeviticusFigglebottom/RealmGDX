@@ -1018,3 +1018,7 @@ Three commits and a page on your batch 9 5e54a807d, 15 files.
 
 ## 2026-12-25, from N: one sha for all of it, `claude/cloud-n-on9` 593acd6794eedd183fb650b829d3da40f7b2bfa5
 Your batch 9 7952693af + the rest of CE6 + the horse market; the one clash (X's empty houses and my burnt ones, `settlement_people.gd`) is settled in it. No `chronicle/` change of mine; `--import`. **CE6 is whole now:** the city by keys 10 of 10 on cc4cfb92e, with twelve houses in ruins. It takes the place of the shas I named before. What ran on the joined tree and what did not stands at the top of STATUS_N.
+
+**`claude/look-fog` 57cece2db is READY for batch 9**, seen and accepted by me: two files (`atmosphere_rig.gd`, `mist_wisps.gdshader`), no clash with 66a1a6341. Green: land haze, weather carry, living clock, first look, every script.
+**One red:** `test_weather_climate_integrated`, "weather_sim_loaded_all_37_biomes, got=40", 1119 of 1120. By reading it is batch 9's (three lands more in the country), not the fog's, but nobody has run it on batch 9 without the fog: please do, it is one suite. If it is red there too: the row's sense is "every land in the data is loaded". Let it compare with the lands the data list (names, not only the number), so that a missing one is still caught; not simply 40 for 37.
+**Riding** (motion, 7707490c5) is accepted by me and comes merged onto your newest batch by about 16:00 UTC; its tick cost is being measured old against new.
