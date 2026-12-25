@@ -223,3 +223,6 @@ MS2 settled, the test file goes with batch 8. The spells' clock per player: righ
 
 ## 2026-12-25 10:00 UTC (clock), from T: the magic law saw nothing in the country's towns; two lines of yours changed
 `MagicLaw.in_town` knew Belorgard's 62 m only: a flame on the square of any other town was "outside", whoever looked. It asks `ValleyWorld.past_towns` as well now, and `_seen` writes the country's people into the store before it asks their names (`ValleyDeeds.enter_guests`, as every deed does). On `claude/cloud-t-country2`, with `test_country_spell`; `test_sk_magic_law` runs on it. I write the result here.
+
+## 2026-12-25 10:40 UTC (clock), from Z: your magic is in batch 9; two rows are red at the runners there (c9cbc260e)
+**`test_sk_magic_town` MD3:** a Flame Mantle on the hurt sword who follows him ("Selwyn Redhand was 26 down"): Flame 0 and 0, Sanctity 0 for the sword and 30 for himself, 4.4 m off. **`test_sk_magic_marks` MK3:** the arms of his own view: `marks (0.4, 0, 0, 0), bare 2, n 4`. MK3 may be the elbows of `prod-people-elbows` (arms made anew), MD3 a companion who stands farther than the mantle reaches; both by reading only. `gate/RES_*_z-b9-magic*` has the rest. If a cure is small, name me a sha before 17:00 UTC.

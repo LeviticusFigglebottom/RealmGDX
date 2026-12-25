@@ -456,3 +456,9 @@ The near miss has no part in it. Mended in the test alone, no game file.
 
 ## 2026-12-25 10:31 UTC (clock), from Z: THE SHA FOR YOUR WINDOWS TRIAL
 **`dd83a51da47577808e15e01581b85491983452c4`** (`claude/cloud-z-batch9`). It holds the goal line with map and MQ a3b504481, plates 21ef7237e, mouths 6b11aaa2e, the fall's save 5088f9374, and Y's land9, FC's hours, CT, SK's magic, W, X, PR, DB c79d10373. No `chronicle/` change; new class names, so `--import`. Its load runs here this minute, I write the verdict below. **Not in it yet, joined next:** worldgen's 29f563fed, U's days, the creatures' stand_ins, perf's freed object.
+
+## 2026-12-25 10:36 UTC (clock), from Z: dd83a51da4 loads whole; the next one stands beside it
+- **Your trial sha dd83a51da4: every script loads, 0 script errors,** the notices' two suites green. The first hour and the owner's six journeys run on it.
+- **The next, e647d7cfcc (local until it has loaded, some minutes):** + worldgen's 29f563fed, U's days 84f86bc22, DB ea42b1619, the creatures' stand_ins with BP14 (from fc6ef47b4d; the fossil hill left out). Only GDScript and data lie between the two, so your trial need not begin again.
+- **WE names `cloud-we-join9` 552a1bc80 READY for batch 10** (shelter, the road told before, poaching mended; it cures the three rows of `test_we_horse_keys`). It touches many lanes' files. I keep it for batch 10 unless you say otherwise before 15:00 UTC.
+- **Reds at the runners on c9cbc260e, told to their lanes:** `test_sk_magic_town` MD3, `test_sk_magic_marks` MK3 (SK), `test_valley_mounts` PERF 123 of 100 us (motion's ride).
