@@ -27,6 +27,7 @@ const SALT := 0x4E495445        # "NITE"
 const BURNS_ON := 0x7fffffff         # a lantern: until he puts it out
 const LIGHT_ID := "hungry_night:light"
 const VISITOR := "hungry_night_%d"
+const PACK_R := 2.2                  # how far round their middle they are set down
 
 static var _doc: Dictionary = {}
 
@@ -232,6 +233,8 @@ func _place(lv: Node, pos: Vector3) -> Vector3:
 		var d := q.distance_to(Vector2(pos.x, pos.z))
 		if d < 34.0 or in_the_lamps(lv, p) or not w.is_walkable(p) or absf(p.y - pos.y) > 14.0:
 			continue
+		if range(8).any(func(i: int) -> bool: return in_the_lamps(lv, p + Vector3(cos(TAU * i / 8.0), 0.0, sin(TAU * i / 8.0)) * (PACK_R + 2.0))):
+			continue                                     # they stand round this spot: none of them in the light at a town's edge
 		if d < pacing("sight_m", 54.0) and ahead.dot((q - Vector2(pos.x, pos.z)).normalized()) > 0.2:
 			continue
 		return p
@@ -257,7 +260,7 @@ func _bring(lv: Node, slot: int, n: Dictionary, kinds: Array[String], pos: Vecto
 	var bodies: Array = []
 	for i in c:
 		var a := TAU * float(i) / float(c) + float(key)
-		bodies.append({"at": _mm(_foot(lv, at + Vector3(cos(a), 0.0, sin(a)) * 2.2))})
+		bodies.append({"at": _mm(_foot(lv, at + Vector3(cos(a), 0.0, sin(a)) * PACK_R))})
 	n["live"] = {"kind": kind, "id": id, "seed": absi(seed * 31 + key * 7 + slot) & 0x7fffffff, "centre": _mm((at + pos) * 0.5), "born": now, "held": 0, "near": false, "rows": bodies,
 		"road": String((ValleyLife.of(lv).provider("wild") as WildEncounters).place_info(lv, pos).get("road", ""))}
 	n["n"] = int(n["n"]) + 1

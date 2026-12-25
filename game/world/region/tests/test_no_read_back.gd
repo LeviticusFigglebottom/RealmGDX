@@ -95,10 +95,16 @@ func _run() -> void:
 	var rg: RegionPager = vw.region
 	var towns: Array = rg.design.sites.filter(func(s: Dictionary) -> bool: return s.has("dress"))
 	towns.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["parts"] as Array).size() > (b["parts"] as Array).size())      # a town lies in several blocks: its fullest
+	# The other is the block with the most furniture of the towns' own kinds (DressProps): the two fullest may have none of it.
+	var own := func(s: Dictionary) -> int: return (s["dress"]["props"] as Array).filter(func(p: Dictionary) -> bool: return SettlementDress.DressProps.has(String(p["type"]))).size()
+	var with_own: Array = towns.slice(1)
+	with_own.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return own.call(a) > own.call(b))
+	towns = [towns[0], with_own[0]]
 	var pois: Array = rg.design.sites.filter(func(s: Dictionary) -> bool: return s.has("poi"))
 	var todo: Array = towns.slice(0, 2) + pois.slice(0, 3)
 	for t: Dictionary in towns.slice(0, 2):
-		print("     %s: %d parts, %d pieces of furniture" % [t["id"], (t["parts"] as Array).size(), (t["dress"]["props"] as Array).size()])
+		print("     %s: %d parts, %d pieces of furniture, %d of them the towns' own kinds" % [t["id"], (t["parts"] as Array).size(), (t["dress"]["props"] as Array).size(), own.call(t)])
+	_ok(own.call(towns[1]) > 0, "NR1 the country has a town with furniture of its own kinds")
 	var ids := _keep_free(2)
 	SettlementDress._prefabs.clear()
 	var kit := RegionSites.new()
