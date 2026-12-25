@@ -102,7 +102,7 @@ func _run() -> void:
 	var m0 := ValleyOrientation.visible_minute(v)
 	var meat0 := land._goods(sl, &"meat_fish")
 	var r := await _dress(id0)
-	_ok("HU02", "a grazing deer hit once falls, and E dresses it", did and fell and w.animals.size() == n0 - 1 and int(r.get("qty", 0)) in [2, 3] and land._goods(sl, &"meat_fish") - meat0 == int(r["qty"])
+	_ok("HU02", "a grazing deer hit once falls, and E dresses it", did and fell and not w.animals.has(deer) and int(r.get("qty", 0)) in [2, 3] and land._goods(sl, &"meat_fish") - meat0 == int(r["qty"])
 		and land.stock("hunt") == stock0 - 1 and ValleyOrientation.visible_minute(v) - m0 >= 40 and not land.places.has(ValleyHunt.PREFIX + str(id0)), "%d beasts; %s" % [n0, String(r.get("line", ""))])
 	_ok("HU06", "the rest of the herd is off; a songbird is no game", w.flee_events > fright0 and ValleyHunt.kind("birds").is_empty() and ValleyHunt.kind("fox").is_empty(), "%d frights" % (w.flee_events - fright0))
 
