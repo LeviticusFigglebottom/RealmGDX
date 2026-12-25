@@ -146,6 +146,13 @@ static var planted_idle_meal := false   # the planted fault of test_w_table_live
 
 
 static func of(p_host: Node) -> ValleyNeeds:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyNeeds = of_q49(p_host)
+	ValleyLife.QE("valley_needs.of", _qt)
+	return _qr
+
+
+static func of_q49(p_host: Node) -> ValleyNeeds:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is ValleyNeeds:
 		return n as ValleyNeeds
@@ -157,15 +164,36 @@ static func of(p_host: Node) -> ValleyNeeds:
 
 
 func _slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q49()
+	ValleyLife.QE("valley_needs._slot", _qt)
+	return _qr
+
+
+func _slot_q49() -> int:
 	return int(host.get("local_slot")) if host != null else 0
 
 
 func _session() -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q49()
+	ValleyLife.QE("valley_needs._session", _qt)
+	return _qr
+
+
+func _session_q49() -> ValleySession:
 	var s: Variant = host.get("session") if host != null else null
 	return s as ValleySession if s is ValleySession else null
 
 
 func _actor(slot: int) -> RigActor:
+	var _qt := ValleyLife.QB()
+	var _qr: RigActor = _actor_q49(slot)
+	ValleyLife.QE("valley_needs._actor", _qt)
+	return _qr
+
+
+func _actor_q49(slot: int) -> RigActor:
 	if host == null or slot != _slot():
 		return null
 	var a: Variant = host.get("player_actor")
@@ -173,6 +201,13 @@ func _actor(slot: int) -> RigActor:
 
 
 func _sim() -> FullNeedsDiseaseSim:
+	var _qt := ValleyLife.QB()
+	var _qr: FullNeedsDiseaseSim = _sim_q49()
+	ValleyLife.QE("valley_needs._sim", _qt)
+	return _qr
+
+
+func _sim_q49() -> FullNeedsDiseaseSim:
 	var s := _session()
 	return s.livelihoods.needs_disease if (s != null and s.livelihoods != null) else null
 
@@ -180,11 +215,25 @@ func _sim() -> FullNeedsDiseaseSim:
 ## Lane N (QA audit 2, PLAY_1 B8): Matron Edyth dresses wounds in every journey, whatever `player.needs` says (the
 ## fighter at hp 30 in a default journey met only her talk). Her remedies and everything else here wait on active().
 func healer_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = healer_open_q49()
+	ValleyLife.QE("valley_needs.healer_open", _qt)
+	return _qr
+
+
+func healer_open_q49() -> bool:
 	return _session() != null and host != null
 
 
 ## The healer and the town the home valley's words name: whoever stands in the people's store as its healer.
 func home_names() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = home_names_q49()
+	ValleyLife.QE("valley_needs.home_names", _qt)
+	return _qr
+
+
+func home_names_q49() -> Dictionary:
 	var s := _session()
 	var id := s.deeds.person_by_key(HEALER_KEY) if s != null and s.deeds != null else 0
 	var town := s.settlement_name(AwayTown.home_of(s)) if s != null else ""
@@ -195,6 +244,13 @@ func home_names() -> Dictionary:
 
 ## The word `key`, in the name of the healer and the town that stand behind the open card (`home`: always the home valley's).
 func say(key: String, home := false) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = say_q49(key, home)
+	ValleyLife.QE("valley_needs.say", _qt)
+	return _qr
+
+
+func say_q49(key: String, home := false) -> String:
 	if not _there.is_empty() and not home:
 		var w := ValleyTownHouse.word("healer", key, _there)
 		return w if w != "" else ValleyTownHouse.fill(String(L[key]), _there)
@@ -203,6 +259,13 @@ func say(key: String, home := false) -> String:
 
 ## True when `slot` has something for the healer: hurt (a dressing to pay for) or a fever they can feel.
 func wants_healer(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = wants_healer_q49(slot)
+	ValleyLife.QE("valley_needs.wants_healer", _qt)
+	return _qr
+
+
+func wants_healer_q49(slot: int) -> bool:
 	if not healer_open():
 		return false
 	if dressing_price(slot) > 0:
@@ -212,11 +275,25 @@ func wants_healer(slot: int) -> bool:
 
 ## True only for a `player.needs = full` journey with its livelihoods up: everything here waits on this.
 func active() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = active_q49()
+	ValleyLife.QE("valley_needs.active", _qt)
+	return _qr
+
+
+func active_q49() -> bool:
 	var s := _session()
 	return s != null and s.player_needs_mode == FullNeedsDiseaseSim.MODE_FULL and s.livelihoods != null and s.chronicle != null
 
 
 func _tick_now() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _tick_now_q49()
+	ValleyLife.QE("valley_needs._tick_now", _qt)
+	return _qr
+
+
+func _tick_now_q49() -> int:
 	var s := _session()
 	return int(s.chronicle.call(&"get_tick")) if (s != null and s.chronicle != null) else 0
 
@@ -226,6 +303,12 @@ func _tick_now() -> int:
 ## Finds the well, the cove, the Flagon's hatch and the healer's door on `p_world`, wires the save capture and puts
 ## back what the last load restored. Cheap and idempotent; nothing is drawn (the places are the world's own).
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
+	var _qt := ValleyLife.QB()
+	build_q49(p_world, p_visuals)
+	ValleyLife.QE("valley_needs.build", _qt)
+
+
+func build_q49(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
 	if p_world == null or p_world.landscape == null:
 		return
 	world = p_world
@@ -257,6 +340,12 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 
 
 func _place_points() -> void:
+	var _qt := ValleyLife.QB()
+	_place_points_q49()
+	ValleyLife.QE("valley_needs._place_points", _qt)
+
+
+func _place_points_q49() -> void:
 	_points.clear()
 	var lm: Variant = world.landscape.get(&"landmarks")
 	if lm is Dictionary and (lm as Dictionary).has("village_well"):
@@ -278,10 +367,23 @@ func _place_points() -> void:
 
 
 func point(id: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = point_q49(id)
+	ValleyLife.QE("valley_needs.point", _qt)
+	return _qr
+
+
+func point_q49(id: String) -> Vector3:
 	return (_points.get(id, {}) as Dictionary).get("pos", Vector3.INF)
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q49()
+	ValleyLife.QE("valley_needs._exit_tree", _qt)
+
+
+func _exit_tree_q49() -> void:
 	var sess := _session()
 	var ad := ValleyNeedsSave.adapter_of(sess) if sess != null else null
 	if ad != null:
@@ -297,6 +399,12 @@ func _exit_tree() -> void:
 # ------------------------------------------------------------------ the clock
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q49(dt)
+	ValleyLife.QE("valley_needs._process", _qt)
+
+
+func _process_q49(dt: float) -> void:
 	_meal_accum += dt
 	if _meal_accum >= SAMPLE_S:
 		_meal_accum = 0.0
@@ -333,6 +441,12 @@ var _meal_accum := 0.0
 ## Cloud W: the meals' own clock at every needs setting: with the needs full they run down with the drain, else by the
 ## game minutes gone since the last look. Then what they do is made felt, and the end of one is told.
 func _run_meals(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_run_meals_q49(slot)
+	ValleyLife.QE("valley_needs._run_meals", _qt)
+
+
+func _run_meals_q49(slot: int) -> void:
 	var sim := _sim()
 	if sim == null:
 		return
@@ -357,6 +471,12 @@ func _run_meals(slot: int) -> void:
 
 ## ValleyGear, when a dish has been eaten: it acts from this moment.
 func after_meal(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	after_meal_q49(slot)
+	ValleyLife.QE("valley_needs.after_meal", _qt)
+
+
+func after_meal_q49(slot: int) -> void:
 	var sim := _sim()
 	if sim == null:
 		return
@@ -369,6 +489,13 @@ func after_meal(slot: int) -> void:
 
 ## The meals' words for the HUD's condition line: "Well fed and warm (5 hours)".
 func _meal_parts(slot: int) -> PackedStringArray:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedStringArray = _meal_parts_q49(slot)
+	ValleyLife.QE("valley_needs._meal_parts", _qt)
+	return _qr
+
+
+func _meal_parts_q49(slot: int) -> PackedStringArray:
 	var out := PackedStringArray()
 	var sim := _sim()
 	if sim != null:
@@ -379,6 +506,13 @@ func _meal_parts(slot: int) -> PackedStringArray:
 
 ## How hard the player is working right now: 0.7 idle, 1 walking, 2 sprinting or fighting, 2.2 swimming.
 func exertion_now(slot: int, a: RigActor) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = exertion_now_q49(slot, a)
+	ValleyLife.QE("valley_needs.exertion_now", _qt)
+	return _qr
+
+
+func exertion_now_q49(slot: int, a: RigActor) -> float:
 	var s := _session()
 	var sst: Dictionary = s.swim.state_of(slot) if (s != null and s.swim != null) else {}
 	if bool(sst.get("swimming", false)):
@@ -396,12 +530,25 @@ func exertion_now(slot: int, a: RigActor) -> float:
 
 
 func _sample_exertion(slot: int, a: RigActor, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_sample_exertion_q49(slot, a, dt)
+	ValleyLife.QE("valley_needs._sample_exertion", _qt)
+
+
+func _sample_exertion_q49(slot: int, a: RigActor, dt: float) -> void:
 	var e := exertion_now(slot, a)
 	_exert_sum[slot] = float(_exert_sum.get(slot, 0.0)) + e * dt
 	_exert_t[slot] = float(_exert_t.get(slot, 0.0)) + dt
 
 
 func _env(slot: int, exertion: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _env_q49(slot, exertion)
+	ValleyLife.QE("valley_needs._env", _qt)
+	return _qr
+
+
+func _env_q49(slot: int, exertion: float) -> Dictionary:
 	var s := _session()
 	var in_dungeon := bool(host.get("_in_dungeon")) if host != null else false
 	var amb := 8.0 if in_dungeon else ValleyOpenSky.thirst_c(host, WeatherActs.air_c(s))      # cloud WE: shade eases thirst
@@ -434,6 +581,12 @@ func _env(slot: int, exertion: float) -> Dictionary:
 
 ## LivingClock.chronicle_advanced: the game minutes it moved wait for the next drain (only with needs full).
 func _on_clock_advanced(from_tick: int, to_tick: int, _days: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_clock_advanced_q49(from_tick, to_tick, _days)
+	ValleyLife.QE("valley_needs._on_clock_advanced", _qt)
+
+
+func _on_clock_advanced_q49(from_tick: int, to_tick: int, _days: int) -> void:
 	if active() and to_tick > from_tick:
 		_pending_min += to_tick - from_tick
 
@@ -441,6 +594,13 @@ func _on_clock_advanced(from_tick: int, to_tick: int, _days: int) -> void:
 ## Drains `slot`'s needs by the game minutes the living clock moved since the last drain, in steps of at most
 ## MAX_STEP_H game hours. `resting`: the time was spent asleep (exertion 0.4, whatever was sampled).
 func drain_to_now(slot: int, resting: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = drain_to_now_q49(slot, resting)
+	ValleyLife.QE("valley_needs.drain_to_now", _qt)
+	return _qr
+
+
+func drain_to_now_q49(slot: int, resting: bool) -> Dictionary:
 	var sim := _sim()
 	if sim == null or not active():
 		return {"ok": false, "minutes": 0}
@@ -482,6 +642,12 @@ func drain_to_now(slot: int, resting: bool) -> Dictionary:
 ## Lane N weave: `minutes` of the game clock were spent at work as hard as `exertion` (tilling, harvesting, quarrying,
 ## hunting: ValleyWeave hears the land's work); the next drain counts those minutes at that exertion.
 func note_work(slot: int, exertion: float, minutes: float) -> void:
+	var _qt := ValleyLife.QB()
+	note_work_q49(slot, exertion, minutes)
+	ValleyLife.QE("valley_needs.note_work", _qt)
+
+
+func note_work_q49(slot: int, exertion: float, minutes: float) -> void:
 	if not active() or minutes <= 0.0:
 		return
 	_work_min[slot] = float(_work_min.get(slot, 0.0)) + minutes
@@ -489,6 +655,12 @@ func note_work(slot: int, exertion: float, minutes: float) -> void:
 
 
 func _after_drain(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_after_drain_q49(slot)
+	ValleyLife.QE("valley_needs._after_drain", _qt)
+
+
+func _after_drain_q49(slot: int) -> void:
 	var st := _state(slot)
 	var thirst := float(st.get("thirst", 0.0))
 	var k := "%d:thirst" % slot
@@ -514,12 +686,26 @@ func _after_drain(slot: int) -> void:
 
 ## cloud SK: the chance to catch Belorgard's fever from a sick resident, with the slot's medicine.catch_mult.
 static func catch_prob_for(b: SkillBook, slot: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = catch_prob_for_q49(b, slot)
+	ValleyLife.QE("valley_needs.catch_prob_for", _qt)
+	return _qr
+
+
+static func catch_prob_for_q49(b: SkillBook, slot: int) -> float:
 	return CATCH_PROB * LoreSk.fx(b, slot, "medicine.catch_mult", 1.0)
 
 
 ## cloud SK: the stamina pace the needs leave, with the slot's medicine.sick_slow_mult: only the share of a slowdown
 ## below normal is eased (a pace at or above normal is unchanged).
 static func pace_for(b: SkillBook, slot: int, mult: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = pace_for_q49(b, slot, mult)
+	ValleyLife.QE("valley_needs.pace_for", _qt)
+	return _qr
+
+
+static func pace_for_q49(b: SkillBook, slot: int, mult: float) -> float:
 	if mult >= 1.0:
 		return mult
 	return 1.0 - (1.0 - mult) * LoreSk.fx(b, slot, "medicine.sick_slow_mult", 1.0)
@@ -527,12 +713,26 @@ static func pace_for(b: SkillBook, slot: int, mult: float) -> float:
 
 ## cloud SK: Matron Edyth's price to a slot that knows the craft (medicine.remedy_price_mult), at least 1.
 static func price_for(b: SkillBook, slot: int, base: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = price_for_q49(b, slot, base)
+	ValleyLife.QE("valley_needs.price_for", _qt)
+	return _qr
+
+
+static func price_for_q49(b: SkillBook, slot: int, base: int) -> int:
 	return maxi(1, int(round(float(base) * LoreSk.fx(b, slot, "medicine.remedy_price_mult", 1.0)))) if base > 0 else base
 
 
 ## cloud SK: the remedy a night's sleep works on the slot's own felt sickness (medicine.night_cure), "" when none:
 ## the gentlest remedy Edyth sells that the sickness answers to is what the sleeper knows to take.
 static func night_cure_for(b: SkillBook, slot: int, shown: Array[String]) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = night_cure_for_q49(b, slot, shown)
+	ValleyLife.QE("valley_needs.night_cure_for", _qt)
+	return _qr
+
+
+static func night_cure_for_q49(b: SkillBook, slot: int, shown: Array[String]) -> String:
 	if shown.is_empty() or LoreSk.fx(b, slot, "medicine.night_cure", 0.0) < 0.5:
 		return ""
 	for rid: Variant in (FullNeedsDiseaseSim.DISEASES[shown[0]]["remedies"] as Array):
@@ -542,12 +742,26 @@ static func night_cure_for(b: SkillBook, slot: int, shown: Array[String]) -> Str
 
 
 func _state(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _state_q49(slot)
+	ValleyLife.QE("valley_needs._state", _qt)
+	return _qr
+
+
+func _state_q49(slot: int) -> Dictionary:
 	var sim := _sim()
 	return sim.state_of(slot) if sim != null else {}
 
 
 ## The diseases the player can tell they have (incubating ones are not felt yet), sorted.
 static func _shown_diseases(st: Dictionary) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = _shown_diseases_q49(st)
+	ValleyLife.QE("valley_needs._shown_diseases", _qt)
+	return _qr
+
+
+static func _shown_diseases_q49(st: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var dis: Dictionary = st.get("diseases", {})
 	for k: Variant in dis.keys():
@@ -575,6 +789,13 @@ var _cold_said: Dictionary = {}      # slot -> 0 warm | 1 chilled | 2 frozen: wh
 
 ## LivingValley's per-frame wet and cold: the body's own pace, and the warmth of moving.
 static func body_env(valley: Node, slot: int, env: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = body_env_q49(valley, slot, env)
+	ValleyLife.QE("valley_needs.body_env", _qt)
+	return _qr
+
+
+static func body_env_q49(valley: Node, slot: int, env: Dictionary) -> Dictionary:
 	env["body_tau_s"] = BODY_TAU_S
 	var n := valley.get_node_or_null(NODE_NAME) if valley != null else null
 	var a: RigActor = (n as ValleyNeeds)._actor(slot) if n is ValleyNeeds else null
@@ -585,18 +806,38 @@ static func body_env(valley: Node, slot: int, env: Dictionary) -> Dictionary:
 
 
 func _cold_of(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _cold_of_q49(slot)
+	ValleyLife.QE("valley_needs._cold_of", _qt)
+	return _qr
+
+
+func _cold_of_q49(slot: int) -> Dictionary:
 	var s := _session()
 	return s.needs.state_of(slot) if s != null and s.needs != null else {}
 
 
 ## With needs = wet_cold a chilled hero gets his breath back more slowly (with full it is in the needs' own pace).
 func _cold_mult(slot: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _cold_mult_q49(slot)
+	ValleyLife.QE("valley_needs._cold_mult", _qt)
+	return _qr
+
+
+func _cold_mult_q49(slot: int) -> float:
 	var st := _cold_of(slot)
 	return clampf(float(st.get("stamina_regen_mult", 1.0)), EFFECT_FLOOR, 1.0) if float(st.get("cold", 0.0)) >= CHILLED and not planted_cold_idle else 1.0
 
 
 ## Told once as it comes on, once if it goes further, once when he is warm again.
 func _cold_words(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_cold_words_q49(slot)
+	ValleyLife.QE("valley_needs._cold_words", _qt)
+
+
+func _cold_words_q49(slot: int) -> void:
 	var st := _cold_of(slot)
 	if st.is_empty():
 		return
@@ -624,6 +865,12 @@ func _cold_words(slot: int) -> void:
 ## [EFFECT_FLOOR, EFFECT_CEIL] of the hero's own rate, times a shrine's blessing while one runs (TownBlessing, cloud CT;
 ## it holds in every needs mode). Untouched when the pace is normal.
 func _apply_effects(slot: int, a: RigActor) -> void:
+	var _qt := ValleyLife.QB()
+	_apply_effects_q49(slot, a)
+	ValleyLife.QE("valley_needs._apply_effects", _qt)
+
+
+func _apply_effects_q49(slot: int, a: RigActor) -> void:
 	if a.vitals == null:
 		return
 	# Without full needs: the cold (lane N) and a meal (cloud W) each have their part; with them it is in the needs' own pace.
@@ -640,6 +887,12 @@ func _apply_effects(slot: int, a: RigActor) -> void:
 
 
 func _restore_regen(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_restore_regen_q49(slot)
+	ValleyLife.QE("valley_needs._restore_regen", _qt)
+
+
+func _restore_regen_q49(slot: int) -> void:
 	if not _base_regen.has(slot):
 		return
 	var a := _actor(slot)
@@ -649,6 +902,12 @@ func _restore_regen(slot: int) -> void:
 
 
 func _restore_regen_all() -> void:
+	var _qt := ValleyLife.QB()
+	_restore_regen_all_q49()
+	ValleyLife.QE("valley_needs._restore_regen_all", _qt)
+
+
+func _restore_regen_all_q49() -> void:
 	for s: Variant in _base_regen.keys():
 		_restore_regen(int(s))
 	_base_regen.clear()
@@ -657,6 +916,13 @@ func _restore_regen_all() -> void:
 ## The words the HUD's condition line adds for `slot` (empty unless a need matters, and always empty unless the
 ## journey's needs are full). LivingValley's HUD calls this with its valley node.
 static func hud_parts(valley: Node, slot: int) -> PackedStringArray:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedStringArray = hud_parts_q49(valley, slot)
+	ValleyLife.QE("valley_needs.hud_parts", _qt)
+	return _qr
+
+
+static func hud_parts_q49(valley: Node, slot: int) -> PackedStringArray:
 	var out := PackedStringArray()
 	if valley == null or not is_instance_valid(valley):
 		return out
@@ -667,6 +933,13 @@ static func hud_parts(valley: Node, slot: int) -> PackedStringArray:
 
 
 func readout_parts(slot: int) -> PackedStringArray:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedStringArray = readout_parts_q49(slot)
+	ValleyLife.QE("valley_needs.readout_parts", _qt)
+	return _qr
+
+
+func readout_parts_q49(slot: int) -> PackedStringArray:
 	var out := _meal_parts(slot)
 	if not active():
 		return out
@@ -692,10 +965,23 @@ func readout_parts(slot: int) -> PackedStringArray:
 
 
 func readout(slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = readout_q49(slot)
+	ValleyLife.QE("valley_needs.readout", _qt)
+	return _qr
+
+
+func readout_q49(slot: int) -> String:
 	return " · ".join(readout_parts(slot))
 
 
 func _sync_readout(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_readout_q49(slot)
+	ValleyLife.QE("valley_needs._sync_readout", _qt)
+
+
+func _sync_readout_q49(slot: int) -> void:
 	var r := readout(slot)
 	if String(_readout.get(slot, "")) != r:
 		_readout[slot] = r
@@ -703,6 +989,12 @@ func _sync_readout(slot: int) -> void:
 
 
 func _poke_hud() -> void:
+	var _qt := ValleyLife.QB()
+	_poke_hud_q49()
+	ValleyLife.QE("valley_needs._poke_hud", _qt)
+
+
+func _poke_hud_q49() -> void:
 	if host != null and "_hud_last_sig" in host:
 		host.set(&"_hud_last_sig", "")
 
@@ -710,6 +1002,13 @@ func _poke_hud() -> void:
 # ------------------------------------------------------------------ Belorgard's fever
 
 func _residents() -> ValleyResidents:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyResidents = _residents_q49()
+	ValleyLife.QE("valley_needs._residents", _qt)
+	return _qr
+
+
+func _residents_q49() -> ValleyResidents:
 	var ai: Variant = host.get("ai_director") if host != null else null
 	if ai is AiDirector and (ai as AiDirector).residents != null and is_instance_valid((ai as AiDirector).residents):
 		return (ai as AiDirector).residents
@@ -717,11 +1016,24 @@ func _residents() -> ValleyResidents:
 
 
 func _world_seed() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _world_seed_q49()
+	ValleyLife.QE("valley_needs._world_seed", _qt)
+	return _qr
+
+
+func _world_seed_q49() -> int:
 	var s := _session()
 	return s.world_seed if s != null else 1
 
 
 func _advance_outbreak(day: int) -> void:
+	var _qt := ValleyLife.QB()
+	_advance_outbreak_q49(day)
+	ValleyLife.QE("valley_needs._advance_outbreak", _qt)
+
+
+func _advance_outbreak_q49(day: int) -> void:
 	if outbreak.phase == "none":
 		outbreak.plan(_world_seed(), day)
 	var keys: Array = []
@@ -744,6 +1056,12 @@ func _advance_outbreak(day: int) -> void:
 ## While the fever lasts: a sick resident out of doors near the player coughs a line now and then, and being near
 ## one marks the player for an exposure draw at the next drain.
 func _watch_outbreak(slot: int, a: RigActor) -> void:
+	var _qt := ValleyLife.QB()
+	_watch_outbreak_q49(slot, a)
+	ValleyLife.QE("valley_needs._watch_outbreak", _qt)
+
+
+func _watch_outbreak_q49(slot: int, a: RigActor) -> void:
 	if not outbreak.is_active():
 		return
 	var res := _residents()
@@ -769,10 +1087,24 @@ func _watch_outbreak(slot: int, a: RigActor) -> void:
 
 
 func is_resident_sick(key: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_resident_sick_q49(key)
+	ValleyLife.QE("valley_needs.is_resident_sick", _qt)
+	return _qr
+
+
+func is_resident_sick_q49(key: String) -> bool:
 	return outbreak.is_sick(key)
 
 
 func remedy_price(remedy_id: String, slot := -1) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = remedy_price_q49(remedy_id, slot)
+	ValleyLife.QE("valley_needs.remedy_price", _qt)
+	return _qr
+
+
+func remedy_price_q49(remedy_id: String, slot := -1) -> int:
 	var base := price_for(LoreSk.book(_session()), slot, maxi(int(REMEDY_PRICES.get(remedy_id, 0)), _shelf_price(remedy_id)))   # cloud SK
 	if _fever_here() and remedy_id in ["silverleaf_draught", "apothecary_purge"]:
 		return int(ceil(float(base) * OUTBREAK_PRICE_MULT))
@@ -781,6 +1113,13 @@ func remedy_price(remedy_id: String, slot := -1) -> int:
 
 ## Is a fever going round the town whose healer is asked?
 func _fever_here() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _fever_here_q49()
+	ValleyLife.QE("valley_needs._fever_here", _qt)
+	return _qr
+
+
+func _fever_here_q49() -> bool:
 	if _there.is_empty():
 		return outbreak.is_active()
 	var tl := ValleyLife.of(host).provider("townlife") as TownLife
@@ -789,6 +1128,13 @@ func _fever_here() -> bool:
 
 ## What the house asks for that remedy on its own shelf today, 0 where it stocks none: nobody undersells himself by a card.
 func _shelf_price(remedy_id: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _shelf_price_q49(remedy_id)
+	ValleyLife.QE("valley_needs._shelf_price", _qt)
+	return _qr
+
+
+func _shelf_price_q49(remedy_id: String) -> int:
 	var tl := ValleyLife.of(host).provider("townlife") as TownLife if not _there.is_empty() else null
 	var b := tl.business(host, String(_there["bid"])) if tl != null else {}
 	if b.is_empty():
@@ -801,10 +1147,23 @@ func _shelf_price(remedy_id: String) -> int:
 
 
 func capture_shared() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = capture_shared_q49()
+	ValleyLife.QE("valley_needs.capture_shared", _qt)
+	return _qr
+
+
+func capture_shared_q49() -> Dictionary:
 	return {} if outbreak.phase == "none" else outbreak.to_dict()
 
 
 func apply_restored(d: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	apply_restored_q49(d)
+	ValleyLife.QE("valley_needs.apply_restored", _qt)
+
+
+func apply_restored_q49(d: Dictionary) -> void:
 	outbreak = NeedsOutbreak.new()
 	_last_day = -1
 	if not d.is_empty():
@@ -824,6 +1183,13 @@ static var planted_wading_wins := false
 ## write the HUD prompt themselves with their own chooser, so the HUD could say "Talk to Pip Marsh" while E opened the
 ## healer's card. Now one pick decides the words and the act, as for lane N's land places.
 func interact_candidates(pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q49(pos)
+	ValleyLife.QE("valley_needs.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q49(pos: Vector3) -> Array:
 	var out: Array = []
 	if host == null or not healer_open() or bool(host.get("_in_dungeon")):
 		return out
@@ -864,6 +1230,13 @@ func interact_candidates(pos: Vector3) -> Array:
 
 
 func _country_wells() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _country_wells_q49()
+	ValleyLife.QE("valley_needs._country_wells", _qt)
+	return _qr
+
+
+func _country_wells_q49() -> Array:
 	var d := SettlementServices.design_of(host)
 	var id := d.get_instance_id() if d != null else 0
 	if id != _wells_of:
@@ -875,6 +1248,13 @@ func _country_wells() -> Array:
 ## What the interact key reaches from where `slot` stands, when the valley's pick is one of ours:
 ## {"id", "kind" (well, river, hatch, healer), "pos", ...} or {}.
 func interact_target(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = interact_target_q49(slot)
+	ValleyLife.QE("valley_needs.interact_target", _qt)
+	return _qr
+
+
+func interact_target_q49(slot: int) -> Dictionary:
 	if host == null or slot != _slot() or not active() or not host.has_method(&"interact_target"):
 		return {}
 	var t := ValleyKeyGate.valley_pick(host)      # the frame's one pick, shared (asking anew costs the whole list again)
@@ -886,6 +1266,13 @@ func interact_target(slot: int) -> Dictionary:
 
 
 func prompt_of(kind: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = prompt_of_q49(kind)
+	ValleyLife.QE("valley_needs.prompt_of", _qt)
+	return _qr
+
+
+func prompt_of_q49(kind: String) -> String:
 	match kind:
 		"well":
 			return "[@interact] %s" % L["prompt_well"]
@@ -901,19 +1288,47 @@ func prompt_of(kind: String) -> String:
 
 
 func prompt_for(slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = prompt_for_q49(slot)
+	ValleyLife.QE("valley_needs.prompt_for", _qt)
+	return _qr
+
+
+func prompt_for_q49(slot: int) -> String:
 	return prompt_of(String(interact_target(slot).get("kind", "")))
 
 
 ## The valley's key on a candidate of ours (LivingValley.use_interact_target).
 func interact(t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = interact_q49(t)
+	ValleyLife.QE("valley_needs.interact", _qt)
+	return _qr
+
+
+func interact_q49(t: Dictionary) -> bool:
 	return _use(_slot(), String(t.get("ref", "")))
 
 
 func try_interact(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = try_interact_q49(slot)
+	ValleyLife.QE("valley_needs.try_interact", _qt)
+	return _qr
+
+
+func try_interact_q49(slot: int) -> bool:
 	return _use(slot, String(interact_target(slot).get("kind", "")))
 
 
 func _use(slot: int, kind: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _use_q49(slot, kind)
+	ValleyLife.QE("valley_needs._use", _qt)
+	return _qr
+
+
+func _use_q49(slot: int, kind: String) -> bool:
 	match kind:
 		"well":
 			drink(slot, true, RealmLawLife.at_well(host, slot))      # cloud U laws: a water right asks its copper
@@ -932,6 +1347,13 @@ func _use(slot: int, kind: String) -> bool:
 
 ## Water: the well is clean; the river is not (FullNeedsDiseaseSim may give the ague).
 func drink(slot: int, clean: bool, law_line := "") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = drink_q49(slot, clean, law_line)
+	ValleyLife.QE("valley_needs.drink", _qt)
+	return _qr
+
+
+func drink_q49(slot: int, clean: bool, law_line := "") -> Dictionary:
 	var s := _session()
 	if s == null or not active():
 		return {"ok": false}
@@ -943,6 +1365,13 @@ func drink(slot: int, clean: bool, law_line := "") -> Dictionary:
 
 
 func _charge(slot: int, price: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _charge_q49(slot, price)
+	ValleyLife.QE("valley_needs._charge", _qt)
+	return _qr
+
+
+func _charge_q49(slot: int, price: int) -> bool:
 	var s := _session()
 	if s == null or s.surfaces == null or not s.surfaces.has_player(slot):
 		return false
@@ -960,6 +1389,13 @@ func _charge(slot: int, price: int) -> bool:
 
 
 func buy_meal(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = buy_meal_q49(slot)
+	ValleyLife.QE("valley_needs.buy_meal", _qt)
+	return _qr
+
+
+func buy_meal_q49(slot: int) -> Dictionary:
 	var s := _session()
 	if s == null or not active():
 		return {"ok": false, "error": "inactive"}
@@ -970,6 +1406,13 @@ func buy_meal(slot: int) -> Dictionary:
 
 ## A hot meal and something to drink, whoever cooked it. True when it was eaten (needs are on).
 func eat_meal(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = eat_meal_q49(slot)
+	ValleyLife.QE("valley_needs.eat_meal", _qt)
+	return _qr
+
+
+func eat_meal_q49(slot: int) -> bool:
 	var s := _session()
 	if s == null or not active():
 		return false
@@ -985,6 +1428,13 @@ func eat_meal(slot: int) -> bool:
 ## drained as sleep and then the sleep rests the player (FullNeedsDiseaseSim.sleep_rest, warm and dry by the fire).
 ## `hours`: of sleep (a broken night's parts give theirs, ValleyWaking).
 func after_sleep(slot: int, rest_count_before: int, hours := 8.0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = after_sleep_q49(slot, rest_count_before, hours)
+	ValleyLife.QE("valley_needs.after_sleep", _qt)
+	return _qr
+
+
+func after_sleep_q49(slot: int, rest_count_before: int, hours := 8.0) -> Dictionary:
 	var s := _session()
 	if s == null or not active():
 		return {"ok": false}
@@ -1004,6 +1454,13 @@ func after_sleep(slot: int, rest_count_before: int, hours := 8.0) -> Dictionary:
 
 
 func buy_remedy(slot: int, remedy_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = buy_remedy_q49(slot, remedy_id)
+	ValleyLife.QE("valley_needs.buy_remedy", _qt)
+	return _qr
+
+
+func buy_remedy_q49(slot: int, remedy_id: String) -> Dictionary:
 	var s := _session()
 	if s == null or not active() or not REMEDY_PRICES.has(remedy_id):
 		return {"ok": false, "error": "unavailable"}
@@ -1032,11 +1489,25 @@ const DRESS_MIN := 30
 
 
 func _vitals(slot: int) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _vitals_q49(slot)
+	ValleyLife.QE("valley_needs._vitals", _qt)
+	return _qr
+
+
+func _vitals_q49(slot: int) -> Object:
 	var a := _actor(slot)
 	return a.get(&"vitals") as Object if a != null and a.get(&"vitals") is Object else null
 
 
 func dressing_price(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = dressing_price_q49(slot)
+	ValleyLife.QE("valley_needs.dressing_price", _qt)
+	return _qr
+
+
+func dressing_price_q49(slot: int) -> int:
 	var vit := _vitals(slot)
 	if vit == null:
 		return 0
@@ -1048,6 +1519,13 @@ func dressing_price(slot: int) -> int:
 
 ## Cleans and dresses the wounds: paid, half an hour passes, the body (and the purse's record of it) whole again.
 func dress_wounds(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = dress_wounds_q49(slot)
+	ValleyLife.QE("valley_needs.dress_wounds", _qt)
+	return _qr
+
+
+func dress_wounds_q49(slot: int) -> Dictionary:
 	var price := dressing_price(slot)
 	if price <= 0:
 		return {"ok": false, "error": "whole", "line": say("healer_well")}
@@ -1069,6 +1547,13 @@ func dress_wounds(slot: int) -> Dictionary:
 ## menu offers what the healer does ("Would you dress my wounds? (N copper, half an hour)"; with needs full and a fever
 ## felt, "I have a fever..." opens her card). Not in a sub-menu of another system's (a "family:back" row).
 func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = decorate_talk_q49(talk, resp, npc)
+	ValleyLife.QE("valley_needs.decorate_talk", _qt)
+	return _qr
+
+
+func decorate_talk_q49(talk: ResidentTalk, resp: Dictionary, npc: int) -> Dictionary:
 	if npc == 0 or bool(resp.get("closed", false)) or not healer_open() or _talk_key(talk, npc) != HEALER_KEY:
 		return resp
 	var menu: Array = resp.get("menu", [])
@@ -1095,6 +1580,13 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int) -> Dictionary
 
 
 static func _talk_key(talk: ResidentTalk, npc: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _talk_key_q49(talk, npc)
+	ValleyLife.QE("valley_needs._talk_key", _qt)
+	return _qr
+
+
+static func _talk_key_q49(talk: ResidentTalk, npc: int) -> String:
 	if talk.has_method(&"_resident_key"):
 		return String(talk.call(&"_resident_key", npc))
 	return talk.talking_key
@@ -1102,6 +1594,13 @@ static func _talk_key(talk: ResidentTalk, npc: int) -> String:
 
 ## ValleyTalk._scene_choice's hook: the "needs:*" rows. {} when not ours.
 func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_choice_q49(talk, choice)
+	ValleyLife.QE("valley_needs.talk_choice", _qt)
+	return _qr
+
+
+func talk_choice_q49(talk: ResidentTalk, choice: String) -> Dictionary:
 	var npc := talk.talking
 	var slot := talk.player_slot
 	if npc == 0 or not choice.begins_with("needs:"):
@@ -1136,6 +1635,12 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 
 
 func _card_from_talk(talk: ResidentTalk, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_card_from_talk_q49(talk, slot)
+	ValleyLife.QE("valley_needs._card_from_talk", _qt)
+
+
+func _card_from_talk_q49(talk: ResidentTalk, slot: int) -> void:
 	if talk != null and is_instance_valid(talk) and talk.is_open():
 		talk.close()
 	open_card(slot, "healer")
@@ -1145,6 +1650,12 @@ func _card_from_talk(talk: ResidentTalk, slot: int) -> void:
 
 ## `here`: the country town's house it stands for (ValleyTownHouse.here_of); {}: the home valley's own.
 func open_card(slot: int, kind: String, here: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	open_card_q49(slot, kind, here)
+	ValleyLife.QE("valley_needs.open_card", _qt)
+
+
+func open_card_q49(slot: int, kind: String, here: Dictionary = {}) -> void:
 	_card_slot = slot
 	_card_kind = kind
 	if _card == null or not is_instance_valid(_card):
@@ -1161,10 +1672,24 @@ func open_card(slot: int, kind: String, here: Dictionary = {}) -> void:
 
 
 func card_open_kind() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = card_open_kind_q49()
+	ValleyLife.QE("valley_needs.card_open_kind", _qt)
+	return _qr
+
+
+func card_open_kind_q49() -> String:
 	return _card_kind if (_card != null and is_instance_valid(_card) and bool(_card.get(&"_open"))) else ""
 
 
 func card_choices(slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = card_choices_q49(slot)
+	ValleyLife.QE("valley_needs.card_choices", _qt)
+	return _qr
+
+
+func card_choices_q49(slot: int) -> Array:
 	var out: Array = []
 	var s := _session()
 	var have := s.surfaces.coin_of(slot) if (s != null and s.surfaces.has_player(slot)) else 0
@@ -1194,6 +1719,12 @@ func card_choices(slot: int) -> Array:
 
 
 func _present_card(notice: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_present_card_q49(notice)
+	ValleyLife.QE("valley_needs._present_card", _qt)
+
+
+func _present_card_q49(notice: Dictionary) -> void:
 	var slot := _card_slot
 	var spec := {"notice": notice, "choices": card_choices(slot), "show_hints": true}
 	if _card_kind == "hatch":
@@ -1211,6 +1742,13 @@ func _present_card(notice: Dictionary) -> void:
 
 ## The card's buttons call this (and tests, as a player choosing).
 func choose(slot: int, choice_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q49(slot, choice_id)
+	ValleyLife.QE("valley_needs.choose", _qt)
+	return _qr
+
+
+func choose_q49(slot: int, choice_id: String) -> Dictionary:
 	if choice_id == "meal":
 		return buy_meal(slot)
 	if choice_id == "room":
@@ -1230,6 +1768,12 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 
 
 func _on_card_choice(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q49(choice_id)
+	ValleyLife.QE("valley_needs._on_card_choice", _qt)
+
+
+func _on_card_choice_q49(choice_id: String) -> void:
 	if choice_id == "leave" or choice_id == "":
 		_there = {}
 		_card.dismiss()
@@ -1243,6 +1787,12 @@ func _on_card_choice(choice_id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_dismissed_q49()
+	ValleyLife.QE("valley_needs._on_card_dismissed", _qt)
+
+
+func _on_card_dismissed_q49() -> void:
 	_there = {}
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
@@ -1251,12 +1801,24 @@ func _on_card_dismissed() -> void:
 # ------------------------------------------------------------------ prompt, toasts, notices
 
 func _sync_prompt() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_prompt_q49()
+	ValleyLife.QE("valley_needs._sync_prompt", _qt)
+
+
+func _sync_prompt_q49() -> void:
 	last_prompt = prompt_for(_slot())     # the HUD shows it through the valley's one pick (interact_prompt)
 	if _prompt_owned:
 		_clear_prompt()
 
 
 func _clear_prompt() -> void:
+	var _qt := ValleyLife.QB()
+	_clear_prompt_q49()
+	ValleyLife.QE("valley_needs._clear_prompt", _qt)
+
+
+func _clear_prompt_q49() -> void:
 	if not _prompt_owned:
 		return
 	_prompt_owned = false
@@ -1266,6 +1828,12 @@ func _clear_prompt() -> void:
 
 
 func _toast(line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q49(line)
+	ValleyLife.QE("valley_needs._toast", _qt)
+
+
+func _toast_q49(line: String) -> void:
 	if line == "":
 		return
 	last_toast = line
@@ -1278,6 +1846,12 @@ var notices_sent: Array[String] = []
 
 
 func _notice(text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_notice_q49(text)
+	ValleyLife.QE("valley_needs._notice", _qt)
+
+
+func _notice_q49(text: String) -> void:
 	notices_sent.append(text)
 	var s := _session()
 	var tick := _tick_now()

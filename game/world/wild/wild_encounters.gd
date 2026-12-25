@@ -62,6 +62,13 @@ var _card_slot := -1
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(lv: Node, _pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q123(lv, _pos, _fwd)
+	ValleyLife.QE("wild_encounters.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q123(lv: Node, _pos: Vector3, _fwd: Vector3) -> Array:
 	var e: Dictionary = _live.get(_slot(lv), {})
 	if e.is_empty() or String(e.get("state", "")) != "waiting":
 		return []
@@ -69,6 +76,13 @@ func interact_candidates(lv: Node, _pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q123(lv, t)
+	ValleyLife.QE("wild_encounters.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q123(lv: Node, t: Dictionary) -> String:
 	var e: Dictionary = _live.get(_slot(lv), {})
 	if e.is_empty() or ID_PREFIX + str(int(e["id"])) != String(t.get("id", "")):
 		return ""
@@ -76,6 +90,13 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q123(lv, t)
+	ValleyLife.QE("wild_encounters.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q123(lv: Node, t: Dictionary) -> bool:
 	var e: Dictionary = _live.get(_slot(lv), {})
 	if e.is_empty() or ID_PREFIX + str(int(e["id"])) != String(t.get("id", "")) or String(e["state"]) != "waiting":
 		return false
@@ -85,6 +106,12 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, _dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q123(lv, _dt)
+	ValleyLife.QE("wild_encounters.on_valley_tick", _qt)
+
+
+func on_valley_tick_q123(lv: Node, _dt: float) -> void:
 	var s: Object = lv.get(&"session")
 	var pa: Variant = lv.get(&"player_actor")
 	if s == null or not (pa is Node3D) or not is_instance_valid(pa):
@@ -159,11 +186,25 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 ## Nothing but the road's everyday life has had words for pacing.overdue_s (towns asleep, roads empty): then a town near by is
 ## no reason to wait any longer.
 static func overdue(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = overdue_q123(lv)
+	ValleyLife.QE("wild_encounters.overdue", _qt)
+	return _qr
+
+
+static func overdue_q123(lv: Node) -> bool:
 	return ValleyLife.of(lv).quiet.since_deed() >= float(_pacing().get("overdue_s", INF))
 
 
 ## Somebody's words were up a moment ago, or a town or a place by the road is just ahead (the wide country only): nobody is set down now.
 static func road_busy(lv: Node, rate: float) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = road_busy_q123(lv, rate)
+	ValleyLife.QE("wild_encounters.road_busy", _qt)
+	return _qr
+
+
+static func road_busy_q123(lv: Node, rate: float) -> String:
 	if not is_country(lv):
 		return ""
 	var q := ValleyLife.of(lv).quiet
@@ -178,6 +219,13 @@ static func road_busy(lv: Node, rate: float) -> String:
 
 ## Metres until the words of each place by a road can be heard, for the places looked at so far: one more is measured each call.
 func place_edges_m(lv: Node, places: ValleyPlaces, pos: Vector3) -> PackedFloat32Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedFloat32Array = place_edges_m_q123(lv, places, pos)
+	ValleyLife.QE("wild_encounters.place_edges_m", _qt)
+	return _qr
+
+
+func place_edges_m_q123(lv: Node, places: ValleyPlaces, pos: Vector3) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	var measured := false
 	for r: Dictionary in places.plan_list:
@@ -197,6 +245,13 @@ func place_edges_m(lv: Node, places: ValleyPlaces, pos: Vector3) -> PackedFloat3
 
 ## Metres to the edge of each town (Belorgard first), 0 inside; the same circles as town_at.
 static func town_edges_m(lv: Node, pos: Vector3) -> PackedFloat32Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedFloat32Array = town_edges_m_q123(lv, pos)
+	ValleyLife.QE("wild_encounters.town_edges_m", _qt)
+	return _qr
+
+
+static func town_edges_m_q123(lv: Node, pos: Vector3) -> PackedFloat32Array:
 	var clear := float(_pacing().get("town_clear_m", 85.0))
 	var xz := Vector2(pos.x, pos.z)
 	var out := PackedFloat32Array([maxf(0.0, xz.length() - clear)])
@@ -211,6 +266,13 @@ static func town_edges_m(lv: Node, pos: Vector3) -> PackedFloat32Array:
 
 ## One check at `pos`: asks the director, places what it draws. Returns the director's answer.
 func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = check_q123(lv, pos, now)
+	ValleyLife.QE("wild_encounters.check", _qt)
+	return _qr
+
+
+func check_q123(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
 	var log := WildEncounterLog.of(s)
@@ -275,6 +337,13 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 ## watch on its round) stands there as the slot's encounter, met already: `kind`, the `hook` whose source hears the
 ## outcome, `count` of them (0: as the kind casts). One at a time: {} while another stands.
 func stand_at(lv: Node, kind: String, hook: Dictionary, at: Vector3, count := 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = stand_at_q123(lv, kind, hook, at, count)
+	ValleyLife.QE("wild_encounters.stand_at", _qt)
+	return _qr
+
+
+func stand_at_q123(lv: Node, kind: String, hook: Dictionary, at: Vector3, count := 0) -> Dictionary:
 	var slot := _slot(lv)
 	var pa: Variant = lv.get(&"player_actor")
 	if _live.has(slot) or not (pa is Node3D) or not road_party_of(lv, slot).is_empty():
@@ -304,6 +373,12 @@ func stand_at(lv: Node, kind: String, hook: Dictionary, at: Vector3, count := 0)
 
 ## Lane N waking: the party that stood here never saw him and goes on: traced as passed.
 func pass_by(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	pass_by_q123(lv)
+	ValleyLife.QE("wild_encounters.pass_by", _qt)
+
+
+func pass_by_q123(lv: Node) -> void:
 	var slot := _slot(lv)
 	var e: Dictionary = _live.get(slot, {})
 	if not e.is_empty() and String(e["state"]) == "waiting":
@@ -312,6 +387,13 @@ func pass_by(lv: Node) -> void:
 
 ## The facts at `place` for the local slot.
 func read_world(lv: Node, place: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = read_world_q123(lv, place)
+	ValleyLife.QE("wild_encounters.read_world", _qt)
+	return _qr
+
+
+func read_world_q123(lv: Node, place: Dictionary) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
 	var p := _pacing()
@@ -321,6 +403,13 @@ func read_world(lv: Node, place: Dictionary) -> Dictionary:
 
 ## Hooks from every other provider that offers them (villains, places, ...).
 func collect_hooks(lv: Node, pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = collect_hooks_q123(lv, pos)
+	ValleyLife.QE("wild_encounters.collect_hooks", _qt)
+	return _qr
+
+
+func collect_hooks_q123(lv: Node, pos: Vector3) -> Array:
 	var out: Array = []
 	var vl := ValleyLife.of(lv)
 	if vl == null:
@@ -342,11 +431,25 @@ func collect_hooks(lv: Node, pos: Vector3) -> Array:
 
 
 static func _dark(hour: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _dark_q123(hour)
+	ValleyLife.QE("wild_encounters._dark", _qt)
+	return _qr
+
+
+static func _dark_q123(hour: float) -> bool:
 	return hour >= WildWorldRead.NIGHT_FROM_H or hour < WildWorldRead.NIGHT_TO_H
 
 
 ## What the director would draw here and now if the stretch were over (tests, the dev overlay): {kind, weights}.
 func peek(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = peek_q123(lv)
+	ValleyLife.QE("wild_encounters.peek", _qt)
+	return _qr
+
+
+func peek_q123(lv: Node) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
 	var pa: Node3D = lv.get(&"player_actor")
@@ -359,6 +462,13 @@ func peek(lv: Node) -> Dictionary:
 
 
 func _make(lv: Node, kind: String, read: Dictionary, place: Dictionary, hook: Dictionary, n: int, now: float, at := Vector3.INF) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _make_q123(lv, kind, read, place, hook, n, now, at)
+	ValleyLife.QE("wild_encounters._make", _qt)
+	return _qr
+
+
+func _make_q123(lv: Node, kind: String, read: Dictionary, place: Dictionary, hook: Dictionary, n: int, now: float, at := Vector3.INF) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
 	var d := WildEncounterDirector.doc()
@@ -379,6 +489,13 @@ func _make(lv: Node, kind: String, read: Dictionary, place: Dictionary, hook: Di
 
 
 func _vars(lv: Node, kind: String, spec: Dictionary, c: Dictionary, read: Dictionary, hook: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _vars_q123(lv, kind, spec, c, read, hook)
+	ValleyLife.QE("wild_encounters._vars", _qt)
+	return _qr
+
+
+func _vars_q123(lv: Node, kind: String, spec: Dictionary, c: Dictionary, read: Dictionary, hook: Dictionary) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var d := WildEncounterDirector.doc()
 	var w: Dictionary = d.get("words", {})
@@ -428,6 +545,13 @@ func _vars(lv: Node, kind: String, spec: Dictionary, c: Dictionary, read: Dictio
 
 
 static func _news(w: Dictionary, facts: Dictionary, v: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _news_q123(w, facts, v)
+	ValleyLife.QE("wild_encounters._news", _qt)
+	return _qr
+
+
+static func _news_q123(w: Dictionary, facts: Dictionary, v: Dictionary) -> String:
 	var parts: Array = []
 	if float(facts.get("war", 0.0)) > 0.0:
 		parts.append(WildEncounterDirector.fill(String(w.get("news_war", "")), v))
@@ -444,6 +568,13 @@ static func _news(w: Dictionary, facts: Dictionary, v: Dictionary) -> String:
 
 
 static func _count_word(n: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _count_word_q123(n)
+	ValleyLife.QE("wild_encounters._count_word", _qt)
+	return _qr
+
+
+static func _count_word_q123(n: int) -> String:
 	var words := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"]
 	return String(words[n]) if n >= 0 and n < words.size() else str(n)
 
@@ -453,6 +584,13 @@ static func _count_word(n: int) -> String:
 ## {road, klass, road_kind, dist, s, dir (Vector2 along the road), on_road, crossroads, in_town, pos}; in the country
 ## (REALM_REGION=1) also {country, biome, town_idx, town_sid, town_m}.
 func place_info(lv: Node, pos: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = place_info_q123(lv, pos)
+	ValleyLife.QE("wild_encounters.place_info", _qt)
+	return _qr
+
+
+func place_info_q123(lv: Node, pos: Vector3) -> Dictionary:
 	_ensure_roads(lv)
 	var p := _pacing()
 	var xz := Vector2(pos.x, pos.z)
@@ -497,6 +635,13 @@ func place_info(lv: Node, pos: Vector3) -> Dictionary:
 ## Where the encounter stands: place_ahead_m further along the road in the direction the player walks (away from
 ## town when he has not moved along it yet), or ahead of him in the wild.
 func place_ahead(lv: Node, place: Dictionary) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = place_ahead_q123(lv, place)
+	ValleyLife.QE("wild_encounters.place_ahead", _qt)
+	return _qr
+
+
+func place_ahead_q123(lv: Node, place: Dictionary) -> Vector3:
 	var p := _pacing()
 	var ahead := float(p.get("place_ahead_m", 26.0))
 	var pos: Vector3 = place["pos"]
@@ -521,6 +666,12 @@ func place_ahead(lv: Node, place: Dictionary) -> Vector3:
 
 ## The way the player walks along his road (+1 away from the road's start, -1 back), from his last check there.
 func _track_direction(slot: int, place: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_track_direction_q123(slot, place)
+	ValleyLife.QE("wild_encounters._track_direction", _qt)
+
+
+func _track_direction_q123(slot: int, place: Dictionary) -> void:
 	var road := String(place.get("road", ""))
 	if road == "":
 		return
@@ -535,6 +686,13 @@ func _track_direction(slot: int, place: Dictionary) -> void:
 
 
 func _road_xz(r: Dictionary, s: float) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _road_xz_q123(r, s)
+	ValleyLife.QE("wild_encounters._road_xz", _qt)
+	return _qr
+
+
+func _road_xz_q123(r: Dictionary, s: float) -> Vector2:
 	var pts: PackedVector2Array = r["pts"]
 	var cum: PackedFloat32Array = r["cum"]
 	for i in range(1, pts.size()):
@@ -545,6 +703,12 @@ func _road_xz(r: Dictionary, s: float) -> Vector2:
 
 
 func _ensure_roads(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_roads_q123(lv)
+	ValleyLife.QE("wild_encounters._ensure_roads", _qt)
+
+
+func _ensure_roads_q123(lv: Node) -> void:
 	var w: Object = lv.get(&"world")
 	var wid := w.get_instance_id() if w != null else 0
 	if wid == _roads_for and not _roads.is_empty():
@@ -605,6 +769,12 @@ func _ensure_roads(lv: Node) -> void:
 ## roads above), each with its plan kind and the class data/surfacing/wild_encounters.json gives that kind; the plan's
 ## junction nodes are crossroads.
 func _add_country_roads(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_add_country_roads_q123(lv)
+	ValleyLife.QE("wild_encounters._add_country_roads", _qt)
+
+
+func _add_country_roads_q123(lv: Node) -> void:
 	var dz := design_of(lv)
 	if dz == null:
 		return
@@ -634,11 +804,25 @@ func _add_country_roads(lv: Node) -> void:
 
 
 func junctions(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = junctions_q123(lv)
+	ValleyLife.QE("wild_encounters.junctions", _qt)
+	return _qr
+
+
+func junctions_q123(lv: Node) -> Array:
 	_ensure_roads(lv)
 	return _junctions.duplicate()
 
 
 func roads(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = roads_q123(lv)
+	ValleyLife.QE("wild_encounters.roads", _qt)
+	return _qr
+
+
+func roads_q123(lv: Node) -> Dictionary:
 	_ensure_roads(lv)
 	return _roads
 
@@ -646,6 +830,13 @@ func roads(lv: Node) -> Dictionary:
 # ------------------------------------------------------------------ the live encounter
 
 func live_of(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = live_of_q123(slot)
+	ValleyLife.QE("wild_encounters.live_of", _qt)
+	return _qr
+
+
+func live_of_q123(slot: int) -> Dictionary:
 	return _live.get(slot, {})
 
 
@@ -654,6 +845,13 @@ func live_of(slot: int) -> Dictionary:
 ## Returns the minute it is: a load turns the sky at once but the valley clock reads the sky after this tick, so it is
 ## asked again here (an age worked out from the hour of the journey left behind would be hours off).
 func _sync_live(lv: Node, log: WildEncounterLog, slot: int, now: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _sync_live_q123(lv, log, slot, now)
+	ValleyLife.QE("wild_encounters._sync_live", _qt)
+	return _qr
+
+
+func _sync_live_q123(lv: Node, log: WildEncounterLog, slot: int, now: float) -> float:
 	log.hold_live(_live)
 	if log.has_loaded(slot):
 		var ad: Variant = lv.get(&"ai_director")
@@ -691,6 +889,12 @@ func _sync_live(lv: Node, log: WildEncounterLog, slot: int, now: float) -> float
 ## one), and the saved encounter stands where it stood. A fight goes on with those who still stood, as hurt as they
 ## were and where they were: the dead stay dead and the choice is not paid or booked again.
 func _take_up(lv: Node, slot: int, row: Dictionary, now: float) -> void:
+	var _qt := ValleyLife.QB()
+	_take_up_q123(lv, slot, row, now)
+	ValleyLife.QE("wild_encounters._take_up", _qt)
+
+
+func _take_up_q123(lv: Node, slot: int, row: Dictionary, now: float) -> void:
 	var cur: Dictionary = _live.get(slot, {})
 	if _on_the_field(lv, cur) and RealmRng.canonical_json(WildEncounterLog.pack_live(cur)) == RealmRng.canonical_json(row):
 		return                                          # a load that failed put the same journey back: its fight goes on
@@ -711,6 +915,12 @@ func _take_up(lv: Node, slot: int, row: Dictionary, now: float) -> void:
 
 
 func _resume_fight(lv: Node, slot: int, e: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_resume_fight_q123(lv, slot, e)
+	ValleyLife.QE("wild_encounters._resume_fight", _qt)
+
+
+func _resume_fight_q123(lv: Node, slot: int, e: Dictionary) -> void:
 	var c: Dictionary = {}
 	for c_v: Variant in choices_of(_spec(String(e["kind"])), e):
 		if String((c_v as Dictionary).get("id", "")) == ("fight" if String(e["fight_choice"]) == AMBUSH else String(e["fight_choice"])):      # cloud SK act
@@ -733,6 +943,13 @@ func _resume_fight(lv: Node, slot: int, e: Dictionary) -> void:
 
 ## Whether the encounter's fighters are on the field now, the fallen too.
 static func _on_the_field(lv: Node, e: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _on_the_field_q123(lv, e)
+	ValleyLife.QE("wild_encounters._on_the_field", _qt)
+	return _qr
+
+
+static func _on_the_field_q123(lv: Node, e: Dictionary) -> bool:
 	var targets := _targets(lv)
 	for fid: Variant in e.get("fighters", []):
 		if targets.has(String(fid)):
@@ -741,16 +958,36 @@ static func _on_the_field(lv: Node, e: Dictionary) -> bool:
 
 
 static func _targets(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _targets_q123(lv)
+	ValleyLife.QE("wild_encounters._targets", _qt)
+	return _qr
+
+
+static func _targets_q123(lv: Node) -> Dictionary:
 	var ce: Variant = lv.get(&"combat_encounters")
 	return (ce as Object).get(&"_targets_by_id") if ce is Object and is_instance_valid(ce) else {}
 
 
 static func _sid(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _sid_q123(lv)
+	ValleyLife.QE("wild_encounters._sid", _qt)
+	return _qr
+
+
+static func _sid_q123(lv: Node) -> int:
 	var s: Object = lv.get(&"session")
 	return int(s.get(&"active_settlement_id")) if s != null else 0
 
 
 func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_live_q123(lv, slot, pos, now)
+	ValleyLife.QE("wild_encounters._tick_live", _qt)
+
+
+func _tick_live_q123(lv: Node, slot: int, pos: Vector3, now: float) -> void:
 	var e: Dictionary = _live[slot]
 	var p := _pacing()
 	var ep: Vector3 = e["pos"]
@@ -769,6 +1006,12 @@ func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
 
 
 func _wander_off(lv: Node, slot: int, e: Dictionary, tell := true) -> void:
+	var _qt := ValleyLife.QB()
+	_wander_off_q123(lv, slot, e, tell)
+	ValleyLife.QE("wild_encounters._wander_off", _qt)
+
+
+func _wander_off_q123(lv: Node, slot: int, e: Dictionary, tell := true) -> void:
 	var tx := _texts(String(e["kind"]))
 	var rum := WildEncounterDirector.fill(String(tx.get("rumour_seen", "")), e["vars"])
 	_trace(lv, slot, e, "passed", "passed", rum, 0, "")
@@ -781,6 +1024,12 @@ func _wander_off(lv: Node, slot: int, e: Dictionary, tell := true) -> void:
 ## Left behind by a trip (fast travel set the body down elsewhere): traced as passed, with no "moved on" toast
 ## on arrival somewhere else.
 func _leave_behind(lv: Node, slot: int, e: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_leave_behind_q123(lv, slot, e)
+	ValleyLife.QE("wild_encounters._leave_behind", _qt)
+
+
+func _leave_behind_q123(lv: Node, slot: int, e: Dictionary) -> void:
 	_trace(lv, slot, e, "passed", "passed", "", 0, "")
 	_notify_hook(lv, e, "passed", {"outcome": "passed"})
 	_clear(lv, slot)
@@ -788,12 +1037,25 @@ func _leave_behind(lv: Node, slot: int, e: Dictionary) -> void:
 
 ## The road party lane W staged for the slot on arrival from a trip ({} when none stands).
 static func road_party_of(lv: Node, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = road_party_of_q123(lv, slot)
+	ValleyLife.QE("wild_encounters.road_party_of", _qt)
+	return _qr
+
+
+static func road_party_of_q123(lv: Node, slot: int) -> Dictionary:
 	var rt := ValleyRoadTravel.find(lv)
 	var party: Dictionary = rt.party_of(slot) if rt != null else {}
 	return party if String(party.get("stage", "")) in ["open", "fight"] else {}
 
 
 func _clear(lv: Node, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_clear_q123(lv, slot)
+	ValleyLife.QE("wild_encounters._clear", _qt)
+
+
+func _clear_q123(lv: Node, slot: int) -> void:
 	var e: Dictionary = _live.get(slot, {})
 	for n: Variant in e.get("nodes", []):
 		if n != null and is_instance_valid(n):
@@ -810,6 +1072,13 @@ func _clear(lv: Node, slot: int) -> void:
 # ------------------------------------------------------------------ the card
 
 func open_card(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_card_q123(lv)
+	ValleyLife.QE("wild_encounters.open_card", _qt)
+	return _qr
+
+
+func open_card_q123(lv: Node) -> Dictionary:
 	var slot := _slot(lv)
 	var e: Dictionary = _live.get(slot, {})
 	if e.is_empty():
@@ -845,11 +1114,24 @@ func open_card(lv: Node) -> Dictionary:
 
 ## Whether a choice is a robbery, a bribe or a fight, read from what it already says it does.
 static func _harms(c: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _harms_q123(c)
+	ValleyLife.QE("wild_encounters._harms", _qt)
+	return _qr
+
+
+static func _harms_q123(c: Dictionary) -> bool:
 	var law := String(c.get("law", (c.get("win", {}) as Dictionary).get("law", "")))
 	return bool(c.get("fight", false)) or String(c.get("standing", "")) == "steal" or DeedJudge.is_harmful(StringName(law))
 
 
 func _ensure_card(lv: Node, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_card_q123(lv, slot)
+	ValleyLife.QE("wild_encounters._ensure_card", _qt)
+
+
+func _ensure_card_q123(lv: Node, slot: int) -> void:
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "WildEncounterCard"
@@ -863,6 +1145,13 @@ func _ensure_card(lv: Node, slot: int) -> void:
 
 ## The player's answer `choice_id` to the live encounter. Returns the outcome record.
 func choose(lv: Node, choice_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q123(lv, choice_id)
+	ValleyLife.QE("wild_encounters.choose", _qt)
+	return _qr
+
+
+func choose_q123(lv: Node, choice_id: String) -> Dictionary:
 	var slot := _slot(lv)
 	var e: Dictionary = _live.get(slot, {})
 	if e.is_empty() or String(e["state"]) != "waiting":
@@ -909,6 +1198,13 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 ## The kind's choices as they stand now: by night where the wild is at its worst, a choice's `hungry` block replaces the
 ## easy answer (cloud PR: waiting beside a feeding pack cost nothing in a Dark Age either).
 static func choices_of(spec: Dictionary, e: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = choices_of_q123(spec, e)
+	ValleyLife.QE("wild_encounters.choices_of", _qt)
+	return _qr
+
+
+static func choices_of_q123(spec: Dictionary, e: Dictionary) -> Array:
 	var hungry := float((e.get("facts", {}) as Dictionary).get("wild_night", 0.0)) >= 0.99
 	return (spec.get("choices", []) as Array).map(func(c: Dictionary) -> Dictionary:
 		if not hungry or not c.has("hungry"):
@@ -929,6 +1225,13 @@ const PEDDLE_UNITS := 3
 ## scouting.act_ambush (outlaws only: an hour in the thorn, then on them before they know; they may hear him) and
 ## trade.act_peddle (before those the data says would buy, a kind's `buys`: the good he has most of, PEDDLE_UNITS of it, at what the stall would give).
 static func sk_choices(s: Object, slot: int, kind: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = sk_choices_q123(s, slot, kind)
+	ValleyLife.QE("wild_encounters.sk_choices", _qt)
+	return _qr
+
+
+static func sk_choices_q123(s: Object, slot: int, kind: String) -> Array:
 	var out: Array = []
 	var spec := _spec(kind)
 	var fs: Dictionary = spec.get("fighters", {})
@@ -961,6 +1264,12 @@ static func sk_choices(s: Object, slot: int, kind: String) -> Array:
 
 ## They did not see him come: every one of them is on his heels when it starts.
 func _surprise(lv: Node, e: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_surprise_q123(lv, e)
+	ValleyLife.QE("wild_encounters._surprise", _qt)
+
+
+func _surprise_q123(lv: Node, e: Dictionary) -> void:
 	var ce := lv.get(&"combat_encounters") as ValleyCombatEncounters
 	for fid: Variant in e.get("fighters", []):
 		if ce != null:
@@ -968,6 +1277,13 @@ func _surprise(lv: Node, e: Dictionary) -> void:
 
 
 static func _base_effects(c: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _base_effects_q123(c)
+	ValleyLife.QE("wild_encounters._base_effects", _qt)
+	return _qr
+
+
+static func _base_effects_q123(c: Dictionary) -> Dictionary:
 	var eff: Dictionary = {}
 	for k: Variant in c.keys():
 		if not (String(k) in ["id", "label", "hint", "needs", "odds", "win", "lose", "won", "hungry"]):
@@ -977,6 +1293,13 @@ static func _base_effects(c: Dictionary) -> Dictionary:
 
 ## Money, wounds, goods, standing, the law, time. Returns {ok, money_delta, hp_delta, standing, law, minutes, text}.
 func apply_effects(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = apply_effects_q123(lv, slot, e, choice_id, eff)
+	ValleyLife.QE("wild_encounters.apply_effects", _qt)
+	return _qr
+
+
+func apply_effects_q123(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Dictionary) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var v: Dictionary = e["vars"]
 	var out := {"ok": true, "kind": String(e["kind"]), "choice": choice_id, "money_delta": 0, "hp_delta": 0, "standing": {}, "law": {}, "minutes": 0}
@@ -1021,6 +1344,13 @@ func apply_effects(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: D
 
 
 func _amount_of(raw: Variant, v: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _amount_of_q123(raw, v)
+	ValleyLife.QE("wild_encounters._amount_of", _qt)
+	return _qr
+
+
+func _amount_of_q123(raw: Variant, v: Dictionary) -> int:
 	if raw is int or raw is float:
 		return int(raw)
 	var t := String(raw)
@@ -1032,6 +1362,13 @@ func _amount_of(raw: Variant, v: Dictionary) -> int:
 
 
 func _standing(s: Object, slot: int, deed: String, mag: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _standing_q123(s, slot, deed, mag)
+	ValleyLife.QE("wild_encounters._standing", _qt)
+	return _qr
+
+
+func _standing_q123(s: Object, slot: int, deed: String, mag: float) -> Dictionary:
 	var prog: Variant = s.get(&"progression")
 	if not (prog is Object) or prog == null or not bool((prog as Object).call(&"has_slot", slot)):
 		return {}
@@ -1049,6 +1386,13 @@ func _standing(s: Object, slot: int, deed: String, mag: float) -> Dictionary:
 
 
 func _law(lv: Node, slot: int, e: Dictionary, kind: String, report_to: String, mag: float, flags: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _law_q123(lv, slot, e, kind, report_to, mag, flags)
+	ValleyLife.QE("wild_encounters._law", _qt)
+	return _qr
+
+
+func _law_q123(lv: Node, slot: int, e: Dictionary, kind: String, report_to: String, mag: float, flags: int) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var dl: Object = s.get(&"deeds") if s != null else null
 	if dl == null:
@@ -1062,6 +1406,13 @@ func _law(lv: Node, slot: int, e: Dictionary, kind: String, report_to: String, m
 
 ## A real place near, told as a teller of `kind` tells one (ValleyRumours: his map, his journal). The teller's line.
 static func _tell_place(lv: Node, e: Dictionary, kind: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _tell_place_q123(lv, e, kind)
+	ValleyLife.QE("wild_encounters._tell_place", _qt)
+	return _qr
+
+
+static func _tell_place_q123(lv: Node, e: Dictionary, kind: String) -> String:
 	var vl := ValleyLife.of(lv)
 	var p: Object = vl.provider("rumours") if vl != null else null
 	var r: Variant = p.call(&"tell", lv, {"kind": kind, "id": "road:%d" % int(e["id"]), "pos": e["pos"], "name": String(_spec(String(e["kind"])).get("who", ""))}) \
@@ -1072,6 +1423,12 @@ static func _tell_place(lv: Node, e: Dictionary, kind: String) -> String:
 
 ## The card closes on an outcome: the trace, the words, the hook's source told.
 func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Dictionary, out: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_finish_q123(lv, slot, e, choice_id, eff, out)
+	ValleyLife.QE("wild_encounters._finish", _qt)
+
+
+func _finish_q123(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Dictionary, out: Dictionary) -> void:
 	var v: Dictionary = e["vars"]
 	var text := WildEncounterDirector.fill(String(eff.get("outcome", "")), v)
 	var rum := WildEncounterDirector.fill(String(eff.get("rumour", "")), v)
@@ -1089,6 +1446,12 @@ func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Diction
 
 
 func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String, rumour: String, money_delta: int, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_trace_q123(lv, slot, e, choice_id, trace, rumour, money_delta, text)
+	ValleyLife.QE("wild_encounters._trace", _qt)
+
+
+func _trace_q123(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String, rumour: String, money_delta: int, text: String) -> void:
 	var s: Object = lv.get(&"session")
 	if trace == "passed":
 		WildEvening.left(WildEncounterLog.of(s).slot(slot), e)
@@ -1113,6 +1476,13 @@ func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String
 
 ## The country's ground in the log row (biome, nearest town's settlement and metres from it); {} in the valley.
 static func _ground_row(e: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _ground_row_q123(e)
+	ValleyLife.QE("wild_encounters._ground_row", _qt)
+	return _qr
+
+
+static func _ground_row_q123(e: Dictionary) -> Dictionary:
 	var g: Dictionary = e.get("ground", {})
 	if String(g.get("biome", "")) == "":
 		return {}
@@ -1120,6 +1490,12 @@ static func _ground_row(e: Dictionary) -> Dictionary:
 
 
 func _notify_hook(lv: Node, e: Dictionary, choice_id: String, out: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_notify_hook_q123(lv, e, choice_id, out)
+	ValleyLife.QE("wild_encounters._notify_hook", _qt)
+
+
+func _notify_hook_q123(lv: Node, e: Dictionary, choice_id: String, out: Dictionary) -> void:
 	var hook: Dictionary = e.get("hook", {})
 	var src := String(hook.get("source", ""))
 	if src == "" or src == PROVIDER:
@@ -1133,6 +1509,13 @@ func _notify_hook(lv: Node, e: Dictionary, choice_id: String, out: Dictionary) -
 # ------------------------------------------------------------------ fights with bodies
 
 func _start_fight(lv: Node, slot: int, e: Dictionary, c: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _start_fight_q123(lv, slot, e, c)
+	ValleyLife.QE("wild_encounters._start_fight", _qt)
+	return _qr
+
+
+func _start_fight_q123(lv: Node, slot: int, e: Dictionary, c: Dictionary) -> bool:
 	var ids := _spawn_fighters(lv, slot, e)
 	if ids.is_empty():
 		return false
@@ -1147,12 +1530,26 @@ func _start_fight(lv: Node, slot: int, e: Dictionary, c: Dictionary) -> bool:
 
 
 static func _fighter_id(slot: int, e: Dictionary, i: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _fighter_id_q123(slot, e, i)
+	ValleyLife.QE("wild_encounters._fighter_id", _qt)
+	return _qr
+
+
+static func _fighter_id_q123(slot: int, e: Dictionary, i: int) -> String:
 	return "wild_%d_%d_%d" % [slot, int(e["id"]), i]
 
 
 ## The encounter's fighters set on the field, closing in; returns their ids. `rows` (a load: one per fighter, in
 ## order): {dead | gone} is not set down again, {hp_m, at} stands there with that health.
 func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _spawn_fighters_q123(lv, slot, e, rows)
+	ValleyLife.QE("wild_encounters._spawn_fighters", _qt)
+	return _qr
+
+
+func _spawn_fighters_q123(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Array:
 	var ce: Object = lv.get(&"combat_encounters")
 	if ce == null or not is_instance_valid(ce) or not ce.has_method(&"spawn_battle_fighter"):
 		return []
@@ -1207,10 +1604,23 @@ func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Ar
 
 ## How many fights this player has had on the road (cloud SK magic: the first is never against a caster).
 func _fights_before(lv: Node, slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _fights_before_q123(lv, slot)
+	ValleyLife.QE("wild_encounters._fights_before", _qt)
+	return _qr
+
+
+func _fights_before_q123(lv: Node, slot: int) -> int:
 	return WildEncounterLog.of(lv.get(&"session")).entries(slot).filter(func(x: Dictionary) -> bool: return String(x.get("choice", "")) == "fight").size()
 
 
 func _tick_fight(lv: Node, slot: int, e: Dictionary, pos: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_fight_q123(lv, slot, e, pos)
+	ValleyLife.QE("wild_encounters._tick_fight", _qt)
+
+
+func _tick_fight_q123(lv: Node, slot: int, e: Dictionary, pos: Vector3) -> void:
 	var ce: Object = lv.get(&"combat_encounters")
 	if ce == null or not is_instance_valid(ce):
 		return
@@ -1276,10 +1686,23 @@ func _tick_fight(lv: Node, slot: int, e: Dictionary, pos: Vector3) -> void:
 ## Who and what stands on the road for each kind is data (wild_encounters.json "looks", "beast_looks"): people as
 ## NpcAssembler.look_for's own fields with what they hold, animals as CreatureLibrary species, the vehicle's assembly.
 func _fighter_seed(lv: Node, e: Dictionary, i: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _fighter_seed_q123(lv, e, i)
+	ValleyLife.QE("wild_encounters._fighter_seed", _qt)
+	return _qr
+
+
+func _fighter_seed_q123(lv: Node, e: Dictionary, i: int) -> int:
 	return _seed(lv.get(&"session")) * 131 + int(e["id"]) * 17 + i
 
 
 func _build_bodies(lv: Node, e: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_build_bodies_q123(lv, e)
+	ValleyLife.QE("wild_encounters._build_bodies", _qt)
+
+
+func _build_bodies_q123(lv: Node, e: Dictionary) -> void:
 	if not StandIns.shown():
 		return
 	var ce: Object = lv.get(&"combat_encounters")
@@ -1341,6 +1764,12 @@ func _build_bodies(lv: Node, e: Dictionary) -> void:
 
 
 func _clear_bodies(e: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_clear_bodies_q123(e)
+	ValleyLife.QE("wild_encounters._clear_bodies", _qt)
+
+
+func _clear_bodies_q123(e: Dictionary) -> void:
 	for n: Variant in e.get("nodes", []):
 		if n != null and is_instance_valid(n):
 			(n as Node).queue_free()
@@ -1352,6 +1781,13 @@ func _clear_bodies(e: Dictionary) -> void:
 ## The director's pick for a fast-travel road encounter (the travel roll already said one happens): the kind,
 ## its cast, a short outcome text, logged and remembered for the slot. {kind ("" for none), text}.
 static func travel_encounter(session: Object, slot: int, ent_id: int, tick: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = travel_encounter_q123(session, slot, ent_id, tick)
+	ValleyLife.QE("wild_encounters.travel_encounter", _qt)
+	return _qr
+
+
+static func travel_encounter_q123(session: Object, slot: int, ent_id: int, tick: int) -> Dictionary:
 	var d := WildEncounterDirector.doc()
 	if d.is_empty():
 		return {"kind": "", "text": ""}
@@ -1406,6 +1842,13 @@ static func travel_encounter(session: Object, slot: int, ent_id: int, tick: int)
 ## Cloud SK: the slot's scouting on how often the road brings a meeting: self always, band when his war band has
 ## living members with him (scouting.encounter_rate_mult).
 static func scout_rate(s: Object, slot: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = scout_rate_q123(s, slot)
+	ValleyLife.QE("wild_encounters.scout_rate", _qt)
+	return _qr
+
+
+static func scout_rate_q123(s: Object, slot: int) -> float:
 	var bk := SkillBook.of(s) if s != null else null
 	if bk == null:
 		return 1.0
@@ -1418,11 +1861,25 @@ static func scout_rate(s: Object, slot: int) -> float:
 
 ## Cloud SK: chance added to a road encounter's risky answer (scouting.odds_add).
 static func scout_odds(s: Object, slot: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = scout_odds_q123(s, slot)
+	ValleyLife.QE("wild_encounters.scout_odds", _qt)
+	return _qr
+
+
+static func scout_odds_q123(s: Object, slot: int) -> float:
 	var bk := SkillBook.of(s) if s != null else null
 	return bk.fx(slot, "scouting.odds_add") if bk != null else 0.0
 
 
 static func rate_of(s: Object) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = rate_of_q123(s)
+	ValleyLife.QE("wild_encounters.rate_of", _qt)
+	return _qr
+
+
+static func rate_of_q123(s: Object) -> float:
 	var ov: Dictionary = _JourneyKnobs.overrides_of(s)
 	var wild := int(TownWorld.levels(ov)["wild"])                # a wilder world's roads are less quiet (cloud PR)
 	var night := false
@@ -1433,15 +1890,36 @@ static func rate_of(s: Object) -> float:
 
 
 static func _seed(s: Object) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _seed_q123(s)
+	ValleyLife.QE("wild_encounters._seed", _qt)
+	return _qr
+
+
+static func _seed_q123(s: Object) -> int:
 	return int(s.get(&"world_seed")) if s != null else 1
 
 
 static func _tick(s: Object) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _tick_q123(s)
+	ValleyLife.QE("wild_encounters._tick", _qt)
+	return _qr
+
+
+static func _tick_q123(s: Object) -> int:
 	var ch: Object = s.get(&"chronicle") if s != null else null
 	return int(ch.call(&"get_tick")) if ch != null and ch.has_method(&"get_tick") else 0
 
 
 static func money_of(s: Object, slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = money_of_q123(s, slot)
+	ValleyLife.QE("wild_encounters.money_of", _qt)
+	return _qr
+
+
+static func money_of_q123(s: Object, slot: int) -> int:
 	var sf: Object = s.get(&"surfaces") if s != null else null
 	if sf == null or not bool(sf.call(&"has_player", slot)):
 		return 0
@@ -1449,11 +1927,25 @@ static func money_of(s: Object, slot: int) -> int:
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q123(lv)
+	ValleyLife.QE("wild_encounters._slot", _qt)
+	return _qr
+
+
+static func _slot_q123(lv: Node) -> int:
 	return int(lv.get(&"local_slot")) if lv != null else 0
 
 
 ## Game minutes on the valley clock the player sees (day * 1440 + minute); the Chronicle's tick without one.
 static func now_min(lv: Node) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = now_min_q123(lv)
+	ValleyLife.QE("wild_encounters.now_min", _qt)
+	return _qr
+
+
+static func now_min_q123(lv: Node) -> float:
 	var ad: Variant = lv.get(&"ai_director")
 	if ad is Object and ad != null and is_instance_valid(ad):
 		var clk: Variant = (ad as Object).get(&"clock")
@@ -1463,6 +1955,13 @@ static func now_min(lv: Node) -> float:
 
 
 static func hour_of(lv: Node) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = hour_of_q123(lv)
+	ValleyLife.QE("wild_encounters.hour_of", _qt)
+	return _qr
+
+
+static func hour_of_q123(lv: Node) -> float:
 	var ad: Variant = lv.get(&"ai_director")
 	if ad is Object and ad != null and is_instance_valid(ad):
 		var clk: Variant = (ad as Object).get(&"clock")
@@ -1472,6 +1971,13 @@ static func hour_of(lv: Node) -> float:
 
 
 static func _ground(lv: Node, x: float, z: float, fallback: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _ground_q123(lv, x, z, fallback)
+	ValleyLife.QE("wild_encounters._ground", _qt)
+	return _qr
+
+
+static func _ground_q123(lv: Node, x: float, z: float, fallback: float) -> float:
 	var w: Object = lv.get(&"world")
 	if w != null and is_instance_valid(w) and w.has_method(&"ground_y_at"):
 		return float(w.call(&"ground_y_at", x, z))       # the world's ground: the basin's, or the country's past it
@@ -1484,6 +1990,13 @@ static func _ground(lv: Node, x: float, z: float, fallback: float) -> float:
 
 ## The world's region design when the country round Belorgard is on (null with the region off: the valley as it was).
 static func design_of(lv: Node) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = design_of_q123(lv)
+	ValleyLife.QE("wild_encounters.design_of", _qt)
+	return _qr
+
+
+static func design_of_q123(lv: Node) -> Object:
 	var w: Object = lv.get(&"world") if lv != null else null
 	if w == null or not is_instance_valid(w):
 		return null
@@ -1495,10 +2008,24 @@ static func design_of(lv: Node) -> Object:
 
 
 static func is_country(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_country_q123(lv)
+	ValleyLife.QE("wild_encounters.is_country", _qt)
+	return _qr
+
+
+static func is_country_q123(lv: Node) -> bool:
 	return design_of(lv) != null
 
 
 static func biome_at(lv: Node, x: float, z: float) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = biome_at_q123(lv, x, z)
+	ValleyLife.QE("wild_encounters.biome_at", _qt)
+	return _qr
+
+
+static func biome_at_q123(lv: Node, x: float, z: float) -> String:
 	var dz := design_of(lv)
 	return String(dz.call(&"biome_at", x, z)) if dz != null else ""
 
@@ -1506,6 +2033,13 @@ static func biome_at(lv: Node, x: float, z: float) -> String:
 ## The towns of this world as places: the world's hamlet places ({idx, settlement_id, pos, radius_m}, Belorgard at the
 ## origin) in the country; [] with the region off.
 static func towns(lv: Node) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = towns_q123(lv)
+	ValleyLife.QE("wild_encounters.towns", _qt)
+	return _qr
+
+
+static func towns_q123(lv: Node) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not is_country(lv):
 		return out
@@ -1522,6 +2056,13 @@ static func towns(lv: Node) -> Array[Dictionary]:
 ## as before. Region on: inside any hamlet's pad (radius_m + country.town_pad_m), Belorgard's never less than
 ## town_clear_m round the origin.
 static func town_at(lv: Node, pos: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = town_at_q123(lv, pos)
+	ValleyLife.QE("wild_encounters.town_at", _qt)
+	return _qr
+
+
+static func town_at_q123(lv: Node, pos: Vector3) -> Dictionary:
 	var p := _pacing()
 	var xz := Vector2(pos.x, pos.z)
 	var clear := float(p.get("town_clear_m", 85.0))
@@ -1544,24 +2085,58 @@ static func town_at(lv: Node, pos: Vector3) -> Dictionary:
 
 ## What an encounter records of the ground it was drawn on (tests and the dev overlay compare it with the world).
 static func ground_of(place: Dictionary, at: Vector3, from := Vector3.INF) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = ground_of_q123(place, at, from)
+	ValleyLife.QE("wild_encounters.ground_of", _qt)
+	return _qr
+
+
+static func ground_of_q123(place: Dictionary, at: Vector3, from := Vector3.INF) -> Dictionary:
 	return {"at": at, "from": from, "biome": String(place.get("biome", "")), "on_road": bool(place.get("on_road", false)),
 		"road": String(place.get("road", "")), "klass": String(place.get("klass", "")), "road_kind": String(place.get("road_kind", "")),
 		"town_idx": int(place.get("town_idx", -1)), "town_sid": int(place.get("town_sid", 0)), "town_m": float(place.get("town_m", -1.0))}
 
 
 static func _pacing() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _pacing_q123()
+	ValleyLife.QE("wild_encounters._pacing", _qt)
+	return _qr
+
+
+static func _pacing_q123() -> Dictionary:
 	return WildEncounterDirector.pacing(WildEncounterDirector.doc())
 
 
 static func _spec(kind: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _spec_q123(kind)
+	ValleyLife.QE("wild_encounters._spec", _qt)
+	return _qr
+
+
+static func _spec_q123(kind: String) -> Dictionary:
 	return (WildEncounterDirector.doc().get("kinds", {}) as Dictionary).get(kind, {})
 
 
 static func _texts(kind: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _texts_q123(kind)
+	ValleyLife.QE("wild_encounters._texts", _qt)
+	return _qr
+
+
+static func _texts_q123(kind: String) -> Dictionary:
 	return _spec(kind).get("texts", {})
 
 
 func _toast(lv: Node, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q123(lv, text)
+	ValleyLife.QE("wild_encounters._toast", _qt)
+
+
+func _toast_q123(lv: Node, text: String) -> void:
 	if text == "":
 		return
 	var hud: Variant = lv.get(&"hud")

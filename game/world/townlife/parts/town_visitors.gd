@@ -24,15 +24,36 @@ var look: Dictionary = {}       # what stands now, for tests and the PC's pictur
 
 
 static func cfg() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cfg_q108()
+	ValleyLife.QE("town_visitors.cfg", _qt)
+	return _qr
+
+
+static func cfg_q108() -> Dictionary:
 	return TownCatalog.top().get("visitors", {}) as Dictionary
 
 
 static func words(key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = words_q108(key)
+	ValleyLife.QE("town_visitors.words", _qt)
+	return _qr
+
+
+static func words_q108(key: String) -> String:
 	return String((cfg().get("words", {}) as Dictionary).get(key, ""))
 
 
 ## The kinds that come on the market day of `week` (pure): `per_market` of the order's, another draw each week.
 static func who(seed: int, week: int, n := -1) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = who_q108(seed, week, n)
+	ValleyLife.QE("town_visitors.who", _qt)
+	return _qr
+
+
+static func who_q108(seed: int, week: int, n := -1) -> Array[String]:
 	var rows: Array = []
 	var order: Array = cfg().get("order", []) as Array
 	for i in order.size():
@@ -46,14 +67,35 @@ static func who(seed: int, week: int, n := -1) -> Array[String]:
 
 ## Whether `day` is the walked town's market day (TownRhythm's own reckoning).
 static func is_market(seed: int, town: Dictionary, day: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_market_q108(seed, town, day)
+	ValleyLife.QE("town_visitors.is_market", _qt)
+	return _qr
+
+
+static func is_market_q108(seed: int, town: Dictionary, day: int) -> bool:
 	return bool(TownRhythm.day_of(seed, town, day, 12.0).get("market_day", false))
 
 
 static func _week(day: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _week_q108(day)
+	ValleyLife.QE("town_visitors._week", _qt)
+	return _qr
+
+
+static func _week_q108(day: int) -> int:
 	return floori(float(day) / 7.0)
 
 
 static func _kept_away(crises: Array) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _kept_away_q108(crises)
+	ValleyLife.QE("town_visitors._kept_away", _qt)
+	return _qr
+
+
+static func _kept_away_q108(crises: Array) -> bool:
 	return crises.any(func(c: Variant) -> bool: return c in (cfg().get("stay_away", []) as Array))
 
 
@@ -61,6 +103,13 @@ static func _kept_away(crises: Array) -> bool:
 
 ## The visiting traders' business records on day `day` of the valley, [] when none come.
 func on_day(tl: Object, lv: Node, day: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = on_day_q108(tl, lv, day)
+	ValleyLife.QE("town_visitors.on_day", _qt)
+	return _qr
+
+
+func on_day_q108(tl: Object, lv: Node, day: int) -> Array:
 	var town: Dictionary = tl.call(&"town_of", lv, TownLife.VALLEY_SID) as Dictionary
 	if town.is_empty() or cfg().is_empty():
 		return []
@@ -86,6 +135,13 @@ func on_day(tl: Object, lv: Node, day: int) -> Array:
 
 ## The traders who stand on the cross now: from `up_from` to `down_from` o'clock on market day.
 func today(tl: Object, lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = today_q108(tl, lv)
+	ValleyLife.QE("town_visitors.today", _qt)
+	return _qr
+
+
+func today_q108(tl: Object, lv: Node) -> Array:
 	var hour := TownLife.hour_of(lv)
 	if hour < float(cfg().get("up_from", 6)) or hour >= float(cfg().get("down_from", 18)):
 		return []
@@ -94,6 +150,13 @@ func today(tl: Object, lv: Node) -> Array:
 
 ## The fronts of the market's own stalls (the AI's place anchors), and the middle of the square they stand round.
 static func _fronts(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _fronts_q108(lv)
+	ValleyLife.QE("town_visitors._fronts", _qt)
+	return _qr
+
+
+static func _fronts_q108(lv: Node) -> Array:
 	var ai: Variant = lv.get(&"ai_director")
 	var places: Variant = (ai as Object).get(&"places") if ai is Object and is_instance_valid(ai) else null
 	var out: Array = []
@@ -106,6 +169,13 @@ static func _fronts(lv: Node) -> Array:
 
 
 static func _middle(fronts: Array) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _middle_q108(fronts)
+	ValleyLife.QE("town_visitors._middle", _qt)
+	return _qr
+
+
+static func _middle_q108(fronts: Array) -> Vector3:
 	var c := Vector3.ZERO
 	for f: Vector3 in fronts:
 		c += f / float(fronts.size())
@@ -115,6 +185,13 @@ static func _middle(fronts: Array) -> Vector3:
 ## Where a stall can stand: the first of the data's offsets from the square's middle that no wall, stall or door takes, and apart
 ## from one another. The same for a journey: the town's boxes do not move.
 func spots(tl: Object, lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = spots_q108(tl, lv)
+	ValleyLife.QE("town_visitors.spots", _qt)
+	return _qr
+
+
+func spots_q108(tl: Object, lv: Node) -> Array:
 	var ai: Variant = lv.get(&"ai_director")
 	if not (ai is Object) or not is_instance_valid(ai):
 		return []
@@ -146,6 +223,13 @@ func spots(tl: Object, lv: Node) -> Array:
 
 ## "Tomorrow is market day ...", from `eve_from` on the day before one; "" else.
 func eve_line(tl: Object, lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = eve_line_q108(tl, lv)
+	ValleyLife.QE("town_visitors.eve_line", _qt)
+	return _qr
+
+
+func eve_line_q108(tl: Object, lv: Node) -> String:
 	if TownLife.hour_of(lv) < float(cfg().get("eve_from", 16)):
 		return ""
 	var names := on_day(tl, lv, TownLife.today(lv) + 1).map(func(b: Dictionary) -> String: return "%s (%s)" % [b["name"], (TownCatalog.kind(String(b["kind"])).get("words", {}) as Dictionary).get("noun", "")])
@@ -158,12 +242,25 @@ func eve_line(tl: Object, lv: Node) -> String:
 
 
 func extra_body(tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = extra_body_q108(tl, lv, biz, _st)
+	ValleyLife.QE("town_visitors.extra_body", _qt)
+	return _qr
+
+
+func extra_body_q108(tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> String:
 	return eve_line(tl, lv) if String(biz.get("sid", "")) == TownLife.VALLEY_SID and not bool(biz.get("visiting", false)) else ""
 
 
 # ------------------------------------------------------------------ what stands there
 
 func tick(tl: Object, lv: Node, _dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q108(tl, lv, _dt)
+	ValleyLife.QE("town_visitors.tick", _qt)
+
+
+func tick_q108(tl: Object, lv: Node, _dt: float) -> void:
 	var here := today(tl, lv)
 	var key := ",".join(PackedStringArray(here.map(func(b: Dictionary) -> String: return "%s@%s" % [b["bid"], b["pos"]])))
 	if key == _drawn:

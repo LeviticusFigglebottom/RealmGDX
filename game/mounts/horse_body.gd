@@ -141,6 +141,12 @@ func _init() -> void:
 
 
 func setup(p_id: String, p_terrain: HorseTerrain, p_visuals: bool) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q38(p_id, p_terrain, p_visuals)
+	ValleyLife.QE("horse_body.setup", _qt)
+
+
+func setup_q38(p_id: String, p_terrain: HorseTerrain, p_visuals: bool) -> void:
 	horse_id = p_id
 	horse_name = String(MountData.horse(p_id).get("name", p_id.capitalize()))
 	terrain = p_terrain
@@ -163,11 +169,24 @@ func setup(p_id: String, p_terrain: HorseTerrain, p_visuals: bool) -> void:
 
 
 func forward() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = forward_q38()
+	ValleyLife.QE("horse_body.forward", _qt)
+	return _qr
+
+
+func forward_q38() -> Vector3:
 	return Vector3(sin(heading), 0.0, cos(heading))
 
 
 ## Puts her at `p` (on the ground there) facing `yaw`, standing still.
 func place(p: Vector3, yaw: float) -> void:
+	var _qt := ValleyLife.QB()
+	place_q38(p, yaw)
+	ValleyLife.QE("horse_body.place", _qt)
+
+
+func place_q38(p: Vector3, yaw: float) -> void:
 	heading = wrapf(yaw, -PI, PI)
 	speed = 0.0
 	yaw_rate = 0.0
@@ -184,20 +203,46 @@ func place(p: Vector3, yaw: float) -> void:
 
 ## The saddle's seat in the world (where the rider's hips sit).
 func seat_world() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = seat_world_q38()
+	ValleyLife.QE("horse_body.seat_world", _qt)
+	return _qr
+
+
+func seat_world_q38() -> Vector3:
 	return global_transform * (rig.point("seat") if rig != null else _seat)
 
 
 func velocity() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = velocity_q38()
+	ValleyLife.QE("horse_body.velocity", _qt)
+	return _qr
+
+
+func velocity_q38() -> Vector3:
 	return travel * speed
 
 
 # ------------------------------------------------------------------ ticking
 
 func _enter_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_enter_tree_q38()
+	ValleyLife.QE("horse_body._enter_tree", _qt)
+
+
+func _enter_tree_q38() -> void:
 	TickSmooth.ask(self)
 
 
 func _physics_process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_physics_process_q38(dt)
+	ValleyLife.QE("horse_body._physics_process", _qt)
+
+
+func _physics_process_q38(dt: float) -> void:
 	if rider != null and is_instance_valid(rider) and rider.saddle != null and rider.fsm.hitstop > 0.0:
 		_place_rider()                 # the blow's held frame holds them both
 		return
@@ -206,6 +251,12 @@ func _physics_process(dt: float) -> void:
 
 
 func tick(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q38(dt)
+	ValleyLife.QE("horse_body.tick", _qt)
+
+
+func tick_q38(dt: float) -> void:
 	if dt <= 0.0:
 		return
 	var t0 := Time.get_ticks_usec()
@@ -247,6 +298,12 @@ func tick(dt: float) -> void:
 
 
 func _rest(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_rest_q38(dt)
+	ValleyLife.QE("horse_body._rest", _qt)
+
+
+func _rest_q38(dt: float) -> void:
 	speed = 0.0
 	yaw_rate = 0.0
 	gait = &"halt"
@@ -256,6 +313,12 @@ func _rest(dt: float) -> void:
 
 ## Sets her off toward `target`, on her own legs over the ground; to `caller` when he is given, wherever he goes meanwhile (HorseComes).
 func call_to(target: Vector3, caller: Node3D = null) -> void:
+	var _qt := ValleyLife.QB()
+	call_to_q38(target, caller)
+	ValleyLife.QE("horse_body.call_to", _qt)
+
+
+func call_to_q38(target: Vector3, caller: Node3D = null) -> void:
 	call_target = target
 	comes = HorseComes.new(self, target, caller)
 	call_t = 0.0
@@ -265,6 +328,13 @@ func call_to(target: Vector3, caller: Node3D = null) -> void:
 
 
 func _call_intent(dt: float) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _call_intent_q38(dt)
+	ValleyLife.QE("horse_body._call_intent", _qt)
+	return _qr
+
+
+func _call_intent_q38(dt: float) -> Vector3:
 	call_t += dt
 	comes.step(dt)
 	call_target = comes.him()
@@ -278,6 +348,13 @@ func _call_intent(dt: float) -> Vector3:
 
 ## Toward `dir` round what she refuses, thought over ten times a second.
 func _around(dir: Vector3, dt: float) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _around_q38(dir, dt)
+	ValleyLife.QE("horse_body._around", _qt)
+	return _qr
+
+
+func _around_q38(dir: Vector3, dt: float) -> Vector3:
 	_fan_t -= dt
 	if _fan_t > 0.0 and _fan_dir != Vector3.ZERO:
 		return _fan_dir
@@ -288,6 +365,13 @@ func _around(dir: Vector3, dt: float) -> Vector3:
 
 ## Whether she could not stand at `p` turned `yaw`, or (unless it is her journey's end) not go on from there.
 func refuses_at(p: Vector3, yaw: float, end := false) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = refuses_at_q38(p, yaw, end)
+	ValleyLife.QE("horse_body.refuses_at", _qt)
+	return _qr
+
+
+func refuses_at_q38(p: Vector3, yaw: float, end := false) -> bool:
 	var d := Vector3(sin(yaw), 0.0, cos(yaw))
 	var f := p + d * BODY_HALF
 	var r := p - d * BODY_HALF
@@ -316,6 +400,13 @@ func refuses_at(p: Vector3, yaw: float, end := false) -> bool:
 
 
 func _fan(dir: Vector3, dt: float) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _fan_q38(dir, dt)
+	ValleyLife.QE("horse_body._fan", _qt)
+	return _qr
+
+
+func _fan_q38(dir: Vector3, dt: float) -> Vector3:
 	# Around what she refuses: the first of a fan of headings whose ground she would take, keeping to the side she
 	# chose until the way to the caller has been clear for a moment (so she rounds a corner instead of dithering).
 	if _blocked_along(dir, 2.5) == &"":
@@ -337,6 +428,12 @@ func _fan(dir: Vector3, dt: float) -> Vector3:
 
 
 func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool, ahead := false) -> void:
+	var _qt := ValleyLife.QB()
+	_step_q38(dir_in, sprint, collect, dt, ridden, ahead)
+	ValleyLife.QE("horse_body._step", _qt)
+
+
+func _step_q38(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool, ahead := false) -> void:
 	var fwd := forward()
 	var dir := Vector3(dir_in.x, 0.0, dir_in.z)
 	var want := 0.0
@@ -442,11 +539,25 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 
 ## Out of her depth: she swims.
 func afloat() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = afloat_q38()
+	ValleyLife.QE("horse_body.afloat", _qt)
+	return _qr
+
+
+func afloat_q38() -> bool:
 	return water_depth > MountData.rf("deep_m", 1.1)
 
 
 ## Where her hooves are at (x, z): on the ground, or under her as she swims.
 func foot_y(x: float, z: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = foot_y_q38(x, z)
+	ValleyLife.QE("horse_body.foot_y", _qt)
+	return _qr
+
+
+func foot_y_q38(x: float, z: float) -> float:
 	var g := terrain.ground_y(x, z)
 	var w := terrain.water_y(Vector3(x, g, z))
 	return maxf(g, w - MountData.rf("swim_draft_m", 1.15)) if is_finite(w) else g
@@ -455,6 +566,13 @@ func foot_y(x: float, z: float) -> float:
 ## `np` with what the running water adds to her step: all of it where she swims, less the shallower she stands. It lays her
 ## against a bank, never up on one.
 func _carried(np: Vector3, dt: float) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _carried_q38(np, dt)
+	ValleyLife.QE("horse_body._carried", _qt)
+	return _qr
+
+
+func _carried_q38(np: Vector3, dt: float) -> Vector3:
 	var lo := MountData.rf("wade_m", 0.35)
 	if water_depth <= lo:
 		return np
@@ -470,6 +588,13 @@ func _carried(np: Vector3, dt: float) -> Vector3:
 
 ## The way to the nearest ground she can stand on, if she is out of her depth; ZERO: she is not.
 func _ashore() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _ashore_q38()
+	ValleyLife.QE("horse_body._ashore", _qt)
+	return _qr
+
+
+func _ashore_q38() -> Vector3:
 	var p := global_position
 	var g := terrain.ground_y(p.x, p.z)
 	var w := terrain.water_y(Vector3(p.x, g, p.z))
@@ -487,6 +612,12 @@ func _ashore() -> Vector3:
 
 
 func _stamina(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_stamina_q38(dt)
+	ValleyLife.QE("horse_body._stamina", _qt)
+
+
+func _stamina_q38(dt: float) -> void:
 	var g := MountData.gait(gait)
 	var drain := float(g.get("drain", 0.0))
 	if afloat() and mode == &"ridden":
@@ -504,6 +635,13 @@ func _stamina(dt: float) -> void:
 
 ## The rise per metre of the ground ahead along `d` (unit, flat), measured between two points by the chest.
 func _grade(d: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _grade_q38(d)
+	ValleyLife.QE("horse_body._grade", _qt)
+	return _qr
+
+
+func _grade_q38(d: Vector3) -> float:
 	var p := global_position
 	var a := p + d * (BODY_HALF * 0.5 + PROBE_NEAR)
 	var b := p + d * (BODY_HALF * 0.5 + PROBE_FAR)
@@ -515,6 +653,13 @@ func _grade(d: Vector3) -> float:
 ## water no deeper than where she stands is no reason to stay. Without it the river was a trap: in over a bank of up to 1.1 m,
 ## out only up a slope of 36 degrees (QA audit 4, (-58, 20)).
 func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = _blocked_along_q38(d, reach, from_p)
+	ValleyLife.QE("horse_body._blocked_along", _qt)
+	return _qr
+
+
+func _blocked_along_q38(d: Vector3, reach: float, from_p := Vector3.INF) -> StringName:
 	var p := from_p if from_p.is_finite() else global_position
 	var a := p + d * (BODY_HALF * 0.5 + PROBE_NEAR)
 	var b := p + d * (BODY_HALF * 0.5 + PROBE_FAR * maxf(reach, 1.0))
@@ -575,6 +720,13 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 
 ## A wall before her chest from `p` along `d`, looked for `up` higher than on the level.
 func _wall_along(p: Vector3, d: Vector3, up: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _wall_along_q38(p, d, up)
+	ValleyLife.QE("horse_body._wall_along", _qt)
+	return _qr
+
+
+func _wall_along_q38(p: Vector3, d: Vector3, up: float) -> bool:
 	if not is_inside_tree():
 		return false
 	var space := get_world_3d().direct_space_state
@@ -588,6 +740,12 @@ func _wall_along(p: Vector3, d: Vector3, up: float) -> bool:
 # ------------------------------------------------------------------ drawing
 
 func _apply_frame(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_apply_frame_q38(dt)
+	ValleyLife.QE("horse_body._apply_frame", _qt)
+
+
+func _apply_frame_q38(dt: float) -> void:
 	var gd := MountData.gait(gait)
 	var was := _phase
 	_phase += absf(speed) * dt / maxf(float(gd.get("stride_m", 1.5)), 0.1)
@@ -600,6 +758,12 @@ func _apply_frame(dt: float) -> void:
 
 
 func _apply_visual(dt := 0.0) -> void:
+	var _qt := ValleyLife.QB()
+	_apply_visual_q38(dt)
+	ValleyLife.QE("horse_body._apply_visual", _qt)
+
+
+func _apply_visual_q38(dt := 0.0) -> void:
 	var p := global_position if is_inside_tree() else position
 	if terrain != null:
 		var f := p + forward() * BODY_HALF
@@ -615,20 +779,46 @@ func _apply_visual(dt := 0.0) -> void:
 
 
 func _set_frame(f: String) -> void:
+	var _qt := ValleyLife.QB()
+	_set_frame_q38(f)
+	ValleyLife.QE("horse_body._set_frame", _qt)
+
+
+func _set_frame_q38(f: String) -> void:
 	_frame = f
 
 
 ## Where in her stride she is, in words: "stand", "graze", or a gait's first or second half ("walk_a", "run_b").
 func frame() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = frame_q38()
+	ValleyLife.QE("horse_body.frame", _qt)
+	return _qr
+
+
+func frame_q38() -> String:
 	return _frame
 
 
 func draw_meshes() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = draw_meshes_q38()
+	ValleyLife.QE("horse_body.draw_meshes", _qt)
+	return _qr
+
+
+func draw_meshes_q38() -> int:
 	return 1 if (rig != null and rig.skin != null and rig.skin.visible and visible) else 0
 
 
 ## Moves her body: the gait on its beats, or what a horse does with her time when nothing is asked of her.
 func animate(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	animate_q38(dt)
+	ValleyLife.QE("horse_body.animate", _qt)
+
+
+func animate_q38(dt: float) -> void:
 	if rig == null:
 		return
 	if not visuals and rider == null:
@@ -675,6 +865,12 @@ func animate(dt: float) -> void:
 ## Standing: she looks about, rests a hind leg, crops the grass when she is loose, shakes herself, and puts her nose
 ## out to somebody she knows who stands by her head.
 func _idle(dt: float, cam: Camera3D) -> void:
+	var _qt := ValleyLife.QB()
+	_idle_q38(dt, cam)
+	ValleyLife.QE("horse_body._idle", _qt)
+
+
+func _idle_q38(dt: float, cam: Camera3D) -> void:
 	rig.look_at_point = Vector3.INF
 	var near := 1e9
 	if cam != null and rider == null:
@@ -717,6 +913,12 @@ func _idle(dt: float, cam: Camera3D) -> void:
 
 ## Something she does once, in time with her voice: "neigh", "shake". Only while she stands.
 func express(what: String) -> void:
+	var _qt := ValleyLife.QB()
+	express_q38(what)
+	ValleyLife.QE("horse_body.express", _qt)
+
+
+func express_q38(what: String) -> void:
 	if rig == null or absf(speed) > 0.1 or not rig.motion.clips.has(what):
 		return
 	_idle_clip = what
@@ -731,6 +933,12 @@ var _shy_yaw := 0.0                  # ... that way (rad/s)
 
 ## A lance went home: the shock takes the way off her, her head comes up and her quarters under her.
 func checked(left: float) -> void:
+	var _qt := ValleyLife.QB()
+	checked_q38(left)
+	ValleyLife.QE("horse_body.checked", _qt)
+
+
+func checked_q38(left: float) -> void:
 	speed *= left
 	sprint_t = 0.0
 	if rig != null:
@@ -740,6 +948,12 @@ func checked(left: float) -> void:
 ## A blow on her rider or on her: she sinks away from it, swings off a little from the side it came from, and loses a
 ## stride. `push`: the way the blow went (world).
 func struck(push: Vector3, hard: bool) -> void:
+	var _qt := ValleyLife.QB()
+	struck_q38(push, hard)
+	ValleyLife.QE("horse_body.struck", _qt)
+
+
+func struck_q38(push: Vector3, hard: bool) -> void:
 	var local := Basis(Vector3.UP, heading).inverse() * Vector3(push.x, 0.0, push.z)
 	var way := signf(local.x) if absf(local.x) > 0.05 else (1.0 if owner_slot % 2 == 0 else -1.0)
 	_shy_t = FLINCH_S
@@ -753,6 +967,12 @@ func struck(push: Vector3, hard: bool) -> void:
 ## Cloud WE: she shies at the sky (thunder, the air humming before a bolt): ears back, a short swerve to `way` (-1, 1), a
 ## little way lost, no jolt that could cost a rider his seat.
 func shy(way: float) -> void:
+	var _qt := ValleyLife.QB()
+	shy_q38(way)
+	ValleyLife.QE("horse_body.shy", _qt)
+
+
+func shy_q38(way: float) -> void:
 	_shy_t = FLINCH_S
 	_shy_yaw = signf(way) * 0.3
 	speed *= 0.92
@@ -761,11 +981,23 @@ func shy(way: float) -> void:
 
 ## Whoever rode her last, or owns her: she watches for him.
 func befriend(a: Node3D) -> void:
+	var _qt := ValleyLife.QB()
+	befriend_q38(a)
+	ValleyLife.QE("horse_body.befriend", _qt)
+
+
+func befriend_q38(a: Node3D) -> void:
 	_friend = a
 
 
 ## The irons come to the rider's feet and the reins to his hands, whatever the length of his legs.
 func _meet_rider(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_meet_rider_q38(dt)
+	ValleyLife.QE("horse_body._meet_rider", _qt)
+
+
+func _meet_rider_q38(dt: float) -> void:
 	if rider.rig == null:
 		return
 	_met = minf(1.0, _met + dt / 0.35)           # as he swings up they come to him, not in one frame
@@ -790,6 +1022,13 @@ func _meet_rider(dt: float) -> void:
 ## The ball of the rider's foot on its sole, from his foot bone (metres). The sole is as far under the ankle as his own
 ## rest pose stands the ankle above the ground, so it is right for every height and for children.
 func _ball_of(sd: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _ball_of_q38(sd)
+	ValleyLife.QE("horse_body._ball_of", _qt)
+	return _qr
+
+
+func _ball_of_q38(sd: String) -> Vector3:
 	var ankle := 0.0
 	for b: StringName in [&"hips", StringName("upper_leg_" + sd), StringName("lower_leg_" + sd), StringName("foot_" + sd)]:
 		ankle += (rider.rig.rest.get(b, Vector3.ZERO) as Vector3).y
@@ -815,6 +1054,12 @@ func _ball_of(sd: String) -> Vector3:
 
 ## Emits `footfall` for every beat of the current gait the stride phase crossed between `was` and `now`.
 func _beats(was: float, now: float) -> void:
+	var _qt := ValleyLife.QB()
+	_beats_q38(was, now)
+	ValleyLife.QE("horse_body._beats", _qt)
+
+
+func _beats_q38(was: float, now: float) -> void:
 	if now <= was:
 		return
 	var pat: Variant = BEATS.get(gait)
@@ -831,12 +1076,25 @@ func _beats(was: float, now: float) -> void:
 
 ## The stride phase (frame pairs travelled); its fraction picks the `_a` / `_b` frame.
 func stride_phase() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = stride_phase_q38()
+	ValleyLife.QE("horse_body.stride_phase", _qt)
+	return _qr
+
+
+func stride_phase_q38() -> float:
 	return _phase
 
 
 ## Her body blocks walkers only while she stands: not ridden, not walking or called, and never switched on around
 ## someone already inside her (no shove, no trap: she waits until they have stepped clear).
 func _update_solid(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_update_solid_q38(dt)
+	ValleyLife.QE("horse_body._update_solid", _qt)
+
+
+func _update_solid_q38(dt: float) -> void:
 	var want := rider == null and (mode == &"idle" or mode == &"stabled") and absf(speed) < 0.05 and is_inside_tree()
 	if not want:
 		_solid_wait = SOLID_RECHECK_S
@@ -855,6 +1113,12 @@ func _update_solid(dt: float) -> void:
 
 
 func _ensure_solid_body() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_solid_body_q38()
+	ValleyLife.QE("horse_body._ensure_solid_body", _qt)
+
+
+func _ensure_solid_body_q38() -> void:
 	if _solid_body != null:
 		return
 	_solid_body = StaticBody3D.new()
@@ -872,6 +1136,12 @@ func _ensure_solid_body() -> void:
 
 
 func _set_solid(on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_set_solid_q38(on)
+	ValleyLife.QE("horse_body._set_solid", _qt)
+
+
+func _set_solid_q38(on: bool) -> void:
 	solid = on
 	if _solid_body != null:
 		_solid_body.collision_layer = RigActor.ACTOR_LAYER if on else 0
@@ -879,6 +1149,13 @@ func _set_solid(on: bool) -> void:
 
 ## Whether an actor's body (a walker on ACTOR_LAYER) overlaps where her solid boxes would be.
 func _someone_inside() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _someone_inside_q38()
+	ValleyLife.QE("horse_body._someone_inside", _qt)
+	return _qr
+
+
+func _someone_inside_q38() -> bool:
 	var space := get_world_3d().direct_space_state if is_inside_tree() else null
 	if space == null:
 		return false
@@ -901,6 +1178,12 @@ func _someone_inside() -> bool:
 
 ## RigActor._move hands the carried body here instead of walking it (the RigActor.carrier hook).
 func carry(actor: RigActor, _dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	carry_q38(actor, _dt)
+	ValleyLife.QE("horse_body.carry", _qt)
+
+
+func carry_q38(actor: RigActor, _dt: float) -> void:
 	if actor == rider:
 		_place_rider()
 
@@ -908,10 +1191,22 @@ func carry(actor: RigActor, _dt: float) -> void:
 ## The rider's pose is the animator's ride layer (combat-anim round two: RigAnimator._ride_pose, fed by
 ## _place_rider: her gait, stride and turn). Kept as the RigActor hook; nothing to add on top.
 func rider_pose(_pose: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	rider_pose_q38(_pose)
+	ValleyLife.QE("horse_body.rider_pose", _qt)
+
+
+func rider_pose_q38(_pose: Dictionary) -> void:
 	pass
 
 
 func _place_rider() -> void:
+	var _qt := ValleyLife.QB()
+	_place_rider_q38()
+	ValleyLife.QE("horse_body._place_rider", _qt)
+
+
+func _place_rider_q38() -> void:
 	if rider == null or not is_instance_valid(rider) or not rider.is_inside_tree():
 		return
 	# Where the rider's hips rest above his feet, from the rig's rest pose (not the posed hips: the rise of the

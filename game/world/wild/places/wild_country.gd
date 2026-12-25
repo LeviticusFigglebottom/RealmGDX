@@ -149,11 +149,25 @@ func _init(p_wp: WildPlaces) -> void:
 
 
 func _r(k: String, def: Variant) -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = _r_q118(k, def)
+	ValleyLife.QE("wild_country._r", _qt)
+	return _qr
+
+
+func _r_q118(k: String, def: Variant) -> Variant:
 	return rules.get(k, def)
 
 
 ## The biome's deck: [{poi, w}] of kinds this file knows, not skipped, sorted by id.
 func deck_of(biome: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = deck_of_q118(biome)
+	ValleyLife.QE("wild_country.deck_of", _qt)
+	return _qr
+
+
+func deck_of_q118(biome: String) -> Array:
 	var skip: Array = _r("skip_templates", ["nest"])
 	var by := {}
 	for row_v: Variant in WildPlaces.load_json("biomes/%s.json" % biome).get("pois", []):
@@ -173,6 +187,13 @@ func deck_of(biome: String) -> Array:
 
 ## The scenic places of a biome (WildPlaces.SCENIC), in the data's order.
 func scenic_of(biome: String) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = scenic_of_q118(biome)
+	ValleyLife.QE("wild_country.scenic_of", _qt)
+	return _qr
+
+
+func scenic_of_q118(biome: String) -> Array[String]:
 	var out: Array[String] = []
 	for poi: Variant in (wp.data.get("by_biome", {}) as Dictionary).get(biome, []):
 		if wp.places.has(poi):
@@ -182,6 +203,13 @@ func scenic_of(biome: String) -> Array[String]:
 
 ## Is (x, z) ground a place may stand on (not the fit: that is the caller's)?
 func ground_ok(t: CountryTerrain, x: float, z: float) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = ground_ok_q118(t, x, z)
+	ValleyLife.QE("wild_country.ground_ok", _qt)
+	return _qr
+
+
+func ground_ok_q118(t: CountryTerrain, x: float, z: float) -> String:
 	var p := Vector2(x, z)
 	var edge := float(_r("edge_m", 40.0))
 	var pl := t.playable().grow(-edge)
@@ -208,6 +236,13 @@ func ground_ok(t: CountryTerrain, x: float, z: float) -> String:
 
 
 func _spaced(p: Vector2, poi: String, out: Array) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _spaced_q118(p, poi, out)
+	ValleyLife.QE("wild_country._spaced", _qt)
+	return _qr
+
+
+func _spaced_q118(p: Vector2, poi: String, out: Array) -> bool:
 	var sp := float(_r("spacing_m", 150.0))
 	var rep := float(_r("repeat_m", 650.0))
 	for o: Dictionary in out:
@@ -220,11 +255,25 @@ func _spaced(p: Vector2, poi: String, out: Array) -> bool:
 
 ## No place of any kind within `m` metres of `p`?
 static func _apart(p: Vector2, m: float, out: Array) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _apart_q118(p, m, out)
+	ValleyLife.QE("wild_country._apart", _qt)
+	return _qr
+
+
+static func _apart_q118(p: Vector2, m: float, out: Array) -> bool:
 	return not out.any(func(o: Dictionary) -> bool: return Vector2((o["pos"] as Vector3).x - p.x, (o["pos"] as Vector3).z - p.y).length() < m)
 
 
 ## The kind for a spot: drawn by weight from the biome's deck, the first that is not too near its own kind.
 func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _pick_q118(world_seed, t, at, out, key)
+	ValleyLife.QE("wild_country._pick", _qt)
+	return _qr
+
+
+func _pick_q118(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int) -> String:
 	var b := t.biome(at.x, at.y)
 	var deck := deck_of(b if b != "" else String(_r("default_biome", "temperate_meadow")))
 	if deck.is_empty():
@@ -246,6 +295,13 @@ func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int
 ## Where beside a road point the place stands: a roadside kind within roadside_m of the road's edge, else off_road_m;
 ## both sides, a few steps along. INF when none.
 func _beside(t: CountryTerrain, poi: String, at: Vector2, dir: Vector2, key: int, world_seed: int) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _beside_q118(t, poi, at, dir, key, world_seed)
+	ValleyLife.QE("wild_country._beside", _qt)
+	return _qr
+
+
+func _beside_q118(t: CountryTerrain, poi: String, at: Vector2, dir: Vector2, key: int, world_seed: int) -> Vector3:
 	var fit := String(((wp.places.get(poi, {}) as Dictionary).get("valley", {}) as Dictionary).get("fit", ""))
 	var band: Array = _r("roadside_m", [3.0, 8.0]) if fit == "roadside" else _r("off_road_m", [8.0, 18.0])
 	var side := 1.0 if RealmRng.draw_f01(world_seed, ENTITY, STREAM_PLACE, key, 7) < 0.5 else -1.0
@@ -266,6 +322,13 @@ func _beside(t: CountryTerrain, poi: String, at: Vector2, dir: Vector2, key: int
 
 ## Off-road ground near `at` (a ring of tries): INF when none.
 func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world_seed: int, level_m := 0.0) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _near_q118(t, at, r0, r1, key, world_seed, level_m)
+	ValleyLife.QE("wild_country._near", _qt)
+	return _qr
+
+
+func _near_q118(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world_seed: int, level_m := 0.0) -> Vector3:
 	var best := Vector3.INF                              # with level_m: the most level of them over so many metres
 	var best_s := INF
 	var a0 := RealmRng.draw_f01(world_seed, ENTITY, STREAM_PLACE, key, 9) * TAU
@@ -289,6 +352,13 @@ func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world
 ## The metres between the highest and the lowest of the ground round `q`, water and roads counted as cliffs.
 ## `good`: no need to look closer once it is worse than that.
 static func unevenness(t: CountryTerrain, q: Vector2, rad: float, good := INF) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = unevenness_q118(t, q, rad, good)
+	ValleyLife.QE("wild_country.unevenness", _qt)
+	return _qr
+
+
+static func unevenness_q118(t: CountryTerrain, q: Vector2, rad: float, good := INF) -> float:
 	var lo := INF
 	var hi := -INF
 	var off := 0.0
@@ -310,12 +380,26 @@ static func unevenness(t: CountryTerrain, q: Vector2, rad: float, good := INF) -
 
 ## The way from `p` to the nearest road, as a yaw: a scenic place turns its open side to whoever comes from there.
 static func road_yaw(roads: Array, p: Vector2) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = road_yaw_q118(roads, p)
+	ValleyLife.QE("wild_country.road_yaw", _qt)
+	return _qr
+
+
+static func road_yaw_q118(roads: Array, p: Vector2) -> float:
 	var to := road_point(roads, p) - p
 	return atan2(to.x, to.y)
 
 
 ## The point of a road nearest to `p` (a step south of it where there are none).
 static func road_point(roads: Array, p: Vector2) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = road_point_q118(roads, p)
+	ValleyLife.QE("wild_country.road_point", _qt)
+	return _qr
+
+
+static func road_point_q118(roads: Array, p: Vector2) -> Vector2:
 	var best := INF
 	var to := p + Vector2(0.0, 1.0)
 	for rd: Dictionary in roads:
@@ -330,6 +414,13 @@ static func road_point(roads: Array, p: Vector2) -> Vector2:
 
 ## The metres to the next place on a road: one of road_gaps_m by weight.
 func _gap(world_seed: int, key: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _gap_q118(world_seed, key)
+	ValleyLife.QE("wild_country._gap", _qt)
+	return _qr
+
+
+func _gap_q118(world_seed: int, key: int) -> float:
 	var gaps: Array = _r("road_gaps_m", [[600.0, 1.0]])
 	var ws: Array = []
 	for g_v: Variant in gaps:
@@ -338,6 +429,13 @@ func _gap(world_seed: int, key: int) -> float:
 
 
 func mean_gap_m() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = mean_gap_m_q118()
+	ValleyLife.QE("wild_country.mean_gap_m", _qt)
+	return _qr
+
+
+func mean_gap_m_q118() -> float:
 	var sum := 0.0
 	var w := 0.0
 	for g_v: Variant in _r("road_gaps_m", [[600.0, 1.0]]):
@@ -347,6 +445,13 @@ func mean_gap_m() -> float:
 
 
 static func _row(poi: String, at: Vector3, how: String, extra := {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _row_q118(poi, at, how, extra)
+	ValleyLife.QE("wild_country._row", _qt)
+	return _qr
+
+
+static func _row_q118(poi: String, at: Vector3, how: String, extra := {}) -> Dictionary:
 	var r := {"id": "wc:%s:%d_%d" % [poi.replace("site:", ""), roundi(at.x), roundi(at.z)], "poi": poi, "pos": at, "anchor": false,
 		"source": SOURCE, "how": how, "site": {}}
 	r.merge(extra, true)
@@ -355,6 +460,13 @@ static func _row(poi: String, at: Vector3, how: String, extra := {}) -> Dictiona
 
 ## `known`: the rows of Belorgard's own valley; a kind that stands there is not drawn again out here.
 func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = plan_q118(world_seed, t, known)
+	ValleyLife.QE("wild_country.plan", _qt)
+	return _qr
+
+
+func plan_q118(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 	_known.clear()
 	for k_v: Variant in known:
 		_known[String((k_v as Dictionary).get("poi", ""))] = true
@@ -437,6 +549,13 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 ## Each biome's own scenic places (WildPlaces.SCENIC), once in the country, on the open pages that lie in it. Called last, with the dens and grounds (`nests`: rows with a pos) in place, so that
 ## neither the roads' rhythm nor the dens lose their room (den_clear_m: how far a den keeps from any place). Returns the rows added (also appended to `out`).
 func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, den_clear_m := 260.0) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = add_scenic_q118(world_seed, t, out, nests, den_clear_m)
+	ValleyLife.QE("wild_country.add_scenic", _qt)
+	return _qr
+
+
+func add_scenic_q118(world_seed: int, t: CountryTerrain, out: Array, nests: Array, den_clear_m := 260.0) -> Array:
 	var added: Array = []
 	var lands := {}
 	for pg: Rect2 in t.pages():
@@ -517,6 +636,13 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 ## a horse can climb and from which the land leaves the top of the thing in view. {road: Vector2, climb: metres a metre at the steepest,
 ## hidden: the land stands between (only asked within `seen` metres), blocked: something built (`stands`) is on the way}.
 static func way_from(t: CountryTerrain, roads: Array, at: Vector2, seen: float, tall: float, stands: Array[Vector3] = []) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = way_from_q118(t, roads, at, seen, tall, stands)
+	ValleyLife.QE("wild_country.way_from", _qt)
+	return _qr
+
+
+static func way_from_q118(t: CountryTerrain, roads: Array, at: Vector2, seen: float, tall: float, stands: Array[Vector3] = []) -> Dictionary:
 	var near := road_point(roads, at)
 	var near_m := near.distance_to(at)
 	var stops: Array[Vector2] = [near]
@@ -547,6 +673,13 @@ static func way_from(t: CountryTerrain, roads: Array, at: Vector2, seen: float, 
 
 ## One straight way from `road` to `at`, its ground read once every 2 m (not beyond 200 m from the place).
 static func look_up(t: CountryTerrain, at: Vector2, road: Vector2, seen: float, tall: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = look_up_q118(t, at, road, seen, tall)
+	ValleyLife.QE("wild_country.look_up", _qt)
+	return _qr
+
+
+static func look_up_q118(t: CountryTerrain, at: Vector2, road: Vector2, seen: float, tall: float) -> Dictionary:
 	var m := road.distance_to(at)
 	var n := clampi(int(m / 2.0), 1, 100)
 	var xs := PackedFloat64Array()

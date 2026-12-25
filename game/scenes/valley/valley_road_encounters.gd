@@ -255,6 +255,12 @@ func _init(p_seed: int = 4242) -> void:
 
 
 func _ready() -> void:
+	var _qt := ValleyLife.QB()
+	_ready_q69()
+	ValleyLife.QE("valley_road_encounters._ready", _qt)
+
+
+func _ready_q69() -> void:
 	name = "ValleyRoadEncounters"
 	_ensure_simulators()
 	_ensure_modal_built()
@@ -265,6 +271,12 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q69()
+	ValleyLife.QE("valley_road_encounters._exit_tree", _qt)
+
+
+func _exit_tree_q69() -> void:
 	prepare_for_teardown()
 
 
@@ -273,6 +285,12 @@ func _exit_tree() -> void:
 # ==============================================================================
 
 func _ensure_simulators() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_simulators_q69()
+	ValleyLife.QE("valley_road_encounters._ensure_simulators", _qt)
+
+
+func _ensure_simulators_q69() -> void:
 	if caravan_sim == null:
 		caravan_sim = CaravanRouteSim.new(world_seed + 811, 1440)
 		_seed_fallback_caravan_graph()
@@ -288,6 +306,12 @@ func _ensure_simulators() -> void:
 
 
 func _seed_fallback_caravan_graph() -> void:
+	var _qt := ValleyLife.QB()
+	_seed_fallback_caravan_graph_q69()
+	ValleyLife.QE("valley_road_encounters._seed_fallback_caravan_graph", _qt)
+
+
+func _seed_fallback_caravan_graph_q69() -> void:
 	if caravan_sim == null or caravan_sim.settlements.size() >= 2:
 		return
 	var s_specs := [
@@ -324,6 +348,12 @@ func _seed_fallback_caravan_graph() -> void:
 
 
 func _seed_fallback_mercenary_board() -> void:
+	var _qt := ValleyLife.QB()
+	_seed_fallback_mercenary_board_q69()
+	ValleyLife.QE("valley_road_encounters._seed_fallback_mercenary_board", _qt)
+
+
+func _seed_fallback_mercenary_board_q69() -> void:
 	if mercenary_sim == null or not mercenary_sim.contracts.is_empty():
 		return
 	if mercenary_sim.realms.is_empty():
@@ -375,6 +405,12 @@ func _seed_fallback_mercenary_board() -> void:
 
 ## Binds live LivingValley services cleanly (zero singletons; strictly slot-aware).
 func bind_context(ctx: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	bind_context_q69(ctx)
+	ValleyLife.QE("valley_road_encounters.bind_context", _qt)
+
+
+func bind_context_q69(ctx: Dictionary) -> void:
 	_torn_down = false
 	if ctx.has("world_seed") and int(ctx["world_seed"]) > 0:
 		var new_seed := int(ctx["world_seed"])
@@ -426,6 +462,12 @@ func bind_context(ctx: Dictionary) -> void:
 ## session's own simulators do; before, these three ran on the schema defaults whatever New Journey said. Untouched
 ## journeys hand nothing (apply_knobs is not called), so their state is unchanged.
 func _apply_journey_knobs() -> void:
+	var _qt := ValleyLife.QB()
+	_apply_journey_knobs_q69()
+	ValleyLife.QE("valley_road_encounters._apply_journey_knobs", _qt)
+
+
+func _apply_journey_knobs_q69() -> void:
 	var ov := _JourneyKnobs.overrides_of(_session) if _session != null else {}
 	if ov.is_empty():
 		return
@@ -436,6 +478,12 @@ func _apply_journey_knobs() -> void:
 
 
 func _sync_simulators_from_chronicle(chronicle: Object) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_simulators_from_chronicle_q69(chronicle)
+	ValleyLife.QE("valley_road_encounters._sync_simulators_from_chronicle", _qt)
+
+
+func _sync_simulators_from_chronicle_q69(chronicle: Object) -> void:
 	if chronicle == null:
 		return
 	var c_res := caravan_sim.sync_from_chronicle(chronicle)
@@ -454,6 +502,12 @@ func _sync_simulators_from_chronicle(chronicle: Object) -> void:
 
 
 func _clear_visual_nodes() -> void:
+	var _qt := ValleyLife.QB()
+	_clear_visual_nodes_q69()
+	ValleyLife.QE("valley_road_encounters._clear_visual_nodes", _qt)
+
+
+func _clear_visual_nodes_q69() -> void:
 	for k: Variant in _visual_nodes.keys():
 		var n: Variant = _visual_nodes[k]
 		if n is Node3D and is_instance_valid(n):
@@ -470,6 +524,12 @@ func _clear_visual_nodes() -> void:
 
 ## Full idempotent teardown leaving 0 leaked orphan nodes and 0 dangling connections.
 func prepare_for_teardown() -> void:
+	var _qt := ValleyLife.QB()
+	prepare_for_teardown_q69()
+	ValleyLife.QE("valley_road_encounters.prepare_for_teardown", _qt)
+
+
+func prepare_for_teardown_q69() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
@@ -505,6 +565,12 @@ func prepare_for_teardown() -> void:
 
 
 func clear_encounters() -> void:
+	var _qt := ValleyLife.QB()
+	clear_encounters_q69()
+	ValleyLife.QE("valley_road_encounters.clear_encounters", _qt)
+
+
+func clear_encounters_q69() -> void:
 	prepare_for_teardown()
 
 
@@ -514,17 +580,38 @@ func clear_encounters() -> void:
 
 ## Ground height at world (x, z): ValleyWorld.ground_y_at, right anywhere in the valley (ValleyGround).
 static func sample_terrain_y(world: ValleyWorld, world_x: float, world_z: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = sample_terrain_y_q69(world, world_x, world_z)
+	ValleyLife.QE("valley_road_encounters.sample_terrain_y", _qt)
+	return _qr
+
+
+static func sample_terrain_y_q69(world: ValleyWorld, world_x: float, world_z: float) -> float:
 	if world == null:
 		return 0.0
 	return ValleyGround.height_at(world, world_x, world_z)
 
 
 static func _grounded_world_pos_for_voxel(world: ValleyWorld, vox: Vector3i) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _grounded_world_pos_for_voxel_q69(world, vox)
+	ValleyLife.QE("valley_road_encounters._grounded_world_pos_for_voxel", _qt)
+	return _qr
+
+
+static func _grounded_world_pos_for_voxel_q69(world: ValleyWorld, vox: Vector3i) -> Dictionary:
 	return ValleyGround.grounded_voxel(world, vox)
 
 
 ## Grounds and mounts all 3 Belorgard Valley roadside encounters on `world`.
 func build_encounters(world: ValleyWorld, build_visuals: bool = true) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = build_encounters_q69(world, build_visuals)
+	ValleyLife.QE("valley_road_encounters.build_encounters", _qt)
+	return _qr
+
+
+func build_encounters_q69(world: ValleyWorld, build_visuals: bool = true) -> Array[Dictionary]:
 	_torn_down = false
 	_clear_visual_nodes()
 	_ensure_simulators()
@@ -574,12 +661,24 @@ func build_encounters(world: ValleyWorld, build_visuals: bool = true) -> Array[D
 
 ## Deterministically sets patrol elapsed phase (ms) and re-grounds watchmen immediately.
 func set_patrol_elapsed_ms(ms: int) -> void:
+	var _qt := ValleyLife.QB()
+	set_patrol_elapsed_ms_q69(ms)
+	ValleyLife.QE("valley_road_encounters.set_patrol_elapsed_ms", _qt)
+
+
+func set_patrol_elapsed_ms_q69(ms: int) -> void:
 	_patrol_elapsed_ms = posmod(ms, PATROL_CYCLE_MS)
 	_apply_patrol_kinematics()
 
 
 ## Deterministically advances roadside patrol locomotion and keeps every watchman grounded on terrain.
 func tick_encounters(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_encounters_q69(dt)
+	ValleyLife.QE("valley_road_encounters.tick_encounters", _qt)
+
+
+func tick_encounters_q69(dt: float) -> void:
 	if _torn_down or _world == null or _encounters.is_empty():
 		return
 	# Politely halt patrol movement while the player is speaking with the patrol watchmen.
@@ -591,6 +690,12 @@ func tick_encounters(dt: float) -> void:
 
 
 func _apply_patrol_kinematics() -> void:
+	var _qt := ValleyLife.QB()
+	_apply_patrol_kinematics_q69()
+	ValleyLife.QE("valley_road_encounters._apply_patrol_kinematics", _qt)
+
+
+func _apply_patrol_kinematics_q69() -> void:
 	if _world == null or not _by_id.has("road_patrol"):
 		return
 	var half_cycle := PATROL_CYCLE_MS / 2
@@ -643,6 +748,13 @@ func _apply_patrol_kinematics() -> void:
 
 
 static func _make_mat(col: Color, rough: float = 0.88, metal: float = 0.0, emit_energy: float = 0.0) -> StandardMaterial3D:
+	var _qt := ValleyLife.QB()
+	var _qr: StandardMaterial3D = _make_mat_q69(col, rough, metal, emit_energy)
+	ValleyLife.QE("valley_road_encounters._make_mat", _qt)
+	return _qr
+
+
+static func _make_mat_q69(col: Color, rough: float = 0.88, metal: float = 0.0, emit_energy: float = 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = col
 	m.roughness = rough
@@ -655,6 +767,13 @@ static func _make_mat(col: Color, rough: float = 0.88, metal: float = 0.0, emit_
 
 
 static func _add_box(parent: Node3D, sz: Vector3, pos: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var _qt := ValleyLife.QB()
+	var _qr: MeshInstance3D = _add_box_q69(parent, sz, pos, mat, rot_deg)
+	ValleyLife.QE("valley_road_encounters._add_box", _qt)
+	return _qr
+
+
+static func _add_box_q69(parent: Node3D, sz: Vector3, pos: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var bx := BoxMesh.new()
 	bx.size = sz
@@ -668,6 +787,13 @@ static func _add_box(parent: Node3D, sz: Vector3, pos: Vector3, mat: Material, r
 
 
 static func _add_cyl(parent: Node3D, radius: float, height: float, pos: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO, radial_segs: int = 12) -> MeshInstance3D:
+	var _qt := ValleyLife.QB()
+	var _qr: MeshInstance3D = _add_cyl_q69(parent, radius, height, pos, mat, rot_deg, radial_segs)
+	ValleyLife.QE("valley_road_encounters._add_cyl", _qt)
+	return _qr
+
+
+static func _add_cyl_q69(parent: Node3D, radius: float, height: float, pos: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO, radial_segs: int = 12) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = radius
@@ -684,6 +810,13 @@ static func _add_cyl(parent: Node3D, radius: float, height: float, pos: Vector3,
 
 
 func _build_encounter_mesh(rec: Dictionary) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _build_encounter_mesh_q69(rec)
+	ValleyLife.QE("valley_road_encounters._build_encounter_mesh", _qt)
+	return _qr
+
+
+func _build_encounter_mesh_q69(rec: Dictionary) -> Node3D:
 	var enc_id := String(rec["id"])
 	var root_n := Node3D.new()
 	root_n.name = "RoadEncounter_%s" % enc_id
@@ -739,6 +872,12 @@ func _build_encounter_mesh(rec: Dictionary) -> Node3D:
 
 ## Keeps all 3D encounter billboards hidden by default; only reveals one within <= 3.0m when faced.
 func update_proximity_labels(player_pos: Vector3, player_forward: Vector3 = Vector3.ZERO, max_dist_m: float = 3.0) -> void:
+	var _qt := ValleyLife.QB()
+	update_proximity_labels_q69(player_pos, player_forward, max_dist_m)
+	ValleyLife.QE("valley_road_encounters.update_proximity_labels", _qt)
+
+
+func update_proximity_labels_q69(player_pos: Vector3, player_forward: Vector3 = Vector3.ZERO, max_dist_m: float = 3.0) -> void:
 	var has_fwd := player_forward.length_squared() > 0.001
 	var fwd_xz := Vector2(player_forward.x, player_forward.z).normalized() if has_fwd else Vector2.ZERO
 	for k: Variant in _visual_nodes.keys():
@@ -761,6 +900,25 @@ func update_proximity_labels(player_pos: Vector3, player_forward: Vector3 = Vect
 
 
 func _build_salt_caravan_meshes(
+	root_n: Node3D,
+	mat_oak: Material,
+	mat_dark_oak: Material,
+	mat_canvas: Material,
+	mat_salt: Material,
+	mat_iron: Material,
+	mat_brass: Material,
+	mat_leather: Material,
+	mat_skin: Material,
+	mat_trim: Material,
+	mat_accent: Material,
+	mat_lantern: Material
+) -> void:
+	var _qt := ValleyLife.QB()
+	_build_salt_caravan_meshes_q69(root_n, mat_oak, mat_dark_oak, mat_canvas, mat_salt, mat_iron, mat_brass, mat_leather, mat_skin, mat_trim, mat_accent, mat_lantern)
+	ValleyLife.QE("valley_road_encounters._build_salt_caravan_meshes", _qt)
+
+
+func _build_salt_caravan_meshes_q69(
 	root_n: Node3D,
 	mat_oak: Material,
 	mat_dark_oak: Material,
@@ -890,6 +1048,23 @@ func _build_road_patrol_meshes(
 	mat_trim: Material,
 	mat_lantern: Material
 ) -> void:
+	var _qt := ValleyLife.QB()
+	_build_road_patrol_meshes_q69(root_n, mat_oak, mat_iron, mat_steel, mat_brass, mat_leather, mat_skin, mat_accent, mat_trim, mat_lantern)
+	ValleyLife.QE("valley_road_encounters._build_road_patrol_meshes", _qt)
+
+
+func _build_road_patrol_meshes_q69(
+	root_n: Node3D,
+	mat_oak: Material,
+	mat_iron: Material,
+	mat_steel: Material,
+	mat_brass: Material,
+	mat_leather: Material,
+	mat_skin: Material,
+	mat_accent: Material,
+	mat_trim: Material,
+	mat_lantern: Material
+) -> void:
 	_patrol_guards.clear()
 	var offsets: Array[Vector3] = [
 		Vector3(0.34, 0.0, 0.52),
@@ -979,6 +1154,26 @@ func _build_minstrel_meshes(
 	mat_canvas: Material,
 	mat_lantern: Material
 ) -> void:
+	var _qt := ValleyLife.QB()
+	_build_minstrel_meshes_q69(root_n, mat_stone, mat_dark_stone, mat_oak, mat_dark_oak, mat_iron, mat_brass, mat_leather, mat_skin, mat_accent, mat_trim, mat_canvas, mat_lantern)
+	ValleyLife.QE("valley_road_encounters._build_minstrel_meshes", _qt)
+
+
+func _build_minstrel_meshes_q69(
+	root_n: Node3D,
+	mat_stone: Material,
+	mat_dark_stone: Material,
+	mat_oak: Material,
+	mat_dark_oak: Material,
+	mat_iron: Material,
+	mat_brass: Material,
+	mat_leather: Material,
+	mat_skin: Material,
+	mat_accent: Material,
+	mat_trim: Material,
+	mat_canvas: Material,
+	mat_lantern: Material
+) -> void:
 	# 1. Carved stone roadside milestone + wrought-iron milestone lantern (flush at y=0.0!)
 	var ms := Node3D.new()
 	ms.name = "RoadsideMilestone"
@@ -1049,6 +1244,13 @@ func _build_minstrel_meshes(
 # ==============================================================================
 
 func list_encounters() -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = list_encounters_q69()
+	ValleyLife.QE("valley_road_encounters.list_encounters", _qt)
+	return _qr
+
+
+func list_encounters_q69() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for e: Dictionary in _encounters:
 		out.append(e.duplicate(true))
@@ -1056,10 +1258,24 @@ func list_encounters() -> Array[Dictionary]:
 
 
 func encounter_count() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = encounter_count_q69()
+	ValleyLife.QE("valley_road_encounters.encounter_count", _qt)
+	return _qr
+
+
+func encounter_count_q69() -> int:
 	return _encounters.size()
 
 
 func get_encounter(encounter_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_encounter_q69(encounter_id)
+	ValleyLife.QE("valley_road_encounters.get_encounter", _qt)
+	return _qr
+
+
+func get_encounter_q69(encounter_id: String) -> Dictionary:
 	var key := encounter_id.strip_edges().to_lower()
 	if not _by_id.has(key):
 		return {}
@@ -1067,6 +1283,13 @@ func get_encounter(encounter_id: String) -> Dictionary:
 
 
 func get_encounter_positions() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_encounter_positions_q69()
+	ValleyLife.QE("valley_road_encounters.get_encounter_positions", _qt)
+	return _qr
+
+
+func get_encounter_positions_q69() -> Dictionary:
 	var out: Dictionary = {}
 	for eid: String in ENCOUNTER_ORDER:
 		if _by_id.has(eid):
@@ -1075,6 +1298,13 @@ func get_encounter_positions() -> Dictionary:
 
 
 func get_encounter_node(encounter_id: String) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = get_encounter_node_q69(encounter_id)
+	ValleyLife.QE("valley_road_encounters.get_encounter_node", _qt)
+	return _qr
+
+
+func get_encounter_node_q69(encounter_id: String) -> Node3D:
 	var key := encounter_id.strip_edges().to_lower()
 	var n: Variant = _visual_nodes.get(key, null)
 	if n is Node3D and is_instance_valid(n):
@@ -1083,6 +1313,13 @@ func get_encounter_node(encounter_id: String) -> Node3D:
 
 
 func find_nearest_encounter(world_pos: Vector3, max_dist_m: float = INTERACT_RADIUS_M) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = find_nearest_encounter_q69(world_pos, max_dist_m)
+	ValleyLife.QE("valley_road_encounters.find_nearest_encounter", _qt)
+	return _qr
+
+
+func find_nearest_encounter_q69(world_pos: Vector3, max_dist_m: float = INTERACT_RADIUS_M) -> Dictionary:
 	if not world_pos.is_finite():
 		return {}
 	var best: Dictionary = {}
@@ -1098,10 +1335,24 @@ func find_nearest_encounter(world_pos: Vector3, max_dist_m: float = INTERACT_RAD
 
 
 func get_last_action_receipt() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_last_action_receipt_q69()
+	ValleyLife.QE("valley_road_encounters.get_last_action_receipt", _qt)
+	return _qr
+
+
+func get_last_action_receipt_q69() -> Dictionary:
 	return _last_action_receipt.duplicate(true)
 
 
 func get_last_music_transition() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_last_music_transition_q69()
+	ValleyLife.QE("valley_road_encounters.get_last_music_transition", _qt)
+	return _qr
+
+
+func get_last_music_transition_q69() -> Dictionary:
 	return _last_music_transition.duplicate(true)
 
 
@@ -1110,6 +1361,13 @@ func get_last_music_transition() -> Dictionary:
 # ==============================================================================
 
 func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = register_slot_q69(slot_id, opts)
+	ValleyLife.QE("valley_road_encounters.register_slot", _qt)
+	return _qr
+
+
+func register_slot_q69(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 	var sid := clampi(slot_id, 0, MAX_SLOT_ID)
 	_ensure_simulators()
 	if _slot_states.has(sid):
@@ -1233,6 +1491,13 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 
 
 func ensure_slot_initialized(slot_id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = ensure_slot_initialized_q69(slot_id)
+	ValleyLife.QE("valley_road_encounters.ensure_slot_initialized", _qt)
+	return _qr
+
+
+func ensure_slot_initialized_q69(slot_id: int) -> Dictionary:
 	return register_slot(slot_id)
 
 
@@ -1243,12 +1508,25 @@ func ensure_slot_initialized(slot_id: int) -> Dictionary:
 ## of the slot's record are only readings of them (_read_real). Without a journey (the bare node in a unit test) the
 ## record is its own small purse, as before.
 func _real(sid: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _real_q69(sid)
+	ValleyLife.QE("valley_road_encounters._real", _qt)
+	return _qr
+
+
+func _real_q69(sid: int) -> bool:
 	return _session != null and _session.surfaces != null and _session.surfaces.has_player(sid) \
 		and _item_ledger != null and _item_ledger.is_slot_active(sid)
 
 
 ## The slot's record made to say what the purse and the pack hold now. An old save's own sums are forgotten here.
 func _read_real(sid: int, slot_rec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_read_real_q69(sid, slot_rec)
+	ValleyLife.QE("valley_road_encounters._read_real", _qt)
+
+
+func _read_real_q69(sid: int, slot_rec: Dictionary) -> void:
 	if not _real(sid):
 		return
 	slot_rec["coin_cp"] = maxi(0, _session.surfaces.coin_of(sid))
@@ -1264,6 +1542,12 @@ func _read_real(sid: int, slot_rec: Dictionary) -> void:
 
 ## Pays `cp` into the slot's purse (negative: takes it), and the record follows.
 func _settle(sid: int, slot_rec: Dictionary, cp: int) -> void:
+	var _qt := ValleyLife.QB()
+	_settle_q69(sid, slot_rec, cp)
+	ValleyLife.QE("valley_road_encounters._settle", _qt)
+
+
+func _settle_q69(sid: int, slot_rec: Dictionary, cp: int) -> void:
 	if _real(sid):
 		var rv := ValleyRankVerbs.of(_session)
 		if rv != null:
@@ -1279,6 +1563,13 @@ func _settle(sid: int, slot_rec: Dictionary, cp: int) -> void:
 ## The honest hides and pelts in the slot's pack: [{id, count, value}], the cheapest first. What counts as one is the
 ## catalogue's word (data/monsters/loot.json: material mon_fur or mon_hide).
 func _hides(sid: int) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = _hides_q69(sid)
+	ValleyLife.QE("valley_road_encounters._hides", _qt)
+	return _qr
+
+
+func _hides_q69(sid: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for row: Dictionary in _item_ledger.goods_rows(sid):
 		var def: Dictionary = _item_ledger.data.loot_items.get(String(row["id"]), {}) as Dictionary
@@ -1290,6 +1581,13 @@ func _hides(sid: int) -> Array[Dictionary]:
 
 ## What the slot pays for one measure of the caravan's salt (CaravanRouteSim.trade_enroute's own rule), 0 when it has none.
 func _salt_price(sid: int, caravan_id: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _salt_price_q69(sid, caravan_id)
+	ValleyLife.QE("valley_road_encounters._salt_price", _qt)
+	return _qr
+
+
+func _salt_price_q69(sid: int, caravan_id: int) -> int:
 	var party: Dictionary = caravan_sim.caravans.get(caravan_id, {}) as Dictionary
 	for row_v: Variant in (party.get("cargo", []) as Array):
 		if row_v is Dictionary and String((row_v as Dictionary).get("good_id", "")) == "salt":
@@ -1299,21 +1597,48 @@ func _salt_price(sid: int, caravan_id: int) -> int:
 
 
 static func _refusal(error: String, words: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _refusal_q69(error, words)
+	ValleyLife.QE("valley_road_encounters._refusal", _qt)
+	return _qr
+
+
+static func _refusal_q69(error: String, words: String) -> Dictionary:
 	return {"ok": false, "error": error, "reason_text": words}
 
 
 ## A line for the slot's real journal (the hub's Journal page); nothing without a journey.
 func _write_journal(sid: int, title: String, body: String) -> void:
+	var _qt := ValleyLife.QB()
+	_write_journal_q69(sid, title, body)
+	ValleyLife.QE("valley_road_encounters._write_journal", _qt)
+
+
+func _write_journal_q69(sid: int, title: String, body: String) -> void:
 	if _session != null and _session.surfaces != null and _session.surfaces.has_player(sid):
 		_session.surfaces.submit(sid, &"add_journal", {"kind": &"road", "title": title, "body": body})
 		_session.surfaces.flush()
 
 
 func has_slot(slot_id: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_slot_q69(slot_id)
+	ValleyLife.QE("valley_road_encounters.has_slot", _qt)
+	return _qr
+
+
+func has_slot_q69(slot_id: int) -> bool:
 	return _slot_states.has(clampi(slot_id, 0, MAX_SLOT_ID))
 
 
 func get_slot_summary(slot_id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_slot_summary_q69(slot_id)
+	ValleyLife.QE("valley_road_encounters.get_slot_summary", _qt)
+	return _qr
+
+
+func get_slot_summary_q69(slot_id: int) -> Dictionary:
 	var sid := clampi(slot_id, 0, MAX_SLOT_ID)
 	if not _slot_states.has(sid):
 		return {}
@@ -1326,6 +1651,13 @@ func get_slot_summary(slot_id: int) -> Dictionary:
 # ==============================================================================
 
 func perform_encounter_action(encounter_id: String, action_id: String, slot_id: int = -1, opts: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = perform_encounter_action_q69(encounter_id, action_id, slot_id, opts)
+	ValleyLife.QE("valley_road_encounters.perform_encounter_action", _qt)
+	return _qr
+
+
+func perform_encounter_action_q69(encounter_id: String, action_id: String, slot_id: int = -1, opts: Dictionary = {}) -> Dictionary:
 	var sid := default_slot if slot_id < 0 else clampi(slot_id, 0, MAX_SLOT_ID)
 	var enc_id := encounter_id.strip_edges().to_lower()
 	var act_id := action_id.strip_edges().to_lower()
@@ -1401,6 +1733,12 @@ func perform_encounter_action(encounter_id: String, action_id: String, slot_id: 
 
 
 func _ensure_slot_caravan_salt_stock(caravan_id: int) -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_slot_caravan_salt_stock_q69(caravan_id)
+	ValleyLife.QE("valley_road_encounters._ensure_slot_caravan_salt_stock", _qt)
+
+
+func _ensure_slot_caravan_salt_stock_q69(caravan_id: int) -> void:
 	if caravan_sim == null or not caravan_sim.caravans.has(caravan_id):
 		return
 	var party: Dictionary = caravan_sim.caravans[caravan_id] as Dictionary
@@ -1415,6 +1753,13 @@ func _ensure_slot_caravan_salt_stock(caravan_id: int) -> void:
 
 
 func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _exec_salt_caravan_action_q69(sid, slot_rec, act_id, _opts)
+	ValleyLife.QE("valley_road_encounters._exec_salt_caravan_action", _qt)
+	return _qr
+
+
+func _exec_salt_caravan_action_q69(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
 	var cid := int(slot_rec.get("caravan_id", 0))
 	match act_id:
 		"buy_salt_provisions":
@@ -1585,6 +1930,13 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 
 
 func _exec_road_patrol_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _exec_road_patrol_action_q69(sid, slot_rec, act_id, _opts)
+	ValleyLife.QE("valley_road_encounters._exec_road_patrol_action", _qt)
+	return _qr
+
+
+func _exec_road_patrol_action_q69(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
 	if ValleyRankVerbs.is_rank_choice(act_id):   # P5: the watch's rank verbs (volunteer, paid shift)
 		return _exec_rank_verb(sid, act_id)
 	var comp_id := int(slot_rec.get("company_id", 0))
@@ -1737,6 +2089,13 @@ func _exec_road_patrol_action(sid: int, slot_rec: Dictionary, act_id: String, _o
 ## P5: a rank verb chosen on the card (ValleyRankVerbs, data/progression/rank_privileges.json). A refusal shows its
 ## reason (the rank it needs) on the card.
 func _exec_rank_verb(sid: int, act_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _exec_rank_verb_q69(sid, act_id)
+	ValleyLife.QE("valley_road_encounters._exec_rank_verb", _qt)
+	return _qr
+
+
+func _exec_rank_verb_q69(sid: int, act_id: String) -> Dictionary:
 	var rv := ValleyRankVerbs.of(_session) if _session != null else null
 	if rv == null:
 		return {"ok": false, "error": "no_session"}
@@ -1747,6 +2106,13 @@ func _exec_rank_verb(sid: int, act_id: String) -> Dictionary:
 
 
 func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _exec_minstrel_action_q69(sid, slot_rec, act_id, _opts)
+	ValleyLife.QE("valley_road_encounters._exec_minstrel_action", _qt)
+	return _qr
+
+
+func _exec_minstrel_action_q69(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
 	var active_sid := _session.active_settlement_id if _session != null else 1001
 	var active_name := _session.settlement_name() if _session != null else "Belorgard"
 	var cur_tick := 1440
@@ -1873,6 +2239,13 @@ func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 
 
 func _trigger_minstrel_music(slot_id: int, mood: StringName, reason: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _trigger_minstrel_music_q69(slot_id, mood, reason)
+	ValleyLife.QE("valley_road_encounters._trigger_minstrel_music", _qt)
+	return _qr
+
+
+func _trigger_minstrel_music_q69(slot_id: int, mood: StringName, reason: String) -> Dictionary:
 	var was_muted := AudioServer.is_bus_mute(0)
 	var out := {
 		"ok": false,
@@ -1899,6 +2272,13 @@ func _trigger_minstrel_music(slot_id: int, mood: StringName, reason: String) -> 
 
 
 func _dispatch_encounter_audio(slot_id: int, cue_id: String, caption_text: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _dispatch_encounter_audio_q69(slot_id, cue_id, caption_text)
+	ValleyLife.QE("valley_road_encounters._dispatch_encounter_audio", _qt)
+	return _qr
+
+
+func _dispatch_encounter_audio_q69(slot_id: int, cue_id: String, caption_text: String) -> Dictionary:
 	var was_muted := AudioServer.is_bus_mute(0)
 	var receipt: Dictionary = {"ok": false, "cue": cue_id, "source": "none"}
 	if _sound_bank != null and is_instance_valid(_sound_bank):
@@ -1919,6 +2299,13 @@ func _dispatch_encounter_audio(slot_id: int, cue_id: String, caption_text: Strin
 
 
 func _dispatch_encounter_notice(slot_id: int, encounter_id: String, notice_line: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _dispatch_encounter_notice_q69(slot_id, encounter_id, notice_line)
+	ValleyLife.QE("valley_road_encounters._dispatch_encounter_notice", _qt)
+	return _qr
+
+
+func _dispatch_encounter_notice_q69(slot_id: int, encounter_id: String, notice_line: String) -> Dictionary:
 	if _session == null or _session.notice_feed == null:
 		return {"ok": false, "reason": "no_notice_feed"}
 	var nf := _session.notice_feed
@@ -1952,18 +2339,46 @@ func _dispatch_encounter_notice(slot_id: int, encounter_id: String, notice_line:
 # ==============================================================================
 
 func is_modal_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_modal_open_q69()
+	ValleyLife.QE("valley_road_encounters.is_modal_open", _qt)
+	return _qr
+
+
+func is_modal_open_q69() -> bool:
 	return _modal_open and _presenter != null and is_instance_valid(_presenter) and _presenter.is_open()
 
 
 func active_encounter_id() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = active_encounter_id_q69()
+	ValleyLife.QE("valley_road_encounters.active_encounter_id", _qt)
+	return _qr
+
+
+func active_encounter_id_q69() -> String:
 	return _active_encounter_id if is_modal_open() else ""
 
 
 func active_slot_id() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = active_slot_id_q69()
+	ValleyLife.QE("valley_road_encounters.active_slot_id", _qt)
+	return _qr
+
+
+func active_slot_id_q69() -> int:
 	return _active_slot_id
 
 
 func open_encounter(encounter_id: String, slot_id: int = -1, skin_override: String = "") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_encounter_q69(encounter_id, slot_id, skin_override)
+	ValleyLife.QE("valley_road_encounters.open_encounter", _qt)
+	return _qr
+
+
+func open_encounter_q69(encounter_id: String, slot_id: int = -1, skin_override: String = "") -> Dictionary:
 	var enc_id := encounter_id.strip_edges().to_lower()
 	if not _by_id.has(enc_id):
 		return {"ok": false, "error": "unknown_encounter:" + encounter_id}
@@ -1999,6 +2414,13 @@ func open_encounter(encounter_id: String, slot_id: int = -1, skin_override: Stri
 
 
 func close_encounter(play_foley: bool = false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = close_encounter_q69(play_foley)
+	ValleyLife.QE("valley_road_encounters.close_encounter", _qt)
+	return _qr
+
+
+func close_encounter_q69(play_foley: bool = false) -> Dictionary:
 	var prev_id := _active_encounter_id
 	var prev_slot := _active_slot_id
 	if not _modal_open:
@@ -2014,24 +2436,52 @@ func close_encounter(play_foley: bool = false) -> Dictionary:
 
 
 func get_modal_rect() -> Rect2:
+	var _qt := ValleyLife.QB()
+	var _qr: Rect2 = get_modal_rect_q69()
+	ValleyLife.QE("valley_road_encounters.get_modal_rect", _qt)
+	return _qr
+
+
+func get_modal_rect_q69() -> Rect2:
 	if _presenter == null or not is_instance_valid(_presenter):
 		return Rect2()
 	return _presenter.rect()
 
 
 func get_action_button(index: int) -> Button:
+	var _qt := ValleyLife.QB()
+	var _qr: Button = get_action_button_q69(index)
+	ValleyLife.QE("valley_road_encounters.get_action_button", _qt)
+	return _qr
+
+
+func get_action_button_q69(index: int) -> Button:
 	if _presenter == null or not is_instance_valid(_presenter) or not is_modal_open():
 		return null
 	return _presenter.choice_button_at(index)
 
 
 func is_modal_upright() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_modal_upright_q69()
+	ValleyLife.QE("valley_road_encounters.is_modal_upright", _qt)
+	return _qr
+
+
+func is_modal_upright_q69() -> bool:
 	if _presenter == null or not is_instance_valid(_presenter):
 		return true
 	return _presenter.is_upright()
 
 
 static func _subtree_upright(node: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _subtree_upright_q69(node)
+	ValleyLife.QE("valley_road_encounters._subtree_upright", _qt)
+	return _qr
+
+
+static func _subtree_upright_q69(node: Node) -> bool:
 	if node is Control and not is_zero_approx((node as Control).rotation):
 		return false
 	for ch in node.get_children():
@@ -2044,6 +2494,13 @@ static func _subtree_upright(node: Node) -> bool:
 ## Where the card sits on a viewport of `vs` pixels, in that viewport's pixels. The card is laid out on the
 ## 900-du-high UI canvas (docked right, inside the safe margin), so this is its canvas rect at that viewport's scale.
 func apply_layout_for_size(vs: Vector2) -> Rect2:
+	var _qt := ValleyLife.QB()
+	var _qr: Rect2 = apply_layout_for_size_q69(vs)
+	ValleyLife.QE("valley_road_encounters.apply_layout_for_size", _qt)
+	return _qr
+
+
+func apply_layout_for_size_q69(vs: Vector2) -> Rect2:
 	_ensure_modal_built()
 	var du := get_modal_rect()
 	if du.size == Vector2.ZERO or vs.y <= 0.0:
@@ -2055,6 +2512,12 @@ func apply_layout_for_size(vs: Vector2) -> Rect2:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var _qt := ValleyLife.QB()
+	_unhandled_input_q69(event)
+	ValleyLife.QE("valley_road_encounters._unhandled_input", _qt)
+
+
+func _unhandled_input_q69(event: InputEvent) -> void:
 	if not is_modal_open():
 		return
 	var want_close := (InputMap.has_action(&"menu_back") and event.is_action_pressed(&"menu_back")) \
@@ -2068,6 +2531,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _ensure_modal_built() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_modal_built_q69()
+	ValleyLife.QE("valley_road_encounters._ensure_modal_built", _qt)
+
+
+func _ensure_modal_built_q69() -> void:
 	if _presenter != null and is_instance_valid(_presenter):
 		_presenter.bind(_orchestrator, _active_slot_id)
 		return
@@ -2080,21 +2549,46 @@ func _ensure_modal_built() -> void:
 
 
 func _on_card_choice(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q69(choice_id)
+	ValleyLife.QE("valley_road_encounters._on_card_choice", _qt)
+
+
+func _on_card_choice_q69(choice_id: String) -> void:
 	if not is_modal_open() or not _by_id.has(_active_encounter_id):
 		return
 	perform_encounter_action(_active_encounter_id, choice_id, _active_slot_id)
 
 
 func _on_viewport_resized() -> void:
+	var _qt := ValleyLife.QB()
+	_on_viewport_resized_q69()
+	ValleyLife.QE("valley_road_encounters._on_viewport_resized", _qt)
+
+
+func _on_viewport_resized_q69() -> void:
 	pass   # the card's window lays itself out for the viewport
 
 
 ## Kept for callers; the shared card takes its look from its realm material.
 func _apply_modal_theme(_size_override: Vector2 = Vector2.ZERO) -> void:
+	var _qt := ValleyLife.QB()
+	_apply_modal_theme_q69(_size_override)
+	ValleyLife.QE("valley_road_encounters._apply_modal_theme", _qt)
+
+
+func _apply_modal_theme_q69(_size_override: Vector2 = Vector2.ZERO) -> void:
 	pass
 
 
 func _build_telemetry_tiles(encounter_id: String, slot_id: int) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = _build_telemetry_tiles_q69(encounter_id, slot_id)
+	ValleyLife.QE("valley_road_encounters._build_telemetry_tiles", _qt)
+	return _qr
+
+
+func _build_telemetry_tiles_q69(encounter_id: String, slot_id: int) -> Array[Dictionary]:
 	var slot_rec := register_slot(slot_id)
 	var counts: Dictionary = slot_rec["action_counts"] as Dictionary
 	match encounter_id:
@@ -2137,6 +2631,13 @@ func _build_telemetry_tiles(encounter_id: String, slot_id: int) -> Array[Diction
 
 ## What the watch owes the slot now, on its card.
 func _bounty_words(sid: int, slot_rec: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _bounty_words_q69(sid, slot_rec)
+	ValleyLife.QE("valley_road_encounters._bounty_words", _qt)
+	return _qr
+
+
+func _bounty_words_q69(sid: int, slot_rec: Dictionary) -> String:
 	if not _real(sid):
 		return "%s so far" % VoiceWords.money(int(slot_rec["total_bounty_cp"]))
 	var n := WildEncounterLog.of(_session).bounty_due(sid).size()
@@ -2145,6 +2646,13 @@ func _bounty_words(sid: int, slot_rec: Dictionary) -> String:
 
 ## What a choice costs now, before its hint; "" when it names no price.
 func _price_words(act_id: String, sid: int, slot_rec: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _price_words_q69(act_id, sid, slot_rec)
+	ValleyLife.QE("valley_road_encounters._price_words", _qt)
+	return _qr
+
+
+func _price_words_q69(act_id: String, sid: int, slot_rec: Dictionary) -> String:
 	match act_id:
 		"buy_salt_provisions":
 			_ensure_slot_caravan_salt_stock(int(slot_rec.get("caravan_id", 0)))
@@ -2157,6 +2665,12 @@ func _price_words(act_id: String, sid: int, slot_rec: Dictionary) -> String:
 
 
 func _refresh_modal() -> void:
+	var _qt := ValleyLife.QB()
+	_refresh_modal_q69()
+	ValleyLife.QE("valley_road_encounters._refresh_modal", _qt)
+
+
+func _refresh_modal_q69() -> void:
 	if not _modal_open or not _by_id.has(_active_encounter_id):
 		return
 	_ensure_modal_built()
@@ -2197,18 +2711,39 @@ func _refresh_modal() -> void:
 
 ## "1. Execute Perfect Parry & Counter" -> "Execute Perfect Parry & Counter": the card has no number keys.
 static func _choice_words(text: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _choice_words_q69(text)
+	ValleyLife.QE("valley_road_encounters._choice_words", _qt)
+	return _qr
+
+
+static func _choice_words_q69(text: String) -> String:
 	var re := RegEx.create_from_string("^\\s*\\d+[.)]\\s*")
 	return re.sub(text, "")
 
 
 ## A headline as a sentence: one full stop at its end.
 static func _sentence(text: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _sentence_q69(text)
+	ValleyLife.QE("valley_road_encounters._sentence", _qt)
+	return _qr
+
+
+static func _sentence_q69(text: String) -> String:
 	var t := text.strip_edges()
 	return t if t == "" or t.right(1) in [".", "?", "!", "\""] else t + "."
 
 
 ## A value as a player reads it: glyph tokens ("[triangle_up]") and a leading empty bracket dropped.
 static func _card_value(text: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _card_value_q69(text)
+	ValleyLife.QE("valley_road_encounters._card_value", _qt)
+	return _qr
+
+
+static func _card_value_q69(text: String) -> String:
 	var re := RegEx.create_from_string("\\s*\\[[a-z0-9_]+\\]")
 	var t := re.sub(text, "", true).strip_edges()
 	return t.replace("Stam ", "Stamina ")
@@ -2216,6 +2751,13 @@ static func _card_value(text: String) -> String:
 
 ## "PERFECT PARRIES / RIPOSTES" -> "Perfect parries / ripostes": the card sets its labels in small capitals itself.
 static func _card_words(text: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _card_words_q69(text)
+	ValleyLife.QE("valley_road_encounters._card_words", _qt)
+	return _qr
+
+
+static func _card_words_q69(text: String) -> String:
 	var t := text.strip_edges()
 	if t == "" or t != t.to_upper():
 		return t
@@ -2228,6 +2770,13 @@ static func _card_words(text: String) -> String:
 # ==============================================================================
 
 static func _decode_state_tree(v: Variant) -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = _decode_state_tree_q69(v)
+	ValleyLife.QE("valley_road_encounters._decode_state_tree", _qt)
+	return _qr
+
+
+static func _decode_state_tree_q69(v: Variant) -> Variant:
 	if v == null or v is bool or v is String or v is int:
 		return v
 	if v is StringName:
@@ -2256,6 +2805,13 @@ static func _decode_state_tree(v: Variant) -> Variant:
 
 
 func export_state_dict() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = export_state_dict_q69()
+	ValleyLife.QE("valley_road_encounters.export_state_dict", _qt)
+	return _qr
+
+
+func export_state_dict_q69() -> Dictionary:
 	_ensure_simulators()
 	var slots_out: Dictionary = {}
 	var sids: Array[int] = []
@@ -2290,6 +2846,13 @@ func export_state_dict() -> Dictionary:
 
 
 func import_state_dict(state: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = import_state_dict_q69(state)
+	ValleyLife.QE("valley_road_encounters.import_state_dict", _qt)
+	return _qr
+
+
+func import_state_dict_q69(state: Dictionary) -> bool:
 	if not (state is Dictionary) or state.is_empty():
 		return false
 	var decoded_v: Variant = _decode_state_tree(state)
@@ -2368,6 +2931,13 @@ func import_state_dict(state: Dictionary) -> bool:
 
 
 func state_digest() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = state_digest_q69()
+	ValleyLife.QE("valley_road_encounters.state_digest", _qt)
+	return _qr
+
+
+func state_digest_q69() -> String:
 	_ensure_simulators()
 	return RealmRng.hash_variant({
 		"state": export_state_dict(),

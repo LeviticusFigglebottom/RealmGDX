@@ -52,19 +52,46 @@ func _init(p_slot := 0) -> void:
 
 
 func has_target() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_target_q0()
+	ValleyLife.QE("lock_on_targeter.has_target", _qt)
+	return _qr
+
+
+func has_target_q0() -> bool:
 	return target_id != ""
 
 
 ## The current target's candidate row as of the last update ({} when not locked).
 func current() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = current_q0()
+	ValleyLife.QE("lock_on_targeter.current", _qt)
+	return _qr
+
+
+func current_q0() -> Dictionary:
 	return _current
 
 
 func target_point() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = target_point_q0()
+	ValleyLife.QE("lock_on_targeter.target_point", _qt)
+	return _qr
+
+
+func target_point_q0() -> Vector3:
 	return _current.get("point", Vector3.ZERO) as Vector3
 
 
 func clear() -> void:
+	var _qt := ValleyLife.QB()
+	clear_q0()
+	ValleyLife.QE("lock_on_targeter.clear", _qt)
+
+
+func clear_q0() -> void:
 	if target_id == "":
 		return
 	target_id = ""
@@ -76,16 +103,35 @@ func clear() -> void:
 ## A named method of a node (Callable(self, &"rows")), never a lambda that uses `self`: that holds the node's bare address,
 ## and asking a freed node's lambda whether it is valid reads freed memory (tools/perf/freed_lambda_hammer.gd).
 func add_provider(p: Callable) -> void:
+	var _qt := ValleyLife.QB()
+	add_provider_q0(p)
+	ValleyLife.QE("lock_on_targeter.add_provider", _qt)
+
+
+func add_provider_q0(p: Callable) -> void:
 	if p.is_valid() and not providers.has(p):
 		providers.append(p)
 
 
 func remove_provider(p: Callable) -> void:
+	var _qt := ValleyLife.QB()
+	remove_provider_q0(p)
+	ValleyLife.QE("lock_on_targeter.remove_provider", _qt)
+
+
+func remove_provider_q0(p: Callable) -> void:
 	providers.erase(p)
 
 
 ## Every candidate this slot may lock, valid or not.
 func candidates(tree: SceneTree) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = candidates_q0(tree)
+	ValleyLife.QE("lock_on_targeter.candidates", _qt)
+	return _qr
+
+
+func candidates_q0(tree: SceneTree) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if tree != null:
 		for n: Node in tree.get_nodes_in_group(GROUP):
@@ -110,11 +156,25 @@ func candidates(tree: SceneTree) -> Array[Dictionary]:
 
 
 static func _flat(v: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _flat_q0(v)
+	ValleyLife.QE("lock_on_targeter._flat", _qt)
+	return _qr
+
+
+static func _flat_q0(v: Vector3) -> Vector3:
 	var f := Vector3(v.x, 0.0, v.z)
 	return f.normalized() if f.length_squared() > 0.000001 else Vector3.ZERO
 
 
 static func _has_los(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID]) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _has_los_q0(space, from, to, exclude)
+	ValleyLife.QE("lock_on_targeter._has_los", _qt)
+	return _qr
+
+
+static func _has_los_q0(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID]) -> bool:
 	if space == null:
 		return true
 	var q := PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK, exclude)
@@ -124,17 +184,38 @@ static func _has_los(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector
 ## Whether a foe is in sight: its point (the chest) or its head. Round eleven: a low foe (a spider's point is half a metre up)
 ## behind ankle-high clutter (bones, silk on the floor) is in sight if its top is.
 static func _in_sight(space: PhysicsDirectSpaceState3D, from: Vector3, row: Dictionary, exclude: Array[RID]) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _in_sight_q0(space, from, row, exclude)
+	ValleyLife.QE("lock_on_targeter._in_sight", _qt)
+	return _qr
+
+
+static func _in_sight_q0(space: PhysicsDirectSpaceState3D, from: Vector3, row: Dictionary, exclude: Array[RID]) -> bool:
 	var pt: Vector3 = row["point"]
 	return _has_los(space, from, pt, exclude) or _has_los(space, from, pt + Vector3(0.0, maxf(0.3, float(row.get("height", 1.0)) * 0.4), 0.0), exclude)
 
 
 ## As _has_los, for a shot: it goes through a shrub.
 static func _shot_reaches(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID]) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _shot_reaches_q0(space, from, to, exclude)
+	ValleyLife.QE("lock_on_targeter._shot_reaches", _qt)
+	return _qr
+
+
+static func _shot_reaches_q0(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID]) -> bool:
 	return space == null or RangedArrowProjectile.shot_ray(space, PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK, exclude)).is_empty()
 
 
 ## Signed flat angle in degrees from `fwd` to the direction hero -> point (+ = to the right of `fwd`).
 static func side_angle_deg(hero: Vector3, fwd: Vector3, point: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = side_angle_deg_q0(hero, fwd, point)
+	ValleyLife.QE("lock_on_targeter.side_angle_deg", _qt)
+	return _qr
+
+
+static func side_angle_deg_q0(hero: Vector3, fwd: Vector3, point: Vector3) -> float:
 	var f := _flat(fwd)
 	var d := _flat(point - hero)
 	if f == Vector3.ZERO or d == Vector3.ZERO:
@@ -145,6 +226,15 @@ static func side_angle_deg(hero: Vector3, fwd: Vector3, point: Vector3) -> float
 
 ## The acquire rule. Returns the winning candidate or {}.
 func pick(rows: Array[Dictionary], hero: Vector3, cam_pos: Vector3, cam_fwd: Vector3,
+		space: PhysicsDirectSpaceState3D, exclude: Array[RID], max_range := ACQUIRE_RANGE_M,
+		half_angle_deg := ACQUIRE_HALF_ANGLE_DEG, skip_id := "") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pick_q0(rows, hero, cam_pos, cam_fwd, space, exclude, max_range, half_angle_deg, skip_id)
+	ValleyLife.QE("lock_on_targeter.pick", _qt)
+	return _qr
+
+
+func pick_q0(rows: Array[Dictionary], hero: Vector3, cam_pos: Vector3, cam_fwd: Vector3,
 		space: PhysicsDirectSpaceState3D, exclude: Array[RID], max_range := ACQUIRE_RANGE_M,
 		half_angle_deg := ACQUIRE_HALF_ANGLE_DEG, skip_id := "") -> Dictionary:
 	var best: Dictionary = {}
@@ -174,6 +264,14 @@ func pick(rows: Array[Dictionary], hero: Vector3, cam_pos: Vector3, cam_fwd: Vec
 ## passage and the lock went to a goblin at its far end, or to nobody, with a skeleton 2.5 m in front of him).
 func acquire(tree: SceneTree, hero: Vector3, cam_pos: Vector3, cam_fwd: Vector3,
 		space: PhysicsDirectSpaceState3D, exclude: Array[RID], face_fwd := Vector3.ZERO) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = acquire_q0(tree, hero, cam_pos, cam_fwd, space, exclude, face_fwd)
+	ValleyLife.QE("lock_on_targeter.acquire", _qt)
+	return _qr
+
+
+func acquire_q0(tree: SceneTree, hero: Vector3, cam_pos: Vector3, cam_fwd: Vector3,
+		space: PhysicsDirectSpaceState3D, exclude: Array[RID], face_fwd := Vector3.ZERO) -> bool:
 	var rows := candidates(tree)
 	var got := pick(rows, hero, cam_pos, cam_fwd, space, exclude)
 	if face_fwd != Vector3.ZERO:
@@ -191,6 +289,12 @@ func acquire(tree: SceneTree, hero: Vector3, cam_pos: Vector3, cam_fwd: Vector3,
 
 
 func _set_target(row: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_set_target_q0(row)
+	ValleyLife.QE("lock_on_targeter._set_target", _qt)
+
+
+func _set_target_q0(row: Dictionary) -> void:
 	target_id = String(row["id"])
 	_current = row
 	_los_lost_t = 0.0
@@ -200,6 +304,14 @@ func _set_target(row: Dictionary) -> void:
 
 ## Switch to the nearest candidate by flat angle on one side (-1 left, +1 right) of the current target.
 func switch_target(tree: SceneTree, dir_sign: float, hero: Vector3, cam_pos: Vector3,
+		space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = switch_target_q0(tree, dir_sign, hero, cam_pos, space, exclude)
+	ValleyLife.QE("lock_on_targeter.switch_target", _qt)
+	return _qr
+
+
+func switch_target_q0(tree: SceneTree, dir_sign: float, hero: Vector3, cam_pos: Vector3,
 		space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> bool:
 	if target_id == "" or _switch_cool > 0.0:
 		return false
@@ -231,6 +343,13 @@ func switch_target(tree: SceneTree, dir_sign: float, hero: Vector3, cam_pos: Vec
 
 ## Mouse motion while locked: a flick of more than 120 px inside 0.15 s asks for a switch. Returns -1, 0, +1.
 func feed_flick(rel_x: float) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = feed_flick_q0(rel_x)
+	ValleyLife.QE("lock_on_targeter.feed_flick", _qt)
+	return _qr
+
+
+func feed_flick_q0(rel_x: float) -> int:
 	if target_id == "":
 		return 0
 	if _flick_t <= 0.0 or signf(rel_x) != signf(_flick_x):
@@ -248,6 +367,13 @@ func feed_flick(rel_x: float) -> int:
 ## The look stick's horizontal axis (-1..1) while locked, once per poll: pushed past SWITCH_STICK_ON it asks
 ## for one switch to that side, then nothing until it has come back under SWITCH_STICK_REARM. Returns -1, 0, +1.
 func feed_stick(axis_x: float) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = feed_stick_q0(axis_x)
+	ValleyLife.QE("lock_on_targeter.feed_stick", _qt)
+	return _qr
+
+
+func feed_stick_q0(axis_x: float) -> int:
 	if target_id == "":
 		_stick_armed = true
 		return 0
@@ -262,6 +388,13 @@ func feed_stick(axis_x: float) -> int:
 
 ## Once per frame: refresh the target row and apply the break rules.
 func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
+		space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> void:
+	var _qt := ValleyLife.QB()
+	update_q0(dt, tree, hero, cam_pos, space, exclude)
+	ValleyLife.QE("lock_on_targeter.update", _qt)
+
+
+func update_q0(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
 		space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> void:
 	_flick_t = maxf(0.0, _flick_t - dt)
 	_switch_cool = maxf(0.0, _switch_cool - dt)
@@ -311,6 +444,14 @@ func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
 ## Soft-lock for aiming (spec 5.3): the valid candidate nearest the aim ray within `deg` degrees and 40 m,
 ## with line of sight, or {}. Never turns the camera.
 func soft_lock(tree: SceneTree, origin: Vector3, forward: Vector3, space: PhysicsDirectSpaceState3D,
+		exclude: Array[RID], deg := SOFT_LOCK_DEG) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = soft_lock_q0(tree, origin, forward, space, exclude, deg)
+	ValleyLife.QE("lock_on_targeter.soft_lock", _qt)
+	return _qr
+
+
+func soft_lock_q0(tree: SceneTree, origin: Vector3, forward: Vector3, space: PhysicsDirectSpaceState3D,
 		exclude: Array[RID], deg := SOFT_LOCK_DEG) -> Dictionary:
 	if deg <= 0.0:
 		return {}

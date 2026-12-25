@@ -83,11 +83,24 @@ func _init(p_world_seed: int = 1) -> void:
 
 
 func rules() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = rules_q6()
+	ValleyLife.QE("ambient_bark_gate.rules", _qt)
+	return _qr
+
+
+func rules_q6() -> Dictionary:
 	return _doc.get("rules", {}) as Dictionary
 
 
 ## Binds the valley's caption strip (may be null in a headless test: the gate then only keeps its own log).
 func bind_strip(strip: Object) -> void:
+	var _qt := ValleyLife.QB()
+	bind_strip_q6(strip)
+	ValleyLife.QE("ambient_bark_gate.bind_strip", _qt)
+
+
+func bind_strip_q6(strip: Object) -> void:
 	_strip = strip if (strip != null and is_instance_valid(strip)) else null
 	if _strip == null:
 		return
@@ -104,6 +117,12 @@ func bind_strip(strip: Object) -> void:
 
 
 func unbind() -> void:
+	var _qt := ValleyLife.QB()
+	unbind_q6()
+	ValleyLife.QE("ambient_bark_gate.unbind", _qt)
+
+
+func unbind_q6() -> void:
 	if _strip != null and is_instance_valid(_strip) and _strip.is_connected(&"caption_displayed", _on_any_caption):
 		_strip.disconnect(&"caption_displayed", _on_any_caption)
 	_strip = null
@@ -111,23 +130,48 @@ func unbind() -> void:
 
 ## True while an over-head line is up.
 func label_visible() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = label_visible_q6()
+	ValleyLife.QE("ambient_bark_gate.label_visible", _qt)
+	return _qr
+
+
+func label_visible_q6() -> bool:
 	return _label != null and is_instance_valid(_label) and not _label.is_queued_for_deletion()
 
 
 ## One line on screen: whatever goes to the strip takes the over-head line down.
 func _drop_label() -> void:
+	var _qt := ValleyLife.QB()
+	_drop_label_q6()
+	ValleyLife.QE("ambient_bark_gate._drop_label", _qt)
+
+
+func _drop_label_q6() -> void:
 	if _label != null and is_instance_valid(_label) and not _label.is_queued_for_deletion():
 		_label.queue_free()
 	_label = null
 
 
 func _on_any_caption(_record: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_any_caption_q6(_record)
+	ValleyLife.QE("ambient_bark_gate._on_any_caption", _qt)
+
+
+func _on_any_caption_q6(_record: Dictionary) -> void:
 	_drop_label()
 	# A caption from anywhere (a shop, the combat feel line) starts the ambient gap too.
 	_last_caption_end_s = maxf(_last_caption_end_s, now_s + caption_life_s)
 
 
 func tick(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q6(dt)
+	ValleyLife.QE("ambient_bark_gate.tick", _qt)
+
+
+func tick_q6(dt: float) -> void:
 	now_s += dt
 	var n := visible_count()
 	if n > max_seen_visible:
@@ -135,6 +179,13 @@ func tick(dt: float) -> void:
 
 
 func visible_count() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = visible_count_q6()
+	ValleyLife.QE("ambient_bark_gate.visible_count", _qt)
+	return _qr
+
+
+func visible_count_q6() -> int:
 	if _strip != null and is_instance_valid(_strip) and _strip.has_method(&"visible_caption_count"):
 		return int(_strip.call(&"visible_caption_count"))
 	return 1 if now_s < _current_until_s else 0
@@ -142,11 +193,25 @@ func visible_count() -> int:
 
 ## Whether an ambient line would be let through now (cloud WE: nobody spends a line of the day on a taken strip).
 func has_room() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_room_q6()
+	ValleyLife.QE("ambient_bark_gate.has_room", _qt)
+	return _qr
+
+
+func has_room_q6() -> bool:
 	return visible_count() == 0 and now_s >= _current_until_s and now_s >= _last_caption_end_s + gap_after_caption_s
 
 
 ## A role id, a placeholder or nothing is never a caption speaker.
 func is_real_name(speaker: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_real_name_q6(speaker)
+	ValleyLife.QE("ambient_bark_gate.is_real_name", _qt)
+	return _qr
+
+
+func is_real_name_q6(speaker: String) -> bool:
 	var s := speaker.strip_edges()
 	if s.length() < 2 or _role_ids.has(s.to_lower()):
 		return false
@@ -160,6 +225,13 @@ func is_real_name(speaker: String) -> bool:
 ## head_node (Node3D the speaker is drawn by) + head_height (metres): where an over-head label hangs.
 ## Returns true when the line was shown (on the strip, or over the speaker's head).
 func say(speaker: String, text: String, opts: Dictionary = {}) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = say_q6(speaker, text, opts)
+	ValleyLife.QE("ambient_bark_gate.say", _qt)
+	return _qr
+
+
+func say_q6(speaker: String, text: String, opts: Dictionary = {}) -> bool:
 	var sp := speaker.strip_edges()
 	var line := text.strip_edges()
 	var priority := int(opts.get("priority", PRIORITY_BARK))
@@ -233,6 +305,13 @@ func say(speaker: String, text: String, opts: Dictionary = {}) -> bool:
 
 ## One transaction bark per merchant per 20 s (spec 2.8), under the merchant's name.
 func say_transaction(merchant_name: String, text: String, opts: Dictionary = {}) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = say_transaction_q6(merchant_name, text, opts)
+	ValleyLife.QE("ambient_bark_gate.say_transaction", _qt)
+	return _qr
+
+
+func say_transaction_q6(merchant_name: String, text: String, opts: Dictionary = {}) -> bool:
 	var key := "txn:" + merchant_name
 	if now_s < float(_line_last.get(key, -1000.0)) + merchant_transaction_s:
 		dropped += 1
@@ -245,6 +324,13 @@ func say_transaction(merchant_name: String, text: String, opts: Dictionary = {})
 ## Picks a line for an activity (or a greeting for the hour when the activity has none) that fits under `speaker`,
 ## one the player has not heard today and that suits the weather and the hour; "" when there is none.
 func pick_line(speaker: String, activity: String, hour_f: float, entity_id: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = pick_line_q6(speaker, activity, hour_f, entity_id)
+	ValleyLife.QE("ambient_bark_gate.pick_line", _qt)
+	return _qr
+
+
+func pick_line_q6(speaker: String, activity: String, hour_f: float, entity_id: int) -> String:
 	var pool: Array = ((_doc.get("by_activity", {}) as Dictionary).get(activity, []) as Array).duplicate()
 	var greet: Dictionary = _doc.get("greetings", {}) as Dictionary
 	var band := LineMemory.time_band(int(hour_f * 60.0))
@@ -255,6 +341,13 @@ func pick_line(speaker: String, activity: String, hour_f: float, entity_id: int)
 ## A road person's line: by who they are (`group_type`) and where they are bound (`road`, and `s_dir` > 0 walking
 ## away from town: the road's far end; else the town).
 func pick_road_line(speaker: String, group_type: String, entity_id: int, road := "", s_dir := 1.0) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = pick_road_line_q6(speaker, group_type, entity_id, road, s_dir)
+	ValleyLife.QE("ambient_bark_gate.pick_road_line", _qt)
+	return _qr
+
+
+func pick_road_line_q6(speaker: String, group_type: String, entity_id: int, road := "", s_dir := 1.0) -> String:
 	var ends: Dictionary = _doc.get("road_ends", {}) as Dictionary
 	var out: Dictionary = ends.get("out", {}) as Dictionary
 	var to := String(ends.get("in", "town")) if s_dir < 0.0 else String(out.get(road, out.get("", "the next town")))
@@ -268,6 +361,13 @@ func pick_road_line(speaker: String, group_type: String, entity_id: int, road :=
 
 ## What a resident passing the player says of who he is ("" = nothing: they speak of their work or the hour).
 func regard_line(speaker: String, key: String, entity_id: int, role: String, age: String, hour_f: float) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = regard_line_q6(speaker, key, entity_id, role, age, hour_f)
+	ValleyLife.QE("ambient_bark_gate.regard_line", _qt)
+	return _qr
+
+
+func regard_line_q6(speaker: String, key: String, entity_id: int, role: String, age: String, hour_f: float) -> String:
 	if not regard_line_fn.is_valid():
 		return ""
 	return String(regard_line_fn.call(key, entity_id, role, age, max_chars - speaker.length() - 2, _moment(LineMemory.time_band(int(hour_f * 60.0))), ""))
@@ -275,6 +375,13 @@ func regard_line(speaker: String, key: String, entity_id: int, role: String, age
 
 ## The moment's tags: the weather (weather_fn) and the hour's band.
 func _moment(band: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _moment_q6(band)
+	ValleyLife.QE("ambient_bark_gate._moment", _qt)
+	return _qr
+
+
+func _moment_q6(band: String) -> Array:
 	var ws := String(weather_fn.call()) if weather_fn.is_valid() else "clear"
 	var tags := LineMemory.moment_tags(ws, 720)
 	tags[tags.size() - 1] = band
@@ -283,6 +390,13 @@ func _moment(band: String) -> Array:
 
 ## The memory the gate picks through: the bound one, else its own on `clock`'s day.
 func line_memory() -> LineMemory:
+	var _qt := ValleyLife.QB()
+	var _qr: LineMemory = line_memory_q6()
+	ValleyLife.QE("ambient_bark_gate.line_memory", _qt)
+	return _qr
+
+
+func line_memory_q6() -> LineMemory:
 	if memory == null:
 		memory = LineMemory.new()
 		memory.world_seed = world_seed
@@ -293,6 +407,13 @@ func line_memory() -> LineMemory:
 
 
 func _pick_fitting(speaker: String, pool: Array, entity_id: int, tags: Array, fill: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _pick_fitting_q6(speaker, pool, entity_id, tags, fill)
+	ValleyLife.QE("ambient_bark_gate._pick_fitting", _qt)
+	return _qr
+
+
+func _pick_fitting_q6(speaker: String, pool: Array, entity_id: int, tags: Array, fill: Dictionary) -> String:
 	var fits: Array = []
 	for l_v: Variant in pool:
 		var l := _fill(String(LineMemory.norm(l_v)["t"]), fill)
@@ -306,6 +427,13 @@ func _pick_fitting(speaker: String, pool: Array, entity_id: int, tags: Array, fi
 
 
 static func _fill(t: String, fill: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _fill_q6(t, fill)
+	ValleyLife.QE("ambient_bark_gate._fill", _qt)
+	return _qr
+
+
+static func _fill_q6(t: String, fill: Dictionary) -> String:
 	for k: String in fill:
 		t = t.replace("{%s}" % k, String(fill[k]))
 	return t
@@ -315,6 +443,13 @@ static func _fill(t: String, fill: Dictionary) -> String:
 ## name, and not a first name another road person or a generated resident already has while the pool lasts
 ## (ValleyNames; when every given name is out, the round starts again). The same entity keeps its name.
 func road_name(entity_id: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = road_name_q6(entity_id)
+	ValleyLife.QE("ambient_bark_gate.road_name", _qt)
+	return _qr
+
+
+func road_name_q6(entity_id: int) -> String:
 	if _road_names.has(entity_id):
 		return String(_road_names[entity_id])
 	var names: Dictionary = _doc.get("road_names", {}) as Dictionary
@@ -336,6 +471,12 @@ func road_name(entity_id: int) -> String:
 
 ## First names already worn in the valley by generated people (the residents' name pools): road names keep off them.
 func reserve_names(full_names: Array) -> void:
+	var _qt := ValleyLife.QB()
+	reserve_names_q6(full_names)
+	ValleyLife.QE("ambient_bark_gate.reserve_names", _qt)
+
+
+func reserve_names_q6(full_names: Array) -> void:
 	for n_v: Variant in full_names:
 		var f := ValleyNames.first_of(String(n_v))
 		_reserved[f] = true

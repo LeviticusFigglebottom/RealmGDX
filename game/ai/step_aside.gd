@@ -27,6 +27,13 @@ var shove_s := 0.0
 ## A mover's pace from where they were `dt` ago: smoothed, and none at all when they were set down elsewhere (nobody
 ## jumps out of the way of a player who has just arrived).
 static func pace(v_was: Vector2, was: Vector2, now: Vector2, dt: float) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = pace_q26(v_was, was, now, dt)
+	ValleyLife.QE("step_aside.pace", _qt)
+	return _qr
+
+
+static func pace_q26(v_was: Vector2, was: Vector2, now: Vector2, dt: float) -> Vector2:
 	if dt <= 0.0:
 		return v_was
 	if was.distance_to(now) > TOP_MPS * dt + 0.3:
@@ -37,6 +44,12 @@ static func pace(v_was: Vector2, was: Vector2, now: Vector2, dt: float) -> Vecto
 ## Where they would like to stand off to. `base` their own place, `dir` their way (ZERO: they stand), `movers` other
 ## people [{p: Vector2, v: Vector2, player: bool}], themselves not among them.
 func think(base: Vector2, dir: Vector2, speed: float, movers: Array) -> void:
+	var _qt := ValleyLife.QB()
+	think_q26(base, dir, speed, movers)
+	ValleyLife.QE("step_aside.think", _qt)
+
+
+func think_q26(base: Vector2, dir: Vector2, speed: float, movers: Array) -> void:
 	var w := Vector2.ZERO
 	hurry = false
 	var right := Vector2(-dir.y, dir.x)
@@ -78,6 +91,13 @@ func think(base: Vector2, dir: Vector2, speed: float, movers: Array) -> void:
 
 ## One step of the offset toward what think() wants. Returns it.
 func step(dt: float) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = step_q26(dt)
+	ValleyLife.QE("step_aside.step", _qt)
+	return _qr
+
+
+func step_q26(dt: float) -> Vector2:
 	var to := want
 	var quick := hurry
 	if shove_s > 0.0:

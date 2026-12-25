@@ -29,12 +29,26 @@ var _card_ctx: Dictionary = {}
 
 ## The interact key's hook. False (and nothing made) when the region is off or nothing is within reach.
 static func interact(p_host: Node, pos: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = interact_q100(p_host, pos)
+	ValleyLife.QE("settlement_services.interact", _qt)
+	return _qr
+
+
+static func interact_q100(p_host: Node, pos: Vector3) -> bool:
 	if design_of(p_host) == null:
 		return false
 	return of(p_host).try_interact(pos)
 
 
 static func of(p_host: Node) -> SettlementServices:
+	var _qt := ValleyLife.QB()
+	var _qr: SettlementServices = of_q100(p_host)
+	ValleyLife.QE("settlement_services.of", _qt)
+	return _qr
+
+
+static func of_q100(p_host: Node) -> SettlementServices:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is SettlementServices:
 		return n as SettlementServices
@@ -48,6 +62,13 @@ static func of(p_host: Node) -> SettlementServices:
 ## The region's design under a host (host.world.region.design), or null with the region off.
 ## The region's grown prefabs (RegionPager.sites_kit), or null.
 static func kit_of(p_host: Object) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = kit_of_q100(p_host)
+	ValleyLife.QE("settlement_services.kit_of", _qt)
+	return _qr
+
+
+static func kit_of_q100(p_host: Object) -> Object:
 	var w: Variant = p_host.get(&"world") if p_host != null else null
 	var r: Variant = (w as Object).get(&"region") if w is Object and is_instance_valid(w) else null
 	var k: Variant = (r as Object).get(&"sites_kit") if r is Object and is_instance_valid(r) else null
@@ -55,6 +76,13 @@ static func kit_of(p_host: Object) -> Object:
 
 
 static func design_of(p_host: Object) -> RegionDesign:
+	var _qt := ValleyLife.QB()
+	var _qr: RegionDesign = design_of_q100(p_host)
+	ValleyLife.QE("settlement_services.design_of", _qt)
+	return _qr
+
+
+static func design_of_q100(p_host: Object) -> RegionDesign:
 	if p_host == null:
 		return null
 	var w: Variant = p_host.get(&"world")
@@ -68,6 +96,13 @@ static func design_of(p_host: Object) -> RegionDesign:
 
 
 static func cfg() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cfg_q100()
+	ValleyLife.QE("settlement_services.cfg", _qt)
+	return _qr
+
+
+static func cfg_q100() -> Dictionary:
 	return SettlementPlanner.rules().get("services", {})
 
 
@@ -89,6 +124,13 @@ const _NEUTRAL_WORDS := {
 ## The active theme's word for a stall or bed card line (data/themes/<theme>/settlements/services.json "text",
 ## through ThemeData; docs/prod/theme/AUDIT.md finding 53). Format strings keep their placeholders.
 static func word(key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q100(key)
+	ValleyLife.QE("settlement_services.word", _qt)
+	return _qr
+
+
+static func word_q100(key: String) -> String:
 	var t: Variant = _ThemeData.table(WORDS_REL).get("text", {})
 	if t is Dictionary and (t as Dictionary).has(key):
 		return String((t as Dictionary)[key])
@@ -97,6 +139,13 @@ static func word(key: String) -> String:
 
 ## The card spec with the theme's art-kit material, when it names one (else the card's own default).
 static func _with_material(spec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _with_material_q100(spec)
+	ValleyLife.QE("settlement_services._with_material", _qt)
+	return _qr
+
+
+static func _with_material_q100(spec: Dictionary) -> Dictionary:
 	var m := String(_ThemeData.table(WORDS_REL).get("card_material", ""))
 	if m != "":
 		spec["realm_material"] = m
@@ -104,26 +153,61 @@ static func _with_material(spec: Dictionary) -> Dictionary:
 
 
 func _session() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q100()
+	ValleyLife.QE("settlement_services._session", _qt)
+	return _qr
+
+
+func _session_q100() -> Object:
 	return host.get(&"session") if host != null else null
 
 
 func _slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q100()
+	ValleyLife.QE("settlement_services._slot", _qt)
+	return _qr
+
+
+func _slot_q100() -> int:
 	return int(host.get(&"local_slot")) if host != null and host.get(&"local_slot") != null else 0
 
 
 func _chronicle() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _chronicle_q100()
+	ValleyLife.QE("settlement_services._chronicle", _qt)
+	return _qr
+
+
+func _chronicle_q100() -> Object:
 	var s := _session()
 	var c: Variant = s.get(&"chronicle") if s != null else null
 	return c as Object if c is Object else null
 
 
 func try_interact(pos: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = try_interact_q100(pos)
+	ValleyLife.QE("settlement_services.try_interact", _qt)
+	return _qr
+
+
+func try_interact_q100(pos: Vector3) -> bool:
 	return use_point(point_near(pos))
 
 
 ## The stall or bed the interact key would use at `pos`, {} when none is in reach (or the region is off). LivingValley's
 ## InteractPick lists it, so the HUD shows its prompt ("[E] Take a bed at the inn") as it does the Flagon's door.
 func point_near(pos: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = point_near_q100(pos)
+	ValleyLife.QE("settlement_services.point_near", _qt)
+	return _qr
+
+
+func point_near_q100(pos: Vector3) -> Dictionary:
 	var d := design_of(host)
 	var s := _session()
 	if d == null or s == null or s.get(&"surfaces") == null:
@@ -138,6 +222,13 @@ func point_near(pos: Vector3) -> Dictionary:
 
 ## Opens the card of a point from point_near. False for {}.
 func use_point(pt: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_point_q100(pt)
+	ValleyLife.QE("settlement_services.use_point", _qt)
+	return _qr
+
+
+func use_point_q100(pt: Dictionary) -> bool:
 	if pt.is_empty():
 		return false
 	if String(pt["kind"]) == "bed":
@@ -153,6 +244,13 @@ func use_point(pt: Dictionary) -> bool:
 ## stall | service, seller (name), id}]. Stalls at a market piece stand at the piece, others a step outside their
 ## building's door (SettlementDoors: the grown prefab's doorway when `kit` has grown it, else the planner's door).
 static func points_of(design: RegionDesign, kit: Object = null) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = points_of_q100(design, kit)
+	ValleyLife.QE("settlement_services.points_of", _qt)
+	return _qr
+
+
+static func points_of_q100(design: RegionDesign, kit: Object = null) -> Array:
 	var out: Array = []
 	if design == null:
 		return out
@@ -195,6 +293,13 @@ static var _cast_cache := {}
 
 
 static func cast_of(rec: Dictionary, seed: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cast_of_q100(rec, seed)
+	ValleyLife.QE("settlement_services.cast_of", _qt)
+	return _qr
+
+
+static func cast_of_q100(rec: Dictionary, seed: int) -> Dictionary:
 	var key := "%d|%s|%d" % [seed, String(rec["id"]), rec.hash()]
 	if not _cast_cache.has(key):
 		_cast_cache[key] = SettlementPeople.cast(rec, seed)
@@ -202,6 +307,13 @@ static func cast_of(rec: Dictionary, seed: int) -> Dictionary:
 
 
 static func _building(rec: Dictionary, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _building_q100(rec, id)
+	ValleyLife.QE("settlement_services._building", _qt)
+	return _qr
+
+
+static func _building_q100(rec: Dictionary, id: String) -> Dictionary:
 	for b: Dictionary in rec["buildings"]:
 		if String(b["id"]) == id:
 			return b
@@ -209,6 +321,13 @@ static func _building(rec: Dictionary, id: String) -> Dictionary:
 
 
 static func nearest(points: Array, pos: Vector3, reach_m: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = nearest_q100(points, pos, reach_m)
+	ValleyLife.QE("settlement_services.nearest", _qt)
+	return _qr
+
+
+static func nearest_q100(points: Array, pos: Vector3, reach_m: float) -> Dictionary:
 	var best: Dictionary = {}
 	var bd := reach_m
 	for p: Dictionary in points:
@@ -224,6 +343,13 @@ static func nearest(points: Array, pos: Vector3, reach_m: float) -> Dictionary:
 ## "stall_row"). The cast
 ## gives every stall the place's own goods, and a timber town's twenty stalls sold timber twenty times (QA AUDIT_6).
 static func wares_of(rec: Dictionary, c: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = wares_of_q100(rec, c)
+	ValleyLife.QE("settlement_services.wares_of", _qt)
+	return _qr
+
+
+static func wares_of_q100(rec: Dictionary, c: Dictionary) -> Array:
 	var cf: Dictionary = SettlementPeople._data(SettlementPeople.PEOPLE_REL).get("stall_row", {})
 	var by_work: Dictionary = cf.get("by_work", {})
 	var by_people: Dictionary = cf.get("by_people", {})
@@ -274,6 +400,13 @@ static func wares_of(rec: Dictionary, c: Dictionary) -> Array:
 ## The goods of a stall the valley's economy trades (ValleySurfaces.BASE_PRICES); the settlement's when the stall's
 ## own are none of them.
 static func tradable(goods: Array, rec: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = tradable_q100(goods, rec)
+	ValleyLife.QE("settlement_services.tradable", _qt)
+	return _qr
+
+
+static func tradable_q100(goods: Array, rec: Dictionary) -> Array:
 	var out: Array = []
 	for g: Variant in goods:
 		if ValleySurfaces.BASE_PRICES.has(StringName(str(g))) and not (String(g) in out):
@@ -288,10 +421,24 @@ static func tradable(goods: Array, rec: Dictionary) -> Array:
 # ------------------------------------------------------------------ trade and rest (pure)
 
 static func market_id(rec: Dictionary) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = market_id_q100(rec)
+	ValleyLife.QE("settlement_services.market_id", _qt)
+	return _qr
+
+
+static func market_id_q100(rec: Dictionary) -> StringName:
 	return StringName(String(rec["id"]))
 
 
 static func place_name(rec: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = place_name_q100(rec)
+	ValleyLife.QE("settlement_services.place_name", _qt)
+	return _qr
+
+
+static func place_name_q100(rec: Dictionary) -> String:
 	return String(rec.get("name", "")) if String(rec.get("name", "")) != "" else String(rec["id"])
 
 
@@ -299,6 +446,13 @@ static func place_name(rec: Dictionary) -> String:
 ## the news on arrival and the stalls all quote one price (they did not: the stalls looked the goods up by another name
 ## and paid the usual price for them). {} without a Chronicle or for a town it does not know.
 static func board_ratios(rec: Dictionary, chronicle: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = board_ratios_q100(rec, chronicle)
+	ValleyLife.QE("settlement_services.board_ratios", _qt)
+	return _qr
+
+
+static func board_ratios_q100(rec: Dictionary, chronicle: Object) -> Dictionary:
 	var out := {}
 	var v: Variant = chronicle.call(&"view") if chronicle != null and chronicle.has_method(&"view") else null
 	if not (v is Object) or not (v as Object).has_method(&"prices") or int(rec.get("settlement_id", 0)) == 0:
@@ -312,6 +466,13 @@ static func board_ratios(rec: Dictionary, chronicle: Object) -> Dictionary:
 ## Opens (or re-prices) the settlement's market in ValleySurfaces from its prices, in the season of `sky` (cloud WE: the session,
 ## or whatever carries the weather; null: a price over the year). Returns the market id.
 static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Object = null, sky: Object = null) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = open_market_q100(surfaces, rec, chronicle, sky)
+	ValleyLife.QE("settlement_services.open_market", _qt)
+	return _qr
+
+
+static func open_market_q100(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Object = null, sky: Object = null) -> StringName:
 	var cf := cfg()
 	var pr := SettlementPeople.prices_for(rec, chronicle)
 	var own: Array = rec.get("goods", [])
@@ -333,6 +494,13 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 
 ## A bed's rate at the place's prices: the cast's price for a night by wealth, times the mean of its price multipliers.
 static func bed_rate(rec: Dictionary, service: Dictionary, chronicle: Object = null) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = bed_rate_q100(rec, service, chronicle)
+	ValleyLife.QE("settlement_services.bed_rate", _qt)
+	return _qr
+
+
+static func bed_rate_q100(rec: Dictionary, service: Dictionary, chronicle: Object = null) -> int:
 	var pr := SettlementPeople.prices_for(rec, chronicle)
 	var m := 1.0
 	if not pr.is_empty():
@@ -344,14 +512,35 @@ static func bed_rate(rec: Dictionary, service: Dictionary, chronicle: Object = n
 
 
 static func buy(surfaces: ValleySurfaces, slot: int, rec: Dictionary, good: String, qty := 1, chronicle: Object = null, sky: Object = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = buy_q100(surfaces, slot, rec, good, qty, chronicle, sky)
+	ValleyLife.QE("settlement_services.buy", _qt)
+	return _qr
+
+
+static func buy_q100(surfaces: ValleySurfaces, slot: int, rec: Dictionary, good: String, qty := 1, chronicle: Object = null, sky: Object = null) -> Dictionary:
 	return _trade(surfaces, slot, rec, &"buy", good, qty, chronicle, sky)
 
 
 static func sell(surfaces: ValleySurfaces, slot: int, rec: Dictionary, good: String, qty := 1, chronicle: Object = null, sky: Object = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sell_q100(surfaces, slot, rec, good, qty, chronicle, sky)
+	ValleyLife.QE("settlement_services.sell", _qt)
+	return _qr
+
+
+static func sell_q100(surfaces: ValleySurfaces, slot: int, rec: Dictionary, good: String, qty := 1, chronicle: Object = null, sky: Object = null) -> Dictionary:
 	return _trade(surfaces, slot, rec, &"sell", good, qty, chronicle, sky)
 
 
 static func _trade(surfaces: ValleySurfaces, slot: int, rec: Dictionary, op: StringName, good: String, qty: int, chronicle: Object, sky: Object = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _trade_q100(surfaces, slot, rec, op, good, qty, chronicle, sky)
+	ValleyLife.QE("settlement_services._trade", _qt)
+	return _qr
+
+
+static func _trade_q100(surfaces: ValleySurfaces, slot: int, rec: Dictionary, op: StringName, good: String, qty: int, chronicle: Object, sky: Object = null) -> Dictionary:
 	var mid := open_market(surfaces, rec, chronicle, sky)
 	var c0 := surfaces.coin_of(slot)
 	var g0 := surfaces.goods_of(slot, StringName(good))
@@ -364,6 +553,13 @@ static func _trade(surfaces: ValleySurfaces, slot: int, rec: Dictionary, op: Str
 
 ## A night at the settlement's inn: the room at its rate, then sleep (time passes, rest applies).
 static func rest(surfaces: ValleySurfaces, slot: int, rec: Dictionary, service: Dictionary, chronicle: Object = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = rest_q100(surfaces, slot, rec, service, chronicle)
+	ValleyLife.QE("settlement_services.rest", _qt)
+	return _qr
+
+
+static func rest_q100(surfaces: ValleySurfaces, slot: int, rec: Dictionary, service: Dictionary, chronicle: Object = null) -> Dictionary:
 	var inn := StringName(String(service["building"]))
 	var rate := bed_rate(rec, service, chronicle)
 	surfaces.open_inn(inn, place_name(rec), rate)
@@ -381,6 +577,12 @@ static func rest(surfaces: ValleySurfaces, slot: int, rec: Dictionary, service: 
 # ------------------------------------------------------------------ the card
 
 func _ensure_card() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_card_q100()
+	ValleyLife.QE("settlement_services._ensure_card", _qt)
+
+
+func _ensure_card_q100() -> void:
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "SettlementCard"
@@ -391,15 +593,35 @@ func _ensure_card() -> void:
 
 
 func close_card() -> void:
+	var _qt := ValleyLife.QB()
+	close_card_q100()
+	ValleyLife.QE("settlement_services.close_card", _qt)
+
+
+func close_card_q100() -> void:
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 
 
 func is_card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_card_open_q100()
+	ValleyLife.QE("settlement_services.is_card_open", _qt)
+	return _qr
+
+
+func is_card_open_q100() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
 func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_stall_card_q100(pt, notice)
+	ValleyLife.QE("settlement_services.open_stall_card", _qt)
+	return _qr
+
+
+func open_stall_card_q100(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 	var s := _session()
 	var sf: ValleySurfaces = s.get(&"surfaces")
 	var slot := _slot()
@@ -446,11 +668,25 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 
 ## The seller at a stall as a number of his own, the same every day (0: nobody by name stands there).
 static func keeper_id(pt: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = keeper_id_q100(pt)
+	ValleyLife.QE("settlement_services.keeper_id", _qt)
+	return _qr
+
+
+static func keeper_id_q100(pt: Dictionary) -> int:
 	var nm := String(pt.get("seller", ""))
 	return 0 if nm == "" else hash("%d:%s" % [int((pt["rec"] as Dictionary).get("settlement_id", 0)), nm])
 
 
 func _day() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _day_q100()
+	ValleyLife.QE("settlement_services._day", _qt)
+	return _qr
+
+
+func _day_q100() -> int:
 	var ch := _chronicle()
 	@warning_ignore("integer_division")
 	return int(ch.call(&"get_tick")) / 1440 if ch != null and ch.has_method(&"get_tick") else 0
@@ -458,6 +694,13 @@ func _day() -> int:
 
 ## The talk over his prices, once a day with each seller.
 func open_haggle_card(pt: Dictionary, talk: Dictionary = {}, said := "haggle.open") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_haggle_card_q100(pt, talk, said)
+	ValleyLife.QE("settlement_services.open_haggle_card", _qt)
+	return _qr
+
+
+func open_haggle_card_q100(pt: Dictionary, talk: Dictionary = {}, said := "haggle.open") -> Dictionary:
 	var sf: ValleySurfaces = _session().get(&"surfaces")
 	var slot := _slot()
 	var keeper := keeper_id(pt)
@@ -478,6 +721,12 @@ func open_haggle_card(pt: Dictionary, talk: Dictionary = {}, said := "haggle.ope
 
 
 func _on_haggle(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_haggle_q100(id)
+	ValleyLife.QE("settlement_services._on_haggle", _qt)
+
+
+func _on_haggle_q100(id: String) -> void:
 	var pt: Dictionary = _card_ctx["pt"]
 	var t: Dictionary = _card_ctx["talk"]
 	if id == "leave" and int(t.ask) >= ValleyHaggle.BP:
@@ -499,6 +748,13 @@ func _on_haggle(id: String) -> void:
 
 
 func open_inn_card(pt: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_inn_card_q100(pt)
+	ValleyLife.QE("settlement_services.open_inn_card", _qt)
+	return _qr
+
+
+func open_inn_card_q100(pt: Dictionary) -> Dictionary:
 	var s := _session()
 	var sf: ValleySurfaces = s.get(&"surfaces")
 	var rec: Dictionary = pt["rec"]
@@ -520,6 +776,12 @@ func open_inn_card(pt: Dictionary) -> Dictionary:
 
 
 func _on_choice(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q100(id)
+	ValleyLife.QE("settlement_services._on_choice", _qt)
+
+
+func _on_choice_q100(id: String) -> void:
 	var s := _session()
 	if s == null or _card_ctx.is_empty():
 		return
@@ -563,6 +825,13 @@ func _on_choice(id: String) -> void:
 
 ## The inn's rest for the host's slot, the way LivingValley.action_rest_tavern does the Flagon's.
 func rest_here(pt: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = rest_here_q100(pt)
+	ValleyLife.QE("settlement_services.rest_here", _qt)
+	return _qr
+
+
+func rest_here_q100(pt: Dictionary) -> Dictionary:
 	var s := _session()
 	var sf: ValleySurfaces = s.get(&"surfaces")
 	var slot := _slot()
@@ -580,12 +849,24 @@ func rest_here(pt: Dictionary) -> Dictionary:
 
 
 func _woken(pt: Dictionary, paid: int) -> void:
+	var _qt := ValleyLife.QB()
+	_woken_q100(pt, paid)
+	ValleyLife.QE("settlement_services._woken", _qt)
+
+
+func _woken_q100(pt: Dictionary, paid: int) -> void:
 	_toast(word("rested") % [place_name(pt["rec"]), paid])
 	if host.has_method(&"request_valley_autosave"):
 		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, word("rest_save") % place_name(pt["rec"]), true)
 
 
 func _reconcile(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_reconcile_q100(slot)
+	ValleyLife.QE("settlement_services._reconcile", _qt)
+
+
+func _reconcile_q100(slot: int) -> void:
 	var s := _session()
 	var pu: Variant = s.get(&"purse")
 	if pu is Object and (pu as Object).has_method(&"reconcile"):
@@ -599,23 +880,47 @@ func _reconcile(slot: int) -> void:
 
 
 func _toast(line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q100(line)
+	ValleyLife.QE("settlement_services._toast", _qt)
+
+
+func _toast_q100(line: String) -> void:
 	var hud: Variant = host.get(&"hud") if host != null else null
 	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
 		(hud as Object).call(&"show_toast", line)
 
 
 func _foley(id: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	_foley_q100(id)
+	ValleyLife.QE("settlement_services._foley", _qt)
+
+
+func _foley_q100(id: StringName) -> void:
 	var o: Variant = host.get(&"hud_orchestrator") if host != null else null
 	if o is Object and is_instance_valid(o) and (o as Object).has_method(&"play_ui_foley"):
 		(o as Object).call(&"play_ui_foley", id)
 
 
 func _sync_modal() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_modal_q100()
+	ValleyLife.QE("settlement_services._sync_modal", _qt)
+
+
+func _sync_modal_q100() -> void:
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
 
 func _on_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_dismissed_q100()
+	ValleyLife.QE("settlement_services._on_dismissed", _qt)
+
+
+func _on_dismissed_q100() -> void:
 	_card_ctx = {}
 	var s := _session()
 	if s != null and s.get(&"surfaces") is ValleySurfaces:

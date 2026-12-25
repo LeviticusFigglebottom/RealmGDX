@@ -37,6 +37,13 @@ var rules: Dictionary = {}
 
 
 static func load_json(rel: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = load_json_q120(rel)
+	ValleyLife.QE("wild_places.load_json", _qt)
+	return _qr
+
+
+static func load_json_q120(rel: String) -> Dictionary:
 	var key := rel + ("|country" if DataRoot.country_on() else "")      # the list of lands is another one with the country on
 	if _cache.has(key):
 		return _cache[key]
@@ -57,6 +64,13 @@ func _init(p_data: Dictionary = {}) -> void:
 ## The places data with the acts of data/surfacing/nature_acts.json joined in (its places, templates, items, boons and
 ## words beside the 88's; a key of its own never replaces one of theirs). A copy: the cached file is not touched.
 static func with_acts(base: Dictionary, acts: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = with_acts_q120(base, acts)
+	ValleyLife.QE("wild_places.with_acts", _qt)
+	return _qr
+
+
+static func with_acts_q120(base: Dictionary, acts: Dictionary) -> Dictionary:
 	var out := base.duplicate()
 	for k: String in ["places", "templates", "items", "boons", "words"]:
 		var m: Dictionary = (base.get(k, {}) as Dictionary).duplicate()
@@ -79,11 +93,25 @@ const SCENIC := "sc:"             # a scenic place's kind: sc:<id>; each stands 
 
 ## The whole of the wild places' data: the registry's kinds, the scenic places, the nature lane's set pieces.
 static func whole(acts: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = whole_q120(acts)
+	ValleyLife.QE("wild_places.whole", _qt)
+	return _qr
+
+
+static func whole_q120(acts: Dictionary) -> Dictionary:
 	return with_acts(with_acts(load_json(DATA_REL), load_json(SCENIC_REL)), acts)
 
 
 ## The registry's POI ids (data/biomes/_pois.json), in registry order.
 static func registry_ids() -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = registry_ids_q120()
+	ValleyLife.QE("wild_places.registry_ids", _qt)
+	return _qr
+
+
+static func registry_ids_q120() -> Array[String]:
 	var out: Array[String] = []
 	for p_v: Variant in load_json(POIS_REL).get("pois", []):
 		if p_v is Dictionary:
@@ -92,6 +120,13 @@ static func registry_ids() -> Array[String]:
 
 
 static func registry_row(poi: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = registry_row_q120(poi)
+	ValleyLife.QE("wild_places.registry_row", _qt)
+	return _qr
+
+
+static func registry_row_q120(poi: String) -> Dictionary:
 	for p_v: Variant in load_json(POIS_REL).get("pois", []):
 		if p_v is Dictionary and String((p_v as Dictionary).get("id", "")) == poi:
 			return p_v
@@ -101,6 +136,13 @@ static func registry_row(poi: String) -> Dictionary:
 ## Every registry POI resolves: an entry, a known template, a prompt, a line of its own (no two alike), a title.
 ## Returns the problems ([] = all 88 resolved). The data test plants a missing id and expects it named here.
 static func check(p_data: Dictionary, ids: Array[String]) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = check_q120(p_data, ids)
+	ValleyLife.QE("wild_places.check", _qt)
+	return _qr
+
+
+static func check_q120(p_data: Dictionary, ids: Array[String]) -> Array[String]:
 	var errs: Array[String] = []
 	var pl: Dictionary = p_data.get("places", {})
 	var tp: Dictionary = p_data.get("templates", {})
@@ -144,6 +186,13 @@ const CHECK_HOURS: Array[float] = [2.0, 6.5, 12.0, 19.0]
 
 
 func consequence_gaps(ids: Array[String]) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = consequence_gaps_q120(ids)
+	ValleyLife.QE("wild_places.consequence_gaps", _qt)
+	return _qr
+
+
+func consequence_gaps_q120(ids: Array[String]) -> Array[String]:
 	var gaps: Array[String] = []
 	for poi: String in ids:
 		var e: Dictionary = places.get(poi, {})
@@ -240,6 +289,13 @@ class _Cell:
 
 
 func _cells(t: Terrain) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _cells_q120(t)
+	ValleyLife.QE("wild_places._cells", _qt)
+	return _qr
+
+
+func _cells_q120(t: Terrain) -> Array:
 	var out: Array = []
 	var b := float(valley.get("bounds_m", 228.0))
 	var g := float(valley.get("grid_m", 12.0))
@@ -296,6 +352,13 @@ func _cells(t: Terrain) -> Array:
 
 ## Does a cell suit a valley fit? `high_h` is the height the top (1 - high_ground_quantile) of the land stands above.
 func _fits(c: _Cell, fit: String, high_h: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _fits_q120(c, fit, high_h)
+	ValleyLife.QE("wild_places._fits", _qt)
+	return _qr
+
+
+func _fits_q120(c: _Cell, fit: String, high_h: float) -> bool:
 	var band: Array = valley.get("roadside_m", [3.0, 12.0])
 	if fit == "roadside":
 		return c.road >= float(band[0]) and c.road <= float(band[1])
@@ -318,11 +381,25 @@ func _fits(c: _Cell, fit: String, high_h: float) -> bool:
 
 
 func spacing_m(poi: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = spacing_m_q120(poi)
+	ValleyLife.QE("wild_places.spacing_m", _qt)
+	return _qr
+
+
+func spacing_m_q120(poi: String) -> float:
 	var km := float(registry_row(poi).get("min_spacing_km", 1.0))
 	return maxf(float(valley.get("min_spacing_m", 36.0)), km * float(valley.get("km_to_valley_m", 22.0)))
 
 
 static func _far_enough(x: float, z: float, taken: Array, need: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _far_enough_q120(x, z, taken, need)
+	ValleyLife.QE("wild_places._far_enough", _qt)
+	return _qr
+
+
+static func _far_enough_q120(x: float, z: float, taken: Array, need: float) -> bool:
 	for tk: Array in taken:
 		if Vector2(x, z).distance_to(tk[0] as Vector2) < maxf(need, float(tk[1])):
 			return false
@@ -332,6 +409,13 @@ static func _far_enough(x: float, z: float, taken: Array, need: float) -> bool:
 ## The valley's POI deck: each fitting kind (a valley fit, not a nest: nests come from WildNests) weighted by how
 ## often the valley districts' biomes carry it, times its own valley weight. Sorted by id for determinism.
 func native_deck(cells: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = native_deck_q120(cells)
+	ValleyLife.QE("wild_places.native_deck", _qt)
+	return _qr
+
+
+func native_deck_q120(cells: Array) -> Array:
 	var dist_biome: Dictionary = valley.get("districts", {})
 	var seen_d := {}
 	for c: _Cell in cells:
@@ -361,6 +445,13 @@ func native_deck(cells: Array) -> Array:
 ## Chronicle's get_sites rows; `valley_sid` and `home_xz` (the settlement's voxel x, z) pick and bear them.
 ## `own`: what this world's past has left here (ValleyMemory.own_places), set down after the natives.
 func plan(world_seed: int, t: Terrain, rows: Array = [], valley_sid: int = 0, home_xz := Vector2.ZERO, reserved: Array = [], own: Array = []) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = plan_q120(world_seed, t, rows, valley_sid, home_xz, reserved, own)
+	ValleyLife.QE("wild_places.plan", _qt)
+	return _qr
+
+
+func plan_q120(world_seed: int, t: Terrain, rows: Array = [], valley_sid: int = 0, home_xz := Vector2.ZERO, reserved: Array = [], own: Array = []) -> Array:
 	var out: Array = []
 	var taken: Array = reserved.duplicate()
 	var max_n := int(valley.get("max_places", 14))
@@ -453,6 +544,13 @@ func plan(world_seed: int, t: Terrain, rows: Array = [], valley_sid: int = 0, ho
 ## The registry POI a Chronicle site row stands for: its own POI when this file knows it (and it is not a nest),
 ## else its role through valley.chronicle_kinds.
 func chronicle_poi(r: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = chronicle_poi_q120(r)
+	ValleyLife.QE("wild_places.chronicle_poi", _qt)
+	return _qr
+
+
+func chronicle_poi_q120(r: Dictionary) -> String:
 	var poi := String(r.get("poi", ""))
 	if places.has(poi) and String((places[poi] as Dictionary).get("template", "")) != KIND_NEST:
 		return poi
@@ -467,6 +565,13 @@ func chronicle_poi(r: Dictionary) -> String:
 
 ## Ground for one of the past's own places: the most level there is within reach of a road and of the town, apart from the others.
 func _own_site(world_seed: int, o: Dictionary, t: Terrain, cells: Array, taken: Array) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _own_site_q120(world_seed, o, t, cells, taken)
+	ValleyLife.QE("wild_places._own_site", _qt)
+	return _qr
+
+
+func _own_site_q120(world_seed: int, o: Dictionary, t: Terrain, cells: Array, taken: Array) -> Vector3:
 	var rad := float(o["radius"])
 	var road: Array = o["road_m"]
 	var town: Array = o["town_m"]
@@ -495,6 +600,13 @@ func _own_site(world_seed: int, o: Dictionary, t: Terrain, cells: Array, taken: 
 
 ## The best cell for `poi`: fits, spaced, then nearest `want` (or a seeded draw among the fitting cells).
 func _site_for(world_seed: int, poi: String, fit: String, cells: Array, taken: Array, high_h: float, want: Vector2) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _site_for_q120(world_seed, poi, fit, cells, taken, high_h, want)
+	ValleyLife.QE("wild_places._site_for", _qt)
+	return _qr
+
+
+func _site_for_q120(world_seed: int, poi: String, fit: String, cells: Array, taken: Array, high_h: float, want: Vector2) -> Vector3:
 	var need := spacing_m(poi)
 	var ok: Array = []
 	for c: _Cell in cells:
@@ -517,6 +629,13 @@ func _site_for(world_seed: int, poi: String, fit: String, cells: Array, taken: A
 
 ## The nearest valid ground to (x, z) within `snap_m` for a fixed spot (a nest, a ground). INF when none.
 func snap(t: Terrain, x: float, z: float, snap_m: float) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = snap_q120(t, x, z, snap_m)
+	ValleyLife.QE("wild_places.snap", _qt)
+	return _qr
+
+
+func snap_q120(t: Terrain, x: float, z: float, snap_m: float) -> Vector3:
 	var best := Vector3.INF
 	var bd := INF
 	var step := 3.0
@@ -540,6 +659,13 @@ func snap(t: Terrain, x: float, z: float, snap_m: float) -> Vector3:
 ## `night` is the dark and `day` is the rest of it (OrientationLine.is_dark, the valley's one rule), so no hour is too dark
 ## for work and too bright for stars at once. Dusk and dawn keep their hours in the data's `rules`.
 func in_hours(kind: String, hour: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = in_hours_q120(kind, hour)
+	ValleyLife.QE("wild_places.in_hours", _qt)
+	return _qr
+
+
+func in_hours_q120(kind: String, hour: float) -> bool:
 	if kind == "":
 		return true
 	if kind == "night" or kind == "day":
@@ -553,6 +679,13 @@ func in_hours(kind: String, hour: float) -> bool:
 ## The place's states now: what the hour, the Chronicle (facts) and the players (st) make of it.
 ## facts: {"battle_years_ago": int (-1 none), "prosperity": float, "occupied": bool}
 func states_of(poi: String, st: Dictionary, today: int, hour: float, facts: Dictionary) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = states_of_q120(poi, st, today, hour, facts)
+	ValleyLife.QE("wild_places.states_of", _qt)
+	return _qr
+
+
+func states_of_q120(poi: String, st: Dictionary, today: int, hour: float, facts: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var t := String((places.get(poi, {}) as Dictionary).get("template", ""))
 	out.append("night" if in_hours("night", hour) else "day")
@@ -576,6 +709,13 @@ func states_of(poi: String, st: Dictionary, today: int, hour: float, facts: Dict
 
 ## Who is there, by the first of the place's occupant states that holds (then "default").
 func occupant(poi: String, states: Array[String]) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = occupant_q120(poi, states)
+	ValleyLife.QE("wild_places.occupant", _qt)
+	return _qr
+
+
+func occupant_q120(poi: String, states: Array[String]) -> String:
 	var occ: Dictionary = (places.get(poi, {}) as Dictionary).get("occupants", {})
 	for s: String in ["fresh", "looted", "laid", "tended", "neglected", "occupied", "cleared", "night", "day"]:
 		if s in states and occ.has(s):
@@ -586,6 +726,13 @@ func occupant(poi: String, states: Array[String]) -> String:
 # ------------------------------------------------------------------ words
 
 static func fill(tpl: String, vars: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = fill_q120(tpl, vars)
+	ValleyLife.QE("wild_places.fill", _qt)
+	return _qr
+
+
+static func fill_q120(tpl: String, vars: Dictionary) -> String:
 	var s := tpl
 	for k: Variant in vars.keys():
 		s = s.replace("{" + String(k) + "}", str(vars[k]))
@@ -593,28 +740,70 @@ static func fill(tpl: String, vars: Dictionary) -> String:
 
 
 static func cap(s: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = cap_q120(s)
+	ValleyLife.QE("wild_places.cap", _qt)
+	return _qr
+
+
+static func cap_q120(s: String) -> String:
 	return s.substr(0, 1).to_upper() + s.substr(1) if s != "" else s
 
 
 func boon_name(id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = boon_name_q120(id)
+	ValleyLife.QE("wild_places.boon_name", _qt)
+	return _qr
+
+
+func boon_name_q120(id: String) -> String:
 	return String(((data.get("boons", {}) as Dictionary).get(id, {}) as Dictionary).get("name", id))
 
 
 func boon_text(id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = boon_text_q120(id)
+	ValleyLife.QE("wild_places.boon_text", _qt)
+	return _qr
+
+
+func boon_text_q120(id: String) -> String:
 	return String(((data.get("boons", {}) as Dictionary).get(id, {}) as Dictionary).get("text", ""))
 
 
 func item_name(id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = item_name_q120(id)
+	ValleyLife.QE("wild_places.item_name", _qt)
+	return _qr
+
+
+func item_name_q120(id: String) -> String:
 	return String((data.get("items", {}) as Dictionary).get(id, id.replace("_", " ")))
 
 
 ## The same good once it has been named: "the sack of flour" (a template that says "the" must not put it before the
 ## good's own article: AUDIT_2 #9, "stow the a sack of flour").
 func item_the(id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = item_the_q120(id)
+	ValleyLife.QE("wild_places.item_the", _qt)
+	return _qr
+
+
+func item_the_q120(id: String) -> String:
 	return definite(item_name(id))
 
 
 static func definite(noun: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = definite_q120(noun)
+	ValleyLife.QE("wild_places.definite", _qt)
+	return _qr
+
+
+static func definite_q120(noun: String) -> String:
 	for art: String in ["a ", "an ", "the "]:
 		if noun.begins_with(art):
 			return "the " + noun.substr(art.length())
@@ -623,6 +812,13 @@ static func definite(noun: String) -> String:
 
 ## The place's words for filling a template (ritual, boon, item, who, hours...).
 func vars_of(poi: String, states: Array[String]) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = vars_of_q120(poi, states)
+	ValleyLife.QE("wild_places.vars_of", _qt)
+	return _qr
+
+
+func vars_of_q120(poi: String, states: Array[String]) -> Dictionary:
 	var e: Dictionary = places.get(poi, {})
 	var w: Dictionary = data.get("words", {})
 	var hours := String(e.get("hours", ""))
@@ -640,6 +836,13 @@ func vars_of(poi: String, states: Array[String]) -> Dictionary:
 
 ## A lore line: the kind's text filled from facts (the Chronicle's), else its fallback.
 func lore_line(kind: String, facts: Dictionary, vars: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = lore_line_q120(kind, facts, vars)
+	ValleyLife.QE("wild_places.lore_line", _qt)
+	return _qr
+
+
+func lore_line_q120(kind: String, facts: Dictionary, vars: Dictionary) -> String:
 	var l: Dictionary = (data.get("lore", {}) as Dictionary).get(kind, {})
 	var f: Dictionary = facts.get(kind, {})
 	var all := vars.duplicate()
@@ -651,6 +854,13 @@ func lore_line(kind: String, facts: Dictionary, vars: Dictionary) -> String:
 
 ## The template's choice records for a place, with braces in effect values resolved to the place's own.
 func choices_of(poi: String, states: Array[String]) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = choices_of_q120(poi, states)
+	ValleyLife.QE("wild_places.choices_of", _qt)
+	return _qr
+
+
+func choices_of_q120(poi: String, states: Array[String]) -> Array:
 	var e: Dictionary = places.get(poi, {})
 	var vars := vars_of(poi, states)
 	var out: Array = []
@@ -679,6 +889,13 @@ func choices_of(poi: String, states: Array[String]) -> Array:
 
 ## A number from the data (JSON gives floats) or a filled word ("" = 0).
 static func _as_int(v: Variant) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _as_int_q120(v)
+	ValleyLife.QE("wild_places._as_int", _qt)
+	return _qr
+
+
+static func _as_int_q120(v: Variant) -> int:
 	if v is int or v is float:
 		return int(v)
 	var t := str(v)
@@ -692,6 +909,13 @@ static func _as_int(v: Variant) -> int:
 ## Outcome: {ok, text, refused (why) | "", cost_cp, pay_cp, heal, hurt, item, count, boon, boon_days, mark, rumour,
 ##           set: {key: day} (place state), used_key}
 func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = resolve_q120(poi, choice_id, ctx)
+	ValleyLife.QE("wild_places.resolve", _qt)
+	return _qr
+
+
+func resolve_q120(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	var day := int(ctx.get("day", 0))
 	var hour := float(ctx.get("hour", 12.0))
 	var st: Dictionary = ctx.get("st", {})

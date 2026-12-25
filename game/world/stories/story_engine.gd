@@ -88,6 +88,13 @@ static var refused: Dictionary = {}       # op_lint: static ok, as _lines. A pac
 # ------------------------------------------------------------------ registry (GameSession subsystem)
 
 static func register(p_session: Object) -> StoryEngine:
+	var _qt := ValleyLife.QB()
+	var _qr: StoryEngine = register_q103(p_session)
+	ValleyLife.QE("story_engine.register", _qt)
+	return _qr
+
+
+static func register_q103(p_session: Object) -> StoryEngine:
 	var gs: Object = p_session.get(&"game_session") as Object if p_session != null else null
 	if gs == null:
 		return null
@@ -102,6 +109,13 @@ static func register(p_session: Object) -> StoryEngine:
 
 
 static func of(p_session: Object) -> StoryEngine:
+	var _qt := ValleyLife.QB()
+	var _qr: StoryEngine = of_q103(p_session)
+	ValleyLife.QE("story_engine.of", _qt)
+	return _qr
+
+
+static func of_q103(p_session: Object) -> StoryEngine:
 	var gs: Object = p_session.get(&"game_session") as Object if p_session != null else null
 	if gs == null:
 		return null
@@ -112,6 +126,13 @@ static func of(p_session: Object) -> StoryEngine:
 # ------------------------------------------------------------------ data
 
 static func words() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = words_q103()
+	ValleyLife.QE("story_engine.words", _qt)
+	return _qr
+
+
+static func words_q103() -> Dictionary:
 	_cache_lock.lock()
 	_theme_fresh_locked()
 	if _words.is_empty():
@@ -123,6 +144,13 @@ static func words() -> Dictionary:
 
 
 static func word(path: String, args: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q103(path, args)
+	ValleyLife.QE("story_engine.word", _qt)
+	return _qr
+
+
+static func word_q103(path: String, args: Dictionary = {}) -> String:
 	var cur: Variant = words()
 	for part in path.split("."):
 		if not (cur is Dictionary):
@@ -133,12 +161,24 @@ static func word(path: String, args: Dictionary = {}) -> String:
 
 ## Not "reload": from outside that name is the script's own (Script.reload), which does nothing while an engine is alive.
 static func forget() -> void:
+	var _qt := ValleyLife.QB()
+	forget_q103()
+	ValleyLife.QE("story_engine.forget", _qt)
+
+
+static func forget_q103() -> void:
 	_cache_lock.lock()
 	_drop_locked()
 	_cache_lock.unlock()
 
 
 static func _drop_locked() -> void:
+	var _qt := ValleyLife.QB()
+	_drop_locked_q103()
+	ValleyLife.QE("story_engine._drop_locked", _qt)
+
+
+static func _drop_locked_q103() -> void:
 	_words = {}
 	_lines = {}
 	_line_order = []
@@ -148,6 +188,13 @@ static func _drop_locked() -> void:
 ## or has the wrong schema is skipped here and reported by validate_all(); a pack's line with anything wrong in it is
 ## left out whole, and the log says what (`refused`).
 static func lines() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = lines_q103()
+	ValleyLife.QE("story_engine.lines", _qt)
+	return _qr
+
+
+static func lines_q103() -> Dictionary:
 	_cache_lock.lock()
 	_theme_fresh_locked()
 	if _lines.is_empty():
@@ -176,11 +223,25 @@ static func lines() -> Dictionary:
 
 ## Whether the line file `f` is a pack's own (not the game's, changed or not).
 static func is_packs(f: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_packs_q103(f)
+	ValleyLife.QE("story_engine.is_packs", _qt)
+	return _qr
+
+
+static func is_packs_q103(f: String) -> bool:
 	return DataPacks.has_overlay(LINES_DIR.path_join(f)) and not FileAccess.file_exists(DataRoot.path(LINES_DIR.path_join(f)))
 
 
 ## Whether the line is there now: a story a mod brought sleeps while the mod is off, and goes on when it is on again.
 static func is_here(line_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_here_q103(line_id)
+	ValleyLife.QE("story_engine.is_here", _qt)
+	return _qr
+
+
+static func is_here_q103(line_id: String) -> bool:
 	return lines().has(line_id)
 
 
@@ -195,6 +256,12 @@ static var _cache_lock := Mutex.new()      # words(), lines(), forget(): a worke
 
 ## The cached words and lines follow the active theme: a theme change drops them so they are read again.
 static func _theme_fresh_locked() -> void:
+	var _qt := ValleyLife.QB()
+	_theme_fresh_locked_q103()
+	ValleyLife.QE("story_engine._theme_fresh_locked", _qt)
+
+
+static func _theme_fresh_locked_q103() -> void:
 	if _words_theme != ThemeData.active_id():
 		_drop_locked()
 		_words_theme = ThemeData.active_id()
@@ -204,6 +271,13 @@ static func _theme_fresh_locked() -> void:
 ## data/themes/<active>/<sub> holds only words, keyed like the base (choices, effects and adapt rules by id, index
 ## and "when"); a word it leaves out stays the base's. The default theme, or a theme with no such file: `base`.
 static func themed(base: Dictionary, sub: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = themed_q103(base, sub)
+	ValleyLife.QE("story_engine.themed", _qt)
+	return _qr
+
+
+static func themed_q103(base: Dictionary, sub: String) -> Dictionary:
 	if ThemeData.active_id() == ThemeData.DEFAULT_ID:
 		return base
 	var top: Variant = DataRoot.load_json(ThemeData.rel(sub))
@@ -213,6 +287,13 @@ static func themed(base: Dictionary, sub: String) -> Dictionary:
 ## `top`'s words over `base` (new containers where something changed). In a line only strings under WORD_FIELDS keys
 ## and "args" change; in the shared words (`free`) any string or name list does. Structure is never taken from `top`.
 static func over_words(base: Variant, top: Variant, key: String, free: bool) -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = over_words_q103(base, top, key, free)
+	ValleyLife.QE("story_engine.over_words", _qt)
+	return _qr
+
+
+static func over_words_q103(base: Variant, top: Variant, key: String, free: bool) -> Variant:
 	if base is Dictionary and top is Dictionary:
 		var d: Dictionary = (base as Dictionary).duplicate()
 		for k: Variant in top:
@@ -237,6 +318,12 @@ static func over_words(base: Variant, top: Variant, key: String, free: bool) -> 
 
 ## Tests only: adds (or replaces) a line definition in memory, as if it were a data file.
 static func inject(def: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	inject_q103(def)
+	ValleyLife.QE("story_engine.inject", _qt)
+
+
+static func inject_q103(def: Dictionary) -> void:
 	lines()
 	var id := String(def.get("id", ""))
 	if id == "":
@@ -247,21 +334,49 @@ static func inject(def: Dictionary) -> void:
 
 
 static func line_ids() -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = line_ids_q103()
+	ValleyLife.QE("story_engine.line_ids", _qt)
+	return _qr
+
+
+static func line_ids_q103() -> Array[String]:
 	lines()
 	return _line_order.duplicate()
 
 
 static func line(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = line_q103(id)
+	ValleyLife.QE("story_engine.line", _qt)
+	return _qr
+
+
+static func line_q103(id: String) -> Dictionary:
 	return lines().get(id, {})
 
 
 static func anchors() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = anchors_q103()
+	ValleyLife.QE("story_engine.anchors", _qt)
+	return _qr
+
+
+static func anchors_q103() -> Dictionary:
 	return words().get("anchors", {})
 
 
 # ------------------------------------------------------------------ validation (pure; the data check and the tests)
 
 static func _targets(def: Dictionary, stage: Dictionary) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = _targets_q103(def, stage)
+	ValleyLife.QE("story_engine._targets", _qt)
+	return _qr
+
+
+static func _targets_q103(def: Dictionary, stage: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for c_v: Variant in stage.get("choices", []):
 		var c: Dictionary = c_v
@@ -283,6 +398,13 @@ static func _targets(def: Dictionary, stage: Dictionary) -> Array[String]:
 
 
 static func _adapt_targets(def: Dictionary) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = _adapt_targets_q103(def)
+	ValleyLife.QE("story_engine._adapt_targets", _qt)
+	return _qr
+
+
+static func _adapt_targets_q103(def: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for a_v: Variant in def.get("adapt", []):
 		var a: Dictionary = a_v
@@ -296,6 +418,13 @@ static func _adapt_targets(def: Dictionary) -> Array[String]:
 
 
 static func _placeholders(text: String) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = _placeholders_q103(text)
+	ValleyLife.QE("story_engine._placeholders", _qt)
+	return _qr
+
+
+static func _placeholders_q103(text: String) -> Array[String]:
 	var out: Array[String] = []
 	var i := text.find("{")
 	while i >= 0:
@@ -313,6 +442,13 @@ static func _placeholders(text: String) -> Array[String]:
 ## built-in word, adapt rules and clocks well formed, a way to refuse at the lead and to leave later.
 ## `short`: a pack's story, which may have few stages and one ending; everything else is asked of it too.
 static func validate_line(def: Dictionary, short := false) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = validate_line_q103(def, short)
+	ValleyLife.QE("story_engine.validate_line", _qt)
+	return _qr
+
+
+static func validate_line_q103(def: Dictionary, short := false) -> Array[String]:
 	var errs: Array[String] = []
 	var id := String(def.get("id", ""))
 	if String(def.get("schema", "")) != LINE_SCHEMA:
@@ -524,6 +660,13 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 
 ## Every line and every problem: {ok, lines: n, errors: [..]}. Also catches files that do not parse.
 static func validate_all() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = validate_all_q103()
+	ValleyLife.QE("story_engine.validate_all", _qt)
+	return _qr
+
+
+static func validate_all_q103() -> Dictionary:
 	forget()
 	var errs: Array[String] = []
 	var dir := DataRoot.path(LINES_DIR)
@@ -547,20 +690,48 @@ static func validate_all() -> Dictionary:
 # ------------------------------------------------------------------ slots and runs
 
 func _slot(s: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _slot_q103(s)
+	ValleyLife.QE("story_engine._slot", _qt)
+	return _qr
+
+
+func _slot_q103(s: int) -> Dictionary:
 	if not slots.has(s):
 		slots[s] = {"runs": {}, "lead": "", "next_lead_day": -1, "renown": 0, "outbox": [], "you": "", "quiet_until": -1, "asked": false}
 	return slots[s]
 
 
 func run_of(s: int, line_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = run_of_q103(s, line_id)
+	ValleyLife.QE("story_engine.run_of", _qt)
+	return _qr
+
+
+func run_of_q103(s: int, line_id: String) -> Dictionary:
 	return (_slot(s)["runs"] as Dictionary).get(line_id, {})
 
 
 func runs(s: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = runs_q103(s)
+	ValleyLife.QE("story_engine.runs", _qt)
+	return _qr
+
+
+func runs_q103(s: int) -> Dictionary:
 	return _slot(s)["runs"]
 
 
 func active_count(s: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = active_count_q103(s)
+	ValleyLife.QE("story_engine.active_count", _qt)
+	return _qr
+
+
+func active_count_q103(s: int) -> int:
 	var n := 0
 	for r: Dictionary in (_slot(s)["runs"] as Dictionary).values():
 		if String(r.get("state", "")) == "active" and is_here(String(r.get("line", ""))):
@@ -569,11 +740,24 @@ func active_count(s: int) -> int:
 
 
 func set_player_name(s: int, nm: String) -> void:
+	var _qt := ValleyLife.QB()
+	set_player_name_q103(s, nm)
+	ValleyLife.QE("story_engine.set_player_name", _qt)
+
+
+func set_player_name_q103(s: int, nm: String) -> void:
 	_slot(s)["you"] = nm
 
 
 ## The words a run's texts are formatted with: every role's name, the town, the realm, the player, extra args.
 func args_of(s: int, run: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = args_of_q103(s, run)
+	ValleyLife.QE("story_engine.args_of", _qt)
+	return _qr
+
+
+func args_of_q103(s: int, run: Dictionary) -> Dictionary:
 	var a := {"home": String(names.get("home", "")), "realm": String(names.get("realm", "")), "you": String(_slot(s).get("you", ""))}
 	var def := line(String(run.get("line", "")))
 	for k: String in (def.get("args", {}) as Dictionary).keys():
@@ -586,6 +770,13 @@ func args_of(s: int, run: Dictionary) -> Dictionary:
 
 
 func fmt(s: int, run: Dictionary, text: String, extra: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = fmt_q103(s, run, text, extra)
+	ValleyLife.QE("story_engine.fmt", _qt)
+	return _qr
+
+
+func fmt_q103(s: int, run: Dictionary, text: String, extra: Dictionary = {}) -> String:
 	var a := args_of(s, run)
 	a.merge(extra, true)
 	return begin_well(text, a).format(a)
@@ -594,6 +785,13 @@ func fmt(s: int, run: Dictionary, text: String, extra: Dictionary = {}) -> Strin
 ## `text` with each name that opens a sentence written large: "Levy's called. {enemy} wants the road" must not read
 ## "Levy's called. the Empire wants the road" (realms and places are cast as "the ...").
 static func begin_well(text: String, args: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = begin_well_q103(text, args)
+	ValleyLife.QE("story_engine.begin_well", _qt)
+	return _qr
+
+
+static func begin_well_q103(text: String, args: Dictionary) -> String:
 	var i := text.find("{")
 	while i >= 0:
 		var j := text.find("}", i)
@@ -614,6 +812,13 @@ static func begin_well(text: String, args: Dictionary) -> String:
 # ------------------------------------------------------------------ casting and the world each run watches
 
 func cast_line(snap: Dictionary, line_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cast_line_q103(snap, line_id)
+	ValleyLife.QE("story_engine.cast_line", _qt)
+	return _qr
+
+
+func cast_line_q103(snap: Dictionary, line_id: String) -> Dictionary:
 	var def := line(line_id)
 	var cast := {}
 	var taken := {}
@@ -632,6 +837,13 @@ func cast_line(snap: Dictionary, line_id: String) -> Dictionary:
 
 ## "Your own past": the person the player was, from the creator's chosen life (snap.past).
 func _past_entry(snap: Dictionary, line_id: String, role: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _past_entry_q103(snap, line_id, role)
+	ValleyLife.QE("story_engine._past_entry", _qt)
+	return _qr
+
+
+func _past_entry_q103(snap: Dictionary, line_id: String, role: String) -> Dictionary:
 	var past: Dictionary = snap.get("past", {})
 	var key := String(past.get("family", ""))
 	var pid := int(past.get("partner_id", 0))
@@ -648,6 +860,13 @@ func _past_entry(snap: Dictionary, line_id: String, role: String) -> Dictionary:
 
 
 func _watch_state(snap: Dictionary, cast: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _watch_state_q103(snap, cast)
+	ValleyLife.QE("story_engine._watch_state", _qt)
+	return _qr
+
+
+func _watch_state_q103(snap: Dictionary, cast: Dictionary) -> Dictionary:
 	var ours := int(snap.get("realm", 0))
 	var enemy := 0
 	for e: Dictionary in cast.values():
@@ -661,6 +880,13 @@ func _watch_state(snap: Dictionary, cast: Dictionary) -> Dictionary:
 
 ## Is a line offered in this world? Its "requires" list must all hold (tokens: war, peace, realm, enemy, dungeon...).
 static func requires_met(snap: Dictionary, def: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = requires_met_q103(snap, def)
+	ValleyLife.QE("story_engine.requires_met", _qt)
+	return _qr
+
+
+static func requires_met_q103(snap: Dictionary, def: Dictionary) -> bool:
 	var ours := int(snap.get("realm", 0))
 	for t_v: Variant in def.get("requires", []):
 		match String(t_v):
@@ -682,6 +908,13 @@ static func requires_met(snap: Dictionary, def: Dictionary) -> bool:
 
 ## Brings the model up to the snapshot's day. Returns the days stepped (bounded by MAX_CATCHUP_DAYS).
 func advance(snap: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = advance_q103(snap)
+	ValleyLife.QE("story_engine.advance", _qt)
+	return _qr
+
+
+func advance_q103(snap: Dictionary) -> int:
 	seed_v = int(snap.get("seed", seed_v))
 	names = {"home": String(snap.get("home_name", "")), "realm": String(snap.get("realm_name", ""))}
 	StoryCast.index(snap)
@@ -705,6 +938,12 @@ func advance(snap: Dictionary) -> int:
 ## Reads the game clock from a snapshot: the minute of the day from snap.tick on snap.day (a snapshot without a tick
 ## leaves the clock unknown: every hour fits). A slot that has not begun its first hour begins it now.
 func see_clock(snap: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	see_clock_q103(snap)
+	ValleyLife.QE("story_engine.see_clock", _qt)
+
+
+func see_clock_q103(snap: Dictionary) -> void:
 	if not snap.has("tick"):
 		return
 	now_min = int(snap.get("day", 0)) * TICKS_PER_DAY + posmod(int(snap["tick"]), TICKS_PER_DAY)
@@ -717,12 +956,24 @@ func see_clock(snap: Dictionary) -> void:
 ## The clock moved within the day (the provider's poll between day rollovers): a slot whose first hour has just ended
 ## is offered its lead now rather than at the next dawn.
 func see_hour(snap: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	see_hour_q103(snap)
+	ValleyLife.QE("story_engine.see_hour", _qt)
+
+
+func see_hour_q103(snap: Dictionary) -> void:
 	var prev := now_min
 	see_clock(snap)
 	_wake(snap, prev)
 
 
 func _wake(snap: Dictionary, prev: int) -> void:
+	var _qt := ValleyLife.QB()
+	_wake_q103(snap, prev)
+	ValleyLife.QE("story_engine._wake", _qt)
+
+
+func _wake_q103(snap: Dictionary, prev: int) -> void:
 	if day < 0 or now_min < 0:
 		return
 	var slot_ids: Array = slots.keys()
@@ -738,11 +989,25 @@ func _wake(snap: Dictionary, prev: int) -> void:
 
 ## The hour of the day (0..24) on the game clock, or -1.0 when unknown.
 func hour() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = hour_q103()
+	ValleyLife.QE("story_engine.hour", _qt)
+	return _qr
+
+
+func hour_q103() -> float:
 	return float(posmod(now_min, TICKS_PER_DAY)) / 60.0 if now_min >= 0 else -1.0
 
 
 ## Is slot s still in its first hour, not having asked? (at game minute `at`; default now)
 func quiet(s: int, at := -1) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = quiet_q103(s, at)
+	ValleyLife.QE("story_engine.quiet", _qt)
+	return _qr
+
+
+func quiet_q103(s: int, at := -1) -> bool:
 	var sl := _slot(s)
 	var t := at if at >= 0 else now_min
 	if bool(sl.get("asked", false)) or t < 0:
@@ -755,6 +1020,13 @@ func quiet(s: int, at := -1) -> bool:
 ## offered now if none is (asking opts in, so LEAD_GAP_DAYS does not hold it back; MAX_ACTIVE still does). Returns
 ## the lead's line id ("" when nothing is offered).
 func ask(s: int, snap: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = ask_q103(s, snap)
+	ValleyLife.QE("story_engine.ask", _qt)
+	return _qr
+
+
+func ask_q103(s: int, snap: Dictionary) -> String:
 	var sl := _slot(s)
 	sl["asked"] = true
 	if snap.is_empty():
@@ -777,6 +1049,13 @@ var _passed: Dictionary = {}             # slot -> [leads named and left aside],
 
 
 func ask_again(s: int, snap: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = ask_again_q103(s, snap)
+	ValleyLife.QE("story_engine.ask_again", _qt)
+	return _qr
+
+
+func ask_again_q103(s: int, snap: Dictionary) -> String:
 	var sl := _slot(s)
 	var cur := String(sl.get("lead", ""))
 	if not snap.is_empty() and cur != "" and String(_named.get(s, "")) == cur and String(run_of(s, cur).get("state", "")) == "lead":
@@ -792,15 +1071,36 @@ func ask_again(s: int, snap: Dictionary) -> String:
 ## The named spans of the day a stage may keep ("hours": "night"): stories.json "hours" {from, to, when}; to < from
 ## wraps midnight.
 static func hours_spans() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = hours_spans_q103()
+	ValleyLife.QE("story_engine.hours_spans", _qt)
+	return _qr
+
+
+static func hours_spans_q103() -> Dictionary:
 	return words().get("hours", {})
 
 
 static func span(span_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = span_q103(span_id)
+	ValleyLife.QE("story_engine.span", _qt)
+	return _qr
+
+
+static func span_q103(span_id: String) -> Dictionary:
 	var sp: Variant = hours_spans().get(span_id, {})
 	return sp if sp is Dictionary else {}
 
 
 static func hour_in(span_id: String, h: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = hour_in_q103(span_id, h)
+	ValleyLife.QE("story_engine.hour_in", _qt)
+	return _qr
+
+
+static func hour_in_q103(span_id: String, h: float) -> bool:
 	var sp := span(span_id)
 	if sp.is_empty() or h < 0.0:
 		return true
@@ -811,6 +1111,13 @@ static func hour_in(span_id: String, h: float) -> bool:
 
 ## Game minutes until the stage's hours begin (0 when they fit now, or it keeps none, or the clock is unknown).
 func minutes_to_hours(st: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = minutes_to_hours_q103(st)
+	ValleyLife.QE("story_engine.minutes_to_hours", _qt)
+	return _qr
+
+
+func minutes_to_hours_q103(st: Dictionary) -> int:
 	var hk := String(st.get("hours", ""))
 	if hk == "" or now_min < 0 or hour_in(hk, hour()):
 		return 0
@@ -820,6 +1127,13 @@ func minutes_to_hours(st: Dictionary) -> int:
 
 ## Where a stage's meeting is, with its hours: "the mill, after dark".
 static func where_of(st: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = where_of_q103(st)
+	ValleyLife.QE("story_engine.where_of", _qt)
+	return _qr
+
+
+static func where_of_q103(st: Dictionary) -> String:
 	var w := word("anchors.%s.name" % String(st.get("at", "")))
 	var hk := String(st.get("hours", ""))
 	if hk == "":
@@ -829,6 +1143,12 @@ static func where_of(st: Dictionary) -> String:
 
 ## One day for every slot: the world's answer first (cast deaths, the town, war and peace), then clocks, then leads.
 func step_day(snap: Dictionary, d: int) -> void:
+	var _qt := ValleyLife.QB()
+	step_day_q103(snap, d)
+	ValleyLife.QE("story_engine.step_day", _qt)
+
+
+func step_day_q103(snap: Dictionary, d: int) -> void:
 	day = d
 	var slot_ids: Array = slots.keys()
 	slot_ids.sort()
@@ -854,6 +1174,13 @@ func step_day(snap: Dictionary, d: int) -> void:
 
 ## The ending's "after" block: {at, who, title, body}; {} when the ending has none.
 static func after_of(run: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = after_of_q103(run)
+	ValleyLife.QE("story_engine.after_of", _qt)
+	return _qr
+
+
+static func after_of_q103(run: Dictionary) -> Dictionary:
 	var e: Dictionary = (line(String(run.get("line", ""))).get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
 	return e.get("after", {})
 
@@ -861,6 +1188,12 @@ static func after_of(run: Dictionary) -> Dictionary:
 ## A line that has ended: a week on, one of its cast waits with a word about it (run.after: waiting, met, passed); a
 ## speaker who has died in between has none. A year on its "later" words go round as talk.
 func _step_after(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
+	var _qt := ValleyLife.QB()
+	_step_after_q103(snap, s, run, d)
+	ValleyLife.QE("story_engine._step_after", _qt)
+
+
+func _step_after_q103(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
 	var since := d - int(run.get("ended", d))
 	var how := String(run.get("after", ""))
 	if how == "" and since >= AFTER_DAYS:
@@ -878,6 +1211,13 @@ func _step_after(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
 
 ## The player has heard the word somebody had for them a week after the ending. False when nobody waits.
 func meet_after(s: int, line_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = meet_after_q103(s, line_id)
+	ValleyLife.QE("story_engine.meet_after", _qt)
+	return _qr
+
+
+func meet_after_q103(s: int, line_id: String) -> bool:
 	var run := run_of(s, line_id)
 	if String(run.get("after", "")) != "waiting" or String(run.get("state", "")) != "done":
 		return false
@@ -887,10 +1227,22 @@ func meet_after(s: int, line_id: String) -> bool:
 
 ## Ensures a slot exists (the provider calls it for the local slot before the first advance).
 func join(s: int) -> void:
+	var _qt := ValleyLife.QB()
+	join_q103(s)
+	ValleyLife.QE("story_engine.join", _qt)
+
+
+func join_q103(s: int) -> void:
 	_slot(s)
 
 
 func _watch(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
+	var _qt := ValleyLife.QB()
+	_watch_q103(snap, s, run, d)
+	ValleyLife.QE("story_engine._watch", _qt)
+
+
+func _watch_q103(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
 	var def := line(String(run["line"]))
 	var cast: Dictionary = run["cast"]
 	var events: Array[String] = []
@@ -921,6 +1273,12 @@ func _watch(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
 ## The line's rule for one world event, else the default (a dead cast member is recast by the same rule; if the
 ## line forbids it or nobody fits, the line ends in its orphan ending).
 func _answer(snap: Dictionary, s: int, run: Dictionary, def: Dictionary, ev: String, d: int) -> void:
+	var _qt := ValleyLife.QB()
+	_answer_q103(snap, s, run, def, ev, d)
+	ValleyLife.QE("story_engine._answer", _qt)
+
+
+func _answer_q103(snap: Dictionary, s: int, run: Dictionary, def: Dictionary, ev: String, d: int) -> void:
 	var rule := {}
 	for a_v: Variant in def.get("adapt", []):
 		var a: Dictionary = a_v
@@ -967,6 +1325,12 @@ func _answer(snap: Dictionary, s: int, run: Dictionary, def: Dictionary, ev: Str
 
 
 func _tick_clock(s: int, run: Dictionary, d: int) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_clock_q103(s, run, d)
+	ValleyLife.QE("story_engine._tick_clock", _qt)
+
+
+func _tick_clock_q103(s: int, run: Dictionary, d: int) -> void:
 	var due := int(run.get("clock_due", -1))
 	if due < 0 or d < due:
 		return
@@ -982,6 +1346,12 @@ func _tick_clock(s: int, run: Dictionary, d: int) -> void:
 
 
 func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
+	var _qt := ValleyLife.QB()
+	_offer_lead_q103(snap, s, d)
+	ValleyLife.QE("story_engine._offer_lead", _qt)
+
+
+func _offer_lead_q103(snap: Dictionary, s: int, d: int) -> void:
 	var sl := _slot(s)
 	var cur := String(sl.get("lead", ""))
 	if cur != "" and String(run_of(s, cur).get("state", "")) == "lead":
@@ -1023,11 +1393,25 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 # ------------------------------------------------------------------ stages
 
 func stage_of(run: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = stage_of_q103(run)
+	ValleyLife.QE("story_engine.stage_of", _qt)
+	return _qr
+
+
+func stage_of_q103(run: Dictionary) -> Dictionary:
 	return (line(String(run.get("line", ""))).get("stages", {}) as Dictionary).get(String(run.get("stage", "")), {})
 
 
 ## Is this run's current meeting offered today? (active or lead, and its wait is over)
 func ready(run: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = ready_q103(run)
+	ValleyLife.QE("story_engine.ready", _qt)
+	return _qr
+
+
+func ready_q103(run: Dictionary) -> bool:
 	if not (String(run.get("state", "")) in ["lead", "active"]):
 		return false
 	var st := stage_of(run)
@@ -1040,6 +1424,13 @@ func ready(run: Dictionary) -> bool:
 
 ## The meetings offered to a slot today: [{line, stage, at, who: cast entry, lead}] (one lead at most).
 func meetings(s: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = meetings_q103(s)
+	ValleyLife.QE("story_engine.meetings", _qt)
+	return _qr
+
+
+func meetings_q103(s: int) -> Array:
 	var out: Array = []
 	var ids: Array = runs(s).keys()
 	ids.sort()
@@ -1062,6 +1453,12 @@ func meetings(s: int) -> Array:
 
 
 func _enter(s: int, run: Dictionary, sid: String, d: int) -> void:
+	var _qt := ValleyLife.QB()
+	_enter_q103(s, run, sid, d)
+	ValleyLife.QE("story_engine._enter", _qt)
+
+
+func _enter_q103(s: int, run: Dictionary, sid: String, d: int) -> void:
 	run["stage"] = sid
 	run["stage_day"] = d
 	var st := stage_of(run)
@@ -1070,6 +1467,12 @@ func _enter(s: int, run: Dictionary, sid: String, d: int) -> void:
 
 
 func _go(s: int, run: Dictionary, target: String, d: int) -> void:
+	var _qt := ValleyLife.QB()
+	_go_q103(s, run, target, d)
+	ValleyLife.QE("story_engine._go", _qt)
+
+
+func _go_q103(s: int, run: Dictionary, target: String, d: int) -> void:
 	if target.begins_with("end:"):
 		var en := target.substr(4)
 		if en in BUILTIN_ENDS:
@@ -1081,6 +1484,12 @@ func _go(s: int, run: Dictionary, target: String, d: int) -> void:
 
 
 func _hist(run: Dictionary, d: int, stage: String, choice: String) -> void:
+	var _qt := ValleyLife.QB()
+	_hist_q103(run, d, stage, choice)
+	ValleyLife.QE("story_engine._hist", _qt)
+
+
+func _hist_q103(run: Dictionary, d: int, stage: String, choice: String) -> void:
 	var h: Array = run["history"]
 	h.append([d, stage, choice])
 	if h.size() > MAX_HISTORY:
@@ -1088,6 +1497,12 @@ func _hist(run: Dictionary, d: int, stage: String, choice: String) -> void:
 
 
 func _note(_s: int, run: Dictionary, d: int, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_note_q103(_s, run, d, text)
+	ValleyLife.QE("story_engine._note", _qt)
+
+
+func _note_q103(_s: int, run: Dictionary, d: int, text: String) -> void:
 	if text == "":
 		return
 	var n: Array = run["notes"]
@@ -1098,6 +1513,12 @@ func _note(_s: int, run: Dictionary, d: int, text: String) -> void:
 
 ## Effects a clock or the world fired while the player was elsewhere: the provider drains and applies them.
 func _queue(s: int, run: Dictionary, effects: Variant, d: int) -> void:
+	var _qt := ValleyLife.QB()
+	_queue_q103(s, run, effects, d)
+	ValleyLife.QE("story_engine._queue", _qt)
+
+
+func _queue_q103(s: int, run: Dictionary, effects: Variant, d: int) -> void:
 	if not (effects is Array) or (effects as Array).is_empty():
 		return
 	var world := _apply_pure(s, run, effects)
@@ -1106,6 +1527,13 @@ func _queue(s: int, run: Dictionary, effects: Variant, d: int) -> void:
 
 
 func drain(s: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = drain_q103(s)
+	ValleyLife.QE("story_engine.drain", _qt)
+	return _qr
+
+
+func drain_q103(s: int) -> Array:
 	var out: Array = (_slot(s)["outbox"] as Array).duplicate(true)
 	(_slot(s)["outbox"] as Array).clear()
 	return out
@@ -1113,6 +1541,13 @@ func drain(s: int) -> Array:
 
 ## Applies the effects this model owns and returns the rest (with their role resolved to a cast entry).
 func _apply_pure(s: int, run: Dictionary, effects: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _apply_pure_q103(s, run, effects)
+	ValleyLife.QE("story_engine._apply_pure", _qt)
+	return _qr
+
+
+func _apply_pure_q103(s: int, run: Dictionary, effects: Array) -> Array:
 	var out: Array = []
 	var lid := String(run.get("line", ""))
 	for ef_v: Variant in effects:
@@ -1145,6 +1580,12 @@ func _apply_pure(s: int, run: Dictionary, effects: Array) -> Array:
 
 
 func _close(s: int, run: Dictionary, how: String, d: int, by_player: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_close_q103(s, run, how, d, by_player)
+	ValleyLife.QE("story_engine._close", _qt)
+
+
+func _close_q103(s: int, run: Dictionary, how: String, d: int, by_player: bool) -> void:
 	run["state"] = how
 	run["ending"] = how
 	run["clock_due"] = -1
@@ -1160,6 +1601,12 @@ func _close(s: int, run: Dictionary, how: String, d: int, by_player: bool) -> vo
 ## The line ends in one of its endings: the ending's effects (marks, mood, songs, and the world effects queued for
 ## the provider), the shared record, and the next lead after a pause.
 func _finish(s: int, run: Dictionary, en: String, d: int) -> void:
+	var _qt := ValleyLife.QB()
+	_finish_q103(s, run, en, d)
+	ValleyLife.QE("story_engine._finish", _qt)
+
+
+func _finish_q103(s: int, run: Dictionary, en: String, d: int) -> void:
 	var def := line(String(run["line"]))
 	var e: Dictionary = (def.get("endings", {}) as Dictionary).get(en, {})
 	run["state"] = "done"
@@ -1184,6 +1631,13 @@ func _finish(s: int, run: Dictionary, en: String, d: int) -> void:
 
 ## Does the slot meet a choice's needs? Returns "" or the reason key (purse, var, alive, dead, renown, mark).
 func unmet(s: int, run: Dictionary, c: Dictionary, ctx: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = unmet_q103(s, run, c, ctx)
+	ValleyLife.QE("story_engine.unmet", _qt)
+	return _qr
+
+
+func unmet_q103(s: int, run: Dictionary, c: Dictionary, ctx: Dictionary) -> String:
 	var cost := int(c.get("cost", 0))
 	if cost > 0 and int(ctx.get("purse", 0)) < cost:  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 		return "purse"  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
@@ -1210,6 +1664,13 @@ func unmet(s: int, run: Dictionary, c: Dictionary, ctx: Dictionary) -> String:
 
 ## The choices a slot sees at the run's current stage: [{id, text, hint, enabled, why, cost}] (hidden ones left out).
 func choices_of(s: int, run: Dictionary, ctx: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = choices_of_q103(s, run, ctx)
+	ValleyLife.QE("story_engine.choices_of", _qt)
+	return _qr
+
+
+func choices_of_q103(s: int, run: Dictionary, ctx: Dictionary) -> Array:
 	var out: Array = []
 	for c_v: Variant in stage_of(run).get("choices", []):
 		var c: Dictionary = c_v
@@ -1229,6 +1690,13 @@ func choices_of(s: int, run: Dictionary, ctx: Dictionary) -> Array:
 
 ## Whether a choice is a crime or a cruelty: the writer says so (`harm`), or its own deed is a harmful one.
 static func harms(c: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = harms_q103(c)
+	ValleyLife.QE("story_engine.harms", _qt)
+	return _qr
+
+
+static func harms_q103(c: Dictionary) -> bool:
 	if bool(c.get("harm", false)):
 		return true
 	for ef: Variant in (c.get("effects", []) as Array):
@@ -1239,6 +1707,13 @@ static func harms(c: Dictionary) -> bool:
 
 ## The odds of a check: base + per-var weights, clamped 0.05..0.95.
 func odds(run: Dictionary, chk: Dictionary) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = odds_q103(run, chk)
+	ValleyLife.QE("story_engine.odds", _qt)
+	return _qr
+
+
+func odds_q103(run: Dictionary, chk: Dictionary) -> float:
 	var p := float(chk.get("base", 0.5))
 	var vars: Dictionary = run.get("vars", {})
 	for k: String in (chk.get("vars", {}) as Dictionary).keys():
@@ -1250,6 +1725,13 @@ func odds(run: Dictionary, chk: Dictionary) -> float:
 ## provider to apply, cost first), next, ending, fight}. A choice the stage does not offer, a run not ready, or an
 ## unmet need is refused and changes nothing.
 func choose(s: int, line_id: String, choice_id: String, ctx: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q103(s, line_id, choice_id, ctx)
+	ValleyLife.QE("story_engine.choose", _qt)
+	return _qr
+
+
+func choose_q103(s: int, line_id: String, choice_id: String, ctx: Dictionary = {}) -> Dictionary:
 	var run := run_of(s, line_id)
 	if run.is_empty() or not ready(run):
 		return {"ok": false, "why": "not_ready"}
@@ -1310,6 +1792,13 @@ func choose(s: int, line_id: String, choice_id: String, ctx: Dictionary = {}) ->
 
 ## The fight a choice started was won or lost: the run moves on.
 func fight_over(s: int, line_id: String, won: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = fight_over_q103(s, line_id, won)
+	ValleyLife.QE("story_engine.fight_over", _qt)
+	return _qr
+
+
+func fight_over_q103(s: int, line_id: String, won: bool) -> Dictionary:
 	var run := run_of(s, line_id)
 	var f: Dictionary = run.get("fight", {})
 	if run.is_empty() or f.is_empty():
@@ -1323,6 +1812,13 @@ func fight_over(s: int, line_id: String, won: bool) -> Dictionary:
 
 ## Takes the queued world effects of one line out of the outbox (an ending reached by a choice is applied at once).
 func drain_line(s: int, line_id: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = drain_line_q103(s, line_id)
+	ValleyLife.QE("story_engine.drain_line", _qt)
+	return _qr
+
+
+func drain_line_q103(s: int, line_id: String) -> Array:
 	var keep: Array = []
 	var out: Array = []
 	for o: Dictionary in (_slot(s)["outbox"] as Array):
@@ -1336,6 +1832,13 @@ func drain_line(s: int, line_id: String) -> Array:
 
 ## The player puts a line down (the journal's "leave this"): it closes as "left"; nothing nags.
 func leave(s: int, line_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = leave_q103(s, line_id)
+	ValleyLife.QE("story_engine.leave", _qt)
+	return _qr
+
+
+func leave_q103(s: int, line_id: String) -> Dictionary:
 	var run := run_of(s, line_id)
 	if run.is_empty() or not (String(run.get("state", "")) in ["lead", "active"]):
 		return {"ok": false, "why": "not_open"}
@@ -1348,6 +1851,13 @@ func leave(s: int, line_id: String) -> Dictionary:
 ## One entry per line the slot has met: {line, title, who, where, why, state, stage, clock_days, ending, ending_text,
 ## notes}. Who and where are the current meeting's; why is the stage's journal line.
 func journal(s: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = journal_q103(s)
+	ValleyLife.QE("story_engine.journal", _qt)
+	return _qr
+
+
+func journal_q103(s: int) -> Array:
 	var out: Array = []
 	var ids: Array = runs(s).keys()
 	ids.sort()
@@ -1374,33 +1884,80 @@ func journal(s: int) -> Array:
 
 ## What the world looks like after the stories (the bots' "a year later" and the doc): marks, mood, price, songs.
 func world_report() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = world_report_q103()
+	ValleyLife.QE("story_engine.world_report", _qt)
+	return _qr
+
+
+func world_report_q103() -> Dictionary:
 	return {"marks": marks.duplicate(true), "mood": mood, "price_bp": price_bp, "songs": songs.size(), "endings": endings.size()}
 
 
 # ------------------------------------------------------------------ save (LAIR, mixed; docs/SAVES.md)
 
 func save_chunk_tag() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = save_chunk_tag_q103()
+	ValleyLife.QE("story_engine.save_chunk_tag", _qt)
+	return _qr
+
+
+func save_chunk_tag_q103() -> String:
 	return "LAIR"
 
 
 func save_chunk_scope() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = save_chunk_scope_q103()
+	ValleyLife.QE("story_engine.save_chunk_scope", _qt)
+	return _qr
+
+
+func save_chunk_scope_q103() -> String:
 	return "mixed"
 
 
 func on_join_slot(slot_i: int, _person_id: int = 0, _tick: int = 0) -> void:
+	var _qt := ValleyLife.QB()
+	on_join_slot_q103(slot_i, _person_id, _tick)
+	ValleyLife.QE("story_engine.on_join_slot", _qt)
+
+
+func on_join_slot_q103(slot_i: int, _person_id: int = 0, _tick: int = 0) -> void:
 	_slot(slot_i)
 
 
 func on_leave_slot(slot_i: int) -> void:
+	var _qt := ValleyLife.QB()
+	on_leave_slot_q103(slot_i)
+	ValleyLife.QE("story_engine.on_leave_slot", _qt)
+
+
+func on_leave_slot_q103(slot_i: int) -> void:
 	slots.erase(slot_i)
 
 
 func save_shared_dict() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = save_shared_dict_q103()
+	ValleyLife.QE("story_engine.save_shared_dict", _qt)
+	return _qr
+
+
+func save_shared_dict_q103() -> Dictionary:
 	return RealmRng.encode_json_safe({"schema_version": SCHEMA_VERSION, "day": day, "seed": seed_v, "marks": marks.duplicate(true),
 		"endings": endings.duplicate(true), "songs": songs.duplicate(true), "mood": mood, "price_bp": price_bp, "names": names.duplicate(), "now_min": now_min}, false)
 
 
 func load_shared_dict(d_in: Variant) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = load_shared_dict_q103(d_in)
+	ValleyLife.QE("story_engine.load_shared_dict", _qt)
+	return _qr
+
+
+func load_shared_dict_q103(d_in: Variant) -> Dictionary:
 	var dec: Dictionary = RealmRng.decode_json_safe_checked(d_in) if d_in is Dictionary else {"ok": false}
 	var d: Variant = dec["value"] if bool(dec.get("ok", false)) else (d_in if d_in is Dictionary else null)
 	if not (d is Dictionary) or int((d as Dictionary).get("schema_version", 0)) != SCHEMA_VERSION:
@@ -1426,6 +1983,13 @@ func load_shared_dict(d_in: Variant) -> Dictionary:
 
 
 func to_dict(slot_i: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = to_dict_q103(slot_i)
+	ValleyLife.QE("story_engine.to_dict", _qt)
+	return _qr
+
+
+func to_dict_q103(slot_i: int = -1) -> Dictionary:
 	if slot_i < 0 or not slots.has(slot_i):
 		return {}
 	var sl: Dictionary = slots[slot_i]
@@ -1438,6 +2002,13 @@ const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", 
 
 
 func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = from_dict_q103(slot_v, d_in)
+	ValleyLife.QE("story_engine.from_dict", _qt)
+	return _qr
+
+
+func from_dict_q103(slot_v: Variant, d_in: Variant = null) -> Dictionary:
 	if not (slot_v is int):
 		return {"ok": false, "error": "LAIR.stories needs a slot"}
 	var s := int(slot_v)
@@ -1490,6 +2061,13 @@ func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:
 
 ## A digest of the whole state (determinism and save checks).
 func digest() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = digest_q103()
+	ValleyLife.QE("story_engine.digest", _qt)
+	return _qr
+
+
+func digest_q103() -> String:
 	var ps: Dictionary = {}
 	for s: Variant in slots.keys():
 		ps[str(s)] = to_dict(int(s))

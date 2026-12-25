@@ -39,11 +39,25 @@ var last_wait: Dictionary = {}  # tests: the last wait in the alley (from minute
 
 
 static func of(lv: Node) -> ValleyLawLife:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyLawLife = of_q65(lv)
+	ValleyLife.QE("valley_law_life.of", _qt)
+	return _qr
+
+
+static func of_q65(lv: Node) -> ValleyLawLife:
 	var vl := ValleyLife.of(lv)
 	return vl.provider("law") as ValleyLawLife if vl != null else null
 
 
 func law(lv: Node) -> ValleyLaw:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyLaw = law_q65(lv)
+	ValleyLife.QE("valley_law_life.law", _qt)
+	return _qr
+
+
+func law_q65(lv: Node) -> ValleyLaw:
 	return ValleyLaw.of(lv.get(&"session")) if lv != null else null
 
 
@@ -51,6 +65,13 @@ func law(lv: Node) -> ValleyLaw:
 
 ## Where the law's places stand in this world: {cell, cell_door, court, fence, drop} (Vector3, on the ground).
 func places(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = places_q65(lv)
+	ValleyLife.QE("valley_law_life.places", _qt)
+	return _qr
+
+
+func places_q65(lv: Node) -> Dictionary:
 	var world: Variant = lv.get(&"world")
 	if world == null or not is_instance_valid(world):
 		return {}
@@ -91,11 +112,25 @@ func places(lv: Node) -> Dictionary:
 
 
 static func _ground(lv: Node, p: Vector2) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _ground_q65(lv, p)
+	ValleyLife.QE("valley_law_life._ground", _qt)
+	return _qr
+
+
+static func _ground_q65(lv: Node, p: Vector2) -> Vector3:
 	var world: Object = lv.get(&"world")
 	return Vector3(p.x, float(world.get(&"landscape").call(&"ground_y_at", p.x, p.y)), p.y)
 
 
 static func _residents(lv: Node) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _residents_q65(lv)
+	ValleyLife.QE("valley_law_life._residents", _qt)
+	return _qr
+
+
+static func _residents_q65(lv: Node) -> Object:
 	var d: Variant = lv.get(&"ai_director")
 	if d == null or not is_instance_valid(d):
 		return null
@@ -103,6 +138,13 @@ static func _residents(lv: Node) -> Object:
 
 
 func minute_of_day(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = minute_of_day_q65(lv)
+	ValleyLife.QE("valley_law_life.minute_of_day", _qt)
+	return _qr
+
+
+func minute_of_day_q65(lv: Node) -> int:
 	var res := _residents(lv)
 	var clock: Variant = res.get(&"clock") if res != null else null
 	if clock != null:
@@ -112,17 +154,38 @@ func minute_of_day(lv: Node) -> int:
 
 
 func fence_here(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = fence_here_q65(lv)
+	ValleyLife.QE("valley_law_life.fence_here", _qt)
+	return _qr
+
+
+func fence_here_q65(lv: Node) -> bool:
 	var m := minute_of_day(lv)
 	return m >= FENCE_FROM_MIN or m < FENCE_TO_MIN
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _flat_q65(a, b)
+	ValleyLife.QE("valley_law_life._flat", _qt)
+	return _qr
+
+
+static func _flat_q65(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 # ------------------------------------------------------------------ the interact key (ValleyLife provider)
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q65(lv, pos, _fwd)
+	ValleyLife.QE("valley_law_life.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q65(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var lw := law(lv)
 	var pl := places(lv)
 	if lw == null or pl.is_empty():
@@ -145,6 +208,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q65(lv, t)
+	ValleyLife.QE("valley_law_life.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q65(lv: Node, t: Dictionary) -> String:
 	match String(t.get("what", "")):
 		"cell":
 			return "[@interact] Call the guard at the lock-up door"   # lane N cards (review item 30): say what E does
@@ -160,6 +230,13 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q65(lv, t)
+	ValleyLife.QE("valley_law_life.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q65(lv: Node, t: Dictionary) -> bool:
 	match String(t.get("what", "")):
 		"cell":
 			open_cell(lv)
@@ -180,6 +257,12 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 # ------------------------------------------------------------------ cards
 
 func _ensure_card(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_card_q65(lv)
+	ValleyLife.QE("valley_law_life._ensure_card", _qt)
+
+
+func _ensure_card_q65(lv: Node) -> void:
 	var orch: Variant = lv.get(&"hud_orchestrator")
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -191,6 +274,13 @@ func _ensure_card(lv: Node) -> void:
 
 
 func _present(lv: Node, kind: String, spec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _present_q65(lv, kind, spec)
+	ValleyLife.QE("valley_law_life._present", _qt)
+	return _qr
+
+
+func _present_q65(lv: Node, kind: String, spec: Dictionary) -> Dictionary:
 	_card_kind = kind
 	last_spec = spec
 	_ensure_card(lv)
@@ -201,16 +291,35 @@ func _present(lv: Node, kind: String, spec: Dictionary) -> Dictionary:
 
 
 func close_card() -> void:
+	var _qt := ValleyLife.QB()
+	close_card_q65()
+	ValleyLife.QE("valley_law_life.close_card", _qt)
+
+
+func close_card_q65() -> void:
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 	_card_kind = ""
 
 
 func card_kind() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = card_kind_q65()
+	ValleyLife.QE("valley_law_life.card_kind", _qt)
+	return _qr
+
+
+func card_kind_q65() -> String:
 	return _card_kind if _card != null and is_instance_valid(_card) and _card.is_open() else ""
 
 
 func _say(lv: Node, line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q65(lv, line)
+	ValleyLife.QE("valley_law_life._say", _qt)
+
+
+func _say_q65(lv: Node, line: String) -> void:
 	if line == "":
 		return
 	last_line = line
@@ -220,11 +329,25 @@ func _say(lv: Node, line: String) -> void:
 
 
 static func _hours(m: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _hours_q65(m)
+	ValleyLife.QE("valley_law_life._hours", _qt)
+	return _qr
+
+
+static func _hours_q65(m: int) -> String:
 	var h := int(ceil(float(m) / 60.0))
 	return VoiceWords.count(h, "hour")
 
 
 func open_cell(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_cell_q65(lv)
+	ValleyLife.QE("valley_law_life.open_cell", _qt)
+	return _qr
+
+
+func open_cell_q65(lv: Node) -> Dictionary:
 	var lw := law(lv)
 	var slot := int(lv.get(&"local_slot"))
 	var left := lw.minutes_left(slot)
@@ -245,6 +368,13 @@ func open_cell(lv: Node) -> Dictionary:
 
 
 func open_court(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_court_q65(lv)
+	ValleyLife.QE("valley_law_life.open_court", _qt)
+	return _qr
+
+
+func open_court_q65(lv: Node) -> Dictionary:
 	var lw := law(lv)
 	var slot := int(lv.get(&"local_slot"))
 	lw.sync_warrant(slot)
@@ -285,6 +415,13 @@ func open_court(lv: Node) -> Dictionary:
 ## Play review item 28: what the court decided is said on the court's own card (its notice), where the player is
 ## looking when they plead, not only in a toast that a crowd's shouts can bury. One button puts the card away.
 func open_verdict(lv: Node, title: String, line: String, jailed: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_verdict_q65(lv, title, line, jailed)
+	ValleyLife.QE("valley_law_life.open_verdict", _qt)
+	return _qr
+
+
+func open_verdict_q65(lv: Node, title: String, line: String, jailed: bool) -> Dictionary:
 	if line == "":
 		return {}
 	var lw := law(lv)
@@ -300,6 +437,13 @@ func open_verdict(lv: Node, title: String, line: String, jailed: bool) -> Dictio
 
 
 func open_fence(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_fence_q65(lv)
+	ValleyLife.QE("valley_law_life.open_fence", _qt)
+	return _qr
+
+
+func open_fence_q65(lv: Node) -> Dictionary:
 	var lw := law(lv)
 	var slot := int(lv.get(&"local_slot"))
 	if not fence_here(lv):
@@ -347,6 +491,13 @@ func open_fence(lv: Node) -> Dictionary:
 
 ## The alley is where a bought disguise goes on and comes off, by day or night.
 static func _disguise_rows(lw: ValleyLaw, slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _disguise_rows_q65(lw, slot)
+	ValleyLife.QE("valley_law_life._disguise_rows", _qt)
+	return _qr
+
+
+static func _disguise_rows_q65(lw: ValleyLaw, slot: int) -> Array:
 	if not bool(lw.slot_state(slot).get("disguise_owned", false)):
 		return []
 	if lw.disguised(slot):
@@ -355,6 +506,12 @@ static func _disguise_rows(lw: ValleyLaw, slot: int) -> Array:
 
 
 func _on_choice(id: String, lv_ref: WeakRef) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q65(id, lv_ref)
+	ValleyLife.QE("valley_law_life._on_choice", _qt)
+
+
+func _on_choice_q65(id: String, lv_ref: WeakRef) -> void:
 	var lv: Node = lv_ref.get_ref() as Node
 	if lv == null or not is_instance_valid(lv):
 		return
@@ -445,6 +602,13 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 
 
 func _launder(lw: ValleyLaw, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _launder_q65(lw, slot)
+	ValleyLife.QE("valley_law_life._launder", _qt)
+	return _qr
+
+
+func _launder_q65(lw: ValleyLaw, slot: int) -> Dictionary:
 	var q := lw.launder_quote(slot)
 	var r := lw.launder_start(slot)
 	if bool(r.get("ok", false)):
@@ -457,6 +621,12 @@ func _launder(lw: ValleyLaw, slot: int) -> Dictionary:
 ## `pass_minutes`, then `then`: at once, or, where long hours pass behind the loading card (ValleyOrientation.pass_then),
 ## when they have passed.
 static func pass_hours(lv: Node, minutes: int, then: Callable, title := ValleyOrientation.WAIT_TITLE, line := ValleyOrientation.WAIT_LINE) -> void:
+	var _qt := ValleyLife.QB()
+	pass_hours_q65(lv, minutes, then, title, line)
+	ValleyLife.QE("valley_law_life.pass_hours", _qt)
+
+
+static func pass_hours_q65(lv: Node, minutes: int, then: Callable, title := ValleyOrientation.WAIT_TITLE, line := ValleyOrientation.WAIT_LINE) -> void:
 	if not ValleyOrientation.behind_card(lv):
 		pass_minutes(lv, minutes)
 		then.call()
@@ -472,6 +642,13 @@ static func pass_hours(lv: Node, minutes: int, then: Callable, title := ValleyOr
 ## had a copy of its own that counted from the Chronicle's tick: the sky's lead over it (up to an hour) was lost at every
 ## wait, and after a few the watch and the town stood hours apart. Returns the minutes the Chronicle moved.
 static func pass_minutes(lv: Node, minutes: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = pass_minutes_q65(lv, minutes)
+	ValleyLife.QE("valley_law_life.pass_minutes", _qt)
+	return _qr
+
+
+static func pass_minutes_q65(lv: Node, minutes: int) -> int:
 	var s: Object = lv.get(&"session")
 	if s == null or minutes <= 0:
 		return 0
@@ -485,6 +662,12 @@ static func pass_minutes(lv: Node, minutes: int) -> int:
 # ------------------------------------------------------------------ the cell, every frame
 
 func _place_in_cell(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_place_in_cell_q65(lv)
+	ValleyLife.QE("valley_law_life._place_in_cell", _qt)
+
+
+func _place_in_cell_q65(lv: Node) -> void:
 	var pl := places(lv)
 	var a: Variant = lv.get(&"player_actor")
 	var world: Variant = lv.get(&"world")
@@ -496,6 +679,12 @@ func _place_in_cell(lv: Node) -> void:
 
 ## Out through the gap: beside the gate, on the ground a freed man is set down on.
 func _leave_by_bars(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_leave_by_bars_q65(lv)
+	ValleyLife.QE("valley_law_life._leave_by_bars", _qt)
+
+
+func _leave_by_bars_q65(lv: Node) -> void:
 	var pl := places(lv)
 	var a: Variant = lv.get(&"player_actor")
 	if a is Node3D and not pl.is_empty():
@@ -504,6 +693,12 @@ func _leave_by_bars(lv: Node) -> void:
 
 
 func _check_release(lv: Node, force := false) -> void:
+	var _qt := ValleyLife.QB()
+	_check_release_q65(lv, force)
+	ValleyLife.QE("valley_law_life._check_release", _qt)
+
+
+func _check_release_q65(lv: Node, force := false) -> void:
 	var lw := law(lv)
 	var slot := int(lv.get(&"local_slot"))
 	var r := lw.release(slot, force)
@@ -524,6 +719,12 @@ func _check_release(lv: Node, force := false) -> void:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q65(lv, dt)
+	ValleyLife.QE("valley_law_life.on_valley_tick", _qt)
+
+
+func on_valley_tick_q65(lv: Node, dt: float) -> void:
 	var lw := law(lv)
 	if lw == null:
 		return
@@ -559,6 +760,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 # ------------------------------------------------------------------ bodies (with a display only)
 
 func _draw(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_draw_q65(lv, dt)
+	ValleyLife.QE("valley_law_life._draw", _qt)
+
+
+func _draw_q65(lv: Node, dt: float) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	if _props == null or not is_instance_valid(_props):
@@ -586,6 +793,13 @@ func _draw(lv: Node, dt: float) -> void:
 
 ## The lock-up: a barred timber cage (tools/ai_props/aip_places.py), its gate toward `door`.
 static func _pen(at: Vector3, door: Vector3) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _pen_q65(at, door)
+	ValleyLife.QE("valley_law_life._pen", _qt)
+	return _qr
+
+
+static func _pen_q65(at: Vector3, door: Vector3) -> Node3D:
 	var mi := AiVoxelModels.make("lockup", true)
 	if mi == null:
 		return Node3D.new()
@@ -597,6 +811,12 @@ static func _pen(at: Vector3, door: Vector3) -> Node3D:
 
 
 func _build_fence(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_build_fence_q65(lv)
+	ValleyLife.QE("valley_law_life._build_fence", _qt)
+
+
+func _build_fence_q65(lv: Node) -> void:
 	var d: Variant = lv.get(&"ai_director")
 	var rigs: Variant = d.get(&"rigs") if d != null and is_instance_valid(d) else null
 	if not (rigs is CrowdRigFactory):

@@ -46,6 +46,13 @@ static var planted_no_way := false
 
 ## StoryEngine's input from the live Chronicle and the journey. {} when no Chronicle.
 static func snapshot(session: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = snapshot_q104(session)
+	ValleyLife.QE("valley_stories.snapshot", _qt)
+	return _qr
+
+
+static func snapshot_q104(session: Object) -> Dictionary:
 	var ch: Object = session.get(&"chronicle") as Object if session != null else null
 	if ch == null:
 		return {}
@@ -82,6 +89,12 @@ static func snapshot(session: Object) -> Dictionary:
 ## The stories' lasting price term (StoryEngine.price_bp, within +-25%) on every good of the town's price board, after
 ## the Chronicle's prices and a siege's are set (ValleySession._sync_market_prices_from_chronicle).
 static func apply_market(session: Object) -> void:
+	var _qt := ValleyLife.QB()
+	apply_market_q104(session)
+	ValleyLife.QE("valley_stories.apply_market", _qt)
+
+
+static func apply_market_q104(session: Object) -> void:
 	var e := StoryEngine.of(session)
 	var surf: Variant = session.get(&"surfaces") if session != null else null
 	if e == null or e.price_bp == 0 or not (surf is Object) or surf == null:
@@ -92,12 +105,26 @@ static func apply_market(session: Object) -> void:
 
 
 static func _engine(lv: Node) -> StoryEngine:
+	var _qt := ValleyLife.QB()
+	var _qr: StoryEngine = _engine_q104(lv)
+	ValleyLife.QE("valley_stories._engine", _qt)
+	return _qr
+
+
+static func _engine_q104(lv: Node) -> StoryEngine:
 	var s: Variant = lv.get(&"session") if lv != null else null
 	return StoryEngine.of(s as Object) if s is Object else null
 
 
 ## Brings the stories up to the Chronicle's day, carries out what the world's answer queued, writes the journal.
 func sync(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = sync_q104(lv)
+	ValleyLife.QE("valley_stories.sync", _qt)
+	return _qr
+
+
+func sync_q104(lv: Node) -> int:
 	var e := _engine(lv)
 	if e == null:
 		return 0
@@ -120,6 +147,12 @@ func sync(lv: Node) -> int:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q104(lv, dt)
+	ValleyLife.QE("valley_stories.on_valley_tick", _qt)
+
+
+func on_valley_tick_q104(lv: Node, dt: float) -> void:
 	_lv_ref = weakref(lv)
 	_poll_t -= dt
 	if _poll_t <= 0.0:
@@ -133,6 +166,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 ## the current meeting (who, where, why) and whose notes grow by one line a stage; an ending settles it; a line put
 ## aside is marked moot. A lead is not in the journal: it is a person you have not yet spoken to.
 func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_tell_q104(lv, e, slot)
+	ValleyLife.QE("valley_stories._tell", _qt)
+
+
+func _tell_q104(lv: Node, e: StoryEngine, slot: int) -> void:
 	var session: Object = lv.get(&"session")
 	var ql: Object = session.get(&"quest_log") if session != null else null
 	if ql == null or not ql.has_method(&"ensure_slot"):
@@ -183,6 +222,13 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 
 ## " (tomorrow)" / " (in 3 days)" / "" for a meeting that waits `days` more days.
 static func when_words(days: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = when_words_q104(days)
+	ValleyLife.QE("valley_stories.when_words", _qt)
+	return _qr
+
+
+static func when_words_q104(days: int) -> String:
 	if days <= 0:
 		return ""
 	return StoryEngine.word("when.one") if days == 1 else StoryEngine.word("when.many", {"days": days})
@@ -190,6 +236,13 @@ static func when_words(days: int) -> String:
 
 ## What a pin says of the hour: ", in 2 days", ", after dark" when the meeting keeps hours that are not now, else "".
 static func pin_when(e: StoryEngine, run: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = pin_when_q104(e, run)
+	ValleyLife.QE("valley_stories.pin_when", _qt)
+	return _qr
+
+
+static func pin_when_q104(e: StoryEngine, run: Dictionary) -> String:
 	var st := e.stage_of(run)
 	var days := maxi(0, int(run.get("stage_day", 0)) + int(st.get("wait_days", 0)) - e.day)
 	if days > 0:
@@ -204,6 +257,12 @@ static func pin_when(e: StoryEngine, run: Dictionary) -> String:
 ## lead is told once ("X is asking for you, at Y", paced by the first hour's gate). The compass ribbon's goal mark
 ## (ValleyHUD.goal_point) points at the meeting the goal line names, else at the lead when the goal line is idle.
 func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_wayfind_q104(lv, e, slot)
+	ValleyLife.QE("valley_stories._wayfind", _qt)
+
+
+func _wayfind_q104(lv: Node, e: StoryEngine, slot: int) -> void:
 	var session: Object = lv.get(&"session")
 	if session == null or planted_no_way:
 		return
@@ -252,6 +311,13 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 
 ## Where to go next, said by the one he spoke to. A place says nothing (the den in the hills): then it is only told.
 static func next_words(spoke: Dictionary, next: Dictionary, where: String, when: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = next_words_q104(spoke, next, where, when)
+	ValleyLife.QE("valley_stories.next_words", _qt)
+	return _qr
+
+
+static func next_words_q104(spoke: Dictionary, next: Dictionary, where: String, when: String) -> String:
 	var id := "next_meeting_told" if String(spoke.get("kind", "")) == "site" else ("next_meeting_self" if spoke.get("name", "") == next.get("name", "") else "next_meeting")
 	return StoryEngine.word(id, {"speaker": String(spoke.get("name", "")), "who": String(next.get("name", "")), "where": where.left(1).to_upper() + where.substr(1), "when": when})
 
@@ -259,6 +325,12 @@ static func next_words(spoke: Dictionary, next: Dictionary, where: String, when:
 ## A meeting he has waited for is told once when its day and hour come: while the guided road holds the goal line nothing
 ## else on the screen says so (docs/cloud/mq/PLAY.md G16). One that is due the moment it is agreed was told by the card.
 func _tell_when_due(lv: Node, e: StoryEngine, run: Dictionary, j: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_tell_when_due_q104(lv, e, run, j)
+	ValleyLife.QE("valley_stories._tell_when_due", _qt)
+
+
+func _tell_when_due_q104(lv: Node, e: StoryEngine, run: Dictionary, j: Dictionary) -> void:
 	var key := "due:%s:%s" % [String(run["line"]), String(run["stage"])]
 	if not e.ready(run):
 		_told[key] = false
@@ -269,6 +341,12 @@ func _tell_when_due(lv: Node, e: StoryEngine, run: Dictionary, j: Dictionary) ->
 
 ## A week after an ending: one map mark at the one who has a word for the player, told once; no goal line, no compass.
 func _wayfind_after(lv: Node, e: StoryEngine, slot: int, line_id: String, title: String, mk: MapKnowledge, tick: int) -> void:
+	var _qt := ValleyLife.QB()
+	_wayfind_after_q104(lv, e, slot, line_id, title, mk, tick)
+	ValleyLife.QE("valley_stories._wayfind_after", _qt)
+
+
+func _wayfind_after_q104(lv: Node, e: StoryEngine, slot: int, line_id: String, title: String, mk: MapKnowledge, tick: int) -> void:
 	var run := e.run_of(slot, line_id)
 	var af := StoryEngine.after_of(run)
 	var who := String(((run["cast"] as Dictionary).get(String(af.get("who", "")), {}) as Dictionary).get("name", ""))
@@ -292,6 +370,13 @@ static var _door: Dictionary = {}
 
 
 static func anchor_pos(anchor_id: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = anchor_pos_q104(anchor_id)
+	ValleyLife.QE("valley_stories.anchor_pos", _qt)
+	return _qr
+
+
+static func anchor_pos_q104(anchor_id: String) -> Vector3:
 	var a: Dictionary = StoryEngine.anchors().get(anchor_id, {})
 	if a.has("door") and _door.has("door"):
 		var od: Vector3 = _door["out_dir"]
@@ -305,6 +390,13 @@ static func anchor_pos(anchor_id: String) -> Vector3:
 ## Today's meetings for the local slot, each at its anchor: [{line, at, pos, who, lead}]. Two lines meeting at one
 ## anchor share it (the card offers the first; the next waits its turn): one body per anchor.
 func spots(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = spots_q104(lv)
+	ValleyLife.QE("valley_stories.spots", _qt)
+	return _qr
+
+
+func spots_q104(lv: Node) -> Array:
 	var e := _engine(lv)
 	if e == null or AwayTown.is_away(lv):   # cloud Y: they are met in the home town
 		return []
@@ -323,6 +415,13 @@ func spots(lv: Node) -> Array:
 
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q104(lv, pos, _fwd)
+	ValleyLife.QE("valley_stories.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q104(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	for s: Dictionary in spots(lv):
 		var at: Vector3 = s["pos"]
@@ -334,6 +433,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q104(lv, t)
+	ValleyLife.QE("valley_stories.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q104(lv: Node, t: Dictionary) -> String:
 	if bool(t.get("singer", false)):
 		return StoryEngine.word("singer.prompt")
 	var e := _engine(lv)
@@ -353,6 +459,13 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q104(lv, t)
+	ValleyLife.QE("valley_stories.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q104(lv: Node, t: Dictionary) -> bool:
 	_lv_ref = weakref(lv)
 	sync(lv)
 	if bool(t.get("singer", false)):
@@ -372,20 +485,48 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 # ------------------------------------------------------------------ the cards
 
 func _purse(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _purse_q104(lv)
+	ValleyLife.QE("valley_stories._purse", _qt)
+	return _qr
+
+
+func _purse_q104(lv: Node) -> int:
 	var mn := ValleyManor.of(lv.get(&"session"))
 	return mn.purse_of(int(lv.get(&"local_slot"))) if mn != null else 0
 
 
 func _purse_move(lv: Node, delta: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _purse_move_q104(lv, delta)
+	ValleyLife.QE("valley_stories._purse_move", _qt)
+	return _qr
+
+
+func _purse_move_q104(lv: Node, delta: int) -> bool:
 	var mn := ValleyManor.of(lv.get(&"session"))
 	return mn.purse_move(int(lv.get(&"local_slot")), delta) if mn != null else false
 
 
 func _choice(id: String, text: String, hint := "", enabled := true, harm := false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _choice_q104(id, text, hint, enabled, harm)
+	ValleyLife.QE("valley_stories._choice", _qt)
+	return _qr
+
+
+func _choice_q104(id: String, text: String, hint := "", enabled := true, harm := false) -> Dictionary:
 	return {"id": id, "text": text, "hint": hint, "enabled": enabled, "harm": harm}
 
 
 func card_spec(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = card_spec_q104(lv)
+	ValleyLife.QE("valley_stories.card_spec", _qt)
+	return _qr
+
+
+func card_spec_q104(lv: Node) -> Dictionary:
 	var e := _engine(lv)
 	var slot := int(lv.get(&"local_slot"))
 	if bool(_ctx.get("singer", false)):
@@ -444,6 +585,12 @@ func card_spec(lv: Node) -> Dictionary:
 
 
 func _present(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q104(lv)
+	ValleyLife.QE("valley_stories._present", _qt)
+
+
+func _present_q104(lv: Node) -> void:
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "StoriesCard"
@@ -457,6 +604,12 @@ func _present(lv: Node) -> void:
 
 
 func _close(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_close_q104(lv)
+	ValleyLife.QE("valley_stories._close", _qt)
+
+
+func _close_q104(lv: Node) -> void:
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 	_ctx = {}
@@ -465,10 +618,22 @@ func _close(lv: Node) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_dismissed_q104()
+	ValleyLife.QE("valley_stories._on_card_dismissed", _qt)
+
+
+func _on_card_dismissed_q104() -> void:
 	_ctx = {}
 
 
 func _on_card_choice(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q104(id)
+	ValleyLife.QE("valley_stories._on_card_choice", _qt)
+
+
+func _on_card_choice_q104(id: String) -> void:
 	var lv: Node = _lv_ref.get_ref() as Node if _lv_ref != null else null
 	if lv == null:
 		return
@@ -477,6 +642,13 @@ func _on_card_choice(id: String) -> void:
 
 ## One card choice for the local slot (the card's buttons call this). Returns the engine's result.
 func choose(lv: Node, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q104(lv, id)
+	ValleyLife.QE("valley_stories.choose", _qt)
+	return _qr
+
+
+func choose_q104(lv: Node, id: String) -> Dictionary:
 	var e := _engine(lv)
 	var slot := int(lv.get(&"local_slot"))
 	if id == "close":
@@ -532,6 +704,13 @@ func choose(lv: Node, id: String) -> Dictionary:
 
 ## Does this talk partner keep the Flagon? (Belorgard's resident with the role "tavernkeep": the innkeeper)
 static func _keeps_the_flagon(talk: Object) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _keeps_the_flagon_q104(talk)
+	ValleyLife.QE("valley_stories._keeps_the_flagon", _qt)
+	return _qr
+
+
+static func _keeps_the_flagon_q104(talk: Object) -> bool:
 	var host: Node = talk.get(&"host") as Node if talk != null else null
 	var key := String(talk.get(&"talking_key")) if talk != null else ""
 	var ai: Variant = host.get(&"ai_director") if host != null else null
@@ -544,6 +723,13 @@ static func _keeps_the_flagon(talk: Object) -> bool:
 
 ## ValleyTalk._decorate hook: the innkeeper can be asked "Anyone need a hand?" (before farewell).
 static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_decorate_q104(talk, out, _npc)
+	ValleyLife.QE("valley_stories.talk_decorate", _qt)
+	return _qr
+
+
+static func talk_decorate_q104(talk: Object, out: Dictionary, _npc: int) -> Dictionary:
 	if bool(out.get("closed", false)) or not _keeps_the_flagon(talk):
 		return out
 	out["menu"] = _with_ask(out.get("menu", []))
@@ -553,6 +739,13 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 ## ValleyTalk._scene_choice hook: "stories:ask" ends the first hour's quiet for this slot and the innkeeper names who
 ## is asking for help and where. {} when it is not ours.
 static func talk_choice(talk: Object, choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_choice_q104(talk, choice)
+	ValleyLife.QE("valley_stories.talk_choice", _qt)
+	return _qr
+
+
+static func talk_choice_q104(talk: Object, choice: String) -> Dictionary:
 	if choice != ASK_ID or talk == null:
 		return {}
 	var host: Node = talk.get(&"host") as Node
@@ -577,6 +770,13 @@ static var _inn_said: Dictionary = {}          # the inn talk's last answer, for
 
 
 static func _behind_the_door(inn: Node) -> Node:
+	var _qt := ValleyLife.QB()
+	var _qr: Node = _behind_the_door_q104(inn)
+	ValleyLife.QE("valley_stories._behind_the_door", _qt)
+	return _qr
+
+
+static func _behind_the_door_q104(inn: Node) -> Node:
 	var l: Node = FlagonDoor.launcher_of(inn) if inn != null and bool(inn.call(&"is_interior")) else null
 	var v: Variant = l.get(&"_parked_valley") if l != null else null
 	return v as Node if v is Node and is_instance_valid(v) else null
@@ -584,6 +784,13 @@ static func _behind_the_door(inn: Node) -> Node:
 
 ## The inn talk's answer `resp` with the row "Anyone need a hand?" before farewell, when it is the innkeeper who speaks.
 static func inn_decorate(inn: Node, resp: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = inn_decorate_q104(inn, resp)
+	ValleyLife.QE("valley_stories.inn_decorate", _qt)
+	return _qr
+
+
+static func inn_decorate_q104(inn: Node, resp: Dictionary) -> Dictionary:
 	_inn_said = resp
 	var bubble: Object = inn.get(&"bubble")
 	if bool(resp.get("closed", false)) or bubble == null or int(resp.get("npc", 0)) != int(bubble.get(&"store").call(&"person_by_key", &"marta")) \
@@ -596,6 +803,13 @@ static func inn_decorate(inn: Node, resp: Dictionary) -> Dictionary:
 
 ## `again`: she has just named one; the row now asks for another (StoryEngine.ask_again).
 static func _with_ask(menu_in: Array, again := false) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _with_ask_q104(menu_in, again)
+	ValleyLife.QE("valley_stories._with_ask", _qt)
+	return _qr
+
+
+static func _with_ask_q104(menu_in: Array, again := false) -> Array:
 	var menu := menu_in.duplicate()
 	var at := menu.size()
 	for i in menu.size():
@@ -611,6 +825,13 @@ static func _with_ask(menu_in: Array, again := false) -> Array:
 
 ## Her answer: who asks for help and where; the talk goes on with the menu it had.
 static func inn_answer(inn: Node, npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = inn_answer_q104(inn, npc)
+	ValleyLife.QE("valley_stories.inn_answer", _qt)
+	return _qr
+
+
+static func inn_answer_q104(inn: Node, npc: int) -> Dictionary:
 	var lv := _behind_the_door(inn)
 	var vl := ValleyLife.of(lv) if lv != null else null
 	var vs: Variant = vl.provider(NAME) if vl != null else null
@@ -624,6 +845,13 @@ static func inn_answer(inn: Node, npc: int) -> Dictionary:
 ## The local slot asks for work: StoryEngine.ask, then the words the innkeeper answers with (who and where, or why
 ## not).
 func ask(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = ask_q104(lv)
+	ValleyLife.QE("valley_stories.ask", _qt)
+	return _qr
+
+
+func ask_q104(lv: Node) -> String:
 	var e := _engine(lv)
 	if e == null:
 		return StoryEngine.word("ask.none")
@@ -650,6 +878,12 @@ func ask(lv: Node) -> String:
 
 ## Carries out the world effects a choice, a clock or an ending handed back (the engine already applied its own).
 func apply_effects(lv: Node, effects: Array) -> void:
+	var _qt := ValleyLife.QB()
+	apply_effects_q104(lv, effects)
+	ValleyLife.QE("valley_stories.apply_effects", _qt)
+
+
+func apply_effects_q104(lv: Node, effects: Array) -> void:
 	for ef_v: Variant in effects:
 		var ef: Dictionary = ef_v
 		var ok := _apply_one(lv, ef)
@@ -661,6 +895,13 @@ func apply_effects(lv: Node, effects: Array) -> void:
 
 
 func _apply_one(lv: Node, ef: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _apply_one_q104(lv, ef)
+	ValleyLife.QE("valley_stories._apply_one", _qt)
+	return _qr
+
+
+func _apply_one_q104(lv: Node, ef: Dictionary) -> bool:
 	var s: Object = lv.get(&"session")
 	var slot := int(lv.get(&"local_slot"))
 	var cast: Dictionary = ef.get("cast", {})
@@ -736,6 +977,13 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 
 ## Records an act in the Chronicle (submit_deed by numeric kind, the slot's next client seq from QuestDirector).
 func _deed(lv: Node, kind: int, target: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _deed_q104(lv, kind, target)
+	ValleyLife.QE("valley_stories._deed", _qt)
+	return _qr
+
+
+func _deed_q104(lv: Node, kind: int, target: int) -> bool:
 	var s: Object = lv.get(&"session")
 	var ch: Object = s.get(&"chronicle") if s != null else null
 	if ch == null or kind == 0:
@@ -763,6 +1011,13 @@ var last_seat: Dictionary = {}
 ## Seats the named claimant on their realm's throne (Chronicle submit_seat, OP_P_SEAT; the Chronicle names the
 ## realm's open plot or its last succession as the cause). Refused with the Chronicle's reason when the claimant is dead, already rules, or is a player's person.
 func _seat(lv: Node, claimant: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _seat_q104(lv, claimant)
+	ValleyLife.QE("valley_stories._seat", _qt)
+	return _qr
+
+
+func _seat_q104(lv: Node, claimant: int) -> bool:
 	var s: Object = lv.get(&"session")
 	var ch: Object = s.get(&"chronicle") if s != null else null
 	var slot := int(lv.get(&"local_slot"))
@@ -801,11 +1056,25 @@ func _seat(lv: Node, claimant: int) -> bool:
 # ------------------------------------------------------------------ a fight in a story
 
 func fight_id() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = fight_id_q104()
+	ValleyLife.QE("valley_stories.fight_id", _qt)
+	return _qr
+
+
+func fight_id_q104() -> String:
 	return String(_fight.get("fid", ""))
 
 
 ## Puts a cast member on the ground before the player as a real fighter; the fight's end moves the story.
 func start_fight(lv: Node, line_id: String, f: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = start_fight_q104(lv, line_id, f)
+	ValleyLife.QE("valley_stories.start_fight", _qt)
+	return _qr
+
+
+func start_fight_q104(lv: Node, line_id: String, f: Dictionary) -> Dictionary:
 	var enc: Object = lv.get(&"combat_encounters")
 	if enc == null or not is_instance_valid(enc):
 		var e := _engine(lv)
@@ -837,6 +1106,12 @@ func start_fight(lv: Node, line_id: String, f: Dictionary) -> Dictionary:
 
 
 func _watch_fight(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_watch_fight_q104(lv)
+	ValleyLife.QE("valley_stories._watch_fight", _qt)
+
+
+func _watch_fight_q104(lv: Node) -> void:
 	if _fight.is_empty():
 		return
 	var enc: Object = lv.get(&"combat_encounters")
@@ -862,6 +1137,12 @@ func _watch_fight(lv: Node) -> void:
 # ------------------------------------------------------------------ bodies (visuals on only)
 
 func _sync_bodies(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_bodies_q104(lv)
+	ValleyLife.QE("valley_stories._sync_bodies", _qt)
+
+
+func _sync_bodies_q104(lv: Node) -> void:
 	var enc: Object = lv.get(&"combat_encounters")
 	if not StandIns.shown() or enc == null or not is_instance_valid(enc) or not bool(enc.get(&"visuals_built")):
 		return

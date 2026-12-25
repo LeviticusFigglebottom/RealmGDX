@@ -128,6 +128,12 @@ func _init(p_session: ValleySession = null, p_rig: AtmosphereRig = null) -> void
 
 
 func _process(delta: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q81(delta)
+	ValleyLife.QE("living_clock._process", _qt)
+
+
+func _process_q81(delta: float) -> void:
 	# P1 perf (round six): the clock is read PUMP_S apart (4 Hz; the Chronicle moves in steps of an hour, 75 s of
 	# play at the default day). Refresh jobs, and the soundscape prewarm while it runs, still take one a frame.
 	_pump_wait -= delta
@@ -139,11 +145,23 @@ func _process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q81()
+	ValleyLife.QE("living_clock._exit_tree", _qt)
+
+
+func _exit_tree_q81() -> void:
 	if _prewarm != null:
 		_prewarm.call(&"finish")
 
 
 func _poll_prewarm() -> void:
+	var _qt := ValleyLife.QB()
+	_poll_prewarm_q81()
+	ValleyLife.QE("living_clock._poll_prewarm", _qt)
+
+
+func _poll_prewarm_q81() -> void:
 	if _prewarm == null:
 		if not soundscape_director_getter.is_valid():
 			return
@@ -159,6 +177,12 @@ func _poll_prewarm() -> void:
 # ------------------------------------------------------------------------------ binding
 
 func bind_session(p_session: ValleySession) -> void:
+	var _qt := ValleyLife.QB()
+	bind_session_q81(p_session)
+	ValleyLife.QE("living_clock.bind_session", _qt)
+
+
+func bind_session_q81(p_session: ValleySession) -> void:
 	session = p_session
 	if session != null:
 		session.before_save = catch_up
@@ -171,6 +195,12 @@ func bind_session(p_session: ValleySession) -> void:
 ## Binds the sky clock. With `sync_hour` the rig's hour is set to the Chronicle's time of day (unless the rig holds
 ## an authored hour), so a loaded journey's sky shows the saved minute and the two clocks share one time.
 func bind_rig(p_rig: AtmosphereRig, sync_hour: bool = true) -> void:
+	var _qt := ValleyLife.QB()
+	bind_rig_q81(p_rig, sync_hour)
+	ValleyLife.QE("living_clock.bind_rig", _qt)
+
+
+func bind_rig_q81(p_rig: AtmosphereRig, sync_hour: bool = true) -> void:
 	rig = p_rig
 	if rig == null:
 		return
@@ -188,6 +218,13 @@ func bind_rig(p_rig: AtmosphereRig, sync_hour: bool = true) -> void:
 ## after `ValleySession.boot()` and before the AtmosphereRig's first snapshot. A loaded save (or any Chronicle
 ## already past minute 0) is left alone. Returns {ok, moved, tick, from_tick, usec}.
 func begin_journey(start_hour: float = DEFAULT_JOURNEY_START_HOUR) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = begin_journey_q81(start_hour)
+	ValleyLife.QE("living_clock.begin_journey", _qt)
+	return _qr
+
+
+func begin_journey_q81(start_hour: float = DEFAULT_JOURNEY_START_HOUR) -> Dictionary:
 	var ch := _chronicle()
 	if ch == null:
 		return {"ok": false, "moved": false, "error": "no chronicle"}
@@ -211,6 +248,13 @@ func begin_journey(start_hour: float = DEFAULT_JOURNEY_START_HOUR) -> Dictionary
 ## The Chronicle is saved on its last whole step; the sky has run on since. Both go into the save (hundredths of a minute),
 ## so that a journey saved at 18:41 comes back at 18:41 (QA AUDIT_PLAYTEST_2). {} while an authored hour holds the sky.
 func minutes_to_save() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = minutes_to_save_q81()
+	ValleyLife.QE("living_clock.minutes_to_save", _qt)
+	return _qr
+
+
+func minutes_to_save_q81() -> Dictionary:
 	if rig == null or not is_instance_valid(rig) or rig.is_clock_held():
 		return {}
 	return {"sky_c": roundi(rig.get_hour() * 6000.0), "ahead_c": roundi((_pending_minutes + maxf(0.0, rig.get_run_minutes() - _last_run_minutes)) * 100.0)}
@@ -218,6 +262,12 @@ func minutes_to_save() -> Dictionary:
 
 ## Puts back what `minutes_to_save` gave, after the Chronicle was loaded. A save without it stands at the Chronicle's minute.
 func restore_minutes(d: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	restore_minutes_q81(d)
+	ValleyLife.QE("living_clock.restore_minutes", _qt)
+
+
+func restore_minutes_q81(d: Dictionary) -> void:
 	if rig == null or not is_instance_valid(rig) or rig.is_clock_held() or not (d.get("sky_c") is float or d.get("sky_c") is int):
 		return
 	_known_tick = _tick()
@@ -233,6 +283,12 @@ func restore_minutes(d: Dictionary) -> void:
 ## Lives the whole hours the sky is ahead by, now. A save holds one hour of the difference at most (`ahead_c`): what was
 ## over it was lost, and the Chronicle stayed hours behind the sky from that load on (GT6, test_health_and_minute HM2).
 func catch_up() -> void:
+	var _qt := ValleyLife.QB()
+	catch_up_q81()
+	ValleyLife.QE("living_clock.catch_up", _qt)
+
+
+func catch_up_q81() -> void:
 	if rig == null or not is_instance_valid(rig) or rig.is_clock_held() or not enabled or passing():
 		return
 	for _i in 48:
@@ -244,6 +300,13 @@ func catch_up() -> void:
 
 ## One frame of the clock: at most ONE of (a queued refresh job, a Chronicle step). Returns what it did.
 func pump() -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = pump_q81()
+	ValleyLife.QE("living_clock.pump", _qt)
+	return _qr
+
+
+func pump_q81() -> StringName:
 	if session == null or _chronicle() == null or passing():
 		return &""
 	var us0 := Time.get_ticks_usec()
@@ -281,6 +344,12 @@ func pump() -> StringName:
 ## The sky was put to a minute `ahead` of the Chronicle's (below 0: behind it, an order ran the Chronicle on). What moved the
 ## Chronicle before this is counted in it.
 func settle(ahead: int) -> void:
+	var _qt := ValleyLife.QB()
+	settle_q81(ahead)
+	ValleyLife.QE("living_clock.settle", _qt)
+
+
+func settle_q81(ahead: int) -> void:
 	_known_tick = _tick()
 	_event_cursor = _event_count()
 	_pending_minutes = float(clampi(ahead, -step_minutes, maxi(step_minutes - 1, 0)))
@@ -288,6 +357,13 @@ func settle(ahead: int) -> void:
 
 ## The sky has run far enough for a Chronicle step (then the clock pumps this frame, not at its next read).
 func _step_due() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _step_due_q81()
+	ValleyLife.QE("living_clock._step_due", _qt)
+	return _qr
+
+
+func _step_due_q81() -> bool:
 	if not enabled or rig == null or not is_instance_valid(rig):
 		return false
 	return _pending_minutes + rig.get_run_minutes() - _last_run_minutes >= float(step_minutes)
@@ -295,6 +371,13 @@ func _step_due() -> bool:
 
 ## Moves the Chronicle `minutes` ticks through this clock (signals, refresh jobs). See the class notes.
 func advance_minutes(minutes: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = advance_minutes_q81(minutes)
+	ValleyLife.QE("living_clock.advance_minutes", _qt)
+	return _qr
+
+
+func advance_minutes_q81(minutes: int) -> Dictionary:
 	if minutes <= 0 or _chronicle() == null:
 		return {"from_tick": _tick(), "to_tick": _tick(), "days_crossed": 0, "usec": 0}
 	finish_passage()
@@ -307,6 +390,13 @@ var _passage := {}
 
 ## Starts moving the Chronicle `minutes` ticks in steps (see step_passage). While it runs the clock does not pump.
 func begin_passage(minutes: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = begin_passage_q81(minutes)
+	ValleyLife.QE("living_clock.begin_passage", _qt)
+	return _qr
+
+
+func begin_passage_q81(minutes: int) -> bool:
 	if minutes <= 0 or _chronicle() == null:
 		return false
 	finish_passage()
@@ -316,6 +406,13 @@ func begin_passage(minutes: int) -> bool:
 
 
 func passing() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = passing_q81()
+	ValleyLife.QE("living_clock.passing", _qt)
+	return _qr
+
+
+func passing_q81() -> bool:
 	return not _passage.is_empty()
 
 
@@ -323,6 +420,13 @@ func passing() -> bool:
 ## the passage is done. The Chronicle gives the same state_hash however the ticks are cut, and the listeners hear one
 ## move from the first tick to the last, so the end is the end of advance_minutes + flush_jobs.
 func step_passage() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = step_passage_q81()
+	ValleyLife.QE("living_clock.step_passage", _qt)
+	return _qr
+
+
+func step_passage_q81() -> bool:
 	if _passage.is_empty():
 		return true
 	if int(_passage["at"]) < int(_passage["target"]):
@@ -347,12 +451,24 @@ func step_passage() -> bool:
 
 ## The rest of a passage now (a save, a test).
 func finish_passage() -> void:
+	var _qt := ValleyLife.QB()
+	finish_passage_q81()
+	ValleyLife.QE("living_clock.finish_passage", _qt)
+
+
+func finish_passage_q81() -> void:
 	while not step_passage():
 		pass
 
 
 ## Lets a passage go where it stands (its journey is being left).
 func cancel_passage() -> void:
+	var _qt := ValleyLife.QB()
+	cancel_passage_q81()
+	ValleyLife.QE("living_clock.cancel_passage", _qt)
+
+
+func cancel_passage_q81() -> void:
 	if not _passage.is_empty():
 		_passage = {}
 		_jobs.clear()
@@ -360,6 +476,13 @@ func cancel_passage() -> void:
 
 ## Runs every queued refresh job now (tests, saves, or a system that needs prices current this frame).
 func flush_jobs() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = flush_jobs_q81()
+	ValleyLife.QE("living_clock.flush_jobs", _qt)
+	return _qr
+
+
+func flush_jobs_q81() -> int:
 	var n := 0
 	while not _jobs.is_empty():
 		_run_job(_jobs.pop_front())
@@ -368,14 +491,35 @@ func flush_jobs() -> int:
 
 
 func pending_jobs() -> Array[StringName]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[StringName] = pending_jobs_q81()
+	ValleyLife.QE("living_clock.pending_jobs", _qt)
+	return _qr
+
+
+func pending_jobs_q81() -> Array[StringName]:
 	return _jobs.duplicate()
 
 
 func pending_minutes() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = pending_minutes_q81()
+	ValleyLife.QE("living_clock.pending_minutes", _qt)
+	return _qr
+
+
+func pending_minutes_q81() -> float:
 	return _pending_minutes
 
 
 func _advance(minutes: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _advance_q81(minutes)
+	ValleyLife.QE("living_clock._advance", _qt)
+	return _qr
+
+
+func _advance_q81(minutes: int) -> Dictionary:
 	var ch := _chronicle()
 	var from_t := _tick()
 	var us0 := Time.get_ticks_usec()
@@ -389,11 +533,24 @@ func _advance(minutes: int) -> Dictionary:
 
 
 static func _days_between(from_t: int, to_t: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _days_between_q81(from_t, to_t)
+	ValleyLife.QE("living_clock._days_between", _qt)
+	return _qr
+
+
+static func _days_between_q81(from_t: int, to_t: int) -> int:
 	return int(floor(float(to_t) / TICKS_PER_DAY)) - int(floor(float(from_t) / TICKS_PER_DAY))
 
 
 ## The same signals, one listener a step, in the order they are called in.
 func _tell_next(from_t: int, to_t: int) -> void:
+	var _qt := ValleyLife.QB()
+	_tell_next_q81(from_t, to_t)
+	ValleyLife.QE("living_clock._tell_next", _qt)
+
+
+func _tell_next_q81(from_t: int, to_t: int) -> void:
 	var days := _days_between(from_t, to_t)
 	var rows: Array = chronicle_advanced.get_connections().map(func(c: Dictionary) -> Array: return [c["callable"], [from_t, to_t, days]])
 	if days > 0:
@@ -411,6 +568,12 @@ func _tell_next(from_t: int, to_t: int) -> void:
 
 ## The move's signals: 1 chronicle_advanced, 2 day_rolled (when a midnight was crossed).
 func _tell(from_t: int, to_t: int, which: int) -> void:
+	var _qt := ValleyLife.QB()
+	_tell_q81(from_t, to_t, which)
+	ValleyLife.QE("living_clock._tell", _qt)
+
+
+func _tell_q81(from_t: int, to_t: int, which: int) -> void:
 	var days := _days_between(from_t, to_t)
 	if which == 1:
 		chronicle_advanced.emit(from_t, to_t, days)
@@ -420,6 +583,12 @@ func _tell(from_t: int, to_t: int, which: int) -> void:
 
 ## The Chronicle has moved from `from_t` to now: the clock's books and the refresh jobs of the move.
 func _moved(from_t: int, minutes: int, usec: int) -> void:
+	var _qt := ValleyLife.QB()
+	_moved_q81(from_t, minutes, usec)
+	ValleyLife.QE("living_clock._moved", _qt)
+
+
+func _moved_q81(from_t: int, minutes: int, usec: int) -> void:
 	var to_t := _tick()
 	_known_tick = to_t
 	var days := _days_between(from_t, to_t)
@@ -448,6 +617,12 @@ func _moved(from_t: int, minutes: int, usec: int) -> void:
 ## Lane M: a refresh job of another system, queued on every day rollover and run in its own frame (see `_day_jobs`).
 ## Keep one call under ~8 ms of main thread; split heavier work into several jobs.
 func add_day_job(job: StringName, fn: Callable) -> void:
+	var _qt := ValleyLife.QB()
+	add_day_job_q81(job, fn)
+	ValleyLife.QE("living_clock.add_day_job", _qt)
+
+
+func add_day_job_q81(job: StringName, fn: Callable) -> void:
 	if job == &"" or not fn.is_valid():
 		return
 	_day_jobs[job] = fn
@@ -456,17 +631,35 @@ func add_day_job(job: StringName, fn: Callable) -> void:
 
 
 func remove_day_job(job: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	remove_day_job_q81(job)
+	ValleyLife.QE("living_clock.remove_day_job", _qt)
+
+
+func remove_day_job_q81(job: StringName) -> void:
 	_day_jobs.erase(job)
 	_day_job_order.erase(job)
 	_jobs.erase(job)
 
 
 func _queue(job: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	_queue_q81(job)
+	ValleyLife.QE("living_clock._queue", _qt)
+
+
+func _queue_q81(job: StringName) -> void:
 	if not (job in _jobs):
 		_jobs.append(job)
 
 
 func _run_job(job: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	_run_job_q81(job)
+	ValleyLife.QE("living_clock._run_job", _qt)
+
+
+func _run_job_q81(job: StringName) -> void:
 	var us0 := Time.get_ticks_usec()
 	match job:
 		&"ingest":
@@ -500,12 +693,24 @@ const QUESTS_FRAME_USEC := 4000
 ## The quests of every place brought up to the present minute, in the day's small shares from the next frame on (a round
 ## already under way begins again).
 func refresh_quests() -> void:
+	var _qt := ValleyLife.QB()
+	refresh_quests_q81()
+	ValleyLife.QE("living_clock.refresh_quests", _qt)
+
+
+func refresh_quests_q81() -> void:
 	_quest_places.clear()
 	_queue(&"quests")
 
 
 ## The day's quests, a few places a frame: the realm's 700 worded at once were a frame of 2 s and more every morning.
 func _sync_quests() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_quests_q81()
+	ValleyLife.QE("living_clock._sync_quests", _qt)
+
+
+func _sync_quests_q81() -> void:
 	var qd := session.quest_director
 	var was := qd.skip_settled_closed
 	qd.skip_settled_closed = true
@@ -537,6 +742,12 @@ func _sync_quests() -> void:
 ## lower `politics.news_floor_realm`; an event without a place (battle, fall in battle, disbanding) is placed at the
 ## binding's `home` (the army's home or the realm's capital). Secret events (a plot formed or joined) never surface.
 func _ingest_events() -> void:
+	var _qt := ValleyLife.QB()
+	_ingest_events_q81()
+	ValleyLife.QE("living_clock._ingest_events", _qt)
+
+
+func _ingest_events_q81() -> void:
 	var ch := _chronicle()
 	var feed := session.notice_feed if session != null else null
 	var total := _event_count()
@@ -637,6 +848,13 @@ func _ingest_events() -> void:
 
 ## Settlement id -> owning realm id, read once per ingest that has news (the Chronicle's get_settlements).
 static func _settlement_owners(ch: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _settlement_owners_q81(ch)
+	ValleyLife.QE("living_clock._settlement_owners", _qt)
+	return _qr
+
+
+static func _settlement_owners_q81(ch: Object) -> Dictionary:
 	var out := {}
 	if ch == null:
 		return out
@@ -648,6 +866,13 @@ static func _settlement_owners(ch: Object) -> Dictionary:
 
 ## The realms an event names (binding `realms`, in actor order), as ints.
 static func _event_realms(ev: Dictionary) -> Array[int]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[int] = _event_realms_q81(ev)
+	ValleyLife.QE("living_clock._event_realms", _qt)
+	return _qr
+
+
+static func _event_realms_q81(ev: Dictionary) -> Array[int]:
 	var out: Array[int] = []
 	var r: Variant = ev.get("realms", [])
 	if r is PackedInt64Array or r is Array:
@@ -658,29 +883,64 @@ static func _event_realms(ev: Dictionary) -> Array[int]:
 
 
 static func is_settlement_id(entity_id: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_settlement_id_q81(entity_id)
+	ValleyLife.QE("living_clock.is_settlement_id", _qt)
+	return _qr
+
+
+static func is_settlement_id_q81(entity_id: int) -> bool:
 	return entity_id != 0 and ((entity_id >> 56) & 0xFF) == T_SETTLEMENT
 
 
 # ------------------------------------------------------------------------------ helpers & telemetry
 
 func _chronicle() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _chronicle_q81()
+	ValleyLife.QE("living_clock._chronicle", _qt)
+	return _qr
+
+
+func _chronicle_q81() -> Object:
 	if session == null or session.chronicle == null:
 		return null
 	return session.chronicle
 
 
 func _tick() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _tick_q81()
+	ValleyLife.QE("living_clock._tick", _qt)
+	return _qr
+
+
+func _tick_q81() -> int:
 	var ch := _chronicle()
 	return int(ch.call(&"get_tick")) if ch != null else 0
 
 
 func _event_count() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _event_count_q81()
+	ValleyLife.QE("living_clock._event_count", _qt)
+	return _qr
+
+
+func _event_count_q81() -> int:
 	var ch := _chronicle()
 	return int(ch.call(&"event_count")) if ch != null else 0
 
 
 ## Main-thread cost of the clock. `max_frame_usec` is the worst single `pump()` (one step OR one job).
 func perf_report() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = perf_report_q81()
+	ValleyLife.QE("living_clock.perf_report", _qt)
+	return _qr
+
+
+func perf_report_q81() -> Dictionary:
 	return {
 		"steps": _steps,
 		"days_crossed": _days,
@@ -708,6 +968,12 @@ func perf_report() -> Dictionary:
 
 
 func reset_perf() -> void:
+	var _qt := ValleyLife.QB()
+	reset_perf_q81()
+	ValleyLife.QE("living_clock.reset_perf", _qt)
+
+
+func reset_perf_q81() -> void:
 	_steps = 0
 	_days = 0
 	_external_jumps = 0

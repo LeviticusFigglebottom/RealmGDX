@@ -23,11 +23,25 @@ var host: Node = null
 
 
 static func data() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = data_q88()
+	ValleyLife.QE("poi_hooks.data", _qt)
+	return _qr
+
+
+static func data_q88() -> Dictionary:
 	return PoiStyle._json(HOOKS_REL)
 
 
 ## The place whose hook is within reach of `pos` (world, metres), or {}.
 static func find(design: Object, pos: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = find_q88(design, pos)
+	ValleyLife.QE("poi_hooks.find", _qt)
+	return _qr
+
+
+static func find_q88(design: Object, pos: Vector3) -> Dictionary:
 	if design == null:
 		return {}
 	var reach := float(data().get("reach_m", 2.6))
@@ -48,6 +62,13 @@ static func find(design: Object, pos: Vector3) -> Dictionary:
 
 
 static func _pick(lines: Array, st: Dictionary, salt: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _pick_q88(lines, st, salt)
+	ValleyLife.QE("poi_hooks._pick", _qt)
+	return _qr
+
+
+static func _pick_q88(lines: Array, st: Dictionary, salt: int) -> String:
 	if lines.is_empty():
 		return ""
 	var h := RealmRng.hash_string("%s|%d" % [String(st["id"]), salt])
@@ -55,6 +76,13 @@ static func _pick(lines: Array, st: Dictionary, salt: int) -> String:
 
 
 static func _fill(t: String, tok: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _fill_q88(t, tok)
+	ValleyLife.QE("poi_hooks._fill", _qt)
+	return _qr
+
+
+static func _fill_q88(t: String, tok: Dictionary) -> String:
 	for k: String in tok:
 		t = t.replace("{" + k + "}", String(tok[k]))
 	return t
@@ -62,6 +90,13 @@ static func _fill(t: String, tok: Dictionary) -> String:
 
 ## The words of a place's lead: where its dungeon lies (compass and paces), what its quest asks, or nothing.
 static func pointer(design: Object, st: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = pointer_q88(design, st)
+	ValleyLife.QE("poi_hooks.pointer", _qt)
+	return _qr
+
+
+static func pointer_q88(design: Object, st: Dictionary) -> String:
 	var tx: Dictionary = data().get("text", {})
 	var poi: Dictionary = st["poi"]
 	var lead := String(poi.get("leads_to", "none"))
@@ -85,6 +120,13 @@ static func pointer(design: Object, st: Dictionary) -> String:
 
 
 static func _tokens(design: Object, st: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _tokens_q88(design, st)
+	ValleyLife.QE("poi_hooks._tokens", _qt)
+	return _qr
+
+
+static func _tokens_q88(design: Object, st: Dictionary) -> Dictionary:
 	var tx: Dictionary = data().get("text", {})
 	var poi: Dictionary = st["poi"]
 	var kind := String(poi["kind"])
@@ -99,6 +141,13 @@ static func _tokens(design: Object, st: Dictionary) -> Dictionary:
 
 ## What a place's hook says: {title, lines: [String]} (loot says what was found when it is used).
 static func text_for(design: Object, st: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = text_for_q88(design, st)
+	ValleyLife.QE("poi_hooks.text_for", _qt)
+	return _qr
+
+
+static func text_for_q88(design: Object, st: Dictionary) -> Dictionary:
 	var tx: Dictionary = data().get("text", {})
 	var poi: Dictionary = st["poi"]
 	var tok := _tokens(design, st)
@@ -118,6 +167,13 @@ static func text_for(design: Object, st: Dictionary) -> Dictionary:
 ## Uses a place's hook for `slot`. Loot: the kind's hoard into `ledger` once per slot ({ok, item_ids, coin_cp, text});
 ## clue and person: their lines, `journal` true the first time for this slot. `tick` is when (kept with the claim).
 func use(design: Object, st: Dictionary, slot: int, ledger: ItemLedger, tick: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = use_q88(design, st, slot, ledger, tick)
+	ValleyLife.QE("poi_hooks.use", _qt)
+	return _qr
+
+
+func use_q88(design: Object, st: Dictionary, slot: int, ledger: ItemLedger, tick: int = 0) -> Dictionary:
 	var poi: Dictionary = st["poi"]
 	var pid := String(st["id"])
 	var sk := str(slot)
@@ -159,16 +215,36 @@ func use(design: Object, st: Dictionary, slot: int, ledger: ItemLedger, tick: in
 
 
 func export_state_dict() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = export_state_dict_q88()
+	ValleyLife.QE("poi_hooks.export_state_dict", _qt)
+	return _qr
+
+
+func export_state_dict_q88() -> Dictionary:
 	return {"format": "realm-poi-hooks/1", "claims": claims.duplicate(true)}
 
 
 func import_state_dict(d: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	import_state_dict_q88(d)
+	ValleyLife.QE("poi_hooks.import_state_dict", _qt)
+
+
+func import_state_dict_q88(d: Dictionary) -> void:
 	claims = (d.get("claims", {}) as Dictionary).duplicate(true)
 
 
 # ------------------------------------------------------------------ the valley's controller
 
 static func design_of(valley: Node) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = design_of_q88(valley)
+	ValleyLife.QE("poi_hooks.design_of", _qt)
+	return _qr
+
+
+static func design_of_q88(valley: Node) -> Object:
 	if valley == null or not is_instance_valid(valley):
 		return null
 	var w: Variant = valley.get(&"world")
@@ -177,6 +253,13 @@ static func design_of(valley: Node) -> Object:
 
 
 static func of(valley: Node) -> PoiHooks:
+	var _qt := ValleyLife.QB()
+	var _qr: PoiHooks = of_q88(valley)
+	ValleyLife.QE("poi_hooks.of", _qt)
+	return _qr
+
+
+static func of_q88(valley: Node) -> PoiHooks:
 	var n := valley.get_node_or_null(NODE_NAME)
 	if n is PoiHooks:
 		return n as PoiHooks
@@ -189,6 +272,13 @@ static func of(valley: Node) -> PoiHooks:
 
 ## The interact key's hook: false at once with the region off or no place's hook in reach.
 static func interact(valley: Node, pos: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = interact_q88(valley, pos)
+	ValleyLife.QE("poi_hooks.interact", _qt)
+	return _qr
+
+
+static func interact_q88(valley: Node, pos: Vector3) -> bool:
 	var design := design_of(valley)
 	if design == null:
 		return false

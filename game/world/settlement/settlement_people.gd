@@ -25,6 +25,13 @@ static var _mutex := Mutex.new()
 
 
 static func _data(rel: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _data_q99(rel)
+	ValleyLife.QE("settlement_people._data", _qt)
+	return _qr
+
+
+static func _data_q99(rel: String) -> Dictionary:
 	_mutex.lock()
 	var key := DataRoot.path(rel)
 	var hit: Variant = _cache.get(key)
@@ -40,16 +47,36 @@ static func _data(rel: String) -> Dictionary:
 
 
 static func clear_cache() -> void:
+	var _qt := ValleyLife.QB()
+	clear_cache_q99()
+	ValleyLife.QE("settlement_people.clear_cache", _qt)
+
+
+static func clear_cache_q99() -> void:
 	_mutex.lock()
 	_cache.clear()
 	_mutex.unlock()
 
 
 static func _ent(rec: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _ent_q99(rec)
+	ValleyLife.QE("settlement_people._ent", _qt)
+	return _qr
+
+
+static func _ent_q99(rec: Dictionary) -> int:
 	return int(_data(PEOPLE_REL).get("entity_base", 4700)) + RealmRng.hash_string(String(rec["id"])) % 100000
 
 
 static func _band(age: int, cfg: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _band_q99(age, cfg)
+	ValleyLife.QE("settlement_people._band", _qt)
+	return _qr
+
+
+static func _band_q99(age: int, cfg: Dictionary) -> String:
 	if age < int(cfg.get("child_below", 14)):
 		return "child"
 	if age < int(cfg.get("youth_below", 24)):
@@ -62,6 +89,13 @@ static func _band(age: int, cfg: Dictionary) -> String:
 # ------------------------------------------------------------------ cast
 
 static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cast_q99(rec, seed, notables)
+	ValleyLife.QE("settlement_people.cast", _qt)
+	return _qr
+
+
+static func cast_q99(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary:
 	var cfg := _data(PEOPLE_REL)
 	var hh_cfg: Dictionary = cfg.get("household", {})
 	var sch: Dictionary = cfg.get("schedule", {})
@@ -346,6 +380,13 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 ## A name from the culture's name rules (HamletPeople.generate). Some cultures write a rule as one plain template
 ## string ("<family_f>") instead of weighted options, which generate cannot read: follow those aliases here.
 static func _name(culture: String, rule: String, seed: int, entity: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _name_q99(culture, rule, seed, entity)
+	ValleyLife.QE("settlement_people._name", _qt)
+	return _qr
+
+
+static func _name_q99(culture: String, rule: String, seed: int, entity: int) -> String:
 	var rules: Dictionary = HamletPeople._rules(culture).get("rules", {})
 	for _i in 4:
 		var r: Variant = rules.get(rule)
@@ -361,6 +402,13 @@ static func _name(culture: String, rule: String, seed: int, entity: int) -> Stri
 
 
 static func hh_of_head_elder(residents: Array, hh: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = hh_of_head_elder_q99(residents, hh)
+	ValleyLife.QE("settlement_people.hh_of_head_elder", _qt)
+	return _qr
+
+
+static func hh_of_head_elder_q99(residents: Array, hh: Dictionary) -> bool:
 	var members: Array = hh["members"]
 	if members.is_empty():
 		return false
@@ -372,6 +420,13 @@ static func hh_of_head_elder(residents: Array, hh: Dictionary) -> bool:
 
 
 static func _age_for(band: String, seed: int, ent: int, key: int, ages: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _age_for_q99(band, seed, ent, key, ages)
+	ValleyLife.QE("settlement_people._age_for", _qt)
+	return _qr
+
+
+static func _age_for_q99(band: String, seed: int, ent: int, key: int, ages: Dictionary) -> int:
 	var cb := int(ages.get("child_below", 14))
 	var yb := int(ages.get("youth_below", 24))
 	var ef := int(ages.get("elder_from", 60))
@@ -383,6 +438,12 @@ static func _age_for(band: String, seed: int, ent: int, key: int, ages: Dictiona
 
 
 static func _evening(plan: Array, r: Dictionary, inn_id: String, pc_pick: String, sch: Dictionary, seed: int, ent: int, rkey: int) -> void:
+	var _qt := ValleyLife.QB()
+	_evening_q99(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
+	ValleyLife.QE("settlement_people._evening", _qt)
+
+
+static func _evening_q99(plan: Array, r: Dictionary, inn_id: String, pc_pick: String, sch: Dictionary, seed: int, ent: int, rkey: int) -> void:
 	var ev := int(sch.get("evening", 18))
 	if inn_id != "" and r["age_band"] != "child" and RealmRng.draw_f01(seed, ent, S_CAST, 13000 + rkey, 0) < float(sch.get("inn_p", 0.4)):
 		plan.append([ev, "inn", inn_id])
@@ -391,6 +452,13 @@ static func _evening(plan: Array, r: Dictionary, inn_id: String, pc_pick: String
 
 
 static func _hash(c: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _hash_q99(c)
+	ValleyLife.QE("settlement_people._hash", _qt)
+	return _qr
+
+
+static func _hash_q99(c: Dictionary) -> int:
 	var h := RealmRng.FNV_OFFSET
 	for r: Dictionary in c["residents"]:
 		h = RealmRng.hash_string("%s|%s|%s|%s|%s|%s|%d|%s" % [r["id"], r["name"], r["role"], r["home"], r["work"], r["age_band"], int(r["person"]), str(r["schedule"])], h)
@@ -408,6 +476,13 @@ static func _hash(c: Dictionary) -> int:
 ## Per-good price multipliers of a settlement: {good id: multiplier}. From the Chronicle when it has prices for the
 ## settlement (goods with core_token, price, base or index_ratio), else from the trade and wealth (rules "prices").
 static func prices_for(rec: Dictionary, chronicle: Object = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = prices_for_q99(rec, chronicle)
+	ValleyLife.QE("settlement_people.prices_for", _qt)
+	return _qr
+
+
+static func prices_for_q99(rec: Dictionary, chronicle: Object = null) -> Dictionary:
 	var pr: Dictionary = SettlementPlanner.rules().get("prices", {})
 	var lo := float(pr.get("min", 0.5))
 	var hi := float(pr.get("max", 2.0))
@@ -446,6 +521,13 @@ static func prices_for(rec: Dictionary, chronicle: Object = null) -> Dictionary:
 # ------------------------------------------------------------------ talk
 
 static func _dir8(d: Vector2) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _dir8_q99(d)
+	ValleyLife.QE("settlement_people._dir8", _qt)
+	return _qr
+
+
+static func _dir8_q99(d: Vector2) -> String:
 	# North is -y (Godot's forward). Octant by ratio, no trig.
 	var ax := absf(d.x)
 	var ay := absf(d.y)
@@ -459,11 +541,25 @@ static func _dir8(d: Vector2) -> String:
 
 
 static func _trade_name(rec: Dictionary, key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _trade_name_q99(rec, key)
+	ValleyLife.QE("settlement_people._trade_name", _qt)
+	return _qr
+
+
+static func _trade_name_q99(rec: Dictionary, key: String) -> String:
 	var names: Dictionary = SettlementPlanner.rules().get("names", {})
 	return String((names.get(key, {}) as Dictionary).get(String(rec.get(key, "")), String(rec.get(key, ""))))
 
 
 static func _goods_name(rec: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _goods_name_q99(rec)
+	ValleyLife.QE("settlement_people._goods_name", _qt)
+	return _qr
+
+
+static func _goods_name_q99(rec: Dictionary) -> String:
 	var g: Array = rec.get("goods", [])
 	if g.is_empty():
 		return _trade_name(rec, "trade")
@@ -473,6 +569,13 @@ static func _goods_name(rec: Dictionary) -> String:
 
 ## How a settlement calls another: by name, or by its people and direction when it has none.
 static func neighbour_label(rec: Dictionary, other: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = neighbour_label_q99(rec, other)
+	ValleyLife.QE("settlement_people.neighbour_label", _qt)
+	return _qr
+
+
+static func neighbour_label_q99(rec: Dictionary, other: Dictionary) -> String:
 	var tk := _data(TALK_REL)
 	var nm := String(other.get("name", ""))
 	if nm != "":
@@ -483,6 +586,13 @@ static func neighbour_label(rec: Dictionary, other: Dictionary) -> String:
 
 
 static func nearest(rec: Dictionary, all_recs: Array, count := 2) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = nearest_q99(rec, all_recs, count)
+	ValleyLife.QE("settlement_people.nearest", _qt)
+	return _qr
+
+
+static func nearest_q99(rec: Dictionary, all_recs: Array, count := 2) -> Array:
 	var cand: Array = []
 	for o: Dictionary in all_recs:
 		if String(o["id"]) != String(rec["id"]):
@@ -495,12 +605,26 @@ static func nearest(rec: Dictionary, all_recs: Array, count := 2) -> Array:
 
 
 static func _fill(t: String, tok: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _fill_q99(t, tok)
+	ValleyLife.QE("settlement_people._fill", _qt)
+	return _qr
+
+
+static func _fill_q99(t: String, tok: Dictionary) -> String:
 	for k: String in tok:
 		t = t.replace("#%s#" % k, String(tok[k]))
 	return t
 
 
 static func talk(rec: Dictionary, all_recs: Array, seed: int) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = talk_q99(rec, all_recs, seed)
+	ValleyLife.QE("settlement_people.talk", _qt)
+	return _qr
+
+
+static func talk_q99(rec: Dictionary, all_recs: Array, seed: int) -> Array[String]:
 	var tk := _data(TALK_REL)
 	var ent := _ent(rec)
 	var cr: Array = tk.get("count", [4, 8])
@@ -562,6 +686,13 @@ static func talk(rec: Dictionary, all_recs: Array, seed: int) -> Array[String]:
 
 ## "live" when any viewer position (Vector2 or Vector3, world metres, x/z plane) is within near_m of the settlement.
 static func lod(rec: Dictionary, viewer_positions: Array, near_m := 300.0) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = lod_q99(rec, viewer_positions, near_m)
+	ValleyLife.QE("settlement_people.lod", _qt)
+	return _qr
+
+
+static func lod_q99(rec: Dictionary, viewer_positions: Array, near_m := 300.0) -> String:
 	var c: Vector2 = rec["pos"]
 	for v: Variant in viewer_positions:
 		var p := Vector2.ZERO

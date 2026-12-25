@@ -32,36 +32,92 @@ var _beacon: Node3D = null          # the light at the place a thread leads to (
 # ------------------------------------------------------------------ readers
 
 static func _session(lv: Node) -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q87(lv)
+	ValleyLife.QE("valley_onward._session", _qt)
+	return _qr
+
+
+static func _session_q87(lv: Node) -> ValleySession:
 	return lv.get(&"session") as ValleySession if lv != null else null
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q87(lv)
+	ValleyLife.QE("valley_onward._slot", _qt)
+	return _qr
+
+
+static func _slot_q87(lv: Node) -> int:
 	return int(lv.get(&"local_slot"))
 
 
 static func _seed(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _seed_q87(lv)
+	ValleyLife.QE("valley_onward._seed", _qt)
+	return _qr
+
+
+static func _seed_q87(lv: Node) -> int:
 	return int(_session(lv).world_seed)
 
 
 static func _places(lv: Node) -> ValleyPlaces:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyPlaces = _places_q87(lv)
+	ValleyLife.QE("valley_onward._places", _qt)
+	return _qr
+
+
+static func _places_q87(lv: Node) -> ValleyPlaces:
 	return ValleyLife.of(lv).provider("places") as ValleyPlaces
 
 
 static func _wild(lv: Node) -> WildEncounters:
+	var _qt := ValleyLife.QB()
+	var _qr: WildEncounters = _wild_q87(lv)
+	ValleyLife.QE("valley_onward._wild", _qt)
+	return _qr
+
+
+static func _wild_q87(lv: Node) -> WildEncounters:
 	return ValleyLife.of(lv).provider("wild") as WildEncounters
 
 
 static func _pos(lv: Node) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _pos_q87(lv)
+	ValleyLife.QE("valley_onward._pos", _qt)
+	return _qr
+
+
+static func _pos_q87(lv: Node) -> Vector3:
 	var a := lv.get(&"player_actor") as Node3D
 	return a.global_position if a != null and is_instance_valid(a) else Vector3.INF
 
 
 static func night(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = night_q87(lv)
+	ValleyLife.QE("valley_onward.night", _qt)
+	return _qr
+
+
+static func night_q87(lv: Node) -> bool:
 	var h := WildEncounters.hour_of(lv)
 	return h < 5.0 or h >= 20.0
 
 
 static func _v3(lv: Node, cm: Variant) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _v3_q87(lv, cm)
+	ValleyLife.QE("valley_onward._v3", _qt)
+	return _qr
+
+
+static func _v3_q87(lv: Node, cm: Variant) -> Vector3:
 	if not (cm is Array) or (cm as Array).size() != 2:
 		return Vector3.INF
 	var x := float(cm[0]) / 100.0
@@ -70,15 +126,36 @@ static func _v3(lv: Node, cm: Variant) -> Vector3:
 
 
 static func _cm(p: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _cm_q87(p)
+	ValleyLife.QE("valley_onward._cm", _qt)
+	return _qr
+
+
+static func _cm_q87(p: Vector3) -> Array:
 	return [roundi(p.x * 100.0), roundi(p.z * 100.0)]
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _flat_q87(a, b)
+	ValleyLife.QE("valley_onward._flat", _qt)
+	return _qr
+
+
+static func _flat_q87(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 ## The slot's state, begun on its first sight of the valley. {} while there is nothing to keep it in.
 func state(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = state_q87(lv)
+	ValleyLife.QE("valley_onward.state", _qt)
+	return _qr
+
+
+func state_q87(lv: Node) -> Dictionary:
 	var s := _session(lv)
 	if s == null or s.chronicle == null:
 		return {}
@@ -93,10 +170,24 @@ func state(lv: Node) -> Dictionary:
 
 
 func at_home(lv: Node, st: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = at_home_q87(lv, st)
+	ValleyLife.QE("valley_onward.at_home", _qt)
+	return _qr
+
+
+func at_home_q87(lv: Node, st: Dictionary) -> bool:
 	return not st.is_empty() and str(int(_session(lv).active_settlement_id)) == String(st["home"])
 
 
 func live(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = live_q87(lv)
+	ValleyLife.QE("valley_onward.live", _qt)
+	return _qr
+
+
+func live_q87(lv: Node) -> Dictionary:
 	var st := state(lv)
 	var id := OnwardThreads.live_id(st.get("runs", {}))
 	return {"id": id, "run": st["runs"][id]} if id != "" else {}
@@ -104,6 +195,13 @@ func live(lv: Node) -> Dictionary:
 
 ## Where the live thread's next meeting stands (Vector3.INF for none): tests and the QA driver walk there.
 func spot_now(lv: Node) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = spot_now_q87(lv)
+	ValleyLife.QE("valley_onward.spot_now", _qt)
+	return _qr
+
+
+func spot_now_q87(lv: Node) -> Vector3:
 	var l := live(lv)
 	if l.is_empty():
 		return Vector3.INF
@@ -112,6 +210,13 @@ func spot_now(lv: Node) -> Vector3:
 
 ## The run whose teller stands in town now: {id, run, pos} or {}.
 func teller(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = teller_q87(lv)
+	ValleyLife.QE("valley_onward.teller", _qt)
+	return _qr
+
+
+func teller_q87(lv: Node) -> Dictionary:
 	var st := state(lv)
 	for id: Variant in (st.get("runs", {}) as Dictionary).keys():
 		var run: Dictionary = st["runs"][id]
@@ -122,11 +227,25 @@ func teller(lv: Node) -> Dictionary:
 
 
 static func _town_spot(lv: Node, at: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _town_spot_q87(lv, at)
+	ValleyLife.QE("valley_onward._town_spot", _qt)
+	return _qr
+
+
+static func _town_spot_q87(lv: Node, at: String) -> Vector3:
 	var p := ValleyStories.anchor_pos(at)
 	return Vector3(p.x, float((lv.get(&"world") as Object).call(&"ground_y_at", p.x, p.z)), p.z)
 
 
 func vars_of(lv: Node, id: String, run: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = vars_of_q87(lv, id, run)
+	ValleyLife.QE("valley_onward.vars_of", _qt)
+	return _qr
+
+
+func vars_of_q87(lv: Node, id: String, run: Dictionary) -> Dictionary:
 	var v := OnwardThreads.names_of(id, _seed(lv))
 	var s := _session(lv)
 	var pl: Dictionary = run.get("place", {})
@@ -138,12 +257,26 @@ func vars_of(lv: Node, id: String, run: Dictionary) -> Dictionary:
 
 
 static func _road_name(id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _road_name_q87(id)
+	ValleyLife.QE("valley_onward._road_name", _qt)
+	return _qr
+
+
+static func _road_name_q87(id: String) -> String:
 	var rn: Dictionary = WildEncounterDirector.doc().get("road_names", {})
 	return String(rn.get(id, rn.get("", ""))) if id != "" else OnwardThreads.word("road")
 
 
 ## What points on from here: the thread that waits, or the one that would come next.
 func tease(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = tease_q87(lv)
+	ValleyLife.QE("valley_onward.tease", _qt)
+	return _qr
+
+
+func tease_q87(lv: Node) -> String:
 	var st := state(lv)
 	var id := OnwardThreads.live_id(st["runs"])
 	if id != "" and String((st["runs"][id] as Dictionary)["state"]) != "offer":
@@ -158,6 +291,12 @@ func tease(lv: Node) -> String:
 # ------------------------------------------------------------------ the days
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q87(lv, dt)
+	ValleyLife.QE("valley_onward.on_valley_tick", _qt)
+
+
+func on_valley_tick_q87(lv: Node, dt: float) -> void:
 	_lv = lv
 	_acc += dt
 	if _acc < TICK_S:
@@ -178,6 +317,13 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 ## Nothing new while something else has him: an encounter on the road, an open card, a great story taken up today.
 func _quiet_now(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _quiet_now_q87(lv)
+	ValleyLife.QE("valley_onward._quiet_now", _qt)
+	return _qr
+
+
+func _quiet_now_q87(lv: Node) -> bool:
 	if bool(lv.call(&"_is_any_modal_open")):
 		return false
 	var w := _wild(lv)
@@ -192,6 +338,12 @@ func _quiet_now(lv: Node) -> bool:
 
 
 func _begin(lv: Node, st: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_begin_q87(lv, st)
+	ValleyLife.QE("valley_onward._begin", _qt)
+
+
+func _begin_q87(lv: Node, st: Dictionary) -> void:
 	var id := OnwardThreads.next_id(st["runs"], _seed(lv))
 	var run := {"state": "offer", "day": ValleyPlaces.today(lv), "vars": {}, "seen": 0, "arrived": 0, "end": "", "end_day": -1}
 	if not _set_down(lv, id, run):
@@ -202,6 +354,13 @@ func _begin(lv: Node, st: Dictionary) -> void:
 
 ## Puts a thread's start by a road near the player and picks the place it leads to. False when the ground has no room.
 func _set_down(lv: Node, id: String, run: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _set_down_q87(lv, id, run)
+	ValleyLife.QE("valley_onward._set_down", _qt)
+	return _qr
+
+
+func _set_down_q87(lv: Node, id: String, run: Dictionary) -> bool:
 	var pos := _pos(lv)
 	var near := OnwardThreads.span("near_m", Vector2(22, 75))
 	var best := {}
@@ -231,6 +390,13 @@ func _set_down(lv: Node, id: String, run: Dictionary) -> bool:
 
 ## Points beside the valley's roads, outside the town: [{pos, road}].
 func _road_spots(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _road_spots_q87(lv)
+	ValleyLife.QE("valley_onward._road_spots", _qt)
+	return _qr
+
+
+func _road_spots_q87(lv: Node) -> Array:
 	var out: Array = []
 	var town := OnwardThreads.span("town_m", Vector2(46, 205))
 	var side := OnwardThreads.pacing("roadside_m", 2.4)
@@ -257,6 +423,13 @@ func _road_spots(lv: Node) -> Array:
 
 ## Dry, level, open ground with nothing else to press near it.
 func _clear(lv: Node, at: Vector3, near_place := "") -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _clear_q87(lv, at, near_place)
+	ValleyLife.QE("valley_onward._clear", _qt)
+	return _qr
+
+
+func _clear_q87(lv: Node, at: Vector3, near_place := "") -> bool:
 	var w: Object = lv.get(&"world")
 	var ls: Object = w.get(&"landscape")
 	if (ls.call(&"_query_river_info", at.x, at.z) as Vector2).x < 2.5 or not bool(ls.call(&"_is_building_clear", at.x, at.z)):
@@ -300,6 +473,13 @@ func _clear(lv: Node, at: Vector3, near_place := "") -> bool:
 ## The place a thread leads to: one he has not found, of the kinds the thread fits (the first that fits best), and a clear
 ## spot beside its own point. {} when there is none.
 func _pick_place(lv: Node, id: String, from: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _pick_place_q87(lv, id, from)
+	ValleyLife.QE("valley_onward._pick_place", _qt)
+	return _qr
+
+
+func _pick_place_q87(lv: Node, id: String, from: Vector3) -> Dictionary:
 	var pl := _places(lv)
 	pl.ensure_plan(lv)
 	var kinds: Array = OnwardThreads.thread(id).get("place", [])
@@ -328,6 +508,13 @@ func _pick_place(lv: Node, id: String, from: Vector3) -> Dictionary:
 
 
 func _beside(lv: Node, at: Vector3, pid: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _beside_q87(lv, at, pid)
+	ValleyLife.QE("valley_onward._beside", _qt)
+	return _qr
+
+
+func _beside_q87(lv: Node, at: Vector3, pid: String) -> Vector3:
 	var ring := OnwardThreads.span("place_ring_m", Vector2(4, 9))
 	var home := atan2(-at.x, -at.z)                       # the town's side first: he comes from there
 	for r: float in [ring.x, (ring.x + ring.y) * 0.5, ring.y]:
@@ -340,6 +527,13 @@ func _beside(lv: Node, at: Vector3, pid: String) -> Vector3:
 
 
 static func _dir(from: Vector3, to: Vector3) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _dir_q87(from, to)
+	ValleyLife.QE("valley_onward._dir", _qt)
+	return _qr
+
+
+static func _dir_q87(from: Vector3, to: Vector3) -> String:
 	var dirs: Array = (OnwardThreads.doc().get("words", {}) as Dictionary).get("dirs", [])
 	return String(dirs[posmod(roundi(atan2(to.x - from.x, -(to.z - from.z)) / (TAU / 8.0)), 8)]) if dirs.size() == 8 else ""
 
@@ -347,6 +541,12 @@ static func _dir(from: Vector3, to: Vector3) -> String:
 ## What the live thread does as he walks: a start nobody has seen comes along to where he is; one in sight is told in a
 ## line, once; so is the arrival at the place.
 func _watch(lv: Node, st: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_watch_q87(lv, st)
+	ValleyLife.QE("valley_onward._watch", _qt)
+
+
+func _watch_q87(lv: Node, st: Dictionary) -> void:
 	var id := OnwardThreads.live_id(st["runs"])
 	if id == "":
 		return
@@ -372,6 +572,12 @@ func _watch(lv: Node, st: Dictionary) -> void:
 
 
 func _lapse(lv: Node, st: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_lapse_q87(lv, st)
+	ValleyLife.QE("valley_onward._lapse", _qt)
+
+
+func _lapse_q87(lv: Node, st: Dictionary) -> void:
 	var id := OnwardThreads.live_id(st["runs"])
 	if id == "" or String(_open.get("id", "")) == id:       # not under his hand
 		return
@@ -385,6 +591,12 @@ func _lapse(lv: Node, st: Dictionary) -> void:
 
 ## The day after an end somebody of it stands in town, for some days or until they are heard.
 func _tellers(lv: Node, st: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_tellers_q87(lv, st)
+	ValleyLife.QE("valley_onward._tellers", _qt)
+
+
+func _tellers_q87(lv: Node, st: Dictionary) -> void:
 	var day := ValleyPlaces.today(lv)
 	var standing := not teller(lv).is_empty()
 	for id: Variant in (st["runs"] as Dictionary).keys():
@@ -406,6 +618,13 @@ func _tellers(lv: Node, st: Dictionary) -> void:
 
 ## A spot in town none of the great stories' people has today (the anchors are the stories').
 func _free_town_spot(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _free_town_spot_q87(lv)
+	ValleyLife.QE("valley_onward._free_town_spot", _qt)
+	return _qr
+
+
+func _free_town_spot_q87(lv: Node) -> String:
 	var taken := {}
 	var vs := ValleyLife.of(lv).provider("stories") as ValleyStories
 	if vs != null:
@@ -420,6 +639,13 @@ func _free_town_spot(lv: Node) -> String:
 ## ValleyTalk._decorate hook: when a talk opens, the townsman may speak of a thread's end (one line a day), or of the thing
 ## that waits by the road.
 static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_decorate_q87(talk, out, npc, opening)
+	ValleyLife.QE("valley_onward.talk_decorate", _qt)
+	return _qr
+
+
+static func talk_decorate_q87(talk: Object, out: Dictionary, npc: int, opening: bool) -> Dictionary:
 	var lv: Node = talk.get(&"host") as Node
 	var self_o := ValleyLife.of(lv).provider(PROVIDER) as ValleyOnward if lv != null and opening else null
 	if self_o == null or bool(out.get("closed", false)):
@@ -433,6 +659,13 @@ static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool
 
 
 func town_line(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = town_line_q87(lv)
+	ValleyLife.QE("valley_onward.town_line", _qt)
+	return _qr
+
+
+func town_line_q87(lv: Node) -> String:
 	var st := state(lv)
 	var day := ValleyPlaces.today(lv)
 	if st.is_empty() or not at_home(lv, st) or int(st["told_day"]) == day:
@@ -460,6 +693,13 @@ func town_line(lv: Node) -> String:
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q87(lv, pos, _fwd)
+	ValleyLife.QE("valley_onward.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q87(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var st := state(lv)
 	if st.is_empty() or not at_home(lv, st):
 		return []
@@ -479,6 +719,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q87(lv, t)
+	ValleyLife.QE("valley_onward.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q87(lv: Node, t: Dictionary) -> String:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	var later := id.begins_with("later:")
 	id = id.trim_prefix("later:")
@@ -494,6 +741,13 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q87(lv, t)
+	ValleyLife.QE("valley_onward.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q87(lv: Node, t: Dictionary) -> bool:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	var later := id.begins_with("later:")
 	id = id.trim_prefix("later:")
@@ -508,6 +762,12 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 # ------------------------------------------------------------------ the card
 
 func _open_card(lv: Node, id: String, later: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_open_card_q87(lv, id, later)
+	ValleyLife.QE("valley_onward._open_card", _qt)
+
+
+func _open_card_q87(lv: Node, id: String, later: bool) -> void:
 	_lv = lv
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -538,6 +798,12 @@ func _open_card(lv: Node, id: String, later: bool) -> void:
 
 
 func _present(lv: Node, spec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q87(lv, spec)
+	ValleyLife.QE("valley_onward._present", _qt)
+
+
+func _present_q87(lv: Node, spec: Dictionary) -> void:
 	_card.present(spec)
 	if lv.has_method(&"sync_modal_input_state"):
 		lv.call(&"sync_modal_input_state", true)
@@ -545,6 +811,13 @@ func _present(lv: Node, spec: Dictionary) -> void:
 
 ## The open card's answer (its button does this). Returns {ok, id, choice, end, text}.
 func choose(lv: Node, choice_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q87(lv, choice_id)
+	ValleyLife.QE("valley_onward.choose", _qt)
+	return _qr
+
+
+func choose_q87(lv: Node, choice_id: String) -> Dictionary:
 	if lv == null or not is_instance_valid(lv) or _open.is_empty():
 		return {"ok": false}
 	var id := String(_open["id"])
@@ -587,6 +860,12 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 
 ## The way to the place: a pin, and the thread in the journal's Active tab.
 func _lead_on(lv: Node, id: String, run: Dictionary, v: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_lead_on_q87(lv, id, run, v)
+	ValleyLife.QE("valley_onward._lead_on", _qt)
+
+
+func _lead_on_q87(lv: Node, id: String, run: Dictionary, v: Dictionary) -> void:
 	var pid := String(run["place"]["id"])
 	var at := _places(lv).pos_of(lv, pid)
 	_pin(lv, at if at.is_finite() else _v3(lv, run["spot"]), WildPlaces.fill(OnwardThreads.word("pin_place"), v))
@@ -603,11 +882,24 @@ func _lead_on(lv: Node, id: String, run: Dictionary, v: Dictionary) -> void:
 
 
 static func _tick(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _tick_q87(lv)
+	ValleyLife.QE("valley_onward._tick", _qt)
+	return _qr
+
+
+static func _tick_q87(lv: Node) -> int:
 	return int(_session(lv).chronicle.call(&"get_tick"))
 
 
 ## A thread ends: what it does to the world, the journal, and who will tell of it.
 func _end(lv: Node, id: String, run: Dictionary, end: String, how: String) -> void:
+	var _qt := ValleyLife.QB()
+	_end_q87(lv, id, run, end, how)
+	ValleyLife.QE("valley_onward._end", _qt)
+
+
+func _end_q87(lv: Node, id: String, run: Dictionary, end: String, how: String) -> void:
 	run["state"] = how
 	run["end"] = end
 	run["end_day"] = ValleyPlaces.today(lv)
@@ -632,6 +924,13 @@ func _end(lv: Node, id: String, run: Dictionary, end: String, how: String) -> vo
 
 ## Carries out a choice's or an end's effects; returns the words they add to the card.
 func _apply(lv: Node, id: String, run: Dictionary, eff: Dictionary, pos: Vector3) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _apply_q87(lv, id, run, eff, pos)
+	ValleyLife.QE("valley_onward._apply", _qt)
+	return _qr
+
+
+func _apply_q87(lv: Node, id: String, run: Dictionary, eff: Dictionary, pos: Vector3) -> String:
 	if eff.is_empty():
 		return ""
 	var said := ""
@@ -661,6 +960,13 @@ func _apply(lv: Node, id: String, run: Dictionary, eff: Dictionary, pos: Vector3
 
 ## The danger an end left on the roads (the riders by the lamp, the dog in the hills): a hook for the director.
 func encounter_hooks(lv: Node, _at: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = encounter_hooks_q87(lv, _at)
+	ValleyLife.QE("valley_onward.encounter_hooks", _qt)
+	return _qr
+
+
+func encounter_hooks_q87(lv: Node, _at: Vector3) -> Array:
 	var out: Array = []
 	var st := state(lv)
 	if st.is_empty() or not at_home(lv, st):
@@ -674,6 +980,12 @@ func encounter_hooks(lv: Node, _at: Vector3) -> Array:
 
 
 func on_encounter_outcome(lv: Node, hook: Dictionary, choice_id: String, outcome: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	on_encounter_outcome_q87(lv, hook, choice_id, outcome)
+	ValleyLife.QE("valley_onward.on_encounter_outcome", _qt)
+
+
+func on_encounter_outcome_q87(lv: Node, hook: Dictionary, choice_id: String, outcome: Dictionary) -> void:
 	var run: Dictionary = state(lv)["runs"].get(String(hook.get("ref", "")), {})
 	if not run.is_empty() and choice_id == "fight" and bool(outcome.get("won", true)):
 		run["foe_until"] = -1
@@ -682,6 +994,12 @@ func on_encounter_outcome(lv: Node, hook: Dictionary, choice_id: String, outcome
 # ------------------------------------------------------------------ surfaces
 
 func _pin(lv: Node, at: Vector3, label: String) -> void:
+	var _qt := ValleyLife.QB()
+	_pin_q87(lv, at, label)
+	ValleyLife.QE("valley_onward._pin", _qt)
+
+
+func _pin_q87(lv: Node, at: Vector3, label: String) -> void:
 	var sf: Object = _session(lv).surfaces
 	if sf != null:
 		sf.call(&"submit", _slot(lv), &"add_map_pin", {"pos": Vector2i(roundi(at.x), roundi(at.z)), "label": label})
@@ -689,6 +1007,12 @@ func _pin(lv: Node, at: Vector3, label: String) -> void:
 
 
 func _journal(lv: Node, title: String, body: String) -> void:
+	var _qt := ValleyLife.QB()
+	_journal_q87(lv, title, body)
+	ValleyLife.QE("valley_onward._journal", _qt)
+
+
+func _journal_q87(lv: Node, title: String, body: String) -> void:
 	var sf: Object = _session(lv).surfaces
 	if sf != null and body != "":
 		sf.call(&"submit", _slot(lv), &"add_journal", {"kind": &"road", "title": title, "body": body})
@@ -696,6 +1020,12 @@ func _journal(lv: Node, title: String, body: String) -> void:
 
 
 func _toast(lv: Node, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q87(lv, text)
+	ValleyLife.QE("valley_onward._toast", _qt)
+
+
+func _toast_q87(lv: Node, text: String) -> void:
 	toast_log.append(text)
 	if toast_log.size() > 24:
 		toast_log.remove_at(0)
@@ -707,6 +1037,12 @@ func _toast(lv: Node, text: String) -> void:
 # ------------------------------------------------------------------ who and what stands there (only with a display)
 
 func _sync_bodies(lv: Node, st: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_bodies_q87(lv, st)
+	ValleyLife.QE("valley_onward._sync_bodies", _qt)
+
+
+func _sync_bodies_q87(lv: Node, st: Dictionary) -> void:
 	if not StandIns.shown():
 		return
 	var rows: Array = []
@@ -746,6 +1082,12 @@ func _sync_bodies(lv: Node, st: Dictionary) -> void:
 ## its small pool of light, and a spark of one size on the screen, so that it is seen from the road. It burns, and goes dark
 ## while one counts to ten. The nodes are made without a display too (the test asks for them); nothing else reads them.
 func _sync_beacon(lv: Node, st: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_beacon_q87(lv, st)
+	ValleyLife.QE("valley_onward._sync_beacon", _qt)
+
+
+func _sync_beacon_q87(lv: Node, st: Dictionary) -> void:
 	var l := live(lv) if at_home(lv, st) else {}
 	var b: Dictionary = OnwardThreads.thread(String(l["id"])).get("beacon", {}) if not l.is_empty() else {}
 	if b.is_empty() or not night(lv):
@@ -763,6 +1105,13 @@ func _sync_beacon(lv: Node, st: Dictionary) -> void:
 
 
 static func _make_beacon(b: Dictionary) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _make_beacon_q87(b)
+	ValleyLife.QE("valley_onward._make_beacon", _qt)
+	return _qr
+
+
+static func _make_beacon_q87(b: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	root.name = "OnwardBeacon"
 	var hue := Color(String(b["color"]))                    # the data says it: onward.json beacon

@@ -32,6 +32,13 @@ var _held_activity := ""
 
 
 static func of(valley: Node) -> ValleyTalk:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyTalk = of_q75(valley)
+	ValleyLife.QE("valley_talk.of", _qt)
+	return _qr
+
+
+static func of_q75(valley: Node) -> ValleyTalk:
 	var n := valley.get_node_or_null(NODE_NAME)
 	if n is ValleyTalk:
 		return n as ValleyTalk
@@ -44,20 +51,48 @@ static func of(valley: Node) -> ValleyTalk:
 
 
 func _session() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q75()
+	ValleyLife.QE("valley_talk._session", _qt)
+	return _qr
+
+
+func _session_q75() -> Object:
 	return host.get(&"session") as Object if host != null else null
 
 
 func _deeds() -> ValleyDeeds:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyDeeds = _deeds_q75()
+	ValleyLife.QE("valley_talk._deeds", _qt)
+	return _qr
+
+
+func _deeds_q75() -> ValleyDeeds:
 	var s := _session()
 	return s.get(&"deeds") as ValleyDeeds if s != null else null
 
 
 func _store() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _store_q75()
+	ValleyLife.QE("valley_talk._store", _qt)
+	return _qr
+
+
+func _store_q75() -> Object:
 	var d := _deeds()
 	return d.ensure() if d != null else null
 
 
 func _service() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _service_q75()
+	ValleyLife.QE("valley_talk._service", _qt)
+	return _qr
+
+
+func _service_q75() -> Object:
 	var d := _deeds()
 	if d == null:
 		return null
@@ -71,6 +106,13 @@ func _service() -> Object:
 ## The player's Person in Belorgard's people: the one WS2's OPENING tied to the town (joined with the background's
 ## character name), so the tie and the deeds are about the same person.
 func _player_person() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _player_person_q75()
+	ValleyLife.QE("valley_talk._player_person", _qt)
+	return _qr
+
+
+func _player_person_q75() -> int:
 	var d := _deeds()
 	if d == null:
 		return 0
@@ -82,6 +124,13 @@ func _player_person() -> int:
 
 
 func _residents() -> ValleyResidents:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyResidents = _residents_q75()
+	ValleyLife.QE("valley_talk._residents", _qt)
+	return _qr
+
+
+func _residents_q75() -> ValleyResidents:
 	var ai: Variant = host.get(&"ai_director") if host != null else null
 	if ai == null or not is_instance_valid(ai):
 		return null
@@ -90,6 +139,13 @@ func _residents() -> ValleyResidents:
 
 ## Residents out and about (indoor and away ones cannot be walked up to).
 func _candidates() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _candidates_q75()
+	ValleyLife.QE("valley_talk._candidates", _qt)
+	return _qr
+
+
+func _candidates_q75() -> Array:
 	var out: Array = []
 	var r := _residents()
 	if r == null:
@@ -108,6 +164,13 @@ func _candidates() -> Array:
 ## Where he is to be spoken to: where his body stands. Ser Aldric in the yard is the encounters' duelist, and a bout moves
 ## him: measured to his post he could not be spoken to from beside him.
 func _stands_at(a: ValleyResidents.Agent) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _stands_at_q75(a)
+	ValleyLife.QE("valley_talk._stands_at", _qt)
+	return _qr
+
+
+func _stands_at_q75(a: ValleyResidents.Agent) -> Vector3:
 	if a.phase == ValleyResidents.PH_AT and bool(a.act.get("duelist", false)):      # (with or without a screen)
 		var ce: Variant = host.get(&"combat_encounters") if host != null else null
 		if ce is ValleyCombatEncounters and is_instance_valid(ce):
@@ -118,6 +181,13 @@ func _stands_at(a: ValleyResidents.Agent) -> Vector3:
 
 
 func _person_for(cand: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _person_for_q75(cand)
+	ValleyLife.QE("valley_talk._person_for", _qt)
+	return _qr
+
+
+func _person_for_q75(cand: Dictionary) -> int:
 	var d := _deeds()
 	if d == null:
 		return 0
@@ -130,6 +200,13 @@ func _person_for(cand: Dictionary) -> int:
 ## A drawn resident with no row in valley_cast.json joins Belorgard's people under the name their bark caption
 ## shows. Deterministic per world seed and resident key (RealmRng), so the same baker has the same quirk every run.
 func _add_generated(cand: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _add_generated_q75(cand)
+	ValleyLife.QE("valley_talk._add_generated", _qt)
+	return _qr
+
+
+func _add_generated_q75(cand: Dictionary) -> int:
 	var st: Object = _store()
 	var key := String(cand.key)
 	var nm := String(cand.get("name", "")).strip_edges()
@@ -156,6 +233,13 @@ func _add_generated(cand: Dictionary) -> int:
 ## mount-b: Maud Harrow of Harrow's Stable (ValleyMounts draws and schedules her) as one of Belorgard's people: she
 ## joins on first talk with her own name, her trade and her whistle. Deterministic traits (RealmRng by her key).
 func maud_person() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = maud_person_q75()
+	ValleyLife.QE("valley_talk.maud_person", _qt)
+	return _qr
+
+
+func maud_person_q75() -> int:
 	var d := _deeds()
 	var st: Object = _store()
 	if d == null or st == null:
@@ -177,16 +261,37 @@ func maud_person() -> int:
 
 
 func _mounts() -> ValleyMounts:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyMounts = _mounts_q75()
+	ValleyLife.QE("valley_talk._mounts", _qt)
+	return _qr
+
+
+func _mounts_q75() -> ValleyMounts:
 	return host.get_node_or_null("ValleyMounts") as ValleyMounts if host != null else null
 
 
 func _is_maud(npc: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_maud_q75(npc)
+	ValleyLife.QE("valley_talk._is_maud", _qt)
+	return _qr
+
+
+func _is_maud_q75(npc: int) -> bool:
 	return npc != 0 and _resident_key(npc) == ValleyMounts.MASTER_KEY
 
 
 ## Maud's menu: her own topics (the horse, the road, her family, how a stranger earns Bramble, what she has heard,
 ## the trade), what folk say of the player, farewell. The town's generic charm / bribe / threaten are not hers.
 func _maud_menu(menu: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _maud_menu_q75(menu)
+	ValleyLife.QE("valley_talk._maud_menu", _qt)
+	return _qr
+
+
+func _maud_menu_q75(menu: Array) -> Array:
 	var m := _mounts()
 	var out: Array = m.master_topics() if m != null else []
 	for row: Dictionary in menu:
@@ -196,6 +301,13 @@ func _maud_menu(menu: Array) -> Array:
 
 
 func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _decorate_q75(resp, opening)
+	ValleyLife.QE("valley_talk._decorate", _qt)
+	return _qr
+
+
+func _decorate_q75(resp: Dictionary, opening: bool) -> Dictionary:
 	var out := ValleyOpening.of(host).enrich(player_slot, resp)
 	var npc := int(out.get("npc", 0))
 	if npc == 0 or bool(out.get("closed", false)):
@@ -262,6 +374,13 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 # ------------------------------------------------------------------ cloud X rank (ValleyRegard, docs/cloud/x/rank.md)
 
 func _kind_of_speaker(npc: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _kind_of_speaker_q75(npc)
+	ValleyLife.QE("valley_talk._kind_of_speaker", _qt)
+	return _qr
+
+
+func _kind_of_speaker_q75(npc: int) -> String:
 	var st := _store()
 	var x: Dictionary = (st.get(&"extra") as Dictionary).get(npc, {})
 	return ValleyRegard.kind_of(String(st.call(&"token", int((st.get(&"persons") as Dictionary)[npc].role))), String(x.get("age_band", "adult")))
@@ -269,12 +388,25 @@ func _kind_of_speaker(npc: int) -> String:
 
 ## What `npc` thinks of this slot's player, -100 to 100.
 func _opinion_of(npc: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _opinion_of_q75(npc)
+	ValleyLife.QE("valley_talk._opinion_of", _qt)
+	return _qr
+
+
+func _opinion_of_q75(npc: int) -> int:
 	return int(_store().call(&"opinion", npc, _player_person())) / 10
 
 
 ## The greeting said to who the player is, in place of the grammar's: by his regard, the speaker and what they think of
 ## him. A stranger, somebody's own family, an open enemy and a guard who has come to take him are greeted as before.
 func _regard_opening(resp: Dictionary, npc: int) -> void:
+	var _qt := ValleyLife.QB()
+	_regard_opening_q75(resp, npc)
+	ValleyLife.QE("valley_talk._regard_opening", _qt)
+
+
+func _regard_opening_q75(resp: Dictionary, npc: int) -> void:
 	var lines: Array = resp.get("lines", [])
 	var at := -1
 	for i in lines.size():
@@ -297,6 +429,13 @@ func _regard_opening(resp: Dictionary, npc: int) -> void:
 
 
 func _is_family(npc: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_family_q75(npc)
+	ValleyLife.QE("valley_talk._is_family", _qt)
+	return _qr
+
+
+func _is_family_q75(npc: int) -> bool:
 	return (int(_store().call(&"bonds", npc, _player_person())) & (E.B_SPOUSE | E.B_KIN | E.B_LOVER)) != 0
 
 
@@ -304,6 +443,12 @@ func _is_family(npc: int) -> bool:
 ## a word for one that lies there, a shift for the watch. Nothing in the journey's first hour, and nothing beside a hook
 ## the speaker already has.
 func _regard_ask(resp: Dictionary, npc: int) -> void:
+	var _qt := ValleyLife.QB()
+	_regard_ask_q75(resp, npc)
+	ValleyLife.QE("valley_talk._regard_ask", _qt)
+
+
+func _regard_ask_q75(resp: Dictionary, npc: int) -> void:
 	var fh := host.get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour
 	if fh != null and fh.played_min() < int(ValleyFirstHour.rules().get("first_hour_min", 60)):
 		return
@@ -325,6 +470,13 @@ func _regard_ask(resp: Dictionary, npc: int) -> void:
 
 ## The menu with the answers to what they asked, where a giver's "I'll take it on" stands.
 func _ask_rows(menu: Array, npc: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _ask_rows_q75(menu, npc)
+	ValleyLife.QE("valley_talk._ask_rows", _qt)
+	return _qr
+
+
+func _ask_rows_q75(menu: Array, npc: int) -> Array:
 	var cfg := ValleyRegard.ask_cfg(String((_ask[npc] as Dictionary)["kind"]))
 	var out: Array = menu.duplicate()
 	var at := out.size()
@@ -343,6 +495,13 @@ func _ask_rows(menu: Array, npc: int) -> Array:
 ## His answer. Yes does what the hall's card or the journal would (a motion put, a councillor spoken to, a shift
 ## promised); no costs some of the asker's good opinion, which greets him next time (sour).
 func _regard_choice(choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _regard_choice_q75(choice)
+	ValleyLife.QE("valley_talk._regard_choice", _qt)
+	return _qr
+
+
+func _regard_choice_q75(choice: String) -> Dictionary:
 	var npc := talking
 	var a: Dictionary = _ask.get(npc, {})
 	if a.is_empty():
@@ -388,6 +547,12 @@ func _regard_choice(choice: String) -> Dictionary:
 ## today's Chronicle numbers (the price of grain, days of bread, who has heard). "You" when the speaker holds a
 ## memory of the deed, else the town's talk. One line per conversation, on opening.
 func _consequence_line(resp: Dictionary, npc: int) -> void:
+	var _qt := ValleyLife.QB()
+	_consequence_line_q75(resp, npc)
+	ValleyLife.QE("valley_talk._consequence_line", _qt)
+
+
+func _consequence_line_q75(resp: Dictionary, npc: int) -> void:
 	var d := _deeds()
 	if d == null:
 		return
@@ -408,6 +573,12 @@ func _consequence_line(resp: Dictionary, npc: int) -> void:
 ## Work one person gives (giver_work.json): word the player carries to `npc` is told as the talk opens and answered; the
 ## giver of a job in hand asks after it, and takes it when it is done.
 func _giver_rows(resp: Dictionary, npc: int, opening: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_giver_rows_q75(resp, npc, opening)
+	ValleyLife.QE("valley_talk._giver_rows", _qt)
+
+
+func _giver_rows_q75(resp: Dictionary, npc: int, opening: bool) -> void:
 	var book := _book()
 	var key := _resident_key(npc)
 	if book == null or key == "":
@@ -428,6 +599,13 @@ func _giver_rows(resp: Dictionary, npc: int, opening: bool) -> void:
 
 
 func _speaker_rig(npc: int) -> VoxelRig:
+	var _qt := ValleyLife.QB()
+	var _qr: VoxelRig = _speaker_rig_q75(npc)
+	ValleyLife.QE("valley_talk._speaker_rig", _qt)
+	return _qr
+
+
+func _speaker_rig_q75(npc: int) -> VoxelRig:
 	if _is_maud(npc) and _mounts() != null:
 		return _mounts().master_rig as VoxelRig
 	var r := _residents()
@@ -436,6 +614,13 @@ func _speaker_rig(npc: int) -> VoxelRig:
 
 
 func _is_giver(npc: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_giver_q75(npc)
+	ValleyLife.QE("valley_talk._is_giver", _qt)
+	return _qr
+
+
+func _is_giver_q75(npc: int) -> bool:
 	var st := _store()
 	var key := String((st.get(&"extra") as Dictionary).get(npc, {}).get("key", ""))
 	if AwayTown.post_of(key) in GIVER_KEYS or _book() != null and _book().is_giver(key):
@@ -445,16 +630,37 @@ func _is_giver(npc: int) -> bool:
 
 
 func _giver_name(npc: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _giver_name_q75(npc)
+	ValleyLife.QE("valley_talk._giver_name", _qt)
+	return _qr
+
+
+func _giver_name_q75(npc: int) -> String:
 	return String(_store().call(&"display_name", npc))
 
 
 func _book() -> ValleyErrands:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyErrands = _book_q75()
+	ValleyLife.QE("valley_talk._book", _qt)
+	return _qr
+
+
+func _book_q75() -> ValleyErrands:
 	var s := _session()
 	return (s.get(&"quest_board") as ValleyQuestBoard).errand_book() if s != null and s.get(&"quest_board") != null else null
 
 
 ## What they ask for: first the work they alone give; else, unless they give nothing else, the first on the board.
 func _hook_quest(npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _hook_quest_q75(npc)
+	ValleyLife.QE("valley_talk._hook_quest", _qt)
+	return _qr
+
+
+func _hook_quest_q75(npc: int) -> Dictionary:
 	var s := _session()
 	if s == null or s.get(&"quest_board") == null:
 		return {}
@@ -469,6 +675,12 @@ func _hook_quest(npc: int) -> Dictionary:
 ## The giver's request hook (the grammar's `request.hook`, in their voice) and the work itself, by its board title
 ## and clock. One hook line per conversation, as DialogueService allows.
 func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_hook_lines_q75(resp, npc, n)
+	ValleyLife.QE("valley_talk._hook_lines", _qt)
+
+
+func _hook_lines_q75(resp: Dictionary, npc: int, n: Dictionary) -> void:
 	var lines: Array = resp.get("lines", [])
 	var has_hook := false
 	for l: Dictionary in lines:
@@ -497,6 +709,13 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 ## mount-b: one of Maud's topics. "heard" adds what the town is saying (the service's own rumours); "trade" closes
 ## the talk and opens the stable's card at the rail.
 func _maud_choice(choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _maud_choice_q75(choice)
+	ValleyLife.QE("valley_talk._maud_choice", _qt)
+	return _qr
+
+
+func _maud_choice_q75(choice: String) -> Dictionary:
 	var npc := talking
 	var m := _mounts()
 	var svc := _service()
@@ -529,16 +748,36 @@ func _maud_choice(choice: String) -> Dictionary:
 ## Cloud WE: "What will the weather do?" stands beside small talk; whoever is asked says what truly comes, and roughly
 ## when (WeWeatherLife.answer). The old say it with a knee.
 func _weather_row(resp: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _weather_row_q75(resp)
+	ValleyLife.QE("valley_talk._weather_row", _qt)
+	return _qr
+
+
+func _weather_row_q75(resp: Dictionary) -> Dictionary:
 	return WeWeatherLife.talk_row(host, resp)
 
 
 func _weather_choice() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _weather_choice_q75()
+	ValleyLife.QE("valley_talk._weather_choice", _qt)
+	return _qr
+
+
+func _weather_choice_q75() -> Dictionary:
 	var r := _residents()
 	var a := r.agent(_resident_key(talking)) if r != null else null
 	return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
 
 
 func _maud_trade(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_maud_trade_q75(slot)
+	ValleyLife.QE("valley_talk._maud_trade", _qt)
+
+
+func _maud_trade_q75(slot: int) -> void:
 	close()
 	var m := _mounts()
 	if m != null:
@@ -546,12 +785,26 @@ func _maud_trade(slot: int) -> void:
 
 
 func _town_life() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _town_life_q75()
+	ValleyLife.QE("valley_talk._town_life", _qt)
+	return _qr
+
+
+func _town_life_q75() -> Object:
 	var vl := ValleyLife.of(host)
 	return vl.provider("townlife") if vl != null else null
 
 
 ## A row of the day's work (TownDuty): the answer, and the talk stays open.
 func _duty_choice(choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _duty_choice_q75(choice)
+	ValleyLife.QE("valley_talk._duty_choice", _qt)
+	return _qr
+
+
+func _duty_choice_q75(choice: String) -> Dictionary:
 	var npc := talking
 	var tl := _town_life()
 	if tl == null or npc == 0:
@@ -568,6 +821,13 @@ func _duty_choice(choice: String) -> Dictionary:
 
 
 func _scene_choice(choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _scene_choice_q75(choice)
+	ValleyLife.QE("valley_talk._scene_choice", _qt)
+	return _qr
+
+
+func _scene_choice_q75(choice: String) -> Dictionary:
 	if choice.begins_with(TownDuty.PREFIX): return _duty_choice(choice)  # cloud PR: the day's work of one who serves
 	if choice.begins_with(ThemeLife.TALK_PREFIX):       # B5: a question the active theme wrote for this person
 		return {"npc": talking, "player": _player_person(), "speaker": _giver_name(talking), "closed": false, "outcome": "",
@@ -627,6 +887,13 @@ func _scene_choice(choice: String) -> Dictionary:
 
 ## The giver takes the finished work: their words, the pay into the one purse, the journal's entry closed.
 func _turn_in(npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _turn_in_q75(npc)
+	ValleyLife.QE("valley_talk._turn_in", _qt)
+	return _qr
+
+
+func _turn_in_q75(npc: int) -> Dictionary:
 	var r := _book().in_hand(player_slot, _resident_key(npc))
 	var res: Dictionary = (_session().get(&"quest_board") as ValleyQuestBoard).turn_in(player_slot, ValleyErrands.quest_id_of(String(r.get("id", "")))) if not r.is_empty() else {}
 	var lines: Array = []
@@ -645,10 +912,24 @@ func _turn_in(npc: int) -> Dictionary:
 
 ## Cloud WE: a horse row (whose horse the player has, or who heard of his own): the answer, and the talk goes on.
 func _horse_choice(choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _horse_choice_q75(choice)
+	ValleyLife.QE("valley_talk._horse_choice", _qt)
+	return _qr
+
+
+func _horse_choice_q75(choice: String) -> Dictionary:
 	return _we_answer(String(ValleyHorseDealings.of(host).talk_answer(host, player_slot, _resident_key(talking), talking, choice).get("line", "")), "horse")
 
 
 func _we_answer(line: String, kind: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _we_answer_q75(line, kind)
+	ValleyLife.QE("valley_talk._we_answer", _qt)
+	return _qr
+
+
+func _we_answer_q75(line: String, kind: String) -> Dictionary:
 	var npc := talking
 	var svc := _service()
 	var pid := _player_person()
@@ -660,6 +941,13 @@ func _we_answer(line: String, kind: String) -> Dictionary:
 
 ## Marta's room, asked for in the village: her price and hour, then the night itself.
 func _room_choice(choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _room_choice_q75(choice)
+	ValleyLife.QE("valley_talk._room_choice", _qt)
+	return _qr
+
+
+func _room_choice_q75(choice: String) -> Dictionary:
 	var s := _session()
 	var pid := _player_person()
 	var svc := _service()
@@ -680,12 +968,25 @@ func _room_choice(choice: String) -> Dictionary:
 
 
 func _modal_changed(_open: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_modal_changed_q75(_open)
+	ValleyLife.QE("valley_talk._modal_changed", _qt)
+
+
+func _modal_changed_q75(_open: bool) -> void:
 	if host != null and is_instance_valid(host) and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
 
 ## The interact key's hook in LivingValley.action_context_interact: the player's position and facing.
 func interact_from_player() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = interact_from_player_q75()
+	ValleyLife.QE("valley_talk.interact_from_player", _qt)
+	return _qr
+
+
+func interact_from_player_q75() -> bool:
 	var pa: Variant = host.get(&"player_actor")
 	if pa == null or not is_instance_valid(pa):
 		return false
@@ -697,11 +998,25 @@ func interact_from_player() -> bool:
 # ------------------------------------------------------------------ the portrait (TalkLens)
 
 func _sun() -> DirectionalLight3D:
+	var _qt := ValleyLife.QB()
+	var _qr: DirectionalLight3D = _sun_q75()
+	ValleyLife.QE("valley_talk._sun", _qt)
+	return _qr
+
+
+func _sun_q75() -> DirectionalLight3D:
 	var air: Variant = host.get("atmosphere_rig") if host != null else null
 	return air.get("sun_light") as DirectionalLight3D if air is Node else null
 
 
 func _speaker() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _speaker_q75()
+	ValleyLife.QE("valley_talk._speaker", _qt)
+	return _qr
+
+
+func _speaker_q75() -> Dictionary:
 	var r := _residents()
 	var me := _player_body()
 	if me == null:
@@ -733,6 +1048,12 @@ func _speaker() -> Dictionary:
 
 
 func _speaker_looks(yaw: float) -> void:
+	var _qt := ValleyLife.QB()
+	_speaker_looks_q75(yaw)
+	ValleyLife.QE("valley_talk._speaker_looks", _qt)
+
+
+func _speaker_looks_q75(yaw: float) -> void:
 	var r := _residents()
 	if r == null:
 		return
@@ -741,6 +1062,13 @@ func _speaker_looks(yaw: float) -> void:
 
 
 func host_node() -> Node:
+	var _qt := ValleyLife.QB()
+	var _qr: Node = host_node_q75()
+	ValleyLife.QE("valley_talk.host_node", _qt)
+	return _qr
+
+
+func host_node_q75() -> Node:
 	return host
 
 
@@ -748,6 +1076,13 @@ func host_node() -> Node:
 
 ## The resident key of Person `npc` (a conversation opened by id: tests, the frames tool).
 func _resident_key(npc: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _resident_key_q75(npc)
+	ValleyLife.QE("valley_talk._resident_key", _qt)
+	return _qr
+
+
+func _resident_key_q75(npc: int) -> String:
 	var st := _store()
 	if st == null:
 		return ""
@@ -755,6 +1090,13 @@ func _resident_key(npc: int) -> String:
 
 
 func _player_body() -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _player_body_q75()
+	ValleyLife.QE("valley_talk._player_body", _qt)
+	return _qr
+
+
+func _player_body_q75() -> Node3D:
 	if host == null or not is_instance_valid(host):
 		return null
 	var w: Variant = host.get(&"world")
@@ -771,6 +1113,13 @@ func _player_body() -> Node3D:
 ## The talk's share of ValleyResidents.external_hold for `eid`: {"talk": {slot: true}}, so two players talking to the
 ## same resident share one hold. Any other value is another holder's (the bucket crew, the watch's pursuit).
 static func _talk_slots(r: ValleyResidents, eid: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _talk_slots_q75(r, eid)
+	ValleyLife.QE("valley_talk._talk_slots", _qt)
+	return _qr
+
+
+static func _talk_slots_q75(r: ValleyResidents, eid: int) -> Dictionary:
 	var v: Variant = r.external_hold.get(eid, null)
 	if v is Dictionary and (v as Dictionary).get("talk", null) is Dictionary:
 		return (v as Dictionary)["talk"] as Dictionary
@@ -778,6 +1127,13 @@ static func _talk_slots(r: ValleyResidents, eid: int) -> Dictionary:
 
 
 func _hold_begin() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _hold_begin_q75()
+	ValleyLife.QE("valley_talk._hold_begin", _qt)
+	return _qr
+
+
+func _hold_begin_q75() -> bool:
 	var r := _residents()
 	var a := r.agent(held_key) if r != null else null
 	if a == null:
@@ -797,6 +1153,12 @@ func _hold_begin() -> bool:
 
 
 func _hold_tick(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_hold_tick_q75(dt)
+	ValleyLife.QE("valley_talk._hold_tick", _qt)
+
+
+func _hold_tick_q75(dt: float) -> void:
 	var r := _residents()
 	var a := r.agent(held_key) if r != null else null
 	if a == null or not _talk_slots(r, _held_eid).has(player_slot):
@@ -817,6 +1179,12 @@ func _hold_tick(dt: float) -> void:
 
 
 func _hold_end() -> void:
+	var _qt := ValleyLife.QB()
+	_hold_end_q75()
+	ValleyLife.QE("valley_talk._hold_end", _qt)
+
+
+func _hold_end_q75() -> void:
 	var r := _residents()
 	if r == null or not is_instance_valid(r) or _held_eid == 0:
 		_held_eid = 0

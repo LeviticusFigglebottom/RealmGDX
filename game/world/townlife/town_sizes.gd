@@ -20,6 +20,13 @@ static var _families: Dictionary = {}
 
 
 static func doc() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = doc_q110()
+	ValleyLife.QE("town_sizes.doc", _qt)
+	return _qr
+
+
+static func doc_q110() -> Dictionary:
 	if _doc.is_empty():
 		var v: Variant = _ThemeData.load_json(DATA_SUB)
 		_doc = v if v is Dictionary else {}
@@ -28,6 +35,13 @@ static func doc() -> Dictionary:
 
 ## The style family of a culture id (data/cultures/_index.json), "" when unknown.
 static func family_of(cid: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = family_of_q110(cid)
+	ValleyLife.QE("town_sizes.family_of", _qt)
+	return _qr
+
+
+static func family_of_q110(cid: String) -> String:
 	if _families.is_empty():
 		var v: Variant = DataRoot.load_json("cultures/_index.json")
 		if v is Dictionary:
@@ -44,6 +58,13 @@ static func family_of(cid: String) -> String:
 ## is the Chronicle's row ({prosperity, unrest, at_war, founding_reason, plan {kind_id}, facts {..}}; facts given
 ## there win).
 static func facts_of(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = facts_of_q110(rec, chron)
+	ValleyLife.QE("town_sizes.facts_of", _qt)
+	return _qr
+
+
+static func facts_of_q110(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 	var types: Dictionary = {}
 	var dists: Dictionary = {}
 	for b_v: Variant in (rec.get("buildings", []) as Array):
@@ -108,6 +129,13 @@ static func facts_of(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 
 ## The 0..3 wealth of a settlement: its record's (an int or a wealth name), else from the Chronicle's prosperity.
 static func wealth_of(rec: Dictionary, chron: Dictionary = {}) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = wealth_of_q110(rec, chron)
+	ValleyLife.QE("town_sizes.wealth_of", _qt)
+	return _qr
+
+
+static func wealth_of_q110(rec: Dictionary, chron: Dictionary = {}) -> int:
 	var w: Variant = rec.get("wealth", null)
 	if w is int or w is float:
 		return clampi(int(w), 0, 3)
@@ -129,6 +157,13 @@ static func wealth_of(rec: Dictionary, chron: Dictionary = {}) -> int:
 ## [names]}, those who work there first, then the grown members of the household that lives there. A business in that
 ## building is kept by them (TownModel._make with `own_people`).
 static func people_of(cast: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = people_of_q110(cast)
+	ValleyLife.QE("town_sizes.people_of", _qt)
+	return _qr
+
+
+static func people_of_q110(cast: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	for r_v: Variant in (cast.get("residents", []) as Array):
 		var r: Dictionary = r_v
@@ -145,6 +180,13 @@ static func people_of(cast: Dictionary) -> Dictionary:
 ## keys them, the tier, wealth, culture and family, trades (the record's trade and the Chronicle's), the facts, the
 ## crises the facts imply (war, unrest) with the Chronicle's own, and the buildings by type and district.
 static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = from_record_q110(rec, chron)
+	ValleyLife.QE("town_sizes.from_record", _qt)
+	return _qr
+
+
+static func from_record_q110(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 	var sid_n := int(rec.get("settlement_id", rec.get("id", 0))) if not (rec.get("id", 0) is String) else int(rec.get("settlement_id", 0))
 	var facts := facts_of(rec, chron)
 	var crises: Array = []
@@ -180,6 +222,13 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 ## Why `town` has no `kid` ("" when it may have one): "tier", "house" (it needs its own, and none stands), "wealth", "trade", "fact:<f>", "rare", "unknown". The
 ## same order as TownModel.may_have, for the report and for tests.
 static func why_not(seed: int, town: Dictionary, kid: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = why_not_q110(seed, town, kid)
+	ValleyLife.QE("town_sizes.why_not", _qt)
+	return _qr
+
+
+static func why_not_q110(seed: int, town: Dictionary, kid: String) -> String:
 	var k := TownCatalog.kind(kid)
 	if k.is_empty():
 		return "unknown"
@@ -214,6 +263,13 @@ static func why_not(seed: int, town: Dictionary, kid: String) -> String:
 ## the waterfront (types and the docks district). `opts`: {coast, culture, wealth, trade} to pin them. The Chronicle's
 ## row to go with it: `synth_chronicle`.
 static func synth(seed: int, tier: String, i: int, opts: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = synth_q110(seed, tier, i, opts)
+	ValleyLife.QE("town_sizes.synth", _qt)
+	return _qr
+
+
+static func synth_q110(seed: int, tier: String, i: int, opts: Dictionary = {}) -> Dictionary:
 	var sy: Dictionary = doc().get("synth", {}) as Dictionary
 	var td: Dictionary = (sy.get("tiers", {}) as Dictionary).get(tier, {}) as Dictionary
 	var ent := 1000 + TownCatalog.tier_index(tier) * 1000 + i
@@ -257,6 +313,13 @@ static func synth(seed: int, tier: String, i: int, opts: Dictionary = {}) -> Dic
 
 ## The Chronicle's row to go with a synthesised settlement: prosperity from its wealth, a little unrest, at peace.
 static func synth_chronicle(seed: int, rec: Dictionary, opts: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = synth_chronicle_q110(seed, rec, opts)
+	ValleyLife.QE("town_sizes.synth_chronicle", _qt)
+	return _qr
+
+
+static func synth_chronicle_q110(seed: int, rec: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var ent := int(rec.get("settlement_id", 0))
 	var p := clampf(0.15 + 0.25 * float(int(rec.get("wealth", 1))) + 0.1 * RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_LIFE, SALT_SYNTH + 7, N_SIZES), 0.0, 1.0)
 	return {"prosperity": float(opts.get("prosperity", p)), "unrest": float(opts.get("unrest", 0.1)), "at_war": bool(opts.get("at_war", false))}
@@ -265,6 +328,13 @@ static func synth_chronicle(seed: int, rec: Dictionary, opts: Dictionary = {}) -
 ## The district a building of type `t` stands in: the first of `dists` whose sizes.json fact lists the type (a
 ## temple in the temple district, a barracks in the garrison), else the first district (the market), else "".
 static func _district_for(t: String, dists: Array) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _district_for_q110(t, dists)
+	ValleyLife.QE("town_sizes._district_for", _qt)
+	return _qr
+
+
+static func _district_for_q110(t: String, dists: Array) -> String:
 	if dists.is_empty():
 		return ""
 	var fx: Dictionary = doc().get("facts", {}) as Dictionary
@@ -282,6 +352,13 @@ static func _district_for(t: String, dists: Array) -> String:
 ## The Chronicle's crises at settlement `id` now, or null when it has no such settlement: the same reasons Belorgard's
 ## people feel (TownPressure.from_settlement over the get_settlements row and the realm's wars), as crisis ids.
 static func live_crises(ch: Object, id: int) -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = live_crises_q110(ch, id)
+	ValleyLife.QE("town_sizes.live_crises", _qt)
+	return _qr
+
+
+static func live_crises_q110(ch: Object, id: int) -> Variant:
 	if ch == null or not ch.has_method(&"get_settlements"):
 		return null
 	for st: Variant in (ch.call(&"get_settlements") as Array):
@@ -301,6 +378,13 @@ static func live_crises(ch: Object, id: int) -> Variant:
 
 ## TownPressure's reason tokens as crisis ids (sizes.json `crisis_of_reason`), each once, in the reasons' order.
 static func crises_of_reasons(reasons: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = crises_of_reasons_q110(reasons)
+	ValleyLife.QE("town_sizes.crises_of_reasons", _qt)
+	return _qr
+
+
+static func crises_of_reasons_q110(reasons: Array) -> Array:
 	var m: Dictionary = doc().get("crisis_of_reason", {}) as Dictionary
 	var out: Array = []
 	for r: Variant in reasons:

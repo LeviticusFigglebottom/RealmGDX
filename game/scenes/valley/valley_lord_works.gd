@@ -40,6 +40,13 @@ var last_card: Dictionary = {}
 
 
 static func live_cfg() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = live_cfg_q66()
+	ValleyLife.QE("valley_lord_works.live_cfg", _qt)
+	return _qr
+
+
+static func live_cfg_q66() -> Dictionary:
 	if _cfg.is_empty():
 		var raw: Variant = DataRoot.load_json(DATA_PATH)
 		_cfg = (raw as Dictionary) if raw is Dictionary else {"words": {}}
@@ -47,20 +54,48 @@ static func live_cfg() -> Dictionary:
 
 
 static func cfg(section: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cfg_q66(section)
+	ValleyLife.QE("valley_lord_works.cfg", _qt)
+	return _qr
+
+
+static func cfg_q66(section: String) -> Dictionary:
 	return live_cfg().get(section, {}) as Dictionary
 
 
 static func word(key: String, args: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q66(key, args)
+	ValleyLife.QE("valley_lord_works.word", _qt)
+	return _qr
+
+
+static func word_q66(key: String, args: Dictionary = {}) -> String:
 	var w: Variant = (live_cfg().get("words", {}) as Dictionary).get(key, key)
 	return VoiceWords.fill(String(w), args) if not (w is Array) else ""
 
 
 static func find(p_host: Node) -> ValleyLordWorks:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyLordWorks = find_q66(p_host)
+	ValleyLife.QE("valley_lord_works.find", _qt)
+	return _qr
+
+
+static func find_q66(p_host: Node) -> ValleyLordWorks:
 	var n := p_host.get_node_or_null(NODE_NAME) if p_host != null else null
 	return n as ValleyLordWorks
 
 
 static func of(p_host: Node) -> ValleyLordWorks:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyLordWorks = of_q66(p_host)
+	ValleyLife.QE("valley_lord_works.of", _qt)
+	return _qr
+
+
+static func of_q66(p_host: Node) -> ValleyLordWorks:
 	var n := find(p_host)
 	if n != null:
 		return n
@@ -72,31 +107,71 @@ static func of(p_host: Node) -> ValleyLordWorks:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q66()
+	ValleyLife.QE("valley_lord_works._exit_tree", _qt)
+
+
+func _exit_tree_q66() -> void:
 	_clear_levy()
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 
 
 func _session() -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q66()
+	ValleyLife.QE("valley_lord_works._session", _qt)
+	return _qr
+
+
+func _session_q66() -> ValleySession:
 	var s: Variant = host.get(&"session") if host != null and is_instance_valid(host) else null
 	return s as ValleySession if s is ValleySession else null
 
 
 func _world() -> ValleyWorld:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyWorld = _world_q66()
+	ValleyLife.QE("valley_lord_works._world", _qt)
+	return _qr
+
+
+func _world_q66() -> ValleyWorld:
 	var w: Variant = host.get(&"world") if host != null else null
 	return w as ValleyWorld if w is ValleyWorld and is_instance_valid(w) else null
 
 
 func _enc() -> ValleyCombatEncounters:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyCombatEncounters = _enc_q66()
+	ValleyLife.QE("valley_lord_works._enc", _qt)
+	return _qr
+
+
+func _enc_q66() -> ValleyCombatEncounters:
 	var e: Variant = host.get(&"combat_encounters") if host != null else null
 	return e as ValleyCombatEncounters if e is ValleyCombatEncounters and is_instance_valid(e) else null
 
 
 func local_slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = local_slot_q66()
+	ValleyLife.QE("valley_lord_works.local_slot", _qt)
+	return _qr
+
+
+func local_slot_q66() -> int:
 	return int(host.get(&"local_slot")) if host != null else 0
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q66(dt)
+	ValleyLife.QE("valley_lord_works._process", _qt)
+
+
+func _process_q66(dt: float) -> void:
 	_accum += dt
 	_grumble_t += dt
 	if _accum < TICK_S:
@@ -111,6 +186,13 @@ func _process(dt: float) -> void:
 # ------------------------------------------------------------------ the town's state from the Chronicle
 
 func read_state() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = read_state_q66()
+	ValleyLife.QE("valley_lord_works.read_state", _qt)
+	return _qr
+
+
+func read_state_q66() -> Dictionary:
 	var s := _session()
 	if s == null or s.chronicle == null:
 		return {}
@@ -147,6 +229,13 @@ func read_state() -> Dictionary:
 
 ## Reads the town's state and makes the town show it. Returns the state.
 func refresh() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = refresh_q66()
+	ValleyLife.QE("valley_lord_works.refresh", _qt)
+	return _qr
+
+
+func refresh_q66() -> Dictionary:
 	state = read_state()
 	var w := _world()
 	if state.is_empty() or w == null or w.landscape == null or not ThemeTown.runs("lord_works"):      # B5 (ThemeTown)
@@ -188,6 +277,12 @@ func refresh() -> Dictionary:
 # ------------------------------------------------------------------ taxes: the stalls
 
 func _apply_prices(want_bp: int) -> void:
+	var _qt := ValleyLife.QB()
+	_apply_prices_q66(want_bp)
+	ValleyLife.QE("valley_lord_works._apply_prices", _qt)
+
+
+func _apply_prices_q66(want_bp: int) -> void:
 	var s := _session()
 	if s == null or s.surfaces == null:
 		return
@@ -206,6 +301,13 @@ func _apply_prices(want_bp: int) -> void:
 
 ## The stall prices now and without the decree: [{good, now, was}] (the card and the test read it).
 func stall_prices(limit: int = 4) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = stall_prices_q66(limit)
+	ValleyLife.QE("valley_lord_works.stall_prices", _qt)
+	return _qr
+
+
+func stall_prices_q66(limit: int = 4) -> Array[Dictionary]:
 	var s := _session()
 	var out: Array[Dictionary] = []
 	if s == null:
@@ -224,6 +326,12 @@ func stall_prices(limit: int = 4) -> Array[Dictionary]:
 
 
 func _tick_grumble() -> void:
+	var _qt := ValleyLife.QB()
+	_tick_grumble_q66()
+	ValleyLife.QE("valley_lord_works._tick_grumble", _qt)
+
+
+func _tick_grumble_q66() -> void:
 	if applied_bp == 0:
 		return
 	var every := float(cfg("tax").get("grumble_every_s", 40.0))
@@ -242,6 +350,13 @@ func _tick_grumble() -> void:
 
 ## One line of the market's talk about the tax (raised: grumbling, lowered: cheer), in turn. Returns it.
 func grumble() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = grumble_q66()
+	ValleyLife.QE("valley_lord_works.grumble", _qt)
+	return _qr
+
+
+func grumble_q66() -> String:
 	var lines: Array = (live_cfg().get("words", {}) as Dictionary).get("grumble_raise" if applied_bp > 0 else "grumble_lower", [])
 	if lines.is_empty():
 		return ""
@@ -255,6 +370,12 @@ func grumble() -> String:
 # ------------------------------------------------------------------ the levy on the green
 
 func _ensure_levy() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_levy_q66()
+	ValleyLife.QE("valley_lord_works._ensure_levy", _qt)
+
+
+func _ensure_levy_q66() -> void:
 	var enc := _enc()
 	var w := _world()
 	if enc == null or w == null or not levy_ids.is_empty():
@@ -290,6 +411,12 @@ func _ensure_levy() -> void:
 
 
 func _clear_levy() -> void:
+	var _qt := ValleyLife.QB()
+	_clear_levy_q66()
+	ValleyLife.QE("valley_lord_works._clear_levy", _qt)
+
+
+func _clear_levy_q66() -> void:
 	var enc := _enc()
 	if enc != null:
 		for id: String in levy_ids:
@@ -299,6 +426,13 @@ func _clear_levy() -> void:
 
 ## Where the levy stands (their bodies' positions), for the card's reach and the test.
 func levy_positions() -> Array[Vector3]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Vector3] = levy_positions_q66()
+	ValleyLife.QE("valley_lord_works.levy_positions", _qt)
+	return _qr
+
+
+func levy_positions_q66() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var enc := _enc()
 	if enc == null:
@@ -313,6 +447,13 @@ func levy_positions() -> Array[Vector3]:
 # ------------------------------------------------------------------ the interact rule and the cards
 
 func interact_candidates(pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q66(pos)
+	ValleyLife.QE("valley_lord_works.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q66(pos: Vector3) -> Array:
 	var out: Array = []
 	var lp := ValleyLordPlaces.find_lord(host)
 	if lp != null:
@@ -332,10 +473,24 @@ func interact_candidates(pos: Vector3) -> Array:
 
 
 func interact(t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = interact_q66(t)
+	ValleyLife.QE("valley_lord_works.interact", _qt)
+	return _qr
+
+
+func interact_q66(t: Dictionary) -> bool:
 	return bool(open_card(String(t.get("ref", ""))).get("ok", false))
 
 
 func open_card(ref: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_card_q66(ref)
+	ValleyLife.QE("valley_lord_works.open_card", _qt)
+	return _qr
+
+
+func open_card_q66(ref: String) -> Dictionary:
 	if ref in COURT_MODELS:
 		return ValleyCourt.of(host).open_card(ref, local_slot())
 	if state.is_empty():
@@ -385,5 +540,11 @@ func open_card(ref: String) -> Dictionary:
 
 
 func close_card() -> void:
+	var _qt := ValleyLife.QB()
+	close_card_q66()
+	ValleyLife.QE("valley_lord_works.close_card", _qt)
+
+
+func close_card_q66() -> void:
 	if _card != null and is_instance_valid(_card) and _card.is_open():
 		_card.dismiss()

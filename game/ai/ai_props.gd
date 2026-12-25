@@ -11,21 +11,48 @@ const ALIAS := {&"lantern_glow": &"lantern"}
 
 
 static func material() -> Material:
+	var _qt := ValleyLife.QB()
+	var _qr: Material = material_q5()
+	ValleyLife.QE("ai_props.material", _qt)
+	return _qr
+
+
+static func material_q5() -> Material:
 	return RigBake.material()
 
 
 ## Drop the shared resources (scene teardown, so nothing outlives the run).
 static func clear_cache() -> void:
+	var _qt := ValleyLife.QB()
+	clear_cache_q5()
+	ValleyLife.QE("ai_props.clear_cache", _qt)
+
+
+static func clear_cache_q5() -> void:
 	AiVoxelModels.clear_cache()
 
 
 static func mesh_for(kind: StringName) -> ArrayMesh:
+	var _qt := ValleyLife.QB()
+	var _qr: ArrayMesh = mesh_for_q5(kind)
+	ValleyLife.QE("ai_props.mesh_for", _qt)
+	return _qr
+
+
+static func mesh_for_q5(kind: StringName) -> ArrayMesh:
 	return AiVoxelModels.mesh(String(ALIAS.get(kind, kind)))
 
 
 ## A node to hang on a hand socket (origin = the fist, +z out of the fist). Props cast no shadow: at this size
 ## the shadow is noise and each would cost up to four more draw calls.
 static func make_prop(kind: StringName) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = make_prop_q5(kind)
+	ValleyLife.QE("ai_props.make_prop", _qt)
+	return _qr
+
+
+static func make_prop_q5(kind: StringName) -> Node3D:
 	var n := _make(kind)
 	if n != null and TAKES_OFF.has(kind):
 		n.set_meta(&"takes_off", TAKES_OFF[kind])
@@ -37,6 +64,13 @@ const TAKES_OFF := {&"hoe": &"worn_tool", &"scythe": &"worn_tool", &"hammer": &"
 
 
 static func _make(kind: StringName) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _make_q5(kind)
+	ValleyLife.QE("ai_props._make", _qt)
+	return _qr
+
+
+static func _make_q5(kind: StringName) -> Node3D:
 	if kind == &"spear":
 		return _spear()
 	if kind == &"sack":
@@ -109,6 +143,13 @@ const FIT := {
 
 ## The sack goes over the shoulder (back_sack.gd puts it on the back each frame).
 static func _sack() -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _sack_q5()
+	ValleyLife.QE("ai_props._sack", _qt)
+	return _qr
+
+
+static func _sack_q5() -> Node3D:
 	var mi := AiVoxelModels.make("sack")
 	if mi == null:
 		return null
@@ -146,6 +187,13 @@ const SPEAR_BUTT_M := 0.92         # the butt hangs this far below the fist, jus
 
 
 static func _spear() -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _spear_q5()
+	ValleyLife.QE("ai_props._spear", _qt)
+	return _qr
+
+
+static func _spear_q5() -> Node3D:
 	var sp := VoxelGear.build_weapon("ash_spear", "iron")
 	sp.name = "Prop_spear"
 	var mi := sp.get_node("Mesh") as MeshInstance3D
@@ -159,11 +207,25 @@ static func _spear() -> Node3D:
 ## high (SCALE.md bench, NpcAssembler.apply_posture). Nothing is stretched: a table longer than the model is two or
 ## three of them end to end, so the boards keep their width.
 static func build_furniture(seats: Array, tables: Array, goods: Array = []) -> ArrayMesh:
+	var _qt := ValleyLife.QB()
+	var _qr: ArrayMesh = build_furniture_q5(seats, tables, goods)
+	ValleyLife.QE("ai_props.build_furniture", _qt)
+	return _qr
+
+
+static func build_furniture_q5(seats: Array, tables: Array, goods: Array = []) -> ArrayMesh:
 	return AiVoxelModels.merged(furniture_placements(seats, tables, goods))
 
 
 ## The same seats, tables and goods as [{model, xf: Transform3D}] (one entry per model drawn).
 static func furniture_placements(seats: Array, tables: Array, goods: Array = []) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = furniture_placements_q5(seats, tables, goods)
+	ValleyLife.QE("ai_props.furniture_placements", _qt)
+	return _qr
+
+
+static func furniture_placements_q5(seats: Array, tables: Array, goods: Array = []) -> Array:
 	var placements: Array = []
 	for s_v: Variant in seats:
 		var s := s_v as Dictionary
@@ -189,6 +251,13 @@ static func furniture_placements(seats: Array, tables: Array, goods: Array = [])
 ## camera's probe sees layer 1 only, so the boom shortens in front of a table or a bench instead of putting the lens
 ## inside it (round three, item 4), and nobody walks through the furniture. Mask 0: it never looks for anything.
 static func build_colliders(placements: Array, body_name := "FurnitureColliders") -> StaticBody3D:
+	var _qt := ValleyLife.QB()
+	var _qr: StaticBody3D = build_colliders_q5(placements, body_name)
+	ValleyLife.QE("ai_props.build_colliders", _qt)
+	return _qr
+
+
+static func build_colliders_q5(placements: Array, body_name := "FurnitureColliders") -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = body_name
 	body.collision_layer = 1

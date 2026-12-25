@@ -35,6 +35,12 @@ func _init() -> void:
 
 ## A part's handler (arena, bank, own): an Object with `handle(tl, lv, biz, act, ctx) -> {ok, text, effects}`.
 func add_handler(name: String, h: Object) -> void:
+	var _qt := ValleyLife.QB()
+	add_handler_q109(name, h)
+	ValleyLife.QE("town_life.add_handler", _qt)
+
+
+func add_handler_q109(name: String, h: Object) -> void:
 	if h != null and name != "":
 		if handlers.has(name):      # the later one would silently take the earlier one's rows off every card
 			name_clashes.append(name)
@@ -45,6 +51,13 @@ func add_handler(name: String, h: Object) -> void:
 
 ## [{town, businesses}] for the walked world: Belorgard's, then the region's settlements when it is on.
 func towns(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = towns_q109(lv)
+	ValleyLife.QE("town_life.towns", _qt)
+	return _qr
+
+
+func towns_q109(lv: Node) -> Array:
 	var key := _towns_key_of(lv)
 	if key == _towns_key and not _towns.is_empty():
 		return _towns
@@ -63,6 +76,13 @@ func towns(lv: Node) -> Array:
 
 ## What stands under an act's button: why it is shut now, else its own line and how long it takes.
 static func _act_hint(a: Dictionary, why: String, no_bed_now: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _act_hint_q109(a, why, no_bed_now)
+	ValleyLife.QE("town_life._act_hint", _qt)
+	return _qr
+
+
+static func _act_hint_q109(a: Dictionary, why: String, no_bed_now: String) -> String:
 	if why == "bed":
 		return no_bed_now
 	if why == "blessed":
@@ -74,11 +94,24 @@ static func _act_hint(a: Dictionary, why: String, no_bed_now: String) -> String:
 
 ## Forget the planned towns, so the next ask plans them again (a part founded a business).
 func replan() -> void:
+	var _qt := ValleyLife.QB()
+	replan_q109()
+	ValleyLife.QE("town_life.replan", _qt)
+
+
+func replan_q109() -> void:
 	_towns.clear()
 	_towns_key = ""
 
 
 func _towns_key_of(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _towns_key_of_q109(lv)
+	ValleyLife.QE("town_life._towns_key_of", _qt)
+	return _qr
+
+
+func _towns_key_of_q109(lv: Node) -> String:
 	var d := SettlementServices.design_of(lv)
 	var cr: Object = SettlementTalk.crowd_of(lv) if d != null else null
 	return "%d:%d:%d:%d" % [_seed(lv.get(&"session")), d.get_instance_id() if d != null else 0, cr.get_instance_id() if cr != null else 0, AwayTown.sid_of(lv)]
@@ -86,6 +119,13 @@ func _towns_key_of(lv: Node) -> String:
 
 ## Belorgard as a town record: its tier and wealth from town_life.json, its places at the live landmarks.
 func valley_town(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = valley_town_q109(lv)
+	ValleyLife.QE("town_life.valley_town", _qt)
+	return _qr
+
+
+func valley_town_q109(lv: Node) -> Dictionary:
 	var top := TownCatalog.top()
 	var vd: Dictionary = top.get("valley", {}) as Dictionary
 	var w: Object = lv.get(&"world")
@@ -113,6 +153,13 @@ func valley_town(lv: Node) -> Dictionary:
 ## (water, temple, walls, war...) from the record and the Chronicle's row (TownSizes.from_record), so a kind's needs
 ## are the world's reasons.
 func region_towns(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = region_towns_q109(lv)
+	ValleyLife.QE("town_life.region_towns", _qt)
+	return _qr
+
+
+func region_towns_q109(lv: Node) -> Array:
 	var d := SettlementServices.design_of(lv)
 	if d == null:
 		return []
@@ -149,6 +196,13 @@ func region_towns(lv: Node) -> Array:
 
 ## Every business in the world: [biz].
 func businesses(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = businesses_q109(lv)
+	ValleyLife.QE("town_life.businesses", _qt)
+	return _qr
+
+
+func businesses_q109(lv: Node) -> Array:
 	var out: Array = []
 	for t: Dictionary in towns(lv):
 		out.append_array(t["businesses"] as Array)
@@ -159,6 +213,13 @@ func businesses(lv: Node) -> Array:
 
 
 func business(lv: Node, bid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = business_q109(lv, bid)
+	ValleyLife.QE("town_life.business", _qt)
+	return _qr
+
+
+func business_q109(lv: Node, bid: String) -> Dictionary:
 	for b: Dictionary in businesses(lv):
 		if String(b["bid"]) == bid:
 			return b
@@ -166,6 +227,13 @@ func business(lv: Node, bid: String) -> Dictionary:
 
 
 func town_of(lv: Node, sid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = town_of_q109(lv, sid)
+	ValleyLife.QE("town_life.town_of", _qt)
+	return _qr
+
+
+func town_of_q109(lv: Node, sid: String) -> Dictionary:
 	for t: Dictionary in towns(lv):
 		if String((t["town"] as Dictionary)["sid"]) == sid:
 			return t["town"]
@@ -177,6 +245,13 @@ func town_of(lv: Node, sid: String) -> Dictionary:
 ## The crises at a town now: Belorgard's from the town's reasons (ValleyDeeds' TownPressure) and the fever; a
 ## region town's from the Chronicle's settlement row when the journey has one.
 func crises_at(lv: Node, sid: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = crises_at_q109(lv, sid)
+	ValleyLife.QE("town_life.crises_at", _qt)
+	return _qr
+
+
+func crises_at_q109(lv: Node, sid: String) -> Array:
 	var out: Array = []
 	var s: Object = lv.get(&"session")
 	if s == null:
@@ -206,6 +281,13 @@ func crises_at(lv: Node, sid: String) -> Array:
 ## begins while the player is out in the country is there when he arrives); what its record said when the towns were
 ## planned only where the Chronicle has no such settlement.
 func _region_crises(lv: Node, sid: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _region_crises_q109(lv, sid)
+	ValleyLife.QE("town_life._region_crises", _qt)
+	return _qr
+
+
+func _region_crises_q109(lv: Node, sid: String) -> Array:
 	var town := town_of(lv, sid)
 	var ch: Variant = (lv.get(&"session") as Object).get(&"chronicle")
 	var id := int(town.get("settlement_id", 0))
@@ -223,6 +305,13 @@ func _region_crises(lv: Node, sid: String) -> Array:
 
 ## The slot's state at `biz`, brought up to today (restocked toward the mean since the last visit).
 func state_of(lv: Node, biz: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = state_of_q109(lv, biz)
+	ValleyLife.QE("town_life.state_of", _qt)
+	return _qr
+
+
+func state_of_q109(lv: Node, biz: Dictionary) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var log := TownLifeLog.of(s)
 	var slot := _slot(lv)
@@ -238,11 +327,25 @@ func state_of(lv: Node, biz: Dictionary) -> Dictionary:
 
 
 func is_open_now(lv: Node, biz: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_open_now_q109(lv, biz)
+	ValleyLife.QE("town_life.is_open_now", _qt)
+	return _qr
+
+
+func is_open_now_q109(lv: Node, biz: Dictionary) -> bool:
 	return TownModel.is_open(biz, hour_of(lv), crises_at(lv, String(biz["sid"])), rhythm_at(lv, String(biz["sid"])))
 
 
 ## The town's rhythm today (market day, feast, curfew: TownRhythm when the part is in), {} without it.
 func rhythm_at(lv: Node, sid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = rhythm_at_q109(lv, sid)
+	ValleyLife.QE("town_life.rhythm_at", _qt)
+	return _qr
+
+
+func rhythm_at_q109(lv: Node, sid: String) -> Dictionary:
 	var h: Object = handlers.get("rhythm", null)
 	if h != null and h.has_method(&"rhythm_at"):
 		return h.call(&"rhythm_at", self, lv, sid) as Dictionary
@@ -250,12 +353,26 @@ func rhythm_at(lv: Node, sid: String) -> Dictionary:
 
 
 func banned(st: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = banned_q109(st)
+	ValleyLife.QE("town_life.banned", _qt)
+	return _qr
+
+
+func banned_q109(st: Dictionary) -> bool:
 	return int(st.get("friend", 0)) < int((TownCatalog.top().get("friend", {}) as Dictionary).get("banned_below", -40))
 
 
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q109(lv, pos, _fwd)
+	ValleyLife.QE("town_life.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q109(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	var reach := float(TownCatalog.top().get("reach_m", 3.2))
 	for b: Dictionary in businesses(lv):
@@ -275,6 +392,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 ## [handler, its own id] of a target that is a part's, [] else.
 func _part_of_target(t: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _part_of_target_q109(t)
+	ValleyLife.QE("town_life._part_of_target", _qt)
+	return _qr
+
+
+func _part_of_target_q109(t: Dictionary) -> Array:
 	var p := String(t.get("id", "")).trim_prefix(ID_PREFIX).split(":", true, 1)
 	var h: Object = handlers.get(p[0], null)
 	return [h, p[1]] if p.size() == 2 and h != null and h.has_method(&"part_open") else []
@@ -282,6 +406,13 @@ func _part_of_target(t: Dictionary) -> Array:
 
 ## Opens a part's own page on the card, not a business's: `who` stands for the business (bid, sid) while it is open.
 func open_part_page(lv: Node, who: Dictionary, page: String, spec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_part_page_q109(lv, who, page, spec)
+	ValleyLife.QE("town_life.open_part_page", _qt)
+	return _qr
+
+
+func open_part_page_q109(lv: Node, who: Dictionary, page: String, spec: Dictionary) -> Dictionary:
 	_lv = lv
 	_talk = who
 	return show_page(lv, page, spec)
@@ -289,6 +420,12 @@ func open_part_page(lv: Node, who: Dictionary, page: String, spec: Dictionary) -
 
 ## Each part's handler that lives on the frame (bells, a bank's due loans, a business's takings) has `tick(tl, lv, dt)`.
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q109(lv, dt)
+	ValleyLife.QE("town_life.on_valley_tick", _qt)
+
+
+func on_valley_tick_q109(lv: Node, dt: float) -> void:
 	for hn: String in handlers.keys():
 		var h: Object = handlers[hn]
 		if h.has_method(&"tick"):
@@ -296,6 +433,13 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q109(lv, t)
+	ValleyLife.QE("town_life.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q109(lv: Node, t: Dictionary) -> String:
 	var pt := _part_of_target(t)
 	if not pt.is_empty():
 		return String((pt[0] as Object).call(&"part_prompt", self, lv, pt[1]))
@@ -307,6 +451,13 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q109(lv, t)
+	ValleyLife.QE("town_life.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q109(lv: Node, t: Dictionary) -> bool:
 	var pt := _part_of_target(t)
 	if not pt.is_empty():
 		(pt[0] as Object).call(&"part_open", self, lv, pt[1])
@@ -319,6 +470,13 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func _biz_of_target(lv: Node, t: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _biz_of_target_q109(lv, t)
+	ValleyLife.QE("town_life._biz_of_target", _qt)
+	return _qr
+
+
+func _biz_of_target_q109(lv: Node, t: Dictionary) -> Dictionary:
 	var id := String(t.get("id", ""))
 	if not id.begins_with(ID_PREFIX):
 		return {}
@@ -327,6 +485,13 @@ func _biz_of_target(lv: Node, t: Dictionary) -> Dictionary:
 
 ## The words a card or prompt fills in for `b`.
 func vars_of(lv: Node, b: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = vars_of_q109(lv, b)
+	ValleyLife.QE("town_life.vars_of", _qt)
+	return _qr
+
+
+func vars_of_q109(lv: Node, b: Dictionary) -> Dictionary:
 	var k := TownCatalog.kind(String(b["kind"]))
 	var kw: Dictionary = k.get("words", {}) as Dictionary
 	var h := TownModel.hours_of(b, crises_at(lv, String(b["sid"])), rhythm_at(lv, String(b["sid"])))
@@ -336,12 +501,26 @@ func vars_of(lv: Node, b: Dictionary) -> Dictionary:
 
 
 static func _clock_words(h: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _clock_words_q109(h)
+	ValleyLife.QE("town_life._clock_words", _qt)
+	return _qr
+
+
+static func _clock_words_q109(h: int) -> String:
 	return "%02d:00" % posmod(h, 24)
 
 
 # ------------------------------------------------------------------ the card
 
 func open_card(lv: Node, b: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_card_q109(lv, b)
+	ValleyLife.QE("town_life.open_card", _qt)
+	return _qr
+
+
+func open_card_q109(lv: Node, b: Dictionary) -> Dictionary:
 	_lv = lv
 	_talk = b
 	_page = "main"
@@ -353,11 +532,24 @@ func open_card(lv: Node, b: Dictionary) -> Dictionary:
 
 
 func card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = card_open_q109()
+	ValleyLife.QE("town_life.card_open", _qt)
+	return _qr
+
+
+func card_open_q109() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
 ## The card goes down as by "leave" (a part opens a card of its own).
 func put_down() -> void:
+	var _qt := ValleyLife.QB()
+	put_down_q109()
+	ValleyLife.QE("town_life.put_down", _qt)
+
+
+func put_down_q109() -> void:
 	_talk = {}
 	if card_open():
 		_card.dismiss()
@@ -365,6 +557,13 @@ func put_down() -> void:
 
 ## Whether an act's own effects put a harmful deed on the law's record.
 static func _breaks_law(a: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _breaks_law_q109(a)
+	ValleyLife.QE("town_life._breaks_law", _qt)
+	return _qr
+
+
+static func _breaks_law_q109(a: Dictionary) -> bool:
 	for part: String in ["effects", "win", "lose"]:
 		for ef: Variant in (a.get(part, []) as Array if a.get(part) is Array else []):
 			if ef is Dictionary and DeedJudge.is_harmful(StringName(str((ef as Dictionary).get("law", "")))):
@@ -374,10 +573,24 @@ static func _breaks_law(a: Dictionary) -> bool:
 
 ## The business's main page again, with `extra` words above the greeting (parts redraw with this after a choice).
 func present_main(lv: Node, extra: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = present_main_q109(lv, extra)
+	ValleyLife.QE("town_life.present_main", _qt)
+	return _qr
+
+
+func present_main_q109(lv: Node, extra: String) -> Dictionary:
 	return _present_main(lv, extra)
 
 
 func _present_main(lv: Node, extra: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _present_main_q109(lv, extra)
+	ValleyLife.QE("town_life._present_main", _qt)
+	return _qr
+
+
+func _present_main_q109(lv: Node, extra: String) -> Dictionary:
 	var b := _talk
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
@@ -448,6 +661,13 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 
 
 func _present_buy(lv: Node, extra: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _present_buy_q109(lv, extra)
+	ValleyLife.QE("town_life._present_buy", _qt)
+	return _qr
+
+
+func _present_buy_q109(lv: Node, extra: String) -> Dictionary:
 	var b := _talk
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
@@ -473,6 +693,13 @@ func _present_buy(lv: Node, extra: String) -> Dictionary:
 
 
 func _present_sell(lv: Node, extra: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _present_sell_q109(lv, extra)
+	ValleyLife.QE("town_life._present_sell", _qt)
+	return _qr
+
+
+func _present_sell_q109(lv: Node, extra: String) -> Dictionary:
 	var b := _talk
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
@@ -500,6 +727,13 @@ func _present_sell(lv: Node, extra: String) -> Dictionary:
 
 
 func _show(lv: Node, spec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _show_q109(lv, spec)
+	ValleyLife.QE("town_life._show", _qt)
+	return _qr
+
+
+func _show_q109(lv: Node, spec: Dictionary) -> Dictionary:
 	var slot := _slot(lv)
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -514,6 +748,13 @@ func _show(lv: Node, spec: Dictionary) -> Dictionary:
 
 ## The player's answer on the card. Returns the outcome {ok, choice, text, ...}.
 func choose(lv: Node, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q109(lv, id)
+	ValleyLife.QE("town_life.choose", _qt)
+	return _qr
+
+
+func choose_q109(lv: Node, id: String) -> Dictionary:
 	if lv == null or _talk.is_empty():
 		return {"ok": false}
 	var out: Dictionary = {"ok": true, "choice": id, "text": ""}
@@ -550,12 +791,26 @@ func choose(lv: Node, id: String) -> Dictionary:
 
 
 func _handler_for_choice(id: String) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _handler_for_choice_q109(id)
+	ValleyLife.QE("town_life._handler_for_choice", _qt)
+	return _qr
+
+
+func _handler_for_choice_q109(id: String) -> Object:
 	var i := id.find(":")
 	return handlers.get(id.substr(0, i), null) if i > 0 else null
 
 
 ## Shows a part's own page (a handler's rows), keeping the card's frame.
 func show_page(lv: Node, page: String, spec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = show_page_q109(lv, page, spec)
+	ValleyLife.QE("town_life.show_page", _qt)
+	return _qr
+
+
+func show_page_q109(lv: Node, page: String, spec: Dictionary) -> Dictionary:
 	_page = page
 	return _show(lv, spec)
 
@@ -565,6 +820,13 @@ func show_page(lv: Node, page: String, spec: Dictionary) -> Dictionary:
 ## What a stock row costs now: its own price, and for a row that is one of the market's goods never less than the town's
 ## stalls ask for as much of it (a shop would sell there itself).
 func row_price(lv: Node, b: Dictionary, r: Dictionary, crises: Array, friend: int, buffs: Array) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = row_price_q109(lv, b, r, crises, friend, buffs)
+	ValleyLife.QE("town_life.row_price", _qt)
+	return _qr
+
+
+func row_price_q109(lv: Node, b: Dictionary, r: Dictionary, crises: Array, friend: int, buffs: Array) -> int:
 	var price := TownModel.price_of(b, r, crises, friend, buffs, extra_price_bp(lv, b))
 	var g: Variant = (r.get("use", {}) as Dictionary).get("good") if r.get("use") is Dictionary else null
 	var s: Object = lv.get(&"session")
@@ -575,6 +837,13 @@ func row_price(lv: Node, b: Dictionary, r: Dictionary, crises: Array, friend: in
 
 
 func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = buy_q109(lv, b, row_id)
+	ValleyLife.QE("town_life.buy", _qt)
+	return _qr
+
+
+func buy_q109(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
 	var st := state_of(lv, b)
@@ -604,6 +873,13 @@ func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 
 ## What the parts add to a business's prices now, in basis points (a town's matter that came out well or badly).
 func extra_price_bp(lv: Node, b: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = extra_price_bp_q109(lv, b)
+	ValleyLife.QE("town_life.extra_price_bp", _qt)
+	return _qr
+
+
+func extra_price_bp_q109(lv: Node, b: Dictionary) -> int:
 	var bp := 0
 	for hn: String in handlers.keys():
 		var h: Object = handlers[hn]
@@ -614,6 +890,13 @@ func extra_price_bp(lv: Node, b: Dictionary) -> int:
 
 ## A stock row's `use` (an object of effect keys) as an effect list.
 static func _use_effects(use_v: Variant) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _use_effects_q109(use_v)
+	ValleyLife.QE("town_life._use_effects", _qt)
+	return _qr
+
+
+static func _use_effects_q109(use_v: Variant) -> Array:
 	var out: Array = []
 	if use_v is Dictionary:
 		for k: String in (use_v as Dictionary).keys():
@@ -624,12 +907,26 @@ static func _use_effects(use_v: Variant) -> Array:
 ## The stalls whose prices this business goes by: its own country town's (lane N by role), "" for the board of the town the
 ## walked valley stands for.
 func market_of(lv: Node, b: Dictionary) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = market_of_q109(lv, b)
+	ValleyLife.QE("town_life.market_of", _qt)
+	return _qr
+
+
+func market_of_q109(lv: Node, b: Dictionary) -> StringName:
 	var s := lv.get(&"session") as ValleySession
 	var rec := ValleyTownHouse.record(lv, int(town_of(lv, String(b["sid"])).get("settlement_id", 0))) if s != null and s.surfaces != null else {}
 	return SettlementServices.open_market(s.surfaces, rec, s.chronicle) if not rec.is_empty() else &""
 
 
 func sell_price(lv: Node, b: Dictionary, good: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = sell_price_q109(lv, b, good)
+	ValleyLife.QE("town_life.sell_price", _qt)
+	return _qr
+
+
+func sell_price_q109(lv: Node, b: Dictionary, good: String) -> int:
 	var s: Object = lv.get(&"session")
 	var sf: Object = s.get(&"surfaces") if s != null else null
 	var base := int(sf.call(&"sell_price", StringName(good), market_of(lv, b))) if sf != null and sf.has_method(&"sell_price") else 5
@@ -638,6 +935,13 @@ func sell_price(lv: Node, b: Dictionary, good: String) -> int:
 
 
 func sell(lv: Node, b: Dictionary, good: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sell_q109(lv, b, good)
+	ValleyLife.QE("town_life.sell", _qt)
+	return _qr
+
+
+func sell_q109(lv: Node, b: Dictionary, good: String) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
 	var st := state_of(lv, b)
@@ -660,6 +964,13 @@ func sell(lv: Node, b: Dictionary, good: String) -> Dictionary:
 
 ## Pays what the slot owes this business (credit taken as the keeper's favour). The keeper warms a little.
 func settle(lv: Node, b: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = settle_q109(lv, b)
+	ValleyLife.QE("town_life.settle", _qt)
+	return _qr
+
+
+func settle_q109(lv: Node, b: Dictionary) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
 	var st := state_of(lv, b)
@@ -675,6 +986,13 @@ func settle(lv: Node, b: Dictionary) -> Dictionary:
 
 
 func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = do_act_q109(lv, b, aid)
+	ValleyLife.QE("town_life.do_act", _qt)
+	return _qr
+
+
+func do_act_q109(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
 	var st := state_of(lv, b)
@@ -721,12 +1039,25 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 
 
 static func _minute(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _minute_q109(lv)
+	ValleyLife.QE("town_life._minute", _qt)
+	return _qr
+
+
+static func _minute_q109(lv: Node) -> int:
 	return posmod(ValleyOrientation.visible_minute(lv), 1440)
 
 
 ## An act's minutes on the valley's one clock (ValleyOrientation.pass_minutes). MULTIPLAYER Rule 8: only a single player
 ## moves the shared clock (ValleySkillsLife keeps the same rule).
 func _pass_time(lv: Node, minutes: int) -> void:
+	var _qt := ValleyLife.QB()
+	_pass_time_q109(lv, minutes)
+	ValleyLife.QE("town_life._pass_time", _qt)
+
+
+func _pass_time_q109(lv: Node, minutes: int) -> void:
 	var sf: Object = (lv.get(&"session") as Object).get(&"surfaces")
 	var players: Variant = sf.get(&"slots") if sf != null else null
 	if minutes > 0 and (not (players is Object) or int((players as Object).call(&"count")) <= 1):
@@ -734,6 +1065,13 @@ func _pass_time(lv: Node, minutes: int) -> void:
 
 
 static func _gives_credit(act: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _gives_credit_q109(act)
+	ValleyLife.QE("town_life._gives_credit", _qt)
+	return _qr
+
+
+static func _gives_credit_q109(act: Dictionary) -> bool:
 	for e_v: Variant in (act.get("effects", []) as Array):
 		if e_v is Dictionary and (e_v as Dictionary).has("debt"):
 			return true
@@ -745,6 +1083,13 @@ static func _gives_credit(act: Dictionary) -> bool:
 ## Applies an effect list for the local slot at business `b` (state `st`, saved by the caller). Returns what was done:
 ## [{key, value, ok}].
 func apply_effects(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = apply_effects_q109(lv, b, st, effs)
+	ValleyLife.QE("town_life.apply_effects", _qt)
+	return _qr
+
+
+func apply_effects_q109(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Array:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
 	var log := TownLifeLog.of(s)
@@ -826,6 +1171,13 @@ func apply_effects(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Arra
 ## taken from dusk (ValleyOrientation.may_sleep: a bed let at 15:00 woke the player at 23:00), and nobody lodges whom the
 ## watch holds a warrant for (ValleyLaw.refuses_rest).
 func no_bed(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = no_bed_q109(lv)
+	ValleyLife.QE("town_life.no_bed", _qt)
+	return _qr
+
+
+func no_bed_q109(lv: Node) -> String:
 	var fighting := ValleyRest.fight_refusal(lv, _slot(lv))      # lane N: nor while a battle is open or a fight is on
 	if fighting != "":
 		return fighting
@@ -839,6 +1191,13 @@ func no_bed(lv: Node) -> String:
 ## (ValleyOrientation.after_rest), then the needs' night (ValleyNeeds.after_sleep), then the sleep autosave, as the
 ## Flagon's room does. The bed was paid for by the act or row that named this effect.
 func _sleep(lv: Node, slot: int, b: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _sleep_q109(lv, slot, b)
+	ValleyLife.QE("town_life._sleep", _qt)
+	return _qr
+
+
+func _sleep_q109(lv: Node, slot: int, b: Dictionary) -> bool:
 	var s: Object = lv.get(&"session")
 	var sf: Object = s.get(&"surfaces") if s != null else null
 	if sf == null or not bool(sf.call(&"has_player", slot)):
@@ -860,12 +1219,25 @@ func _sleep(lv: Node, slot: int, b: Dictionary) -> bool:
 
 
 static func _woken(lv: Node, slot: int, before: int, place: String) -> void:
+	var _qt := ValleyLife.QB()
+	_woken_q109(lv, slot, before, place)
+	ValleyLife.QE("town_life._woken", _qt)
+
+
+static func _woken_q109(lv: Node, slot: int, before: int, place: String) -> void:
 	ValleyNeeds.of(lv).after_sleep(slot, before)
 	if lv.has_method(&"request_valley_autosave"):
 		lv.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, place, true)
 
 
 static func _buff_arg(v: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _buff_arg_q109(v)
+	ValleyLife.QE("town_life._buff_arg", _qt)
+	return _qr
+
+
+static func _buff_arg_q109(v: Dictionary) -> Dictionary:
 	if v.get("buff", null) is Dictionary:
 		var bd: Dictionary = v["buff"]
 		return {"cooked_buff": {"id": String(bd.get("id", "")), "label": String(bd.get("label", "")), "stamina_bonus": float(bd.get("stamina", 0.05)),
@@ -874,11 +1246,24 @@ static func _buff_arg(v: Dictionary) -> Dictionary:
 
 
 func _friend(st: Dictionary, n: int) -> void:
+	var _qt := ValleyLife.QB()
+	_friend_q109(st, n)
+	ValleyLife.QE("town_life._friend", _qt)
+
+
+func _friend_q109(st: Dictionary, n: int) -> void:
 	var fr := TownCatalog.top().get("friend", {}) as Dictionary
 	st["friend"] = clampi(int(st.get("friend", 0)) + n, int(fr.get("min", -100)), int(fr.get("max", 100)))
 
 
 func _needs(lv: Node, slot: int, args: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _needs_q109(lv, slot, args)
+	ValleyLife.QE("town_life._needs", _qt)
+	return _qr
+
+
+func _needs_q109(lv: Node, slot: int, args: Dictionary) -> bool:
 	var s: Object = lv.get(&"session")
 	if s == null or not s.has_method(&"submit_sim_command"):
 		return false
@@ -890,6 +1275,13 @@ func _needs(lv: Node, slot: int, args: Dictionary) -> bool:
 
 
 func _heal(lv: Node, frac: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _heal_q109(lv, frac)
+	ValleyLife.QE("town_life._heal", _qt)
+	return _qr
+
+
+func _heal_q109(lv: Node, frac: float) -> bool:
 	var pa: Variant = lv.get(&"player_actor")
 	if not (pa is Object) or pa == null:
 		return false
@@ -902,6 +1294,13 @@ func _heal(lv: Node, frac: float) -> bool:
 
 
 func _deed(lv: Node, slot: int, b: Dictionary, k: String, kind: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _deed_q109(lv, slot, b, k, kind)
+	ValleyLife.QE("town_life._deed", _qt)
+	return _qr
+
+
+func _deed_q109(lv: Node, slot: int, b: Dictionary, k: String, kind: String) -> bool:
 	var s: Object = lv.get(&"session")
 	if k == "standing":
 		var prog: Variant = s.get(&"progression")
@@ -922,6 +1321,13 @@ func _deed(lv: Node, slot: int, b: Dictionary, k: String, kind: String) -> bool:
 ## The rumours provider tells one through this business's keeper (a teller of the kind's `teller` kind, townsfolk by
 ## default): the map learns it and the words come back for the card. "" when there is nothing to tell today.
 func _rumour(lv: Node, b: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _rumour_q109(lv, b)
+	ValleyLife.QE("town_life._rumour", _qt)
+	return _qr
+
+
+func _rumour_q109(lv: Node, b: Dictionary) -> String:
 	var vl := ValleyLife.of(lv)
 	var ru: Object = vl.provider("rumours") if vl != null else null
 	if ru == null or not ru.has_method(&"tell"):
@@ -932,12 +1338,25 @@ func _rumour(lv: Node, b: Dictionary) -> String:
 
 
 func _toast(lv: Node, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q109(lv, text)
+	ValleyLife.QE("town_life._toast", _qt)
+
+
+func _toast_q109(lv: Node, text: String) -> void:
 	var hud: Variant = lv.get(&"hud")
 	if hud is Object and hud != null and (hud as Object).has_method(&"show_toast"):
 		(hud as Object).call(&"show_toast", text)
 
 
 func _good_words(lv: Node, good: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _good_words_q109(lv, good)
+	ValleyLife.QE("town_life._good_words", _qt)
+	return _qr
+
+
+func _good_words_q109(lv: Node, good: String) -> String:
 	var s: Object = lv.get(&"session")
 	var sf: Object = s.get(&"surfaces") if s != null else null
 	return String(sf.call(&"display_name", StringName(good))) if sf != null and sf.has_method(&"display_name") else good
@@ -947,6 +1366,13 @@ func _good_words(lv: Node, good: String) -> String:
 
 ## Moves `delta` copper into (or out of) the local slot's purse, keeping the purse's copies equal.
 func pay(lv: Node, delta: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = pay_q109(lv, delta)
+	ValleyLife.QE("town_life.pay", _qt)
+	return _qr
+
+
+func pay_q109(lv: Node, delta: int) -> int:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
 	var sf: Object = s.get(&"surfaces") if s != null else null
@@ -964,6 +1390,13 @@ func pay(lv: Node, delta: int) -> int:
 
 
 func rank_of(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = rank_of_q109(lv)
+	ValleyLife.QE("town_life.rank_of", _qt)
+	return _qr
+
+
+func rank_of_q109(lv: Node) -> int:
 	var s: Object = lv.get(&"session")
 	if not (s is ValleySession):
 		return 0
@@ -971,12 +1404,26 @@ func rank_of(lv: Node) -> int:
 
 
 static func money_of(s: Object, slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = money_of_q109(s, slot)
+	ValleyLife.QE("town_life.money_of", _qt)
+	return _qr
+
+
+static func money_of_q109(s: Object, slot: int) -> int:
 	return WildEncounters.money_of(s, slot)
 
 
 ## Valley minutes since the start: the day from the Chronicle's tick (it moves on through a night's sleep; the AI
 ## clock's day does not always), the time of day from the valley's clock (what the sky and the people show).
 static func now_min(lv: Node) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = now_min_q109(lv)
+	ValleyLife.QE("town_life.now_min", _qt)
+	return _qr
+
+
+static func now_min_q109(lv: Node) -> float:
 	var s: Object = lv.get(&"session") if lv != null else null
 	var ch: Variant = s.get(&"chronicle") if s != null else null
 	if ch is Object and ch != null and (ch as Object).has_method(&"get_tick"):
@@ -993,6 +1440,13 @@ static func now_min(lv: Node) -> float:
 
 
 static func hour_of(lv: Node) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = hour_of_q109(lv)
+	ValleyLife.QE("town_life.hour_of", _qt)
+	return _qr
+
+
+static func hour_of_q109(lv: Node) -> float:
 	# The minute the player sees. The residents' clock follows it a frame later: a card drawn right after an act had passed
 	# six hours still offered the work of a shop that had shut meanwhile.
 	if lv.get(&"atmosphere_rig") is AtmosphereRig and is_instance_valid(lv.get(&"atmosphere_rig")):
@@ -1001,12 +1455,33 @@ static func hour_of(lv: Node) -> float:
 
 
 static func today(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = today_q109(lv)
+	ValleyLife.QE("town_life.today", _qt)
+	return _qr
+
+
+static func today_q109(lv: Node) -> int:
 	return int(floor(now_min(lv) / 1440.0))
 
 
 static func _seed(s: Object) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _seed_q109(s)
+	ValleyLife.QE("town_life._seed", _qt)
+	return _qr
+
+
+static func _seed_q109(s: Object) -> int:
 	return int(s.get(&"world_seed")) if s != null else 1
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q109(lv)
+	ValleyLife.QE("town_life._slot", _qt)
+	return _qr
+
+
+static func _slot_q109(lv: Node) -> int:
 	return int(lv.get(&"local_slot")) if lv != null else 0

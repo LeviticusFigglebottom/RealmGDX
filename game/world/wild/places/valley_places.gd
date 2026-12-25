@@ -96,45 +96,115 @@ func _init() -> void:
 # ------------------------------------------------------------------ readers
 
 static func _session(lv: Node) -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q117(lv)
+	ValleyLife.QE("valley_places._session", _qt)
+	return _qr
+
+
+static func _session_q117(lv: Node) -> ValleySession:
 	return lv.get(&"session") as ValleySession if lv != null else null
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q117(lv)
+	ValleyLife.QE("valley_places._slot", _qt)
+	return _qr
+
+
+static func _slot_q117(lv: Node) -> int:
 	return int(lv.get(&"local_slot")) if lv != null else 0
 
 
 static func _world(lv: Node) -> ValleyWorld:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyWorld = _world_q117(lv)
+	ValleyLife.QE("valley_places._world", _qt)
+	return _qr
+
+
+static func _world_q117(lv: Node) -> ValleyWorld:
 	return lv.get(&"world") as ValleyWorld if lv != null else null
 
 
 func store(lv: Node) -> WildPlacesStore:
+	var _qt := ValleyLife.QB()
+	var _qr: WildPlacesStore = store_q117(lv)
+	ValleyLife.QE("valley_places.store", _qt)
+	return _qr
+
+
+func store_q117(lv: Node) -> WildPlacesStore:
 	var s := _session(lv)
 	return WildPlacesStore.of(s) if s != null else null
 
 
 static func _tick(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _tick_q117(lv)
+	ValleyLife.QE("valley_places._tick", _qt)
+	return _qr
+
+
+static func _tick_q117(lv: Node) -> int:
 	var s := _session(lv)
 	return int(s.chronicle.call(&"get_tick")) if s != null and s.chronicle != null else 0
 
 
 static func today(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = today_q117(lv)
+	ValleyLife.QE("valley_places.today", _qt)
+	return _qr
+
+
+static func today_q117(lv: Node) -> int:
 	return _tick(lv) / TICKS_PER_DAY
 
 
 static func hour(lv: Node) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = hour_q117(lv)
+	ValleyLife.QE("valley_places.hour", _qt)
+	return _qr
+
+
+static func hour_q117(lv: Node) -> float:
 	return float(posmod(_tick(lv), TICKS_PER_DAY)) / 60.0
 
 
 func _seed(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _seed_q117(lv)
+	ValleyLife.QE("valley_places._seed", _qt)
+	return _qr
+
+
+func _seed_q117(lv: Node) -> int:
 	var s := _session(lv)
 	return int(s.world_seed) if s != null else 1
 
 
 func _settlement_row(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _settlement_row_q117(lv)
+	ValleyLife.QE("valley_places._settlement_row", _qt)
+	return _qr
+
+
+func _settlement_row_q117(lv: Node) -> Dictionary:
 	return _home_row(_session(lv))
 
 
 static func _home_row(s: ValleySession) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _home_row_q117(s)
+	ValleyLife.QE("valley_places._home_row", _qt)
+	return _qr
+
+
+static func _home_row_q117(s: ValleySession) -> Dictionary:
 	if s == null or s.chronicle == null:
 		return {}
 	for r_v: Variant in s.chronicle.call(&"get_settlements"):
@@ -145,6 +215,13 @@ static func _home_row(s: ValleySession) -> Dictionary:
 
 ## The world's pull on the land and its people: famine, war (the valley's realm), prosperity.
 func world_facts(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = world_facts_q117(lv)
+	ValleyLife.QE("valley_places.world_facts", _qt)
+	return _qr
+
+
+func world_facts_q117(lv: Node) -> Dictionary:
 	var row := _settlement_row(lv)
 	var war := false
 	var s := _session(lv)
@@ -158,6 +235,12 @@ func world_facts(lv: Node) -> Dictionary:
 # ------------------------------------------------------------------ the plan
 
 func ensure_plan(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	ensure_plan_q117(lv)
+	ValleyLife.QE("valley_places.ensure_plan", _qt)
+
+
+func ensure_plan_q117(lv: Node) -> void:
 	var w := _world(lv)
 	if w == null or w.landscape == null:
 		return
@@ -180,6 +263,13 @@ func ensure_plan(lv: Node) -> void:
 ## Where the places, nests and grounds stand on `landscape` for `s` (no side effects): {places, nests}. ValleyWorld
 ## asks it before the flora is sown, so each stands in a clearing (lane N review, ValleySight.clear_for_places).
 func layout(landscape: Object, s: ValleySession) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = layout_q117(landscape, s)
+	ValleyLife.QE("valley_places.layout", _qt)
+	return _qr
+
+
+func layout_q117(landscape: Object, s: ValleySession) -> Dictionary:
 	var t := WildPlaces.ValleyTerrain.new(landscape)
 	var nests: Array = []
 	var reserved: Array = []
@@ -206,6 +296,13 @@ func layout(landscape: Object, s: ValleySession) -> Dictionary:
 static var _country_kept: Dictionary = {}
 
 static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, world_seed: int, valley_rows: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _country_places_q117(p_wp, t, world_seed, valley_rows)
+	ValleyLife.QE("valley_places._country_places", _qt)
+	return _qr
+
+
+static func _country_places_q117(p_wp: WildPlaces, t: WildCountry.RegionTerrain, world_seed: int, valley_rows: Array) -> Array:
 	var id := t.d.get_instance_id()
 	if int(_country_kept.get("design", 0)) != id or int(_country_kept.get("seed", 0)) != world_seed:
 		var t0 := Time.get_ticks_usec()
@@ -222,6 +319,12 @@ static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, worl
 
 ## ValleyWorld, before the country's woods are sown: their ground is kept from the first block on, on a load as well.
 static func hold_country(landscape: Object, region: Object, hamlets: Array, s: ValleySession, world: Object) -> void:
+	var _qt := ValleyLife.QB()
+	hold_country_q117(landscape, region, hamlets, s, world)
+	ValleyLife.QE("valley_places.hold_country", _qt)
+
+
+static func hold_country_q117(landscape: Object, region: Object, hamlets: Array, s: ValleySession, world: Object) -> void:
 	var woods: Object = region.get(&"places") as Object if region != null else null
 	if s == null or not is_instance_valid(woods) or not woods.has_method(&"hold"):
 		return
@@ -237,6 +340,12 @@ static func hold_country(landscape: Object, region: Object, hamlets: Array, s: V
 
 ## REALM_REGION=1: the country's own places, once a world (they hang on the seed and the region's design only).
 func _plan_country(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_plan_country_q117(lv)
+	ValleyLife.QE("valley_places._plan_country", _qt)
+
+
+func _plan_country_q117(lv: Node) -> void:
 	var w := _world(lv)
 	var region: Object = w.get(&"region") if w != null else null
 	if region == null or region.get(&"design") == null:
@@ -261,6 +370,12 @@ func _plan_country(lv: Node) -> void:
 
 ## The scenic places' own forms (scenic_stand.gd), and the woods told to keep off their ground.
 func _stand_scenic(lv: Node, w: Object, region: Object) -> void:
+	var _qt := ValleyLife.QB()
+	_stand_scenic_q117(lv, w, region)
+	ValleyLife.QE("valley_places._stand_scenic", _qt)
+
+
+func _stand_scenic_q117(lv: Node, w: Object, region: Object) -> void:
 	if is_instance_valid(scenic):
 		scenic.queue_free()
 	scenic = ScenicStand.new()
@@ -270,6 +385,12 @@ func _stand_scenic(lv: Node, w: Object, region: Object) -> void:
 
 
 func _tend_scenic(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_tend_scenic_q117(lv)
+	ValleyLife.QE("valley_places._tend_scenic", _qt)
+
+
+func _tend_scenic_q117(lv: Node) -> void:
 	if not is_instance_valid(scenic):
 		return
 	var a := lv.get(&"player_actor") as Node3D
@@ -281,16 +402,37 @@ func _tend_scenic(lv: Node) -> void:
 
 ## How dark it is out of doors, 0 to 1, for the lamps.
 static func darkness(h: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = darkness_q117(h)
+	ValleyLife.QE("valley_places.darkness", _qt)
+	return _qr
+
+
+static func darkness_q117(h: float) -> float:
 	return clampf(maxf((h - 18.5) / 1.5, (6.5 - h) / 1.5), 0.0, 1.0)
 
 
 func place_by_id(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = place_by_id_q117(id)
+	ValleyLife.QE("valley_places.place_by_id", _qt)
+	return _qr
+
+
+func place_by_id_q117(id: String) -> Dictionary:
 	var p := plan_row(id)
 	return p if not p.is_empty() else (_nature_rows.get(id, {}) as Dictionary)
 
 
 ## A planned place (the valley's or the country's), never a set piece.
 func plan_row(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = plan_row_q117(id)
+	ValleyLife.QE("valley_places.plan_row", _qt)
+	return _qr
+
+
+func plan_row_q117(id: String) -> Dictionary:
 	for p: Dictionary in plan_list:
 		if String(p["id"]) == id:
 			return p
@@ -298,6 +440,13 @@ func plan_row(id: String) -> Dictionary:
 
 
 func nest_by_id(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = nest_by_id_q117(id)
+	ValleyLife.QE("valley_places.nest_by_id", _qt)
+	return _qr
+
+
+func nest_by_id_q117(id: String) -> Dictionary:
 	for n: Dictionary in nest_list:
 		if String(n["id"]) == id:
 			return n
@@ -306,6 +455,13 @@ func nest_by_id(id: String) -> Dictionary:
 
 ## Where a place stands (tests walk there): a place id, a nest id or a POI id (its first place).
 func pos_of(lv: Node, id: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = pos_of_q117(lv, id)
+	ValleyLife.QE("valley_places.pos_of", _qt)
+	return _qr
+
+
+func pos_of_q117(lv: Node, id: String) -> Vector3:
 	ensure_plan(lv)
 	for p: Dictionary in plan_list:
 		if String(p["id"]) == id or String(p["poi"]) == id:
@@ -317,6 +473,13 @@ func pos_of(lv: Node, id: String) -> Vector3:
 # ------------------------------------------------------------------ the nests' days
 
 func nest_state(lv: Node, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = nest_state_q117(lv, id)
+	ValleyLife.QE("valley_places.nest_state", _qt)
+	return _qr
+
+
+func nest_state_q117(lv: Node, id: String) -> Dictionary:
 	var st := store(lv)
 	if st == null:
 		return {}
@@ -330,6 +493,12 @@ func nest_state(lv: Node, id: String) -> Dictionary:
 
 ## Lives every nest and ground to today (once a day). The world's facts are read at the day's turn.
 func live_to_today(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	live_to_today_q117(lv)
+	ValleyLife.QE("valley_places.live_to_today", _qt)
+
+
+func live_to_today_q117(lv: Node) -> void:
 	var st := store(lv)
 	if st == null:
 		return
@@ -357,6 +526,13 @@ func live_to_today(lv: Node) -> void:
 
 ## The living den nearest to this town in the Chronicle, {} when there is none (or the world has no dens: an older save).
 func history_den(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = history_den_q117(lv)
+	ValleyLife.QE("valley_places.history_den", _qt)
+	return _qr
+
+
+func history_den_q117(lv: Node) -> Dictionary:
 	var s := _session(lv)
 	if s == null or s.chronicle == null:
 		return {}
@@ -371,6 +547,12 @@ func history_den(lv: Node) -> Dictionary:
 ## The nest that is the town's den in the history lives by it: a strong den there is a fuller nest here, and when the
 ## town's men have emptied it, it is empty here, until beasts come back to it there (cloud PR).
 func _live_with_history(lv: Node, id: String, ns: Dictionary, facts: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_live_with_history_q117(lv, id, ns, facts)
+	ValleyLife.QE("valley_places._live_with_history", _qt)
+
+
+func _live_with_history_q117(lv: Node, id: String, ns: Dictionary, facts: Dictionary) -> void:
 	var den := history_den(lv)
 	facts.erase("den")
 	if not den.is_empty():
@@ -389,6 +571,12 @@ func _live_with_history(lv: Node, id: String, ns: Dictionary, facts: Dictionary)
 
 
 func _mirror_lair(lv: Node, id: String, ns: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_mirror_lair_q117(lv, id, ns)
+	ValleyLife.QE("valley_places._mirror_lair", _qt)
+
+
+func _mirror_lair_q117(lv: Node, id: String, ns: Dictionary) -> void:
 	var s := _session(lv)
 	var ref := int(wn.rec(id).get("lair_ref", 0))
 	if s == null or ref == 0 or s.lair_sim == null or not s.lair_sim.lairs_by_id.has(ref):
@@ -403,6 +591,13 @@ func _mirror_lair(lv: Node, id: String, ns: Dictionary) -> void:
 ## How near a place's prompt is offered: a place is an area (a ring of stones, a camp, a battlefield), not a post
 ## (QA audit 1 #10: the explorer stood 6-12 m from the stones, the den, the hollow and the camp and had nothing to press).
 func reach_of(id: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = reach_of_q117(id)
+	ValleyLife.QE("valley_places.reach_of", _qt)
+	return _qr
+
+
+func reach_of_q117(id: String) -> float:
 	var rm: Dictionary = wp.valley.get("reach_m", {})
 	var p := place_by_id(id)
 	if not p.is_empty() and (String(p["poi"]).begins_with(NAT_POI) or String(p["poi"]).begins_with("site:")):
@@ -422,6 +617,13 @@ func reach_of(id: String) -> float:
 
 
 func vantage_by_id(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = vantage_by_id_q117(id)
+	ValleyLife.QE("valley_places.vantage_by_id", _qt)
+	return _qr
+
+
+func vantage_by_id_q117(id: String) -> Dictionary:
 	for v_v: Variant in wp.valley.get("vantages", []):
 		if VANTAGE_PREFIX + String((v_v as Dictionary).get("id", "")) == id:
 			return v_v
@@ -429,6 +631,13 @@ func vantage_by_id(id: String) -> Dictionary:
 
 
 func vantage_pos(lv: Node, id: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = vantage_pos_q117(lv, id)
+	ValleyLife.QE("valley_places.vantage_pos", _qt)
+	return _qr
+
+
+func vantage_pos_q117(lv: Node, id: String) -> Vector3:
 	var v := vantage_by_id(id)
 	var w := _world(lv)
 	if v.is_empty() or w == null:
@@ -439,6 +648,13 @@ func vantage_pos(lv: Node, id: String) -> Vector3:
 
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q117(lv, pos, _fwd)
+	ValleyLife.QE("valley_places.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q117(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	ensure_plan(lv)
 	var out: Array = []
 	var run_m := float((wp.valley.get("reach_m", {}) as Dictionary).get("running", 0.0)) if _speed > RUN_MPS else 0.0
@@ -470,6 +686,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q117(lv, t)
+	ValleyLife.QE("valley_places.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q117(lv: Node, t: Dictionary) -> String:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	var vt := vantage_by_id(id)
 	if not vt.is_empty():
@@ -485,6 +708,13 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q117(lv, t)
+	ValleyLife.QE("valley_places.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q117(lv: Node, t: Dictionary) -> bool:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	if not vantage_by_id(id).is_empty():
 		look_out(lv, id)
@@ -514,10 +744,23 @@ var _speed_at := Vector3.INF
 ## The next eased speed after `moved_m` in `dt`. Bounded: a hitch crams several physics steps into one short frame, and a trip
 ## moves the body a long way in one; either would keep a place's words away after he has long stood still.
 static func eased_speed(was: float, moved_m: float, dt: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = eased_speed_q117(was, moved_m, dt)
+	ValleyLife.QE("valley_places.eased_speed", _qt)
+	return _qr
+
+
+static func eased_speed_q117(was: float, moved_m: float, dt: float) -> float:
 	return lerpf(was, minf(moved_m / maxf(dt, 0.0001), SPEED_CAP_MPS), clampf(dt * 10.0, 0.0, 1.0))
 
 
 func _track_speed(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_track_speed_q117(lv, dt)
+	ValleyLife.QE("valley_places._track_speed", _qt)
+
+
+func _track_speed_q117(lv: Node, dt: float) -> void:
 	var a := lv.get(&"player_actor") as Node3D
 	if a == null or not is_instance_valid(a) or dt <= 0.0:
 		return
@@ -531,6 +774,12 @@ var _day_people: Array[String] = []     # StandIns ids of those who work or live
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q117(lv, dt)
+	ValleyLife.QE("valley_places.on_valley_tick", _qt)
+
+
+func on_valley_tick_q117(lv: Node, dt: float) -> void:
 	_lv = lv
 	_track_speed(lv, dt)
 	hunt.tick(lv, dt)
@@ -556,6 +805,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 # ------------------------------------------------------------------ found
 
 func _discover(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_discover_q117(lv)
+	ValleyLife.QE("valley_places._discover", _qt)
+
+
+func _discover_q117(lv: Node) -> void:
 	var actor := lv.get(&"player_actor") as Node3D
 	var st := store(lv)
 	if actor == null or not is_instance_valid(actor) or st == null:
@@ -575,6 +830,13 @@ func _discover(lv: Node) -> void:
 ## How far off a place may be seen and found: a valley place within valley.sight.sight_m, a country place within
 ## country.sight_m, a nest or ground within its reach plus 6 m (never under the valley's).
 func sight_m_of(id: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = sight_m_of_q117(id)
+	ValleyLife.QE("valley_places.sight_m_of", _qt)
+	return _qr
+
+
+func sight_m_of_q117(id: String) -> float:
 	var base := float((wp.valley.get("sight", {}) as Dictionary).get("sight_m", DISCOVER_M))
 	var p := plan_row(id)
 	if not p.is_empty():
@@ -588,6 +850,13 @@ func sight_m_of(id: String) -> float:
 
 ## The way the player looks (flat): the camera's yaw, else the body's facing.
 func facing(lv: Node) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = facing_q117(lv)
+	ValleyLife.QE("valley_places.facing", _qt)
+	return _qr
+
+
+func facing_q117(lv: Node) -> Vector3:
 	var pc: Variant = lv.get(&"player_ctrl")
 	if pc is Object and is_instance_valid(pc) and (pc as Object).get(&"cam_yaw") != null:
 		var yaw := float((pc as Object).get(&"cam_yaw"))
@@ -602,6 +871,13 @@ func facing(lv: Node) -> Vector3:
 ## walls through a physics ray)? {seen, why}.
 ## `tall`: how high the thing there stands; its top shows over what hides its foot.
 func sees(lv: Node, at: Vector3, sight_m: float, tall := 0.0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sees_q117(lv, at, sight_m, tall)
+	ValleyLife.QE("valley_places.sees", _qt)
+	return _qr
+
+
+func sees_q117(lv: Node, at: Vector3, sight_m: float, tall := 0.0) -> Dictionary:
 	var actor := lv.get(&"player_actor") as Node3D
 	var w := _world(lv)
 	if actor == null or w == null:
@@ -623,6 +899,13 @@ func sees(lv: Node, at: Vector3, sight_m: float, tall := 0.0) -> Dictionary:
 ## 2 x sight.thin_m across, are looked past, as anyone does by a step to the side; a thicker wood hides.
 ## Somebody walking by hides nothing (lane N, ValleySight.blocker): only what stands is asked.
 func _wall_ray(from: Vector3, to: Vector3, actor: Node3D) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _wall_ray_q117(from, to, actor)
+	ValleyLife.QE("valley_places._wall_ray", _qt)
+	return _qr
+
+
+func _wall_ray_q117(from: Vector3, to: Vector3, actor: Node3D) -> bool:
 	if not actor.is_inside_tree():
 		return false
 	var space := actor.get_world_3d().direct_space_state if actor.get_world_3d() != null else null
@@ -654,6 +937,13 @@ func _wall_ray(from: Vector3, to: Vector3, actor: Node3D) -> bool:
 
 ## Is what a ray met a trunk, a post, a stone: an upright box or drum no wider than `half_m` either way?
 static func _is_thin(hit: Dictionary, half_m: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_thin_q117(hit, half_m)
+	ValleyLife.QE("valley_places._is_thin", _qt)
+	return _qr
+
+
+static func _is_thin_q117(hit: Dictionary, half_m: float) -> bool:
 	var sh := PhysicsServer3D.body_get_shape(hit["rid"], int(hit["shape"]))
 	var d: Variant = PhysicsServer3D.shape_get_data(sh)
 	if d is Vector3:                                       # a box: its half extents
@@ -663,6 +953,13 @@ static func _is_thin(hit: Dictionary, half_m: float) -> bool:
 
 ## From how far the local slot finds a place at the least: DISCOVER_M + scouting.find_m_add (cloud SK).
 static func discover_m(lv: Node) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = discover_m_q117(lv)
+	ValleyLife.QE("valley_places.discover_m", _qt)
+	return _qr
+
+
+static func discover_m_q117(lv: Node) -> float:
 	var s: Object = lv.get(&"session") as Object if lv != null else null
 	var bk := SkillBook.of(s) if s != null else null
 	return DISCOVER_M + (bk.fx(_slot(lv), "scouting.find_m_add") if bk != null else 0.0)
@@ -670,6 +967,13 @@ static func discover_m(lv: Node) -> float:
 
 ## Remembers a place as found by this slot: a toast, a journal line, a pin on the map. False when already found.
 func discover(lv: Node, id: String, quiet := false) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = discover_q117(lv, id, quiet)
+	ValleyLife.QE("valley_places.discover", _qt)
+	return _qr
+
+
+func discover_q117(lv: Node, id: String, quiet := false) -> bool:
 	var st := store(lv)
 	var p := plan_row(id)                               # a set piece is never "found" (nor pinned)
 	var n := nest_by_id(id) if p.is_empty() else {}
@@ -709,6 +1013,13 @@ func discover(lv: Node, id: String, quiet := false) -> bool:
 
 ## What a found place is called and where it is: [{id, title, pos}] for every place, nest and ground.
 func _all_spots() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _all_spots_q117()
+	ValleyLife.QE("valley_places._all_spots", _qt)
+	return _qr
+
+
+func _all_spots_q117() -> Array:
 	var out: Array = []
 	for p: Dictionary in plan_list:
 		out.append({"id": String(p["id"]), "title": String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("title", p["poi"])), "pos": p["pos"]})
@@ -718,6 +1029,13 @@ func _all_spots() -> Array:
 
 
 func _dir_word(from: Vector3, to: Vector3) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _dir_word_q117(from, to)
+	ValleyLife.QE("valley_places._dir_word", _qt)
+	return _qr
+
+
+func _dir_word_q117(from: Vector3, to: Vector3) -> String:
 	var dirs: Array = (wp.data.get("words", {}) as Dictionary).get("dirs", [])
 	if dirs.size() != 8:
 		return ""
@@ -728,6 +1046,13 @@ func _dir_word(from: Vector3, to: Vector3) -> String:
 ## Marks on the map the places not yet found by this slot: the nearest `max_n` within `radius_m` of `from` (all of
 ## them when max_n <= 0). Quiet: the caller says it in one line. Returns [{id, title, dist, dir}].
 func reveal_near(lv: Node, from: Vector3, radius_m: float, max_n := 1) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = reveal_near_q117(lv, from, radius_m, max_n)
+	ValleyLife.QE("valley_places.reveal_near", _qt)
+	return _qr
+
+
+func reveal_near_q117(lv: Node, from: Vector3, radius_m: float, max_n := 1) -> Array:
 	var st := store(lv)
 	if st == null:
 		return []
@@ -750,6 +1075,13 @@ func reveal_near(lv: Node, from: Vector3, radius_m: float, max_n := 1) -> Array:
 
 
 static func _titles(rs: Array) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _titles_q117(rs)
+	ValleyLife.QE("valley_places._titles", _qt)
+	return _qr
+
+
+static func _titles_q117(rs: Array) -> String:
 	var t: Array[String] = []
 	for r: Dictionary in rs:
 		t.append(String(r["title"]))
@@ -758,6 +1090,13 @@ static func _titles(rs: Array) -> String:
 
 ## E at a vantage: every place within its reveal_m not yet found goes on the map, once a day.
 func look_out(lv: Node, vid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = look_out_q117(lv, vid)
+	ValleyLife.QE("valley_places.look_out", _qt)
+	return _qr
+
+
+func look_out_q117(lv: Node, vid: String) -> Dictionary:
 	var v := vantage_by_id(vid)
 	var st := store(lv)
 	var w: Dictionary = wp.data.get("words", {})
@@ -781,6 +1120,13 @@ func look_out(lv: Node, vid: String) -> Dictionary:
 
 
 func is_discovered(lv: Node, id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_discovered_q117(lv, id)
+	ValleyLife.QE("valley_places.is_discovered", _qt)
+	return _qr
+
+
+func is_discovered_q117(lv: Node, id: String) -> bool:
 	var st := store(lv)
 	return st != null and (st.slot(_slot(lv))["discovered"] as Dictionary).has(id)
 
@@ -788,6 +1134,13 @@ func is_discovered(lv: Node, id: String) -> bool:
 # ------------------------------------------------------------------ the story the Chronicle gives
 
 func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = lore_facts_q117(lv, p)
+	ValleyLife.QE("valley_places.lore_facts", _qt)
+	return _qr
+
+
+func lore_facts_q117(lv: Node, p: Dictionary) -> Dictionary:
 	var out := {}
 	var s := _session(lv)
 	if s == null or s.chronicle == null:
@@ -832,12 +1185,26 @@ func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
 ## A Chronicle event as the valley would tell it: a sentence without the record's tag, date or state words
 ## (AUDIT_2 #9: "SITUATION threat opens in Pellaemund").
 static func event_words(ev: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = event_words_q117(ev)
+	ValleyLife.QE("valley_places.event_words", _qt)
+	return _qr
+
+
+static func event_words_q117(ev: Dictionary) -> String:
 	return ChronicleFormat.told(String(ev.get("text", "")))
 
 
 ## How long ago this place's battle was: its own site's, or (a battlefield place of the valley's own) the nearest
 ## battle the Chronicle recorded near this town. -1 = no battle of its own (no looters, nothing fresh).
 func _battle_years_ago(lv: Node, p: Dictionary, bat: Dictionary, year: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _battle_years_ago_q117(lv, p, bat, year)
+	ValleyLife.QE("valley_places._battle_years_ago", _qt)
+	return _qr
+
+
+func _battle_years_ago_q117(lv: Node, p: Dictionary, bat: Dictionary, year: int) -> int:
 	var s := _session(lv)
 	var own := String((p.get("site", {}) as Dictionary).get("kind", "")) == "battlefield"
 	var near_town := s != null and int(bat.get("near", 0)) == int(s.active_settlement_id)
@@ -848,6 +1215,13 @@ func _battle_years_ago(lv: Node, p: Dictionary, bat: Dictionary, year: int) -> i
 
 ## The facts a place's state needs (no lore): cheap enough for the roads' draws.
 func _state_facts(lv: Node, p: Dictionary, wf: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _state_facts_q117(lv, p, wf)
+	ValleyLife.QE("valley_places._state_facts", _qt)
+	return _qr
+
+
+func _state_facts_q117(lv: Node, p: Dictionary, wf: Dictionary) -> Dictionary:
 	var f := {"prosperity": float(wf.get("prosperity", 1.0))}
 	var site: Dictionary = p.get("site", {})
 	if String(site.get("kind", "")) == "battlefield":
@@ -860,6 +1234,13 @@ func _state_facts(lv: Node, p: Dictionary, wf: Dictionary) -> Dictionary:
 
 
 func _nearest_site(ch: Object, kind: String, hx: Vector2) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _nearest_site_q117(ch, kind, hx)
+	ValleyLife.QE("valley_places._nearest_site", _qt)
+	return _qr
+
+
+func _nearest_site_q117(ch: Object, kind: String, hx: Vector2) -> Dictionary:
 	var best: Dictionary = {}
 	var bd := INF
 	for r_v: Variant in ch.call(&"get_sites", kind):
@@ -872,6 +1253,13 @@ func _nearest_site(ch: Object, kind: String, hx: Vector2) -> Dictionary:
 
 
 func _town_events(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _town_events_q117(lv)
+	ValleyLife.QE("valley_places._town_events", _qt)
+	return _qr
+
+
+func _town_events_q117(lv: Node) -> Array:
 	var s := _session(lv)
 	var ch: Object = s.chronicle
 	var n := int(ch.call(&"event_count")) if ch.has_method(&"event_count") else 0
@@ -887,6 +1275,13 @@ func _town_events(lv: Node) -> Array:
 ## A Chronicle line as people tell it: no state tag ("ARMY", "SITUATION threat opens in ..."), one sentence, a full stop
 ## (QA audit 2: the barrow and the mills told the raw line).
 static func told(raw: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = told_q117(raw)
+	ValleyLife.QE("valley_places.told", _qt)
+	return _qr
+
+
+static func told_q117(raw: String) -> String:
 	var p := ChronicleFormat.parse_event_line(raw)
 	var line := String(ChronicleFormat.prose(String(p["tag"]), String(p["body"]))).strip_edges()
 	return line if line == "" or line.right(1) in [".", "!", "?", "\""] else line + "."
@@ -895,6 +1290,12 @@ static func told(raw: String) -> String:
 # ------------------------------------------------------------------ the card
 
 func open_card(lv: Node, type: String, id: String, notice: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	open_card_q117(lv, type, id, notice)
+	ValleyLife.QE("valley_places.open_card", _qt)
+
+
+func open_card_q117(lv: Node, type: String, id: String, notice: Dictionary) -> void:
 	_lv = lv
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -916,6 +1317,13 @@ func open_card(lv: Node, type: String, id: String, notice: Dictionary) -> void:
 
 
 func _ctx(lv: Node, p: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _ctx_q117(lv, p)
+	ValleyLife.QE("valley_places._ctx", _qt)
+	return _qr
+
+
+func _ctx_q117(lv: Node, p: Dictionary) -> Dictionary:
 	var st := store(lv)
 	var s := _session(lv)
 	var facts := lore_facts(lv, p)
@@ -929,6 +1337,13 @@ func _ctx(lv: Node, p: Dictionary) -> Dictionary:
 
 ## The crag's outlaws are the valley's own (ValleyCombatEncounters): the camp is empty while none of them stands.
 func _camp_occupied(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _camp_occupied_q117(lv)
+	ValleyLife.QE("valley_places._camp_occupied", _qt)
+	return _qr
+
+
+func _camp_occupied_q117(lv: Node) -> bool:
 	var ce: Object = lv.get(&"combat_encounters")
 	if ce == null or not ce.has_method(&"get_target_status"):
 		return true
@@ -943,6 +1358,13 @@ func _camp_occupied(lv: Node) -> bool:
 
 
 func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _place_spec_q117(lv, id, notice)
+	ValleyLife.QE("valley_places._place_spec", _qt)
+	return _qr
+
+
+func _place_spec_q117(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	var p := place_by_id(id)
 	var poi := String(p["poi"])
 	var e: Dictionary = wp.places.get(poi, {})
@@ -979,6 +1401,13 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 
 
 func _active_boons(lv: Node) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = _active_boons_q117(lv)
+	ValleyLife.QE("valley_places._active_boons", _qt)
+	return _qr
+
+
+func _active_boons_q117(lv: Node) -> Array[String]:
 	var out: Array[String] = []
 	var st := store(lv)
 	var b: Dictionary = st.slot(_slot(lv))["boons"]
@@ -997,11 +1426,25 @@ func _active_boons(lv: Node) -> Array[String]:
 
 ## What a boon does (wild_places.json boons.<id>.does): reveal, ward, luck, omen.
 func boon_does(id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = boon_does_q117(id)
+	ValleyLife.QE("valley_places.boon_does", _qt)
+	return _qr
+
+
+func boon_does_q117(id: String) -> String:
 	return String((wp.data.get("boons", {}).get(id, {}) as Dictionary).get("does", ""))
 
 
 ## True while the slot holds a live boon that does `what`.
 func has_boon_kind(lv: Node, what: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_boon_kind_q117(lv, what)
+	ValleyLife.QE("valley_places.has_boon_kind", _qt)
+	return _qr
+
+
+func has_boon_kind_q117(lv: Node, what: String) -> bool:
 	var st := store(lv)
 	if st == null:
 		return false
@@ -1014,6 +1457,13 @@ func has_boon_kind(lv: Node, what: String) -> bool:
 
 
 func _unfound_left(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _unfound_left_q117(lv)
+	ValleyLife.QE("valley_places._unfound_left", _qt)
+	return _qr
+
+
+func _unfound_left_q117(lv: Node) -> bool:
 	var st := store(lv)
 	if st == null:
 		return false
@@ -1025,6 +1475,12 @@ func _unfound_left(lv: Node) -> bool:
 
 
 func _on_card_choice(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q117(choice_id)
+	ValleyLife.QE("valley_places._on_card_choice", _qt)
+
+
+func _on_card_choice_q117(choice_id: String) -> void:
 	var lv := _lv
 	if lv == null or not is_instance_valid(lv) or _open.is_empty():
 		return
@@ -1033,6 +1489,13 @@ func _on_card_choice(choice_id: String) -> void:
 
 ## Takes a choice on the open card (the card's button does this). Returns the outcome (tests read last_outcome).
 func choose(lv: Node, choice_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q117(lv, choice_id)
+	ValleyLife.QE("valley_places.choose", _qt)
+	return _qr
+
+
+func choose_q117(lv: Node, choice_id: String) -> Dictionary:
 	var type := String(_open.get("type", ""))
 	var id := String(_open.get("id", ""))
 	var res: Dictionary
@@ -1058,6 +1521,13 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 
 
 func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _place_choice_q117(lv, id, choice_id)
+	ValleyLife.QE("valley_places._place_choice", _qt)
+	return _qr
+
+
+func _place_choice_q117(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var p := place_by_id(id)
 	var poi := String(p["poi"])
 	var ctx := _ctx(lv, p)
@@ -1143,6 +1613,12 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 ## nature_acts.json `risk`: drawn once a use (RealmRng: the place, the day, the slot, the act); a luck boon held
 ## before the act makes it rarer. On a hit its keys replace the act's and its words are what you are told.
 func _strike_risk(lv: Node, id: String, choice_id: String, r: Dictionary, day: int) -> void:
+	var _qt := ValleyLife.QB()
+	_strike_risk_q117(lv, id, choice_id, r, day)
+	ValleyLife.QE("valley_places._strike_risk", _qt)
+
+
+func _strike_risk_q117(lv: Node, id: String, choice_id: String, r: Dictionary, day: int) -> void:
 	var risk: Dictionary = r.get("risk", {})
 	if risk.is_empty():
 		return
@@ -1164,6 +1640,12 @@ func _strike_risk(lv: Node, id: String, choice_id: String, r: Dictionary, day: i
 ## nature_acts.json `trace`: who camped here (drawn from `traces`); the road director is offered that kind near here
 ## for trace_days (encounter_hooks), and the card says so.
 func _read_trace(lv: Node, p: Dictionary, r: Dictionary, day: int) -> void:
+	var _qt := ValleyLife.QB()
+	_read_trace_q117(lv, p, r, day)
+	ValleyLife.QE("valley_places._read_trace", _qt)
+
+
+func _read_trace_q117(lv: Node, p: Dictionary, r: Dictionary, day: int) -> void:
 	var trs: Array = acts.get("traces", [])
 	if trs.is_empty():
 		return
@@ -1181,6 +1663,13 @@ func _read_trace(lv: Node, p: Dictionary, r: Dictionary, day: int) -> void:
 
 ## The traces this slot read and that still hold near `pos`: [{kind, xz: Vector2, day, key}].
 func traces_near(lv: Node, pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = traces_near_q117(lv, pos)
+	ValleyLife.QE("valley_places.traces_near", _qt)
+	return _qr
+
+
+func traces_near_q117(lv: Node, pos: Vector3) -> Array:
 	var out: Array = []
 	var st := store(lv)
 	if st == null:
@@ -1202,6 +1691,13 @@ func traces_near(lv: Node, pos: Vector3) -> Array:
 ## The object that answers items_in(Rect2) -> [{kind, pos: Vector2, yaw, radius, key, biome}]: a test's, else the
 ## region's set pieces (RegionPager.places, the PC nature lane; absent on a build without it). null when none.
 func nature_api(lv: Node) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = nature_api_q117(lv)
+	ValleyLife.QE("valley_places.nature_api", _qt)
+	return _qr
+
+
+func nature_api_q117(lv: Node) -> Object:
 	if nature_source != null:
 		return nature_source
 	var w := _world(lv)
@@ -1218,6 +1714,13 @@ func nature_api(lv: Node) -> Object:
 
 ## The set pieces of the ten kinds that invite a hand near `pos` (NAT_REACH_LOOK_M), as place rows (poi n:<kind>).
 func nature_near(lv: Node, pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = nature_near_q117(lv, pos)
+	ValleyLife.QE("valley_places.nature_near", _qt)
+	return _qr
+
+
+func nature_near_q117(lv: Node, pos: Vector3) -> Array:
 	var api := nature_api(lv)
 	if api == null:
 		return []
@@ -1245,11 +1748,24 @@ func nature_near(lv: Node, pos: Vector3) -> Array:
 
 ## The copper the slot holds (the valley's one wallet, ValleySurfaces), and a change to it mirrored to ValleyPurse.
 func _money(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _money_q117(lv)
+	ValleyLife.QE("valley_places._money", _qt)
+	return _qr
+
+
+func _money_q117(lv: Node) -> int:
 	var s := _session(lv)
 	return s.surfaces.call(&"coin_of", _slot(lv)) if s != null and s.surfaces != null else 0  # theme-lint: ok (ValleySurfaces API name)
 
 
 func _pay(lv: Node, delta_cp: int) -> void:
+	var _qt := ValleyLife.QB()
+	_pay_q117(lv, delta_cp)
+	ValleyLife.QE("valley_places._pay", _qt)
+
+
+func _pay_q117(lv: Node, delta_cp: int) -> void:
 	var s := _session(lv)
 	if delta_cp == 0 or s == null or s.surfaces == null:
 		return
@@ -1261,6 +1777,13 @@ func _pay(lv: Node, delta_cp: int) -> void:
 
 ## Puts goods into the slot's pack (the item ledger's commodities, through ValleyEconomyBinding.award_hoard_result).
 func give(lv: Node, goods: Array) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = give_q117(lv, goods)
+	ValleyLife.QE("valley_places.give", _qt)
+	return _qr
+
+
+func give_q117(lv: Node, goods: Array) -> Dictionary:
 	var eco := ValleyEconomyBinding.of(lv)
 	if eco == null:
 		return {"ok": false}
@@ -1269,6 +1792,12 @@ func give(lv: Node, goods: Array) -> Dictionary:
 
 ## Heals (positive) or hurts (negative) the player's body by a share of its max health; a hurt never kills.
 func _heal(lv: Node, share: float) -> void:
+	var _qt := ValleyLife.QB()
+	_heal_q117(lv, share)
+	ValleyLife.QE("valley_places._heal", _qt)
+
+
+func _heal_q117(lv: Node, share: float) -> void:
 	if is_zero_approx(share):
 		return
 	var actor := lv.get(&"player_actor") as RigActor
@@ -1279,6 +1808,12 @@ func _heal(lv: Node, share: float) -> void:
 
 
 func _toast(lv: Node, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q117(lv, text)
+	ValleyLife.QE("valley_places._toast", _qt)
+
+
+func _toast_q117(lv: Node, text: String) -> void:
 	toast_log.append(text)
 	if toast_log.size() > 24:
 		toast_log.remove_at(0)
@@ -1288,6 +1823,12 @@ func _toast(lv: Node, text: String) -> void:
 
 
 func _rumour(lv: Node, rid: String, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_rumour_q117(lv, rid, text)
+	ValleyLife.QE("valley_places._rumour", _qt)
+
+
+func _rumour_q117(lv: Node, rid: String, text: String) -> void:
 	var s := _session(lv)
 	var ql: Object = s.get(&"quest_log") if s != null else null
 	if ql != null and text != "":
@@ -1295,6 +1836,12 @@ func _rumour(lv: Node, rid: String, text: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_dismissed_q117()
+	ValleyLife.QE("valley_places._on_card_dismissed", _qt)
+
+
+func _on_card_dismissed_q117() -> void:
 	_open = {}
 	if _lv != null and is_instance_valid(_lv) and _lv.has_method(&"sync_modal_input_state"):
 		_lv.call(&"sync_modal_input_state", true)
@@ -1303,6 +1850,13 @@ func _on_card_dismissed() -> void:
 # ------------------------------------------------------------------ hunting grounds and nests
 
 func _nwords(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _nwords_q117(id)
+	ValleyLife.QE("valley_places._nwords", _qt)
+	return _qr
+
+
+func _nwords_q117(id: String) -> Dictionary:
 	var w: Dictionary = wn.words().duplicate()
 	var rw: Dictionary = wn.rec(id).get("words", {})
 	w.merge(rw.get("say", {}) as Dictionary, true)          # a place's own way of saying a shared line
@@ -1312,12 +1866,26 @@ func _nwords(id: String) -> Dictionary:
 
 
 func _hour_word(h: float) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _hour_word_q117(h)
+	ValleyLife.QE("valley_places._hour_word", _qt)
+	return _qr
+
+
+func _hour_word_q117(h: float) -> String:
 	var a := wn.activity_at(h)
 	var hw: Dictionary = wn.words().get("hour_words", {})
 	return String(hw.get("high" if a >= 0.9 else ("mid" if a >= 0.6 else "low"), ""))
 
 
 func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _nest_spec_q117(lv, id, notice)
+	ValleyLife.QE("valley_places._nest_spec", _qt)
+	return _qr
+
+
+func _nest_spec_q117(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	var ns := nest_state(lv, id)
 	var nw := _nwords(id)
 	var w: Dictionary = nw["w"]
@@ -1361,6 +1929,13 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 
 
 func _raids_word(id: String, ns: Dictionary, day: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _raids_word_q117(id, ns, day)
+	ValleyLife.QE("valley_places._raids_word", _qt)
+	return _qr
+
+
+func _raids_word_q117(id: String, ns: Dictionary, day: int) -> String:
 	var w: Dictionary = _nwords(id)["w"]
 	if wn.is_cleared(ns):
 		return String(w.get("raids_none", ""))
@@ -1370,6 +1945,13 @@ func _raids_word(id: String, ns: Dictionary, day: int) -> String:
 
 
 func _yield_words(goods: Array) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _yield_words_q117(goods)
+	ValleyLife.QE("valley_places._yield_words", _qt)
+	return _qr
+
+
+func _yield_words_q117(goods: Array) -> String:
 	if goods.is_empty():
 		return "nothing worth carrying home"
 	var parts: Array[String] = []
@@ -1380,6 +1962,13 @@ func _yield_words(goods: Array) -> String:
 
 ## What the hero brings home of `goods` under New Journey's rule on gathering; what comes to nothing is left out.
 func _brought_home(lv: Node, goods: Array, key: int, day: int, n: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _brought_home_q117(lv, goods, key, day, n)
+	ValleyLife.QE("valley_places._brought_home", _qt)
+	return _qr
+
+
+func _brought_home_q117(lv: Node, goods: Array, key: int, day: int, n: int) -> Array:
 	var out: Array = []
 	for i in goods.size():
 		var g: Dictionary = goods[i]
@@ -1390,6 +1979,13 @@ func _brought_home(lv: Node, goods: Array, key: int, day: int, n: int) -> Array:
 
 
 func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _ground_choice_q117(lv, id, choice_id)
+	ValleyLife.QE("valley_places._ground_choice", _qt)
+	return _qr
+
+
+func _ground_choice_q117(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var slot := _slot(lv)
 	var st := store(lv)
 	var slot_st := st.slot(slot)
@@ -1470,6 +2066,13 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 
 
 func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _nest_choice_q117(lv, id, choice_id)
+	ValleyLife.QE("valley_places._nest_choice", _qt)
+	return _qr
+
+
+func _nest_choice_q117(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var ns := nest_state(lv, id)
 	var nw := _nwords(id)
 	var w: Dictionary = nw["w"]
@@ -1546,6 +2149,12 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 
 ## Goods, coppers and the words of a nest's `find` or `left` record, into the slot's pack and purse and the outcome.
 func _leave_goods(lv: Node, rec: Dictionary, out: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_leave_goods_q117(lv, rec, out)
+	ValleyLife.QE("valley_places._leave_goods", _qt)
+
+
+func _leave_goods_q117(lv: Node, rec: Dictionary, out: Dictionary) -> void:
 	if rec.is_empty():
 		return
 	var goods: Array = (rec.get("goods", []) as Array).duplicate(true)
@@ -1560,6 +2169,12 @@ func _leave_goods(lv: Node, rec: Dictionary, out: Dictionary) -> void:
 ## A driven-off pack lies low: the valley's own wolves break off and do not start on anyone who walks by until the
 ## pause is over (they still answer a blow). Read from the den's state every tick, so a save and a load keep it.
 func _calm_pack(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_calm_pack_q117(lv)
+	ValleyLife.QE("valley_places._calm_pack", _qt)
+
+
+func _calm_pack_q117(lv: Node) -> void:
 	var ce: Object = lv.get(&"combat_encounters")
 	if ce == null or not ce.has_method(&"set_wolves_lie_low"):
 		return
@@ -1571,6 +2186,12 @@ func _calm_pack(lv: Node) -> void:
 ## Clears a nest: its beasts gone, its raids stopped, and LairSim's lair of the same den cleared too. The nest that is the
 ## town's den in the history (wild_nests.json `history`) is emptied there as well when a player did it.
 func clear_nest(lv: Node, id: String, by_player := true) -> void:
+	var _qt := ValleyLife.QB()
+	clear_nest_q117(lv, id, by_player)
+	ValleyLife.QE("valley_places.clear_nest", _qt)
+
+
+func clear_nest_q117(lv: Node, id: String, by_player := true) -> void:
 	var ns := nest_state(lv, id)
 	var day := today(lv)
 	wn.clear(id, ns, day)
@@ -1589,6 +2210,13 @@ func clear_nest(lv: Node, id: String, by_player := true) -> void:
 
 ## The wolf den's fight: the valley's own pack (ValleyCombatEncounters) wakes and comes for the player.
 func _wake_pack(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _wake_pack_q117(lv)
+	ValleyLife.QE("valley_places._wake_pack", _qt)
+	return _qr
+
+
+func _wake_pack_q117(lv: Node) -> bool:
 	var ce: Object = lv.get(&"combat_encounters")
 	if ce == null or not ce.has_method(&"get_target_status") or not ce.has_method(&"_alert_wolf_pack"):
 		return false
@@ -1610,6 +2238,13 @@ var _prowl_key := ""
 ## (`prowl_beasts` or more), it comes down to one of the roads outside the town, another one each night (cloud PR: a road
 ## in a Dark Age is a danger of its own; where no strong den lives the wolves stay in their wood).
 func prowl_spot(lv: Node) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = prowl_spot_q117(lv)
+	ValleyLife.QE("valley_places.prowl_spot", _qt)
+	return _qr
+
+
+func prowl_spot_q117(lv: Node) -> Vector3:
 	var h := hour(lv)
 	if h >= PROWL_TO and h < PROWL_FROM:
 		return Vector3.INF
@@ -1643,6 +2278,12 @@ func prowl_spot(lv: Node) -> Vector3:
 
 
 func _send_pack(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_send_pack_q117(lv)
+	ValleyLife.QE("valley_places._send_pack", _qt)
+
+
+func _send_pack_q117(lv: Node) -> void:
 	var ce: Object = lv.get(&"combat_encounters")
 	if ce == null or not ce.has_method(&"set_wolf_prowl"):
 		return
@@ -1659,6 +2300,12 @@ func _send_pack(lv: Node) -> void:
 
 ## Each of the pack's wolves that dies is one fewer in the den; the den's last makes it cleared.
 func _watch_wolves(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_watch_wolves_q117(lv)
+	ValleyLife.QE("valley_places._watch_wolves", _qt)
+
+
+func _watch_wolves_q117(lv: Node) -> void:
 	var ce: Object = lv.get(&"combat_encounters")
 	if ce == null or not ce.has_method(&"get_target_status"):
 		return
@@ -1685,6 +2332,13 @@ func _watch_wolves(lv: Node) -> void:
 # ------------------------------------------------------------------ the roads (the "wild" director's draws)
 
 func encounter_hooks(lv: Node, pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = encounter_hooks_q117(lv, pos)
+	ValleyLife.QE("valley_places.encounter_hooks", _qt)
+	return _qr
+
+
+func encounter_hooks_q117(lv: Node, pos: Vector3) -> Array:
 	ensure_plan(lv)
 	live_to_today(lv)
 	var out: Array = []
@@ -1733,6 +2387,12 @@ func encounter_hooks(lv: Node, pos: Vector3) -> Array:
 
 
 func on_encounter_outcome(lv: Node, hook: Dictionary, choice: String, outcome: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	on_encounter_outcome_q117(lv, hook, choice, outcome)
+	ValleyLife.QE("valley_places.on_encounter_outcome", _qt)
+
+
+func on_encounter_outcome_q117(lv: Node, hook: Dictionary, choice: String, outcome: Dictionary) -> void:
 	var st := store(lv)
 	if st == null:
 		return
@@ -1768,6 +2428,12 @@ func on_encounter_outcome(lv: Node, hook: Dictionary, choice: String, outcome: D
 
 ## The model a place shows is data: wild_places.json valley.props (by the place's id, else by its template).
 func _build_markers(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_build_markers_q117(lv)
+	ValleyLife.QE("valley_places._build_markers", _qt)
+
+
+func _build_markers_q117(lv: Node) -> void:
 	if _markers != null and is_instance_valid(_markers):
 		_markers.queue_free()
 		_markers = null
@@ -1802,6 +2468,13 @@ func _build_markers(lv: Node) -> void:
 ## The way a big model faces so that it stands on the side of the point with the fewest trees through it and the most
 ## level ground; the side away from the town where nothing tells them apart.
 func _clear_side(w: Object, at: Vector3, face: float, sz: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _clear_side_q117(w, at, face, sz)
+	ValleyLife.QE("valley_places._clear_side", _qt)
+	return _qr
+
+
+func _clear_side_q117(w: Object, at: Vector3, face: float, sz: Vector3) -> float:
 	var ow: Variant = w.get(&"overworld")
 	var cells: Dictionary = (ow as Object).get(&"_tree_cells") if ow is Object and is_instance_valid(ow) else {}
 	var best := face
@@ -1828,6 +2501,12 @@ func _clear_side(w: Object, at: Vector3, face: float, sz: Vector3) -> float:
 
 ## A big model stands behind the place's own point as seen from the town (the point stays clear to walk up to).
 func _stand_prop(si: StandIns, w: Object, model: String, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_stand_prop_q117(si, w, model, at)
+	ValleyLife.QE("valley_places._stand_prop", _qt)
+
+
+func _stand_prop_q117(si: StandIns, w: Object, model: String, at: Vector3) -> void:
 	var props: Dictionary = wp.valley.get("props", {})
 	var k := float((props.get("scale", {}) as Dictionary).get(model, 1.0))
 	var sz := AiVoxelModels.size_m(model) * k

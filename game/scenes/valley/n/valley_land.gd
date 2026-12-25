@@ -87,6 +87,13 @@ var _surfaces_bound: Object = null
 
 
 static func of(p_host: Node) -> ValleyLand:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyLand = of_q48(p_host)
+	ValleyLife.QE("valley_land.of", _qt)
+	return _qr
+
+
+static func of_q48(p_host: Node) -> ValleyLand:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is ValleyLand:
 		return n as ValleyLand
@@ -98,38 +105,94 @@ static func of(p_host: Node) -> ValleyLand:
 
 
 static func data() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = data_q48()
+	ValleyLife.QE("valley_land.data", _qt)
+	return _qr
+
+
+static func data_q48() -> Dictionary:
 	return AiData.load_doc("land")
 
 
 static func cfg(section: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cfg_q48(section)
+	ValleyLife.QE("valley_land.cfg", _qt)
+	return _qr
+
+
+static func cfg_q48(section: String) -> Dictionary:
 	return data().get(section, {}) as Dictionary
 
 
 static func line(key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = line_q48(key)
+	ValleyLife.QE("valley_land.line", _qt)
+	return _qr
+
+
+static func line_q48(key: String) -> String:
 	return String((data().get("lines", {}) as Dictionary).get(key, ""))
 
 
 static func tool_row(tool_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = tool_row_q48(tool_id)
+	ValleyLife.QE("valley_land.tool_row", _qt)
+	return _qr
+
+
+static func tool_row_q48(tool_id: String) -> Dictionary:
 	return (data().get("tools", {}) as Dictionary).get(tool_id, {}) as Dictionary
 
 
 func _slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q48()
+	ValleyLife.QE("valley_land._slot", _qt)
+	return _qr
+
+
+func _slot_q48() -> int:
 	return int(host.get("local_slot")) if host != null else 0
 
 
 ## The land the strip or the bank lies in: the walked town's own, unless a pack's data names one.
 func _land_of(place: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _land_of_q48(place)
+	ValleyLife.QE("valley_land._land_of", _qt)
+	return _qr
+
+
+func _land_of_q48(place: Dictionary) -> String:
 	var named := String(place.get("biome", ""))
 	var sess := _session()
 	return named if named != "" or sess == null else LandOf.here(sess)
 
 
 func _session() -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q48()
+	ValleyLife.QE("valley_land._session", _qt)
+	return _qr
+
+
+func _session_q48() -> ValleySession:
 	var s: Variant = host.get("session") if host != null else null
 	return s as ValleySession if s is ValleySession else null
 
 
 func _actor(slot: int) -> RigActor:
+	var _qt := ValleyLife.QB()
+	var _qr: RigActor = _actor_q48(slot)
+	ValleyLife.QE("valley_land._actor", _qt)
+	return _qr
+
+
+func _actor_q48(slot: int) -> RigActor:
 	if host == null or slot != _slot():
 		return null
 	var a: Variant = host.get("player_actor")
@@ -149,11 +212,25 @@ var _seen_stands := -1
 
 ## Does he have the strip, or animals in the pen?
 func _holds(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _holds_q48(slot)
+	ValleyLife.QE("valley_land._holds", _qt)
+	return _qr
+
+
+func _holds_q48(slot: int) -> bool:
 	var rec: Dictionary = slots.get(slot, {})
 	return int(rec.get("rent_until", -1)) >= 0 or int(rec.get("hens", 0)) + int(rec.get("goats", 0)) > 0
 
 
 func _stands() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _stands_q48()
+	ValleyLife.QE("valley_land._stands", _qt)
+	return _qr
+
+
+func _stands_q48() -> Dictionary:
 	var out := kept_stands.duplicate(true)
 	if world != null and is_instance_valid(world) and not places.is_empty():
 		var here := {}
@@ -166,6 +243,12 @@ func _stands() -> Dictionary:
 
 
 func _on_ground() -> void:
+	var _qt := ValleyLife.QB()
+	_on_ground_q48()
+	ValleyLife.QE("valley_land._on_ground", _qt)
+
+
+func _on_ground_q48() -> void:
 	_stale = true
 	build.call_deferred(world, visuals)
 
@@ -173,6 +256,12 @@ func _on_ground() -> void:
 ## Places the land's places on `p_world` (idempotent per world), wires the save capture, the clock and the market
 ## listener, and puts back what the last load restored.
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
+	var _qt := ValleyLife.QB()
+	build_q48(p_world, p_visuals)
+	ValleyLife.QE("valley_land.build", _qt)
+
+
+func build_q48(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
 	if p_world == null or p_world.landscape == null:
 		return
 	var sess := _session()
@@ -225,11 +314,23 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 
 ## A day of those who work for `slot`, here and above Halungard.
 func _hands_day(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_hands_day_q48(slot)
+	ValleyLife.QE("valley_land._hands_day", _qt)
+
+
+func _hands_day_q48(slot: int) -> void:
 	hands.day(slot)
 	upland.day(slot)
 
 
 func _clear() -> void:
+	var _qt := ValleyLife.QB()
+	_clear_q48()
+	ValleyLife.QE("valley_land._clear", _qt)
+
+
+func _clear_q48() -> void:
 	for c in get_children():
 		if c == _card:
 			continue
@@ -239,6 +340,12 @@ func _clear() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q48()
+	ValleyLife.QE("valley_land._exit_tree", _qt)
+
+
+func _exit_tree_q48() -> void:
 	var sess := _session()
 	var ad := ValleyLandSave.adapter_of(sess) if sess != null else null
 	if ad != null:
@@ -253,6 +360,12 @@ func _exit_tree() -> void:
 
 
 func _bind_clock() -> void:
+	var _qt := ValleyLife.QB()
+	_bind_clock_q48()
+	ValleyLife.QE("valley_land._bind_clock", _qt)
+
+
+func _bind_clock_q48() -> void:
 	var c: Variant = host.get(&"living_clock") if host != null else null
 	if c is Object and is_instance_valid(c) and c != _clock and (c as Object).has_signal(&"chronicle_advanced"):
 		if _clock != null and is_instance_valid(_clock) and _clock.is_connected(&"chronicle_advanced", _on_chronicle_advanced):
@@ -262,6 +375,12 @@ func _bind_clock() -> void:
 
 
 func _bind_surfaces() -> void:
+	var _qt := ValleyLife.QB()
+	_bind_surfaces_q48()
+	ValleyLife.QE("valley_land._bind_surfaces", _qt)
+
+
+func _bind_surfaces_q48() -> void:
 	var sess := _session()
 	var sf: ValleySurfaces = sess.surfaces if sess != null else null
 	if sf == _surfaces_bound:
@@ -279,6 +398,13 @@ func _bind_surfaces() -> void:
 
 ## Where a landmark (or "prop:<id>", a grounded prop's use point) stands, null when the valley has none.
 func _landmark(near: String) -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = _landmark_q48(near)
+	ValleyLife.QE("valley_land._landmark", _qt)
+	return _qr
+
+
+func _landmark_q48(near: String) -> Variant:
 	if near.begins_with("prop:"):
 		return ValleyGroundedProps.use_point_of(host, near.substr(5))
 	var lm: Dictionary = world.landscape.landmarks
@@ -286,6 +412,12 @@ func _landmark(near: String) -> Variant:
 
 
 func _place(row: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_place_q48(row)
+	ValleyLife.QE("valley_land._place", _qt)
+
+
+func _place_q48(row: Dictionary) -> void:
 	var at: Variant = _landmark(String(row.get("near", "")))
 	if not (at is Vector3):
 		push_warning("ValleyLand: no landmark %s for %s" % [String(row.get("near", "")), String(row.get("id", ""))])
@@ -310,6 +442,13 @@ func _place(row: Dictionary) -> void:
 
 ## The holder of the bodies that stand at the land's places.
 func keepers() -> StandIns:
+	var _qt := ValleyLife.QB()
+	var _qr: StandIns = keepers_q48()
+	ValleyLife.QE("valley_land.keepers", _qt)
+	return _qr
+
+
+func keepers_q48() -> StandIns:
 	if _keepers == null or not is_instance_valid(_keepers):
 		_keepers = StandIns.new()
 		_keepers.name = "LandKeepers"
@@ -324,6 +463,12 @@ var _keeper_ids: Array[String] = []
 
 ## Who the card speaks of (the farmer, the miller's boy, the buyer), beside the place's things while the day lasts.
 func _stand_keeper(id: String, pos: Vector3, k: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_stand_keeper_q48(id, pos, k)
+	ValleyLife.QE("valley_land._stand_keeper", _qt)
+
+
+func _stand_keeper_q48(id: String, pos: Vector3, k: Dictionary) -> void:
 	if not k.has("look") or not StandIns.shown():
 		return
 	keepers()
@@ -337,6 +482,13 @@ func _stand_keeper(id: String, pos: Vector3, k: Dictionary) -> void:
 ## The nearest standing spot to `want`: open ground (no road bed, building lot, site or tree), or for a fishing place
 ## a bank: dry ground within a couple of metres of open water.
 func _find_ground(want: Vector2, bank: bool) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _find_ground_q48(want, bank)
+	ValleyLife.QE("valley_land._find_ground", _qt)
+	return _qr
+
+
+func _find_ground_q48(want: Vector2, bank: bool) -> Vector2:
 	var gp := ValleyGroundedProps.of(host)
 	var can_ask := gp.world == world
 	for ring in 25:
@@ -359,6 +511,12 @@ func _find_ground(want: Vector2, bank: bool) -> Vector2:
 
 
 func _draw_props(id: String, pos: Vector3, props: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_draw_props_q48(id, pos, props)
+	ValleyLife.QE("valley_land._draw_props", _qt)
+
+
+func _draw_props_q48(id: String, pos: Vector3, props: Array) -> void:
 	var parts: Array = []
 	for p_v: Variant in props:
 		var p: Array = p_v
@@ -376,12 +534,26 @@ func _draw_props(id: String, pos: Vector3, props: Array) -> void:
 
 
 func place_pos(id: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = place_pos_q48(id)
+	ValleyLife.QE("valley_land.place_pos", _qt)
+	return _qr
+
+
+func place_pos_q48(id: String) -> Vector3:
 	return (places.get(id, {}) as Dictionary).get("pos", Vector3.INF)
 
 
 # ------------------------------------------------------------------ state
 
 func _new_shared() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _new_shared_q48()
+	ValleyLife.QE("valley_land._new_shared", _qt)
+	return _qr
+
+
+func _new_shared_q48() -> Dictionary:
 	var stock := {}
 	for k: String in STOCKS:
 		stock[k] = int(cfg(k).get("stock_max", 0))
@@ -389,21 +561,49 @@ func _new_shared() -> Dictionary:
 
 
 static func _new_slot() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _new_slot_q48()
+	ValleyLife.QE("valley_land._new_slot", _qt)
+	return _qr
+
+
+static func _new_slot_q48() -> Dictionary:
 	return {"rent_until": -1, "hens": 0, "goats": 0, "fed_day": -1, "eggs": 0, "milk": 0,
 		"caught": 0, "dug": 0, "hunted": 0, "harvested": 0, "best_g": 0, "scraps": 0, "sold": {}}
 
 
 func _ensure_slot(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _ensure_slot_q48(slot)
+	ValleyLife.QE("valley_land._ensure_slot", _qt)
+	return _qr
+
+
+func _ensure_slot_q48(slot: int) -> Dictionary:
 	if not slots.has(slot):
 		slots[slot] = _new_slot()
 	return slots[slot]
 
 
 func slot_state(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = slot_state_q48(slot)
+	ValleyLife.QE("valley_land.slot_state", _qt)
+	return _qr
+
+
+func slot_state_q48(slot: int) -> Dictionary:
 	return _ensure_slot(slot).duplicate(true)
 
 
 func has_tool(slot: int, tool_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_tool_q48(slot, tool_id)
+	ValleyLife.QE("valley_land.has_tool", _qt)
+	return _qr
+
+
+func has_tool_q48(slot: int, tool_id: String) -> bool:
 	if tool_id == "hoe":
 		return rented(slot)
 	return tool_item(slot, tool_id) != null
@@ -411,6 +611,13 @@ func has_tool(slot: int, tool_id: String) -> bool:
 
 ## The session's ItemLedger (the one inventory), or null outside a booted valley.
 func _ledger() -> ItemLedger:
+	var _qt := ValleyLife.QB()
+	var _qr: ItemLedger = _ledger_q48()
+	ValleyLife.QE("valley_land._ledger", _qt)
+	return _qr
+
+
+func _ledger_q48() -> ItemLedger:
 	var s := _session()
 	var m9: Variant = s.get(&"m9_world") if s != null else null
 	var led: Variant = (m9 as Object).get(&"item_ledger") if m9 is Object else null
@@ -418,12 +625,26 @@ func _ledger() -> ItemLedger:
 
 
 func _ledger_on(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _ledger_on_q48(slot)
+	ValleyLife.QE("valley_land._ledger_on", _qt)
+	return _qr
+
+
+func _ledger_on_q48(slot: int) -> bool:
 	var led := _ledger()
 	return led != null and led.is_slot_active(slot)
 
 
 ## The thing `tool_id` is in the pack (data tools.<id>.thing -> ItemLedger item `kit.<thing>`), carried, or null.
 func tool_item(slot: int, tool_id: String) -> ItemModel:
+	var _qt := ValleyLife.QB()
+	var _qr: ItemModel = tool_item_q48(slot, tool_id)
+	ValleyLife.QE("valley_land.tool_item", _qt)
+	return _qr
+
+
+func tool_item_q48(slot: int, tool_id: String) -> ItemModel:
 	var thing := String(tool_row(tool_id).get("thing", ""))
 	if thing == "" or not _ledger_on(slot):
 		return null
@@ -435,11 +656,25 @@ func tool_item(slot: int, tool_id: String) -> ItemModel:
 
 ## Cloud Y, the hunt: a bow that looses arrows, and is his own (a lender's practice bow is not).
 static func is_bow(it: ItemModel) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_bow_q48(it)
+	ValleyLife.QE("valley_land.is_bow", _qt)
+	return _qr
+
+
+static func is_bow_q48(it: ItemModel) -> bool:
 	return GearCatalog.kind(it) == &"weapon" and GearCatalog.archetype_of(it) == "recurve_bow" and not it.craft_spec.has(ValleyGear.LOAN_KEY)
 
 
 ## The slot's own bow; a bundle bought from the warden before bows were real ones is strung for him. Null: he has none.
 func string_bow(slot: int) -> ItemModel:
+	var _qt := ValleyLife.QB()
+	var _qr: ItemModel = string_bow_q48(slot)
+	ValleyLife.QE("valley_land.string_bow", _qt)
+	return _qr
+
+
+func string_bow_q48(slot: int) -> ItemModel:
 	var it := tool_item(slot, "bow")
 	if it != null and not is_bow(it):
 		_ledger().remove_item(slot, it.item_id)
@@ -450,6 +685,13 @@ func string_bow(slot: int) -> ItemModel:
 
 ## Makes the tool a thing the slot owns, into the pack (not the hand). False when there is no ledger to hold it.
 func _mint_tool(slot: int, tool_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _mint_tool_q48(slot, tool_id)
+	ValleyLife.QE("valley_land._mint_tool", _qt)
+	return _qr
+
+
+func _mint_tool_q48(slot: int, tool_id: String) -> bool:
 	var thing := String(tool_row(tool_id).get("thing", ""))
 	var s := _session()
 	if thing == "" or s == null or not _ledger_on(slot):
@@ -467,25 +709,60 @@ func _mint_tool(slot: int, tool_id: String) -> bool:
 
 
 func rented(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = rented_q48(slot)
+	ValleyLife.QE("valley_land.rented", _qt)
+	return _qr
+
+
+func rented_q48(slot: int) -> bool:
 	return int(_ensure_slot(slot)["rent_until"]) >= _day()
 
 
 func stock(kind: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = stock_q48(kind)
+	ValleyLife.QE("valley_land.stock", _qt)
+	return _qr
+
+
+func stock_q48(kind: String) -> int:
 	return int((shared.get("stock", {}) as Dictionary).get(kind, 0))
 
 
 # ------------------------------------------------------------------ time
 
 func _tick_now() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _tick_now_q48()
+	ValleyLife.QE("valley_land._tick_now", _qt)
+	return _qr
+
+
+func _tick_now_q48() -> int:
 	var s := _session()
 	return int(s.chronicle.call(&"get_tick")) if (s != null and s.chronicle != null) else 0
 
 
 func _day() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _day_q48()
+	ValleyLife.QE("valley_land._day", _qt)
+	return _qr
+
+
+func _day_q48() -> int:
 	return _tick_now() / 1440
 
 
 func _hour() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _hour_q48()
+	ValleyLife.QE("valley_land._hour", _qt)
+	return _qr
+
+
+func _hour_q48() -> float:
 	var rig: Variant = host.get(&"atmosphere_rig") if host != null else null
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		return (rig as AtmosphereRig).get_hour()
@@ -494,6 +771,13 @@ func _hour() -> float:
 
 ## The season the valley's calendar shows (WeatherClimateSim), lower case; the farm's own reckoning without one.
 func season() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = season_q48()
+	ValleyLife.QE("valley_land.season", _qt)
+	return _qr
+
+
+func season_q48() -> String:
 	var s := _session()
 	var ws: Variant = s.get(&"weather_sim") if s != null else null
 	if ws is WeatherClimateSim:
@@ -504,6 +788,12 @@ func season() -> String:
 ## The livelihoods' day follows the Chronicle's (it is the day the farm ticks and the crops are sown on), shifted so
 ## its own season reckoning agrees with the calendar's.
 func _sync_livelihoods_day(tick: int = -1) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_livelihoods_day_q48(tick)
+	ValleyLife.QE("valley_land._sync_livelihoods_day", _qt)
+
+
+func _sync_livelihoods_day_q48(tick: int = -1) -> void:
 	var s := _session()
 	if s == null or s.livelihoods == null:
 		return
@@ -516,12 +806,25 @@ func _sync_livelihoods_day(tick: int = -1) -> void:
 
 
 func _on_chronicle_advanced(_from: int, to_tick: int, _days: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_chronicle_advanced_q48(_from, to_tick, _days)
+	ValleyLife.QE("valley_land._on_chronicle_advanced", _qt)
+
+
+func _on_chronicle_advanced_q48(_from: int, to_tick: int, _days: int) -> void:
 	_sync_livelihoods_day(to_tick)
 
 
 ## The valley's time now in game minutes: the Chronicle's tick plus the minutes the living clock still owes it (the
 ## Chronicle steps by whole hours; the sky and the clock's carry hold the rest).
 func now_minutes() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = now_minutes_q48()
+	ValleyLife.QE("valley_land.now_minutes", _qt)
+	return _qr
+
+
+func now_minutes_q48() -> int:
 	var clock: Variant = host.get(&"living_clock") if host != null else null
 	var owed := 0
 	if clock is LivingClock and is_instance_valid(clock):
@@ -532,6 +835,12 @@ func now_minutes() -> int:
 ## Moves the valley's time on by `minutes` the way sleeping does: the one way time is passed on purpose
 ## (ValleyOrientation.pass_minutes: the living clock, the sky with it, the Chronicle's carry owed on the clock).
 func pass_time(minutes: int) -> void:
+	var _qt := ValleyLife.QB()
+	pass_time_q48(minutes)
+	ValleyLife.QE("valley_land.pass_time", _qt)
+
+
+func pass_time_q48(minutes: int) -> void:
 	if minutes <= 0 or host == null:
 		return
 	ValleyOrientation.pass_minutes(host, minutes)
@@ -543,15 +852,36 @@ func pass_time(minutes: int) -> void:
 ## The share (bp) of its usual growth a place gives in a season (data `seasons`), and what comes back on day `d`: whole
 ## units, the parts carried from day to day so that a season's days add up to its share.
 static func season_bp(kind: String, se: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = season_bp_q48(kind, se)
+	ValleyLife.QE("valley_land.season_bp", _qt)
+	return _qr
+
+
+static func season_bp_q48(kind: String, se: String) -> int:
 	return int(((cfg("seasons").get("regen_bp", {}) as Dictionary).get(kind, {}) as Dictionary).get(se, BP))
 
 
 static func regen_on(kind: String, se: String, d: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = regen_on_q48(kind, se, d)
+	ValleyLife.QE("valley_land.regen_on", _qt)
+	return _qr
+
+
+static func regen_on_q48(kind: String, se: String, d: int) -> int:
 	var a := int(cfg(kind).get("regen_per_day", 0)) * season_bp(kind, se)
 	return ((d + 1) * a) / BP - (d * a) / BP
 
 
 func season_words(kind: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = season_words_q48(kind)
+	ValleyLife.QE("valley_land.season_words", _qt)
+	return _qr
+
+
+func season_words_q48(kind: String) -> String:
 	var name_s := season().capitalize()
 	var w: Dictionary = cfg("seasons").get("words", {})
 	var bp := season_bp(kind, season())
@@ -563,6 +893,13 @@ func season_words(kind: String) -> String:
 ## The buyer's answer to "what is worth bringing": what her stalls are full of, what they want, the season and what comes
 ## after it. `glut`: Callable(good) -> bp; `price`: Callable(good) -> copper; `days`: to the next season (-1 unknown).
 static func buyer_says(se: String, glut: Callable, price: Callable, days: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = buyer_says_q48(se, glut, price, days)
+	ValleyLife.QE("valley_land.buyer_says", _qt)
+	return _qr
+
+
+static func buyer_says_q48(se: String, glut: Callable, price: Callable, days: int) -> String:
 	var w: Dictionary = cfg("seasons").get("words", {})
 	var out: Array[String] = []
 	var worst := ""
@@ -593,6 +930,13 @@ static func buyer_says(se: String, glut: Callable, price: Callable, days: int) -
 
 ## Days till the calendar's season turns, -1 where the season stands still.
 func days_to_next_season() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = days_to_next_season_q48()
+	ValleyLife.QE("valley_land.days_to_next_season", _qt)
+	return _qr
+
+
+func days_to_next_season_q48() -> int:
 	var s := _session()
 	var ws: Variant = s.get(&"weather_sim") if s != null else null
 	if not (ws is WeatherClimateSim) or not (ws as WeatherClimateSim).knob_seasons:
@@ -601,6 +945,12 @@ func days_to_next_season() -> int:
 
 
 func _catch_up() -> void:
+	var _qt := ValleyLife.QB()
+	_catch_up_q48()
+	ValleyLife.QE("valley_land._catch_up", _qt)
+
+
+func _catch_up_q48() -> void:
 	if shared.is_empty():
 		return
 	_sync_livelihoods_day()
@@ -617,6 +967,12 @@ func _catch_up() -> void:
 
 
 func _one_day(d: int) -> void:
+	var _qt := ValleyLife.QB()
+	_one_day_q48(d)
+	ValleyLife.QE("valley_land._one_day", _qt)
+
+
+func _one_day_q48(d: int) -> void:
 	var st: Dictionary = shared["stock"]
 	var se := season()
 	for k: String in STOCKS:
@@ -663,6 +1019,12 @@ func _one_day(d: int) -> void:
 
 ## The day's turn of `slot`'s order: a promise not kept is told and remembered, a new wish is asked.
 func _orders_day(slot: int, d: int) -> void:
+	var _qt := ValleyLife.QB()
+	_orders_day_q48(slot, d)
+	ValleyLife.QE("valley_land._orders_day", _qt)
+
+
+func _orders_day_q48(slot: int, d: int) -> void:
 	var rec := _ensure_slot(slot)
 	var o: Dictionary = rec.get("order", {})
 	var seed_v := _seed()
@@ -682,11 +1044,24 @@ func _orders_day(slot: int, d: int) -> void:
 
 
 func _seed() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _seed_q48()
+	ValleyLife.QE("valley_land._seed", _qt)
+	return _qr
+
+
+func _seed_q48() -> int:
 	var s := _session()
 	return int(s.get(&"world_seed")) if (s != null and s.get(&"world_seed") != null) else 1
 
 
 func _order_news(slot: int, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_order_news_q48(slot, text)
+	ValleyLife.QE("valley_land._order_news", _qt)
+
+
+func _order_news_q48(slot: int, text: String) -> void:
 	if slot == _slot():
 		_toast(text)
 	var s := _session()
@@ -696,6 +1071,13 @@ func _order_news(slot: int, text: String) -> void:
 
 
 func _asker_id(key: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _asker_id_q48(key)
+	ValleyLife.QE("valley_land._asker_id", _qt)
+	return _qr
+
+
+func _asker_id_q48(key: String) -> int:
 	var s := _session()
 	var dl: Variant = s.get(&"deeds") if s != null else null
 	return int((dl as ValleyDeeds).person_by_key(key)) if dl is ValleyDeeds else 0
@@ -703,6 +1085,13 @@ func _asker_id(key: String) -> int:
 
 ## Is the neighbour of that key among the living of the town?
 func _asker_lives(key: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _asker_lives_q48(key)
+	ValleyLife.QE("valley_land._asker_lives", _qt)
+	return _qr
+
+
+func _asker_lives_q48(key: String) -> bool:
 	var res: ValleyResidents = _residents()
 	if res == null or _asker_id(key) == 0:
 		return false
@@ -710,6 +1099,13 @@ func _asker_lives(key: String) -> bool:
 
 
 func _residents() -> ValleyResidents:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyResidents = _residents_q48()
+	ValleyLife.QE("valley_land._residents", _qt)
+	return _qr
+
+
+func _residents_q48() -> ValleyResidents:
 	var ai: Variant = host.get(&"ai_director") if host != null else null
 	if ai is AiDirector and (ai as AiDirector).residents != null and is_instance_valid((ai as AiDirector).residents):
 		return (ai as AiDirector).residents
@@ -717,6 +1113,13 @@ func _residents() -> ValleyResidents:
 
 
 func asker_name(key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = asker_name_q48(key)
+	ValleyLife.QE("valley_land.asker_name", _qt)
+	return _qr
+
+
+func asker_name_q48(key: String) -> String:
 	var s := _session()
 	var id := _asker_id(key)
 	return String((s.deeds.store as Object).call(&"display_name", id)) if id != 0 else key
@@ -724,6 +1127,12 @@ func asker_name(key: String) -> String:
 
 ## A kept or broken promise in the neighbour's opinion of the player's person.
 func _regard(slot: int, key: String, opinion: int, familiarity: int) -> void:
+	var _qt := ValleyLife.QB()
+	_regard_q48(slot, key, opinion, familiarity)
+	ValleyLife.QE("valley_land._regard", _qt)
+
+
+func _regard_q48(slot: int, key: String, opinion: int, familiarity: int) -> void:
 	var s := _session()
 	var id := _asker_id(key)
 	if s == null or id == 0:
@@ -732,6 +1141,13 @@ func _regard(slot: int, key: String, opinion: int, familiarity: int) -> void:
 
 
 func order_word(key: String, o: Dictionary, more: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = order_word_q48(key, o, more)
+	ValleyLife.QE("valley_land.order_word", _qt)
+	return _qr
+
+
+func order_word_q48(key: String, o: Dictionary, more: Dictionary = {}) -> String:
 	var w: Dictionary = ValleyOrders.cfg().get("words", {})
 	var k := ValleyOrders.kind(String(o.get("id", "")))
 	var left := int(o.get("until", 0)) - _day()
@@ -744,6 +1160,13 @@ func order_word(key: String, o: Dictionary, more: Dictionary = {}) -> String:
 
 ## The order's lines on the buyer's card: {body, fact, choices}; {} when nobody wants anything.
 func order_rows(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = order_rows_q48(slot)
+	ValleyLife.QE("valley_land.order_rows", _qt)
+	return _qr
+
+
+func order_rows_q48(slot: int) -> Dictionary:
 	var o: Dictionary = _ensure_slot(slot).get("order", {})
 	if o.is_empty() or o.has("sid"):      # a country town's: at its own buyer (town_order_rows)
 		return {}
@@ -751,6 +1174,13 @@ func order_rows(slot: int) -> Dictionary:
 
 
 func _rows_of(slot: int, o: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _rows_of_q48(slot, o)
+	ValleyLife.QE("valley_land._rows_of", _qt)
+	return _qr
+
+
+func _rows_of_q48(slot: int, o: Dictionary) -> Dictionary:
 	var have := _order_have(slot, o)
 	var more := {"have": have}
 	if int(o["taken"]) == 0:
@@ -763,6 +1193,13 @@ func _rows_of(slot: int, o: Dictionary) -> Dictionary:
 ## The neighbours' wishes at a country town's buyer (`here`: ValleyTownHouse.here_of; `askers`: {order kind: who of the town}):
 ## {body, fact, choices}, always with a body. A wish is asked when he asks for one, at that town's prices.
 func town_order_rows(slot: int, here: Dictionary, askers: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = town_order_rows_q48(slot, here, askers)
+	ValleyLife.QE("valley_land.town_order_rows", _qt)
+	return _qr
+
+
+func town_order_rows_q48(slot: int, here: Dictionary, askers: Dictionary) -> Dictionary:
 	_catch_up()
 	var rec := _ensure_slot(slot)
 	var sid := int(here["id"])
@@ -791,6 +1228,13 @@ func town_order_rows(slot: int, here: Dictionary, askers: Dictionary) -> Diction
 
 ## What the stalls of a country town ask for `good` now, over its usual price (its Chronicle's board, SettlementServices).
 func _town_board_bp(here: Dictionary, good: StringName) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _town_board_bp_q48(here, good)
+	ValleyLife.QE("valley_land._town_board_bp", _qt)
+	return _qr
+
+
+func _town_board_bp_q48(here: Dictionary, good: StringName) -> int:
 	var s := _session()
 	var rec := ValleyTownHouse.record(host, int(here["id"]))
 	if rec.is_empty():
@@ -799,6 +1243,13 @@ func _town_board_bp(here: Dictionary, good: StringName) -> int:
 
 
 func town_order(slot: int, here: Dictionary, what: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = town_order_q48(slot, here, what)
+	ValleyLife.QE("valley_land.town_order", _qt)
+	return _qr
+
+
+func town_order_q48(slot: int, here: Dictionary, what: String) -> Dictionary:
 	if int((_ensure_slot(slot).get("order", {}) as Dictionary).get("sid", 0)) != int(here["id"]):
 		return {"ok": false, "line": ""}
 	var out := _order(slot, what)
@@ -808,6 +1259,13 @@ func town_order(slot: int, here: Dictionary, what: String) -> Dictionary:
 
 ## What of `good` his pack must keep for a neighbour he has promised it to (0: nothing).
 func promised(slot: int, good: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = promised_q48(slot, good)
+	ValleyLife.QE("valley_land.promised", _qt)
+	return _qr
+
+
+func promised_q48(slot: int, good: String) -> int:
 	var o: Dictionary = _ensure_slot(slot).get("order", {})
 	if int(o.get("taken", 0)) != 1 or String(o["good"]) != good or ValleyOrders.kind(String(o["id"])).has("bunches"):
 		return 0
@@ -816,11 +1274,25 @@ func promised(slot: int, good: String) -> int:
 
 ## What he could hand over for order `o`, in what it counts (measures, or bunches).
 func _order_have(slot: int, o: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _order_have_q48(slot, o)
+	ValleyLife.QE("valley_land._order_have", _qt)
+	return _qr
+
+
+func _order_have_q48(slot: int, o: Dictionary) -> int:
 	var good := String(o["good"])
 	return ValleyOrders.have(ValleyOrders.kind(String(o["id"])), _goods(slot, StringName(good)), int((_ensure_slot(slot).get("bunches", {}) as Dictionary).get(good, 0)))
 
 
 func _order(slot: int, what: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _order_q48(slot, what)
+	ValleyLife.QE("valley_land._order", _qt)
+	return _qr
+
+
+func _order_q48(slot: int, what: String) -> Dictionary:
 	var rec := _ensure_slot(slot)
 	var o: Dictionary = rec.get("order", {})
 	if o.is_empty():
@@ -857,6 +1329,12 @@ func _order(slot: int, what: String) -> Dictionary:
 
 ## The neighbour he served, met in the street some days on, tells him what came of it. Once; forgotten after a while.
 func _try_thanks(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_try_thanks_q48(slot)
+	ValleyLife.QE("valley_land._try_thanks", _qt)
+
+
+func _try_thanks_q48(slot: int) -> void:
 	var rec := _ensure_slot(slot)
 	var t: Dictionary = rec.get("thanks", {})
 	if t.is_empty() or _day() < int(t["day"]) or (t.has("sid") and _day() <= int(t["day"]) + int(ValleyOrders.cfg().get("thanks_keep_days", 12))):
@@ -884,6 +1362,12 @@ func _try_thanks(slot: int) -> void:
 
 
 func _order_news_quiet(slot: int, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_order_news_quiet_q48(slot, text)
+	ValleyLife.QE("valley_land._order_news_quiet", _qt)
+
+
+func _order_news_quiet_q48(slot: int, text: String) -> void:
 	var s := _session()
 	if s != null and s.surfaces != null and s.surfaces.has_player(slot):
 		s.surfaces.submit(slot, &"add_journal", {"kind": "orders", "title": String((ValleyOrders.cfg().get("words", {}) as Dictionary).get("fact", "")), "body": text})
@@ -892,6 +1376,13 @@ func _order_news_quiet(slot: int, text: String) -> void:
 ## The creel of `slot` as the pages that count a catch see it (the K ledger's homestead card, the livelihood card):
 ## the ledger's Meat & Fish stacks with a caught tick, {fresh, salted}. Zeros outside a session with a ledger.
 static func ledger_creel(session: Object, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = ledger_creel_q48(session, slot)
+	ValleyLife.QE("valley_land.ledger_creel", _qt)
+	return _qr
+
+
+static func ledger_creel_q48(session: Object, slot: int) -> Dictionary:
 	var out := {"fresh": 0, "salted": 0}
 	var m9: Variant = session.get(&"m9_world") if session != null else null
 	var led: Variant = (m9 as Object).get(&"item_ledger") if m9 is Object else null
@@ -906,11 +1397,25 @@ static func ledger_creel(session: Object, slot: int) -> Dictionary:
 
 
 func _fish_good() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _fish_good_q48()
+	ValleyLife.QE("valley_land._fish_good", _qt)
+	return _qr
+
+
+func _fish_good_q48() -> String:
 	return String(cfg("fishing").get("good", "meat_fish"))
 
 
 ## The creel: the slot's stacks of the catch's good that carry the tick they were caught, on the body (copies).
 func creel_rows(slot: int) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = creel_rows_q48(slot)
+	ValleyLife.QE("valley_land.creel_rows", _qt)
+	return _qr
+
+
+func creel_rows_q48(slot: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not _ledger_on(slot):
 		return out
@@ -922,6 +1427,13 @@ func creel_rows(slot: int) -> Array[Dictionary]:
 
 ## Fish in the creel, salted or not (a spoilt one is thrown out at the day's turn).
 func creel_count(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = creel_count_q48(slot)
+	ValleyLife.QE("valley_land.creel_count", _qt)
+	return _qr
+
+
+func creel_count_q48(slot: int) -> int:
 	var n := 0
 	for r: Dictionary in creel_rows(slot):
 		n += int(r.get("count", 0))
@@ -929,6 +1441,13 @@ func creel_count(slot: int) -> int:
 
 
 func _spoil_days(salted: bool) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _spoil_days_q48(salted)
+	ValleyLife.QE("valley_land._spoil_days", _qt)
+	return _qr
+
+
+func _spoil_days_q48(salted: bool) -> float:
 	var fs := cfg("fishing")
 	return float(fs.get("salted_spoil_days", 12.0)) if salted else float(fs.get("spoil_days", 2.0))
 
@@ -936,6 +1455,13 @@ func _spoil_days(salted: bool) -> float:
 ## How fresh a stack of the catch is at `at_tick` (now when -1): ItemLedger.compute_item_freshness over the days since
 ## its fresh_tick, with the stack's own keeping time (salted keeps longer). {ok, freshness, state: fresh..spoiled}.
 func fish_freshness(row: Dictionary, at_tick: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = fish_freshness_q48(row, at_tick)
+	ValleyLife.QE("valley_land.fish_freshness", _qt)
+	return _qr
+
+
+func fish_freshness_q48(row: Dictionary, at_tick: int = -1) -> Dictionary:
 	var led := _ledger()
 	if led == null or not row.has("fresh_tick"):
 		return {"ok": false, "state": "fresh", "freshness": 1.0}
@@ -948,6 +1474,13 @@ func fish_freshness(row: Dictionary, at_tick: int = -1) -> Dictionary:
 
 ## Every place the slot keeps goods: the body ("") and each chest or heap that holds some.
 func _goods_places(slot: int) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = _goods_places_q48(slot)
+	ValleyLife.QE("valley_land._goods_places", _qt)
+	return _qr
+
+
+func _goods_places_q48(slot: int) -> Array[String]:
 	var out: Array[String] = [""]
 	var conts: Dictionary = _ledger().slot_state(slot).get("containers", {})
 	var ids := conts.keys()
@@ -960,6 +1493,13 @@ func _goods_places(slot: int) -> Array[String]:
 
 ## Throws out the catch that has spoilt by `at_tick` (on the body and in chests); the purse loses what was carried.
 func _throw_out_spoilt(slot: int, at_tick: int = -1) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _throw_out_spoilt_q48(slot, at_tick)
+	ValleyLife.QE("valley_land._throw_out_spoilt", _qt)
+	return _qr
+
+
+func _throw_out_spoilt_q48(slot: int, at_tick: int = -1) -> int:
 	if not _ledger_on(slot):
 		return 0
 	var led := _ledger()
@@ -992,6 +1532,12 @@ func _throw_out_spoilt(slot: int, at_tick: int = -1) -> int:
 
 ## Lands `n` fish in the creel: Meat & Fish in the ledger, marked with the tick they were caught.
 func _land_catch(slot: int, n: int) -> void:
+	var _qt := ValleyLife.QB()
+	_land_catch_q48(slot, n)
+	ValleyLife.QE("valley_land._land_catch", _qt)
+
+
+func _land_catch_q48(slot: int, n: int) -> void:
 	if n <= 0:
 		return
 	if not _ledger_on(slot):
@@ -1004,6 +1550,13 @@ func _land_catch(slot: int, n: int) -> void:
 
 ## Salts up to `qty` fresh fish of the creel (the oldest first). Returns how many were salted.
 func _salt_catch(slot: int, qty: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _salt_catch_q48(slot, qty)
+	ValleyLife.QE("valley_land._salt_catch", _qt)
+	return _qr
+
+
+func _salt_catch_q48(slot: int, qty: int) -> int:
 	return salt_in_ledger(_ledger(), slot, qty) if _ledger_on(slot) else 0
 
 
@@ -1014,6 +1567,13 @@ const LEDGER_CATCH := 2147483001
 
 ## A fish salted from the K page: the rule and the price of the bank's own card (a copper of salt a fish).
 static func salt_one(session: Object, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = salt_one_q48(session, slot)
+	ValleyLife.QE("valley_land.salt_one", _qt)
+	return _qr
+
+
+static func salt_one_q48(session: Object, slot: int) -> Dictionary:
 	var m9: Variant = session.get(&"m9_world") if session != null else null
 	var led: ItemLedger = (m9 as Object).get(&"item_ledger") as ItemLedger if m9 is Object else null
 	var surf: ValleySurfaces = session.get(&"surfaces") as ValleySurfaces if session != null else null
@@ -1028,6 +1588,13 @@ static func salt_one(session: Object, slot: int) -> Dictionary:
 
 
 static func salt_in_ledger(led: ItemLedger, slot: int, qty: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = salt_in_ledger_q48(led, slot, qty)
+	ValleyLife.QE("valley_land.salt_in_ledger", _qt)
+	return _qr
+
+
+static func salt_in_ledger_q48(led: ItemLedger, slot: int, qty: int) -> int:
 	if qty <= 0:
 		return 0
 	var good := String(cfg("fishing").get("good", "meat_fish"))
@@ -1053,6 +1620,13 @@ static func salt_in_ledger(led: ItemLedger, slot: int, qty: int) -> int:
 
 
 func _unsalted(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _unsalted_q48(slot)
+	ValleyLife.QE("valley_land._unsalted", _qt)
+	return _qr
+
+
+func _unsalted_q48(slot: int) -> int:
 	var n := 0
 	for r: Dictionary in creel_rows(slot):
 		if String(r.get("freshness_state", "fresh")) == "fresh":
@@ -1064,6 +1638,13 @@ func _unsalted(slot: int) -> int:
 ## fish there move into it and leave the sim. `credited`: a save from before the move, whose fish were counted in the
 ## purse's Meat & Fish already (they are re-marked, not added); otherwise (a cast through the ledger page) they are new.
 func _sweep_sim_creel(slot: int, credited: bool) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _sweep_sim_creel_q48(slot, credited)
+	ValleyLife.QE("valley_land._sweep_sim_creel", _qt)
+	return _qr
+
+
+func _sweep_sim_creel_q48(slot: int, credited: bool) -> int:
 	var s := _session()
 	if s == null or s.livelihoods == null or not _ledger_on(slot) or not s.livelihoods.farming_fishing.has_slot(slot):
 		return 0
@@ -1097,6 +1678,12 @@ func _sweep_sim_creel(slot: int, credited: bool) -> int:
 
 ## A journey saved before the tools were things: each tool the land's record held becomes a thing in the pack, once.
 func _migrate_old_tools(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_migrate_old_tools_q48(slot)
+	ValleyLife.QE("valley_land._migrate_old_tools", _qt)
+
+
+func _migrate_old_tools_q48(slot: int) -> void:
 	var rec := _ensure_slot(slot)
 	var old: Dictionary = rec.get("tools", {}) if rec.get("tools") is Dictionary else {}
 	if old.is_empty() or not _ledger_on(slot):
@@ -1114,6 +1701,13 @@ func _migrate_old_tools(slot: int) -> void:
 # ------------------------------------------------------------------ the market
 
 func _band() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _band_q48()
+	ValleyLife.QE("valley_land._band", _qt)
+	return _qr
+
+
+func _band_q48() -> float:
 	var s := _session()
 	var ov: Variant = s.game_session.config_overrides if (s != null and s.game_session != null) else null
 	if ov is Dictionary and (ov as Dictionary).has("economy.price_band"):
@@ -1124,6 +1718,13 @@ func _band() -> float:
 ## The market's multiplier (bp) for a board mean `base` with `glut` bp off it, kept within economy.price_band
 ## (1/band .. band) and the surfaces' own floor and ceiling.
 static func glutted_bp(base: int, glut: int, band: float) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = glutted_bp_q48(base, glut, band)
+	ValleyLife.QE("valley_land.glutted_bp", _qt)
+	return _qr
+
+
+static func glutted_bp_q48(base: int, glut: int, band: float) -> int:
 	var lo := maxi(ValleySurfaces.MIN_PRICE_MULT_BP, int(ceil(float(BP) / band)))
 	var hi := mini(ValleySurfaces.MAX_PRICE_MULT_BP, int(floor(float(BP) * band)))
 	# Cloud W (AUDIT_2 #3): a negative glut is a dearth (the player bought the stalls bare): the price rises.
@@ -1132,17 +1733,38 @@ static func glutted_bp(base: int, glut: int, band: float) -> int:
 
 ## (whole measures, bunches over) in `bunches` when a measure takes `per`.
 static func whole_measures(bunches: int, per: int) -> Vector2i:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2i = whole_measures_q48(bunches, per)
+	ValleyLife.QE("valley_land.whole_measures", _qt)
+	return _qr
+
+
+static func whole_measures_q48(bunches: int, per: int) -> Vector2i:
 	return Vector2i(bunches / maxi(per, 1), bunches % maxi(per, 1))
 
 
 ## The market's purse a day on: at most `step` nearer to `mean`, from either side (data market.purse_*). It paid for every
 ## sale and was never filled again, so a town that had bought 2000 copper's worth could buy nothing more for good.
 static func purse_after_day(coin: int, mean: int, step: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = purse_after_day_q48(coin, mean, step)
+	ValleyLife.QE("valley_land.purse_after_day", _qt)
+	return _qr
+
+
+static func purse_after_day_q48(coin: int, mean: int, step: int) -> int:
 	return coin + clampi(mean - coin, -maxi(step, 0), maxi(step, 0))
 
 
 ## The glut a day later: it eases by `decay` (a share kept), by at least `least` bp, and always falls while there is any.
 static func glut_after_day(before: int, decay: float, least: int = 1) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = glut_after_day_q48(before, decay, least)
+	ValleyLife.QE("valley_land.glut_after_day", _qt)
+	return _qr
+
+
+static func glut_after_day_q48(before: int, decay: float, least: int = 1) -> int:
 	if before < 0:   # a dearth eases the same way, towards the board's mean
 		return -glut_after_day(-before, decay, least)
 	return maxi(0, mini(before - maxi(least, 1), int(floor(float(before) * clampf(decay, 0.0, 1.0)))))
@@ -1150,6 +1772,13 @@ static func glut_after_day(before: int, decay: float, least: int = 1) -> int:
 
 ## The market's step for `g` (data/ai/land.json market): a thin market (luxury) moves more a unit than a staple.
 static func step_of(m: Dictionary, key: String, g: String, fallback: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = step_of_q48(m, key, g, fallback)
+	ValleyLife.QE("valley_land.step_of", _qt)
+	return _qr
+
+
+static func step_of_q48(m: Dictionary, key: String, g: String, fallback: int) -> int:
 	var by: Variant = m.get(key + "_by_good", {})
 	if by is Dictionary and (by as Dictionary).has(g):
 		return int((by as Dictionary)[g])
@@ -1159,6 +1788,13 @@ static func step_of(m: Dictionary, key: String, g: String, fallback: int) -> int
 ## The share of `g`'s glut left a day later: `glut_keep_per_day` (by good) for a glut the player sold into the stalls,
 ## `decay_per_day` for a dearth he bought them into (`glut` < 0).
 static func keep_of(m: Dictionary, g: String, glut: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = keep_of_q48(m, g, glut)
+	ValleyLife.QE("valley_land.keep_of", _qt)
+	return _qr
+
+
+static func keep_of_q48(m: Dictionary, g: String, glut: int) -> float:
 	var ease := float(m.get("decay_per_day", 0.5))
 	if glut < 0:
 		return ease
@@ -1172,6 +1808,13 @@ static func keep_of(m: Dictionary, g: String, glut: int) -> float:
 ## bought out of a glut clears it by the step that made it, a unit sold into a dearth eases it by the step that made that,
 ## and neither goes past the board's mean: so going to and fro leads back over the same prices.
 static func glut_step(m: Dictionary, g: String, glut: int, buying: bool) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = glut_step_q48(m, g, glut, buying)
+	ValleyLife.QE("valley_land.glut_step", _qt)
+	return _qr
+
+
+static func glut_step_q48(m: Dictionary, g: String, glut: int, buying: bool) -> int:
 	var sell_step := step_of(m, "glut_step_bp", g, 300)
 	var buy_step := step_of(m, "dearth_step_bp", g, 300)
 	if buying:
@@ -1182,12 +1825,26 @@ static func glut_step(m: Dictionary, g: String, glut: int, buying: bool) -> int:
 ## As price_path for goods sold in town `sid` whose board stands at `board_bp`: with the glut the player left there
 ## (ValleyShare: a load sold by the carter).
 func town_path(sid: int, good: StringName, qty: int, board_bp: int) -> PackedInt32Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedInt32Array = town_path_q48(sid, good, qty, board_bp)
+	ValleyLife.QE("valley_land.town_path", _qt)
+	return _qr
+
+
+func town_path_q48(sid: int, good: StringName, qty: int, board_bp: int) -> PackedInt32Array:
 	return path_of(market_for(String(good), _in_season(board_bp, good)), String(good), _in_season(board_bp, good), glut_bp_of_town(sid, good) if good in GLUT_GOODS else 0, qty, false, _band())
 
 
 ## Sells `qty` of `good` for the player in a town he is not in, as far as `coin` goes there: {sold, sum}. The stalls of
 ## that town are the fuller for it (the same glut the waystone's price word and his own next visit read).
 func sell_in_town(sid: int, good: StringName, qty: int, board_bp: int, coin: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sell_in_town_q48(sid, good, qty, board_bp, coin)
+	ValleyLife.QE("valley_land.sell_in_town", _qt)
+	return _qr
+
+
+func sell_in_town_q48(sid: int, good: StringName, qty: int, board_bp: int, coin: int) -> Dictionary:
 	var s := _session()
 	if s != null:
 		_glut_follow_town(s)
@@ -1209,6 +1866,13 @@ func sell_in_town(sid: int, good: StringName, qty: int, board_bp: int, coin: int
 
 ## The multiplier of `g` as it stands and after each of `qty` units sold (or bought) one after another.
 static func path_of(m: Dictionary, g: String, base: int, glut: int, qty: int, buying: bool, band: float) -> PackedInt32Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedInt32Array = path_of_q48(m, g, base, glut, qty, buying, band)
+	ValleyLife.QE("valley_land.path_of", _qt)
+	return _qr
+
+
+static func path_of_q48(m: Dictionary, g: String, base: int, glut: int, qty: int, buying: bool, band: float) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	var at := glut
 	out.append(glutted_bp(base, at, band))
@@ -1220,6 +1884,12 @@ static func path_of(m: Dictionary, g: String, base: int, glut: int, qty: int, bu
 
 ## The market's multiplier for `good` with the glut taken off the board's own price, within the band.
 func _apply_market() -> void:
+	var _qt := ValleyLife.QB()
+	_apply_market_q48()
+	ValleyLife.QE("valley_land._apply_market", _qt)
+
+
+func _apply_market_q48() -> void:
 	var s := _session()
 	if s == null or s.surfaces == null:
 		return
@@ -1251,6 +1921,12 @@ func _apply_market() -> void:
 ## valley's board follows the settlement the player travelled to), the glut of the town left waits in `glut_away` and
 ## the new town's own comes back, so a price learnt for that town is the price met there.
 func _glut_follow_town(s: ValleySession) -> void:
+	var _qt := ValleyLife.QB()
+	_glut_follow_town_q48(s)
+	ValleyLife.QE("valley_land._glut_follow_town", _qt)
+
+
+func _glut_follow_town_q48(s: ValleySession) -> void:
 	var sid := int(s.active_settlement_id)
 	if not shared.has("glut_sid"):
 		shared["glut_sid"] = sid
@@ -1272,6 +1948,13 @@ func _glut_follow_town(s: ValleySession) -> void:
 ## ValleySurfaces.unit_mult: the board once `k` units of one trade are done, at the market of the town he stands in and at the
 ## country's own stalls alike.
 func unit_bp(op: StringName, good: StringName, market_id: StringName, mult_bp: int, k: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = unit_bp_q48(op, good, market_id, mult_bp, k)
+	ValleyLife.QE("valley_land.unit_bp", _qt)
+	return _qr
+
+
+func unit_bp_q48(op: StringName, good: StringName, market_id: StringName, mult_bp: int, k: int) -> int:
 	if shared.is_empty() or not (good in GLUT_GOODS):
 		return mult_bp
 	var home := market_id == &""
@@ -1287,6 +1970,13 @@ func unit_bp(op: StringName, good: StringName, market_id: StringName, mult_bp: i
 
 ## The settlement a country market (SettlementServices) belongs to.
 func town_of(market_id: StringName) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = town_of_q48(market_id)
+	ValleyLife.QE("valley_land.town_of", _qt)
+	return _qr
+
+
+func town_of_q48(market_id: StringName) -> int:
 	var m: Dictionary = (_surfaces_bound as ValleySurfaces).market_of(market_id) if _surfaces_bound != null else {}
 	var sid := int(m.get("settlement", 0))
 	return sid if sid != 0 else RealmRng.hash_string(String(market_id)) & 0x7FFFFFFF
@@ -1295,6 +1985,12 @@ func town_of(market_id: StringName) -> int:
 ## Every applied sale and purchase through the bus, at the market of the town the player stands in or at a country town's
 ## stall (args.market): the good gluts, or grows dear, there.
 func _on_surface_command(rec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_surface_command_q48(rec)
+	ValleyLife.QE("valley_land._on_surface_command", _qt)
+
+
+func _on_surface_command_q48(rec: Dictionary) -> void:
 	var op := StringName(rec.get("op", &""))
 	if op not in [&"sell", &"buy"]:
 		return
@@ -1303,10 +1999,22 @@ func _on_surface_command(rec: Dictionary) -> void:
 
 
 func _on_sold_aside(slot: int, good: StringName, qty: int, market_id: StringName = &"") -> void:
+	var _qt := ValleyLife.QB()
+	_on_sold_aside_q48(slot, good, qty, market_id)
+	ValleyLife.QE("valley_land._on_sold_aside", _qt)
+
+
+func _on_sold_aside_q48(slot: int, good: StringName, qty: int, market_id: StringName = &"") -> void:
 	_traded(slot, &"sell", String(good), qty, market_id)
 
 
 func _traded(slot: int, op: StringName, g: String, qty: int, market_id: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	_traded_q48(slot, op, g, qty, market_id)
+	ValleyLife.QE("valley_land._traded", _qt)
+
+
+func _traded_q48(slot: int, op: StringName, g: String, qty: int, market_id: StringName) -> void:
 	if shared.is_empty() or not (StringName(g) in GLUT_GOODS) or qty <= 0:
 		return
 	if _session() != null:
@@ -1338,6 +2046,13 @@ func _traded(slot: int, op: StringName, g: String, qty: int, market_id: StringNa
 
 
 static func _glut_after(m: Dictionary, g: String, before: int, qty: int, buying: bool) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _glut_after_q48(m, g, before, qty, buying)
+	ValleyLife.QE("valley_land._glut_after", _qt)
+	return _qr
+
+
+static func _glut_after_q48(m: Dictionary, g: String, before: int, qty: int, buying: bool) -> int:
 	var at := before
 	for _i in qty:
 		var next := glut_step(m, g, at, buying)
@@ -1348,12 +2063,26 @@ static func _glut_after(m: Dictionary, g: String, before: int, qty: int, buying:
 
 
 func glut_bp(good: StringName) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = glut_bp_q48(good)
+	ValleyLife.QE("valley_land.glut_bp", _qt)
+	return _qr
+
+
+func glut_bp_q48(good: StringName) -> int:
 	return int((shared.get("glut", {}) as Dictionary).get(String(good), 0))
 
 
 ## Is the town in want of `g`: does the Chronicle's own board ask market.short_at_bp of its base price or more? Asked of the
 ## day_stock_goods (grain) and want_goods (stone) alone: cloth or luxury may stand that high in any good year.
 func in_want(g: String, board_bp := -1) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = in_want_q48(g, board_bp)
+	ValleyLife.QE("valley_land.in_want", _qt)
+	return _qr
+
+
+func in_want_q48(g: String, board_bp := -1) -> bool:
 	var asks := board_bp if board_bp >= 0 else int((shared.get("base_bp", {}) as Dictionary).get(g, BP))
 	var m := cfg("market")
 	return (g in (m.get("day_stock_goods", []) as Array) or g in (m.get("want_goods", []) as Array)) and asks >= int(cfg("market").get("short_at_bp", 15000))
@@ -1362,11 +2091,25 @@ func in_want(g: String, board_bp := -1) -> bool:
 ## The market's steps for `g` as things stand: a town in want pays its price for the first measures only (cloud W). The price
 ## path and the ledger read the same steps here, so nobody gains by selling a hungry town its grain and buying it back.
 func market_for(g: String, board_bp := -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = market_for_q48(g, board_bp)
+	ValleyLife.QE("valley_land.market_for", _qt)
+	return _qr
+
+
+func market_for_q48(g: String, board_bp := -1) -> Dictionary:
 	var m := cfg("market")
 	return want_steps(m, g) if in_want(g, board_bp) else m
 
 
 static func want_steps(m: Dictionary, g: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = want_steps_q48(m, g)
+	ValleyLife.QE("valley_land.want_steps", _qt)
+	return _qr
+
+
+static func want_steps_q48(m: Dictionary, g: String) -> Dictionary:
 	var out := m.duplicate()
 	for k: Array in [["glut_step_bp_by_good", "short_glut_step_bp", 1500], ["glut_max_bp_by_good", "short_glut_max_bp", 8000]]:
 		var by: Dictionary = (m.get(k[0], {}) as Dictionary).duplicate()
@@ -1377,6 +2120,13 @@ static func want_steps(m: Dictionary, g: String) -> Dictionary:
 
 ## How many more of `g` the stalls sell today (market.day_stock_goods: until its dearth is full); -1: no such bound.
 func day_stock_left(g: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = day_stock_left_q48(g)
+	ValleyLife.QE("valley_land.day_stock_left", _qt)
+	return _qr
+
+
+func day_stock_left_q48(g: String) -> int:
 	var m := cfg("market")
 	if in_want(g) or not (g in (m.get("day_stock_goods", []) as Array)):
 		return -1
@@ -1387,6 +2137,13 @@ func day_stock_left(g: String) -> int:
 ## Cloud W (AUDIT_2 #3): the glut (negative: dearth) the player left on `good` in town `sid`: the market he stands in
 ## for the town he is in, else what waits in glut_away for that town.
 func glut_bp_of_town(sid: int, good: StringName) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = glut_bp_of_town_q48(sid, good)
+	ValleyLife.QE("valley_land.glut_bp_of_town", _qt)
+	return _qr
+
+
+func glut_bp_of_town_q48(sid: int, good: StringName) -> int:
 	if sid == int(shared.get("glut_sid", sid)):
 		return glut_bp(good)
 	var tg: Variant = (shared.get("glut_away", {}) as Dictionary).get(str(sid), {})
@@ -1395,16 +2152,37 @@ func glut_bp_of_town(sid: int, good: StringName) -> int:
 
 ## What a unit sold in town `sid` now would go at (bp), on a board of `board_bp` there with the player's own glut or dearth.
 func town_mult_bp(sid: int, good: StringName, board_bp: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = town_mult_bp_q48(sid, good, board_bp)
+	ValleyLife.QE("valley_land.town_mult_bp", _qt)
+	return _qr
+
+
+func town_mult_bp_q48(sid: int, good: StringName, board_bp: int) -> int:
 	var base := _in_season(board_bp, good)
 	return glutted_bp(base, _glut_after(market_for(String(good), base), String(good), glut_bp_of_town(sid, good), 1, false), _band())
 
 
 ## Cloud WE: the board's price in this season (ValleyWeSeasons.worth), the same for him who buys and him who sells.
 func _in_season(board_bp: int, good: StringName) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _in_season_q48(board_bp, good)
+	ValleyLife.QE("valley_land._in_season", _qt)
+	return _qr
+
+
+func _in_season_q48(board_bp: int, good: StringName) -> int:
 	return roundi(float(board_bp) * ValleyWeSeasons.worth(_session(), String(good)))
 
 
 func base_bp(good: StringName) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = base_bp_q48(good)
+	ValleyLife.QE("valley_land.base_bp", _qt)
+	return _qr
+
+
+func base_bp_q48(good: StringName) -> int:
 	return int((shared.get("base_bp", {}) as Dictionary).get(String(good), BP))
 
 
@@ -1412,6 +2190,13 @@ func base_bp(good: StringName) -> int:
 
 ## The places in reach of `pos`, as InteractPick candidates (LivingValley.interact_candidates).
 func interact_candidates(pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q48(pos)
+	ValleyLife.QE("valley_land.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q48(pos: Vector3) -> Array:
 	var out: Array = []
 	for id: String in places.keys():
 		var p: Dictionary = places[id]
@@ -1425,6 +2210,13 @@ func interact_candidates(pos: Vector3) -> Array:
 
 ## The HUD's words for a candidate of ours: what the key does there (play review item 30), not the place's name.
 static func prompt_for(t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = prompt_for_q48(t)
+	ValleyLife.QE("valley_land.prompt_for", _qt)
+	return _qr
+
+
+static func prompt_for_q48(t: Dictionary) -> String:
 	return "[@interact] %s" % String(t.get("words", t.get("label", "Look")))
 
 
@@ -1432,6 +2224,13 @@ static func prompt_for(t: Dictionary) -> String:
 ## place is his to work (a rod, a pick, a bow, the strip's lease, animals in the pen); else the keeper's trade while the
 ## keeper is there; else a look over the place, saying when the keeper is back.
 func words_for(slot: int, place_id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = words_for_q48(slot, place_id)
+	ValleyLife.QE("valley_land.words_for", _qt)
+	return _qr
+
+
+func words_for_q48(slot: int, place_id: String) -> String:
 	var p: Dictionary = places.get(place_id, {})
 	var row: Dictionary = p.get("row", {})
 	var pw: Dictionary = row.get("prompt", {})
@@ -1469,11 +2268,25 @@ func words_for(slot: int, place_id: String) -> String:
 
 ## The keeper's row of `place_id` (data places[].keeper).
 func _keeper_row(place_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _keeper_row_q48(place_id)
+	ValleyLife.QE("valley_land._keeper_row", _qt)
+	return _qr
+
+
+func _keeper_row_q48(place_id: String) -> Dictionary:
 	return ((places.get(place_id, {}) as Dictionary).get("row", {}) as Dictionary).get("keeper", {}) as Dictionary
 
 
 ## Is the place's keeper there now (the sky's hour within the keeper's `hours`)? A place with no keeper always is.
 func keeper_here(place_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = keeper_here_q48(place_id)
+	ValleyLife.QE("valley_land.keeper_here", _qt)
+	return _qr
+
+
+func keeper_here_q48(place_id: String) -> bool:
 	var k := _keeper_row(place_id)
 	if k.is_empty():
 		return true
@@ -1487,23 +2300,51 @@ const _HOUR_WORDS := ["midnight", "one", "two", "three", "four", "five", "six", 
 
 
 func _back_at(place_id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _back_at_q48(place_id)
+	ValleyLife.QE("valley_land._back_at", _qt)
+	return _qr
+
+
+func _back_at_q48(place_id: String) -> String:
 	var hrs: Array = _keeper_row(place_id).get("hours", [6, 20])
 	return String(_HOUR_WORDS[posmod(int(hrs[0]), 24)])
 
 
 ## "The buyer has gone home; come back after six."
 func keeper_gone_line(place_id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = keeper_gone_line_q48(place_id)
+	ValleyLife.QE("valley_land.keeper_gone_line", _qt)
+	return _qr
+
+
+func keeper_gone_line_q48(place_id: String) -> String:
 	return line("keeper_gone") % [String(_keeper_row(place_id).get("who", "The keeper")), _back_at(place_id)]
 
 
 ## "The buyer is back at six" (a shut button's hint).
 func keeper_back_hint(place_id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = keeper_back_hint_q48(place_id)
+	ValleyLife.QE("valley_land.keeper_back_hint", _qt)
+	return _qr
+
+
+func keeper_back_hint_q48(place_id: String) -> String:
 	return line("keeper_gone_hint") % [String(_keeper_row(place_id).get("who", "The keeper")), _back_at(place_id)]
 
 
 ## A choice that is a trade with the keeper (buying, renting, seed, fodder, selling): only while the keeper is there.
 ## The player's own work at the place (till, water, cast, dig, hunt, feed from his grain, collect, eat) goes on.
 static func is_trade(choice_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_trade_q48(choice_id)
+	ValleyLife.QE("valley_land.is_trade", _qt)
+	return _qr
+
+
+static func is_trade_q48(choice_id: String) -> bool:
 	return choice_id.begins_with("buy:") or choice_id.begins_with("sow:") or choice_id.begins_with("sell:") \
 		or choice_id.begins_with("order:") or choice_id.begins_with("hire:") or choice_id.begins_with("share:") or choice_id in ["rent", "fodder", "ask"]
 
@@ -1513,6 +2354,12 @@ var _card_keeper_was := true
 ## An open card whose keeper goes home while it is open closes (the buyer's: nothing is left on it) or loses its
 ## trades (the others: the player's own work stays), with the keeper's going said.
 func _watch_keeper() -> void:
+	var _qt := ValleyLife.QB()
+	_watch_keeper_q48()
+	ValleyLife.QE("valley_land._watch_keeper", _qt)
+
+
+func _watch_keeper_q48() -> void:
 	if not card_open():
 		return
 	var here := keeper_here(_card_place)
@@ -1532,6 +2379,13 @@ func _watch_keeper() -> void:
 
 ## The interact key on a candidate of ours: the place's card.
 func interact(t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = interact_q48(t)
+	ValleyLife.QE("valley_land.interact", _qt)
+	return _qr
+
+
+func interact_q48(t: Dictionary) -> bool:
 	var id := String(t.get("ref", ""))
 	if not places.has(id):
 		return false
@@ -1551,6 +2405,12 @@ func interact(t: Dictionary) -> bool:
 # ------------------------------------------------------------------ the card
 
 func open_card(slot: int, place_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	open_card_q48(slot, place_id)
+	ValleyLife.QE("valley_land.open_card", _qt)
+
+
+func open_card_q48(slot: int, place_id: String) -> void:
 	_catch_up()
 	_card_slot = slot
 	_card_place = place_id
@@ -1568,15 +2428,36 @@ func open_card(slot: int, place_id: String) -> void:
 
 
 func card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = card_open_q48()
+	ValleyLife.QE("valley_land.card_open", _qt)
+	return _qr
+
+
+func card_open_q48() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
 func card() -> InteractionCardPresenter:
+	var _qt := ValleyLife.QB()
+	var _qr: InteractionCardPresenter = card_q48()
+	ValleyLife.QE("valley_land.card", _qt)
+	return _qr
+
+
+func card_q48() -> InteractionCardPresenter:
 	return _card
 
 
 ## The index of choice `id` on the card now (-1 when it is not offered or not enabled).
 func choice_index(id: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = choice_index_q48(id)
+	ValleyLife.QE("valley_land.choice_index", _qt)
+	return _qr
+
+
+func choice_index_q48(id: String) -> int:
 	for i in card_choices.size():
 		var c: Dictionary = card_choices[i]
 		if String(c["id"]) == id:
@@ -1585,6 +2466,12 @@ func choice_index(id: String) -> int:
 
 
 func _present(notice: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q48(notice)
+	ValleyLife.QE("valley_land._present", _qt)
+
+
+func _present_q48(notice: Dictionary) -> void:
 	var p: Dictionary = places.get(_card_place, {})
 	var spec := card_spec(_card_slot, _card_place)
 	spec["notice"] = notice
@@ -1595,6 +2482,12 @@ func _present(notice: Dictionary) -> void:
 
 
 func _on_card_choice(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q48(choice_id)
+	ValleyLife.QE("valley_land._on_card_choice", _qt)
+
+
+func _on_card_choice_q48(choice_id: String) -> void:
 	if choice_id == "leave" or choice_id == "":
 		_card.dismiss()
 		return
@@ -1624,11 +2517,24 @@ func _on_card_choice(choice_id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_dismissed_q48()
+	ValleyLife.QE("valley_land._on_card_dismissed", _qt)
+
+
+func _on_card_dismissed_q48() -> void:
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
 
 func _purse(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _purse_q48(slot)
+	ValleyLife.QE("valley_land._purse", _qt)
+	return _qr
+
+
+func _purse_q48(slot: int) -> int:
 	var s := _session()
 	if s == null or s.surfaces == null or not s.surfaces.has_player(slot):
 		return 0
@@ -1638,11 +2544,25 @@ func _purse(slot: int) -> int:
 
 
 func _goods(slot: int, good: StringName) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _goods_q48(slot, good)
+	ValleyLife.QE("valley_land._goods", _qt)
+	return _qr
+
+
+func _goods_q48(slot: int, good: StringName) -> int:
 	var s := _session()
 	return s.surfaces.goods_of(slot, good) if (s != null and s.surfaces != null) else 0
 
 
 func _pay(slot: int, cp: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _pay_q48(slot, cp)
+	ValleyLife.QE("valley_land._pay", _qt)
+	return _qr
+
+
+func _pay_q48(slot: int, cp: int) -> bool:
 	var s := _session()
 	if cp <= 0:
 		return true
@@ -1655,6 +2575,12 @@ func _pay(slot: int, cp: int) -> bool:
 
 ## Puts `qty` of `good` in the slot's pack, or takes it out (`qty` < 0: a meal, an order handed over).
 func _give(slot: int, good: StringName, qty: int) -> void:
+	var _qt := ValleyLife.QB()
+	_give_q48(slot, good, qty)
+	ValleyLife.QE("valley_land._give", _qt)
+
+
+func _give_q48(slot: int, good: StringName, qty: int) -> void:
 	var s := _session()
 	if qty == 0 or s == null or s.surfaces == null:
 		return
@@ -1663,6 +2589,12 @@ func _give(slot: int, good: StringName, qty: int) -> void:
 
 
 func _reconcile(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_reconcile_q48(slot)
+	ValleyLife.QE("valley_land._reconcile", _qt)
+
+
+func _reconcile_q48(slot: int) -> void:
 	var s := _session()
 	if s == null:
 		return
@@ -1675,6 +2607,13 @@ func _reconcile(slot: int) -> void:
 
 ## The hero's stamina for work: true (and spent) when there is `cost` in hand.
 func _work(slot: int, cost: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _work_q48(slot, cost)
+	ValleyLife.QE("valley_land._work", _qt)
+	return _qr
+
+
+func _work_q48(slot: int, cost: float) -> bool:
 	var a := _actor(slot)
 	if a == null or a.vitals == null:
 		return true
@@ -1684,6 +2623,13 @@ func _work(slot: int, cost: float) -> bool:
 
 
 func _sim(slot: int, op: StringName, args: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _sim_q48(slot, op, args)
+	ValleyLife.QE("valley_land._sim", _qt)
+	return _qr
+
+
+func _sim_q48(slot: int, op: StringName, args: Dictionary) -> Dictionary:
 	var s := _session()
 	if s == null:
 		return {"ok": false, "error": "no session"}
@@ -1693,6 +2639,13 @@ func _sim(slot: int, op: StringName, args: Dictionary) -> Dictionary:
 
 
 func _plot(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _plot_q48(slot)
+	ValleyLife.QE("valley_land._plot", _qt)
+	return _qr
+
+
+func _plot_q48(slot: int) -> Dictionary:
 	var s := _session()
 	if s == null or s.livelihoods == null:
 		return {}
@@ -1701,6 +2654,13 @@ func _plot(slot: int) -> Dictionary:
 
 ## The crops this season allows (their preferred seasons hold it; nothing frost-tender in winter).
 func crops_in_season() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = crops_in_season_q48()
+	ValleyLife.QE("valley_land.crops_in_season", _qt)
+	return _qr
+
+
+func crops_in_season_q48() -> Array:
 	var se := season()
 	var out: Array = []
 	var ids := FarmingFishingSim.CROPS.keys()
@@ -1715,6 +2675,13 @@ func crops_in_season() -> Array:
 ## The game minutes choice `choice_id` spends (play review item 13): the one number the button says and the work
 ## passes (data: field till/plant/water/harvest, fishing cast, quarry dig, hunt, pen feed/collect, eat).
 static func minutes_of(choice_id: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = minutes_of_q48(choice_id)
+	ValleyLife.QE("valley_land.minutes_of", _qt)
+	return _qr
+
+
+static func minutes_of_q48(choice_id: String) -> int:
 	var fc := cfg("field")
 	var pc := cfg("pen")
 	match choice_id:
@@ -1745,6 +2712,13 @@ static func minutes_of(choice_id: String) -> int:
 
 ## "20 minutes", "1 hour", "2 hours", "1 hour 30 minutes".
 static func span_words(minutes: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = span_words_q48(minutes)
+	ValleyLife.QE("valley_land.span_words", _qt)
+	return _qr
+
+
+static func span_words_q48(minutes: int) -> String:
 	var h := minutes / 60
 	var m := minutes % 60
 	var hw := "%d hour%s" % [h, "" if h == 1 else "s"]
@@ -1756,6 +2730,13 @@ static func span_words(minutes: int) -> String:
 
 ## A button's words with the time its work takes: "Turn the soil (1 hour)", "Sow Wheat (4 for the seed, 30 minutes)".
 static func with_time(text: String, minutes: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = with_time_q48(text, minutes)
+	ValleyLife.QE("valley_land.with_time", _qt)
+	return _qr
+
+
+static func with_time_q48(text: String, minutes: int) -> String:
 	if minutes <= 0:
 		return text
 	if text.ends_with(")"):
@@ -1764,6 +2745,13 @@ static func with_time(text: String, minutes: int) -> String:
 
 
 static func _stock_word(n: int, mx: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _stock_word_q48(n, mx)
+	ValleyLife.QE("valley_land._stock_word", _qt)
+	return _qr
+
+
+static func _stock_word_q48(n: int, mx: int) -> String:
 	if n <= 0:
 		return "None left"
 	if n * 3 < mx:
@@ -1775,6 +2763,13 @@ static func _stock_word(n: int, mx: int) -> String:
 
 ## The card for `place_id` as `slot` would see it now: {title, subtitle, body, facts, choices}.
 func card_spec(slot: int, place_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = card_spec_q48(slot, place_id)
+	ValleyLife.QE("valley_land.card_spec", _qt)
+	return _qr
+
+
+func card_spec_q48(slot: int, place_id: String) -> Dictionary:
 	var p: Dictionary = places.get(place_id, {})
 	var kind := String(p.get("kind", ""))
 	var rec := _ensure_slot(slot)
@@ -1961,6 +2956,13 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 
 ## How well the fish bite at this hour (data fishing.bite_by_hour).
 func bite_mult() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = bite_mult_q48()
+	ValleyLife.QE("valley_land.bite_mult", _qt)
+	return _qr
+
+
+func bite_mult_q48() -> float:
 	var h := _hour()
 	for r_v: Variant in (cfg("fishing").get("bite_by_hour", []) as Array):
 		var r: Array = r_v
@@ -1970,6 +2972,13 @@ func bite_mult() -> float:
 
 
 func _draw(slot: int, salt: int, p: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _draw_q48(slot, salt, p)
+	ValleyLife.QE("valley_land._draw", _qt)
+	return _qr
+
+
+func _draw_q48(slot: int, salt: int, p: float) -> bool:
 	var s := _session()
 	var seed_v := int(s.get(&"world_seed")) if (s != null and s.get(&"world_seed") != null) else 1
 	return RealmRng.draw_chance(seed_v, 0x1A4D0 + slot, STREAM, now_minutes(), salt, p)
@@ -1977,10 +2986,24 @@ func _draw(slot: int, salt: int, p: float) -> bool:
 
 ## 0..1, drawn like the rest (what part of one more New Journey's rule on gathering brings).
 func _part(slot: int, salt: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _part_q48(slot, salt)
+	ValleyLife.QE("valley_land._part", _qt)
+	return _qr
+
+
+func _part_q48(slot: int, salt: int) -> float:
 	return float(_draw_int(slot, salt, 0, 999)) / 1000.0
 
 
 func _draw_int(slot: int, salt: int, lo: int, hi: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _draw_int_q48(slot, salt, lo, hi)
+	ValleyLife.QE("valley_land._draw_int", _qt)
+	return _qr
+
+
+func _draw_int_q48(slot: int, salt: int, lo: int, hi: int) -> int:
 	var s := _session()
 	var seed_v := int(s.get(&"world_seed")) if (s != null and s.get(&"world_seed") != null) else 1
 	return RealmRng.draw_int_range(seed_v, 0x1A4D0 + slot, STREAM, now_minutes(), salt, lo, hi)
@@ -1988,12 +3011,26 @@ func _draw_int(slot: int, salt: int, lo: int, hi: int) -> int:
 
 ## Does `choice_id` at `place_id` for `slot` (what the card's button does). {ok, line, ...}.
 func choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q48(slot, place_id, choice_id)
+	ValleyLife.QE("valley_land.choose", _qt)
+	return _qr
+
+
+func choose_q48(slot: int, place_id: String, choice_id: String) -> Dictionary:
 	var out := _choose(slot, place_id, choice_id)
 	worked.emit(slot, choice_id, out)  # lane N weave: residents' remarks, work as exertion
 	return out
 
 
 func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _choose_q48(slot, place_id, choice_id)
+	ValleyLife.QE("valley_land._choose", _qt)
+	return _qr
+
+
+func _choose_q48(slot: int, place_id: String, choice_id: String) -> Dictionary:
 	_catch_up()
 	if is_trade(choice_id) and not keeper_here(place_id):
 		return {"ok": false, "line": keeper_gone_line(place_id)}
@@ -2118,16 +3155,37 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 
 ## The market good a crop (or a cut of it) counts as.
 static func good_of(cut: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = good_of_q48(cut)
+	ValleyLife.QE("valley_land.good_of", _qt)
+	return _qr
+
+
+static func good_of_q48(cut: Dictionary) -> String:
 	return String((cfg("field").get("goods", {}) as Dictionary).get(String(cut.get("goods_tag", "grain")), "grain"))
 
 
 static func per_measure(good: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = per_measure_q48(good)
+	ValleyLife.QE("valley_land.per_measure", _qt)
+	return _qr
+
+
+static func per_measure_q48(good: String) -> int:
 	return maxi(1, int((cfg("field").get("per_measure", {}) as Dictionary).get(good, 1)))
 
 
 ## A crop cut (FarmingFishingSim.harvest_plot's answer) by the owner of `rec` or his hired hand: the whole measures it fills;
 ## what does not fill one hangs in the barn (rec.bunches) until the next harvest.
 static func measures_cut(rec: Dictionary, cut: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = measures_cut_q48(rec, cut)
+	ValleyLife.QE("valley_land.measures_cut", _qt)
+	return _qr
+
+
+static func measures_cut_q48(rec: Dictionary, cut: Dictionary) -> int:
 	var good := good_of(cut)
 	var kept: Dictionary = rec.get("bunches", {})
 	var hung := whole_measures(int(kept.get(good, 0)) + int(cut.get("yield", 1)), per_measure(good))
@@ -2142,6 +3200,13 @@ static func measures_cut(rec: Dictionary, cut: Dictionary) -> int:
 ## Takes from the pen what fills whole measures (data pen.per_measure; the milk first: it will not keep) and leaves the
 ## rest. [measures, eggs, milk].
 static func gather_pen(rec: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = gather_pen_q48(rec)
+	ValleyLife.QE("valley_land.gather_pen", _qt)
+	return _qr
+
+
+static func gather_pen_q48(rec: Dictionary) -> Array:
 	var per := maxi(1, int(cfg("pen").get("per_measure", 1)))
 	var measures := (int(rec["eggs"]) + int(rec["milk"])) / per
 	var milk := mini(int(rec["milk"]), measures * per)
@@ -2152,6 +3217,13 @@ static func gather_pen(rec: Dictionary) -> Array:
 
 
 func _buy(slot: int, what: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _buy_q48(slot, what)
+	ValleyLife.QE("valley_land._buy", _qt)
+	return _qr
+
+
+func _buy_q48(slot: int, what: String) -> Dictionary:
 	var rec := _ensure_slot(slot)
 	if what in ["hen", "goat"]:
 		var pc := cfg("pen")
@@ -2180,6 +3252,13 @@ func _buy(slot: int, what: String) -> Dictionary:
 
 
 func _sow(slot: int, crop_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _sow_q48(slot, crop_id)
+	ValleyLife.QE("valley_land._sow", _qt)
+	return _qr
+
+
+func _sow_q48(slot: int, crop_id: String) -> Dictionary:
 	if not (crop_id in crops_in_season()):
 		return {"ok": false, "line": "That will not grow in %s." % season()}
 	var cost := int((cfg("field").get("seed_cp", {}) as Dictionary).get(crop_id, 4))
@@ -2196,6 +3275,13 @@ func _sow(slot: int, crop_id: String) -> Dictionary:
 ## Lane N weave: a meal from the slot's own goods (grain at the field; eggs, milk or meat at the pen) through the
 ## same eat op as the fish on the bank (player.needs = full takes it off hunger).
 func _eat_own(slot: int, good: StringName) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _eat_own_q48(slot, good)
+	ValleyLife.QE("valley_land._eat_own", _qt)
+	return _qr
+
+
+func _eat_own_q48(slot: int, good: StringName) -> Dictionary:
 	var ec: Dictionary = cfg("eat").get(String(good), {})
 	if ec.is_empty() or _goods(slot, good) <= 0:
 		return {"ok": false, "line": line("nothing_to_eat")}
@@ -2206,10 +3292,23 @@ func _eat_own(slot: int, good: StringName) -> Dictionary:
 
 
 func _eat_row(slot: int, good: StringName) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _eat_row_q48(slot, good)
+	ValleyLife.QE("valley_land._eat_row", _qt)
+	return _qr
+
+
+func _eat_row_q48(slot: int, good: StringName) -> Dictionary:
 	return {"id": "eat:" + String(good), "text": line("eat_" + String(good)), "enabled": _goods(slot, good) > 0, "hint": line("eat_hint")}
 
 
 func _give_back(slot: int, cp: int) -> void:
+	var _qt := ValleyLife.QB()
+	_give_back_q48(slot, cp)
+	ValleyLife.QE("valley_land._give_back", _qt)
+
+
+func _give_back_q48(slot: int, cp: int) -> void:
 	var s := _session()
 	if s != null and s.surfaces != null:
 		s.surfaces.credit_coin(slot, cp)
@@ -2218,11 +3317,25 @@ func _give_back(slot: int, cp: int) -> void:
 
 ## The stock a fishing place draws on (data places[].stock; the race's own is "fishing").
 func stock_key(place_id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = stock_key_q48(place_id)
+	ValleyLife.QE("valley_land.stock_key", _qt)
+	return _qr
+
+
+func stock_key_q48(place_id: String) -> String:
 	return String(((places.get(place_id, {}) as Dictionary).get("row", {}) as Dictionary).get("stock", "fishing"))
 
 
 ## Why no line goes out at `place_id` now ("" when one may).
 func cast_bar(slot: int, place_id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = cast_bar_q48(slot, place_id)
+	ValleyLife.QE("valley_land.cast_bar", _qt)
+	return _qr
+
+
+func cast_bar_q48(slot: int, place_id: String) -> String:
 	if not has_tool(slot, "rod"):
 		return line("fish_need_rod")
 	var row: Dictionary = (places.get(place_id, {}) as Dictionary).get("row", {})
@@ -2231,12 +3344,26 @@ func cast_bar(slot: int, place_id: String) -> String:
 
 ## The chance that a fish rises to one cast: the hour, and how much is left in the water.
 func rise_chance(place_id: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = rise_chance_q48(place_id)
+	ValleyLife.QE("valley_land.rise_chance", _qt)
+	return _qr
+
+
+func rise_chance_q48(place_id: String) -> float:
 	return bite_mult() * (0.5 if stock(stock_key(place_id)) < int(cfg("fishing").get("thin_below", 3)) else 1.0)
 
 
 ## A line laid and waited for: the hour and the stock first (a fish that would not rise now never reaches the hook),
 ## then the sim's own chance.
 func _cast(slot: int, place_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _cast_q48(slot, place_id)
+	ValleyLife.QE("valley_land._cast", _qt)
+	return _qr
+
+
+func _cast_q48(slot: int, place_id: String) -> Dictionary:
 	var bar := cast_bar(slot, place_id)
 	if bar != "":
 		return {"ok": false, "line": bar}
@@ -2254,6 +3381,13 @@ func _cast(slot: int, place_id: String) -> Dictionary:
 ## A fish at the hook at `place_id`: `struck` in time it is landed for certain, else by the sim's chance. It comes out
 ## of the water's stock into the creel; the biggest one is remembered.
 func land_fish(slot: int, place_id: String, struck: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = land_fish_q48(slot, place_id, struck)
+	ValleyLife.QE("valley_land.land_fish", _qt)
+	return _qr
+
+
+func land_fish_q48(slot: int, place_id: String, struck: bool) -> Dictionary:
 	var fs := cfg("fishing")
 	var key := stock_key(place_id)
 	var left := stock(key)
@@ -2287,6 +3421,12 @@ func land_fish(slot: int, place_id: String, struck: bool) -> Dictionary:
 
 
 func _drop_from_sim_creel(slot: int, items: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_drop_from_sim_creel_q48(slot, items)
+	ValleyLife.QE("valley_land._drop_from_sim_creel", _qt)
+
+
+func _drop_from_sim_creel_q48(slot: int, items: Array) -> void:
 	var s := _session()
 	if s == null or s.livelihoods == null or not _ledger_on(slot):
 		return
@@ -2300,6 +3440,13 @@ func _drop_from_sim_creel(slot: int, items: Array) -> void:
 
 
 func _dig(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _dig_q48(slot)
+	ValleyLife.QE("valley_land._dig", _qt)
+	return _qr
+
+
+func _dig_q48(slot: int) -> Dictionary:
 	var qc := cfg("quarry")
 	if not has_tool(slot, "pick"):
 		return {"ok": false, "line": line("quarry_need_pick")}
@@ -2321,6 +3468,13 @@ func _dig(slot: int) -> Dictionary:
 
 
 func _hunt(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _hunt_q48(slot)
+	ValleyLife.QE("valley_land._hunt", _qt)
+	return _qr
+
+
+func _hunt_q48(slot: int) -> Dictionary:
 	var hc := cfg("hunt")
 	if not has_tool(slot, "bow"):
 		return {"ok": false, "line": line("hunt_need_bow")}
@@ -2345,6 +3499,13 @@ func _hunt(slot: int) -> Dictionary:
 
 
 func _sell(slot: int, good: StringName) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _sell_q48(slot, good)
+	ValleyLife.QE("valley_land._sell", _qt)
+	return _qr
+
+
+func _sell_q48(slot: int, good: StringName) -> Dictionary:
 	var s := _session()
 	var have := _goods(slot, good)
 	if s == null or s.surfaces == null or have <= 0 or not (good in LAND_GOODS):
@@ -2376,6 +3537,12 @@ func _sell(slot: int, good: StringName) -> Dictionary:
 
 
 func _toast(text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q48(text)
+	ValleyLife.QE("valley_land._toast", _qt)
+
+
+func _toast_q48(text: String) -> void:
 	if text == "":
 		return
 	last_toast = text
@@ -2385,6 +3552,12 @@ func _toast(text: String) -> void:
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q48(dt)
+	ValleyLife.QE("valley_land._process", _qt)
+
+
+func _process_q48(dt: float) -> void:
 	if angling != null:
 		angling.step(dt)
 	_accum += dt
@@ -2408,6 +3581,13 @@ func _process(dt: float) -> void:
 
 ## The slot's record for ValleyLandSave (whole numbers only).
 func capture_slot(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = capture_slot_q48(slot)
+	ValleyLife.QE("valley_land.capture_slot", _qt)
+	return _qr
+
+
+func capture_slot_q48(slot: int) -> Dictionary:
 	if not slots.has(slot):
 		return {}
 	var out := ValleyLandSave.make_slot(slots[slot] as Dictionary)
@@ -2417,11 +3597,24 @@ func capture_slot(slot: int) -> Dictionary:
 
 
 func capture_shared() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = capture_shared_q48()
+	ValleyLife.QE("valley_land.capture_shared", _qt)
+	return _qr
+
+
+func capture_shared_q48() -> Dictionary:
 	_apply_market()
 	return ValleyLandSave.make_shared(shared)
 
 
 func apply_restored_shared(d: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	apply_restored_shared_q48(d)
+	ValleyLife.QE("valley_land.apply_restored_shared", _qt)
+
+
+func apply_restored_shared_q48(d: Dictionary) -> void:
 	_written_bp.clear()
 	if d.is_empty():
 		shared = _new_shared()
@@ -2436,6 +3629,12 @@ func apply_restored_shared(d: Dictionary) -> void:
 
 
 func apply_restored(slot: int, d: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	apply_restored_q48(slot, d)
+	ValleyLife.QE("valley_land.apply_restored", _qt)
+
+
+func apply_restored_q48(slot: int, d: Dictionary) -> void:
 	slots.erase(slot)
 	if angling != null:
 		angling.slot = -1                  # no line is out in a save

@@ -107,6 +107,13 @@ const _FAUNA_EXTRA_GROUPS := [
 
 
 static func canonical_species_id(raw_id: Variant) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = canonical_species_id_q84(raw_id)
+	ValleyLife.QE("fauna_voxel_builder.canonical_species_id", _qt)
+	return _qr
+
+
+static func canonical_species_id_q84(raw_id: Variant) -> StringName:
 	var s := str(raw_id).strip_edges().to_lower()
 	var sn := StringName(s)
 	if sn in ALL_SPECIES:
@@ -115,6 +122,13 @@ static func canonical_species_id(raw_id: Variant) -> StringName:
 
 
 static func _quantize_facing(raw: Variant) -> Vector3i:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3i = _quantize_facing_q84(raw)
+	ValleyLife.QE("fauna_voxel_builder._quantize_facing", _qt)
+	return _qr
+
+
+static func _quantize_facing_q84(raw: Variant) -> Vector3i:
 	if raw is Vector3i:
 		var v: Vector3i = raw
 		if absi(v.x) >= absi(v.z) and v.x != 0:
@@ -131,6 +145,13 @@ static func _quantize_facing(raw: Variant) -> Vector3i:
 
 
 static func _safe_int(v: Variant, fallback: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _safe_int_q84(v, fallback)
+	ValleyLife.QE("fauna_voxel_builder._safe_int", _qt)
+	return _qr
+
+
+static func _safe_int_q84(v: Variant, fallback: int) -> int:
 	if v is int:
 		return v
 	if v is float:
@@ -146,6 +167,13 @@ static func _safe_int(v: Variant, fallback: int) -> int:
 
 ## Builds a compact deterministic 8-bit `VoxelPalette` (strictly < 185 / 255 entries) & biome profile.
 static func fauna_profile(biome_id: StringName = &"temperate_meadow", culture: Variant = &"", data_dir := "") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = fauna_profile_q84(biome_id, culture, data_dir)
+	ValleyLife.QE("fauna_voxel_builder.fauna_profile", _qt)
+	return _qr
+
+
+static func fauna_profile_q84(biome_id: StringName = &"temperate_meadow", culture: Variant = &"", data_dir := "") -> Dictionary:
 	var valid_b: StringName = biome_id if biome_id in M4BiomeData.M4_BIOMES else &"temperate_meadow"
 	var prof := M4BiomeData.profile(valid_b, culture, data_dir)
 	var src_pal: VoxelPalette = prof.palette
@@ -183,6 +211,13 @@ static func fauna_profile(biome_id: StringName = &"temperate_meadow", culture: V
 
 ## Pure deterministic planner for all 6 voxel wildlife models.
 static func plan_for(spec: Dictionary, ctx: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = plan_for_q84(spec, ctx)
+	ValleyLife.QE("fauna_voxel_builder.plan_for", _qt)
+	return _qr
+
+
+static func plan_for_q84(spec: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	var sid := canonical_species_id(spec.get("species_id", spec.get("kind", spec.get("id", &"red_stag"))))
 	var def_biome: StringName = DEFAULT_BIOME.get(sid, &"temperate_meadow")
 	var raw_b: Variant = ctx.get("biome", spec.get("biome", def_biome))
@@ -211,6 +246,13 @@ static func plan_for(spec: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 
 ## Builds the planned wildlife model & diorama into `world` anchored at `origin` (origin.y = ground level).
 static func build(plan: Dictionary, world: VoxelVolume, origin: Vector3i) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = build_q84(plan, world, origin)
+	ValleyLife.QE("fauna_voxel_builder.build", _qt)
+	return _qr
+
+
+static func build_q84(plan: Dictionary, world: VoxelVolume, origin: Vector3i) -> Dictionary:
 	if world == null:
 		return {"ok": false, "error": "null_voxel_volume"}
 	var vsz := world.get_size()
@@ -261,6 +303,12 @@ static func build(plan: Dictionary, world: VoxelVolume, origin: Vector3i) -> Dic
 
 
 static func _dispatch_species(sid: StringName, st: _FaunaBuildState) -> void:
+	var _qt := ValleyLife.QB()
+	_dispatch_species_q84(sid, st)
+	ValleyLife.QE("fauna_voxel_builder._dispatch_species", _qt)
+
+
+static func _dispatch_species_q84(sid: StringName, st: _FaunaBuildState) -> void:
 	match sid:
 		&"red_stag":
 			_build_red_stag(st)
@@ -279,6 +327,12 @@ static func _dispatch_species(sid: StringName, st: _FaunaBuildState) -> void:
 # ===================================================================== 1. red_stag
 
 static func _build_red_stag(st: _FaunaBuildState) -> void:
+	var _qt := ValleyLife.QB()
+	_build_red_stag_q84(st)
+	ValleyLife.QE("fauna_voxel_builder._build_red_stag", _qt)
+
+
+static func _build_red_stag_q84(st: _FaunaBuildState) -> void:
 	var seed_v: int = int(st.plan["seed"])
 	st.fill_ground_pad(&"grass")
 
@@ -409,6 +463,12 @@ static func _build_red_stag(st: _FaunaBuildState) -> void:
 
 
 static func _build_stag_leg(st: _FaunaBuildState, x: int, fy: int, z: int, h: int, shade: int) -> void:
+	var _qt := ValleyLife.QB()
+	_build_stag_leg_q84(st, x, fy, z, h, shade)
+	ValleyLife.QE("fauna_voxel_builder._build_stag_leg", _qt)
+
+
+static func _build_stag_leg_q84(st: _FaunaBuildState, x: int, fy: int, z: int, h: int, shade: int) -> void:
 	# Grounded dark hoof
 	st.fill_box_g(Vector3i(x, fy, z), Vector3i(x + 1, fy + 1, z), &"hoof", 0)
 	# Slender lower shin
@@ -420,6 +480,12 @@ static func _build_stag_leg(st: _FaunaBuildState, x: int, fy: int, z: int, h: in
 # ===================================================================== 2. timber_wolf
 
 static func _build_timber_wolf(st: _FaunaBuildState) -> void:
+	var _qt := ValleyLife.QB()
+	_build_timber_wolf_q84(st)
+	ValleyLife.QE("fauna_voxel_builder._build_timber_wolf", _qt)
+
+
+static func _build_timber_wolf_q84(st: _FaunaBuildState) -> void:
 	var seed_v: int = int(st.plan["seed"])
 	st.fill_ground_pad(&"grass")
 
@@ -538,6 +604,12 @@ static func _build_timber_wolf(st: _FaunaBuildState) -> void:
 
 
 static func _build_wolf_leg(st: _FaunaBuildState, x: int, fy: int, z: int, h: int, shade: int) -> void:
+	var _qt := ValleyLife.QB()
+	_build_wolf_leg_q84(st, x, fy, z, h, shade)
+	ValleyLife.QE("fauna_voxel_builder._build_wolf_leg", _qt)
+
+
+static func _build_wolf_leg_q84(st: _FaunaBuildState, x: int, fy: int, z: int, h: int, shade: int) -> void:
 	# Grounded silver-furred wolf paw extending 1 vox forward
 	st.fill_box_g(Vector3i(x, fy, z), Vector3i(x + 2, fy + 1, z + 1), &"wolf_light", 0)
 	st.put_g(x + 2, fy, z, &"hoof", 0)
@@ -546,6 +618,12 @@ static func _build_wolf_leg(st: _FaunaBuildState, x: int, fy: int, z: int, h: in
 
 
 static func _build_wolf_rock_den(st: _FaunaBuildState, cx: int, fy: int, cz: int) -> void:
+	var _qt := ValleyLife.QB()
+	_build_wolf_rock_den_q84(st, cx, fy, cz)
+	ValleyLife.QE("fauna_voxel_builder._build_wolf_rock_den", _qt)
+
+
+static func _build_wolf_rock_den_q84(st: _FaunaBuildState, cx: int, fy: int, cz: int) -> void:
 	# Layered granite boulder den with hollow dark entrance facing south-east (+Z/+X) & lush mossy crown!
 	# Column-monotone dome profile guarantees 100% 6-connected rocky overhang with 0 orphan voxels.
 	for dz in range(-12, 13):
@@ -578,6 +656,12 @@ static func _build_wolf_rock_den(st: _FaunaBuildState, cx: int, fy: int, cz: int
 # ===================================================================== 3. woolly_sheep
 
 static func _build_woolly_sheep(st: _FaunaBuildState) -> void:
+	var _qt := ValleyLife.QB()
+	_build_woolly_sheep_q84(st)
+	ValleyLife.QE("fauna_voxel_builder._build_woolly_sheep", _qt)
+
+
+static func _build_woolly_sheep_q84(st: _FaunaBuildState) -> void:
 	var seed_v: int = int(st.plan["seed"])
 	st.fill_ground_pad(&"grass")
 
@@ -676,6 +760,12 @@ static func _build_woolly_sheep(st: _FaunaBuildState) -> void:
 
 
 static func _fill_ellipsoid_wool(st: _FaunaBuildState, center: Vector3, radii: Vector3, seed_v: int) -> void:
+	var _qt := ValleyLife.QB()
+	_fill_ellipsoid_wool_q84(st, center, radii, seed_v)
+	ValleyLife.QE("fauna_voxel_builder._fill_ellipsoid_wool", _qt)
+
+
+static func _fill_ellipsoid_wool_q84(st: _FaunaBuildState, center: Vector3, radii: Vector3, seed_v: int) -> void:
 	var x0 := floori(center.x - radii.x)
 	var x1 := ceili(center.x + radii.x)
 	var y0 := floori(center.y - radii.y)
@@ -697,6 +787,12 @@ static func _fill_ellipsoid_wool(st: _FaunaBuildState, center: Vector3, radii: V
 # ===================================================================== 4. wild_boar
 
 static func _build_wild_boar(st: _FaunaBuildState) -> void:
+	var _qt := ValleyLife.QB()
+	_build_wild_boar_q84(st)
+	ValleyLife.QE("fauna_voxel_builder._build_wild_boar", _qt)
+
+
+static func _build_wild_boar_q84(st: _FaunaBuildState) -> void:
 	var seed_v: int = int(st.plan["seed"])
 	st.fill_ground_pad(&"grass")
 
@@ -817,6 +913,12 @@ static func _build_wild_boar(st: _FaunaBuildState) -> void:
 
 
 static func _build_mushroom(st: _FaunaBuildState, cx: int, fy: int, cz: int, is_red: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_build_mushroom_q84(st, cx, fy, cz, is_red)
+	ValleyLife.QE("fauna_voxel_builder._build_mushroom", _qt)
+
+
+static func _build_mushroom_q84(st: _FaunaBuildState, cx: int, fy: int, cz: int, is_red: bool) -> void:
 	st.fill_box_g(Vector3i(cx, fy, cz), Vector3i(cx, fy + 2, cz), &"stem", 0)
 	for dz in range(-2, 3):
 		for dx in range(-2, 3):
@@ -829,6 +931,12 @@ static func _build_mushroom(st: _FaunaBuildState, cx: int, fy: int, cz: int, is_
 
 
 static func _build_arching_fern(st: _FaunaBuildState, cx: int, fy: int, cz: int, span: int, dir_x: int, dir_z: int) -> void:
+	var _qt := ValleyLife.QB()
+	_build_arching_fern_q84(st, cx, fy, cz, span, dir_x, dir_z)
+	ValleyLife.QE("fauna_voxel_builder._build_arching_fern", _qt)
+
+
+static func _build_arching_fern_q84(st: _FaunaBuildState, cx: int, fy: int, cz: int, span: int, dir_x: int, dir_z: int) -> void:
 	# 4 curving 6-connected fern fronds radiating from grounded woodland crown!
 	st.put_g(cx, fy, cz, &"moss", 0)
 	var dirs := [
@@ -852,6 +960,12 @@ static func _build_arching_fern(st: _FaunaBuildState, cx: int, fy: int, cz: int,
 # ===================================================================== 5. river_trout_shoal
 
 static func _build_river_trout_shoal(st: _FaunaBuildState) -> void:
+	var _qt := ValleyLife.QB()
+	_build_river_trout_shoal_q84(st)
+	ValleyLife.QE("fauna_voxel_builder._build_river_trout_shoal", _qt)
+
+
+static func _build_river_trout_shoal_q84(st: _FaunaBuildState) -> void:
 	var seed_v: int = int(st.plan["seed"])
 	st.fill_ground_pad(&"grass")
 
@@ -990,6 +1104,12 @@ static func _build_river_trout_shoal(st: _FaunaBuildState) -> void:
 
 
 static func _build_swimming_trout(st: _FaunaBuildState, x0: int, fy: int, cz: int, dir: int) -> void:
+	var _qt := ValleyLife.QB()
+	_build_swimming_trout_q84(st, x0, fy, cz, dir)
+	ValleyLife.QE("fauna_voxel_builder._build_swimming_trout", _qt)
+
+
+static func _build_swimming_trout_q84(st: _FaunaBuildState, x0: int, fy: int, cz: int, dir: int) -> void:
 	# Grounded gently breaking the clear azure water surface with white ripple wake!
 	for i in range(0, 16):
 		var t := float(i) / 15.0
@@ -1018,6 +1138,12 @@ static func _build_swimming_trout(st: _FaunaBuildState, x0: int, fy: int, cz: in
 # ===================================================================== 6. marsh_heron
 
 static func _build_marsh_heron(st: _FaunaBuildState) -> void:
+	var _qt := ValleyLife.QB()
+	_build_marsh_heron_q84(st)
+	ValleyLife.QE("fauna_voxel_builder._build_marsh_heron", _qt)
+
+
+static func _build_marsh_heron_q84(st: _FaunaBuildState) -> void:
 	var seed_v: int = int(st.plan["seed"])
 	st.fill_ground_pad(&"grass")
 
@@ -1148,6 +1274,12 @@ static func _build_marsh_heron(st: _FaunaBuildState) -> void:
 
 
 static func _build_lily_pad(st: _FaunaBuildState, cx: int, fy: int, cz: int, rad: int, with_bloom: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_build_lily_pad_q84(st, cx, fy, cz, rad, with_bloom)
+	ValleyLife.QE("fauna_voxel_builder._build_lily_pad", _qt)
+
+
+static func _build_lily_pad_q84(st: _FaunaBuildState, cx: int, fy: int, cz: int, rad: int, with_bloom: bool) -> void:
 	for dz in range(-rad, rad + 1):
 		for dx in range(-rad, rad + 1):
 			if Vector2(dx, dz).length() <= float(rad) + 0.15:
@@ -1160,6 +1292,12 @@ static func _build_lily_pad(st: _FaunaBuildState, cx: int, fy: int, cz: int, rad
 
 
 static func _build_marsh_reed(st: _FaunaBuildState, cx: int, fy: int, cz: int, h: int, with_cattail: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_build_marsh_reed_q84(st, cx, fy, cz, h, with_cattail)
+	ValleyLife.QE("fauna_voxel_builder._build_marsh_reed", _qt)
+
+
+static func _build_marsh_reed_q84(st: _FaunaBuildState, cx: int, fy: int, cz: int, h: int, with_cattail: bool) -> void:
 	st.fill_box_g(Vector3i(cx, fy, cz), Vector3i(cx, fy + h, cz), &"reed", 0)
 	# Graceful arching reed blades (6-connected!)
 	st.line6_g(Vector3i(cx, fy + h / 3, cz), Vector3i(cx + 3, fy + h / 3 + 3, cz + 1), &"reed", 1)
@@ -1175,6 +1313,12 @@ static func _build_marsh_reed(st: _FaunaBuildState, cx: int, fy: int, cz: int, h
 # ===================================================================== Shared Biome Prop Helpers
 
 static func _build_mossy_rock(st: _FaunaBuildState, cx: int, fy: int, cz: int, rad_xz: int, hgt: int, rock_g: StringName, moss_g: StringName) -> void:
+	var _qt := ValleyLife.QB()
+	_build_mossy_rock_q84(st, cx, fy, cz, rad_xz, hgt, rock_g, moss_g)
+	ValleyLife.QE("fauna_voxel_builder._build_mossy_rock", _qt)
+
+
+static func _build_mossy_rock_q84(st: _FaunaBuildState, cx: int, fy: int, cz: int, rad_xz: int, hgt: int, rock_g: StringName, moss_g: StringName) -> void:
 	for dy in range(0, hgt + 1):
 		var frac := float(dy) / float(maxi(1, hgt + 1))
 		var r := float(rad_xz) * sqrt(maxf(0.0, 1.0 - frac * frac))
@@ -1186,6 +1330,12 @@ static func _build_mossy_rock(st: _FaunaBuildState, cx: int, fy: int, cz: int, r
 
 
 static func _build_meadow_sapling(st: _FaunaBuildState, cx: int, fy: int, cz: int, h: int, seed_v: int) -> void:
+	var _qt := ValleyLife.QB()
+	_build_meadow_sapling_q84(st, cx, fy, cz, h, seed_v)
+	ValleyLife.QE("fauna_voxel_builder._build_meadow_sapling", _qt)
+
+
+static func _build_meadow_sapling_q84(st: _FaunaBuildState, cx: int, fy: int, cz: int, h: int, seed_v: int) -> void:
 	# Grounded gnarled sapling trunk + leafy woodland crown (6-connected!)
 	st.fill_box_g(Vector3i(cx - 1, fy, cz - 1), Vector3i(cx + 1, fy + 2, cz + 1), &"bark", 0)
 	st.fill_box_g(Vector3i(cx, fy + 2, cz), Vector3i(cx + 1, fy + h - 7, cz + 1), &"bark", 1)
@@ -1199,6 +1349,12 @@ static func _build_meadow_sapling(st: _FaunaBuildState, cx: int, fy: int, cz: in
 
 
 static func _build_upland_pine(st: _FaunaBuildState, cx: int, fy: int, cz: int, h: int, seed_v: int) -> void:
+	var _qt := ValleyLife.QB()
+	_build_upland_pine_q84(st, cx, fy, cz, h, seed_v)
+	ValleyLife.QE("fauna_voxel_builder._build_upland_pine", _qt)
+
+
+static func _build_upland_pine_q84(st: _FaunaBuildState, cx: int, fy: int, cz: int, h: int, seed_v: int) -> void:
 	# Grounded pine trunk + tiered conical highland boughs (6-connected!)
 	st.fill_box_g(Vector3i(cx, fy, cz), Vector3i(cx + 1, fy + h - 3, cz + 1), &"pinebark", 0)
 	for y in range(fy + 6, fy + h + 1):
@@ -1214,6 +1370,12 @@ static func _build_upland_pine(st: _FaunaBuildState, cx: int, fy: int, cz: int, 
 
 
 static func _scatter_meadow_flora(st: _FaunaBuildState, x0: int, x1: int, z0: int, z1: int, seed_v: int, avoid_c: Vector2, avoid_r: float) -> void:
+	var _qt := ValleyLife.QB()
+	_scatter_meadow_flora_q84(st, x0, x1, z0, z1, seed_v, avoid_c, avoid_r)
+	ValleyLife.QE("fauna_voxel_builder._scatter_meadow_flora", _qt)
+
+
+static func _scatter_meadow_flora_q84(st: _FaunaBuildState, x0: int, x1: int, z0: int, z1: int, seed_v: int, avoid_c: Vector2, avoid_r: float) -> void:
 	for i in 28:
 		var lx := x0 + int(VoxelVolume.hash3(i, seed_v, 11) * float(maxi(1, x1 - x0)))
 		var lz := z0 + int(VoxelVolume.hash3(i, seed_v, 29) * float(maxi(1, z1 - z0)))
@@ -1232,6 +1394,13 @@ static func _scatter_meadow_flora(st: _FaunaBuildState, x0: int, x1: int, z0: in
 # ===================================================================== 4-Way Rotation & Deterministic Hash
 
 static func _rot_local_pt(lp: Vector3i, canon_lot: Vector3i, facing: Vector3i) -> Vector3i:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3i = _rot_local_pt_q84(lp, canon_lot, facing)
+	ValleyLife.QE("fauna_voxel_builder._rot_local_pt", _qt)
+	return _qr
+
+
+static func _rot_local_pt_q84(lp: Vector3i, canon_lot: Vector3i, facing: Vector3i) -> Vector3i:
 	if facing == Vector3i(1, 0, 0):
 		return Vector3i(lp.z, lp.y, canon_lot.x - 1 - lp.x)
 	if facing == Vector3i(0, 0, -1):
@@ -1242,6 +1411,13 @@ static func _rot_local_pt(lp: Vector3i, canon_lot: Vector3i, facing: Vector3i) -
 
 
 static func _rot_dir(d: Vector3i, facing: Vector3i) -> Vector3i:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3i = _rot_dir_q84(d, facing)
+	ValleyLife.QE("fauna_voxel_builder._rot_dir", _qt)
+	return _qr
+
+
+static func _rot_dir_q84(d: Vector3i, facing: Vector3i) -> Vector3i:
 	if facing == Vector3i(1, 0, 0):
 		return Vector3i(d.z, d.y, -d.x)
 	if facing == Vector3i(0, 0, -1):
@@ -1252,10 +1428,25 @@ static func _rot_dir(d: Vector3i, facing: Vector3i) -> Vector3i:
 
 
 static func _rot_world_pt(wp_in: Vector3i, s_origin: Vector3i, canon_lot: Vector3i, d_origin: Vector3i, facing: Vector3i) -> Vector3i:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3i = _rot_world_pt_q84(wp_in, s_origin, canon_lot, d_origin, facing)
+	ValleyLife.QE("fauna_voxel_builder._rot_world_pt", _qt)
+	return _qr
+
+
+static func _rot_world_pt_q84(wp_in: Vector3i, s_origin: Vector3i, canon_lot: Vector3i, d_origin: Vector3i, facing: Vector3i) -> Vector3i:
 	return d_origin + _rot_local_pt(wp_in - s_origin, canon_lot, facing)
 
 
 static func _blit_and_transform(src: VoxelVolume, s_origin: Vector3i, canon_lot: Vector3i,
+		dst: VoxelVolume, d_origin: Vector3i, dest_lot: Vector3i, facing: Vector3i, res: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _blit_and_transform_q84(src, s_origin, canon_lot, dst, d_origin, dest_lot, facing, res)
+	ValleyLife.QE("fauna_voxel_builder._blit_and_transform", _qt)
+	return _qr
+
+
+static func _blit_and_transform_q84(src: VoxelVolume, s_origin: Vector3i, canon_lot: Vector3i,
 		dst: VoxelVolume, d_origin: Vector3i, dest_lot: Vector3i, facing: Vector3i, res: Dictionary) -> Dictionary:
 	var sdata := src.get_data()
 	var ssz := src.get_size()
@@ -1316,6 +1507,13 @@ static func _blit_and_transform(src: VoxelVolume, s_origin: Vector3i, canon_lot:
 
 
 static func _compute_world_hash(vol: VoxelVolume, origin: Vector3i, lot: Vector3i, res: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _compute_world_hash_q84(vol, origin, lot, res)
+	ValleyLife.QE("fauna_voxel_builder._compute_world_hash", _qt)
+	return _qr
+
+
+static func _compute_world_hash_q84(vol: VoxelVolume, origin: Vector3i, lot: Vector3i, res: Dictionary) -> String:
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	var sz := vol.get_size()

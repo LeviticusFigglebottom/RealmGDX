@@ -64,6 +64,13 @@ var _light_colour := Color.WHITE   # the theme palette's first `ember` shade (th
 
 ## The valley's ThemeSites node, built on first call. Null when the active theme has no world sites.
 static func of(valley: Node) -> ThemeSites:
+	var _qt := ValleyLife.QB()
+	var _qr: ThemeSites = of_q105(valley)
+	ValleyLife.QE("theme_sites.of", _qt)
+	return _qr
+
+
+static func of_q105(valley: Node) -> ThemeSites:
 	if valley == null:
 		return null
 	var n := valley.get_node_or_null(NODE_NAME)
@@ -81,6 +88,13 @@ static func of(valley: Node) -> ThemeSites:
 
 ## The active theme's site list ([] when it ships none).
 static func site_specs() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = site_specs_q105()
+	ValleyLife.QE("theme_sites.site_specs", _qt)
+	return _qr
+
+
+static func site_specs_q105() -> Array:
 	if not ThemeSitesLedger.theme_ships(SITES_DOC):
 		return []
 	var doc := ThemeData.table(SITES_DOC)
@@ -89,24 +103,58 @@ static func site_specs() -> Array:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q105()
+	ValleyLife.QE("theme_sites._exit_tree", _qt)
+
+
+func _exit_tree_q105() -> void:
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 
 
 func _session() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q105()
+	ValleyLife.QE("theme_sites._session", _qt)
+	return _qr
+
+
+func _session_q105() -> Object:
 	return host.get(&"session") as Object if host != null and is_instance_valid(host) else null
 
 
 func _world() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _world_q105()
+	ValleyLife.QE("theme_sites._world", _qt)
+	return _qr
+
+
+func _world_q105() -> Object:
 	var w: Variant = host.get(&"world") if host != null and is_instance_valid(host) else null
 	return w as Object if w is Object and is_instance_valid(w) else null
 
 
 func local_slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = local_slot_q105()
+	ValleyLife.QE("theme_sites.local_slot", _qt)
+	return _qr
+
+
+func local_slot_q105() -> int:
 	return int(host.get(&"local_slot")) if host != null and is_instance_valid(host) and host.get(&"local_slot") != null else 0
 
 
 func ledger() -> ThemeSitesLedger:
+	var _qt := ValleyLife.QB()
+	var _qr: ThemeSitesLedger = ledger_q105()
+	ValleyLife.QE("theme_sites.ledger", _qt)
+	return _qr
+
+
+func ledger_q105() -> ThemeSitesLedger:
 	var s := _session()
 	return ThemeSitesLedger.of(s) if s != null else null
 
@@ -115,6 +163,13 @@ func ledger() -> ThemeSitesLedger:
 
 ## Plans and builds every site of the active theme. Returns {ok, built, sites, errors}.
 func build() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = build_q105()
+	ValleyLife.QE("theme_sites.build", _qt)
+	return _qr
+
+
+func build_q105() -> Dictionary:
 	sites.clear()
 	var errors: Array[String] = []
 	var pk := ThemeSitesLedger.load_active_pack()
@@ -194,6 +249,13 @@ func build() -> Dictionary:
 
 ## A site of the start town as a place here: {type, pos, half, origin}.
 func _town_site(land: Object, site_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _town_site_q105(land, site_id)
+	ValleyLife.QE("theme_sites._town_site", _qt)
+	return _qr
+
+
+func _town_site_q105(land: Object, site_id: String) -> Dictionary:
 	var plan: Variant = land.get(&"site_plan") if land != null else null
 	if not (plan is Object):
 		return {}
@@ -212,11 +274,24 @@ func _town_site(land: Object, site_id: String) -> Dictionary:
 
 ## Whether `s` stands now for the local slot (its `when`).
 func shown(s: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = shown_q105(s)
+	ValleyLife.QE("theme_sites.shown", _qt)
+	return _qr
+
+
+func shown_q105(s: Dictionary) -> bool:
 	return ThemeLife.holds(_session(), local_slot(), (s.get("spec", {}) as Dictionary).get("when"))
 
 
 ## Shows and hides the sites whose `when` changed: the building, its light and its walls.
 func sync_shown(first := false) -> void:
+	var _qt := ValleyLife.QB()
+	sync_shown_q105(first)
+	ValleyLife.QE("theme_sites.sync_shown", _qt)
+
+
+func sync_shown_q105(first := false) -> void:
 	for s: Dictionary in sites:
 		if not (s.get("spec", {}) as Dictionary).has("when") and not first:
 			continue
@@ -236,6 +311,12 @@ func sync_shown(first := false) -> void:
 ## People whose row has a `when` (the theme's residents, overrides/ai/belorgard_residents.json) are here only while it
 ## holds.
 func _sync_people() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_people_q105()
+	ValleyLife.QE("theme_sites._sync_people", _qt)
+
+
+func _sync_people_q105() -> void:
 	var ai: Variant = host.get(&"ai_director") if host != null else null
 	var tb: Variant = (ai as Object).get(&"table") if ai is Object and is_instance_valid(ai) else null
 	if not (tb is ResidentScheduleTable):
@@ -250,6 +331,12 @@ func _sync_people() -> void:
 
 
 func _process(_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q105(_dt)
+	ValleyLife.QE("theme_sites._process", _qt)
+
+
+func _process_q105(_dt: float) -> void:
 	if not built or Engine.get_process_frames() % 30 != 0:
 		return
 	_turn()
@@ -259,11 +346,24 @@ func _process(_dt: float) -> void:
 
 ## The mornings that came since the last look (ThemeLife.turn), and what they brought, told.
 func _turn() -> void:
+	var _qt := ValleyLife.QB()
+	_turn_q105()
+	ValleyLife.QE("theme_sites._turn", _qt)
+
+
+func _turn_q105() -> void:
 	for t: String in ThemeLife.turn(_session(), local_slot()):
 		_toast(t)
 
 
 func _visuals_on() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _visuals_on_q105()
+	ValleyLife.QE("theme_sites._visuals_on", _qt)
+	return _qr
+
+
+func _visuals_on_q105() -> bool:
 	var w := _world()
 	if w != null and w.get(&"build_visuals_enabled") != null:
 		return bool(w.get(&"build_visuals_enabled"))
@@ -271,6 +371,13 @@ func _visuals_on() -> bool:
 
 
 func _anchor_pos(land: Object, anchor_id: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _anchor_pos_q105(land, anchor_id)
+	ValleyLife.QE("theme_sites._anchor_pos", _qt)
+	return _qr
+
+
+func _anchor_pos_q105(land: Object, anchor_id: String) -> Vector3:
 	if land != null:
 		var lm: Variant = land.get(&"landmarks")
 		if lm is Dictionary and (lm as Dictionary).get(anchor_id) is Vector3:
@@ -279,6 +386,13 @@ func _anchor_pos(land: Object, anchor_id: String) -> Vector3:
 
 
 func _ground(x: float, z: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _ground_q105(x, z)
+	ValleyLife.QE("theme_sites._ground", _qt)
+	return _qr
+
+
+func _ground_q105(x: float, z: float) -> float:
 	var w := _world()
 	if w != null and w.has_method(&"ground_y_at"):
 		return float(w.call(&"ground_y_at", x, z))
@@ -288,6 +402,13 @@ func _ground(x: float, z: float) -> float:
 ## The first spot from `want` outward (rings of SEARCH_STEP_M) whose footprint is clear of the valley's buildings,
 ## of the sites already placed, and level within LEVEL_TOLERANCE_M. `want` itself when nothing better is found.
 func _find_clear(land: Object, want: Vector2, half: Vector2, taken: Array[Rect2]) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _find_clear_q105(land, want, half, taken)
+	ValleyLife.QE("theme_sites._find_clear", _qt)
+	return _qr
+
+
+func _find_clear_q105(land: Object, want: Vector2, half: Vector2, taken: Array[Rect2]) -> Vector2:
 	for ring in SEARCH_RINGS:
 		var n := maxi(1, ring * 8)
 		for k in n:
@@ -299,6 +420,13 @@ func _find_clear(land: Object, want: Vector2, half: Vector2, taken: Array[Rect2]
 
 
 func _spot_ok(land: Object, p: Vector2, half: Vector2, taken: Array[Rect2]) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _spot_ok_q105(land, p, half, taken)
+	ValleyLife.QE("theme_sites._spot_ok", _qt)
+	return _qr
+
+
+func _spot_ok_q105(land: Object, p: Vector2, half: Vector2, taken: Array[Rect2]) -> bool:
 	var box := Rect2(p - half, half * 2.0)
 	for r: Rect2 in taken:
 		if r.intersects(box):
@@ -323,6 +451,12 @@ func _spot_ok(land: Object, p: Vector2, half: Vector2, taken: Array[Rect2]) -> b
 
 
 func _add_meshes(rec: Dictionary, b: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_add_meshes_q105(rec, b)
+	ValleyLife.QE("theme_sites._add_meshes", _qt)
+
+
+func _add_meshes_q105(rec: Dictionary, b: Dictionary) -> void:
 	if _mat == null:
 		_mat = ShaderMaterial.new()
 		_mat.shader = load("res://shaders/voxel.gdshader")
@@ -368,6 +502,13 @@ func _add_meshes(rec: Dictionary, b: Dictionary) -> void:
 # ------------------------------------------------------------------ the interact key
 
 func site(site_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = site_q105(site_id)
+	ValleyLife.QE("theme_sites.site", _qt)
+	return _qr
+
+
+func site_q105(site_id: String) -> Dictionary:
 	for s: Dictionary in sites:
 		if String(s["id"]) == site_id:
 			return s
@@ -376,6 +517,13 @@ func site(site_id: String) -> Dictionary:
 
 ## InteractPick candidates for the sites within reach of `pos` (LivingValley.interact_candidates).
 func interact_candidates(pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q105(pos)
+	ValleyLife.QE("theme_sites.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q105(pos: Vector3) -> Array:
 	var out: Array = []
 	for s: Dictionary in sites:
 		if not bool(s.get("on", true)):
@@ -400,6 +548,13 @@ func interact_candidates(pos: Vector3) -> Array:
 
 ## Whether the resident `key` keeps a place that stands now (`person`): the place's card is how one talks to them.
 func keeps(key: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = keeps_q105(key)
+	ValleyLife.QE("theme_sites.keeps", _qt)
+	return _qr
+
+
+func keeps_q105(key: String) -> bool:
 	for s: Dictionary in sites:
 		if bool(s.get("on", true)) and String((s.get("spec", {}) as Dictionary).get("person", "")) == key:
 			return true
@@ -408,6 +563,13 @@ func keeps(key: String) -> bool:
 
 ## The place at site `s` where its keeper is found (`spot`, metres from the centre), on the ground.
 func spot_of(s: Dictionary) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = spot_of_q105(s)
+	ValleyLife.QE("theme_sites.spot_of", _qt)
+	return _qr
+
+
+func spot_of_q105(s: Dictionary) -> Vector3:
 	var c: Vector3 = s["pos"]
 	var sp: Variant = (s.get("spec", {}) as Dictionary).get("spot")
 	if not (sp is Array):
@@ -416,12 +578,26 @@ func spot_of(s: Dictionary) -> Vector3:
 
 
 func _words(s: Dictionary, key: String, fallback: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _words_q105(s, key, fallback)
+	ValleyLife.QE("theme_sites._words", _qt)
+	return _qr
+
+
+func _words_q105(s: Dictionary, key: String, fallback: String) -> String:
 	var t := String((s.get("lines", {}) as Dictionary).get(key, fallback))
 	return t.replace("{keeper}", String(s.get("keeper", "")))
 
 
 ## The prompt the HUD shows for a candidate of kind "theme_site".
 func prompt_for(t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = prompt_for_q105(t)
+	ValleyLife.QE("theme_sites.prompt_for", _qt)
+	return _qr
+
+
+func prompt_for_q105(t: Dictionary) -> String:
 	var s := site(String(t.get("ref", "")))
 	if s.is_empty():
 		return ""
@@ -436,6 +612,13 @@ func prompt_for(t: Dictionary) -> String:
 
 ## The interact key at site `site_id`: opens its card. True when it did.
 func interact(site_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = interact_q105(site_id)
+	ValleyLife.QE("theme_sites.interact", _qt)
+	return _qr
+
+
+func interact_q105(site_id: String) -> bool:
 	var s := site(site_id)
 	if s.is_empty():
 		return false
@@ -448,6 +631,13 @@ func interact(site_id: String) -> bool:
 
 
 func _uses(s: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _uses_q105(s)
+	ValleyLife.QE("theme_sites._uses", _qt)
+	return _qr
+
+
+func _uses_q105(s: Dictionary) -> Array:
 	var out: Array = [String(s.get("use", ""))]
 	for x: Variant in (s.get("spec", {}) as Dictionary).get("uses", []):
 		if not out.has(String(x)):
@@ -457,6 +647,13 @@ func _uses(s: Dictionary) -> Array:
 
 ## `text` as said on this opening of the card: once a day; heard before today, `instead` (a list) gives other words, or none.
 func _once(text: String, instead: Array) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _once_q105(text, instead)
+	ValleyLife.QE("theme_sites._once", _qt)
+	return _qr
+
+
+func _once_q105(text: String, instead: Array) -> String:
 	if text == "" or _said.has(text):
 		return String(_said.get(text, ""))
 	var ses := _session()
@@ -470,6 +667,13 @@ func _once(text: String, instead: Array) -> String:
 
 ## A text of the theme's that may be written as one text, a list (the `n`-th), or [{when, text}] (the first that holds).
 func _text_of(v: Variant, n := 0) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _text_of_q105(v, n)
+	ValleyLife.QE("theme_sites._text_of", _qt)
+	return _qr
+
+
+func _text_of_q105(v: Variant, n := 0) -> String:
 	if not (v is Array):
 		return String(v)
 	var all: Array = v
@@ -485,11 +689,25 @@ func _text_of(v: Variant, n := 0) -> String:
 
 ## The keeper has nothing to ask for or to offer now.
 func _none(s: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _none_q105(s)
+	ValleyLife.QE("theme_sites._none", _qt)
+	return _qr
+
+
+func _none_q105(s: Dictionary) -> String:
 	return _once(_text_of((s.get("lines", {}) as Dictionary).get("none", "")).replace("{keeper}", String(s.get("keeper", ""))), [])
 
 
 ## What the keeper says now.
 func _greeting(s: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _greeting_q105(s)
+	ValleyLife.QE("theme_sites._greeting", _qt)
+	return _qr
+
+
+func _greeting_q105(s: Dictionary) -> String:
 	var spec: Dictionary = s.get("spec", {})
 	var ses := _session()
 	var slot := local_slot()
@@ -510,6 +728,13 @@ func _greeting(s: Dictionary) -> String:
 
 ## The card for `site_id` as it stands now (title, body, facts, choices).
 func card_spec(site_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = card_spec_q105(site_id)
+	ValleyLife.QE("theme_sites.card_spec", _qt)
+	return _qr
+
+
+func card_spec_q105(site_id: String) -> Dictionary:
 	var s := site(site_id)
 	var spec: Dictionary = s.get("spec", {})
 	var ses := _session()
@@ -604,6 +829,13 @@ func card_spec(site_id: String) -> Dictionary:
 
 ## The row for the night: {text, enabled, hint, pay: what it costs, owe: slept on trust}.
 func _bed_row(sl: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _bed_row_q105(sl)
+	ValleyLife.QE("theme_sites._bed_row", _qt)
+	return _qr
+
+
+func _bed_row_q105(sl: Dictionary) -> Dictionary:
 	var ses := _session()
 	var slot := local_slot()
 	var row := {"text": String(sl.get("text", "")), "enabled": true, "hint": String(sl.get("hint", "")), "pay": {}, "owe": false}
@@ -623,6 +855,13 @@ func _bed_row(sl: Dictionary) -> Dictionary:
 
 
 func _has_goods(give: Variant) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _has_goods_q105(give)
+	ValleyLife.QE("theme_sites._has_goods", _qt)
+	return _qr
+
+
+func _has_goods_q105(give: Variant) -> bool:
 	var l := ledger()
 	if not (give is Dictionary) or l == null:
 		return give is Dictionary and (give as Dictionary).is_empty()
@@ -634,6 +873,13 @@ func _has_goods(give: Variant) -> bool:
 
 ## A choice on the card (the player's button): barter:<i>, work, take:<work>, end:<end>, gather, eat, sleep, dusk.
 func choose(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q105(id)
+	ValleyLife.QE("theme_sites.choose", _qt)
+	return _qr
+
+
+func choose_q105(id: String) -> Dictionary:
 	var s := site(_card_site)
 	var res := {"ok": false, "error": "no card"}
 	if s.is_empty():
@@ -694,6 +940,13 @@ func choose(id: String) -> Dictionary:
 ## How often the place gives in a day: `per_day`, or the first row of `days` ([{when, per_day}]) that holds: the weather, what
 ## the player was shown.
 func _per_day(g: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _per_day_q105(g)
+	ValleyLife.QE("theme_sites._per_day", _qt)
+	return _qr
+
+
+func _per_day_q105(g: Dictionary) -> int:
 	for row: Dictionary in g.get("days", []):
 		if ThemeLife.holds(_session(), local_slot(), row.get("when")):
 			return int(row.get("per_day", 4))
@@ -702,6 +955,13 @@ func _per_day(g: Dictionary) -> int:
 
 ## An hour or so of the place's work: the time passes for everybody, the body is tired by it, the goods are carried.
 func _gather(s: Dictionary, g: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _gather_q105(s, g)
+	ValleyLife.QE("theme_sites._gather", _qt)
+	return _qr
+
+
+func _gather_q105(s: Dictionary, g: Dictionary) -> Dictionary:
 	var slot := local_slot()
 	var ses := _session()
 	var per_day := _per_day(g)
@@ -719,6 +979,13 @@ func _gather(s: Dictionary, g: Dictionary) -> Dictionary:
 
 
 func _act(acts: Array, act_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _act_q105(acts, act_id)
+	ValleyLife.QE("theme_sites._act", _qt)
+	return _qr
+
+
+func _act_q105(acts: Array, act_id: String) -> Dictionary:
 	var ses := _session()
 	var slot := local_slot()
 	for a: Dictionary in acts:
@@ -735,6 +1002,13 @@ func _act(acts: Array, act_id: String) -> Dictionary:
 
 
 func _eat(e: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _eat_q105(e)
+	ValleyLife.QE("theme_sites._eat", _qt)
+	return _qr
+
+
+func _eat_q105(e: Dictionary) -> Dictionary:
 	var slot := local_slot()
 	if not _has_goods(e.get("give", {})):
 		_toast(String(e.get("short", "")))
@@ -750,6 +1024,13 @@ func _eat(e: Dictionary) -> Dictionary:
 ## The night by the theme's own fire: the same rest as a bed's (the surfaces' rest, the clock to first light, the body
 ## mended, needs met, the autosave), paid in goods where the place asks for it.
 func _sleep(sl: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _sleep_q105(sl)
+	ValleyLife.QE("theme_sites._sleep", _qt)
+	return _qr
+
+
+func _sleep_q105(sl: Dictionary) -> Dictionary:
 	var slot := local_slot()
 	var ses := _session()
 	if not ValleyOrientation.may_sleep(host):
@@ -778,11 +1059,24 @@ func _sleep(sl: Dictionary) -> Dictionary:
 
 
 func _settlement_id() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _settlement_id_q105()
+	ValleyLife.QE("theme_sites._settlement_id", _qt)
+	return _qr
+
+
+func _settlement_id_q105() -> int:
 	var s := _session()
 	return int(s.get(&"active_settlement_id")) if s != null and s.get(&"active_settlement_id") != null else 0
 
 
 func _toast(line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q105(line)
+	ValleyLife.QE("theme_sites._toast", _qt)
+
+
+func _toast_q105(line: String) -> void:
 	if line == "":
 		return
 	var hud: Variant = host.get(&"hud") if host != null else null
@@ -791,6 +1085,12 @@ func _toast(line: String) -> void:
 
 
 func _ensure_card() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_card_q105()
+	ValleyLife.QE("theme_sites._ensure_card", _qt)
+
+
+func _ensure_card_q105() -> void:
 	var orch: Variant = host.get(&"hud_orchestrator") if host != null else null
 	var o: Object = orch as Object if orch is Object and is_instance_valid(orch) else null
 	if _card != null and is_instance_valid(_card):
@@ -805,4 +1105,11 @@ func _ensure_card() -> void:
 
 
 func card() -> InteractionCardPresenter:
+	var _qt := ValleyLife.QB()
+	var _qr: InteractionCardPresenter = card_q105()
+	ValleyLife.QE("theme_sites.card", _qt)
+	return _qr
+
+
+func card_q105() -> InteractionCardPresenter:
 	return _card

@@ -53,6 +53,12 @@ var _shot_key := ""
 
 ## Builds this slot's panel and mounts it on the slot's HUD orchestrator.
 func mount(slot: int, binder: InputBinder, orch: Node, culture: String = "hearthfolk") -> void:
+	var _qt := ValleyLife.QB()
+	mount_q36(slot, binder, orch, culture)
+	ValleyLife.QE("resident_talk.mount", _qt)
+
+
+func mount_q36(slot: int, binder: InputBinder, orch: Node, culture: String = "hearthfolk") -> void:
 	player_slot = slot
 	if panel == null:
 		panel = PanelT.new()
@@ -71,91 +77,220 @@ func mount(slot: int, binder: InputBinder, orch: Node, culture: String = "hearth
 
 
 func is_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_open_q36()
+	ValleyLife.QE("resident_talk.is_open", _qt)
+	return _qr
+
+
+func is_open_q36() -> bool:
 	return panel != null and panel.visible
 
 
 # ------------------------------------------------------------------ for subclasses
 
 func _store() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _store_q36()
+	ValleyLife.QE("resident_talk._store", _qt)
+	return _qr
+
+
+func _store_q36() -> Object:
 	return null
 
 
 func _service() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _service_q36()
+	ValleyLife.QE("resident_talk._service", _qt)
+	return _qr
+
+
+func _service_q36() -> Object:
 	return null
 
 
 func _player_person() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _player_person_q36()
+	ValleyLife.QE("resident_talk._player_person", _qt)
+	return _qr
+
+
+func _player_person_q36() -> int:
 	return 0
 
 
 func _candidates() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _candidates_q36()
+	ValleyLife.QE("resident_talk._candidates", _qt)
+	return _qr
+
+
+func _candidates_q36() -> Array:
 	return []
 
 
 func _person_for(_cand: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _person_for_q36(_cand)
+	ValleyLife.QE("resident_talk._person_for", _qt)
+	return _qr
+
+
+func _person_for_q36(_cand: Dictionary) -> int:
 	return 0
 
 
 func _decorate(resp: Dictionary, _opening: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _decorate_q36(resp, _opening)
+	ValleyLife.QE("resident_talk._decorate", _qt)
+	return _qr
+
+
+func _decorate_q36(resp: Dictionary, _opening: bool) -> Dictionary:
 	return resp
 
 
 func _scene_choice(_choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _scene_choice_q36(_choice)
+	ValleyLife.QE("resident_talk._scene_choice", _qt)
+	return _qr
+
+
+func _scene_choice_q36(_choice: String) -> Dictionary:
 	return {}
 
 
 func _modal_changed(_open: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_modal_changed_q36(_open)
+	ValleyLife.QE("resident_talk._modal_changed", _qt)
+
+
+func _modal_changed_q36(_open: bool) -> void:
 	pass
 
 
 ## The resident key for Person `npc` (a conversation opened by id, not by the interact key); "" when unknown.
 func _resident_key(_npc: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _resident_key_q36(_npc)
+	ValleyLife.QE("resident_talk._resident_key", _qt)
+	return _qr
+
+
+func _resident_key_q36(_npc: int) -> String:
 	return ""
 
 
 ## Holds the resident `held_key` still (their schedule waits); false when the scene cannot (someone else walks them).
 func _hold_begin() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _hold_begin_q36()
+	ValleyLife.QE("resident_talk._hold_begin", _qt)
+	return _qr
+
+
+func _hold_begin_q36() -> bool:
 	return false
 
 
 ## One frame of the hold: turn the held resident toward this slot's player.
 func _hold_tick(_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_hold_tick_q36(_dt)
+	ValleyLife.QE("resident_talk._hold_tick", _qt)
+
+
+func _hold_tick_q36(_dt: float) -> void:
 	pass
 
 
 ## Lets the held resident go back to their schedule from where they stand.
 func _hold_end() -> void:
+	var _qt := ValleyLife.QB()
+	_hold_end_q36()
+	ValleyLife.QE("resident_talk._hold_end", _qt)
+
+
+func _hold_end_q36() -> void:
 	pass
 
 
 ## The speaker as the camera needs them: {face: Vector3 (the middle of it), yaw: how the body stands or will stand,
 ## turn: how far the head goes from it, others: heads of everyone near, skip: Array[RID]}; {} when they are not drawn.
 func _speaker() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _speaker_q36()
+	ValleyLife.QE("resident_talk._speaker", _qt)
+	return _qr
+
+
+func _speaker_q36() -> Dictionary:
 	return {}
 
 
 ## The speaker looks this way (yaw); NAN lets them look where they like.
 func _speaker_looks(_yaw: float) -> void:
+	var _qt := ValleyLife.QB()
+	_speaker_looks_q36(_yaw)
+	ValleyLife.QE("resident_talk._speaker_looks", _qt)
+
+
+func _speaker_looks_q36(_yaw: float) -> void:
 	pass
 
 
 ## This slot's own camera, which comes back when the talk ends.
 func _own_camera() -> Camera3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Camera3D = _own_camera_q36()
+	ValleyLife.QE("resident_talk._own_camera", _qt)
+	return _qr
+
+
+func _own_camera_q36() -> Camera3D:
 	var c: Variant = host_node().get(&"player_ctrl") if host_node() != null else null
 	return (c as Object).get(&"cam") as Camera3D if c != null and is_instance_valid(c) else null
 
 
 func host_node() -> Node:
+	var _qt := ValleyLife.QB()
+	var _qr: Node = host_node_q36()
+	ValleyLife.QE("resident_talk.host_node", _qt)
+	return _qr
+
+
+func host_node_q36() -> Node:
 	return get_parent()
 
 
 ## This slot's player body: the world's player of this slot, else the scene's own player actor.
 func _player_body() -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _player_body_q36()
+	ValleyLife.QE("resident_talk._player_body", _qt)
+	return _qr
+
+
+func _player_body_q36() -> Node3D:
 	return null
 
 
 ## The yaw that faces `to` from `from` (forward = +z rotated by yaw, as RigActor and ValleyResidents use).
 static func yaw_toward(from: Vector3, to: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = yaw_toward_q36(from, to)
+	ValleyLife.QE("resident_talk.yaw_toward", _qt)
+	return _qr
+
+
+static func yaw_toward_q36(from: Vector3, to: Vector3) -> float:
 	return atan2(to.x - from.x, to.z - from.z)
 
 
@@ -163,6 +298,13 @@ static func yaw_toward(from: Vector3, to: Vector3) -> float:
 
 ## The candidate the interact key would talk to from `pos` facing `fwd` (flat), {} when nobody is in reach.
 func nearest(pos: Vector3, fwd: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = nearest_q36(pos, fwd)
+	ValleyLife.QE("resident_talk.nearest", _qt)
+	return _qr
+
+
+func nearest_q36(pos: Vector3, fwd: Vector3) -> Dictionary:
 	var best := {}
 	var best_d := INF
 	var f2 := Vector2(fwd.x, fwd.z)
@@ -188,6 +330,13 @@ func nearest(pos: Vector3, fwd: Vector3) -> Dictionary:
 ## The interact key: talk to whoever is in reach. True when it was used (a conversation opened, or one is open:
 ## the key does nothing more then); false when nobody is there, so the scene's other interactions run.
 func try_interact(pos: Vector3, fwd: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = try_interact_q36(pos, fwd)
+	ValleyLife.QE("resident_talk.try_interact", _qt)
+	return _qr
+
+
+func try_interact_q36(pos: Vector3, fwd: Vector3) -> bool:
 	if is_open():
 		return true
 	var c := nearest(pos, fwd)
@@ -204,6 +353,13 @@ func try_interact(pos: Vector3, fwd: Vector3) -> bool:
 
 ## Opens a conversation with Person `npc` and shows the greeting.
 func talk_to(npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_to_q36(npc)
+	ValleyLife.QE("resident_talk.talk_to", _qt)
+	return _qr
+
+
+func talk_to_q36(npc: int) -> Dictionary:
 	var svc := _service()
 	var pid := _player_person()
 	if svc == null or pid == 0 or npc == 0:
@@ -219,6 +375,13 @@ func talk_to(npc: int) -> Dictionary:
 
 ## Runs one choice (the panel's signal, or a test). Farewell ends the conversation once its line is read.
 func choose(choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q36(choice)
+	ValleyLife.QE("resident_talk.choose", _qt)
+	return _qr
+
+
+func choose_q36(choice: String) -> Dictionary:
 	if talking == 0:
 		return {}
 	var own := _scene_choice(choice)
@@ -230,6 +393,12 @@ func choose(choice: String) -> Dictionary:
 
 
 func close() -> void:
+	var _qt := ValleyLife.QB()
+	close_q36()
+	ValleyLife.QE("resident_talk.close", _qt)
+
+
+func close_q36() -> void:
 	if panel != null:
 		panel.close()
 	talking = 0
@@ -239,11 +408,24 @@ func close() -> void:
 
 ## The light of the hour, where the talk is under the sky (else null).
 func _sun() -> DirectionalLight3D:
+	var _qt := ValleyLife.QB()
+	var _qr: DirectionalLight3D = _sun_q36()
+	ValleyLife.QE("resident_talk._sun", _qt)
+	return _qr
+
+
+func _sun_q36() -> DirectionalLight3D:
 	return null
 
 
 ## The speaker's portrait while the panel is open (TalkLens). Presentation only.
 func _tick_lens() -> void:
+	var _qt := ValleyLife.QB()
+	_tick_lens_q36()
+	ValleyLife.QE("resident_talk._tick_lens", _qt)
+
+
+func _tick_lens_q36() -> void:
 	var me := _player_body() if is_open() and (talking != 0 or talking_key != "") else null      # (their last words too are said to one's face)
 	var sp := _speaker() if me != null else {}
 	if sp.is_empty():
@@ -279,6 +461,12 @@ func _tick_lens() -> void:
 
 
 func _start_hold() -> void:
+	var _qt := ValleyLife.QB()
+	_start_hold_q36()
+	ValleyLife.QE("resident_talk._start_hold", _qt)
+
+
+func _start_hold_q36() -> void:
 	if held_key != "" and held_key != talking_key:
 		_stop_hold()
 	if held_key != "" or talking_key == "" or not is_open():
@@ -289,6 +477,12 @@ func _start_hold() -> void:
 
 
 func _stop_hold() -> void:
+	var _qt := ValleyLife.QB()
+	_stop_hold_q36()
+	ValleyLife.QE("resident_talk._stop_hold", _qt)
+
+
+func _stop_hold_q36() -> void:
 	if held_key == "":
 		return
 	_hold_end()
@@ -296,6 +490,12 @@ func _stop_hold() -> void:
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q36(dt)
+	ValleyLife.QE("resident_talk._process", _qt)
+
+
+func _process_q36(dt: float) -> void:
 	_tick_lens()
 	if held_key == "":
 		return
@@ -306,6 +506,12 @@ func _process(dt: float) -> void:
 
 
 func _on_choice(npc: int, choice: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q36(npc, choice)
+	ValleyLife.QE("resident_talk._on_choice", _qt)
+
+
+func _on_choice_q36(npc: int, choice: String) -> void:
 	if npc != talking or talking == 0:
 		return
 	choose(choice)
@@ -313,12 +519,25 @@ func _on_choice(npc: int, choice: String) -> void:
 
 ## The rig of who speaks as Person `npc`, null when they are not drawn (scenes with bodies say).
 func _speaker_rig(_npc: int) -> VoxelRig:
+	var _qt := ValleyLife.QB()
+	var _qr: VoxelRig = _speaker_rig_q36(_npc)
+	ValleyLife.QE("resident_talk._speaker_rig", _qt)
+	return _qr
+
+
+func _speaker_rig_q36(_npc: int) -> VoxelRig:
 	return null
 
 
 ## The speaker's face says the lines: each in the mood it is meant (the service's `feel`), else in what its words and how
 ## the speaker feels (-100 .. 100) make of it, with the eyes on whoever is spoken to. The inn uses it too.
 static func play_lines(rig: VoxelRig, npc: int, lines: Array, feeling: int, to: Node3D) -> void:
+	var _qt := ValleyLife.QB()
+	play_lines_q36(rig, npc, lines, feeling, to)
+	ValleyLife.QE("resident_talk.play_lines", _qt)
+
+
+static func play_lines_q36(rig: VoxelRig, npc: int, lines: Array, feeling: int, to: Node3D) -> void:
 	if rig == null or not is_instance_valid(rig):
 		return
 	var said: Array = []
@@ -338,6 +557,13 @@ static func play_lines(rig: VoxelRig, npc: int, lines: Array, feeling: int, to: 
 
 
 func _show(resp: Dictionary, opening: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _show_q36(resp, opening)
+	ValleyLife.QE("resident_talk._show", _qt)
+	return _qr
+
+
+func _show_q36(resp: Dictionary, opening: bool) -> Dictionary:
 	var out := resp.duplicate(true)
 	if opening:
 		_own_tic(out)
@@ -367,6 +593,12 @@ func _show(resp: Dictionary, opening: bool) -> Dictionary:
 ## The first meeting's quirk tic is the speaker's own (TextGrammar `conditioned_only`): Marta hums, Orin whistles,
 ## Wendel whittles, and not "*fidgets*" for half the town, so two residents are told apart in their first lines.
 func _own_tic(resp: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_own_tic_q36(resp)
+	ValleyLife.QE("resident_talk._own_tic", _qt)
+
+
+func _own_tic_q36(resp: Dictionary) -> void:
 	var svc := _service()
 	var st := _store()
 	if svc == null or st == null:
@@ -393,6 +625,12 @@ func _own_tic(resp: Dictionary) -> void:
 
 
 func _on_panel_visibility() -> void:
+	var _qt := ValleyLife.QB()
+	_on_panel_visibility_q36()
+	ValleyLife.QE("resident_talk._on_panel_visibility", _qt)
+
+
+func _on_panel_visibility_q36() -> void:
 	if panel != null and not panel.visible:
 		var rig := _speaker_rig(talking) if talking != 0 else null
 		if rig != null:
@@ -405,6 +643,12 @@ func _on_panel_visibility() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q36()
+	ValleyLife.QE("resident_talk._exit_tree", _qt)
+
+
+func _exit_tree_q36() -> void:
 	if lens != null and lens.current:
 		lens.leave(_own_camera())
 	_stop_hold()

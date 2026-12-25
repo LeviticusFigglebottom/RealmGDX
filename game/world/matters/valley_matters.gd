@@ -82,25 +82,60 @@ var log: Array[Dictionary] = []          # {day, what, ...}: what happened in hi
 # ------------------------------------------------------------------ the day
 
 static func _session(lv: Node) -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q86(lv)
+	ValleyLife.QE("valley_matters._session", _qt)
+	return _qr
+
+
+static func _session_q86(lv: Node) -> ValleySession:
 	return lv.get(&"session") as ValleySession if lv != null else null
 
 
 static func _tm(lv: Node) -> TownMatters:
+	var _qt := ValleyLife.QB()
+	var _qr: TownMatters = _tm_q86(lv)
+	ValleyLife.QE("valley_matters._tm", _qt)
+	return _qr
+
+
+static func _tm_q86(lv: Node) -> TownMatters:
 	var s := _session(lv)
 	return TownMatters.of(s) if s != null else null
 
 
 static func _res(lv: Node) -> ValleyResidents:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyResidents = _res_q86(lv)
+	ValleyLife.QE("valley_matters._res", _qt)
+	return _qr
+
+
+static func _res_q86(lv: Node) -> ValleyResidents:
 	var ai: Variant = lv.get(&"ai_director") if lv != null else null
 	return (ai as Object).get(&"residents") as ValleyResidents if ai is Object and is_instance_valid(ai) else null
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q86(lv)
+	ValleyLife.QE("valley_matters._slot", _qt)
+	return _qr
+
+
+static func _slot_q86(lv: Node) -> int:
 	return int(lv.get(&"local_slot"))
 
 
 ## TownMatters' input: today's true things. {} without a Chronicle.
 static func snapshot(session: ValleySession) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = snapshot_q86(session)
+	ValleyLife.QE("valley_matters.snapshot", _qt)
+	return _qr
+
+
+static func snapshot_q86(session: ValleySession) -> Dictionary:
 	var ch: Object = session.chronicle if session != null else null
 	if ch == null:
 		return {}
@@ -139,6 +174,13 @@ static func snapshot(session: ValleySession) -> Dictionary:
 
 ## Brings the matter up to the day. Returns what happened (TownMatters.advance).
 func sync(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = sync_q86(lv)
+	ValleyLife.QE("valley_matters.sync", _qt)
+	return _qr
+
+
+func sync_q86(lv: Node) -> Array:
 	var s := _session(lv)
 	var t := _tm(lv)
 	if t == null or s.chronicle == null:
@@ -167,6 +209,12 @@ func sync(lv: Node) -> Array:
 
 ## A matter of the council's: somebody puts it before them, unless it lies there already, and it ends with the vote.
 func _began(s: ValleySession, t: TownMatters, c: ValleyCouncil) -> void:
+	var _qt := ValleyLife.QB()
+	_began_q86(s, t, c)
+	ValleyLife.QE("valley_matters._began", _qt)
+
+
+func _began_q86(s: ValleySession, t: TownMatters, c: ValleyCouncil) -> void:
 	var g: Dictionary = TownMatters.matter(String(t.cur["id"])).get("ground", {})
 	log.append({"day": t.day, "what": "began", "id": String(t.cur["id"])})
 	if not g.has("council") or c == null:
@@ -183,6 +231,12 @@ func _began(s: ValleySession, t: TownMatters, c: ValleyCouncil) -> void:
 
 
 func _ended(lv: Node, t: TownMatters, row: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_ended_q86(lv, t, row)
+	ValleyLife.QE("valley_matters._ended", _qt)
+
+
+func _ended_q86(lv: Node, t: TownMatters, row: Dictionary) -> void:
 	log.append({"day": t.day, "what": "ended", "id": String(row["id"]), "won": String(row["won"])})
 	_let_go(lv)
 	var his := {}
@@ -199,6 +253,12 @@ func _ended(lv: Node, t: TownMatters, row: Dictionary) -> void:
 # ------------------------------------------------------------------ the frame
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q86(lv, dt)
+	ValleyLife.QE("valley_matters.on_valley_tick", _qt)
+
+
+func on_valley_tick_q86(lv: Node, dt: float) -> void:
 	_lv_ref = weakref(lv)
 	_follow(lv.get(&"living_clock"))
 	dt = minf(dt, 0.25)                      # the frame after a night or a load is no time in which anyone walked or waited
@@ -220,33 +280,73 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 ## matter began on, and which days those were hung on the machine's speed: one seed, and the council had passed a motion in one run
 ## and not in the next.
 func _follow(clock: Variant) -> void:
+	var _qt := ValleyLife.QB()
+	_follow_q86(clock)
+	ValleyLife.QE("valley_matters._follow", _qt)
+
+
+func _follow_q86(clock: Variant) -> void:
 	if clock is Object and is_instance_valid(clock) and (clock as Object).has_signal(&"day_rolled") and not (clock as Object).is_connected(&"day_rolled", _on_day_rolled):
 		(clock as Object).connect(&"day_rolled", _on_day_rolled)
 
 
 func _on_day_rolled(_day_start: int, _days: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_day_rolled_q86(_day_start, _days)
+	ValleyLife.QE("valley_matters._on_day_rolled", _qt)
+
+
+func _on_day_rolled_q86(_day_start: int, _days: int) -> void:
 	var lv: Node = _lv_ref.get_ref() as Node if _lv_ref != null else null
 	if lv != null:
 		sync(lv)
 
 
 static func _now(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _now_q86(lv)
+	ValleyLife.QE("valley_matters._now", _qt)
+	return _qr
+
+
+static func _now_q86(lv: Node) -> int:
 	var s := _session(lv)
 	return int(s.chronicle.call(&"get_tick")) if s != null and s.chronicle != null else 0
 
 
 static func _hour(lv: Node) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _hour_q86(lv)
+	ValleyLife.QE("valley_matters._hour", _qt)
+	return _qr
+
+
+static func _hour_q86(lv: Node) -> float:
 	var ai: Variant = lv.get(&"ai_director")
 	return (ai as AiDirector).clock.hour_f() if ai is AiDirector and (ai as AiDirector).clock != null else 0.0
 
 
 static func _player(lv: Node) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _player_q86(lv)
+	ValleyLife.QE("valley_matters._player", _qt)
+	return _qr
+
+
+static func _player_q86(lv: Node) -> Vector2:
 	var p := lv.get(&"player_actor") as Node3D
 	return Vector2(p.global_position.x, p.global_position.z) if p != null and is_instance_valid(p) else Vector2.INF
 
 
 ## Is he somewhere a townsman could speak to him now: on his feet in the open, not fighting?
 static func _free(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _free_q86(lv)
+	ValleyLife.QE("valley_matters._free", _qt)
+	return _qr
+
+
+static func _free_q86(lv: Node) -> bool:
 	if _player(lv) == Vector2.INF or bool(lv.get(&"_in_dungeon")):
 		return false
 	var ce: Variant = lv.get(&"combat_encounters")
@@ -255,6 +355,13 @@ static func _free(lv: Node) -> bool:
 
 ## Tonight the council sits: they stand at the hall's door.
 func hearing_now(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = hearing_now_q86(lv)
+	ValleyLife.QE("valley_matters.hearing_now", _qt)
+	return _qr
+
+
+func hearing_now_q86(lv: Node) -> bool:
 	var t := _tm(lv)
 	var c := ValleyCouncil.of(_session(lv))
 	return t != null and c != null and not t.cur.is_empty() and String(t.cur["motion"]) != "" and c.sits_in_days() == 1 \
@@ -264,6 +371,13 @@ func hearing_now(lv: Node) -> bool:
 ## The two places they stand: the hall's door for the hearing, else the pair of places on the square when he is beside it, else a
 ## few steps from where he is: a quarrel is heard in passing, not looked for.
 func _places(lv: Node, res: ValleyResidents, hearing: bool) -> Array[Vector2]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Vector2] = _places_q86(lv, res, hearing)
+	ValleyLife.QE("valley_matters._places", _qt)
+	return _qr
+
+
+func _places_q86(lv: Node, res: ValleyResidents, hearing: bool) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	if hearing:
 		var hall := (ValleyLife.of(lv).provider("factions") as ValleyFactionHall).hall_pos(lv)
@@ -300,6 +414,12 @@ func _places(lv: Node, res: ValleyResidents, hearing: bool) -> Array[Vector2]:
 
 
 func _call_pair(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_call_pair_q86(lv)
+	ValleyLife.QE("valley_matters._call_pair", _qt)
+
+
+func _call_pair_q86(lv: Node) -> void:
 	var t := _tm(lv)
 	var res := _res(lv)
 	if t == null or res == null or res.places == null or t.cur.is_empty() or not _free(lv):
@@ -340,6 +460,13 @@ func _call_pair(lv: Node) -> void:
 
 ## Takes a resident off his day for this; null when he is away, held by another, or too far.
 func _take(res: ValleyResidents, key: String, goal: Vector2, me: Vector2) -> Walker:
+	var _qt := ValleyLife.QB()
+	var _qr: Walker = _take_q86(res, key, goal, me)
+	ValleyLife.QE("valley_matters._take", _qt)
+	return _qr
+
+
+func _take_q86(res: ValleyResidents, key: String, goal: Vector2, me: Vector2) -> Walker:
 	var a := res.agent(key)
 	if a == null or a.phase == ValleyResidents.PH_AWAY or res.external_hold.has(a.eid) or Vector2(a.pos.x, a.pos.z).distance_to(goal) > FETCH_M:
 		return null
@@ -373,6 +500,12 @@ func _take(res: ValleyResidents, key: String, goal: Vector2, me: Vector2) -> Wal
 
 
 func _release(res: ValleyResidents, w: Walker) -> void:
+	var _qt := ValleyLife.QB()
+	_release_q86(res, w)
+	ValleyLife.QE("valley_matters._release", _qt)
+
+
+func _release_q86(res: ValleyResidents, w: Walker) -> void:
 	if w == null or res == null or not is_instance_valid(res):
 		return
 	if res.external_hold.get(w.eid, null) is Dictionary and (res.external_hold[w.eid] as Dictionary).has("matters"):
@@ -385,6 +518,12 @@ func _release(res: ValleyResidents, w: Walker) -> void:
 
 
 func _let_go(lv: Node, why := "") -> void:
+	var _qt := ValleyLife.QB()
+	_let_go_q86(lv, why)
+	ValleyLife.QE("valley_matters._let_go", _qt)
+
+
+func _let_go_q86(lv: Node, why := "") -> void:
 	_why = why if why != "" else _why
 	var res := _res(lv)
 	for w: Walker in _pair:
@@ -395,6 +534,13 @@ func _let_go(lv: Node, why := "") -> void:
 
 ## One frame of walking toward `w.goal`; true when he stands within `stop` of it.
 static func _walk(res: ValleyResidents, w: Walker, pace: float, stop: float, dt: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _walk_q86(res, w, pace, stop, dt)
+	ValleyLife.QE("valley_matters._walk", _qt)
+	return _qr
+
+
+static func _walk_q86(res: ValleyResidents, w: Walker, pace: float, stop: float, dt: float) -> bool:
 	var a := res.agent(w.key)
 	var here := Vector2(a.pos.x, a.pos.z)
 	if here.distance_to(w.goal) <= stop:
@@ -425,16 +571,35 @@ static func _walk(res: ValleyResidents, w: Walker, pace: float, stop: float, dt:
 
 
 static func _face(a: ValleyResidents.Agent, to: Vector2, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_face_q86(a, to, dt)
+	ValleyLife.QE("valley_matters._face", _qt)
+
+
+static func _face_q86(a: ValleyResidents.Agent, to: Vector2, dt: float) -> void:
 	a.speed_now = 0.0
 	a.yaw = PathWalk.turn(a.yaw, atan2(to.x - a.pos.x, to.y - a.pos.z), dt)
 
 
 func _held(res: ValleyResidents, w: Walker) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _held_q86(res, w)
+	ValleyLife.QE("valley_matters._held", _qt)
+	return _qr
+
+
+func _held_q86(res: ValleyResidents, w: Walker) -> bool:
 	var h: Variant = res.external_hold.get(w.eid, null)
 	return h is Dictionary and (h as Dictionary).has("matters")
 
 
 func _tick_pair(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_pair_q86(lv, dt)
+	ValleyLife.QE("valley_matters._tick_pair", _qt)
+
+
+func _tick_pair_q86(lv: Node, dt: float) -> void:
 	if _phase == "":
 		return
 	var res := _res(lv)
@@ -496,6 +661,13 @@ func _tick_pair(lv: Node, dt: float) -> void:
 
 ## The next line, over the speaker's head or on the strip. False when the strip has something else up.
 func _speak(lv: Node, res: ValleyResidents, _me: Vector2) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _speak_q86(lv, res, _me)
+	ValleyLife.QE("valley_matters._speak", _qt)
+	return _qr
+
+
+func _speak_q86(lv: Node, res: ValleyResidents, _me: Vector2) -> bool:
 	var l: Array = _lines[_line]
 	var a := res.agent(_pair[0 if String(l[0]) == "a" else 1].key)
 	var m := TownMatters.matter(String(_tm(lv).cur["id"]))
@@ -509,6 +681,12 @@ func _speak(lv: Node, res: ValleyResidents, _me: Vector2) -> bool:
 
 ## They have had it out in his hearing: once a day, once at the hall; the journal's rumours keep who and what.
 func _heard(lv: Node, t: TownMatters) -> void:
+	var _qt := ValleyLife.QB()
+	_heard_q86(lv, t)
+	ValleyLife.QE("valley_matters._heard", _qt)
+
+
+func _heard_q86(lv: Node, t: TownMatters) -> void:
 	if _hearing:
 		t.cur["heard_at_hall"] = t.day
 	else:
@@ -522,6 +700,13 @@ func _heard(lv: Node, t: TownMatters) -> void:
 
 
 static func names(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = names_q86(id)
+	ValleyLife.QE("valley_matters.names", _qt)
+	return _qr
+
+
+static func names_q86(id: String) -> Dictionary:
 	var m := TownMatters.matter(id)
 	return {"a": String((m["a"] as Dictionary)["name"]), "b": String((m["b"] as Dictionary)["name"]), "title": String(m["title"])}
 
@@ -530,6 +715,13 @@ static func names(id: String) -> Dictionary:
 
 ## Somebody of the town is on his way to the player now (WarMessenger waits for him).
 static func runner_out(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = runner_out_q86(lv)
+	ValleyLife.QE("valley_matters.runner_out", _qt)
+	return _qr
+
+
+static func runner_out_q86(lv: Node) -> bool:
 	if lv == null or not lv.has_meta(ValleyLife.META):
 		return false
 	var vm := ValleyLife.of(lv).provider(NAME) as ValleyMatters
@@ -537,6 +729,12 @@ static func runner_out(lv: Node) -> bool:
 
 
 func _send_runner(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_send_runner_q86(lv)
+	ValleyLife.QE("valley_matters._send_runner", _qt)
+
+
+func _send_runner_q86(lv: Node) -> void:
 	var t := _tm(lv)
 	var res := _res(lv)
 	if t == null or res == null or not _free(lv) or not _ctx.is_empty() or WarMessenger.afoot(lv, _slot(lv)):
@@ -574,6 +772,12 @@ func _send_runner(lv: Node) -> void:
 
 
 func _tick_runner(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_runner_q86(lv, dt)
+	ValleyLife.QE("valley_matters._tick_runner", _qt)
+
+
+func _tick_runner_q86(lv: Node, dt: float) -> void:
 	if _run == null:
 		return
 	var res := _res(lv)
@@ -606,12 +810,25 @@ func _tick_runner(lv: Node, dt: float) -> void:
 
 
 func _end_run(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_end_run_q86(lv)
+	ValleyLife.QE("valley_matters._end_run", _qt)
+
+
+func _end_run_q86(lv: Node) -> void:
 	_release(_res(lv), _run)
 	_run = null
 	_run_called = false
 
 
 static func news_text(t: TownMatters, n: Dictionary, slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = news_text_q86(t, n, slot)
+	ValleyLife.QE("valley_matters.news_text", _qt)
+	return _qr
+
+
+static func news_text_q86(t: TownMatters, n: Dictionary, slot: int) -> String:
 	if n.is_empty():
 		return ""
 	var id := String(n["id"])
@@ -634,6 +851,13 @@ static func news_text(t: TownMatters, n: Dictionary, slot: int) -> String:
 # ------------------------------------------------------------------ the interact key
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q86(lv, pos, _fwd)
+	ValleyLife.QE("valley_matters.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q86(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	var res := _res(lv)
 	var t := _tm(lv)
@@ -656,6 +880,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, c: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q86(lv, c)
+	ValleyLife.QE("valley_matters.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q86(lv: Node, c: Dictionary) -> String:
 	match String(c.get("what", "")):
 		"pair":
 			var t := _tm(lv)
@@ -666,6 +897,13 @@ func interact_prompt(lv: Node, c: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, c: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q86(lv, c)
+	ValleyLife.QE("valley_matters.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q86(lv: Node, c: Dictionary) -> bool:
 	_lv_ref = weakref(lv)
 	var t := _tm(lv)
 	_said = ""
@@ -705,11 +943,25 @@ func use_interact_target(lv: Node, c: Dictionary) -> bool:
 # ------------------------------------------------------------------ the card
 
 static func _choice(id: String, text: String, hint := "", enabled := true) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _choice_q86(id, text, hint, enabled)
+	ValleyLife.QE("valley_matters._choice", _qt)
+	return _qr
+
+
+static func _choice_q86(id: String, text: String, hint := "", enabled := true) -> Dictionary:
 	return {"id": id, "text": text, "hint": hint, "enabled": enabled}
 
 
 ## Why his work for `s` cannot be done now, "" when it can.
 static func work_refused(lv: Node, s: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = work_refused_q86(lv, s)
+	ValleyLife.QE("valley_matters.work_refused", _qt)
+	return _qr
+
+
+static func work_refused_q86(lv: Node, s: String) -> String:
 	var t := _tm(lv)
 	var why := t.work_why(_slot(lv), s)
 	if why != "":
@@ -725,12 +977,26 @@ static func work_refused(lv: Node, s: String) -> String:
 
 
 static func when_text(t: TownMatters) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = when_text_q86(t)
+	ValleyLife.QE("valley_matters.when_text", _qt)
+	return _qr
+
+
+static func when_text_q86(t: TownMatters) -> String:
 	var n := int(t.cur["decide"]) - t.day
 	return TownMatters.word("today" if n <= 0 else ("tomorrow" if n == 1 else "days"), {"n": n})
 
 
 ## Which way the councillors lean now, in words.
 static func leans(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = leans_q86(lv)
+	ValleyLife.QE("valley_matters.leans", _qt)
+	return _qr
+
+
+static func leans_q86(lv: Node) -> String:
 	var t := _tm(lv)
 	var c := ValleyCouncil.of(_session(lv))
 	if t.cur.is_empty() or c == null or String(t.cur["motion"]) == "":
@@ -740,6 +1006,13 @@ static func leans(lv: Node) -> String:
 
 
 func card_spec(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = card_spec_q86(lv)
+	ValleyLife.QE("valley_matters.card_spec", _qt)
+	return _qr
+
+
+func card_spec_q86(lv: Node) -> Dictionary:
 	var kind := String(_ctx.get("kind", ""))
 	if kind in ["news", "after"]:
 		return {"title": TownMatters.word("runner_title") if kind == "news" else String(_ctx["who"]), "subtitle": String(_ctx["who"]) if kind == "news" else _cap(String(names(String(_ctx["id"]))["title"])),
@@ -773,16 +1046,37 @@ func card_spec(lv: Node) -> Dictionary:
 
 
 static func _cap(s: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _cap_q86(s)
+	ValleyLife.QE("valley_matters._cap", _qt)
+	return _qr
+
+
+static func _cap_q86(s: String) -> String:
 	return s.left(1).to_upper() + s.substr(1)
 
 
 static func _rank(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _rank_q86(lv)
+	ValleyLife.QE("valley_matters._rank", _qt)
+	return _qr
+
+
+static func _rank_q86(lv: Node) -> int:
 	var c := ValleyCouncil.of(_session(lv))
 	return int(c.ledger().get_faction_rep(_slot(lv), c.town_faction()).get("rank_index", 0)) if c != null and c.ledger() != null else 0
 
 
 ## A councillor of this realm who has not voted on it.
 static func _may_vote(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _may_vote_q86(lv)
+	ValleyLife.QE("valley_matters._may_vote", _qt)
+	return _qr
+
+
+static func _may_vote_q86(lv: Node) -> bool:
 	var c := ValleyCouncil.of(_session(lv))
 	var t := _tm(lv)
 	return c != null and String(t.cur.get("motion", "")) != "" and _rank(lv) >= int((FactionLedger.RANK_VERBS["cast_council_vote"] as Dictionary)["min_rank"]) \
@@ -790,6 +1084,12 @@ static func _may_vote(lv: Node) -> bool:
 
 
 func _present(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q86(lv)
+	ValleyLife.QE("valley_matters._present", _qt)
+
+
+func _present_q86(lv: Node) -> void:
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "MattersCard"
@@ -803,6 +1103,12 @@ func _present(lv: Node) -> void:
 
 
 func _on_card_choice(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q86(id)
+	ValleyLife.QE("valley_matters._on_card_choice", _qt)
+
+
+func _on_card_choice_q86(id: String) -> void:
 	var lv: Node = _lv_ref.get_ref() as Node if _lv_ref != null else null
 	if lv != null:
 		choose(lv, id)
@@ -810,6 +1116,13 @@ func _on_card_choice(id: String) -> void:
 
 ## One choice of the card for the local slot (its buttons call this).
 func choose(lv: Node, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q86(lv, id)
+	ValleyLife.QE("valley_matters.choose", _qt)
+	return _qr
+
+
+func choose_q86(lv: Node, id: String) -> Dictionary:
 	if id == "close":
 		var was_run := String(_ctx.get("kind", "")) == "news"
 		if _card != null and is_instance_valid(_card):
@@ -829,6 +1142,13 @@ func choose(lv: Node, id: String) -> Dictionary:
 
 ## His word, his work or his vote: what it does to the matter and to the world. {ok, why, text}
 func act(lv: Node, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = act_q86(lv, id)
+	ValleyLife.QE("valley_matters.act", _qt)
+	return _qr
+
+
+func act_q86(lv: Node, id: String) -> Dictionary:
 	var t := _tm(lv)
 	var s := id.get_slice(":", 1)
 	if t.cur.is_empty() or not (s in TownMatters.SIDES):
@@ -856,6 +1176,12 @@ func act(lv: Node, id: String) -> Dictionary:
 
 ## A matter of the council's: what was said for or against moves the councillors, within the ledger's bounds.
 static func _sway(lv: Node, s: String, by: int) -> void:
+	var _qt := ValleyLife.QB()
+	_sway_q86(lv, s, by)
+	ValleyLife.QE("valley_matters._sway", _qt)
+
+
+static func _sway_q86(lv: Node, s: String, by: int) -> void:
 	var t := _tm(lv)
 	var c := ValleyCouncil.of(_session(lv))
 	if c != null and String(t.cur.get("motion", "")) != "":
@@ -863,6 +1189,13 @@ static func _sway(lv: Node, s: String, by: int) -> void:
 
 
 func _work(lv: Node, t: TownMatters, s: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _work_q86(lv, t, s)
+	ValleyLife.QE("valley_matters._work", _qt)
+	return _qr
+
+
+func _work_q86(lv: Node, t: TownMatters, s: String) -> Dictionary:
 	var why := work_refused(lv, s)
 	if why != "":
 		return {"ok": false, "why": why, "text": TownMatters.word("why_" + why)}
@@ -904,6 +1237,13 @@ func _work(lv: Node, t: TownMatters, s: String) -> Dictionary:
 # ------------------------------------------------------------------ in a resident's own talk
 
 static func _of_talk(talk: Object) -> ValleyMatters:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyMatters = _of_talk_q86(talk)
+	ValleyLife.QE("valley_matters._of_talk", _qt)
+	return _qr
+
+
+static func _of_talk_q86(talk: Object) -> ValleyMatters:
 	var host: Node = talk.get(&"host") as Node if talk != null else null
 	var vl := ValleyLife.of(host) if host != null else null
 	return vl.provider(NAME) as ValleyMatters if vl != null else null
@@ -912,6 +1252,13 @@ static func _of_talk(talk: Object) -> ValleyMatters:
 ## ValleyTalk._decorate: a word about a matter a week old; for the two of one that he has heard, "what is it between you";
 ## for the rest, who is at odds and whom they hold with, and the paper he carries.
 static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_decorate_q86(talk, out, npc, opening)
+	ValleyLife.QE("valley_matters.talk_decorate", _qt)
+	return _qr
+
+
+static func talk_decorate_q86(talk: Object, out: Dictionary, npc: int, opening: bool) -> Dictionary:
 	var vm := _of_talk(talk)
 	if vm == null or bool(out.get("closed", false)):
 		return out
@@ -946,11 +1293,25 @@ var _folk_said: Dictionary = {}          # who has brought up which matter to hi
 
 
 static func _folk_key(t: TownMatters, key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _folk_key_q86(t, key)
+	ValleyLife.QE("valley_matters._folk_key", _qt)
+	return _qr
+
+
+static func _folk_key_q86(t: TownMatters, key: String) -> String:
 	return "%s:%d:%s" % [String(t.cur["id"]), int(t.cur["began"]), key]
 
 
 ## "a" or "b" when `key` is one of the two, else "".
 static func _side_of(t: TownMatters, key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _side_of_q86(t, key)
+	ValleyLife.QE("valley_matters._side_of", _qt)
+	return _qr
+
+
+static func _side_of_q86(t: TownMatters, key: String) -> String:
 	for s: String in TownMatters.SIDES:
 		if String((TownMatters.matter(String(t.cur["id"]))[s] as Dictionary)["key"]) == key:
 			return s
@@ -958,6 +1319,13 @@ static func _side_of(t: TownMatters, key: String) -> String:
 
 
 static func _folk_args(t: TownMatters, key: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _folk_args_q86(t, key)
+	ValleyLife.QE("valley_matters._folk_args", _qt)
+	return _qr
+
+
+static func _folk_args_q86(t: TownMatters, key: String) -> Dictionary:
 	var args := names(String(t.cur["id"]))
 	args["Title"] = _cap(String(args["title"]))
 	args["who"] = String((TownMatters.matter(String(t.cur["id"]))[t.holds_with(key)] as Dictionary)["name"])
@@ -967,6 +1335,13 @@ static func _folk_args(t: TownMatters, key: String) -> Dictionary:
 
 ## A word in passing about the matter that is on, for the residents' own barks ("" when none is on or it is too long).
 static func town_bark(lv: Node, key: String, max_chars: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = town_bark_q86(lv, key, max_chars)
+	ValleyLife.QE("valley_matters.town_bark", _qt)
+	return _qr
+
+
+static func town_bark_q86(lv: Node, key: String, max_chars: int) -> String:
 	var t := _tm(lv)
 	if t != null and not t.after_line(_slot(lv), key).is_empty():
 		var call := TownMatters.word("after_bark")
@@ -979,6 +1354,13 @@ static func town_bark(lv: Node, key: String, max_chars: int) -> String:
 
 
 static func _with_rows(lv: Node, menu_in: Array, key: String, about: bool) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _with_rows_q86(lv, menu_in, key, about)
+	ValleyLife.QE("valley_matters._with_rows", _qt)
+	return _qr
+
+
+static func _with_rows_q86(lv: Node, menu_in: Array, key: String, about: bool) -> Array:
 	var t := _tm(lv)
 	var slot := _slot(lv)
 	var rows: Array = []
@@ -1015,6 +1397,13 @@ static func _with_rows(lv: Node, menu_in: Array, key: String, about: bool) -> Ar
 
 ## ValleyTalk._scene_choice: the rows above. {} when it is not ours.
 static func talk_choice(talk: Object, choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_choice_q86(talk, choice)
+	ValleyLife.QE("valley_matters.talk_choice", _qt)
+	return _qr
+
+
+static func talk_choice_q86(talk: Object, choice: String) -> Dictionary:
 	var vm := _of_talk(talk)
 	if vm == null or not choice.begins_with(PREFIX):
 		return {}
@@ -1046,6 +1435,13 @@ static func talk_choice(talk: Object, choice: String) -> Dictionary:
 
 ## `key` is asked for his name on the paper; the answer in words. The last name needed is the work done.
 func ask_name(lv: Node, key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = ask_name_q86(lv, key)
+	ValleyLife.QE("valley_matters.ask_name", _qt)
+	return _qr
+
+
+func ask_name_q86(lv: Node, key: String) -> String:
 	var t := _tm(lv)
 	var slot := _slot(lv)
 	var s := t.task_of(slot)
@@ -1070,4 +1466,11 @@ func ask_name(lv: Node, key: String) -> String:
 
 ## Tests: what the pair is doing now.
 func state() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = state_q86()
+	ValleyLife.QE("valley_matters.state", _qt)
+	return _qr
+
+
+func state_q86() -> Dictionary:
 	return {"phase": _phase, "hearing": _hearing, "spot": _spot, "runner": _run.key if _run != null else "", "called": _run_called, "why": _why}

@@ -58,6 +58,13 @@ var _shops_of := ""
 
 
 static func doc() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = doc_q107()
+	ValleyLife.QE("home_visits.doc", _qt)
+	return _qr
+
+
+static func doc_q107() -> Dictionary:
 	if _doc.is_empty():
 		var raw: Variant = _ThemeData.load_json("towns/home_words.json")
 		_doc = (raw as Dictionary) if raw is Dictionary else {}
@@ -65,24 +72,59 @@ static func doc() -> Dictionary:
 
 
 static func word(key: String, v: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q107(key, v)
+	ValleyLife.QE("home_visits.word", _qt)
+	return _qr
+
+
+static func word_q107(key: String, v: Dictionary = {}) -> String:
 	return TownModel.fill(String((doc().get("words", {}) as Dictionary).get(key, "")), v)
 
 
 ## A piece's kind as the words know it: every sort of bed is a bed (`same`).
 static func entry(site: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = entry_q107(site)
+	ValleyLife.QE("home_visits.entry", _qt)
+	return _qr
+
+
+static func entry_q107(site: String) -> Dictionary:
 	return (doc().get("homes", {}) as Dictionary).get(site, (doc().get("trades", {}) as Dictionary).get(site, {})) as Dictionary
 
 
 static func trade_of(site: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = trade_of_q107(site)
+	ValleyLife.QE("home_visits.trade_of", _qt)
+	return _qr
+
+
+static func trade_of_q107(site: String) -> String:
 	return String(((doc().get("trades", {}) as Dictionary).get(site, {}) as Dictionary).get("kind", ""))
 
 
 static func plain_kind(kind: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = plain_kind_q107(kind)
+	ValleyLife.QE("home_visits.plain_kind", _qt)
+	return _qr
+
+
+static func plain_kind_q107(kind: String) -> String:
 	return String((doc().get("same", {}) as Dictionary).get(kind, kind))
 
 
 ## The words for piece `kind` in the home `site`: its own there, else the piece's anywhere, "" for a piece with none.
 static func look_text(site: String, kind: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = look_text_q107(site, kind)
+	ValleyLife.QE("home_visits.look_text", _qt)
+	return _qr
+
+
+static func look_text_q107(site: String, kind: String) -> String:
 	var k := plain_kind(kind)
 	var own: Dictionary = entry(site).get("looks", {}) as Dictionary
 	return String(own.get(k, (doc().get("looks", {}) as Dictionary).get(k, "")))
@@ -91,6 +133,13 @@ static func look_text(site: String, kind: String) -> String:
 ## "home" (somebody is in and awake), "asleep" (everybody who is in sleeps, by night), "resting" (the same by day: the baker
 ## who was up at three) or "out", from the residents' `[zone, asleep]`.
 static func state_of(people: Array, night := true) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = state_of_q107(people, night)
+	ValleyLife.QE("home_visits.state_of", _qt)
+	return _qr
+
+
+static func state_of_q107(people: Array, night := true) -> String:
 	var sleeping := false
 	for p: Array in people:
 		if String(p[0]) != "homes":
@@ -105,6 +154,13 @@ static func state_of(people: Array, night := true) -> String:
 
 ## site -> its home, for the homes that have words and an inside.
 func homes(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = homes_q107(lv)
+	ValleyLife.QE("home_visits.homes", _qt)
+	return _qr
+
+
+func homes_q107(lv: Node) -> Dictionary:
 	var w := lv.get(&"world") as ValleyWorld if lv != null else null
 	if w == null or w.landscape == null or w.landscape.site_plan == null:
 		return {}
@@ -129,12 +185,26 @@ func homes(lv: Node) -> Dictionary:
 
 
 func _residents(lv: Node) -> ValleyResidents:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyResidents = _residents_q107(lv)
+	ValleyLife.QE("home_visits._residents", _qt)
+	return _qr
+
+
+func _residents_q107(lv: Node) -> ValleyResidents:
 	var d: Variant = lv.get(&"ai_director") if lv != null else null
 	return (d as Object).get(&"residents") as ValleyResidents if d is Object and is_instance_valid(d) else null
 
 
 ## The household of `site`: [{key, name, zone, asleep}], in the residents' order.
 func household(lv: Node, site: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = household_q107(lv, site)
+	ValleyLife.QE("home_visits.household", _qt)
+	return _qr
+
+
+func household_q107(lv: Node, site: String) -> Array:
 	var out: Array = []
 	var r := _residents(lv)
 	if r == null:
@@ -148,6 +218,13 @@ func household(lv: Node, site: String) -> Array:
 
 ## The business that keeps the trade house `site`, {} for a home.
 func business_of(lv: Node, site: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = business_of_q107(lv, site)
+	ValleyLife.QE("home_visits.business_of", _qt)
+	return _qr
+
+
+func business_of_q107(lv: Node, site: String) -> Dictionary:
 	var kind := trade_of(site)
 	var tl := ValleyLife.of(lv).provider("townlife") as TownLife if kind != "" else null
 	return tl.business(lv, "%s:%s" % [TownLife.VALLEY_SID, kind]) if tl != null else {}
@@ -155,6 +232,13 @@ func business_of(lv: Node, site: String) -> Dictionary:
 
 ## "home", "asleep", "resting" or "out"; a trade house is "trade" while it is open, else "shut".
 func home_state(lv: Node, site: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = home_state_q107(lv, site)
+	ValleyLife.QE("home_visits.home_state", _qt)
+	return _qr
+
+
+func home_state_q107(lv: Node, site: String) -> String:
 	var b := business_of(lv, site)
 	if not b.is_empty():
 		return "trade" if (ValleyLife.of(lv).provider("townlife") as TownLife).is_open_now(lv, b) else "shut"
@@ -163,11 +247,25 @@ func home_state(lv: Node, site: String) -> String:
 
 ## The hours in which a stranger in the house is a trespasser (SettlementDoors' own night, the country's).
 static func is_night(hour: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_night_q107(hour)
+	ValleyLife.QE("home_visits.is_night", _qt)
+	return _qr
+
+
+static func is_night_q107(hour: float) -> bool:
 	var c := SettlementDoors.cfg()
 	return hour < float(c.get("day_from", 6)) or hour >= float(c.get("night_from", 21))
 
 
 func vars_of(lv: Node, site: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = vars_of_q107(lv, site)
+	ValleyLife.QE("home_visits.vars_of", _qt)
+	return _qr
+
+
+func vars_of_q107(lv: Node, site: String) -> Dictionary:
 	var b := business_of(lv, site)
 	if not b.is_empty():
 		var v := (ValleyLife.of(lv).provider("townlife") as TownLife).vars_of(lv, b)
@@ -186,6 +284,13 @@ func vars_of(lv: Node, site: String) -> Dictionary:
 
 ## The home whose walls `p` stands within, "" for none: past its door and in the house's box, or by one of its pieces (an annex).
 func inside_of(lv: Node, p: Vector3) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = inside_of_q107(lv, p)
+	ValleyLife.QE("home_visits.inside_of", _qt)
+	return _qr
+
+
+func inside_of_q107(lv: Node, p: Vector3) -> String:
 	var hs := homes(lv)
 	for site: String in hs.keys():
 		var h: Dictionary = hs[site]
@@ -208,6 +313,13 @@ func inside_of(lv: Node, p: Vector3) -> String:
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q107(lv, pos, _fwd)
+	ValleyLife.QE("home_visits.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q107(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	var hs := homes(lv)
 	var here := inside_of(lv, pos)
@@ -235,6 +347,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q107(lv, t)
+	ValleyLife.QE("home_visits.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q107(lv: Node, t: Dictionary) -> String:
 	var id := String(t.get("id", ""))
 	if id.begins_with(ID_KNOCK):
 		var site := id.trim_prefix(ID_KNOCK)
@@ -254,6 +373,13 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q107(lv, t)
+	ValleyLife.QE("home_visits.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q107(lv: Node, t: Dictionary) -> bool:
 	var id := String(t.get("id", ""))
 	_lv = lv
 	if id.begins_with(ID_KNOCK):
@@ -276,6 +402,13 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func _look_of(lv: Node, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _look_of_q107(lv, id)
+	ValleyLife.QE("home_visits._look_of", _qt)
+	return _qr
+
+
+func _look_of_q107(lv: Node, id: String) -> Dictionary:
 	var rest := id.trim_prefix(ID_LOOK)
 	var looks: Array = (homes(lv).get(rest.get_slice(":", 0), {}) as Dictionary).get("looks", []) as Array
 	var i := int(rest.get_slice(":", 1))
@@ -285,11 +418,25 @@ func _look_of(lv: Node, id: String) -> Dictionary:
 # ------------------------------------------------------------------ the door
 
 func card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = card_open_q107()
+	ValleyLife.QE("home_visits.card_open", _qt)
+	return _qr
+
+
+func card_open_q107() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
 ## The card at the door: whose house, who is in, and the way in.
 func knock(lv: Node, site: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = knock_q107(lv, site)
+	ValleyLife.QE("home_visits.knock", _qt)
+	return _qr
+
+
+func knock_q107(lv: Node, site: String) -> Dictionary:
 	_lv = lv
 	_site = site
 	var st := home_state(lv, site)
@@ -308,6 +455,13 @@ func knock(lv: Node, site: String) -> Dictionary:
 
 
 func _knock_trade(lv: Node, site: String, st: String, v: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _knock_trade_q107(lv, site, st, v)
+	ValleyLife.QE("home_visits._knock_trade", _qt)
+	return _qr
+
+
+func _knock_trade_q107(lv: Node, site: String, st: String, v: Dictionary) -> Dictionary:
 	var b := business_of(lv, site)
 	var tl := ValleyLife.of(lv).provider("townlife") as TownLife
 	var choices: Array = [{"id": "leave", "text": word("leave"), "enabled": true, "hint": ""}]
@@ -321,6 +475,13 @@ func _knock_trade(lv: Node, site: String, st: String, v: Dictionary) -> Dictiona
 
 ## The room's spot behind the counter: {pos, yaw}, {} without one.
 static func _keeper_spot(h: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _keeper_spot_q107(h)
+	ValleyLife.QE("home_visits._keeper_spot", _qt)
+	return _qr
+
+
+static func _keeper_spot_q107(h: Dictionary) -> Dictionary:
 	for lk: Dictionary in h.get("looks", []):
 		if String(lk["kind"]) == "keeper":
 			return lk
@@ -329,6 +490,12 @@ static func _keeper_spot(h: Dictionary) -> Dictionary:
 
 ## The keepers of the open trade houses near the player stand at work; one who shuts goes.
 func _keep(lv: Node, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_keep_q107(lv, at)
+	ValleyLife.QE("home_visits._keep", _qt)
+
+
+func _keep_q107(lv: Node, at: Vector3) -> void:
 	var hs := homes(lv)
 	for site: String in hs.keys():
 		if trade_of(site) == "":
@@ -352,6 +519,13 @@ func _keep(lv: Node, at: Vector3) -> void:
 
 
 func _present(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _present_q107(lv)
+	ValleyLife.QE("home_visits._present", _qt)
+	return _qr
+
+
+func _present_q107(lv: Node) -> Dictionary:
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "HomeVisitsCard"
@@ -362,6 +536,12 @@ func _present(lv: Node) -> Dictionary:
 
 
 func choose(lv: Node, id: String) -> void:
+	var _qt := ValleyLife.QB()
+	choose_q107(lv, id)
+	ValleyLife.QE("home_visits.choose", _qt)
+
+
+func choose_q107(lv: Node, id: String) -> void:
 	if card_open():
 		_card.dismiss()
 	if id == "go_in" and _site.begins_with(ID_TOWN):
@@ -373,12 +553,24 @@ func choose(lv: Node, id: String) -> void:
 
 ## Through the doorway, in or out: the body is set down a step beyond the sill, facing on.
 func step(lv: Node, site: String, inward: bool) -> void:
+	var _qt := ValleyLife.QB()
+	step_q107(lv, site, inward)
+	ValleyLife.QE("home_visits.step", _qt)
+
+
+func step_q107(lv: Node, site: String, inward: bool) -> void:
 	var h: Dictionary = homes(lv).get(site, {}) as Dictionary
 	if not h.is_empty():
 		_set_down(lv, h["door"], h["out"], inward)
 
 
 func _set_down(lv: Node, door: Vector3, out: Vector3, inward: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_set_down_q107(lv, door, out, inward)
+	ValleyLife.QE("home_visits._set_down", _qt)
+
+
+func _set_down_q107(lv: Node, door: Vector3, out: Vector3, inward: bool) -> void:
 	var w := lv.get(&"world") as ValleyWorld
 	var pc := lv.get(&"player_actor") as RigActor
 	if w == null or pc == null:
@@ -395,12 +587,26 @@ func _set_down(lv: Node, door: Vector3, out: Vector3, inward: bool) -> void:
 # ------------------------------------------------------------------ the houses of the country's towns
 
 func _design(lv: Node) -> RegionDesign:
+	var _qt := ValleyLife.QB()
+	var _qr: RegionDesign = _design_q107(lv)
+	ValleyLife.QE("home_visits._design", _qt)
+	return _qr
+
+
+func _design_q107(lv: Node) -> RegionDesign:
 	var w := lv.get(&"world") as ValleyWorld if lv != null else null
 	return w.region.design if w != null and w.region != null else null
 
 
 ## The ordinary houses near `pos`: [{rec, b, door}], those no business keeps.
 func _town_near(lv: Node, pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _town_near_q107(lv, pos)
+	ValleyLife.QE("home_visits._town_near", _qt)
+	return _qr
+
+
+func _town_near_q107(lv: Node, pos: Vector3) -> Array:
 	var out: Array = []
 	var d := _design(lv)
 	if d == null:
@@ -417,6 +623,13 @@ func _town_near(lv: Node, pos: Vector3) -> Array:
 
 
 func _house(lv: Node, d: RegionDesign, rec: Dictionary, b: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _house_q107(lv, d, rec, b)
+	ValleyLife.QE("home_visits._house", _qt)
+	return _qr
+
+
+func _house_q107(lv: Node, d: RegionDesign, rec: Dictionary, b: Dictionary) -> Dictionary:
 	var rid := String(rec["id"])
 	if not _parts.has(rid):
 		var parts: Dictionary = {}
@@ -429,6 +642,13 @@ func _house(lv: Node, d: RegionDesign, rec: Dictionary, b: Dictionary) -> Dictio
 
 
 func _is_shop(lv: Node, bid: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_shop_q107(lv, bid)
+	ValleyLife.QE("home_visits._is_shop", _qt)
+	return _qr
+
+
+func _is_shop_q107(lv: Node, bid: String) -> bool:
 	var tl := ValleyLife.of(lv).provider("townlife") as TownLife
 	if tl == null:
 		return false
@@ -444,6 +664,13 @@ func _is_shop(lv: Node, bid: String) -> bool:
 
 
 func town_house(lv: Node, bid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = town_house_q107(lv, bid)
+	ValleyLife.QE("home_visits.town_house", _qt)
+	return _qr
+
+
+func town_house_q107(lv: Node, bid: String) -> Dictionary:
 	var d := _design(lv)
 	if d == null:
 		return {}
@@ -455,6 +682,13 @@ func town_house(lv: Node, bid: String) -> Dictionary:
 
 
 func _town_candidates(lv: Node, pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _town_candidates_q107(lv, pos)
+	ValleyLife.QE("home_visits._town_candidates", _qt)
+	return _qr
+
+
+func _town_candidates_q107(lv: Node, pos: Vector3) -> Array:
 	var out: Array = []
 	for h: Dictionary in _town_near(lv, pos):
 		var dr: Dictionary = h["door"]
@@ -479,6 +713,13 @@ func _town_candidates(lv: Node, pos: Vector3) -> Array:
 
 ## {name, owner, people, n} of a country house: its household from the town's cast.
 func _town_vars(lv: Node, h: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _town_vars_q107(lv, h)
+	ValleyLife.QE("home_visits._town_vars", _qt)
+	return _qr
+
+
+func _town_vars_q107(lv: Node, h: Dictionary) -> Dictionary:
 	var names: Array = []
 	for r: Dictionary in _cast(lv, h).get("residents", []):
 		if String(r.get("home", "")) == String((h["b"] as Dictionary)["id"]):
@@ -489,10 +730,24 @@ func _town_vars(lv: Node, h: Dictionary) -> Dictionary:
 
 
 func _cast(lv: Node, h: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _cast_q107(lv, h)
+	ValleyLife.QE("home_visits._cast", _qt)
+	return _qr
+
+
+func _cast_q107(lv: Node, h: Dictionary) -> Dictionary:
 	return SettlementServices.cast_of(h["rec"], _design(lv).seed_val) if h.has("rec") else {}
 
 
 func knock_town(lv: Node, bid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = knock_town_q107(lv, bid)
+	ValleyLife.QE("home_visits.knock_town", _qt)
+	return _qr
+
+
+func knock_town_q107(lv: Node, bid: String) -> Dictionary:
 	_lv = lv
 	_site = ID_TOWN + bid
 	var h := town_house(lv, bid)
@@ -516,12 +771,25 @@ func knock_town(lv: Node, bid: String) -> Dictionary:
 
 
 func _step_town(lv: Node, h: Dictionary, inward: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_step_town_q107(lv, h, inward)
+	ValleyLife.QE("home_visits._step_town", _qt)
+
+
+func _step_town_q107(lv: Node, h: Dictionary, inward: bool) -> void:
 	if not h.is_empty():
 		_set_down(lv, (h["door"] as Dictionary)["door"], (h["door"] as Dictionary)["out_dir"], inward)
 
 
 ## Two things its record knows of the house: how well off it is, and how many it holds.
 func look_round(lv: Node, bid: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = look_round_q107(lv, bid)
+	ValleyLife.QE("home_visits.look_round", _qt)
+	return _qr
+
+
+func look_round_q107(lv: Node, bid: String) -> String:
 	var h := town_house(lv, bid)
 	if h.is_empty():
 		return ""
@@ -538,6 +806,13 @@ func look_round(lv: Node, bid: String) -> String:
 
 ## What the piece says of its people; the third one looked at in a home tells who lives there, in the journal.
 func look(lv: Node, site: String, kind: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = look_q107(lv, site, kind)
+	ValleyLife.QE("home_visits.look", _qt)
+	return _qr
+
+
+func look_q107(lv: Node, site: String, kind: String) -> String:
 	last_text = TownModel.fill(look_text(site, kind), vars_of(lv, site))
 	if last_text == "":
 		return ""
@@ -559,6 +834,13 @@ func look(lv: Node, site: String, kind: String) -> String:
 
 ## site -> the kinds the slot has looked at there.
 func _seen(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _seen_q107(lv)
+	ValleyLife.QE("home_visits._seen", _qt)
+	return _qr
+
+
+func _seen_q107(lv: Node) -> Dictionary:
 	var p := TownLifeLog.of(lv.get(&"session")).part(int(lv.get(&"local_slot")), PART)
 	if not p.has("seen"):
 		p["seen"] = {}
@@ -568,6 +850,12 @@ func _seen(lv: Node) -> Dictionary:
 ## Twice a second: a player who walked in on people asleep, however he came in, wakes one, and it is a Trespass, once a
 ## night in each house.
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q107(lv, dt)
+	ValleyLife.QE("home_visits.on_valley_tick", _qt)
+
+
+func on_valley_tick_q107(lv: Node, dt: float) -> void:
 	_acc += dt
 	if _acc < 0.5:
 		return
@@ -600,6 +888,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 
 func _say(lv: Node, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q107(lv, text)
+	ValleyLife.QE("home_visits._say", _qt)
+
+
+func _say_q107(lv: Node, text: String) -> void:
 	var hud: Variant = lv.get(&"hud")
 	if text != "" and hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
 		(hud as Object).call(&"show_toast", text)

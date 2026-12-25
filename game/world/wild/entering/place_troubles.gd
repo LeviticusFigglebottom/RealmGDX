@@ -27,6 +27,13 @@ var _circles_of := 0
 
 
 static func doc() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = doc_q115()
+	ValleyLife.QE("place_troubles.doc", _qt)
+	return _qr
+
+
+static func doc_q115() -> Dictionary:
 	if _doc.is_empty():
 		var v: Variant = DataRoot.load_json(REL)
 		_doc = v if v is Dictionary else {}
@@ -34,10 +41,24 @@ static func doc() -> Dictionary:
 
 
 static func rule(key: String, dflt: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = rule_q115(key, dflt)
+	ValleyLife.QE("place_troubles.rule", _qt)
+	return _qr
+
+
+static func rule_q115(key: String, dflt: float) -> float:
 	return float((doc().get("rules", {}) as Dictionary).get(key, dflt))
 
 
 static func word(key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q115(key)
+	ValleyLife.QE("place_troubles.word", _qt)
+	return _qr
+
+
+static func word_q115(key: String) -> String:
 	return String((doc().get("words", {}) as Dictionary).get(key, ""))
 
 
@@ -45,6 +66,13 @@ static func word(key: String) -> String:
 
 ## Which of the data's rows is opened: the first whose crisis the town has and whose crisis the town's own matter is about. {} for none.
 static func choose(crises: Array, matter_needs: Array) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q115(crises, matter_needs)
+	ValleyLife.QE("place_troubles.choose", _qt)
+	return _qr
+
+
+static func choose_q115(crises: Array, matter_needs: Array) -> Dictionary:
 	for t_v: Variant in (doc().get("troubles", []) as Array):
 		var t: Dictionary = t_v
 		if (String(t["crisis"]) in crises) and (String(t["crisis"]) in matter_needs):
@@ -54,11 +82,25 @@ static func choose(crises: Array, matter_needs: Array) -> Dictionary:
 
 ## Inside the town now? He is in from `r + in_m`, and out again only past `r + out_m`, so nobody enters twice on its edge.
 static func is_inside(was_in: bool, dist: float, r: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_inside_q115(was_in, dist, r)
+	ValleyLife.QE("place_troubles.is_inside", _qt)
+	return _qr
+
+
+static func is_inside_q115(was_in: bool, dist: float, r: float) -> bool:
 	return dist <= r + (rule("out_m", 45.0) if was_in else rule("in_m", 14.0))
 
 
 ## Asks the director for the one Situation: {ok, quest, why}. `row` is the Chronicle's settlement.
 static func open_one(density: Object, row: Dictionary, trouble: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_one_q115(density, row, trouble)
+	ValleyLife.QE("place_troubles.open_one", _qt)
+	return _qr
+
+
+static func open_one_q115(density: Object, row: Dictionary, trouble: Dictionary) -> Dictionary:
 	if density == null or float(density.get(&"director_strength")) <= 0.0 or float(density.get(&"density_knob")) <= 0.0:
 		return {"ok": false, "why": "off"}
 	var sid := int(row.get("id", 0))
@@ -77,26 +119,60 @@ static func open_one(density: Object, row: Dictionary, trouble: Dictionary) -> D
 
 ## One of `lines`, the same for the same town on the same day.
 static func line_of(lines: Array, sid: int, day: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = line_of_q115(lines, sid, day)
+	ValleyLife.QE("place_troubles.line_of", _qt)
+	return _qr
+
+
+static func line_of_q115(lines: Array, sid: int, day: int) -> String:
 	return String(lines[posmod(sid * 7 + day, lines.size())]) if not lines.is_empty() else ""
 
 
 # ------------------------------------------------------------------ in the world
 
 static func _life(lv: Node) -> TownLife:
+	var _qt := ValleyLife.QB()
+	var _qr: TownLife = _life_q115(lv)
+	ValleyLife.QE("place_troubles._life", _qt)
+	return _qr
+
+
+static func _life_q115(lv: Node) -> TownLife:
 	var vl := ValleyLife.of(lv)
 	return vl.provider("townlife") as TownLife if vl != null else null
 
 
 static func _matter(tl: TownLife) -> TownMatter:
+	var _qt := ValleyLife.QB()
+	var _qr: TownMatter = _matter_q115(tl)
+	ValleyLife.QE("place_troubles._matter", _qt)
+	return _qr
+
+
+static func _matter_q115(tl: TownLife) -> TownMatter:
 	return tl.handlers.get("matter", null) as TownMatter if tl != null else null
 
 
 static func _of(lv: Node) -> PlaceTroubles:
+	var _qt := ValleyLife.QB()
+	var _qr: PlaceTroubles = _of_q115(lv)
+	ValleyLife.QE("place_troubles._of", _qt)
+	return _qr
+
+
+static func _of_q115(lv: Node) -> PlaceTroubles:
 	var vl := ValleyLife.of(lv)
 	return vl.provider("entering") as PlaceTroubles if vl != null else null
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q115(lv, dt)
+	ValleyLife.QE("place_troubles.on_valley_tick", _qt)
+
+
+func on_valley_tick_q115(lv: Node, dt: float) -> void:
 	_t += dt
 	if _t < rule("poll_s", 1.0):
 		return
@@ -123,6 +199,13 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 ## The region town he stands in, {} on the road.
 func _town_at(lv: Node, tl: TownLife, at: Vector2) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _town_at_q115(lv, tl, at)
+	ValleyLife.QE("place_troubles._town_at", _qt)
+	return _qr
+
+
+func _town_at_q115(lv: Node, tl: TownLife, at: Vector2) -> Dictionary:
 	var list := tl.towns(lv)
 	var key := SettlementServices.design_of(lv).get_instance_id()
 	if key != _circles_of:
@@ -147,6 +230,13 @@ func _town_at(lv: Node, tl: TownLife, at: Vector2) -> Dictionary:
 
 ## [centre, radius] of a town record: its centre and its outermost house.
 static func circle_of(town: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = circle_of_q115(town)
+	ValleyLife.QE("place_troubles.circle_of", _qt)
+	return _qr
+
+
+static func circle_of_q115(town: Dictionary) -> Array:
 	var c: Vector2 = town.get("centre", Vector2.ZERO)
 	var r := 10.0
 	for b: Dictionary in (town.get("buildings", []) as Array):
@@ -156,6 +246,13 @@ static func circle_of(town: Dictionary) -> Array:
 
 
 static func _row(lv: Node, sid: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _row_q115(lv, sid)
+	ValleyLife.QE("place_troubles._row", _qt)
+	return _qr
+
+
+static func _row_q115(lv: Node, sid: int) -> Dictionary:
 	var ch: Object = (lv.get(&"session") as Object).get(&"chronicle")
 	for r: Variant in (ch.call(&"get_settlements") as Array):
 		if r is Dictionary and int((r as Dictionary).get("id", 0)) == sid:
@@ -164,6 +261,13 @@ static func _row(lv: Node, sid: int) -> Dictionary:
 
 
 func _enter(lv: Node, tl: TownLife, slot: int, town: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _enter_q115(lv, tl, slot, town)
+	ValleyLife.QE("place_troubles._enter", _qt)
+	return _qr
+
+
+func _enter_q115(lv: Node, tl: TownLife, slot: int, town: Dictionary) -> Dictionary:
 	var sid := int(town["settlement_id"])
 	var log := EnteringLog.of(lv.get(&"session"))
 	var day := tl.today(lv)
@@ -200,6 +304,13 @@ func _enter(lv: Node, tl: TownLife, slot: int, town: Dictionary) -> Dictionary:
 
 
 static func _trouble(crisis: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _trouble_q115(crisis)
+	ValleyLife.QE("place_troubles._trouble", _qt)
+	return _qr
+
+
+static func _trouble_q115(crisis: String) -> Dictionary:
 	for t_v: Variant in (doc().get("troubles", []) as Array):
 		if String((t_v as Dictionary)["crisis"]) == crisis:
 			return t_v
@@ -208,6 +319,13 @@ static func _trouble(crisis: String) -> Dictionary:
 
 ## Who can tell more: the words' {town}, {teller}, {shop}; {} when the matter is not to be had any more.
 static func _names(lv: Node, tl: TownLife, sid: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _names_q115(lv, tl, sid)
+	ValleyLife.QE("place_troubles._names", _qt)
+	return _qr
+
+
+static func _names_q115(lv: Node, tl: TownLife, sid: int) -> Dictionary:
 	var tm := _matter(tl)
 	var key := "s%d" % sid
 	var on: Dictionary = tm.state(tl, lv, key) if tm != null else {}
@@ -219,6 +337,12 @@ static func _names(lv: Node, tl: TownLife, sid: int) -> Dictionary:
 
 ## Somebody near him in the street calls out, once, while he has not heard it yet.
 func _call_out(lv: Node, tl: TownLife, slot: int, town: Dictionary, body: Node3D) -> void:
+	var _qt := ValleyLife.QB()
+	_call_out_q115(lv, tl, slot, town, body)
+	ValleyLife.QE("place_troubles._call_out", _qt)
+
+
+func _call_out_q115(lv: Node, tl: TownLife, slot: int, town: Dictionary, body: Node3D) -> void:
 	_tries -= 1
 	var sid := int(town["settlement_id"])
 	var rec: Dictionary = EnteringLog.of(lv.get(&"session")).towns(slot).get(str(sid), {})
@@ -249,6 +373,13 @@ func _call_out(lv: Node, tl: TownLife, slot: int, town: Dictionary, body: Node3D
 
 ## SettlementTalk, as a talk opens in settlement `sid`: the first person he speaks to tells him ([] when there is nothing to tell).
 static func talk_lines(lv: Node, slot: int, sid: int) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = talk_lines_q115(lv, slot, sid)
+	ValleyLife.QE("place_troubles.talk_lines", _qt)
+	return _qr
+
+
+static func talk_lines_q115(lv: Node, slot: int, sid: int) -> Array[String]:
 	var out: Array[String] = []
 	if lv == null or not is_instance_valid(lv) or _of(lv) == null:
 		return out
@@ -271,6 +402,12 @@ static func talk_lines(lv: Node, slot: int, sid: int) -> Array[String]:
 
 ## How the town's matter goes, told to the director: taken up is accepted, carried through is resolved, anything else is moot.
 func _follow(lv: Node, tl: TownLife, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_follow_q115(lv, tl, slot)
+	ValleyLife.QE("place_troubles._follow", _qt)
+
+
+func _follow_q115(lv: Node, tl: TownLife, slot: int) -> void:
 	var s: Object = lv.get(&"session")
 	var log := EnteringLog.of(s)
 	var sid := log.open_at(slot)
@@ -318,6 +455,12 @@ func _follow(lv: Node, tl: TownLife, slot: int) -> void:
 
 ## The director's own way of a quest that was done: the choice of the best name among those it offers.
 static func _resolve(density: Object, slot: int, qid: String) -> void:
+	var _qt := ValleyLife.QB()
+	_resolve_q115(density, slot, qid)
+	ValleyLife.QE("place_troubles._resolve", _qt)
+
+
+static func _resolve_q115(density: Object, slot: int, qid: String) -> void:
 	var q: Dictionary = (density.get(&"beat_engine") as Object).call(&"get_quest", qid)
 	var best := ""
 	var best_v := -INF
@@ -331,6 +474,12 @@ static func _resolve(density: Object, slot: int, qid: String) -> void:
 
 ## The board and the townsfolk say what really came of it, not the director's stock words for a quest that others settled.
 static func _tell_board(board: Object, density: Object, qid: String, about: String) -> void:
+	var _qt := ValleyLife.QB()
+	_tell_board_q115(board, density, qid, about)
+	ValleyLife.QE("place_troubles._tell_board", _qt)
+
+
+static func _tell_board_q115(board: Object, density: Object, qid: String, about: String) -> void:
 	var q: Dictionary = (density.get(&"beat_engine") as Object).call(&"get_quest", qid)
 	var st := String(q.get("state", ""))
 	if st == "" or st == "active":

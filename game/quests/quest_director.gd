@@ -73,6 +73,13 @@ const OLD_HISTORY_TICKS := 360 * 1440      # a year of the Chronicle, in minutes
 
 ## One table of the active theme's director prose (shared; do not change it).
 static func _prose(key: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _prose_q40(key)
+	ValleyLife.QE("quest_director._prose", _qt)
+	return _qr
+
+
+static func _prose_q40(key: String) -> Dictionary:
 	var v: Variant = _ThemeData.table(DIRECTOR_PROSE_REL).get(key, {})
 	return v if v is Dictionary else {}
 
@@ -85,10 +92,23 @@ func _init(quest_data: _QuestData = null, seed_val: int = 1) -> void:
 
 
 func attach_notice_feed(feed: _NoticeFeed) -> void:
+	var _qt := ValleyLife.QB()
+	attach_notice_feed_q40(feed)
+	ValleyLife.QE("quest_director.attach_notice_feed", _qt)
+
+
+func attach_notice_feed_q40(feed: _NoticeFeed) -> void:
 	notice_feed = feed
 
 
 static func normalize_journal_hint_mode(raw: Variant, fallback: String = "light") -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = normalize_journal_hint_mode_q40(raw, fallback)
+	ValleyLife.QE("quest_director.normalize_journal_hint_mode", _qt)
+	return _qr
+
+
+static func normalize_journal_hint_mode_q40(raw: Variant, fallback: String = "light") -> String:
 	if raw is String or raw is StringName:
 		var key := String(raw).strip_edges().to_lower()
 		if key == "off" or key == "none":
@@ -99,6 +119,12 @@ static func normalize_journal_hint_mode(raw: Variant, fallback: String = "light"
 
 
 func apply_knobs(overrides: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	apply_knobs_q40(overrides)
+	ValleyLife.QE("quest_director.apply_knobs", _qt)
+
+
+func apply_knobs_q40(overrides: Dictionary) -> void:
 	if overrides.is_empty():
 		return
 	if overrides.has("quests.reward_scale"):
@@ -137,6 +163,13 @@ func apply_knobs(overrides: Dictionary) -> void:
 
 
 func should_trigger_callback(seed_key: int, tick: int, base_prob: float = 0.35) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = should_trigger_callback_q40(seed_key, tick, base_prob)
+	ValleyLife.QE("quest_director.should_trigger_callback", _qt)
+	return _qr
+
+
+func should_trigger_callback_q40(seed_key: int, tick: int, base_prob: float = 0.35) -> bool:
 	var rate := clampf(knob_callback_rate, 0.0, 2.0)
 	if rate <= 0.0 or not is_finite(base_prob) or base_prob <= 0.0:
 		return false
@@ -146,6 +179,13 @@ func should_trigger_callback(seed_key: int, tick: int, base_prob: float = 0.35) 
 
 
 func effective_lure_budget(base_lures: int = 2) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = effective_lure_budget_q40(base_lures)
+	ValleyLife.QE("quest_director.effective_lure_budget", _qt)
+	return _qr
+
+
+func effective_lure_budget_q40(base_lures: int = 2) -> int:
 	if base_lures <= 0:
 		return 0
 	var rate := clampf(knob_lure_rate, 0.0, 2.0)
@@ -157,6 +197,13 @@ func effective_lure_budget(base_lures: int = 2) -> int:
 
 
 func should_spawn_lure(seed_key: int, tick: int, base_prob: float = 0.30) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = should_spawn_lure_q40(seed_key, tick, base_prob)
+	ValleyLife.QE("quest_director.should_spawn_lure", _qt)
+	return _qr
+
+
+func should_spawn_lure_q40(seed_key: int, tick: int, base_prob: float = 0.30) -> bool:
 	var rate := clampf(knob_lure_rate, 0.0, 2.0)
 	if rate <= 0.0 or not is_finite(base_prob) or base_prob <= 0.0:
 		return false
@@ -166,6 +213,13 @@ func should_spawn_lure(seed_key: int, tick: int, base_prob: float = 0.30) -> boo
 
 
 func scale_reward_coin(base_coin: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = scale_reward_coin_q40(base_coin)
+	ValleyLife.QE("quest_director.scale_reward_coin", _qt)
+	return _qr
+
+
+func scale_reward_coin_q40(base_coin: int) -> int:
 	if base_coin <= 0:
 		return 0
 	if is_equal_approx(knob_reward_scale, 1.0):
@@ -174,10 +228,24 @@ func scale_reward_coin(base_coin: int) -> int:
 
 
 func base_reward_coin_for(quest_id: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = base_reward_coin_for_q40(quest_id)
+	ValleyLife.QE("quest_director.base_reward_coin_for", _qt)
+	return _qr
+
+
+func base_reward_coin_for_q40(quest_id: String) -> int:
 	return int(_quest_base_payouts.get(quest_id, 0))
 
 
 func reward_coin_for(quest_id: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = reward_coin_for_q40(quest_id)
+	ValleyLife.QE("quest_director.reward_coin_for", _qt)
+	return _qr
+
+
+func reward_coin_for_q40(quest_id: String) -> int:
 	var bp := int(_quest_base_payouts.get(quest_id, 0))
 	if bp <= 0 and _quests.has(quest_id):
 		bp = int((_quests[quest_id] as Dictionary).get(BASE_REWARD_PAYOUT_KEY, 0))
@@ -185,10 +253,24 @@ func reward_coin_for(quest_id: String) -> int:
 
 
 func journal_hint_mode() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = journal_hint_mode_q40()
+	ValleyLife.QE("quest_director.journal_hint_mode", _qt)
+	return _qr
+
+
+func journal_hint_mode_q40() -> String:
 	return knob_journal_hints
 
 
 func format_quest_hint(quest: Dictionary, mode_override: String = "") -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = format_quest_hint_q40(quest, mode_override)
+	ValleyLife.QE("quest_director.format_quest_hint", _qt)
+	return _qr
+
+
+func format_quest_hint_q40(quest: Dictionary, mode_override: String = "") -> String:
 	var mode := normalize_journal_hint_mode(mode_override, "") if not mode_override.is_empty() else knob_journal_hints
 	if mode == "off" or quest.is_empty():
 		return ""
@@ -233,27 +315,67 @@ func format_quest_hint(quest: Dictionary, mode_override: String = "") -> String:
 
 ## GameSession subsystem hooks (`QDIR`, mixed: shared section 255 + per-slot sections)
 func save_chunk_tag() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = save_chunk_tag_q40()
+	ValleyLife.QE("quest_director.save_chunk_tag", _qt)
+	return _qr
+
+
+func save_chunk_tag_q40() -> String:
 	return "QDIR"
 
 
 func save_chunk_scope() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = save_chunk_scope_q40()
+	ValleyLife.QE("quest_director.save_chunk_scope", _qt)
+	return _qr
+
+
+func save_chunk_scope_q40() -> String:
 	return "mixed"
 
 
 func on_join_slot(slot: int, _person_id: int = 0, _tick: int = 0) -> void:
+	var _qt := ValleyLife.QB()
+	on_join_slot_q40(slot, _person_id, _tick)
+	ValleyLife.QE("quest_director.on_join_slot", _qt)
+
+
+func on_join_slot_q40(slot: int, _person_id: int = 0, _tick: int = 0) -> void:
 	if slot >= 0 and not _slot_pending_seq.has(slot):
 		_slot_pending_seq[slot] = 0
 
 
 func on_leave_slot(_slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	on_leave_slot_q40(_slot)
+	ValleyLife.QE("quest_director.on_leave_slot", _qt)
+
+
+func on_leave_slot_q40(_slot: int) -> void:
 	pass
 
 
 static func format_calendar_tick(tick: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = format_calendar_tick_q40(tick)
+	ValleyLife.QE("quest_director.format_calendar_tick", _qt)
+	return _qr
+
+
+static func format_calendar_tick_q40(tick: int) -> String:
 	return _ChronicleFormat.format_calendar_tick(tick)
 
 
 static func compute_urgency_tier(state: String, stage: String, ticks_remaining: int, days_remaining: int, progress: float, urgency: float) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = compute_urgency_tier_q40(state, stage, ticks_remaining, days_remaining, progress, urgency)
+	ValleyLife.QE("quest_director.compute_urgency_tier", _qt)
+	return _qr
+
+
+static func compute_urgency_tier_q40(state: String, stage: String, ticks_remaining: int, days_remaining: int, progress: float, urgency: float) -> String:
 	if state != "active" or ticks_remaining <= 0 or stage == "due":
 		return "expired"
 	if stage == "crisis" or stage == "strike" or days_remaining <= 2 or urgency >= 0.72:
@@ -264,6 +386,12 @@ static func compute_urgency_tier(state: String, stage: String, ticks_remaining: 
 
 
 func bind_world_seed(chronicle: Object) -> void:
+	var _qt := ValleyLife.QB()
+	bind_world_seed_q40(chronicle)
+	ValleyLife.QE("quest_director.bind_world_seed", _qt)
+
+
+func bind_world_seed_q40(chronicle: Object) -> void:
 	if chronicle != null and chronicle.has_method("get_seed"):
 		world_seed = int(chronicle.get_seed())
 
@@ -271,6 +399,13 @@ func bind_world_seed(chronicle: Object) -> void:
 # ------------------------------------------------------------------ CommandOps / CommandBus Integration
 ## Builds a canonical `accept_quest` GameCommand validated against `CommandOps` (`req: ["quest"]`).
 static func make_accept_quest_command(actor_id: int, slot: int, quest_id: String, client_seq: int = 0, extra_args: Dictionary = {}) -> GameCommand:
+	var _qt := ValleyLife.QB()
+	var _qr: GameCommand = make_accept_quest_command_q40(actor_id, slot, quest_id, client_seq, extra_args)
+	ValleyLife.QE("quest_director.make_accept_quest_command", _qt)
+	return _qr
+
+
+static func make_accept_quest_command_q40(actor_id: int, slot: int, quest_id: String, client_seq: int = 0, extra_args: Dictionary = {}) -> GameCommand:
 	var args := extra_args.duplicate(true)
 	args["quest"] = quest_id
 	return GameCommand.make(actor_id, &"accept_quest", args, slot, client_seq)
@@ -278,6 +413,13 @@ static func make_accept_quest_command(actor_id: int, slot: int, quest_id: String
 
 ## Executes a quest-related `GameCommand` (currently `&"accept_quest"`) for `cmd.slot`.
 func execute_command(cmd: GameCommand, quest_log: _PlayerQuestLog = null, tick: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = execute_command_q40(cmd, quest_log, tick)
+	ValleyLife.QE("quest_director.execute_command", _qt)
+	return _qr
+
+
+func execute_command_q40(cmd: GameCommand, quest_log: _PlayerQuestLog = null, tick: int = -1) -> Dictionary:
 	if cmd == null:
 		return {"ok": false, "error": "null GameCommand"}
 	var check_err := CommandOps.check_args(cmd.op, cmd.args)
@@ -311,6 +453,13 @@ func execute_command(cmd: GameCommand, quest_log: _PlayerQuestLog = null, tick: 
 ## Binds `&"accept_quest"` onto a `CommandBus` (installing/chaining `sim_sink` so live Chronicle's
 ## 5-arg `submit` is never miscalled with 4 args). Returns the handler Callable.
 func bind_command_bus(bus: CommandBus, quest_log: _PlayerQuestLog = null, tick_provider: Callable = Callable()) -> Callable:
+	var _qt := ValleyLife.QB()
+	var _qr: Callable = bind_command_bus_q40(bus, quest_log, tick_provider)
+	ValleyLife.QE("quest_director.bind_command_bus", _qt)
+	return _qr
+
+
+func bind_command_bus_q40(bus: CommandBus, quest_log: _PlayerQuestLog = null, tick_provider: Callable = Callable()) -> Callable:
 	var prev_sink: Callable = bus.sim_sink
 	var handler := func(cmd: GameCommand) -> void:
 		if cmd.op == &"accept_quest":
@@ -323,11 +472,25 @@ func bind_command_bus(bus: CommandBus, quest_log: _PlayerQuestLog = null, tick_p
 
 
 func get_last_command_result(player_slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_last_command_result_q40(player_slot)
+	ValleyLife.QE("quest_director.get_last_command_result", _qt)
+	return _qr
+
+
+func get_last_command_result_q40(player_slot: int) -> Dictionary:
 	return (_last_command_results.get(int(player_slot), {}) as Dictionary).duplicate(true)
 
 
 ## Explicitly surfaces a quest offer into `notice_feed` for a single `player_slot`.
 func offer_quest_to_slot(player_slot: int, quest_id: String, tick: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = offer_quest_to_slot_q40(player_slot, quest_id, tick)
+	ValleyLife.QE("quest_director.offer_quest_to_slot", _qt)
+	return _qr
+
+
+func offer_quest_to_slot_q40(player_slot: int, quest_id: String, tick: int = -1) -> Dictionary:
 	if player_slot < 0 or not _quests.has(quest_id):
 		return {"ok": false, "routed": "unknown"}
 	var use_tick := tick if tick >= 0 else _last_sync_tick
@@ -336,6 +499,13 @@ func offer_quest_to_slot(player_slot: int, quest_id: String, tick: int = -1) -> 
 
 ## Emits a quest offer, stage escalation, completion, failure, or moot event into `notice_feed` for `player_slot`.
 func emit_quest_notice(player_slot: int, notice_kind: String, quest: Dictionary, tick: int, extra: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = emit_quest_notice_q40(player_slot, notice_kind, quest, tick, extra)
+	ValleyLife.QE("quest_director.emit_quest_notice", _qt)
+	return _qr
+
+
+func emit_quest_notice_q40(player_slot: int, notice_kind: String, quest: Dictionary, tick: int, extra: Dictionary = {}) -> Dictionary:
 	if notice_feed == null or player_slot < 0 or not notice_feed.has_slot(player_slot):
 		return {"ok": false, "routed": "detached"}
 	var sit_kind := String(quest.get("situation_kind", ""))
@@ -407,6 +577,13 @@ func emit_quest_notice(player_slot: int, notice_kind: String, quest: Dictionary,
 
 
 func _resolve_notice_stage(sit_kind: String, preferred_stage: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _resolve_notice_stage_q40(sit_kind, preferred_stage)
+	ValleyLife.QE("quest_director._resolve_notice_stage", _qt)
+	return _qr
+
+
+func _resolve_notice_stage_q40(sit_kind: String, preferred_stage: String) -> String:
 	if notice_feed == null:
 		return preferred_stage
 	if not notice_feed.entry_for_situation(sit_kind, preferred_stage).is_empty():
@@ -422,6 +599,13 @@ func _resolve_notice_stage(sit_kind: String, preferred_stage: String) -> String:
 ## Returns summary `{active_count, total_count, newly_materialized, newly_moot, newly_resolved, newly_failed, stage_escalations}`.
 ## `ctx`: world_context(), when one is at hand (a caller that syncs place by place builds it once).
 func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: int = 0, ctx: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sync_q40(chronicle, quest_log, settlement_id, ctx)
+	ValleyLife.QE("quest_director.sync", _qt)
+	return _qr
+
+
+func sync_q40(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: int = 0, ctx: Dictionary = {}) -> Dictionary:
 	bind_world_seed(chronicle)
 	var view: Object = chronicle.view()
 	var tick: int = int(chronicle.get_tick())
@@ -569,6 +753,13 @@ func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: i
 ## a quest. A world with a long prologue has thousands of them: worded into quests by one sync of the whole realm they were
 ## 41 MB of a save, and reading it back took all the memory there is (test_quest_old_history).
 static func _is_old_history(sit: Dictionary, tick: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_old_history_q40(sit, tick)
+	ValleyLife.QE("quest_director._is_old_history", _qt)
+	return _qr
+
+
+static func _is_old_history_q40(sit: Dictionary, tick: int) -> bool:
 	if bool(sit.get("player_linked", false)):
 		return false
 	return maxi(int(sit.get("created", 0)), int(sit.get("due", 0))) < tick - OLD_HISTORY_TICKS
@@ -577,6 +768,13 @@ static func _is_old_history(sit: Dictionary, tick: int) -> bool:
 ## Checks for any Quest still marked `"active"` locally whose authoritative Chronicle Situation is no longer open!
 ## Used to prove moot synchronization freshness and catch stale-quest bugs (Gate Q2 negative control).
 func find_stale_active_quests(chronicle: Object) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = find_stale_active_quests_q40(chronicle)
+	ValleyLife.QE("quest_director.find_stale_active_quests", _qt)
+	return _qr
+
+
+func find_stale_active_quests_q40(chronicle: Object) -> Array[Dictionary]:
 	var view: Object = chronicle.view()
 	var stale: Array[Dictionary] = []
 	for qid in _sorted_quest_ids():
@@ -601,6 +799,13 @@ func find_stale_active_quests(chronicle: Object) -> Array[Dictionary]:
 ## Materializes a single Chronicle Situation dictionary (live or test fixture) into a structured M4 Quest.
 ## Uses canonical RealmRng SplitMix64 counter draws (ZERO RandomNumberGenerator / raw RNG).
 func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = materialize_situation_q40(sit, ctx, current_tick)
+	ValleyLife.QE("quest_director.materialize_situation", _qt)
+	return _qr
+
+
+func materialize_situation_q40(sit: Dictionary, ctx: Dictionary, current_tick: int) -> Dictionary:
 	var sit_kind := String(sit.get("kind_token", ""))
 	var qkind_id := data.quest_kind_for_situation(sit_kind)
 	if qkind_id.is_empty():
@@ -1035,16 +1240,37 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 
 # ------------------------------------------------------------------ Query Helpers
 func get_quest(quest_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_quest_q40(quest_id)
+	ValleyLife.QE("quest_director.get_quest", _qt)
+	return _qr
+
+
+func get_quest_q40(quest_id: String) -> Dictionary:
 	return (_quests[quest_id] as Dictionary).duplicate(true) if _quests.has(quest_id) else {}
 
 
 func get_quest_for_situation(situation_id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_quest_for_situation_q40(situation_id)
+	ValleyLife.QE("quest_director.get_quest_for_situation", _qt)
+	return _qr
+
+
+func get_quest_for_situation_q40(situation_id: int) -> Dictionary:
 	if not _situation_index.has(situation_id):
 		return {}
 	return get_quest(String(_situation_index[situation_id]))
 
 
 func get_all_quests() -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = get_all_quests_q40()
+	ValleyLife.QE("quest_director.get_all_quests", _qt)
+	return _qr
+
+
+func get_all_quests_q40() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for qid: String in _sorted_quest_ids():
 		out.append((_quests[qid] as Dictionary).duplicate(true))
@@ -1052,6 +1278,13 @@ func get_all_quests() -> Array[Dictionary]:
 
 
 func get_quests_by_state(state: String) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = get_quests_by_state_q40(state)
+	ValleyLife.QE("quest_director.get_quests_by_state", _qt)
+	return _qr
+
+
+func get_quests_by_state_q40(state: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for qid: String in _sorted_quest_ids():
 		var q: Dictionary = _quests[qid]
@@ -1061,6 +1294,13 @@ func get_quests_by_state(state: String) -> Array[Dictionary]:
 
 
 func _sorted_quest_ids() -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = _sorted_quest_ids_q40()
+	ValleyLife.QE("quest_director._sorted_quest_ids", _qt)
+	return _qr
+
+
+func _sorted_quest_ids_q40() -> Array[String]:
 	var ids: Array[String] = []
 	for k in _quests.keys():
 		ids.append(String(k))
@@ -1070,6 +1310,13 @@ func _sorted_quest_ids() -> Array[String]:
 
 # ------------------------------------------------------------------ Deed Resolution Bridge (Per-Slot!)
 func ensure_player_joined(chronicle: Object, player_slot: int, settlement_id: int, adopt_person: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = ensure_player_joined_q40(chronicle, player_slot, settlement_id, adopt_person)
+	ValleyLife.QE("quest_director.ensure_player_joined", _qt)
+	return _qr
+
+
+func ensure_player_joined_q40(chronicle: Object, player_slot: int, settlement_id: int, adopt_person: int = 0) -> Dictionary:
 	if player_slot < 0:
 		return {}
 	var existing := _find_player_slot_row(chronicle, player_slot)
@@ -1081,6 +1328,13 @@ func ensure_player_joined(chronicle: Object, player_slot: int, settlement_id: in
 
 
 func ensure_player_joined_slots(chronicle: Object, slots: PlayerSlots, player_slot: int, settlement_id: int, adopt_person: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = ensure_player_joined_slots_q40(chronicle, slots, player_slot, settlement_id, adopt_person)
+	ValleyLife.QE("quest_director.ensure_player_joined_slots", _qt)
+	return _qr
+
+
+func ensure_player_joined_slots_q40(chronicle: Object, slots: PlayerSlots, player_slot: int, settlement_id: int, adopt_person: int = 0) -> Dictionary:
 	var row := ensure_player_joined(chronicle, player_slot, settlement_id, adopt_person)
 	if slots != null and not row.is_empty():
 		var pid := int(row.get("person", 0))
@@ -1090,6 +1344,13 @@ func ensure_player_joined_slots(chronicle: Object, slots: PlayerSlots, player_sl
 
 
 func _find_player_slot_row(chronicle: Object, player_slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _find_player_slot_row_q40(chronicle, player_slot)
+	ValleyLife.QE("quest_director._find_player_slot_row", _qt)
+	return _qr
+
+
+func _find_player_slot_row_q40(chronicle: Object, player_slot: int) -> Dictionary:
 	for row in chronicle.players():
 		if row is Dictionary and int(row.get("slot", -1)) == player_slot:
 			return row
@@ -1097,6 +1358,13 @@ func _find_player_slot_row(chronicle: Object, player_slot: int) -> Dictionary:
 
 
 func _next_seq_for_slot(chronicle: Object, player_slot: int, quest_log: _PlayerQuestLog = null) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _next_seq_for_slot_q40(chronicle, player_slot, quest_log)
+	ValleyLife.QE("quest_director._next_seq_for_slot", _qt)
+	return _qr
+
+
+func _next_seq_for_slot_q40(chronicle: Object, player_slot: int, quest_log: _PlayerQuestLog = null) -> int:
 	var row := _find_player_slot_row(chronicle, player_slot)
 	var sim_last := int(row.get("last_client_seq", 0))
 	var local_last := int(_slot_pending_seq.get(player_slot, 0))
@@ -1108,6 +1376,13 @@ func _next_seq_for_slot(chronicle: Object, player_slot: int, quest_log: _PlayerQ
 
 
 func submit_deed_for_slot(chronicle: Object, player_slot: int, action: String, params: Dictionary, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = submit_deed_for_slot_q40(chronicle, player_slot, action, params, quest_log)
+	ValleyLife.QE("quest_director.submit_deed_for_slot", _qt)
+	return _qr
+
+
+func submit_deed_for_slot_q40(chronicle: Object, player_slot: int, action: String, params: Dictionary, quest_log: _PlayerQuestLog = null) -> Dictionary:
 	if player_slot < 0:
 		return {"ok": false, "error": "Invalid negative player slot %d" % player_slot}
 	var row := _find_player_slot_row(chronicle, player_slot)
@@ -1159,6 +1434,13 @@ func submit_deed_for_slot(chronicle: Object, player_slot: int, action: String, p
 
 
 func submit_command_for_slot(chronicle: Object, player_slot: int, op: int, args: PackedInt64Array, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = submit_command_for_slot_q40(chronicle, player_slot, op, args, quest_log)
+	ValleyLife.QE("quest_director.submit_command_for_slot", _qt)
+	return _qr
+
+
+func submit_command_for_slot_q40(chronicle: Object, player_slot: int, op: int, args: PackedInt64Array, quest_log: _PlayerQuestLog = null) -> Dictionary:
 	if player_slot < 0:
 		return {"ok": false, "error": "Invalid negative player slot %d" % player_slot}
 	var row := _find_player_slot_row(chronicle, player_slot)
@@ -1171,6 +1453,13 @@ func submit_command_for_slot(chronicle: Object, player_slot: int, op: int, args:
 
 
 func deed_deliver_goods(chronicle: Object, player_slot: int, settlement_id: int, good: String = "grain", amount: int = 4000, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = deed_deliver_goods_q40(chronicle, player_slot, settlement_id, good, amount, quest_log)
+	ValleyLife.QE("quest_director.deed_deliver_goods", _qt)
+	return _qr
+
+
+func deed_deliver_goods_q40(chronicle: Object, player_slot: int, settlement_id: int, good: String = "grain", amount: int = 4000, quest_log: _PlayerQuestLog = null) -> Dictionary:
 	return submit_deed_for_slot(chronicle, player_slot, "DEED_DELIVER_GOODS", {
 		"place": settlement_id,
 		"target": settlement_id,
@@ -1180,6 +1469,13 @@ func deed_deliver_goods(chronicle: Object, player_slot: int, settlement_id: int,
 
 
 func deed_burn_building(chronicle: Object, player_slot: int, settlement_id: int, good: String = "grain", pct: int = 90, building_id: int = 0, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = deed_burn_building_q40(chronicle, player_slot, settlement_id, good, pct, building_id, quest_log)
+	ValleyLife.QE("quest_director.deed_burn_building", _qt)
+	return _qr
+
+
+func deed_burn_building_q40(chronicle: Object, player_slot: int, settlement_id: int, good: String = "grain", pct: int = 90, building_id: int = 0, quest_log: _PlayerQuestLog = null) -> Dictionary:
 	var tgt := building_id if building_id != 0 else settlement_id
 	return submit_deed_for_slot(chronicle, player_slot, "DEED_BURN_BUILDING", {
 		"place": settlement_id,
@@ -1190,6 +1486,13 @@ func deed_burn_building(chronicle: Object, player_slot: int, settlement_id: int,
 
 
 func deed_raid_caravan(chronicle: Object, player_slot: int, caravan_id: int, good: String = "grain", quest_log: _PlayerQuestLog = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = deed_raid_caravan_q40(chronicle, player_slot, caravan_id, good, quest_log)
+	ValleyLife.QE("quest_director.deed_raid_caravan", _qt)
+	return _qr
+
+
+func deed_raid_caravan_q40(chronicle: Object, player_slot: int, caravan_id: int, good: String = "grain", quest_log: _PlayerQuestLog = null) -> Dictionary:
 	return submit_deed_for_slot(chronicle, player_slot, "DEED_RAID_CARAVAN", {
 		"target": caravan_id,
 		"good": good,
@@ -1197,12 +1500,26 @@ func deed_raid_caravan(chronicle: Object, player_slot: int, caravan_id: int, goo
 
 
 func deed_escort_caravan(chronicle: Object, player_slot: int, caravan_id: int, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = deed_escort_caravan_q40(chronicle, player_slot, caravan_id, quest_log)
+	ValleyLife.QE("quest_director.deed_escort_caravan", _qt)
+	return _qr
+
+
+func deed_escort_caravan_q40(chronicle: Object, player_slot: int, caravan_id: int, quest_log: _PlayerQuestLog = null) -> Dictionary:
 	return submit_deed_for_slot(chronicle, player_slot, "DEED_ESCORT_CARAVAN", {
 		"target": caravan_id,
 	}, quest_log)
 
 
 func deed_kill_bandit_captain(chronicle: Object, player_slot: int, settlement_id: int, target_id: int = 0, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = deed_kill_bandit_captain_q40(chronicle, player_slot, settlement_id, target_id, quest_log)
+	ValleyLife.QE("quest_director.deed_kill_bandit_captain", _qt)
+	return _qr
+
+
+func deed_kill_bandit_captain_q40(chronicle: Object, player_slot: int, settlement_id: int, target_id: int = 0, quest_log: _PlayerQuestLog = null) -> Dictionary:
 	var params := {"place": settlement_id}
 	if target_id != 0:
 		params["target"] = target_id
@@ -1212,10 +1529,24 @@ func deed_kill_bandit_captain(chronicle: Object, player_slot: int, settlement_id
 ## The den that hunts round the settlement is emptied (chronicle/src/lairs.cpp): it is empty in the history too, and the
 ## need that names its beasts is answered.
 func deed_clear_lair(chronicle: Object, player_slot: int, settlement_id: int, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = deed_clear_lair_q40(chronicle, player_slot, settlement_id, quest_log)
+	ValleyLife.QE("quest_director.deed_clear_lair", _qt)
+	return _qr
+
+
+func deed_clear_lair_q40(chronicle: Object, player_slot: int, settlement_id: int, quest_log: _PlayerQuestLog = null) -> Dictionary:
 	return submit_deed_for_slot(chronicle, player_slot, "DEED_CLEAR_LAIR", {"place": settlement_id}, quest_log)
 
 
 func deed_mediate_feud(chronicle: Object, player_slot: int, settlement_id: int, sit_id: int = 0, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = deed_mediate_feud_q40(chronicle, player_slot, settlement_id, sit_id, quest_log)
+	ValleyLife.QE("quest_director.deed_mediate_feud", _qt)
+	return _qr
+
+
+func deed_mediate_feud_q40(chronicle: Object, player_slot: int, settlement_id: int, sit_id: int = 0, quest_log: _PlayerQuestLog = null) -> Dictionary:
 	var params := {"place": settlement_id}
 	if sit_id != 0:
 		params["target"] = sit_id
@@ -1223,6 +1554,13 @@ func deed_mediate_feud(chronicle: Object, player_slot: int, settlement_id: int, 
 
 
 func deed_settle_debt(chronicle: Object, player_slot: int, settlement_id: int, sit_id: int = 0, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = deed_settle_debt_q40(chronicle, player_slot, settlement_id, sit_id, quest_log)
+	ValleyLife.QE("quest_director.deed_settle_debt", _qt)
+	return _qr
+
+
+func deed_settle_debt_q40(chronicle: Object, player_slot: int, settlement_id: int, sit_id: int = 0, quest_log: _PlayerQuestLog = null) -> Dictionary:
 	var params := {"place": settlement_id}
 	if sit_id != 0:
 		params["target"] = sit_id
@@ -1230,6 +1568,13 @@ func deed_settle_debt(chronicle: Object, player_slot: int, settlement_id: int, s
 
 
 func deed_rescue_missing(chronicle: Object, player_slot: int, settlement_id: int, sit_id: int = 0, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = deed_rescue_missing_q40(chronicle, player_slot, settlement_id, sit_id, quest_log)
+	ValleyLife.QE("quest_director.deed_rescue_missing", _qt)
+	return _qr
+
+
+func deed_rescue_missing_q40(chronicle: Object, player_slot: int, settlement_id: int, sit_id: int = 0, quest_log: _PlayerQuestLog = null) -> Dictionary:
 	var params := {"place": settlement_id}
 	if sit_id != 0:
 		params["target"] = sit_id
@@ -1239,24 +1584,58 @@ func deed_rescue_missing(chronicle: Object, player_slot: int, settlement_id: int
 # ------------------------------------------------------------------ SaveGame Envelope Persistence (QDIR)
 ## Lossless `$i64` JSON-safe Dictionary for full QuestDirector state (ZERO var_to_bytes / store_var).
 func to_save_dict() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = to_save_dict_q40()
+	ValleyLife.QE("quest_director.to_save_dict", _qt)
+	return _qr
+
+
+func to_save_dict_q40() -> Dictionary:
 	return _held_save_dict(true) if _Rng.holding() else _Rng.encode_json_safe(_build_raw_save_dict(true), false)
 
 
 ## Restores QuestDirector from a `to_save_dict()` payload (no-op on error; see `from_save_dict_checked`).
 func from_save_dict(d: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	from_save_dict_q40(d)
+	ValleyLife.QE("quest_director.from_save_dict", _qt)
+
+
+func from_save_dict_q40(d: Dictionary) -> void:
 	from_save_dict_checked(d)
 
 
 func from_save_dict_checked(data_in: Variant) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = from_save_dict_checked_q40(data_in)
+	ValleyLife.QE("quest_director.from_save_dict_checked", _qt)
+	return _qr
+
+
+func from_save_dict_checked_q40(data_in: Variant) -> Dictionary:
 	return _load_raw_save_dict(data_in, true)
 
 
 ## `GameSession` `QDIR` section 255 (shared world-side QuestDirector state).
 func save_shared_dict() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = save_shared_dict_q40()
+	ValleyLife.QE("quest_director.save_shared_dict", _qt)
+	return _qr
+
+
+func save_shared_dict_q40() -> Dictionary:
 	return _held_save_dict(false) if _Rng.holding() else _Rng.encode_json_safe(_build_raw_save_dict(false), false)
 
 
 func load_shared_dict(d: Variant) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = load_shared_dict_q40(d)
+	ValleyLife.QE("quest_director.load_shared_dict", _qt)
+	return _qr
+
+
+func load_shared_dict_q40(d: Variant) -> Dictionary:
 	return _load_raw_save_dict(d, false)
 
 
@@ -1264,6 +1643,13 @@ func load_shared_dict(d: Variant) -> Dictionary:
 ##   - `to_dict(slot)` -> per-slot section for `QDIR`
 ##   - `to_dict()`     -> full `$i64`-safe dictionary
 func to_dict(player_slot: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = to_dict_q40(player_slot)
+	ValleyLife.QE("quest_director.to_dict", _qt)
+	return _qr
+
+
+func to_dict_q40(player_slot: int = -1) -> Dictionary:
 	if player_slot >= 0:
 		return _Rng.encode_json_safe({
 			"schema_version": SCHEMA_VERSION,
@@ -1277,6 +1663,13 @@ func to_dict(player_slot: int = -1) -> Dictionary:
 ##   - `from_dict(slot: int, d: Dictionary)` -> returns `{ok, error}` (called by GameSession)
 ##   - `from_dict(d: Dictionary)`            -> returns `bool` (backwards-compatible with M4 callers)
 func from_dict(arg1: Variant, arg2: Variant = null) -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = from_dict_q40(arg1, arg2)
+	ValleyLife.QE("quest_director.from_dict", _qt)
+	return _qr
+
+
+func from_dict_q40(arg1: Variant, arg2: Variant = null) -> Variant:
 	if arg1 is int and not (arg1 is bool) and arg2 != null:
 		var slot := int(arg1)
 		if slot < 0 or not (arg2 is Dictionary):
@@ -1297,6 +1690,13 @@ func from_dict(arg1: Variant, arg2: Variant = null) -> Variant:
 
 
 func _build_raw_save_dict(include_slots: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _build_raw_save_dict_q40(include_slots)
+	ValleyLife.QE("quest_director._build_raw_save_dict", _qt)
+	return _qr
+
+
+func _build_raw_save_dict_q40(include_slots: bool) -> Dictionary:
 	var q_out: Dictionary = {}
 	for qid: String in _sorted_quest_ids():
 		var q: Dictionary = (_quests[qid] as Dictionary).duplicate(true)
@@ -1307,6 +1707,12 @@ func _build_raw_save_dict(include_slots: bool) -> Dictionary:
 
 ## A quest's numbers and lists as they are saved. Also run by whoever writes a save behind play, on a worker: all typed.
 static func _saved_form(q: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_saved_form_q40(q)
+	ValleyLife.QE("quest_director._saved_form", _qt)
+
+
+static func _saved_form_q40(q: Dictionary) -> void:
 	q["situation_id"] = int(q.get("situation_id", 0))
 	q["settlement_id"] = int(q.get("settlement_id", 0))
 	q["giver_id"] = int(q.get("giver_id", 0))
@@ -1339,16 +1745,36 @@ static func _saved_form(q: Dictionary) -> void:
 
 ## P1 perf: the same while a save is taken: the quests copied in one piece, put in their saved form where they are written.
 func _held_save_dict(include_slots: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _held_save_dict_q40(include_slots)
+	ValleyLife.QE("quest_director._held_save_dict", _qt)
+	return _qr
+
+
+func _held_save_dict_q40(include_slots: bool) -> Dictionary:
 	return _Rng.hold(_around_quests(_quests.duplicate(true), include_slots), QuestDirector._saved_forms)
 
 
 static func _saved_forms(d: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_saved_forms_q40(d)
+	ValleyLife.QE("quest_director._saved_forms", _qt)
+
+
+static func _saved_forms_q40(d: Dictionary) -> void:
 	var quests: Dictionary = d["quests"]
 	for q: Dictionary in quests.values():
 		_saved_form(q)
 
 
 func _around_quests(q_out: Dictionary, include_slots: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _around_quests_q40(q_out, include_slots)
+	ValleyLife.QE("quest_director._around_quests", _qt)
+	return _qr
+
+
+func _around_quests_q40(q_out: Dictionary, include_slots: bool) -> Dictionary:
 	var out := {
 		"format": "realm-m4-quest-director",
 		"schema_version": SCHEMA_VERSION,
@@ -1380,6 +1806,13 @@ func _around_quests(q_out: Dictionary, include_slots: bool) -> Dictionary:
 
 
 func _load_raw_save_dict(data_in: Variant, restore_slots: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _load_raw_save_dict_q40(data_in, restore_slots)
+	ValleyLife.QE("quest_director._load_raw_save_dict", _qt)
+	return _qr
+
+
+func _load_raw_save_dict_q40(data_in: Variant, restore_slots: bool) -> Dictionary:
 	if not (data_in is Dictionary):
 		return {"ok": false, "error": "quest_director snapshot must be a Dictionary"}
 	var d: Dictionary = data_in
@@ -1599,12 +2032,26 @@ func _load_raw_save_dict(data_in: Variant, restore_slots: bool) -> Dictionary:
 # ------------------------------------------------------------------ Internals
 ## What every quest's wording reads of the realm (names, people, caravans) at this minute.
 func world_context(chronicle: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = world_context_q40(chronicle)
+	ValleyLife.QE("quest_director.world_context", _qt)
+	return _qr
+
+
+func world_context_q40(chronicle: Object) -> Dictionary:
 	return _build_world_context(chronicle, chronicle.view())
 
 
 ## The places the realm's situations stand at, each once: syncing them one by one is syncing them all. [] when some stand at no
 ## place (the caller syncs the whole then).
 func situation_places(chronicle: Object) -> Array[int]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[int] = situation_places_q40(chronicle)
+	ValleyLife.QE("quest_director.situation_places", _qt)
+	return _qr
+
+
+func situation_places_q40(chronicle: Object) -> Array[int]:
 	var seen := {}
 	var out: Array[int] = []
 	var view: Object = chronicle.view()
@@ -1623,6 +2070,13 @@ func situation_places(chronicle: Object) -> Array[int]:
 
 
 func _build_world_context(chronicle: Object, view: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _build_world_context_q40(chronicle, view)
+	ValleyLife.QE("quest_director._build_world_context", _qt)
+	return _qr
+
+
+func _build_world_context_q40(chronicle: Object, view: Object) -> Dictionary:
 	var setl_names := {}
 	var setl_by_id := {}
 	for s in chronicle.get_settlements():
@@ -1657,6 +2111,13 @@ func _build_world_context(chronicle: Object, view: Object) -> Dictionary:
 
 
 func _resolve_deed_actor_slot(chronicle: Object, ctx: Dictionary, why_events: Array) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _resolve_deed_actor_slot_q40(chronicle, ctx, why_events)
+	ValleyLife.QE("quest_director._resolve_deed_actor_slot", _qt)
+	return _qr
+
+
+func _resolve_deed_actor_slot_q40(chronicle: Object, ctx: Dictionary, why_events: Array) -> Dictionary:
 	var deed_text := ""
 	for ev in why_events:
 		if not (ev is Dictionary):
@@ -1690,6 +2151,12 @@ func _resolve_deed_actor_slot(chronicle: Object, ctx: Dictionary, why_events: Ar
 
 
 static func _preserve_stable_ticks(q: Dictionary, existing_q: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_preserve_stable_ticks_q40(q, existing_q)
+	ValleyLife.QE("quest_director._preserve_stable_ticks", _qt)
+
+
+static func _preserve_stable_ticks_q40(q: Dictionary, existing_q: Dictionary) -> void:
 	if existing_q.has("materialized_tick"):
 		q["materialized_tick"] = int(existing_q["materialized_tick"])
 	var prev_comp_ticks := {}
@@ -1707,6 +2174,13 @@ static func _preserve_stable_ticks(q: Dictionary, existing_q: Dictionary) -> voi
 
 
 static func _match_possessive_pronoun(text: String, person_name: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _match_possessive_pronoun_q40(text, person_name)
+	ValleyLife.QE("quest_director._match_possessive_pronoun", _qt)
+	return _qr
+
+
+static func _match_possessive_pronoun_q40(text: String, person_name: String) -> String:
 	var parts := person_name.strip_edges().split(" ")
 	var first := String(parts[0]) if not parts.is_empty() else ""
 	var pron := "theirs"
@@ -1721,6 +2195,13 @@ static func _match_possessive_pronoun(text: String, person_name: String) -> Stri
 
 
 static func _pick_from(arr: Variant, w_seed: int, sid: int, stream: int, key: int, n: int = 0) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _pick_from_q40(arr, w_seed, sid, stream, key, n)
+	ValleyLife.QE("quest_director._pick_from", _qt)
+	return _qr
+
+
+static func _pick_from_q40(arr: Variant, w_seed: int, sid: int, stream: int, key: int, n: int = 0) -> String:
 	if arr is Array and not (arr as Array).is_empty():
 		var picked: Variant = _Rng.pick_from(arr as Array, w_seed, sid, stream, key, n)
 		return String(picked) if picked != null else ""
@@ -1728,6 +2209,13 @@ static func _pick_from(arr: Variant, w_seed: int, sid: int, stream: int, key: in
 
 
 static func _pick_other_settlement(setl_names: Dictionary, exclude_id: int, w_seed: int, sid: int, key: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _pick_other_settlement_q40(setl_names, exclude_id, w_seed, sid, key)
+	ValleyLife.QE("quest_director._pick_other_settlement", _qt)
+	return _qr
+
+
+static func _pick_other_settlement_q40(setl_names: Dictionary, exclude_id: int, w_seed: int, sid: int, key: int) -> String:
 	var ids: Array[int] = []
 	for k in setl_names.keys():
 		if int(k) != exclude_id:
@@ -1740,6 +2228,13 @@ static func _pick_other_settlement(setl_names: Dictionary, exclude_id: int, w_se
 
 
 static func _pick_local_notable_name(notables_by_setl: Dictionary, place_id: int, exclude_id: int, w_seed: int, sid: int, key: int, fallback: String, exclude_name := "") -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _pick_local_notable_name_q40(notables_by_setl, place_id, exclude_id, w_seed, sid, key, fallback, exclude_name)
+	ValleyLife.QE("quest_director._pick_local_notable_name", _qt)
+	return _qr
+
+
+static func _pick_local_notable_name_q40(notables_by_setl: Dictionary, place_id: int, exclude_id: int, w_seed: int, sid: int, key: int, fallback: String, exclude_name := "") -> String:
 	var list: Array = notables_by_setl.get(place_id, [])
 	var cands: Array[String] = []
 	for n in list:
@@ -1754,6 +2249,13 @@ static func _pick_local_notable_name(notables_by_setl: Dictionary, place_id: int
 
 
 static func _pick_giver_voice(qk: Dictionary, giver_role: String, w_seed: int, sid: int, key: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _pick_giver_voice_q40(qk, giver_role, w_seed, sid, key)
+	ValleyLife.QE("quest_director._pick_giver_voice", _qt)
+	return _qr
+
+
+static func _pick_giver_voice_q40(qk: Dictionary, giver_role: String, w_seed: int, sid: int, key: int) -> String:
 	var givers: Array = qk.get("givers", [])
 	for g in givers:
 		if g is Dictionary:
@@ -1768,6 +2270,13 @@ static func _pick_giver_voice(qk: Dictionary, giver_role: String, w_seed: int, s
 
 
 static func _stance_for_stage(stage: String, quest_state: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _stance_for_stage_q40(stage, quest_state)
+	ValleyLife.QE("quest_director._stance_for_stage", _qt)
+	return _qr
+
+
+static func _stance_for_stage_q40(stage: String, quest_state: String) -> String:
 	if quest_state != "active" or stage == "due":
 		return "bitter_or_grieving"
 	match stage:
@@ -1784,6 +2293,13 @@ static func _stance_for_stage(stage: String, quest_state: String) -> String:
 
 
 static func _extract_cause_summary(why_chain: Array, state_tok: String, sit_kind: String = "", place_name: String = "") -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _extract_cause_summary_q40(why_chain, state_tok, sit_kind, place_name)
+	ValleyLife.QE("quest_director._extract_cause_summary", _qt)
+	return _qr
+
+
+static func _extract_cause_summary_q40(why_chain: Array, state_tok: String, sit_kind: String = "", place_name: String = "") -> String:
 	for i in range(1, why_chain.size()):
 		var raw := String(why_chain[i]).strip_edges()
 		if raw.is_empty():
@@ -1803,6 +2319,13 @@ static func _extract_cause_summary(why_chain: Array, state_tok: String, sit_kind
 
 
 static func _parse_int64(v: Variant) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _parse_int64_q40(v)
+	ValleyLife.QE("quest_director._parse_int64", _qt)
+	return _qr
+
+
+static func _parse_int64_q40(v: Variant) -> Dictionary:
 	if v is int and not (v is bool):
 		return {"ok": true, "value": int(v)}
 	if v is Dictionary:
@@ -1824,6 +2347,13 @@ static func _parse_int64(v: Variant) -> Dictionary:
 
 
 static func _to_int_array(v: Variant) -> Array[int]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[int] = _to_int_array_q40(v)
+	ValleyLife.QE("quest_director._to_int_array", _qt)
+	return _qr
+
+
+static func _to_int_array_q40(v: Variant) -> Array[int]:
 	var out: Array[int] = []
 	if v is PackedInt64Array or v is Array:
 		for x in v:
@@ -1834,6 +2364,13 @@ static func _to_int_array(v: Variant) -> Array[int]:
 
 
 static func _copy_str_array(arr: Variant) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = _copy_str_array_q40(arr)
+	ValleyLife.QE("quest_director._copy_str_array", _qt)
+	return _qr
+
+
+static func _copy_str_array_q40(arr: Variant) -> Array[String]:
 	var out: Array[String] = []
 	if arr is Array:
 		for x in arr:

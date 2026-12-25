@@ -20,15 +20,34 @@ const SHOULDER_ROLL := 0.032
 
 
 static func _put(p: Dictionary, bone: StringName, deg: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_put_q21(p, bone, deg)
+	ValleyLife.QE("resident_poses._put", _qt)
+
+
+static func _put_q21(p: Dictionary, bone: StringName, deg: Vector3) -> void:
 	p[bone] = deg * D
 
 
 static func _plus(p: Dictionary, bone: StringName, deg: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_plus_q21(p, bone, deg)
+	ValleyLife.QE("resident_poses._plus", _qt)
+
+
+static func _plus_q21(p: Dictionary, bone: StringName, deg: Vector3) -> void:
 	p[bone] = (p.get(bone, Vector3.ZERO) as Vector3) + deg * D
 
 
 ## 0..1..0 over a window [a, b] of a cycle position u (0..1), eased.
 static func _pulse(u: float, a: float, b: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _pulse_q21(u, a, b)
+	ValleyLife.QE("resident_poses._pulse", _qt)
+	return _qr
+
+
+static func _pulse_q21(u: float, a: float, b: float) -> float:
 	if u <= a or u >= b:
 		return 0.0
 	var x := (u - a) / (b - a)
@@ -38,6 +57,12 @@ static func _pulse(u: float, a: float, b: float) -> float:
 ## Arms by where the fist (or wrist) is, solved on the body the way the fighters' are (RigPoseKit: board voxels, torso
 ## frame, x + = the figure's left). Only the arms named in `spec` are set.
 static func _arms(p: Dictionary, spec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_arms_q21(p, spec)
+	ValleyLife.QE("resident_poses._arms", _qt)
+
+
+static func _arms_q21(p: Dictionary, spec: Dictionary) -> void:
 	var a := RigPoseKit.pose(spec)
 	for b: StringName in a:
 		var s := String(b)
@@ -50,15 +75,36 @@ static func _arms(p: Dictionary, spec: Dictionary) -> void:
 ## Which way the wrist lies from a fist (body voxels) when the elbow hangs loosely below the shoulder: a grip given this
 ## `up` keeps the hand in line with the forearm instead of bending it back at the wrist.
 static func _wrist_dir(side: int, fist: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _wrist_dir_q21(side, fist)
+	ValleyLife.QE("resident_poses._wrist_dir", _qt)
+	return _qr
+
+
+static func _wrist_dir_q21(side: int, fist: Vector3) -> Vector3:
 	return (Vector3(4.4 * float(side), 1.0, -0.1) - fist).normalized()
 
 
 ## A point on the body (voxels, torso frame) as a board target.
 static func _bd(v: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _bd_q21(v)
+	ValleyLife.QE("resident_poses._bd", _qt)
+	return _qr
+
+
+static func _bd_q21(v: Vector3) -> Vector3:
 	return RigPoseKit.to_board(v)
 
 
 static func _ease_out(x: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _ease_out_q21(x)
+	ValleyLife.QE("resident_poses._ease_out", _qt)
+	return _qr
+
+
+static func _ease_out_q21(x: float) -> float:
 	var c := clampf(x, 0.0, 1.0)
 	return 1.0 - (1.0 - c) * (1.0 - c)
 
@@ -66,6 +112,13 @@ static func _ease_out(x: float) -> float:
 ## `iron`: for the work at the anvil, where it lies from the trunk's joint (body voxels, upright: left, up, forward).
 ## True for loops that replace the arms entirely (so the walk swing must not be added under them).
 static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float = 0.5, iron := Vector3(-1.0, 0.0, 11.5)) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = apply_q21(p, kind, t, leg_drop_m, iron)
+	ValleyLife.QE("resident_poses.apply", _qt)
+	return _qr
+
+
+static func apply_q21(p: Dictionary, kind: StringName, t: float, leg_drop_m: float = 0.5, iron := Vector3(-1.0, 0.0, 11.5)) -> Dictionary:
 	if kind in [&"kneel", &"crouch_fire"]:
 		# (people lane) The legs are this loop's: VoxelRig must not plant the feet flat under the stance it inherited
 		# from the animator's idle, or the kneeling feet are turned up into the trouser hems (test_cover, canopy_kin).
@@ -344,6 +397,13 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 
 
 static func is_known(kind: StringName) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_known_q21(kind)
+	ValleyLife.QE("resident_poses.is_known", _qt)
+	return _qr
+
+
+static func is_known_q21(kind: StringName) -> bool:
 	return kind in [&"hammer", &"anvil", &"quench", &"stoke", &"sweep", &"sit_drink", &"sit_talk", &"stand_drink", &"sit_give", &"carry",
 		&"idle_look", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"drill", &"guard", &"guard_talk", &"patrol", &"lantern", &"talk",
 		&"tally", &"shoulder", &"sack", &"staff", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &""]
@@ -360,6 +420,13 @@ const COUGH_S := 1.9
 ## Somebody sick, over whatever pose they have: stooped, the head down, the arms drawn in, and every few seconds a cough
 ## into the fist (`free_hand`: nothing in the right one). `k` 0..1: how much of it.
 static func ill(p: Dictionary, t: float, free_hand := true, k := 1.0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = ill_q21(p, t, free_hand, k)
+	ValleyLife.QE("resident_poses.ill", _qt)
+	return _qr
+
+
+static func ill_q21(p: Dictionary, t: float, free_hand := true, k := 1.0) -> Dictionary:
 	var c := cough_at(t) * k
 	var jerk := c * absf(sin(t * 9.5))
 	_plus(p, &"torso", Vector3((13.0 + 1.5 * sin(t * 1.9)) * k + 8.0 * c + 6.0 * jerk, 0.0, 1.5 * sin(t * 0.7) * k))
@@ -372,5 +439,12 @@ static func ill(p: Dictionary, t: float, free_hand := true, k := 1.0) -> Diction
 
 ## How far into a cough somebody is at `t` of their own clock (0: not coughing).
 static func cough_at(t: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = cough_at_q21(t)
+	ValleyLife.QE("resident_poses.cough_at", _qt)
+	return _qr
+
+
+static func cough_at_q21(t: float) -> float:
 	var u := fposmod(t, COUGH_EVERY_S)
 	return smoothstep(0.0, 0.3, u) * (1.0 - smoothstep(COUGH_S - 0.4, COUGH_S, u))

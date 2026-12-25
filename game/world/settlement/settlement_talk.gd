@@ -28,6 +28,13 @@ var crowd_override: SettlementCrowd = null
 ## Talk to the resident in front (tools; the interact key reaches them through LivingValley's pick, kind "settlement_talk"):
 ## false at once when no settlement is alive.
 static func interact(valley: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = interact_q101(valley)
+	ValleyLife.QE("settlement_talk.interact", _qt)
+	return _qr
+
+
+static func interact_q101(valley: Node) -> bool:
 	var sc := crowd_of(valley)
 	if sc == null or sc.drawn_agents().is_empty():
 		return false
@@ -35,6 +42,13 @@ static func interact(valley: Node) -> bool:
 
 
 static func crowd_of(valley: Node) -> SettlementCrowd:
+	var _qt := ValleyLife.QB()
+	var _qr: SettlementCrowd = crowd_of_q101(valley)
+	ValleyLife.QE("settlement_talk.crowd_of", _qt)
+	return _qr
+
+
+static func crowd_of_q101(valley: Node) -> SettlementCrowd:
 	if valley == null or not is_instance_valid(valley):
 		return null
 	var ai: Variant = valley.get(&"ai_director")
@@ -44,6 +58,13 @@ static func crowd_of(valley: Node) -> SettlementCrowd:
 
 
 static func of(valley: Node) -> SettlementTalk:
+	var _qt := ValleyLife.QB()
+	var _qr: SettlementTalk = of_q101(valley)
+	ValleyLife.QE("settlement_talk.of", _qt)
+	return _qr
+
+
+static func of_q101(valley: Node) -> SettlementTalk:
 	var n := valley.get_node_or_null(NODE_NAME)
 	if n is SettlementTalk:
 		return n as SettlementTalk
@@ -56,6 +77,13 @@ static func of(valley: Node) -> SettlementTalk:
 
 
 func crowd() -> SettlementCrowd:
+	var _qt := ValleyLife.QB()
+	var _qr: SettlementCrowd = crowd_q101()
+	ValleyLife.QE("settlement_talk.crowd", _qt)
+	return _qr
+
+
+func crowd_q101() -> SettlementCrowd:
 	if crowd_override != null and is_instance_valid(crowd_override):
 		return crowd_override
 	return crowd_of(host)
@@ -65,6 +93,13 @@ func crowd() -> SettlementCrowd:
 
 ## The PersonStore and talk of a live settlement, built on first talk there.
 func book(tw: SettlementCrowd.Town) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = book_q101(tw)
+	ValleyLife.QE("settlement_talk.book", _qt)
+	return _qr
+
+
+func book_q101(tw: SettlementCrowd.Town) -> Dictionary:
 	var sid := String(tw.rec["id"])
 	if books.has(sid):
 		return books[sid]
@@ -120,6 +155,13 @@ func book(tw: SettlementCrowd.Town) -> Dictionary:
 
 
 func _book() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _book_q101()
+	ValleyLife.QE("settlement_talk._book", _qt)
+	return _qr
+
+
+func _book_q101() -> Dictionary:
 	var sc := crowd()
 	if sc == null or _cur == "":
 		return {}
@@ -130,10 +172,24 @@ func _book() -> Dictionary:
 
 
 func _store() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _store_q101()
+	ValleyLife.QE("settlement_talk._store", _qt)
+	return _qr
+
+
+func _store_q101() -> Object:
 	return _book().get("store", null) as Object
 
 
 func _service() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _service_q101()
+	ValleyLife.QE("settlement_talk._service", _qt)
+	return _qr
+
+
+func _service_q101() -> Object:
 	var svc := _book().get("dialogue", null) as Object
 	var we := WeWeatherLife.on(host)
 	if svc != null and we != null:
@@ -142,11 +198,25 @@ func _service() -> Object:
 
 
 func _player_person() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _player_person_q101()
+	ValleyLife.QE("settlement_talk._player_person", _qt)
+	return _qr
+
+
+func _player_person_q101() -> int:
 	return int(_book().get("player", 0))
 
 
 ## Drawn residents of the live settlements (indoor ones are not there to talk to).
 func _candidates() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _candidates_q101()
+	ValleyLife.QE("settlement_talk._candidates", _qt)
+	return _qr
+
+
+func _candidates_q101() -> Array:
 	var out: Array = []
 	var sc := crowd()
 	if sc == null:
@@ -157,6 +227,13 @@ func _candidates() -> Array:
 
 
 func _person_for(cand: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _person_for_q101(cand)
+	ValleyLife.QE("settlement_talk._person_for", _qt)
+	return _qr
+
+
+func _person_for_q101(cand: Dictionary) -> int:
 	var sc := crowd()
 	var tw := sc.town_of(String(cand.key)) if sc != null else null
 	if tw == null:
@@ -168,6 +245,13 @@ func _person_for(cand: Dictionary) -> int:
 
 ## Opens a talk with a drawn resident by key (tests, captures): the same path as the interact key.
 func talk_to_key(key: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_to_key_q101(key)
+	ValleyLife.QE("settlement_talk.talk_to_key", _qt)
+	return _qr
+
+
+func talk_to_key_q101(key: String) -> Dictionary:
 	var id := _person_for({"key": key})
 	if id == 0:
 		return {}
@@ -176,6 +260,13 @@ func talk_to_key(key: String) -> Dictionary:
 
 
 func choose(choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q101(choice)
+	ValleyLife.QE("settlement_talk.choose", _qt)
+	return _qr
+
+
+func choose_q101(choice: String) -> Dictionary:
 	_last_choice = choice
 	var out := super.choose(choice)
 	_last_choice = ""
@@ -184,6 +275,13 @@ func choose(choice: String) -> Dictionary:
 
 ## The settlement's own lines on top of the service's: one as the talk opens, RUMOUR_LINES under "Rumours?".
 func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _decorate_q101(resp, opening)
+	ValleyLife.QE("settlement_talk._decorate", _qt)
+	return _qr
+
+
+func _decorate_q101(resp: Dictionary, opening: bool) -> Dictionary:
 	var npc := int(resp.get("npc", 0))
 	var b := _book()
 	if npc == 0 or b.is_empty() or bool(resp.get("closed", false)):
@@ -214,6 +312,13 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 
 ## Cloud Y (G128): what is wrong in the town he has just come into, from the first person he talks to there.
 func _trouble(npc: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _trouble_q101(npc)
+	ValleyLife.QE("settlement_talk._trouble", _qt)
+	return _qr
+
+
+func _trouble_q101(npc: int) -> Array:
 	var out: Array = []
 	var sc := crowd()
 	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
@@ -224,6 +329,13 @@ func _trouble(npc: int) -> Array:
 
 
 func _scene_choice(choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _scene_choice_q101(choice)
+	ValleyLife.QE("settlement_talk._scene_choice", _qt)
+	return _qr
+
+
+func _scene_choice_q101(choice: String) -> Dictionary:
 	if choice != WeWeatherLife.ASK_ID:
 		return {}
 	var a := crowd().agent(talking_key) if crowd() != null else null
@@ -233,6 +345,13 @@ func _scene_choice(choice: String) -> Dictionary:
 ## Section 14: the work done here is heard here. The first resident talked to after a quest, contract, caravan or deed
 ## of this settlement closed says it (SettlementReasons.news_for: the board's proclamations, the slot's rumours).
 func _news(npc: int, b: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _news_q101(npc, b)
+	ValleyLife.QE("settlement_talk._news", _qt)
+	return _qr
+
+
+func _news_q101(npc: int, b: Dictionary) -> Array:
 	var out: Array = []
 	var sess: Variant = host.get(&"session") if host != null and is_instance_valid(host) else null
 	var sc := crowd()
@@ -255,11 +374,24 @@ func _news(npc: int, b: Dictionary) -> Array:
 
 
 func _modal_changed(_open: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_modal_changed_q101(_open)
+	ValleyLife.QE("settlement_talk._modal_changed", _qt)
+
+
+func _modal_changed_q101(_open: bool) -> void:
 	if host != null and is_instance_valid(host) and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
 
 func interact_from_player() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = interact_from_player_q101()
+	ValleyLife.QE("settlement_talk.interact_from_player", _qt)
+	return _qr
+
+
+func interact_from_player_q101() -> bool:
 	var pa: Variant = host.get(&"player_actor") if host != null else null
 	if pa == null or not is_instance_valid(pa):
 		return false
@@ -269,10 +401,24 @@ func interact_from_player() -> bool:
 
 
 func host_node() -> Node:
+	var _qt := ValleyLife.QB()
+	var _qr: Node = host_node_q101()
+	ValleyLife.QE("settlement_talk.host_node", _qt)
+	return _qr
+
+
+func host_node_q101() -> Node:
 	return host
 
 
 func _resident_key(npc: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _resident_key_q101(npc)
+	ValleyLife.QE("settlement_talk._resident_key", _qt)
+	return _qr
+
+
+func _resident_key_q101(npc: int) -> String:
 	var st := _store()
 	if st == null:
 		return ""
@@ -280,6 +426,13 @@ func _resident_key(npc: int) -> String:
 
 
 func _player_body() -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _player_body_q101()
+	ValleyLife.QE("settlement_talk._player_body", _qt)
+	return _qr
+
+
+func _player_body_q101() -> Node3D:
 	if host == null or not is_instance_valid(host):
 		return null
 	var w: Variant = host.get(&"world")
@@ -296,11 +449,25 @@ func _player_body() -> Node3D:
 # ------------------------------------------------------------------ the portrait and talk-face
 
 func _sun() -> DirectionalLight3D:
+	var _qt := ValleyLife.QB()
+	var _qr: DirectionalLight3D = _sun_q101()
+	ValleyLife.QE("settlement_talk._sun", _qt)
+	return _qr
+
+
+func _sun_q101() -> DirectionalLight3D:
 	var air: Variant = host.get("atmosphere_rig") if host != null else null
 	return air.get("sun_light") as DirectionalLight3D if air is Node else null
 
 
 func _speaker() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _speaker_q101()
+	ValleyLife.QE("settlement_talk._speaker", _qt)
+	return _qr
+
+
+func _speaker_q101() -> Dictionary:
 	var sc := crowd()
 	var me := _player_body()
 	var a := sc.agent(talking_key) if sc != null else null
@@ -315,12 +482,25 @@ func _speaker() -> Dictionary:
 
 
 func _speaker_rig(npc: int) -> VoxelRig:
+	var _qt := ValleyLife.QB()
+	var _qr: VoxelRig = _speaker_rig_q101(npc)
+	ValleyLife.QE("settlement_talk._speaker_rig", _qt)
+	return _qr
+
+
+func _speaker_rig_q101(npc: int) -> VoxelRig:
 	var sc := crowd()
 	var a := sc.agent(_resident_key(npc)) if sc != null else null
 	return a.rig as VoxelRig if a != null and a.rig != null and is_instance_valid(a.rig) else null
 
 
 func _speaker_looks(yaw: float) -> void:
+	var _qt := ValleyLife.QB()
+	_speaker_looks_q101(yaw)
+	ValleyLife.QE("settlement_talk._speaker_looks", _qt)
+
+
+func _speaker_looks_q101(yaw: float) -> void:
 	var sc := crowd()
 	var a := sc.agent(talking_key) if (sc != null and talking_key != "") else null
 	if a != null:
@@ -328,11 +508,24 @@ func _speaker_looks(yaw: float) -> void:
 
 
 func _hold_begin() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _hold_begin_q101()
+	ValleyLife.QE("settlement_talk._hold_begin", _qt)
+	return _qr
+
+
+func _hold_begin_q101() -> bool:
 	var sc := crowd()
 	return sc != null and sc.hold(held_key, true)
 
 
 func _hold_tick(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_hold_tick_q101(dt)
+	ValleyLife.QE("settlement_talk._hold_tick", _qt)
+
+
+func _hold_tick_q101(dt: float) -> void:
 	var sc := crowd()
 	var a := sc.agent(held_key) if sc != null else null
 	var p := _player_body()
@@ -343,6 +536,12 @@ func _hold_tick(dt: float) -> void:
 
 
 func _hold_end() -> void:
+	var _qt := ValleyLife.QB()
+	_hold_end_q101()
+	ValleyLife.QE("settlement_talk._hold_end", _qt)
+
+
+func _hold_end_q101() -> void:
 	var sc := crowd()
 	if sc != null and is_instance_valid(sc):
 		sc.hold(held_key, false)

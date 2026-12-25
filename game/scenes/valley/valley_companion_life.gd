@@ -105,25 +105,60 @@ func _init() -> void:
 # ------------------------------------------------------------------ wiring
 
 func _session(lv: Node) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q56(lv)
+	ValleyLife.QE("valley_companion_life._session", _qt)
+	return _qr
+
+
+func _session_q56(lv: Node) -> Object:
 	var s: Variant = lv.get(&"session") if lv != null else null
 	return s as Object if s != null and is_instance_valid(s) else null
 
 
 func party(lv: Node) -> CompanionParty:
+	var _qt := ValleyLife.QB()
+	var _qr: CompanionParty = party_q56(lv)
+	ValleyLife.QE("valley_companion_life.party", _qt)
+	return _qr
+
+
+func party_q56(lv: Node) -> CompanionParty:
 	var s := _session(lv)
 	var pr: Variant = s.get(&"progression") if s != null else null
 	return (pr as Object).get(&"companion_party") as CompanionParty if pr != null else null
 
 
 func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q56(lv)
+	ValleyLife.QE("valley_companion_life._slot", _qt)
+	return _qr
+
+
+func _slot_q56(lv: Node) -> int:
 	return int(lv.get(&"local_slot")) if lv != null else 0
 
 
 func _band(lv: Node) -> WarBand:
+	var _qt := ValleyLife.QB()
+	var _qr: WarBand = _band_q56(lv)
+	ValleyLife.QE("valley_companion_life._band", _qt)
+	return _qr
+
+
+func _band_q56(lv: Node) -> WarBand:
 	return ValleyWarBand.of(lv).band() if lv != null else null
 
 
 func _root_of(lv: Node) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _root_of_q56(lv)
+	ValleyLife.QE("valley_companion_life._root_of", _qt)
+	return _qr
+
+
+func _root_of_q56(lv: Node) -> Node3D:
 	if _root != null and is_instance_valid(_root) and _root.get_parent() == lv:
 		return _root
 	_root = lv.get_node_or_null(NODE_NAME) as Node3D
@@ -136,6 +171,13 @@ func _root_of(lv: Node) -> Node3D:
 
 
 func _line(path: String, fallback := "") -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _line_q56(path, fallback)
+	ValleyLife.QE("valley_companion_life._line", _qt)
+	return _qr
+
+
+func _line_q56(path: String, fallback := "") -> String:
 	var cur: Variant = doc
 	for k: String in path.split("."):
 		if not (cur is Dictionary) or not (cur as Dictionary).has(k):
@@ -147,6 +189,13 @@ func _line(path: String, fallback := "") -> String:
 ## How a companion is dressed (companion_life.json "look": NpcAssembler.look_for's fields); {} for anyone else. The
 ## war band dresses them the same once they walk with the player.
 static func look_of(cid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = look_of_q56(cid)
+	ValleyLife.QE("valley_companion_life.look_of", _qt)
+	return _qr
+
+
+static func look_of_q56(cid: String) -> Dictionary:
 	if _looks.is_empty():
 		var d: Variant = DataRoot.load_json(DATA)
 		for k: Variant in ((d as Dictionary).get("candidates", {}) as Dictionary) if d is Dictionary else {}:
@@ -160,10 +209,24 @@ static var _looks: Dictionary = {}
 
 
 func _cand_def(cid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _cand_def_q56(cid)
+	ValleyLife.QE("valley_companion_life._cand_def", _qt)
+	return _qr
+
+
+func _cand_def_q56(cid: String) -> Dictionary:
 	return ((doc.get("candidates", {}) as Dictionary).get(cid, {}) as Dictionary)
 
 
 func _ground(lv: Node, x: float, z: float, fallback := 0.0) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _ground_q56(lv, x, z, fallback)
+	ValleyLife.QE("valley_companion_life._ground", _qt)
+	return _qr
+
+
+func _ground_q56(lv: Node, x: float, z: float, fallback := 0.0) -> float:
 	var w: Variant = lv.get(&"world") if lv != null else null
 	if w != null and is_instance_valid(w) and (w as Object).has_method(&"ground_y_at"):
 		return float((w as Object).call(&"ground_y_at", x, z))
@@ -172,6 +235,13 @@ func _ground(lv: Node, x: float, z: float, fallback := 0.0) -> float:
 
 ## Where `cid` waits to be asked (on the ground), or Vector3.INF when the valley has no such place.
 func place_of(lv: Node, cid: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = place_of_q56(lv, cid)
+	ValleyLife.QE("valley_companion_life.place_of", _qt)
+	return _qr
+
+
+func place_of_q56(lv: Node, cid: String) -> Vector3:
 	var d := _cand_def(cid)
 	if d.is_empty():
 		return Vector3.INF
@@ -212,6 +282,13 @@ func place_of(lv: Node, cid: String) -> Vector3:
 
 
 func _waiting(cp: CompanionParty, slot: int) -> Array[String]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[String] = _waiting_q56(cp, slot)
+	ValleyLife.QE("valley_companion_life._waiting", _qt)
+	return _qr
+
+
+func _waiting_q56(cp: CompanionParty, slot: int) -> Array[String]:
 	var out: Array[String] = []
 	if cp == null or not cp.has_slot(slot) or AwayTown.is_away(_lv):   # cloud Y: they wait in the home town
 		return out
@@ -231,6 +308,13 @@ func _waiting(cp: CompanionParty, slot: int) -> Array[String]:
 # ------------------------------------------------------------------ the ValleyLife contract
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q56(lv, pos, _fwd)
+	ValleyLife.QE("valley_companion_life.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q56(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	_lv = lv
 	var out: Array = []
 	var cp := party(lv)
@@ -262,6 +346,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q56(lv, t)
+	ValleyLife.QE("valley_companion_life.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q56(lv: Node, t: Dictionary) -> String:
 	var cp := party(lv)
 	var cid := String(t.get("cid", ""))
 	var nm := String((cp.catalog.get(cid, {}) as Dictionary).get("name", cid)) if cp != null else cid
@@ -271,6 +362,13 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q56(lv, t)
+	ValleyLife.QE("valley_companion_life.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q56(lv: Node, t: Dictionary) -> bool:
 	_lv = lv
 	var cid := String(t.get("cid", ""))
 	if cid == "" or party(lv) == null:
@@ -283,6 +381,12 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q56(lv, dt)
+	ValleyLife.QE("valley_companion_life.on_valley_tick", _qt)
+
+
+func on_valley_tick_q56(lv: Node, dt: float) -> void:
 	_lv = lv
 	var cp := party(lv)
 	if cp == null:
@@ -319,6 +423,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 # ------------------------------------------------------------------ the people waiting to be asked
 
 func _sync_candidates(lv: Node, cp: CompanionParty, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_candidates_q56(lv, cp, slot)
+	ValleyLife.QE("valley_companion_life._sync_candidates", _qt)
+
+
+func _sync_candidates_q56(lv: Node, cp: CompanionParty, slot: int) -> void:
 	var root := _root_of(lv)
 	var want := {}
 	if not bool(lv.get(&"_in_dungeon")):
@@ -344,6 +454,13 @@ func _sync_candidates(lv: Node, cp: CompanionParty, slot: int) -> void:
 
 
 func _make_body(root: Node3D, cp: CompanionParty, slot: int, cid: String, at: Vector3) -> EncounterActor:
+	var _qt := ValleyLife.QB()
+	var _qr: EncounterActor = _make_body_q56(root, cp, slot, cid, at)
+	ValleyLife.QE("valley_companion_life._make_body", _qt)
+	return _qr
+
+
+func _make_body_q56(root: Node3D, cp: CompanionParty, slot: int, cid: String, at: Vector3) -> EncounterActor:
 	var tpl: Dictionary = cp.catalog.get(cid, {})
 	if tpl.is_empty():
 		return null
@@ -376,6 +493,12 @@ func _make_body(root: Node3D, cp: CompanionParty, slot: int, cid: String, at: Ve
 
 
 func _pose_candidates(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_pose_candidates_q56(lv, dt)
+	ValleyLife.QE("valley_companion_life._pose_candidates", _qt)
+
+
+func _pose_candidates_q56(lv: Node, dt: float) -> void:
 	var pa: Variant = lv.get(&"player_actor")
 	var pp: Vector3 = (pa as Node3D).global_position if pa != null and is_instance_valid(pa) else Vector3.ZERO
 	for cid: String in _cand:
@@ -391,6 +514,13 @@ func _pose_candidates(lv: Node, dt: float) -> void:
 
 
 func candidate_body(cid: String) -> EncounterActor:
+	var _qt := ValleyLife.QB()
+	var _qr: EncounterActor = candidate_body_q56(cid)
+	ValleyLife.QE("valley_companion_life.candidate_body", _qt)
+	return _qr
+
+
+func candidate_body_q56(cid: String) -> EncounterActor:
 	var a: Variant = _cand.get(cid, null)
 	return a as EncounterActor if a != null and is_instance_valid(a) else null
 
@@ -398,17 +528,38 @@ func candidate_body(cid: String) -> EncounterActor:
 # ------------------------------------------------------------------ recruiting
 
 func _terms_text(cid: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _terms_text_q56(cid)
+	ValleyLife.QE("valley_companion_life._terms_text", _qt)
+	return _qr
+
+
+func _terms_text_q56(cid: String) -> String:
 	var tx := _line("candidates.%s.terms_text" % cid)
 	return tx if tx != "" else _line("card.terms_none", "none: ask")
 
 
 func _terms(cid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _terms_q56(cid)
+	ValleyLife.QE("valley_companion_life._terms", _qt)
+	return _qr
+
+
+func _terms_q56(cid: String) -> Dictionary:
 	return _cand_def(cid).get("terms", {})
 
 
 ## Whether `slot`'s player has met `cid`'s terms other than the price (paid when they join): {ok, error, why}. error:
 ## clean_hands | lesson | deed | talk | min_standing; why is the reason in words, for the card.
 func terms_status(lv: Node, cid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = terms_status_q56(lv, cid)
+	ValleyLife.QE("valley_companion_life.terms_status", _qt)
+	return _qr
+
+
+func terms_status_q56(lv: Node, cid: String) -> Dictionary:
 	var cp := party(lv)
 	var slot := _slot(lv)
 	var t := _terms(cid)
@@ -426,6 +577,13 @@ func terms_status(lv: Node, cid: String) -> Dictionary:
 
 
 func lessons_taken(lv: Node, slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = lessons_taken_q56(lv, slot)
+	ValleyLife.QE("valley_companion_life.lessons_taken", _qt)
+	return _qr
+
+
+func lessons_taken_q56(lv: Node, slot: int) -> int:
 	var s := _session(lv)
 	var l := ValleySkillLessons.of(s) if s != null else null
 	return l.taken(slot) if l != null else 0
@@ -434,12 +592,26 @@ func lessons_taken(lv: Node, slot: int) -> int:
 ## CompanionParty.recruit_gate: a companion who waits in town joins only when asked in person (try_recruit, which
 ## checks the terms and takes the price) and never by another door.
 func _gate(slot: int, cid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _gate_q56(slot, cid)
+	ValleyLife.QE("valley_companion_life._gate", _qt)
+	return _qr
+
+
+func _gate_q56(slot: int, cid: String) -> Dictionary:
 	if _cand_def(cid).is_empty() or (_asking == cid and slot == _slot(_lv)):
 		return {"ok": true}
 	return {"ok": false, "error": "ask_in_person"}
 
 
 func _purse(lv: Node, slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _purse_q56(lv, slot)
+	ValleyLife.QE("valley_companion_life._purse", _qt)
+	return _qr
+
+
+func _purse_q56(lv: Node, slot: int) -> int:
 	var s := _session(lv)
 	var sf: Variant = s.get(&"surfaces") if s != null else null
 	if sf == null or not bool((sf as Object).call(&"has_player", slot)):
@@ -452,6 +624,13 @@ func _purse(lv: Node, slot: int) -> int:
 
 ## The one purse (as ValleyWarBand's hire): ValleySurfaces is debited, then every mirror and the player's Person.
 func _debit(lv: Node, slot: int, cp_amt: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _debit_q56(lv, slot, cp_amt)
+	ValleyLife.QE("valley_companion_life._debit", _qt)
+	return _qr
+
+
+func _debit_q56(lv: Node, slot: int, cp_amt: int) -> bool:
 	var s := _session(lv)
 	var sf: Variant = s.get(&"surfaces") if s != null else null
 	if cp_amt <= 0:
@@ -470,6 +649,13 @@ func _debit(lv: Node, slot: int, cp_amt: int) -> bool:
 
 ## A crime of the slot's own on record: a ValleyDeeds crime it committed, or a Chronicle arson/raid.
 func has_crime(lv: Node, slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_crime_q56(lv, slot)
+	ValleyLife.QE("valley_companion_life.has_crime", _qt)
+	return _qr
+
+
+func has_crime_q56(lv: Node, slot: int) -> bool:
 	var s := _session(lv)
 	if s == null:
 		return false
@@ -488,6 +674,13 @@ func has_crime(lv: Node, slot: int) -> bool:
 
 
 func standing(lv: Node, slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = standing_q56(lv, slot)
+	ValleyLife.QE("valley_companion_life.standing", _qt)
+	return _qr
+
+
+func standing_q56(lv: Node, slot: int) -> int:
 	var s := _session(lv)
 	if s == null:
 		return 0
@@ -498,6 +691,13 @@ func standing(lv: Node, slot: int) -> int:
 ## Asks `cid` to join `slot`'s player. {ok, error, line}: error is party_full | walked_out | dead | clean_hands |
 ## min_standing | price | the model's own error.
 func try_recruit(lv: Node, cid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = try_recruit_q56(lv, cid)
+	ValleyLife.QE("valley_companion_life.try_recruit", _qt)
+	return _qr
+
+
+func try_recruit_q56(lv: Node, cid: String) -> Dictionary:
 	var cp := party(lv)
 	var slot := _slot(lv)
 	var tpl: Dictionary = cp.catalog.get(cid, {}) if cp != null else {}
@@ -535,6 +735,12 @@ func try_recruit(lv: Node, cid: String) -> Dictionary:
 
 ## A line said aloud over `cid`'s head and kept in `spoken`, without a notice on the HUD.
 func _bark_only(lv: Node, slot: int, cid: String, nm: String, kind: String, said: String) -> void:
+	var _qt := ValleyLife.QB()
+	_bark_only_q56(lv, slot, cid, nm, kind, said)
+	ValleyLife.QE("valley_companion_life._bark_only", _qt)
+
+
+func _bark_only_q56(lv: Node, slot: int, cid: String, nm: String, kind: String, said: String) -> void:
 	spoken.append({"slot": slot, "cid": cid, "name": nm, "kind": kind, "line": _line("reaction_toast", "%s: \"%s\"") % [nm, said]})
 	if slot != _slot(lv):
 		return
@@ -547,6 +753,13 @@ func _bark_only(lv: Node, slot: int, cid: String, nm: String, kind: String, said
 
 
 func _refusal_for(err: String, nm: String, cp: CompanionParty, slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _refusal_for_q56(err, nm, cp, slot)
+	ValleyLife.QE("valley_companion_life._refusal_for", _qt)
+	return _qr
+
+
+func _refusal_for_q56(err: String, nm: String, cp: CompanionParty, slot: int) -> String:
 	match err:
 		"party_full":
 			return _line("refusals.party_full") % [nm, cp.get_party(slot).size()]
@@ -560,6 +773,13 @@ func _refusal_for(err: String, nm: String, cp: CompanionParty, slot: int) -> Str
 
 
 func _recruit_check(lv: Node, cp: CompanionParty, slot: int, cid: String, nm: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _recruit_check_q56(lv, cp, slot, cid, nm)
+	ValleyLife.QE("valley_companion_life._recruit_check", _qt)
+	return _qr
+
+
+func _recruit_check_q56(lv: Node, cp: CompanionParty, slot: int, cid: String, nm: String) -> Dictionary:
 	if cp == null or not cp.has_slot(slot) or not cp.catalog.has(cid):
 		return {"ok": false, "error": "unknown", "line": ""}
 	var dep := cp.get_departed(slot)
@@ -583,6 +803,12 @@ func _recruit_check(lv: Node, cp: CompanionParty, slot: int, cid: String, nm: St
 
 ## The new companion steps into the war band where they stood (WarBand muster: band member id == companion id).
 func _join_band(lv: Node, cp: CompanionParty, slot: int, cid: String, nm: String) -> void:
+	var _qt := ValleyLife.QB()
+	_join_band_q56(lv, cp, slot, cid, nm)
+	ValleyLife.QE("valley_companion_life._join_band", _qt)
+
+
+func _join_band_q56(lv: Node, cp: CompanionParty, slot: int, cid: String, nm: String) -> void:
 	var wb := ValleyWarBand.of(lv)
 	var at := Vector3.INF
 	var yaw := 0.0
@@ -603,6 +829,12 @@ func _join_band(lv: Node, cp: CompanionParty, slot: int, cid: String, nm: String
 
 
 func open_recruit_card(lv: Node, cid: String, notice: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	open_recruit_card_q56(lv, cid, notice)
+	ValleyLife.QE("valley_companion_life.open_recruit_card", _qt)
+
+
+func open_recruit_card_q56(lv: Node, cid: String, notice: Dictionary = {}) -> void:
 	var cp := party(lv)
 	var slot := _slot(lv)
 	var tpl: Dictionary = cp.catalog.get(cid, {})
@@ -630,6 +862,12 @@ func open_recruit_card(lv: Node, cid: String, notice: Dictionary = {}) -> void:
 
 ## A conversation with a choice (a candidate's "talk" terms): their question and the answers; one earns them.
 func open_talk_card(lv: Node, cid: String) -> void:
+	var _qt := ValleyLife.QB()
+	open_talk_card_q56(lv, cid)
+	ValleyLife.QE("valley_companion_life.open_talk_card", _qt)
+
+
+func open_talk_card_q56(lv: Node, cid: String) -> void:
 	var cp := party(lv)
 	var nm := String((cp.catalog.get(cid, {}) as Dictionary).get("name", cid))
 	var tk: Dictionary = _cand_def(cid).get("talk", {})
@@ -645,6 +883,13 @@ func open_talk_card(lv: Node, cid: String) -> void:
 
 ## The player's answer `aid` to `cid`'s question: the right one earns them (CompanionParty.earn_terms); they say so.
 func answer_talk(lv: Node, cid: String, aid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = answer_talk_q56(lv, cid, aid)
+	ValleyLife.QE("valley_companion_life.answer_talk", _qt)
+	return _qr
+
+
+func answer_talk_q56(lv: Node, cid: String, aid: String) -> Dictionary:
 	var cp := party(lv)
 	var slot := _slot(lv)
 	var nm := String((cp.catalog.get(cid, {}) as Dictionary).get("name", cid))
@@ -663,11 +908,24 @@ func answer_talk(lv: Node, cid: String, aid: String) -> Dictionary:
 # ------------------------------------------------------------------ the companion's card
 
 func _member(lv: Node, cid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _member_q56(lv, cid)
+	ValleyLife.QE("valley_companion_life._member", _qt)
+	return _qr
+
+
+func _member_q56(lv: Node, cid: String) -> Dictionary:
 	var cp := party(lv)
 	return cp.get_companion(_slot(lv), cid) if cp != null else {}
 
 
 func open_companion_card(lv: Node, cid: String, notice: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	open_companion_card_q56(lv, cid, notice)
+	ValleyLife.QE("valley_companion_life.open_companion_card", _qt)
+
+
+func open_companion_card_q56(lv: Node, cid: String, notice: Dictionary = {}) -> void:
 	var m := _member(lv, cid)
 	if m.is_empty():
 		return
@@ -703,6 +961,13 @@ func open_companion_card(lv: Node, cid: String, notice: Dictionary = {}) -> void
 
 
 func _weapons(lv: Node, slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _weapons_q56(lv, slot)
+	ValleyLife.QE("valley_companion_life._weapons", _qt)
+	return _qr
+
+
+func _weapons_q56(lv: Node, slot: int) -> Array:
 	var out: Array = []
 	var s := _session(lv)
 	var m9: Variant = s.get(&"m9_world") if s != null else null
@@ -722,12 +987,25 @@ func _weapons(lv: Node, slot: int) -> Array:
 
 
 func _item_name(it: ItemModel) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _item_name_q56(it)
+	ValleyLife.QE("valley_companion_life._item_name", _qt)
+	return _qr
+
+
+func _item_name_q56(it: ItemModel) -> String:
 	if it.custom_name != "":
 		return it.custom_name
 	return it.display_name if it.display_name != "" else it.base_id
 
 
 func open_gear_card(lv: Node, cid: String, notice: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	open_gear_card_q56(lv, cid, notice)
+	ValleyLife.QE("valley_companion_life.open_gear_card", _qt)
+
+
+func open_gear_card_q56(lv: Node, cid: String, notice: Dictionary = {}) -> void:
 	var m := _member(lv, cid)
 	if m.is_empty():
 		return
@@ -754,6 +1032,13 @@ func open_gear_card(lv: Node, cid: String, notice: Dictionary = {}) -> void:
 ## hand, damage scaled by the weapon's swing against the reference blade (20) and its quality, held within
 ## [0.75, 1.4] of the companion's own kit; armour pierce from the weapon (<= 0.4); poise by the weapon's poise.
 func gear_kit(weapon_family: String, it: ItemModel) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = gear_kit_q56(weapon_family, it)
+	ValleyLife.QE("valley_companion_life.gear_kit", _qt)
+	return _qr
+
+
+func gear_kit_q56(weapon_family: String, it: ItemModel) -> Dictionary:
 	var base := WarBandData.companion_kit(weapon_family)
 	var row: Dictionary = _melee.get(it.base_id, {})
 	var swing := 0.0
@@ -777,6 +1062,12 @@ func gear_kit(weapon_family: String, it: ItemModel) -> Dictionary:
 
 
 func _apply_kit(lv: Node, slot: int, cid: String, kit: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_apply_kit_q56(lv, slot, cid, kit)
+	ValleyLife.QE("valley_companion_life._apply_kit", _qt)
+
+
+func _apply_kit_q56(lv: Node, slot: int, cid: String, kit: Dictionary) -> void:
 	var b := _band(lv)
 	var bm := b.member(slot, cid) if b != null else {}
 	if bm.is_empty():
@@ -790,6 +1081,13 @@ func _apply_kit(lv: Node, slot: int, cid: String, kit: Dictionary) -> void:
 
 ## Hands the ledger weapon `item_id` to `cid` (the item stays the player's; the companion carries it).
 func lend_weapon(lv: Node, cid: String, item_id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = lend_weapon_q56(lv, cid, item_id)
+	ValleyLife.QE("valley_companion_life.lend_weapon", _qt)
+	return _qr
+
+
+func lend_weapon_q56(lv: Node, cid: String, item_id: int) -> Dictionary:
 	var slot := _slot(lv)
 	var cp := party(lv)
 	var m := _member(lv, cid)
@@ -818,6 +1116,13 @@ func lend_weapon(lv: Node, cid: String, item_id: int) -> Dictionary:
 
 
 func take_back_weapon(lv: Node, cid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = take_back_weapon_q56(lv, cid)
+	ValleyLife.QE("valley_companion_life.take_back_weapon", _qt)
+	return _qr
+
+
+func take_back_weapon_q56(lv: Node, cid: String) -> Dictionary:
 	var slot := _slot(lv)
 	var cp := party(lv)
 	var m := _member(lv, cid)
@@ -837,6 +1142,13 @@ func take_back_weapon(lv: Node, cid: String) -> Dictionary:
 
 ## Whether the party may camp here now: {ok, why}.
 func camp_check(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = camp_check_q56(lv)
+	ValleyLife.QE("valley_companion_life.camp_check", _qt)
+	return _qr
+
+
+func camp_check_q56(lv: Node) -> Dictionary:
 	var cp := party(lv)
 	var slot := _slot(lv)
 	if cp == null or cp.get_party(slot).is_empty():
@@ -858,6 +1170,13 @@ func camp_check(lv: Node) -> Dictionary:
 
 
 func _tick(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _tick_q56(lv)
+	ValleyLife.QE("valley_companion_life._tick", _qt)
+	return _qr
+
+
+func _tick_q56(lv: Node) -> int:
 	var s := _session(lv)
 	var ch: Variant = s.get(&"chronicle") if s != null else null
 	return maxi(0, int((ch as Object).call(&"get_tick"))) if ch != null else 0
@@ -865,6 +1184,13 @@ func _tick(lv: Node) -> int:
 
 ## Lights a fire where the player stands and rests the party till first light (the valley's own clock).
 func make_camp(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = make_camp_q56(lv)
+	ValleyLife.QE("valley_companion_life.make_camp", _qt)
+	return _qr
+
+
+func make_camp_q56(lv: Node) -> Dictionary:
 	var chk := camp_check(lv)
 	if not bool(chk.get("ok", false)):
 		last_camp = {"ok": false, "error": String(chk.get("why", ""))}
@@ -915,6 +1241,12 @@ func make_camp(lv: Node) -> Dictionary:
 
 
 func _camp_morning(lv: Node, camp: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_camp_morning_q56(lv, camp)
+	ValleyLife.QE("valley_companion_life._camp_morning", _qt)
+
+
+func _camp_morning_q56(lv: Node, camp: Dictionary) -> void:
 	_say(lv, _slot(lv), "", "", "camp", _line("camp.morning"), null)
 	camp["tick_after"] = _tick(lv)
 	camp["minute_after"] = FlagonDoor.valley_minute_of_day(lv)
@@ -923,6 +1255,12 @@ func _camp_morning(lv: Node, camp: Dictionary) -> void:
 
 
 func _light_fire(lv: Node, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_light_fire_q56(lv, at)
+	ValleyLife.QE("valley_companion_life._light_fire", _qt)
+
+
+func _light_fire_q56(lv: Node, at: Vector3) -> void:
 	var root := _root_of(lv)
 	if _fire != null and is_instance_valid(_fire):
 		_fire.queue_free()
@@ -944,6 +1282,12 @@ func _light_fire(lv: Node, at: Vector3) -> void:
 
 
 func _tick_fire(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_fire_q56(dt)
+	ValleyLife.QE("valley_companion_life._tick_fire", _qt)
+
+
+func _tick_fire_q56(dt: float) -> void:
 	if _fire == null or not is_instance_valid(_fire):
 		return
 	_fire_t -= dt
@@ -953,12 +1297,25 @@ func _tick_fire(dt: float) -> void:
 
 
 func fire_node() -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = fire_node_q56()
+	ValleyLife.QE("valley_companion_life.fire_node", _qt)
+	return _qr
+
+
+func fire_node_q56() -> Node3D:
 	return _fire if _fire != null and is_instance_valid(_fire) else null
 
 
 # ------------------------------------------------------------------ cards
 
 func _present(lv: Node, ctx: Dictionary, spec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q56(lv, ctx, spec)
+	ValleyLife.QE("valley_companion_life._present", _qt)
+
+
+func _present_q56(lv: Node, ctx: Dictionary, spec: Dictionary) -> void:
 	var root := _root_of(lv)
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -974,16 +1331,34 @@ func _present(lv: Node, ctx: Dictionary, spec: Dictionary) -> void:
 
 
 func close_card() -> void:
+	var _qt := ValleyLife.QB()
+	close_card_q56()
+	ValleyLife.QE("valley_companion_life.close_card", _qt)
+
+
+func close_card_q56() -> void:
 	if _card != null and is_instance_valid(_card) and _card.is_open():
 		_card.dismiss()
 
 
 func _on_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_dismissed_q56()
+	ValleyLife.QE("valley_companion_life._on_dismissed", _qt)
+
+
+func _on_dismissed_q56() -> void:
 	if _lv != null and is_instance_valid(_lv) and _lv.has_method(&"sync_modal_input_state"):
 		_lv.call(&"sync_modal_input_state", true)
 
 
 func _on_choice(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q56(id)
+	ValleyLife.QE("valley_companion_life._on_choice", _qt)
+
+
+func _on_choice_q56(id: String) -> void:
 	var lv := _lv
 	if lv == null or not is_instance_valid(lv):
 		return
@@ -1023,6 +1398,12 @@ func _on_choice(id: String) -> void:
 
 
 func _companion_choice(lv: Node, cid: String, id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_companion_choice_q56(lv, cid, id)
+	ValleyLife.QE("valley_companion_life._companion_choice", _qt)
+
+
+func _companion_choice_q56(lv: Node, cid: String, id: String) -> void:
 	var slot := _slot(lv)
 	var m := _member(lv, cid)
 	if m.is_empty():
@@ -1064,6 +1445,13 @@ func _companion_choice(lv: Node, cid: String, id: String) -> void:
 ## What `cid` says when you talk to them: nothing until they have judged a deed of yours; then their own words for where
 ## they stand, picked by LineMemory from their pools for the moment (never the same line twice in a day; "" when spent).
 func talk_line(lv: Node, cid: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = talk_line_q56(lv, cid)
+	ValleyLife.QE("valley_companion_life.talk_line", _qt)
+	return _qr
+
+
+func talk_line_q56(lv: Node, cid: String) -> String:
 	if not has_judged(lv, cid):
 		return ""
 	var said := companion_line(lv, cid, situation(lv, cid), true)
@@ -1072,6 +1460,13 @@ func talk_line(lv: Node, cid: String) -> String:
 
 ## Whether `cid`, travelling with you, has judged a deed of yours yet (before that, talk is not open: audit 1 item 7).
 func has_judged(lv: Node, cid: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_judged_q56(lv, cid)
+	ValleyLife.QE("valley_companion_life.has_judged", _qt)
+	return _qr
+
+
+func has_judged_q56(lv: Node, cid: String) -> bool:
 	var m := _member(lv, cid)
 	return not m.is_empty() and not (m.get("reaction_history", []) as Array).is_empty()
 
@@ -1079,6 +1474,12 @@ func has_judged(lv: Node, cid: String) -> bool:
 ## A valley deed of `rec`'s slot that a waiting companion's "deed" terms ask for ("Kind" or "Kind:subkind prefix")
 ## earns them, once; the player is told by name.
 func _earn_by_deed(lv: Node, cp: CompanionParty, rec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_earn_by_deed_q56(lv, cp, rec)
+	ValleyLife.QE("valley_companion_life._earn_by_deed", _qt)
+
+
+func _earn_by_deed_q56(lv: Node, cp: CompanionParty, rec: Dictionary) -> void:
 	var slot := int(rec.get("slot", -1))
 	if not cp.has_slot(slot):
 		return
@@ -1098,6 +1499,12 @@ func _earn_by_deed(lv: Node, cp: CompanionParty, rec: Dictionary) -> void:
 
 
 func _bind_deeds(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_bind_deeds_q56(lv)
+	ValleyLife.QE("valley_companion_life._bind_deeds", _qt)
+
+
+func _bind_deeds_q56(lv: Node) -> void:
 	var s := _session(lv)
 	var dl: Variant = s.get(&"deeds") if s != null else null
 	if dl == null or dl == _deeds_bound:
@@ -1112,6 +1519,12 @@ func _bind_deeds(lv: Node) -> void:
 ## A valley deed of a slot (ValleyDeeds.record): its companions judge it (CompanionParty.apply_deed), unless it is
 ## a Chronicle signature deed ValleySession.perform_deed already put before them. Their words come from the log.
 func _on_deed(rec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_deed_q56(rec)
+	ValleyLife.QE("valley_companion_life._on_deed", _qt)
+
+
+func _on_deed_q56(rec: Dictionary) -> void:
 	var lv := _lv
 	if lv == null or not is_instance_valid(lv) or not bool(rec.get("ok", true)):
 		return
@@ -1144,6 +1557,13 @@ var _repeat_told: Dictionary = {}       # "slot:kind" -> the day it was said tha
 
 ## Whether `cid` walks in `slot`'s band, is on their feet and stands within `reach_m` of the slot's player.
 static func beside(wb: ValleyWarBand, slot: int, cid: String, reach_m := BOND_REACH_M) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = beside_q56(wb, slot, cid, reach_m)
+	ValleyLife.QE("valley_companion_life.beside", _qt)
+	return _qr
+
+
+static func beside_q56(wb: ValleyWarBand, slot: int, cid: String, reach_m := BOND_REACH_M) -> bool:
 	if wb == null or bool(wb.host.get(&"_in_dungeon")):          # nobody follows underground
 		return false
 	var b := wb.band()
@@ -1161,6 +1581,13 @@ static func beside(wb: ValleyWarBand, slot: int, cid: String, reach_m := BOND_RE
 ## backstab_mult read by RigActor and DungeonFight; loot_coin_mult by loot_coin. Each perk is one person's and an oath
 ## notable's only adds poise, so the party's cap bounds the rest. The same `mods` when nobody's bond is felt.
 static func bond_mods(cp: CompanionParty, wb: ValleyWarBand, slot: int, mods: Dictionary, reach_m := BOND_REACH_M) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = bond_mods_q56(cp, wb, slot, mods, reach_m)
+	ValleyLife.QE("valley_companion_life.bond_mods", _qt)
+	return _qr
+
+
+static func bond_mods_q56(cp: CompanionParty, wb: ValleyWarBand, slot: int, mods: Dictionary, reach_m := BOND_REACH_M) -> Dictionary:
 	if cp == null or wb == null:
 		return mods
 	var out := mods
@@ -1189,6 +1616,13 @@ static func bond_mods(cp: CompanionParty, wb: ValleyWarBand, slot: int, mods: Di
 
 ## Coin found on a body or in a hoard, with a loyal cutpurse beside `slot`'s player.
 static func loot_coin(lv: Node, slot: int, found: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = loot_coin_q56(lv, slot, found)
+	ValleyLife.QE("valley_companion_life.loot_coin", _qt)
+	return _qr
+
+
+static func loot_coin_q56(lv: Node, slot: int, found: int) -> int:
 	var s: Variant = lv.get(&"session") if lv != null else null
 	var pr: Variant = (s as Object).get(&"progression") if s != null and is_instance_valid(s) else null
 	if pr == null or found <= 0:
@@ -1198,12 +1632,25 @@ static func loot_coin(lv: Node, slot: int, found: int) -> int:
 
 
 func _body_actor(lv: Node, slot: int, cid: String) -> EncounterActor:
+	var _qt := ValleyLife.QB()
+	var _qr: EncounterActor = _body_actor_q56(lv, slot, cid)
+	ValleyLife.QE("valley_companion_life._body_actor", _qt)
+	return _qr
+
+
+func _body_actor_q56(lv: Node, slot: int, cid: String) -> EncounterActor:
 	var bd := ValleyWarBand.of(lv).body_of(slot, cid)
 	var a := bd.get("actor") as EncounterActor
 	return a if a != null and is_instance_valid(a) else null
 
 
 func _voice(lv: Node, slot: int, e: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_voice_q56(lv, slot, e)
+	ValleyLife.QE("valley_companion_life._voice", _qt)
+
+
+func _voice_q56(lv: Node, slot: int, e: Dictionary) -> void:
 	var kind := String(e.get("kind", ""))
 	var cid := String(e.get("companion_id", ""))
 	var nm := String(e.get("speaker", ""))
@@ -1241,6 +1688,12 @@ func _voice(lv: Node, slot: int, e: Dictionary) -> void:
 ## Companions the band still carries but the party no longer has: walked out or sent away (the body walks off,
 ## the weapon is left behind), or dead (the band's corpse stays where it fell; WarBand already let the member go).
 func _reconcile_departures(lv: Node, cp: CompanionParty, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_reconcile_departures_q56(lv, cp, slot)
+	ValleyLife.QE("valley_companion_life._reconcile_departures", _qt)
+
+
+func _reconcile_departures_q56(lv: Node, cp: CompanionParty, slot: int) -> void:
 	var b := _band(lv)
 	if b == null or cp == null:
 		return
@@ -1273,11 +1726,23 @@ func _reconcile_departures(lv: Node, cp: CompanionParty, slot: int) -> void:
 
 
 func _refresh_known(lv: Node, cp: CompanionParty, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_refresh_known_q56(lv, cp, slot)
+	ValleyLife.QE("valley_companion_life._refresh_known", _qt)
+
+
+func _refresh_known_q56(lv: Node, cp: CompanionParty, slot: int) -> void:
 	for m: Dictionary in cp.get_party(slot):
 		_known[String(m["companion_id"])] = {"name": String(m["name"]), "gear": String((m.get("gear", {}) as Dictionary).get("name", ""))}
 
 
 func _tick_leaving(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_leaving_q56(lv, dt)
+	ValleyLife.QE("valley_companion_life._tick_leaving", _qt)
+
+
+func _tick_leaving_q56(lv: Node, dt: float) -> void:
 	if _leaving.is_empty():
 		return
 	var pa: Variant = lv.get(&"player_actor")
@@ -1305,6 +1770,13 @@ func _tick_leaving(lv: Node, dt: float) -> void:
 
 
 func leaving_count() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = leaving_count_q56()
+	ValleyLife.QE("valley_companion_life.leaving_count", _qt)
+	return _qr
+
+
+func leaving_count_q56() -> int:
 	return _leaving.size()
 
 
@@ -1312,6 +1784,13 @@ func leaving_count() -> int:
 
 ## The session's LineMemory (or this provider's own, without a session).
 func memory(lv: Node) -> LineMemory:
+	var _qt := ValleyLife.QB()
+	var _qr: LineMemory = memory_q56(lv)
+	ValleyLife.QE("valley_companion_life.memory", _qt)
+	return _qr
+
+
+func memory_q56(lv: Node) -> LineMemory:
 	var m := LineMemory.of(_session(lv))
 	if m != null:
 		return m
@@ -1322,6 +1801,13 @@ func memory(lv: Node) -> LineMemory:
 
 ## The lines of `cid` for `sit` (companion_life.json lines; a Chronicle notable speaks the "_any" lines).
 func lines_for(cid: String, sit: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = lines_for_q56(cid, sit)
+	ValleyLife.QE("valley_companion_life.lines_for", _qt)
+	return _qr
+
+
+func lines_for_q56(cid: String, sit: String) -> Array:
 	var all: Dictionary = doc.get("lines", {})
 	var own: Dictionary = all.get(cid, all.get("_any", {}))
 	var a: Array = own.get(sit, [])
@@ -1332,6 +1818,13 @@ func lines_for(cid: String, sit: String) -> Array:
 
 ## good or cruel for a deed kind (CompanionParty's judgement through a kind and honest soul); "" when neither.
 func deed_nature(lv: Node, deed_kind: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = deed_nature_q56(lv, deed_kind)
+	ValleyLife.QE("valley_companion_life.deed_nature", _qt)
+	return _qr
+
+
+func deed_nature_q56(lv: Node, deed_kind: String) -> String:
 	var cp := party(lv)
 	if cp == null or deed_kind == "" or cp.resolve_canonical_deed(deed_kind) == "":
 		return ""
@@ -1342,6 +1835,13 @@ func deed_nature(lv: Node, deed_kind: String) -> String:
 ## What `cid` would talk about now: what just happened (taken on, a deed, a fight) for SITUATION_MIN game minutes,
 ## else the camp fire at night, the rain, the night, or the road.
 func situation(lv: Node, cid: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = situation_q56(lv, cid)
+	ValleyLife.QE("valley_companion_life.situation", _qt)
+	return _qr
+
+
+func situation_q56(lv: Node, cid: String) -> String:
 	var slot := _slot(lv)
 	var now := _tick(lv)
 	var r: Dictionary = _recent.get(slot, {})
@@ -1362,6 +1862,13 @@ func situation(lv: Node, cid: String) -> String:
 ## One line `cid` says about `sit`, not heard today by the local player: chosen by the moment (weather, hour) and
 ## the companion's mood. "" when there are no lines.
 func companion_line(lv: Node, cid: String, sit: String, quiet_when_spent := false) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = companion_line_q56(lv, cid, sit, quiet_when_spent)
+	ValleyLife.QE("valley_companion_life.companion_line", _qt)
+	return _qr
+
+
+func companion_line_q56(lv: Node, cid: String, sit: String, quiet_when_spent := false) -> String:
 	var slot := _slot(lv)
 	var tags := LineMemory.moment_of(lv)
 	var m := _member(lv, cid)
@@ -1377,6 +1884,12 @@ func companion_line(lv: Node, cid: String, sit: String, quiet_when_spent := fals
 
 
 func _bind_combat(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_bind_combat_q56(lv)
+	ValleyLife.QE("valley_companion_life._bind_combat", _qt)
+
+
+func _bind_combat_q56(lv: Node) -> void:
 	var ce: Variant = lv.get(&"combat_encounters")
 	if ce == null or not is_instance_valid(ce) or ce == _combat_bound:
 		return
@@ -1387,6 +1900,12 @@ func _bind_combat(lv: Node) -> void:
 
 ## A blow in a fight: for a while after, the party talks of the fight.
 func _on_combat_hit(_info: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_combat_hit_q56(_info)
+	ValleyLife.QE("valley_companion_life._on_combat_hit", _qt)
+
+
+func _on_combat_hit_q56(_info: Dictionary) -> void:
 	var lv := _lv
 	if lv == null or not is_instance_valid(lv):
 		return
@@ -1398,6 +1917,12 @@ func _on_combat_hit(_info: Dictionary) -> void:
 
 ## When the rain sets in or night falls, one of the party says so (in turn, from their own lines).
 func _remark_on_moment(lv: Node, cp: CompanionParty, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_remark_on_moment_q56(lv, cp, slot)
+	ValleyLife.QE("valley_companion_life._remark_on_moment", _qt)
+
+
+func _remark_on_moment_q56(lv: Node, cp: CompanionParty, slot: int) -> void:
 	var party_now := cp.get_party(slot)
 	if party_now.is_empty():
 		_moment.erase(slot)
@@ -1426,6 +1951,12 @@ func _remark_on_moment(lv: Node, cp: CompanionParty, slot: int) -> void:
 
 ## One line said: a bark over `actor` (or the speaker's band body) when there is one, and a toast; kept in `spoken`.
 func _say(lv: Node, slot: int, cid: String, nm: String, kind: String, toast: String, actor: EncounterActor, bark := "") -> void:
+	var _qt := ValleyLife.QB()
+	_say_q56(lv, slot, cid, nm, kind, toast, actor, bark)
+	ValleyLife.QE("valley_companion_life._say", _qt)
+
+
+func _say_q56(lv: Node, slot: int, cid: String, nm: String, kind: String, toast: String, actor: EncounterActor, bark := "") -> void:
 	if toast == "":
 		return
 	spoken.append({"slot": slot, "cid": cid, "name": nm, "kind": kind, "line": toast})

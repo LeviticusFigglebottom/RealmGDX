@@ -70,6 +70,13 @@ func _init(p_session: Object = null) -> void:
 
 
 func chronicle_tick() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = chronicle_tick_q57()
+	ValleyLife.QE("valley_deeds.chronicle_tick", _qt)
+	return _qr
+
+
+func chronicle_tick_q57() -> int:
 	return _tick_now()
 
 
@@ -78,6 +85,13 @@ func chronicle_tick() -> int:
 ## for the hour, its consequences were noted as none and the stalls kept their price (cloud W, 2026-12-23). So: minute by
 ## minute until the world moves, an hour at most. Returns the minutes it took.
 func take_in_deed() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = take_in_deed_q57()
+	ValleyLife.QE("valley_deeds.take_in_deed", _qt)
+	return _qr
+
+
+func take_in_deed_q57() -> int:
 	var t0 := _tick_now()
 	for m in range(1, 61):
 		session.chronicle.call(&"run_to_tick", t0 + m)
@@ -87,6 +101,13 @@ func take_in_deed() -> int:
 
 
 func _tick_now() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _tick_now_q57()
+	ValleyLife.QE("valley_deeds._tick_now", _qt)
+	return _qr
+
+
+func _tick_now_q57() -> int:
 	if not is_instance_valid(session) or not is_instance_valid(session.get(&"chronicle")):
 		return 0
 	return int(session.chronicle.call(&"get_tick"))
@@ -94,6 +115,13 @@ func _tick_now() -> int:
 
 ## Builds the people on first use, at the Chronicle's tick.
 func ensure() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = ensure_q57()
+	ValleyLife.QE("valley_deeds.ensure", _qt)
+	return _qr
+
+
+func ensure_q57() -> Object:
 	if is_instance_valid(store):
 		return store
 	store_seed = int(session.get(&"world_seed")) if is_instance_valid(session) else 1
@@ -121,11 +149,24 @@ func ensure() -> Object:
 
 ## What the town's people call the land round them (LandOf).
 func _tell_land() -> void:
+	var _qt := ValleyLife.QB()
+	_tell_land_q57()
+	ValleyLife.QE("valley_deeds._tell_land", _qt)
+
+
+func _tell_land_q57() -> void:
 	store.land = LandOf.here(session) if session is ValleySession else ""
 
 
 ## The Prices topic's board: the active settlement's Chronicle prices and its neighbours (ValleyEconomyNews).
 func dialogue_prices() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = dialogue_prices_q57()
+	ValleyLife.QE("valley_deeds.dialogue_prices", _qt)
+	return _qr
+
+
+func dialogue_prices_q57() -> Dictionary:
 	var s: Object = session
 	if s == null or not (s is ValleySession) or s.get(&"chronicle") == null:
 		return {}
@@ -134,6 +175,13 @@ func dialogue_prices() -> Dictionary:
 
 ## What troubles the town the slot stands in, and why (TownReasons, from the Chronicle's own causes).
 func dialogue_reasons(teller: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = dialogue_reasons_q57(teller)
+	ValleyLife.QE("valley_deeds.dialogue_reasons", _qt)
+	return _qr
+
+
+func dialogue_reasons_q57(teller: int) -> Array:
 	var s: Object = session
 	if s == null or not is_instance_valid(s.get(&"chronicle")):
 		return []
@@ -146,6 +194,13 @@ func dialogue_reasons(teller: int) -> Array:
 
 ## The player's Person in Belorgard's store for `slot` (joined on first use).
 func join_slot(slot: int, display_name: String = "", look_phrase: String = "") -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = join_slot_q57(slot, display_name, look_phrase)
+	ValleyLife.QE("valley_deeds.join_slot", _qt)
+	return _qr
+
+
+func join_slot_q57(slot: int, display_name: String = "", look_phrase: String = "") -> int:
 	ensure()
 	if slots.has(slot):
 		return int(slots[slot])
@@ -158,16 +213,36 @@ func join_slot(slot: int, display_name: String = "", look_phrase: String = "") -
 
 
 func person_of(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = person_of_q57(slot)
+	ValleyLife.QE("valley_deeds.person_of", _qt)
+	return _qr
+
+
+func person_of_q57(slot: int) -> int:
 	return int(slots.get(slot, 0))
 
 
 func person_by_key(key: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = person_by_key_q57(key)
+	ValleyLife.QE("valley_deeds.person_by_key", _qt)
+	return _qr
+
+
+func person_by_key_q57(key: String) -> int:
 	ensure()
 	return int(store.person_by_key(StringName(key)))
 
 
 ## Brings the people up to the Chronicle tick (hourly passes, the 03:00 reports and mingling).
 func sync() -> void:
+	var _qt := ValleyLife.QB()
+	sync_q57()
+	ValleyLife.QE("valley_deeds.sync", _qt)
+
+
+func sync_q57() -> void:
 	if store == null:
 		return
 	var target := chronicle_tick()
@@ -215,6 +290,13 @@ var _news_today := 0
 ## Whether this journey's Chronicle lives. It says so itself (New Journey hands the living models to the Chronicle alone,
 ## so the session's own rules never named them, and no news reached anybody); the rules speak for a library without the word.
 func _living() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _living_q57()
+	ValleyLife.QE("valley_deeds._living", _qt)
+	return _qr
+
+
+func _living_q57() -> bool:
 	var ch: Variant = session.get(&"chronicle") if session != null else null
 	if ch is Object and is_instance_valid(ch) and (ch as Object).has_method(&"is_living"):
 		return bool((ch as Object).call(&"is_living"))
@@ -224,6 +306,13 @@ func _living() -> bool:
 
 ## Takes the Chronicle's news with a tick in (from_tick, to_tick] into the people's store. Returns how many facts.
 func take_town_news(from_tick: int, to_tick: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = take_town_news_q57(from_tick, to_tick)
+	ValleyLife.QE("valley_deeds.take_town_news", _qt)
+	return _qr
+
+
+func take_town_news_q57(from_tick: int, to_tick: int) -> int:
 	if store == null or session == null or session.get(&"chronicle") == null or not _living():
 		return 0
 	var ch: Object = session.chronicle
@@ -301,6 +390,13 @@ const GRANARY_FIRE_MIN := 180          # so long it burns; then TownStory goes o
 
 ## Is the granary of `sid` on fire?
 func granary_fire(sid: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = granary_fire_q57(sid)
+	ValleyLife.QE("valley_deeds.granary_fire", _qt)
+	return _qr
+
+
+func granary_fire_q57(sid: int) -> bool:
 	if planted_mute_fire or not is_instance_valid(session) or not (session as Object).has_method(&"get_structure_state"):
 		return false
 	var ss: Dictionary = session.get_structure_state(sid)
@@ -309,6 +405,13 @@ func granary_fire(sid: int) -> bool:
 
 
 func update_town_pressure() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = update_town_pressure_q57()
+	ValleyLife.QE("valley_deeds.update_town_pressure", _qt)
+	return _qr
+
+
+func update_town_pressure_q57() -> Dictionary:
 	if not is_instance_valid(store) or not is_instance_valid(session) or not is_instance_valid(session.get(&"chronicle")) \
 			or not (session.chronicle as Object).has_method(&"get_settlements"):
 		return {}
@@ -351,6 +454,13 @@ func update_town_pressure() -> Dictionary:
 
 ## What the talk and the songs of a town under realm `owner` name: {realm, ruler, enemy (while at war)}.
 func realm_names(owner: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = realm_names_q57(owner)
+	ValleyLife.QE("valley_deeds.realm_names", _qt)
+	return _qr
+
+
+func realm_names_q57(owner: int) -> Dictionary:
 	var names := {}
 	if owner != 0 and session.chronicle.has_method(&"get_realms"):
 		var by_id := {}
@@ -373,6 +483,12 @@ func realm_names(owner: int) -> Dictionary:
 ## settlement, its realm and ruler, the realm it is at war with, the building a fire took. A player slot that is
 ## not in this settlement while a hard matter is here is remembered as having left (a town it leaves is noted too).
 func _update_town_story(sid: int, row: Dictionary, at_war: bool, tp: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_update_town_story_q57(sid, row, at_war, tp)
+	ValleyLife.QE("valley_deeds._update_town_story", _qt)
+
+
+func _update_town_story_q57(sid: int, row: Dictionary, at_war: bool, tp: Dictionary) -> void:
 	var st: Dictionary = store.town_story
 	var old := int(st.get("sid", 0))
 	if old != 0 and old != sid:
@@ -396,6 +512,12 @@ const REPOST_DAYS := 7
 
 
 func _post_town_notice(reason: String, stage: String) -> void:
+	var _qt := ValleyLife.QB()
+	_post_town_notice_q57(reason, stage)
+	ValleyLife.QE("valley_deeds._post_town_notice", _qt)
+
+
+func _post_town_notice_q57(reason: String, stage: String) -> void:
 	var bd: Variant = session.get(&"quest_board")
 	if not (bd is Object) or bd == null or dialogue == null:
 		return
@@ -421,6 +543,13 @@ func _post_town_notice(reason: String, stage: String) -> void:
 
 ## Player Persons whose slot is not in settlement `sid` now.
 func _players_away_from(sid: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _players_away_from_q57(sid)
+	ValleyLife.QE("valley_deeds._players_away_from", _qt)
+	return _qr
+
+
+func _players_away_from_q57(sid: int) -> Array:
 	var out: Array = []
 	var locs: Dictionary = session.get(&"slot_locations") if session.get(&"slot_locations") is Dictionary else {}
 	for sl: int in slots:
@@ -438,6 +567,13 @@ const TOWN_BARK_CHANCE := {"here": 0.6, "coming": 0.45, "easing": 0.4, "over": 0
 ## of their work instead (TOWN_BARK_CHANCE) or has no line short enough. `key` is the resident's key; a drawn resident
 ## with no Person in Belorgard's store says nothing here.
 func town_bark(slot: int, key: String, max_chars: int = 40) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = town_bark_q57(slot, key, max_chars)
+	ValleyLife.QE("valley_deeds.town_bark", _qt)
+	return _qr
+
+
+func town_bark_q57(slot: int, key: String, max_chars: int = 40) -> String:
 	return String(town_bark_line(slot, key, max_chars).get("text", ""))
 
 
@@ -448,6 +584,13 @@ const RECENT_BARKS := 16
 
 
 func town_bark_line(slot: int, key: String, max_chars: int = 40) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = town_bark_line_q57(slot, key, max_chars)
+	ValleyLife.QE("valley_deeds.town_bark_line", _qt)
+	return _qr
+
+
+func town_bark_line_q57(slot: int, key: String, max_chars: int = 40) -> Dictionary:
 	if store == null or max_chars < 8:
 		return {}
 	var speaker := int(store.person_by_key(StringName(key)))
@@ -486,6 +629,13 @@ func town_bark_line(slot: int, key: String, max_chars: int = 40) -> Dictionary:
 ## "greet", "talk", "prices" or "notice"). Uses the slot's DialogueMemory so a line is not said again soon.
 ## {} when there is nothing to say for that purpose.
 func town_line(slot: int, speaker: int, purpose: String, salt: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = town_line_q57(slot, speaker, purpose, salt)
+	ValleyLife.QE("valley_deeds.town_line", _qt)
+	return _qr
+
+
+func town_line_q57(slot: int, speaker: int, purpose: String, salt: int = 0) -> Dictionary:
 	if store == null or speaker == 0:
 		return {}
 	var pid := person_of(slot)
@@ -499,6 +649,12 @@ func town_line(slot: int, speaker: int, purpose: String, salt: int = 0) -> Dicti
 ## Advances the Chronicle `days` days and syncs every surface (prices, quests, map, the people). The headless stand-in
 ## for sleeping until ws4's live clock drives Chronicle ticks.
 func advance_days(days: int) -> void:
+	var _qt := ValleyLife.QB()
+	advance_days_q57(days)
+	ValleyLife.QE("valley_deeds.advance_days", _qt)
+
+
+func advance_days_q57(days: int) -> void:
 	if session == null or days <= 0:
 		return
 	session.chronicle.call(&"advance_days", days)
@@ -510,6 +666,12 @@ func advance_days(days: int) -> void:
 ## days)` brings the people up to the tick, its `day_rolled(start, days)` settles the notice board. Duck-typed: any
 ## node with those signals.
 func bind_clock(clock: Object) -> void:
+	var _qt := ValleyLife.QB()
+	bind_clock_q57(clock)
+	ValleyLife.QE("valley_deeds.bind_clock", _qt)
+
+
+func bind_clock_q57(clock: Object) -> void:
 	if clock == null:
 		return
 	if clock.has_signal(&"chronicle_advanced") and not clock.is_connected(&"chronicle_advanced", _on_clock_advanced):
@@ -519,10 +681,22 @@ func bind_clock(clock: Object) -> void:
 
 
 func _on_clock_advanced(_from_tick: int, _to_tick: int, _days: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_clock_advanced_q57(_from_tick, _to_tick, _days)
+	ValleyLife.QE("valley_deeds._on_clock_advanced", _qt)
+
+
+func _on_clock_advanced_q57(_from_tick: int, _to_tick: int, _days: int) -> void:
 	sync()
 
 
 func _on_clock_day(_day_start: int, _days: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_clock_day_q57(_day_start, _days)
+	ValleyLife.QE("valley_deeds._on_clock_day", _qt)
+
+
+func _on_clock_day_q57(_day_start: int, _days: int) -> void:
 	var s := session
 	if s != null and s.get(&"quest_board") != null:
 		s.quest_board.on_sync({})
@@ -530,6 +704,12 @@ func _on_clock_day(_day_start: int, _days: int) -> void:
 
 ## Runs the Chronicle forward `minutes` (to a time of day) and syncs every surface.
 func advance_minutes(minutes: int) -> void:
+	var _qt := ValleyLife.QB()
+	advance_minutes_q57(minutes)
+	ValleyLife.QE("valley_deeds.advance_minutes", _qt)
+
+
+func advance_minutes_q57(minutes: int) -> void:
 	if session == null or minutes <= 0:
 		return
 	session.chronicle.call(&"run_to_tick", chronicle_tick() + minutes)
@@ -539,6 +719,12 @@ func advance_minutes(minutes: int) -> void:
 
 ## Runs to the next `hour`:00 (today if it is still ahead, else tomorrow).
 func advance_to_hour(hour: int) -> void:
+	var _qt := ValleyLife.QB()
+	advance_to_hour_q57(hour)
+	ValleyLife.QE("valley_deeds.advance_to_hour", _qt)
+
+
+func advance_to_hour_q57(hour: int) -> void:
 	var now := chronicle_tick()
 	var target := (now / 1440) * 1440 + hour * 60
 	if target <= now:
@@ -556,6 +742,13 @@ func advance_to_hour(hour: int) -> void:
 ##   report_to (a Person key told about it by the player at once: the watch hears of a slain outlaw).
 ## Returns {ok, deed, witnesses, event, chronicle}.
 func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = record_q57(slot, kind, opts)
+	ValleyLife.QE("valley_deeds.record", _qt)
+	return _qr
+
+
+func record_q57(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	ensure()
 	sync()
 	var agent := join_slot(slot)
@@ -617,6 +810,13 @@ var eyes: Dictionary = {}               # slot -> Callable() -> {pos, observers,
 
 
 func _look(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _look_q57(slot)
+	ValleyLife.QE("valley_deeds._look", _qt)
+	return _qr
+
+
+func _look_q57(slot: int) -> Dictionary:
 	var f: Callable = eyes.get(slot, Callable())
 	return f.call() if f.is_valid() else {}
 
@@ -624,6 +824,13 @@ func _look(slot: int) -> Dictionary:
 ## DialogueService.witness_fn: who sees what the player does in a talk. Without a walked town: the people's own
 ## schedule, as before.
 func talk_witnesses(agent: int, target: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = talk_witnesses_q57(agent, target)
+	ValleyLife.QE("valley_deeds.talk_witnesses", _qt)
+	return _qr
+
+
+func talk_witnesses_q57(agent: int, target: int) -> Array:
 	var e := _look(int(store.slot_of(agent)))
 	if e.is_empty():
 		return dialogue.venue_witnesses(agent, target)
@@ -634,6 +841,13 @@ func talk_witnesses(agent: int, target: int) -> Array:
 
 ## DialogueService.stake_fn: what `npc` could tell of the player's crimes (ValleyLaw.silence_stake).
 func talk_stake(player: int, npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_stake_q57(player, npc)
+	ValleyLife.QE("valley_deeds.talk_stake", _qt)
+	return _qr
+
+
+func talk_stake_q57(player: int, npc: int) -> Dictionary:
 	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
 	var slot := int(store.slot_of(player))
 	if law == null or slot < 0:
@@ -645,6 +859,13 @@ func talk_stake(player: int, npc: int) -> Dictionary:
 ## DialogueService.silence_fn: the Bribe or Threaten just submitted lands now, the coin leaves the one purse, and a
 ## try that somebody told of or saw is charged like any crime. Returns what the player is told.
 func silence_answered(player: int, npc: int, verb: String, ok: bool, told: bool, stake: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = silence_answered_q57(player, npc, verb, ok, told, stake)
+	ValleyLife.QE("valley_deeds.silence_answered", _qt)
+	return _qr
+
+
+func silence_answered_q57(player: int, npc: int, verb: String, ok: bool, told: bool, stake: Dictionary) -> String:
 	store.advance_ticks(0)
 	var slot := int(store.slot_of(player))
 	reconcile_purse(slot)
@@ -677,6 +898,13 @@ const LOG_KEEP := 32
 
 ## The bubble_seq of the next deed recorded here.
 func next_seq() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = next_seq_q57()
+	ValleyLife.QE("valley_deeds.next_seq", _qt)
+	return _qr
+
+
+func next_seq_q57() -> int:
 	if log.is_empty():
 		return 1
 	return int((log.back() as Dictionary).get("seq", log.size())) + 1
@@ -684,6 +912,12 @@ func next_seq() -> int:
 
 ## Appends `rec` to the deed log with its seq, dropping the oldest records past LOG_KEEP.
 func remember(rec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	remember_q57(rec)
+	ValleyLife.QE("valley_deeds.remember", _qt)
+
+
+func remember_q57(rec: Dictionary) -> void:
 	rec["seq"] = next_seq()
 	log.append(rec)
 	if log.size() > LOG_KEEP:
@@ -692,6 +926,12 @@ func remember(rec: Dictionary) -> void:
 
 ## `told_key` (a Person key) hears of event `ev_id` from `teller` at once: told openly, it is no secret any more.
 func _tell(told_key: String, ev_id: int, teller: int) -> void:
+	var _qt := ValleyLife.QB()
+	_tell_q57(told_key, ev_id, teller)
+	ValleyLife.QE("valley_deeds._tell", _qt)
+
+
+func _tell_q57(told_key: String, ev_id: int, teller: int) -> void:
 	if told_key == "" or ev_id == 0:
 		return
 	var to_id := int(store.person_by_key(StringName(told_key)))
@@ -707,6 +947,13 @@ func _tell(told_key: String, ev_id: int, teller: int) -> void:
 ## The Chronicle half of a signature deed (`ch_kind`, one of ValleySession.perform_deed's kinds) for `slot`, with no
 ## time skip, and its consequence record. {} when `ch_kind` is "".
 func _chronicle_deed(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _chronicle_deed_q57(slot, ch_kind, opts, ev_id)
+	ValleyLife.QE("valley_deeds._chronicle_deed", _qt)
+	return _qr
+
+
+func _chronicle_deed_q57(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -> Dictionary:
 	var ch_res := {}
 	if ch_kind != "" and session != null:
 		var popts := {"advance_days": 0}
@@ -742,6 +989,13 @@ func _chronicle_deed(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -
 
 
 func _last_deed_event(agent: int, deed_kind: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _last_deed_event_q57(agent, deed_kind)
+	ValleyLife.QE("valley_deeds._last_deed_event", _qt)
+	return _qr
+
+
+func _last_deed_event_q57(agent: int, deed_kind: int) -> int:
 	var best := 0
 	for id in store.events_since(0, {"kind": "Deed"}, 4096):
 		var ev: Dictionary = store.event(int(id))
@@ -752,12 +1006,26 @@ func _last_deed_event(agent: int, deed_kind: int) -> int:
 
 ## Cloud SK: the coin a stall theft of `coin` takes for `slot` (x roguery.lift_mult; the keeper's purse still caps it).
 static func lift_coin(p_session: Object, slot: int, coin: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = lift_coin_q57(p_session, slot, coin)
+	ValleyLife.QE("valley_deeds.lift_coin", _qt)
+	return _qr
+
+
+static func lift_coin_q57(p_session: Object, slot: int, coin: int) -> int:
 	var bk := SkillBook.of(p_session) if p_session != null else null
 	return roundi(float(coin) * (bk.fx(slot, "roguery.lift_mult") if bk != null else 1.0))
 
 
 ## Lifting goods from a market stall: Theft from its keeper (the nearest stall-keeper in `observers`).
 func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), coin: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = steal_from_stall_q57(slot, pos, observers, los, coin)
+	ValleyLife.QE("valley_deeds.steal_from_stall", _qt)
+	return _qr
+
+
+func steal_from_stall_q57(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), coin: int = -1) -> Dictionary:
 	ensure()
 	var keeper := People.stall_keeper_near(store, observers, pos)
 	if keeper == 0:
@@ -797,6 +1065,13 @@ const PURSES_A_DAY := 3
 var _purses: Dictionary = {}          # slot -> {day, who: [person ids]}
 
 func pick_purse(slot: int, pos: Vector3, facing: Vector3, observers: Array, los: Callable = Callable()) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pick_purse_q57(slot, pos, facing, observers, los)
+	ValleyLife.QE("valley_deeds.pick_purse", _qt)
+	return _qr
+
+
+func pick_purse_q57(slot: int, pos: Vector3, facing: Vector3, observers: Array, los: Callable = Callable()) -> Dictionary:
 	ensure()
 	var who: Dictionary = {}
 	var best := PURSE_REACH_M
@@ -846,6 +1121,13 @@ const SMOULDER := {
 ## out. That is damage to property if it is seen, never an arson, and the Chronicle hears nothing. `gutted`: the fire
 ## has eaten into the building already (matter that burned), so it stands whatever the sky does.
 func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), gutted := false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = burn_granary_q57(slot, pos, observers, los, gutted)
+	ValleyLife.QE("valley_deeds.burn_granary", _qt)
+	return _qr
+
+
+func burn_granary_q57(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), gutted := false) -> Dictionary:
 	var st: Dictionary = session.get_structure_state(0) if session != null else {}
 	if bool(st.get("granary_burned", false)):
 		return {"ok": false, "error": "the granary is already ash"}
@@ -866,6 +1148,13 @@ func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Cal
 ## Giving grain to the granary: a Gift to the town (Wendel keeps the tithe barn) + the Chronicle's DEED_DELIVER_GOODS.
 ## Needs grain in the player's pack (bought at the market) unless `free` (tools).
 func deliver_grain(slot: int, pos: Vector3, observers: Array, measures: int = -1, free: bool = false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = deliver_grain_q57(slot, pos, observers, measures, free)
+	ValleyLife.QE("valley_deeds.deliver_grain", _qt)
+	return _qr
+
+
+func deliver_grain_q57(slot: int, pos: Vector3, observers: Array, measures: int = -1, free: bool = false) -> Dictionary:
 	var have := pack_grain(slot)
 	var n := have if measures < 0 else mini(measures, have)
 	if free:
@@ -885,6 +1174,13 @@ func deliver_grain(slot: int, pos: Vector3, observers: Array, measures: int = -1
 ## captain's death is the M4 deed: the watch captain hears it from the player, and the Chronicle's
 ## DEED_KILL_BANDIT_CAPTAIN clears the road.
 func bandit_slain(slot: int, combat_id: String, pos: Vector3, observers: Array = []) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = bandit_slain_q57(slot, combat_id, pos, observers)
+	ValleyLife.QE("valley_deeds.bandit_slain", _qt)
+	return _qr
+
+
+func bandit_slain_q57(slot: int, combat_id: String, pos: Vector3, observers: Array = []) -> Dictionary:
 	if not (combat_id in BANDIT_KEYS):
 		return {"ok": false, "error": "not one of the crag bandits"}
 	ensure()
@@ -910,12 +1206,26 @@ func bandit_slain(slot: int, combat_id: String, pos: Vector3, observers: Array =
 ## `slot`'s player emptied the den whose beasts hunt round the town (ValleyPlaces.clear_nest): the Chronicle's den is
 ## empty too, and the notice that asks for help against its beasts is answered (cloud PR, chronicle/src/lairs.cpp).
 func den_cleared(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = den_cleared_q57(slot)
+	ValleyLife.QE("valley_deeds.den_cleared", _qt)
+	return _qr
+
+
+func den_cleared_q57(slot: int) -> Dictionary:
 	ensure()
 	return _chronicle_deed(slot, "clear_lair", {}, 0)
 
 
 ## Whether the crag captain still lives in Belorgard's store (his Person; true when he has none yet).
 func captain_alive() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = captain_alive_q57()
+	ValleyLife.QE("valley_deeds.captain_alive", _qt)
+	return _qr
+
+
+func captain_alive_q57() -> bool:
 	ensure()
 	var cid := int(store.person_by_key(StringName(CAPTAIN_KEY)))
 	return cid == 0 or (int(store.persons[cid].flags) & E.P_ALIVE) != 0
@@ -927,6 +1237,13 @@ func captain_alive() -> bool:
 ## cleared road, the consequence record) is done for `slot`. The deed_history entry names the member as agent.
 ## Call it only when the captain was alive before the blow (captain_alive()).
 func band_slew_captain(slot: int, agent: int, pos: Vector3, member_id: String = "") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = band_slew_captain_q57(slot, agent, pos, member_id)
+	ValleyLife.QE("valley_deeds.band_slew_captain", _qt)
+	return _qr
+
+
+func band_slew_captain_q57(slot: int, agent: int, pos: Vector3, member_id: String = "") -> Dictionary:
 	ensure()
 	sync()
 	var leader := join_slot(slot)
@@ -963,6 +1280,13 @@ func band_slew_captain(slot: int, agent: int, pos: Vector3, member_id: String = 
 ## What `speaker_key` says on opening a conversation with `slot`'s player: {lines, deed_line, hops, source,
 ## source_name}. A conversation is a real one (it marks the fact as mentioned), so call it once per check.
 func opener(slot: int, speaker_key: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = opener_q57(slot, speaker_key)
+	ValleyLife.QE("valley_deeds.opener", _qt)
+	return _qr
+
+
+func opener_q57(slot: int, speaker_key: String) -> Dictionary:
 	ensure()
 	var pid := join_slot(slot)
 	var npc := int(store.person_by_key(StringName(speaker_key)))
@@ -985,6 +1309,13 @@ func opener(slot: int, speaker_key: String) -> Dictionary:
 
 ## The newest memory `npc` holds of a deed by `slot`'s player: the Info row plus its event.
 func fact_about_player(slot: int, npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = fact_about_player_q57(slot, npc)
+	ValleyLife.QE("valley_deeds.fact_about_player", _qt)
+	return _qr
+
+
+func fact_about_player_q57(slot: int, npc: int) -> Dictionary:
 	var pid := person_of(slot)
 	var best := {}
 	for row: Dictionary in store.info_of(npc):
@@ -1000,6 +1331,13 @@ func fact_about_player(slot: int, npc: int) -> Dictionary:
 
 ## Everyone who has heard of the player's deeds second-hand (hops >= 1, a named source), in id order.
 func second_hand_holders(slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = second_hand_holders_q57(slot)
+	ValleyLife.QE("valley_deeds.second_hand_holders", _qt)
+	return _qr
+
+
+func second_hand_holders_q57(slot: int) -> Array:
 	var out: Array = []
 	var ids: Array = store.persons.keys()
 	ids.sort()
@@ -1016,6 +1354,13 @@ func second_hand_holders(slot: int) -> Array:
 
 ## The watch member holding an arrest goal on `slot`'s player: {guard, guard_key, guard_name, cause} or {}.
 func arrest_goal(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = arrest_goal_q57(slot)
+	ValleyLife.QE("valley_deeds.arrest_goal", _qt)
+	return _qr
+
+
+func arrest_goal_q57(slot: int) -> Dictionary:
 	if store == null:
 		return {}
 	var pid := person_of(slot)
@@ -1034,6 +1379,13 @@ func arrest_goal(slot: int) -> Dictionary:
 ## the guard asks only what the purse can pay, and the coin the people's ledger hands to the watch is taken from the
 ## purse (and every mirror of it) after. Also returns {fine, purse, affordable, paid}.
 func arrest_choice(slot: int, choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = arrest_choice_q57(slot, choice)
+	ValleyLife.QE("valley_deeds.arrest_choice", _qt)
+	return _qr
+
+
+func arrest_choice_q57(slot: int, choice: String) -> Dictionary:
 	var g := arrest_goal(slot)
 	if g.is_empty():
 		return {"ok": false, "error": "nobody is after you"}
@@ -1071,6 +1423,13 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 
 ## The slot's purse in copper (ValleySurfaces, the valley's one purse), or -1 without a session.
 func purse_coin(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = purse_coin_q57(slot)
+	ValleyLife.QE("valley_deeds.purse_coin", _qt)
+	return _qr
+
+
+func purse_coin_q57(slot: int) -> int:
 	var s := session
 	if s == null or s.get(&"surfaces") == null or not s.surfaces.has_player(slot):
 		return -1
@@ -1080,6 +1439,13 @@ func purse_coin(slot: int) -> int:
 ## Makes the player's Person wealth the purse again without carrying anything: for writes to it that are not money
 ## changing hands (WS2's OPENING seeds it with the background's coin, which in the valley is the purse).
 func adopt_purse(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = adopt_purse_q57(slot)
+	ValleyLife.QE("valley_deeds.adopt_purse", _qt)
+	return _qr
+
+
+func adopt_purse_q57(slot: int) -> int:
 	_purse_base.erase(slot)
 	return reconcile_purse(slot)
 
@@ -1088,6 +1454,13 @@ func adopt_purse(slot: int) -> int:
 ## since the last call (a theft, a gift, a bribe, a fine handed to the watch) is carried into the purse once, as a
 ## delta; then the Person's wealth is set to the purse again. Returns the purse (cp), or -1 without one.
 func reconcile_purse(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = reconcile_purse_q57(slot)
+	ValleyLife.QE("valley_deeds.reconcile_purse", _qt)
+	return _qr
+
+
+func reconcile_purse_q57(slot: int) -> int:
 	if store == null or not slots.has(slot):
 		return -1
 	var c := purse_coin(slot)
@@ -1117,6 +1490,13 @@ func reconcile_purse(slot: int) -> int:
 ## The tithe granary's voxels in the condition the session's structure state gives (FireDamagePass over the same
 ## M4StructureBuilder granary the town draws): {state, hash, counts}. Cached per state.
 func granary_voxels(settlement_id: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = granary_voxels_q57(settlement_id)
+	ValleyLife.QE("valley_deeds.granary_voxels", _qt)
+	return _qr
+
+
+func granary_voxels_q57(settlement_id: int = 0) -> Dictionary:
 	var st: Dictionary = session.get_structure_state(settlement_id) if session != null else {}
 	var state := Damage.state_for(bool(st.get("granary_burned", false)), int(st.get("granary_condition", 100)))
 	if _granary_cache.has(state):
@@ -1135,6 +1515,13 @@ func granary_voxels(settlement_id: int = 0) -> Dictionary:
 # ------------------------------------------------------------------ the player's pack
 
 func pack_grain(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = pack_grain_q57(slot)
+	ValleyLife.QE("valley_deeds.pack_grain", _qt)
+	return _qr
+
+
+func pack_grain_q57(slot: int) -> int:
 	if session == null or not session.surfaces.has_player(slot):
 		return 0
 	return int((session.surfaces.player_state(slot).inventory as Dictionary).get(&"grain", 0))
@@ -1143,6 +1530,12 @@ func pack_grain(slot: int) -> int:
 ## Coin and grain moved by a deed (no CommandOps op carries "give to the granary" or "lift from a stall" yet), and a
 ## journal line through the journaled `add_journal` op.
 func _pack_adjust(slot: int, coin_delta: int, grain_delta: int, title: String, body: String) -> void:
+	var _qt := ValleyLife.QB()
+	_pack_adjust_q57(slot, coin_delta, grain_delta, title, body)
+	ValleyLife.QE("valley_deeds._pack_adjust", _qt)
+
+
+func _pack_adjust_q57(slot: int, coin_delta: int, grain_delta: int, title: String, body: String) -> void:
 	if session == null or not session.surfaces.has_player(slot):
 		return
 	var p: Dictionary = session.surfaces._players[slot]

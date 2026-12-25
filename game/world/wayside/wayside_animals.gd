@@ -19,10 +19,24 @@ const SALT := 0x5741594e494d0000
 
 
 static func adoc(d: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = adoc_q111(d)
+	ValleyLife.QE("wayside_animals.adoc", _qt)
+	return _qr
+
+
+static func adoc_q111(d: Dictionary) -> Dictionary:
 	return d.get("animals", {}) as Dictionary
 
 
 static func clamp_knob(d: Dictionary, k: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = clamp_knob_q111(d, k)
+	ValleyLife.QE("wayside_animals.clamp_knob", _qt)
+	return _qr
+
+
+static func clamp_knob_q111(d: Dictionary, k: float) -> float:
 	var a := adoc(d)
 	if not is_finite(k):
 		return float(a.get("knob_default", 1.0))
@@ -30,6 +44,13 @@ static func clamp_knob(d: Dictionary, k: float) -> float:
 
 
 static func hour_class(d: Dictionary, hour: float) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = hour_class_q111(d, hour)
+	ValleyLife.QE("wayside_animals.hour_class", _qt)
+	return _qr
+
+
+static func hour_class_q111(d: Dictionary, hour: float) -> String:
 	for c: String in ["dawn", "dusk", "night"]:
 		if WaysideModel.in_span(d, c, hour):
 			return c
@@ -37,6 +58,13 @@ static func hour_class(d: Dictionary, hour: float) -> String:
 
 
 static func weights(d: Dictionary, biome: String, hour: float, season: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = weights_q111(d, biome, hour, season)
+	ValleyLife.QE("wayside_animals.weights", _qt)
+	return _qr
+
+
+static func weights_q111(d: Dictionary, biome: String, hour: float, season: String) -> Dictionary:
 	var out: Dictionary = {}
 	var hc := hour_class(d, hour)
 	var sp: Dictionary = adoc(d).get("species", {})
@@ -54,6 +82,13 @@ static func weights(d: Dictionary, biome: String, hour: float, season: String) -
 
 
 static func activity(d: Dictionary, biome: String, hour: float, season: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = activity_q111(d, biome, hour, season)
+	ValleyLife.QE("wayside_animals.activity", _qt)
+	return _qr
+
+
+static func activity_q111(d: Dictionary, biome: String, hour: float, season: String) -> float:
 	var a := adoc(d)
 	var tot := 0.0
 	for w: Variant in weights(d, biome, hour, season).values():
@@ -68,6 +103,13 @@ static func activity(d: Dictionary, biome: String, hour: float, season: String) 
 ## Is a sighting due after `view.walked_m` metres? The quiet stretch (quiet_m / (knob * act), never under floor_m),
 ## then each check is p = knob * act * check_m / extra_m, at most max_check_p.
 static func due(d: Dictionary, view: Dictionary, knob: float, act: float, seed: int, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = due_q111(d, view, knob, act, seed, slot)
+	ValleyLife.QE("wayside_animals.due", _qt)
+	return _qr
+
+
+static func due_q111(d: Dictionary, view: Dictionary, knob: float, act: float, seed: int, slot: int) -> Dictionary:
 	var a := adoc(d)
 	var k := clamp_knob(d, knob)
 	if k <= 0.0:
@@ -83,6 +125,13 @@ static func due(d: Dictionary, view: Dictionary, knob: float, act: float, seed: 
 
 
 static func draw(d: Dictionary, biome: String, hour: float, season: String, seed: int, slot: int, n: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = draw_q111(d, biome, hour, season, seed, slot, n)
+	ValleyLife.QE("wayside_animals.draw", _qt)
+	return _qr
+
+
+static func draw_q111(d: Dictionary, biome: String, hour: float, season: String, seed: int, slot: int, n: int) -> Dictionary:
 	var a := adoc(d)
 	var ws := weights(d, biome, hour, season)
 	var ids: Array = ws.keys()

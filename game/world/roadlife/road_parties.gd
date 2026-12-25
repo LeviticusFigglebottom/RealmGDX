@@ -40,14 +40,35 @@ static var _mix_cache: Dictionary = {}
 
 ## A stable small integer for a road id (its streams' RNG entity).
 static func road_key(id: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = road_key_q93(id)
+	ValleyLife.QE("road_parties.road_key", _qt)
+	return _qr
+
+
+static func road_key_q93(id: String) -> int:
 	return RealmRng.hash_string("roadlife:" + id) & 0xFFFFFF
 
 
 static func party_id(key: int, dir: int, n: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = party_id_q93(key, dir, n)
+	ValleyLife.QE("road_parties.party_id", _qt)
+	return _qr
+
+
+static func party_id_q93(key: int, dir: int, n: int) -> int:
 	return (key * 2 + dir) * ID_SPAN + posmod(n, ID_SPAN)
 
 
 static func headway_min(d: Dictionary) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = headway_min_q93(d)
+	ValleyLife.QE("road_parties.headway_min", _qt)
+	return _qr
+
+
+static func headway_min_q93(d: Dictionary) -> float:
 	var cap := float((d.get("time", {}) as Dictionary).get("headway_cap_per_km", 18.0))
 	var lam := (cap * 0.5) * RoadLifeMix.m_per_game_min(REF_SPEED_MPS) / 1000.0
 	return 1.0 / maxf(lam, 0.000001)
@@ -55,6 +76,13 @@ static func headway_min(d: Dictionary) -> float:
 
 ## How far back in time a party that is on the road now could have come onto it (valley minutes).
 static func lookback_min(d: Dictionary, road: Dictionary) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = lookback_min_q93(d, road)
+	ValleyLife.QE("road_parties.lookback_min", _qt)
+	return _qr
+
+
+static func lookback_min_q93(d: Dictionary, road: Dictionary) -> float:
 	var ks := RoadLifeMix.kinds(d)
 	var vmin := INF
 	var dwell := 0.0
@@ -75,6 +103,13 @@ static func lookback_min(d: Dictionary, road: Dictionary) -> float:
 
 ## Minutes of [a, b] that fall in the camp hours (every night).
 static func night_overlap(d: Dictionary, a: float, b: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = night_overlap_q93(d, a, b)
+	ValleyLife.QE("road_parties.night_overlap", _qt)
+	return _qr
+
+
+static func night_overlap_q93(d: Dictionary, a: float, b: float) -> float:
 	if b <= a:
 		return 0.0
 	var t: Dictionary = d.get("time", {}) as Dictionary
@@ -94,6 +129,13 @@ static func night_overlap(d: Dictionary, a: float, b: float) -> float:
 ## Minutes a party that came onto the road at `t0` has walked by `t1`: less the nights (if it camps), the rain
 ## spells (if it shelters; not counted twice inside a night) and its halts.
 static func moving_min(d: Dictionary, t0: float, t1: float, camps: bool, shelters: bool, pauses: Array, halt: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = moving_min_q93(d, t0, t1, camps, shelters, pauses, halt)
+	ValleyLife.QE("road_parties.moving_min", _qt)
+	return _qr
+
+
+static func moving_min_q93(d: Dictionary, t0: float, t1: float, camps: bool, shelters: bool, pauses: Array, halt: float) -> float:
 	if t1 <= t0:
 		return 0.0
 	var m := t1 - t0
@@ -111,6 +153,13 @@ static func moving_min(d: Dictionary, t0: float, t1: float, camps: bool, shelter
 
 ## Danger on this road at `t` from the reports [[t_report, level], ...] (each fades over danger_hours).
 static func danger_at(d: Dictionary, reports: Array, t: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = danger_at_q93(d, reports, t)
+	ValleyLife.QE("road_parties.danger_at", _qt)
+	return _qr
+
+
+static func danger_at_q93(d: Dictionary, reports: Array, t: float) -> float:
 	var hours := float((d.get("talk", {}) as Dictionary).get("danger_hours", 12.0))
 	var out := 0.0
 	for r_v: Variant in reports:
@@ -123,6 +172,13 @@ static func danger_at(d: Dictionary, reports: Array, t: float) -> float:
 
 ## The facts at valley minute `t`: the static world facts plus the day's (fair, market day) and the road's danger.
 static func facts_at(d: Dictionary, base: Dictionary, ctx: Dictionary, t: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = facts_at_q93(d, base, ctx, t)
+	ValleyLife.QE("road_parties.facts_at", _qt)
+	return _qr
+
+
+static func facts_at_q93(d: Dictionary, base: Dictionary, ctx: Dictionary, t: float) -> Dictionary:
 	var f := base.duplicate()
 	var day := int(floor(t / 1440.0))
 	f["fair"] = 1.0 if RoadLifeMix.is_fair(d, day) else 0.0
@@ -137,6 +193,13 @@ static func facts_at(d: Dictionary, base: Dictionary, ctx: Dictionary, t: float)
 ## chronicle: [party, ...] (from chronicle_on_road)}. Returns [{id, sid, kind, road, s, heading, state, from, to,
 ## people, names, animals, species, outfit, dog, rides, trades, chronicle, speed_mps, round_trip}], sorted by id.
 static func parties_on(d: Dictionary, road: Dictionary, ctx: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = parties_on_q93(d, road, ctx)
+	ValleyLife.QE("road_parties.parties_on", _qt)
+	return _qr
+
+
+static func parties_on_q93(d: Dictionary, road: Dictionary, ctx: Dictionary) -> Array:
 	var out: Array = []
 	var T := float(ctx.get("T", 0.0))
 	var seed := int(ctx.get("seed", 1))
@@ -227,6 +290,14 @@ static func parties_on(d: Dictionary, road: Dictionary, ctx: Dictionary) -> Arra
 
 static func _place(d: Dictionary, road: Dictionary, spec: Dictionary, kind: String, dir: int, n: int, tau: float, T: float, seed: int,
 		ent: int, pauses: Array, halts: Dictionary, fled: Dictionary, rain_now: bool, camp_now: bool, hard_now := false) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _place_q93(d, road, spec, kind, dir, n, tau, T, seed, ent, pauses, halts, fled, rain_now, camp_now, hard_now)
+	ValleyLife.QE("road_parties._place", _qt)
+	return _qr
+
+
+static func _place_q93(d: Dictionary, road: Dictionary, spec: Dictionary, kind: String, dir: int, n: int, tau: float, T: float, seed: int,
+		ent: int, pauses: Array, halts: Dictionary, fled: Dictionary, rain_now: bool, camp_now: bool, hard_now := false) -> Dictionary:
 	var len_m := float(road["len"])
 	var id := party_id(int(road.get("key", 0)), dir, n)
 	var sid := str(id)
@@ -306,6 +377,13 @@ static func _place(d: Dictionary, road: Dictionary, spec: Dictionary, kind: Stri
 
 ## Which of the road's places a party of this kind is bound for (or comes from).
 static func pick_place(road: Dictionary, spec: Dictionary, seed: int, ent: int, n: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pick_place_q93(road, spec, seed, ent, n)
+	ValleyLife.QE("road_parties.pick_place", _qt)
+	return _qr
+
+
+static func pick_place_q93(road: Dictionary, spec: Dictionary, seed: int, ent: int, n: int) -> Dictionary:
 	var fits: Array = []
 	var want: Array = spec.get("places", []) as Array
 	for o_v: Variant in road.get("outer", []) as Array:
@@ -319,6 +397,13 @@ static func pick_place(road: Dictionary, spec: Dictionary, seed: int, ent: int, 
 
 ## The people's names (data/ai/ambient_barks.json road_names), stable per party.
 static func names_of(seed: int, id: int, count: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = names_of_q93(seed, id, count)
+	ValleyLife.QE("road_parties.names_of", _qt)
+	return _qr
+
+
+static func names_of_q93(seed: int, id: int, count: int) -> Array:
 	var rn: Dictionary = AiData.load_doc("ambient_barks").get("road_names", {}) as Dictionary
 	var given: Array = rn.get("given", ["Aldous"]) as Array
 	var family: Array = rn.get("family", ["Ashby"]) as Array
@@ -331,6 +416,13 @@ static func names_of(seed: int, id: int, count: int) -> Array:
 
 ## A pedlar's or a caravan's pack: [{id, words, price, stock}] (stock less what `bought` says was taken).
 static func pack_of(d: Dictionary, seed: int, id: int, bought: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = pack_of_q93(d, seed, id, bought)
+	ValleyLife.QE("road_parties.pack_of", _qt)
+	return _qr
+
+
+static func pack_of_q93(d: Dictionary, seed: int, id: int, bought: Dictionary) -> Array:
 	var g: Dictionary = d.get("goods", {}) as Dictionary
 	var all: Array = g.get("list", []) as Array
 	var out: Array = []
@@ -349,6 +441,13 @@ static func pack_of(d: Dictionary, seed: int, id: int, bought: Dictionary) -> Ar
 ## market cross (`home_vox`) lies on the road and its bearing matches the road's (`road.bearing`, a unit Vector2
 ## from the inner end outward). Returns {} otherwise. `t_at`: the valley minute of this reading.
 static func chronicle_on_road(d: Dictionary, road: Dictionary, cp: Dictionary, home_vox: Vector2, home_sid: int, t_at: float, names: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = chronicle_on_road_q93(d, road, cp, home_vox, home_sid, t_at, names)
+	ValleyLife.QE("road_parties.chronicle_on_road", _qt)
+	return _qr
+
+
+static func chronicle_on_road_q93(d: Dictionary, road: Dictionary, cp: Dictionary, home_vox: Vector2, home_sid: int, t_at: float, names: Dictionary) -> Dictionary:
 	var kind := String(cp.get("kind", ""))
 	var cd: Dictionary = (d.get("chronicle", {}) as Dictionary).get(kind, {}) as Dictionary
 	if cd.is_empty():

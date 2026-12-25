@@ -134,6 +134,12 @@ var pace_cart := 1.0
 
 
 func setup(p_world: Object, p_clock: ValleyClock, p_gate: AmbientBarkGate, opts: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q23(p_world, p_clock, p_gate, opts)
+	ValleyLife.QE("road_traffic.setup", _qt)
+
+
+func setup_q23(p_world: Object, p_clock: ValleyClock, p_gate: AmbientBarkGate, opts: Dictionary = {}) -> void:
 	world = p_world if (p_world != null and is_instance_valid(p_world)) else null
 	clock = p_clock
 	gate = p_gate
@@ -191,6 +197,12 @@ func setup(p_world: Object, p_clock: ValleyClock, p_gate: AmbientBarkGate, opts:
 
 
 func teardown() -> void:
+	var _qt := ValleyLife.QB()
+	teardown_q23()
+	ValleyLife.QE("road_traffic.teardown", _qt)
+
+
+func teardown_q23() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
@@ -218,10 +230,23 @@ func teardown() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q23()
+	ValleyLife.QE("road_traffic._exit_tree", _qt)
+
+
+func _exit_tree_q23() -> void:
 	teardown()
 
 
 func _make_mm(n: String, model: String, cap: int, shadow: bool) -> MultiMeshInstance3D:
+	var _qt := ValleyLife.QB()
+	var _qr: MultiMeshInstance3D = _make_mm_q23(n, model, cap, shadow)
+	ValleyLife.QE("road_traffic._make_mm", _qt)
+	return _qr
+
+
+func _make_mm_q23(n: String, model: String, cap: int, shadow: bool) -> MultiMeshInstance3D:
 	var mi := AiVoxelModels.make_multimesh(n, model, cap, shadow)
 	mi.custom_aabb = AABB(Vector3(-300, -40, -300), Vector3(600, 120, 600))
 	add_child(mi)
@@ -231,6 +256,12 @@ func _make_mm(n: String, model: String, cap: int, shadow: bool) -> MultiMeshInst
 # ------------------------------------------------------------------ roads and slots
 
 func _build_roads(given: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_build_roads_q23(given)
+	ValleyLife.QE("road_traffic._build_roads", _qt)
+
+
+func _build_roads_q23(given: Dictionary) -> void:
 	var splines: Dictionary = given
 	if splines.is_empty() and world != null:
 		var ls: Variant = world.get(&"landscape")
@@ -280,6 +311,12 @@ func _build_roads(given: Dictionary) -> void:
 ## The wayside stops on each road, from World's vignette anchors (WorldGrammar.get_vignette_anchors, contract W-1)
 ## or a test's own list. A stop's place along the road is the nearest point of the road line to the vignette.
 func _build_stops(given: Variant) -> void:
+	var _qt := ValleyLife.QB()
+	_build_stops_q23(given)
+	ValleyLife.QE("road_traffic._build_stops", _qt)
+
+
+func _build_stops_q23(given: Variant) -> void:
 	var anchors: Array = []
 	if given is Array:
 		anchors = given as Array
@@ -367,6 +404,12 @@ func _build_stops(given: Variant) -> void:
 
 ## Starts and ends wayside stops for a group on foot.
 func _tick_stop(g: Group, dt: float, minute: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_stop_q23(g, dt, minute)
+	ValleyLife.QE("road_traffic._tick_stop", _qt)
+
+
+func _tick_stop_q23(g: Group, dt: float, minute: float) -> void:
 	var list: Array = stops.get(g.road, []) as Array
 	if g.stop_i >= 0:
 		g.stop_t += dt
@@ -404,6 +447,12 @@ func _tick_stop(g: Group, dt: float, minute: float) -> void:
 
 
 func _end_stop(g: Group) -> void:
+	var _qt := ValleyLife.QB()
+	_end_stop_q23(g)
+	ValleyLife.QE("road_traffic._end_stop", _qt)
+
+
+func _end_stop_q23(g: Group) -> void:
 	var list: Array = stops.get(g.road, []) as Array
 	if g.stop_i >= 0 and g.stop_i < list.size():
 		(list[g.stop_i] as Dictionary)["busy"] = 0
@@ -413,6 +462,13 @@ func _end_stop(g: Group) -> void:
 
 ## 0 on the road .. 1 at the spot.
 func _stop_blend(g: Group) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _stop_blend_q23(g)
+	ValleyLife.QE("road_traffic._stop_blend", _qt)
+	return _qr
+
+
+func _stop_blend_q23(g: Group) -> float:
 	if g.stop_i < 0:
 		return 0.0
 	return smoothstep(0.0, 1.0, minf(g.stop_t, g.stop_dwell - g.stop_t) / STOP_BLEND_S)
@@ -420,6 +476,13 @@ func _stop_blend(g: Group) -> float:
 
 ## What a test or a capture needs to find a stop: [{road, kind, pos, s, busy}].
 func stop_roster() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = stop_roster_q23()
+	ValleyLife.QE("road_traffic.stop_roster", _qt)
+	return _qr
+
+
+func stop_roster_q23() -> Array:
 	var out: Array = []
 	for rid: String in stops.keys():
 		for st: Dictionary in (stops[rid] as Array):
@@ -428,6 +491,13 @@ func stop_roster() -> Array:
 
 
 func road_point(id: String, s: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = road_point_q23(id, s)
+	ValleyLife.QE("road_traffic.road_point", _qt)
+	return _qr
+
+
+func road_point_q23(id: String, s: float) -> Dictionary:
 	var r: Dictionary = roads[id]
 	var pts: PackedVector2Array = r["pts"]
 	var cum: PackedFloat32Array = r["cum"]
@@ -446,6 +516,12 @@ func road_point(id: String, s: float) -> Dictionary:
 
 
 func _build_groups() -> void:
+	var _qt := ValleyLife.QB()
+	_build_groups_q23()
+	ValleyLife.QE("road_traffic._build_groups", _qt)
+
+
+func _build_groups_q23() -> void:
 	var classes: Dictionary = _doc.get("classes", {}) as Dictionary
 	var gid := 0
 	var arterial_carts := 0
@@ -503,6 +579,13 @@ func _build_groups() -> void:
 
 ## Share of groups on the move at an hour (spec 3.3).
 func moving_share(minute: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = moving_share_q23(minute)
+	ValleyLife.QE("road_traffic.moving_share", _qt)
+	return _qr
+
+
+func moving_share_q23(minute: float) -> float:
 	for b_v: Variant in ((_doc.get("time_of_day", {}) as Dictionary).get("bands", []) as Array):
 		var b := b_v as Dictionary
 		var from := AiData.parse_hm(String(b["from"]))
@@ -520,6 +603,12 @@ func moving_share(minute: float) -> float:
 # ------------------------------------------------------------------ tick
 
 func tick(dt: float, players: Array) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q23(dt, players)
+	ValleyLife.QE("road_traffic.tick", _qt)
+
+
+func tick_q23(dt: float, players: Array) -> void:
 	if _torn_down or clock == null:
 		return
 	_time_s += dt
@@ -663,6 +752,12 @@ func tick(dt: float, players: Array) -> void:
 ## A cart is solid to whoever walks into it: one box round its body, carried along with it, and only once nobody stands
 ## where it is (it closes round nobody).
 func _stand_solid(g: Group, xf: Transform3D, players: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_stand_solid_q23(g, xf, players)
+	ValleyLife.QE("road_traffic._stand_solid", _qt)
+
+
+func _stand_solid_q23(g: Group, xf: Transform3D, players: Array) -> void:
 	if g.solid == null or not is_instance_valid(g.solid):
 		var model := String(((_assemblies["wagon" if g.wagon else "cart"] as Array)[0] as Dictionary)["model"])
 		g.solid = StaticBody3D.new()
@@ -692,6 +787,13 @@ func _stand_solid(g: Group, xf: Transform3D, players: Array) -> void:
 
 
 func _ground(x: float, z: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _ground_q23(x, z)
+	ValleyLife.QE("road_traffic._ground", _qt)
+	return _qr
+
+
+func _ground_q23(x: float, z: float) -> float:
 	if world != null and world.has_method(&"ground_y_at"):
 		return float(world.call(&"ground_y_at", x, z))
 	return 0.0
@@ -699,6 +801,12 @@ func _ground(x: float, z: float) -> float:
 
 ## Where the group is now: a ping-pong along its stretch of road from the valley time, less what it lost to players.
 func _place(g: Group, dt: float, players: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_place_q23(g, dt, players)
+	ValleyLife.QE("road_traffic._place", _qt)
+
+
+func _place_q23(g: Group, dt: float, players: Array) -> void:
 	var r: Dictionary = roads[g.road]
 	var s0 := float(r["s0"])
 	var s1 := float(r["s1"])
@@ -749,12 +857,25 @@ func _place(g: Group, dt: float, players: Array) -> void:
 
 
 func _slots_on(g: Group) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slots_on_q23(g)
+	ValleyLife.QE("road_traffic._slots_on", _qt)
+	return _qr
+
+
+func _slots_on_q23(g: Group) -> int:
 	var classes: Dictionary = _doc.get("classes", {}) as Dictionary
 	var spacing := float((classes.get(g.klass, {}) as Dictionary).get("spacing_m", 300.0))
 	return maxi(1, int(floor(float((roads[g.road] as Dictionary)["len"]) / spacing)))
 
 
 func _set_drawn(g: Group, on: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_set_drawn_q23(g, on)
+	ValleyLife.QE("road_traffic._set_drawn", _qt)
+
+
+func _set_drawn_q23(g: Group, on: bool) -> void:
 	if g.drawn == on:
 		return
 	g.drawn = on
@@ -767,6 +888,12 @@ func _set_drawn(g: Group, on: bool) -> void:
 
 
 func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
+	var _qt := ValleyLife.QB()
+	_draw_group_q23(g, dt, night, shadow)
+	ValleyLife.QE("road_traffic._draw_group", _qt)
+
+
+func _draw_group_q23(g: Group, dt: float, night: bool, shadow: bool) -> void:
 	var fwd := Vector3(sin(g.yaw), 0.0, cos(g.yaw))
 	var right := Vector3(fwd.z, 0.0, -fwd.x)
 	g.pose_accum += dt
@@ -835,10 +962,24 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 
 
 func _person_role(g: Group) -> StringName:
+	var _qt := ValleyLife.QB()
+	var _qr: StringName = _person_role_q23(g)
+	ValleyLife.QE("road_traffic._person_role", _qt)
+	return _qr
+
+
+func _person_role_q23(g: Group) -> StringName:
 	return {"cart": &"merchant", "mule_train": &"merchant", "pilgrim": &"priest", "hunter": &"hunter"}.get(g.type, &"commoner") as StringName
 
 
 func _look_person(g: Group, i: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _look_person_q23(g, i)
+	ValleyLife.QE("road_traffic._look_person", _qt)
+	return _qr
+
+
+func _look_person_q23(g: Group, i: int) -> Dictionary:
 	var pid := g.id * 4 + i
 	return {
 		person_seed = world_seed * 6151 + pid,
@@ -852,12 +993,24 @@ func _look_person(g: Group, i: int) -> Dictionary:
 
 
 func _request_people(g: Group) -> void:
+	var _qt := ValleyLife.QB()
+	_request_people_q23(g)
+	ValleyLife.QE("road_traffic._request_people", _qt)
+
+
+func _request_people_q23(g: Group) -> void:
 	for i in range(g.rigs.size(), g.people):
 		_rigs.request("road:%d:%d" % [g.id, i], _look_person(g, i), {culture = culture, wealth = &"common", variety = 1.0, gore = "off"})
 
 
 ## Takes the group's figures from the rig factory, in order, as far as they are ready and this frame's budget goes.
 func _build_people(g: Group) -> void:
+	var _qt := ValleyLife.QB()
+	_build_people_q23(g)
+	ValleyLife.QE("road_traffic._build_people", _qt)
+
+
+func _build_people_q23(g: Group) -> void:
 	if _mat == null:
 		_mat = RigBake.material()      # the rig material: what the camera's actor fade dithers
 	_request_people(g)
@@ -888,6 +1041,12 @@ func _build_people(g: Group) -> void:
 
 ## A greeting when a player passes a walker (spec 3.4), through the gate under the walker's own name.
 func tick_barks(listener_pos: Vector3, listener_forward: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	tick_barks_q23(listener_pos, listener_forward)
+	ValleyLife.QE("road_traffic.tick_barks", _qt)
+
+
+func tick_barks_q23(listener_pos: Vector3, listener_forward: Vector3) -> void:
 	if gate == null:
 		return
 	for g: Group in groups:
@@ -906,6 +1065,13 @@ func tick_barks(listener_pos: Vector3, listener_forward: Vector3) -> void:
 
 ## Where every moving cart and wagon team is (wildlife looks up at them as they pass).
 func vehicle_points() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = vehicle_points_q23()
+	ValleyLife.QE("road_traffic.vehicle_points", _qt)
+	return _qr
+
+
+func vehicle_points_q23() -> Array:
 	var out: Array = []
 	for g: Group in groups:
 		if g.is_cart and g.moving:
@@ -915,6 +1081,13 @@ func vehicle_points() -> Array:
 
 ## The last tick's work, for AiDirector's slow-frame notes.
 func frame_note() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = frame_note_q23()
+	ValleyLife.QE("road_traffic.frame_note", _qt)
+	return _qr
+
+
+func frame_note_q23() -> String:
 	var bits: Array[String] = []
 	for k: String in _fs.keys():
 		if int(_fs[k]) != 0:
@@ -924,6 +1097,13 @@ func frame_note() -> String:
 
 ## Lane N (ValleyShare): the cart of `road` sets out from the town's end now, outward bound. Its id, 0 when none is about.
 func send_off(road: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = send_off_q23(road)
+	ValleyLife.QE("road_traffic.send_off", _qt)
+	return _qr
+
+
+func send_off_q23(road: String) -> int:
 	if clock == null:
 		return 0
 	for g: Group in groups:
@@ -942,6 +1122,13 @@ func send_off(road: String) -> int:
 
 
 func group_pos(id: int) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = group_pos_q23(id)
+	ValleyLife.QE("road_traffic.group_pos", _qt)
+	return _qr
+
+
+func group_pos_q23(id: int) -> Vector3:
 	for g: Group in groups:
 		if g.id == id:
 			return g.pos
@@ -950,6 +1137,13 @@ func group_pos(id: int) -> Vector3:
 
 ## The road `ahead_m` before group `id`, the way it is going: {pos, dir}.
 func point_ahead(id: int, ahead_m: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = point_ahead_q23(id, ahead_m)
+	ValleyLife.QE("road_traffic.point_ahead", _qt)
+	return _qr
+
+
+func point_ahead_q23(id: int, ahead_m: float) -> Dictionary:
 	for g: Group in groups:
 		if g.id == id:
 			var r: Dictionary = roads[g.road]
@@ -961,6 +1155,13 @@ func point_ahead(id: int, ahead_m: float) -> Dictionary:
 
 
 func roster() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = roster_q23()
+	ValleyLife.QE("road_traffic.roster", _qt)
+	return _qr
+
+
+func roster_q23() -> Array:
 	var out: Array = []
 	for g: Group in groups:
 		out.append({"id": g.id, "road": g.road, "type": g.type, "dir": g.dir, "s": g.s, "pos": g.pos, "moving": g.moving, "stop": g.stop_i,
@@ -969,6 +1170,13 @@ func roster() -> Array:
 
 
 func drawn_mesh_count() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = drawn_mesh_count_q23()
+	ValleyLife.QE("road_traffic.drawn_mesh_count", _qt)
+	return _qr
+
+
+func drawn_mesh_count_q23() -> int:
 	var n := 0
 	for g: Group in groups:
 		if g.drawn:

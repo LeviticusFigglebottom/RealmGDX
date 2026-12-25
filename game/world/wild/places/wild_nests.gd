@@ -39,6 +39,13 @@ var ids: Array[String] = []    # nests then grounds, in data order
 
 
 static func load_data(rel := DATA_REL) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = load_data_q119(rel)
+	ValleyLife.QE("wild_nests.load_data", _qt)
+	return _qr
+
+
+static func load_data_q119(rel := DATA_REL) -> Dictionary:
 	if _cache.has(rel):
 		return _cache[rel]
 	var d: Variant = DataRoot.load_json(rel)
@@ -62,6 +69,12 @@ func _init(p_data: Dictionary = {}) -> void:
 ## The wide country's own dens and grounds (WildCountryNests.plan rows), in place of any set before: they live by the
 ## same rules as the data's own. A state in the store whose id is not among them is kept there and does nothing.
 func set_country(rows: Array) -> void:
+	var _qt := ValleyLife.QB()
+	set_country_q119(rows)
+	ValleyLife.QE("wild_nests.set_country", _qt)
+
+
+func set_country_q119(rows: Array) -> void:
 	for id: String in ids.duplicate():
 		if is_country(id):
 			by_id.erase(id)
@@ -72,14 +85,35 @@ func set_country(rows: Array) -> void:
 
 
 func is_country(id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_country_q119(id)
+	ValleyLife.QE("wild_nests.is_country", _qt)
+	return _qr
+
+
+func is_country_q119(id: String) -> bool:
 	return String(rec(id).get("source", "")) == "country"
 
 
 func rec(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = rec_q119(id)
+	ValleyLife.QE("wild_nests.rec", _qt)
+	return _qr
+
+
+func rec_q119(id: String) -> Dictionary:
 	return by_id.get(id, {})
 
 
 func words() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = words_q119()
+	ValleyLife.QE("wild_nests.words", _qt)
+	return _qr
+
+
+func words_q119() -> Dictionary:
 	return data.get("words", {})
 
 
@@ -92,15 +126,36 @@ var season_len := WeatherClimateSim.DAYS_PER_SEASON      # its season's days (ti
 
 
 func season_at(day: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = season_at_q119(day)
+	ValleyLife.QE("wild_nests.season_at", _qt)
+	return _qr
+
+
+func season_at_q119(day: int) -> String:
 	return season_fixed if season_fixed != "" else season_of_day(day + season_shift, season_len)
 
 
 static func season_of_day(day: int, days_per := WeatherClimateSim.DAYS_PER_SEASON) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = season_of_day_q119(day, days_per)
+	ValleyLife.QE("wild_nests.season_of_day", _qt)
+	return _qr
+
+
+static func season_of_day_q119(day: int, days_per := WeatherClimateSim.DAYS_PER_SEASON) -> String:
 	return SEASONS[(posmod(day, WeatherClimateSim.DAYS_PER_YEAR) / days_per) % 4]
 
 
 ## How much the beasts move at this hour (activity_by_hour): dawn and dusk high, noon quiet.
 func activity_at(hour: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = activity_at_q119(hour)
+	ValleyLife.QE("wild_nests.activity_at", _qt)
+	return _qr
+
+
+func activity_at_q119(hour: float) -> float:
 	for row_v: Variant in model.get("activity_by_hour", []):
 		var row: Array = row_v
 		if hour >= float(row[0]) and hour < float(row[1]):
@@ -109,29 +164,64 @@ func activity_at(hour: float) -> float:
 
 
 func roam_of(season: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = roam_of_q119(season)
+	ValleyLife.QE("wild_nests.roam_of", _qt)
+	return _qr
+
+
+func roam_of_q119(season: String) -> float:
 	var r := float((model.get("roam", {}) as Dictionary).get(season, 1.0))
 	return lerpf(1.0, r, rule("hunger")) if rules.has("hunger") else r
 
 
 ## The journey's multiplier on `what` (1 where its rules say nothing).
 func rule(what: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = rule_q119(what)
+	ValleyLife.QE("wild_nests.rule", _qt)
+	return _qr
+
+
+func rule_q119(what: String) -> float:
 	return float(rules.get(what, 1.0))
 
 
 ## How much of its usual number the land keeps here: beasts of the dens and the game of the grounds have a rule each.
 func _keep_of(id: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _keep_of_q119(id)
+	ValleyLife.QE("wild_nests._keep_of", _qt)
+	return _qr
+
+
+func _keep_of_q119(id: String) -> float:
 	return rule("game" if String(rec(id).get("kind", "")) == "ground" else "keep")
 
 
 # ------------------------------------------------------------------ the population
 
 func fresh_state(id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = fresh_state_q119(id)
+	ValleyLife.QE("wild_nests.fresh_state", _qt)
+	return _qr
+
+
+func fresh_state_q119(id: String) -> Dictionary:
 	var r := rec(id)
 	return {"n": float(r.get("start", 0)) * _keep_of(id), "cleared_day": -1, "resettle_day": -1, "paused_until": -1, "hunted": 0, "day": -1}
 
 
 ## The land's keep for this place under the world's pressure, held inside K_BAND.
 func k_eff(id: String, world: Dictionary) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = k_eff_q119(id, world)
+	ValleyLife.QE("wild_nests.k_eff", _qt)
+	return _qr
+
+
+func k_eff_q119(id: String, world: Dictionary) -> float:
 	var r := rec(id)
 	var k := float(r.get("capacity", 1))
 	var m := 1.0
@@ -147,11 +237,25 @@ func k_eff(id: String, world: Dictionary) -> float:
 
 ## The fewest a ground can be hunted down to (FLOOR_PAIRS); nests can be cleared to 0.
 func floor_of(id: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = floor_of_q119(id)
+	ValleyLife.QE("wild_nests.floor_of", _qt)
+	return _qr
+
+
+func floor_of_q119(id: String) -> float:
 	return 2.0 * float(model.get("floor_pairs", 2)) if String(rec(id).get("kind", "")) == "ground" else 0.0
 
 
 ## One day of life at `day` (the state's "day" moves to it). Returns events ({kind: "resettled", id}).
 func step_day(id: String, st: Dictionary, day: int, world: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = step_day_q119(id, st, day, world)
+	ValleyLife.QE("wild_nests.step_day", _qt)
+	return _qr
+
+
+func step_day_q119(id: String, st: Dictionary, day: int, world: Dictionary) -> Array:
 	var out: Array = []
 	var r := rec(id)
 	var season := season_at(day)
@@ -178,6 +282,13 @@ func step_day(id: String, st: Dictionary, day: int, world: Dictionary) -> Array:
 ## Lives every day from the state's last day to `to_day` (at most max_catchup_days of them; older days are skipped
 ## as one jump, which the logistic forgives: it has long since come back to its mean).
 func advance(id: String, st: Dictionary, to_day: int, world: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = advance_q119(id, st, to_day, world)
+	ValleyLife.QE("wild_nests.advance", _qt)
+	return _qr
+
+
+func advance_q119(id: String, st: Dictionary, to_day: int, world: Dictionary) -> Array:
 	var out: Array = []
 	var from := int(st.get("day", -1))
 	if from < 0:
@@ -193,6 +304,13 @@ func advance(id: String, st: Dictionary, to_day: int, world: Dictionary) -> Arra
 
 ## The player (or anyone) takes up to `count` beasts. Returns how many were taken (FLOOR_PAIRS on a ground).
 func take(id: String, st: Dictionary, count: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = take_q119(id, st, count)
+	ValleyLife.QE("wild_nests.take", _qt)
+	return _qr
+
+
+func take_q119(id: String, st: Dictionary, count: int) -> int:
 	var n := float(st.get("n", 0.0))
 	var room := maxf(0.0, n - floor_of(id))
 	var got := mini(count, int(floor(room)))
@@ -205,22 +323,48 @@ func take(id: String, st: Dictionary, count: int) -> int:
 
 ## Clears a nest at `day`: N to 0, raids stop, a new brood may settle after resettle_days.
 func clear(id: String, st: Dictionary, day: int) -> void:
+	var _qt := ValleyLife.QB()
+	clear_q119(id, st, day)
+	ValleyLife.QE("wild_nests.clear", _qt)
+
+
+func clear_q119(id: String, st: Dictionary, day: int) -> void:
 	st["n"] = 0.0
 	st["cleared_day"] = day
 	st["resettle_day"] = day + int(round(float(rec(id).get("resettle_days", 30)) * rule("resettle")))
 
 
 func is_cleared(st: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_cleared_q119(st)
+	ValleyLife.QE("wild_nests.is_cleared", _qt)
+	return _qr
+
+
+func is_cleared_q119(st: Dictionary) -> bool:
 	return float(st.get("n", 0.0)) <= 0.0
 
 
 ## Raids paused (driven off) until `day` (exclusive).
 func pause(st: Dictionary, until_day: int) -> void:
+	var _qt := ValleyLife.QB()
+	pause_q119(st, until_day)
+	ValleyLife.QE("wild_nests.pause", _qt)
+
+
+func pause_q119(st: Dictionary, until_day: int) -> void:
 	st["paused_until"] = maxi(int(st.get("paused_until", -1)), until_day)
 
 
 ## LairSim's stage for N/K (0 sign .. 4 overflowing).
 func stage_of(id: String, st: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = stage_of_q119(id, st)
+	ValleyLife.QE("wild_nests.stage_of", _qt)
+	return _qr
+
+
+func stage_of_q119(id: String, st: Dictionary) -> int:
 	var frac := float(st.get("n", 0.0)) / maxf(1.0, float(rec(id).get("capacity", 1)))
 	var s := 0
 	for t: float in STAGE_THRESHOLDS:
@@ -231,6 +375,13 @@ func stage_of(id: String, st: Dictionary) -> int:
 
 ## How much this nest presses on the roads now: N/K x roam(season) x activity(hour), 0 when empty or driven off.
 func pressure(id: String, st: Dictionary, day: int, hour: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = pressure_q119(id, st, day, hour)
+	ValleyLife.QE("wild_nests.pressure", _qt)
+	return _qr
+
+
+func pressure_q119(id: String, st: Dictionary, day: int, hour: float) -> float:
 	if is_cleared(st) or int(st.get("paused_until", -1)) > day:
 		return 0.0
 	var frac := float(st.get("n", 0.0)) / maxf(1.0, float(rec(id).get("capacity", 1)))
@@ -239,6 +390,13 @@ func pressure(id: String, st: Dictionary, day: int, hour: float) -> float:
 
 ## The chance a stalk succeeds: thick game and a moving hour help; reading the sign first helps more.
 func stalk_chance(id: String, st: Dictionary, hour: float, tracked: bool) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = stalk_chance_q119(id, st, hour, tracked)
+	ValleyLife.QE("wild_nests.stalk_chance", _qt)
+	return _qr
+
+
+func stalk_chance_q119(id: String, st: Dictionary, hour: float, tracked: bool) -> float:
 	var frac := float(st.get("n", 0.0)) / maxf(1.0, float(rec(id).get("capacity", 1)))
 	var p := 0.2 + 0.6 * frac * activity_at(hour)
 	if tracked:
@@ -248,12 +406,26 @@ func stalk_chance(id: String, st: Dictionary, hour: float, tracked: bool) -> flo
 
 ## Snares set yesterday (or earlier) catch by how thick the ground is: 0..2.
 func snare_catch(id: String, st: Dictionary, roll: float) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = snare_catch_q119(id, st, roll)
+	ValleyLife.QE("wild_nests.snare_catch", _qt)
+	return _qr
+
+
+func snare_catch_q119(id: String, st: Dictionary, roll: float) -> int:
 	var frac := float(st.get("n", 0.0)) / maxf(1.0, float(rec(id).get("capacity", 1)))
 	return clampi(int(floor(frac * 2.0 + roll)), 0, 2)
 
 
 ## A word for how thick a ground is (ground_band).
 func band_word(id: String, st: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = band_word_q119(id, st)
+	ValleyLife.QE("wild_nests.band_word", _qt)
+	return _qr
+
+
+func band_word_q119(id: String, st: Dictionary) -> String:
 	var bands: Array = words().get("ground_band", ["?"])
 	var frac := float(st.get("n", 0.0)) / maxf(1.0, float(rec(id).get("capacity", 1)))
 	return String(bands[clampi(int(floor(frac * float(bands.size()))), 0, bands.size() - 1)])

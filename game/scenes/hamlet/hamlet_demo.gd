@@ -145,24 +145,59 @@ var _control_legacy := false
 
 
 func is_automated_mode() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_automated_mode_q41()
+	ValleyLife.QE("hamlet_demo.is_automated_mode", _qt)
+	return _qr
+
+
+func is_automated_mode_q41() -> bool:
 	return _sweep_mode or _check_boot or _shot_path != ""
 
 
 func is_rebuilding() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_rebuilding_q41()
+	ValleyLife.QE("hamlet_demo.is_rebuilding", _qt)
+	return _qr
+
+
+func is_rebuilding_q41() -> bool:
 	return _rebuilding
 
 
 func current_day_label() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = current_day_label_q41()
+	ValleyLife.QE("hamlet_demo.current_day_label", _qt)
+	return _qr
+
+
+func current_day_label_q41() -> String:
 	return "%s (%.2f)" % [_day_phase_name(_day_t), _day_t]
 
 
 func current_camera_label() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = current_camera_label_q41()
+	ValleyLife.QE("hamlet_demo.current_camera_label", _qt)
+	return _qr
+
+
+func current_camera_label_q41() -> String:
 	if player_ctrl != null and player_ctrl.view == &"tp":
 		return "3rd Person"
 	return "1st Person"
 
 
 static func _day_phase_name(t: float) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _day_phase_name_q41(t)
+	ValleyLife.QE("hamlet_demo._day_phase_name", _qt)
+	return _qr
+
+
+static func _day_phase_name_q41(t: float) -> String:
 	var f := fposmod(t, 1.0)
 	if f < 0.14 or f >= 0.90:
 		return "Morning Home"
@@ -174,6 +209,12 @@ static func _day_phase_name(t: float) -> String:
 
 
 func _parse_cli_args(args: PackedStringArray) -> void:
+	var _qt := ValleyLife.QB()
+	_parse_cli_args_q41(args)
+	ValleyLife.QE("hamlet_demo._parse_cli_args", _qt)
+
+
+func _parse_cli_args_q41(args: PackedStringArray) -> void:
 	for raw: String in args:
 		var a := raw.strip_edges()
 		if a == "--test-sweep" or a == "test-sweep":
@@ -203,6 +244,13 @@ func _parse_cli_args(args: PackedStringArray) -> void:
 
 
 func _check_startup_prereqs() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _check_startup_prereqs_q41()
+	ValleyLife.QE("hamlet_demo._check_startup_prereqs", _qt)
+	return _qr
+
+
+func _check_startup_prereqs_q41() -> String:
 	if _control_nodata:
 		DataRoot.reset(OS.get_executable_path().get_base_dir().path_join("__missing_data__"))
 	var data_err := DataRoot.missing_error(HAMLET_REQUIRED_DATA)
@@ -218,6 +266,12 @@ func _check_startup_prereqs() -> String:
 
 
 func _fail_fast(msg: String, exit_code := 2) -> void:
+	var _qt := ValleyLife.QB()
+	_fail_fast_q41(msg, exit_code)
+	ValleyLife.QE("hamlet_demo._fail_fast", _qt)
+
+
+func _fail_fast_q41(msg: String, exit_code := 2) -> void:
 	printerr(msg)
 	set_process(false)
 	set_physics_process(false)
@@ -230,6 +284,12 @@ func _fail_fast(msg: String, exit_code := 2) -> void:
 
 
 func _show_error_modal(title_txt: String, msg: String, exit_code := 2) -> void:
+	var _qt := ValleyLife.QB()
+	_show_error_modal_q41(title_txt, msg, exit_code)
+	ValleyLife.QE("hamlet_demo._show_error_modal", _qt)
+
+
+func _show_error_modal_q41(title_txt: String, msg: String, exit_code := 2) -> void:
 	if data_error_modal != null:
 		data_error_modal.queue_free()
 	data_error_modal = CanvasLayer.new()
@@ -287,6 +347,12 @@ func _show_error_modal(title_txt: String, msg: String, exit_code := 2) -> void:
 
 
 func _ready() -> void:
+	var _qt := ValleyLife.QB()
+	_ready_q41()
+	ValleyLife.QE("hamlet_demo._ready", _qt)
+
+
+func _ready_q41() -> void:
 	var args := OS.get_cmdline_user_args()
 	_parse_cli_args(args)
 	_dev_shortcuts = _DevGate.dev_tools_enabled() and (args.has(DEV_SHORTCUT_ARG) or OS.get_cmdline_args().has(DEV_SHORTCUT_ARG))
@@ -373,10 +439,22 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q41()
+	ValleyLife.QE("hamlet_demo._exit_tree", _qt)
+
+
+func _exit_tree_q41() -> void:
 	prepare_for_teardown()
 
 
 func prepare_for_teardown() -> void:
+	var _qt := ValleyLife.QB()
+	prepare_for_teardown_q41()
+	ValleyLife.QE("hamlet_demo.prepare_for_teardown", _qt)
+
+
+func prepare_for_teardown_q41() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
@@ -429,16 +507,37 @@ var _road_run0 := -1.0                # the sky's run minutes when the place sto
 
 ## Minutes gone by here, by the sky (RealmLauncher asks every place this as he leaves it).
 func interior_elapsed_minutes() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = interior_elapsed_minutes_q41()
+	ValleyLife.QE("hamlet_demo.interior_elapsed_minutes", _qt)
+	return _qr
+
+
+func interior_elapsed_minutes_q41() -> int:
 	return maxi(0, floori(atmosphere_rig.get_run_minutes() - _road_run0)) if _road_run0 >= 0.0 and atmosphere_rig != null and is_instance_valid(atmosphere_rig) else 0
 
 
 ## His land here as he leaves it (RealmLauncher asks on the road out).
 func upland_out() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = upland_out_q41()
+	ValleyLife.QE("hamlet_demo.upland_out", _qt)
+	return _qr
+
+
+func upland_out_q41() -> Dictionary:
 	return upland_place.out() if upland_place != null and is_instance_valid(upland_place) else upland_ctx
 
 
 ## The tick the calendar shows: a traveller's by the sky he stands under, else the residents' own round.
 func _shown_tick() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _shown_tick_q41()
+	ValleyLife.QE("hamlet_demo._shown_tick", _qt)
+	return _qr
+
+
+func _shown_tick_q41() -> int:
 	var t := _compute_hamlet_tick()
 	if road_minute < 0 or atmosphere_rig == null or not is_instance_valid(atmosphere_rig):
 		return t
@@ -446,6 +545,12 @@ func _shown_tick() -> int:
 
 
 func apply_session_config(cfg: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	apply_session_config_q41(cfg)
+	ValleyLife.QE("hamlet_demo.apply_session_config", _qt)
+
+
+func apply_session_config_q41(cfg: Dictionary) -> void:
 	road_minute = int(cfg.get("road_minute", -1))
 	upland_ctx = (cfg["upland"] as Dictionary).duplicate(true) if cfg.get("upland") is Dictionary else {}
 	if road_minute >= 0:
@@ -457,6 +562,13 @@ func apply_session_config(cfg: Dictionary) -> void:
 
 
 func _is_automated_test_run() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_automated_test_run_q41()
+	ValleyLife.QE("hamlet_demo._is_automated_test_run", _qt)
+	return _qr
+
+
+func _is_automated_test_run_q41() -> bool:
 	if DisplayServer.get_name() == "headless" or is_automated_mode():
 		return true
 	var cmd_args := OS.get_cmdline_args()
@@ -464,10 +576,22 @@ func _is_automated_test_run() -> bool:
 
 
 static func _ensure_screen_actions() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_screen_actions_q41()
+	ValleyLife.QE("hamlet_demo._ensure_screen_actions", _qt)
+
+
+static func _ensure_screen_actions_q41() -> void:
 	PlayerController._ensure_actions()      # keys come from data/input/actions.json, nowhere else
 
 
 func _setup_audio_stack() -> void:
+	var _qt := ValleyLife.QB()
+	_setup_audio_stack_q41()
+	ValleyLife.QE("hamlet_demo._setup_audio_stack", _qt)
+
+
+func _setup_audio_stack_q41() -> void:
 	var was_muted := AudioServer.is_bus_mute(0)
 	sound_bank = SoundBankT.new()
 	sound_bank.name = "SoundBank"
@@ -494,6 +618,12 @@ func _setup_audio_stack() -> void:
 
 
 func _setup_world_hud() -> void:
+	var _qt := ValleyLife.QB()
+	_setup_world_hud_q41()
+	ValleyLife.QE("hamlet_demo._setup_world_hud", _qt)
+
+
+func _setup_world_hud_q41() -> void:
 	world_hud = WorldHudT.new()
 	world_hud.name = "WorldHudOrchestrator"
 	world_hud.player_slot = local_slot
@@ -509,6 +639,12 @@ func _setup_world_hud() -> void:
 
 
 func _on_world_hud_modal_state_changed(sl: int, _state: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_world_hud_modal_state_changed_q41(sl, _state)
+	ValleyLife.QE("hamlet_demo._on_world_hud_modal_state_changed", _qt)
+
+
+func _on_world_hud_modal_state_changed_q41(sl: int, _state: Dictionary) -> void:
 	if sl != local_slot or world_hud == null:
 		return
 	var any_modal := world_hud.is_any_modal_open()
@@ -525,6 +661,12 @@ func _on_world_hud_modal_state_changed(sl: int, _state: Dictionary) -> void:
 
 
 func _on_station_modal_toggled(is_open: bool, _station_id: String, sl: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_station_modal_toggled_q41(is_open, _station_id, sl)
+	ValleyLife.QE("hamlet_demo._on_station_modal_toggled", _qt)
+
+
+func _on_station_modal_toggled_q41(is_open: bool, _station_id: String, sl: int) -> void:
 	if sl != local_slot:
 		return
 	if is_open and hamlet_events != null and is_instance_valid(hamlet_events) and hamlet_events.is_modal_open():
@@ -537,10 +679,22 @@ func _on_station_modal_toggled(is_open: bool, _station_id: String, sl: int) -> v
 
 
 func _on_station_action_performed(_sl: int, _station_id: String, _action_id: String, _receipt: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_station_action_performed_q41(_sl, _station_id, _action_id, _receipt)
+	ValleyLife.QE("hamlet_demo._on_station_action_performed", _qt)
+
+
+func _on_station_action_performed_q41(_sl: int, _station_id: String, _action_id: String, _receipt: Dictionary) -> void:
 	_update_hud()
 
 
 func _on_event_modal_toggled(is_open: bool, _event_id: String, sl: int) -> void:
+	var _qt := ValleyLife.QB()
+	_on_event_modal_toggled_q41(is_open, _event_id, sl)
+	ValleyLife.QE("hamlet_demo._on_event_modal_toggled", _qt)
+
+
+func _on_event_modal_toggled_q41(is_open: bool, _event_id: String, sl: int) -> void:
 	if sl != local_slot:
 		return
 	if is_open and hamlet_stations != null and is_instance_valid(hamlet_stations) and hamlet_stations.is_modal_open():
@@ -553,10 +707,23 @@ func _on_event_modal_toggled(is_open: bool, _event_id: String, sl: int) -> void:
 
 
 func _on_event_action_performed(_sl: int, _event_id: String, _action_id: String, _receipt: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_event_action_performed_q41(_sl, _event_id, _action_id, _receipt)
+	ValleyLife.QE("hamlet_demo._on_event_action_performed", _qt)
+
+
+func _on_event_action_performed_q41(_sl: int, _event_id: String, _action_id: String, _receipt: Dictionary) -> void:
 	_update_hud()
 
 
 func _is_station_prompt_suppressed() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _is_station_prompt_suppressed_q41()
+	ValleyLife.QE("hamlet_demo._is_station_prompt_suppressed", _qt)
+	return _qr
+
+
+func _is_station_prompt_suppressed_q41() -> bool:
 	if _rebuilding or _sweep_mode or _shot_path != "":
 		return true
 	if pause_menu != null and is_instance_valid(pause_menu) and pause_menu.visible:
@@ -567,6 +734,12 @@ func _is_station_prompt_suppressed() -> bool:
 
 
 func _sync_preset_index() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_preset_index_q41()
+	ValleyLife.QE("hamlet_demo._sync_preset_index", _qt)
+
+
+func _sync_preset_index_q41() -> void:
 	var best_i := 0
 	var best_d := 9.0
 	for i in DAY_PRESETS.size():
@@ -578,6 +751,13 @@ func _sync_preset_index() -> void:
 
 
 func load_history(p_ignite_year: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = load_history_q41(p_ignite_year)
+	ValleyLife.QE("hamlet_demo.load_history", _qt)
+	return _qr
+
+
+func load_history_q41(p_ignite_year: int) -> bool:
 	ignite_year = p_ignite_year
 	if audio_bridge != null:
 		if is_instance_valid(player_actor):
@@ -729,6 +909,13 @@ var stands_moved_clear := 0
 
 
 func keep_out_zones() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = keep_out_zones_q41()
+	ValleyLife.QE("hamlet_demo.keep_out_zones", _qt)
+	return _qr
+
+
+func keep_out_zones_q41() -> Array:
 	var recs: Array = []
 	if hamlet_stations != null and is_instance_valid(hamlet_stations):
 		recs.append_array(hamlet_stations.list_stations())
@@ -748,6 +935,12 @@ func keep_out_zones() -> Array:
 
 
 func _mount_hamlet_stations(site: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_mount_hamlet_stations_q41(site)
+	ValleyLife.QE("hamlet_demo._mount_hamlet_stations", _qt)
+
+
+func _mount_hamlet_stations_q41(site: Dictionary) -> void:
 	hamlet_stations = ActivityStationsT.new()
 	hamlet_stations.name = "HamletActivityStations"
 	add_child(hamlet_stations)
@@ -761,6 +954,12 @@ func _mount_hamlet_stations(site: Dictionary) -> void:
 
 
 func _mount_hamlet_events(site: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_mount_hamlet_events_q41(site)
+	ValleyLife.QE("hamlet_demo._mount_hamlet_events", _qt)
+
+
+func _mount_hamlet_events_q41(site: Dictionary) -> void:
 	hamlet_events = LivingEventsT.new()
 	hamlet_events.name = "HamletLivingEvents"
 	add_child(hamlet_events)
@@ -774,27 +973,61 @@ func _mount_hamlet_events(site: Dictionary) -> void:
 
 
 func action_open_hamlet_event(event_id: String, slot_id: int = -1) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = action_open_hamlet_event_q41(event_id, slot_id)
+	ValleyLife.QE("hamlet_demo.action_open_hamlet_event", _qt)
+	return _qr
+
+
+func action_open_hamlet_event_q41(event_id: String, slot_id: int = -1) -> Dictionary:
 	if hamlet_events == null or not is_instance_valid(hamlet_events):
 		return {"ok": false, "error": "hamlet_events_unmounted"}
 	return hamlet_events.open_event(event_id, slot_id)
 
 
 func action_close_hamlet_event(recapture_mouse: bool = true) -> void:
+	var _qt := ValleyLife.QB()
+	action_close_hamlet_event_q41(recapture_mouse)
+	ValleyLife.QE("hamlet_demo.action_close_hamlet_event", _qt)
+
+
+func action_close_hamlet_event_q41(recapture_mouse: bool = true) -> void:
 	if hamlet_events != null and is_instance_valid(hamlet_events):
 		hamlet_events.close_modal(recapture_mouse)
 
 
 func is_hamlet_event_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_hamlet_event_open_q41()
+	ValleyLife.QE("hamlet_demo.is_hamlet_event_open", _qt)
+	return _qr
+
+
+func is_hamlet_event_open_q41() -> bool:
 	return hamlet_events != null and is_instance_valid(hamlet_events) and hamlet_events.is_modal_open()
 
 
 func get_hamlet_event_positions() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_hamlet_event_positions_q41()
+	ValleyLife.QE("hamlet_demo.get_hamlet_event_positions", _qt)
+	return _qr
+
+
+func get_hamlet_event_positions_q41() -> Dictionary:
 	if hamlet_events == null or not is_instance_valid(hamlet_events):
 		return {}
 	return hamlet_events.get_event_positions()
 
 
 func _resolve_hamlet_biome_id(site: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _resolve_hamlet_biome_id_q41(site)
+	ValleyLife.QE("hamlet_demo._resolve_hamlet_biome_id", _qt)
+	return _qr
+
+
+func _resolve_hamlet_biome_id_q41(site: Dictionary) -> String:
 	var raw := String(site.get("biome", "")).strip_edges().to_lower()
 	if raw != "":
 		if raw == "upland_pine":
@@ -807,6 +1040,13 @@ func _resolve_hamlet_biome_id(site: Dictionary) -> String:
 
 
 func _resolve_hamlet_culture_id(site: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _resolve_hamlet_culture_id_q41(site)
+	ValleyLife.QE("hamlet_demo._resolve_hamlet_culture_id", _qt)
+	return _qr
+
+
+func _resolve_hamlet_culture_id_q41(site: Dictionary) -> String:
 	var c_v: Variant = site.get("culture_id", site.get("culture", "hearthfolk"))
 	if c_v is String or c_v is StringName:
 		var cs := String(c_v).strip_edges().to_lower()
@@ -820,6 +1060,12 @@ func _resolve_hamlet_culture_id(site: Dictionary) -> String:
 ## its own seed. The snapshot is taken at the start of the Chronicle day, so the rig's clock starts where a
 ## journey's does (08:30) and runs at the game's day length, as in the valley.
 func _mount_atmosphere() -> void:
+	var _qt := ValleyLife.QB()
+	_mount_atmosphere_q41()
+	ValleyLife.QE("hamlet_demo._mount_atmosphere", _qt)
+
+
+func _mount_atmosphere_q41() -> void:
 	if atmosphere_rig != null and is_instance_valid(atmosphere_rig):
 		return
 	var tick := maxi(0, _compute_hamlet_tick())
@@ -842,12 +1088,25 @@ func _mount_atmosphere() -> void:
 
 
 func _compute_hamlet_tick() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _compute_hamlet_tick_q41()
+	ValleyLife.QE("hamlet_demo._compute_hamlet_tick", _qt)
+	return _qr
+
+
+func _compute_hamlet_tick_q41() -> int:
 	var base_tick := int(site_data.get("tick", hamlet_years * 360 * 1440))
 	var day_start := (base_tick / 1440) * 1440
 	return day_start + int(round(fposmod(_day_t, 1.0) * 1440.0))
 
 
 func _bind_world_hud_to_hamlet(site: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_bind_world_hud_to_hamlet_q41(site)
+	ValleyLife.QE("hamlet_demo._bind_world_hud_to_hamlet", _qt)
+
+
+func _bind_world_hud_to_hamlet_q41(site: Dictionary) -> void:
 	if world_hud == null:
 		return
 	var setl_id := int(site.get("id", (3 << 56) | hamlet_settlement))
@@ -919,17 +1178,37 @@ func _bind_world_hud_to_hamlet(site: Dictionary) -> void:
 
 ## Registers a rectangular water volume (voxel coords) into HamletDemo's live SwimController WaterField.
 func register_water_volume(x0: int, z0: int, x1: int, z1: int, surface_y_vox: float) -> void:
+	var _qt := ValleyLife.QB()
+	register_water_volume_q41(x0, z0, x1, z1, surface_y_vox)
+	ValleyLife.QE("hamlet_demo.register_water_volume", _qt)
+
+
+func register_water_volume_q41(x0: int, z0: int, x1: int, z1: int, surface_y_vox: float) -> void:
 	if water_field != null:
 		water_field.fill_rect(x0, z0, x1, z1, surface_y_vox)
 
 
 func _query_water_y(world_pos: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _query_water_y_q41(world_pos)
+	ValleyLife.QE("hamlet_demo._query_water_y", _qt)
+	return _qr
+
+
+func _query_water_y_q41(world_pos: Vector3) -> float:
 	if water_field == null:
 		return -INF
 	return water_field.query_world_y(world_pos)
 
 
 func _hamlet_surface_for_actor(_actor: RigActor, at: Vector3) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _hamlet_surface_for_actor_q41(_actor, at)
+	ValleyLife.QE("hamlet_demo._hamlet_surface_for_actor", _qt)
+	return _qr
+
+
+func _hamlet_surface_for_actor_q41(_actor: RigActor, at: Vector3) -> int:
 	if world == null or hamlet.is_empty():
 		return VoxelPalette.Surface.GRASS
 	var vf := world.vox(at)
@@ -953,6 +1232,13 @@ func _hamlet_surface_for_actor(_actor: RigActor, at: Vector3) -> int:
 
 
 func _needs_env_for_player() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _needs_env_for_player_q41()
+	ValleyLife.QE("hamlet_demo._needs_env_for_player", _qt)
+	return _qr
+
+
+func _needs_env_for_player_q41() -> Dictionary:
 	var near_hearth := false
 	if world != null and is_instance_valid(player_actor) and hamlet.has("anchors"):
 		var lamps: Array = (hamlet["anchors"] as Dictionary).get("lamps", [])
@@ -974,6 +1260,12 @@ func _needs_env_for_player() -> Dictionary:
 
 
 func _on_needs_bark(sl: int, kind: StringName, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_needs_bark_q41(sl, kind, text)
+	ValleyLife.QE("hamlet_demo._on_needs_bark", _qt)
+
+
+func _on_needs_bark_q41(sl: int, kind: StringName, text: String) -> void:
 	if sl != local_slot or sound_bank == null:
 		return
 	var hv: HeroVoice = player_actor.get_node_or_null(^"HeroVoice") as HeroVoice if is_instance_valid(player_actor) else null
@@ -984,6 +1276,12 @@ func _on_needs_bark(sl: int, kind: StringName, text: String) -> void:
 
 
 func _physics_process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_physics_process_q41(dt)
+	ValleyLife.QE("hamlet_demo._physics_process", _qt)
+
+
+func _physics_process_q41(dt: float) -> void:
 	if not _ready_done or _rebuilding:
 		return
 	if needs_sim != null and swim_controller != null and is_instance_valid(player_actor):
@@ -991,6 +1289,12 @@ func _physics_process(dt: float) -> void:
 
 
 func request_history_toggle() -> void:
+	var _qt := ValleyLife.QB()
+	request_history_toggle_q41()
+	ValleyLife.QE("hamlet_demo.request_history_toggle", _qt)
+
+
+func request_history_toggle_q41() -> void:
 	if _rebuilding:
 		return
 	var next_ignite := 20 if ignite_year < 0 else -1
@@ -1019,6 +1323,12 @@ func _rebuild_history_async(next_ignite: int) -> void:
 
 
 func set_day_time(t: float) -> void:
+	var _qt := ValleyLife.QB()
+	set_day_time_q41(t)
+	ValleyLife.QE("hamlet_demo.set_day_time", _qt)
+
+
+func set_day_time_q41(t: float) -> void:
 	_day_t = fposmod(t, 1.0)
 	_sync_preset_index()
 	for npc: HamletNpcActor in npc_actors:
@@ -1028,17 +1338,35 @@ func set_day_time(t: float) -> void:
 
 
 func cycle_time_of_day() -> void:
+	var _qt := ValleyLife.QB()
+	cycle_time_of_day_q41()
+	ValleyLife.QE("hamlet_demo.cycle_time_of_day", _qt)
+
+
+func cycle_time_of_day_q41() -> void:
 	_preset_idx = (_preset_idx + 1) % DAY_PRESETS.size()
 	set_day_time(DAY_PRESETS[_preset_idx])
 
 
 func toggle_camera_view() -> void:
+	var _qt := ValleyLife.QB()
+	toggle_camera_view_q41()
+	ValleyLife.QE("hamlet_demo.toggle_camera_view", _qt)
+
+
+func toggle_camera_view_q41() -> void:
 	if player_ctrl != null:
 		player_ctrl.toggle_view()
 	_update_hud()
 
 
 func apply_client_prefs() -> void:
+	var _qt := ValleyLife.QB()
+	apply_client_prefs_q41()
+	ValleyLife.QE("hamlet_demo.apply_client_prefs", _qt)
+
+
+func apply_client_prefs_q41() -> void:
 	if prefs_store == null:
 		return
 	if player_ctrl != null:
@@ -1061,6 +1389,12 @@ func apply_client_prefs() -> void:
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q41(dt)
+	ValleyLife.QE("hamlet_demo._process", _qt)
+
+
+func _process_q41(dt: float) -> void:
 	if not _ready_done or _rebuilding:
 		return
 	if _road_run0 < 0.0 and atmosphere_rig != null and is_instance_valid(atmosphere_rig):
@@ -1096,6 +1430,12 @@ func _process(dt: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var _qt := ValleyLife.QB()
+	_unhandled_input_q41(event)
+	ValleyLife.QE("hamlet_demo._unhandled_input", _qt)
+
+
+func _unhandled_input_q41(event: InputEvent) -> void:
 	if not _ready_done or _rebuilding or is_automated_mode():
 		return
 	if pause_menu != null and pause_menu.visible:
@@ -1151,6 +1491,12 @@ func _unhandled_input(event: InputEvent) -> void:
 # ================================================================== HUD, Pause Menu & Loading Banner
 
 func _setup_hud() -> void:
+	var _qt := ValleyLife.QB()
+	_setup_hud_q41()
+	ValleyLife.QE("hamlet_demo._setup_hud", _qt)
+
+
+func _setup_hud_q41() -> void:
 	if _sweep_mode:
 		return
 	# Lane scenes: the player's HUD (vitals, crosshair, prompt in player words, F1 help), as in the inn and valley.
@@ -1205,6 +1551,12 @@ func _setup_hud() -> void:
 
 
 func _setup_loading_banner() -> void:
+	var _qt := ValleyLife.QB()
+	_setup_loading_banner_q41()
+	ValleyLife.QE("hamlet_demo._setup_loading_banner", _qt)
+
+
+func _setup_loading_banner_q41() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	_loading_layer = CanvasLayer.new()
@@ -1250,6 +1602,12 @@ func _setup_loading_banner() -> void:
 
 
 func _show_loading(title_txt: String, sub_txt: String) -> void:
+	var _qt := ValleyLife.QB()
+	_show_loading_q41(title_txt, sub_txt)
+	ValleyLife.QE("hamlet_demo._show_loading", _qt)
+
+
+func _show_loading_q41(title_txt: String, sub_txt: String) -> void:
 	if _loading_layer == null:
 		return
 	_loading_title.text = title_txt
@@ -1258,11 +1616,23 @@ func _show_loading(title_txt: String, sub_txt: String) -> void:
 
 
 func _hide_loading() -> void:
+	var _qt := ValleyLife.QB()
+	_hide_loading_q41()
+	ValleyLife.QE("hamlet_demo._hide_loading", _qt)
+
+
+func _hide_loading_q41() -> void:
 	if _loading_layer != null:
 		_loading_layer.visible = false
 
 
 func _setup_pause_menu() -> void:
+	var _qt := ValleyLife.QB()
+	_setup_pause_menu_q41()
+	ValleyLife.QE("hamlet_demo._setup_pause_menu", _qt)
+
+
+func _setup_pause_menu_q41() -> void:
 	if _sweep_mode:
 		return
 	pause_menu = PauseMenuT.new()
@@ -1273,6 +1643,12 @@ func _setup_pause_menu() -> void:
 
 
 func _update_hud() -> void:
+	var _qt := ValleyLife.QB()
+	_update_hud_q41()
+	ValleyLife.QE("hamlet_demo._update_hud", _qt)
+
+
+func _update_hud_q41() -> void:
 	if _hud_title == null:
 		return
 	var mode_s := "IGN — Year-20 Fire" if ignite_year >= 0 else "CTL — No Fire"
@@ -1293,6 +1669,12 @@ func _update_hud() -> void:
 ## Lane scenes: vitals every frame; the prompt (what the player looks at, InteractPick, the same choice the
 ## interact key makes in _unhandled_input) at 15 Hz; everything steps aside under a modal, pause or dialogue.
 func _update_player_hud(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_update_player_hud_q41(dt)
+	ValleyLife.QE("hamlet_demo._update_player_hud", _qt)
+
+
+func _update_player_hud_q41(dt: float) -> void:
 	if player_hud == null or not is_instance_valid(player_hud):
 		return
 	player_hud.update_actor(player_actor, dt)
@@ -1314,6 +1696,13 @@ func _update_player_hud(dt: float) -> void:
 
 ## What the interact key would do now, as [[action, words]] (empty: nothing in reach).
 func hamlet_prompt_pairs() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = hamlet_prompt_pairs_q41()
+	ValleyLife.QE("hamlet_demo.hamlet_prompt_pairs", _qt)
+	return _qr
+
+
+func hamlet_prompt_pairs_q41() -> Array:
 	if not is_instance_valid(player_actor):
 		return []
 	if player_actor.is_down():
@@ -1333,6 +1722,13 @@ func hamlet_prompt_pairs() -> Array:
 ## Where the player looks, flat: the camera in third person (the hero may face elsewhere), the hero's facing in
 ## first person (the view turns the hero).
 func interact_forward() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = interact_forward_q41()
+	ValleyLife.QE("hamlet_demo.interact_forward", _qt)
+	return _qr
+
+
+func interact_forward_q41() -> Vector3:
 	if player_ctrl != null and player_ctrl.view == &"tp" and player_ctrl.cam != null and player_ctrl.cam.is_inside_tree():
 		var f := -player_ctrl.cam.global_basis.z
 		if Vector2(f.x, f.z).length() > 0.01:
@@ -1343,6 +1739,13 @@ func interact_forward() -> Vector3:
 
 ## Everything the interact key can reach here: residents (HamletTalk), the stations and the fair's sites.
 func interact_candidates() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q41()
+	ValleyLife.QE("hamlet_demo.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q41() -> Array:
 	var out: Array = HamletTalk.of(self).pick_candidates()
 	if upland_place != null and is_instance_valid(upland_place):
 		out = out.filter(func(c: Dictionary) -> bool: return not upland_place.is_hand(String(c.get("key", ""))))
@@ -1356,6 +1759,13 @@ func interact_candidates() -> Array:
 
 ## What the interact key would use now ({} when nothing): kind "talk" (key, name), "station" or "event" (site_id).
 func interact_target() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = interact_target_q41()
+	ValleyLife.QE("hamlet_demo.interact_target", _qt)
+	return _qr
+
+
+func interact_target_q41() -> Dictionary:
 	if not is_instance_valid(player_actor) or player_actor.is_down():
 		return {}
 	return _interact_pick.pick(interact_candidates(), player_actor.global_position, interact_forward())
@@ -1363,6 +1773,13 @@ func interact_target() -> Dictionary:
 
 ## Uses `t` (from interact_target); true when something opened.
 func use_interact_target(t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q41(t)
+	ValleyLife.QE("hamlet_demo.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q41(t: Dictionary) -> bool:
 	match String(t.get("kind", "")):
 		ValleyUplandPlace.SPEC_KIND:
 			return upland_place.open(String(t.get("ref", "")))
@@ -1379,6 +1796,13 @@ func use_interact_target(t: Dictionary) -> bool:
 
 ## The resident's own name, as the talk panel shows it (the stamped resident's "name" is a role, "House 16 Spouse").
 func _resident_name(cand: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _resident_name_q41(cand)
+	ValleyLife.QE("hamlet_demo._resident_name", _qt)
+	return _qr
+
+
+func _resident_name_q41(cand: Dictionary) -> String:
 	var talk := HamletTalk.of(self)
 	var pid := talk._person_for(cand)
 	var st: Object = talk._store()
@@ -1392,6 +1816,12 @@ func _resident_name(cand: Dictionary) -> String:
 ## Lane scenes: the stations' and the fair's own prompt cards and floating "[E] ..." signs give way to the player's
 ## HUD prompt (their panels keep their state for scripts; only their layers and the signs are hidden).
 func _adopt_station_prompts() -> void:
+	var _qt := ValleyLife.QB()
+	_adopt_station_prompts_q41()
+	ValleyLife.QE("hamlet_demo._adopt_station_prompts", _qt)
+
+
+func _adopt_station_prompts_q41() -> void:
 	if player_hud == null:
 		return
 	for host: Node in [hamlet_stations, hamlet_events]:
@@ -1405,6 +1835,13 @@ func _adopt_station_prompts() -> void:
 
 
 func get_hud_stats_text() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = get_hud_stats_text_q41()
+	ValleyLife.QE("hamlet_demo.get_hud_stats_text", _qt)
+	return _qr
+
+
+func get_hud_stats_text_q41() -> String:
 	return _hud_stats.text if _hud_stats != null and is_instance_valid(_hud_stats) else ""
 
 

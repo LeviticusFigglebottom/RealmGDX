@@ -27,6 +27,13 @@ static var _doc_cache: Dictionary = {}
 
 
 static func doc() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = doc_q114()
+	ValleyLife.QE("wayside_model.doc", _qt)
+	return _qr
+
+
+static func doc_q114() -> Dictionary:
 	if _doc_cache.is_empty():
 		var d: Variant = DataRoot.load_json(DOC_PATH)
 		_doc_cache = d if d is Dictionary else {}
@@ -34,10 +41,24 @@ static func doc() -> Dictionary:
 
 
 static func dens(d: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = dens_q114(d)
+	ValleyLife.QE("wayside_model.dens", _qt)
+	return _qr
+
+
+static func dens_q114(d: Dictionary) -> Dictionary:
 	return d.get("density", {}) as Dictionary
 
 
 static func clamp_knob(d: Dictionary, k: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = clamp_knob_q114(d, k)
+	ValleyLife.QE("wayside_model.clamp_knob", _qt)
+	return _qr
+
+
+static func clamp_knob_q114(d: Dictionary, k: float) -> float:
 	var dd := dens(d)
 	if not is_finite(k):
 		return float(dd.get("knob_default", 1.0))
@@ -46,6 +67,13 @@ static func clamp_knob(d: Dictionary, k: float) -> float:
 
 ## True when `hour` lies in the named span (or [from, to]); to < from wraps midnight.
 static func in_span(d: Dictionary, span: Variant, hour: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = in_span_q114(d, span, hour)
+	ValleyLife.QE("wayside_model.in_span", _qt)
+	return _qr
+
+
+static func in_span_q114(d: Dictionary, span: Variant, hour: float) -> bool:
 	var sp: Variant = span
 	if span is String:
 		sp = (d.get("hours", {}) as Dictionary).get(String(span), [0, 24])
@@ -59,10 +87,24 @@ static func in_span(d: Dictionary, span: Variant, hour: float) -> bool:
 
 
 static func is_night(d: Dictionary, hour: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_night_q114(d, hour)
+	ValleyLife.QE("wayside_model.is_night", _qt)
+	return _qr
+
+
+static func is_night_q114(d: Dictionary, hour: float) -> bool:
 	return in_span(d, "night", hour)
 
 
 static func _eid(text: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _eid_q114(text)
+	ValleyLife.QE("wayside_model._eid", _qt)
+	return _qr
+
+
+static func _eid_q114(text: String) -> int:
 	return RealmRng.hash_string(text) ^ SALT
 
 
@@ -74,6 +116,13 @@ static func _eid(text: String) -> int:
 ## `junctions`: Array of Vector2. `town`: Vector2 (the market cross). `others`: the country's other settlements the roads
 ## run through, Vector3(x, z, radius): a town's square and doors are its own, no scene stands there. Adds open_len to each road.
 static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn: Callable, junctions: Array, town: Vector2, others: Array = []) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = sites_for_q114(d, roads, anchors, water_fn, junctions, town, others)
+	ValleyLife.QE("wayside_model.sites_for", _qt)
+	return _qr
+
+
+static func sites_for_q114(d: Dictionary, roads: Dictionary, anchors: Array, water_fn: Callable, junctions: Array, town: Vector2, others: Array = []) -> Array:
 	var dd := dens(d)
 	var vg: Dictionary = d.get("vignettes", {})
 	var zones: Dictionary = d.get("zones", {})
@@ -140,6 +189,13 @@ static func sites_for(d: Dictionary, roads: Dictionary, anchors: Array, water_fn
 
 ## Whether `p` lies within one of `others` (Vector3(x, z, radius)).
 static func in_other_town(p: Vector2, others: Array) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = in_other_town_q114(p, others)
+	ValleyLife.QE("wayside_model.in_other_town", _qt)
+	return _qr
+
+
+static func in_other_town_q114(p: Vector2, others: Array) -> bool:
 	for o: Vector3 in others:
 		if p.distance_to(Vector2(o.x, o.y)) < o.z:
 			return true
@@ -147,6 +203,14 @@ static func in_other_town(p: Vector2, others: Array) -> bool:
 
 
 static func _site(id: String, road: String, s: float, p: Vector2, vt: String, kinds: Array, water_fn: Callable, junctions: Array,
+		town: Vector2, ford: float, jm: float, near_town: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _site_q114(id, road, s, p, vt, kinds, water_fn, junctions, town, ford, jm, near_town)
+	ValleyLife.QE("wayside_model._site", _qt)
+	return _qr
+
+
+static func _site_q114(id: String, road: String, s: float, p: Vector2, vt: String, kinds: Array, water_fn: Callable, junctions: Array,
 		town: Vector2, ford: float, jm: float, near_town: float) -> Dictionary:
 	var wd := INF
 	if water_fn.is_valid():
@@ -160,6 +224,13 @@ static func _site(id: String, road: String, s: float, p: Vector2, vt: String, ki
 
 
 static func nearest_road(roads: Dictionary, p: Vector2) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = nearest_road_q114(roads, p)
+	ValleyLife.QE("wayside_model.nearest_road", _qt)
+	return _qr
+
+
+static func nearest_road_q114(roads: Dictionary, p: Vector2) -> Dictionary:
 	var best := {"road": "", "dist": INF, "s": 0.0}
 	for rid: String in roads.keys():
 		var r: Dictionary = roads[rid]
@@ -174,6 +245,13 @@ static func nearest_road(roads: Dictionary, p: Vector2) -> Dictionary:
 
 
 static func road_xz(r: Dictionary, s: float) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = road_xz_q114(r, s)
+	ValleyLife.QE("wayside_model.road_xz", _qt)
+	return _qr
+
+
+static func road_xz_q114(r: Dictionary, s: float) -> Vector2:
 	var pts: PackedVector2Array = r["pts"]
 	var cum: PackedFloat32Array = r["cum"]
 	for i in range(1, pts.size()):
@@ -184,6 +262,13 @@ static func road_xz(r: Dictionary, s: float) -> Vector2:
 
 
 static func road_dir(r: Dictionary, s: float) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = road_dir_q114(r, s)
+	ValleyLife.QE("wayside_model.road_dir", _qt)
+	return _qr
+
+
+static func road_dir_q114(r: Dictionary, s: float) -> Vector2:
 	var a := road_xz(r, s - 1.0)
 	var b := road_xz(r, s + 1.0)
 	var v := b - a
@@ -193,6 +278,13 @@ static func road_dir(r: Dictionary, s: float) -> Vector2:
 # ------------------------------------------------------------------ scenes
 
 static func scenes(d: Dictionary, sites: Array, roads: Dictionary, world: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = scenes_q114(d, sites, roads, world)
+	ValleyLife.QE("wayside_model.scenes", _qt)
+	return _qr
+
+
+static func scenes_q114(d: Dictionary, sites: Array, roads: Dictionary, world: Dictionary) -> Dictionary:
 	var dd := dens(d)
 	var kinds: Dictionary = d.get("kinds", {})
 	var seed := int(world.get("seed", 1))
@@ -310,6 +402,13 @@ static func scenes(d: Dictionary, sites: Array, roads: Dictionary, world: Dictio
 
 
 static func _kind_weight(spec: Dictionary, night: bool) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _kind_weight_q114(spec, night)
+	ValleyLife.QE("wayside_model._kind_weight", _qt)
+	return _qr
+
+
+static func _kind_weight_q114(spec: Dictionary, night: bool) -> float:
 	if night and spec.has("night_weight"):
 		return float(spec["night_weight"])
 	return float(spec.get("weight", 1.0))
@@ -317,6 +416,13 @@ static func _kind_weight(spec: Dictionary, night: bool) -> float:
 
 ## The kind a site carries now ("" when nothing fits the hour, the season or the place).
 static func _pick_kind(d: Dictionary, st: Dictionary, seed: int, block: int, hour: float, season: String, night: bool) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _pick_kind_q114(d, st, seed, block, hour, season, night)
+	ValleyLife.QE("wayside_model._pick_kind", _qt)
+	return _qr
+
+
+static func _pick_kind_q114(d: Dictionary, st: Dictionary, seed: int, block: int, hour: float, season: String, night: bool) -> String:
 	var kinds: Dictionary = d.get("kinds", {})
 	var ks: Array = []
 	var ws: Array = []
@@ -338,6 +444,13 @@ static func _pick_kind(d: Dictionary, st: Dictionary, seed: int, block: int, hou
 
 
 static func kind_fits(d: Dictionary, spec: Dictionary, st: Dictionary, hour: float, season: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = kind_fits_q114(d, spec, st, hour, season)
+	ValleyLife.QE("wayside_model.kind_fits", _qt)
+	return _qr
+
+
+static func kind_fits_q114(d: Dictionary, spec: Dictionary, st: Dictionary, hour: float, season: String) -> bool:
 	if not in_span(d, spec.get("hours", "all"), hour):
 		return false
 	var ss: Array = spec.get("seasons", [])
@@ -351,6 +464,13 @@ static func kind_fits(d: Dictionary, spec: Dictionary, st: Dictionary, hour: flo
 
 
 static func _unique_site(sites: Array, used: Dictionary, kind: String, seed: int, day: int, junction_first: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _unique_site_q114(sites, used, kind, seed, day, junction_first)
+	ValleyLife.QE("wayside_model._unique_site", _qt)
+	return _qr
+
+
+static func _unique_site_q114(sites: Array, used: Dictionary, kind: String, seed: int, day: int, junction_first: bool) -> Dictionary:
 	var best: Dictionary = {}
 	var best_k := INF
 	for st: Dictionary in sites:
@@ -371,6 +491,13 @@ static func _unique_site(sites: Array, used: Dictionary, kind: String, seed: int
 
 
 static func _site_by_id(sites: Array, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _site_by_id_q114(sites, id)
+	ValleyLife.QE("wayside_model._site_by_id", _qt)
+	return _qr
+
+
+static func _site_by_id_q114(sites: Array, id: String) -> Dictionary:
 	for st: Dictionary in sites:
 		if String(st["id"]) == id:
 			return st
@@ -378,6 +505,13 @@ static func _site_by_id(sites: Array, id: String) -> Dictionary:
 
 
 static func _clear_of(chosen: Array, st: Dictionary, gap: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _clear_of_q114(chosen, st, gap)
+	ValleyLife.QE("wayside_model._clear_of", _qt)
+	return _qr
+
+
+static func _clear_of_q114(chosen: Array, st: Dictionary, gap: float) -> bool:
 	for sc: Dictionary in chosen:
 		if (sc["pos"] as Vector2).distance_to(st["pos"] as Vector2) < gap:
 			return false
@@ -385,6 +519,13 @@ static func _clear_of(chosen: Array, st: Dictionary, gap: float) -> bool:
 
 
 static func _scene(d: Dictionary, st: Dictionary, kind: String, seed: int, block: int, season: String, night: bool, score: float, vars: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _scene_q114(d, st, kind, seed, block, season, night, score, vars)
+	ValleyLife.QE("wayside_model._scene", _qt)
+	return _qr
+
+
+static func _scene_q114(d: Dictionary, st: Dictionary, kind: String, seed: int, block: int, season: String, night: bool, score: float, vars: Dictionary) -> Dictionary:
 	var spec: Dictionary = (d.get("kinds", {}) as Dictionary).get(kind, {})
 	var pr: Array = spec.get("people", [1, 1])
 	var eid := _eid(String(st["id"]) + ":" + kind)
@@ -411,12 +552,26 @@ static func _scene(d: Dictionary, st: Dictionary, kind: String, seed: int, block
 
 
 static func _trace_scene(_d: Dictionary, st: Dictionary, tkind: String, t: Dictionary, score: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _trace_scene_q114(_d, st, tkind, t, score)
+	ValleyLife.QE("wayside_model._trace_scene", _qt)
+	return _qr
+
+
+static func _trace_scene_q114(_d: Dictionary, st: Dictionary, tkind: String, t: Dictionary, score: float) -> Dictionary:
 	return {"id": "wayside:%s:trace" % String(st["id"]), "site": String(st["id"]), "kind": "trace", "trace_kind": tkind,
 		"road": String(st["road"]), "s": float(st["s"]), "pos": st["pos"], "people": 0, "cast": [], "fire": false, "unique": false,
 		"vars": {"year": int(t.get("year", 0)), "what": String(t.get("what", "")), "count": 0}, "score": score, "vtype": String(st["vtype"])}
 
 
 static func _fill_gaps(d: Dictionary, chosen: Array, cands: Array, sites: Array, roads: Dictionary, used: Dictionary, seed: int,
+		block: int, season: String, night: bool, hour: float) -> void:
+	var _qt := ValleyLife.QB()
+	_fill_gaps_q114(d, chosen, cands, sites, roads, used, seed, block, season, night, hour)
+	ValleyLife.QE("wayside_model._fill_gaps", _qt)
+
+
+static func _fill_gaps_q114(d: Dictionary, chosen: Array, cands: Array, sites: Array, roads: Dictionary, used: Dictionary, seed: int,
 		block: int, season: String, night: bool, hour: float) -> void:
 	var dd := dens(d)
 	var max_gap := float(dd.get("max_gap_m", 160.0))
@@ -459,6 +614,13 @@ static func _fill_gaps(d: Dictionary, chosen: Array, cands: Array, sites: Array,
 
 ## The longest stretch of road `rid` (between its first and last site) with no scene: {a, b, len}.
 static func _worst_gap(chosen: Array, sites: Array, rid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _worst_gap_q114(chosen, sites, rid)
+	ValleyLife.QE("wayside_model._worst_gap", _qt)
+	return _qr
+
+
+static func _worst_gap_q114(chosen: Array, sites: Array, rid: String) -> Dictionary:
 	var lo := INF
 	var hi := -INF
 	for st: Dictionary in sites:
@@ -482,6 +644,12 @@ static func _worst_gap(chosen: Array, sites: Array, rid: String) -> Dictionary:
 
 ## No more than cap_per_100m scenes in any 100 m of one road: the lowest scores go (never a unique scene or a trace).
 static func _cap(d: Dictionary, chosen: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_cap_q114(d, chosen)
+	ValleyLife.QE("wayside_model._cap", _qt)
+
+
+static func _cap_q114(d: Dictionary, chosen: Array) -> void:
 	var cap := int(dens(d).get("cap_per_100m", 3))
 	for _guard in 64:
 		var worst: Dictionary = {}
@@ -499,6 +667,12 @@ static func _cap(d: Dictionary, chosen: Array) -> void:
 
 
 static func _cap_people(d: Dictionary, chosen: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_cap_people_q114(d, chosen)
+	ValleyLife.QE("wayside_model._cap_people", _qt)
+
+
+static func _cap_people_q114(d: Dictionary, chosen: Array) -> void:
 	var cap := int(dens(d).get("people_cap", 40))
 	var total := 0
 	for sc: Dictionary in chosen:
@@ -519,6 +693,13 @@ static func _cap_people(d: Dictionary, chosen: Array) -> void:
 # ------------------------------------------------------------------ the measure
 
 static func density(res: Dictionary, roads: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = density_q114(res, roads)
+	ValleyLife.QE("wayside_model.density", _qt)
+	return _qr
+
+
+static func density_q114(res: Dictionary, roads: Dictionary) -> Dictionary:
 	var per: Dictionary = {}
 	var total_len := 0.0
 	var n := 0
@@ -553,6 +734,13 @@ static func density(res: Dictionary, roads: Dictionary) -> Dictionary:
 ## place}), `sites` get_sites() rows ({id, kind, poi, x, z, year, story/history}); `home` {x, z, id} in voxels.
 ## Newest first, at most traces.max, only kinds the doc words, within reach_km and the last `years`.
 static func traces_from(d: Dictionary, events: Array, sites: Array, home: Dictionary, now_year: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = traces_from_q114(d, events, sites, home, now_year)
+	ValleyLife.QE("wayside_model.traces_from", _qt)
+	return _qr
+
+
+static func traces_from_q114(d: Dictionary, events: Array, sites: Array, home: Dictionary, now_year: int) -> Array:
 	var td: Dictionary = d.get("traces", {})
 	var tk: Dictionary = td.get("kinds", {})
 	var reach_v := float(td.get("reach_km", 60.0)) * 1000.0 * 16.0
@@ -595,6 +783,13 @@ static func traces_from(d: Dictionary, events: Array, sites: Array, home: Dictio
 
 
 static func _event_kind(e: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _event_kind_q114(e)
+	ValleyLife.QE("wayside_model._event_kind", _qt)
+	return _qr
+
+
+static func _event_kind_q114(e: Dictionary) -> String:
 	for k: String in ["kind_token", "event_kind", "kind"]:
 		var v: Variant = e.get(k, null)
 		if v is String or v is StringName:
@@ -605,6 +800,13 @@ static func _event_kind(e: Dictionary) -> String:
 
 
 static func _short(t: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _short_q114(t)
+	ValleyLife.QE("wayside_model._short", _qt)
+	return _qr
+
+
+static func _short_q114(t: String) -> String:
 	var s := t.strip_edges()
 	var cut := s.find(". ")
 	if cut > 0:
@@ -616,6 +818,13 @@ static func _short(t: String) -> String:
 
 ## Fills {name} words from `v`; {count_word} / {count_word_cap} from v.count.
 static func fill(d: Dictionary, t: String, v: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = fill_q114(d, t, v)
+	ValleyLife.QE("wayside_model.fill", _qt)
+	return _qr
+
+
+static func fill_q114(d: Dictionary, t: String, v: Dictionary) -> String:
 	var out := t
 	var cw: Array = (d.get("words", {}) as Dictionary).get("count_words", [])
 	var n := int(v.get("count", 0))

@@ -40,12 +40,24 @@ func _init(p_threaded := true, culture: StringName = &"hearthfolk") -> void:
 
 ## Call once at the top of each AI tick: resets the per-frame build budget and keeps the worker fed.
 func begin_frame() -> void:
+	var _qt := ValleyLife.QB()
+	begin_frame_q13()
+	ValleyLife.QE("crowd_rig_factory.begin_frame", _qt)
+
+
+func begin_frame_q13() -> void:
 	_budget = BUILDS_PER_FRAME
 	_pump()
 
 
 ## Queue a person's description. `person` and `ctx` are NpcAssembler.look_for's arguments. Asking twice is a no-op.
 func request(id: Variant, person: Dictionary, ctx: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	request_q13(id, person, ctx)
+	ValleyLife.QE("crowd_rig_factory.request", _qt)
+
+
+func request_q13(id: Variant, person: Dictionary, ctx: Dictionary) -> void:
 	if _closed or _asked.has(id):
 		return
 	_asked[id] = true
@@ -62,12 +74,26 @@ func request(id: Variant, person: Dictionary, ctx: Dictionary) -> void:
 
 
 func is_requested(id: Variant) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_requested_q13(id)
+	ValleyLife.QE("crowd_rig_factory.is_requested", _qt)
+	return _qr
+
+
+func is_requested_q13(id: Variant) -> bool:
 	return _asked.has(id)
 
 
 ## The rig for `id` when its description is ready and this frame's budget allows a build; otherwise null (ask again
 ## next frame). Returns {rig: CrowdRig, look: NpcLook} or {}.
 func take(id: Variant, mat: Material, glow: Material) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = take_q13(id, mat, glow)
+	ValleyLife.QE("crowd_rig_factory.take", _qt)
+	return _qr
+
+
+func take_q13(id: Variant, mat: Material, glow: Material) -> Dictionary:
 	if _budget <= 0 or not _asked.has(id):
 		return {}
 	_mutex.lock()
@@ -87,6 +113,12 @@ func take(id: Variant, mat: Material, glow: Material) -> Dictionary:
 
 ## Drop a request that is no longer wanted (the group left the ring before its rig was built).
 func forget(id: Variant) -> void:
+	var _qt := ValleyLife.QB()
+	forget_q13(id)
+	ValleyLife.QE("crowd_rig_factory.forget", _qt)
+
+
+func forget_q13(id: Variant) -> void:
 	_asked.erase(id)
 	_mutex.lock()
 	_ready.erase(id)
@@ -97,6 +129,13 @@ func forget(id: Variant) -> void:
 
 
 func pending() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = pending_q13()
+	ValleyLife.QE("crowd_rig_factory.pending", _qt)
+	return _qr
+
+
+func pending_q13() -> int:
 	_mutex.lock()
 	var n := _queue.size() + _ready.size()
 	_mutex.unlock()
@@ -105,6 +144,12 @@ func pending() -> int:
 
 ## Waits for the worker and drops everything (scene teardown).
 func close() -> void:
+	var _qt := ValleyLife.QB()
+	close_q13()
+	ValleyLife.QE("crowd_rig_factory.close", _qt)
+
+
+func close_q13() -> void:
 	_closed = true
 	_mutex.lock()
 	_queue.clear()
@@ -119,6 +164,12 @@ func close() -> void:
 
 
 func _pump() -> void:
+	var _qt := ValleyLife.QB()
+	_pump_q13()
+	ValleyLife.QE("crowd_rig_factory._pump", _qt)
+
+
+func _pump_q13() -> void:
 	if not threaded or _closed:
 		return
 	if _task >= 0:
@@ -135,6 +186,12 @@ func _pump() -> void:
 
 ## Worker: describes queued people one by one until the queue is empty.
 func _work() -> void:
+	var _qt := ValleyLife.QB()
+	_work_q13()
+	ValleyLife.QE("crowd_rig_factory._work", _qt)
+
+
+func _work_q13() -> void:
 	while true:
 		_mutex.lock()
 		if _queue.is_empty() or _closed:
@@ -152,6 +209,13 @@ func _work() -> void:
 
 
 static func _describe(person: Dictionary, ctx: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _describe_q13(person, ctx)
+	ValleyLife.QE("crowd_rig_factory._describe", _qt)
+	return _qr
+
+
+static func _describe_q13(person: Dictionary, ctx: Dictionary) -> Dictionary:
 	var look := NpcAssembler.look_for(person, ctx)
 	var desc := NpcAssembler.build_rig_desc(look)
 	if FigureModel.usable():

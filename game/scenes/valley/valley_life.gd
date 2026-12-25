@@ -153,3 +153,24 @@ func tick(lv: Node, dt: float) -> void:
 		var p: Object = _providers[n]
 		if p != null and p.has_method(&"on_valley_tick"):
 			p.call(&"on_valley_tick", lv, dt)
+
+
+static var QS: PackedInt64Array = []
+static var QC: PackedInt64Array = []
+static var FR := {}
+static var FN := {}
+static func QB() -> int:
+	if OS.get_thread_caller_id() != OS.get_main_thread_id():
+		return -1
+	QC.append(0)
+	return Time.get_ticks_usec()
+static func QE(n: String, t0: int) -> void:
+	if t0 < 0:
+		return
+	var d := Time.get_ticks_usec() - t0
+	var c := QC[QC.size() - 1]
+	QC.remove_at(QC.size() - 1)
+	if not QC.is_empty():
+		QC[QC.size() - 1] += d
+	FR[n] = int(FR.get(n, 0)) + d - c
+	FN[n] = int(FN.get(n, 0)) + 1

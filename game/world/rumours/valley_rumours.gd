@@ -48,15 +48,36 @@ func _init() -> void:
 # ------------------------------------------------------------------ readers
 
 static func _session(lv: Node) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q95(lv)
+	ValleyLife.QE("valley_rumours._session", _qt)
+	return _qr
+
+
+static func _session_q95(lv: Node) -> Object:
 	return lv.get(&"session") as Object if lv != null else null
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q95(lv)
+	ValleyLife.QE("valley_rumours._slot", _qt)
+	return _qr
+
+
+static func _slot_q95(lv: Node) -> int:
 	return int(lv.get(&"local_slot")) if lv != null else 0
 
 
 ## Cloud SK: a scouting perk of the local slot (SkillBook.fx); 1.0 with no book.
 static func scout_mult(lv: Node, key: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = scout_mult_q95(lv, key)
+	ValleyLife.QE("valley_rumours.scout_mult", _qt)
+	return _qr
+
+
+static func scout_mult_q95(lv: Node, key: String) -> float:
 	var s := _session(lv)
 	var bk := SkillBook.of(s) if s != null else null
 	return bk.fx(_slot(lv), key) if bk != null else 1.0
@@ -64,52 +85,129 @@ static func scout_mult(lv: Node, key: String) -> float:
 
 ## Cloud SK: the radius the map clears round the walker (`base` x scouting.walk_reveal_mult).
 static func walk_m(lv: Node, base: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = walk_m_q95(lv, base)
+	ValleyLife.QE("valley_rumours.walk_m", _qt)
+	return _qr
+
+
+static func walk_m_q95(lv: Node, base: float) -> float:
 	return base * scout_mult(lv, "scouting.walk_reveal_mult")
 
 
 ## Cloud SK: a high place's reveal radius (`r` x scouting.lookout_mult).
 static func lookout_m(lv: Node, r: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = lookout_m_q95(lv, r)
+	ValleyLife.QE("valley_rumours.lookout_m", _qt)
+	return _qr
+
+
+static func lookout_m_q95(lv: Node, r: float) -> float:
 	return r * scout_mult(lv, "scouting.lookout_mult")
 
 
 static func _tick(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _tick_q95(lv)
+	ValleyLife.QE("valley_rumours._tick", _qt)
+	return _qr
+
+
+static func _tick_q95(lv: Node) -> int:
 	var s := _session(lv)
 	var ch: Object = s.get(&"chronicle") as Object if s != null else null
 	return int(ch.call(&"get_tick")) if ch != null else 0
 
 
 static func today(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = today_q95(lv)
+	ValleyLife.QE("valley_rumours.today", _qt)
+	return _qr
+
+
+static func today_q95(lv: Node) -> int:
 	return _tick(lv) / TICKS_PER_DAY
 
 
 static func _seed(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _seed_q95(lv)
+	ValleyLife.QE("valley_rumours._seed", _qt)
+	return _qr
+
+
+static func _seed_q95(lv: Node) -> int:
 	var s := _session(lv)
 	return int(s.get(&"world_seed")) if s != null else 1
 
 
 func book(lv: Node) -> RumourBook:
+	var _qt := ValleyLife.QB()
+	var _qr: RumourBook = book_q95(lv)
+	ValleyLife.QE("valley_rumours.book", _qt)
+	return _qr
+
+
+func book_q95(lv: Node) -> RumourBook:
 	return RumourBook.of(_session(lv))
 
 
 func knowledge(lv: Node) -> MapKnowledge:
+	var _qt := ValleyLife.QB()
+	var _qr: MapKnowledge = knowledge_q95(lv)
+	ValleyLife.QE("valley_rumours.knowledge", _qt)
+	return _qr
+
+
+func knowledge_q95(lv: Node) -> MapKnowledge:
 	return MapKnowledge.of(_session(lv))
 
 
 func _reg(key: String, dflt: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _reg_q95(key, dflt)
+	ValleyLife.QE("valley_rumours._reg", _qt)
+	return _qr
+
+
+func _reg_q95(key: String, dflt: float) -> float:
 	return float(mill.reg.get(key, dflt))
 
 
 func _words(section: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _words_q95(section)
+	ValleyLife.QE("valley_rumours._words", _qt)
+	return _qr
+
+
+func _words_q95(section: String) -> Dictionary:
 	return mill.data.get(section, {})
 
 
 static func _provider(lv: Node, name: String) -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _provider_q95(lv, name)
+	ValleyLife.QE("valley_rumours._provider", _qt)
+	return _qr
+
+
+static func _provider_q95(lv: Node, name: String) -> Object:
 	var vl := ValleyLife.of(lv)
 	return vl.provider(name) if vl != null else null
 
 
 ## The valley's roads as RoadTraffic walks them: id -> {pts: PackedVector2Array, klass}.
 static func roads(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = roads_q95(lv)
+	ValleyLife.QE("valley_rumours.roads", _qt)
+	return _qr
+
+
+static func roads_q95(lv: Node) -> Dictionary:
 	var out: Dictionary = {}
 	var ad: Variant = lv.get(&"ai_director") if lv != null else null
 	var tr: Variant = (ad as Object).get(&"traffic") if ad is Object and ad != null and is_instance_valid(ad) else null
@@ -124,6 +222,13 @@ static func roads(lv: Node) -> Dictionary:
 ## signpost vignettes, and the town's waypost where the highroad leaves the square (RealmTravelWaypost3D, when the
 ## launcher stands one). {pos, kind: signpost, anchor}.
 static func signposts(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = signposts_q95(lv)
+	ValleyLife.QE("valley_rumours.signposts", _qt)
+	return _qr
+
+
+static func signposts_q95(lv: Node) -> Array:
 	var out: Array = []
 	var w: Variant = lv.get(&"world") if lv != null else null
 	var ls: Variant = (w as Object).get(&"landscape") if w is Object and w != null else null
@@ -153,6 +258,13 @@ static func signposts(lv: Node) -> Array:
 
 
 static func road_dist(pts: PackedVector2Array, q: Vector2) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = road_dist_q95(pts, q)
+	ValleyLife.QE("valley_rumours.road_dist", _qt)
+	return _qr
+
+
+static func road_dist_q95(pts: PackedVector2Array, q: Vector2) -> float:
 	var best := INF
 	for i in range(1, pts.size()):
 		best = minf(best, Geometry2D.get_closest_point_to_segment(q, pts[i - 1], pts[i]).distance_to(q))
@@ -160,6 +272,13 @@ static func road_dist(pts: PackedVector2Array, q: Vector2) -> float:
 
 
 static func nearest_road(rds: Dictionary, p: Vector3, within: float) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = nearest_road_q95(rds, p, within)
+	ValleyLife.QE("valley_rumours.nearest_road", _qt)
+	return _qr
+
+
+static func nearest_road_q95(rds: Dictionary, p: Vector3, within: float) -> String:
 	var best := ""
 	var bd := within
 	var ids: Array = rds.keys()
@@ -176,6 +295,13 @@ static func nearest_road(rds: Dictionary, p: Vector3, within: float) -> String:
 
 ## Every subject near the town now, with its live truth: {id, topic, level, name, pos, road, source}.
 func subjects(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = subjects_q95(lv)
+	ValleyLife.QE("valley_rumours.subjects", _qt)
+	return _qr
+
+
+func subjects_q95(lv: Node) -> Array:
 	var out: Array = []
 	var topics: Dictionary = _words("topics")
 	var rds := roads(lv)
@@ -233,6 +359,13 @@ func subjects(lv: Node) -> Array:
 
 
 func _villain_kind(lv: Node, vid: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _villain_kind_q95(lv, vid)
+	ValleyLife.QE("valley_rumours._villain_kind", _qt)
+	return _qr
+
+
+func _villain_kind_q95(lv: Node, vid: String) -> String:
 	var r: Object = VillainRoll.of(_session(lv)) if _session(lv) != null else null
 	if r == null:
 		return ""
@@ -241,6 +374,13 @@ func _villain_kind(lv: Node, vid: String) -> String:
 
 
 func _place_level(lv: Node, pl: Object, p: Dictionary, e: Dictionary, topic: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _place_level_q95(lv, pl, p, e, topic)
+	ValleyLife.QE("valley_rumours._place_level", _qt)
+	return _qr
+
+
+func _place_level_q95(lv: Node, pl: Object, p: Dictionary, e: Dictionary, topic: String) -> int:
 	var st: Object = pl.call(&"store", lv)
 	var pst: Dictionary = st.call(&"place", String(p["id"])) if st != null else {}
 	var d := today(lv)
@@ -269,6 +409,13 @@ func _place_level(lv: Node, pl: Object, p: Dictionary, e: Dictionary, topic: Str
 
 
 func _nest_level(lv: Node, pl: Object, wn: Object, id: String, kind: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _nest_level_q95(lv, pl, wn, id, kind)
+	ValleyLife.QE("valley_rumours._nest_level", _qt)
+	return _qr
+
+
+func _nest_level_q95(lv: Node, pl: Object, wn: Object, id: String, kind: String) -> int:
 	if wn == null or not pl.has_method(&"nest_state"):
 		return 1
 	var ns: Dictionary = pl.call(&"nest_state", lv, id)
@@ -281,6 +428,13 @@ func _nest_level(lv: Node, pl: Object, wn: Object, id: String, kind: String) -> 
 
 
 func subject_by_id(lv: Node, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = subject_by_id_q95(lv, id)
+	ValleyLife.QE("valley_rumours.subject_by_id", _qt)
+	return _qr
+
+
+func subject_by_id_q95(lv: Node, id: String) -> Dictionary:
 	for sb: Dictionary in subjects(lv):
 		if String(sb["id"]) == id:
 			return sb
@@ -291,6 +445,13 @@ func subject_by_id(lv: Node, id: String) -> Dictionary:
 
 ## A teller says something new about a real place (or retells one, or has nothing). Records it for the slot.
 func tell(lv: Node, teller: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = tell_q95(lv, teller)
+	ValleyLife.QE("valley_rumours.tell", _qt)
+	return _qr
+
+
+func tell_q95(lv: Node, teller: Dictionary) -> Dictionary:
 	var b := book(lv)
 	var mk := knowledge(lv)
 	if b == null or mk == null:
@@ -341,6 +502,13 @@ func tell(lv: Node, teller: Dictionary) -> Dictionary:
 
 
 func _retell(lv: Node, b: RumourBook, slot: int, kind: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _retell_q95(lv, b, slot, kind)
+	ValleyLife.QE("valley_rumours._retell", _qt)
+	return _qr
+
+
+func _retell_q95(lv: Node, b: RumourBook, slot: int, kind: String) -> Dictionary:
 	var open := b.open_rumours(slot)
 	var told: Dictionary = _words("told")
 	if open.is_empty():
@@ -352,6 +520,13 @@ func _retell(lv: Node, b: RumourBook, slot: int, kind: String) -> Dictionary:
 
 ## Something the player saw on the road, so that others can tell of it. True when it is new.
 func hear_event(lv: Node, ev: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = hear_event_q95(lv, ev)
+	ValleyLife.QE("valley_rumours.hear_event", _qt)
+	return _qr
+
+
+func hear_event_q95(lv: Node, ev: Dictionary) -> bool:
 	var b := book(lv)
 	if b == null or not (ev.get("pos") is Vector3):
 		return false
@@ -368,6 +543,12 @@ func hear_event(lv: Node, ev: Dictionary) -> bool:
 # ------------------------------------------------------------------ the frame: walking, seeing, arriving
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q95(lv, dt)
+	ValleyLife.QE("valley_rumours.on_valley_tick", _qt)
+
+
+func on_valley_tick_q95(lv: Node, dt: float) -> void:
 	_acc += dt
 	if _acc < TICK_S:
 		return
@@ -377,6 +558,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 ## One look round (the frame calls it every TICK_S; tests may call it after a walk).
 func step(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	step_q95(lv)
+	ValleyLife.QE("valley_rumours.step", _qt)
+
+
+func step_q95(lv: Node) -> void:
 	var actor := lv.get(&"player_actor") as Node3D
 	var mk := knowledge(lv)
 	var b := book(lv)
@@ -404,6 +591,13 @@ func step(lv: Node) -> void:
 
 
 func _ground_y(lv: Node, x: float, z: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _ground_y_q95(lv, x, z)
+	ValleyLife.QE("valley_rumours._ground_y", _qt)
+	return _qr
+
+
+func _ground_y_q95(lv: Node, x: float, z: float) -> float:
 	var w: Variant = lv.get(&"world")
 	if w is Object and w != null and (w as Object).get(&"landscape") != null:
 		return float(((w as Object).get(&"landscape") as Object).call(&"ground_y_at", x, z))
@@ -412,6 +606,12 @@ func _ground_y(lv: Node, x: float, z: float) -> float:
 
 ## A high place: the higher above the town's square, the farther you see (once per cell per slot a toast).
 func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_look_out_q95(lv, slot, pos)
+	ValleyLife.QE("valley_rumours._look_out", _qt)
+
+
+func _look_out_q95(lv: Node, slot: int, pos: Vector3) -> void:
 	var view: Dictionary = _words("view")
 	if is_nan(_town_y):
 		_town_y = _ground_y(lv, 0.0, 0.0)
@@ -434,6 +634,12 @@ func _look_out(lv: Node, slot: int, pos: Vector3) -> void:
 
 
 func _arrive(lv: Node, b: RumourBook, mk: MapKnowledge, slot: int, pos: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_arrive_q95(lv, b, mk, slot, pos)
+	ValleyLife.QE("valley_rumours._arrive", _qt)
+
+
+func _arrive_q95(lv: Node, b: RumourBook, mk: MapKnowledge, slot: int, pos: Vector3) -> void:
 	var rm := _reg("resolve_m", 22.0)
 	var open := b.open_rumours(slot)
 	if open.is_empty():
@@ -451,6 +657,13 @@ func _arrive(lv: Node, b: RumourBook, mk: MapKnowledge, slot: int, pos: Vector3)
 
 ## Resolves an open rumour against what is there now (sb: the live subject, {} when it is gone).
 func resolve(lv: Node, rid: String, sb: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = resolve_q95(lv, rid, sb)
+	ValleyLife.QE("valley_rumours.resolve", _qt)
+	return _qr
+
+
+func resolve_q95(lv: Node, rid: String, sb: Dictionary) -> String:
 	var b := book(lv)
 	var mk := knowledge(lv)
 	var slot := _slot(lv)
@@ -482,6 +695,13 @@ func resolve(lv: Node, rid: String, sb: Dictionary) -> String:
 # ------------------------------------------------------------------ signposts (ValleyLife interact)
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q95(lv, pos, _fwd)
+	ValleyLife.QE("valley_rumours.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q95(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var sg: Dictionary = _words("sign")
 	var out: Array = []
 	var i := 0
@@ -494,10 +714,24 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(_lv: Node, _t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q95(_lv, _t)
+	ValleyLife.QE("valley_rumours.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q95(_lv: Node, _t: Dictionary) -> String:
 	return String(_words("sign").get("prompt", ""))
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q95(lv, t)
+	ValleyLife.QE("valley_rumours.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q95(lv: Node, t: Dictionary) -> bool:
 	if not String(t.get("id", "")).begins_with(CAND):
 		return false
 	var at: Vector3 = t.get("sign_pos", t.get("pos", Vector3.ZERO))
@@ -507,6 +741,13 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 ## Reading a signpost: the roads meeting there and the places along them go on the slot's map.
 func read_signpost(lv: Node, at: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = read_signpost_q95(lv, at)
+	ValleyLife.QE("valley_rumours.read_signpost", _qt)
+	return _qr
+
+
+func read_signpost_q95(lv: Node, at: Vector3) -> Dictionary:
 	var sg: Dictionary = _words("sign")
 	var rds := roads(lv)
 	var named: Array[String] = []
@@ -531,6 +772,13 @@ func read_signpost(lv: Node, at: Vector3) -> Dictionary:
 
 ## Roads (and a band either side) onto the map, and the places along them as known marks.
 func _reveal_roads(lv: Node, ids: Array, how: String, place_m: float, mark_tpl: String, kind: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _reveal_roads_q95(lv, ids, how, place_m, mark_tpl, kind)
+	ValleyLife.QE("valley_rumours._reveal_roads", _qt)
+	return _qr
+
+
+func _reveal_roads_q95(lv: Node, ids: Array, how: String, place_m: float, mark_tpl: String, kind: String) -> Dictionary:
 	var mk := knowledge(lv)
 	var slot := _slot(lv)
 	var rds := roads(lv)
@@ -560,6 +808,13 @@ func _reveal_roads(lv: Node, ids: Array, how: String, place_m: float, mark_tpl: 
 
 ## The resident in talk as a teller {kind, id, pos, name}. {} when the talk is not with a walked resident.
 func teller_of_talk(talk: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = teller_of_talk_q95(talk)
+	ValleyLife.QE("valley_rumours.teller_of_talk", _qt)
+	return _qr
+
+
+func teller_of_talk_q95(talk: Object) -> Dictionary:
 	var host: Node = talk.get(&"host") as Node
 	var key := String(talk.get(&"talking_key"))
 	var ai: Variant = host.get(&"ai_director") if host != null else null
@@ -574,6 +829,13 @@ func teller_of_talk(talk: Object) -> Dictionary:
 
 
 static func of_talk(talk: Object) -> ValleyRumours:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyRumours = of_talk_q95(talk)
+	ValleyLife.QE("valley_rumours.of_talk", _qt)
+	return _qr
+
+
+static func of_talk_q95(talk: Object) -> ValleyRumours:
 	var host: Node = talk.get(&"host") as Node if talk != null else null
 	return _provider(host, PROVIDER) as ValleyRumours if host != null else null
 
@@ -581,6 +843,13 @@ static func of_talk(talk: Object) -> ValleyRumours:
 ## ValleyTalk._scene_choice hook: "topic:rumours" adds the teller's rumour to the town's own rumours; "rumours:map"
 ## and "rumours:tales" buy from a trader. {} when this is not ours (the talk goes on as before).
 static func talk_choice(talk: Object, choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_choice_q95(talk, choice)
+	ValleyLife.QE("valley_rumours.talk_choice", _qt)
+	return _qr
+
+
+static func talk_choice_q95(talk: Object, choice: String) -> Dictionary:
 	var self_r := of_talk(talk)
 	if self_r == null:
 		return {}
@@ -588,6 +857,13 @@ static func talk_choice(talk: Object, choice: String) -> Dictionary:
 
 
 func _talk_choice(talk: Object, choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _talk_choice_q95(talk, choice)
+	ValleyLife.QE("valley_rumours._talk_choice", _qt)
+	return _qr
+
+
+func _talk_choice_q95(talk: Object, choice: String) -> Dictionary:
 	var host: Node = talk.get(&"host") as Node
 	var svc: Object = talk.call(&"_service")
 	var npc := int(talk.get(&"talking"))
@@ -625,6 +901,13 @@ func _talk_choice(talk: Object, choice: String) -> Dictionary:
 ## ValleyTalk._decorate hook: a teller who sells (the teller table's `sells`: the innkeeper, a trader) offers the
 ## valley's map and a traveller's book.
 static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_decorate_q95(talk, out, _npc)
+	ValleyLife.QE("valley_rumours.talk_decorate", _qt)
+	return _qr
+
+
+static func talk_decorate_q95(talk: Object, out: Dictionary, _npc: int) -> Dictionary:
 	var self_r := of_talk(talk)
 	if self_r == null or bool(out.get("closed", false)):
 		return out
@@ -650,6 +933,13 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 ## The market stall's card (ValleyDeedsPresenter.open_stall): the row that sells the valley's map, at the innkeeper's
 ## price and under the same choice id. [] once this slot has it, or where nobody sells it.
 static func stall_choices(lv: Node) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = stall_choices_q95(lv)
+	ValleyLife.QE("valley_rumours.stall_choices", _qt)
+	return _qr
+
+
+static func stall_choices_q95(lv: Node) -> Array:
 	var self_r := _provider(lv, PROVIDER) as ValleyRumours
 	if self_r == null or self_r.book(lv) == null or not bool(self_r.mill.teller_row("pedlar").get("sells", false)):
 		return []
@@ -667,6 +957,13 @@ static func stall_choices(lv: Node) -> Array:
 
 ## The stall card's choice pressed: the same sale as in talk (buy). Returns what the trader says.
 static func stall_buy(lv: Node, choice: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = stall_buy_q95(lv, choice)
+	ValleyLife.QE("valley_rumours.stall_buy", _qt)
+	return _qr
+
+
+static func stall_buy_q95(lv: Node, choice: String) -> String:
 	var self_r := _provider(lv, PROVIDER) as ValleyRumours
 	return self_r.buy(lv, choice.trim_prefix("rumours:"), true) if self_r != null and choice == "rumours:map" else ""
 
@@ -675,6 +972,13 @@ static func stall_buy(lv: Node, choice: String) -> String:
 ## farthest places, marked). `copied`: a stall's quick copy, with one place set down wrong (_misplace). Returns the
 ## trader's answer.
 func buy(lv: Node, ware: String, copied := false) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = buy_q95(lv, ware, copied)
+	ValleyLife.QE("valley_rumours.buy", _qt)
+	return _qr
+
+
+func buy_q95(lv: Node, ware: String, copied := false) -> String:
 	var tk: Dictionary = _words("talk")
 	var b := book(lv)
 	var slot := _slot(lv)
@@ -722,6 +1026,12 @@ func buy(lv: Node, ware: String, copied := false) -> String:
 ## in `truth` ("x:z", saved, never in the snapshot) until the player stands at either (_correct). Only a place that no
 ## other mark names, so the map never shows both.
 func _misplace(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_misplace_q95(lv)
+	ValleyLife.QE("valley_rumours._misplace", _qt)
+
+
+func _misplace_q95(lv: Node) -> void:
 	var mk := knowledge(lv)
 	var slot := _slot(lv)
 	var marks: Dictionary = mk.slot(slot)["marks"]
@@ -744,12 +1054,25 @@ func _misplace(lv: Node) -> void:
 
 
 static func _flat(xz: Array) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _flat_q95(xz)
+	ValleyLife.QE("valley_rumours._flat", _qt)
+	return _qr
+
+
+static func _flat_q95(xz: Array) -> Vector2:
 	return Vector2(float(xz[0]), float(xz[1]))
 
 
 ## Standing where a copied map says a place is, or where it truly is: the first shows it is not there, the second puts
 ## the mark right.
 func _correct(lv: Node, mk: MapKnowledge, slot: int, pos: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_correct_q95(lv, mk, slot, pos)
+	ValleyLife.QE("valley_rumours._correct", _qt)
+
+
+func _correct_q95(lv: Node, mk: MapKnowledge, slot: int, pos: Vector3) -> void:
 	var here := Vector2(pos.x, pos.z)
 	var rm := _reg("resolve_m", 22.0)
 	var tk: Dictionary = _words("talk")
@@ -771,6 +1094,12 @@ func _correct(lv: Node, mk: MapKnowledge, slot: int, pos: Vector3) -> void:
 # ------------------------------------------------------------------ surfaces
 
 func _journal(lv: Node, title: String, body: String) -> void:
+	var _qt := ValleyLife.QB()
+	_journal_q95(lv, title, body)
+	ValleyLife.QE("valley_rumours._journal", _qt)
+
+
+func _journal_q95(lv: Node, title: String, body: String) -> void:
 	var s := _session(lv)
 	var surf: Object = s.get(&"surfaces") as Object if s != null else null
 	if surf != null and title != "":
@@ -781,6 +1110,12 @@ func _journal(lv: Node, title: String, body: String) -> void:
 
 
 func _quest_rumour(lv: Node, rid: String, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_quest_rumour_q95(lv, rid, text)
+	ValleyLife.QE("valley_rumours._quest_rumour", _qt)
+
+
+func _quest_rumour_q95(lv: Node, rid: String, text: String) -> void:
 	var s := _session(lv)
 	var ql: Object = s.get(&"quest_log") as Object if s != null else null
 	if ql != null and text != "":
@@ -788,6 +1123,12 @@ func _quest_rumour(lv: Node, rid: String, text: String) -> void:
 
 
 func _toast(lv: Node, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q95(lv, text)
+	ValleyLife.QE("valley_rumours._toast", _qt)
+
+
+func _toast_q95(lv: Node, text: String) -> void:
 	if text == "":
 		return
 	toast_log.append(text)

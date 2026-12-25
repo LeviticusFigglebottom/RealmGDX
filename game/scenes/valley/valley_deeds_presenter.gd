@@ -48,31 +48,72 @@ var pursuit := ValleyWatchPursuit.new()
 
 
 func bind(p_valley: Node, slot: int = 0) -> void:
+	var _qt := ValleyLife.QB()
+	bind_q58(p_valley, slot)
+	ValleyLife.QE("valley_deeds_presenter.bind", _qt)
+
+
+func bind_q58(p_valley: Node, slot: int = 0) -> void:
 	valley = p_valley
 	player_slot = slot
 	pursuit.player_slot = slot
 
 
 func _session() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q58()
+	ValleyLife.QE("valley_deeds_presenter._session", _qt)
+	return _qr
+
+
+func _session_q58() -> Object:
 	return valley.get(&"session") if valley != null and is_instance_valid(valley) else null
 
 
 func _deeds() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _deeds_q58()
+	ValleyLife.QE("valley_deeds_presenter._deeds", _qt)
+	return _qr
+
+
+func _deeds_q58() -> Object:
 	var s := _session()
 	return s.get(&"deeds") if s != null else null
 
 
 func _board() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _board_q58()
+	ValleyLife.QE("valley_deeds_presenter._board", _qt)
+	return _qr
+
+
+func _board_q58() -> Object:
 	var s := _session()
 	return s.get(&"quest_board") if s != null else null
 
 
 func _player_pos() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _player_pos_q58()
+	ValleyLife.QE("valley_deeds_presenter._player_pos", _qt)
+	return _qr
+
+
+func _player_pos_q58() -> Vector3:
 	var a: Variant = valley.get(&"player_actor") if valley != null else null
 	return (a as Node3D).global_position if a is Node3D and is_instance_valid(a) else Vector3.INF
 
 
 func _residents() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _residents_q58()
+	ValleyLife.QE("valley_deeds_presenter._residents", _qt)
+	return _qr
+
+
+func _residents_q58() -> Object:
 	var d: Variant = valley.get(&"ai_director") if valley != null else null
 	if d == null or not is_instance_valid(d):
 		return null
@@ -82,6 +123,13 @@ func _residents() -> Object:
 ## The drawn residents as witnesses, each with the share of their sight the weather and the dark leave them (cloud WE:
 ## WeWeatherLife.eyes). `by_fire`: the deed lights itself (a thatch set alight), so the dark hides nothing.
 func observers(by_fire := false) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = observers_q58(by_fire)
+	ValleyLife.QE("valley_deeds_presenter.observers", _qt)
+	return _qr
+
+
+func observers_q58(by_fire := false) -> Array:
 	var dl := _deeds()
 	if dl == null:
 		return []
@@ -107,6 +155,13 @@ var planted_feet_only := false
 ## Where the player's own body does it (`to` on them: the feet, the hand of a cast) it is that body which shows, chest or
 ## head, as low as it is drawn: whoever crouches behind a crate is hidden, and a hand is not looked for above the head.
 func _los(from: Vector3, to: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _los_q58(from, to)
+	ValleyLife.QE("valley_deeds_presenter._los", _qt)
+	return _qr
+
+
+func _los_q58(from: Vector3, to: Vector3) -> bool:
 	if _clear(from, to):
 		return true
 	if planted_feet_only:
@@ -121,6 +176,13 @@ func _los(from: Vector3, to: Vector3) -> bool:
 
 
 func _clear(from: Vector3, to: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _clear_q58(from, to)
+	ValleyLife.QE("valley_deeds_presenter._clear", _qt)
+	return _qr
+
+
+func _clear_q58(from: Vector3, to: Vector3) -> bool:
 	if not is_inside_tree():
 		return true
 	var w := get_viewport().find_world_3d() if get_viewport() != null else null
@@ -133,22 +195,48 @@ func _clear(from: Vector3, to: Vector3) -> bool:
 
 ## ValleyDeeds.eyes: where this slot's player stands and who is about ({} before there is a body).
 func _look_round() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _look_round_q58()
+	ValleyLife.QE("valley_deeds_presenter._look_round", _qt)
+	return _qr
+
+
+func _look_round_q58() -> Dictionary:
 	var at := _player_pos()
 	return {} if at == Vector3.INF else {"pos": at, "observers": observers(), "los": _los}
 
 
 func _toast(text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q58(text)
+	ValleyLife.QE("valley_deeds_presenter._toast", _qt)
+
+
+func _toast_q58(text: String) -> void:
 	var hud: Variant = valley.get(&"hud") if valley != null else null
 	if hud != null and is_instance_valid(hud) and hud.has_method(&"show_toast"):
 		hud.call(&"show_toast", text)
 
 
 func _orchestrator() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _orchestrator_q58()
+	ValleyLife.QE("valley_deeds_presenter._orchestrator", _qt)
+	return _qr
+
+
+func _orchestrator_q58() -> Object:
 	var o: Variant = valley.get(&"hud_orchestrator") if valley != null else null
 	return o if o != null and is_instance_valid(o) else null
 
 
 func _ensure_card() -> void:
+	var _qt := ValleyLife.QB()
+	_ensure_card_q58()
+	ValleyLife.QE("valley_deeds_presenter._ensure_card", _qt)
+
+
+func _ensure_card_q58() -> void:
 	if _card != null and is_instance_valid(_card):
 		_card.bind(_orchestrator(), player_slot)
 		return
@@ -163,6 +251,12 @@ func _ensure_card() -> void:
 
 
 func close_card() -> void:
+	var _qt := ValleyLife.QB()
+	close_card_q58()
+	ValleyLife.QE("valley_deeds_presenter.close_card", _qt)
+
+
+func close_card_q58() -> void:
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 	_card_kind = ""
@@ -171,12 +265,26 @@ func close_card() -> void:
 
 
 func is_card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_card_open_q58()
+	ValleyLife.QE("valley_deeds_presenter.is_card_open", _qt)
+	return _qr
+
+
+func is_card_open_q58() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
 ## A card that offers a wrong is open (a kept stall, the granary): {victim: the Person robbed, who is no witness of it, 0
 ## for none}, else {}. For the awareness eye.
 func wrong_card() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = wrong_card_q58()
+	ValleyLife.QE("valley_deeds_presenter.wrong_card", _qt)
+	return _qr
+
+
+func wrong_card_q58() -> Dictionary:
 	if not is_card_open() or not (_card_kind in ["stall", "granary"]):
 		return {}
 	return {"victim": int(_card_ctx.get("keeper", 0)) if _card_kind == "stall" else 0}
@@ -186,6 +294,13 @@ func wrong_card() -> Dictionary:
 
 ## The interact key near the granary, the notice board or a working stall. True when it opened a card.
 func try_interact(pos: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = try_interact_q58(pos)
+	ValleyLife.QE("valley_deeds_presenter.try_interact", _qt)
+	return _qr
+
+
+func try_interact_q58(pos: Vector3) -> bool:
 	if _deeds() == null:
 		return false
 	var flat := Vector2(pos.x, pos.z)
@@ -208,6 +323,13 @@ func try_interact(pos: Vector3) -> bool:
 ## The market stall (its index in the market's stall anchors) whose front `pos` stands at, -1 when none. Asked only
 ## when nobody keeps a stall there (round ten: the card opens only at a manned stall).
 func shut_stall_near(pos: Vector3) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = shut_stall_near_q58(pos)
+	ValleyLife.QE("valley_deeds_presenter.shut_stall_near", _qt)
+	return _qr
+
+
+func shut_stall_near_q58(pos: Vector3) -> int:
 	var r := _residents()
 	var places: Variant = r.get(&"places") if r != null else null
 	if places == null or not (places as Object).call(&"has_anchor", "market", "stall_front"):
@@ -222,6 +344,13 @@ func shut_stall_near(pos: Vector3) -> int:
 
 ## The front of stall `i` (world, at `y`), for the interact pick.
 func stall_front_at(i: int, y: float) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = stall_front_at_q58(i, y)
+	ValleyLife.QE("valley_deeds_presenter.stall_front_at", _qt)
+	return _qr
+
+
+func stall_front_at_q58(i: int, y: float) -> Vector3:
 	var r := _residents()
 	var places: Variant = r.get(&"places") if r != null else null
 	if places == null:
@@ -233,6 +362,13 @@ func stall_front_at(i: int, y: float) -> Vector3:
 ## What a shut stall says, by the hour: its keeper sleeps at night, drinks at the Flagon in the evening, opens at half
 ## past seven, and is about the square at midday.
 func closed_stall_line() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = closed_stall_line_q58()
+	ValleyLife.QE("valley_deeds_presenter.closed_stall_line", _qt)
+	return _qr
+
+
+func closed_stall_line_q58() -> String:
 	if ValleySiegeLook.stalls_shut(_session()):
 		return ValleySiegeLook.word("stall_shut")       # lane N item 26: packed away for the siege
 	var r := _residents()
@@ -242,6 +378,13 @@ func closed_stall_line() -> String:
 
 ## The shut stall's line at minute `m`: by day, the keepers who march with the levy are named.
 func stall_line_now(m: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = stall_line_now_q58(m)
+	ValleyLife.QE("valley_deeds_presenter.stall_line_now", _qt)
+	return _qr
+
+
+func stall_line_now_q58(m: int) -> String:
 	var rw: Variant = _session().get(&"realm_watch")
 	if stalls_kept_at(m) and rw is RealmWatch:
 		var gone := (rw as RealmWatch).levied_keepers()      # AUDIT_2 R3-L8: a levied keeper's stall says so
@@ -255,11 +398,25 @@ func stall_line_now(m: int) -> String:
 
 ## Whether the market's stalls are kept at this minute of the day (a keeper may still step away at midday).
 static func stalls_kept_at(minute: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = stalls_kept_at_q58(minute)
+	ValleyLife.QE("valley_deeds_presenter.stalls_kept_at", _qt)
+	return _qr
+
+
+static func stalls_kept_at_q58(minute: int) -> bool:
 	var h := posmod(minute, 1440) / 60.0
 	return h >= 7.5 and h < 18.0
 
 
 static func stall_line_at(minute: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = stall_line_at_q58(minute)
+	ValleyLife.QE("valley_deeds_presenter.stall_line_at", _qt)
+	return _qr
+
+
+static func stall_line_at_q58(minute: int) -> String:
 	var h := posmod(minute, 1440) / 60.0
 	if h >= 22.0 or h < 6.0:
 		return "The stall is shuttered and its awning tied down. Its keeper has gone home to sleep."
@@ -272,11 +429,25 @@ static func stall_line_at(minute: int) -> String:
 
 ## Whose goods are sold here besides, on the card of a stall that is kept while others march. "" in peace.
 func _minds_line() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _minds_line_q58()
+	ValleyLife.QE("valley_deeds_presenter._minds_line", _qt)
+	return _qr
+
+
+func _minds_line_q58() -> String:
 	var gone := _levied_keepers()
 	return "\n" + String(stall_cfg().get("minds", "")) % " and ".join(PackedStringArray(gone)) if not gone.is_empty() and stall_cfg().has("minds") else ""
 
 
 func _stall_keeper_near(pos: Vector3) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _stall_keeper_near_q58(pos)
+	ValleyLife.QE("valley_deeds_presenter._stall_keeper_near", _qt)
+	return _qr
+
+
+func _stall_keeper_near_q58(pos: Vector3) -> int:
 	var dl := _deeds()
 	var obs := observers()
 	var id: int = People.stall_keeper_near(dl.ensure(), obs, pos, KEEPER_REACH_M)
@@ -284,6 +455,13 @@ func _stall_keeper_near(pos: Vector3) -> int:
 
 
 func open_granary() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_granary_q58()
+	ValleyLife.QE("valley_deeds_presenter.open_granary", _qt)
+	return _qr
+
+
+func open_granary_q58() -> Dictionary:
 	var s := _session()
 	var dl := _deeds()
 	var st: Dictionary = s.get_structure_state(0)
@@ -320,6 +498,13 @@ func open_granary() -> Dictionary:
 
 ## What he can see of a fire before he sets it (cloud WE): a wet thatch will not take, and in a wind the sparks fly on.
 func burn_hint() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = burn_hint_q58()
+	ValleyLife.QE("valley_deeds_presenter.burn_hint", _qt)
+	return _qr
+
+
+func burn_hint_q58() -> String:
 	match WeatherActs.thatch_refuses(_session()):
 		&"rain":
 			return ThemeData.word("granary.wet_rain", "The thatch runs with rain. Fire put to it now would smoke and go out, and whoever sees you will remember it all the same. Wait for a dry day.")
@@ -334,6 +519,13 @@ func burn_hint() -> String:
 
 
 func open_board() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_board_q58()
+	ValleyLife.QE("valley_deeds_presenter.open_board", _qt)
+	return _qr
+
+
+func open_board_q58() -> Dictionary:
 	var s := _session()
 	var bd := _board()
 	var rows: Array = bd.notices(player_slot)
@@ -379,6 +571,13 @@ func open_board() -> Dictionary:
 
 
 func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_stall_q58(keeper, notice)
+	ValleyLife.QE("valley_deeds_presenter.open_stall", _qt)
+	return _qr
+
+
+func open_stall_q58(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	var dl := _deeds()
 	var s := _session()
 	var nm: String = dl.store.display_name(keeper)
@@ -464,6 +663,13 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 
 ## The keeper on the dear ware of the stall's own line that lacks something to be made of ("" when none does).
 func _want_said(keeper: int, line: Array) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _want_said_q58(keeper, line)
+	ValleyLife.QE("valley_deeds_presenter._want_said", _qt)
+	return _qr
+
+
+func _want_said_q58(keeper: int, line: Array) -> String:
 	var s := _session()
 	var goods: Array = (s.chronicle.call(&"prices", s.active_settlement_id) as Dictionary).get("goods", [])
 	for g: String in line:
@@ -476,12 +682,26 @@ func _want_said(keeper: int, line: Array) -> String:
 
 
 static func stall_cfg() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = stall_cfg_q58()
+	ValleyLife.QE("valley_deeds_presenter.stall_cfg", _qt)
+	return _qr
+
+
+static func stall_cfg_q58() -> Dictionary:
 	return ValleyRoadTravel.cfg("stalls")
 
 
 ## The goods `keeper`'s stall deals in: the line of the stall they stand at (by the market's stall anchors), or by
 ## their id when they stand at none. Grain, the staple, is sold at every stall besides.
 func stall_goods(keeper: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = stall_goods_q58(keeper)
+	ValleyLife.QE("valley_deeds_presenter.stall_goods", _qt)
+	return _qr
+
+
+func stall_goods_q58(keeper: int) -> Array:
 	var lines: Array = stall_cfg().get("lines", [])
 	if lines.is_empty():
 		return ["grain"]
@@ -501,6 +721,13 @@ func stall_goods(keeper: int) -> Array:
 ## in turn, so that a war of months takes no good off the market altogether. `kept`: the indices of the stalls with somebody
 ## behind them.
 static func minded_goods(i: int, kept: Array, lines: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = minded_goods_q58(i, kept, lines)
+	ValleyLife.QE("valley_deeds_presenter.minded_goods", _qt)
+	return _qr
+
+
+static func minded_goods_q58(i: int, kept: Array, lines: Array) -> Array:
 	var out: Array = []
 	var at := kept.find(i)
 	if at < 0:
@@ -515,12 +742,26 @@ static func minded_goods(i: int, kept: Array, lines: Array) -> Array:
 
 
 func _levied_keepers() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _levied_keepers_q58()
+	ValleyLife.QE("valley_deeds_presenter._levied_keepers", _qt)
+	return _qr
+
+
+func _levied_keepers_q58() -> Array:
 	var rw: Variant = _session().get(&"realm_watch")
 	return (rw as RealmWatch).levied_keepers() if rw is RealmWatch else []
 
 
 ## The market's stalls with a keeper behind them now, by index.
 func _kept_stalls() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _kept_stalls_q58()
+	ValleyLife.QE("valley_deeds_presenter._kept_stalls", _qt)
+	return _qr
+
+
+func _kept_stalls_q58() -> Array:
 	var out: Array = []
 	var r := _residents()
 	var places: Variant = r.get(&"places") if r != null else null
@@ -534,6 +775,13 @@ func _kept_stalls() -> Array:
 
 
 func open_arrest() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_arrest_q58()
+	ValleyLife.QE("valley_deeds_presenter.open_arrest", _qt)
+	return _qr
+
+
+func open_arrest_q58() -> Dictionary:
 	var dl := _deeds()
 	var r: Dictionary = dl.arrest_choice(player_slot, "open")
 	if not bool(r.get("ok", false)):
@@ -562,6 +810,13 @@ func open_arrest() -> Dictionary:
 
 ## One choice of the arrest card. "Pay the fine" is offered only when the one purse holds the fine (WS5c).
 static func _arrest_row(id: String, label: String, r: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _arrest_row_q58(id, label, r)
+	ValleyLife.QE("valley_deeds_presenter._arrest_row", _qt)
+	return _qr
+
+
+static func _arrest_row_q58(id: String, label: String, r: Dictionary) -> Dictionary:
 	var fine := int(r.get("fine", 0))
 	var purse := int(r.get("purse", 0))
 	match id:
@@ -577,6 +832,12 @@ static func _arrest_row(id: String, label: String, r: Dictionary) -> Dictionary:
 
 
 func _on_choice(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q58(id)
+	ValleyLife.QE("valley_deeds_presenter._on_choice", _qt)
+
+
+func _on_choice_q58(id: String) -> void:
 	var dl := _deeds()
 	var s := _session()
 	var pos := _player_pos()
@@ -664,6 +925,13 @@ func _on_choice(id: String) -> void:
 
 ## What the stall says beside the offer: today's price and the purse, before he pays, so that no coin leaves it unasked.
 func grain_offer() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = grain_offer_q58()
+	ValleyLife.QE("valley_deeds_presenter.grain_offer", _qt)
+	return _qr
+
+
+func grain_offer_q58() -> String:
 	var s := _session()
 	return ThemeData.word("stall.buy_offer", "%s at today's price. Your purse holds %d.") % [VoiceWords.money(s.surfaces.buy_price_for(player_slot, &"grain")), int(s.surfaces.coin_of(player_slot))]
 
@@ -671,12 +939,26 @@ func grain_offer() -> String:
 ## A measure of grain from the stall, paid from the one purse (the bus's canonical buy), with the purse's mirrors
 ## brought in step. Returns what the player is told.
 func buy_grain() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = buy_grain_q58()
+	ValleyLife.QE("valley_deeds_presenter.buy_grain", _qt)
+	return _qr
+
+
+func buy_grain_q58() -> String:
 	return buy_good(&"grain")
 
 
 ## One unit of `good` from the stall (the bus's canonical buy at Belorgard's market), the purse's mirrors brought in
 ## step. Returns what the player is told.
 func buy_good(good: StringName) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = buy_good_q58(good)
+	ValleyLife.QE("valley_deeds_presenter.buy_good", _qt)
+	return _qr
+
+
+func buy_good_q58(good: StringName) -> String:
 	var s := _session()
 	var price: int = s.surfaces.buy_price_for(player_slot, good)
 	var c0: int = s.surfaces.coin_of(player_slot)
@@ -711,6 +993,13 @@ func buy_good(good: StringName) -> String:
 ## One unit of `good` from the pack sold to the stall (the bus's canonical sell at Belorgard's market: the stall's
 ## purse pays, the board gluts). Returns what the player is told.
 func sell_good(good: StringName) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = sell_good_q58(good)
+	ValleyLife.QE("valley_deeds_presenter.sell_good", _qt)
+	return _qr
+
+
+func sell_good_q58(good: StringName) -> String:
 	var s := _session()
 	var c0: int = s.surfaces.coin_of(player_slot)
 	var g0: int = s.surfaces.goods_of(player_slot, good)
@@ -731,16 +1020,37 @@ func sell_good(good: StringName) -> String:
 # ------------------------------------------------------------------ haggling (cloud W; the rules: ValleyHaggle)
 
 func _haggle_day() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _haggle_day_q58()
+	ValleyLife.QE("valley_deeds_presenter._haggle_day", _qt)
+	return _qr
+
+
+func _haggle_day_q58() -> int:
 	@warning_ignore("integer_division")
 	return int(_session().chronicle.call(&"get_tick")) / 1440
 
 
 func _haggle_row(keeper: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _haggle_row_q58(keeper)
+	ValleyLife.QE("valley_deeds_presenter._haggle_row", _qt)
+	return _qr
+
+
+func _haggle_row_q58(keeper: int) -> Dictionary:
 	return ValleyHaggle.row(_session().surfaces, player_slot, keeper, _haggle_day(), _deeds().store.first_name(keeper))
 
 
 ## The talk itself: his mood in words, what he asks now, and what the player may say.
 func open_haggle(keeper: int, said := "haggle.open") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_haggle_q58(keeper, said)
+	ValleyLife.QE("valley_deeds_presenter.open_haggle", _qt)
+	return _qr
+
+
+func open_haggle_q58(keeper: int, said := "haggle.open") -> Dictionary:
 	var dl := _deeds()
 	var sf: ValleySurfaces = _session().surfaces
 	var t: Dictionary = _card_ctx.get("talk", {})
@@ -761,6 +1071,13 @@ func open_haggle(keeper: int, said := "haggle.open") -> Dictionary:
 
 
 func _haggle_words(keeper: int, symbol: String, ask: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _haggle_words_q58(keeper, symbol, ask)
+	ValleyLife.QE("valley_deeds_presenter._haggle_words", _qt)
+	return _qr
+
+
+func _haggle_words_q58(keeper: int, symbol: String, ask: int) -> String:
 	var dl := _deeds()
 	var gr: Object = dl.dialogue.grammar if dl.dialogue != null else null
 	if gr != null and gr.has_symbol(symbol):
@@ -773,6 +1090,12 @@ func _haggle_words(keeper: int, symbol: String, ask: int) -> String:
 
 
 func _on_haggle(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_haggle_q58(id)
+	ValleyLife.QE("valley_deeds_presenter._on_haggle", _qt)
+
+
+func _on_haggle_q58(id: String) -> void:
 	var keeper := int(_card_ctx.get("keeper", 0))
 	var t: Dictionary = _card_ctx.get("talk", {})
 	if id == "leave" or t.is_empty():
@@ -797,6 +1120,12 @@ func _on_haggle(id: String) -> void:
 
 ## What was settled holds at this keeper's stall until the day is out.
 func _strike(keeper: int, t: Dictionary, ask: int, symbol: String) -> void:
+	var _qt := ValleyLife.QB()
+	_strike_q58(keeper, t, ask, symbol)
+	ValleyLife.QE("valley_deeds_presenter._strike", _qt)
+
+
+func _strike_q58(keeper: int, t: Dictionary, ask: int, symbol: String) -> void:
 	t["ask"] = ask
 	var deal := ValleyHaggle.strike(_session().surfaces, player_slot, keeper, _haggle_day(), t)
 	var line := (_haggle_words(keeper, symbol, 0) + " " + deal).strip_edges()
@@ -807,12 +1136,24 @@ func _strike(keeper: int, t: Dictionary, ask: int, symbol: String) -> void:
 
 ## The stall card again after a trade, with the new prices and the pack (the trade stays at the counter).
 func _reopen_stall() -> void:
+	var _qt := ValleyLife.QB()
+	_reopen_stall_q58()
+	ValleyLife.QE("valley_deeds_presenter._reopen_stall", _qt)
+
+
+func _reopen_stall_q58() -> void:
 	var k := int(_card_ctx.get("keeper", 0))
 	if k != 0 and _card != null:
 		open_stall(k)
 
 
 func _done(rec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_done_q58(rec)
+	ValleyLife.QE("valley_deeds_presenter._done", _qt)
+
+
+func _done_q58(rec: Dictionary) -> void:
 	if not bool(rec.get("ok", false)):
 		var why := String(rec.get("error", "nothing happens"))
 		_toast(why.left(1).to_upper() + why.substr(1) + ".")
@@ -842,6 +1183,13 @@ var last_stand := ""
 
 
 func where_you_stand(rec: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = where_you_stand_q58(rec)
+	ValleyLife.QE("valley_deeds_presenter.where_you_stand", _qt)
+	return _qr
+
+
+func where_you_stand_q58(rec: Dictionary) -> String:
 	if not ValleyLaw.Judge.is_crime(StringName(String(rec.get("kind", "")))):
 		return ""
 	var st: Object = _deeds().store
@@ -883,6 +1231,12 @@ func where_you_stand(rec: Dictionary) -> String:
 ## A deed of the local player's war band (ValleyWarBand: the captain cut down by a member): the world's side of
 ## `_done` (voxels, atlas, autosave), without the "saw you" toast (the witnesses saw the member).
 func on_band_deed(rec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	on_band_deed_q58(rec)
+	ValleyLife.QE("valley_deeds_presenter.on_band_deed", _qt)
+
+
+func on_band_deed_q58(rec: Dictionary) -> void:
 	if not bool(rec.get("ok", false)):
 		return
 	var world: Variant = valley.get(&"world") if valley != null and is_instance_valid(valley) else null
@@ -898,6 +1252,12 @@ func on_band_deed(rec: Dictionary) -> void:
 ## the live deeds too: the atlas's sites and the hub pages are rebuilt from the changed world, the notice bar shows
 ## the deed's notice now, the arson is heard, and a major deed is autosaved. Duck-typed calls into the valley.
 func _after_chronicle_deed(ck: String) -> void:
+	var _qt := ValleyLife.QB()
+	_after_chronicle_deed_q58(ck)
+	ValleyLife.QE("valley_deeds_presenter._after_chronicle_deed", _qt)
+
+
+func _after_chronicle_deed_q58(ck: String) -> void:
 	if valley == null or not is_instance_valid(valley):
 		return
 	var s := _session()
@@ -918,6 +1278,13 @@ func _after_chronicle_deed(ck: String) -> void:
 ## Whether the watch leaves the player be now (ValleyLaw.holds_watch): serving a sentence, standing trial, or wearing
 ## a disguise the warrant's guard has not seen through (he sees through it within ValleyLaw.IDENTIFY_M).
 func _law_holds(dl: Object, pos: Vector3, dt: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _law_holds_q58(dl, pos, dt)
+	ValleyLife.QE("valley_deeds_presenter._law_holds", _qt)
+	return _qr
+
+
+func _law_holds_q58(dl: Object, pos: Vector3, dt: float) -> bool:
 	var law: ValleyLaw = ValleyLaw.of(_session())
 	if law == null:
 		return false
@@ -946,6 +1313,12 @@ func _law_holds(dl: Object, pos: Vector3, dt: float) -> bool:
 
 ## LivingValley._on_combat_hit: a crag bandit defeated by this slot is a Kill deed.
 func on_combat_hit(hit: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	on_combat_hit_q58(hit)
+	ValleyLife.QE("valley_deeds_presenter.on_combat_hit", _qt)
+
+
+func on_combat_hit_q58(hit: Dictionary) -> void:
 	if not bool(hit.get("defeated", false)) or String(hit.get("target_kind", "")) != "bandit":
 		return
 	var dl := _deeds()
@@ -957,6 +1330,13 @@ func on_combat_hit(hit: Dictionary) -> void:
 
 ## Cut after cut at Ser Aldric outside a bout (ValleyCombatEncounters.duelist_said): Assault, and he tells the watch himself.
 func struck_aldric() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = struck_aldric_q58()
+	ValleyLife.QE("valley_deeds_presenter.struck_aldric", _qt)
+	return _qr
+
+
+func struck_aldric_q58() -> Dictionary:
 	var dl := _deeds()
 	if dl == null:
 		return {}
@@ -970,6 +1350,13 @@ func struck_aldric() -> Dictionary:
 ## the valley's MatterSim or spells. WS6 binds `matter_deeds.sink = deeds_presenter.on_matter_deed`. Witnesses are
 ## re-resolved here by sight line, as the inn does. Fire at the tithe granary is the granary's arson deed.
 func on_matter_deed(d: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = on_matter_deed_q58(d)
+	ValleyLife.QE("valley_deeds_presenter.on_matter_deed", _qt)
+	return _qr
+
+
+func on_matter_deed_q58(d: Dictionary) -> Dictionary:
 	var dl := _deeds()
 	if dl == null or int(d.get("slot", player_slot)) != player_slot or int(d.get("agent", 0)) == 0:
 		return {"ok": false, "error": "not this player's deed"}
@@ -1003,6 +1390,13 @@ var planted_hear_all := false
 
 
 func crime_shout_heard(l: Dictionary, speakers: Dictionary, pos: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = crime_shout_heard_q58(l, speakers, pos)
+	ValleyLife.QE("valley_deeds_presenter.crime_shout_heard", _qt)
+	return _qr
+
+
+func crime_shout_heard_q58(l: Dictionary, speakers: Dictionary, pos: Vector3) -> bool:
 	var dl := _deeds()
 	var hear := float(dl.barks.get(&"hearing")) if dl != null and dl.barks != null else 14.0
 	var sp: Variant = speakers.get(int(l.get("speaker", 0)))
@@ -1017,11 +1411,24 @@ func crime_shout_heard(l: Dictionary, speakers: Dictionary, pos: Vector3) -> boo
 ## Lane N: the watch does not step in with its words while blades are out round the player (the arrest card opened among
 ## the outlaws at their camp, over the fight); it waits till the fight is done.
 func _in_a_fight() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _in_a_fight_q58()
+	ValleyLife.QE("valley_deeds_presenter._in_a_fight", _qt)
+	return _qr
+
+
+func _in_a_fight_q58() -> bool:
 	var ce: Variant = valley.get(&"combat_encounters") if valley != null else null
 	return ce is Object and is_instance_valid(ce) and (ce as Object).has_method(&"is_player_in_combat") and bool((ce as Object).call(&"is_player_in_combat", player_slot))
 
 
 func tick(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q58(dt)
+	ValleyLife.QE("valley_deeds_presenter.tick", _qt)
+
+
+func tick_q58(dt: float) -> void:
 	var dl := _deeds()
 	if dl == null or dl.store == null:
 		return

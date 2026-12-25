@@ -43,6 +43,12 @@ func _init(p_session: ValleySession = null, p_roster: Callable = Callable()) -> 
 
 
 func bind(p_session: ValleySession, p_roster: Callable) -> void:
+	var _qt := ValleyLife.QB()
+	bind_q54(p_session, p_roster)
+	ValleyLife.QE("valley_caravan_parties.bind", _qt)
+
+
+func bind_q54(p_session: ValleySession, p_roster: Callable) -> void:
 	session = p_session
 	roster_provider = p_roster
 	if session != null:
@@ -52,6 +58,13 @@ func bind(p_session: ValleySession, p_roster: Callable) -> void:
 # ------------------------------------------------------------------ the parties
 
 func _roster() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _roster_q54()
+	ValleyLife.QE("valley_caravan_parties._roster", _qt)
+	return _qr
+
+
+func _roster_q54() -> Array:
 	if not roster_provider.is_valid():
 		return []
 	var r: Variant = roster_provider.call()
@@ -59,6 +72,13 @@ func _roster() -> Array:
 
 
 func _chronicle_caravans() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _chronicle_caravans_q54()
+	ValleyLife.QE("valley_caravan_parties._chronicle_caravans", _qt)
+	return _qr
+
+
+func _chronicle_caravans_q54() -> Array:
 	if session == null or session.chronicle == null:
 		return []
 	var out: Array = []
@@ -72,6 +92,13 @@ func _chronicle_caravans() -> Array:
 ## Every cart on the roads as a Party record (sorted by traffic id). Carts beyond the Chronicle's in-transit
 ## caravans are local carters (caravan_id 0): they can be met, escorted and raided, with no Chronicle deed.
 func parties() -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = parties_q54()
+	ValleyLife.QE("valley_caravan_parties.parties", _qt)
+	return _qr
+
+
+func parties_q54() -> Array[Dictionary]:
 	var carts: Array = []
 	for g: Variant in _roster():
 		if g is Dictionary and String((g as Dictionary).get("type", "")) in CART_TYPES:
@@ -131,12 +158,26 @@ func parties() -> Array[Dictionary]:
 
 
 func _eta(cv: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _eta_q54(cv)
+	ValleyLife.QE("valley_caravan_parties._eta", _qt)
+	return _qr
+
+
+func _eta_q54(cv: Dictionary) -> Dictionary:
 	if cv.is_empty() or eta_source == null:
 		return {}
 	return eta_source.call(&"caravan_eta", cv)
 
 
 func get_party(traffic_id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = get_party_q54(traffic_id)
+	ValleyLife.QE("valley_caravan_parties.get_party", _qt)
+	return _qr
+
+
+func get_party_q54(traffic_id: int) -> Dictionary:
 	for p: Dictionary in parties():
 		if int(p["traffic_id"]) == traffic_id:
 			return p
@@ -149,6 +190,13 @@ func get_party(traffic_id: int) -> Dictionary:
 ## hour's moving share) is not drawn and not placed, so its `pos` is stale, or the origin (the village green) when it
 ## has camped since the valley loaded, and it must not answer the key there.
 func nearest(pos: Vector3, radius_m: float = MEET_RADIUS_M) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = nearest_q54(pos, radius_m)
+	ValleyLife.QE("valley_caravan_parties.nearest", _qt)
+	return _qr
+
+
+func nearest_q54(pos: Vector3, radius_m: float = MEET_RADIUS_M) -> Dictionary:
 	var best: Dictionary = {}
 	var best_d := radius_m
 	var on_road: Dictionary = {}
@@ -168,10 +216,24 @@ func nearest(pos: Vector3, radius_m: float = MEET_RADIUS_M) -> Dictionary:
 
 
 func _local_guards(traffic_id: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _local_guards_q54(traffic_id)
+	ValleyLife.QE("valley_caravan_parties._local_guards", _qt)
+	return _qr
+
+
+func _local_guards_q54(traffic_id: int) -> int:
 	return RealmRng.draw_int_range(world_seed, traffic_id, RealmRng.STREAM_ECO_CARAVAN, 21, 0, 1, 3)
 
 
 static func _cargo_lines(cv: Dictionary) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _cargo_lines_q54(cv)
+	ValleyLife.QE("valley_caravan_parties._cargo_lines", _qt)
+	return _qr
+
+
+static func _cargo_lines_q54(cv: Dictionary) -> Array:
 	var lines: Array = []
 	var man: Variant = cv.get("cargo_manifest", {})
 	if man is Dictionary:
@@ -185,6 +247,13 @@ static func _cargo_lines(cv: Dictionary) -> Array:
 
 
 func _place_name(sid: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _place_name_q54(sid)
+	ValleyLife.QE("valley_caravan_parties._place_name", _qt)
+	return _qr
+
+
+func _place_name_q54(sid: int) -> String:
 	if session == null or sid == 0:
 		return "the next market"
 	return session.settlement_name(sid)
@@ -193,6 +262,13 @@ func _place_name(sid: int) -> String:
 # ------------------------------------------------------------------ meet
 
 func meet(slot: int, traffic_id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = meet_q54(slot, traffic_id)
+	ValleyLife.QE("valley_caravan_parties.meet", _qt)
+	return _qr
+
+
+func meet_q54(slot: int, traffic_id: int) -> Dictionary:
 	var p := get_party(traffic_id)
 	if p.is_empty():
 		return _done({"ok": false, "error": "no cart %d on the roads" % traffic_id})
@@ -233,6 +309,13 @@ func meet(slot: int, traffic_id: int) -> Dictionary:
 # ------------------------------------------------------------------ escort
 
 func begin_escort(slot: int, traffic_id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = begin_escort_q54(slot, traffic_id)
+	ValleyLife.QE("valley_caravan_parties.begin_escort", _qt)
+	return _qr
+
+
+func begin_escort_q54(slot: int, traffic_id: int) -> Dictionary:
 	var p := get_party(traffic_id)
 	if p.is_empty():
 		return _done({"ok": false, "error": "no cart %d on the roads" % traffic_id})
@@ -250,6 +333,12 @@ func begin_escort(slot: int, traffic_id: int) -> Dictionary:
 ## Lane N (ValleyShare): this cart is caravan `caravan_id`'s now (0: a carter of the valley, no Chronicle party), as when
 ## the player's own load goes out on it. Another cart that stood for that caravan becomes a local one.
 func bind_cart(traffic_id: int, caravan_id: int) -> void:
+	var _qt := ValleyLife.QB()
+	bind_cart_q54(traffic_id, caravan_id)
+	ValleyLife.QE("valley_caravan_parties.bind_cart", _qt)
+
+
+func bind_cart_q54(traffic_id: int, caravan_id: int) -> void:
 	for k: Variant in _state:
 		if caravan_id != 0 and int((_state[k] as Dictionary).get("caravan_id", -1)) == caravan_id:
 			(_state[k] as Dictionary)["caravan_id"] = 0
@@ -260,17 +349,37 @@ func bind_cart(traffic_id: int, caravan_id: int) -> void:
 
 ## Lane N: the escort is over without a delivery (the cart was stopped and he did not hold it).
 func end_escort(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	end_escort_q54(slot)
+	ValleyLife.QE("valley_caravan_parties.end_escort", _qt)
+
+
+func end_escort_q54(slot: int) -> void:
 	if _escorts.has(slot):
 		_st(int((_escorts[slot] as Dictionary)["traffic_id"]))["status"] = "on_road"
 		_escorts.erase(slot)
 
 
 func escort_of(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = escort_of_q54(slot)
+	ValleyLife.QE("valley_caravan_parties.escort_of", _qt)
+	return _qr
+
+
+func escort_of_q54(slot: int) -> Dictionary:
 	return (_escorts.get(slot, {}) as Dictionary).duplicate(true)
 
 
 ## Advances every escort from the players' positions ({slot: Vector3}). Returns the outcomes that ended.
 func tick(players: Dictionary) -> Array[Dictionary]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Dictionary] = tick_q54(players)
+	ValleyLife.QE("valley_caravan_parties.tick", _qt)
+	return _qr
+
+
+func tick_q54(players: Dictionary) -> Array[Dictionary]:
 	var ended: Array[Dictionary] = []
 	if _escorts.is_empty():
 		return ended
@@ -306,6 +415,13 @@ func tick(players: Dictionary) -> Array[Dictionary]:
 
 
 func _finish_escort(slot: int, p: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _finish_escort_q54(slot, p)
+	ValleyLife.QE("valley_caravan_parties._finish_escort", _qt)
+	return _qr
+
+
+func _finish_escort_q54(slot: int, p: Dictionary) -> Dictionary:
 	var tid := int(p["traffic_id"])
 	var cid := int(p["caravan_id"])
 	var st := _st(tid)
@@ -334,6 +450,13 @@ func _finish_escort(slot: int, p: Dictionary) -> Dictionary:
 ## `opts.power` overrides the raider's strength (tools and tests); otherwise it comes from the slot's best
 ## weapon skill.
 func raid(slot: int, traffic_id: int, opts: Dictionary = {}) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = raid_q54(slot, traffic_id, opts)
+	ValleyLife.QE("valley_caravan_parties.raid", _qt)
+	return _qr
+
+
+func raid_q54(slot: int, traffic_id: int, opts: Dictionary = {}) -> Dictionary:
 	var p := get_party(traffic_id)
 	if p.is_empty():
 		return _done({"ok": false, "error": "no cart %d on the roads" % traffic_id})
@@ -394,11 +517,25 @@ func raid(slot: int, traffic_id: int, opts: Dictionary = {}) -> Dictionary:
 
 ## The copper on the slot's name in the one wanted record.
 func _posted(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _posted_q54(slot)
+	ValleyLife.QE("valley_caravan_parties._posted", _qt)
+	return _qr
+
+
+func _posted_q54(slot: int) -> int:
 	return int(session.surfaces.player_state(slot).get("bounty", 0)) if session != null and session.surfaces != null and session.surfaces.has_player(slot) else 0
 
 
 ## The guards who saw it name the raider: a fine on the road's list, in the one wanted record. Returns the copper.
 func _guards_word(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _guards_word_q54(slot)
+	ValleyLife.QE("valley_caravan_parties._guards_word", _qt)
+	return _qr
+
+
+func _guards_word_q54(slot: int) -> int:
 	if session == null or session.surfaces == null or not session.surfaces.has_player(slot):
 		return 0
 	session.surfaces.submit(slot, &"issue_fine", {"jurisdiction": "valley_road", "amount": RAID_BOUNTY_CP, "reason": "falling on a caravan"})
@@ -407,6 +544,13 @@ func _guards_word(slot: int) -> int:
 
 
 func _raider_power(slot: int) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _raider_power_q54(slot)
+	ValleyLife.QE("valley_caravan_parties._raider_power", _qt)
+	return _qr
+
+
+func _raider_power_q54(slot: int) -> float:
 	var best := 0
 	if session != null and session.progression != null and session.progression.has_slot(slot):
 		var all: Dictionary = session.progression.weapon_skills.get_all_skills(slot)
@@ -418,6 +562,13 @@ func _raider_power(slot: int) -> float:
 
 
 func _faction_deed(slot: int, deed: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _faction_deed_q54(slot, deed)
+	ValleyLife.QE("valley_caravan_parties._faction_deed", _qt)
+	return _qr
+
+
+func _faction_deed_q54(slot: int, deed: String) -> Dictionary:
 	if session == null or session.progression == null or not session.progression.has_slot(slot):
 		return {}
 	var fl := session.progression.faction_ledger
@@ -438,17 +589,37 @@ func _faction_deed(slot: int, deed: String) -> Dictionary:
 # ------------------------------------------------------------------ state
 
 func _st(traffic_id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _st_q54(traffic_id)
+	ValleyLife.QE("valley_caravan_parties._st", _qt)
+	return _qr
+
+
+func _st_q54(traffic_id: int) -> Dictionary:
 	if not _state.has(traffic_id):
 		_state[traffic_id] = {"status": "on_road", "met_by": {}}
 	return _state[traffic_id]
 
 
 func _done(out: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _done_q54(out)
+	ValleyLife.QE("valley_caravan_parties._done", _qt)
+	return _qr
+
+
+func _done_q54(out: Dictionary) -> Dictionary:
 	last_outcome = out.duplicate(true)
 	return out
 
 
 func _journal(slot: int, title: String, body: String) -> void:
+	var _qt := ValleyLife.QB()
+	_journal_q54(slot, title, body)
+	ValleyLife.QE("valley_caravan_parties._journal", _qt)
+
+
+func _journal_q54(slot: int, title: String, body: String) -> void:
 	if session == null or session.surfaces == null or not session.surfaces.has_player(slot):
 		return
 	session.surfaces.submit(slot, &"add_journal", {"kind": &"road", "title": title, "body": body})
@@ -457,14 +628,34 @@ func _journal(slot: int, title: String, body: String) -> void:
 
 ## A note kept with a cart's state and saved with it (ValleyGroundedProps keeps where a raided cart's wreck stands).
 func note(traffic_id: int, key: String, value: Variant) -> void:
+	var _qt := ValleyLife.QB()
+	note_q54(traffic_id, key, value)
+	ValleyLife.QE("valley_caravan_parties.note", _qt)
+
+
+func note_q54(traffic_id: int, key: String, value: Variant) -> void:
 	_st(traffic_id)[key] = value
 
 
 func noted(traffic_id: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = noted_q54(traffic_id)
+	ValleyLife.QE("valley_caravan_parties.noted", _qt)
+	return _qr
+
+
+func noted_q54(traffic_id: int) -> Dictionary:
 	return (_state.get(traffic_id, {}) as Dictionary).duplicate(true)
 
 
 func export_state_dict() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = export_state_dict_q54()
+	ValleyLife.QE("valley_caravan_parties.export_state_dict", _qt)
+	return _qr
+
+
+func export_state_dict_q54() -> Dictionary:
 	var parts := {}
 	var keys := _state.keys()
 	keys.sort()
@@ -481,6 +672,13 @@ func export_state_dict() -> Dictionary:
 
 
 func import_state_dict(d: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = import_state_dict_q54(d)
+	ValleyLife.QE("valley_caravan_parties.import_state_dict", _qt)
+	return _qr
+
+
+func import_state_dict_q54(d: Dictionary) -> bool:
 	if not (d.get("parties", {}) is Dictionary) or not (d.get("escorts", {}) is Dictionary):
 		return false
 	_state.clear()

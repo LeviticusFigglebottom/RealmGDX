@@ -21,6 +21,13 @@ var aliases: Dictionary = {}
 
 
 func _rid(enemy_id: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _rid_q11(enemy_id)
+	ValleyLife.QE("combat_brain._rid", _qt)
+	return _qr
+
+
+func _rid_q11(enemy_id: String) -> String:
 	return String(aliases.get(enemy_id, enemy_id))
 
 
@@ -50,31 +57,80 @@ func _init(p_world_seed: int = 1) -> void:
 
 
 func has_enemy(enemy_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_enemy_q11(enemy_id)
+	ValleyLife.QE("combat_brain.has_enemy", _qt)
+	return _qr
+
+
+func has_enemy_q11(enemy_id: String) -> bool:
 	return _enemies.has(_rid(enemy_id))
 
 
 func enemy(enemy_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = enemy_q11(enemy_id)
+	ValleyLife.QE("combat_brain.enemy", _qt)
+	return _qr
+
+
+func enemy_q11(enemy_id: String) -> Dictionary:
 	return _enemies.get(_rid(enemy_id), {}) as Dictionary
 
 
 func behaviour(enemy_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = behaviour_q11(enemy_id)
+	ValleyLife.QE("combat_brain.behaviour", _qt)
+	return _qr
+
+
+func behaviour_q11(enemy_id: String) -> Dictionary:
 	return enemy(enemy_id).get("behaviour", {}) as Dictionary
 
 
 func pattern(enemy_id: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = pattern_q11(enemy_id)
+	ValleyLife.QE("combat_brain.pattern", _qt)
+	return _qr
+
+
+func pattern_q11(enemy_id: String) -> Array:
 	return enemy(enemy_id).get("pattern", []) as Array
 
 
 func attack(enemy_id: String, attack_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = attack_q11(enemy_id, attack_id)
+	ValleyLife.QE("combat_brain.attack", _qt)
+	return _qr
+
+
+func attack_q11(enemy_id: String, attack_id: String) -> Dictionary:
 	return (_attacks.get(_rid(enemy_id), {}) as Dictionary).get(attack_id, {}) as Dictionary
 
 
 func has_attack(enemy_id: String, attack_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_attack_q11(enemy_id, attack_id)
+	ValleyLife.QE("combat_brain.has_attack", _qt)
+	return _qr
+
+
+func has_attack_q11(enemy_id: String, attack_id: String) -> bool:
 	return (_attacks.get(_rid(enemy_id), {}) as Dictionary).has(attack_id)
 
 
 ## Every attack an enemy in the valley can make: [{enemy, attack, raw_windup_s, windup_s, active_s, recover_s}].
 func all_attacks() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = all_attacks_q11()
+	ValleyLife.QE("combat_brain.all_attacks", _qt)
+	return _qr
+
+
+func all_attacks_q11() -> Array:
 	var out: Array = []
 	for id: String in _attacks.keys():
 		for aid: String in (_attacks[id] as Dictionary).keys():
@@ -87,6 +143,13 @@ func all_attacks() -> Array:
 ## The attack that follows `last` in an enemy's pattern ("" starts it). `blocks_in_row`: the player's blocks in a
 ## row against this enemy (the skirmisher answers two with a buckler bash).
 func next_attack(enemy_id: String, last: String, blocks_in_row: int = 0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = next_attack_q11(enemy_id, last, blocks_in_row)
+	ValleyLife.QE("combat_brain.next_attack", _qt)
+	return _qr
+
+
+func next_attack_q11(enemy_id: String, last: String, blocks_in_row: int = 0) -> Dictionary:
 	var by_id: Dictionary = _attacks.get(_rid(enemy_id), {}) as Dictionary
 	if by_id.is_empty():
 		return {}
@@ -102,6 +165,13 @@ func next_attack(enemy_id: String, last: String, blocks_in_row: int = 0) -> Dict
 
 ## True when `attack_id` is the first half of a pair the enemy finishes without giving up its token.
 func chains_into_next(enemy_id: String, attack_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = chains_into_next_q11(enemy_id, attack_id)
+	ValleyLife.QE("combat_brain.chains_into_next", _qt)
+	return _qr
+
+
+func chains_into_next_q11(enemy_id: String, attack_id: String) -> bool:
 	var pat := pattern(enemy_id)
 	var i := pat.find(attack_id)
 	if i < 0 or i + 1 >= pat.size():
@@ -115,6 +185,13 @@ func chains_into_next(enemy_id: String, attack_id: String) -> bool:
 ## How far into its raised pose a wind-up is at `t` seconds: ease-out, half way by 0.2 s (spec 5.3), then it holds,
 ## so the player sees the weapon go up at once and reads the direction while it hangs.
 func pose_weight(t: float, windup_s: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = pose_weight_q11(t, windup_s)
+	ValleyLife.QE("combat_brain.pose_weight", _qt)
+	return _qr
+
+
+func pose_weight_q11(t: float, windup_s: float) -> float:
 	var tg: Dictionary = doc.get("telegraph", {}) as Dictionary
 	var half_by := float(tg.get("pose_half_peak_by_s", 0.2))
 	# Quadratic ease-out is at one half after 0.2929 of its ramp.
@@ -124,11 +201,25 @@ func pose_weight(t: float, windup_s: float) -> float:
 
 
 func commit_frac() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = commit_frac_q11()
+	ValleyLife.QE("combat_brain.commit_frac", _qt)
+	return _qr
+
+
+func commit_frac_q11() -> float:
 	return float((doc.get("telegraph", {}) as Dictionary).get("commit_at_windup_frac", 0.6))
 
 
 ## Radians per second an enemy may turn: free before the commit point, slow after it, none while the blow lands.
 func turn_rate(state: String, t: float, windup_s: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = turn_rate_q11(state, t, windup_s)
+	ValleyLife.QE("combat_brain.turn_rate", _qt)
+	return _qr
+
+
+func turn_rate_q11(state: String, t: float, windup_s: float) -> float:
 	var tg: Dictionary = doc.get("telegraph", {}) as Dictionary
 	if state == "active":
 		return float(tg.get("turn_rad_s_active", 0.0))
@@ -142,40 +233,103 @@ func turn_rate(state: String, t: float, windup_s: float) -> float:
 # ------------------------------------------------------------------ states
 
 func alert_time(entity_id: int, n: int = 0) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = alert_time_q11(entity_id, n)
+	ValleyLife.QE("combat_brain.alert_time", _qt)
+	return _qr
+
+
+func alert_time_q11(entity_id: int, n: int = 0) -> float:
 	var r: Array = (doc.get("states", {}) as Dictionary).get("alert_s", [0.6, 1.2]) as Array
 	return RealmRng.draw_float_range(world_seed, entity_id, RealmRng.STREAM_MON_HUNT, 1, n, float(r[0]), float(r[1]))
 
 
 func wake_delay(entity_id: int, n: int = 0) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = wake_delay_q11(entity_id, n)
+	ValleyLife.QE("combat_brain.wake_delay", _qt)
+	return _qr
+
+
+func wake_delay_q11(entity_id: int, n: int = 0) -> float:
 	var r: Array = (doc.get("states", {}) as Dictionary).get("group_wake_delay_s", [0.2, 0.8]) as Array
 	return RealmRng.draw_float_range(world_seed, entity_id, RealmRng.STREAM_MON_HUNT, 2, n, float(r[0]), float(r[1]))
 
 
 func stagger_min_s() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = stagger_min_s_q11()
+	ValleyLife.QE("combat_brain.stagger_min_s", _qt)
+	return _qr
+
+
+func stagger_min_s_q11() -> float:
 	return float((doc.get("states", {}) as Dictionary).get("stagger_min_s", 1.2))
 
 
 func separation_m() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = separation_m_q11()
+	ValleyLife.QE("combat_brain.separation_m", _qt)
+	return _qr
+
+
+func separation_m_q11() -> float:
 	return float((doc.get("states", {}) as Dictionary).get("separation_m", 0.9))
 
 
 func leash(kind: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = leash_q11(kind)
+	ValleyLife.QE("combat_brain.leash", _qt)
+	return _qr
+
+
+func leash_q11(kind: String) -> Dictionary:
 	return (doc.get("leash", {}) as Dictionary).get(kind, {}) as Dictionary
 
 
 func morale() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = morale_q11()
+	ValleyLife.QE("combat_brain.morale", _qt)
+	return _qr
+
+
+func morale_q11() -> Dictionary:
 	return doc.get("bandit_morale", {}) as Dictionary
 
 
 func pack(pack_id: String = "deepwood") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pack_q11(pack_id)
+	ValleyLife.QE("combat_brain.pack", _qt)
+	return _qr
+
+
+func pack_q11(pack_id: String = "deepwood") -> Dictionary:
 	return (doc.get("wolf_packs", {}) as Dictionary).get(pack_id, {}) as Dictionary
 
 
 func ring_wait_m() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = ring_wait_m_q11()
+	ValleyLife.QE("combat_brain.ring_wait_m", _qt)
+	return _qr
+
+
+func ring_wait_m_q11() -> Array:
 	return (doc.get("tokens", {}) as Dictionary).get("ring_wait_radius_m", [2.5, 4.5]) as Array
 
 
 func new_token_pool(difficulty: String = "normal") -> TokenPool:
+	var _qt := ValleyLife.QB()
+	var _qr: TokenPool = new_token_pool_q11(difficulty)
+	ValleyLife.QE("combat_brain.new_token_pool", _qt)
+	return _qr
+
+
+func new_token_pool_q11(difficulty: String = "normal") -> TokenPool:
 	return TokenPool.new(doc.get("tokens", {}) as Dictionary, difficulty)
 
 

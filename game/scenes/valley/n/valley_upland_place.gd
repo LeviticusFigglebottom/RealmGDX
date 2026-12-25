@@ -23,6 +23,13 @@ var _npc: HamletNpcActor = null
 
 
 static func mount(p_demo: Node3D, p_ctx: Dictionary) -> ValleyUplandPlace:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyUplandPlace = mount_q51(p_demo, p_ctx)
+	ValleyLife.QE("valley_upland_place.mount", _qt)
+	return _qr
+
+
+static func mount_q51(p_demo: Node3D, p_ctx: Dictionary) -> ValleyUplandPlace:
 	if p_ctx.is_empty():
 		return null
 	var n := ValleyUplandPlace.new()
@@ -35,10 +42,23 @@ static func mount(p_demo: Node3D, p_ctx: Dictionary) -> ValleyUplandPlace:
 
 
 static func cfg() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = cfg_q51()
+	ValleyLife.QE("valley_upland_place.cfg", _qt)
+	return _qr
+
+
+static func cfg_q51() -> Dictionary:
 	return ValleyUpland.data().get("place", {}) as Dictionary
 
 
 func _arrive() -> void:
+	var _qt := ValleyLife.QB()
+	_arrive_q51()
+	ValleyLife.QE("valley_upland_place._arrive", _qt)
+
+
+func _arrive_q51() -> void:
 	at = _find_spot()
 	if not at.is_finite():
 		push_warning("ValleyUplandPlace: no open ground near the road in")
@@ -56,11 +76,25 @@ func _arrive() -> void:
 # ------------------------------------------------------------------ the people
 
 func _store() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _store_q51()
+	ValleyLife.QE("valley_upland_place._store", _qt)
+	return _qr
+
+
+func _store_q51() -> Object:
 	return HamletTalk.of(demo)._store()
 
 
 ## A resident as ValleyUpland.new_hand wants him: his key in the scene, his name and traits as his own talk has them.
 func _who(r: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _who_q51(r)
+	ValleyLife.QE("valley_upland_place._who", _qt)
+	return _qr
+
+
+func _who_q51(r: Dictionary) -> Dictionary:
 	var st := _store()
 	var id := int(st.call(&"person_by_key", StringName(String(r["resident_id"]))))
 	if id == 0:
@@ -71,12 +105,26 @@ func _who(r: Dictionary) -> Dictionary:
 
 
 func _grown(notable: bool) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _grown_q51(notable)
+	ValleyLife.QE("valley_upland_place._grown", _qt)
+	return _qr
+
+
+func _grown_q51(notable: bool) -> Array:
 	return ((demo.get(&"residents_info") as Dictionary).get("residents", []) as Array).filter(func(r: Dictionary) -> bool:
 		return bool(r["is_notable"]) == notable and String(r["age_band"]) in ["adult", "youth", "elder"])
 
 
 ## Who lets the village's land: its first notable, else the oldest house's head.
 func _reeve() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _reeve_q51()
+	ValleyLife.QE("valley_upland_place._reeve", _qt)
+	return _qr
+
+
+func _reeve_q51() -> String:
 	if String((ctx["rec"] as Dictionary)["reeve"]) != "":
 		return String(ctx["rec"]["reeve"])
 	for r: Dictionary in _grown(true) + _grown(false):
@@ -88,6 +136,13 @@ func _reeve() -> String:
 
 ## Four heads of houses who may want something of him, by name.
 func _folk() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _folk_q51()
+	ValleyLife.QE("valley_upland_place._folk", _qt)
+	return _qr
+
+
+func _folk_q51() -> Array:
 	if not ((ctx["rec"] as Dictionary)["folk"] as Array).is_empty():
 		return ctx["rec"]["folk"]
 	var out: Array = []
@@ -100,6 +155,13 @@ func _folk() -> Array:
 
 ## This week's three who want work: grown, no elder, of three houses and three given names, none who left him lately.
 func _seekers() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _seekers_q51()
+	ValleyLife.QE("valley_upland_place._seekers", _qt)
+	return _qr
+
+
+func _seekers_q51() -> Array:
 	var gone: Dictionary = (ctx["rec"] as Dictionary)["gone"]
 	var rows: Array = []
 	for r: Dictionary in _grown(false):
@@ -121,6 +183,12 @@ func _seekers() -> Array:
 
 ## The hand stands at the stack while the day lasts (`hours`), the rest of it he lives as he always did.
 func _bring_hand() -> void:
+	var _qt := ValleyLife.QB()
+	_bring_hand_q51()
+	ValleyLife.QE("valley_upland_place._bring_hand", _qt)
+
+
+func _bring_hand_q51() -> void:
 	var h: Dictionary = (ctx["rec"] as Dictionary)["hand"]
 	var hrs: Array = cfg().get("hours", [7, 18])
 	var hr := hour()
@@ -147,6 +215,13 @@ func _bring_hand() -> void:
 
 
 func hour() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = hour_q51()
+	ValleyLife.QE("valley_upland_place.hour", _qt)
+	return _qr
+
+
+func hour_q51() -> float:
 	var rig: Variant = demo.get(&"atmosphere_rig")
 	return (rig as AtmosphereRig).get_hour() if rig is AtmosphereRig and is_instance_valid(rig) else 12.0
 
@@ -155,6 +230,13 @@ func hour() -> float:
 
 ## Open level ground near the road in, with a clear way to it from where a traveller comes in.
 func _find_spot() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _find_spot_q51()
+	ValleyLife.QE("valley_upland_place._find_spot", _qt)
+	return _qr
+
+
+func _find_spot_q51() -> Vector3:
 	var w: HamletWorld = demo.get(&"world")
 	var an: Dictionary = (demo.get(&"hamlet") as Dictionary)["anchors"]
 	var sp := w.world_pos(Vector3(an["spawn_road"] as Vector3i))
@@ -173,6 +255,13 @@ func _find_spot() -> Vector3:
 
 
 func _open(w: HamletWorld, p: Vector3, half: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _open_q51(w, p, half)
+	ValleyLife.QE("valley_upland_place._open", _qt)
+	return _qr
+
+
+func _open_q51(w: HamletWorld, p: Vector3, half: float) -> bool:
 	if not is_finite(p.y):
 		return false
 	for ix in range(-2, 3):
@@ -185,6 +274,13 @@ func _open(w: HamletWorld, p: Vector3, half: float) -> bool:
 
 
 func _way(w: HamletWorld, from: Vector3, to: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _way_q51(w, from, to)
+	ValleyLife.QE("valley_upland_place._way", _qt)
+	return _qr
+
+
+func _way_q51(w: HamletWorld, from: Vector3, to: Vector3) -> bool:
 	var n := ceili(from.distance_to(to) / 0.3)
 	var side := (to - from).cross(Vector3.UP).normalized() * 0.35
 	var y := w.ground_y(from)
@@ -204,6 +300,13 @@ func _way(w: HamletWorld, from: Vector3, to: Vector3) -> bool:
 
 ## Clear of the forge, the board, the stall and the fair.
 func _free(p: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _free_q51(p)
+	ValleyLife.QE("valley_upland_place._free", _qt)
+	return _qr
+
+
+func _free_q51(p: Vector3) -> bool:
 	var w: HamletWorld = demo.get(&"world")
 	for z: Dictionary in demo.call(&"keep_out_zones"):
 		var c: Vector2 = z["centre"]
@@ -214,6 +317,12 @@ func _free(p: Vector3) -> bool:
 
 
 func _draw() -> void:
+	var _qt := ValleyLife.QB()
+	_draw_q51()
+	ValleyLife.QE("valley_upland_place._draw", _qt)
+
+
+func _draw_q51() -> void:
 	var parts: Array = []
 	for r: Array in cfg().get("props", []):
 		parts.append({"model": String(r[0]), "xf": Transform3D(Basis(Vector3.UP, float(int(r[3])) * PI * 0.5), Vector3(float(r[1]), 0.0, float(r[2])))})
@@ -246,6 +355,13 @@ func _draw() -> void:
 
 ## What E can do here, as InteractPick candidates (HamletDemo.interact_candidates).
 func candidates() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = candidates_q51()
+	ValleyLife.QE("valley_upland_place.candidates", _qt)
+	return _qr
+
+
+func candidates_q51() -> Array:
 	if not at.is_finite():
 		return []
 	var out: Array = [{"id": "upland:place", "kind": SPEC_KIND, "ref": "", "short_label": ValleyUpland.word("label"), "words": words(), "pos": at, "reach": float(cfg().get("reach_m", 2.8)), "fixed": true}]
@@ -256,14 +372,35 @@ func candidates() -> Array:
 
 ## The resident who is his hand answers as his hand, not as a passer-by.
 func is_hand(key: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_hand_q51(key)
+	ValleyLife.QE("valley_upland_place.is_hand", _qt)
+	return _qr
+
+
+func is_hand_q51(key: String) -> bool:
 	return _npc != null and is_instance_valid(_npc) and String(_npc.resident.get("resident_id", "")) == key
 
 
 func words() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = words_q51()
+	ValleyLife.QE("valley_upland_place.words", _qt)
+	return _qr
+
+
+func words_q51() -> String:
 	return ValleyUpland.word("label")
 
 
 func open(ref: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = open_q51(ref)
+	ValleyLife.QE("valley_upland_place.open", _qt)
+	return _qr
+
+
+func open_q51(ref: String) -> bool:
 	if not at.is_finite():
 		return false
 	_sub = ref
@@ -278,10 +415,23 @@ func open(ref: String) -> bool:
 
 
 func card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = card_open_q51()
+	ValleyLife.QE("valley_upland_place.card_open", _qt)
+	return _qr
+
+
+func card_open_q51() -> bool:
 	return _card != null and _card.is_open()
 
 
 func _present(notice: String) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q51(notice)
+	ValleyLife.QE("valley_upland_place._present", _qt)
+
+
+func _present_q51(notice: String) -> void:
 	var c := ValleyUpland.rows(ctx, _sub)
 	card_choices = (c["choices"] as Array) + [{"id": "leave", "text": "Leave", "enabled": true, "hint": ""}]
 	_card.present({"title": String(c["title"]), "subtitle": RealmTravelSignpost.HAMLET_PLACE_NAME, "body": String(c["body"]), "facts": c["facts"], "choices": card_choices,
@@ -289,6 +439,12 @@ func _present(notice: String) -> void:
 
 
 func _on_choice(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q51(id)
+	ValleyLife.QE("valley_upland_place._on_choice", _qt)
+
+
+func _on_choice_q51(id: String) -> void:
 	if id == "leave" or id == "":
 		_card.dismiss()
 		return
@@ -302,4 +458,11 @@ func _on_choice(id: String) -> void:
 
 ## What he takes home with him, and leaves here.
 func out() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = out_q51()
+	ValleyLife.QE("valley_upland_place.out", _qt)
+	return _qr
+
+
+func out_q51() -> Dictionary:
 	return ctx if at.is_finite() else {}

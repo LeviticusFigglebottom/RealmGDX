@@ -66,6 +66,13 @@ var _pet_bodies: Dictionary = {}     # "slot:pet_id" or "stray:pet_id" -> the an
 
 
 static func of(p_host: Node) -> ValleyFamily:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyFamily = of_q46(p_host)
+	ValleyLife.QE("valley_family.of", _qt)
+	return _qr
+
+
+static func of_q46(p_host: Node) -> ValleyFamily:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is ValleyFamily:
 		return n as ValleyFamily
@@ -77,34 +84,83 @@ static func of(p_host: Node) -> ValleyFamily:
 
 
 static func doc() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = doc_q46()
+	ValleyLife.QE("valley_family.doc", _qt)
+	return _qr
+
+
+static func doc_q46() -> Dictionary:
 	return AiData.load_doc(DOC)
 
 
 static func sec(key: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sec_q46(key)
+	ValleyLife.QE("valley_family.sec", _qt)
+	return _qr
+
+
+static func sec_q46(key: String) -> Dictionary:
 	return doc().get(key, {}) as Dictionary
 
 
 ## `word` in the name of the house and town that stand behind the open card.
 func say(key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = say_q46(key)
+	ValleyLife.QE("valley_family.say", _qt)
+	return _qr
+
+
+func say_q46(key: String) -> String:
 	var w := ValleyTownHouse.word("tavern", key, _there) if not _there.is_empty() else ""
 	return w if w != "" else word(key)
 
 
 ## Where the table or the barrel in use stands, and the town it is in (0: home).
 func table_at() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = table_at_q46()
+	ValleyLife.QE("valley_family.table_at", _qt)
+	return _qr
+
+
+func table_at_q46() -> Vector3:
 	return _there["pos"] if not _there.is_empty() else table_pos
 
 
 func stage_at() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = stage_at_q46()
+	ValleyLife.QE("valley_family.stage_at", _qt)
+	return _qr
+
+
+func stage_at_q46() -> Vector3:
 	return _there["pos"] if not _there.is_empty() else stage_pos
 
 
 func town_id() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = town_id_q46()
+	ValleyLife.QE("valley_family.town_id", _qt)
+	return _qr
+
+
+func town_id_q46() -> int:
 	return int(_there.get("id", 0))
 
 
 ## Folk about within `r_m` of `at`, [{who, pos}], in whichever town the open card stands.
 func folk(at: Vector3, r_m: float) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = folk_q46(at, r_m)
+	ValleyLife.QE("valley_family.folk", _qt)
+	return _qr
+
+
+func folk_q46(at: Vector3, r_m: float) -> Array:
 	if not _there.is_empty():
 		return ValleyTownHouse.folk(host, _there, r_m)
 	var out: Array = []
@@ -117,24 +173,59 @@ func folk(at: Vector3, r_m: float) -> Array:
 
 
 static func word(key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q46(key)
+	ValleyLife.QE("valley_family.word", _qt)
+	return _qr
+
+
+static func word_q46(key: String) -> String:
 	return String((doc().get("words", {}) as Dictionary).get(key, key))
 
 
 func _slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q46()
+	ValleyLife.QE("valley_family._slot", _qt)
+	return _qr
+
+
+func _slot_q46() -> int:
 	return int(host.get("local_slot")) if host != null else 0
 
 
 func _session() -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q46()
+	ValleyLife.QE("valley_family._session", _qt)
+	return _qr
+
+
+func _session_q46() -> ValleySession:
 	var s: Variant = host.get("session") if host != null else null
 	return s as ValleySession if s is ValleySession else null
 
 
 func _family() -> FamilyHeirPetsSim:
+	var _qt := ValleyLife.QB()
+	var _qr: FamilyHeirPetsSim = _family_q46()
+	ValleyLife.QE("valley_family._family", _qt)
+	return _qr
+
+
+func _family_q46() -> FamilyHeirPetsSim:
 	var s := _session()
 	return s.livelihoods.family if s != null and s.livelihoods != null else null
 
 
 func _actor(slot: int) -> RigActor:
+	var _qt := ValleyLife.QB()
+	var _qr: RigActor = _actor_q46(slot)
+	ValleyLife.QE("valley_family._actor", _qt)
+	return _qr
+
+
+func _actor_q46(slot: int) -> RigActor:
 	if host == null or slot != _slot():
 		return null
 	var a: Variant = host.get("player_actor")
@@ -142,6 +233,13 @@ func _actor(slot: int) -> RigActor:
 
 
 func _residents() -> ValleyResidents:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyResidents = _residents_q46()
+	ValleyLife.QE("valley_family._residents", _qt)
+	return _qr
+
+
+func _residents_q46() -> ValleyResidents:
 	var ai: Variant = host.get("ai_director") if host != null else null
 	if ai is AiDirector and (ai as AiDirector).residents != null and is_instance_valid((ai as AiDirector).residents):
 		return (ai as AiDirector).residents
@@ -149,17 +247,38 @@ func _residents() -> ValleyResidents:
 
 
 func _store() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _store_q46()
+	ValleyLife.QE("valley_family._store", _qt)
+	return _qr
+
+
+func _store_q46() -> Object:
 	var s := _session()
 	return s.deeds.ensure() if s != null and s.deeds != null else null
 
 
 func _player_person(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _player_person_q46(slot)
+	ValleyLife.QE("valley_family._player_person", _qt)
+	return _qr
+
+
+func _player_person_q46(slot: int) -> int:
 	var s := _session()
 	return s.deeds.person_of(slot) if s != null and s.deeds != null else 0
 
 
 ## The valley's day (Chronicle ticks are minutes).
 func day() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = day_q46()
+	ValleyLife.QE("valley_family.day", _qt)
+	return _qr
+
+
+func day_q46() -> int:
 	var s := _session()
 	if s == null or s.chronicle == null:
 		return 0
@@ -168,6 +287,13 @@ func day() -> int:
 
 ## The valley's hour by the Chronicle's tick (the same clock `day()` reads; a night's rest sets both it and the sky).
 func minute_of_day() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = minute_of_day_q46()
+	ValleyLife.QE("valley_family.minute_of_day", _qt)
+	return _qr
+
+
+func minute_of_day_q46() -> int:
 	var s := _session()
 	if s == null or s.chronicle == null:
 		return FlagonDoor.valley_minute_of_day(host)
@@ -175,21 +301,49 @@ func minute_of_day() -> int:
 
 
 func _seed() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _seed_q46()
+	ValleyLife.QE("valley_family._seed", _qt)
+	return _qr
+
+
+func _seed_q46() -> int:
 	var s := _session()
 	return int(s.world_seed) if s != null else 1
 
 
 func state(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = state_q46(slot)
+	ValleyLife.QE("valley_family.state", _qt)
+	return _qr
+
+
+func state_q46(slot: int) -> Dictionary:
 	var f := _family()
 	return f.state_of(slot) if f != null else {}
 
 
 func _live_state(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _live_state_q46(slot)
+	ValleyLife.QE("valley_family._live_state", _qt)
+	return _qr
+
+
+func _live_state_q46(slot: int) -> Dictionary:
 	var f := _family()
 	return f.ensure_slot(slot) if f != null else {}
 
 
 func submit(slot: int, op: StringName, args: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = submit_q46(slot, op, args)
+	ValleyLife.QE("valley_family.submit", _qt)
+	return _qr
+
+
+func submit_q46(slot: int, op: StringName, args: Dictionary) -> Dictionary:
 	var s := _session()
 	if s == null:
 		return {"ok": false, "error": "no_session"}
@@ -200,11 +354,25 @@ func submit(slot: int, op: StringName, args: Dictionary) -> Dictionary:
 
 
 func coin(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = coin_q46(slot)
+	ValleyLife.QE("valley_family.coin", _qt)
+	return _qr
+
+
+func coin_q46(slot: int) -> int:
 	var s := _session()
 	return s.surfaces.coin_of(slot) if s != null and s.surfaces != null and s.surfaces.has_player(slot) else 0
 
 
 func _pay(slot: int, cp: int, to_npc: int = 0) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _pay_q46(slot, cp, to_npc)
+	ValleyLife.QE("valley_family._pay", _qt)
+	return _qr
+
+
+func _pay_q46(slot: int, cp: int, to_npc: int = 0) -> bool:
 	var s := _session()
 	if s == null or cp <= 0 or coin(slot) < cp:
 		return cp <= 0
@@ -226,6 +394,12 @@ func _pay(slot: int, cp: int, to_npc: int = 0) -> bool:
 ## Places the dice table, the performer's barrel and the strays by the Flagon, finds the green, and names the
 ## lineage after the player's own Person on a fresh journey. Idempotent per world.
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
+	var _qt := ValleyLife.QB()
+	build_q46(p_world, p_visuals)
+	ValleyLife.QE("valley_family.build", _qt)
+
+
+func build_q46(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
 	if p_world == null:
 		return
 	world = p_world
@@ -262,16 +436,36 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 
 
 static func _off(door: Vector3, out: Vector3, side: Vector3, o: Variant) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _off_q46(door, out, side, o)
+	ValleyLife.QE("valley_family._off", _qt)
+	return _qr
+
+
+static func _off_q46(door: Vector3, out: Vector3, side: Vector3, o: Variant) -> Vector3:
 	var arr: Array = o if o is Array else [0.0, 0.0]
 	return door + out * float(arr[0]) + side * float(arr[1])
 
 
 func _ground(p: Vector3) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _ground_q46(p)
+	ValleyLife.QE("valley_family._ground", _qt)
+	return _qr
+
+
+func _ground_q46(p: Vector3) -> Vector3:
 	return Vector3(p.x, float(world.ground_y_at(p.x, p.z)), p.z) if world != null else p
 
 
 ## A fresh journey's lineage carries the player's Person's name (the sim's default is a stand-in).
 func _name_lineage(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_name_lineage_q46(slot)
+	ValleyLife.QE("valley_family._name_lineage", _qt)
+
+
+func _name_lineage_q46(slot: int) -> void:
 	var st := _live_state(slot)
 	var store: Object = _store()
 	var pid := _player_person(slot)
@@ -290,6 +484,12 @@ func _name_lineage(slot: int) -> void:
 
 
 func _place_pets(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_place_pets_q46(slot)
+	ValleyLife.QE("valley_family._place_pets", _qt)
+
+
+func _place_pets_q46(slot: int) -> void:
 	var a := _actor(slot)
 	var pets: Dictionary = state(slot).get("pets", {})
 	var i := 0
@@ -302,6 +502,12 @@ func _place_pets(slot: int) -> void:
 
 
 func _build_visuals() -> void:
+	var _qt := ValleyLife.QB()
+	_build_visuals_q46()
+	ValleyLife.QE("valley_family._build_visuals", _qt)
+
+
+func _build_visuals_q46() -> void:
 	if not visuals or not StandIns.shown():
 		return
 	if _yard == null:
@@ -321,11 +527,25 @@ func _build_visuals() -> void:
 
 
 static func _pet_model(species: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _pet_model_q46(species)
+	ValleyLife.QE("valley_family._pet_model", _qt)
+	return _qr
+
+
+static func _pet_model_q46(species: String) -> String:
 	return "cat" if species == "cat" else "dog"
 
 
 ## The drawn animal of a pet (its record in the yard's StandIns: "pos" moves it), made the first time it is asked for.
 func _pet_body(key: String, species: String, at: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _pet_body_q46(key, species, at)
+	ValleyLife.QE("valley_family._pet_body", _qt)
+	return _qr
+
+
+func _pet_body_q46(key: String, species: String, at: Vector3) -> Dictionary:
 	if _yard == null:
 		return {}
 	if not _pet_bodies.has(key):
@@ -334,6 +554,12 @@ func _pet_body(key: String, species: String, at: Vector3) -> Dictionary:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q46()
+	ValleyLife.QE("valley_family._exit_tree", _qt)
+
+
+func _exit_tree_q46() -> void:
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 	_clear_prompt()
@@ -351,6 +577,12 @@ func _exit_tree() -> void:
 # ------------------------------------------------------------------ the tick
 
 func _physics_process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_physics_process_q46(dt)
+	ValleyLife.QE("valley_family._physics_process", _qt)
+
+
+func _physics_process_q46(dt: float) -> void:
 	if world == null or host == null:
 		return
 	var slot := _slot()
@@ -379,6 +611,12 @@ func _physics_process(dt: float) -> void:
 ## The day turned over (a night's rest, or the clock running): children come, pets grow hungry (the sim's own day
 ## tick does that through ValleySession.advance_world_days).
 func on_new_day(slot: int, d: int) -> void:
+	var _qt := ValleyLife.QB()
+	on_new_day_q46(slot, d)
+	ValleyLife.QE("valley_family.on_new_day", _qt)
+
+
+func on_new_day_q46(slot: int, d: int) -> void:
 	var st := state(slot)
 	var sp: Dictionary = st.get("spouse", {})
 	if sp.is_empty():
@@ -424,6 +662,13 @@ func on_new_day(slot: int, d: int) -> void:
 
 ## The child as one of Belorgard's people (a Person row, the parent's kin), so the town's store knows them.
 func _add_child_person(slot: int, child: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _add_child_person_q46(slot, child)
+	ValleyLife.QE("valley_family._add_child_person", _qt)
+	return _qr
+
+
+func _add_child_person_q46(slot: int, child: Dictionary) -> int:
 	var store: Object = _store()
 	var pid := _player_person(slot)
 	if store == null:
@@ -444,6 +689,13 @@ func _add_child_person(slot: int, child: Dictionary) -> int:
 ## Where the spouse sleeps: a home lane's lot when it gives one the residents can walk to
 ## (`ValleyWeave.resident_home_lot(slot)`: the finished homestead, or a house bought in town), else the Flagon.
 func home_lot(slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = home_lot_q46(slot)
+	ValleyLife.QE("valley_family.home_lot", _qt)
+	return _qr
+
+
+func home_lot_q46(slot: int) -> String:
 	var hm := _home_node()
 	if hm != null and hm.has_method(&"resident_home_lot"):
 		var lot := String(hm.call(&"resident_home_lot", slot))
@@ -455,6 +707,13 @@ func home_lot(slot: int) -> String:
 
 ## What the player calls home in the toast: their own house once a home lane has finished it, else the Flagon.
 func home_label(slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = home_label_q46(slot)
+	ValleyLife.QE("valley_family.home_label", _qt)
+	return _qr
+
+
+func home_label_q46(slot: int) -> String:
 	var hm := _home_node()
 	if hm != null and hm.has_method(&"house_ready") and bool(hm.call(&"house_ready", slot)):
 		if hm.has_method(&"house_label") and String(hm.call(&"house_label", slot)) != "":
@@ -464,6 +723,13 @@ func home_label(slot: int) -> String:
 
 
 func _home_node() -> Node:
+	var _qt := ValleyLife.QB()
+	var _qr: Node = _home_node_q46()
+	ValleyLife.QE("valley_family._home_node", _qt)
+	return _qr
+
+
+func _home_node_q46() -> Node:
 	if host == null:
 		return null
 	for nm: String in ["ValleyWeave", "ValleyHomestead", "ValleyHome"]:  # lane N weave first: the finished homestead
@@ -474,6 +740,12 @@ func _home_node() -> Node:
 
 
 func _keep_spouse_home(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_keep_spouse_home_q46(slot)
+	ValleyLife.QE("valley_family._keep_spouse_home", _qt)
+
+
+func _keep_spouse_home_q46(slot: int) -> void:
 	var r := _residents()
 	if r == null:
 		return
@@ -505,6 +777,13 @@ func _keep_spouse_home(slot: int) -> void:
 
 
 func spouse_home(slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = spouse_home_q46(slot)
+	ValleyLife.QE("valley_family.spouse_home", _qt)
+	return _qr
+
+
+func spouse_home_q46(slot: int) -> String:
 	var r := _residents()
 	var key := String((state(slot).get("spouse", {}) as Dictionary).get("key", ""))
 	var ag := r.agent(key) if r != null and key != "" else null
@@ -514,15 +793,36 @@ func spouse_home(slot: int) -> String:
 # ------------------------------------------------------------------ courtship (talk hooks)
 
 func _npc_key(npc: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _npc_key_q46(npc)
+	ValleyLife.QE("valley_family._npc_key", _qt)
+	return _qr
+
+
+func _npc_key_q46(npc: int) -> String:
 	var st: Object = _store()
 	return String((st.get(&"extra") as Dictionary).get(npc, {}).get("key", "")) if st != null else ""
 
 
 func _suitor(slot: int, npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _suitor_q46(slot, npc)
+	ValleyLife.QE("valley_family._suitor", _qt)
+	return _qr
+
+
+func _suitor_q46(slot: int, npc: int) -> Dictionary:
 	return (state(slot).get("suitors", {}) as Dictionary).get(str(npc), {}) as Dictionary
 
 
 func is_spouse(slot: int, npc: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_spouse_q46(slot, npc)
+	ValleyLife.QE("valley_family.is_spouse", _qt)
+	return _qr
+
+
+func is_spouse_q46(slot: int, npc: int) -> bool:
 	return npc != 0 and int((state(slot).get("spouse", {}) as Dictionary).get("npc_id", 0)) == npc
 
 
@@ -533,6 +833,13 @@ static var planted_kin_blind := false
 ## Kin of the slot's hero: his parents, his children, whoever was wed to the one whose road he took up, and the parents'
 ## own kin (an uncle, a cousin).
 func is_kin(slot: int, npc: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_kin_q46(slot, npc)
+	ValleyLife.QE("valley_family.is_kin", _qt)
+	return _qr
+
+
+func is_kin_q46(slot: int, npc: int) -> bool:
 	var store: Object = _store()
 	var pid := _player_person(slot)
 	if store == null or pid == 0 or npc == 0 or npc == pid or planted_kin_blind:
@@ -550,6 +857,13 @@ func is_kin(slot: int, npc: int) -> bool:
 
 ## The child who would take up the road now: the named heir when grown, else the eldest who is; {} when none is.
 func grown_heir(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = grown_heir_q46(slot)
+	ValleyLife.QE("valley_family.grown_heir", _qt)
+	return _qr
+
+
+func grown_heir_q46(slot: int) -> Dictionary:
 	var h := heir_of(slot)
 	if not h.is_empty() and is_grown(h):
 		return h
@@ -561,17 +875,38 @@ func grown_heir(slot: int) -> Dictionary:
 
 ## FamilyHeirPetsSim.heir_ready while this valley stands.
 func _heir_ready(_slot_i: int, c: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _heir_ready_q46(_slot_i, c)
+	ValleyLife.QE("valley_family._heir_ready", _qt)
+	return _qr
+
+
+func _heir_ready_q46(_slot_i: int, c: Dictionary) -> bool:
 	return is_grown(c)
 
 
 ## Whether child `c` is old enough to take up the road, by choice or after a death (`children.grown_after_days`).
 func is_grown(c: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_grown_q46(c)
+	ValleyLife.QE("valley_family.is_grown", _qt)
+	return _qr
+
+
+func is_grown_q46(c: Dictionary) -> bool:
 	return planted_any_age or day() - int(c.get("born_day", -999999)) >= int(sec("children").get("grown_after_days", 20))
 
 
 ## Whether `npc` may be courted by `slot`: {"ok", "why"}. Grown, not wed to another, not set against the player,
 ## and the player not already wed.
 func court_status(slot: int, npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = court_status_q46(slot, npc)
+	ValleyLife.QE("valley_family.court_status", _qt)
+	return _qr
+
+
+func court_status_q46(slot: int, npc: int) -> Dictionary:
 	var store: Object = _store()
 	var pid := _player_person(slot)
 	if store == null or pid == 0 or npc == 0 or npc == pid:
@@ -596,11 +931,25 @@ func court_status(slot: int, npc: int) -> Dictionary:
 
 ## Deterministic per world and resident: some folk are simply not looking (their own life).
 func not_looking(npc_key: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = not_looking_q46(npc_key)
+	ValleyLife.QE("valley_family.not_looking", _qt)
+	return _qr
+
+
+func not_looking_q46(npc_key: String) -> bool:
 	var share := float(sec("court").get("not_looking_share", 0.2))
 	return RealmRng.draw_f01(_seed(), AiData.key_id(npc_key), RealmRng.STREAM_DEM_MARRIAGE, 0, 0) < share
 
 
 func _traits(npc: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _traits_q46(npc)
+	ValleyLife.QE("valley_family._traits", _qt)
+	return _qr
+
+
+func _traits_q46(npc: int) -> Array:
 	var store: Object = _store()
 	var p: Dictionary = store.call(&"person", npc) if store != null else {}
 	var out: Array = []
@@ -614,12 +963,26 @@ func _traits(npc: int) -> Array:
 
 
 func favorite_gift(npc: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = favorite_gift_q46(npc)
+	ValleyLife.QE("valley_family.favorite_gift", _qt)
+	return _qr
+
+
+func favorite_gift_q46(npc: int) -> String:
 	var store: Object = _store()
 	var role := String((store.call(&"person", npc) as Dictionary).get("role", "")) if store != null else ""
 	return String((sec("favorite_by_role") as Dictionary).get(role, "honey_cake"))
 
 
 func disliked_gift(npc: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = disliked_gift_q46(npc)
+	ValleyLife.QE("valley_family.disliked_gift", _qt)
+	return _qr
+
+
+func disliked_gift_q46(npc: int) -> String:
 	var fav := favorite_gift(npc)
 	var gifts: Array = doc().get("gifts", [])
 	for i in gifts.size():
@@ -629,6 +992,13 @@ func disliked_gift(npc: int) -> String:
 
 
 func _ensure_suitor(slot: int, npc: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _ensure_suitor_q46(slot, npc)
+	ValleyLife.QE("valley_family._ensure_suitor", _qt)
+	return _qr
+
+
+func _ensure_suitor_q46(slot: int, npc: int) -> Dictionary:
 	var s := _suitor(slot, npc)
 	if not s.is_empty():
 		return s
@@ -649,6 +1019,13 @@ func _ensure_suitor(slot: int, npc: int) -> Dictionary:
 ## ValleyTalk._decorate's hook: the "Court" row (or the spouse's "Our family"), and one remembrance line per resident
 ## after a succession. Returns `resp` changed in place.
 func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = decorate_talk_q46(talk, resp, npc, opening)
+	ValleyLife.QE("valley_family.decorate_talk", _qt)
+	return _qr
+
+
+func decorate_talk_q46(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool) -> Dictionary:
 	if npc == 0 or bool(resp.get("closed", false)):
 		return resp
 	var slot := talk.player_slot
@@ -681,12 +1058,25 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 ## Nobody is asked to walk out with him in the first talk they ever have (AUDIT_6 no. 6): from the second one on. A life
 ## taken up here has known them for years and counts as met.
 func _strangers(slot: int, npc: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _strangers_q46(slot, npc)
+	ValleyLife.QE("valley_family._strangers", _qt)
+	return _qr
+
+
+func _strangers_q46(slot: int, npc: int) -> bool:
 	var s := _session()
 	var svc: Object = s.deeds.dialogue if s != null and s.deeds != null else null
 	return svc != null and bool(svc.call(&"is_first_meeting", _player_person(slot), npc))
 
 
 func _remembrance(slot: int, npc: int, resp: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_remembrance_q46(slot, npc, resp)
+	ValleyLife.QE("valley_family._remembrance", _qt)
+
+
+func _remembrance_q46(slot: int, npc: int, resp: Dictionary) -> void:
 	var st := state(slot)
 	var hist: Array = st.get("lineage_history", [])
 	if hist.is_empty():
@@ -711,6 +1101,13 @@ func _remembrance(slot: int, npc: int, resp: Dictionary) -> void:
 
 
 static func has_menu_row(resp: Dictionary, id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_menu_row_q46(resp, id)
+	ValleyLife.QE("valley_family.has_menu_row", _qt)
+	return _qr
+
+
+static func has_menu_row_q46(resp: Dictionary, id: String) -> bool:
 	for r: Variant in (resp.get("menu", []) as Array):
 		if String((r as Dictionary).get("id", "")) == id:
 			return true
@@ -718,11 +1115,25 @@ static func has_menu_row(resp: Dictionary, id: String) -> bool:
 
 
 func _first(npc: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _first_q46(npc)
+	ValleyLife.QE("valley_family._first", _qt)
+	return _qr
+
+
+func _first_q46(npc: int) -> String:
 	var store: Object = _store()
 	return String(store.call(&"first_name", npc)) if store != null else "them"
 
 
 func _court_menu(slot: int, npc: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _court_menu_q46(slot, npc)
+	ValleyLife.QE("valley_family._court_menu", _qt)
+	return _qr
+
+
+func _court_menu_q46(slot: int, npc: int) -> Array:
 	var first := _first(npc)
 	var m: Array = [{"id": "family:walk", "label": word("court_walk") % first}]
 	for g_v: Variant in (doc().get("gifts", []) as Array):
@@ -737,6 +1148,13 @@ func _court_menu(slot: int, npc: int) -> Array:
 
 
 func _household_menu(slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _household_menu_q46(slot)
+	ValleyLife.QE("valley_family._household_menu", _qt)
+	return _qr
+
+
+func _household_menu_q46(slot: int) -> Array:
 	var st := state(slot)
 	var m: Array = []
 	for c_v: Variant in (st.get("children", []) as Array):
@@ -752,6 +1170,13 @@ func _household_menu(slot: int) -> Array:
 
 
 func heir_of(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = heir_of_q46(slot)
+	ValleyLife.QE("valley_family.heir_of", _qt)
+	return _qr
+
+
+func heir_of_q46(slot: int) -> Dictionary:
 	var st := state(slot)
 	for c_v: Variant in (st.get("children", []) as Array):
 		if String((c_v as Dictionary)["heir_id"]) == String(st.get("designated_heir_id", "")):
@@ -761,6 +1186,13 @@ func heir_of(slot: int) -> Dictionary:
 
 
 func _resp(talk: ResidentTalk, npc: int, lines: Array, menu: Array, outcome: String = "") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _resp_q46(talk, npc, lines, menu, outcome)
+	ValleyLife.QE("valley_family._resp", _qt)
+	return _qr
+
+
+func _resp_q46(talk: ResidentTalk, npc: int, lines: Array, menu: Array, outcome: String = "") -> Dictionary:
 	var ls: Array = []
 	for t: String in lines:
 		if t != "":
@@ -771,6 +1203,13 @@ func _resp(talk: ResidentTalk, npc: int, lines: Array, menu: Array, outcome: Str
 
 ## ValleyTalk._scene_choice's hook: the "family:*" rows. {} when not ours.
 func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = talk_choice_q46(talk, choice)
+	ValleyLife.QE("valley_family.talk_choice", _qt)
+	return _qr
+
+
+func talk_choice_q46(talk: ResidentTalk, choice: String) -> Dictionary:
 	var npc := talk.talking
 	var slot := talk.player_slot
 	if npc == 0 or not choice.begins_with("family:"):
@@ -878,10 +1317,24 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 
 ## Cloud SK: approval a courting walk or gift adds for `slot`'s charm perk (0 without the book or the perk).
 static func court_perk_bonus(bk: SkillBook, slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = court_perk_bonus_q46(bk, slot)
+	ValleyLife.QE("valley_family.court_perk_bonus", _qt)
+	return _qr
+
+
+static func court_perk_bonus_q46(bk: SkillBook, slot: int) -> int:
 	return roundi(bk.fx(slot, "charm.court_add")) if bk != null and bk.has_slot(slot) else 0
 
 
 func household_line(slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = household_line_q46(slot)
+	ValleyLife.QE("valley_family.household_line", _qt)
+	return _qr
+
+
+func household_line_q46(slot: int) -> String:
 	var st := state(slot)
 	var names: Array = []
 	for c_v: Variant in (st.get("children", []) as Array):
@@ -896,6 +1349,13 @@ func household_line(slot: int) -> String:
 
 ## The betrothed suitor of `slot` ({} none): accepted a proposal, not yet wed.
 func betrothed(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = betrothed_q46(slot)
+	ValleyLife.QE("valley_family.betrothed", _qt)
+	return _qr
+
+
+func betrothed_q46(slot: int) -> Dictionary:
 	if not (state(slot).get("spouse", {}) as Dictionary).is_empty():
 		return {}
 	for s_v: Variant in (state(slot).get("suitors", {}) as Dictionary).values():
@@ -906,6 +1366,13 @@ func betrothed(slot: int) -> Dictionary:
 
 
 func wedding_open(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = wedding_open_q46(slot)
+	ValleyLife.QE("valley_family.wedding_open", _qt)
+	return _qr
+
+
+func wedding_open_q46(slot: int) -> bool:
 	var b := betrothed(slot)
 	if b.is_empty() or day() <= int(b.get("betrothed_day", 0)):
 		return false
@@ -915,6 +1382,13 @@ func wedding_open(slot: int) -> bool:
 
 ## The vows on the green: the sim's marriage, the Person store's spouse bond, the spouse's move, the town's notice.
 func hold_wedding(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = hold_wedding_q46(slot)
+	ValleyLife.QE("valley_family.hold_wedding", _qt)
+	return _qr
+
+
+func hold_wedding_q46(slot: int) -> Dictionary:
 	if not wedding_open(slot):
 		return {"ok": false, "error": "not_now"}
 	var b := betrothed(slot)
@@ -954,6 +1428,13 @@ static var planted_any_age := false
 
 
 func hand_on(slot: int, cause: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = hand_on_q46(slot, cause)
+	ValleyLife.QE("valley_family.hand_on", _qt)
+	return _qr
+
+
+func hand_on_q46(slot: int, cause: String) -> Dictionary:
 	var before := state(slot)
 	if (before.get("children", []) as Array).is_empty():
 		return {"ok": false, "error": "no_eligible_heir"}
@@ -1005,6 +1486,13 @@ func hand_on(slot: int, cause: String) -> Dictionary:
 ## The Chronicle's person of `slot` is the heir from now on (OP_P_SUCCEED, cloud U: the realm went on speaking of the parent; QA V95):
 ## a crown passes by right, and the council, the decrees and the annals have the new name. True when it was taken.
 func _tell_chronicle(slot: int, heir_name: String, died: bool) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _tell_chronicle_q46(slot, heir_name, died)
+	ValleyLife.QE("valley_family._tell_chronicle", _qt)
+	return _qr
+
+
+func _tell_chronicle_q46(slot: int, heir_name: String, died: bool) -> bool:
 	var s := _session()
 	var ch: Object = s.get(&"chronicle") if s != null else null
 	if ch == null or not ch.has_method(&"submit_succeed") or heir_name == "":
@@ -1023,6 +1511,12 @@ func _tell_chronicle(slot: int, heir_name: String, died: bool) -> bool:
 
 
 func _on_player_died() -> void:
+	var _qt := ValleyLife.QB()
+	_on_player_died_q46()
+	ValleyLife.QE("valley_family._on_player_died", _qt)
+
+
+func _on_player_died_q46() -> void:
 	if not grown_heir(_slot()).is_empty():
 		_death_pending = 0.0
 
@@ -1031,6 +1525,12 @@ func _on_player_died() -> void:
 ## (RigActor reads the combat defaults), so under permadeath a fall with a grown heir to follow is that death; without
 ## one, or without permadeath, the hero gets up as before.
 func _on_player_downed(_info: Variant = null) -> void:
+	var _qt := ValleyLife.QB()
+	_on_player_downed_q46(_info)
+	ValleyLife.QE("valley_family._on_player_downed", _qt)
+
+
+func _on_player_downed_q46(_info: Variant = null) -> void:
 	var s := _session()
 	if s == null or s.game_session == null or not AutosaveManager.is_ironman_session(s.game_session):
 		return
@@ -1040,6 +1540,12 @@ func _on_player_downed(_info: Variant = null) -> void:
 
 ## Death with an heir: the heir takes up the road at home (the Flagon's door), on their feet.
 func _succeed_on_death(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_succeed_on_death_q46(slot)
+	ValleyLife.QE("valley_family._succeed_on_death", _qt)
+
+
+func _succeed_on_death_q46(slot: int) -> void:
 	var r := hand_on(slot, "permadeath")
 	if not bool(r.get("ok", false)):
 		return
@@ -1056,14 +1562,35 @@ func _succeed_on_death(slot: int) -> void:
 # ------------------------------------------------------------------ pets
 
 func pets(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pets_q46(slot)
+	ValleyLife.QE("valley_family.pets", _qt)
+	return _qr
+
+
+func pets_q46(slot: int) -> Dictionary:
 	return state(slot).get("pets", {}) as Dictionary
 
 
 func pet_world_pos(slot: int, pet_id: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = pet_world_pos_q46(slot, pet_id)
+	ValleyLife.QE("valley_family.pet_world_pos", _qt)
+	return _qr
+
+
+func pet_world_pos_q46(slot: int, pet_id: String) -> Vector3:
 	return pet_pos.get("%d:%s" % [slot, pet_id], Vector3.ZERO)
 
 
 func adopt(slot: int, stray_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = adopt_q46(slot, stray_id)
+	ValleyLife.QE("valley_family.adopt", _qt)
+	return _qr
+
+
+func adopt_q46(slot: int, stray_id: String) -> Dictionary:
 	var sd := _stray(stray_id)
 	if sd.is_empty() or pets(slot).has(String(sd["pet_id"])):
 		return {"ok": false, "error": "no_stray"}
@@ -1078,6 +1605,13 @@ func adopt(slot: int, stray_id: String) -> Dictionary:
 
 
 func _stray(stray_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _stray_q46(stray_id)
+	ValleyLife.QE("valley_family._stray", _qt)
+	return _qr
+
+
+func _stray_q46(stray_id: String) -> Dictionary:
 	for s_v: Variant in (sec("pets").get("strays", []) as Array):
 		if String((s_v as Dictionary)["pet_id"]) == stray_id:
 			return s_v as Dictionary
@@ -1086,6 +1620,13 @@ func _stray(stray_id: String) -> Dictionary:
 
 ## True when `pet_id` would eat now (hunger at least `pets.hungry_at`): a fed pet turns the food away.
 func pet_hungry(slot: int, pet_id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = pet_hungry_q46(slot, pet_id)
+	ValleyLife.QE("valley_family.pet_hungry", _qt)
+	return _qr
+
+
+func pet_hungry_q46(slot: int, pet_id: String) -> bool:
 	var p := pets(slot).get(pet_id, {}) as Dictionary
 	return not p.is_empty() and float(p.get("hunger", 0.0)) >= float(sec("pets").get("hungry_at", 10.0))
 
@@ -1094,6 +1635,13 @@ func pet_hungry(slot: int, pet_id: String) -> bool:
 ## 4: feeding a fed hound bought loyalty 60 -> 100 at 2 copper a press). Loyalty grows from one feeding a valley day
 ## (`fed_day` on the pet, saved with the family's pets); a second meal the same day only fills them.
 func feed_pet(slot: int, pet_id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = feed_pet_q46(slot, pet_id)
+	ValleyLife.QE("valley_family.feed_pet", _qt)
+	return _qr
+
+
+func feed_pet_q46(slot: int, pet_id: String) -> Dictionary:
 	var cost := int(sec("pets").get("feed_cost_cp", 2))
 	var nm := String((pets(slot).get(pet_id, {}) as Dictionary).get("name", ""))
 	if pets(slot).has(pet_id) and not pet_hungry(slot, pet_id):
@@ -1118,6 +1666,12 @@ func feed_pet(slot: int, pet_id: String) -> Dictionary:
 
 
 func set_pet_mode(slot: int, pet_id: String, mode: String) -> void:
+	var _qt := ValleyLife.QB()
+	set_pet_mode_q46(slot, pet_id, mode)
+	ValleyLife.QE("valley_family.set_pet_mode", _qt)
+
+
+func set_pet_mode_q46(slot: int, pet_id: String, mode: String) -> void:
 	var p: Dictionary = (_live_state(slot)["pets"] as Dictionary).get(pet_id, {})
 	if p.is_empty():
 		return
@@ -1127,6 +1681,13 @@ func set_pet_mode(slot: int, pet_id: String, mode: String) -> void:
 
 ## The whistle (the `call_horse` action): every pet of `slot` within reach comes, unless too hungry.
 func call_pets(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = call_pets_q46(slot)
+	ValleyLife.QE("valley_family.call_pets", _qt)
+	return _qr
+
+
+func call_pets_q46(slot: int) -> int:
 	var a := _actor(slot)
 	if a == null:
 		return 0
@@ -1147,6 +1708,12 @@ func call_pets(slot: int) -> int:
 
 
 func _move_pets(slot: int, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_move_pets_q46(slot, dt)
+	ValleyLife.QE("valley_family._move_pets", _qt)
+
+
+func _move_pets_q46(slot: int, dt: float) -> void:
 	var a := _actor(slot)
 	if a == null or world == null:
 		return
@@ -1179,6 +1746,12 @@ func _move_pets(slot: int, dt: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	var _qt := ValleyLife.QB()
+	_input_q46(event)
+	ValleyLife.QE("valley_family._input", _qt)
+
+
+func _input_q46(event: InputEvent) -> void:
 	# The whistle calls the pets as well as the horse (ValleyMounts takes the same action; neither consumes it here).
 	if host == null or world == null or not is_inside_tree():
 		return
@@ -1192,6 +1765,13 @@ func _input(event: InputEvent) -> void:
 ## "wedding", "ref", "distance_m"}; {} for nothing.
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = interact_target_q46(slot)
+	ValleyLife.QE("valley_family.interact_target", _qt)
+	return _qr
+
+
+func interact_target_q46(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
 	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), String(PACED_AS.get(String(t["kind"]), ""))):
 		return {}
@@ -1204,6 +1784,13 @@ func interact_target(slot: int) -> Dictionary:
 ## comes along to every door, and took the key for its own card where the inn should have asked about a room. With a
 ## resident the nearer of the two still has the key.
 func _standing_use() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _standing_use_q46()
+	ValleyLife.QE("valley_family._standing_use", _qt)
+	return _qr
+
+
+func _standing_use_q46() -> bool:
 	if host == null or not host.has_method(&"key_use"):
 		return false
 	var u: Dictionary = host.call(&"key_use")
@@ -1211,6 +1798,13 @@ func _standing_use() -> bool:
 
 
 func _own_interact_target(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _own_interact_target_q46(slot)
+	ValleyLife.QE("valley_family._own_interact_target", _qt)
+	return _qr
+
+
+func _own_interact_target_q46(slot: int) -> Dictionary:
 	var a := _actor(slot)
 	if a == null or world == null:
 		return {}
@@ -1239,14 +1833,35 @@ func _own_interact_target(slot: int) -> Dictionary:
 ## own pick (ValleyKeyGate, the same pick the HUD's prompt shows when ours is not up) is nearer. No other rule may
 ## take the key away from a thing whose prompt is showing, or the key does something the HUD did not say.
 func key_target(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = key_target_q46(slot)
+	ValleyLife.QE("valley_family.key_target", _qt)
+	return _qr
+
+
+func key_target_q46(slot: int) -> Dictionary:
 	return interact_target(slot)
 
 
 func prompt_for(slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = prompt_for_q46(slot)
+	ValleyLife.QE("valley_family.prompt_for", _qt)
+	return _qr
+
+
+func prompt_for_q46(slot: int) -> String:
 	return prompt_of(slot, key_target(slot))
 
 
 func prompt_of(slot: int, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = prompt_of_q46(slot, t)
+	ValleyLife.QE("valley_family.prompt_of", _qt)
+	return _qr
+
+
+func prompt_of_q46(slot: int, t: Dictionary) -> String:
 	match String(t.get("kind", "")):
 		"table":
 			return "[@interact] %s" % word("prompt_table")
@@ -1271,6 +1886,13 @@ var planted_gate_at_press := false
 
 
 func try_interact(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = try_interact_q46(slot)
+	ValleyLife.QE("valley_family.try_interact", _qt)
+	return _qr
+
+
+func try_interact_q46(slot: int) -> bool:
 	var t := key_target(slot)
 	var want := prompt_of(slot, t)
 	var shown := shown_prompt()
@@ -1292,6 +1914,13 @@ func try_interact(slot: int) -> bool:
 
 ## The prompt the HUD shows now (what the player reads before pressing the key); our own last one without a HUD.
 func shown_prompt() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = shown_prompt_q46()
+	ValleyLife.QE("valley_family.shown_prompt", _qt)
+	return _qr
+
+
+func shown_prompt_q46() -> String:
 	var h: Variant = host.get("hud") if host != null else null
 	if h != null and is_instance_valid(h) and (h as Object).has_method(&"prompt_text"):
 		return String((h as Object).call(&"prompt_text"))
@@ -1299,6 +1928,12 @@ func shown_prompt() -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var _qt := ValleyLife.QB()
+	_unhandled_input_q46(event)
+	ValleyLife.QE("valley_family._unhandled_input", _qt)
+
+
+func _unhandled_input_q46(event: InputEvent) -> void:
 	if host == null or world == null or not is_inside_tree():
 		return
 	if host.has_method(&"is_automated_mode") and bool(host.call(&"is_automated_mode")):
@@ -1317,11 +1952,24 @@ func _unhandled_input(event: InputEvent) -> void:
 # ------------------------------------------------------------------ the cards
 
 func card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = card_open_q46()
+	ValleyLife.QE("valley_family.card_open", _qt)
+	return _qr
+
+
+func card_open_q46() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
 ## `here`: the country town's house it stands in (ValleyTownHouse.here_of); {}: Belorgard's own.
 func open_card(slot: int, kind: String, ref: String = "", here: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	open_card_q46(slot, kind, ref, here)
+	ValleyLife.QE("valley_family.open_card", _qt)
+
+
+func open_card_q46(slot: int, kind: String, ref: String = "", here: Dictionary = {}) -> void:
 	_card_slot = slot
 	_card_kind = kind
 	_card_ref = ref
@@ -1339,6 +1987,13 @@ func open_card(slot: int, kind: String, ref: String = "", here: Dictionary = {})
 
 
 func card_choices(slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = card_choices_q46(slot)
+	ValleyLife.QE("valley_family.card_choices", _qt)
+	return _qr
+
+
+func card_choices_q46(slot: int) -> Array:
 	var out: Array = []
 	match _card_kind:
 		"table":
@@ -1387,6 +2042,12 @@ func card_choices(slot: int) -> Array:
 
 
 func _present(notice: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q46(notice)
+	ValleyLife.QE("valley_family._present", _qt)
+
+
+func _present_q46(notice: Dictionary) -> void:
 	var slot := _card_slot
 	var title := ""
 	var sub := ""
@@ -1419,6 +2080,12 @@ func _present(notice: Dictionary) -> void:
 
 ## The card's choice (its buttons' signal, and the tests through the same function).
 func card_choose(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	card_choose_q46(choice_id)
+	ValleyLife.QE("valley_family.card_choose", _qt)
+
+
+func card_choose_q46(choice_id: String) -> void:
 	var slot := _card_slot
 	if choice_id == "leave" or choice_id == "":
 		_there = {}
@@ -1475,6 +2142,12 @@ func card_choose(choice_id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_dismissed_q46()
+	ValleyLife.QE("valley_family._on_card_dismissed", _qt)
+
+
+func _on_card_dismissed_q46() -> void:
 	_songs = false
 	if not _hand.is_empty():
 		hold_cards()          # Esc with cards on the table: he holds what he has
@@ -1488,11 +2161,25 @@ func _on_card_dismissed() -> void:
 # ------------------------------------------------------------------ the dice table
 
 func stake_of(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = stake_of_q46(slot)
+	ValleyLife.QE("valley_family.stake_of", _qt)
+	return _qr
+
+
+func stake_of_q46(slot: int) -> int:
 	var stakes: Array = sec("table").get("stakes", [5, 10, 25])
 	return int(_stake.get(slot, stakes[0]))
 
 
 func cycle_stake(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = cycle_stake_q46(slot)
+	ValleyLife.QE("valley_family.cycle_stake", _qt)
+	return _qr
+
+
+func cycle_stake_q46(slot: int) -> int:
 	var stakes: Array = sec("table").get("stakes", [5, 10, 25])
 	var i := stakes.find(stake_of(slot))
 	_stake[slot] = int(stakes[(i + 1) % stakes.size()])
@@ -1501,6 +2188,13 @@ func cycle_stake(slot: int) -> int:
 
 ## Today's play at the table: {"rounds", "wagered"} from the sim's ledger (round ids carry the day).
 func table_today(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = table_today_q46(slot)
+	ValleyLife.QE("valley_family.table_today", _qt)
+	return _qr
+
+
+func table_today_q46(slot: int) -> Dictionary:
 	var d := day()
 	var n := 0
 	var w := 0
@@ -1513,10 +2207,24 @@ func table_today(slot: int) -> Dictionary:
 
 
 func sleight_on(slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = sleight_on_q46(slot)
+	ValleyLife.QE("valley_family.sleight_on", _qt)
+	return _qr
+
+
+func sleight_on_q46(slot: int) -> bool:
 	return bool(_sleight.get(slot, false))
 
 
 func dice_allowed(slot: int, stake: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = dice_allowed_q46(slot, stake)
+	ValleyLife.QE("valley_family.dice_allowed", _qt)
+	return _qr
+
+
+func dice_allowed_q46(slot: int, stake: int) -> Dictionary:
 	var tb: Dictionary = sec("table")
 	var shut := ValleyTavern.closed_until(self, slot)
 	if shut >= 0:
@@ -1532,6 +2240,13 @@ func dice_allowed(slot: int, stake: int) -> Dictionary:
 
 
 func play_dice(slot: int, call: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = play_dice_q46(slot, call)
+	ValleyLife.QE("valley_family.play_dice", _qt)
+	return _qr
+
+
+func play_dice_q46(slot: int, call: String) -> Dictionary:
 	var stake := stake_of(slot)
 	var ok := dice_allowed(slot, stake)
 	if not bool(ok["ok"]):
@@ -1565,17 +2280,37 @@ func play_dice(slot: int, call: String) -> Dictionary:
 
 ## A round at a country town's table keeps the town: whoever is caught there is barred there, not everywhere.
 func _mark_round(slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_mark_round_q46(slot)
+	ValleyLife.QE("valley_family._mark_round", _qt)
+
+
+func _mark_round_q46(slot: int) -> void:
 	var rounds: Array = _live_state(slot).get("gambling_ledger", [])
 	if town_id() != 0 and not rounds.is_empty():
 		(rounds[rounds.size() - 1] as Dictionary)["town"] = town_id()
 
 
 func _table_rules(sleight: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _table_rules_q46(sleight)
+	ValleyLife.QE("valley_family._table_rules", _qt)
+	return _qr
+
+
+func _table_rules_q46(sleight: String) -> Dictionary:
 	return {"max_wager_cp": int(sec("table").get("max_wager_cp", 25)), "house_cut_pm": ValleyTavern.house_cut_pm(self), "sleight": sleight}
 
 
 ## The cheat is seen: the table shuts to him, the room knows it. Returns the line.
 func _caught(slot: int, lost: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _caught_q46(slot, lost)
+	ValleyLife.QE("valley_family._caught", _qt)
+	return _qr
+
+
+func _caught_q46(slot: int, lost: int) -> String:
 	_sleight.erase(slot)
 	ValleyTavern.on_caught(self, slot)
 	_crowd_remark("caught", table_at())
@@ -1586,6 +2321,13 @@ func _caught(slot: int, lost: int) -> String:
 
 ## Two cards each. A look at the next card is dared as the cards are dealt: seen, the hand ends there.
 func deal_cards(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = deal_cards_q46(slot)
+	ValleyLife.QE("valley_family.deal_cards", _qt)
+	return _qr
+
+
+func deal_cards_q46(slot: int) -> Dictionary:
 	var stake := stake_of(slot)
 	var ok := dice_allowed(slot, stake)
 	if not bool(ok["ok"]) or not _hand.is_empty():
@@ -1597,6 +2339,13 @@ func deal_cards(slot: int) -> Dictionary:
 
 ## One more card; past twenty-one the hand is over.
 func draw_card() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = draw_card_q46()
+	ValleyLife.QE("valley_family.draw_card", _qt)
+	return _qr
+
+
+func draw_card_q46() -> Dictionary:
 	if _hand.is_empty() or int(_hand["draws"]) >= FamilyHeirPetsSim.MAX_HAND:
 		return {"ok": false, "line": ""}
 	_hand["draws"] = int(_hand["draws"]) + 1
@@ -1606,6 +2355,13 @@ func draw_card() -> Dictionary:
 
 ## The house draws, the hand is settled.
 func hold_cards() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = hold_cards_q46()
+	ValleyLife.QE("valley_family.hold_cards", _qt)
+	return _qr
+
+
+func hold_cards_q46() -> Dictionary:
 	if _hand.is_empty():
 		return {"ok": false, "line": ""}
 	var h := _hand
@@ -1640,6 +2396,13 @@ func hold_cards() -> Dictionary:
 
 ## Who would hear a performance now: residents out and about near the barrel, more in the evening (bounded).
 func crowd_size(_slot_i: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = crowd_size_q46(_slot_i)
+	ValleyLife.QE("valley_family.crowd_size", _qt)
+	return _qr
+
+
+func crowd_size_q46(_slot_i: int) -> int:
 	var sg: Dictionary = sec("stage")
 	var n := int(sg.get("crowd_base", 2)) + folk(stage_at(), float(sg.get("crowd_m", 20.0))).size()
 	var ev: Array = sg.get("evening", ["17:00", "23:30"])
@@ -1650,6 +2413,13 @@ func crowd_size(_slot_i: int) -> int:
 
 ## The valley's time in game minutes (ValleyLand's: the Chronicle's tick plus what the living clock still owes it).
 func now_minutes() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = now_minutes_q46()
+	ValleyLife.QE("valley_family.now_minutes", _qt)
+	return _qr
+
+
+func now_minutes_q46() -> int:
 	var s := _session()
 	if s == null or s.chronicle == null or host == null:
 		return 0
@@ -1659,6 +2429,13 @@ func now_minutes() -> int:
 ## The performing night `minute` falls in: a night runs from `stage.night_turns` (06:00) to the next, so a set at
 ## 23:30 and another at 00:30 are the same night.
 func night_of(minute: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = night_of_q46(minute)
+	ValleyLife.QE("valley_family.night_of", _qt)
+	return _qr
+
+
+func night_of_q46(minute: int) -> int:
 	var turns := AiData.parse_hm(String(sec("stage").get("night_turns", "06:00")))
 	return floori(float(minute - turns) / 1440.0)
 
@@ -1666,6 +2443,13 @@ func night_of(minute: int) -> int:
 ## Whether the barrel pays tonight: `stage.per_day` sets a night (any act), counted by the `night` each set carries
 ## (a set from an older save carries only its `day`, read as that night).
 func perform_allowed(slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = perform_allowed_q46(slot)
+	ValleyLife.QE("valley_family.perform_allowed", _qt)
+	return _qr
+
+
+func perform_allowed_q46(slot: int) -> Dictionary:
 	var tonight := night_of(now_minutes())
 	var n := 0
 	for p_v: Variant in (state(slot).get("performances", []) as Array):
@@ -1678,6 +2462,13 @@ func perform_allowed(slot: int) -> Dictionary:
 ## The most a night's set can earn: a few copper and more by skill and crowd, never more than `stage.tips_max_cp`
 ## (QA audit 1 item 4: one press paid 25 copper at once).
 func tip_cap(slot: int, crowd: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = tip_cap_q46(slot, crowd)
+	ValleyLife.QE("valley_family.tip_cap", _qt)
+	return _qr
+
+
+func tip_cap_q46(slot: int, crowd: int) -> int:
 	var sg: Dictionary = sec("stage")
 	var cap := int(sg.get("tips_base_cp", 2)) + int(sg.get("tips_per_skill_cp", 2)) * skill_of(slot) \
 		+ crowd / maxi(1, int(sg.get("listeners_per_cp", 4)))
@@ -1685,12 +2476,26 @@ func tip_cap(slot: int, crowd: int) -> int:
 
 
 func skill_of(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = skill_of_q46(slot)
+	ValleyLife.QE("valley_family.skill_of", _qt)
+	return _qr
+
+
+func skill_of_q46(slot: int) -> int:
 	return clampi(1 + (state(slot).get("performances", []) as Array).size() / 2, 1, 5)
 
 
 ## A set on the barrel: it takes `stage.minutes` of the valley's time (the living clock, as ValleyLand's work does)
 ## and `stage.stamina` of the hero's, and pays once a night, bounded by tip_cap.
 func perform(slot: int, act: String, played_min: int = 0, subject: String = "") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = perform_q46(slot, act, played_min, subject)
+	ValleyLife.QE("valley_family.perform", _qt)
+	return _qr
+
+
+func perform_q46(slot: int, act: String, played_min: int = 0, subject: String = "") -> Dictionary:
 	if not bool(perform_allowed(slot)["ok"]):
 		_toast(say("stage_done"))
 		return {"ok": false, "error": "done_today", "line": say("stage_done")}
@@ -1750,6 +2555,13 @@ func perform(slot: int, act: String, played_min: int = 0, subject: String = "") 
 ## once. Bounded: a few real seconds, one set a night, the card stays up (the player cannot walk off mid-set).
 ## {"ok": true} when the set began; else perform's refusal ({"ok": false, "line"}).
 func start_set(slot: int, act: String, subject: String = "") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = start_set_q46(slot, act, subject)
+	ValleyLife.QE("valley_family.start_set", _qt)
+	return _qr
+
+
+func start_set_q46(slot: int, act: String, subject: String = "") -> Dictionary:
 	if set_playing():
 		return {"ok": false, "error": "playing", "line": ""}
 	if not bool(perform_allowed(slot)["ok"]):
@@ -1767,24 +2579,58 @@ func start_set(slot: int, act: String, subject: String = "") -> Dictionary:
 
 
 func set_playing() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = set_playing_q46()
+	ValleyLife.QE("valley_family.set_playing", _qt)
+	return _qr
+
+
+func set_playing_q46() -> bool:
 	return not _set.is_empty()
 
 
 ## The lines of the set so far (tests and the card).
 func set_lines() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = set_lines_q46()
+	ValleyLife.QE("valley_family.set_lines", _qt)
+	return _qr
+
+
+func set_lines_q46() -> Array:
 	return (_set.get("lines", []) as Array).duplicate()
 
 
 func _set_minutes() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _set_minutes_q46()
+	ValleyLife.QE("valley_family._set_minutes", _qt)
+	return _qr
+
+
+func _set_minutes_q46() -> int:
 	return int(sec("stage").get("minutes", 60))
 
 
 func _set_beats() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _set_beats_q46()
+	ValleyLife.QE("valley_family._set_beats", _qt)
+	return _qr
+
+
+func _set_beats_q46() -> int:
 	return maxi(1, int(sec("stage").get("set_beats", 4)))
 
 
 ## One step of the set: its share of the hour passes and its line is said (the first names the crowd).
 func _set_beat() -> void:
+	var _qt := ValleyLife.QB()
+	_set_beat_q46()
+	ValleyLife.QE("valley_family._set_beat", _qt)
+
+
+func _set_beat_q46() -> void:
 	var beats := _set_beats()
 	var i := int(_set["beat"])
 	var want := _set_minutes() * (i + 1) / beats
@@ -1810,6 +2656,12 @@ func _set_beat() -> void:
 
 
 func _present_set() -> void:
+	var _qt := ValleyLife.QB()
+	_present_set_q46()
+	ValleyLife.QE("valley_family._present_set", _qt)
+
+
+func _present_set_q46() -> void:
 	if _card == null or not is_instance_valid(_card) or _set.is_empty():
 		return
 	var ls: Array = _set["lines"]
@@ -1820,6 +2672,12 @@ func _present_set() -> void:
 
 
 func _tick_set(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_tick_set_q46(dt)
+	ValleyLife.QE("valley_family._tick_set", _qt)
+
+
+func _tick_set_q46(dt: float) -> void:
 	if _set.is_empty():
 		return
 	_set["t"] = float(_set["t"]) + dt
@@ -1833,6 +2691,13 @@ func _tick_set(dt: float) -> void:
 
 ## Ends the set: the rest of the hour passes, the hat goes round (perform), and the card shows what it brought.
 func finish_set(show := true) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = finish_set_q46(show)
+	ValleyLife.QE("valley_family.finish_set", _qt)
+	return _qr
+
+
+func finish_set_q46(show := true) -> Dictionary:
 	if _set.is_empty():
 		return {}
 	var st := _set
@@ -1846,6 +2711,12 @@ func finish_set(show := true) -> Dictionary:
 
 
 func _goodwill(slot: int, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_goodwill_q46(slot, at)
+	ValleyLife.QE("valley_family._goodwill", _qt)
+
+
+func _goodwill_q46(slot: int, at: Vector3) -> void:
 	if not _there.is_empty():
 		ValleyTownHouse.fame(host, slot, _there, 1)
 		return
@@ -1865,6 +2736,12 @@ func _goodwill(slot: int, at: Vector3) -> void:
 # ------------------------------------------------------------------ the town answers
 
 func _crowd_remark(kind: String, at: Vector3) -> void:
+	var _qt := ValleyLife.QB()
+	_crowd_remark_q46(kind, at)
+	ValleyLife.QE("valley_family._crowd_remark", _qt)
+
+
+func _crowd_remark_q46(kind: String, at: Vector3) -> void:
 	var lines: Array = (doc().get("remarks", {}) as Dictionary).get(kind, [])
 	if lines.is_empty():
 		return
@@ -1885,6 +2762,12 @@ func _crowd_remark(kind: String, at: Vector3) -> void:
 
 
 func _notice(slot: int, key: String, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_notice_q46(slot, key, text)
+	ValleyLife.QE("valley_family._notice", _qt)
+
+
+func _notice_q46(slot: int, key: String, text: String) -> void:
 	var s := _session()
 	if s == null or s.notice_feed == null:
 		return
@@ -1895,6 +2778,12 @@ func _notice(slot: int, key: String, text: String) -> void:
 
 
 func _toast(line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_toast_q46(line)
+	ValleyLife.QE("valley_family._toast", _qt)
+
+
+func _toast_q46(line: String) -> void:
 	if line == "":
 		return
 	last_toast = line
@@ -1904,6 +2793,12 @@ func _toast(line: String) -> void:
 
 
 func _sync_prompt() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_prompt_q46()
+	ValleyLife.QE("valley_family._sync_prompt", _qt)
+
+
+func _sync_prompt_q46() -> void:
 	var txt := prompt_for(_slot())
 	last_prompt = txt
 	var h: Variant = host.get("hud") if host != null else null
@@ -1917,6 +2812,12 @@ func _sync_prompt() -> void:
 
 
 func _clear_prompt() -> void:
+	var _qt := ValleyLife.QB()
+	_clear_prompt_q46()
+	ValleyLife.QE("valley_family._clear_prompt", _qt)
+
+
+func _clear_prompt_q46() -> void:
 	if not _prompt_owned:
 		return
 	_prompt_owned = false

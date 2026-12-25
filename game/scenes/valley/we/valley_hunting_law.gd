@@ -33,37 +33,93 @@ var hungry_force := -1               # tests: -1 the town's own state; 0 fed; 1 
 
 
 static func of(lv: Node) -> ValleyHuntingLaw:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyHuntingLaw = of_q77(lv)
+	ValleyLife.QE("valley_hunting_law.of", _qt)
+	return _qr
+
+
+static func of_q77(lv: Node) -> ValleyHuntingLaw:
 	var vl := ValleyLife.of(lv)
 	return vl.provider("hunting") as ValleyHuntingLaw if vl != null else null
 
 
 static func doc() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = doc_q77()
+	ValleyLife.QE("valley_hunting_law.doc", _qt)
+	return _qr
+
+
+static func doc_q77() -> Dictionary:
 	return AiData.load_doc(FILE)
 
 
 static func num(key: String, fallback := 0) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = num_q77(key, fallback)
+	ValleyLife.QE("valley_hunting_law.num", _qt)
+	return _qr
+
+
+static func num_q77(key: String, fallback := 0) -> int:
 	return int(doc().get(key, fallback))
 
 
 static func places(lv: Node) -> ValleyPlaces:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyPlaces = places_q77(lv)
+	ValleyLife.QE("valley_hunting_law.places", _qt)
+	return _qr
+
+
+static func places_q77(lv: Node) -> ValleyPlaces:
 	return ValleyLife.of(lv).provider("places") as ValleyPlaces
 
 
 static func _slot(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q77(lv)
+	ValleyLife.QE("valley_hunting_law._slot", _qt)
+	return _qr
+
+
+static func _slot_q77(lv: Node) -> int:
 	return int(lv.get(&"local_slot"))
 
 
 static func _law(lv: Node) -> ValleyLaw:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyLaw = _law_q77(lv)
+	ValleyLife.QE("valley_hunting_law._law", _qt)
+	return _qr
+
+
+static func _law_q77(lv: Node) -> ValleyLaw:
 	return ValleyLaw.of(lv.get(&"session") as Object)
 
 
 static func _deeds(lv: Node) -> ValleyDeeds:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyDeeds = _deeds_q77(lv)
+	ValleyLife.QE("valley_hunting_law._deeds", _qt)
+	return _qr
+
+
+static func _deeds_q77(lv: Node) -> ValleyDeeds:
 	var s: Object = lv.get(&"session")
 	return s.get(&"deeds") as ValleyDeeds if s != null else null
 
 
 ## The slot's own page of it: {licence_until, bribed_until (days), ev, kill_tick, found, asked_until (day), hungry: {ev: 1}}.
 func page(lv: Node, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = page_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law.page", _qt)
+	return _qr
+
+
+func page_q77(lv: Node, slot: int) -> Dictionary:
 	var pl := places(lv)
 	var st := pl.store(lv) if pl != null else null
 	if st == null:
@@ -75,12 +131,26 @@ func page(lv: Node, slot: int) -> Dictionary:
 
 
 func _name_of(lv: Node, key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _name_of_q77(lv, key)
+	ValleyLife.QE("valley_hunting_law._name_of", _qt)
+	return _qr
+
+
+func _name_of_q77(lv: Node, key: String) -> String:
 	var d := _deeds(lv)
 	var id := d.person_by_key(key) if d != null else 0
 	return String(d.store.display_name(id)) if id != 0 else ""
 
 
 func word(lv: Node, key: String, more: Dictionary = {}) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = word_q77(lv, key, more)
+	ValleyLife.QE("valley_hunting_law.word", _qt)
+	return _qr
+
+
+func word_q77(lv: Node, key: String, more: Dictionary = {}) -> String:
 	var t := ThemeData.table(WORDS)
 	var v := {"holder": _name_of(lv, String(doc().get("holder", ""))), "clerk": _name_of(lv, String(doc().get("clerk", ""))),
 		"forester": String((t.get("forester", {}) as Dictionary).get("name", ""))}
@@ -89,10 +159,23 @@ func word(lv: Node, key: String, more: Dictionary = {}) -> String:
 
 
 static func _days_words(n: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _days_words_q77(n)
+	ValleyLife.QE("valley_hunting_law._days_words", _qt)
+	return _qr
+
+
+static func _days_words_q77(n: int) -> String:
 	return VoiceWords.count(n, "day", "days")
 
 
 func _say(lv: Node, line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q77(lv, line)
+	ValleyLife.QE("valley_hunting_law._say", _qt)
+
+
+func _say_q77(lv: Node, line: String) -> void:
 	if line == "":
 		return
 	last_line = line
@@ -104,11 +187,25 @@ func _say(lv: Node, line: String) -> void:
 # ------------------------------------------------------------------ the law of it
 
 static func kept(ground: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = kept_q77(ground)
+	ValleyLife.QE("valley_hunting_law.kept", _qt)
+	return _qr
+
+
+static func kept_q77(ground: String) -> bool:
 	return (doc().get("grounds", {}) as Dictionary).has(ground)
 
 
 ## The kept ground `pos` lies on ("" none).
 func ground_at(lv: Node, pos: Vector3) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = ground_at_q77(lv, pos)
+	ValleyLife.QE("valley_hunting_law.ground_at", _qt)
+	return _qr
+
+
+func ground_at_q77(lv: Node, pos: Vector3) -> String:
 	var pl := places(lv)
 	for n: Dictionary in (pl.nest_list if pl != null else []):
 		var id := String(n["id"])
@@ -118,6 +215,13 @@ func ground_at(lv: Node, pos: Vector3) -> String:
 
 
 func _ground_pos(lv: Node, id: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _ground_pos_q77(lv, id)
+	ValleyLife.QE("valley_hunting_law._ground_pos", _qt)
+	return _qr
+
+
+func _ground_pos_q77(lv: Node, id: String) -> Vector3:
 	var pl := places(lv)
 	for n: Dictionary in (pl.nest_list if pl != null else []):
 		if String(n["id"]) == id:
@@ -126,20 +230,48 @@ func _ground_pos(lv: Node, id: String) -> Vector3:
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _flat_q77(a, b)
+	ValleyLife.QE("valley_hunting_law._flat", _qt)
+	return _qr
+
+
+static func _flat_q77(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 func licence_days(lv: Node, slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = licence_days_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law.licence_days", _qt)
+	return _qr
+
+
+func licence_days_q77(lv: Node, slot: int) -> int:
 	var crown := RealmLawBook.of(lv.get(&"session"))          # the realm's own hunter's leave (cloud U laws) holds on kept ground too
 	return maxi(crown.days_left(slot, "hunt_until") if crown != null else 0, int(page(lv, slot).get("licence_until", -1)) - ValleyPlaces.today(lv))
 
 
 func bribed(lv: Node, slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = bribed_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law.bribed", _qt)
+	return _qr
+
+
+func bribed_q77(lv: Node, slot: int) -> bool:
 	return int(page(lv, slot).get("bribed_until", -1)) >= ValleyPlaces.today(lv)      # whole days: that day itself counts
 
 
 ## A shortage of bread in the town: the same one its people talk of (ValleyDeedConsequences.shortage).
 func hungry(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = hungry_q77(lv)
+	ValleyLife.QE("valley_hunting_law.hungry", _qt)
+	return _qr
+
+
+func hungry_q77(lv: Node) -> bool:
 	if hungry_force >= 0:
 		return hungry_force == 1
 	var s: Object = lv.get(&"session")
@@ -148,12 +280,26 @@ func hungry(lv: Node) -> bool:
 
 ## Whether a seller of game is asked for his licence now: an unlicensed kill of his was found, lately, and the town is fed.
 func asked(lv: Node, slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = asked_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law.asked", _qt)
+	return _qr
+
+
+func asked_q77(lv: Node, slot: int) -> bool:
 	return licence_days(lv, slot) <= 0 and int(page(lv, slot).get("asked_until", -1)) > ValleyPlaces.today(lv) and not hungry(lv)
 
 
 # ------------------------------------------------------------------ the forester
 
 static func on_round(hour: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = on_round_q77(hour)
+	ValleyLife.QE("valley_hunting_law.on_round", _qt)
+	return _qr
+
+
+static func on_round_q77(hour: float) -> bool:
 	for w: Variant in ((doc().get("forester", {}) as Dictionary).get("hours", []) as Array):
 		if hour >= float((w as Array)[0]) and hour < float((w as Array)[1]):
 			return true
@@ -162,6 +308,13 @@ static func on_round(hour: float) -> bool:
 
 ## Where he stands at `hour` of `day` (another post each hour), or INF when he is not on his round.
 func forester_at(lv: Node, ground: String, day: int, hour: float) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = forester_at_q77(lv, ground, day, hour)
+	ValleyLife.QE("valley_hunting_law.forester_at", _qt)
+	return _qr
+
+
+func forester_at_q77(lv: Node, ground: String, day: int, hour: float) -> Vector3:
 	if not on_round(hour):
 		return Vector3.INF
 	var c := _ground_pos(lv, ground)
@@ -175,6 +328,13 @@ func forester_at(lv: Node, ground: String, day: int, hour: float) -> Vector3:
 
 ## He is one of the town's people (he can remember, tell and be named), made when first needed.
 func forester_person(lv: Node) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = forester_person_q77(lv)
+	ValleyLife.QE("valley_hunting_law.forester_person", _qt)
+	return _qr
+
+
+func forester_person_q77(lv: Node) -> int:
 	var d := _deeds(lv)
 	if d == null:
 		return 0
@@ -194,6 +354,13 @@ func forester_person(lv: Node) -> int:
 ## Everybody who sees what is done at `at`: the forester at his post (unless he was paid to be elsewhere) and whoever of
 ## the town is about, each only as far as the light and the weather let him, with a clear line. Observer rows.
 func eyes(lv: Node, slot: int, ground: String, at: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = eyes_q77(lv, slot, ground, at)
+	ValleyLife.QE("valley_hunting_law.eyes", _qt)
+	return _qr
+
+
+func eyes_q77(lv: Node, slot: int, ground: String, at: Vector3) -> Array:
 	var out: Array = []
 	var pr: Object = lv.call(&"_deeds_presenter")
 	var hour := ValleyPlaces.hour(lv)
@@ -216,6 +383,13 @@ func eyes(lv: Node, slot: int, ground: String, at: Vector3) -> Array:
 
 ## A beast fell to the player on kept ground `ground` at `at`. {licensed} or the deed: {seen, event, hungry}.
 func on_kill(lv: Node, slot: int, ground: String, at: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = on_kill_q77(lv, slot, ground, at)
+	ValleyLife.QE("valley_hunting_law.on_kill", _qt)
+	return _qr
+
+
+func on_kill_q77(lv: Node, slot: int, ground: String, at: Vector3) -> Dictionary:
 	if licence_days(lv, slot) > 0:
 		_say(lv, word(lv, "licensed"))
 		return {"licensed": true}
@@ -251,6 +425,12 @@ func on_kill(lv: Node, slot: int, ground: String, at: Vector3) -> Dictionary:
 
 ## What is left of an unseen kill is found on the forester's next round, unless the rain or the snow has covered it by then.
 func _look_for_carcass(lv: Node, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_look_for_carcass_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law._look_for_carcass", _qt)
+
+
+func _look_for_carcass_q77(lv: Node, slot: int) -> void:
 	var pg := page(lv, slot)
 	if int(pg.get("ev", 0)) == 0 or int(pg.get("found", 1)) != 0:
 		return
@@ -269,6 +449,13 @@ func _look_for_carcass(lv: Node, slot: int) -> void:
 
 ## Somebody of the town knows now who took it (a stallholder shown game with no licence): the law takes it from there.
 func _found_out(lv: Node, slot: int, by: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _found_out_q77(lv, slot, by)
+	ValleyLife.QE("valley_hunting_law._found_out", _qt)
+	return _qr
+
+
+func _found_out_q77(lv: Node, slot: int, by: int) -> bool:
 	var d := _deeds(lv)
 	var ev := int(page(lv, slot).get("ev", 0))
 	if ev == 0 or not d.store.events.has(ev) or _law(lv).is_answered(slot, ev):
@@ -279,6 +466,13 @@ func _found_out(lv: Node, slot: int, by: int) -> bool:
 # ------------------------------------------------------------------ licence, bribe, sale, court
 
 func buy_licence(lv: Node, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = buy_licence_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law.buy_licence", _qt)
+	return _qr
+
+
+func buy_licence_q77(lv: Node, slot: int) -> Dictionary:
 	var lw := _law(lv)
 	var cp := num("licence_cp", 60)
 	if licence_days(lv, slot) > 0:
@@ -292,6 +486,13 @@ func buy_licence(lv: Node, slot: int) -> Dictionary:
 
 ## The clerk's row in talk (ValleyTalk).
 func decorate_talk(lv: Node, slot: int, key: String, resp: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = decorate_talk_q77(lv, slot, key, resp)
+	ValleyLife.QE("valley_hunting_law.decorate_talk", _qt)
+	return _qr
+
+
+func decorate_talk_q77(lv: Node, slot: int, key: String, resp: Dictionary) -> Dictionary:
 	if key != String(doc().get("clerk", "")) or bool(resp.get("closed", false)) or licence_days(lv, slot) > 0:
 		return resp
 	var m: Array = (resp.get("menu", []) as Array).duplicate()
@@ -305,6 +506,13 @@ func decorate_talk(lv: Node, slot: int, key: String, resp: Dictionary) -> Dictio
 
 ## An open charge of the slot's for poaching (its event), 0 for none.
 func charge(lv: Node, slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = charge_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law.charge", _qt)
+	return _qr
+
+
+func charge_q77(lv: Node, slot: int) -> int:
 	for ch: Dictionary in _law(lv).open_charges(slot):
 		if String(ch.kind) == "Poach":
 			return int(ch.ev)
@@ -314,6 +522,13 @@ func charge(lv: Node, slot: int) -> int:
 
 
 func pay_forester(lv: Node, slot: int, what: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = pay_forester_q77(lv, slot, what)
+	ValleyLife.QE("valley_hunting_law.pay_forester", _qt)
+	return _qr
+
+
+func pay_forester_q77(lv: Node, slot: int, what: String) -> Dictionary:
 	var lw := _law(lv)
 	var cp := num("hush_cp" if what == "hush" else "bribe_cp", 25)
 	if lw.purse(slot) < cp:
@@ -331,6 +546,13 @@ func pay_forester(lv: Node, slot: int, what: String) -> Dictionary:
 
 
 func _game_count(lv: Node, slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _game_count_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law._game_count", _qt)
+	return _qr
+
+
+func _game_count_q77(lv: Node, slot: int) -> int:
 	var led := _law(lv).ledger(slot)
 	var n := 0
 	for g: Variant in (doc().get("game_goods", []) as Array):
@@ -340,6 +562,13 @@ func _game_count(lv: Node, slot: int) -> int:
 
 ## The stall's row for game ([] when he carries none). It says beforehand whether he will be asked for a licence.
 func stall_rows(lv: Node, slot: int, keeper: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = stall_rows_q77(lv, slot, keeper)
+	ValleyLife.QE("valley_hunting_law.stall_rows", _qt)
+	return _qr
+
+
+func stall_rows_q77(lv: Node, slot: int, keeper: int) -> Array:
 	var n := _game_count(lv, slot)
 	if n <= 0:
 		return []
@@ -349,6 +578,13 @@ func stall_rows(lv: Node, slot: int, keeper: int) -> Array:
 
 
 func sell_game(lv: Node, slot: int, keeper: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sell_game_q77(lv, slot, keeper)
+	ValleyLife.QE("valley_hunting_law.sell_game", _qt)
+	return _qr
+
+
+func sell_game_q77(lv: Node, slot: int, keeper: int) -> Dictionary:
 	var sf: ValleySurfaces = (lv.get(&"session") as Object).get(&"surfaces") as ValleySurfaces
 	var nm := String(_deeds(lv).store.first_name(keeper))
 	var each := num("meat_cp", 6)
@@ -363,6 +599,12 @@ func sell_game(lv: Node, slot: int, keeper: int) -> Dictionary:
 
 
 func _take_game(lv: Node, slot: int, n: int) -> void:
+	var _qt := ValleyLife.QB()
+	_take_game_q77(lv, slot, n)
+	ValleyLife.QE("valley_hunting_law._take_game", _qt)
+
+
+func _take_game_q77(lv: Node, slot: int, n: int) -> void:
 	var led := _law(lv).ledger(slot)
 	var left := n
 	for g: Variant in (doc().get("game_goods", []) as Array):
@@ -372,15 +614,36 @@ func _take_game(lv: Node, slot: int, n: int) -> void:
 
 ## The hooded man's row: half a stall's price, and he asks nothing.
 func quiet_rows(lv: Node, slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = quiet_rows_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law.quiet_rows", _qt)
+	return _qr
+
+
+func quiet_rows_q77(lv: Node, slot: int) -> Array:
 	var n := _game_count(lv, slot)
 	return [{"id": "we_game", "text": word(lv, "quiet", {"n": VoiceWords.money(quiet_price(n))}), "enabled": true, "hint": word(lv, "quiet_hint")}] if n > 0 else []
 
 
 static func quiet_price(n: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = quiet_price_q77(n)
+	ValleyLife.QE("valley_hunting_law.quiet_price", _qt)
+	return _qr
+
+
+static func quiet_price_q77(n: int) -> int:
 	return maxi(1, floori(float(n * num("meat_cp", 6)) * float(doc().get("quiet_share", 0.5))))
 
 
 func sell_quietly(lv: Node, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = sell_quietly_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law.sell_quietly", _qt)
+	return _qr
+
+
+func sell_quietly_q77(lv: Node, slot: int) -> Dictionary:
 	var n := _game_count(lv, slot)
 	if n <= 0:
 		return {"ok": false, "line": ""}
@@ -391,15 +654,36 @@ func sell_quietly(lv: Node, slot: int) -> Dictionary:
 
 ## The open poaching charges done while the town was hungry: grounds before the assize.
 func hungry_charges(lv: Node, slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = hungry_charges_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law.hungry_charges", _qt)
+	return _qr
+
+
+func hungry_charges_q77(lv: Node, slot: int) -> Array:
 	var h: Variant = page(lv, slot).get("hungry", {})
 	return _law(lv).open_charges(slot).filter(func(ch: Dictionary) -> bool: return String(ch.kind) == "Poach" and h is Dictionary and (h as Dictionary).has(str(int(ch.ev))))
 
 
 func court_rows(lv: Node, slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = court_rows_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law.court_rows", _qt)
+	return _qr
+
+
+func court_rows_q77(lv: Node, slot: int) -> Array:
 	return [{"id": "plead_hunger", "text": word(lv, "hunger"), "enabled": true, "hint": word(lv, "hunger_hint")}] if not hungry_charges(lv, slot).is_empty() else []
 
 
 func plead_hunger(lv: Node, slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = plead_hunger_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law.plead_hunger", _qt)
+	return _qr
+
+
+func plead_hunger_q77(lv: Node, slot: int) -> String:
 	for ch: Dictionary in hungry_charges(lv, slot):
 		_law(lv).forgive(slot, int(ch.ev))
 	return word(lv, "hunger_a", {"judge": String(_law(lv).magistrate().get("name", ""))})
@@ -408,10 +692,23 @@ func plead_hunger(lv: Node, slot: int) -> String:
 # ------------------------------------------------------------------ what the hunt's card and its words say (ValleyPlaces)
 
 func prompt_tail(lv: Node, ground: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = prompt_tail_q77(lv, ground)
+	ValleyLife.QE("valley_hunting_law.prompt_tail", _qt)
+	return _qr
+
+
+func prompt_tail_q77(lv: Node, ground: String) -> String:
 	return "" if not kept(ground) else word(lv, "prompt_licence" if licence_days(lv, _slot(lv)) > 0 else "prompt_kept")
 
 
 func on_spec(lv: Node, ground: String, spec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	on_spec_q77(lv, ground, spec)
+	ValleyLife.QE("valley_hunting_law.on_spec", _qt)
+
+
+func on_spec_q77(lv: Node, ground: String, spec: Dictionary) -> void:
 	if not kept(ground):
 		return
 	var slot := _slot(lv)
@@ -432,6 +729,13 @@ func on_spec(lv: Node, ground: String, spec: Dictionary) -> void:
 # ------------------------------------------------------------------ the interact key
 
 func post_at(lv: Node, ground: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = post_at_q77(lv, ground)
+	ValleyLife.QE("valley_hunting_law.post_at", _qt)
+	return _qr
+
+
+func post_at_q77(lv: Node, ground: String) -> Vector3:
 	var c := _ground_pos(lv, ground)
 	if c == Vector3.INF:
 		return c
@@ -440,6 +744,13 @@ func post_at(lv: Node, ground: String) -> Vector3:
 
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q77(lv, pos, _fwd)
+	ValleyLife.QE("valley_hunting_law.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q77(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	if places(lv) == null or _law(lv) == null:
 		return out
@@ -459,10 +770,24 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q77(lv, t)
+	ValleyLife.QE("valley_hunting_law.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q77(lv: Node, t: Dictionary) -> String:
 	return "[@interact] " + word(lv, String(t.get("what", "")))
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q77(lv, t)
+	ValleyLife.QE("valley_hunting_law.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q77(lv: Node, t: Dictionary) -> bool:
 	match String(t.get("what", "")):
 		"post":
 			_present(lv, "post", {"title": word(lv, "post_title"), "subtitle": "", "body": word(lv, "post_body"),
@@ -480,6 +805,13 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func open_forester(lv: Node, notice := "") -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_forester_q77(lv, notice)
+	ValleyLife.QE("valley_hunting_law.open_forester", _qt)
+	return _qr
+
+
+func open_forester_q77(lv: Node, notice := "") -> Dictionary:
 	var slot := _slot(lv)
 	var known := charge(lv, slot) != 0
 	var body := "card_body_known" if known else ("card_body_licence" if licence_days(lv, slot) > 0 else ("card_body_hungry" if hungry(lv) else "card_body"))
@@ -496,6 +828,13 @@ func open_forester(lv: Node, notice := "") -> Dictionary:
 
 
 func _present(lv: Node, kind: String, spec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _present_q77(lv, kind, spec)
+	ValleyLife.QE("valley_hunting_law._present", _qt)
+	return _qr
+
+
+func _present_q77(lv: Node, kind: String, spec: Dictionary) -> Dictionary:
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "HuntingCardPresenter"
@@ -514,12 +853,24 @@ func _present(lv: Node, kind: String, spec: Dictionary) -> Dictionary:
 
 
 func _on_dismissed(lv_ref: WeakRef) -> void:
+	var _qt := ValleyLife.QB()
+	_on_dismissed_q77(lv_ref)
+	ValleyLife.QE("valley_hunting_law._on_dismissed", _qt)
+
+
+func _on_dismissed_q77(lv_ref: WeakRef) -> void:
 	var lv: Node = lv_ref.get_ref() as Node
 	if lv != null and is_instance_valid(lv) and lv.has_method(&"sync_modal_input_state"):
 		lv.call(&"sync_modal_input_state", true)
 
 
 func _on_choice(id: String, lv_ref: WeakRef) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q77(id, lv_ref)
+	ValleyLife.QE("valley_hunting_law._on_choice", _qt)
+
+
+func _on_choice_q77(id: String, lv_ref: WeakRef) -> void:
 	var lv: Node = lv_ref.get_ref() as Node
 	if lv == null or not is_instance_valid(lv):
 		return
@@ -534,6 +885,12 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 # ------------------------------------------------------------------ the frame
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q77(lv, dt)
+	ValleyLife.QE("valley_hunting_law.on_valley_tick", _qt)
+
+
+func on_valley_tick_q77(lv: Node, dt: float) -> void:
 	_acc += dt
 	if _acc < TICK_S:
 		return
@@ -557,6 +914,13 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 ## Whether a shot from `pos` can bring down a deer on kept ground.
 func _in_bowshot(lv: Node, pos: Vector3) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _in_bowshot_q77(lv, pos)
+	ValleyLife.QE("valley_hunting_law._in_bowshot", _qt)
+	return _qr
+
+
+func _in_bowshot_q77(lv: Node, pos: Vector3) -> bool:
 	for id: String in (doc()["grounds"] as Dictionary):
 		var c := _ground_pos(lv, id)
 		if c != Vector3.INF and _flat(c, pos) <= float((doc()["grounds"][id] as Dictionary).get("m", 60.0)) + float(num("warn_beyond_m", 30)):
@@ -565,6 +929,12 @@ func _in_bowshot(lv: Node, pos: Vector3) -> bool:
 
 
 func _warn(lv: Node, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_warn_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law._warn", _qt)
+
+
+func _warn_q77(lv: Node, slot: int) -> void:
 	_warned = true
 	if licence_days(lv, slot) <= 0:
 		_say(lv, word(lv, "warn"))
@@ -572,6 +942,12 @@ func _warn(lv: Node, slot: int) -> void:
 
 ## A journey was opened in the same valley: the deer he shot in the one before lives.
 func on_loaded(_lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	on_loaded_q77(_lv)
+	ValleyLife.QE("valley_hunting_law.on_loaded", _qt)
+
+
+func on_loaded_q77(_lv: Node) -> void:
 	_carcass.clear()
 	_dead.clear()
 	_warned = false
@@ -579,6 +955,12 @@ func on_loaded(_lv: Node) -> void:
 
 ## A deer that falls to the player's own hand on kept ground, in the open, is a kill like the stalked one (and can be dressed).
 func _watch_the_herd(lv: Node, slot: int) -> void:
+	var _qt := ValleyLife.QB()
+	_watch_the_herd_q77(lv, slot)
+	ValleyLife.QE("valley_hunting_law._watch_the_herd", _qt)
+
+
+func _watch_the_herd_q77(lv: Node, slot: int) -> void:
 	var ce: Variant = lv.get(&"combat_encounters")
 	if ce == null or not is_instance_valid(ce):
 		return
@@ -601,6 +983,12 @@ func _watch_the_herd(lv: Node, slot: int) -> void:
 
 
 func _draw(lv: Node, slot: int, a: RigActor) -> void:
+	var _qt := ValleyLife.QB()
+	_draw_q77(lv, slot, a)
+	ValleyLife.QE("valley_hunting_law._draw", _qt)
+
+
+func _draw_q77(lv: Node, slot: int, a: RigActor) -> void:
 	if not StandIns.shown():
 		return
 	for g: String in (doc()["grounds"] as Dictionary):

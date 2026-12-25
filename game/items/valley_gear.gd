@@ -24,6 +24,13 @@ var last_press := {}
 
 
 func bind(p_host: Node, p_slot: int) -> ValleyGear:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyGear = bind_q37(p_host, p_slot)
+	ValleyLife.QE("valley_gear.bind", _qt)
+	return _qr
+
+
+func bind_q37(p_host: Node, p_slot: int) -> ValleyGear:
 	host = p_host
 	slot = p_slot
 	name = "ValleyGear"
@@ -33,11 +40,24 @@ func bind(p_host: Node, p_slot: int) -> ValleyGear:
 
 
 func ledger() -> ItemLedger:
+	var _qt := ValleyLife.QB()
+	var _qr: ItemLedger = ledger_q37()
+	ValleyLife.QE("valley_gear.ledger", _qt)
+	return _qr
+
+
+func ledger_q37() -> ItemLedger:
 	return gear.ledger if gear != null else null
 
 
 ## A load or a travel may have brought another ledger: this node always speaks for the session's own.
 func _rebind() -> void:
+	var _qt := ValleyLife.QB()
+	_rebind_q37()
+	ValleyLife.QE("valley_gear._rebind", _qt)
+
+
+func _rebind_q37() -> void:
 	var s: Object = host.get("session")
 	var m9: Object = s.get("m9_world") if s != null else null
 	var led: ItemLedger = m9.get("item_ledger") as ItemLedger if m9 != null else null
@@ -53,6 +73,12 @@ func _rebind() -> void:
 
 ## Looks at the ledger again. `now` false only fills the loadout controller (the body does not exist yet).
 func sync(now := true, sfx := false) -> void:
+	var _qt := ValleyLife.QB()
+	sync_q37(now, sfx)
+	ValleyLife.QE("valley_gear.sync", _qt)
+
+
+func sync_q37(now := true, sfx := false) -> void:
 	_rebind()
 	if gear == null or not gear.active():
 		return
@@ -84,6 +110,12 @@ var _arms_sig := ""
 ## The weapons he keeps to hand hang on him: of those on his quick keys the first short one at the hip and the first long one
 ## on the back, and the empty scabbard of the sword he has drawn.
 func _hang_arms() -> void:
+	var _qt := ValleyLife.QB()
+	_hang_arms_q37()
+	ValleyLife.QE("valley_gear._hang_arms", _qt)
+
+
+func _hang_arms_q37() -> void:
 	var actor: RigActor = host.get("player_actor")
 	if actor == null or not is_instance_valid(actor) or actor.rig == null:
 		return
@@ -110,6 +142,12 @@ func _hang_arms() -> void:
 ## The matter-and-magic armour list (M9ArmourMaterials: fire, frost, soak, the boss fights) follows what is really worn, so
 ## there are not two answers to "what has he on". The outermost armour of each zone.
 func _tell_armour_sim() -> void:
+	var _qt := ValleyLife.QB()
+	_tell_armour_sim_q37()
+	ValleyLife.QE("valley_gear._tell_armour_sim", _qt)
+
+
+func _tell_armour_sim_q37() -> void:
 	var m9: Object = (host.get("session") as Object).get("m9_world")
 	var sim: M9ArmourMaterials = m9.get("armour") as M9ArmourMaterials if m9 != null else null
 	if sim == null:
@@ -133,27 +171,60 @@ func _tell_armour_sim() -> void:
 
 ## Puts what the ledger says back into the hands, even when nothing in the ledger changed.
 func show_again() -> void:
+	var _qt := ValleyLife.QB()
+	show_again_q37()
+	ValleyLife.QE("valley_gear.show_again", _qt)
+
+
+func show_again_q37() -> void:
 	_hand_sig = ""
 	sync(true)
 
 
 func _hand_signature() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _hand_signature_q37()
+	ValleyLife.QE("valley_gear._hand_signature", _qt)
+	return _qr
+
+
+func _hand_signature_q37() -> String:
 	var h := gear.in_hand()
 	var o := gear.worn("off_hand")
 	return "%d|%s|%d" % [h.item_id if h != null else 0, String(h.condition.get("state", "")) if h != null else "", o.item_id if o != null else 0]
 
 
 func _armour_turn(zone: StringName, dtype: String) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _armour_turn_q37(zone, dtype)
+	ValleyLife.QE("valley_gear._armour_turn", _qt)
+	return _qr
+
+
+func _armour_turn_q37(zone: StringName, dtype: String) -> float:
 	return gear.turned({&"head": "head", &"arm": "arms", &"leg": "legs"}.get(zone, "torso"), dtype)
 
 
 ## Something other than his clothes has changed his body (BodyMarks: a scar, a thicker arm): make it again in the same ones.
 func body_changed() -> void:
+	var _qt := ValleyLife.QB()
+	body_changed_q37()
+	ValleyLife.QE("valley_gear.body_changed", _qt)
+
+
+func body_changed_q37() -> void:
 	_want_look = WornLook.kit_of(gear)
 
 
 ## The body the hero spawns with already wears what he owns.
 func spawn_desc(desc: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = spawn_desc_q37(desc)
+	ValleyLife.QE("valley_gear.spawn_desc", _qt)
+	return _qr
+
+
+func spawn_desc_q37(desc: Dictionary) -> Dictionary:
 	if gear == null or not gear.active():
 		return desc
 	desc["worn_kit"] = WornLook.kit_of(gear)
@@ -162,6 +233,12 @@ func spawn_desc(desc: Dictionary) -> Dictionary:
 
 
 func _process(_dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q37(_dt)
+	ValleyLife.QE("valley_gear._process", _qt)
+
+
+func _process_q37(_dt: float) -> void:
 	if not is_instance_valid(host):
 		return
 	_rebind()
@@ -194,6 +271,13 @@ func _process(_dt: float) -> void:
 # ------------------------------------------------------------------------------------------- the quick bar
 
 func press(cell: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = press_q37(cell)
+	ValleyLife.QE("valley_gear.press", _qt)
+	return _qr
+
+
+func press_q37(cell: int) -> Dictionary:
 	if gear == null:
 		return {"ok": false}
 	var actor: RigActor = host.get("player_actor")
@@ -217,6 +301,13 @@ func press(cell: int) -> Dictionary:
 
 ## The pad's use button: the first thing on the bar that feeds or mends him.
 func use_first() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = use_first_q37()
+	ValleyLife.QE("valley_gear.use_first", _qt)
+	return _qr
+
+
+func use_first_q37() -> Dictionary:
 	var actor: RigActor = host.get("player_actor")
 	var hurt := actor != null and is_instance_valid(actor) and actor.vitals != null and actor.vitals.hp < actor.vitals.max_hp * 0.7
 	var c := QuickBar.first_use(gear, hurt)
@@ -227,6 +318,13 @@ func use_first() -> Dictionary:
 
 
 func use(iid: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = use_q37(iid)
+	ValleyLife.QE("valley_gear.use", _qt)
+	return _qr
+
+
+func use_q37(iid: int) -> Dictionary:
 	var r := gear.use_item(iid)
 	if bool(r.get("ok", false)):
 		_body_uses(r)
@@ -237,6 +335,12 @@ func use(iid: int) -> Dictionary:
 
 ## Food gives a little health back, a dressing or a draught more; the body shows it by the bars.
 func _body_uses(r: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_body_uses_q37(r)
+	ValleyLife.QE("valley_gear._body_uses", _qt)
+
+
+func _body_uses_q37(r: Dictionary) -> void:
 	if not bool(r.get("ok", false)):
 		return
 	var actor: RigActor = host.get("player_actor")
@@ -260,6 +364,12 @@ func _body_uses(r: Dictionary) -> void:
 
 
 func _say(line: String) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q37(line)
+	ValleyLife.QE("valley_gear._say", _qt)
+
+
+func _say_q37(line: String) -> void:
 	var h: Variant = host.get("hud")
 	if line != "" and h != null and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
 		(h as Object).call(&"show_toast", line)
@@ -269,11 +379,23 @@ func _say(line: String) -> void:
 
 ## One landed blow blunts what struck it a little. A weapon that breaks is let go of.
 func on_blow_landed() -> void:
+	var _qt := ValleyLife.QB()
+	on_blow_landed_q37()
+	ValleyLife.QE("valley_gear.on_blow_landed", _qt)
+
+
+func on_blow_landed_q37() -> void:
 	_wear(gear.in_hand() if gear != null else null, "It breaks in your hand: %s.")
 
 
 ## A blow taken wears the piece it met: the shield when it was caught, else what covers the zone.
 func on_blow_taken(caught: bool, zone: String) -> void:
+	var _qt := ValleyLife.QB()
+	on_blow_taken_q37(caught, zone)
+	ValleyLife.QE("valley_gear.on_blow_taken", _qt)
+
+
+func on_blow_taken_q37(caught: bool, zone: String) -> void:
 	if gear == null:
 		return
 	if caught and gear.worn("off_hand") != null:
@@ -287,6 +409,12 @@ func on_blow_taken(caught: bool, zone: String) -> void:
 
 
 func _wear(it: ItemModel, broke: String) -> void:
+	var _qt := ValleyLife.QB()
+	_wear_q37(it, broke)
+	ValleyLife.QE("valley_gear._wear", _qt)
+
+
+func _wear_q37(it: ItemModel, broke: String) -> void:
 	if it == null:
 		return
 	var r := gear.ledger.submit_command(slot, "wear_item", {"item_id": it.item_id, "hits_lost": 1})
@@ -302,6 +430,13 @@ const LOAN_KEY := "loan"
 
 ## What the hero lacks for a lesson, on loan: a waster, a bow, a staff. Marked as the lender's; nobody will buy them.
 func lend_practice_arms(lender: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = lend_practice_arms_q37(lender)
+	ValleyLife.QE("valley_gear.lend_practice_arms", _qt)
+	return _qr
+
+
+func lend_practice_arms_q37(lender: String) -> int:
 	if gear == null:
 		return 0
 	var have := {"blade": false, "bow": false, "staff": false}
@@ -325,6 +460,13 @@ func lend_practice_arms(lender: String) -> int:
 
 ## The lender takes his arms back. Who held one of them has a weapon of his own in hand again, not bare hands.
 func return_loans() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = return_loans_q37()
+	ValleyLife.QE("valley_gear.return_loans", _qt)
+	return _qr
+
+
+func return_loans_q37() -> int:
 	var n := 0
 	var held_loan := gear != null and gear.in_hand() != null and gear.in_hand().craft_spec.has(LOAN_KEY)
 	for it: ItemModel in (gear.ledger.list_items(slot) if gear != null else []):
@@ -340,6 +482,13 @@ func return_loans() -> int:
 
 ## The weapon of his own he would reach for: the first on his quick keys, else the first in his pack that is whole.
 func _own_weapon() -> ItemModel:
+	var _qt := ValleyLife.QB()
+	var _qr: ItemModel = _own_weapon_q37()
+	ValleyLife.QE("valley_gear._own_weapon", _qt)
+	return _qr
+
+
+func _own_weapon_q37() -> ItemModel:
 	var rows: Array[ItemModel] = []
 	for c in range(1, ItemLedger.QUICK_CELLS + 1):
 		rows.append(gear.item(int(gear.quick(c).get("item_id", 0))))
@@ -353,6 +502,12 @@ func _own_weapon() -> ItemModel:
 
 ## Struck from his hand: it lies at his feet until he takes it up again.
 func disarmed() -> void:
+	var _qt := ValleyLife.QB()
+	disarmed_q37()
+	ValleyLife.QE("valley_gear.disarmed", _qt)
+
+
+func disarmed_q37() -> void:
 	var it := gear.in_hand() if gear != null else null
 	if it != null:
 		drop(it.item_id)
@@ -365,11 +520,25 @@ var _exchange: ExchangeWindow
 
 
 func is_exchange_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_exchange_open_q37()
+	ValleyLife.QE("valley_gear.is_exchange_open", _qt)
+	return _qr
+
+
+func is_exchange_open_q37() -> bool:
 	return _exchange != null and is_instance_valid(_exchange) and not _exchange.is_queued_for_deletion()
 
 
 ## Goes through a fallen fighter's things: the search page, or (no screen: tests, soaks) everything at once.
 func search_body(rec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = search_body_q37(rec)
+	ValleyLife.QE("valley_gear.search_body", _qt)
+	return _qr
+
+
+func search_body_q37(rec: Dictionary) -> Dictionary:
 	var id := String(rec["id"])
 	if not rec.get("body") is LootBody:
 		rec["body"] = LootBody.of_drop(host.get("session"), rec)      # what is left on him stays with him
@@ -390,6 +559,12 @@ func search_body(rec: Dictionary) -> Dictionary:
 
 
 func _done_with(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_done_with_q37(id)
+	ValleyLife.QE("valley_gear._done_with", _qt)
+
+
+func _done_with_q37(id: String) -> void:
 	var ce: ValleyCombatEncounters = host.get("combat_encounters")
 	if ce != null and is_instance_valid(ce):
 		ce.pickup_loot_drop(id)
@@ -397,20 +572,48 @@ func _done_with(id: String) -> void:
 
 ## A chest in the deep. What the player leaves in it stays in it, and it can be opened again.
 func open_find(key: String, tier: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_find_q37(key, tier)
+	ValleyLife.QE("valley_gear.open_find", _qt)
+	return _qr
+
+
+func open_find_q37(key: String, tier: int) -> Dictionary:
 	return open_found("find.%s" % key, func() -> LootBody: return LootBody.dungeon_chest(host.get("session"), key, tier))
 
 
 ## Has this slot had the lid of that chest up before?
 func has_found(id: String) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_found_q37(id)
+	ValleyLife.QE("valley_gear.has_found", _qt)
+	return _qr
+
+
+func has_found_q37(id: String) -> bool:
 	return gear != null and gear.active() and (gear.ledger.slot_state(slot)["containers"] as Dictionary).has(id)
 
 
 ## What this slot left in a chest it has opened.
 func kept_in(id: String) -> Array[ItemModel]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[ItemModel] = kept_in_q37(id)
+	ValleyLife.QE("valley_gear.kept_in", _qt)
+	return _qr
+
+
+func kept_in_q37(id: String) -> Array[ItemModel]:
 	return gear.ledger.list_away(slot, id) if has_found(id) else ([] as Array[ItemModel])
 
 
 func open_found(id: String, fill: Callable) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = open_found_q37(id, fill)
+	ValleyLife.QE("valley_gear.open_found", _qt)
+	return _qr
+
+
+func open_found_q37(id: String, fill: Callable) -> Dictionary:
 	var b := LootBody.found_chest(host.get("session"), slot, id, fill)
 	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
 		return b.take_all(slot)
@@ -420,14 +623,35 @@ func open_found(id: String, fill: Callable) -> Dictionary:
 
 
 func open_shop(keeper: String, place := 0) -> ExchangeWindow:
+	var _qt := ValleyLife.QB()
+	var _qr: ExchangeWindow = open_shop_q37(keeper, place)
+	ValleyLife.QE("valley_gear.open_shop", _qt)
+	return _qr
+
+
+func open_shop_q37(keeper: String, place := 0) -> ExchangeWindow:
 	return _open(ExchangeWindow.open_shop(self, host.get("session"), slot, ItemTrade.open(host.get("session"), slot, keeper, place), _text_scale()))
 
 
 func open_chest(place: int) -> ExchangeWindow:
+	var _qt := ValleyLife.QB()
+	var _qr: ExchangeWindow = open_chest_q37(place)
+	ValleyLife.QE("valley_gear.open_chest", _qt)
+	return _qr
+
+
+func open_chest_q37(place: int) -> ExchangeWindow:
 	return _open(ExchangeWindow.open_body(self, host.get("session"), slot, LootBody.home_chest(host.get("session"), slot, place), _text_scale()))
 
 
 func _open(w: ExchangeWindow) -> ExchangeWindow:
+	var _qt := ValleyLife.QB()
+	var _qr: ExchangeWindow = _open_q37(w)
+	ValleyLife.QE("valley_gear._open", _qt)
+	return _qr
+
+
+func _open_q37(w: ExchangeWindow) -> ExchangeWindow:
 	if is_exchange_open():
 		_exchange.close()
 	_exchange = w
@@ -437,6 +661,13 @@ func _open(w: ExchangeWindow) -> ExchangeWindow:
 
 
 func _text_scale() -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _text_scale_q37()
+	ValleyLife.QE("valley_gear._text_scale", _qt)
+	return _qr
+
+
+func _text_scale_q37() -> float:
 	var h: Variant = host.get("hud")
 	return float((h as Object).get("text_scale")) if h != null and is_instance_valid(h) and (h as Object).get("text_scale") != null else 1.0
 
@@ -444,6 +675,13 @@ func _text_scale() -> float:
 # ------------------------------------------------------------------------------------------- on the ground
 
 func drop(iid: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = drop_q37(iid)
+	ValleyLife.QE("valley_gear.drop", _qt)
+	return _qr
+
+
+func drop_q37(iid: int) -> Dictionary:
 	var actor: RigActor = host.get("player_actor")
 	if actor == null or not is_instance_valid(actor) or gear == null:
 		return {"ok": false}
@@ -463,6 +701,13 @@ var _flying := {}                   # heap id -> true: it is still in the air (o
 ## his feet (so a save in that second keeps it), and thrown_rests() lays it where it came down. "" = nothing to throw.
 ## The next like it in the pack comes to hand, on the same quick key.
 func throw_in_hand() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = throw_in_hand_q37()
+	ValleyLife.QE("valley_gear.throw_in_hand", _qt)
+	return _qr
+
+
+func throw_in_hand_q37() -> String:
 	var it := gear.in_hand() if gear != null and gear.active() else null
 	var actor: RigActor = host.get("player_actor")
 	if it == null or actor == null:
@@ -485,6 +730,12 @@ var _next_in_hand := 0
 
 
 func thrown_rests(heap: String, at: Vector3, turn: Basis, stuck: bool) -> void:
+	var _qt := ValleyLife.QB()
+	thrown_rests_q37(heap, at, turn, stuck)
+	ValleyLife.QE("valley_gear.thrown_rests", _qt)
+
+
+func thrown_rests_q37(heap: String, at: Vector3, turn: Basis, stuck: bool) -> void:
 	_flying.erase(heap)
 	if gear == null:
 		return
@@ -499,6 +750,12 @@ func thrown_rests(heap: String, at: Vector3, turn: Basis, stuck: bool) -> void:
 
 ## After a load: what lies where the ground has changed since is laid on the ground there is now (ValleyWorld.settled).
 func settle_heaps(settled: Callable) -> void:
+	var _qt := ValleyLife.QB()
+	settle_heaps_q37(settled)
+	ValleyLife.QE("valley_gear.settle_heaps", _qt)
+
+
+func settle_heaps_q37(settled: Callable) -> void:
 	if gear == null:
 		return
 	for h: Dictionary in gear.heaps():
@@ -517,16 +774,37 @@ func settle_heaps(settled: Callable) -> void:
 
 
 func _place(at: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _place_q37(at)
+	ValleyLife.QE("valley_gear._place", _qt)
+	return _qr
+
+
+func _place_q37(at: Vector3) -> Dictionary:
 	var s: ValleySession = host.get("session")
 	return {"settlement": RealmRng.to_hex64(s.active_settlement_id) if s != null else "", "mm": [roundi(at.x * 1000.0), roundi(at.y * 1000.0), roundi(at.z * 1000.0)]}
 
 
 static func _heap_at(h: Dictionary) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _heap_at_q37(h)
+	ValleyLife.QE("valley_gear._heap_at", _qt)
+	return _qr
+
+
+static func _heap_at_q37(h: Dictionary) -> Vector3:
 	var mm: Variant = (h.get("place", {}) as Dictionary).get("mm", [])
 	return Vector3(float(mm[0]), float(mm[1]), float(mm[2])) / 1000.0 if mm is Array and (mm as Array).size() == 3 else Vector3(INF, 0.0, 0.0)
 
 
 func heap_near(pos: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = heap_near_q37(pos)
+	ValleyLife.QE("valley_gear.heap_near", _qt)
+	return _qr
+
+
+func heap_near_q37(pos: Vector3) -> Dictionary:
 	var best := {}
 	var best_d := HEAP_REACH_M
 	for h: Dictionary in (gear.heaps() if gear != null else []):
@@ -541,6 +819,13 @@ func heap_near(pos: Vector3) -> Dictionary:
 
 ## What the interact key could use here: a heap of his own things, his chest by the inn's door.
 func candidates(pos: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = candidates_q37(pos)
+	ValleyLife.QE("valley_gear.candidates", _qt)
+	return _qr
+
+
+func candidates_q37(pos: Vector3) -> Array:
 	var out: Array = []
 	var h := candidate(pos)
 	if not h.is_empty():
@@ -553,6 +838,12 @@ func candidates(pos: Vector3) -> Array:
 
 ## The guests' chest stands by the Flagon's door, against the wall: what a player leaves in it stays for him.
 func _stand_chest() -> void:
+	var _qt := ValleyLife.QB()
+	_stand_chest_q37()
+	ValleyLife.QE("valley_gear._stand_chest", _qt)
+
+
+func _stand_chest_q37() -> void:
 	if _chest_pos.is_finite():
 		return
 	var e: Dictionary = FlagonDoor.of(host).entry()
@@ -573,6 +864,13 @@ func _stand_chest() -> void:
 
 ## An oak chest with iron bands, its front to +Z, 0.9 m wide.
 static func chest_mesh() -> MeshInstance3D:
+	var _qt := ValleyLife.QB()
+	var _qr: MeshInstance3D = chest_mesh_q37()
+	ValleyLife.QE("valley_gear.chest_mesh", _qt)
+	return _qr
+
+
+static func chest_mesh_q37() -> MeshInstance3D:
 	var size := Vector3i(28, 18, 17)
 	var vol := VoxelVolume.new()
 	var pal := VoxelPalette.new(&"people")
@@ -612,6 +910,13 @@ static func chest_mesh() -> MeshInstance3D:
 
 
 func candidate(pos: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = candidate_q37(pos)
+	ValleyLife.QE("valley_gear.candidate", _qt)
+	return _qr
+
+
+func candidate_q37(pos: Vector3) -> Dictionary:
 	var h := heap_near(pos)
 	if h.is_empty() or (h["items"] as Array).is_empty():
 		return {}
@@ -623,6 +928,13 @@ func candidate(pos: Vector3) -> Dictionary:
 
 
 func take_heap(heap_id: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = take_heap_q37(heap_id)
+	ValleyLife.QE("valley_gear.take_heap", _qt)
+	return _qr
+
+
+func take_heap_q37(heap_id: String) -> int:
 	var n := 0
 	for it: ItemModel in gear.ledger.list_away(slot, heap_id):
 		if bool(gear.take_up(it.item_id).get("ok", false)):
@@ -636,6 +948,12 @@ func take_heap(heap_id: String) -> int:
 
 ## Dropped things lie where they fell, drawn with their own models; cloth and small things as a tied bundle.
 func _sync_heaps() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_heaps_q37()
+	ValleyLife.QE("valley_gear._sync_heaps", _qt)
+
+
+func _sync_heaps_q37() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var world: Node3D = host.get("world")
@@ -667,6 +985,13 @@ func _sync_heaps() -> void:
 
 ## A thrown thing as it came down: standing where it stuck, else flat on its side.
 static func thrown_node(items: Array, place: Dictionary) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = thrown_node_q37(items, place)
+	ValleyLife.QE("valley_gear.thrown_node", _qt)
+	return _qr
+
+
+static func thrown_node_q37(items: Array, place: Dictionary) -> Node3D:
 	if items.size() != 1:
 		return heap_node(items)
 	var v := GearCatalog.weapon_view(items[0])
@@ -681,6 +1006,13 @@ static func thrown_node(items: Array, place: Dictionary) -> Node3D:
 
 ## Things laid on the ground: weapons and shields flat on their sides, each a little turned from the last.
 static func heap_node(items: Array) -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = heap_node_q37(items)
+	ValleyLife.QE("valley_gear.heap_node", _qt)
+	return _qr
+
+
+static func heap_node_q37(items: Array) -> Node3D:
 	var root := Node3D.new()
 	root.name = "DroppedThings"
 	var loose := 0
@@ -719,6 +1051,13 @@ static func heap_node(items: Array) -> Node3D:
 
 
 static func bundle_mesh() -> MeshInstance3D:
+	var _qt := ValleyLife.QB()
+	var _qr: MeshInstance3D = bundle_mesh_q37()
+	ValleyLife.QE("valley_gear.bundle_mesh", _qt)
+	return _qr
+
+
+static func bundle_mesh_q37() -> MeshInstance3D:
 	var vol := VoxelVolume.new()
 	var pal := VoxelPalette.new(&"people")
 	GearLayers.register_groups(pal)

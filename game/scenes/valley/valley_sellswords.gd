@@ -32,6 +32,13 @@ var _bound: WarBand = null
 
 
 static func of(p_host: Node) -> ValleySellswords:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySellswords = of_q71(p_host)
+	ValleyLife.QE("valley_sellswords.of", _qt)
+	return _qr
+
+
+static func of_q71(p_host: Node) -> ValleySellswords:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is ValleySellswords:
 		return n as ValleySellswords
@@ -43,26 +50,61 @@ static func of(p_host: Node) -> ValleySellswords:
 
 
 func _session() -> Object:
+	var _qt := ValleyLife.QB()
+	var _qr: Object = _session_q71()
+	ValleyLife.QE("valley_sellswords._session", _qt)
+	return _qr
+
+
+func _session_q71() -> Object:
 	var s: Variant = host.get(&"session") if host != null else null
 	return s as Object if s != null and is_instance_valid(s) else null
 
 
 func _wb() -> ValleyWarBand:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyWarBand = _wb_q71()
+	ValleyLife.QE("valley_sellswords._wb", _qt)
+	return _qr
+
+
+func _wb_q71() -> ValleyWarBand:
 	return ValleyWarBand.of(host) if host != null else null
 
 
 func band() -> WarBand:
+	var _qt := ValleyLife.QB()
+	var _qr: WarBand = band_q71()
+	ValleyLife.QE("valley_sellswords.band", _qt)
+	return _qr
+
+
+func band_q71() -> WarBand:
 	var wb := _wb()
 	return wb.band() if wb != null else null
 
 
 func local_slot() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = local_slot_q71()
+	ValleyLife.QE("valley_sellswords.local_slot", _qt)
+	return _qr
+
+
+func local_slot_q71() -> int:
 	var v: Variant = host.get(&"local_slot") if host != null else 0
 	return int(v) if v != null else 0
 
 
 ## The company camped in the walked town now.
 func company() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = company_q71()
+	ValleyLife.QE("valley_sellswords.company", _qt)
+	return _qr
+
+
+func company_q71() -> Dictionary:
 	var s := _session()
 	if s == null:
 		return {}
@@ -71,6 +113,13 @@ func company() -> Dictionary:
 
 
 func camp_pos() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = camp_pos_q71()
+	ValleyLife.QE("valley_sellswords.camp_pos", _qt)
+	return _qr
+
+
+func camp_pos_q71() -> Vector3:
 	var wb := _wb()
 	var yard := (wb._yard_pos() - ValleyWarBand.MUSTER_OFFSET) if wb != null else ValleyWarBand.YARD_FALLBACK
 	var off: Array = (SellswordContract.doc().get("camp", {}) as Dictionary).get("offset_from_yard", [-9.0, 0.0, 7.5])
@@ -81,10 +130,24 @@ func camp_pos() -> Vector3:
 
 ## Where the captain stands (the card's place): in front of the camp, facing the yard.
 func captain_pos() -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = captain_pos_q71()
+	ValleyLife.QE("valley_sellswords.captain_pos", _qt)
+	return _qr
+
+
+func captain_pos_q71() -> Vector3:
 	return camp_pos()
 
 
 func _ground(x: float, z: float, fallback: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _ground_q71(x, z, fallback)
+	ValleyLife.QE("valley_sellswords._ground", _qt)
+	return _qr
+
+
+func _ground_q71(x: float, z: float, fallback: float) -> float:
 	var w: Variant = host.get(&"world") if host != null else null
 	if w != null and is_instance_valid(w) and (w as Object).has_method(&"ground_y_at"):
 		return float((w as Object).call(&"ground_y_at", x, z))
@@ -94,11 +157,23 @@ func _ground(x: float, z: float, fallback: float) -> float:
 # ------------------------------------------------------------------ every frame
 
 func frame(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	frame_q71(dt)
+	ValleyLife.QE("valley_sellswords.frame", _qt)
+
+
+func frame_q71(dt: float) -> void:
 	if auto_tick:
 		tick(dt)
 
 
 func tick(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q71(dt)
+	ValleyLife.QE("valley_sellswords.tick", _qt)
+
+
+func tick_q71(dt: float) -> void:
 	var b := band()
 	if b == null:
 		return
@@ -122,10 +197,22 @@ func tick(dt: float) -> void:
 
 ## Another ground under the camp (ValleyWorld.ground_is_another): it is pitched again.
 func _on_ground() -> void:
+	var _qt := ValleyLife.QB()
+	_on_ground_q71()
+	ValleyLife.QE("valley_sellswords._on_ground", _qt)
+
+
+func _on_ground_q71() -> void:
 	_pitched = false
 
 
 func _sync_camp() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_camp_q71()
+	ValleyLife.QE("valley_sellswords._sync_camp", _qt)
+
+
+func _sync_camp_q71() -> void:
 	var w := host.get(&"world") as ValleyWorld if host != null else null
 	if w != null and not w.ground_is_another.is_connected(_on_ground):
 		w.ground_is_another.connect(_on_ground)
@@ -170,11 +257,25 @@ func _sync_camp() -> void:
 # ------------------------------------------------------------------ the card
 
 func _leader() -> Node3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Node3D = _leader_q71()
+	ValleyLife.QE("valley_sellswords._leader", _qt)
+	return _qr
+
+
+func _leader_q71() -> Node3D:
 	var a: Variant = host.get(&"player_actor") if host != null else null
 	return a as Node3D if a is Node3D and is_instance_valid(a) else null
 
 
 func near_captain() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = near_captain_q71()
+	ValleyLife.QE("valley_sellswords.near_captain", _qt)
+	return _qr
+
+
+func near_captain_q71() -> bool:
 	var a := _leader()
 	if a == null or (host != null and bool(host.get(&"_in_dungeon"))):
 		return false
@@ -185,16 +286,35 @@ func near_captain() -> bool:
 
 
 func _card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _card_open_q71()
+	ValleyLife.QE("valley_sellswords._card_open", _qt)
+	return _qr
+
+
+func _card_open_q71() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
 func _sync_prompt() -> void:
+	var _qt := ValleyLife.QB()
+	_sync_prompt_q71()
+	ValleyLife.QE("valley_sellswords._sync_prompt", _qt)
+
+
+func _sync_prompt_q71() -> void:
 	var txt := ("[@interact] %s" % SellswordContract.words("prompt")) if near_captain() and not _card_open() else ""
 	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var _qt := ValleyLife.QB()
+	_unhandled_input_q71(event)
+	ValleyLife.QE("valley_sellswords._unhandled_input", _qt)
+
+
+func _unhandled_input_q71(event: InputEvent) -> void:
 	if host == null or not is_inside_tree():
 		return
 	if host.has_method(&"is_automated_mode") and bool(host.call(&"is_automated_mode")):
@@ -207,11 +327,25 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _coin(slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _coin_q71(slot)
+	ValleyLife.QE("valley_sellswords._coin", _qt)
+	return _qr
+
+
+func _coin_q71(slot: int) -> int:
 	var s := _session()
 	return int(s.surfaces.coin_of(slot)) if s != null and s.surfaces.has_player(slot) else 0
 
 
 func choices(slot: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = choices_q71(slot)
+	ValleyLife.QE("valley_sellswords.choices", _qt)
+	return _qr
+
+
+func choices_q71(slot: int) -> Array:
 	var b := band()
 	var co := company()
 	var out: Array = []
@@ -262,6 +396,12 @@ func choices(slot: int) -> Array:
 
 
 func open_card(slot: int, notice: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	open_card_q71(slot, notice)
+	ValleyLife.QE("valley_sellswords.open_card", _qt)
+
+
+func open_card_q71(slot: int, notice: Dictionary = {}) -> void:
 	_card_slot = slot
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -290,6 +430,12 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 
 
 func _on_card_choice(choice_id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_choice_q71(choice_id)
+	ValleyLife.QE("valley_sellswords._on_card_choice", _qt)
+
+
+func _on_card_choice_q71(choice_id: String) -> void:
 	if choice_id == "leave" or choice_id == "":
 		_card.dismiss()
 		return
@@ -298,12 +444,25 @@ func _on_card_choice(choice_id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_card_dismissed_q71()
+	ValleyLife.QE("valley_sellswords._on_card_dismissed", _qt)
+
+
+func _on_card_dismissed_q71() -> void:
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 
 
 ## The card's choice for `slot`: only an enabled choice is acted on; each is a WarBand command.
 func choose(slot: int, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choose_q71(slot, id)
+	ValleyLife.QE("valley_sellswords.choose", _qt)
+	return _qr
+
+
+func choose_q71(slot: int, id: String) -> Dictionary:
 	var enabled := false
 	for c: Dictionary in choices(slot):
 		if String(c.id) == id:
@@ -335,6 +494,13 @@ func choose(slot: int, id: String) -> Dictionary:
 # ------------------------------------------------------------------ the world answers
 
 func captain_person(company_id: String) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = captain_person_q71(company_id)
+	ValleyLife.QE("valley_sellswords.captain_person", _qt)
+	return _qr
+
+
+func captain_person_q71(company_id: String) -> int:
 	var s := _session()
 	var dl: Variant = s.get(&"deeds") if s != null else null
 	if dl == null:
@@ -353,6 +519,12 @@ func captain_person(company_id: String) -> int:
 
 
 func _on_contract_event(slot: int, rec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_on_contract_event_q71(slot, rec)
+	ValleyLife.QE("valley_sellswords._on_contract_event", _qt)
+
+
+func _on_contract_event_q71(slot: int, rec: Dictionary) -> void:
 	var ev := String(rec.get("event", ""))
 	var cid := String(rec.get("company", ""))
 	var s := _session()
@@ -377,6 +549,12 @@ func _on_contract_event(slot: int, rec: Dictionary) -> void:
 
 
 func _say(text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q71(text)
+	ValleyLife.QE("valley_sellswords._say", _qt)
+
+
+func _say_q71(text: String) -> void:
 	if text == "" or host == null:
 		return
 	caption_log.append(text)

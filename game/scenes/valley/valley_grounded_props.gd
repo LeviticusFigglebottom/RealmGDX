@@ -80,6 +80,13 @@ var _landscape_id := 0               # the landscape the props were placed on
 
 ## The node under `p_host` (a LivingValley), created on first use.
 static func of(p_host: Node) -> ValleyGroundedProps:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyGroundedProps = of_q61(p_host)
+	ValleyLife.QE("valley_grounded_props.of", _qt)
+	return _qr
+
+
+static func of_q61(p_host: Node) -> ValleyGroundedProps:
 	var n := p_host.get_node_or_null(NODE_NAME)
 	if n is ValleyGroundedProps:
 		return n as ValleyGroundedProps
@@ -92,6 +99,13 @@ static func of(p_host: Node) -> ValleyGroundedProps:
 
 ## Where a mechanic's prop is used from (on the ground), or null when it is not placed.
 static func use_point_of(p_host: Node, prop_id: String) -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = use_point_of_q61(p_host, prop_id)
+	ValleyLife.QE("valley_grounded_props.use_point_of", _qt)
+	return _qr
+
+
+static func use_point_of_q61(p_host: Node, prop_id: String) -> Variant:
 	var n := p_host.get_node_or_null(NODE_NAME) if p_host != null else null
 	if not (n is ValleyGroundedProps):
 		return null
@@ -103,6 +117,12 @@ static func use_point_of(p_host: Node, prop_id: String) -> Variant:
 
 ## Places every prop on `p_world` (idempotent: the same world keeps its props).
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
+	var _qt := ValleyLife.QB()
+	build_q61(p_world, p_visuals)
+	ValleyLife.QE("valley_grounded_props.build", _qt)
+
+
+func build_q61(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
 	if p_world == null or p_world.landscape == null or p_world.landscape.voxel_field == null:
 		return
 	# Travel and a quick load rebuild the same ValleyWorld in place with a new landscape (each hamlet has its own
@@ -130,6 +150,12 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 
 
 func clear() -> void:
+	var _qt := ValleyLife.QB()
+	clear_q61()
+	ValleyLife.QE("valley_grounded_props.clear", _qt)
+
+
+func clear_q61() -> void:
 	for c in get_children():
 		remove_child(c)
 		c.free()
@@ -144,6 +170,12 @@ func clear() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q61()
+	ValleyLife.QE("valley_grounded_props._exit_tree", _qt)
+
+
+func _exit_tree_q61() -> void:
 	clear()
 	world = null
 	host = null
@@ -151,6 +183,13 @@ func _exit_tree() -> void:
 
 ## The prop's models (the `placed` table) as [{model, xf}] in the prop's own frame.
 static func parts_of(prop: String) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = parts_of_q61(prop)
+	ValleyLife.QE("valley_grounded_props.parts_of", _qt)
+	return _qr
+
+
+static func parts_of_q61(prop: String) -> Array:
 	var doc := AiVoxelModels.doc()
 	var out: Array = []
 	for p_v: Variant in ((doc.get("placed", {}) as Dictionary).get(prop, []) as Array):
@@ -170,6 +209,13 @@ static func parts_of(prop: String) -> Array:
 
 ## The prop's footprint on the ground plane, in its own frame (metres): the union of its parts' boxes.
 static func footprint_of(prop: String) -> Rect2:
+	var _qt := ValleyLife.QB()
+	var _qr: Rect2 = footprint_of_q61(prop)
+	ValleyLife.QE("valley_grounded_props.footprint_of", _qt)
+	return _qr
+
+
+static func footprint_of_q61(prop: String) -> Rect2:
 	var r := Rect2()
 	var first := true
 	for p: Dictionary in parts_of(prop):
@@ -191,6 +237,13 @@ static func footprint_of(prop: String) -> Rect2:
 
 ## The model's `use` marker (or its origin) through the prop's first part, in the prop's frame (metres).
 static func use_local(prop: String) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = use_local_q61(prop)
+	ValleyLife.QE("valley_grounded_props.use_local", _qt)
+	return _qr
+
+
+static func use_local_q61(prop: String) -> Vector3:
 	var parts := parts_of(prop)
 	if parts.is_empty():
 		return Vector3.ZERO
@@ -202,6 +255,13 @@ static func use_local(prop: String) -> Vector3:
 
 ## The prop's voxel bounds in its own frame (metres): the union of its parts' model boxes, height included.
 static func bounds_of(prop: String) -> AABB:
+	var _qt := ValleyLife.QB()
+	var _qr: AABB = bounds_of_q61(prop)
+	ValleyLife.QE("valley_grounded_props.bounds_of", _qt)
+	return _qr
+
+
+static func bounds_of_q61(prop: String) -> AABB:
 	var r := AABB()
 	var first := true
 	for p: Dictionary in parts_of(prop):
@@ -224,6 +284,13 @@ static func bounds_of(prop: String) -> AABB:
 ## polish-r4 (PC lead): a prop is solid. One static box from its voxel bounds, on the world layer (1) the
 ## actors collide with; built with or without visuals (headless too), so a player cannot walk through it.
 func _make_body(node_name: String, prop: String, xf: Transform3D) -> StaticBody3D:
+	var _qt := ValleyLife.QB()
+	var _qr: StaticBody3D = _make_body_q61(node_name, prop, xf)
+	ValleyLife.QE("valley_grounded_props._make_body", _qt)
+	return _qr
+
+
+func _make_body_q61(node_name: String, prop: String, xf: Transform3D) -> StaticBody3D:
 	var boxes: Array[AABB] = []
 	if prop in COMPOUND_PROPS:
 		boxes = boxes_of(prop)
@@ -252,6 +319,13 @@ func _make_body(node_name: String, prop: String, xf: Transform3D) -> StaticBody3
 ## layer it lays on the terrain, which stays walkable) grouped in columns of SEGMENT_VOX x SEGMENT_VOX voxels, one box
 ## over each column's voxels: a post, a run of rope or rail, the pell. Prop frame, metres; sorted for determinism.
 static func boxes_of(prop: String) -> Array[AABB]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[AABB] = boxes_of_q61(prop)
+	ValleyLife.QE("valley_grounded_props.boxes_of", _qt)
+	return _qr
+
+
+static func boxes_of_q61(prop: String) -> Array[AABB]:
 	var by_cell: Dictionary = {}
 	var half := Vector3.ONE * (S * 0.5)
 	for p: Dictionary in parts_of(prop):
@@ -276,6 +350,13 @@ static func boxes_of(prop: String) -> Array[AABB]:
 
 
 func _make_node(node_name: String, prop: String, xf: Transform3D) -> MeshInstance3D:
+	var _qt := ValleyLife.QB()
+	var _qr: MeshInstance3D = _make_node_q61(node_name, prop, xf)
+	ValleyLife.QE("valley_grounded_props._make_node", _qt)
+	return _qr
+
+
+func _make_node_q61(node_name: String, prop: String, xf: Transform3D) -> MeshInstance3D:
 	var me := AiVoxelModels.merged(parts_of(prop))
 	if me == null:
 		return null
@@ -291,6 +372,12 @@ func _make_node(node_name: String, prop: String, xf: Transform3D) -> MeshInstanc
 # ------------------------------------------------------------------ where things may stand
 
 func _gather_keepouts() -> void:
+	var _qt := ValleyLife.QB()
+	_gather_keepouts_q61()
+	ValleyLife.QE("valley_grounded_props._gather_keepouts", _qt)
+
+
+func _gather_keepouts_q61() -> void:
 	var ls := world.landscape
 	if ls.site_plan != null:
 		for st: Dictionary in ls.site_plan.sites:
@@ -355,6 +442,13 @@ func _gather_keepouts() -> void:
 
 
 func _tree_near(x: float, z: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _tree_near_q61(x, z)
+	ValleyLife.QE("valley_grounded_props._tree_near", _qt)
+	return _qr
+
+
+func _tree_near_q61(x: float, z: float) -> bool:
 	var ow: Variant = world.overworld
 	if ow == null:
 		return false
@@ -365,6 +459,13 @@ func _tree_near(x: float, z: float) -> bool:
 
 ## Why a world point cannot be under a prop ("" when it can).
 func _blocked(p: Vector2, spec: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _blocked_q61(p, spec)
+	ValleyLife.QE("valley_grounded_props._blocked", _qt)
+	return _qr
+
+
+func _blocked_q61(p: Vector2, spec: Dictionary) -> String:
 	if not world.world_bounds.grow(-6.0).has_point(p):
 		return "edge"
 	var road := world.road_edge_at(p.x, p.y)
@@ -395,6 +496,13 @@ var _near_n := Vector3i.ZERO           # how many of each there were when the ce
 
 
 func _kept_near(p: Vector2) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _kept_near_q61(p)
+	ValleyLife.QE("valley_grounded_props._kept_near", _qt)
+	return _qr
+
+
+func _kept_near_q61(p: Vector2) -> Array:
 	var n := Vector3i(_keep.size(), _keep_rects.size(), _legs.size())
 	if n != _near_n:
 		_near_cells.clear()
@@ -414,6 +522,13 @@ func _kept_near(p: Vector2) -> Array:
 
 
 func _yaw_for(spec: Dictionary, at: Vector2) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _yaw_for_q61(spec, at)
+	ValleyLife.QE("valley_grounded_props._yaw_for", _qt)
+	return _qr
+
+
+func _yaw_for_q61(spec: Dictionary, at: Vector2) -> float:
 	var target := at + Vector2(0.0, 1.0)
 	match String(spec["face"]):
 		"point":
@@ -430,6 +545,13 @@ func _yaw_for(spec: Dictionary, at: Vector2) -> float:
 
 ## The direction (unit) toward the nearest road from `at`, by the road-edge field's slope.
 func _toward_road(at: Vector2) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = _toward_road_q61(at)
+	ValleyLife.QE("valley_grounded_props._toward_road", _qt)
+	return _qr
+
+
+func _toward_road_q61(at: Vector2) -> Vector2:
 	var e := 0.75
 	var g := Vector2(world.road_edge_at(at.x + e, at.y) - world.road_edge_at(at.x - e, at.y), world.road_edge_at(at.x, at.y + e) - world.road_edge_at(at.x, at.y - e))
 	return -g.normalized() if g.length() > 1e-4 else Vector2(0.0, 1.0)
@@ -437,6 +559,13 @@ func _toward_road(at: Vector2) -> Vector2:
 
 ## World sample points of a footprint (local Rect2, m) at `at`, turned by `yaw`.
 static func _samples(fp: Rect2, at: Vector2, yaw: float) -> Array[Vector2]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[Vector2] = _samples_q61(fp, at, yaw)
+	ValleyLife.QE("valley_grounded_props._samples", _qt)
+	return _qr
+
+
+static func _samples_q61(fp: Rect2, at: Vector2, yaw: float) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	var nx := maxi(1, int(ceil(fp.size.x / SAMPLE_M)))
 	var nz := maxi(1, int(ceil(fp.size.y / SAMPLE_M)))
@@ -453,6 +582,13 @@ static func _samples(fp: Rect2, at: Vector2, yaw: float) -> Array[Vector2]:
 ## Is a corner or the middle of a footprint blocked, or do they lie more than `rise` apart? Then it cannot stand there, and its
 ## some hundred samples need not be looked at.
 func _corner_blocked(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, rise: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _corner_blocked_q61(spec, fp, at, yaw, rise)
+	ValleyLife.QE("valley_grounded_props._corner_blocked", _qt)
+	return _qr
+
+
+func _corner_blocked_q61(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, rise: float) -> bool:
 	var lo := INF
 	var hi := -INF
 	for l: Vector2 in [fp.get_center(), fp.position, fp.end, Vector2(fp.position.x, fp.end.y), Vector2(fp.end.x, fp.position.y)]:
@@ -468,6 +604,13 @@ func _corner_blocked(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, rise:
 
 ## Tries `at`: {} when the prop cannot stand there, else {y, flat, low_share}.
 func _fit(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _fit_q61(spec, fp, at, yaw, use_l)
+	ValleyLife.QE("valley_grounded_props._fit", _qt)
+	return _qr
+
+
+func _fit_q61(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) -> Dictionary:
 	if spec.has("road_max"):
 		var u := at + Vector2((Basis(Vector3.UP, yaw) * use_l).x, (Basis(Vector3.UP, yaw) * use_l).z)
 		if world.road_edge_at(u.x, u.y) > float(spec["road_max"]):
@@ -497,6 +640,13 @@ func _fit(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) 
 
 
 func _place(spec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _place_q61(spec)
+	ValleyLife.QE("valley_grounded_props._place", _qt)
+	return _qr
+
+
+func _place_q61(spec: Dictionary) -> Dictionary:
 	var reach := float(spec.get("search", 10.0))
 	var rec := _place_within(spec, reach)
 	var on: Variant = spec.get("further", [])
@@ -510,6 +660,13 @@ func _place(spec: Dictionary) -> Dictionary:
 
 ## The rings within `reach`; those within `from` were looked at before.
 func _place_within(spec: Dictionary, reach: float, from := -1.0) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _place_within_q61(spec, reach, from)
+	ValleyLife.QE("valley_grounded_props._place_within", _qt)
+	return _qr
+
+
+func _place_within_q61(spec: Dictionary, reach: float, from := -1.0) -> Dictionary:
 	var prop := String(spec["id"])
 	var fp := footprint_of(prop)
 	if fp.size == Vector2.ZERO:
@@ -548,6 +705,13 @@ func _place_within(spec: Dictionary, reach: float, from := -1.0) -> Dictionary:
 
 
 func _record(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, fit: Dictionary, use_l: Vector3) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _record_q61(spec, fp, at, yaw, fit, use_l)
+	ValleyLife.QE("valley_grounded_props._record", _qt)
+	return _qr
+
+
+func _record_q61(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, fit: Dictionary, use_l: Vector3) -> Dictionary:
 	var pos := Vector3(at.x, float(fit["y"]), at.y)
 	var b := Basis(Vector3.UP, yaw)
 	var samples: Array[Vector3] = []
@@ -561,11 +725,25 @@ func _record(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, fit: Dictiona
 # ------------------------------------------------------------------ caravans: the raided cart and the pennant
 
 func _econ() -> ValleyEconomyBinding:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleyEconomyBinding = _econ_q61()
+	ValleyLife.QE("valley_grounded_props._econ", _qt)
+	return _qr
+
+
+func _econ_q61() -> ValleyEconomyBinding:
 	var n := host.get_node_or_null(ValleyEconomyBinding.NODE_NAME) if host != null else null
 	return n as ValleyEconomyBinding
 
 
 func _traffic() -> RoadTraffic:
+	var _qt := ValleyLife.QB()
+	var _qr: RoadTraffic = _traffic_q61()
+	ValleyLife.QE("valley_grounded_props._traffic", _qt)
+	return _qr
+
+
+func _traffic_q61() -> RoadTraffic:
 	var ai: Variant = host.get("ai_director") if host != null else null
 	if ai is AiDirector and (ai as AiDirector).traffic != null and is_instance_valid((ai as AiDirector).traffic):
 		return (ai as AiDirector).traffic
@@ -573,6 +751,12 @@ func _traffic() -> RoadTraffic:
 
 
 func _process(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_process_q61(dt)
+	ValleyLife.QE("valley_grounded_props._process", _qt)
+
+
+func _process_q61(dt: float) -> void:
 	_accum += dt
 	if _accum < TICK_S or world == null:
 		return
@@ -585,6 +769,12 @@ func _process(dt: float) -> void:
 
 ## Parks every raided cart as a wreck by the verge and flies the pennant on the cart the local slot escorts.
 func sync_caravans() -> void:
+	var _qt := ValleyLife.QB()
+	sync_caravans_q61()
+	ValleyLife.QE("valley_grounded_props.sync_caravans", _qt)
+
+
+func sync_caravans_q61() -> void:
 	var econ := _econ()
 	if econ == null or econ.caravans == null:
 		return
@@ -616,6 +806,13 @@ func sync_caravans() -> void:
 
 ## Two wreck notes name the same place (a save's JSON turns the whole millimetres into floats).
 static func _same_note(a: Dictionary, b: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _same_note_q61(a, b)
+	ValleyLife.QE("valley_grounded_props._same_note", _qt)
+	return _qr
+
+
+static func _same_note_q61(a: Dictionary, b: Dictionary) -> bool:
 	for k: String in ["x_mm", "y_mm", "z_mm", "yaw_mrad"]:
 		if roundi(float(a.get(k, 0))) != roundi(float(b.get(k, 0))):
 			return false
@@ -623,6 +820,12 @@ static func _same_note(a: Dictionary, b: Dictionary) -> bool:
 
 
 func _drop_wreck(tid: int, traffic: RoadTraffic) -> void:
+	var _qt := ValleyLife.QB()
+	_drop_wreck_q61(tid, traffic)
+	ValleyLife.QE("valley_grounded_props._drop_wreck", _qt)
+
+
+func _drop_wreck_q61(tid: int, traffic: RoadTraffic) -> void:
 	for key: String in ["node", "body"]:
 		var n: Variant = (wrecks[tid] as Dictionary).get(key, null)
 		if n is Node and is_instance_valid(n):
@@ -634,6 +837,13 @@ func _drop_wreck(tid: int, traffic: RoadTraffic) -> void:
 
 
 func _wreck_spot(p: Dictionary, raw: Array) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _wreck_spot_q61(p, raw)
+	ValleyLife.QE("valley_grounded_props._wreck_spot", _qt)
+	return _qr
+
+
+func _wreck_spot_q61(p: Dictionary, raw: Array) -> Dictionary:
 	var at: Vector3 = p["pos"]
 	var yaw := 0.0
 	for r: Dictionary in raw:
@@ -687,6 +897,12 @@ func _wreck_spot(p: Dictionary, raw: Array) -> Dictionary:
 
 
 func _add_wreck(tid: int, note: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_add_wreck_q61(tid, note)
+	ValleyLife.QE("valley_grounded_props._add_wreck", _qt)
+
+
+func _add_wreck_q61(tid: int, note: Dictionary) -> void:
 	var pos := Vector3(roundi(float(note.get("x_mm", 0))), roundi(float(note.get("y_mm", 0))), roundi(float(note.get("z_mm", 0)))) / 1000.0
 	if world.ground_moved_since(pos.x, pos.z):
 		pos.y = world.terrain_y_at(pos.x, pos.z)      # the verge it lay on has changed since the save
@@ -700,6 +916,13 @@ func _add_wreck(tid: int, note: Dictionary) -> void:
 
 ## The caravans' roster with each wrecked cart where its wreck stands (ValleyEconomyBinding._traffic_roster).
 func fix_roster(roster: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = fix_roster_q61(roster)
+	ValleyLife.QE("valley_grounded_props.fix_roster", _qt)
+	return _qr
+
+
+func fix_roster_q61(roster: Array) -> Array:
 	if wrecks.is_empty():
 		return roster
 	var out: Array = []
@@ -715,6 +938,12 @@ func fix_roster(roster: Array) -> Array:
 
 
 func _sync_pennant(econ: ValleyEconomyBinding, raw: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_pennant_q61(econ, raw)
+	ValleyLife.QE("valley_grounded_props._sync_pennant", _qt)
+
+
+func _sync_pennant_q61(econ: ValleyEconomyBinding, raw: Array) -> void:
 	var slot := int(host.get("local_slot")) if host != null and host.get("local_slot") != null else 0
 	var esc := econ.caravans.escort_of(slot)
 	var tid := int(esc.get("traffic_id", 0)) if not esc.is_empty() else 0
@@ -739,6 +968,13 @@ func _sync_pennant(econ: ValleyEconomyBinding, raw: Array) -> void:
 
 ## Where the pennant stands on a roster cart: the cart's transform as RoadTraffic draws it, then the mount.
 func pennant_xf(entry: Dictionary) -> Transform3D:
+	var _qt := ValleyLife.QB()
+	var _qr: Transform3D = pennant_xf_q61(entry)
+	ValleyLife.QE("valley_grounded_props.pennant_xf", _qt)
+	return _qr
+
+
+func pennant_xf_q61(entry: Dictionary) -> Transform3D:
 	var wagon := bool(entry.get("wagon", false))
 	var yaw := float(entry.get("yaw", 0.0))
 	var gp: Vector3 = entry["pos"]

@@ -44,6 +44,13 @@ var _torn_down := false
 
 
 static func data() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = data_q96()
+	ValleyLife.QE("settlement_animals.data", _qt)
+	return _qr
+
+
+static func data_q96() -> Dictionary:
 	_mutex.lock()
 	var key := DataRoot.path(DATA_REL)
 	var hit: Variant = _cache.get(key)
@@ -59,6 +66,12 @@ static func data() -> Dictionary:
 
 
 static func clear_cache() -> void:
+	var _qt := ValleyLife.QB()
+	clear_cache_q96()
+	ValleyLife.QE("settlement_animals.clear_cache", _qt)
+
+
+static func clear_cache_q96() -> void:
 	_mutex.lock()
 	_cache.clear()
 	_mutex.unlock()
@@ -67,6 +80,12 @@ static func clear_cache() -> void:
 ## `design`: the region's RegionDesign. `opts`: AiDirector's common options (visuals) plus `crowd` (the
 ## SettlementCrowd whose live flags these follow; null: own lod check).
 func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictionary = {}) -> void:
+	var _qt := ValleyLife.QB()
+	setup_q96(p_world, p_clock, design, opts)
+	ValleyLife.QE("settlement_animals.setup", _qt)
+
+
+func setup_q96(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictionary = {}) -> void:
 	name = "SettlementAnimals"
 	world = p_world if (p_world != null and is_instance_valid(p_world)) else null
 	clock = p_clock
@@ -86,6 +105,13 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 
 ## The habits of the data with `like` resolved against data/ai/yard_animals.json.
 static func habits_of(doc: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = habits_of_q96(doc)
+	ValleyLife.QE("settlement_animals.habits_of", _qt)
+	return _qr
+
+
+static func habits_of_q96(doc: Dictionary) -> Dictionary:
 	var base: Dictionary = AiData.load_doc("yard_animals").get("habits", {}) as Dictionary
 	var out := {}
 	var mine: Dictionary = doc.get("habits", {}) as Dictionary
@@ -101,6 +127,12 @@ static func habits_of(doc: Dictionary) -> Dictionary:
 
 
 func teardown() -> void:
+	var _qt := ValleyLife.QB()
+	teardown_q96()
+	ValleyLife.QE("settlement_animals.teardown", _qt)
+
+
+func teardown_q96() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
@@ -113,6 +145,12 @@ func teardown() -> void:
 
 
 func _exit_tree() -> void:
+	var _qt := ValleyLife.QB()
+	_exit_tree_q96()
+	ValleyLife.QE("settlement_animals._exit_tree", _qt)
+
+
+func _exit_tree_q96() -> void:
 	teardown()
 
 
@@ -120,6 +158,12 @@ func _exit_tree() -> void:
 
 ## `threats`: [{pos: Vector3, gait}], one row a player slot (AiDirector's rows for WildlifeHerds and YardAnimals).
 func tick(dt: float, threats: Array) -> void:
+	var _qt := ValleyLife.QB()
+	tick_q96(dt, threats)
+	ValleyLife.QE("settlement_animals.tick", _qt)
+
+
+func tick_q96(dt: float, threats: Array) -> void:
 	if _torn_down:
 		return
 	var pts: Array = []
@@ -166,6 +210,13 @@ func tick(dt: float, threats: Array) -> void:
 
 
 static func _near(rec: Dictionary, pts: Array) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = _near_q96(rec, pts)
+	ValleyLife.QE("settlement_animals._near", _qt)
+	return _qr
+
+
+static func _near_q96(rec: Dictionary, pts: Array) -> float:
 	var c: Vector2 = rec["pos"]
 	var d := INF
 	for p: Vector3 in pts:
@@ -174,6 +225,12 @@ static func _near(rec: Dictionary, pts: Array) -> float:
 
 
 func _wake(h: Herd) -> void:
+	var _qt := ValleyLife.QB()
+	_wake_q96(h)
+	ValleyLife.QE("settlement_animals._wake", _qt)
+
+
+func _wake_q96(h: Herd) -> void:
 	if not h.planned:
 		h.flocks = plan(h.rec, seed_val)
 		h.planned = true
@@ -189,6 +246,12 @@ func _wake(h: Herd) -> void:
 
 
 func _sleep(h: Herd) -> void:
+	var _qt := ValleyLife.QB()
+	_sleep_q96(h)
+	ValleyLife.QE("settlement_animals._sleep", _qt)
+
+
+func _sleep_q96(h: Herd) -> void:
 	if h.yard == null:
 		return
 	if is_instance_valid(h.yard):
@@ -201,6 +264,13 @@ func _sleep(h: Herd) -> void:
 
 ## The trees round a settlement, from the overworld's 32 m cells that cover it (not every tree of the world).
 func _trunks_round(rec: Dictionary) -> PackedVector2Array:
+	var _qt := ValleyLife.QB()
+	var _qr: PackedVector2Array = _trunks_round_q96(rec)
+	ValleyLife.QE("settlement_animals._trunks_round", _qt)
+	return _qr
+
+
+func _trunks_round_q96(rec: Dictionary) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var ow: Variant = world.get(&"overworld") if world != null else null
 	var all: Variant = (ow as Object).get(&"_tree_hash") if ow is Object else null
@@ -222,6 +292,13 @@ func _trunks_round(rec: Dictionary) -> PackedVector2Array:
 
 ## The yards that are awake now (AiDirector hands them to CreatureVoices, so these animals are heard too).
 func yards() -> Array[YardAnimals]:
+	var _qt := ValleyLife.QB()
+	var _qr: Array[YardAnimals] = yards_q96()
+	ValleyLife.QE("settlement_animals.yards", _qt)
+	return _qr
+
+
+func yards_q96() -> Array[YardAnimals]:
 	var out: Array[YardAnimals] = []
 	for h: Herd in herds:
 		if h.yard != null and is_instance_valid(h.yard):
@@ -230,6 +307,13 @@ func yards() -> Array[YardAnimals]:
 
 
 func drawn_mesh_count() -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = drawn_mesh_count_q96()
+	ValleyLife.QE("settlement_animals.drawn_mesh_count", _qt)
+	return _qr
+
+
+func drawn_mesh_count_q96() -> int:
 	var n := 0
 	for h: Herd in herds:
 		if h.yard != null:
@@ -239,6 +323,13 @@ func drawn_mesh_count() -> int:
 
 ## Every animal standing now: [{settlement, species, flock, pos: Vector2, y, home: Vector2, radius}] (the tests).
 func animals() -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = animals_q96()
+	ValleyLife.QE("settlement_animals.animals", _qt)
+	return _qr
+
+
+func animals_q96() -> Array:
 	var out: Array = []
 	for h: Herd in herds:
 		if h.yard == null:
@@ -254,6 +345,13 @@ func animals() -> Array:
 ## The flocks of a settlement, YardAnimals' flock rows: {id, species, n, coats, at, radius_m, habit, ring, rule}.
 ## Pure: the record, the data and the seed.
 static func plan(rec: Dictionary, seed_v: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = plan_q96(rec, seed_v)
+	ValleyLife.QE("settlement_animals.plan", _qt)
+	return _qr
+
+
+static func plan_q96(rec: Dictionary, seed_v: int) -> Array:
 	var doc := data()
 	var cp: Dictionary = doc.get("caps", {}) as Dictionary
 	var cap_n := int(cp.get("animals_per_settlement", 24))
@@ -306,6 +404,13 @@ static func plan(rec: Dictionary, seed_v: int) -> Array:
 
 
 static func matches(when: Dictionary, rec: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = matches_q96(when, rec)
+	ValleyLife.QE("settlement_animals.matches", _qt)
+	return _qr
+
+
+static func matches_q96(when: Dictionary, rec: Dictionary) -> bool:
 	for k: String in when:
 		match k:
 			"trade", "centre", "pattern":
@@ -326,6 +431,13 @@ static func matches(when: Dictionary, rec: Dictionary) -> bool:
 ## The quarter turn of the centre's pieces (the planner turns them to face the first road; the record keeps only
 ## their places): the turn under which the rules' piece offsets land on the record's pieces.
 static func centre_rot(rec: Dictionary) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = centre_rot_q96(rec)
+	ValleyLife.QE("settlement_animals.centre_rot", _qt)
+	return _qr
+
+
+static func centre_rot_q96(rec: Dictionary) -> int:
 	var cen: Dictionary = (SettlementPlanner.rules().get("centres", {}) as Dictionary).get(String(rec.get("centre", "")), {})
 	var pcs: Array = cen.get("pieces", [])
 	var have: Array = rec.get("centre_pieces", [])
@@ -343,6 +455,13 @@ static func centre_rot(rec: Dictionary) -> int:
 ## The places a rule's animals could be kept, best first: [{c: Vector2, dirs: [Vector2], gap, avoid: [Vector3]}];
 ## `dirs` empty means at `c` itself, else pushed out from the building `half` along the first dir that fits.
 static func _spots(rec: Dictionary, pen: Dictionary, crot: int, seed_v: int, ent: int, ri: int) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = _spots_q96(rec, pen, crot, seed_v, ent, ri)
+	ValleyLife.QE("settlement_animals._spots", _qt)
+	return _qr
+
+
+static func _spots_q96(rec: Dictionary, pen: Dictionary, crot: int, seed_v: int, ent: int, ri: int) -> Array:
 	var out: Array = []
 	match String(pen.get("at", "centre")):
 		"centre":
@@ -386,6 +505,13 @@ static func _spots(rec: Dictionary, pen: Dictionary, crot: int, seed_v: int, ent
 
 ## A pen for one spot: [centre, radius] clear of walls, streets, pieces and the other pens, or null.
 static func _fit(ctx: Dictionary, sd: Dictionary, want_r: float, pen_streets_ok := false) -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = _fit_q96(ctx, sd, want_r, pen_streets_ok)
+	ValleyLife.QE("settlement_animals._fit", _qt)
+	return _qr
+
+
+static func _fit_q96(ctx: Dictionary, sd: Dictionary, want_r: float, pen_streets_ok := false) -> Variant:
 	var r0 := minf(want_r, float(sd.get("max_r", want_r)))
 	if r0 < 1.2:
 		return null
@@ -408,6 +534,13 @@ static func _fit(ctx: Dictionary, sd: Dictionary, want_r: float, pen_streets_ok 
 
 
 static func _pen_clear(ctx: Dictionary, c: Vector2, r: float, avoid: Array, mid: bool, streets: bool) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _pen_clear_q96(ctx, c, r, avoid, mid, streets)
+	ValleyLife.QE("settlement_animals._pen_clear", _qt)
+	return _qr
+
+
+static func _pen_clear_q96(ctx: Dictionary, c: Vector2, r: float, avoid: Array, mid: bool, streets: bool) -> bool:
 	for pv: Vector3 in ctx["pens"]:
 		if c.distance_to(Vector2(pv.x, pv.y)) < r + pv.z + float(ctx["pen_gap_m"]):
 			return false
@@ -424,6 +557,13 @@ static func _pen_clear(ctx: Dictionary, c: Vector2, r: float, avoid: Array, mid:
 ## What an animal of the settlement may not stand on: {pos, radius, walls: [Rect2], streets: [[points, hw]],
 ## pieces: [Vector3 x, z, r], avoid: [Vector3], pens: [Vector3], wall_m, pen_gap_m}.
 static func clear_of(rec: Dictionary) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = clear_of_q96(rec)
+	ValleyLife.QE("settlement_animals.clear_of", _qt)
+	return _qr
+
+
+static func clear_of_q96(rec: Dictionary) -> Dictionary:
 	var cl: Dictionary = data().get("clear", {}) as Dictionary
 	var wall_m := float(cl.get("wall_m", 0.35))
 	var walls: Array = []
@@ -446,6 +586,13 @@ static func clear_of(rec: Dictionary) -> Dictionary:
 
 ## `streets`: pens keep off the streets; an animal in its pen may cross a corner of one (the dog about the centre).
 static func blocked(ctx: Dictionary, p: Vector2, extra: Array = [], streets := true) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = blocked_q96(ctx, p, extra, streets)
+	ValleyLife.QE("settlement_animals.blocked", _qt)
+	return _qr
+
+
+static func blocked_q96(ctx: Dictionary, p: Vector2, extra: Array = [], streets := true) -> bool:
 	for w: Rect2 in ctx["walls"]:
 		if w.has_point(p):
 			return true

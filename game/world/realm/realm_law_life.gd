@@ -30,11 +30,25 @@ var stops: Array = []          # tests: {tick, guard, again} each stop of the wa
 
 
 static func of(lv: Node) -> RealmLawLife:
+	var _qt := ValleyLife.QB()
+	var _qr: RealmLawLife = of_q90(lv)
+	ValleyLife.QE("realm_law_life.of", _qt)
+	return _qr
+
+
+static func of_q90(lv: Node) -> RealmLawLife:
 	var vl := ValleyLife.of(lv)
 	return vl.provider(NAME) as RealmLawLife if vl != null else null
 
 
 static func book(lv: Node) -> RealmLawBook:
+	var _qt := ValleyLife.QB()
+	var _qr: RealmLawBook = book_q90(lv)
+	ValleyLife.QE("realm_law_life.book", _qt)
+	return _qr
+
+
+static func book_q90(lv: Node) -> RealmLawBook:
 	return RealmLawBook.of(lv.get(&"session")) if lv != null and is_instance_valid(lv) else null
 
 
@@ -42,6 +56,13 @@ static func book(lv: Node) -> RealmLawBook:
 
 ## The bed under guest right, "" where it does not stand.
 static func bed_line(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = bed_line_q90(lv)
+	ValleyLife.QE("realm_law_life.bed_line", _qt)
+	return _qr
+
+
+static func bed_line_q90(lv: Node) -> String:
 	var b := book(lv)
 	if b == null or not b.stands("guest_right"):
 		return ""
@@ -55,6 +76,13 @@ static func bed_line(lv: Node) -> String:
 
 ## The laws that speak on an arrest card, one fact each.
 static func sheet_facts(session: Object, charges: Array) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = sheet_facts_q90(session, charges)
+	ValleyLife.QE("realm_law_life.sheet_facts", _qt)
+	return _qr
+
+
+static func sheet_facts_q90(session: Object, charges: Array) -> Array:
 	var b := RealmLawBook.of(session)
 	var out: Array = []
 	if b == null:
@@ -70,6 +98,13 @@ static func sheet_facts(session: Object, charges: Array) -> Array:
 
 ## What a drawn bucket costs, taken from the purse: the words, "" where no water right stands.
 static func at_well(lv: Node, slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = at_well_q90(lv, slot)
+	ValleyLife.QE("realm_law_life.at_well", _qt)
+	return _qr
+
+
+static func at_well_q90(lv: Node, slot: int) -> String:
 	var b := book(lv)
 	if b == null or not b.stands("water_rights"):
 		return ""
@@ -77,12 +112,26 @@ static func at_well(lv: Node, slot: int) -> String:
 
 
 static func well_suffix(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = well_suffix_q90(lv)
+	ValleyLife.QE("realm_law_life.well_suffix", _qt)
+	return _qr
+
+
+static func well_suffix_q90(lv: Node) -> String:
 	var b := book(lv)
 	return b.line("well_prompt", "water_rights") if b != null and b.stands("water_rights") else ""
 
 
 ## The forest law on a hunting ground's card, {} where it does not stand.
 static func hunt_fact(lv: Node, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = hunt_fact_q90(lv, slot)
+	ValleyLife.QE("realm_law_life.hunt_fact", _qt)
+	return _qr
+
+
+static func hunt_fact_q90(lv: Node, slot: int) -> Dictionary:
 	var b := book(lv)
 	if b == null or not b.stands("forest_law"):
 		return {}
@@ -93,6 +142,13 @@ static func hunt_fact(lv: Node, slot: int) -> Dictionary:
 ## Game was taken by `slot`: against the forest law without leave, a forester may have seen it (one draw) and the watch
 ## has a poacher's name. Returns what is said, "" where the game was theirs to take.
 static func took_game(lv: Node, slot: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = took_game_q90(lv, slot)
+	ValleyLife.QE("realm_law_life.took_game", _qt)
+	return _qr
+
+
+static func took_game_q90(lv: Node, slot: int) -> String:
 	var b := book(lv)
 	if b == null or not b.stands("forest_law") or b.days_left(slot, "hunt_until") > 0:
 		return ""
@@ -117,6 +173,12 @@ static func took_game(lv: Node, slot: int) -> String:
 # ------------------------------------------------------------------ the page
 
 static func open_page(lv: Node, notice := "") -> void:
+	var _qt := ValleyLife.QB()
+	open_page_q90(lv, notice)
+	ValleyLife.QE("realm_law_life.open_page", _qt)
+
+
+static func open_page_q90(lv: Node, notice := "") -> void:
 	var life := of(lv)
 	var b := book(lv)
 	if life == null or b == null:
@@ -127,6 +189,12 @@ static func open_page(lv: Node, notice := "") -> void:
 
 
 func _present(lv: Node, kind: String, spec: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_present_q90(lv, kind, spec)
+	ValleyLife.QE("realm_law_life._present", _qt)
+
+
+func _present_q90(lv: Node, kind: String, spec: Dictionary) -> void:
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "RealmLawCard"
@@ -143,10 +211,23 @@ func _present(lv: Node, kind: String, spec: Dictionary) -> void:
 
 
 func card_kind() -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = card_kind_q90()
+	ValleyLife.QE("realm_law_life.card_kind", _qt)
+	return _qr
+
+
+func card_kind_q90() -> String:
 	return _kind if _card != null and is_instance_valid(_card) and _card.is_open() else ""
 
 
 func _close(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_close_q90(lv)
+	ValleyLife.QE("realm_law_life._close", _qt)
+
+
+func _close_q90(lv: Node) -> void:
 	_kind = ""
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
@@ -155,6 +236,12 @@ func _close(lv: Node) -> void:
 
 
 func _on_choice(id: String, ref: WeakRef) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q90(id, ref)
+	ValleyLife.QE("realm_law_life._on_choice", _qt)
+
+
+func _on_choice_q90(id: String, ref: WeakRef) -> void:
 	var lv: Node = ref.get_ref() as Node
 	var b := book(lv)
 	if b == null:
@@ -180,6 +267,12 @@ func _on_choice(id: String, ref: WeakRef) -> void:
 
 ## Esc on the watch's question: he takes it that you are going in (the first time), or that you are not.
 func _on_dismissed(ref: WeakRef) -> void:
+	var _qt := ValleyLife.QB()
+	_on_dismissed_q90(ref)
+	ValleyLife.QE("realm_law_life._on_dismissed", _qt)
+
+
+func _on_dismissed_q90(ref: WeakRef) -> void:
 	var lv: Node = ref.get_ref() as Node
 	var was := _kind
 	_kind = ""
@@ -191,6 +284,12 @@ func _on_dismissed(ref: WeakRef) -> void:
 
 
 func _say(lv: Node, text: String) -> void:
+	var _qt := ValleyLife.QB()
+	_say_q90(lv, text)
+	ValleyLife.QE("realm_law_life._say", _qt)
+
+
+func _say_q90(lv: Node, text: String) -> void:
 	if text == "":
 		return
 	last_line = text
@@ -202,16 +301,37 @@ func _say(lv: Node, text: String) -> void:
 # ------------------------------------------------------------------ the curfew
 
 static func night_of(now_min: float) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = night_of_q90(now_min)
+	ValleyLife.QE("realm_law_life.night_of", _qt)
+	return _qr
+
+
+static func night_of_q90(now_min: float) -> int:
 	return floori((now_min - 720.0) / float(TICKS_PER_DAY))
 
 
 static func is_after_bell(now_min: float, from_h: int, until_h: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = is_after_bell_q90(now_min, from_h, until_h)
+	ValleyLife.QE("realm_law_life.is_after_bell", _qt)
+	return _qr
+
+
+static func is_after_bell_q90(now_min: float, from_h: int, until_h: int) -> bool:
 	var h := fposmod(now_min, 1440.0) / 60.0
 	return h >= float(from_h) or h < float(until_h)
 
 
 ## The slot's record of this night (kept in its slips, saved): {night, asked, home_by, clear, bell}.
 func _night(b: RealmLawBook, slot: int, now: float) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _night_q90(b, slot, now)
+	ValleyLife.QE("realm_law_life._night", _qt)
+	return _qr
+
+
+func _night_q90(b: RealmLawBook, slot: int, now: float) -> Dictionary:
 	var cf: Dictionary = b.slot_state(slot).curfew
 	if int(cf.get("night", -1)) != night_of(now):
 		cf.clear()
@@ -220,6 +340,12 @@ func _night(b: RealmLawBook, slot: int, now: float) -> Dictionary:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q90(lv, dt)
+	ValleyLife.QE("realm_law_life.on_valley_tick", _qt)
+
+
+func on_valley_tick_q90(lv: Node, dt: float) -> void:
 	_acc += dt
 	if _acc < TICK_S:
 		return
@@ -252,6 +378,13 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 ## Out of doors in the town: near its middle, and no roof over the head.
 func _abroad(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _abroad_q90(lv)
+	ValleyLife.QE("realm_law_life._abroad", _qt)
+	return _qr
+
+
+func _abroad_q90(lv: Node) -> bool:
 	var a: Variant = lv.get(&"player_actor")
 	if not (a is Node3D) or not is_instance_valid(a) or not (a as Node3D).is_inside_tree():
 		return false
@@ -263,6 +396,13 @@ func _abroad(lv: Node) -> bool:
 
 
 func _busy(lv: Node, slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _busy_q90(lv, slot)
+	ValleyLife.QE("realm_law_life._busy", _qt)
+	return _qr
+
+
+func _busy_q90(lv: Node, slot: int) -> bool:
 	if card_kind() != "" or (lv.has_method(&"_is_any_modal_open") and bool(lv.call(&"_is_any_modal_open"))):
 		return true
 	var a := lv.get(&"player_actor") as RigActor
@@ -277,6 +417,13 @@ func _busy(lv: Node, slot: int) -> bool:
 
 ## The nearest guard out of doors who has the player in sight within STOP_M: {name}, {} for none.
 func _guard_near(lv: Node) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = _guard_near_q90(lv)
+	ValleyLife.QE("realm_law_life._guard_near", _qt)
+	return _qr
+
+
+func _guard_near_q90(lv: Node) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var d: Object = s.get(&"deeds") if s != null else null
 	var pr: ValleyDeedsPresenter = lv.call(&"_deeds_presenter") if d != null and lv.has_method(&"_deeds_presenter") else null
@@ -297,6 +444,12 @@ func _guard_near(lv: Node) -> Dictionary:
 
 ## The watch stops `slot`: the card with what may be answered.
 func stop(lv: Node, slot: int, guard: String) -> void:
+	var _qt := ValleyLife.QB()
+	stop_q90(lv, slot, guard)
+	ValleyLife.QE("realm_law_life.stop", _qt)
+
+
+func stop_q90(lv: Node, slot: int, guard: String) -> void:
 	var b := book(lv)
 	var cf := _night(b, slot, TownLife.now_min(lv))
 	var again := int(cf.asked) > 0
@@ -307,6 +460,13 @@ func stop(lv: Node, slot: int, guard: String) -> void:
 
 
 func stop_card(lv: Node, slot: int, guard: String, again: bool) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = stop_card_q90(lv, slot, guard, again)
+	ValleyLife.QE("realm_law_life.stop_card", _qt)
+	return _qr
+
+
+func stop_card_q90(lv: Node, slot: int, guard: String, again: bool) -> Dictionary:
 	var b := book(lv)
 	var fine := b.n_of("curfew", "fine_cp")
 	var v := {"guard": guard, "hour": ValleyRest.clock_text(int(TownLife.now_min(lv)))}
@@ -323,11 +483,25 @@ func stop_card(lv: Node, slot: int, guard: String, again: bool) -> Dictionary:
 
 
 static func walk_fine(b: RealmLawBook) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = walk_fine_q90(b)
+	ValleyLife.QE("realm_law_life.walk_fine", _qt)
+	return _qr
+
+
+static func walk_fine_q90(b: RealmLawBook) -> int:
 	return b.n_of("curfew", "fine_cp") * maxi(1, b.n_of("curfew", "walk_on_mult"))
 
 
 ## A torch or a lantern in the pack or the hands.
 static func has_light(lv: Node, slot: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = has_light_q90(lv, slot)
+	ValleyLife.QE("realm_law_life.has_light", _qt)
+	return _qr
+
+
+static func has_light_q90(lv: Node, slot: int) -> bool:
 	var m9: Variant = (lv.get(&"session") as Object).get(&"m9_world")
 	var led: ItemLedger = (m9 as M9WorldState).item_ledger if m9 is M9WorldState else null
 	if led == null or not led.is_slot_active(slot):
@@ -340,6 +514,13 @@ static func has_light(lv: Node, slot: int) -> bool:
 
 ## The answer to the watch: light | serve | home | pay | walk. {ok, line, paid, posted}.
 func answer(lv: Node, slot: int, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = answer_q90(lv, slot, id)
+	ValleyLife.QE("realm_law_life.answer", _qt)
+	return _qr
+
+
+func answer_q90(lv: Node, slot: int, id: String) -> Dictionary:
 	var b := book(lv)
 	var now := TownLife.now_min(lv)
 	var cf := _night(b, slot, now)

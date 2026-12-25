@@ -29,6 +29,12 @@ var _hint := 0
 ## Sets out on `path` from `from` (put before the path when it is not its first point). A walk in progress keeps its
 ## pace as far as the new way goes on in the old direction.
 func start(path: PackedVector2Array, from: Vector2) -> void:
+	var _qt := ValleyLife.QB()
+	start_q19(path, from)
+	ValleyLife.QE("path_walk.start", _qt)
+
+
+func start_q19(path: PackedVector2Array, from: Vector2) -> void:
 	var was := dir * v
 	pts = PackedVector2Array([from])
 	cum = PackedFloat32Array([0.0])
@@ -57,6 +63,13 @@ func start(path: PackedVector2Array, from: Vector2) -> void:
 
 ## The place `at` metres along, with the corners as they are.
 func point(at: float) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = point_q19(at)
+	ValleyLife.QE("path_walk.point", _qt)
+	return _qr
+
+
+func point_q19(at: float) -> Vector2:
 	var n := cum.size()
 	if n < 2 or at <= 0.0:
 		return pts[0] if n > 0 else pos
@@ -73,6 +86,13 @@ func point(at: float) -> Vector2:
 
 ## The same with the corners rounded: the mean of the path round `at`, over less of it near either end.
 func rounded(at: float) -> Vector2:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector2 = rounded_q19(at)
+	ValleyLife.QE("path_walk.rounded", _qt)
+	return _qr
+
+
+func rounded_q19(at: float) -> Vector2:
 	var w := minf(ROUND_M, minf(at, length - at))
 	if w <= 0.01:
 		return point(at)
@@ -81,6 +101,13 @@ func rounded(at: float) -> Vector2:
 
 ## Walks on for `dt` at `want` m/s (eased). False once the end is reached.
 func step(dt: float, want: float) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = step_q19(dt, want)
+	ValleyLife.QE("path_walk.step", _qt)
+	return _qr
+
+
+func step_q19(dt: float, want: float) -> bool:
 	if dt <= 0.0:
 		return not done()
 	var left := length - s
@@ -93,6 +120,12 @@ func step(dt: float, want: float) -> bool:
 
 ## Sets the walk to `at` metres without walking there (a figure that was not drawn).
 func seek(at: float, pace: float) -> void:
+	var _qt := ValleyLife.QB()
+	seek_q19(at, pace)
+	ValleyLife.QE("path_walk.seek", _qt)
+
+
+func seek_q19(at: float, pace: float) -> void:
 	s = clampf(at, 0.0, length)
 	v = pace
 	pos = rounded(s)
@@ -104,6 +137,12 @@ func seek(at: float, pace: float) -> void:
 
 
 func _at(dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	_at_q19(dt)
+	ValleyLife.QE("path_walk._at", _qt)
+
+
+func _at_q19(dt: float) -> void:
 	var p := rounded(s)
 	speed = p.distance_to(pos) / dt
 	pos = p
@@ -115,6 +154,13 @@ func _at(dt: float) -> void:
 
 
 func done() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = done_q19()
+	ValleyLife.QE("path_walk.done", _qt)
+	return _qr
+
+
+func done_q19() -> bool:
 	return s >= length - 0.004
 
 
@@ -122,6 +168,13 @@ func done() -> bool:
 ## deck, a sill) is climbed over a stride and not in one frame. Further than STEP_MOST off they were set down elsewhere.
 const STEP_MOST := 0.7
 static func climb(y: float, ground: float, speed: float, dt: float) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = climb_q19(y, ground, speed, dt)
+	ValleyLife.QE("path_walk.climb", _qt)
+	return _qr
+
+
+static func climb_q19(y: float, ground: float, speed: float, dt: float) -> float:
 	if absf(ground - y) > STEP_MOST or dt <= 0.0:
 		return ground
 	return move_toward(y, ground, (speed * 1.3 + 0.9) * dt)
@@ -129,5 +182,12 @@ static func climb(y: float, ground: float, speed: float, dt: float) -> float:
 
 ## Turns `from` toward `to` (radians) the way a person turns: quickly from far off, easing in. At most `rate` rad/s.
 static func turn(from: float, to: float, dt: float, rate := 7.0) -> float:
+	var _qt := ValleyLife.QB()
+	var _qr: float = turn_q19(from, to, dt, rate)
+	ValleyLife.QE("path_walk.turn", _qt)
+	return _qr
+
+
+static func turn_q19(from: float, to: float, dt: float, rate := 7.0) -> float:
 	var d := angle_difference(from, to)
 	return wrapf(from + clampf(d * (1.0 - exp(-9.0 * dt)), -rate * dt, rate * dt), -PI, PI)

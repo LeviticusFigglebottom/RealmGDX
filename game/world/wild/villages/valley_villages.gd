@@ -45,6 +45,13 @@ var _told_for := ""                   # "sid:tick" whose arrival words have been
 # ------------------------------------------------------------------ data
 
 static func doc() -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = doc_q121()
+	ValleyLife.QE("valley_villages.doc", _qt)
+	return _qr
+
+
+static func doc_q121() -> Dictionary:
 	if _doc.is_empty():
 		var raw: Variant = DataRoot.load_json(DATA_REL)
 		_doc = raw if raw is Dictionary else {}
@@ -52,19 +59,47 @@ static func doc() -> Dictionary:
 
 
 static func rule(key: String, dflt: Variant) -> Variant:
+	var _qt := ValleyLife.QB()
+	var _qr: Variant = rule_q121(key, dflt)
+	ValleyLife.QE("valley_villages.rule", _qt)
+	return _qr
+
+
+static func rule_q121(key: String, dflt: Variant) -> Variant:
 	return (doc().get("rules", {}) as Dictionary).get(key, dflt)
 
 
 static func ui(key: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = ui_q121(key)
+	ValleyLife.QE("valley_villages.ui", _qt)
+	return _qr
+
+
+static func ui_q121(key: String) -> String:
 	return String((doc().get("ui", {}) as Dictionary).get(key, ""))
 
 
 ## The entry of the town stood in, {} at home or in a town with none.
 static func entry(x: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = entry_q121(x)
+	ValleyLife.QE("valley_villages.entry", _qt)
+	return _qr
+
+
+static func entry_q121(x: Object) -> Dictionary:
 	return (doc().get("towns", {}) as Dictionary).get(AwayTown.town_key(x), {}) as Dictionary
 
 
 static func fill(t: String, v: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = fill_q121(t, v)
+	ValleyLife.QE("valley_villages.fill", _qt)
+	return _qr
+
+
+static func fill_q121(t: String, v: Dictionary) -> String:
 	for k: Variant in v:
 		t = t.replace("{%s}" % String(k), str(v[k]))
 	return t
@@ -73,22 +108,57 @@ static func fill(t: String, v: Dictionary) -> String:
 # ------------------------------------------------------------------ the town, read from the live world
 
 static func _session(lv: Object) -> ValleySession:
+	var _qt := ValleyLife.QB()
+	var _qr: ValleySession = _session_q121(lv)
+	ValleyLife.QE("valley_villages._session", _qt)
+	return _qr
+
+
+static func _session_q121(lv: Object) -> ValleySession:
 	return AwayTown.session_of(lv) as ValleySession
 
 
 static func _slot(lv: Object) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _slot_q121(lv)
+	ValleyLife.QE("valley_villages._slot", _qt)
+	return _qr
+
+
+static func _slot_q121(lv: Object) -> int:
 	return int(lv.get(&"local_slot")) if lv != null and lv.get(&"local_slot") != null else 0
 
 
 static func _tick(s: ValleySession) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _tick_q121(s)
+	ValleyLife.QE("valley_villages._tick", _qt)
+	return _qr
+
+
+static func _tick_q121(s: ValleySession) -> int:
 	return int(s.chronicle.call(&"get_tick")) if s != null and s.chronicle != null else 0
 
 
 static func today(s: ValleySession) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = today_q121(s)
+	ValleyLife.QE("valley_villages.today", _qt)
+	return _qr
+
+
+static func today_q121(s: ValleySession) -> int:
 	return _tick(s) / TICKS_PER_DAY
 
 
 static func row_of(s: ValleySession, sid: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = row_of_q121(s, sid)
+	ValleyLife.QE("valley_villages.row_of", _qt)
+	return _qr
+
+
+static func row_of_q121(s: ValleySession, sid: int) -> Dictionary:
 	if s != null and s.chronicle != null:
 		for r: Variant in s.chronicle.call(&"get_settlements"):
 			if r is Dictionary and int((r as Dictionary).get("id", 0)) == sid:
@@ -97,6 +167,13 @@ static func row_of(s: ValleySession, sid: int) -> Dictionary:
 
 
 static func state_of(row: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = state_of_q121(row)
+	ValleyLife.QE("valley_villages.state_of", _qt)
+	return _qr
+
+
+static func state_of_q121(row: Dictionary) -> String:
 	if bool(row.get("besieged", false)):
 		return "siege"
 	if bool(row.get("famine", false)):
@@ -112,6 +189,13 @@ static func state_of(row: Dictionary) -> String:
 
 ## The town's elder: {name, first}.
 static func elder(x: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = elder_q121(x)
+	ValleyLife.QE("valley_villages.elder", _qt)
+	return _qr
+
+
+static func elder_q121(x: Object) -> Dictionary:
 	var e := entry(x)
 	var s := _session(x)
 	if e.is_empty() or s == null:
@@ -122,6 +206,13 @@ static func elder(x: Object) -> Dictionary:
 
 ## What the words of a card or a line are filled with.
 static func vars_of(x: Object) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = vars_of_q121(x)
+	ValleyLife.QE("valley_villages.vars_of", _qt)
+	return _qr
+
+
+static func vars_of_q121(x: Object) -> Dictionary:
 	var s := _session(x)
 	if s == null:
 		return {}
@@ -141,6 +232,13 @@ static func vars_of(x: Object) -> Dictionary:
 
 ## Somebody who keeps a stall there (rules.folk_post): the same name his stall carries.
 static func keeper_name(s: ValleySession, sid: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = keeper_name_q121(s, sid)
+	ValleyLife.QE("valley_villages.keeper_name", _qt)
+	return _qr
+
+
+static func keeper_name_q121(s: ValleySession, sid: int) -> String:
 	var d: ValleyDeeds = s.deeds as ValleyDeeds
 	var id := d.person_by_key(AwayTown.key_in(sid, String(rule("folk_post", "")))) if d != null else 0
 	return String(d.store.call(&"display_name", id)) if id != 0 else s.settlement_name(sid)
@@ -149,6 +247,13 @@ static func keeper_name(s: ValleySession, sid: int) -> String:
 ## The good the town is known for today, against the home town's board: {cheap: bool, good, price, home_price}. Cheap:
 ## the one that costs least here for what it costs at home. Else what fetches most here against home.
 static func trade_of(s: ValleySession) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = trade_of_q121(s)
+	ValleyLife.QE("valley_villages.trade_of", _qt)
+	return _qr
+
+
+static func trade_of_q121(s: ValleySession) -> Dictionary:
 	var home := {}
 	for r: Dictionary in (s.price_board(AwayTown.home_of(s)).get("goods", []) as Array):
 		home[String(r["theme_id"])] = r
@@ -172,6 +277,13 @@ static func trade_of(s: ValleySession) -> Dictionary:
 
 ## The latest thing the Chronicle tells of the town, as people tell it, "" when it is silent.
 static func news_of(s: ValleySession, sid: int) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = news_of_q121(s, sid)
+	ValleyLife.QE("valley_villages.news_of", _qt)
+	return _qr
+
+
+static func news_of_q121(s: ValleySession, sid: int) -> String:
 	var ch: Object = s.chronicle
 	if ch == null or not ch.has_method(&"events_since"):
 		return ""
@@ -190,12 +302,26 @@ static func news_of(s: ValleySession, sid: int) -> String:
 # ------------------------------------------------------------------ the trouble
 
 static func _quiet(t: Dictionary, day: int) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = _quiet_q121(t, day)
+	ValleyLife.QE("valley_villages._quiet", _qt)
+	return _qr
+
+
+static func _quiet_q121(t: Dictionary, day: int) -> bool:
 	return int(t["day"]) >= 0 and day - int(t["day"]) < int(rule("rest_days", 4))
 
 
 ## The trouble the town would tell `slot` of today, {} in its days of quiet. The state's own first, else the plain ones
 ## in turn; the same one is not told twice running while there is another.
 static func trouble_of(x: Object, slot: int) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = trouble_of_q121(x, slot)
+	ValleyLife.QE("valley_villages.trouble_of", _qt)
+	return _qr
+
+
+static func trouble_of_q121(x: Object, slot: int) -> Dictionary:
 	var s := _session(x)
 	var e := entry(x)
 	if s == null or e.is_empty():
@@ -220,6 +346,13 @@ static func trouble_of(x: Object, slot: int) -> Dictionary:
 
 
 static func trouble_by_id(e: Dictionary, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = trouble_by_id_q121(e, id)
+	ValleyLife.QE("valley_villages.trouble_by_id", _qt)
+	return _qr
+
+
+static func trouble_by_id_q121(e: Dictionary, id: String) -> Dictionary:
 	for d: Dictionary in e.get("troubles", []):
 		if String(d["id"]) == id:
 			return d
@@ -227,6 +360,13 @@ static func trouble_by_id(e: Dictionary, id: String) -> Dictionary:
 
 
 static func choice_by_id(d: Dictionary, id: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = choice_by_id_q121(d, id)
+	ValleyLife.QE("valley_villages.choice_by_id", _qt)
+	return _qr
+
+
+static func choice_by_id_q121(d: Dictionary, id: String) -> Dictionary:
 	for c: Dictionary in d.get("choices", []):
 		if String(c["id"]) == id:
 			return c
@@ -235,6 +375,13 @@ static func choice_by_id(d: Dictionary, id: String) -> Dictionary:
 
 ## Whether `slot` can pay for `c`: "" or the words that say why not.
 func why_not(s: ValleySession, slot: int, c: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = why_not_q121(s, slot, c)
+	ValleyLife.QE("valley_villages.why_not", _qt)
+	return _qr
+
+
+func why_not_q121(s: ValleySession, slot: int, c: Dictionary) -> String:
 	if int(c.get("cost", 0)) > _purse(s, slot):
 		return ui("short_money")
 	if c.has("cost_good") and s.surfaces.goods_of(slot, StringName(String(c["cost_good"]))) < int(c.get("cost_n", 1)):
@@ -243,10 +390,24 @@ func why_not(s: ValleySession, slot: int, c: Dictionary) -> String:
 
 
 static func _good_word(good: String) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _good_word_q121(good)
+	ValleyLife.QE("valley_villages._good_word", _qt)
+	return _qr
+
+
+static func _good_word_q121(good: String) -> String:
 	return ValleySurfaces.display_name(StringName(good)).to_lower()
 
 
 static func hint_of(c: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = hint_of_q121(c)
+	ValleyLife.QE("valley_villages.hint_of", _qt)
+	return _qr
+
+
+static func hint_of_q121(c: Dictionary) -> String:
 	var out: PackedStringArray = []
 	if int(c.get("cost", 0)) > 0:
 		out.append(fill(ui("cost_money"), {"n": int(c["cost"])}))
@@ -260,12 +421,25 @@ static func hint_of(c: Dictionary) -> String:
 
 
 static func _purse(s: ValleySession, slot: int) -> int:
+	var _qt := ValleyLife.QB()
+	var _qr: int = _purse_q121(s, slot)
+	ValleyLife.QE("valley_villages._purse", _qt)
+	return _qr
+
+
+static func _purse_q121(s: ValleySession, slot: int) -> int:
 	if s.purse != null:
 		s.purse.reconcile(slot)
 	return s.surfaces.coin_of(slot)
 
 
 static func _move(s: ValleySession, slot: int, coin: int, good: String, n: int) -> void:
+	var _qt := ValleyLife.QB()
+	_move_q121(s, slot, coin, good, n)
+	ValleyLife.QE("valley_villages._move", _qt)
+
+
+static func _move_q121(s: ValleySession, slot: int, coin: int, good: String, n: int) -> void:
 	if coin != 0:
 		s.surfaces.credit_coin(slot, coin)
 	if good != "" and n != 0:
@@ -276,6 +450,13 @@ static func _move(s: ValleySession, slot: int, coin: int, good: String, n: int) 
 
 ## Answers the trouble `tid` with `cid` for the local slot. {} when it cannot be (asked again, or not paid for).
 func answer(lv: Node, tid: String, cid: String) -> Dictionary:
+	var _qt := ValleyLife.QB()
+	var _qr: Dictionary = answer_q121(lv, tid, cid)
+	ValleyLife.QE("valley_villages.answer", _qt)
+	return _qr
+
+
+func answer_q121(lv: Node, tid: String, cid: String) -> Dictionary:
 	var s := _session(lv)
 	var slot := _slot(lv)
 	var d := trouble_of(lv, slot)
@@ -303,6 +484,13 @@ func answer(lv: Node, tid: String, cid: String) -> Dictionary:
 
 ## What came of the last answer, once it is time: the words, and the town's small thanks handed over. "" before, or when told.
 func _tell_later(s: ValleySession, slot: int, e: Dictionary, v: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = _tell_later_q121(s, slot, e, v)
+	ValleyLife.QE("valley_villages._tell_later", _qt)
+	return _qr
+
+
+func _tell_later_q121(s: ValleySession, slot: int, e: Dictionary, v: Dictionary) -> String:
 	var t := VillagesLog.of(s).town(slot, AwayTown.sid_of(s))
 	if bool(t["told"]) or today(s) - int(t["day"]) < int(rule("later_days", 2)):
 		return ""
@@ -317,6 +505,12 @@ func _tell_later(s: ValleySession, slot: int, e: Dictionary, v: Dictionary) -> S
 
 
 static func _journal(s: ValleySession, slot: int, title: String, body: String) -> void:
+	var _qt := ValleyLife.QB()
+	_journal_q121(s, slot, title, body)
+	ValleyLife.QE("valley_villages._journal", _qt)
+
+
+static func _journal_q121(s: ValleySession, slot: int, title: String, body: String) -> void:
 	if s.surfaces.has_player(slot):
 		s.surfaces.submit(slot, &"add_journal", {"kind": &"road", "title": title, "body": body})
 		s.surfaces.flush()
@@ -326,6 +520,13 @@ static func _journal(s: ValleySession, slot: int, title: String, body: String) -
 
 ## The words of coming in: what he sees, and who to ask for. "" at home. Marks them said for this arrival.
 func arrival_words(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = arrival_words_q121(lv)
+	ValleyLife.QE("valley_villages.arrival_words", _qt)
+	return _qr
+
+
+func arrival_words_q121(lv: Node) -> String:
 	var e := entry(lv)
 	if e.is_empty():
 		return ""
@@ -336,6 +537,13 @@ func arrival_words(lv: Node) -> String:
 
 ## The one line ValleyRoadTravel's arrival card asks for.
 static func arrival_of(lv: Node) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = arrival_of_q121(lv)
+	ValleyLife.QE("valley_villages.arrival_of", _qt)
+	return _qr
+
+
+static func arrival_of_q121(lv: Node) -> String:
 	var p := ValleyLife.of(lv).provider(PROVIDER) as ValleyVillages
 	return p.arrival_words(lv) if p != null else ""
 
@@ -343,6 +551,13 @@ static func arrival_of(lv: Node) -> String:
 # ------------------------------------------------------------------ ValleyLife provider
 
 func elder_there(lv: Node) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = elder_there_q121(lv)
+	ValleyLife.QE("valley_villages.elder_there", _qt)
+	return _qr
+
+
+func elder_there_q121(lv: Node) -> bool:
 	var h := posmod(_tick(_session(lv)), TICKS_PER_DAY) / 60
 	var hs: Array = rule("hours", [6, 22])
 	return not entry(lv).is_empty() and h >= int(hs[0]) and h < int(hs[1])
@@ -350,6 +565,13 @@ func elder_there(lv: Node) -> bool:
 
 ## Where the elder stands: the town's post, moved to the nearest spot nothing solid stands on.
 func post_pos(lv: Node) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = post_pos_q121(lv)
+	ValleyLife.QE("valley_villages.post_pos", _qt)
+	return _qr
+
+
+func post_pos_q121(lv: Node) -> Vector3:
 	var e := entry(lv)
 	var w: ValleyWorld = lv.get(&"world") as ValleyWorld
 	if e.is_empty() or w == null or w.landscape == null:
@@ -364,6 +586,13 @@ func post_pos(lv: Node) -> Vector3:
 
 
 static func _free_spot(w: ValleyWorld, want: Vector2) -> Vector3:
+	var _qt := ValleyLife.QB()
+	var _qr: Vector3 = _free_spot_q121(w, want)
+	ValleyLife.QE("valley_villages._free_spot", _qt)
+	return _qr
+
+
+static func _free_spot_q121(w: ValleyWorld, want: Vector2) -> Vector3:
 	var space := w.get_world_3d().direct_space_state if w.is_inside_tree() else null
 	var first := Vector3(want.x, w.ground_y_at(want.x, want.y), want.y)
 	if space == null:
@@ -385,6 +614,13 @@ static func _free_spot(w: ValleyWorld, want: Vector2) -> Vector3:
 
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var _qt := ValleyLife.QB()
+	var _qr: Array = interact_candidates_q121(lv, pos, _fwd)
+	ValleyLife.QE("valley_villages.interact_candidates", _qt)
+	return _qr
+
+
+func interact_candidates_q121(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	if not elder_there(lv):
 		return []
 	var at := post_pos(lv)
@@ -395,15 +631,35 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, _t: Dictionary) -> String:
+	var _qt := ValleyLife.QB()
+	var _qr: String = interact_prompt_q121(lv, _t)
+	ValleyLife.QE("valley_villages.interact_prompt", _qt)
+	return _qr
+
+
+func interact_prompt_q121(lv: Node, _t: Dictionary) -> String:
 	return fill(ui("prompt"), {"elder": String(elder(lv).get("name", ""))})
 
 
 func use_interact_target(lv: Node, _t: Dictionary) -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = use_interact_target_q121(lv, _t)
+	ValleyLife.QE("valley_villages.use_interact_target", _qt)
+	return _qr
+
+
+func use_interact_target_q121(lv: Node, _t: Dictionary) -> bool:
 	open_card(lv)
 	return true
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _qt := ValleyLife.QB()
+	on_valley_tick_q121(lv, dt)
+	ValleyLife.QE("valley_villages.on_valley_tick", _qt)
+
+
+func on_valley_tick_q121(lv: Node, dt: float) -> void:
 	_poll -= dt
 	if _poll > 0.0:
 		return
@@ -415,6 +671,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 ## The town's residents as Persons, once per ground built (ValleyDeeds needs the keepers and the witnesses).
 func _sync_people(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_people_q121(lv)
+	ValleyLife.QE("valley_villages._sync_people", _qt)
+
+
+func _sync_people_q121(lv: Node) -> void:
 	AwayTown.name_town(lv)
 	var ai: Variant = lv.get(&"ai_director")
 	if not AwayTown.is_away(lv) or not (ai is AiDirector) or not is_instance_valid(ai) or (ai as AiDirector).table == null:
@@ -426,6 +688,12 @@ func _sync_people(lv: Node) -> void:
 
 
 func _sync_body(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_body_q121(lv)
+	ValleyLife.QE("valley_villages._sync_body", _qt)
+
+
+func _sync_body_q121(lv: Node) -> void:
 	if not StandIns.shown():
 		return
 	var want := AwayTown.town_key(lv) if elder_there(lv) else ""
@@ -450,6 +718,12 @@ func _sync_body(lv: Node) -> void:
 
 ## An arrival whose card did not say the town's words (a trip that began on the map, a meeting on the road): the gate says them.
 func _sync_arrival(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	_sync_arrival_q121(lv)
+	ValleyLife.QE("valley_villages._sync_arrival", _qt)
+
+
+func _sync_arrival_q121(lv: Node) -> void:
 	var sid := str(AwayTown.sid_of(lv))
 	if not AwayTown.is_away(lv):
 		_told_for = sid
@@ -463,6 +737,12 @@ func _sync_arrival(lv: Node) -> void:
 # ------------------------------------------------------------------ the card
 
 func open_card(lv: Node) -> void:
+	var _qt := ValleyLife.QB()
+	open_card_q121(lv)
+	ValleyLife.QE("valley_villages.open_card", _qt)
+
+
+func open_card_q121(lv: Node) -> void:
 	_lv = lv
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -489,10 +769,23 @@ func open_card(lv: Node) -> void:
 
 
 func card_open() -> bool:
+	var _qt := ValleyLife.QB()
+	var _qr: bool = card_open_q121()
+	ValleyLife.QE("valley_villages.card_open", _qt)
+	return _qr
+
+
+func card_open_q121() -> bool:
 	return _card != null and is_instance_valid(_card) and _card.is_open()
 
 
 func _main(body: String) -> void:
+	var _qt := ValleyLife.QB()
+	_main_q121(body)
+	ValleyLife.QE("valley_villages._main", _qt)
+
+
+func _main_q121(body: String) -> void:
 	var s := _session(_lv)
 	var e := entry(_lv)
 	var choices: Array = []
@@ -503,6 +796,12 @@ func _main(body: String) -> void:
 
 
 func _show(s: ValleySession, e: Dictionary, body: String, choices: Array) -> void:
+	var _qt := ValleyLife.QB()
+	_show_q121(s, e, body, choices)
+	ValleyLife.QE("valley_villages._show", _qt)
+
+
+func _show_q121(s: ValleySession, e: Dictionary, body: String, choices: Array) -> void:
 	var v := vars_of(_lv)
 	var facts: Array = [{"k": ui("fact_office"), "v": String(e["office"])}, {"k": ui("fact_lord"), "v": String(v["lord"])}]
 	var tr := trade_of(s)
@@ -515,6 +814,12 @@ func _show(s: ValleySession, e: Dictionary, body: String, choices: Array) -> voi
 
 
 func _on_choice(id: String) -> void:
+	var _qt := ValleyLife.QB()
+	_on_choice_q121(id)
+	ValleyLife.QE("valley_villages._on_choice", _qt)
+
+
+func _on_choice_q121(id: String) -> void:
 	if _lv == null or not is_instance_valid(_lv):
 		return
 	var s := _session(_lv)
@@ -545,6 +850,12 @@ func _on_choice(id: String) -> void:
 
 
 func _trouble_page(s: ValleySession, e: Dictionary, v: Dictionary) -> void:
+	var _qt := ValleyLife.QB()
+	_trouble_page_q121(s, e, v)
+	ValleyLife.QE("valley_villages._trouble_page", _qt)
+
+
+func _trouble_page_q121(s: ValleySession, e: Dictionary, v: Dictionary) -> void:
 	var slot := _slot(_lv)
 	var d := trouble_of(_lv, slot)
 	if d.is_empty():
@@ -560,5 +871,11 @@ func _trouble_page(s: ValleySession, e: Dictionary, v: Dictionary) -> void:
 
 
 func _on_dismissed() -> void:
+	var _qt := ValleyLife.QB()
+	_on_dismissed_q121()
+	ValleyLife.QE("valley_villages._on_dismissed", _qt)
+
+
+func _on_dismissed_q121() -> void:
 	if _lv != null and is_instance_valid(_lv) and _lv.has_method(&"sync_modal_input_state"):
 		_lv.call(&"sync_modal_input_state", true)
