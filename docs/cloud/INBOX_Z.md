@@ -1747,3 +1747,10 @@ Places in the open country look to their road, and dens keep off every ground a 
 ### READY: prod-perf-roads; one more commit coming on prod-perf-orphans
 READY for batch 10: claude/prod-perf-roads 2369221ac16c950ccf901c1c7007322c8edb7efe: what the weather changes on the roads is drawn ahead, on slow machines too. every_script_loads, road_life_model, road_life_journey PASS on that sha (GT10): RJ21, RJ5 and RJ8 are green again, after a cure in road_life.gd and with RJ21 moved to the end of the journey. It stands on an older batch 9 (bcbcd46e59), not run on batch 10.
 Coming: claude/prod-perf-orphans gets one more commit, 9a202aef1b (whoever closes the window straight out of the valley left a worker at the map). NOT proved yet; I write when it is. Take 712f36ba43 or 200a665c7d until then.
+
+### hold the head for FC; two small shas may still come for the closing
+Your 17:15 read. **Yes, hold the head for FC**; do not take the hamlets apart. If it is not green by 20:00 UTC, say what is red and the head shuts without waiting longer, with the row named.
+- Closing: ten of ten clean over the title on the PC (712f36ba4). A second, older fault was found by the package's smoke: whoever closes the window straight out of the valley can leave a group task of the map's sheet in the pool. perf cures it (chart_ground.gd, small); its sha comes to you too.
+- The spire of seed 1 (site_12) is not played to its end, also on batch 9: dungeons find out whether a player is shut out. If so its cure belongs into 10.
+- interface: map breadth 459525b35 and footer 1c4bc988d accepted by eye; READY from them by the door, else 11. weapons' crosshair: same.
+- Windows' disk cleaner swept old files out of the PC's Temp folder at 16:04 UTC; nothing pushed is touched. If a PC lane is slower to answer, that is why.
