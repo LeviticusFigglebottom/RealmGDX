@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-war_gt9 (part, 7 to come, by GT9)
+# Result 1224_233500_switch-war_gt9 (part, 6 to come, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **12 pass, 15 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 27
+- **12 pass, 16 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 28
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
@@ -51,6 +51,7 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 | test_war_preset_wide (REALM_REGION=0) | d7bfed25 | **FAIL** rc=1 | 453 | 4.5 | 0 |
 | test_siege_host (REALM_REGION=0) | 4d04747b | pass | 335 | 4.3 | 0 |
 | test_enlist_field (REALM_REGION=0) | 4d04747b | **FAIL** rc=1 | 217 | 3.8 | 0 |
+| test_siege_host (again) | 4d04747b | **FAIL** rc=1 | 369 | 4.3 | 0 |
 
 **test_war_march** @ d7bfed25 (rc=1, 444 s)
 ```
@@ -133,4 +134,15 @@ FAIL [CALL] the league was called by the click
 ```
 FAIL [FIELD] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Kingdom of Rosenthas / Serjeant Madoc Redhand, for the Kingdom of Rosenthas / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. At war with the Holy See of Lorunias. Its host, 43 strong, lies before Torunholt, 0.7 km from here; the drum calls companies to the lines. / The wage 
 FAIL [AMEND] at the post: the fine or the days, in numbers; no terms offered to a deserter  (The Recruiting Serjeant / Serjeant Madoc Redhand, for the Kingdom of Rosenthas / Leave /  / Serjeant Madoc Redhand looks at you for a long moment. "The roll of the Kingdom of Rosenthas has you as a deserter. Pay, or come back into the ranks and serve what you owe. Or run, and see how far." / The fine / 70 coppers / Or serve / 7 days /  /  / Pay the deserter's fine (70 coppers) / Your name is struck clean; the watch is told / Go back into the ranks for 7 days / As a footman at 10 coppers a day, n)
+```
+
+**test_siege_host (again)** @ 4d04747b (rc=1, 369 s)
+```
+FAIL [HOST] the ride takes the player to the besieged town  (ride:216172782113783818; at 216172782113783835)
+FAIL [HOST] what the player does at the walls moves the Chronicle's own siege  ({ "storm": 1 })
+FAIL [HOST] the climb: up the ladder or through the breach by the interact key, and the fight goes on inside  (0 climbs in 1 storms)
+FAIL [HOST] the town is taken  (after 1 days: {  })
+FAIL [HOST] AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)  (grain 6, Chronicle 3, shortage 0.00)
+FAIL [HOST] AFTER: the works lie in ruins, the camp is gone
+FAIL [HOST] AFTER: houses stand burnt when the town is next built  ([])
 ```
