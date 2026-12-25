@@ -6,6 +6,9 @@
 
 **test_ws3_talk, 17 of 19: not the switch's; the same two rows with REALM_REGION=0.** T3: the clerk now has an errand of his own to give first (the carters' guild's timber); his request line tells that one, and "I'll take it on" takes `errand_guild_timber`, while the row still looks for the board's work ("The Empty Sacks of Selomar"). It was green on c6f5dee3 (23 Dec). By the log nothing is broken for a player; the row wants the newer order. (An earlier line here said that nothing came into the journal: that was wrong.)
 
+**test_ws9_census_valley: not the switch's, known before it:** the four counts are the same with REALM_REGION=0 (start view 66 of 35, worst heading 81 of 48, geometry 72 of 49, mesh surfaces 73 of 50).
+**test_ws9_census_hamlet:** one material too many (10 of 9), as on the playtest build of 23 December (core row 365); its row with REALM_REGION=0 follows.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_ws3_talk | - | RED (exit 1) | 39 | 2.6 | 0 | - | 4d04747b |
