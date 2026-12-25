@@ -1,6 +1,6 @@
-# Result 1225_035040_creatures (part, 1 to come, by GT6)
+# Result 1225_035040_creatures (complete, by GT6)
 - branch: claude/prod-creatures-bodies @ 6bb04a5d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 5 red, 1 to come**; SCRIPT ERROR lines: 680; leak or orphan lines: 0
+- **4 pass, 6 red, 0 to come**; SCRIPT ERROR lines: 680; leak or orphan lines: 1
 
 Taken by GT6, 25 December 03:51 UTC.
 
@@ -29,6 +29,7 @@ The lane's answer f36351e5 (04:11 UTC) mends the name, the pits and the lairs' t
 | test_place_bodies -- lane=cr (t_renamed) | 6bb04a5d | **FAIL** rc=1 | 163 | 3.0 | 0 |
 | test_beast_lairs (t_renamed) | 6bb04a5d | pass | 58 | 3.1 | 3 |
 | test_place_bodies_walk -- lane=cr (t_renamed) [--fixed-fps 60] | 6bb04a5d | pass | 84 | 2.8 | 0 |
+| test_place_bodies_stand (t_renamed) | 6bb04a5d | **FAIL** rc=1 | 866 | 4.8 | 0 |
 
 **test_beast_places** @ 6bb04a5d (rc=1, 2 s)
 ```
@@ -110,4 +111,11 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 **test_place_bodies -- lane=cr (t_renamed)** @ 6bb04a5d (rc=1, 163 s)
 ```
 FAIL PB13 bone_pit: twenty seeds are twenty places  [4 of 190 pairs are one plan; most alike 0.91, on average 0.33; house alike 0.00, yard alike 0.31, 7 heights]
+```
+
+**test_place_bodies_stand (t_renamed)** @ 6bb04a5d (rc=1, 866 s)
+```
+FAIL BS3 fossil_bed respects done at the thing, and seen  [8.2 m short, '[@interact] Look over the fossil bed' (his words: 'Pay your respects') | Tusks and ribs thaw out of the ground every summer. Ivory hunters come with saws. You learn of the weir of petals, about 200 m south-west of here. It is on your map now. / after dark: Tusks and ribs thaw out of the ground every summer. Ivory hunters come with saws. You learn of the weir of petals, about 200 m south-west of here. It is on your map now. | changed false]
+FAIL BS3 fossil_bed rob done at the thing, and seen  [10.2 m short, '[@interact] Look over the fossil bed' (his words: 'Dig for grave goods') | Tusks and ribs thaw out of the ground every summer. Ivory hunters come with saws. You learn of the weir of petals, about 200 m south-west of here. It is on your map now. | changed false]
+PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 38, "dropped": 36, "make_ms_max": 4273.72, "set_ms_max": 95.854, "faces": 46350 }]
 ```
