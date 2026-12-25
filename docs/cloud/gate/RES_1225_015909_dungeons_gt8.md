@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 3 to come, 04:06 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 2 to come, 04:34 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -17,6 +17,7 @@
 | test_db_site_after | **FAIL** | 1 | 53 | 0 | 0 |
 | test_lord_halls | **FAIL** | 1 | 679 | 0 | 0 |
 | test_room_blueprints | PASS | 0 | 370 | 0 | 0 |
+| test_site_closed | PASS | 0 | 1698 | 0 | 0 |
 | test_site_content | PASS | 0 | 521 | 0 | 0 |
 | test_site_dungeon_plan | PASS | 0 | 1422 | 0 | 0 |
 | test_site_presets | **FAIL** | 1 | 344 | 0 | 0 |
@@ -135,6 +136,16 @@ SUMMARY: 4 passed, 1 failed
 **test_room_blueprints** (rc=0, 370 s)
 ```
 === ROOM BLUEPRINTS: 211 passed, 0 failed (322973 ms) ===
+```
+
+**test_site_closed** (rc=0, 1698 s)
+```
+PASS lines: 3
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] CL1 17 levels of the hand-made places; open: 
+  [PASS] CL2 116 levels of the kinds; open: 
+  [PASS] CL3 planted: of a voxel out of the floor, one out of the roof beside a shaft and one above it 2 are found (2 wanted)
+SUMMARY: 3/3 PASS, 0 FAIL
 ```
 
 **test_site_content** (rc=0, 521 s)
