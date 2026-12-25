@@ -8,6 +8,8 @@
 
 **SEED=3 is red by one row only: every mouth is walked in and out, but at abandoned_mine entrance_site_12 he is held up for 0.58 s at (852.91, 76.26, -356.66), longer than the suite's STUCK_S.** All the other mouths of that seed: 0.18 s at most.
 
+**The cave mouth of SEED=2 once more, that kind alone (SEED=2, ONLY=cave_mouth, two mouths): this time he got through, but was held up for 0.60 s at the same place, (-823.55, 35.76, 300.0).** So it is one spot on that way that catches him: 3 s and given up in the whole run, 0.6 s and through in this one. What the red run says of it: no ray before him meets anything between 0.1 and 1.7 m, and the ground read by rays is 5 cm under his feet, at his own middle and all the way ahead: he stands on something narrow that the middle rays miss, my guess an edge or joint under the rim of his body. I have not seen what it is: he did not stop long enough for the copy to print it. The other row of that run (0.60 s against 0.5) is the same place.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_mouths_walked (SEED_1) | 0325cc40 | pass | 586 | 5.7 | 0 |
