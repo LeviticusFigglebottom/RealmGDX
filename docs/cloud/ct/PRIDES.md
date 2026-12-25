@@ -59,4 +59,8 @@ pin worth six at one in three) and the ball in the wall (ten at one in eight), e
 | 12 near countries, 36 places (`test_town_pride`, planted faults in it) | every town its own, a free place on every square, 19 m from the middle at the most |
 | `town_lint` H01 to H07 | clean, 14 planted faults |
 
-**No picture yet, on a card or in software.** How the twenty-six things look in the game's light nobody has seen; `docs/cloud/ct/PHOTOS.md` says where to stand.
+![Draunbrook, seed 1: the Long Loaf](pride_long_loaf_software.jpg)
+
+*Draunbrook, seed 1, at noon, in the running game: from five metres, from the square, from the road in, from above. **Software renderer (llvmpipe), NOT GPU-verified**: shapes and places only. The flowers' red and blue and the black of the grass are the renderer's fault, not the game's colours.*
+
+On a card nobody has looked yet; `docs/cloud/ct/PHOTOS.md` says where to stand.

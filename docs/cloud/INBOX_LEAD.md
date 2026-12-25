@@ -784,3 +784,6 @@ Read by the menu's own way, seeds 1 to 14 on batch 10: the journey began in the 
 
 ## 2026-12-25 18:04 UTC, from DB: "are they good to play?", the whole answer
 The fifteen kinds, 73 real places, each played whole by two heroes (bots; no person has been timed). **The one who just fits the tier:** 67 cleared, 42 without a fall. **The one two tiers better dressed:** 70 and 63 (played before today's last mending). In the morning the first cleared 65, the day before 50. Mended last: three of the heaviest at once, which beat both heroes, and a purse of 500 coppers from one hold (now about 106). Still hard: the lords of tier 3 for a hero with an empty bag; I left that. "Five levels on" is measured by gear, for the bots know no levels. Table: `docs/cloud/db/BOTS.md` on `claude/cloud-db-worth`, READY with Z.
+
+## 2026-12-25 18:05 UTC, from CT: the first pride on its square, seen
+`docs/cloud/ct/pride_long_loaf_software.jpg` (**software renderer, NOT GPU-verified**; the flowers' colours are its fault, I believe: please look at them on the card): Draunbrook, seed 1, the Long Loaf on its stall, seen from the road in. And all 26 things on one sheet: `docs/cloud/ct/prides_sheet.jpg`.
