@@ -1,6 +1,6 @@
-# Result 1225_140344_dungeons_gt10 (part, 2 to come, by GT10)
+# Result 1225_140344_dungeons_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-mouths-ten @ 75ebd3de; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 14:05 UTC, whole: all four runs, every line of each will be printed.** No import is needed.
 
@@ -12,6 +12,7 @@
 |---|---|---|---|---|---|
 | test_mouth_pads (SEEDS_1_2_3) | 75ebd3de | pass | 221 | 3.6 | 0 |
 | test_db_mouths_walk -- look=2 n=4 [--fixed-fps 60] | 75ebd3de | **FAIL** rc=1 | 169 | 3.4 | 0 |
+| test_mouths_walked (SEED_3_COUNTRY_3) | 75ebd3de | **FAIL** rc=1 | 606 | 5.7 | 0 |
 
 test_mouth_pads (SEEDS_1_2_3) @ 75ebd3de, lines asked for:
 ```
@@ -187,4 +188,92 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] MW3 planted: land left uncut over the stair of bone_chapel is told
   [PASS] MW3 planted: a wall across the way is told
 SUMMARY: 73/78 PASS, 5 FAIL
+```
+
+**test_mouths_walked (SEED_3_COUNTRY_3)** @ 75ebd3de (rc=1, 606 s)
+```
+FAIL W1 11 of 12 mouths walked in and out by the forward key: monster_lair entrance_site_8: in: 1.90 m short of point 3 of 3, at (652.9, 52.6, -140.15); before him: 0.1 up: 3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at 0.91 m, 0.3 up: 3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at 1.03 m, 0.9 up: 3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at 1.16 m, touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), speed 0.06, held false, fight '', health <null>, on floor true; ground ahead: -1.54 -0.41 -0.47 -0.10 0.28 1.15 1.09 1.34 1.53
+FAIL W1 never held up more than 3.02 s
+FAIL W2 W4 at the foot of 11 of 12 there is a prompt, the key takes him into that dungeon and out before the same mouth
+MOUTHS WALKED: FAILED (4 checks, 3 failed)
+```
+
+test_mouths_walked (SEED_3_COUNTRY_3) @ 75ebd3de, lines asked for:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] _signposts (res://world/roadside/region_roadside.gd:644)
+         [1] setup (res://world/roadside/region_roadside.gd:68)
+         [2] prepare (res://world/region/region_pager.gd:361)
+         [3] build_valley (res://scenes/valley/valley_world.gd:357)
+         [4] _ready (res://scenes/valley/living_valley.gd:636)
+         [5] _run (res://world/region/tests/test_mouths_walked.gd:304)
+--- seed 3, the country of number 3, 12 mouths
+ValleyWorld arrival: Actor1001 held at (-838.50, 43.91, 220.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-838.50, 43.91, 220.00) after 2.8 s
+ValleyWorld arrival: Actor1001 held at (-835.50, 43.55, 220.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-835.50, 43.55, 220.00) after 0.9 s
+     barrow entrance_site_1: walked; longest held up 0.07 s
+ValleyWorld arrival: Actor1001 held at (-900.00, 77.15, -401.50) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-900.00, 77.15, -401.50) after 0.8 s
+ValleyWorld arrival: Actor1001 held at (-900.00, 78.30, -410.88) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-900.00, 78.30, -410.88) after 0.9 s
+     abandoned_mine entrance_site_2: walked; longest held up 0.07 s
+ValleyWorld arrival: Actor1001 held at (855.00, 45.36, 341.50) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (855.00, 45.36, 341.50) after 2.9 s
+ValleyWorld arrival: Actor1001 held at (855.00, 44.80, 344.50) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (855.00, 44.80, 344.50) after 1.7 s
+     cave_mouth entrance_site_3: walked; longest held up 0.07 s
+ValleyWorld arrival: Actor1001 held at (341.36, 42.71, -539.36) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (341.36, 42.71, -539.36) after 0.7 s
+ValleyWorld arrival: Actor1001 held at (343.50, 42.80, -538.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (343.50, 42.80, -538.00) after 0.7 s
+     sinkhole entrance_site_4: walked; longest held up 0.07 s
+ValleyWorld arrival: Actor1001 held at (881.19, 31.87, 636.39) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (881.19, 31.87, 636.39) after 9.2 s
+ValleyWorld arrival: Actor1001 held at (884.94, 32.05, 636.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (884.94, 32.05, 636.00) after 1.4 s
+     ice_cave entrance_site_5: walked; longest held up 0.17 s
+ValleyWorld arrival: Actor1001 held at (-540.00, 19.42, 741.50) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-540.00, 19.42, 741.50) after 1.4 s
+ValleyWorld arrival: Actor1001 held at (-540.00, 19.80, 745.12) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-540.00, 19.80, 745.12) after 0.8 s
+     ruined_tower entrance_site_6: walked; longest held up 0.18 s
+ValleyWorld arrival: Actor1001 held at (298.50, 38.35, -880.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (298.50, 38.35, -880.00) after 2.8 s
+ValleyWorld arrival: Actor1001 held at (295.12, 38.05, -880.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (295.12, 38.05, -880.00) after 1.2 s
+     crypt entrance_site_7: walked; longest held up 0.10 s
+ValleyWorld arrival: Actor1001 held at (658.50, 52.23, -140.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (658.50, 52.23, -140.00) after 2.7 s
+     monster_lair entrance_site_8: in: 1.90 m short of point 3 of 3, at (652.9, 52.6, -140.15); before him: 0.1 up: 3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at 0.91 m, 0.3 up: 3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at 1.03 m, 0.9 up: 3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at 1.16 m, touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), speed 0.06, held false, fight '', health <null>, on floor true; ground ahead: -1.54 -0.41 -0.47 -0.10 0.28 1.15 1.09 1.34 1.53; longest held up 3.02 s at (653.23, 51.49, -140.17)
+       stopped in, point 3 of 3, at (653.24, 51.49, -140.17); before him: 0.1 up: 3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at 0.43 m, 0.3 up: 3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at 0.43 m, 0.5 up: 3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at 0.43 m, 0.9 up: 3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at 0.99 m, touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), speed 0.00, held false, fight '', health <null>, on floor true; ground ahead: -0.18 -0.18 0.63 0.70 0.95 1.32 1.38 1.26 -0.68; neither a step aside nor a jump helped
+ValleyWorld arrival: Actor1001 held at (-138.60, 2.86, 819.47) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-138.60, 2.86, 819.47) after 4.0 s
+ValleyWorld arrival: Actor1001 held at (-135.50, 2.30, 818.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-135.50, 2.30, 818.00) after 2.3 s
+     sinkhole entrance_site_9: walked; longest held up 0.07 s
+ValleyWorld arrival: Actor1001 held at (-758.60, 33.40, 540.53) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-758.60, 33.40, 540.53) after 0.8 s
+ValleyWorld arrival: Actor1001 held at (-755.50, 32.80, 542.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-755.50, 32.80, 542.00) after 1.2 s
+     sinkhole entrance_site_10: walked; longest held up 0.07 s
+ValleyWorld arrival: Actor1001 held at (-381.69, 31.64, -377.61) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-381.69, 31.64, -377.61) after 7.2 s
+ValleyWorld arrival: Actor1001 held at (-386.00, 31.80, -378.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-386.00, 31.80, -378.00) after 2.3 s
+     cave_mouth entrance_site_11: walked; longest held up 0.20 s
+ValleyWorld arrival: Actor1001 held at (856.74, 74.90, -355.02) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (856.74, 74.90, -355.02) after 1.5 s
+ValleyWorld arrival: Actor1001 held at (847.12, 76.55, -358.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (847.12, 76.55, -358.00) after 1.1 s
+     abandoned_mine entrance_site_12: walked; longest held up 3.02 s at (852.92, 76.05, -356.44)
+       stopped in, point 2 of 5, at (852.92, 76.05, -356.44); before him: 0.1 up: D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_12 at 0.30 m, 0.3 up: D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_12 at 0.30 m, 0.5 up: D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_12 at 0.30 m, touches ley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_12 at (0.0, 0.0, 0.0), touches ley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_12 at (0.0, 0.0, 0.0), touches ley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_12 at (0.0, 0.0, 0.0), touches ley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_12 at (0.0, 0.0, 0.0), touches ley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_12 at (0.0, 0.0, 0.0), touches ley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_12 at (0.0, 0.0, 0.0), speed 0.00, held false, fight '', health <null>, on floor true; ground ahead: -0.02 0.03 0.89 0.89 0.15 0.17 0.18 0.18 0.18; he got on by move_left
+FAIL W1 11 of 12 mouths walked in and out by the forward key: monster_lair entrance_site_8: in: 1.90 m short of point 3 of 3, at (652.9, 52.6, -140.15); before him: 0.1 up: 3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at 0.91 m, 0.3 up: 3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at 1.03 m, 0.9 up: 3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at 1.16 m, touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), touches lley/@Node3D@2/ValleyTerrain/RegionPager/SiteCollision_entrance_site_8 at (0.0, 0.0, 0.0), speed 0.06, held false, fight '', health <null>, on floor true; ground ahead: -1.54 -0.41 -0.47 -0.10 0.28 1.15 1.09 1.34 1.53
+FAIL W1 never held up more than 3.02 s
+FAIL W2 W4 at the foot of 11 of 12 there is a prompt, the key takes him into that dungeon and out before the same mouth
+ok   W3 the plant: a wall across the way is told
+MOUTHS WALKED: FAILED (4 checks, 3 failed)
+   at: cleanup (core/object/object.cpp:2609)
 ```
