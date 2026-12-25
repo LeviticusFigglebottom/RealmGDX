@@ -1,8 +1,11 @@
-# Result 1225_101638_people-places_gt9 (part, 3 to come, by GT9)
+# Result 1225_101638_people-places_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-people-places @ 8079c009; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 12754; leak or orphan lines: 1
+- **3 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 12754; leak or orphan lines: 1
 
-**Taken by GT9, 10:19 UTC: test_place_looks, test_said_gestures, test_court_day, test_court_day_keys, test_assembly, test_in_stocks, test_trouble, test_greetings.** What is not named here is free.
+**Taken by GT9, 10:19 UTC: test_place_looks, test_said_gestures, test_court_day, test_court_day_keys, test_assembly, test_in_stocks.** What is not named here is free.
+
+
+**This commit does not compile, so its rows are no verdicts: "Key "cough" was already used in this dictionary"**, res://ai/said_gestures.gd (the key stands twice in the table, most likely from a merge). Every script that needs that file fails with it: test_said_gestures (2 s) and test_court_day here. test_assembly, test_in_stocks and test_place_looks do not touch it and are green. I have stopped the rest; take one of the two lines out and ask for the same list on the new commit.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
