@@ -98,6 +98,18 @@ func _run() -> void:
 	_gate("HM3", is_equal_approx(hp_kept, 23.0) and is_equal_approx(hp_up, as_told) and not v.player_actor.is_down(),
 		"beaten before the load: the save's health; saved beaten: up as after a fall", [hp_kept, hp_up])
 
+	# beaten in the very tick of the save, on dry land: nothing has counted the fall yet
+	v.player_actor.vitals.hp = 0.0
+	v.player_actor._fall({"attacker": null, "family": &"blade", "kind": &"environment", "dtype": "cut", "zone": &"torso"}, Vector3.ZERO, 0)
+	var fell := v.player_actor.is_down()
+	var falls := ((v.session.journey as Dictionary).get("defeats", []) as Array).size()
+	v.action_quick_save(true)
+	var up_again := not v.player_actor.is_down()
+	v.action_quick_load(true)
+	var falls_in := ((v.session.journey as Dictionary).get("defeats", []) as Array).size()
+	_gate("HM6", fell and up_again and falls_in == falls + 1 and not v.player_actor.is_down() and v.player_actor.vitals.hp > 0.0,
+		"saved in the tick he falls: the fall is paid and in the save", [fell, up_again, falls, falls_in, v.player_actor.vitals.hp])
+
 	# a save from before the fields
 	v.player_actor.vitals.hp = 23.0
 	var ps: ValleyEconomySave.PlayerAdapter = v.session.player_save

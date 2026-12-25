@@ -1901,6 +1901,9 @@ func _settle_in_save() -> void:
 func settle_fall() -> bool:
 	if session != null and session.game_session != null and session.game_session.before_save == _settle_in_save:
 		session.game_session.before_save = Callable()
+	if _downed_t < 0.0 and player_actor != null and is_instance_valid(player_actor) and player_actor.is_down():
+		_downed_t = 0.0                    # he fell in this very tick, and nothing has counted it yet
+		_plan_defeat()
 	if _downed_t < 0.0 or _bout_lost or ValleyPassage.is_running(self):
 		return false
 	_wake_from_defeat()
