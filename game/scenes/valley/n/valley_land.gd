@@ -1190,7 +1190,7 @@ static func glut_step(m: Dictionary, g: String, glut: int, buying: bool) -> int:
 ## As price_path for goods sold in town `sid` whose board stands at `board_bp`: with the glut the player left there
 ## (ValleyShare: a load sold by the carter).
 func town_path(sid: int, good: StringName, qty: int, board_bp: int) -> PackedInt32Array:
-	return path_of(market_for(String(good), _in_season(board_bp, good)), String(good), _in_season(board_bp, good), glut_bp_of_town(sid, good) if good in GLUT_GOODS else 0, qty, false, _band())
+	return path_of(market_for(String(good), _in_season(board_bp, good), sid), String(good), _in_season(board_bp, good), glut_bp_of_town(sid, good) if good in GLUT_GOODS else 0, qty, false, _band())
 
 
 ## Sells `qty` of `good` for the player in a town he is not in, as far as `coin` goes there: {sold, sum}. The stalls of
@@ -1204,7 +1204,7 @@ func sell_in_town(sid: int, good: StringName, qty: int, board_bp: int, coin: int
 		var here := sid == int(shared.get("glut_sid", 0))
 		var away: Dictionary = shared.get("glut_away", {})
 		var tg: Dictionary = shared["glut"] if here else away.get(str(sid), {})
-		tg[String(good)] = _glut_after(market_for(String(good), _in_season(board_bp, good)), String(good), int(tg.get(String(good), 0)), int(r["sold"]), false)
+		tg[String(good)] = _glut_after(market_for(String(good), _in_season(board_bp, good), sid), String(good), int(tg.get(String(good), 0)), int(r["sold"]), false)
 		if int(tg[String(good)]) == 0:
 			tg.erase(String(good))
 		if here:
@@ -1290,7 +1290,7 @@ func unit_bp(op: StringName, good: StringName, market_id: StringName, mult_bp: i
 	var base := mult_bp
 	if home and sid == int(shared.get("glut_sid", sid)) and int(_written_bp.get(good, -1)) == mult_bp:
 		base = _in_season(base_bp(good), good)      # as _apply_market wrote the board: the season, then his glut
-	return glutted_bp(base, _glut_after(market_for(String(good), base), String(good), glut_bp_of_town(sid, good), k, op == &"buy"), _band())
+	return glutted_bp(base, _glut_after(market_for(String(good), base, sid), String(good), glut_bp_of_town(sid, good), k, op == &"buy"), _band())
 
 
 ## The settlement a country market (SettlementServices) belongs to.
@@ -1332,7 +1332,7 @@ func _traded(slot: int, op: StringName, g: String, qty: int, market_id: StringNa
 			away[str(sid)] = {}
 		glut = away[str(sid)]
 	var before := int(glut.get(g, 0))
-	var after := _glut_after(market_for(g, base), g, before, qty, op == &"buy")
+	var after := _glut_after(market_for(g, base, sid), g, before, qty, op == &"buy")
 	glut[g] = after
 	if after == 0:
 		glut.erase(g)
@@ -1369,10 +1369,22 @@ func in_want(g: String, board_bp := -1) -> bool:
 
 ## The market's steps for `g` as things stand: a town in want pays its price for the first measures only (cloud W). The price
 ## path and the ledger read the same steps here, so nobody gains by selling a hungry town its grain and buying it back.
-func market_for(g: String, board_bp := -1) -> Dictionary:
+## In a place of the open country (`sid`) what it lives by and what it sends for go by the cartload, in smaller steps (LandWorth).
+func market_for(g: String, board_bp := -1, sid := 0) -> Dictionary:
 	var m := cfg("market")
 	var asks := board_bp if board_bp >= 0 else base_bp(StringName(g))
-	return shown_dearth(want_steps(m, g) if in_want(g, board_bp) else m, g, asks, _band())
+	var share := LandWorth.load_share(_session(), sid, g)
+	return shown_dearth(want_steps(m, g) if in_want(g, board_bp) else (load_steps(m, g, share) if share < 1.0 else m), g, asks, _band())
+
+
+## The market's steps for `g`, both ways, at `share` of themselves.
+static func load_steps(m: Dictionary, g: String, share: float) -> Dictionary:
+	var out := m.duplicate()
+	for k: String in ["glut_step_bp", "dearth_step_bp"]:
+		var by: Dictionary = (m.get(k + "_by_good", {}) as Dictionary).duplicate()
+		by[g] = maxi(1, roundi(float(step_of(m, k, g, 300)) * share))
+		out[k + "_by_good"] = by
+	return out
 
 
 ## A town in want goes by short_glut_step_bp both ways: what he sells it stills the want, what he buys (or had bought before
@@ -1425,7 +1437,7 @@ func glut_bp_of_town(sid: int, good: StringName) -> int:
 ## What a unit sold in town `sid` now would go at (bp), on a board of `board_bp` there with the player's own glut or dearth.
 func town_mult_bp(sid: int, good: StringName, board_bp: int) -> int:
 	var base := _in_season(board_bp, good)
-	return glutted_bp(base, _glut_after(market_for(String(good), base), String(good), glut_bp_of_town(sid, good), 1, false), _band())
+	return glutted_bp(base, _glut_after(market_for(String(good), base, sid), String(good), glut_bp_of_town(sid, good), 1, false), _band())
 
 
 ## Cloud WE: the board's price in this season (ValleyWeSeasons.worth), the same for him who buys and him who sells.
