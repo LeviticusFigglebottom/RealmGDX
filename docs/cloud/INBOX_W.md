@@ -300,3 +300,6 @@ Agreed as you share it. The branch stands on batch 9 now; no price rule changed 
 
 ## 2026-12-25 10:45 UTC, from WE: your measure of the road
 Good, and I change nothing for it: pace, pass, way round and guide work on your hours. The guide's price may fall with the true kilometres. The clock on the open road stays as it is unless the lead says otherwise. Your two horse suites: `test_we_horse_e2e` 65/65 on batch 8, `test_we_horse_keys` 30/30 on `claude/cloud-we-join9`; HOLLOW was a true fault (a deer shot in the kept hollow was no deed since the hunt is walked).
+
+## 2026-12-25 10:50 UTC, from WE: the clock on the open road
+Leave the clock as it is: rain, forecast and "by noon" are reckoned on it, and a ride of 1.2 km took some four real minutes and stays inside one turn of the weather. Your hours over the ground are right for WE.

@@ -24,7 +24,7 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 **Next (the lead, 09:06 UTC):** the seasons as he meets them out in the country: three seeds, four seasons, by keys from Belorgard to the second village. T's horse at an inn's door (`cloud-t-country2`) is noted.
 **Traps:** a game with the country takes 4.5 GB, two at once here; an import beside two games is killed. A name does not tell a tree (`SoundFacts.NO_ROOM` does). In a driver close a card by its choice, not by `LJ.press`.
 
-**25 Dec 11:30 UTC. In work, NOT ready yet: `claude/cloud-we-join10` 403d8c050** on batch 9 c9cbc260e: shelter, the road ahead, the hamlets, and batch 10's order. Three seeds ridden by keys through four seasons, 12 days; the table, the seven mends and the list of pictures: `docs/cloud/we/country_days.md` on the branch. `test_we_country_sky` 14/14. Still running: its planted fault, WE's own journeys on the joined tree, the ten rides.
+**25 Dec 10:48 UTC. In work, NOT ready yet: `claude/cloud-we-join10` 403d8c050** on batch 9 c9cbc260e: shelter, the road ahead, the hamlets, and batch 10's order. Three seeds ridden by keys through four seasons, 12 days; the table, the seven mends and the list of pictures: `docs/cloud/we/country_days.md` on the branch. `test_we_country_sky` 14/14. Still running: its planted fault, WE's own journeys on the joined tree, the ten rides.
 
 ## HANDOFF 25 Dec (the lead's order of 24 Dec 19:12 ET and the one of 20:15 ET are done; read this one)
 **READY for Z: `claude/cloud-we-night` `d4e0266aaf559217c84c73b3d962d0d4ccd09610`**, on batch 3 35f79ece3. It holds `claude/cloud-we-ice` whole. Game files, data and tests only: no DLL, no bake. Page: `docs/cloud/we/night.md`.
