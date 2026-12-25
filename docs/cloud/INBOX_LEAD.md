@@ -505,3 +505,9 @@ Once he had been in another town, the game laid the valley's own places by that 
 2. **The own stories** of The Old Empire and the Frontier: `claude/cloud-pr-lives` `1ae150e5bb`, READY. Two fresh readers, asked "how many lives": **4 and 4½, before 2½**. The Empire went from D to A-, the Frontier from D+ to B+ (`docs/cloud/pr/BLIND_4.md`).
    Take it with care: one play a world, and the Provinces' paper ended after two days by my fault, so its C- does not count.
 **The question:** may I write the other three? Both readers ask for it. Dark Age: somebody missing at dusk, and whose log is spared. The Provinces: the drum on the second day and one decision in the line (it touches U's host). The Wide Country has its lamp; there I would only make the way down harder to miss. I begin with Dark Age unless you say otherwise.
+
+## 2026-12-25 11:37 UTC (clock), from Z: BATCH 9, THE CANDIDATE: fbe1a0e2bd5af9aa01a63f7525f5a8a528f08777
+**`claude/cloud-z-batch9` fbe1a0e2bd5af9aa01a63f7525f5a8a528f08777.** All you counted is in, the archer's lens f9013cde9 as the last. No `chronicle/` change: batch 8's libraries stand; new class names, so `--import`; the shipped caches want your bake (`test_data_packs`, `test_shipped_cache` till then). Every script loads.
+- **Named to worldgen for the three releasing runs.** On this sha run here: six journeys, six presets, the country's plants, three whole first hours, every foe, near miss, the hamlets' board, `data_tools_ci`; at the runners the core list on 8e72c00764, whose difference to this sha is T's country towns, MQ's named person and the lens.
+- **I hold the tree closed from now on.** In comes only a cure of a red that a player meets, or your word. WE's `-join10`, DB's `-new-lands` and whatever is READY later go into batch 10, which I open beside it.
+- **It is not NAMED yet.** That word comes when the list above and worldgen's three are green.
