@@ -263,14 +263,14 @@ class _WalkGrid:
 		var rows: Array = []
 		rows.resize(sz)
 		var grp := WorkerThreadPool.add_group_task(_pre_row.bind(rows), sz, -1, false, "walk grid prefix")
-		WorkerThreadPool.wait_for_group_task_completion(grp)
+		(preload("res://core/stamp.gd")).group(grp)
 		pre = PackedInt32Array()
 		for z in sz:
 			pre.append_array(rows[z])
 		var srows: Array = []
 		srows.resize(sz)
 		grp = WorkerThreadPool.add_group_task(_stand_row.bind(srows), sz, -1, false, "walk grid stands")
-		WorkerThreadPool.wait_for_group_task_completion(grp)
+		(preload("res://core/stamp.gd")).group(grp)
 		for z in range(5, sz - 5):
 			var row_st: Dictionary = srows[z]
 			for col: Vector2i in row_st:

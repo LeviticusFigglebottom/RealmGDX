@@ -103,7 +103,7 @@ func _done() -> bool:
 	if _tasks.has(_task):
 		if not WorkerThreadPool.is_task_completed(_task):
 			return false
-		WorkerThreadPool.wait_for_task_completion(_task)
+		(preload("res://core/stamp.gd")).wait(_task)
 		_tasks.erase(_task)
 	_task = -1
 	return true
@@ -113,14 +113,14 @@ func _done() -> bool:
 static func _reap() -> void:
 	for i in range(_tasks.size() - 1, -1, -1):
 		if WorkerThreadPool.is_task_completed(_tasks[i]):
-			WorkerThreadPool.wait_for_task_completion(_tasks[i])
+			(preload("res://core/stamp.gd")).wait(_tasks[i])
 			_tasks.remove_at(i)
 
 
 ## Waits for whoever is still being made (the end of the game, tests).
 static func settle() -> void:
 	for t: int in _tasks:
-		WorkerThreadPool.wait_for_task_completion(t)
+		(preload("res://core/stamp.gd")).wait(t)
 	_tasks.clear()
 
 

@@ -300,7 +300,7 @@ class Batch:
 	## Adds every surface of a native VoxelVolume mesh ("glow" surfaces go to the glow bucket).
 	func add_mesh(m: ArrayMesh, xf: Transform3D) -> void:
 		for si in m.get_surface_count():
-			add_arrays(m.surface_get_arrays(si), xf, m.surface_get_name(si) == "glow")
+			add_arrays((preload("res://core/stamp.gd")).read(m, si), xf, m.surface_get_name(si) == "glow")
 
 	func is_empty() -> bool:
 		return v.is_empty() and gv.is_empty()

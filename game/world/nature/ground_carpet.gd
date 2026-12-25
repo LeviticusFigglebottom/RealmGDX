@@ -160,12 +160,12 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	for j: Array in _jobs:
-		WorkerThreadPool.wait_for_task_completion(j[0])
+		(preload("res://core/stamp.gd")).wait(j[0])
 	_jobs.clear()
 	_busy.clear()
 	for t: int in [_pack_task, _build_task]:
 		if t >= 0:
-			WorkerThreadPool.wait_for_task_completion(t)
+			(preload("res://core/stamp.gd")).wait(t)
 	_pack_task = -1
 	_build_task = -1
 	_todo.clear()
@@ -204,7 +204,7 @@ func _process(dt: float) -> void:
 	if _build_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_build_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_build_task)
+		(preload("res://core/stamp.gd")).wait(_build_task)
 		_build_task = -1
 	if not _built.is_empty():
 		for k: String in _built:
@@ -351,7 +351,7 @@ func _gather() -> void:
 		var j: Array = _jobs[k]
 		if not WorkerThreadPool.is_task_completed(j[0]):
 			continue
-		WorkerThreadPool.wait_for_task_completion(j[0])
+		(preload("res://core/stamp.gd")).wait(j[0])
 		_jobs.remove_at(k)
 		var out: Array = j[2]
 		for i in (j[1] as Array).size():
@@ -360,7 +360,7 @@ func _gather() -> void:
 			(_cells[e[0]] as Dictionary)[e[1]] = out[i]
 		_dirty = true
 	if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
-		WorkerThreadPool.wait_for_task_completion(_pack_task)
+		(preload("res://core/stamp.gd")).wait(_pack_task)
 		_pack_task = -1
 		_todo = _meshes.keys()
 		_sums = [0, 0, 0]

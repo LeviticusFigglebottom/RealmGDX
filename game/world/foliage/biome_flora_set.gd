@@ -59,7 +59,7 @@ func let_go() -> void:
 	_helpers = -1
 	_mutex.unlock()
 	if grp >= 0:
-		WorkerThreadPool.wait_for_group_task_completion(grp)
+		(preload("res://core/stamp.gd")).group(grp)
 
 
 static func is_tree_spec(spec: Dictionary) -> bool:
@@ -108,7 +108,7 @@ func ensure() -> void:
 		OS.delay_msec(2)
 	_mutex.lock()
 	if _helpers >= 0 and WorkerThreadPool.is_group_task_completed(_helpers):
-		WorkerThreadPool.wait_for_group_task_completion(_helpers)
+		(preload("res://core/stamp.gd")).group(_helpers)
 		_helpers = -1
 	build_ms = Time.get_ticks_msec() - _t0
 	_mutex.unlock()

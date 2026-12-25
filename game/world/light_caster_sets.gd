@@ -207,7 +207,7 @@ func _poll_sway(wait: bool) -> void:
 			continue
 		if not wait and not WorkerThreadPool.is_task_completed(int(j[0])):
 			continue
-		WorkerThreadPool.wait_for_task_completion(int(j[0]))
+		(preload("res://core/stamp.gd")).wait(int(j[0]))
 		_sway_job[s] = []
 		var m: ArrayMesh = (j[2] as Array)[0]
 		if m != null:
@@ -232,7 +232,7 @@ func flush_pending() -> void:
 func _exit_tree() -> void:
 	for j: Array in _sway_job:
 		if not j.is_empty():
-			WorkerThreadPool.wait_for_task_completion(int(j[0]))
+			(preload("res://core/stamp.gd")).wait(int(j[0]))
 	for s in _sway_job.size():
 		_sway_job[s] = []
 

@@ -1042,7 +1042,7 @@ func read_surface(key: String, si: int) -> void:
 	# The raw buffers only (a copy): a worker decodes them (decode_raw) for merging and reads them for the stand-ins.
 	# Decoded here by the rendering server they cost the main thread 13 ms a surface on average, 87 ms at worst.
 	var raw := RenderingServer.mesh_get_surface(msh.get_rid(), si)
-	var rec := [{"raw": raw} if raw_decodable(raw) else msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"]
+	var rec := [{"raw": raw} if raw_decodable(raw) else (preload("res://core/stamp.gd")).read(msh, si), msh.surface_get_name(si) == "glow"]
 	_mutex.lock()
 	if not _surfs.has(key):
 		_surfs[key] = []
@@ -1178,7 +1178,7 @@ func mesh_arrays(m: ArrayMesh) -> Array:
 		return have
 	var out: Array = []
 	for si in m.get_surface_count():
-		out.append([m.surface_get_arrays(si), m.surface_get_name(si) == "glow"])
+		out.append([(preload("res://core/stamp.gd")).read(m, si), m.surface_get_name(si) == "glow"])
 	_mutex.lock()
 	_read[m] = out
 	_mutex.unlock()
@@ -1270,7 +1270,7 @@ func _variant_arrays(key: String, pf: Dictionary) -> Array:
 	if fresh:                                  # tools and tests: not read back yet
 		var m: ArrayMesh = pf["mesh"]
 		for si in m.get_surface_count():
-			s.append([m.surface_get_arrays(si), m.surface_get_name(si) == "glow"])
+			s.append([(preload("res://core/stamp.gd")).read(m, si), m.surface_get_name(si) == "glow"])
 	if s.size() > 2 or fresh or (s.size() == 2 and bool(s[0][1]) == bool(s[1][1])):
 		var bt := Kit.Batch.new()
 		for sf: Array in s:

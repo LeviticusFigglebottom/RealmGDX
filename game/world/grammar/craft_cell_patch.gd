@@ -333,7 +333,7 @@ func cancel() -> void:
 
 func _wait_task() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		(preload("res://core/stamp.gd")).wait(_task)
 		_task = -1
 
 
@@ -571,7 +571,7 @@ static func cell_digest(p_ow: Node, key: int) -> Dictionary:
 	var mi := root.get_node_or_null("Craft_%02d" % key) as MeshInstance3D if root != null else null
 	if mi == null or mi.mesh == null or mi.mesh.get_surface_count() == 0:
 		return {"hash": "", "degenerate": 0, "sites": 0}
-	var a := mi.mesh.surface_get_arrays(0)
+	var a := (preload("res://core/stamp.gd")).read(mi.mesh, 0)
 	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 	var w: Dictionary = d.get("index_writes", {})
 	var degenerate := 0
@@ -594,7 +594,7 @@ static func cell_digest(p_ow: Node, key: int) -> Dictionary:
 		n_sites += 1
 		hc.update(str(smi.transform).to_utf8_buffer())
 		for k2 in smi.mesh.get_surface_count():
-			var sa := smi.mesh.surface_get_arrays(k2)
+			var sa := (preload("res://core/stamp.gd")).read(smi.mesh, k2)
 			hc.update((sa[Mesh.ARRAY_VERTEX] as PackedVector3Array).to_byte_array())
 			hc.update((sa[Mesh.ARRAY_COLOR] as PackedColorArray).to_byte_array())
 	return {"hash": hc.finish().hex_encode(), "degenerate": degenerate, "sites": n_sites}

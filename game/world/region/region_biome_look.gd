@@ -94,7 +94,7 @@ func start(p_design: RegionDesign, wait_now := false, remap := {}) -> void:
 func wait() -> void:
 	if _grp < 0:
 		return
-	WorkerThreadPool.wait_for_group_task_completion(_grp)
+	(preload("res://core/stamp.gd")).group(_grp)
 	_grp = -1
 	map_ms = (Time.get_ticks_usec() - _t0) / 1000.0
 	map = Image.create_from_data(map_n, map_n, false, Image.FORMAT_RGBA8, _map_bytes)
@@ -102,7 +102,7 @@ func wait() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _grp >= 0:
-		WorkerThreadPool.wait_for_group_task_completion(_grp)   # never leave the map's workers behind
+		(preload("res://core/stamp.gd")).group(_grp)   # never leave the map's workers behind
 		_grp = -1
 
 

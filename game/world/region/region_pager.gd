@@ -473,7 +473,7 @@ static func _nearest_in(rects: Array, x: float, z: float, inset: float) -> Vecto
 ## surfaces) is answered only by this thread, and a bare wait here stood still for ever when the world was closed over a growing town.
 static func _join(task: int) -> void:
 	_CraftJob.serve_growth(task, false)
-	WorkerThreadPool.wait_for_task_completion(task)
+	(preload("res://core/stamp.gd")).wait(task)
 
 
 func _exit_tree() -> void:
@@ -665,7 +665,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 	_near_blocks.clear()
 	for k in range(_drop_tasks.size() - 1, -1, -1):
 		if WorkerThreadPool.is_task_completed(_drop_tasks[k]):
-			WorkerThreadPool.wait_for_task_completion(_drop_tasks[k])
+			(preload("res://core/stamp.gd")).wait(_drop_tasks[k])
 			_drop_tasks.remove_at(k)
 	var building := 0
 	var next: Page = null
@@ -678,7 +678,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 		if pg.task >= 0:
 			if WorkerThreadPool.is_task_completed(pg.task):
 				var tp := Time.get_ticks_usec()
-				WorkerThreadPool.wait_for_task_completion(pg.task)
+				(preload("res://core/stamp.gd")).wait(pg.task)
 				pg.task = -1
 				# Ready is a promise that the field is there and whole: every block and quad of the page reads it on a worker. (A page
 				# once stood ready without one: null fields and empty arrays in the workers, then a crash.)
@@ -802,7 +802,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 	for b in _near_blocks:                  # a held arrival's place is a focus point too (ValleyWorld._region_focus_points)
 		if b.state == WORKING:
 			if WorkerThreadPool.is_task_completed(b.task):
-				WorkerThreadPool.wait_for_task_completion(b.task)
+				(preload("res://core/stamp.gd")).wait(b.task)
 				b.task = -1
 				b.state = COMMITTING
 				_note("block_job_ms", b.out["ms"])
@@ -1052,7 +1052,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		var gj: Array = _grow[k]
 		if not WorkerThreadPool.is_task_completed(gj[0]):
 			continue
-		WorkerThreadPool.wait_for_task_completion(gj[0])
+		(preload("res://core/stamp.gd")).wait(gj[0])
 		_grow.remove_at(k)
 		var key: String = gj[1]
 		_key_state[key] = 2
@@ -1081,7 +1081,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 	for run2 in site_runs:
 		if run2.state == WORKING:
 			if WorkerThreadPool.is_task_completed(run2.task):
-				WorkerThreadPool.wait_for_task_completion(run2.task)
+				(preload("res://core/stamp.gd")).wait(run2.task)
 				run2.task = -1
 				run2.state = COMMITTING
 				for up: Array in run2.out.get("uploads", []):
@@ -1118,7 +1118,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		_want_far_sites()
 		_store_next()
 	if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
-		WorkerThreadPool.wait_for_task_completion(_pack_task)
+		(preload("res://core/stamp.gd")).wait(_pack_task)
 		_pack_task = -1
 	if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
 		_packed_at = Time.get_ticks_msec()
@@ -1130,7 +1130,7 @@ func _store_next() -> void:
 	if _store_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_store_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_store_task)
+		(preload("res://core/stamp.gd")).wait(_store_task)
 		_store_task = -1
 	if _to_store.is_empty():
 		for prop: Dictionary in sites_kit.props_to_store():
@@ -1402,7 +1402,7 @@ func _want_far_sites() -> void:
 	# 1. What the disk has: one site after another on a low-priority worker, the nearest first.
 	if _far_look != null:
 		if WorkerThreadPool.is_task_completed(_far_look_task):
-			WorkerThreadPool.wait_for_task_completion(_far_look_task)
+			(preload("res://core/stamp.gd")).wait(_far_look_task)
 			var got: Dictionary = _far_look.far
 			_far_look.far_state = FAR_FOUND
 			if not got.has("arrays"):
@@ -1462,7 +1462,7 @@ func _far_step() -> void:
 	if _far_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_far_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_far_task)
+		(preload("res://core/stamp.gd")).wait(_far_task)
 		_far_task = -1
 		if _far_key != "":
 			_far_todo.erase(_far_key)
@@ -1791,7 +1791,7 @@ static func bridge_mesh(parts: Array) -> ArrayMesh:
 	for part: Array in parts:
 		var bm := BoxMesh.new()
 		bm.size = part[1]
-		var a := bm.get_mesh_arrays()
+		var a := (preload("res://core/stamp.gd")).box(bm)
 		var pv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var pn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
 		var pi: PackedInt32Array = a[Mesh.ARRAY_INDEX]
@@ -2593,7 +2593,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 ## the blocks do: the nearest wanted quad is built on a worker, one at a time; one beyond reach is let go.
 func _want_far(focus: Array[Vector3]) -> void:
 	if _home_far_task >= 0 and WorkerThreadPool.is_task_completed(_home_far_task):
-		WorkerThreadPool.wait_for_task_completion(_home_far_task)
+		(preload("res://core/stamp.gd")).wait(_home_far_task)
 		_home_far_task = -1
 		_misc_steps.append(func() -> void:
 			home_far = _home_far_slot["node"]
@@ -2605,7 +2605,7 @@ func _want_far(focus: Array[Vector3]) -> void:
 	for k in _far_jobs.size():
 		var job: Array = _far_jobs[k]
 		if WorkerThreadPool.is_task_completed(job[0]):
-			WorkerThreadPool.wait_for_task_completion(job[0])
+			(preload("res://core/stamp.gd")).wait(job[0])
 			_far_jobs.remove_at(k)
 			_misc_steps.append(_step_far_ground.bind(job[1] as Dictionary, job[2] as Vector2i))
 			_far_dispatch()
@@ -2614,7 +2614,7 @@ func _want_far(focus: Array[Vector3]) -> void:
 	for k2 in _site_far_jobs.size():
 		var sj: Array = _site_far_jobs[k2]
 		if WorkerThreadPool.is_task_completed(sj[0]):
-			WorkerThreadPool.wait_for_task_completion(sj[0])
+			(preload("res://core/stamp.gd")).wait(sj[0])
 			_site_far_jobs.remove_at(k2)
 			_site_far_pending += 1
 			_misc_steps.append(_step_far_sites.bind(sj[1] as Dictionary, sj[2] as Vector2i))
@@ -2625,7 +2625,7 @@ func _want_far(focus: Array[Vector3]) -> void:
 		var q := _quad_busy
 		if not WorkerThreadPool.is_task_completed(q.task):
 			return
-		WorkerThreadPool.wait_for_task_completion(q.task)
+		(preload("res://core/stamp.gd")).wait(q.task)
 		q.task = -1
 		_quad_busy = null
 		far_stats["quad_ms_max"] = maxf(float(far_stats.get("quad_ms_max", 0.0)), float(q.out["ms"]))
@@ -2741,7 +2741,7 @@ func _free_unhung() -> void:
 	if _free_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_free_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_free_task)
+		(preload("res://core/stamp.gd")).wait(_free_task)
 		_free_task = -1
 	var batch := _unhung
 	var vals := _unhung_vals
@@ -3017,7 +3017,7 @@ func _uploading() -> bool:
 		return false
 	if not WorkerThreadPool.is_task_completed(_up_task):
 		return true
-	WorkerThreadPool.wait_for_task_completion(_up_task)
+	(preload("res://core/stamp.gd")).wait(_up_task)
 	_up_task = -1
 	return false
 

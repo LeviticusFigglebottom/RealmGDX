@@ -57,7 +57,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		_stop = true
 		if _task >= 0:                    # written out: an object on its way out can no longer call itself
-			WorkerThreadPool.wait_for_task_completion(_task)
+			(preload("res://core/stamp.gd")).wait(_task)
 			_task = -1
 
 
@@ -133,7 +133,7 @@ func tick(dt: float, mats: Array) -> void:
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		(preload("res://core/stamp.gd")).wait(_task)
 		_task = -1
 		var tex := ImageTexture.create_from_image(Image.create_from_data(size, size * SHEETS.size(), false, Image.FORMAT_RGBA8, _bytes))
 		for m: Variant in mats:

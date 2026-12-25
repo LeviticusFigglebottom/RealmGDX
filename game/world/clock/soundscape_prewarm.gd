@@ -64,7 +64,7 @@ func poll() -> bool:
 		if not WorkerThreadPool.is_task_completed(_tasks[i]):
 			all_done = false
 			continue
-		WorkerThreadPool.wait_for_task_completion(_tasks[i])
+		(preload("res://core/stamp.gd")).wait(_tasks[i])
 		_tasks[i] = -1
 		var wav: AudioStreamWAV = (_results[i] as Array)[0] as AudioStreamWAV
 		(_results[i] as Array)[0] = null
@@ -85,7 +85,7 @@ func poll() -> bool:
 func finish() -> void:
 	for i in _tasks.size():
 		if _tasks[i] >= 0:
-			WorkerThreadPool.wait_for_task_completion(_tasks[i])
+			(preload("res://core/stamp.gd")).wait(_tasks[i])
 			_tasks[i] = -1
 	_results.clear()
 	_done = true

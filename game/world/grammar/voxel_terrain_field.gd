@@ -109,7 +109,7 @@ func _wait_group(grp: int) -> void:
 	if high_priority:
 		LoadTrace.wait_group(grp)
 	else:
-		WorkerThreadPool.wait_for_group_task_completion(grp)
+		(preload("res://core/stamp.gd")).group(grp)
 
 
 func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = []) -> void:

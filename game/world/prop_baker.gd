@@ -199,7 +199,7 @@ static func _shared_material(mi: MeshInstance3D, held_mats: Dictionary) -> Mater
 
 ## Which attributes a mesh's surfaces carry (parts merge only with parts that carry the same).
 static func _format_key(mesh: Mesh) -> String:
-	var a := mesh.surface_get_arrays(0)
+	var a := (preload("res://core/stamp.gd")).read(mesh, 0)
 	var k := ""
 	for i in [Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]:
 		k += "1" if a[i] != null and a[i].size() > 0 else "0"
@@ -223,7 +223,7 @@ static func _merge_shared(p: Node3D, group: Array, mat: Material) -> MeshInstanc
 		var nb := xf.basis.inverse().transposed()
 		var flip := xf.basis.determinant() < 0.0
 		for s in mi.mesh.get_surface_count():
-			var arr := mi.mesh.surface_get_arrays(s)
+			var arr := (preload("res://core/stamp.gd")).read(mi.mesh, s)
 			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 			var base := verts.size()
 			for i in v.size():
@@ -479,7 +479,7 @@ static func _merge(p: Node3D, group: Array) -> MeshInstance3D:
 		var nb := xf.basis.inverse().transposed()
 		var flip := xf.basis.determinant() < 0.0
 		for s in mi.mesh.get_surface_count():
-			var arr := mi.mesh.surface_get_arrays(s)
+			var arr := (preload("res://core/stamp.gd")).read(mi.mesh, s)
 			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 			var nrm: Variant = arr[Mesh.ARRAY_NORMAL]
 			var vc: Variant = arr[Mesh.ARRAY_COLOR]

@@ -126,10 +126,10 @@ func setup(p_fauna: RegionFauna, opts: Dictionary = {}) -> void:
 
 func teardown() -> void:
 	if _task != -1:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		(preload("res://core/stamp.gd")).wait(_task)
 		_task = -1
 	if _warm != -1:
-		WorkerThreadPool.wait_for_task_completion(_warm)
+		(preload("res://core/stamp.gd")).wait(_warm)
 		_warm = -1
 	if _creature_dir != "":
 		CreatureSpec.remove_dir(_creature_dir)
@@ -186,7 +186,7 @@ func tick(dt: float, viewers: Array) -> void:
 	var t3 := Time.get_ticks_usec()
 	if visuals:
 		if not _models_ready and _warm != -1 and WorkerThreadPool.is_task_completed(_warm):
-			WorkerThreadPool.wait_for_task_completion(_warm)
+			(preload("res://core/stamp.gd")).wait(_warm)
 			_warm = -1
 			_models_ready = true
 		_draw(picked, dt)
@@ -201,7 +201,7 @@ func tick(dt: float, viewers: Array) -> void:
 ## viewer's reach.
 func _stream(pts: Array[Vector3]) -> void:
 	if _task != -1 and WorkerThreadPool.is_task_completed(_task):
-		WorkerThreadPool.wait_for_task_completion(_task)
+		(preload("res://core/stamp.gd")).wait(_task)
 		_task = -1
 		for k: int in _batch_out:
 			_cells[k] = _batch_out[k]

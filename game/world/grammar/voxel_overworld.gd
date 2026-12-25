@@ -399,7 +399,7 @@ func _finish_pf_writes() -> void:
 
 func _finish_terrain_write() -> void:
 	if _terrain_write >= 0:
-		WorkerThreadPool.wait_for_task_completion(_terrain_write)
+		(preload("res://core/stamp.gd")).wait(_terrain_write)
 		_terrain_write = -1
 
 
@@ -1710,7 +1710,7 @@ func _read_ready_prefab() -> bool:
 	var msh: ArrayMesh = pm["mesh"]
 	var surfs: Array = []
 	for si in msh.get_surface_count():
-		surfs.append([msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"])
+		surfs.append([(preload("res://core/stamp.gd")).read(msh, si), msh.surface_get_name(si) == "glow"])
 	pm["surfaces"] = surfs
 	_reads_n += 1
 	return true
@@ -1780,7 +1780,7 @@ func _build_dressing(between := Callable()) -> void:
 		if read_all and not pm.has("surfaces"):
 			var msh: ArrayMesh = pm["mesh"]
 			for si in msh.get_surface_count():
-				surfs.append([msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"])
+				surfs.append([(preload("res://core/stamp.gd")).read(msh, si), msh.surface_get_name(si) == "glow"])
 				if t_first_read < 0:
 					t_first_read = Time.get_ticks_msec() - tt   # P1 perf: the first read also runs the queued uploads
 		if read_all and not bool(pm.get("pf_cached", false)) and not surfs.is_empty():
@@ -2214,7 +2214,7 @@ func _build_water() -> void:
 	out.resize(tiles)
 	var grp := WorkerThreadPool.add_group_task(_water_task.bind(out), tiles, -1, true, "voxel water")
 	LoadTrace.wait_group(grp)
-	WorkerThreadPool.wait_for_task_completion(ft)
+	(preload("res://core/stamp.gd")).wait(ft)
 	_mount_falls(falls[0] as Array)
 	var batch := Kit.Batch.new()
 	for t in tiles:

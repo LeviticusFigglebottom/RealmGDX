@@ -587,7 +587,7 @@ func _wake_some(tw: Town, budget_us: int) -> bool:
 	if tw.wake_task >= 0:
 		if budget_us >= 0 and not WorkerThreadPool.is_task_completed(tw.wake_task):
 			return false
-		WorkerThreadPool.wait_for_task_completion(tw.wake_task)
+		(preload("res://core/stamp.gd")).wait(tw.wake_task)
 		tw.wake_task = -1
 	var t0 := Time.get_ticks_usec()
 	var rec := tw.rec
@@ -632,7 +632,7 @@ func _sleep(tw: Town) -> void:
 	if not tw.live and not tw.waking:
 		return
 	if tw.wake_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(tw.wake_task)
+		(preload("res://core/stamp.gd")).wait(tw.wake_task)
 		tw.wake_task = -1
 	tw.waking = false
 	tw.wake_pieces = {}

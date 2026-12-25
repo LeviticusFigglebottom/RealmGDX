@@ -28,7 +28,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		(preload("res://core/stamp.gd")).wait(_task)
 		_task = -1
 
 
@@ -81,7 +81,7 @@ func _process(dt: float) -> void:
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		(preload("res://core/stamp.gd")).wait(_task)
 		_task = -1
 		_loop = AudioStreamWAV.new()
 		_loop.format = AudioStreamWAV.FORMAT_16_BITS

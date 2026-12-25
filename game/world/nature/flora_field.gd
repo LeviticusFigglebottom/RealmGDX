@@ -107,7 +107,7 @@ func _far_step() -> void:
 	if _far_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_far_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_far_task)
+		(preload("res://core/stamp.gd")).wait(_far_task)
 		_far_task = -1
 	if not _far_out.is_empty():
 		# A few thousand trees a frame, each set in a MultiMesh of its own size.
@@ -263,10 +263,10 @@ func stands_at(p: Vector3) -> bool:
 
 func _exit_tree() -> void:
 	if _far_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_far_task)
+		(preload("res://core/stamp.gd")).wait(_far_task)
 		_far_task = -1
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		(preload("res://core/stamp.gd")).wait(_task)
 		_task = -1
 		_dirty = true                            # parked with a refill under way: ask again on coming back
 
@@ -276,7 +276,7 @@ func _process(_dt: float) -> void:
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		(preload("res://core/stamp.gd")).wait(_task)
 		_task = -1
 		_show()
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])

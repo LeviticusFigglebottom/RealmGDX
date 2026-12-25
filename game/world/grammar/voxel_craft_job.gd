@@ -151,7 +151,7 @@ static func serve_growth(task: int, group: bool) -> void:
 func wait_quiet() -> void:
 	if _grp >= 0:
 		serve_growth(_grp, true)
-		WorkerThreadPool.wait_for_group_task_completion(_grp)
+		(preload("res://core/stamp.gd")).group(_grp)
 		_grp = -1
 
 
@@ -160,13 +160,13 @@ func wait_quiet() -> void:
 ## running on this object: wait for them before its memory goes, and reclaim the pool's group.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _pf_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_pf_task)
+		(preload("res://core/stamp.gd")).wait(_pf_task)
 		_pf_task = -1
 	if what == NOTIFICATION_PREDELETE and _grp >= 0:
 		push_warning("VoxelCraftJob freed before wait(): waiting for its worker tasks")
 		# Not LoadTrace.wait_group: this may run at shutdown, after LoadTrace's static vars are gone.
 		serve_growth(_grp, true)
-		WorkerThreadPool.wait_for_group_task_completion(_grp)
+		(preload("res://core/stamp.gd")).group(_grp)
 		_grp = -1
 
 
@@ -274,7 +274,7 @@ func write_pf_caches(items: Array) -> void:
 
 func wait_pf_writes() -> void:
 	if _pf_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_pf_task)
+		(preload("res://core/stamp.gd")).wait(_pf_task)
 		_pf_task = -1
 
 
@@ -443,7 +443,7 @@ static func prefab_surfaces(pf: Dictionary) -> Array:
 	var msh: ArrayMesh = pf.get("mesh")
 	if msh != null:
 		for si in msh.get_surface_count():
-			out.append([msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"])
+			out.append([(preload("res://core/stamp.gd")).read(msh, si), msh.surface_get_name(si) == "glow"])
 	return out
 
 

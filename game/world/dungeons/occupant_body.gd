@@ -68,7 +68,7 @@ static func bake(rig: Dictionary) -> ArrayMesh:
 			if ch is MeshInstance3D and is_instance_valid((ch as MeshInstance3D).mesh):
 				var m := (ch as MeshInstance3D).mesh
 				for si in m.get_surface_count():
-					_append(acc[1 if str(m.surface_get_name(si)) == "glow" else 0], m.surface_get_arrays(si), cxf, xf.origin, part)
+					_append(acc[1 if str(m.surface_get_name(si)) == "glow" else 0], (preload("res://core/stamp.gd")).read(m, si), cxf, xf.origin, part)
 			else:
 				stack.append([ch, cxf])
 	tmp.free()

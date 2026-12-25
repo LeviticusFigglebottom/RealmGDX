@@ -125,7 +125,7 @@ func _build_all_parallel() -> void:
 		var lo := k * CHUNK
 		faces_out[i] = vol.build_collision(lo, lo + Vector2i(CHUNK, CHUNK), S, off_v),
 		keys.size(), -1, true, "hamlet collision")
-	WorkerThreadPool.wait_for_group_task_completion(g)
+	(preload("res://core/stamp.gd")).group(g)
 	for i in keys.size():
 		stream._set_body(keys[i], faces_out[i])
 
@@ -325,7 +325,7 @@ func build_visuals(mat: Material, glow: Material, rect := Rect2i()) -> void:
 		var cr := chunks[i]
 		meshes[i] = vol.build_mesh(cr.position, cr.end, S, off_v),
 		chunks.size(), BUILD_TASKS, true, "hamlet visuals")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	(preload("res://core/stamp.gd")).group(grp)
 	for i in meshes.size():
 		var m: ArrayMesh = meshes[i]
 		if m == null or m.get_surface_count() == 0:
@@ -378,7 +378,7 @@ func _build_shadow_soups(r: Rect2i) -> void:
 			var rr: Rect2i = missing[j][1]
 			built[j] = vol.build_collision(rr.position, rr.end, S, off_v),
 			missing.size(), -1, true, "hamlet shadow soups")
-		WorkerThreadPool.wait_for_group_task_completion(g)
+		(preload("res://core/stamp.gd")).group(g)
 		for j in missing.size():
 			(faces[int(missing[j][0])] as Array).append(built[j])
 	for i in areas.size():
