@@ -719,6 +719,8 @@ func _process(_dt: float) -> void:
 
 # ------------------------------------------------------------------ swimming rules
 
+const REST_LOAD := 0.12        # SwimController.load_of: with more than this about him nobody rests on the water
+
 ## The valley's swimming rules for `slot` over `dt` seconds (see the class doc).
 func _tick_swim(slot: int, dt: float) -> void:
 	var sess := _session()
@@ -728,11 +730,22 @@ func _tick_swim(slot: int, dt: float) -> void:
 	var sst := sess.swim.state_of(slot)
 	var swimming := bool(sst.get("swimming", false))
 	if swimming and a.vitals != null:
-		var cost := rf("swim", "stroke_cost", 3.0) if a.move_dir.length_squared() > 0.01 else rf("swim", "tread_cost", 0.6)
-		a.vitals.spend(cost * dt)
-		if a.vitals.stamina <= 5.0:
+		var kg := float(sst.get("armour_mass_kg", 0.0))
+		var load := SwimController.load_of(kg)
+		var goes := a.move_dir.length_squared() > 0.01
+		var cost := (rf("swim", "stroke_cost", 3.0) if goes else rf("swim", "tread_cost", 0.6)) * (1.0 + rf("swim", "load_cost", 3.0) * load)
+		if goes or load > REST_LOAD:                       # (who lies still and light on the water gets his wind back: RigActor.swim_rest)
+			a.vitals.spend(cost * dt)
+		a.swim_rest = 0.0 if goes or sess.swim.fight_of(slot) > 0.0 else rf("swim", "rest_regen", 0.15) * maxf(0.0, 1.0 - load / REST_LOAD)
+		if kg >= rf("swim", "warn_load_kg", 3.0):
+			_warn(slot, "load", prompt("load"))
+		if sess.swim.fight_of(slot) > 0.0:
+			_warn(slot, "fight", prompt("fight"))
+		else:
+			_warned.erase("%d:fight" % slot)
+		if a.vitals.stamina <= 30.0:
 			_warn(slot, "tired", prompt("tired"))
-		elif a.vitals.stamina > 30.0:
+		elif a.vitals.stamina > 50.0:
 			_warned.erase("%d:tired" % slot)
 	var breath := float(sst.get("breath", 100.0))
 	var under := bool(sst.get("head_under", false))
@@ -744,8 +757,13 @@ func _tick_swim(slot: int, dt: float) -> void:
 		_warn(slot, "armour", prompt("armour"))
 	elif not under:
 		_warned.erase("%d:armour" % slot)
-	if breath <= 0.0 and under and a.vitals != null and not a.is_down():
-		_choke(slot, a, float(sst.get("water_y", a.global_position.y)), dt)
+	if not swimming:
+		_warned.erase("%d:load" % slot)
+		_warned.erase("%d:fight" % slot)
+	if sess.swim.fight_of(slot) >= 1.0 and swimming and a.vitals != null and not a.is_down():
+		_choke(slot, a, dt, a.vitals.max_hp / maxf(rf("swim", "gone_s", 3.0), 0.1))
+	elif breath <= 0.0 and under and a.vitals != null and not a.is_down():
+		_choke(slot, a, dt, rf("swim", "choke_hp_s", 14.0))
 	elif not under and _gasp_lock.has(slot):
 		_gasp_lock.erase(slot)
 		if not a.is_down():
@@ -756,17 +774,14 @@ func _tick_swim(slot: int, dt: float) -> void:
 
 ## No breath and the head under: the water takes his health until he is up; at none left it has beaten him. The fall is
 ## the actor's own (defeat.json's "environment": down, or dead in a permadeath journey); what comes of it is `rescue`.
-func _choke(slot: int, a: RigActor, water_y: float, dt: float) -> void:
+func _choke(slot: int, a: RigActor, dt: float, hp_s: float) -> void:
 	if not _gasp_lock.has(slot):
 		_gasp_lock[slot] = true
 		_toast(prompt("choke"))
-	a.vitals.hp -= rf("swim", "choke_hp_s", 14.0) * dt
+	a.vitals.hp -= hp_s * dt
 	if a.vitals.hp > 0.0:
 		return
 	drowned[slot] = a.global_position
-	if is_finite(water_y):                       # he comes up, and lies on the water until somebody has him
-		a.global_position.y = water_y - SwimController.BODY_HEIGHT * SwimController.TARGET_FLOAT_FRAC
-	a.velocity = Vector3.ZERO
 	a._fall({"attacker": null, "family": &"water", "kind": &"environment", "dtype": "crush", "zone": &"torso"}, Vector3.ZERO, 0)
 
 

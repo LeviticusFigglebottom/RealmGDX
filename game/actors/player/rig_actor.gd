@@ -546,7 +546,7 @@ func dodge(dir: Vector3) -> bool:
 ## One simulation step (public so hosts and tests can step deterministically).
 func tick(dt: float) -> void:
 	_clock += dt
-	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)) * float(skill_mods.get("stamina_regen_mult", 1.0)) * heat_wind)  # cloud SK; X: Maren's bond; WE: heat
+	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)) * float(skill_mods.get("stamina_regen_mult", 1.0)) * heat_wind * (swim_rest if is_swimming and slot >= 0 else 1.0))  # cloud SK; X: Maren's bond; WE: heat
 	_stance_switch = maxf(0.0, _stance_switch - dt)
 	_riposte = maxf(0.0, _riposte - dt)
 	if fsm.state == ActionFSM.State.BLOCK:
@@ -598,7 +598,8 @@ func _move(dt: float) -> void:
 	var fwd := global_transform.basis.z
 	var md := move_dir.normalized() if move_dir.length_squared() > 0.0001 else Vector3.ZERO
 	var forwardish := md.dot(fwd) > 0.3
-	var can_sprint := sprint and forwardish and not crouched and not vitals.is_winded() and not is_down() and sitting == &"" and move_dir.length_squared() > 0.01
+	var can_sprint := sprint and forwardish and not crouched and not vitals.is_winded() and not is_down() and sitting == &"" and move_dir.length_squared() > 0.01 \
+		and not (is_swimming and slot >= 0 and vitals.stamina < CRAWL_LEAVES * vitals.max_stamina)      # the last of his wind is for the bank
 	if can_sprint:
 		sprint_ramp = minf(1.0, sprint_ramp + dt / SPRINT_RAMP_SEC)
 	else:
@@ -637,7 +638,7 @@ func _move(dt: float) -> void:
 	var want := way * move_speed * busy_slow
 	if is_swimming:
 		want *= float(athletic_mods.get("swim_mult", 1.0))  # cloud SK: the stroke
-		want *= lerpf(1.0, STROKE_PLATE, smoothstep(15.0, 40.0, float(_swim_info.get("armour_mass_kg", 0.0))))      # (on the bed as well)
+		want *= lerpf(1.0, STROKE_PLATE, SwimController.load_of(float(_swim_info.get("armour_mass_kg", 0.0))))      # (on the bed as well)
 	else:
 		want *= ground_pace
 	# Dodge: a quick hop along the chosen direction, decaying.
@@ -675,6 +676,7 @@ func _move(dt: float) -> void:
 	var vy_dry := velocity.y
 	if swim_controller != null:
 		var slot_key := SwimController.actor_key(slot, actor_id)
+		swim_controller.set_wind(slot_key, 0.0 if vitals.is_winded() else vitals.stamina / maxf(vitals.max_stamina, 1.0))
 		swim_info = swim_controller.step_actor(slot_key, self, want, swim_vertical, want_jump, dt)
 	in_water = bool(swim_info.get("in_water", false))
 	is_swimming = bool(swim_info.get("swimming", false))
@@ -1684,6 +1686,9 @@ var stroke_n := 0                    # hands that went in so far; the last one's
 var stroke_at := Vector3.ZERO
 var stroke_k := 0.0
 var _swim_info := {}
+var swim_rest := 1.0             # how much of his wind comes back while he swims (the valley's rule: ValleyWater)
+var _beat_was := 0.0
+const CRAWL_LEAVES := 0.25
 var _wake: SwimWake = null
 
 
@@ -1701,8 +1706,8 @@ func _stroke(dt: float) -> float:
 			continue
 		var side := 1.0 - 2.0 * float(i) if crawls else 0.0
 		if crawls:
-			vitals.spend(minf(vitals.stamina, STROKE_WIND))
-		if not under:
+			vitals.spend(minf(vitals.stamina, STROKE_WIND * (1.0 + SwimController.load_of(kg))))
+		if not under and anim.swim_drown < 0.5:
 			stroke_n += 1
 			stroke_k = lerpf(0.15, lerpf(0.55, 1.0, fast), going)
 			# where that hand is (treading water, the one that is further ahead): ring, drops and sound are one with it
@@ -1715,11 +1720,31 @@ func _stroke(dt: float) -> float:
 			stroked.emit(stroke_at, stroke_k)
 			if _wake != null and is_instance_valid(_wake):
 				_wake.hand_in(stroke_at, stroke_k)
+	_beats(under)
 	if _wake != null and is_instance_valid(_wake) and not under and going > 0.5:
 		_kicks(was, crawls)
 	stroke_ph = fposmod(stroke_ph, 1.0)
 	var away := smoothstep(0.2, 0.7, -global_transform.basis.z.dot(velocity))
 	return lerpf(1.0, lerpf(SwimPose.push(stroke_ph, fast), 0.82 + 0.36 * SwimPose.bump(stroke_ph, 0.36, 0.3), away), going)
+
+
+## One who goes under strikes the water with one hand after the other (SwimPose.beating): white water and noise at each blow.
+func _beats(under: bool) -> void:
+	var was := _beat_was
+	_beat_was = anim.swim_beat
+	if under or anim.swim_drown < 0.5 or anim.swim_gone > 0.3:
+		return
+	for i in 2:
+		var at := SwimPose.BEAT_HITS + 0.5 * float(i)
+		if floorf(_beat_was - at) <= floorf(was - at):
+			continue
+		var p := (rig.bones[&"hand_l" if i == 0 else &"hand_r"] as Node3D).global_position
+		stroke_n += 1
+		stroke_k = lerpf(1.0, 0.45, anim.swim_fade)
+		stroke_at = Vector3(p.x, float(_swim_info.get("water_y", global_position.y)), p.z)
+		stroked.emit(stroke_at, stroke_k)
+		if _wake != null and is_instance_valid(_wake):
+			_wake.hand_in(stroke_at, stroke_k)
 
 
 ## White water where the feet are: at each beat of the crawl, once behind the kick of the breast stroke and less of it.
@@ -1753,10 +1778,14 @@ func _swim_look(dt: float) -> void:
 	anim.swim_ph = stroke_ph
 	anim.swim_top = (float(_swim_info.get("water_y", global_position.y + 1.07)) - global_position.y) / maxf(rig.scale.y, 0.01)
 	anim.swim_fast = sprint_blend
-	anim.swim_low = smoothstep(15.0, 40.0, float(_swim_info.get("armour_mass_kg", 0.0)))
+	anim.swim_low = SwimController.load_of(float(_swim_info.get("armour_mass_kg", 0.0)))
 	var air := float(_swim_info.get("breath", 100.0)) / maxf(float(_swim_info.get("max_breath", 100.0)), 1.0)
 	anim.swim_spent = maxf(1.0 if vitals.is_winded() else smoothstep(0.35, 0.05, vitals.stamina / maxf(vitals.max_stamina, 1.0)), smoothstep(0.5, 0.15, air))
-	anim.swim_drown = smoothstep(0.12, 0.0, air)
+	var fight := float(_swim_info.get("fight", 0.0))
+	anim.swim_drown = maxf(smoothstep(0.12, 0.0, air), smoothstep(0.0, 0.08, fight))
+	anim.swim_fade = fight
+	anim.swim_gone = move_toward(anim.swim_gone, 1.0 if fight >= 1.0 else 0.0, dt / 1.6)
+	anim.swim_beat += dt * lerpf(1.9, 0.75, fight) * (1.0 - anim.swim_gone)
 	var hv := Vector3(velocity.x, 0.0, velocity.z)
 	if _wake == null and is_inside_tree() and DisplayServer.get_name() != "headless":
 		_wake = SwimWake.of(get_parent())

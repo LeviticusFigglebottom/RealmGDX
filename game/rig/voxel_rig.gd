@@ -786,13 +786,11 @@ func sync_skin(dt := 0.0) -> void:
 		if figure != null:
 			_shoulders_step(moved, fresh)
 		_cloak_hangs(dt)
-		if cloth_wet > 0.0 and _full:
-			_cloak_afloat(dt)
+		_cloak_step(dt)
 		return
 	_sync_script(dt)
 	_cloak_hangs(dt)
-	if cloth_wet > 0.0 and _full:
-		_cloak_afloat(dt)
+	_cloak_step(dt)
 
 
 ## A body bone as the skin draws it, in the rig's space (what is held in a hand is drawn with it: TickSmooth).
@@ -941,61 +939,124 @@ var cloth_flow := Vector3.ZERO
 var cloth_kick := 0.0
 var cloth_roof := INF                 # the water's face over him (world y): wet cloth does not stand out of it
 var _wet_t := 0.0
-var _wet_trail := 0.0
+static var CLOAK_HEM := FigureOps.bone_index(&"cloak_hem")
+var _cloak_now := Transform3D.IDENTITY     # its lower bone as it was set this frame
+var _hem_was := Transform3D(Basis.IDENTITY, Vector3.INF)
+var _hip_p := Vector3.INF                  # in the water: where the cloak is at his hips, and its hem (world), and how they go
+var _hem_p := Vector3.INF
+var _hip_v := Vector3.ZERO
+var _hem_v := Vector3.ZERO
+var _neck_p := Vector3.INF
+var _water_v := Vector3.ZERO               # the water itself (a river carries him and his cloak alike)
+const WET_DRAG := 4.5                      # how soon wet cloth goes as the water about it goes (1/s)
+const WET_SINKS := 0.16                    # m/s, by itself
 
 
-## A cloak in the water. It hangs on one bone whose hold on the cloth grows evenly from the neck to the hem, so a shear that
-## grows the same way bends the cloth in a curve: near the shoulders it goes with him, the hem lags, and a slow wave runs
-## down it. It streams the way the water passes him, or floats out round him when he is still, and spreads.
-func _cloak_afloat(dt: float) -> void:
-	var c := FigureOps.bone_index(&"cloak_low")
-	if not _sway.has(c):
+## The hem goes with the cloak's lower bone while he is dry; in the water both go their own way.
+func _cloak_step(dt: float) -> void:
+	if not _sway.has(CLOAK_LOW) or not _skeleton.is_valid():
 		return
-	var s: Dictionary = _sway[c]
+	if cloth_wet > 0.0 and _full:
+		_cloak_afloat(dt)
+		return
+	_hip_p = Vector3.INF
+	var now := _cloak_dry()
+	if _hem_was != now:
+		_hem_was = now
+		_put_bone(CLOAK_HEM, now)
+
+
+func _cloak_dry() -> Transform3D:
+	if _cloak_laid:
+		return _cloak_now
+	return _fb.call(&"last_set", CLOAK_LOW) if _fb != null else drawn_bone(int((_sway[CLOAK_LOW] as Dictionary).on)) * ((_sway[CLOAK_LOW] as Dictionary).x as Transform3D)
+
+
+## A cloak in the water: two weights on a string from the neck, one at the hips and one at the hem. The water takes them along as
+## it passes him, so they trail in the way he came; left alone they sink slowly and swing out round him; the back is there, and
+## what is strapped over the cloak holds it down. (One bone all the way was a board that stood up when he dived.)
+func _cloak_afloat(dt: float) -> void:
+	var s: Dictionary = _sway[CLOAK_LOW]
+	var torso := drawn_bone(int(s.on))
+	var x := (global_transform if is_inside_tree() else Transform3D.IDENTITY) * torso
 	var at: Vector3 = s.at
 	var tip: Vector3 = s.tip
-	var long := at.distance_to(tip)
-	var down := (tip - at) / long
-	var out: Vector3 = s.free
-	var torso := drawn_bone(int(s.on))
-	var world := (global_transform.basis * torso.basis).orthonormalized()
-	var flow := world.inverse() * -cloth_flow
-	var pace := cloth_flow.length()
-	var going := smoothstep(0.3, 1.4, pace)
-	var trail := 0.34 + 0.10 * (world.inverse() * Vector3.UP).dot(out)           # still: it floats up and off his back
-	if pace > 0.3:
-		trail = lerpf(trail, clampf(flow.dot(out) / maxf(flow.dot(down), 0.35 * pace), 0.05, 0.55), going)
-	_wet_t += dt * lerpf(1.6, 4.4, going)
-	_wet_trail = lerpf(_wet_trail, trail, 1.0 - exp(-3.0 * dt))
-	var lift := 0.08 * cloth_kick * going
-	var wave := lerpf(1.0, 0.55, going)
-	var a := _wet_trail * 0.35 + 0.13 * wave * sin(_wet_t)
-	var b := _wet_trail * 0.65 + lift + 0.20 * wave * sin(_wet_t - 2.1)
-	a = maxf(a, lerpf(0.04, 0.075, going)) * long                                                     # never into his back
-	b *= long
-	var rise := world * out                                                      # the hem lies just under the water's face, softly held there
-	if rise.y > 0.2 and is_finite(cloth_roof):
-		var hem := (global_transform * torso * tip).y
-		var room := maxf((cloth_roof + lerpf(-0.07, 0.0, going) - hem) / rise.y, 0.02 * long)
-		if a + b > room:
-			b = room - a - 0.03 * (1.0 - exp(-(a + b - room) / 0.10))
-	b = maxf(b, 0.02 * long - a)
-	var side := down.cross(out).normalized()
-	var spread := lerpf(0.34, 0.20, going)
-	var twist := 0.16 * sin(_wet_t * 0.7 + 1.0) * wave
-	var flat := 0.55 * going                                                     # drawn out by the water it is no longer a bell
-	var bas := Basis.IDENTITY
+	var hip := at.lerp(tip, FigureBody.CLOAK_GOES)
+	var free: Vector3 = s.free
+	var a := x * at
+	var hip0 := x * hip
+	var hem0 := x * tip
+	var out := (x.basis * free).normalized()
+	var side := (x.basis * (tip - at)).cross(out).normalized()
+	var dry := x * torso.affine_inverse() * _cloak_dry()
+	var upper := a.distance_to(hip0)
+	var lower := hip0.distance_to(hem0)
+	if _hip_p == Vector3.INF or a.distance_squared_to(_neck_p) > 1.0:
+		_hip_p = dry * hip
+		_hem_p = dry * tip
+		_hip_v = Vector3.ZERO
+		_hem_v = Vector3.ZERO
+		_neck_p = a
+		_water_v = Vector3.ZERO
+	var going := smoothstep(0.3, 1.4, cloth_flow.length())
+	var steps := clampi(ceili(dt * 60.0), 1, 4)
+	var h := minf(dt, 0.1) / float(steps)
+	if h > 0.0:
+		_water_v = _water_v.lerp(((a - _neck_p) / dt - cloth_flow).limit_length(3.0), 1.0 - exp(-3.0 * dt))
+		_neck_p = a
+		var drag := 1.0 - exp(-WET_DRAG * h)
+		for i in steps:
+			_wet_t += h * lerpf(1.3, 3.6, going)
+			var still := 1.0 - going
+			# still, it floats out off his back and sways there; under way a wave runs down it, and each kick lifts it
+			var hip_to := _water_v + out * (0.16 * still + 0.10 * sin(_wet_t)) + side * (0.08 * sin(_wet_t * 0.7)) + Vector3.UP * (0.10 * cloth_kick * going)
+			var hem_to := _water_v + out * (0.10 * still + 0.20 * sin(_wet_t - 1.9)) + side * (0.16 * sin(_wet_t * 0.7 - 1.4)) + Vector3.DOWN * WET_SINKS
+			_hip_v = _hip_v.lerp(hip_to, drag)
+			_hem_v = _hem_v.lerp(hem_to, drag)
+			var was1 := _hip_p
+			var was2 := _hem_p
+			_hip_p = _cloak_kept(_hip_p + _hip_v * h, a, upper, hip0, out, 0.03, 0.07 if _pinned else INF)
+			_hem_p = _cloak_kept(_hem_p + _hem_v * h, _hip_p, lower, hem0, out, 0.04, INF)
+			_hip_v = ((_hip_p - was1) / h).limit_length(4.0)
+			_hem_v = ((_hem_p - was2) / h).limit_length(4.0)
+	var inv := x.affine_inverse()
+	var p1 := inv * _hip_p
+	var p2 := inv * _hem_p
+	# in the water it spreads, and drawn out by his way it is no longer a bell
+	var across := (tip - at).cross(free).normalized()
+	var spread := lerpf(0.34, 0.16, going)
+	var flat := 0.55 * going
+	var wide := Basis.IDENTITY
 	for i in 3:
 		var e := Vector3.ZERO
 		e[i] = 1.0
-		bas[i] = e + out * (b / long * down[i] + twist * side[i]) + side * (spread * side[i]) - out * (flat * out[i])
-	var free := Transform3D(bas, at - bas * at + out * a)
-	var hangs := s.x as Transform3D if _fb == null else Transform3D.IDENTITY
+		wide[i] = e + across * (spread * across[i]) - free * (flat * free[i])
+	var b1 := Basis(Quaternion((hip - at).normalized(), (p1 - at).normalized())) * wide
+	var b2 := Basis(Quaternion((tip - hip).normalized(), (p2 - p1).normalized())) * wide
 	var k := smoothstep(0.0, 1.0, cloth_wet)
+	var hangs := torso.affine_inverse() * _cloak_dry()
+	_put_bone(CLOAK_LOW, torso * _cloak_mix(hangs, Transform3D(b1, at - b1 * at), k))
+	_hem_was = torso * _cloak_mix(hangs, Transform3D(b2, p1 - b2 * hip), k)
+	_put_bone(CLOAK_HEM, _hem_was)
+
+
+## `p` on its string of `long` from `from`, off his back by `off` (there it lies at rest at `home`), no further than `most`, and under
+## the water's face.
+func _cloak_kept(p: Vector3, from: Vector3, long: float, home: Vector3, out: Vector3, off: float, most: float) -> Vector3:
+	for _i in 2:
+		var stands := (p - home).dot(out)
+		p += out * (clampf(stands, off, most) - stands)
+		if is_finite(cloth_roof) and from.y < cloth_roof + long:
+			p.y = minf(p.y, cloth_roof - 0.03)
+		p = from + (p - from).normalized() * long
+	return p
+
+
+static func _cloak_mix(a: Transform3D, b: Transform3D, k: float) -> Transform3D:
 	for i in 3:
-		free.basis[i] = hangs.basis[i].lerp(free.basis[i], k)
-	free.origin = hangs.origin.lerp(free.origin, k)
-	_put_bone(c, torso * free)
+		a.basis[i] = a.basis[i].lerp(b.basis[i], k)
+	a.origin = a.origin.lerp(b.origin, k)
+	return a
 
 
 ## Hair, beards and cloaks: each is a weight on a string that wants to hang where it was cut, is slower than the body and
@@ -1121,6 +1182,7 @@ func _cloak_hangs(dt: float) -> void:
 		var turn_in := Basis(Quaternion(hangs.normalized(), (hangs + (s.free as Vector3) * (hem - out)).normalized()))
 		var set_out := Transform3D(turn_in, at - turn_in * at) * hung
 		now = trunk * Transform3D(set_out.basis, set_out.origin + (s.free as Vector3) * out)
+	_cloak_now = now
 	RenderingServer.skeleton_bone_set_transform(_skeleton, CLOAK_LOW, now)
 
 

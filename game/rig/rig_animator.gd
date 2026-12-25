@@ -124,6 +124,9 @@ var swim_room := INF          # m of water before him: against a bank he does no
 var swim_w := 0.0             # smoothed: 0 on land .. 1 in the water
 var swim_flat := 0.0          # smoothed: 0 upright, treading .. 1 lying in his stroke
 var swim_pitch := 0.0         # smoothed: how far the trunk lies forward (degrees; past 90 head down)
+var swim_fade := 0.0         # how far he has gone under for good, 0..1 (SwimController's `fight`)
+var swim_gone := 0.0         # 1: nothing holds him any more, he sinks
+var swim_beat := 0.0         # the clock of the arms that beat the water
 var swim_eyes := 0.0          # 1: seen out of his own eyes
 var _swim_turn := 0
 var _swim_was := 0.0
@@ -2045,7 +2048,7 @@ func _swim_layer(p: Dictionary, dt: float) -> void:
 	var lie := lerpf(lerpf(80.0, 83.0, _swim_crawl), 58.0, swim_low) - 11.0 * swim_spent      # (tired, the legs hang)
 	if _swim_deep > 0.01 and way.length() > 0.2:
 		lie = lerpf(lie, clampf(rad_to_deg(atan2(way.x, way.y)), 8.0, 150.0), _swim_deep)
-	var upright := lerpf(9.0, -4.0, maxf(swim_drown, swim_spent * 0.5)) - 32.0 * _swim_back
+	var upright := lerpf(lerpf(9.0, -4.0, swim_spent * 0.5), -13.0, swim_drown) - 32.0 * _swim_back
 	swim_pitch = lerpf(swim_pitch, lerpf(upright, lie, flat), k)
 	if swim_w <= 0.0:
 		if not _arm_turn.is_empty():
@@ -2060,6 +2063,10 @@ func _swim_layer(p: Dictionary, dt: float) -> void:
 	_swim_was = swim_ph
 	var q := SwimPose.pose(swim_ph, t, swim_flat, _swim_crawl, _swim_back, swim_spent, swim_drown, swim_pitch,
 		_swim_bank * swim_flat, _swim_deep, _swim_turn, swim_eyes)
+	if swim_drown > 0.0:
+		var beat := SwimPose.beating(swim_beat, t, swim_fade, smoothstep(0.0, 1.0, swim_gone), clampf((swim_top - 1.17) / 0.4, 0.0, 1.0))
+		for b: StringName in q:
+			q[b] = _lerp_near(q[b], beat.get(b, q[b]), swim_drown)
 	var gone := smoothstep(0.0, 1.0, _swim_limp)
 	if gone > 0.0:
 		var slack := SwimPose.limp(t, smoothstep(0.0, 1.0, _swim_lies))
@@ -2075,9 +2082,9 @@ func _swim_layer(p: Dictionary, dt: float) -> void:
 			p[b] = _lerp_near(p.get(b, Vector3.ZERO), q[b], swim_w)
 	# (Under way in cloth the shoulders and the upper back are out of the water, the seat just under; plate lies a hand deeper.)
 	var under_top := lerpf(0.40, 0.11, swim_flat) + lerpf(0.10, 0.21, swim_flat) * swim_low \
-		+ 0.04 * swim_spent + 0.06 * swim_drown
+		+ 0.04 * swim_spent
 	# Tired he sinks a hand's breadth and works himself up again; with no breath left the mouth goes under each time.
-	under_top += (0.5 - 0.5 * cos(t * 2.1)) * (0.09 * swim_spent * (1.0 - swim_flat) + 0.05 * swim_drown)
+	under_top += (0.5 - 0.5 * cos(t * 2.1)) * (0.09 * swim_spent * (1.0 - swim_flat) * (1.0 - swim_drown))
 	var bob := 0.018 * sin(swim_ph * TAU * 2.0) * (1.0 - swim_flat) + 0.05 * SwimPose.bump(swim_ph, 0.44, 0.2) * swim_flat * (1.0 - _swim_crawl)
 	var hips := lerpf(swim_top - under_top + bob, hips_rest + 0.06, _swim_deep)
 	hips = lerpf(hips, minf(hips, LIES_AT), gone * smoothstep(0.0, 1.0, _swim_lies))

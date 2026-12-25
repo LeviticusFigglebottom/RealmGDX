@@ -46,6 +46,19 @@ const BREATH_RECOVER_RATE := 45.0      # /sec when head is above surface
 const HEAVY_ARMOUR_KG := 15.0          # GAPS G-12: > 15 kg metal reduces buoyancy
 const HEAVY_SINK_PER_KG := 0.28        # m/s downward bias per kg over HEAVY_ARMOUR_KG (25 kg plate sinks even when surfacing)
 const MAX_ARMOUR_KG := 1000.0
+const LOAD_KG := 40.0                  # what he carries is felt from the first pound, and wholly at this (load_of)
+## A player who goes under. It begins when his breath is out under water, or when his wind has been gone for TIRED_S in water he
+## cannot stand in: he throws himself up, goes under and comes up again, slower and deeper each time, and has FIGHT_S to reach a
+## bank, a wall or a shoal. Air alone was missing: up in it he coughs and gets over it. Then nothing holds him, and he sinks.
+const TIRED_S := 2.5
+const FIGHT_S := 10.0
+const FIGHT_OVER_S := 1.5
+const FIGHT_AIR := 14.0                # /sec: the gulps of one who is spent
+const FIGHT_LUNGE_S := Vector2(1.7, 3.4)          # one time under and up, at first and at last
+const FIGHT_HIGH := Vector2(0.10, 0.24)           # m he floats deeper than a swimmer when he is up ...
+const FIGHT_DEEP := Vector2(0.24, 0.52)           # ... and how much further down he goes between
+const FIGHT_WAY := Vector2(0.7, 0.35)             # what is left of his way
+const GONE_SINK := 0.55                # m/s
 
 var enabled := true                    # false = negative control (no buoyancy, sinks to lakebed)
 var water_query: Callable              # func(world_pos: Vector3) -> float (surface Y in metres, or -INF if dry)
@@ -133,6 +146,10 @@ static func _new_state(slot_key: int, armour_mass_kg := 0.0) -> Dictionary:
 		"drowned": false,
 		"armour_mass_kg": clean_mass,
 		"drift": Vector3.ZERO,
+		"wind": 1.0,
+		"tired_s": 0.0,
+		"fight": 0.0,                   # 0 he swims .. 1 he is gone (not saved: a journey taken up again finds him swimming, as spent as he was)
+		"lunge": 0.0,
 		"enter_count": 0,
 		"exit_count": 0,
 		"min_y_in_water": INF,
@@ -239,9 +256,46 @@ static func _edge_from(body: CharacterBody3D, dir: Vector3, level: float, radius
 	return {}
 
 
-## Heavy armour is work under water: the breath goes up to half again as fast.
+## How much of a load `kg` is to one who swims, 0..1. A sword and a shield are a fifth of it already.
+static func load_of(kg: float) -> float:
+	return pow(clampf(kg / LOAD_KG, 0.0, 1.0), 0.75)
+
+
+## What he carries is work under water: the breath goes up to half again as fast.
 static func breath_cost(armour_kg: float) -> float:
-	return 1.0 + 0.5 * smoothstep(HEAVY_ARMOUR_KG, 45.0, armour_kg)
+	return 1.0 + 0.5 * load_of(armour_kg)
+
+
+## How much wind he has left (0..1), told before each step by whoever keeps it (RigActor).
+func set_wind(slot_key: int, wind: float) -> void:
+	if _states.has(slot_key):
+		(_states[slot_key] as Dictionary)["wind"] = clampf(wind, 0.0, 1.0) if is_finite(wind) else 1.0
+
+
+func fight_of(slot_key: int) -> float:
+	return float((_states.get(slot_key, {}) as Dictionary).get("fight", 0.0))
+
+
+## See TIRED_S. `afloat` he swims, `held` his hands have a wall, `up` his face is out of the water.
+func _fight(st: Dictionary, afloat: bool, held: bool, up: bool, dt: float) -> void:
+	var f := float(st["fight"])
+	if not afloat or held:
+		st["tired_s"] = 0.0
+		st["fight"] = 0.0 if not afloat else maxf(0.0, f - dt / FIGHT_OVER_S)
+		return
+	var spent := float(st["wind"]) <= 0.02
+	st["tired_s"] = float(st["tired_s"]) + dt if spent else 0.0
+	var tired := float(st["tired_s"]) >= TIRED_S or f > 0.0 and float(st["wind"]) < 0.12
+	var choked := float(st["breath"]) <= 0.0 and not up
+	if f <= 0.0:
+		if not (tired or choked):
+			return
+		st["lunge"] = 0.5
+	st["lunge"] = float(st["lunge"]) + dt / lerpf(FIGHT_LUNGE_S.x, FIGHT_LUNGE_S.y, f)
+	if f < 1.0 and not tired and float(st["breath"]) > 0.3 * float(st["max_breath"]):
+		st["fight"] = maxf(0.0, f - dt / FIGHT_OVER_S)
+	else:
+		st["fight"] = minf(1.0, f + dt / FIGHT_S * (1.0 + load_of(float(st["armour_mass_kg"]))))
 
 
 func query_water_y(world_pos: Vector3) -> float:
@@ -313,7 +367,7 @@ func step_actor(slot_key: int, actor: CharacterBody3D, want_xz: Vector3, vertica
 			st["drowned"] = true
 			drowned.emit(slot_key)
 	else:
-		st["breath"] = minf(float(st["max_breath"]), float(st["breath"]) + BREATH_RECOVER_RATE * step_dt)
+		st["breath"] = minf(float(st["max_breath"]), float(st["breath"]) + (FIGHT_AIR if float(st["fight"]) > 0.0 and float(st["wind"]) < 0.12 else BREATH_RECOVER_RATE) * step_dt)
 		if float(st["breath"]) > 10.0:
 			st["drowned"] = false
 	breath_changed.emit(slot_key, float(st["breath"]), head_under)
@@ -326,6 +380,7 @@ func step_actor(slot_key: int, actor: CharacterBody3D, want_xz: Vector3, vertica
 
 	# Negative control / disabled mode: no buoyancy; normal gravity sinks the body straight to the bed.
 	if not enabled or not bool(st["in_water"]) or sub < SWIM_SUBMERSION:
+		_fight(st, false, false, true, step_dt)
 		st["swimming"] = false
 		st["near_surface"] = false
 		return st
@@ -334,8 +389,17 @@ func step_actor(slot_key: int, actor: CharacterBody3D, want_xz: Vector3, vertica
 	var surface_feet_y := wy - BODY_HEIGHT * TARGET_FLOAT_FRAC
 	st["near_surface"] = absf(pos.y - surface_feet_y) < 0.35
 
+	var fight := 0.0
+	if is_valid_slot(slot_key):
+		_fight(st, true, float(st.get("grip", 0.0)) > 0.0, not head_under, step_dt)
+		fight = float(st["fight"])
+
 	# Horizontal swim damping & propulsion.
 	var swim_want := wxz * SWIM_SPEED_MULT
+	if fight >= 1.0:
+		swim_want = Vector3.ZERO
+	elif fight > 0.0:
+		swim_want *= lerpf(FIGHT_WAY.x, FIGHT_WAY.y, fight)
 	actor.velocity.x = lerpf(actor.velocity.x, swim_want.x, 1.0 - exp(-WATER_DRAG_XZ * step_dt))
 	actor.velocity.z = lerpf(actor.velocity.z, swim_want.z, 1.0 - exp(-WATER_DRAG_XZ * step_dt))
 
@@ -362,6 +426,13 @@ func step_actor(slot_key: int, actor: CharacterBody3D, want_xz: Vector3, vertica
 	else:
 		# Neutral buoyancy treading at surface_feet_y (head cleanly above water unless weighed down by heavy metal).
 		target_vy = clampf((surface_feet_y - pos.y) * BUOYANCY_K, -1.8, 2.4) - heavy_sink
+
+	if fight > 0.0 and not holds:
+		if fight >= 1.0:
+			target_vy = -GONE_SINK - heavy_sink
+		elif vcmd >= -0.05:                            # (who will not come up is not made to)
+			var low := lerpf(FIGHT_HIGH.x, FIGHT_HIGH.y, fight) + lerpf(FIGHT_DEEP.x, FIGHT_DEEP.y, fight) * (0.5 - 0.5 * cos(float(st["lunge"]) * TAU))
+			target_vy = clampf((surface_feet_y - low - pos.y) * BUOYANCY_K, -1.4, 1.9) - heavy_sink
 
 	if holds and heavy_sink > 0.0:
 		target_vy = clampf((surface_feet_y - pos.y) * BUOYANCY_K, -0.5, HAUL_V / (1.0 + float(st["armour_mass_kg"]) / 60.0))

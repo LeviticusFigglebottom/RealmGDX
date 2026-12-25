@@ -216,10 +216,10 @@ func _valley() -> void:
 	# CHOKE: without breath the water takes his health; at none left it has beaten him, a defeat with rescue and price
 	# (lead's order 2026-12-23: "nobody drowns" gives way). Without permadeath he is down, not dead.
 	a.vitals.hp = 40.0
-	vw._choke(slot, a, sc.world.water_level, 1.0)
+	vw._choke(slot, a, 1.0, 14.0)
 	_ok("CHOKE", "a second without breath costs health and does not yet beat him", a.vitals.hp < 40.0 and a.vitals.hp > 0.0 and not a.is_down() and vw.drowned.is_empty(), "hp %.1f" % a.vitals.hp)
 	a.vitals.hp = 3.0
-	vw._choke(slot, a, sc.world.water_level, 1.0)
+	vw._choke(slot, a, 1.0, 14.0)
 	_ok("CHOKE", "at no health left the water has beaten him: down, not dead", a.is_down() and not a.dead and vw.drowned.has(slot))
 	var own := {"outcome": &"robbed"}
 	var plan := ValleyWater.rescue(sc, own)

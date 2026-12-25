@@ -275,6 +275,58 @@ func _run() -> void:
 		"carried over water he swims %d ticks, %.1f m/s at most, %.0f degrees from upright at least, and ends on land at %.2f" % [swam, best / DT, steepest, e.global_position.y - WATER])
 	e.queue_free()
 
+	# A player whose wind is gone goes under and comes up, deeper and slower each time, and then sinks. One who has wind does not,
+	# and one who lacked only air is over it again once he is up.
+	for row: Array in [["out of wind", 0.0, true], ["out of wind, in plate", 14.0, true], ["planted, with wind left", 0.0, false]]:
+		var b := _man(Vector3(0, WATER - 1.07, -20))
+		b.slot = 1
+		_swim.ensure_slot(1)
+		(_swim._states[1] as Dictionary)["fight"] = 0.0
+		_swim.set_armour_mass(1, row[1])
+		var ups: Array[float] = []                # when his mouth was highest, and how high
+		var highs: Array[float] = []
+		var lows: Array[float] = []
+		var gone_at := INF
+		var deepest := 0.0
+		var y1 := 0.0
+		var y2 := 0.0
+		for i in 1200:
+			b.vitals.stamina = 0.0 if row[2] else 60.0
+			b.vitals.winded = 0.0
+			await _tick(b)
+			var y := (b.rig.bones[&"head"] as Node3D).global_position.y - WATER
+			if gone_at == INF and i > 150:
+				if y1 > y2 and y1 >= y:
+					ups.append(float(i) * DT)
+					highs.append(y1)
+				if y1 < y2 and y1 <= y:
+					lows.append(y1)
+			y2 = y1
+			y1 = y
+			if gone_at == INF and _swim.fight_of(1) >= 1.0:
+				gone_at = float(i) * DT
+			if gone_at < INF:
+				deepest = minf(deepest, y)
+		if row[2]:
+			_ok("SP14", gone_at > 5.0 and gone_at < 14.0 and ups.size() >= 3 and ups[-1] - ups[-2] > (ups[1] - ups[0]) * 1.1 and highs[0] > -0.12 and lows[-1] < lows[0] - 0.08 and deepest < -1.0,
+				"%s: gone after %.1f s; up at %s, head's joint at %s, between them %s; then down to %.2f" % [row[0], gone_at, ups.map(func(v: float) -> String: return "%.1f" % v), highs.map(func(v: float) -> String: return "%.2f" % v), lows.map(func(v: float) -> String: return "%.2f" % v), deepest])
+		else:
+			_ok("SP14", gone_at == INF and _swim.fight_of(1) == 0.0, "%s: he swims on (%.2f)" % [row[0], _swim.fight_of(1)])
+			var st := _swim._states[1] as Dictionary
+			b.global_position.y = WATER - 2.6
+			st["breath"] = 0.2
+			var most_f := 0.0
+			for i in 480:
+				b.vitals.stamina = 60.0
+				await _tick(b)
+				most_f = maxf(most_f, _swim.fight_of(1))
+			_ok("SP15", most_f > 0.02 and most_f < 0.7 and _swim.fight_of(1) == 0.0, "out of air under water he fights his way up and is over it (%.2f at most)" % most_f)
+		b.queue_free()
+	var strokes: Array[float] = []
+	for kg: float in [0.0, 5.0, 12.0, 35.0]:
+		strokes.append(SwimController.load_of(kg))
+	_ok("SP16", strokes[0] == 0.0 and strokes[1] > 0.15 and strokes[2] > strokes[1] + 0.1 and strokes[3] > 0.85, "a sword and shield, leather, plate: %s of a load" % str(strokes))
+
 	_ok("SP11", _slip <= SOCKET, "the furthest a shoulder left its socket %.3f m (%s)" % [_slip, _slip_at])
 
 	var plain := _man(Vector3(0, WATER - 1.07, -10))

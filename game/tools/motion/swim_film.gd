@@ -4,7 +4,7 @@ extends SceneTree
 ##       --saves-root=<dir> --prefs-dir=<dir>
 ## Writes <clip>_<eye>_<n>.jpg, a picture every fifth tick.
 
-const CLIPS := {tread = 2.2, breast = 3.0, crawl = 2.2, back = 2.0, turn = 2.4, dive = 1.8, under = 2.0, rise = 1.8, spent = 2.2, drown = 2.2, wade = 5.2, into = 6.0, plate = 2.6}
+const CLIPS := {tread = 2.2, breast = 3.0, crawl = 2.2, back = 2.0, turn = 2.4, dive = 1.8, under = 2.0, rise = 1.8, spent = 2.2, drown = 15.0, wade = 5.2, into = 6.0, plate = 2.6}
 const PLATE: Array[String] = ["arm.gambeson", "arm.chausses", "arm.cuirass", "arm.vambraces", "arm.greaves", "arm.boots", "arm.open_helm"]
 var _lv: Variant
 var _a: RigActor
@@ -170,8 +170,14 @@ func _clip(clip: String, eye: String) -> void:
 			_press(&"crouch", false)
 		if clip in ["spent"]:
 			_a.vitals.stamina = 2.0
-		if clip == "drown" and i % 10 == 0:
-			_lv.session.swim.ensure_slot(_lv.local_slot)["breath"] = 0.5
+		if clip == "drown":                        # the game's own drowning, from the moment his wind is gone
+			if i == 0:
+				_a.vitals.hp = _a.vitals.max_hp
+			if i < 40:
+				_a.vitals.stamina = 0.0
+			if i == 30:
+				_lv.session.swim.ensure_slot(_lv.local_slot)["fight"] = 0.01
+				_lv.session.swim.ensure_slot(_lv.local_slot)["lunge"] = 0.5
 		if clip == "under" and i > 30:
 			_a.swim_vertical = 0.0
 		if cam != null:

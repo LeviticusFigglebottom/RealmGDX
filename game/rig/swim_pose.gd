@@ -83,6 +83,45 @@ static func limp(t: float, lies: float) -> Dictionary:
 	return out
 
 
+## One who goes under: the head thrown back for the mouth to stay up, the arms wide and beating the water one after the other,
+## the trunk thrown from side to side, the legs running on nothing. `beat` the arms' clock (a turn is one blow of each), `fade` 0 at
+## first .. 1 at the end of his strength, `gone` nothing is left: the arms float up over him, the head falls. `deep` 0 his face
+## is up .. 1 he is a head under: then he reaches for the light.
+const BEAT_HITS := 0.45                              # of its turn: the left hand strikes the water; the right half a turn later
+const BEAT: Array[Vector4] = [Vector4(0.0, 8.4, 19.0, 6.4), Vector4(0.24, 10.4, 16.0, 9.6), Vector4(0.45, 11.4, 8.6, 9.8),
+	Vector4(0.62, 10.2, 4.4, 7.2), Vector4(0.80, 8.6, 10.6, 4.8)]
+
+
+static func beating(beat: float, t: float, fade: float, gone: float, deep: float) -> Dictionary:
+	var spec := {}
+	var out := {}
+	var hard := 1.0 - 0.45 * fade
+	for side: float in [1.0, -1.0]:
+		var left := side > 0.0
+		var u := beat + (0.0 if left else 0.5)
+		var m := Vector3(side, 1.0, 1.0)
+		var wrist := ring(BEAT, u)
+		wrist = Vector3(10.2, 9.0, 7.6).lerp(wrist, hard)
+		wrist = wrist.lerp(Vector3(6.6, 19.6, 5.6) + Vector3(1.6, 1.8, 1.4) * sin(u * TAU), deep * 0.75)
+		var w := sin(t * 0.8 + side)
+		wrist = wrist.lerp(Vector3(8.4 + 0.8 * w, 17.4 + 0.9 * w, 5.4), gone)
+		var palm := Vector3(0.15, 1.0, 0.25).lerp(Vector3(0.0, 0.3, -1.0), deep).lerp(Vector3(0.3, 0.6, -0.7), gone).normalized()
+		spec["l" if left else "r"] = {wrist = wrist * m, out = palm * m * side, pole = Vector3(1.0, -0.35, -0.5).normalized() * m}
+		var e := (beat * 1.5 + (0.0 if left else 0.5)) * TAU
+		var leg := Vector3(-30.0 + 27.0 * hard * sin(e), 9.0, 40.0 + 28.0 * hard * cos(e))
+		leg = leg.lerp(Vector3(-20.0 + 5.0 * w, 8.0, 30.0 - 6.0 * w), gone)
+		var sfx := "_l" if left else "_r"
+		out[StringName("upper_leg" + sfx)] = Vector3(leg.x, 0.0, leg.y * side)
+		out[StringName("lower_leg" + sfx)] = Vector3(maxf(leg.z, 2.0), 0.0, 0.0)
+		out[StringName("foot" + sfx)] = Vector3(24.0, 0.0, 0.0)
+	out.merge(RigPoseKit.pose(spec))
+	var throw := sin(beat * TAU) * hard * (1.0 - gone)
+	out[&"hips"] = Vector3(lerpf(-13.0, 10.0 + 3.0 * sin(t * 0.7), gone), 9.0 * throw, 5.0 * throw)
+	out[&"torso"] = Vector3(lerpf(-9.0 + 5.0 * cos(beat * TAU * 2.0) * hard, 10.0, gone), 10.0 * throw, 7.0 * throw)
+	out[&"head"] = Vector3(lerpf(-34.0 - 8.0 * deep, 24.0, gone), -14.0 * throw + 6.0 * gone * sin(t * 0.6), -6.0 * throw)
+	return out
+
+
 ## The whole pose in degrees. `u` the clock, `t` seconds; weights 0..1: `flat` he lies and strokes (else he treads water),
 ## `crawl` the fast stroke, `back` he goes backwards, `spent` tired or short of breath, `drown` no breath left.
 ## `turn` which of three turns of the clock this is (the crawl breathes at every third stroke, now left, now right), `eyes` 1

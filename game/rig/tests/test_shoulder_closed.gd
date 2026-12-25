@@ -387,7 +387,7 @@ func _skin_of(rig: VoxelRig, arms := true, these := {}, near := Callable()) -> D
 	var on := PackedInt32Array()
 	var wt := PackedFloat32Array()
 	var tri := PackedInt32Array()
-	var ours := {1: true, 3: true, 6: true, FigureOps.bone_index(&"cloak_low"): true, 4: true, 7: true}
+	var ours := {1: true, 3: true, 6: true, FigureOps.bone_index(&"cloak_low"): true, FigureOps.bone_index(&"cloak_hem"): true, 4: true, 7: true}
 	if not arms:                       # what a strap lies on: his other arm hangs over it
 		for i: int in [3, 4, 7]:
 			ours.erase(i)
