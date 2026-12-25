@@ -1,6 +1,6 @@
-# Result one-b7_core_gt4 (part, 05:57 UTC, 18 to come)
+# Result one-b7_core_gt4 (part, 06:00 UTC, 16 to come)
 - branch: claude/pc-country-b7; run on b9474058; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 11 pass, 3 not green; SCRIPT ERROR 0
+- 11 pass, 5 not green; SCRIPT ERROR 0
 
 Nobody asked: this fills the gaps between requests, beside GT7's `RES_one-b7_core`, from the bottom of the core list: suites whose own file changed since their last green row (seen.py). Requests go first.
 
@@ -26,6 +26,8 @@ Nobody asked: this fills the gaps between requests, beside GT7's `RES_one-b7_cor
 | test_settlement_people | - | PASS | 82 | 3.0 | 0 | - | b9474058 |
 | test_region_plan | - | PASS | 77 | 2.9 | 0 | - | b9474058 |
 | test_hamlet_people_names | - | PASS | 42 | 2.9 | 0 | - | b9474058 |
+| test_prop_collision | - | RED (exit 4) | 183 | 3.9 | 0 | 1415 | b9474058 |
+| test_ws9_census_valley | - | RED (exit 1) | 161 | 4.1 | 0 | 1414 | b9474058 |
 
 test_n_bread_eases_e2e, the failing lines:
 ```
@@ -44,4 +46,25 @@ test_db_boss_duels, the failing lines:
 SUMMARY: 9/10 PASS, 1 FAIL
 ```
 
-To come: test_n_weave_e2e, test_n_family_e2e, test_n_hunt_e2e, test_db_loot_reach, test_valley_site_dungeon_mount, test_vault_way_up, test_prop_collision, test_ws9_census_valley, test_z_stations_purse, test_z_audit2, test_map_truth, test_z_e_rule, test_map_stall, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_bots
+test_prop_collision, the failing lines:
+```
+  [FAIL] SHAPE :: 16 grounded props to check (10 placed, the raided cart, 5 waystone stones) — found 18
+  [FAIL] REACH :: hunters_trailhead opens from 1.5 m beyond its use point, a spot 1.38 m clear of every prop box — open=false nearest=hunters_trailhead
+  [FAIL] REACH :: wildlife_tracking_blind opens from 1.5 m beyond its use point, a spot 1.25 m clear of every prop box — open=false nearest=wildlife_tracking_blind
+  [FAIL] REACH :: every mechanic on a grounded prop still opens (17 of them) — 15/17
+SUMMARY 41/45
+```
+
+test_ws9_census_valley, the failing lines:
+```
+  [FAIL][estimate_start_view] estimate_start_view = 66 (budget 35)
+  [FAIL][estimate_start_view] estimate_start_view = 66 (budget 35)
+  [FAIL][estimate_worst_heading] estimate_worst_heading = 81 (budget 48)
+  [FAIL][estimate_worst_heading] estimate_worst_heading = 81 (budget 48)
+  [FAIL][geometry] geometry = 72 (budget 49)
+  [FAIL][geometry] geometry = 72 (budget 49)
+  [FAIL][mesh_surfaces] mesh_surfaces = 73 (budget 50)
+  [FAIL][mesh_surfaces] mesh_surfaces = 73 (budget 50)
+```
+
+To come: test_n_weave_e2e, test_n_family_e2e, test_n_hunt_e2e, test_db_loot_reach, test_valley_site_dungeon_mount, test_vault_way_up, test_z_stations_purse, test_z_audit2, test_map_truth, test_z_e_rule, test_map_stall, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_bots
