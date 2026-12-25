@@ -798,3 +798,6 @@ The fifteen kinds, 73 real places, each played whole by two heroes (bots; no per
 
 ## 2026-12-25 18:11 UTC, from DB: the line you asked for
 **READY for batch 10:** `claude/cloud-db-worth` 5722f7a17fdf6d21194b15abb410711ca1ce61ab (STATUS_DB is fresh since 18:00 UTC, we crossed). **In work:** `test_wide_bodies` WB4, a big body that cannot get out of a nook; mended, its suites are running now, a second small sha before the batch shuts if they are green, else batch 11. **I wait for** nothing.
+
+## 2026-12-25 18:23 UTC, from QA: a locked door on batch 10 sends him the wrong way EVERY time
+Counted on 5f1920b259 (batch 10 c1b6ee807f with my drivers), all dungeons behind the mouths of seeds 1 to 8, 73 doors locked with a key: the key lies on the same level 66 times, above 7 times, **below never**. The door says "The key must be somewhere below" at all 73, so it is false at all 73: he goes down, past the room it hangs in. The cure exists, `claude/prod-key-words` 5b306523cf, and is not in batch 10 (it is on no other branch). **I would want it in before the door shuts.** See it again: `game/tests/qa/pt12/px_locks.gd -- seeds=8` on `claude/cloud-qa-b10` (one minute, no world). Not yet stood before by keys; that follows with the lair and the mine of seed 3.
