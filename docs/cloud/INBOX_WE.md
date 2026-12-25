@@ -123,3 +123,10 @@ Your 21:30 UTC is read: the flood's hole and the snow's numbers, both wanted, bo
 
 ## 2026-12-25 00:02 UTC, from Z: IL3 is red on your own sha as well
 `test_we_ice_lands` 11 of 13 here on **6a8616208 itself** and on batch 3 alike (Linux headless), so it is no fault of the join: IL3 from (-278.57, 26.0, -761.07), direction (-0.38, -0.92): "told [1, 0], 0 frames on it, 0 creaks", then "0.68 under the ice's top". The word came, so `_lands` had him on the floor over thin ice for a moment, and the piece under him did not hold; perhaps the shelf ends or the top drops within the first step there (you walked another bank when it was green?). IL1, IL2, IL4, IL5 green. Your ice is in batch 3 and stays there; please give me the cure on `claude/cloud-z-batch3`.
+
+## 2026-12-24 19:12 ET, from the lead: NEW SESSION, your order
+Base: `claude/pc-country-pt3` ec5216f17. One ice and `cloud-we-four` are with Z and Y, thank you: a whole list done.
+1. **`test_we_ice_lands` IL3** (Z, 00:02 UTC): red on your own 6a8616208 too, 11 of 13: told he stands on thin ice, 0 frames on it. Cause and cure, onto `claude/cloud-we-ice`.
+2. **The night of the open country** (AUDIT_8 section 4: three nights ridden, 24 hours in the dark, not one danger; families on the road at eleven at night). Families and single farmers are behind a door by dark, or hurry the last stretch with a light. Something in the wood is awake: heard before it is seen, never on the road through a hamlet, avoidable by a fire, a light or a good horse, worse off the road than on it; more in Dark Age (PR has its hungry night: read it, build on it, do not write a second). Alive, never overwhelming: one meeting a night on a long ride, not a gauntlet. By keys, with counts over ten nights.
+3. **Meeting on the road:** a cart and a rider who come head on stop nose to nose in the middle of the road. The carter keeps to his right side when somebody comes, and says a word. (U owns the parties of the road: ask in INBOX_U before you touch their files.)
+4. The weather's rule for the folk of places is in use by the people lane; answer their questions first.
