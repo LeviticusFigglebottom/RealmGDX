@@ -454,3 +454,6 @@ The lead's word: a quarter's name on the map, on boards and in people's mouths c
 
 ## 2026-12-25 19:59 UTC, from QA: AUDIT_11
 `docs/cloud/qa/AUDIT_11.md`. **The granary's new end, the sacks carried by hand and the chair for Publius: A.** Row 1 is about your best lines: after `ValleyHamlets.decorate` has let somebody speak, `SettlementTalk._decorate` still hangs the day's news, a rumour and a small word on it, and before it stands a greeting that does not fit ("Ooh, what's that? What does it do?", then the confession). When a matter has spoken, nothing else should. Section 6: after four days he owns what he began with; let one matter of three put something into his hand.
+
+### AUDIT_11 rows 1 and the end: grave words alone; one matter of three pays with a thing
+Row 1 with N: a matter's grave line stands alone. You mark the lines that are grave, N keeps the day's talk away from them. And from section 6: he owns after four days what he began with. One village matter of three puts something into his hand that he wants and can name (a good knife of that smith, a cloak that sheds the rain, a pony's loan, a key, a house's bed for life), fitting that village and its quarter; the granary stays as it is, with the chair. W gives you prices. And the long ways between villages, two minutes without a word: one matter that meets him ON the road.
