@@ -90,6 +90,27 @@ static func day_index(m: float) -> int:
 	return floori((m - float(CityDay.rules().get("turn_h", 3)) * 60.0) / 1440.0)
 
 
+## The people of the house `bid` with the hours they keep today, as a cast to ask a door of (SettlementDoors.open_for): on a market day
+## a house may stand empty that is not on others. `plain` as it is where the town has no day of its own.
+static func household_today(lv: Node, rec: Dictionary, bid: String, plain: Dictionary) -> Dictionary:
+	var crowd := SettlementTalk.crowd_of(lv)
+	for tw: SettlementCrowd.Town in crowd.towns if crowd != null else []:
+		if String(tw.rec["id"]) != String(rec.get("id", "?")) or tw.ctx.is_empty():
+			continue
+		var out: Array = []
+		var folk: Array = tw.cast["residents"]
+		for ri in folk.size():
+			var r: Dictionary = folk[ri]
+			if String(r.get("home", "")) != bid and String(r.get("work", "")) != bid:
+				continue
+			var mine := r.duplicate()
+			var hours := CityDay.hours_of_day(r, ri, tw.ctx, tw.day)
+			mine["schedule"] = range(24).map(func(h: int) -> Array: return [h, hours[h][0], hours[h][1]])
+			out.append(mine)
+		return {"residents": out}
+	return plain
+
+
 static func sid_of(tw: SettlementCrowd.Town) -> String:
 	return "s%d" % int(tw.rec.get("settlement_id", 0))
 

@@ -40,6 +40,14 @@ class FakeWorld extends Node3D:
 		return 0.0
 
 
+class Director extends RefCounted:
+	var settlements: SettlementCrowd = null
+
+
+class Host extends Node:
+	var ai_director: Object = null
+
+
 func _ok(c: bool, what: String, detail := "") -> void:
 	passed += 1 if c else 0
 	failed += 0 if c else 1
@@ -325,6 +333,34 @@ func _run() -> void:
 	var wet_line := at(7.75 * 60.0).filter(func(x: Dictionary) -> bool: return x["kind"] == "queue" and x["phase"] == "at").size()
 	sc.sky(&"", 600.0, true)
 	_ok(trades > 20 and kept_in == trades and wet == 0 and wet_line >= 8, "CD4 a cloudburst: nobody without a duty stands in it, and each of the %d at work goes into his own shop, not home" % trades, "%d there, %d stand in the street; the hungry stay in their line: %d" % [kept_in, wet, wet_line])
+
+	# ---- whoever knocks finds them at home by today's hours: TownCity.household_today over the crowd (a host with it alone)
+	give(st_on(md))
+	var host := Host.new()
+	root.add_child(host)
+	host.ai_director = Director.new()
+	host.ai_director.settlements = sc
+	var empty_today := 0
+	var empty_plain := 0
+	var agree := true
+	var rows := at(11.5 * 60.0)
+	var where := {}
+	for x3: Dictionary in rows:
+		where[x3["key"]] = x3
+	for b3: Dictionary in tw.rec["buildings"]:
+		if String(b3["role"]) != "home":
+			continue
+		var bid3 := String(b3["id"])
+		var today := TownCity.household_today(host, tw.rec, bid3, {})
+		var door := {"id": bid3, "kind": "house"}
+		var open := bool(SettlementDoors.open_for(door, today, 11)["open"])
+		empty_today += int(not open)
+		empty_plain += int(not bool(SettlementDoors.open_for(door, tw.cast, 11)["open"]))
+		var in_now := (today["residents"] as Array).any(func(r4: Dictionary) -> bool: return String(r4["home"]) == bid3 and String((where[String(r4["id"])] as Dictionary)["kind"]) == "home")
+		agree = agree and open == in_now
+	_ok(agree and empty_today != empty_plain, "CD3 a door opens on a market day where somebody is at home that day", "%d of the houses stand empty at eleven, %d by the plain day" % [empty_today, empty_plain])
+	host.ai_director = null
+	host.free()
 
 	# ---- CD5
 	give(st_on(pd, [], {"feast": true}))
