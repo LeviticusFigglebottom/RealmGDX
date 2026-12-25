@@ -1,7 +1,7 @@
-# Result 1225_164015_worldgen_gt3 (part, 3 to come, 17:18 UTC, by GT3)
+# Result 1225_164015_worldgen_gt3 (part, 2 to come, 17:20 UTC, by GT3)
 - branch: claude/prod-worldgen-horse @ bad9e4fc6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_dg_hold_e2e, test_we_water_unit, test_whistle_town.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_dg_hold_e2e, test_whistle_town.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **So far: home_land, kept_ground, kept_ground_newer, home_roads_ridden, every_script_loads GREEN. Red: horse_comes_back (2 rows), horse_ride (2 rows); valley_mounts only the tick cost.**
 
@@ -26,7 +26,7 @@
            held: 1 squares at (-50, 134), 8.35 m over the water: [(-50, 134)]
     HORSE_COMES_BACK: FAIL 2
 
-7 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: test_home_land, test_horse_river, test_horse_river_country, test_kept_ground, test_kept_ground_newer, test_valley_mounts
+7 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_home_land, test_horse_river, test_horse_river_country, test_kept_ground, test_kept_ground_newer, test_valley_mounts
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -40,6 +40,7 @@
 | test_kept_ground | PASS | 265 | 4.7 | 1 |
 | test_kept_ground_newer | PASS | 282 | 4.8 | 1 |
 | test_valley_mounts | **red** | 306 | 4.8 | 1 |
+| test_we_water_unit | **red** | 175 | 3.8 | 2 |
 
 test_horse_comes_back:
 ```
@@ -57,4 +58,12 @@ test_horse_ride:
 test_valley_mounts:
 ```
   [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 112.7 us, idle 3.9 us, live average 204.7 us
+```
+
+test_we_water_unit:
+```
+FAIL P river at 0.0: 20808 half metres of water in both; only the rule 0, only the picture 0, at another level 7; edges over lower ground 0
+FAIL P river at 0.5: 21644 half metres of water in both; only the rule 0, only the picture 0, at another level 7; edges over lower ground 0
+FAIL P river at 1.0: 22101 half metres of water in both; only the rule 0, only the picture 0, at another level 5; edges over lower ground 28
+FAIL H (fault) with a cell before her that she never asked about she slipped through at 0
 ```
