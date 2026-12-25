@@ -6,6 +6,8 @@ taken by GT6, 10:03 UTC: test_n_water_e2e **once, as the second machine** (GT4 r
 
 **test_n_water_e2e does not load on 3a0f3bfa, on any machine:** line 185 uses `_JourneyKnobs`, which this file does not declare (new in this commit). Cure: `const _JourneyKnobs := preload("res://core/journey_knobs.gd")` at its head, as rig_actor.gd:29 has it. So the red row (2 s) says nothing about the drowning. I run it here with only that line added (row "knobs_preloaded"), as the second machine.
 
+**With the line added, on this machine: every row green so far as it had come at 10:15 UTC, the DROWN, SAVE and SWIM rows among them** (row "knobs_preloaded" has the end of it). c2766f79 replaces this sha.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_water_e2e | 3a0f3bfa | **FAIL** rc=1 | 2 | 0.0 | 1 |
