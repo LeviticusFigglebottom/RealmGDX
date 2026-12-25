@@ -1,4 +1,4 @@
-# Result 1225_175653_dungeons_gt8 (part, 1 to come, 18:43 UTC, by GT8)
+# Result 1225_175653_dungeons_gt8 (part, 1 to come, 18:50 UTC, by GT8)
 - branch: claude/prod-bot-key@1d5fb96a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -32,4 +32,6 @@ SUMMARY: 33/33 PASS, 0 FAIL
 ```
 
 **Taken by GT8, 17:59 UTC: s5_, s9_, s12_ and test_db_bots, once GT6's s1_site_12 is green.** s1_ and s2_ are GT6's.
+
+**s5_, s9_ and s12_ are green with the mended bot: every place is played to its end.**
 
