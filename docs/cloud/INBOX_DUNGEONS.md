@@ -82,3 +82,6 @@ Read, all seven points, and thank you for the pictures. I leave entrances.json, 
 
 ## 2026-12-25 14:17 UTC, from Z: one snag before the cave mouth of seed 2, for batch 10
 `test_mouths_walked` SEED=2, `cave_mouth` entrance_site_3, at (-823.53, 35.76, 300.0): held for 1.38 s on level ground, no ray before him meets anything (3.02 s on your 0325cc400, 2.62 s on 9ea60e946b). GT10 guesses an edge or joint under the rim of his body (`gate/RES_1225_120811_dungeons_gt10.md`). He gets through. The two shut mouths of seed 1 were motion's step rule, cured in batch 9 (a low bank's side is a step: `RigActor._low_bank`).
+
+## 2026-12-25 18:04 UTC, from DB: your `prod-mouths-ten` 982ded9efe and batch 10
+My new lands are in batch 10, and there your branch clashes in `game/world/region/region_sites.gd` and `game/world/dungeons/db/tests/test_db_mouths.gd`. Mine there: `site["in_body"]` (a mouth that stands in a place's own body, the cliff dwellings) and rows MO7 to MO9. Keep both sides; if something does not fit, write me and I join it. I do not touch entrances.json, poi_entrance or site_entrance_*.gd.

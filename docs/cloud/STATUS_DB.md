@@ -4,7 +4,18 @@
 
 **2026-12-24 17:15 UTC: new session started after the usage limit.** Goes on from `claude/cloud-db-hands` 15a6b2a7c, onto next6 0515da930.
 
-## NOW (2026-12-25 10:25 UTC, this wins over the notes below)
+## NOW (2026-12-25 18:04 UTC, this wins over the notes below)
+**READY for batch 10: `claude/cloud-db-worth` 5722f7a17fdf6d21194b15abb410711ca1ce61ab**, on Z's batch 10 a8d79cee56; `git merge-tree` finds no conflict with d5ddd0a12a.
+- **At most two of the heaviest at once** (three on tier 6): fire elementals, wraiths, ghosts, a kurgan's guardians. The plan of no dungeon changes; one begun has the same rooms and one such foe less here and there.
+- **A dungeon pays by its size** (QA's AUDIT_10 row 9): a den 63 coppers, a hold 106, a delve 183, where a hold with a named lord gave about 350. 240 of that came from the old boss engine and was told to nobody.
+- The guard post's words, the towns' words about a place, the barrow's "safe place" (T: it wakes the king, and he comes).
+
+**Proof on 401186085b** (after it only a bot, two tests and a paper changed): every script loads, country_kept and country_settings whole, region_plan 76/76, loot_reach 8/8 (Z's DL5 and DL6 among them), bosses_unit 42/42, purse 3/3, mount 25/25, save_worst 10/10, trophy 48/48, mouths 22/22, barrow_nowhere_safe 2/2. On the last sha's tests: after_reach 22/22, foes_come 17/17 (both red before on a line of the test's own). On 9e6f9e4801, the same rule written another way: first_room 5/5, posts_e2e 31/31, bosses_e2e 12/12, kinds_e2e 17/17, bots 24/24, site_after 38/38, kinds 55/55, ripples 93, boss engine 25. **Data gates:** the whole set once, on 9e6f9e4801, seven rows red: three causes were mine and are mended (op_lint, theme_lint, test_list_guard), the fourth, key_text, was batch 10's and Z has mended it; those four checks are green on the last sha, the whole set was not run again. test_site_dungeon_build was not run to its end.
+**Red, and not from this branch:** test_wide_bodies WB4 (two bodies stay in a tight place, geode and ice cavern level 1), the same two on batch 10 without it; test_shut_leaf SLP, as GT10 has it.
+**The lead's order 1 is whole now:** 73 places of the fifteen kinds, the hero who fits and the one two tiers better dressed: `docs/cloud/db/BOTS.md` on the branch. Cleared 67 and 70 of 73; without a fall 42 and 63. Left as it is: tier 3 lords beat the hero who only just fits (19 falls in 28 delves). The bots know gear, not levels, and no person has been timed.
+**Next:** WB4; Y's call at the mouths; the PC's `prod-mouths-ten` clashes with batch 10 in `region_sites.gd` and `test_db_mouths.gd` (my new lands), I help if they ask.
+
+## EARLIER (2026-12-25, 12:40 UTC)
 | Branch | State |
 |---|---|
 | `claude/cloud-db-join9` **c79d103735c3fa5b7be7a53e831ccdae877df676** | **READY. On Z's batch 9 (e6a20152c), game files only.** Everything of `-two6` and `-small`: geode, blight and ziggurat with dungeons and lords of their own; no cliff between the tiers; riddles that shut no way; a moment's grace after a load. It moves nothing in a journey already begun |
