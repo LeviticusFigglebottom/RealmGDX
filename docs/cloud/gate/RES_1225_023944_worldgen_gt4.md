@@ -1,3 +1,9 @@
-# Result 1225_023944_worldgen_gt4 (part)
-- branch: claude/prod-worldgen-places @ 0b59c99d
-- taken by GT4: test_wild_country_places, test_region_plan, test_region_sites, test_region_pages, test_settlement_placement, test_settlement_looks, test_every_script_loads (the others are GT10's)
+# Result 1225_023944_worldgen_gt4 (part, 02:57 UTC, 6 to come)
+- branch: claude/prod-worldgen-places; run on 0b59c99d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 1 pass, 0 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_region_plan | - | PASS | 77 | 2.7 | 0 | - | 0b59c99d |
+
+To come: test_wild_country_places, test_region_sites, test_region_pages, test_settlement_placement, test_settlement_looks, test_every_script_loads
