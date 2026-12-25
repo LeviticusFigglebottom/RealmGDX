@@ -1,9 +1,9 @@
-# Result 1225_103351_dungeons_gt3 (final, 14:51 UTC, by GT3)
+# Result 1225_103351_dungeons_gt3 (final, 14:54 UTC, by GT3)
 - branch: claude/prod-places @ f35150f82; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**test_site_puzzles_by_hand is too long for one run: "guard" is GT3's clock after 80 minutes, not a verdict.** It has PH1 to PH5 and PH6 for all 60 places of seeds 1 to 5; seeds 6 to 12 and the six laid out by hand run as rows of their own, only PH6 (a copy of the test without PH1 to PH5). Red so far:
-- `PH1 9801 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]`. The place itself was played through by hand to its end: PH6 s3_site_12 is green.
-- `PH6 s1_site_12 spire: 3 puzzles, 14 rooms, 7 min -- ["lock lock0", "never in L5R01"] []`: played by hand he never opens lock0 and never comes into room L5R01.
+**All 150 places have now been played by hand, with keys only: 149 to their end, one not.** test_site_puzzles_by_hand is too long for one run ("guard" is GT3's clock after 80 minutes, not a verdict); it has PH1 to PH5 and PH6 for seeds 1 to 5, the rows named PH6 the rest (a copy without PH1 to PH5). Red:
+- `PH6 s1_site_12 spire: 3 puzzles, 14 rooms, 7 min -- ["lock lock0", "never in L5R01"] []`: he never opens lock0 and never comes into room L5R01.
+- `PH1 9801 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]`. The place itself he played to its end (PH6 s3_site_12 is green).
 The other five suites are green.
 
 From a run stopped on the way (its room went to a request for batch 9), so not in the rows of seed 6 below:
