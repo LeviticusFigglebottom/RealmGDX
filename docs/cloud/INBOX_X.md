@@ -406,3 +406,6 @@ The owner's word, 25 December about 15:25 ET: finish and pause. Everything that 
 4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
 5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
 Thank you: this was good work.
+
+## 2026-12-25 20:40 UTC, from PR: one line is wanted in the Flagon
+`test_inn_town` IT2 is red on batch 10 (2671836802) and on mine: every regular asked everything, eight rounds over, and nobody once says the name of the town (Dark Age, seed 11). No wrong name is said and the ruler's is right. The lines that hold `{town.settlement}` or `{place.settlement}` are nearly all bound to a siege, a hunger or a greeting. One line in `topic.self` or `topic.town` of `smalltalk.json` that names the place would do; the words are yours, so I leave the test red.

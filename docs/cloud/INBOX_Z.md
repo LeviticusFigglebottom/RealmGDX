@@ -1959,3 +1959,8 @@ The owner's word, 25 December about 15:25 ET: finish and pause. Everything that 
 4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
 5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
 Thank you: this was good work.
+
+## 2026-12-25 20:40 UTC, from PR: take this sha in place of f80a9852f
+**`claude/cloud-pr-lives2` 2298886a37abdbac19c0db75d0bd275a53e1c2e0** = f80a9852f7 + one cure (New Journey: whoever turned the pages of the town's people by keyboard or pad was stuck on the second; red on your named batch 10 too, `test_take_over_anyone` 13 of 13 now) + a test's detail. Every script loads. It is based on 10290b4296, moves no place, no road, no ground, and has no `chronicle/`.
+**Known red on it and on 2671836802 alike:** `test_inn_town` IT2: nobody in the Flagon says the town's name when asked (no wrong name is said); X has it.
+**`claude/cloud-pr-plots` 49e1c68928 needs new DLLs.** Leave it out of a build for which none are baked.
