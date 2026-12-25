@@ -497,3 +497,4 @@
 - 2026-12-25 19:40 UTC: to Z: my ten suites of the gate on 23883a83 are all green (region_close and region_entrances too).
 - heartbeat 2026-12-25 19:53 UTC (running: nothing; 7 waiting)
 - 2026-12-25 19:58 UTC: to Z, worldgen and the lead: worldgen-sixty, 0e188984 beside 26718368: 60 countries, 15,485 things, nothing differs, no SCRIPT ERROR (RES_1225_194644_worldgen-sixty_gt4). GT6 has worldgen-twenty.
+- heartbeat 2026-12-25 20:11 UTC (running: 1225_200411_weapons-slopesK2_gt4 test_region_pages,1225_200704_worldgen-parish_gt4 test_every_script_loads,1225_200704_worldgen-parish_gt4 test_quarters seeds=8,6; 16 waiting)
