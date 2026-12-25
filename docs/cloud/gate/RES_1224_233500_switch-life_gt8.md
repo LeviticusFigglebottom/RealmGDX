@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-life_gt8 (part, 17 to come, 00:51 UTC, by GT8)
+# Result 1224_233500_switch-life_gt8 (part, 14 to come, 00:57 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -14,6 +14,9 @@
 | test_life_bond | PASS | 0 | 425 | 0 | 2 |
 | test_life_companions | PASS | 0 | 281 | 0 | 2 |
 | test_life_family_home | PASS | 0 | 229 | 0 | 2 |
+| test_life_inheritance | PASS | 0 | 536 | 0 | 2 |
+| test_life_law | PASS | 0 | 486 | 0 | 2 |
+| test_life_property | PASS | 0 | 155 | 0 | 2 |
 
 **test_fix_companions (REALM_REGION=0)** (rc=1, 234 s)
 ```
@@ -87,6 +90,21 @@ LIFE COMPANIONS: 11/11 passed
 **test_life_family_home** (rc=0, 229 s)
 ```
 LIFE FAMILY HOME: 16/16 passed
+```
+
+**test_life_inheritance** (rc=0, 536 s)
+```
+LIFE INHERITANCE: 14/14 passed
+```
+
+**test_life_law** (rc=0, 486 s)
+```
+LIFE LAW: 22/22 passed
+```
+
+**test_life_property** (rc=0, 155 s)
+```
+LIFE PROPERTY: 15/15 passed
 ```
 
 **Taken by GT8 on claude/pc-country-on 4d04747b: test_crime_seen, test_fix_companions, test_fix_crime, test_fix_forge, test_fix_lessons, test_groom_bound, test_laws_journey, test_life_bond, test_life_companions, test_life_factions, test_life_family_home, test_life_inheritance.** What is not named here is not mine.
