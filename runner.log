@@ -564,3 +564,8 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 10:50:10 1225_103351_dungeons_gt3 {'name': 'test_lord_halls', 'verdict': 'PASS', 'rc': 0, 'sec': 741, 'peak': 3.2, 'se': 0, 'leak': False, 'beside': 1, 'end': '10:50'}
 11:01:38 1225_103351_dungeons_gt3 {'name': 'test_wide_bodies', 'verdict': 'PASS', 'rc': 0, 'sec': 687, 'peak': 3.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '11:01'}
 11:03:30 1225_104847_creatures-hill_gt3 {'name': 'test_place_bodies_lane_cr', 'verdict': 'red', 'rc': 1, 'sec': 111, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '11:03'}
+11:05:20 1225_104847_creatures-hill_gt3 {'name': 'test_place_bodies_lane_cr_from_901', 'verdict': 'PASS', 'rc': 0, 'sec': 109, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '11:05'}
+11:06:25 1225_104847_creatures-hill_gt3 {'name': 'test_beast_places', 'verdict': 'PASS', 'rc': 0, 'sec': 63, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '11:06'}
+11:07:19 1225_104847_creatures-hill_gt3 {'name': 'test_place_bodies_walk_lane_cr', 'verdict': 'PASS', 'rc': 0, 'sec': 53, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '11:07'}
+11:12:17 1225_103351_dungeons_gt3 {'name': 'test_site_presets', 'verdict': 'PASS', 'rc': 0, 'sec': 286, 'peak': 3.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '11:12'}
+11:14:02 1225_103351_dungeons_gt3 {'name': 'test_db_site_after', 'verdict': 'PASS', 'rc': 0, 'sec': 48, 'peak': 2.4, 'se': 0, 'leak': False, 'beside': 2, 'end': '11:14'}

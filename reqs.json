@@ -435,5 +435,9 @@
  "1225_105101_perf-quick5_gt3": {
   "branch": "claude/prod-perf-quicksave",
   "commit": "4211cbef2"
+ },
+ "1225_111153_weapons_gt3": {
+  "branch": "claude/prod-weapons-probe",
+  "commit": "01d5fdbb0"
  }
 }
