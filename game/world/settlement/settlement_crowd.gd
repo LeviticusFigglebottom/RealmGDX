@@ -1375,6 +1375,10 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		var mp := m0 + md * (3.0 + 1.1 * ring)
 		_stand(tw, "mourn", mp)
 		return {"anchor": "b:" + id if not hb.is_empty() else "centre", "apt": m0, "pt": mp, "yaw": atan2(-md.x, -md.y), "indoors": false, "kind": kind}
+	if kind == "lost":                      # nowhere to be met: out of the picture where he is, never on the square
+		var lb: Dictionary = bmap.get(id, {})
+		var lp: Vector2 = c if lb.is_empty() else lb["door"]
+		return {"anchor": "centre" if lb.is_empty() else "b:" + id, "apt": lp, "pt": lp, "yaw": 0.0, "indoors": true, "kind": kind}
 	if kind == "post" or kind == "away":
 		return _post(tw, a, ri, kind, id, bmap, pieces, i)
 	var b: Dictionary = bmap.get(id, {})
