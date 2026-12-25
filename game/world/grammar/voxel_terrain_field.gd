@@ -196,8 +196,10 @@ func _ship_identity(pad_list: Array) -> String:
 	return "%d|%s|%s%s" % [seed_val, String(landscape.biome_id), var_to_str(pad_list), _rev_key()]
 
 
+## Every ground number has files of its own: a journey on ground 3 and a new one on ground 4 are open in one build, and with one key for both
+## the second read the first one's cells.
 func _rev_key() -> String:
-	return "" if land_rev >= SLOPES_REV else "|stepped"
+	return "|ground %d" % land_rev if land_rev >= SLOPES_REV else "|stepped"
 
 
 func _cache_path(pad_list: Array) -> String:
