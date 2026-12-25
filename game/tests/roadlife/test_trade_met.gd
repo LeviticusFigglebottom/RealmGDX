@@ -45,6 +45,7 @@ func _run() -> void:
 	_boards()
 	await _heard_at_home()
 	await _followed()
+	rl.read_now(v, v.player_actor.global_position)
 	var before := _who()
 	await LJ.press(self, v, &"quick_save")
 	for _i in 10:
@@ -70,6 +71,7 @@ func _live() -> LivingValley:
 func _who() -> String:
 	var out: Array = rl.trades().values().map(func(r: Array) -> String: return "%s %s %s %s" % [r[0].sid, r[0].names[0], r[0].load, r[0].to])
 	out.sort()
+	print("  the clock %.1f, the Chronicle %d: %s" % [rl.now_min(v), int(v.session.chronicle.call(&"get_tick")), str(rl.trades().values().map(func(r: Array) -> String: return "%s leg %d since %.0f" % [r[0].sid, r[0].trade.n, r[0].t_at]))])
 	return str(out)
 
 
