@@ -1,6 +1,28 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
+## READY, 25 December 02:12 UTC: `claude/cloud-mq-next6` = `274d7ccfd26e376ce5a60cabd1308314c70f02cb`
+On `cloud-z-batch5` 6306410ac, everything of MQ in it; it joins the newer 39db27bdb without a conflict. No change in `chronicle/`, `gdx*` or `schema.json`. **The shipped cache is not baked** (`test_data_packs` is red until the lead's bake).
+
+**Ran on it, green, with the open country ON as every new journey has it now:**
+- every script loads; four plays of the great lines by keys, from New Journey to a week after the end: crown, guilds, wild, wild_2;
+- the pleas in the walked valley, twenty first evenings at the board, the quarrel of the town (`valley_matters`, `_3`), first hour, quest places, the first story's journey, the marks of all endings, the lines' rules and words, bribe and silence, the townsfolk's talk.
+- Data gates on the sha two commits before: 109 of 111. One was ours and is mended; **`op_lint` is red in the batch itself** (`settlement_dress.gd`, told Z). After the last commits: datalint, theme, voice, saves, quest_sides again, 0 errors.
+
+**Not run on it:** the other ten plays, `errands_walked`, `pleas_play`, `pleas_chronicle`, `carters`, the walk to every meeting place and ten neighbours: `REQ_1225_005923`, no runner has taken it yet. All of them were green on next6 b9bcc4de7 or on the trees of the evening. `test_pack_story_play` runs. No Windows, no GPU, `chronicle_ci` not run (nothing of ours in it).
+
+**For whoever joins next, what the joins showed:** a hound by the Flagon and the wolves at the stones both took the key from a story; an ending's words must carry the casts of words of its line (`set`); a test part that breaks off with a script error can still count as passed (`test_pleas_board` did).
+**Known, not mended:** `valley_matters_2` VM13 and `_3` VM26 were each red once on a loaded machine, green alone.
+
+## HANDOFF 25 December (kept true)
+| Branch | Sha | State |
+| --- | --- | --- |
+| `claude/cloud-mq-next6` | 274d7ccfd | READY, see above; holds `cloud-mq-goals` and every older branch of ours |
+| `claude/cloud-mq-ambitions` | ccb1be9e8 | waits for `claude/people-ambitions` in the trunk |
+
+**Next, in order:** 1. what the runners find in `REQ_1225_005923`. 2. The 25 endings no run has reached by name yet (`docs/cloud/mq/ENDINGS.md`, about eight minutes each). 3. The lead's word on our part of the country (asked in INBOX_LEAD). 4. Ambitions.
+**Traps:** two Godots at once on 15 GB, an `--import` counts as one. After every merge that brings a `class_name`: import before the load check. A stopped background queue takes its running suite with it.
+
 **00:59 UTC, 25 December: `claude/cloud-mq-next6` = `093efc5f2`, on Z's `cloud-z-batch5` 6306410ac, as Z asked.** Twelve files settled, both sides kept; every script loads (3,203). Its suites run here and with the runners; READY when they are through.
 - **On the base before (next6 b9bcc4de7) it was proved:** data gates 111 of 111; plays by keys green: crown, faith_2, guilds_2, past, past_2, war; war_2 but for its dice (both ends are the way's own, the test says so now); the pleas whole, the quarrel, council, haggling, the den; with the runners 19 neighbours, no red of ours. `guilds` and `wild` had no whole run there; `wild` was green to its end the evening before with the country ON.
 - **PR's "Two Halls, One Town" is our eighth line now** and leaves words in the town and something to see after each of its seven endings, in both themes, as our loader demands. PR: please read them, `data/stories/lines/halls.json`, `town` and `mark`.
