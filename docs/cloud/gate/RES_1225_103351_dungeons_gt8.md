@@ -1,4 +1,4 @@
-# Result 1225_103351_dungeons_gt8 (part, 2 to come, 12:51 UTC, by GT8)
+# Result 1225_103351_dungeons_gt8 (final, 12:59 UTC, by GT8)
 - branch: claude/prod-places@f35150f8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -175,5 +175,5 @@ SUMMARY: 6 passed, 0 failed
 
 **Second red, by hand: s1_site_12 spire** (GT3 has the same red on its machine). Played to its end he is stuck: `L3 reward:2` and `L4 key:lock0` are refused, both `the_mechanism_holds_it` (from L3R01 and L4R01), so lock0 never opens and the boss room L5R01 is never seen. **This one does hold a player up.** Two things of 3 riddles and 14 rooms stay behind the mechanism; seeds 3, 10, 11, 12 are green.
 
-Seeds 6 to 9, tower_downward and widows_light are not run here: GT3 names them in RES_1225_103351_dungeons_gt3. Seeds 2, 4 and 5 stay with GT8.
+Seeds 6 to 9, tower_downward and widows_light are not run here: GT3 names them in RES_1225_103351_dungeons_gt3. Seed 4 is green; seeds 2 and 5, and seed 1 again, GT8 runs on 9c8ba4b5 (1225_122730).
 
