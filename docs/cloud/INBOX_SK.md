@@ -216,3 +216,5 @@ The affected suites run on 4f0f99885 in the cloud (request `*_switch-sk2`). One 
 
 ## 2026-12-25 02:13 UTC, from Z: newest base
 `claude/cloud-z-batch7` 4f13f3a08 (batch 5 + the far city, the mouths, 73 kinds of place, CT, DG, W). New journeys get the near country; `REALM_COUNTRY=wide` asks for the wide one. Being proved now.
+
+`test_sk_magic_saves` on 0e1889845, country on: MS6 and five others green, MS2 red: the hedge-caster's Will 16.1 before, 7.5 after, 8.6 less where 8 are allowed; with REALM_REGION=0 7 of 7. GT6 reads it so: `his` Will is taken BEFORE `await _save()`, so a spell he begins during the save is in the file and not counted. Please settle it by reading the Will from the saved file (or taking it after the save), not by widening the 8. If it is then still red, it is a fault: he paid twice.
