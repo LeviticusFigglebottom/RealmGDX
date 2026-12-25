@@ -1,6 +1,6 @@
-# Result 1224_230524_dungeons-db-bodies6_gt9 (part, 2 to come, by GT9)
+# Result 1224_230524_dungeons-db-bodies6_gt9 (part, 1 to come, by GT9)
 - branch: claude/cloud-db-bodies6 @ 3a1efe52; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **6 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **Taken again by GT9, 04:33 UTC, what was left: test_foes_come, test_delve_e2e, test_db_posts_e2e, test_site_presets, test_region_far, test_region_sweep, test_ways_ridden (sets 0 and 3).**
 
@@ -17,6 +17,7 @@
 | test_region_sweep | 3a1efe52 | **FAIL** rc=1 | 730 | 4.0 | 0 |
 | test_ways_ridden -- set=0 | 3a1efe52 | pass | 425 | 4.6 | 0 |
 | test_ways_ridden -- set=3 | 3a1efe52 | pass | 331 | 4.4 | 0 |
+| test_foes_come (again) | 3a1efe52 | pass | 489 | 4.2 | 0 |
 
 **test_foes_come** @ 3a1efe52 (rc=1, 516 s)
 ```
