@@ -1,9 +1,14 @@
-# Result 1225_204139_weapons_gt8 (part, 5 to come, 20:59 UTC, by GT8)
+# Result 1225_204139_weapons_gt8 (part, 4 to come, 21:02 UTC, by GT8)
 - branch: claude/prod-weapons-ride@b985ed15; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_cloak_falls | PASS | 0 | 498 | 0 | 0 |
 | test_cloak_rides | **FAIL** | 4 | 285 | 0 | 1 |
+
+**test_cloak_falls** (rc=0, 498 s)
+```
+```
 
 **test_cloak_rides** (rc=4, 285 s)
 ```
