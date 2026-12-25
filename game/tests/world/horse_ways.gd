@@ -1,0 +1,177 @@
+extends RefCounted
+## Where a rider can take his horse down from a road and not get her up to one again. Every metre of a rectangle is a square, and from
+## each she goes to its eight neighbours when HorseBody._blocked_along lets her, asked every half metre of the way as a ridden horse asks
+## it: she wades, swims where she would, and near water scrambles up a ledge. Where she was last wet goes with her (the nearest such
+## place to a square is kept, so a square is looked at again when she can come to it from nearer water).
+
+const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
+const DRY := Vector2i(1 << 20, 1 << 20)
+const ON_ROAD := -0.9                 # so far inside the road's edge a square counts as road
+
+var vw: Object                       # ValleyWorld
+var hb: HorseBody
+var road := {}                       # squares of road she has room to stand on
+var fwd := {}                        # square -> where she was last wet when she comes there
+var traps: Array[Vector2i] = []
+var why := {}                        # [square, direction] -> why she would not
+var asked := 0
+var home := {}                       # squares she comes back to a road from
+
+
+func _init(world: Object, probe: HorseBody) -> void:
+	vw = world
+	hb = probe
+	hb.set_physics_process(false)
+	hb.mode = &"ridden"
+
+
+## A road square with room for her body on it: the edge of a bridge's deck lies in its parapet's stone.
+func _stands(c: Vector2i) -> bool:
+	var p := Vector3(c.x, vw.ground_y_at(c.x, c.y), c.y)
+	for yaw: float in [0.0, PI * 0.25, PI * 0.5, PI * 0.75]:
+		if not hb.refuses_at(p, yaw, true):
+			return true
+	return false
+
+
+## From c along d to the next square: &"" or why not; hb._wet_at goes in as `wet` and comes out as it is then.
+func _way(c: Vector2i, d: Vector2i, wet: Vector2i) -> StringName:
+	var dir := Vector3(d.x, 0.0, d.y).normalized()
+	var n := ceili(Vector2(d).length() / 0.5)
+	hb._wet_at = Vector2.INF if wet == DRY else Vector2(wet)
+	for k in n:
+		var p := Vector3(c.x + d.x * float(k) / n, 0.0, c.y + d.y * float(k) / n)
+		p.y = hb.foot_y(p.x, p.z)
+		asked += 1
+		var r := hb._blocked_along(dir, 1.0, p)
+		if r != &"":
+			return r
+	return &""
+
+
+## Fills `road`, `fwd`, `home` and `traps` for the squares of `area`. With `open` she is out of a trap as well when she can leave the
+## area over its edge.
+func look(area: Rect2i, open := false) -> void:
+	road.clear()
+	fwd.clear()
+	traps.clear()
+	why.clear()
+	home.clear()
+	for z in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			if vw.road_edge_at(x, z) < ON_ROAD and _stands(Vector2i(x, z)):
+				road[Vector2i(x, z)] = true
+	var back := {}                    # square -> the squares it is come to from
+	var q: Array[Vector2i] = []
+	for c: Vector2i in road.keys():
+		fwd[c] = DRY
+		q.append(c)
+	var at := 0
+	while at < q.size():
+		var c := q[at]
+		at += 1
+		var wet: Vector2i = fwd[c]
+		for d in DIRS:
+			var e := c + d
+			if not area.has_point(e):
+				if open and not home.has(c) and _way(c, d, wet) == &"":
+					home[c] = true
+				continue
+			var r := _way(c, d, wet)
+			if r != &"":
+				why[[c, d]] = r
+				continue
+			why.erase([c, d])
+			var w := DRY if not hb._wet_at.is_finite() else Vector2i(hb._wet_at.round())
+			if w != DRY and w.distance_to(e) > HorseBody.SCRAMBLE_M:
+				w = DRY
+			if not back.has(e):
+				back[e] = {}
+			back[e][c] = true
+			if not fwd.has(e) or (w != DRY and (fwd[e] == DRY or w.distance_to(e) < (fwd[e] as Vector2i).distance_to(e) - 0.5)):
+				fwd[e] = w
+				q.append(e)
+	var r2: Array[Vector2i] = []
+	r2.assign(home.keys())
+	for c: Vector2i in road:
+		home[c] = true
+		r2.append(c)
+	at = 0
+	while at < r2.size():
+		for b: Vector2i in back.get(r2[at], {}):
+			if not home.has(b):
+				home[b] = true
+				r2.append(b)
+		at += 1
+	for c: Vector2i in fwd:
+		if not home.has(c):
+			traps.append(c)
+
+
+## The traps in one piece each: [squares], the largest first.
+func pieces() -> Array[Array]:
+	var left := {}
+	for c in traps:
+		left[c] = true
+	var out: Array[Array] = []
+	for c in traps:
+		if not left.has(c):
+			continue
+		left.erase(c)
+		var one: Array = [c]
+		var i := 0
+		while i < one.size():
+			for d in DIRS:
+				if left.has(one[i] + d):
+					left.erase(one[i] + d)
+					one.append(one[i] + d)
+			i += 1
+		out.append(one)
+	out.sort_custom(func(a: Array, b: Array) -> bool: return a.size() > b.size())
+	return out
+
+
+## A rider's own try from `c`: the stick at `to` for `most` seconds, by her own step. True when she comes within a metre and a half.
+func ride(c: Vector2, to: Vector2, most := 12.0, wet := Vector2.INF) -> bool:
+	hb.place(Vector3(c.x, 0.0, c.y), atan2(to.x - c.x, to.y - c.y))
+	hb.mode = &"ridden"
+	hb._wet_at = wet
+	for k in int(most * 30.0):
+		var go := to - Vector2(hb.global_position.x, hb.global_position.z)
+		if go.length() < 1.5:
+			return true
+		hb._step(Vector3(go.x, 0.0, go.y), false, false, 1.0 / 30.0, true, true)
+	return false
+
+
+## The search's eight headings are stricter than a rider: between walls she needs the one in between. From `one` (a piece of `pieces`)
+## her real body is ridden on sixteen headings, three seconds each, and on from wherever that took her, until she stands on a square with
+## a way home. True when she comes out.
+func rides_out(one: Array, most := 60) -> bool:
+	var seen := {}
+	var q: Array[Vector3] = []
+	var wets: Array[Vector2] = []
+	for c: Vector2i in one.slice(0, 6):
+		q.append(Vector3(c.x, 0.0, c.y))
+		wets.append(Vector2.INF)
+	var at := 0
+	while at < q.size() and at < most:
+		var from := q[at]
+		var wet := wets[at]
+		at += 1
+		for k in 16:
+			var way := Vector3(sin(TAU * k / 16.0), 0.0, cos(TAU * k / 16.0))
+			hb.place(from, atan2(way.x, way.z))
+			hb.mode = &"ridden"
+			hb._wet_at = wet
+			for t in 90:
+				hb._step(way, false, false, 1.0 / 30.0, true, true)
+				var p := Vector2(hb.global_position.x, hb.global_position.z)
+				if home.has(Vector2i(p.round())) and p.distance_to(p.round()) < 0.3:
+					return true
+			var end := Vector2i((Vector2(hb.global_position.x, hb.global_position.z) * 2.0).round())
+			if not seen.has(end):
+				seen[end] = true
+				q.append(hb.global_position)
+				wets.append(hb._wet_at)
+	return false

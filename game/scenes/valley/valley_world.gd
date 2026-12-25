@@ -296,7 +296,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Belorgard's ground, plots and growth are the journey's home land, whatever the switches say today: the houses, chests and
 	# heroes of its saves stand on it. (A country of another seed does not yet join its rim: owed before the country is on.)
 	var ground_seed := world_seed_val
-	var land_rev := ValleySession.GROUND_REV
+	var land_rev := int(opts.get("land_rev", ValleySession.GROUND_REV))
 	if session != null:
 		land_rev = session.home_land_rev        # the other hamlets' own basins as well: all are cut from one field
 		if hamlet_idx == 0:

@@ -137,7 +137,7 @@ func glow_material() -> ShaderMaterial:
 func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {}) -> Dictionary:
 	landscape = p_landscape
 	field = p_field
-	_watering = SitePlan.watering(field.land_rev)
+	_watering = SitePlan.worn_places(field.land_rev)
 	world_seed = int(opts.get("seed", 1))
 	visuals = bool(opts.get("visuals", true))
 	var t0 := Time.get_ticks_msec()
@@ -360,7 +360,7 @@ func _mesh_terrain(out: Array, relief: PackedFloat32Array, only := PackedInt32Ar
 # tiles are taken and the rim is meshed anew. The user cache names the ground beyond the rim in its key, and is not read at all
 # where the shipped file serves.
 
-var _watering: Array = []            # ValleySitePlan.watering of this ground
+var _watering: Array = []            # ValleySitePlan.worn_places of this ground
 const TERRAIN_CACHE_VERSION := 1
 const TERRAIN_MAGIC := 0x56544D31       # "VTM1"
 const TERRAIN_CACHE_PREFIX := "voxel_terrain_"
@@ -1206,7 +1206,7 @@ func _at_a_foot(feet: Dictionary, p: Vector2, within: Rect2) -> bool:
 func setup_page(p_design: ValleyLandscapeBuilder, p_field: F, from: VoxelOverworld, p_seed: int) -> void:
 	landscape = p_design
 	field = p_field
-	_watering = SitePlan.watering(field.land_rev)
+	_watering = SitePlan.worn_places(field.land_rev)
 	bank = from.bank
 	_tuft_inv = from._tuft_inv
 	world_seed = p_seed
@@ -2394,6 +2394,10 @@ func _build_dressing(between := Callable()) -> void:
 	for ep: Array in plan.get("extra_pads"):
 		var ec: Vector2 = ep[0]
 		var eh: Vector2 = ep[4]
+		if ep.size() > 8:                                      # a trodden way: along it, not all round its middle
+			for w4: Vector4 in ep[8]:
+				keep_clear.append(Vector3(w4.x, w4.z, w4.w + 0.3))
+			continue
 		if (int(ep[2]) < 0 or int(ep[2]) == F.Mat.LUSH or int(ep[2]) == F.Mat.DIRT) and float(ep[3]) > field.water_level + 1.0:
 			continue                                           # it only levels dry ground: the grass grows on (the mill road's verge stood bald)
 		if eh != Vector2.ZERO:
@@ -3028,6 +3032,8 @@ func _mill_plants() -> void:
 			(kinds[kind] as Array).append(Vector4(at.x, at.y, (0.32 + 0.45 * _h2(k, q, 917)) if kind == "rocks" else 0.8 + 0.5 * _h2(k, q, 917), TAU * _h2(k, q, 919)))
 	for wd: Array in SitePlan.WATERING_DRESS:
 		var wat: Vector2 = wd[1]
+		if field.land_rev >= F.HORSE_REV and SitePlan.on_horse_way(wat, 0.35):
+			continue
 		(kinds[wd[0]] as Array).append(Vector4(wat.x, wat.y, wd[2], TAU * _h2(roundi(wat.x * 10.0), roundi(wat.y * 10.0), 919)))
 	if home_look() != null and bool(home_look().wear.get("no_ferns", false)):
 		kinds.erase("ferns")

@@ -48,6 +48,7 @@ var land_rev := NEWEST_REV
 const SLOPES_REV := 2
 const RACE_REV := 3                      # the mill race ends where the pond is deeper, the bank by the stone bridge falls evenly; the open country's dunes
 const SPRAY_REV := 4                     # the wet rock by the falls has a ragged edge, the low bank of the pool is stone
+const HORSE_REV := 4                     # ... and a horse comes up from the watering place by the stone bridge
 const NEWEST_REV := 4                    # what a journey begun today stands on (ValleySession.GROUND_REV)
 var water_level := -1.6
 
@@ -343,12 +344,30 @@ func _set_pads(list: Array) -> void:
 		if p.size() > 5:
 			apron = float(p[5])
 		var rec := [c.x, c.y, r, hgt, int(p[2]), half.x, half.y, apron, p.size() > 6 and bool(p[6]), float(p[7]) if p.size() > 7 else 0.0]
+		if p.size() > 8:
+			rec.append(p[8])
 		pads.append(rec)
 		var reach := maxf(r, maxf(half.x, half.y) * 1.42) + apron + float(MARGIN) * CELL
 		for tj in range(int(floor((c.y - reach - z0) / TILE_M)), int(floor((c.y + reach - z0) / TILE_M)) + 1):
 			for ti in range(int(floor((c.x - reach - x0) / TILE_M)), int(floor((c.x + reach - x0) / TILE_M)) + 1):
 				if ti >= 0 and tj >= 0 and ti < TILES and tj < TILES:
 					(_tile_pads[tj * TILES + ti] as Array).append(rec)
+
+
+## The height of a trodden way at the point of it nearest (x, z), and how far that lies outside its edge (under 0: on it).
+static func _trodden_at(way: PackedVector4Array, x: float, z: float) -> Vector2:
+	var best := INF
+	var out := Vector2(0.0, 999.0)
+	for k in way.size() - 1:
+		var a := way[k]
+		var b := way[k + 1]
+		var ab := Vector2(b.x - a.x, b.z - a.z)
+		var t := clampf((Vector2(x - a.x, z - a.z)).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		var off := Vector2(x, z).distance_to(Vector2(a.x, a.z) + ab * t)
+		if off < best:
+			best = off
+			out = Vector2(lerpf(a.y, b.y, t), off - lerpf(a.w, b.w, t))
+	return out
 
 
 ## 0..1 inside the paved square (1 at the centre, 0 at the rim and beyond).
@@ -1140,6 +1159,21 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 			var bank := false                # on a laid bank: it bends down to the shore's skin
 			var behind := false              # the wall a bank leans on: it does not pull the bend up
 			for pd: Array in my_pads:
+				if pd.size() > 10:
+					# A way trodden down a bank: [x, height, z, half its width] along it, so it falls as evenly as a horse needs it, whatever stands
+					# or lies beside it; its edges wander, and it runs out into the bank over pd[7] metres.
+					var on := _trodden_at(pd[10], x, z)
+					var tw := 1.0 - _sstep(0.0, float(pd[7]), on.y)
+					if tw <= 0.0 or on_road:
+						continue
+					h = lerpf(h, on.x, tw)
+					unit = 1
+					padded = true
+					bank = bank or tw > 0.3
+					if on.y < 0.15 + 0.5 * (ValleyLandscapeBuilder._vnoise(x * 1.3, z * 1.3, s + 617) - 0.5):
+						worn = true
+						pad_mat = Mat.MUD if on.x < water_level + 0.62 else Mat.DIRT
+					continue
 				if float(pd[9]) > 0.0:
 					# A bank: from the pad's height it falls evenly by pd[9] a metre up the river and a third more across it, on this side (smaller z) of its middle, and
 					# comes out of the land west of it over two metres. Never under what lies low at the shore.
