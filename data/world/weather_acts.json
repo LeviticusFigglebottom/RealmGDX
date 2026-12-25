@@ -28,6 +28,8 @@
     "floor": 0.4
   },
   "mud_from": 0.25,
+  "clay_doc": "By the quirk of a land's own data that says its soil clings when wet: how many times as much its mud takes of a traveller's pace.",
+  "clay": {"gumbo": 2.0},
   "pass": {"hard": 0.35, "shut": 0.65, "hard_pace": 0.75, "hard_danger": 0.06, "round_most": 3.0,
     "guide_pace": 0.5, "guide_danger": 0.1, "guide_cp": 40, "guide_cp_per_km": 2, "guide_lost": 0.15, "guide_lost_hours": 6},
   "caravan": {"share": 0.5, "storm": 0.15},
@@ -59,6 +61,11 @@
     "doc": "A roof as a reason to stop (WeShelter, ValleyShelter, docs/cloud/we/shelter.md). room_c, room_most_c: a room is so much milder than the air outside, up to this. wind_chill: the chill of a full gale on one who stands in it (NeedsSim). dries_h: hours under a roof in which half the wet leaves his clothes. horse_stiff: the share of her wind a horse has left that stood an hour and more out in it. fire_damp, fire_gale: from this much falling wet (damp) or wind no small fire burns without a roof, or a wall. seen_m: how far off a roof is told on a clear day. unseen_m: nobody comes or goes nearer to him than this. company: how often in six hours of foul weather somebody else is under a roof already. not_asked_in: kinds of place no sign asks him to.",
     "room_c": 6.0, "room_most_c": 13.0, "wind_chill": 1.2, "dries_h": 1.0, "horse_stiff": 0.4, "fire_damp": 0.25, "fire_gale": 0.4,
     "seen_m": 160.0, "unseen_m": 30.0, "company": 0.4, "not_asked_in": ["bandit_camp", "plague_village", "leper_colony", "plague_pit", "troll_bridge", "monster_lair", "wolf_den", "sulfur_vent"]
+  "road_ahead": {
+    "doc": "The road ahead in this weather (WeRoadAhead, docs/cloud/we/road_ahead.md). snow_from, mud_from: from this much lying snow and mud (0..1) a land's ways count as bad; least_m: a stretch shorter than this is not worth a word; far_m: so far along the road it is seen; on_way_m: nearer than this he is on a way. A way round is told when it is at most round_most times as long and has at most round_left of the bad metres (bad_weight: how it shuns them). Where no road goes round, open ground is looked over to open_aside_m on both sides: dry, no steeper than open_grade from one cell to the next and open_steep in any few metres. forecast_h: so many hours the ground is reckoned ahead, hold_h: it must stay good so long to be over. river_m: a river that is up is told from here; bridge_by_m: nearer than this to a bridge he is going to it.",
+    "snow_from": 0.35, "mud_from": 0.5, "least_m": 60.0, "far_m": 640.0, "on_way_m": 14.0, "round_most": 3.0, "round_left": 0.25, "bad_weight": 8.0,
+    "open_aside_m": 420.0, "open_grade": 0.4, "open_steep": 0.8,
+    "forecast_h": 72.0, "hold_h": 6.0, "river_m": 150.0, "bridge_by_m": 40.0
   },
   "open_flames": ["torch", "kit.torch"],
   "keep_m": {"foe_loses": 14.0, "beast_loses": 12.0, "watch_loses": 40.0}

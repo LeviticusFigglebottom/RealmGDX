@@ -86,6 +86,49 @@
   "river": {"high": " The river's up, mind. It pulls.", "flood": " And the river's in flood. Go by the bridge or stay on this side."},
   "when": {"soon": "soon", "night": "tonight", "morning": "by morning", "noon": "by noon", "afternoon": "by afternoon", "evening": "by evening"},
   "hours": {"one": "within the hour", "some": "in {0} hours or so", "names": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]},
+  "road_ahead_doc": "The road ahead (ValleyRoadAhead). lies: what is seen of it ({0} the land's name); says: the same from a traveller who has come through it. round, round_back, round_via: the way round to the next town ({to}, {way} a compass word, {more} how much longer in paces, {via} the town it goes by); round_open: the same over open ground, off the road. over: when it is past ({0} a time, by the words below or by `when`). holds: it lasts longer than anybody can foretell. river, bridge, falls: a river that is up, its next bridge ({0} paces, {1} compass word) and when it falls.",
+  "road_ahead": {
+    "lies": {
+      "snow": "The road ahead goes white: snow lies deep on it through the {0}.",
+      "clay": "The road through the {0} ahead is wet clay, and it holds every foot and wheel.",
+      "mud": "The road ahead is churned to mud where it goes through the {0}.",
+      "mist": "The road ahead goes into the morning mist of the {0}."
+    },
+    "says": {
+      "snow": "I've come through snow to the knee, all through the {0}.",
+      "clay": "The road behind me is wet clay, all through the {0}. It had my boot off twice.",
+      "mud": "The road behind me is mud to the axles, all through the {0}.",
+      "mist": "There's mist on the road through the {0}. I couldn't see my own feet."
+    },
+    "round": "To {to} the road that forks {way} keeps clear of it, about {more} longer.",
+    "round_back": "To {to} the road back {way} keeps clear of it, about {more} longer.",
+    "round_via": "To {to} the road by {via} keeps clear of it, about {more} longer.",
+    "round_open": "The open ground to the {way} is clear of it: off the road that way it is about {more} longer.",
+    "over": {
+      "snow": "It should be gone {0}.",
+      "clay": "The clay should be dry {0}.",
+      "mud": "It should be firm again {0}.",
+      "mist": "It lifts {0}."
+    },
+    "holds": "It will lie for days yet. One can go through, but slowly.",
+    "river": {
+      "high": "The river ahead is up, and it pulls.",
+      "flood": "The river ahead is in flood. No horse will take it."
+    },
+    "bridge": "The next bridge stands about {0} to the {1}.",
+    "falls": "The water should be down {0}.",
+    "river_holds": "It will stay up for days yet.",
+    "a": "a",
+    "hundred": "{0} hundred paces",
+    "one_thousand": "a thousand paces",
+    "thousand": "{0} thousand paces",
+    "soon": "within the hour",
+    "tomorrow_morning": "by tomorrow morning",
+    "tomorrow_noon": "by tomorrow noon",
+    "tomorrow_evening": "by tomorrow evening",
+    "two_days": "in two days",
+    "three_days": "in three days"
+  },
   "country_doc": "The open country (ValleyOpenSky). enter: said once on coming into a land ({0} its name, {1} its sky, from `sky`). ahead: what is seen over the land ahead ({0} its name). coming: what the land shows before a change ({0} = rough time). says_ahead: added by a traveller who is asked. The rest: heat, the hum before lightning and what comes of it, a gale.",
   "country": {
     "enter": "{0}. {1}",

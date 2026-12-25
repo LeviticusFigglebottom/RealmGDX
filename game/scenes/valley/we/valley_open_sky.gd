@@ -29,6 +29,7 @@ var pending := {}                    # the bolt that is coming: {at, warned, lef
 var strikes: Array[Dictionary] = []  # {at, hit, where} of this sitting (tests)
 var ahead := {}                      # {land, m, at, state} of the land he goes toward, when its weather can be seen
 var cap: WeLandCap = null
+var road := ValleyRoadAhead.new()     # how the road before him lies, and the river
 
 var _acc := 0.0
 var _slow := SLOW_S
@@ -105,6 +106,9 @@ static func traveller_says(host: Object, who: int) -> String:
 	var o := of(host)
 	if o != null and not o.ahead.is_empty():
 		out += " " + word("says_ahead").format([land_name(WeatherActs.sim_of(host), String(o.ahead["land"])), String(_row("sky").get(String(o.ahead["state"]), ""))])
+	var way := ValleyRoadAhead.says(host, who)                    # and how the road is that he has come along
+	if way != "":
+		out += " " + way
 	var pl := ValleyLife.of(host as Node).provider("places") as ValleyPlaces if host is Node else null
 	var a := (host as Node).get(&"player_actor") as Node3D if host is Node else null
 	if pl != null and a != null and is_instance_valid(a):          # and whether the felt tents have moved since he saw them
@@ -122,6 +126,7 @@ func on_loaded(_lv: Node) -> void:
 	_land = ""
 	_told.clear()
 	_over.clear()
+	road.on_loaded()
 	_quiet = 0.0
 	_acc = READ_S
 	_slow = SLOW_S
@@ -403,7 +408,7 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 	if not next.is_empty():
 		var key := "%s %s" % [next["land"], WeatherActs.state(ws)]
 		@warning_ignore("integer_division")
-		var ws_turn := ws.current_tick / 360
+		var ws_turn := ws.current_tick / 60          # by the hour: a mist comes and lifts within a turn
 		if _over_turn != ws_turn:
 			_over_turn = ws_turn
 			_over.clear()
@@ -416,6 +421,7 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 		ahead["state"] = over
 		_sign(lv, "ahead:%s:%s" % [ahead["land"], over], turn, String(_row("ahead").get(over, "")).format([land_name(ws, String(ahead["land"]))]))
 	_show_cap(lv, ahead)
+	road.look(lv, self, p, way)                      # how the road lies there, and the river
 	# What is coming here, as the land shows it.
 	var c := WeatherActs.coming(ws, int(WeOpenSky.rules("signs").get("coming_h", 6)))
 	if not c.is_empty():
