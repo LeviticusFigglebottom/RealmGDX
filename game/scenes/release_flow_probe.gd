@@ -57,6 +57,7 @@ var _saved_hash := ""
 
 ## Parses the probe's user arguments (the ones after `--`). Pure, so it is unit tested headless.
 static func parse_args(args: PackedStringArray) -> Dictionary:
+	RegionPager.planted_left = "--left" in args
 	var out := {
 		"enabled": false,
 		"settle_s": DEFAULT_SETTLE_S,
@@ -146,6 +147,9 @@ func run() -> void:
 	_running = false
 	finished.emit(report)
 	if quit_on_finish and is_inside_tree():
+		TaskBook.tell("probe")
+		TaskBook.orphans("probe")
+		get_tree().root.tree_exiting.connect(TaskBook.orphans.bind("exiting"))
 		get_tree().quit(0 if bool(report["ok"]) else 1)
 
 
@@ -168,7 +172,13 @@ func _run_step(step_id: String) -> Dictionary:
 		"valley_restored":
 			return await _step_valley_restored()
 		"final_title":
-			return await _step_return_to_title()
+			var res: Dictionary = await _step_return_to_title()
+			for _w in 2:
+				_step_continue()
+				res = await _step_valley_restored()
+				print("AGAIN ", res)
+				res = await _step_return_to_title()
+			return res
 	return {"ok": false, "detail": "unknown step"}
 
 
@@ -257,7 +267,9 @@ func _step_return_to_title() -> Dictionary:
 	var ok: bool = await _wait_until(func() -> bool: return _world() == null and _menu_on_title(), step_timeout_s)
 	if not ok:
 		return {"ok": false, "detail": "did not come back to the title (scene=%s)" % _scene_id()}
-	await _wait_frames(4)
+	await _wait_seconds(3.0)
+	print("AT TITLE objects %d, nodes %d, resources %d, memory %.0f MB" % [Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+	TaskBook.orphans("title")
 	return {"ok": true, "detail": "back on the title screen"}
 
 
