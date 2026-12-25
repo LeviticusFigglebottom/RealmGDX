@@ -287,6 +287,7 @@ func _mist() -> void:
 	var seen := 0
 	var in_it := 0
 	var gone := 0
+	var capped := 0
 	for sd: int in SEEDS:
 		for day in range(20, 50):
 			var ws := WeatherClimateSim.new(sd, "temperate_meadow", day * 1440 + 6 * 60 + 30, true)
@@ -297,6 +298,7 @@ func _mist() -> void:
 				continue
 			seen += 1
 			var over := WeRoadAhead.over_in_h(ws, "fen", WeRoadAhead.MIST)
+			capped += 1 if WeOpenSky.seen_over(ws, "fen") == "fog" or WeatherActs.state(ws) == "fog" else 0
 			var there := WeatherClimateSim.new(sd, "fen", ws.current_tick, true)
 			there._season_offset = 0
 			there._sync_calendar_from_tick()
@@ -306,6 +308,7 @@ func _mist() -> void:
 			ws.advance_ticks(int(over * 60.0) + 5)
 			gone += 1 if WeOpenSky.mist_over(ws, "fen") < 0.5 else 0
 	_ok("M", seen >= 5 and in_it * 10 >= seen * 9, "the marsh's mist is seen from outside, and is there", "%d mornings, %d there" % [seen, in_it])
+	_ok("M", capped == seen, "it stands over the land for who looks that way", "%d of %d" % [capped, seen])
 	_ok("M", gone == seen, "it is gone at the hour named", "%d of %d" % [gone, seen])
 	var noon := WeatherClimateSim.new(1, "temperate_meadow", 30 * 1440 + 720, true)
 	_ok("M", WeOpenSky.mist_over(noon, "fen") == 0.0, "(fault) no mist at noon")

@@ -270,5 +270,10 @@ static func seen_over(from: Variant, land: String) -> String:
 	var ws := WeatherActs.sim_of(from)
 	if ws == null or WeatherActs.strength(ws) <= 0.0 or land == "":
 		return ""
-	var st := "fog" if mist_over(ws, land) >= 0.5 else ws.land_state_now(land)
+	var st := ws.land_state_now(land)
+	if mist_over(ws, land) >= 0.5:                       # a dawn mist counts while it will still lie there when he comes into it
+		var hrs: Array = rules("mist").get("hours", [4.0, 5.5, 8.0, 10.0])
+		var left := (float(hrs[2]) + float(hrs[3])) * 0.5 - float(posmod(ws.current_tick, 1440)) / 60.0
+		if left * 60.0 > float(WeatherClimateSim.LAND_TURN_TICKS):
+			st = "fog"
 	return st if st in (rules("signs").get("seen", []) as Array) and st != WeatherActs.state(ws) else ""
