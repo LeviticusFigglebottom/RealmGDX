@@ -9,6 +9,8 @@ The two rows with rc -15 I stopped myself. All six run once more with only that 
 
 **With the call mended (rows "voxel_call_mended"):**
 - `test_post_rail` 6 of 7, no script error. Red is Y, by number only: it wants more than 20 yards and paddocks (`chains > 20`, line 171) and the plan of its seed has 11 of kind `fence`; those 11 are sound (110 posts, 99 bays, 180 m, 0 faults of any sort, 0 that begin or end beside their cells). It is a new test, so there is no older number to say whether there were ever more.
+- `test_old_jetty` 6 of 9: the three J2 rows and their times are those of GT10 on 95cba247, nothing new; the fences do not touch it.
+- The mended tree is 9992f37c (P2), with GT3 and GT4; nothing more is run here after `test_yard_animals`.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
