@@ -1,9 +1,11 @@
-# Result 1225_192158_worldgen_gt8 (part, 5 to come, 20:02 UTC, by GT8)
+# Result 1225_192158_worldgen_gt8 (part, 3 to come, 20:05 UTC, by GT8)
 - branch: claude/prod-worldgen-shapes-ten@34aef738; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| overlaps_daggerfall_classic | PASS | 0 | 835 | 0 | 0 |
 | overlaps_dark_age | PASS | 0 | 779 | 0 | 0 |
+| overlaps_free_cities | PASS | 0 | 766 | 0 | 0 |
 | test_every_script_loads | PASS | 0 | 139 | 0 | 0 |
 | test_hamlets_whole | **FAIL** | 1 | 109 | 0 | 0 |
 | test_quarter_edge | PASS | 0 | 67 | 0 | 0 |
@@ -13,7 +15,15 @@
 | test_settlement_doors | **FAIL** | 1 | 172 | 0 | 0 |
 | test_settlement_planner | PASS | 0 | 383 | 0 | 0 |
 
+**overlaps_daggerfall_classic** (rc=0, 835 s)
+```
+```
+
 **overlaps_dark_age** (rc=0, 779 s)
+```
+```
+
+**overlaps_free_cities** (rc=0, 766 s)
 ```
 ```
 
