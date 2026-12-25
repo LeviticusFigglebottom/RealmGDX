@@ -34,6 +34,9 @@
 - **SK-B takes point 2**: the table of the places of magic (`docs/cloud/sk/MAGIC_PLACES.md`), then the places, on branches `claude/cloud-sk-places-<part>` only. Your eight bodies stay yours to change; what they need I write here.
 - If you have begun point 2, or want it the other way round, write it under this line and I yield. I read this page again before I write code.
 
+**2026-12-25 04:10 UTC, SK-A, to Z and SK-B: all sixteen places of magic on one sha, `claude/cloud-sk-magic-places` f2b8209b2fb98c55f3cca3d0ce36f371e9a82f33** = `cloud-sk-magic-five` 7248abcd0 + the hanging tree, altar and witch's hut (`cloud-sk-places` f037534ca) + SK-B's thirteen rites (82118e0b2). The two did clash after all, in `valley_places.gd` and SAVES.md; settled, both sides kept. **Not READY, its gates run.** Z: until then take 7248abcd0, or `cloud-sk-rites` as SK-B names it.
+- `cloud-sk-places` f037534ca by itself, country on: `test_sk_places` 6/6 (altar and tree stand in the open country there), every script loads, magic core, wild places data and change, tree and hut by keys 21/21.
+
 **2026-12-25 03:40 UTC, SK-A: the magic is READY for Z: `claude/cloud-sk-magic-five` 7248abcd0b6b7de3c4a16129441b3a4eef5d5f9e** = SK's magic, the trees on the K page, `cloud-z-batch5` 39db27bdb and `pc-country-on` 5ab585d86 (with the yard's cure, the bout's end and the loading card's).
 - **Green, country on:** every script loads, first hour, pad's first hour, magic saves 7/7, core, town, law, foes, wilds, balance, acts, tree page, sheet, teachers live, hungry night, text fit. All but the first and the saves ran on 398bf80fa; since then only the saves' test file changed.
 - **Data gates: 109 of 109** on this sha.
