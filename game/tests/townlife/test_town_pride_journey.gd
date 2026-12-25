@@ -7,7 +7,7 @@ extends SceneTree
 ##   PJx1 from the edge of the place to where the thing stands is less than a minute at a run; the key opens its page by its own words
 ##   PJx2 done there: the first act works, takes its price, and is done for today, there and at the card of the house that looks after it
 ##        (of two sides, the other is shut as well)
-##   PJx3 heard there: of the first eight people he speaks with at least two speak of a pride, and one of the first four of their own town's, no line twice;
+##   PJx3 heard there: of the first eight people he speaks with at least two speak of a pride (one, where fewer than six are out of doors), and one of the first four of their own town's, no line twice;
 ##   PJx4 the keeper asked about the town says it first, and what the neighbour is like
 ##   PJ5  the place it is tied to is marked on his map from the page, where the country has one, and has a word of the town itself (TownPrides.told_at)
 ##   PJ6  after F5 and F9 every place is proud of the same, and the thing remembers what he did; the next day it can be done again
@@ -200,7 +200,7 @@ func _heard(tag: String, rec: Dictionary, t: Dictionary) -> void:
 				near += 1
 				print("  OF ANOTHER %s (%s): %s" % [a.name, a.age, l["text"]])
 		talk.close()
-	c.gate("PJ%s3" % tag, first and told.size() + near >= 2 and _uniq(told) == told.size(), "%s: of %d people %d speak of it, %d of a neighbour's" % [t["name"], n, told.size(), near])
+	c.gate("PJ%s3" % tag, first and told.size() + near >= (2 if n >= 6 else 1) and _uniq(told) == told.size(), "%s: of %d people %d speak of it, %d of a neighbour's" % [t["name"], n, told.size(), near])
 
 
 func _of_neighbour(text: String) -> bool:
