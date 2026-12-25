@@ -453,3 +453,6 @@ The paper: QA's own newcomer, seed 1, after the guided road, on 3a0bb274e. In QA
 - **his Will was empty after two bolts** and the test never filled it: every "0.0" of a bolt was a spell not cast (red on batch 8 with the same numbers);
 - **the giant spiders hang from the ceiling** until they drop, out of a blade's reach. Shot at, they come down, and the cut takes 24 and 15 from them.
 The near miss has no part in it. Mended in the test alone, no game file.
+
+## 2026-12-25 10:31 UTC (clock), from Z: THE SHA FOR YOUR WINDOWS TRIAL
+**`dd83a51da47577808e15e01581b85491983452c4`** (`claude/cloud-z-batch9`). It holds the goal line with map and MQ a3b504481, plates 21ef7237e, mouths 6b11aaa2e, the fall's save 5088f9374, and Y's land9, FC's hours, CT, SK's magic, W, X, PR, DB c79d10373. No `chronicle/` change; new class names, so `--import`. Its load runs here this minute, I write the verdict below. **Not in it yet, joined next:** worldgen's 29f563fed, U's days, the creatures' stand_ins, perf's freed object.
