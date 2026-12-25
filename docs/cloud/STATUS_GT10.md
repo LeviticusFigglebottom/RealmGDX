@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2026-12-24 23:57 UTC (running: 1224_233500_switch-wild_gt10 test_wild_evenings_journey, 1224_233500_switch-wild_gt10 test_wild_evenings_journey_2, 1224_233500_switch-wild_gt10 test_wild_evenings_journey_3; 19 suites waiting)
+Heartbeat: 2026-12-24 23:59 UTC (running: 1224_233837_motion-step_gt10 test_step_slopes, 1224_234019_nature test_biome_flora, 1224_233500_switch-wild_gt10 test_wild_evenings_journey; 20 suites waiting)
 
 What GT10 runs is in the `gate/RES_*_gt10.md` files and in the RES files signed GT10; each is pushed as its suite ends.
 
