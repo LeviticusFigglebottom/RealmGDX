@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 16 to come, 03:35 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 15 to come, 03:41 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | build_2 | **FAIL** | 1 | 396 | 0 | 0 |
 | build_3 | PASS | 0 | 423 | 0 | 0 |
 | build_4 | PASS | 0 | 742 | 0 | 0 |
+| build_5 | **FAIL** | 1 | 734 | 0 | 0 |
 
 **test_site_puzzles [alone]** (rc=0, 228 s)
 ```
@@ -45,6 +46,21 @@ SUMMARY: 20/20 PASS, 0 FAIL
 **build_4** (rc=0, 742 s)
 ```
 SUMMARY: 20/20 PASS, 0 FAIL
+```
+
+**build_5** (rc=1, 734 s)
+```
+  [FAIL] [W:lair] 4 seeds, 10 levels walk clean (styles { "den": 9, "drift": 1 }) -- seed 16838 tier 3 L2: ["HEADROOM_LOW:29<32@(384, 40, 246)"]
+SUMMARY: 19/20 PASS, 1 FAIL
+(tail)
+  [PASS] [X:oubliette] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 10985 ms (205070 cells) vs fast 2582 ms (205067 stands)
+  [PASS] [W:spire] 4 seeds, 30 levels walk clean (styles { "stack": 30 }) -- build mean 3050 ms max 8584, walk mean 1638 ms max 4963, 42.8 s wall
+  [PASS] [O:spire] every pack placed reachable in its room (or the nearest standable one), deterministic -- 73 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 809 ms
+  [PASS] [D:spire] same plan same voxel_hash, next seed differs -- 96940b652a79 / 05291cf72646
+  [PASS] [X:spire] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 5251 ms (126165 cells) vs fast 938 ms (126159 stands)
+levels built and walked: 70
+time 466.5 s
+SUMMARY: 19/20 PASS, 1 FAIL
 ```
 
 **Taken by GT8, 02:42 UTC: test_lord_halls, test_wide_bodies, test_site_dungeon_build, test_site_presets, test_site_dungeon_plan, test_site_content, test_site_puzzles, test_room_blueprints, test_site_kept, test_site_closed, test_barrow_ways_round, test_db_kinds, test_db_judge, test_db_bosses_unit, test_db_loot_rules, test_db_site_after, test_dungeon_space.** What is not named here is not mine.
