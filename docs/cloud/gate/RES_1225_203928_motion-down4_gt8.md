@@ -1,4 +1,4 @@
-# Result 1225_203928_motion-down4_gt8 (final, 20:59 UTC, by GT8)
+# Result 1225_203928_motion-down4_gt8 (final, 21:02 UTC, by GT8)
 - branch: claude/prod-motion-getting-down@2a08af3e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -81,4 +81,6 @@ WARNING: 2829 ObjectDB instances were leaked at exit (run with `--verbose` for d
   [PASS] PERF :: the horse is one MeshInstance3D of one surface, with her tack or without (one draw call, plus its shadow)
 SUMMARY 111/112
 ```
+
+**test_n_horse_e2e green too: all six have run.**
 
