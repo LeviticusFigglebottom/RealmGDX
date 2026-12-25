@@ -1,12 +1,14 @@
 # DG: the houses a community is known by
 
-Twenty-nine forms: six houses, each in the form of three peoples; the shop of all ten; two great houses; two things a village shares. All in `game/world/structures/culture_halls.gd` (`CultureHalls`), on the same strokes and the same contract as `CultureForms`,
+Twenty-nine houses and fourteen things: six houses, each in the form of three peoples; the shop of all ten; two great houses; two things a village shares. All in `game/world/structures/culture_halls.gd` (`CultureHalls`), on the same strokes and the same contract as `CultureForms`,
 whose `LOT_SIZES` hold their lots and whose `grow()` makes them. So the planner, the craft job, the cache and the town's collision know them by name already.
 **Nothing lays them yet:** which place gets which is CT's list (`docs/cloud/ct/BUILDINGS.md` section 7, journeys of country number 3 only). An older journey keeps its towns to the last house.
 
 ![drawn from the voxels, whole and cut open](houses.jpg)
 
 ![the second eleven](houses_2.jpg)
+
+![what a quarter is known by](houses_3.jpg)
 
 *Drawn by a script from the voxel volumes: no engine, no light. **NOT GPU-verified**, and not what the game's camera shows.*
 
@@ -21,6 +23,10 @@ whose `LOT_SIZES` hold their lots and whose `grow()` makes them. So the planner,
 
 Beside them: `burrow_store` (hedgefolk) and `hold_store` (forgefolk); the **`basilica`** (imperial: court in the niche, changers and scribes along the aisles) and the **`ziggurat_court`**
 (canopy kin's seat); for any village the **`common_oven`** and the **`wash_house`**, open sheds to stand in the middle of a quarter.
+
+**What a quarter is known by from its way in** (CT's list, `BUILDINGS.md` section 7; `CultureForms.THING_SIZES`, nobody lives in them): `jetty` (over water, its front is the land's end; the
+boards lie 0.44 m over the ground line, so set that line at the water), `spoil_heap` with the hoist over the shaft, `salt_pans` with the boiling shed, `hide_frames` along a lane; and a gate for
+each people, through which a loaded cart goes: `gate_hearth`, `_clan`, `_fjord`, `_imperial`, `_well`, `_fen`, `_steppe`, `_canopy`, `_hedge`, `_forge`.
 
 **What each is for, inside.** Chief: a high seat, hearth, benches; the clan's has the cattle end behind a hurdle and a loft for the men. Meeting: the reeve's table and rows of benches; the
 polder hall has its flood marks on the doorpost and the map of the waters; forty sit round the council's fire. Bank: a counter with a grille and scales, and behind a wall the strongroom with
@@ -38,7 +44,7 @@ Farm: house, byre and barn (press and jars, a storehouse on stones) round a yard
 ## Proofs
 | Suite | Result |
 |---|---|
-| `test_culture_halls` | 91 of 91, every row with a planted fault: ways to all uses, the way from the street, the strongroom's one door, iron at the windows, boxes, signs, footprints, no two alike |
+| `test_culture_halls` | 120 of 120, every row with a planted fault: ways to all uses, the way from the street, the strongroom's one door, iron at the windows, boxes, signs, footprints, no two alike |
 | `test_culture_forms` | passes with all old forms and these |
 | `test_house_entries` (all twenty-nine, two seeds) | the player's body and a resident go in and out of all 58 (the oven's shed was made a hand deeper after that) |
 
