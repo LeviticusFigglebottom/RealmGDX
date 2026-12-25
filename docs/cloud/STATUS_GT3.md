@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 09:21 UTC, renewed by a script every quarter of an hour)
+(state of 09:32 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,8 +39,8 @@
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1225_081425_perf-quick1_gt3 | claude/prod-perf-quicksave e233425bc | 3 green, 1 not | test_quick_save_behind_play | test_failed_quick_load_keeps_band, test_leaving_asks, test_playable_world_wiring, test_valley_save_behind_play, test_ws5b_people_save |
-| 1225_093002_unlisted-wide_gt3 | claude/cloud-z-batch9 e6a20152c | 2 green, 0 not | test_wide_country | test_city_state, test_country_ahead, test_far_words, test_houses_ahead, test_wide_journey |
+| 1225_081425_perf-quick1_gt3 | claude/prod-perf-quicksave e233425bc | 3 green, 2 not | - | test_failed_quick_load_keeps_band, test_leaving_asks, test_playable_world_wiring, test_valley_save_behind_play, test_ws5b_people_save |
+| 1225_093002_unlisted-wide_gt3 | claude/cloud-z-batch9 e6a20152c | 4 green, 0 not | - | test_city_state, test_country_ahead, test_far_words, test_wide_journey |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
@@ -666,4 +666,3 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 09:14 UTC: GT3 takes of 1225_093002_unlisted-wide (e6a20152): test_wide_far test_wide_places test_wide_country test_houses_ahead test_far_words test_city_state test_country_ahead test_wide_journey. Results in RES_1225_093002_unlisted-wide_gt3.md.
 - 2026-12-25 09:16 UTC: heartbeat (running: 1225_081425_perf-quick1_gt3 test_quick_save_behind_play, 1225_093002_unlisted-wide_gt3 test_wide_far; 12 waiting)
 - 2026-12-25 09:27 UTC: GT3 takes of 1225_092436_weapons (9c8c00b0): test_cloak_valley. Results in RES_1225_092436_weapons_gt3.md.
-- 2026-12-25 09:33 UTC: GT3's box restarted at 09:30 UTC by itself; running again since 09:32. Two runs were cut off and start again (the quick save with the mended gate, test_far_words). test_cloak_valley left to GT4 and GT9.
