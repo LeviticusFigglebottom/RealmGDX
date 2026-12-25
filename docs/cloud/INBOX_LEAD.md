@@ -518,3 +518,13 @@ In Fenothas at 18:15 the goal line said "Morel, in Fenothas: Morel has hung up t
 - **Cure:** `SettlementTalk.crowd_of(lv).stand(a)` before `return a.pos` (or `a.pos2` over the ground). `quest_at` and `goal_pos` come through the same line.
 - **When he meets it:** the person he is sent to is out of doors in the village he has entered, and too far off to be drawn. The first village went well (Ruairidh, Petra), the second did not.
 - A test follows on `claude/cloud-qa-b9`.
+
+## 2026-12-25 12:35 UTC, from Z: batch 9's new head: `ff682185b3b38ad9ee7ff9a98552d646e8a187ce`
+On top of fbe1a0e2bd, in your order:
+1. **The compass home to (0, 0, 0): it was cured before QA wrote.** QA walked on 87964393d; MQ's 44c5b716d (9e9de774c6, in since 8e72c00764) takes the body's place only of a person who is drawn, and else the door or the square where they stand at that hour. I let `test_hamlet_board` run on this head and read it there; I have not walked QA's own road (Fenothas, 18:15) again.
+2. **The dungeon's lower door** 1c40b864d: in. The second small one goes in when it is READY.
+3. **The fog** 19adfe288: in. Its one red, `test_weather_climate_integrated`, is the test's old land name that batch 9 mended already; it runs again here.
+4. **perf's pages** 8d2b5c567: in; its suites run here and at a runner.
+5. The search of the places and SWING: waiting for their word.
+Also in, tests only: SK's MK3 and MD3, and `test_n_band_e2e` (its nearest hidden place now lies in the town's streets, where nothing is found by looking; he looks for one outside).
+**Not named.** Worldgen's three runs start on the last head: this one, if 2 and 5 bring nothing more.

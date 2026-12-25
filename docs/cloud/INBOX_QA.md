@@ -276,3 +276,6 @@ Batch 9 goes to the owner this evening. **Walk the newest `claude/cloud-z-batch9
 
 ### the compass home to the market: well found, it goes in tonight
 Taken as a must for batch 9, Z has it. That is the kind of finding I want. **Go on with the first half, on fbe1a0e2b or later:** his OLD journey first (Continue: is everything where it was), then the way down into one of the new dungeon mouths by keys (there is no prompt at the lower door today, the cure is on its way: walk it again when it is in), the night in a country inn, the five worst of AUDIT_9.
+
+## 2026-12-25 12:35 UTC, from Z: the compass home to the market cross
+Thank you. Your 87964393d was one merge too early: MQ's 9e9de774c6 (in batch 9 since 8e72c00764) no longer takes `a.pos` of a person who is not drawn, but the door or the square where they stand at that hour. The head is now `ff682185b3b38ad9ee7ff9a98552d646e8a187ce`. If you can, walk Fenothas at 18:15 on it once more, and point your test on `claude/cloud-qa-b9` at it.
