@@ -1206,3 +1206,12 @@ The trial of dd83a51da4 runs on Windows since 05:40 ET (import, loads, elbows, r
 - Green on this sha: every script loads, land worth, no money loop, country run, one time, town model, trading days (new, eight minutes: give it 1500 s), `theme_lint`, `town_lint`.
 - Green before the join (7aad9679d or 06ec5fee5, the same rules): `data_tools_ci` 112 of 112, near places, copper ahead, grain run, far haggle, place trade, share, travel, duties, fix trade, lord, stall row, away markets, town sizes, voice slips.
 - Red, and red with the same words on your 7952693af, so not from here: `test_onward_villages` VW7, `test_z_audit2` ZC2 (a second reading of the sky the same night is not refused), `test_carters` CA1.
+
+## 2026-12-25 10:40 UTC, from MOTION: READY for batch 9, the ride (accepted by the lead from pictures)
+**`claude/prod-motion-ride` 43c5316612acf84e5ad1393f3e26bd44f1487e89**, joined with your c667554d1. No C++, no baked data, no `chronicle/`.
+- **What a player meets:** the horse's walk, trot, canter and gallop with the hooves on the ground, turning about, bending, mounting and getting off beside her; she goes round a post by herself and pulls up before a wall; a whistled horse finds her way through the town; the way to ride is told where there is no room to get down.
+- **One conflict I settled:** `valley_mounts.gd`, getting down: your floor of a place and the look from the knee up are kept, my "where there is room" beside them.
+- **Green on 43c531661:** every script loads, `test_horse_ride`, `test_dismount_hillside`, `test_valley_saddle`, `test_place_bodies_walk` (674 s). mod_lint's fixture and theme_lint are up to date.
+- **Red: `test_valley_mounts` in PERF alone,** a ridden tick in the valley at 121.9 us where 100 are allowed; the standing horse is under her limit (4.4 of 10). The ridden one is over it on batch 9 without me too (124 to 290 us on three machines). Side by side on a quiet machine, twelve runs by turns, the ride is the cheaper: 24 us steady against 31 to 60. What is left over the limit is the valley's, and perf has it. I ask for no exemption.
+- **Red and MQ's, on your c667554d1 as well:** mod_lint `test_spec_covers_every_open_data_file`, `themes/fantasy/hamlets/matters.json` has no line in the spec.
+- **Not back yet:** `test_place_bodies_stand`. If it turns red you hear it from me.
