@@ -721,3 +721,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 14:39 UTC: GT3 takes of 1225_133000_perf-room1 (474d4878): test_every_script_loads. Results in RES_1225_133000_perf-room1_gt3.md.
 - 2026-12-25 14:40 UTC: GT3 takes of 1225_143814_weapons-slopesR2 (ca3a5263): test_quarter_edge test_quarter_edge_places test_settlement_dress. Results in RES_1225_143814_weapons-slopesR2_gt3.md.
 - 2026-12-25 14:46 UTC: heartbeat (running: 1225_103351_dungeons_gt3 test_site_puzzles_by_hand.PH6_seeds_9_10, 1225_143814_weapons-slopesR2_gt3 test_quarter_edge, 1225_143814_weapons-slopesR2_gt3 test_quarter_edge_places; 4 waiting)
+- 2026-12-25 14:50 UTC: GT3 takes of 1225_140716_perf-marks3 (f1cde5b8): test_every_script_loads. Results in RES_1225_140716_perf-marks3_gt3.md.
