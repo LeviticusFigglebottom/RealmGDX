@@ -56,6 +56,6 @@ func _run() -> void:
 	cv._st(5)["status"] = "on_road"
 	cv._st(4)["status"] = "raided"
 	said.append(cv.raid_or_unbound())
-	_check(said == [true, false, true, false] as Array[bool], "FA3 not bound, bound, one raided, only a walker marked: %s" % [said])
+	_check(said == ([true, false, true, false] as Array[bool]), "FA3 not bound, bound, one raided, only a walker marked: %s" % [said])
 	print("FRAME ASKS: %s" % ("PASS" if _fails == 0 else "FAIL (%d)" % _fails))
 	quit(_fails)
