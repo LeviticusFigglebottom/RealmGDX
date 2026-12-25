@@ -92,15 +92,16 @@ float lk_snow_edge(float much, vec2 xz, float fray, float rim) {
 }
 
 // Snow on level open ground at wp, 0..1, as the ground there draws it (RegionBiomeLook.snow_at): for what stands on it.
+// `look_snow_much`: how much of it there is, before the drifts' edge.
 // `more` = how much more of it stays there than on the ground (a roof: no one treads it, nothing thaws it from below).
-float look_snow_on(vec3 wp, float more) {
+float look_snow_much(vec3 wp, float more) {
 	float home = 0.0;
 	int hr = look_home_row >= 0 ? look_home_row : look_base_row;
 	if (hr >= 0 && lk_pal(hr, 1).a > 1.5 && lk_snowed(hr)) {
 		home = lk_snow_on(hr, wp.y, more);
 	}
 	if (look_home_only) {
-		return lk_snow_edge(home, wp.xz, 0.0, 0.05);
+		return home;
 	}
 	vec4 tx = lk_texel(ivec2(floor((wp.xz - look_rect.xy) / look_rect.z)));
 	float acc = 0.0;
@@ -110,12 +111,29 @@ float look_snow_on(vec3 wp, float more) {
 			acc += (k == 0 ? 1.0 - tx.b : tx.b) * lk_snow_on(s, wp.y, more);
 		}
 	}
-	return lk_snow_edge(mix(acc, home, tx.a), wp.xz, 0.0, 0.05);
+	return mix(acc, home, tx.a);
 }
 
-// Snow on a tree: as much as lies on the ground under it, no more.
+float look_snow_on(vec3 wp, float more) {
+	return lk_snow_edge(look_snow_much(wp, more), wp.xz, 0.0, 0.05);
+}
+
+// Snow on a roof and on what stands about, 0..1: a veil that thickens, the same on the whole roof. By the ground's drifts one half of a
+// roof lay deep and the other bare, with a straight edge between them.
+float look_snow_roof(vec3 wp, float more) {
+	float much = look_snow_much(wp, more);
+	float grain = 0.7 + 0.6 * lk_n(wp.xz * 1.9 + wp.y * 1.3);
+	return mix(clamp((much - 0.04) * grain, 0.0, 1.0), 1.0, smoothstep(0.5, 0.85, much));
+}
+
+// Snow on a shrub: as much as lies on the ground under it, no more.
 float look_snow(vec3 wp) {
 	return look_snow_on(wp, 0.0);
+}
+
+// Snow on a tree, 0..1: what fell there, whether a drift or bare turf is at its foot. By the drift one tree stood white and the next green.
+float look_snow_crown(vec3 wp) {
+	return clamp(look_snow_much(wp, 0.0) * 1.15, 0.0, 1.0);
 }
 
 // The colour of the rock's bed at p: beds dip, bend, swell and pinch out, and no run of eight comes twice in the same order.
@@ -251,7 +269,18 @@ vec3 lk_lay_snow(vec3 col, vec3 snow, float much, int ms, vec3 wp, float px, out
 	float fray = (lk_n(wp.xz * 1.3) - 0.5) * 0.16 * (1.0 - smoothstep(0.4, 1.2, px)) + (lk_n(wp.xz * 5.0) - 0.5) * 0.08 * (1.0 - smoothstep(0.1, 0.3, px))
 		+ (lk_n(wp.xz * 14.0) - 0.5) * 0.05 * (1.0 - smoothstep(0.035, 0.1, px));
 	white = lk_snow_edge(much, wp.xz, fray, rim);
-	return mix(col, snow * (0.94 + 0.02 * float(3 - (ms - ms / 4 * 4))), white);
+	// It begins as a veil between the blades, thickest in the low of the drifts, and the drifts grow out of it: a blot with a hard edge on
+	// plain green was a splash of paint.
+	float near = much * 1.3 - 0.15 - lk_drift(wp.xz) + fray;
+	float grain = mix(lk_n(wp.xz * 21.0) * 0.6 + lk_n(wp.xz * 6.3 + 4.0) * 0.4, 0.5, smoothstep(0.03, 0.12, px));
+	float veil = smoothstep(-0.62, 0.02, near) * smoothstep(0.0, 0.10, much);
+	float thin = mix(smoothstep(0.80 - 0.62 * veil, 1.02 - 0.55 * veil, grain), veil * veil * 0.8, smoothstep(0.03, 0.12, px)) * 0.85;
+	return mix(col, snow * (0.94 + 0.02 * float(3 - (ms - ms / 4 * 4))), max(white, thin));
+}
+
+// Snow lies longer on a bank that looks north (-z, away from the sun) than on one in the sun; level ground is as it is.
+float lk_shady(vec3 nrm) {
+	return 1.0 + 0.45 * smoothstep(0.02, 0.35, -nrm.z) - 0.30 * smoothstep(0.02, 0.35, nrm.z);
 }
 
 // The cell colour `base` (mesher colour with baked AO) recoloured for the biomes at wp. kind = UV.y (surface kind).
@@ -298,7 +327,7 @@ vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, float px, flo
 	// Snow takes how dark the mesher's corner shade is, not its hue: over a turf lip it came out pink.
 	vec3 snow_k = face == 0 ? shade_k : vec3(clamp(dot(shade_k, vec3(0.2126, 0.7152, 0.0722)), 0.55, 1.0));
 	if (look_home_only) {
-		return lk_lay_snow(base, snow_k * home_snow, home_much, ms, wp, px, white);
+		return lk_lay_snow(base, snow_k * home_snow, home_much * lk_shady(nrm), ms, wp, px, white);
 	}
 	vec2 g = (wp.xz - look_rect.xy) / look_rect.z - 0.5;
 	ivec2 i0 = ivec2(floor(g));
@@ -362,7 +391,7 @@ vec3 look_ground(vec3 base, int ms, vec3 wp, vec3 nrm, float kind, float px, flo
 		much += home_much * tx.a * wgt;
 		snow += home_snow * home_much * tx.a * wgt;
 	}
-	return lk_lay_snow(acc, snow_k * snow / max(much, 0.0001), much, ms, wp, px, white);
+	return lk_lay_snow(acc, snow_k * snow / max(much, 0.0001), much * lk_shady(nrm), ms, wp, px, white);
 }
 
 vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {

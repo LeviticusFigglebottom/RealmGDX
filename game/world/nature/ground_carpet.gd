@@ -64,6 +64,7 @@ var _habitats := {}                           # biome id -> prepared lists
 var _fey: Array = []                         # biomes where a fey patch may lie, and a stark one (data `moods`)
 var _stark: Array = []
 var _mat: ShaderMaterial = null
+var _snow_look: RegionBiomeLook = null      # whose snow _mat has been told of
 var _air_mat: ShaderMaterial = null
 var _shaft_mat: ShaderMaterial = null
 var _meshes := {}                             # kind -> ArrayMesh
@@ -231,6 +232,12 @@ func _process(dt: float) -> void:
 		_built = {}
 	if not is_visible_in_tree():
 		return
+	if overworld != null:
+		var of_land: RegionBiomeLook = region.look if is_instance_valid(region) and is_instance_valid(region.look) else (overworld.call(&"home_look") if overworld.has_method(&"home_look") else null)
+		if of_land != _snow_look:                # the country opens after the valley, with a table of its own
+			_snow_look = of_land
+			if of_land != null:
+				of_land.dress_plants(_mat)
 	if bloom != null and overworld != null:
 		bloom.tick(dt, [(overworld.call(&"home_ground_material") if overworld.has_method(&"home_ground_material") else overworld.terrain_material()), region.get(&"_page_mat") if is_instance_valid(region) else null])
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])

@@ -12,14 +12,17 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
+#include "res://shaders/include/region_look.gdshaderinc"
 
 global uniform float sky_night;
 
 const float TINT_UNPACK = 2.5;
 const int PUSHERS = 16;
+const float SNOW_DEEP = 0.15;
 
 uniform float albedo_gain = 0.5;
 uniform float wind_gain = 1.0;
+uniform bool snowy = false;                  // snow lies somewhere about (RegionBiomeLook.dress_plants)
 uniform vec4 pushers[16];                    // xyz a body's feet, w its reach (m; 0 = empty row)
 uniform int pusher_count = 0;
 uniform vec4 players[4];                     // the players' heads, w 1 when the row is used (GroundCarpet)
@@ -87,6 +90,11 @@ void vertex() {
 				}
 			}
 		}
+	}
+	if (snowy && region_look) {
+		// The snow is as deep as a hand: clover and what else lies flat goes under it, and only what stands higher is still seen.
+		// Low fronds are weighed down as well: arched a hand over the ground, they lay on the white like cut leaves.
+		wp.y -= SNOW_DEEP * (2.0 - smoothstep(0.24, 0.50, p.y)) * look_snow(org) * smoothstep(0.30, 0.95, look_snow_much(org, 0.0));
 	}
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz;
 	v_world = wp;
