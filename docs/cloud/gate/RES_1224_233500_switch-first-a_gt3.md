@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-first-a_gt3 (part, 8 to come, 00:08 UTC, by GT3)
+# Result 1224_233500_switch-first-a_gt3 (part, 8 to come, 00:10 UTC, by GT3)
 - branch: claude/cloud-t-switch @ d7bfed25c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **From 00:08 UTC on `claude/pc-country-on` 4d04747b0:** test_valley_site_draw, test_valley_spell_barrow, test_valley_mounts and a second look at the crash (row test_config_menu_offer.on_4d04747b). All others here are d7bfed25c. test_ws8b_valley_barrow, test_barrow_end and test_valley_save_behind_play are GT4's.
@@ -14,7 +14,7 @@ REALM_REGION unset: the country as a new journey gets it. A row ending in `.regi
 
 **test_save_memory: one row, M2; whose it is comes with test_save_memory.region_0.** With the country on the ten saves "add" 216 MB by the autosaves (at most 8) and 243 in all. The growth levels off (85, 138, 187, 199, 206, 212, 216), which looks more like the country still arriving round him during the measurement than like saves that hold something; M3, M5 and M6 (nothing decoded is held, nothing of the old world left after F9) are green. test_save_memory.run2_after_settling is my own copy on 4d04747b0 that first waits, without a save, until the memory stands still: it decides between the two.
 
-8 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e, test_pad_first_hour, test_save_memory, test_text_fit_inn_talk
+8 pass, 6 not; SCRIPT ERROR lines 0; leaks at exit: test_camp_e2e, test_camp_mod_e2e, test_camp_mod_e2e.region_0, test_controls_remap_journey, test_pack_dungeon_e2e, test_pad_first_hour, test_save_memory, test_text_fit_inn_talk
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -22,6 +22,7 @@ REALM_REGION unset: the country as a new journey gets it. A row ending in `.regi
 | test_camp_mod_e2e | **red** | 283 | 3.3 | 2 |
 | test_camp_mod_e2e.region_0 | **red** | 301 | 3.4 | 2 |
 | test_config_menu_offer | **red** | 73 | 2.5 | 2 |
+| test_config_menu_offer.on_4d04747b | **red** | 78 | 2.5 | 2 |
 | test_config_menu_offer.region_0 | PASS | 81 | 2.5 | 2 |
 | test_config_menu_offer.run2 | **red** | 89 | 2.5 | 2 |
 | test_controls_remap_journey | PASS | 246 | 3.9 | 2 |
@@ -55,6 +56,12 @@ CHECK FAIL O1: biomes.target_count is not offered
 CHECK FAIL O1: world.dungeon_density is not offered 
 CHECK FAIL O1: world.climate_spread is not offered 
 TEST config_menu_offer FAIL (35 checks, 6 failed)
+```
+
+test_config_menu_offer.on_4d04747b:
+```
+CHECK FAIL O1: no rule nothing reads is offered ["world.size", "world.size_km", "world.climate_spread", "world.climate_axis", "world.dungeon_density", "world.poi_density", "biomes.enabled", "biomes.weights", "biomes.target_count", "biomes.patch_scale_km", "biomes.climate_fidelity", "biomes.edge_blend_m", "biomes.overlay_rate", "people.uniqueness_strictness", "culture.style_spread", "culture.biome_
+TEST config_menu_offer FAIL (35 checks, 1 failed)
 ```
 
 test_config_menu_offer.run2:
