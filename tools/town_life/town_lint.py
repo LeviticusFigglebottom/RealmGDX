@@ -743,6 +743,8 @@ def validate_quarters(d: dict, kinds: dict, types: set[str]) -> list[str]:
         out += [f"Q03 {qid}: {k}" for k in q.get("kinds", []) if k not in kinds or (not kinds[k].get("frontage", True) and not kept[k] & ts)]
         if not q.get("common") or not all(q.get(x) for x in ("label", "purpose", "where", "seen")) or not 0 <= q.get("homes", -1) <= 1 or not q.get("sizes") or set(q["sizes"]) - QUARTER_SIZES:
             out.append(f"Q04 {qid}")
+        if "jetty" in q and (not all(q["jetty"].get(x) for x in ("head", "along", "land")) or not 0.8 <= q["jetty"].get("free_m", 0) <= 2.0):
+            out.append(f"Q04 {qid}: its jetty")
         if ts & set(q.get("never", [])):
             out.append(f"Q06 {qid}: {sorted(ts & set(q['never']))}")
     out += [f"Q03 {k} is in no quarter" for k in sorted(set(kinds) - {k for q in qs.values() for k in q.get("kinds", [])})]
