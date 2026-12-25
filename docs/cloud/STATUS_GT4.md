@@ -476,3 +476,4 @@
 - heartbeat 2026-12-25 14:47 UTC (running: 1225_111441_z-b9-core_gt4 test_ai_round_three,1225_111441_z-b9-core_gt4 test_bow_on_his_back; 83 waiting)
 - heartbeat 2026-12-25 15:05 UTC (running: 1225_111441_z-b9-core_gt4 test_your_place,1225_110642_perf-roads1_gt4 test_road_life_journey; 58 waiting)
 - heartbeat 2026-12-25 15:23 UTC (running: 1225_111441_z-b9-core_gt4 test_journey_forecast,1225_111441_z-b9-core_gt4 test_journey_clash; 45 waiting)
+- heartbeat 2026-12-25 15:41 UTC (running: 1225_111441_z-b9-core_gt4 test_esc_hamlet_inn; 41 waiting)
