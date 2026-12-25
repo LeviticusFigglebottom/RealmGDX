@@ -522,11 +522,16 @@ static func struck(r: Rect2, line: PackedVector2Array) -> bool:
 ## The sign with those that lie on it (far off, his arrow and the goal stand on the town's own sign): its name and the line to
 ## it begin at the edge of them all.
 static func _pile(w: Dictionary, out: Array[Dictionary]) -> Rect2:
-	var m: Rect2 = w["mark"]
-	var all := m
-	for o: Dictionary in out:
-		if o != w and m.intersects(o["mark"]):
-			all = all.merge(o["mark"])
+	var all: Rect2 = w["mark"]
+	var left := out.filter(func(o: Dictionary) -> bool: return o != w and (all.intersects(o["mark"]) or not WILD.has(o["what"])))
+	var more := true
+	while more:                                           # his arrow lies on the town, the goal on his arrow
+		more = false
+		for o: Dictionary in left.duplicate():
+			if all.intersects(o["mark"]):
+				all = all.merge(o["mark"])
+				left.erase(o)
+				more = true
 	return all
 
 
