@@ -515,6 +515,7 @@
   "others": 5,
   "others_m": 15.0,
   "crouch_db": -6,
+  "damp_db": -3.5,
   "run_speed": 2.6,
   "heavy_kg": 28.0,
   "light_kg": 3.0,

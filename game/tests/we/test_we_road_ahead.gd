@@ -327,7 +327,7 @@ func _mist() -> void:
 	for ws3: WeatherClimateSim in [day, fen]:
 		ws3.ground_snow_bps = 0
 		ws3.ground_ice_bps = 0
-		ws3.ground_soak_bps = 5000
+		ws3.ground_soak_bps = 6000        # (5000 until wet earth was no mud before 0.7: clay is there at half of that)
 	var c := WeatherActs.pace(day, WeatherActs.HAUL)
 	var m := WeatherActs.pace(fen, WeatherActs.HAUL)
 	_ok("C", c < m - 0.1 and WeRoadAhead.trouble(day, "badlands") == WeRoadAhead.CLAY and WeRoadAhead.trouble(fen, "fen") == WeRoadAhead.NONE,

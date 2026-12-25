@@ -28,6 +28,10 @@
     "floor": 0.4
   },
   "mud_from": 0.25,
+  "mire_doc": "What a foot and a hoof have of it (WeatherActs.mire01, lies). damp_from: from this much wet (0..1, after mud_from) bare earth is damp: a softer step, no cost, no word; so is it under a rain of damp_rain and more. mire_from: from here on it is mud to them, with its whole cost, its word and its sound; a soil that clings is there by so much sooner. Nobody walks or rides in mud on what is laid. Wheels, hosts, caravans, fields, fires and prices go by the wet itself.",
+  "damp_from": 0.15,
+  "damp_rain": 0.5,
+  "mire_from": 0.7,
   "sleet_doc": "Rain falling into air colder than this (C) is sleet: it has its name and its word (WeatherActs.sleet). thaw_from: from this much lying snow on, in air over freezing, the ground is said and heard to thaw (WeatherActs.thaws). Neither changes a pace or a chill: those go by the ground and the air as ever.",
   "sleet_c": 3.0,
   "thaw_from": 0.05,
