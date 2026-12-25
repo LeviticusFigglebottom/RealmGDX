@@ -18,7 +18,7 @@ const DESIGN_APRON := 6
 const BUMP_APRON := APRON                 # cells inside a border that are never bump-fixed: what a neighbour computes of this page
 const _Kernel := &"RegionKernel"          # the native cells and mesher (gdx/src/region); GDScript without it
 const D := preload("res://world/region/region_design.gd")
-const KERNEL_ABI := 12                    # RegionKernel::abi() of the kernel these scripts match (6: river banks)
+const KERNEL_ABI := 13                    # RegionKernel::abi() of the kernel these scripts match (6: river banks)
 const TERRACE_NEAR_M := 6.0               # terraces are cut as Belorgard cuts them this near its border,
 const TERRACE_FAR_M := 56.0               # ... and broken up in full from here on (`_cells_gd`)
 const TERRACE_WANDER := 0.11              # how far a step line's height wanders, m per cell of its step (0.25 m)
@@ -667,6 +667,19 @@ func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float,
 	var shade := clampi(int((pr - 0.2) * 6.6), 0, 3)
 	var mat := Mat.MEADOW
 	var wet := river > 0.5 and h < wl + 0.1
+	# The shore's sand and the road's verge end in bays and tongues, a metre in one place and three in another, never along a
+	# ruled line. Colour only: what was rock stays rock and what was not does not become it, for rock moves the bend (bend_flag).
+	var sandy := false
+	var verge := false
+	var fr := 0.5
+	var ff := 0.0
+	if river > 0.5 and ((river < 4.0 and h < wl + 1.3) or (road >= 0.0 and road < 1.7)):
+		fr = ValleyLandscapeBuilder._vnoise(x * 0.33 + 2.0, z * 0.33 - 9.0, s + 61)
+		ff = ValleyLandscapeBuilder._vnoise(x * 1.3 + 4.0, z * 1.3 - 7.0, s + 911) - 0.5
+		sandy = river < 1.0 + 2.6 * fr + 0.7 * ff and h < wl + 0.2 + 0.9 * fr + 0.3 * ff
+		verge = road < 0.3 + 1.1 * fr + 0.5 * ff and unit < 4 and slope <= 0.95
+	var by_shore := river < 2.5 and h < wl + 0.6
+	var by_road := road < 0.9 and river > 0.5 and unit < 4 and slope <= 0.95
 	if river <= 0.5 and h < wl + 0.05:
 		mat = Mat.SILT if h < wl - 1.1 else Mat.GRAVEL
 		shade = 1 + (shade >> 1)
@@ -694,10 +707,10 @@ func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float,
 			else:
 				mat = Mat.DIRT
 				shade = 1 + (shade >> 1)
-	elif wet or (river < 2.5 and h < wl + 0.6):
-		mat = Mat.SAND if (h > wl + 0.3 or blob > 0.5) else Mat.GRAVEL
+	elif wet or (sandy and by_shore) or (river <= 0.5 and h < wl + 0.6):
+		mat = Mat.SAND if (h > wl + 0.3 + 0.5 * ff or blob > 0.5) else Mat.GRAVEL
 		shade = 1 + (shade >> 1)
-	elif road < 0.9 and river > 0.5 and unit < 4 and slope <= 0.95:
+	elif verge and by_road and not by_shore:
 		mat = Mat.VERGE
 	else:
 		var hol := clampf(cv / 0.35, -1.0, 1.0)
@@ -725,6 +738,10 @@ func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float,
 				mat = Mat.SCREE
 		elif bare > 0.52:
 			mat = Mat.SCREE
+		if mat == Mat.ROCK and (by_shore or by_road):
+			mat = Mat.SCREE
+		elif mat != Mat.ROCK and (sandy or verge):
+			return (int(Mat.SAND) if sandy else int(Mat.VERGE)) * 4 + (1 + (shade >> 1) if sandy else shade)
 		if mat == Mat.ROCK or mat == Mat.SCREE:
 			# Its greys lie in beds, one over the other, never in squares.
 			var bed := h * 0.31 + (ValleyLandscapeBuilder._vnoise(x * 0.021 + 7.0, z * 0.021 - 3.0, s + 611) - 0.5) * 4.0 + e * 0.6

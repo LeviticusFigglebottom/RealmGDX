@@ -71,6 +71,16 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 	shade = shade < 0 ? 0 : (shade > 3 ? 3 : shade);
 	int mat = MEADOW;
 	bool wet = rv > 0.5 && hh < wl + 0.1;
+	// The shore's sand and the road's verge end in bays and tongues (RegionPageField._page_material).
+	bool sandy = false, verge = false;
+	double fr = 0.5, ff = 0.0;
+	if (rv > 0.5 && ((rv < 4.0 && hh < wl + 1.3) || (rd >= 0.0 && rd < 1.7))) {
+		fr = vnoise(x * 0.33 + 2.0, z * 0.33 - 9.0, s + 61);
+		ff = vnoise(x * 1.3 + 4.0, z * 1.3 - 7.0, s + 911) - 0.5;
+		sandy = rv < 1.0 + 2.6 * fr + 0.7 * ff && hh < wl + 0.2 + 0.9 * fr + 0.3 * ff;
+		verge = rd < 0.3 + 1.1 * fr + 0.5 * ff && unit < 4 && sl <= 0.95;
+	}
+	const bool by_shore = rv < 2.5 && hh < wl + 0.6, by_road = rd < 0.9 && rv > 0.5 && unit < 4 && sl <= 0.95;
 	if (rv <= 0.5 && hh < wl + 0.05) {
 		mat = hh < wl - 1.1 ? SILT : GRAVEL;
 		shade = 1 + (shade >> 1);
@@ -90,10 +100,10 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 			else if (lat < 0.75 && edge < 0.34) mat = RUT;
 			else { mat = DIRT; shade = 1 + (shade >> 1); }
 		}
-	} else if (wet || (rv < 2.5 && hh < wl + 0.6)) {
-		mat = (hh > wl + 0.3 || blob > 0.5) ? SAND : GRAVEL;
+	} else if (wet || (sandy && by_shore) || (rv <= 0.5 && hh < wl + 0.6)) {
+		mat = (hh > wl + 0.3 + 0.5 * ff || blob > 0.5) ? SAND : GRAVEL;
 		shade = 1 + (shade >> 1);
-	} else if (rd < 0.9 && rv > 0.5 && unit < 4 && sl <= 0.95) {
+	} else if (verge && by_road && !by_shore) {
 		mat = VERGE;
 	} else {
 		// The cover follows the land (RegionPageField._page_material).
@@ -115,6 +125,8 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 			else if (ledge < hold + 0.05) mat = SCREE;
 		}
 		else if (bare > 0.52) mat = SCREE;
+		if (mat == ROCK && (by_shore || by_road)) mat = SCREE;      // rock moves the bend: what was none does not become it
+		else if (mat != ROCK && (sandy || verge)) return (sandy ? SAND : VERGE) * 4 + (sandy ? 1 + (shade >> 1) : shade);
 		if (mat == ROCK || mat == SCREE) {
 			// Its greys lie in beds, one over the other, never in squares.
 			double bed = hh * 0.31 + (vnoise(x * 0.021 + 7.0, z * 0.021 - 3.0, s + 611) - 0.5) * 4.0 + e * 0.6;
