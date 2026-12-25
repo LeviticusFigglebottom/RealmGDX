@@ -147,9 +147,9 @@ func _run() -> void:
 	place.global_transform = Transform3D(Basis(Vector3.UP, 1.1), Vector3(500.0, 30.0, -200.0))
 	var si := StandIns.make(place, "Beasts")
 	var good := Node3D.new()
-	si._out_in_the_world(good)
+	si.add_child(good)
 	var bad := Node3D.new()
-	si.add_child(bad)
+	place.add_child(bad)
 	_gate("PH6", good.global_transform.is_equal_approx(Transform3D.IDENTITY) and not bad.global_transform.is_equal_approx(Transform3D.IDENTITY), "a beast is drawn where it stands",
 		"held %s, as before %s" % [good.global_position, bad.global_position])
 	place.queue_free()
