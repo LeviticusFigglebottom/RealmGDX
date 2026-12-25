@@ -5,6 +5,8 @@
 taken by GT6: suites test_db_bosses_unit, test_room_blueprints, test_site_dungeon_plan, test_db_site_after, 03:41 UTC. **What is not named here is free.**
 Run on cba5b83e, the branch's tip of 03:15 UTC (e2397ce0 and two commits more).
 
+**test_db_site_after, 35 of 36, a real gap and a small one:** A1, a cleared geode can be resettled by `prospectors` (`data/themes/fantasy/dungeons/after.json:15`), but `text.who` in the same file has no words for them. The row came with the geode itself (c1c55729, 24 December), so it is not from the two newest commits. One line under `text` -> `who` cures it. All 27 kinds have their table.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_db_bosses_unit | cba5b83e | pass | 58 | 2.6 | 0 |
