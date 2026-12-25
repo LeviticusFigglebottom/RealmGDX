@@ -202,7 +202,8 @@ func _play(s: ValleySession, host: Node, e: StoryEngine, lid: String, plan: Arra
 		# the world moves between meetings: the stage's wait, and a day or two of the Chronicle
 		var st := e.stage_of(run)
 		var wait := e.due_day(run) - e.day
-		_pass_days(s, e, maxi(wait, 1 if steps % 2 == 1 else 0))
+		var left := int(run.get("clock_due", -1)) - e.day          # (a day lost where only that day is left would be the clock's edge, which has its own plan)
+		_pass_days(s, e, maxi(wait, 1 if steps % 2 == 1 and (left < 0 or left > 1) else 0))
 		run = e.run_of(0, lid)
 		_pass_to_hours(s, e, run)          # a night meeting waits for the night (StoryEngine.minutes_to_hours)
 		run = e.run_of(0, lid)

@@ -29,9 +29,11 @@ const GOLDENS := {
 	# next6 b9bcc4de7, whose lands by climate and seed had moved them to bca86000..., 62c6e637..., be1ebb4b...)
 	# (25 December 2026, batch 7: only inputs.data_digest moved. WE took the words `ice_line` out of region_basin.json and changed its doc line; with
 	# that file as it was at b9bcc4de7 this very tree still gives 8ca0ceaf..., 1f04dbb3..., b5543912..., 76 of 76: no plan is another.)
-	"seed1_default": "7f7519b5e9e13d8eb07b1a9f0089432776201b4a0bc3d0ba1c0ea9a2a361752c",
-	"seed7_default": "1a0539cec79ce5c34a74ca0109cd9c1d1ac53be061ae8a744bfb34d40679207f",
-	"seed424242_tiny_cold": "d1fe8c2ece2bb485c3743d09ce2bd378985df16ef0fc7c6ee33fd98727726eaa",
+	# (25 December 2026: the blight's heart is offered by fen, witchwood and deep wood, for countries laid out from now on; a journey
+	# already begun keeps its plan in its save, test_country_kept)
+	"seed1_default": "921b47e2abc3111f00558c515090503b68b3cec232bcd6ccc97273ddd1d472a0",
+	"seed7_default": "d87bde7a83472970f8756cd7a0a48cbf00c3c45578191d4f84968c2562f2ee17",
+	"seed424242_tiny_cold": "b9f6cf7dc7be973a83898ba1ef796fcdee45d1a85528152bfab29d6e6e4561a2",
 }
 
 var _passed := 0

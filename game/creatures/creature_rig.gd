@@ -38,6 +38,8 @@ var _ear := [Vector2.ZERO, Vector2.ZERO]
 var _look := Vector2.ZERO
 var _tail := Vector2.ZERO               # pitch, yaw (radians)
 var _tail_v := Vector2.ZERO
+var long_tail := false                 # a horse's: it hangs and swings to the trot, streams at the gallop, and waves from the dock to the tip
+var _tail_t := 0.0
 var _mane := Vector2.ZERO
 var _mane_v := Vector2.ZERO
 var _last_bob := 0.0
@@ -258,13 +260,23 @@ func _live(dt: float) -> void:
 	var kick := clampf((bob - _last_bob) / maxf(dt, 0.008), -40.0, 40.0)
 	_last_bob = bob
 	var tail_w: float = _life.get("tail_stream", 0.9)
-	_spring_tail(dt, Vector2(lift * tail_w - kick * 0.004, -turn_rate * 0.45))
+	var streams := smoothstep(6.0, 11.0, absf(speed))
+	var goes := clampf(absf(speed) / 6.0, 0.0, 1.0)
+	var tail_lift := lift
+	if long_tail:
+		tail_lift = 0.16 * goes + 0.62 * streams
+		_tail_t = fposmod(_tail_t + dt * lerpf(4.5, 12.0, streams) * maxf(goes, 0.2), TAU * 2.0)
+	_spring_tail(dt, Vector2(tail_lift * tail_w - kick * 0.004, -turn_rate * 0.45))
 	var tb: Array = _life.get("tail", []) as Array
 	for k in tb.size():
 		var i := _bone(tb[k])
 		if i >= 0:
 			var f := 1.0 if k == 0 else 0.55 / float(k)
 			motion.rot[i] += Vector3(_tail.x * f, _tail.y * (0.5 + 0.3 * k), 0.0)
+			if long_tail:                                      # the wave runs down it, wider toward the tip
+				var wide := 0.35 + 0.35 * float(k)
+				motion.rot[i] += Vector3(0.24 * streams * wide * sin(_tail_t - 1.2 * float(k)),
+					(0.20 * goes * (1.0 - streams) + 0.12 * streams + 0.03) * wide * sin(_tail_t * 0.5 - 0.8 * float(k)), 0.0)
 	_mane_v += ((Vector2(lift * 0.5 - kick * 0.012, -turn_rate * 0.35) - _mane) * 90.0 - _mane_v * 9.0) * minf(dt, 0.03)
 	_mane += _mane_v * minf(dt, 0.03)
 	var mb: Array = _life.get("mane", []) as Array

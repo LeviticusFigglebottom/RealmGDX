@@ -376,6 +376,22 @@ func clear_ground(cols: Dictionary, fresh := cols) -> void:      # `fresh`: thos
 				_dirty = true
 
 
+var _burnt := {}                              # cloud SK magic: columns a spell has burnt bare (SpellTraces); they grow again
+
+## `cols`: all that is burnt now; `fresh`: what is new of it; `back`: what has greened, whose cells are made again.
+func burn_ground(cols: Dictionary, fresh: Dictionary, back: Dictionary) -> void:
+	_burnt = cols
+	for ring: String in _cells:
+		var have: Dictionary = _cells[ring]
+		for c: Vector2i in cells_of(back, CELL):
+			if have.erase(c):
+				_dirty = true
+		for c: Vector2i in cells_of(fresh, CELL):
+			if have.has(c):
+				have[c] = _without_bare(have[c])
+				_dirty = true
+
+
 ## The cells of `size` metres that hold these columns.
 static func cells_of(cols: Dictionary, size: float) -> Array:
 	var out := {}
@@ -387,7 +403,10 @@ static func cells_of(cols: Dictionary, size: float) -> Array:
 func _without_bare(plants: Dictionary) -> Dictionary:
 	var out := {}
 	for kind: String in plants:
-		out[kind] = thin(plants[kind], STRIDE, _bare)
+		var buf: PackedFloat32Array = plants[kind]
+		if not _bare.is_empty():
+			buf = thin(buf, STRIDE, _bare)
+		out[kind] = thin(buf, STRIDE, _burnt) if not _burnt.is_empty() else buf
 	return out
 
 
@@ -412,7 +431,7 @@ func _gather() -> void:
 			var e: Array = j[1][i]
 			_busy.erase(Vector3i((e[1] as Vector2i).x, RINGS.keys().find(e[0]), (e[1] as Vector2i).y))
 			(_cells[e[0]] as Dictionary)[e[1]] = out[i]
-			if not _bare.is_empty():
+			if not _bare.is_empty() or not _burnt.is_empty():
 				_cells[e[0]][e[1]] = _without_bare(out[i])
 		_dirty = true
 	if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):

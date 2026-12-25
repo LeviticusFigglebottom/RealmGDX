@@ -214,6 +214,8 @@ func deck_of(biome: String) -> Array:
 		var row: Dictionary = row_v
 		var poi := String(row.get("poi", ""))
 		var e: Dictionary = wp.places.get(poi, {})
+		if first and row.has("since"):               # a kind this land has offered only since: not in the first country
+			continue
 		if e.is_empty() or String(e.get("template", "")) in skip or _known.has(poi) or (has_mouth(poi) and not first):
 			continue
 		by[poi] = float(by.get(poi, 0.0)) + float(row.get("weight", 1.0))

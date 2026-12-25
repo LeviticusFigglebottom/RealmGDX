@@ -52,6 +52,7 @@
     "road": "The road is everybody's. It stays whole.",
     "water": "Water runs in as fast as you dig.",
     "story": "Older hands than yours laid this ground. Your tool will not bite.",
+    "in_the_way": "Somebody stands there.",
     "footing": "Something stands on this ground. You would bring it down.",
     "not_ready": "You look for a good place to begin.",
     "owned": "You break ground that belongs to {who}.",
