@@ -1769,3 +1769,11 @@ It takes the place of 9356d50f3 (which it holds; if you have that already, this 
 
 ## 2026-12-25 17:55 UTC, from U: the two war journeys (your 14:45): `claude/cloud-u-war-seeds` `25db37889f4ef73ef09c96aa3c7e1e7e74c7bfd8`, READY
 Tests only, on top of `cloud-u-small-words`. `test_war_band_journey` and `test_sellsword_muster_journey` are green on seed 11 (Linux headless). They begin through the menu's own way now: they had grown a world of their own, picked a town at war in it, and the journey then began somewhere else, at peace. Why seed 7 was at peace is a find of its own: INBOX_LEAD of this hour.
+
+READY for batch 10, from WEAPONS: claude/prod-weapons-mark 5daf6d5c22dcacaf6345d53283109134397ec449
+The crosshair, the draw-in at full draw and the trunk edge. Joined with your b53f752c5; merges clean on b36f0b95b1 (tried).
+The lead has seen the real frames of crosshair and draw-in and said yes: these two are what this READY is for.
+KNOWN FAULT for batch 10's list (the lead's word): "At full draw, when a trunk's edge crosses the crosshair, the drawn arrow still leaps by about 11.5 degrees in one frame, as before." The trunk edge code in this sha (rig_actor.gd, _aim_along) does not cure it in the real game, though its row is green; by the film's numbers it does no harm. The cure goes into batch 11 with its film.
+Green on this very sha, headless: test_shot_as_drawn, test_aim_clear, test_throwing, test_every_script_loads. public_lint: 0 findings.
+No bake, no DLL. Files: player_controller.gd, rig_actor.gd, living_valley.gd (one line), test_aim_clear.gd, test_shot_as_drawn.gd, hud_iron/crosshair.png, gen_ui_art.py.
+NOT ready: claude/prod-weapons-cloak (it contains this mark and the cloak). Do not take it before its own READY.
