@@ -48,6 +48,8 @@ const BEND_BRAKE := 6.0              # m/s per second while she does: a turn of 
 const ABOUT_FROM := 1.9              # rad: at more than a short trot asked to go back the way she came (at the end of a lane, or the view turned round) she is pulled up first ...
 const WALL_BRAKE := 5.0              # m/s2 of the pace she keeps before a wall (she brakes with BEND_BRAKE), down to a walk at it
 const WALL_PACE := 1.7
+const PAST_M := 0.7                  # she goes past a post with her middle line so far from it ...
+const PAST_S := 0.7                  # ... and sees it so long before she is there
 const HALF_WIDE := 0.45              # m from her middle line to her side, with his knee
 const ABOUT_DONE := 0.6              # ... comes round at a walk, and strides out again when she looks that way
 const ABOUT_BRAKE := 8.0             # m/s per second; and she hardly turns before she is down to it: at a trot her half turn was five and a half metres wide
@@ -155,6 +157,7 @@ var _settled := false
 var _fan_dir := Vector3.ZERO
 var _detour_t := 0.0
 var _past_side := 1.0
+var _passing := false
 var sees_walls := true              # test_horse_ride plants false: she looks no farther than her chest
 var _detour_clear := 0.0
 
@@ -419,7 +422,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			if ridden and comes == null and folk_pace < want:
 				want = folk_pace
 				bending = true
-			if ridden and comes == null and sees_walls and want > BEND_PACE and speed > BEND_PACE and absf(err) < BEND_FROM:
+			if ridden and comes == null and sees_walls and want > WALL_PACE and speed > WALL_PACE and absf(err) < BEND_FROM:
 				var clear := _clear_ahead(pos, fwd)
 				if clear < want:
 					want = clear
@@ -671,21 +674,33 @@ func _wall_at(p: Vector3, d: Vector3, up: float, reach: float) -> float:
 	return from.distance_to(hit["position"] as Vector3)
 
 
-## The way she takes when `dir` is asked of her and something no wider than herself stands in it: past it, on the side she began.
-## (She stood before a post for as long as the key was held.) Before a wall she has no such way and stays, and none is a gap narrower
-## than she is. With a lance down or a blow in hand she goes where he steers.
+## The way she takes when `dir` is asked of her and something no wider than herself stands in it: past it, on the side she began, and
+## so far to the side that all of her clears it. (She stood before a post for as long as the key was held.) What is wider is a wall: she
+## keeps to his line, and stops at it. No way is a gap narrower than she is. With a lance down or a blow in hand she goes where he steers.
 func _past(p: Vector3, dir: Vector3) -> Vector3:
-	if not _wall_along(p, dir, 0.0):
+	var near := BODY_HALF + 0.6
+	var reach := near + maxf(speed, 0.0) * PAST_S
+	var across := Vector3(dir.z, 0.0, -dir.x)
+	var at := _wall_at(p, dir, 0.0, reach)
+	if _passing:
+		at = minf(at, minf(_wall_at(p + across * HALF_WIDE, dir, 0.0, reach), _wall_at(p - across * HALF_WIDE, dir, 0.0, reach)))
+	_passing = is_finite(at)
+	if not _passing:
 		return dir
 	var s: SaddleFight = rider.saddle if rider != null and is_instance_valid(rider) else null
 	if s != null and (s.lance_down > 0.05 or s.hands_busy()):
 		return dir
-	for off: float in [0.35 * _past_side, -0.35 * _past_side, 0.7 * _past_side, -0.7 * _past_side]:
-		var c := dir.rotated(Vector3.UP, off)
-		var beside := Vector3(c.z, 0.0, -c.x) * HALF_WIDE
-		if _blocked_along(c, 1.0) == &"" and not _wall_along(p + beside, c, 0.0) and not _wall_along(p - beside, c, 0.0):
-			_past_side = signf(off)
-			return c
+	for side: float in [_past_side, -_past_side]:
+		var free := true
+		for off: float in [PAST_M - HALF_WIDE, PAST_M, PAST_M + HALF_WIDE]:
+			if is_finite(_wall_at(p + across * side * off, dir, 0.0, at + 1.0)):
+				free = false
+				break
+		if free:
+			var c := dir.rotated(Vector3.UP, side * clampf(atan2(PAST_M, maxf(at - BODY_HALF, 0.1)), 0.15, 0.8))
+			if at > near or _blocked_along(c, 1.0) == &"":
+				_past_side = side
+				return c
 	return dir
 
 

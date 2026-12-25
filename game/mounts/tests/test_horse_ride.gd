@@ -300,7 +300,7 @@ func _gate_wall() -> void:
 			near = minf(near, Vector2(hb.global_position.x - 40.0, hb.global_position.z).length())
 			if hb.global_position.x > 30.0 and hb.global_position.x < 40.0:
 				low = minf(low, hb.speed)
-		_ok("WALL", "a post in her way %s: she goes past it by herself" % speeds[1], hb.global_position.x > 50.0 and near > 0.4 and absf(hb.global_position.z) < 8.0,
+		_ok("WALL", "a post in her way %s: she goes past it by herself, and does not stop for it" % speeds[1], hb.global_position.x > 50.0 and near > 0.45 and low > 3.0 and absf(hb.global_position.z) < 8.0,
 			"%.1f m on, %.2f m from it at the nearest, slowest %.1f m/s" % [hb.global_position.x, near, low])
 		hb.free()
 		post.free()

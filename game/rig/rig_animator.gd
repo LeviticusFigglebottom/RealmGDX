@@ -1955,13 +1955,16 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 		lift = sin(clampf((u - 0.3) / 0.6, 0.0, 1.0) * PI) * 0.12
 	else:
 		# Down close by her side, where he can hold the saddle; from her, the last step, as his feet touch.
-		ax = 0.6 * smoothstep(0.08, 0.6, u) + 0.4 * smoothstep(0.62, 1.0, u)
+		ax = 0.62 * smoothstep(0.08, 0.6, u) + 0.38 * smoothstep(0.7, 1.0, u)
 		ay = smoothstep(0.25, 0.88, u)
 		lift = sin(clampf(u / 0.55, 0.0, 1.0) * PI) * 0.1
 	var hip := Vector3(lerpf(_mclip_from.x, base_hips.x, ax), lerpf(_mclip_from.y, base_hips.y, ay), lerpf(_mclip_from.z, base_hips.z, ax))
 	p[&"hips_offset"] = hip + Vector3(0, lift, 0)
 	p[&"hips_abs"] = Vector3.ONE            # metres on this very rig (VoxelRig.set_pose)
 	if _mclip == &"dismount":
+		# He comes down with his chest to her and turns away as he steps off.
+		var toward := (-1.0 if _mclip_from.x < 0.0 else 1.0) * OFF_TURN * smoothstep(0.15, 0.5, u) * (1.0 - smoothstep(0.72, 1.0, u))
+		p[&"hips"] = (p.get(&"hips", Vector3.ZERO) as Vector3) + Vector3(0.0, toward, 0.0)
 		_off_the_pommel(p, hang, u)
 	if _mclip_t >= length:
 		event.emit(&"mount_seated" if _mclip == &"mount" else &"dismount_land", {})
@@ -1971,6 +1974,7 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 ## Getting off, his hands hold what he comes down from: the one next to her the cantle, the other the pommel, until his feet are down;
 ## then they hang as they do when he stands. (The clip alone stretched both arms into the air.)
 const POMMEL := Vector3(0.0, 0.10, 0.29)       # from his hips in the saddle (m): the wrist over the horn
+const OFF_TURN := 65.0
 const CANTLE := Vector3(0.0, 0.06, -0.20)      # ... and over the seat's hind edge
 
 
@@ -1981,11 +1985,11 @@ func _off_the_pommel(p: Dictionary, hang: Dictionary, u: float) -> void:
 	for side: int in [-1, 1]:
 		var sfx := "_r" if side < 0 else "_l"
 		# (In the seat both come from the reins to the pommel; the near one goes back to the cantle as his seat leaves it.)
-		var on_it := POMMEL.lerp(CANTLE, smoothstep(0.3, 0.55, u)) if side == near else POMMEL
+		var on_it := POMMEL.lerp(CANTLE, smoothstep(0.15, 0.45, u)) if side == near else POMMEL
 		on_it += Vector3(0.04 * float(near), 0.0, 0.0)
 		var wrist := trunk.inverse() * (hips.inverse() * (_mclip_from + on_it - (p[&"hips_offset"] as Vector3)) - torso_at) / (S * arm_m / REACH_ARM_M)
 		var far := wrist.distance_to(Vector3(RigPoseKit.SHOULDER.x * side, RigPoseKit.SHOULDER.y, RigPoseKit.SHOULDER.z))
-		var hold := 1.0 - maxf(smoothstep(10.0, 13.0, far), smoothstep(0.8, 1.0, u))
+		var hold := 1.0 - maxf(smoothstep(10.0, 13.0, far), smoothstep(0.76, 0.98, u))
 		var arm := RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(wrist), out = Vector3(0.3 * side, 1.0, 0.2), pole = Vector3(0.8 * side, -0.5, -0.4)})
 		var takes := smoothstep(0.0, 0.12, u)       # from the reins
 		for b: String in ["upper_arm", "lower_arm", "hand", "shoulder"]:
