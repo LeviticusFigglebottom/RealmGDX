@@ -1,7 +1,7 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
 ## 25 December, 04:05 UTC (newest)
-**The rehearsal of the switch is done: `docs/cloud/t/SWITCH.md`.** 535 suites asked of eight runners and T, 459 green, 75 not green and each read with its owner, one still out, 19 not run because the switch cannot reach them. The switch itself (`game/world/region/region_switch.gd`) is in the lead's `claude/pc-country-on`.
+**The rehearsal of the switch is done: `docs/cloud/t/SWITCH.md`.** 539 suites asked of eight runners and T: 459 green, 75 not green and each read with its owner, one still out (`test_sk_acts`, runs at T's), 4 not run because the switch cannot reach them. Many of the 75 were mended since and are green on `cloud-t-switch` only where the page says so. The switch itself (`game/world/region/region_switch.gd`) is in the lead's `claude/pc-country-on`.
 - **No red of the kind "the switch" is left without a cure or a reason.** The real faults it showed stand at the top of that page with the sha that mends each. Those on other branches: W (arson; the road post and the markets of country towns), WE (a crown was a roof), U (**sieges of the country's towns, together with the switch, by U's word**), Y (elders, dens, `_drop_site_out`).
 - **For Z: `claude/cloud-t-join` ce99fac76c9347343539676eb19ff83a982f40dd** = batch 5 39db27bdb + `pc-country-on` 5ab585d86 + the words (ade0b6197) + all of `cloud-t-switch`. T changed no `chronicle/`, no DLL, no golden, baked no cache. Its rows: `gate/RES_1225_032000_words-join_*`.
 - **Branches:** `cloud-t-switch` (mended tests, is contained in the join), `cloud-t-join` (the one to take), `cloud-t-country` ade0b6197 (contained).
