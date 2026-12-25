@@ -6,6 +6,9 @@ extends SceneTree
 ##   LW3  fine things are wanted by the size of the place: a city pays more than a hamlet on the same ground
 ##   LW4  the stalls (board_ratios) and the word from afar (place_ratio over a bound country) say one number; a place not of the country keeps
 ##        the Chronicle's own
+##   LW5  (cloud W) a place sends for what the others live by, never cheaply, and nothing else for that reason; such goods and its own go by the
+##        cartload: sixteen pieces move the price as eight did, and buying and selling them on the spot gains nothing from any glut or dearth
+##   LW5p planted: nobody sends for anything: the same place asks less than the usual, and the steps are the common ones
 ##   planted: by the history alone a timber town with empty stores asks four times the price for timber
 ##   godot --headless --path game --script res://world/settlement/tests/test_land_worth.gd
 
@@ -82,5 +85,44 @@ func _initialize() -> void:
 	var blind := LandWorth.ratio(place, "timber", 4.0)
 	LandWorth.planted_blind = false
 	_ok("LWp", blind == 4.0 and good < 1.0, "planted: by the history alone the timber town asks four times the price for timber", "%.2f, with its land %.2f" % [blind, good])
+	_loads()
 	print("LAND WORTH: %d/%d passed" % [_n - _fails, _n])
 	quit(1 if _fails > 0 else 0)
+
+
+func _loads() -> void:
+	var s := Knows.new()
+	var by := {1: {"biome": "mixed_forest", "tier": "village", "goods": ["grain"], "settlement_id": 1}, 2: {"biome": "karst", "tier": "village", "goods": ["meat_fish", "luxury"], "settlement_id": 2},
+		3: {"biome": "mixed_forest", "tier": "village", "goods": ["timber", "ale"], "settlement_id": 3}}
+	s.place_lands = by
+	LandWorth._bind_wants(by)
+	var fish := LandWorth.of_land(by[1], "meat_fish")
+	var right := LandWorth.wants(1) == ["meat_fish", "timber"] and LandWorth.wants(3) == ["grain", "meat_fish"] and LandWorth.wants(9).is_empty()
+	var steps := LandWorth.load_share(s, 1, "meat_fish") == 0.5 and LandWorth.load_share(s, 1, "grain") == 0.5 and LandWorth.load_share(s, 1, "iron") == 1.0 \
+		and LandWorth.load_share(s, 2, "luxury") == 1.0 and LandWorth.load_share(s, 9, "grain") == 1.0
+	var m := ValleyLand.cfg("market")
+	var gains: Array = []
+	for g: String in ["grain", "meat_fish", "timber", "iron", "stone", "cloth"]:
+		var lm := ValleyLand.load_steps(m, g, 0.5)
+		var full := ValleyLand.path_of(m, g, ValleySurfaces.BP, 0, 8, false, 4.0)
+		var load := ValleyLand.path_of(lm, g, ValleySurfaces.BP, 0, 16, false, 4.0)
+		if absi(full[8] - load[16]) > 20:
+			gains.append([g, "steps", full[8], load[16]])
+		for start: int in [-3000, -500, 0, 700, 4000]:
+			var up := ValleyLand.path_of(lm, g, ValleySurfaces.BP, start, 12, true, 4.0)      # he buys twelve: each at the price before it is gone
+			var at := start
+			for _i in 12:
+				at = ValleyLand.glut_step(lm, g, at, true)
+			var down := ValleyLand.path_of(lm, g, ValleySurfaces.BP, at, 12, false, 4.0)     # and sells them again: each at the price it leaves
+			var paid := 0
+			var got := 0
+			for i in 12:
+				paid += up[i]
+				got += down[i + 1]
+			if got > paid:
+				gains.append([g, start, paid, got])
+	_ok("LW5", right and steps and fish >= 1.35 and gains.is_empty(), "a place sends for what the others live by, and takes it by the cartload; no gain on the spot", "fish in the grain town %.2f; %s" % [fish, str(gains.slice(0, 3))])
+	LandWorth.planted_wantless = true
+	_ok("LW5p", LandWorth.of_land(by[1], "meat_fish") < 1.0 and LandWorth.load_share(s, 1, "meat_fish") == 1.0, "planted: where nobody sends for anything, fish is cheap in a grain town", "%.2f" % LandWorth.of_land(by[1], "meat_fish"))
+	LandWorth.planted_wantless = false
+	LandWorth._bind_wants({})
