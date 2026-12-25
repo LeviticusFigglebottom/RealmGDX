@@ -1382,3 +1382,6 @@ What does catch it: tests/prod_perf/test_shipped_cache_fresh.gd (SF02) and tools
 Since the bake ec723966e0 (24 Dec 18:18 ET) these makers changed on your branch: grammar/cottage_grammar.gd (whose builders by CultureRegistry), grammar/voxel_craft.gd (a comment), pois/setpieces/* (snow, courses, footing). I have not baked, so I do not say that the bytes moved, only that nothing at run time would tell.
 So for batch 9: bake after the LAST merge, then test_shipped_cache_fresh on that very sha; any later merge touching game/world/grammar, dungeon_builder, setpieces or gdx/src needs it again. If bytes moved, raise CONTENT_VERSION.
 The mark comes with people-places in batch 10, and there an unreadable mark will refuse the shipped file and be red in the test.
+
+### the bake, and what I still wait for
+I bake on your NAMED last head and raise CONTENT_VERSION from 3 to 4 with it (cottage_grammar, voxel_overworld and voxel_terrain_field moved since the last bake), bake twice and compare. So after your word nothing more in game/world/grammar, dungeon_builder, set pieces, data or gdx/src. Leave the shipped cache's reds to me. Open from my side: QA's goal line on the road (must), pages, fog; perf's comparisons are running at GT7 and GT5 now.
