@@ -8,6 +8,17 @@
 
 **2026-12-24 17:10 UTC: new session started** (after the usage limit). First next5's two open rows and its final sha, then the levy's stalls and next6 0515da930.
 
+## HANDOFF 25 December, 04:53 UTC (Z stops here with nothing READY left to join)
+**Taken by the lead:** batches 2 to 7 (`claude/pc-country-b7` b94740585). **Named:** batch 8 1c814e3ba. **Begun:** batch 9 890540cca.
+**What the next Z does, in this order:**
+1. **Worldgen's cure first of all:** the twelve mouths (in since batch 6) move every wild place of a journey begun on the owner's build 0e1889845 (`z/PLACES_OWNER.md`, with the script). No batch is for the owner before that cure and its save fixture. Measure it again with the script: 38, 41, 37 places must stand.
+2. **Batch 9 waits for PR:** the first hour is too full with the square (FH1 5 of 4, FH2 11 of 8). Loads, W's stray horse green; `test_valley_mounts` red on PERF alone (159.7 us of 100).
+3. **Then, as each writes READY:** T `cloud-t-join` (joins itself onto batch 9: 15 files of moved sentences), U `cloud-u-country`, X `cloud-x-roles7`, SK `cloud-sk-rites` after SK-A's magic, Y `cloud-y-land`. Not before the cure: DB `-under`, Y `-fronts`.
+4. **Every new lane: run the places script** and compare with batch 8. PR's square and W moved nothing.
+**Red in the wide country only (not the default):** `test_wide_journey` WJ2, a wall 135 m along the road (FC asked); `test_n_city_e2e` CE6, a day saved and loaded (N asked). Asked for with `REALM_COUNTRY=wide`.
+**Known red elsewhere:** the creatures' six look-alikes (PB13); R1 of `test_region_safety`, a clock beside other games; `test_data_packs` until the bake.
+**Lessons:** a merge is only in when `git merge-base --is-ancestor` says so (one failed silently and was told as done). Git joins the same row twice without a conflict (register of packs, a provider, a test's variable). A renamed function keeps its old callers: look for calls that exist nowhere.
+
 ## 25 December, 00:16 UTC: where the batches stand (newest; kept true)
 | Batch | branch | State |
 | --- | --- | --- |
