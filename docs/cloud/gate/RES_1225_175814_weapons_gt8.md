@@ -29,3 +29,26 @@
 
 **Taken by GT8, 18:03 UTC: test_trunk_film.** What is not named here is not mine.
 
+**The lines it prints, all of them "numbers only", so FAIL is no verdict here:**
+```
+  a lane: the mark leaps by 0.1 degrees at most along it
+  [FAIL] numbers only: lens 1.3090 aim_yaw -1.8389 owed 0.0000, now leap 1 +0: the mark by 13.0, the arrow by 0.0, off 13.0
+  [FAIL] numbers only: lens 1.3090 aim_yaw -1.8597 owed 0.0000, now leap 1 +1: the mark by 0.2, the arrow by 1.5, off 11.7
+  [FAIL] numbers only: lens 1.3090 aim_yaw -1.8787 owed 0.0000, now leap 1 +2: the mark by 0.1, the arrow by 1.5, off 10.5
+  [FAIL] numbers only: lens 1.3090 aim_yaw -2.0488 owed 0.0000, now leap 2 +0: the mark by 13.1, the arrow by 0.2, off 12.9
+  [FAIL] numbers only: lens 1.3090 aim_yaw -2.0278 owed 0.0000, now leap 2 +1: the mark by 0.0, the arrow by 1.6, off 11.4
+  [FAIL] numbers only: lens 1.3090 aim_yaw -2.0090 owed 0.0000, now leap 2 +2: the mark by 0.0, the arrow by 1.5, off 10.0
+  [FAIL] numbers only: lens 1.3090 aim_yaw -1.8389 owed 0.0000, owes leap 1 +0: the mark by 13.0, the arrow by 0.0, off 13.0
+  [FAIL] numbers only: lens 1.3090 aim_yaw -1.8597 owed 0.0000, owes leap 1 +1: the mark by 0.2, the arrow by 1.5, off 11.7
+  [FAIL] numbers only: lens 1.3090 aim_yaw -1.8787 owed 0.0000, owes leap 1 +2: the mark by 0.1, the arrow by 1.5, off 10.5
+  [FAIL] numbers only: lens 1.3090 aim_yaw -2.0488 owed 0.0000, owes leap 2 +0: the mark by 13.0, the arrow by 0.2, off 12.8
+  [FAIL] numbers only: lens 1.3090 aim_yaw -2.0279 owed 0.0000, owes leap 2 +1: the mark by 0.0, the arrow by 1.6, off 11.3
+  [FAIL] numbers only: lens 1.3090 aim_yaw -2.0090 owed 0.0000, owes leap 2 +2: the mark by 0.0, the arrow by 1.5, off 10.0
+  [FAIL] numbers only: lens 1.3090 aim_yaw -1.8389 owed 0.0000, was leap 1 +0: the mark by 13.0, the arrow by 0.0, off 13.0
+  [FAIL] numbers only: lens 1.3090 aim_yaw -2.0464 owed 0.0000, was leap 1 +1: the mark by 0.2, the arrow by 12.8, off 0.5
+  [FAIL] numbers only: lens 1.3090 aim_yaw -2.0501 owed 0.0000, was leap 1 +2: the mark by 0.1, the arrow by 0.2, off 0.4
+  [FAIL] numbers only: lens 1.3090 aim_yaw -2.0488 owed 0.0000, was leap 2 +0: the mark by 13.0, the arrow by 0.2, off 12.8
+  [FAIL] numbers only: lens 1.3090 aim_yaw -1.8390 owed 0.0000, was leap 2 +1: the mark by 0.0, the arrow by 12.8, off 0.0
+  [FAIL] numbers only: lens 1.3090 aim_yaw -1.8390 owed 0.0000, was leap 2 +2: the mark by 0.0, the arrow by 0.0, off 0.0
+```
+
