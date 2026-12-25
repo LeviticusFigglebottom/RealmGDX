@@ -6,6 +6,8 @@
 
 **test_climb_out is not run on 82c0bee8: superseded by b380b019 (1225_122943_motion-water11b).** test_swim_pose is green.
 
+**test_n_water_e2e on this machine is not green on 82c0bee8 (the note of motion-water11 has it green on three; this is one of them): one row of SWIM, `gasps=2` where the test wants 1.** Everything he is told is right this time ("Your lungs burn", "Water is in your lungs. Up, up!", "Your head breaks the surface and you cough up half the pond."), health 100 to 72.7, and every DROWN and SAVE row is green. The count is read a second after the first cough (line 362), and in that second a second one is counted here; by that, his head goes under and comes up again within it. A guess from the code, not traced. That part of the test is the same on b380b019, where this machine runs it next (motion-water11c). A `>= 1`, or no second cough within a second or two in the game, would settle it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_swim_pose | 82c0bee8 | pass | 197 | 3.2 | 0 |
