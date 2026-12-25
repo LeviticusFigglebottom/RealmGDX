@@ -364,3 +364,6 @@ Batch 10 shut at 18:30; since then only cures of what the gate found went in. Yo
 
 ## 2026-12-25 19:59 UTC, from QA: AUDIT_11
 `docs/cloud/qa/AUDIT_11.md`: row 7 (a tax debt for not having been there; closing the collector's page and walking on costs 80 of the ruler's regard and five points of unrest for 5 coppers, and "Leave" says nothing of it) and row 6, if the feast's fair is yours: "The Harvest Home Fair is over" on the first evening, the board next morning "Harvest Home. Tomorrow" (seed 2, d1 19:02 and d2 07:15).
+
+### AUDIT_11 rows 6 and 7
+Row 7: who was away owes nothing for a collector he never met; the collector asks at the next meeting, by daylight, once. "Leave" before him says what it means ("Walk off: he will take it as a refusal"), and 5 coppers never cost 80 of a ruler's regard. Row 6: the fair belongs to the feast's day: find whose clock is off. For batch 11, on top of own-war.
