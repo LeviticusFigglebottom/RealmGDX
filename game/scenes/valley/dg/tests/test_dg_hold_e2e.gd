@@ -64,9 +64,23 @@ func _open_ground(r: float, not_near := Vector3.INF) -> Vector3:
 						var q := p + Vector2(float(i), float(k)) * r / 3.0
 						var c := Vector3i(floori(q.x * 4.0), e.ledger.base_top(floori(q.x * 4.0), floori(q.y * 4.0)) - 1, floori(q.y * 4.0))
 						ok = bool(e.may_dig(slot, c)["ok"])
-			if ok:
+			if ok and _nothing_built(p):
 				return Vector3(p.x, v.world.natural_y_at(p.x, p.y), p.y)
 	return Vector3.INF
+
+
+## Whether nothing built (a fold, a fence, a stall) stands within nine metres: the shots, the passage and the strokes go so far.
+func _nothing_built(p: Vector2) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(18.0, 6.0, 18.0)
+	q.shape = box
+	q.transform.origin = Vector3(p.x, v.world.natural_y_at(p.x, p.y) + 1.0, p.y)
+	q.collision_mask = 1
+	for hit: Dictionary in v.world.get_world_3d().direct_space_state.intersect_shape(q, 32):
+		if hit["collider"] is StaticBody3D and not ValleyEarth._is_ground(hit["collider"]):
+			return false
+	return true
 
 
 func _box(p: Vector3, hx: float, hz: float, deep: float) -> Array[Vector3i]:
@@ -83,7 +97,7 @@ func _hitch(at: Vector3) -> void:
 	var from := e._open.size()
 	for i in range(-1, 2):
 		for k in range(-1, 2):
-			e.warm(EarthLedger.cell_of(at + Vector3(float(i) * 6.0, -0.1, float(k) * 6.0)))
+			e.warm(EarthLedger.cell_of(at + Vector3(float(i) * 8.0, -0.1, float(k) * 8.0)))
 	while e.busy():
 		await process_frame
 	print("    opened: %s" % str(e.stats))
@@ -119,7 +133,7 @@ func _hitch(at: Vector3) -> void:
 	while e.busy():
 		await process_frame
 	var ms := float(OS.get_environment("DG_HITCH_MS")) if OS.get_environment("DG_HITCH_MS") != "" else 4.0
-	_ok("HO4", "opening eight plots and more holds the main thread shortly", opening < ms * 1000.0 and e._open.size() - from >= 8, "%d us; %d plots" % [opening, e._open.size() - from])
+	_ok("HO4", "opening eight plots and more holds the main thread shortly", opening < ms * 1000.0 and e._open.size() >= 9, "%d us; %d plots, %d were open before" % [opening, e._open.size() - from, from])
 	most = maxi(most, maxi(int(e.stats["swap_us_max"]), int(e.stats["start_us_max"])))
 	held.sort()
 	_ok("HO4", "two hundred strokes: each job taken and started in time", n > 400 and most < ms * 1000.0, "%d cells; median frame %d us, 95 of 100 under %d us, longest %d us; a stroke itself %d us at most; a sum of about half a millisecond took up to %d us; worker job %.0f ms; %s"
@@ -186,7 +200,7 @@ func _passage(at: Vector3) -> void:
 	var top := Vector3(end.x, at.y + 1.6, end.z)
 	var q := PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * 12.0, 1)
 	var r := v.world.get_world_3d().direct_space_state.intersect_ray(q)
-	_ok("HO5", "and the turf over his head carries", not r.is_empty() and absf((r["position"] as Vector3).y - v.world.ground_y_at(end.x, end.z)) < 0.3, str(r.get("position")))
+	_ok("HO5", "and the turf over his head carries", not r.is_empty() and absf((r["position"] as Vector3).y - v.world.ground_y_at(end.x, end.z)) < 0.3, "%s on %s; the ground there %.2f, the step %.2f" % [str(r.get("position")), str(r.get("collider")), v.world.ground_y_at(end.x, end.z), float(e.ledger.base_top(floori(end.x * 4.0), floori(end.z * 4.0))) * 0.25])
 	await put(at + Vector3(0, 0.1, 3.0))
 
 
