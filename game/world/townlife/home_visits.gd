@@ -348,7 +348,7 @@ func _keep(lv: Node, at: Vector3) -> void:
 			continue
 		var h: Dictionary = hs[site]
 		var spot := _keeper_spot(h)
-		var here := not spot.is_empty() and home_state(lv, site) == "trade" and (h["door"] as Vector3).distance_to(at) < KEEPER_DRAW_M
+		var here := not spot.is_empty() and (h["door"] as Vector3).distance_to(at) < KEEPER_DRAW_M and home_state(lv, site) == "trade"
 		if here == _at_work.has(site):
 			continue
 		if _keepers == null or not is_instance_valid(_keepers):

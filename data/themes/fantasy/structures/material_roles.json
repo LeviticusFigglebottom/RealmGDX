@@ -1,0 +1,12 @@
+{
+ "format": "realm-theme-material-roles/1",
+ "theme": "fantasy",
+ "doc": "What small fittings are made of (VoxelPalette.made_of): the first palette group of each row that the kit in hand has. metal: hoops, hinges, brackets, lantern caps, post tops. A theme without metal names what its people bind and cap things with.",
+ "roles": {
+  "metal": [
+   "iron",
+   "plank",
+   "oak"
+  ]
+ }
+}

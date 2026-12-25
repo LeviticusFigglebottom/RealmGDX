@@ -12,6 +12,7 @@ extends RefCounted
 ##   - an heir is dressed and named in the residents' table and drawn anew.
 ## Per player slot; nothing here is state: what is said, given and attended is kept in the store's `lives`.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _ChronicleFormat := preload("res://core/chronicle_format.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const HOLDER := "TownLivesProps"
@@ -173,7 +174,7 @@ static func day_words(day: int) -> String:
 	var t := PlayerWords.date_words(_ChronicleFormat.format_calendar_tick(day * 1440))
 	if not t.begins_with("Day "):
 		return t
-	return "the %s%s" % [_ChronicleFormat.ordinal(int(t.get_slice(" ", 1))), t.substr(t.find(" of "))]
+	return ScreenWords.w("valley.lives.the_ordinal_of", {"ordinal": _ChronicleFormat.ordinal(int(t.get_slice(" ", 1))), "rest": t.substr(t.find(" of "))})
 
 
 ## Standing with the bereaved, once: whoever stood there thinks a little better of him, the kin most.

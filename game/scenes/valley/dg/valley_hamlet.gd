@@ -13,6 +13,7 @@ extends Node3D
 ## One node under LivingValley (`of()`), built from ValleyEconomyBinding.after_world_ready. Per player slot, no
 ## singletons, RealmRng draws only; numbers and words from data/ai/player_hamlet.json; saved by ValleyHamletSave.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 signal place_founded(slot: int, place_id: int)
 signal household_came(slot: int, household_id: int)
 signal household_left(slot: int, household_id: int)
@@ -656,7 +657,7 @@ func town_name(sid: int) -> String:
 ## "The Harrows" (or "The Simards family"): the household's family name, made once from its id by the country's name rules.
 func family_words(hid: int) -> String:
 	var f := family_name(hid)
-	return ("The %s family" if f.right(1) in ["s", "x", "z"] else "The %ss") % f
+	return ScreenWords.w("valley.hamlet.the_family" if f.right(1) in ["s", "x", "z"] else "valley.hamlet.the_house", {"name": f})
 
 
 func family_name(hid: int) -> String:
