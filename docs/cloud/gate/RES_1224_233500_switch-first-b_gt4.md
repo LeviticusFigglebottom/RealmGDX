@@ -1,6 +1,6 @@
 # Result 1224_233500_switch-first-b_gt4 (part, 01:13 UTC, 1 to come)
 - branch: claude/pc-country-on 4d04747b0 (rows begun before 00:06 UTC on claude/cloud-t-switch d7bfed25; the commit stands in each row); run on 4d04747b, d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 17 pass, 7 not green; SCRIPT ERROR 318
+- 17 pass, 6 not green; SCRIPT ERROR 318
 
 **Taken by GT4: test_barrow_keeps_him, test_barrow_mouth, test_ws8_valley_dungeon_combat, test_save_long_war, test_save_behind_play, test_n_horse_e2e, test_db_barrow_king, test_valley_site_dungeons_live_backend, test_qa_first_hour_and_save_fuzz_bot, test_two_slot_valley_soak, test_inn_purse, test_ws9_census_dungeon, test_orientation_card_moves_on, test_orientation_never_sticks, test_orientation_line, test_map_stall, test_town_election_day, test_town_market_day, test_defeat_frame, test_fix_defeat, test_site_puzzles_by_hand.** What is not named here is not mine. REALM_REGION unset; a red row runs once more with REALM_REGION=0 (the rows so named).
 
@@ -9,6 +9,9 @@
 - **LW4 is green but does not see everything:** its own `_diff` (line 32) compares a Dictionary with a number and breaks off, 159 times on both. So there are places in the save that hold a dictionary on one side and a number on the other after loading and saving again, and the row cannot say so. `typeof(a) != typeof(b)` asked first would show them.
 
 **test_save_behind_play, 30 of 31: not the switch's; S9 has no verdict here.** Its nine child games are given 30 s to write a sixth save, and none had written one ("up to save 0"), so nothing was killed in the middle of a save. The reason: a child must first load the test's own script, and that takes 37.6 s on this tree and 55 s on e9cb4dfe, which has no switch (measured on a busy box, a script that only loads it). The suite ran in 41 to 51 s on older commits and took 883 s here. The test names `GameSession`, whose scripts reach the whole game since next6 joined. S1 to S8 and S10 (killed at every single step, damaged files) are green. For the test: count the 30 s from the child's first save. The row with REALM_REGION=0 was stopped, it could not say anything else.
+
+**test_defeat_frame DF3 (no frame over 100 ms): a timing; the number, no verdict.** Alone on the box, best of three: 120 ms with the country, 108 ms with REALM_REGION=0 (d7bfed25, 4 cores). Over the limit on this machine either way; the country adds about 12 ms. Its other 18 rows are green.
+**test_site_puzzles_by_hand: 65 of 65 with the country on** (45 minutes in one go; it was let run past the clock of 1500 s).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -35,7 +38,6 @@
 | test_site_puzzles_by_hand | - | PASS | 2737 | 3.8 | 0 | - | 4d04747b |
 | defeat_frame_alone | - | RED (exit 1) | 210 | 3.9 | 0 | 2828 | d7bfed25 |
 | test_defeat_frame.REALM_REGION=0 | - | RED (exit 1) | 174 | 4.1 | 0 | 2828 | d7bfed25 |
-| defeat_frame_alone.REALM_REGION=0 | - | RED (exit -15) | 16 | 2.0 | 0 | - | d7bfed25 |
 
 test_save_long_war, the failing lines:
 ```
@@ -147,12 +149,6 @@ test_defeat_frame.REALM_REGION=0, the failing lines:
 FAIL DF1b and the same save, section by section  [PLYR/0/notice_feed]
 FAIL DF3 no frame of the defeat or the wake over 100 ms  [longest, best of up to 3: cpu 108 ms, clock 107 ms, an hour's step 0.1 ms]
 DEFEAT FRAME: 17/19 passed
-```
-
-defeat_frame_alone.REALM_REGION=0, the failing lines:
-```
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-
 ```
 
 To come: test_inn_purse
