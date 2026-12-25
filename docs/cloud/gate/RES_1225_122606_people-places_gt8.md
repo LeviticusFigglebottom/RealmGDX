@@ -1,4 +1,4 @@
-# Result 1225_122606_people-places_gt8 (part, 5 to come, 12:59 UTC, by GT8)
+# Result 1225_122606_people-places_gt8 (part, 5 to come, 13:00 UTC, by GT8)
 - branch: claude/prod-people-places@e436766f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -170,4 +170,6 @@ FAIL wellfolk priest m: the hands 0.66 times as bright as the face
 FAIL wellfolk rich f: the hands 0.57 times as bright as the face
 FAIL wellfolk rich m: the hands 0.72 times as bright as the face
 ```
+
+**test_shipped_cache: the shipped inn and the 17 shipped houses are of older builders** (SC04, SC05, SC07, SC09, SC10 follow from it): this commit changes building scripts and needs `tools/ci/shipped_cache_check.sh --write`.
 
