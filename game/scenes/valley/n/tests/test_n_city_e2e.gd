@@ -31,6 +31,7 @@ var failed := 0
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
 	OS.set_environment("REALM_REGION", "1")
+	OS.set_environment("REALM_COUNTRY", "wide")
 	_run.call_deferred()
 
 

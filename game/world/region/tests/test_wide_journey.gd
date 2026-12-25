@@ -202,6 +202,7 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	OS.set_environment("REALM_REGION", "1")
+	OS.set_environment("REALM_COUNTRY", "wide")
 	var hits0: int = Shelf.hits
 	var t0 := Time.get_ticks_msec()
 	var j := await LJ.begin(self, "wide_journey", String(args.get("preset", "old_empire")), int(args.get("seed", "1")))

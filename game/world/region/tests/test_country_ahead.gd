@@ -94,6 +94,7 @@ func _card(plan: Dictionary) -> void:
 
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "1")
+	OS.set_environment("REALM_COUNTRY", "wide")
 	_clear()
 	var menu: MainMenu = await _menu(3)
 	var t0 := Time.get_ticks_msec()

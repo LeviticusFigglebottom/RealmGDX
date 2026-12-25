@@ -23,7 +23,8 @@ extends SceneTree
 ## Run: REALM_REGION is set by the test.  godot --headless --path game --script res://tests/wild/test_wild_country_places.gd
 ## (about 8-12 min on a shared box: run it in the background).
 
-const SEED := 3             # its road out passes three country places in the wide country (RegionSwitch.WIDE 1; Y_COUNTRY_COUNT=1 counts them); 5 was its like in the near one
+const SEED := 5             # its road out passes three country places in the near country
+const SEED_WIDE := 3        # and its like in the wide one (REALM_COUNTRY=wide; Y_COUNTRY_COUNT=1 counts them)
 const QP := preload("res://tests/qa/qa_play_lib.gd")
 const STEP_M := 22.0             # route waypoints along the roads
 const DETOUR_M := 90.0           # a country place this near the road is walked to
@@ -317,7 +318,7 @@ func _run() -> void:
 	var p := QP.new(self, "y_country_places")
 	var wall := Time.get_ticks_msec()
 	var seed_s := OS.get_environment("Y_COUNTRY_SEED")      # to try another seed by hand; CI uses the default
-	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else SEED)
+	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else (SEED_WIDE if RegionSwitch.for_new() == RegionSwitch.WIDE else SEED))
 	var v: LivingValley = p.v if booted else null
 	var region_on := v != null and v.world != null and v.world.region != null
 	if not booted or not region_on:

@@ -67,7 +67,7 @@ func _run() -> void:
 	_ok(changed.size() == marks.size() and burnt(rec).size() == marks.size() and SettlementPlanner.homes_of(d, sid).size() == homes, "CS4 they stand burnt, and are still on the list of its homes", "%d" % changed.size())
 	# ---- a siege
 	var s := ValleySession.new()
-	s.boot({"preset": "old_empire", "seed": 1, "jump_in_year": 2, "player_slots": [0]})
+	s.boot({"preset": "old_empire", "seed": 1, "jump_in_year": 2, "player_slots": [0], "country_rev": RegionSwitch.WIDE})
 	var host := Host.new()
 	root.add_child(host)
 	host.session = s
