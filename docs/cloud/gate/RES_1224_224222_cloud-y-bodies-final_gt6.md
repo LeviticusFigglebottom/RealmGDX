@@ -11,7 +11,8 @@ taken by GT6: suites test_place_bodies, test_place_bodies_walk, test_places_apar
 - `shepherd_hut` BS2 and BS3 twice, as on a205dee8: set down at (854, 554), he walks to (842, 556), (843, 546) and (841, 568) and gets no nearer than 25 m to the hut at (820, 541). All that starts beside the hut is green. So something in the land at x about 842 stops him on that side (the hut has a borrowed place in the Mushroom Halls; its own hollow there was reached in part 4). It says little against the hut; the way there wants one look.
 ("You pay and stow the skin of clean water" in these rows is the last word of the place before, not the hut's.)
 
-**Part 4 runs on the newer tip 41141e88** (it waited here behind the rehearsal of the switch; nothing of it had begun on e9cb4dfe).
+**Part 4 runs on the newer tip 41141e88**.
+On e9cb4dfe part 4 had run to its ninth kind when it was killed for memory (a fourth game started beside it, GT6's own mistake): 76 rows green up to `hermit_cottage`, red only BS0 (`giant_grave` finds no place). That is no verdict; the whole part follows on 41141e88.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
