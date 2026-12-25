@@ -119,4 +119,13 @@ func _road_leg(to: Vector3, stop: float, t0_: int, max_s: float) -> float:
 			left = await p.seek(to, stop, 25.0)
 			if left <= stop + 0.5:
 				break
+			if _i >= 1:                      # HARNESS, counted in way_stops: twice round it by keys, then set past it
+				if ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(Vector2(to.x, to.z)):
+					await p._step_to(to, stop)
+				else:
+					p.v.world.teleport_player(p.v.player_actor, Vector3(to.x, p.v.world.ground_y_at(to.x, to.z) + 0.1, to.z))
+					await p.frames(5)
+				way_stops.append([p.clock_str(), p.place(), "HARNESS set him past it"])
+				left = 0.0
+				break
 	return left

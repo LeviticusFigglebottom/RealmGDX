@@ -90,8 +90,23 @@ func _run() -> void:
 			for x: String in ids:
 				if bed == "" and x.contains(w) and not x.contains("haunted") and not x.contains("lift"):
 					bed = x
+		if bed == "" and bed_kinds.is_empty():
+			for x: String in ids:                       # the rows of the buying page are goods: a room is the one that says so
+				if x.begins_with("buy:"):
+					bed_kinds.append(x)
+			for bt: Button in root.find_children("*", "Button", true, false):
+				if bt.is_visible_in_tree() and not bt.disabled and ["room", "bed", "straw", "loft"].any(func(w: String) -> bool: return bt.text.to_lower().contains(w)) and not bt.text.contains("nobody takes") and bt.text.to_lower().contains("night"):
+					bt.pressed.emit()
+					bed = "-"
+					await p.idle(2.0)
+					out("presses the row '%s': %s" % [bt.text, " | ".join(on_screen()).left(700)])
+					break
+			if bed == "-":
+				continue
+		if bed == "" and ids.has("buy"):
+			bed = "buy"
 		if bed == "":
-			bed = PT.choose(ids, ["service:bed:wait_hour", "service:bed"], ["leave", "back", "haunted", "dawn"])
+			bed = PT.choose(ids, ["back", "service:bed:wait_hour", "service:bed"], ["leave", "haunted", "dawn"])
 		if bed == "":
 			out("no bed on the card %s" % str(ids))
 			await p.close_all()
@@ -153,6 +168,7 @@ func _run() -> void:
 
 
 var met := {}
+var bed_kinds: Array = []
 
 
 func told(n: int) -> String:

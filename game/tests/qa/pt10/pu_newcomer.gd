@@ -16,7 +16,7 @@ var asked_of := {}
 func follow(stop := 1.4) -> bool:
 	var at := goal_at()
 	var h := p.v.player_actor.global_position
-	if at != Vector3.INF and p.v.world.region != null and Vector2(at.x - h.x, at.z - h.z).length() > 90.0:
+	if at != Vector3.INF and p.v.world.region != null and not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(Vector2(at.x, at.z)) and Vector2(at.x - h.x, at.z - h.z).length() > 90.0:
 		print("[free] sets out by the road, %d m as the crow flies, for '%s'" % [Vector2(at.x - h.x, at.z - h.z).length(), p.goal()])
 		var left := await travel(at, 12.0, 600.0, func() -> void: keep("on the road"))
 		say("the road brought him %.0f m from it" % left)

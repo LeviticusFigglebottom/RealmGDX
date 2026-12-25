@@ -592,7 +592,7 @@ func _by_hand(pid: String) -> void:
 			p.look_at(at)
 			await _step(8)
 			var words := p.hud_prompt()
-			if _me().distance_to(at) < 2.2 and words != "" and String(sd.nearest_use(slot, _me(), false, (at - _me()) * Vector3(1, 0, 1)).get("id", "")) == "h|%s/%s" % [pid, id]:
+			if _me().distance_to(at) < 2.2 and words != "" and String(sd.nearest_use(slot, _me(), 0, false, (at - _me()) * Vector3(1, 0, 1)).get("id", "")) == "h|%s/%s" % [pid, id]:
 				var n := p.toasts.size()
 				await p.key("E")
 				await _step(20)

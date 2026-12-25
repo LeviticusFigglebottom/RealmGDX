@@ -299,16 +299,28 @@ func lesson() -> void:
 	if d == Vector3.INF:
 		say("no straw man to be seen; foes %s" % str(p.foes().map(func(r: Dictionary) -> String: return "%s/%s" % [r.get("id", "?"), r.get("kind", "?")])))
 		return
-	var far := c.containsn("bow") or c.containsn("staff")
+	var arm := "javelin" if c.containsn("javelin") else ("bow" if c.containsn("bow") else "staff")
+	var far := c.containsn("bow") or c.containsn("staff") or arm == "javelin"      # AUDIT_10: Dark Age's last lesson is a throw
 	if far:
-		await p.go(d + Vector3(0.3, 0, 5.0), 0.6, false)       # the yard's open side: Ser Aldric stands in the line from elsewhere
+		var al: Vector3 = (p.v.combat_encounters.get_target_status("duelist_ser_aldric") as Dictionary).get("pos", Vector3.INF)
+		var side := Vector3(0.3, 0, 5.0)                       # the yard's open side; he stays where the bout ended (AUDIT_10), so the
+		for deg: float in [0.0, 25.0, -25.0, 45.0, -45.0]:     # pupil steps aside until the line to the straw man is clear of him
+			var tr := Vector3(0, 0, 5.0).rotated(Vector3.UP, deg_to_rad(deg))
+			var ab := Vector2(-tr.x, -tr.z).normalized()
+			var to_al := Vector2(al.x - d.x - tr.x, al.z - d.z - tr.z)
+			if al == Vector3.INF or to_al.dot(ab) < 0.0 or absf(to_al.cross(ab)) > 1.4:
+				side = tr
+				break
+		say("Aldric at %s; he steps to %s of the straw man" % [str(al.snappedf(0.1)), str(side.snappedf(0.1))])
+		await p.go(d + side, 0.6, false)
 	else:
 		await p.go(d, 1.3, false)
 	p.look_at(d)
 	if far:
-		for _q in 5:                                # Q until it is in his hand
+		for _q in 7:                                # Q until it is in his hand
 			var arch := String(p.v.player_actor.weapon.get_meta(&"archetype", "?")) if p.v.player_actor.weapon != null else "nothing"
-			if arch.contains("bow" if c.containsn("bow") else "staff"):
+			var ih: Variant = p.v.valley_gear.gear.in_hand()
+			if arch.contains(arm) or (ih != null and String(ih.display_name).containsn(arm)):
 				break
 			await p.key("Q")
 			await p.idle(1.4)

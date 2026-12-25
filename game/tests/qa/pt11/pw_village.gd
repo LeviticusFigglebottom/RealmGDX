@@ -9,6 +9,7 @@ var want := ""
 var t0 := 0
 var asked := {}
 var used := {}
+var last_g := ""
 
 
 func out(t: String) -> void:
@@ -70,6 +71,7 @@ func _run() -> void:
 		if g != g_was and g != "":
 			out("NEW GOAL, compass %s" % str(goal_at()))
 		g_was = g if g != "" else g_was
+		last_g = g_was
 		var at := goal_at()
 		var d := INF if at == Vector3.INF else Vector2(at.x - p.v.player_actor.global_position.x, at.z - p.v.player_actor.global_position.z).length()
 		if at != Vector3.INF and d > 4.0 and int(used.get(g, 0)) < 3:
@@ -126,11 +128,12 @@ func _run() -> void:
 	quit(0)
 
 
-const NO := ["farewell", "leave", "close", "threat", "attack", "steal", "bribe", "charm", "court", "burn", "rob", "small talk", "weather", "yourself", "tell me about someone", "back", "never mind", "not now", "later", "rumour", "sell", "cut", "lift", "journey", "title"]
+const NO := ["farewell", "leave", "close", "threat", "attack", "steal", "bribe", "charm", "court", "rob", "small talk", "weather", "yourself", "tell me about someone", "back", "never mind", "not now", "later", "something else", "rumour", "handcart (", "sell", "cut", "lift", "journey", "title"]
 
 
 ## E on what is before him; reads all; presses what the goal is about, up to six times.
 func act() -> void:
+	var g_now := p.goal() if p.goal() != "" else last_g      # (the goal line hides behind an open card)
 	var pr := p.hud_prompt()
 	if pr == "":
 		for q in 8:
@@ -146,10 +149,11 @@ func act() -> void:
 	await p.idle(1.2)
 	out("E on '%s': %s" % [pr, " | ".join(on_screen()).left(1300)])
 	var key_words := []
-	for w: String in p.goal().to_lower().replace(":", "").replace(",", "").replace(".", "").split(" "):
+	for w: String in g_now.to_lower().replace(":", "").replace(",", "").replace(".", "").split(" "):
 		if w.length() > 4 and not w in ["there", "ask", "anybody", "everybody's", "south", "north", "nearest", "place"]:
 			key_words.append(w)
 	var done := {}
+	var matter := false                     # he has asked what he came to ask, and may now answer
 	for _k in 7:
 		var pick: Button = null
 		var score := 0
@@ -165,7 +169,12 @@ func act() -> void:
 			for kw: String in key_words:
 				if low.contains(kw):
 					sc += 3
-			for kw2: String in ["ask about", "i'll", "i will", "yes", "take", "help", "tell them", "give", "offer", "say"]:
+			var bare := low.trim_prefix(low.get_slice(" ", 0)).strip_edges() if low.left(1).is_valid_int() else low
+			if bare.begins_with("ask about") and sc == 0:
+				continue                                  # one matter at a time: he asks only what the goal line speaks of
+			if matter and not bare.begins_with("ask") and not bare.ends_with("?") and (bare.ends_with(".") or bare.ends_with("coppers)")):
+				sc += 6                                   # a sentence of his own: he has come to say it
+			for kw2: String in ["i'll", "i will", "yes", "take", "help", "tell them", "give", "offer", "say"]:
 				if low.contains(kw2):
 					sc += 2
 			if sc > score:
@@ -175,6 +184,7 @@ func act() -> void:
 			break
 		var tx := pick.text
 		done[tx.to_lower()] = true
+		matter = matter or tx.to_lower().contains("ask about")
 		var n := p.toasts.size()
 		pick.pressed.emit()
 		await p.idle(1.2)
