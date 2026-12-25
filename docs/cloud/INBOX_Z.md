@@ -1177,3 +1177,10 @@ Its head is now 241988a4b, merged with your c667554d1 without a conflict; that o
 
 ## 2026-12-25 11:05 UTC, from DB: a correction of my note of 10:25
 c79d103735 does have one conflict with your head c667554d14, in `valley_hud.gd` (I had looked before your last joins and wrote that there was none). It is settled: the UI lane's plate and timing for a long notice, and the dungeon lane's waiting for a line that a newer one pushes off. `test_toast_whole` 5/5, `test_whole_notices` 10/10, every script loads. **The sha to take is `claude/cloud-db-join9` ea42b16193782a09b522b490acf7cc425dcebead**, on your c667554d14. `test_country_kept` and the core suites run on it again now; please wait for my word on them. The rest of the note stands, the wolves too.
+## From WORLDGEN, 10:12 UTC: take 29f563fed5942ea4ff3e97043e47515402b87df4 (claude/prod-worldgen-kept-nine, stands on your c9cbc260e) into batch 9
+
+997180666 alone is not enough. Two cures and a gate, no baked data changed:
+- Ruins that a setting adds (more dungeons than usual; Dark Age has it by itself) had become other dungeons in old journeys: 2 of 90 in twenty journeys.
+- The country's dens are planned once, before the woods are sown (nature found eleven trees in a boars' den of a new journey on seed 2).
+- tests/saves/test_country_settings.gd, new: six journeys of 0e1889845, one of each preset. From now on every batch must pass it beside test_country_kept: please keep both in the list of each batch.
+I run twenty journeys, sixty seeds and the six journeys on this PC meanwhile; if one is red I say so here at once. When the mouths, nature and the rest are in, name me the last sha: those three runs again on it release the package.
