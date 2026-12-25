@@ -41,6 +41,8 @@ var _ashore_dir := Vector3.ZERO
 var _ashore_t := 0.0
 var _bank_t := 0.0                   # so long yet she looks along the bank for a way up
 var _wet_at := Vector2.INF           # where she last stood in water
+var _down_at := Vector2.INF          # where she last went down a ledge she cannot walk up
+var _ledge := false                  # is the way _blocked_along last allowed such a ledge down?
 const BEND_FROM := 0.30              # rad between her way and the way asked: from here she gathers herself for the bend ...
 const BEND_FULL := 0.90              # ... and here she is down to BEND_PACE
 const BEND_PACE := 3.9               # m/s, a short trot: her circle is two and a half metres then, and she can turn in a yard
@@ -61,6 +63,7 @@ const FOLK_NEAR := 3.0               # m before them she is down to it
 static var gathers := true           # tests: false = as it was, she slows for a bend only past 74 degrees
 static var water_between := true     # tests: false = as it was, one cell before her never asked about
 static var scramble := true          # tests: false = as it was, no way out of a river over its bank
+static var up_again := true          # tests: false = as it was, down a dry ledge and never up it again
 const BALL := 1.15                  # how far before his ankle the ball of the rider's foot is (voxels, his size 1)
 const FIST := Vector3(0.0, -RigPhysique.FIST, 0.0)    # the middle of his fist from the hand bone, where his hand has no socket
 const STIRRUP_REACH := 13.0          # voxels the irons and reins may be drawn from where they hang
@@ -404,7 +407,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 		else:
 			# In a brook under a bank she cannot climb she looks for the gap beside it herself, as near his way as there is one. (Deep
 			# water she refuses, and he is told.)
-			if scramble and ridden and not collect and _wet_at.distance_squared_to(Vector2(pos.x, pos.z)) < SCRAMBLE_M * SCRAMBLE_M:
+			if scramble and ridden and not collect and (_near(_wet_at, pos) or up_again and _near(_down_at, pos)):
 				var why_not := _blocked_along(dir, 2.5)
 				if why_not == &"water":
 					_detour_t = 0.0
@@ -487,13 +490,15 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			refusal = why
 			refusals[why] = int(refusals.get(why, 0)) + 1
 			refused.emit(why)
-			if why in [&"slope", &"wall"] and _wet_at.distance_squared_to(Vector2(pos.x, pos.z)) < SCRAMBLE_M * SCRAMBLE_M and terrain.swims(pos) != &"deep":
+			if why in [&"slope", &"wall"] and (_near(_wet_at, pos) and terrain.swims(pos) != &"deep" or scramble and up_again and _near(_down_at, pos)):
 				_bank_t = 1.5                 # a steep bank of the open country's river
 			want = 0.0
 			if signf(speed) == s:
 				speed = 0.0                 # she balks at the edge
 		else:
 			var grade := _last_grade
+			if _ledge and absf(speed) > 0.05:
+				_down_at = Vector2(pos.x, pos.z)
 			if grade > 0.0:
 				want *= 1.0 - 0.45 * clampf(grade / tan(deg_to_rad(MountData.rf("max_climb_deg", 36.0))), 0.0, 1.0)
 	# Speed with momentum.
@@ -617,16 +622,23 @@ func _grade(d: Vector3) -> float:
 	return (terrain.ground_y(b.x, b.z) - terrain.ground_y(a.x, a.z)) / (PROBE_FAR - PROBE_NEAR)
 
 
+func _near(at: Vector2, p: Vector3) -> bool:
+	return at.distance_squared_to(Vector2(p.x, p.z)) < SCRAMBLE_M * SCRAMBLE_M
+
+
 ## Why she would not go along `d` (unit, flat) from here: &"slope", &"drop", &"water", &"edge", &"wall" or &"".
 ## In water, and until she is SCRAMBLE_M clear of it (a ledge under the bank is as good a trap), she scrambles: a ledge no higher than she steps down (`max_drop_m`) lets her up again, and
 ## water no deeper than where she stands is no reason to stay. Without it the river was a trap: in over a bank of up to 1.1 m,
 ## out only up a slope of 36 degrees (QA audit 4, (-58, 20)).
+## The same on dry ground until she is so far from a ledge she went down (`_down_at`): a hollow behind a house was a trap as good. Up
+## bare ground only: where something built stands at the ledge's foot or on it, it stays shut.
 func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringName:
 	var p := from_p if from_p.is_finite() else global_position
 	var a := p + d * (BODY_HALF * 0.5 + PROBE_NEAR)
 	var b := p + d * (BODY_HALF * 0.5 + PROBE_FAR * maxf(reach, 1.0))
 	if not terrain.inside(b.x, b.z):
 		return &"edge"
+	_ledge = false
 	var g0 := terrain.ground_y(p.x, p.z)
 	var ga := terrain.ground_y(a.x, a.z)
 	var gb := terrain.ground_y(b.x, b.z)
@@ -667,9 +679,10 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 	if in_water:
 		_wet_at = Vector2(p.x, p.z)
 	else:
-		in_water = scramble and _wet_at.distance_squared_to(Vector2(p.x, p.z)) < SCRAMBLE_M * SCRAMBLE_M
+		in_water = scramble and _near(_wet_at, p)
+	var dry_way := scramble and up_again and not in_water and _near(_down_at, p)
 	if _last_grade > limit or (ga - g0) / near > limit:
-		if not in_water or ga - g0 > MountData.rf("max_drop_m", 1.1):      # only the ledge before her: a wall beyond it stops her there
+		if not (in_water or dry_way) or ga - g0 > MountData.rf("max_drop_m", 1.1):      # only the ledge before her: a wall beyond it stops her there
 			return &"slope"
 	var drop := MountData.rf("max_drop_m", 1.1) + (MountData.rf("plunge_m", 0.7) if swims else 0.0)      # the water takes her fall
 	if ga - gb > drop or g0 - ga > drop:
@@ -677,7 +690,10 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 	var wy := terrain.water_y(Vector3(b.x, gb, b.z))
 	if not swims and is_finite(wy) and wy - bed > MountData.rf("deep_m", 1.1) and not (in_water and is_finite(wy0) and wy - gb <= wy0 - g0 + 0.02):
 		return &"water"
-	return &"wall" if _wall_along(p, d, maxf(0.0, ga - g0) if in_water else 0.0) else &""      # over the bank she climbs
+	if _wall_along(p, d, maxf(0.0, ga - g0) if in_water or dry_way else 0.0) or dry_way and ga > g0 and _wall_along(p, d, 0.0):      # over the bank she climbs
+		return &"wall"
+	_ledge = maxf((ga - gb) / far, (g0 - ga) / near) > limit
+	return &""
 
 
 ## A wall before her chest from `p` along `d`, looked for `up` higher than on the level.
