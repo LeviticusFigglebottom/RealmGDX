@@ -13,11 +13,14 @@ extends RefCounted
 const PART := "evening"
 const NODE := "InnPeople"
 const LOOK_S := 0.4
+const SEATED_DEG := 30.0            # so far from the middle of his view a neighbour may be to be meant before the table he sits at
 
 var room := {}                     # the inn he is near, in the world (InnRoom.world_of), {} until it is read
 var seated := {}                   # who is drawn or counted in it now: key -> {pos, yaw, sit, name}
 var last_said := ""                # the last words over the page (tests)
 var _rooms := {}                   # building id -> the room, once read
+var _sit_in := ""                 # the house he means to sit down in, while its room is being read
+var _sit_from := Vector3.INF
 var _room_of := ""
 var _task := -1
 var _made := {}
@@ -156,6 +159,11 @@ func _look(lv: Node) -> void:
 		return
 	room = _rooms[id]
 	_seat(lv, here)
+	if _sit_in != "":
+		var pc := lv.get(&"player_actor") as Node3D
+		if pc != null and pc.global_position.distance_to(_sit_from) < 0.6 and _sit_in == id:
+			_take_seat(pc, id)
+		_sit_in = ""
 
 
 func _read(lv: Node, id: String, b: Dictionary) -> void:
@@ -215,7 +223,8 @@ func _seat(lv: Node, tw: SettlementCrowd.Town) -> void:
 			continue
 		taken[place] = true
 		var sit := place.begins_with("s")
-		var pos := Vector3((p["at"] as Vector3).x, float(room["floor"]), (p["at"] as Vector3).z)
+		var up := maxf(0.0, float(p["h"]) - InnRoom.POSE_SEAT_M) if sit else 0.0      # on the bench, not in it
+		var pos := Vector3((p["at"] as Vector3).x, float(room["floor"]) + up, (p["at"] as Vector3).z)
 		seated[key2] = {"place": place, "pos": pos, "yaw": float(p["yaw"]), "sit": sit, "name": a2.name}
 		if StandIns.shown():
 			if _people == null or not is_instance_valid(_people):
@@ -263,7 +272,8 @@ func part_candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
 		if _evening(lv):
 			var t := _table()
 			if t.is_finite() and Vector2(t.x - pos.x, t.z - pos.z).length() <= TavernEvening.num("sit_m"):
-				out.append({"id": "table", "pos": t, "reach": TavernEvening.num("sit_m"), "bias_deg": 20.0})
+				var me := lv.get(&"player_actor") as Node      # who sits at it already means the neighbour he looks at, and else the table
+				out.append({"id": "table", "pos": t, "reach": TavernEvening.num("sit_m"), "bias_deg": -SEATED_DEG if me != null and me.has_method(&"on_seat") and me.call(&"on_seat") else 20.0})
 	var g := _waiting(lv)
 	if not g.is_empty() and Vector2(g["at"].x - pos.x, g["at"].y - pos.z).length() <= 2.6:
 		out.append({"id": "guide", "pos": Vector3(g["at"].x, pos.y, g["at"].y), "reach": 2.6, "bias_deg": 120.0})      # before the door he stands at: one word, and the door is free again
@@ -299,7 +309,7 @@ func part_open(tl: Object, lv: Node, id: String) -> void:
 			if extra_choices(tl, lv, b, (tl as TownLife).state_of(lv, b)).is_empty():
 				(tl as TownLife).open_card(lv, b)          # shut, or he is not served here: the house says so itself
 			else:
-				_take_seat(lv.get(&"player_actor") as Node3D)
+				_take_seat(lv.get(&"player_actor") as Node3D, _room_of)
 				_page(tl as TownLife, lv, b, "")
 			return
 
@@ -576,17 +586,24 @@ func _go_in(lv: Node, biz: Dictionary, tw: SettlementCrowd.Town) -> void:
 		return
 	if (pc.global_position - (dr["door"] as Vector3)).dot(dr["out_dir"]) > -0.1:
 		HomeVisits.set_down(lv, dr["door"], dr["out_dir"], true)
-	_take_seat(pc)
+	_take_seat(pc, String(biz["building_id"]))
 
 
-## He sits down on the bench that is left for him, as soon as his body can (the motion lane's RigActor.take_seat; asked in INBOX_LEAD, 25 December
-## 12:52 UTC). Until then he stands by the table.
-func _take_seat(pc: Node3D) -> void:
+## He sits down on the bench that is left for him (RigActor.take_seat, the motion lane's BenchSeat); any step and he is on his feet. In a house
+## without a bench he stands by the table.
+## A room that is still being read is waited for, as long as he stays where he came in (_look).
+func _take_seat(pc: Node3D, bid: String) -> void:
+	_sit_in = ""
+	if pc != null and (_room_of != bid or room.is_empty()):
+		_sit_in = bid
+		_sit_from = pc.global_position
+		return
 	var seats: Array = room.get("seats", [])
 	if pc == null or seats.is_empty() or not pc.has_method(&"take_seat"):
 		return
 	var s: Dictionary = seats[seats.size() - 1]
-	pc.call(&"take_seat", Vector3((s["at"] as Vector3).x, float(room["floor"]), (s["at"] as Vector3).z), float(s["yaw"]))
+	var up := float(s["h"]) - InnRoom.BENCH_M              # he sits as on a bench of that height
+	pc.call(&"take_seat", Vector3((s["at"] as Vector3).x, float(room["floor"]) + up, (s["at"] as Vector3).z), float(s["yaw"]))
 
 
 # ------------------------------------------------------------------ how the day went

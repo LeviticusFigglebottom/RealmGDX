@@ -5,6 +5,8 @@ extends SceneTree
 ##   TP2  a record of the world changes (a town grows rich): planned anew at the next arrival, and again as a new TownLife plans them
 ##   TP2p planted: kept although the record changed, the difference is seen
 ##   TP3  replan() (a founded business) plans again whatever the records say
+##   TP4  whose people a town is of is asked of the Chronicle once, and told right all the same: not another journey's, nor another
+##        town's under the same number
 ##
 ## Run: godot --headless --path game --script res://world/townlife/tests/test_town_plans.gd
 
@@ -36,6 +38,20 @@ class Towns:
 				"wealth": wealth if i == 2 else 1, "culture": "hearthfolk", "family": "anglo", "trades": ["grain"], "facts": {"walls": i > 2, "water": true, "temple": true}, "crises": [],
 				"buildings": bs, "places": [], "own_people": true, "people": {"b%d_0" % i: ["Dagna Holt"]}})
 		return out
+
+
+class Realm:
+	extends RefCounted
+	var asked := 0
+	var folk := 1
+	var town := "Overton"
+
+	func get_settlements() -> Array:
+		return [{"id": 3, "name": town, "prosperity": 0.5}, {"id": 4, "name": "Netherby"}, {"id": 5, "name": "Elsewhere"}]
+
+	func get_site_descriptor(id: int) -> Dictionary:
+		asked += 1
+		return {"culture": folk if id == 3 else 0}
 
 
 func _initialize() -> void:
@@ -79,6 +95,19 @@ func _run() -> void:
 	_ok("TP2p", deaf.towns(lv) != _fresh(2, 3, lv), "planted: kept although the record changed, it is seen")
 	tl.replan()
 	_ok("TP3", tl.towns(lv) == rich and tl.region_plans == 3, "replan() plans again")
+	var plan := {"inputs": {"settlement_ids": [3, 4]}}
+	var realm := Realm.new()
+	var first := SettlementPlanner.facts_from(realm, plan)
+	var again := SettlementPlanner.facts_from(realm, plan)
+	var once := realm.asked == 2 and first == again and first.size() == 2 and String(first[3]["culture"]) == CultureRegistry.id_of(1)
+	var other := Realm.new()
+	other.folk = 2
+	var theirs := String(SettlementPlanner.facts_from(other, plan)[3]["culture"])
+	realm.town = "Newton"
+	realm.folk = 0
+	var renamed := String(SettlementPlanner.facts_from(realm, plan)[3]["culture"])
+	_ok("TP4", once and theirs == CultureRegistry.id_of(2) and renamed == CultureRegistry.id_of(0),
+		"whose people a town is of is asked once, and is its own", "%d asked, then %s, then %s" % [realm.asked, theirs, renamed])
 	lv.free()
 	print("RESULT town_plans %s" % ("ALL_PASS" if _fails == 0 else "%d FAILED" % _fails))
 	quit(int(_fails > 0))

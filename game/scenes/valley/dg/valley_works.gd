@@ -1083,8 +1083,7 @@ func _gather_keep(mid: Vector2) -> void:
 		for r: Dictionary in places.bodies.rows.values():
 			var lie: Dictionary = r.get("lie", {})
 			if lie.has("mid") and (lie["mid"] as Vector2).distance_to(mid) < 60.0:
-				var at: Vector3 = r["pos"]
-				for c2: Vector3 in PoiBody.keep_of(String(r["kind"]), lie, Vector2(at.x, at.z))["keep_clear"]:
+				for c2: Vector3 in PoiBodyStand.held(r):
 					if Vector2(c2.x, c2.y).distance_to(mid) < c2.z + 2.5:
 						_keep_near.append(c2)
 

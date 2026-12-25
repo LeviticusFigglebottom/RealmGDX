@@ -3,7 +3,7 @@
 The lead's order: seed 3's trade is thin; let the road bring goods, told of beforehand, so that every country has one good round.
 
 **The rule.** Every fifth day carters from far off stand in one place of the country, from six till dusk. The places take turns, in an order the
-seed draws. That day the stalls there pay well for two goods the *neighbours* live by, and sell cheap up to fourteen pieces each of two goods *nobody* in the
+seed draws. That day the stalls there pay well for two goods the *neighbours* live by, and sell cheap up to ten pieces each of two goods *nobody* in the
 country makes. So one brings what lies cheap elsewhere, and carries off what is missing at home.
 
 **He can know it.** From five days before, the road post, the notice board and every keeper ("What sells where", and asked about the town) say it: "The long

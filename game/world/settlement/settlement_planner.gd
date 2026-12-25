@@ -190,16 +190,14 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 			var pj: Variant = JSON.parse_string(str(chronicle.call(&"get_site_plan_json", int(d["id"]))))
 			if pj is Dictionary:
 				f["plan"] = pj
-		if chronicle.has_method(&"get_site_descriptor"):
-			var sd: Variant = chronicle.call(&"get_site_descriptor", int(d["id"]))
-			if sd is Dictionary and (sd as Dictionary).has("culture"):
-				var ci := int((sd as Dictionary)["culture"])
-				if CultureRegistry.id_of(ci) != "":
-					f["culture"] = CultureRegistry.id_of(ci)
+		var folk := CultureRegistry.id_of(_culture_of(chronicle, d))
+		if folk != "":
+			f["culture"] = folk
 		out[int(d["id"])] = f
 	return out
 
 
+<<<<<<< HEAD
 ## Cloud W: does the nearest other settlement of the world answer to another realm?
 static func _at_border(d: Dictionary, world: Array) -> bool:
 	var best := 0
@@ -213,6 +211,32 @@ static func _at_border(d: Dictionary, world: Array) -> bool:
 				best = q
 				other = o
 	return int(d.get("owner", 0)) != 0 and int(other.get("owner", 0)) != 0 and int(d["owner"]) != int(other["owner"])
+=======
+static var _cultures := {}                      # chronicle, settlement and its name -> its people's number
+static var _cultures_mutex := Mutex.new()
+
+## The number of the people a settlement is of, -1 when nobody says. It is founded so and never changes: asked of the Chronicle
+## once, for the answer comes with the whole of the place written out (some 14 ms a town, for one number, at every arrival).
+static func _culture_of(chronicle: Object, row: Dictionary) -> int:
+	if not chronicle.has_method(&"get_site_descriptor"):
+		return -1
+	var key := "%d|%d|%s" % [chronicle.get_instance_id(), int(row["id"]), row.get("name", "")]
+	_cultures_mutex.lock()
+	var known := int(_cultures.get(key, -1))
+	_cultures_mutex.unlock()
+	if known >= 0:
+		return known
+	var sd: Variant = chronicle.call(&"get_site_descriptor", int(row["id"]))
+	if not (sd is Dictionary and (sd as Dictionary).has("culture")):
+		return -1
+	var ci := int((sd as Dictionary)["culture"])
+	_cultures_mutex.lock()
+	if _cultures.size() > 512:
+		_cultures.clear()
+	_cultures[key] = ci
+	_cultures_mutex.unlock()
+	return ci
+>>>>>>> origin/claude/cloud-z-batch10
 
 
 ## What RegionPager.prepare hands the design for a journey: {facts, knobs}.

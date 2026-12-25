@@ -110,7 +110,7 @@ func _run() -> void:
 	c.gate("TV2", few.is_empty(), "one in three names something one can go and see", str(few))
 	c.gate("TV3", grown.is_empty(), "no child talks like an alderman", str(grown.slice(0, 4)))
 	c.gate("TV7", laws.size() >= 3 and laws.all(func(x: String) -> bool: return x == ""), "of new laws each person tells one, each once: %d told" % laws.size(), str(laws))
-	c.gate("TV8", at_door.has("ok") and not at_door.has("bad"), "who keeps a house and stands at its door is spoken to from its card", str(at_door))
+	c.gate("TV8", at_door.has("ok") and at_door.all(func(x: String) -> bool: return x == "ok"), "who keeps a house and stands at its door is spoken to from its card", str(at_door))
 	c.gate("TV9", bells.size() == 3 and not bells.has(false), "the bells are those of the place he is in", str(bells))
 	await c.save_load()
 	await c.seconds(2.0)
@@ -141,8 +141,9 @@ func _law_says() -> Array:
 ## Puts the keeper of a house of the place before its door and opens its card: "ok", "bad", or "" when no keeper of a house is about.
 func _at_door(rec: Dictionary, tw: SettlementCrowd.Town) -> String:
 	var tl := ValleyLife.of(c.v).provider("townlife") as TownLife
+	var staged := false
 	for b: Dictionary in tl.businesses(c.v):
-		if String(b["sid"]) != "s%d" % int(rec["settlement_id"]):
+		if String(b["sid"]) != "s%d" % int(rec["settlement_id"]) or staged:
 			continue
 		for a: SettlementCrowd.Agent in tw.agents:
 			if a.name != String(b["keeper"]):
@@ -160,10 +161,30 @@ func _at_door(rec: Dictionary, tw: SettlementCrowd.Town) -> String:
 			a.drawn = was[1]
 			a.phase = was[2]
 			tl.open_card(c.v, b)
-			var gone: bool = (was[0] as Vector2).distance_to(Vector2((b["pos"] as Vector3).x, (b["pos"] as Vector3).z)) <= SettlementServices.TALK_M or not c.D.card_ids().has("talk")
+			var w0 := SettlementTalk.crowd_of(c.v).whereabouts(int(rec["settlement_id"]), String(b["keeper"]))
+			var gone: bool = String(w0.get("building", "")) == String(b["building_id"]) or (was[0] as Vector2).distance_to(Vector2((b["pos"] as Vector3).x, (b["pos"] as Vector3).z)) <= SettlementServices.TALK_M or not c.D.card_ids().has("talk")
 			tl.put_down()
-			return "ok" if good and gone else "bad"
-	return ""
+			if not (good and gone):
+				return "bad"
+			staged = true
+			break
+	# And who is awake within their own house: found by the crowd's own word of where they are, spoken to by the same row.
+	var inside := 0
+	for b2: Dictionary in tl.businesses(c.v):
+		if String(b2["sid"]) != "s%d" % int(rec["settlement_id"]) or inside >= 3:
+			continue
+		var w := SettlementTalk.crowd_of(c.v).whereabouts(int(rec["settlement_id"]), String(b2["keeper"]))
+		if w.is_empty() or not bool(w["indoors"]) or bool(w["asleep"]) or bool(w["walking"]) or String(w["building"]) != String(b2["building_id"]):
+			continue
+		inside += 1
+		tl.open_card(c.v, b2)
+		tl.choose(c.v, "talk")
+		var said := SettlementTalk.of(c.v).talking_key == String(w["key"]) and not (SettlementTalk.of(c.v).last_response.get("lines", []) as Array).is_empty()
+		SettlementTalk.of(c.v).close()
+		if not said:
+			return "bad: %s in %s" % [b2["keeper"], b2["name"]]
+	print("  %s: %d keepers spoken to within their houses" % [rec["name"], inside])
+	return "ok"
 
 
 ## Buys one thing at a kept stall of the place, by E and the card's button. (STAGED: the purse.)
