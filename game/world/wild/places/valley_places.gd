@@ -279,7 +279,7 @@ static func grow_country(landscape: Object, region: RegionPager, hamlets: Array,
 	var store := WildPlacesStore.of(s)
 	var unknown := func(r: Dictionary) -> bool:
 		own[0] = Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
-		return not store.places.has(String(r["id"])) and not store.slots.values().any(func(st: Dictionary) -> bool: return (st["discovered"] as Dictionary).has(String(r["id"])))
+		return (store.places.get(String(r["id"]), {}) as Dictionary).is_empty() and not store.slots.values().any(func(st: Dictionary) -> bool: return (st["discovered"] as Dictionary).has(String(r["id"])))
 	var closed := func(at: Vector2, reach: float) -> String:
 		for c in keep:
 			if at.distance_to(Vector2(c.x, c.y)) < c.z + reach and not (own[0] as Vector2).is_equal_approx(Vector2(c.x, c.y)):
