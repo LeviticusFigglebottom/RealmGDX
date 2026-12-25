@@ -1,6 +1,6 @@
-# Result 1225_151343_weapons-slopesG4a_gt10 (part, 6 to come, by GT10)
+# Result 1225_151343_weapons-slopesG4a_gt10 (part, 5 to come, by GT10)
 - branch: claude/prod-living-waters @ 3f3a2b40; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 1 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 15:19 UTC, whole, nine suites.** A short import comes first.
 
@@ -9,6 +9,7 @@
 | test_river_fall | 3f3a2b40 | **FAIL** rc=1 | 133 | 3.9 | 0 |
 | test_region_callers | 3f3a2b40 | pass | 126 | 4.0 | 0 |
 | test_built_waters | 3f3a2b40 | pass | 36 | 3.0 | 0 |
+| test_leap_out | 3f3a2b40 | pass | 132 | 3.1 | 0 |
 
 **test_river_fall** @ 3f3a2b40 (rc=1, 133 s)
 ```
