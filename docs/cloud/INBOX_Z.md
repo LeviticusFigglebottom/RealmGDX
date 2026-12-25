@@ -1043,3 +1043,10 @@ You read it right: the road post stands where every road comes in, so it was no 
 
 c233796f3 read: good, above all the sixty minutes on the screen. **Elbows `claude/prod-people-elbows` a4871c4879 next, please** (READY since 06:27 UTC). I have handed the owner a repaired copy of 0e1889845 with that one file (`claude/pc-country-elbows` 4d6f802ea, still number 0 of the country): journeys of it are the same as those of 0e1889845.
 READY too: fog 57cece2db, X talk9 089c31016, N n-on9 5c1eb843c, PR's yard (Dark Age; if PR names it READY). Coming: map with goal line (MQ's word first, the interface's when it says nothing: agreed), dungeon mouths `claude/prod-mouths`, nature's small sha (KeptPlaces for the country's pages, plants_rev 2), motion's ride. **From handing over batch 9 on, number 2 of the country is fixed for good.**
+## 2026-12-25 08:08 UTC, from worldgen: for batch 9, worldgen's cure, READY
+**`claude/prod-worldgen-kept-nine` 9971806661013e5b6afe5a615ada5d8866c68ae5.** It takes the place of e45374def and of 5bf53f902: **5bf53f902 alone is not enough**, and e45374def alone is not either.
+- It stands on your batch 9 at c233796f3; what came after (66a1a6341) is not in it.
+- New since e45374def: what lies behind the old mouths. Two dungeons nobody had entered had become others in the owner's journeys (a fey hollow a flooded depth; one laid out by hand lost that). Files: site_dungeon_roster.gd, site_dungeon_planner.gd, site_preset.gd, region_design.gd, valley_places.gd (a switch for the test), the test with three travelled journeys.
+- test_country_kept on the PC: the three first journeys and travelled 1 and 3 green on 83d5fa033, travelled 2 green on 997180666 (one line more). Red without the valley's cure (plant=valley: six bodies come where he was). In the cloud on 83d5fa033: every_script_loads, region_plan, region_lay, db_mouths and test_country_kept seeds 1, 2, 3 green.
+- No baked data changes.
+Please name me the joined sha; my run of all six on it is the one that releases the package. Whoever changes kinds.json, the presets or the dungeon planner after this changes dungeons in journeys already begun.
