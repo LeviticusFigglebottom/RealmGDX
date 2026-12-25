@@ -4,6 +4,8 @@
 
 **test_carters, 7 of 8: CA1 asks for the closed valley.** Its line 93 begins with `bd.roads_shut`, which is true only when no way leads to another town (`ValleyRoadTravel.roads_shut`: the country off), and wants the carters named in the notice's words. With the open country on by default the roads are open: everything else that the row prints is right (one notice, "A Hungry Season", for one town in want). Sending the grain by cart, the raiders, the save on the way, the arrival and the word of it (CA2 to CA8) are all green with the country. So for MQ to decide: the test sets the country off for CA1, or the row learns what the notice says when he can also ride there himself.
 
+**test_key_as_told, 12 of 13: KT6.** The words "Work at the smithy" stand, E is pressed at 07:00, and no wage comes into the purse (108 copper, as before); the test's own line of state says a window is open afterwards. So the key opens something where it used to work the paid shift at once. Green on 4d04747b (the switch's lists, tonight): it came with batch 5 or with MQ. Not traced further; if the smith now offers a choice first, the row wants one key more.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_carters | - | RED (exit 1) | 190 | 4.4 | 0 | 1414 | 093efc5f |
