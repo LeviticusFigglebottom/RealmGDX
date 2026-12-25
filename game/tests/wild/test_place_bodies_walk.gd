@@ -8,7 +8,7 @@ extends SceneTree
 ##   PW7  the same way in when everything a card offers there has been done and has left its mark
 ##   PW6  where the land falls away under it, to the front and to the side: from below, up to its spot and to each act's thing
 ##   PW5  planted: a wall across the way in is told
-## Run: godot --headless --fixed-fps 60 --path game --script res://tests/wild/test_place_bodies_walk.gd [-- kinds=windmill lane=w say=1]
+## Run: godot --headless --fixed-fps 60 --path game --script res://tests/wild/test_place_bodies_walk.gd [-- kinds=windmill lane=w seeds=8 first=3 say=1]
 
 var checks := 0
 var fails := 0
@@ -54,7 +54,7 @@ func _run() -> void:
 	for kind: String in PoiBody.rows():
 		if (not only.is_empty() and kind not in only) or (a.has("lane") and String(a["lane"]) != String(PoiBody.row(kind)["lane"])):
 			continue
-		for i in int(a.get("seeds", "2")):
+		for i in range(int(a.get("first", "0")), int(a.get("seeds", "2"))):
 			await _one(kind, 11 + i * 101)
 			if i == 0 and String(PoiBody.row(kind).get("lay", "level")) == "level" and String(PoiBody.row(kind).get("ground", "level")) not in PoiBody.CROSSINGS:
 				await _hang(kind)
@@ -129,7 +129,7 @@ func _to_thing(made: Dictionary, to: Vector3) -> float:
 	await _put(from + Vector3(0, 0.1, 0))
 	for w: Dictionary in _hooks(made, "way") + _hooks(made, "inside"):
 		await _go(w["pos"])
-		if absf(A.global_position.y - to.y) <= 0.6 and absf((w["pos"] as Vector3).y - to.y) <= 0.6:      # he leaves the stair on the thing's own floor
+		if absf(A.global_position.y - to.y) <= 0.35 and absf((w["pos"] as Vector3).y - to.y) <= 0.35:      # he leaves the stair on the thing's own floor
 			left = await _go(to, 0.35, 3.0)
 			if left <= PoiBodyStand.ACT_M - 0.5 and absf(A.global_position.y - to.y) <= 2.0:
 				return left
