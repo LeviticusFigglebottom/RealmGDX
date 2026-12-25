@@ -28,6 +28,9 @@
     "floor": 0.4
   },
   "mud_from": 0.25,
+  "sleet_doc": "Rain falling into air colder than this (C) is sleet: it has its name and its word (WeatherActs.sleet). thaw_from: from this much lying snow on, in air over freezing, the ground is said and heard to thaw (WeatherActs.thaws). Neither changes a pace or a chill: those go by the ground and the air as ever.",
+  "sleet_c": 3.0,
+  "thaw_from": 0.05,
   "clay_doc": "By the quirk of a land's own data that says its soil clings when wet: how many times as much its mud takes of a traveller's pace.",
   "clay": {"gumbo": 2.0},
   "pass": {"hard": 0.35, "shut": 0.65, "hard_pace": 0.75, "hard_danger": 0.06, "round_most": 3.0,

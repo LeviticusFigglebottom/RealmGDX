@@ -133,7 +133,7 @@
   "country_doc": "The open country (ValleyOpenSky). enter: said once on coming into a land ({0} its name, {1} its sky, from `sky`). ahead: what is seen over the land ahead ({0} its name). coming: what the land shows before a change ({0} = rough time). says_ahead: added by a traveller who is asked. The rest: heat, the hum before lightning and what comes of it, a gale.",
   "country": {
     "enter": "{0}. {1}",
-    "sky": {"clear": "A clear sky.", "overcast": "Grey and dry.", "fog": "Fog lies on it.", "rain": "It is raining.", "storm": "There is thunder in it.", "snow": "Snow is falling.", "blizzard": "A white wind blows.", "sandstorm": "Sand is blowing.", "heatwave": "The heat stands still."},
+    "sky": {"clear": "A clear sky.", "overcast": "Grey and dry.", "fog": "Fog lies on it.", "rain": "It is raining.", "sleet": "Sleet is falling.", "storm": "There is thunder in it.", "snow": "Snow is falling.", "blizzard": "A white wind blows.", "sandstorm": "Sand is blowing.", "heatwave": "The heat stands still."},
     "ahead": {
       "fog": "White fog lies over the {0} ahead.",
       "rain": "A grey curtain of rain hangs over the {0} ahead.",
@@ -154,6 +154,7 @@
       "heatwave": "No dew, and not a leaf moves. Great heat {0}.",
       "clear": "The birds fly high again. It will clear {0}."
     },
+    "sleet": "The rain comes half ice. Once it is through your coat, nothing chills you sooner.",
     "mist_evening": "A still evening, and the damp settles in the hollows. There will be mist at dawn.",
     "heat_morning": "The far ground trembles already. By noon it will be hot: shade and water then, or ride early and late.",
     "heat_felt": "The sun is heavy on you. Shade, water or lighter clothes would ease it.",

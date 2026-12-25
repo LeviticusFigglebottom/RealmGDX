@@ -1799,7 +1799,7 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	var under := ValleyGround.surface_at(world, at)
 	if under in [int(VoxelPalette.Surface.SOIL), int(VoxelPalette.Surface.GRASS)]:      # cloud WE: what the weather left on it
 		if WeatherActs.snow01(session) >= ValleyWeRoads.SNOW_FELT:
-			return VoxelPalette.Surface.GRASS
+			return VoxelPalette.Surface.MUD if WeatherActs.thaws(session) else VoxelPalette.Surface.GRASS      # slush is wet to the ear
 		if WeatherActs.mud01(session) >= ValleyWeRoads.MUD_FELT and under == int(VoxelPalette.Surface.SOIL):
 			return VoxelPalette.Surface.MUD
 	return under
