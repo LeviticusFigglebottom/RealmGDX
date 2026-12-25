@@ -15,6 +15,7 @@ const DT := 0.05
 const DAYS := 500
 
 var names := {}                    # who lived there, the evening before
+var was_rows: Array = []           # and the Chronicle's households then
 
 
 func suite_name() -> String:
@@ -65,6 +66,7 @@ func _wait(most: int) -> Dictionary:
 	for d in most:
 		feed()
 		names = folk_names()
+		was_rows = (hm.place(slot).get("people", []) as Array).duplicate(true)
 		await day()
 		for ev: Dictionary in ch.call(&"events_since", from, 0.0, false):
 			if int(ev["kind"]) == ValleyHamlet.EK_RAIDED and int(ev["place"]) == int(hm.place(slot)["id"]):
@@ -82,11 +84,18 @@ func _dead() -> Dictionary:
 	return rows[0] if not rows.is_empty() else {}
 
 
+static func _folk_of(line: String) -> Array:
+	return Array(line.split(" ")).map(func(t: String) -> Dictionary: return {"sex": 1 if t[0] == "f" else 0, "age": int(t.substr(1))})
+
+
 func _who(ev: Dictionary) -> void:
 	var now := folk_names()
 	var r := _dead()
 	var gone: Array = names.keys().filter(func(n: String) -> bool: return not now.has(n))
 	var who := hm.fallen.name_of(r) if not r.is_empty() else ""
+	if gone != [who]:
+		var brief := func(rows: Array) -> String: return str(rows.map(func(h: Dictionary) -> String: return "%d:%s" % [int(h["id"]) & 0xFFFF, str((h["members"] as Array).map(func(m: Dictionary) -> String: return "%s%d" % ["f" if int(m["sex"]) == 1 else "m", int(m["age"])]))]))
+		print("  (info) %s\n    before %s\n    kept   %s\n    now    %s\n    names %s, then %s" % [str(r), brief.call(was_rows), brief.call(hm.fallen._rows.get(slot, [])), brief.call(hm.place(slot).get("people", [])), str(names), str(now)])
 	# the fault: take the first grown one of any household that is smaller, whoever is missing
 	ValleyHamletFallen.planted = &"any_of_them"
 	var was := [{"id": 1, "members": [{"sex": 0, "age": 40}, {"sex": 1, "age": 38}, {"sex": 1, "age": 20}]}]
@@ -94,6 +103,13 @@ func _who(ev: Dictionary) -> void:
 	var wrong := int(ValleyHamletFallen.missing(was, after)["mi"]) == 1
 	ValleyHamletFallen.planted = &""
 	var right := int(ValleyHamletFallen.missing(was, after)["mi"]) == 1
+	# [before, after, who]: "sex age" of each. Come of age that night; a child born that day; two of one age, the first falls;
+	# a grown one before a child a year younger
+	for t: Array in [["f15 m9 m40", "m9 m40", 0], ["m40 f38 f20", "f38 f20 f0", 0], ["f20 f20 m17", "f20 m17", 0], ["f16 f15 m30", "f15 m30", 0], ["m12 f38 m5", "m13 m5", 1]]:
+		var got := ValleyHamletFallen.missing([{"id": 1, "members": _folk_of(t[0])}], [{"id": 1, "members": _folk_of(t[1])}])
+		if int(got.get("mi", -1)) != int(t[2]):
+			right = false
+			print("  (info) %s, then %s: %s fell, not %d" % [t[0], t[1], str(got.get("mi", "nobody")), t[2]])
 	ok("WHO", "the one who lies there is the one missing, and the others have the names they had", right and int(r.get("event", 0)) == int(ev["id"]) & 0xFFFFFFFF and gone == [who] and now.keys().all(func(n: String) -> bool: return names.has(n)),
 		wrong, "'%s'; missing %s; %d lived there, %d do" % [who, str(gone), names.size(), now.size()])
 

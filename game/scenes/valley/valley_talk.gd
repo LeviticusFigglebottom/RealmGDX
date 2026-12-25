@@ -280,6 +280,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = ValleyStories.talk_decorate(self, out, npc, opening)  # cloud MQ: what the town says of a great line that has ended; "Anyone need a hand?" at the innkeeper
 	out = ValleyPleas.talk_decorate(self, out, npc, opening)  # cloud MQ: how a notice he left was ended by others (said once: the road, which is spoken of every day, waits)
 	out = ValleyOnward.talk_decorate(self, out, npc, opening)  # cloud Y: what the town says of a thread on the road
+	out = PlaceWord.say(host, out, int(_session().active_settlement_id) if _session() != null else 0, opening)  # cloud Y: what he did at a place near by is spoken of
 	out = ValleyVillains.talk_decorate(self, out, npc, opening)  # cloud Y: how the player answered a villain's messenger
 	out = ValleyMemory.talk_decorate(self, out, npc, opening)  # cloud Y: word carried from the dark place, and what is said of it
 	out = ValleyHorseDealings.of(host).decorate_talk(host, player_slot, _resident_key(npc), npc, out, opening)  # cloud WE: a horse and whose she is

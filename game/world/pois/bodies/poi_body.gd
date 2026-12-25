@@ -244,6 +244,47 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 	return best
 
 
+## Whether a body of `kind` finds clear ground from the spot `at`: `site`'s own "clear", for whoever asks nothing else. A clear way always
+## stands before one that is not (its fall and its steps aside weigh less than one thing in the way), so the first clear one is the
+## answer, and a way is given up at the first thing that stands in it.
+static func has_room(t: WildPlaces.Terrain, kind: String, at: Vector2) -> bool:
+	var half := half_of(kind)
+	var spot := spot_of(kind)
+	var open := String(row(kind).get("lay", "level")) == "open"
+	var most := OPEN_FALL_M * maxf(half.x, half.y) / 10.0 if open else FALL_M
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	xs.resize(26)
+	zs.resize(26)
+	for k in 16 * (1 + SHIFTS):
+		var yaw := TAU * float(k % 16) / 16.0
+		var mid := at - turn(spot, yaw)
+		if k >= 16:
+			mid += Vector2.from_angle(TAU * float(k / 16 - 1) / float(SHIFTS)) * SHIFT_M
+		for i in 26:
+			var g := Vector2((float(i % 5) * 0.5 - 1.0) * half.x, (float(i / 5) * 0.5 - 1.0) * half.y) if i < 25 else Vector2(spot.x, half.y + BANK_M - 1.0)
+			var q := mid + turn(g, yaw)
+			xs[i] = q.x
+			zs[i] = q.y
+		var ys := t.grounds(xs, zs)
+		var lo := INF
+		var hi := -INF
+		var hs := PackedFloat32Array()
+		for i in 25:
+			lo = minf(lo, ys[i])
+			hi = maxf(hi, ys[i])
+			hs.append(ys[i])
+		if hi - lo > most:
+			continue
+		if not open:
+			var down := floor_of(hs) - ys[25]
+			if down > DOWN_M or down < -UP_M:
+				continue
+		if crossed(t, mid, half, yaw, 1) == 0 and not t.taken(mid, half, yaw):
+			return true
+	return false
+
+
 ## A level body's floor over 5 x 5 heights of its ground, row by row: over the highest in its middle half, where its walls are, and not
 ## under what most of the rest is. A corner may be a hump of grass; nobody is given a terrace to climb.
 static func floor_of(hs: PackedFloat32Array) -> float:
@@ -256,8 +297,8 @@ static func floor_of(hs: PackedFloat32Array) -> float:
 	return maxf(top, all[15])
 
 
-## At how many points of its ground, no further apart than a lane is wide, a road, water or a house lies.
-static func crossed(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: float) -> int:
+## At how many points of its ground, no further apart than a lane is wide, a road, water or a house lies (`most`: no need to count on).
+static func crossed(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: float, most := 1 << 30) -> int:
 	var far := half.length() + 1.0
 	if t.road_edge(mid.x, mid.y) > far and t.river_edge(mid.x, mid.y) > far and far < 8.0:
 		return 0
@@ -271,6 +312,8 @@ static func crossed(t: WildPlaces.Terrain, mid: Vector2, half: Vector2, yaw: flo
 			var q := mid + turn(Vector2((float(i) / float(nx) * 2.0 - 1.0) * half.x, (float(j) / float(nz) * 2.0 - 1.0) * half.y), yaw)
 			if (roads and t.road_edge(q.x, q.y) < 0.5) or (rivers and t.river_edge(q.x, q.y) < 1.0) or ((i % 3 == 0 and j % 3 == 0) and not t.building_clear(q.x, q.y)):
 				n += 1
+				if n >= most:
+					return n
 	return n
 
 

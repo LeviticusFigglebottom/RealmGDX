@@ -26,7 +26,7 @@ const EXTRA: Array[StringName] = [
 	&"panel_0a", &"panel_1a", &"panel_2a", &"panel_3a", &"panel_4a", &"panel_5a", &"panel_6a", &"panel_7a",      # and what it hangs on (FigureCloth)
 	&"panel_0b", &"panel_1b", &"panel_2b", &"panel_3b", &"panel_4b", &"panel_5b", &"panel_6b", &"panel_7b",
 	&"worn_tool", &"worn_hammer",                                        # on the back, at the belt: gone while the hand has the tool (VoxelRig._worn_step)
-	&"cloak_hem",                                                        # the cloak below the hips: dry it goes with cloak_low, in water it has its own way
+	&"cloak_hem",                                                        # a cloak below its bend: dry it hangs from there (VoxelRig._cloak_hangs), in water it has its own way (_cloak_afloat). The last: only who wears one has it
 ]
 const FACE_BONES := 12             # the first of them
 const CELL := 0.25                 # one face cell: 1/64 m

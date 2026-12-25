@@ -127,8 +127,21 @@ func enrol(store: Object, tw: SettlementCrowd.Town, r: Dictionary, role := "") -
 		"wealth": 10 + 25 * clampi(int(tw.rec.get("wealth", 1)), 0, 3), "home": place, "location": place}))
 	((store.get(&"persons") as Dictionary)[id] as Dictionary)["residence"] = place
 	known[key] = id
+	_just_in(store)[id] = true
 	_ids_n = (store.get(&"extra") as Dictionary).size()
 	return id
+
+
+## Whoever was entered in this very minute: the first of eight witnesses had to go for the last, and "someone saw you".
+var _fresh := {}
+var _fresh_at := -1
+
+
+func _just_in(store: Object) -> Dictionary:
+	if _fresh_at != int(store.get(&"tick")):
+		_fresh_at = int(store.get(&"tick"))
+		_fresh = {}
+	return _fresh
 
 
 ## Before one more is entered: past GUESTS_MAX whoever holds no warrant and knows of no open charge goes, the longest
@@ -145,7 +158,7 @@ func _make_room(store: Object) -> void:
 	for key: String in known:
 		var id := int(known[key])
 		var last := 0
-		var keep := (store.get(&"goals") as Dictionary).has(id)
+		var keep := (store.get(&"goals") as Dictionary).has(id) or _just_in(store).has(id)
 		for row: Dictionary in ((store.get(&"info") as Dictionary).get(id, []) as Array):
 			last = maxi(last, int(row.learned))
 			keep = keep or open.has(int(row.event))
@@ -291,6 +304,8 @@ func what_saw(key: String) -> String:
 	var kind := String(ValleyDeeds.E.DEED_KINDS[int(ev2.deed_kind)]).to_lower()
 	var open := law.open_charges(slot).any(func(ch: Dictionary) -> bool: return int(ch.ev) == best)
 	var lines: Array = words.get(kind if open and words.has(kind) else ("deed" if open else "answered"), [])
+	if not open and not TownMemory.of(_valley().get(&"session")).made_good(slot, int(here().sid)):
+		lines = SettlementVoice.doc().get("unanswered", lines)      # nobody asks for him any more, but he never paid nor sat for it
 	return String(lines[posmod(id, lines.size())]) if not lines.is_empty() else ""
 
 
@@ -392,7 +407,12 @@ static func _clear_of(rec: Dictionary, p: Vector2, r: float) -> bool:
 func manner(tw: SettlementCrowd.Town, who: Dictionary, smith := false) -> Dictionary:
 	var s: Object = _valley().get(&"session")
 	var slot := int(_valley().get(&"local_slot"))
-	if tw == null or who.is_empty() or not ValleyLaw.of(s).wanted_here(slot) or is_watch(tw, who):
+	if tw == null or who.is_empty() or is_watch(tw, who):
+		return {"manner": "", "line": ""}
+	if not ValleyLaw.of(s).wanted_here(slot):
+		# The bounty has worn off, or nobody asks for him any more. Whom he robbed has not forgotten it (TownMemory).
+		if TownMemory.of(s).sore(slot, int(tw.rec.get("settlement_id", 0)), String(who["name"]), TownMemory.tick_of(s)):
+			return {"manner": "warn", "line": SettlementVoice.sore_line(int(who.get("age", 0)))}
 		return {"manner": "", "line": ""}
 	var store := _store()
 	var id := enrol(store, tw, who)
@@ -436,8 +456,29 @@ func business_deed(b: Dictionary, kind: String, caught: bool) -> bool:
 	var rec: Dictionary = pr._deeds().record(pr.player_slot, StringName(kind), {"victim": enrol(store, tw, k) if not k.is_empty() else 0,
 		"pos": pr._player_pos(), "observers": pr.observers(), "los": pr._los, "magnitude": 0.6, "subkind": "town_" + String(b["kind"]),
 		"flags": 0 if caught else ValleyDeeds.E.DF_UNSEEN_BY_VICTIM, "cries": caught})
-	pr._done(rec)
+	var now := TownMemory.tick_of(_valley().get(&"session"))
+	pr._done(rec, _told_of == [b["bid"], now])      # a lock and a theft at one shutter are one cry
+	_told_of = [b["bid"], now]
+	_kept_in_mind(tw, rec, String(b.get("keeper", "")), caught, String(b.get("name", "")))
 	return bool(rec.get("ok", false))
+
+
+var _told_of: Array = []
+
+
+## What the place makes of a theft (TownMemory): a named one its victim keeps in mind and other places hear of; an unnamed one is a loss found
+## in the morning. `knows`: the victim saw him at it. `what`: the shop or the stall.
+func _kept_in_mind(tw: SettlementCrowd.Town, rec: Dictionary, victim: String, knows: bool, what: String) -> void:
+	if not bool(rec.get("ok", false)):
+		return
+	var s: Object = _valley().get(&"session")
+	var slot := int(_valley().get(&"local_slot"))
+	var sid := int(tw.rec.get("settlement_id", 0))
+	if bool(rec.get("identified", true)) and (knows or not (rec.get("witnesses", []) as Array).is_empty()):
+		TownMemory.note(s, slot, sid, victim, "robbed")
+		TownMemory.note(s, slot, sid, TownMemory.ALL, "crime", SettlementServices.place_name(tw.rec))
+	else:
+		TownMemory.note(s, slot, sid, TownMemory.ALL, "loss", SettlementVoice._the(what))
 
 
 ## Lifting something from a stall of the country (SettlementServices' card), by the same hand as at Belorgard's stalls: a
@@ -464,5 +505,6 @@ func steal_from_stall(pt: Dictionary) -> Dictionary:
 		{"keeper": id, "flags": 0 if minds else ValleyDeeds.E.DF_UNSEEN_BY_VICTIM})
 	if bool(rec.get("ok", false)):
 		m.merchant_coin = maxi(0, int(m.merchant_coin) - int(rec.get("coin", 0)))
+		_kept_in_mind(tw, rec, String(who["name"]), minds, "%s's stall" % String(who["name"]).get_slice(" ", 0))
 	pr._done(rec)
 	return rec

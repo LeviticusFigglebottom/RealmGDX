@@ -2317,10 +2317,10 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 	if c.is_empty():
 		_mclip = &""
 		return
+	p[&"mounts"] = Vector3.ONE             # (VoxelRig's cloak: he swings up or down)
 	_mclip_t += dt if getting_on == null or not getting_on.back else -1.7 * dt
 	if _mclip == &"mount" and getting_on != null:
 		getting_on.lay(p, clampf(_mclip_t / GettingOn.LONG_S, 0.0, 1.0), self)
-		p[&"mounts"] = Vector3.ONE         # (VoxelRig's cloak: he swings up or down)
 		if _mclip_t >= GettingOn.LONG_S:
 			event.emit(&"mount_seated", {})
 			_mclip = &""

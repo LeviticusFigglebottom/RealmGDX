@@ -295,7 +295,8 @@ func _run() -> void:
 				same = same and r1[i]["key"] == r2[i]["key"] and (r1[i]["pos"] as Vector2) == (r2[i]["pos"] as Vector2) and r1[i]["phase"] == r2[i]["phase"]
 		_ok(same, "seed %d: same seed, same positions at 07:20, 10:30 and 18:10" % s)
 		_free(d2, w2)
-		# Talk to a drawn resident: the settlement's own lines.
+		# Talk to a drawn resident: a line of their own (SettlementVoice, cloud X 25 December: the place's four to eight sentences, which this row
+		# asked for before, are said under "Rumours?" only).
 		var talk := SettlementTalk.new()
 		talk.crowd_override = sc
 		root.add_child(talk)
@@ -305,10 +306,10 @@ func _run() -> void:
 		var pool := SettlementPeople.talk(rec, recs, design.seed_val)
 		var hit := ""
 		for l: Dictionary in resp.get("lines", []):
-			if String(l.get("text", "")) in pool:
+			if String(l.get("kind", "")) == "place" and not String(l.get("text", "")) in pool:
 				hit = String(l["text"])
 		_ok(not resp.is_empty() and String(resp.get("speaker", "")) == ad.name and hit != "",
-			"seed %d: talk to %s (%s) opens with the settlement's own talk: \"%s\"" % [s, ad.name, ad.r.get("role", ""), hit])
+			"seed %d: talk to %s (%s) opens with something of their own: \"%s\"" % [s, ad.name, ad.r.get("role", ""), hit])
 		var rr := talk.choose("topic:rumours")
 		var more := 0
 		for l: Dictionary in rr.get("lines", []):

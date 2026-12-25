@@ -1,0 +1,2447 @@
+{
+ "format": "realm-town-prides",
+ "schema_version": 1,
+ "doc": "Cloud CT: what each town of the open country is proud of (TownPride, game/world/townlife/town_pride.gd; drawn, read and done by parts/town_prides.gd). One each, never the same twice in a country, and as few as possible of one `sort`. `needs`: trades (the town's first), families, facts, kinds (any of these houses stands there), not_kinds, neighbour (it has one). `known`: said after 'is known for'. `thing`: the voxel model on the square (`half` its half width in metres), `beast` who sits on it (its model's `beast` marker), `sound` [cue, decibels, metres, pitch] when he does something there. `acts`: town_life acts, done at the thing and at the card of the first house of `host` the town has; `or`: only one of them a day; `open_only` false: it needs nobody's hands but his own, so it can be done at any hour. `text`: what happens. `after`: what the thing says to one who did it before, by act. `say`: by whom of the town ('who': age bands). `near`: what the neighbours say, {near} is the town. `wild`: the nearest of these kinds of place in the country (data/surfacing/wild_places.json) and what ties it to the pride: `t` said in the town, `there` seen at the place itself (TownPrides.told_at). `matters`: a line while the village has a matter of its own (hamlets/matters.json). Tokens: {town} {neighbour} {keeper} {house} {wild}.",
+ "rules": {
+  "reach_m": 2.8,
+  "from_m": 4.5,
+  "draw_m": 170.0,
+  "wild_m": 2600.0,
+  "share": 0.25,
+  "told_in_home": 3
+ },
+ "words": {
+  "leave": "Leave it",
+  "about": "{house} looks after it: {keeper}, {hours}.",
+  "shut": "There's nobody here to ask now. {house} looks after it, {hours}.",
+  "mark": "Mark {wild} on the map",
+  "marked": "It's marked: {wild}, {dir} of here.",
+  "ask_home": "What are the places round here like?",
+  "ask_home_hint": "What they say in {town} about their neighbours.",
+  "home_title": "The neighbours",
+  "home_row": "{near}, {dir} of here: {known}.",
+  "mark_town": "Mark {near} on the map",
+  "town_marked": "{near} is marked."
+ },
+ "matters": {
+  "black_rye": "Nobody stops here for long just now. They're all looking at the granary.",
+  "cut_nets": "There are fewer people about than there should be. They're down at the water, over the nets.",
+  "hung_saw": "It's very quiet for a timber town. No saw goes.",
+  "sent_back": "The heap of stone before the workhouse draws more looks today.",
+  "night_hammer": "Everybody who comes by here is yawning.",
+  "eleven_sheep": "Now and then somebody counts under their breath, gets to eleven, and stops.",
+  "no_driver": "Two men stop talking about a cart when you come near."
+ },
+ "prides": [
+  {
+   "id": "long_plank",
+   "sort": "trade",
+   "needs": {
+    "trades": [
+     "timber"
+    ]
+   },
+   "known": "its plank, the longest there is",
+   "host": [
+    "sawmill",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "long_plank",
+    "half": 2.75, "deep": 0.9,
+    "title": "The plank",
+    "prompt": "[@interact] Look at the plank",
+    "body": "One plank, out of one tree, with the bark still on its edge. It has been here for sixty years. Nobody has ever needed a plank that long, and nobody has been allowed to cut it."
+   },
+   "acts": [
+    {
+     "id": "pride_plank_walk",
+     "label": "Walk it from end to end",
+     "hint": "It's a foot wide at the start. Everybody in {town} has fallen off it once",
+     "once_per_day": true,
+     "minutes": 10,
+     "chance": {
+      "p": 0.5,
+      "win": [
+       {
+        "fame": 2
+       },
+       {
+        "friend": 2
+       }
+      ],
+      "lose": [
+       {
+        "fame": 1
+       },
+       {
+        "tire": 10
+       }
+      ],
+      "win_text": "You get to the end, turn round and walk back, which nobody asked for. Somebody claps.",
+      "lose_text": "In the middle it begins to swing, and so do you. \"There,\" says a woman with a basket. \"That's where everybody goes.\""
+     },
+     "open_only": false
+    }
+   ],
+   "after": {
+    "pride_plank_walk": "There's a new scuff in the middle, and you know whose boot it was."
+   },
+   "say": [
+    {
+     "t": "I got to the middle of the plank. You have to not look at the dog.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "My grandfather sawed that plank. Eleven days, two men and one lunch, the way he told it.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "A lord wanted the plank for his table. We told him to bring the table here.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "In {near} they've a plank too long for anything, and they're proud of it. That's {near} for you.",
+    "Go and see the plank in {near}. Then ask them what it's for. They love that."
+   ],
+   "wild": {
+    "poi": [
+     "giant_tree",
+     "woodcutters_camp",
+     "witch_hut",
+     "standing_stones"
+    ],
+    "t": "The tree stood by {wild}, they say. The stump would seat a wedding.",
+    "there": "There's a stump here, wide enough for a table and eight chairs. The plank of {town} came out of it."
+   }
+  },
+  {
+   "id": "ringing_stone",
+   "sort": "trade",
+   "needs": {
+    "trades": [
+     "stone"
+    ]
+   },
+   "known": "the stone that rings",
+   "host": [
+    "quarry",
+    "temple",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "ringing_stone",
+    "half": 1.56,
+    "title": "The ringing stone",
+    "prompt": "[@interact] Look at the hanging stone",
+    "body": "A slab of dark stone hangs in a frame, with a pale spot worn into it. It came out of the quarry like that. A mallet leans beside it, and its handle is new."
+   },
+   "sound": [
+    "pe_bell_town",
+    -6.0,
+    60.0,
+    0.8
+   ],
+   "acts": [
+    {
+     "id": "pride_stone_ring",
+     "label": "Strike the stone",
+     "hint": "Once, and not on the edge. Everybody will look up",
+     "once_per_day": true,
+     "minutes": 5,
+     "effects": [
+      {
+       "fame": 1
+      },
+      {
+       "friend": 1
+      }
+     ],
+     "text": "It doesn't ring like a stone. It's one long clear note, and you feel it in your teeth after your ears have done with it. All over {town} people lift their heads, and then go on.",
+     "open_only": false
+    }
+   ],
+   "after": {
+    "pride_stone_ring": "Someone nods at you from a doorway. You're the one who struck it."
+   },
+   "say": [
+    {
+     "t": "If you put your tongue on the stone when it rings, it tickles. I'm not allowed to any more.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "One stroke for noon, two for a death, three for fire. Anything else is a visitor.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "They offered us a bell once, a proper one. We said we had one that grew here.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "{near} hits a rock at noon and calls it a bell.",
+    "You can hear {near}'s stone from here when the wind's right. We don't tell them that it's beautiful."
+   ],
+   "wild": {
+    "poi": [
+     "tor",
+     "resonance_spire",
+     "standing_stones",
+     "hillfort"
+    ],
+    "t": "The best of the rock near {wild} rings too, if you know where to knock.",
+    "there": "You knock on the rock with a pebble, here and there, feeling foolish. The fourth place answers. {town} would know the note."
+   }
+  },
+  {
+   "id": "long_chain",
+   "sort": "trade",
+   "needs": {
+    "trades": [
+     "iron"
+    ]
+   },
+   "known": "the chain every smith adds a link to",
+   "host": [
+    "smith",
+    "armourer",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "link_chain",
+    "half": 1.0,
+    "title": "The chain",
+    "prompt": "[@interact] Look at the chain",
+    "body": "A chain is wound round a post, and round it again, and lies in a heap at the bottom. No two links are alike. Whoever learns the trade in {town} makes one, and it's the first thing of theirs that has to hold."
+   },
+   "sound": [
+    "pl_chain",
+    0.0,
+    20.0,
+    1.0
+   ],
+   "acts": [
+    {
+     "id": "pride_chain_link",
+     "label": "Hammer a link shut",
+     "hint": "An hour at the anvil, and iron to pay for. Your link stays",
+     "once_per_day": true,
+     "minutes": 60,
+     "cost": 4,
+     "chance": {
+      "p": 0.6,
+      "win": [
+       {
+        "fame": 2
+       },
+       {
+        "friend": 3
+       },
+       {
+        "tire": 60
+       }
+      ],
+      "lose": [
+       {
+        "friend": 1
+       },
+       {
+        "tire": 60
+       }
+      ],
+      "win_text": "It closes clean. {keeper} hangs a sack of nails on it, and then sits on the sack, and it holds.",
+      "lose_text": "It opens like a mouth under the first pull. \"Mine did as well,\" says {keeper}, \"twice,\" and puts it back in the fire."
+     }
+    }
+   ],
+   "after": {
+    "pride_chain_link": "You can find your own link without looking for long. It's the one that still shines."
+   },
+   "say": [
+    {
+     "t": "I know which link is my mother's. It's the crooked one, but you mustn't say crooked.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "A hundred and forty links, and one of them's bad. We know which. He's a baker now.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "In the flood year they tied the bridge down with it. The bridge is still there. Draw your own conclusions.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "They've a chain in {near} that isn't fastened to anything. I've always thought that said it all.",
+    "Good iron, {near}. They'll show you the chain. Let them, or you'll never get your nails."
+   ],
+   "wild": {
+    "poi": [
+     "battlefield",
+     "abandoned_mine",
+     "hillfort",
+     "tor"
+    ],
+    "t": "The oldest links are made from what was picked up at {wild}.",
+    "there": "Rust has coloured the ground in one spot. {town} picked it clean long ago, down to the nails."
+   }
+  },
+  {
+   "id": "red_cloth",
+   "sort": "trade",
+   "needs": {
+    "trades": [
+     "cloth",
+     "wool"
+    ]
+   },
+   "known": "its red",
+   "host": [
+    "tailor",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "red_lines",
+    "half": 1.69,
+    "title": "The red lines",
+    "prompt": "[@interact] Look at the red cloth",
+    "body": "Long cloths hang drying, and they're all red. It's not brick red or wine red. It's the red other reds are trying to be. The ground under the tub will never be any other colour again."
+   },
+   "acts": [
+    {
+     "id": "pride_red_hem",
+     "label": "Have your hem dipped",
+     "hint": "The width of a finger. People will ask you where you got it",
+     "once_per_day": true,
+     "minutes": 30,
+     "cost": 4,
+     "effects": [
+      {
+       "fame": 2
+      },
+      {
+       "friend": 2
+      },
+      {
+       "buff": {
+        "id": "red_hem",
+        "label": "A hem of the good red",
+        "hours": 48
+       }
+      }
+     ],
+     "text": "{keeper} takes the edge of your coat between two fingers, dips it and counts to nine under the breath. \"Don't wash it till it's dry. Don't wash it with anything you like.\""
+    }
+   ],
+   "after": {
+    "pride_red_hem": "Next to the wet cloth your hem looks as if it had been born here."
+   },
+   "say": [
+    {
+     "t": "My hands were red for a whole month. I told everybody I'd killed somebody.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "You want to know what's in the red? So does everybody. Buy a cloth.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "Three people know how it's done, and they aren't allowed in the same boat.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "That red of {near}'s is beetles. Ask them. See if they look at you.",
+    "My wife wants the red from {near} for her burying. I said, why not wear it before?"
+   ],
+   "wild": {
+    "poi": [
+     "fairy_ring",
+     "peat_cuttings",
+     "oracle_cave",
+     "waterfall_grotto"
+    ],
+    "t": "Somebody goes out to {wild} for it by night, with a basket. Nobody says for what.",
+    "there": "Somebody has knelt here, more than once, and not to pray. There's a red thumbprint on a stone. {town} says nothing about it."
+   }
+  },
+  {
+   "id": "hand_stone",
+   "sort": "trade",
+   "needs": {
+    "trades": [
+     "trade"
+    ]
+   },
+   "known": "the stone where bargains are made",
+   "host": [
+    "market_hall",
+    "general_shop",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "hand_stone",
+    "half": 0.88,
+    "title": "The hand stone",
+    "prompt": "[@interact] Look at the worn stone",
+    "body": "A stone as high as your hip, with a hollow worn into each side, just where a hand goes. Whatever is agreed with both hands on it is agreed. They don't write much down in {town}."
+   },
+   "acts": [
+    {
+     "id": "pride_stone_deal",
+     "label": "Lay your hand in the hollow",
+     "hint": "Somebody will take the other side. Then you both have to mean it",
+     "once_per_day": true,
+     "minutes": 10,
+     "effects": [
+      {
+       "buff": {
+        "id": "haggled",
+        "label": "A hand on the stone",
+        "hours": 12
+       }
+      },
+      {
+       "friend": 3
+      }
+     ],
+     "text": "The hollow fits. An old trader puts a hand into the other one and looks at you for longer than is polite. \"Good,\" he says. \"Now they'll have to give you a proper price.\"",
+     "open_only": false
+    }
+   ],
+   "after": {
+    "pride_stone_deal": "The hollow is warm. Someone has just agreed on something."
+   },
+   "say": [
+    {
+     "t": "I swore on the stone I didn't eat it. Then I had to go and say I did.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "Hand on the stone, and I'll believe you. Without it, I'll listen.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "In my life two people broke a word they'd given there. I could tell you what became of them, but you're eating soon.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "Trade with {near}, by all means. Just don't put your hand on anything there.",
+    "A promise from {near} is worth something. They've a stone for it. We've only got lawyers."
+   ],
+   "wild": {
+    "poi": [
+     "standing_stones",
+     "tor",
+     "wayshrine"
+    ],
+    "t": "It was carted in from {wild}. The place it stood is still bare.",
+    "there": "A square of bare earth, as big as a barrel. Nothing has grown there since {town} came with a cart."
+   }
+  },
+  {
+   "id": "smoke_rack",
+   "sort": "trade",
+   "needs": {
+    "trades": [
+     "fish"
+    ]
+   },
+   "known": "its smoked fish",
+   "host": [
+    "cookshop",
+    "wharf",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "smoke_rack",
+    "half": 1.69,
+    "title": "The smoke rack",
+    "prompt": "[@interact] Look at the smoking fish",
+    "body": "Split fish hang in rows over a pit that smokes and never burns. They're the colour of old violins. It smells of alder, salt and somebody's whole childhood."
+   },
+   "acts": [
+    {
+     "id": "pride_fish_taste",
+     "label": "Eat one off the rack",
+     "hint": "With your fingers. There's no other way",
+     "once_per_day": true,
+     "minutes": 10,
+     "cost": 3,
+     "effects": [
+      {
+       "eat": {
+        "nutrition": 32.0,
+        "buff": {
+         "id": "smoked_fish",
+         "label": "Smoked fish in you",
+         "hours": 4,
+         "stamina": 0.06,
+         "warmth": 0.06
+        }
+       }
+      },
+      {
+       "friend": 2
+      }
+     ],
+     "text": "It comes off the bone in one piece. {keeper} watches your face and not your hands, and seems to find there what was wanted."
+    }
+   ],
+   "after": {
+    "pride_fish_taste": "The gap where yours hung has been filled again already."
+   },
+   "say": [
+    {
+     "t": "I'm the one who keeps the cat off. The cat's better at it than me.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "Alder, and nothing but alder. My uncle tried oak. We don't see much of him.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "The fire hasn't been out since my mother was a girl. She got up in the night for it more often than for me.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "Fish from {near}? You'll smell it on the man before you see the cart.",
+    "I won't say a good word for {near}, but I'd walk there for the fish."
+   ],
+   "wild": {
+    "poi": [
+     "fishing_weir",
+     "waterfall_grotto",
+     "stilt_village_ruin"
+    ],
+    "t": "The best of them come up past {wild}, in the dark.",
+    "there": "Fish scales on a flat stone, and a row of knots in a string, one for each hundred. Somebody from {town} counts here at night."
+   }
+  },
+  {
+   "id": "long_loaf",
+   "sort": "trade",
+   "needs": {
+    "trades": [
+     "grain"
+    ]
+   },
+   "known": "the Long Loaf",
+   "host": [
+    "bakery",
+    "mill",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "long_loaf",
+    "half": 1.69,
+    "title": "The Long Loaf",
+    "prompt": "[@interact] Look at the loaf",
+    "body": "It's one loaf, and it's longer than a bed. Every house brings flour for it, the good and the bad together, and whoever comes by gets a slice. The knife lives beside it. Nobody has ever stolen the knife."
+   },
+   "acts": [
+    {
+     "id": "pride_loaf_slice",
+     "label": "Take a slice, and leave a copper",
+     "hint": "Cut it yourself. They'll judge the cut",
+     "once_per_day": true,
+     "minutes": 10,
+     "cost": 1,
+     "effects": [
+      {
+       "eat": {
+        "nutrition": 30.0,
+        "buff": {
+         "id": "long_loaf",
+         "label": "Bread of every house",
+         "hours": 4,
+         "stamina": 0.06,
+         "warmth": 0.06
+        }
+       }
+      },
+      {
+       "friend": 2
+      },
+      {
+       "fame": 1
+      }
+     ],
+     "text": "You cut it too thick, and that seems to be right. The crust cracks like thin ice. Inside it's grey, warm and a little sour, and you've eaten it before you've decided whether you like it."
+    }
+   ],
+   "after": {
+    "pride_loaf_slice": "Today's is a little shorter at your end."
+   },
+   "say": [
+    {
+     "t": "I had the end piece. You only get the end piece once a year, and I had it.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "Our flour's in it as well. You can taste it, on the left.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "In the bad year it was as long as my hand. We cut it all the same, and everybody had some.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "In {near} they all eat off one loaf. I'd like to know who washes the knife.",
+    "If you're hungry and poor, go to {near}. They won't ask you anything but how thick."
+   ],
+   "wild": {
+    "poi": [
+     "windmill",
+     "wayshrine",
+     "shepherd_hut",
+     "hermit_cottage"
+    ],
+    "t": "The first one was baked with flour from {wild}, and carried here on a door.",
+    "there": "In a crack lies some flour, grey and hard as mortar. From here they carried the first loaf to {town}, on a door."
+   }
+  },
+  {
+   "id": "grey_wheel",
+   "sort": "dish",
+   "needs": {
+    "families": [
+     "anglo",
+     "norse",
+     "mixed"
+    ]
+   },
+   "known": "a cheese older than its mayor",
+   "host": [
+    "cookshop",
+    "general_shop",
+    "tavern",
+    "inn"
+   ],
+   "thing": {
+    "model": "grey_wheel",
+    "half": 1.5,
+    "title": "The Grey Wheel",
+    "prompt": "[@interact] Look at the cheese",
+    "body": "A cheese stands in a cradle, and it comes up to your ribs. The rind is grey and hard as a road. Somebody has cut a wedge out of it, and in there it's as yellow as a lamp."
+   },
+   "acts": [
+    {
+     "id": "pride_wheel_taste",
+     "label": "Ask for a sliver",
+     "hint": "You get it on the knife, and you take it off the knife",
+     "once_per_day": true,
+     "minutes": 10,
+     "cost": 3,
+     "effects": [
+      {
+       "eat": {
+        "nutrition": 22.0,
+        "buff": {
+         "id": "grey_wheel",
+         "label": "The Grey Wheel's warmth",
+         "hours": 8,
+         "stamina": 0.06,
+         "warmth": 0.06
+        }
+       }
+      },
+      {
+       "friend": 2
+      }
+     ],
+     "text": "First it's salt, then it's nuts, and then something opens a door at the back of your nose. Your eyes water. \"There he is,\" says {keeper}, pleased."
+    }
+   ],
+   "after": {
+    "pride_wheel_taste": "The wedge has grown a little. You had your part in that."
+   },
+   "say": [
+    {
+     "t": "We roll the small ones down the hill. That one rolled once by itself. It went through a door.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "You turn it every ninth day, and you talk to it. It doesn't matter what about.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "It was laid down the year I was married. It has kept better.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "They've a cheese in {near} that's older than their mayor, and has more sense.",
+    "Don't take the cheese from {near} into a closed carriage. I'm telling you as a friend."
+   ],
+   "wild": {
+    "poi": [
+     "shepherd_hut",
+     "waterfall_grotto",
+     "oracle_cave"
+    ],
+    "t": "It lay its first ten years in the cold, near {wild}.",
+    "there": "It's cold in the shade here, even at noon. On a ledge is a round, pale mark, as wide as the cheese of {town}."
+   }
+  },
+  {
+   "id": "old_kettle",
+   "sort": "dish",
+   "needs": {},
+   "known": "a stew that has been on the fire for forty years",
+   "host": [
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "old_kettle",
+    "half": 1.69,
+    "title": "The kettle",
+    "prompt": "[@interact] Look into the kettle",
+    "body": "The kettle hasn't been off the fire for forty years. Whoever eats from it puts something in. There's a crust down its sides that you could tell the years by."
+   },
+   "acts": [
+    {
+     "id": "pride_kettle_eat",
+     "label": "Put something in, and eat",
+     "hint": "A copper's worth of anything. They aren't particular",
+     "once_per_day": true,
+     "minutes": 20,
+     "cost": 2,
+     "effects": [
+      {
+       "eat": {
+        "nutrition": 36.0,
+        "buff": {
+         "id": "old_kettle",
+         "label": "Forty years of stew",
+         "hours": 6,
+         "stamina": 0.06,
+         "warmth": 0.06
+        }
+       }
+      },
+      {
+       "friend": 2
+      },
+      {
+       "rumour": true
+      }
+     ],
+     "text": "You drop in what you've got, and nobody asks. What comes back up on the ladle is brown and very hot, and it tastes of about four hundred people. You have a second bowl."
+    }
+   ],
+   "after": {
+    "pride_kettle_eat": "Something of yours is in there now. It'll be there next year as well."
+   },
+   "say": [
+    {
+     "t": "I dropped my knife in it. They said it'll turn up.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "I put a hare in on Monday. You'll be getting my hare about now.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "There's still some of the first day in there, if you think about it. I do think about it.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "Forty years, that stew in {near}. There's a boot in it. I knew the man.",
+    "Eat in {near}, if you're brave. My cousin did. He's very well, which annoys me."
+   ],
+   "wild": {
+    "poi": [
+     "nomad_camp",
+     "hermit_cottage",
+     "battlefield"
+    ],
+    "t": "An army left the kettle behind at {wild}. It was still warm.",
+    "there": "Three stones, black on the inside, stand just far enough apart for a very large kettle. {town} has it now."
+   }
+  },
+  {
+   "id": "plum_water",
+   "sort": "dish",
+   "needs": {},
+   "known": "its plum water",
+   "host": [
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop",
+    "brewery"
+   ],
+   "thing": {
+    "model": "plum_still",
+    "half": 1.38,
+    "title": "The still",
+    "prompt": "[@interact] Look at the still",
+    "body": "It's a small copper still with a bent neck, on a hearth of bricks. It drips. Tiny cups stand on the shelf, the size of a thimble, and you soon find out why."
+   },
+   "sound": [
+    "pe_tool_pour",
+    0.0,
+    12.0,
+    1.2
+   ],
+   "acts": [
+    {
+     "id": "pride_plum_drink",
+     "label": "Drink a cup of it",
+     "hint": "One. They won't give a stranger two",
+     "once_per_day": true,
+     "minutes": 10,
+     "cost": 4,
+     "effects": [
+      {
+       "drink": 15.0
+      },
+      {
+       "friend": 3
+      },
+      {
+       "buff": {
+        "id": "plum_warm",
+        "label": "Warm down to the boots",
+        "hours": 6
+       }
+      }
+     ],
+     "text": "It goes down like nothing at all. Then it comes back up as summer, and then as fire, and you say something you can't remember afterwards. Everybody seems to have liked it."
+    }
+   ],
+   "after": {
+    "pride_plum_drink": "They wave you nearer. It seems that last time you sang."
+   },
+   "say": [
+    {
+     "t": "I'm allowed to hold the cup. When it's empty.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "We use it for toothache, christenings and hinges.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "One before bed. I'm eighty-one. The doctor who told me not to is dead.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "They clean their pans with it in {near}, and then they drink it.",
+    "If somebody from {near} offers you a very small cup, sit down first."
+   ],
+   "wild": {
+    "poi": [
+     "witch_hut",
+     "hermit_cottage",
+     "fairy_ring"
+    ],
+    "t": "The plums grow wild near {wild}. Nobody planted them, and nobody will say so.",
+    "there": "Small sour plums lie in the grass, and between them the prints of a barrow. It goes towards {town} by night."
+   }
+  },
+  {
+   "id": "cracked_bell",
+   "sort": "house",
+   "needs": {
+    "kinds": [
+     "temple"
+    ]
+   },
+   "known": "its cracked bell",
+   "host": [
+    "temple",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "cracked_bell",
+    "half": 1.62,
+    "title": "The cracked bell",
+    "prompt": "[@interact] Look at the bell",
+    "body": "It hung in the temple for two hundred years, and then it was rung for a peace, and cracked. The new one is said to be better. Nobody has come to look at the new one yet."
+   },
+   "sound": [
+    "pe_toll_great",
+    -8.0,
+    40.0,
+    0.86
+   ],
+   "acts": [
+    {
+     "id": "pride_bell_touch",
+     "label": "Knock on it",
+     "hint": "With your knuckles. It doesn't take more",
+     "once_per_day": true,
+     "minutes": 5,
+     "effects": [
+      {
+       "fame": 1
+      },
+      {
+       "friend": 2
+      },
+      {
+       "buff": {
+        "id": "bell_word",
+        "label": "The bell's word",
+        "hours": 12
+       }
+      }
+     ],
+     "text": "It doesn't ring. It says one low, broken word, like somebody turning over in their sleep. An old woman crosses the square, puts her hand flat on the bronze until it's quiet, and nods to you.",
+     "open_only": false
+    }
+   ],
+   "after": {
+    "pride_bell_touch": "There's a clean spot on the bronze where hands have been. One of them was yours."
+   },
+   "say": [
+    {
+     "t": "You can get your whole arm in the crack. Mine. Not yours.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "The new bell's in tune. That's what's wrong with it.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "I rang it, that day. I've been told it wasn't my fault. I've been told that for forty years.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "{near}'s bell is cracked, and so is whoever rings it.",
+    "When {near} still had its bell, we set our supper by it. We eat too late now."
+   ],
+   "wild": {
+    "poi": [
+     "battlefield",
+     "gallows_hill",
+     "mausoleum_row",
+     "hillfort"
+    ],
+    "t": "It was rung for the peace after {wild}. Look at the place, and you'll know why they rang so hard.",
+    "there": "Nothing rings here. It was very loud once, and when it stopped, {town} rang until the bell broke."
+   }
+  },
+  {
+   "id": "names_table",
+   "sort": "house",
+   "needs": {
+    "kinds": [
+     "tavern",
+     "inn"
+    ]
+   },
+   "known": "a table with everybody's name in it",
+   "host": [
+    "tavern",
+    "inn"
+   ],
+   "thing": {
+    "model": "names_table",
+    "half": 1.62,
+    "title": "The table of names",
+    "prompt": "[@interact] Look at the table",
+    "body": "The table is one board, as thick as a fist, and there's no smooth place on it as wide as a hand. Names, hearts, ships, a pig. Some have been cut again, deeper, by somebody else."
+   },
+   "sound": [
+    "tree_creaks",
+    -10.0,
+    10.0,
+    1.3
+   ],
+   "acts": [
+    {
+     "id": "pride_table_carve",
+     "label": "Carve your name into it",
+     "hint": "There's room between a ship and somebody called Osk. A copper for the knife",
+     "once_per_day": true,
+     "minutes": 30,
+     "cost": 1,
+     "effects": [
+      {
+       "fame": 2
+      },
+      {
+       "friend": 3
+      }
+     ],
+     "text": "It takes longer than you'd thought, and the last letter is a bit too close to Osk. {keeper} runs a thumb over it. \"You can't not come back now. That's how it works.\""
+    }
+   ],
+   "after": {
+    "pride_table_carve": "There you are, next to Osk. Somebody has cut a small fish underneath."
+   },
+   "say": [
+    {
+     "t": "My name isn't in it yet. You have to be ten. Or quick.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "My father's in it, by the third leg. I set my cup down there.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "When somebody dies, we run a finger over the name. Some of them are hardly there any more.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "In {near} they ruin a good table and call it a church.",
+    "I'm in that table in {near}. My wife isn't to know who's beside me."
+   ],
+   "wild": {
+    "poi": [
+     "giant_tree",
+     "gallows_hill",
+     "hillfort"
+    ],
+    "t": "The board came from a tree near {wild}. It was the only one left standing there.",
+    "there": "One stump, among many that burnt. The rings are close together. {town} eats off the rest of it."
+   }
+  },
+  {
+   "id": "wall_shot",
+   "sort": "house",
+   "needs": {
+    "facts": [
+     "walls"
+    ]
+   },
+   "known": "a wall that held",
+   "host": [
+    "gatehouse",
+    "guard_tower",
+    "barracks",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "wall_shot",
+    "half": 1.62,
+    "title": "The stone in the wall",
+    "prompt": "[@interact] Look at the ball in the wall",
+    "body": "A piece of the old wall, and a stone ball as big as a calf sunk into it up to the middle. It was the last one they threw. The wall is still here. They went home."
+   },
+   "acts": [
+    {
+     "id": "pride_shot_push",
+     "label": "Put your shoulder to it",
+     "hint": "If it ever comes out, the beer's free for a year. They've been saying so for a hundred years",
+     "once_per_day": true,
+     "minutes": 10,
+     "chance": {
+      "p": 0.12,
+      "win": [
+       {
+        "fame": 4
+       },
+       {
+        "coin": 10
+       },
+       {
+        "tire": 15
+       }
+      ],
+      "lose": [
+       {
+        "fame": 1
+       },
+       {
+        "tire": 15
+       }
+      ],
+      "win_text": "It moves. It's the width of a hair, and everybody saw it. There's a silence, and then there's no silence at all.",
+      "lose_text": "Nothing. You could as well push the sky. Somebody hands you a cup of water without being asked. They keep it ready."
+     },
+     "open_only": false
+    }
+   ],
+   "after": {
+    "pride_shot_push": "There's a hand's print in the dust on it, at about your height."
+   },
+   "say": [
+    {
+     "t": "I felt it move once. Nobody believes me. It did.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "Eleven weeks they sat out there. My people ate the dog, and then said sorry to the basket.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "We could take it out. Then it'd be a hole. Now it's a wall that held.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "{near} was besieged once, and you'll hear about it. Eleven weeks. It gets longer.",
+    "They held, in {near}. We didn't. That's all there is to it."
+   ],
+   "wild": {
+    "poi": [
+     "hillfort",
+     "battlefield",
+     "ruined_tower"
+    ],
+    "t": "Their engines stood by {wild}. You can still see where the wheels sank.",
+    "there": "Four ruts in the ground, and a heap of round stones nobody fetched home. They all point at {town}."
+   }
+  },
+  {
+   "id": "one_hand_clock",
+   "sort": "house",
+   "needs": {
+    "kinds": [
+     "town_hall",
+     "guildhall",
+     "courthouse",
+     "library"
+    ]
+   },
+   "known": "a clock with one hand",
+   "host": [
+    "town_hall",
+    "guildhall",
+    "courthouse",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "one_hand_clock",
+    "half": 0.88,
+    "title": "The clock",
+    "prompt": "[@interact] Look at the clock",
+    "body": "The clock has one hand, and it has never had another. It says about four. In {town} that's thought to be as much as anybody needs to know."
+   },
+   "sound": [
+    "rung_iron",
+    -4.0,
+    14.0,
+    1.4
+   ],
+   "acts": [
+    {
+     "id": "pride_clock_wind",
+     "label": "Wind it for them",
+     "hint": "Ninety turns, and don't lose count. It's an honour, they say, and it goes in the arms",
+     "once_per_day": true,
+     "minutes": 30,
+     "effects": [
+      {
+       "fame": 2
+      },
+      {
+       "friend": 2
+      },
+      {
+       "tire": 20
+      },
+      {
+       "coin": 2
+      }
+     ],
+     "text": "At sixty you know why they let strangers do it. At ninety something inside catches and begins to walk, tock, tock, and the hand gives a little jump. It's still about four.",
+     "open_only": false
+    }
+   ],
+   "after": {
+    "pride_clock_wind": "It goes. That's you, still going round in there."
+   },
+   "say": [
+    {
+     "t": "When it says bed it's always wrong.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "Meet me at about four, we say here. Somebody always waits an hour. It isn't always the same one.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "The clockmaker wanted forty silver for the second hand. We asked him what it would do. He couldn't say.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "{near}'s clock only has the one hand. The other one's in somebody's pocket, if you ask me.",
+    "Nobody in {near} is ever late. You can't be. I've started to envy them."
+   ],
+   "wild": {
+    "poi": [
+     "ruined_tower",
+     "hillfort",
+     "standing_stones"
+    ],
+    "t": "Before the clock they went by the shadow at {wild}. It had one hand as well.",
+    "there": "The shadow lies about where you'd expect it at this hour. Somebody has scratched a small 4 into the ground. {town} still comes to look."
+   }
+  },
+  {
+   "id": "saint_keys",
+   "sort": "saint",
+   "needs": {},
+   "known": "a saint who finds what's lost",
+   "host": [
+    "temple",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "key_saint",
+    "half": 1.31,
+    "title": "The saint of the keys",
+    "prompt": "[@interact] Look at the saint",
+    "body": "A small stone woman stands in a niche, and round her hang keys, dozens of them. Each one opened something once. People bring them when they've given up on the door."
+   },
+   "acts": [
+    {
+     "id": "pride_keys_ask",
+     "label": "Ask her for something you've lost",
+     "hint": "A copper, and you don't say it aloud",
+     "once_per_day": true,
+     "minutes": 10,
+     "cost": 1,
+     "effects": [
+      {
+       "rumour": true
+      },
+      {
+       "friend": 1
+      },
+      {
+       "fame": 1
+      }
+     ],
+     "text": "You think of it as clearly as you can. Nothing happens. But when you turn round, somebody has stopped behind you who hadn't meant to stop, and says something you'd never have asked about.",
+     "open_only": false
+    }
+   ],
+   "after": {
+    "pride_keys_ask": "You look at the keys for a while. One of them moves a little. It's the wind. It must be."
+   },
+   "say": [
+    {
+     "t": "I asked her for my tooth back. She was busy.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "She found my husband. I'd asked for the donkey.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "There's a key there that nobody hung up. We all know it. We don't talk about it by daylight.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "Lost something? Then go to {near} and tell a stone. It'll be under your bed.",
+    "I went to the one in {near} about my ring. It was in the goose. How would she know a thing like that?"
+   ],
+   "wild": {
+    "poi": [
+     "wayshrine",
+     "hermit_cottage",
+     "oracle_cave"
+    ],
+    "t": "She was found at {wild}, in the grass, face down. Even she had been lost.",
+    "there": "In the grass is a hollow the length of a forearm. Someone from {town} lays a flower in it, and never the same one twice."
+   }
+  },
+  {
+   "id": "saint_boots",
+   "sort": "saint",
+   "needs": {},
+   "known": "a saint in real boots",
+   "host": [
+    "temple",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "boots_saint",
+    "half": 1.12,
+    "title": "The saint in boots",
+    "prompt": "[@interact] Look at the saint's boots",
+    "body": "The saint is stone and the boots are leather, and there's fresh mud on them. They're cleaned every evening. In the morning there's mud on them again. {town} has stopped asking and started being proud."
+   },
+   "acts": [
+    {
+     "id": "pride_boots_clean",
+     "label": "Clean the boots",
+     "hint": "Brush, grease and half an hour. Whoever does it walks well",
+     "once_per_day": true,
+     "minutes": 30,
+     "effects": [
+      {
+       "buff": {
+        "id": "road_blessed",
+        "label": "Walks with the saint",
+        "hours": 24
+       }
+      },
+      {
+       "friend": 2
+      },
+      {
+       "fame": 1
+      }
+     ],
+     "text": "It's good mud, dark, with a fir needle in it, and there are no firs here. You put the boots back on the stone feet. They go on easily, as if somebody had helped.",
+     "open_only": false
+    }
+   ],
+   "after": {
+    "pride_boots_clean": "They're muddy again. You did them well, and it made no difference, and you find that you don't mind."
+   },
+   "say": [
+    {
+     "t": "I stayed up to see him go. I fell asleep. Everybody falls asleep.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "He gets new soles in spring, like everyone else. The cobbler sends the bill to the temple.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "He carried my sister home out of the snow. She said he smelled of horse.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "The saint in {near} walks at night, they say. In {near} everybody walks at night. Look at their fences.",
+    "When our boy was missing, somebody brought him to the door and didn't wait. There was mud on the step. We sent boots to {near}."
+   ],
+   "wild": {
+    "poi": [
+     "wayshrine",
+     "hermit_cottage",
+     "peat_cuttings",
+     "shepherd_hut"
+    ],
+    "t": "There are prints like his by {wild}, they say. Going out. Never coming back.",
+    "there": "One print, large and deep, with the toe towards the hills. The mud in it is still wet. {town} cleans those boots every evening."
+   }
+  },
+  {
+   "id": "saint_thief",
+   "sort": "saint",
+   "needs": {},
+   "known": "a saint who was a thief",
+   "host": [
+    "temple",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "thief_saint",
+    "half": 1.12,
+    "title": "The thief",
+    "prompt": "[@interact] Look at the hooded saint",
+    "body": "He holds out one hand, and the other is under his cloak. The bowl in front of him is chained down. \"He stole from us for nine years,\" says the plinth, \"and in the tenth he gave it back.\""
+   },
+   "acts": [
+    {
+     "id": "pride_thief_take",
+     "label": "Take a copper out of the bowl",
+     "hint": "It's allowed. That's what it's there for",
+     "once_per_day": true,
+     "minutes": 5,
+     "or": [
+      "pride_thief_give"
+     ],
+     "effects": [
+      {
+       "coin": 1
+      },
+      {
+       "fame": 1
+      }
+     ],
+     "text": "You take one. Nobody shouts. A man going by lifts his hat. \"He took from everybody,\" he says, \"so everybody may take from him.\" It's surprisingly hard to put away.",
+     "open_only": false
+    },
+    {
+     "id": "pride_thief_give",
+     "label": "Put three into the bowl",
+     "hint": "It's what most people end up doing",
+     "once_per_day": true,
+     "minutes": 5,
+     "cost": 3,
+     "or": [
+      "pride_thief_take"
+     ],
+     "effects": [
+      {
+       "friend": 3
+      },
+      {
+       "fame": 2
+      }
+     ],
+     "text": "They fall on the others with a very small noise. Under the cloak, you now see, the hidden hand is open and empty. You have to stand just here to see it.",
+     "open_only": false
+    }
+   ],
+   "after": {
+    "pride_thief_take": "He's still holding out his hand. You're one copper up on a saint.",
+    "pride_thief_give": "From here you can see the empty hand. You know where to stand now."
+   },
+   "say": [
+    {
+     "t": "I took one and bought a bun. Then I felt funny and gave him half the bun.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "Nobody steals here. It would feel like copying.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "He's buried under the threshold of the shop he robbed first. He asked for that. They still step over him.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "{near} prays to a thief. I count my change there, out of respect.",
+    "They forgave theirs, in {near}. We hanged ours. I don't always sleep well on it."
+   ],
+   "wild": {
+    "poi": [
+     "gallows_hill",
+     "ruined_tower",
+     "hermit_cottage",
+     "bandit_camp"
+    ],
+    "t": "What he hadn't given back yet is supposed to lie near {wild}. People go there on Sundays with a stick.",
+    "there": "The ground is full of little holes, as if a hen had been given a stick. {town} was here on Sunday."
+   }
+  },
+  {
+   "id": "split_bench",
+   "sort": "quarrel",
+   "needs": {},
+   "known": "two families and one bench",
+   "host": [
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "split_bench",
+    "half": 1.69,
+    "title": "The bench",
+    "prompt": "[@interact] Look at the two halves",
+    "body": "It was one bench, and then it was sawn through. The left half is blue and belongs to the upper street. The right is wine-red and belongs to the lower. What it was about is known exactly, by everybody, differently."
+   },
+   "acts": [
+    {
+     "id": "pride_bench_left",
+     "label": "Sit down on the blue half",
+     "hint": "The upper street will see it, and so will the lower",
+     "once_per_day": true,
+     "minutes": 10,
+     "or": [
+      "pride_bench_right"
+     ],
+     "effects": [
+      {
+       "fame": 2
+      },
+      {
+       "friend": 2
+      }
+     ],
+     "text": "It's a bench. It's quite comfortable. After a minute an old man sits down on yours, a little too close, and says to nobody: \"Good air on this side.\"",
+     "open_only": false
+    },
+    {
+     "id": "pride_bench_right",
+     "label": "Sit down on the red half",
+     "hint": "The lower street will see it, and so will the upper",
+     "once_per_day": true,
+     "minutes": 10,
+     "or": [
+      "pride_bench_left"
+     ],
+     "effects": [
+      {
+       "fame": 2
+      },
+      {
+       "eat": {
+        "nutrition": 6.0,
+        "buff": {
+         "id": "a_plum",
+         "label": "A plum of the lower street",
+         "hours": 1,
+         "stamina": 0.06,
+         "warmth": 0.06
+        }
+       }
+      }
+     ],
+     "text": "It's a bench. It has a view of the other half. A woman comes out, looks at you, goes in and comes back with a plum. \"For your trouble,\" she says, loud enough for the upper street.",
+     "open_only": false
+    }
+   ],
+   "after": {
+    "pride_bench_left": "The blue half has been wiped clean. The red half looks at you.",
+    "pride_bench_right": "There's a plum stone on the red half. The blue half looks away."
+   },
+   "say": [
+    {
+     "t": "I sat in the middle once. You can. You just have to hold on.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "It was about a hen. Don't let them tell you it was about a will.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "My brother lives in the lower street. We wave. On feast days.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "In {near} they sawed a bench in half. We'd have built a second bench, but then we can count.",
+    "Never ask in {near} what the bench was about. I missed a whole harvest that way."
+   ],
+   "wild": {
+    "poi": [
+     "standing_stones",
+     "giant_tree",
+     "gallows_hill"
+    ],
+    "t": "Both streets had sworn peace at {wild} the year before. On the same bench, they say; they'd carried it out there.",
+    "there": "Four dents in the turf, where a bench stood once with both halves on it. {town} was at peace that day."
+   }
+  },
+  {
+   "id": "moved_post",
+   "sort": "quarrel",
+   "needs": {
+    "neighbour": true
+   },
+   "known": "the boundary post",
+   "host": [
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "moved_stone",
+    "half": 1.7,
+    "title": "The post",
+    "prompt": "[@interact] Look at the boundary post",
+    "body": "The post is in {neighbour}'s colour, and over that in {town}'s, and somebody has scraped at it. It ought to be standing out on the boundary. It's standing here. \"It was always here,\" says everyone you look at."
+   },
+   "acts": [
+    {
+     "id": "pride_post_paint",
+     "label": "Paint a stroke in {town}'s colour",
+     "hint": "There's always a pot ready. It means that you're a witness now",
+     "once_per_day": true,
+     "minutes": 10,
+     "or": [
+      "pride_post_scrape"
+     ],
+     "effects": [
+      {
+       "fame": 2
+      },
+      {
+       "friend": 3
+      }
+     ],
+     "text": "You paint one stroke. A boy writes your name down in a book. The book is quite full. \"And what did you see?\" asks {keeper}. \"It was always here,\" you hear yourself say."
+    },
+    {
+     "id": "pride_post_scrape",
+     "label": "Scratch at it, and see what's underneath",
+     "hint": "Quickly, while nobody looks",
+     "once_per_day": true,
+     "minutes": 10,
+     "or": [
+      "pride_post_paint"
+     ],
+     "chance": {
+      "p": 0.5,
+      "win": [
+       {
+        "fame": -1
+       },
+       {
+        "rumour": true
+       }
+      ],
+      "lose": [
+       {
+        "fame": -2
+       },
+       {
+        "friend": -2
+       }
+      ],
+      "win_text": "Under {town}'s colour is {neighbour}'s, and under {neighbour}'s is {town}'s again, and it goes on like that. An old man has been watching you. \"Eleven coats,\" he says. \"I've counted.\"",
+      "lose_text": "\"Looking for something?\" says {keeper}, right behind you."
+     }
+    }
+   ],
+   "after": {
+    "pride_post_paint": "There's a new coat on it. Yours is under there somewhere, holding.",
+    "pride_post_scrape": "It's been painted since. Where you scratched, they've used twice as much."
+   },
+   "say": [
+    {
+     "t": "I was asleep when they fetched it. I'm never awake for the good ones.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "That post? It was always here.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "We took it from them, and they took it from us. If it ever stays where it is, somebody will have died.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "That's OUR post they've got standing in {near}. We're not angry. We're only waiting for a dark night.",
+    "Have you seen the post in {near}? Whose colour is on top? No, it doesn't matter. Whose, though?"
+   ],
+   "wild": {
+    "poi": [
+     "standing_stones",
+     "tor",
+     "wayshrine"
+    ],
+    "t": "Properly it stands by {wild}. There's a hole there, and everyone knows how deep.",
+    "there": "A hole, square, with clean sides. You could put a post in it tonight, and {town} knows that too."
+   }
+  },
+  {
+   "id": "two_pots",
+   "sort": "quarrel",
+   "needs": {},
+   "known": "two pots of the same soup",
+   "host": [
+    "cookshop",
+    "tavern",
+    "inn",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "two_pots",
+    "half": 1.69,
+    "title": "The two pots",
+    "prompt": "[@interact] Look at the two pots",
+    "body": "There are two pots on two fires, with a rope on the ground between. It's the same soup. One is made with the onion and one is made without, and {town} hasn't sat down together at one table since."
+   },
+   "acts": [
+    {
+     "id": "pride_pot_with",
+     "label": "Eat from the pot with the onion",
+     "hint": "They're watching your spoon",
+     "once_per_day": true,
+     "minutes": 10,
+     "cost": 2,
+     "or": [
+      "pride_pot_without"
+     ],
+     "effects": [
+      {
+       "eat": {
+        "nutrition": 28.0,
+        "buff": {
+         "id": "onion_soup",
+         "label": "Soup, with",
+         "hours": 4,
+         "stamina": 0.06,
+         "warmth": 0.06
+        }
+       }
+      },
+      {
+       "friend": 2
+      },
+      {
+       "fame": 1
+      }
+     ],
+     "text": "It's good. You say so, and the left side of the square breathes out. The right side says that they aren't surprised, about you."
+    },
+    {
+     "id": "pride_pot_without",
+     "label": "Eat from the pot without it",
+     "hint": "They're watching your spoon",
+     "once_per_day": true,
+     "minutes": 10,
+     "cost": 2,
+     "or": [
+      "pride_pot_with"
+     ],
+     "effects": [
+      {
+       "eat": {
+        "nutrition": 28.0,
+        "buff": {
+         "id": "plain_soup",
+         "label": "Soup, without",
+         "hours": 4,
+         "stamina": 0.06,
+         "warmth": 0.06
+        }
+       }
+      },
+      {
+       "friend": 2
+      },
+      {
+       "fame": 1
+      }
+     ],
+     "text": "It's good. You can't help it, you look over at the other pot. It's noticed. Somebody puts a hand on your arm: \"You don't miss it, do you?\" You say that you don't."
+    }
+   ],
+   "after": {
+    "pride_pot_with": "\"With,\" says somebody as you come near, and it isn't a question.",
+    "pride_pot_without": "\"Without,\" says somebody as you come near, and it isn't a question."
+   },
+   "say": [
+    {
+     "t": "I eat from both. I've got two hats.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "With. There's nothing to discuss.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "My wife was without. Forty years. We cooked in shifts.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "Two pots of soup, and {near} can't agree on an onion. And they send a man to the council.",
+    "Say in {near} that you like both, and you'll sleep in a field. I did."
+   ],
+   "wild": {
+    "poi": [
+     "witch_hut",
+     "hermit_cottage",
+     "fairy_ring"
+    ],
+    "t": "A woman from near {wild} brought the recipe, and only told each half of the town its half.",
+    "there": "Wild onions grow here, on one side of the path only. You think of {town}, and laugh, alone."
+   }
+  },
+  {
+   "id": "told_bees",
+   "sort": "beast",
+   "needs": {},
+   "known": "bees that have to be told everything",
+   "host": [
+    "apothecary",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "bee_skeps",
+    "half": 1.69,
+    "title": "The bees",
+    "prompt": "[@interact] Look at the hives",
+    "body": "Five straw hives stand on a bench, and one has a black ribbon. Whoever is born, wed or buried in {town}, the bees hear it first. They left once, because nobody had told them about a war."
+   },
+   "sound": [
+    "pl_bees",
+    -4.0,
+    12.0,
+    1.0
+   ],
+   "acts": [
+    {
+     "id": "pride_bees_tell",
+     "label": "Tell the bees your news",
+     "hint": "Quietly, and nothing that isn't true",
+     "once_per_day": true,
+     "minutes": 20,
+     "effects": [
+      {
+       "eat": {
+        "nutrition": 10.0,
+        "buff": {
+         "id": "bee_honey",
+         "label": "A spoon of honey",
+         "hours": 4,
+         "stamina": 0.06,
+         "warmth": 0.06
+        }
+       }
+      },
+      {
+       "friend": 3
+      },
+      {
+       "fame": 1
+      }
+     ],
+     "text": "You bend down and tell them where you've been and what you've seen there, and a little more than you'd meant to. The humming changes. It isn't louder. It's as if they'd turned to face you. {keeper} brings you a spoon of honey."
+    }
+   ],
+   "after": {
+    "pride_bees_tell": "The bees know you. One sits on your sleeve for a moment, the way one does with somebody whose story one has heard."
+   },
+   "say": [
+    {
+     "t": "I told them about the window. They told my mother. I don't know how, but they did.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "The ribbon's for old Hanne. They wouldn't fly for three days.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "They know when I'm going to die. They're very nice about it.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "{near}'s news goes to the bees first, and then to the husband.",
+    "Honey from {near} is good. It's all that gossip in it."
+   ],
+   "wild": {
+    "poi": [
+     "beehive_garden",
+     "fairy_ring",
+     "giant_tree",
+     "hermit_cottage"
+    ],
+    "t": "The first swarm hung in a tree by {wild}, and they talked it down.",
+    "there": "High up on a branch is a scar where a swarm hung. You find you've lowered your voice. It's {town}'s doing."
+   }
+  },
+  {
+   "id": "counting_crow",
+   "sort": "beast",
+   "needs": {},
+   "known": "a crow that pays its debts",
+   "host": [
+    "apothecary",
+    "general_shop",
+    "tavern",
+    "inn"
+   ],
+   "thing": {
+    "model": "crow_board",
+    "half": 1.25,
+    "title": "The crow's board",
+    "prompt": "[@interact] Look at the crow's board",
+    "body": "A board stands on a post, and on it in a row lie a button, a nail, half a ring and a piece of green glass. The crow brought them. Somebody mended its wing once, and it's still paying.",
+    "beast": {
+     "species": "crow",
+     "clip": "perch"
+    }
+   },
+   "acts": [
+    {
+     "id": "pride_crow_give",
+     "label": "Put something shiny on the board",
+     "hint": "A copper, and then step back",
+     "once_per_day": true,
+     "minutes": 10,
+     "cost": 1,
+     "chance": {
+      "p": 0.35,
+      "win": [
+       {
+        "keep": "crow_gift"
+       },
+       {
+        "fame": 2
+       },
+       {
+        "coin": 6
+       }
+      ],
+      "lose": [
+       {
+        "fame": 1
+       }
+      ],
+      "win_text": "The crow looks at the copper with one eye, and then with the other, and flies off. You've almost gone when something drops in front of your boots. It's a silver pin, a bit bent.",
+      "lose_text": "The crow walks along the row, puts your copper between the nail and the button, moves it a little to the left, and looks at you as though you might go now."
+     },
+     "open_only": false
+    }
+   ],
+   "after": {
+    "pride_crow_give": "Your copper is still in the row. It's been polished."
+   },
+   "say": [
+    {
+     "t": "It brought me a spoon. It's a very good spoon. I'm not giving it back to anybody.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "Don't lay your keys down in {town}. That's all I'm saying.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "I set that wing with a goose quill and a prayer. I've had eleven years of buttons for it.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "The only honest soul in {near} is a crow.",
+    "Something keeps taking my buttons, and I know where it lives. In {near}."
+   ],
+   "wild": {
+    "poi": [
+     "gallows_hill",
+     "hanging_tree",
+     "ruined_tower",
+     "battlefield",
+     "giant_tree"
+    ],
+    "t": "It sleeps out by {wild}. If you go, look under the tree and not up.",
+    "there": "Under the tree lie eleven buttons, sorted by size. The board in {town} only gets the good ones."
+   }
+  },
+  {
+   "id": "goat_preacher",
+   "sort": "beast",
+   "needs": {},
+   "known": "a goat that preaches",
+   "host": [
+    "temple",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "goat_steps",
+    "half": 1.19,
+    "title": "The goat",
+    "prompt": "[@interact] Look at the goat on the steps",
+    "body": "The steps were built for a preacher. He left after the first winter, and since then a goat has stood there every noon. She looks at everybody in turn. {town} says that it has never been better behaved.",
+    "beast": {
+     "species": "goat",
+     "clip": "stand"
+    }
+   },
+   "acts": [
+    {
+     "id": "pride_goat_listen",
+     "label": "Stand and listen to the goat",
+     "hint": "She'll begin when she's ready",
+     "once_per_day": true,
+     "minutes": 20,
+     "chance": {
+      "p": 0.6,
+      "win": [
+       {
+        "buff": {
+         "id": "goat_blessed",
+         "label": "Looked at by the goat",
+         "hours": 12
+        }
+       },
+       {
+        "fame": 2
+       },
+       {
+        "friend": 1
+       }
+      ],
+      "lose": [
+       {
+        "fame": 1
+       }
+      ],
+      "win_text": "She chews. She looks at you, and goes on looking, and you think of two or three things you'd rather not have done. Then she says one short word, and you're let go.",
+      "lose_text": "She chews. It takes you a while to see that it's your sleeve."
+     },
+     "open_only": false
+    }
+   ],
+   "after": {
+    "pride_goat_listen": "She looks at you briefly, and then at the next one. It seems you've been dealt with."
+   },
+   "say": [
+    {
+     "t": "She ate the priest's hat. That's why he left. I saw it.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "I came home late, and she looked at me. Only looked. I told my wife everything.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "I've heard nine preachers and one goat. She's the only one who never asked for a roof.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "They listen to a goat in {near}. It explains a good deal.",
+    "I laughed about {near}'s goat, until she looked at me."
+   ],
+   "wild": {
+    "poi": [
+     "tor",
+     "hillfort",
+     "shepherd_hut",
+     "standing_stones"
+    ],
+    "t": "She came down from {wild} by herself, one market day, and went straight up the steps.",
+    "there": "Goat droppings, on the very highest point. From here you can see {town}, and it looks as if it needed a word."
+   }
+  },
+  {
+   "id": "hog_mayor",
+   "sort": "beast",
+   "needs": {
+    "not_kinds": [
+     "courthouse"
+    ]
+   },
+   "known": "a mayor with four legs",
+   "host": [
+    "town_hall",
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "hog_chair",
+    "half": 1.31,
+    "title": "The mayor",
+    "prompt": "[@interact] Look at the mayor",
+    "body": "The mayor lies in fresh straw before a carved chair, and a chain of office hangs over the back. {town} couldn't agree on a man, so it elected a pig. It was meant as a joke. That was three mayors ago.",
+    "beast": {
+     "species": "pig",
+     "clip": "lie"
+    }
+   },
+   "acts": [
+    {
+     "id": "pride_hog_petition",
+     "label": "Lay your business before the mayor",
+     "hint": "And something to eat before it. That's how it's done here",
+     "once_per_day": true,
+     "minutes": 10,
+     "cost": 1,
+     "effects": [
+      {
+       "fame": 3
+      },
+      {
+       "friend": 2
+      }
+     ],
+     "text": "You say what you've come for. The mayor eats the apple, thinks about it, sighs from very deep down and lies on your foot. \"Granted,\" says a clerk with a perfectly straight face, and writes it into a book."
+    }
+   ],
+   "after": {
+    "pride_hog_petition": "The mayor opens one eye. You're a known case."
+   },
+   "say": [
+    {
+     "t": "He knows his name. It's Your Worship.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "Taxes haven't gone up since. I'd like to see a man do that.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "We eat the old one when his time is up. He knows that when he stands for it. More than you can say for the others.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "{near} has a pig for a mayor. No, that's not an insult, go and look.",
+    "I've had business with {near}'s mayor. Quick, fair, and he didn't talk. I've voted for worse."
+   ],
+   "wild": {
+    "poi": [
+     "waterfall_grotto",
+     "giant_tree",
+     "fairy_ring",
+     "hermit_cottage"
+    ],
+    "t": "The first of them walked in from {wild} on election day. Nobody had invited him.",
+    "there": "Something large has wallowed here, with dignity. There's a straight track from here to {town}, and none back."
+   }
+  },
+  {
+   "id": "waiting_dog",
+   "sort": "beast",
+   "needs": {},
+   "known": "a dog that waits",
+   "host": [
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "dog_stone",
+    "half": 1.5,
+    "title": "The dog on the stone",
+    "prompt": "[@interact] Look at the dog",
+    "body": "A dog lies on a flat stone, and the stone is hollow where he lies. He came with a man who went out by the east road and said \"stay\". This is the fourth dog. The stone was left to him by the third.",
+    "beast": {
+     "species": "dog",
+     "clip": "lie"
+    }
+   },
+   "acts": [
+    {
+     "id": "pride_dog_sit",
+     "label": "Sit down beside him for a while",
+     "hint": "Half an hour. He doesn't mind",
+     "once_per_day": true,
+     "minutes": 30,
+     "effects": [
+      {
+       "friend": 3
+      },
+      {
+       "fame": 1
+      },
+      {
+       "buff": {
+        "id": "dog_calm",
+        "label": "A quiet half hour",
+        "hours": 12
+       }
+      }
+     ],
+     "text": "You sit. He doesn't look at you, he looks at the road, and after some time you look at it as well. Nobody comes. It isn't as sad as you'd expected. When you get up, he lays his head where you were sitting.",
+     "open_only": false
+    }
+   ],
+   "after": {
+    "pride_dog_sit": "He moves over a little on his stone. There's room for one."
+   },
+   "say": [
+    {
+     "t": "He lets me sleep on him. When I'm big I'm going to go and look for the man.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "Everybody here has fed him, and nobody owns him. Do you see the coat? That's my father's.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "The man isn't coming. We know it, and the dog knows it. You don't stop for a thing like that.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "In {near} they've had a dog waiting for somebody for thirty years. Four dogs. Don't ask me why I cried.",
+    "If you come from the east into {near}, that dog stands up. And then he sees that it's you."
+   ],
+   "wild": {
+    "poi": [
+     "gallows_hill",
+     "battlefield",
+     "bog_body_site",
+     "peat_cuttings",
+     "tor"
+    ],
+    "t": "The man was last seen near {wild}. The dog doesn't go there. He was told to stay.",
+    "there": "There's a strap here, cut through, and a dog's biscuit, gone hard. Somebody meant to go back to {town}."
+   }
+  },
+  {
+   "id": "wrong_cock",
+   "sort": "beast",
+   "needs": {},
+   "known": "a cock that crows at the wrong hour",
+   "host": [
+    "tavern",
+    "inn",
+    "cookshop",
+    "general_shop"
+   ],
+   "thing": {
+    "model": "cock_post",
+    "half": 1.06,
+    "title": "The cock on the post",
+    "prompt": "[@interact] Look at the cock",
+    "body": "The cock sits high up under his own little roof. Below him is a slate with strokes on it. He doesn't crow in the morning. He crows when he likes, and {town} bets on it.",
+    "beast": {
+     "species": "cockerel",
+     "clip": "perch"
+    }
+   },
+   "acts": [
+    {
+     "id": "pride_cock_bet",
+     "label": "Bet that he'll crow before you've counted a hundred",
+     "hint": "Two coppers against six",
+     "once_per_day": true,
+     "minutes": 10,
+     "cost": 2,
+     "chance": {
+      "p": 0.3,
+      "win": [
+       {
+        "coin": 6
+       },
+       {
+        "fame": 2
+       }
+      ],
+      "lose": [
+       {
+        "fame": 1
+       }
+      ],
+      "win_text": "At ninety-one he stands up, shakes himself and lets out a cry like a gate being murdered. You're six coppers better off, and three people have dropped something.",
+      "lose_text": "At a hundred he puts his head under his wing. You've hardly paid when he crows, twice."
+     },
+     "open_only": false
+    }
+   ],
+   "after": {
+    "pride_cock_bet": "There's a stroke on the slate that's yours. He knows it, too. You can tell by his neck."
+   },
+   "say": [
+    {
+     "t": "He crowed when I was born. In the middle of the night. Everybody got up, and it was only me.",
+     "who": [
+      "child"
+     ]
+    },
+    {
+     "t": "He crowed at midnight, and we got up and found the barn on fire. Since then he may do what he likes.",
+     "who": [
+      "adult"
+     ]
+    },
+    {
+     "t": "I've given up on mornings. I get up when he does. Yesterday it was two in the afternoon.",
+     "who": [
+      "elder"
+     ]
+    }
+   ],
+   "near": [
+    "Never set out from {near} at cockcrow. You'll be standing on the road in the dark.",
+    "{near}'s cock is wrong all day. So's the rest of {near}, but he's honest about it."
+   ],
+   "wild": {
+    "poi": [
+     "witch_hut",
+     "hermit_cottage",
+     "fairy_ring",
+     "windmill"
+    ],
+    "t": "He came out of an egg somebody found by {wild}. That's what one gets.",
+    "there": "An eggshell, blackish, and too big. You put it back exactly as it lay. {town} should've done the same."
+   }
+  }
+ ]
+}

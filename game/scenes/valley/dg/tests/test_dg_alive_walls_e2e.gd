@@ -591,6 +591,8 @@ func _hitch() -> void:
 		var t2 := Clock.usec()
 		HandBars.bend(PackedVector2Array([_c(75.0, 47.0 - i)]), _c(16.0, -3.0 + i))
 		later = maxi(later, Clock.usec() - t2)
+		if Clock.usec() - t2 > 6000:
+			print("  (info) way %d took %d us; searched again %d times so far" % [i, Clock.usec() - t2, int(HandBars.stats.get("wet", 0))])
 	var none := Clock.usec()
 	for i in 1000:
 		HandBars.bend(PackedVector2Array([Vector2(-200.0, -200.0)]), Vector2(-200.0, 200.0))

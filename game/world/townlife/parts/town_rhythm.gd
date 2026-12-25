@@ -20,6 +20,8 @@ const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const HOLIDAYS := "culture.holiday_density"
 const OBSERVANCES := "culture.minor_observances"
 const N_RHYTHM := 0x31
+const BELL_LATE_MIN := 150.0     # a bell that rang longer ago than this, while he slept or waited, is not told any more
+const BELL_M := 250.0            # so far past a town's edge its bell carries
 const FX_PAY := "coin"  # theme-lint: ok (TownLife effect key, TownCatalog.EFFECT_KEYS)
 
 static var _docs: Dictionary = {}
@@ -333,7 +335,7 @@ func rhythm_at(tl: Object, lv: Node, sid: String) -> Dictionary:
 	var crises: Array = tl.call(&"crises_at", lv, sid) as Array
 	var s: Object = lv.get(&"session")
 	var seed := TownLife._seed(s)
-	var cf: Variant = ValleyNight.stands(s) if sid == TownLife.VALLEY_SID else null      # cloud X night: the one curfew, proclaimed with its end
+	var cf: Variant = ValleyNight.stands(s) and ValleyNight.town_of(s) == 0 if sid == TownLife.VALLEY_SID else null      # cloud X night: the one curfew, proclaimed with its end
 	var tf := TownFeast.at(s, day) if sid == TownLife.VALLEY_SID and s != null else {}
 	var kept := String(tf.get("kept", "")) if String(tf.get("near", "")) == "today" else ""
 	var ov: Dictionary = _JourneyKnobs.overrides_of(s) if s != null else {}
@@ -353,7 +355,21 @@ func rhythm_at(tl: Object, lv: Node, sid: String) -> Dictionary:
 	return _cache
 
 
-## The bells on the HUD: when the valley clock crosses a bell's hour in the town the player walks (Belorgard), its
+## The town whose bells he hears: the one he is in or just outside, "" out in the country, where none carries.
+static func in_earshot(lv: Node) -> String:
+	var pa: Variant = lv.get(&"player_actor")
+	if not WildEncounters.is_country(lv) or not (pa is Node3D) or not is_instance_valid(pa):
+		return TownLife.VALLEY_SID
+	var at := WildEncounters.town_at(lv, (pa as Node3D).global_position)
+	if not bool(at["in_town"]) and float(at["town_m"]) > BELL_M:
+		return ""
+	for t: Dictionary in WildEncounters.towns(lv):
+		if int(t["settlement_id"]) == int(at["town_sid"]) and (t["pos"] as Vector2).length() >= 1.0:
+			return "s%d" % int(at["town_sid"])
+	return TownLife.VALLEY_SID
+
+
+## The bells on the HUD: when the valley clock crosses a bell's hour in the town the player walks, its
 ## words once per bell per day; after a jump (a night's sleep) only the latest bell crossed.
 func tick(tl: Object, lv: Node, _dt: float) -> void:
 	if tl == null or lv == null:
@@ -365,23 +381,25 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 	if floori(now / 60.0) == floori(_last_min / 60.0):
 		_last_min = now
 		return
-	var town: Dictionary = with_feast_rules(tl.call(&"town_of", lv, TownLife.VALLEY_SID) as Dictionary, _JourneyKnobs.overrides_of(lv.get(&"session") as Object) if lv.get(&"session") is Object else {})
+	var sid := in_earshot(lv)
+	var town: Dictionary = {} if sid == "" else with_feast_rules(tl.call(&"town_of", lv, sid) as Dictionary, _JourneyKnobs.overrides_of(lv.get(&"session") as Object) if lv.get(&"session") is Object else {})
 	if town.is_empty():
 		_last_min = now
 		return
-	var crises: Array = tl.call(&"crises_at", lv, TownLife.VALLEY_SID) as Array
+	var crises: Array = tl.call(&"crises_at", lv, sid) as Array
 	var s: Object = lv.get(&"session")
 	var seed := TownLife._seed(s)
+	var curfew := ValleyNight.stands(s) and ValleyNight.town_of(s) == int(town.get("settlement_id", 0))
 	if String(town.get("culture", "")) == "" and s != null and s.has_method(&"settlement_culture"):
 		town = town.duplicate()
 		town["culture"] = String(s.call(&"settlement_culture"))
-	var ring := bells_crossed(seed, town, _last_min, now, crises, _rung, ValleyNight.stands(s))
+	var ring := bells_crossed(seed, town, _last_min, now, crises, _rung, curfew if sid == TownLife.VALLEY_SID or curfew else null)
 	_last_min = now
 	var today := floori(now / 1440.0)
 	for k: String in _rung.keys():
 		if int(k.get_slice(":", 0)) < today - 1:
 			_rung.erase(k)
-	if ring.is_empty():
+	if ring.is_empty() or now - float(ring["_m"]) > BELL_LATE_MIN:
 		return
 	# The first hour's notice budget (docs/cloud/AUDIT1_ORDERS.md item 7): the bells are this system's words, so they
 	# stay silent until the player has first used one of the town's businesses.
@@ -389,7 +407,7 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 	if s == null or (TownLifeLog.of(s).slot(slot)["biz"] as Dictionary).is_empty():
 		return
 	var hud: Variant = lv.get(&"hud")
-	if String(ring["id"]) == "dusk":
+	if String(ring["id"]) == "dusk" and sid == TownLife.VALLEY_SID:
 		var eve := eve_words(tl, lv)
 		if eve != "":
 			ring["words"] = eve

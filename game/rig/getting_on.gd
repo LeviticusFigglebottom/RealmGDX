@@ -45,7 +45,6 @@ func lay(p: Dictionary, u: float, body: RigAnimator) -> void:
 	p.erase(&"plant")
 	if u < 0.8:
 		p.erase(&"astride")              # (his cloak would make room for a saddle that is not under him yet)
-	p[&"cloak_heavy"] = Vector3(1.0 - smoothstep(0.8, 1.0, u), 0.0, 0.0)    # (it hangs by its weight, whatever his leg does under it)
 	var in_seat := smoothstep(0.75, 1.0, u)
 	var to_her := deg_to_rad(-near * TURNED)
 	var yaw := turn * (1.0 - smoothstep(0.03, 0.32, u)) + to_her * smoothstep(0.1, 0.34, u) * (1.0 - smoothstep(0.6, 0.9, u))

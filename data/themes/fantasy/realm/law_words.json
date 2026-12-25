@@ -54,6 +54,21 @@
     "blood_price": {"cool": "{ruler} would rather count coin than graves.", "honest": "{ruler} wants a debt named and then ended.", "old": "It ended the last feud, and nobody wants to try without it."},
     "alms": {"kind": "{ruler} cannot pass a beggar without stopping.", "pious": "{ruler} was taught that the poor are asked after first.", "open_handed": "{ruler} never could keep hold of a coin.", "old": "A widow left money for it once, and it has never quite run out."}
   },
+  "folk_says": {
+    "tolls": {"in": "Mind the bridge. There's a hand out at it now, and it isn't there to shake yours.", "out": "You can cross the bridge for nothing again. The warden still stands there. I think he likes the river."},
+    "tithes": {"in": "They'll come round every week for a share now. My mother has started keeping the good spoons in the well.", "out": "No more collector on the step. I'd got used to his knock, and I don't miss it."},
+    "curfew": {"in": "Take a light if you go out after the bell. The watch asks now, and the watch has nothing else to do at night.", "out": "We can walk home in the dark again like grown people."},
+    "magic_license": {"in": "If you've a spell in you, keep it in, or buy the paper first. They're asking for papers now.", "out": "Nobody asks the hedge-witch for her paper any more. She says she never had one."},
+    "guest_right": {"in": "Beds are cheaper for strangers now. It's the law. The innkeeper smiles about it with his teeth shut.", "out": "Strangers pay full price for a bed again. I'm sorry, if that's you."},
+    "open_market": {"in": "Anyone may sell in the square now. My neighbour is out there with his socks. He knits them himself, and you can tell.", "out": "They're turning the small stalls out of the square again. My aunt had a good corner."},
+    "guild_charter": {"in": "Only the guilds may sell in the square now. Same bread, dearer, and it has a stamp on it.", "out": "The guilds have lost the square. The baker's boy sold a loaf over the back wall for years. Now he may use the front."},
+    "forest_law": {"in": "Leave the deer be, unless you've paid for leave. They've counted them, or they say they have.", "out": "A rabbit's a rabbit again, and nobody's property. There'll be stew."},
+    "conscription": {"in": "They're writing down who can hold a spear. My brother has taken up a limp.", "out": "They've stopped filling the ranks by the list. My brother's limp cleared up the same day."},
+    "water_rights": {"in": "It costs a copper to draw from the well now. We've had the rain barrel out since.", "out": "The well's free again. There was a queue, just to see if it was true."},
+    "blood_price": {"in": "There's a set price for breaking a man's nose now. Two of them at the tavern have started saving.", "out": "You can't pay for a killing with a purse any more. They'll want you before a judge."},
+    "alms": {"in": "If you're ever down to your last coppers, ask at the board. They give now. It isn't much, but it isn't nothing.", "out": "They've stopped giving to the poor at the board. Old hands still go and stand there."},
+    "new": {"realm": "We belong to {realm} since the other day. The rain comes through the same hole in the roof.", "ruler": "It's {ruler} over us now. I'll wait and see. I waited and saw with the last one, too."}
+  },
   "decrees": {
     "raise_taxes": {"greedy": "{ruler} has counted the chest and wants it fuller.", "pious": "{ruler} owes the gods a roof, and you will help pay for it.", "ambitious": "{ruler} has plans that cost more than the last ones.", "hard": "{ruler} says you can bear it, and has not asked.", "careful": "{ruler} wants something put by for a bad year."},
     "lower_taxes": {"greedy": "{ruler} has learned that a starved cow gives no milk.", "pious": "{ruler} heard a sermon on the poor and took it to heart.", "kind": "{ruler} saw what the last collection left on the table.", "open_handed": "{ruler} never liked the sound of a full chest.", "careful": "{ruler} would rather be short of coin than short of friends."},
@@ -155,6 +170,7 @@
     "change_new_realm": "{realm} holds this town now, and brings its laws.",
     "change_in": "From today: the {law}. {plain} {reason}",
     "change_out": "The {law} is struck out.",
+    "change_rest": "The rest of it hangs on the notice board.",
     "change_same": "The laws stand as they stood.",
     "rumour_change": "They have been changing the laws again. {text}"
   }

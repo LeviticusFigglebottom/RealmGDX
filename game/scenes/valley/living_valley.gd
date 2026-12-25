@@ -2925,6 +2925,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		world.teleport_player(player_actor, by_mouth["pos"])  # B1: out by the mouth gone in by, facing out
 		if not restoring and world.site_dungeons != null:
 			world.site_dungeons.left(int(by_mouth.get("slot", 0)))      # cloud DB: the mouth leads to the first level again
+			PlaceWord.came_out(self, int(by_mouth.get("slot", 0)))      # cloud Y: the next town speaks of it
 		if by_mouth.has("yaw"):
 			player_actor.face_yaw = float(by_mouth["yaw"])
 			player_actor.rotation.y = player_actor.face_yaw
@@ -5049,6 +5050,7 @@ func _hero_shot_way() -> Vector3:
 		grav = RangedArrowProjectile.GRAVITY
 	# (while the button is down he follows the lens; let go at once, the shot goes where he looked at the press)
 	var shot := _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)
+	player_actor.shot_look = shot["look"]
 	return Throwing.lofted(shot["velocity"], shot["look"], Throwing.model(_equipped_world_weapon)) if throws else shot["velocity"]
 
 
