@@ -1,0 +1,27 @@
+{
+ "format": "realm-town-horses",
+ "schema_version": 1,
+ "doc": "Lane N, the horse market on a town's market day (docs/cloud/n/HORSE_MARKET.md; game/world/townlife/parts/town_horses.gd). kind: the house whose card has it. Prices are shares (basis points) of the horse's own price in data/ai/horse_goods.json; the horses are those with market true there, their names in realm/horses.json. back_bp: what a dealer gives, as a share of the least she could have cost.",
+ "kind": "stable",
+ "war": ["war", "siege"],
+ "numbers": {"many": 3, "from": 7, "until": 17, "price_lo_bp": 9000, "price_hi_bp": 11500, "war_bp": 2500, "fault_p": 0.4, "fault_off_bp": 1200, "back_bp": 7000, "feel_min": 15, "seen_m": 70},
+ "words": {
+  "look": "Look over the horses at the rail",
+  "look_hint": "Market day: they have been walked in from the villages since before light.",
+  "title": "The Horse Market",
+  "body": "They stand with their heads to the wall and their tails to the buyers. A man in a leather apron tells everyone the same three things about each of them.",
+  "none": "The rail is empty. What was worth having has gone home with somebody.",
+  "buy": "Buy {name}, {mark}: {cost} {money}. {fault}",
+  "feel": "Run a hand down {name}'s legs (a quarter of an hour)",
+  "feel_hint": "What the seller has not said, her legs may.",
+  "fault": "Warm in the off fore.",
+  "sound": "Sound.",
+  "felt_fault": "{name} takes her foot away from your hand. There is heat in it. The seller looks at the sky and comes down by {off} {money}.",
+  "felt_sound": "{name} stands like a church. Cool legs, clean feet, and she lips your collar. The price is the price.",
+  "bought": "You spit, he spits, you shake on it. The halter is in your hand: {name} waits by the stable door, saddled.",
+  "sell": "Sell {name} to the dealer: {cost} {money}",
+  "sell_hint": "Less than she cost you, and she will look back.",
+  "sold": "He counts it out twice and leads her off. {name} looks back once.",
+  "back": "Leave the horses"
+ }
+}
