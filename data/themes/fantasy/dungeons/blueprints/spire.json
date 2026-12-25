@@ -3,7 +3,7 @@
  "schema_version": 1,
  "kind": "spire",
  "programme": {
-  "built_for": "a mage's tower, raised for study, experiment and power",
+  "built_for": "a mage, as a tower for study, experiment and power",
   "rooms": [
    {
     "purpose": "vestibule",

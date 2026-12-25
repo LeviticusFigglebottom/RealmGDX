@@ -204,6 +204,7 @@ func _take_body() -> void:
 	var fit := DbBossBook.body_band(ai.max_hp * k, float(stats.get("damage", 12.0)) / maxf(dk, 0.01), int(plan.get("tier", 1)))
 	ai.species_data = ai.species_data.duplicate(true)      # its own: its kin keep their blows
 	(ai.species_data["stats"] as Dictionary)["damage"] = float(fit.damage) * dk
+	rec["blow_max"] = float(fit.damage) * dk * float((DbBossBook.rules().get("body_band", {}) as Dictionary).get("deal_k_max", 9.0))      # whatever else weighs on a stroke of his (DungeonBestiary._blow)
 	ai.max_hp = float(fit.health) * clampf(float(def.get("band_k", 1.0)), 0.5, 2.5)   # (a body that shatters needs more of it)
 	if sealed:
 		ai.max_hp *= float((DbBossBook.rules().get("endings", {}) as Dictionary).get("sealed_hp_k", 0.55))

@@ -4,7 +4,7 @@
  "doc": "Lane N, the city by the hour (docs/cloud/n/CITY_LIFE.md): how a resident's day in a town follows the hours of the house he works in, the town's calendar and what the Chronicle says of it. Read by game/world/settlement/city_day.gd (CityDay). Hours are 0 to 24. Kinds are those of the theme's towns/kinds; crises those of town_life.json crisis order. Tiers not named here keep the plain day of settlement_people.json.",
  "tiers": ["town", "city", "metropolis", "capital"],
  "turn_h": 3,
- "work": {"doc": "the keeper is there early_h before the shutters go up; before door_from and from door_until on the work is done within", "early_h": 1, "door_from": 6, "door_until": 20},
+ "work": {"doc": "the keeper is there early_h before the shutters go up (who lives far off sets out so much the sooner: SettlementCrowd.sets_out); before door_from and from door_until on the work is done within", "early_h": 1, "door_from": 6, "door_until": 20},
  "shut": {"doc": "of those whose house is shut at an hour of the day, so many are out on the square for stay_h hours", "out_p": 0.3, "stay_h": 2},
  "always": {"doc": "a house that never shuts: its second hand has the night", "night_from": 20, "night_until": 6},
  "watch": {"doc": "by night so many go two and two from post to post, a post an hour; doubled under a curfew. The posts are the gates, the square and the doors of these kinds", "from": 20, "until": 6, "by_tier": {"town": 4, "city": 8, "metropolis": 10, "capital": 12}, "calling": "guard", "door_posts": ["temple", "market_hall", "bank", "town_hall", "courthouse", "tavern"], "posts_max": 9, "house_kinds": ["guard_tower", "gatehouse", "barracks"]},
