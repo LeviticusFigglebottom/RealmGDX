@@ -556,7 +556,9 @@ func _initialize() -> void:
 	DelveNumbers.keep_crowd = true
 	var kept := all3.filter(func(o: Dictionary) -> bool: return big.any(func(x: Dictionary) -> bool: return x.id == o.id and x.cell == o.cell and x.yaw == o.yaw))
 	_ok(big.size() == 3 and (hall.call("skeleton", "guard") as Array).size() == 4 and hard.size() > big.size(),
-		"BU18 of bodies as strong as the place two come at once and not three (three small ones do, and more on a harder setting): %d, %d, %d" % [big.size() - 1, 3, hard.size() - 1])
+		"BU18 of bodies a full pack of whom takes all the tier allows two come at once and not three (three small ones do, and more on a harder setting): %d, %d, %d" % [big.size() - 1, 3, hard.size() - 1])
+	_ok(DelveNumbers.full_share("shard_wraith", 3) > 0.9 and DelveNumbers.full_share("fire_elemental", 3) > 0.9 and DelveNumbers.full_share("redcap", 3) < 0.6 and DelveNumbers.crowd({role = "guard", species = "fire_elemental"}, 3) == 2,
+		"BU18 by what they cost him, not by their name: wraiths and fire count, redcaps do not")
 	_ok(all3.size() == 4 and kept.size() == big.size(), "BU18 planted: without the rule all three come; whoever stays stands where he stood (%d of %d)" % [kept.size(), big.size()])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)

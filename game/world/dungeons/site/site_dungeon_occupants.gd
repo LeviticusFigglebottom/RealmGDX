@@ -24,7 +24,7 @@ const KEY := 0x0CC
 ## `b`: SiteDungeonBuilder.build_level(p, level). `reach`: the walk flood (volume-local stand cells).
 ## Returns {ok, occupants [{id, pack_key, species, role, boss, room_id, cell, yaw}], moved [{pack_key, to}] (bodies
 ## spilled to a neighbouring room), trimmed [body ids a tight level had no stand for; every pack keeps one], errors,
-## spared (bodies left out of a pack of the heaviest: DelveNumbers.crowd),
+## spared (bodies left out of a full pack of the heaviest: DelveNumbers.crowd),
 ## layout_hash}. `cell` is volume-local, like the flood.
 static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) -> Dictionary:
 	var out := {ok = false, occupants = [], moved = [], trimmed = [], errors = [], layout_hash = ""}

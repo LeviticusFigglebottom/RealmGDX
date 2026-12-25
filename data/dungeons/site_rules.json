@@ -455,8 +455,10 @@
    "health": [80, 100, 130, 180, 260, 370],
    "damage": [11, 13, 16, 20, 24, 29]
   },
-  "crowd": 2,
-  "crowd_doc": "Of dwellers as strong as the place or stronger (species tier at least the site's) at most this many stand in one pack, on the ordinary setting for one player; a harder setting and a party grow it with the packs. Applied where the bodies are placed (DelveNumbers.crowd, SiteDungeonOccupants), never in the plan, so no known dungeon is drawn anew. Three at once beat every hero the bots sent.",
+  "crowd": {
+   "doc": "Of dwellers a full hall of whom takes from the hero at least `share` of all the tier allows (DelveNumbers.pack_cost: how hard and how often they strike, how much steel they shrug off), one less than a full hall stands in a pack, never fewer than two, on the ordinary setting for one player; a harder setting and a party grow it with the packs. Applied where the bodies are placed (DelveNumbers.crowd, SiteDungeonOccupants), never in the plan, so no known dungeon is drawn anew. Three such at once beat every hero the bots sent.",
+   "share": 0.9
+  },
   "weapon_floor": 0.5,
   "weapon_floor_doc": "Below ground no dweller is past all steel: what a cut, a thrust or a crushing blow does to a body that would shrug it off (a haunting) is never less than this share, so a hero without a blessing can still win slowly (ValleySiteDungeons._as_occupants, DelveNumbers.weapon_floor).",
   "sense_floor_m": 14.0,
