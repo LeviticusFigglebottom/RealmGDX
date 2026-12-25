@@ -25,6 +25,17 @@ taken by GT6: suites test_n_water_e2e (once, one of the three machines), test_cl
   [PASS] SAVE :: Continue on the title loads the journey -- quick.rlmsav
 ```
 
+**All four of this part are green. test_climb_out 52 of 52; the lines asked for, whole:**
+```
+  [PASS] CO16 :: taken away in the middle of it he stays where he was set down (0.00 m)
+  [PASS] CO16 :: planted, not knowing it, he is drawn back to the edge: 6.36 m
+  [PASS] CO7 :: 0 kg with 100 wind: out in 1.52 s
+  [PASS] CO7 :: 45 kg with 3 wind: out in 2.63 s
+  [PASS] CO7 :: plate makes it slower: 2.63 s against 1.52 s
+  [PASS] CO8 :: wading: stands at 0.50 over the water
+  [PASS] CO8 :: wading, the shore called dry: stands at 0.50 over the water
+```
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_n_water_e2e | f2af7c01 | pass | 472 | 5.1 | 0 |
