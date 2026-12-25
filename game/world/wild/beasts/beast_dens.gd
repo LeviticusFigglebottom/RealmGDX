@@ -575,14 +575,13 @@ func _pit_gully(s: float) -> void:
 	var wide := rr(0.86, 1.20)
 	var far := rr(4.3, 5.4)
 	var aim := rr(-0.40, 0.40)                          # which way it opens, a little to one hand
-	var worn := posmod(sd / 5, 3)                       # 0: both arms whole; else one of them has long been trodden down
+	var reach := [rr(0.40, 2.1), rr(0.40, 2.1)]         # how far round each arm still comes: whole, trodden down, or gone but for the back
 	var h := func(x: float, z: float) -> float:            # a horseshoe of banks open to +z
 		var q := Vector2(x / wide, z + 5.0)
 		var a := wrapf(atan2(q.x, q.y) - aim, -PI, PI)
 		var d := q.length()
-		var open := smoothstep(0.42, 0.95, absf(a) + 0.10 * sin(x * 2.0))
-		if worn > 0 and a * s < 0.0:
-			open *= smoothstep(0.9, 1.9, absf(a)) if worn == 1 else smoothstep(1.7, 2.6, absf(a))
+		var from := float(reach[0 if a < 0.0 else 1])
+		var open := smoothstep(from, from + 0.75, absf(a) + 0.10 * sin(x * 2.0))
 		var y := high * open * pow(maxf(0.0, 1.0 - pow((d - far) / 2.1, 2.0)), 0.75) * (0.86 + 0.18 * sin(a * 3.0 + float(posmod(sd, 7))))
 		return y if y > 0.04 else 0.0
 	bank(-8.4, -12.6, 8.4, 3.4, 0.5 if lod == NEAR else 1.0, h, _top(), "soil", 0.84)
@@ -658,11 +657,12 @@ func _pit_dugout(s: float) -> void:
 	var high := rr(1.5, 2.3)
 	var gap := rr(2.5, 3.3)
 	var ph := float(posmod(sd, 7))
-	var arm := [rr(-6.4, -0.2), rr(-3.2, 0.2)]             # how far each wall still comes out: shells took the rest
+	var arm := [rr(-8.6, -0.2), rr(-4.6, 0.2)]             # how far each wall still comes out: shells took the rest
 	if s > 0.0:
 		arm.reverse()
-	var deep := rr(0.6, 1.0)
-	var behind := rr(0.35, 1.0)                          # the wall at its back, as much as stands of it
+	var deep := rr(0.45, 1.0)
+	var hit := Vector3(rr(4.2, 5.2) * (-1.0 if float(arm[0]) < float(arm[1]) else 1.0), minf(float(arm[0]), float(arm[1])) + rr(2.6, 3.4), rr(1.2, 1.8))      # where the shell fell that took it: x, z, how wide
+	var behind := rr(0.25, 1.0)                          # the wall at its back, as much as stands of it
 	var h := func(x: float, z: float) -> float:
 		var u := absf(x) - gap
 		if u < 0.0 and z > -9.0:
@@ -671,7 +671,8 @@ func _pit_dugout(s: float) -> void:
 		var back := smoothstep(-8.6, -9.1, z) * (1.0 - smoothstep(-10.2, -11.8, z)) * (1.0 - smoothstep(4.6, 7.2, absf(x))) * behind
 		var to := float(arm[0 if x < 0.0 else 1])
 		var ends := 1.0 - smoothstep(to - 1.4, to, z)
-		var y := high * maxf(side_y * ends, back) * (0.88 + 0.16 * sin(x * 1.1 + z * 0.9 + ph))
+		var rim := 0.42 * maxf(0.0, 1.0 - pow((Vector2(x - hit.x, z - hit.y).length() - hit.z) / 0.85, 2.0)) if hit.y < -1.6 and u > 0.2 else 0.0
+		var y := high * maxf(maxf(side_y * ends, back), rim) * (0.88 + 0.16 * sin(x * 1.1 + z * 0.9 + ph))
 		return y if y > 0.05 else 0.0
 	bank(-7.6, -11.9, 7.6, 0.3, 0.5 if lod == NEAR else 1.0, h, _top(), "soil", 0.80)
 	for e: float in [-1.0, 1.0]:                          # the revetment: posts, and boards behind them

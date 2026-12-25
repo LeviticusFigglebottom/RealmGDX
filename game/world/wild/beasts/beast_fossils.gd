@@ -129,7 +129,7 @@ func _fossil_bed() -> void:
 	hooks["use"] = Vector3.ZERO
 	hooks["dig"] = on(cx + s * (half - 1.6), face + 2.6)
 	hooks["pray"] = on(cx + s * (half - 3.6), face + 3.0)
-	hooks["read"] = on(tent.x, tent.y + 1.3)
+	hooks["read"] = on(tent.x + s * 2.0, tent.y + 0.15)      # the open side of his table, towards the dig: before it a post and the table make a corner to be caught in
 	_done(on(cx + s * (half - 1.6), face + 1.5), on(cx + s * (half - 3.6), face + 2.2), on(tent.x + s * 0.45, tent.y + 0.3, 0.82), 0.0)
 
 
@@ -212,12 +212,12 @@ func _ribs_down(line: PackedVector3Array, from: float, to: float, count: int, le
 		var l := length * lerpf(0.55, 1.0, sin(PI * lerpf(0.18, 0.86, t)))
 		var e := q + Vector3(back * l * 0.55, -minf(l, q.y - gy(q.x, q.z) - 0.08), 0.0)
 		q.z = e.z + 0.0
-		var bow := Vector3(-back * l * 0.26, 0, 0.015)
+		var bow := Vector3(-back * l * 0.26, 0, 0.045)
 		var h := VoxelVolume.hash3(i, 13, sd + 77)
-		var whole := curve(q + Vector3(0, -0.05, 0.0), e, bow, 0.066, 0.036, "fossil", 5, 5) if h > 0.36 else PackedVector3Array()
+		var whole := curve(q + Vector3(0, -0.05, 0.0), e, bow, 0.078, 0.044, "fossil", 5, 5) if h > 0.36 else PackedVector3Array()
 		if whole.is_empty():                           # broken off short, and the rest of it a print
 			var m := q.lerp(e, 0.42 + h * 0.4)
-			curve(q + Vector3(0, -0.05, 0.0), m + bow * 0.8, bow * 0.35, 0.066, 0.052, "fossil", 5, 3)
+			curve(q + Vector3(0, -0.05, 0.0), m + bow * 0.8, bow * 0.35, 0.078, 0.062, "fossil", 5, 3)
 			for k in 4:
 				var w := lerpf(0.62, 0.98, float(k) / 3.0)
 				_print_of(q.lerp(e, w) + bow * 4.0 * w * (1.0 - w) * 0.8 + Vector3(0, 0, 0.03), Vector2(0.05, l * 0.055))

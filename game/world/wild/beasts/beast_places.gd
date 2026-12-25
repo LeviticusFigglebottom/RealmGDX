@@ -431,7 +431,7 @@ func _mammoth_graveyard() -> void:
 			turn = atan2(e * 4.0 - x, -6.4 - z) + rr(-0.2, 0.2)
 		_put(on(x, z), turn, _mammoth.bind(float(q[3]) * rr(0.9, 1.1), float(q[4]) * rr(0.7, 1.3), i != 1 and plan != 1, false))
 		if plan == 1:                                   # someone drew their tusks and stood them over each: a row of gates
-			_put(on(x, z), turn, _tusk_gate.bind(float(q[3]) * rr(2.9, 3.6), 2.35 * float(q[3])))
+			_put(on(x, z), turn, _tusk_gate.bind(float(q[3]) * rr(4.0, 4.9), 2.6 * float(q[3])))
 	if plan == 2:
 		var high := rr(2.7, 3.8)
 		var ph := float(posmod(sd, 9))
