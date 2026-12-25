@@ -5,7 +5,8 @@ Path from the title: Title -> New Journey -> The Open World -> any discipline ->
 | Step | Where | Input |
 | --- | --- | --- |
 | a staff (a "hybrid" or staff start has one) | the writing table, 2.6 m east of the wise-woman's bench (about x -19, z 15), 45 coppers | E, "Buy a plain ash staff"; it takes a free quick cell |
-| cold, earth, the five other shapes | the same table; coin, an hour, some Elements or Mysteries | E, "Learn ...", "Copy the ..." |
+| the five other shapes | the same table; coin, an hour, some Elements or Mysteries | E, "Copy the ..." |
+| cold, earth | the one who teaches, in talk (`magic_tutors.md`) | E, "Would you teach me one of the schools?" |
 | sanctity | the wayside shrine (x 88, z -16), on the place's own card | E, "Keep a vigil for Sanctity" |
 | rot | the alley behind the Flagon, 2.6 m west of the hooded man, dusk to dawn | E, "Learn Rot" |
 | writing a spell (book of six) | the table: school, shape, then a flourish from level 20 | E, "Write a new spell" |

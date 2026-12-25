@@ -14,6 +14,7 @@ extends RefCounted
 ## player is there to see it. Per slot in TownLifeLog.part(slot, "matter"):
 ##   towns  sid -> {id, stage ("" none, "taken", "stepped"), side, choice, day (of the last beat), teller, stepper, ender (business
 ##          ids), n (matters begun), last (id), rest_until (day), mark {prices, about}, mark_until (day), seen (day)}
+##   heard  sid -> the id of the matter somebody there has told him of (a keeper asked about the town, or the teller's own card)
 ##   seen   bid -> {n (different days), last (day), usual (day it was last taken)}
 ## Everything in it is a string or an int (`norm` after a load).
 
@@ -281,9 +282,13 @@ static func _cap(d: Dictionary, cap: int, key: String, keep: String) -> void:
 
 # ------------------------------------------------------------------ in the world
 
+var _heard_day: Array = []       # sid -> the offer `heard` found: it holds for the day
+var _heard_on: Dictionary = {}
+
+
 func _part(tl: TownLife, lv: Node) -> Dictionary:
 	var p := TownLifeLog.of(lv.get(&"session")).part(tl._slot(lv), PART)
-	for k: String in ["towns", "seen"]:
+	for k: String in ["towns", "seen", "heard"]:
 		if not (p.get(k, null) is Dictionary):
 			p[k] = {}
 	return p
@@ -317,6 +322,21 @@ func state(tl: TownLife, lv: Node, sid: String) -> Dictionary:
 	if not rec.is_empty() and day < int(rec["rest_until"]):
 		return {"stage": ""}
 	return _offer(tl, lv, sid)
+
+
+## The offer that is on in the town now, if the player has been told of it; else {}. For what must not know more than he does
+## (the goal line, free_goal.gd). Changes nothing.
+func heard(tl: TownLife, lv: Node, sid: String) -> Dictionary:
+	var id := String((_part(tl, lv)["heard"] as Dictionary).get(sid, ""))
+	if id == "" or tl.today(lv) < int(record(tl, lv, sid).get("rest_until", 0)):
+		return {}
+	var day := [tl.today(lv), tl._slot(lv)]
+	if _heard_day != day:
+		_heard_day = day
+		_heard_on.clear()
+	if not _heard_on.has(sid):
+		_heard_on[sid] = _offer(tl, lv, sid)
+	return _heard_on[sid] if String((_heard_on[sid] as Dictionary).get("id", "")) == id else {}
 
 
 ## The matter a keeper of `sid` would tell of now. The country's towns are gone through in their order, each leaving out
@@ -452,6 +472,8 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 	var bt := beats_at(t, lv, biz)
 	if not bt.is_empty() and open:
 		var b: Dictionary = bt[0]
+		if String(b["beat"]) == "tell":
+			_part(t, lv)["heard"][String(b["sid"])] = String((b["on"] as Dictionary)["id"])
 		var v := vars(t, lv, String(b["sid"]), b["on"] as Dictionary)
 		out.append({"id": "%s:%s:%s" % [PART, String(b["beat"]), String(b["sid"])], "text": TownModel.fill(word(String(b["beat"]) + "_label"), v),
 			"enabled": true, "hint": TownModel.fill(word(String(b["beat"]) + "_hint"), v)})
@@ -500,6 +522,8 @@ func about_more(tl: Object, lv: Node, sid: String) -> Array:
 	var on := state(t, lv, sid)
 	var key := String({"offer": "about_offer", "taken": "about_step", "stepped": "about_end"}.get(String(on["stage"]), ""))
 	if key != "" and (key == "about_offer" or ripe(on, t.today(lv))):
+		if key == "about_offer":
+			_part(t, lv)["heard"][sid] = String(on["id"])
 		var abroad := key == "about_step" and bool((matter(String(on["id"])).get("step", {}) as Dictionary).get("abroad", false))
 		out.append(TownModel.fill(word("taken_abroad" if abroad else key), vars(t, lv, sid, on)))
 	var said := String(mark_on(record(t, lv, sid), t.today(lv)).get("about", ""))

@@ -722,6 +722,8 @@ func _past_entry(snap: Dictionary, line_id: String, role: String) -> Dictionary:
 	var past: Dictionary = snap.get("past", {})
 	var key := String(past.get("family", ""))
 	var pid := int(past.get("partner_id", 0))
+	if (snap.get("missing", {}) as Dictionary).has(pid):
+		pid = 0                          # not to be found: somebody else of that life comes
 	# play: nobody who rules a realm pulls a traveller aside at a tavern door over an old debt; the life's own figure does
 	var rules := (snap.get("realms", []) as Array).any(func(r: Variant) -> bool: return pid != 0 and int((r as Dictionary).get("leader", 0)) == pid)
 	if pid != 0 and not rules and StoryCast.alive(snap, pid):
@@ -772,6 +774,7 @@ static func requires_met(snap: Dictionary, def: Dictionary) -> bool:
 
 ## Brings the model up to the snapshot's day. Returns the days stepped (bounded by MAX_CATCHUP_DAYS).
 func advance(snap: Dictionary) -> int:
+	_drop_missing(snap)
 	seed_v = int(snap.get("seed", seed_v))
 	names = {"home": String(snap.get("home_name", "")), "realm": String(snap.get("realm_name", ""))}
 	StoryCast.index(snap)
@@ -807,9 +810,26 @@ func see_clock(snap: Dictionary) -> void:
 			sl["quiet_until"] = now_min + FIRST_HOUR_MIN
 
 
+## A lead one of whose people the board has gone missing since is taken back: nobody asks for him who cannot be found. The slots.
+func _drop_missing(snap: Dictionary) -> Array:
+	var out: Array = []
+	var gone: Dictionary = snap.get("missing", {})
+	for s_v: Variant in slots.keys() if not gone.is_empty() else []:
+		var cur := String((slots[s_v] as Dictionary).get("lead", ""))
+		var cast: Dictionary = run_of(int(s_v), cur).get("cast", {}) if cur != "" else {}
+		if cast.values().any(func(p: Dictionary) -> bool: return String(p.get("kind", "")) == "person" and gone.has(int(p.get("ref", 0)))):
+			runs(int(s_v)).erase(cur)
+			slots[s_v]["lead"] = ""
+			out.append(s_v)
+	return out
+
+
 ## The clock moved within the day (the provider's poll between day rollovers): a slot whose first hour has just ended
 ## is offered its lead now rather than at the next dawn.
 func see_hour(snap: Dictionary) -> void:
+	for s_v: Variant in _drop_missing(snap):
+		StoryCast.index(snap)
+		_offer_lead(snap, int(s_v), day)
 	var prev := now_min
 	see_clock(snap)
 	_wake(snap, prev)

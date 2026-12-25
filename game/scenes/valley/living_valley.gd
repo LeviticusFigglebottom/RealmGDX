@@ -991,6 +991,8 @@ func _current_calendar_weather_extra() -> Dictionary:
 func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 	if session == null:
 		return {"ok": false, "error": "session unavailable"}
+	if living_clock is LivingClock and is_instance_valid(living_clock):
+		(living_clock as LivingClock).take_external()          # an order's minutes are owed, not jumped: before the rig reads the tick
 	weather_sim = session.weather_sim
 	var target_biome := "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome())
 	var rlook: RegionBiomeLook = world.region.look if (not _in_dungeon and world != null and world.region != null) else null
@@ -1208,6 +1210,7 @@ func _mount_hud_and_pause() -> void:
 
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
 	LoadTrace.add("hud.spell_refresh", lt)
+	hud_orchestrator.screens_host.build_first()          # journal, pack and map stand ready before the card lifts
 
 
 func _bind_activity_stations() -> void:
@@ -1307,7 +1310,7 @@ func _build_orchestrator_sites() -> Array:
 			"kind": "settlement",
 			"biome": LandOf.name_of(LandOf.of_settlement(session, sid)),
 			"culture": String(h.get("culture", "hearthfolk")),
-			"pos": norm_p,
+			"pos": norm_p, "pos_m": pos_m,
 			"roads": neighbors,
 			"population": int(h.get("population", 180)),
 			"is_current": (not _in_dungeon) and (sid == session.active_settlement_id),
@@ -1330,7 +1333,7 @@ func _build_orchestrator_sites() -> Array:
 			"kind": "dungeon" if is_dung else "landmark",
 			"biome": String(z.get("biome", "lakeland")).replace("_", " ").capitalize(),
 			"culture": "dark" if is_dung else "hearthfolk",
-			"pos": znorm,
+			"pos": znorm, "pos_m": zpos,
 			"roads": [session.active_settlement_id],
 			"population": 0,
 			"is_current": is_dung and _in_dungeon,
@@ -1487,6 +1490,7 @@ func _bind_hud_orchestrator() -> void:
 		"storage_dir": prefs_dir,
 		"save_dir": _effective_saves_root(),
 		"manage_mouse_mode": false,
+		"gear_host": valley_gear,     # the pack's page: eating, reading and laying down act on this body (it had no host here)
 	}
 	ctx.merge(ValleyEconomyBinding.of(self).hub_ctx(), true)  # WS7: ledger, crafting, progression, one purse
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
@@ -1619,11 +1623,29 @@ func _fill_map_page() -> void:
 	if world == null or hud_orchestrator == null or hud_orchestrator.screens_host == null:
 		return
 	var host := hud_orchestrator.screens_host
+	hud_orchestrator.chart_says = _chart_says
 	var wpins := _map_world_pins()      # PLACES.md: the journey's pins and the waypoint (cloud U part 5: and the map's knowledge, region on or off)
 	host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins), "pins")
-	ChartSource.Ground.of(world, "valley")
-	ChartSource.Ground.of(world, "country")      # null with the region off; its drawing begins now, long before he opens the page
+	var home := ChartSource.Ground.of(world, "valley")      # home first: the page opens on it
+	var country := func() -> void: ChartSource.Ground.of(world, "country")      # null with the region off; begun long before he opens the page
+	if home == null or home.get(&"ready"):
+		country.call()
+	elif not home.has_meta(&"then_country"):
+		home.set_meta(&"then_country", true)
+		home.connect(&"drawn", country, CONNECT_ONE_SHOT)
 	host.with_screen(&"map", func(s: Control) -> void: _bind_chart(s as MapScreen), "chart")
+
+
+## What the atlas of the builders' console may say of the ground: the chart's words, the towns on its roads, a sea if there is one.
+func _chart_says() -> Dictionary:
+	if world == null or session == null:
+		return {}
+	var sites := _build_orchestrator_sites()
+	var towns: Array[String] = []
+	for s: Dictionary in sites:
+		if String(s["kind"]) == "settlement":
+			towns.append(String(s["name"]))
+	return {"where": MapScreen.where_of(ChartSource.read(self, local_slot, sites)), "towns": towns, "sea": ChartSource.has_sea(world)}
 
 
 ## The map page draws the ground he walks, himself on it, the goal and his pin (ui/map/chart_source.gd).
@@ -1634,7 +1656,9 @@ func _bind_chart(page: MapScreen) -> void:
 		page.set_zoom_mode(MapScreen.ZOOM_LOCAL)          # it opens on the ground about him; the whole valley is one press away
 		page.land_pinned.connect(func(slot: int, at: Vector2, label: String) -> void: ChartSource.set_pin(self, slot, at, label))
 		page.land_unpinned.connect(func(slot: int) -> void: ChartSource.clear_pin(self, slot))
-		page.atlas_asked.connect(action_open_atlas, CONNECT_DEFERRED)
+		page.land_surveyed.connect(func(slot: int) -> void: ChartSource.survey(self, slot))
+		page.land_marked.connect(func(slot: int, kind: String) -> void: ChartSource.set_mark(self, slot, kind))
+		page.land_unmarked.connect(func(slot: int, id: int) -> void: ChartSource.clear_mark(self, slot, id))
 
 
 ## Region on (PLACES.md): the local slot's map pins (world x, z in metres, as SettlementReasons lays them) and where
@@ -1648,13 +1672,13 @@ func _map_world_pins() -> Array:
 	if session.surfaces != null and session.surfaces.has_player(local_slot):
 		for pin: Dictionary in (session.surfaces.player_state(local_slot).get("map_pins", []) as Array):
 			var pv: Vector2i = pin.get("pos", Vector2i.ZERO)
-			out.append({"label": String(pin.get("label", "")), "pos": to_chart.call(float(pv.x), float(pv.y)), "kind": "pin"})
+			out.append({"label": String(pin.get("label", "")), "pos": to_chart.call(float(pv.x), float(pv.y)), "at": Vector2(pv), "kind": "pin"})
 	for mp: Dictionary in MapKnowledge.of(session).world_pins(local_slot, int(session.chronicle.call(&"get_tick")) if session.chronicle != null else 0):  # cloud U part 5
-		out.append({"label": String(mp["label"]), "pos": to_chart.call(float(mp["x"]), float(mp["z"])), "kind": String(mp["kind"])})
+		out.append({"label": String(mp["label"]), "pos": to_chart.call(float(mp["x"]), float(mp["z"])), "at": Vector2(float(mp["x"]), float(mp["z"])), "kind": String(mp["kind"])})
 	var wp := SettlementReasons.waypoint(session, local_slot)
 	if not wp.is_empty():
 		var p: Vector3 = wp["pos"]
-		out.append({"label": String(wp.get("title", wp.get("label", ""))), "pos": to_chart.call(p.x, p.z), "kind": "waypoint"})
+		out.append({"label": String(wp.get("title", wp.get("label", ""))), "pos": to_chart.call(p.x, p.z), "at": Vector2(p.x, p.z), "kind": "waypoint"})
 	return out
 
 
@@ -1798,6 +1822,7 @@ func _spawn_local_player() -> void:
 	_staff_blow_id = -1
 	_cast_press_id = -1
 	player_actor.slot = local_slot
+	player_actor.spared = PlaceMagic.spare.bind(weakref(self))
 	_downed_t = -1.0                # a new body stands: a fall before the load is not this one's
 	world.add_player_body(player_actor)
 	player_actor.downed.connect(func(info: Dictionary) -> void: _down_info = info)   # cloud T config: who downed him
@@ -4352,6 +4377,9 @@ func _ensure_gear() -> void:
 		valley_gear = ValleyGear.new()
 		add_child(valley_gear)
 		valley_gear.bind(self, local_slot)
+		if hud_orchestrator != null and is_instance_valid(hud_orchestrator) and hud_orchestrator.screens_host != null:      # made after the hub was bound
+			var host_gear := valley_gear
+			hud_orchestrator.screens_host.with_screen(&"inventory", func(s: Control) -> void: (s as InventoryScreen).gear_host = host_gear, "gear_host")
 
 
 func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
@@ -5093,6 +5121,7 @@ func action_cast_composed(index: int = -1) -> Dictionary:
 	var recipe := sp.select_composed_spell(local_slot, index) if index >= 0 else (sp.m9_bridge.selected_composed_of(local_slot) if sp.m9_bridge != null else {})
 	if recipe.is_empty():
 		return {"ok": false, "why": ScreenWords.w("valley.living.no_composed_spell")}
+	recipe = ValleyMagicLife.feed(self, local_slot, recipe)      # cloud SK: what the reagent pouch adds
 	var shot := _solve_shot(34.0, 0.0, 0.4)
 	var from: Vector3 = shot["muzzle"]
 	var to: Vector3 = shot["aim_point"]
@@ -5818,6 +5847,7 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
 	BodyMarks.on_blow(self, hit_info)
+	PlaceMagic.on_hit(self, hit_info)
 	# cloud SK magic: the second and later bodies of one spell do not wear the staff again, and what burns on in a
 	# body is no blow of the hero's: no wear, no freeze, no kick (a death by it is still his).
 	var sk_src := String(hit_info.get("source", "melee"))
