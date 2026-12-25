@@ -282,6 +282,8 @@ static func _make(seed: int, town: Dictionary, kid: String, index: int, building
 			staff.append({"name": nm0, "role": String(st.get("role", "")), "shift": String(st.get("shift", "day"))})
 		si += 1
 	var keeper := String((staff[0] as Dictionary)["name"]) if not staff.is_empty() else fam
+	if own and not staff.is_empty():       # whoever of the town keeps it, by the given name: "Saint van Rietveen's" is no saint
+		fam = keeper.get_slice(" ", 0)
 	var forms: Array = (k.get("words", {}) as Dictionary).get("names", ["{owner}"]) as Array
 	var form := String(RealmRng.pick_from(forms, seed, ent, RealmRng.STREAM_TWN_LIFE, key, 3))
 	var nm := fill(form, {"owner": fam, "town": String(town.get("name", ""))})
