@@ -129,8 +129,9 @@ func _boots(a: RigActor, way: Vector3, flat := false) -> Dictionary:
 	var was := NAN
 	var skin := cloth_and_boots(a.rig)
 	var v := Vector3.ZERO
-	a.rig._cloak_off.x = -1.0             # it hangs as it does when he has long stood
 	for f in 330:
+		if f == 40:
+			a.rig._cloak_off.x = -1.0             # it hangs as it does when he has long stood
 		v = v.move_toward(way if f >= 60 and f < 270 else Vector3.ZERO, GAIN * DT)
 		a.anim.speed = v.length()
 		a.anim.local_vel = v
@@ -269,7 +270,7 @@ static func boots_through(rig: VoxelRig, skin: Array, flat := false) -> Array:
 			var back := cloth.intersect_ray(p, Vector3.FORWARD)
 			if not back.is_empty():
 				out[7] = minf(out[7], (p.z - (back["position"] as Vector3).z) * 100.0)
-	for c: Array in skin[2]:
+	for c: Array in skin[2] + skin[3]:
 		var p := _skinned(c, xf)
 		if p.x < box.position.x or p.x > box.end.x or p.y < box.position.y or p.y > box.end.y or p.z > 0.0:
 			continue
