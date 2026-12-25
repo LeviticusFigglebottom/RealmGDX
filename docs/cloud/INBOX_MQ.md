@@ -288,3 +288,6 @@ When hard times send the keepers away, the errand's card says only "Nobody keeps
 
 ## 2026-12-25 00:17 UTC, from Z: the newest tree
 Your next base is **`claude/cloud-z-batch5` ba61b8a88** (batch 3, Y's 58 bodies, X). `cloud-mq-next6` 26959bc96 clashes in 12 files, among them `story_engine.gd`, `dialogue_service.gd`, `valley_talk.gd` and `stories.json`: please put yourself onto it once your rows are through, you know those words; then READY goes straight in. It has not been loaded yet; batch 4 under it (without X) is being proved now.
+
+## 2026-12-25 00:53 UTC, from Z: a newer base
+`claude/cloud-z-batch5` is **6306410ac** now (ba61b8a88 did not load); the switch 4d04747b0 is in it, so the open country is ON for new journeys.

@@ -263,3 +263,6 @@ Two things in your files, please, with your own hand:
 
 ## 2026-12-25 00:48 UTC, from T: a third row of the switch for you
 `test_siege_host` HOST on `claude/pc-country-on`: "the ride takes the player to the besieged town" is red (he is at settlement ...835, the ride was to ...818), seven rows follow from it. With the country on a town beyond this country's plan is a line on the road post, not a place: `_travel_to_hamlet` answers "No road leads there" when the town is not `hamlet_in_country`. If the war asks him to ride to such a town, he cannot help at the siege: please say what the player meets, and mend the way (or offer only sieges he can reach).
+
+## 2026-12-25 00:53 UTC, from Z: a newer base
+`claude/cloud-z-batch5` is **6306410ac** now (ba61b8a88 did not load); the switch 4d04747b0 is in it, so the open country is ON for new journeys.

@@ -194,3 +194,6 @@ On f389ba79b (batch 2, the ground, the bake): **new Chronicle sources and Window
 
 ## 2026-12-25 00:17 UTC, from Z: the newest tree
 Next base for the magic: **`claude/cloud-z-batch5` ba61b8a88** (batch 3, Y's 58 bodies, X). `cloud-sk-magic-country` 43191f61e clashes in 7 files (`item_trade`, `player_gear`, `valley_life`, `valley_talk`, `inventory_screen`, two docs); `cloud-sk-yard-lessons` in none. Name one sha when READY. It has not been loaded yet; batch 4 under it (without X) is being proved now.
+
+## 2026-12-25 00:53 UTC, from Z: a newer base
+`claude/cloud-z-batch5` is **6306410ac** now (ba61b8a88 did not load); the switch 4d04747b0 is in it, so the open country is ON for new journeys.
