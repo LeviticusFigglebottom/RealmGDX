@@ -224,6 +224,9 @@ const NOSE_M := 1.8                   # ... and never round one who stands there
 const SHUT_MS := 3000                 # so long a site waits for a body where only its middle is known
 const GROUND_SOON_M := 160.0          # ground missing so near his way: it goes before the houses' craft
 var _short := false                   # it is missing now
+## A held arrival's block goes to the pool ahead of the low-priority jobs. Those have three threads of ten, one on four cores, and the
+## silhouettes, the stores and the far trees asked for before he came stood in front of the ground he waits for.
+var held_ahead := true                # (tests: false, as it was)
 var _all_held := false                # an arrival is held and nobody else plays meanwhile: nobody sees the frames
 var _misc_steps: Array[Callable] = []  # main-thread steps that belong to no block
 var _commit: Array[Block] = []
@@ -1068,7 +1071,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 		best.gen += 1
 		best.t0 = Time.get_ticks_msec()
 		best.out = {}
-		best.task = _start(WorkerThreadPool.add_task(_block_task.bind(best), lead_s > 0.0 and best_d < GROUND_SOON_M, "region block"))
+		best.task = _start(WorkerThreadPool.add_task(_block_task.bind(best), (held_ahead and best_d < 0.0) or (lead_s > 0.0 and best_d < GROUND_SOON_M), "region block"))
 		_changed("block begun")
 
 

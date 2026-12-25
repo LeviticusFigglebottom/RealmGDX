@@ -310,6 +310,38 @@ func _world_gates() -> void:
 	_ok(served and _stands(vw, a) and _stands(vw, b) and a.global_position.distance_to(b.global_position) > 690.0 and vw.respawns == 0,
 		"W4 two bodies %.0f m apart both keep live ground for seven seconds (camera %.0f m from the far one)" % [a.global_position.distance_to(b.global_position), cam.global_position.distance_to(a.global_position)])
 
+	# W4b: the pool's low-priority lane is full of jobs that do not end (silhouettes, stores): his ground comes all the same. Planted: as it
+	# was, his block in that lane too: he hangs there until the lane is free.
+	for plant: bool in [false, true]:
+		vw.arrive(a, home.call(0))
+		vw.arrive(b, home.call(1))
+		vw.arrive(c, home.call(2))
+		cam.global_position = Vector3(vw.player_spawn.x, 40, vw.player_spawn.z)
+		t0 = Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < WAIT_MS and not gone.call():
+			await physics_frame
+		var gate := Semaphore.new()
+		var full: Array[int] = []
+		for _i in OS.get_processor_count() + 8:
+			full.append(WorkerThreadPool.add_task(func() -> void: gate.wait(), false, "test: a full lane"))
+		rg.held_ahead = not plant
+		vw.arrive(a, p1)
+		t0 = Time.get_ticks_msec()
+		while vw.is_held(a) and Time.get_ticks_msec() - t0 < (8000 if plant else 50000):
+			await physics_frame
+		var took := Time.get_ticks_msec() - t0
+		var held := vw.is_held(a)
+		for _t in full:
+			gate.post()
+		for t: int in full:
+			WorkerThreadPool.wait_for_task_completion(t)
+		rg.held_ahead = true
+		if plant:
+			_ok(held, "W4b planted: with his block in the full lane he is still held after %d ms" % took)
+			await _watch(vw, [a])
+		else:
+			_ok(not held and rg.collision_live(p1.x, p1.z), "W4b his ground comes past a full lane of scenery jobs (%d ms)" % took)
+
 	# W5: ground that never comes.
 	vw.arrive(a, home.call(0))
 	vw.arrive(b, home.call(1))
