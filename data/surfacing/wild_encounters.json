@@ -180,7 +180,7 @@
             "hp": -6,
             "minutes": 10,
             "trace": "paid_toll",
-            "outcome": "They laugh, cuff you about the head and take the toll anyway."
+            "outcome": "They laugh, cuff you about the head and take their {toll} {money} anyway."
           }
         },
         {

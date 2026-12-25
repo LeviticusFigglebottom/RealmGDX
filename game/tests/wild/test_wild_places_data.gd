@@ -208,7 +208,27 @@ func _run() -> void:
 		var does := String((wp.data["boons"][bn] as Dictionary)["does"])
 		kinds[does] = int(kinds.get(does, 0)) + 1
 	_gate("WD17", kinds.size() == 14 and int(kinds["luck"]) == 1 and kinds.values().max() * 3 <= (wp.data["boons"] as Dictionary).size() and kinds.keys().all(func(k: String) -> bool: return String((wp.data["words"]["does"] as Dictionary).get(k, "")) != ""),
-		"seven things a blessing can do, each said in words, none more than a third of them", str(kinds))
+		"fourteen things a blessing can do, each said in words, none more than a third of them", str(kinds))
+	# WD19: whoever takes his money on the road says how much, on the button or after it (PR's blind playing: 11 and 14 coppers gone)
+	var enc: Dictionary = DataRoot.load_json("surfacing/wild_encounters.json")
+	var takes := [0]
+	var silent := func(c: Dictionary) -> Array:
+		var out: Array = []
+		for part: String in ["", "win", "lose"]:
+			var e: Dictionary = c if part == "" else c.get(part, {})
+			var sum := str(e.get("money", ""))
+			if sum.begins_with("-"):
+				takes[0] += 1
+				var named := "{%s}" % sum.trim_prefix("-")
+				if not String(e.get("outcome", "")).contains(named) and (part != "" or not String(c["label"]).contains(named)):
+					out.append("%s %s: %s" % [c["id"], part, e.get("outcome", "")])
+		return out
+	var mute: Array = []
+	for k: String in enc["kinds"]:
+		for c: Dictionary in enc["kinds"][k].get("choices", []):
+			mute.append_array(silent.call(c))
+	var fault: Array = silent.call({"id": "talk", "label": "Talk your way past", "lose": {"money": "-toll", "outcome": "They take the toll anyway."}})
+	_gate("WD19", mute.is_empty() and int(takes[0]) >= 9 and fault.size() == 1, "whoever takes his money on the road names the sum (planted: a line that does not)", "%d takings, silent %s" % [takes[0], mute])
 	# WD15: what an act brings is told in the place's own words, never another's (QA audit 8: rope in the manor, sand on the moor).
 	var shared := _shared_words(wp)
 	var plant := WildPlaces.new(wp.data.duplicate(true))
