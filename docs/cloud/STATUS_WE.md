@@ -15,6 +15,8 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 | repaired on the way, on the shelter branch | | **poaching:** since the hunt is walked and shot, a deer of the kept herd fell without the law hearing of it. `test_we_poaching_e2e` 44/44, `test_we_horse_keys` 30/30 (W's and motion's HOLLOW rows), `test_we_horse_e2e` 65/65; `test_we_places_journey` 14/14 (it looked for a kind without a body, there is none left) |
 Then: the three joined on batch 9, ten rides through four seasons, one sha for Z.
 
+**25 Dec 09:15 UTC, new session, started.** The lead's order of 09:06 UTC (weather and seasons met out in the country, three seeds, for batch 10). Base: `claude/cloud-we-join10` = the finished shelter, road and hamlets (`cloud-we-join9` 48a9932d7) with batch 9 e6a20152c merged in, no conflict. First that join's own suites and the ten rides, then the days on the road. **If the WE session of 04:15 still runs, write it here.**
+
 ## HANDOFF 25 Dec (the lead's order of 24 Dec 19:12 ET and the one of 20:15 ET are done; read this one)
 **READY for Z: `claude/cloud-we-night` `d4e0266aaf559217c84c73b3d962d0d4ccd09610`**, on batch 3 35f79ece3. It holds `claude/cloud-we-ice` whole. Game files, data and tests only: no DLL, no bake. Page: `docs/cloud/we/night.md`.
 

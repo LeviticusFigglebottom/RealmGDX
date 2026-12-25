@@ -1,5 +1,14 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-25 09:50 UTC. READY, the fourth sha: `claude/cloud-y-land9` `31dab73f2a0bd6cdd6f4d0e5472362318e6845c5`**, on batch 9 (its head e6a20152c is joined). No C++, no libraries. No place of any country moves by it.
+- **In it:** the lead's two lists (the ground's own colour, earth in every slope, no lawns, ways and signs from the road, shores), the wolves by day, threads for each kind of world, nothing found from inside a town's streets, houses one can enter, getting down from the saddle at a place, a missing material fails a test.
+- **On f7a5db4b7, this sha before it took batch 9's head in (loads, signs and the hermit are being run again on it):** 3,338 scripts load, place_signs 5/5, contract of my own twelve kinds green, `test_place_materials` 5/5 (its code; run just before the commit), theme lint (one finding, batch 9's own, mended there since).
+- **One to four commits before:** contract 843/843, walk 606/606 and W's kinds on steep land 133/133, country_places 8/8, places_data 20/20, `place_bodies_stand`: hermit and nomads on seed 5 24/24, on seed 1 with lighthouse and hillfort all green but one row, that one cured (15/15).
+- **On its parents on batch 8:** wolves 5/5, onward threads 14/14 in five worlds, first hour, living den, live combat, G32, places_journey, nature.
+- **Scenic places:** the whole `scenic_stand` ran out of its half hour (82 rows green, eight red). The red forms were asked again without the night's hunters, four of them: 26/26. The whole is not green in one run.
+- **Red:** `test_valley_mounts` 111/112, the horse's tick costs 138 µs of 100 on this box, without my change as well. **NOT seen by me:** the country on a screen.
+- **Next: `claude/cloud-y-fronts`** (houses look to the road, dens off the camps' grounds), for new journeys: apart 4/4, region_lay, country_kept, country_nests seed 11 8/8. It is brought onto this sha now.
+
 **2026-12-25 07:05 UTC. On batch 9 now: `claude/cloud-y-land9` 99d55cb59 = the lead's two lists + batch 9. Its last round runs; I name the sha when it is through.**
 - **Houses one could not enter (GT3's BS6, BS3):** the hermit's block and table, the nomads' fire, and five more the wider walk found: slot canyon (what a rite left there), hillfort, drowned village (ropes and beam once the chest is robbed), wreckers' light (its first steps were missing), lighthouse (its upper landing on one seed of eight). All 27 kinds with an inside were walked on eight seeds, with everything done there that can be done (new row PW7); each of the seven is green alone since its cure, the whole is being walked again.
 - **The wolves:** `test_wolves_wary` 5 of 5. First hour, living den, live combat, G32, onward journey, places_data 20/20 green on the parents.
