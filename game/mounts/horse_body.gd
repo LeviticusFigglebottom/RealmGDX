@@ -160,7 +160,7 @@ var _fan_dir := Vector3.ZERO
 var _detour_t := 0.0
 var _past_side := 1.0
 var _passing := false
-var along_ground := true            # test_horse_ride plants false: she looks far ahead level
+var along_ground := true            # test_horse_ride plants false: she looks level
 var sees_walls := true              # test_horse_ride plants false: she looks no farther than her chest
 var _detour_clear := 0.0
 
@@ -667,8 +667,9 @@ func _wall_along(p: Vector3, d: Vector3, up: float) -> bool:
 	return is_finite(_wall_at(p, d, up, BODY_HALF + 0.6))
 
 
-## How far along `d` a wall stands, looking `reach` metres (INF: none). Farther than her chest she looks along the ground, and the
-## ground itself is none: it climbs in steps of half a metre, and looked at level a hill was a wall to brake and turn aside for.
+## How far along `d` a wall stands, looking `reach` metres (INF: none). She looks along the ground, and the ground itself is none (what
+## of it she cannot climb is &"slope"): it climbs in steps of half a metre, and looked at level a hill was a wall to brake and turn
+## aside for, and a steep one she can climb a wall to stand before.
 func _wall_at(p: Vector3, d: Vector3, up: float, reach: float) -> float:
 	if not is_inside_tree():
 		return INF
@@ -677,14 +678,14 @@ func _wall_at(p: Vector3, d: Vector3, up: float, reach: float) -> float:
 		return INF
 	var from := p + Vector3(0.0, WALL_RAY_Y + up, 0.0)
 	var to := from + d * reach
-	var long := reach > BODY_HALF + 0.65 and along_ground
-	if long:
-		to.y = terrain.ground_y(to.x, to.z) + WALL_RAY_Y + up
+	if along_ground:
+		var there := terrain.ground_y(to.x, to.z) + WALL_RAY_Y
+		to.y = maxf(from.y, there) if up > 0.0 else there      # (over a bank she looks from its top)
 	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1, exclude))
 	if hit.is_empty() or (hit["normal"] as Vector3).y >= 0.6:
 		return INF
 	var at := hit["position"] as Vector3
-	if long and maxf(terrain.ground_y(at.x + d.x * 0.3, at.z + d.z * 0.3), terrain.ground_y(at.x, at.z)) > at.y - 0.15:
+	if along_ground and maxf(terrain.ground_y(at.x + d.x * 0.3, at.z + d.z * 0.3), terrain.ground_y(at.x, at.z)) > at.y - 0.15:
 		return INF
 	return Vector2(at.x - from.x, at.z - from.z).length()
 
