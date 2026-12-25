@@ -264,15 +264,19 @@ func _r(k: String, def: Variant) -> Variant:
 ## Does this kind of place lead below (tag dungeon_entry)? Then its places are the region's dungeon sites, each with its body, its mouth
 ## and what lies behind it (RegionSites.plan_mouths); a second one here would be a card with nothing behind it.
 static var _mouths: Dictionary = {}
+static var _mouths_lock := Mutex.new()     # the country is laid on workers
 
 static func has_mouth(poi: String) -> bool:
+	_mouths_lock.lock()
 	if _mouths.is_empty():
 		var out := {"": true}
 		for p: Variant in WildPlaces.load_json("biomes/_pois.json").get("pois", []):
 			if p is Dictionary and ((p as Dictionary).get("tags", []) as Array).has("dungeon_entry"):
 				out[String((p as Dictionary).get("id", ""))] = true
 		_mouths = out
-	return _mouths.has(poi)
+	var has := _mouths.has(poi)
+	_mouths_lock.unlock()
+	return has
 
 
 ## The biome's deck: [{poi, w}] of kinds this file knows, not skipped, sorted by id.
