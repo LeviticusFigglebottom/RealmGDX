@@ -382,6 +382,8 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 			herd.half = PoiBody.half_of(String(r["kind"]))
 			herd.floor_y = node.global_position.y
 			herd.terrain = terrain
+			if made.get("ways") != null:
+				herd.floor_of = (made["ways"] as PlaceWays).floor_at
 			herd.way_of = func(from: Vector3, to: Vector3) -> PackedVector3Array: return _way(u, from, to)
 			u["herd"] = herd
 	if visuals and not bs.is_empty():

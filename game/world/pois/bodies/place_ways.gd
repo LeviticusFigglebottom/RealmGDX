@@ -4,12 +4,14 @@ extends RefCounted
 ## grew the body; asked on the main thread, some tenths of a millisecond a way. Metres, local to the body.
 
 const MAN := {"radius": 2.0, "height": 14, "step": 2, "max_drop": 2}      # voxels of 0.125 m: 0.5 m wide, 1.75 m high
-const STANDS: Array[String] = ["person", "work", "watch", "seat", "fire", "inside"]
+const STANDS: Array[String] = ["person", "beast", "work", "watch", "seat", "fire", "inside"]
 const SNAP_M := 1.0                       # a spot against a wall is come to this near
 
 var nav: VoxelNav = null
 var front := Vector3.ZERO              # where one comes onto its ground, his feet on what is there
 var _off := Vector3.ZERO
+var _floor := PackedByteArray()        # by column: the layer one stands on, for places whose beasts go about
+var _wide := 0
 
 
 ## `c` is changed: the land is laid under what stands on it.
@@ -27,6 +29,15 @@ func _init(kind: String, c: PoiCanvas, land: PackedInt32Array) -> void:
 	while y0 > 0 and c.vol.get_voxel(i0, y0 - 1, k0) == 0:
 		y0 -= 1
 	front = (Vector3(i0, y0, k0) + Vector3(0.5, 0.0, 0.5) - _off) / PoiCanvas.INV
+	if (PoiBody.row(kind).get("beasts", []) as Array).any(func(b: Dictionary) -> bool: return b.has("out")):
+		_wide = c.sx
+		_floor.resize(c.sx * c.sz)
+		for k in c.sz:
+			for i in c.sx:
+				var y := c.gy + 2
+				while y > 0 and c.vol.get_voxel(i, y - 1, k) == 0:
+					y -= 1
+				_floor[i + k * c.sx] = y
 	nav = VoxelNav.new()
 	nav.setup(Vector3i.ZERO, Vector3i(c.sx, c.sy, c.sz), MAN)
 	nav.load_volume(c.vol, Vector3i.ZERO, Vector3i(c.sx, c.sy, c.sz))
@@ -59,6 +70,15 @@ static func _sunk(c: PoiCanvas, i: int, y: int, k: int) -> bool:
 		if y - q >= 0 and c.vol.get_voxel(i, y - q, k) != 0:
 			return true
 	return false
+
+
+## The height one stands at there (metres, local), NAN outside its ground or where nobody asked for it.
+func floor_at(x: float, z: float) -> float:
+	var i := floori(x * PoiCanvas.INV + _off.x)
+	var k := floori(z * PoiCanvas.INV + _off.z)
+	if i < 0 or i >= _wide or k < 0 or k * _wide + i >= _floor.size():
+		return NAN
+	return (float(_floor[i + k * _wide]) - _off.y) / PoiCanvas.INV
 
 
 ## Empty when one cannot go there on foot.

@@ -1,6 +1,7 @@
 extends SceneTree
 ## The beasts of a place that graze by day (PlaceHerd), on land made for the test.
-##   PH1  by day the flock is out before the place, apart, off road, water, wood and steep ground, and the dog is by its master
+##   PH1  by day the flock is out before the place, apart, off road, water, wood and steep ground, and the dog is by its master, on the ground
+##        that is there
 ##   PH2  the hour comes while somebody looks: they walk, no step longer than a walk is, out by the gate and home again
 ##   PH3  they look for other grass through the day, and never far
 ##   PH4  folded by the player's hand they stay in; where there is no grass they stay in
@@ -44,6 +45,7 @@ func _herd(land: Land) -> Herd:
 	h.half = HALF
 	h.floor_y = 21.0
 	h.terrain = land
+	h.floor_of = func(x: float, _z: float) -> float: return -1.0 if x < 0.0 else 0.0      # the yard falls away on her side
 	h.gate = _at(Vector3(4.0, 0.0, 2.0))
 	h.front = _at(Vector3(1.0, 0.0, 8.0))
 	for i in 5:
@@ -61,7 +63,7 @@ func _at(p: Vector3) -> Vector3:
 
 
 func _hooks(kind: String) -> Array:
-	return [{"kind": kind, "pos": _at(Vector3(-2.0, 0.0, 6.0)), "yaw": YAW}] if kind == "person:day" else []
+	return [{"kind": kind, "pos": _at(Vector3(-2.0, -1.0, 6.0)), "yaw": YAW}] if kind == "person:day" else []
 
 
 func _pos(h: Herd) -> Array:
@@ -106,7 +108,7 @@ func _run() -> void:
 	var wrong := _out_right(h)
 	var dog: Dictionary = h.beasts[5]["rec"]
 	var master: Vector3 = _hooks("person:day")[0]["pos"]
-	_gate("PH1", wrong == "" and dog["pos"].distance_to(master) < 1.6 and dog["clip"] == "sit" and h.beasts.slice(0, 5).all(func(b: Dictionary) -> bool: return b["rec"]["clip"] == "graze"),
+	_gate("PH1", wrong == "" and Vector2(dog["pos"].x - master.x, dog["pos"].z - master.z).length() < 1.3 and is_equal_approx(dog["pos"].y, 20.0) and dog["clip"] == "sit" and h.beasts.slice(0, 5).all(func(b: Dictionary) -> bool: return b["rec"]["clip"] == "graze"),
 		"by day the flock grazes before the place, the dog by its master", "%s, dog %.1f m from her, %s" % [wrong, dog["pos"].distance_to(master), dog["clip"]])
 	var lazy := _herd(Land.new())
 	lazy.tend(3.0, false, _hooks, {})

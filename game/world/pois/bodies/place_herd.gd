@@ -20,6 +20,7 @@ var half := Vector2.ZERO
 var floor_y := 0.0
 var terrain: WildPlaces.Terrain = null
 var way_of := Callable()                 # (from, to) -> PackedVector3Array: round what stands in the yard
+var floor_of := Callable()               # (x, z) from its middle -> the yard's height there over `floor_y`, NAN: the land's own
 var gate := Vector3.INF                  # where they come out of the fold
 var front := Vector3.INF
 var _started := false
@@ -177,7 +178,10 @@ func step(dt: float) -> void:
 		rec["pos"] = pos
 
 
-## The yard's own floor within it, the land outside.
+## What it stands on: the yard's own ground within it (raised under the fold, fallen away beside it), the land outside.
 func _y(p: Vector3) -> float:
 	var q := PoiBody.turn(Vector2(p.x, p.z) - mid, -yaw)
-	return floor_y if absf(q.x) <= half.x and absf(q.y) <= half.y else terrain.height(p.x, p.z)
+	if absf(q.x) > half.x or absf(q.y) > half.y:
+		return terrain.height(p.x, p.z)
+	var up: float = floor_of.call(q.x, q.y) if floor_of.is_valid() else 0.0
+	return terrain.height(p.x, p.z) if is_nan(up) else floor_y + up
