@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2026-12-25 11:53 UTC (running: 1225_110728_look_gt10 test_out_of_the_water; 93 suites waiting)
+Heartbeat: 2026-12-25 12:07 UTC (running: 1225_111441_z-b9-core_gt10 test_db_bots, 1225_115814_dungeons_gt10 test_region_entrances, 1225_115814_dungeons_gt10 test_every_script_loads; 89 suites waiting)
 
 What GT10 runs is in the `gate/RES_*_gt10.md` files and in the RES files signed GT10; each is pushed as its suite ends.
 
