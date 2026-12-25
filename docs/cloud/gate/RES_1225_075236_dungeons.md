@@ -1,6 +1,6 @@
-# Result 1225_075236_dungeons (part, 4 to come, by GT6)
+# Result 1225_075236_dungeons (part, 3 to come, by GT6)
 - branch: claude/prod-mouths @ 4d7bd186; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 4 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 0
+- **2 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 0
 
 Taken by GT6 whole, 07:53 UTC: test_db_mouths_walk first, then test_db_mouths, test_site_dungeon_entrance, test_region_entrances, then test_country_kept.
 
@@ -16,6 +16,7 @@ The unmarked test_db_mouths (rc -15) I stopped as well: it had read the mended l
 | test_db_mouths | 4d7bd186 | **FAIL** rc=-15 | 72 | 3.1 | 0 |
 | test_db_mouths_walk [--fixed-fps 60] | 4d7bd186 | **FAIL** rc=-15 | 185 | 3.2 | 56 |
 | test_db_mouths (ease_mended) | 4d7bd186 | pass | 249 | 3.3 | 0 |
+| test_db_mouths_walk (ease_mended) [--fixed-fps 60] | 4d7bd186 | pass | 327 | 3.5 | 0 |
 
 **test_db_mouths** @ 4d7bd186 (rc=-15, 72 s)
 ```
@@ -130,4 +131,78 @@ SCRIPT ERROR: Invalid call. Nonexistent function 'prefab' in base 'GDScript'.
 SCRIPT ERROR: Invalid access to property or key 'door' on a base object of type 'Dictionary'.
   [PASS] MW4 altar_ring hold 1: never held up
 SCRIPT ERROR: Invalid access to property or key 'door' on a base object of type 'Dictionary'.
+```
+
+test_db_mouths_walk (ease_mended) [--fixed-fps 60] @ 4d7bd186, lines asked for:
+```
+  [PASS] MW4 altar_ring hold 1: never held up
+  [PASS] MW4 altar_ring delve 3: never held up
+  [PASS] MW4 barrow_mound delve 3: never held up
+  [PASS] MW4 barrow_mound den 1: never held up
+  [PASS] MW4 black_tower den 1: never held up
+  [PASS] MW4 black_tower deep_delve 6: never held up
+  [PASS] MW4 blight_crater deep_delve 6: never held up
+  [PASS] MW4 blight_crater hold 1: never held up
+  [PASS] MW4 bone_chapel hold 1: never held up
+  [PASS] MW4 bone_chapel delve 3: never held up
+  [PASS] MW4 buried_street delve 3: never held up
+  [PASS] MW4 buried_street den 1: never held up
+  [PASS] MW4 cave_mouth den 1: never held up
+  [PASS] MW4 cave_mouth deep_delve 6: never held up
+  [PASS] MW4 crypt_stair deep_delve 6: never held up
+  [PASS] MW4 crypt_stair hold 1: never held up
+  [PASS] MW4 drowned_shaft hold 1: never held up
+  [PASS] MW4 drowned_shaft delve 3: never held up
+  [PASS] MW4 gaol_hatch delve 3: never held up
+  [PASS] MW4 gaol_hatch den 1: never held up
+  [PASS] MW4 geode_mouth den 1: never held up
+  [PASS] MW4 geode_mouth deep_delve 6: never held up
+  [PASS] MW4 hive_mound deep_delve 6: never held up
+  [PASS] MW4 hive_mound hold 1: never held up
+  [PASS] MW4 hold_gate hold 1: never held up
+  [PASS] MW4 hold_gate delve 3: never held up
+  [PASS] MW4 ice_mouth delve 3: never held up
+  [PASS] MW4 ice_mouth den 1: never held up
+  [PASS] MW4 lair_mouth den 1: never held up
+  [PASS] MW4 lair_mouth deep_delve 6: never held up
+  [PASS] MW4 lava_tube_mouth deep_delve 6: never held up
+  [PASS] MW4 lava_tube_mouth hold 1: never held up
+  [PASS] MW4 library_door hold 1: never held up
+  [PASS] MW4 library_door delve 3: never held up
+  [PASS] MW4 manor_steps delve 3: never held up
+  [PASS] MW4 manor_steps den 1: never held up
+  [PASS] MW4 mausoleum_door den 1: never held up
+  [PASS] MW4 mausoleum_door deep_delve 6: never held up
+  [PASS] MW4 mine_adit deep_delve 6: never held up
+  [PASS] MW4 mine_adit hold 1: never held up
+  [PASS] MW4 nest_hole hold 1: never held up
+  [PASS] MW4 nest_hole delve 3: never held up
+  [PASS] MW4 roost_ledge delve 3: never held up
+  [PASS] MW4 roost_ledge den 1: never held up
+  [PASS] MW4 root_door den 1: never held up
+  [PASS] MW4 root_door deep_delve 6: never held up
+  [PASS] MW4 ruined_stair deep_delve 6: never held up
+  [PASS] MW4 ruined_stair hold 1: never held up
+  [PASS] MW4 sap_head hold 1: never held up
+  [PASS] MW4 sap_head delve 3: never held up
+  [PASS] MW4 sea_cave_mouth delve 3: never held up
+  [PASS] MW4 sea_cave_mouth den 1: never held up
+  [PASS] MW4 sewer_grate den 1: never held up
+  [PASS] MW4 sewer_grate deep_delve 6: never held up
+  [PASS] MW4 shrine_porch deep_delve 6: never held up
+  [PASS] MW4 shrine_porch hold 1: never held up
+  [PASS] MW4 sink_pit hold 1: never held up
+  [PASS] MW4 sink_pit delve 3: never held up
+  [PASS] MW4 smoking_vent delve 3: never held up
+  [PASS] MW4 smoking_vent den 1: never held up
+  [PASS] MW4 temple_steps den 1: never held up
+  [PASS] MW4 temple_steps deep_delve 6: never held up
+  [PASS] MW4 tower_door deep_delve 6: never held up
+  [PASS] MW4 tower_door hold 1: never held up
+  [PASS] MW4 warren_hole hold 1: never held up
+  [PASS] MW4 warren_hole delve 3: never held up
+  [PASS] MW4 ziggurat_door delve 3: never held up
+  [PASS] MW4 ziggurat_door den 1: never held up
+  [PASS] MW5 every step of a way in is one he walks up (48 were higher before their sills)
+SUMMARY: 140/140 PASS, 0 FAIL
 ```
