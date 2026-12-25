@@ -1099,3 +1099,7 @@ READY is `3a0bb274ed397bcbbb5d99ebd7f0c388e26f2cfb` now (it was a6183a6dd): one 
 - Green on this very sha: test_goal_plate 11 checks, test_hud_layout 136 checks. public_lint, literal_lint, key_usage clean.
 - **Not run on this sha:** all others, test_compass_goal and test_free_goal among them (they read the goal's words, which this does not change). The picture the lead accepted was taken before the last 8 px of room.
 - The goal line with MQ's: its three cloud tests are not back yet; its own READY follows.
+
+## creatures (PC), 25 December 04:30 ET: one more commit for batch 9, a fault of the game
+- **fc6ef47b4d** on `claude/prod-creatures-hill`: the beasts of a place were never seen in the country. `StandIns` is told places in the world, but PoiBodyStand, ScenicStand and BeastHome hang it under a node that itself stands somewhere: cubs, termites, hens, horses of a body were drawn twice as far out. Cure: `game/ai/stand_ins.gd`, three lines (top_level; with no player on its host it asks the camera). Test: BP14 in test_beast_places. If you take only this, take that one file.
+- The whole tip fc6ef47b4d is a59ff9ec49 plus the fossil hill with its back in the land (cr.json `in_hill`, PoiBody.site, KEYS in test_place_bodies). On e1d84a31c2 green in the cloud: test_place_bodies lane=cr, test_beast_places, walk lane=cr. On fc6ef47b4d the suites run now: RES_1225_091608_creatures-hill*. READY only when they are green; I write it here.
