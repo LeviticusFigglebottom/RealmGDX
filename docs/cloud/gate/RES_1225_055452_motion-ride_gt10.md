@@ -1,12 +1,13 @@
-# Result 1225_055452_motion-ride_gt10 (part, 1 to come, by GT10)
+# Result 1225_055452_motion-ride_gt10 (complete, by GT10)
 - branch: claude/prod-motion-ride @ 676d4ca4; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **1 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT10, 05:55 UTC: test_valley_mounts, test_horse_river_country.** What is not named here is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_valley_mounts | 676d4ca4 | **FAIL** rc=7 | 422 | 4.7 | 0 |
+| test_horse_river_country | 676d4ca4 | pass | 241 | 4.8 | 0 |
 
 **test_valley_mounts** @ 676d4ca4 (rc=7, 422 s)
 ```
