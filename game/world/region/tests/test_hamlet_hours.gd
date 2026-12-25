@@ -13,7 +13,7 @@ extends SceneTree
 ##   HH10 a day laid out twice before anybody is looked at again: each of them still knows which of his places he is at
 ##   HH11 whom a matter has called is drawn at 90 m, however many stand nearer (planted: "crowded")
 ##   HH8  whoever comes into view while he walks stands where the clock has him, not somewhere behind (planted: "twice")
-##   godot --headless --path game --script res://world/region/tests/test_hamlet_hours.gd [-- seeds=1,2,3] [table=1] [plant=still]
+##   godot --headless --path game --script res://world/region/tests/test_hamlet_hours.gd [-- seeds=1,2,3] [table=1] [quarters=1 (hamlets as worldgen lays them by quarter, docs/cloud/QUARTERS.md)] [plant=still]
 ## Planted: VillageDay.planted "still" (the village's day without its beasts, its trade's hands, its rest and its walkers): HH3 to HH7 red.
 
 const Cost := preload("res://world/region/tools/wide_cost.gd")
@@ -74,12 +74,15 @@ func _run() -> void:
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	VillageDay.planted = String(args.get("plant", ""))
 	SettlementCrowd.planted = String(args.get("plant", ""))
+	if args.has("quarters"):
+		Quarter.tool_on = true
+		SettlementPlanner.tool_tiers = [0, 0, 0, 0]
 	var bad := {}
 	for k in range(1, 12):
 		bad[k] = PackedStringArray()
 	var places := 0
 	for sv: int in Array(String(args.get("seeds", "1,2,3")).split(",")).map(func(x: String) -> int: return int(x)):
-		var dz: RegionDesign = (Cost.lay("old_empire", sv, 0) as Dictionary)["design"]
+		var dz: RegionDesign = (Cost.lay("old_empire", sv, RegionSwitch.GROUNDED if args.has("quarters") else 0) as Dictionary)["design"]
 		var w := FakeWorld.new()
 		var rg := FakeRegion.new()
 		rg.design = dz

@@ -7,6 +7,10 @@ extends SceneTree
 ## [-- well]: only the well travelled journeys (country_known_lib.gd, live_well): a companion, something laid down at every place of the
 ## valley, a dungeon half done; seed 2 was saved inside it.
 ## plant=shifted: a place he knows is a metre off. plant=valley: the valley's places get their bodies whoever has been there. The test fails.
+##
+## The first of these openings also gives him the kinds of place that stand on ground of their own, where he has not been (ValleyPlaces.
+## grow_country): there are such, none near his track, a mark or anything that was there, and the next opening has the same ones.
+## plant=blind: they are laid as if he had been nowhere. The test fails.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const Basin := preload("res://scenes/valley/valley_landscape_builder.gd")
@@ -206,8 +210,10 @@ func _run() -> void:
 		f.store_buffer(FileAccess.get_file_as_bytes(FIX % which + "_f3.rlmsav.gz").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
 		f.close()
 		var name := ("travelled, " if well else "") + "seed %d" % seed_v
+		var first: Array = []
 		_lies = ""
 		for turn: String in ["opened", "saved by today's game and opened again"]:
+			ValleyPlaces.blind = args.has("plant=blind")
 			var lv: LivingValley = await Lib.open(self, tmp, {"seed": seed_v, "save_path": p})
 			for _i in 120:
 				await physics_frame
@@ -235,6 +241,18 @@ func _run() -> void:
 				now[one][0] = float(now[one][0]) + 1.0
 			var off := _moved(now, was)
 			_ok((off["by"] as Dictionary).is_empty(), "%s: all %d things of the country he knows are where they were, %d are new %s" % [here, was.size(), off["new"], str([off["by"], off["first"]])])
+			var grown := now.keys().filter(func(id: String) -> bool: return id.begins_with("place:") and not was.has(id))
+			var near: Array = []
+			for id: String in grown:
+				var at := Vector2(now[id][0], now[id][2])
+				if _been(lv, at, 80.0):
+					near.append(id)
+				for old: String in was:
+					var o: Array = was[old]
+					if not old.get_slice(":", 0) in ["road", "river", "house", "hamlet"] and at.distance_to(Vector2(o[0], o[2] if old.get_slice(":", 0) in ["place", "nest"] else o[1])) < 8.0:
+						near.append([id, old])
+			_ok(grown.size() >= 1 and near.is_empty() and (turn == "opened" or grown == first), "%s: %d new places, none where he has been or on anything that was there %s" % [here, grown.size(), str(near.slice(0, 5))])
+			first = grown
 			var his := Known.his(lv)
 			var found: Array = did["found_ids"] if well else [String(want["did"]["place"])]
 			found.sort()

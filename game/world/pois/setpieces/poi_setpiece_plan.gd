@@ -66,7 +66,7 @@ static func wet(design: RegionDesign, x: float, z: float, margin := 0.1) -> bool
 	var h := 0.0
 	var edge := 0.0
 	var w := RegionDesign.NO_WATER
-	if design.native != null:
+	if is_instance_valid(design.native):
 		var nv: PackedFloat64Array = design.native.call(&"node_values", x, z)
 		h = nv[0]
 		edge = nv[RegionDesign.O_EDGE + 1]

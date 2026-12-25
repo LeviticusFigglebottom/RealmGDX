@@ -83,3 +83,48 @@ static func parts(id: String, half_len: float, half_width: float, drop: float) -
 				out.append([Vector3(e2 * half_len, -0.18 + 0.32 * float(c), side * (half_width + 0.06)), Vector3(cw, 0.3, cw), pick.call(stone, 16000 + c + int(e2 * 7.0 + side * 3.0) + 20)])
 			out.append([Vector3(e2 * half_len, 1.32, side * (half_width + 0.06)), Vector3(0.6, 0.1, 0.6), Color(String(look.get("cap", stone[0])))])
 	return out
+
+
+## A landing's jetty: the same boards on two rows of piles, no rail, its x running out over the water. Every other pile stands up to be tied to, the two
+## at the head higher; a ladder down to the boats, ropes in turns on the mooring piles.
+static func jetty(id: String, half_len: float, half_width: float, drop: float) -> Array:
+	var look: Dictionary = _ThemeData.table(LOOK_REL)
+	var oak: Array = look.get("planks", ["#777777"])
+	var rail: Array = look.get("rails", oak)
+	var out: Array = []
+	var sd := absi(RealmRng.hash_string(id))
+	var draw := func(k: int) -> float: return RealmRng.draw_f01(sd % 1000003, 7, RealmRng.STREAM_GEN_LOOK, k)
+	var pick := func(a: Array, k: int) -> Color:
+		var c := Color(String(a[mini(int(float(draw.call(k)) * float(a.size())), a.size() - 1)]))
+		return c.lightened(0.05 * float(draw.call(k + 50000))) if float(draw.call(k + 90000)) < 0.5 else c.darkened(0.08 * float(draw.call(k + 50000)))
+	# ---- the planks
+	var x := -half_len
+	var n := 0
+	while x < half_len - 0.02:
+		var w := minf(0.21 + 0.11 * float(draw.call(n)), half_len - x)
+		var up := -0.012 * float(draw.call(1000 + n))
+		var over := 0.03 + 0.07 * float(draw.call(2000 + n))          # each sawn to its own length
+		out.append([Vector3(x + w * 0.5, up - 0.04, 0.0), Vector3(maxf(w - 0.018, 0.05), 0.08, (half_width + over) * 2.0), pick.call(oak, 3000 + n)])
+		x += w
+		n += 1
+	# ---- stringers under them
+	for z: float in [-half_width + 0.3, half_width - 0.3]:
+		out.append([Vector3(0.0, -0.21, z), Vector3(half_len * 2.0, 0.26, 0.22), pick.call(rail, 4000 + int(z * 10.0))])
+	var bays := maxi(int(round(half_len * 2.0 / 2.2)), 2)
+	for i in range(0, bays + 1):
+		var px := -half_len + 0.14 + (half_len * 2.0 - 0.28) * float(i) / float(bays)
+		out.append([Vector3(px, -0.4, 0.0), Vector3(0.18, 0.16, half_width * 2.0 + 0.3), pick.call(rail, 4100 + i)])
+		for side: float in [-1.0, 1.0]:
+			var tall := 0.95 if i == bays else (0.62 if (i + int(side > 0.0)) % 2 == 0 and i > 0 else -0.1)
+			var lean := Basis(Vector3(1, 0, 0), side * (0.02 + 0.03 * float(draw.call(4200 + i * 2 + int(side)))))
+			var z := side * (half_width + 0.1)
+			var long := tall + drop + 0.6
+			out.append([Vector3(px, tall - long * 0.5, z), Vector3(0.22, long, 0.22), pick.call(rail, 4300 + i * 2 + int(side)), lean])
+			if tall > 0.0:
+				for turn in 3:
+					out.append([Vector3(px, tall - 0.2 - 0.055 * float(turn), z), Vector3(0.27, 0.045, 0.27), Color("#b49a6a").darkened(0.06 * float(turn)), lean * Basis(Vector3.UP, 0.26 * float(turn))])
+	for rung in 5:                                       # the ladder at the head
+		out.append([Vector3(half_len + 0.09, -0.2 - 0.28 * float(rung), 0.35), Vector3(0.06, 0.06, 0.46), pick.call(rail, 4500 + rung)])
+	for side2: float in [0.1, 0.6]:
+		out.append([Vector3(half_len + 0.09, -0.7, side2), Vector3(0.08, 1.5, 0.07), pick.call(rail, 4600)])
+	return out

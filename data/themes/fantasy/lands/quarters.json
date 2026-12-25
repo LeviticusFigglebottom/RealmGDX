@@ -1,0 +1,1849 @@
+{
+ "format": "realm-town-quarters",
+ "schema_version": 1,
+ "doc": "Cloud CT for worldgen (docs/cloud/TOWNS_PLAN.md, docs/cloud/ct/BUILDINGS.md, which is made of this file by tools/town_life/quarters_page.py): what a quarter is made of. A quarter is 4 to 9 houses round one common thing. quarters: `common` pieces of its middle, the first the thing itself; `must` rows of building types of which one stands there, the first unless another does; `may` types, by the seed; `wealth` more of them from that wealth on ('0': only the poor); `homes` the share of its houses that are plain homes (must-houses take their place, they are not added); `kinds` the businesses that belong there (towns/kinds), each with its front (towns/fronts.json); `where`, `seen`, `purpose` for people who read; `never` what does not belong. niches: the work quarters of a trade, the first first. sizes: how many, which always, how many by the niche, and which others (first those of by_wealth). peoples: what a people has in place of it: must and common replace, `may+` is added.",
+ "quarters": {
+  "heart": {
+   "label": "the heart",
+   "purpose": "where everybody meets, eats and is judged",
+   "sizes": [
+    "village"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "village_well",
+    "bench",
+    "notice_board"
+   ],
+   "must": [
+    [
+     "inn",
+     "caravanserai"
+    ],
+    [
+     "moot_hall",
+     "council_hall",
+     "clan_hall",
+     "courthouse",
+     "chapel"
+    ]
+   ],
+   "may": [
+    "chapel",
+    "trading_post",
+    "lockup",
+    "watchtower",
+    "apothecary",
+    "bakery"
+   ],
+   "wealth": {
+    "3": [
+     "bathhouse"
+    ]
+   },
+   "homes": 0.45,
+   "kinds": [
+    "inn",
+    "tavern",
+    "general_shop",
+    "town_hall",
+    "temple",
+    "apothecary",
+    "guard_tower",
+    "gaol",
+    "bakery",
+    "courthouse",
+    "bathhouse"
+   ],
+   "where": "where the ways meet",
+   "seen": "the inn's lantern, the hall's roof over the others",
+   "ground": "",
+   "never": [
+    "tannery",
+    "kiln_works",
+    "mine_head"
+   ]
+  },
+  "farmyard": {
+   "label": "the farmyard",
+   "purpose": "one farm, or the big one the others work for",
+   "sizes": [
+    "hamlet",
+    "village",
+    "town"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "shepherd_fold",
+    "water_trough",
+    "hay_rick_and_wain"
+   ],
+   "must": [
+    [
+     "farmstead",
+     "cottage"
+    ],
+    [
+     "barn",
+     "stabbur"
+    ]
+   ],
+   "may": [
+    "granary",
+    "corn_kiln",
+    "smithy"
+   ],
+   "wealth": {
+    "2": [
+     "manor_house"
+    ],
+    "3": [
+     "manor_house",
+     "granary"
+    ]
+   },
+   "homes": 0.6,
+   "kinds": [
+    "stable",
+    "warehouse",
+    "mill",
+    "smith",
+    "noble_house"
+   ],
+   "where": "on the fields' side",
+   "seen": "ricks, a dovecote, dung and hens",
+   "ground": "DIRT",
+   "never": []
+  },
+  "mill_yard": {
+   "label": "the mill",
+   "purpose": "where the corn of the land becomes bread and beer",
+   "sizes": [
+    "hamlet",
+    "village",
+    "town"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "handcart",
+    "water_trough"
+   ],
+   "must": [
+    [
+     "windmill",
+     "watermill"
+    ],
+    [
+     "granary",
+     "corn_kiln"
+    ]
+   ],
+   "may": [
+    "bakery",
+    "brewery",
+    "barn",
+    "cooperage"
+   ],
+   "wealth": {},
+   "homes": 0.45,
+   "kinds": [
+    "mill",
+    "warehouse",
+    "bakery",
+    "brewery",
+    "cooper",
+    "stable"
+   ],
+   "where": "on the wind's hill or at the water",
+   "seen": "sails or a wheel, white doorsteps",
+   "ground": "GRAVEL",
+   "never": []
+  },
+  "landing": {
+   "label": "the landing",
+   "purpose": "boats, nets and what comes in them",
+   "sizes": [
+    "hamlet",
+    "village",
+    "town",
+    "city"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "barrels",
+    "washing_line",
+    "handcart"
+   ],
+   "must": [
+    [
+     "fishery",
+     "wharf"
+    ]
+   ],
+   "may": [
+    "wharf",
+    "shambles",
+    "cooperage",
+    "warehouse",
+    "salt_works",
+    "shipyard",
+    "lighthouse",
+    "tavern"
+   ],
+   "wealth": {
+    "0": [
+     "tenement"
+    ]
+   },
+   "homes": 0.45,
+   "kinds": [
+    "wharf",
+    "warehouse",
+    "cooper",
+    "saltworks",
+    "shipyard",
+    "lighthouse",
+    "tavern",
+    "cookshop"
+   ],
+   "where": "on the bank",
+   "seen": "masts, nets on poles, gulls, smoke of the smokehouse",
+   "ground": "PLANK",
+   "never": []
+  },
+  "saw_yard": {
+   "label": "the saw yard",
+   "purpose": "trees go in and beams come out",
+   "sizes": [
+    "hamlet",
+    "village",
+    "town"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "woodcutters_camp",
+    "woodpile"
+   ],
+   "must": [
+    [
+     "sawmill"
+    ]
+   ],
+   "may": [
+    "charcoal_camp",
+    "cooperage",
+    "bowyer",
+    "hunting_lodge",
+    "warehouse"
+   ],
+   "wealth": {},
+   "homes": 0.5,
+   "kinds": [
+    "sawmill",
+    "charcoal_burner",
+    "cooper",
+    "bowyer",
+    "warehouse"
+   ],
+   "where": "at the wood's edge, by the way out",
+   "seen": "stacks of boards, blue smoke behind",
+   "ground": "DIRT",
+   "never": []
+  },
+  "pit_head": {
+   "label": "the pit head",
+   "purpose": "stone and ore, and the men who bring them up",
+   "sizes": [
+    "hamlet",
+    "village",
+    "town"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "handcart",
+    "crates"
+   ],
+   "must": [
+    [
+     "mine_head",
+     "quarry"
+    ]
+   ],
+   "may": [
+    "kiln_works",
+    "smithy",
+    "bellows_house",
+    "tavern",
+    "lockup",
+    "warehouse"
+   ],
+   "wealth": {
+    "0": [
+     "tenement"
+    ]
+   },
+   "homes": 0.5,
+   "kinds": [
+    "quarry",
+    "smith",
+    "potter",
+    "tavern",
+    "warehouse",
+    "gaol",
+    "slum_lodging"
+   ],
+   "where": "at the foot of the hill",
+   "seen": "the spoil heap, a hoist, red puddles",
+   "ground": "GRAVEL",
+   "never": []
+  },
+  "forge_yard": {
+   "label": "the forges",
+   "purpose": "where ore, wood and water meet",
+   "sizes": [
+    "hamlet",
+    "village",
+    "town",
+    "city"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "forge_yard",
+    "smith_stock",
+    "water_trough"
+   ],
+   "must": [
+    [
+     "smithy",
+     "bellows_house"
+    ]
+   ],
+   "may": [
+    "bellows_house",
+    "charcoal_camp",
+    "armourer",
+    "warehouse",
+    "goldsmith"
+   ],
+   "wealth": {},
+   "homes": 0.45,
+   "kinds": [
+    "smith",
+    "armourer",
+    "charcoal_burner",
+    "warehouse",
+    "goldsmith"
+   ],
+   "where": "at the edge, away from the homes' wind",
+   "seen": "glow at night, hammering by day",
+   "ground": "GRAVEL",
+   "never": []
+  },
+  "fold": {
+   "label": "the fold and the looms",
+   "purpose": "sheep on the one side, cloth on the other",
+   "sizes": [
+    "hamlet",
+    "village",
+    "town"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "shepherd_fold",
+    "washing_line"
+   ],
+   "must": [
+    [
+     "weaver",
+     "dyeworks"
+    ]
+   ],
+   "may": [
+    "dyeworks",
+    "barn",
+    "warehouse",
+    "shambles"
+   ],
+   "wealth": {
+    "2": [
+     "guildhall"
+    ]
+   },
+   "homes": 0.55,
+   "kinds": [
+    "tailor",
+    "stable",
+    "warehouse",
+    "cookshop",
+    "guildhall"
+   ],
+   "where": "on the pasture's side",
+   "seen": "coloured cloth on lines, bleating",
+   "ground": "",
+   "never": []
+  },
+  "posting_yard": {
+   "label": "the posting yard",
+   "purpose": "carts change horses, and men change coin",
+   "sizes": [
+    "hamlet",
+    "village",
+    "town"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "hitching_rail",
+    "water_trough",
+    "notice_board"
+   ],
+   "must": [
+    [
+     "posting_house",
+     "trading_post"
+    ]
+   ],
+   "may": [
+    "trading_post",
+    "toll_house",
+    "warehouse",
+    "smithy",
+    "tavern"
+   ],
+   "wealth": {},
+   "homes": 0.45,
+   "kinds": [
+    "stable",
+    "general_shop",
+    "gatehouse",
+    "warehouse",
+    "smith",
+    "tavern"
+   ],
+   "where": "on the through road, at the way in",
+   "seen": "carts, a rail of horses, a bar across the road",
+   "ground": "GRAVEL",
+   "never": []
+  },
+  "market": {
+   "label": "the market",
+   "purpose": "buy, sell, change and borrow",
+   "sizes": [
+    "town",
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "market_cross",
+    "market_stall",
+    "market_stall",
+    "market_stall",
+    "market_stall"
+   ],
+   "must": [
+    [
+     "market_hall",
+     "covered_bazaar"
+    ],
+    [
+     "exchange"
+    ]
+   ],
+   "may": [
+    "trading_post",
+    "bakery",
+    "apothecary",
+    "weaver",
+    "goldsmith",
+    "merchant_house",
+    "guildhall",
+    "shambles"
+   ],
+   "wealth": {
+    "2": [
+     "goldsmith",
+     "merchant_house"
+    ],
+    "3": [
+     "goldsmith",
+     "merchant_house",
+     "printing_house"
+    ]
+   },
+   "homes": 0.35,
+   "kinds": [
+    "market_hall",
+    "bank",
+    "money_changer",
+    "general_shop",
+    "bakery",
+    "apothecary",
+    "tailor",
+    "goldsmith",
+    "guildhall",
+    "pawnbroker",
+    "cookshop",
+    "library"
+   ],
+   "where": "where the main ways cross",
+   "seen": "stalls in rows, awnings, the hall's roof",
+   "ground": "COBBLE",
+   "never": [
+    "tannery",
+    "kiln_works",
+    "gaol"
+   ]
+  },
+  "inns": {
+   "label": "the inns",
+   "purpose": "where a town spends its evenings",
+   "sizes": [
+    "town",
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "market_fountain",
+    "bench",
+    "lamp_post"
+   ],
+   "must": [
+    [
+     "inn",
+     "caravanserai"
+    ],
+    [
+     "tavern"
+    ],
+    [
+     "posting_house",
+     "barn"
+    ]
+   ],
+   "may": [
+    "tavern",
+    "bathhouse",
+    "gaming_house",
+    "shambles",
+    "theatre"
+   ],
+   "wealth": {
+    "2": [
+     "bathhouse",
+     "gaming_house"
+    ],
+    "3": [
+     "bathhouse",
+     "gaming_house",
+     "theatre"
+    ]
+   },
+   "homes": 0.35,
+   "kinds": [
+    "inn",
+    "tavern",
+    "stable",
+    "cookshop",
+    "bathhouse",
+    "gaming_house",
+    "theatre"
+   ],
+   "where": "between the main gate and the market, stables behind",
+   "seen": "lanterns, benches outside, music",
+   "ground": "COBBLE",
+   "never": []
+  },
+  "old_core": {
+   "label": "the old town",
+   "purpose": "round the first thing that stood here",
+   "sizes": [
+    "town",
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "village_well",
+    "tree_ring"
+   ],
+   "must": [
+    [
+     "moot_hall",
+     "council_hall",
+     "clan_hall"
+    ]
+   ],
+   "may": [
+    "chapel",
+    "library",
+    "stone_keep",
+    "courthouse",
+    "alchemist",
+    "guildhall"
+   ],
+   "wealth": {},
+   "homes": 0.6,
+   "kinds": [
+    "town_hall",
+    "temple",
+    "library",
+    "courthouse",
+    "alchemist",
+    "guildhall",
+    "academy",
+    "barracks"
+   ],
+   "where": "round the ford, the keep or the shrine",
+   "seen": "crooked lanes, small plots, old roofs",
+   "ground": "FLAG",
+   "never": []
+  },
+  "noble": {
+   "label": "the noble houses",
+   "purpose": "gardens, gates, and nobody in a hurry",
+   "sizes": [
+    "town",
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "garden",
+    "tree_ring",
+    "flower_tubs"
+   ],
+   "must": [
+    [
+     "noble_mansion",
+     "manor_house",
+     "tower_house"
+    ]
+   ],
+   "may": [
+    "noble_mansion",
+    "chapel",
+    "library",
+    "academy",
+    "goldsmith"
+   ],
+   "wealth": {},
+   "homes": 0.2,
+   "kinds": [
+    "noble_house",
+    "temple",
+    "library",
+    "academy",
+    "goldsmith"
+   ],
+   "where": "between the old town and the castle, on the high ground",
+   "seen": "walls with trees behind them, a coat of arms",
+   "ground": "FLAG",
+   "never": [
+    "tavern",
+    "shambles",
+    "tannery"
+   ]
+  },
+  "temple": {
+   "label": "the temple close",
+   "purpose": "quiet, bells, the sick and the dead",
+   "sizes": [
+    "town",
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "flower_tubs",
+    "bench"
+   ],
+   "must": [
+    [
+     "temple",
+     "cathedral",
+     "monastery"
+    ]
+   ],
+   "may": [
+    "churchyard",
+    "almshouse",
+    "pilgrim_hospice",
+    "library",
+    "columbarium",
+    "monastery"
+   ],
+   "wealth": {
+    "3": [
+     "cathedral"
+    ]
+   },
+   "homes": 0.25,
+   "kinds": [
+    "temple",
+    "hospital",
+    "churchyard",
+    "library",
+    "apothecary"
+   ],
+   "where": "on the high ground, with its own gate",
+   "seen": "the great roof, a wall, yews",
+   "ground": "FLAG",
+   "never": []
+  },
+  "craft": {
+   "label": "the lanes of the crafts",
+   "purpose": "each trade with its sign, a guild over them",
+   "sizes": [
+    "town",
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "roadside_well",
+    "handcart"
+   ],
+   "must": [
+    [
+     "guildhall"
+    ]
+   ],
+   "may": [
+    "weaver",
+    "cooperage",
+    "bowyer",
+    "armourer",
+    "pottery",
+    "goldsmith",
+    "printing_house",
+    "glassworks",
+    "smithy"
+   ],
+   "wealth": {},
+   "homes": 0.5,
+   "kinds": [
+    "guildhall",
+    "tailor",
+    "cooper",
+    "bowyer",
+    "armourer",
+    "potter",
+    "glassblower",
+    "goldsmith",
+    "smith",
+    "library"
+   ],
+   "where": "behind the market",
+   "seen": "a row of signs, open shutters, chips on the ground",
+   "ground": "COBBLE",
+   "never": []
+  },
+  "industry": {
+   "label": "the works",
+   "purpose": "what stinks, burns or thunders",
+   "sizes": [
+    "town",
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "woodpile",
+    "barrels",
+    "crates"
+   ],
+   "must": [
+    [
+     "tannery",
+     "dyeworks",
+     "kiln_works",
+     "shambles"
+    ]
+   ],
+   "may": [
+    "tannery",
+    "dyeworks",
+    "shambles",
+    "kiln_works",
+    "glassworks",
+    "brewery",
+    "bellows_house",
+    "tenement"
+   ],
+   "wealth": {},
+   "homes": 0.35,
+   "kinds": [
+    "tannery",
+    "potter",
+    "glassblower",
+    "brewery",
+    "cookshop",
+    "tailor",
+    "slum_lodging",
+    "smith"
+   ],
+   "where": "downstream and downwind, never above a well",
+   "seen": "smoke, vats, coloured water",
+   "ground": "GRAVEL",
+   "never": []
+  },
+  "stores": {
+   "label": "the stores",
+   "purpose": "what the town eats next winter",
+   "sizes": [
+    "town",
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "crates",
+    "handcart"
+   ],
+   "must": [
+    [
+     "warehouse"
+    ],
+    [
+     "granary",
+     "stabbur"
+    ]
+   ],
+   "may": [
+    "warehouse",
+    "trading_post",
+    "toll_house",
+    "watch_house"
+   ],
+   "wealth": {},
+   "homes": 0.25,
+   "kinds": [
+    "warehouse",
+    "general_shop",
+    "gatehouse",
+    "guard_tower",
+    "stable"
+   ],
+   "where": "by the gate or the quay",
+   "seen": "hoists, broad doors, cats",
+   "ground": "COBBLE",
+   "never": []
+  },
+  "clan": {
+   "label": "a people's own quarter",
+   "purpose": "one people, its hall, its court, its houses",
+   "sizes": [
+    "village",
+    "town",
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "roadside_campfire",
+    "bench"
+   ],
+   "must": [
+    [
+     "clan_hall",
+     "moot_hall",
+     "council_hall",
+     "ancestor_hall"
+    ]
+   ],
+   "may": [
+    "chapel",
+    "weaver",
+    "smithy",
+    "ancestor_hall"
+   ],
+   "wealth": {},
+   "homes": 0.75,
+   "kinds": [
+    "town_hall",
+    "temple",
+    "tailor",
+    "smith"
+   ],
+   "where": "with its own way in, an arch or a gate post",
+   "seen": "its own roofs, its own sign over the way in",
+   "ground": "",
+   "never": []
+  },
+  "homes": {
+   "label": "the homes",
+   "purpose": "where people live, and lend each other salt",
+   "sizes": [
+    "village",
+    "town",
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "village_well",
+    "washing_line",
+    "bench"
+   ],
+   "must": [],
+   "may": [
+    "bakery",
+    "chapel",
+    "apothecary",
+    "tavern"
+   ],
+   "wealth": {},
+   "homes": 0.85,
+   "kinds": [
+    "bakery",
+    "temple",
+    "apothecary",
+    "tavern",
+    "general_shop",
+    "pawnbroker"
+   ],
+   "where": "behind all the others",
+   "seen": "a well, washing, children",
+   "ground": "",
+   "never": []
+  },
+  "foreign": {
+   "label": "the foreigners' quarter",
+   "purpose": "who came with the caravans and stayed",
+   "sizes": [
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "market_fountain",
+    "market_stall"
+   ],
+   "must": [
+    [
+     "caravanserai",
+     "trading_post"
+    ]
+   ],
+   "may": [
+    "temple",
+    "covered_bazaar",
+    "warehouse",
+    "merchant_house"
+   ],
+   "wealth": {},
+   "homes": 0.55,
+   "kinds": [
+    "inn",
+    "general_shop",
+    "money_changer",
+    "market_hall",
+    "warehouse",
+    "temple",
+    "guildhall"
+   ],
+   "where": "by the trade gate",
+   "seen": "another people's roofs, another food's smell",
+   "ground": "",
+   "never": []
+  },
+  "poor": {
+   "label": "the low quarter",
+   "purpose": "who has nothing, and who lives off them",
+   "sizes": [
+    "town",
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "roadside_well",
+    "washing_line"
+   ],
+   "must": [
+    [
+     "tenement",
+     "shanty"
+    ]
+   ],
+   "may": [
+    "tenement",
+    "shanty",
+    "gaming_house",
+    "almshouse",
+    "tavern",
+    "plague_house"
+   ],
+   "wealth": {},
+   "homes": 0.6,
+   "kinds": [
+    "slum_lodging",
+    "pawnbroker",
+    "gaming_house",
+    "hospital",
+    "tavern"
+   ],
+   "where": "on the low ground and outside the wall",
+   "seen": "leaning roofs, one lamp, mud",
+   "ground": "DIRT",
+   "never": [
+    "noble_mansion",
+    "exchange"
+   ]
+  },
+  "garrison": {
+   "label": "the garrison",
+   "purpose": "drill, watch and the town's locked doors",
+   "sizes": [
+    "town",
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "training_yard",
+    "roadside_well"
+   ],
+   "must": [
+    [
+     "barracks",
+     "watch_house"
+    ],
+    [
+     "gaol",
+     "lockup"
+    ]
+   ],
+   "may": [
+    "watchtower",
+    "armourer",
+    "courthouse",
+    "gatehouse",
+    "barn"
+   ],
+   "wealth": {},
+   "homes": 0.2,
+   "kinds": [
+    "barracks",
+    "gaol",
+    "guard_tower",
+    "armourer",
+    "courthouse",
+    "gatehouse",
+    "stable",
+    "arena"
+   ],
+   "where": "by the main gate and the castle",
+   "seen": "a yard of posts and straw men, spears in a rack",
+   "ground": "GRAVEL",
+   "never": [
+    "tavern"
+   ]
+  },
+  "castle": {
+   "label": "the castle",
+   "purpose": "who rules here",
+   "sizes": [
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "training_yard",
+    "roadside_well"
+   ],
+   "must": [
+    [
+     "stone_keep",
+     "citadel",
+     "concentric_castle",
+     "fortified_manor",
+     "palace"
+    ]
+   ],
+   "may": [
+    "barracks",
+    "chapel",
+    "armourer",
+    "granary",
+    "council_hall",
+    "barn"
+   ],
+   "wealth": {
+    "3": [
+     "palace"
+    ]
+   },
+   "homes": 0.0,
+   "kinds": [
+    "barracks",
+    "temple",
+    "armourer",
+    "noble_house",
+    "warehouse",
+    "town_hall",
+    "stable"
+   ],
+   "where": "on the height, its gate to the old town",
+   "seen": "towers over everything",
+   "ground": "GRAVEL",
+   "never": []
+  },
+  "games": {
+   "label": "the games",
+   "purpose": "bouts, plays and wagers",
+   "sizes": [
+    "city",
+    "seat"
+   ],
+   "houses": [
+    4,
+    9
+   ],
+   "common": [
+    "notice_board",
+    "bench"
+   ],
+   "must": [
+    [
+     "arena",
+     "theatre"
+    ]
+   ],
+   "may": [
+    "theatre",
+    "tavern",
+    "gaming_house",
+    "barn"
+   ],
+   "wealth": {},
+   "homes": 0.3,
+   "kinds": [
+    "arena",
+    "theatre",
+    "tavern",
+    "gaming_house"
+   ],
+   "where": "by a gate, with room for a crowd",
+   "seen": "a ring of banks, bills on a board",
+   "ground": "DIRT",
+   "never": []
+  }
+ },
+ "niches": {
+  "grain": [
+   "mill_yard",
+   "farmyard"
+  ],
+  "fish": [
+   "landing"
+  ],
+  "timber": [
+   "saw_yard"
+  ],
+  "stone": [
+   "pit_head"
+  ],
+  "iron": [
+   "forge_yard",
+   "pit_head"
+  ],
+  "cloth": [
+   "fold",
+   "farmyard"
+  ],
+  "trade": [
+   "posting_yard"
+  ]
+ },
+ "sizes": {
+  "hamlet": {
+   "houses": [
+    4,
+    9
+   ],
+   "quarters": 1,
+   "always": [],
+   "niche": 1,
+   "some": []
+  },
+  "village": {
+   "houses": [
+    10,
+    20
+   ],
+   "quarters": [
+    2,
+    3
+   ],
+   "always": [
+    "heart"
+   ],
+   "niche": 1,
+   "some": [
+    "farmyard",
+    "clan",
+    "homes"
+   ]
+  },
+  "town": {
+   "houses": [
+    45,
+    90
+   ],
+   "quarters": [
+    5,
+    8
+   ],
+   "always": [
+    "market",
+    "inns",
+    "old_core",
+    "homes"
+   ],
+   "niche": 1,
+   "some": [
+    "craft",
+    "temple",
+    "clan",
+    "stores",
+    "garrison",
+    "industry",
+    "noble",
+    "poor"
+   ]
+  },
+  "city": {
+   "quarters": [
+    10,
+    18
+   ],
+   "always": [
+    "market",
+    "inns",
+    "old_core",
+    "craft",
+    "temple",
+    "industry",
+    "stores",
+    "garrison",
+    "homes",
+    "homes",
+    "noble"
+   ],
+   "niche": 1,
+   "some": [
+    "clan",
+    "foreign",
+    "poor",
+    "games",
+    "castle"
+   ]
+  },
+  "seat": {
+   "quarters": [
+    12,
+    20
+   ],
+   "always": [
+    "castle",
+    "noble",
+    "old_core",
+    "market",
+    "inns",
+    "craft",
+    "temple",
+    "industry",
+    "stores",
+    "garrison",
+    "clan",
+    "foreign",
+    "homes",
+    "homes"
+   ],
+   "niche": 1,
+   "some": [
+    "poor",
+    "games"
+   ]
+  }
+ },
+ "by_wealth": {
+  "doc": "which of a size's `some` come first, by wealth 0 to 3",
+  "0": [
+   "poor",
+   "industry"
+  ],
+  "1": [
+   "craft",
+   "stores"
+  ],
+  "2": [
+   "craft",
+   "temple",
+   "noble"
+  ],
+  "3": [
+   "noble",
+   "temple",
+   "craft"
+  ]
+ },
+ "peoples": {
+  "hearthfolk": {
+   "clan": {
+    "label": "the green",
+    "must": [
+     [
+      "moot_hall"
+     ]
+    ],
+    "common": [
+     "village_well",
+     "tree_ring",
+     "bench"
+    ]
+   },
+   "heart": {
+    "may+": [
+     "lockup",
+     "brewery"
+    ]
+   }
+  },
+  "clanfolk": {
+   "clan": {
+    "label": "the clan's close",
+    "must": [
+     [
+      "clan_hall"
+     ]
+    ],
+    "common": [
+     "roadside_campfire",
+     "shepherd_fold"
+    ],
+    "may+": [
+     "corn_kiln",
+     "holy_well"
+    ]
+   },
+   "market": {
+    "must": [
+     [
+      "market_hall"
+     ]
+    ],
+    "note": "no bank below a city: the chief holds the silver"
+   },
+   "old_core": {
+    "may+": [
+     "tower_house",
+     "stone_circle"
+    ]
+   },
+   "heart": {
+    "must": [
+     [
+      "clan_hall"
+     ],
+     [
+      "inn"
+     ]
+    ]
+   }
+  },
+  "fjordfolk": {
+   "clan": {
+    "label": "the long hall's yard",
+    "must": [
+     [
+      "clan_hall"
+     ]
+    ],
+    "may+": [
+     "stabbur"
+    ]
+   },
+   "landing": {
+    "may+": [
+     "stabbur",
+     "beacon"
+    ]
+   },
+   "poor": {
+    "must": [
+     [
+      "stabbur"
+     ]
+    ]
+   },
+   "heart": {
+    "must": [
+     [
+      "clan_hall"
+     ],
+     [
+      "inn"
+     ]
+    ]
+   }
+  },
+  "imperial": {
+   "old_core": {
+    "label": "the forum",
+    "must": [
+     [
+      "courthouse"
+     ],
+     [
+      "council_hall"
+     ]
+    ],
+    "common": [
+     "market_fountain",
+     "bench"
+    ],
+    "may+": [
+     "columbarium",
+     "library",
+     "bathhouse"
+    ]
+   },
+   "inns": {
+    "must": [
+     [
+      "inn"
+     ],
+     [
+      "tavern"
+     ],
+     [
+      "bathhouse"
+     ]
+    ]
+   },
+   "clan": {
+    "label": "the insulae",
+    "must": [
+     [
+      "tenement"
+     ]
+    ],
+    "common": [
+     "market_fountain"
+    ]
+   },
+   "games": {
+    "must": [
+     [
+      "arena"
+     ]
+    ]
+   },
+   "heart": {
+    "must": [
+     [
+      "inn"
+     ],
+     [
+      "courthouse"
+     ]
+    ],
+    "may+": [
+     "columbarium",
+     "bathhouse"
+    ]
+   }
+  },
+  "fenfolk": {
+   "clan": {
+    "label": "the mound",
+    "must": [
+     [
+      "moot_hall"
+     ]
+    ],
+    "may+": [
+     "windmill",
+     "stabbur"
+    ]
+   },
+   "industry": {
+    "must": [
+     [
+      "dyeworks",
+      "brewery"
+     ]
+    ],
+    "note": "no tannery on the water they drink"
+   },
+   "mill_yard": {
+    "must": [
+     [
+      "windmill"
+     ],
+     [
+      "stabbur"
+     ]
+    ]
+   }
+  },
+  "wellfolk": {
+   "market": {
+    "must": [
+     [
+      "covered_bazaar"
+     ],
+     [
+      "exchange"
+     ]
+    ],
+    "common": [
+     "roadside_well",
+     "market_stall",
+     "market_stall"
+    ]
+   },
+   "inns": {
+    "must": [
+     [
+      "caravanserai"
+     ],
+     [
+      "bathhouse"
+     ]
+    ]
+   },
+   "clan": {
+    "label": "the well court",
+    "must": [
+     [
+      "council_hall"
+     ]
+    ],
+    "common": [
+     "roadside_well",
+     "tree_ring"
+    ],
+    "may+": [
+     "cistern",
+     "holy_well"
+    ]
+   },
+   "heart": {
+    "must": [
+     [
+      "caravanserai"
+     ],
+     [
+      "council_hall"
+     ]
+    ],
+    "may+": [
+     "cistern"
+    ]
+   },
+   "temple": {
+    "may+": [
+     "mystery_sanctum",
+     "sky_burial_tower"
+    ]
+   }
+  },
+  "steppe_riders": {
+   "clan": {
+    "label": "the ring of tents",
+    "must": [
+     [
+      "council_hall"
+     ]
+    ],
+    "common": [
+     "roadside_campfire",
+     "hitching_rail"
+    ],
+    "may+": [
+     "herder_camp"
+    ]
+   },
+   "farmyard": {
+    "must": [
+     [
+      "herder_camp"
+     ]
+    ]
+   },
+   "garrison": {
+    "label": "the horse lines",
+    "must": [
+     [
+      "watch_house"
+     ],
+     [
+      "posting_house"
+     ]
+    ],
+    "note": "no gaol: a post"
+   },
+   "stores": {
+    "must": [
+     [
+      "trading_post"
+     ]
+    ]
+   },
+   "poor": {
+    "must": [
+     [
+      "herder_camp"
+     ]
+    ]
+   },
+   "games": {
+    "label": "the wrestling ring",
+    "must": [
+     [
+      "arena"
+     ]
+    ]
+   },
+   "mill_yard": {
+    "must": [
+     [
+      "herder_camp"
+     ],
+     [
+      "bakery"
+     ]
+    ]
+   }
+  },
+  "canopy_kin": {
+   "clan": {
+    "label": "the dance ground",
+    "must": [
+     [
+      "council_hall"
+     ],
+     [
+      "ancestor_hall"
+     ]
+    ],
+    "common": [
+     "roadside_campfire",
+     "tree_ring"
+    ]
+   },
+   "castle": {
+    "label": "the steps",
+    "must": [
+     [
+      "temple_citadel"
+     ]
+    ]
+   },
+   "poor": {
+    "must": [
+     [
+      "dyeworks"
+     ]
+    ]
+   },
+   "heart": {
+    "must": [
+     [
+      "inn"
+     ],
+     [
+      "moot_hall"
+     ]
+    ],
+    "may+": [
+     "ancestor_hall"
+    ]
+   }
+  },
+  "hedgefolk": {
+   "clan": {
+    "label": "the ring",
+    "must": [
+     [
+      "moot_hall"
+     ],
+     [
+      "stone_circle"
+     ]
+    ],
+    "common": [
+     "tree_ring",
+     "village_well"
+    ],
+    "may+": [
+     "holy_well"
+    ]
+   },
+   "garrison": {
+    "must": [
+     [
+      "watch_house"
+     ],
+     [
+      "lockup"
+     ]
+    ]
+   },
+   "industry": {
+    "must": [
+     [
+      "brewery",
+      "kiln_works"
+     ]
+    ],
+    "note": "no tannery, no shambles"
+   },
+   "castle": {
+    "label": "the oldest grove",
+    "must": [
+     [
+      "grove_sanctuary"
+     ]
+    ]
+   }
+  },
+  "forgefolk": {
+   "clan": {
+    "label": "the hold's court",
+    "must": [
+     [
+      "council_hall"
+     ],
+     [
+      "ancestor_hall"
+     ]
+    ],
+    "common": [
+     "forge_yard",
+     "smith_stock"
+    ]
+   },
+   "craft": {
+    "label": "the row of vents",
+    "must": [
+     [
+      "guildhall"
+     ],
+     [
+      "armourer"
+     ]
+    ],
+    "may+": [
+     "bellows_house"
+    ]
+   },
+   "farmyard": {
+    "must": [
+     [
+      "granary"
+     ],
+     [
+      "barn"
+     ]
+    ]
+   },
+   "mill_yard": {
+    "must": [
+     [
+      "bellows_house"
+     ],
+     [
+      "granary"
+     ]
+    ]
+   },
+   "heart": {
+    "must": [
+     [
+      "council_hall"
+     ],
+     [
+      "inn"
+     ]
+    ],
+    "may+": [
+     "bellows_house"
+    ]
+   }
+  }
+ }
+}
