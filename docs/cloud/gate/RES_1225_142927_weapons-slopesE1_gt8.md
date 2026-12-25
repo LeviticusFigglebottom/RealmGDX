@@ -1,4 +1,4 @@
-# Result 1225_142927_weapons-slopesE1_gt8 (final, 15:05 UTC, by GT8)
+# Result 1225_142927_weapons-slopesE1_gt8 (final, 15:06 UTC, by GT8)
 - branch: claude/prod-slopes-edges@50072c01; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -538,4 +538,6 @@ SCRIPT ERROR: Cannot call method 'lock' on a null value.
 **test_square_ground does not exist on 50072c01** (no file of that name under game/).
 
 **This commit does not compile: `Cannot find member "SPRAY_REV" in base "VoxelTerrainField"`** (game/world/grammar/voxel_overworld.gd:3365, the only place of that name in the tree). Everything that needs voxel_overworld.gd fails with it: 54 script errors, ES0 red. test_post_rail, test_quarter_edge and test_quarter_edge_places were stopped by me, test_settlement_doors and test_settlement_dress not begun: their colours would say nothing.
+
+**The same line still stands on the newer ca3a5263 (1225_143814, slopesR2),** read there, not run.
 
