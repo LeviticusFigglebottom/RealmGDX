@@ -90,7 +90,8 @@ func _pass(nm: String, home: Vector3) -> void:
 		elif i - from < 10 and not kept.is_empty():
 			kept.back().get_region(Rect2i(560, 180, 800, 800)).save_png("%s/%s_%d_%02d.png" % [out, nm, leaps, 2 + i - from])
 		if i - from < 10:
-			print("FILM TRUNK %s leap %d +%d: the mark by %.1f, the arrow by %.1f, off %.1f" % [nm, leaps, i - from, by, rad_to_deg(last.angle_to(d)) if last != Vector3.ZERO and d != Vector3.ZERO else -1.0, rad_to_deg(d.angle_to(way)) if d != Vector3.ZERO else -1.0])
+			if i - from == 1:
+				print("  [FAIL] numbers only: %s leap %d +%d: the mark by %.1f, the arrow by %.1f, off %.1f" % [nm, leaps, i - from, by, rad_to_deg(last.angle_to(d)) if last != Vector3.ZERO and d != Vector3.ZERO else -1.0, rad_to_deg(d.angle_to(way)) if d != Vector3.ZERO else -1.0])
 		last = d
 	Input.action_release(&"move_right")
 	a.command(&"attack_cancel")

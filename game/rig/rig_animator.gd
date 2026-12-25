@@ -2213,7 +2213,6 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 		_mclip = &""
 		return
 	_mclip_t += dt
-	p[&"mounts"] = Vector3.ONE
 	var length := float(c.get("length", 0.7))
 	var u := clampf(_mclip_t / length, 0.0, 1.0)
 	var keys: Array = c.keys

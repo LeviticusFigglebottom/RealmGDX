@@ -63,8 +63,11 @@ func _go(n: int) -> void:
 		await physics_frame
 
 
+var trembles := 0.0
+var _held := 0
 func _hold() -> void:
-	lv.player_ctrl.cam_yaw = yaw
+	_held += 1
+	lv.player_ctrl.cam_yaw = yaw + (trembles if _held % 2 == 0 else -trembles)
 	lv.player_ctrl.cam_pitch = pitch
 	a.vitals.reset()
 
@@ -500,6 +503,17 @@ func _trunks() -> void:
 		var r := await _past(home, hold)
 		_ok("ASE", float(r.get("leap", 0.0)) > OFF and float(r.get("step", 99.0)) <= TRUNK_STEP and float(r.loose) >= 0.0 and float(r.loose) <= OFF + 0.5,
 			"past three trunks, let go after %d ticks: the mark leaps by %.1f degrees, the arrow turns by at most %.1f in a frame, %.1f off at the loose" % [hold, r.get("leap", 0.0), r.get("step", 99.0), r.loose])
+	# a hand on the lens is never quite still
+	trembles = deg_to_rad(0.1)
+	for hold: int in [118, 172]:
+		var r := await _past(home, hold)
+		_ok("ASE", float(r.get("leap", 0.0)) > OFF and float(r.get("step", 99.0)) <= TRUNK_STEP and float(r.loose) >= 0.0 and float(r.loose) <= OFF + 0.5,
+			"the same, the lens trembling by a tenth of a degree, let go after %d ticks: the mark leaps by %.1f degrees, the arrow turns by at most %.1f in a frame, %.1f off at the loose" % [hold, r.get("leap", 0.0), r.get("step", 99.0), r.loose])
+	RigActor.aim_owes = true
+	var owes := await _past(home, 172)
+	RigActor.aim_owes = false
+	trembles = 0.0
+	_ok("ASL", float(owes.get("step", 0.0)) > TRUNK_STEP * 1.5, "planted, each tremble stays owed: %.1f degrees in one frame" % owes.get("step", 0.0))
 	RigActor.aim_leaps = true
 	var old := await _past(home, 172)
 	RigActor.aim_leaps = false
