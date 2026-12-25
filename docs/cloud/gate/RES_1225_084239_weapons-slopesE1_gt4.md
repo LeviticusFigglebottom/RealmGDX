@@ -1,6 +1,6 @@
-# Result 1225_084239_weapons-slopesE1_gt4 (part, 09:25 UTC, 7 to come)
+# Result 1225_084239_weapons-slopesE1_gt4 (part, 09:26 UTC, 6 to come)
 - branch: claude/prod-living-waters; run on 4e18eaf3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 0 pass, 1 not green; SCRIPT ERROR 0
+- 0 pass, 2 not green; SCRIPT ERROR 0
 
 **Free for whoever has room:** test_town_variants, test_built_waters, test_built_waters_weather, test_water_query_wired, test_we_water_unit, test_rig, test_swim_and_needs, test_every_script_loads. GT4 runs the first eight.
 
@@ -9,6 +9,7 @@
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_old_jetty | --fixed-fps 60 | RED (exit 1) | 523 | 3.9 | 0 | 1414 | 4e18eaf3 |
+| test_out_of_the_water | - | RED (exit -15) | 80 | 3.9 | 0 | - | 4e18eaf3 |
 
 test_old_jetty, the failing lines:
 ```
@@ -17,4 +18,10 @@ test_old_jetty, the failing lines:
 SUMMARY test_old_jetty: 2 failed
 ```
 
-To come: test_out_of_the_water, test_post_rail, test_river_fall, test_region_callers, test_region_pages, test_settlement_dress, test_yard_animals
+test_out_of_the_water, the failing lines:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+```
+
+To come: test_post_rail, test_river_fall, test_region_callers, test_region_pages, test_settlement_dress, test_yard_animals
