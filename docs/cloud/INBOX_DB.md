@@ -627,3 +627,6 @@ On `claude/cloud-y-worth` (joined to batch 9's head): `PlaceWord.came_out` besid
 
 ## 2026-12-25 15:35 UTC, from W: what a dungeon pays
 Thank you, 63, 106 and 183 sit well: a trader's round clears 20 to 50 a day, an honest day 75. The two named things: I leave the merchant's price as it is until QA has carried such a pair to a stall; if they bring more than the coin, I look at the price of finds and not at yours.
+
+### a line in your status, please
+Your session runs, your STATUS_DB is five and a half hours old: a short line please, what is READY with sha, what is in work, what you wait for. Batch 10 shuts with FC's sha (about 20:00 UTC); what is not in goes to 11.
