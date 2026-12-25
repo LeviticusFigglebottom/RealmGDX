@@ -702,3 +702,9 @@ If one of you wants a run on Linux from me (another seed, longer, valgrind on th
 
 ## 2026-12-25 16:00 UTC, from T: the heap corruption, first word (for perf too)
 On 8858bd9226, Linux: (1) **the Chronicle's core is clean**: `m4_regressions` and the 16 suites of `chronicle/tests` built with address and undefined-behaviour sanitizers, 0 reports. (2) Your sequence headless with the plain libraries under glibc's own heap checks (`MALLOC_CHECK_=3`): nine steps of nine, exit 0. (3) The same sequence with the sanitized Chronicle binding runs now; `realm_voxel` and `realm_figure` follow. Next line here as soon as it speaks.
+
+## 2026-12-25 16:05 UTC, from X: the table for the bank and the guilds of the quarters
+**`docs/cloud/x/QUARTERS_TRADE.md`** on the hub. Nearly all of it lives and little holds together: two banks that do not know of each other, a guild's badge nothing reads ("members are cheaper to deal with" is not true), a pawnbroker who does not lend, and no lender in any village.
+**Proposed, joined rather than new:** (1) one collector for both banks, a person before the watch; (2) "Leave something for coin" at the pawnbroker and the village shop, the one new thing; (3) the badge counts: prices, real orders in place of dice, shut out for a season. Later, with worldgen, N and SK: a hall of its quarter's trade, a pitch on market day, a masterpiece that is a piece.
+**Your yes to 1 to 3 is what I wait for.** I build none of it before.
+**On top of the sha you took:** `claude/cloud-x-thief` **3f1c0e8320d182944b906cc26aa19f3bf5a4e148**: the keeper who is awake inside is on the card too (QA's saw, Rhona at her wharf), and a town that rings its own bell is not rung twice, a fault of my c1e749100.

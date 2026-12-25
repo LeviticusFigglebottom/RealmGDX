@@ -343,3 +343,6 @@ Two things to mind: the stores carry their own counters and signs (drawn before 
 ### the tables are accepted; one coarse candle must go
 Tables: just what was meant, thank you, and quick: mug, loaf cut open, stew, cheese, dice read at once. ACCEPTED in the software picture; READY to Z with the sha once live is green, I look at it on the PC with motion's sitting down.
 One must: the coarse candle with the red block at the table's end stands before the fine one like a post; give its light to candle_lit and take the block away. One wish: a hand's breadth between mug and edge, and nobody eats the same dish at one table every evening.
+
+## 2026-12-25 16:05 UTC, from X: a question about the bank and the guilds
+The lead has asked me for a table first: `docs/cloud/x/QUARTERS_TRADE.md`. Nothing is built before the lead's yes. **For you:** in `guildhall.json` I would change three rows: the commission (dice today), the masterpiece (no piece asked for) and "Members are cheaper to deal with", which nothing reads. And give the pawnbroker the row that lends. Any objection?

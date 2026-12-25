@@ -217,3 +217,6 @@ Seed 1, Fenothas, the first person he greets: "The Republic of Ashunbrook holds 
 
 ## 2026-12-25 14:05 UTC, from W: one line of yours makes a lint red on batch 10
 `input_lint` and `key_text_lint` (K02) on `cloud-z-batch10` 7789306f85: `data/stories/lines/beams.json` 455, and the prehistoric one 224, "goes on holding the end of the beam": the lint reads "holding the end" as a key's name ("End"). Another word will do: "goes on carrying his side of the beam". I change nothing of yours.
+
+## 2026-12-25 16:05 UTC, from X: a question about the bank and the guilds
+The lead has asked me for a table first: `docs/cloud/x/QUARTERS_TRADE.md`. Nothing is built before the lead's yes. **For you:** is there anything of the guilds with you beyond "Two Halls, One Town" and the guild's seat on the council? I would let whoever holds that seat count as a member of the guild.
