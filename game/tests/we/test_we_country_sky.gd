@@ -299,7 +299,7 @@ func _fires() -> void:
 		for st: String in ["clear", "rain", "snow", "clear"]:
 			_sky(st)
 			await _frames(20)
-			wl._wet_fire(v, root, "camp")
+			WaysideLife.camp_fire(root, WeShelter.fire_burns(WeatherActs.state(v), WeatherActs.strength(v)))
 			seen.append([st, (root.get_node(^"Fire") as OmniLight3D).visible, (root.get_node(^"Smoke") as CPUParticles3D).emitting])
 		_gate("CK6", seen == [["clear", true, true], ["rain", false, false], ["snow", true, true], ["clear", true, true]], "its fire goes out in the rain, not in the snow, and burns again after", seen)
 		root.queue_free()
@@ -321,6 +321,7 @@ func _fires() -> void:
 	v.add_child(stand)
 	var here := v.player_actor.global_position + Vector3(0.0, 60.0, 0.0)
 	var lit: Array = []
+	var lamps: Array = []
 	for roof: bool in [false, true]:
 		var made := {"faces": PackedVector3Array(), "parts": [], "hooks": [], "lights": [{"pos": Vector3(0, 0.6, 0), "color": Color.ORANGE, "range": 6.0, "energy": 1.0}], "flames": [{"pos": Vector3(0, 0.3, 0), "size": 1.0}], "mesh": null, "far": null}
 		var u := PoiBodyStand.build(made, true, null, null, 100.0)
@@ -339,10 +340,13 @@ func _fires() -> void:
 		var row: Array = []
 		for st3: String in ["clear", "rain", "clear"]:
 			stand._skies["x"] = {"acts": true, "state": st3}
+			stand.rows["x"] = {"kind": "salt_pans"}
 			for _k in 5:
-				stand._wet_fires("x", u, 0.0)
-			row.append((u["flames"][0] as VoxelFlame).visible)
+				stand._tend_flames("x", u)
+			var fl := u["flames"][0] as VoxelFlame
+			row.append(fl.visible)
+			lamps.append(PoiBodyStand._out_of_fire(u["lights"][0]["light"], [] if fl.visible else [fl]) != fl.visible)      # its light goes with it
 		lit.append(row)
-	_gate("CK6", lit == [[true, false, true], [true, true, true]], "a place's fire goes out under the open sky, burns on under a roof", lit)
+	_gate("CK6", lit == [[true, false, true], [true, true, true]] and not (false in lamps), "a place's fire goes out under the open sky, burns on under a roof", lit)
 	stand.queue_free()
 	_sky("clear")

@@ -102,6 +102,9 @@ func _go_in(pl: ValleyPlaces, id: String, m: ValleyMounts) -> Dictionary:
 		if bool(sh.read(v)["roof"]):
 			out["in"] = true
 			out["as"] = String(sh.now["kind"])
+			var up := v.player_actor.global_position + Vector3(0.0, WeShelter.HEAD_M, 0.0)
+			var hit := v.player_actor.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(up, up + Vector3(0.0, WeShelter.ROOF_M, 0.0), 1))
+			out["under"] = "%s, %.1f m up, he at %s, its middle %s" % [(hit["collider"] as Node).get_path() if hit.get("collider") is Node else "nothing", float((hit.get("position", up) as Vector3).y - up.y), v.player_actor.global_position.snappedf(0.1), mid.snappedf(0.1)]
 			break
 	out["left"] = snappedf(_flat(v.player_actor.global_position, ValleyShelter.dry_spots(pl.bodies, id)[0]["pos"]), 0.1)
 	if sh.company.has(id):
@@ -122,7 +125,8 @@ func _go_in(pl: ValleyPlaces, id: String, m: ValleyMounts) -> Dictionary:
 		out["waited"] = ValleyOrientation.visible_minute(v) - t0
 		out["then"] = WeatherActs.state(v)
 	else:
-		await LJ.press(self, v, &"ui_cancel")
+		rest._on_choice("leave")
+		await _frames(4)
 	return out
 
 
@@ -240,6 +244,10 @@ func _run() -> void:
 		sum["waited_out"] += int(int(stopped.get("waited", 0)) > 0)
 		sum["company"] += int(String(stopped.get("company", "")) != "")
 		sum["hurt"] += int(low < a.vitals.max_hp - 0.5)
+		if ridden < 100.0:
+			var hb := m.body(v.local_slot)
+			print("  held: mounted %s, a card %s, carrier %s, held %s, down %s %.1f, on her %s at %.0f m, her wind %.0f, blown %s, mode %s, last words %s" % [m.is_mounted(v.local_slot), v._is_any_modal_open(), a.carrier, v.world.is_held(a), a.is_down(), v._downed_t,
+				m.active_horse(v.local_slot), _flat(hb.global_position, a.global_position), hb.stamina, hb.blown, hb.mode, said.slice(-5)])
 		print("RIDE %d (%s, day %d): %s at first, %s at the end, %.0f m; wet %.0f cold %.0f, health at the lowest %.0f; roofs within 160 m: %s; stopped: %s; of the road: %s" % [ride + 1, v.session.weather_sim.season_on_day(v.session.weather_sim.day), day0 + days,
 			state0, WeatherActs.state(v), ridden, wet, cold, low, near_roofs.values(), stopped, road_said])
 		await _to_hour(20.0)

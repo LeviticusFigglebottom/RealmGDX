@@ -702,8 +702,9 @@ func _sync_bodies(lv: Node, pos: Vector3) -> void:
 	for id: String in want.keys():
 		if not _bodies.has(id):
 			_bodies[id] = _make_body(lv, want[id])
-		_wet_fire(lv, _bodies[id]["root"], String((want[id] as Dictionary)["kind"]))
 		_fill_body(lv, _bodies[id], want[id], rigs)
+		if bool(want[id]["fire"]) and String(want[id]["kind"]) != "charcoal":
+			camp_fire(_bodies[id]["root"], WeShelter.fire_burns(WeatherActs.state(_session(lv)), WeatherActs.strength(_session(lv))))
 
 
 func _make_body(lv: Node, sc: Dictionary) -> Dictionary:
@@ -728,20 +729,14 @@ func _make_body(lv: Node, sc: Dictionary) -> Dictionary:
 	return {"root": root, "rigs": [], "anims": [], "looks": [], "key": _res_key, "doc": d.get("version", 1)}
 
 
-## Cloud WE: rain or snow puts an open fire out: no light, no smoke (a clamp's turf keeps it dry). Dry again, it is lit again.
-func _wet_fire(lv: Node, root: Node3D, kind: String) -> void:
-	var fire := root.get_node_or_null(^"Fire") as OmniLight3D
-	if fire == null or kind == "charcoal":
-		return
-	fire.visible = not drowned(lv)
+## Cloud WE: a camp's open fire goes down while it rains or snows on it; after it, it is lit again. (A charcoal clamp lies under earth and smokes on.)
+static func camp_fire(root: Node3D, burns: bool) -> void:
+	var light := root.get_node_or_null(^"Fire") as OmniLight3D
+	if light != null:
+		light.visible = burns
 	var smoke := root.get_node_or_null(^"Smoke") as CPUParticles3D
 	if smoke != null:
-		smoke.emitting = fire.visible
-
-
-## Whether so much falls now that a fire under the open sky is out.
-static func drowned(lv: Node) -> bool:
-	return WeatherActs.damp01(_session(lv)) >= WeHandLight.DROWN
+		smoke.emitting = burns
 
 
 ## A column of smoke (a charcoal clamp's thick and slow, a camp fire's thin): one CPUParticles3D, a few quads.

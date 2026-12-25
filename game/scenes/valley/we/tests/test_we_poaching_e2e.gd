@@ -321,6 +321,15 @@ func _licence_and_save() -> void:
 	var r := await _kill()
 	_ok("LICENCE", "with it a kill is no deed", bool(r.get("licensed", false)) and int((v.session.deeds.log as Array).back()["seq"]) == last)
 	_ok("LICENCE", "and the key says so", hl.prompt_tail(v, G).contains("licence"))
+	# One lies undressed over the save: it is still the lord's, so dressing it is no second deed under the realm's forest law.
+	var st := ValleyHuntingLaw.places(v).store(v)
+	var lie := {"id": 77, "species": "deer", "x": 1.0, "z": 2.0, "yaw": 0.0, "at": 5}
+	var was: Array = st.lies.duplicate(true)
+	st.lies = [WildHunt._lie(77, {"species": "deer", "pos": Vector3(1, 0, 2), "yaw": 0.0, "at": 5, "kept": true}), lie]
+	var copy := WildPlacesStore.new()
+	copy.load_shared_dict(JSON.parse_string(JSON.stringify(st.save_shared_dict())))
+	st.lies = was
+	_ok("SAVE", "whose deer it was is kept with what lies there; one that was nobody's has no such mark (planted)", copy.lies.size() == 2 and int(copy.lies[0].get("kept", 0)) == 1 and not (copy.lies[1] as Dictionary).has("kept"), str(copy.lies))
 	hl.page(v, slot)["asked_until"] = ValleyPlaces.today(v) + 4
 	_ok("LICENCE", "a stall does not ask him", not hl.asked(v, slot))
 	var before := RealmRng.canonical_json(hl.page(v, slot))

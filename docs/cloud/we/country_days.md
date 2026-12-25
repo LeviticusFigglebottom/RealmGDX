@@ -2,6 +2,7 @@
 
 The lead's order for batch 10: the weather and the seasons as he meets them OUT in the country. Three seeds, New Journey, one day in each season, ridden by keys
 from Belorgard's edge to the second village by road (0.9 to 1.2 km), F5 and F9 on the way. Driver: `game/tests/we/we_country_days.gd` (`-- seed=1`). Headless, NOT GPU-verified.
+Two sessions rode the order side by side: `seasons.md` has seeds 5 and 15 and seed 1 again, with a minute in the village in the weather and after it.
 Weather: each season's first forenoon that brings it by itself. In seed 2 none came in 24 days of summer and of autumn: set by hand there.
 
 ## What he meets
@@ -29,7 +30,7 @@ on once an hour of the clock, a save brings them up to the minute. No fault a pl
 | 2 | Deer, rabbits, boar and birds graze through a storm | nothing told them | `WildlifeHerds.sheltering`: under the nearest tree within 45 m, on foot, songbirds fly; none is moved where he sees it; back after |
 | 3 | Drovers with their herds, pedlars, pilgrims walk on in a storm | only their pace knew the ground | `RoadsideTravellerView.waits`: at the verge, beasts beside them; a patrol goes on; after it they go on from there |
 | 4 | Beasts of the lands vanish, or are there, when the weather turns | the share that shows was asked anew each look | asked when a group comes within reach; who is there stays and lies down |
-| 5 | A camp's fire and a place's open fire burn in the rain; the camp's card says "a fire is lit", "boots off" | nothing asked | out from `WeHandLight.DROWN` (rain, storm, blizzard), lit again after; what has a roof over it burns on, by rays; words for wet, snow and storm |
+| 5 | A camp's fire and a place's open fire burn in the rain; the camp's card says "a fire is lit", "boots off" | nothing asked | one rule with his own fire (`WeShelter.fire_burns`): out in rain, storm and blizzard, its light with it, lit again after; a lighthouse stays lit; what has a roof over it burns on, by rays; words for wet, snow and storm |
 | 6 | One front foretold two and three times | its hour was reckoned to the hour, and wavered | by the turn of the weather that brings it |
 | 7 | "White fog lies over ... ahead" four times on one kilometre, where four lands meet | told for each land | once a turn for each kind of weather |
 
@@ -48,9 +49,10 @@ and on foot, sat it out by "wait until it has gone by" (130 to 550 minutes) and 
 On 4 rides no roof stood within 160 m; on 2 there were only peat cuttings, which have none one can walk under.
 
 ## Winter roads (perf's note, 25 December)
+(Counted anew in `seasons.md` over 300 days; the rows kept are RL20, RL20b, RL20c of `test_road_life_model`.)
 Two kinds of travellers, farmers and shepherds, carried a multiplier "winter"; the fact is called `season_winter`, so it never worked. Named rightly. Three seeds, 30 days each, noon:
 1,030 / 976 / 1,033 parties in summer, 790 / 729 / 785 in winter: a quarter fewer, never empty. Farmers and shepherds together 229 in summer, 111 in winter (197 before).
-No other multiplier of the roads or of the encounters is misnamed. `test_road_life_model` RLW1, RLW2, both planted.
+No other multiplier of the roads or of the encounters is misnamed.
 
 ## Tests
 `game/tests/we/test_we_country_sky.gd` (New Journey, storm, F5 and F9, fires, the fields of home). Planted: `WE_COUNTRY_PLANT=deaf`.

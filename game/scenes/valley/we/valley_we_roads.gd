@@ -192,7 +192,7 @@ func _roofed(a: RigActor, crowns := false) -> bool:
 		var hit := a.get_world_3d().direct_space_state.intersect_ray(q)
 		if hit.is_empty():
 			return false
-		if crowns or planted_crowns or not (hit["collider"] is Node) or not String((hit["collider"] as Node).name).begins_with(SoundFacts.CROWNS):
+		if crowns or planted_crowns or not SoundFacts._is_crown(hit["collider"]):
 			return true
 		q.exclude = q.exclude + [hit["rid"]]
 	return false

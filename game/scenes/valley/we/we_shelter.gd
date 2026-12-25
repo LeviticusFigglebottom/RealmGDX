@@ -24,6 +24,11 @@ static func num(key: String, d: float) -> float:
 	return float(rules().get(key, d))
 
 
+## Does an open fire burn under this sky, with nothing over it? The one rule for his own, a camp's by the road and a place's. `state`: a weather.
+static func fire_burns(state: String, strength := 1.0) -> bool:
+	return float((WeatherActs.rules().get("damp", {}) as Dictionary).get(state, 0.0)) * strength < num("fire_damp", 0.35)
+
+
 # ------------------------------------------------------------------ as the world stands
 
 ## Whether something keeps the rain off one who stands at `p` (his feet).
@@ -44,7 +49,7 @@ static func _above(space: PhysicsDirectSpaceState3D, p: Vector3, not_these: Arra
 		if hit.is_empty():
 			return false
 		var over_him := hit["collider"] as Node
-		if over_him == null or not (String(over_him.name).begins_with(SoundFacts.CROWNS) or over_him.get_parent() is HorseBody):
+		if over_him == null or not (SoundFacts._is_crown(over_him) or over_him.get_parent() is HorseBody):
 			return true                          # (nor is a horse he stands against)
 		q.exclude = q.exclude + [hit["rid"]]
 	return false

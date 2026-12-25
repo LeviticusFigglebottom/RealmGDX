@@ -8,6 +8,7 @@ extends SceneTree
 ##   SH5  what it does to a body: an hour of a storm in the open, under a roof, in a room, by the sim's own steps
 ##   SH7  "wait until it has gone by": over forty seeds and four seasons it has gone by when he has waited so long, and not half an hour before; where
 ##        the card does not offer it, it holds as long as he can wait
+##   SH8  an open fire goes down in rain and storm and burns in soft snow; a camp's by the road, a place's; under a roof it burns on
 ##   SH6  planted: a body with its roof taken off has no dry spot; rays that take a crown for a roof are caught
 ## godot --headless --path game --script res://tests/we/test_we_shelter.gd [-- kinds=windmill,witch_hut table=1]
 
@@ -52,6 +53,7 @@ func _run() -> void:
 	get_root().add_child(root)
 	PoiBody.warm()
 	await _boxes(root)
+	await _fires(root)
 	await _bodies(root)
 	_on_a_body()
 	_truth()
@@ -63,6 +65,7 @@ func _boxes(root: Node3D) -> void:
 	_box(root, Vector3(0, 3, 0), Vector3(4, 0.2, 4))                      # a slab
 	_box(root, Vector3(20, 3, 0), Vector3(4, 0.2, 0.15))                  # a beam
 	_box(root, Vector3(40, 3, 0), Vector3(4, 2, 4), SoundFacts.CROWNS + "1")
+	_box(root, Vector3(100, 3, 0), Vector3(4, 2, 4), "@StaticBody3D@7").set_meta(SoundFacts.NO_ROOM, true)      # a tree of the country whose name another had
 	_box(root, Vector3(60, 1.5, -1.5), Vector3(8, 3, 0.2))                # a wall to the north
 	_box(root, Vector3(80, 14, 0), Vector3(4, 0.2, 4))                    # a roof of a cathedral, or a bridge far above
 	await physics_frame
@@ -71,11 +74,53 @@ func _boxes(root: Node3D) -> void:
 	_ok("SH1", WeShelter.over(sp, Vector3.ZERO), "a slab over him is a roof")
 	_ok("SH1", not WeShelter.over(sp, Vector3(20, 0, 0)), "a beam is none")
 	_ok("SH1", not WeShelter.over(sp, Vector3(40, 0, 0)), "a tree's crown is none")
+	_ok("SH1", not WeShelter.over(sp, Vector3(100, 0, 0)), "nor a crown that has lost its name")
 	_ok("SH1", not WeShelter.over(sp, Vector3(80, 0, 0)), "what is 14 m up is none")
 	var south := WeShelter.here(sp, Vector3(60, 0, 0), Vector3(0, 0, 12))            # it blows from the north, over the wall
 	var west := WeShelter.here(sp, Vector3(60, 0, 0), Vector3(12, 0, 0))
 	_ok("SH1", south["kind"] == &"lee" and west["kind"] == &"", "the wall keeps off the wind that comes over it, not the one along it", [south, west])
 	_ok("SH6", _crown_is_roof(sp, Vector3(40, 0, 0)), "(planted) the bare ray takes the crown for a roof: SH1 would fail")
+	for c in root.get_children():
+		c.queue_free()
+	await physics_frame
+
+
+func _fires(root: Node3D) -> void:
+	_ok("SH8", not WeShelter.fire_burns("rain") and not WeShelter.fire_burns("storm") and not WeShelter.fire_burns("blizzard") and WeShelter.fire_burns("snow") and WeShelter.fire_burns("clear") and WeShelter.fire_burns("storm", 0.0),
+		"which weather puts an open fire out, and none with weather that does nothing")
+	var camp := Node3D.new()
+	var light := OmniLight3D.new()
+	light.name = "Fire"
+	var smoke := CPUParticles3D.new()
+	smoke.name = "Smoke"
+	camp.add_child(light)
+	camp.add_child(smoke)
+	root.add_child(camp)
+	WaysideLife.camp_fire(camp, false)
+	var out := [light.visible, smoke.emitting]
+	WaysideLife.camp_fire(camp, true)
+	_ok("SH8", out == [false, false] and light.visible and smoke.emitting, "a camp's fire by the road goes down and is lit again", out)
+	var st := PoiBodyStand.new()
+	root.add_child(st)
+	_box(root, Vector3(0, 3, 0), Vector3(4, 0.2, 4))
+	var under := Node3D.new()
+	var open := Node3D.new()
+	root.add_child(under)
+	root.add_child(open)
+	open.position = Vector3(20, 0, 0)
+	await physics_frame
+	await physics_frame
+	var u := {"flames": [under, open]}
+	for kind: String in ["nomad_camp", "lighthouse"]:
+		st.rows["x"] = {"kind": kind}
+		var sky := PoiSky.MILD.duplicate()
+		sky.merge({"live": true, "acts": true, "state": "storm"}, true)
+		st._skies["x"] = sky
+		st._tend_flames("x", u)
+		var wet := [under.visible, open.visible]
+		sky["state"] = "clear"
+		st._tend_flames("x", u)
+		_ok("SH8", wet == [true, kind == "lighthouse"] and under.visible and open.visible, "%s in a storm: under a roof it burns, in the open %s; after it both burn" % [kind, "too, it is his duty" if kind == "lighthouse" else "it is out"], wet)
 	for c in root.get_children():
 		c.queue_free()
 	await physics_frame

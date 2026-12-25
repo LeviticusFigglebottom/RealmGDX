@@ -509,7 +509,7 @@ func _tend_one(id: String, d: float) -> void:
 	var body: StaticBody3D = u["body"]
 	if (body.collision_layer != 0) != on:
 		body.collision_layer = 1 if on else 0
-	var dead := _wet_fires(id, u, d)
+	var dead := _tend_flames(id, u) if on else []
 	for l: Dictionary in u["lights"]:
 		var om: OmniLight3D = l["light"]
 		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0 and not _out_of_fire(om, dead)
@@ -517,30 +517,27 @@ func _tend_one(id: String, d: float) -> void:
 	_tend_people(id, u, d)
 
 
-## Cloud WE: rain or snow puts out what burns under the open sky; a hearth, a covered brazier, a beacon in its lantern burn on. Dry again, they
-## are lit again. Returns the fires that are out. Whether something is over a fire is asked of the walls, once, when they stand.
-func _wet_fires(id: String, u: Dictionary, d: float) -> Array:
+## Cloud WE: an open fire of the place goes down while rain or snow falls on it, and burns again after it. One under a roof burns on, and so does
+## one that is somebody's duty (a lighthouse: the row's `stays`). Returns those that are out: their light goes with them (_out_of_fire).
+func _tend_flames(id: String, u: Dictionary) -> Array:
 	var out: Array = []
-	if (u["flames"] as Array).is_empty() or d >= SOLID_M:
-		return out
-	if not u.has("roofed"):
-		if not is_inside_tree() or (u["body"] as StaticBody3D).collision_layer == 0 or int(u.get("asked", 0)) < 3:
-			u["asked"] = int(u.get("asked", 0)) + 1      # the walls are in the physics a frame or two after they are set down
-			return out
-		u["roofed"] = (u["flames"] as Array).map(func(f: VoxelFlame) -> bool: return WeShelter.over(get_world_3d().direct_space_state, f.global_position + Vector3(0.0, 0.3, 0.0)))
 	var sky := sky_at(id)
-	var wet := bool(sky["acts"]) and float((WeatherActs.rules()["damp"] as Dictionary).get(String(sky["state"]), 0.0)) >= WeHandLight.DROWN
-	for i in (u["flames"] as Array).size():
-		var f: VoxelFlame = u["flames"][i]
-		f.visible = not wet or bool(u["roofed"][i])
-		if not f.visible:
-			out.append(f)
+	var burns := not bool(sky["acts"]) or bool(PoiSky.row(String(rows[id]["kind"])).get("stays", false)) or WeShelter.fire_burns(String(sky["state"]))
+	u["stood"] = int(u.get("stood", 0)) + 1              # its walls are in the physics a look or two after they are set down: asked at once, every roof was none
+	for fl: Node3D in u["flames"]:
+		if not burns and not fl.has_meta(&"dry"):
+			if not fl.is_inside_tree() or int(u["stood"]) < 4:
+				continue
+			fl.set_meta(&"dry", WeShelter.over(fl.get_world_3d().direct_space_state, fl.global_position + Vector3(0.0, 0.1 - WeShelter.HEAD_M + 0.6, 0.0)))
+		fl.visible = burns or bool(fl.get_meta(&"dry"))
+		if not fl.visible:
+			out.append(fl)
 	return out
 
 
-## Whether light `om` is one of these fires' own.
+## Whether light `om` is the light of one of these fires.
 static func _out_of_fire(om: OmniLight3D, dead: Array) -> bool:
-	return dead.any(func(f: VoxelFlame) -> bool: return f.position.distance_to(om.position) < 1.6)
+	return dead.any(func(f: Node3D) -> bool: return f.position.distance_to(om.position) < 1.6)
 
 
 ## Somebody is at work there: an hour of its people's, and it is no ruin.
