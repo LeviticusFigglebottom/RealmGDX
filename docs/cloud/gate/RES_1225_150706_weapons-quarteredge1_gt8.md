@@ -1,4 +1,4 @@
-# Result 1225_150706_weapons-quarteredge1_gt8 (final, 15:25 UTC, by GT8)
+# Result 1225_150706_weapons-quarteredge1_gt8 (final, 15:26 UTC, by GT8)
 - branch: claude/prod-slopes-edges@da9ace18; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -64,5 +64,5 @@ SETTLEMENT DRESS: 1 FAILED
 
 **test_square_ground does not exist on da9ace18 either.** SPRAY_REV is gone from the tree.
 
-**test_quarter_edge was stopped by me: d780be36 (1225_152208) replaces this commit** and GT8 runs it there. test_quarter_edge_places is green here. test_settlement_dress is red only at its own plant (a prop on a door path), which 1040f7e6 mends (1225_151833, GT8).
+**test_quarter_edge was stopped by me: d780be36 (1225_152208) replaces this commit** and GT8 runs it there. test_quarter_edge_places is green here. test_settlement_dress is red only at its own plant (a prop on a door path); 1040f7e6 means to mend it and does not (1225_151833, GT8).
 
