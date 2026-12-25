@@ -94,7 +94,7 @@ static func homes_of(lv: Node, settlement_id: int) -> Array:
 	if h == null:
 		return []
 	h.ensure_houses(lv.get(&"world") as Object)
-	return h.houses.values().filter(func(r: Dictionary) -> bool: return int(r.get("sid", 0)) == settlement_id)
+	return h.houses.values().filter(func(r: Dictionary) -> bool: return int(r.get("sid", 0)) == settlement_id and not h.is_ruin_for_nobody(int(r["bid"])))
 
 
 static func _in_valley(biz: Dictionary) -> bool:

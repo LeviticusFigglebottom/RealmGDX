@@ -14,7 +14,7 @@
   "costs": "Costs {cost} copper.",
   "odds": "About {odds} it goes your way.",
   "days": "{days} days",
-  "act": "{title} - act {act}",
+  "act": "{title}",
   "since": "Since you last spoke: {text}",
   "next_meeting": "{speaker}: \"Look for {who}. {where}{when}.\" It is in your journal and marked on your map.",
   "next_meeting_told": "Next is {who}. {where}{when}. It is in your journal and marked on your map.",

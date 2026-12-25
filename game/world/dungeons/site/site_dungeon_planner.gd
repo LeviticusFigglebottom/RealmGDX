@@ -183,12 +183,13 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 	if danger < 0.0:
 		danger = float((RU.tier_rules.danger_from_tier as Array)[tier - 1])
 	var amb: Dictionary = ((RU.ambience_by_family as Dictionary).get(family, RU.ambience_by_family.temperate) as Dictionary).duplicate()
+	amb.merge(K.get("ambience", {}), true)      # what a kind keeps to in any land (a mount that is dry in the rain)
 
 	var p := {
 		format = FORMAT, version = VERSION, site_id = String(record.site_id), seed = seed, kind = kind,
 		style = String(K.style), poi = String(record.poi), origin_story = String(K.get("origin_story", record.origin_story)),
 		tier = tier, size = band, danger = danger, biome = String(record.biome), family = family, ambience = amb,
-		entrance_piece = entrance_of(TH, kind, String(record.poi)), era_layers = [], faction = "", knobs = knobs.duplicate(true),
+		entrance_piece = entrance_of(TH, kind, "" if bool(record.get("first", false)) else String(record.poi)), era_layers = [], faction = "", knobs = knobs.duplicate(true),
 		levels = [], links = [], mission = {}, occupants = {}, story = {}, stats = {}, digest = "",
 	}
 	_eras(p, record, K, knobs, R.fork(K_ERA))

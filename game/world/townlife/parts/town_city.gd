@@ -30,6 +30,7 @@ var _fire_town := -1
 var _fires: Dictionary = {}      # town index -> the building that burns there
 var _news: Dictionary = {}       # town index -> what its crier has (news)
 var _dead: Dictionary = {}       # town index -> whom a village has buried (dead_of)
+var _lost: Dictionary = {}       # town index -> [hour, whom nobody can meet] (lost_of)
 var _crowd_id := 0
 var _held: Dictionary = {}       # "town|day|crises" -> whether its market is held (_give_village)
 var _last_min := -1.0
@@ -63,6 +64,7 @@ func look(tl: TownLife, lv: Node) -> void:
 		_given.clear()
 		_ctx.clear()
 		_asked.clear()
+		_lost.clear()
 		_ctx_key = ""
 	var at := _where(lv)
 	if not at.is_finite():
@@ -132,7 +134,8 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 	var cries: Array = _news[tw.idx]
 	var burning := burning_house(lv, tw, crises)
 	_see_fire(lv, crowd, tw, burning)
-	var key := "%d|%s|%s|%s" % [day, ",".join(PackedStringArray(crises)), "cry" if not cries.is_empty() else "", String(burning.get("id", ""))]
+	var lost := lost_of(lv, tw)
+	var key := "%d|%s|%s|%s|%s" % [day, ",".join(PackedStringArray(crises)), "cry" if not cries.is_empty() else "", String(burning.get("id", "")), str(lost.keys())]
 	if _given.get(tw.idx, "") == key:
 		return
 	var ctx := {}
@@ -140,7 +143,7 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 		_ctx[tw.idx] = CityDay.context(tw.rec, tw.cast, shops_of(tl, lv, sid), crowd.seed_val)
 		ctx = _ctx[tw.idx]
 	_given[tw.idx] = key
-	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty(), "fire_at": String(burning.get("id", ""))}), ctx)
+	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty(), "fire_at": String(burning.get("id", "")), "lost": lost}), ctx)
 
 
 ## building id -> kind of business in it, as the town's cards have it.
@@ -187,10 +190,11 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 			absent.merge(of)
 	# Lane N, the villages by the hour (VillageDay): its season, its feast, and whom it has buried.
 	if not VillageDay.has_day(tw.rec):
-		var key0 := "%d|%d" % [day, absent.size()]
+		var lost0 := lost_of(lv, tw)
+		var key0 := "%d|%d|%s" % [day, absent.size(), str(lost0.keys())]
 		if _given.get(tw.idx, "") != key0:
 			_given[tw.idx] = key0
-			crowd.day_of_town(tw.idx, {"absent": absent})
+			crowd.day_of_town(tw.idx, {"absent": absent, "lost": lost0})
 		return
 	var sid := sid_of(tw)
 	var crises := tl.crises_at(lv, sid)
@@ -200,7 +204,8 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 		_news[tw.idx] = []
 		_dead[tw.idx] = dead_of(lv, int(tw.rec.get("settlement_id", 0)))
 	var dead: Array = _dead.get(tw.idx, [])
-	var key := "%d|%d|%s|%s" % [day, absent.size(), ",".join(PackedStringArray(crises)), str(dead)]
+	var lost := lost_of(lv, tw)
+	var key := "%d|%d|%s|%s|%s" % [day, absent.size(), ",".join(PackedStringArray(crises)), str(dead), str(lost.keys())]
 	if _given.get(tw.idx, "") == key:
 		return
 	_given[tw.idx] = key
@@ -209,7 +214,16 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 	if tw.ctx.is_empty():
 		ctx = VillageDay.context(tw.rec, tw.cast, crowd.seed_val)
 	crowd.day_of_town(tw.idx, {"absent": absent, "season": maxi(0, SEASONS.find(String(rh.get("season", "summer")))), "feast": String(rh.get("feast", "")) != "",
-		"feast_name": String(rh.get("feast_name", "")), "sorrow": not dead.is_empty(), "dead": dead, "crises": crises.duplicate()}, ctx)
+		"feast_name": String(rh.get("feast_name", "")), "sorrow": not dead.is_empty(), "dead": dead, "crises": crises.duplicate(), "lost": lost}, ctx)
+
+
+## Whom of its people nobody can meet now (LostPeople), read once an hour.
+func lost_of(lv: Node, tw: SettlementCrowd.Town) -> Dictionary:
+	var hour := floori(TownLife.now_min(lv) / 60.0)
+	if int((_lost.get(tw.idx, [-1]) as Array)[0]) != hour:
+		var s: Object = lv.get(&"session")
+		_lost[tw.idx] = [hour, LostPeople.of_cast(s.get(&"chronicle") if s != null else null, tw.cast["residents"])]
+	return _lost[tw.idx][1]
 
 
 ## Who of settlement `sid` has died of late (VillageDay "sorrow"), as the Chronicle tells it, the newest first: [{event, text}].

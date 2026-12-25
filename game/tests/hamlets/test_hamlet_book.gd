@@ -1,0 +1,311 @@
+extends SceneTree
+## Cloud MQ (docs/cloud/mq/HAMLETS.md): the matters of the hamlets by the book alone, no world built (about a minute).
+##   HB1  the data has no fault, and a matter for every trade the land gives out
+##   HB2  the faults a matter may have are found (planted, one each)
+##   HB3  five seeds that are not 1: every hamlet of every design has its whole matter out of its own cast, no two alike in a country
+##        whose first person works in its trade; every end that a word brings about is reached by asking and by the rows that are open
+##   HB4  the same for all seven, and every end leaves the village other than it was; its people, the neighbours and the road have words
+##        for it, no name missing; a week after, not before, somebody who has not gone away has a word; whoever has gone is not to be met
+##   HB5  a notice a day hangs at home from one of the villages: which, whose, where to and what for
+##   HB6  let be, it ends without him: after ten days, after sixteen when he has asked
+##   HB8  saved and read back it is the same; one of a matter that is no more is let go
+##   HB9  planted: a run whose marks are taken away has no way to that end
+## godot --headless --path game --script res://tests/hamlets/test_hamlet_book.gd
+
+const D := preload("res://world/region/region_design.gd")
+const Inputs := preload("res://world/region/region_plan_inputs.gd")
+const SEEDS: Array[int] = [2, 3, 5, 7, 11]
+
+var fails := 0
+var checks := 0
+
+
+func _gate(id: String, ok: bool, what: String, more := "") -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	print("%s %s %s%s" % ["ok  " if ok else "FAIL", id, what, "" if ok or more == "" else "  [" + more.left(600) + "]"])
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _design(sd: int) -> RegionDesign:
+	var bel := ValleyLandscapeBuilder.new()
+	bel.prepare(sd)
+	var d := RegionDesign.new()
+	var setl := Inputs.demo_settlements()
+	d.setup(bel, sd, D.make_plan(sd, setl, int(setl[0]["id"])), true)
+	return d
+
+
+func _ctx(d: RegionDesign, casts: Dictionary, rec: Dictionary, sd: int) -> Dictionary:
+	var next: Dictionary = {}
+	for o: Dictionary in d.settlement_recs:
+		if o != rec and (next.is_empty() or (o["pos"] as Vector2).distance_to(rec["pos"]) < (next["pos"] as Vector2).distance_to(rec["pos"])):
+			next = o
+	var mid: Vector2 = ((rec["pos"] as Vector2) + (next["pos"] as Vector2)) * 0.5
+	return {"seed": sd, "day": 3, "rec": rec, "cast": casts[rec["id"]], "other": {"rec": next, "cast": casts[next["id"]]},
+		"place": {"id": "wc:windmill:0_0", "title": "the windmill", "pos": Vector3(mid.x, 0.0, mid.y)}, "head": ""}
+
+
+## Every end that can be had from `run`, by asking anybody and doing whatever is open, in any order: {end: run}.
+func _all_ends(run: Dictionary) -> Dictionary:
+	var out := {}
+	var seen := {}
+	var todo: Array = [run]
+	while not todo.is_empty():
+		var r: Dictionary = todo.pop_back()
+		var ms: Array = (r["marks"] as Array).duplicate()
+		ms.sort()
+		if seen.has(str(ms)):
+			continue
+		seen[str(ms)] = true
+		if HamletBook.goal(r).is_empty() or HamletBook.objective(r).contains("{") or HamletBook.objective(r) == "":
+			out["no goal"] = r
+		for role: String in (r["people"] as Dictionary).keys() + [HamletBook.TRACE]:
+			var n: Dictionary = r.duplicate(true)
+			if role != HamletBook.TRACE:
+				var said := HamletBook.ask(n, role)
+				if said == "" or said.contains("{"):
+					out["no word"] = n
+				todo.append(n)
+			elif HamletBook.trace_open(n):
+				for m: String in HamletBook.def(n)["trace"]["marks"]:
+					HamletBook.mark(n, m)
+				todo.append(n)
+			for w: Dictionary in HamletBook.ways(r, role):
+				var t: Dictionary = r.duplicate(true)
+				var words := HamletBook.take(t, role, String(w["id"]), 5)
+				if words == "" or words.contains("{") or String(w["label"]).contains("{"):
+					out["no word"] = t
+				if HamletBook.open(t):
+					todo.append(t)
+				elif not out.has(String(t["end"])):
+					out[String(t["end"])] = t
+	return out
+
+
+func _run() -> void:
+	var d := HamletBook.data()
+	var props: Array = (DataRoot.load_json("ai/voxel_props.json") as Dictionary).get("models", {}).keys()
+	var errs := HamletBook.validate(d, props)
+	var trades: Array = (SettlementPlanner.rules()["trades"] as Array).map(func(t: Dictionary) -> String: return t["id"])
+	var none: Array = trades.filter(func(t: String) -> bool: return HamletBook.matter_of_trade(t).is_empty())
+	_gate("HB1", errs.is_empty() and none.is_empty() and props.size() > 50, "%d matters without a fault, one for each of %d trades" % [(d["matters"] as Array).size(), trades.size()], str(errs) + str(none) + str(props.size()))
+	_planted(d, props)
+	var all := {}
+	var whole := 0
+	var wrong: Array = []
+	for sd: int in SEEDS:
+		var ds := _design(sd)
+		var casts := {}
+		for rec: Dictionary in ds.settlement_recs:
+			casts[rec["id"]] = SettlementPeople.cast(rec, sd)
+		var b := HamletBook.new()
+		var mine := {}
+		for rec: Dictionary in ds.settlement_recs:
+			var run := b.begin(0, _ctx(ds, casts, rec, sd))
+			if run.is_empty():
+				wrong.append("seed %d %s (%s): nothing" % [sd, rec["name"], rec["trade"]])
+				continue
+			if mine.has(run["matter"]):
+				wrong.append("seed %d: %s twice" % [sd, run["matter"]])
+			mine[run["matter"]] = true
+			var first: Dictionary = (run["people"] as Dictionary).values()[0]
+			var works: bool = (casts[rec["id"]]["residents"] as Array).any(func(r: Dictionary) -> bool: return String(r["id"]) == String(first["key"]) and String(r["work"]) != "")
+			if not works:
+				wrong.append("seed %d %s: %s has no hand in its trade" % [sd, rec["name"], first["name"]])
+			whole += 1
+			all[run["matter"]] = run
+			print("     seed %d  %-14s %-7s %-13s %s, by %s: %s" % [sd, rec["name"], rec["trade"], run["matter"], run["v"]["other"], rec.get("tier", "?"),
+				", ".join((run["people"] as Dictionary).values().map(func(p: Dictionary) -> String: return "%s %s" % [p["name"], str(p["hours"][0])]))])
+			_ends(run, wrong)
+		var again := HamletBook.new()
+		for rec: Dictionary in ds.settlement_recs:
+			if JSON.stringify(again.begin(0, _ctx(ds, casts, rec, sd))) != JSON.stringify(b.run_of(0, String(rec["hamlet_id"]))):
+				wrong.append("seed %d: %s not the same twice" % [sd, rec["name"]])
+	_gate("HB3", wrong.is_empty() and whole >= SEEDS.size() * 2, "%d hamlets of %d seeds have their matter, each its own; every end by word is reached, every step has a goal" % [whole, SEEDS.size()], str(wrong))
+	# The seeds give some of the trades: the others are put on a hamlet by hand, so that each matter's ends are walked.
+	var ds2 := _design(2)
+	var casts2 := {}
+	for rec: Dictionary in ds2.settlement_recs:
+		casts2[rec["id"]] = SettlementPeople.cast(rec, 2)
+	wrong = []
+	for t: String in trades:
+		var rec: Dictionary = (ds2.settlement_recs[0] as Dictionary).duplicate()
+		rec["trade"] = t
+		var ctx := _ctx(ds2, casts2, ds2.settlement_recs[0], 2)
+		ctx["rec"] = rec
+		var b := HamletBook.new()
+		var run := b.begin(0, ctx)
+		if run.is_empty():
+			wrong.append(t)
+			continue
+		var ends := _ends(run, wrong)
+		var led := _led(run.duplicate(true))
+		if led == "":
+			wrong.append("%s: whoever goes where the journal sends him never comes to an end by way of the neighbours" % run["matter"])
+		for e: String in ends:
+			_after_all(ends[e], b, wrong)
+	_gate("HB4", wrong.is_empty(), "all %d matters: every end by word is reached, and every end has its look, its words here, next door and on the road, and a word a week later; the journal alone leads by way of the neighbours to one" % trades.size(), str(wrong))
+	_board(ds2, casts2)
+	_left(all.values()[0])
+	_saved(all)
+	print("HAMLET BOOK: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	print("SUMMARY %d/%d" % [checks - fails, checks])
+	quit(0 if fails == 0 else 1)
+
+
+func _ends(run: Dictionary, wrong: Array) -> Dictionary:
+	var got := _all_ends(run.duplicate(true))
+	for bad: String in ["no goal", "no word"]:
+		if got.has(bad):
+			wrong.append("%s: %s at %s" % [run["matter"], bad, str(got[bad]["marks"])])
+			got.erase(bad)
+	for e: String in HamletBook.def(run)["ends"]:
+		if e != HamletBook.LEFT and not got.has(e):
+			wrong.append("%s: %s is not to be had" % [run["matter"], e])
+	var left: Dictionary = run.duplicate(true)
+	HamletBook.close(left, HamletBook.LEFT, 13)
+	got[HamletBook.LEFT] = left
+	return got
+
+
+## A player who only goes where the goal sends him, takes no coin and pays none, and ends nothing before he has heard the neighbours:
+## the end he comes to, "" when he goes round in a ring.
+func _led(run: Dictionary) -> String:
+	for _i in 16:
+		var g := HamletBook.goal(run)
+		var who := String(g["who"])
+		if who == HamletBook.TRACE:
+			for m: String in HamletBook.def(run)["trace"]["marks"]:
+				HamletBook.mark(run, m)
+		else:
+			HamletBook.ask(run, who)
+		var next_door: bool = (run["people"] as Dictionary).keys().any(func(r: String) -> bool: return int(run["people"][r]["far"]) == 1 and HamletBook.has(run, "met_" + r))
+		for w: Dictionary in HamletBook.ways(run, who):
+			if int(w["pay"]) == 0 and int(w["cost"]) == 0 and (String(w["end"]) == "" or next_door) and HamletBook.open(run):
+				HamletBook.take(run, who, String(w["id"]), 5)
+		if not HamletBook.open(run):
+			return String(run["end"])
+	return ""
+
+
+func _after_all(run: Dictionary, b: HamletBook, wrong: Array) -> void:
+	var at := "%s/%s" % [run["matter"], run["end"]]
+	var here := String(run["id"])
+	var before: Array = HamletBook.def(run)["sight"]
+	if HamletBook.look(run, here) == before or (HamletBook.look(run, here) as Array).is_empty():
+		wrong.append(at + ": looks the same")
+	for t: String in [String(run["sum"]), HamletBook.folk(run, here), HamletBook.folk(run, String(run["other"])), HamletBook.text_of(run, HamletBook.end_of(run)["road"]), String(HamletBook.after(run, int(run["end_day"]) + 7).get("say", ""))]:
+		if t == "" or t.contains("{"):
+			wrong.append(at + ": " + t)
+	if not HamletBook.after(run, int(run["end_day"]) + 6).is_empty() or HamletBook.folk(run, "elsewhere") != "":
+		wrong.append(at + ": too soon, or somebody it does not concern")
+	b._slots[0] = {String(run["hid"]): run}
+	var hours := b.bidden(0, int(run["end_day"]) + 7)
+	for role: String in run["people"]:
+		var key := String(run["people"][role]["key"])
+		var gone: bool = role in (HamletBook.end_of(run).get("gone", []) as Array)
+		if gone != (hours.has(key) and HamletBook.away(hours[key])):
+			wrong.append("%s: %s gone %s" % [at, role, gone])
+		if role == String(HamletBook.after(run, int(run["end_day"]) + 7)["role"]) and (not hours.has(key) or HamletBook.away(hours[key])):
+			wrong.append("%s: %s has a word and is not to be met" % [at, role])
+
+
+## Thirty days at home of one who never rides out, and of one who takes what hangs there.
+func _board(d: RegionDesign, casts: Dictionary) -> void:
+	var near: Array = d.settlement_recs.map(func(r: Dictionary) -> Dictionary: return _ctx(d, casts, r, 2))
+	var dirs := {}
+	for r: Dictionary in d.settlement_recs:
+		dirs[String(r["hamlet_id"])] = "north"
+	var b := HamletBook.new()
+	var bad: Array = []
+	var kinds: Array = []
+	var most := 0
+	var seen := {}
+	for day in range(3, 33):
+		var got := b.post(0, near, dirs, day, 2)
+		if got.is_empty() or not b.post(0, near, dirs, day, 2).is_empty():
+			bad.append("day %d: %s" % [day, got])
+		kinds.append(got.get("kind", ""))
+		var rows := b.board_rows(0)
+		most = maxi(most, rows.size())
+		for row: Dictionary in rows:
+			seen[row["title"]] = true
+			if str(row).contains("{who") or str(row).contains("{vill") or str(row).contains("{dir") or str(row).contains("{pay") or not String(row["offer"]).contains(String(row["settlement_name"])) or String(row["quest_id"]) == "":
+				bad.append(str(row))
+	var a: Dictionary = b.errands(0).back()
+	a["state"] = "taken"
+	var hours := b.bidden_errands(0, b.bidden(0, 33))
+	var c := HamletBook.new()
+	c.from_dict(0, JSON.parse_string(JSON.stringify(b.to_dict(0))))
+	if not hours.has(a["key"]) or JSON.stringify(c.to_dict(0), "", true) != JSON.stringify(b.to_dict(0), "", true) or not c.post(0, near, dirs, 32, 2).is_empty():
+		bad.append("the one of the errand is not to be met, or the board is not saved as it was")
+	for w: String in ["title", "offer", "why", "label", "say"]:
+		for e: Dictionary in HamletBook.data()["errands"]:
+			a["kind"] = e["id"]
+			if HamletBook.errand_text(a, w).contains("{") or HamletBook.errand_text(a, w) == "":
+				bad.append("%s %s" % [e["id"], w])
+	_gate("HB5", bad.is_empty() and kinds.slice(0, 4) == ["matter", "matter", "errand", "matter"] and seen.size() >= 8, "a notice a day from the villages, the first of them a village's own matter; %d different in 30 days, at most %d at once; saved" % [seen.size(), most], str(bad) + str(kinds))
+
+
+func _left(some: Dictionary) -> void:
+	var r: Dictionary = some.duplicate(true)
+	var seen: bool = not HamletBook.due_left(r, 12) and HamletBook.due_left(r, 13)
+	HamletBook.ask(r, String((r["people"] as Dictionary).keys()[0]))
+	var asked: bool = not HamletBook.due_left(r, 18) and HamletBook.due_left(r, 19)
+	HamletBook.close(r, HamletBook.LEFT, 19)
+	_gate("HB6", seen and asked and not HamletBook.due_left(r, 60) and HamletBook.ways(r, String((r["people"] as Dictionary).keys()[0])).is_empty(), "let be it ends without him after ten days, after sixteen once he has asked, and then nothing is open")
+	var p: Dictionary = some.duplicate(true)
+	HamletBook.planted_nothing = true
+	var nothing := HamletBook.new().begin(0, {"seed": 1, "day": 1, "rec": {"hamlet_id": "x", "trade": "grain", "id": "x"}, "cast": {}, "other": {"rec": {}, "cast": {}}, "place": {"id": "x"}})
+	HamletBook.planted_nothing = false
+	p["marks"] = []
+	_gate("HB9", nothing.is_empty() and HamletBook.take(p, String(HamletBook.def(p)["ways"][0]["at"]), String(HamletBook.def(p)["ways"][0]["id"]), 5) == "", "planted: knowing nothing he cannot take the way; the country that wants nothing has none")
+
+
+func _saved(all: Dictionary) -> void:
+	var b := HamletBook.new()
+	b._slots[0] = {}
+	for m: String in all:
+		var r: Dictionary = (all[m] as Dictionary).duplicate(true)
+		r["hid"] = m
+		HamletBook.ask(r, String((r["people"] as Dictionary).keys()[0]))
+		b._slots[0][m] = r
+	var c := HamletBook.new()
+	var got := c.from_dict(0, JSON.parse_string(JSON.stringify(b.to_dict(0))))
+	var same: bool = bool(got["ok"]) and JSON.stringify(c.to_dict(0), "", true) == JSON.stringify(b.to_dict(0), "", true)
+	var bad: Dictionary = b.to_dict(0)
+	(bad["runs"].values()[0] as Dictionary)["matter"] = "no_more"
+	var e := HamletBook.new()
+	e.from_dict(0, bad)
+	_gate("HB8", same and e.runs(0).size() == all.size() - 1 and HamletBook.new().to_dict(0).is_empty() and bool(HamletBook.new().from_dict(0, {})["ok"]), "saved and read back the same (%d runs); one of a matter that is no more is let go; an old save has none" % all.size())
+
+
+## Each fault once, in a copy of the data.
+func _planted(d: Dictionary, props: Array) -> void:
+	var missed: Array = []
+	var spoil := {
+		"nobody next door": func(m: Dictionary) -> void:
+			for p: Dictionary in (m["people"] as Dictionary).values():
+				p.erase("in"),
+		"no end for doing nothing": func(m: Dictionary) -> void: (m["ends"] as Dictionary).erase("left"),
+		"one end only": func(m: Dictionary) -> void: m["ways"] = (m["ways"] as Array).filter(func(w: Dictionary) -> bool: return not w.has("end")).slice(0, 1) + [(m["ways"] as Array).filter(func(w: Dictionary) -> bool: return w.has("end"))[0]],
+		"no step next door": func(m: Dictionary) -> void: m["goal"] = (m["goal"] as Array).filter(func(r: Dictionary) -> bool: return String((m["people"].get(String(r["who"]), {}) as Dictionary).get("in", "")) != "other"),
+		"a mark nobody gives": func(m: Dictionary) -> void: (m["goal"][0] as Dictionary)["if"] = ["nobody_says"],
+		"a prop nobody made": func(m: Dictionary) -> void: (m["sight"][0] as Array)[0] = "no_such_thing",
+		"the village as it was": func(m: Dictionary) -> void: (m["ends"].values()[0] as Dictionary)["look"] = m["sight"],
+		"a price not told": func(m: Dictionary) -> void:
+			for w: Dictionary in m["ways"]:
+				w["label"] = String(w["label"]).replace("{pay}", "").replace("{cost}", ""),
+		"a word from one who left": func(m: Dictionary) -> void: (m["ends"].values()[0] as Dictionary)["gone"] = [(m["ends"].values()[0] as Dictionary)["week"]["who"]],
+		"too long for the street": func(m: Dictionary) -> void: m["overheard"][0][0] = "This is by far too much to be called over a street"}
+	for k: String in spoil:
+		var c: Dictionary = d.duplicate(true)
+		(spoil[k] as Callable).call(c["matters"][0])
+		if HamletBook.validate(c, props).is_empty():
+			missed.append(k)
+	_gate("HB2", missed.is_empty(), "planted: %d faults, each found" % spoil.size(), str(missed))

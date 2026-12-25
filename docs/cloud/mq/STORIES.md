@@ -134,7 +134,7 @@ MEDIATE|INFORM|THREATEN|LIE|DESECRATE|CONSECRATE|RECRUIT|ESCORT|SPARED|YIELD|POI
 Chronicle's succession by claim, SIM_CONTRACT §20.13: the named claimant takes their realm's seat, the old ruler
 exiled if alive; refused with the Chronicle's reason - `dead`, `rules`, `player`, `not_sworn` - or `figure` when the
 role fell back to a story figure; `ValleyStories.last_seat` keeps the answer). "The Crown"'s `crowned` ending kills
-the king, then crowns the claimant it names.
+the king, then crowns the claimant it names. `item` `{thing: id}` hands him a book of magic (`data/magic/walked.json` `tomes`).
 
 A `check` says which way it fell there and then: `won` and `lost` (words), or the choice has a `result`; the validator
 refuses silent dice. A meeting that is due holds the goal line before the guided road's errand (`ValleyStories.due_goal`).

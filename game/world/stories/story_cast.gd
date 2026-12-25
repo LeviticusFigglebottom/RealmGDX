@@ -210,6 +210,8 @@ static func _person_entry(n: Dictionary, rule: String) -> Dictionary:
 
 ## The best living person for a person rule (never a player's own person), of realm `realm` (0 = any), not in `taken`. {} when none fits.
 static func cast_person(snap: Dictionary, rule: String, taken: Dictionary) -> Dictionary:
+	if not (snap.get("missing", {}) as Dictionary).is_empty():      # nor whoever the board says is missing (QA AUDIT_9 no. 2)
+		taken = taken.merged(snap["missing"])
 	index(snap)
 	var spec: Dictionary = PERSON_RULES.get(rule, {})
 	if spec.is_empty():

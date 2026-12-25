@@ -532,10 +532,15 @@ func _say(slot: int, text: String) -> void:
 
 # ------------------------------------------------------------------ verbs
 
+## An empty house of a country town that burnt and that no player owns: nobody sells a ruin. His own stays his.
+func is_ruin_for_nobody(bid: int) -> bool:
+	return String((house_by_bid(bid).get("building", {}) as Dictionary).get("role", "")) == "ruin" and owner_of(bid) < 0
+
+
 ## Why the town would not sell house `bid` to `slot` now, in its own words ("" when it would): what buy() would answer.
 func buy_refusal(slot: int, bid: int) -> String:
 	var book := deeds_book()
-	if book == null or house_by_bid(bid).is_empty():
+	if book == null or house_by_bid(bid).is_empty() or is_ruin_for_nobody(bid):
 		return word("why_not_for_sale")
 	_reconcile(slot)
 	var no := book.purchase_refusal(slot, bid, standing_of(slot, bid))
@@ -555,7 +560,7 @@ func buy(slot: int, bid: int) -> Dictionary:
 	var prog := _progression()
 	var book := deeds_book()
 	var h := house_by_bid(bid)
-	if prog == null or book == null or h.is_empty():
+	if prog == null or book == null or h.is_empty() or is_ruin_for_nobody(bid):
 		return {"ok": false, "error": "no_house", "text": word("why_not_for_sale")}
 	_reconcile(slot)
 	var res := prog.buy_property(slot, bid)
@@ -564,6 +569,7 @@ func buy(slot: int, bid: int) -> Dictionary:
 	_reconcile(slot)
 	_move_in(slot, bid)
 	book.set_hearth_home(slot, bid)
+	TownMemory.note(session, slot, int(h.get("sid", 0)), TownMemory.ALL, "house", String(h["label"]))
 	return {"ok": true, "text": word("bought", {"label": String(h["label"])}), "receipt": res.get("receipt", {})}
 
 

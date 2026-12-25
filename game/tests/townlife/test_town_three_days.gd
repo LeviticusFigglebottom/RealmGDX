@@ -1,6 +1,6 @@
 extends SceneTree
 ## Cloud CT ("let a stranger live three days in a town: what is there to do on day three that was not there on day
-## one?", docs/cloud/ct/TOWNS.md section 7). From New Journey with the country on (seed 5 and the two rules of
+## one?", docs/cloud/ct/TOWNS.md section 7). From New Journey with the country on (seed 7 and the two rules of
 ## test_town_towns_journey), by player commands (town_drive.gd says what is one): the stranger walks to a town, takes
 ## a bed, and lives three days: every morning and through the day at every door that is open, reading the card. On the
 ## first day a keeper is asked about the town and tells what the matter is, and a side is taken; on the second the
@@ -21,7 +21,7 @@ extends SceneTree
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
-const SEED := 5
+const SEED := 7
 const DOORS := 8        # at most this many doors a day (a city has thirty)
 
 var D: RefCounted = null

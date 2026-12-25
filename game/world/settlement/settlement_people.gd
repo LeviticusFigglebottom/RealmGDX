@@ -61,6 +61,10 @@ static func _band(age: int, cfg: Dictionary) -> String:
 
 # ------------------------------------------------------------------ cast
 
+## Planted fault for the tests: "by_role" (a burnt house is no house: everybody behind it in the list moves up).
+static var planted := ""
+
+
 static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary:
 	var cfg := _data(PEOPLE_REL)
 	var hh_cfg: Dictionary = cfg.get("household", {})
@@ -78,7 +82,7 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 	for b: Dictionary in rec.get("buildings", []):
 		# Lane N: by what the house was laid as. A home that burnt once dropped out of this list after a load, and everybody after it moved
 		# one house on, with another name and other kin (test_n_city_e2e CE6). Its people are cast as ever and go to live next door (_homeless).
-		match String((b.get("laid", b) as Dictionary).get("role", "")):
+		match String((b if planted == "by_role" else b.get("laid", b) as Dictionary).get("role", "")):
 			"home":
 				if not empty.has(String(b["id"])):
 					homes.append(b)
@@ -377,7 +381,9 @@ static func _homeless(homes: Array, works: Array, residents: Array, households: 
 	if to.is_empty() and idle.is_empty():
 		return
 	for r: Dictionary in residents:
-		r["home"] = to.get(String(r["home"]), r["home"])
+		if to.has(String(r["home"])):
+			r["home"] = to[String(r["home"])]
+			r["lodger"] = true                   # a guest there: the house's own people keep its shop (CityDay.context, TownSizes.people_of)
 		if idle.has(String(r["work"])):
 			r["work"] = ""
 	for hh: Dictionary in households:

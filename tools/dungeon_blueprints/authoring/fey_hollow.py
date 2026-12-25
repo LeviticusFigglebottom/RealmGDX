@@ -7,10 +7,11 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _db_kit import Kind  # noqa: E402
 
-k = Kind("fey_hollow", "grown, not built: the roots of an old tree drew back to make halls for the folk under the hill",
+k = Kind("fey_hollow", "the folk under the hill",
          {"fey_court": ["fey_toadstool", "fey_thorn_hedge"], "beasts": ["web_mass", "root_mass"]},
          age_add="root_mass", fragile=["fey_glowworm_drape", "fey_toadstool"], burnable=["fey_thorn_hedge", "fey_glowworm_drape"],
-         soakable=["fey_toadstool"])
+         soakable=["fey_toadstool"],
+         wild_origin="This was grown and not built: the roots of an old tree drew back to make halls for the folk under the hill")
 k.prop("fey_toadstool", [1.2, 1.2, 1.6], cover="low", light=True)
 k.prop("fey_glowworm_drape", [3.0, 0.2, 2.2], blocks=False, light=True)
 k.prop("fey_thorn_hedge", [3.0, 0.5, 1.8])
