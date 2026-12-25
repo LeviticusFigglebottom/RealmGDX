@@ -1,13 +1,18 @@
-# Result 1225_170450_weapons-slopesG5f_gt8 (part, 3 to come, 18:21 UTC, by GT8)
+# Result 1225_170450_weapons-slopesG5f_gt8 (part, 2 to come, 18:21 UTC, by GT8)
 - branch: claude/prod-living-waters@2569310a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_horse_river | PASS | 0 | 138 | 0 | 1 |
 | test_post_feet | PASS | 0 | 142 | 0 | 0 |
 | test_region_callers | **FAIL** | 1 | 113 | 0 | 0 |
 | test_river_fall | PASS | 0 | 133 | 0 | 0 |
 | test_water_query_wired | PASS | 0 | 49 | 0 | 0 |
 | test_we_water_unit | PASS | 0 | 159 | 0 | 0 |
+
+**test_horse_river** (rc=0, 138 s)
+```
+```
 
 **test_post_feet** (rc=0, 142 s)
 ```
