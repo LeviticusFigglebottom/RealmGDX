@@ -450,7 +450,13 @@ func reach_water_y(x: float, z: float) -> float:
 ## never one number for a page.
 func water_y(x: float, z: float) -> float:
 	var f := page_field(x, z)
-	var w := Water.level(design, x, z, f.water_at(x, z) if f != null else design.water_at(x, z))
+	var w := -1000.0
+	if f != null:                          # as the sheet lies: from the middle of its half metre to that one's corners (WaterSurface.mesh)
+		var cx := floorf(x * 2.0) * 0.5 + 0.25
+		var cz := floorf(z * 2.0) * 0.5 + 0.25
+		w = Water.drawn(design, x, z, Water.level(design, cx, cz, f.water_at(cx, cz)))
+	else:
+		w = Water.level(design, x, z, design.water_at(x, z))
 	if w < -999.0:
 		return -INF
 	w += river_up(x, z)
