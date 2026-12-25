@@ -1,7 +1,5 @@
-# Result 1225_141140_motion-bench6_gt3 (part, 1 to come, 14:21 UTC, by GT3)
+# Result 1225_141140_motion-bench6_gt3 (final, 14:35 UTC, by GT3)
 - branch: claude/prod-motion-bench @ e2b2e0072; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_take_seat.with_a_whole_blow.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **TS7 and TS9 are still the test's: the blow lacks more fields.** Now `Invalid access to property or key 'knock'` (all 61 errors are this one). RigActor.receive_hit asks without a net for: damage, dir, heavy, kind, knock, push, swing, zone (and in a guard: passed, pressed, turned). A blow used elsewhere in the game's tests that has them all: `{"push": Vector3.FORWARD, "dir": Vector3.FORWARD, "damage": ..., "kind": &"fall", "dtype": "blunt", "zone": &"torso", "knock": 0.0, "heavy": false, "attacker": null, "swing": &"left"}`. GT3 runs a copy with knock, attacker and swing added: row `with_a_whole_blow`.
 
@@ -40,12 +38,13 @@ Every row:
     [PASS] TS9 :: in a blow he takes no seat (1)
     [PASS] TS10 :: without it he does not stay there: (0.0, 0.005547, 0.344859)
 
-1 pass, 1 not; SCRIPT ERROR lines 61; leaks at exit: none
+1 pass, 2 not; SCRIPT ERROR lines 61; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | PASS | 135 | 3.0 | 2 |
 | test_take_seat | **red** | 149 | 3.1 | 2 |
+| test_take_seat.with_a_whole_blow | **red** | 150 | 3.1 | 2 |
 
 test_take_seat:
 ```
@@ -74,4 +73,9 @@ SCRIPT ERROR: Invalid access to property or key 'knock' on a base object of type
 SCRIPT ERROR: Invalid access to property or key 'knock' on a base object of type 'Dictionary'.
 SCRIPT ERROR: Invalid access to property or key 'knock' on a base object of type 'Dictionary'.
 SCRIPT ERROR: Invalid access to property or key 'knock' on a base object of type 'Dictionary'.
+```
+
+test_take_seat.with_a_whole_blow:
+```
+  [FAIL] TS11 :: over the bench and back: a foot 0.350 m under its top at most
 ```
