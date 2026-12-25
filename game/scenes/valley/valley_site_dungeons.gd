@@ -922,6 +922,8 @@ func nearest_use(slot: int, w: Vector3, player_slot := 0, in_fight := false, loo
 			continue                                 # in a fight: doors, gates, the boss's own points and the ways out
 		if not USABLE.has(String(id).split(":", true, 1)[0]):
 			continue
+		if String(id).begins_with("lock:") and _open_already(slot, String(id).trim_prefix("lock:")):
+			continue                                 # the door is gone: no lock is left to try
 		var p := _stand_world(slot, (mps[id] as Dictionary).pos as Vector3i)
 		var d := p.distance_to(w)
 		if d > POINT_REACH_M:
@@ -1161,6 +1163,8 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 	ps = SiteLoot.tool_steps(session, st.plan, st.built, player_slot, point_id, ps)   # cloud DB loot: the key ring, the grapnel
 	var out := {ok = bool(ps.ok), why = String(ps.why), opened = [], events = [], results = [], text = String(ps.get("text", ""))}
 	if not bool(ps.ok):
+		if out.why == "no_key" and String(out.text) == "":
+			out.text = where_the_key(st.plan, point_id.trim_prefix("lock:"))
 		return out
 	for step: Array in ps.steps:
 		var r: Dictionary = session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress",
@@ -1187,6 +1191,21 @@ static func _puzzle_as_saved(save: SiteDungeonSave, site_id: String, pz: Diction
 	state["force"] = int(s.force)
 	out["state"] = state
 	return out
+
+
+func _open_already(slot: int, lock_id: String) -> bool:
+	var sv := save_of(world.get(&"session"))
+	return sv != null and sv.is_lock_open(String((slots[slot] as Dictionary).site_id), lock_id)
+
+
+## What a locked door tells who has no key: which way to look for it. Every level lies under the one before it
+## (PH7 of test_site_puzzles_by_hand asks the stairs), and "level" is what the stairs call it.
+static func where_the_key(plan: Dictionary, lock_id: String) -> String:
+	for lock: Dictionary in (plan.get("mission", {}) as Dictionary).get("locks", []):
+		if String(lock.get("id", "")) == lock_id and int(lock.get("key_level", -1)) >= 0:
+			var d := int(lock.key_level) - int(lock.get("level", 0))
+			return ScreenWords.w("valley.site_dungeons.the_key_is_above") if d < 0 else (ScreenWords.w("valley.site_dungeons.the_key_is_below") if d > 0 else ScreenWords.w("valley.site_dungeons.the_key_is_on_this_level"))
+	return ScreenWords.w("valley.site_dungeons.the_key_is_in_this_place")
 
 
 ## A key or a lever that a puzzle of this place still holds back.

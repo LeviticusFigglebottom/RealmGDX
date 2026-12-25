@@ -1508,6 +1508,7 @@ func _pick_link() -> String:
 	var best_score := -INF
 	var reached: Array = _walk.get("reached_links", [])
 	var fl := _flood_from(_key_of(hero.global_position))
+	var door := _door_of_his_key()
 	for id: String in (built.get("link_points", {}) as Dictionary).keys():
 		var tg := sd.link_target(slot, id)
 		if tg.is_empty() or int(tg.level) == level or not reached.has(id):
@@ -1521,9 +1522,25 @@ func _pick_link() -> String:
 		# the next level by the way it was built first (a level not yet seen, the nearest in depth), not a shortcut
 		var score := (1000.0 if not mem.has(lv) else 0.0) + (500.0 if _work_left(lv) else 0.0) - float(absi(lv - level)) * 100.0 \
 			- float(lv) - float((fl.dist as Dictionary)[goal]) * 0.01
+		if door >= 0 and absi(lv - door) < absi(level - door):
+			score += 2000.0                       # with a key in his hand he goes to the door it belongs to
 		if score > best_score:
 			best_score = score
 			best = id
+	return best
+
+
+## The level of the nearest shut lock he holds the key of and has not stood at with it, else -1.
+func _door_of_his_key() -> int:
+	var best := -1
+	for lk: Dictionary in (plan.get("mission", {}) as Dictionary).get("locks", []):
+		var lv := int(lk.get("level", -1))
+		if lv < 0 or lv == level or String(lk.get("kind", "")) != "key" or save.is_lock_open(site_id, String(lk.id)) or not save.has_key(pslot, site_id, String(lk.id)):
+			continue
+		if mem.has(lv) and int((mem[lv] as Dictionary).get("seen_all_at", -1)) == _opened_count():
+			continue
+		if best < 0 or absi(lv - level) < absi(best - level):
+			best = lv
 	return best
 
 
@@ -1577,7 +1594,7 @@ func _learnt() -> int:
 func _opened_count() -> int:
 	var st := save.site_state(site_id)
 	return (st.locks_opened as Array).size() + (st.secrets_opened as Array).size() + (st.oneways_opened as Array).size() + \
-		(save.slot_state(pslot, site_id).get("keys", []) as Array).size()
+		(save.slot_state(pslot, site_id).get("keys_taken", []) as Array).size()
 
 
 func _take_link(id: String) -> void:
