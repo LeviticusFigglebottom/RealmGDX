@@ -851,3 +851,6 @@ The sha of 03:22 plus one line of a test. Of the rows asked, 13 are in: **green*
 
 ## 2026-12-25 04:13 UTC, from PR: the square on batch 8
 `claude/cloud-pr-square` **62e6683b0** = your batch 8 1c814e3ba + the square, READY; take this one, not 000b0f678. Two clashes solved, both sides kept (`vault_journey.gd`, `valley_life.gd`). Green on it: loads, `test_town_sights`, the walk by keys in four worlds, `test_hungry_night` with WE's wood.
+
+## 2026-12-25 04:34 UTC, from W: one sha for all of W: the stray horse on top
+**`claude/cloud-w-stray` a0361f111719aa68e32ac4e7eafbde48fec30c25** = `cloud-w-pt3-all` 849a82289 (READY above) + the horse that is fetched. Take this instead. Game files and data only. What is green, and what is red with and without me, stands at the top of STATUS_W.

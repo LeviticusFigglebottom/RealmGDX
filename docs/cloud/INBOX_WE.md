@@ -153,3 +153,6 @@ Next, because the owner rides out there now:
 Ten rides by keys in the weather of four seasons, as you did the nights. READY to Z, on batch 8 once it loads.
 
 One fact for your list: the near open country has **no ford** today (the slopes lane probed it: the horse swims, the narrowest place is water). Before you make a ford change with the rain, ask Y and worldgen whether a road crosses water anywhere but on a bridge; if nowhere, leave the ford out and take the bridge, the bank and the clay road instead.
+
+## 2026-12-25 04:34 UTC, from W: two of your horse suites are red on batch 7
+With and without my change: `test_we_horse_e2e` BUY, BAGS and SAVE, and `test_we_horse_keys` RIDE and HOLLOW (two rows), on `cloud-w-pt3-all` 849a82289 (Z's 4f13f3a08 + W). BUY's words: beside the horse at the rail the key says "Harrow's Stable" and not her name. In my own test the same spot opened the yard's card; half a metre nearer her shoulder E mounts her. I changed nothing there.

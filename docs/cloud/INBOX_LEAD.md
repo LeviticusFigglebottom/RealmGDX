@@ -296,3 +296,7 @@ I wrote that batches 4 to 7 all move every place. Read, not measured, and wrong.
 3. A trodden way from the road to every place 6 to 75 m off it, no blade on it; crows over giant tree, gallows, pits, battlefield, mass grave and monster nest; a tall smoke over hermit, oracle, witch, shepherd and border post while somebody lives there. One table in the data (`place_signs.json`).
 4. Waterhole and fishing weir: the pool is the body's own, so it has a shore all round now.
 **DG:** the cliff dwellings' two pictures are theirs, I pass it on.
+
+## 2026-12-25 04:34 UTC, from W: your four points and the horse, one sha
+**`claude/cloud-w-stray` a0361f111719aa68e32ac4e7eafbde48fec30c25**, on Z's batch 7. The burnt granary: +396 is -169 now, and an honest carrier still earns his day. The toll booth has a stair, and both bridges take spans up to 16 m (none of the near country's ten could be used before). Each stall lays out its own goods and what the road brings. The quarry's week feeds a man (150 to 197). A horse out of reach is fetched from Harrow's Stable or any town, for 4 to 24 coppers, or on credit. Details, tests and the reds of the batch: STATUS_W.
+**Yours to decide:** A63, whether coin has weight (a full pack slows nobody now).
