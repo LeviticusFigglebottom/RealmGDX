@@ -327,6 +327,9 @@ func _build(id: String, w: Dictionary) -> void:
 	add_child(rig)
 	rig.global_position = w["pos"]
 	rig.rotation.y = float(w["yaw"])
+	var black := float(((FigureGarb.doc()["callings"] as Dictionary).get(String((w["person"] as Dictionary).get("calling", "")), {}) as Dictionary).get("soot", 0.0))
+	if black > 0.0:
+		rig.set_marks(Vector4(black, 0.0, 0.0, 0.0))        # black to the elbows
 	if w["held"] != &"":
 		_give(rig, w["held"])
 	if _style == null:

@@ -646,6 +646,15 @@ func folk_near(pos: Vector3) -> Array:
 	return out
 
 
+## Who of its people is about at `id` now, by title: what a place says of "who is here" when it has no words of its own for it.
+func folk_about(id: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for pid: String in (_up[id]["folk"] if _up.has(id) else {}):
+		if not bool(_up[id]["folk"][pid]["leaves"]):
+			out.append(String(_up[id]["folk"][pid]["title"]))
+	return out
+
+
 func _unseen(at: Vector3) -> bool:
 	return _far_from(_eyes, at) > UNSEEN_M
 

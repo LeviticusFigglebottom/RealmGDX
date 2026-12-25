@@ -2410,7 +2410,8 @@
    },
    "hat": "cap|hood",
    "over": "leather_apron",
-   "rolled": true
+   "rolled": true,
+   "soot": 0.9
   },
   "leper": {
    "garb": "robe",

@@ -1576,7 +1576,10 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 			st_words.append(String(sw[s]))
 	var sky := sky_of_place(lv, p)
 	var away := PoiSky.gone_in(poi, sky) and String(e.get("template", "")) in ["work", "camp"]
-	var facts: Array = [{"k": String(w.get("facts_who", "Who")), "v": wp.occupant(poi, states) if not away else String((PoiSky.data()["words"] as Dictionary)["gone_in"])}]
+	var who := wp.occupant(poi, states)
+	if who == String(w.get("nobody", "nobody")) and bodies != null and not bodies.folk_about(id).is_empty():
+		who = ", ".join(bodies.folk_about(id))
+	var facts: Array = [{"k": String(w.get("facts_who", "Who")), "v": who if not away else String((PoiSky.data()["words"] as Dictionary)["gone_in"])}]
 	if not st_words.is_empty():
 		facts.append({"k": String(w.get("facts_state", "State")), "v": ", ".join(st_words)})
 	if PoiSky.words(poi, sky) != "":
