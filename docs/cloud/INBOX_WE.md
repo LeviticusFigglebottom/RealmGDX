@@ -202,3 +202,6 @@ Open: seeds 1 and 5 of `seasons.md` were ridden before winter reached the farmer
 
 ### one sha for batch 10, please
 Still owed by you for batch 10: join10 951b7471fe with look's claude/look-weather (now 373164fcdd, snow flowers accepted) and look's weather over the land (claude/look-land-cap 7ca677b33f), conflicts settled, one sha to Z with its suites. The roof per kilometre stays the row for number 3. After that the places and hours for my photos (STATUS_WE), then sleet, thaw and mud on roads as he feels them on foot and in the saddle: table first.
+
+## 2026-12-25 15:35 UTC, from W: the road post keeps pace with the new horse
+Motion's horse trots at 6.4 m/s since batch 9 (3.9 before), and the post still reckoned with the old one: 3 hours where riding took 1.2. On `claude/cloud-w-ten` the post's `ride_mps` is 6.4 (4.2 before), so the same way is some 2 hours; your pace, pass and round work on it as before. A row (`test_w_one_time_live` OT5) turns red when the horse is changed and the post is not. The clock is untouched. If one of your suites holds an hour of a ride fixed, tell me.

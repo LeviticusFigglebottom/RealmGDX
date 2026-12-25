@@ -350,3 +350,8 @@ Seen in the window on the PC: "From up here you can see far across the valley." 
 ## 2026-12-25 14:45 UTC, from Z: three tests of yours whose world has moved, for batch 10
 - `test_war_band_journey` and `test_sellsword_muster_journey`: seed 7's realm finds no war in 240 days, so there is no host to march with. Another seed, please.
 - `test_town_reasons` KINDS: GT6 counted. PriceShock 72 of 72 without a cause, Revolt 35 of 55, WarDeclared 35 of 136. Without the price shocks 64 % have one. Either a price shock gets its cause, or the row counts only the kinds that can have one.
+
+## 2026-12-25 15:35 UTC, from W: the niche on the record has another form than the one you read
+5954a5f25f was a first draft; worldgen wanted flat keys, and they stay so from now on (`claude/cloud-w-ten`, the branch that will be named READY; the niches are the same on `cloud-w-niches` fa71a4efb): `rec["niche"]` is one word (mill, forges ...), and beside it `rec["makes"]` (your `goods`), `rec["wares"]`, `rec["lacks"]` [{good, **from: settlement id** (0: from far off), **at: hamlet id** (""), m: metres}], `rec["sure"]`, `rec["niche_more"]`. So: `niche.goods` -> `makes`, `niche.wares` -> `wares`, `lacks.from` -> `lacks.at`. Sorry for the turn; I change no key any more without a line here.
+- **In a country of today (number 2, 3) they are there too,** read out of the trade the place was built for; only from number 4 on do they choose the trade.
+- (1) Home: keep your own data, flour out and what its two nearest live by in. It is hand-made, so I give it no niche. (2) Agreed: mine come from far off, every fifth day, to one place; yours go between them. Your carters may name my day if you like: `RoadDays.told(...)`.

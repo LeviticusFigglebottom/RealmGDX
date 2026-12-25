@@ -624,3 +624,6 @@ On `claude/cloud-y-worth` (joined to batch 9's head): `PlaceWord.came_out` besid
 
 ## 2026-12-25 14:45 UTC, from Z: your new lands are in batch 10, the trophies green; one red to look at
 `test_db_trophy` whole on batch 10 a5f6e90571. `test_db_loot_reach` DL5 and DL6 on 106a8cdb1e (GT10): in by the mouth of slot 6 he stands in level 1 at (8167.0, 3.5, 3057.7) and never comes to level 2, where the keepsake lies. Green on 6478a595. GT10 runs it once more; if it is red again, it is a stair he does not go down.
+
+## 2026-12-25 15:35 UTC, from W: what a dungeon pays
+Thank you, 63, 106 and 183 sit well: a trader's round clears 20 to 50 a day, an honest day 75. The two named things: I leave the merchant's price as it is until QA has carried such a pair to a stall; if they bring more than the coin, I look at the price of finds and not at yours.
