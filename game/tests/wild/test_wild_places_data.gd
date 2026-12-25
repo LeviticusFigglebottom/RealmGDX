@@ -212,7 +212,7 @@ func _run() -> void:
 	# WD19: whoever takes his money on the road says how much, on the button or after it (PR's blind playing: 11 and 14 coppers gone)
 	var enc: Dictionary = DataRoot.load_json("surfacing/wild_encounters.json")
 	var takes := [0]
-	var silent := func(c: Dictionary) -> Array:
+	var silent := func(c: Dictionary, amounts: Dictionary) -> Array:
 		var out: Array = []
 		for part: String in ["", "win", "lose"]:
 			var e: Dictionary = c if part == "" else c.get(part, {})
@@ -220,14 +220,17 @@ func _run() -> void:
 			if sum.begins_with("-"):
 				takes[0] += 1
 				var named := "{%s}" % sum.trim_prefix("-")
+				var one: Dictionary = amounts.get(sum.trim_prefix("-"), {})
+				if int(one.get("max", 0)) == 1 and String(c["label"]).contains(" a coin"):      # one coin, and the button says so
+					continue
 				if not String(e.get("outcome", "")).contains(named) and (part != "" or not String(c["label"]).contains(named)):
 					out.append("%s %s: %s" % [c["id"], part, e.get("outcome", "")])
 		return out
 	var unsaid: Array = []
 	for k: String in enc["kinds"]:
 		for c: Dictionary in enc["kinds"][k].get("choices", []):
-			unsaid.append_array(silent.call(c))
-	var fault: Array = silent.call({"id": "talk", "label": "Talk your way past", "lose": {"money": "-toll", "outcome": "They take the toll anyway."}})
+			unsaid.append_array(silent.call(c, enc["kinds"][k].get("amounts", {})))
+	var fault: Array = silent.call({"id": "talk", "label": "Talk your way past", "lose": {"money": "-toll", "outcome": "They take the toll anyway."}}, {"toll": {"min": 6, "max": 60}})
 	_gate("WD19", unsaid.is_empty() and int(takes[0]) >= 9 and fault.size() == 1, "whoever takes his money on the road names the sum (planted: a line that does not)", "%d takings, silent %s" % [takes[0], unsaid])
 	# WD15: what an act brings is told in the place's own words, never another's (QA audit 8: rope in the manor, sand on the moor).
 	var shared := _shared_words(wp)

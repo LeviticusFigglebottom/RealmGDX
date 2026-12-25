@@ -342,24 +342,20 @@ func _gate_places() -> void:
 		by_id[String(s["id"])] = s
 	var all: Array = pl.plan_list + pl.nest_list
 	var off: Array = []
-	# With the open country on, its dens and grounds are kept clear by the country's woods themselves (NaturePlaces.hold), not
-	# by the basin's clearings: such a spot must lie in a circle nothing is sown in.
-	var region: Object = v.world.get(&"region") as Object
-	var woods: Object = region.get(&"places") as Object if region != null else null
-	var held: Array[Vector3] = woods.call(&"held") if woods != null and woods.has_method(&"held") else ([] as Array[Vector3])
-	var kept := func(at: Vector3) -> bool: return held.any(func(c: Vector3) -> bool: return Vector2(c.x - at.x, c.y - at.z).length() <= c.z)
-	_ok("PLACES", "planted: a spot nobody kept is not taken for a clear one", not kept.call(Vector3(1.0e6, 0.0, 1.0e6)), "")
+	var n_own := 0
 	for p: Dictionary in all:
-		if String(p.get("poi", "")).begins_with("site:"):       # the farmstead stands on its own built ground
+		if String(p["id"]).begins_with("wc:"):      # the wide country's own places: its ground is laid round them (test_wild_country_places)
 			continue
-		if String(p["id"]).begins_with("country_") or String(p["id"]).begins_with("wc:"):
-			if not kept.call(p["pos"]):
+		if String(p["id"]).begins_with("country_"):      # its nests keep their ground by the country's own circles (ValleyPlaces.hold_country)
+			var c: Vector3 = p["pos"]
+			if not (v.world.region.places._held as Array).any(func(h: Variant) -> bool: return Vector2((h as Vector3).x - c.x, (h as Vector3).y - c.z).length() < (h as Vector3).z):
 				off.append(String(p["id"]))
 			continue
+		n_own += 1
 		var s: Dictionary = by_id.get(String(p["id"]), {})
 		if s.is_empty() or Vector2((s["pos"] as Vector3).x - (p["pos"] as Vector3).x, (s["pos"] as Vector3).z - (p["pos"] as Vector3).z).length() > 0.5:
 			off.append(String(p["id"]))
-	_ok("PLACES", "every place, nest and ground stands where the world cleared for it (%d)" % all.size(), all.size() >= 6 and off.is_empty(), "not cleared: %s" % str(off))
+	_ok("PLACES", "every place, nest and ground stands where the world cleared for it (%d)" % n_own, n_own >= 6 and off.is_empty(), "not cleared: %s" % str(off))
 	var crowded: Array = []
 	var unseen: Array = []
 	var paths: Array = []
