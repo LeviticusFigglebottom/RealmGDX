@@ -1,4 +1,4 @@
-# Result 1225_104637_worldgen_gt5 (partial, 14:39 UTC, by GT5; 10 of 11)
+# Result 1225_104637_worldgen_gt5 (final, 15:02 UTC, by GT5; 11 of 11)
 - taken by GT5, 2026-12-25 10:55 UTC
 - branch: claude/prod-worldgen-shapes-ten @ 65e82579; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -14,8 +14,9 @@
 | village_numbers | exit 0 | 1213 | 3.1 | 0 | 0 |
 | village_numbers_shapes_1 | exit 0 | 1029 | 3.1 | 0 | 0 |
 | test_settlement_planner_alone | **red** (exit 1) | 598 | 3.0 | 0 | 0 |
+| test_settlement_planner_alone_on_c9cbc260 | PASS | 347 | 3.0 | 0 | 0 |
 
-Still to come: test_settlement_planner_alone_on_c9cbc260
+
 
 ### test_region_plan: failing lines
 ```
