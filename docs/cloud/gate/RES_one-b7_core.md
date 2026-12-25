@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 249 to go**, GT7, 2026-12-25 07:25 UTC. claude/cloud-z-batch9 **63154ca6c** since 06:33 UTC, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 247 to go**, GT7, 2026-12-25 07:27 UTC. claude/cloud-z-batch9 **63154ca6c** since 06:33 UTC, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **38 green, 21 red.** SCRIPT ERROR lines: 19. Orphan or leak lines: 38 suites.
+- **38 green, 23 red.** SCRIPT ERROR lines: 27. Orphan or leak lines: 40 suites.
 
 - **For DG and Z: `test_dg_country_build_e2e` was red once on batch 7 (the first house at (258, 30, -376) did not go up whole, all else followed) and green the second time: 1 of 2, not a steady fault. `test_dg_hold_e2e` is red on batch 7, green on DG's own trees;** hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). It runs again alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
@@ -173,6 +173,35 @@
     - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
     - CHECK FAIL KG09 where the history knows nobody, a townsman of the walked town stands in [0.05947199999998, "", { "v": 1, "sid": "216172782113783817", "kind": "debt_owed", "pid": "0", "key": "marta_quillfeather", "caller": "Marta Quillfeather", "role": "", "op": -15, "state": "due", "step": 0, "start": 1997, "day": 1997, "quiet": 2876733 }]
     - TEST kin_greets_refused FAIL (9 checks, 6 failed)
+- `test_kin_greets_servant` [63154ca6] rc 1, 529 s, 4 SCRIPT ERROR, peak 4613 MB, 2 beside at start
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 servant seed 11: his name, the tie, the same person ["Thora of Coramund", "tally", "Aldric of Elilmar", "Maud of Nororias", true, ""]
+    - CHECK FAIL KG03 servant seed 11: the want is met [true, "", "due", 0, -14, 0, 0]
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 servant seed 23: his name, the tie, the same person ["Hamon of Zanunwick", "tally", "Isolde of Ashorwyn", "Maud of Zanilwick", true, ""]
+    - CHECK FAIL KG03 servant seed 23: the want is met [true, "", "due", 0, -14, 0, 0]
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 servant seed 5: his name, the tie, the same person ["Corwin of Wililias", "tally", "Njal of Alenmar", "Ivo of Kelendor", true, ""]
+    - CHECK FAIL KG03 servant seed 5: the want is met [true, "", "due", 0, -14, 0, 0]
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 guided seed 11: his name, the tie, the same person ["Osric Redbrook", "mentor", "Yvain of Halilwyn", "Yvain of Halilwyn", true, ""]
+    - CHECK FAIL KG03 guided seed 11: the want is met [false, "", "due", 0, 15, 0, 35]
+    - TEST kin_greets_servant FAIL (12 checks, 8 failed)
+- `test_kin_greets_ruler` [63154ca6] rc 1, 712 s, 4 SCRIPT ERROR, peak 4686 MB, 2 beside at start
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 ruler seed 11: his name, the tie, the same person ["Odo of Selothas", "counsel", "Corwin of Fenorwyn", "Corwin of Fenorwyn", true, ""]
+    - CHECK FAIL KG03 ruler seed 11: the want is met [false, "", "due", 0, 0, 0, 20]
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 ruler seed 23: his name, the tie, the same person ["Ivo of Pellaeholt", "counsel", "Sigurd of Galemund", "Sigurd of Galemund", true, ""]
+    - CHECK FAIL KG03 ruler seed 23: the want is met [false, "", "due", 0, 0, 0, 20]
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 ruler seed 5: his name, the tie, the same person ["Emeric of Noromund", "counsel", "Godric of Gwyniawyn", "Godric of Gwyniawyn", true, ""]
+    - CHECK FAIL KG03 ruler seed 5: the want is met [false, "", "due", 0, 0, 0, 20]
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 the compass, seed 11: his name, the tie, the same person ["Osric Redbrook", "heirloom", "Aldric of Elilmar", "Aldric of Elilmar", true, ""]
+    - CHECK FAIL KG03 the compass, seed 11: the want is met [true, "", "due", 0, -18, 0, 0]
+    - CHECK FAIL KG03 the compass is in his pack
+    - TEST kin_greets_ruler FAIL (13 checks, 9 failed)
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
