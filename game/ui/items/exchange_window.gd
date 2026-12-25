@@ -8,6 +8,7 @@ extends CanvasLayer
 signal closed
 signal changed
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const UiWindow := preload("res://ui/kit/ui_window.gd")
 const PadNav := preload("res://ui/kit/pad_nav.gd")
@@ -71,10 +72,10 @@ func _build() -> void:
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override(&"separation", 16)
 	win.content().add_child(row)
-	_theirs = _side(row, "Theirs", COLS_THEIRS)
+	_theirs = _side(row, ScreenWords.w("items.exchange_window.theirs"), COLS_THEIRS)
 	_their_hdr = (_theirs.get_meta(&"hdr") as Label)
-	_mine = _side(row, "Mine", COLS_MINE)
-	(_mine.get_meta(&"hdr") as Label).text = "Your pack"
+	_mine = _side(row, ScreenWords.w("items.exchange_window.mine"), COLS_MINE)
+	(_mine.get_meta(&"hdr") as Label).text = ScreenWords.w("items.exchange_window.your_pack")
 	var leaf := PanelContainer.new()
 	leaf.name = "Tag"
 	leaf.theme_type_variation = &"LeafPanel"
@@ -116,7 +117,7 @@ func _side(row: Control, p_name: String, cols: int) -> GridContainer:
 	var h := Label.new()
 	h.theme_type_variation = &"SectionLabel"
 	v.add_child(h)
-	var well: Dictionary = Page.well(p_name + "Well", "InnerRecessPanel", 2)
+	var well: Dictionary = Page.well(p_name + ScreenWords.w("items.exchange_window.well"), "InnerRecessPanel", 2)
 	(well["panel"] as Control).custom_minimum_size = Vector2(cols * 64.0 + 34.0, 0)
 	v.add_child(well["panel"])
 	var g := GridContainer.new()
@@ -181,12 +182,12 @@ func refresh() -> void:
 	if shop != null:
 		var k: Dictionary = ItemSources.doc()["keepers"][shop.keeper]
 		win.set_title(String(k["title"]).substr(0, 1).to_upper() + String(k["title"]).substr(1), GearCatalog.word("have") % [session.settlement_name(shop.place), VoiceWords.money(purse)])
-		_their_hdr.text = "For sale"
+		_their_hdr.text = ScreenWords.w("items.exchange_window.for_sale")
 		if _line.text == "":
 			_line.text = String(k["says"])
 	else:
 		win.set_title(body.title, body.subtitle)
-		_their_hdr.text = "In the chest" if body.in_chest or body.away_id != "" else "On the body"
+		_their_hdr.text = ScreenWords.w("items.exchange_window.in_the_chest") if body.in_chest or body.away_id != "" else ScreenWords.w("items.exchange_window.on_the_body")
 	if body != null and (body.coin_cp > 0 or not body.goods.is_empty()):
 		var c := _add(_theirs, "money", null)
 		c.icon_key = GearIcon.MONEY
@@ -224,7 +225,7 @@ func refresh() -> void:
 		k.pressed.connect(func() -> void: _act_or_pick(it, true))
 	if their_things().is_empty() and _theirs.get_child_count() == 0:
 		_theirs.columns = 1
-		_theirs.add_child(Page.empty_state(Page.line("Nothing more.", "SubtitleLabel")))
+		_theirs.add_child(Page.empty_state(Page.line(ScreenWords.w("items.exchange_window.nothing_more"), "SubtitleLabel")))
 	else:
 		_theirs.columns = _cols
 	if _pick != null and not (_pick in their_things()) and gear.item(_pick.item_id) == null:
@@ -290,10 +291,10 @@ func verb() -> String:
 	if _pick == null:
 		return ""
 	if shop != null:
-		return "Sell" if _pick_mine else "Buy"
+		return ScreenWords.w("items.exchange_window.sell") if _pick_mine else ScreenWords.w("items.exchange_window.buy")
 	if _pick_mine:
-		return "Put in" if body.away_id != "" else ""
-	return "Take"
+		return ScreenWords.w("items.exchange_window.put_in") if body.away_id != "" else ""
+	return ScreenWords.w("items.exchange_window.take")
 
 
 ## Does what the button says with the chosen thing.
@@ -311,7 +312,7 @@ func act() -> Dictionary:
 	else:
 		r = body.take(it, slot)
 		if bool(r.get("ok", false)):
-			_say("You take the %s." % it.display_name)
+			_say(ScreenWords.w("items.exchange_window.you_take_the", {"display_name": it.display_name}))
 	if not bool(r.get("ok", false)):
 		_say(String(r.get("error", "")))
 	else:
@@ -327,10 +328,10 @@ func take_all() -> void:
 	var r := body.take_all(slot)
 	changed.emit()
 	if (body.away_id == "" or body.found) and body.empty():
-		_say("You take everything.")
+		_say(ScreenWords.w("items.exchange_window.you_take_everything"))
 		close()
 		return
-	_say("You take %s." % VoiceWords.count(int(r["count"]), "thing"))
+	_say(ScreenWords.w("items.exchange_window.you_take", {"count": VoiceWords.count(int(r["count"]), "thing")}))
 	refresh()
 
 
@@ -346,7 +347,7 @@ func _draw_card() -> void:
 		_card.remove_child(c)
 		c.queue_free()
 	if _pick == null:
-		_card.add_child(Page.empty_state(Page.line("Look at a thing to read its mark.", "SubtitleLabel")))
+		_card.add_child(Page.empty_state(Page.line(ScreenWords.w("items.exchange_window.look_at_a_thing_to_read_its"), "SubtitleLabel")))
 		return
 	var price := ""
 	var note := ""
@@ -357,7 +358,7 @@ func _draw_card() -> void:
 		else:
 			price = GearCatalog.word("money") % VoiceWords.money(shop.ask(_pick))
 			if session.purse.coin(slot) < shop.ask(_pick):
-				note = "More than you have."
+				note = ScreenWords.w("items.exchange_window.more_than_you_have")
 	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "note": note, "ledger": gear.ledger})
 
 
@@ -375,6 +376,6 @@ func _draw_acts() -> void:
 	if body != null and not body.empty():
 		var a := Button.new()
 		a.name = "TakeAllButton"
-		a.text = "Take all"
+		a.text = ScreenWords.w("items.exchange_window.take_all")
 		a.pressed.connect(take_all)
 		_acts.add_child(a)

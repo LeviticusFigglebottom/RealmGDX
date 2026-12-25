@@ -5,13 +5,14 @@ extends RefCounted
 ##   turn    how it goes through the air: &"none" point first, &"over" end over end about its middle, &"tumble" a stone
 ##   sticks  what it stays standing in: a javelin in earth and wood, a blade in wood; a stone in nothing
 ##   pose    the body's keys (RigStances throw_<pose>_*): a javelin from over the shoulder, the rest from behind the ear
+##   loft    how many degrees above his look it is thrown at the most. What lies beyond that it does not reach.
 ## A flask and a net are thrown for what they do where they land, which nothing answers yet: they are struck with, as before.
 
 const ROWS := {
-	"javelin": {"turn": &"none", "sticks": [&"earth", &"wood"], "pose": &"javelin", "mid": 0.10},
-	"throwing_axe": {"turn": &"over", "sticks": [&"wood"], "pose": &"hand", "mid": 0.14, "turn_m": 3.4},
-	"throwing_knife": {"turn": &"over", "sticks": [&"wood"], "pose": &"hand", "mid": 0.06, "turn_m": 2.6},
-	"sling_stone": {"turn": &"tumble", "sticks": [], "pose": &"hand", "mid": 0.03, "turn_m": 1.7},
+	"javelin": {"turn": &"none", "sticks": [&"earth", &"wood"], "pose": &"javelin", "mid": 0.10, "loft": 28.0},
+	"throwing_axe": {"turn": &"over", "sticks": [&"wood"], "pose": &"hand", "mid": 0.14, "turn_m": 3.4, "loft": 18.0},
+	"throwing_knife": {"turn": &"over", "sticks": [&"wood"], "pose": &"hand", "mid": 0.06, "turn_m": 2.6, "loft": 12.0},
+	"sling_stone": {"turn": &"tumble", "sticks": [], "pose": &"hand", "mid": 0.03, "turn_m": 1.7, "loft": 22.0},
 }
 const NEAR_M := 1.55             # a foe this near before him is struck with it, not thrown at: a tap, not a held throw
 const STICK_MPS := 7.0
@@ -31,6 +32,16 @@ static func row(name: String) -> Dictionary:
 static func force(hard: bool) -> Dictionary:
 	var dirs: Dictionary = (CombatData.combat("movesets").get("families", {}) as Dictionary).get("thrown", {}).get("directions", {})
 	return dirs.get("overhead" if hard else "right", {"speed_mps": 24.0 if hard else 18.0, "dmg": 1.4 if hard else 1.0})
+
+
+## The way it leaves him: as solved for the mark, but never steeper than its loft over his look. (A mark out of reach was thrown
+## at with 45 degrees, a knife too: he looked level, and bent back as if to dodge.)
+static func lofted(vel: Vector3, look: Vector3, name: String) -> Vector3:
+	var flat := Vector3(vel.x, 0.0, vel.z)
+	var most := asin(clampf(look.normalized().y, -1.0, 1.0)) + deg_to_rad(float(row(name).get("loft", 45.0)))
+	if flat.length_squared() < 1e-6 or atan2(vel.y, flat.length()) <= most or most >= PI * 0.5:
+		return vel
+	return (flat.normalized() * cos(most) + Vector3.UP * sin(most)) * vel.length()
 
 
 ## The thing as it flies: its point along +Z, its middle at the origin, so that it turns about its own weight.

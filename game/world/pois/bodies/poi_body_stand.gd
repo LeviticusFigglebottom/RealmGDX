@@ -49,7 +49,7 @@ func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> 
 	var now := {}
 	for r: Dictionary in list:
 		var kind := String(r["poi"])
-		if not PoiBody.has_body(kind):
+		if not PoiBody.stands(r):
 			continue
 		var id := String(r["id"])
 		var old: Dictionary = rows.get(id, {})
@@ -81,7 +81,7 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 	var floors: Array = []
 	for r: Dictionary in list:
 		var kind := String(r["poi"])
-		if not PoiBody.has_body(kind):
+		if not PoiBody.stands(r):
 			if not kind.contains(":"):                        # its body is still to come: what marks it keeps its few steps
 				circles.append(Vector3((r["pos"] as Vector3).x, (r["pos"] as Vector3).z, 5.0))
 			continue
@@ -89,7 +89,11 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 		var half := PoiBody.half_of(kind)
 		var mid: Vector2 = lie["mid"]
 		circles.append_array(PoiBody.keep_of(kind, lie, Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z))["keep_clear"])
-		floors.append([mid, float(lie["yaw"]), half * (1.0 if String(PoiBody.row(kind).get("lay", "level")) == "level" else 0.85)])      # no blade stands in it, high grass begins at its edge
+		var level := String(PoiBody.row(kind).get("lay", "level")) == "level"
+		var f: Array = [mid, float(lie["yaw"]), half * (1.0 if level else 0.85)]      # no blade stands in it, high grass begins at its edge
+		if not level:
+			f.append(true)                                    # ... but on open land short tufts do, in patches (no lawn of the bare ground's green)
+		floors.append(f)
 	return [circles, floors]
 
 
@@ -199,6 +203,7 @@ func spec_for(id: String) -> Dictionary:
 	var r: Dictionary = rows[id]
 	var more: Dictionary = state_of.call(id) if state_of.is_valid() else {}
 	more["band"] = PoiBody.band_at(String(r["kind"]), _hour)
+	more["story"] = id                                        # a den whose words say what it is dug under (BeastBody)
 	more["sky"] = sky_of.call(id) if sky_of.is_valid() else PoiSky.MILD
 	_skies[id] = more["sky"]
 	more.merge(PoiBody.told(PoiBody.planned(r["row"])), true)
@@ -250,7 +255,17 @@ func _ground_moved(r: Dictionary) -> bool:
 		if i >= then.size() or absf(now[i] - then[i]) > 0.001:
 			return true
 	# Its colours too: from afar the woods' floor is not known yet, only that there is ground.
-	return visuals and _tints(r) != (r.get("tint", PackedColorArray()) as PackedColorArray)
+	return visuals and _other_land(_tints(r), r.get("tint", PackedColorArray()))
+
+
+## Is the land of another colour than the body was grown with? A shade's difference is not worth growing it again.
+static func _other_land(a: PackedColorArray, b: PackedColorArray) -> bool:
+	if a.size() != b.size():
+		return true
+	var d := 0.0
+	for i in a.size():
+		d += absf(a[i].r - b[i].r) + absf(a[i].g - b[i].g) + absf(a[i].b - b[i].b)
+	return not a.is_empty() and d / float(a.size()) > 0.02
 
 
 ## Is the ground itself there under all of a body and its bank, not only its plan?

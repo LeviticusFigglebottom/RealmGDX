@@ -53,6 +53,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -271,6 +272,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -1147,6 +1149,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -2023,6 +2026,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -3194,6 +3198,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -3348,6 +3353,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -3505,6 +3511,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -3920,6 +3927,38 @@
        "slate_full": "\"The slate's full, friend. She gets hay till it's wiped, and hay alone won't keep her up.\"",
        "boy": "A stall boy fed Bramble while she stood in town: {price}.",
        "keep": "In town she eats from a stall or your own grain; out on the grass she costs you nothing."
+      }
+     },
+     "fetch": {
+      "doc": "Cloud W (ValleyHorseFetch): a horse that is out of his reach is brought. The lad walks walk_kmh there and back and needs catch_min to catch her (least_min to most_min in all); the fee is base_cp and per_km_cp for the way, never over most_cp (a shift at the forge brings 24). Who cannot pay owes it. not_before_him_m: she is not taken from before the player's eyes.",
+      "base_cp": 4,
+      "per_km_cp": 3,
+      "most_cp": 24,
+      "walk_kmh": 5.0,
+      "catch_min": 20,
+      "least_min": 40,
+      "most_min": 600,
+      "not_before_him_m": 40.0,
+      "words": {
+       "ask": "Have {name} fetched ({price})",
+       "ask_owe": "Have {name} fetched, and owe the {price}",
+       "ask_hint": "A lad goes out for her. She is here in {hours}.",
+       "pay_first": "Pay what you owe for the last time first.",
+       "pay": "Pay for the fetching ({price})",
+       "pay_hint": "What you owe the lads who went out",
+       "paid": "{price}, counted twice. \"The lads will drink to her.\"",
+       "out": "A lad is out for {name}",
+       "out_hint": "Back with her in {hours}, at {at}",
+       "sent": "\"I know the place. He'll have her here in {hours}.\" A lad takes a halter off the nail and goes.",
+       "sent_owe": "\"Pay me when you have it: {price}.\" A lad takes a halter off the nail and goes. She is here in {hours}.",
+       "brought": "{name} is found. She stands at {at}, muddy to the belly and glad of it.",
+       "turned_back": "{name} is no longer out there, so the lad has turned back. You have your {price} again.",
+       "turned_back_owe": "{name} is no longer out there, so the lad has turned back. You owe nothing for it.",
+       "whistle": "{name} will not come.",
+       "where": "Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.",
+       "half_hour": "half an hour",
+       "one_hour": "an hour",
+       "hours": "{n} hours"
       }
      },
      "prompts": {
@@ -4591,6 +4630,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -4933,6 +4973,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -5047,6 +5088,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -5161,6 +5203,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -5363,6 +5406,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -7585,6 +7629,38 @@
        "keep": "In town she eats from a stall or your own grain; out on the grass she costs you nothing."
       }
      },
+     "fetch": {
+      "doc": "Cloud W (ValleyHorseFetch): a horse that is out of his reach is brought. The lad walks walk_kmh there and back and needs catch_min to catch her (least_min to most_min in all); the fee is base_cp and per_km_cp for the way, never over most_cp (a shift at the forge brings 24). Who cannot pay owes it. not_before_him_m: she is not taken from before the player's eyes.",
+      "base_cp": 4,
+      "per_km_cp": 3,
+      "most_cp": 24,
+      "walk_kmh": 5.0,
+      "catch_min": 20,
+      "least_min": 40,
+      "most_min": 600,
+      "not_before_him_m": 40.0,
+      "words": {
+       "ask": "Have {name} fetched ({price})",
+       "ask_owe": "Have {name} fetched, and owe the {price}",
+       "ask_hint": "A lad goes out for her. She is here in {hours}.",
+       "pay_first": "Pay what you owe for the last time first.",
+       "pay": "Pay for the fetching ({price})",
+       "pay_hint": "What you owe the lads who went out",
+       "paid": "{price}, counted twice. \"The lads will drink to her.\"",
+       "out": "A lad is out for {name}",
+       "out_hint": "Back with her in {hours}, at {at}",
+       "sent": "\"I know the place. He'll have her here in {hours}.\" A lad takes a halter off the nail and goes.",
+       "sent_owe": "\"Pay me when you have it: {price}.\" A lad takes a halter off the nail and goes. She is here in {hours}.",
+       "brought": "{name} is found. She stands at {at}, muddy to the belly and glad of it.",
+       "turned_back": "{name} is no longer out there, so the lad has turned back. You have your {price} again.",
+       "turned_back_owe": "{name} is no longer out there, so the lad has turned back. You owe nothing for it.",
+       "whistle": "{name} will not come.",
+       "where": "Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.",
+       "half_hour": "half an hour",
+       "one_hour": "an hour",
+       "hours": "{n} hours"
+      }
+     },
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
@@ -8339,6 +8415,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -12238,6 +12315,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -13173,6 +13251,38 @@
        "slate_full": "\"The slate's full, friend. She gets hay till it's wiped, and hay alone won't keep her up.\"",
        "boy": "A stall boy fed Bramble while she stood in town: {price}.",
        "keep": "In town she eats from a stall or your own grain; out on the grass she costs you nothing."
+      }
+     },
+     "fetch": {
+      "doc": "Cloud W (ValleyHorseFetch): a horse that is out of his reach is brought. The lad walks walk_kmh there and back and needs catch_min to catch her (least_min to most_min in all); the fee is base_cp and per_km_cp for the way, never over most_cp (a shift at the forge brings 24). Who cannot pay owes it. not_before_him_m: she is not taken from before the player's eyes.",
+      "base_cp": 4,
+      "per_km_cp": 3,
+      "most_cp": 24,
+      "walk_kmh": 5.0,
+      "catch_min": 20,
+      "least_min": 40,
+      "most_min": 600,
+      "not_before_him_m": 40.0,
+      "words": {
+       "ask": "Have {name} fetched ({price})",
+       "ask_owe": "Have {name} fetched, and owe the {price}",
+       "ask_hint": "A lad goes out for her. She is here in {hours}.",
+       "pay_first": "Pay what you owe for the last time first.",
+       "pay": "Pay for the fetching ({price})",
+       "pay_hint": "What you owe the lads who went out",
+       "paid": "{price}, counted twice. \"The lads will drink to her.\"",
+       "out": "A lad is out for {name}",
+       "out_hint": "Back with her in {hours}, at {at}",
+       "sent": "\"I know the place. He'll have her here in {hours}.\" A lad takes a halter off the nail and goes.",
+       "sent_owe": "\"Pay me when you have it: {price}.\" A lad takes a halter off the nail and goes. She is here in {hours}.",
+       "brought": "{name} is found. She stands at {at}, muddy to the belly and glad of it.",
+       "turned_back": "{name} is no longer out there, so the lad has turned back. You have your {price} again.",
+       "turned_back_owe": "{name} is no longer out there, so the lad has turned back. You owe nothing for it.",
+       "whistle": "{name} will not come.",
+       "where": "Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.",
+       "half_hour": "half an hour",
+       "one_hour": "an hour",
+       "hours": "{n} hours"
       }
      },
      "prompts": {
@@ -14172,6 +14282,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -14587,6 +14698,38 @@
        "slate_full": "\"The slate's full, friend. She gets hay till it's wiped, and hay alone won't keep her up.\"",
        "boy": "A stall boy fed Bramble while she stood in town: {price}.",
        "keep": "In town she eats from a stall or your own grain; out on the grass she costs you nothing."
+      }
+     },
+     "fetch": {
+      "doc": "Cloud W (ValleyHorseFetch): a horse that is out of his reach is brought. The lad walks walk_kmh there and back and needs catch_min to catch her (least_min to most_min in all); the fee is base_cp and per_km_cp for the way, never over most_cp (a shift at the forge brings 24). Who cannot pay owes it. not_before_him_m: she is not taken from before the player's eyes.",
+      "base_cp": 4,
+      "per_km_cp": 3,
+      "most_cp": 24,
+      "walk_kmh": 5.0,
+      "catch_min": 20,
+      "least_min": 40,
+      "most_min": 600,
+      "not_before_him_m": 40.0,
+      "words": {
+       "ask": "Have {name} fetched ({price})",
+       "ask_owe": "Have {name} fetched, and owe the {price}",
+       "ask_hint": "A lad goes out for her. She is here in {hours}.",
+       "pay_first": "Pay what you owe for the last time first.",
+       "pay": "Pay for the fetching ({price})",
+       "pay_hint": "What you owe the lads who went out",
+       "paid": "{price}, counted twice. \"The lads will drink to her.\"",
+       "out": "A lad is out for {name}",
+       "out_hint": "Back with her in {hours}, at {at}",
+       "sent": "\"I know the place. He'll have her here in {hours}.\" A lad takes a halter off the nail and goes.",
+       "sent_owe": "\"Pay me when you have it: {price}.\" A lad takes a halter off the nail and goes. She is here in {hours}.",
+       "brought": "{name} is found. She stands at {at}, muddy to the belly and glad of it.",
+       "turned_back": "{name} is no longer out there, so the lad has turned back. You have your {price} again.",
+       "turned_back_owe": "{name} is no longer out there, so the lad has turned back. You owe nothing for it.",
+       "whistle": "{name} will not come.",
+       "where": "Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.",
+       "half_hour": "half an hour",
+       "one_hour": "an hour",
+       "hours": "{n} hours"
       }
      },
      "prompts": {
@@ -15653,6 +15796,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -16067,6 +16211,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -17063,6 +17208,38 @@
        "keep": "In town she eats from a stall or your own grain; out on the grass she costs you nothing."
       }
      },
+     "fetch": {
+      "doc": "Cloud W (ValleyHorseFetch): a horse that is out of his reach is brought. The lad walks walk_kmh there and back and needs catch_min to catch her (least_min to most_min in all); the fee is base_cp and per_km_cp for the way, never over most_cp (a shift at the forge brings 24). Who cannot pay owes it. not_before_him_m: she is not taken from before the player's eyes.",
+      "base_cp": 4,
+      "per_km_cp": 3,
+      "most_cp": 24,
+      "walk_kmh": 5.0,
+      "catch_min": 20,
+      "least_min": 40,
+      "most_min": 600,
+      "not_before_him_m": 40.0,
+      "words": {
+       "ask": "Have {name} fetched ({price})",
+       "ask_owe": "Have {name} fetched, and owe the {price}",
+       "ask_hint": "A lad goes out for her. She is here in {hours}.",
+       "pay_first": "Pay what you owe for the last time first.",
+       "pay": "Pay for the fetching ({price})",
+       "pay_hint": "What you owe the lads who went out",
+       "paid": "{price}, counted twice. \"The lads will drink to her.\"",
+       "out": "A lad is out for {name}",
+       "out_hint": "Back with her in {hours}, at {at}",
+       "sent": "\"I know the place. He'll have her here in {hours}.\" A lad takes a halter off the nail and goes.",
+       "sent_owe": "\"Pay me when you have it: {price}.\" A lad takes a halter off the nail and goes. She is here in {hours}.",
+       "brought": "{name} is found. She stands at {at}, muddy to the belly and glad of it.",
+       "turned_back": "{name} is no longer out there, so the lad has turned back. You have your {price} again.",
+       "turned_back_owe": "{name} is no longer out there, so the lad has turned back. You owe nothing for it.",
+       "whistle": "{name} will not come.",
+       "where": "Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.",
+       "half_hour": "half an hour",
+       "one_hour": "an hour",
+       "hours": "{n} hours"
+      }
+     },
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
@@ -17720,6 +17897,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -17884,6 +18062,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -18405,6 +18584,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"

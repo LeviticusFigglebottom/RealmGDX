@@ -20,7 +20,6 @@ const _PlayerWords = preload("res://ui/kit/player_words.gd")
 const SUB := "towns/kin.json"
 const PART := "kin"
 const VERSION := 1
-const PREFIX := "kin:"
 const CARD_NAME := "KinCard"
 const CALL_NEAR_M := 9.0
 const HEAR_M := 3.0
@@ -306,25 +305,26 @@ func _step_done(lv: Node, rec: Dictionary) -> void:
 # ------------------------------------------------------------------ the interact key (TownLife asks its parts)
 
 ## One thing at a time: the place of the errand where the player stands at it, else the caller.
-func candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
+## What he may walk up to, in TownLife's form for a part (part_candidates, part_prompt, part_open).
+func part_candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
 	var rec := record(lv)
 	if not _on_foot(lv, rec):
 		return []
 	var reach := float(doc().get("key_reach_m", 3.0))
 	if _step_near(lv, rec, "key", reach):
-		return [{"id": PREFIX + "step", "pos": _spot(lv, open_step(rec)["at"]), "reach": reach, "fixed": true, "bias_deg": 30.0}]
+		return [{"id": "step", "pos": _spot(lv, open_step(rec)["at"]), "reach": reach, "bias_deg": 30.0}]
 	var p := where(lv, rec)
-	return [{"id": PREFIX + "caller", "pos": Vector3(p.x, pos.y, p.z), "reach": HEAR_M, "fixed": false}] if p.is_finite() else []
+	return [{"id": "caller", "pos": Vector3(p.x, pos.y, p.z), "reach": HEAR_M}] if p.is_finite() else []
 
 
-func prompt(_tl: Object, lv: Node) -> String:
+func part_prompt(_tl: Object, lv: Node, _id: String) -> String:
 	var rec := record(lv)
 	if _step_near(lv, rec, "key", float(doc().get("key_reach_m", 3.0))):
 		return "[@interact] " + say(lv, rec, String(open_step(rec)["prompt"]))
 	return "[@interact] " + word(lv, rec, "prompt" if String(rec["state"]) == "due" else "prompt_after")
 
 
-func use(tl: Object, lv: Node) -> bool:
+func part_open(tl: Object, lv: Node, _id: String) -> bool:
 	var rec := record(lv)
 	if not _on_foot(lv, rec):
 		return false

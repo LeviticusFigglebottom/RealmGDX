@@ -88,7 +88,7 @@ func _run() -> void:
 
 	await be_at(fire + Vector3(2.0, 0.0, 0.0), fire)
 	await _pass(75.0, 0, false)
-	_ok("CO05", "an hour by the fire: warm, told so, his breath his own", _cold() < 15.0 and is_equal_approx(_regen(), base) and nd.last_toast == String(ValleyNeeds.L["cold_over"]), "cold %.0f, %.1f, \"%s\"" % [_cold(), _regen(), nd.last_toast])
+	_ok("CO05", "an hour by the fire: warm, told so, his breath his own", _cold() < 15.0 and is_equal_approx(_regen(), base) and nd.last_toast == UiPanelModel.shared_strings().tr_key(ValleyNeeds.L["cold_over"]), "cold %.0f, %.1f, \"%s\"" % [_cold(), _regen(), nd.last_toast])
 
 	v.session.set_player_needs_mode(&"off")
 	await be_at(fire + Vector3(12.0, 0.0, 0.0), fire)
