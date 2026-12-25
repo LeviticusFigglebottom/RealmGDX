@@ -610,7 +610,7 @@ static func trade_line(r: Dictionary, vars := {}) -> String:
 	var n: Dictionary = TradeRuns.doc()["news"]
 	var pr: Dictionary = r["pair"]
 	var v := TradeRuns.with_cap(vars.merged({"ware": String(pr["ware"]), "from": String(pr["from_name"]), "to": String(pr["to_name"]), "place": String(r["place"])}, true))
-	return fill(String((n["held"] as Dictionary).get(r["why"], "")) if String(r["why"]) != "" else String((n["dear"] as Array)[int(r["level"])]), v)
+	return fill(String((n["held"] as Dictionary).get(r["why"], "")) if String(r["why"]) != "" else TradeRuns.pick((n["dear"] as Array)[int(r["level"])], int(pr["i"]), 0), v)
 
 
 ## What a party sells: a trade carter his own load, at a price between the two towns' and never one that makes carrying it on for him pay.

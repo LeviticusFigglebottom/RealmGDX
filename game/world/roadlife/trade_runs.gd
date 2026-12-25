@@ -135,7 +135,7 @@ static func on_the_road(prs: Array, d: Dictionary, net: Dictionary, seed_val: in
 		if not kept.has(id) or int(kept[id][0]) != int(leg["n"]):
 			if String(stopped.call(p)) != "":
 				continue
-			kept[id] = [int(leg["n"]), _records(p, ways[int(leg["back"])], leg, d, names)]
+			kept[id] = [int(leg["n"]), _records(p, ways[int(leg["back"])], leg, d, names, seed_val)]
 		out[id] = kept[id][1]
 	return out
 
@@ -144,13 +144,14 @@ static func gone_m(d: Dictionary, t0: float, T: float) -> float:
 	return RoadLifeMix.m_per_game_min(float((doc()["party"] as Dictionary)["speed_mps"])) * RoadParties.moving_min(d, t0, T, true, false, [], 0.0)
 
 
-static func _records(p: Dictionary, way: Array, leg: Dictionary, d: Dictionary, names: Dictionary) -> Array:
+static func _records(p: Dictionary, way: Array, leg: Dictionary, d: Dictionary, names: Dictionary, seed_val: int) -> Array:
 	var kinds: Dictionary = (d.get("chronicle", {}) as Dictionary).duplicate()
 	kinds["trade"] = doc()["party"]
 	var back := bool(leg["back"])
 	var id := ID_BASE + int(p["i"])
 	var rec := RoadParties.chronicle_rec({"chronicle": kinds}, {"id": id, "kind": "trade", "origin": int(p["to" if back else "from"]), "destination": int(p["from" if back else "to"]),
 		"troops": 1 + int(p["i"]) % 2}, float(leg["t0"]), names)
+	rec["names"] = RoadParties.names_of(seed_val, id, int(rec["people"]))      # another world, another carter
 	rec["trade"] = {"i": int(p["i"]), "n": int(leg["n"]), "back": back, "good": String(p["back_good" if back else "good"]), "ware": String(p["ware"]),
 		"maker": int(p["from"]), "buyer": int(p["to"]), "maker_name": String(p["from_name"]), "buyer_name": String(p["to_name"])}
 	rec["load"] = String(p["back"]) if back else String(p["ware"])

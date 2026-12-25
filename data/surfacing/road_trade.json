@@ -39,10 +39,10 @@
       "flood": "\"The river's up over the planks. {Ware} for {to} stays on this side until it has thought better of it.\""
     },
     "dear": [
-      "",
-      "\"They are short of {ware} in {to}. It costs more there than it did. Bring some, if you've a strong back.\"",
-      "\"In {to} they pay nearly double for {ware}. In {from} they fall over it.\"",
-      "\"Name your price for {ware} in {to}, and they'll pay it, and hate you for it. It comes out of {from}.\""
+      [],
+      ["\"They are short of {ware} in {to}. It costs more there than it did. Bring some, if you've a strong back.\"", "\"The price of {ware} is up in {to}. Not much. Enough for them to ask me about the road before they ask about my wife.\""],
+      ["\"In {to} they pay nearly double for {ware}. In {from} they fall over it.\"", "\"They ran out of the front door for my {ware} in {to}. I could have asked twice the price. I did, nearly.\""],
+      ["\"Name your price for {ware} in {to}, and they'll pay it, and hate you for it. It comes out of {from}.\"", "\"A man in {to} offered me his good boots for {ware}. I had none left. Go to {from} and load up, that's my advice.\""]
     ]
   },
   "hear_line": "{name} is on the road to {to} with {ware} from {from}."
