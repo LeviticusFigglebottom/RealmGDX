@@ -16,6 +16,8 @@
 
 **test_envoys, 15 of 16, not the switch's:** the same row is red with REALM_REGION=0: "the card says who asks what, both hosts, and until when". The card holds a ruler, 597 men, "5 days from now"; test_envoys.gd:132 wants the ruler's name, the men as the history counts them and "days from now", so one of the first two differs from the card.
 
+The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: not the switch's.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_war_march | d7bfed25 | **FAIL** rc=1 | 444 | 4.4 | 0 |
