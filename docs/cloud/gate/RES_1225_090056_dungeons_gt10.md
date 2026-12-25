@@ -16,7 +16,7 @@ What this branch does not have of 99718066's game, by the diff: `first` in site_
 ```
 travelled, seed 1: the country's 3 dungeons are what they were; other: site_2: ["fey_hollow", "flooded_depth", ..., "never entered"]
 ```
-A dungeon of an older journey that he has not been in is a fey hollow in the game he played and a flooded depth in this one. **The cure is on claude/prod-worldgen-kept-nine (99718066: `FIRST_KINDS` and `first` in site_dungeon_roster.gd, with site_dungeon_planner.gd and site_preset.gd), and `-- well` is green there; 8d17084f does not have it.** So the owner's version needs both branches joined; both change site_dungeon_planner.gd and files beside it. After the join, test_country_kept whole (six journeys, about 12 minutes) is the test to ask for. All else he knew is as it was, the dungeons he had begun among it.
+A dungeon of an older journey that he has not been in is a fey hollow in the game he played and a flooded depth in this one. **The cure is on claude/prod-worldgen-kept-nine (99718066: `FIRST_KINDS` and `first` in site_dungeon_roster.gd, with site_dungeon_planner.gd and site_preset.gd), and `-- well` is green there; 8d17084f does not have it.** So the owner's version needs both branches joined. That goes without a conflict: since their common base c233796f no file is changed on both sides (tried with git merge-tree, nothing written or pushed; the joined tree itself is not run). After the join, test_country_kept whole (six journeys, about 12 minutes) is the test to ask for. All else he knew is as it was, the dungeons he had begun among it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
