@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 21:18 UTC (running: nothing; 13 suites waiting)
+Heartbeat: 2026-12-25 21:25 UTC: new session, on cloud-z-final 86ae59887d. The twenty (OLD 9a202aef1b): journeys 0 to 5 differ in nothing; 6 to 9 run here, 10 to 19 at GT4. Then part d.
 
 ## HANDOFF 25 Dec, 20:40 UTC (newest; read this one, all below is older)
 GT6 is a headless Linux test runner. It has ended by the owner's word (finish and pause). Nothing runs, nothing is claimed, nothing waits here; every verdict is pushed in `gate/RES_*`.
