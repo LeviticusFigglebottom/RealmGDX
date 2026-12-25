@@ -1,4 +1,4 @@
-# Result 1225_011609_switch-bake_gt3 (part, 1 to come, 01:35 UTC, by GT3)
+# Result 1225_011609_switch-bake_gt3 (final, 01:37 UTC, by GT3)
 - branch: claude/pc-country-on @ f3bd0f7e9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **In one sentence: the shipped terrain mesh is that of the old valley; with the country on the game makes another one, under the same file name. Not rounding, not the machine.**
@@ -39,7 +39,7 @@ The two pins of the test (ba7fc91e.../11126, 707b5885.../6198) are red in both. 
 
 E is not begun by GT3.
 
-2 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -48,6 +48,7 @@ E is not begun by GT3.
 | A_shipped_cache_check.f3bd0f7e | **red** | 167 | 3.8 | 3 |
 | B_biome_flora_digest.f3bd0f7e | PASS | 289 | 3.5 | 2 |
 | C_shipped_cache_check.85cb80fd4 | **red** | 223 | 3.7 | 3 |
+| D_biome_flora_digest.85cb80fd4 | PASS | 349 | 3.5 | 2 |
 
 A2_shipped_cache_check.4d04747b0:
 ```
