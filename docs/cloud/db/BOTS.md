@@ -237,7 +237,7 @@ What was mended: a lord's stroke weighs two plain blows at the most, whatever el
 
 - **Two tiers of gear are the whole difference** between eleven tier 2 holds of twenty-three without a fall and twenty-two. A place does not wait to be harder for him: whoever comes back better dressed walks through.
 - **Two places beat both heroes** (a lava tube, an ossuary), each time by three at once of those who take all the tier allows: fire elementals, a kurgan's guardians. So of dwellers a full hall of whom takes nine tenths of the tier's measure, one less than a full hall stands in a pack (`site_rules.json` `crowd`, `DelveNumbers.crowd`, test_db_bosses_unit BU18). Falls to packs in tier 3 delves: 20, then 6. The lava tube is cleared now without a fall; in the ossuary he reaches its lady.
-- **What is left are the lords of tier 3:** 19 falls in 28 delves for the hero who just fits, 4 for the better dressed. He comes to them with an empty bag. Left as it is: the mouth says so beforehand ("a stern test"), and gear is the answer.
+- **What is left are the lords of tier 3:** 19 falls in 28 delves for the hero who just fits, 4 for the better dressed. He comes to them with an empty bag. Left as it is: gear and what he brings down are the answer. (Whether the words at each of these mouths warned him was not looked at.)
 - **Not cleared at the end, six of 73:** crypt, ossuary, two geodes, altar, each at its lord; in a tower of nine levels the bot did not climb the stair again after a fall.
 - **Money:** a den brings him 50 coppers, a hold 107 to 117, a delve 211 (rooms, hoard, bounty and small thanks; nothing sold).
 
