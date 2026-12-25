@@ -2,6 +2,8 @@
 - branch: claude/cloud-z-batch10 @ 0e188984; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **4 pass, 0 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
+**(These twenty were begun on 0e188984 and are all country number 0; for number 2, as the owner's build of this afternoon begins them, see RES_1225_201200_worldgen-twenty-again: nothing differs there either.)**
+
 **THE WORD, 20:09 UTC: 20 COUNTRIES, NOTHING DIFFERS.** OLD 0e188984 against NEW 26718368, 8,031 things laid side by side. No SCRIPT ERROR in either run; all twenty journeys begun and saved by OLD ("true true"), each read by both.
 ```
 journeys on both sides: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
