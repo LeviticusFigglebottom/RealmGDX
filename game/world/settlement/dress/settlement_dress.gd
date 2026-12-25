@@ -1574,7 +1574,7 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 				var nb := chain[q + 1] if q + 1 < chain.size() else (chain[q - 1] if q > 0 else c2)
 				pick = [DressProps.wattle(craft, hsh % 3), 0 if nb.y == c2.y else 1, 1.1]
 			elif ends and kind != "wall":
-				pick = [craft.boundary_piece("fence_post", 0), 0, 0.9]
+				pick = [craft.boundary_piece("rail_post", 0), 0, 0.9]
 			else:
 				pick = VoxelOverworld.boundary_pick(craft, kind, chain, q, hsh)
 			if pick.is_empty():

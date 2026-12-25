@@ -897,7 +897,7 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 
 
 ## Boundary pieces on the 0.5 m lattice (8 x 8 voxels), greedy-meshed: {arrays}. Courses and clumps are whole
-## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | dry_wall | dry_wall_cap | thorn_hedge | hedge | fence_post | fence_rail_x,
+## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | dry_wall | dry_wall_cap | thorn_hedge | hedge,
 ## and PostRail's own: rail_post (it goes half a metre into the ground) | rail_bay (two rails, 2 m along x round the middle).
 func boundary_piece(kind: String, variant: int) -> Array:
 	var key := "b|%s|%d" % [kind, variant]
@@ -967,15 +967,6 @@ func boundary_piece(kind: String, variant: int) -> Array:
 			if variant == 1:
 				var fcap := top - 3 + int(VoxelVolume.hash3(2 + variant * 7, 77, 2) * 3.0)
 				p.box(&"flower", 2, fcap + 1, 2, 3, fcap + 1, 3)
-		"fence_post":
-			p.vol.fill_box(Vector3i(2, p.gy, 2), Vector3i(5, p.gy + 17, 5), pal.groups[&"oak"][0])
-			p.vol.fill_box(Vector3i(0, p.gy + 7, 3), Vector3i(7, p.gy + 8, 4), pal.groups[&"plank"][0])
-			p.vol.fill_box(Vector3i(0, p.gy + 13, 3), Vector3i(7, p.gy + 14, 4), pal.groups[&"plank"][1])
-			p.vol.fill_box(Vector3i(3, p.gy + 7, 0), Vector3i(4, p.gy + 8, 7), pal.groups[&"plank"][0])
-			p.vol.fill_box(Vector3i(3, p.gy + 13, 0), Vector3i(4, p.gy + 14, 7), pal.groups[&"plank"][1])
-		"fence_rail_x":
-			p.vol.fill_box(Vector3i(0, p.gy + 7, 3), Vector3i(7, p.gy + 8, 4), pal.groups[&"plank"][variant % 2])
-			p.vol.fill_box(Vector3i(0, p.gy + 13, 3), Vector3i(7, p.gy + 14, 4), pal.groups[&"plank"][(variant + 1) % 2])
 	p.footing()
 	var arr: Array = Kit.greedy(p.vol.get_data(), p.size, pal._entries, 1, Vector3(4.0, float(p.gy), 4.0), false)
 	_cache[key] = arr
@@ -987,9 +978,9 @@ func _post_rail(kind: String, variant: int) -> Array:
 	var plank: Array = pal.groups[&"plank"]
 	if kind == "rail_post":
 		var p := Pen.new(pal, 5, 20, 5, 700 + variant)
-		var tall := 16 + variant % 2
+		var tall := 16 + (variant + 1) % 2
 		p.vol.fill_box(Vector3i(1, 0, 1), Vector3i(3, p.gy + tall, 3), oak[variant % oak.size()])
-		p.vol.set_voxel(Vector3i(1 + (variant % 2) * 2, p.gy + tall, 1), 0)          # hewn, not sawn: a corner off its head
+		p.vol.set_voxel(1 + (variant % 2) * 2, p.gy + tall, 1, 0)          # hewn, not sawn: a corner off its head
 		return Kit.greedy(p.vol.get_data(), p.size, pal._entries, 1, Vector3(2.5, float(p.gy), 2.5), false)
 	var r := Pen.new(pal, 32, 16, 4, 720 + variant)
 	for lay in 2:

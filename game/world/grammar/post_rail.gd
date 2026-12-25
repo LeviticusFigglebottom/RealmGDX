@@ -101,7 +101,7 @@ static func lay(line: PackedVector2Array, ground: Callable) -> Dictionary:
 
 ## Draws `laid` into `batch` (null: nothing drawn), less `origin`, by the craft's own pieces.
 static func draw(laid: Dictionary, craft: Object, batch: RefCounted, origin := Vector3.ZERO) -> void:
-	if batch == null:
+	if not is_instance_valid(batch):
 		return
 	var posts: PackedVector3Array = laid["posts"]
 	var turn: PackedFloat32Array = laid["turn"]

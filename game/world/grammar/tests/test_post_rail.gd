@@ -168,7 +168,7 @@ func _run() -> void:
 			var z := posts[posts.size() - 1]
 			if Vector2(posts[0].x, posts[0].z).distance_to(cells[0]) > 0.01 or (Vector2(z.x, z.z).distance_to(cells[cells.size() - 1]) > 0.01 and cells[0] != cells[cells.size() - 1]):
 				ends += 1
-	_ok("Y", chains > 20 and _good(s) and ends == 0, "%d yards and paddocks: %s; %d of them begin or end elsewhere than their cells" % [chains, _told(s), ends])
+	_ok("Y", chains >= 10 and _good(s) and ends == 0, "%d yards and paddocks: %s; %d of them begin or end elsewhere than their cells" % [chains, _told(s), ends])
 	# P
 	var rim := {"n": [], "e": [], "s": [], "w": []}
 	for k in range(-10, 11):

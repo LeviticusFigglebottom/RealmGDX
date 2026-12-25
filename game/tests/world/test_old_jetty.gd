@@ -64,8 +64,9 @@ func _run() -> void:
 				out += 15
 			var from := Vector2(_a.global_position.x, _a.global_position.z)
 			var tried: Array[Vector2] = [home]
-			var s := await _steered(_bank(from, tried), _lv.world.water_level)
-			_ok("J2", back > BACK_M and s < 20.0, "%.0f kg, under the boards at %s, pressed home at %s: %.1f m back in three seconds, at %s after %.1f, ashore %.1f s later" % [kg, p, at.snappedf(0.01), back, from.snappedf(0.1), out / 60.0, s])
+			var other := _bank(from, tried)
+			var s := await _steered(other, _lv.world.water_level)
+			_ok("J2", back > BACK_M and s < 20.0, "%.0f kg, under the boards at %s, pressed home at %s: %.1f m back in three seconds, at %s after %.1f, makes for %s, ashore %.1f s later at %s" % [kg, p, at.snappedf(0.01), back, from.snappedf(0.1), out / 60.0, other.snappedf(0.1), s, _a.global_position.snappedf(0.1)])
 	_a.stoops = false
 	var held := await _player_round(0.0, near)
 	_ok("J3", int(held[0]) > 0, "(fault) without the stoop %d of the %d places keep him longer than %.0f s (longest %.1f)" % [held[0], near.size(), PLAYER_S, held[1]])

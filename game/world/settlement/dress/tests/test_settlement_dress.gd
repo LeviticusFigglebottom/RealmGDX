@@ -178,7 +178,7 @@ func _run() -> void:
 	# The wattle hurdle is no taller than a rail fence's post (round three's first hurdle read as a tall screen).
 	var craft := Craft.new()
 	var wat := _top_of(DressProps.wattle(craft, 0))
-	var post := _top_of(craft.boundary_piece("fence_post", 0))
+	var post := _top_of(craft.boundary_piece("rail_post", 0))
 	_ok(wat > 0.9 and wat <= post + 0.07, "the wattle hurdle stands %.2f m, a rail fence post %.2f m" % [wat, post])
 	# (a house square to the world's axes and short of room has a front fence: the first seed with one)
 	var gated := false
