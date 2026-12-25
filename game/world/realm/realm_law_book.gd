@@ -14,6 +14,7 @@ extends RefCounted
 ## GameSession subsystem "realm_laws" (NOTB, mixed): shared, the book last cried; per slot, the slips. A save from
 ## before it loads: the laws are read and nothing is cried. MULTIPLAYER_READY: per slot, no player singleton.
 
+const SAY_DAYS := 12                # so long the people talk of a change of the laws
 const SUB_NAME := "realm_laws"
 const SCHEMA_VERSION := 1
 const TICKS_PER_DAY := 1440
@@ -36,6 +37,7 @@ var pins: Dictionary = {}
 
 var cried: Dictionary = {}          # saved: {realm, town (the one he stood in), ruler, tags, names {tag: name}} the book last cried in the town
 var slots: Dictionary = {}          # saved per slot: {cast_until, hunt_until, alms_day, cast_hour, game, curfew: {...}}
+var change: Dictionary = {}         # saved: the last change cried, as people tell it: {tick, sid, realm, ruler, new, rows: [[tag, "in"/"out", name]]}
 var proclaimed: Array = []          # every change told, newest last (tests)
 var last_tick := -1
 var _cache: Dictionary = {}         # realm id -> laws, for _cache_key
@@ -237,6 +239,7 @@ static func with_motive(p_session: Object, ev: Dictionary, body: String) -> Stri
 ## On every step of the clock (RealmCollectors.step): sets what the laws set, cries what changed. {changed, text}.
 func check(now: int) -> Dictionary:
 	if last_tick >= 0 and now < last_tick - TICKS_PER_DAY:
+		change = {}
 		cried = {}                                  # an older world was loaded under this object: start again
 	last_tick = now
 	apply()
@@ -270,22 +273,47 @@ func check(now: int) -> Dictionary:
 	for t: String in ch["out"]:
 		parts.append(line("change_out", "", {"law": String((before.get("names", {}) as Dictionary).get(t, t))}))
 	var text := " ".join(PackedStringArray(parts))
-	_cry(text, now, String(row.name))
+	var rows: Array = []
+	for t: String in ch["in"]:
+		rows.append([t, "in", String(names.get(t, t))])
+	for t: String in ch["out"]:
+		rows.append([t, "out", String((before.get("names", {}) as Dictionary).get(t, t))])
+	change = {"tick": now, "sid": town, "realm": String(row.name), "ruler": String(row.ruler),
+		"new": "realm" if not same_realm else ("ruler" if int(before.get("ruler", 0)) != int(row.ruler_id) else ""), "rows": rows}
+	# What pops up on his screen is the first of it: the whole list hangs on the board and stands in the journal.
+	_cry(text, now, String(row.name), text if parts.size() < 2 else String(parts[0]) + " " + line("change_rest"))
 	proclaimed.append({"tick": now, "realm": rid, "in": ch["in"], "out": ch["out"], "text": text})
 	return {"changed": true, "text": text, "in": ch["in"], "out": ch["out"]}
 
 
 ## The town crier's three surfaces: the notice board, a notice and a rumour for each slot in the town.
-func _cry(text: String, now: int, realm_name: String) -> void:
+func _cry(text: String, now: int, realm_name: String, notice: String) -> void:
 	var s := session
 	var rc := RealmCollectors.of(s)
 	if rc == null:
 		return
 	rc._post_board("laws|%d" % now, RealmLaws.fill(line("change_title"), {"realm": realm_name}), text, now)
 	for slot: int in rc._slots_here():
-		rc._notify(slot, "event.PolicyEnacted", text, now, 0.8)
+		rc._notify(slot, "event.PolicyEnacted", notice, now, 0.8)
 		rc._journal(slot, "laws_%d" % now, line("rumour_change", "", {"text": text}), now)
 	rc._poll(now)
+
+
+## What one of the people of `sid` says of the last change, as it touches them: {id, text}, one law a person and never the list
+## (QA AUDIT_10 row 5: seven edicts read out by whoever was greeted). {} once it is old, or was cried in another town.
+func folk_say(sid: int, key: String) -> Dictionary:
+	if change.is_empty() or int(change["sid"]) != sid or _now() - int(change["tick"]) > SAY_DAYS * TICKS_PER_DAY or _now() < int(change["tick"]):
+		return {}
+	var says: Dictionary = RealmLaws.words_doc().get("folk_says", {})
+	var all: Array = (change["rows"] as Array).duplicate()
+	if String(change["new"]) != "":
+		all.append(["new", String(change["new"]), ""])
+	if all.is_empty():
+		return {}
+	var r: Array = all[posmod(hash("%s:%d" % [key, int(change["tick"])]), all.size())]
+	var t := String((says.get(String(r[0]), {}) as Dictionary).get(String(r[1]), ""))
+	return {} if t == "" else {"id": "law:%d:%s" % [int(change["tick"]), String(r[0])],
+		"text": _cap(RealmLaws.fill(t, {"law": String(r[2]), "realm": String(change["realm"]), "ruler": String(change["ruler"])}))}
 
 
 ## What the laws set in the other systems. Idempotent; called on every step, after a load and after a slip is bought.
@@ -493,13 +521,15 @@ func on_leave_slot(slot: int) -> void:
 
 func save_shared_dict() -> Dictionary:
 	return {"schema_version": SCHEMA_VERSION, "cried": {} if cried.is_empty() else {"realm": str(int(cried.realm)), "town": str(int(cried.get("town", -1))), "ruler": str(int(cried.ruler)),
-		"tags": (cried.tags as Array).duplicate(), "names": (cried.names as Dictionary).duplicate()}}
+		"tags": (cried.tags as Array).duplicate(), "names": (cried.names as Dictionary).duplicate()},
+		"change": {} if change.is_empty() else {"tick": str(int(change.tick)), "sid": str(int(change.sid)), "realm": change.realm, "ruler": change.ruler, "new": change.new, "rows": (change.rows as Array).duplicate(true)}}
 
 
 func load_shared_dict(d: Variant) -> Dictionary:
 	if not (d is Dictionary) or int((d as Dictionary).get("schema_version", -1)) != SCHEMA_VERSION:
 		return {"ok": false, "error": "realm_laws: unsupported shared section"}
 	cried = {}
+	change = {}
 	slots.clear()                                   # each slot's own section follows this one
 	_cache_key = ""
 	last_tick = -1
@@ -512,6 +542,11 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		for t: String in tags:
 			names[t] = String(((c as Dictionary).get("names", {}) as Dictionary).get(t, ""))
 		cried = {"realm": String((c as Dictionary).get("realm", "0")).to_int(), "town": String((c as Dictionary).get("town", "-1")).to_int(), "ruler": String((c as Dictionary).get("ruler", "0")).to_int(), "tags": tags, "names": names}
+	var g: Variant = (d as Dictionary).get("change", {})
+	if g is Dictionary and (g as Dictionary).get("rows") is Array:
+		var rows: Array = ((g as Dictionary)["rows"] as Array).filter(func(r: Variant) -> bool: return r is Array and (r as Array).size() == 3)
+		change = {"tick": String((g as Dictionary).get("tick", "0")).to_int(), "sid": String((g as Dictionary).get("sid", "0")).to_int(), "realm": String((g as Dictionary).get("realm", "")),
+			"ruler": String((g as Dictionary).get("ruler", "")), "new": String((g as Dictionary).get("new", "")), "rows": rows}
 	return {"ok": true, "error": ""}
 
 

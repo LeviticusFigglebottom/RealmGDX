@@ -320,4 +320,16 @@ func _words() -> void:
 	for y: String in ["mourn", "stall", "work", "rest", "fair", "water", "old", "young", "idle", "keeper"]:
 		if TavernEvening.line("why", y, 0) == "":
 			bad.append("no words for " + y)
+	# Every quarter a plan can have (CT's lands/quarters.json, once it is in the tree) has its words, and two for a day like any other.
+	var plan: Variant = ThemeData.load_json("lands/quarters.json") if FileAccess.file_exists(DataRoot.path(ThemeData.rel("lands/quarters.json"))) else {}
+	for q: String in (plan as Dictionary).get("quarters", {}) if plan is Dictionary else {}:
+		if not (TavernEvening.doc()["quarters"] as Dictionary).has(q):
+			bad.append("no words for the quarter " + q)
+	for q2: String in TavernEvening.doc()["quarters"] as Dictionary:
+		var row: Dictionary = TavernEvening.doc()["quarters"][q2]
+		if String(row["name"]) == "" or TavernEvening.today_of(row, [], 0) == "" or TavernEvening.today_of(row, [], 0) == TavernEvening.today_of(row, [], 1) and q2 != "palace":
+			bad.append("too few words for the quarter " + q2)
+		for t: Dictionary in row["today"]:
+			if not String(t["if"]) in ["", "market", "rest", "feast", "fire", "curfew", "crisis_famine", "crisis_war", "crisis_siege", "crisis_plague", "crisis_unrest"]:
+				bad.append("%s waits for \"%s\", which never is" % [q2, t["if"]])
 	_ok(bad.is_empty(), "ER4 every line fills its names", ", ".join(bad))
