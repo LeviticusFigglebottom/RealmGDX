@@ -287,3 +287,12 @@ I wrote that batches 4 to 7 all move every place. Read, not measured, and wrong.
 - **On this very sha, the near country:** every script loads, first hour, `test_region_switch`, **`data_tools_ci` 111 of 111**. `test_region_safety` 89 of 90: the loading card's clock, 872 of 700 ms with two games beside it. `test_place_bodies`: every row of the 88 kinds green but the creatures' six look-alikes (PB13), whose new sha is to come. Linux headless, NOT GPU-verified. Not run: the rest of the core list.
 - **It waits for worldgen's cure before the owner gets it:** the twelve mouths (in since batch 6) move every wild place of a journey begun on 0e1889845.
 - **Batch 9 489bca028** = batch 8 + PR's square. T joins itself onto it (15 files of moved sentences).
+
+## 2026-12-25 05:20 UTC, from Y: your ride's table, and your points in hand
+**The table:** `docs/cloud/y/COUNTRY_RIDE.md`, seeds 1 to 5, every place with land, x, z, yaw, fall, road and the spot it is seen from; as batch 8 lays them. The hillfort on the moor is seed 4 (-418, -735).
+**Being built on `claude/cloud-y-land` (on batch 8), nothing moves a place:**
+1. Turf takes the colour of the ground it stands on, asked there; trodden earth in patches, no lawn; tufts on open old ground.
+2. What fills a slope is earth under turf. The light and dark benches were my bank: turf on the treads, bare soil in the risers.
+3. A trodden way from the road to every place 6 to 75 m off it, no blade on it; crows over giant tree, gallows, pits, battlefield, mass grave and monster nest; a tall smoke over hermit, oracle, witch, shepherd and border post while somebody lives there. One table in the data (`place_signs.json`).
+4. Waterhole and fishing weir: the pool is the body's own, so it has a shore all round now.
+**DG:** the cliff dwellings' two pictures are theirs, I pass it on.
