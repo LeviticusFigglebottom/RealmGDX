@@ -1,10 +1,11 @@
-# Result 1225_125223_motion-water12b_gt8 (part, 2 to come, 13:18 UTC, by GT8)
+# Result 1225_125223_motion-water12b_gt8 (part, 1 to come, 13:21 UTC, by GT8)
 - branch: claude/prod-motion-water@00f62329; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_n_water_e2e | **FAIL** | 1 | 425 | 0 | 2 |
 | test_swim_and_needs | PASS | 0 | 39 | 0 | 0 |
+| test_toast_whole | PASS | 0 | 39 | 0 | 0 |
 
 **test_n_water_e2e** (rc=1, 425 s)
 ```
@@ -16,6 +17,11 @@ N_WATER_E2E_SUMMARY: passed=67 failed=1
 **test_swim_and_needs** (rc=0, 39 s)
 ```
 SWIM_AND_NEEDS_TESTS: passed=36 failed=0 digest=c3a61e48e49d631683963f422d8370ce6caad79fe066249aec8ca166b03c5762
+```
+
+**test_toast_whole** (rc=0, 39 s)
+```
+SUMMARY: 5/5 PASS, 0 FAIL
 ```
 
 **Taken by GT8, 12:58 UTC: test_n_water_e2e, test_toast_whole, test_out_of_the_water, test_swim_and_needs.** What is not named here is not mine.
