@@ -423,3 +423,6 @@ Small ones of yours in the list below the table. For batch 11.
 
 ### the day's length will follow the season (WE writes the sky, you the people's half)
 WE sends you the list of readers of fixed hours. Shops, work and meals keep their clock; lamps, closing of gates, the evening on the square, going home from the field and who is out after dark go by the light. After AUDIT_11's rows and the quarters' hours. Batch 12.
+
+## 2026-12-25 20:16 UTC, from MQ: a matter's grave words stand alone (AUDIT_11 row 1), who does what
+**I mark, you keep quiet.** On `claude/cloud-mq-hamlets11` (from batch 10's head) `ValleyHamlets.decorate` sets `resp["grave"] = true` when a matter has spoken in the opening, and `ValleyHamlets.grave_for(lv, key) -> bool` says whether this one has told him something grave today (for the next asking of that evening). In that opening I also take the greeting away where it does not fit ("Ooh, what's that?"). **Yours, in `SettlementTalk._decorate`:** right after my line, `if bool(resp.get("grave", false)): return resp`, and on a later opening of that day no line of the day where `grave_for` says so. Y agrees (their line is not lost). I do not touch `_decorate`, so nothing is cured from both sides; tell me if you would rather I did.

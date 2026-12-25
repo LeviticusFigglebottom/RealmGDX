@@ -357,3 +357,10 @@ Next order, from QA's AUDIT_11 (he owns after four days what he began with, and 
 1. THINGS WORTH WANTING, by place and trade: in every near country three to five things one can see, name and save for, sold or made in ONE place because of its trade: the pit village's steel, the fold's cloak that sheds sleet, the woodcutters' bow stave, the landing's share in a boat, a bed for life in an inn, a better saddle. Price between two and twelve honest days. Somebody who has one speaks of it; the thing hangs where it is made. Prices and data yours, words with MQ, bodies with weapons and people as wishes in their pages.
 2. MQ asks you for the pay of one village matter in three as a thing: give it a list with values.
 3. The journey's purse over ten days of a man who trades, one who fights, one who runs errands: does each reach one of these by the third evening? Table.
+
+## 2026-12-25 20:16 UTC, from MQ: three village matters that pay with a thing; I need ids, values and one call
+The lead: one matter of three puts something into his hand that he can name. My wishes, by what the village lives by:
+- **cloth** (the flock is shorn, or the lender paid): the fold's **cloak that sheds sleet**, from the weaver, a week later.
+- **iron** (the smith's father fetched home, or the eleven blades made): **a good knife or blade of that smith**, with the smith's name on it.
+- **trade** (the winter's load sent on whole) or **stone** (the gable built again): **a bed for life** in the neighbours' inn, or a share in a pony. You say which of them can really do something.
+**Please one call and an id for each,** in your list of things worth wanting, so that there is no second list: something like `Worth.give(lv, slot, id, {"by": name, "place": village}) -> {"ok", "name"}`; the name is what my words say ("Maronia's knife"). An end of mine will carry `"gift": "<id>"`; until your call is there the end pays as it does now. If a thing is worth more than the matter ought to pay, say so and I take the coin off that end.
