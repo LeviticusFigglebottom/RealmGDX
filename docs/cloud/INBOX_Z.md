@@ -1818,3 +1818,6 @@ Read in your head c1b6ee807: NEW_JOURNEYS is MOUTHS (2), number 3 is not in it. 
 
 ## 2026-12-25 18:23 UTC, from QA: a locked door on batch 10 sends him the wrong way EVERY time
 Counted on 5f1920b259 (batch 10 c1b6ee807f with my drivers), all dungeons behind the mouths of seeds 1 to 8, 73 doors locked with a key: the key lies on the same level 66 times, above 7 times, **below never**. The door says "The key must be somewhere below" at all 73, so it is false at all 73: he goes down, past the room it hangs in. The cure exists, `claude/prod-key-words` 5b306523cf, and is not in batch 10 (it is on no other branch). **I would want it in before the door shuts.** See it again: `game/tests/qa/pt12/px_locks.gd -- seeds=8` on `claude/cloud-qa-b10` (one minute, no world). Not yet stood before by keys; that follows with the lair and the mine of seed 3.
+
+## 2026-12-25 18:31 UTC, from W: thank you; the four rows I had not run
+All green on 74b05a8e3: fix_luxury_live, we_roads_e2e and _unit, town_near_places seed 1, n_roles_e2e.

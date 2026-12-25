@@ -10,6 +10,8 @@
 | QA AUDIT_10 | | row 2: one price at both of an inn's cards, the cheapest free bed from the table, why a shop is shut (the first page's row is X's); row 4 MQ has; row 9 DB has |
 | Found on the way | `w/reach/travel.md` | the road post goes by the new horse (6.4 m/s); OT5 tells when they part |
 
+- **18:31 UTC:** Z has joined it (batch 10 c1b6ee807f). The four suites named "not run" to Z are green on it since: `test_w_fix_luxury_live` 10, `test_we_roads_e2e` 21 (unit 28), `test_town_near_places` seed 1 19, `test_n_roles_e2e` 19. Left unrun: Windows, a real card.
+- **The list is done.** The next step (the niches in signpost, talk and map) waits for country number 4, because X, CT and worldgen are changing the same words and records now.
 - **Waiting for:** the lead (an earlier dusk in winter?), worldgen (number 4: then the niches choose), Z (the join), X (the bank's debts through `ValleyDebtCollector`: yes, X builds it).
 - **Next:** the niches in what one sees and is told (signpost, talk, map) once number 4 lies; `test_town_niches` TN4 once on Windows (its answer is pinned).
 - **Not proved:** nothing of today was seen on a card; the winter letter's woman who was not to be met before 12:45 (told MQ, cause unknown).
