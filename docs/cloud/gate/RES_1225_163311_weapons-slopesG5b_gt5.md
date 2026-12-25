@@ -12,3 +12,6 @@ Still to come: test_river_fall
 ```
 SCRIPT ERROR: Parse Error: There is already a variable named "ends" declared in this scope.
 ```
+
+## Notes
+- test_post_rail never ran: the script does not parse on a9a18fe6. test_post_rail.gd declares `ends` twice in one function, line 227 (`var ends: Array[Vector3]`) and line 250 (`var ends := 0`, used again at 298). No verdict on the rails; rename one of the two and ask again on the new sha.
