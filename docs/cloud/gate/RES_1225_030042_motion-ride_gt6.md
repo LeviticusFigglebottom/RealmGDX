@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_data_packs, test_sk_finesse_keys, 03:08 UTC. **What is not named here is free.**
 
+**test_data_packs, 567 of 572, one cause and no fault of the game:** the five red rows are all `parity.*.doc.ai/mounts.json`, 13249 against 12137 characters. The branch has added to `data/ai/mounts.json`, and `tools/mod_lint/tests/fixtures/expected.json`, which the game and mod_lint are compared by, was written before that. It wants writing anew (as with the people's `trouble` lines on 23 December).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_data_packs | 8822956c | **FAIL** rc=1 | 132 | 3.0 | 0 |
