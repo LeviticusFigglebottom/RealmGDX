@@ -91,8 +91,8 @@ func _run() -> void:
 	v.player_actor.vitals.hp = 0.0
 	v._downed_t = 0.5
 	v.action_quick_save(true)          # a save settles the fall first (LivingValley.settle_fall): robbed, rescued, in debt ...
-	var fell := String(v.last_defeat.get("outcome", ""))
-	var as_told := v.player_actor.vitals.max_hp * float((LivingValley._ValleyDefeat.WAKE.get(StringName(fell), {}) as Dictionary).get("hp", -1.0))
+	var ending := String(v.last_defeat.get("outcome", ""))
+	var as_told := v.player_actor.vitals.max_hp * float((LivingValley._ValleyDefeat.WAKE.get(StringName(ending), {}) as Dictionary).get("hp", -1.0))
 	v.action_quick_load(true)
 	var hp_up := v.player_actor.vitals.hp
 	_gate("HM3", is_equal_approx(hp_kept, 23.0) and is_equal_approx(hp_up, as_told) and not v.player_actor.is_down(),
