@@ -52,9 +52,11 @@ func _run() -> void:
 		trunk.add_child(seen)
 		root.add_child(trunk)
 		trunk.global_position = home + b * Vector3(1.9 + 1.1 * k, 0.0, -4.0 - 1.5 * k)
-	for old: bool in [false, true]:
-		RigActor.aim_leaps = old
-		await _pass("was" if old else "now", home)
+	for nm: String in ["now", "owes", "was"]:
+		RigActor.aim_leaps = nm == "was"
+		RigActor.aim_owes = nm == "owes"
+		await _pass(nm, home)
+	RigActor.aim_owes = false
 	RigActor.aim_leaps = false
 	print("FILM TRUNK DONE")
 	quit()
@@ -90,8 +92,8 @@ func _pass(nm: String, home: Vector3) -> void:
 		elif i - from < 10 and not kept.is_empty():
 			kept.back().get_region(Rect2i(560, 180, 800, 800)).save_png("%s/%s_%d_%02d.png" % [out, nm, leaps, 2 + i - from])
 		if i - from < 10:
-			if i - from == 1:
-				print("  [FAIL] numbers only: %s leap %d +%d: the mark by %.1f, the arrow by %.1f, off %.1f" % [nm, leaps, i - from, by, rad_to_deg(last.angle_to(d)) if last != Vector3.ZERO and d != Vector3.ZERO else -1.0, rad_to_deg(d.angle_to(way)) if d != Vector3.ZERO else -1.0])
+			if i - from <= 2:
+				print("  [FAIL] numbers only: lens %.4f aim_yaw %.4f owed %.4f, %s leap %d +%d: the mark by %.1f, the arrow by %.1f, off %.1f" % [lv.player_ctrl.cam_yaw, a._aim_yaw, a._aim_owed.x, nm, leaps, i - from, by, rad_to_deg(last.angle_to(d)) if last != Vector3.ZERO and d != Vector3.ZERO else -1.0, rad_to_deg(d.angle_to(way)) if d != Vector3.ZERO else -1.0])
 		last = d
 	Input.action_release(&"move_right")
 	a.command(&"attack_cancel")
