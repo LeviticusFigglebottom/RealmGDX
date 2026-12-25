@@ -480,3 +480,4 @@
 - heartbeat 2026-12-25 15:59 UTC (running: 1225_152433_z-b10-second_gt4 test_hamlet_board,1225_113039_sk-traces_gt4 test_sk_river; 58 waiting)
 - heartbeat 2026-12-25 16:17 UTC (running: 1225_155515_we-join11_gt4 test_we_road_ahead_e2e,1225_155515_we-join11_gt4 test_we_hamlet_sky_journey; 57 waiting)
 - heartbeat 2026-12-25 16:35 UTC (running: 1225_162730_z-b10-third_gt4 test_country_settings,1225_162730_z-b10-third_gt4 test_n_evening; 56 waiting)
+- heartbeat 2026-12-25 16:53 UTC (running: 1225_162730_z-b10-third_gt4 test_hamlet_board,1225_162730_z-b10-third_gt4 test_town_tables_live; 50 waiting)
