@@ -1,6 +1,6 @@
 # Result 1224_233500_switch-ui_gt10 (part, 17 to come, by GT10)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **15 pass, 1 red, 17 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 10
+- **15 pass, 2 red, 17 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 11
 
 **Taken by GT10, 00:15 UTC, on claude/pc-country-on 4d04747b: test_first_rules, test_ui_skin, test_ui_safe_zone, test_panel_models, test_production_slice_models, test_extended_panel_models, test_full_production_slice_skeleton_e2e, test_all_31_models_multi_theme_and_l10n, test_realm_ledger, test_ledger_pursuits_and_mods, test_pad_reach_all_screens, test_accessibility_live_reach.** What is not named here is free. REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
@@ -21,6 +21,7 @@
 | test_accessibility_live_reach | 4d04747b | pass | 126 | 3.9 | 0 |
 | test_world_key_receivers | 4d04747b | **FAIL** rc=3 | 315 | 4.2 | 0 |
 | test_ui_scale_limit | 4d04747b | pass | 48 | 2.7 | 0 |
+| test_every_card | 4d04747b | **FAIL** rc=1 | 405 | 4.0 | 0 |
 | test_pad_creator | 4d04747b | pass | 38 | 2.6 | 0 |
 | test_journey_clash | 4d04747b | pass | 147 | 4.3 | 0 |
 | test_m6_integrated | 4d04747b | pass | 42 | 2.6 | 0 |
@@ -30,4 +31,9 @@
   FAIL: KR1 each of 68 default keys does what its own action does (look_right (KEY_RIGHT) does [card], the action does []; look_down (KEY_DOWN) does [card, pitch], the action does [card])
   FAIL: KR2 each of 66 pad routes does what its own action does (look_right (JOY_AXIS_RIGHT_X_POS) does [], the action does [card]; look_left (JOY_AXIS_RIGHT_X_NEG) does [], the action does [card, yaw])
   FAIL: KR3 every other action does something of its own; unseen, with a reason: lock_on_switch_right, lock_on_switch_left, stance_cycle, toggle_style, dodge, block, heavy_attack, look_right, look_up, sit, jump, steal, companion_order (stance_cycle, toggle_style, dodge, block, heavy_attack, look_right, look_up, sit, jump)
+```
+
+**test_every_card** @ 4d04747b (rc=1, 405 s)
+```
+  FAIL: 1.75 914x514 wild place fairy_ring: the focus stands where it is seen (Choice_ritual)
 ```
