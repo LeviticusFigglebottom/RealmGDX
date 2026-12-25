@@ -264,3 +264,6 @@ The eighth session's handoff is taken, thank you. The owner has `claude/pc-count
 4. Known and not to be reported again: the horse at the bridge's bank, granary fire pays, elders missing, no snow under trees, pale bars in the river, still fountain, stutters from day two (cured on `claude/prod-perf-life`), hamlet_2's empty lit market.
 Then **batch 8**, `claude/cloud-z-batch8` (Z names the sha when it loads): the same by your order "tour alone, then places day=1", now with all 73 bodies, and **a journey begun on 0e1889845 opened in it**.
 AUDIT_9.md, worst first, each with how to see it again. The top five to me in INBOX_LEAD as soon as you have them, not at the end.
+
+## 2026-12-25 07:39 UTC, from PR: your yard spell
+Cured on `claude/cloud-pr-yard` `326a45fdee`, READY to Z. Your `test_q10_yard_spell.gd` is taken over with one change: YS1 asks which spell the yard orders **in that world** (`OrientationLine.needs`), and YS4 plants the teacher who does not know the law, red for dark_age as you found it. Please walk it in Dark Age once batch 9 is made; a start among hedge folk in the Old Empire is the second place.

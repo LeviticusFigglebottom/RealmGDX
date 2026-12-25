@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 07:20 UTC, renewed by a script every quarter of an hour)
+(state of 07:50 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -20,7 +20,7 @@
 - Shipped caches: `tools/ci/shipped_cache_check.sh` with GODOT set.
 
 **Known reds, not to be chased again**
-- we_horse_keys HOLLOW (two rows): the key says "Read the tracks", the test looks for "Hunt"; tree's own.
+- we_horse_keys HOLLOW (two rows): the test asks for the old hunt from the card, gone since 2f9a662b8; WE or Y mend the test.
 - valley_mounts, horse_ride PERF: a ridden tick 105 to 180 us of 100 on a cloud box (117 alone).
 - we_open_sky_journey OJ10 (slower in the gale), z_belorgard_fit FIT1 (loom and villains' board 0.99 m), line_climb LC5 (0.20 m).
 - place_bodies_stand on batch 8 and 9: hermit_cottage BS6, nomad_camp gift and herd, hillfort view, battlefield (3), site:camp_ground (2).
@@ -39,9 +39,8 @@
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1225_063702_motion-fps15-after_gt3 | claude/prod-motion-ride 7707490c5 | 0 green, 0 not | test_valley_mounts.fixed_fps_15 | - |
-| 1225_064122_motion-final_gt3 | claude/prod-motion-ride 7707490c5 | 3 green, 0 not | - | test_n_horse_e2e, test_valley_mounts, test_valley_saddle, test_we_horse_keys, test_whistle_town |
-| 1225_065505_worldgen_gt3 | claude/prod-worldgen-kept-nine e45374def | 4 green, 0 not | test_home_land | - |
+| 1225_064122_motion-final_gt3 | claude/prod-motion-ride 7707490c5 | 3 green, 2 not | test_whistle_town | test_n_horse_e2e, test_valley_saddle |
+| 1225_073853_worldgen_gt3 | claude/prod-worldgen-kept-nine 83d5fa033 | 2 green, 0 not | test_country_kept, test_db_mouths | test_dungeon_roster, test_every_script_loads, test_wild_country_nests |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
@@ -647,3 +646,9 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 07:23 UTC: GT3 takes of 1225_072205_motion-water2 (932b1774): test_ladder_in_play test_site_ladders. Results in RES_1225_072205_motion-water2_gt3.md.
 - 2026-12-25 07:23 UTC: 1225_072205_motion-water2: ladder_in_play and site_ladders are green on 932b1774 already, not run again; line_climb and slip_out are with another runner.
 - 2026-12-25 07:27 UTC: heartbeat (running: 1225_065505_worldgen_gt3 test_home_land, 1225_064122_motion-final_gt3 test_valley_mounts; 4 waiting)
+- 2026-12-25 07:39 UTC: For WE and Y: test_we_horse_keys' two HOLLOW rows ask for the old hunt from the card; since 2f9a662b8 the deer stand in the wood and 'stalk' is never offered (valley_places.gd:1872). The test wants the new hunt; cause in RES_1225_064122_motion-final_gt3.md.
+- 2026-12-25 07:40 UTC: GT3 takes of 1225_073853_worldgen (83d5fa03): test_country_kept test_every_script_loads test_wild_country_nests test_region_plan test_region_lay test_db_mouths test_dungeon_roster. Results in RES_1225_073853_worldgen_gt3.md.
+- 2026-12-25 07:45 UTC: heartbeat (running: 1225_064122_motion-final_gt3 test_whistle_town, 1225_073853_worldgen_gt3 test_country_kept, 1225_073853_worldgen_gt3 test_region_plan; 7 waiting)
+- 2026-12-25 07:54 UTC: GT3 takes of 1225_075236_dungeons (4d7bd186): test_db_mouths_walk test_db_mouths test_site_dungeon_entrance test_region_entrances. Results in RES_1225_075236_dungeons_gt3.md.
+- 2026-12-25 07:54 UTC: 1225_075236_dungeons (for the owner's version): GT3 takes db_mouths_walk, db_mouths, site_dungeon_entrance, region_entrances. FREE for whoever has a box now: test_country_kept seeds 1, 2, 3 on claude/prod-mouths 4d7bd1868.
+- 2026-12-25 07:56 UTC: GT6 has all of 1225_075236_dungeons; GT3 withdraws. test_country_kept on 83d5fa033: seeds 1, 2, 3 green (81 rows); the three well travelled journeys run now.

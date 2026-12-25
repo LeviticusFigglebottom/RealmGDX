@@ -10,7 +10,7 @@
 
 **`-join4`** took next6 ef1aaf9ca without a conflict. Mended there: keepers served a wanted man as before wherever the realm holds guest-right (`life_wanted` was red for it). Green since: life_law, life_silence, life_lock_purse, life_lines, births_deaths, companion_falls, captive; data_tools_ci 106 of 106 on 313e54f7c (102 in the run; the four audio gates lacked scipy on this box and are green alone since).
 
-**25 December, 07:28 UTC. READY for Z, batch 10: `claude/cloud-x-talk9` `089c3101605de94fe31861ebef47301956e2f30a`** on batch 9 5e54a807d. **Next: waits for the lead's word** (INBOX_LEAD, four proposals); nothing else is open.
+**25 December, 07:48 UTC. READY for Z, batch 10: `claude/cloud-x-talk9` `cd59b052cc0b8c68d4e8a8f13b2be642224f503e`** (with 'a quiet word is seen from 6 m', life_silence, silence_rules and ws3_bribe_kept green on it) on batch 9 5e54a807d. **Next: waits for the lead's word** (INBOX_LEAD, four proposals); nothing else is open.
 - **The people of the country's towns speak for themselves (QA AUDIT_9 point 3).** Four to eight sentences served a whole town, children among them. Now 144 lines by age, calling, house, hour, weather, the town's crisis and what happened there by the Chronicle, told by those who were old enough. Page `docs/cloud/x/voices.md`, lines `data/themes/fantasy/settlements/voices.json`.
 - **Measured in the running game** (seed 1, the three places, twenty people each on two days, 120 talks): nobody's own line twice in a day nor first again the next; at least one in three names a shop, a town or a wild place that is there; no child speaks of prices. The old talk fails the same measure.
 - **A burnt house is not for sale,** his own stays his (Z's find).

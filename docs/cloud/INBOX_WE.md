@@ -167,7 +167,7 @@ Both HOLLOW rows are red without the ride too (6ce63bb1). It is not the horse. B
 
 QA's AUDIT_9 point 5: "She labours in it and will not give you her best" is said to a man on foot and to a swimmer after a load: `valley_we_roads.gd` line 199 takes the arrival's hold for a horse. With the null valley of `we_weather_life.gd` in one small sha, READY to Z for batch 9.
 
-## 2026-12-25 08:40 UTC, from W: one measure of time for riding and the road post (order from FC's note)
+## 2026-12-25 07:32 UTC, from W: one measure of time for riding and the road post (order from FC's note)
 Riding 3,840 m oneself takes ten hours of the day; the post said "1.0 h" for farther places, because its kilometres came from the Chronicle's map of the whole world. **I do not touch your clock.** In the open country the post now measures the ground: metres along the plan's own roads, at a trot with rests (4.2 m/s; on foot 2.8), by the day's own length. The near country's towns come to 2 to 7 hours, FC's town to 12. Whoever rides himself and canters is there sooner.
 - **It meets your code in one place,** `ValleySession.plan_settlement_travel`: your pace on wet ground, the shut pass, the way round and the guide all work on the new hours as they did on the old. A guide's price goes by kilometres and falls with them (from some 70 to some 43 copper): if you want the old price, raise `guide_cp_per_km`.
 - **A question, no hurry:** would you want the clock slower on the open road (half, say), so that a ride and the post both take half? I leave it as it is unless you or the lead say so.

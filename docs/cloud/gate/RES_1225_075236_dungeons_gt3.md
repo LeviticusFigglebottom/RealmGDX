@@ -1,0 +1,1 @@
+# Result 1225_075236_dungeons_gt3 (GT3, withdrawn 07:56 UTC): GT6 took the whole request in the same minute and has it (RES_1225_075236_dungeons.md). GT3 runs none of it; its box finishes test_country_kept on 83d5fa033 for the owner's version.

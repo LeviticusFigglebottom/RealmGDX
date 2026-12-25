@@ -1,6 +1,6 @@
-# Result one-b7_core_gt4 (part, 07:21 UTC, 14 to come)
+# Result one-b7_core_gt4 (final)
 - branch: claude/pc-country-b7; run on b9474058; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 13 pass, 5 not green; SCRIPT ERROR 0
+- 13 pass, 6 not green; SCRIPT ERROR 0
 
 Nobody asked: this fills the gaps between requests, beside GT7's `RES_one-b7_core`, from the bottom of the core list: suites whose own file changed since their last green row (seen.py). Requests go first.
 
@@ -15,6 +15,10 @@ Nobody asked: this fills the gaps between requests, beside GT7's `RES_one-b7_cor
 - SHAPE: 18 for 16 are the weaver's loom and the potter's wheel, which came after the row; both are solid and open (REACH has them green).
 
 **test_ws9_census_valley, four budgets over: the same numbers to the piece as on 4d04747b** (start view 66 for 35, worst heading 81 for 48, geometry 72 for 49, surfaces 73 for 50); see RES_1224_233500_switch-mixed-3_gt4. Nothing worse came with the batches since.
+
+**Closed at 07:39 UTC: batch 9 has taken the place of batch 7.** Not run, and free: test_n_family_e2e, test_n_hunt_e2e, test_db_loot_reach, test_valley_site_dungeon_mount, test_vault_way_up, test_z_stations_purse, test_map_truth, test_z_e_rule, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_bots.
+
+**test_z_audit2, 29 of 30: ZC2's second half is older than the shut buttons.** The sky was read once, the second click changes nothing on the card, and the test waits for the words of refusal ("today") in the card's notice. Since 637462ece ("a choice the hour, the state, the day or the purse would refuse is a shut button with its reason", `WildPlaces.refusal`) the second reading should not be offered at all: a shut button gives no new notice. By reading; the card was not printed. The test's, for Z: ask that the choice `stars` is shut and that its hint says today.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -36,6 +40,7 @@ Nobody asked: this fills the gaps between requests, beside GT7's `RES_one-b7_cor
 | test_ws9_census_valley | - | RED (exit 1) | 161 | 4.1 | 0 | 1414 | b9474058 |
 | test_n_weave_e2e | - | PASS | 359 | 5.5 | 0 | 1414 | b9474058 |
 | test_map_stall | - | PASS | 233 | 4.2 | 0 | 1414 | b9474058 |
+| test_z_audit2 | - | RED (exit 1) | 377 | 4.9 | 0 | 4242 | b9474058 |
 
 test_n_bread_eases_e2e, the failing lines:
 ```
@@ -75,4 +80,8 @@ test_ws9_census_valley, the failing lines:
   [FAIL][mesh_surfaces] mesh_surfaces = 73 (budget 50)
 ```
 
-To come: test_n_family_e2e, test_n_hunt_e2e, test_db_loot_reach, test_valley_site_dungeon_mount, test_vault_way_up, test_z_stations_purse, test_z_audit2, test_map_truth, test_z_e_rule, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_bots
+test_z_audit2, the failing lines:
+```
+FAIL ZC2 a second reading the same night is refused  [': The moon is just past full. You make out the Tide-Drifter among the stars, and will know it again.']
+Z AUDIT2: 29/30 passed
+```

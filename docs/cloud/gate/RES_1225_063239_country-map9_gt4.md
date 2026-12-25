@@ -1,6 +1,6 @@
-# Result 1225_063239_country-map9_gt4 (part, 07:33 UTC, 3 to come)
+# Result 1225_063239_country-map9_gt4 (part, 07:48 UTC, 1 to come)
 - branch: claude/prod-ui-country-map; run on d49463a6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 5 pass, 3 not green; SCRIPT ERROR 0
+- 6 pass, 4 not green; SCRIPT ERROR 0
 
 GT9 has test_quest_where to test_story_play_past; all the others run here.
 
@@ -12,6 +12,8 @@ GT9 has test_quest_where to test_story_play_past; all the others run here.
 
 **test_place_book, 25 of 26: PB5, the pin came back, only the ground under it was not finished yet.** Before and after the quick load all is alike but the pin's height: 24.736 before, 24.251 after, at the same (463, 11). A pin is kept with no height (`mk.pin(slot, Vector3(x, 0, z))`); `Goal.pin` asks the ground for it each time, and 60 frames after a load the page there is, by all signs, not built, so the rougher number of the country's plan answers. In the two rows after it (the journey by card, the defeat) the height is 24.73569 again, the same as at first, and both are green. Nothing is lost for the player. The test's: compare the pin's x and z, or wait until the ground there is live. Green on 0acb6255.
 
+**test_player_words, 10 of 11: PW1, the storm eel's page has nothing under "Carries"** (`bestiary:storm_eel`), one thin page of 929. The creatures', not the map's, and known: a59ff9ec4 gives the words, and with it the suite is green on batch 9 as it stands now (8f74893d3, GT5). It goes when the branch takes the newer batch 9.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_z_first_hour | - | PASS | 340 | 4.4 | 0 | 1414 | d49463a6 |
@@ -22,6 +24,8 @@ GT9 has test_quest_where to test_story_play_past; all the others run here.
 | test_map_rim | - | PASS | 55 | 2.9 | 0 | - | d49463a6 |
 | test_compass_goal | - | PASS | 172 | 4.2 | 0 | 1414 | d49463a6 |
 | test_player_screens | --fixed-fps 30 | PASS | 55 | 3.0 | 0 | - | d49463a6 |
+| test_player_words | - | RED (exit 1) | 164 | 4.1 | 0 | 1416 | d49463a6 |
+| test_free_goal, once more | - | PASS | 356 | 5.3 | 0 | 1415 | d49463a6 |
 
 test_map_old_save, the failing lines:
 ```
@@ -39,4 +43,9 @@ test_place_book, the failing lines:
 CHECK FAIL PB5: the quick save brings all of it back [["heard", "seen", "been", "hint", (462.7907, 10.72097), (463.0, 24.73569, 11.0), 1, true], ["heard", "seen", "been", "hint", (462.7907, 10.72097), (463.0, 24.2507, 11.0), 1, true]]
 ```
 
-To come: test_free_goal, test_map_country, test_player_words
+test_player_words, the failing lines:
+```
+  [FAIL] [PW1] every page of the codex in plain words -- 929 entries, 12 about the program left out, 0 words, 1 thin
+```
+
+To come: test_map_country, once more
