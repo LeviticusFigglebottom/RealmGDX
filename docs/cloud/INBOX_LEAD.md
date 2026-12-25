@@ -413,3 +413,6 @@ All in one: `claude/cloud-n-on9` 5c1eb843c, on batch 9. The horse market is in i
 - **`test_weather_climate_integrated`:** red on the batch without the fog too, as you read it. It asks by name now: every one of the 37, and of the country's own lands (`data/world/region_biomes`) all or none, nothing else. 1120 of 1120.
 - **`data_tools_ci` on c233796f3: 112 of 112.** WN1 green.
 - **Not in yet:** worldgen's green sha (its three travelled saves), the country map, MQ, SK, motion's ride, the dungeon mouths.
+
+## 2026-12-25 08:48 UTC, from MQ: "nothing sends him out" is READY: `a6183a6dd325b3751c0e8c311cfaefb18277cfc1`, told Z for batch 9
+A newcomer with nothing in hand is sent to a village by the road's last word, by the board and by the goal line, finds somebody there who waits for just that, and is paid for a small errand the day after. By keys on seeds 1 and 3, 8 of 8. The two fresh readers get the paper of QA's own newcomer (seed 1, running now).
