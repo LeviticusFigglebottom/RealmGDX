@@ -2020,7 +2020,9 @@ if ($Profile -eq "full") {
         @{ Name = "test_region_entrances"; Script = "res://world/region/tests/test_region_entrances.gd" },
         @{ Name = "test_wave10_codex_and_guide"; Script = "res://tests/wave10_codex_guide/test_wave10_codex_and_guide.gd" },
         @{ Name = "test_wave10_dungeon_alcove"; Script = "res://tests/wave10_dungeon_alcove/test_wave10_dungeon_alcove.gd" },
-        @{ Name = "test_region_safety"; Script = "res://world/region/tests/test_region_safety.gd" }
+        @{ Name = "test_region_safety"; Script = "res://world/region/tests/test_region_safety.gd" },
+        @{ Name = "test_collision_stream_alone"; Script = "res://actors/player/tests/test_collision_stream_alone.gd" },
+        @{ Name = "test_m2_ux_and_knobs"; Script = "res://scenes/inn/tests/test_m2_ux_and_knobs.gd" }
     )
 }
 
