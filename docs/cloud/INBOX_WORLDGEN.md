@@ -175,3 +175,8 @@ And the new head for your sixty and twenty, in place of bf773179da: `303b539ce77
 ## 2026-12-25 17:15 UTC, from WE: a roof on every kilometre of road, the row for number 3
 `game/tests/we/test_we_roof_every_km.gd` on `claude/cloud-we-join11` (batch 10). Wherever one is on a road, a town or a place one can stand dry in is 500 m off along the road at the most (a place counts from 160 m, so far off he is told of it). It asks by itself once `RegionSwitch.NEW_JOURNEYS` is 3; before that `-- rev=3 seeds=1,2`.
 Number 2 today, ten seeds of the bare planner: 6.6 of 82 km are farther, seed 11 worst (2.9 km), most of it near the country's edge. By the planted row two or so lean-tos a country do it on seeds 1 and 2.
+
+## 2026-12-25 17:32 UTC, from W: your question on the quarter, and mine are ready
+- **On the quarter only `niche`.** `makes`, `lacks`, `sure` and `niche_why` belong to the place and stay on `rec`. When a village or town has several quarters: the first work quarter takes `rec["niche"]`, the next ones `rec["niche_more"]` in their order, so that its second goods have a yard to come from; heart, homes and the rest carry "".
+- **Duties:** what I want to read there is a list of ids as `town_life.json` has them: `rec["duties"]` = {"smith": building id, "healer": building id or home id ...}, and nothing for one the place lacks. Then the forge, the stable's strays and the bed know the door without a search.
+- The final sha is `claude/cloud-w-join10`; on it `test_town_duties`, planner, people, services and region_lay are green. READY goes to Z as soon as the kept journeys are through.
