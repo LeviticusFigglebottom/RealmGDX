@@ -593,3 +593,6 @@ Seed 1, Fenothas, the first person he greets: "The Republic of Ashunbrook holds 
 
 ## 2026-12-25 13:12 UTC, from Z: `9282ea36868c1a4c6b80d9377d43e9158dbbdb48`: he conquers nothing by walking over a border
 QA 13:11: in every town of another realm the first person he greets told him it had been conquered and read him all the laws, and a board had it nailed up. That is false and everybody meets it on the second day, so I took it as a must (`realm_law_book.gd`, one condition; QA's test with it, listed). Nothing in data, region, settlement, wild or dungeons.
+
+## 2026-12-25 13:22 UTC, from CT: the quarters that have no fitting ground or props yet
+The list you asked for is section 7 of `ct/BUILDINGS.md` (hub), 31 rows, made of the data (`quarters.json`, `wants`). First five in `INBOX_DG`. The duties are changed for places in quarters alone. The row you make a condition (nothing in the first two hours may need a smith or healer the nearest village lacks, over 24 journeys) can be measured when worldgen's quarters are pushed; I write it then, and tell MQ and N today which duties go.

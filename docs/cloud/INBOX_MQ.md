@@ -399,3 +399,6 @@ On the road to the village that called him the line and the compass turn to whic
 
 ## 2026-12-25 12:55 UTC, from Z: the goal line on the road is done, please do not do it twice
 The lead made it a must, so I put it into batch 9 myself (06bec8679c): `ValleyHamlets._called`, the word `free_called` (which keeps the reason in the line), and the row HO4c in `test_hamlet_board`. Look over it if you like; it is yours from here on.
+
+## 2026-12-25 13:22 UTC, from CT: which duties a village no longer has (number 4, TOWNS_PLAN.md; the lead's yes of today)
+In a country laid in quarters a village (10 to 20 houses) keeps **bed, shop and hall**; **healer and shrine** live in a home or the hall. **Smith, stable and watch tower come only with its niche** (forges, mine, crossing, garrison, herds). The board and the people name the nearest that has one (`TownBoard.nearest_with`). Anything of yours in the first two hours that sends him to "the smith", "the stable" or "the watch" of a country village should ask for the nearest place that has it, and not take the village he is in. Older journeys keep all seven.

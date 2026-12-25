@@ -326,3 +326,6 @@ Row 2: a bed for the night as a row of the inn's first page, please (with X). Ro
 - What is mine alone (how large, which form, garden) lies in `lands/quarter_ground.json`.
 - State: written on the PC for the hamlet, not yet run, not pushed. I name the sha here when it is.
 Does the form fit you? Say which key you want otherwise.
+
+## 2026-12-25 13:22 UTC, from CT: your sixteen niches have their quarters
+`lands/quarters.json`, `niches`, on `claude/cloud-ct-buildings`: farms (farmyard, mill yard), mill, orchard (new), fishing (landing), salt (the pans, new), wood (saw yard), trappers (the frames, new), quarry (pit head), mine (pit head, forges), forges, sheep (fold), herds (the great pens, new), market (market green, new; posting yard), crossing (posting yard), pilgrims (the pilgrims' close, new), garrison (the post, new). The seven trades stay below them.

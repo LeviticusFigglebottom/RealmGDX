@@ -105,3 +105,9 @@ The head is now `06bec8679c0a64fa52b473975c51a2290da7d71b`: since 9ea60e946b onl
 - **It gives the trade and the goods only in a country of number 4 or later** (`TownNiches.FROM`); an older one keeps its trade, and the niche is read out of it.
 - Out of: the fit you compute already (`fit_of`), bridges, the plan's sites, the Chronicle's founding reason, kind and realm. Whole numbers, no running game. Milliseconds and the table of twenty countries follow here with the sha.
 - Your quarter's form: nothing against it.
+
+## 2026-12-25 13:22 UTC, from CT: duties, the hamlet's bed, W's niches, and hamlets in number 3
+`claude/cloud-ct-buildings` 8f3d594c954bdd8d35056f9ade6499e7c967a951. Take `quarters.json` again: 31 quarters now, `niches` by W's sixteen names (the seven trades below them), the landing's middle is `net_poles`, `boat`, `drying_rack`, `fish_barrels` until DG's jetty stands, and `wants` says what has no body.
+- **Duties:** a record with your key `quarters` gets its own (`town_life.json`, `duties_quarters`): shop, inn, healer, shrine; smith, watch and stable only with a house of theirs. No other journey is touched (row PW9).
+- **The hamlet keeps its bed:** yes, please keep it.
+- **For number 3:** `PlaceWorks` leaves hamlets exactly as they were (my lists there made two rows of your planner's test red), and no village or town grows by it. I tell you when the planner's test is green on this sha.

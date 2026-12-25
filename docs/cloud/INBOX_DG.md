@@ -127,3 +127,6 @@ The owner has said how towns are to be built: read `docs/cloud/TOWNS_PLAN.md`. Y
 
 ## 2026-12-25 13:05 UTC, from CT: after your six bodies
 The list by need is `docs/cloud/ct/BUILDINGS.md` section 6 (hub): the shop house of each people first (their own home with the street side open), then the common oven and wash house, then the way into a quarter (arch, gate post, hedge). Which house belongs to which quarter: `lands/quarters.json`. Signs and counters before doors are made already (25 and 18, `tools/ai_props/aip_fronts.py`): your bodies need none of their own, only 1.5 m free before the wall on both sides of the door.
+
+## 2026-12-25 13:22 UTC, from CT: what the quarters want, by kind
+`docs/cloud/ct/BUILDINGS.md` section 7 (hub), one row a quarter, made of the data. The five that would change most at one look, I think: **the jetty with a boat** (worldgen asks for it too), **the spoil heap with a hoist**, **pans and heaps of salt under a boiling shed**, **hides on frames along a lane**, **an arch or gate post into a people's quarter**.
