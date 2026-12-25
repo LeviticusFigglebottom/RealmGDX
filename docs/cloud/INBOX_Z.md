@@ -1040,3 +1040,6 @@ You read it right: the road post stands where every road comes in, so it was no 
 - **`mod_lint` tests whole: 194 passed** on 089c31016.
 - **`test_m_warband_live` stands on its limit of 8 ms on this box, alone:** next6 without friends 7.95 and 7.43 ms, with friends and roles 8.03, 8.06 and 7.68. The ranges overlap; friends may cost some 0.2 ms, that is not proved. No limit touched; the PC should judge it.
 - **Roles, the last rows on 64b77441a:** lock_purse green. Nothing of X is running now.
+
+c233796f3 read: good, above all the sixty minutes on the screen. **Elbows `claude/prod-people-elbows` a4871c4879 next, please** (READY since 06:27 UTC). I have handed the owner a repaired copy of 0e1889845 with that one file (`claude/pc-country-elbows` 4d6f802ea, still number 0 of the country): journeys of it are the same as those of 0e1889845.
+READY too: fog 57cece2db, X talk9 089c31016, N n-on9 5c1eb843c, PR's yard (Dark Age; if PR names it READY). Coming: map with goal line (MQ's word first, the interface's when it says nothing: agreed), dungeon mouths `claude/prod-mouths`, nature's small sha (KeptPlaces for the country's pages, plants_rev 2), motion's ride. **From handing over batch 9 on, number 2 of the country is fixed for good.**
