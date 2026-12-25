@@ -4,6 +4,8 @@
 
 **Taken by GT10, 08:08 UTC: test_country_kept, test_dungeon_roster, test_site_kept, test_db_mouths.** What is not named here is free.
 
+**test_country_kept -- well is green: the three travelled journeys (seeds as printed by the test), saved by the first country's game, open in this one with every row good and no SCRIPT ERROR (414 s, 4.9 GB). test_db_mouths is green too.** test_dungeon_roster and test_site_kept (about 40 minutes) follow.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_country_kept -- well | 99718066 | pass | 414 | 4.9 | 0 |
