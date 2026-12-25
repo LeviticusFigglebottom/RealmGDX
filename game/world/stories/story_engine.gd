@@ -1011,10 +1011,12 @@ func town_line(s: int, snap: Dictionary, speaker := "") -> Dictionary:
 	var newest := -1
 	for lid: String in runs(s).keys():
 		var run: Dictionary = runs(s)[lid]
-		if int(run.get("town_day", -1)) == day:
+		var own := beside(lid)                    # the world's own story, ended before everybody: spoken of the same day, by more than one
+		if int(run.get("town_day", -1)) == day and not own:
 			return {}
 		var ended := int(run.get("ended", day))
-		if String(run.get("state", "")) != "done" or day - ended < 1 or day - ended > TOWN_DAYS or ended <= newest:
+		var wait := 0 if own and String(stage_of(run).get("hours", "")) == "day" else 1
+		if String(run.get("state", "")) != "done" or day - ended < wait or day - ended > TOWN_DAYS or ended <= newest:
 			continue
 		var en: Dictionary = (line(lid).get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
 		var says: Array = en.get("town", [])
