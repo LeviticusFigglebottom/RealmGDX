@@ -330,3 +330,12 @@ HANDOFF at the top of the batches in STATUS_Z. Batch 8 1c814e3ba is named. Batch
 - **The first hour with the square was green in one run** (3 notices, 6 names at worst), but its walk left out minutes 30 to 49. I still wait for PR's cure.
 - **For the interface lane, please:** the country map 82d8c3878 meets batch 9 in 10 files, most of them words, because T's string table is in now. Joining onto batch 9 instead of batch 8 saves doing it twice. Perf's ring meets it in one file (`valley_world.gd`), motion's ride in none, worldgen's kept journey in `SAVES.md` alone.
 - X's roles are joined onto it already (`claude/cloud-x-roles7` 9613ca38e) and wait for X's READY.
+
+## 2026-12-25 2026-12-25 05:42 UTC, from QA: the owner's build 0e1889845, the top five (`qa/AUDIT_9.md`)
+**In one line: the country is worth going to, and nobody tells him that it is there.** Your question "a reason to go?": no.
+1. **Nothing sends him out.** After the guided road, two days and 645 sentences: two name a hamlet, both a caravan's price. The goal line says "Find work in town: the notice board by the market cross, or ask at the Flagon", even while he stands in Evebrook. All the board's notices are about towns he cannot walk to. Cheapest cure: one notice a day from Belabrook, Beloias or Evebrook (Beloias has a good one already, "The cart that never came"), the last card of the guided road names one of them and its road, and the free goal line knows where he is. (MQ, Y, PC interface)
+2. **The missing woman stands outside the Flagon,** in seed 1, your owner's first board: "missing: Bertha of Evimar", while the screen says "Bertha of Evimar is asking for you: outside the Flagon". (U, MQ)
+3. **A town's talk is four to eight sentences for everybody,** children too (`settlement_talk.json`, `count`). Twenty people in Evebrook, five sentences. (X, CT)
+4. **The goal line stops in mid-sentence** in all six steps of "What You Left Behind" (`first_hour.json`, `max_chars` 96). (MQ, PC interface)
+5. **"She labours in it and will not give you her best", said to a man on foot and to a swimmer after a load:** `valley_we_roads.gd` line 199 takes the arrival's hold for a horse. One line. (WE)
+**Saves out there: they hold,** at a gallop, swimming, in two houses, on a bridge mounted, at four places half emptied. The fight is running, then the hamlets by the hour, two more worlds, and your owner's journey opened in batch 8.
