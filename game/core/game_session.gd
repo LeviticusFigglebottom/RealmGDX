@@ -94,7 +94,7 @@ func create_world(
 	for k in overrides.keys():
 		var ks := String(k)
 		var ktype := String((knobs_meta.get(ks, {}) as Dictionary).get("type", ""))
-		var v: Variant = DataPacks.chronicle_value(knobs_meta.get(ks, {}) as Dictionary, overrides[k])   # B8: pack biomes stay GDScript-side
+		var v: Variant = overrides[k]
 		if v is bool:
 			sets[ks] = "true" if v else "false"
 		elif ktype == "int" and v is float:
@@ -113,11 +113,13 @@ func create_world(
 			target_chron.call(&"set_threads", _chronicle_threads)
 		staged = true
 
-	var ok := bool(target_chron.call(&"create_with", pp, seed_val, sp, sets))
+	var tell := CultureRegistry.told(preset, sets, sp)      # V174: packs' peoples and lands, as far as this generator takes them
+	var ok := bool(target_chron.call(&"create_with", pp, seed_val, String(tell["schema"]), tell["sets"]))
 	if not ok:
 		var cerr := String(target_chron.call(&"get_error")) if target_chron.has_method(&"get_error") else "Chronicle.create_with failed"
 		return {"ok": false, "error": cerr, "errors": [cerr], "warnings": val["warnings"]}
 
+	CultureRegistry.begin(tell["plan"])
 	if staged:
 		chronicle = target_chron
 		bus.chronicle = chronicle
@@ -152,20 +154,8 @@ func _load_schema_for_validation(schema_path_override: String = "") -> Dictionar
 	var by_key: Dictionary = {}
 	for k_v in (root["knobs"] as Array):
 		if k_v is Dictionary and k_v.has("key"):
-			by_key[String(k_v["key"])] = k_v
-	var biomes: Array[String] = []
-	var bdir := DataRoot.biomes_dir()
-	var bfiles: PackedStringArray = PackedStringArray()
-	if bdir.begins_with("res://") or bdir.begins_with("user://"):
-		var bd := DirAccess.open(bdir)
-		if bd != null:
-			bfiles = bd.get_files()
-	elif DirAccess.dir_exists_absolute(bdir):
-		bfiles = DataPacks.files_at(bdir)   # B8: a data pack's biome files count (DataPacks.chronicle_value keeps them off the Chronicle)
-	for fn: String in bfiles:
-		if fn.ends_with(".json") and not fn.begins_with("_"):
-			biomes.append(fn.trim_suffix(".json"))
-	biomes.sort()
+			by_key[String(k_v["key"])] = CultureRegistry.open_rule(k_v)
+	var biomes := DataRoot.biome_ids()      # packs' lands too (CultureRegistry.told keeps off the Chronicle what it cannot take)
 	_schema_cache = {"root": root, "knobs": by_key, "aliases": root.get("requested_aliases", {})}
 	_schema_cache_path = sp
 	_biome_ids_cache = biomes
@@ -862,9 +852,22 @@ static func write_taken(path: String, taken: Dictionary, opts: Dictionary = {}) 
 ## Transactional: on ANY failure (I/O, CRC, Chronicle, PLYR/NoticeFeed, or subsystem error), an
 ## already-booted GameSession is left completely untouched.
 func load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
+	var peoples_before := CultureRegistry.current()
 	var res := _load_from_file(path, opts)
 	SaveGame.forget_read()                      # the decoded file has done its work
+	if not bool(res.get("ok", false)):
+		CultureRegistry.begin(peoples_before)
 	return res
+
+
+## The valley's part of a save's TRVL chunk ({} when the save has none).
+static func _saved_journey(ctags: Dictionary) -> Dictionary:
+	var shared: Variant = ((ctags.get("TRVL", {}) as Dictionary).get("decoded_sections", {}) as Dictionary).get(str(SaveGame.SHARED_SECTION))
+	if shared is Dictionary:
+		for part: Variant in (shared as Dictionary).values():
+			if part is Dictionary and (part as Dictionary).has("preset_name") and (part as Dictionary).has("valley_map"):
+				return part
+	return {}
 
 
 func _load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
@@ -879,6 +882,9 @@ func _load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
 		return rec
 	var env: Dictionary = rec["envelope"]
 	var ctags: Dictionary = env.get("chunks_by_tag", {})
+	CultureRegistry.begin(CultureRegistry.of_save(_saved_journey(ctags)))      # before the Chronicle: it is read beside the data it was made from
+	if CultureRegistry.is_told(CultureRegistry.current()) and sp == DataRoot.schema_path():
+		sp = CultureRegistry.schema_path()
 	var has_full_chronicle := ctags.has("PERS") and ctags.has("SETL") and ctags.has("SCHD") and ctags.has("JRNL")
 
 	# 2. Stage Chronicle load onto a fresh Chronicle object so failure never mutates self.chronicle

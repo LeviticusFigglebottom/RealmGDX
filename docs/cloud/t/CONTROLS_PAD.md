@@ -48,7 +48,33 @@ to hand with D-Pad ←). The horse is the hero's from the road's start in this j
   (the local player). Per-device slots need the co-op input work.
 - The steal, rest and companion-order actions have pad chords, but the valley scene does not answer those actions at
   all (only the inn does); that was so before for the keys too.
-- The tap of a modifier fires on release (a cast on LB comes when LB is let go).
+- The tap of a modifier fires on release: see the next section.
+
+## The tap of LB, RB and View (L-266, 23 December 2026)
+
+LB (cast), RB (shove) and View (satchel) act when they are let go, because the same press may be the start of a chord.
+
+**What a player feels** is the time his own finger is down, about 60 to 120 ms for a tap, and nothing on top: the act is
+sent in the frame that hears the release (`test_pad_layout_routes` R7, for holds of 0, 60 and 120 ms). There is no
+waiting window in the code to shorten; `TAP_MAX_MSEC` (600) only says when a hold is no tap any more.
+
+**Why it cannot come on the press.** On the press the game does not know which it will be, and every way round it was
+turned down:
+
+- Act on the press, and take it back when a chord follows: a cast has spent will and may have hit, a shove has moved
+  somebody. LB + X would cast and then choose a slot: two acts for one.
+- Act on the press when the layer was not used lately: the first chord of a fight acts twice.
+- Act after a short wait (say 80 ms) if no chord came: chords pressed slower than that act twice, and a quick tap,
+  which is let go sooner, gains nothing.
+- Act at once where no chord can follow: LB, RB and View each carry chords everywhere in the world. In menus, where they
+  carry none, LB and RB already act on the press.
+
+**Who wants it at once** gives cast or shove a plain button on Settings, Controls: a button that carries no layer acts on
+the press.
+
+**Mended on the way:** a tapped act was held down for three drawn frames. The player's body asks in the physics, 60
+times a second, so above 180 frames a second a tap could begin and end between two asks and be lost. It is now held
+for two physics ticks as well (R7, with the old count as the planted fault).
 
 ## For the PC to photograph (GPU)
 

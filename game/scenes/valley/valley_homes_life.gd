@@ -17,6 +17,7 @@ extends RefCounted
 ##     furnishings in step with the state (rebuilt after a load or a world rebuild).
 ## Per player slot: everything reads lv.local_slot. No RNG.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const CARD_NODE := "ValleyHomesCard"
 const DECOR_NODE := "ValleyHomesDecor"
 const DOOR_REACH_M := 2.4
@@ -171,7 +172,7 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 			var fits := bool(room.spot(lv, room.frame(lv, String(t["site"])), room.held).get("fits", false))
 			return ValleyHomes.word("prompt_put" if fits else "prompt_no_room", {"the": String(ValleyHomes.piece_def(room.held).get("the", ""))})
 		"child":
-			return "[@interact] Talk to %s" % String((t["child"] as Dictionary)["name"])
+			return "[@interact] " + ScreenWords.w("hamlet.demo.talk_to", {"nm": String((t["child"] as Dictionary)["name"])})
 		_:
 			return ValleyHomes.word("prompt_" + String(t["do"]), {"label": label})
 	match h.standing_at_door(slot, bid):

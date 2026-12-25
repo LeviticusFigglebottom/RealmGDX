@@ -39,15 +39,15 @@ static func minutes(metres: float) -> int:
 
 static func validate(keep: Dictionary) -> String:
 	if keep.has("fee") and (not ValleyMountSave._whole(keep["fee"]) or int(keep["fee"]) < 0):
-		return "keep.fee must be a whole number"
+		return "keep.fee must be a whole number"  # l10n: ok (a save's fault, for the log)
 	if not keep.has("fetch"):
 		return ""
 	var f: Variant = keep["fetch"]
 	if not (f is Dictionary) or not CARD_FACTS.all(func(k: String) -> bool: return ValleyMountSave._whole((f as Dictionary).get(k))):
-		return "keep.fetch must name whole numbers"
+		return "keep.fetch must name whole numbers"  # l10n: ok (a save's fault, for the log)
 	var to: Variant = (f as Dictionary).get("to", [])
 	if not (to is Array) or not ((to as Array).size() in [0, 3]) or not (to as Array).all(func(q: Variant) -> bool: return ValleyMountSave._whole(q) and absf(float(q)) < 1.0e8):
-		return "keep.fetch.to must be a place"
+		return "keep.fetch.to must be a place"  # l10n: ok (a save's fault, for the log)
 	return ""
 
 

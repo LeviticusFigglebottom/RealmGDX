@@ -62,11 +62,11 @@ static func _name_post(craft: Craft, sd: int) -> Dictionary:
 	p.fill(p.one(face, 1), -11, 28, -2, 11, 42, 1)       # one plain face: the name is painted on it (SettlementDress._board_names)
 	p.fill(p.one(&"oak", 1), -11, 28, -2, 11, 28, 1)        # a sill under the lettering
 	# The lantern on its arm.
-	p.fill(p.one(&"iron", 0), 15, 40, 0, 22, 40, 0)
-	p.fill(p.one(&"iron", 0), 20, 36, 0, 20, 39, 0)
-	p.fill(p.one(&"iron", 1), 18, 35, -2, 22, 35, 2)
+	p.fill(p.one(craft.pal.made_of(&"metal"), 0), 15, 40, 0, 22, 40, 0)
+	p.fill(p.one(craft.pal.made_of(&"metal"), 0), 20, 36, 0, 20, 39, 0)
+	p.fill(p.one(craft.pal.made_of(&"metal"), 1), 18, 35, -2, 22, 35, 2)
 	p.box(&"lamp", 19, 31, -1, 21, 34, 1)
-	p.fill(p.one(&"iron", 1), 18, 30, -2, 22, 30, 2)
+	p.fill(p.one(craft.pal.made_of(&"metal"), 1), 18, 30, -2, 22, 30, 2)
 	p.light(p.cx + 20, 33 + p.gy, p.cz, Color(1.0, 0.78, 0.46), 1.8, 8.0)
 	return craft._finish(p)
 
@@ -181,7 +181,7 @@ static func _fish_barrels(craft: Craft, sd: int) -> Dictionary:
 	p.fill(p.one(&"lead", 1), -6, 13, 4, -2, 13, 8)
 	p.slab(&"plank", 8, 0, 2, 16, 9, 9, 3)
 	p.fill(p.one(&"lead", 0), 9, 10, 4, 14, 10, 5)
-	p.fill(p.one(&"iron", 0), 15, 10, 6, 15, 11, 8)
+	p.fill(p.one(craft.pal.made_of(&"metal"), 0), 15, 10, 6, 15, 11, 8)
 	return craft._finish(p)
 
 

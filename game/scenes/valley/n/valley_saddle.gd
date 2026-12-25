@@ -14,6 +14,7 @@ extends Node
 ##     lands beside her and loses a little health (never below 1). Dodge and shove stay refused in the saddle.
 ## One node under LivingValley (`find()` / `of()`), built from ValleyEconomyBinding.after_world_ready after the mounts.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 signal gear_bought(slot: int, item_id: String)
 signal struck(slot: int, result: Dictionary)
 signal thrown(slot: int, result: Dictionary)
@@ -200,14 +201,14 @@ func card_choices(slot: int) -> Array:
 			var it := MountGear.item(id)
 			var nm := String(it.get("name", id))
 			if String(fs.get(String(gs_v), "")) == id:
-				out.append({"id": "fit:" + id, "text": nm, "hint": "Fitted", "enabled": false})
+				out.append({"id": "fit:" + id, "text": nm, "hint": ScreenWords.w("valley.saddle.fitted"), "enabled": false})
 			elif owns_item(slot, id):
-				out.append({"id": "fit:" + id, "text": "Fit %s" % nm, "hint": String(it.get("doc", "")), "enabled": true})
+				out.append({"id": "fit:" + id, "text": ScreenWords.w("valley.saddle.fit", {"nm": nm}), "hint": String(it.get("doc", "")), "enabled": true})
 			else:
 				var price := int(it.get("price_cp", 0))
-				out.append({"id": "buy:" + id, "text": "Buy %s (%s)" % [nm, VoiceWords.money(price)],
+				out.append({"id": "buy:" + id, "text": ScreenWords.w("valley.saddle.buy", {"nm": nm, "money": VoiceWords.money(price)}),
 					"hint": MountData.line("shut_hint") if not awake else String(it.get("doc", "")), "enabled": awake and have >= price})
-	out.append({"id": "leave", "text": "Leave", "hint": "", "enabled": true})
+	out.append({"id": "leave", "text": ScreenWords.w("valley.land.leave"), "hint": "", "enabled": true})
 	return out
 
 
@@ -241,12 +242,12 @@ func card_open() -> bool:
 func _present_card(notice: Dictionary) -> void:
 	var st := MountGear.stats(fitted.get(_card_slot, {}) as Dictionary)
 	_card.present({
-		"title": String(MountData.stable().get("name", "Harrow's Stable")),
+		"title": String(MountData.stable().get("name", ScreenWords.w("valley.mounts.harrows_stable"))),
 		"subtitle": MountGear.prompt("card"),
 		"body": MountGear.prompt("card_hint"),
-		"facts": [{"k": "Speed", "v": "%d%%" % roundi(float(st["speed"]) * 100.0)},
-			{"k": "Stamina cost", "v": "%d%%" % roundi(float(st["drain"]) * 100.0)},
-			{"k": "Seat", "v": "%d" % roundi(MountGear.rule("seat_base", 22.0) + float(st["seat"]))}],
+		"facts": [{"k": ScreenWords.w("valley.saddle.speed"), "v": "%d%%" % roundi(float(st["speed"]) * 100.0)},
+			{"k": ScreenWords.w("valley.saddle.stamina_cost"), "v": "%d%%" % roundi(float(st["drain"]) * 100.0)},
+			{"k": ScreenWords.w("valley.saddle.seat"), "v": "%d" % roundi(MountGear.rule("seat_base", 22.0) + float(st["seat"]))}],
 		"notice": notice,
 		"choices": card_choices(_card_slot),
 		"show_hints": true,
@@ -324,10 +325,10 @@ func _shape_cut(ctx: Dictionary, slot: int) -> void:
 	if hb == null:
 		return
 	var mc := _combat(slot, hb)
-	var dir := {&"left": "LEFT", &"thrust": "THRUST"}.get(StringName(String(ctx.get("swing_dir", "right"))), "RIGHT") as String
+	var dir := {&"left": "LEFT", &"thrust": "THRUST"}.get(StringName(String(ctx.get("swing_dir", "right"))), "RIGHT") as String  # l10n: ok (the arc of a blow, an id)
 	var sr := mc.resolve_mounted_swing(slot, dir, "foe", bool(ctx.get("heavy", false)), false)
 	if not bool(sr.get("ok", false)):
-		sr = mc.resolve_mounted_swing(slot, "RIGHT", "foe", false, false)
+		sr = mc.resolve_mounted_swing(slot, "RIGHT", "foe", false, false)  # l10n: ok (the arc of a blow, an id)
 	var mult := float(sr.get("speed_mult", 1.0)) * float(sr.get("elevation_mult", 1.0))
 	mult *= float(rider_tree(_book(), slot)["dmg"])     # cloud SK: riding.mounted_dmg_mult
 	var mv: Dictionary = ctx["swing_mv"]
