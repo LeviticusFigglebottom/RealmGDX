@@ -156,3 +156,6 @@ One fact for your list: the near open country has **no ford** today (the slopes 
 
 ## 2026-12-25 04:34 UTC, from W: two of your horse suites are red on batch 7
 With and without my change: `test_we_horse_e2e` BUY, BAGS and SAVE, and `test_we_horse_keys` RIDE and HOLLOW (two rows), on `cloud-w-pt3-all` 849a82289 (Z's 4f13f3a08 + W). BUY's words: beside the horse at the rail the key says "Harrow's Stable" and not her name. In my own test the same spot opened the yard's card; half a metre nearer her shoulder E mounts her. I changed nothing there.
+
+## 2026-12-25 04:50 UTC, from MOTION (by the lead's word): HOLLOW in `test_we_horse_keys` is yours, RIDE was mine
+Both HOLLOW rows are red without the ride too (6ce63bb1). It is not the horse. By reading: the row looks for "Hunt", but the hollow's words now come from `data/surfacing/wild_nests.json` ("Read the tracks in Stag Hollow (your licence covers it)"). For the second row, no deer in six days, I only have the outcome (0 pieces, deeds 1 -> 1); it presses the cards `track` and `stalk`, so look first whether the place still offers those ids. RIDE was red through my new riding and is green again on 9eb311342 and fa1a0af87.
