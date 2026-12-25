@@ -1814,6 +1814,9 @@ func _blp_talk_hud() -> void:
 		if choice == ValleyStories.ASK_ID:          # cloud MQ: "Anyone need a hand?" of the innkeeper in her own house
 			panel.show_response(_with_room(ValleyStories.inn_answer(self, npc)))
 			return
+		if choice.begins_with(ValleyErrandTalk.PREFIX):   # cloud MQ: a resident's errand, asked or answered at her bar
+			panel.show_response(_with_room(ValleyErrandTalk.inn_answer(self, npc, choice)))
+			return
 		if choice.begins_with(FlagonRoom.ASK):
 			_room_choice(choice)
 			return
@@ -1822,7 +1825,7 @@ func _blp_talk_hud() -> void:
 		if pid == int(p.person):
 			talk_npc = int(resp.get("npc", talk_npc))
 			panel.text_scale = float(world_hud.text_scale) if world_hud != null else 1.0
-			panel.show_response(_with_room(ValleyStories.inn_decorate(self, resp))))
+			panel.show_response(_with_room(ValleyStories.inn_decorate(self, ValleyErrandTalk.inn_decorate(self, resp)))))
 	hud = HudT.new()
 	hud.text_scale = float(prefs.get_pref("accessibility.text_size")) if prefs != null else 1.0      # the player's, as in the valley
 	hud.scene = self

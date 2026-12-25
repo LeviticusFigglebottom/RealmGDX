@@ -286,6 +286,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 		opts["home_land_rev"] = int(session_config.get("home_land_rev", ValleySession.GROUND_REV))
 	if session_config.has(RegionSwitch.KEY):
 		opts[RegionSwitch.KEY] = int(session_config[RegionSwitch.KEY])
+	if session_config.get("country_rows") is Array and mode == "new_game":
+		opts["country_rows"] = session_config["country_rows"]
 	if session_config.has("home_land"):
 		opts["home_land"] = String(session_config["home_land"])
 	if travel_back:
@@ -2875,7 +2877,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast(SettlementEntrances.out_line(self, String(BarrowEnd.text()["coming_out"])))  # B1: the mouth come out by
+				hud.show_toast(SettlementEntrances.out_line(self, String(BarrowEnd.text()["coming_out"])), 3.5, true)  # B1: the mouth come out by
 
 
 ## The pages' dress for where he is now, then the music's mood: some 50 and 100 ms, so in play each has a frame of its own
@@ -2963,6 +2965,7 @@ func _site_burn_tick(slot: int) -> void:
 ## A dungeon's first level is built on a worker long before he is at its mouth: from MOUTH_AHEAD_M off (a horse at a run
 ## needs some 15 s for it). Twice a second. Inside, ValleySiteDungeons.prefetch_links does the same for the stairs.
 const MOUTH_AHEAD_M := 180.0
+const MOUTH_LET_GO_M := 240.0         # cloud DB: so far from its mouth a dungeon he has been in is put away (what he did is in the save)
 var _ahead_t := 0.0
 
 
@@ -2974,10 +2977,14 @@ func _dungeon_ahead_tick(dt: float) -> void:
 	var pos := player_actor.global_position
 	if ValleyWorld.in_dungeon(pos):
 		return                                    # below, the stairs see to it (prefetch_links in the trap tick)
+	SiteMouthSigns.tick(self, pos)                # cloud DB: what has become of a place is seen at its mouth
 	var best := -1
 	var bd := MOUTH_AHEAD_M
+	var near := {}
 	for e: Dictionary in SettlementEntrances.entrances_of(self):
 		var d := Vector2(pos.x, pos.z).distance_to(e["mouth"] as Vector2)
+		if d < MOUTH_LET_GO_M:
+			near[int(e.get("slot", 0))] = true
 		if d < bd and int(e.get("slot", 0)) > 0:
 			bd = d
 			best = int(e["slot"])
@@ -2985,6 +2992,7 @@ func _dungeon_ahead_tick(dt: float) -> void:
 		world.prefetch_site_dungeon(best)
 	if world.site_dungeons != null:
 		world.site_dungeons.keep_only(best)
+		world.site_dungeons.let_go(near)
 
 
 ## Springs the trap whose plate the player treads on: marked sprung for everyone over the bus, then its hurt, its look
@@ -4032,11 +4040,11 @@ func _quick_key_over_a_page(event: InputEvent) -> bool:
 
 var _over_page: OverPageLine = null
 
-func say_over_page(text: String) -> void:
+func say_over_page(text: String, seconds: float = OverPageLine.SECONDS) -> void:
 	if _over_page == null or not is_instance_valid(_over_page):
 		_over_page = OverPageLine.new()
 		add_child(_over_page)
-	_over_page.say(text, hud_orchestrator.text_scale if hud_orchestrator != null else 1.0)
+	_over_page.say(text, hud_orchestrator.text_scale if hud_orchestrator != null else 1.0, seconds)
 
 
 static func _action_pressed(event: InputEvent, action_id: StringName, exact_match := false) -> bool:

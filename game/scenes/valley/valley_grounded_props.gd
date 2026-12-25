@@ -138,6 +138,7 @@ func clear() -> void:
 	pennant = null
 	pennant_tid = 0
 	_keep.clear()
+	_near_cells.clear()
 	_keep_rects.clear()
 	_legs.clear()
 
@@ -374,13 +375,14 @@ func _blocked(p: Vector2, spec: Dictionary) -> String:
 		return "road"
 	if world.river_edge_at(p.x, p.y) < 2.0 or world.terrain_y_at(p.x, p.y) < world.water_level_at(p.x, p.y) + 0.4:
 		return "water"
-	for k: Vector3 in _keep:
+	var near := _kept_near(p)
+	for k: Vector3 in near[0]:
 		if (p.x - k.x) * (p.x - k.x) + (p.y - k.y) * (p.y - k.y) < k.z * k.z:
 			return "site"
-	for r: Rect2 in _keep_rects:
+	for r: Rect2 in near[1]:
 		if r.grow(0.5).has_point(p):
 			return "lot"
-	for leg: Array in _legs:
+	for leg: Array in near[2]:
 		if Geometry2D.get_closest_point_to_segment(p, leg[0], leg[1]).distance_to(p) < 1.4:
 			return "patrol"
 	if _tree_near(p.x, p.y):
@@ -388,6 +390,30 @@ func _blocked(p: Vector2, spec: Dictionary) -> String:
 	if world.overworld != null and world.overworld.plant_within(p.x, p.y, 1.0):
 		return "plant"                                   # a shrub, a stone or a fallen trunk
 	return ""
+
+
+const NEAR_CELL_M := 4.0
+var _near_cells: Dictionary = {}       # Vector2i -> [circles, lots, patrol legs] that reach into the cell: a finder asks some 100,000 points
+var _near_n := Vector3i.ZERO           # how many of each there were when the cells were made
+
+
+func _kept_near(p: Vector2) -> Array:
+	var n := Vector3i(_keep.size(), _keep_rects.size(), _legs.size())
+	if n != _near_n:
+		_near_cells.clear()
+		_near_n = n
+	var c := Vector2i((p / NEAR_CELL_M).floor())
+	var had: Variant = _near_cells.get(c)
+	if had != null:
+		return had
+	var box := Rect2(Vector2(c) * NEAR_CELL_M, Vector2.ONE * NEAR_CELL_M).grow(0.01)
+	var mid := box.get_center()
+	var out_r := box.size.length() * 0.5
+	var out := [_keep.filter(func(k: Vector3) -> bool: return Vector2(k.x, k.y).distance_to(mid) < k.z + out_r),
+		_keep_rects.filter(func(r: Rect2) -> bool: return r.grow(0.5).intersects(box, true)),
+		_legs.filter(func(leg: Array) -> bool: return Geometry2D.get_closest_point_to_segment(mid, leg[0], leg[1]).distance_to(mid) < 1.4 + out_r)]
+	_near_cells[c] = out
+	return out
 
 
 func _yaw_for(spec: Dictionary, at: Vector2) -> float:

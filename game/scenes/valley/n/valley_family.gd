@@ -1200,7 +1200,24 @@ func interact_target(slot: int) -> Dictionary:
 		return {}
 	if String(t.get("kind", "")) == "pet" and not ValleyKeyGate.planted_off and _standing_use():
 		return {}
+	if String(t.get("kind", "")) in ["pet", "stray"] and not planted_hound_first and _waited_for():
+		return {}
 	return t
+
+
+## Those who stand there for his sake: whom he is to meet, and who comes to tell him something.
+const WAITERS: Array[String] = ["pleas", "stories", "matters", "onward"]
+## Tests only (test_pleas_live PL11): the hound has the key, as it did.
+static var planted_hound_first := false
+
+
+## Cloud MQ: he looks at somebody who waits for him, and a stray sits nearer. The hound by the Flagon took the key from whoever
+## stood beside it, for as long as it sat there. Turned to the hound, he has the hound.
+func _waited_for() -> bool:
+	if host == null or not host.has_method(&"key_use"):
+		return false
+	var pick: Dictionary = (host.call(&"key_use") as Dictionary).get("pick", {})
+	return String(pick.get("provider", "")) in WAITERS and float(pick.get("angle_deg", 180.0)) <= 45.0
 
 
 ## A pet at the player's heels gives way to any thing that stands there (the Flagon's door, a stall, the forge): it

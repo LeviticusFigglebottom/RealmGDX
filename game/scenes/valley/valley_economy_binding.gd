@@ -709,6 +709,9 @@ func _present_card(notice: Dictionary) -> void:
 		{"k": ScreenWords.w("valley.economy_binding.due"), "v": ChronicleFormat.capitalize_first(String(p.get("eta_text", ""))) if String(p.get("eta_text", "")) != "" else ScreenWords.w("valley.economy_binding.no_word")},
 		{"k": ScreenWords.w("valley.economy_binding.carter"), "v": String(carters[0]) if not carters.is_empty() else ScreenWords.w("valley.economy_binding.a_weathered_carter")},
 	]
+	for l: Dictionary in GrainCarts.of(session).on_cart(_card_tid, _slot()):       # cloud MQ: his own sacks ride on it
+		facts.append({"k": GrainCarts.word("load_fact"), "v": GrainCarts.word("load_fact_v", ValleyCarters._args(l))})
+	var gives: Array[Dictionary] = ValleyCarters.choices(host, _slot()) if String(p["status"]) != "raided" and session.deeds.pack_grain(_slot()) > 0 else ([] as Array[Dictionary])
 	var escorting := not caravans.escort_of(_slot()).is_empty()
 	var raided := String(p["status"]) == "raided"
 	_card.present({
@@ -724,7 +727,7 @@ func _present_card(notice: Dictionary) -> void:
 			{"id": "escort", "text": ScreenWords.w("valley.economy_binding.walk_with_them"), "hint": ScreenWords.w("valley.economy_binding.keep_beside_the_cart_for_a"), "enabled": not raided and not escorting},
 			{"id": "raid", "text": ScreenWords.w("valley.economy_binding.fall_on_the_cart"), "hint": ScreenWords.w("valley.economy_binding.take_what_it_carries_the_guards"), "enabled": not raided, "harm": true},
 			{"id": "leave", "text": ScreenWords.w("valley.economy_binding.let_them_pass"), "hint": "", "enabled": true},
-		],
+		] + gives,
 		"show_hints": true,
 		"realm_material": "forge_iron",
 	})
@@ -744,6 +747,10 @@ func _on_card_choice(choice_id: String) -> void:
 			out = caravans.begin_escort(slot, _card_tid)
 		"raid":
 			out = caravans.raid(slot, _card_tid)
+		_ when choice_id.begins_with("send:"):
+			var sent := ValleyCarters.send(host, slot, int(choice_id.trim_prefix("send:")), _card_tid)
+			_present_card({"title": GrainCarts.word("load_fact"), "text": String(sent.get("text", sent.get("error", "")))})
+			return
 		_:
 			_card.dismiss()
 			return

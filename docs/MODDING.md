@@ -318,6 +318,9 @@ Any other kind, a kind that lacks what it needs, or a townsman, place or den tha
 and by the game. Killing a named person, or carrying a thing to someone, is not a goal: nothing in the game would see it done.
 The board's card shows five notices, so do not post more than a few at once.
 
+A row with a `giver` (a resident's key) is asked by that person in talk instead, with two `ways` to end it and what comes
+of each days later; the game's own ten in that file show the shape (`goal` and `reward` stay, empty).
+
 **Let it pay.** The player buys the goods. At the base price one load costs: grain 12, meat_fish 16, timber 12, stone 16,
 iron 28, tools_weapons 48, cloth 24, luxury 80; a market that is short of them asks several times that (two timber were
 seen at 95). `mod_lint` warns when `reward.pay` is below the base price of the goods. The kit's errand asks two timber

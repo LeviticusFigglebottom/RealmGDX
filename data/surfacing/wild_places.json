@@ -168,9 +168,11 @@
   }
  },
  "country": {
-  "doc": "REALM_REGION=1 (docs/cloud/y/PLACES.md 'Country'): the wild places of the wide country beyond Belorgard's page, planned by game/world/wild/places/wild_country.gd on the region's design (never a loaded page) and the seed. Places along each region road at uneven gaps drawn from road_gaps_m ([metres, weight]: now two close together, now a long empty stretch that is meant; the mean is the road's pace), the first at road_first_m plus up to half a mean gap, beside it within roadside_m of its edge for a roadside kind, else off_road_m; one on a ring hamlet_ring_m past each outlying hamlet's pad; one in each open page with nothing within page_empty_m of its middle (40 m to page_reach_m from it); the region's farmstead is a place of its own, called from the lane where its track meets the road (`site:farmstead` in nature_acts.json). Never on Belorgard's page (plus basin_margin_m), within a hamlet's radius plus town_clear_m, near a dungeon mouth or the farmstead (keep_out_m), on water (river_clear_m), a site's pad, slopes over max_slope, or within edge_m of the playable edge. Kinds drawn by the biome there (data/biomes/<biome>.json pois, weighted), none of skip_templates (nests are WildNests', bridges want a river crossing, entrances would ape the real dungeon mouths); the same kind never twice within repeat_m, nor one that stands in Belorgard's own valley; every place spacing_m from the next. At most max_places. A country place is seen from further off than a valley one (sight_m) and its prompt reaches reach_bonus_m further (a rider on the road).",
+  "doc": "REALM_REGION=1 (docs/cloud/y/PLACES.md 'Country'): the wild places of the wide country beyond Belorgard's page, planned by game/world/wild/places/wild_country.gd on the region's design (never a loaded page) and the seed. Places along each region road at uneven gaps drawn from road_gaps_m ([metres, weight]: now two close together, now a long empty stretch that is meant; the mean is the road's pace), the first at road_first_m plus up to half a mean gap (where a spot has no room, a town's or a mouth's ground, a slope, water, the next try is road_retry_m on, so that no whole gap is lost; a country whose short roads have fewer than road_least of them so is gone along once more), beside it within roadside_m of its edge for a roadside kind, else off_road_m; one on a ring hamlet_ring_m past each outlying hamlet's pad; one in each open page with nothing within page_empty_m of its middle (40 m to page_reach_m from it); the region's farmstead is a place of its own, called from the lane where its track meets the road (`site:farmstead` in nature_acts.json). Never on Belorgard's page (plus basin_margin_m), within a hamlet's radius plus town_clear_m, near a dungeon mouth or the farmstead (keep_out_m), on water (river_clear_m), a site's pad, slopes over max_slope, or within edge_m of the playable edge. Kinds drawn by the biome there (data/biomes/<biome>.json pois, weighted), none of skip_templates (nests are WildNests', bridges want a river crossing, entrances would ape the real dungeon mouths); the same kind never twice within repeat_m, nor one that stands in Belorgard's own valley; every place spacing_m from the next. At most max_places. A country place is seen from further off than a valley one (sight_m) and its prompt reaches reach_bonus_m further (a rider on the road).",
   "max_places": 40,
   "road_gaps_m": [[300.0, 1.0], [600.0, 2.0], [900.0, 2.0], [1300.0, 1.0]],
+  "road_retry_m": 60.0,
+  "road_least": 3,
   "road_first_m": 120.0,
   "roadside_m": [3.0, 8.0],
   "off_road_m": [8.0, 18.0],
@@ -239,12 +241,17 @@
   },
   "reveal_line": "You learn of {title}, about {dist} m {dir} of here. It is on your map now.",
   "reveal_hint": "And maybe a place you have not found.",
+  "news_when": ["today", "yesterday", "some days ago", "some weeks ago", "last year", "years ago"],
+  "news_here": "{event} It was {when}, and here. We saw it.",
+  "news_in": "in {town}, ",
+  "news_near": "{event} It was {when}, {in}{dir} of here. A man who was there told us.",
+  "news_far": "From far off, and so perhaps half true: {event}",
   "dirs": ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"],
   "vantage_line": "From up here you make out {list}. All of it is on your map now.",
   "vantage_none": "From up here you see the roads, the smoke of the town, the dark of the woods, and nothing you have not found already.",
   "vantage_once": "You have looked out from here today.",
   "boon_reveal": "From what you learnt you mark {list} on your map.",
-  "does": {"reveal": "you know where to look: places near are on your map", "ward": "trouble on the road is less likely to find you", "luck": "hunting and fighting beasts go better", "wind": "your breath comes back faster today, and your horse's", "warmth": "the cold and the wet bite less today", "price": "keepers ask you a little less today", "omen": "trouble on the road is more likely to find you", "": ""},
+  "does": {"reveal": "you know where to look: places near are on your map", "ward": "trouble on the road is less likely to find you", "luck": "small risks go your way, and the hunt with them", "calm": "beasts notice you later today", "roots": "rest out here mends you half as much again", "footing": "mud and snow hold you half as much", "awe": "you go up against a den with a steadier hand, and are hurt less", "call": "your horse hears your whistle from twice as far", "patience": "fish bite sooner today", "nose": "you find dens and hunting grounds from farther off", "wind": "your breath comes back faster today, and your horse's", "warmth": "the cold and the wet bite less today", "price": "keepers ask you a little less today", "omen": "trouble on the road is more likely to find you", "": ""},
   "nobody": "nobody",
   "leave_title": "On your way"
  },
@@ -290,7 +297,7 @@
   },
   "stone_calm": {
    "name": "Stone calm",
-   "does": "luck",
+   "does": "calm",
    "text": "A stillness settles in you, cold and steady as the stones."
   },
   "fey_luck": {
@@ -300,7 +307,7 @@
   },
   "deep_roots": {
    "name": "Deep roots",
-   "does": "luck",
+   "does": "roots",
    "text": "You stand steadier, as if the ground holds on to you."
   },
   "small_wish": {
@@ -350,17 +357,17 @@
   },
   "careful_step": {
    "name": "Careful step",
-   "does": "luck",
+   "does": "footing",
    "text": "You learn where the sand is firm."
   },
   "dragon_awe": {
    "name": "Dragon awe",
-   "does": "luck",
+   "does": "awe",
    "text": "Standing in the ribs you feel very small, and very alive."
   },
   "glass_chime": {
    "name": "Glass chime",
-   "does": "luck",
+   "does": "call",
    "text": "The fronds ring a long, high chord."
   },
   "storm_sense": {
@@ -375,12 +382,12 @@
   },
   "patience": {
    "name": "Patience",
-   "does": "luck",
+   "does": "patience",
    "text": "It does not come. You learn something anyway."
   },
   "sharp_nose": {
    "name": "Sharp nose",
-   "does": "luck",
+   "does": "nose",
    "text": "Your eyes water and your nose will never forget it."
   },
   "hermit_advice": {
@@ -1020,7 +1027,7 @@
       "reveal": true
      },
      "result": "{lore_text}",
-     "refused_hours": "Only wind, and the creak of rope. Come back at night."
+     "refused_hours": "Only wind. Come back at night."
     },
     {
      "id": "lay",

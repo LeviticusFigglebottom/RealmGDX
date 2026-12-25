@@ -468,6 +468,11 @@ func destinations(slot: int) -> Array[Dictionary]:
 		if String(plan.get("pass", "")) == "shut":
 			plan["guide"] = s.plan_settlement_travel(slot, sid, "trot", "guide")
 		out.append({"idx": i, "settlement_id": sid, "name": String(h.get("name", s.settlement_name(sid))), "plan": plan})
+	if hams.any(func(h2: Dictionary) -> bool: return String(h2.get("part", "")) == "city"):      # a wide country has a dozen: the nearest first
+		out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var da := float((a["plan"] as Dictionary).get("distance_km", 0.0))
+			var db := float((b["plan"] as Dictionary).get("distance_km", 0.0))
+			return da < db if da != db else int(a["idx"]) < int(b["idx"]))
 	return out
 
 
@@ -481,6 +486,9 @@ func waystone_card(slot: int) -> Dictionary:
 		return {"facts": facts, "choices": choices}
 	var dests := destinations(slot)
 	facts.append({"k": word("trip_fact_k"), "v": word("trip_fact_v", {"count": dests.size()})})
+	var great := great_place(slot)
+	if great != "":
+		facts.append({"k": word("great_k"), "v": great})
 	var busy := _busy(slot)
 	for d: Dictionary in dests:
 		var plan: Dictionary = d["plan"]
@@ -559,6 +567,25 @@ static func guide_loses(world_seed: int, slot: int, tick: int) -> bool:
 	return RealmRng.draw_f01(world_seed, STREAM_KEY_ROAD ^ slot, RealmRng.STREAM_TRV_WEATHER, tick, 7) < _pass_num("guide_lost", 0.15)
 
 
+## What the post says of the greatest place of these parts (the wide country; "" elsewhere): the city and its quarter, or that there is
+## none and which place comes nearest to one, carved by whoever rules here (TownWorld.facts' `rule`).
+func great_place(slot: int) -> String:
+	var s := _session()
+	if s == null:
+		return ""
+	var road := TownWorld.road_facts(s, _here(slot))
+	if road.is_empty():
+		return ""
+	if bool(road["far_here"]):
+		return word("great_here" if bool(road["far_real"]) else "great_none_here", {"city": String(road["far_city"])})
+	var key := "great_city"
+	if not bool(road["far_real"]):
+		key = "great_none_%s" % String(TownWorld.of_session(s).get("rule", "crown"))
+		if not (cfg("words") as Dictionary).has(key):
+			key = "great_none_crown"
+	return word(key, {"city": String(road["far_city"]), "way": String(road["far_way"])})
+
+
 ## Cloud W (AUDIT_2, trader): the hour a trip of `hours` begun now ends, and whether the stalls are shut then.
 func arrive_word(hours: float, pace := 1.0) -> String:
 	var at := posmod(ValleyOrientation.visible_minute(host) + _trip_minutes(hours, pace), 1440)
@@ -629,7 +656,8 @@ func _give_cargo(slot: int, take: Dictionary) -> String:
 ## the stall's price now (the market the player stands in, with what he sold or bought today), "there" the board of
 ## that town with the glut or dearth he left there (ValleyLand.town_mult_bp). "" when neither board is known.
 ## Then what is worth carrying there: the good that fetches most above what it costs at the stalls here, if any does
-## (towns stand at different prices since the Chronicle's no longer all open at their ceiling; NOTE_W_PRICES).
+## (towns stand at different prices since the Chronicle's no longer all open at their ceiling; NOTE_W_PRICES). In a town of the
+## country "here" is that town's own stalls, and only what one of them lays out and still has is worth a word.
 func price_word(slot: int, sid: int) -> String:
 	var s := _session()
 	if s == null or s.surfaces == null:
@@ -637,6 +665,8 @@ func price_word(slot: int, sid: int) -> String:
 	var there := s.price_board(sid)
 	var here := s.price_board(_here(slot))
 	var land: ValleyLand = ValleyLand.of(host) if host != null else null
+	var shelf := _shelf(_here(slot))
+	var mid := StringName(shelf.get("market", &""))
 	var home := {}
 	for r: Dictionary in (here.get("goods", []) as Array):
 		home[String(r["theme_id"])] = r
@@ -651,13 +681,14 @@ func price_word(slot: int, sid: int) -> String:
 			continue
 		var gsn := StringName(g)
 		var has := s.surfaces.goods_of(slot, gsn) > 0
-		var here_cp := s.surfaces.sell_price_for(slot, gsn) if ValleySurfaces.BASE_PRICES.has(gsn) else int((home[g] as Dictionary)["shop_sell_cp"])
+		var here_cp := s.surfaces.sell_price_for(slot, gsn, mid) if ValleySurfaces.BASE_PRICES.has(gsn) else int((home[g] as Dictionary)["shop_sell_cp"])
 		var there_cp := int(r["shop_sell_cp"])
 		if land != null and ValleySurfaces.BASE_PRICES.has(gsn):
 			var bp := land.town_mult_bp(sid, gsn, clampi(int(round(float(r["index_ratio"]) * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP))
 			there_cp = s.surfaces.sell_price_at(slot, gsn, bp)
-			var cost := s.surfaces.buy_price_for(slot, gsn)
-			if there_cp - cost > bring_d:
+			var cost := s.surfaces.buy_price_for(slot, gsn, mid)
+			var sold := shelf.is_empty() or ((shelf["goods"] as Dictionary).has(g) and int(s.surfaces.market_of(mid).stock.get(gsn, 0)) > 0)
+			if sold and there_cp - cost > bring_d:
 				bring_d = there_cp - cost
 				bring = {"good": String(r["label"]).to_lower(), "there": there_cp, "cost": cost}
 		if carried and not has:
@@ -670,6 +701,18 @@ func price_word(slot: int, sid: int) -> String:
 	if best.is_empty():
 		return ""
 	return word("trip_price_word", best) + (word("trip_bring_word", bring) if not bring.is_empty() else "")
+
+
+var _shelf_was: Array = [-1, 0, {}]      # one card asks for every trip on it: [frame, settlement, what was found]
+
+
+## What the stalls of the country's town `sid` sell (SettlementServices.shelves_of), {} at Belorgard's.
+func _shelf(sid: int) -> Dictionary:
+	var f := Engine.get_process_frames()
+	if int(_shelf_was[0]) != f or int(_shelf_was[1]) != sid:
+		var s := _session()
+		_shelf_was = [f, sid, SettlementServices.shelves_of(host, sid, s.chronicle, s) if host != null and SettlementServices.design_of(host) != null else {}]
+	return _shelf_was[2]
 
 
 func _busy(slot: int) -> bool:
