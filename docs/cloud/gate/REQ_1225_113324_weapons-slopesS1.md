@@ -1,0 +1,5 @@
+# Request 1225_113324_weapons-slopesS1
+- lane: weapons-slopesS1
+- branch: claude/prod-living-waters
+- commit: 5e97c725dd9ff23fc00c9a36a3a9b7bfa52192a7
+- suites: test_leap_out test_db_pool_exit test_swim_and_needs test_sk_river_keys test_we_water_e2e test_we_ice_e2e test_n_wading_e2e test_n_water_e2e test_dry_after_water test_vault_cold test_vault_way_up test_dg_ways_ground_e2e test_shot_as_drawn test_house_back test_slip_out test_shut_leaf test_settlement_doors test_awareness_eye test_pressed_home test_step_room
