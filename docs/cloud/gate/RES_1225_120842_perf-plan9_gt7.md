@@ -1,5 +1,5 @@
 # RES 1225_120842_perf-plan9_gt7
-- **FINAL**, GT7, 2026-12-25 19:40 UTC. claude/prod-perf-plan-b9 bed0d7cd3. **Taken by GT7, 12:13 UTC: test_every_script_loads, test_country_settings, test_country_kept, test_wild_country_places, test_place_asks.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 19:41 UTC. claude/prod-perf-plan-b9 bed0d7cd3. **Taken by GT7, 12:13 UTC: test_every_script_loads, test_country_settings, test_country_kept, test_wild_country_places, test_place_asks.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **5 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
