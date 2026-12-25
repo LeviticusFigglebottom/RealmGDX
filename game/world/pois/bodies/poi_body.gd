@@ -498,6 +498,8 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
 	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts, "lost": c.lost,
 		"spec": spec, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
+	if bool(spec.get("cover", false)):
+		out["cover"] = WeShelter.cover(c, land)                   # cloud WE: where in it one stands dry
 	if scr.has_method(&"skin"):
 		out.merge(scr.call(&"skin", spec, visuals), true)
 	if scr.has_method(&"parts"):

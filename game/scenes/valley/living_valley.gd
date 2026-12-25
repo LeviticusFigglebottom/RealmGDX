@@ -1027,7 +1027,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		"volume_height": float(opts.get("volume_height", 13.0)),
 		"apply_shader_globals": DisplayServer.get_name() != "headless",
 		"precip_density_scale": float(opts.get("precip_density_scale", 1.0)),
-		"shelter_aabb": ValleyHouseInside.roof_box(self),     # lane N V118: it does not rain in his house
+		"shelter_aabb": ValleyShelter.rain_box(self),     # lane N V118: it does not rain in his house; cloud WE: nor under any roof
 	}
 	for k in opts.keys():
 		if not rig_opts.has(k):
@@ -2208,7 +2208,7 @@ func _process(dt: float) -> void:
 			rain_lvl = 0.0
 			near_h = near_h or ValleyHouseInside.by_fire(self)
 			amb_temp = maxf(amb_temp, 13.0)      # walls keep the frost out; the fire does the rest
-		session.needs.tick_slot(local_slot, dt, ValleyNeeds.body_env(self, local_slot, {      # lane N cold: at the body's pace
+		session.needs.tick_slot(local_slot, dt, ValleyShelter.env(self, local_slot, ValleyNeeds.body_env(self, local_slot, {      # lane N cold: at the body's pace; cloud WE: what keeps the weather off him
 			in_water = bool(sst.get("in_water", false)),
 			submersion = float(sst.get("submersion", 0.0)),
 			rain = rain_lvl,
@@ -2217,7 +2217,7 @@ func _process(dt: float) -> void:
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
 			heat_load = ValleyOpenSky.load_of(self),      # cloud WE: the open country's sun
-		}))
+		})))
 		# lane N needs: player.needs = full drains on the game clock in ValleyNeeds (scenes/valley/n/valley_needs.gd)
 		if near_h != _last_near_hearth:
 			_last_near_hearth = near_h

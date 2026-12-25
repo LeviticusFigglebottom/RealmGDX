@@ -76,7 +76,10 @@ $godotSuites = @(
     @{ Name = "test_we_wind_shot"; Script = "res://scenes/valley/we/tests/test_we_wind_shot.gd" },
     @{ Name = "test_we_roads_unit"; Script = "res://tests/we/test_we_roads_unit.gd" },
     @{ Name = "test_we_water_unit"; Script = "res://tests/we/test_we_water_unit.gd" },
+    # Cloud WE: what keeps the weather off, at every kind of place (a minute).
+    @{ Name = "test_we_shelter"; Script = "res://tests/we/test_we_shelter.gd" },
     @{ Name = "test_we_land_snow"; Script = "res://tests/we/test_we_land_snow.gd" },
+    @{ Name = "test_we_road_ahead"; Script = "res://tests/we/test_we_road_ahead.gd" },
     @{ Name = "test_weather_lands"; Script = "res://world/weather/tests/test_weather_lands.gd" },
     @{ Name = "test_we_horse_unit"; Script = "res://scenes/valley/we/tests/test_we_horse_unit.gd" },
     @{ Name = "test_we_sight"; Script = "res://scenes/valley/tests/test_we_sight.gd" },
@@ -359,6 +362,8 @@ $godotSuites = @(
     @{ Name = "test_we_sickness_unit"; Script = "res://scenes/valley/we/tests/test_we_sickness_unit.gd" },
     @{ Name = "test_we_sickness_journey"; Script = "res://scenes/valley/we/tests/test_we_sickness_journey.gd" },
     @{ Name = "test_we_settlement_sky"; Script = "res://scenes/valley/we/tests/test_we_settlement_sky.gd" },
+    @{ Name = "test_we_hamlet_sky"; Script = "res://tests/we/test_we_hamlet_sky.gd" },
+    @{ Name = "test_we_hamlet_sky_journey"; Script = "res://tests/we/test_we_hamlet_sky_journey.gd" },
     @{ Name = "test_we_roads_e2e"; Script = "res://tests/we/test_we_roads_e2e.gd" },
     @{ Name = "test_we_water_e2e"; Script = "res://tests/we/test_we_water_e2e.gd" },
     @{ Name = "test_we_country_e2e"; Script = "res://tests/we/test_we_country_e2e.gd" },
@@ -367,6 +372,8 @@ $godotSuites = @(
     @{ Name = "test_w_feared_roads"; Script = "res://tests/w_travel/test_w_feared_roads.gd" },
     # Cloud WE: the open country's sky by the player's keys, F5 and F9 (REALM_REGION set in the test).
     @{ Name = "test_we_open_sky_journey"; Script = "res://tests/we/test_we_open_sky_journey.gd" },
+    @{ Name = "test_we_road_ahead_e2e"; Script = "res://tests/we/test_we_road_ahead_e2e.gd" },
+    @{ Name = "test_we_country_sky"; Script = "res://tests/we/test_we_country_sky.gd" },
     # QA PLAY_1: a waystone trip's card says a calendar date and the HUD names the town arrived in (about 5 min).
     @{ Name = "test_arrival_truth"; Script = "res://tests/w_travel/test_arrival_truth.gd" },
     @{ Name = "test_w_lord_live"; Script = "res://tests/w_travel/test_w_lord_live.gd" },
@@ -984,6 +991,7 @@ $godotSuites = @(
     @{ Name = "test_we_places"; Script = "res://tests/we/test_we_places.gd" },
     @{ Name = "test_we_camp"; Script = "res://tests/we/test_we_camp.gd" },
     @{ Name = "test_we_places_journey"; Script = "res://tests/we/test_we_places_journey.gd" },
+    @{ Name = "test_we_shelter_journey"; Script = "res://tests/we/test_we_shelter_journey.gd" },
     @{ Name = "test_we_camp_journey"; Script = "res://tests/we/test_we_camp_journey.gd" },
     @{ Name = "test_place_bodies"; Script = "res://tests/wild/test_place_bodies.gd" },
     # Cloud SK's eight strange places: the isle climbed, the garden walked through, the shrine's two hours, the lake that keeps off, water that climbs (~1 min).
