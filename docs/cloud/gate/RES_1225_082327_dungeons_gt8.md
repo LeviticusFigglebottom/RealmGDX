@@ -1,4 +1,4 @@
-# Result 1225_082327_dungeons_gt8 (part, 8 to come, 08:38 UTC, by GT8)
+# Result 1225_082327_dungeons_gt8 (part, 8 to come, 08:39 UTC, by GT8)
 - branch: claude/prod-mouths@f4b4cae0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -182,4 +182,11 @@ SUMMARY: 141/142 PASS, 1 FAIL
 
 **Taken by GT8 whole, 08:25 UTC, before everything else on this box: test_db_mouths_walk, test_db_mouths, test_every_script_loads, test_site_dungeon_entrance (in parts by --id), test_region_entrances, then test_country_kept seeds 1, 2, 3.**
 test_site_dungeon_entrance runs in four parts by --id, all 34 entrances whole (its own seeds and walks).
+
+**test_db_mouths_walk: 141 of 142, red is MW6: seven mouths ask for materials that are not there.** Every mouth is walked into and none is held up (MW4), every step is one he walks up (MW5). The lines asked for, whole:
+```
+[PASS] MW5 every step of a way in is one he walks up (48 were higher before their sills)
+[FAIL] MW6 every material of every mouth is there -- ["bone_chapel: slate", "buried_street: ochre", "library_door: whitewash", "library_door: rpaint", "mausoleum_door: whitewash", "roost_ledge: ochre", "shrine_porch: slate", "ziggurat_door: rpaint"]
+```
+So slate, ochre, whitewash and rpaint are the four names without a material. test_db_mouths 13 of 13 and test_every_script_loads are green.
 
