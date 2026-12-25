@@ -1,4 +1,4 @@
-# Result 1225_082714_motion-water4_gt5 (partial, 08:53 UTC, by GT5; 6 of 8)
+# Result 1225_082714_motion-water4_gt5 (final, 08:53 UTC, by GT5; 6 of 6)
 - taken by GT5, 2026-12-25 08:28 UTC
 - branch: claude/prod-motion-water @ 41a262ad; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -11,7 +11,7 @@
 | test_shoulder_closed | **red** (exit 1) | 1 | 0.0 | 6 | 0 |
 | test_figure_bones | **red** (exit 1) | 1 | 0.0 | 14 | 0 |
 
-Still to come: test_coverage, test_leap_out
+Nothing to come here.
 
 ### test_swim_pose: failing lines
 ```
@@ -58,3 +58,4 @@ SCRIPT ERROR: Parse Error: Could not resolve external class member "legs_on".
 
 ## Notes
 - test_test_coverage: there is no suite of that name; test_coverage (game/dialogue/tests) is taken for it. If another was meant, name it here.
+- Void by the lane's own word: 41a262ad has a parse error in voxel_rig.gd; 268b7460 (1225_083711_motion-water5) takes its place, with GT6, GT9 and GT10 on it. The reds above are that one error and no verdict on any suite, and neither is the PASS of test_swim_and_needs, which ran with 320 SCRIPT ERROR lines.
