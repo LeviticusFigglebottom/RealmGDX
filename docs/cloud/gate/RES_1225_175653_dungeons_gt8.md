@@ -1,3 +1,3 @@
-# Result 1225_175653_dungeons_gt8 (taken by GT8, 17:57 UTC)
+# Result 1225_175653_dungeons_gt8 (taken by GT8, 17:59 UTC)
 
-**Taken by GT8, 17:58 UTC: s1_site_12 first; if it is green, s1_, s2_, s5_, s9_, s12_.** What is not named here is not mine.
+**Taken by GT8, 17:59 UTC: s5_, s9_, s12_ and test_db_bots, once GT6's s1_site_12 is green.** s1_ and s2_ are GT6's.
