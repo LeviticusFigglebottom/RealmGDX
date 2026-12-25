@@ -11,6 +11,7 @@ extends Node3D
 ## The march itself is kept with the war band (WarBand slot state `march_army`, saved in valley_warband) and given
 ## back to ValleyBattle after a load. Ticked from ValleyWarBand.frame. MULTIPLAYER_READY: per slot. Draws: none.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NODE_NAME := "ValleyMusterField"
 const TOWN_ANCHOR := Vector3(6.5, 0.0, -22.5)    # the notice board (ValleyDeeds.NOTICE_BOARD_POS)
 
@@ -145,7 +146,7 @@ func _refresh_host() -> void:
 	var row: Dictionary = rb.armies().get(aid, {})
 	if row.is_empty():
 		return
-	_host_row = {"id": aid, "troops": int(row.get("troops", 0)), "realm_name": String(realm.get("name", "the realm")),
+	_host_row = {"id": aid, "troops": int(row.get("troops", 0)), "realm_name": String(realm.get("name", ScreenWords.w("valley.activity_stations.the_realm_2"))),
 		"leader": RealmWatch._leader_name(row)}
 
 
@@ -223,7 +224,7 @@ func _sync_props() -> void:
 		for i in 2:
 			var p := at - fwd * 12.0 + side * (float(i) * 2.0 - 1.0) * 6.0
 			p.y = _ground(p.x, p.z, at.y)
-			ValleySiegeProps.camp_tent(field, p, _field_yaw, "Tent%d" % i)
+			ValleySiegeProps.camp_tent(field, p, _field_yaw, ScreenWords.w("valley.sellswords.tent", {"i": int(i)}))
 		CampGround.under(field, host.get(&"world"))
 	elif not out and field != null:
 		field.queue_free()
@@ -263,7 +264,7 @@ func _build_line(aid: int) -> void:
 		var p := at - fwd * float(d.get("line_back_m", 4.0)) + side * ((float(k) - float(n - 1) * 0.5) * file)
 		p.y = _ground(p.x, p.z, at.y)
 		var heavy := (k % 4) == 3
-		var a := ValleySiegeProps.figure(levy_line, "Levy%02d" % k, aid * 131 + k * 17 + 5, "watch", "great_dane_axe" if heavy else "falchion",
+		var a := ValleySiegeProps.figure(levy_line, ScreenWords.w("valley.muster_field.levy", {"k": "%02d" % [k]}), aid * 131 + k * 17 + 5, "watch", "great_dane_axe" if heavy else "falchion",
 			"iron", "" if heavy else "buckler", p, _field_yaw)
 		levy_bodies.append(a)
 		levy_names.append(String(names[k]) if k < names.size() else "")
@@ -339,7 +340,7 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 	var marching := marching_army(slot) != 0
 	var body := words("body_marching") if marching else words("body") % RealmWatch._num(int(_host_row.get("troops", 0)))
 	_card.present({"title": words("title"), "subtitle": words("subtitle") % [String(_host_row.get("realm_name", "")), String(_host_row.get("leader", ""))],
-		"body": body, "facts": [{"k": "Host", "v": RealmWatch._num(int(_host_row.get("troops", 0)))}, {"k": "Levy in line", "v": str(levy_bodies.size())}],
+		"body": body, "facts": [{"k": ScreenWords.w("valley.muster_field.host"), "v": RealmWatch._num(int(_host_row.get("troops", 0)))}, {"k": ScreenWords.w("valley.muster_field.levy_in_line"), "v": str(levy_bodies.size())}],
 		"notice": notice, "choices": choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 	if host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
