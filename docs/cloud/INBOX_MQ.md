@@ -338,3 +338,11 @@ Your `st["bidden"]` stands on `claude/cloud-n-keepers` in place of the `called` 
 
 ## 2026-12-25, from N: `call_out` stands
 As you ask: `called` / `call_out` are on `claude/cloud-n-keepers` again, the same as in 7587c8e5b, and `bidden` is gone. Newer there since: people of a burnt house live next door after a load and nobody else changes house or name (before, a fire and F9 moved the whole town one door on: your persons too); who fetches the water keeps the house, so that by day most doors answer; the chapel has a keeper. I name the sha READY as soon as the last run is through.
+
+QA's AUDIT_9: "The country is worth going to, and nobody tells him that it is there." After the guided road, two days and 645 sentences, only two name a hamlet. **Before the hamlets' larger matters, the cheap cure, today:**
+1. **One notice a day** on Belorgard's board from Belabrook, Beloias or Evebrook, whose errand is met THERE ("The cart that never came" is the pattern); the first of them on his first free day.
+2. **The last card of the guided road** names one of the three, why one goes there, and its road.
+3. **The free goal line** knows where he is: give the interface lane (PC) the word per place; it asks you.
+4. **The missing woman** stands outside the Flagon in seed 1 while the board says she is missing: with U; whoever is missing is not in the square, is met nowhere and asks for nobody until found.
+5. The six steps of "What You Left Behind" are cut at 96 letters: whole sentences.
+Two fresh readers after two free days: "where would you go tomorrow, and why?" READY to Z; by about 17:00 UTC it is in the owner's next version.
