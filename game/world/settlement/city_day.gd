@@ -228,10 +228,14 @@ static func _any(st: Dictionary, of: Array) -> bool:
 	return (st.get("crises", []) as Array).any(func(c: Variant) -> bool: return String(c) in of)
 
 
-## The place of each hour, [[kind, id], ...] x 24. `st.called` (SettlementCrowd.call_out) goes over whatever the day would have.
+## The place of each hour, [[kind, id], ...] x 24. `st.bidden` goes over whatever the day would have: those a matter
+## concerns (cloud MQ, ValleyHamlets.bidden), {resident id: [[from, until, kind, id], ...]}; [] has gone away for good.
 static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary) -> Array:
 	var out := _own_day(r, ri, ctx, st)
-	for c: Array in (st.get("called", {}) as Dictionary).get(String(r["id"]), []):
+	var bidden: Dictionary = st.get("bidden", {})
+	if bidden.has(String(r["id"])) and (bidden[String(r["id"])] as Array).is_empty():
+		out.fill(["home", String(r["home"])])
+	for c: Array in bidden.get(String(r["id"]), []):
 		for h in DAY_H:
 			if _in(h, int(c[0]), int(c[1])):
 				out[h] = [String(c[2]), String(c[3])]

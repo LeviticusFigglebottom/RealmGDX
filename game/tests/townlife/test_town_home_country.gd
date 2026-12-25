@@ -68,7 +68,7 @@ func _run() -> void:
 		var pr: String = D.prompt()
 		await D.press(&"interact")
 		await D.frames(2)
-		var op := SettlementDoors.open_for(dr, SettlementServices.cast_of(rec, design.seed_val), int(TownLife.hour_of(v)))
+		var op := SettlementDoors.open_for(dr, TownCity.household_today(v, rec, bid, SettlementServices.cast_of(rec, design.seed_val)), int(TownLife.hour_of(v)))
 		var ids: Array = (hv.last_card.get("choices", []) as Array).map(func(c: Dictionary) -> String: return String(c["id"]))
 		if not pr.contains(String(vv["name"])) or not hv.card_open() or not str(hv.last_card["facts"]).contains(String(vv["people"])) or ids.has("go_in") != bool(op["open"]):
 			bad1.append("%s: '%s' %s %s" % [bid, pr, op, ids])

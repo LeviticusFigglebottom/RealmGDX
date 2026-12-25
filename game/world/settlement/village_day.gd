@@ -66,19 +66,20 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
 			var h := String(r["household"])
 			if not lot.has(h) or u < float(lot[h][0]):
 				lot[h] = [u, String(r["id"])]
+	ctx["water"] = {}
+	for h2: String in lot:
+		ctx["water"][String(lot[h2][1])] = true
 	# Who works the land, in an order drawn once: the season's share of it goes out, in a place of ten people too.
+	# Whoever fetches the water keeps the house: a door in a village has somebody behind it by day.
 	var rank: Array = []
 	for ri2 in residents.size():
 		var r2: Dictionary = residents[ri2]
-		if String(r2.get("work", "")) == "" and not (ctx["sellers"] as Dictionary).has(String(r2["id"])) and String(r2.get("age_band", "")) in (_r("field")["ages"] as Array):
+		if String(r2.get("work", "")) == "" and not (ctx["water"] as Dictionary).has(String(r2["id"])) and not (ctx["sellers"] as Dictionary).has(String(r2["id"])) and String(r2.get("age_band", "")) in (_r("field")["ages"] as Array):
 			rank.append([_f(ctx, ri2, 2), String(r2["id"])])
 	rank.sort()
 	ctx["land"] = {}
 	for k2 in rank.size():
 		ctx["land"][String((rank[k2] as Array)[1])] = (k2 + 0.5) / rank.size()
-	ctx["water"] = {}
-	for h2: String in lot:
-		ctx["water"][String(lot[h2][1])] = true
 	return ctx
 
 
@@ -110,7 +111,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	# ---- the land
 	var fi := _r("field")
 	var ages: Array = fi["reap_ages"] if si == 2 else fi["ages"]
-	if not job and not seller and int(ctx["fields"]) > 0 and band in ages and planted != "idle" and float((ctx["land"] as Dictionary).get(id, _f(ctx, ri, 2))) < float((fi["p"] as Array)[si]):
+	if not job and not seller and int(ctx["fields"]) > 0 and band in ages and planted != "idle" and float((ctx["land"] as Dictionary).get(id, 2.0 if band != "elder" else _f(ctx, ri, 2))) < float((fi["p"] as Array)[si]):
 		var plot: Array = ["field", str(_i(ctx, ri, 3, 0, int(ctx["fields"]) - 1))]
 		for h2 in range(int((fi["from"] as Array)[si]), int((fi["until"] as Array)[si])):
 			if h2 < int(fi["noon"][0]) or h2 >= int(fi["noon"][1]):

@@ -113,8 +113,8 @@ func _run() -> void:
 				give(tw, {})
 				idle_seen += int(of(at(9.7 * 60.0), "field").is_empty())
 				VillageDay.planted = ""
-				var free := (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return String(r["work"]) == "" and String(r["age_band"]) in ["adult", "youth"]).size()
-				if hands.size() * 3 < free or bad > 0 or near < 0.8 or cold * 2 >= hands.size():
+				var free := (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return String(r["work"]) == "" and String(r["age_band"]) in ["adult", "youth"] and not (tw.ctx["water"] as Dictionary).has(String(r["id"]))).size()      # who keeps the house stays
+				if hands.size() * 2 < free or bad > 0 or near < 0.8 or cold * 2 >= hands.size():
 					land.append("%s: %d hands, %d outside, nearest %.2f m, %d in winter" % [who, hands.size(), bad, near, cold])
 			# ---- the well
 			give(tw, {})
@@ -161,10 +161,11 @@ func _run() -> void:
 				var one: Dictionary = (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return String(r["work"]) == "" and String(r["age_band"]) == "adult")[0]
 				var own := str(CityDay.hours_of_day(one, (tw.cast["residents"] as Array).find(one), tw.ctx, tw.day))
 				var green: String = (tw.rec["centre_pieces"] as Array)[0]["type"]
-				sc.call_out(sid, {String(one["id"]): [[8, 11, "centre", green]]})
-				give(tw, {})
+				give(tw, {"bidden": {String(one["id"]): [[8, 11, "centre", green]]}})
 				var met := of(at(10.0 * 60.0), "centre").any(func(x3: Dictionary) -> bool: return x3["key"] == String(one["id"]))
-				sc.call_out(sid, {})
+				give(tw, {"bidden": {String(one["id"]): []}})
+				met = met and of(at(10.0 * 60.0), "centre").all(func(x4: Dictionary) -> bool: return x4["key"] != String(one["id"]))
+				give(tw, {})
 				if not met or str(CityDay.hours_of_day(one, (tw.cast["residents"] as Array).find(one), tw.ctx, tw.day)) != own:
 					lost.append("%s: %s was called and %s" % [who, one["name"], "kept" if met else "did not come"])
 				if sleepers < people - 3:
