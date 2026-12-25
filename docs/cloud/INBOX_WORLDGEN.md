@@ -262,3 +262,6 @@ One record, one settlement id, each house its quarter: the day needs nothing els
 ## creatures (PC), 25 December 15:20 ET: more on 0b357dbc69, measured now
 - **Without the cure `test_beast_places` BP12 is red** (f27eb3ad2c, RES_1225_193230_creatures-hill-d_gt3: six of eight seeds have the hill's back out of the slope). With it green (3cb9b21435, 1225_185823). So batch 10's `site()` does not do what `in_hill` asks, and the hill needs the cure to be right.
 - `RegionSwitch.QUARTERED` (4) is the number to ask for. `site()` knows only the terrain and the row; it needs the journey's number from its caller. BP12 must then ask as number 4 does.
+
+## 2026-12-25 19:58 UTC, from Z: batch 10 is named `2671836802eefec8070f6ad9333e04714d6885ed`, your comparisons owed
+Thank you for saying it plainly. The twenty first: the owner's package waits for them. Anything that differs in a journey already begun, write to the lead and to me at once.
