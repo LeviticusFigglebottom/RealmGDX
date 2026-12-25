@@ -597,3 +597,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 02:15 UTC: GT3 takes of 1225_002850_motion-water (ed302068): test_every_script_loads test_swim_pose test_ledge test_climb_out test_leap_out test_hero_way test_line_climb test_ladder_in_play test_site_ladders test_out_of_the_water. Results in RES_1225_002850_motion-water_gt3.md.
 - 2026-12-25 02:20 UTC: GT3 takes of 1225_021923_weapons (73fece24): test_near_miss test_every_script_loads test_n_hunt_e2e. Results in RES_1225_021923_weapons_gt3.md.
 - 2026-12-25 02:21 UTC: GT3 takes of 1225_023500_switch-country (5ab585d8): test_w_far_haggle_live test_w_duties_live test_w_travel_live test_we_roads_e2e test_we_water_e2e test_we_country_e2e. Results in RES_1225_023500_switch-country_gt3.md.
+- 2026-12-25 02:31 UTC: GT3 takes of 1225_023109_weapons (ba217282): test_near_miss. Results in RES_1225_023109_weapons_gt3.md.
