@@ -167,3 +167,4 @@
 - heartbeat 2026-12-25 09:42 UTC: running zl.test_wild_scenic_stand zm.test_bout_and_guard zm.test_n_share_e2e; 15 parts waiting
 - heartbeat 2026-12-25 09:59 UTC: running mx.test_db_mouths_walk mx.test_every_script_loads mx.test_region_entrances; 15 parts waiting
 - 2026-12-25 10:12 UTC: **claude/prod-mouths 6b11aaa2, for the owner's version, is green in all five** (1225_093112). Batch 9: magic list 1225_093906 in work; on 6535d6f3 test_wild_scenic_stand fell to 63 of 92 (he does not get off the horse at one press; for Y and motion).
+- heartbeat 2026-12-25 10:16 UTC: running zm.test_sk_magic_town zm.test_sk_places zm.test_sk_points; 26 parts waiting
