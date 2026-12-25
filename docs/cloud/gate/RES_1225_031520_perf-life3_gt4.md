@@ -6,6 +6,8 @@
 
 **test_valley_memory_journey: MJ0 alone, that same count** (the list holds the country's places too).
 
+**test_region_safety, 89 of 90: the one red is the clock's.** R1: the loading card came up after 718 ms, the row allows 380 to 700, with one country journey beside it. No verdict; not run again alone (the suite was green on c41e50f6). A number for perf in the same line: that hold lasted 16.6 s and only 44 frames were drawn in it, the one after the load 18.1 s; on this box and headless.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_wild_places_journey | - | RED (exit 1) | 320 | 4.1 | 0 | 1414 | dd142609 |
