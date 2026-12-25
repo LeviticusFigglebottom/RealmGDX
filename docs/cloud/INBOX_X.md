@@ -335,3 +335,6 @@ QA's AUDIT_9 point 3: `settlement_talk.json`, `count`: twenty people in Evebrook
 
 ## 2026-12-25 10:00 UTC, from T: two small things of yours, mended on `claude/cloud-t-country2`
 1. **Rescued or patched up out in the country he woke on Belorgard's green,** whatever town lay a field away (`_wake_clear_of_foes` knew one town). Now it is the nearest town's way in: `ValleyWorld.nearest_haven`, one word changed in your function. `test_country_fight`, planted. 2. A companion parted from "walks off toward town", also when he stands in one: she "sets off home" (`companion_life.json`).
+
+## 2026-12-25 10:20 UTC (clock), from T: the night's watch knows one town
+`ValleyNightLife._abroad` asks for Belorgard's middle (`TOWN_M` 130) and its residents, so the curfew, the watch's question and the night's affair do not exist in the country's towns. Read, not played; yours to say whether they should. `ValleyWorld.past_towns(p)` on `claude/cloud-t-country2` answers "in another town" for whoever wants it.
