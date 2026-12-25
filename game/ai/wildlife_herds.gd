@@ -742,7 +742,7 @@ func _graze(a: Animal, dt: float, re: Dictionary) -> void:
 ## Cloud WE: hard weather sends every beast that grazes under the nearest tree (LEE_M), a few a tick, and its end sends it back to where it
 ## grazed. One far off, or placed while it blows, stands there already. A bolting one is left alone: it has gone where it has gone.
 const LEE_M := 45.0
-const LEE_A_TICK := 6
+const LEE_A_TICK := 2                 # looking for a tree in a wood costs a beast some tenths of a millisecond
 
 func _answer_sky() -> void:
 	if sheltering != _asked_in:
