@@ -238,9 +238,9 @@ func _drawn(d: RegionDesign, bel: VoxelTerrainField, x: float, z: float) -> floa
 	return v[k].y + (v[k + 2].y - v[k + 3].y) * u + (v[k + 3].y - v[k].y) * w
 
 
-## A flat run of the sheet may lie so far off the stream it stands for (WaterSurface.mesh).
+## Two millimetres: the mesh is stored in 32 bits, the answer in 64.
 static func _off(told: float, drawn: float) -> bool:
-	return absf(told - drawn) > WaterSurface.STEP_M + 0.002
+	return absf(told - drawn) > 0.002
 
 
 ## Water that is drawn is water to the game: down Belorgard's upper channel every water query answers the surface
