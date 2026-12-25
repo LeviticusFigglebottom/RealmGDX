@@ -1,9 +1,9 @@
-# Result 1225_200704_worldgen-parish_gt4 (part, 20:23 UTC, 7 to come)
+# Result 1225_200704_worldgen-parish_gt4 (part, 20:29 UTC, 7 to come)
 - branch: claude/prod-worldgen-shapes-ten; run on a1620d62; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 3 pass, 6 not green; SCRIPT ERROR 3
 
 **GT6 was first with test_parish (both), test_every_script_loads and test_quarters seeds=8,6** (RES_1225_200704_worldgen-parish_gt6: the line of test_parish that does not load, its cure, and the rows of a mended copy). They ran here too before I saw it, and say the same. Mine is the rest: test_quarters seeds=9,2, settlement_doors, hamlets_whole, settlement_planner, square_plans, house_overlaps, parish_cost.
-The pictures go to the branch claude/cloud-gt4-parish-plans and not to the hub: I may push only results and my status there.
+The 30 pictures of square_plans (15 `parish_*`, 15 `sq_*`) lie on the branch **claude/cloud-gt4-parish-plans** (f98d013387), docs/cloud/worldgen_plans/parish_a1620d62/; not on the hub, where I may push only results and my status: `git checkout origin/claude/cloud-gt4-parish-plans -- docs/cloud/worldgen_plans/parish_a1620d62` brings them over.
 
 **test_settlement_doors seeds=1, 15 of 16:** 52 of 53 doors have a clear way. The one: `settlement_hamlet_2_b1`, blocked at (-542.14, 25.35, -298.22), 0.4 m out of 3.3; the door at (-542.19, 25.19, -296.66); in the way stands a **bench** at (-543.13, -298.5), and the way straight out is blocked too.
 **test_quarters seeds=9,2, four rows:** seed 9 hamlet_2, the farmyard's middle is a water_trough and not its shepherd_fold; seed 9 hamlet_6 and hamlet_8, 3 houses round the farmyard where 4 to 9 are right; seed 2 hamlet_6, 3 round the forge_yard.
