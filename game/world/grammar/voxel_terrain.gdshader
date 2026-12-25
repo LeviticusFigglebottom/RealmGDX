@@ -193,8 +193,81 @@ float by_a_way(vec2 xz, float px) {
 	return min(sum / 6.0, 1.0);
 }
 
+// How far up the slope the cover at xz is rooted: turf hangs down over what lies under it, blade by blade, a hand long here and
+// two feet there. Without it a patch on a hillside ended in the covers' own quarter metres, a saw's teeth seen from thirty metres.
+vec2 hung(vec2 xz, vec3 nrm, float px) {
+	float h = length(nrm.xz);
+	float on = smoothstep(0.10, 0.35, h) * (1.0 - smoothstep(0.12, 0.4, px));
+	if (on <= 0.0) {
+		return vec2(0.0);
+	}
+	vec2 down = nrm.xz / h;
+	float u = floor(dot(xz, vec2(-down.y, down.x)) * 16.0) / 16.0;
+	float v = dot(xz, down);
+	float tuft = vnoise(vec2(u * 2.1, v * 0.7 + 7.0));
+	float blade = h2(vec2(u * 16.0 + 5.0, floor(v * 1.3 + h1(u * 16.0) * 5.0)));
+	return down * -(tuft * 0.55 + blade * 0.42) * on;
+}
+
+// Over 0 where a hill shows its stone: on ground steeper than about 45 degrees, with turf left on its ledges, and here and there an
+// outcrop on a gentler back. Asked of the place in space, so that it neither runs down the slope in stripes nor ends at a cell.
+float crag_shows(vec3 p, float steep, float px) {
+	float mid = 1.0 - smoothstep(0.8, 3.0, px);
+	float n = (vnoise3(p * vec3(0.11, 0.34, 0.11) + 60.0) - 0.5) * 1.15;
+	n += (vnoise3(p * vec3(0.52, 1.15, 0.52) - 31.0) - 0.5) * 0.62 * mid;
+	n += (vnoise3(p * vec3(2.3, 3.6, 2.3) + 13.0) - 0.5) * 0.26 * (1.0 - smoothstep(0.12, 0.4, px));
+	return min(steep, 1.9) - 1.0 + n;
+}
+
+// The stone of a hillside: beds that lie level through the hill but for a swell, no two of a thickness, dark under the lip where one
+// juts and run together where none does; cleft here and there by a joint through several beds, by finer ones that die out within one;
+// lichen on what is sound. Never courses and never blocks: those read as a wall. rgb = what the stone's colour is multiplied by,
+// a = lichen.
+vec4 crag_stone(vec3 p, vec3 nrm, float px) {
+	float near = 1.0 - smoothstep(0.08, 0.30, px);
+	float broad = 1.0 - smoothstep(0.35, 1.6, px);
+	vec3 q = floor(p * 16.0 + 0.002) / 16.0;
+	float y = q.y + (vnoise(q.xz * 0.06 + 19.0) - 0.5) * 2.4 + (vnoise(q.xz * 0.31 + vec2(-7.0, 3.0)) - 0.5) * 0.7 + q.x * 0.06;
+	y += (vnoise3(q * 1.3 + 2.0) - 0.5) * 0.22 * near;
+	float b = y * 0.72 + (vnoise(vec2(y * 0.62, 3.0)) - 0.5) * 1.7;
+	float id = floor(b);
+	float at = b - id;
+	float tone = mix(1.0, 0.78 + 0.40 * h1(id + 11.0), broad);
+	tone *= mix(1.0, 0.88 + 0.24 * vnoise(vec2(y * 4.1, q.x * 0.12 + q.z * 0.1)), 1.0 - smoothstep(0.12, 0.5, px));
+	float lip = smoothstep(0.42, 0.62, vnoise(vec2(q.x + q.z, q.x - q.z) * vec2(0.27, 0.21) + id * vec2(5.3, 3.1)));
+	float seam = (1.0 - smoothstep(0.0, 0.13 + px * 0.5, at)) * lip * broad;
+	float h = max(length(nrm.xz), 0.001);
+	float joint = 0.0;
+	if (near > 0.0) {
+		for (int k = 0; k < 2; k++) {
+			// Two sets of joints, each seen on the faces it runs down.
+			float fk = float(k);
+			float along = k == 0 ? q.x : q.z;
+			float faces = smoothstep(0.45, 0.85, abs(k == 0 ? nrm.z : nrm.x) / h);
+			float c = (along + (vnoise(vec2(q.y * 0.55 + 4.0, along * 0.12 + fk * 31.0)) - 0.5) * 1.5 + (vnoise(vec2(q.y * 2.6, along * 0.4 + 9.0)) - 0.5) * 0.32) / 4.3;
+			float cid = floor(c);
+			float off = abs(c - cid - 0.5 - (h2(vec2(cid, 3.0 + fk)) - 0.5) * 0.7) * 4.3;
+			float wid = 0.02 + 0.13 * vnoise(vec2(q.y * 0.9 + cid * 7.0, cid * 3.3 + fk)) * smoothstep(0.35, 0.6, vnoise(vec2(q.y * 0.35 + cid * 3.7, cid + fk * 9.0)));
+			joint = max(joint, (1.0 - smoothstep(wid * 0.6, wid + 0.04 + px * 0.5, off)) * step(0.035, wid) * faces);
+			float wide = 1.1 + 1.9 * h2(vec2(id, 7.0 + fk));
+			c = (along + h2(vec2(id, 21.0 + fk)) * 9.0 + (vnoise(vec2(y * 2.3, along * 0.4 + 9.0)) - 0.5) * 0.9) / wide;
+			cid = floor(c);
+			off = abs(c - cid - 0.5 - (h2(vec2(cid, id + 3.0)) - 0.5) * 0.6) * wide;
+			float reach = h2(vec2(cid + 9.0, id + 44.0));
+			joint = max(joint, (1.0 - smoothstep(0.02, 0.06 + px * 0.5, off)) * step(0.62, h2(vec2(cid, id + 50.0))) * smoothstep(reach - 0.1, reach, at) * 0.7 * faces);
+		}
+	}
+	tone *= 0.84 + 0.32 * vnoise3(q * vec3(0.75, 1.3, 0.75) + 5.0);
+	tone *= 0.92 + 0.16 * mix(0.5, vnoise3(q * vec3(5.1, 7.3, 5.1)), near);           // pitted by weather
+	tone *= 1.0 - 0.50 * max(seam * 0.8, joint * near);
+	tone *= 1.0 + 0.13 * smoothstep(0.90, 0.98, at) * lip * near;                     // the lip above takes the light
+	float lich = smoothstep(0.56, 0.68, vnoise3(q * vec3(0.8, 1.1, 0.8) + 37.0) * 0.7 + vnoise3(q * vec3(3.7, 3.9, 3.7) - 9.0) * 0.3);
+	vec3 tint = mix(vec3(1.0), vec3(1.06, 1.0, 0.91), h1(id + 29.0) * broad);        // a rusty bed, a grey one
+	return vec4(tone * tint, lich * near * (1.0 - joint));
+}
+
 int frayed(vec2 xz, int mat, int state, float px) {
-	vec2 q = floor(xz * 8.0 + 0.002) / 8.0;
+	vec2 q = floor(xz * 16.0 + 0.002) / 16.0;
 	vec2 far_j = vec2(vnoise(q * 0.8 + 3.0), vnoise(q * 0.8 + vec2(41.0, -17.0))) - 0.5;
 	vec2 near_j = (vec2(vnoise(q * 2.9 - 5.0), vnoise(q * 2.9 + vec2(-23.0, 11.0))) - 0.5) * (1.0 - smoothstep(0.25, 1.0, px));
 	float reach = mat == M_DIRT || mat == M_RUT ? 0.4 : 1.0;
@@ -532,8 +605,10 @@ void fragment() {
 		state = ms - mat * 4;
 		alb = lk_pal(look_def_row, ms).rgb;
 	}
+	vec2 root = vec2(0.0);               // from the pixel to where its cover is rooted
 	if (region_look && !far_ground && world_nrm.y > 0.04 && grown(mat)) {
-		int fr = frayed(world_pos.xz, mat, state, px);
+		root = hung(world_pos.xz, world_nrm, px);
+		int fr = frayed(world_pos.xz + root, mat, state, px);
 		if (fr != ms) {
 			alb *= lk_pal(look_def_row, fr).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004));
 			ms = fr;
@@ -553,6 +628,26 @@ void fragment() {
 		}
 		under_lip = bk.y > 0 ? 0.66 : 1.0;
 	}
+	if (region_look && world_nrm.y > 0.04 && skin.x > 0.6 && steep > 0.12 && (mat < 4 || mat == M_ROCK || mat == M_SCREE || mat == M_MOSS || mat == M_SOIL)) {
+		// Where turf grows it covers a hill's back, and stone shows where the hill is too steep to hold it.
+		vec3 at_root = world_pos + vec3(root.x, length(root) * steep, root.y);
+		float bare_rock = crag_shows(at_root, steep, px);
+		int now = ms;
+		if (bare_rock > 0.0) {
+			now = M_ROCK * 4 + 2;
+			under_lip = !far_ground && crag_shows(at_root + vec3(0.0, 0.25, 0.0), steep, px) <= 0.0 ? 0.72 : 1.0;
+		} else if (mat == M_ROCK || mat == M_SCREE) {
+			// Thin turf round the stone, greener the further from it.
+			now = (bare_rock > -0.08 ? 2 : 0) * 4 + clamp(int(vnoise(at_root.xz * 0.35 - 6.0) * 4.0), 0, 3);
+			under_lip = 1.0;
+		}
+		if (now != ms) {
+			alb *= lk_pal(look_def_row, now).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004));
+			ms = now;
+			mat = ms / 4;
+			state = ms - mat * 4;
+		}
+	}
 	if (region_look && mat == M_ROCK && world_nrm.y > 0.04 && steep > 0.45) {
 		// A crag's stone in one colour, its beds soft in it. Its cells' four tones lay side by side with a hard, spiked edge.
 		float bed = world_pos.y * 0.31 + (vnoise(world_pos.xz * 0.021 + vec2(7.0, -3.0)) - 0.5) * 4.0 + (vnoise3(world_pos * vec3(0.4, 0.8, 0.4)) - 0.5) * 0.6;
@@ -560,7 +655,7 @@ void fragment() {
 		ms = M_ROCK * 4 + 2;
 		state = 2;
 	}
-	if (region_look && mat == M_ROCK && world_nrm.y > 0.04 && skin.x > 0.6) {
+	if (region_look && mat == M_ROCK && world_nrm.y > 0.04 && skin.x > 0.3 && skin.x <= 0.6) {
 		// Turf and heather keep a hold on a crag, along its ledges: a whole hillside of bare stone read as one grey sheet.
 		vec3 q = floor(world_pos * 8.0 + 0.002) / 8.0;
 		float hold = vnoise(vec2(q.y * 0.55 + (vnoise(q.xz * 0.07) - 0.5) * 4.0, 21.0)) * 0.45 + vnoise(q.xz * 0.085 + 51.0) * 0.35 + vnoise(q.xz * 0.6 + 8.0) * 0.20;
@@ -599,6 +694,15 @@ void fragment() {
 		if (far_ground) {
 			// Snow in a hill's folds sees half the sky and lies blue; without it a white mountain is one flat sheet.
 			alb *= mix(vec3(1.0), vec3(0.66, 0.79, 0.98), white * smoothstep(0.02, 0.45, UV.x) * 0.8);
+		}
+	}
+	if (region_look && mat == M_ROCK && world_nrm.y > 0.04 && steep > 0.3 && white < 0.9 && skin.w < 0.5) {
+		vec4 st = crag_stone(world_pos, world_nrm, px);
+		float k = smoothstep(0.3, 0.55, steep) * (1.0 - white) * (1.0 - skin.w);
+		alb *= mix(vec3(1.0), st.rgb, k);
+		alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.45 * k * skin.x);
+		if (!far_ground) {
+			NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(crag_turn(world_pos, px), 0.0)).xyz * 0.7 * k);
 		}
 	}
 	if (region_look && abs(world_nrm.y) <= 0.04 && face_kind > 5.5 && face_kind < 6.5) {
@@ -718,6 +822,9 @@ void fragment() {
 			// On a level face whole cracks read as laid flags: there they open and close again, and most of the rock is sound.
 			float open = mix(1.0, smoothstep(0.50, 0.68, vnoise(g2 * 0.055 + 71.0)) * 0.8, smoothstep(0.75, 0.95, world_nrm.y));
 			if (mat == M_WET) open = max(open, 0.7);      // the falls' shelf is worn along its joints
+			if (region_look && mat == M_ROCK) {
+				open *= 1.0 - smoothstep(0.3, 0.55, steep);      // a hillside's stone has its beds and joints already (crag_stone)
+			}
 			alb = mix(alb, mix(face, alb * 0.70, s.x * open), fade);
 			alb *= hill_beds(world_pos, world_nrm.y);
 			if (mat == M_WET) {
