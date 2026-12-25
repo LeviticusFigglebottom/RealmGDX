@@ -15,6 +15,7 @@ extends SceneTree
 ##               Planted "roofed" (as it was): found
 ##   ER9 KEPT    whom he stood a drink greets him by it the next day, not as a stranger; and what the Chronicle writes is told without its counters.
 ##               Planted: nobody was noted (nothing to say), and the raw line (it has its counter)
+##   ER10 GRAVE  what a matter lays on somebody is said alone (SettlementTalk.grave_only)
 ##   ER7 KIND    a quarter's words go by its kind, whether two houses share one by its id
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_evening.gd [-- seeds=1,2 report=1]
 
@@ -410,3 +411,10 @@ func _kept() -> void:
 	var raw := "The feud in Draunbrook escalates (strike 2)"
 	var told := TownEvening.told_as(raw, 0)
 	_ok(not told.contains("(") and told.begins_with("The feud") and told.ends_with(".") and raw.contains("(strike"), "ER9 the old story without the Chronicle's counters", told)
+	# ER10: what a matter lays on somebody is said alone, and he is only greeted for the rest of the day
+	var book := {}
+	var hello := {"kind": "greet", "text": "Ooh, what's that?"}
+	var word := {"kind": "deed", "text": "If I say it aloud we eat nettles till spring."}
+	var first := SettlementTalk.grave_only([hello, word, {"kind": "place", "text": "x"}], 1, book, "a")
+	var again := SettlementTalk.grave_only([hello, {"kind": "town", "text": "bread is dear"}], 2, book, "a")
+	_ok(first.get("lines", []) == [word] and again.get("lines", []) == [hello] and SettlementTalk.grave_only([hello], 1, book, "b").is_empty(), "ER10 a grave word stands alone; another is as talkative as ever", str([first, again]))

@@ -342,8 +342,9 @@ func _show(resp: Dictionary, opening: bool) -> Dictionary:
 	if opening:
 		_own_tic(out)
 	out = _decorate(out, opening)
-	out = ValleyErrands.talk_decorate(self, out, opening)      # the word an errand of a mod's carries to them
-	out = SiteAfterLive.talk_decorate(self, out, opening)   # cloud DB life after: the town's news of a changed site
+	if not bool(out.get("grave", false)):                          # lane N: what weighs on them is said alone (SettlementTalk.grave_only)
+		out = ValleyErrands.talk_decorate(self, out, opening)      # the word an errand of a mod's carries to them
+		out = SiteAfterLive.talk_decorate(self, out, opening)   # cloud DB life after: the town's news of a changed site
 	last_response = out
 	history.append(out)
 	var who := int(out.get("npc", 0))

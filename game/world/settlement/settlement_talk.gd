@@ -190,8 +190,15 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	var b := _book()
 	if npc == 0 or b.is_empty() or bool(resp.get("closed", false)):
 		return resp
+	var before := (resp.get("lines", []) as Array).size()
 	resp = ValleyHamlets.decorate(host, player_slot, _cur, talking_key, resp, opening)   # cloud MQ: what is going on here
 	resp = WeWeatherLife.talk_row(host, resp)          # cloud WE: they can be asked what the weather will do
+	if opening:
+		var alone := grave_only(resp.get("lines", []), before, b["said"], talking_key)
+		if not alone.is_empty():
+			resp["lines"] = alone["lines"]
+			resp["grave"] = true                       # (nothing after this adds a word either: ResidentTalk._show)
+			return resp
 	var want := 1 if opening else (RUMOUR_LINES if _last_choice == "topic:rumours" else 0)
 	var pool: Array = b["lines"]
 	if want == 0 or pool.is_empty():
@@ -240,6 +247,19 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 		want -= 1
 	resp["lines"] = lines
 	return resp
+
+
+## What a matter has laid on somebody is said alone (QA AUDIT_11 row 1: a confession, and in the same breath the grain price and a new bell):
+## no greeting before it, no news, trouble or gossip after it, and none for the rest of that day, when he is only greeted. `lines` with those the
+## matter added from `before` on; `said` the day's book of the place. {} where no matter has spoken with him today: {lines}.
+static func grave_only(lines: Array, before: int, said: Dictionary, key: String) -> Dictionary:
+	var own := lines.slice(before).filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "deed")
+	if not own.is_empty():
+		said["grave:" + key] = true
+		return {"lines": own}
+	if said.has("grave:" + key):
+		return {"lines": lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "greet").slice(0, 1)}
+	return {}
 
 
 ## What this one says of their own accord (SettlementVoice): their house, calling and age, the town's matter, a place to go to.

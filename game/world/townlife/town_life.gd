@@ -464,7 +464,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		var why := shut_why(lv, b)
 		body = TownModel.fill(TownCatalog.word("closed_body" if why == "" else ("closed_rest" if why == "rest" else "closed_curfew")), v)
 	else:
-		body = TownModel.greeting(b, crises, today(lv))
+		body = TownModel.greeting(b, crises, today(lv), int(st.get("friend", 0)) >= TownModel.REGULAR)
 	for hb: String in handlers.keys():
 		if (handlers[hb] as Object).has_method(&"extra_body"):
 			var line := String((handlers[hb] as Object).call(&"extra_body", self, lv, b, st))
@@ -509,6 +509,9 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		var h: Object = handlers[hn]
 		if h.has_method(&"extra_choices"):
 			choices.append_array(h.call(&"extra_choices", self, lv, b, st) as Array)
+	for early: Dictionary in choices.filter(func(c: Dictionary) -> bool: return bool(c.get("early", false))):      # what the hour is for stands before the house's trade
+		choices.erase(early)
+		choices.insert(mini(1, choices.size()), early)
 	choices.append({"id": "leave", "text": TownCatalog.word("leave"), "enabled": true, "hint": ""})
 	var state_w := TownCatalog.word("state_banned" if banned(st) else ("state_open" if open else "state_closed"))
 	var hv := v.duplicate()

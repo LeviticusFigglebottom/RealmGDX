@@ -422,8 +422,25 @@ func card_choices(slot: int) -> Array:
 
 ## Whether Osric Wade had him out of the water today or yesterday, and he has not thanked him yet.
 func _to_thank() -> bool:
+	var r := saved_row()
+	return not r.is_empty() and not bool(r["thanked"])
+
+
+## What is kept of it for that day and the next ({day, thanked, told}), {} else.
+func saved_row() -> Dictionary:
 	var s := _session()
-	return s != null and s.journey.has("wade_saved") and _day() - int(s.journey["wade_saved"]) in [0, 1]
+	var r: Variant = s.journey.get("wade_saved") if s != null else null
+	return r if r is Dictionary and _day() - int((r as Dictionary).get("day", -9)) in [0, 1] else {}
+
+
+## The first of the home town who speaks with him after it has heard ("" for nobody else, nor for Osric himself).
+static func heard_line(p_host: Node) -> String:
+	var w := p_host.get_node_or_null(NODE_NAME) as ValleyWater if p_host != null else null
+	var r := w.saved_row() if w != null else {}
+	if r.is_empty() or bool(r["told"]):
+		return ""
+	r["told"] = true
+	return line("heard")
 
 
 func _day() -> int:
@@ -436,7 +453,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 	match choice_id:
 		"thank":
 			if _to_thank():
-				_session().journey.erase("wade_saved")
+				_session().journey["wade_saved"]["thanked"] = true
 			return {"ok": false, "line": line("thanked")}      # (his card stays up)
 		"hire":
 			if not boatwright_open():
@@ -876,7 +893,7 @@ static func rescue(p_host: Node, plan: Dictionary) -> Dictionary:
 		out["text"] = prompt("rescue_wade")
 		var s := w._session()
 		if s != null:
-			s.journey["wade_saved"] = w._day()             # his first word that day is for that, and there is a row to thank him (JSON, saved)
+			s.journey["wade_saved"] = {"day": w._day(), "thanked": false, "told": false}             # his first word that day is for that, and there is a row to thank him (JSON, saved)
 		out["wake_at"] = w.beside_wade()
 		out["wake_toward"] = w.wade_pos()
 	else:

@@ -322,7 +322,7 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 		return []
 	var who := sitters(_town(lv, String(biz["sid"])), String(biz["building_id"]))
 	var text := TavernEvening.word("row_none") if who.is_empty() else (TavernEvening.word("row_one", {"who": who[0]["name"]}) if who.size() == 1 else TavernEvening.word("row", {"n": who.size()}))
-	return [{"id": PART + ":sit", "text": text, "enabled": true, "hint": TavernEvening.word("row_hint")}]
+	return [{"id": PART + ":sit", "text": text, "enabled": true, "hint": TavernEvening.word("row_hint"), "early": true}]
 
 
 ## The same door has a card of its beds (SettlementServices.open_inn_card), and which of the two answers the key hangs on a step to the
@@ -569,7 +569,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 				t.pay(lv, -cost)
 				TownLifeLog.of(lv.get(&"session")).add_fame(TownLife._slot(lv), String(biz["sid"]), 2)
 				var st := t.state_of(lv, biz)
-				t._friend(st, 2)
+				t._friend(st, maxi(2, TownModel.REGULAR - int(st.get("friend", 0))))      # they know him here tomorrow, as was said
 				TownLifeLog.of(lv.get(&"session")).set_biz(TownLife._slot(lv), String(biz["bid"]), st)
 				t._needs(lv, TownLife._slot(lv), {"kind": "drink", "amount": 25.0})
 				for s0: Dictionary in who:                   # they drank to him, and asked his name: tomorrow he is no stranger to them

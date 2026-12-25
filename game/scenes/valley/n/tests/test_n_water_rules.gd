@@ -239,11 +239,12 @@ func _valley() -> void:
 	sc.session.journey.erase("wade_saved")
 	var has := func() -> bool: return vw.card_choices(slot).any(func(c: Dictionary) -> bool: return String(c["id"]) == "thank")
 	var none: bool = has.call()
-	sc.session.journey["wade_saved"] = vw._day()
+	sc.session.journey["wade_saved"] = {"day": vw._day(), "thanked": false, "told": false}
 	var there: bool = has.call()
 	var says := String(vw.choose(slot, "thank").get("line", ""))
 	_ok("THANK", "a row to thank him on the day he had him out, gone once it is said", not none and there and says != "" and not bool(has.call()), says)
-	sc.session.journey["wade_saved"] = vw._day() - 2
+	_ok("THANK", "one neighbour has heard, and one only", ValleyWater.heard_line(sc) != "" and ValleyWater.heard_line(sc) == "")
+	sc.session.journey["wade_saved"] = {"day": vw._day() - 2, "thanked": false, "told": false}
 	_ok("THANK", "planted: two days later it is no news any more", not bool(has.call()))
 	sc.session.journey.erase("wade_saved")
 	# EDGE: told by the picture's edge and his breath; a line only the first time
