@@ -11,6 +11,7 @@ extends SceneTree
 ##   BP6  through a day and night they come and go: nobody leaps, all but the stay-at-homes are gone at some hour and all are back at
 ##        another, each clip it asks for is one the beast has; no young where the season has none
 ##   BP11 a den whose own words name what it lies under lies under that
+##   BP12 the hill the bones lie in comes out of the land: its back in the rising ground, earth against it on the flat
 ##   BP7  whoever goes out of sight does so at the end of a way
 ## Run: godot --headless --path game --script res://world/wild/beasts/tests/test_beast_places.gd
 
@@ -27,6 +28,7 @@ func _initialize() -> void:
 		_place(id)
 	_shades()
 	_told()
+	_out_of_the_land()
 	print("BEAST PLACES: %s (%d passed, %d failed)" % ["PASS" if _bad == 0 else "FAIL", _ok, _bad])
 	quit(0 if _bad == 0 else 1)
 
@@ -169,6 +171,41 @@ func _told() -> void:
 				wrong.append("%s %d: %d, not %d" % [id, key, got, want])
 			left_alone += 1 if want >= 0 and int(BeastBody.grown(kind, PoiBody.spec_of(kind, key, "taiga", "belorgard"))["plan"]) != want else 0
 	_gate("BP11", wrong.is_empty() and left_alone > 0, "a den whose words name what it lies under lies under that (planted: with no word of it the seed decides)", "%s; %d otherwise without" % [str(wrong), left_alone])
+
+
+## The hill of the fossil bed comes out of the land: laid with its back to the higher ground whichever way that lies; on flat ground earth
+## lies against its back.
+func _out_of_the_land() -> void:
+	var wrong: Array[String] = []
+	var other := 0
+	for k in 8:
+		var a := TAU * k / 8.0 + 0.2
+		var t := Slope.new(Vector2(cos(a), sin(a)))
+		for kind: String in ["fossil_bed", "termite_cathedral"]:      # theme-lint: ok (ids of data/surfacing/bodies/cr.json)
+			var lie := PoiBody.site(t, kind, {"pos": Vector3(0, 0, 0)})
+			var back: Vector2 = PoiBody.turn(Vector2(0, -1), float(lie["yaw"]))
+			if back.dot(t.up) < 0.7:
+				if kind == "fossil_bed":                      # theme-lint: ok (an id)
+					wrong.append("%d: %.2f" % [k, back.dot(t.up)])
+				else:
+					other += 1
+	var steps: Array[String] = []
+	for p in 4:
+		var made := BeastPlaces.grow("fossil_bed", 7 + p * 40, _hill, {"plan": p})      # theme-lint: ok (an id)
+		var best := 0.0
+		for x: float in [-6.0, -5.0, -4.0, -3.0, 3.0, 4.0, 5.0, 6.0]:
+			best = maxf(best, _floor_at(made["faces"], x, -11.6) - _hill(x, -11.6))
+		if best < 0.9:
+			steps.append("%d: %.1f" % [p, best])
+	_gate("BP12", wrong.is_empty() and steps.is_empty() and other > 0, "the fossil hill has its back in the rising ground, and earth lies against it behind (planted: a place that does not ask lies otherwise)", "%s %s; %d of 8" % [str(wrong), str(steps), other])
+
+
+class Slope extends WildPlaces.Terrain:
+	var up: Vector2
+	func _init(p_up: Vector2) -> void:
+		up = p_up
+	func height(x: float, z: float) -> float:
+		return up.dot(Vector2(x, z)) * 0.08
 
 
 static func _nests(v: Variant) -> Array:

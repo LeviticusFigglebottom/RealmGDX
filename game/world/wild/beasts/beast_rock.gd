@@ -26,6 +26,14 @@ func _green() -> String:
 ## stands out]; a hard one overhangs the soft one under it, and here and there a block has broken out. Its faces are flat and its
 ## edges sharp. `lean`: how much it draws in, metre for metre of height. `dip`: how far the beds fall towards -x. `cut`: (x, z, height)
 ## -> where that corner stands instead (a face someone has cut). Two stacks with the same beds lie as one hill.
+var sunk := NAN                        # the z of a rock's foot: its beds run on from there into the slope behind it, level (NAN: they lie as the land lies)
+
+
+## The ground a rock stands on at `x`, `z`.
+func _foot(x: float, z: float) -> float:
+	return gy(x, z) if is_nan(sunk) else minf(gy(x, z), gy(x, sunk))
+
+
 func stack(ce: Vector2, half: Vector2, yaw: float, beds: Array, salt: int, lean := 0.3, dip := 0.0, cut := Callable(), rag := 0.34, moss := "") -> float:
 	var sides := clampi(int(PI * (half.x + half.y) / 1.05), 7, 36)
 	var lo := -0.45
@@ -78,7 +86,7 @@ func stack(ce: Vector2, half: Vector2, yaw: float, beds: Array, salt: int, lean 
 				if w == rows.size() - 1:
 					flat.append(q)
 				var fall := dip * q.x + 0.07 * sin(q.x * 0.7 + q.y * 0.4)
-				line.append(on(q.x, q.y, lerpf(lo, hi, up) + (fall if k > 0 or w > 0 else 0.0)))
+				line.append(Vector3(q.x, _foot(q.x, q.y) + lerpf(lo, hi, up) + (fall if k > 0 or w > 0 else 0.0), q.y))
 			course.append(line)
 		var low := course[0]
 		var high := course[course.size() - 1]
