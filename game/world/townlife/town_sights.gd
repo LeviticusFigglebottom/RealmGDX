@@ -8,7 +8,7 @@ extends RefCounted
 ##
 ## Kept per player slot in WildEncounterLog's record, key "sights" (plain ints and texts, saved with it):
 ##   {town: settlement id as text (it is larger than JSON holds whole), kit: id, lost: [names, newest first], lost_n, raids, day (the last day he took part or -1),
-##    times, did (the choice of that day), tied, been, owed {topic, day}, won}
+##    times, did (the choice of that day), tied, been, owed {topic, day}, won, read {thing: times read}}
 ## Pure reads and that record; the valley's side is ValleyTownSights.
 
 const JK := preload("res://core/journey_knobs.gd")
@@ -84,7 +84,7 @@ static func record(session: Object, slot: int) -> Dictionary:
 	if have is Dictionary and String((have as Dictionary).get("town", "")) == str(sid):
 		return have
 	var kit := kit_for(TownWorld.of_session(session))
-	var r := {"town": str(sid), "kit": kit, "lost": [], "lost_n": 0, "raids": 0, "day": -1, "times": 0, "did": "", "tied": false, "been": false, "owed": {}, "won": 0}
+	var r := {"town": str(sid), "kit": kit, "lost": [], "lost_n": 0, "raids": 0, "day": -1, "times": 0, "did": "", "tied": false, "been": false, "owed": {}, "won": 0, "read": {}}
 	if bool(kit_row(kit).get("history", false)):
 		r.merge(history(ch, sid), true)
 	st[KEY] = r
@@ -119,6 +119,24 @@ static func about(n: int) -> String:
 		k = roundi(n / 100.0)
 		return word("some_hundred") if k <= 1 else word("some_hundreds").replace("{n}", number(k))
 	return word("some").replace("{n}", String(tens[k]))
+
+
+## The words of a thing for one who reads it now: in the first hour, the first time, those with few names ("first"); the whole
+## of it when he looks again, or later (the owner's limit on new names, data/ui/first_hour.json).
+static func words_for(rec: Dictionary, row: Dictionary, first_hour: bool) -> Array:
+	return row["first"] if first_hour and row.has("first") and int((rec.get("read", {}) as Dictionary).get(String(row["id"]), 0)) <= 1 else row.get("body", [])
+
+
+## How the town's own story `row` answers to ended ("" while it has not): the story engine's shared mark.
+static func ended(session: Object, row: Dictionary) -> String:
+	var st: Dictionary = row.get("story", {})
+	var e := StoryEngine.of(session) if not st.is_empty() and session != null and session.get(&"game_session") != null else null
+	return String(e.marks.get(String(st["line"]) + ".ending", "")) if e != null else ""
+
+
+## Is it still there? A thing the story used up goes with its end.
+static func stands(session: Object, row: Dictionary) -> bool:
+	return not bool((row.get("story", {}) as Dictionary).get("gone", false)) or ended(session, row) == ""
 
 
 static func number(n: int) -> String:
