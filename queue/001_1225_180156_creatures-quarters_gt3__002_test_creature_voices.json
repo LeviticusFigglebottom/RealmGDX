@@ -1,1 +1,0 @@
-{"req": "1225_180156_creatures-quarters_gt3", "name": "test_creature_voices", "wt": "/home/user/w/quick", "cmd": "exec $G --headless --path game --script res://creatures/tests/test_creature_voices.gd", "guard": 2700, "mem": 3.7}

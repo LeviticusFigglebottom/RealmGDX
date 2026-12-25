@@ -643,5 +643,21 @@
  "1225_181207_motion-mount7_gt3": {
   "branch": "claude/prod-motion-mount",
   "commit": "84babe9a5"
+ },
+ "1225_183159_motion-strap1_gt3": {
+  "branch": "claude/prod-motion-mount",
+  "commit": "9d35530ec"
+ },
+ "1225_182500_weapons-slopesG5g_gt3": {
+  "branch": "claude/prod-living-waters",
+  "commit": "1d9088289"
+ },
+ "1225_182618_creatures-hill-a_gt3": {
+  "branch": "claude/prod-creatures-yards",
+  "commit": "fbdee0fb9"
+ },
+ "1225_182624_creatures-hill-b_gt3": {
+  "branch": "claude/prod-creatures-yards",
+  "commit": "fbdee0fb9"
  }
 }
