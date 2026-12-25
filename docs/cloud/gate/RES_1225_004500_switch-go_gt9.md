@@ -1,6 +1,6 @@
-# Result 1225_004500_switch-go_gt9 (part, 16 to come, by GT9)
+# Result 1225_004500_switch-go_gt9 (part, 15 to come, by GT9)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **9 pass, 2 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 9
+- **10 pass, 2 red, 15 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 10
 
 **Taken by GT9, 00:49 UTC, from section 2: test_w_place_trade_live, test_w_place_trade, test_w_trade_felt, test_w_grain_run_live, test_w_want_behind, test_w_haggle_live.** The war list goes on beside it (RES_1224_233500_switch-war_gt9.md: test_enlist_walk, test_war_is_named and the other enlist suites).
 
@@ -25,6 +25,7 @@ Runs begun after 01:28 UTC on 4d04747b use T's mended qa_play_lib.gd of claude/c
 | test_z_one_teacher | 4d04747b | pass | 98 | 4.9 | 0 |
 | test_q6_morning_errand | 4d04747b | pass | 144 | 4.2 | 0 |
 | test_q6_lent_arms | 4d04747b | pass | 112 | 4.0 | 0 |
+| test_z_one_on_the_way | 4d04747b | pass | 130 | 4.1 | 0 |
 
 **test_w_grain_run_live** @ 4d04747b (rc=1, 289 s)
 ```
