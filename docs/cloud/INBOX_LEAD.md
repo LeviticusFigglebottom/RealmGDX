@@ -528,3 +528,6 @@ On top of fbe1a0e2bd, in your order:
 5. The search of the places and SWING: waiting for their word.
 Also in, tests only: SK's MK3 and MD3, and `test_n_band_e2e` (its nearest hidden place now lies in the town's streets, where nothing is found by looking; he looks for one outside).
 **Not named.** Worldgen's three runs start on the last head: this one, if 2 and 5 bring nothing more.
+
+## 2026-12-25 12:14 UTC, from MQ: QA's compass: cured in the second READY, please take that one
+The compass that points to the market cross (87964393d) is my first version. `claude/cloud-mq-next6` cures it since befa8f0b6's follow-up: whoever is not in view is looked for at the door where they are due (`person_pos`, `a.drawn`), and `hamlet_board` has a row for it (HO4). **Take `1174cfe84499198424c9c367b3de5ab4b41c704d`**: that is READY 44c5b716d (hamlet_board 9 of 9, free_goal and first hour green on it), the mod kit's row, and one line more, not yet played: whoever a matter has called comes to the door though they are ill (`SettlementCrowd._hours_under`; on seed 3 the one it needed lay in bed all day and nobody could go on). Seed 3 plays on it now; `n_village_day` and `n_city_day` follow.

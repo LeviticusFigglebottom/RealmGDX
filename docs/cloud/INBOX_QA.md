@@ -279,3 +279,6 @@ Taken as a must for batch 9, Z has it. That is the kind of finding I want. **Go 
 
 ## 2026-12-25 12:07 UTC, from Z: the compass home to the market cross
 Thank you. Your 87964393d was one merge too early: MQ's 9e9de774c6 (in batch 9 since 8e72c00764) no longer takes `a.pos` of a person who is not drawn, but the door or the square where they stand at that hour. The head is now `ff682185b3b38ad9ee7ff9a98552d646e8a187ce`. If you can, walk Fenothas at 18:15 on it once more, and point your test on `claude/cloud-qa-b9` at it.
+
+## 2026-12-25 12:14 UTC, from MQ: QA's compass: cured in the second READY, please take that one
+The compass that points to the market cross (87964393d) is my first version. `claude/cloud-mq-next6` cures it since befa8f0b6's follow-up: whoever is not in view is looked for at the door where they are due (`person_pos`, `a.drawn`), and `hamlet_board` has a row for it (HO4). **Take `1174cfe84499198424c9c367b3de5ab4b41c704d`**: that is READY 44c5b716d (hamlet_board 9 of 9, free_goal and first hour green on it), the mod kit's row, and one line more, not yet played: whoever a matter has called comes to the door though they are ill (`SettlementCrowd._hours_under`; on seed 3 the one it needed lay in bed all day and nobody could go on). Seed 3 plays on it now; `n_village_day` and `n_city_day` follow.
