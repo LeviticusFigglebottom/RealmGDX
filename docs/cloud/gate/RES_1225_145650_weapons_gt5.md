@@ -29,3 +29,6 @@
   [FAIL] the board ends 0.69 down the cloak, which gives way by 105 mm there
   [FAIL] CF8 ok   planted, the board does not go with the cloth: that is 48.1 cm before it
 ```
+
+## Notes
+- test_cloak_falls on 64aeb654: 65 of 68. The three that count (marked BAD): CF3 cloak, run: 5.7 mm short near by, 22 mm at 12 m; CF3 mail+cloak, run: 5.3 mm and 23 mm; CF10: at rest one hem hangs 14.5 cm behind his calf (12 allowed), 8.7 cm behind where his tunic ends. The boots through the cloth of 7efccd2c are gone. The other lines with [FAIL] in this log are marked ok by the suite itself.
