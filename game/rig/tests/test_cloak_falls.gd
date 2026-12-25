@@ -72,7 +72,7 @@ func _run() -> void:
 		for way: String in WAYS:
 			var t := _boots(b, WAYS[way])
 			seen += int(t.seen)
-			_ok("CF5", t.deep <= BOOT_CM, "hem %.1f under the knee, %s: a boot or calf %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth" % [below, way, t.deep, t.at, t.f, t.looks, t.of, t.seen])
+			_ok("CF5", t.deep <= BOOT_CM, "hem %.1f under the knee, %s: a boot, calf or his tunic %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth" % [below, way, t.deep, t.at, t.f, t.looks, t.of, t.seen])
 		var p := _boots(b, WAYS["runs"], true)
 		_ok("CF6", seen > 0 and p.deep > BOOT_CM, "hem %.1f, planted, a cloak that stands off for nobody, he runs: %.1f cm (%d corners met cloth, %d in the rows above)" % [below, p.deep, p.seen, seen])
 		# ... and with both put away: the board lies on the cloak, and holds it closer to him
@@ -86,7 +86,7 @@ func _run() -> void:
 		VoxelRig.cloak_in_one = false
 		for way: String in WAYS:
 			var t := _boots(b, WAYS[way])
-			_ok("CF8", t.deep <= BOOT_CM and t.seen > 0 and t.hem <= HEM_FRAME, "shield on his back, %s: a boot or calf %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth; the hem goes %.0f mm in a frame at most" % [way, t.deep, t.at, t.f, t.looks, t.of, t.seen, t.hem * 1000.0])
+			_ok("CF8", t.deep <= BOOT_CM and t.seen > 0 and t.hem <= HEM_FRAME, "shield on his back, %s: a boot, calf or his tunic %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth; the hem goes %.0f mm in a frame at most" % [way, t.deep, t.at, t.f, t.looks, t.of, t.seen, t.hem * 1000.0])
 			_ok("CF8", t.board <= BOARD_CM and t.boards > 0 and t.tips <= TIPS, "... and the cloth is %.1f cm before the board at most (%d places looked at); it tips by %.1f degrees at most" % [t.board, t.boards, t.tips])
 			_ok("CF9", t.fore <= FORE_CM, "... no cloth further forward than %.1f cm before the middle of his hips, at %s" % [t.fore, t.fore_at])
 			_ok("CF10", t.rest <= CALF_CM, "... and at rest its hem hangs %.1f cm behind his calf, where his tunic ends the cloth is %.1f cm behind that" % [t.rest, t.skirt])
@@ -95,12 +95,18 @@ func _run() -> void:
 		print("  [FAIL] the board ends %.2f down the cloak, which gives way by %.0f mm there" % [b.rig._strap_at.x, b.rig._strap_at.y * 1000.0])
 		_ok("CF8", stays.board > BOARD_CM, "planted, the board does not go with the cloth: that is %.1f cm before it" % stays.board)
 		b.queue_free()
+	var long := await _person(["cloak"], false, "gown")
+	_ok("CF0", long.rig._full and long.rig._sway.has(VoxelRig.CLOAK_LOW) and (long.rig._cloth != null), "a woman in a gown, and a cloak over it")
+	for way: String in ["walks", "runs", "back"]:
+		var t := _boots(long, WAYS[way])
+		_ok("CF5", t.deep <= BOOT_CM and t.seen > 0, "a gown under it, %s: a boot, calf or her gown %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth" % [way, t.deep, t.at, t.f, t.looks, t.of, t.seen])
+	long.queue_free()
 	print("CLOAK FALLS: %d of %d" % [_n - _bad, _n])
 	quit(1 if _bad > 0 else 0)
 
 
-func _person(worn: Array, armed := false) -> RigActor:
-	var w: Dictionary = (Sheet.PEOPLE["owner"] as Dictionary).duplicate()
+func _person(worn: Array, armed := false, who := "owner") -> RigActor:
+	var w: Dictionary = (Sheet.PEOPLE[who] as Dictionary).duplicate()
 	w.merge({"shield": "", "worn": worn, "dress": "plain"}, true)
 	if armed:
 		w.merge({"arch": "arming_sword", "shield": "heater_shield"}, true)
@@ -302,7 +308,7 @@ static func boots_through(rig: VoxelRig, skin: Array, flat := false) -> Array:
 	if not wood.is_empty():
 		board = TriangleMesh.new()
 		board.create_from_faces(wood)
-	for c: Array in skin[2] + skin[3]:
+	for c: Array in skin[2] + skin[3] + skin[4]:
 		var p := _skinned(c, xf)
 		if p.x < box.position.x or p.x > box.end.x or p.y < box.position.y or p.y > box.end.y or p.z > 0.0:
 			continue
