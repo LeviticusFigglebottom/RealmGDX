@@ -2,7 +2,7 @@
 - branch: claude/cloud-z-final @ 9a202aef; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **4 pass, 0 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**THE FIRST WORD, 21:23 UTC: SIX JOURNEYS OF NUMBER 2 (0 to 5), NOTHING DIFFERS.** 2,813 things laid side by side, differ: {}, no SCRIPT ERROR; every row "journey" ends in 2. 6 to 9 are under way.
+**THE WORD OF THIS HALF, 21:28 UTC: TEN JOURNEYS OF NUMBER 2 (0 to 9), NOTHING DIFFERS.** 4,605 things laid side by side, differ: {}, no SCRIPT ERROR; every row "journey" of old.json and new.json ends in 2. 10 to 19: GT4.
 
 **Taken by GT6, 21:12 UTC, before part d, by the lead's word: journeys of number 2 begun and saved on OLD = 9a202aef1b (the build the owner played), read by OLD and by NEW = claude/cloud-z-final 86ae59887d17f9c17901e4ab49d78837c8509591.** Journeys 0 to 5 first (the script counts from 0), then 6 to 9. Of country_by_setting.gd only the loop's bounds come from outside. OLD's side is begun anew: the files of this afternoon were not pushed. **Journeys 10 to 19 run at GT4 (RES_1225_final_twenty_gt4).**
 
