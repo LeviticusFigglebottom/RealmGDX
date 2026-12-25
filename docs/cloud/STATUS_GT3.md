@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 13:50 UTC, renewed by a script every quarter of an hour)
+(state of 14:05 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,11 +39,10 @@
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1225_103351_dungeons_gt3 | claude/prod-places f35150f82 | 5 green, 1 not | test_site_puzzles_by_hand.PH6_laid_out_by_hand_and_seed_6, test_site_puzzles_by_hand.PH6_seeds_11_12 | test_site_puzzles_by_hand.PH6_seeds_7_8, test_site_puzzles_by_hand.PH6_seeds_9_10 |
+| 1225_103351_dungeons_gt3 | claude/prod-places f35150f82 | 6 green, 1 not | test_site_puzzles_by_hand.PH6_seeds_11_12 | test_site_puzzles_by_hand.PH6_seeds_7_8, test_site_puzzles_by_hand.PH6_seeds_9_10 |
 | 1225_125231_motion-water12c_gt3 | claude/prod-motion-water 00f623297 | 0 green, 2 not | - | test_defeat_frame.alone |
-| 1225_133004_perf-room3_gt3 | claude/prod-perf-room-cmp 474d4878c | 1 green, 0 not | plan_cmp_13_19 | - |
-| 1225_134221_motion-bench1_gt3 | claude/prod-motion-bench 2e931c83c | 0 green, 0 not | - | test_every_script_loads, test_ledge, test_take_seat |
-| 1225_134350_perf-quick6_gt3 | claude/prod-perf-quicksave 4211cbef2 | 0 green, 0 not | - | test_owned_places |
+| 1225_140002_motion-bench2_gt3 | claude/prod-motion-bench b3c16802b | 0 green, 0 not | test_take_seat, test_every_script_loads | - |
+| 1225_140007_motion-bench3_gt3 | claude/prod-motion-bench b3c16802b | 0 green, 0 not | - | test_horse_ride, test_n_water_e2e |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
