@@ -416,6 +416,8 @@ func _pick_hidden(pl: ValleyPlaces) -> Array:
 			var e2 := Vector3(s2.x, float(v.world.ground_y_at(s2.x, s2.z)) + ValleySight.EYE_H, s2.z)
 			if not ValleySight.sees(_space(), e1, at, _ground_fn()) or not ValleySight.sees(_space(), e2, at, _ground_fn()):
 				continue
+			if bool(WildEncounters.town_at(v, s)["in_town"]) or bool(WildEncounters.town_at(v, s2)["in_town"]):
+				continue              # from a town's streets nothing is found by looking (ValleyPlaces._discover)
 			var d := Vector2(me.x - s.x, me.z - s.z).length()
 			if d < bd:
 				bd = d
