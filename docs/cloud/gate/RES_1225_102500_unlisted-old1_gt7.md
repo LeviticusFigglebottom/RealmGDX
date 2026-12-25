@@ -1,7 +1,7 @@
 # RES 1225_102500_unlisted-old1_gt7
-- **in work, 12 to go**, GT7, 2026-12-25 12:01 UTC. claude/cloud-t-country2 c52442a55. **Taken by GT7, 10:24 UTC: test_m_battle_live, test_p5_rank_manor_scene, test_enlist_journey, test_flagon_first_minute, test_items_valley_live, test_grand_full_game_e2e, test_unified_playable_audit, test_wave10_codex_and_guide, test_wave7_dungeon_reliquary, test_wave7_valley_stations, test_wave8_hud_perf_l10n, test_wave9_wilderness_sites, test_valley_m7_craft_property_faction_e2e, test_m_manor_live, test_directional_live, test_m2_ux_and_knobs, test_playable_world_wiring, test_structure_registry_132.** What is not named here is not mine.
+- **in work, 11 to go**, GT7, 2026-12-25 12:03 UTC. claude/cloud-t-country2 c52442a55. **Taken by GT7, 10:24 UTC: test_m_battle_live, test_p5_rank_manor_scene, test_enlist_journey, test_flagon_first_minute, test_items_valley_live, test_grand_full_game_e2e, test_unified_playable_audit, test_wave10_codex_and_guide, test_wave7_dungeon_reliquary, test_wave7_valley_stations, test_wave8_hud_perf_l10n, test_wave9_wilderness_sites, test_valley_m7_craft_property_faction_e2e, test_m_manor_live, test_directional_live, test_m2_ux_and_knobs, test_playable_world_wiring, test_structure_registry_132.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **4 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
+- **4 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 6 suites.
 
 ## Red
 - `test_grand_full_game_e2e` rc 1, 523 s, 0 SCRIPT ERROR, peak 6960 MB, 1 beside at start
@@ -18,6 +18,12 @@
     - FAIL [SERVE] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Kingdom of Zanilbrook / Serjeant Tilda Crane, for the Kingdom of Zanilbrook / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with th
     - FAIL [DRUM] the card names both hosts, what is asked, and what staying away costs  (The drum beats: fall in / the Kingdom of Zanilbrook against the Kingdom of Belargard / Leave /  / Your company goes to relieve the men in the siege lines. You fall in now and walk out by the road; the garrison comes out at the trenches most nights. You stand in the line until it is thrown back or you are. Leaving it while it fights is
     - FAIL [RISE] the serjeant's roll has him so  (The Recruiting Serjeant / Serjeant Tilda Crane, for the Kingdom of Zanilbrook / Leave /  / "File-leader in the host of the Kingdom of Zanilbrook, until 8 Firstthaw," Serjeant Tilda Crane reads from the roll. At war with the Kingdom of Belargard. Its host, 64 strong, lies before Gwynilwick, 2.0 km from here; the drum calls companies to the lines. / Your rank / File-leader /
+- `test_unified_playable_audit` rc 1, 721 s, 0 SCRIPT ERROR, peak 6871 MB, 1 beside at start
+    - [FAIL] BOOT :: Subprocess launcher.tscn -- --check-boot exits 0 with PASS and 0 errors/leaks — rc=1
+    - [PASS] BOOT :: Subprocess launcher.tscn -- --nodata --check-boot exits 1 with FAIL banner and 0 SCRIPT ERROR — rc=1
+    - [FAIL] MENU_UX :: MainMenu navigates cleanly across Settings(35 prefs), Credits(live CREDITS.md), Load Game, and back to Title
+    - [FAIL] ROUNDTRIP :: MainMenu QuickHamletButton launches live Belorgard Hamlet with villagers, CalendarHud, saves_root & MAIN MENU button — settlement=Belorgard pop=50
+    - UNIFIED_PLAYABLE_AUDIT FAIL 25/28
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
