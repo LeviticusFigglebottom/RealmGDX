@@ -36,3 +36,5 @@ SUMMARY: 32/33 PASS, 1 FAIL
 
 **s1_ runs again here (it was red on f35150f8), and s2_ and s5_, not yet run there, run here instead.**
 
+**s1_ on 9c8ba4b5: 32/33; s1_site_12 spire is still not to be played through** (lock0 never opens, L5R01 never seen), as on f35150f8. The plate is mended, this one is not.
+
