@@ -447,5 +447,9 @@
  "1225_114100_motion-water10c_gt3": {
   "branch": "claude/prod-motion-water",
   "commit": "82c0bee85"
+ },
+ "1225_120304_motion-swing2_gt3": {
+  "branch": "claude/prod-motion-ride",
+  "commit": "f3e220c35"
  }
 }

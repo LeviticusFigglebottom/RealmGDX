@@ -1,0 +1,1 @@
+{"req": "1225_103351_dungeons_gt3", "name": "test_site_puzzles_by_hand.seed_12", "wt": "/home/user/w/pcon", "cmd": "exec $G --headless --path game --script res://world/dungeons/tests/test_site_puzzles_by_hand.gd", "guard": 3000, "mem": 4.4, "env": {"REALM_PZ_PURE": "1", "REALM_PZ_ONLY": "s12_"}}
