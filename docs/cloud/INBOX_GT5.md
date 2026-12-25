@@ -88,3 +88,11 @@ The owner's word, 25 December about 15:25 ET: finish and pause. Everything that 
 4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
 5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
 Thank you: this was good work.
+
+### the last merge: claude/cloud-z-final
+The owner wants everything that is ready in ONE playable build, then the pause. So Z's last work, before the handoff:
+**`claude/cloud-z-final`, from batch 10's named head 2671836802** (NOT from batch11, which holds Y's fronts: they turn houses, and journeys of country number 2 exist already). Into it, in this order, each only if it joins clean and moves no place, road or ground:
+FC day 99bfa457f and breach 673c3844b; U ten 699be491d, then own war a2e17e582; PR lives2 f80a9852f; DB worth 003cf15de; SK schools 76ed718e0 and bout test 8e5eb3476; WE underfoot 759e5e061; T 04a222f6c; motion's bench floor d4102a4aa; MQ's test 4f89194b1; GT9's line f1d0b415; Y's grotto 28f5284e9; interface's footer 1c4bc988d if it is not in yet.
+Left out: Y's fronts, DG and CT forms (number 4), interface's map, all of look, slopes, worldgen, quarters. Perf's or weapons' last word may still come from me by name.
+Push the head as soon as the joins compile and every_script_loads is green, by 20:55 UTC, and ask the gate AT ONCE, split by suites over all runners: every script, country_kept, country_settings, three first hours, hamlets, town, board and law suites on the joined sha, the war starts, saves and Continue, data gates. A lane whose join turns a suite red goes OUT again; no cure is written now. I bake and build on Windows from that head.
+Runners: this gate goes before all else; you write your handoff after it (21:45 UTC at the latest).
