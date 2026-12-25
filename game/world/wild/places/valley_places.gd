@@ -2059,13 +2059,27 @@ func _calm_pack(lv: Node) -> void:
 	for id: String in wn.ids:
 		if String(wn.rec(id).get("fight", "")) == "live_pack":
 			ce.call(&"set_wolves_lie_low", int(nest_state(lv, id).get("paused_until", -1)) > today(lv) or is_zero_approx(wn.rule("keep"))
-				or ValleyStories.keeps_peace(lv, pos_of(lv, id)) or _rests_now(lv))
+				or ValleyStories.keeps_peace(lv, pos_of(lv, id)))
+			if ce.has_method(&"set_wolves_wary"):
+				ce.call(&"set_wolves_wary", _rests_now(lv), _lure_of(lv))
 
 
 ## By day a wood's pack starts on nobody where the world is not a wild one, the den is not strong and it is not winter: it answers a
 ## blow, and hunts from dusk (the lead's yes of 25 December: the same three wolves met him on the second morning in every world).
 static func pack_rests(h: float, wild: int, den: int, strong: int, season: String) -> bool:
 	return h >= PROWL_TO + 1.0 and h < PROWL_FROM - 1.0 and wild <= 1 and den < strong and season != "winter"
+
+
+## What draws a wolf nearer: he limps or bleeds, he runs, he has raw meat on him.
+func _lure_of(lv: Node) -> float:
+	var s := _session(lv)
+	var a := lv.get(&"player_actor") as Node3D
+	if s == null or s.surfaces == null or a == null or not bool(s.surfaces.call(&"has_player", _slot(lv))):
+		return 0.0
+	var st: Dictionary = s.surfaces.call(&"player_state", _slot(lv))
+	var v: Variant = a.get(&"velocity")
+	var runs := v is Vector3 and Vector2((v as Vector3).x, (v as Vector3).z).length() > 4.6
+	return clampf((1.0 if int(st.get("hp", 100)) < 45 else 0.0) + (0.6 if runs else 0.0) + (0.6 if int(s.surfaces.call(&"goods_of", _slot(lv), &"meat_fish")) > 0 else 0.0), 0.0, 1.0)
 
 
 var _rests := ["", false]

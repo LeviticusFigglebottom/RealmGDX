@@ -31,10 +31,11 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 
 func _run() -> void:
 	PoiBody.warm()
+	ScenicStand.Forms.warm()
 	var wp := WildPlaces.new(WildPlaces.whole(WildPlaces.load_json(ValleyPlaces.ACTS_REL)))
 	var odd: Array = []
 	for k: String in PlaceSigns.part("kinds"):
-		if not PoiBody.has_body(k) or not String(PlaceSigns.part("kinds")[k]["sign"]) in ["birds", "smoke"]:
+		if not (PoiBody.has_body(k) or ScenicStand.seen_m(k) > 0.0) or not String(PlaceSigns.part("kinds")[k]["sign"]) in ["birds", "smoke"]:
 			odd.append(k)
 	var ways := 0
 	var bad: Array = []
