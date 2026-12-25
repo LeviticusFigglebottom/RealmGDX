@@ -699,6 +699,8 @@ func _sync_bodies(lv: Node, pos: Vector3) -> void:
 		if not _bodies.has(id):
 			_bodies[id] = _make_body(lv, want[id])
 		_fill_body(lv, _bodies[id], want[id], rigs)
+		if bool(want[id]["fire"]):
+			camp_fire(_bodies[id]["root"], WeShelter.fire_burns(WeatherActs.state(_session(lv)), WeatherActs.strength(_session(lv))))
 
 
 func _make_body(lv: Node, sc: Dictionary) -> Dictionary:
@@ -717,9 +719,20 @@ func _make_body(lv: Node, sc: Dictionary) -> Dictionary:
 		fire.light_color = Color(float(fl[0]), float(fl[1]), float(fl[2]))
 		fire.light_energy = 1.6
 		fire.omni_range = 7.0
+		fire.name = "Fire"
 		fire.position = Vector3(0, 0.5, 0)
 		root.add_child(fire)
 	return {"root": root, "rigs": [], "anims": [], "looks": [], "key": _res_key, "doc": d.get("version", 1)}
+
+
+## Cloud WE: a camp's open fire goes down while it rains or snows on it; after it, it is lit again. (A charcoal clamp lies under earth and smokes on.)
+static func camp_fire(root: Node3D, burns: bool) -> void:
+	var light := root.get_node_or_null(^"Fire") as OmniLight3D
+	if light != null:
+		light.visible = burns
+	var smoke := root.get_node_or_null(^"Smoke") as CPUParticles3D
+	if smoke != null:
+		smoke.emitting = burns
 
 
 ## A column of smoke (a charcoal clamp's thick and slow, a camp fire's thin): one CPUParticles3D, a few quads.

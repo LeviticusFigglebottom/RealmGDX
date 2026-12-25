@@ -374,7 +374,7 @@ func _mats() -> Array:
 ## The node of a grown body: near and far mesh, walls, parts, lamps. The studio builds with it too.
 static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float, fine: Material = null) -> Dictionary:
 	var node := Node3D.new()
-	var out := {"node": node, "parts": [], "lights": [], "body": null}
+	var out := {"node": node, "parts": [], "lights": [], "flames": [], "body": null}
 	var body := StaticBody3D.new()
 	body.name = "Walls"
 	node.add_child(body)
@@ -395,6 +395,7 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 			fl.position = f["pos"]
 			fl.visibility_range_end = FLAME_M
 			node.add_child(fl)
+			(out["flames"] as Array).append(fl)
 		for l: Dictionary in made["lights"]:
 			var om := OmniLight3D.new()
 			om.light_color = l["color"]
@@ -512,7 +513,22 @@ func _tend_one(id: String, d: float) -> void:
 		var om: OmniLight3D = l["light"]
 		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0
 		om.light_energy = float(l["energy"]) * _night
+	if on:
+		_tend_flames(id, u)
 	_tend_people(id, u, d)
+
+
+## Cloud WE: an open fire of the place goes down while rain or snow falls on it, and burns again after it. One under a roof burns on, and so does
+## one that is somebody's duty (a lighthouse: the row's `stays`).
+func _tend_flames(id: String, u: Dictionary) -> void:
+	var sky := sky_at(id)
+	var burns := not bool(sky["acts"]) or bool(PoiSky.row(String(rows[id]["kind"])).get("stays", false)) or WeShelter.fire_burns(String(sky["state"]))
+	for fl: Node3D in u["flames"]:
+		if not burns and not fl.has_meta(&"dry"):
+			if not fl.is_inside_tree():
+				continue
+			fl.set_meta(&"dry", WeShelter.over(fl.get_world_3d().direct_space_state, fl.global_position + Vector3(0.0, 0.1 - WeShelter.HEAD_M + 0.6, 0.0)))
+		fl.visible = burns or bool(fl.get_meta(&"dry"))
 
 
 ## Somebody is at work there: an hour of its people's, and it is no ruin.

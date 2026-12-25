@@ -198,7 +198,7 @@ static func _needs_state(host: Node) -> Dictionary:
 ## Why a fire of his would not burn where he stands ("" it would): the wet falls on it, or the wind has it.
 func fire_refusal(host: Node) -> String:
 	var h := read(host)
-	if not bool(h["roof"]) and WeatherActs.damp01(host) >= WeShelter.num("fire_damp", 0.25):
+	if not bool(h["roof"]) and not WeShelter.fire_burns(WeatherActs.state(host), WeatherActs.strength(host)):
 		return word("no_fire_wet")
 	if not bool(h["lee"]) and float(WeatherActs.loads(host)[&"gale"]) >= WeShelter.num("fire_gale", 0.4):
 		return word("no_fire_wind")

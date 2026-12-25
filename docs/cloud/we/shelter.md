@@ -23,6 +23,7 @@ walls in the way of the wind. No list of kinds. It is asked in two ways that say
 - **The wait key's card says how he would sit**, and where his horse stands, before he chooses. In foul weather it offers to wait until it has gone by, by the forecast that will bring it.
 - **Hours in the open in foul weather leave him wet and cold** (never harmed) and his horse stiff; under a roof he dries.
 - **A small fire** (wet or cold, on the same card): half an hour, dry and warm. It does not take with rain on it or in a gale; the card says so. The same for the companions' camp.
+- **Other open fires go down in the same wet** and burn again after it: a camp's by the road, a place's in the open. Under a roof they burn on, and so does a lighthouse.
 - **Somebody else may be there already**: in four of ten six-hour turns of foul weather. They came before he did and go after it; asked, they say how long it will last and how the way is.
 - `weather.consequences` 0: none of this.
 

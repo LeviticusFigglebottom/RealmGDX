@@ -24,6 +24,11 @@ static func num(key: String, d: float) -> float:
 	return float(rules().get(key, d))
 
 
+## Does an open fire burn under this sky, with nothing over it? The one rule for his own, a camp's by the road and a place's. `state`: a weather.
+static func fire_burns(state: String, strength := 1.0) -> bool:
+	return float((WeatherActs.rules().get("damp", {}) as Dictionary).get(state, 0.0)) * strength < num("fire_damp", 0.35)
+
+
 # ------------------------------------------------------------------ as the world stands
 
 ## Whether something keeps the rain off one who stands at `p` (his feet).
