@@ -445,3 +445,9 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 05:10:01 1225_044127_motion-ride_gt3 {'name': 'test_ride_beats_running', 'verdict': 'PASS', 'rc': 0, 'sec': 758, 'peak': 4.4, 'se': 0, 'leak': True, 'beside': 2, 'end': '05:10'}
 05:10:48 1225_044127_motion-ride_gt3 {'name': 'test_we_horse_unit', 'verdict': 'PASS', 'rc': 0, 'sec': 47, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 1, 'end': '05:10'}
 05:14:10 1225_044526_weapons-slopesP2_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 173, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '05:14'}
+05:16:17 1225_045315_motion-ride_gt3 {'name': 'test_valley_mounts', 'verdict': 'red', 'rc': 5, 'sec': 375, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '05:16'}
+05:17:28 1225_050938_motion-ride_gt3 {'name': 'test_horse_ride', 'verdict': 'PASS', 'rc': 0, 'sec': 70, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '05:17'}
+05:18:01 1225_044526_weapons-slopesP2_gt3 {'name': 'test_settlement_dress', 'verdict': 'PASS', 'rc': 0, 'sec': 104, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 1, 'end': '05:18'}
+05:25:33 1225_045315_motion-ride_gt3 {'name': 'probe_track.run2', 'verdict': 'PASS', 'rc': 0, 'sec': 89, 'peak': 4.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '05:25'}
+05:25:49 1225_043721_perf-life8_gt3 {'name': 'test_place_bodies_stand', 'verdict': 'red', 'rc': 1, 'sec': 2564, 'peak': 5.2, 'se': 1, 'leak': True, 'beside': 1, 'end': '05:25'}
+05:27:45 1225_050938_motion-ride_gt3 {'name': 'test_whistle_town', 'verdict': 'red', 'rc': -15, 'sec': 450, 'peak': 4.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '05:27'}

@@ -335,5 +335,9 @@
  "1225_050938_motion-ride_gt3": {
   "branch": "claude/prod-motion-ride",
   "commit": "14820ab3f"
+ },
+ "1225_052629_motion-ride_gt3": {
+  "branch": "claude/prod-motion-ride",
+  "commit": "2860be850"
  }
 }

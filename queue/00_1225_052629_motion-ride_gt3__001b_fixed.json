@@ -1,0 +1,1 @@
+{"req": "1225_052629_motion-ride_gt3", "name": "test_valley_mounts.fixed_fps_60", "wt": "/home/user/w/mwat", "cmd": "exec $G --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_valley_mounts.gd", "guard": 1500, "mem": 4.2}
