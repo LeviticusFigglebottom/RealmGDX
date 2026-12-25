@@ -4,7 +4,17 @@
 
 **2026-12-24 17:15 UTC: new session started after the usage limit.** Goes on from `claude/cloud-db-hands` 15a6b2a7c, onto next6 0515da930.
 
-## NOW (2026-12-25 04:15 UTC, this wins over the notes below)
+## NOW (2026-12-25 08:00 UTC, this wins over the notes below)
+**Order 1, "are they good to play": the worst was no kind of place but a cliff between tier 1 and tier 2.** 73 real places played by the looker at the hero's own tier: tier 1 holds 19 of 19 cleared, 16 without a fall; tier 2 holds of the same size, by the same fresh hero, 14 of 23 and two without a fall; tier 3 delves 14 of 28. Two causes, both mended on `claude/cloud-db-small`:
+- **A lord's stroke broke its own rule.** `deal_k_max` says at most two plain blows; caught in mid-swing or struck from behind it was multiplied once more after that: up to 81 of 100 health. The rule has the last word now (test_db_boss_bodies BX, planted).
+- **The bands jumped** (dwellers 80 to 125 health, a lord's plain blow 15 to 24). They are a slope now, tier 6 as it was; test_db_bosses_unit BU17 tells a cliff (planted: the old steps).
+**The same places again, 39 of them so far, before and after:** tier 1 the same (11 of 11 cleared); tier 2 holds 8 then 12 of 12 cleared, without a fall 1 then 6; tier 3 delves 5 then 13 of 16. Falls in a lord's fight 44, then 16. The rest is running, and then the better equipped hero.
+**To weapons:** with this the barrow king is beaten by guard too, all 28 lords three ways, `test_db_boss_duels` 10 of 10. You need not touch his numbers; the grey lady by guard is still the closest (lost once, won in two other halls).
+**The bot was unfair to the places as well:** he went back in after a fall at 40 % health with nothing bought. He mends in the town now, as anybody would, and writes down who felled him.
+**Green on `-small` since:** riddle scan whole (28 kinds, 210 levels, 2758 things, none out of reach, no way shut), posts 23/23, kinds 55/55, mouths 16/16, region_plan 76/76, site_after 36/36, bosses_unit 38/38, boss_bodies 20/20, settings 67/67, first_room 5/5, bots 24/24. **Still to run:** save_worst whole, mount, kinds_e2e, delve_e2e, bosses_e2e, foes_come, posts_e2e, every script loads, data gates.
+**The mouths belong to the PC's lane now** (batch 9 and 10, `claude/prod-mouths`); I touch neither entrances.json, `poi_entrance` nor site_entrance_*.gd.
+
+## EARLIER (04:15 UTC)
 **`claude/cloud-db-bodies6` is in Z's batch 6 and 7.** The gate has since run its duels: 24 of 25 lords beaten all three ways by who reads them; the barrow king by guard is with weapons.
 **The lead's three orders of 20:10 ET, all on `claude/cloud-db-small` (not READY):**
 1. **Every kind played whole.** `run_db_fifteen.gd` plays real places (the records of real countries), up to five a kind, by the looker, once fit for the place's tier and once fit for two tiers more. 35 of about 150 runs done; it goes on for hours. So far the mine is cleared in all ten; the crypt was given up in three of seven, each time against revenant soldiers. Numbers are changed when every kind is in. "Five levels on" is not measured by levels: the bots know tiers of gear and Vigor only.
