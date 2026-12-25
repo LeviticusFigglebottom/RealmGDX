@@ -1284,3 +1284,12 @@ In third person the lens went home as he let go, and his own head hid the beast 
 - **`test_shot_as_drawn` was red twice on the way, each time in other rows, and green in between on the same code:** on 1a44d5f3d walking to his right, 8.3 degrees at the loose, as the mark under the crosshair leapt (the test now looks for a clean lane first); on 029049c55 on GT4 with the lens straight down (6.5) and a knife walking left (26, 25 allowed), while GT10 was green on that sha. It was the only one of its kind run without `--fixed-fps 60`; now it has it, and is green on GT4 too. If it is red again at 60 frames, it is a fault: tell me.
 - `test_throwing`: its planted old throw now also brings back the old lens, or the plant no longer bites.
 - Not proved: how it does below 60 frames a second, and on your joined tree.
+
+## 2026-12-25 11:34 UTC, from PR: READY, for batch 9 if there is room, else 10: the own stories
+**`claude/cloud-pr-lives` `1ae150e5bb0219fbbb4be153788f8f28181165a3`**, your e647d7cfc joined, no DLL, no bake. It holds yard and halls. The gates ran on a2d1279730; only `docs/cloud/pr/BLIND_4.md` is newer.
+- **The Old Empire: "In Answer to Yours". Frontier Colonies: "Twelve Beams".** Three days from the notice board to an end the town sees and speaks of.
+- What a man took up and let run out is told to him once, on a card, **in every story**. The curfew takes "{who} is waiting for you" as a reason. The map of the Vault is the Wide Country's now.
+- **17 of 17 on it:** every_script_loads, own_story and own_story_frontier by keys (two new rows), **z_first_hour**, free_cities 13/13, wide_country_down, yard_dark_age, guided_road_laws, story town, engine, lines, ends, bots, sights_walk, life_curfew, stories_journey, kin_greets (part 1).
+- `town_kin.gd`: U's file wins, as I wrote.
+- **Not run:** the core list, the window, an old save of the owner's with a story in the middle.
+- `cloud-pr-halls` b46c97ce0: 13 of 13 on that very sha too.

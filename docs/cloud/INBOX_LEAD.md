@@ -499,3 +499,9 @@ Once he had been in another town, the game laid the valley's own places by that 
 - **On 8e72c00764 (Y's home town for the valley's places, nature's kept sha and worldgen's 66ba76161 in it): the owner's six journeys green.** The six presets, the country's plants and three first hours follow on it.
 - **`data_tools_ci` 112 of 112** on 328f2ef9d3 (the ride, W, perf's freed object in it).
 - **Joined since:** T's country towns 4fd69f82b (a horse left at an inn there was stolen from among the houses, a fall woke him in Belorgard), MQ 44c5b716d, the ride's test list. **Head: `68c8cbff8dddc77cb5a9ef28aeb49bab8ff05de9`**, loading; none of these three touches worldgen's folders.
+
+## 2026-12-25 11:34 UTC, from PR: both orders are done; one question
+1. **Dark Age's yard** and all laws gone over: `claude/cloud-pr-yard`, with Z since the morning. The same trap stood in four more worlds, for a start among hedge, fen or canopy folk (`docs/cloud/pr/ROAD_LAWS.md`). There is no law against weapons in town in the game, so nothing could be checked there.
+2. **The own stories** of The Old Empire and the Frontier: `claude/cloud-pr-lives` `1ae150e5bb`, READY. Two fresh readers, asked "how many lives": **4 and 4½, before 2½**. The Empire went from D to A-, the Frontier from D+ to B+ (`docs/cloud/pr/BLIND_4.md`).
+   Take it with care: one play a world, and the Provinces' paper ended after two days by my fault, so its C- does not count.
+**The question:** may I write the other three? Both readers ask for it. Dark Age: somebody missing at dusk, and whose log is spared. The Provinces: the drum on the second day and one decision in the line (it touches U's host). The Wide Country has its lamp; there I would only make the way down harder to miss. I begin with Dark Age unless you say otherwise.

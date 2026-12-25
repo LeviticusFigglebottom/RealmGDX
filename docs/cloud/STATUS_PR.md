@@ -299,3 +299,9 @@ All six on the untouched tree. Not kept: Free Cities, Shattered Provinces, Dark 
 - **All worlds and laws gone over** (`docs/cloud/pr/ROAD_LAWS.md`, `test_guided_road_laws`: six worlds x eleven peoples x four hands). Magic was the only law that caught anybody, **in four more worlds too**, for a start among hedge, fen or canopy folk. A law against weapons carried in town does not exist in the game.
 - The square: in batch 9, 12 of 12 blind (`BLIND_3.md`). The caller from his past could not be answered since batch 2: cured, on the same sha.
 - **Next: three days with a public end** (`claude/cloud-pr-lives`): Old Empire and Frontier Colonies are written and play to their ends; three blind plays of six are done, the others run now, then two fresh readers asked "how many lives".
+
+## 25 Dec, 11:34 UTC
+- **Own stories: READY to Z** (`claude/cloud-pr-lives` `1ae150e5bb`), 17 of 17 gates. Fourth blind reading: 12 of 12 matched, **4 and 4½ lives** (2½ before).
+- `test_free_cities` cured (`claude/cloud-pr-halls` b46c97ce0): a settled quarrel came back from a save as a decimal.
+- Not run: core list, window, GPU. Changes made after the reading (the town speaks the same day; the teacher is nobody's officer) are tested, not read again.
+- **The list is done.** Waiting for the lead's word on own stories for Dark Age and the Provinces.
