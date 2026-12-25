@@ -9,6 +9,8 @@ test_settlement_audit and test_settlement_city not begun here, free again (19:05
 
 **The door is named (455075e3, seed 1): settlement_hamlet_2_b1.** Its way is blocked at (-542.14, 25.35, -298.22), 0.4 m out of 3.3, by a **bench** (prop at (-543.125, -298.5)); door (-542.19, 25.19, -296.66), outside step (-542.19, 24.75, -297.87); straight out 2.5 m and then to the street is blocked too. The probe was a local copy of the suite that prints only the blocked ways; nothing was pushed to your branch.
 
+test_quarter_edge_places: QP1 and QP3 red on 455075e3 (22 faults on 30 quarters; 8 bare plots), lines whole below. Not compared with a base: the hamlets as quarters are this branch's own.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 455075e3 | pass | 118 | 3.2 | 0 |
