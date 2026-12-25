@@ -4,6 +4,9 @@
 
 **Taken by GT9, 09:56 UTC: test_every_script_loads, test_failed_quick_load_keeps_band, test_leaving_asks, test_quick_save_behind_play, test_valley_save_behind_play.** What is not named here is free.
 
+
+**test_quick_save_behind_play, 9 of 10, Q10, and it is luck, not a fault of saving:** the test waits 0.1 s after the way back for the session's book, which is handed over by a poll every 0.25 s (another runner's finding on the same code: red once, right the second time). It peaks at 8.5 GB here, so it wants a box to itself. test_valley_save_behind_play is not run here: 1225_105101_perf-quick5 (GT3) has both on the newer commit. The other three are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 1e8e659c | pass | 134 | 3.0 | 0 |
