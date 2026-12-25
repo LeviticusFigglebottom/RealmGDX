@@ -1,6 +1,6 @@
-# Result 1225_112436_perf-plan1_gt9 (part, 4 to come, by GT9)
+# Result 1225_112436_perf-plan1_gt9 (part, 3 to come, by GT9)
 - branch: claude/prod-perf-plan @ 2834b2d2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 1 name(s) not on the branch, not run.
 
@@ -9,6 +9,7 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_place_asks | 2834b2d2 | pass | 112 | 3.2 | 0 |
+| test_places_apart | 2834b2d2 | pass | 193 | 3.3 | 0 |
 | test_country_settings | 2834b2d2 | **NOT RUN** | 0 |  | 0 |
 
 **test_country_settings** @ 2834b2d2 (rc=-2, 0 s)
