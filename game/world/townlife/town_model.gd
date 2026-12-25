@@ -467,7 +467,7 @@ static func _culture_row(k: Dictionary, biz: Dictionary) -> Dictionary:
 static func _ordered(crises: Array) -> Array:
 	var out: Array = []
 	for c_v: Variant in (TownCatalog.top().get("crisis_order", []) as Array):
-		if c_v in crises:
+		if crises.has(c_v):
 			out.append(String(c_v))
 	return out
 

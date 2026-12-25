@@ -22,6 +22,11 @@
   "push": {"label": "Push to the front", "hint": "A loaf at once. They will remember that, too", "friend": -8, "fame": -2, "text": ["You put a shoulder in and you are through. The loaf is yours. So is the silence behind you."]},
   "done": "You have been in the line today."
  },
+ "curfew": {
+  "warned": "\"Off the street!\" {who} of the watch lifts the lantern to your face. \"There's a curfew. Be under a roof within the hour.\"",
+  "fined": "\"I told you once.\" {who} of the watch holds out a hand until there are {cost} {money} in it. \"Good night.\"",
+  "poor": "\"I told you once.\" {who} of the watch turns your purse over, finds nothing worth the ink, and walks you to the wall. \"In. Now.\""
+ },
  "fire": {
   "prompt": "Take a place among the buckets",
   "title": "A house on fire",

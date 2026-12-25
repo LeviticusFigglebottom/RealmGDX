@@ -7,8 +7,8 @@ extends RefCounted
 ## the baker's door in a dearth. In the town he stands in its bells are told in words (the sound is PeopleVoice's).
 ##
 ## The day turns at CityDay's turn_h, when nearly everybody is asleep. Nothing here is saved but that a slot has stood in a
-## line, or among the buckets, today (TownLifeLog part "city": {line: {bid: day}, fire: day}, bounded by the houses that bake).
-## No draws.
+## line, or among the buckets, today (TownLifeLog part "city": {line: {bid: day}, fire: day,
+## curfew: {night, told, fined}}, bounded by the houses that bake). No draws.
 
 const PART := "city"
 const _ThemeData = preload("res://themes/theme_data.gd")
@@ -77,6 +77,7 @@ func look(tl: TownLife, lv: Node) -> void:
 		else:
 			_give_village(tl, lv, crowd, tw, day)
 	_bell(tl, lv, crowd, at)
+	_curfew(tl, lv, crowd, at)
 
 
 static func _where(lv: Node) -> Vector2:
@@ -186,6 +187,41 @@ static func villages_words(crowd: SettlementCrowd, sid: String) -> String:
 		return "" if names.is_empty() else String(names[0])
 	var last := String(names.pop_back())
 	return TownModel.fill(String((doc()["market"] as Dictionary)["and"]), {"list": ", ".join(PackedStringArray(names)), "last": last})
+
+
+# ------------------------------------------------------------------ the watch under a curfew
+
+## He is in the street of a town under curfew and one of its watch is close: told to go in, and an hour later fined, once a night.
+func _curfew(tl: TownLife, lv: Node, crowd: SettlementCrowd, at: Vector2) -> void:
+	var h := TownLife.hour_of(lv)
+	var c := CityDay._r("stopped")
+	for tw: SettlementCrowd.Town in crowd.towns:
+		var from := int(tw.day.get("curfew_from", -1)) if tw.live else -1
+		if from < 0 or not CityDay._in(int(h), from, int(tw.day.get("curfew_until", 6))) or at.distance_to(tw.rec["pos"]) > float(tw.rec.get("reach_m", 0.0)) + 10.0:
+			continue
+		var who: SettlementCrowd.Agent = null
+		for a: SettlementCrowd.Agent in crowd.drawn_agents():
+			if a.town == tw and a.r.has("watch") and a.pos2.distance_to(at) <= float(c.get("near_m", 7.0)):
+				who = a
+		var slot := TownLife._slot(lv)
+		if who == null or ValleyRest.fight_refusal(lv, slot) != "":
+			return
+		var rec := TownLifeLog.of(lv.get(&"session")).part(slot, PART)
+		var night := day_index(TownLife.now_min(lv) - 180.0)
+		var cu: Dictionary = rec.get("curfew", {})
+		if int(cu.get("night", -1)) != night:
+			cu = {"night": night, "told": int(TownLife.now_min(lv)), "fined": 0}
+			tl._toast(lv, TownModel.fill(String((doc()["curfew"] as Dictionary)["warned"]), {"who": who.name}))
+		elif int(cu["fined"]) == 0 and TownLife.now_min(lv) - float(cu["told"]) >= float(c.get("grace_min", 60)):
+			cu["fined"] = 1
+			var fine := mini(int(c.get("fine", 6)), TownLife.money_of(lv.get(&"session"), slot))
+			if fine > 0:
+				tl.pay(lv, -fine)
+			tl._toast(lv, TownModel.fill(String((doc()["curfew"] as Dictionary)["fined" if fine > 0 else "poor"]), {"who": who.name, "cost": fine, "money": String(TownCatalog.top().get("money_word", ""))}))
+		else:
+			return
+		rec["curfew"] = cu
+		return
 
 
 # ------------------------------------------------------------------ a fire

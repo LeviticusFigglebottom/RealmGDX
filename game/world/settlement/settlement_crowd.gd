@@ -1091,7 +1091,7 @@ func _road_out(tw: Town, gi: int, gp: Vector2, out: Vector2) -> Array:
 		return tw.arms[gi]
 	var far := float(CityDay._r("market").get("road_m", 48.0))
 	var way: Array = [gp + out * far]
-	var pl: Variant = _design.get(&"plan") if _design != null else null
+	var pl: Variant = _design.get(&"plan") if is_instance_valid(_design) else null
 	var best := 8.0
 	for hm: Dictionary in ((pl as Dictionary).get("hamlets", []) as Array) if pl is Dictionary else []:
 		if String(hm.get("id", "")) != String(tw.rec.get("hamlet_id", "?")):

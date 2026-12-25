@@ -41,7 +41,7 @@ static func raise(host: Node, b: Dictionary, ground_y: float) -> CityFire:
 		f.add_child(fl)
 		f.bodies += 1
 	var l := OmniLight3D.new()
-	l.light_color = Color(1.0, 0.6, 0.28)
+	l.light_color = Color.html(String(c["light"]))
 	l.light_energy = 3.2
 	l.omni_range = 18.0
 	l.shadow_enabled = false

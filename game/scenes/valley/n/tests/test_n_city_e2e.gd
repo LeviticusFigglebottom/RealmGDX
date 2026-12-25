@@ -8,6 +8,7 @@ extends SceneTree
 ##   CE3 DEEDS    in the guildhall, the court, the changer's and the theatre one thing each is done by its row, and costs what it said
 ##   CE4 DEARTH   the Chronicle's own famine in the city: a line before the baker's; he stands in it for a loaf, once a day
 ##   CE7 CRIER    a war of the city's realm or a new crown, as the Chronicle has it: at noon a crier has it on the square; heard by E, asked why
+##   CE9 CURFEW   a war's curfew: one of the watch tells him to go in, and an hour later the next takes a fine, once a night
 ##   CE8 FIRE     the Chronicle's own fire in the city (lit by a deed, by code): a house in flames, people with buckets, he among them by E
 ##   CE5 QUARTER  a keeper in the fine quarter asks more for the same thing than one in the poor (where the city has both)
 ##   CE6 KEPT     F5 and F9 in the city: the same day, the same people in the same places; a week on, it lives again
@@ -167,7 +168,7 @@ func _run() -> void:
 	await D.frames(90)
 	print("NOTE %s, %s, wealth %d, districts %s" % [rec["name"], rec["tier"], int(rec.get("wealth", 1)), str(_districts())])
 	_ok("CE0", tw() != null and tw().live and tw().laid.size() == tw().agents.size(), "%s is awake and has its day" % rec["name"], "%d people, %d ms" % [tw().agents.size() if tw() != null else 0, Time.get_ticks_msec() - t0])
-	for part_name: String in String(args.get("only", "hours,guest,deeds,quarter,crier,fire,kept,dearth")).split(","):
+	for part_name: String in String(args.get("only", "hours,guest,deeds,quarter,crier,curfew,fire,kept,dearth")).split(","):
 		await call(StringName("_" + part_name))
 	await _end()
 
@@ -357,6 +358,41 @@ func _crier() -> void:
 		why = card_text()
 		tl.put_down()
 	_ok("CE7", not c.is_empty() and heard.contains(String(news[0]["text"]).left(24)) and why != heard, "what the Chronicle has, a crier has on the square at noon", "after %d days: %s | asked why: %s" % [days, heard.left(260), why.left(200)])
+
+
+func _curfew() -> void:
+	var id := int(rec["settlement_id"])
+	if int(tw().day.get("curfew_from", -1)) < 0:            # as _crier: a war of its realm
+		var ch: Object = v.session.chronicle
+		var mine := 0
+		for t: Dictionary in ch.call(&"get_settlements"):
+			mine = int(t.get("owner", 0)) if int(t["id"]) == id else mine
+		for rl: Dictionary in ch.call(&"get_realms"):
+			if int(rl["id"]) != mine and mine != 0 and not ("war" in tl.crises_at(v, sid)):
+				ch.call(&"debug_declare_war", int(rl["id"]), mine)
+				ValleyOrientation.pass_minutes(v, 90)
+				await D.frames(4)
+	await hour_to(22.0)
+	await D.frames(300)
+	var said: Array = []
+	var p0 := purse()
+	for _round in 2:
+		for _try in 60:
+			var best: SettlementCrowd.Agent = null
+			for a: SettlementCrowd.Agent in tw().agents:
+				if a.r.has("watch") and a.phase == &"at" and (best == null or a.pos2.distance_to(rec["pos"]) < best.pos2.distance_to(rec["pos"])):
+					best = a
+			if best != null:
+				LJ.stand(v, Vector3(best.pos2.x + 3.0, 0, best.pos2.y))
+			await D.frames(20)
+			var cu: Dictionary = TownLifeLog.of(v.session).part(v.local_slot, "city").get("curfew", {})
+			if cu.size() > 0 and int(cu["fined"]) == _round:
+				break
+		said.append(str(TownLifeLog.of(v.session).part(v.local_slot, "city").get("curfew", {})))
+		if _round == 0:
+			ValleyOrientation.pass_minutes(v, 65)
+			await D.frames(60)
+	_ok("CE9", int((TownLifeLog.of(v.session).part(v.local_slot, "city").get("curfew", {}) as Dictionary).get("fined", 0)) == 1 and p0 - purse() == 6, "a curfew: the watch tells him once, and an hour later takes its fine", "%s; %d coppers; crises %s, curfew from %d" % [" then ".join(PackedStringArray(said)), p0 - purse(), str(tl.crises_at(v, sid)), int(tw().day.get("curfew_from", -1))])
 
 
 func _fire() -> void:

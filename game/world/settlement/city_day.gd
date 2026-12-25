@@ -96,7 +96,7 @@ static func context(rec: Dictionary, cast: Dictionary, shops: Dictionary, seed: 
 	hands.sort()
 	for b0: Dictionary in rec.get("buildings", []):
 		var id0 := String(b0["id"])
-		if shops.has(id0) and not kept.has(id0) and String(b0.get("role", "")) != "inn" and hands.size() > 20:
+		if shops.has(id0) and not kept.has(id0) and String(b0.get("role", "")) != INN and hands.size() > 20:
 			kept[id0] = true
 			keeps[String((hands.pop_back() as Array)[1])] = id0
 	ctx["keeps"] = keeps
