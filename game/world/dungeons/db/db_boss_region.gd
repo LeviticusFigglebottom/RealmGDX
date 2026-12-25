@@ -10,12 +10,8 @@ extends RefCounted
 ## The multiplier on `good` in the market of `settlement_id` today (1.0 when no region boss bears on it).
 static func price_k(session: Object, settlement_id: int, good: String, day: int) -> float:
 	var R: Dictionary = DbBossBook.rules().get("region", {})
-	return town_k(session, settlement_id, day) if (R.get("goods", []) as Array).has(good) else 1.0
-
-
-## What a roost makes of the price of every good it bears on: the same for all of them.
-static func town_k(session: Object, settlement_id: int, day: int) -> float:
-	var R: Dictionary = DbBossBook.rules().get("region", {})
+	if not (R.get("goods", []) as Array).has(good):
+		return 1.0
 	var save := SiteDungeonSave.of(session) if session != null else null
 	var k := 1.0
 	var towns := 0
@@ -82,10 +78,8 @@ static func apply_market(session: Object, settlement_id: int) -> float:
 	var mult: Dictionary = (mk as Dictionary).price_mult_bp
 	var day := DbBossEnd.today(session)
 	var used := 1.0
-	var goods: Array = DbBossBook.rules().get("region", {}).get("goods", [])
-	var here := town_k(session, settlement_id, day)      # once for the market: it reads the card of every dungeon of the realm
 	for g: Variant in mult.keys():
-		var k := here if goods.has(String(g)) else 1.0
+		var k := price_k(session, settlement_id, String(g), day)
 		if k == 1.0:
 			continue
 		used = maxf(used, k)

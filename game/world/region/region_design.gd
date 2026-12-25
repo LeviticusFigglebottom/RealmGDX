@@ -18,7 +18,6 @@ extends ValleyLandscapeBuilder
 const RegionPlan := preload("res://world/region/region_plan.gd")
 const RegionPlanner := preload("res://world/region/region_planner.gd")
 const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
-const PlanShelf := preload("res://world/region/region_plan_shelf.gd")
 
 const VERSION := 6                    # part of a page cache key, when pages are cached (4: mesa caps, shoulders)
 const HALF_B := 256.0
@@ -178,16 +177,13 @@ var settlement_knobs := {}
 ## What has befallen houses (settlement id, house id) -> "" or a state (TownMarks.variant_of; SettlementPlanner.apply_marks).
 ## Read once, on the thread that calls setup (the main one in the game).
 var variant_of := Callable()
-## Settlement id -> the share of its homes that lies in ruins today (SettlementPlanner.ruined_of), in the wide country.
-var ruined := {}
 static var tool_sheer_foot := false    # for the test that plants the fault: shoulders that stop short as walls
 var home_land := ""                    # the land Belorgard's basin wears in this world's climate (HomeLand), "" its own meadow
 
 
 ## A plan for `seed_v` from default inputs (no session), or from a journey's settlements and overrides.
-static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}, home_land := "?", country_rev := 0) -> Dictionary:
-	var inputs := RegionPlanInputs.build(seed_v, settlements, focus_id, overrides, home_land, country_rev)
-	return PlanShelf.plan(inputs) if country_rev > 0 else RegionPlanner.plan(inputs)      # a wide one takes seconds: kept on disk
+static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}, home_land := "?") -> Dictionary:
+	return RegionPlanner.plan(RegionPlanInputs.build(seed_v, settlements, focus_id, overrides, home_land))
 
 
 ## `p_plan`: a region plan (PLAN_FORMAT.md); empty makes one from the seed and default inputs.
@@ -235,24 +231,20 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	var t1 := Time.get_ticks_usec()
 	_setup_foot()
 	setup_split["foot"] = (Time.get_ticks_usec() - t1) / 1000.0
-	LoadTrace.add("region.foot", t1)
 	t1 = Time.get_ticks_usec()
 	_setup_river()
 	_choose_falls()
 	setup_split["river"] = (Time.get_ticks_usec() - t1) / 1000.0
-	LoadTrace.add("region.river", t1)
 	_setup_pads()
 	t1 = Time.get_ticks_usec()
 	_setup_roads()
 	setup_split["roads"] = (Time.get_ticks_usec() - t1) / 1000.0
-	LoadTrace.add("region.roads", t1)
 	t1 = Time.get_ticks_usec()
 	_lfk[K_LF_ON] = 1.0
 	_clear_mires()
 	_setup_lakes()
 	_setup_falls()
 	setup_split["lakes"] = (Time.get_ticks_usec() - t1) / 1000.0
-	LoadTrace.add("region.lakes", t1)
 	data = _kernel_data()
 	native = null
 	if use_native and RegionPageField.kernel_ok():
@@ -262,11 +254,9 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	t1 = Time.get_ticks_usec()
 	RegionSites.plan(self)
 	setup_split["sites"] = (Time.get_ticks_usec() - t1) / 1000.0
-	LoadTrace.add("region.sites", t1)
 	t1 = Time.get_ticks_usec()
 	_setup_rim()
 	setup_split["rim"] = (Time.get_ticks_usec() - t1) / 1000.0
-	LoadTrace.add("region.rim", t1)
 	setup_ms = Time.get_ticks_msec() - t0
 
 
@@ -2628,10 +2618,7 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 			if lay != null:
 				rows = lay.rows(RegionLay.key_of(seed_v, settlement_id), rows)
 			var worn: Variant = session.get("home_land")
-			var begun: Variant = session.get("country_rev")
-			var rev := int(begun) if begun is int else 0
-			var make := func() -> Dictionary: return make_plan(seed_v, rows, settlement_id, over, String(worn) if worn is String else "?", rev)
-			var p: Dictionary = lay.plan(RegionLay.key_of(seed_v, settlement_id), make) if lay != null and rev > 0 else make.call()
+			var p := make_plan(seed_v, rows, settlement_id, over, String(worn) if worn is String else "?")
 			if not p.has("error"):
 				return p
 			push_warning("region plan from the journey failed (%s); planning from the seed alone" % str(p["error"]))
@@ -2984,86 +2971,7 @@ func woods(x: float, z: float) -> float:
 	var o := PackedFloat64Array()
 	o.resize(O_N)
 	node(x, z, o)
-	return o[O_FOREST] * (1.0 - cleared(x, z))
-
-
-# ---- a town's clearing (the wide country): its people have cut the woods back round the wall, and along the last stretch of highroad, so
-# that the town is seen from afar, over fields and between trees that stand back, and not first at its gate.
-const LANE_CELL_M := 64.0
-const LANE_STEP_M := 8.0
-var _clearings: Array = []            # [middle, reach of its ground, its outline, how far the woods stand back]
-var _lanes := {}                      # Vector2i (LANE_CELL_M) -> Array of points of a highroad near its town
-var _clear_box := Rect2()             # where any of it can matter
-
-
-## Once the towns are laid (RegionSites.plan), before anything is set among them.
-func _setup_clearings() -> void:
-	_clearings = []
-	_lanes = {}
-	_clear_box = Rect2()
-	var by: Dictionary = (plan.get("wide", {}) as Dictionary).get("clearing", {})
-	if by.is_empty():
-		return
-	var part := {}
-	for h: Dictionary in plan["hamlets"]:
-		part[String(h["id"])] = String(h.get("part", ""))
-	for rec: Dictionary in settlement_recs:
-		var back := float(by.get(part.get(String(rec["hamlet_id"]), ""), 0.0))
-		if back <= 0.0:
-			continue
-		var c: Vector2 = rec["pos"]
-		var ground: PackedVector2Array = rec.get("own_ground", PackedVector2Array())
-		var reach := 0.0
-		for g in ground:
-			reach = maxf(reach, g.distance_to(c))
-		_clearings.append([c, reach, ground, back])
-		var box := Rect2(c, Vector2.ZERO).grow(reach + back * 1.4)
-		var lane_m := reach + float(by["lane_m"])
-		for rd: Dictionary in plan["roads"]:
-			if int(road_kinds.get(String(rd["id"]), 0)) != 1 or bool(rd["basin"]):
-				continue
-			var pts: PackedVector2Array = rd["points"]
-			for i in range(1, pts.size()):
-				var n := maxi(int(ceilf(pts[i].distance_to(pts[i - 1]) / LANE_STEP_M)), 1)
-				for q in n:
-					var p := pts[i - 1].lerp(pts[i], float(q) / float(n))
-					if p.distance_to(c) < lane_m:
-						(_lanes.get_or_add(Vector2i((p / LANE_CELL_M).floor()), []) as Array).append(p)
-						box = box.expand(p)
-		_clear_box = box.grow(LANE_CELL_M) if _clear_box.size == Vector2.ZERO else _clear_box.merge(box.grow(LANE_CELL_M))
-
-
-## How far the woods are cleared at a point, 0..1; 1 in a town and on the first ground round it. Ragged at its edge.
-func cleared(x: float, z: float) -> float:
-	var p := Vector2(x, z)
-	if _clearings.is_empty() or not _clear_box.has_point(p):
-		return 0.0
-	var rag := _vnoise(x * 0.021 + 5.0, z * 0.021 - 9.0, seed_val + 811) - 0.5
-	var out := 0.0
-	for t: Array in _clearings:
-		var back := float(t[3])
-		var d := p.distance_to(t[0]) - float(t[1])
-		if d > back * 1.4:
-			continue
-		var ground: PackedVector2Array = t[2]
-		if ground.size() > 2:
-			d = 0.0
-			if not Geometry2D.is_point_in_polygon(p, ground):
-				d = INF
-				for i in ground.size():
-					d = minf(d, Geometry2D.get_closest_point_to_segment(p, ground[i], ground[(i + 1) % ground.size()]).distance_to(p))
-		out = maxf(out, 1.0 - _ss(back * 0.7, back * 1.15, d + rag * back * 0.5))
-	if out < 1.0 and not _lanes.is_empty():
-		var at := Vector2i((p / LANE_CELL_M).floor())
-		var near := INF
-		for cz in range(at.y - 1, at.y + 2):
-			for cx in range(at.x - 1, at.x + 2):
-				if _lanes.has(Vector2i(cx, cz)):
-					for q: Vector2 in _lanes[Vector2i(cx, cz)]:
-						near = minf(near, q.distance_squared_to(p))
-		if near < INF:
-			out = maxf(out, 1.0 - _ss(24.0, 46.0, sqrt(near) + rag * 22.0))
-	return out
+	return o[O_FOREST]
 
 
 ## The biome query of the flora scatter (ValleyLandscapeBuilder.sample_biome's keys), driven by the plan's biomes.
@@ -3074,9 +2982,8 @@ func sample_biome(x: float, z: float) -> Dictionary:
 	var t := o[O_COVER]
 	var r_edge := o[O_EDGE]
 	var rd := o[O_ROAD]
-	var bare := cleared(x, z)
-	var w := o[O_FOREST] * (1.0 - bare)
-	var forest := lerpf(0.03, 0.92, w) * (1.0 - bare)
+	var w := o[O_FOREST]
+	var forest := lerpf(0.03, 0.92, w)
 	var rock := o[O_ROCK]
 	# The mix of trees, drawn per tree: stands gather by species over some 40 m, with strays.
 	var mix := _vnoise(x * 0.024 + 8.0, z * 0.024 - 2.0, seed_val + 19) * 0.7 + _hash2(int(floor(x * 4.0)), int(floor(z * 4.0)), seed_val + 23) * 0.3
@@ -3107,7 +3014,7 @@ func sample_biome(x: float, z: float) -> Dictionary:
 			sp = String(b["tree_species"])
 	# Open country gathers its few trees in copses; how many of those stand follows the woods (a moor has few).
 	return {"forest_weight": forest, "rock_weight": rock, "tree_species": sp, "road_clear": rd > 1.8 and r_edge > 0.4,
-		"copse": lerpf(1.0, clampf(w * 6.0, 0.04, 1.0), t) * (1.0 - bare), "building_clear": o[O_PAD] < 0.5, "grass_weight": grass, "flower_weight": flower, "reed_weight": reed}
+		"copse": lerpf(1.0, clampf(w * 6.0, 0.04, 1.0), t), "building_clear": o[O_PAD] < 0.5, "grass_weight": grass, "flower_weight": flower, "reed_weight": reed}
 
 
 ## Every biome's weight at a point, 0..1 each (the plan's lattice read through `_country`'s own wander, so the

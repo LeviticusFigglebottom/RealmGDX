@@ -29,13 +29,13 @@ func _init() -> void:
 	_panel.add_child(words)
 
 
-func say(text: String, text_scale: float = 1.0, seconds: float = SECONDS) -> void:
+func say(text: String, text_scale: float = 1.0) -> void:
 	words.text = text
 	_panel.theme = Art.theme("menu_gilt", text_scale)
 	_panel.add_theme_stylebox_override(&"panel", Art.slice("hud_iron/wash", {"content": Vector4(34, 12, 34, 12)}))   # theme-lint: ok (the name of a picture)
 	words.add_theme_font_size_override(&"font_size", Metrics.font(18, text_scale, Metrics.FLOOR_BODY))
 	visible = true
-	_left_s = seconds
+	_left_s = SECONDS
 	_panel.reset_size()
 	var canvas := Metrics.canvas_size(get_viewport())
 	var need := _panel.get_combined_minimum_size()

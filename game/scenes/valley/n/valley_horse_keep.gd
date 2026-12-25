@@ -10,8 +10,7 @@ extends RefCounted
 ## Her shoes wear by the metre ridden, faster on hard road; the farrier fits new ones at the stable.
 ## Off with player.needs = off. Data: data/ai/mounts.json `keep`. The rules here are pure; ValleyMounts holds the records and
 ## saves them with her (ValleyMountSave `keep`): {belly 0..100, shoes (metres left), owed (copper), day, fed (day the last
-## measure of grain lasts to), told (1: she has said she will go home), nag (last day a word was said)}; and, only while somebody is
-## out for her or is owed for it, `fetch` and `fee` (ValleyHorseFetch).
+## measure of grain lasts to), told (1: she has said she will go home), nag (last day a word was said)}.
 
 const FULL := 100
 
@@ -114,13 +113,13 @@ static func wear(rec: Dictionary, metres: float, hard: bool, carry: Dictionary) 
 
 static func validate(d: Variant) -> String:
 	if not (d is Dictionary):
-		return "keep must be a Dictionary"  # l10n: ok (a save's fault, for the log)
+		return "keep must be a Dictionary"
 	for k: String in ["belly", "shoes", "owed", "day", "fed", "told", "nag"]:
 		if not ValleyMountSave._whole((d as Dictionary).get(k)):
-			return "keep.%s must be a whole number" % k  # l10n: ok (a save's fault, for the log)
+			return "keep.%s must be a whole number" % k
 	if int(d["belly"]) < 0 or int(d["belly"]) > FULL or int(d["shoes"]) < 0 or int(d["owed"]) < 0:
-		return "keep is out of bounds"  # l10n: ok (a save's fault, for the log)
-	return ValleyHorseFetch.validate(d as Dictionary)
+		return "keep is out of bounds"
+	return ""
 
 
 static func read(d: Dictionary) -> Dictionary:
@@ -129,5 +128,4 @@ static func read(d: Dictionary) -> Dictionary:
 		out[k] = int(d[k])
 	out["shoes"] = mini(int(out["shoes"]), num("shoes_m"))
 	out["owed"] = mini(int(out["owed"]), num("slate_max_cp"))
-	ValleyHorseFetch.read(d, out)
 	return out

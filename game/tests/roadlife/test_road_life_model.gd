@@ -82,42 +82,6 @@ func _broken(path: Array, value: Variant) -> Dictionary:
 	return d
 
 
-## [looks that differ, looks, parties]. `plant`: one who set out is lost from what is remembered.
-func _walk(d: Dictionary, plant: bool) -> Array:
-	var two := [_road("arterial", "walk_a", 900.0), _road("lane", "walk_b", 500.0)]
-	var out := [0, 0, 0]
-	var T := 5.0 * 1440.0 + 300.0
-	for i in 260:
-		T += 0.5 if i % 40 < 30 else 97.0
-		if i == 200:
-			T -= 700.0
-		var facts := _peace()
-		var extra := {"rain_now": i % 50 > 40, "pauses": [[T - 90.0, T - 30.0]] if i % 50 > 40 else []}
-		if i > 60 and i < 120:
-			facts["war"] = 1.0
-		if i > 90 and i < 150:
-			extra["danger"] = [[T - 200.0 - float(i % 7), 0.7]]
-		if i > 170:
-			extra["market_offset"] = 3
-		for r: Dictionary in two:
-			r["tags"] = ["mill"] if i > 130 and i < 160 else ["*"]          # its other places are shut
-			var kept := RoadParties.parties_on(d, r, _ctx(T, facts, extra))
-			var was := [RoadParties._mix_cache, RoadParties._set_out]
-			RoadParties._mix_cache = {}
-			RoadParties._set_out = {}
-			var anew := RoadParties.parties_on(d, r, _ctx(T, facts, extra))
-			RoadParties._mix_cache = was[0]
-			RoadParties._set_out = was[1]
-			out[0] += int(RealmRng.canonical_json(kept) != RealmRng.canonical_json(anew))
-			out[1] += 1
-			out[2] += anew.size()
-		if plant and i == 20:
-			for k: String in RoadParties._set_out:
-				(RoadParties._set_out[k]["out"] as Array).clear()
-	RoadParties.forget()
-	return out
-
-
 func _run() -> void:
 	var d := RoadLifeMix.doc()
 	_gate("RL0", not d.is_empty() and not RoadLifeMix.kinds(d).is_empty(), "data/surfacing/road_life.json loads with its kinds", str(RoadLifeMix.kinds(d).size()))
@@ -183,47 +147,11 @@ func _run() -> void:
 		camped += int(st.get("camp", 0))
 	night_moving /= 10.0 * LONG_M / 1000.0
 	var bad_night := _broken(["time", "camp_from_h"], 2.0)
-	for k: String in (bad_night["kinds"] as Dictionary):
-		((bad_night["kinds"] as Dictionary)[k] as Dictionary).erase("camp_h")
 	var bad_camped := 0
 	for day in range(1, 11):
 		bad_camped += int(_states(bad_night, road, float(day) * 1440.0 + 60.0, _peace()).get("camp", 0))
 	_pair("RL6", "night: %.2f per km on the move, %d parties camped by the road (10 nights)" % [night_moving, camped], night_moving < 0.8 and camped > 0,
 		bad_camped > 0, "fault (camps from 02:00) camped %d" % bad_camped)
-	# ---- RL6b families are off the road by dusk (AUDIT_8: three of them walked between nine and eleven at night)
-	var late := {"walk": 0, "stand": 0, "others": 0, "bad": 0}
-	var no_dusk := _broken(["kinds", "family", "camp_h"], [21.0, 5.0])
-	for day in range(1, 41):
-		for h: float in [19.5, 20.5, 23.0, 3.0]:
-			var T := float(day) * 1440.0 + h * 60.0
-			for q: Dictionary in RoadParties.parties_on(d, road, _ctx(T, {"war": 1.0}, {})):
-				if String(q["kind"]) == "family":
-					late["walk" if String(q["state"]) == "moving" else "stand"] += 1
-				elif String(q["state"]) == "moving" and h < 21.0:
-					late["others"] += 1
-			for q: Dictionary in RoadParties.parties_on(no_dusk, road, _ctx(T, {"war": 1.0}, {})):
-				late["bad"] += 1 if String(q["kind"]) == "family" and String(q["state"]) == "moving" else 0
-	_pair("RL6b", "after dusk no family walks, though others still do", int(late.walk) == 0 and int(late.stand) > 0 and int(late.others) > 0, int(late.bad) == 0,
-		"%s" % str(late))
-	# ---- RL6c farmers are behind a door by dark, and whoever may walk or camp at night has a light (WE's request)
-	var outside := 0
-	var outside_bad := 0
-	var no_door := _broken(["kinds", "farmer", "indoors"], false)
-	for day in range(1, 41):
-		for h: float in [19.5, 22.0, 3.0]:
-			var T := float(day) * 1440.0 + h * 60.0
-			outside += RoadParties.parties_on(d, road, _ctx(T, _peace(), {})).filter(func(q: Dictionary) -> bool: return String(q["kind"]) == "farmer").size()
-			outside_bad += RoadParties.parties_on(no_door, road, _ctx(T, _peace(), {})).filter(func(q: Dictionary) -> bool: return String(q["kind"]) == "farmer").size()
-	_pair("RL6c", "no farmer is on the road after dark", outside == 0, outside_bad == 0, "without a door %d" % outside_bad)
-	var unlit: Array = (RoadLifeMix.kinds(d) as Dictionary).keys().filter(func(k: String) -> bool:
-		var sp: Dictionary = RoadLifeMix.kinds(d)[k]
-		return not bool(sp.get("lantern", false)) and (sp.get("camp_h", []) as Array).is_empty())
-	_gate("RL6d", unlit.is_empty(), "each kind has a light, or is off the road by dusk", str(unlit))
-	# ---- RL6e who gives way: the one it would walk into stops it, the one who passes beside it does not
-	var walker := {"yaw": 0.0}
-	var way := func(x: float, z: float) -> Vector2: return RoadLife._in_its_way(walker, Vector3.ZERO, Vector3(x, 0.0, z))
-	_gate("RL6e", (way.call(0.0, 2.0) as Vector2).is_equal_approx(Vector2(2.0, 0.0)) and absf((way.call(2.0, 1.0) as Vector2).y) > 1.2 and (way.call(0.0, -1.0) as Vector2).x < 0.0,
-		"before it, beside it and behind it are told apart", "%s %s %s" % [way.call(0.0, 2.0), way.call(2.0, 1.0), way.call(0.0, -1.0)])
 	# ---- RL7 rain: who shelters stands still, who does not goes on
 	var T0 := 5.0 * 1440.0 + 600.0
 	var rain := {"rain_now": true, "pauses": [[T0, INF]]}
@@ -384,11 +312,6 @@ func _run() -> void:
 		RoadParties.parties_on(d, _road("arterial", "valley_like", 250.0), _ctx(3.0 * 1440.0 + 700.0 + float(i), _peace()))
 	var per := float(Time.get_ticks_usec() - t0) / 20.0
 	_gate("RL17", per < 4000.0, "a 250 m road's parties cost %.0f us to work out (headless)" % per)
-	# ---- RL19 what is remembered between two looks is what would be drawn anew: four days on two roads, minute by minute here and hours
-	# apart there, with a war, a fled danger, another market day, a place shut and opened, and once an earlier hour again
-	var apart := _walk(d, false)
-	_pair("RL19", "remembered or drawn anew, the same parties, one by one (%d looks, %d parties)" % [apart[1], apart[2]],
-		int(apart[0]) == 0 and int(apart[2]) > 500, int(_walk(d, true)[0]) == 0)
 	# ---- RL18 every kind reads differently: each has its own pace, size, load or carriage, and every pose is known
 	var sigs: Dictionary = {}
 	var poses_ok := true

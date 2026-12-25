@@ -241,7 +241,7 @@
    "luxury": 80
   }
  },
- "refs_doc": "A collection's `refs`: what its rows name that must exist, checked on the merged data for every row a pack wrote. `field` is a dotted place in the row ('[]' each entry of a list, '{}' each key of an object); `what` is the word for it in a report; the names are the keys of `market.base_price` (`market`: true) or the rows at `at` in the document `doc` ('*' is the theme of the file itself). `key` is the rows' id field when it is not 'id'; `file` asks instead for a file of that name ('{}'). `choices`: a field that says what kind a row is (`of`: kind -> the keys it needs beside it; `default` when it says none). A row that names something that is not there is refused: it goes back to what it was without the pack.",
+ "refs_doc": "A collection's `refs`: what its rows name that must exist, checked on the merged data for every row a pack wrote. `field` is a dotted place in the row ('[]' each entry of a list, '{}' each key of an object); `what` is the word for it in a report; the names are the keys of `market.base_price` (`market`: true) or the rows at `at` in the document `doc` ('*' is the theme of the file itself). A row that names something that is not there is refused: it goes back to what it was without the pack.",
  "wide_country": {
   "doc": "Kinds of rows met only in the wide country round the start town. No setting in the game turns that country on today (DataRoot.country_on), so mod_lint and the Mods page say it of a pack that has them.",
   "words": "{kinds}: met only in the wide country round the town, which no setting in the game turns on today. The rest of the pack is there without it.",
@@ -378,41 +378,6 @@
    ]
   },
   {
-   "id": "carters",
-   "match": "carters/carters.json",
-   "collections": []
-  },
-  {
-   "id": "pleas",
-   "match": "pleas/pleas.json",
-   "collections": [
-    {
-     "path": "kinds",
-     "kind": "map",
-     "required": [
-      "money",
-      "people",
-      "first",
-      "goal",
-      "says",
-      "ways",
-      "ends"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "themes.pleas",
-   "match": "themes/*/pleas/pleas.json",
-   "collections": [
-    {
-     "path": "kinds",
-     "kind": "map",
-     "required": []
-    }
-   ]
-  },
-  {
    "id": "matters",
    "match": "matters/matters.json",
    "collections": [
@@ -424,35 +389,10 @@
       "a",
       "b",
       "talk",
+      "work",
+      "ends",
       "after"
      ]
-    }
-   ]
-  },
-  {
-   "id": "themes.stories.lines",
-   "match": "themes/*/stories/lines/*.json",
-   "collections": [
-    {
-     "path": "stages",
-     "kind": "map",
-     "required": []
-    },
-    {
-     "path": "endings",
-     "kind": "map",
-     "required": []
-    }
-   ]
-  },
-  {
-   "id": "themes.stories.words",
-   "match": "themes/*/stories/stories.json",
-   "collections": [
-    {
-     "path": "anchors",
-     "kind": "map",
-     "required": []
     }
    ]
   },
@@ -683,16 +623,6 @@
      "key": "id",
      "required": [
       "id"
-     ],
-     "refs": [
-      {
-       "field": "id",
-       "what": "land",
-       "file": [
-        "biomes/{}.json",
-        "world/region_biomes/{}.json"
-       ]
-      }
      ],
      "append_only": true
     }
@@ -1393,15 +1323,6 @@
      "key": "id",
      "required": [
       "id"
-     ],
-     "refs": [
-      {
-       "field": "id",
-       "what": "people",
-       "file": [
-        "cultures/{}.json"
-       ]
-      }
      ]
     }
    ]
@@ -2163,51 +2084,7 @@
       "goal",
       "reward"
      ],
-     "choices": [
-      {
-       "field": "goal.kind",
-       "what": "kind of errand",
-       "unless": "ways",
-       "default": "bring",
-       "of": {
-        "bring": [
-         "good",
-         "count"
-        ],
-        "word": [
-         "to",
-         "say"
-        ],
-        "look": [
-         "place"
-        ],
-        "clear": [
-         "den"
-        ]
-       }
-      }
-     ],
      "refs": [
-      {
-       "field": "goal.to",
-       "what": "townsman",
-       "doc": "ai/belorgard_residents.json",
-       "at": "residents",
-       "key": "key"
-      },
-      {
-       "field": "goal.place",
-       "what": "place",
-       "doc": "surfacing/wild_places.json",
-       "at": "valley.anchors",
-       "key": "poi"
-      },
-      {
-       "field": "goal.den",
-       "what": "den",
-       "doc": "surfacing/wild_nests.json",
-       "at": "nests"
-      },
       {
        "field": "goal.good",
        "what": "good",
@@ -2225,25 +2102,6 @@
        "doc": "magic/spells.json",
        "at": "spells"
       }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "themes.quests.town_work",
-   "match": "themes/*/quests/town_work.json",
-   "collections": [
-    {
-     "path": "work",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "good",
-      "unit",
-      "title",
-      "ask",
-      "done"
      ]
     }
    ]
@@ -2504,11 +2362,6 @@
      "required": []
     }
    ]
-  },
-  {
-   "id": "themes.combat.loadout_words",
-   "match": "themes/*/combat/loadout_words.json",
-   "collections": []
   },
   {
    "id": "themes.combat.styles",
@@ -3031,11 +2884,6 @@
    "collections": []
   },
   {
-   "id": "themes.structures.material_roles",
-   "match": "themes/*/structures/material_roles.json",
-   "collections": []
-  },
-  {
    "id": "themes.structures.settlements",
    "match": "themes/*/structures/settlements.json",
    "collections": []
@@ -3397,11 +3245,6 @@
    "collections": []
   },
   {
-   "id": "dungeons.db.mouth_signs",
-   "match": "dungeons/db/mouth_signs.json",
-   "collections": []
-  },
-  {
    "id": "themes.dungeons.home_site",
    "match": "themes/*/dungeons/home_site.json",
    "collections": []
@@ -3616,17 +3459,6 @@
    "collections": []
   },
   {
-   "id": "themes.dungeons.mouth_pieces",
-   "match": "themes/*/dungeons/mouth_pieces.json",
-   "collections": [
-    {
-     "path": "pieces",
-     "kind": "map",
-     "required": ["half", "mouth", "door", "dug", "depth"]
-    }
-   ]
-  },
-  {
    "id": "themes.dungeons.entrances",
    "match": "themes/*/dungeons/entrances.json",
    "collections": [
@@ -3733,31 +3565,6 @@
      "key": "dwelling",
      "required": [
       "dwelling"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "progression.companion_friends",
-   "match": "progression/companion_friends.json",
-   "collections": [
-    {
-     "path": "people",
-     "kind": "map",
-     "required": [
-      "group",
-      "weapon"
-     ]
-    },
-    {
-     "path": "wishes",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "poles",
-      "wants",
-      "ask"
      ]
     }
    ]
@@ -3911,18 +3718,8 @@
    "collections": []
   },
   {
-   "id": "surfacing.war_places",
-   "match": "surfacing/war_places.json",
-   "collections": []
-  },
-  {
    "id": "surfacing.entering",
    "match": "surfacing/entering.json",
-   "collections": []
-  },
-  {
-   "id": "surfacing.beast_places_life",
-   "match": "surfacing/beast_places_life.json",
    "collections": []
   },
   {
@@ -3933,11 +3730,6 @@
   {
    "id": "surfacing.hunt",
    "match": "surfacing/hunt.json",
-   "collections": []
-  },
-  {
-   "id": "surfacing.hungry_night",
-   "match": "surfacing/hungry_night.json",
    "collections": []
   },
   {
@@ -3954,45 +3746,6 @@
    "id": "surfacing.wild_places",
    "match": "surfacing/wild_places.json",
    "collections": []
-  },
-  {
-   "id": "themes.chronicle.chroniclers",
-   "match": "themes/*/chronicle/chroniclers.json",
-   "collections": [
-    {
-     "path": "voices",
-     "kind": "map",
-     "required": []
-    }
-   ]
-  },
-  {
-   "id": "surfacing.place_weather",
-   "match": "surfacing/place_weather.json",
-   "collections": [
-    {
-     "path": "kinds",
-     "kind": "map",
-     "required": [
-      "say"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "surfacing.bodies",
-   "match": "surfacing/bodies/*.json",
-   "collections": [
-    {
-     "path": "kinds",
-     "kind": "map",
-     "required": [
-      "half",
-      "height",
-      "spot"
-     ]
-    }
-   ]
   },
   {
    "id": "themes.chronicle.calendar",
@@ -4050,46 +3803,6 @@
      "required": [
       "id",
       "trait_weights"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "ai.earth",
-   "match": "ai/earth.json",
-   "collections": []
-  },
-  {
-   "id": "ai.earth_ways",
-   "match": "ai/earth_ways.json",
-   "collections": []
-  },
-  {
-   "id": "ai.player_hamlet",
-   "match": "ai/player_hamlet.json",
-   "collections": []
-  },
-  {
-   "id": "progression.works",
-   "match": "progression/works.json",
-   "collections": [
-    {
-     "path": "pieces",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "kind",
-      "cost"
-     ]
-    },
-    {
-     "path": "blocks",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "mat"
      ]
     }
    ]
@@ -4504,30 +4217,35 @@
    ]
   },
   {
-   "id": "themes.towns.identity",
-   "match": "themes/*/towns/identity.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.sights",
-   "match": "themes/*/towns/sights.json",
+   "id": "themes.stories.lines",
+   "match": "themes/*/stories/lines/*.json",
    "collections": [
     {
-     "path": "kits",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "need",
-      "things",
-      "custom"
-     ]
+     "path": "stages",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "endings",
+     "kind": "map",
+     "required": []
     }
    ]
   },
   {
-   "id": "themes.towns.kin",
-   "match": "themes/*/towns/kin.json",
+   "id": "themes.stories.words",
+   "match": "themes/*/stories/stories.json",
+   "collections": [
+    {
+     "path": "anchors",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.towns.identity",
+   "match": "themes/*/towns/identity.json",
    "collections": []
   },
   {
@@ -4715,11 +4433,6 @@
    "collections": []
   },
   {
-   "id": "themes.realm.plot_words",
-   "match": "themes/*/realm/plot_words.json",
-   "collections": []
-  },
-  {
    "id": "themes.realm.war_words",
    "match": "themes/*/realm/war_words.json",
    "collections": []
@@ -4822,11 +4535,6 @@
    "collections": []
   },
   {
-   "id": "themes.towns.anyone",
-   "match": "themes/*/towns/anyone.json",
-   "collections": []
-  },
-  {
    "id": "themes.towns.duty",
    "match": "themes/*/towns/duty.json",
    "collections": []
@@ -4849,16 +4557,6 @@
   {
    "id": "themes.towns.blessings",
    "match": "themes/*/towns/blessings.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.city",
-   "match": "themes/*/towns/city.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.penance",
-   "match": "themes/*/towns/penance.json",
    "collections": []
   },
   {
@@ -4985,96 +4683,13 @@
    "collections": []
   },
   {
-   "id": "themes.realm.muster_words",
-   "match": "themes/*/realm/muster_words.json",
-   "collections": []
-  },
-  {
-   "id": "themes.quests.ways_down",
-   "match": "themes/*/quests/ways_down.json",
-   "collections": [
-    {
-     "path": "jobs",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "deep",
-      "door",
-      "goal",
-      "notice",
-      "start",
-      "back",
-      "ends"
-     ]
-    }
-   ]
-  },
-  {
    "id": "themes.realm.sickness_words",
    "match": "themes/*/realm/sickness_words.json",
    "collections": []
   },
   {
-   "id": "world.city_day",
-   "match": "world/city_day.json",
-   "collections": []
-  },
-  {
-   "id": "world.village_day",
-   "match": "world/village_day.json",
-   "collections": []
-  },
-  {
    "id": "world.sickness",
    "match": "world/sickness.json",
-   "collections": []
-  },
-  {
-   "id": "themes.dialogue.people",
-   "match": "themes/*/dialogue/people.json",
-   "collections": []
-  },
-  {
-   "id": "progression.night_live",
-   "match": "progression/night_live.json",
-   "collections": []
-  },
-  {
-   "id": "world.stealth",
-   "match": "world/stealth.json",
-   "collections": []
-  },
-  {
-   "id": "themes.realm.stealth_words",
-   "match": "themes/*/realm/stealth_words.json",
-   "collections": []
-  },
-  {
-   "id": "ai.town_lives",
-   "match": "ai/town_lives.json",
-   "collections": [
-    {
-     "path": "relations",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "sex",
-      "age",
-      "word"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "themes.realm.captive_words",
-   "match": "themes/*/realm/captive_words.json",
-   "collections": []
-  },
-  {
-   "id": "themes.realm.journeys_end",
-   "match": "themes/*/realm/journeys_end.json",
    "collections": []
   }
  ]

@@ -13,10 +13,6 @@ var _failed := 0
 var _log: Logger = null
 
 
-## Out of the beasts' sight and still near enough that the open country, which keeps only the beasts round a player, keeps the valley's.
-const AFAR := Vector3(WildlifeHerds.STREAM_R_M * 0.75, 0.0, 0.0)
-
-
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
 	call_deferred(&"_run")
@@ -302,7 +298,7 @@ func _run() -> void:
 	# ---- round two: walk frames, crows, the wagon, unstretched tables, a taken seat, over-head lines ----
 	var frames_seen: Dictionary = {}
 	for _i in 600:
-		w.tick(0.1, [{"pos": AFAR, "gait": "walk"}])
+		w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "walk"}])
 		for a: WildlifeHerds.Animal in w.animals:
 			frames_seen[String(WildlifeHerds.MODEL[a.species]) + "_" + WildlifeHerds.frame_of(a)] = true
 	var rabbit := w.nearest("rabbit", Vector3(200, 0, 200))
@@ -328,11 +324,11 @@ func _run() -> void:
 	var cart_calm := false
 	if deer2 != null:
 		for _i in 80:
-			w.tick(0.1, [{"pos": AFAR, "gait": "walk"}])
+			w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "walk"}])
 		var calm_before := deer2.state != WildlifeHerds.FLEE
 		var scares := w.arrow_scares
 		w.notify_arrow_impact(Vector3(deer2.pos.x + 3.0, 0.0, deer2.pos.y))
-		w.tick(0.1, [{"pos": AFAR, "gait": "sneak"}])
+		w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "sneak"}])
 		arrow_ok = calm_before and deer2.state == WildlifeHerds.FLEE and w.arrow_scares > scares
 	var deer3: WildlifeHerds.Animal = null
 	for a: WildlifeHerds.Animal in w.animals:
@@ -343,11 +339,11 @@ func _run() -> void:
 		var cart_at := Vector3(deer3.pos.x + 7.0, 0.0, deer3.pos.y)
 		w.set_carts([cart_at])
 		for _i in 5:
-			w.tick(0.1, [{"pos": AFAR, "gait": "walk"}])
+			w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "walk"}])
 		cart_ok = deer3.state == WildlifeHerds.WARY and w.cart_wary >= 1
 		w.set_carts([])
 		for _i in 120:
-			w.tick(0.1, [{"pos": AFAR, "gait": "walk"}])
+			w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "walk"}])
 		cart_calm = deer3.state == WildlifeHerds.GRAZE
 	var col_body := d.residents.find_child("SeatsAndTablesColliders", false, false) as StaticBody3D
 	var col_n := col_body.get_child_count() if col_body != null else 0
@@ -459,61 +455,6 @@ func _run() -> void:
 	_gate("LIFE-12", not night_present and not bool(night_duel.get("ok", true)) and day_present and bool(day_duel.get("ok", false)) and not doubled,
 		"Ser Aldric is asleep at midnight (no duel) and on the yard post at noon (duel offered), never drawn twice",
 		"night_present=%s night_duel=%s day_present=%s day_duel=%s drawn_twice=%s" % [str(night_present), str(night_duel.get("error", "ok")), str(day_present), str(day_duel.get("ok", false)), str(doubled)])
-
-	# ---- the turn of a shift: they set out one after another, in their order, all within a second; a jump of the time finds all in place
-	var rs := d.residents
-	var turn := -1
-	var most := 0
-	for m in range(5 * 60, 22 * 60):
-		var turning := 0
-		for a: ValleyResidents.Agent in rs.agents:
-			var x := d.table.at_person(a.person, m - 1, false)
-			var y := d.table.at_person(a.person, m, false)
-			turning += int(String(x["zone"]) != String(y["zone"]) or String(x["activity"]) != String(y["activity"]))
-		if turning > most:
-			most = turning
-			turn = m
-	var out_of_step := func(m: int) -> Array:
-		var late: Array = []
-		for a: ValleyResidents.Agent in rs.agents:
-			var pl := d.table.at_person(a.person, m, false)
-			if String(pl["zone"]) != a.zone or String(pl["activity"]) != a.activity:
-				late.append(a.key)
-		return late
-	var before := func() -> void:
-		d.set_hour(float(turn - 1) / 60.0, 0)
-		rs.tick(1.0 / 60.0)
-		rs.tick(1.0 / 60.0)
-		d.clock.set_free_running(float(turn))
-		for i in range(0, rs.agents.size(), 4):           # and a town with more on one watch than this one: every fourth is due too
-			rs.agents[i].zone = "before the turn"
-	before.call()
-	var due: Array = out_of_step.call(turn)
-	var a_frame := 0
-	var left_in_order := true
-	var frames := 0
-	while frames < 120:
-		var waiting: Array = out_of_step.call(turn)
-		if waiting.is_empty():
-			break
-		rs.tick(1.0 / 60.0)
-		frames += 1
-		var gone := waiting.size() - (out_of_step.call(turn) as Array).size()
-		a_frame = maxi(a_frame, gone)
-		left_in_order = left_in_order and out_of_step.call(turn) == waiting.slice(gone)
-	before.call()
-	rs.tick(1.0 / 60.0)
-	var half: Array = out_of_step.call(turn)
-	d.set_hour(3.0, 0)                                # he lies down in the middle of it
-	rs.tick(1.0 / 60.0)
-	var slept: Array = out_of_step.call(3 * 60)
-	before.call()
-	rs.tick(0.4)
-	rs.tick(0.4)
-	var slow: Array = out_of_step.call(turn)          # a slow machine: the second holds all the same
-	_gate("LIFE-18", due.size() >= 5 and a_frame == 1 and left_in_order and frames <= 60 and half.size() == due.size() - 1 and slept.is_empty() and slow.is_empty(),
-		"At the turn of a shift they set out one a frame in their order, all within a second; a sleep in the middle of it finds everybody in place",
-		"%02d:%02d turning=%d a_frame=%d in_order=%s frames=%d left_after_one=%d after_sleep=%d slow_left=%d" % [turn / 60, turn % 60, due.size(), a_frame, str(left_in_order), frames, half.size(), slept.size(), slow.size()])
 
 	# ---- teardown ----
 	var errs_before_teardown := _log.call(&"error_count") as int

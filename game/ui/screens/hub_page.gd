@@ -3,7 +3,6 @@ extends RefCounted
 ## buttons and text floors. A page draws no frame and no title bar of its own; the window does.
 ## Stateless apart from two resource caches; no player singletons, no RNG.
 
-const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 ## A page's toolbar and tab rows: one line while the words fit, more lines when they do not (larger text).
@@ -16,12 +15,6 @@ const _CACHE_MAX := 96
 
 static var _culture_pages: Dictionary = {}   # Theme (culture) -> Theme (page)
 static var _compact: Dictionary = {}         # StyleBox -> {"h|v": StyleBox}
-
-
-## " coppers": the money's name after a number, for the table's sentences that carry {money}. After a 1 the table's reader
-## puts it in the singular (VoiceWords.say).
-static func money() -> String:
-	return " " + VoiceWords.unit()
 
 
 static func clear_cache() -> void:
@@ -240,13 +233,13 @@ static func well(well_name: String, variation: String = "InnerRecessPanel", sepa
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	panel.clip_contents = true
 	var scroll := ScrollContainer.new()
-	scroll.name = well_name + ScreenWords.w("screen.hub.scroll")
+	scroll.name = well_name + "Scroll"
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroll)
 	var list := VBoxContainer.new()
-	list.name = well_name + ScreenWords.w("screen.hub.list")
+	list.name = well_name + "List"
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override(&"separation", separation)
 	scroll.add_child(list)

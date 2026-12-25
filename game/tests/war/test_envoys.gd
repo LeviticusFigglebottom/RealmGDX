@@ -111,7 +111,7 @@ func _journey() -> void:
 
 ## A small crown and its great neighbour: the seasons go by (SETUP: by the Chronicle) until an embassy stands at his court.
 func _journey_embassy() -> void:
-	if not await _boot("embassy", "beset", WW.crown_where("", "beset", WW.embassy_first, 11, true)):
+	if not await _boot("embassy", "beset"):
 		_ok("EMBASSY", "New Journey boots the valley", false)
 		return
 	var desk := v.session.directive_desk()
@@ -130,7 +130,7 @@ func _journey_embassy() -> void:
 	_ok("EMBASSY", "the envoy walks in and is heard by the interact key; no card opens before that", bool(came.ok), String(came.detail))
 	var text := String(came.text)
 	_ok("EMBASSY", "the card says who asks what, both hosts, and until when", text.contains(String(k.ruler_name)) and text.contains("%d men" % int(k.men)) and text.contains("days from now")
-		and (text.contains("%d copper" % int(k.coin)) if bool(k.demand) else text.contains("pact")), text.left(700))
+		and (text.contains("%d coin" % int(k.coin)) if bool(k.demand) else text.contains("pact")), text.left(700))
 	await _click("embassy_later")
 	await _press(&"quick_save")
 	await _frames(4)

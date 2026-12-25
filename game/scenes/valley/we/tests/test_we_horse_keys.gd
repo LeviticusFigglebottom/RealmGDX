@@ -207,21 +207,7 @@ func _take_ride_tie() -> void:
 	await _frames(80)
 	var home: Vector3 = _vm().rails[HID]["stand"]
 	# Away: the open ground on the town's side of her.
-	var to_town := (Vector3(home.x * 0.45, 0.0, home.z * 0.45) - home).normalized()
-	var hb0 := _vm().body(slot, HID)
-	var out := home + to_town * 22.0
-	for k in 16:                                    # the first open way, the town's side first: each world's ground turns the yard its own way
-		var d := to_town.rotated(Vector3.UP, float((k + 1) / 2) * (1.0 if k % 2 == 0 else -1.0) * TAU / 16.0)
-		var clear := true
-		for step in 34:
-			var q := home + d * (0.75 * float(step))
-			q.y = hb0.terrain.ground_y(q.x, q.z)
-			if is_finite(hb0.terrain.water_y(q)) or hb0._blocked_along(d, 1.0, q) != &"":
-				clear = false
-				break
-		if clear:
-			out = home + d * 22.0
-			break
+	var out := home + (Vector3(home.x * 0.45, 0.0, home.z * 0.45) - home).normalized() * 22.0
 	_ok("RIDE", "the move keys take her out from the rail", await _ride(out, 3.0), "%.1f m from home" % _vm().body(slot, HID).global_position.distance_to(home))
 	await _key(&"quick_save")
 	await _frames(30)

@@ -9,7 +9,6 @@ extends SceneTree
 ##   OJ6  shade takes it off him; (fault) in the open sun it does not go
 ##   OJ7  coming into a land its name and sky are said once; what stands over the land ahead is told, and is true
 ##   OJ8  a traveller asked on the road says what truly comes; in a storm the road stands still but for couriers and the watch
-##   OJ12 a place's word and the land's at the same moment: the place first, the land when that one is gone
 ##   OJ10 walking into a gale he is told that it holds him back, though his horse stands in the stable's lee
 ##   OJ9  in a settlement under the same storm nothing hums
 ## REALM_REGION is set here. Run: godot --headless --path game --script res://tests/we/test_we_open_sky_journey.gd
@@ -265,9 +264,6 @@ func _run_hot(a: RigActor, o: ValleyOpenSky) -> void:
 
 ## On foot into the storm's wind, his horse standing by.
 func _gale(a: RigActor, o: ValleyOpenSky) -> void:
-	# HARNESS: a storm's own wind is the seed's and the hour's, and may be no gale (8.6 m/s on this tree: nothing holds him back in that).
-	var ws: WeatherClimateSim = v.session.weather_sim
-	ws.set_weather_override("storm", null, -1, 380, 200)
 	var w := WeatherActs.wind_ms(v.session)
 	o.said.clear()
 	o._told.clear()
@@ -276,8 +272,6 @@ func _gale(a: RigActor, o: ValleyOpenSky) -> void:
 	Input.action_press(&"move_forward")
 	var told := await _until(func() -> bool:
 		o._quiet = 0.0
-		if ws.wind_speed_dkts < 380:
-			ws.set_weather_override("storm", null, -1, 380, 200)
 		return o.said.has(ValleyOpenSky.word("gale")), 20.0)
 	var pace := WeOpenSky.gale_pace(v, a.velocity)
 	Input.action_release(&"move_forward")
@@ -373,21 +367,3 @@ func _lands(a: RigActor, o: ValleyOpenSky) -> void:
 	_gate("OJ7", (told or WeatherActs.state(ws) == String(spot["over"])) and String(o.ahead.get("state", spot["over"])) == ws.land_state_now(String(spot["land"])),
 		"what stands over the land ahead is told, and it is what blows there", "%s -> %s" % [str(spot), want])
 	_gate("OJ7", o.cap != null and o.cap.state == String(spot["over"]), "and is there to be seen", o.cap.state if o.cap != null else "no cap")
-	# the same moment, two greetings: the place he has just left speaks first, the land's word when that one is gone; neither is lost
-	for fault: bool in [false, true]:
-		o.planted_over = fault
-		await _until(func() -> bool: return v.hud._status_toast_timer <= 0.0 and v.hud._location_timer <= 0.0, 20.0)
-		o.said.clear()
-		o._told.clear()
-		o._land = ""
-		o._quiet = 0.0
-		v.hud.show_toast("You come out of the House That Counts Its Dead.")
-		var over_it := false
-		var up := 0
-		while v.hud._status_toast_timer > 0.0 and up < 1200 and not over_it:
-			up += 1
-			await physics_frame
-			over_it = not o.said.is_empty()
-		var then := await _until(func() -> bool: return o.said.any(func(t: String) -> bool: return t.begins_with(nm + ". ")), 30.0)
-		_gate("OJ12", (not over_it and then) if not fault else over_it, "(fault) the land's word over the place's" if fault else "the place's word is read out, then the land's comes", "%d frames, %s" % [up, str(o.said)])
-	o.planted_over = false

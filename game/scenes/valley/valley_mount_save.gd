@@ -18,7 +18,7 @@ class Adapter extends RefCounted:
 	var load_seq := 0                    # bumped by every load (begin_load), so a load without our section resets
 
 	func save_chunk_tag() -> String:
-		return "TRVL"  # l10n: ok (a save's fault, for the log)
+		return "TRVL"
 
 	func save_chunk_scope() -> String:
 		return "mixed"          # TRVL's registry scope; the shared section only carries the schema version
@@ -104,20 +104,20 @@ static func validate(d: Dictionary) -> String:
 		return "unsupported schema_version"
 	var hs: Variant = d.get("horses", [])
 	if not (hs is Array):
-		return "horses must be an Array"  # l10n: ok (a save's fault, for the log)
+		return "horses must be an Array"
 	if d.has("goods") and not (d["goods"] is Dictionary):
-		return "goods must be a Dictionary"          # cloud WE (HorseBook): read leniently, row by row  # l10n: ok (a save's fault, for the log)
+		return "goods must be a Dictionary"          # cloud WE (HorseBook): read leniently, row by row
 	var st: Variant = d.get("stables", {})           # settlement id -> [x, y, z in mm, yaw in mrad]: where his stable stands (not in older saves)
 	if not (st is Dictionary) or not (st as Dictionary).values().all(func(a: Variant) -> bool: return whole_place(a)):
-		return "stables must name places of four whole numbers"  # l10n: ok (a save's fault, for the log)
+		return "stables must name places of four whole numbers"
 	for h_v: Variant in (hs as Array):
 		if not (h_v is Dictionary):
-			return "a horse is not a Dictionary"  # l10n: ok (a save's fault, for the log)
+			return "a horse is not a Dictionary"
 		var h: Dictionary = h_v
 		if not (h.get("id") is String) or String(h["id"]) == "":
-			return "a horse has no id"  # l10n: ok (a save's fault, for the log)
+			return "a horse has no id"
 		if not (String(h.get("state", "")) in STATES):
-			return "horse %s: unknown state" % String(h["id"])  # l10n: ok (a save's fault, for the log)
+			return "horse %s: unknown state" % String(h["id"])
 		var p: Variant = h.get("pos_cm")
 		if not (p is Array) or (p as Array).size() != 3:
 			return "horse %s: pos_cm must be three whole numbers" % String(h["id"])

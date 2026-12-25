@@ -361,15 +361,6 @@ func key(name: String, hold_frames := 1) -> void:
 		ev.pressed = pressed
 		Input.parse_input_event(ev)
 		await frames(hold_frames if pressed else 2)
-	if name == "F9":
-		await set_down()
-
-
-## After a load in the open country he is held, under the loading card, until the ground below him is live. A player waits; so does this.
-func set_down(most_s := 90.0) -> void:
-	var t0 := Time.get_ticks_msec()
-	while v != null and is_instance_valid(v) and v.player_actor != null and v.world != null and v.world.is_held(v.player_actor) and Time.get_ticks_msec() - t0 < most_s * 1000.0:
-		await frames(1)
 
 
 func click_left(hold := 2) -> void:

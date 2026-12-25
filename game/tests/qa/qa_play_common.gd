@@ -280,15 +280,7 @@ func run_to(to: Vector3, stop_short := 0.0) -> float:
 		var f := d * float(i) / n
 		LJ.stand(v, Vector3(from.x + dir.x * f, 0.0, from.z + dir.y * f), to)
 		await tree.physics_frame
-	await set_down()
 	return d
-
-
-## In the open country he is held where the ground is not live yet (a load, a run faster than it grows). A player waits; so does this.
-func set_down(most_s := 90.0) -> void:
-	var t0 := Time.get_ticks_msec()
-	while v != null and is_instance_valid(v) and v.player_actor != null and v.world != null and v.world.is_held(v.player_actor) and Time.get_ticks_msec() - t0 < most_s * 1000.0:
-		await tree.physics_frame
 
 
 ## Walk to the spot the survey found for this use point and face it as the survey did.

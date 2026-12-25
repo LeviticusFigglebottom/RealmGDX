@@ -716,22 +716,7 @@ func _rules(slot: int, realm: int) -> bool:
 	return false
 
 
-## Whether a ride can end in town `sid`: with the open country on only its own towns are places, the rest of the realm lies beyond the
-## road posts (LivingValley._travel_to_hamlet refuses them).
-func in_reach(sid: int) -> bool:
-	var w: Variant = host.get(&"world")
-	if not (w is ValleyWorld) or (w as ValleyWorld).region == null:
-		return true
-	var idx := hamlet_index(_session(), sid)
-	return idx >= 0 and (w as ValleyWorld).hamlet_in_country(idx)
-
-
 func _offer_ride(slot: int, war: Dictionary, sid: int, town: String, ours: bool) -> void:
-	if not in_reach(sid):                     # no card that promises a road there is none of: the captains see to it, and he is told so once
-		if not _told(slot, "far_siege|%s|%d" % [String(war.key), sid]):
-			_mark(slot, "far_siege|%s|%d" % [String(war.key), sid])
-			_tell(slot, "siege", words("siege_card.far_ours" if ours else "siege_card.far_theirs") % town)
-		return
 	var plan: Dictionary = _session().call(&"plan_settlement_travel", slot, sid, "trot")
 	if not bool(plan.get("ok", false)):
 		return
@@ -762,9 +747,7 @@ func ride(slot: int, sid: int) -> Dictionary:
 	var s := _session()
 	var idx := hamlet_index(s, sid)
 	var r: Dictionary = {}
-	if not in_reach(sid):
-		r = {"ok": false, "error": words("siege_card.no_road")}
-	elif idx >= 0:
+	if idx >= 0:
 		r = ValleyRoadTravel.of(host).travel(slot, idx)
 	else:
 		var plan: Dictionary = s.call(&"plan_settlement_travel", slot, sid, "trot")

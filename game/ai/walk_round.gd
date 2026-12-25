@@ -23,8 +23,6 @@ static var _seen: Dictionary = {}                # nav instance id -> the versio
 
 var path := PackedVector2Array()
 var bent := false                  # the last step was turned from its straight way
-var hands := true                  # false: a beast, which opens no door and climbs no fence (lane DG, HandBars)
-var _over := false                 # the way they are on leads over a fence, or up out of a pit
 var _wait := 0.0
 var _goal := Vector2.INF
 
@@ -101,7 +99,7 @@ static func outside(p: Vector2) -> Vector2:
 		if not on or i < 0:
 			break
 		p = n.exit_point(i, p)
-	return HandBars.outside(p) if on else p
+	return p
 
 
 ## `p`, or a place near it that is clear of what stands there and of `taken` (each further than `apart` off): nobody is
@@ -113,7 +111,7 @@ static func room(p: Vector2, taken: Array[Vector2], apart: float) -> Vector2:
 	var best := q
 	for k in 25:
 		var c := q if k == 0 else q + Vector2.from_angle(float(k) * 2.4) * (0.45 * sqrt(float(k)))
-		var free := nav().box_index_at(c, BODY_M) < 0 and not HandBars.barred(c)
+		var free := nav().box_index_at(c, BODY_M) < 0
 		for t: Vector2 in taken:
 			free = free and t.distance_to(c) >= apart
 		if free:
@@ -138,11 +136,10 @@ static func outside3(p: Vector3) -> Vector3:
 # ------------------------------------------------------------------ a walker
 
 ## The walker's own register entry in a record that has one (a fighter's or a member's dictionary).
-static func of(rec: Dictionary, with_hands := true) -> WalkRound:
+static func of(rec: Dictionary) -> WalkRound:
 	var w: Variant = rec.get("walk_round")
 	if w == null:
 		w = WalkRound.new()
-		(w as WalkRound).hands = with_hands
 		rec["walk_round"] = w
 	return w as WalkRound
 
@@ -160,31 +157,16 @@ func aim(from: Vector2, goal: Vector2, dt: float) -> Vector2:
 		var to := door_of(goal)
 		if to == Vector2.INF:
 			to = outside(goal)
-		var made := HandBars.crosses(from, to, hands) or HandBars.barred(from, hands)
-		if n.box_index_at(from, BODY_M) < 0 and n.is_clear(from, to) and to.distance_to(goal) < 0.01 and not made:
+		if n.box_index_at(from, BODY_M) < 0 and n.is_clear(from, to) and to.distance_to(goal) < 0.01:
 			path.clear()
-			_over = false
 		else:
-			path = n.find_path(from, to, hands)
-			_over = made and _climbs(from)
-			if made:
-				_wait = LOOK_S * 4.0          # a way through a hamlet is dearer than one round a tent
+			path = n.find_path(from, to)
 	while path.size() > 1 and from.distance_to(path[0]) < 0.3:
 		path.remove_at(0)
 	if path.is_empty():
 		return goal
 	bent = path.size() > 1 or path[0].distance_to(goal) > 0.01
 	return path[0]
-
-
-## Whether the way they found leads over a fence or a pit's side (there was no other).
-func _climbs(from: Vector2) -> bool:
-	var p := from
-	for q: Vector2 in path:
-		if HandBars.crosses(p, q, hands):
-			return true
-		p = q
-	return false
 
 
 ## One step from `from` to `to` (world, y left as given), bent round what stands there. `goal`: where they are bound, if
@@ -210,17 +192,11 @@ func next(from: Vector3, to: Vector3, dt: float, goal := Vector3.INF) -> Vector3
 		if bent and way.length() > 0.01:
 			b = a + way.normalized() * len
 	b = _clear_of(a, b, dt)
-	if hands and b != a and HandBars.about(b):
-		HandBars.knock(b, (b - a).normalized())
 	return Vector3(b.x, to.y, b.y)
 
 
 ## Nobody ends a step inside a box: along its side if the step led in, out of it if they already were.
 func _clear_of(a: Vector2, b: Vector2, dt: float) -> Vector2:
-	return HandBars.slide(a, _clear_of_boxes(a, b, dt), dt, hands, _over)
-
-
-func _clear_of_boxes(a: Vector2, b: Vector2, dt: float) -> Vector2:
 	var n := nav()
 	for _i in 3:
 		var i := n.box_index_at(b, BODY_M)
@@ -246,4 +222,4 @@ func _clear_of_boxes(a: Vector2, b: Vector2, dt: float) -> Vector2:
 
 
 static func _nothing() -> bool:
-	return _standing.is_empty() and (_town == null or _town.get_ref() == null) and HandBars.nothing()
+	return _standing.is_empty() and (_town == null or _town.get_ref() == null)

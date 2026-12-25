@@ -902,8 +902,7 @@ func _gate_5_walkability_scene_ui_and_hygiene() -> void:
 		sc.action_cycle_hamlet()
 		for _i in 3:
 			await process_frame
-		# In the open country the other town is a place of the same world: the journey, not the world, says where he is.
-		travelled_sid = sc.world.settlement_id if sc.world.region == null else sc.session.active_settlement_id
+		travelled_sid = sc.world.settlement_id
 		players_after_travel = sc.world.players.size()
 		ql = sc.action_quick_load()
 		for _i in 3:

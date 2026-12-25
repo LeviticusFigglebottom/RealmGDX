@@ -15,7 +15,6 @@ extends RefCounted
 ##   - Lossless `$i64` persistence via `export_state_dict()` / `import_state_dict()` and
 ##     canonical SHA-256 `state_digest()` (ZERO `var_to_bytes`, ZERO `store_var`, ZERO disk writes).
 
-const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SCHEMA_FORMAT := "realm_campcraft_hearth_sim/1"
 const SCHEMA_VERSION := 1
 const SOUNDS_CATALOG_PATH := "res://audio/sounds.json"
@@ -679,7 +678,11 @@ func configure_site(slot_id: int, site_cfg: Dictionary) -> Dictionary:
 		slot_id,
 		String(st["display_name"]),
 		amb_cue,
-		ScreenWords.w("campcraft.campcraft_hearth_sim.camp_ground_surveyed", {"biome": String(st["biome"]).capitalize(), "label": String((WEATHER_SPECS[String(st["weather"])] as Dictionary)["label"]), "label2": String((MOON_SPECS[String(st["moon_phase"])] as Dictionary)["label"])}),
+		"Camp ground surveyed (%s · %s · %s)." % [
+			String(st["biome"]).capitalize(),
+			String((WEATHER_SPECS[String(st["weather"])] as Dictionary)["label"]),
+			String((MOON_SPECS[String(st["moon_phase"])] as Dictionary)["label"]),
+		],
 		"info",
 		SoundBank.BUS_AMBIENCE
 	)
@@ -712,7 +715,11 @@ func pitch_shelter(slot_id: int, shelter_tier: String) -> Dictionary:
 		slot_id,
 		String(st["display_name"]),
 		cue,
-		ScreenWords.w("campcraft.campcraft_hearth_sim.pitched_net_warmth_wind_block", {"label": String(sspec["label"]), "net_camp_temp_milli_": format_milli_c(int(thermal["net_camp_temp_milli_c"])), "effective_wind_block": int(int(thermal["effective_wind_block_milli"]) / 10)}),
+		"Pitched %s (net warmth %s, wind block %d%%)." % [
+			String(sspec["label"]),
+			format_milli_c(int(thermal["net_camp_temp_milli_c"])),
+			int(thermal["effective_wind_block_milli"]) / 10,
+		],
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -770,7 +777,10 @@ func ignite_fire(
 			slot_id,
 			String(st["display_name"]),
 			"drip_1",
-			ScreenWords.w("campcraft.campcraft_hearth_sim.soaked_tinder_wet_refuses_to", {"moisture": int(moisture / 10), "label": String(tspec["label"])}),
+			"Soaked tinder (%d%% wet) refuses to catch with %s — pitch-pine & flint needed." % [
+				moisture / 10,
+				String(tspec["label"]),
+			],
 			"warning",
 			SoundBank.BUS_SFX
 		)
@@ -811,7 +821,7 @@ func ignite_fire(
 			slot_id,
 			String(st["display_name"]),
 			"groan",
-			ScreenWords.w("campcraft.campcraft_hearth_sim.sparks_sputter_out_in_damp"),
+			"Sparks sputter out in damp kindling; try again or shelter the hearth.",
 			"warning",
 			SoundBank.BUS_SFX
 		)
@@ -832,7 +842,12 @@ func ignite_fire(
 		slot_id,
 		String(st["display_name"]),
 		"matter_ignite",
-		ScreenWords.w("campcraft.campcraft_hearth_sim.campfire_kindled_with_smoke", {"label": String(fspec["label"]), "label2": String(tspec["label"]), "smoke_plume_milli": int(int(st["smoke_plume_milli"]) / 10), "detection_radius_mm": int(int(st["detection_radius_mm"]) / MILLI)}),
+		"Campfire kindled with %s (%s) — smoke %d%%, detection radius %dm." % [
+			String(fspec["label"]),
+			String(tspec["label"]),
+			int(st["smoke_plume_milli"]) / 10,
+			int(st["detection_radius_mm"]) / MILLI,
+		],
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -841,7 +856,10 @@ func ignite_fire(
 		slot_id,
 		String(st["display_name"]),
 		loop_cue,
-		ScreenWords.w("campcraft.campcraft_hearth_sim.hearth_burns_steady_at", {"net_camp_temp_milli_": format_milli_c(int(thermal["net_camp_temp_milli_c"])), "exposure_status": String(thermal["exposure_status"]).to_upper()}),
+		"Hearth burns steady at %s (%s)." % [
+			format_milli_c(int(thermal["net_camp_temp_milli_c"])),
+			String(thermal["exposure_status"]).to_upper(),
+		],
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -881,7 +899,12 @@ func stoke_fire(slot_id: int, fuel_wood: String = "", bundles: int = 1) -> Dicti
 		slot_id,
 		String(st["display_name"]),
 		String(fspec["fire_cue"]),
-		ScreenWords.w("campcraft.campcraft_hearth_sim.stoked_hearth_with_bundle_s_of", {"add_b": add_b, "label": String(fspec["label"]), "fire_hours_left_mill": int(int(st["fire_hours_left_milli"]) / MILLI), "fire_hours_left_mill2": int((int(st["fire_hours_left_milli"]) % MILLI) / 100)}),
+		"Stoked hearth with %d bundle(s) of %s (%d.%dh fuel remaining)." % [
+			add_b,
+			String(fspec["label"]),
+			int(st["fire_hours_left_milli"]) / MILLI,
+			(int(st["fire_hours_left_milli"]) % MILLI) / 100,
+		],
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -908,7 +931,7 @@ func douse_fire(slot_id: int) -> Dictionary:
 		slot_id,
 		String(st["display_name"]),
 		"matter_quench_steam",
-		ScreenWords.w("campcraft.campcraft_hearth_sim.coals_doused_with_earth_and"),
+		"Coals doused with earth and water; camp goes dark and cold.",
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1105,7 +1128,12 @@ func cook_recipe(slot_id: int, recipe_id: String) -> Dictionary:
 		slot_id,
 		String(st["display_name"]),
 		cue,
-		ScreenWords.w("campcraft.campcraft_hearth_sim.simmered_over_shelf_life_h", {"label": String(meal["label"]), "quality": quality.to_upper(), "label2": String((FUEL_WOOD_SPECS[fw] as Dictionary)["label"]), "spoilage_hours_left_": int(int(meal["spoilage_hours_left_milli"]) / MILLI)}),
+		"Simmered %s [%s] over %s (shelf life %dh)." % [
+			String(meal["label"]),
+			quality.to_upper(),
+			String((FUEL_WOOD_SPECS[fw] as Dictionary)["label"]),
+			int(meal["spoilage_hours_left_milli"]) / MILLI,
+		],
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1136,7 +1164,7 @@ func eat_meal(slot_id: int, meal_id: int) -> Dictionary:
 			slot_id,
 			String(st["display_name"]),
 			"groan",
-			ScreenWords.w("campcraft.campcraft_hearth_sim.discarded_spoiled_sour_to_the", {"label": String(meal["label"])}),
+			"Discarded spoiled %s — sour to the nose." % String(meal["label"]),
 			"warning",
 			SoundBank.BUS_SFX
 		)
@@ -1163,7 +1191,14 @@ func eat_meal(slot_id: int, meal_id: int) -> Dictionary:
 		slot_id,
 		String(st["display_name"]),
 		cue,
-		ScreenWords.w("campcraft.campcraft_hearth_sim.supped_on_warmth_stamina_poison", {"label": String(meal["label"]), "quality": String(meal["quality"]).to_upper(), "warmth_milli_c": format_milli_c(int(meal["warmth_milli_c"])), "stamina_buff_milli": int(int(meal["stamina_buff_milli"]) / 10), "poison_resist_milli": int(int(meal["poison_resist_milli"]) / 10), "morale_buff_milli": int(int(meal["morale_buff_milli"]) / 10)}),
+		"Supped on %s [%s]: +%s warmth, +%d%% stamina, +%d%% poison ward, +%d%% morale." % [
+			String(meal["label"]),
+			String(meal["quality"]).to_upper(),
+			format_milli_c(int(meal["warmth_milli_c"])),
+			int(meal["stamina_buff_milli"]) / 10,
+			int(meal["poison_resist_milli"]) / 10,
+			int(meal["morale_buff_milli"]) / 10,
+		],
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1270,7 +1305,11 @@ func hone_blade(slot_id: int) -> Dictionary:
 		slot_id,
 		String(st["display_name"]),
 		"combat_parry",
-		ScreenWords.w("campcraft.campcraft_hearth_sim.honed_broadsword_on_oiled", {"blade_durability_mil": int(int(gear["blade_durability_milli"]) / MILLI), "blade_sharpness_mill": int(int(gear["blade_sharpness_milli"]) / MILLI), "blade_sharpness_mill2": "%02d" % [(int(gear["blade_sharpness_milli"]) % MILLI) / 10]}),
+		"Honed broadsword on oiled whetstone — durability %d%%, edge sharpness %d.%02dx." % [
+			int(gear["blade_durability_milli"]) / MILLI,
+			int(gear["blade_sharpness_milli"]) / MILLI,
+			(int(gear["blade_sharpness_milli"]) % MILLI) / 10,
+		],
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1309,7 +1348,9 @@ func patch_armour(slot_id: int) -> Dictionary:
 		slot_id,
 		String(st["display_name"]),
 		"hit_plate",
-		ScreenWords.w("campcraft.campcraft_hearth_sim.peened_loose_brigandine_rivets", {"armour_durability_mi": int(int(gear["armour_durability_milli"]) / MILLI)}),
+		"Peened loose brigandine rivets and re-stitched leather shoulder straps (%d%% integrity)." % [
+			int(gear["armour_durability_milli"]) / MILLI,
+		],
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1317,7 +1358,7 @@ func patch_armour(slot_id: int) -> Dictionary:
 		slot_id,
 		String(st["display_name"]),
 		"hit_leather",
-		ScreenWords.w("campcraft.campcraft_hearth_sim.buckled_fresh_oiled_leather", {"armour_strap_integri": int(int(gear["armour_strap_integrity_milli"]) / 10)}),
+		"Buckled fresh oiled leather harness straps (%d%% fit)." % [int(gear["armour_strap_integrity_milli"]) / 10],
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1350,7 +1391,7 @@ func wax_bowstring(slot_id: int) -> Dictionary:
 		slot_id,
 		String(st["display_name"]),
 		"wpn_ranged_release",
-		ScreenWords.w("campcraft.campcraft_hearth_sim.rubbed_warm_beeswax_into_hemp"),
+		"Rubbed warm beeswax into hemp bowstring — crisp twang, 0%% rain tension loss for 24h.",
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1396,7 +1437,7 @@ func tallow_boots(slot_id: int) -> Dictionary:
 		slot_id,
 		String(st["display_name"]),
 		"innkeeper_polish",
-		ScreenWords.w("campcraft.campcraft_hearth_sim.worked_melted_mutton_tallow"),
+		"Worked melted mutton tallow into boot seams — 96%% waterproof, -28%% mud & cold march drain.",
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1444,7 +1485,7 @@ func assign_watch_roster(slot_id: int, roster: Dictionary) -> Dictionary:
 		slot_id,
 		String(st["display_name"]),
 		"ui_panel_open",
-		ScreenWords.w("campcraft.campcraft_hearth_sim.night_watch_roster_posted_3", {"guarded_count": int(guarded_count)}),
+		"Night watch roster posted: %d/3 watches guarded." % guarded_count,
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1485,7 +1526,10 @@ func simulate_night(slot_id: int, options: Dictionary = {}) -> Dictionary:
 		slot_id,
 		String(st["display_name"]),
 		amb_cue,
-		ScreenWords.w("campcraft.campcraft_hearth_sim.dusk_settles_over_under_a", {"biome": String(st["biome"]).capitalize(), "label": String(mspec["label"])}),
+		"Dusk settles over %s under a %s." % [
+			String(st["biome"]).capitalize(),
+			String(mspec["label"]),
+		],
 		"info",
 		SoundBank.BUS_AMBIENCE
 	))
@@ -1579,7 +1623,7 @@ func simulate_night(slot_id: int, options: Dictionary = {}) -> Dictionary:
 						slot_id,
 						watcher_name,
 						"ui_notice_chime",
-						ScreenWords.w("campcraft.campcraft_hearth_sim.watch_horn_tapped_on_camp", {"ws": ws.replace("_", " ")}),
+						"Watch horn tapped on %s — camp roused cleanly before contact." % ws.replace("_", " "),
 						"warning",
 						SoundBank.BUS_SFX
 					))

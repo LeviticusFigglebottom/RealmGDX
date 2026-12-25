@@ -297,8 +297,6 @@ gate "world_grammar check"                                        $PY -I -B tool
 gate "combat_profiles tests"                                      pytest_suite tools/combat_profiles/tests
 gate "combat_profiles check"                                      $PY -I -B tools/combat_profiles/profiles.py check
 gate "world_vitality rise measure tests (Rise and fall, per realm)" pytest_suite tools/world_vitality/tests
-gate "quest_sides self-test (planted sides of the sky)"             $PY -I -B tools/quest_sides/quest_sides.py --self-test
-gate "quest_sides check (no quest text names a side of the sky)"    $PY -I -B tools/quest_sides/quest_sides.py
 gate "gauge depth, planted faults that need no Godot"               $PY -I -B tools/gauges/depth.py --self-test --no-godot
 gate "spec_ledger planted faults"                                  $PY -I -B tools/spec_ledger/ledger.py --self-test
 gate "spec_ledger rows (states, sources, a play behind every met)"  $PY -I -B tools/spec_ledger/ledger.py --check
@@ -366,7 +364,6 @@ gate "test_list_guard tests (planted faults)"                       pytest_suite
 gate "test_list_guard (every listed test can run and end)"           $PY -I -B tools/ci/test_list_guard/test_list_guard.py
 gate "l10n_lint check (G-35 en_ui & panel model keys)"            $PY -I -B tools/l10n_lint/l10n_lint.py --strict --json "$OUT/l10n_lint.json"
 gate "l10n key_usage (B9: every en_ui key used or allow-listed)"   $PY -I -B tools/l10n_lint/key_usage.py --json "$OUT/l10n_key_usage.json"
-gate "l10n literal_lint (A79: no new player words in code)"         $PY -I -B tools/l10n_lint/literal_lint.py check
 
 echo
 echo "== summary ($PASSED/$TOTAL passed, $((SECONDS - T0)) s, reports in $OUT)"

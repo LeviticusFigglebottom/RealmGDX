@@ -5,7 +5,6 @@ extends CanvasLayer
 ## "Settings" opens the shared SettingsWindow (res://ui/settings_window.gd) beside the column on this layer.
 ## Zero player singletons: holds a direct reference to its owning LivingValley scene.
 
-const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const UiWindow := preload("res://ui/kit/ui_window.gd")
@@ -15,7 +14,7 @@ const COLUMN_W := 400.0
 const COLUMN_H := 836.0
 const SETTINGS_GAP := 16.0
 const DIM_ALPHA := 0.5
-const DEFAULT_PLACE := "valley.pause_menu.the_living_valley"
+const DEFAULT_PLACE := "The Living Valley"
 
 var scene: Node
 var text_scale: float = 1.0
@@ -99,7 +98,7 @@ func _build() -> void:
 
 	_eyebrow = Label.new()
 	_eyebrow.name = "PauseEyebrow"
-	_eyebrow.text = ScreenWords.w("valley.pause_menu.at_rest_in")
+	_eyebrow.text = "AT REST IN"
 	_eyebrow.theme_type_variation = &"SectionLabel"
 	_eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_eyebrow.clip_text = true
@@ -107,7 +106,7 @@ func _build() -> void:
 
 	_title = Label.new()
 	_title.name = "PauseTitle"
-	_title.text = ScreenWords.w(DEFAULT_PLACE)
+	_title.text = DEFAULT_PLACE
 	_title.theme_type_variation = &"TitleLabel"
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.clip_text = true
@@ -149,13 +148,13 @@ func _build() -> void:
 
 	_menu_buttons.clear()
 
-	_btn_resume = _make_button(ScreenWords.w("valley.pause_menu.resume"), func() -> void: close(true))
+	_btn_resume = _make_button("Resume", func() -> void: close(true))
 	_btn_resume.name = "ResumeButton"
 	_btn_resume.theme_type_variation = &"PrimaryButton"
 	_main_view.add_child(_btn_resume)
 	_menu_buttons.append(_btn_resume)
 
-	_btn_journal_map = _make_button(ThemeData.word("pause.journal", ScreenWords.w("valley.pause_menu.journal_map")), func() -> void:
+	_btn_journal_map = _make_button(ThemeData.word("pause.journal", "Journal & Map"), func() -> void:
 		close(false)
 		if scene != null:
 			if scene.has_method(&"action_open_realm_hub"):
@@ -168,7 +167,7 @@ func _build() -> void:
 	_menu_buttons.append(_btn_journal_map)
 
 	# The way to the codex and to the almanac: neither has a key or a page of its own.
-	_btn_codex = _make_button(ScreenWords.w("valley.pause_menu.codex"), func() -> void:
+	_btn_codex = _make_button("Codex", func() -> void:
 		close(false)
 		if scene != null and scene.has_method(&"action_open_codex"):
 			scene.call(&"action_open_codex"))
@@ -178,7 +177,7 @@ func _build() -> void:
 	_menu_buttons.append(_btn_codex)
 
 	# Stage 3: the Realm Ledger (every page of the realm: crafts, homestead, court, the fight, mods) from the pause menu.
-	_btn_ledger = _make_button(ScreenWords.w("valley.pause_menu.realm_ledger"), func() -> void:
+	_btn_ledger = _make_button("Realm Ledger", func() -> void:
 		close(true)
 		if scene != null and scene.has_method(&"action_toggle_realm_ledger"):
 			scene.call(&"action_toggle_realm_ledger"))
@@ -187,7 +186,7 @@ func _build() -> void:
 	_btn_ledger.visible = ThemeTown.offers("page:ledger")
 	_menu_buttons.append(_btn_ledger)
 
-	_btn_almanac = _make_button(ScreenWords.w("valley.pause_menu.almanac"), func() -> void:
+	_btn_almanac = _make_button("Almanac", func() -> void:
 		close(true)
 		if scene != null and scene.has_method(&"action_toggle_season_almanac"):
 			scene.call(&"action_toggle_season_almanac", true))
@@ -196,21 +195,21 @@ func _build() -> void:
 	_btn_almanac.visible = ThemeTown.offers("page:almanac")
 	_menu_buttons.append(_btn_almanac)
 
-	_btn_settings = _make_button(ScreenWords.w("valley.pause_menu.settings"), func() -> void: _show_settings_view(not is_settings_open()))
+	_btn_settings = _make_button("Settings", func() -> void: _show_settings_view(not is_settings_open()))
 	_btn_settings.name = "SettingsMenuButton"
 	_main_view.add_child(_btn_settings)
 	_menu_buttons.append(_btn_settings)
 
-	_btn_save = _make_button(ScreenWords.w("valley.pause_menu.save_journey"), func() -> void:
+	_btn_save = _make_button("Save Journey", func() -> void:
 		var r: Variant = scene.call(&"action_quick_save") if scene != null and scene.has_method(&"action_quick_save") else {}
-		_set_feedback(ScreenWords.w("valley.pause_menu.your_journey_has_been_recorded") if r is Dictionary and bool((r as Dictionary).get("ok", false)) \
-			else (ScreenWords.w("valley.pause_menu.this_journey_keeps_itself") if r is Dictionary and String((r as Dictionary).get("code", "")) == "ironman" else ScreenWords.w("valley.pause_menu.the_journey_could_not_be_saved")))
+		_set_feedback("Your journey has been recorded." if r is Dictionary and bool((r as Dictionary).get("ok", false)) \
+			else ("This journey keeps itself." if r is Dictionary and String((r as Dictionary).get("code", "")) == "ironman" else "The journey could not be saved."))
 	)
 	_btn_save.name = "QuickSaveMenuButton"
 	_main_view.add_child(_btn_save)
 	_menu_buttons.append(_btn_save)
 
-	_btn_photo = _make_button(ScreenWords.w("valley.pause_menu.photo_mode"), func() -> void:
+	_btn_photo = _make_button("Photo Mode", func() -> void:
 		close(false)
 		if scene != null and scene.has_method(&"action_toggle_photo_mode"):
 			scene.call(&"action_toggle_photo_mode", true))
@@ -225,7 +224,7 @@ func _build() -> void:
 	_sep_exit.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_main_view.add_child(_sep_exit)
 
-	_btn_main_menu = _make_button(ScreenWords.w("valley.pause_menu.return_to_title"), _ask_to_leave.bind(func() -> void:
+	_btn_main_menu = _make_button("Return to Title", _ask_to_leave.bind(func() -> void:
 		close(false)
 		if scene != null and scene.has_method(&"request_return_to_menu"):
 			scene.call(&"request_return_to_menu")
@@ -234,7 +233,7 @@ func _build() -> void:
 	_main_view.add_child(_btn_main_menu)
 	_menu_buttons.append(_btn_main_menu)
 
-	_btn_quit = _make_button(ScreenWords.w("valley.pause_menu.quit_to_desktop"), _ask_to_leave.bind(func() -> void:
+	_btn_quit = _make_button("Quit to Desktop", _ask_to_leave.bind(func() -> void:
 		get_tree().paused = false
 		get_tree().quit(0)
 	))
@@ -295,7 +294,7 @@ func _ensure_settings() -> void:
 		"scrim_alpha": 0.0,
 		"scene": scene,
 		"text_scale": text_scale,
-		"close_text": ScreenWords.w("valley.companion_life.back"),
+		"close_text": "Back",
 	})
 	_settings.closed.connect(_on_settings_closed)
 	_settings.pref_changed.connect(_on_settings_pref_changed)
@@ -468,7 +467,7 @@ func refresh() -> void:
 	if scene == null or scene.session == null or scene.session.chronicle == null:
 		return
 	var sname: String = scene.session.settlement_name()
-	_title.text = sname if sname != "" else ScreenWords.w(DEFAULT_PLACE)
+	_title.text = sname if sname != "" else DEFAULT_PLACE
 	_title.tooltip_text = _title.text
 	var date_str := preload("res://ui/kit/player_words.gd").date_words(String(scene.session.chronicle.call(&"get_date")))
 	var time_str := _format_time_of_day()
@@ -495,7 +494,7 @@ func _resume_hint() -> String:
 	if ib is InputBinder and (ib as InputBinder).has_action("pause"):
 		var keys: Array = (ib as InputBinder).get_effective_binding(_get_local_slot(), "pause").get("keys", [])
 		if not keys.is_empty():
-			return ScreenWords.w("valley.pause_menu.back_to_the_world", {"human_label": InputBinder.human_label(keys[0])})
+			return "%s: back to the world" % InputBinder.human_label(keys[0])
 	return ""
 
 
@@ -513,16 +512,16 @@ func _format_time_of_day() -> String:
 	if hour is float or hour is int:
 		var h := float(hour)
 		if h < 6.0 or h >= 21.0:
-			return ScreenWords.w("valley.pause_menu.night")
+			return "Night"
 		if h < 9.0:
-			return ScreenWords.w("valley.pause_menu.morning")
+			return "Morning"
 		if h < 13.0:
-			return ScreenWords.w("valley.pause_menu.midday")
+			return "Midday"
 		if h < 17.5:
-			return ScreenWords.w("valley.pause_menu.afternoon")
+			return "Afternoon"
 		if h < 20.0:
-			return ScreenWords.w("valley.pause_menu.dusk")
-		return ScreenWords.w("valley.pause_menu.evening")
+			return "Dusk"
+		return "Evening"
 	return ""
 
 

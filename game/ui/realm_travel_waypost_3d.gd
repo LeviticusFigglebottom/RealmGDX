@@ -14,14 +14,13 @@ extends Node3D
 ## strictly deterministic (ZERO raw RNG, ZERO player singletons, ZERO raw input tokens),
 ## and 100% idempotent 0-orphan teardown via `teardown()`.
 
-const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
 
 const WAYPOST_ARMS: Array[Dictionary] = [
 	{
 		"scene_id": "valley",
-		"title": "travel.the_living_valley_2",
-		"sub": "travel.open_world_meadow_road",
+		"title": "THE LIVING VALLEY",
+		"sub": "Open World · Meadow Road",
 		"y": 2.46,
 		"yaw_deg": -24.0,
 		"length": 1.04,
@@ -31,7 +30,7 @@ const WAYPOST_ARMS: Array[Dictionary] = [
 	{
 		"scene_id": "hamlet",
 		"title": "",  # filled from RealmTravelSignpost.HAMLET_TITLE by _arm_title()
-		"sub": "travel.n_3_leagues_village_green",
+		"sub": "3 Leagues · Village Green",
 		"y": 2.14,
 		"yaw_deg": 28.0,
 		"length": 1.00,
@@ -40,8 +39,8 @@ const WAYPOST_ARMS: Array[Dictionary] = [
 	},
 	{
 		"scene_id": "inn",
-		"title": "travel.the_sunken_flagon",
-		"sub": "travel.n_2_leagues_taproom_hearth",
+		"title": "THE SUNKEN FLAGON",
+		"sub": "2 Leagues · Taproom Hearth",
 		"y": 1.82,
 		"yaw_deg": -152.0,
 		"length": 0.98,
@@ -50,8 +49,8 @@ const WAYPOST_ARMS: Array[Dictionary] = [
 	},
 	{
 		"scene_id": "dungeon",
-		"title": "travel.the_sunken_vault",
-		"sub": "travel.n_5_leagues_dark_crypt",
+		"title": "THE SUNKEN VAULT",
+		"sub": "5 Leagues · Dark Crypt",
 		"y": 1.50,
 		"yaw_deg": 146.0,
 		"length": 0.96,
@@ -356,7 +355,7 @@ func _build_geometry() -> void:
 
 	# 5. Four Carved Pointed Timber Fingerpost Arms (One Per Playable Realm!)
 	var label_font := UiSkin.load_font(UiSkin.FONT_TITLE_CINZEL)
-	for arm_spec: Dictionary in ScreenWords.said(WAYPOST_ARMS):
+	for arm_spec: Dictionary in WAYPOST_ARMS:
 		_build_fingerpost_arm(arm_spec, mat_oak_plank, mat_oak_dark, mat_iron, mat_brass, label_font)
 	_bake_boxes(_prop_root)
 
@@ -453,12 +452,12 @@ func _arm_sub(spec: Dictionary) -> String:
 	var arm_id := String(spec["scene_id"])
 	if arm_id == current_scene_id:
 		return place
-	var legs: Dictionary = ScreenWords.said(RealmTravelSignpost.ROUTE_LEG_SPECS)
+	var legs: Dictionary = RealmTravelSignpost.ROUTE_LEG_SPECS
 	var leg: Dictionary = legs.get("%s:%s" % [current_scene_id, arm_id], legs.get("%s:%s" % [arm_id, current_scene_id], {}))
 	if leg.is_empty():
 		return sub
 	var n := int(leg.get("leagues", 0))
-	return ScreenWords.w("travel.league", {"n": n, "n2": "" if n == 1 else "s", "place": place})
+	return "%d League%s · %s" % [n, "" if n == 1 else "s", place]
 
 
 static func _make_mat(col: Color, rough: float = 0.88, metal: float = 0.0, emit_energy: float = 0.0) -> StandardMaterial3D:

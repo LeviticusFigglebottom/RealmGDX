@@ -132,6 +132,11 @@ func _run() -> void:
 		poses.merge(played(style))
 		at_work = style
 		check(loops().size() >= 25, "only %d work loops found in %s" % [loops().size(), LOOPS])
+		var drawn := shots(style)
+		var rest: Vector3 = (poses[&"walk 1.4 0"] as Dictionary).get(&"upper_arm_r", Vector3.ZERO)
+		for k: StringName in [&"throw knife +0.0 58", &"throw axe +0.0 58", &"throw javelin +0.0 58", &"bow +0.0 1.0"]:
+			var arm: Vector3 = (drawn.get(k, {}) as Dictionary).get(&"upper_arm_r", rest)
+			check(Quaternion.from_euler(arm).angle_to(Quaternion.from_euler(rest)) > 0.7, "%s: the arm is not drawn back (%s, walking %s)" % [k, arm, rest])
 	if not args.has("plants"):
 		for n in range(from, to):
 			if only != "" and not String(all[n][0]).replace("_", " ").contains(only):
@@ -176,6 +181,7 @@ static func played(style: RigStyle) -> Dictionary:
 		jobs.append(["sit %s" % a, {sit = &"sit", action = a}, 4])
 	for g: StringName in [&"halt", &"walk", &"trot", &"canter", &"gallop"]:
 		jobs.append(["ride %s" % g, {ride = true, ride_gait = g}, 6])
+	out.merge(shots(style))
 	for j: Array in jobs:
 		var an := RigAnimator.new(style)
 		an.ready = false
@@ -193,6 +199,38 @@ static func played(style: RigStyle) -> Dictionary:
 				for i in 60:
 					an.evaluate(1.0 / 60.0)
 			out[StringName("%s %d" % [j[0], n])] = an.evaluate(0.0)
+	return out
+
+
+## An arm drawn back to throw, and a bow drawn, level, up and down: the elbow is high and bent hardest there.
+static func shots(style: RigStyle) -> Dictionary:
+	var out := {}
+	for pitch: float in [-0.5, 0.0, 0.6]:
+		for arm: StringName in [&"knife", &"axe", &"javelin"]:
+			var f := ActionFSM.new(style)
+			var an := RigAnimator.new(style, f)
+			an.throwing = arm
+			f.begin_attack(&"overhead", true)
+			f.patient = true
+			for i in 90:
+				if i == 60:
+					f.release_attack()
+				f.tick(1.0 / 60.0)
+				if not f.is_attack():
+					break
+				an.throwing = arm
+				an.aim_off = Vector2(0.0, pitch)
+				var pose := an.evaluate(1.0 / 60.0)
+				if i in [20, 58] or i > 60 and i % 4 == 0:
+					out[StringName("throw %s %+.1f %d" % [arm, pitch, i])] = pose.duplicate(true)
+		for full: float in [0.0, 0.5, 1.0]:
+			var an := RigAnimator.new(style)
+			an.weapon_stance = &"bow_draw"
+			an.bow_draw_weight = full
+			an.aim_pitch = pitch
+			for i in 90:
+				an.evaluate(1.0 / 60.0)
+			out[StringName("bow %+.1f %.1f" % [pitch, full])] = an.evaluate(0.0).duplicate(true)
 	return out
 
 

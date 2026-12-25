@@ -117,7 +117,7 @@ func _card_text() -> String:
 		return ""
 	var out: Array = []
 	_texts(card, out)
-	return " / ".join(out).replace("coppers", "coin")      # every card says its sums in coppers (VoiceWords.say); the rows ask for the numbers
+	return " / ".join(out)
 
 
 func _texts(n: Node, out: Array) -> void:
@@ -204,18 +204,7 @@ func _table() -> void:
 	var cands := p.find(["war_council_table"])
 	if cands.is_empty():
 		return
-	# Somebody passing by may hold the key for a moment: a player waits for the table's own words, and so does this.
-	for i in 6:
-		if await p.go_to_point(cands[0]) and v.interact_prompt().contains("map table"):
-			break
-		print("  .. the map table has not the key (%s): words '%s', a page open %s, in a fight '%s', card %s" % [p.clock(), v.interact_prompt(), str(v._is_any_modal_open()),
-			str(ValleyKeyGate.fight_on(v)), str(_card_ids())])
-		var me := v.player_actor.global_position
-		var near := ValleyEconomyBinding.of(v).nearest_rehost(me, 50.0)
-		print("     he stands at %s, the table %s; the pick %s; alive %s, in the tree %s" % [str(me), str(near.get("pos", "?")) + " " + str(near.get("id", "")), str(v.interact_target()).left(200),
-			str(v.player_actor.get(&"health")), str(v.is_inside_tree())])
-		await _close_cards()
-		await p.idle(1.0)
+	await p.go_to_point(cands[0])
 	await _press(&"interact")
 	await _frames(4)
 
@@ -395,7 +384,7 @@ func _hours_until(pred: Callable, cap: int) -> int:
 	return cap
 
 
-func _declare(gate: String, strongest := false, near := false) -> Dictionary:
+func _declare(gate: String, strongest := false) -> Dictionary:
 	await _decrees_page()
 	var ids := _card_ids()
 	var wars: Array = Array(ids).filter(func(id: String) -> bool: return id.begins_with("decree_declare_war:"))
@@ -404,10 +393,6 @@ func _declare(gate: String, strongest := false, near := false) -> Dictionary:
 	wars = wars.filter(func(id: String) -> bool: return rows.any(func(o: Dictionary) -> bool: return "decree_" + String(o.id) == id and bool(o.enabled)))
 	if wars.is_empty():
 		return {}
-	if near:                                     # a war one can ride to: its town a place of this country
-		wars = wars.filter(func(id: String) -> bool: return _wc().in_reach(int(id.get_slice(":", 1))))
-		if wars.is_empty():
-			return {}
 	if strongest:                                # the card's own number: who calls out the most men
 		var ch0: Object = v.session.chronicle
 		var men := {}
@@ -519,7 +504,7 @@ func _journey_march() -> void:
 	_ok("MARCH", "at 08:00 the host marches out and asks the pledged player to fall in", _wc().card_kind() == "march" and not _told("marched").is_empty(),
 		"after %d h; card '%s'; told %s" % [waited, _wc().card_kind(), str(_told("marched"))])
 	var card := _card_text()
-	_ok("MARCH", "the march card names both hosts and the war's daily cost", card.contains("men") and card.contains("coppers a day"), card.left(300))
+	_ok("MARCH", "the march card names both hosts and the war's daily cost", card.contains("men") and card.contains("coin a day"), card.left(300))
 	await _click("march_now")
 	var vb := ValleyBattle.of(v)
 	for _i in 2400:
@@ -572,9 +557,7 @@ func _one_clock(where: String) -> void:
 	var t := int(v.session.chronicle.call(&"get_tick"))
 	var owed := (v.living_clock as LivingClock).pending_minutes()
 	var sky := ValleyOrientation.visible_minute(v)
-	# Three whole-minute roundings meet here (the sky's minute when an order settled the clock, the sky's minute and the
-	# Chronicle's tick now), each worth up to one: 3.0 is no drift. The fault this row was made for was 40 to 61 minutes.
-	_ok("CLOCK", "sky and Chronicle are one clock " + where, absf(float(sky - t) - owed) <= 3.0, "sky %02d:%02d, Chronicle %02d:%02d, owed %.1f min" % [
+	_ok("CLOCK", "sky and Chronicle are one clock " + where, absf(float(sky - t) - owed) <= 2.0, "sky %02d:%02d, Chronicle %02d:%02d, owed %.1f min" % [
 		posmod(sky, 1440) / 60, posmod(sky, 60), posmod(t, 1440) / 60, posmod(t, 60), owed])
 
 

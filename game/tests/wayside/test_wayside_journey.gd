@@ -45,8 +45,6 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 
 
 func _run() -> void:
-	# It walks every road there is: the home valley's. (The open country's, kilometres of them, are test_region_ride's and test_roadside_clear's.)
-	OS.set_environment("REALM_REGION", "0")
 	var j: Dictionary = await LJ.begin(self, "wayside_journey")
 	var v: LivingValley = j.get("v")
 	_gate("WJ0", bool(j.get("ok", false)), "New Journey boots the valley", String(j.get("error", "")))

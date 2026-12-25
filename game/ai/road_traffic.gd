@@ -84,16 +84,6 @@ class Group extends RefCounted:
 	var stop_n := 0
 	var plays: Array[CreatureCrowd.Play] = []   # one a mule
 	var mule_at := 0.0         # `travel` when the mules were last drawn
-	var held := 0.0            # lane DG: seconds a cart has stood before a road dug through
-	var told := false          # ... and said so to whoever is near
-	var turned := 0            # ... and how often it has turned back at one
-	var turning := false       # ... and is going about now
-	var light: Node3D = null   # cloud WE: the lantern of the first of them, after dark
-	var yields := false        # cloud WE: a cart keeps to its right, or goes round whoever stands before it
-	var side := 1.0            # ... 1 to the right, -1 to the left
-	var waited := 0.0          # ... after it has stood this long (s)
-	var spoke := false         # ... and its carter has said so
-	var lat := NAN             # ... where across the road it drives while its road is cut (NAN: its lane)
 
 
 var world: Object = null
@@ -122,9 +112,6 @@ var _max_people := 12
 var _cart_slow := 8.0
 var _cart_stop := 4.0
 var _aside_m := 1.2
-var _meet := {}                 # road_traffic.json `player`.`meet`: how a cart gives way
-var meets := true               # tests: false = nobody gives way, as it was
-var _were: Array = []           # where the players stood at the last tick, for the way they are going
 var _veh_mm: Dictionary = {}    # model ("cart_body", "cart_wheel", "wagon_body", "wagon_wheel_front") -> MultiMeshInstance3D
 var _veh_n: Dictionary = {}
 var _assemblies: Dictionary = {}   # "cart" | "wagon" -> [{model, at: Vector3 metres, radius}] (body first)
@@ -135,7 +122,6 @@ var _glow: Material = null
 var _style: RigStyle = null
 var _rigs: CrowdRigFactory = null
 var _own_rigs := false
-var breaks := RoadBreaks.new()     # lane DG: where hands have cut a road
 var _time_s := 0.0
 var _last_min := -1.0
 var _torn_down := false
@@ -173,7 +159,6 @@ func setup(p_world: Object, p_clock: ValleyClock, p_gate: AmbientBarkGate, opts:
 	_cart_slow = float(pl.get("cart_slow_m", 8.0))
 	_cart_stop = float(pl.get("cart_stop_m", 4.0))
 	_aside_m = float(pl.get("traveller_step_aside_m", 1.2))
-	_meet = pl.get("meet", {}) as Dictionary
 	_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	_build_roads(opts.get("road_splines", {}) as Dictionary)
 	_build_groups()
@@ -555,7 +540,6 @@ func tick(dt: float, players: Array) -> void:
 	var people := 0
 	var shadows := 0
 	var order: Array = []
-	breaks.tick(self, roads, dt)
 	for g: Group in groups:
 		g.t += dt
 		g.moving = g.moving_rank < share
@@ -572,8 +556,6 @@ func tick(dt: float, players: Array) -> void:
 		if g.stop_i >= 0:
 			c["stopped"] += 1
 		order.append(g)
-	if dt > 0.0:
-		_were = players.duplicate()
 	order.sort_custom(func(a: Group, b: Group) -> bool: return a.dist < b.dist)
 	_fs["place_us"] = Time.get_ticks_usec() - tpl
 	tpl = Time.get_ticks_usec()
@@ -737,129 +719,33 @@ func _place(g: Group, dt: float, players: Array) -> void:
 	var right := Vector2(-d.y, d.x)
 	# Nearest player: slow and stop a cart, step a walker aside.
 	var p2: Vector2 = (rp["p"] as Vector2) + right * (g.lane if not g.is_cart else 0.6)
-	var hold := false
-	if g.is_cart and (breaks.by_road.has(g.road) or not is_nan(g.lat)):      # lane DG: round a road dug through, or not on
-		hold = _at_break(g, dt)
-		var lane := 0.6 * g.s_dir                      # to the right going out
-		var lat := breaks.lateral(g.road, g.s, lane)
-		var next := breaks.lateral(g.road, g.s + g.s_dir * 0.5, lane)
-		g.lat = move_toward(g.lat, lat, 1.4 * dt) if g.drawn and not is_nan(g.lat) and dt > 0.0 else lat
-		p2 = (rp["p"] as Vector2) + right * (g.lat * g.s_dir)
-		d = (d + right * ((next - lat) * 2.0 * g.s_dir)).normalized()
-		if not breaks.by_road.has(g.road) and absf(g.lat - lane) < 0.01:
-			g.lat = NAN
 	var nearest := INF
 	var want_slow := pace_cart if g.is_cart or g.mules > 0 else pace_foot
 	var want_aside := 0.0
-	var give := 0.0
-	var met := false
-	for pi in players.size():
-		var pp := players[pi] as Vector3
+	for p_v: Variant in players:
+		var pp := p_v as Vector3
 		var to := Vector2(pp.x, pp.z) - p2
 		var dist := to.length()
 		nearest = minf(nearest, dist)
 		var ahead := to.dot(d)
 		if g.is_cart or g.mules > 0:
-			var over := to.dot(right)
-			var came := (pp - (_were[pi] as Vector3)) / dt if dt > 0.0 and pi < _were.size() else Vector3.ZERO
-			var comes := -Vector2(came.x, came.z).dot(d)            # m/s: a gallop is given way to from further off
-			if comes > 40.0:
-				comes = 0.0                                         # set down there, not ridden
-			if meets and ahead > -_num("tail_m") and ahead < maxf(_num("see_m"), comes * _num("see_s")) and absf(over) < _num("lane_m"):
-				if g.yields or ahead > _cart_stop and comes > 0.5 or g.waited > _num("stand_s"):
-					met = true
-					if not g.yields:                             # to its right, unless he is there already
-						g.side = 1.0 if over < 0.6 else -1.0
-					var turn_out := _room(g, p2, d, right * g.side, clampf(over * g.side + _num("clear_m"), 0.0, _num("over_m")))
-					if turn_out > absf(give):
-						give = turn_out * g.side
-				if g.slow < 0.1 and ahead > 0.0 and ahead < _cart_stop + 1.0:
-					g.waited += dt
-			if ahead > -1.0 and absf(over - g.aside) < (2.4 if not met else _num("clear_m") - 0.15):
-				if met and ahead > _num("nose_m") and absf(give) > absf(g.aside) + 0.05:
-					want_slow = minf(want_slow, 0.35 if ahead < _cart_stop else (0.7 if ahead < _cart_slow else 1.0))      # turning out, still on the roll
-				elif ahead < _cart_stop:
+			if ahead > -1.0 and absf(to.dot(right)) < 2.4:
+				if ahead < _cart_stop:
 					want_slow = 0.0
 				elif ahead < _cart_slow:
 					want_slow = minf(want_slow, (ahead - _cart_stop) / (_cart_slow - _cart_stop))
 		elif dist < _aside_m * 2.5 and ahead > -0.5:
 			want_aside = _aside_m * (1.0 if to.dot(right) <= 0.0 else -1.0)
-	if hold or held.has(g.id):
+	if held.has(g.id):
 		want_slow = 0.0
-	if g.is_cart or g.mules > 0:
-		if met and not g.yields:
-			g.spoke = false
-		elif not met and nearest > _cart_slow:
-			g.waited = 0.0
-		g.yields = met
-		want_aside = give
 	g.slow = move_toward(g.slow, want_slow, dt / (0.4 if want_slow < g.slow else 1.5))
-	var was := g.aside
-	var wheels := g.is_cart or g.mules > 0
-	g.aside = move_toward(g.aside, want_aside, dt * (1.6 if not wheels else 0.9 * g.slow + 0.05 * float(g.yields)))      # a cart turns out as it rolls
+	g.aside = move_toward(g.aside, want_aside, dt * 1.6)
 	p2 += right * g.aside
-	if wheels and dt > 0.0 and absf(g.aside - was) > 0.0001:
-		d = (d * maxf(g.speed * g.slow, 0.5) + right * ((g.aside - was) / dt)).normalized()
 	g.dist = nearest
-	if g.turning and dt > 0.0 and g.drawn:            # lane DG: a cart turned back goes about slowly
-		g.yaw = rotate_toward(g.yaw, atan2(d.x, d.y), dt * 0.7)
-	else:
-		g.yaw = lerp_angle(g.yaw, atan2(d.x, d.y), clampf(dt * 4.0, 0.0, 1.0)) if dt > 0.0 else atan2(d.x, d.y)
-	if absf(angle_difference(g.yaw, atan2(d.x, d.y))) < 0.4:
-		g.turning = false
+	g.yaw = lerp_angle(g.yaw, atan2(d.x, d.y), clampf(dt * 4.0, 0.0, 1.0)) if dt > 0.0 else atan2(d.x, d.y)
 	g.pos = Vector3(p2.x, _ground(p2.x, p2.y), p2.y)
 	if parked.has(g.id):
 		g.dist = INF                 # out of every draw ring: its wreck is drawn where it was raided
-
-
-func _num(key: String) -> float:
-	return float(_meet.get(key, {"see_m": 26.0, "see_s": 4.5, "tail_m": 6.0, "lane_m": 3.2, "clear_m": 2.0, "over_m": 1.8, "nose_m": 2.2, "stand_s": 10.0, "say_m": 14.0}[key]))
-
-
-## How far to its right (m, at most `want`) a team can go here: nothing solid, no water and no bank beside the road.
-func _room(g: Group, p2: Vector2, d: Vector2, right: Vector2, want: float) -> float:
-	if want <= 0.0 or breaks.by_road.has(g.road) or not is_nan(g.lat) or world == null or not world.has_method(&"is_walkable"):
-		return want if want <= 0.0 or world == null or not world.has_method(&"is_walkable") else 0.0
-	var y0 := _ground(p2.x, p2.y)
-	var out := 0.0
-	while out < want:
-		var next := minf(want, out + 0.4)
-		for along: float in [0.0, 2.5]:
-			var q := p2 + right * (next + 0.9) + d * along         # the wheel's own outer edge
-			var y := _ground(q.x, q.y)
-			if absf(y - y0) > 0.6 or not bool(world.call(&"is_walkable", Vector3(q.x, y, q.y))):
-				return out
-		out = next
-	return out
-
-
-## lane DG: a cart before a cut in its road that has no way round stands off it (true), backs away when it was dug too near
-## its feet, and turns back when it has waited long enough.
-func _at_break(g: Group, dt: float) -> bool:
-	if g.turning:
-		return true
-	var br := breaks.ahead(g.road, g.s, g.s_dir)
-	var stop := RoadBreaks.num("stop_m")
-	if br.is_empty() or not is_nan(float(br["side"])) or float(br["gap"]) > stop + 0.5:
-		g.held = 0.0
-		g.told = false
-		return false
-	var gap := float(br["gap"])
-	if gap < stop - 1.0:
-		var back := stop - gap
-		if g.drawn and gap > 0.0:
-			back = minf(back, RoadBreaks.num("back_mps") * dt)
-		g.s_offset += back
-	g.held += dt
-	if g.held >= RoadBreaks.num("wait_s") and gap >= stop - 1.0:
-		var r: Dictionary = roads[g.road]
-		var gone := (g.s - float(r["s0"])) if g.s_dir > 0.0 else (float(r["s1"]) - g.s)      # since its last end of the road
-		g.s_offset += 2.0 * gone - (float(r["s1"]) - float(r["s0"])) * 2.0 if g.s_dir > 0.0 else 2.0 * gone
-		g.held = 0.0
-		g.told = false
-		g.turned += 1
-		g.turning = true
-	return true
 
 
 func _slots_on(g: Group) -> int:
@@ -940,9 +826,7 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 			elif g.type == "pilgrim":
 				if i == 0:
 					ResidentPoses.apply(pose, &"staff", anim.phase)
-			if i == 0 and g.light != null and is_instance_valid(g.light):      # who is abroad after dark carries a light
-				g.light.visible = night
-				if night and stop_pose == &"":
+				if night:
 					ResidentPoses.apply(pose, &"lantern", g.t)
 			rig.set_pose(pose)
 		elif walk > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
@@ -994,10 +878,6 @@ func _build_people(g: Group) -> void:
 			rig.hold(&"weapon_r", AiProps.make_prop(&"sack"))
 		elif g.type == "pilgrim" and i == 0:
 			rig.hold(&"weapon_r", AiProps.make_prop(&"staff"))
-		if i == 0:
-			g.light = AiProps.make_prop(&"lantern")
-			g.light.visible = false
-			rig.hold(&"weapon_l", g.light)
 		g.rigs.append(rig)
 		g.anims.append(RigAnimator.new(_style).fit(rig))
 		g.looks.append(got["look"] as NpcLook)
@@ -1013,13 +893,6 @@ func tick_barks(listener_pos: Vector3, listener_forward: Vector3) -> void:
 	for g: Group in groups:
 		if not g.moving:
 			continue
-		if g.held > 1.5 and not g.told and not g.names.is_empty() and g.pos.distance_to(listener_pos) <= RoadBreaks.num("say_m"):      # lane DG
-			g.told = gate.say(g.names[0], RoadBreaks.words(g.id + g.turned), {"speaker_pos": g.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,
-				"head_node": g.rigs[0] if g.drawn and not g.rigs.is_empty() else null, "head_height": g.rigs[0].height if g.drawn and not g.rigs.is_empty() else 1.7})
-		if g.yields and not g.spoke and not g.names.is_empty() and g.pos.distance_to(listener_pos) <= _num("say_m"):
-			var lines: Array = _meet.get("words_stood" if g.waited > 1.0 else "words", [])
-			g.spoke = lines.is_empty() or gate.say(g.names[0], String(lines[posmod(g.id + int(clock.minute_of_day()), lines.size())]), {"speaker_pos": g.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,
-				"head_node": g.rigs[0] if g.drawn and not g.rigs.is_empty() else null, "head_height": g.rigs[0].height if g.drawn and not g.rigs.is_empty() else 1.7})
 		var near := g.pos.distance_to(listener_pos) <= 4.0
 		if near and not g.near_last and not g.names.is_empty():
 			if RealmRng.draw_chance(world_seed, g.id, RealmRng.STREAM_CNT_TEXT, int(clock.minute_of_day()), 0, 0.5):
@@ -1091,7 +964,7 @@ func roster() -> Array:
 	var out: Array = []
 	for g: Group in groups:
 		out.append({"id": g.id, "road": g.road, "type": g.type, "dir": g.dir, "s": g.s, "pos": g.pos, "moving": g.moving, "stop": g.stop_i,
-			"drawn": g.drawn, "people": g.people, "mules": g.mules, "names": g.names, "slow": g.slow, "wagon": g.wagon, "yaw": g.yaw, "held": g.held > 0.0})
+			"drawn": g.drawn, "people": g.people, "mules": g.mules, "names": g.names, "slow": g.slow, "wagon": g.wagon, "yaw": g.yaw})
 	return out
 
 

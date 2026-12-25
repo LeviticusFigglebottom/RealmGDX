@@ -127,57 +127,21 @@ func _another() -> void:
 			return
 
 
-## A place, and a way to look, where a deer 24 m off stands before the sky and the ground runs on to both sides. Trunks far from
-## him have no bodies yet, so he is set down there and it is asked again, from both lenses: of 25 spots the one with the fewest trunks beside the deer is taken.
+## A place, and a way to look, where a deer 24 m off stands before the sky and the ground runs on to both sides.
 func _find() -> bool:
 	var from := a.global_position
-	var tries := 0
-	var least := 999
 	for ring in 9:
 		for k in 24:
 			var p := _ground(from + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 24.0) * (60.0 + ring * 25.0))
 			if not lv.world.is_walkable(p):
 				continue
-			var there := false
 			for t in 12:
 				var way := Vector3.FORWARD.rotated(Vector3.UP, TAU * t / 12.0)
-				if not _sky(p, way):
-					continue
-				if not there:
-					there = true
-					tries += 1
-					lv.world.teleport_player(a, p + Vector3.UP * 0.2)
-					for i in 60:
-						await physics_frame
-				var n := _trunks(p, way) if _sky(p, way) else 999
-				if n < least:
-					least = n
+				if _sky(p, way):
 					stand = p
 					ahead = way
-			if least == 0 or tries >= 25:
-				break
-		if least == 0 or tries >= 25:
-			break
-	print("  the place: %s, looking %s, %d trunks, %d tried" % [stand, ahead, least, tries])
-	return least < 999
-
-
-## How many looks of ND4's sweep of ten degrees meet a trunk on the side that has fewer, from his eye and from the lens behind his
-## shoulder; 999 where the far deer of ND5 is not seen past the near one.
-func _trunks(p: Vector3, way: Vector3) -> int:
-	var side := way.cross(Vector3.UP)
-	var far := _ground(p + way * 38.0 + side * 2.4)
-	var met := [0, 0]
-	for lens: Vector3 in [p + Vector3.UP * 1.62, p + Vector3.UP * 1.9 - way * 2.6 + side * 0.6]:
-		if not _clear(lens, far + Vector3.UP * 0.6) or not _clear(lens, far + Vector3.UP * (tall + 0.2)):
-			return 999
-		for near: float in [12.0, 24.0]:
-			var line := (_ground(p + way * near) + Vector3.UP * (tall + 0.15) - lens).normalized()
-			for k in 42:
-				var d := line.rotated(Vector3.UP, deg_to_rad(0.5 * (k % 21)) * (1.0 if k < 21 else -1.0))
-				met[int(k >= 21)] += int(not a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(lens, lens + d * 118.0,
-					AimSolver.AIM_MASK, lv._player_shot_exclude())).is_empty())
-	return mini(met[0], met[1])
+					return true
+	return false
 
 
 func _sky(p: Vector3, way: Vector3) -> bool:
@@ -291,7 +255,7 @@ func _run() -> void:
 	lv.session.weather_sim._recompute_wind_vector()
 	hunt = ValleyLand.of(lv).hunt
 	await _another()
-	if deer == null or not await _find():
+	if deer == null or not _find():
 		_ok("ND0", false, "a deer (%s) and a place where one stands before the sky" % [deer != null])
 		_end()
 		return

@@ -20,7 +20,6 @@ extends RefCounted
 ## a day. What must be remembered (the rank and the fall the town has already spoken of, the day's asks, a promised
 ## shift) is ValleyRankVerbs' per-slot row ("regard"). Strictly per slot; no singletons; draws by RealmRng.
 
-const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const DATA_PATH := "progression/regard.json"
 const NOBODY := "nobody"
 const BY_RANK := ["nobody", "known", "sworn", "warden", "elder", "councillor"]
@@ -47,33 +46,6 @@ static func rule(key: String, dflt: Variant) -> Variant:
 
 static func word(key: String, args: Dictionary = {}) -> String:
 	return VoiceWords.fill(String((data().get("words", {}) as Dictionary).get(key, key)), args)
-
-
-# ------------------------------------------------------------------ a keeper and a wanted man (SP S26)
-
-## Tests only (test_life_wanted, the planted fault): every keeper serves a wanted man as before.
-static var planted_blind := false
-
-
-## How a keeper meets a man the watch holds a warrant for: "refuse", "dear", "warn", or "" when nothing is held against
-## him (or his hood hides him). By the keeper's nature: greed sells dear, honesty and fear shut the stall, the rest warn.
-static func keeper_manner(session: Object, slot: int, store: Object, person: int) -> String:
-	var law := ValleyLaw.of(session) if session != null else null
-	if planted_blind or law == null or store == null or not (store.get(&"persons") as Dictionary).has(person) or not law.wanted_here(slot):
-		return ""
-	return manner_of((store.get(&"persons") as Dictionary)[person].traits as Array)
-
-
-static func manner_of(traits: Array) -> String:
-	var greedy := maxi(PeopleEnums.pole(traits, &"greedy"), PeopleEnums.pole(traits, &"deceitful"))
-	var strict := maxi(PeopleEnums.pole(traits, &"honest"), PeopleEnums.pole(traits, &"timid"))
-	if greedy > 0 and greedy >= strict:
-		return "dear"
-	return "refuse" if strict > 0 and strict >= PeopleEnums.pole(traits, &"kind") else "warn"
-
-
-static func keeper_line(manner: String, name: String) -> String:
-	return String((data().get("keepers", {}) as Dictionary).get(manner, "")).format({"name": name})
 
 
 # ------------------------------------------------------------------ the reading
@@ -152,7 +124,7 @@ static func of(session: Object, slot: int) -> String:
 static func title(session: Object, slot: int) -> String:
 	var rg := of(session, slot)
 	if rg == "ruler":
-		return ScreenWords.w("valley.regard.my_liege")
+		return "my liege"
 	return RankPrivileges.rank_label(BY_RANK.find(rg)) if BY_RANK.find(rg) >= 2 else ""
 
 
@@ -203,7 +175,7 @@ static func opening(session: Object, slot: int, npc: int, kind: String, opinion:
 	if rg == NOBODY:
 		return {}
 	var sour := is_sour(opinion)
-	var place := {"place": String(session.call(&"settlement_name")) if session.has_method(&"settlement_name") else ScreenWords.w("valley.court.the_town")}
+	var place := {"place": String(session.call(&"settlement_name")) if session.has_method(&"settlement_name") else "the town"}
 	var rv := ValleyRankVerbs.of(session)
 	if kind != "child" and rg != "wanted" and rg != "ruler":
 		var news := rv.take_news(slot)

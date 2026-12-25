@@ -93,17 +93,11 @@ class Agent extends RefCounted:
 	var glide_to := Vector3.INF   # held: where the holder walks them (glide), at glide_v
 	var glide_v := 0.0
 	var glide_yaw := NAN
-	var short_v := -1              # lane DG: HandBars.version at which there was no way to their place
-	var shut_v := -1               # ... at which it was last asked whether they are walled in,
-	var shut_in := false           # ... and they were: they call out, and stay where they are
-	var call_t := 99.0
 	var mood_now := -1000
 	var near_last := false
 	var bark_t := 0.0
 	var draws := 0
 	var hidden_as_duelist := false
-	## Called away from their day (a court, the watch, an errand by night), held in external_hold: no plan, no passing word.
-	var summoned := false
 
 
 var clock: ValleyClock = null
@@ -212,24 +206,6 @@ func setup(p_world: Object, p_clock: ValleyClock, p_places: BelorgardPlaces, p_n
 			_rigs.request(_rig_id(a), _look_person(a), _look_ctx(a))
 
 
-## Somebody else holds a post now, or its keeper has grown old (TownLives.dress has changed the table's row): the name
-## they are called by, their age and a body of their own.
-func recast(a: Agent) -> void:
-	a.speaker = String(a.person["speaker"])
-	a.age = String((a.person.get("look", {}) as Dictionary).get("age_band", "adult"))
-	if a.rig != null:
-		_rig_root.remove_child(a.rig)
-		a.rig.queue_free()
-	a.rig = null
-	a.anim = null
-	a.look = null
-	a.lantern_light = null
-	a.held_r = &""
-	a.held_l = &""
-	a.mood_now = -1000
-	a.drawn = false
-
-
 func teardown() -> void:
 	if _torn_down:
 		return
@@ -324,8 +300,6 @@ func _goods_list() -> Array:
 func settle() -> void:
 	_slots.clear()
 	for a: Agent in agents:
-		if a.summoned:
-			continue
 		places.release_seat(a.key)
 		a.seat_id = ""
 		a.zone = ""
@@ -333,11 +307,8 @@ func settle() -> void:
 	var minute := clock.minute_of_day()
 	var market := clock.is_market_day()
 	for a: Agent in agents:
-		if a.summoned:
-			continue
 		var plan := table.at_person(a.person, minute, market)
 		_begin(a, plan, true)
-	_plan_at = -1
 	_last_minute = minute
 	_assign_tiers(_player_points())
 
@@ -449,14 +420,6 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 		target = rdoor + (ruin["out"] as Vector2) * (2.2 + 1.2 * float(ri >> 2)) + (ruin["side"] as Vector2) * (-2.7 + 1.8 * float(ri & 3))
 		a.target_yaw = atan2(rdoor.x - target.x, rdoor.y - target.y)
 		a.face_yaw_set = true
-	elif String(a.act.get("anchor", "")) == "graveside":
-		# TownLives: the bereaved in a half ring round the foot of the grave (plan "grave"), facing the stone.
-		var stone := places.anchor(zone, "grave", int(plan.get("grave", 0)))
-		var gi := _slot_claim(a, zone, "graveside", 8)
-		var turn := deg_to_rad(-78.0 + 22.0 * float(gi))
-		target = stone + Vector2(sin(turn) * 1.9, 0.7 + cos(turn) * 2.0)
-		a.target_yaw = atan2(stone.x - target.x, stone.y - target.y)
-		a.face_yaw_set = true
 	elif String(a.act.get("anchor", "")) == "home_door":
 		var side := home["side"] as Vector2
 		var out2 := home["out"] as Vector2
@@ -500,7 +463,7 @@ func _route(a: Agent, target: Vector2) -> void:
 	a.target = target
 	var from := Vector2(a.pos.x, a.pos.z)
 	var tp := Time.get_ticks_usec()
-	a.path = nav.plain_path(from, target) if nav != null else PackedVector2Array([target])
+	a.path = nav.find_path(from, target) if nav != null else PackedVector2Array([target])
 	if not _fs.is_empty():
 		_fs["path"] = int(_fs["path"]) + 1
 		_fs["path_us"] = int(_fs["path_us"]) + Time.get_ticks_usec() - tp
@@ -601,32 +564,6 @@ func _player_points() -> Array:
 	return out
 
 
-## When a trade shuts or a watch changes many set out in one minute, each with a way to be found: together they were a frame of a
-## quarter second. They go in the order they always did, one a frame, or as many as it takes that all are off within SET_OUT_S.
-const SET_OUT_S := 0.8
-var _plan_at := -1                       # who is looked at next in the round under way, -1 when none is
-
-
-func _plan_round(minute: int, dt: float) -> void:
-	var most := maxi(1, ceili(agents.size() * dt / SET_OUT_S))
-	var market := clock.is_market_day()
-	var gone := 0
-	while _plan_at < agents.size():
-		var a: Agent = agents[_plan_at]
-		if a.summoned:
-			_plan_at += 1
-			continue
-		var plan := table.at_person(a.person, minute, market)
-		if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
-			if gone >= most:
-				return
-			gone += 1
-			_fs["begin"] = int(_fs.get("begin", 0)) + 1
-			_begin(a, plan, false)
-		_plan_at += 1
-	_plan_at = -1
-
-
 ## `players`: Array of Vector3 (every player slot's position). Empty: read them from the world.
 func tick(dt: float, players: Array = []) -> void:
 	if _torn_down or clock == null:
@@ -644,11 +581,13 @@ func tick(dt: float, players: Array = []) -> void:
 	if minute != _last_minute or _plan_t >= 1.0:
 		_plan_t = 0.0
 		_last_minute = minute
+		var market := clock.is_market_day()
 		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else (FOUL_HURRY if table.sky_hard() else 1.0)
-		if _plan_at < 0:
-			_plan_at = 0                         # a round still under way goes on, by the minute that is now
-	if _plan_at >= 0:
-		_plan_round(minute, dt)
+		for a: Agent in agents:
+			var plan := table.at_person(a.person, minute, market)
+			if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
+				_fs["begin"] = int(_fs.get("begin", 0)) + 1
+				_begin(a, plan, false)
 	_tier_t += dt
 	if _tier_t >= 0.5:
 		_tier_t = 0.0
@@ -811,13 +750,9 @@ func _tick_agent(a: Agent, dt: float) -> void:
 		a.aside.want = Vector2.ZERO          # whoever sits, sits
 		a.aside.shove_s = 0.0
 	var off := a.aside.step(dt)
-	if a.phase == PH_AT and a.seat_id == "" and HandBars.barred(a.base):
-		a.base = HandBars.slide(a.base, a.base, dt)      # lane DG: a wall went up round them, or the ground was dug away
-	var now := HandBars.or_else(a.base + off, a.base)
-	if now != was or HandBars.about(now):
-		var y := a.pos.y
+	var now := a.base + off
+	if now != was:
 		a.pos = places.ground(now)
-		a.pos.y = HandBars.height(y, a.pos.y, now, dt)
 	a.put = a.pos
 	if dt > 0.0 and now.distance_to(was) < 1.0:
 		a.vel = (now - was) / dt
@@ -889,7 +824,7 @@ func _live(a: Agent, dt: float) -> void:
 		a.hidden_as_duelist = true
 	if a.seat_id != "":
 		a.base = a.base.move_toward((places.seats[a.seat_id] as Dictionary)["pos"] as Vector2, 0.8 * dt)      # onto the bench
-	elif a.base.distance_to(a.target) > 0.6 and not bool(a.act.get("patrol", false)) and a.row.is_empty() and a.short_v != HandBars.version:
+	elif a.base.distance_to(a.target) > 0.6 and not bool(a.act.get("patrol", false)) and a.row.is_empty():
 		_route(a, a.target)      # moved off their place: walk back
 		return
 	if bool(a.act.get("patrol", false)):
@@ -942,11 +877,10 @@ func _live(a: Agent, dt: float) -> void:
 
 
 func _arrive(a: Agent) -> void:
-	a.short_v = HandBars.version if a.base.distance_to(a.target) > 0.6 else -1
 	a.path = PackedVector2Array()
 	a.path_i = 0
 	a.speed_now = 0.0
-	if (a.final_phase == PH_INDOORS or a.final_phase == PH_AWAY) and not (a.short_v >= 0 and HandBars.shut_in(a.base)):      # lane DG: nobody goes home through a wall
+	if a.final_phase == PH_INDOORS or a.final_phase == PH_AWAY:
 		a.phase = a.final_phase
 		return
 	a.phase = PH_AT
@@ -1038,16 +972,14 @@ func _assign_tiers(pts: Array) -> void:
 # ------------------------------------------------------------------ bodies
 
 func _rig_id(a: Agent) -> String:
-	var gen := int(a.person.get("gen", 0))
-	return "resident:" + a.key + ("#%d" % gen if gen != 0 else "")
+	return "resident:" + a.key
 
 
 func _look_person(a: Agent) -> Dictionary:
 	var lk: Dictionary = a.person.get("look", {}) as Dictionary
-	var gen := int(a.person.get("gen", 0))
 	return {
-		named = a.key if gen < 2 else "",            # an heir has a face of their own (TownLives.dress)
-		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF) + (gen >> 1) * 104729,
+		named = a.key,
+		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF),
 		lineage_seed = (AiData.key_id(String(a.person.get("home", ""))) & 0xFFFF) + 1,
 		culture = culture,
 		role = StringName(String(lk.get("role", "commoner"))),
@@ -1224,25 +1156,6 @@ func _head_look(a: Agent, pose: Dictionary, dt: float, pts: Array) -> void:
 		pose[&"head"] = Vector3(h.x, clampf(h.y + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
 
 
-## lane DG: whoever is walled in with no door calls to be let out (words: data/progression/works.json). True while they are.
-func _calls_out(a: Agent, dt: float, d: float, listener_pos: Vector3, listener_forward: Vector3) -> bool:
-	if a.shut_v != HandBars.version:
-		if a.phase == PH_WALK and a.tier == TIER_A and HandBars.about(a.base) and not a.shut_in:
-			return false                      # on their way: asked when they stand
-		if d > 40.0 or not HandBars.may_ask():
-			return a.shut_in
-		a.shut_v = HandBars.version
-		a.shut_in = HandBars.shut_in(a.base)
-	if not a.shut_in:
-		return false
-	a.call_t += dt
-	if a.call_t >= ValleyWorks.num("shut_call_s", 20.0) and d <= ValleyWorks.num("shut_call_m", 11.0):
-		if gate.say(a.speaker, ValleyWorks.shut_line("shut_call", a.eid + int(a.t)), {"speaker_pos": a.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,
-				"head_node": a.rig if (a.drawn and a.rig != null) else null, "head_height": a.rig.height if a.rig != null else 1.7}):
-			a.call_t = 0.0
-	return true
-
-
 # ------------------------------------------------------------------ barks
 
 ## Lets nearby people speak through the gate: a greeting when a player comes within 3 m (chance 0.30), a hawker's
@@ -1256,12 +1169,10 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 	var idle_r: Dictionary = rules.get("idle_role", {}) as Dictionary
 	var minute := clock.minute_of_day()
 	for a: Agent in agents:
-		if a.summoned or a.phase != PH_AT and a.phase != PH_WALK:
+		if a.phase != PH_AT and a.phase != PH_WALK:
 			a.near_last = false
 			continue
 		var d := Vector2(a.pos.x - listener_pos.x, a.pos.z - listener_pos.z).length()
-		if _calls_out(a, dt, d, listener_pos, listener_forward):
-			continue
 		var near := d <= float(pass_r.get("range_m", 3.0))
 		var fire := false
 		if near and not a.near_last:

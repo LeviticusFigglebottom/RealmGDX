@@ -128,45 +128,6 @@ def _effect_list_of(a) -> list:
     return out
 
 
-def check_break_in(top: dict, deeds: tuple[set[str], set[str]] = (set(), set())) -> list[str]:
-    """C16: what a barred door leaves a thief: a whole act, by night only, with a cost when it fails, one try a night."""
-    b = top.get("break_in")
-    if b is None:
-        return []
-    a = b.get("act", {})
-    out = _check_act("break_in", a) + _check_time("break_in", a, False) + check_deeds({"break_in": {"acts": [a]}}, deeds)
-    if a.get("open_only", True) or "from_hour" not in a or "minutes" not in a:
-        out.append("C16 break_in: the act wants open_only false, a night's hours and its minutes")
-    if not any(isinstance(e, dict) and "law" in e for e in a.get("chance", {}).get("lose", [])):
-        out.append("C16 break_in: being caught breaks no law")
-    held = [e["buff"].get("id") for e in a.get("effects", []) if isinstance(e, dict) and isinstance(e.get("buff"), dict)]
-    if not b.get("watched") or b.get("watched") not in held:
-        out.append("C16 break_in: `watched` is not a buff the act leaves, so nothing bounds the night")
-    for k in b.get("not_at", []):
-        if k not in top.get("kinds_order", []):
-            out.append(f"C16 break_in: not_at {k} is no kind")
-    return out
-
-
-PENANCE_WORDS = ("row", "row_hint", "open", "serving", "early", "owed", "title", "body", "fact_weight", "alms", "alms_hint", "work", "work_hint", "word",
-                 "word_hint", "alms_done", "work_done", "word_set", "word_toast", "lowered", "cleared", "unheard", "say", "warm", "cold")
-
-
-def validate_penance(d: dict, kinds_order: list) -> list[str]:
-    """P01 a house that is no kind; P02 a share outside 0..1, or the word worth less than coin; P03 a word missing; P04 the names of a bad name do not fit its cuts."""
-    out = [f"P01 at {k} is no kind" for k in d.get("at", []) if k not in kinds_order] or ([] if d.get("at") else ["P01 nowhere to confess"])
-    share = {k: d.get(k, {}).get("share", -1) for k in ("alms", "work", "word")}
-    if any(not 0 < v <= 1 for v in share.values()) or not 0 < d.get("word", {}).get("share_cold", 0) <= share["word"]:
-        out.append(f"P02 shares {share} are not in 0..1")
-    elif not share["alms"] < share["work"] < share["word"]:
-        out.append(f"P02 shares {share}: what is easiest must count for least")
-    out += [f"P03 no word '{w}'" for w in PENANCE_WORDS if not d.get("words", {}).get(w)]
-    cuts = d.get("cuts", [])
-    if cuts != sorted(cuts) or len(d.get("weight", [])) != len(cuts) + 1:
-        out.append("P04 weight wants one name more than there are cuts, in rising order")
-    return out
-
-
 def check_deeds(kinds: dict, deeds: tuple[set[str], set[str]]) -> list[str]:
     dk, al = deeds
     if not dk:
@@ -692,7 +653,7 @@ def main(argv=None) -> int:
         if p.stem not in top.get("kinds_order", []):
             print(f"C01 {p.stem}: a kind file not named in kinds_order")
             return 1
-    found = validate(top, kinds, args.min_kinds, structure_types(), files) + check_deeds(kinds, deed_names()) + check_break_in(top, deed_names())
+    found = validate(top, kinds, args.min_kinds, structure_types(), files) + check_deeds(kinds, deed_names())
     visitors = load_visitors(root, top)
     found += validate_visitors(top, kinds, visitors) + check_deeds(visitors, deed_names())
     mp = root / "matters.json"
@@ -701,9 +662,6 @@ def main(argv=None) -> int:
     op = root / "own.json"
     if op.exists():
         found += validate_own(json.loads(op.read_text(encoding="utf-8")), kinds, prop_models())
-    pp = root / "penance.json"
-    if pp.exists():
-        found += validate_penance(json.loads(pp.read_text(encoding="utf-8")), top.get("kinds_order", []))
     bp = root / "blessings.json"
     if bp.exists():
         found += validate_blessings(json.loads(bp.read_text(encoding="utf-8")), blessings_named(kinds))

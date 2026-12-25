@@ -1,7 +1,6 @@
 extends RefCounted
 ## Where the tracked quest leads now: the one answer the compass, the sign in the world and the map all draw.
-##   tracked(lv, slot)  the quest the goal line speaks of: a great line's meeting that is due, else the one pinned in the
-##                      journal (a story's only while the guided road is over), else the guided road's step,
+##   tracked(lv, slot)  the quest the goal line speaks of: the one pinned in the journal, else the guided road's step,
 ##                      else the first open quest. {} when there is none.
 ##   goal(lv, slot)     {key, title, pos (world), person, way} or {} when that quest has no one place now (ask around,
 ##                      wait for an answer, a matter in a town nobody can walk to): no mark is better than a false one.
@@ -12,7 +11,6 @@ extends RefCounted
 ## Per player slot; no singletons.
 
 const LineT := preload("res://quests/orientation/orientation_line.gd")
-const Where := preload("res://quests/quest_where.gd")
 const STORY_PREFIX := "story:"
 const CAPTAIN := "bandit_cleaver"
 const STRAW_MAN := "dummy_mail"          # the middle one of the three: one mark, whichever he strikes
@@ -32,12 +30,10 @@ static func tracked(lv: Node, slot: int) -> Dictionary:
 	var ql := _log(lv)
 	if ql == null or not ql.has_slot(slot):
 		return {}
-	var due := ValleyStories.due_quest(lv, slot)           # a great line's meeting he has agreed to: somebody stands there and waits
-	var e := ql.get_entry(slot, due if due != "" else ql.get_pinned_quest_id(slot))
-	var l := _line(lv)
-	var waits := due == "" and String(e.get("quest_id", "")).begins_with(STORY_PREFIX) and l != null and l.is_active(slot)   # days off: the road goes on meanwhile
-	if String(e.get("status", "")) == "active" and not waits:
+	var e := ql.get_entry(slot, ql.get_pinned_quest_id(slot))
+	if String(e.get("status", "")) == "active":
 		return e
+	var l := _line(lv)
 	if l != null and l.is_active(slot):
 		e = ql.get_entry(slot, LineT.QUEST_PREFIX + l.current_step_id(slot))
 		if not e.is_empty():
@@ -60,18 +56,6 @@ static func goal(lv: Node, slot: int) -> Dictionary:
 	var out := {"key": String(e["quest_id"]), "title": String(e.get("title", "")), "pos": p, "person": bool(at.get("person", false)),
 		"tall": float(at.get("tall", 0.0)), "way": ""}
 	return _from_here(w as ValleyWorld, hero as Node3D, out)
-
-
-## What is to be known before he sets out to whoever the tracked quest leads to: that they sleep, and till when. "" while they are up.
-static func sleeps(lv: Node, slot: int) -> String:
-	var e := tracked(lv, slot)
-	var w: Variant = lv.get(&"world")
-	if e.is_empty() or not is_instance_valid(w):
-		return ""
-	var who: Dictionary = place(lv, slot, e).get("who", {})
-	if not bool(who.get("asleep", false)):
-		return ""
-	return UiPanelModel.shared_strings().tr_key("hud.goal.asleep", {"who": String(who["name"]).get_slice(" ", 0), "until": int(who["until"])})
 
 
 ## A place that asks for him while he follows nothing (ValleyStories: a lead's first meeting).
@@ -107,24 +91,11 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 			if String(m["line"]) == qid.trim_prefix(STORY_PREFIX) and String(m["at"]) != "":
 				return _at(w, ValleyStories.anchor_pos(String(m["at"])))
 		return {}
-	var mine := Where.of(lv, slot, e)              # pleas, residents' errands, one person's work, grain by cart, the watch's shift
-	if mine.has("at"):
-		return mine["at"]
 	var sid := int(e.get("settlement_id", 0))
 	if sid != 0 and s.get(&"valley_map") != null and sid != int((s.get(&"valley_map") as ValleyMap).hub_settlement_id()):
 		var q := _quest(s, qid)
 		var t := SettlementReasons.target(s, sid, int(q.get("giver_id", 0)))       # {} when the country is not walked
-		if t.is_empty():
-			return {}
-		var at := _at(w, t["pos"])
-		var cr := SettlementCrowd.of_world(w)
-		var who := cr.whereabouts(sid, int(q.get("giver_id", 0))) if cr != null and int(q.get("giver_id", 0)) != 0 else {}
-		if not who.is_empty():                       # lane N: himself where he goes, his door while he is within
-			at["who"] = who
-			var a := cr.agent(String(who["key"]))
-			if a != null and a.drawn:
-				at.merge({"pos": a.pos, "person": true, "tall": a.rig.height if a.rig != null else 1.7}, true)
-		return at
+		return _at(w, t["pos"]) if not t.is_empty() else {}
 	if ValleyErrands.is_errand_quest(qid):
 		var board: Variant = s.get(&"quest_board")
 		var errands: ValleyErrands = (board as Object).call(&"errand_book") if board is Object else null      # theme-lint: ok (a method's name)

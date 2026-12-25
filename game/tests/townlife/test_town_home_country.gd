@@ -52,13 +52,6 @@ func _run() -> void:
 	var said: Array = []
 	var falls := v.world.fall_net.respawns
 	var one := ""
-	# Lane N: on a feast the whole village is on its green and no door has anybody behind it (this journey begins on one): the day after.
-	var life := ValleyLife.of(v).provider("townlife") as TownLife
-	for _d in 5:
-		if String(TownCity.rhythm_on(life, v, "s%d" % int(rec["settlement_id"]), TownCity.day_index(TownLife.now_min(v)), []).get("feast", "")) == "":
-			break
-		ValleyOrientation.pass_minutes(v, 1440)
-		await D.frames(6)
 	for b: Dictionary in free.slice(0, 6):
 		var bid := String(b["id"])
 		await D.run_to(LJ.ground(v, Vector3((b["pos"] as Vector2).x, 0.0, (b["pos"] as Vector2).y) + Vector3(b["front"].x, 0, b["front"].y) * 9.0 if b.has("front") else Vector3((b["door"] as Vector2).x, 0.0, (b["door"] as Vector2).y)))
@@ -75,7 +68,7 @@ func _run() -> void:
 		var pr: String = D.prompt()
 		await D.press(&"interact")
 		await D.frames(2)
-		var op := SettlementDoors.open_for(dr, TownCity.household_today(v, rec, bid, SettlementServices.cast_of(rec, design.seed_val)), int(TownLife.hour_of(v)))
+		var op := SettlementDoors.open_for(dr, SettlementServices.cast_of(rec, design.seed_val), int(TownLife.hour_of(v)))
 		var ids: Array = (hv.last_card.get("choices", []) as Array).map(func(c: Dictionary) -> String: return String(c["id"]))
 		if not pr.contains(String(vv["name"])) or not hv.card_open() or not str(hv.last_card["facts"]).contains(String(vv["people"])) or ids.has("go_in") != bool(op["open"]):
 			bad1.append("%s: '%s' %s %s" % [bid, pr, op, ids])

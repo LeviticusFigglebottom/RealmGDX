@@ -53,7 +53,6 @@
     "rout": "The band breaks and runs!",
     "rally": "The band rallies to you.",
     "fallen": "%s has fallen.",
-    "badly_hurt": "%s is badly hurt. Another blade could be the last: a night's rest mends it, or have them hold back.",
     "joined": "%s joins your war band.",
     "full": "Your war band is full (%d).",
     "short": "You cannot pay %s: %d copper, you hold %d.",
@@ -113,8 +112,6 @@
     }
   ],
   "companion_kits": {
-    "town_blade": {"archetype": "falchion", "tier": "iron", "shield": "", "hp": 75.0, "attack_damage": 9.0, "armor_pierce": 0.08, "poise_damage": 10.0, "move_speed": 3.5},
-    "town_staff": {"archetype": "ash_spear", "tier": "iron", "shield": "", "hp": 90.0, "attack_damage": 10.0, "armor_pierce": 0.1, "poise_damage": 16.0, "move_speed": 3.3},
     "blade": {"archetype": "arming_sword", "tier": "steel", "shield": "heater_shield", "hp": 110.0, "attack_damage": 14.0, "armor_pierce": 0.12, "poise_damage": 18.0, "move_speed": 3.5},
     "short": {"archetype": "falchion", "tier": "steel", "shield": "buckler", "hp": 85.0, "attack_damage": 13.0, "armor_pierce": 0.15, "poise_damage": 12.0, "move_speed": 3.8},
     "polearm": {"archetype": "great_dane_axe", "tier": "steel", "shield": "", "hp": 120.0, "attack_damage": 18.0, "armor_pierce": 0.30, "poise_damage": 28.0, "move_speed": 3.2},
@@ -125,15 +122,11 @@
     "by": ["of the Yard", "Longstride", "Ashford", "the Younger", "Brook", "Thatch", "Millward", "Redhand", "Crane", "Oakes"]
   },
   "fight": {
-    "crouch_with_m": 7.0,
-    "crouch_catch_up": 1.35,
     "engage_m": 9.0,
     "leash_m": 16.0,
     "hold_engage_m": 4.5,
     "fall_back_engage_m": 2.2,
     "charge_m": 45.0,
-    "fall_wear_overkill": 15.0,
-    "last_fall_warned_at": 2,
     "reach_slack_m": 0.35,
     "arc_deg": 110.0,
     "windup_s": 0.55,

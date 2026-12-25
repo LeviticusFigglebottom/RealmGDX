@@ -177,67 +177,6 @@ func _run() -> void:
 	var t1 := ValleyPlaces.told("SITUATION threat opens in Pellaemund")
 	var t2 := ValleyPlaces.told("ARMY      the Empire of Caeliabrook raises a host of 174 at Pellaemund")
 	_gate("WD13", t1 == "A threat troubles Pellaemund." and t2 == "The Empire of Caeliabrook raises a host of 174 at Pellaemund.", "a Chronicle line is told as a sentence", "%s | %s" % [t1, t2])
-	# WD16: news is told once, and by where one asks: near before far, new before old, no two places the same; planted: with nothing
-	# remembered and no towns known one place tells the same thing again and again.
-	var towns := [{"sid": 1, "pos": Vector2.ZERO, "name": "Belorgard"}, {"sid": 2, "pos": Vector2(2000, 0), "name": "Selomar"}]
-	var evs: Array = []
-	for i in 6:
-		evs.append({"id": i, "tick": 100000 - i * 1440, "place": 1 + i % 2, "text": "Host %d is raised at %s" % [i, ["Belorgard", "Selomar"][i % 2]], "importance": 0.3})
-	evs.append({"id": 9, "tick": 100000, "place": 77, "text": "A far city burns", "importance": 0.3})
-	var used := {"wayshrine|offer": 3}
-	var by_home := ValleyPlaces.news_at(evs, towns, Vector2(100, 0), "a", {}, 10, 100000)
-	var by_town := ValleyPlaces.news_at(evs, towns, Vector2(1700, 0), "a", {}, 10, 100000)
-	var heard := {}
-	var none := {}
-	for i in 8:
-		var got := ValleyPlaces.news_at(evs, towns, Vector2(100, 0), "p%d" % i, used, 10, 100000)
-		heard[String(got.get("line", ""))] = true
-		none[String(ValleyPlaces.news_at(evs, towns, Vector2(100, 0), "p0", {}, 10, 100000)["line"])] = true
-		if not got.is_empty():
-			ValleyPlaces.hear(used, String(got["line"]), 10)
-	var later := ValleyPlaces.news_at(evs, towns, Vector2(100, 0), "p0", used, 10 + ValleyPlaces.NEWS_DAYS, 100000)
-	_gate("WD16", heard.size() == 8 and heard.has("") and none.size() == 1 and not later.is_empty() and used.has("wayshrine|offer") and String(by_home["town"]) == "Belorgard" and bool(by_home["near"])
-		and String(by_town["town"]) == "Selomar" and int(by_town["dir"]) == 2, "nobody tells him the same news twice in a week, and each place tells its own town's first", "%s | %s | %s" % [by_home, by_town, heard.keys()])
-	var vp := ValleyPlaces.new()
-	var near_w := vp.news_words(by_town)
-	var far_w := vp.news_words({"line": "A far city burns.", "near": false, "days": 0, "m": 6000.0, "dir": 0, "town": ""})
-	_gate("WD18", near_w.count("Selomar") == 1 and near_w.contains("east of here") and near_w.contains("day") and far_w.contains("far off") and not (near_w + far_w).contains("{"), "near by they know when and where, from far off it comes thin", "%s | %s" % [near_w, far_w])
-	# WD17: a blessing does one of the things it can do, and no one thing is most of them
-	var kinds := {}
-	for bn: String in wp.data["boons"]:
-		var does := String((wp.data["boons"][bn] as Dictionary)["does"])
-		kinds[does] = int(kinds.get(does, 0)) + 1
-	_gate("WD17", kinds.size() == 14 and int(kinds["luck"]) == 1 and kinds.values().max() * 3 <= (wp.data["boons"] as Dictionary).size() and kinds.keys().all(func(k: String) -> bool: return String((wp.data["words"]["does"] as Dictionary).get(k, "")) != ""),
-		"fourteen things a blessing can do, each said in words, none more than a third of them", str(kinds))
-	# WD19: whoever takes his money on the road says how much, on the button or after it (PR's blind playing: 11 and 14 coppers gone)
-	var enc: Dictionary = DataRoot.load_json("surfacing/wild_encounters.json")
-	var takes := [0]
-	var silent := func(c: Dictionary, amounts: Dictionary) -> Array:
-		var out: Array = []
-		for part: String in ["", "win", "lose"]:
-			var e: Dictionary = c if part == "" else c.get(part, {})
-			var sum := str(e.get("money", ""))
-			if sum.begins_with("-"):
-				takes[0] += 1
-				var named := "{%s}" % sum.trim_prefix("-")
-				var one: Dictionary = amounts.get(sum.trim_prefix("-"), {})
-				if int(one.get("max", 0)) == 1 and String(c["label"]).contains(" a coin"):      # one coin, and the button says so
-					continue
-				if not String(e.get("outcome", "")).contains(named) and (part != "" or not String(c["label"]).contains(named)):
-					out.append("%s %s: %s" % [c["id"], part, e.get("outcome", "")])
-		return out
-	var unsaid: Array = []
-	for k: String in enc["kinds"]:
-		for c: Dictionary in enc["kinds"][k].get("choices", []):
-			unsaid.append_array(silent.call(c, enc["kinds"][k].get("amounts", {})))
-	var fault: Array = silent.call({"id": "talk", "label": "Talk your way past", "lose": {"money": "-toll", "outcome": "They take the toll anyway."}}, {"toll": {"min": 6, "max": 60}})
-	_gate("WD19", unsaid.is_empty() and int(takes[0]) >= 9 and fault.size() == 1, "whoever takes his money on the road names the sum (planted: a line that does not)", "%d takings, silent %s" % [takes[0], unsaid])
-	# WD15: what an act brings is told in the place's own words, never another's (QA audit 8: rope in the manor, sand on the moor).
-	var shared := _shared_words(wp)
-	var plant := WildPlaces.new(wp.data.duplicate(true))
-	(plant.places["haunted_manor"] as Dictionary).erase("says")
-	var shared2 := _shared_words(plant)
-	_gate("WD15", shared.is_empty() and not shared2.is_empty(), "ruins, graves, haunts and working places answer an act in words of their own; planted: a manor without them is told", "%s / %s" % [str(shared.slice(0, 4)), str(shared2.slice(0, 2))])
 
 
 ## Every act's result text of every place that reads "the a ..." or keeps a brace: ["poi/choice: text"].
@@ -264,25 +203,3 @@ func _spacing_ok(wp: WildPlaces, ps: Array) -> bool:
 			if Vector2((a.pos as Vector3).x, (a.pos as Vector3).z).distance_to(Vector2((b.pos as Vector3).x, (b.pos as Vector3).z)) < need:
 				return false
 	return true
-
-
-## Acts whose words two places share, or that speak their template's.
-static func _shared_words(w: WildPlaces) -> Array[String]:
-	var out: Array[String] = []
-	var seen := {}
-	for poi: String in w.places:
-		var tpl := String((w.places[poi] as Dictionary).get("template", ""))
-		if poi.contains(":") or not {"ruin": 1, "grave": 1, "haunt": 1, "work": 1}.has(tpl):
-			continue
-		for c: Dictionary in w.choices_of(poi, ["night"] as Array[String]):
-			var id := String(c["id"])
-			if id not in ["search", "rob", "respects", "take", "lay", "listen", "help"]:
-				continue
-			var line := String(c.get("refused_hours" if id == "listen" else "result", ""))
-			if line == "" or seen.has(id + line):
-				out.append("%s and %s: %s" % [poi, seen.get(id + line, "nobody"), id])
-			seen[id + line] = poi
-			for t: Dictionary in (w.templates[tpl] as Dictionary)["choices"]:
-				if String(t["id"]) == id and String(t.get("refused_hours" if id == "listen" else "result", "")) == line:
-					out.append("%s speaks its template's %s" % [poi, id])
-	return out

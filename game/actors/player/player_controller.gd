@@ -73,10 +73,6 @@ const TP_TIGHT_SEC := 0.35
 const TP_AIM_HOLD_SEC := 0.12
 const TP_AIM_STAYS_SEC := 0.6     # the lens stays over his shoulder until his shot has come down, and so long after: it went home
                                   # at the release, and his own head was before the beast as the arrow came to it
-const HELD_DRAWS_IN := 0.125      # who holds at full draw looks closer: by so much the view narrows, so that a deer at 40 m is a target ...
-const HELD_AFTER_SEC := 0.25      # ... begins so long after he is at full draw,
-const HELD_IN_SEC := 1.4          # ... is in after so long,
-const HELD_OUT_SEC := 0.5         # ... and out again when his shot is down. Never with accessibility.motion_reduction
 const TP_AIM_LEFT := deg_to_rad(20.0)     # ... unless he turns from where he shot, or runs off
 const TP_AIM_RUNS := 3.6          # m/s
 static var watches_shots := true  # (off = a planted fault: test_aim_clear)
@@ -177,7 +173,6 @@ var input_enabled := true:
 		input_enabled = on
 		if not on:
 			_swing_t = _swing_s          # a page is open (the tree may stand still from this frame on): no turn is left over
-var muted_actions: Dictionary = {}    # lane DG: actions another pair of hands has now (ValleyWorks while the tools are out): not read here
 var camera_override := false      # tools place the camera themselves
 var cameras := true               # false: a headless input source (no camera / viewmodel)
 var hosted := false               # a host calls poll() in its fixed order; else _physics_process does
@@ -201,8 +196,6 @@ var _tp_clear_t := 0.0
 var _tp_tight_t := 0.0
 var _tp_aim_t := 0.0
 var _tp_aim_stays := 0.0
-var _held_t := 0.0
-var _held_in := 0.0                       # 0..1
 var _tp_aim_way := Vector2.ZERO           # yaw and pitch as he let go
 var _lock_angle := LOCK_SIDE_ANGLE        # P3: the locked camera's angle off the hero-target line now (unsigned side, eased)
 var _lock_side := 1.0                     # ... and which side of it the chosen angle is on
@@ -355,21 +348,7 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 
 func _effective_cam_fov() -> float:
 	var base := (fov_deg + _fp_aim_zoom_cur) if view == &"fp" else (tp_fov_deg + tp_fov_offset + _tp_fov_add_cur)
-	var fov := clampf(base + current_fov_offset, 30.0, 120.0)
-	if _held_in <= 0.0:
-		return fov
-	return rad_to_deg(2.0 * atan(tan(deg_to_rad(fov) * 0.5) * (1.0 - HELD_DRAWS_IN * smoothstep(0.0, 1.0, _held_in))))
-
-
-func _look_closer(eff_dt: float) -> void:
-	_held_t = _held_t + eff_dt if ranged_aiming and ranged_draw >= 0.98 else 0.0
-	var watches := not ranged_aiming and (shot_flies or view != &"fp" and _tp_aim_stays > 0.0)
-	if motion_reduction or is_locked():
-		_held_in = 0.0 if motion_reduction else move_toward(_held_in, 0.0, eff_dt / HELD_OUT_SEC)
-	elif _held_t >= HELD_AFTER_SEC:
-		_held_in = move_toward(_held_in, 1.0, eff_dt / HELD_IN_SEC)
-	elif not watches:
-		_held_in = move_toward(_held_in, 0.0, eff_dt / HELD_OUT_SEC)
+	return clampf(base + current_fov_offset, 30.0, 120.0)
 
 
 ## Sets the third-person shoulder offset (metres to the right, -0.40 to 0.40) and stores it when the prefs
@@ -403,7 +382,7 @@ func _setup_cameras() -> void:
 	set_view(&"fp")
 
 
-## Ensures all 133 canonical actions from data/input/actions.json exist in Godot's InputMap (idempotent, fast).
+## Ensures all 131 canonical actions from data/input/actions.json exist in Godot's InputMap (idempotent, fast).
 ## Does not clobber already-registered custom bindings unless `force_apply` is true.
 static func _ensure_actions(binder: InputBinder = null, p_slot: int = -1, force_apply: bool = false) -> void:
 	if not force_apply:
@@ -953,7 +932,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _pressed(a: StringName) -> bool:
-	return input_enabled and InputMap.has_action(a) and not muted_actions.has(a) and Input.is_action_pressed(a)
+	return input_enabled and InputMap.has_action(a) and Input.is_action_pressed(a)
 
 
 func _strength(a: StringName) -> float:
@@ -1678,7 +1657,6 @@ func update_camera(dt: float = -1.0) -> void:
 		return
 	var eff_dt := dt if dt >= 0.0 else (get_process_delta_time() if is_inside_tree() else (1.0 / 60.0))
 	eff_dt = clampf(eff_dt, 0.0, 0.05)
-	_look_closer(eff_dt)
 	var body := TickSmooth.at(actor)                          # where he is drawn, between two ticks
 	var drawn := body * actor.global_transform.affine_inverse()
 	var trauma := _shake

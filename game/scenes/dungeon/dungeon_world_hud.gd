@@ -5,9 +5,8 @@ extends RefCounted
 ## data and item ledger, bound with the vault as the one known site. The vault keeps its own walker and prompts;
 ## while any orchestrator modal is open the walker stops and gives the mouse back (dungeon.gd).
 
-const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const WorldHudT := preload("res://ui/world_hud_orchestrator.gd")
-const PLACE_NAME := "dungeon.hazards_warden.the_sunken_vault"
+const PLACE_NAME := "The Sunken Vault"
 const VAULT_SEED := 0x5A17
 const VAULT_SETTLEMENT := (4 << 56) | 0x5A17
 
@@ -31,19 +30,19 @@ static func mount(scene: Node, local_slot: int, actor_id: int, automated: bool) 
 		"quest_kind": "rumour",
 		"situation_kind": "dark_place_visit",
 		"settlement_id": VAULT_SETTLEMENT,
-		"settlement_name": ScreenWords.w(PLACE_NAME),
-		"giver_name": ScreenWords.w("dungeon.world_hud.the_drowned_stair"),
+		"settlement_name": PLACE_NAME,
+		"giver_name": "the drowned stair",
 		"state": "active",
 		"state_token": "open",
 		"clock": {"clock_kind": "standard", "days_remaining": 3, "urgency_tier": "calm", "stage": "simmer", "urgency": 0.3},
 		"surfaces": {
-			"title": ScreenWords.w("dungeon.world_hud.beneath_the_sunken_vault"),
-			"objective": ScreenWords.w("dungeon.world_hud.find_saint_aldrics_reliquary_in"),
+			"title": "Beneath the Sunken Vault",
+			"objective": "Find Saint Aldric's reliquary in the flooded nave, and mind the brass slits in the flagstones.",
 		},
 	}, 0)
 	var crafting := CraftingData.new()
 	var ledger := ItemLedger.new(crafting, VAULT_SEED, VAULT_SETTLEMENT, 0)
-	ledger.join_player(local_slot, actor_id, ScreenWords.w("dungeon.world_hud.wayfarer"), ScreenWords.w(PLACE_NAME), "hearthfolk", 45)
+	ledger.join_player(local_slot, actor_id, "Wayfarer", PLACE_NAME, "hearthfolk", 45)
 
 	hud.bind_world({
 		"player_slot": local_slot,
@@ -56,19 +55,19 @@ static func mount(scene: Node, local_slot: int, actor_id: int, automated: bool) 
 		"origin_culture": "hearthfolk",
 		"settlement_culture": "hearthfolk",
 		"settlement_id": VAULT_SETTLEMENT,
-		"place_name": ScreenWords.w(PLACE_NAME),
+		"place_name": PLACE_NAME,
 		"sites": [{
 			"id": VAULT_SETTLEMENT,
-			"name": ScreenWords.w(PLACE_NAME),
+			"name": PLACE_NAME,
 			"kind": "dungeon",
 			"culture": "hearthfolk",
 			"x": 0.0,
 			"y": 0.0,
 			"discovered": true,
 		}],
-		"opening_hook": ScreenWords.w("dungeon.world_hud.cold_water_stands_in_the_nave"),
+		"opening_hook": "Cold water stands in the nave. Something old keeps its seals.",
 		"tick": 0,
-		"weather": ScreenWords.w("dungeon.world_hud.underground"),
+		"weather": "Underground",
 		"save_dir": "",
 	})
 	if hud.onboarding_overlay != null:

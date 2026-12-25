@@ -127,7 +127,7 @@ static func walker(s: ValleySession, slot: int) -> Dictionary:
 
 
 static func reeve_name(eid: int) -> String:
-	var names: Array = cfg().get("reeves", [""])
+	var names: Array = cfg().get("reeves", ["Aldous Thorn"])
 	return String(names[posmod(eid, names.size())])
 
 

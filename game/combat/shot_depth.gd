@@ -95,8 +95,7 @@ func along(lens: Vector3, fwd: Vector3, from: Vector3, speed: float, far: float,
 			continue
 		var then := meets(m, from, speed)
 		var off := maxf(0.0, beside_deg(lens, fwd, mid, then) - rad_to_deg(atan(float(m["half"]) / maxf(0.5, mid.distance_to(lens)))))
-		# an even slope: eased at its ends it is half as steep again in the middle, and the shot rose 0.75 degrees for a tenth of the look
-		var w := clampf(inverse_lerp(GONE_DEG, FULL_DEG, off), 0.0, 1.0) if fades else float(off < FULL_DEG)
+		var w := 1.0 - smoothstep(FULL_DEG, GONE_DEG, off) if fades else float(off < FULL_DEG)
 		if w <= 0.0:
 			continue
 		if bool(sees.call(mid)):
