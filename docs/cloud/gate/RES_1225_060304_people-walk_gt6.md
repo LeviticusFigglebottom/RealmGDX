@@ -1,6 +1,6 @@
 # Result 1225_060304_people-walk_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-people-walk @ 9e03991f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 4 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_elbows, test_worn_tools, test_headgear, test_body_rules, test_prop_solids, and test_place_bodies_stand parts 1 (lighthouse to wayshrine) and 2 (shepherd_hut to peat_cuttings), 06:05 UTC. **What is not named here is free.**
 
@@ -13,6 +13,7 @@ taken by GT6: suites test_elbows, test_worn_tools, test_headgear, test_body_rule
 | test_prop_solids | 9e03991f | pass | 32 | 3.1 | 0 |
 | test_elbows (traced) | 9e03991f | **FAIL** rc=2 | 48 | 3.2 | 0 |
 | test_elbows (along_the_arm) | 9e03991f | **FAIL** rc=2 | 48 | 3.2 | 0 |
+| test_elbows (every_surface) | 9e03991f | **FAIL** rc=2 | 50 | 3.2 | 0 |
 
 **test_elbows** @ 9e03991f (rc=2, 50 s)
 ```
@@ -80,6 +81,26 @@ test_elbows (along_the_arm) @ 9e03991f, lines asked for:
   GT6 clanfolk m elder, standing, l: tested 0.023 | shoulder is 27.0 cm up | upper arm's skin from 1.7 to 26.8 | forearm's from -25.8 to 2.4 | centimetres with no skin of either: []
   GT6 clanfolk m elder, walking, r: tested 0.023 | shoulder is 27.8 cm up | upper arm's skin from 1.7 to 27.6 | forearm's from -25.3 to 2.5 | centimetres with no skin of either: []
   GT6 clanfolk m elder, walking, l: tested 0.023 | shoulder is 27.0 cm up | upper arm's skin from 1.7 to 26.8 | forearm's from -24.3 to 2.5 | centimetres with no skin of either: []
+FAIL EL2 native bones: no air at the elbow  [0.110 m to the skin: hearthfolk f child, walking, r upper]
+FAIL EL2 script: no air at the elbow  [0.110 m to the skin: hearthfolk f child, walking, r upper]
+```
+
+**test_elbows (every_surface)** @ 9e03991f (rc=2, 50 s)
+```
+FAIL EL2 native bones: no air at the elbow  [0.110 m to the skin: hearthfolk f child, walking, r upper]
+FAIL EL2 script: no air at the elbow  [0.110 m to the skin: hearthfolk f child, walking, r upper]
+```
+
+test_elbows (every_surface) @ 9e03991f, lines asked for:
+```
+  GT6 hearthfolk f adult, standing, r: tested 0.094 | skins 1 | Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Skin:1 surfaces | upper arm's corners by mesh and surface [from, to, how many] { "Skin/0": [9.40211191773415, 25.3770917654037, 408] }
+  GT6 hearthfolk m adult, standing, r: tested 0.082 | skins 1 | Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Skin:1 surfaces | upper arm's corners by mesh and surface [from, to, how many] { "Skin/0": [8.16537886857986, 27.089861035347, 576] }
+  GT6 hearthfolk f child, standing, r: tested 0.106 | skins 1 | Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Skin:1 surfaces | upper arm's corners by mesh and surface [from, to, how many] { "Skin/0": [10.5611644685268, 19.8436811566353, 224] }
+  GT6 hearthfolk m child, standing, r: tested 0.087 | skins 1 | Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Skin:1 surfaces | upper arm's corners by mesh and surface [from, to, how many] { "Skin/0": [8.70778113603592, 21.2127849459648, 272] }
+  GT6 fjordfolk f elder, standing, r: tested 0.034 | skins 1 | Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Skin:1 surfaces | upper arm's corners by mesh and surface [from, to, how many] { "Skin/0": [3.23468036949635, 25.5617409944534, 528] }
+  GT6 fjordfolk m adult, standing, r: tested 0.064 | skins 1 | Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Skin:1 surfaces | upper arm's corners by mesh and surface [from, to, how many] { "Skin/0": [6.23094700276852, 31.6701650619507, 1128] }
+  GT6 wellfolk f adult, standing, r: tested 0.021 | skins 1 | Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Skin:1 surfaces | upper arm's corners by mesh and surface [from, to, how many] { "Skin/0": [1.87587216496468, 27.2959738969803, 592] }
+  GT6 clanfolk m elder, standing, r: tested 0.023 | skins 1 | Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Mesh:1 surfaces hidden, Skin:1 surfaces | upper arm's corners by mesh and surface [from, to, how many] { "Skin/0": [1.68965440243483, 26.8722951412201, 600] }
 FAIL EL2 native bones: no air at the elbow  [0.110 m to the skin: hearthfolk f child, walking, r upper]
 FAIL EL2 script: no air at the elbow  [0.110 m to the skin: hearthfolk f child, walking, r upper]
 ```
