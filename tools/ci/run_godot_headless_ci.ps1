@@ -898,12 +898,14 @@ $godotSuites = @(
     # Cloud SK's eight strange places: the isle climbed, the garden walked through, the shrine's two hours, the lake that keeps off, water that climbs (~1 min).
     @{ Name = "test_sk_bodies"; Script = "res://tests/sk/test_sk_bodies.gd" },
     @{ Name = "test_w_bodies"; Script = "res://world/pois/bodies/w/tests/test_w_bodies.gd" },
+    @{ Name = "test_w_bridges"; Script = "res://world/pois/bodies/w/tests/test_w_bridges.gd" },
     @{ Name = "test_place_bodies_walk"; Script = "res://tests/wild/test_place_bodies_walk.gd" },
     @{ Name = "test_place_bodies_stand"; Script = "res://tests/wild/test_place_bodies_stand.gd" },
     # Lane creatures: the seven places of beasts (forms, walls, who is there by the hour), and the dens' grown beasts as live foes.
     @{ Name = "test_beast_places"; Script = "res://world/wild/beasts/tests/test_beast_places.gd" },
     @{ Name = "test_beast_lairs"; Script = "res://world/wild/beasts/tests/test_beast_lairs.gd" },
     @{ Name = "test_places_apart"; Script = "res://tests/wild/test_places_apart.gd" },
+    @{ Name = "test_country_elders"; Script = "res://tests/wild/test_country_elders.gd" },
     @{ Name = "test_region_site_out"; Script = "res://world/region/tests/test_region_site_out.gd" },
     @{ Name = "test_ct_bodies"; Script = "res://tests/bodies/test_ct_bodies.gd" },
     # lane DG bodies A: graves, ruins and fields of the dead: three of a kind in two lands, a walk to every hook, what was done to them (~1 min).
