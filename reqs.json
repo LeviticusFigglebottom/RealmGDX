@@ -387,5 +387,13 @@
  "1225_084846_weapons_gt3": {
   "branch": "claude/prod-weapons-cloak",
   "commit": "63b780546"
+ },
+ "1225_090533_perf-quick2_gt3": {
+  "branch": "claude/prod-perf-quicksave",
+  "commit": "ac9583f1d"
+ },
+ "1225_093002_unlisted-wide_gt3": {
+  "branch": "claude/cloud-z-batch9",
+  "commit": "e6a20152c"
  }
 }
