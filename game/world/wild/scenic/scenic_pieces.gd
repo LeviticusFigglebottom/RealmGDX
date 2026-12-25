@@ -51,6 +51,7 @@ static func make(id: String, key: int, ground := Callable(), level := 0) -> Dict
 		out["solids"] = m.get(&"solids")
 		out["water"] = m.get(&"still")
 		out["trees"] = m.get(&"trees")
+		out["lost"] = m.get(&"lost")
 		var ni: PackedInt32Array = m.get(&"night_ix")
 		if not ni.is_empty():
 			var na: Array = (out["arrays"] as Array).duplicate()
