@@ -4,6 +4,8 @@
 
 **Taken by GT10, 15:40 UTC, whole, five runs.** An import comes first.
 
+**All green; the one red row is the planted run's (PN1), which finds its fault as it should.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | f695b909 | pass | 110 | 3.2 | 0 |
