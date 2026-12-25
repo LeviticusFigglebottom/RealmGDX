@@ -127,12 +127,17 @@ func _card_at(p: Variant, id: String, wear: Dictionary) -> String:
 			if await _stand_near(p, at, yaw, 30.0):
 				break
 	await _up(p, pl, id)
-	for _i in 3:
+	var title := String((pl.wp.places[String(pl.plan_row(id)["poi"])] as Dictionary)["title"]).trim_prefix("the ")
+	for _i in 4:
 		await _come(p, at)
 		await p.key("E")
 		await p.frames(6)
-		if p.card_ids().size() > 0 and "leave" in p.card_ids():
-			return p.card_text()
+		var text: String = p.card_text()
+		if "leave" in p.card_ids() and text.containsn(title):
+			return text
+		print("    not its card: '%s', prompt '%s'" % [text.left(160).replace("\n", " "), p.hud_prompt()])      # somebody met him there first
+		if "leave" in p.card_ids():
+			await p.press_card("leave")
 		await p.close_all()
 	return ""
 
@@ -241,7 +246,7 @@ func _worth(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	await p.frames(60)
 	var after := await _card_at(p, id, wear)
 	await p.close_all()
-	_gate("WO4 " + kind, again != "" and after.contains(again), "after a week it shows what became of it, and after a load the same", "%s | to look at: %s after the act, %s a week later" % [again, "changed" if look1 != look0 else "the same", "changed" if look2 != look0 else "as at first"])
+	_gate("WO4 " + kind, again != "" and after.contains(again), "after a week it shows what became of it, and after a load the same", "%s | to look at: %s after the act, %s a week later" % [again if again != "" else "its card: " + text.left(300).replace("\n", " "), "changed" if look1 != look0 else "the same", "changed" if look2 != look0 else "as at first"])
 	print("ROW|%s|%s|%s|%s|%s|%s" % [kind, ", ".join(draws), ", ".join(hands) + ("; asks: " + ", ".join(asks) if not asks.is_empty() else ""), ", ".join(carries) + ("; he is told: " + knows.left(110) if knows != "" else ""),
 		again + (" (and looks other than at first)" if look2 != look0 else ""), said])
 
