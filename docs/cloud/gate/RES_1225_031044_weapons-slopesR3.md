@@ -6,6 +6,8 @@ Taken by GT6, 25 December 03:11 UTC.
 
 **test_river_fall, 12 of 13: row F is as it was on R2** (f19aa4c9, GT10): 13 low faces across 381836 corners of water, at most 0.163 m down over one quad, the same numbers. So this commit ("a rapid is no row of steps either") does not reach them. The river joins Belorgard and its pages to 0.0000 m, and the pager's height is the sheet's.
 
+The other three suites are green: every script loads, we_water_unit, water.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_river_fall | 24d707b1 | **FAIL** rc=1 | 76 | 3.5 | 0 |
