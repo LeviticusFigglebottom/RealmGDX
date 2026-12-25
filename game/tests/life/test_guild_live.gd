@@ -203,7 +203,7 @@ func _run() -> void:
 	(rolls["%s|%s" % [sid, trade]] as Dictionary)["until"] = int(TownLife.today(c.v))      # STAGED: his year, not waited out
 	told.clear()
 	await _days(2)
-	var over := told.filter(func(x: String) -> bool: return x.contains("on the roll of"))
+	var over := (c.v.session.surfaces.player_state(_slot()).get("journal", []) as Array).map(func(jr: Dictionary) -> String: return String(jr.get("body", ""))).filter(func(x: String) -> bool: return x.contains("on the roll of"))
 	c.gate("GU5", kept and over.size() == 1 and _guild().stands(c.tl(), c.v, shop) == 0, "on the roll after F5 and F9; its end is told once", "kept %s, %s" % [kept, str(over)])
 
 	# ---- a cheat

@@ -262,4 +262,6 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 		if int(r["until"]) >= 0 and today > int(r["until"]) and not bool(r["told"]):
 			r["told"] = true
 			(rec["rolls"] as Dictionary)[k] = r
-			tl.call(&"_toast", lv, word("over", {"trade": trade_name(k.get_slice("|", 1)), "town": TownBank._town_name(tl, lv, k.get_slice("|", 0))}))
+			var line := word("over", {"trade": trade_name(k.get_slice("|", 1)), "town": TownBank._town_name(tl, lv, k.get_slice("|", 0))})
+			tl.call(&"_toast", lv, line)
+			TownBank.write_down(s, TownLife._slot(lv), word("over_title"), line)

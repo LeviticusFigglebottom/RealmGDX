@@ -194,6 +194,7 @@
    "not_on_it": "\"Dues are for those on the roll. Join first.\"",
    "not_you": "\"Not you. Not before {day}.\"",
    "struck": "By evening the guild of {trade} has struck you from its good books. Until {day} their shops ask more of you.",
+   "over_title": "The guild's roll",
    "over": "Your time on the roll of {trade} in {town} is over. The hall will take you again, for the usual."
   }
  }
