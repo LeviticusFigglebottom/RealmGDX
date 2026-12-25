@@ -136,6 +136,135 @@
   "quiet": ["\"Nothing,\" says {who}. The others think about it, and nod. It was a good day, then.", "{who} thinks. \"The grey hen has come back,\" somebody says at last. That is the news, and it is good news."]
  },
  "quarters": {
+  "heart": {"name": "next door", "today": [
+   {"if": "feast", "say": "They have only carried their cups over the step."},
+   {"if": "crisis_famine", "say": "They heard every pot set down in here all week, and which were empty."},
+   {"if": "", "say": "They live within a shout of the bar, and it shows."},
+   {"if": "", "say": "They have seen everybody who came and went today, and are ready to discuss it."}]},
+  "farmyard": {"name": "the farmyard", "today": [
+   {"if": "market", "say": "They drove two calves in and came back with one, a hat, and an argument."},
+   {"if": "feast", "say": "The beasts were fed early today, and know something is up."},
+   {"if": "", "say": "A sow farrowed at noon. Eleven, and everybody has the number right."},
+   {"if": "", "say": "They have left the smallest one to mind the hens, and do not trust him."}]},
+  "mill_yard": {"name": "the mill", "today": [
+   {"if": "crisis_famine", "say": "The stones stood still today. They do not know what to do with a quiet mill."},
+   {"if": "rest", "say": "The wheel was tied up for the day, and they slept badly without it."},
+   {"if": "", "say": "They are white to the eyebrows and leave prints on the pots."},
+   {"if": "", "say": "The stones ran from dark to dark, and they are still speaking over them."}]},
+  "landing": {"name": "the landing", "today": [
+   {"if": "crisis_war", "say": "Nobody takes a boat past the bend now, and nobody says why he does not."},
+   {"if": "market", "say": "They were out before light, so that it could be called fresh."},
+   {"if": "", "say": "The nets are up on the poles, and so, nearly, are they."},
+   {"if": "", "say": "Something big went through the nets at noon. It has grown since."}]},
+  "saw_yard": {"name": "the saw yard", "today": [
+   {"if": "rest", "say": "The saw hung still today, and they could hear the birds. They did not care for it."},
+   {"if": "crisis_war", "say": "They have cut nothing but stakes this week."},
+   {"if": "", "say": "There is sawdust in the beer before they have touched it."},
+   {"if": "", "say": "They felled one today that was older than the village, and took their hats off first."}]},
+  "pit_head": {"name": "the pit head", "today": [
+   {"if": "rest", "say": "They have been above ground all day and squinted at it."},
+   {"if": "crisis_war", "say": "Ore is wanted by the cart, and they are paid by the promise."},
+   {"if": "", "say": "They count themselves when they sit down. It is a habit, and nobody jokes about it."},
+   {"if": "", "say": "Everybody came up today. They drink to that first, every night."}]},
+  "forge_yard": {"name": "the forges", "today": [
+   {"if": "rest", "say": "The fires are banked, and they keep looking at the door as if one might have got out."},
+   {"if": "crisis_war", "say": "They have made the same thing two hundred times this week, and it is not a ploughshare."},
+   {"if": "", "say": "They hold the pots as if they were hot."},
+   {"if": "", "say": "They speak slowly and loudly, and hear about half."}]},
+  "fold": {"name": "the fold and the looms", "today": [
+   {"if": "market", "say": "The blue sold, the brown did not, and it was not the brown's fault."},
+   {"if": "", "say": "One of them has wool on the left side only, and will not explain it."},
+   {"if": "", "say": "They have counted sheep all day, and fight to stay awake."}]},
+  "posting_yard": {"name": "the posting yard", "today": [
+   {"if": "crisis_war", "say": "Three riders changed horses today, and none of them stopped to eat."},
+   {"if": "market", "say": "Forty carts through the yard since morning. They have a word for each carter."},
+   {"if": "", "say": "They have had the road's news before the road had it."},
+   {"if": "", "say": "A grey went lame at the bar, and four men know four reasons."}]},
+  "orchard_yard": {"name": "the orchard", "today": [
+   {"if": "feast", "say": "It was their barrel that was opened first, and they are watching it go."},
+   {"if": "", "say": "They have brought their own jug, and the keeper pretends not to see."},
+   {"if": "", "say": "There was a wasp in the press. There always is. They tell it each time."}]},
+  "salt_pans": {"name": "the pans", "today": [
+   {"if": "market", "say": "The white heaps went down by a third today, and their backs with them."},
+   {"if": "", "say": "They drink the first one standing. Nobody else in here knows what thirst is."},
+   {"if": "", "say": "Their hands are cracked, and they salt nothing on their plates."}]},
+  "pilgrims_close": {"name": "the pilgrims' close", "today": [
+   {"if": "rest", "say": "The queue went twice round the yard today, and everyone in it was first."},
+   {"if": "feast", "say": "They have sold every candle but the bent ones."},
+   {"if": "", "say": "They have washed strangers' feet all day and keep their own boots on."},
+   {"if": "", "say": "Somebody was cured today, or says so. It was good for trade."}]},
+  "post": {"name": "the post", "today": [
+   {"if": "crisis_war", "say": "They have one ear in here and the other on the palisade."},
+   {"if": "crisis_siege", "say": "They came in by turns, and will go out by turns."},
+   {"if": "", "say": "They sit with their backs to the wall, all of them, so that end of the room is full."},
+   {"if": "", "say": "Nothing came out of the trees today. They looked at them all the same."}]},
+  "pens": {"name": "the great pens", "today": [
+   {"if": "market", "say": "Two hundred head went by the rail today, and they can describe each."},
+   {"if": "", "say": "There is dust on them to the hat, and a clean line under it."},
+   {"if": "", "say": "A bull got out at noon. It is back. So is most of the fence."}]},
+  "hide_yard": {"name": "the frames", "today": [
+   {"if": "market", "say": "The good furs went to somebody who will never be cold."},
+   {"if": "", "say": "People leave them a little room on the bench. They have stopped asking why."},
+   {"if": "", "say": "They have seen tracks up by the water that they do not agree about."}]},
+  "market_green": {"name": "the market green", "today": [
+   {"if": "market", "say": "It was their one day in seven, and they have been a town since dawn."},
+   {"if": "", "say": "The green was empty today but for a goose. They have talked of little else."},
+   {"if": "", "say": "They have put the posts straight for next time. It takes three men and an opinion."}]},
+  "inns": {"name": "two doors down", "today": [
+   {"if": "market", "say": "Every bed over there is sold twice, so they have come here to sit."},
+   {"if": "", "say": "They pour for others all day, and like to see how it is done elsewhere."},
+   {"if": "", "say": "They have come to look at the prices, and stayed to complain of them."}]},
+  "old_core": {"name": "the old town", "today": [
+   {"if": "fire", "say": "Their lanes are narrow and their roofs touch. They keep going to the door to look."},
+   {"if": "feast", "say": "They keep it as it was kept before there was a market here, and tell everybody."},
+   {"if": "", "say": "They were here first, and are fair about it if one remembers it."},
+   {"if": "", "say": "A step gave way in their lane today. It had been there since the ford."}]},
+  "industry": {"name": "the works", "today": [
+   {"if": "rest", "say": "The vats were covered today. One can sit beside them, for once."},
+   {"if": "crisis_plague", "say": "They say the smoke keeps it off, and nobody argues with a full bench."},
+   {"if": "", "say": "One arm is blue to the elbow, on every one of them. Next week it will be the red vat."},
+   {"if": "", "say": "The keeper has opened a window. They did not take it amiss."}]},
+  "stores": {"name": "the stores", "today": [
+   {"if": "crisis_famine", "say": "They know to the sack what is left, and are asked it in every tone there is."},
+   {"if": "crisis_siege", "say": "They have the keys on them, and a hand on the keys."},
+   {"if": "", "say": "They have carried winter up a ladder all day, by the sack."},
+   {"if": "", "say": "The cat had her kittens in the barley. The barley stays where it is."}]},
+  "clan": {"name": "their own quarter", "today": [
+   {"if": "feast", "say": "They have kept it in their own hall already, and have come to keep it again with the others."},
+   {"if": "crisis_unrest", "say": "They sit together tonight, and count each other without seeming to."},
+   {"if": "", "say": "They have their own word for this beer, and the keeper has learnt it."},
+   {"if": "", "say": "Two of them are not on speaking terms, and a cousin sits between them to pass it on."}]},
+  "homes": {"name": "the houses round about", "today": [
+   {"if": "rest", "say": "They have mended, scrubbed and hung things straight all day, and call it rest."},
+   {"if": "fire", "say": "It was near enough to theirs to carry the beds out."},
+   {"if": "", "say": "Somebody's child has a tooth, and the whole street slept badly."},
+   {"if": "", "say": "They have come for one, and have said so to each other all along the lane."}]},
+  "foreign": {"name": "the foreigners' quarter", "today": [
+   {"if": "crisis_war", "say": "They have been asked today, politely, whose side they are on."},
+   {"if": "market", "say": "They sold what nobody here can name, and nobody asked."},
+   {"if": "", "say": "They drink it warm, and the rest of the room looks away."},
+   {"if": "", "say": "A letter came for one of them, and has been read aloud in two languages."}]},
+  "poor": {"name": "the low quarter", "today": [
+   {"if": "fire", "say": "It was one of theirs that burned. The next one leans on it."},
+   {"if": "crisis_famine", "say": "They have one pot between them and pass it on without looking."},
+   {"if": "market", "say": "They have carried other people's baskets since dawn, and been paid for most of them."},
+   {"if": "", "say": "They stand nearest the door, from habit."},
+   {"if": "", "say": "There was work today for whoever came first, and these came first."}]},
+  "garrison": {"name": "the garrison", "today": [
+   {"if": "crisis_war", "say": "They have been told nothing, which tells them everything."},
+   {"if": "curfew", "say": "They will be ringing you all home in an hour, and drink accordingly."},
+   {"if": "", "say": "They have drilled since six against straw men, and claim to have won."},
+   {"if": "", "say": "One of them has lost a key today. The others are being very helpful about it."}]},
+  "castle": {"name": "the castle", "today": [
+   {"if": "crisis_siege", "say": "They look at the door each time it opens, and then at each other."},
+   {"if": "feast", "say": "They have served forty upstairs, and would like, for once, to be sat."},
+   {"if": "", "say": "They have an hour, and have brought their own cups."},
+   {"if": "", "say": "They were told to say nothing of who came today, and do it so that everybody notices."}]},
+  "games": {"name": "the games", "today": [
+   {"if": "feast", "say": "They have fallen off things for the public since noon."},
+   {"if": "rest", "say": "Full benches today, and a knee that will not be the same."},
+   {"if": "", "say": "One has a black eye and the purse to go with it."},
+   {"if": "", "say": "They are still laughing at something that went wrong in the second act."}]},
   "market": {"name": "the market", "today": [
    {"if": "fire", "say": "There is a smell of smoke on all of them, and nobody mentions it first."},
    {"if": "crisis_siege", "say": "There is nothing left on the stalls to stay up for."},

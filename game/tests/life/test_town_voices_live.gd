@@ -6,6 +6,9 @@ extends SceneTree
 ##   TV3  no child speaks of prices, harvests or proclamations
 ##   TV5  he buys at a stall by its card; the next day its keeper says so first, and after F5 and F9 on the day after that again
 ##   TV6  in one place on one day no greeting comes twice
+##   TV7  a change of the laws is told one law a person, each once in the place, and no edict is read out (QA AUDIT_10 row 5; STAGED: the change)
+##   TV8  whoever keeps a house and stands at its door is spoken to by a row of the house's card (row 7; STAGED: where they stand)
+##   TV9  the bells are those of the place he is in (row 3)
 ##   TV4  after F5 and F9 they still have something to say
 ## It prints every sentence, and how often a greeting came twice.
 ##   godot --headless --path game --script res://tests/life/test_town_voices_live.gd
@@ -35,10 +38,17 @@ func _run() -> void:
 	var greet_twice: Array = []
 	var customer: Array = []                # [place's record id, keeper's key, name, what the card said]
 	var recalled := ""
+	var laws: Array = []
+	var at_door: Array = []
+	var bells: Array = []
 	for rec: Dictionary in SettlementServices.design_of(c.v).settlement_recs:
 		await c.pass_to_hour(10.0)
 		await c.into(rec)
 		var before := {}
+		var book := RealmLawBook.of(c.v.session)
+		book.change = {"tick": book._now(), "sid": int(rec["settlement_id"]), "realm": "Testmark", "ruler": "Ada", "new": "realm", "rows": [["tolls", "in", "Bridge Penny"], ["alms", "in", "Poor Loaf"], ["curfew", "out", "Covered Fire"]]}
+		var told := {}
+		bells.append(TownRhythm.in_earshot(c.v) == "s%d" % int(rec["settlement_id"]))
 		var n_place := 0
 		for day in 2:
 			if day == 1:
@@ -52,6 +62,8 @@ func _run() -> void:
 			var said := {}
 			var greets := {}
 			var see := 0
+			if day == 0:
+				at_door.append(await _at_door(rec, tw))
 			if day == 0 and customer.is_empty():
 				customer = await _buy(rec, tw)
 			elif day == 1 and not customer.is_empty() and customer[0] == rec["id"]:
@@ -76,6 +88,11 @@ func _run() -> void:
 						if greets.has(text):
 							greet_twice.append("%s day %d: %s" % [rec["name"], day, text])
 						greets[text] = true
+					if text in _law_says():
+						laws.append("twice: " + text if told.has(text) else "")
+						told[text] = true
+					elif text.contains("From today") or text.contains("struck out"):
+						laws.append("an edict: " + text)
 					if a.age == "child" and String(l.get("kind", "")) in ["town", "news"]:
 						grown.append(text)
 				talk.close()
@@ -92,6 +109,9 @@ func _run() -> void:
 	c.gate("TV1", places == 3 and twice.is_empty(), "in %d places each says a thing of their own, once a day" % places, str(twice.slice(0, 5)))
 	c.gate("TV2", few.is_empty(), "one in three names something one can go and see", str(few))
 	c.gate("TV3", grown.is_empty(), "no child talks like an alderman", str(grown.slice(0, 4)))
+	c.gate("TV7", laws.size() >= 3 and laws.all(func(x: String) -> bool: return x == ""), "of new laws each person tells one, each once: %d told" % laws.size(), str(laws))
+	c.gate("TV8", at_door.has("ok") and not at_door.has("bad"), "who keeps a house and stands at its door is spoken to from its card", str(at_door))
+	c.gate("TV9", bells.size() == 3 and not bells.has(false), "the bells are those of the place he is in", str(bells))
 	await c.save_load()
 	await c.seconds(2.0)
 	var again := SettlementTalk.of(c.v)
@@ -111,6 +131,39 @@ func _run() -> void:
 	c.gate("TV4", after >= 3, "after F5 and F9 they still have something to say", str(after))
 	print("  %d talks" % heard)
 	quit(await c.end("TOWN VOICES"))
+
+
+func _law_says() -> Array:
+	var s: Dictionary = RealmLaws.words_doc()["folk_says"]
+	return [s["tolls"]["in"], s["alms"]["in"], s["curfew"]["out"], String(s["new"]["realm"]).replace("{realm}", "Testmark")]
+
+
+## Puts the keeper of a house of the place before its door and opens its card: "ok", "bad", or "" when no keeper of a house is about.
+func _at_door(rec: Dictionary, tw: SettlementCrowd.Town) -> String:
+	var tl := ValleyLife.of(c.v).provider("townlife") as TownLife
+	for b: Dictionary in tl.businesses(c.v):
+		if String(b["sid"]) != "s%d" % int(rec["settlement_id"]):
+			continue
+		for a: SettlementCrowd.Agent in tw.agents:
+			if a.name != String(b["keeper"]):
+				continue
+			var was := [a.pos2, a.drawn, a.phase]
+			a.pos2 = Vector2((b["pos"] as Vector3).x + 1.5, (b["pos"] as Vector3).z)
+			a.drawn = true
+			a.phase = SettlementCrowd.PH_AT
+			tl.open_card(c.v, b)
+			var has: bool = c.D.card_ids().has("talk")
+			tl.choose(c.v, "talk")
+			var good: bool = has and not tl.card_open() and SettlementTalk.of(c.v).talking_key == a.key
+			SettlementTalk.of(c.v).close()
+			a.pos2 = was[0]
+			a.drawn = was[1]
+			a.phase = was[2]
+			tl.open_card(c.v, b)
+			var gone: bool = (was[0] as Vector2).distance_to(Vector2((b["pos"] as Vector3).x, (b["pos"] as Vector3).z)) <= SettlementServices.TALK_M or not c.D.card_ids().has("talk")
+			tl.put_down()
+			return "ok" if good and gone else "bad"
+	return ""
 
 
 ## Buys one thing at a kept stall of the place, by E and the card's button. (STAGED: the purse.)

@@ -452,7 +452,7 @@
           "id": "stop",
           "text": "It can't be done by dark. Leave it.",
           "hint": "The timber lies where it is, and the gap is open.",
-          "result": "{comer} nods, and goes on holding the end of the beam for a while.",
+          "result": "{comer} nods, and goes on keeping the end of the beam up for a while.",
           "next": "b10"
         }
       ],

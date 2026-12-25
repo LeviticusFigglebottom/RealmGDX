@@ -788,6 +788,7 @@ func answer_all(slot: int) -> int:
 	var ids: Array = []
 	for ch: Dictionary in charges_here(slot):       # another realm's watch still has its own to ask
 		ids.append(int(ch.crime_id))
+		TownMemory.answered(session, slot, int(ch.sid))
 	var removed := c.trials.resolve_crimes(slot, ids)
 	var pid := int(deeds().call(&"person_of", slot))
 	var evs: Array = s.events.keys()
@@ -1045,6 +1046,7 @@ func answer_charges(slot: int, charges: Array) -> int:
 	var ids: Array = []
 	for ch: Dictionary in charges:
 		ids.append(int(ch.crime_id))
+		TownMemory.answered(session, slot, int(ch.get("sid", 0)))
 		if int(ch.get("ev", 0)) != 0 and s != null:
 			PeopleSim._close_warrant(s, int(ch.ev))
 	_st(slot).erase("word_until")
