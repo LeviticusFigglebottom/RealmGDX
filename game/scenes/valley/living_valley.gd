@@ -4609,6 +4609,7 @@ func _toward_camera(from: Vector3) -> Vector3:
 ## at the release and he has not turned, such a shot goes from where the lens stood at the press. Every other shot (held,
 ## turned, or on somebody as it leaves) goes where the crosshair is.
 const QUICK_SHOT_S := 0.5
+const SHOT_WATCHED_S := 1.6        # what flies longer is far out: the lens goes home
 const QUICK_SHOT_TURN_DEG := 3.0
 var _press_id := -1
 var _press_t := 0.0
@@ -5651,6 +5652,8 @@ func _tick_live_combat(dt: float) -> void:
 	wind_aim.tick(self, dt, _shot_in_hand(drawing, active_arch))
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.ranged_aiming = drawing
+		player_ctrl.shot_flies = _active_projectiles.any(func(p: RangedArrowProjectile) -> bool:
+			return is_instance_valid(p) and p.is_flying() and p.flight_time < SHOT_WATCHED_S)
 		player_ctrl.ranged_draw = (_bow_draw_t if active_arch == "recurve_bow" else _staff_charge_t if active_arch == "spell_staff" else clampf(fsm.hold / 0.5, 0.0, 1.0)) if drawing else 0.0
 
 	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):

@@ -401,6 +401,7 @@ $godotSuites = @(
     @{ Name = "test_shot_as_drawn"; Script = "res://scenes/valley/tests/test_shot_as_drawn.gd" },
     @{ Name = "test_bow_on_his_back"; Script = "res://scenes/valley/tests/test_bow_on_his_back.gd" },
     @{ Name = "test_near_miss"; Script = "res://scenes/valley/tests/test_near_miss.gd" },
+    @{ Name = "test_aim_clear"; Script = "res://scenes/valley/tests/test_aim_clear.gd" },
     @{ Name = "test_cloak_falls"; Script = "res://rig/tests/test_cloak_falls.gd" },
     @{ Name = "test_throw_clear"; Script = "res://rig/tests/test_throw_clear.gd" },
     @{ Name = "test_npc_kits"; Script = "res://rig/tests/test_npc_kits.gd" },
