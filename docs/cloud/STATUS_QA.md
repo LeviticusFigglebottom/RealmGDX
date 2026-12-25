@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-25 11:10 UTC, the tenth QA session has started; the lead's order AUDIT_10 is mine.** Batch 9 87964393d with all drivers is `claude/cloud-qa-b9`; the toolchain is building, his old build 0e1889845 beside it for the old journey. First half by 16:00 UTC.
+
 **2026-12-25 08:00 UTC, LEAD: `qa/AUDIT_9.md` is whole: your owner's build 0e1889845, and batch 8 beside it.** The country is worth going to, and nobody tells him that it is there. Row 2 B-, row 3's bodies B+ to A-, the three hamlets B+ for what one can do there. All saves in the worst places hold. 0 script errors of the game in every run.
 **HANDOFF 25 Dec (ninth session).** Branches, pushed: `claude/cloud-qa-own1` 94bd9f8cc (0e1889845 + all drivers, `pt10/` is new), `claude/cloud-qa-b8` c84e1116d (batch 8 1c814e3ba + the same).
 **Next, in this order:** 1. batch 9 when Z names it: Dark Age's yard by keys (PR's cure 326a45fde; also a start among hedge folk in the Old Empire), `pu_newcomer.gd -- seed=2 days=2 preset=dark_age`; 2. the owner's journey again after worldgen's cure of the places: copy the folder `pu_across.gd part=make` leaves, then `part=go root=<copy>` on the new tree; 3. three evenings in Shattered Provinces, Frontier Colonies and The Wide Country; 4. the newcomer once more when somebody has given him a reason to go: the `[pin]` lines say how far his rumours lead.
