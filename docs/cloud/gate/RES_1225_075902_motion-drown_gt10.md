@@ -4,6 +4,8 @@
 
 **Taken by GT10, 08:02 UTC: test_n_water_e2e.** What is not named here is free.
 
+The run that ended after 26 s (08:09 UTC) was stopped by me to make room for test_country_kept, on which the owner's version waits; nothing of the game or the test ended it. This is the whole run, without DROWN_TRACE; the one with it is request 1225_081228_motion-drown2.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 
