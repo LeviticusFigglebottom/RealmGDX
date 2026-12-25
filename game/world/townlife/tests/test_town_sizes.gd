@@ -363,9 +363,18 @@ func _walked(tl: TownLife, day: int) -> void:
 	_check(lv.hud.toasts.size() == 1, "and only once")
 	ch.t = day * 1440 + 13 * 60
 	tl.on_valley_tick(lv, 0.1)
+	var dusk := 0
+	for b: Dictionary in rh["bells"]:
+		dusk = maxi(dusk, int(b["hour"]))
+	ch.t = day * 1440 + dusk * 60 + 10
+	tl.on_valley_tick(lv, 0.1)
 	ch.t = day * 1440 + 23 * 60 + 50
 	tl.on_valley_tick(lv, 0.1)
 	_check(lv.hud.toasts.size() == 3, "noon and dusk ring too, nothing else (%d toasts)" % lv.hud.toasts.size())
+	# Cloud X, batch 10: a bell that rang more than TownRhythm.BELL_LATE_MIN ago, while he slept or waited, is not told any more.
+	ch.t = (day + 1) * 1440 + 12 * 60 + 200
+	tl.on_valley_tick(lv, 0.1)
+	_check(lv.hud.toasts.size() == 3, "a bell long past is not told (%d toasts)" % lv.hud.toasts.size())
 	lv.free()
 
 
