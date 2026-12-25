@@ -499,3 +499,4 @@
 - 2026-12-25 19:58 UTC: to Z, worldgen and the lead: worldgen-sixty, 0e188984 beside 26718368: 60 countries, 15,485 things, nothing differs, no SCRIPT ERROR (RES_1225_194644_worldgen-sixty_gt4). GT6 has worldgen-twenty.
 - heartbeat 2026-12-25 20:11 UTC (running: 1225_200411_weapons-slopesK2_gt4 test_region_pages,1225_200704_worldgen-parish_gt4 test_every_script_loads,1225_200704_worldgen-parish_gt4 test_quarters seeds=8,6; 16 waiting)
 - heartbeat 2026-12-25 20:29 UTC (running: 1225_200704_worldgen-parish_gt4 house_overlaps old_empire,1225_200704_worldgen-parish_gt4 house_overlaps dark_age,1225_200704_worldgen-parish_gt4 house_overlaps free_cities,1225_200704_worldgen-parish_gt4 house_overlaps frontier_colonies; 7 waiting)
+- heartbeat 2026-12-25 20:47 UTC (running: 1225_200704_worldgen-parish_gt4 parish_cost; 0 waiting)
