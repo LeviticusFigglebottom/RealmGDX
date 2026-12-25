@@ -12,6 +12,8 @@ Taken by GT6 whole, 25 December 03:08 UTC.
 - **BL4 at all three dens: the test's own slip, tried.** `gone` looks at `was[mini(i, ...)]` with the loop's counter, but `fighters` holds indices (test_beast_lairs.gd:133). Since the new plans (d32ce3043) birds stand among the first entries, and birds are left out of the flight on purpose (`BeastLife.run_off`: "a bird does not care"). With `was[mini(int(fighters[i]), ...)]` BL4 is green at the den, the lair and the pit (row "traced_right_index"): driven off, the beasts run and are gone.
 - **BL7 `monster_lair`: open.** A week later 6 live there, the row wants exactly 7; the wolves' den and the bone pit have 7. No young in the snow, 4 in summer, as wanted. By reading: the new plan of that lair holds one grown beast fewer than the week asks for, so either the plan wants a seventh place or the row its own number for each kind.
 
+**test_place_bodies lane=cr, 82 of 84:** PB13 alone (twenty seeds are twenty places): `wolf_den` 3 and `bone_pit` 4 of 190 pairs are one plan (most alike 0.94 and 0.92, on average 0.43 and 0.34). The five other kinds pass it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_beast_places | 3f5a0048 | **FAIL** rc=1 | 74 | 2.9 | 0 |
