@@ -13,10 +13,9 @@ extends "res://tests/wild/test_place_bodies_stand.gd"
 ##   WO8  in another town the valley's town and its places stay where they are (the session's active town is by then another: the fault of
 ##        25 December, when the town he visited was taken for the one at the middle of the land)
 ## Each kind ends in a line "ROW|kind|draws|hands|carries|week|heard": the table is made of these.
-## Env: Y_COUNTRY_SEED (5), Y_BODIES=<kind,kind> (default: the first ten kinds)
+## Env: Y_COUNTRY_SEED (5), Y_BODIES=<kind,kind> (default: the hermit; the table was made with all of them, five at a time)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_worth.gd   (some minutes)
 
-const FIRST: Array[String] = ["hermit_cottage", "oracle_cave", "waterfall_grotto", "hillfort", "tor", "standing_stones", "gallows_hill", "fairy_ring", "witch_hut", "peat_cuttings"]
 const WORDS: Array[String] = ["leave", "news", "talk", "gossip", "look", "read", "names", "ask"]      # asked and told, nothing done by hand
 const DrawsTool := preload("res://world/wild/places/tools/place_draws.gd")
 
@@ -39,7 +38,7 @@ func _run() -> void:
 	land = WildCountry.RegionTerrain.new(v.world.region.get(&"design"), v.world.get(&"hamlet_places") if v.world.get(&"hamlet_places") is Array else [])
 	road_pts = DrawsTool.road_points(land)
 	var only := OS.get_environment("Y_BODIES").split(",", false)
-	var kinds: Array = Array(only) if not only.is_empty() else FIRST
+	var kinds: Array = Array(only) if not only.is_empty() else ["hermit_cottage"]
 	var free: Array = pl.country_list.filter(func(r: Dictionary) -> bool: return not String(r["poi"]).contains(":") and String(r["poi"]) not in kinds)
 	var wear := {}
 	var todo: Array = []
