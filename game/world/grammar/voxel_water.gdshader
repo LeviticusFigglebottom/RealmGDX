@@ -189,7 +189,7 @@ void fragment() {
 		vec3 mud = shore_mud;
 		vec3 turf = shore_turf;
 		float wood = 0.0;
-		if (home_woods) {
+		if (home_woods && max(abs(wpos.x), abs(wpos.z)) < 256.0) {
 			float moss = max(smoothstep(58.0, 108.0, wpos.x) * smoothstep(74.0, 122.0, wpos.z), max(smoothstep(85.0, 140.0, -wpos.z) * 0.85, smoothstep(115.0, 165.0, -wpos.x) * 0.8));
 			wood = smoothstep(-0.08, 0.08, moss - 0.30 - 0.45 * vnoise(wpos.xz * 0.07 + vec2(-3.0, 8.0)) + (n2 - 0.5) * 0.1);
 			turf = mix(turf, shore_wood, wood);
