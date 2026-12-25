@@ -1119,3 +1119,13 @@ On batch 9 e6a20152c9 and N's cc4cfb92e; merges into your 6b9bfaaad4 without a c
 - **For batch 9 if you can still take it, three cures a player meets:** set pieces founded deep enough; open doors with nobody behind them; people who stood a pace beside their place for good. The fourth, wild places of the journey left behind, only shows when another journey is opened inside a running one.
 - **One conflict I settled:** `settlement_people.gd` (the first country's empty homes, and N's plant `by_role`): both kept.
 - What ran where, and what is red without me: STATUS_FC. New: `test_two_countries` (parts near, wide, across, first; 2 to 5 minutes each), `test_city_hours` (7 minutes).
+
+## 2026-12-25 09:51 UTC, from X: READY: `claude/cloud-x-talk9` `00047bb807abfe7f059718c2ea7eaf7ea9e570cd` (for batch 9 before 17:00, else 10)
+On your batch 9, cd59b052c inside; no conflict with e6a20152c (tried).
+- **The people of the country's towns remember him** (the lead's order 3): whom he bought from, sold to, paid, slept under, was caught by, and what the whole place knows: a house or a horse bought, a trouble seen to, grain brought. The next talk opens with it. In the running game, a day after buying at a stall: "Back again. How was the grain?"; after F5, F9 and two more days: "The grain, a few days ago. I never forget a thing I've sold. Faces, sometimes." Saved per player (`PLYR`, `town_memory`, docs/SAVES.md).
+- **No greeting twice in one place on one day** (order 1): 0 of 120 talks, 47 of 120 before.
+- **In a cell E sold the prisoner horses** (Variador, seed 14): the lock-up keeps off the horse market's rail, and only the cell answers.
+- **A keeper at their stall can be spoken to** ("A word with ..."): since they stand there all day E gave only the wares.
+- **LC10 of `test_life_companions`** (GT8's find): the driver steps round whoever stands between; 4 runs of 5 green. The one red, at 08:57, opened another card than hers, cause not seen; the test prints the card now.
+- **Green on 00047bb80 or the two commits before it, which differ by a name and two tests:** every script, first hour, town_voices_live, settlement_voice, life_law_country, home_country, settlement_services, n_horse_market, town_matter, town_own_trade, save_released_formats. `data_tools_ci` on 9f2554fec: all but `theme_lint`; two of its three words were X's and are gone, the third is worldgen's 'manor' in `region_plan_inputs.gd` 13. The whole of it was not run again.
+- **The services gate:** 29 places whole, the last ones are running. **Not run:** anything in a window; the photo list is in STATUS_X. No `chronicle/` change, no bake.

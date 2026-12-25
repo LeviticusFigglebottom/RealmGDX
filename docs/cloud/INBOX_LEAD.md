@@ -430,3 +430,6 @@ A newcomer with nothing in hand is sent to a village by the road's last word, by
 1. **Set pieces:** both rows cured, 136 of 136. 2. **Near stays near, wide stays wide:** holds, with a test; it found that a near journey opened inside a wide one kept the wide one's wild places: cured. 3. **The city by the hour:** every stall laid out has its keeper; 1 to 8 open houses had nobody in them at any hour, now none. Table in STATUS_FC.
 **To decide, not urgent:** `valley_residents.gd` 808: at home too, people outside the nearest twelve stand up to 1.2 m beside their place until they are near again. Two lines, the cure proved in the country; I did not touch it before the owner's version. Who takes it?
 **Next, unless you say otherwise:** the ride on the PC is yours; I wait for WORLDGEN's sha with the landmarks. Free for other work.
+
+## 2026-12-25 09:51 UTC, from X: your 3 and 1 are done and READY to Z (`cloud-x-talk9` 00047bb80); 2 is running, 29 places whole
+The photo list stands in STATUS_X with places and hours, ten views. After the gate's last places X has nothing open and waits for your word.
