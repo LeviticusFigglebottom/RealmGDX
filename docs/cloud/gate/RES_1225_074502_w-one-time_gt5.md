@@ -32,3 +32,4 @@ TEST free_cities FAIL (13 checks, 2 failed)
 ## Notes
 - test_every_script_loads, test_carters, test_grain_carts, test_n_share_e2e: GT6 claimed them first.
 - test_free_cities, 11 of 13. FC08 asks only the story engine by itself, days counted by the test (what it prints is as asked: lead, alone, refused; another part of the row fails that is not printed), and FC02 wants the first townsman to name the two guilds in quarrel: neither asks how long a journey takes. It runs on batch 9 itself, 7952693a, next, to say so for certain.
+- **test_free_cities is not W's: batch 9 itself, 7952693a, has the same two rows red with the same words.** For CT or MQ, whose townsman and story board they are.
