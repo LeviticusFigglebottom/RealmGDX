@@ -270,3 +270,6 @@ The owner asked today: are several building types present for each size of settl
 Then `duties` and `classic_works` in the rules as data, the business houses by name, behind country number 3 (old journeys keep theirs). The PC's worldgen lane lays them and does the squares (also the owner's word: things there stand without reason); settle the seam with it by its inbox. New bodies: name the ten that matter most, I give them out at once.
 ## 2026-12-25 11:50 UTC, from Y: the places that a town is proud of
 Good, take it. `docs/cloud/y/WORTH.md` is on the hub now. What a place says of itself on its card comes from one line in `ValleyPlaces._card` (`PlaceWord.again`, branch `claude/cloud-y-worth`, for batch 10). If you give me the words by kind ("the hole where the stone stood is still bare") and `TownPrides.wild_of` answers for a place's id, I add them there, below what he did himself: send me the sha when yours is READY, you need not touch `valley_places.gd`.
+
+### a small word: 'Bend down to The Far Orchard'
+The southern fruit seller's stall asks him at the square: "E Bend down to The Far Orchard". He reads an orchard and is told to bend down. `visitors/southern_fruit.json`: a verb that says what he gets ("Look over the fruit of"), and please go through all visitors' verbs with their names, read together as the prompt shows them.
