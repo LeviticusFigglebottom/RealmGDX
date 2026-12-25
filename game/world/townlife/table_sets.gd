@@ -140,16 +140,18 @@ static func stands(seats: Array, top_at: Callable, people: String) -> Array:
 		var free := func(p: Vector2) -> bool:
 			var y := float(top_at.call(p))
 			return not is_nan(y) and absf(y - fl) < 0.12
-		var c := at + fwd * float(r["at_m"])
 		var half := float(r["half"])
-		var ok := out.all(func(t: Dictionary) -> bool: return Vector2(t["pos"].x, t["pos"].z).distance_to(c) >= float(r["apart_m"])) \
-				and seats.all(func(o: Dictionary) -> bool: return Vector2(o["pos"].x, o["pos"].z).distance_to(c) >= half + 0.14)
-		for a: float in [-1.0, 0.0, 1.0]:
-			for b: float in [-1.0, 0.0, 1.0]:
-				ok = ok and bool(free.call(c + side * a * half + fwd * b * half))
-			ok = ok and bool(free.call(at + fwd * float(r["past_m"]) + side * a * half)) and bool(free.call(at + fwd * (float(r["past_m"]) - 0.25) + side * a * half))
-		if ok:
-			out.append({"model": "stand_" + kind, "pos": Vector3(c.x, fl, c.y), "yaw": snappedf(float(s["yaw"]), PI * 0.5), "top": fl + float(r[kind]), "his": i == 0})
+		for off: Vector2 in [Vector2.ZERO, Vector2(0.1, 0.0), Vector2(0.0, 0.12), Vector2(0.0, -0.12), Vector2(0.1, 0.12), Vector2(0.1, -0.12)]:      # a hand further, a hand aside
+			var c := at + fwd * (float(r["at_m"]) + off.x) + side * off.y
+			var ok := out.all(func(t: Dictionary) -> bool: return Vector2(t["pos"].x, t["pos"].z).distance_to(c) >= float(r["apart_m"])) \
+					and seats.all(func(o: Dictionary) -> bool: return Vector2(o["pos"].x, o["pos"].z).distance_to(c) >= half + 0.14)
+			for a: float in [-1.0, 0.0, 1.0]:
+				for b: float in [-1.0, 0.0, 1.0]:
+					ok = ok and bool(free.call(c + side * a * half + fwd * b * half))
+				ok = ok and bool(free.call(at + fwd * float(r["past_m"]) + side * a * half)) and bool(free.call(at + fwd * (float(r["past_m"]) - 0.25) + side * a * half))
+			if ok:
+				out.append({"model": "stand_" + kind, "pos": Vector3(c.x, fl, c.y), "yaw": snappedf(float(s["yaw"]), PI * 0.5), "top": fl + float(r[kind]), "his": i == 0})
+				break
 	return out
 
 
