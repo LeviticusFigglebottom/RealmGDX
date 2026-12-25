@@ -8,6 +8,10 @@
 
 **test_db_mouths_walk -- look=2 n=4: 73 of 78; all five red rows are the kind nest_hole.** In its later look he stops 2.2 m short of the door at the top of the way in (hold 1, delve 3, den 1, deep_delve 6), and MW5 names 53 steps higher than he walks up, those it lists all nest_hole. Every other kind is walked in and out. The lines stand whole below.
 
+**test_mouths_walked SEED=3 REALM_COUNTRY=3: 11 of 12, two places:**
+- monster_lair entrance_site_8: he stops 1.90 m short of its last point, at (652.9, 52.6, -140.15), against the mouth's own collision.
+- abandoned_mine entrance_site_12: walked, but held up for 3.02 s at (852.92, 76.05, -356.44). The same spot held him 0.58 s on 0325cc40.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_mouth_pads (SEEDS_1_2_3) | 75ebd3de | pass | 221 | 3.6 | 0 |
