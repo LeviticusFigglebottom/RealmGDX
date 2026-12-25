@@ -366,6 +366,11 @@ func _refused(c: Vector2) -> void:
 	var free2 := _open_lots()
 	ValleyWorks.planted = &""
 	ok("REFUSED", "on no house of any town of the country", homes.size() > 10 and free.is_empty(), free2.is_empty(), "%d houses, %d open: %s" % [homes.size(), free.size(), str(free.slice(0, 4))])
+	var ricks := _open_fields()
+	ValleyWorks.planted = &"any_land"
+	var ricks2 := _open_fields()
+	ValleyWorks.planted = &""
+	ok("REFUSED", "nor where a town's rick or scarecrow stands on its field", ricks.x > 0 and ricks.y == 0, ricks2.y == 0, "%d of %d open" % [ricks.y, ricks.x])
 	homes.sort_custom(func(a: Vector2, b2: Vector2) -> bool: return a.distance_squared_to(c) < b2.distance_squared_to(c))
 	if not homes.is_empty():
 		await arrive(homes[0] + Vector2(0, 9))
@@ -390,6 +395,16 @@ func _open_lots() -> Array[String]:
 	return free
 
 
+## What the towns set out on their fields: how many, and into how many of them one could build.
+func _open_fields() -> Vector2i:
+	var n := Vector2i.ZERO
+	for st: Dictionary in lv.world.region.design.sites:
+		if (st.get("half", Vector2(4.0, 4.0)) as Vector2).length() < 1.0:
+			for part: Dictionary in st.get("parts", []):
+				n += Vector2i(1, int(w.land_why(slot, part["pos"]) == ""))
+	return n
+
+
 func _press_card(id: String) -> bool:
 	var i := hm.choice_index(id)
 	var b := hm.card().choice_button_at(i) if i >= 0 else null
@@ -408,10 +423,31 @@ func _open_hearth(c: Vector2, off := 1.6) -> bool:
 	return hm.card_open()
 
 
+## Waits until nobody stands where the house at `o` goes up (deer and travellers pass through a wood), ten seconds at most,
+## and says who it was.
+func _wait_clear(o: Vector3) -> void:
+	lv.player_actor.global_position = o + Vector3(2.0, 0.05, 7.5)
+	await frames(20)
+	for i in 20:
+		var q := PhysicsShapeQueryParameters3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(4.6, 2.0, 4.6)
+		q.shape = box
+		q.transform.origin = o + Vector3(2.0, 1.5, 2.0)
+		q.collision_mask = 0x7FFFFFFF
+		q.exclude = [lv.player_actor.get_rid()]
+		var there := lv.world.get_world_3d().direct_space_state.intersect_shape(q, 8).filter(func(h: Dictionary) -> bool: return not (h["collider"] as Node).has_meta(&"works_slot") and not ValleyEarth._is_ground(h["collider"]))
+		if there.is_empty():
+			return
+		print("  (info) in the way at %s: %s" % [str(o), str(there.map(func(h: Dictionary) -> String: return "%s (%s, layer %d) at %s" % [(h["collider"] as Node).name, (h["collider"] as Node).get_class(), h["collider"].get(&"collision_layer"), str((h["collider"] as Node3D).global_position)]))])
+		await frames(30)
+
+
 func _place(c: Vector2) -> void:
 	var up := put("hearth", _v3(c), 0) != 0
 	for i in houses.size():
 		var o := _v3(c + houses[i])
+		await _wait_clear(o)
 		up = up and raise(o) and put("bed", o + Vector3(1.0, 0, 1.0), 0) != 0
 		if i == 1:
 			hm._kept_slot = -1

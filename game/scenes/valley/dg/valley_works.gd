@@ -970,8 +970,9 @@ func land_why(slot: int, p: Vector2) -> String:
 	return ""
 
 
-## Whether a house of one of the country's towns stands there. The towns' ground (pads_mat) has gaps within the longer
-## houses, so the houses are asked themselves: by squares of LOT_M, laid out once for a country.
+## Whether a house of one of the country's towns stands there, or what they set out on their fields (a rick and its wagon, a
+## scarecrow: sites without an extent of their own, only with ground kept for them). The towns' ground (pads_mat) has gaps
+## within the longer houses, so the houses are asked themselves: by squares of LOT_M, laid out once for a country.
 func _in_town_house(p: Vector2) -> bool:
 	var d: Object = world.region.design
 	if _lots_of != d.get_instance_id():
@@ -980,17 +981,24 @@ func _in_town_house(p: Vector2) -> bool:
 		for rec: Dictionary in world.region.design.settlement_recs:
 			for b: Dictionary in rec["buildings"]:
 				var half: Vector2 = b["half"]
-				var r := Rect2((b["pos"] as Vector2) - half, half * 2.0).grow(LOT_RIM_M)
-				for x in range(floori(r.position.x / LOT_M), floori(r.end.x / LOT_M) + 1):
-					for z in range(floori(r.position.y / LOT_M), floori(r.end.y / LOT_M) + 1):
-						var k := Vector2i(x, z)
-						if not _lots.has(k):
-							_lots[k] = [] as Array[Rect2]
-						(_lots[k] as Array[Rect2]).append(r)
+				_lay_lot(Rect2((b["pos"] as Vector2) - half, half * 2.0).grow(LOT_RIM_M))
+		for st: Dictionary in world.region.design.sites:
+			if (st.get("half", Vector2(4.0, 4.0)) as Vector2).length() < 1.0:
+				for kr: Rect2 in st.get("keep_rects", []):
+					_lay_lot(kr)
 	for r2: Rect2 in _lots.get(Vector2i(floori(p.x / LOT_M), floori(p.y / LOT_M)), []):
 		if r2.has_point(p):
 			return true
 	return false
+
+
+func _lay_lot(r: Rect2) -> void:
+	for x in range(floori(r.position.x / LOT_M), floori(r.end.x / LOT_M) + 1):
+		for z in range(floori(r.position.y / LOT_M), floori(r.end.y / LOT_M) + 1):
+			var k := Vector2i(x, z)
+			if not _lots.has(k):
+				_lots[k] = [] as Array[Rect2]
+			(_lots[k] as Array[Rect2]).append(r)
 
 
 static func _is_grave(type: String) -> bool:
