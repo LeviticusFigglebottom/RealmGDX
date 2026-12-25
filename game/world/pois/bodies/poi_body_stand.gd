@@ -277,8 +277,6 @@ func _start(id: String, spec: Dictionary) -> void:
 	r["relief"] = spec["relief"]
 	r["tint"] = spec.get("tint", PackedColorArray())
 	r["settled"] = _all_live(r)
-	if visuals:
-		spec["tint"] = _tints(r)
 	var out: Array = [{}]
 	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
 
