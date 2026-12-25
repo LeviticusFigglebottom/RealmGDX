@@ -2,6 +2,9 @@
 
 **2026-12-25 11:10 UTC: new CT session started** (the lead's newest order: what a town is proud of, for batch 10). Branch `claude/cloud-ct-pride`, on `cloud-z-batch9` 87964393d.
 
+**11:57 UTC. The owner's question, first answer: `docs/cloud/ct/BUILDINGS.md` (hub).** 156 of 165 kinds of building can be raised today, but in forty places of ten peoples there is ONE list of public houses for each size, and the arena, theatre, bank and academy stand in homes. The ten bodies wanted are in its section 6.
+**In work: `claude/cloud-ct-buildings` 6830c8283, WIP,** on worldgen's `prod-worldgen-shapes-ten` 65e82579d with the prides in it: a place's public houses by its people, trade and wealth (`lands/place_works.json`, `PlaceWorks`), only for journeys of country number 3; its test runs. Beside it: signs and counters at the doors (props being made). **The prides:** seed 2 by keys whole but for the talk's row (cured since), save, F9 and the next day proved; seeds 3 and 1 run again. No picture yet: a software picture of the country needs this box alone, and was killed for memory three times.
+
 **11:50 UTC. The owner's question (kinds of building in every size of settlement) is taken and goes first:** `docs/cloud/ct/BUILDINGS.md` by 18:00 UTC on `claude/cloud-ct-buildings`. The prides' last runs go on beside it.
 
 **11:40 UTC. `claude/cloud-ct-pride` 770c679f8, WIP, no `chronicle/`, no cache:** 26 prides of six sorts, one a town and none twice in a country: a thing on the square (26 new voxel models), a page and a deed there, three lines for its own people, two for the neighbours, the wild place it came from, and Belorgard's shopkeeper asked about the places round about. Lint with 14 planted faults green, voices test green; the pure test and the journeys by keys on seeds 1 to 3 are running.
