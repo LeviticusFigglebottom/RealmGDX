@@ -463,6 +463,9 @@ func body_state(id: String, lv: Node) -> Dictionary:
 	for k: String in keys:
 		if k.begins_with(DID) and day - int(pst[k]) < PoiBody.DID_DAYS and day >= int(pst[k]):
 			marks["did"][k.trim_prefix(DID)] = day - int(pst[k])
+	var rites := OldRites.done(String(p["poi"]), pst)     # cloud SK magic: once done, seen for good
+	if not rites.is_empty():
+		marks["rites"] = rites
 	if _facts_day != day:
 		_facts_day = day
 		_facts = world_facts(lv)
@@ -739,6 +742,8 @@ const LandOf := preload("res://world/region/land_of.gd")
 ## Is `choice` on the card of place `id` as things stand?
 func _choice_open(lv: Node, id: String, choice: String) -> bool:
 	var row := _choice_row(lv, id, choice)
+	if OldRites.is_shut(String(plan_row(id).get("poi", "")), store(lv).place(id), choice):
+		return false
 	var need := String((row.get("effect", {}) as Dictionary).get("needs_state", ""))
 	if row.is_empty() or need == "":
 		return not row.is_empty()
@@ -1342,8 +1347,10 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	var trade := PlaceTrade.choices(lv, _slot(lv), p)      # cloud W: a load of what is made here, for the market
 	choices = choices.slice(0, choices.size() - 1) + trade + choices.slice(choices.size() - 1)
 	choices = PlaceMagic.rows(lv, id, poi, choices)        # cloud SK magic: what is done at this place and nowhere else
-	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
+	var card := {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
+	OldRites.on_card(lv, self, id, card)                  # cloud SK magic: the one thing done here and nowhere else
+	return card
 
 
 func _active_boons(lv: Node) -> Array[String]:
@@ -1420,6 +1427,8 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		res = ValleyMagicLife.keep_vigil(lv, choice_id)
 	elif choice_id.begins_with(PlaceMagic.ACT):
 		res = PlaceMagic.choose(lv, id, String(place_by_id(id).get("poi", "")), choice_id)
+	elif choice_id.begins_with(OldRites.PRE):
+		res = OldRites.take(lv, self, id, choice_id)
 	elif type == "place":
 		res = _place_choice(lv, id, choice_id)
 	elif type == "ground":
