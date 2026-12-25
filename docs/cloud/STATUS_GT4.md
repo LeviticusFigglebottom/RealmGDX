@@ -432,3 +432,4 @@
 - 2026-12-25 04:56 UTC: for GT7: the 32 lowest rows of your batch 7 list whose own file changed (test_n_upland_unit up to test_story_play_guilds) are named in RES_one-b7_core_gt4 and run here between requests.
 - heartbeat 2026-12-25 05:08 UTC (running: one-b7_core_gt4 test_n_rv_plots_e2e,one-b7_core_gt4 test_n_weave_e2e,one-b7_core_gt4 test_n_family_e2e; 27 waiting)
 - heartbeat 2026-12-25 05:27 UTC (running: 1225_050601_people-c939_gt4 test_place_bodies_stand,1225_052320_weapons_gt4 test_cloak_falls,one-b7_core_gt4 test_m12_structure_registry_planner_coverage; 22 waiting)
+- heartbeat 2026-12-25 05:45 UTC (running: 1225_050601_people-c939_gt4 test_place_bodies_stand,1225_053535_motion-ride_gt4 test_horse_river_country; 23 waiting)
