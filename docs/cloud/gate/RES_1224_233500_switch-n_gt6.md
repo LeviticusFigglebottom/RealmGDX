@@ -14,6 +14,8 @@ From 00:08 UTC on what had not begun runs on claude/pc-country-on 4d04747b (the 
 - **test_n_water_e2e: not the switch's.** The same single row is red with the country off: SADDLE, "and the steel is in him" (0.40 m from his body, 0.30 allowed). It is next6's own fault (b8ece370: 0.46 m, 1224_183201).
 
 00:08 UTC, begun as slots come free: test_n_battle_rest_e2e, test_n_waking_e2e, test_n_fast_road_e2e, test_n_away_markets, test_n_share_unit, test_n_share_e2e, test_n_mixed_week_e2e, test_n_orders_e2e, test_n_bread_eases_e2e, test_n_hands_e2e, test_n_upland_unit, test_n_upland_e2e, test_n_month_e2e
+- **test_n_band_e2e: THE SWITCH'S, and most likely the test's alone.** One row of PLACES: 33 of 51 places are "not cleared" with the country on, none of 18 with it off. All 33 are the open country's own (`wc:...`, `wc:sc:...`, `country_...`); the valley's 18 are fine in both. The test compares every place with `v.world.place_clearings` (line 336), which holds the valley's clearings only. Whether the country clears the trees round its own places, this row does not tell; test_wild_scenic_stand ST1 and test_place_bodies_stand BS1 ("no tree through it") ask that, and they are green. The cure for the test: leave ids of the country out here.
+- Green with the country on, the first 25 rows but for those three: among them test_n_family_e2e (red on next6 last night, birth and heir too), test_n_week_e2e, test_n_home_e2e.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
