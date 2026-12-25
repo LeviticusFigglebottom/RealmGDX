@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:38 UTC, by GT5; 28 of 48)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:38 UTC, by GT5; 29 of 48)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -32,8 +32,9 @@
 | test_deed_sounds | PASS | 64 | 2.7 | 0 | 0 |
 | test_living_den | **red** (exit 1) | 482 | 4.0 | 0 | 1 |
 | test_heard_gauge | PASS | 64 | 2.7 | 0 | 0 |
+| test_fallen_ruler_told | PASS | 397 | 4.2 | 0 | 1 |
 
-Still to come: test_fallen_ruler_told, test_places_voice, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_places_voice, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
