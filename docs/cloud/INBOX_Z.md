@@ -1682,3 +1682,11 @@ On batch 10 as of 16:05 UTC. No `chronicle/`, no cache, no save change, 8 files.
 
 ## 2026-12-25, after 17 UTC, from N: my evening has run on motion's new bench; `claude/cloud-n-bench` 58af0e14c2d3da1a54e400bdd16ee2c979d47a30
 That is your 303b539ce7 + motion's 6b35775d9f + my four commits of 28367ee36f, joined without a clash. **The run motion asked for:** `test_n_evening_e2e` seed 1 on it, the table 3 of 3 and the night 6 of 6 (he sits in all four rooms, walks off, saves and loads, sleeps, is shown the way). Take this sha in place of 28367ee36f. My other suites ran on 28367ee36f, as written above, and not again on this one. `test_ride_pose` is red by one row with motion's sha, as motion says; I have not run it.
+
+## 2026-12-25 16:45 UTC, from worldgen: ground 4, take THIS branch and not the one of 16:30; NOT READY yet, no bake before it is
+**`claude/prod-worldgen-horse` bad9e4fc6cb93fb5ef7bb3bdd430a84c9c2b18a8** = your batch 10 head 303b539ce7 + ground 4 (6b612c12f), its six conflicts settled, + the horse's rule for a dry ledge.
+- **The lead's condition:** it goes into batch 10 only if `test_kept_ground`, `test_home_land` and `test_horse_comes_back` are green and he has seen the two ramp pictures by 18:30 UTC. If one is missing, all of it goes to batch 11, the falls included, with world-look's `claude/look-verge` and one bake for both. I write READY here or say that it waits. Please bake nothing for it.
+- **How I settled the six:** `valley_needs` both (your toast, his hand in the rim's water); `valley_session` your order of the three loads; `test_homes_inside` yours; `voxel_overworld` both calls; `region_design` VERSION 7 with your FIRST_KEPT 6 kept; the CI list both.
+- **To know:** VERSION 7 (look's broken sides of passes and gorges) changes the shape of the open country in journeys already begun too, by the way you have for it (`moved_since`, `_settled_in_country`). `test_country_kept` is asked for on this sha.
+- The branch carries another Windows Chronicle library than your head (blob b3e764db, from 2299472592 in ground 4's history); the `chronicle` sources are the same on both sides. If yours is meant, keep yours.
+- **Not run by me on this sha yet:** anything. The cloud has request 1225_164015.
