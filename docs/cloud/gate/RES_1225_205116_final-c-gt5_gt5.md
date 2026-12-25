@@ -1,4 +1,4 @@
-# Result 1225_205116_final-c-gt5_gt5 (partial, 21:09 UTC, by GT5; 4 of 10)
+# Result 1225_205116_final-c-gt5_gt5 (partial, 21:12 UTC, by GT5; 5 of 10)
 - taken by GT5, 2026-12-25 20:52 UTC
 - branch: claude/cloud-z-final @ 4efd5919; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,8 +8,9 @@
 | test_country_war | PASS | 277 | 4.3 | 0 | 1 |
 | test_seat_ways | PASS | 52 | 3.1 | 0 | 0 |
 | test_trade_runs | PASS | 312 | 3.2 | 0 | 0 |
+| test_siege_near | PASS | 490 | 5.1 | 0 | 1 |
 
-Still to come: test_enlist_journey, test_siege_near, test_road_life_journey, test_trade_met, test_region_ride, test_seat_told
+Still to come: test_enlist_journey, test_road_life_journey, test_trade_met, test_region_ride, test_seat_told
 
 ## Notes
 - test_region_ride runs on 86ae5988, the branch's newer head, because it rides and that head changes getting on and off; the other nine run on 4efd5919 as asked, nothing in d2183722 reaches them. My container restarted at 21:02: test_enlist_journey and test_trade_runs were cut off and began again, no verdict was lost.
