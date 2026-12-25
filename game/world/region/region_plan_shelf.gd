@@ -55,7 +55,10 @@ static func _plan(inputs: Dictionary) -> Dictionary:
 static func path_of(inputs: Dictionary) -> String:
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
-	if _made_by == "":
+	_door.lock()
+	var made_by: String = _made_by
+	_door.unlock()
+	if made_by == "":                              # two at once make the same one
 		var src := HashingContext.new()
 		src.start(HashingContext.HASH_SHA256)
 		for s: String in SOURCES:
@@ -63,8 +66,11 @@ static func path_of(inputs: Dictionary) -> String:
 			if bytes.is_empty():
 				return ""                          # a planner that cannot be told from another: nothing is kept
 			src.update(bytes)
-		_made_by = src.finish().hex_encode()
-	ctx.update(("%s|%s" % [Engine.get_version_info().get("string", ""), _made_by]).to_utf8_buffer())
+		made_by = src.finish().hex_encode()
+		_door.lock()
+		_made_by = made_by
+		_door.unlock()
+	ctx.update(("%s|%s" % [Engine.get_version_info().get("string", ""), made_by]).to_utf8_buffer())
 	ctx.update(var_to_bytes(inputs))
 	return DIR.path_join("%s%s.bin" % [PREFIX, ctx.finish().hex_encode().left(32)])
 
@@ -74,7 +80,7 @@ static func read(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var f := FileAccess.open(path, FileAccess.READ)
-	if f == null:
+	if not is_instance_valid(f):
 		return {}
 	var all := f.get_buffer(f.get_length())
 	f.close()
@@ -111,7 +117,7 @@ static func _write(path: String, made: Dictionary) -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	var tmp := "%s.%d.tmp" % [path, OS.get_process_id()]
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
-	if f == null:
+	if not is_instance_valid(f):
 		return
 	f.store_buffer(pack(made))
 	var whole := f.get_error() == OK           # a full disk

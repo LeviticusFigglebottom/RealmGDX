@@ -2984,8 +2984,10 @@ static func _far_skirt(r: Rect2, down: float, v: PackedVector3Array, nr: PackedV
 			var a := ix[t + e]
 			var b := ix[t + (e + 1) % 3]
 			var on := false
-			for lim: Array in [[0, r.position.x], [0, r.end.x], [2, r.position.y], [2, r.end.y]]:
-				on = on or v[a][lim[0]] == lim[1] and v[b][lim[0]] == lim[1]
+			var va: Vector3 = v[a]
+			var vb: Vector3 = v[b]
+			on = va.x == r.position.x and vb.x == r.position.x or va.x == r.end.x and vb.x == r.end.x \
+				or va.z == r.position.y and vb.z == r.position.y or va.z == r.end.y and vb.z == r.end.y
 			if not on:
 				continue
 			var o := v.size()

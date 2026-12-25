@@ -134,8 +134,7 @@ func _plan(world: String, settlements: Array, world_seed: int, home_id: int, ove
 	if _asked == world:
 		return false
 	_asked = world
-	var job := _work.bind(script, [world_seed, settlements.duplicate(true), home_id, overrides.duplicate(true), _home_land, RegionSwitch.for_new()], world, weakref(self))
-	_tasks.append(WorkerThreadPool.add_task(job, false, "start places"))
+	_tasks.append(WorkerThreadPool.add_task(_work.bind(script, [world_seed, settlements.duplicate(true), home_id, overrides.duplicate(true), _home_land, RegionSwitch.for_new()], world, weakref(self)), false, "start places"))
 	return false
 
 
