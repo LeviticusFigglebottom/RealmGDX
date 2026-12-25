@@ -137,6 +137,7 @@ var world: Object = null
 var clock: ValleyClock = null
 var seed_val := 1
 var world_seed := 1
+var cap_b := TIER_B_CAP           # how many past the nearest are drawn (tools/perf/full_square.gd measures others)
 var visuals := true
 var towns: Array = []
 var counts := {"live": 0, "agents": 0, "drawn": 0, "tier_a": 0, "tier_b": 0, "shadow": 0, "indoors": 0, "walking": 0, "posed": 0}
@@ -341,7 +342,7 @@ func _assign_tiers() -> void:
 		if a.dist <= a_lim and n_a < TIER_A_CAP:
 			a.tier = TIER_A
 			n_a += 1
-		elif a.dist <= TIER_B_M + TIER_HYST_M and n_b < TIER_B_CAP:
+		elif a.dist <= TIER_B_M + TIER_HYST_M and n_b < cap_b:
 			a.tier = TIER_B
 			n_b += 1
 		else:

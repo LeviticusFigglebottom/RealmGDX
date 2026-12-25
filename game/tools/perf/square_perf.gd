@@ -9,7 +9,8 @@ const FRAMES := 150
 
 
 func _run() -> void:
-	_views.assign(["a_entrance", "b_square"])
+	if _views.is_empty():
+		_views.assign(["a_entrance", "b_square"])
 	await super()
 
 
