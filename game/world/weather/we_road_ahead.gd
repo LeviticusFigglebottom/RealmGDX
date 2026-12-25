@@ -273,10 +273,10 @@ static func stretch(n: Net, path: PackedInt32Array, bad: Callable) -> Dictionary
 			continue
 		var land := n.land[path[i]]
 		var kind: StringName = bad.call(land)
-		if kind == NONE or i == 1 and n.land[path[0]] == land:       # he stands in it: his feet know
-			if kind != NONE:
-				return {}
+		if kind == NONE:
 			continue
+		if land == n.land[path[0]]:              # he stands in that land: his feet know
+			return {}
 		var j := i
 		while j + 1 < path.size() and n.town[path[j + 1]] < 0 and StringName(bad.call(n.land[path[j + 1]])) == kind:
 			j += 1
@@ -330,6 +330,101 @@ static func round_way(n: Net, path: PackedInt32Array, bad: Callable) -> Dictiona
 			via = -1
 	return {"town": n.town[goal], "m": m, "path_m": straight, "via": via, "fork": n.star.get_point_position(got[f]), "toward": n.star.get_point_position(got[k]),
 		"back": f == 0, "path": got}
+
+
+## The road from the last good ground before stretch `s` of `path` to the first beyond it; empty when it does not come out into the good.
+static func across(n: Net, path: PackedInt32Array, s: Dictionary, bad: Callable) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var j := int(s["j"]) + 1
+	if j < path.size() and StringName(bad.call(n.land[path[j]])) == NONE:
+		for k in range(int(s["i"]) - 1, j + 1):
+			out.append(n.star.get_point_position(path[k]))
+	return out
+
+
+## Round a bad stretch off the road, over open ground, from the first point of `line` (`across`) to its last: {m, path_m (the road's
+## own way there), side (the point farthest from the road), from, to, path: PackedVector2Array}, or {}. By land that is not in `bad`
+## (land -> true), dry, no steeper than a horse takes, inside the country; looked over again every few metres before it is told.
+## Any thread: it reads the design and the numbers it is given.
+static func round_open(d: RegionDesign, line: PackedVector2Array, bad: Dictionary) -> Dictionary:
+	if line.size() < 3:
+		return {}
+	var a := line[0]
+	var b := line[line.size() - 1]
+	var box := Rect2(a, Vector2.ZERO).expand(b).grow(num("open_aside_m", 420.0)).intersection(d.playable().grow(-30.0))
+	var cell := maxf(30.0, maxf(box.size.x, box.size.y) / 60.0)
+	if cell > 48.0 or not box.has_point(a) or not box.has_point(b):
+		return {}
+	var g := AStarGrid2D.new()
+	g.region = Rect2i(0, 0, int(box.size.x / cell) + 1, int(box.size.y / cell) + 1)
+	g.cell_size = Vector2(cell, cell)
+	g.offset = box.position
+	g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	g.update()
+	var w := g.region.size.x
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	for y in g.region.size.y:
+		for x in w:
+			xs.append(box.position.x + cell * float(x))
+			zs.append(box.position.y + cell * float(y))
+	var hs := d.design_heights(xs, zs)
+	var steep := num("open_grade", 0.4) * cell
+	for y in g.region.size.y:
+		for x in w:
+			var k := y * w + x
+			var up := 0.0
+			if x > 0:
+				up = absf(hs[k] - hs[k - 1])
+			if y > 0:
+				up = maxf(up, absf(hs[k] - hs[k - w]))
+			if bad.has(d.biome_at(xs[k], zs[k])):
+				g.set_point_weight_scale(Vector2i(x, y), num("bad_weight", 8.0))
+			if up > steep or d._query_river_info(xs[k], zs[k]).x < cell * 0.75:
+				g.set_point_solid(Vector2i(x, y))
+	var from := Vector2i(((a - box.position) / cell).round()).clamp(Vector2i.ZERO, g.region.size - Vector2i.ONE)
+	var to := Vector2i(((b - box.position) / cell).round()).clamp(Vector2i.ZERO, g.region.size - Vector2i.ONE)
+	g.set_point_solid(from, false)
+	g.set_point_solid(to, false)
+	var got := g.get_point_path(from, to)
+	if got.size() < 3:
+		return {}
+	got[0] = a
+	got[got.size() - 1] = b
+	var road := look_over(d, line, bad)
+	var seen := look_over(d, got, bad)
+	if not bool(seen["fit"]) or float(seen["m"]) > maxf(float(road["m"]) * num("round_most", 3.0), 300.0) or float(seen["bad_m"]) > float(road["bad_m"]) * num("round_left", 0.25):
+		return {}
+	var side := got[0]
+	var most := -1.0
+	for q in got:
+		var off := absf((q - a).dot((b - a).normalized().orthogonal()))
+		if off > most:
+			most = off
+			side = q
+	return {"m": seen["m"], "path_m": road["m"], "side": side, "from": a, "to": b, "path": got}
+
+
+## A line over the land every six metres: {m, bad_m (in lands that are bad now), fit (dry, and nowhere too steep)}.
+static func look_over(d: RegionDesign, line: PackedVector2Array, bad: Dictionary) -> Dictionary:
+	var out := {"m": 0.0, "bad_m": 0.0, "fit": true, "why": ""}
+	var was := NAN
+	for i in range(1, line.size()):
+		var l := line[i - 1].distance_to(line[i])
+		var parts := maxi(1, ceili(l / 6.0))
+		for u in parts:
+			var q := line[i - 1].lerp(line[i], float(u + 1) / float(parts))
+			var h := d.design_height(q.x, q.y)
+			if d.water_at(q.x, q.y) > h + 0.1:
+				out["fit"] = false
+				out["why"] = "water at %s" % str(q.round())
+			if is_finite(was) and absf(h - was) > l / float(parts) * num("open_steep", 0.8):
+				out["fit"] = false
+				out["why"] = "steep at %s" % str(q.round())
+			was = h
+			out["bad_m"] = float(out["bad_m"]) + (l / float(parts) if bad.has(d.biome_at(q.x, q.y)) else 0.0)
+		out["m"] = float(out["m"]) + l
+	return out
 
 
 static func bad_m(n: Net, ids: PackedInt32Array, kinds: Dictionary) -> float:

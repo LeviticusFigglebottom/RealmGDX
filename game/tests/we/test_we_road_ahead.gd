@@ -35,18 +35,20 @@ func _run() -> void:
 	_forecast()
 	_mist()
 	_words()
+	_ring()
 	var rounds := 0
-	for sd: int in SEEDS:
+	for row: Array in [[1, 0], [5, 0], [11, 0], [15, 0], [15, RegionSwitch.WIDE]]:
+		var sd: int = row[0]
 		var bel := ValleyLandscapeBuilder.new()
 		bel.prepare(sd, &"temperate_meadow", true)
 		var d := RegionDesign.new()
-		d.setup(bel, sd, RegionDesign.make_plan(sd), true)
+		d.setup(bel, sd, RegionDesign.make_plan(sd, [], 0, {}, "?", int(row[1])), true)
 		var t0 := Time.get_ticks_usec()
 		var n := WeRoadAhead.net_of(d, "temperate_meadow")
 		var ms := float(Time.get_ticks_usec() - t0) / 1000.0
 		_net(sd, d, n, ms)
-		rounds += _rounds(sd, n)
-	_ok("R", rounds >= 8, "ways round are found in these countries", str(rounds))
+		rounds += _rounds(sd, d, n)
+	_ok("R", rounds >= 20, "ways round are found in these countries", str(rounds))
 	print("WE ROAD AHEAD: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
 
@@ -78,45 +80,97 @@ func _net(sd: int, d: RegionDesign, n: WeRoadAhead.Net, ms: float) -> void:
 	_ok("N", wet == 0, "seed %d: none of it goes through a river but at a bridge" % sd, "%d of %d bridges" % [wet, n.bridges.size()])
 
 
-## Every road out of every town, with each land in turn bad.
-func _rounds(sd: int, n: WeRoadAhead.Net) -> int:
+## A town, a fork, two roads to the other town: one through the bad land, one that goes round it.
+func _ring() -> void:
+	var n := WeRoadAhead.Net.new()
+	n.towns = [{"sid": 0, "name": "A", "pos": Vector2.ZERO, "radius": 10.0}, {"sid": 0, "name": "B", "pos": Vector2(480, 0), "radius": 10.0}]
+	var at: Array[Vector2] = []
+	for i in 41:
+		at.append(Vector2(float(i) * 12.0, 0.0))
+	for i in range(1, 60):                                  # from the point at 60 m, round by the south, to the point at 420 m
+		var t := float(i) / 60.0
+		at.append(Vector2(lerpf(60.0, 420.0, t), sin(t * PI) * 190.0))
+	for i in at.size():
+		n.star.add_point(i, at[i])
+		n.land.append("fen" if i > 10 and i < 30 else "steppe")
+		n.town.append(0 if i == 0 else (1 if i == 40 else -1))
+		if i > 0 and i != 41:
+			n.star.connect_points(i - 1, i)
+	n.star.connect_points(5, 41)
+	n.star.connect_points(at.size() - 1, 35)
+	var bad := func(l: String) -> StringName: return WeRoadAhead.MUD if l == "fen" else WeRoadAhead.NONE
+	var path := WeRoadAhead.along(n, Vector2(14, 0), Vector2.RIGHT)
+	var s := WeRoadAhead.stretch(n, path, bad)
+	var r := WeRoadAhead.round_way(n, path, bad)
+	_ok("R", path[-1] == 40 and int(n.town[path[-1]]) == 1 and s.get("land", "") == "fen" and absf(float(s["m"]) - 120.0) < 13.0, "a road through a fen to the next town", str(s))
+	_ok("R", not r.is_empty() and (r["fork"] as Vector2).distance_to(Vector2(60, 0)) < 1.0 and (r["toward"] as Vector2).y > 60.0 and not bool(r["back"]), "the road that forks before it goes round", str(r).left(200))
+	n.star.disconnect_points(5, 41)
+	_ok("R", WeRoadAhead.round_way(n, path, bad).is_empty(), "(fault) with that road cut there is none")
+
+
+## Every road of the country, from many places on it, with each land in turn bad: what is told, and the way round by road or over the land.
+func _rounds(sd: int, d: RegionDesign, n: WeRoadAhead.Net) -> int:
 	var got := 0
+	var roads := 0
 	var told := 0
 	var wrong: Array[String] = []
 	var fault := 0
+	var worst := 0.0
 	var lands := {}
 	for l in n.land:
 		lands[l] = true
-	for t in n.towns.size():
-		for p in n.land.size():
-			if n.town[p] != t:
-				continue
-			for q: int in n.star.get_point_connections(p):
-				if n.town[q] >= 0:
+	var tried := {}
+	for p in range(0, n.land.size(), 5):
+		if n.town[p] >= 0:
+			continue
+		var from := n.star.get_point_position(p)
+		for q: int in n.star.get_point_connections(p):
+			var path := WeRoadAhead.along(n, from, n.star.get_point_position(q) - from)
+			for land: String in lands:
+				var bad := func(l: String) -> StringName: return WeRoadAhead.SNOW if l == land else WeRoadAhead.NONE
+				var s := WeRoadAhead.stretch(n, path, bad)
+				if s.is_empty():
 					continue
-				var from := n.star.get_point_position(q)
-				var path := WeRoadAhead.along(n, from, from - n.star.get_point_position(p))
-				for land: String in lands:
-					var bad := func(l: String) -> StringName: return WeRoadAhead.SNOW if l == land else WeRoadAhead.NONE
-					var s := WeRoadAhead.stretch(n, path, bad)
-					if s.is_empty():
-						continue
-					told += 1
-					if n.land[path[0]] == land or n.land[path[int(s["i"])]] != land or n.town[path[int(s["i"])]] >= 0 or float(s["m"]) > 640.0:
-						wrong.append("a stretch where he stands or in a town")
-					var r := WeRoadAhead.round_way(n, path, bad)
-					if r.is_empty():
-						continue
-					got += 1
+				told += 1
+				if n.land[path[0]] == land or n.land[path[int(s["i"])]] != land or n.town[path[int(s["i"])]] >= 0 or float(s["m"]) > 640.0:
+					wrong.append("a stretch where he stands or in a town")
+				var key := "%d %d" % [path[int(s["i"])], path[int(s["j"])]]
+				if tried.has(key) or tried.size() > 160:
+					continue
+				tried[key] = true
+				var r := WeRoadAhead.round_way(n, path, bad)
+				if not r.is_empty():
+					roads += 1
 					var why := _amiss(n, path, r["path"], land)
 					if why != "":
 						wrong.append(why)
-					if _amiss(n, path, path, land) != "":
-						fault += 1
-	_ok("T", told > 0 and wrong.is_empty(), "seed %d: what is told lies before him, and every way round is one" % sd, "%d stretches, %d ways round %s" % [told, got, str(wrong.slice(0, 3))])
+				var t0 := Time.get_ticks_usec()
+				var road := WeRoadAhead.across(n, path, s, bad)
+				var o := WeRoadAhead.round_open(d, road, {land: true})
+				worst = maxf(worst, float(Time.get_ticks_usec() - t0) / 1000.0)
+				if o.is_empty():
+					continue
+				got += 1
+				# walked over again, closer than the rule looked: dry, never a wall, and little of it in that land
+				var line: PackedVector2Array = o["path"]
+				var bad_w := 0.0
+				for i in range(1, line.size()):
+					var parts := maxi(1, ceili(line[i - 1].distance_to(line[i]) / 2.0))
+					for u in parts:
+						var at := line[i - 1].lerp(line[i], float(u) / float(parts))
+						if d.water_at(at.x, at.y) > d.sample_height(at.x, at.y) + 0.35:
+							wrong.append("water on it at %s" % str(at.round()))
+						bad_w += line[i - 1].distance_to(line[i]) / float(parts) if d.biome_at(at.x, at.y) == land else 0.0
+				if bad_w > float(s["long"]) * 0.3:
+					wrong.append("%.0f m of the same snow" % bad_w)
+				if line[0].distance_to(n.star.get_point_position(path[int(s["i"]) - 1])) > 1.0 or line[-1].distance_to(n.star.get_point_position(path[int(s["j"]) + 1])) > 1.0:
+					wrong.append("it does not come back to the road")
+				if float(WeRoadAhead.look_over(d, road, {land: true})["bad_m"]) > float(s["long"]) * 0.3:
+					fault += 1
+	_ok("T", told > 0 and wrong.is_empty(), "seed %d: what is told lies before him, and every way round is one" % sd, "%d stretches (%d looked over), %d by road, %d over the land, %.1f ms at the longest %s" % [told, tried.size(), roads, got, worst, str(wrong.slice(0, 3))])
 	if got > 0:
-		_ok("R", fault == got, "seed %d: (fault) the straight road for a way round is caught" % sd, "%d of %d" % [fault, got])
-	return got
+		_ok("R", fault == got, "seed %d: (fault) the road itself, taken for a way round, is caught" % sd, "%d of %d" % [fault, got])
+	return got + roads
 
 
 func _amiss(n: WeRoadAhead.Net, path: PackedInt32Array, other: PackedInt32Array, land: String) -> String:
@@ -304,7 +358,7 @@ func _words() -> void:
 		var w := ValleyRoadAhead.paces(m)
 		if not w.ends_with("paces") or w.contains("{"):
 			miss.append(w)
-	for key: String in ["round", "round_back", "round_via", "holds", "bridge", "falls", "river_holds"]:
+	for key: String in ["round_open", "round", "round_back", "round_via", "holds", "bridge", "falls", "river_holds"]:
 		var t := ValleyRoadAhead.word(key).format({"to": "A", "way": "north", "more": "x", "via": "B", "0": "y", "1": "z"})
 		if t == "" or t.contains("{"):
 			miss.append(key)

@@ -58,8 +58,9 @@
     "signs": {"step_m": 40.0, "far_m": 640.0, "into_m": 180.0, "coming_h": 6, "seen": ["fog", "rain", "storm", "snow", "blizzard", "sandstorm", "heatwave"]}
   },
   "road_ahead": {
-    "doc": "The road ahead in this weather (WeRoadAhead, docs/cloud/we/road_ahead.md). snow_from, mud_from: from this much lying snow and mud (0..1) a land's ways count as bad; least_m: a stretch shorter than this is not worth a word; far_m: so far along the road it is seen; on_way_m: nearer than this he is on a way. A way round is told when it is at most round_most times as long and has at most round_left of the bad metres (bad_weight: how it shuns them). forecast_h: so many hours the ground is reckoned ahead, hold_h: it must stay good so long to be over. river_m: a river that is up is told from here; bridge_by_m: nearer than this to a bridge he is going to it.",
+    "doc": "The road ahead in this weather (WeRoadAhead, docs/cloud/we/road_ahead.md). snow_from, mud_from: from this much lying snow and mud (0..1) a land's ways count as bad; least_m: a stretch shorter than this is not worth a word; far_m: so far along the road it is seen; on_way_m: nearer than this he is on a way. A way round is told when it is at most round_most times as long and has at most round_left of the bad metres (bad_weight: how it shuns them). Where no road goes round, open ground is looked over to open_aside_m on both sides: dry, no steeper than open_grade from one cell to the next and open_steep in any few metres. forecast_h: so many hours the ground is reckoned ahead, hold_h: it must stay good so long to be over. river_m: a river that is up is told from here; bridge_by_m: nearer than this to a bridge he is going to it.",
     "snow_from": 0.35, "mud_from": 0.5, "least_m": 60.0, "far_m": 640.0, "on_way_m": 14.0, "round_most": 3.0, "round_left": 0.25, "bad_weight": 8.0,
+    "open_aside_m": 420.0, "open_grade": 0.4, "open_steep": 0.8,
     "forecast_h": 72.0, "hold_h": 6.0, "river_m": 150.0, "bridge_by_m": 40.0
   },
   "open_flames": ["torch", "kit.torch"],

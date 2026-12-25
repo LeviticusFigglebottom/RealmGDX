@@ -1,9 +1,9 @@
 extends SceneTree
 ## Cloud WE, the road ahead in this weather, by the player's keys from New Journey in the open country (docs/cloud/we/road_ahead.md).
 ##   RA1  on a road some way before a land whose ways are bad: he is told what lies there and what he can do, before he is in it, once
-##   RA2  F5 and F9: the same road, the same words
+##   RA4  he waits as long as he was told: the road is good and nobody speaks of it. (fault) three hours less and it is not
+##   RA2  F9 to before the waiting: the same road, the same words
 ##   RA3  W: he goes on along the road, and what he was told of lies under his feet; nothing barred the way
-##   RA4  he waits as long as he was told: the road is good and nobody speaks of it. (fault) an hour or three less and it is not
 ##   RA5  (fault) with the weather's consequences at 0 the same road has no word
 ##   RA6  two days of rain: before a river in flood he is told where the next bridge is, and it is there; looking the other way, nothing
 ##   RA7  a traveller who comes from bad ground says so when he is asked (E's card); one who comes along a good road does not
@@ -130,7 +130,7 @@ func _story() -> void:
 		if not sp.is_empty():
 			break
 		await _pass_h(12.0)
-	_gate("RA0", not sp.is_empty(), "a road that goes from good ground into bad", "day %d: %s, over in %s h; net %.0f ms" % [v.session.weather_sim.day, str(sp.get("a", {})).left(120), str(sp.get("over")), ra.net_ms])
+	_gate("RA0", not sp.is_empty(), "a road that goes from good ground into bad", "day %d: %s, over in %s h" % [v.session.weather_sim.day, str(sp.get("a", {})).left(120), str(sp.get("over"))])
 	if sp.is_empty():
 		return
 	o.said.clear()
@@ -151,11 +151,21 @@ func _story() -> void:
 	var here := v.world.region.design.biome_at(p2.x, p2.y)
 	_gate("RA1", said.size() == 1 and here != land, "he is told of it once, before he is in it", "%s | reckoned: %s | %s" % [str(o.said), want, here])
 	_gate("RA1", said.size() == 1 and (String(said[0]).length() > opening.length() + 40) and not String(said[0]).contains("{"), "and what he can do about it", "%.1f ms the longest look" % ra.look_ms)
-	# ---- F5, F9
+	# ---- he waits the time out, where he stands
 	await LJ.press(self, v, &"quick_save")
 	await _frames(40)
+	var over := float(sp["over"])
+	_gate("RA5", not ra.before(v.session, n, p2, sp["dir"]).is_empty(), "the word stands")
+	v.session.weather_sim.knob_consequences = 0.0
+	_gate("RA5", ra.before(v.session, n, p2, sp["dir"]).is_empty(), "(fault) with the weather harmless there is none")
+	v.session.weather_sim.knob_consequences = 1.0
+	await _pass_h(over - 3.0)
+	_gate("RA4", String(WeRoadAhead.trouble(v.session.weather_sim, land)) == kind, "(fault) three hours too soon it still lies there", kind)
+	await _pass_h(5.0)
+	var still := ra.before(v.session, n, p2, sp["dir"])
+	_gate("RA4", WeRoadAhead.trouble(v.session.weather_sim, land) == WeRoadAhead.NONE and String(still.get("land", "")) != land, "he waited as long as he was told: the road is good, and nothing is said of it", "%.1f h, ground %s" % [over, str(v.session.weather_sim.ground_seen(land))])
+	# ---- F9 to before it
 	var ch := v.session.chronicle.get_instance_id()
-	await _pass_h(1.0)
 	await LJ.press(self, v, &"quick_load")
 	for _i in 2400:
 		await process_frame
@@ -193,23 +203,6 @@ func _story() -> void:
 	var ws := v.session.weather_sim
 	var under := WeRoadAhead.trouble(ws, ws.surface_land())
 	_gate("RA3", came and ws.surface_land() == land and String(under) == kind, "he walks into it, and it is as he was told", "%s: %s, snow %.2f mud %.2f" % [ws.surface_land(), under, WeatherActs.snow01(ws), WeatherActs.mud01(ws)])
-	# ---- he goes back and waits the time out
-	await _stand(sp["p"], sp["dir"])
-	await _until(func() -> bool: return ws.surface_land() == String(here), 20.0)
-	var over := WeRoadAhead.over_in_h(ws, land, StringName(kind))
-	_gate("RA5", not ra.before(v.session, ra.net_for(v), sp["p"], sp["dir"]).is_empty(), "back where he was the word stands", "over in %.1f h" % over)
-	ws.knob_consequences = 0.0
-	ra._bad_for = ""
-	_gate("RA5", ra.before(v.session, ra.net_for(v), sp["p"], sp["dir"]).is_empty(), "(fault) with the weather harmless there is none")
-	ws.knob_consequences = 1.0
-	ra._bad_for = ""
-	if over > 4.0:
-		await _pass_h(over - 3.0)
-		_gate("RA4", String(WeRoadAhead.trouble(v.session.weather_sim, land)) == kind, "(fault) three hours too soon it still lies there", kind)
-		await _pass_h(5.0)
-		_gate("RA4", WeRoadAhead.trouble(v.session.weather_sim, land) == WeRoadAhead.NONE, "he waited as long as he was told: the road is good", "snow, mud: %s" % str(v.session.weather_sim.ground_seen(land)))
-	else:
-		_gate("RA4", false, "a time to wait out", "%.1f" % over)
 
 
 func _river() -> void:

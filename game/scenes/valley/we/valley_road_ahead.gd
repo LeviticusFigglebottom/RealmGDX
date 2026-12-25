@@ -14,12 +14,17 @@ const COMPASS := 8
 var net: WeRoadAhead.Net = null
 var ahead := {}                      # the stretch before him: WeRoadAhead.stretch, with {round, over_h} (tests, others)
 var river := {}                      # the river before him: {state, bridge, m, over_h}
-var net_ms := 0.0
+var _net_task := -1
+var _made: Array = [null]
 var look_ms := 0.0
 var _net_for := 0
 var _bad := {}                       # land -> its trouble in this hour
 var _bad_for := ""
 var _next := 0
+var design: RegionDesign = null
+var _open: Array = [{}]             # [what the worker found]
+var _task := -1
+var _open_for := ""
 
 
 static func of(host: Object) -> ValleyRoadAhead:
@@ -40,6 +45,9 @@ func on_loaded() -> void:
 	river = {}
 	_bad.clear()
 	_bad_for = ""
+	_join()
+	_open_for = ""
+	_open = [{}]
 	_next = 0
 
 
@@ -55,13 +63,13 @@ func look(lv: Node, sky: ValleyOpenSky, at: Vector3, way: Vector3) -> void:
 	var s := lv.get(&"session") as ValleySession
 	ahead = {}
 	river = {}
-	var n := net_for(lv)
+	var n := net_for(lv, false)
 	if n == null or WeatherActs.strength(s) <= 0.0:
 		return
 	var p := Vector2(at.x, at.z)
 	var dir := Vector2(way.x, way.z)
-	ahead = before(s, n, p, dir)
-	if not ahead.is_empty():
+	ahead = before(s, n, p, dir, false)
+	if not ahead.is_empty() and not (ahead["open"] as Dictionary).has("wait"):
 		sky._sign(lv, "road:%s:%s" % [ahead["kind"], ahead["land"]], turn_of(s), tell(lv, n, ahead, p))
 	river = river_before(lv, n, p, dir)
 	if not river.is_empty():
@@ -74,17 +82,27 @@ static func turn_of(s: ValleySession) -> int:
 	return s.weather_sim.current_tick / 360
 
 
-## The net of the country's ways, made once a world.
-func net_for(lv: Node) -> WeRoadAhead.Net:
+## The net of the country's ways, made once a world, on a worker (`now` false: null until it is there).
+func net_for(lv: Node, now := true) -> WeRoadAhead.Net:
 	var d := ValleyOpenSky._design(lv)
 	if d == null:
 		return null
 	if _net_for != d.get_instance_id():
-		var t0 := Time.get_ticks_usec()
+		_join()
 		_net_for = d.get_instance_id()
-		net = WeRoadAhead.net_of(d, (lv.get(&"session") as ValleySession).home_biome())
-		net_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+		design = d
+		net = null
+		_made = [null]
+		_net_task = WorkerThreadPool.add_task(_make_net.bind(d, (lv.get(&"session") as ValleySession).home_biome(), _made), false, "net of the ways")
+	if _net_task >= 0 and (now or WorkerThreadPool.is_task_completed(_net_task)):
+		WorkerThreadPool.wait_for_task_completion(_net_task)
+		_net_task = -1
+		net = _made[0]
 	return net
+
+
+static func _make_net(d: RegionDesign, home: String, out: Array) -> void:
+	out[0] = WeRoadAhead.net_of(d, home)
 
 
 ## land -> what stands on its ways, looked up once an hour of the clock.
@@ -101,8 +119,9 @@ func bad_of(s: ValleySession) -> Callable:
 		return _bad[land]
 
 
-## The bad stretch before somebody at `p` who goes `dir`, with what can be done about it, or {}.
-func before(s: ValleySession, n: WeRoadAhead.Net, p: Vector2, dir: Vector2) -> Dictionary:
+## The bad stretch before somebody at `p` who goes `dir`, with what can be done about it, or {}. `now` false: the way over open ground
+## is looked for on a worker, and `open` is {wait} until it is known.
+func before(s: ValleySession, n: WeRoadAhead.Net, p: Vector2, dir: Vector2, now := true) -> Dictionary:
 	var bad := bad_of(s)
 	var path := WeRoadAhead.along(n, p, dir)
 	var out := WeRoadAhead.stretch(n, path, bad)
@@ -111,7 +130,46 @@ func before(s: ValleySession, n: WeRoadAhead.Net, p: Vector2, dir: Vector2) -> D
 	out["path"] = path
 	out["round"] = WeRoadAhead.round_way(n, path, bad)
 	out["over_h"] = WeRoadAhead.over_in_h(s.weather_sim, String(out["land"]), out["kind"])
+	out["open"] = _open_way(n, path, out, bad, now) if (out["round"] as Dictionary).is_empty() and out["kind"] != WeRoadAhead.MIST else {}
 	return out
+
+
+## The way round over open ground, reckoned once an hour for a stretch.
+func _open_way(n: WeRoadAhead.Net, path: PackedInt32Array, a: Dictionary, bad: Callable, now: bool) -> Dictionary:
+	var key := "%s %d %d" % [_bad_for, path[int(a["i"])], path[int(a["j"])]]
+	if key != _open_for:
+		_join()
+		_open_for = key
+		_open = [{}]
+		var line := WeRoadAhead.across(n, path, a, bad)
+		if design != null and not line.is_empty():
+			var lands := {}
+			for l: String in design.biome_ids:
+				if StringName(bad.call(l)) != WeRoadAhead.NONE:
+					lands[l] = true
+			_task = WorkerThreadPool.add_task(_find_open.bind(design, line, lands, _open), false, "way round a bad stretch")
+	if _task >= 0:
+		if not now and not WorkerThreadPool.is_task_completed(_task):
+			return {"wait": true}
+		_join()
+	return _open[0]
+
+
+static func _find_open(d: RegionDesign, line: PackedVector2Array, bad: Dictionary, out: Array) -> void:
+	out[0] = WeRoadAhead.round_open(d, line, bad)
+
+
+func _join() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for t: int in [_task, _net_task]:
+			if t >= 0:
+				WorkerThreadPool.wait_for_task_completion(t)
 
 
 ## The river before somebody at `p` who goes `dir`, when it is up and no bridge stands where he would come to it, or {}.
@@ -155,6 +213,10 @@ func advice(s: ValleySession, n: WeRoadAhead.Net, a: Dictionary, p: Vector2) -> 
 		var fork: Vector2 = r["fork"]
 		parts.append(word(key).format({"to": to, "via": town_name(s, n, int(r["via"])) if int(r["via"]) >= 0 else "",
 			"way": compass(fork if not bool(r["back"]) else p, r["toward"]), "more": paces(maxf(0.0, float(r["m"]) - float(r["path_m"])))}))
+	var o: Dictionary = a["open"]
+	if not o.is_empty():
+		var mid := ((o["from"] as Vector2) + (o["to"] as Vector2)) * 0.5
+		parts.append(word("round_open").format({"way": compass(mid, o["side"]), "more": paces(maxf(0.0, float(o["m"]) - float(o["path_m"])))}))
 	if float(a["over_h"]) >= 0.0:
 		parts.append(String((words().get("over", {}) as Dictionary).get(String(a["kind"]), "")).format([by_when(s, float(a["over_h"]))]))
 	elif parts.is_empty():
