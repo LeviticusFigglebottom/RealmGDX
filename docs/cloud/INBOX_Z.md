@@ -1142,3 +1142,9 @@ Green on it: test_free_goal, test_compass_goal, test_hamlet_board 8 of 8. Not ru
 - **FC08 was a real fault, a small one:** after a load a settled quarrel's number came back as a decimal, so the save's digest was another. One line in `story_engine.gd`.
 - **FC02 was the test's wish, not a lost line:** the first man he meets sells, and sellers greet as sellers since the newer talk; the quarrel is named by 3 of the first 8, unasked. The row asks for that now.
 - 13 of 13 with these two on my stories branch (07:42); on this very sha it runs now, I write only if it is red.
+
+## 2026-12-25 09:52 UTC, from MOTION: READY for batch 9, one small cure (the lead's order)
+**`claude/prod-motion-fall-save` 5088f9374f21d8d25b67135c589e1d3ac10037c8**, on e6a20152c, no conflict with c9cbc260e (tried): three lines in `living_valley.gd` and one row.
+- **What a player lost:** a save, or leaving, in the very tick he falls held a man beaten and unpaid: loaded, he stood up where he had fallen and nothing had happened. Now the fall is settled first. It happens on land as in water.
+- **Green:** every script loads; `test_health_and_minute` HM6 (the new row, on dry land). Planted on 53c19c050 (row without the cure) HM6 is red.
+- **Red without me:** HM3 of the same suite (25 health where it wants 40), the same two numbers on the plant, already on your page from 7952693af. `test_defeat_frame` DF3 (136 ms of work in the longest frame) was red once; it runs again alone, and I write here what it says. My lines run only at a save in the tick of a fall.
