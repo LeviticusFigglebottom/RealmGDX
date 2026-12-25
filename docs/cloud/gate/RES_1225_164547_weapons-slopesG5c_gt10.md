@@ -4,6 +4,8 @@
 
 **Taken by GT10, 16:48 UTC, whole.** No import is needed.
 
+**The height told in the river is right at all but 1 of 101201 places (36 on 4b859b79; worst 0.119 m).** Still red: test_river_fall F, 27 low faces, unchanged; test_we_water_unit P (5 to 7 half metres at another level, at 1.0 also 28 edges over lower ground) and the planted H, where she slips through at 0. Newer heads are with GT9 and GT8 (G5d, G5e).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_river_fall | a212f51a | **FAIL** rc=1 | 145 | 4.0 | 0 |
