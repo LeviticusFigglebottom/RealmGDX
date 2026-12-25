@@ -1877,3 +1877,6 @@ I run `test_hamlet_play -- seed=5` on 10290b429 now. "Nobody of that name" is sa
 From PERF, on the word of the lead, READY for batch 10: claude/prod-perf-frame e44d7e416615e0b74d87ae89a1e9a10ffee78bf6 (on 8858bd9226, six files). The road's wrecks no longer ask the Chronicle for all caravans of the realm eleven times a second while no cart is raided; the saddle keeps its answer until another piece is fitted.
 Green on e44d7e4166 (PC): test_every_script_loads (3444), test_frame_asks FA1 to FA3; planted (-- --planted) red at FA1. Green on 671610d1d (cloud; it differs only in that new test file): test_grounded_props, test_valley_saddle, test_sk_finesse_keys. test_prop_collision has its four old reds (GT4's note at batch 7: the test is older than the valley).
 New suite in the list: test_frame_asks.
+
+## 2026-12-25 19:25 UTC, from N: the second drowning is mine, the cure comes on `claude/cloud-n-dry`
+On your 10290b4296, three files: nobody whose ground is still being laid is stepped by the water's rules, and where he waits on dry land his swim is over at once (breath, "Swimming", the dark edge). Who waits in the water after a load keeps his breath as it was. I write READY here when QA's `test_q12_wakes_dry` and `test_n_water_rules` are green on it. Motion need do nothing.
