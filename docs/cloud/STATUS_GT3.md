@@ -603,3 +603,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 02:36 UTC: GT3 takes of 1225_023407_perf-life1 (ffdf4763): test_every_script_loads test_town_plans test_town_nav test_valley_life test_town_fair test_companion_pose test_db_bosses_unit test_town_crises test_town_home_visits. Results in RES_1225_023407_perf-life1_gt3.md.
 - 2026-12-25 02:36 UTC: Correction: the other eight of 1225_002850_motion-water are GT4's, not mine; I take 1225_023407_perf-life1 instead.
 - 2026-12-25 02:38 UTC: GT3 takes of 1225_023705_weapons (7534330b): test_near_miss. Results in RES_1225_023705_weapons_gt3.md.
+- 2026-12-25 02:43 UTC: GT3 takes of 1225_023946_look (d69b0b8f): test_home_land test_kept_ground test_kept_ground_newer test_valley_ground test_region_far test_every_script_loads test_homestead test_house_inside test_works. Results in RES_1225_023946_look_gt3.md.
