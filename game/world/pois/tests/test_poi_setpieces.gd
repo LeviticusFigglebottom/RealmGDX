@@ -257,7 +257,7 @@ func _region_checks() -> void:
 		if float(pf.get("grow_ms", 0.0)) > worst:
 			worst = float(pf.get("grow_ms", 0.0))
 			worst_id = st5["id"]
-		_ok((pf.get("mesh") != null or not rg.sites_kit._surfaces(RegionSites.part_key(st5["parts"][0])).is_empty()) and (pf["col"] as PackedVector3Array).size() > 0, "%s grows on the site kit (mesh, %d collision triangles, %.0f ms)" % [st5["id"], (pf["col"] as PackedVector3Array).size() / 3, pf["grow_ms"]])
+		_ok((pf.get("mesh") != null or not rg.sites_kit._surfaces(RegionSites.part_key(st5["parts"][0])).is_empty()) and (pf["col"] as PackedVector3Array).size() > 0, "%s grows on the site kit (mesh, %d collision triangles, %.0f ms)" % [st5["id"], (pf["col"] as PackedVector3Array).size() / 3, float(pf.get("grow_ms", 0.0))])
 	print("  worker ms per place (seed 1): %s" % str(ms))
 	_ok(worst < 1000.0, "worker build per place: worst %.0f ms (%s); the main thread only adds the node" % [worst, worst_id])
 	var built := rg.sites_kit.build(PoiSetpiecePlan.records(first)[0], false, null, null)

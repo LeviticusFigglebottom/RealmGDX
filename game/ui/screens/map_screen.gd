@@ -23,6 +23,7 @@ signal land_pinned(player_slot: int, at: Vector2, label: String)
 signal land_unpinned(player_slot: int)
 signal atlas_asked()                    # the sheet of survey, own marks and sky, until its last part has a place here
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
@@ -33,23 +34,6 @@ const ZOOM_LOCAL := &"local"
 const ZOOM_WORLD := &"world"
 const COLUMN_DU := 225.0                 # the column beside the chart, no wider than its words need
 const TOWN_M := 85.0                     # within so much of its green he is in the town
-
-const STRINGS := {
-	"ui.map.title_world": "Cartographer's Chart",
-	"ui.map.title_local": "Local Survey",
-	"ui.map.mode_local": "Near",
-	"ui.map.mode_world": "Whole valley",
-	"ui.map.sec_legend": "Legend",
-	"ui.map.sec_inspector": "Site inspector",
-	"ui.map.sec_alerts": "Word from the road",
-	"ui.map.btn_travel": "Travel here",
-	"ui.map.btn_add_pin": "Drop pin",
-	"ui.map.uncharted": "Uncharted — travel, ask for rumours, or buy a chart.",
-	"ui.map.no_alerts": "The roads are quiet; no word from this place.",
-	"ui.map.err_same_place": "You are already here.",
-	"ui.map.btn_no_road": "No road leads there",
-	"ui.map.err_unreachable": "No open road or ferry route to this place.",
-}
 
 var player_slot: int = 0
 var actor_id: int = 0
@@ -109,7 +93,7 @@ var _inspector_box: VBoxContainer
 
 
 static func tr_key(key: String) -> String:
-	return String(STRINGS.get(key, key))
+	return ScreenWords.w(key)
 
 
 func _ready() -> void:
@@ -336,7 +320,7 @@ func apply_skin(
 
 func set_zoom_mode(mode: StringName) -> bool:
 	if mode != ZOOM_LOCAL and mode != ZOOM_WORLD:
-		set_error("Unknown map zoom mode '%s'." % String(mode))
+		set_error(ScreenWords.w("screen.map.unknown_map_zoom_mode", {"mode": String(mode)}))
 		return false
 	_zoom_mode = mode
 	clear_error()
@@ -364,7 +348,7 @@ func select_site(site_id: int) -> bool:
 			clear_error()
 			_render_all()
 			return true
-	set_error("Site %d is not charted on this map." % site_id)
+	set_error(ScreenWords.w("screen.map.site_is_not_charted_on_this_map", {"site_id": site_id}))
 	return false
 
 
@@ -397,7 +381,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func add_manual_pin(label: String, norm_pos: Vector2) -> Dictionary:
 	var clean_lbl: String = label.strip_edges()
 	if clean_lbl == "":
-		clean_lbl = "Waymark"
+		clean_lbl = ScreenWords.w("screen.map.waymark")
 	if not _manual_pins_by_slot.has(player_slot):
 		_manual_pins_by_slot[player_slot] = []
 	var arr: Array = _manual_pins_by_slot[player_slot]
@@ -431,19 +415,19 @@ func remove_manual_pin(pin_id: String) -> bool:
 func request_travel_to_selected() -> Dictionary:
 	var site: Dictionary = get_selected_site()
 	if site.is_empty():
-		var err := tr_key("ui.map.uncharted")
+		var err := tr_key("screen.map.uncharted")
 		set_error(err)
 		return {"ok": false, "error": err}
 	var sid: int = int(site.get("id", 0))
 	if bool(site.get("is_current", false)) or sid == _current_site_id:
-		var err2 := tr_key("ui.map.err_same_place")
+		var err2 := tr_key("screen.map.err_same_place")
 		set_error(err2)
 		return {"ok": false, "error": err2}
 	if String(site.get("no_road", "")) != "":
 		set_error(String(site["no_road"]))
 		return {"ok": false, "error": String(site["no_road"])}
 	if not bool(site.get("reachable", true)):
-		var err3 := tr_key("ui.map.err_unreachable")
+		var err3 := tr_key("screen.map.err_unreachable")
 		set_error(err3)
 		return {"ok": false, "error": err3}
 
@@ -467,7 +451,7 @@ func request_travel_to_selected() -> Dictionary:
 	if _travel_callback.is_valid():
 		cb_result = _travel_callback.call(player_slot, sid, site.duplicate(true))
 		if cb_result is Dictionary and not bool((cb_result as Dictionary).get("ok", true)):
-			var cb_err: String = String((cb_result as Dictionary).get("error", "Travel failed."))
+			var cb_err: String = String((cb_result as Dictionary).get("error", ScreenWords.w("screen.map.travel_failed")))
 			set_error(cb_err)
 			return {"ok": false, "error": cb_err, "callback_result": cb_result}
 
@@ -534,9 +518,9 @@ func refresh() -> void:
 				roads.append(int(ids[i + 1]))
 			var desc := {
 				"id": sid,
-				"name": ChronicleFormat.tell_twin(String(cs.get("name", "Settlement %d" % (i + 1)))),
+				"name": ChronicleFormat.tell_twin(String(cs.get("name", ScreenWords.w("screen.map.settlement", {"i": i + 1})))),
 				"kind": "settlement",
-				"biome": "Valley",
+				"biome": ScreenWords.w("screen.map.valley"),
 				"culture": origin_culture,
 				"tier": int(cs.get("tier", 1)),
 				"population": int(cs.get("population", 0)),
@@ -682,17 +666,17 @@ func _enrich_site(site: Dictionary, chron_sits_by_place: Dictionary) -> Dictiona
 	site["has_crisis"] = has_crisis
 	if not site.has("status") or String(site["status"]).strip_edges() == "":
 		if bool(site.get("fire", false)):
-			site["status"] = "Fire"
+			site["status"] = ScreenWords.w("screen.map.fire")
 		elif bool(site.get("famine", false)):
-			site["status"] = "Famine"
+			site["status"] = ScreenWords.w("screen.map.famine")
 		elif not markers.is_empty():
-			site["status"] = "Crisis"
+			site["status"] = ScreenWords.w("screen.map.crisis")
 		elif not sits.is_empty():
-			site["status"] = String((sits[0] as Dictionary).get("kind_token", "Crisis")).replace("_", " ").capitalize()
+			site["status"] = String((sits[0] as Dictionary).get("kind_token", ScreenWords.w("screen.map.crisis"))).replace("_", " ").capitalize()
 		elif String(site.get("kind", "settlement")) == "dungeon":
-			site["status"] = "Hostile"
+			site["status"] = ScreenWords.w("screen.map.hostile")
 		else:
-			site["status"] = "Calm"
+			site["status"] = ScreenWords.w("screen.map.calm")
 	if not site.has("reachable"):
 		site["reachable"] = true
 	return site
@@ -741,7 +725,7 @@ func page_theme() -> Theme:
 
 
 func page_title() -> String:
-	return tr_key("ui.map.title_local") if _zoom_mode == ZOOM_LOCAL else tr_key("ui.map.title_world")
+	return tr_key("screen.map.title_local") if _zoom_mode == ZOOM_LOCAL else tr_key("screen.map.title_world")
 
 
 func page_subtitle() -> String:
@@ -797,7 +781,7 @@ func _ensure_ui() -> void:
 	root_v.add_child(_slot_lbl)
 	_title_lbl = Label.new()
 	_title_lbl.name = "MapTitle"
-	_title_lbl.text = tr_key("ui.map.title_world")
+	_title_lbl.text = tr_key("screen.map.title_world")
 	_title_lbl.visible = false
 	root_v.add_child(_title_lbl)
 
@@ -810,20 +794,20 @@ func _ensure_ui() -> void:
 	var zoom_cap := Label.new()
 	zoom_cap.name = "ZoomCaption"
 	zoom_cap.theme_type_variation = "SectionLabel"
-	zoom_cap.text = "CHART"
+	zoom_cap.text = ScreenWords.w("screen.map.chart")
 	zoom_cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	zoom_row.add_child(zoom_cap)
 
 	_btn_local = Button.new()
 	_btn_local.name = "LocalZoomButton"
-	_btn_local.text = tr_key("ui.map.mode_local")
+	_btn_local.text = tr_key("screen.map.near")
 	_btn_local.custom_minimum_size = Vector2(150, 0)
 	_btn_local.pressed.connect(set_zoom_mode.bind(ZOOM_LOCAL))
 	zoom_row.add_child(_btn_local)
 
 	_btn_world = Button.new()
 	_btn_world.name = "WorldZoomButton"
-	_btn_world.text = tr_key("ui.map.mode_world")
+	_btn_world.text = tr_key("screen.map.whole_valley")
 	_btn_world.custom_minimum_size = Vector2(150, 0)
 	_btn_world.pressed.connect(set_zoom_mode.bind(ZOOM_WORLD))
 	zoom_row.add_child(_btn_world)
@@ -925,8 +909,8 @@ func _render_all() -> void:
 		return
 	_sync_error_banner()
 	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
-	_slot_lbl.text = "%d markers" % _all_map_markers.size()
-	_title_lbl.text = tr_key("ui.map.title_local") if _zoom_mode == ZOOM_LOCAL else tr_key("ui.map.title_world")
+	_slot_lbl.text = ScreenWords.w("screen.map.markers", {"all_map_markers": _all_map_markers.size()})
+	_title_lbl.text = tr_key("screen.map.title_local") if _zoom_mode == ZOOM_LOCAL else tr_key("screen.map.title_world")
 	Page.toolbar_button(_btn_local, page_theme(), text_scale, _zoom_mode == ZOOM_LOCAL)
 	for b: Button in [_btn_local, _btn_world]:
 		b.custom_minimum_size.x = 150.0 * maxf(1.0, text_scale)
@@ -1008,7 +992,7 @@ func _render_inspector() -> void:
 		var empty_lbl := Label.new()
 		empty_lbl.name = "UnchartedLabel"
 		empty_lbl.theme_type_variation = "SubtitleLabel"
-		empty_lbl.text = tr_key("ui.map.uncharted")
+		empty_lbl.text = tr_key("screen.map.uncharted")
 		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty_lbl.custom_minimum_size = Vector2(80, 0)
 		_inspector_box.add_child(empty_lbl)
@@ -1018,7 +1002,7 @@ func _render_inspector() -> void:
 		_render_local_place(site)
 		return
 	var kind_s: String = String(site.get("kind", "settlement"))
-	var status_s: String = String(site.get("status", "Calm"))
+	var status_s: String = String(site.get("status", ScreenWords.w("screen.map.calm")))
 	var has_crisis: bool = bool(site.get("has_crisis", false))
 	var badge_sym: String = "!" if has_crisis else ("▼" if kind_s == "dungeon" else "◆")
 
@@ -1032,19 +1016,19 @@ func _render_inspector() -> void:
 	var stitle := Label.new()
 	stitle.name = "SelectedSiteTitle"
 	stitle.theme_type_variation = "HeadingLabel"
-	stitle.text = String(site.get("name", "Unknown Place"))
+	stitle.text = String(site.get("name", ScreenWords.w("screen.map.unknown_place")))
 	stitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stitle.custom_minimum_size = Vector2(80, 0)
 	_inspector_box.add_child(stitle)
 
-	var biome_s: String = String(site.get("biome", "Valley"))
+	var biome_s: String = String(site.get("biome", ScreenWords.w("screen.map.valley")))
 	var cult_s: String = String(site.get("culture", origin_culture)).replace("_", " ").capitalize()
 	var pop_v: int = int(site.get("population", 0))
 	var meta_parts: Array[String] = [biome_s, cult_s]
 	if pop_v > 0:
 		meta_parts.append(_words("souls").format({"n": FormatLib.format_int_commas(pop_v)}))
 	if bool(site.get("is_current", false)) or int(site.get("id", 0)) == _current_site_id:
-		meta_parts.append("you are here")
+		meta_parts.append(ScreenWords.w("screen.map.you_are_here"))
 	var sub := Label.new()
 	sub.theme_type_variation = "SubtitleLabel"
 	sub.text = " · ".join(meta_parts)
@@ -1055,7 +1039,7 @@ func _render_inspector() -> void:
 	# Local rumour & live map_marker alerts
 	var ahdr := Label.new()
 	ahdr.theme_type_variation = "SectionLabel"
-	ahdr.text = tr_key("ui.map.sec_alerts")
+	ahdr.text = tr_key("screen.map.word_from_the_road")
 	_inspector_box.add_child(ahdr)
 
 	var markers: Array = site.get("markers", [])
@@ -1063,7 +1047,7 @@ func _render_inspector() -> void:
 	if markers.is_empty() and rumour_s == "":
 		var quiet := Label.new()
 		quiet.theme_type_variation = "SubtitleLabel"
-		quiet.text = tr_key("ui.map.no_alerts")
+		quiet.text = tr_key("screen.map.the_roads_are_quiet_no_word")
 		quiet.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		quiet.custom_minimum_size = Vector2(80, 0)
 		_inspector_box.add_child(quiet)
@@ -1096,7 +1080,7 @@ func _render_inspector() -> void:
 	travel_btn.theme_type_variation = "PrimaryButton"
 	var no_road := "" if is_here else String(site.get("no_road", ""))     # why nobody can set out for it, in the world's words
 	var no_way := not is_here and not bool(site.get("reachable", true))
-	travel_btn.text = "You are here" if is_here else tr_key("ui.map.btn_no_road" if no_way else "ui.map.btn_travel")
+	travel_btn.text = ScreenWords.w("screen.map.you_are_here_2") if is_here else tr_key("screen.map.no_road_leads_there" if no_way else "screen.map.btn_travel")
 	travel_btn.visible = not is_here          # the words above say so already
 	travel_btn.disabled = is_here or no_way or no_road != ""
 	travel_btn.pressed.connect(func() -> void: request_travel_to_selected())
@@ -1121,7 +1105,7 @@ func _render_inspector() -> void:
 	if _sites.size() > 1:
 		var ch_hdr := Label.new()
 		ch_hdr.theme_type_variation = "SectionLabel"
-		ch_hdr.text = "CHARTED PLACES"
+		ch_hdr.text = ScreenWords.w("screen.map.charted_places")
 		_inspector_box.add_child(ch_hdr)
 		var pair: Page.WordRow = null
 		for i in mini(4, _sites.size()):
@@ -1132,7 +1116,7 @@ func _render_inspector() -> void:
 			var s: Dictionary = _sites[i]
 			var sid: int = int(s.get("id", 0))
 			var sb := Button.new()
-			sb.text = String(s.get("name", "Site"))
+			sb.text = String(s.get("name", ScreenWords.w("screen.map.site")))
 			sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			sb.clip_text = true
 			Page.toolbar_button(sb, page_theme(), text_scale, sid == _selected_site_id)

@@ -306,6 +306,29 @@ static func _in_order(world_seed: int, spots: Array) -> Array:
 	return spots
 
 
+## What a journey keeps of its rows: which kind lies where. Their records (numbers, words) are the data's.
+static func to_keep(rows: Array) -> Array:
+	return rows.map(func(r: Dictionary) -> Dictionary:
+		var o := r.duplicate()
+		o.erase("rec")
+		return o)
+
+
+## The rows again. A kind the data no longer has is left out.
+func from_kept(list: Array) -> Array:
+	var out: Array = []
+	for r: Dictionary in list:
+		for k: Dictionary in kinds:
+			if String(k["id"]) == String(r["kind_id"]) and String(k["kind"]) == String(r["kind"]):
+				var row := _row(k, r["pos"], String(r["biome"]), String(r["how"]), float(r["road_m"]))
+				row["from"] = r["from"]
+				for k2: String in ["bare", "lay"]:
+					if r.has(k2):
+						row[k2] = r[k2]
+				out.append(row)
+	return out
+
+
 static func _row(k: Dictionary, at: Vector3, biome: String, how: String, road: float) -> Dictionary:
 	var rec: Dictionary = (k["rec"] as Dictionary).duplicate(true)
 	rec["id"] = ID_PREFIX + String(k["id"])

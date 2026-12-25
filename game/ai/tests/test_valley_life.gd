@@ -460,6 +460,61 @@ func _run() -> void:
 		"Ser Aldric is asleep at midnight (no duel) and on the yard post at noon (duel offered), never drawn twice",
 		"night_present=%s night_duel=%s day_present=%s day_duel=%s drawn_twice=%s" % [str(night_present), str(night_duel.get("error", "ok")), str(day_present), str(day_duel.get("ok", false)), str(doubled)])
 
+	# ---- the turn of a shift: they set out one after another, in their order, all within a second; a jump of the time finds all in place
+	var rs := d.residents
+	var turn := -1
+	var most := 0
+	for m in range(5 * 60, 22 * 60):
+		var turning := 0
+		for a: ValleyResidents.Agent in rs.agents:
+			var x := d.table.at_person(a.person, m - 1, false)
+			var y := d.table.at_person(a.person, m, false)
+			turning += int(String(x["zone"]) != String(y["zone"]) or String(x["activity"]) != String(y["activity"]))
+		if turning > most:
+			most = turning
+			turn = m
+	var out_of_step := func(m: int) -> Array:
+		var late: Array = []
+		for a: ValleyResidents.Agent in rs.agents:
+			var pl := d.table.at_person(a.person, m, false)
+			if String(pl["zone"]) != a.zone or String(pl["activity"]) != a.activity:
+				late.append(a.key)
+		return late
+	var before := func() -> void:
+		d.set_hour(float(turn - 1) / 60.0, 0)
+		rs.tick(1.0 / 60.0)
+		rs.tick(1.0 / 60.0)
+		d.clock.set_free_running(float(turn))
+		for i in range(0, rs.agents.size(), 4):           # and a town with more on one watch than this one: every fourth is due too
+			rs.agents[i].zone = "before the turn"
+	before.call()
+	var due: Array = out_of_step.call(turn)
+	var a_frame := 0
+	var left_in_order := true
+	var frames := 0
+	while frames < 120:
+		var waiting: Array = out_of_step.call(turn)
+		if waiting.is_empty():
+			break
+		rs.tick(1.0 / 60.0)
+		frames += 1
+		var gone := waiting.size() - (out_of_step.call(turn) as Array).size()
+		a_frame = maxi(a_frame, gone)
+		left_in_order = left_in_order and out_of_step.call(turn) == waiting.slice(gone)
+	before.call()
+	rs.tick(1.0 / 60.0)
+	var half: Array = out_of_step.call(turn)
+	d.set_hour(3.0, 0)                                # he lies down in the middle of it
+	rs.tick(1.0 / 60.0)
+	var slept: Array = out_of_step.call(3 * 60)
+	before.call()
+	rs.tick(0.4)
+	rs.tick(0.4)
+	var slow: Array = out_of_step.call(turn)          # a slow machine: the second holds all the same
+	_gate("LIFE-18", due.size() >= 5 and a_frame == 1 and left_in_order and frames <= 60 and half.size() == due.size() - 1 and slept.is_empty() and slow.is_empty(),
+		"At the turn of a shift they set out one a frame in their order, all within a second; a sleep in the middle of it finds everybody in place",
+		"%02d:%02d turning=%d a_frame=%d in_order=%s frames=%d left_after_one=%d after_sleep=%d slow_left=%d" % [turn / 60, turn % 60, due.size(), a_frame, str(left_in_order), frames, half.size(), slept.size(), slow.size()])
+
 	# ---- teardown ----
 	var errs_before_teardown := _log.call(&"error_count") as int
 	lv.prepare_for_teardown()
