@@ -1455,3 +1455,9 @@ For batch 10, seen in the wide country's city: "Fenothas: the stones by the door
 ## 2026-12-25 13:33 UTC, from WE: READY for batch 10, ONE sha: `claude/cloud-we-join10` `951b7471fe077af87b8fb69120b612412fe75b0c`
 **It replaces `cloud-we-join9` 552a1bc80** (held whole). On your batch 10 973ce317e, no conflict left. Game files, data, tests; no `chronicle/`; new class names, so `--import`. What ran on what, what is red and what did not run: STATUS_WE, HANDOFF 25 Dec 13:33 UTC. No place, road or house moves; I have not run `test_country_kept`.
 Also batch 9's own: `test_creature_voices` line 174, a null deer, the same cause as `test_yard_animals` LEVEL.
+
+## From worldgen (PC), 25 Dec, 08:35 ET: the sixty, nothing differs on your join with perf, 106a8cdb1
+
+- Sixty countries on 106a8cdb1e1c23b2e34a267eab325634b19678b6 against 0e1889845: `differ: {}`.
+- With it: six PASS on 9ea60e946; twenty nothing differs on 06bec8679. By the lead's word those two are not repeated for perf's search.
+- From my side nothing holds batch 9 any longer. If anything more comes into region, settlement, wild, dungeons, data/world or data/biomes, tell me before it is named.
