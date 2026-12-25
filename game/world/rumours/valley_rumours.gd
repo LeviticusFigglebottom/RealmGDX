@@ -308,11 +308,11 @@ func tell(lv: Node, teller: Dictionary) -> Dictionary:
 		var pa: Variant = lv.get(&"player_actor")
 		t["pos"] = (pa as Node3D).global_position if pa is Node3D else Vector3.ZERO
 	if n >= mill.per_day(kind) or not mill.may_tell(seed, tid, d, n, b.open_count(slot)):
-		last_told = _retell(lv, b, slot, kind)
+		last_told = _retell(lv, b, slot, tid)
 		return last_told
 	var comp := mill.compose(seed, t, subjects(lv), b.known_subjects(slot), d, n)
 	if comp.is_empty():
-		last_told = _retell(lv, b, slot, kind)
+		last_told = _retell(lv, b, slot, tid)
 		return last_told
 	var sb: Dictionary = comp["subject"]
 	var at: Vector3 = sb["pos"]
@@ -340,13 +340,23 @@ func tell(lv: Node, teller: Dictionary) -> Dictionary:
 	return last_told
 
 
-func _retell(lv: Node, b: RumourBook, slot: int, kind: String) -> Dictionary:
+## A rumour the player holds already: from the one who told it ("As I told you"), else from somebody else in words of their own.
+## LineMemory keeps one wording from two mouths in a day.
+func _retell(lv: Node, b: RumourBook, slot: int, tid: String) -> Dictionary:
 	var open := b.open_rumours(slot)
 	var told: Dictionary = _words("told")
 	if open.is_empty():
 		return {}
-	var r: Dictionary = open[(today(lv) + kind.length()) % open.size()]
-	var line := RumourMill.fill(String(told.get("retell", "{claim}")), {"claim": String(r["text"]), "Way": RumourMill.cap(String(r.get("way", ""))), "way": String(r.get("way", ""))})
+	var r: Dictionary = open[posmod(today(lv) + tid.hash(), open.size())]
+	for o: Dictionary in open:
+		if String(o.get("teller_id", "")) == tid:
+			r = o
+			break
+	var pool := "retell" if String(r.get("teller_id", "")) == tid else "retell_other"
+	var words: Array = told.get(pool, ["{claim}."])
+	var lm := LineMemory.of(_session(lv))
+	var said := String(lm.pick(slot, "rumour." + pool, words, {"speaker": tid.hash()}).get("text", "")) if lm != null else String(words[0])
+	var line := RumourMill.fill(said, {"claim": String(r["text"]), "Way": RumourMill.cap(String(r.get("way", ""))), "way": String(r.get("way", ""))})
 	return {"rumour_id": String(r["rid"]), "text": String(r["text"]), "line": line, "mark": String(r["mark"]), "retold": true}
 
 
@@ -613,7 +623,7 @@ func _talk_choice(talk: Object, choice: String) -> Dictionary:
 		if not bl.is_empty() and String(bl.text) != "":
 			lines.append({"who": npc, "text": String(bl.text), "kind": "rumour", "boss_site": String(bl.site_id)})
 		return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": lines, "menu": menu, "closed": bool(resp.get("closed", false)), "outcome": "rumour"}
-	if choice == "rumours:map" or choice == "rumours:tales":
+	if choice == "rumours:map" or choice == "rumours:tales" or choice == "rumours:" + OTHER_BOOK:
 		var ware := choice.trim_prefix("rumours:")
 		lines.append({"who": npc, "text": buy(host, ware), "kind": "trade"})
 		var c: Dictionary = DialogueContext.build(talk.call(&"_store"), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
@@ -644,8 +654,46 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 			break
 	menu.insert(at, {"id": "rumours:tales", "label": RumourMill.fill(String(tk.get("tales_label", "")), {"price": int(tk.get("tales_price", 6))})})
 	menu.insert(at, {"id": "rumours:map", "label": RumourMill.fill(String(tk.get("map_label", "")), {"price": int(tk.get("map_price", 12))})})
+	var other := _other_book(self_r, talk.get(&"host") as Node)   # cloud MQ G025: these years told by the other side
+	if not other.is_empty():
+		menu.insert(at + 2, {"id": other["id"], "label": other["text"]})
 	out["menu"] = menu
 	return out
+
+
+const OTHER_BOOK := "other_side"
+
+
+## Cloud MQ G025: the row that sells the other side's book of these years (ChroniclerShelf.offer). {} when there is none.
+static func _other_book(self_r: ValleyRumours, lv: Node) -> Dictionary:
+	var o := ChroniclerShelf.offer(_session(lv), _slot(lv))
+	if o.is_empty():
+		return {}
+	var surf: Object = _session(lv).get(&"surfaces") as Object
+	var broke := surf == null or int(surf.call(&"coin_of", _slot(lv))) < int(o["price"])  # theme-lint: ok (ValleySurfaces API name)
+	var sale := ChroniclerVoice.section("sale")
+	return {"id": "rumours:" + OTHER_BOOK, "text": String(sale.get("label", "")).format({"title": o["title"], "name": o["name"], "price": VoiceWords.money(int(o["price"]))}),
+		"enabled": not broke, "hint": String(self_r._words("talk").get("broke", "")) if broke else String(sale.get("hint", ""))}
+
+
+func _buy_other_book(lv: Node) -> String:
+	var s := _session(lv)
+	var slot := _slot(lv)
+	var sale := ChroniclerVoice.section("sale")
+	var surf: Object = s.get(&"surfaces") as Object if s != null else null
+	if surf == null or int(surf.call(&"coin_of", slot)) < ChroniclerShelf.price():  # theme-lint: ok (ValleySurfaces API name)
+		return String(_words("talk").get("broke", ""))
+	var bk := ChroniclerShelf.take(s, slot)
+	if bk.is_empty():
+		return String(sale.get("owned", ""))
+	surf.call(&"credit_coin", slot, -ChroniclerShelf.price())  # theme-lint: ok (ValleySurfaces API name)
+	var wallet: Object = s.get(&"purse") as Object  # theme-lint: ok (ValleySession field name)
+	if wallet != null:
+		wallet.call(&"reconcile", slot)
+	var args := {"title": String(bk["title"]), "name": String((bk["writer"] as Dictionary)["name"]), "home": String((bk["writer"] as Dictionary)["home"])}
+	_journal(lv, String(sale.get("journal_title", "")).format(args), String(sale.get("journal_body", "")).format(args))
+	_toast(lv, String(sale.get("toast", "")).format(args))
+	return String(RealmRng.pick_from(sale.get("bought", [""]), _seed(lv), int((bk["writer"] as Dictionary)["id"]), RealmRng.STREAM_CNT_TEXT, today(lv), 5))
 
 
 ## The market stall's card (ValleyDeedsPresenter.open_stall): the row that sells the valley's map, at the innkeeper's
@@ -655,27 +703,31 @@ static func stall_choices(lv: Node) -> Array:
 	if self_r == null or self_r.book(lv) == null or not bool(self_r.mill.teller_row("pedlar").get("sells", false)):
 		return []
 	var slot := _slot(lv)
+	var more := _other_book(self_r, lv)
+	var rows: Array = [more] if not more.is_empty() else []
 	if (self_r.book(lv).slot(slot)["bought"] as Dictionary).has("map"):
-		return []
+		return rows
 	var tk: Dictionary = self_r._words("talk")
 	var price := int(tk.get("map_price", 12))
 	var s := _session(lv)
 	var surf: Object = s.get(&"surfaces") as Object if s != null else null
 	var held := int(surf.call(&"coin_of", slot)) if surf != null else 0  # theme-lint: ok (ValleySurfaces API name)
 	return [{"id": "rumours:map", "text": RumourMill.fill(String(tk.get("map_label", "")), {"price": price}), "enabled": held >= price,
-		"hint": String(tk.get("map_hint" if held >= price else "broke", ""))}]
+		"hint": String(tk.get("map_hint" if held >= price else "broke", ""))}] + rows
 
 
 ## The stall card's choice pressed: the same sale as in talk (buy). Returns what the trader says.
 static func stall_buy(lv: Node, choice: String) -> String:
 	var self_r := _provider(lv, PROVIDER) as ValleyRumours
-	return self_r.buy(lv, choice.trim_prefix("rumours:"), true) if self_r != null and choice == "rumours:map" else ""
+	return self_r.buy(lv, choice.trim_prefix("rumours:"), true) if self_r != null and choice in ["rumours:map", "rumours:" + OTHER_BOOK] else ""
 
 
 ## Buys a ware from a trader for this slot: "map" (the roads out of town and what lies along them) or "tales" (the
 ## farthest places, marked). `copied`: a stall's quick copy, with one place set down wrong (_misplace). Returns the
 ## trader's answer.
 func buy(lv: Node, ware: String, copied := false) -> String:
+	if ware == OTHER_BOOK:
+		return _buy_other_book(lv)
 	var tk: Dictionary = _words("talk")
 	var b := book(lv)
 	var slot := _slot(lv)

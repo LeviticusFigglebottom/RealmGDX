@@ -35,6 +35,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -252,6 +253,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -474,7 +476,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.3,
+         0.15,
          1.0
         ],
         "ramp": true,
@@ -494,11 +496,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.3,
-        "rest": "camp"
+        "moving": 0.15,
+        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
        }
       ],
-      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -604,6 +606,29 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
+      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
+      "meet": {
+       "see_m": 26.0,
+       "see_s": 4.5,
+       "tail_m": 6.0,
+       "lane_m": 3.2,
+       "clear_m": 2.0,
+       "over_m": 1.8,
+       "nose_m": 2.2,
+       "stand_s": 10.0,
+       "say_m": 14.0,
+       "words": [
+        "Keep to your right, friend.",
+        "Room for two. Go on by.",
+        "I hold the verge. Go on.",
+        "Mind the wheel. Good road."
+       ],
+       "words_stood": [
+        "I'll go round you, then.",
+        "Mind your toes. Coming by.",
+        "Stand, then. I'm going by."
+       ]
+      },
       "pushes_player": false
      }
     },
@@ -1104,6 +1129,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -1326,7 +1352,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.3,
+         0.15,
          1.0
         ],
         "ramp": true,
@@ -1346,11 +1372,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.3,
-        "rest": "camp"
+        "moving": 0.15,
+        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
        }
       ],
-      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -1456,6 +1482,29 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
+      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
+      "meet": {
+       "see_m": 26.0,
+       "see_s": 4.5,
+       "tail_m": 6.0,
+       "lane_m": 3.2,
+       "clear_m": 2.0,
+       "over_m": 1.8,
+       "nose_m": 2.2,
+       "stand_s": 10.0,
+       "say_m": 14.0,
+       "words": [
+        "Keep to your right, friend.",
+        "Room for two. Go on by.",
+        "I hold the verge. Go on.",
+        "Mind the wheel. Good road."
+       ],
+       "words_stood": [
+        "I'll go round you, then.",
+        "Mind your toes. Coming by.",
+        "Stand, then. I'm going by."
+       ]
+      },
       "pushes_player": false
      }
     },
@@ -1956,6 +2005,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -2678,7 +2728,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.3,
+         0.15,
          1.0
         ],
         "ramp": true,
@@ -2698,11 +2748,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.3,
-        "rest": "camp"
+        "moving": 0.15,
+        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
        }
       ],
-      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -2808,6 +2858,29 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
+      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
+      "meet": {
+       "see_m": 26.0,
+       "see_s": 4.5,
+       "tail_m": 6.0,
+       "lane_m": 3.2,
+       "clear_m": 2.0,
+       "over_m": 1.8,
+       "nose_m": 2.2,
+       "stand_s": 10.0,
+       "say_m": 14.0,
+       "words": [
+        "Keep to your right, friend.",
+        "Room for two. Go on by.",
+        "I hold the verge. Go on.",
+        "Mind the wheel. Good road."
+       ],
+       "words_stood": [
+        "I'll go round you, then.",
+        "Mind your toes. Coming by.",
+        "Stand, then. I'm going by."
+       ]
+      },
       "pushes_player": false
      }
     },
@@ -3103,6 +3176,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -3256,6 +3330,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -3412,6 +3487,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -3839,6 +3915,8 @@
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
+      "dismount_at": "Dismount at {place}",
+      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",
@@ -3994,7 +4072,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.3,
+         0.15,
          1.0
         ],
         "ramp": true,
@@ -4014,11 +4092,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.3,
-        "rest": "camp"
+        "moving": 0.15,
+        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
        }
       ],
-      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -4124,6 +4202,29 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
+      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
+      "meet": {
+       "see_m": 26.0,
+       "see_s": 4.5,
+       "tail_m": 6.0,
+       "lane_m": 3.2,
+       "clear_m": 2.0,
+       "over_m": 1.8,
+       "nose_m": 2.2,
+       "stand_s": 10.0,
+       "say_m": 14.0,
+       "words": [
+        "Keep to your right, friend.",
+        "Room for two. Go on by.",
+        "I hold the verge. Go on.",
+        "Mind the wheel. Good road."
+       ],
+       "words_stood": [
+        "I'll go round you, then.",
+        "Mind your toes. Coming by.",
+        "Stand, then. I'm going by."
+       ]
+      },
       "pushes_player": false
      }
     },
@@ -4458,6 +4559,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -4799,6 +4901,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -4912,6 +5015,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -5025,6 +5129,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -5226,6 +5331,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -6635,6 +6741,68 @@
         }
        ]
       },
+      "burying": {
+       "landmark": "wayside_shrine",
+       "pos": [
+        88,
+        -16
+       ],
+       "frame_yaw_rad": 0.0,
+       "frame_doc": "the town's burying ground, beside the wayside shrine (docs/cloud/x/lives.md): twelve plots in two rows, stones to the north; the mourners stand round the foot of the grave (ValleyResidents, anchor graveside)",
+       "anchors": {
+        "grave": [
+         [
+          -6.0,
+          -1.5
+         ],
+         [
+          -8.2,
+          -1.5
+         ],
+         [
+          -10.4,
+          -1.5
+         ],
+         [
+          -12.6,
+          -1.5
+         ],
+         [
+          -14.8,
+          -1.5
+         ],
+         [
+          -17.0,
+          -1.5
+         ],
+         [
+          -6.0,
+          -5.5
+         ],
+         [
+          -8.2,
+          -5.5
+         ],
+         [
+          -10.4,
+          -5.5
+         ],
+         [
+          -12.600000000000001,
+          -5.5
+         ],
+         [
+          -14.8,
+          -5.5
+         ],
+         [
+          -17.0,
+          -5.5
+         ]
+        ]
+       },
+       "seats": []
+      },
       "crossroads": {
        "landmark": "belorgard_crossroads",
        "pos": [
@@ -6907,6 +7075,10 @@
        "anchor": "kneel",
        "face": "face",
        "pose": "kneel"
+      },
+      "mourning": {
+       "anchor": "graveside",
+       "pose": "mourn"
       },
       "tending_shrine": {
        "anchor": "tend",
@@ -7392,6 +7564,8 @@
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
+      "dismount_at": "Dismount at {place}",
+      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",
@@ -7547,7 +7721,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.3,
+         0.15,
          1.0
         ],
         "ramp": true,
@@ -7567,11 +7741,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.3,
-        "rest": "camp"
+        "moving": 0.15,
+        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
        }
       ],
-      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -7677,6 +7851,29 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
+      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
+      "meet": {
+       "see_m": 26.0,
+       "see_s": 4.5,
+       "tail_m": 6.0,
+       "lane_m": 3.2,
+       "clear_m": 2.0,
+       "over_m": 1.8,
+       "nose_m": 2.2,
+       "stand_s": 10.0,
+       "say_m": 14.0,
+       "words": [
+        "Keep to your right, friend.",
+        "Room for two. Go on by.",
+        "I hold the verge. Go on.",
+        "Mind the wheel. Good road."
+       ],
+       "words_stood": [
+        "I'll go round you, then.",
+        "Mind your toes. Coming by.",
+        "Stand, then. I'm going by."
+       ]
+      },
       "pushes_player": false
      }
     },
@@ -8096,6 +8293,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -11994,6 +12192,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -12941,6 +13140,8 @@
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
+      "dismount_at": "Dismount at {place}",
+      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",
@@ -13104,7 +13305,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.3,
+         0.15,
          1.0
         ],
         "ramp": true,
@@ -13124,11 +13325,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.3,
-        "rest": "camp"
+        "moving": 0.15,
+        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
        }
       ],
-      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -13234,6 +13435,29 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
+      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
+      "meet": {
+       "see_m": 26.0,
+       "see_s": 4.5,
+       "tail_m": 6.0,
+       "lane_m": 3.2,
+       "clear_m": 2.0,
+       "over_m": 1.8,
+       "nose_m": 2.2,
+       "stand_s": 10.0,
+       "say_m": 14.0,
+       "words": [
+        "Keep to your right, friend.",
+        "Room for two. Go on by.",
+        "I hold the verge. Go on.",
+        "Mind the wheel. Good road."
+       ],
+       "words_stood": [
+        "I'll go round you, then.",
+        "Mind your toes. Coming by.",
+        "Stand, then. I'm going by."
+       ]
+      },
       "pushes_player": false
      }
     },
@@ -13888,6 +14112,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -14315,6 +14540,8 @@
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
+      "dismount_at": "Dismount at {place}",
+      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",
@@ -14470,7 +14697,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.3,
+         0.15,
          1.0
         ],
         "ramp": true,
@@ -14490,11 +14717,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.3,
-        "rest": "camp"
+        "moving": 0.15,
+        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
        }
       ],
-      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -14600,6 +14827,29 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
+      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
+      "meet": {
+       "see_m": 26.0,
+       "see_s": 4.5,
+       "tail_m": 6.0,
+       "lane_m": 3.2,
+       "clear_m": 2.0,
+       "over_m": 1.8,
+       "nose_m": 2.2,
+       "stand_s": 10.0,
+       "say_m": 14.0,
+       "words": [
+        "Keep to your right, friend.",
+        "Room for two. Go on by.",
+        "I hold the verge. Go on.",
+        "Mind the wheel. Good road."
+       ],
+       "words_stood": [
+        "I'll go round you, then.",
+        "Mind your toes. Coming by.",
+        "Stand, then. I'm going by."
+       ]
+      },
       "pushes_player": false
      }
     },
@@ -15329,6 +15579,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -15742,6 +15993,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -16748,6 +17000,8 @@
      "prompts": {
       "mount": "Mount Bramble",
       "dismount": "Dismount",
+      "dismount_at": "Dismount at {place}",
+      "rein_in": "Rein in at {place}",
       "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
       "on_foot": "Not from the saddle. Dismount first.",
       "no_room": "There is no room to dismount here.",
@@ -16903,7 +17157,7 @@
         "from": "05:00",
         "to": "07:00",
         "moving": [
-         0.3,
+         0.15,
          1.0
         ],
         "ramp": true,
@@ -16923,11 +17177,11 @@
        {
         "from": "21:00",
         "to": "05:00",
-        "moving": 0.3,
-        "rest": "camp"
+        "moving": 0.15,
+        "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"
        }
       ],
-      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
+      "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
      },
      "hooks": [
       {
@@ -17033,6 +17287,29 @@
       "cart_stop_m": 4,
       "cart_clear_s": 1.5,
       "traveller_step_aside_m": 1.2,
+      "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
+      "meet": {
+       "see_m": 26.0,
+       "see_s": 4.5,
+       "tail_m": 6.0,
+       "lane_m": 3.2,
+       "clear_m": 2.0,
+       "over_m": 1.8,
+       "nose_m": 2.2,
+       "stand_s": 10.0,
+       "say_m": 14.0,
+       "words": [
+        "Keep to your right, friend.",
+        "Room for two. Go on by.",
+        "I hold the verge. Go on.",
+        "Mind the wheel. Good road."
+       ],
+       "words_stood": [
+        "I'll go round you, then.",
+        "Mind your toes. Coming by.",
+        "Stand, then. I'm going by."
+       ]
+      },
       "pushes_player": false
      }
     },
@@ -17355,6 +17632,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -17518,6 +17796,7 @@
      "night_waking.json",
      "player_hamlet.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",
@@ -18038,6 +18317,7 @@
      "player_hamlet.json",
      "remover_notes.json",
      "road_traffic.json",
+     "town_lives.json",
      "valley_anvil.json",
      "valley_clock.json",
      "valley_family.json",

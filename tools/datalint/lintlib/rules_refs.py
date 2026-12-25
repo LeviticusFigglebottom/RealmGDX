@@ -40,7 +40,8 @@ FAMILY_LIST_KEYS = {"biome_families", "biome_family", "avoid_families", "biome.f
 # Blocks named "biomes" that hold tunables, not biome ids: (file, path). The region planner's biome settings
 # (auto_count, min_share, river_prefer_m, ...) live under region_rules.json $.biomes; the ids it places come from
 # data/biomes and data/world/region_country.json, which this rule still checks.
-TUNABLE_BIOME_BLOCKS = {("world/region_rules.json", "$.biomes")}
+TUNABLE_BIOME_BLOCKS = {("world/region_rules.json", "$.biomes"),
+                        ("themes/fantasy/lands/wide_country.json", "$.rules.biomes")}      # the same block, laid over it for a wide country
 # A rule's words, not its value: {"seen", "line"} by knob key (New Journey's line beside each setting).
 WORDS_BY_KNOB = "config/journey_words.json"
 

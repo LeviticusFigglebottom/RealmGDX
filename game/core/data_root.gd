@@ -177,9 +177,9 @@ static func forget_shared() -> void:
 
 # ------------------------------------------------------------------ the country's own biomes
 
-## Whether journeys have the country round Belorgard (world/region): the one switch, ValleyWorld.region_on() reads it here.
+## Whether the journey being played (at the title: the next one) has the country round Belorgard: RegionSwitch, the one switch.
 static func country_on() -> bool:
-	return OS.get_environment("REALM_REGION") == "1"
+	return RegionSwitch.on()
 
 
 ## The country knows biomes the registry (data/biomes) does not list (data/world/region_registry.json, region_biomes/<id>.json). The
