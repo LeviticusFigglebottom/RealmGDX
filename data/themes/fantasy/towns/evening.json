@@ -124,7 +124,7 @@
   "field_winter": ["\"{n} of us went out today,\" says {who}. \"The rest had more sense.\"", "\"There were {n} of us at the ditch,\" says {who}. \"The ice is thick enough for the children, and for one fool. I am well again, thank you.\""],
   "away": ["\"It was quiet,\" says {who}. \"{n} of ours are off to the market in the town. They'll come back with half the money and all the talk.\"", "\"{n} of ours are at the market in the town,\" says {who}. \"You could hear the clock this morning, and we have no clock.\""],
   "market": ["\"Market's {when},\" says {who}. \"So nobody tells you today what anything costs.\"", "{who} is sorting coppers by how worn they are. \"Market {when}. The good ones go in the other pocket.\""],
-  "price": ["\"If you go to {other}, take {good},\" says {who}. \"It's {cost} here, and they give {fetch} for the first. Don't say who told you.\"", "{who} looks at the door before saying it. \"{good}. {cost} here, and {fetch} for the first one in {other}. I would go myself, if I had knees.\""],
+  "price": ["\"If you go to {other}, take {good},\" says {who}. \"It's {cost} here, and they give {fetch} for the first. Don't say who told you.\"", "{who} looks at the door before saying it. \"Take {good}. {cost} here, and {fetch} for the first one in {other}. I would go myself, if I had knees.\""],
   "news": ["\"You'll have heard,\" says {who}. They have not all heard. \"{text}\""],
   "quiet": ["\"Nothing,\" says {who}. The others think about it, and nod. It was a good day, then.", "{who} thinks. \"The grey hen has come back,\" somebody says at last. That is the news, and it is good news."]
  },
