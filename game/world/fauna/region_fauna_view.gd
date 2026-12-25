@@ -497,6 +497,7 @@ func _crowd(creature: String) -> CreatureCrowd:
 		cap = maxi(cap, int((fauna.classes[cls] as Dictionary).get("max", 32)))
 	var c := CreatureCrowd.make("Fauna_" + creature, creature, [], mini(cap, 64), bool(_crowd_shadow.get(creature, false)))
 	add_child(c)
+	c.set_meta(&"creature", creature)
 	_crowds[creature] = c
 	return c
 
@@ -509,6 +510,9 @@ static func _first_clip(c: CreatureCrowd, names: Array) -> String:
 		if c.has_clip(String(n)):
 			return String(n)
 	return ""
+
+
+const LEAN_M := 45.0            # within this a beast stands along the slope it is on, hind feet and fore feet on the ground
 
 
 func _draw(picked: Array, dt: float) -> void:
@@ -546,7 +550,7 @@ func _draw(picked: Array, dt: float) -> void:
 		var coat := maxi(0, cr.model.coats.find(String(kd.get("coat", ""))))
 		var tint := Color(String(kd.get("tint", "#ffffff")))
 		if cls == "ground":
-			_draw_herd(g, kd, cr, plays, coat, tint, refresh, dt)
+			_draw_herd(g, kd, cr, plays, coat, tint, refresh, dt, float(e[0]))
 		else:
 			_draw_flock(g, kd, cr, plays, coat, tint, dt)
 	for c2: CreatureCrowd in _crowds.values():
@@ -580,7 +584,7 @@ func _member_ys(g: Dictionary, refresh: float, dt: float, at: Array) -> PackedFl
 	return rec[0] as PackedFloat32Array
 
 
-func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, coat: int, tint: Color, refresh: float, dt: float) -> void:
+func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, coat: int, tint: Color, refresh: float, dt: float, far: float) -> void:
 	var hs: Dictionary = _herds.get(int(g["id"]), {})
 	var off: Vector2 = hs.get("off", Vector2.ZERO)
 	var moving := bool(hs.get("moving", false))
@@ -593,6 +597,14 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 	if moving:
 		_ys.erase(int(g["id"]))
 	var ys := _member_ys(g, refresh, dt, at)
+	var leans: Array = hs.get("lean", [])
+	var fresh := leans.size() != at.size() or moving or float((_ys[int(g["id"])] as Array)[1]) >= refresh
+	if far > LEAN_M or bird or hs.is_empty():
+		leans = []
+		hs.erase("lean")
+	elif leans.size() != at.size():
+		leans = at.map(func(_p: Vector2) -> Vector2: return Vector2.INF)
+		hs["lean"] = leans
 	var dir := ((hs.get("to", Vector2.ZERO) as Vector2) - (hs.get("from", Vector2.ZERO) as Vector2)).normalized()
 	var mem: Array = g["m"]
 	for i in mem.size():
@@ -614,7 +626,29 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 			clip = _first_clip(cr, HUSHED if _fly_low or _foul else IDLE_A if fposmod(now_t * 0.06 + float(m["ph"]), 1.0) < 0.65 else IDLE_B)
 		cr.advance(play, clip, dt, float(kd.get("speed", 7.0)) * dt if moving else 0.0, 0.25)
 		var s := float(m["s"])
-		cr.add(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s)), Vector3(p.x, ys[i] + lift, p.y)), play, coat, tint)
+		var y := ys[i] + lift
+		var stand := Basis(Vector3.UP, yaw)
+		if not leans.is_empty():
+			var l: Vector2 = leans[i]
+			if fresh or l == Vector2.INF or wary:
+				var to := lean(_ground_at, p, yaw, CreatureGround.feet(String(cr.get_meta(&"creature"))) * s)
+				l = to if l == Vector2.INF or not moving else l.lerp(to, minf(1.0, dt * 9.0))
+				leans[i] = l
+			y = l.x
+			stand = stand * Basis(Vector3.RIGHT, l.y)
+		cr.add(Transform3D(stand.scaled(Vector3(s, s, s)), Vector3(p.x, y, p.y)), play, coat, tint)
+
+
+## How a beast stands on the ground under its fore and hind feet: (height of its middle, pitch). `reach`: CreatureGround.feet.
+static func lean(ground: Callable, p: Vector2, yaw: float, reach: Vector3) -> Vector2:
+	var fwd := Vector2(sin(yaw), cos(yaw))
+	var fore := p + fwd * reach.y * 0.85
+	var hind := p - fwd * reach.z * 0.85
+	var a := float(ground.call(fore.x, fore.y))
+	var b := float(ground.call(hind.x, hind.y))
+	var span := maxf(0.1, (reach.y + reach.z) * 0.85)
+	var pitch := clampf(-atan2(a - b, span), -0.45, 0.45)
+	return Vector2(lerpf(b, a, reach.z / maxf(0.1, reach.y + reach.z)), pitch)
 
 
 func _draw_flock(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, coat: int, tint: Color, dt: float) -> void:
