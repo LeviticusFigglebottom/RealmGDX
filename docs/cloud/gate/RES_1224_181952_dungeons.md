@@ -1,4 +1,4 @@
-# Result 1224_181952_dungeons (final, 19:05 UTC, by GT8)
+# Result 1224_181952_dungeons (part, 1 to come, 20:58 UTC, by GT8)
 - branch: claude/prod-hands-torch@a7a073fd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
