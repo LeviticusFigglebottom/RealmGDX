@@ -508,3 +508,7 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 08:12:58 1225_073853_worldgen_gt3 {'name': 'test_country_kept.well_travelled.with_the_mend', 'verdict': 'PASS', 'rc': 0, 'sec': 421, 'peak': 4.5, 'se': 0, 'leak': True, 'beside': 0, 'end': '08:12'}
 08:15:52 1225_064122_motion-final_gt3 {'name': 'test_valley_saddle', 'verdict': 'PASS', 'rc': 0, 'sec': 567, 'peak': 4.7, 'se': 0, 'leak': True, 'beside': 1, 'end': '08:15'}
 08:17:16 1225_080434_worldgen_gt3 {'name': 'test_db_mouths', 'verdict': 'PASS', 'rc': 0, 'sec': 257, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 2, 'end': '08:17'}
+08:23:15 1225_080434_worldgen_gt3 {'name': 'test_dungeon_roster', 'verdict': 'PASS', 'rc': 0, 'sec': 617, 'peak': 3.4, 'se': 0, 'leak': False, 'beside': 1, 'end': '08:23'}
+08:26:44 1225_064122_motion-final_gt3 {'name': 'test_n_horse_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 567, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '08:26'}
+08:27:47 1225_081425_perf-quick1_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 187, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '08:27'}
+08:35:37 1225_081425_perf-quick1_gt3 {'name': 'test_quick_save_behind_play', 'verdict': 'killed (memory?)', 'rc': -9, 'sec': 533, 'peak': 4.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '08:35'}
