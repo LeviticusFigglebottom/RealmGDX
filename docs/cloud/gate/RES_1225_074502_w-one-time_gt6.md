@@ -1,6 +1,6 @@
-# Result 1225_074502_w-one-time_gt6 (part, 4 to come, by GT6)
+# Result 1225_074502_w-one-time_gt6 (part, 3 to come, by GT6)
 - branch: claude/cloud-w-one-time @ 1ddd90ed; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_every_script_loads, test_carters, test_grain_carts, test_w_feared_roads, test_w_place_trade_live, test_n_share_e2e, data_tools, 07:47 UTC. **What is not named here is free.**
 
@@ -10,5 +10,5 @@ The rows not yet begun run on 1ddd90ed, which differs from 9767a560 in two test 
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
-
+| test_every_script_loads | 1ddd90ed | pass | 155 | 3.2 | 0 |
 
