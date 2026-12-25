@@ -371,6 +371,12 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 					at.append(h["pos"])
 			if not at.is_empty():
 				node.add_child(air(what, at, seen))
+		for f: Dictionary in made["flames"]:                    # PoiCanvas.flame: a fire burns, it does not only light (DG)
+			var fl := VoxelFlame.new()
+			fl.size = float(f["size"])
+			fl.position = f["pos"]
+			fl.visibility_range_end = FLAME_M
+			node.add_child(fl)
 		for l: Dictionary in made["lights"]:
 			var om := OmniLight3D.new()
 			om.light_color = l["color"]
@@ -402,6 +408,7 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 
 
 ## What rises there, at the hooks of these names: how high (metres), its shade (less or more than the sky's own light).
+const FLAME_M := 90.0                    # beyond it the light of a fire says enough
 const AIR := {"smoke": [7.0, 0.66], "steam": [4.5, 0.93]}
 const PUFFS := 22
 

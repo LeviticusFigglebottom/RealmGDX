@@ -22,8 +22,9 @@ The measure of blood is the player's: off (things only), low (bones, shrouds), f
 **The spade.** Four of them (shipwreck, frozen_ship, sand_swallowed_caravan, smugglers_cove) have a `dig`: 0.9 m of bare, level ground, asked by the own suite (BB7); what the player's strokes bring up there is `earth_ways_places.gd` with `data/ai/earth_ways.json` `places` (BODIES_A.md, WAYS.md).
 
 ## Proved, headless on Linux
-- `test_place_bodies.gd` for the eight kinds 94 of 94 (PB13, twenty seeds, among them), the hero's walk `test_place_bodies_walk.gd` 66 of 66, the own suite 0 failed. The last change touched the camp alone; it was asked again by itself (17/17, 10/10, 0 failed), the other seven stand as in the full run before it.
-- Lints: theme (none of these files), raw_rng, public, op.
+- `test_place_bodies.gd`: the eight kinds 94 of 94, all seventeen of the lane (`lane=dg`) 193 of 193, PB13 (twenty seeds) among them; the hero's walk `test_place_bodies_walk.gd` for the eight 66 of 66; own suite 0 failed.
+- The spade: `test_dg_ways_places.gd` 26 of 26. `test_dg_ways_places_e2e.gd` with the caravan as its one honest place (a private copy, one line changed) 17 of 17: a place of the walked valley (the windmill's) wore the caravan, 24 blows by key at its `dig` gave a camel bell and 22 coppers, once. The other three `dig`s were not dug there, only asked for bare ground.
+- Lints: raw_rng, public, op, copy_write clean; theme: none of these files. datalint calls `kit.trinket` in `earth_ways.json` unknown (the spade lane's rows, not these bodies).
 - The own suite asks what the contract's does not: each kind on two to four lands of its own, seeds 5, 8 and 23, in every state: all hooks reached on foot, nowhere he is held; nothing hangs, where water stands down to its bed; the contract's limits of triangles and time there too; each deed, state and measure of blood is seen. Planted faults for each.
 
 ## Not proved
