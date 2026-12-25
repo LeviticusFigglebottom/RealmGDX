@@ -27,3 +27,4 @@ REGION SAFETY: FAILED (89 passed, 1 failed)
 
 ## Notes
 - test_place_bodies, 837 of 843: the six red rows of PB2 are the clock alone (bandit_camp, cliff_dwellings, drowned_village, fossil_bed, shipwreck, smugglers_cove: 2.5 to 3.5 s to grow, 2.5 allowed); every count of triangles in them is within its bounds. This box is about twice as slow as the others: a number, no verdict, and not run again for it.
+- test_region_safety alone on the box: 89 of 90, R1 is the clock (the card after 882 ms, 700 allowed). **The hold after the teleport into the country is 23.9 s; alone on this same box it was 14.3 s on 2d21b355 (claude/prod-perf-ground) this morning.** One run each, on a box whose speed wavers, so a hint for perf and no verdict.
