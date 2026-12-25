@@ -1159,11 +1159,20 @@ func _below() -> bool:
 
 
 ## The player is held under the loading card (a load, an arrival: the ground before him is still to come): no burn, mantle, hush, rune
-## or ice runs down while he can do nothing about it, and no Will comes back.
+## or ice runs down while he can do nothing about it, and no Will comes back. There is one clock for all of it: it stands only while
+## every player here is held, so that nobody's burn waits for another's loading card.
 func _under_card() -> bool:
 	var w: Variant = lv().get(&"world") if lv() != null else null
-	var a := _actor(_local())
-	return is_instance_valid(w) and w is Object and (w as Object).has_method(&"is_held") and a != null and bool((w as Object).call(&"is_held", a))
+	if not is_instance_valid(w) or not w is Object or not (w as Object).has_method(&"is_held"):
+		return false
+	var held := false
+	for slot: int in _seats():
+		var a := _actor(slot)
+		if a != null:
+			if not bool((w as Object).call(&"is_held", a)):
+				return false
+			held = true
+	return held
 
 
 func tick(dt: float) -> void:
