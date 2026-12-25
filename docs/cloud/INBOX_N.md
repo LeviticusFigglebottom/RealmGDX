@@ -420,3 +420,6 @@ Read docs/cloud/qa/AUDIT_11.md, section 1. In this order, before the quarters' h
 4. Osric Wade: his words on that day, "Thank him", and one neighbour who has heard.
 5. The old story never speaks in the engine's own line ("escalates (strike 2)").
 Small ones of yours in the list below the table. For batch 11.
+
+### the day's length will follow the season (WE writes the sky, you the people's half)
+WE sends you the list of readers of fixed hours. Shops, work and meals keep their clock; lamps, closing of gates, the evening on the square, going home from the field and who is out after dark go by the light. After AUDIT_11's rows and the quarters' hours. Batch 12.
