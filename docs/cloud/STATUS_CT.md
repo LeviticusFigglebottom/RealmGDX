@@ -2,6 +2,8 @@
 
 **2026-12-25 11:10 UTC: new CT session started** (the lead's newest order: what a town is proud of, for batch 10). Branch `claude/cloud-ct-pride`, on `cloud-z-batch9` 87964393d.
 
+**11:50 UTC. The owner's question (kinds of building in every size of settlement) is taken and goes first:** `docs/cloud/ct/BUILDINGS.md` by 18:00 UTC on `claude/cloud-ct-buildings`. The prides' last runs go on beside it.
+
 **11:40 UTC. `claude/cloud-ct-pride` 770c679f8, WIP, no `chronicle/`, no cache:** 26 prides of six sorts, one a town and none twice in a country: a thing on the square (26 new voxel models), a page and a deed there, three lines for its own people, two for the neighbours, the wild place it came from, and Belorgard's shopkeeper asked about the places round about. Lint with 14 planted faults green, voices test green; the pure test and the journeys by keys on seeds 1 to 3 are running.
 
 **2026-12-25 04:15 UTC: new CT session started** (the lead's newest order: the three places of the near country walked by keys and tabled, dear and cheap goods from the land, fair against the dark board, MQ's part "hamlet"). Branch `claude/cloud-ct-near`.
