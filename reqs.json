@@ -467,5 +467,9 @@
  "1225_121106_weapons_gt3": {
   "branch": "claude/prod-weapons-mark",
   "commit": "1858486d9"
+ },
+ "1225_122107_weapons_gt3": {
+  "branch": "claude/prod-weapons-probe",
+  "commit": "39f583727"
  }
 }

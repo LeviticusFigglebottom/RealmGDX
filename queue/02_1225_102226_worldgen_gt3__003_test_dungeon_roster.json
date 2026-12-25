@@ -1,1 +1,0 @@
-{"req": "1225_102226_worldgen_gt3", "name": "test_dungeon_roster", "wt": "/home/user/w/zb9", "cmd": "exec $G --headless --path game --script res://world/dungeons/tests/test_dungeon_roster.gd", "guard": 2700, "mem": 3.8}

@@ -587,3 +587,10 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 12:19:01 1225_120723_weapons_gt3 {'name': 'test_arms_worn', 'verdict': 'PASS', 'rc': 0, 'sec': 43, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 3, 'end': '12:19'}
 12:19:07 1225_103351_dungeons_gt3 {'name': 'test_site_puzzles_by_hand.the_six_laid_out_by_hand', 'verdict': 'red', 'rc': 1, 'sec': 849, 'peak': 3.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '12:19'}
 12:19:52 1225_120723_weapons_gt3 {'name': 'test_figure_bones', 'verdict': 'PASS', 'rc': 0, 'sec': 45, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '12:19'}
+12:22:12 1225_102226_worldgen_gt3 {'name': 'test_country_settings', 'verdict': 'PASS', 'rc': 0, 'sec': 356, 'peak': 3.2, 'se': 0, 'leak': False, 'beside': 2, 'end': '12:22'}
+12:23:09 1225_102226_worldgen_gt3 {'name': 'test_place_ground', 'verdict': 'PASS', 'rc': 0, 'sec': 241, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 3, 'end': '12:23'}
+12:23:21 1225_114100_motion-water10c_gt3 {'name': 'data_tools', 'verdict': 'red', 'rc': 1, 'sec': 1442, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '12:23'}
+12:26:46 1225_120723_weapons_gt3 {'name': 'test_at_ease', 'verdict': 'PASS', 'rc': 0, 'sec': 216, 'peak': 2.6, 'se': 0, 'leak': False, 'beside': 2, 'end': '12:26'}
+12:29:10 1225_121106_weapons_gt3 {'name': 'test_shot_as_drawn', 'verdict': 'PASS', 'rc': 0, 'sec': 349, 'peak': 4.5, 'se': 0, 'leak': True, 'beside': 2, 'end': '12:29'}
+12:29:18 1225_120723_weapons_gt3 {'name': 'test_shoulder_closed', 'verdict': 'PASS', 'rc': 0, 'sec': 426, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '12:29'}
+12:32:52 1225_122107_weapons_gt3 {'name': 'test_cloak_film_foot', 'verdict': 'PASS', 'rc': 0, 'sec': 168, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '12:32'}
