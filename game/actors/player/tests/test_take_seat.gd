@@ -224,7 +224,7 @@ func _run() -> void:
 		var r := await _on_height(h)
 		_ok("TS14", r[0] < HANGS and r[1] < SINKS and r[2] < HANGS and r[3] > -0.01 and r[3] < 0.16, "a seat of %.2f m: on the way %.3f m over the floor at worst and %.3f m in it; as he sits his soles are %.3f m from it, his hip %.3f m over the seat" % [h, r[0], r[1], r[2], r[3]])
 	BenchSeat.bends = false
-	for h: float in [0.38, 0.56]:
+	for h: float in [0.44, 0.56]:                    # (the pose by itself is 4 cm over the floor on a bench of 0.44; on 0.38 the two errors cancel)
 		var r := await _on_height(h)
 		_ok("TS14", r[2] > HANGS, "planted, legs that do not bend are seen on a seat of %.2f m: %.3f m" % [h, r[2]])
 	BenchSeat.bends = true
