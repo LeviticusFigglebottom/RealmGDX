@@ -1,4 +1,4 @@
-# Result 1225_192733_creatures-quarters4_gt4 (part, 20:06 UTC, 3 to come)
+# Result 1225_192733_creatures-quarters4_gt4 (part, 20:07 UTC, 3 to come)
 - branch: claude/prod-creatures-quarters; run on 00604ba0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 0 pass, 3 not green; SCRIPT ERROR 824
 
@@ -9,6 +9,8 @@
 - **QB7** "the flock is led to the water": the made village's flock has a `day` with `out`, `at` and `way`, and nothing about water. Among the twelve hamlets of QB8 one is led to water.
 - **QB5** birds: 0 went up from him, up 0.0 m; "come down" and "gone" are true.
 Both rows were red on the earlier heads too (GT3's RES_1225_180156); QB1 and QB4, red there, are green now.
+
+**test_settlement_animals: every row passes (exit 0), but the same SCRIPT ERROR of `_turns` stands in its log 810 times** (settlement_animals.gd:369, places without quarters). One cure for both suites; the rows here do not see the fault.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
