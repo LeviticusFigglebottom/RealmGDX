@@ -126,6 +126,9 @@
   "t_sapper_map": {"name": "The war-map of {boss}", "bosses": ["sapper_captain"], "value": 0.6, "past": "Every tunnel under a siege that ended before you were born, and one more, not finished."},
   "t_rite_knife": {"name": "The rite-knife of {boss}", "bosses": ["cult_hierophant"], "value": 0.7, "past": "Too soft to cut bread. It was never meant for bread. The temple pays for each one brought in."},
   "t_vault_crest": {"name": "The helm-crest of {boss}", "bosses": ["vault_warden"], "value": 0.9, "past": "Stone, and yet it was worn. The masons' mark on it is older than the vault."},
+  "t_physic_bag": {"name": "The physician's bag of {boss}", "bosses": ["blight_source"], "value": 0.7, "past": "Good leather, grown through with root. The knives in it are clean. Whoever carried it cleaned them every night, and never thought of the bag."},
+  "t_drake_note": {"name": "The throat-crystal of {boss}", "bosses": ["singing_drake"], "value": 0.9, "past": "Clear as water, as long as a hand. Breathe across it and it gives one note, and every glass in the house gives it back."},
+  "t_sun_mask": {"name": "The sun mask of {boss}", "bosses": ["day_keeper"], "value": 0.9, "past": "Beaten gold, thin as a leaf. On the inside, in rows, somebody scratched a stroke for every day he wore it. There is no room left."},
   "t_token": {"name": "A token of {boss}", "bosses": [], "value": 0.5, "past": "Cut from what ruled below, so that nobody need take your word for it."}
  },
  "history": {
