@@ -10,7 +10,7 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://tests/wild/test_place_word.gd
 
 const DONE: Array[String] = ["hermit_cottage", "oracle_cave", "waterfall_grotto", "hillfort", "tor", "standing_stones", "gallows_hill", "fairy_ring", "witch_hut", "peat_cuttings"]
-const QUIET: Array[String] = ["leave", "news", "talk", "gossip", "look", "read", "pray", "buy", "names"]      # words and wares: nothing happened that a town would tell
+const QUIET: Array[String] = ["leave", "news", "talk", "gossip", "look", "ask", "read", "pray", "buy", "names"]      # words and wares: nothing happened that a town would tell
 
 var checks := 0
 var fails := 0

@@ -168,6 +168,18 @@
     ],
     "again": "It does not begin again from the start. It goes on from where you left."
    }
+  },
+  "war_camp": {
+   "help": {
+    "heard": "You carried for their cooks? Then you have eaten better this week than we have. They paid us for the flour with a paper.",
+    "again": "The cook knows your arms. He points at the buckets with his ladle, and then at the pot."
+   }
+  },
+  "siege_lines": {
+   "help": {
+    "heard": "You dug in their ditch, for money. My sister is behind that wall. I am not saying anything. I am only telling you where she is.",
+    "again": "Your stretch of the ditch has held. Somebody has given it a name, and it is not a nice one."
+   }
   }
  },
  "places": {
