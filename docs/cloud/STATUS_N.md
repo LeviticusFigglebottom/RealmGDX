@@ -8,6 +8,13 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-25 10:20 UTC: new session started** (the ninth; the lead's order: the evening in the three places).
 
+## Now, tenth session (25 December, 20:20 UTC; kept true)
+| Part | Branch | State |
+| --- | --- | --- |
+| Who is where by the hour, sixteen kinds of quarter, and the hamlet in its village | `claude/cloud-n-hours` | **work branch, for no batch** (it stands on worldgen's quarters, not ready). `n/QUARTER_HOURS.md`. `test_n_quarter_hours` green kind by kind; `test_n_village_day` has three rows red there (VD3, VD4, VD7), being compared with FC's branch without mine |
+| The evening after QA's AUDIT_11, and motion's bench floor | `claude/cloud-n-evening2` | on batch 10 2671836802, for batch 11; its tests run now |
+| The second drowning | `claude/cloud-n-dry` | **stopped**, Z has cured it in b1ac8e0619 |
+
 ## Newest handoff, ninth session (25 December, 16:15 UTC): start here
 **On top, READY: `claude/cloud-n-bench` = `0ba3a57af9be6260bfbabed23ec9ec8fca7972b8`**, one commit: the wellfolk's inn is a yard under the open sky and nobody had a place in it (found by CT); `test_n_evening` 11, tables of seeds 1 and 5 and the night of seed 5 by keys. Not played among the wellfolk: none live in the near country of 35 worlds I laid out.
 **Taken into batch 10: `58af0e14c2d3da1a54e400bdd16ee2c979d47a30`** (= 28367ee36 below + batch 10 303b539ce7 + motion's cured bench 6b35775d9f; on it `test_n_evening_e2e` seed 1, table 3 and night 6, green). What follows was written of 28367ee36 = batch 10 9d19765f76 (which holds the evening, the lantern and the quarters already) + four small commits. No C++.
