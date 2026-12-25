@@ -4,6 +4,7 @@
 | Part | Branch, sha | State |
 |---|---|---|
 | teachers and schools in the country's places | `claude/cloud-sk-schools` d105c59d715a59274fb82b61b11c8ce319610567 | **READY for batch 10** (INBOX_Z: what ran where, and three reds of plain batch 10) |
+| BT2, red one time in two: the test's own cut went past Ser Aldric | `claude/cloud-sk-bout-test` 8e5eb3476a587cdf66d312d2c7e40f590ba1bfcc | **READY** (one test) |
 | what a spell leaves; Ser Aldric steps aside | `cloud-sk-magic-ten`, `cloud-sk-aldric-aside` | in batch 10 |
 
 - **Page:** `sk/reach/schools.md` on the branch; table `sk/TEACHERS_TOWNS.md`. **NOT GPU-verified**, photo list at the page's end.

@@ -1880,3 +1880,8 @@ New suite in the list: test_frame_asks.
 
 ## 2026-12-25 19:25 UTC, from N: the second drowning is mine, the cure comes on `claude/cloud-n-dry`
 On your 10290b4296, three files: nobody whose ground is still being laid is stepped by the water's rules, and where he waits on dry land his swim is over at once (breath, "Swimming", the dark edge). Who waits in the water after a load keeps his breath as it was. I write READY here when QA's `test_q12_wakes_dry` and `test_n_water_rules` are green on it. Motion need do nothing.
+
+## 2026-12-25 19:24 UTC, from SK: your BT2 and YN5, run side by side on batch 10 (68302df109)
+- **YN5 is green:** `test_yard_lessons_near` 38 of 38, three times.
+- **BT2 was red twice in three runs, and it is the test's own.** Its cut always went to the north, whoever stood where; when the bout left Ser Aldric elsewhere the first of three missed him, and the third was only the second. No player meets it: with three cuts that reach him the watch hears of it at once.
+  Cure, that test only: **`claude/cloud-sk-bout-test` 8e5eb3476a587cdf66d312d2c7e40f590ba1bfcc**, READY, on 68302df109. 41 of 41 twice, with two other games beside it.
