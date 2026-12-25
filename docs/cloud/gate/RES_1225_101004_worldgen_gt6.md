@@ -1,10 +1,17 @@
-# Result 1225_101004_worldgen_gt6 (part, 4 to come, by GT6)
+# Result 1225_101004_worldgen_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-worldgen-kept-nine @ 29f563fe; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_country_settings (and with -- plant=unmarked), test_wild_country_nests, test_wild_country_places, test_region_lay, 10:12 UTC. **What is not named here is free.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_country_settings | 29f563fe | pass | 223 | 3.4 | 0 |
+| test_country_settings -- plant=unmarked (planted_must_be_red) | 29f563fe | **FAIL** rc=1 | 227 | 3.4 | 0 |
 
+**test_country_settings -- plant=unmarked (planted_must_be_red)** @ 29f563fe (rc=1, 227 s)
+```
+FAIL ["daggerfall_classic", 330762.0, "birch_hills", 0.0]: all 492 things of the country are what they were { "dungeon": 6 } [["dungeon:site_5", ["sinkhole", "sunken_temple", "temple_steps", 5.0, "55a06df2", "42f3a68f", "31522ed4"], ["sinkhole", "sunken_temple", "sink_pit", 5, "55a06df2", "42f3a68f", "31522ed4"]], ["dungeon:site_8", ["abandoned_mine", "siege_tunnel", "sap_head", 4.0, "19510d86", "0290b966", "744335c0"], ["abandoned_mine", "mine", "mine_adit", 4, "80e85f36", "f1596467", "d565b768"]], ["dungeon:site_9", ["abandoned_mine", "delve_hold", "hold_gate", 3.0, "11d1ce08", "6aab6af8", "
+FAIL ["dark_age", 306158.0, "deepwood", 0.0]: all 368 things of the country are what they were { "dungeon": 2 } [["dungeon:site_1", ["ice_cave", "cave", "cave_mouth", 1.0, "b69ed088", "e8327eb8", "f4374141"], ["ice_cave", "ice_cavern", "ice_mouth", 1, "383db074", "fa81de1a", "a0071ad3"]], ["dungeon:site_1", ["ice_cave", "cave", "cave_mouth", 1.0, "b69ed088", "e8327eb8", "f4374141"], ["ice_cave", "ice_cavern", "ice_mouth", 1, "383db074", "fa81de1a", "a0071ad3"]]]
+COUNTRY_SETTINGS: FAIL 2
+```
