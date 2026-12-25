@@ -1,0 +1,889 @@
+{
+ "schema": "realm-culture-text/1",
+ "culture": "wellfolk",
+ "display": {
+  "name": "Wellfolk",
+  "adjective": "Wellish",
+  "plural": "the Wellfolk",
+  "homeland": "the Thousand Wells",
+  "language": "Sefi"
+ },
+ "summary": "People of wells and caravans: sandstone domes, windcatcher towers, courtyards around a fountain, and a hospitality law older than any king.",
+ "blurb": "A well is a city, a caravan is a road, and a guest is sacred for three days. After that, you had better be good company or a good customer.",
+ "names": {
+  "min_len": 3,
+  "max_len": 12,
+  "capitalize": "words",
+  "forbid": [
+   "(\\w{2,3})\\1",
+   "aa",
+   "hh",
+   "aah",
+   "^salad$"
+  ],
+  "rules": {
+   "given_m": [
+    [
+     "<wm_root><wm_end>",
+     6
+    ]
+   ],
+   "wm_root": [
+    [
+     "Am",
+     1
+    ],
+    [
+     "Bas",
+     1
+    ],
+    [
+     "Dar",
+     1
+    ],
+    [
+     "Fen",
+     1
+    ],
+    [
+     "Hak",
+     1
+    ],
+    [
+     "Kas",
+     1
+    ],
+    [
+     "Nas",
+     1
+    ],
+    [
+     "Ra",
+     1
+    ],
+    [
+     "Sal",
+     1
+    ],
+    [
+     "Tar",
+     1
+    ],
+    [
+     "Zan",
+     1
+    ],
+    [
+     "Yas",
+     1
+    ],
+    [
+     "Mal",
+     1
+    ],
+    [
+     "Kaz",
+     1
+    ],
+    [
+     "Har",
+     1
+    ],
+    [
+     "Jab",
+     1
+    ],
+    [
+     "Oth",
+     1
+    ],
+    [
+     "Sam",
+     1
+    ],
+    [
+     "Ilyas",
+     1
+    ],
+    [
+     "Qad",
+     1
+    ]
+   ],
+   "wm_end": [
+    [
+     "ir",
+     3
+    ],
+    [
+     "an",
+     3
+    ],
+    [
+     "oun",
+     2
+    ],
+    [
+     "esh",
+     2
+    ],
+    [
+     "im",
+     3
+    ],
+    [
+     "ad",
+     2
+    ],
+    [
+     "ul",
+     2
+    ],
+    [
+     "amir",
+     1
+    ]
+   ],
+   "given_f": [
+    [
+     "<wf_root><wf_end>",
+     6
+    ]
+   ],
+   "wf_root": [
+    [
+     "Am",
+     1
+    ],
+    [
+     "Bas",
+     1
+    ],
+    [
+     "Dar",
+     1
+    ],
+    [
+     "Fen",
+     1
+    ],
+    [
+     "Ha",
+     1
+    ],
+    [
+     "Ka",
+     1
+    ],
+    [
+     "Na",
+     1
+    ],
+    [
+     "Ra",
+     1
+    ],
+    [
+     "Sa",
+     1
+    ],
+    [
+     "Za",
+     1
+    ],
+    [
+     "Yas",
+     1
+    ],
+    [
+     "Lay",
+     1
+    ],
+    [
+     "Mir",
+     1
+    ],
+    [
+     "Nour",
+     1
+    ],
+    [
+     "Shir",
+     1
+    ],
+    [
+     "Zay",
+     1
+    ],
+    [
+     "Ilr",
+     1
+    ]
+   ],
+   "wf_end": [
+    [
+     "a",
+     3
+    ],
+    [
+     "ine",
+     2
+    ],
+    [
+     "isse",
+     2
+    ],
+    [
+     "ah",
+     2
+    ],
+    [
+     "eth",
+     2
+    ],
+    [
+     "ira",
+     2
+    ],
+    [
+     "ane",
+     1
+    ]
+   ],
+   "nisba": [
+    [
+     "<sroot><nisba_end>",
+     1
+    ]
+   ],
+   "family": "<nisba>",
+   "nisba_end": [
+    [
+     "i",
+     3
+    ],
+    [
+     "ani",
+     1
+    ],
+    [
+     "awi",
+     2
+    ]
+   ],
+   "settlement": [
+    [
+     "<sroot>-<sfeat_{found}>",
+     6
+    ],
+    [
+     "Oum-<sroot>",
+     1,
+     "mother of"
+    ]
+   ],
+   "sroot": [
+    [
+     "Sef",
+     1,
+     "well"
+    ],
+    [
+     "Zir",
+     1,
+     "green"
+    ],
+    [
+     "Khem",
+     1,
+     "black"
+    ],
+    [
+     "Tar",
+     1,
+     "tower"
+    ],
+    [
+     "Qal",
+     1,
+     "fort"
+    ],
+    [
+     "Bayr",
+     1,
+     "white"
+    ],
+    [
+     "Nakh",
+     1,
+     "palm"
+    ],
+    [
+     "Rum",
+     1,
+     "pomegranate"
+    ],
+    [
+     "Asal",
+     1,
+     "honey"
+    ],
+    [
+     "Nur",
+     1,
+     "light"
+    ],
+    [
+     "Dhab",
+     1,
+     "gold"
+    ],
+    [
+     "Ghaz",
+     1,
+     "gazelle"
+    ],
+    [
+     "Sabr",
+     1,
+     "patience"
+    ],
+    [
+     "Ward",
+     1,
+     "rose"
+    ],
+    [
+     "Bahr",
+     1,
+     "sea"
+    ],
+    [
+     "Fayr",
+     1,
+     "dawn"
+    ],
+    [
+     "Sidr",
+     1,
+     "lote tree"
+    ],
+    [
+     "Layl",
+     1,
+     "night"
+    ],
+    [
+     "Zahr",
+     1,
+     "blossom"
+    ],
+    [
+     "Hadd",
+     1,
+     "edge"
+    ],
+    [
+     "Mudh",
+     1,
+     "gate"
+    ],
+    [
+     "Jaww",
+     1,
+     "sky"
+    ],
+    [
+     "Tabr",
+     1,
+     "jar"
+    ],
+    [
+     "Qamr",
+     1,
+     "moon"
+    ]
+   ],
+   "sfeat_default": [
+    [
+     "ah",
+     2,
+     "place"
+    ],
+    [
+     "ar",
+     1,
+     "house"
+    ],
+    [
+     "ein",
+     2,
+     "spring"
+    ],
+    [
+     "at",
+     1,
+     "camp"
+    ]
+   ],
+   "sfeat_ford": [
+    [
+     "jisr",
+     2,
+     "bridge"
+    ],
+    [
+     "mabar",
+     1,
+     "crossing"
+    ]
+   ],
+   "sfeat_crossroads": [
+    [
+     "suq",
+     3,
+     "market"
+    ],
+    [
+     "khan",
+     1,
+     "inn"
+    ]
+   ],
+   "sfeat_mine": [
+    [
+     "madin",
+     2,
+     "mine"
+    ],
+    [
+     "milh",
+     1,
+     "salt"
+    ]
+   ],
+   "sfeat_shrine": [
+    [
+     "sefra",
+     3,
+     "holy spring"
+    ],
+    [
+     "qubba",
+     1,
+     "dome"
+    ]
+   ],
+   "sfeat_harbour": [
+    [
+     "marsa",
+     3,
+     "anchorage"
+    ],
+    [
+     "mina",
+     1,
+     "port"
+    ]
+   ],
+   "region": [
+    [
+     "<sroot>-<sfeat_default>",
+     1
+    ]
+   ],
+   "realm_monarchy": [
+    [
+     "~the Sultanate ~of <region>",
+     2
+    ],
+    [
+     "~the Emirate ~of <region>",
+     1
+    ]
+   ],
+   "realm_council": [
+    [
+     "~the Council ~of Wells ~of <region>",
+     1
+    ]
+   ],
+   "realm_theocracy": [
+    [
+     "~the Spring-Seat ~of <region>",
+     1
+    ]
+   ],
+   "realm_free_city": [
+    [
+     "~the Free Bazaar ~of <sroot>-suq",
+     1
+    ]
+   ],
+   "realm_chiefdom": [
+    [
+     "~the Sheikhdom ~of <region>",
+     1
+    ]
+   ],
+   "deity": [
+    [
+     "Saint <given_m> ~of ~the <star>",
+     2
+    ],
+    [
+     "Saint <given_f> ~of ~the <star>",
+     2
+    ]
+   ],
+   "star": [
+    [
+     "Lantern Star",
+     1
+    ],
+    [
+     "Seven Sisters",
+     1
+    ],
+    [
+     "Pole",
+     1
+    ],
+    [
+     "Red Roamer",
+     1
+    ],
+    [
+     "Morning Star",
+     1
+    ],
+    [
+     "Dog Star",
+     1
+    ]
+   ]
+  }
+ },
+ "epithets": {
+  "slayer": [
+   "Lion-Slayer",
+   "the Sword"
+  ],
+  "burner": [
+   "the Burner"
+  ],
+  "fire_tamer": [
+   "Water-Giver"
+  ],
+  "rescuer": [
+   "the Generous"
+  ],
+  "hangman": [
+   "the Headsman"
+  ],
+  "thief": [
+   "Quick-Sand",
+   "the Jackal"
+  ],
+  "victor": [
+   "the Victorious",
+   "Sword of the Spring"
+  ],
+  "unlucky": [
+   "Dry-Well"
+  ],
+  "founder": [
+   "Well-Digger"
+  ],
+  "young": [
+   "the Young"
+  ],
+  "old": [
+   "the Elder"
+  ],
+  "watchful": [
+   "Star-Watcher"
+  ],
+  "rich": [
+   "Of-the-Gold",
+   "Hundred-Camels"
+  ],
+  "maimed": [
+   "One-Hand"
+  ],
+  "good": [
+   "the Just",
+   "the Merciful"
+  ],
+  "cruel": [
+   "the Scorpion"
+  ]
+ },
+ "titles": {
+  "ruler": {
+   "monarchy": [
+    "Sultan",
+    "Sultana"
+   ],
+   "council": [
+    "First of Wells"
+   ],
+   "theocracy": [
+    "Keeper of the Spring"
+   ],
+   "free_city": [
+    "Market-Warden"
+   ],
+   "chiefdom": [
+    "Sheikh",
+    "Sheikha"
+   ]
+  },
+  "heir": [
+   "Emir"
+  ],
+  "noble": [
+   "Emir",
+   "Emira"
+  ],
+  "priest": [
+   "Reciter"
+  ],
+  "guard": [
+   "Askar"
+  ],
+  "executioner": [
+   "Headsman"
+  ],
+  "gravedigger": [
+   "Tomb-Keeper"
+  ],
+  "healer": [
+   "Hakim"
+  ],
+  "official": [
+   "Well-Warden"
+  ],
+  "scholar": [
+   "Star-Reader"
+  ],
+  "merchant": [
+   "Caravan-Master"
+  ]
+ },
+ "deities": {
+  "the_spring": {
+   "name": "the First Spring",
+   "epithets": [
+    "Who Gives Without Counting",
+    "the Merciful Water"
+   ],
+   "symbol": "an eight-pointed star over a wave"
+  },
+  "star_saints": {
+   "name": "the Star Saints",
+   "epithets": [
+    "Guides of the Night Road"
+   ],
+   "symbol": "a star chart"
+  }
+ },
+ "holidays": {
+  "night_of_wells": {
+   "name": "the Night of Wells",
+   "bark": [
+    "Drink, friend. Tonight even my rival drinks free."
+   ]
+  },
+  "dry_month_fast": {
+   "name": "the Dry Month",
+   "bark": [
+    "Not until sunset. Come back to the market after dark."
+   ]
+  },
+  "caravan_return": {
+   "name": "the Return",
+   "bark": [
+    "The caravan is in! Silk at half price, if you're quick."
+   ]
+  },
+  "star_festival": {
+   "name": "the Falling Stars",
+   "bark": [
+    "The star-reader says midnight. Up to the roof!"
+   ]
+  }
+ },
+ "proverbs": [
+  "A guest is a gift for three days.",
+  "Trust in the Spring, but tie your camel.",
+  "The well does not ask who drinks.",
+  "A man's price is written on his shoes.",
+  "Even the sand remembers the rain."
+ ],
+ "greetings": [
+  "Peace on your house. Come, sit in the shade.",
+  "Bread and salt between us, friend.",
+  "You look thirsty. That is easily fixed."
+ ],
+ "eras": {
+  "war": [
+   [
+    "~the War ~of ~the Wells",
+    1
+   ],
+   [
+    "~the Years ~of the Sword",
+    1
+   ]
+  ],
+  "golden_age": [
+   [
+    "~the Age ~of Fountains",
+    1
+   ]
+  ],
+  "famine": [
+   [
+    "~the Dry Years",
+    1
+   ]
+  ],
+  "plague": [
+   [
+    "~the Fever ~of {year}",
+    1
+   ]
+  ]
+ },
+ "samples": {
+  "note": "Golden outputs of the reference realiser (docs/CULTURES.md 5) with name_seed = (u32)mix64((salt << 20) + i*7919 + 13), salt = sum of the culture id's character codes. A port must reproduce these exactly.",
+  "given_m": [
+   "Darad",
+   "Tarir",
+   "Zanir",
+   "Fenim",
+   "Jaboun",
+   "Saman",
+   "Othim",
+   "Raim",
+   "Yasamir",
+   "Zanul"
+  ],
+  "given_f": [
+   "Basa",
+   "Ilreth",
+   "Zayine",
+   "Zayira",
+   "Darisse",
+   "Basah",
+   "Mirane",
+   "Basine",
+   "Yasah",
+   "Darine"
+  ],
+  "full_names": [
+   "Salan sa Samim Rumani",
+   "Shirine sa Salesh Khemi",
+   "Nasad sa Hakir Khemi",
+   "Kaira sa Taran Ziri",
+   "Yasoun sa Raoun Qalani",
+   "Zayira sa Salesh Sabri"
+  ],
+  "settlements": [
+   {
+    "name": "Sef-Ein",
+    "gloss": "well spring",
+    "founding_reason": "found.default",
+    "biome": "oasis"
+   },
+   {
+    "name": "Ghaz-Jisr",
+    "gloss": "gazelle bridge",
+    "founding_reason": "found.ford",
+    "biome": "desert_dunes"
+   },
+   {
+    "name": "Nur-Suq",
+    "gloss": "light market",
+    "founding_reason": "found.crossroads",
+    "biome": "redrock_canyon"
+   },
+   {
+    "name": "Sef-Madin",
+    "gloss": "well mine",
+    "founding_reason": "found.mine",
+    "biome": "badlands"
+   },
+   {
+    "name": "Bahr-Sefra",
+    "gloss": "sea holy spring",
+    "founding_reason": "found.shrine",
+    "biome": "savanna"
+   },
+   {
+    "name": "Oum-Hadd",
+    "gloss": "mother of edge",
+    "founding_reason": "found.harbour",
+    "biome": "river_delta"
+   },
+   {
+    "name": "Layl-Ar",
+    "gloss": "night house",
+    "founding_reason": "found.default",
+    "biome": "oasis"
+   },
+   {
+    "name": "Oum-Tar",
+    "gloss": "mother of tower",
+    "founding_reason": "found.default",
+    "biome": "desert_dunes"
+   }
+  ],
+  "realms": {
+   "monarchy": "the Sultanate of Sabr-At",
+   "council": "the Council of Wells of Khem-Ar",
+   "theocracy": "the Spring-Seat of Tabr-Ein",
+   "free_city": "the Free Bazaar of Mudh-Suq",
+   "chiefdom": "the Sheikhdom of Rum-Ah"
+  },
+  "generated_deities": [
+   "Saint Fenisse of the Lantern Star",
+   "Saint Layira of the Pole",
+   "Saint Raim of the Dog Star",
+   "Saint Othad of the Pole"
+  ],
+  "eras": [
+   {
+    "kind": "war",
+    "name": "the War of the Wells"
+   },
+   {
+    "kind": "reign",
+    "name": "the Reign of Kasan"
+   },
+   {
+    "kind": "plague",
+    "name": "the Fever of 170"
+   },
+   {
+    "kind": "golden_age",
+    "name": "the Age of Fountains"
+   },
+   {
+    "kind": "great_fire",
+    "name": "the Burning of Nakh-At"
+   }
+  ],
+  "epithets": {
+   "slayer": "Lion-Slayer",
+   "burner": "the Burner",
+   "fire_tamer": "Water-Giver",
+   "rescuer": "the Generous",
+   "hangman": "the Headsman"
+  }
+ },
+ "fire_customs_text": {
+  "alarm": "tower crier"
+ }
+}

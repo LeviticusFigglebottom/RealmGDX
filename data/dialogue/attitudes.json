@@ -1,0 +1,428 @@
+{
+  "format": "realm-dialogue/1",
+  "kind": "attitudes",
+  "doc": "Attitude verbs (GAME_PLAN 4.9: charm, threaten, bribe, lie; plus plead and gift) and haggling. Each check is skill-based and judged by the speaker's personality. The roll is Bubble-local (stream dialogue.persuasion); the OUTCOME reaches the sim only as a journaled Deed (SIM_CONTRACT 10.1, 10.4). All numbers are on a -100..100 'score' scale before the roll; p(success) = clamp(0.5 + score/200, 0.03, 0.97) / dialogue.persuasion_difficulty, re-clamped.",
+  "rng_stream": "dialogue.persuasion",
+  "difficulty_knob": "dialogue.persuasion_difficulty",
+  "strikes": {
+    "max": 3,
+    "doc": "Each failed attitude in one conversation adds a strike: -6 opinion and +1 to Hot speakers' escalation. At max strikes the speaker ends the conversation (refusal.fed_up) and remembers it (Info row, salience 60)."
+  },
+  "player_inputs": {
+    "speech": "skill 0..100",
+    "presence": "attribute 0..100",
+    "wits": "attribute 0..100",
+    "might": "attribute 0..100",
+    "fame": "0..1",
+    "infamy": "0..1",
+    "armed": "bool",
+    "armour": "none|light|heavy",
+    "party_size": "companions + band present",
+    "coin_offered": "fxl",
+    "item_offered": "Item"
+  },
+  "verbs": [
+    {
+      "id": "charm",
+      "menu_symbol": "menu.charm",
+      "score": {
+        "terms": [
+          {
+            "from": "speech",
+            "w": 0.45
+          },
+          {
+            "from": "presence",
+            "w": 0.35
+          },
+          {
+            "from": "opinion",
+            "w": 0.3
+          },
+          {
+            "from": "fame * 100",
+            "w": 0.2
+          },
+          {
+            "from": "honest",
+            "w": -0.15,
+            "doc": "honest people distrust flattery"
+          },
+          {
+            "from": "fickle",
+            "w": 0.2
+          },
+          {
+            "from": "hot",
+            "w": -0.1
+          },
+          {
+            "from": "has:speaker.quirks:vanity ? 30 : 0",
+            "w": 1.0,
+            "doc": "vanity quirk: flattery works"
+          },
+          {
+            "from": "listener.morph.rot ? 20 : 0",
+            "w": -1.0,
+            "doc": "a grey, black-veined hand is no recommendation (BodyMarks; a glove hides it)"
+          },
+          {
+            "from": "listener.morph.glow ? pious : 0",
+            "w": 0.2,
+            "doc": "the devout listen to one the gods have marked"
+          },
+          {
+            "from": "conversation.strikes * 15",
+            "w": -1.0
+          }
+        ],
+        "offset": -35
+      },
+      "success": {
+        "opinion": "+4..+12 (scaled by speech)",
+        "memory_salience": 30,
+        "deed": null,
+        "symbol": "attitude.charm.ok",
+        "unlocks": [
+          "self.secret_confess if familiarity >= 80",
+          "one extra rumour",
+          "haggle markup -10%"
+        ]
+      },
+      "fail": {
+        "opinion": -5,
+        "symbol": "attitude.charm.fail",
+        "honest_symbol": "attitude.charm.seen_through"
+      },
+      "critical_fail": {
+        "when": "roll in worst 5% and cruel >= 40",
+        "symbol": "attitude.charm.mocked",
+        "opinion": -10
+      }
+    },
+    {
+      "id": "threaten",
+      "menu_symbol": "menu.threaten",
+      "score": {
+        "terms": [
+          {
+            "from": "might",
+            "w": 0.35
+          },
+          {
+            "from": "infamy * 100",
+            "w": 0.35
+          },
+          {
+            "from": "armed ? 20 : 0",
+            "w": 1.0
+          },
+          {
+            "from": "armour == heavy ? 12 : 0",
+            "w": 1.0
+          },
+          {
+            "from": "party_size * 6",
+            "w": 1.0
+          },
+          {
+            "from": "listener.bloodied ? 10 : 0",
+            "w": 1.0
+          },
+          {
+            "from": "timid",
+            "w": 0.5
+          },
+          {
+            "from": "bold",
+            "w": -0.6
+          },
+          {
+            "from": "settlement.garrison > 0 and speaker near guard ? -25 : 0",
+            "w": 1.0
+          },
+          {
+            "from": "speaker.role in [role.guard, role.soldier] ? -20 : 0",
+            "w": 1.0
+          }
+        ],
+        "offset": -20
+      },
+      "success": {
+        "opinion": -15,
+        "deed": "Threaten",
+        "deed_magnitude": "0.3 + infamy*0.5",
+        "witness": "everyone within earshot (Bubble)",
+        "symbol": "attitude.threaten.cowed",
+        "gives": "the information or item asked, at no cost; Timid >= 60 may also hand over coin (attitude.threaten.pays)"
+      },
+      "fail": {
+        "opinion": -20,
+        "deed": "Threaten",
+        "symbol": "attitude.threaten.defiant"
+      },
+      "escalation": [
+        {
+          "when": "hot >= 50 and bold >= 30",
+          "outcome": "fight",
+          "symbol": "attitude.threaten.fight",
+          "doc": "Brawl; a kill becomes a Kill Deed with the Threaten as causes[0]."
+        },
+        {
+          "when": "timid >= 50",
+          "outcome": "flee_and_report",
+          "symbol": "attitude.threaten.flees",
+          "doc": "Runs to a guard; the Threaten Deed's trace becomes 2."
+        },
+        {
+          "when": "speaker.role in [role.guard, role.soldier]",
+          "outcome": "arrest_attempt",
+          "symbol": "attitude.threaten.arrest"
+        }
+      ]
+    },
+    {
+      "id": "bribe",
+      "menu_symbol": "menu.bribe",
+      "amount_doc": "Coin offered relative to the speaker's daily income d (wealth tier table). ratio r = coin / d.",
+      "score": {
+        "terms": [
+          {
+            "from": "greedy",
+            "w": 0.6
+          },
+          {
+            "from": "honest",
+            "w": -0.5
+          },
+          {
+            "from": "log2(r) * 18",
+            "w": 1.0
+          },
+          {
+            "from": "loyal * (bribe_against_liege ? 1 : 0)",
+            "w": -0.5,
+            "doc": "a loyal guard won't be bought against his lord"
+          },
+          {
+            "from": "speech",
+            "w": 0.15
+          },
+          {
+            "from": "speaker.wealth_tier in [pauper, poor] ? 15 : 0",
+            "w": 1.0
+          },
+          {
+            "from": "politics.law_harshness >= 1.4 ? -15 : 0",
+            "w": 1.0,
+            "doc": "harsh law makes taking bribes dangerous"
+          }
+        ],
+        "offset": -10
+      },
+      "success": {
+        "deed": "Bribe",
+        "coin": "transferred",
+        "opinion": "+2 if greedy >= 40 else 0",
+        "symbol": "attitude.bribe.taken",
+        "doc": "The Bribe Deed is SECRET when unwitnessed; a Deceitful taker may still betray it later (a FABRICATED-free Info row passed with source=speaker)."
+      },
+      "fail": {
+        "symbol": "attitude.bribe.refused",
+        "honest_symbol": "attitude.bribe.insulted",
+        "honest_effect": "honest >= 60: opinion -15 and the attempt becomes a witnessed Bribe Deed reported to the speaker's liege/employer"
+      },
+      "too_much": {
+        "when": "r >= 30 and greedy < 30",
+        "symbol": "attitude.bribe.suspicious"
+      }
+    },
+    {
+      "id": "lie",
+      "menu_symbol": "menu.lie",
+      "doc": "The player picks a claim from a short generated list (I am the lord's messenger / the bandits are gone / that was not me / I've paid already). The claim becomes a FABRICATED fact the speaker may spread.",
+      "score": {
+        "terms": [
+          {
+            "from": "speech",
+            "w": 0.4
+          },
+          {
+            "from": "wits",
+            "w": 0.25
+          },
+          {
+            "from": "speaker.wits",
+            "w": -0.3
+          },
+          {
+            "from": "familiarity / 2.55",
+            "w": -0.2,
+            "doc": "people who know you well spot it"
+          },
+          {
+            "from": "deceitful",
+            "w": 0.3,
+            "doc": "liars expect lies... but are flattered to be confided in; net slight bonus"
+          },
+          {
+            "from": "claim_contradicts_known_fact ? -45 : 0",
+            "w": 1.0
+          }
+        ],
+        "offset": -15
+      },
+      "success": {
+        "deed": "Lie",
+        "deed_secret": true,
+        "symbol": "attitude.lie.believed",
+        "effect": "Speaker gains a FABRICATED Info row with source = player; rumour spread may carry it."
+      },
+      "fail": {
+        "deed": "Lie",
+        "symbol": "attitude.lie.caught",
+        "opinion": -12,
+        "hot_symbol": "attitude.lie.caught_angry"
+      },
+      "later_exposed": {
+        "doc": "If the speaker later receives a contradicting Info row with higher confidence, they gain a memory 'lied to me' (valence -40) and deeds.react.betrayed is used on next meeting.",
+        "symbol": "deeds.react.lied_to"
+      },
+      "claims_symbol": "attitude.lie.claim"
+    },
+    {
+      "id": "plead",
+      "menu_symbol": "menu.plead",
+      "doc": "Ask for mercy, credit, or a favour on sympathy.",
+      "score": {
+        "terms": [
+          {
+            "from": "kind",
+            "w": 0.55
+          },
+          {
+            "from": "generous",
+            "w": 0.3
+          },
+          {
+            "from": "presence",
+            "w": 0.2
+          },
+          {
+            "from": "opinion",
+            "w": 0.3
+          },
+          {
+            "from": "listener.infamy * 100",
+            "w": -0.3
+          }
+        ],
+        "offset": -25
+      },
+      "success": {
+        "symbol": "attitude.plead.moved",
+        "effect": "price -20% once, a debt deferred, a defeat outcome softened (combat.defeat_outcomes)"
+      },
+      "fail": {
+        "symbol": "attitude.plead.unmoved",
+        "cruel_symbol": "attitude.plead.mocked"
+      }
+    },
+    {
+      "id": "gift",
+      "menu_symbol": "menu.gift",
+      "doc": "Give an item or coin with no ask. Always 'succeeds'; value judged by appetite/collector/love quirks and greed.",
+      "value": "base value x (1.5 if item tag matches speaker appetite/collector/love quirk) x (1 + greedy/200)",
+      "result": {
+        "deed": "Gift",
+        "opinion": "+clamp(value / daily_income * 6, 1, 20)",
+        "symbols": {
+          "delighted": "attitude.gift.delighted",
+          "polite": "attitude.gift.polite",
+          "quirk_match": "attitude.gift.quirk_match",
+          "proud_refuses": "attitude.gift.refused"
+        },
+        "proud_refuses_when": "ambitious >= 50 and generous >= 40 and speaker.wealth_tier in [comfortable, rich]"
+      }
+    }
+  ],
+  "haggle": {
+    "doc": "Haggling is a short game of nerves whose every move is a line of character. Fair price f = local price (ECO, smoothed) x quality mult. Grammar: haggle.json.",
+    "ask": "f x (1 + markup)",
+    "markup": {
+      "base": 0.15,
+      "terms": [
+        {
+          "from": "greedy / 100 * 0.35"
+        },
+        {
+          "from": "-opinion / 100 * 0.2"
+        },
+        {
+          "from": "-player.trade / 100 * 0.15"
+        },
+        {
+          "from": "listener.infamy * 0.15",
+          "doc": "they fear being robbed later; price in the risk"
+        },
+        {
+          "from": "has:speaker.quirks:appetite(<good>) ? 0.2 : 0",
+          "doc": "selling what they love hurts"
+        },
+        {
+          "from": "speaker sells good with price_shock > 0.2 ? 0.1 : 0",
+          "doc": "scarcity talk"
+        }
+      ],
+      "clamp": [
+        -0.1,
+        0.9
+      ]
+    },
+    "floor": "f x (1 - 0.1 - generous/100*0.15 - opinion/100*0.1) (lowest the seller will ever accept)",
+    "patience": "1 + max(calm,0)/35 + max(opinion,0)/50 - max(hot,0)/50, min 1, rounded",
+    "offer_bands": [
+      {
+        "id": "insult",
+        "ratio_max": 0.55,
+        "symbol": "haggle.insult",
+        "effect": "patience -2, opinion -3"
+      },
+      {
+        "id": "lowball",
+        "ratio_max": 0.8,
+        "symbol": "haggle.lowball",
+        "effect": "patience -1"
+      },
+      {
+        "id": "close",
+        "ratio_max": 0.97,
+        "symbol": "haggle.counter",
+        "effect": "seller counters halfway (rounded to coin)"
+      },
+      {
+        "id": "fair",
+        "ratio_max": 1.05,
+        "symbol": "haggle.accept"
+      },
+      {
+        "id": "generous",
+        "ratio_max": 99,
+        "symbol": "haggle.overpay",
+        "effect": "opinion +2; honest >= 50 refunds the difference (haggle.honest_refund)"
+      }
+    ],
+    "end_states": {
+      "walkout": "haggle.walkout",
+      "deal": "haggle.deal",
+      "no_coin": "haggle.no_coin",
+      "stolen_goods": "haggle.fence",
+      "scarce": "haggle.scarce",
+      "buy_from_player": "haggle.buying",
+      "item_history": "haggle.item_history"
+    },
+    "item_history_doc": "Unique items with history (SIM_CONTRACT 6.10) are pitched by their Event history: 'the blade that killed X'. Truthful unless the seller is Deceitful >= 50, who may pitch a FABRICATED history (and charge for it).",
+    "ask_symbol": "haggle.ask",
+    "lie_claims_symbol_doc": "Player lie claims come from attitude.lie.claim (theme)."
+  }
+}

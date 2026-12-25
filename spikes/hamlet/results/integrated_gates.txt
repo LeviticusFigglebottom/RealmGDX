@@ -1,0 +1,18 @@
+=== M3 INTEGRATED HAMLET EXIT GATES (GRAMMAR + VILLAGERS + NAV + STAMP + FIX PASS) ===
+CTL built: stamp=77316ms nav=6487ms sch=25113ms | vox_sha=0298095921884375 res_sha=556f115339e2ab2b nav_h=4712167608932019388 sch_sha=c7c8cda5ff485e31
+IGN built: stamp=87590ms nav=7083ms sch=15324ms | vox_sha=eaea909ac78c681a res_sha=1625e265e65aa1bf nav_h=5605785726084265625 sch_sha=9c631e2ac2e6ac38
+[PASS] I1_history_contrast                | lots=10/20 ruin=1 rebuilt=6 abn=8->13 diff_vox=3003964(2.255%) pop=31(10hh)->18(5hh) | negctl: CAUGHT (identical CTL run1==run2: 0 diff across vox/res/nav/sch)
+[PASS] I2_integrated_grammar              | dwellings=CTL:15/15,IGN:15/15 escapes=0 stairs>=16=21/21 occ_unfurn=0 abn_furn=0 bit40=true | negctl: CAUGHT (temple refused=true; 48x48 refused=true)
+[PASS] I3_residents_and_families          | CTL=31(10fam+3not, in=0.168 out=0.562 d=+0.394 str_min=0.196) IGN=18(5fam+3not, in=0.187 out=0.577 d=+0.390) det=0 dup=0 scale_bad=0 | negctl: CAUGHT (shuffled lineage margin=-0.032 (<0.12))
+[PASS] I4_schedule_and_phys_walk          | legs=147/147 valid=147/147 stuck=0 miss_up=0 doors=120 stairs=62 | phys(hh244_m0)=3/3 arr falls=0 mantles=0 | negctl: CAUGHT (locked_door=1128 blocked_ok=false restored_ok=true)
+[PASS] I5_fire_route_change               | surviving=17 changed=16 work_rerouted=11 max_delta=1209vox rubble=1536 carved=1536 blk=false stale=false rem=1 reopened=true | negctl: CAUGHT (real solid rubble (>100 vox) stays blocked even after remove_doors if update_volume skipped)
+[PASS] I6_whole_hamlet_determinism        | vox=0298095921==0298095921 res=556f115339==556f115339 nav=4712167608932019388==4712167608932019388 sch=c7c8cda5ff==c7c8cda5ff | negctl: CAUGHT (CTL vs IGN diverges across all 4 hashes)
+[PASS] I7_recursive_mp_det_lint           | scanned=122 runtime scripts recursively across spikes/hamlet, hits=0 [] | negctl: CAUGHT (synthetic bad file -> 4 violations caught)
+[PASS] I8_toriven_stairs_and_upper_nav    | multi=13 stairless=0 s17_stairs=1 s17_up_ok=true miss_up=0 stuck=0 | negctl: CAUGHT (bricked slot17 stair -> upper_stand=(inf, inf, inf))
+[PASS] I9_json_and_ghost_town_safety      | json_notables=true json_pop=31 no_not_pop=31 ghost_pop=2 inf=0 ghost_legs=6/6 | negctl: CAUGHT (INF start path cleanly rejected (ok=false))
+[PASS] I10_no_npc_overlaps_and_props      | CTL(stacks=0 static_ov=0 prop=0 seated=3) IGN(stacks=0 static_ov=0 prop=0 seated=3) | negctl: CAUGHT (reserve_stands=false -> 132 exact stacks (103 static overlaps))
+[PASS] I11_physical_npc_makeway           | actor_layer=true make_way_ticks=35 lateral=0.96m passed=true idle_yaws=22 bench_sit=true | negctl: CAUGHT (bare visual VoxelRig has CollisionObject3D=false)
+[PASS] I12_road_routes_speed_grounding    | road+walk CTL=86.0%(rd=83.2%) IGN=94.3%(rd=91.4%) spd_ratio=1.41x/1.29x max_float=0.19/0.33v | negctl: CAUGHT (use_roads=false drops road+walk to 41.7% (rd=39.0%))
+[PASS] I13_narrative_coherence            | CTL(bed_short=0/10 fishers=0 abn_work=0) IGN(bed_short=0/5 fishers=0 abn_work=0) | negctl: CAUGHT (forced hh=1 -> cap=1 (<3); coastal_cliffs fishers=29/29)
+[PASS] I14_demo_lighting_and_tp_cam       | demo_boot=true npcs=31 int_lights=35 ext_lights=8 falls=0 tp_stair_min=0.42m | negctl: CAUGHT (HamletWorld without build_lighting() has interior_lights=0)
+=== INTEGRATED SUMMARY: ALL PASS (14/14 passed, 755.4s) ===

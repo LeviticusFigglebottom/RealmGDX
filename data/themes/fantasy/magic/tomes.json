@@ -1,0 +1,83 @@
+{
+ "format": "realm-theme-magic/1",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "doc": "Readable spell tomes (book text is a P3 surfacing channel).",
+ "tomes": [
+  {
+   "id": "tome.kindling_primer",
+   "teaches": "kindle",
+   "title": "A Primer on Kindling, for Careful Children",
+   "excerpt": "Light the wick, not the curtain. The curtain is how you learn the second lesson."
+  },
+  {
+   "id": "tome.wet_then_strike",
+   "teaches": "drench",
+   "title": "Of Water and the Sky's Temper",
+   "excerpt": "A wet man is a lightning rod with opinions. Soak first; strike second; apologise never."
+  },
+  {
+   "id": "tome.rime_roads",
+   "teaches": "rime_path",
+   "title": "Rime Roads of the Northern Fords",
+   "excerpt": "The bridge lasts as long as the morning is cold. Cross before noon, and do not let your pursuers read this book."
+  },
+  {
+   "id": "tome.wardens_manual",
+   "teaches": "wetting_curtain",
+   "title": "The Fire-Warden's Manual",
+   "excerpt": "Do not fight the burning house. It is already lost. Wet the next one, and the one after that, and pray for rain."
+  },
+  {
+   "id": "tome.on_iron",
+   "teaches": "heat_metal",
+   "title": "On the Memory of Iron",
+   "excerpt": "Every nail remembers the forge. Remind it."
+  },
+  {
+   "id": "tome.stone_and_lifetime",
+   "teaches": "stone_wall",
+   "title": "Borrowed Stone",
+   "excerpt": "Conjured stone is a loan from the earth, repaid in sand. Never build a house of it. Do build a wall of it, between a fire and a granary."
+  },
+  {
+   "id": "tome.saints_water",
+   "teaches": "bless_water",
+   "title": "The Font and the Field",
+   "excerpt": "Holy water keeps the ground only while it is wet. That is why the old priests prayed for rain."
+  },
+  {
+   "id": "tome.canker",
+   "teaches": "rust_touch",
+   "title": "Canker (forbidden)",
+   "excerpt": "Iron is only borrowed from the earth. Ask for it back.",
+   "forbidden": true
+  },
+  {
+   "id": "tome.black_litany",
+   "teaches": "desecrate",
+   "title": "The Black Litany (forbidden)",
+   "excerpt": "Read the hymn backward and the saint stops listening. Something else starts.",
+   "forbidden": true
+  },
+  {
+   "id": "tome.storm_almanac",
+   "teaches": "storm_call",
+   "title": "The Storm-Wife's Almanac",
+   "excerpt": "Call the sky only when it is already grumbling. It hates to be woken."
+  },
+  {
+   "id": "tome.glamour",
+   "teaches": "charm",
+   "title": "Small Courtesies of the Mind (forbidden)",
+   "excerpt": "They will remember that you were kind. Later they will remember why.",
+   "forbidden": true
+  },
+  {
+   "id": "tome.tremor",
+   "teaches": "tremor",
+   "title": "Listening to Ceilings",
+   "excerpt": "The underdeep does not forgive a careless tremor. It buries it."
+  }
+ ]
+}

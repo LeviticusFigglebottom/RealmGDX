@@ -1,0 +1,232 @@
+{
+  "schema": "realm-combat/1",
+  "id": "perks",
+  "version": 1,
+  "doc": "Perks only at skill 25/50/75/100 (player.perk_pace scales thresholds) and each changes a verb, never a +3% (GAME_PLAN 4.9). NPC notables get the perks their skill implies. Names in the theme pack.",
+  "perks": [
+    {
+      "id": "blade_25",
+      "family": "blade",
+      "at": 25,
+      "verb": "chain_from_thrust",
+      "doc": "Chains may start with a thrust and the thrust key continues a chain."
+    },
+    {
+      "id": "blade_50",
+      "family": "blade",
+      "at": 50,
+      "verb": "bind",
+      "doc": "A parry binds the blades for 0.8 s: follow with shove (disarm 40%) or grapple."
+    },
+    {
+      "id": "blade_75",
+      "family": "blade",
+      "at": 75,
+      "verb": "half_sword",
+      "doc": "Against plate, thrusts automatically half-sword: +0.35 ap, reach x0.7."
+    },
+    {
+      "id": "blade_100",
+      "family": "blade",
+      "at": 100,
+      "verb": "chamber",
+      "doc": "Directional: attack into an incoming swing's direction inside the parry window to block and strike at once. Simple: ripostes ignore shields."
+    },
+    {
+      "id": "short_25",
+      "family": "short",
+      "at": 25,
+      "verb": "quick_hands",
+      "doc": "Draw a short blade as an off-hand mid-grapple, instantly."
+    },
+    {
+      "id": "short_50",
+      "family": "short",
+      "at": 50,
+      "verb": "throat_hold",
+      "doc": "Grapple + attack: hostage. Allies with kind+ or loyal+ to the hostage stop attacking."
+    },
+    {
+      "id": "short_75",
+      "family": "short",
+      "at": 75,
+      "verb": "shadow_step",
+      "doc": "Backstab also works on staggered targets and on targets busy attacking someone else."
+    },
+    {
+      "id": "short_100",
+      "family": "short",
+      "at": 100,
+      "verb": "last_breath",
+      "doc": "Finish standing targets below 15% hp: silent, 0.6 s."
+    },
+    {
+      "id": "heavy_25",
+      "family": "heavy",
+      "at": 25,
+      "verb": "woodsman",
+      "doc": "Fell trees in half the chops; doors and crates break in half the hits."
+    },
+    {
+      "id": "heavy_50",
+      "family": "heavy",
+      "at": 50,
+      "verb": "shield_splitter",
+      "doc": "Heavy hits on wooden shields remove 2 planks; metal-rimmed ones 1 and stagger."
+    },
+    {
+      "id": "heavy_75",
+      "family": "heavy",
+      "at": 75,
+      "verb": "hook_and_pull",
+      "doc": "A hook also yanks the bearer 0.5 m into your follow-up swing."
+    },
+    {
+      "id": "heavy_100",
+      "family": "heavy",
+      "at": 100,
+      "verb": "cleave",
+      "doc": "A killing blow continues into the next target in the arc at 60% damage."
+    },
+    {
+      "id": "blunt_25",
+      "family": "blunt",
+      "at": 25,
+      "verb": "lights_out",
+      "doc": "Blunt heavies to the head on targets under 30% hp knock them out at once: take prisoners."
+    },
+    {
+      "id": "blunt_50",
+      "family": "blunt",
+      "at": 50,
+      "verb": "shatterer",
+      "doc": "Brittle shatter chance x3; one-handed blunt can ground slam (smaller radius)."
+    },
+    {
+      "id": "blunt_75",
+      "family": "blunt",
+      "at": 75,
+      "verb": "bell_ringer",
+      "doc": "Dazing a target also dazes anyone within 1 m (ringing shockwave)."
+    },
+    {
+      "id": "blunt_100",
+      "family": "blunt",
+      "at": 100,
+      "verb": "earthshaker",
+      "doc": "Ground slam knocks down braced lines and loosens adjacent thin-wall voxels."
+    },
+    {
+      "id": "polearm_25",
+      "family": "polearm",
+      "at": 25,
+      "verb": "hook_item",
+      "doc": "Hook a dropped weapon, a hanging key ring or a lantern to you from reach."
+    },
+    {
+      "id": "polearm_50",
+      "family": "polearm",
+      "at": 50,
+      "verb": "hold_the_line",
+      "doc": "Your brace extends to adjacent allies: they get the brace bonus too."
+    },
+    {
+      "id": "polearm_75",
+      "family": "polearm",
+      "at": 75,
+      "verb": "vault",
+      "doc": "Pole-vault: sprint + jump clears 2 m gaps and 1.5 m walls (Grace)."
+    },
+    {
+      "id": "polearm_100",
+      "family": "polearm",
+      "at": 100,
+      "verb": "skewer",
+      "doc": "A heavy thrust passes through two targets in a line."
+    },
+    {
+      "id": "ranged_25",
+      "family": "ranged",
+      "at": 25,
+      "verb": "steady",
+      "doc": "Hold a full draw twice as long before sway."
+    },
+    {
+      "id": "ranged_50",
+      "family": "ranged",
+      "at": 50,
+      "verb": "pinning_shot",
+      "doc": "Every arrow can pin cloth to wood, not just bolts."
+    },
+    {
+      "id": "ranged_75",
+      "family": "ranged",
+      "at": 75,
+      "verb": "ember_nock",
+      "doc": "Light arrows from any ember or hot cell (>= 300 C); fire arrows ignite a wider radius."
+    },
+    {
+      "id": "ranged_100",
+      "family": "ranged",
+      "at": 100,
+      "verb": "called_shot",
+      "doc": "Aim at a zone with time slowed to 0.5x for 1 s (30 stamina)."
+    },
+    {
+      "id": "thrown_25",
+      "family": "thrown",
+      "at": 25,
+      "verb": "quick_draw",
+      "doc": "Flick throwing knives and rocks straight from the belt without equipping."
+    },
+    {
+      "id": "thrown_50",
+      "family": "thrown",
+      "at": 50,
+      "verb": "ricochet",
+      "doc": "Thrown items bounce off stone once toward the nearest hostile."
+    },
+    {
+      "id": "thrown_75",
+      "family": "thrown",
+      "at": 75,
+      "verb": "catch_any",
+      "doc": "Catch incoming thrown items in any stance (block timing)."
+    },
+    {
+      "id": "thrown_100",
+      "family": "thrown",
+      "at": 100,
+      "verb": "rain_of_steel",
+      "doc": "Throw a whole stack (up to 5) in a fan."
+    },
+    {
+      "id": "unarmed_25",
+      "family": "unarmed",
+      "at": 25,
+      "verb": "dirty_boxing",
+      "doc": "Kick downed foes; scoop dirt from soil ground and throw it (blind 1.5 s)."
+    },
+    {
+      "id": "unarmed_50",
+      "family": "unarmed",
+      "at": 50,
+      "verb": "disarm",
+      "doc": "Grapple-disarm puts their weapon straight into your hand."
+    },
+    {
+      "id": "unarmed_75",
+      "family": "unarmed",
+      "at": 75,
+      "verb": "catch_blade",
+      "doc": "With gauntlets, a parry grabs the blade: attacker stuck 1 s."
+    },
+    {
+      "id": "unarmed_100",
+      "family": "unarmed",
+      "at": 100,
+      "verb": "into_the_fire",
+      "doc": "Throws and shoves fling twice as far and targets cannot recover mid-air: environmental kills."
+    }
+  ]
+}

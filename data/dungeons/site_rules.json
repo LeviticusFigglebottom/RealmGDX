@@ -1,0 +1,492 @@
+{
+ "tiers": {
+  "1": {
+   "rooms": [
+    8,
+    11
+   ],
+   "levels": 1,
+   "secrets": [
+    1,
+    1
+   ],
+   "locks": [
+    1,
+    1
+   ],
+   "trap_per_room": 0.1,
+   "mechanics": [
+    0,
+    1
+   ],
+   "rewards": [
+    1,
+    2
+   ],
+   "danger_floor": 0.0
+  },
+  "2": {
+   "rooms": [
+    9,
+    13
+   ],
+   "levels": 2,
+   "secrets": [
+    1,
+    2
+   ],
+   "locks": [
+    1,
+    2
+   ],
+   "trap_per_room": 0.14,
+   "mechanics": [
+    1,
+    2
+   ],
+   "rewards": [
+    2,
+    3
+   ],
+   "danger_floor": 0.2
+  },
+  "3": {
+   "rooms": [
+    16,
+    24
+   ],
+   "levels": 3,
+   "secrets": [
+    2,
+    2
+   ],
+   "locks": [
+    2,
+    3
+   ],
+   "trap_per_room": 0.18,
+   "mechanics": [
+    2,
+    3
+   ],
+   "rewards": [
+    3,
+    4
+   ],
+   "danger_floor": 0.4
+  },
+  "4": {
+   "rooms": [
+    28,
+    40
+   ],
+   "levels": 4,
+   "secrets": [
+    2,
+    3
+   ],
+   "locks": [
+    3,
+    4
+   ],
+   "trap_per_room": 0.22,
+   "mechanics": [
+    3,
+    5
+   ],
+   "rewards": [
+    4,
+    6
+   ],
+   "danger_floor": 0.6
+  },
+  "5": {
+   "rooms": [
+    45,
+    64
+   ],
+   "levels": 5,
+   "secrets": [
+    3,
+    4
+   ],
+   "locks": [
+    4,
+    5
+   ],
+   "trap_per_room": 0.26,
+   "mechanics": [
+    4,
+    6
+   ],
+   "rewards": [
+    6,
+    8
+   ],
+   "danger_floor": 0.75
+  },
+  "6": {
+   "rooms": [
+    60,
+    80
+   ],
+   "levels": 6,
+   "secrets": [
+    4,
+    5
+   ],
+   "locks": [
+    5,
+    6
+   ],
+   "trap_per_room": 0.3,
+   "mechanics": [
+    5,
+    8
+   ],
+   "rewards": [
+    8,
+    10
+   ],
+   "danger_floor": 0.85
+  }
+ },
+ "size_bands": {
+  "doc": "Size bands of a site dungeon, read from outside (the mouth's prompt names the band, the entrance piece is scaled by it: entrances.json `sizes`). A band is a span of depth tiers; `den` is the smallest, below tier 1: two or three chambers past the mouth (three rooms at least, so that it holds a choice and a find), one level, no stair, no lock, no secret; a kind's `sizes.den` (themes/<theme>/dungeons/kinds.json) is the share of its tier-1 sites that are dens. `minutes` is the time a careful first visit takes (docs/cloud/db/KINDS.md). Names and lines: the theme's site_text.json `sizes`. Read by game/world/dungeons/db/site_size.gd.",
+  "order": [
+   "den",
+   "hold",
+   "delve",
+   "deep_delve"
+  ],
+  "den": {
+   "tiers": [
+    1,
+    1
+   ],
+   "minutes": [
+    3,
+    8
+   ],
+   "style": "den",
+   "variants": {
+    "chain": 1
+   },
+   "rules": {
+    "rooms": [
+     3,
+     4
+    ],
+    "levels": 1,
+    "secrets": [
+     0,
+     0
+    ],
+    "locks": [
+     0,
+     0
+    ],
+    "trap_per_room": 0.15,
+    "mechanics": [
+     0,
+     0
+    ],
+    "rewards": [
+     1,
+     1
+    ],
+    "danger_floor": 0.0
+   }
+  },
+  "hold": {
+   "tiers": [
+    1,
+    2
+   ],
+   "minutes": [
+    10,
+    30
+   ]
+  },
+  "delve": {
+   "tiers": [
+    3,
+    4
+   ],
+   "minutes": [
+    30,
+    90
+   ]
+  },
+  "deep_delve": {
+   "tiers": [
+    5,
+    6
+   ],
+   "minutes": [
+    90,
+    180
+   ]
+  }
+ },
+ "ambience_by_family": {
+  "temperate": {
+   "stone": "cobble",
+   "accent": "ashlar",
+   "moisture": 0.45,
+   "light": 0.35,
+   "fluid": "water",
+   "growth": "moss"
+  },
+  "wetland": {
+   "stone": "cobble",
+   "accent": "ashlar",
+   "moisture": 0.85,
+   "light": 0.25,
+   "fluid": "water",
+   "growth": "moss"
+  },
+  "coastal": {
+   "stone": "ashlar",
+   "accent": "cobble",
+   "moisture": 0.7,
+   "light": 0.35,
+   "fluid": "water",
+   "growth": "seep"
+  },
+  "highland": {
+   "stone": "cobble",
+   "accent": "ashlar",
+   "moisture": 0.3,
+   "light": 0.3,
+   "fluid": "water",
+   "growth": "lichen"
+  },
+  "cold": {
+   "stone": "rock_cave",
+   "accent": "ashlar",
+   "moisture": 0.2,
+   "light": 0.45,
+   "fluid": "ice",
+   "growth": "frost"
+  },
+  "arid": {
+   "stone": "ashlar",
+   "accent": "rock_cave",
+   "moisture": 0.05,
+   "light": 0.5,
+   "fluid": "",
+   "growth": "dust"
+  },
+  "hot": {
+   "stone": "ashlar",
+   "accent": "rock_cave",
+   "moisture": 0.1,
+   "light": 0.55,
+   "fluid": "water",
+   "growth": "dust"
+  },
+  "tropical": {
+   "stone": "ashlar",
+   "accent": "cobble",
+   "moisture": 0.9,
+   "light": 0.3,
+   "fluid": "water",
+   "growth": "root"
+  },
+  "volcanic": {
+   "stone": "rock_cave",
+   "accent": "basalt",
+   "moisture": 0.05,
+   "light": 0.6,
+   "fluid": "lava",
+   "growth": "ash"
+  },
+  "arcane": {
+   "stone": "rock_cave",
+   "accent": "ashlar",
+   "moisture": 0.35,
+   "light": 0.7,
+   "fluid": "water",
+   "growth": "crystal"
+  },
+  "dark": {
+   "stone": "ashlar",
+   "accent": "cobble",
+   "moisture": 0.5,
+   "light": 0.15,
+   "fluid": "bog",
+   "growth": "rot"
+  },
+  "subterranean": {
+   "stone": "rock_cave",
+   "accent": "cobble",
+   "moisture": 0.55,
+   "light": 0.2,
+   "fluid": "water",
+   "growth": "fungus"
+  }
+ },
+ "styles": {
+  "hollow_stone": {
+      "doc": "A great geode: dull rock outside, light within. Variants: shell (the hollow in the middle, the way going round it and in at the far side), split (a rift across it, pockets on both sides, the hollow at the back), druse (hollow within hollow, joined by necks).",
+      "variants": {
+        "shell": 3,
+        "split": 2,
+        "druse": 2
+      }
+    },
+  "stepped_mount": {
+      "doc": "A stepped mount seen from within: terraces, each a small step above or below the next. Variants: processional (one great stair up the middle, the terraces opening off it to both sides, the shrine at its head), switchback (each terrace walked to its end before the flight to the next), well (a terrace round a terrace, stepping down to the floor under the light shaft).",
+      "variants": {
+        "processional": 3,
+        "switchback": 2,
+        "well": 2
+      }
+    },
+  "rootwork": {
+      "doc": "Where a blight sits. Variants: heart (its chamber in the middle, a ring about it, roots running out to dead ends), taproot (one great root winding down, lesser ones off it), rot (small holes run together, more crawls than ways).",
+      "variants": {
+        "heart": 3,
+        "taproot": 2,
+        "rot": 2
+      }
+    },
+  "axial": {
+   "doc": "Processional: a way from the forecourt to the end chamber, chambers off its flanks, few loops. Variants: long_barrow (straight spine, transepts at uneven spacing and length), dog_leg (the way bends twice), one_flank (chambers on one side only), twin_passage (two passages from one forecourt), ring_mound (a ring passage round the central mound chamber), court_cairn (a wide forecourt with flanking cists, a gallery of chambers in series).",
+   "variants": {
+    "long_barrow": 3,
+    "dog_leg": 2,
+    "one_flank": 1.5,
+    "twin_passage": 1.5,
+    "ring_mound": 1.5,
+    "court_cairn": 2
+   }
+  },
+  "lattice": {
+   "doc": "Catacomb lattice: a dense orthogonal grid of narrow galleries and niche crossings, many loops, chapels on merged cells. Variants: block, long (galleries twice as long as wide), cross_plan (corners left in the rock), ring (galleries round a solid core), nave (a long central gallery hall).",
+   "variants": {
+    "block": 2,
+    "long": 1.5,
+    "cross_plan": 1,
+    "ring": 1,
+    "nave": 1.5
+   }
+  },
+  "organic": {
+   "doc": "Natural caverns: jittered blob chambers of mixed size, wandering tunnels, empty rock between, drops between tiers."
+  },
+  "drift": {
+   "doc": "Mine: a main drift, cross-cuts off it with stopes at their ends, a return airway loop, a shaft at the far end. Variants: straight, bent (the drift follows the vein round a turn), twin (main and return drifts joined by cross-cuts), incline (every working on one side, raised).",
+   "variants": {
+    "straight": 2,
+    "bent": 1.5,
+    "twin": 1.5,
+    "incline": 1
+   }
+  },
+  "compound": {
+   "doc": "Ruined compound: rooms wall-to-wall around a central yard with short doors, collapsed wings blocking, a cellar stair."
+  },
+  "concentric": {
+   "doc": "Temple: a sunken sanctum reached last, after the cloister round it. Variants: cloister (ring round a centred sanctum), off_centre (sanctum against one side, an L or U cloister, chapels beyond), double_ring (outer and inner cloisters), cruciform (nave, crossing, uneven transepts, the sanctum as the apse), court (an avenue up to a small cloister court).",
+   "variants": {
+    "cloister": 2,
+    "off_centre": 1.5,
+    "double_ring": 1.5,
+    "cruciform": 1.5,
+    "court": 1.5
+   }
+  },
+  "great_halls": {
+   "doc": "Hold: a gatehouse (sometimes a killing corridor, sometimes bent), the great hall, halls off it on raised galleries, the throne at the far end. Variants: long_hall (on the axis, a chasm and winch bridge somewhere along it), cross_hall (across the axis), stepped (halls in series, each a tier lower), quarter (a gallery off the hall to a quarter of workshops behind doors).",
+   "variants": {
+    "long_hall": 2.5,
+    "cross_hall": 2,
+    "stepped": 1.5,
+    "quarter": 1.5
+   }
+  },
+  "stack": {
+   "doc": "Tower: each storey its own plan round a round stair well, spiral links stacked up the tower. Variants per storey: radial (rooms off the well, corner rooms off them), turrets (a ring of rooms, round turrets at the corners), split_level (half the storey a half-flight up), gallery (the well at the end of a long gallery), offset_well (the well against the wall, a hall across).",
+   "variants": {
+    "radial": 2,
+    "turrets": 1.5,
+    "split_level": 1.5,
+    "gallery": 1.5,
+    "offset_well": 1.5
+   }
+  },
+  "channel_grid": {
+   "doc": "Sewer: channels between junction chambers, cisterns at the corners, many loops. Variants: grid (a street grid), trunk (one trunk with branch channels ending in cisterns), ring_main (a ring main with cross channels inside), outfall (a fan from the outfall in one wall).",
+   "variants": {
+    "grid": 2,
+    "trunk": 1.5,
+    "ring_main": 1.5,
+    "outfall": 1
+   }
+  },
+  "burrow": {
+   "doc": "Warren: many small burrows packed tight, twisting tunnels, many loops and dead ends, crawls, tiers mixed."
+  },
+  "terraced": {
+   "doc": "Depth: a great lake or magma hall, ledges around it on falling tiers, causeways and winch bridges across. Variants: lake (centred), offset (the lake against one side), long (an elongated lake).",
+   "variants": {
+    "lake": 2,
+    "offset": 1.5,
+    "long": 1.5
+   }
+  },
+  "den": {
+   "doc": "Lair: a few huge chambers joined by wide trampled tunnels, the great den at the far end, whelp dens off the side. Variants: chain (one winding trail), branching (the trail forks again and again), hub (a great central cavern reached by one tunnel), fork (the trail splits in two arms near the mouth).",
+   "variants": {
+    "chain": 1.5,
+    "branching": 2,
+    "hub": 1.5,
+    "fork": 1.5
+   }
+  }
+ },
+ "tier_rules": {
+  "hard_floor": 1,
+  "hard_ceiling": 6,
+  "dweller_band": {
+   "doc": "What an ordinary dweller may bring to a site of tier 1..6, whatever its body is worth in the open country: health and the weight of a plain blow at most this (the boss has his own band, bosses.json body_band). The proof bots fell four times in fifty seconds to tier-1 guards with 620 health. A delve setting's damage comes on top. From tier to tier it is a slope and no cliff (at most half as much health again, a third more damage: test_db_bosses_unit BU17): with 125 health and blows of 15 at tier 2 the same fresh hero who cleared nineteen holds of nineteen at tier 1 cleared fourteen of twenty-three, two of them without a fall.",
+   "health": [80, 100, 130, 180, 260, 370],
+   "damage": [11, 13, 16, 20, 24, 29]
+  },
+  "weapon_floor": 0.5,
+  "weapon_floor_doc": "Below ground no dweller is past all steel: what a cut, a thrust or a crushing blow does to a body that would shrug it off (a haunting) is never less than this share, so a hero without a blessing can still win slowly (ValleySiteDungeons._as_occupants, DelveNumbers.weapon_floor).",
+  "sense_floor_m": 14.0,
+  "sense_floor_doc": "Every dweller below notices a hero this near, sight or none (a burrower has sight 0 and stood idle while it was cut down): DelveNumbers.sense_floor.",
+  "species_tier": {
+   "doc": "Who may stand in a site of a tier (cloud DB bots, docs/cloud/db/BOTS.md): a pack's species is at most <role>_over tiers above the site's tier (the species' tier in data/monsters/species.json, else its archetype's); a faction whose every choice is stronger keeps its weakest. Read by SiteDungeonPlanner._occupants.",
+   "guard_over": 1,
+   "lair_over": 1,
+   "boss_over": 2
+  },
+  "danger_from_tier": [
+   0.1,
+   0.25,
+   0.45,
+   0.65,
+   0.8,
+   0.95
+  ]
+ },
+ "geometry": {
+  "margin": 12,
+  "min_rock": 10,
+  "door_w": 32,
+  "door_h": 40,
+  "stair_rise": 4,
+  "stair_going": 6,
+  "level_height": 128,
+  "max_level_xz": 1212,
+    "side_w": [40, 46],
+    "boss_half": [104, 116]
+ },
+ "format": "realm-site-dungeon-rules",
+ "schema_version": 1,
+ "doc": "Core structure rules of site dungeons (docs/slice/site-dungeons/PLAN_FORMAT.md): tier sizes, layout styles, ambience by biome family, geometry. Abstract ids only; the kinds, factions and their names are theme data (data/themes/<theme>/dungeons/kinds.json, site_text.json). Read by game/world/dungeons/site/site_dungeon_planner.gd."
+}

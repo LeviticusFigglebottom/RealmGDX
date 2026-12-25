@@ -1,0 +1,41 @@
+{
+ "biomes": {
+  "meadow": {
+   "specials": {
+    "forge": [
+     "smithy",
+     "stone_smithy"
+    ]
+   }
+  },
+  "tundra": {
+   "specials": {}
+  }
+ },
+ "cultures": {
+  "hillfolk": {
+   "specials": {}
+  }
+ },
+ "burial": {
+  "barrow": [
+   "feature",
+   "cairn"
+  ]
+ },
+ "execution": {},
+ "plague_response": {},
+ "role_binding": {
+  "smith": [
+   "smithy"
+  ],
+  "priest": [
+   "shrine"
+  ]
+ },
+ "rng": {
+  "heraldry": {
+   "stream": "QST_Callback"
+  }
+ }
+}

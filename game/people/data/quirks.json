@@ -1,0 +1,25 @@
+{
+  "format": "realm-quirks/1",
+  "doc": "STUB of the theme quirk registry (SIM_CONTRACT 7.2: quirks/*.json {token, category, effects[], visible, conflicts[], weight}) for M2 'One Evening at the Inn'. Index in `quirks` = the u16 quirk id (0 = empty, so ids start at 1). `tell` is presentation only: how the quirk shows within 30 s (P4) - a bark symbol from data/dialogue/quirk_hooks.json and an optional prop/action cue the integrator may map to a VoxelNpc cue. Replace with the theme registry when it lands; tokens stay stable.",
+  "quirks": [
+    {"token": "none"},
+    {"token": "hums_while_working", "category": "habit", "effects": ["habit(hum)"], "visible": true, "weight": 3, "tell": {"cue": "hum", "action_hint": "wipe"}},
+    {"token": "sings_when_drunk", "category": "habit", "effects": ["habit(sing)", "vice(drink)"], "visible": true, "weight": 2, "tell": {"cue": "sing"}},
+    {"token": "counts_everything", "category": "habit", "effects": ["habit(count)"], "visible": true, "weight": 2, "tell": {"cue": "count_coins"}},
+    {"token": "whittles", "category": "habit", "effects": ["habit(whittle)"], "visible": true, "weight": 2, "tell": {"cue": "whittle"}},
+    {"token": "speaks_in_rhyme", "category": "habit", "effects": ["habit(rhyme)"], "visible": true, "weight": 1, "tell": {"cue": "rhyme"}},
+    {"token": "gambler", "category": "vice", "effects": ["vice(gambling)"], "visible": true, "weight": 3, "tell": {"cue": "dice_rattle"}},
+    {"token": "drinker", "category": "vice", "effects": ["vice(drink)"], "visible": true, "weight": 3, "tell": {"cue": "sip"}},
+    {"token": "fears_water", "category": "fear", "effects": ["fear(water)"], "visible": true, "weight": 2, "conflicts": ["fisher"], "tell": {"cue": "flinch"}},
+    {"token": "fears_dark", "category": "fear", "effects": ["fear(dark)"], "visible": true, "weight": 2, "tell": {"cue": "glance_round"}},
+    {"token": "collects_buttons", "category": "collector", "effects": ["collector(buttons)"], "visible": true, "weight": 2, "tell": {"cue": "fiddle"}},
+    {"token": "loves_cheese", "category": "appetite", "effects": ["appetite(cheese)"], "visible": true, "weight": 2, "tell": {"cue": "nibble"}},
+    {"token": "vain", "category": "vanity", "effects": ["vanity"], "visible": true, "weight": 2, "tell": {"cue": "preen"}},
+    {"token": "curious", "category": "curious", "effects": ["curious"], "visible": true, "weight": 2, "tell": {"cue": "stare"}},
+    {"token": "hates_tax_men", "category": "hate", "effects": ["hate(tax)"], "visible": true, "weight": 1, "tell": {"cue": "spit"}},
+    {"token": "secret_heretic", "category": "secret", "effects": ["secret(heretic)"], "visible": false, "weight": 1},
+    {"token": "secret_lover", "category": "secret", "effects": ["secret(lover)"], "visible": false, "weight": 1},
+    {"token": "oath_of_silence_on_sundays", "category": "oath", "effects": ["oath(vengeance)"], "visible": true, "weight": 1, "tell": {"cue": "grip_hilt"}},
+    {"token": "whistles", "category": "habit", "effects": ["habit(whistle)"], "visible": true, "weight": 2, "tell": {"cue": "whistle"}}
+  ]
+}

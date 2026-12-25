@@ -1,0 +1,18 @@
+{
+  "schema": "realm-theme-skill-trees/1",
+  "theme": "prehistoric",
+  "attributes": {
+    "might": {"name": "Strength", "doc": "Weight behind a blow: long knives, clubs and spears."},
+    "finesse": {"name": "Quickness", "doc": "Fast hands and sure feet: short blades, the sling and the bow, riding."},
+    "grit": {"name": "Hardiness", "doc": "What a body can carry: fists, long walks and the knapping stone."},
+    "wits": {"name": "Cunning", "doc": "Seeing what others miss: taking, tracking, the hunt plan and building."},
+    "presence": {"name": "Standing", "doc": "How the band answers you: talk, leading and trade."},
+    "lore": {"name": "Old Knowing", "doc": "What the elders keep: healing, keeping the camp, and the spirit ways."}
+  },
+  "lines": {
+    "rose": "Your %s grows: %d.",
+    "tier": "Your %s has reached %d. You can choose how it grows.",
+    "reflect_title": "Fire Thoughts",
+    "reflect_body": "By the fire you think back. What did the days teach you?"
+  }
+}

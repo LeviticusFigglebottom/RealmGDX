@@ -1,0 +1,1277 @@
+{
+  "archetypes": {
+    "arming_sword": {
+      "arc_deg": [
+        -89.0,
+        68.0
+      ],
+      "chain": [
+        "right",
+        "left",
+        "right",
+        "thrust"
+      ],
+      "family_rig": "blade",
+      "fwd_m": 1.4,
+      "reach_m": 1.4,
+      "side_reach_m": 1.33,
+      "stance": "blade_1h",
+      "swings": {
+        "heavy_left": {
+          "arc_deg": [
+            -83.0,
+            68.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.29,
+          "reach_m": 1.35,
+          "side_reach_m": 1.33
+        },
+        "heavy_overhead": {
+          "arc_deg": [
+            -6.0,
+            8.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.4,
+          "reach_m": 1.4,
+          "side_reach_m": 1.24
+        },
+        "heavy_right": {
+          "arc_deg": [
+            -34.0,
+            64.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.31,
+          "reach_m": 1.31,
+          "side_reach_m": 1.21
+        },
+        "heavy_thrust": {
+          "arc_deg": [
+            -10.0,
+            0.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.65,
+          "reach_m": 1.65,
+          "side_reach_m": 0.54
+        },
+        "light_left": {
+          "arc_deg": [
+            -89.0,
+            52.0
+          ],
+          "frames": 7,
+          "fwd_m": 1.29,
+          "reach_m": 1.31,
+          "side_reach_m": 1.31
+        },
+        "light_overhead": {
+          "arc_deg": [
+            -23.0,
+            6.0
+          ],
+          "frames": 7,
+          "fwd_m": 1.38,
+          "reach_m": 1.39,
+          "side_reach_m": 1.13
+        },
+        "light_right": {
+          "arc_deg": [
+            -20.0,
+            58.0
+          ],
+          "frames": 7,
+          "fwd_m": 1.24,
+          "reach_m": 1.26,
+          "side_reach_m": 1.17
+        },
+        "light_thrust": {
+          "arc_deg": [
+            -7.0,
+            0.0
+          ],
+          "frames": 7,
+          "fwd_m": 1.59,
+          "reach_m": 1.59,
+          "side_reach_m": 0.0
+        }
+      },
+      "thrust_reach_m": 1.65,
+      "tip_len_m": 0.805
+    },
+    "ash_spear": {
+      "arc_deg": [
+        -35.0,
+        87.0
+      ],
+      "chain": [
+        "right",
+        "left",
+        "overhead"
+      ],
+      "family_rig": "heavy",
+      "fwd_m": 1.86,
+      "reach_m": 1.88,
+      "side_reach_m": 1.82,
+      "stance": "polearm",
+      "swings": {
+        "heavy_left": {
+          "arc_deg": [
+            -18.0,
+            65.0
+          ],
+          "frames": 11,
+          "fwd_m": 1.76,
+          "reach_m": 1.77,
+          "side_reach_m": 1.74
+        },
+        "heavy_overhead": {
+          "arc_deg": [
+            5.0,
+            12.0
+          ],
+          "frames": 11,
+          "fwd_m": 1.75,
+          "reach_m": 1.77,
+          "side_reach_m": 1.54
+        },
+        "heavy_right": {
+          "arc_deg": [
+            -35.0,
+            87.0
+          ],
+          "frames": 11,
+          "fwd_m": 1.86,
+          "reach_m": 1.87,
+          "side_reach_m": 1.82
+        },
+        "heavy_thrust": {
+          "arc_deg": [
+            -5.0,
+            7.0
+          ],
+          "frames": 11,
+          "fwd_m": 1.96,
+          "reach_m": 1.97,
+          "side_reach_m": 0.0
+        },
+        "light_left": {
+          "arc_deg": [
+            -7.0,
+            67.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.74,
+          "reach_m": 1.74,
+          "side_reach_m": 1.72
+        },
+        "light_overhead": {
+          "arc_deg": [
+            11.0,
+            18.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.71,
+          "reach_m": 1.77,
+          "side_reach_m": 1.39
+        },
+        "light_right": {
+          "arc_deg": [
+            -25.0,
+            79.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.82,
+          "reach_m": 1.85,
+          "side_reach_m": 1.8
+        },
+        "light_thrust": {
+          "arc_deg": [
+            7.0,
+            13.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.85,
+          "reach_m": 1.9,
+          "side_reach_m": 0.0
+        }
+      },
+      "thrust_reach_m": 2.22,
+      "tip_len_m": 1.575
+    },
+    "bastard_longsword": {
+      "arc_deg": [
+        -42.0,
+        80.0
+      ],
+      "chain": [
+        "right",
+        "left",
+        "overhead"
+      ],
+      "family_rig": "heavy",
+      "fwd_m": 1.37,
+      "reach_m": 1.76,
+      "side_reach_m": 1.35,
+      "stance": "blade_2h",
+      "swings": {
+        "heavy_left": {
+          "arc_deg": [
+            -23.0,
+            62.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.3,
+          "reach_m": 1.3,
+          "side_reach_m": 1.27
+        },
+        "heavy_overhead": {
+          "arc_deg": [
+            0.0,
+            5.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.3,
+          "reach_m": 1.31,
+          "side_reach_m": 1.33
+        },
+        "heavy_right": {
+          "arc_deg": [
+            -42.0,
+            80.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.35,
+          "reach_m": 1.4,
+          "side_reach_m": 1.35
+        },
+        "heavy_thrust": {
+          "arc_deg": [
+            -5.0,
+            1.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.51,
+          "reach_m": 1.51,
+          "side_reach_m": 0.0
+        },
+        "light_left": {
+          "arc_deg": [
+            -13.0,
+            50.0
+          ],
+          "frames": 7,
+          "fwd_m": 1.27,
+          "reach_m": 1.28,
+          "side_reach_m": 1.24
+        },
+        "light_overhead": {
+          "arc_deg": [
+            0.0,
+            11.0
+          ],
+          "frames": 7,
+          "fwd_m": 1.29,
+          "reach_m": 1.31,
+          "side_reach_m": 1.19
+        },
+        "light_right": {
+          "arc_deg": [
+            -28.0,
+            73.0
+          ],
+          "frames": 7,
+          "fwd_m": 1.37,
+          "reach_m": 1.37,
+          "side_reach_m": 1.32
+        },
+        "light_thrust": {
+          "arc_deg": [
+            1.0,
+            7.0
+          ],
+          "frames": 7,
+          "fwd_m": 1.44,
+          "reach_m": 1.45,
+          "side_reach_m": 0.0
+        }
+      },
+      "thrust_reach_m": 1.78,
+      "tip_len_m": 1.085
+    },
+    "battle_axe": {
+      "arc_deg": [
+        -88.0,
+        74.0
+      ],
+      "chain": [
+        "right",
+        "left",
+        "right",
+        "thrust"
+      ],
+      "family_rig": "blade",
+      "fwd_m": 1.32,
+      "reach_m": 1.32,
+      "side_reach_m": 1.32,
+      "stance": "blade_1h",
+      "swings": {
+        "heavy_left": {
+          "arc_deg": [
+            -81.0,
+            61.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.27,
+          "reach_m": 1.32,
+          "side_reach_m": 1.32
+        },
+        "heavy_overhead": {
+          "arc_deg": [
+            -7.0,
+            7.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.32,
+          "reach_m": 1.32,
+          "side_reach_m": 1.19
+        },
+        "heavy_right": {
+          "arc_deg": [
+            -38.0,
+            74.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.21,
+          "reach_m": 1.21,
+          "side_reach_m": 1.11
+        },
+        "heavy_thrust": {
+          "arc_deg": [
+            -7.0,
+            0.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.58,
+          "reach_m": 1.58,
+          "side_reach_m": 0.57
+        },
+        "light_left": {
+          "arc_deg": [
+            -88.0,
+            47.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.25,
+          "reach_m": 1.31,
+          "side_reach_m": 1.3
+        },
+        "light_overhead": {
+          "arc_deg": [
+            -6.0,
+            7.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.31,
+          "reach_m": 1.31,
+          "side_reach_m": 1.06
+        },
+        "light_right": {
+          "arc_deg": [
+            -25.0,
+            67.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.16,
+          "reach_m": 1.17,
+          "side_reach_m": 1.06
+        },
+        "light_thrust": {
+          "arc_deg": [
+            -9.0,
+            0.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.52,
+          "reach_m": 1.52,
+          "side_reach_m": 0.0
+        }
+      },
+      "thrust_reach_m": 1.58,
+      "tip_len_m": 0.764
+    },
+    "falchion": {
+      "arc_deg": [
+        -83.0,
+        67.0
+      ],
+      "chain": [
+        "right",
+        "left",
+        "right",
+        "thrust"
+      ],
+      "family_rig": "blade",
+      "fwd_m": 1.39,
+      "reach_m": 1.4,
+      "side_reach_m": 1.34,
+      "stance": "blade_1h",
+      "swings": {
+        "heavy_left": {
+          "arc_deg": [
+            -83.0,
+            56.0
+          ],
+          "frames": 7,
+          "fwd_m": 1.32,
+          "reach_m": 1.34,
+          "side_reach_m": 1.34
+        },
+        "heavy_overhead": {
+          "arc_deg": [
+            -20.0,
+            8.0
+          ],
+          "frames": 7,
+          "fwd_m": 1.39,
+          "reach_m": 1.4,
+          "side_reach_m": 1.24
+        },
+        "heavy_right": {
+          "arc_deg": [
+            -18.0,
+            67.0
+          ],
+          "frames": 7,
+          "fwd_m": 1.23,
+          "reach_m": 1.26,
+          "side_reach_m": 1.19
+        },
+        "heavy_thrust": {
+          "arc_deg": [
+            -8.0,
+            -1.0
+          ],
+          "frames": 7,
+          "fwd_m": 1.65,
+          "reach_m": 1.65,
+          "side_reach_m": 0.56
+        },
+        "light_left": {
+          "arc_deg": [
+            -74.0,
+            38.0
+          ],
+          "frames": 6,
+          "fwd_m": 1.31,
+          "reach_m": 1.34,
+          "side_reach_m": 1.32
+        },
+        "light_overhead": {
+          "arc_deg": [
+            -9.0,
+            5.0
+          ],
+          "frames": 6,
+          "fwd_m": 1.38,
+          "reach_m": 1.38,
+          "side_reach_m": 1.13
+        },
+        "light_right": {
+          "arc_deg": [
+            -62.0,
+            60.0
+          ],
+          "frames": 6,
+          "fwd_m": 1.27,
+          "reach_m": 1.28,
+          "side_reach_m": 1.16
+        },
+        "light_thrust": {
+          "arc_deg": [
+            -6.0,
+            -1.0
+          ],
+          "frames": 6,
+          "fwd_m": 1.59,
+          "reach_m": 1.59,
+          "side_reach_m": 0.0
+        }
+      },
+      "thrust_reach_m": 1.65,
+      "tip_len_m": 0.807
+    },
+    "flanged_mace": {
+      "arc_deg": [
+        -89.0,
+        72.0
+      ],
+      "chain": [
+        "right",
+        "left",
+        "right",
+        "thrust"
+      ],
+      "family_rig": "blade",
+      "fwd_m": 1.26,
+      "reach_m": 1.26,
+      "side_reach_m": 1.19,
+      "stance": "blade_1h",
+      "swings": {
+        "heavy_left": {
+          "arc_deg": [
+            -85.0,
+            72.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.2,
+          "reach_m": 1.21,
+          "side_reach_m": 1.19
+        },
+        "heavy_overhead": {
+          "arc_deg": [
+            -14.0,
+            6.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.26,
+          "reach_m": 1.26,
+          "side_reach_m": 1.12
+        },
+        "heavy_right": {
+          "arc_deg": [
+            -48.0,
+            61.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.16,
+          "reach_m": 1.18,
+          "side_reach_m": 1.08
+        },
+        "heavy_thrust": {
+          "arc_deg": [
+            -9.0,
+            -2.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.52,
+          "reach_m": 1.52,
+          "side_reach_m": 0.56
+        },
+        "light_left": {
+          "arc_deg": [
+            -89.0,
+            56.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.14,
+          "reach_m": 1.19,
+          "side_reach_m": 1.17
+        },
+        "light_overhead": {
+          "arc_deg": [
+            -10.0,
+            3.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.26,
+          "reach_m": 1.26,
+          "side_reach_m": 1.02
+        },
+        "light_right": {
+          "arc_deg": [
+            -34.0,
+            54.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.15,
+          "reach_m": 1.15,
+          "side_reach_m": 1.05
+        },
+        "light_thrust": {
+          "arc_deg": [
+            -12.0,
+            -2.0
+          ],
+          "frames": 8,
+          "fwd_m": 1.45,
+          "reach_m": 1.45,
+          "side_reach_m": 0.5
+        }
+      },
+      "thrust_reach_m": 1.52,
+      "tip_len_m": 0.665
+    },
+    "great_dane_axe": {
+      "arc_deg": [
+        -46.0,
+        89.0
+      ],
+      "chain": [
+        "right",
+        "left",
+        "overhead"
+      ],
+      "family_rig": "heavy",
+      "fwd_m": 1.55,
+      "reach_m": 1.55,
+      "side_reach_m": 1.57,
+      "stance": "heavy_2h",
+      "swings": {
+        "heavy_left": {
+          "arc_deg": [
+            -32.0,
+            72.0
+          ],
+          "frames": 10,
+          "fwd_m": 1.55,
+          "reach_m": 1.55,
+          "side_reach_m": 1.54
+        },
+        "heavy_overhead": {
+          "arc_deg": [
+            2.0,
+            8.0
+          ],
+          "frames": 10,
+          "fwd_m": 1.47,
+          "reach_m": 1.48,
+          "side_reach_m": 1.57
+        },
+        "heavy_right": {
+          "arc_deg": [
+            -46.0,
+            84.0
+          ],
+          "frames": 10,
+          "fwd_m": 1.48,
+          "reach_m": 1.48,
+          "side_reach_m": 1.48
+        },
+        "heavy_thrust": {
+          "arc_deg": [
+            -10.0,
+            -4.0
+          ],
+          "frames": 10,
+          "fwd_m": 1.71,
+          "reach_m": 1.72,
+          "side_reach_m": 0.0
+        },
+        "light_left": {
+          "arc_deg": [
+            -22.0,
+            60.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.53,
+          "reach_m": 1.53,
+          "side_reach_m": 1.51
+        },
+        "light_overhead": {
+          "arc_deg": [
+            9.0,
+            13.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.46,
+          "reach_m": 1.48,
+          "side_reach_m": 1.41
+        },
+        "light_right": {
+          "arc_deg": [
+            -30.0,
+            89.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.43,
+          "reach_m": 1.53,
+          "side_reach_m": 1.42
+        },
+        "light_thrust": {
+          "arc_deg": [
+            -1.0,
+            1.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.66,
+          "reach_m": 1.66,
+          "side_reach_m": 0.0
+        }
+      },
+      "thrust_reach_m": 1.72,
+      "tip_len_m": 1.266
+    },
+    "halberd": {
+      "arc_deg": [
+        -40.0,
+        89.0
+      ],
+      "chain": [
+        "right",
+        "left",
+        "overhead"
+      ],
+      "family_rig": "heavy",
+      "fwd_m": 2.0,
+      "reach_m": 2.03,
+      "side_reach_m": 1.96,
+      "stance": "polearm",
+      "swings": {
+        "heavy_left": {
+          "arc_deg": [
+            -16.0,
+            81.0
+          ],
+          "frames": 13,
+          "fwd_m": 1.9,
+          "reach_m": 1.9,
+          "side_reach_m": 1.88
+        },
+        "heavy_overhead": {
+          "arc_deg": [
+            2.0,
+            13.0
+          ],
+          "frames": 13,
+          "fwd_m": 1.88,
+          "reach_m": 1.91,
+          "side_reach_m": 1.61
+        },
+        "heavy_right": {
+          "arc_deg": [
+            -40.0,
+            89.0
+          ],
+          "frames": 13,
+          "fwd_m": 2.0,
+          "reach_m": 2.01,
+          "side_reach_m": 1.96
+        },
+        "heavy_thrust": {
+          "arc_deg": [
+            -4.0,
+            8.0
+          ],
+          "frames": 13,
+          "fwd_m": 2.08,
+          "reach_m": 2.1,
+          "side_reach_m": 0.0
+        },
+        "light_left": {
+          "arc_deg": [
+            -7.0,
+            77.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.87,
+          "reach_m": 1.87,
+          "side_reach_m": 1.86
+        },
+        "light_overhead": {
+          "arc_deg": [
+            10.0,
+            18.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.83,
+          "reach_m": 1.91,
+          "side_reach_m": 1.45
+        },
+        "light_right": {
+          "arc_deg": [
+            -27.0,
+            81.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.97,
+          "reach_m": 1.98,
+          "side_reach_m": 1.94
+        },
+        "light_thrust": {
+          "arc_deg": [
+            8.0,
+            14.0
+          ],
+          "frames": 9,
+          "fwd_m": 1.97,
+          "reach_m": 2.04,
+          "side_reach_m": 0.0
+        }
+      },
+      "thrust_reach_m": 2.35,
+      "tip_len_m": 1.715
+    },
+    "lucerne_warhammer": {
+      "arc_deg": [
+        -37.0,
+        85.0
+      ],
+      "chain": [
+        "right",
+        "left",
+        "overhead"
+      ],
+      "family_rig": "heavy",
+      "fwd_m": 1.73,
+      "reach_m": 1.74,
+      "side_reach_m": 1.67,
+      "stance": "heavy_2h",
+      "swings": {
+        "heavy_left": {
+          "arc_deg": [
+            -18.0,
+            64.0
+          ],
+          "frames": 11,
+          "fwd_m": 1.63,
+          "reach_m": 1.63,
+          "side_reach_m": 1.6
+        },
+        "heavy_overhead": {
+          "arc_deg": [
+            5.0,
+            11.0
+          ],
+          "frames": 11,
+          "fwd_m": 1.62,
+          "reach_m": 1.64,
+          "side_reach_m": 1.48
+        },
+        "heavy_right": {
+          "arc_deg": [
+            -37.0,
+            85.0
+          ],
+          "frames": 11,
+          "fwd_m": 1.73,
+          "reach_m": 1.74,
+          "side_reach_m": 1.67
+        },
+        "heavy_thrust": {
+          "arc_deg": [
+            -6.0,
+            5.0
+          ],
+          "frames": 11,
+          "fwd_m": 1.83,
+          "reach_m": 1.84,
+          "side_reach_m": 0.0
+        },
+        "light_left": {
+          "arc_deg": [
+            -8.0,
+            83.0
+          ],
+          "frames": 10,
+          "fwd_m": 1.6,
+          "reach_m": 1.6,
+          "side_reach_m": 1.59
+        },
+        "light_overhead": {
+          "arc_deg": [
+            4.0,
+            17.0
+          ],
+          "frames": 10,
+          "fwd_m": 1.59,
+          "reach_m": 1.64,
+          "side_reach_m": 1.32
+        },
+        "light_right": {
+          "arc_deg": [
+            -24.0,
+            78.0
+          ],
+          "frames": 10,
+          "fwd_m": 1.7,
+          "reach_m": 1.72,
+          "side_reach_m": 1.67
+        },
+        "light_thrust": {
+          "arc_deg": [
+            5.0,
+            12.0
+          ],
+          "frames": 10,
+          "fwd_m": 1.73,
+          "reach_m": 1.77,
+          "side_reach_m": 0.0
+        }
+      },
+      "thrust_reach_m": 1.84,
+      "tip_len_m": 1.435
+    },
+    "recurve_bow": {
+      "arc_deg": null,
+      "chain": [
+        "right",
+        "left",
+        "overhead"
+      ],
+      "family_rig": "heavy",
+      "fwd_m": null,
+      "reach_m": null,
+      "side_reach_m": null,
+      "stance": "bow_draw",
+      "swings": {},
+      "thrust_reach_m": null,
+      "tip_len_m": 0.3
+    },
+    "rondel_dagger": {
+      "arc_deg": [
+        -90.0,
+        52.0
+      ],
+      "chain": [
+        "right",
+        "left",
+        "right",
+        "thrust"
+      ],
+      "family_rig": "blade",
+      "fwd_m": 1.03,
+      "reach_m": 1.03,
+      "side_reach_m": 0.96,
+      "stance": "dagger",
+      "swings": {
+        "heavy_left": {
+          "arc_deg": [
+            -77.0,
+            38.0
+          ],
+          "frames": 6,
+          "fwd_m": 0.95,
+          "reach_m": 0.98,
+          "side_reach_m": 0.96
+        },
+        "heavy_overhead": {
+          "arc_deg": [
+            -14.0,
+            3.0
+          ],
+          "frames": 6,
+          "fwd_m": 1.03,
+          "reach_m": 1.03,
+          "side_reach_m": 0.91
+        },
+        "heavy_right": {
+          "arc_deg": [
+            -77.0,
+            52.0
+          ],
+          "frames": 6,
+          "fwd_m": 0.93,
+          "reach_m": 0.95,
+          "side_reach_m": 0.85
+        },
+        "heavy_thrust": {
+          "arc_deg": [
+            -13.0,
+            -5.0
+          ],
+          "frames": 6,
+          "fwd_m": 1.29,
+          "reach_m": 1.29,
+          "side_reach_m": 0.53
+        },
+        "light_left": {
+          "arc_deg": [
+            -90.0,
+            19.0
+          ],
+          "frames": 5,
+          "fwd_m": 0.8,
+          "reach_m": 0.92,
+          "side_reach_m": 0.93
+        },
+        "light_overhead": {
+          "arc_deg": [
+            -10.0,
+            0.0
+          ],
+          "frames": 5,
+          "fwd_m": 1.02,
+          "reach_m": 1.02,
+          "side_reach_m": 0.8
+        },
+        "light_right": {
+          "arc_deg": [
+            -49.0,
+            46.0
+          ],
+          "frames": 5,
+          "fwd_m": 0.9,
+          "reach_m": 0.9,
+          "side_reach_m": 0.81
+        },
+        "light_thrust": {
+          "arc_deg": [
+            -11.0,
+            -5.0
+          ],
+          "frames": 5,
+          "fwd_m": 1.22,
+          "reach_m": 1.23,
+          "side_reach_m": 0.54
+        }
+      },
+      "thrust_reach_m": 1.29,
+      "tip_len_m": 0.42
+    },
+    "spell_staff": {
+      "arc_deg": [
+        -7.0,
+        4.0
+      ],
+      "chain": [
+        "right",
+        "left",
+        "overhead"
+      ],
+      "family_rig": "heavy",
+      "fwd_m": 1.28,
+      "reach_m": 1.28,
+      "side_reach_m": 0.66,
+      "stance": "staff_channel",
+      "swings": {
+        "heavy_left": {
+          "arc_deg": [
+            -5.0,
+            3.0
+          ],
+          "frames": 5,
+          "fwd_m": 1.23,
+          "reach_m": 1.23,
+          "side_reach_m": 0.61
+        },
+        "heavy_overhead": {
+          "arc_deg": [
+            -4.0,
+            4.0
+          ],
+          "frames": 5,
+          "fwd_m": 1.28,
+          "reach_m": 1.28,
+          "side_reach_m": 0.66
+        },
+        "heavy_right": {
+          "arc_deg": [
+            -3.0,
+            4.0
+          ],
+          "frames": 5,
+          "fwd_m": 1.27,
+          "reach_m": 1.27,
+          "side_reach_m": 0.66
+        },
+        "heavy_thrust": {
+          "arc_deg": [
+            -11.0,
+            -1.0
+          ],
+          "frames": 5,
+          "fwd_m": 1.78,
+          "reach_m": 1.78,
+          "side_reach_m": 0.0
+        },
+        "light_left": {
+          "arc_deg": [
+            -6.0,
+            2.0
+          ],
+          "frames": 5,
+          "fwd_m": 1.2,
+          "reach_m": 1.2,
+          "side_reach_m": 0.61
+        },
+        "light_overhead": {
+          "arc_deg": [
+            -6.0,
+            2.0
+          ],
+          "frames": 5,
+          "fwd_m": 1.21,
+          "reach_m": 1.21,
+          "side_reach_m": 0.62
+        },
+        "light_right": {
+          "arc_deg": [
+            -7.0,
+            1.0
+          ],
+          "frames": 5,
+          "fwd_m": 1.16,
+          "reach_m": 1.16,
+          "side_reach_m": 0.61
+        },
+        "light_thrust": {
+          "arc_deg": [
+            -10.0,
+            -1.0
+          ],
+          "frames": 5,
+          "fwd_m": 1.73,
+          "reach_m": 1.73,
+          "side_reach_m": 0.0
+        }
+      },
+      "thrust_reach_m": 1.78,
+      "tip_len_m": 1.015
+    },
+    "unarmed": {
+      "arc_deg": [
+        -89.0,
+        75.0
+      ],
+      "chain": [
+        "right",
+        "left",
+        "right",
+        "overhead"
+      ],
+      "family_rig": "",
+      "fwd_m": 0.76,
+      "reach_m": 0.77,
+      "side_reach_m": 0.77,
+      "stance": "",
+      "swings": {
+        "heavy_left": {
+          "arc_deg": [
+            -70.0,
+            75.0
+          ],
+          "frames": 6,
+          "fwd_m": 0.52,
+          "reach_m": 0.63,
+          "side_reach_m": 0.67
+        },
+        "heavy_overhead": {
+          "arc_deg": [
+            -33.0,
+            -7.0
+          ],
+          "frames": 6,
+          "fwd_m": 0.76,
+          "reach_m": 0.77,
+          "side_reach_m": 0.59
+        },
+        "heavy_right": {
+          "arc_deg": [
+            -50.0,
+            30.0
+          ],
+          "frames": 6,
+          "fwd_m": 0.62,
+          "reach_m": 0.69,
+          "side_reach_m": 0.77
+        },
+        "heavy_thrust": {
+          "arc_deg": [
+            -26.0,
+            -12.0
+          ],
+          "frames": 6,
+          "fwd_m": 0.93,
+          "reach_m": 0.95,
+          "side_reach_m": 0.44
+        },
+        "light_left": {
+          "arc_deg": [
+            -89.0,
+            60.0
+          ],
+          "frames": 5,
+          "fwd_m": 0.6,
+          "reach_m": 0.64,
+          "side_reach_m": 0.63
+        },
+        "light_overhead": {
+          "arc_deg": [
+            -58.0,
+            -8.0
+          ],
+          "frames": 5,
+          "fwd_m": 0.74,
+          "reach_m": 0.76,
+          "side_reach_m": 0.57
+        },
+        "light_right": {
+          "arc_deg": [
+            -22.0,
+            25.0
+          ],
+          "frames": 5,
+          "fwd_m": 0.58,
+          "reach_m": 0.6,
+          "side_reach_m": 0.76
+        },
+        "light_thrust": {
+          "arc_deg": [
+            -28.0,
+            -13.0
+          ],
+          "frames": 5,
+          "fwd_m": 0.88,
+          "reach_m": 0.9,
+          "side_reach_m": 0.38
+        }
+      },
+      "thrust_reach_m": 0.95,
+      "tip_len_m": 0.12
+    }
+  },
+  "doc": "game/combat/tests/measure_weapon_reach.gd: the Tip of each voxel weapon during ACTIVE frames, hero frame, metres and degrees.",
+  "knockback": {
+    "arming_sword_heavy": {
+      "knock_mps": 2.0,
+      "moved_m": 0.38,
+      "result": "hit",
+      "stand_off_m": 1.12
+    },
+    "arming_sword_light": {
+      "knock_mps": 1.0,
+      "moved_m": 0.19,
+      "result": "hit",
+      "stand_off_m": 1.12
+    },
+    "ash_spear_heavy": {
+      "knock_mps": 2.2,
+      "moved_m": 0.42,
+      "result": "hit",
+      "stand_off_m": 1.5
+    },
+    "flanged_mace_heavy": {
+      "knock_mps": 2.0,
+      "moved_m": 0.38,
+      "result": "hit",
+      "stand_off_m": 1.01
+    },
+    "great_dane_axe_heavy": {
+      "knock_mps": 2.2,
+      "moved_m": 0.42,
+      "result": "hit",
+      "stand_off_m": 1.24
+    },
+    "great_dane_axe_light": {
+      "knock_mps": 1.4,
+      "moved_m": 0.27,
+      "result": "hit",
+      "stand_off_m": 1.24
+    },
+    "rondel_dagger_heavy": {
+      "knock_mps": 2.0,
+      "moved_m": 0.38,
+      "result": "hit",
+      "stand_off_m": 0.82
+    },
+    "rondel_dagger_light": {
+      "knock_mps": 1.0,
+      "moved_m": 0.19,
+      "result": "hit",
+      "stand_off_m": 0.82
+    }
+  }
+}

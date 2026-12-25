@@ -1,0 +1,2868 @@
+{
+ "schema": "realm-structures-matrix/1",
+ "biomes": {
+  "temperate_meadow": {
+   "adapt": [
+    "none (baseline)"
+   ],
+   "wall": "palisade>curtain_wall",
+   "seat_form": "stone_keep|palace",
+   "mill": "watermill",
+   "storage": "granary(tithe)",
+   "excluded": [],
+   "boost": {
+    "farmstead": 1.5,
+    "watermill": 1.5
+   },
+   "specials": {
+    "tithe_barn": [
+     "granary",
+     "tithe"
+    ],
+    "village_green": [
+     "market_cross",
+     "village_green"
+    ],
+    "maypole": [
+     "feature",
+     "maypole"
+    ],
+    "duck_pond": [
+     "feature",
+     "duck_pond"
+    ]
+   },
+   "milestone": "M3",
+   "signature_types": [
+    "farmstead",
+    "watermill",
+    "granary:tithe",
+    "market_cross:village_green"
+   ]
+  },
+  "mixed_forest": {
+   "adapt": [
+    "timber_rich: log/plank infill, shingle",
+    "clearings"
+   ],
+   "wall": "palisade",
+   "seat_form": "motte_and_bailey|stone_keep",
+   "mill": "watermill",
+   "storage": "barn",
+   "excluded": [],
+   "boost": {
+    "charcoal_camp": 2,
+    "sawmill": 1.5,
+    "hunting_lodge": 1.5
+   },
+   "specials": {
+    "sawpit": [
+     "sawmill",
+     "sawpit"
+    ],
+    "charcoal_clamp": [
+     "charcoal_camp",
+     ""
+    ],
+    "woodcutter_lodge": [
+     "sawmill",
+     "woodcutter_lodge"
+    ]
+   },
+   "milestone": "M3",
+   "signature_types": [
+    "charcoal_camp",
+    "sawmill",
+    "hunting_lodge"
+   ]
+  },
+  "pine_upland": {
+   "adapt": [
+    "log_cabins",
+    "steep_shingle",
+    "stone_footing_on_slope"
+   ],
+   "wall": "palisade(log)",
+   "seat_form": "stone_keep(granite)|tower_house",
+   "mill": "watermill(overshot)",
+   "storage": "barn",
+   "excluded": [],
+   "boost": {
+    "sawmill": 2,
+    "mine_head": 1.5,
+    "watchtower": 1.3
+   },
+   "specials": {
+    "log_cabin": [
+     "cottage",
+     "log_cabin"
+    ],
+    "sawmill_waterwheel": [
+     "sawmill",
+     "water_sawmill"
+    ],
+    "fire_lookout": [
+     "watchtower",
+     "fire_lookout"
+    ]
+   },
+   "milestone": "M3",
+   "signature_types": [
+    "sawmill",
+    "mine_head",
+    "cottage:log_cabin"
+   ]
+  },
+  "lakeland": {
+   "adapt": [
+    "piles_at_shore",
+    "boathouses_under_houses",
+    "reed_thatch"
+   ],
+   "wall": "palisade+water",
+   "seat_form": "river_fort|stone_keep_on_isle",
+   "mill": "watermill",
+   "storage": "raised_granary",
+   "excluded": [],
+   "boost": {
+    "fishery": 2,
+    "wharf": 2,
+    "bridge": 1.5
+   },
+   "specials": {
+    "boathouse": [
+     "fishery",
+     "boathouse"
+    ],
+    "jetty": [
+     "wharf",
+     "jetty"
+    ],
+    "ferry": [
+     "wharf",
+     "ferry"
+    ],
+    "fish_smokehouse": [
+     "fishery",
+     "smokehouse"
+    ]
+   },
+   "milestone": "M4",
+   "signature_types": [
+    "fishery",
+    "wharf",
+    "bridge"
+   ]
+  },
+  "deepwood": {
+   "adapt": [
+    "platforms_in_giant_trees",
+    "turf_and_bark",
+    "no_open_fields"
+   ],
+   "wall": "palisade(giant_logs)|none",
+   "seat_form": "clan_hall(tree)|motte_and_bailey",
+   "mill": "none|watermill",
+   "storage": "barn(raised)",
+   "excluded": [
+    "windmill"
+   ],
+   "boost": {
+    "grove_sanctuary": 2,
+    "hunting_lodge": 1.5
+   },
+   "specials": {
+    "treehouse": [
+     "cottage",
+     "treehouse"
+    ],
+    "charcoal_clamp": [
+     "charcoal_camp",
+     ""
+    ],
+    "druid_grove": [
+     "grove_sanctuary",
+     "druid_grove"
+    ]
+   },
+   "milestone": "M4",
+   "signature_types": [
+    "grove_sanctuary",
+    "hunting_lodge",
+    "cottage:treehouse",
+    "no_windmill"
+   ]
+  },
+  "birch_hills": {
+   "adapt": [
+    "painted_plank_walls",
+    "turf_roofs",
+    "drying_racks"
+   ],
+   "wall": "palisade",
+   "seat_form": "clan_hall|stone_keep",
+   "mill": "watermill",
+   "storage": "stabbur(raised_store)",
+   "excluded": [],
+   "boost": {
+    "bathhouse": 1.5
+   },
+   "specials": {
+    "stave_church": [
+     "chapel",
+     "stave_church"
+    ],
+    "sauna": [
+     "bathhouse",
+     "sauna"
+    ],
+    "drying_rack": [
+     "feature",
+     "drying_racks"
+    ]
+   },
+   "milestone": "M8",
+   "signature_types": [
+    "bathhouse",
+    "chapel:stave_church"
+   ]
+  },
+  "blossom_vale": {
+   "adapt": [
+    "pink_limewash",
+    "flower_boxes_x2",
+    "orchards"
+   ],
+   "wall": "hedge_bank|none",
+   "seat_form": "manor_house|manor_house(pleasure_garden)",
+   "mill": "watermill",
+   "storage": "barn",
+   "excluded": [],
+   "boost": {
+    "brewery": 1.5
+   },
+   "specials": {
+    "cider_press": [
+     "brewery",
+     "cider_press"
+    ],
+    "flower_market": [
+     "market_cross",
+     "flower_market"
+    ],
+    "fey_offering_stone": [
+     "wayside_shrine",
+     "fey_offering_stone"
+    ]
+   },
+   "milestone": "M8",
+   "signature_types": [
+    "brewery",
+    "market_cross:flower_market",
+    "wayside_shrine:fey_offering_stone"
+   ]
+  },
+  "witchwood": {
+   "adapt": [
+    "crooked_frames",
+    "hex_marks",
+    "pumpkin_lanterns"
+   ],
+   "wall": "hedge_bank|palisade(thorn)",
+   "seat_form": "tower_house|manor_house",
+   "mill": "watermill",
+   "storage": "root_cellar",
+   "excluded": [],
+   "boost": {
+    "hex_hut": 3,
+    "apothecary": 1.5
+   },
+   "specials": {
+    "hex_post": [
+     "wayside_shrine",
+     "hex_post"
+    ],
+    "herbalist": [
+     "apothecary",
+     "herbalist"
+    ],
+    "pumpkin_patch": [
+     "farmstead",
+     "pumpkin_patch"
+    ]
+   },
+   "milestone": "M8",
+   "signature_types": [
+    "hex_hut",
+    "apothecary",
+    "wayside_shrine:hex_post",
+    "farmstead:pumpkin_patch"
+   ]
+  },
+  "fen": {
+   "adapt": [
+    "stilts",
+    "causeways",
+    "tarred_black_boards",
+    "stepped_gables"
+   ],
+   "wall": "earthwork(dike)+causeway_gate",
+   "seat_form": "river_fort|polder_hall",
+   "mill": "windmill(drainage)",
+   "storage": "raised_loft",
+   "excluded": [
+    "quarry"
+   ],
+   "boost": {
+    "windmill": 3,
+    "fishery": 1.5,
+    "sea_wall": 1.5
+   },
+   "specials": {
+    "peat_stack": [
+     "feature",
+     "peat_stack"
+    ],
+    "causeway_gate": [
+     "gatehouse",
+     "causeway_gate"
+    ],
+    "eel_trap": [
+     "fishery",
+     "eel_house"
+    ]
+   },
+   "milestone": "M8",
+   "signature_types": [
+    "windmill",
+    "fishery",
+    "sea_wall",
+    "gatehouse:causeway_gate"
+   ]
+  },
+  "salt_marsh": {
+   "adapt": [
+    "raised_mounds",
+    "sea_walls",
+    "silvered_boards"
+   ],
+   "wall": "sea_wall+earthwork",
+   "seat_form": "river_fort|fortified_manor",
+   "mill": "watermill(tide)",
+   "storage": "raised_loft",
+   "excluded": [],
+   "boost": {
+    "salt_works": 3,
+    "sea_wall": 2
+   },
+   "specials": {
+    "salt_house": [
+     "salt_works",
+     ""
+    ],
+    "sea_wall": [
+     "sea_wall",
+     ""
+    ],
+    "tide_mill": [
+     "watermill",
+     "tide"
+    ]
+   },
+   "milestone": "M8",
+   "signature_types": [
+    "salt_works",
+    "sea_wall",
+    "watermill:tide"
+   ]
+  },
+  "chalk_downs": {
+   "adapt": [
+    "flint_walls",
+    "steep_thatch",
+    "spring_line_sites"
+   ],
+   "wall": "earthwork|curtain_wall(flint)",
+   "seat_form": "hillfort(old)|stone_keep",
+   "mill": "windmill",
+   "storage": "tithe_barn",
+   "excluded": [],
+   "boost": {
+    "hillfort": 2,
+    "barrow": 2,
+    "windmill": 1.5
+   },
+   "specials": {
+    "flint_church": [
+     "chapel",
+     "flint_church"
+    ],
+    "sheep_fold": [
+     "farmstead",
+     "sheep_fold"
+    ],
+    "dew_pond": [
+     "well",
+     "dew_pond"
+    ]
+   },
+   "milestone": "M8",
+   "signature_types": [
+    "hillfort",
+    "barrow",
+    "windmill",
+    "chapel:flint_church",
+    "farmstead:sheep_fold",
+    "well:dew_pond"
+   ]
+  },
+  "highland_moor": {
+   "adapt": [
+    "low_drystone",
+    "roped_thatch",
+    "no_braces",
+    "byre_under_one_roof"
+   ],
+   "wall": "drystone",
+   "seat_form": "tower_house|hillfort",
+   "mill": "watermill(click_mill)",
+   "storage": "corn_kiln",
+   "excluded": [],
+   "boost": {
+    "tower_house": 2,
+    "shepherd_hut": 2
+   },
+   "specials": {
+    "blackhouse": [
+     "longhouse",
+     "blackhouse"
+    ],
+    "shieling": [
+     "shepherd_hut",
+     "shieling"
+    ],
+    "still": [
+     "brewery",
+     "still_house"
+    ]
+   },
+   "milestone": "M8",
+   "signature_types": [
+    "tower_house",
+    "shepherd_hut",
+    "longhouse:blackhouse",
+    "brewery:still_house"
+   ]
+  },
+  "alpine": {
+   "adapt": [
+    "low_slab_roofs_weighted_with_stones",
+    "avalanche_wedges",
+    "snow_galleries",
+    "terraces"
+   ],
+   "wall": "curtain_wall(pass_wall)",
+   "seat_form": "stone_keep(pass)|tower_house",
+   "mill": "watermill(overshot)",
+   "storage": "hay_barn_on_slope",
+   "excluded": [
+    "windmill"
+   ],
+   "boost": {
+    "pilgrim_hospice": 2,
+    "watchtower": 1.5
+   },
+   "specials": {
+    "chalet": [
+     "cottage",
+     "chalet"
+    ],
+    "pass_hospice": [
+     "pilgrim_hospice",
+     "pass_hospice"
+    ],
+    "snow_gallery": [
+     "feature",
+     "snow_gallery"
+    ]
+   },
+   "milestone": "M8",
+   "signature_types": [
+    "pilgrim_hospice",
+    "watchtower",
+    "cottage:chalet",
+    "no_windmill"
+   ]
+  },
+  "glacier": {
+   "adapt": [
+    "ice_block_domes",
+    "dug_in",
+    "no_fields"
+   ],
+   "wall": "ice_wall",
+   "seat_form": "dug_in_hall",
+   "mill": "none",
+   "storage": "ice_cellar",
+   "excluded": [
+    "farmstead",
+    "watermill",
+    "windmill",
+    "barn",
+    "granary",
+    "sawmill",
+    "tannery",
+    "dyeworks",
+    "bathhouse"
+   ],
+   "boost": {},
+   "specials": {
+    "ice_shrine": [
+     "wayside_shrine",
+     "ice_shrine"
+    ],
+    "guide_hut": [
+     "shepherd_hut",
+     "guide_hut"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "wayside_shrine:ice_shrine",
+    "shepherd_hut:guide_hut",
+    "no_farmstead"
+   ]
+  },
+  "taiga": {
+   "adapt": [
+    "log_walls",
+    "turf_roofs",
+    "double_door_cold_lock",
+    "smokehouses"
+   ],
+   "wall": "palisade(stockade)",
+   "seat_form": "clan_hall|motte_and_bailey",
+   "mill": "watermill",
+   "storage": "smokehouse",
+   "excluded": [],
+   "boost": {
+    "longhouse": 2,
+    "palisade": 1.5
+   },
+   "specials": {
+    "longhouse": [
+     "longhouse",
+     ""
+    ],
+    "smokehouse": [
+     "fishery",
+     "smokehouse"
+    ],
+    "stockade": [
+     "palisade",
+     "stockade"
+    ],
+    "bathhouse": [
+     "bathhouse",
+     "sauna"
+    ]
+   },
+   "milestone": "M8",
+   "signature_types": [
+    "longhouse",
+    "palisade",
+    "fishery:smokehouse",
+    "bathhouse:sauna"
+   ]
+  },
+  "tundra": {
+   "adapt": [
+    "half_sunk",
+    "sod_walls",
+    "whalebone_or_bone_frames",
+    "no_cellars (permafrost)",
+    "airlock_tunnel_door"
+   ],
+   "wall": "ice_wall|none",
+   "seat_form": "turf_hall|khan_camp",
+   "mill": "none",
+   "storage": "ice_cellar",
+   "excluded": [
+    "watermill",
+    "windmill",
+    "farmstead",
+    "granary",
+    "sawmill",
+    "quarry"
+   ],
+   "boost": {
+    "herder_camp": 3
+   },
+   "specials": {
+    "bone_hut": [
+     "herder_camp",
+     "bone_hut"
+    ],
+    "drying_frame": [
+     "feature",
+     "drying_racks"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "herder_camp",
+    "no_watermill"
+   ]
+  },
+  "redrock_canyon": {
+   "adapt": [
+    "cliff_cut",
+    "adobe_flat_roofs_with_vigas",
+    "ladders_not_stairs",
+    "alcove_granaries"
+   ],
+   "wall": "adobe_wall|cliff_face",
+   "seat_form": "cliff_palace",
+   "mill": "animal_mill",
+   "storage": "granary_alcove",
+   "excluded": [
+    "watermill",
+    "barn"
+   ],
+   "boost": {
+    "cistern": 2
+   },
+   "specials": {
+    "kiva": [
+     "chapel",
+     "kiva"
+    ],
+    "cliff_ladder": [
+     "feature",
+     "ladder"
+    ],
+    "granary_alcove": [
+     "granary",
+     "alcove"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "cistern",
+    "chapel:kiva",
+    "granary:alcove",
+    "no_watermill"
+   ]
+  },
+  "badlands": {
+   "adapt": [
+    "adobe",
+    "compact_fortified",
+    "cisterns"
+   ],
+   "wall": "adobe_wall",
+   "seat_form": "kasbah",
+   "mill": "animal_mill",
+   "storage": "tower_granary",
+   "excluded": [
+    "watermill",
+    "fishery"
+   ],
+   "boost": {
+    "cistern": 2,
+    "quarry": 1.5
+   },
+   "specials": {
+    "fossil_hall": [
+     "library",
+     "fossil_hall"
+    ],
+    "cistern": [
+     "cistern",
+     ""
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "cistern",
+    "quarry",
+    "library:fossil_hall",
+    "no_watermill"
+   ]
+  },
+  "steppe": {
+   "adapt": [
+    "felt_round_tents",
+    "mobile_camps",
+    "winter_quarters_adobe"
+   ],
+   "wall": "rammed_earth|none",
+   "seat_form": "khan_camp",
+   "mill": "none",
+   "storage": "cart_store",
+   "excluded": [
+    "watermill"
+   ],
+   "boost": {
+    "herder_camp": 3,
+    "posting_house": 2
+   },
+   "specials": {
+    "yurt": [
+     "herder_camp",
+     "yurt"
+    ],
+    "horse_lines": [
+     "posting_house",
+     "horse_lines"
+    ],
+    "kurgan_shrine": [
+     "barrow",
+     "kurgan"
+    ]
+   },
+   "milestone": "M8",
+   "signature_types": [
+    "herder_camp",
+    "posting_house",
+    "barrow:kurgan",
+    "no_watermill"
+   ]
+  },
+  "savanna": {
+   "adapt": [
+    "round_daub_houses",
+    "conical_thatch",
+    "kraal_rings",
+    "raised_granaries"
+   ],
+   "wall": "thorn_boma",
+   "seat_form": "royal_kraal(clan_hall ring)",
+   "mill": "none",
+   "storage": "raised_granary",
+   "excluded": [],
+   "boost": {
+    "granary": 1.5
+   },
+   "specials": {
+    "kraal": [
+     "farmstead",
+     "kraal"
+    ],
+    "granary_raised": [
+     "granary",
+     "raised"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "granary",
+    "farmstead:kraal"
+   ]
+  },
+  "desert_dunes": {
+   "adapt": [
+    "thick_walls",
+    "small_windows",
+    "courtyard_plans",
+    "windcatchers",
+    "roof_terraces",
+    "shade_awnings"
+   ],
+   "wall": "mudbrick",
+   "seat_form": "kasbah|courtyard_palace",
+   "mill": "noria",
+   "storage": "tower_granary",
+   "excluded": [
+    "watermill",
+    "barn",
+    "fishery",
+    "sawmill"
+   ],
+   "boost": {
+    "cistern": 3,
+    "caravanserai": 2
+   },
+   "specials": {
+    "windcatcher": [
+     "feature",
+     "windcatcher"
+    ],
+    "cistern": [
+     "cistern",
+     ""
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "cistern",
+    "caravanserai",
+    "no_watermill"
+   ]
+  },
+  "oasis": {
+   "adapt": [
+    "courtyard_plans",
+    "tilework",
+    "palm_shade",
+    "water_channels"
+   ],
+   "wall": "mudbrick|sandstone",
+   "seat_form": "courtyard_palace",
+   "mill": "noria",
+   "storage": "tower_granary",
+   "excluded": [],
+   "boost": {
+    "caravanserai": 3,
+    "covered_bazaar": 2,
+    "bathhouse": 1.5
+   },
+   "specials": {
+    "water_court": [
+     "cistern",
+     "water_court"
+    ],
+    "bazaar": [
+     "covered_bazaar",
+     ""
+    ],
+    "caravanserai": [
+     "caravanserai",
+     ""
+    ],
+    "qanat_head": [
+     "cistern",
+     "qanat_head"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "caravanserai",
+    "covered_bazaar",
+    "bathhouse",
+    "cistern:water_court",
+    "cistern:qanat_head"
+   ]
+  },
+  "ashlands": {
+   "adapt": [
+    "basalt",
+    "low_slab_roofs",
+    "ash_gutters",
+    "radial_away_from_cone"
+   ],
+   "wall": "basalt (ash_wall)",
+   "seat_form": "stone_keep(basalt)|hold_hall",
+   "mill": "none",
+   "storage": "rock_cut_store",
+   "excluded": [],
+   "boost": {
+    "smithy": 2,
+    "armourer": 2,
+    "bathhouse": 1.5
+   },
+   "specials": {
+    "vent_forge": [
+     "smithy",
+     "vent_forge"
+    ],
+    "bathhouse": [
+     "bathhouse",
+     "hot_spring_bath"
+    ],
+    "ash_wall": [
+     "curtain_wall",
+     "basalt"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "smithy",
+    "armourer",
+    "bathhouse",
+    "curtain_wall:basalt"
+   ]
+  },
+  "obsidian_fields": {
+   "adapt": [
+    "basalt+obsidian_mirror_courses",
+    "fortified_compact"
+   ],
+   "wall": "basalt",
+   "seat_form": "stone_keep(obsidian)",
+   "mill": "none",
+   "storage": "rock_cut_store",
+   "excluded": [
+    "farmstead",
+    "watermill"
+   ],
+   "boost": {
+    "smithy": 1.5
+   },
+   "specials": {
+    "knapping_yard": [
+     "smithy",
+     "knapping_yard"
+    ],
+    "mirror_shrine": [
+     "wayside_shrine",
+     "mirror_shrine"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "smithy",
+    "wayside_shrine:mirror_shrine",
+    "no_farmstead"
+   ]
+  },
+  "fungal_forest": {
+   "adapt": [
+    "stem_houses_in_giant_caps",
+    "no_foundations"
+   ],
+   "wall": "spore_hedge|palisade(stem)",
+   "seat_form": "stem_tower",
+   "mill": "none",
+   "storage": "spore_cellar",
+   "excluded": [
+    "windmill"
+   ],
+   "boost": {
+    "apothecary": 2,
+    "hex_hut": 1.5
+   },
+   "specials": {
+    "stem_house": [
+     "cottage",
+     "stem_house"
+    ],
+    "spore_garden": [
+     "farmstead",
+     "spore_garden"
+    ],
+    "dye_works": [
+     "dyeworks",
+     "spore_dye"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "apothecary",
+    "hex_hut",
+    "cottage:stem_house",
+    "farmstead:spore_garden",
+    "dyeworks:spore_dye",
+    "no_windmill"
+   ]
+  },
+  "crystal_barrens": {
+   "adapt": [
+    "quartz_courses",
+    "iron_frames",
+    "mining_camp_layout"
+   ],
+   "wall": "stone",
+   "seat_form": "stone_keep|tower_house",
+   "mill": "none",
+   "storage": "rock_cut_store",
+   "excluded": [
+    "farmstead"
+   ],
+   "boost": {
+    "mine_head": 2,
+    "kiln_works": 2,
+    "hermitage": 1.5
+   },
+   "specials": {
+    "cutter_guild": [
+     "guildhall",
+     "cutters"
+    ],
+    "lens_works": [
+     "glassworks",
+     "lens_works"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "mine_head",
+    "kiln_works",
+    "hermitage",
+    "guildhall:cutters",
+    "glassworks:lens_works",
+    "no_farmstead"
+   ]
+  },
+  "blighted_land": {
+   "adapt": [
+    "warped_shingle",
+    "boarded_windows",
+    "abandoned_houses"
+   ],
+   "wall": "palisade(warded)",
+   "seat_form": "ruined_keep",
+   "mill": "none",
+   "storage": "sealed_store",
+   "excluded": [],
+   "boost": {
+    "pyre_ground": 2,
+    "mass_grave": 2
+   },
+   "specials": {
+    "sealed_church": [
+     "chapel",
+     "sealed_church"
+    ],
+    "pyre": [
+     "pyre_ground",
+     ""
+    ]
+   },
+   "milestone": "M8",
+   "signature_types": [
+    "pyre_ground",
+    "mass_grave",
+    "chapel:sealed_church"
+   ]
+  },
+  "necropolis_plain": {
+   "adapt": [
+    "tombstone_reuse",
+    "slate",
+    "pilgrim_road"
+   ],
+   "wall": "curtain_wall(old)",
+   "seat_form": "stone_keep",
+   "mill": "windmill",
+   "storage": "barn",
+   "excluded": [],
+   "boost": {
+    "mausoleum": 2,
+    "ossuary": 2,
+    "churchyard": 2
+   },
+   "specials": {
+    "chapel_of_rest": [
+     "chapel",
+     "chapel_of_rest"
+    ],
+    "stonemason": [
+     "quarry",
+     "mason_yard"
+    ],
+    "mourners_inn": [
+     "tavern",
+     "mourners_inn"
+    ],
+    "bell_tower": [
+     "chapel",
+     "bell_tower"
+    ]
+   },
+   "milestone": "M8",
+   "signature_types": [
+    "mausoleum",
+    "ossuary",
+    "churchyard",
+    "chapel:chapel_of_rest",
+    "quarry:mason_yard",
+    "tavern:mourners_inn",
+    "chapel:bell_tower"
+   ]
+  },
+  "warscar": {
+   "adapt": [
+    "patched_canvas",
+    "scaffolds",
+    "rebuild"
+   ],
+   "wall": "earthwork(siege lines)",
+   "seat_form": "ruined_keep|stone_keep(repaired)",
+   "mill": "watermill",
+   "storage": "barn",
+   "excluded": [],
+   "boost": {
+    "mass_grave": 2
+   },
+   "specials": {
+    "field_hospital": [
+     "almshouse",
+     "field_hospital"
+    ],
+    "mass_grave": [
+     "mass_grave",
+     ""
+    ],
+    "rebuild_scaffold": [
+     "feature",
+     "scaffold"
+    ]
+   },
+   "milestone": "M8",
+   "signature_types": [
+    "mass_grave",
+    "almshouse:field_hospital"
+   ]
+  },
+  "coastal_cliffs": {
+   "adapt": [
+    "slate_and_stone",
+    "roped_roofs_in_gales",
+    "houses_in_lee"
+   ],
+   "wall": "curtain_wall(harbour)",
+   "seat_form": "stone_keep(headland)",
+   "mill": "windmill",
+   "storage": "net_loft",
+   "excluded": [],
+   "boost": {
+    "lighthouse": 2,
+    "fishery": 2,
+    "wharf": 1.5
+   },
+   "specials": {
+    "harbour_wall": [
+     "sea_wall",
+     "harbour_wall"
+    ],
+    "net_loft": [
+     "fishery",
+     "net_loft"
+    ],
+    "chapel_of_drowned": [
+     "chapel",
+     "chapel_of_drowned"
+    ],
+    "lookout": [
+     "watchtower",
+     "lookout"
+    ]
+   },
+   "milestone": "M8",
+   "signature_types": [
+    "lighthouse",
+    "fishery",
+    "wharf",
+    "sea_wall:harbour_wall",
+    "chapel:chapel_of_drowned",
+    "watchtower:lookout"
+   ]
+  },
+  "archipelago": {
+   "adapt": [
+    "stone_footing",
+    "boat_sheds_at_every_house"
+   ],
+   "wall": "curtain_wall(island)",
+   "seat_form": "island_keep",
+   "mill": "windmill",
+   "storage": "barn",
+   "excluded": [],
+   "boost": {
+    "wharf": 2,
+    "beacon": 2,
+    "lighthouse": 1.5
+   },
+   "specials": {
+    "boat_shed": [
+     "wharf",
+     "boat_shed"
+    ],
+    "beacon_tower": [
+     "beacon",
+     ""
+    ],
+    "island_chapel": [
+     "chapel",
+     "island_chapel"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "wharf",
+    "beacon",
+    "lighthouse",
+    "chapel:island_chapel"
+   ]
+  },
+  "mangrove": {
+   "adapt": [
+    "stilts",
+    "plank_walkways_between_all_buildings",
+    "boat_landing_per_house",
+    "raised_storage"
+   ],
+   "wall": "palisade(stilt)",
+   "seat_form": "stilt_great_house",
+   "mill": "none",
+   "storage": "raised_granary",
+   "excluded": [
+    "watermill",
+    "windmill",
+    "quarry",
+    "barn"
+   ],
+   "boost": {
+    "fishery": 3,
+    "bridge": 3
+   },
+   "specials": {
+    "walkway": [
+     "bridge",
+     "walkway"
+    ],
+    "net_house": [
+     "fishery",
+     "net_house"
+    ],
+    "boat_landing": [
+     "wharf",
+     "jetty"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "fishery",
+    "bridge",
+    "wharf:jetty",
+    "no_watermill"
+   ]
+  },
+  "jungle": {
+   "adapt": [
+    "stilts",
+    "steep_palm_thatch",
+    "longhouse_stilts",
+    "overgrowth_on_old_stone"
+   ],
+   "wall": "palisade",
+   "seat_form": "stilt_great_house|ziggurat_reuse",
+   "mill": "none",
+   "storage": "raised_granary",
+   "excluded": [
+    "windmill"
+   ],
+   "boost": {
+    "longhouse": 2
+   },
+   "specials": {
+    "longhouse_stilts": [
+     "longhouse",
+     "stilts"
+    ],
+    "canoe_landing": [
+     "wharf",
+     "canoe_landing"
+    ],
+    "shrine_platform": [
+     "wayside_shrine",
+     "platform"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "longhouse",
+    "wharf:canoe_landing",
+    "wayside_shrine:platform",
+    "no_windmill"
+   ]
+  },
+  "river_delta": {
+   "adapt": [
+    "mudbrick_on_raised_mounds",
+    "levees",
+    "canals",
+    "flood_marks"
+   ],
+   "wall": "mudbrick+levee",
+   "seat_form": "palace(mudbrick)|temple_citadel",
+   "mill": "noria|watermill",
+   "storage": "granary_great",
+   "excluded": [],
+   "boost": {
+    "granary": 2,
+    "wharf": 1.5,
+    "library": 1.5
+   },
+   "specials": {
+    "granary_great": [
+     "granary",
+     "great"
+    ],
+    "canal_bridge": [
+     "bridge",
+     "canal"
+    ],
+    "scribe_house": [
+     "library",
+     "scribe_house"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "granary",
+    "wharf",
+    "library",
+    "bridge:canal"
+   ]
+  },
+  "skyshard_reach": {
+   "adapt": [
+    "chained_isles",
+    "lifts",
+    "mage_enclave"
+   ],
+   "wall": "none|curtain_wall(isle)",
+   "seat_form": "tower_house",
+   "mill": "windmill",
+   "storage": "barn",
+   "excluded": [],
+   "boost": {
+    "stone_circle": 2,
+    "hermitage": 2
+   },
+   "specials": {
+    "mage_tower": [
+     "academy",
+     "mage_tower"
+    ],
+    "chain_lift": [
+     "bridge",
+     "chain_lift"
+    ],
+    "observatory": [
+     "library",
+     "observatory"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "stone_circle",
+    "hermitage",
+    "academy:mage_tower",
+    "bridge:chain_lift",
+    "library:observatory"
+   ]
+  },
+  "karst": {
+   "adapt": [
+    "cliff_cut_terraces",
+    "terracotta",
+    "cave_houses"
+   ],
+   "wall": "curtain_wall(limestone)",
+   "seat_form": "cliff_palace|stone_keep",
+   "mill": "watermill",
+   "storage": "cave_store",
+   "excluded": [],
+   "boost": {
+    "kiln_works": 2,
+    "cistern": 1.5
+   },
+   "specials": {
+    "cave_house": [
+     "cottage",
+     "cave_house"
+    ],
+    "limekiln": [
+     "kiln_works",
+     "limekiln"
+    ],
+    "ladder_shrine": [
+     "wayside_shrine",
+     "ladder_shrine"
+    ]
+   },
+   "milestone": "M12",
+   "signature_types": [
+    "kiln_works",
+    "cistern",
+    "cottage:cave_house",
+    "wayside_shrine:ladder_shrine"
+   ]
+  },
+  "underdeep": {
+   "adapt": [
+    "dug_in",
+    "tunnel_warren",
+    "no_roofs"
+   ],
+   "wall": "rock_wall|none",
+   "seat_form": "hold_hall (dug)",
+   "mill": "none",
+   "storage": "rock_cut_store",
+   "excluded": [
+    "farmstead",
+    "windmill",
+    "watermill",
+    "wharf",
+    "lighthouse",
+    "beacon"
+   ],
+   "boost": {
+    "mine_head": 3
+   },
+   "specials": {
+    "mine_hall": [
+     "mine_head",
+     "mine_hall"
+    ],
+    "goblin_market": [
+     "market_cross",
+     "loot_market"
+    ]
+   },
+   "milestone": "M4",
+   "signature_types": [
+    "mine_head",
+    "market_cross:loot_market",
+    "no_farmstead"
+   ]
+  }
+ },
+ "cultures": {
+  "hearthfolk": {
+   "seat_pref": {
+    "manor_house": 3,
+    "motte_and_bailey": 1,
+    "stone_keep": 2,
+    "concentric_castle": 1,
+    "palace": 1
+   },
+   "wall_style": {
+    "tower": "round",
+    "crenel": "square",
+    "gate": "twin_tower_arch"
+   },
+   "district_habits": [
+    "village_green core",
+    "market cross at junction",
+    "church on high ground"
+   ],
+   "type_variants": {
+    "bathhouse": "bath_house",
+    "guildhall": "timber_guildhall"
+   },
+   "specials": {
+    "village_green": [
+     "market_cross",
+     "village_green"
+    ],
+    "maypole": [
+     "feature",
+     "maypole"
+    ],
+    "bonfire_field": [
+     "feature",
+     "bonfire_field"
+    ],
+    "duck_pond": [
+     "feature",
+     "duck_pond"
+    ],
+    "village_church": [
+     "chapel",
+     "village_church"
+    ],
+    "manor_hall": [
+     "manor_house",
+     "manor_hall"
+    ],
+    "sign_inn": [
+     "tavern",
+     "sign_inn"
+    ],
+    "village_pump": [
+     "well",
+     "village_pump"
+    ],
+    "churchyard_crypt": [
+     "crypt",
+     "churchyard_crypt"
+    ],
+    "tithe_barn": [
+     "granary",
+     "tithe_barn"
+    ],
+    "lockup_and_stocks": [
+     "lockup",
+     "lockup_and_stocks"
+    ]
+   }
+  },
+  "fjordfolk": {
+   "seat_pref": {
+    "clan_hall": 4,
+    "motte_and_bailey": 1,
+    "stone_keep": 1,
+    "council_hall": 2
+   },
+   "wall_style": {
+    "tower": "square_timber",
+    "crenel": "none (fighting gallery)",
+    "gate": "timber_with_beast_heads"
+   },
+   "district_habits": [
+    "farmsteads strung along the shore",
+    "naust row",
+    "thing field outside"
+   ],
+   "type_variants": {
+    "bathhouse": "sauna",
+    "council_hall": "thing_stead"
+   },
+   "specials": {
+    "thing_stead": [
+     "council_hall",
+     "thing_stead"
+    ],
+    "boat_naust": [
+     "wharf",
+     "naust"
+    ],
+    "sauna": [
+     "bathhouse",
+     "sauna"
+    ],
+    "rune_stone": [
+     "feature",
+     "rune_stone"
+    ],
+    "drying_rack": [
+     "feature",
+     "drying_racks"
+    ],
+    "ale_hall": [
+     "tavern",
+     "ale_hall"
+    ],
+    "boat_strand": [
+     "market_cross",
+     "boat_strand"
+    ],
+    "tide_mill": [
+     "watermill",
+     "tide"
+    ],
+    "pit_cell": [
+     "gaol",
+     "pit_cell"
+    ]
+   }
+  },
+  "imperial": {
+   "seat_pref": {
+    "citadel": 2,
+    "palace": 3,
+    "council_hall": 2,
+    "concentric_castle": 1
+   },
+   "wall_style": {
+    "tower": "square",
+    "crenel": "square_merlons",
+    "gate": "triumphal_arch_gate"
+   },
+   "district_habits": [
+    "grid insulae",
+    "forum at the crossing of the two main streets",
+    "baths and aqueduct in cities",
+    "tombs along roads outside gates"
+   ],
+   "type_variants": {
+    "bathhouse": "thermae",
+    "council_hall": "basilica",
+    "barracks": "castrum",
+    "market_cross": "forum",
+    "palace": "basilica_palace"
+   },
+   "specials": {
+    "bathhouse": [
+     "bathhouse",
+     "thermae"
+    ],
+    "milestone": [
+     "feature",
+     "milestone"
+    ],
+    "aqueduct_span": [
+     "aqueduct",
+     ""
+    ],
+    "census_hall": [
+     "moot_hall",
+     "census_hall"
+    ],
+    "triumphal_arch": [
+     "feature",
+     "triumphal_arch"
+    ],
+    "columned_temple": [
+     "temple",
+     "columned_temple"
+    ],
+    "thermopolium": [
+     "tavern",
+     "thermopolium"
+    ],
+    "horreum": [
+     "granary",
+     "horreum"
+    ],
+    "carcer": [
+     "gaol",
+     "carcer"
+    ],
+    "fort_castellum": [
+     "barracks",
+     "fort_castellum"
+    ],
+    "harbour_mole": [
+     "sea_wall",
+     "harbour_mole"
+    ]
+   }
+  },
+  "clanfolk": {
+   "seat_pref": {
+    "tower_house": 4,
+    "clan_hall": 2,
+    "hillfort": 2
+   },
+   "wall_style": {
+    "tower": "square_pele",
+    "crenel": "corbelled_parapet",
+    "gate": "low_arch_with_yett"
+   },
+   "district_habits": [
+    "scattered crofts",
+    "clan seat on a knoll",
+    "gathering field"
+   ],
+   "type_variants": {
+    "gaol": "pit_prison",
+    "brewery": "still_house"
+   },
+   "specials": {
+    "shieling": [
+     "shepherd_hut",
+     "shieling"
+    ],
+    "standing_stones": [
+     "stone_circle",
+     ""
+    ],
+    "holy_well": [
+     "holy_well",
+     ""
+    ],
+    "still": [
+     "brewery",
+     "still_house"
+    ],
+    "gathering_field": [
+     "feature",
+     "gathering_field"
+    ],
+    "kil_chapel": [
+     "chapel",
+     "kil_chapel"
+    ],
+    "change_house": [
+     "tavern",
+     "change_house"
+    ],
+    "cattle_tryst": [
+     "market_cross",
+     "cattle_tryst"
+    ],
+    "gallows_hill": [
+     "gallows",
+     "gallows_hill"
+    ]
+   }
+  },
+  "fenfolk": {
+   "seat_pref": {
+    "council_hall": 3,
+    "river_fort": 2,
+    "fortified_manor": 1
+   },
+   "wall_style": {
+    "tower": "round_brick",
+    "crenel": "stepped",
+    "gate": "causeway_gate"
+   },
+   "district_habits": [
+    "linear along dike",
+    "boat market",
+    "mills on the dike crest"
+   ],
+   "type_variants": {
+    "execution_scaffold": "drowning_cage",
+    "gibbet": "sluice_gibbet",
+    "clan_hall": "polder_hall"
+   },
+   "specials": {
+    "windmill": [
+     "windmill",
+     "drainage_mill"
+    ],
+    "eel_trap": [
+     "fishery",
+     "eel_house"
+    ],
+    "peat_stack": [
+     "feature",
+     "peat_stack"
+    ],
+    "causeway_gate": [
+     "gatehouse",
+     "causeway_gate"
+    ],
+    "dike_watch": [
+     "watchtower",
+     "dike_watch"
+    ],
+    "dike_chapel": [
+     "chapel",
+     "dike_chapel"
+    ],
+    "bog_ground": [
+     "churchyard",
+     "bog_ground"
+    ],
+    "raised_loft": [
+     "granary",
+     "raised_loft"
+    ],
+    "drowning_cell": [
+     "gaol",
+     "drowning_cell"
+    ],
+    "boat_market": [
+     "market_cross",
+     "boat_market"
+    ]
+   }
+  },
+  "steppe_riders": {
+   "seat_pref": {
+    "khan_camp": 5,
+    "clan_hall": 1
+   },
+   "wall_style": {
+    "tower": "none",
+    "crenel": "none",
+    "gate": "standard_poles"
+   },
+   "district_habits": [
+    "camp ring",
+    "khan's tent at the centre facing the dawn",
+    "horse lines outside"
+   ],
+   "type_variants": {
+    "tavern": "kumis_tent",
+    "bathhouse": "none",
+    "barracks": "horse_lines"
+   },
+   "specials": {
+    "horse_lines": [
+     "posting_house",
+     "horse_lines"
+    ],
+    "kurgan_shrine": [
+     "barrow",
+     "kurgan"
+    ],
+    "rag_cairn": [
+     "wayside_shrine",
+     "rag_cairn"
+    ],
+    "wrestling_ring": [
+     "feature",
+     "wrestling_ring"
+    ],
+    "winter_quarters": [
+     "feature",
+     "winter_quarters"
+    ],
+    "khan_tent": [
+     "khan_camp",
+     "khan_tent"
+    ],
+    "well_sweep": [
+     "well",
+     "well_sweep"
+    ],
+    "horse_fair": [
+     "market_cross",
+     "horse_fair"
+    ],
+    "cart_store": [
+     "granary",
+     "cart_store"
+    ],
+    "cangue_post": [
+     "lockup",
+     "cangue_post"
+    ]
+   }
+  },
+  "wellfolk": {
+   "seat_pref": {
+    "palace": 3,
+    "council_hall": 2,
+    "temple_citadel": 2,
+    "citadel": 1
+   },
+   "wall_style": {
+    "tower": "square_tapered",
+    "crenel": "stepped_merlons",
+    "gate": "horseshoe_arch_bent_entrance"
+   },
+   "district_habits": [
+    "quarters by trade around the spring",
+    "covered bazaar spine",
+    "dead-end lanes for shade"
+   ],
+   "type_variants": {
+    "bathhouse": "hammam",
+    "palace": "courtyard_palace",
+    "inn": "caravanserai",
+    "gaol": "well_prison"
+   },
+   "specials": {
+    "water_court": [
+     "cistern",
+     "water_court"
+    ],
+    "caravanserai": [
+     "caravanserai",
+     ""
+    ],
+    "qanat_head": [
+     "cistern",
+     "qanat_head"
+    ],
+    "windcatcher": [
+     "feature",
+     "windcatcher"
+    ],
+    "star_tower": [
+     "library",
+     "observatory"
+    ],
+    "hammam": [
+     "bathhouse",
+     "hammam"
+    ],
+    "covered_well": [
+     "well",
+     "covered_well"
+    ],
+    "water_wheel_noria": [
+     "watermill",
+     "noria"
+    ],
+    "tower_granary": [
+     "granary",
+     "tower_granary"
+    ]
+   }
+  },
+  "canopy_kin": {
+   "seat_pref": {
+    "clan_hall": 4,
+    "council_hall": 2
+   },
+   "wall_style": {
+    "tower": "platform",
+    "crenel": "none",
+    "gate": "carved_post_gate"
+   },
+   "district_habits": [
+    "ring around a great tree or great house",
+    "walkways",
+    "canoe landings"
+   ],
+   "type_variants": {
+    "clan_hall": "great_house",
+    "chapel": "spirit_house",
+    "granary": "raised_rice_barn"
+   },
+   "specials": {
+    "spirit_house": [
+     "wayside_shrine",
+     "spirit_house"
+    ],
+    "canoe_landing": [
+     "wharf",
+     "canoe_landing"
+    ],
+    "raised_rice_barn": [
+     "granary",
+     "raised"
+    ],
+    "ancestor_posts": [
+     "ancestor_hall",
+     "ancestor_posts"
+    ],
+    "walkway": [
+     "bridge",
+     "walkway"
+    ],
+    "palm_wine_shelter": [
+     "tavern",
+     "palm_wine_shelter"
+    ],
+    "rain_jar": [
+     "well",
+     "rain_jar"
+    ],
+    "canoe_market": [
+     "market_cross",
+     "canoe_market"
+    ],
+    "cage_house": [
+     "lockup",
+     "cage_house"
+    ]
+   }
+  },
+  "hedgefolk": {
+   "seat_pref": {
+    "clan_hall": 2,
+    "manor_house": 2,
+    "council_hall": 2,
+    "tower_house": 1
+   },
+   "wall_style": {
+    "tower": "crooked_round",
+    "crenel": "none",
+    "gate": "hedge_arch"
+   },
+   "district_habits": [
+    "huddled lanes",
+    "round doors into banks",
+    "moot tree"
+   ],
+   "type_variants": {
+    "clan_hall": "moot_tree_house",
+    "gallows": "hanging_oak",
+    "palisade": "hedge_bank"
+   },
+   "specials": {
+    "herbalist": [
+     "apothecary",
+     "herbalist"
+    ],
+    "hex_post": [
+     "wayside_shrine",
+     "hex_post"
+    ],
+    "pumpkin_patch": [
+     "farmstead",
+     "pumpkin_patch"
+    ],
+    "fairy_ring": [
+     "feature",
+     "fairy_ring"
+    ],
+    "bee_skeps": [
+     "feature",
+     "bee_skeps"
+    ],
+    "grove_shrine": [
+     "grove_sanctuary",
+     "grove_shrine"
+    ],
+    "crooked_inn": [
+     "tavern",
+     "crooked_inn"
+    ],
+    "wishing_well": [
+     "well",
+     "wishing_well"
+    ],
+    "goblin_market_fair": [
+     "market_cross",
+     "goblin_market_fair"
+    ],
+    "root_cellar": [
+     "granary",
+     "root_cellar"
+    ],
+    "witch_bottle_stocks": [
+     "lockup",
+     "witch_bottle_stocks"
+    ]
+   }
+  },
+  "forgefolk": {
+   "seat_pref": {
+    "stone_keep": 2,
+    "council_hall": 3,
+    "citadel": 1
+   },
+   "wall_style": {
+    "tower": "squat_square",
+    "crenel": "slab_merlons",
+    "gate": "rune_lintel_gate"
+   },
+   "district_habits": [
+    "terraced around the vent",
+    "craft streets by metal",
+    "ancestor hall at the top"
+   ],
+   "type_variants": {
+    "smithy": "vent_forge",
+    "council_hall": "guild_republic_hall",
+    "bathhouse": "hot_spring_bath"
+   },
+   "specials": {
+    "vent_forge": [
+     "smithy",
+     "vent_forge"
+    ],
+    "bathhouse": [
+     "bathhouse",
+     "hot_spring_bath"
+    ],
+    "assay_house": [
+     "exchange",
+     "assay_house"
+    ],
+    "ash_wall": [
+     "curtain_wall",
+     "basalt"
+    ],
+    "name_pillars": [
+     "ancestor_hall",
+     "name_pillars"
+    ],
+    "forge_temple": [
+     "temple",
+     "forge_temple"
+    ],
+    "hold_hall": [
+     "clan_hall",
+     "hold_hall"
+    ],
+    "alehall_cellar": [
+     "tavern",
+     "alehall_cellar"
+    ],
+    "smithing_court": [
+     "market_cross",
+     "smithing_court"
+    ],
+    "rock_cut_store": [
+     "granary",
+     "rock_cut_store"
+    ],
+    "mine_cell": [
+     "gaol",
+     "mine_cell"
+    ]
+   }
+  },
+  "goblin_warren": {
+   "seat_pref": {
+    "boss_hall": 5
+   },
+   "wall_style": {
+    "tower": "lookout_pole",
+    "crenel": "spikes",
+    "gate": "junk_barricade"
+   },
+   "district_habits": [
+    "warren around the boss hall",
+    "loot heap is the market"
+   ],
+   "type_variants": {
+    "market_cross": "loot_heap",
+    "gallows": "hanging_cage"
+   },
+   "specials": {
+    "loot_heap": [
+     "market_cross",
+     "loot_heap"
+    ],
+    "fungus_farm": [
+     "farmstead",
+     "fungus_farm"
+    ],
+    "lookout_pole": [
+     "watchtower",
+     "lookout_pole"
+    ],
+    "rat_pen": [
+     "feature",
+     "rat_pen"
+    ],
+    "junk_chapel": [
+     "chapel",
+     "junk_chapel"
+    ],
+    "grog_pit": [
+     "tavern",
+     "grog_pit"
+    ],
+    "drip_pool": [
+     "well",
+     "drip_pool"
+    ],
+    "stash_hole": [
+     "granary",
+     "stash_hole"
+    ],
+    "pit_with_grate": [
+     "lockup",
+     "pit_with_grate"
+    ],
+    "salvage_heap": [
+     "market_cross",
+     "salvage_heap"
+    ]
+   }
+  }
+ },
+ "role_binding": {
+  "temple": [
+   "chapel",
+   "temple"
+  ],
+  "hall": [
+   "manor_house",
+   "clan_hall",
+   "tower_house",
+   "boss_hall"
+  ],
+  "tavern": [
+   "tavern",
+   "wayside_inn"
+  ],
+  "well": [
+   "well"
+  ],
+  "market": [
+   "market_cross"
+  ],
+  "gallows": [
+   "gallows"
+  ],
+  "crypt": [
+   "crypt",
+   "churchyard"
+  ],
+  "mill": [
+   "watermill",
+   "windmill",
+   "bellows_house"
+  ],
+  "granary": [
+   "granary",
+   "stabbur",
+   "corn_kiln"
+  ],
+  "jail": [
+   "lockup",
+   "gaol"
+  ],
+  "dock": [
+   "wharf"
+  ],
+  "smithy": [
+   "smithy"
+  ],
+  "barracks": [
+   "barracks"
+  ],
+  "gate": [
+   "gatehouse",
+   "curtain_wall"
+  ]
+ },
+ "government": {
+  "monarchy": {
+   "hamlet": {
+    "manor_house": 4,
+    "fortified_manor": "threat",
+    "motte_and_bailey": "era:founding"
+   },
+   "village": {
+    "manor_house": 3,
+    "fortified_manor": 2,
+    "motte_and_bailey": "era:founding",
+    "stone_keep": 1
+   },
+   "town": {
+    "stone_keep": 3,
+    "fortified_manor": 1,
+    "concentric_castle": "threat>=0.5 & prosperity>=0.5"
+   },
+   "city": {
+    "concentric_castle": 3,
+    "palace": "threat<0.4",
+    "citadel": 1
+   },
+   "metropolis": {
+    "palace": 4,
+    "citadel": 2,
+    "concentric_castle": 1
+   },
+   "secondary": [
+    "moot_hall (town+)",
+    "courthouse (town+)",
+    "barracks"
+   ],
+   "placement": "highest defensible ground; palace at the head of the main axis"
+  },
+  "council": {
+   "hamlet": {
+    "moot_hall": "tier>=village"
+   },
+   "village": {
+    "moot_hall": 3
+   },
+   "town": {
+    "council_hall": 4
+   },
+   "city": {
+    "council_hall": 4,
+    "citadel": "threat>=0.5"
+   },
+   "metropolis": {
+    "council_hall": 4,
+    "citadel": 1
+   },
+   "secondary": [
+    "guildhall per guild",
+    "courthouse"
+   ],
+   "placement": "on the market square; bell tower is the tallest civic object"
+  },
+  "theocracy": {
+   "hamlet": {
+    "chapel": 3
+   },
+   "village": {
+    "chapel": 2,
+    "temple": 1
+   },
+   "town": {
+    "temple_citadel": 3,
+    "temple": 1
+   },
+   "city": {
+    "temple_citadel": 4,
+    "cathedral": 2
+   },
+   "metropolis": {
+    "temple_citadel": 4,
+    "cathedral": 3
+   },
+   "secondary": [
+    "monastery near",
+    "courthouse (religious court)",
+    "execution_scaffold (stake under magic_ban)"
+   ],
+   "placement": "high ground or over the sacred spring (culture.faith.temple.placement)"
+  },
+  "free_city": {
+   "village": {
+    "moot_hall": 3
+   },
+   "town": {
+    "council_hall": 3
+   },
+   "city": {
+    "council_hall": 3,
+    "palace": "prosperity>=0.7 (merchant prince)",
+    "citadel": "threat>=0.6"
+   },
+   "metropolis": {
+    "council_hall": 3,
+    "palace": 2
+   },
+   "secondary": [
+    "exchange",
+    "guildhall per guild",
+    "warehouse x N",
+    "market_hall"
+   ],
+   "placement": "council hall and exchange face each other across the market"
+  },
+  "chiefdom": {
+   "hamlet": {
+    "clan_hall": 3,
+    "hillfort": "elevation hilltop",
+    "tower_house": "culture clanfolk"
+   },
+   "village": {
+    "clan_hall": 3,
+    "hillfort": 2,
+    "tower_house": 1
+   },
+   "town": {
+    "clan_hall": 3,
+    "hillfort": 1,
+    "motte_and_bailey": 1
+   },
+   "city": {
+    "clan_hall": 2,
+    "stone_keep": 2
+   },
+   "metropolis": {
+    "clan_hall": 2,
+    "stone_keep": 2
+   },
+   "secondary": [
+    "gathering field",
+    "feast hall"
+   ],
+   "placement": "centre of the settlement on a knoll; hillfort on the nearest summit"
+  }
+ },
+ "faction_kind": {
+  "Realm": "seat by government (GOV)",
+  "VassalHolding": "GOV one tier smaller; manor/fortified_manor/stone_keep; liege's heraldry quartered with own",
+  "Guild": "guildhall (variant = guild template); members' workshops carry the guild sign",
+  "Cult": "cult_lodge (dark) or mystery_sanctum",
+  "Order": "monastery (variant military_commandery for martial orders); pilgrim_hospice",
+  "BanditCompany": "bandit_hideout; may seize a ruin (watchtower/motte) as lair",
+  "Colony": "colonial_stockade first; grid town outside; becomes the realm's GOV seat at tier town",
+  "CityState": "as free_city",
+  "MonsterTribe": "boss_hall (culture_ref tribe); lair Site"
+ },
+ "faith_structure": {
+  "pantheon": {
+   "village": [
+    "chapel (patron deity)",
+    "wayside_shrine per domain"
+   ],
+   "town": [
+    "temple x1..3 (one per major deity)"
+   ],
+   "city": [
+    "temple x2..4",
+    "cathedral (patron) optional"
+   ],
+   "shrine_density": 1.0
+  },
+  "dualist": {
+   "village": [
+    "chapel with two altars"
+   ],
+   "town": [
+    "twin_temple"
+   ],
+   "city": [
+    "twin_temple",
+    "temple per power"
+   ],
+   "shrine_density": 0.8
+  },
+  "monolatry": {
+   "village": [
+    "chapel"
+   ],
+   "town": [
+    "temple"
+   ],
+   "city": [
+    "cathedral (one great temple)",
+    "chapels of saints"
+   ],
+   "shrine_density": 0.6
+  },
+  "animist": {
+   "village": [
+    "grove_sanctuary|stone_circle",
+    "wayside_shrine x3"
+   ],
+   "town": [
+    "grove_sanctuary",
+    "holy_well"
+   ],
+   "city": [
+    "temple (spirit house form)",
+    "grove_sanctuary"
+   ],
+   "shrine_density": 3.0,
+   "no": [
+    "cathedral"
+   ]
+  },
+  "ancestor_veneration": {
+   "village": [
+    "ancestor_hall"
+   ],
+   "town": [
+    "ancestor_hall",
+    "columbarium"
+   ],
+   "city": [
+    "ancestor_hall",
+    "columbarium",
+    "temple"
+   ],
+   "shrine_density": 1.0,
+   "every_dwelling": "shrine_niche room added"
+  },
+  "mystery": {
+   "village": [
+    "wayside_shrine (public face)"
+   ],
+   "town": [
+    "mystery_sanctum (hidden)"
+   ],
+   "city": [
+    "mystery_sanctum",
+    "temple (public cult)"
+   ],
+   "shrine_density": 0.5
+  }
+ },
+ "temple_form": {
+  "hall_tower": {
+   "massing": [
+    "nave",
+    "west_tower"
+   ],
+   "roof": "culture",
+   "ops": [
+    "planned:tower_square"
+   ]
+  },
+  "stave_hall": {
+   "massing": [
+    "stave_nave",
+    "tiered_roofs",
+    "dragon_finials"
+   ],
+   "roof": "stave_tiers",
+   "ops": [
+    "planned:stave_frame"
+   ]
+  },
+  "columned": {
+   "massing": [
+    "podium",
+    "colonnade",
+    "cella"
+   ],
+   "roof": "low_pitch_tile",
+   "ops": [
+    "planned:colonnade",
+    "planned:podium"
+   ]
+  },
+  "small_chapel": {
+   "massing": [
+    "single_cell"
+   ],
+   "roof": "culture",
+   "ops": []
+  },
+  "brick_chapel": {
+   "massing": [
+    "nave",
+    "stepped_gable_tower"
+   ],
+   "roof": "steep_tile",
+   "ops": [
+    "mas.brick"
+   ]
+  },
+  "cairn": {
+   "massing": [
+    "cairn",
+    "rag_poles"
+   ],
+   "roof": "none",
+   "ops": [
+    "planned:cairn"
+   ]
+  },
+  "dome_court": {
+   "massing": [
+    "courtyard",
+    "domed_prayer_hall",
+    "spring_basin"
+   ],
+   "roof": "dome",
+   "ops": [
+    "planned:dome",
+    "planned:courtyard"
+   ]
+  },
+  "spirit_house": {
+   "massing": [
+    "raised_shrine_box"
+   ],
+   "roof": "saddle_upswept",
+   "ops": [
+    "planned:stilts"
+   ]
+  },
+  "grove": {
+   "massing": [
+    "sacred_tree",
+    "post_ring"
+   ],
+   "roof": "canopy",
+   "ops": [
+    "planned:carved_post"
+   ]
+  },
+  "forge_hall": {
+   "massing": [
+    "squat_hall_over_vent",
+    "vent_tower"
+   ],
+   "roof": "slab",
+   "ops": [
+    "planned:vent_tower"
+   ]
+  },
+  "junk_chapel": {
+   "massing": [
+    "ramshackle_nave",
+    "stolen_bell_frame"
+   ],
+   "roof": "patch",
+   "ops": [
+    "planned:patch_roof"
+   ]
+  }
+ },
+ "temple_placement": {
+  "high_ground": "highest lot in the settlement",
+  "headland": "coastal headland nearest",
+  "forum": "on the forum/market",
+  "by_water": "by the spring/river",
+  "dike_crest": "on the dike",
+  "hilltop": "nearest summit",
+  "over_spring": "over the spring/well",
+  "great_tree": "at the great tree",
+  "edge_of_wood": "at the forest edge",
+  "over_vent": "over the vent",
+  "deepest_room": "deepest chamber"
+ },
+ "burial": {
+  "churchyard": [
+   "churchyard",
+   ""
+  ],
+  "crypt": [
+   "crypt",
+   ""
+  ],
+  "barrow": [
+   "barrow",
+   ""
+  ],
+  "pyre_field": [
+   "pyre_ground",
+   ""
+  ],
+  "sea_burial": [
+   "wharf",
+   "funeral_boat"
+  ],
+  "cairn": [
+   "barrow",
+   "clan_cairn"
+  ],
+  "bog": [
+   "feature",
+   "bog_markers"
+  ],
+  "ash_urn_wall": [
+   "columbarium",
+   "ash_urn_wall"
+  ],
+  "ossuary": [
+   "ossuary",
+   ""
+  ],
+  "tree_burial": [
+   "grove_sanctuary",
+   "tree_burial"
+  ],
+  "ancestor_cave": [
+   "crypt",
+   "ancestor_cave"
+  ],
+  "sky_platform": [
+   "sky_burial_tower",
+   ""
+  ],
+  "midden_pit": [
+   "feature",
+   "midden_pit"
+  ],
+  "yew_ring": [
+   "churchyard",
+   "yew_ring"
+  ],
+  "roadside_tombs": [
+   "columbarium",
+   "roadside_tombs"
+  ],
+  "kurgan": [
+   "barrow",
+   "kurgan"
+  ],
+  "domed_tomb": [
+   "columbarium",
+   "domed_tomb"
+  ]
+ },
+ "plague_response": {
+  "pit": [
+   "poi",
+   "plague_pit"
+  ],
+  "pyre": [
+   "pyre_ground",
+   ""
+  ],
+  "quarantine_isle": [
+   "leper_house",
+   "quarantine_isle"
+  ],
+  "sealed_quarter": [
+   "plague_house",
+   "sealed_quarter (walls + gates around a district)"
+  ],
+  "bog_sinking": [
+   "feature",
+   "bog_markers"
+  ],
+  "abandonment": [
+   "condition",
+   "settlement ABANDONED quarter"
+  ],
+  "midden_pit": [
+   "feature",
+   "midden_pit"
+  ]
+ },
+ "execution": {
+  "crossroads_gallows": [
+   "gallows",
+   "crossroads_gallows"
+  ],
+  "market_gallows": [
+   "gallows",
+   "market_gallows"
+  ],
+  "gibbet_road": [
+   "gibbet",
+   ""
+  ],
+  "block_and_axe": [
+   "execution_scaffold",
+   "block_and_axe"
+  ],
+  "drowning_cage": [
+   "execution_scaffold",
+   "drowning_cage"
+  ],
+  "cliff_drop": [
+   "execution_scaffold",
+   "cliff_drop"
+  ],
+  "exile_stone": [
+   "execution_scaffold",
+   "exile_stone"
+  ],
+  "arena": [
+   "arena",
+   ""
+  ],
+  "stake": [
+   "execution_scaffold",
+   "stake"
+  ],
+  "slag_pit": [
+   "execution_scaffold",
+   "slag_pit"
+  ],
+  "gate_post": [
+   "gallows",
+   "gate_post"
+  ],
+  "hanging_oak": [
+   "gallows",
+   "hanging_oak"
+  ],
+  "hanging_cage": [
+   "gibbet",
+   "hanging_cage"
+  ],
+  "exile_canoe": [
+   "wharf",
+   "exile_canoe"
+  ],
+  "trampling_field": [
+   "feature",
+   "trampling_field"
+  ],
+  "sluice_gibbet": [
+   "gibbet",
+   "sluice_gibbet"
+  ]
+ },
+ "undead_attitude": {
+  "ward": "iron grilles, sanctity lamps, sealed crypts (sanctity_bias +)",
+  "commune": "open niches, offerings, lamps kept lit; crypt open on holy days",
+  "use": "a locked workroom behind the crypt; bones missing"
+ },
+ "era": {
+  "founding": {
+   "when": "first 10% of settlement age or first BuildIntents",
+   "materials": "local and cheap: timber, palisade, thatch; frontier types (motte, stockade)",
+   "ornament": 0.5
+  },
+  "growth": {
+   "when": "default",
+   "materials": "culture materials_default x biome",
+   "ornament": 1.0
+  },
+  "boom": {
+   "when": "prosperity >= 0.7 for >= 5 years or era golden_age",
+   "materials": "wealth ladder +1 step for public buildings; stone guildhalls; new wall ring outside",
+   "ornament": 1.5
+  },
+  "decline": {
+   "when": "prosperity falling 5 years or era dark_years/plague/famine",
+   "materials": "patching with mismatched material; subdivision; unfinished projects stay scaffolded",
+   "ornament": 0.6
+  },
+  "conquest": {
+   "when": "Settlement.owner culture changes (Annexed)",
+   "materials": "new builds in the conqueror's style_culture; seat replaced or refaced; temple re-dedicated (icon swapped, old faith marks chiselled)",
+   "ornament": 1.0
+  },
+  "rebuild": {
+   "when": "rebuild BuildIntent after fire/siege",
+   "materials": "culture.fire_customs.rebuild_upgrade chance of next ladder step; fresh shades",
+   "ornament": 1.0
+  }
+ },
+ "tech_band": {
+  "medieval": {
+   "dev_note": "fantasy default"
+  },
+  "prehistoric": {
+   "disables": [
+    "printing_house",
+    "exchange",
+    "windmill",
+    "glassworks",
+    "theatre",
+    "palace",
+    "concentric_castle",
+    "curtain_wall",
+    "gaol",
+    "academy"
+   ],
+   "replaces": {
+    "cottage": "hide_tent|post_ring house",
+    "stone_keep": "hillfort",
+    "temple": "stone_circle",
+    "market_cross": "barter_ring"
+   },
+   "dev_note": "M10 gate pack; new op post_ring/hide_tent"
+  }
+ },
+ "wealth": {
+  "poor": {
+   "rooms": "minimum of each range; rooms._paupers",
+   "ornament": 0.3,
+   "condition_bias": -1,
+   "roof": "wealth_ladder[0]",
+   "footprint": "min",
+   "storeys": "min"
+  },
+  "common": {
+   "rooms": "mid",
+   "ornament": 1.0,
+   "condition_bias": 0,
+   "roof": "wealth_ladder[0..1]",
+   "footprint": "mid",
+   "storeys": "mid"
+  },
+  "wealthy": {
+   "rooms": "max; rooms._company",
+   "ornament": 1.4,
+   "condition_bias": 1,
+   "roof": "wealth_ladder[1..2]",
+   "unlocks": "culture wealth_ladder.unlocks.wealthy",
+   "footprint": "max-1",
+   "storeys": "max"
+  },
+  "noble": {
+   "rooms": "max + optional rooms; rooms._gilded/_damask",
+   "ornament": 1.8,
+   "condition_bias": 1,
+   "roof": "wealth_ladder[2]",
+   "unlocks": "culture wealth_ladder.unlocks.noble",
+   "footprint": "max",
+   "storeys": "max"
+  },
+  "public": "faction treasury band maps to the same four tiers for civic, seat, religious and defence types"
+ },
+ "precedence": [
+  "1 TYPE (Chronicle): BuildIntent{type} from needs: role demand, tier rules, government/faith/faction tables; ties on settlement.growth (ECO_Growth), knob settlement.growth_rate.",
+  "2 EXCLUSIONS: biome excluded[] and tech band remove types before step 1 scores them (deterministic).",
+  "3 ARCHETYPE: culture role_variants (by role) > culture type_variants > biome specials/boost variant > type default. Deterministic where a single answer exists; otherwise weighted on content.building (CNT_BuildingPlan), knob content.variety.",
+  "4 MATERIALS/ROOF/FOUNDATION/LAYOUT: biome settlement block with chance culture.biome_adaptation (coin on content.building), else culture materials_default; culture.biome_variants[biome] overrides both (CULTURES §7.2).",
+  "5 CLIMATE ADAPTATIONS: biome adapt[] features always apply (stilts in mangrove even for a foreign culture): physics beats taste.",
+  "6 PROPORTIONS/MOTIFS/ORNAMENT/COLOURS: always the builder's style_culture (CULTURES §7.1), scaled by culture.style_spread.",
+  "7 ERA of construction: ERA table (deterministic from Chronicle history).",
+  "8 WEALTH: owner wealth tier or faction treasury band -> WEALTH table + culture wealth_ladder.",
+  "9 FACTION/POLICY: heraldry (no stream: hash3(Faction.heraldry_seed), knob content.variety) and POLICY_SURFACES.",
+  "10 HISTORY/CONDITION: ageing + history marks (content.ruins CNT_Ageing; knobs content.age_bias, content.ruin_frequency, content.history_marks [requested]).",
+  "11 DARK/GORE: dark types weighted by content.dark_places; their dressing by content.gore (surfacing only, never sim state)."
+ ],
+ "rng": {
+  "archetype_and_dims": {
+   "stream": "content.building (CNT_BuildingPlan)",
+   "side": "planner",
+   "knobs": [
+    "content.variety",
+    "content.storeys_max",
+    "culture.biome_adaptation",
+    "culture.style_spread"
+   ],
+   "doc": "variant, footprint and storeys within ranges, biome-vs-culture material coin."
+  },
+  "seat_choice": {
+   "stream": "settlement.growth (ECO_Growth)",
+   "side": "sim",
+   "knobs": [
+    "politics.government_mix (indirect)",
+    "settlement.seat_grandeur [requested]"
+   ],
+   "doc": "GOV table weights at a seat BuildIntent."
+  },
+  "heraldry": {
+   "stream": "none: hash3(Faction.heraldry_seed, field) (CNT_Heraldry request withdrawn)",
+   "side": "planner",
+   "knobs": [
+    "content.variety",
+    "culture.style_spread"
+   ],
+   "doc": "plan seed from Faction.heraldry_seed: division, charge, tincture picks from culture heraldry weights."
+  }
+ },
+ "dev_note": "Biome materials/roof/foundation/layout_bias stay in data/biomes; culture proportions/motifs/materials/role_variants stay in data/cultures. This file only adds the type-level layer.",
+ "biome_fuel_owner": "Forge fuel per biome is owned by data/crafting/npc_profiles.json biome_fuel (single table); this matrix no longer carries a heat column.",
+ "role_binding_note": "CULTURES role_variants keys bind to STRUCTURES types through role_binding. The requested core role `seat` is a child of `hall` for counting: Chronicle role counts for hall include every seat building (manor_house, clan_hall, tower_house, boss_hall and the other seat types), so CULTURES role_variants.hall re-skins seat types and no hall count is lost. Request: SIM_CONTRACT 14.2 append `seat` with parent `hall`.",
+ "signature_rule": "Lint S7 (per milestone): every biome shipped at milestone N (milestone field) has >= 2 signature_types rolled out by N (M3 biomes are checked at M4). A signature is a boosted (>= x1.5) type reachable at the biome max tier, a biome-special variant of a type (the chapel is a stave church), or one visible absence of a common type."
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "enc": "crypt",
+    "enemy_swings_per_fight": 3.4,
+    "guard_breaks_per_fight": 0.0,
+    "hits_per_fight": 10.4,
+    "hits_taken_per_fight": 2.3,
+    "mean_hp_left": 0.03,
+    "mean_time_s": 12.9,
+    "parries_per_fight": 0.0,
+    "policy": "careless",
+    "ripostes_per_fight": 0.6,
+    "runs": 8,
+    "staggers_per_fight": 1.0,
+    "win_rate": 0.25
+  },
+  {
+    "enc": "crypt",
+    "enemy_swings_per_fight": 5.3,
+    "guard_breaks_per_fight": 0.0,
+    "hits_per_fight": 21.6,
+    "hits_taken_per_fight": 1.5,
+    "mean_hp_left": 0.43,
+    "mean_time_s": 37.0,
+    "parries_per_fight": 0.8,
+    "policy": "new",
+    "ripostes_per_fight": 2.0,
+    "runs": 8,
+    "staggers_per_fight": 2.0,
+    "win_rate": 0.88
+  },
+  {
+    "enc": "crypt",
+    "enemy_swings_per_fight": 5.4,
+    "guard_breaks_per_fight": 0.0,
+    "hits_per_fight": 19.6,
+    "hits_taken_per_fight": 0.4,
+    "mean_hp_left": 0.82,
+    "mean_time_s": 38.3,
+    "parries_per_fight": 2.4,
+    "policy": "skilled",
+    "ripostes_per_fight": 3.1,
+    "runs": 8,
+    "staggers_per_fight": 1.9,
+    "win_rate": 1.0
+  }
+]

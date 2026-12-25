@@ -1,0 +1,331 @@
+{
+  "schema": "realm-biome/1",
+  "id": "alpine",
+  "name": "Alpine Peaks",
+  "family": "highland",
+  "tagline": "Flower meadows under jagged grey peaks, scree, switchback passes and cowbells; avalanches in spring.",
+  "rollout": "M8",
+  "default_weight": 1.2,
+  "habitability": 0.35,
+  "tone": {
+    "whimsy": 0.65,
+    "dread": 0.4
+  },
+  "placement": {
+    "temperature_c": [-4, 6],
+    "rainfall": [0.4, 0.9],
+    "elevation_m": [900, 3000],
+    "slope_max": 1.5,
+    "coast": "any",
+    "river": "any",
+    "adjacency": {
+      "prefers": ["pine_upland", "glacier", "highland_moor"],
+      "avoids": []
+    },
+    "min_patch_km2": 1.0,
+    "layer": "surface"
+  },
+  "terrain": {
+    "base_height_m": 1200,
+    "relief_m": 900,
+    "roughness": 0.75,
+    "octaves": 6,
+    "domain_warp": 0.25,
+    "ridge": 0.8,
+    "terrace_m": 0.0,
+    "erosion": 0.7,
+    "features": ["sharp_ridges", "cirques", "scree_fans", "passes", "tarns"],
+    "strata": [
+      {
+        "group": "dirt",
+        "depth_m": 0.3
+      },
+      {
+        "group": "scree",
+        "depth_m": 2
+      },
+      {
+        "group": "stone",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": ["grass", "tuft", "flower", "stone", "dstone", "pebble", "pine", "pinebark", "ice"],
+    "groups": {
+      "alpgrass": {
+        "hex": ["#6a9a3a", "#7aaa44", "#5a8a30", "#8ab84e"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "GRASS"
+      },
+      "gentian": {
+        "hex": ["#2a4ac8", "#3a5ad8"],
+        "sway": 1.0,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "edelweiss": {
+        "hex": ["#f4f0e0", "#e4e0d0"],
+        "sway": 1.0,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "scree": {
+        "hex": ["#8a8680", "#9a968e", "#6a6660", "#a8a49a"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      }
+    },
+    "roles": {
+      "top": "alpgrass",
+      "sub": "scree",
+      "deep": "stone",
+      "cliff": "stone",
+      "path": "path",
+      "shore": "scree",
+      "accent": "snow"
+    }
+  },
+  "water": {
+    "tint": "#5aa0b8",
+    "clarity": 0.95,
+    "behaviour": "flowing",
+    "freezes_in_winter": true
+  },
+  "flora": [
+    {
+      "species": "larch",
+      "op": "pine",
+      "density_per_ha": 6,
+      "slope": [0, 0.8],
+      "wetness": [0.2, 0.8],
+      "altitude": [0, 0.5],
+      "cluster": 0.5,
+      "scale": [0.6, 1.0],
+      "recipe": "pine op; needles turn gold in autumn (seasonal swap to goldleaf-like shades)"
+    },
+    {
+      "species": "dwarf_pine",
+      "op": "bush",
+      "density_per_ha": 10,
+      "slope": [0, 1],
+      "wetness": [0, 0.8],
+      "altitude": [0.3, 0.8],
+      "cluster": 0.5,
+      "scale": [0.5, 0.8],
+      "palette": {
+        "bush": "pine"
+      }
+    },
+    {
+      "species": "boulder",
+      "op": "boulder",
+      "density_per_ha": 6,
+      "slope": [0, 1.2],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.5,
+      "scale": [1.0, 3.0],
+      "recipe": "mossy=false"
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "gentian",
+      "density": 0.04,
+      "where": "meadows"
+    },
+    {
+      "group": "edelweiss",
+      "density": 0.01,
+      "where": "ledges"
+    },
+    {
+      "group": "snow",
+      "density": 0.0,
+      "where": "above_snowline"
+    }
+  ],
+  "fauna": {
+    "critters": ["marmot", "alpine_salamander"],
+    "game": ["ibex", "chamois"],
+    "birds": ["chough", "golden_eagle", "lammergeier"]
+  },
+  "monsters": [
+    {
+      "species": "yeti",
+      "weight": 1,
+      "family": "beast",
+      "lair": "ice_cave",
+      "matter_hook": "frost breath freezes water",
+      "night_only": false
+    },
+    {
+      "species": "griffin",
+      "weight": 1,
+      "family": "beast",
+      "lair": "eyrie",
+      "matter_hook": "carries off livestock",
+      "night_only": false
+    },
+    {
+      "species": "stone_giant",
+      "weight": 1,
+      "family": "giant",
+      "lair": "giant_grave",
+      "matter_hook": "throws boulders (cause attribution)",
+      "night_only": false
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 4,
+      "cloudy": 3,
+      "drizzle": 1,
+      "rain": 2,
+      "downpour": 0.5,
+      "storm": 1.0
+    },
+    "fog": 0.3,
+    "wind_mult": 1.8,
+    "light_tint": "#f8f8ff",
+    "sky_tint": "#6aa8f0",
+    "specials": [
+      {
+        "id": "whiteout",
+        "weight": 0.4,
+        "doc": "blizzard above snowline"
+      },
+      {
+        "id": "alpenglow",
+        "weight": 0.5,
+        "doc": "peaks glow pink at dusk"
+      }
+    ],
+    "season_amplitude": 1.4
+  },
+  "matter": {
+    "ambient_c": {
+      "day": 10,
+      "night": -3,
+      "season_swing": 12
+    },
+    "humidity": 0.5,
+    "ground_soak": 0.35,
+    "dry_rate_mult": 1.2,
+    "fire_spread_mult": 0.8,
+    "sanctity_bias": 0.1,
+    "notes": "Ambient falls ~6.5 C per 1000 m (lapse rate applied by TerrainFn)."
+  },
+  "pois": [
+    {
+      "poi": "giant_grave",
+      "weight": 2
+    },
+    {
+      "poi": "ice_cave",
+      "weight": 1.5
+    },
+    {
+      "poi": "abandoned_mine",
+      "weight": 2
+    },
+    {
+      "poi": "hermit_cottage",
+      "weight": 1
+    },
+    {
+      "poi": "waterfall_grotto",
+      "weight": 2
+    },
+    {
+      "poi": "wayshrine",
+      "weight": 2
+    },
+    {
+      "poi": "hillfort",
+      "weight": 0.6
+    },
+    {
+      "poi": "monster_lair",
+      "weight": 1.5
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["found", "plank"],
+      "frame": "pinebark",
+      "roof": "slab"
+    },
+    "foundation_type": "stone_footing",
+    "roof_styles": [
+      {
+        "style": "stone_slab_low",
+        "weight": 5
+      },
+      {
+        "style": "shingle",
+        "weight": 2
+      }
+    ],
+    "layout_bias": "terraced_slope",
+    "economy": {
+      "grain": 0.4,
+      "meat_fish": 1.0,
+      "timber": 1.0,
+      "stone": 2.0,
+      "iron": 1.8,
+      "cloth": 0.8,
+      "luxury": 0.8,
+      "extended": {
+        "cheese": 1.5,
+        "silver": 1.0
+      }
+    },
+    "special_buildings": ["chalet", "pass_hospice", "snow_gallery"],
+    "max_tier": "town",
+    "notes": "Stone-weighted slab roofs; stone ground floor, timber above."
+  },
+  "quirks": [
+    {
+      "id": "thin_air",
+      "kind": "gameplay",
+      "doc": "Above 2000 m stamina regenerates 30% slower; acclimatise by resting.",
+      "systems": ["player", "combat"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "stamina_mult": 0.7
+      }
+    },
+    {
+      "id": "avalanches",
+      "kind": "gameplay",
+      "doc": "Loud noise or Flame on snow slopes can trigger a slab avalanche (voxel slide).",
+      "systems": ["matter", "terrain_fn"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "trigger_noise": 0.8
+      }
+    },
+    {
+      "id": "lapse_rate",
+      "kind": "both",
+      "doc": "Temperature drops with height; snowline moves with season; passes close in winter.",
+      "systems": ["terrain_fn", "chronicle.economy"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    }
+  ],
+  "ambience": {
+    "music": ["alphorn", "choir_bright"],
+    "day": ["cowbells", "wind", "marmot_whistle"],
+    "night": ["wind_howl", "ice_crack"],
+    "tags": ["majestic", "open"]
+  },
+  "distinct_from": "Vertical: the tallest relief, lapse-rate climate, snowline and avalanches.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

@@ -1,0 +1,302 @@
+{
+  "format": "realm-biome-index",
+  "schema_version": 1,
+  "biomes": [
+    {
+      "id": "temperate_meadow",
+      "name": "Temperate Meadow",
+      "family": "temperate",
+      "rollout": "v1",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "mixed_forest",
+      "name": "Mixed Forest",
+      "family": "temperate",
+      "rollout": "v1",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "pine_upland",
+      "name": "Pine Upland",
+      "family": "highland",
+      "rollout": "v1",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "lakeland",
+      "name": "Lakeland & River Shore",
+      "family": "wetland",
+      "rollout": "v1",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "deepwood",
+      "name": "Old-Growth Deepwood",
+      "family": "temperate",
+      "rollout": "M4",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "birch_hills",
+      "name": "Birch Hills",
+      "family": "temperate",
+      "rollout": "M8",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "blossom_vale",
+      "name": "Blossom Vale",
+      "family": "temperate",
+      "rollout": "M8",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "witchwood",
+      "name": "Witchwood",
+      "family": "dark",
+      "rollout": "M8",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "fen",
+      "name": "Fen & Bog",
+      "family": "wetland",
+      "rollout": "M8",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "salt_marsh",
+      "name": "Salt Marsh",
+      "family": "coastal",
+      "rollout": "M8",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "chalk_downs",
+      "name": "Chalk Downs",
+      "family": "temperate",
+      "rollout": "M8",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "highland_moor",
+      "name": "Heather Moor",
+      "family": "highland",
+      "rollout": "M8",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "alpine",
+      "name": "Alpine Peaks",
+      "family": "highland",
+      "rollout": "M8",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "glacier",
+      "name": "Glacier & Icefield",
+      "family": "cold",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "taiga",
+      "name": "Taiga",
+      "family": "cold",
+      "rollout": "M8",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "tundra",
+      "name": "Tundra",
+      "family": "cold",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "redrock_canyon",
+      "name": "Red-Rock Canyon",
+      "family": "arid",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "badlands",
+      "name": "Badlands",
+      "family": "arid",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "steppe",
+      "name": "Grass Steppe",
+      "family": "arid",
+      "rollout": "M8",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "savanna",
+      "name": "Savanna",
+      "family": "hot",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "desert_dunes",
+      "name": "Desert Dunes",
+      "family": "hot",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "oasis",
+      "name": "Oasis",
+      "family": "hot",
+      "rollout": "catalogue",
+      "overlay": true,
+      "layer": "surface"
+    },
+    {
+      "id": "ashlands",
+      "name": "Volcanic Ashlands",
+      "family": "volcanic",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "obsidian_fields",
+      "name": "Obsidian Fields",
+      "family": "volcanic",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "fungal_forest",
+      "name": "Fungal Forest",
+      "family": "arcane",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "crystal_barrens",
+      "name": "Crystal Barrens",
+      "family": "arcane",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "blighted_land",
+      "name": "Blightlands",
+      "family": "dark",
+      "rollout": "M8",
+      "overlay": true,
+      "layer": "surface"
+    },
+    {
+      "id": "necropolis_plain",
+      "name": "Barrow Plain & Necropolis",
+      "family": "dark",
+      "rollout": "M8",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "warscar",
+      "name": "Warscar",
+      "family": "dark",
+      "rollout": "M8",
+      "overlay": true,
+      "layer": "surface"
+    },
+    {
+      "id": "coastal_cliffs",
+      "name": "Coastal Cliffs",
+      "family": "coastal",
+      "rollout": "M8",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "archipelago",
+      "name": "Sea Stacks & Archipelago",
+      "family": "coastal",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "mangrove",
+      "name": "Mangrove",
+      "family": "tropical",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "jungle",
+      "name": "Jungle",
+      "family": "tropical",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "river_delta",
+      "name": "River Delta",
+      "family": "wetland",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "skyshard_reach",
+      "name": "Skyshard Reach",
+      "family": "arcane",
+      "rollout": "catalogue",
+      "overlay": true,
+      "layer": "surface"
+    },
+    {
+      "id": "karst",
+      "name": "Karst Spires",
+      "family": "highland",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "underdeep",
+      "name": "Underdeep Caverns",
+      "family": "subterranean",
+      "rollout": "v1",
+      "overlay": false,
+      "layer": "underground"
+    }
+  ]
+}

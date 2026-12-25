@@ -1,0 +1,290 @@
+{
+  "format": "realm-dialogue/1",
+  "kind": "topics",
+  "doc": "Daggerfall-style topic menu (GAME_PLAN 4.9). Each topic says when it is offered, where its facts come from, and which symbols realise it. Every answer is assembled from live state, so the menu is the same everywhere but the answers never are (P4). Topics the speaker cannot answer still answer - with a characterful refusal or a redirect to someone who can (a real person, which is a hook).",
+  "conversation_flow": {
+    "open": [
+      "greet",
+      "deed_hook?",
+      "quirk_tic?",
+      "situation_hook?"
+    ],
+    "doc": "On open: greeting, then at most ONE deed hook (deed_surfacing.json mention rules), then the first-meeting quirk tic for notables, then, if the speaker wants something (is a wanting actor of an open Situation with urgency >= 0.5), a request hook line that unlocks the work topic. The player then picks topics/attitudes; farewell closes.",
+    "max_unprompted_lines": 3,
+    "busy_states": [
+      {
+        "when": "settlement.fire.active",
+        "symbol": "greet.busy_fire",
+        "only_topics": [
+          "places",
+          "farewell"
+        ],
+        "doc": "During a fire NPCs shout you towards the well instead of chatting (owner #8 remediation is visible)."
+      },
+      {
+        "when": "speaker.health == dying",
+        "symbol": "greet.dying",
+        "only_topics": [
+          "people",
+          "farewell"
+        ],
+        "doc": "Last words: names a kin edge or a secret Info row. Emits nothing itself."
+      },
+      {
+        "when": "opinion <= -70",
+        "symbol": "greet.hostile",
+        "only_topics": [
+          "your_deeds",
+          "farewell"
+        ],
+        "attitudes_only": true
+      }
+    ],
+    "situation_hook_symbol": "request.hook"
+  },
+  "topics": [
+    {
+      "id": "rumours",
+      "menu_symbol": "menu.rumours",
+      "offered": "always",
+      "source": "speaker Info rows with !about_player, ordered by salience x confidence, then open Situations within 1 province the speaker holds a fact about",
+      "count": "1 + (gossip-tag weight > 1.3 ? 1 : 0) + (opinion >= 30 ? 1 : 0), max 3",
+      "symbols": {
+        "intro": "rumour.intro",
+        "line": "rumour.line",
+        "situation": "rumour.situation",
+        "none": "rumour.none",
+        "outro": "rumour.outro"
+      },
+      "effects": [
+        "The player learns the fact as an Info row (hops + 1, confidence minus one rumour_decay step, distortion carried) through a journaled Inbox command `LearnFact` (proposed, DIALOGUE.md 9). This is how quests surface from talk."
+      ],
+      "doc": "Lies: if the row is FABRICATED, the line is realised exactly like a true one. Only the liar_tell transform and later contradiction reveal it."
+    },
+    {
+      "id": "people",
+      "menu_symbol": "menu.people",
+      "offered": "always; submenu lists up to 6 notables the speaker has Relationship edges with (highest |opinion| x familiarity) plus 'someone else' (free text match against known names)",
+      "source": "speaker->subject Relationship edge; Info rows with that subject",
+      "symbols": {
+        "by_bond": {
+          "spouse": "people.spouse",
+          "kin": "people.kin",
+          "lover": "people.lover",
+          "rival": "people.rival",
+          "mentor": "people.mentor",
+          "debt": "people.debt",
+          "liege": "people.liege",
+          "oath": "people.oath"
+        },
+        "by_opinion": {
+          "high": "people.likes",
+          "mid": "people.neutral",
+          "low": "people.dislikes"
+        },
+        "dead": "people.dead",
+        "unknown": "people.unknown",
+        "trait_gossip": "people.trait_gossip"
+      },
+      "trait_gossip_doc": "If familiarity >= 120, the speaker describes the subject's most extreme trait pole (|t| >= 50) via people.trait_gossip with {subject.pole} bound - this is how the 8 traits become perceivable second-hand (P3)."
+    },
+    {
+      "id": "places",
+      "menu_symbol": "menu.places",
+      "offered": "always",
+      "source": "Sites and Settlements the speaker knows (residence province + Info rows' places); directions from the road graph",
+      "symbols": {
+        "directions": "places.directions",
+        "dark_warning": "places.dark_warning",
+        "lair_warning": "places.lair_warning",
+        "unknown": "places.unknown",
+        "local_landmark": "places.landmark",
+        "biome_lore": "smalltalk.biome"
+      },
+      "doc": "Dark sites (Site.dark != 0) always get a warning line keyed by the dark bit, gated by content.gore for wording, never for existence."
+    },
+    {
+      "id": "work",
+      "menu_symbol": "menu.work",
+      "offered": "speaker is a wanting actor, giver, or guild/temple/noble job source; else redirect",
+      "source": "Situation + QuestInstance (GAME_PLAN 4.8)",
+      "symbols": {
+        "offer": "request.offer",
+        "by_kind_prefix": "request.kind.",
+        "urgency": "request.urgency",
+        "reward": "request.reward",
+        "accept": "request.accepted",
+        "decline_reply": "request.declined",
+        "redirect": "request.redirect",
+        "nothing": "request.nothing",
+        "moot": "request.moot",
+        "progress": "request.progress",
+        "done": "request.thanks",
+        "deadline": "request.deadline_named",
+        "plead": "request.giver_pleads"
+      },
+      "beat_symbols": {
+        "doc": "Keyed by quest template id (data/quests/story_templates.json, dark_templates.json). Any template id with no entry here uses request.beat.<id> if the theme defines it, else falls back to the template's first text_templates beat.",
+        "lying_giver": "request.beat.lying_giver",
+        "sympathetic_target": "request.beat.sympathetic_target",
+        "third_party_opposes": "request.beat.third_party_opposes",
+        "cursed_item": "request.beat.cursed_item",
+        "trap_reward": "request.beat.trap_reward",
+        "doesnt_want_found": "request.beat.doesnt_want_found",
+        "rival_adventurer": "request.beat.rival_adventurer",
+        "double_hire": "request.beat.double_hire",
+        "hidden_culprit": "request.beat.hidden_culprit",
+        "wrong_monster": "request.beat.wrong_monster",
+        "too_late_already": "request.beat.too_late_already",
+        "the_proud_refuse": "request.beat.the_proud_refuse",
+        "ticking_hostage": "request.beat.ticking_hostage",
+        "named_beast_bounty": "request.beat.named_beast_bounty",
+        "contest": "request.beat.contest",
+        "treasure_rumour": "request.beat.treasure_rumour"
+      },
+      "clock_doc": "As the Situation clock runs down, request.urgency fragments with `situation.urgency >= x` take over: the giver visibly despairs (P2 visible clock)."
+    },
+    {
+      "id": "your_deeds",
+      "menu_symbol": "menu.deeds",
+      "offered": "speaker holds >= 1 Info row with fact.about_player",
+      "source": "deed_surfacing.json",
+      "symbols": {
+        "intro": "deeds.intro",
+        "none": "deeds.none",
+        "react_prefix": "deeds.react.",
+        "legend": "deeds.legend"
+      }
+    },
+    {
+      "id": "prices",
+      "menu_symbol": "menu.prices",
+      "offered": "speaker.role in [merchant, artisan, farmer, fisher, laborer, herder, miner] or place.building_role in [market, tavern]",
+      "source": "settlement price vs price_smoothed; causes of the largest PriceShock event",
+      "symbols": {
+        "up": "prices.up",
+        "down": "prices.down",
+        "stable": "prices.stable",
+        "scarce": "prices.scarce",
+        "glut": "prices.glut",
+        "cause": "prices.cause",
+        "advice": "prices.advice"
+      },
+      "doc": "Price talk always tries to name a cause from the Event log ('since the granary burned'), so the economy explains itself (P3)."
+    },
+    {
+      "id": "news",
+      "menu_symbol": "menu.news",
+      "offered": "rel.days_since_last_talk >= 3 or player away from settlement >= 3 days",
+      "source": "Events at this settlement since the player's last visit with base_importance >= chronicle.importance_threshold * 0.5, max 4",
+      "symbols": {
+        "intro": "news.intro",
+        "item": "news.item",
+        "none": "news.none"
+      }
+    },
+    {
+      "id": "self",
+      "menu_symbol": "menu.self",
+      "offered": "always",
+      "source": "speaker role, household, ambitions, visible quirks, faith, wealth tier, wounds",
+      "symbols": {
+        "role": "self.role",
+        "ambition": "self.ambition",
+        "no_ambition": "self.content",
+        "household": "self.household",
+        "quirk": "self.quirk",
+        "faith": "self.faith",
+        "wound": "self.wound",
+        "secret_dodge": "self.secret_dodge"
+      },
+      "doc": "A secret(tag) quirk makes the speaker dodge; a high-familiarity or charmed speaker may confess it (self.secret_confess), which creates an Info row and can seed a Situation."
+    },
+    {
+      "id": "ruler",
+      "menu_symbol": "menu.ruler",
+      "offered": "always",
+      "source": "speaker opinion of settlement owner faction leader; active policies; Info rows about plots (if speaker is in the plot or holds the fact)",
+      "symbols": {
+        "praise": "politics.ruler_praise",
+        "complain": "politics.ruler_complain",
+        "policy": "politics.policy",
+        "war": "politics.war",
+        "plot_hint": "politics.plot_hint",
+        "succession": "politics.succession",
+        "fear_to_speak": "politics.fear_to_speak"
+      },
+      "doc": "Under harsh law (politics.law_harshness >= 1.4) Timid speakers with low opinion of the ruler use politics.fear_to_speak instead of complaining - the law is heard in what people won't say."
+    },
+    {
+      "id": "faith",
+      "menu_symbol": "menu.faith",
+      "offered": "always",
+      "source": "speaker faith vs settlement faith; heresy Situations; sanctity events (desecration, consecration) known",
+      "symbols": {
+        "devout": "faith.devout",
+        "lapsed": "faith.lapsed",
+        "heretic_hidden": "faith.heretic_hidden",
+        "on_player_glow": "faith.player_glow",
+        "on_necromancy": "faith.necromancy",
+        "desecration": "faith.desecration"
+      }
+    },
+    {
+      "id": "weather",
+      "menu_symbol": "menu.smalltalk",
+      "offered": "always (shown as 'small talk')",
+      "source": "place.weather, season, biome ambience and quirks, festival",
+      "symbols": {
+        "weather": "smalltalk.weather",
+        "season": "smalltalk.season",
+        "biome": "smalltalk.biome",
+        "festival": "smalltalk.festival",
+        "biome_quirk": "smalltalk.biome_quirk"
+      }
+    },
+    {
+      "id": "why",
+      "menu_symbol": "menu.why",
+      "offered": "follow-up after any line that realised a fact with a non-zero cause",
+      "source": "fact.cause / fact.enabling, only if the speaker holds an Info row for that cause event; otherwise a trait-coloured guess",
+      "symbols": {
+        "known": "why.known",
+        "enabling": "why.enabling",
+        "player_linked": "why.player_linked",
+        "guess_prefix": "why.guess."
+      },
+      "guess_by_pole": {
+        "pious": "why.guess.pious",
+        "profane": "why.guess.profane",
+        "greedy": "why.guess.greedy",
+        "cruel": "why.guess.cruel",
+        "fickle": "why.guess.fickle",
+        "timid": "why.guess.timid",
+        "default": "why.guess.default"
+      },
+      "doc": "The in-world 'Why?' link of GAME_PLAN 4.2. If the cause chain reaches a PLAYER_INVOLVED event within 12 hops and the speaker knows that link, why.player_linked fires: the butterfly effect said out loud."
+    },
+    {
+      "id": "trade",
+      "menu_symbol": "menu.trade",
+      "offered": "speaker sells or buys (merchant, artisan, tavern keeper, fence if criminal and opinion >= 0)",
+      "source": "attitudes.json haggle model",
+      "symbols": {
+        "open": "haggle.open"
+      }
+    },
+    {
+      "id": "farewell",
+      "menu_symbol": "menu.farewell",
+      "offered": "always",
+      "symbols": {
+        "line": "farewell.line"
+      }
+    }
+  ],
+  "refusal": {
+    "symbol": "refusal.any",
+    "doc": "Any topic the speaker won't answer realises refusal.any with {refusal.reason} chosen by: opinion <= -70 hostile; strikes max fed_up; busy_state busy; speaker lacks the fact and timid not_my_business; dark/lair place and timid too_dangerous; familiarity < 20 and topic in [people, ruler] no_trust; greedy >= 60 and gossip topic price; temple + pious >= 50 pious; harsh law + ruler topic law; loyal >= 60 and question about liege loyal; night + indoors night; recent kin Death grief."
+  }
+}

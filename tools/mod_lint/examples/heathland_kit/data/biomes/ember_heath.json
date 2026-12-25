@@ -1,0 +1,470 @@
+{
+ "schema": "realm-biome/1",
+ "id": "ember_heath",
+ "name": "Ember Heath",
+ "family": "temperate",
+ "tagline": "Low heather and peat hags that smoulder through dry summers.",
+ "rollout": "v1",
+ "default_weight": 3.0,
+ "habitability": 1.0,
+ "tone": {
+  "whimsy": 0.9,
+  "dread": 0.15
+ },
+ "placement": {
+  "temperature_c": [
+   7,
+   15
+  ],
+  "rainfall": [
+   0.45,
+   0.75
+  ],
+  "elevation_m": [
+   2,
+   120
+  ],
+  "slope_max": 0.35,
+  "coast": "any",
+  "river": "prefer",
+  "adjacency": {
+   "prefers": [
+    "temperate_meadow",
+    "highland_moor"
+   ],
+   "avoids": [
+    "glacier"
+   ]
+  },
+  "min_patch_km2": 0.5,
+  "layer": "surface"
+ },
+ "terrain": {
+  "base_height_m": 20,
+  "relief_m": 18,
+  "roughness": 0.35,
+  "octaves": 4,
+  "domain_warp": 0.25,
+  "ridge": 0.0,
+  "terrace_m": 0.0,
+  "erosion": 0.6,
+  "features": [
+   "hedgerow_banks",
+   "sunken_lanes",
+   "field_strips"
+  ],
+  "strata": [
+   {
+    "group": "dirt",
+    "depth_m": 0.8
+   },
+   {
+    "group": "soil",
+    "depth_m": 1.5
+   },
+   {
+    "group": "strata",
+    "depth_m": 6
+   },
+   {
+    "group": "stone",
+    "depth_m": 999
+   }
+  ]
+ },
+ "palette": {
+  "inherit": [
+   "grass",
+   "tuft",
+   "flower",
+   "dirt",
+   "soil",
+   "path",
+   "wheat",
+   "crop",
+   "hay",
+   "oak",
+   "oakleaf",
+   "bush",
+   "pebble"
+  ],
+  "groups": {
+   "heather": {
+    "hex": [
+     "#7a3f6e",
+     "#8e4c80",
+     "#a65e94"
+    ],
+    "sway": 0.6,
+    "glow": false,
+    "surface": "LEAF"
+   },
+   "peat": {
+    "hex": [
+     "#2a1c14",
+     "#36251a",
+     "#432e20"
+    ],
+    "sway": 0.0,
+    "glow": false,
+    "surface": "GRASS"
+   },
+   "gorse": {
+    "hex": [
+     "#c9a21c",
+     "#b58f16",
+     "#ddb838",
+     "#3e5a1e"
+    ],
+    "sway": 0.3,
+    "glow": false,
+    "surface": "LEAF"
+   }
+  },
+  "roles": {
+   "top": "grass",
+   "sub": "dirt",
+   "deep": "strata",
+   "cliff": "stone",
+   "path": "path",
+   "shore": "sand",
+   "accent": "heather"
+  }
+ },
+ "water": {
+  "tint": "#3e6a6e",
+  "clarity": 0.7,
+  "behaviour": "flowing",
+  "freezes_in_winter": true
+ },
+ "flora": [
+  {
+   "species": "field_oak",
+   "op": "oak",
+   "density_per_ha": 1.2,
+   "slope": [
+    0,
+    0.3
+   ],
+   "wetness": [
+    0.2,
+    0.8
+   ],
+   "altitude": [
+    0,
+    1
+   ],
+   "cluster": 0.1,
+   "scale": [
+    0.9,
+    1.3
+   ]
+  },
+  {
+   "species": "hedgerow",
+   "op": "bush",
+   "density_per_ha": 40,
+   "slope": [
+    0,
+    0.4
+   ],
+   "wetness": [
+    0,
+    1
+   ],
+   "altitude": [
+    0,
+    1
+   ],
+   "cluster": 0.95,
+   "scale": [
+    0.8,
+    1.4
+   ],
+   "recipe": "bush rows along field-strip edges",
+   "palette": {
+    "bush": "hedge"
+   }
+  },
+  {
+   "species": "hawthorn",
+   "op": "planned:hawthorn",
+   "density_per_ha": 3,
+   "slope": [
+    0,
+    0.4
+   ],
+   "wetness": [
+    0.2,
+    0.8
+   ],
+   "altitude": [
+    0,
+    1
+   ],
+   "cluster": 0.6,
+   "scale": [
+    0.6,
+    1.0
+   ],
+   "recipe": "short crooked taper trunk (bark) + flat blob crown (bush) + white flower speckle (stem)"
+  }
+ ],
+ "ground_cover": [
+  {
+   "group": "tuft",
+   "density": 0.35,
+   "where": "flat"
+  },
+  {
+   "group": "buttercup",
+   "density": 0.06,
+   "where": "flat"
+  },
+  {
+   "group": "clover",
+   "density": 0.08,
+   "where": "flat"
+  },
+  {
+   "group": "flower",
+   "density": 0.04,
+   "where": "flat"
+  },
+  {
+   "group": "wheat",
+   "density": 0.0,
+   "where": "fields_only"
+  }
+ ],
+ "fauna": {
+  "critters": [
+   "rabbit",
+   "hedgehog",
+   "field_mouse",
+   "butterfly"
+  ],
+  "game": [
+   "deer",
+   "boar"
+  ],
+  "birds": [
+   "skylark",
+   "crow",
+   "barn_owl"
+  ]
+ },
+ "monsters": [
+  {
+   "species": "barrow_wight",
+   "weight": 1,
+   "family": "undead",
+   "lair": "barrow",
+   "matter_hook": "repelled by sanctity; chills (negative heat) on touch",
+   "night_only": true
+  },
+  {
+   "species": "hedge_goblin",
+   "weight": 3,
+   "family": "goblinoid",
+   "lair": "warren",
+   "matter_hook": "steals tools; torches thatch when cornered",
+   "night_only": false
+  },
+  {
+   "species": "black_dog",
+   "weight": 1,
+   "family": "spirit",
+   "lair": "crossroads",
+   "matter_hook": "appears at gibbets; fear aura",
+   "night_only": true
+  }
+ ],
+ "weather": {
+  "fronts": {
+   "clear": 4,
+   "cloudy": 3,
+   "drizzle": 2,
+   "rain": 2,
+   "downpour": 0.6,
+   "storm": 0.4
+  },
+  "fog": 0.15,
+  "wind_mult": 1.0,
+  "light_tint": "#fff2d8",
+  "sky_tint": "#9cc8ee",
+  "specials": [
+   {
+    "id": "summer_haze",
+    "weight": 0.2,
+    "doc": "golden haze; long shadows; bees louder"
+   }
+  ],
+  "season_amplitude": 1.0
+ },
+ "matter": {
+  "ambient_c": {
+   "day": 19,
+   "night": 9,
+   "season_swing": 9
+  },
+  "humidity": 0.55,
+  "ground_soak": 0.35,
+  "dry_rate_mult": 1.0,
+  "fire_spread_mult": 1.0,
+  "sanctity_bias": 0.05,
+  "notes": "Hay and thatch are the main fuel; dry August meadows spread fire fast."
+ },
+ "pois": [
+  {
+   "poi": "windmill",
+   "weight": 4
+  },
+  {
+   "poi": "wayshrine",
+   "weight": 3
+  },
+  {
+   "poi": "standing_stones",
+   "weight": 1.5
+  },
+  {
+   "poi": "gallows_hill",
+   "weight": 1.5
+  },
+  {
+   "poi": "gibbet_cage",
+   "weight": 1.0
+  },
+  {
+   "poi": "plague_pit",
+   "weight": 0.6
+  },
+  {
+   "poi": "barrow",
+   "weight": 0.8
+  },
+  {
+   "poi": "toll_bridge",
+   "weight": 1.0
+  },
+  {
+   "poi": "battlefield",
+   "weight": 0.5
+  }
+ ],
+ "settlement": {
+  "materials": {
+   "walls": [
+    "daub",
+    "drystone"
+   ],
+   "frame": "oak",
+   "roof": "thatch"
+  },
+  "foundation_type": "stone_footing",
+  "roof_styles": [
+   {
+    "style": "thatch_steep",
+    "weight": 6
+   },
+   {
+    "style": "thatch_hipped",
+    "weight": 2
+   },
+   {
+    "style": "shingle",
+    "weight": 1
+   }
+  ],
+  "layout_bias": "scattered_crofts",
+  "economy": {
+   "grain": 1.6,
+   "meat_fish": 0.8,
+   "timber": 0.7,
+   "stone": 0.6,
+   "iron": 0.3,
+   "cloth": 1.0,
+   "luxury": 0.6,
+   "extended": {
+    "ale": 1.2,
+    "honey": 1.0
+   }
+  },
+  "special_buildings": [],
+  "max_tier": "metropolis",
+  "notes": "Low crofts behind turf banks; peat stacks by every door."
+ },
+ "quirks": [
+  {
+   "id": "haymaking",
+   "kind": "visual",
+   "doc": "Fields cycle sown -> green -> gold -> stooks -> stubble with the season; stooks are fuel.",
+   "systems": [
+    "content.flora",
+    "weather"
+   ],
+   "knob": "biomes.quirk_intensity",
+   "rng_stream": "biome.quirks"
+  },
+  {
+   "id": "hedgerow_cover",
+   "kind": "gameplay",
+   "doc": "Hedgerow banks block sight lines: stealth +, ambushes on sunken lanes.",
+   "systems": [
+    "player",
+    "combat"
+   ],
+   "knob": "biomes.quirk_intensity",
+   "rng_stream": "biome.quirks",
+   "params": {
+    "stealth_bonus": 0.25
+   }
+  },
+  {
+   "id": "market_day",
+   "kind": "gameplay",
+   "doc": "Every 7th day hamlets hold a market; prices settle and rumours spread 2x.",
+   "systems": [
+    "chronicle.economy",
+    "chronicle.people"
+   ],
+   "knob": "biomes.quirk_intensity",
+   "rng_stream": "biome.quirks",
+   "params": {
+    "rumor_mult": 2.0
+   }
+  }
+ ],
+ "ambience": {
+  "music": [
+   "pastoral",
+   "lute",
+   "recorder"
+  ],
+  "day": [
+   "skylark",
+   "bees",
+   "wind_grass",
+   "distant_cowbell"
+  ],
+  "night": [
+   "crickets",
+   "barn_owl",
+   "fox_bark"
+  ],
+  "tags": [
+   "whimsical",
+   "safe"
+  ]
+ },
+ "distinct_from": "The baseline: green-gold, open and safe; every other biome is defined against it.",
+ "rng_streams": [
+  "worldgen.biome",
+  "content.flora",
+  "worldgen.poi",
+  "weather.fronts",
+  "biome.quirks",
+  "monsters.lairs"
+ ]
+}

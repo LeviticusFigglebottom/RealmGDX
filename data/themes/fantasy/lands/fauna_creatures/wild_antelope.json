@@ -1,0 +1,3 @@
+{"id": "wild_antelope", "extends": "deer", "doc": "An oryx, saiga or pronghorn of the dry lands: the deer's frame in pale sand and white (cloud L fauna).",
+ "colors": {"coat": "#c8a874", "deep": "#a0845a", "light": "#e8dcc0", "points": "#3a2e26", "rump": "#f0ebe0", "inner": "#efe6d4"},
+ "coats": {"sand": {}, "tawny": {"colors": {"coat": "#b08a5a"}}}}

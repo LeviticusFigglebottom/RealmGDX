@@ -1,0 +1,50 @@
+{
+  "format": "realm-election-campaigns",
+  "schema_version": 1,
+  "doc": "GAPS G-45 (Player-facing elections & campaigns, Pillar P8 NPC-cheap). Pure data driving ElectionCampaignSim (game/politics/election_campaign_sim.gd): platforms, elector trait-fit weights, rank gate, lobby/bribe/smear/speech bounds, and witness scandal penalties.",
+  "default_campaign_days": 14,
+  "min_stand_rank": 2,
+  "bribe_min_units": 25,
+  "bribe_max_bonus_bp": 450,
+  "bribe_scandal_witness_bp": 320,
+  "lobby_bonus_bp": 140,
+  "lobby_cooldown_days": 1,
+  "smear_penalty_bp": 180,
+  "smear_backfire_bp": 240,
+  "speech_max_momentum_bp": 260,
+  "speech_cooldown_days": 2,
+  "bond_weights_bp": {
+    "oath": 260,
+    "debt": 220,
+    "bribe": 100,
+    "kin": 180,
+    "rival": -320
+  },
+  "platforms": [
+    {
+      "id": "low_levy",
+      "label": "Lower Dues & Open Stalls",
+      "trait_weights": {"greedy": 3, "kind": 2, "honest": 1, "ambitious": -1}
+    },
+    {
+      "id": "strong_watch",
+      "label": "Stronger Walls & Watch",
+      "trait_weights": {"bold": 3, "loyal": 3, "hot": 1, "greedy": -1}
+    },
+    {
+      "id": "civic_alms",
+      "label": "Civic Relief & Granary Reserve",
+      "trait_weights": {"kind": 4, "pious": 3, "honest": 2, "greedy": -2}
+    },
+    {
+      "id": "realm_expansion",
+      "label": "Assertive Frontier Charter",
+      "trait_weights": {"ambitious": 4, "bold": 3, "hot": 2, "kind": -2}
+    },
+    {
+      "id": "custom_and_oath",
+      "label": "Old Customs & Strict Oaths",
+      "trait_weights": {"pious": 3, "loyal": 3, "honest": 3, "ambitious": -1}
+    }
+  ]
+}

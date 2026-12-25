@@ -1,0 +1,36 @@
+{
+ "items": {
+  "heath_charm": {
+   "tags": [
+    "luxury"
+   ],
+   "value": 3.0,
+   "uses": [
+    "trophy",
+    "charm"
+   ],
+   "doc": "A twist of heather and peat-black wire, given for help with the peat.",
+   "stack": 1,
+   "unique": true
+  }
+ },
+ "hoards": {
+  "heath_gift": {
+   "rolls": [
+    1,
+    1
+   ],
+   "table": [
+    {
+     "item": "heath_charm",
+     "weight": 1,
+     "count": [
+      1,
+      1
+     ]
+    }
+   ],
+   "doc": "The heathland kit's errand reward."
+  }
+ }
+}

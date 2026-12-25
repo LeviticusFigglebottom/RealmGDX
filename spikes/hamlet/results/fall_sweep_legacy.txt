@@ -1,0 +1,15 @@
+=== M3 HAMLET COLLISION & FALL SWEEP (legacy=true) ===
+  1 coverage: 36032 of 36608 sampled columns have NO collision (chunks=9)
+  2 grid+doors: 2 spots tested (doors=1/20 skipped_doors=19), 74 falls
+  3 edges: 0 runs at 4 edges, 16 falls/escapes
+    FALL (drops, p0) at vox (132.0, 46.0, 116.0): 0.52 m under terrain
+    FALL (drops, p0) at vox (332.0, 42.0, 116.0): 0.65 m under terrain
+    FALL (drops, p0) at vox (532.0, 42.0, 116.0): 0.65 m under terrain
+    FALL (drops, p0) at vox (732.0, 46.0, 116.0): 0.71 m under terrain
+    FALL (drops, p0) at vox (932.0, 46.0, 116.0): 0.65 m under terrain
+  4 drops: 64 15m drops, 63 falls
+    FALL (two_player, p0) at vox (774.0, 42.0, 590.0): 0.53 m under terrain
+    FALL (two_player, p1) at vox (778.0, 45.0, 624.0): 0.50 m under terrain
+    FALL (two_player, p0) at vox (776.0, 41.0, 591.0): 0.59 m under terrain
+  5 two_player: 600 frames x 2 players (45 jumps), 3 falls, respawns=0, 2p_det=true
+LEGACY NEGATIVE CONTROL: FAIL AS INTENDED (CONTROL PASS) (36188 falls, 36032 missing cols, 78.3s)

@@ -1,0 +1,1293 @@
+{
+ "schema": "realm-culture-text/1",
+ "culture": "fjordfolk",
+ "display": {
+  "name": "Fjordfolk",
+  "adjective": "Fjordish",
+  "plural": "the Fjordfolk",
+  "homeland": "the Fells and Fjords",
+  "language": "Norrtongue"
+ },
+ "summary": "Longhouse people of pine slopes, fjords and snow: turf roofs, carved beast-head gables, oaths sworn on rings and feuds settled at the thing.",
+ "blurb": "Long halls under turf, oaths sworn on silver rings, and a horn that sounds for fire, war and dinner alike.",
+ "names": {
+  "min_len": 3,
+  "max_len": 12,
+  "capitalize": "words",
+  "forbid": [
+   "(\\w{2,3})\\1",
+   "aa(?!r)",
+   "jj",
+   "ii",
+   "vv",
+   "mm",
+   "rr(?!$)",
+   "aing"
+  ],
+  "rules": {
+   "family": [
+    [
+     "<froot_default>ing",
+     2
+    ],
+    [
+     "<nm_root>ung",
+     2
+    ],
+    [
+     "<froot_default>ung",
+     1
+    ],
+    [
+     "<nm_root>ling",
+     1
+    ]
+   ],
+   "given_m": [
+    [
+     "<nm_root><nm_end>",
+     6
+    ],
+    [
+     "<nm_single>",
+     2
+    ]
+   ],
+   "nm_root": [
+    [
+     "Ulf",
+     1
+    ],
+    [
+     "Bjar",
+     1
+    ],
+    [
+     "Hak",
+     1
+    ],
+    [
+     "Sig",
+     1
+    ],
+    [
+     "Eyv",
+     1
+    ],
+    [
+     "Gunn",
+     1
+    ],
+    [
+     "Ket",
+     1
+    ],
+    [
+     "Orm",
+     1
+    ],
+    [
+     "Ragn",
+     1
+    ],
+    [
+     "Sven",
+     1
+    ],
+    [
+     "Tor",
+     1
+    ],
+    [
+     "Vig",
+     1
+    ],
+    [
+     "Arn",
+     1
+    ],
+    [
+     "Brand",
+     1
+    ],
+    [
+     "Grim",
+     1
+    ],
+    [
+     "Hal",
+     1
+    ],
+    [
+     "Ing",
+     1
+    ],
+    [
+     "Leif",
+     1
+    ],
+    [
+     "Skeg",
+     1
+    ],
+    [
+     "Hrafn",
+     1
+    ],
+    [
+     "Stein",
+     1
+    ],
+    [
+     "Orv",
+     1
+    ],
+    [
+     "Thrand",
+     1
+    ],
+    [
+     "As",
+     1
+    ]
+   ],
+   "nm_end": [
+    [
+     "ald",
+     3
+    ],
+    [
+     "ulf",
+     2
+    ],
+    [
+     "mund",
+     2
+    ],
+    [
+     "bjorn",
+     2
+    ],
+    [
+     "ar",
+     2
+    ],
+    [
+     "ir",
+     2
+    ],
+    [
+     "i",
+     1
+    ],
+    [
+     "geir",
+     2
+    ],
+    [
+     "stein",
+     1
+    ],
+    [
+     "vard",
+     1
+    ],
+    [
+     "kel",
+     2
+    ]
+   ],
+   "nm_single": [
+    [
+     "Orm",
+     1
+    ],
+    [
+     "Ulf",
+     1
+    ],
+    [
+     "Grim",
+     1
+    ],
+    [
+     "Brand",
+     1
+    ],
+    [
+     "Leif",
+     1
+    ],
+    [
+     "Skeggi",
+     1
+    ],
+    [
+     "Toki",
+     1
+    ],
+    [
+     "Hrafn",
+     1
+    ],
+    [
+     "Kolbein",
+     1
+    ],
+    [
+     "Ketil",
+     1
+    ],
+    [
+     "Ari",
+     1
+    ]
+   ],
+   "given_f": [
+    [
+     "<nf_root><nf_end>",
+     6
+    ],
+    [
+     "<nf_single>",
+     2
+    ]
+   ],
+   "nf_root": [
+    [
+     "Ast",
+     1
+    ],
+    [
+     "Gud",
+     1
+    ],
+    [
+     "Hild",
+     1
+    ],
+    [
+     "Ingi",
+     1
+    ],
+    [
+     "Ragn",
+     1
+    ],
+    [
+     "Sig",
+     1
+    ],
+    [
+     "Thyr",
+     1
+    ],
+    [
+     "Yr",
+     1
+    ],
+    [
+     "Fre",
+     1
+    ],
+    [
+     "Bryn",
+     1
+    ],
+    [
+     "As",
+     1
+    ],
+    [
+     "Ulf",
+     1
+    ],
+    [
+     "Sol",
+     1
+    ],
+    [
+     "Hel",
+     1
+    ],
+    [
+     "Tor",
+     1
+    ],
+    [
+     "Dag",
+     1
+    ],
+    [
+     "Gun",
+     1
+    ],
+    [
+     "Eyd",
+     1
+    ]
+   ],
+   "nf_end": [
+    [
+     "rid",
+     3
+    ],
+    [
+     "hild",
+     2
+    ],
+    [
+     "dis",
+     2
+    ],
+    [
+     "a",
+     2
+    ],
+    [
+     "run",
+     2
+    ],
+    [
+     "veig",
+     1
+    ],
+    [
+     "ny",
+     1
+    ],
+    [
+     "borg",
+     1
+    ],
+    [
+     "laug",
+     1
+    ]
+   ],
+   "nf_single": [
+    [
+     "Yrsa",
+     1
+    ],
+    [
+     "Tova",
+     1
+    ],
+    [
+     "Aud",
+     1
+    ],
+    [
+     "Groa",
+     1
+    ],
+    [
+     "Una",
+     1
+    ],
+    [
+     "Asa",
+     1
+    ],
+    [
+     "Helga",
+     1
+    ],
+    [
+     "Sif",
+     1
+    ],
+    [
+     "Edda",
+     1
+    ]
+   ],
+   "settlement": [
+    [
+     "<froot_{biome_family}><fsuf_{found}>",
+     8,
+     ""
+    ],
+    [
+     "<fpre> <froot_{biome_family}><fsuf_{found}>",
+     1
+    ]
+   ],
+   "fpre": [
+    [
+     "Stor",
+     1,
+     "great"
+    ],
+    [
+     "Litla",
+     1,
+     "little"
+    ],
+    [
+     "Gamla",
+     1,
+     "old"
+    ],
+    [
+     "Nyr",
+     1,
+     "new"
+    ]
+   ],
+   "froot_default": [
+    [
+     "Rav",
+     1,
+     "raven"
+    ],
+    [
+     "Ulf",
+     1,
+     "wolf"
+    ],
+    [
+     "Kald",
+     1,
+     "cold"
+    ],
+    [
+     "Svart",
+     1,
+     "black"
+    ],
+    [
+     "Hvit",
+     1,
+     "white"
+    ],
+    [
+     "Bjorn",
+     1,
+     "bear"
+    ],
+    [
+     "Elg",
+     1,
+     "elk"
+    ],
+    [
+     "Fisk",
+     1,
+     "fish"
+    ],
+    [
+     "Lang",
+     1,
+     "long"
+    ],
+    [
+     "Ask",
+     1,
+     "ash"
+    ],
+    [
+     "Grof",
+     1,
+     "deep"
+    ],
+    [
+     "Rauda",
+     1,
+     "red"
+    ],
+    [
+     "Gull",
+     1,
+     "gold"
+    ],
+    [
+     "Haug",
+     1,
+     "mound"
+    ],
+    [
+     "Ein",
+     1,
+     "lonely"
+    ],
+    [
+     "Sol",
+     1,
+     "sun"
+    ]
+   ],
+   "froot_cold": [
+    [
+     "Is",
+     1,
+     "ice"
+    ],
+    [
+     "Sno",
+     1,
+     "snow"
+    ],
+    [
+     "Frost",
+     1,
+     "frost"
+    ],
+    [
+     "Kald",
+     1,
+     "cold"
+    ],
+    [
+     "Hvit",
+     1,
+     "white"
+    ]
+   ],
+   "froot_coastal": [
+    [
+     "Sel",
+     1,
+     "seal"
+    ],
+    [
+     "Mav",
+     1,
+     "gull"
+    ],
+    [
+     "Hval",
+     1,
+     "whale"
+    ],
+    [
+     "Salt",
+     1,
+     "salt"
+    ],
+    [
+     "Brim",
+     1,
+     "surf"
+    ],
+    [
+     "Skjer",
+     1,
+     "skerry"
+    ]
+   ],
+   "froot_highland": [
+    [
+     "Fjall",
+     1,
+     "fell"
+    ],
+    [
+     "Stein",
+     1,
+     "stone"
+    ],
+    [
+     "Ul",
+     1,
+     "wolf"
+    ],
+    [
+     "Orn",
+     1,
+     "eagle"
+    ],
+    [
+     "Hog",
+     1,
+     "high"
+    ],
+    [
+     "Berg",
+     1,
+     "rock"
+    ]
+   ],
+   "froot_dark": [
+    [
+     "Draug",
+     1,
+     "dead"
+    ],
+    [
+     "Mork",
+     1,
+     "dark"
+    ],
+    [
+     "Hel",
+     1,
+     "grave"
+    ],
+    [
+     "Krak",
+     1,
+     "crow"
+    ],
+    [
+     "Bein",
+     1,
+     "bone"
+    ]
+   ],
+   "fsuf_default": [
+    [
+     "by",
+     3,
+     "farm"
+    ],
+    [
+     "stad",
+     2,
+     "stead"
+    ],
+    [
+     "heim",
+     2,
+     "home"
+    ],
+    [
+     "gard",
+     2,
+     "yard"
+    ],
+    [
+     "set",
+     1,
+     "shieling"
+    ],
+    [
+     "land",
+     1,
+     "land"
+    ],
+    [
+     "ham",
+     1,
+     "meadow"
+    ]
+   ],
+   "fsuf_ford": [
+    [
+     "vad",
+     3,
+     "ford"
+    ],
+    [
+     "bru",
+     1,
+     "bridge"
+    ]
+   ],
+   "fsuf_crossroads": [
+    [
+     "vegr",
+     2,
+     "ways"
+    ],
+    [
+     "kross",
+     1,
+     "cross"
+    ]
+   ],
+   "fsuf_mine": [
+    [
+     "grube",
+     2,
+     "pit"
+    ],
+    [
+     "berg",
+     1,
+     "mountain"
+    ],
+    [
+     "malm",
+     1,
+     "ore"
+    ]
+   ],
+   "fsuf_shrine": [
+    [
+     "hov",
+     3,
+     "temple"
+    ],
+    [
+     "vi",
+     1,
+     "holy place"
+    ],
+    [
+     "lund",
+     1,
+     "grove"
+    ]
+   ],
+   "fsuf_harbour": [
+    [
+     "vik",
+     4,
+     "bay"
+    ],
+    [
+     "nes",
+     1,
+     "headland"
+    ],
+    [
+     "havn",
+     1,
+     "harbour"
+    ],
+    [
+     "fjord",
+     1,
+     "fjord"
+    ]
+   ],
+   "region": [
+    [
+     "<froot_default><reg_end>",
+     1
+    ]
+   ],
+   "reg_end": [
+    [
+     "mark",
+     2,
+     "march"
+    ],
+    [
+     "land",
+     2,
+     "land"
+    ],
+    [
+     "heim",
+     1,
+     "home"
+    ],
+    [
+     "dal",
+     2,
+     "dale"
+    ],
+    [
+     "fold",
+     1,
+     "fold"
+    ]
+   ],
+   "realm_monarchy": [
+    [
+     "~the Kingdom ~of <region>",
+     2
+    ],
+    [
+     "<region>",
+     1
+    ]
+   ],
+   "realm_council": [
+    [
+     "~the Thing ~of <region>",
+     2
+    ],
+    [
+     "~the Free Steads ~of <region>",
+     1
+    ]
+   ],
+   "realm_theocracy": [
+    [
+     "~the Hov-Lands ~of <region>",
+     1
+    ]
+   ],
+   "realm_free_city": [
+    [
+     "~the Free Vik ~of <froot_default>vik",
+     1
+    ]
+   ],
+   "realm_chiefdom": [
+    [
+     "~the Jarldom ~of <region>",
+     3
+    ]
+   ],
+   "deity": [
+    [
+     "<god_root><god_end>",
+     3
+    ],
+    [
+     "~the <d_adj> One",
+     1
+    ]
+   ],
+   "god_root": [
+    [
+     "Thur",
+     1
+    ],
+    [
+     "Vald",
+     1
+    ],
+    [
+     "Hrim",
+     1
+    ],
+    [
+     "Skad",
+     1
+    ],
+    [
+     "Ygg",
+     1
+    ],
+    [
+     "Mun",
+     1
+    ],
+    [
+     "Ran",
+     1
+    ],
+    [
+     "Ull",
+     1
+    ],
+    [
+     "Bal",
+     1
+    ],
+    [
+     "Fjor",
+     1
+    ],
+    [
+     "Hod",
+     1
+    ],
+    [
+     "Nar",
+     1
+    ]
+   ],
+   "god_end": [
+    [
+     "r",
+     1
+    ],
+    [
+     "i",
+     1
+    ],
+    [
+     "unn",
+     1
+    ],
+    [
+     "gard",
+     1
+    ],
+    [
+     "ir",
+     1
+    ],
+    [
+     "a",
+     1
+    ],
+    [
+     "vit",
+     1
+    ],
+    [
+     "dal",
+     1
+    ]
+   ],
+   "d_adj": [
+    [
+     "One-Eyed",
+     1
+    ],
+    [
+     "Grey",
+     1
+    ],
+    [
+     "Laughing",
+     1
+    ],
+    [
+     "Drowned",
+     1
+    ],
+    [
+     "Silent",
+     1
+    ],
+    [
+     "Antlered",
+     1
+    ]
+   ]
+  }
+ },
+ "epithets": {
+  "slayer": [
+   "Wolf-Biter",
+   "Troll-Breaker",
+   "the Bold"
+  ],
+  "burner": [
+   "Hall-Burner",
+   "the Kindler"
+  ],
+  "fire_tamer": [
+   "Smoke-Eater"
+  ],
+  "rescuer": [
+   "the Steady"
+  ],
+  "hangman": [
+   "Neck-Breaker"
+  ],
+  "thief": [
+   "Quickhand",
+   "the Fox"
+  ],
+  "victor": [
+   "the Victorious",
+   "Shield-Splitter"
+  ],
+  "unlucky": [
+   "the Unlucky",
+   "Wet-Foot"
+  ],
+  "founder": [
+   "Land-Taker"
+  ],
+  "young": [
+   "the Young",
+   "Whelp"
+  ],
+  "old": [
+   "the Old",
+   "Grey-Cloak"
+  ],
+  "watchful": [
+   "Owl-Eye"
+  ],
+  "rich": [
+   "Ring-Giver",
+   "the Rich"
+  ],
+  "maimed": [
+   "One-Hand",
+   "Half-Ear",
+   "Wooden-Leg"
+  ],
+  "good": [
+   "the Good"
+  ],
+  "cruel": [
+   "Blood-Axe",
+   "the Grim"
+  ]
+ },
+ "titles": {
+  "ruler": {
+   "monarchy": [
+    "King",
+    "Queen"
+   ],
+   "council": [
+    "Lawspeaker"
+   ],
+   "theocracy": [
+    "High Godi"
+   ],
+   "free_city": [
+    "Vik-Reeve"
+   ],
+   "chiefdom": [
+    "Jarl"
+   ]
+  },
+  "heir": [
+   "Athling"
+  ],
+  "noble": [
+   "Hersir"
+  ],
+  "priest": [
+   "Godi",
+   "Gydja"
+  ],
+  "guard": [
+   "Housecarl"
+  ],
+  "executioner": [
+   "Axeman"
+  ],
+  "gravedigger": [
+   "Barrow-Warden"
+  ],
+  "healer": [
+   "Herb-Wife",
+   "Bone-Setter"
+  ],
+  "official": [
+   "Steward"
+  ],
+  "scholar": [
+   "Rune-Master"
+  ],
+  "merchant": [
+   "Trader"
+  ]
+ },
+ "deities": {
+  "storm_father": {
+   "name": "Thundvald",
+   "epithets": [
+    "the Hammer in the Cloud",
+    "Who Splits the Pine"
+   ],
+   "symbol": "a short-handled hammer"
+  },
+  "ice_widow": {
+   "name": "Hrimdis",
+   "epithets": [
+    "the White Hand",
+    "Who Takes the Old in Their Sleep"
+   ],
+   "symbol": "an open white hand"
+  },
+  "sea_grandmother": {
+   "name": "Ranna",
+   "epithets": [
+    "Net-Mother",
+    "Who Keeps the Drowned"
+   ],
+   "symbol": "a knotted net"
+  }
+ },
+ "holidays": {
+  "winternights": {
+   "name": "Winternights",
+   "bark": [
+    "Pour some for the barrow, it's only polite."
+   ]
+  },
+  "midwinter_blot": {
+   "name": "Midwinter Blot",
+   "bark": [
+    "Swear it on the ring or don't swear it at all."
+   ]
+  },
+  "thing_moot": {
+   "name": "the Thing",
+   "bark": [
+    "Bring your grievance to the thing, not to my door."
+   ]
+  },
+  "suns_return": {
+   "name": "Sun's Return",
+   "bark": [
+    "There! See it on the ridge? Light the fires!"
+   ]
+  },
+  "ship_burning": {
+   "name": "the Ship-Fire",
+   "bark": [
+    "He goes out on the water, as he came."
+   ]
+  }
+ },
+ "proverbs": [
+  "Cattle die, kinsmen die; the name never dies.",
+  "A bad night has an end.",
+  "Count your enemies before your coins.",
+  "The hall is warmest when the door is barred.",
+  "Better a wet boot than a dry grave."
+ ],
+ "greetings": [
+  "Hail, stranger. Ale first, questions after.",
+  "Whose son are you, then?",
+  "Stamp the snow off before you come in."
+ ],
+ "eras": {
+  "war": [
+   [
+    "~the Winters ~of the <froot_default> Axe",
+    1
+   ],
+   [
+    "~the Wolf-Age",
+    1
+   ]
+  ],
+  "reign": [
+   [
+    "~the Winters ~of {ruler}",
+    1
+   ]
+  ],
+  "plague": [
+   [
+    "~the Grey Winters",
+    1
+   ]
+  ],
+  "golden_age": [
+   [
+    "~the Ring-Rich Years",
+    1
+   ]
+  ]
+ },
+ "samples": {
+  "note": "Golden outputs of the reference realiser (docs/CULTURES.md 5) with name_seed = (u32)mix64((salt << 20) + i*7919 + 13), salt = sum of the culture id's character codes. A port must reproduce these exactly.",
+  "given_m": [
+   "Svengeir",
+   "Ormbjorn",
+   "Ingir",
+   "Orm",
+   "Ari",
+   "Ulf",
+   "Ketil",
+   "Ketar",
+   "Ormvard",
+   "Hrafnbjorn"
+  ],
+  "given_f": [
+   "Eydhild",
+   "Thyrlaug",
+   "Una",
+   "Gudhild",
+   "Ulfny",
+   "Asveig",
+   "Una",
+   "Solny",
+   "Tova",
+   "Guddis"
+  ],
+  "full_names": [
+   "Viggeir Leifson",
+   "Helga Grimdotter",
+   "Orvmund Arison",
+   "Torveig Tokidotter",
+   "Leifar Torbjornson",
+   "Ragndis Tokidotter"
+  ],
+  "settlements": [
+   {
+    "name": "Fjallstad",
+    "gloss": "fell stead",
+    "founding_reason": "found.default",
+    "biome": "pine_upland"
+   },
+   {
+    "name": "Hvitvad",
+    "gloss": "white ford",
+    "founding_reason": "found.ford",
+    "biome": "taiga"
+   },
+   {
+    "name": "Brimvegr",
+    "gloss": "surf ways",
+    "founding_reason": "found.crossroads",
+    "biome": "coastal_cliffs"
+   },
+   {
+    "name": "Hvitberg",
+    "gloss": "white mountain",
+    "founding_reason": "found.mine",
+    "biome": "birch_hills"
+   },
+   {
+    "name": "Brimlund",
+    "gloss": "surf grove",
+    "founding_reason": "found.shrine",
+    "biome": "archipelago"
+   },
+   {
+    "name": "Kaldvik",
+    "gloss": "cold bay",
+    "founding_reason": "found.harbour",
+    "biome": "tundra"
+   },
+   {
+    "name": "Frostby",
+    "gloss": "frost farm",
+    "founding_reason": "found.default",
+    "biome": "glacier"
+   },
+   {
+    "name": "Steinset",
+    "gloss": "stone shieling",
+    "founding_reason": "found.default",
+    "biome": "pine_upland"
+   }
+  ],
+  "realms": {
+   "monarchy": "Raudamark",
+   "council": "the Thing of Langdal",
+   "theocracy": "the Hov-Lands of Raudaland",
+   "free_city": "the Free Vik of Svartvik",
+   "chiefdom": "the Jarldom of Hvitland"
+  },
+  "generated_deities": [
+   "Nari",
+   "Skadgard",
+   "Skadvit",
+   "Yggunn"
+  ],
+  "eras": [
+   {
+    "kind": "war",
+    "name": "the Wolf-Age"
+   },
+   {
+    "kind": "reign",
+    "name": "the Winters of Hrafn"
+   },
+   {
+    "kind": "plague",
+    "name": "the Grey Winters"
+   },
+   {
+    "kind": "golden_age",
+    "name": "the Ring-Rich Years"
+   },
+   {
+    "kind": "great_fire",
+    "name": "the Great Fire of Kaldby"
+   }
+  ],
+  "epithets": {
+   "slayer": "Wolf-Biter",
+   "burner": "Hall-Burner",
+   "fire_tamer": "Smoke-Eater",
+   "rescuer": "the Steady",
+   "hangman": "Neck-Breaker"
+  }
+ },
+ "fire_customs_text": {
+  "alarm": "war horn"
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "zones": {
+  "shells": {
+   "landmark": "none",
+   "pos": [14.0, 18.0],
+   "frame_yaw_rad": 0.0,
+   "anchors": {
+    "stand": [
+     [0.6, 3.2]
+    ],
+    "face": [
+     [3.0, 8.0]
+    ]
+   },
+   "seats": []
+  }
+ }
+}

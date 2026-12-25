@@ -1,0 +1,48 @@
+{
+  "format": "realm-monsters-index",
+  "schema_version": 1,
+  "status": "v1 reconciled 2026-12-10 (docs/DESIGN_DATA_INDEX.md)",
+  "doc": "Monster ecology data (docs/MONSTERS.md). Load order: palette, materials, bodies, behaviours, archetypes, species, lairs, loot, ecology, tribes, spawn_rows, sim_responses. Theme nouns: data/themes/fantasy/monsters/.",
+  "files": {
+    "palette.json": "palette groups for monster bodies (kit 'monsters')",
+    "materials.json": "MatterSim materials of monster bodies and parts",
+    "bodies.json": "voxel body plans: CharacterKit/CritterModels operations, rig parts, gibs",
+    "behaviours.json": "behaviour state machines + World-tier Party orders",
+    "archetypes.json": "39 archetypes (how a creature lives and fights)",
+    "species.json": "107 species (archetype + overrides; habitat copied from data/biomes)",
+    "lairs.json": "83 lair kinds, growth stages, clear outcomes",
+    "loot.json": "121 loot items, 45 lair hoards, loot rules",
+    "ecology.json": "growth, packs as Parties, raids, migration, competition, worldgen, encounters",
+    "wilds.json": "where lairs lie in the open country: density by monsters.pressure, spacing, group sizes, rare ones",
+    "sim_responses.json": "79 responses to the simulation (famine, war, abandonment, curses, fire, policy, deeds)",
+    "spawn_rows.json": "9 settlement/dungeon spawn rows for species with no biome wilderness row (any-biome, conditional)",
+    "tribes.json": "core facts for intelligent factions: faction kind, species, culture_ref or recruit_bias"
+  },
+  "counts": {
+    "archetypes": 39,
+    "species": 107,
+    "new_species": 9,
+    "behaviours": 33,
+    "body_plans": 18,
+    "lairs": 83,
+    "items": 121,
+    "hoards": 45,
+    "materials": 27,
+    "palette_groups": 89,
+    "sim_responses": 79
+  },
+  "lint_proposal": [
+    "every species.archetype exists; every species.loot item exists in loot.items; every species.lairs entry exists in lairs.lairs",
+    "every lair hoard exists in loot.hoards; every lair with 'poi' exists in data/biomes/_pois.json",
+    "species habitat/lairs/night_only equal what data/biomes/*.json monsters[] rows say (biome registry is canonical)",
+    "every data/biomes monsters[].species exists in species.json",
+    "every behaviour named by an archetype/species exists; every sim_response named by a species exists",
+    "every palette group referenced is local, inherited (reference voxel_palette.gd) or shared; ramps 3-6 shades (2 for glow/accent)",
+    "every 'stream' names a registered Stream constant or registry name; every knob exists in schema.json (after the requested knobs are added)",
+    "theme files cover every species/item/lair token",
+    "every species appears in a data/biomes monsters[] row OR in spawn_rows.json",
+    "materials.json keys are exactly MatterSim.define_material keys (no *_temp for ignite/melt/freeze/boil); density in g/cm3 (< 25)",
+    "weak/resist keys are substances, damage types (cut/pierce/crush) or special tags; never weapon families",
+    "every sim_responses stream starts MON_; handoff_stream is informational only"
+  ]
+}

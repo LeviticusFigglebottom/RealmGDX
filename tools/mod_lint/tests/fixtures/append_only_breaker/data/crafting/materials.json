@@ -1,0 +1,17 @@
+{
+ "materials": [
+  {
+   "id": "ferrous.bog",
+   "$pack": "remove"
+  },
+  {
+   "id": "ferrous.bloom",
+   "tier": 2
+  },
+  {
+   "id": "append_only_breaker.star_iron",
+   "kind": "metal",
+   "tier": 4
+  }
+ ]
+}

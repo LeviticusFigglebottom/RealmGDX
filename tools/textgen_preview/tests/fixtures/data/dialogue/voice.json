@@ -1,0 +1,9 @@
+{
+  "selection": {"trait_threshold": 20, "min_weight": 0.02, "fragment_floor": {"min_forms": 8}},
+  "trait_multipliers": {"cruel": {"menacing": 50.0, "warm": 0.1}, "kind": {"warm": 50.0, "menacing": 0.1}},
+  "mood_bands": [{"when": "mood >= 50", "mult": {"merry": 2.0}}],
+  "opinion_bands": [{"when": "opinion <= -70", "mult": {"menacing": 2.0}}],
+  "knob_multipliers": {"content.whimsy": {"tag": "whimsy"}, "content.gore": {"low": {"gore_full": 0.0}},
+                       "dialogue.verbosity": {"normal": {"verbosity_keep": 0.5}}},
+  "transforms": {"list": [{"id": "hot_exclaim", "when": "hot >= 50", "op": "end_exclaim", "chance": 1.0}]}
+}

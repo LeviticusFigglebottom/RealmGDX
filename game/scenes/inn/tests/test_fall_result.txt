@@ -1,0 +1,17 @@
+args ["minutes=1", "seed=4242"]
+  0 hold: 960 frames sprinting and jumping from the spawn (2 slots) before the region collision was complete (complete at frame 3): held 0 frames, fenced 0 frames; 0 falls
+INN FALL SWEEP: 612 reachable standing spots on a 16-voxel grid (flood from the spawn and the stair top, 240 ms), box (17.0, 6.0, 113.0)..(609.0, 110.0, 641.0) voxels; controls []
+  reach by level: { "floor": 101, "stair": 2, "balcony": 16, "guest rooms": 22, "other": 471 }
+  1 coverage: 2133 drawn floor surfaces (every 8 voxels over the reachable area), 0 without collision []
+  2 grid: 154 spots (2 slots at once), 0 falls
+  3 edges: 25 runs (balcony edge, tunnel C seam, stair sides, guest-room wing), 0 falls
+  4 drops: 66 drops of up to 3 m, 66 landed { "balcony": 16, "floor": 26, "stair": 2, "guest rooms": 22 }, 0 falls
+  5 stairs: walked (no jump) up the inn stair 6/6 and down 6/6 (lateral offsets -4, 0, +4 voxels), 0 falls
+    settle passes: { &"median": 4.5, &"p99": 6.8, &"worst": 8.5, &"over_budget": 0, &"passes": 2337 } ms (over 15 ms: 0), worst by kind { "step": 8.493 }
+    settle cost: 135.9 ms of work per second of settling (2337 calls); queue { &"dropped": 2345, &"stubs": 1790, &"events": 19194, &"floods": 176929, &"scanned": 19968426 }
+    settle queue backlog now { &"spots": 81, &"in_box_pass": 8, &"pending": 7486, &"bricks_due": 296, &"bricks": 355, &"box_passes": 82, &"regions_due": 390, &"region_passes": 720 }; longest unit by kind (us) { "init": 2107, "flood": 1156, "rescan": 640, "events": 1347, "region": 1465 }; calls over 10 ms: 0 []; slow layers []
+  6 door: opened true after 27 s (3 kindles), flames out after 42 s more; doorway now { "wood": 108, "ash": 327, "rubble": 212, "air": 1993 }; walked through and back 6/6 (blocked 0; 0 hops over debris when stalled 1/3 s, as a player would); single cells left hanging 0 (1937 stubs dropped in all); floating debris cells near the door 0 (left hanging by the fire; 126 hung there before it) []; doorway floor surfaces 126, 0 without collision; debris dropped round the fire 2648 cells (worst settle pass 10.6 ms of 2735, by kind { "step": 10.557 }); 0 falls
+  7 random: 1.0 min, 2 slots, seed 4242, 95 jumps, 0 falls; step-ups 40, mantles 13, fall guards 0, held 0
+  settle over the whole run: 4535 calls, p99 7.9 ms, worst 12.5 ms (limits 15 / 30)
+INN FALL SWEEP: PASS - 0 falls {  }; uncovered 0; unreached floors 0; door blocked 0; floating debris 0; hanging stubs 0; slow settle 0 (settle passes, ms: { &"median": 4.5, &"p99": 6.8, &"worst": 8.5, &"over_budget": 0, &"passes": 2337, &"ms_per_s": 135.9, &"queue": { &"dropped": 2345, &"stubs": 1790, &"events": 19194, &"floods": 176929, &"scanned": 19968426 }, &"run": { &"calls": 4535, &"p99": 7.9, &"worst": 12.5 } }); safety-net respawns 0; held frames 0; fenced frames 0; 1017.8 s wall
+INN FALL TEST: PASS

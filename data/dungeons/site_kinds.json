@@ -1,0 +1,212 @@
+{
+  "format": "realm-dungeon-site-kinds",
+  "schema_version": 1,
+  "doc": "How a dungeon site of the region plan (docs/slice/region/PLAN_FORMAT.md section 8) becomes a dungeon spec: its POI gives an origin story (GAME_PLAN 4.11), the origin story weights the generator choices, the site's biome picks a DungeonGrammar dressing profile, and the occupant era picks the packs that live there. Read by game/world/dungeons/dungeon_roster.gd. First cut from the cloud groundwork track: the biome map and the weights are proposals for the lead to tune (docs/slice/dungeon-roster/PROPOSAL.md).",
+  "reserved_slots": 1,
+  "default_origin": "cave",
+  "poi_origin": {
+    "geode_grotto": "cave",
+    "crypt": "crypt",
+    "ossuary": "crypt",
+    "barrow": "crypt",
+    "necromancer_tower": "ruin_keep",
+    "sacrificial_altar": "crypt",
+    "blight_heart": "cave",
+    "cliff_dwellings": "ruin_keep",
+    "ruined_tower": "ruin_keep",
+    "buried_city": "ruin_keep",
+    "haunted_manor": "ruin_keep",
+    "abandoned_mine": "mine",
+    "cave_mouth": "cave",
+    "monster_lair": "cave",
+    "ice_cave": "cave",
+    "lava_tube": "cave",
+    "sinkhole": "cave",
+    "sunken_temple": "crypt",
+    "overgrown_ziggurat": "crypt"
+  },
+  "origins": {
+    "ruin_keep": {
+      "grammar_theme": {
+        "strongroom": 3,
+        "reliquary": 1,
+        "crypt": 1
+      },
+      "builder_era": {
+        "imperial_vault": 3,
+        "hearthfolk_cellar": 2,
+        "clan_crypt": 1
+      },
+      "occupant_era": {
+        "bandit_hold": 3,
+        "cult_sanctum": 2,
+        "goblin_warren": 1
+      },
+      "hero_template": {
+        "vault_rotunda": 2,
+        "sunken_sanctum": 1
+      }
+    },
+    "mine": {
+      "grammar_theme": {
+        "strongroom": 2,
+        "reliquary": 1
+      },
+      "builder_era": {
+        "forgefolk_mine": 4,
+        "hearthfolk_cellar": 1
+      },
+      "occupant_era": {
+        "goblin_warren": 3,
+        "spider_nest": 2,
+        "flooded_ruin": 1
+      },
+      "hero_template": {
+        "vault_rotunda": 1,
+        "sunken_sanctum": 1
+      }
+    },
+    "cave": {
+      "grammar_theme": {
+        "reliquary": 2,
+        "crypt": 1
+      },
+      "builder_era": {
+        "forgefolk_mine": 2,
+        "clan_crypt": 1,
+        "hearthfolk_cellar": 1
+      },
+      "occupant_era": {
+        "spider_nest": 3,
+        "goblin_warren": 3,
+        "flooded_ruin": 1
+      },
+      "hero_template": {
+        "sunken_sanctum": 2,
+        "vault_rotunda": 1
+      }
+    },
+    "crypt": {
+      "grammar_theme": {
+        "crypt": 3,
+        "reliquary": 2
+      },
+      "builder_era": {
+        "clan_crypt": 3,
+        "imperial_vault": 2
+      },
+      "occupant_era": {
+        "cult_sanctum": 3,
+        "flooded_ruin": 2,
+        "spider_nest": 1
+      },
+      "hero_template": {
+        "sunken_sanctum": 3,
+        "vault_rotunda": 1
+      }
+    }
+  },
+  "grammar_biome": {
+    "alpine": "pine_upland",
+    "archipelago": "lakeland",
+    "ashlands": "underdeep",
+    "badlands": "temperate_meadow",
+    "birch_hills": "mixed_forest",
+    "blighted_land": "mixed_forest",
+    "blossom_vale": "temperate_meadow",
+    "cactus_scrub": "temperate_meadow",
+    "chalk_downs": "temperate_meadow",
+    "coastal_cliffs": "pine_upland",
+    "crystal_barrens": "underdeep",
+    "deepwood": "deepwood",
+    "desert_dunes": "temperate_meadow",
+    "fen": "lakeland",
+    "fungal_forest": "underdeep",
+    "glacier": "pine_upland",
+    "highland_moor": "pine_upland",
+    "jungle": "deepwood",
+    "karst": "underdeep",
+    "lakeland": "lakeland",
+    "laurel_forest": "deepwood",
+    "mangrove": "lakeland",
+    "mixed_forest": "mixed_forest",
+    "necropolis_plain": "temperate_meadow",
+    "oasis": "temperate_meadow",
+    "obsidian_fields": "underdeep",
+    "olive_terraces": "temperate_meadow",
+    "pine_upland": "pine_upland",
+    "redrock_canyon": "underdeep",
+    "river_delta": "lakeland",
+    "salt_marsh": "lakeland",
+    "savanna": "temperate_meadow",
+    "skyshard_reach": "underdeep",
+    "steppe": "temperate_meadow",
+    "taiga": "pine_upland",
+    "temperate_meadow": "temperate_meadow",
+    "tundra": "pine_upland",
+    "underdeep": "underdeep",
+    "warscar": "mixed_forest",
+    "witchwood": "deepwood"
+  },
+  "packs": {
+    "dead_in_crypt": {
+      "species": "skeleton",
+      "count": [
+        2,
+        3
+      ],
+      "where": "hero_room",
+      "matter": ""
+    },
+    "goblins_in_crypt": {
+      "species": "goblin_tribe",
+      "count": [
+        3,
+        4
+      ],
+      "where": "hero_room",
+      "matter": ""
+    },
+    "spiders_in_hollow": {
+      "species": "giant_spider",
+      "count": [
+        1,
+        2
+      ],
+      "where": "side_room",
+      "matter": "web_hollow"
+    },
+    "goblins_in_warren": {
+      "species": "goblin_tribe",
+      "count": [
+        2,
+        3
+      ],
+      "where": "side_room",
+      "matter": "warren_bedding"
+    }
+  },
+  "occupant_packs": {
+    "goblin_warren": [
+      "goblins_in_crypt",
+      "spiders_in_hollow"
+    ],
+    "spider_nest": [
+      "dead_in_crypt",
+      "spiders_in_hollow"
+    ],
+    "cult_sanctum": [
+      "dead_in_crypt",
+      "goblins_in_warren"
+    ],
+    "bandit_hold": [
+      "dead_in_crypt",
+      "goblins_in_warren"
+    ],
+    "flooded_ruin": [
+      "dead_in_crypt",
+      "spiders_in_hollow",
+      "goblins_in_warren"
+    ]
+  }
+}

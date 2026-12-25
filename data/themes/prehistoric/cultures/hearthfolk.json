@@ -1,0 +1,51 @@
+{
+ "format": "realm-theme-culture/1",
+ "theme": "prehistoric",
+ "layer": "over_default",
+ "culture": "hearthfolk",
+ "doc": "The people of the start town under this theme: what they call themselves and their feasts (the days themselves are the culture's own record in data/cultures). Everything not named here is the default theme's.",
+ "display": {
+  "name": "The Red Ochre People",
+  "adjective": "Red Ochre",
+  "plural": "the Red Ochre people",
+  "homeland": "the river camps",
+  "language": "the camp speech"
+ },
+ "summary": "Hunters and fishers of the river camps, who winter together round one fire.",
+ "blurb": "One fire, many tents. They will feed you before they ask your name.",
+ "names": {},
+ "holidays": {
+  "plough_blessing": {
+   "name": "First Water",
+   "bark": [
+    "The ice is talking. Stay off it, however brave you feel."
+   ]
+  },
+  "mayfeast": {
+   "name": "The Calving Feast",
+   "bark": [
+    "The herds are dropping calves. Eat well tonight, run tomorrow."
+   ]
+  },
+  "harvest_home": {
+   "name": "The Nut Feast",
+   "lean_name": "the Thin Feast",
+   "bark": [
+    "Hazel and hot fat! Mind your fingers, and mind the children's.",
+    "Few nuts this year. We will sing longer instead."
+   ]
+  },
+  "bonfire_night": {
+   "name": "The Long Burning",
+   "bark": [
+    "Everything with a spark in it goes on tonight. Everything old, too."
+   ]
+  },
+  "midwinter_wassail": {
+   "name": "The Deep Night Songs",
+   "bark": [
+    "Sing louder. The sun is a long way down, and hard of hearing."
+   ]
+  }
+ }
+}

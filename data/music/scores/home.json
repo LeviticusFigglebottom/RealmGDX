@@ -1,0 +1,40 @@
+{
+ "format": "realm-score/1", "id": "home", "title": "The Pump on the Green", "seed": 11,
+ "about": "home, by day: a flute and a fiddle over a lute, in three, warm and unhurried",
+ "tonic": "D", "mode": "dorian", "meter": "3/4", "bpm": 88, "room": "hall", "lufs": -22, "most_a_second": 14,
+ "form": "intro A A B A coda",
+ "players": {
+  "flute":  {"instrument": "flute", "role": "lead", "octave": 5, "pan": -0.15, "gain": 0},
+  "fiddle": {"instrument": "fiddle", "role": "second", "octave": 4, "pan": 0.35, "gain": -1.5},
+  "lute":   {"instrument": "lute", "role": "figure", "octave": 3, "pan": -0.4, "gain": -4},
+  "harp":   {"instrument": "harp", "role": "colour", "octave": 4, "pan": 0.5, "gain": -7},
+  "low":    {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.1, "gain": -9}
+ },
+ "figures": {"rock": "r f R T R f", "open": "r+R - f R T f", "drops": "- R - T - F"},
+ "sections": {
+  "intro": {"bars": 4, "chords": "1 4 7 5o"},
+  "A": {"bars": 8,
+   "tune":   "1q (5h | 6q 5) 3 | 2q. 3e 4q | 5h. /? | (1'q. 7e 6q) | 5q 3h | 4q (2 3e 2e) | 1h. /",
+   "second": "3h. | (4q 3) 1 | 7,q. 7,e 2q | (2q 7,h) | 6q. 5e 4q | 3q 1h | 2q (7, 1e 7,e) | 1h. /",
+   "bass":   "1h. | 4,q 1h | 7,h. | 5,h. | 4,h. | 3,h 1,q | 2,h 5,q | 1,h. /",
+   "chords": "1 4:1_1:2 7 5 4 3:2_1:1 2:2_5:1 1o"},
+  "B": {"bars": 8,
+   "tune":   "5q (3'q. 2'e | 1'q 7e 6e 5q) | 6q (1'q. 7e) | 5h. /? | 4q 6 1' | (2'q. 1'e) 7q | (6q 5e 4e) (3e 4e) | 5h. /?",
+   "second": "1h 5q | 3h 1q | 4h 6q | 5q (3 2) | 1h 4q | 5h 5q | 4q (3e 2e) 1q | 1e (7,e 1h) /",
+   "bass":   "3,h. | 1,h 5,q | 4,h. | 1,h. | 4,h 6,q | 7,h 5,q | 4,h 5,q | 1,h. /",
+   "chords": "3 1:2_5:1 4 1 4 7:2_5:1 4:2_5:1 1"},
+  "coda": {"bars": 5,
+   "tune":   "(3q 2h) | (4q 3) 2 | <p> 1q (5h | 6q 5) 2 | 1h. /",
+   "second": "1h. | 1q 1 7, | 3h. | (4q 3) 7, | 1h. /",
+   "bass":   "1,q 5,h | 4,h 5,q | 1,h. | 4,q 5,h | 1,h. /",
+   "chords": "1:1_5:2 4:2_5:1 1 4:1_5:2 1o"}
+ },
+ "order": [
+  {"sec": "intro", "lute": "@rock", "dyn": "p"},
+  {"sec": "A", "flute": "tune", "lute": "@rock", "low": "bass-", "dyn": "mp"},
+  {"sec": "A", "mark": "A2", "flute": "tune", "fiddle": "second", "lute": "@rock", "low": "bass", "harp": "@drops", "dyn": "mf"},
+  {"sec": "B", "fiddle": "tune", "flute": "second-", "lute": "@open", "low": "bass", "dyn": "mf"},
+  {"sec": "A", "mark": "A3", "flute": "tune", "fiddle": "second", "lute": "@rock", "low": "bass", "harp": "@drops", "dyn": "mf"},
+  {"sec": "coda", "fiddle": "tune", "flute": "second-", "lute": "@open", "low": "bass", "dyn": "mp", "rit": 0.72, "rit_bars": 3}
+ ]
+}

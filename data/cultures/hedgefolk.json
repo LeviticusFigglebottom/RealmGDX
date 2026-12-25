@@ -1,0 +1,835 @@
+{
+ "schema": "realm-culture/1",
+ "id": "hedgefolk",
+ "kind": "people",
+ "rollout": "M8",
+ "playable_origin": true,
+ "style_family": "fey",
+ "language_family": "lowland",
+ "theme_text": "data/themes/fantasy/cultures/hedgefolk.json",
+ "seeding": {
+  "default_weight": 0.8,
+  "homeland_biomes": {
+   "witchwood": 3.0,
+   "blossom_vale": 2.5,
+   "deepwood": 2.0,
+   "fungal_forest": 1.5,
+   "mixed_forest": 1.0
+  },
+  "tolerated_families": {
+   "temperate": 1.0,
+   "dark": 0.9,
+   "arcane": 0.8,
+   "wetland": 0.5
+  },
+  "avoid_families": [
+   "arid",
+   "hot",
+   "volcanic"
+  ],
+  "spread": "pockets_in_forest",
+  "coast_bias": -0.2,
+  "river_bias": 0.3
+ },
+ "values": {
+  "cunning": 0.8,
+  "secrecy": 0.8,
+  "land_bond": 0.8,
+  "revelry": 0.7,
+  "mercy": 0.3
+ },
+ "trait_means": [
+  -12,
+  24,
+  -32,
+  -8,
+  4,
+  -7,
+  8,
+  8
+ ],
+ "trait_means_doc": "Derived: clamp(round(sum over values of weight x VALUES[v].traits), -60, 60), order bold,kind,honest,greedy,pious,ambitious,loyal,hot. Genesis: t = clamp(trait_means[t] + bell(people.trait_spread x 25), -100, 100) (SIM_CONTRACT 7.1).",
+ "quirk_bias": {
+  "collector": 1.6,
+  "secret": 1.8,
+  "habit:hum": 1.4,
+  "curious": 1.5,
+  "fear:iron": 1.6,
+  "phobia_place:crossroads": 1.3,
+  "vice:gambling": 1.2
+ },
+ "role_bias": {
+  "healer": 2.0,
+  "artisan": 1.3,
+  "criminal": 1.2,
+  "farmer": 0.9,
+  "entertainer": 1.2,
+  "soldier": 0.5
+ },
+ "names": {
+  "scheme": "house_name",
+  "lineage_inherit": "house",
+  "female_takes_spouse_lineage": true,
+  "formats": {
+   "full": "{given} {family}",
+   "short": "{given}",
+   "epithet": "{epithet} {given}",
+   "formal": "{title} {given} {family}",
+   "elder": "Old {title_folk} {given}"
+  },
+  "use_name_and_true_name": {
+   "true_name_hidden": true,
+   "dev_note": "Everyone also has a secret true name (a second realisation of name_seed on rule 'true_name'); learning it is a quest reward and gives a dialogue power over them."
+  }
+ },
+ "epithet_bias": {
+  "thief": 1.5,
+  "watchful": 1.3,
+  "cruel": 0.7
+ },
+ "architecture": {
+  "plan_shape": {
+   "rect": 3,
+   "long": 1,
+   "round": 1
+  },
+  "proportions": {
+   "bay": 14,
+   "plate": 38,
+   "eave": 8,
+   "verge": 6,
+   "roof_pitch_deg": 62,
+   "plinth_h": 4,
+   "roof_thickness": 4,
+   "jetty": 3
+  },
+  "jitter": {
+   "bay": 1,
+   "plate": 2,
+   "crooked": 0.8
+  },
+  "masonry": {
+   "course": 3,
+   "block": 5,
+   "bond": 2
+  },
+  "motifs": {
+   "brace": {
+    "curved": 4,
+    "herringbone": 1
+   },
+   "gable": {
+    "crooked": 4,
+    "jettied": 3
+   },
+   "arch": {
+    "round": 2,
+    "none": 2
+   },
+   "window": {
+    "leaded_diamond": 3,
+    "round_porthole": 2
+   },
+   "door": {
+    "round_top": 4,
+    "plank_strap": 1
+   },
+   "finial": {
+    "bundle": 2,
+    "lantern": 2,
+    "none": 1
+   },
+   "chimney": {
+    "leaning": 4,
+    "gable_end": 1
+   }
+  },
+  "ornament_rates": {
+   "hex_marks": 0.9,
+   "flower_box": 0.8,
+   "carved_bargeboard": 0.4,
+   "bunting": 0.2
+  },
+  "materials_default": {
+   "walls": [
+    "plank",
+    "plast"
+   ],
+   "frame": "crookbark",
+   "roof": "shingle",
+   "foundation_type": "stone_footing",
+   "roof_styles": [
+    {
+     "style": "shingle_warped",
+     "weight": 4
+    },
+    {
+     "style": "thatch_steep",
+     "weight": 3
+    },
+    {
+     "style": "thatch_ragged",
+     "weight": 1
+    }
+   ]
+  },
+  "wealth_ladder": {
+   "roof": [
+    "thatch_ragged",
+    "thatch_steep",
+    "shingle_warped"
+   ],
+   "infill": [
+    "daub",
+    "plast",
+    "plast"
+   ],
+   "unlocks": {
+    "wealthy": [
+     "oriel",
+     "carved_bay",
+     "stained_pane"
+    ],
+    "noble": [
+     "tower_turret",
+     "garden_maze"
+    ]
+   }
+  },
+  "colours": {
+   "door": [
+    "moss_dye",
+    "plum",
+    "saffron"
+   ],
+   "shutters": [
+    "plum",
+    "moss_dye"
+   ],
+   "limewash": [
+    "plast",
+    "limewash_pink",
+    "limewash_ochre"
+   ]
+  },
+  "role_variants": {
+   "temple": "grove_shrine",
+   "hall": "moot_tree_house",
+   "tavern": "crooked_inn",
+   "well": "wishing_well",
+   "market": "goblin_market_fair",
+   "gallows": "hanging_oak",
+   "crypt": "yew_ring",
+   "mill": "watermill",
+   "granary": "root_cellar",
+   "jail": "witch_bottle_stocks"
+  },
+  "special_buildings": [
+   "herbalist",
+   "hex_post",
+   "pumpkin_patch",
+   "fairy_ring",
+   "bee_skeps"
+  ]
+ },
+ "settlement": {
+  "layout": {
+   "huddled": 4,
+   "organic": 2
+  },
+  "walls_bias": 0.3,
+  "firebreak_bias": 0.7,
+  "green_space": "fairy_ring",
+  "dark_places": {
+   "burial": {
+    "yew_ring": 3,
+    "churchyard": 1
+   },
+   "execution": {
+    "hanging_oak": 2,
+    "exile_stone": 2,
+    "stake": 0.5
+   },
+   "plague_pit": {
+    "pit": 2,
+    "sealed_quarter": 1
+   }
+  }
+ },
+ "dress": {
+  "skin_ramps": {
+   "skin": 3,
+   "skin_fair": 3,
+   "skin_olive": 1.5,
+   "skin_brown": 0.8
+  },
+  "hair_groups": {
+   "hair": 3,
+   "ginger": 2,
+   "black": 2,
+   "blond": 1,
+   "grey": 1
+  },
+  "hair_styles": {
+   "long": 4,
+   "tied": 2,
+   "short": 1
+  },
+  "beards": {
+   "": 3,
+   "long": 2,
+   "stubble": 1
+  },
+  "headwear": {
+   "hood": 4,
+   "brim": 3,
+   "": 2
+  },
+  "tiers": {
+   "poor": {
+    "tunic": {
+     "rag": 2.0,
+     "moss_dye": 2.0
+    },
+    "trous": {
+     "trous": 1.0,
+     "rag": 1.0
+    },
+    "boot": {
+     "boot": 1.0
+    },
+    "belt": {
+     "belt": 1.0
+    },
+    "over": {
+     "rag": 2.0
+    }
+   },
+   "common": {
+    "tunic": {
+     "moss_dye": 2.0,
+     "plum": 2.0,
+     "mustard": 2.0
+    },
+    "trous": {
+     "trous": 1.0
+    },
+    "boot": {
+     "boot": 1.0
+    },
+    "belt": {
+     "belt": 1.0
+    },
+    "over": {
+     "": 2.0,
+     "apron": 2.0,
+     "coat": 1.0
+    }
+   },
+   "wealthy": {
+    "tunic": {
+     "plum": 2.0,
+     "mustard": 1.0,
+     "moss_dye": 1.0
+    },
+    "trous": {
+     "black": 1.0
+    },
+    "boot": {
+     "leather": 1.0
+    },
+    "belt": {
+     "leather": 1.0
+    },
+    "over": {
+     "coat": 2.0
+    }
+   },
+   "noble": {
+    "tunic": {
+     "damask": 2.0,
+     "plum": 1.0
+    },
+    "trous": {
+     "black": 1.0
+    },
+    "boot": {
+     "leather": 1.0
+    },
+    "belt": {
+     "leather": 1.0
+    },
+    "over": {
+     "coat": 2.0,
+     "fur": 1.0
+    }
+   }
+  },
+  "accent_metal": {
+   "poor": "copper",
+   "common": "copper",
+   "wealthy": "brass",
+   "noble": "brass"
+  },
+  "signature_garment": {
+   "token": "patchwork_pointed_hood",
+   "tiers": [
+    "poor",
+    "common",
+    "wealthy"
+   ],
+   "rate": 0.6,
+   "pattern": "patches_from_two_groups"
+  },
+  "props": {
+   "herb_basket": 1.5,
+   "walking_stick": 1.4,
+   "charm_string": 1.6,
+   "spectacles": 0.8,
+   "pet_crow": 0.3
+  },
+  "body": {
+   "girth": [
+    0.85,
+    1.25
+   ],
+   "head_jitter": 2
+  },
+  "role_dress": {
+   "healer": {
+    "props": [
+     "herb_basket",
+     "charm_string"
+    ]
+   },
+   "priest": {
+    "tunic": [
+     "moss_dye"
+    ],
+    "headwear": "hood"
+   }
+  },
+  "dev_note": "No iron accents: copper and brass only (iron is unlucky). Jitter of head parts at the top of the allowed band for a wonky, storybook look."
+ },
+ "faith": {
+  "rollout": "M7",
+  "v1_fallback": {
+   "faith_tag": "faith.fair_neighbours",
+   "temple_variant": "grove_shrine"
+  },
+  "structure": {
+   "mystery": 3,
+   "animist": 2
+  },
+  "deity_count": [
+   3,
+   6
+  ],
+  "anchors": [
+   {
+    "slot": "queen_under_the_hill",
+    "domains": [
+     "dreams",
+     "bargains"
+    ],
+    "substance": "mind",
+    "temperament": {
+     "honest": -40,
+     "kind": 10
+    },
+    "symbol": "silver_apple"
+   },
+   {
+    "slot": "hollow_man",
+    "domains": [
+     "harvest",
+     "death"
+    ],
+    "substance": "rot",
+    "temperament": {
+     "kind": -20,
+     "hot": -30
+    },
+    "symbol": "pumpkin_lantern"
+   },
+   {
+    "slot": "old_crone_of_the_well",
+    "domains": [
+     "healing",
+     "fate"
+    ],
+    "substance": "water",
+    "temperament": {
+     "honest": 50
+    },
+    "symbol": "copper_cup"
+   }
+  ],
+  "domain_bias": {
+   "dreams": 2.0,
+   "trickery": 1.8,
+   "healing": 1.6,
+   "growth": 1.4,
+   "war": 0.3,
+   "justice": 0.6
+  },
+  "temple": {
+   "form": "grove",
+   "placement": "edge_of_wood"
+  },
+  "clergy_role": "healer",
+  "rites": {
+   "offering": 3,
+   "bargain": 2,
+   "dance": 2,
+   "vigil": 1
+  },
+  "sanctified": [
+   "earth",
+   "water",
+   "mind"
+  ],
+  "abhorred": [
+   "heat"
+  ],
+  "tolerance": 0.5,
+  "taboos": [
+   "fear:iron",
+   "oath:never_thank_a_fey",
+   "secret:true_name"
+  ],
+  "bargains": {
+   "enabled": true,
+   "surface": "fairy_ring",
+   "dev_note": "Players and NPCs can strike bargains at fairy rings: a wish now, a debt Situation later (blossom_vale fey_bargains quirk)."
+  }
+ },
+ "holidays": [
+  {
+   "id": "hollow_eve",
+   "anchor": {
+    "type": "season",
+    "season": "autumn",
+    "at": 0.92,
+    "year_frac": 0.73
+   },
+   "duration_days": 1,
+   "activities": [
+    "masquerade",
+    "lantern_float",
+    "visiting_dead",
+    "bonfire"
+   ],
+   "core": true,
+   "effects": {
+    "mood": 6,
+    "demand": {
+     "food": 1.4
+    },
+    "crime_mult": 1.5,
+    "fire_ignite_mult": 1.6,
+    "schedule": "holiday"
+   },
+   "dark": true,
+   "dev_note": "Carved pumpkin lanterns on every step (witchwood pumpkin_lanterns quirk), costumed children, sweets left for the Neighbours. Undead and fey spawn up; a lantern that goes out is a bad omen for that household."
+  },
+  {
+   "id": "bargain_night",
+   "anchor": {
+    "type": "season",
+    "season": "spring",
+    "at": 0.5,
+    "year_frac": 0.125
+   },
+   "duration_days": 1,
+   "activities": [
+    "vigil",
+    "dance"
+   ],
+   "core": true,
+   "effects": {
+    "mood": -2,
+    "demand": {},
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": true,
+   "dev_note": "Debts to the Fair Neighbours fall due. Households that owe leave doors open; by morning someone may be gone (missing_person Situation) or a changeling sits in the cradle (rumour)."
+  },
+  {
+   "id": "first_blossom",
+   "anchor": {
+    "type": "season",
+    "season": "spring",
+    "at": 0.2,
+    "year_frac": 0.05
+   },
+   "duration_days": 2,
+   "activities": [
+    "dance",
+    "feast",
+    "fair"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 9,
+    "demand": {
+     "drink": 1.6
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Blossom crowns and dancing; whimsy accents (bunting, petals) up in town for two days."
+  },
+  {
+   "id": "mushroom_moon",
+   "anchor": {
+    "type": "season",
+    "season": "autumn",
+    "at": 0.4,
+    "year_frac": 0.6
+   },
+   "duration_days": 1,
+   "activities": [
+    "procession",
+    "fair"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 4,
+    "demand": {
+     "food": 0.8
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Night foraging walk by lantern; rare reagents sell cheap; a forager may not come back (lair encounter)."
+  }
+ ],
+ "law": {
+  "government_bias": {
+   "monarchy": 0.5,
+   "council": 1.6,
+   "theocracy": 0.8,
+   "free_city": 0.8,
+   "chiefdom": 0.6
+  },
+  "succession_bias": {
+   "primogeniture": 0.6,
+   "elective": 1.8
+  },
+  "policy_bias": {
+   "forest_law": 1.6,
+   "magic_license": 0.3,
+   "temple_sanctuary": 1.2,
+   "public_execution": 0.4,
+   "curfew": 1.4,
+   "tolls": 0.8
+  },
+  "punishments": {
+   "1": {
+    "fine": 2,
+    "shaming": 3
+   },
+   "2": {
+    "shaming": 2,
+    "curse_token": 2
+   },
+   "3": {
+    "exile": 3
+   },
+   "4": {
+    "exile": 2,
+    "hanging": 1
+   },
+   "5": {
+    "hanging": 2,
+    "given_to_the_wood": 1
+   }
+  },
+  "crime_severity": {
+   "theft": 2,
+   "poaching": 1,
+   "smuggling": 0,
+   "brawling": 1,
+   "arson": 4,
+   "murder": 4,
+   "kinslaying": 5,
+   "necromancy": 1,
+   "blasphemy": 1,
+   "tree_felling": 3,
+   "name_theft": 4,
+   "oathbreaking": 4
+  },
+  "trial": {
+   "council_judges": 2,
+   "wise_woman": 2,
+   "ordeal": 1
+  },
+  "blood_price": false,
+  "guest_right_days": 1,
+  "magic_law": {
+   "default": "free",
+   "substances": {
+    "heat": "feared",
+    "cold": "free",
+    "charge": "feared",
+    "water": "free",
+    "earth": "free",
+    "rot": "free",
+    "sanctity": "free",
+    "mind": "free"
+   }
+  },
+  "dev_note": "The only culture where Rot is legal (hedge-witches rot locks and blight weeds); outsiders find this alarming."
+ },
+ "fire_customs": {
+  "alarm": "bell",
+  "brigade_bias": 0.8,
+  "bucket_source": "wishing_well",
+  "firebreak_willingness": 0.6,
+  "rebuild_upgrade": 0.2,
+  "dev_note": "Huddled crooked houses touch at the jetties, so fire jumps easily; wise-women throw witch-bottles to 'turn' fires (they don't work, but the bucket chain behind them does)."
+ },
+ "death_customs": {
+  "burial": {
+   "yew_ring": 3,
+   "churchyard": 1
+  },
+  "mourning_group": "plum",
+  "plague_response": {
+   "pit": 2,
+   "sealed_quarter": 1
+  },
+  "undead_attitude": "commune",
+  "grave_goods": "low",
+  "wake": true,
+  "coin_on_eyes": true
+ },
+ "reckoning": {
+  "mode": "regnal",
+  "fallback": "remembered_disaster",
+  "chronicler_slant": "riddling",
+  "count_unit": "summers since the Neighbours last walked openly"
+ },
+ "heraldry": {
+  "tinctures": [
+   "plum",
+   "moss_dye",
+   "mustard",
+   "linen"
+  ],
+  "divisions": {
+   "plain": 2,
+   "per_bend_sinister": 2,
+   "checky": 1
+  },
+  "charge_families": {
+   "plant": 4,
+   "beast": 1,
+   "celestial": 2
+  }
+ },
+ "biome_variants": {
+  "witchwood": {
+   "walls": [
+    "plank",
+    "oak"
+   ],
+   "frame": "crookbark",
+   "special_buildings": [
+    "hex_post",
+    "herbalist",
+    "pumpkin_patch"
+   ],
+   "dev_note": "The reference crooked village."
+  },
+  "blossom_vale": {
+   "walls": [
+    "plast",
+    "oak"
+   ],
+   "roof": "thatch",
+   "special_buildings": [
+    "cider_press",
+    "fey_offering_stone"
+   ],
+   "colours": {
+    "limewash": [
+     "limewash_pink",
+     "plast"
+    ]
+   },
+   "dev_note": "Pink-washed thatched cottages under blossom: the prettiest place in the world, which is suspicious."
+  },
+  "deepwood": {
+   "foundation_type": "stilts",
+   "special_buildings": [
+    "treehouse",
+    "druid_grove"
+   ],
+   "dev_note": "Houses built up into the giant trunks."
+  },
+  "fungal_forest": {
+   "walls": [
+    "fstem",
+    "plank"
+   ],
+   "roof": "capbrown",
+   "special_buildings": [
+    "stem_house",
+    "spore_garden"
+   ],
+   "dev_note": "Cottages carved from giant stems."
+  }
+ },
+ "p3_surfaces": [
+  "crooked, leaning, jettied houses with round doors and hex-marks over every lintel",
+  "everyone has a hidden true name; learning it is a quest reward with a dialogue power",
+  "Hollow Eve pumpkin lanterns; a lantern going out marks a household for bad luck",
+  "Bargain Night can make a neighbour vanish (missing_person Situation)",
+  "Rot magic is legal here and nowhere else",
+  "no iron worn or nailed: copper buckles and wooden pegs"
+ ],
+ "rng": {
+  "streams": {
+   "seeding": "worldgen.culture (WG_Cultures)",
+   "names": "people.names (GEN_Name)",
+   "traits": "people.traits (GEN_Traits)",
+   "quirks": "people.quirks (GEN_Quirks)",
+   "looks": "people.looks (GEN_Look, CNT_NpcLook)",
+   "faith": "people.faith (GEN_Faith); worldgen.lore (WG_Faiths)",
+   "buildings": "content.building (CNT_BuildingPlan)",
+   "settlement_layout": "content.settlement_layout (CNT_SettlementPlan)",
+   "holidays": "none at runtime (calendar-fixed); worldgen.lore (WG_Calendar) picks non-core holidays per world",
+   "policies": "politics.policy (POL_Policy) reads law.policy_bias",
+   "justice": "politics.justice (POL_Justice) reads law.punishments",
+   "fire": "fire.response (FIRE_Response) reads fire_customs"
+  },
+  "knobs": [
+   "culture.count",
+   "culture.style_spread",
+   "culture.biome_adaptation",
+   "people.name_style",
+   "people.trait_spread",
+   "content.variety",
+   "content.whimsy",
+   "content.dark_places",
+   "content.dark_events",
+   "content.gore",
+   "magic.legality",
+   "politics.government_mix",
+   "sim.fire_response",
+   "culture.enabled [requested]",
+   "culture.weights [requested]",
+   "culture.lore_variety [requested]",
+   "culture.holiday_density [requested]",
+   "culture.border_blend [requested]"
+  ]
+ }
+}

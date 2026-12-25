@@ -1,0 +1,14 @@
+
+void FUN_141874770(longlong param_1,undefined8 param_2,undefined8 *param_3,double *param_4)
+
+{
+  float fVar1;
+  
+  fVar1 = (float)(**(code **)(param_1 + 0x58))
+                           (*(undefined4 *)*param_3,*(undefined4 *)param_3[1],
+                            *(undefined4 *)param_3[2]);
+  *param_4 = (double)fVar1;
+  return;
+}
+
+

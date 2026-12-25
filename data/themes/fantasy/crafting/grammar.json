@@ -1,0 +1,55 @@
+{
+ "format": "realm-theme-craft/1",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "id": "grammar",
+ "doc": "Item-name grammar, journal lines, artisan barks, feast rumours.",
+ "item_name": {
+  "doc": "Item names. Artifact naming reads Item.history first (weapons.json epithet_seeds are fallbacks). Order: [quirk adj] [material] [base noun] [', ' process phrase] [' of ' origin] [' by ' maker].",
+  "short": "{quirk_adj} {material} {base}",
+  "long": "{quirk_adj} {material} {base}, {quench}{temper_sep}{temper}, made in {origin} by {maker}",
+  "examples": [
+   "a hallowed bog-iron arming sword, font-quenched and blue-tempered, made in Wilgsluis by Jelle ter Aaldijk",
+   "a pattern-welded wolf-steel longsword",
+   "a gaudy gold-hilted dagger"
+  ]
+ },
+ "journal": {
+  "discovery": [
+   "You discovered: {thing}.",
+   "The {material} took the {process} better than you hoped."
+  ],
+  "near_miss": [
+   "The silver almost took. A harsher quench, or more dust.",
+   "Not hot enough: the bar never reached its colour.",
+   "The oil flared - and so nearly the roof."
+  ],
+  "too_much": [
+   "Too much {additive}: the bar crumbles at the edges."
+  ],
+  "master_lie": [
+   "{master} lied about the {process}. You see it now."
+  ]
+ },
+ "barks": {
+  "smith": [
+   "Iron's in the bog, son. Patience is in the peat.",
+   "Brine for the coast, oil for the cautious.",
+   "Don't quench it angry."
+  ],
+  "cook": [
+   "Taste first, salt second.",
+   "Never trust a thin cook.",
+   "Eel pie Thursday."
+  ],
+  "apothecary": [
+   "Bitter cures. Sweet only comforts.",
+   "If it smokes green, leave the room."
+  ]
+ },
+ "feast_rumours": [
+  "They say {host} fed {guests} at {place} and no one went home hungry.",
+  "{host}'s feast? The pie was raw and the ale was worse.",
+  "Half of {place} took sick after {host}'s table."
+ ]
+}

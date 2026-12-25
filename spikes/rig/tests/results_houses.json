@@ -1,0 +1,3797 @@
+{
+	"failures": 0,
+	"houses": [
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2000,
+			"storeys": 1.0
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2001,
+			"stair": {
+				"kind": "straight",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 1.5
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2002,
+			"stair": {
+				"kind": "straight",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 1.5
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2003,
+			"stair": {
+				"kind": "straight",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 1.5
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2004,
+			"stair": {
+				"kind": "straight",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 1.5
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2005,
+			"stair": {
+				"kind": "straight",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 2.0
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2006,
+			"stair": {
+				"kind": "quarter",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 1.5
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2007,
+			"stair": {
+				"kind": "quarter",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 1.5
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2008,
+			"stair": {
+				"kind": "quarter",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 1.5
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2009,
+			"stair": {
+				"kind": "quarter",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 1.5
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2010,
+			"stair": {
+				"kind": "straight",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 2.0
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2011,
+			"stair": {
+				"kind": "straight",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 2.0
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2012,
+			"stair": {
+				"kind": "straight",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 1.5
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2013,
+			"stair": {
+				"kind": "straight",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 2.0
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2014,
+			"stair": {
+				"kind": "straight",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 2.0
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2015,
+			"storeys": 1.0
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2016,
+			"stair": {
+				"kind": "straight",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 1.5
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2017,
+			"stair": {
+				"kind": "straight",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 2.0
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2018,
+			"storeys": 1.0
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2019,
+			"storeys": 1.0
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2020,
+			"storeys": 1.0
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2021,
+			"stair": {
+				"kind": "straight",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 2.0
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2022,
+			"storeys": 1.0
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 2023,
+			"stair": {
+				"kind": "quarter",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "walk",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "sprint",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "crouch",
+						"off": 4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": -4.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"mode": "back",
+						"off": 4.0,
+						"up": true
+					}
+				],
+				"width": 16
+			},
+			"storeys": 1.5
+		}
+	],
+	"totals": {
+		"door_ok": 24,
+		"houses": 24,
+		"npc_ok": 24,
+		"npc_runs": 24,
+		"stair_down_ok": 504,
+		"stair_mantles": 0,
+		"stair_runs": 504,
+		"stair_up_ok": 504,
+		"stairs": 18,
+		"steered_in": 0
+	}
+}

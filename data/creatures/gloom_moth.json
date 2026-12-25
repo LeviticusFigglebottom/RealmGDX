@@ -1,0 +1,91 @@
+{
+  "id": "gloom_moth",
+  "doc": "A gloom moth: big as an owl, soft as ash, a lamp-yellow eye on every wing that opens when it is frightened. It puts out candles. Looks: ash, plum, bark. Written by tools/creatures/make_monsters.py; do not edit by hand.",
+  "texel": 0.3,
+  "size": 0.9,
+  "bones": [
+    {"name": "body", "at": [0.0, 24.0, 0.0]},
+    {"name": "head", "parent": "body", "at": [0.0, 24.3, 2.4]},
+    {"name": "wing0_l", "parent": "body", "at": [1.0, 25.0, 1.0], "mirror": true},
+    {"name": "wing1_l", "parent": "body", "at": [1.0, 25.0, -1.6], "mirror": true}
+  ],
+  "parts": [
+    {"name": "trunkb", "mat": "fur", "bone": "body", "c": 0.6, "rings": [{"s": -7.4, "x": 0.0, "v": 23.2, "w": 0.3, "h": 0.3}, {"s": -5.6, "x": 0.0, "v": 23.4, "w": 1.2, "h": 1.1}, {"s": -2.4, "x": 0.0, "v": 23.8, "w": 1.7, "h": 1.6}, {"s": 0.4, "x": 0.0, "v": 24.2, "w": 2.2, "h": 2.0}, {"s": 2.2, "x": 0.0, "v": 24.3, "w": 1.7, "h": 1.6}]},
+    {"name": "collar", "mat": "fur", "bone": "body", "c": 0.7, "dir": -90, "rings": [{"s": -26.2, "x": 0.0, "v": 1.4, "w": 1.3, "h": 1.0}, {"s": -24.4, "x": 0.0, "v": 1.8, "w": 2.6, "h": 1.9}, {"s": -22.6, "x": 0.0, "v": 1.4, "w": 1.8, "h": 1.5}]},
+    {"name": "skull", "mat": "fur", "bone": "head", "c": 0.4, "rings": [{"s": 2.4, "x": 0.0, "v": 24.3, "w": 1.2, "h": 1.2}, {"s": 3.6, "x": 0.0, "v": 24.3, "w": 1.3, "h": 1.2}, {"s": 4.3, "x": 0.0, "v": 24.1, "w": 0.8, "h": 0.8}]},
+    {"name": "eye_l", "mat": "eye", "bone": "head", "mirror": true, "c": 0.15, "rings": [{"s": 2.9, "x": 1.15, "v": 24.5, "w": 0.3, "h": 0.55}, {"s": 4.0, "x": 1.05, "v": 24.45, "w": 0.3, "h": 0.5}]},
+    {"name": "comb0_l", "mat": "shell", "bone": "head", "mirror": true, "tube": [[0.6, 25.4, 3.4, 0.1, 0.1], [1.4, 25.6, 4.4, 0.04, 0.04]]},
+    {"name": "comb1_l", "mat": "shell", "bone": "head", "mirror": true, "tube": [[1.12, 25.84, 3.68, 0.1, 0.1], [2.08, 25.92, 4.64, 0.04, 0.04]]},
+    {"name": "comb2_l", "mat": "shell", "bone": "head", "mirror": true, "tube": [[1.64, 26.28, 3.96, 0.1, 0.1], [2.76, 26.24, 4.88, 0.04, 0.04]]},
+    {"name": "comb3_l", "mat": "shell", "bone": "head", "mirror": true, "tube": [[2.16, 26.72, 4.24, 0.1, 0.1], [3.44, 26.56, 5.12, 0.04, 0.04]]},
+    {"name": "comb4_l", "mat": "shell", "bone": "head", "mirror": true, "tube": [[2.68, 27.16, 4.52, 0.1, 0.1], [4.12, 26.88, 5.36, 0.04, 0.04]]},
+    {"name": "comb5_l", "mat": "shell", "bone": "head", "mirror": true, "tube": [[3.2, 27.6, 4.8, 0.1, 0.1], [4.8, 27.2, 5.6, 0.04, 0.04]]},
+    {"name": "feeler_l", "mat": "shell", "bone": "head", "mirror": true, "tube": [[0.4, 25.2, 3.2, 0.16, 0.16], [2.0, 26.6, 4.2, 0.13, 0.13], [3.6, 27.8, 5.0, 0.05, 0.05]]},
+    {"name": "wing0_l", "mat": "wing", "bone": "wing0_l", "mirror": true, "up": [0, 1, 0], "two_sided": true, "tube": [[1.0, 25.0, 1.0, 0.9, 0.08], [5.175, 25.4, 2.04, 3.12, 0.08], [9.775, 25.5, 3.21, 4.29, 0.07], [12.88, 25.4, 3.86, 2.145, 0.05]]},
+    {"name": "wing0lamp_l", "mat": "lampspot", "bone": "wing0_l", "mirror": true, "at": [8.51, 25.62, 2.924], "rot": [0, 45, 0], "rings": [{"s": -0.95, "w": 0.95, "h": 0.06}, {"s": 0.95, "w": 0.95, "h": 0.06}]},
+    {"name": "wing0lampcore_l", "mat": "shell", "bone": "wing0_l", "mirror": true, "at": [8.51, 25.72, 2.924], "rot": [0, 45, 0], "rings": [{"s": -0.42, "w": 0.42, "h": 0.05}, {"s": 0.42, "w": 0.42, "h": 0.05}]},
+    {"name": "wing1_l", "mat": "wing", "bone": "wing1_l", "mirror": true, "up": [0, 1, 0], "two_sided": true, "tube": [[1.0, 25.0, -1.6, 0.9, 0.08], [3.87, 25.4, -3.84, 2.88, 0.08], [7.31, 25.5, -6.36, 3.74, 0.07], [9.632, 25.4, -7.76, 1.87, 0.05]]},
+    {"name": "wing1lamp_l", "mat": "lampspot", "bone": "wing1_l", "mirror": true, "at": [6.364, 25.62, -5.744], "rot": [0, 45, 0], "rings": [{"s": -0.95, "w": 0.95, "h": 0.06}, {"s": 0.95, "w": 0.95, "h": 0.06}]},
+    {"name": "wing1lampcore_l", "mat": "shell", "bone": "wing1_l", "mirror": true, "at": [6.364, 25.72, -5.744], "rot": [0, 45, 0], "rings": [{"s": -0.42, "w": 0.42, "h": 0.05}, {"s": 0.42, "w": 0.42, "h": 0.05}]},
+    {"name": "leg0_l", "mat": "leg", "bone": "body", "mirror": true, "tube": [[1.0, 22.6, 1.6, 0.2, 0.2], [2.0, 21.4, 2.0, 0.16, 0.16], [2.0, 19.6, 1.4, 0.04, 0.04]]},
+    {"name": "leg1_l", "mat": "leg", "bone": "body", "mirror": true, "tube": [[1.0, 22.6, 0.2, 0.2, 0.2], [2.0, 21.4, 0.4, 0.16, 0.16], [2.0, 19.6, -0.2, 0.04, 0.04]]},
+    {"name": "leg2_l", "mat": "leg", "bone": "body", "mirror": true, "tube": [[1.0, 22.6, -1.2, 0.2, 0.2], [2.0, 21.4, -1.2, 0.16, 0.16], [2.0, 19.6, -1.8, 0.04, 0.04]]}
+  ],
+  "mats": {
+    "shell": {"kind": "coat", "color": "shell"},
+    "leg": {"kind": "coat", "color": "leg"},
+    "jaw": {"kind": "matte", "color": "jaw"},
+    "wing": {"kind": "coat", "color": "wing"},
+    "eye": {"kind": "eye", "color": "eye"},
+    "fur": {"kind": "hair", "color": "fur"},
+    "lampspot": {"kind": "glow", "color": "spot"}
+  },
+  "finish": {
+    "all": {"grain": 0.09, "streak": 2, "top": 0.07, "under": 0.2, "edge": 0.05},
+    "eye": {"grain": 0, "streak": 2, "top": 0, "under": 0, "edge": 0},
+    "fur": {"grain": 0.24, "streak": 3, "top": 0.07, "under": 0.2, "edge": 0.05},
+    "lampspot": {"grain": 0.05, "streak": 2, "top": 0, "under": 0, "edge": 0}
+  },
+  "colors": {"shell": "#6b6370", "shell_deep": "#3a343f", "light": "#a89cae", "leg": "#4a434f", "jaw": "#241610", "eye": "#e8d68a", "eye_lit": "#8a7a6a", "wing": "#5f5666", "vein": "#8a968e", "pupil": "#0a0808", "wing_deep": "#332d39", "spot": "#f2c84a", "spot_core": "#1c1512", "fur": "#8a7f90", "fur_deep": "#544b5a", "dust": "#c4b8c9"},
+  "paint": [
+    {"color": "wing_deep", "a": 0.95, "parts": ["wing0_*"], "ball": {"at": [8.51, 25.5, 2.924], "r": [2.3, 9, 2.3]}},
+    {"color": "spot", "a": 1, "parts": ["wing0_*"], "ball": {"at": [8.51, 25.5, 2.924], "r": [1.7, 9, 1.7]}},
+    {"color": "spot_core", "a": 1, "parts": ["wing0_*"], "ball": {"at": [8.51, 25.5, 2.924], "r": [0.75, 9, 0.75]}},
+    {"color": "wing_deep", "a": 0.95, "parts": ["wing0_*"], "ball": {"at": [-8.51, 25.5, 2.924], "r": [2.3, 9, 2.3]}},
+    {"color": "spot", "a": 1, "parts": ["wing0_*"], "ball": {"at": [-8.51, 25.5, 2.924], "r": [1.7, 9, 1.7]}},
+    {"color": "spot_core", "a": 1, "parts": ["wing0_*"], "ball": {"at": [-8.51, 25.5, 2.924], "r": [0.75, 9, 0.75]}},
+    {"color": "wing_deep", "a": 0.95, "parts": ["wing1_*"], "ball": {"at": [6.364, 25.5, -5.744], "r": [2.3, 9, 2.3]}},
+    {"color": "spot", "a": 1, "parts": ["wing1_*"], "ball": {"at": [6.364, 25.5, -5.744], "r": [1.7, 9, 1.7]}},
+    {"color": "spot_core", "a": 1, "parts": ["wing1_*"], "ball": {"at": [6.364, 25.5, -5.744], "r": [0.75, 9, 0.75]}},
+    {"color": "wing_deep", "a": 0.95, "parts": ["wing1_*"], "ball": {"at": [-6.364, 25.5, -5.744], "r": [2.3, 9, 2.3]}},
+    {"color": "spot", "a": 1, "parts": ["wing1_*"], "ball": {"at": [-6.364, 25.5, -5.744], "r": [1.7, 9, 1.7]}},
+    {"color": "spot_core", "a": 1, "parts": ["wing1_*"], "ball": {"at": [-6.364, 25.5, -5.744], "r": [0.75, 9, 0.75]}},
+    {"color": "wing_deep", "a": 0.6, "parts": ["wing0_*", "wing1_*"], "spots": {"scale": 1.6, "min": 0.56, "seed": 5}},
+    {"color": "dust", "a": 0.7, "parts": ["wing0_*", "wing1_*"], "spots": {"scale": 0.9, "min": 0.72, "seed": 15}},
+    {"color": "fur_deep", "a": 0.6, "mats": ["fur"], "spots": {"scale": 0.7, "min": 0.52, "seed": 5}}
+  ],
+  "coats": {
+    "ash": {},
+    "plum": {"colors": {"wing": "#5a3a58", "wing_deep": "#301c30", "fur": "#8a6486", "fur_deep": "#573c55", "spot": "#8fe6c4"}},
+    "bark": {"colors": {"wing": "#6b5238", "wing_deep": "#3b2c1c", "fur": "#947650", "fur_deep": "#5f4a30", "spot": "#f0a03a"}}
+  },
+  "life": {"body": "body", "head": "head", "points": {"head": {"bone": "head", "at": [0, 24.0, 3]}}},
+  "look": {"rim": 0.6, "eye_shine": 1.0},
+  "stature": {"height": 1.92, "radius": 0.19, "length": 0.95, "clear": 1.14},
+  "impact": "flesh",
+  "voice": {"kin": "insect", "pitch": 1.5},
+  "clips": {
+    "stand": {"cycle_s": 2.4, "osc": [{"bone": "body", "ch": "y", "amp": 0.8, "k": 1}, {"bone": "body", "ch": "x", "amp": 0.7, "at": 0.3}, {"bone": "body", "ch": "rz", "amp": 3, "at": 0.1}, {"bone": "wing0_l", "ch": "rz", "amp": 38.0, "k": 3, "at": 0.0}, {"bone": "wing0_r", "ch": "rz", "amp": -38.0, "k": 3, "at": 0.0}, {"bone": "wing1_l", "ch": "rz", "amp": 38.0, "k": 3, "at": 0.08}, {"bone": "wing1_r", "ch": "rz", "amp": -38.0, "k": 3, "at": 0.08}, {"bone": "head", "ch": "ry", "amp": 9, "at": 0.4}], "pose": {}},
+    "walk": {"cycle_s": 1.6, "pose": {"body": [6.0, 0, 0]}, "osc": [{"bone": "body", "ch": "y", "amp": 0.8, "k": 1}, {"bone": "body", "ch": "x", "amp": 0.7, "at": 0.3}, {"bone": "body", "ch": "rz", "amp": 3, "at": 0.1}, {"bone": "wing0_l", "ch": "rz", "amp": 38.0, "k": 3, "at": 0.0}, {"bone": "wing0_r", "ch": "rz", "amp": -38.0, "k": 3, "at": 0.0}, {"bone": "wing1_l", "ch": "rz", "amp": 38.0, "k": 3, "at": 0.08}, {"bone": "wing1_r", "ch": "rz", "amp": -38.0, "k": 3, "at": 0.08}], "stride": 1.6},
+    "run": {"cycle_s": 1.0, "pose": {"body": [10, 0, 0]}, "osc": [{"bone": "body", "ch": "y", "amp": 0.8, "k": 1}, {"bone": "body", "ch": "x", "amp": 0.7, "at": 0.3}, {"bone": "body", "ch": "rz", "amp": 3, "at": 0.1}, {"bone": "wing0_l", "ch": "rz", "amp": 45.6, "k": 3, "at": 0.0}, {"bone": "wing0_r", "ch": "rz", "amp": -45.6, "k": 3, "at": 0.0}, {"bone": "wing1_l", "ch": "rz", "amp": 45.6, "k": 3, "at": 0.08}, {"bone": "wing1_r", "ch": "rz", "amp": -45.6, "k": 3, "at": 0.08}], "stride": 2.72},
+    "notice": {"once": true, "cycle_s": 0.9, "keys": [{"t": 0, "pose": {}}, {"t": 0.35, "pose": {"body": [-16, 0, 0, 0, 1.5, 0]}}, {"t": 0.6, "pose": {"body": [6.0, 0.0, 0.0, 0.0, 0.6, 0.0]}}, {"t": 1, "pose": {}}]},
+    "rear": {"once": true, "cycle_s": 0.55, "keys": [{"t": 0, "pose": {}}, {"t": 0.7, "pose": {"body": [-26.0, 0.0, 0.0, 0.0, 1.6, -3.5]}}, {"t": 1, "pose": {"body": [-28.08, 0.0, 0.0, 0.0, 1.84, -4.02]}}]},
+    "strike": {"once": true, "cycle_s": 0.3, "keys": [{"t": 0, "pose": {"body": [-28.08, 0.0, 0.0, 0.0, 1.84, -4.02]}}, {"t": 0.55, "pose": {"body": [22.0, 0.0, 0.0, 0.0, -1.4, 7.0]}}, {"t": 0.72, "pose": {"body": [22.0, 0.0, 0.0, 0.0, -1.4, 7.0]}}, {"t": 1, "pose": {}}]},
+    "rear2": {"once": true, "cycle_s": 0.6, "keys": [{"t": 0, "pose": {}}, {"t": 0.7, "pose": {"body": [6, -40, 14, 0, 0.8, -2.1]}}, {"t": 1, "pose": {"body": [6.48, -43.2, 15.12, 0.0, 0.92, -2.42]}}]},
+    "strike2": {"once": true, "cycle_s": 0.34, "keys": [{"t": 0, "pose": {"body": [6.48, -43.2, 15.12, 0.0, 0.92, -2.42]}}, {"t": 0.55, "pose": {"body": [4.0, 46.0, -12.0, 0.0, -0.4, 4.2]}}, {"t": 0.72, "pose": {"body": [4.0, 46.0, -12.0, 0.0, -0.4, 4.2]}}, {"t": 1, "pose": {}}]},
+    "hurt": {"once": true, "cycle_s": 0.3, "keys": [{"t": 0, "pose": {}}, {"t": 0.35, "pose": {"body": [-18, 22, 18, 0, -1.0, -1.6]}}, {"t": 1, "pose": {}}]},
+    "dead": {"once": true, "cycle_s": 0.8, "keys": [{"t": 0, "pose": {}}, {"t": 0.4, "pose": {"body": [-30, 60, 60, 0, -12.1, 0]}}, {"t": 0.583, "pose": {"body": [-16.91, 42.54, 110.19, 0.0, -12.12, 0.0], "wing0_l": [0.0, 14.84, -6.11], "wing0_r": [0.0, -14.84, 6.11], "wing1_l": [0.0, 4.36, -6.98], "wing1_r": [0.0, -4.36, 6.98]}, "feet": {}, "attach": 0.436}, {"t": 0.8, "pose": {"wing0_l": [0.0, 34.0, -14.0], "wing0_r": [0.0, -34.0, 14.0], "wing1_l": [0.0, 10.0, -16.0], "wing1_r": [0.0, -10.0, 16.0], "body": [0.0, 20.0, 175.0, 0.0, -19.86, 0.0]}, "attach": 1}, {"t": 1, "pose": {"wing0_l": [0.0, 34.0, -14.0], "wing0_r": [0.0, -34.0, 14.0], "wing1_l": [0.0, 10.0, -16.0], "wing1_r": [0.0, -10.0, 16.0], "body": [0.0, 20.0, 175.0, 0.0, -19.86, 0.0]}, "attach": 1}]},
+    "rest": {"cycle_s": 5.0, "pose": {"wing0_l": [0.0, 34.0, -14.0], "wing0_r": [0.0, -34.0, 14.0], "wing1_l": [0.0, 10.0, -16.0], "wing1_r": [0.0, -10.0, 16.0], "body": [0.0, 0.0, 0.0, 0.0, -19.56, 0.0]}, "osc": [{"bone": "body", "ch": "rx", "amp": 0.8}]},
+    "feed": {"cycle_s": 1.8, "pose": {"body": [18.0, 0.0, 0.0, 0.0, -13.72, 0.0], "head": [16.0, 0.0, 0.0]}, "osc": [{"bone": "wing0_l", "ch": "rz", "amp": 22.8, "k": 3, "at": 0.0}, {"bone": "wing0_r", "ch": "rz", "amp": -22.8, "k": 3, "at": 0.0}, {"bone": "wing1_l", "ch": "rz", "amp": 22.8, "k": 3, "at": 0.08}, {"bone": "wing1_r", "ch": "rz", "amp": -22.8, "k": 3, "at": 0.08}, {"bone": "head", "ch": "rx", "amp": 8, "k": 4}]}
+  }
+}

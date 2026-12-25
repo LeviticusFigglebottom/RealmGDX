@@ -1,0 +1,49 @@
+{
+  "format": "realm-ui-skin/1",
+  "schema_version": 1,
+  "id": "wellfolk",
+  "display_name": "Wellfolk",
+  "scope": "culture",
+  "register": "regal",
+  "ground": {
+    "group": "indigo",
+    "shade_index": 2,
+    "hex": "#1e264c"
+  },
+  "ink": {
+    "group": "linen",
+    "shade_index": 0,
+    "hex": "#e2d6ba"
+  },
+  "ink_muted": {
+    "group": "undyed",
+    "shade_index": 0,
+    "hex": "#cfc2a4"
+  },
+  "accent": {
+    "group": "saffron",
+    "shade_index": 0,
+    "hex": "#e8b440"
+  },
+  "metal": {
+    "group": "gold",
+    "shade_index": 1,
+    "hex": "#b08a22"
+  },
+  "material": {
+    "kind": "plaster",
+    "grain": "mottle",
+    "noise_opacity": 0.10
+  },
+  "frame_kind": "stepped",
+  "corner_ornament": "eight_point_star",
+  "radius": 0,
+  "margin_px": 30,
+  "upright_text": true,
+  "display_font": "res://fonts/ReemKufi-Medium.ttf",
+  "body_font": "res://fonts/EBGaramond-Regular.ttf",
+  "body_font_italic": "res://fonts/EBGaramond-Italic.ttf",
+  "body_font_semibold": "res://fonts/EBGaramond-SemiBold.ttf",
+  "label_font": "res://fonts/Cinzel-Regular.ttf",
+  "motif_note": "Glazed indigo plaster tile, saffron-gilt eight-point star lattice, and calm generous margins."
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "realm-camera-framing/1",
+  "doc": "Camera numbers from docs/COMBAT_CONTROLS_AUDIT_SPEC.md sections 1.1, 1.2, 2.1, 2.2, 2.3 and 2.6 (PR #31), as revised by the camera track (pivot 1.40, distance 4.0, pitch -0.24, look-above tilt 0.10: PlayerController.TP_PROFILES), plus the pre-overhaul values from game/actors/player/player_controller.gd and living_valley.gd:1241-1257, so framing.py can check the spec's own framing claims. Heights in metres above the hero's feet, angles in degrees except pitch (radians, negative looks down, as in PlayerController).",
+  "hero": {
+    "scale_1": {"head_top": 1.625, "eye": 1.31, "neck": 1.125, "hip": 0.56, "width": 0.56, "head_width": 0.5},
+    "valley_stretch": [1.26, 1.36]
+  },
+  "aspects": {"16:9": 1.7778, "21:9": 2.3333, "16:10": 1.6, "4:3": 1.3333},
+  "today": {
+    "valley": {"pivot": 1.62, "distance": 2.65, "shoulder": 0.46, "pitch": -0.09, "vfov": 64, "hero": "stretched",
+               "source": "living_valley.gd:1241 and 1252-1257, camera.fov_deg 68 plus tp_fov_offset -4"},
+    "controller_default": {"pivot": 1.52, "distance": 2.75, "shoulder": 0.48, "pitch": -0.09, "vfov": 72, "hero": "scale_1",
+                           "source": "player_controller.gd:33-74, TP_FOV 72"}
+  },
+  "spec": {
+    "explore": {"pivot": 1.40, "distance": 4.0, "shoulder": 0.0, "pitch": -0.24, "tilt": 0.10, "vfov": 52, "hero": "scale_1"},
+    "explore_min_zoom": {"pivot": 1.40, "distance": 2.0, "shoulder": 0.0, "pitch": -0.24, "tilt": 0.10, "vfov": 52, "hero": "scale_1"},
+    "explore_max_zoom": {"pivot": 1.40, "distance": 4.5, "shoulder": 0.0, "pitch": -0.24, "tilt": 0.10, "vfov": 52, "hero": "scale_1"},
+    "locked": {"pivot": 1.45, "distance": 4.0, "shoulder": 0.70, "pitch": -0.24, "tilt": 0.10, "vfov": 52, "hero": "scale_1",
+               "note": "while locked the pitch aims at the target's chest (2.5); the default pitch is used here"},
+    "aim": {"pivot": 1.45, "distance": 1.9, "shoulder": 0.55, "pitch": -0.24, "tilt": 0.0, "vfov": 44, "hero": "scale_1"},
+    "tight": {"pivot": 1.30, "distance": 1.2, "shoulder": 0.0, "pitch": -0.24, "tilt": 0.04, "vfov": 56, "hero": "scale_1",
+              "note": "distance is whatever the probe allows; 1.2 m is where the profile starts"}
+  },
+  "first_person": {"eye": 1.34, "vfov_default": 62, "vfov_range": [55, 90], "aim_zoom_deg": -8, "viewmodel_vfov": 62},
+  "limits": {"pitch_min": -1.05, "pitch_max": 0.60, "interior_distance_cap": 2.4, "interior_pitch_cap": 0.35,
+             "ceiling_ray": 2.5, "probe_radius": 0.20, "min_boom": 0.30, "head_hide_boom": 0.9},
+  "openings": {
+    "cottage_door": {"width": 0.75, "height": 1.75, "source": "STYLE_RULES via spec 2.3"},
+    "belorgard_lane": {"width": 2.0, "source": "hamlet_stamper.gd:24 via spec 2.3"},
+    "guest_door": {"width": 1.375, "height": 2.5, "source": "dungeon_inn.gd:263 via spec 2.3"},
+    "flagon_entrance": {"width": 3.0, "height": 3.125, "source": "dungeon_inn.gd:61-65 via spec 2.3"}
+  },
+  "ceiling_sweep": [2.5, 3.0, 3.5, 3.75, 4.5],
+  "claims": [
+    {"id": "explore_cam_height", "profile": "explore", "value": "cam_height", "claimed": 2.35, "tol": 0.02, "where": "spec 2.1 framing check"},
+    {"id": "explore_cam_back", "profile": "explore", "value": "cam_back", "claimed": 3.89, "tol": 0.02, "where": "spec 2.1 framing check"},
+    {"id": "explore_feet", "profile": "explore", "value": "feet_pct", "claimed": 6, "tol": 1.5, "where": "spec 2.1 framing check"},
+    {"id": "explore_head", "profile": "explore", "value": "head_pct", "claimed": 45, "tol": 1.5, "where": "spec 2.1 framing check"},
+    {"id": "explore_span", "profile": "explore", "value": "span_pct", "claimed": 39, "tol": 1.5, "where": "spec 2.1 framing check"},
+    {"id": "explore_hfov", "profile": "explore", "value": "hfov_16_9", "claimed": 82, "tol": 1.5, "where": "spec 2.1 table"},
+    {"id": "valley_hfov", "profile": "valley", "value": "hfov_16_9", "claimed": 97, "tol": 1.5, "where": "spec 1.2"},
+    {"id": "span_per_0_2m", "profile": "explore", "value": "span_change_per_0_2m", "claimed": 2, "tol": 0.75, "where": "spec 2.1 framing check"},
+    {"id": "crosshair_above_head", "profile": "explore", "value": "crosshair_above_head", "claimed": true, "where": "spec 2.1: screen centre just above the head line"}
+  ]
+}

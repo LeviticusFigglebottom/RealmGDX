@@ -1,0 +1,17 @@
+{
+  "schema": "realm-ai/1",
+  "id": "valley_clock",
+  "version": 3,
+  "doc": "The valley's in-game clock as the AI reads it (AI spec 2.1). game/ai/valley_clock.gd reads this; every schedule reads minute_of_day().",
+  "time_scale": 48,
+  "time_scale_doc": "1 real second = 48 in-game seconds, so one in-game day lasts 30 real minutes: the AtmosphereRig's day (time.day_length_min, default 30), which the valley clock follows. Decided by the World track, round two (VOXEL_WORLD_OVERHAUL_SPEC 8).",
+  "minutes_per_day": 1440,
+  "start_minute": 480,
+  "start_minute_doc": "inferred: 08:00 on a new journey; the spec does not give a start time.",
+  "market_day_every_days": 7,
+  "market_day_offset": 6,
+  "market_day_doc": "Market day is the day whose index modulo market_day_every_days equals market_day_offset: the seventh day of each week, so a new journey's first day is an ordinary day (AI decision D-9).",
+  "schedule_jitter_min": 20,
+  "schedule_jitter_doc": "Per-resident offset of 0 to 20 minutes on each transition, drawn from RealmRng stream STREAM_PPL_SCHEDULE (0x0505). NpcBrain.shift_min today accepts -30..30 (npc_brain.gd:161).",
+  "follow_doc": "In the Living Valley the clock FOLLOWS the hour the sky shows (AtmosphereRig), because the valley's own clock does not advance at the Phase 0 baseline; time_scale applies only in free-running mode (session_config ai_clock = free)."
+}

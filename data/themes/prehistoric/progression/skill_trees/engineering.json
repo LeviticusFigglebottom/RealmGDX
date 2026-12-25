@@ -1,0 +1,30 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Building",
+    "doc": "Raising shelters of wood and stone.",
+    "work": "building"
+  },
+  "perks": {
+    "engineering_2b": {
+      "name": "Bench-Maker"
+    },
+    "engineering_5a": {
+      "name": "Stool-Maker"
+    },
+    "engineering_8b": {
+      "name": "Wood-Worker"
+    },
+    "engineering_10b": {
+      "name": "Elder Builder"
+    },
+    "engineering_2a": {
+      "name": "With Your Own Hands",
+      "doc": "At your plot you can raise the next stage yourself: nobody to pay, but a long day's work of your own, and it takes a day more."
+    }
+  },
+  "lines": {
+    "act.engineering.own.hint": "Nobody to pay. A long day's work, and a day more than the builders would take."
+  }
+}

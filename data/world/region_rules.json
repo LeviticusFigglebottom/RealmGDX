@@ -1,0 +1,60 @@
+{
+  "format": "realm-region-rules",
+  "schema_version": 1,
+  "doc": "Every tunable of game/world/region/region_planner.gd and every kind name it writes into a plan. Changing a value changes plans (and the goldens in game/world/region/tests/test_region_plan.gd). Format: docs/slice/region/PLAN_FORMAT.md.",
+  "size": {"base_m": 1200.0, "per_km_m": 200.0, "min_m": 1600.0, "max_m": 3200.0, "snap_m": 40.0},
+  "grid": {"cell_m": 20.0},
+  "kinds": {
+    "hamlet": "hamlet",
+    "node": {"hub": "hub", "gate": "gate", "hamlet": "hamlet", "junction": "junction", "edge": "edge", "site": "site"},
+    "road": {"trunk": "highroad", "link": "lane", "trail": "trail"},
+    "site": {"dungeon": "dungeon"}
+  },
+  "river": {
+    "ctrl_step_m": 120.0, "meander_m": 105.0, "max_abs_x_frac": 0.55,
+    "grade_up": 0.013, "grade_down": 0.004,
+    "half_width_north_edge": 4.0, "half_width_south_edge": 11.0,
+    "depth_m": 2.25
+  },
+  "terrain": {
+    "floor_min_m": 50.0, "floor_max_m": 150.0,
+    "side_rise_m": 20.0, "side_rise_far_m": 34.0,
+    "hill_amp_m": 24.0, "hill_wavelength_m": 520.0,
+    "rim_rise_m": 26.0, "rim_width_m": 240.0,
+    "bank_m": 0.75
+  },
+  "climate": {
+    "altitude_base_m": 40.0, "altitude_scale": 6.0,
+    "lapse_c_per_km": 6.5,
+    "gradient_c": 3.0, "noise_c": 1.25,
+    "ends_by_km": [[1.6, 1.3], [2.0, 1.6], [2.8, 2.3]], "rain_by_c": [[-14, 0.45], [-4, 0.5], [9, 0.58], [18, 0.5], [27, 0.4]], "rain_draw": 0.25, "rain_noise": 0.2, "rain_gradient": 0.14, "rain_orographic": 0.08
+  },
+  "biomes": {
+    "auto_count": [[1.6, 6.5], [2.0, 8.5], [2.4, 9.5], [2.8, 11.0]], "strong_fit": 0.6, "near_equal": 0.6,
+    "strange": ["necropolis_plain", "witchwood", "crystal_barrens", "ashlands", "obsidian_fields"], "strange_p": [0.35, 0.45, 0.2],
+    "patch_wavelength_frac": 0.45, "speck_passes": 2, "min_km2": 0.18, "piece_km2": 0.13, "most_share": 0.4, "strange_most": 0.15, "worn_strange": 0.2, "step_of_warmth_c": 10.0, "worn_most": 0.47, "wet_rain": 0.68, "wet_p": {"fen": 0.52, "lakeland": 0.25}, "overlay_p": {"oasis": 0.7}, "min_share": 0.06, "min_share_valid": 0.02,
+    "river_required_m": 160.0, "river_prefer_m": 140.0, "river_prefer_gain": 0.35,
+    "balance_rounds": 10, "balance_gain": 1.4,
+    "basin_core_frac": 0.85, "basin_reach_frac": 1.45, "basin_gain": 3.0
+  },
+  "hamlets": {
+    "min_outlying": 3, "max_outlying": 4, "density_for_max": 1.25,
+    "min_spacing_m": 460.0, "ring_frac": 0.62, "ring_jitter_frac": 0.1,
+    "edge_margin_m": 170.0, "basin_clear_m": 170.0, "river_clear_m": 55.0,
+    "max_slope": 0.09,
+    "radius_base_m": 42.0, "radius_per_tier_m": 5.0, "radius_max_m": 80.0
+  },
+  "roads": {
+    "half_width": {"highroad": 3.5, "lane": 2.5, "trail": 1.5},
+    "slope_cost": 14.0, "river_cost_m": 220.0, "river_band_m": 14.0, "edge_margin_m": 60.0, "pad_cost_m": 250.0, "network_discount": 0.6, "wander_cost": 2.2, "wander_wavelength_m": 150.0, "basin_shy_m": 120.0, "basin_shy_cost": 1.5, "relax_passes": 8,
+    "ctrl_every": 3, "samples_per_span": 6,
+    "link_ratio": 1.7, "max_links": 2,
+    "bridge_abutment_m": 5.0, "bridge_approach_m": 16.0, "bridge_clearance_m": 2.25
+  },
+  "dungeons": {
+    "per_km2": 3.0, "max": 24,
+    "min_spacing_m": 280.0, "hamlet_clear_m": 170.0, "basin_clear_m": 60.0,
+    "river_clear_m": 40.0, "edge_margin_m": 100.0, "road_clear_m": 50.0, "road_far_m": 320.0,
+    "poi_tags": ["dungeon_entry"], "trail_max_m": 420.0, "trail_attempts": 6
+  }
+}

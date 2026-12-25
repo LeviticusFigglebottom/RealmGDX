@@ -1,0 +1,43 @@
+{
+  "doc": "Valley-specific inputs for plan_vignettes.py that the builder source does not state as literals. Roads, river and landmark positions are read from game/scenes/valley/valley_landscape_builder.gd; this file only says what they mean for the grammar.",
+  "builder": "game/scenes/valley/valley_landscape_builder.gd",
+  "world_half_extent_m": 256.0,
+  "settlements": [
+    {"name": "Belorgard Village", "x": 0.0, "z": 0.0, "r": 54.0, "doc": "Same circle as tools/overhaul_checks config (PR #30): the outer village belt ends at 54 m in sample_biome."}
+  ],
+  "river_half_width_m": 9.2,
+  "river_half_width_doc": "Typical half width from _build_splines_and_buckets; the millpond widens to 15.6 m near (-80, 28), handled by millpond_r_m.",
+  "millpond_r_m": 16.0,
+  "landmark_types": {
+    "stone_bridge": "stone_bridge",
+    "watermill": "watermill",
+    "fishing_jetty": "fishing_jetty",
+    "wayside_shrine": "wayside_shrine",
+    "standing_stones": "standing_stones_or_fairy_ring",
+    "watchtower_crag": "ruined_watchtower",
+    "sunken_barrow": "barrow_approach",
+    "old_quarry": null,
+    "farmland_barn": null,
+    "wheat_terraces": null,
+    "waterfall_cascade": null
+  },
+  "landmark_types_doc": "Landmarks outside the village count as existing vignettes for the gap rule. A catalogue type also makes them count for the repeat and register rules; null means a stop-and-look site with no catalogue type.",
+  "keep_clear": [
+    {"name": "training yard", "x": 34.0, "z": 16.0, "r": 10.5},
+    {"name": "quarry floor", "x": 12.0, "z": -148.0, "r": 19.0},
+    {"name": "standing stone ring", "x": 136.0, "z": 152.0, "r": 18.0},
+    {"name": "watchtower courtyard", "x": -42.0, "z": 172.0, "r": 18.0},
+    {"name": "millpond", "x": -80.0, "z": 28.0, "r": 16.0}
+  ],
+  "zones": [
+    {"zone": "meadow", "doc": "default"},
+    {"zone": "riverbank", "river_edge_lt": 18.0, "z_gt": -160.0},
+    {"zone": "pine_upland", "z_lt": -92.0},
+    {"zone": "deepwood", "x_gt": 62.0, "z_gt": 88.0},
+    {"zone": "crag", "z_gt": 112.0, "x_lt": 34.0, "x_gt": -128.0},
+    {"zone": "west_woods", "x_lt": -124.0},
+    {"zone": "farmland", "x_gt": 74.0, "x_lt": 176.0, "z_gt": -12.0, "z_lt": 88.0},
+    {"zone": "orchard", "x_gt": 72.0, "x_lt": 128.0, "z_gt": -46.0, "z_lt": -12.0}
+  ],
+  "zones_doc": "Checked in order, last match wins, like sample_biome. The farmland box is the wheat terraces widened to the barn and the lane (inferred)."
+}

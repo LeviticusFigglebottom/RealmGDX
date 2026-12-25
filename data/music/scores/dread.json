@@ -1,0 +1,41 @@
+{
+ "format": "realm-score/1",
+ "id": "dread",
+ "title": "The False Fifth",
+ "about": "something is wrong here: home with a false fifth, and the last step is missing; in the middle it is heard whole, far away",
+ "seed": 72,
+ "tonic": "D",
+ "mode": "phrygian",
+ "meter": "4/4",
+ "bpm": 66,
+ "room": "cave",
+ "lufs": -22,
+ "form": "veil A B A coda; only the last chord is home",
+ "players": {
+  "viol": {"instrument": "low_fiddle", "role": "lead", "octave": 3, "pan": -0.15, "gain": 0},
+  "deep": {"instrument": "low_choir", "role": "lead", "octave": 3, "pan": 0.1, "gain": -1, "far": 1.4},
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0, "gain": -4},
+  "veil": {"instrument": "fiddle", "role": "colour", "octave": 4, "pan": 0.4, "gain": -10, "far": 1.8, "as": {"vib": 0, "attack": 0.7, "release": 0.6}},
+  "flute": {"instrument": "low_flute", "role": "lead", "octave": 4, "pan": 0.3, "gain": -3, "far": 2.0},
+  "drum": {"instrument": "war_drum", "role": "drum", "octave": 3, "pan": 0, "gain": -9, "far": 1.7}
+ },
+ "figures": {"heart": "De De -h. | -w"},
+ "sections": {
+  "veil": {"bars": 2, "veil": "[5 6]w! | [b5 6]w!", "bass": "1w | 1w"},
+  "A": {
+   "bars": 8,
+   "tune": "1q (b5h! 6q) | (b5q! 3) 2h /? | 1q (b5h! 6q) | (b5q! 3) 2h /? | (4h 3) | (2h. 1q) | (7,h 2) | 1w /",
+   "bass": "1w | 1h 7, | 1w | 6,h 7, | 4,h 6, | 7,h. 6,q | 5,h 7, | 1w /",
+   "veil": "[5 6]w! | [5 6]w! | [b5 6]w! | [b5 6]w! | 6w | 5w | [4 5]w! | 5w"
+  },
+  "B": {"bars": 8, "tune": "(1h 5) | 5w | (6h 5) | 3w /? | (3h 5) | (4h. 2q) | 3w | 2w /?", "bass": "1h 3, | 1w | 4,h 3, | 6,w | 6,h 3, | 2h. 7,q | 6,w | 7,w /?"},
+  "coda": {"bars": 4, "tune": "1q (b5h! 6q) | (b5q! 3) 2h /? | -w | 1w /", "bass": "1w | 1h 7, | 7,w | 1,w /", "veil": "[5 6]w! | [b5 6]w! | [b5 6]w! | 5w"}
+ },
+ "order": [
+  {"sec": "veil", "veil": "veil", "low": "bass-", "dyn": "p"},
+  {"sec": "A", "viol": "tune", "veil": "veil-", "low": "bass-", "drum": "%heart-", "dyn": "mp"},
+  {"sec": "B", "flute": "tune", "low": "bass-", "dyn": "p"},
+  {"sec": "A", "mark": "A2", "deep": "tune", "viol": "tune-", "veil": "veil", "low": "bass", "drum": "%heart", "dyn": "mf"},
+  {"sec": "coda", "viol": "tune", "veil": "veil-", "low": "bass-", "drum": "%heart-", "dyn": "p", "rit": 0.7}
+ ]
+}

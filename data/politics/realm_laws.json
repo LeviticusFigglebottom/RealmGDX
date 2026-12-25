@@ -1,0 +1,93 @@
+{
+  "format": "realm-laws/1",
+  "schema_version": 1,
+  "id": "realm_laws",
+  "doc": "The policies of a realm as templates (GAME_PLAN 4.5; docs/cloud/u/LAWS.md). RealmLaws (game/world/realm/realm_laws.gd) draws four to six of these for a realm: `old` of them are the realm's custom, drawn from its culture (data/cultures/<id>.json law.policy_bias) and government (`government` below) and the same under every ruler; `own` are the ruler's, by temperament (`likes`: trait -> weight, the Chronicle's -100..100 traits), so a new ruler changes one or two. Numbers only: every word is data/themes/<theme>/realm/law_words.json. `pleases` and `galls` are keys of its `folk`; `excludes` are laws that cannot stand beside this one; `n` are the numbers its effect reads; `scale` moves the first of them with the ruler's temperament (`per_point_bp` for each point of `trait`, inside `min_bp`..`max_bp` of the written number).",
+  "count": {
+    "doc": "old_min..old_max customs and own_min..own_max laws of the ruler's: 4 to 6 in all. A second law of the ruler's own needs a score of own_second_score. reason_trait is how far a trait must lean before people name it; any_motive_weight is how loud a lean speaks for an act it has no reason of its own for. bias_floor: a culture's bias under it means the law is never a custom there.",
+    "old_min": 3, "old_max": 4, "own_min": 1, "own_max": 2,
+    "own_second_score": 0.09, "reason_trait": 8, "any_motive_weight": 0.35, "bias_floor": 0.05, "bias_pull": 0.06, "jitter": 0.02
+  },
+  "government": {
+    "monarchy": {"forest_law": 1.4, "conscription": 1.2, "tolls": 1.1},
+    "council": {"water_rights": 1.3, "alms": 1.2, "guild_charter": 1.2, "curfew": 1.1},
+    "theocracy": {"tithes": 2.0, "alms": 1.6, "magic_license": 1.5, "open_market": 0.7},
+    "free_city": {"open_market": 1.8, "guild_charter": 1.6, "forest_law": 0.4, "conscription": 0.6},
+    "chiefdom": {"blood_price": 1.6, "guest_right": 1.4, "guild_charter": 0.5, "magic_license": 0.6},
+    "colony": {"open_market": 1.4, "conscription": 1.3}
+  },
+  "laws": [
+    {
+      "id": "tolls", "base": 1.0,
+      "likes": {"greedy": 1.0, "ambitious": 0.2, "kind": -0.3},
+      "pleases": ["crown", "bridge_folk"], "galls": ["traders", "travellers"], "excludes": [],
+      "n": {}, "scale": {"trait": "greedy", "per_point_bp": 80, "min_bp": 5000, "max_bp": 20000}
+    },
+    {
+      "id": "tithes", "base": 1.0,
+      "likes": {"pious": 1.0, "loyal": 0.1},
+      "pleases": ["priests", "crown"], "galls": ["farmers", "householders"], "excludes": [],
+      "n": {}, "scale": {"trait": "pious", "per_point_bp": 60, "min_bp": 6000, "max_bp": 18000}
+    },
+    {
+      "id": "curfew", "base": 0.8,
+      "likes": {"bold": -0.7, "hot": 0.3, "kind": -0.2},
+      "pleases": ["watch", "householders"], "galls": ["drinkers", "thieves"], "excludes": [],
+      "n": {"fine_cp": 6, "from_hour": 22, "until_hour": 5, "grace_min": 60, "walk_on_mult": 2}
+    },
+    {
+      "id": "magic_license", "base": 0.8,
+      "likes": {"pious": 0.4, "bold": -0.4, "honest": 0.3},
+      "pleases": ["scholars", "householders"], "galls": ["hedge_casters"], "excludes": [],
+      "n": {"fine_cp": 25, "cost_cp": 50, "days": 90}
+    },
+    {
+      "id": "guest_right", "base": 1.0,
+      "likes": {"kind": 0.8, "honest": 0.3},
+      "pleases": ["travellers", "innkeepers"], "galls": ["watch"], "excludes": [],
+      "n": {"bed_bp": 6000}
+    },
+    {
+      "id": "open_market", "base": 1.0,
+      "likes": {"greedy": -0.5, "ambitious": 0.4},
+      "pleases": ["traders", "householders"], "galls": ["guildsmen"], "excludes": ["guild_charter"],
+      "n": {"price_bp": -600, "stock_bp": 2500}
+    },
+    {
+      "id": "guild_charter", "base": 1.0,
+      "likes": {"loyal": 0.6, "honest": 0.2, "ambitious": -0.2},
+      "pleases": ["guildsmen"], "galls": ["traders", "poor"], "excludes": ["open_market"],
+      "n": {"price_bp": 600, "stock_bp": -1500}
+    },
+    {
+      "id": "forest_law", "base": 1.0,
+      "likes": {"kind": -0.6, "hot": 0.4, "bold": 0.2},
+      "pleases": ["nobles", "foresters"], "galls": ["hunters", "poor"], "excludes": [],
+      "n": {"fine_cp": 18, "cost_cp": 12, "days": 30, "seen_chance_bp": 3500}
+    },
+    {
+      "id": "conscription", "base": 1.0,
+      "likes": {"ambitious": 0.6, "bold": 0.6},
+      "pleases": ["soldiers"], "galls": ["farmers", "mothers"], "excludes": [],
+      "n": {"bounty_bp": 15000, "fine_days_bp": 15000}
+    },
+    {
+      "id": "water_rights", "base": 0.7,
+      "likes": {"honest": 0.6, "greedy": 0.3},
+      "pleases": ["farmers", "wellkeepers"], "galls": ["travellers", "drovers"], "excludes": [],
+      "n": {"bucket_cp": 1}
+    },
+    {
+      "id": "blood_price", "base": 0.5,
+      "likes": {"hot": -0.6, "honest": 0.3},
+      "pleases": ["kinfolk", "brawlers"], "galls": ["mourners"], "excludes": [],
+      "n": {"fine_bp": 5000}
+    },
+    {
+      "id": "alms", "base": 0.6,
+      "likes": {"kind": 0.5, "pious": 0.4, "greedy": -0.4},
+      "pleases": ["poor", "priests"], "galls": ["householders"], "excludes": [],
+      "n": {"give_cp": 6, "under_cp": 10, "every_days": 7}
+    }
+  ]
+}

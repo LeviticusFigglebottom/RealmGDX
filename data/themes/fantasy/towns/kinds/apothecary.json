@@ -1,0 +1,133 @@
+{
+ "id": "apothecary",
+ "doc": "Jars to the ceiling, a pestle that never stops, and a keeper who looks at your tongue before your purse. Sells remedies for the town's fevers and wounds. Buys cloth for bandages and luxury goods for the dear tinctures.",
+ "types": ["apothecary", "alchemist"],
+ "frontage": true,
+ "districts": ["market", "temple", "noble"],
+ "tier_min": "village",
+ "rarity": 0.4,
+ "needs": {},
+ "why": "{town} has fevers enough, and folk enough who'd rather pay than pray.",
+ "words": {
+  "noun": "apothecary",
+  "verb": "Consult",
+  "names": ["{owner}'s Physic", "The Mortar and Pestle", "The Green Jar", "{owner}, Apothecary", "The Sign of the Unicorn's Horn", "The Willow Leaf"],
+  "greet": ["\"Show me your tongue. Hm. Now show me your coin.\"", "\"Willow for the ache, yarrow for the cut, silverleaf for the spots. What ails?\"", "\"Don't touch the blue jars. Don't sniff the green ones.\"", "\"Sit. Breathe. Tell me where it hurts, not what you think it is.\""],
+  "crisis": {
+   "siege": "\"Bandages and poppy, that's all anyone wants. I'm cutting up my own sheets.\"",
+   "fire": "\"Burns? Goose grease and honey, and don't pick it.\"",
+   "plague": "\"Mask on. The purge is dear and I've a queue round the square.\"",
+   "famine": "\"Hunger isn't a sickness I can cure. Here — chew this root, it dulls it.\"",
+   "war": "\"The army surgeons bought my yarrow. Come back next week.\"",
+   "unrest": "\"I patch up both sides. Don't make me choose.\""
+  }
+ },
+ "staff": [
+  {"role": "apothecary", "shift": "day", "n": 1},
+  {"role": "apprentice", "shift": "day", "n": [0, 1]},
+  {"role": "night bell", "shift": "night", "n": [0, 1]}
+ ],
+ "hours": {"open": 8, "close": 19},
+ "stock": [
+  {"id": "willow_tonic", "words": "a flask of willow-bark tonic (for the ague)", "price": 14, "qty": [2, 6], "use": {"cure": "willow_bark_tonic"}},
+  {"id": "broth_tincture", "words": "a hearth-broth tincture (for the chill fever)", "price": 12, "qty": [2, 6], "use": {"cure": "hearth_broth_tincture"}},
+  {"id": "yarrow_poultice", "words": "a yarrow poultice (for wound rot)", "price": 10, "qty": [3, 8], "use": {"cure": "yarrow_poultice", "heal": 0.1}},
+  {"id": "silverleaf", "words": "a silverleaf draught (for the camp pox)", "price": 22, "qty": [1, 4], "use": {"cure": "silverleaf_draught"}},
+  {"id": "bandage_roll", "words": "a roll of clean linen bandage", "price": 4, "qty": [6, 14], "use": {"heal": 0.12}},
+  {"id": "sleep_draught", "words": "a poppy-and-hop sleeping draught", "price": 6, "qty": [2, 6], "use": {"buff": {"id": "well_rested", "label": "Slept deep on poppy", "hours": 8}}}
+ ],
+ "buys": ["cloth", "luxury"],
+ "buy_bp": 8500,
+ "till": [100, 220, 450, 900],
+ "acts": [
+  {
+   "id": "diagnosis", "minutes": 30,
+   "label": "Have the apothecary read your humours (3 copper)",
+   "hint": "Pulse, tongue, the colour of your eye. A good reading sets you right for the day; a bad one is merely expensive.",
+   "cost": 3,
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 30,
+    "win": [{"heal": 0.15}, {"buff": {"id": "balanced_humours", "label": "Humours in balance", "hours": 24}}],
+    "lose": [{"buff": {"id": "queasy", "label": "Bled for nothing", "hours": 3}}],
+    "win_text": "\"Too much black bile. Less cheese, more walking.\" Odd advice, but you feel lighter already.",
+    "lose_text": "\"A little bleeding will set you right.\" It does not set you right."}
+  },
+  {
+   "id": "guess_the_jar",
+   "label": "Play the apprentice's game: name the herb by smell",
+   "hint": "Three jars, blindfolded. Name all three and the apprentice gives you a free remedy. Name the wrong one and you'll sneeze till supper.",
+   "once_per_day": true,
+   "chance": {"p": 0.35, "friend_bp": 30,
+    "win": [{"cure": "apothecary_purge"}, {"heal": 0.1}, {"friend": 2}, {"keep": "herb_sprig"}],
+    "lose": [{"buff": {"id": "sneezing", "label": "Sneezing from the pepperwort", "hours": 2}}],
+    "win_text": "Rue. Tansy. Feverfew. The apprentice swears and hands you a purge \"for later\". You take it now; you feel scoured clean.",
+    "lose_text": "Not mint. Definitely not mint. Achoo."}
+  },
+  {
+   "id": "gather_for_keeper", "minutes": 60,
+   "label": "Gather simples for the apothecary",
+   "hint": "An hour in the hedges with a basket and a list. A few coppers and a lesson in what not to pick.",
+   "once_per_day": true,
+   "effects": [{"coin": 5}, {"friend": 3}, {"tire": 50.0}, {"keep": "herb_sprig"}],
+   "text": "Comfrey, feverfew, a nettle sting or two. Five copper, and a sprig the apothecary says to keep under your pillow."
+  }
+ ],
+ "thief": {
+  "id": "palm_vial",
+  "label": "Palm a vial from the counter",
+  "hint": "Small, dear, and easy to hide. The apothecary counts everything twice.",
+  "chance": {"p": 0.45, "friend_bp": 0, "busy_bp": 1000,
+   "win": [{"steal": 1}],
+   "lose": [{"friend": -50}, {"law": "Theft"}, {"fame": -3}],
+   "win_text": "Into the sleeve. The apothecary is counting leeches.",
+   "lose_text": "\"Seven willow flasks. There were eight.\" A thin finger points at your sleeve."}
+ },
+ "lord": {
+  "id": "physic_for_garrison",
+  "label": "Requisition physic for the garrison",
+  "hint": "Your right to keep your soldiers well, at the apothecary's cost.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"cure": "apothecary_purge"}, {"till_take": 0.1}, {"friend": -10}, {"standing": "Threaten"}],
+  "text": "A crate of bandages and purges carried out. The apothecary writes it down in a book that never forgets."
+ },
+ "friend": {
+  "id": "house_call", "minutes": 120,
+  "label": "Ask for a proper treatment, no charge",
+  "hint": "For a friend: the full purge, a poultice and a night's rest on the cot in the back.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"cure": "apothecary_purge"}, {"heal": 0.4}, {"buff": {"id": "balanced_humours", "label": "Tended by a friend", "hours": 48}}],
+  "text": "\"Lie still. Drink this. No — all of it.\" You wake mended."
+ },
+ "wealth": [
+  {"price_bp": 9000, "stock_bp": 7000, "drop": ["silverleaf", "sleep_draught"], "add": [{"id": "garlic_string", "words": "a string of garlic against fevers", "price": 2, "qty": [4, 10], "use": {"buff": {"id": "garlic_ward", "label": "Reeking of garlic", "hours": 24}}}]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 12000, "stock_bp": 12000, "add": [{"id": "broad_purge", "words": "the broad purge (for every fever)", "price": 35, "qty": [1, 3], "use": {"cure": "apothecary_purge"}}]},
+  {"price_bp": 14000, "stock_bp": 13000, "drop": ["bandage_roll"], "add": [{"id": "theriac", "words": "a jar of theriac, sixty-four simples", "price": 60, "qty": [1, 2], "use": {"cure": "apothecary_purge", "heal": 0.3, "buff": {"id": "balanced_humours", "label": "Fortified with theriac", "hours": 72}}}, {"id": "silk_bandage", "words": "a roll of silk bandage with honey", "price": 10, "qty": [2, 6], "use": {"heal": 0.25}}]}
+ ],
+ "culture": {
+  "fey": {"price_bp": 11000, "add": [{"id": "moon_dew", "words": "a vial of moon-gathered dew", "price": 20, "qty": [1, 3], "use": {"heal": 0.3, "buff": {"id": "sweet_dreams", "label": "Moon dew in your veins", "hours": 12}}}], "words": {"greet": ["\"The herbs were cut under the right moon. That matters more than you'd think.\""]}},
+  "latin": {"add": [{"id": "vinegar_wash", "words": "a flask of four-thieves vinegar", "price": 8, "qty": [2, 6], "use": {"buff": {"id": "garlic_ward", "label": "Washed in four-thieves vinegar", "hours": 24}}}], "words": {"greet": ["\"By the old physicians: diet, purge, rest. In that order, and paid in advance.\""]}},
+  "fenfolk": {"price_bp": 9500, "stock_bp": 10500, "drop": ["willow_tonic"], "add": [{"id": "bog_myrtle", "words": "a bog-myrtle brew (for the marsh ague)", "price": 9, "qty": [4, 10], "use": {"cure": "willow_bark_tonic"}}], "words": {"greet": ["\"Marsh ague? Course you have. Everybody does. Bog myrtle, three times daily.\""]}},
+  "norse": {"add": [{"id": "angelica_root", "words": "a stick of angelica root to chew", "price": 4, "qty": [4, 10], "use": {"buff": {"id": "warmed", "label": "Angelica warmth", "hours": 6}}}]},
+  "hearthfolk": {"price_bp": 9500, "stock_bp": 11000, "add": [{"id": "chamomile_twist", "words": "a twist of chamomile and feverfew", "price": 4, "qty": [4, 10], "use": {"buff": {"id": "well_rested", "label": "Calmed by chamomile", "hours": 6}}}], "words": {"greet": ["\"Feverfew for the head, chamomile for the nerves, and a sit-down for the both of us.\""]}},
+  "fjordfolk": {"price_bp": 10000, "stock_bp": 9500, "add": [{"id": "cod_liver_oil", "words": "a flask of cod-liver oil", "price": 5, "qty": [3, 8], "use": {"heal": 0.08, "buff": {"id": "warmed", "label": "Cod-liver oil against the dark months", "hours": 24}}}], "words": {"greet": ["\"Cod oil for the dark months, angelica for the cold. Rub snow on the rest.\""]}},
+  "imperial": {"price_bp": 11500, "stock_bp": 11000, "add": [{"id": "licensed_salve", "words": "a sealed jar of licensed wound salve", "price": 12, "qty": [2, 6], "use": {"cure": "yarrow_poultice", "heal": 0.12}}], "words": {"greet": ["\"Every remedy here is licensed and sealed. Unlicensed cures carry a fine, and the fine is posted on the door.\""]}},
+  "clanfolk": {"price_bp": 9500, "stock_bp": 9000, "add": [{"id": "well_rag", "words": "a rag dipped in the holy well, to tie on the tree", "price": 2, "qty": [6, 14], "use": {"heal": 0.05, "buff": {"id": "warded", "label": "A rag tied at the holy well", "hours": 24}}}], "words": {"greet": ["\"Some say it's the herbs, some say it's the well. I sell both. Tie the rag and drink the tea.\""]}},
+  "steppe_riders": {"price_bp": 10000, "stock_bp": 8500, "add": [{"id": "saddle_salve", "words": "a pot of mutton-fat salve for saddle sores", "price": 4, "qty": [4, 10], "use": {"heal": 0.08}}], "words": {"greet": ["\"Saddle sores, wind-burn, a broken shin. Salve for the first two. For the third, a straight branch.\""]}},
+  "wellfolk": {"price_bp": 10500, "stock_bp": 10500, "add": [{"id": "rosewater", "words": "a vial of rosewater against the heat", "price": 5, "qty": [3, 8], "use": {"drink": 10.0, "buff": {"id": "cooled", "label": "Rosewater on your brow", "hours": 8}}}], "words": {"greet": ["\"The physicians of the wells studied the stars and the stomach. Tell me what you ate.\""]}},
+  "canopy_kin": {"price_bp": 9500, "stock_bp": 9000, "drop": ["willow_tonic"], "add": [{"id": "fever_bark", "words": "a strip of fever-bark to chew (for the ague)", "price": 8, "qty": [3, 8], "use": {"cure": "willow_bark_tonic"}}], "words": {"greet": ["\"Fever-bark from the high trees. Chew, spit, chew again. Those before us swore by it, and we don't say their names.\""]}},
+  "hedgefolk": {"price_bp": 11500, "stock_bp": 9500, "add": [{"id": "rot_draught", "words": "a draught of rot-mould (for the camp pox; it works, don't ask why)", "price": 18, "qty": [1, 3], "use": {"cure": "silverleaf_draught"}}], "words": {"greet": ["\"Mould cures what silver can't. That's legal here, dearie, and nowhere else.\""]}},
+  "forgefolk": {"price_bp": 10500, "stock_bp": 9000, "add": [{"id": "burn_salve", "words": "a pot of burn-salve for forge-hands", "price": 6, "qty": [4, 10], "use": {"heal": 0.15}}], "words": {"greet": ["\"Burns, cinder-eye, a hammered thumb. Every smith in town keeps a jar of this.\""]}},
+  "goblin_warren": {"price_bp": 8500, "stock_bp": 6000, "drop": ["silverleaf"], "add": [{"id": "relabelled_tonic", "words": "a bottle of tonic with somebody else's label", "price": 5, "qty": [2, 8], "use": {"heal": 0.1}}], "words": {"greet": ["\"Cures anything! Probably! Money back if you die. Collect it yourself.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 16000, "stock_bp": 6000},
+  "fire": {"stock_bp": 7000},
+  "plague": {"price_bp": 20000, "stock_bp": 6000, "hours": {"open": 6, "close": 22}},
+  "famine": {"price_bp": 12000},
+  "war": {"price_bp": 14000, "stock_bp": 5000, "drop": ["yarrow_poultice"]},
+  "unrest": {"price_bp": 11000}
+ }
+}

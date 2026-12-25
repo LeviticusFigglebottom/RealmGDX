@@ -1,0 +1,1337 @@
+class_name M7FactionLedger
+extends RefCounted
+## Reputation Ledger, Faction Rank Verbs & Council Votes.
+## - Strictly player_slot-keyed reputation per faction & settlement (separate fame/infamy/trust/standing axes)
+## - Deed-driven deltas reading canonical morality from data/dialogue/deed_surfacing.json + cross-faction rivalry spillover
+## - 6-tier Faction Rank Ladder unlocking rank- & standing-gated Faction Rank Verbs
+## - Shared-world Council Votes with deterministic 8-axis trait-weighted NPC councillors + lobbying + player vote swing
+## Strictly MULTIPLAYER_READY.md compliant: zero player singletons, zero global RNG.
+
+const _DataRoot = preload("res://core/data_root.gd")
+const _Rng = preload("res://core/progression_rng.gd")
+
+const FORMAT_TAG := "realm-m7-faction-ledger"
+const FORMAT_VERSION := 1
+
+const RANK_LADDER: Array[Dictionary] = [
+	{"index": 0, "id": "outsider",   "label": "Outsider",   "min_standing": -1000, "min_trust": -1000, "min_deeds": 0},
+	{"index": 1, "id": "initiate",   "label": "Initiate",   "min_standing": 100,   "min_trust": 40,    "min_deeds": 1},
+	{"index": 2, "id": "sworn",      "label": "Sworn",      "min_standing": 250,   "min_trust": 120,   "min_deeds": 2},
+	{"index": 3, "id": "warden",     "label": "Warden",     "min_standing": 450,   "min_trust": 240,   "min_deeds": 4},
+	{"index": 4, "id": "elder",      "label": "Elder",      "min_standing": 650,   "min_trust": 380,   "min_deeds": 6},
+	{"index": 5, "id": "councillor", "label": "Councillor", "min_standing": 820,   "min_trust": 520,   "min_deeds": 8},
+]
+
+const RANK_VERBS: Dictionary = {
+	"requisition_supplies": {
+		"id": "requisition_supplies",
+		"label": "Requisition Supplies",
+		"min_rank": 1,
+		"min_standing": 100,
+		"effect": "Grants faction rations & repair kit voucher",
+	},
+	"call_escort": {
+		"id": "call_escort",
+		"label": "Call Road Escort",
+		"min_rank": 2,
+		"min_standing": 250,
+		"effect": "Dispatches a 2-guard faction escort along local roads",
+	},
+	"petition_council": {
+		"id": "petition_council",
+		"label": "Petition Council",
+		"min_rank": 2,
+		"min_standing": 250,
+		"effect": "Lobbies a seated councillor before an active council ballot",
+	},
+	"inspect_vault": {
+		"id": "inspect_vault",
+		"label": "Inspect Vault",
+		"min_rank": 3,
+		"min_standing": 450,
+		"effect": "Audits treasury reserves and sealed faction ledgers",
+	},
+	"sponsor_decree": {
+		"id": "sponsor_decree",
+		"label": "Sponsor Decree",
+		"min_rank": 4,
+		"min_standing": 650,
+		"effect": "Places a policy motion onto the faction council docket",
+	},
+	"cast_council_vote": {
+		"id": "cast_council_vote",
+		"label": "Cast Council Vote",
+		"min_rank": 5,
+		"min_standing": 820,
+		"effect": "Casts an authoritative councillor ballot on an active council motion",
+	},
+}
+
+const MOTION_CATALOG: Dictionary = {
+	"lower_tariff": {
+		"id": "lower_tariff",
+		"title": "Lower Market Tariff",
+		"base_score": -16,
+		"trait_weights": {"greedy": -0.55, "honest": 0.25, "kind": 0.45, "ambitious": 0.20, "loyal": 0.15},
+		"policy_summary": "Cuts caravan gate tariffs by 5%, raising trade volume",
+	},
+	"fund_watch": {
+		"id": "fund_watch",
+		"title": "Fund Town Watch",
+		"base_score": -8,
+		"trait_weights": {"loyal": 0.65, "bold": 0.45, "honest": 0.40, "greedy": -0.50, "hot": -0.10},
+		"policy_summary": "Expands road patrols and watch garrison by +25%",
+	},
+	"declare_truce": {
+		"id": "declare_truce",
+		"title": "Declare Border Truce",
+		"base_score": -12,
+		"trait_weights": {"kind": 0.70, "hot": -0.65, "bold": -0.25, "pious": 0.35, "loyal": 0.20},
+		"policy_summary": "Suspends border raids and guarantees safe caravan passage",
+	},
+	"charter_guild": {
+		"id": "charter_guild",
+		"title": "Charter Craft Guild",
+		"base_score": -6,
+		"trait_weights": {"ambitious": 0.65, "greedy": 0.45, "honest": 0.20, "pious": -0.20, "bold": 0.15},
+		"policy_summary": "Charters a town guildhall and boosts tool production by +20%",
+	},
+}
+
+## Friendly player deed aliases mapped to canonical data/dialogue/deed_surfacing.json keys.
+const DEED_ALIASES: Dictionary = {
+	"help_poor": "deed.Gift",
+	"defend_town": "deed.Rescue",
+	"escort_caravan": "deed.Escort",
+	"extinguish_fire": "deed.Extinguish",
+	"civic_service": "deed.Build",
+	"mediate_feud": "deed.Mediate",
+	"spare_foe": "deed.Spared",
+	"burn_granary": "deed.Arson",
+	"raid_caravan": "deed.Theft",
+	"steal": "deed.Theft",
+	"bribe": "deed.Bribe",
+	"betray_ally": "deed.Betray",
+	"smuggle_cargo": "deed.Theft",
+	"desecrate_shrine": "deed.Desecrate",
+	"consecrate_shrine": "deed.Consecrate",
+	"heal_wounded": "deed.Heal",
+}
+
+const RIVALRY_SPILLOVER_RATIO := 0.45
+const ALLY_SPILLOVER_RATIO := 0.25
+
+var world_seed: int = 1
+var _judgement_deeds: Dictionary = {}   # canonical data/dialogue/deed_surfacing.json -> judgement.deeds
+var factions: Dictionary = {}           # faction_id -> Dictionary (shared world faction state)
+var settlements: Dictionary = {}        # settlement_id (int) -> {id, name, controlling_faction}
+var _slots: Dictionary = {}             # player_slot (int) -> per-slot isolated reputation, ranks, verbs, history
+var _next_motion_seq: int = 1
+
+
+func _init(seed_val: int = 1) -> void:
+	world_seed = seed_val
+	_load_deed_judgement()
+	_init_default_world()
+
+
+func _load_deed_judgement() -> void:
+	_judgement_deeds.clear()
+	var raw: Variant = _DataRoot.load_json("dialogue/deed_surfacing.json")
+	if raw is Dictionary:
+		var j: Variant = (raw as Dictionary).get("judgement")
+		if j is Dictionary and (j as Dictionary).get("deeds") is Dictionary:
+			_judgement_deeds = ((j as Dictionary)["deeds"] as Dictionary).duplicate(true)
+
+
+func _init_default_world() -> void:
+	factions.clear()
+	settlements.clear()
+	_next_motion_seq = 1
+
+	settlements[1001] = {"id": 1001, "name": "Draidor",   "controlling_faction": "iron_crown"}
+	settlements[1002] = {"id": 1002, "name": "Belorgard", "controlling_faction": "free_guild"}
+	settlements[1003] = {"id": 1003, "name": "Wilarwyn",  "controlling_faction": "hearth_watch"}
+
+	register_faction({
+		"id": "iron_crown",
+		"name": "Council of the Iron Crown",
+		"kind": "realm",
+		"lawful": true,
+		"max_infamy_for_rank": 300,
+		"rivals": ["free_guild", "red_lanterns"],
+		"allies": ["hearth_watch"],
+		"ethos": {"bold": 35, "kind": 20, "honest": 55, "greedy": 25, "pious": 30, "ambitious": 50, "loyal": 70, "hot": -10},
+		"councillors": [
+			{"id": 500001, "name": "Lord Halric Vance",     "role": "chancellor",   "traits": {"bold": 20, "kind": -25, "honest": 30,  "greedy": 75,  "pious": 10,  "ambitious": 65, "loyal": 55,  "hot": 15}},
+			{"id": 500002, "name": "Magistrate Sera Thorne","role": "justiciar",    "traits": {"bold": 40, "kind": 55,  "honest": 80,  "greedy": -45, "pious": 40,  "ambitious": 10, "loyal": 75,  "hot": -35}},
+			{"id": 500003, "name": "Alderman Corvin Bell",  "role": "steward",      "traits": {"bold": -10,"kind": -10, "honest": -15, "greedy": 70,  "pious": -20, "ambitious": 40, "loyal": 20,  "hot": 25}},
+			{"id": 500004, "name": "Dame Isolde Kestrel",   "role": "marshal",      "traits": {"bold": 75, "kind": 40,  "honest": 65,  "greedy": -30, "pious": 35,  "ambitious": 25, "loyal": 85,  "hot": -10}},
+			{"id": 500005, "name": "Prior Ossian Grey",     "role": "prelate",      "traits": {"bold": -25,"kind": 25,  "honest": 50,  "greedy": 35,  "pious": 85,  "ambitious": 15, "loyal": 40,  "hot": -40}},
+		],
+	})
+
+	register_faction({
+		"id": "hearth_watch",
+		"name": "Wardens of the Hearth Watch",
+		"kind": "order",
+		"lawful": true,
+		"max_infamy_for_rank": 220,
+		"rivals": ["red_lanterns"],
+		"allies": ["iron_crown"],
+		"ethos": {"bold": 70, "kind": 50, "honest": 75, "greedy": -45, "pious": 35, "ambitious": 10, "loyal": 85, "hot": -20},
+		"councillors": [
+			{"id": 500101, "name": "Captain Torwald Reed",  "role": "commander",    "traits": {"bold": 80, "kind": 45,  "honest": 75,  "greedy": -40, "pious": 25,  "ambitious": 20, "loyal": 90,  "hot": 10}},
+			{"id": 500102, "name": "Warden Lyra Fenwick",   "role": "quartermaster","traits": {"bold": 35, "kind": 60,  "honest": 70,  "greedy": -20, "pious": 30,  "ambitious": 5,  "loyal": 80,  "hot": -45}},
+			{"id": 500103, "name": "Sergeant Garren Pike",  "role": "drillmaster",  "traits": {"bold": 70, "kind": -15, "honest": 40,  "greedy": 35,  "pious": 10,  "ambitious": 30, "loyal": 65,  "hot": 55}},
+			{"id": 500104, "name": "Clerk Rowan Ash",       "role": "auditor",      "traits": {"bold": -20,"kind": 20,  "honest": 85,  "greedy": 45,  "pious": 15,  "ambitious": 35, "loyal": 50,  "hot": -50}},
+			{"id": 500105, "name": "Matron Edyth Barrow",   "role": "almoner",      "traits": {"bold": 15, "kind": 85,  "honest": 60,  "greedy": -65, "pious": 70,  "ambitious": -20,"loyal": 70,  "hot": -30}},
+		],
+	})
+
+	register_faction({
+		"id": "free_guild",
+		"name": "Belorgard Free Merchants' Guild",
+		"kind": "guild",
+		"lawful": true,
+		"max_infamy_for_rank": 400,
+		"rivals": ["iron_crown"],
+		"allies": [],
+		"ethos": {"bold": 15, "kind": 10, "honest": 20, "greedy": 65, "pious": -10, "ambitious": 75, "loyal": 25, "hot": -15},
+		"councillors": [
+			{"id": 500201, "name": "Factor Maelis Coin",    "role": "syndic",       "traits": {"bold": 10, "kind": 5,   "honest": 25,  "greedy": 80,  "pious": -15, "ambitious": 80, "loyal": 30,  "hot": -25}},
+			{"id": 500202, "name": "Mastersmith Orin Forge","role": "guildmaster",  "traits": {"bold": 45, "kind": 35,  "honest": 70,  "greedy": 20,  "pious": 15,  "ambitious": 50, "loyal": 60,  "hot": 20}},
+			{"id": 500203, "name": "Mistress Vela Loom",    "role": "factor",       "traits": {"bold": 20, "kind": 50,  "honest": 40,  "greedy": 40,  "pious": 10,  "ambitious": 65, "loyal": 35,  "hot": -15}},
+			{"id": 500204, "name": "Broker Dain Copper",    "role": "broker",       "traits": {"bold": -10,"kind": -25, "honest": -40, "greedy": 90,  "pious": -30, "ambitious": 75, "loyal": -15, "hot": 10}},
+			{"id": 500205, "name": "Caravaner Tessa Road",  "role": "outfitter",    "traits": {"bold": 60, "kind": 40,  "honest": 55,  "greedy": 15,  "pious": 5,   "ambitious": 40, "loyal": 55,  "hot": -10}},
+		],
+	})
+
+	register_faction({
+		"id": "red_lanterns",
+		"name": "Brotherhood of the Red Lantern",
+		"kind": "bandit_company",
+		"lawful": false,
+		"max_infamy_for_rank": 1000,
+		"rivals": ["iron_crown", "hearth_watch"],
+		"allies": [],
+		"ethos": {"bold": 60, "kind": -55, "honest": -70, "greedy": 85, "pious": -60, "ambitious": 65, "loyal": -25, "hot": 45},
+		"councillors": [
+			{"id": 500301, "name": "Sable Jack Harrow",     "role": "fence_boss",   "traits": {"bold": 65, "kind": -50, "honest": -75, "greedy": 90,  "pious": -55, "ambitious": 75, "loyal": -20, "hot": 35}},
+			{"id": 500302, "name": "Kestrel Nyx",           "role": "smuggler",     "traits": {"bold": 55, "kind": -20, "honest": -60, "greedy": 70,  "pious": -40, "ambitious": 55, "loyal": 10,  "hot": -15}},
+			{"id": 500303, "name": "Red Marek",             "role": "enforcer",     "traits": {"bold": 85, "kind": -80, "honest": -45, "greedy": 60,  "pious": -65, "ambitious": 45, "loyal": -10, "hot": 80}},
+			{"id": 500304, "name": "Whispering Oren",       "role": "spy",          "traits": {"bold": -15,"kind": -35, "honest": -90, "greedy": 75,  "pious": -30, "ambitious": 60, "loyal": -45, "hot": -60}},
+			{"id": 500305, "name": "Mother Cinder",         "role": "quartermaster","traits": {"bold": 40, "kind": -40, "honest": -50, "greedy": 80,  "pious": -50, "ambitious": 50, "loyal": 25,  "hot": 20}},
+		],
+	})
+
+
+func register_faction(spec: Dictionary) -> Dictionary:
+	if not (spec.get("id") is String):
+		return {"ok": false, "error": "faction id required"}
+	var fid := String(spec["id"]).strip_edges()
+	if fid.is_empty():
+		return {"ok": false, "error": "faction id required"}
+	if spec.has("lawful") and not (spec["lawful"] is bool):
+		return {"ok": false, "error": "lawful must be bool"}
+	if spec.has("max_infamy_for_rank") and (not _Rng.is_valid_int(spec["max_infamy_for_rank"]) or int(spec["max_infamy_for_rank"]) < 0):
+		return {"ok": false, "error": "max_infamy_for_rank must be non-negative int"}
+	if spec.has("rivals"):
+		if not (spec["rivals"] is Array):
+			return {"ok": false, "error": "rivals must be Array"}
+		for rv: Variant in spec["rivals"]:
+			if not (rv is String) or String(rv).strip_edges().is_empty():
+				return {"ok": false, "error": "rivals entries must be non-empty Strings"}
+	if spec.has("allies"):
+		if not (spec["allies"] is Array):
+			return {"ok": false, "error": "allies must be Array"}
+		for av: Variant in spec["allies"]:
+			if not (av is String) or String(av).strip_edges().is_empty():
+				return {"ok": false, "error": "allies entries must be non-empty Strings"}
+	if spec.has("ethos"):
+		if not (spec["ethos"] is Dictionary):
+			return {"ok": false, "error": "ethos must be Dictionary"}
+		for ek: Variant in (spec["ethos"] as Dictionary).keys():
+			if not (ek is String) or not _Rng.is_valid_int((spec["ethos"] as Dictionary)[ek]):
+				return {"ok": false, "error": "ethos values must be ints"}
+	if spec.has("councillors"):
+		if not (spec["councillors"] is Array):
+			return {"ok": false, "error": "councillors must be Array"}
+		for cv: Variant in spec["councillors"]:
+			if not (cv is Dictionary) or not _Rng.is_valid_int((cv as Dictionary).get("id")):
+				return {"ok": false, "error": "councillor entries must be Dictionaries with int id"}
+			var cd: Dictionary = cv
+			if cd.has("traits"):
+				if not (cd["traits"] is Dictionary):
+					return {"ok": false, "error": "councillor traits must be Dictionary"}
+				for tk: Variant in (cd["traits"] as Dictionary).keys():
+					if not (tk is String) or not _Rng.is_valid_int((cd["traits"] as Dictionary)[tk]):
+						return {"ok": false, "error": "councillor trait values must be ints"}
+	var entry := {
+		"id": fid,
+		"name": String(spec["name"]) if (spec.get("name") is String) else fid,
+		"kind": String(spec["kind"]) if (spec.get("kind") is String) else "realm",
+		"lawful": bool(spec.get("lawful", true)),
+		"max_infamy_for_rank": int(spec.get("max_infamy_for_rank", 350)),
+		"rivals": (spec.get("rivals", []) as Array).duplicate(),
+		"allies": (spec.get("allies", []) as Array).duplicate(),
+		"ethos": (spec.get("ethos", {}) as Dictionary).duplicate(true),
+		"councillors": (spec.get("councillors", []) as Array).duplicate(true),
+		"motions": {},           # motion_id -> Dictionary (shared council docket)
+		"enacted_policies": [],  # Array[Dictionary] (shared across all slots!)
+	}
+	factions[fid] = entry
+	# Ensure any already-registered slots get a blank standing row for this faction
+	for slot_id: int in active_slots():
+		var fdict: Dictionary = _slots[slot_id]["factions"]
+		if not fdict.has(fid):
+			fdict[fid] = _make_blank_faction_rep(fid)
+	return {"ok": true, "faction_id": fid}
+
+
+func register_slot(player_slot: int) -> Dictionary:
+	if not _Rng.is_valid_slot(player_slot):
+		return {"ok": false, "error": "invalid player_slot"}
+	if _slots.has(player_slot):
+		return {"ok": false, "error": "player_slot already registered"}
+	var facs: Dictionary = {}
+	for fid: String in factions.keys():
+		facs[fid] = _make_blank_faction_rep(fid)
+	var setls: Dictionary = {}
+	for sid_v: Variant in settlements.keys():
+		var sid := int(sid_v)
+		setls[sid] = _make_blank_settlement_rep(sid)
+	_slots[player_slot] = {
+		"player_slot": player_slot,
+		"factions": facs,
+		"settlements": setls,
+		"deed_log": [],
+		"verb_log": [],
+	}
+	return {"ok": true, "player_slot": player_slot}
+
+
+func unregister_slot(player_slot: int) -> Dictionary:
+	if not _Rng.is_valid_slot(player_slot) or not _slots.has(player_slot):
+		return {"ok": false, "error": "unknown player_slot"}
+	_slots.erase(player_slot)
+	return {"ok": true, "player_slot": player_slot}
+
+
+func has_slot(player_slot: int) -> bool:
+	return _Rng.is_valid_slot(player_slot) and _slots.has(player_slot)
+
+
+func active_slots() -> Array[int]:
+	var out: Array[int] = []
+	for k: Variant in _slots.keys():
+		out.append(int(k))
+	out.sort()
+	return out
+
+
+func _make_blank_faction_rep(fid: String) -> Dictionary:
+	return {
+		"faction_id": fid,
+		"fame": 0,
+		"infamy": 0,
+		"trust": 0,
+		"standing": 0,
+		"rank_index": 0,
+		"rank_id": "outsider",
+		"positive_deeds": 0,
+		"negative_deeds": 0,
+		"verbs_used": {},
+	}
+
+
+func _make_blank_settlement_rep(sid: int) -> Dictionary:
+	return {
+		"settlement_id": sid,
+		"fame": 0,
+		"infamy": 0,
+		"trust": 0,
+		"standing": 0,
+	}
+
+
+func resolve_canonical_deed(deed_kind: String) -> String:
+	if _judgement_deeds.has(deed_kind):
+		return deed_kind
+	if DEED_ALIASES.has(deed_kind):
+		return String(DEED_ALIASES[deed_kind])
+	var pref := "deed." + deed_kind
+	if _judgement_deeds.has(pref):
+		return pref
+	return ""
+
+
+## Score a deed against an 8-axis trait/ethos vector using data/dialogue/deed_surfacing.json poles.
+func score_deed_for_ethos(deed_kind: String, ethos: Dictionary) -> Dictionary:
+	var canon := resolve_canonical_deed(deed_kind)
+	if canon.is_empty():
+		return {"ok": false, "error": "unknown deed_kind: %s" % deed_kind}
+	var row: Dictionary = _judgement_deeds[canon]
+	var base := float(row.get("base", 0))
+	var poles: Dictionary = row.get("poles", {})
+	var j := base
+	for pole_k: Variant in poles.keys():
+		var pk := String(pole_k)
+		var w := float(poles[pole_k])
+		var strength := _pole_strength(ethos, pk)
+		j += w * (strength / 100.0)
+	# Specific alias nuance (raid_caravan / smuggle_cargo carry extra bandit appeal & lawful sting)
+	if deed_kind == "raid_caravan":
+		j += -12.0 + 0.35 * _pole_strength(ethos, "greedy") + 0.35 * _pole_strength(ethos, "cruel") - 0.25 * _pole_strength(ethos, "honest")
+	elif deed_kind == "smuggle_cargo":
+		j += 0.35 * _pole_strength(ethos, "greedy") + 0.30 * _pole_strength(ethos, "deceitful") - 0.25 * _pole_strength(ethos, "loyal")
+	elif deed_kind == "help_poor":
+		j += 15.0 + 0.25 * _pole_strength(ethos, "kind") + 0.20 * _pole_strength(ethos, "generous") - 0.15 * _pole_strength(ethos, "greedy")
+	j = clampf(j, -100.0, 100.0)
+	return {"ok": true, "canonical": canon, "score": j, "violent": bool(row.get("violent", false))}
+
+
+static func _pole_strength(traits: Dictionary, pole: String) -> float:
+	match pole:
+		"bold":      return maxf(0.0, float(traits.get("bold", 0)))
+		"timid":     return maxf(0.0, -float(traits.get("bold", 0)))
+		"kind":      return maxf(0.0, float(traits.get("kind", 0)))
+		"cruel":     return maxf(0.0, -float(traits.get("kind", 0)))
+		"honest":    return maxf(0.0, float(traits.get("honest", 0)))
+		"deceitful": return maxf(0.0, -float(traits.get("honest", 0)))
+		"greedy":    return maxf(0.0, float(traits.get("greedy", 0)))
+		"generous":  return maxf(0.0, -float(traits.get("greedy", 0)))
+		"pious":     return maxf(0.0, float(traits.get("pious", 0)))
+		"profane":   return maxf(0.0, -float(traits.get("pious", 0)))
+		"ambitious": return maxf(0.0, float(traits.get("ambitious", 0)))
+		"content":   return maxf(0.0, -float(traits.get("ambitious", 0)))
+		"loyal":     return maxf(0.0, float(traits.get("loyal", 0)))
+		"fickle":    return maxf(0.0, -float(traits.get("loyal", 0)))
+		"hot":       return maxf(0.0, float(traits.get("hot", 0)))
+		"calm":      return maxf(0.0, -float(traits.get("hot", 0)))
+		_:           return 0.0
+
+
+## Record a player deed against a target faction (and optional settlement) with rivalry/ally spillover.
+func record_deed(player_slot: int, faction_id: String, deed_kind: String, settlement_id: int = 0, magnitude: float = 1.0, opts: Dictionary = {}) -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered or invalid player_slot"}
+	if not factions.has(faction_id):
+		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
+	if not _Rng.is_valid_finite_number(magnitude) or magnitude <= 0.0 or magnitude > 10.0:
+		return {"ok": false, "error": "magnitude must be finite in (0, 10]"}
+	if settlement_id < 0:
+		return {"ok": false, "error": "invalid settlement_id"}
+	if settlement_id > 0 and not settlements.has(settlement_id):
+		return {"ok": false, "error": "unknown settlement_id: %d" % settlement_id}
+
+	var fac: Dictionary = factions[faction_id]
+	var sc := score_deed_for_ethos(deed_kind, fac["ethos"] as Dictionary)
+	if not bool(sc["ok"]):
+		return sc
+
+	var raw_j := float(sc["score"])
+	var standing_delta := int(round(raw_j * 2.2 * magnitude))
+	if raw_j >= 0.0 and standing_delta == 0:
+		standing_delta = maxi(1, int(round(12.0 * magnitude)))
+	elif raw_j < 0.0 and standing_delta == 0:
+		standing_delta = -maxi(1, int(round(12.0 * magnitude)))
+
+	var trust_delta := int(round(float(standing_delta) * 0.72))
+	var fame_delta := 0
+	var infamy_delta := 0
+	if standing_delta >= 0:
+		fame_delta = maxi(4, int(round(absf(float(standing_delta)) * 0.55)))
+	else:
+		infamy_delta = maxi(6, int(round(absf(float(standing_delta)) * 0.75)))
+	# Non-lawful faction deeds still raise world infamy if violent/criminal
+	if not bool(fac["lawful"]) and (deed_kind in ["raid_caravan", "burn_granary", "steal", "smuggle_cargo", "deed.Arson", "deed.Theft", "deed.Kill"]):
+		infamy_delta = maxi(infamy_delta, int(round(28.0 * magnitude)))
+
+	var sdata: Dictionary = _slots[player_slot]
+	var frep: Dictionary = (sdata["factions"] as Dictionary)[faction_id]
+	frep["standing"] = clampi(int(frep["standing"]) + standing_delta, -1000, 1000)
+	frep["trust"] = clampi(int(frep["trust"]) + trust_delta, -1000, 1000)
+	frep["fame"] = clampi(int(frep["fame"]) + fame_delta, 0, 1000)
+	frep["infamy"] = clampi(int(frep["infamy"]) + infamy_delta, 0, 1000)
+	if standing_delta > 0:
+		frep["positive_deeds"] = int(frep["positive_deeds"]) + 1
+	elif standing_delta < 0:
+		frep["negative_deeds"] = int(frep["negative_deeds"]) + 1
+
+	# Cross-faction rivalry and ally spillover
+	var spillovers: Array[Dictionary] = []
+	for rival_v: Variant in fac["rivals"]:
+		var rfid := String(rival_v)
+		if not factions.has(rfid):
+			continue
+		var rdelta := -int(round(float(standing_delta) * RIVALRY_SPILLOVER_RATIO))
+		if rdelta == 0 and standing_delta != 0:
+			rdelta = -1 if standing_delta > 0 else 1
+		var rrep: Dictionary = (sdata["factions"] as Dictionary)[rfid]
+		rrep["standing"] = clampi(int(rrep["standing"]) + rdelta, -1000, 1000)
+		rrep["trust"] = clampi(int(rrep["trust"]) + int(round(float(rdelta) * 0.6)), -1000, 1000)
+		if rdelta < 0:
+			rrep["infamy"] = clampi(int(rrep["infamy"]) + int(round(absf(float(rdelta)) * 0.35)), 0, 1000)
+		spillovers.append({"faction_id": rfid, "relation": "rival", "standing_delta": rdelta, "new_standing": int(rrep["standing"])})
+
+	for ally_v: Variant in fac["allies"]:
+		var afid := String(ally_v)
+		if not factions.has(afid):
+			continue
+		var adelta := int(round(float(standing_delta) * ALLY_SPILLOVER_RATIO))
+		var arep: Dictionary = (sdata["factions"] as Dictionary)[afid]
+		arep["standing"] = clampi(int(arep["standing"]) + adelta, -1000, 1000)
+		arep["trust"] = clampi(int(arep["trust"]) + int(round(float(adelta) * 0.6)), -1000, 1000)
+		if adelta > 0:
+			arep["fame"] = clampi(int(arep["fame"]) + int(round(float(adelta) * 0.3)), 0, 1000)
+		spillovers.append({"faction_id": afid, "relation": "ally", "standing_delta": adelta, "new_standing": int(arep["standing"])})
+
+	# Settlement-level reputation update (three-level ledger: personal, settlement, faction)
+	var setl_result: Dictionary = {}
+	if settlement_id > 0:
+		var srep: Dictionary = (sdata["settlements"] as Dictionary)[settlement_id]
+		var s_standing_delta := int(round(float(standing_delta) * 0.85))
+		srep["standing"] = clampi(int(srep["standing"]) + s_standing_delta, -1000, 1000)
+		srep["trust"] = clampi(int(srep["trust"]) + int(round(float(trust_delta) * 0.85)), -1000, 1000)
+		srep["fame"] = clampi(int(srep["fame"]) + fame_delta, 0, 1000)
+		srep["infamy"] = clampi(int(srep["infamy"]) + infamy_delta, 0, 1000)
+		setl_result = srep.duplicate(true)
+
+	var log_entry := {
+		"faction_id": faction_id,
+		"settlement_id": settlement_id,
+		"deed_kind": deed_kind,
+		"canonical_deed": String(sc["canonical"]),
+		"standing_delta": standing_delta,
+		"trust_delta": trust_delta,
+		"fame_delta": fame_delta,
+		"infamy_delta": infamy_delta,
+		"note": String(opts.get("note", "")),
+	}
+	(sdata["deed_log"] as Array).append(log_entry)
+
+	return {
+		"ok": true,
+		"player_slot": player_slot,
+		"faction_id": faction_id,
+		"deed_kind": deed_kind,
+		"standing_delta": standing_delta,
+		"trust_delta": trust_delta,
+		"fame_delta": fame_delta,
+		"infamy_delta": infamy_delta,
+		"faction_rep": frep.duplicate(true),
+		"settlement_rep": setl_result,
+		"spillovers": spillovers,
+	}
+
+
+## Attempt to promote player_slot one step up the faction rank ladder (or up to highest eligible if step_all=true).
+func promote_rank(player_slot: int, faction_id: String, step_all: bool = false) -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered or invalid player_slot"}
+	if not factions.has(faction_id):
+		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
+
+	var fac: Dictionary = factions[faction_id]
+	var frep: Dictionary = (_slots[player_slot]["factions"] as Dictionary)[faction_id]
+	var cur := int(frep["rank_index"])
+	if cur >= RANK_LADDER.size() - 1:
+		return {"ok": false, "error": "already_max_rank", "rank_index": cur, "rank_id": String(frep["rank_id"])}
+
+	var promoted_steps: Array[String] = []
+	while cur < RANK_LADDER.size() - 1:
+		var next_def: Dictionary = RANK_LADDER[cur + 1]
+		if int(frep["standing"]) < int(next_def["min_standing"]):
+			if promoted_steps.is_empty():
+				return {"ok": false, "error": "standing_too_low", "required": int(next_def["min_standing"]), "current": int(frep["standing"])}
+			break
+		if int(frep["trust"]) < int(next_def["min_trust"]):
+			if promoted_steps.is_empty():
+				return {"ok": false, "error": "trust_too_low", "required": int(next_def["min_trust"]), "current": int(frep["trust"])}
+			break
+		if int(frep["positive_deeds"]) < int(next_def["min_deeds"]):
+			if promoted_steps.is_empty():
+				return {"ok": false, "error": "insufficient_deeds", "required": int(next_def["min_deeds"]), "current": int(frep["positive_deeds"])}
+			break
+		if bool(fac["lawful"]) and int(frep["infamy"]) > int(fac["max_infamy_for_rank"]):
+			if promoted_steps.is_empty():
+				return {"ok": false, "error": "infamy_too_high", "max_infamy": int(fac["max_infamy_for_rank"]), "current": int(frep["infamy"])}
+			break
+		cur += 1
+		frep["rank_index"] = cur
+		frep["rank_id"] = String(next_def["id"])
+		promoted_steps.append(String(next_def["id"]))
+		if not step_all:
+			break
+
+	return {
+		"ok": true,
+		"player_slot": player_slot,
+		"faction_id": faction_id,
+		"rank_index": cur,
+		"rank_id": String(frep["rank_id"]),
+		"promoted_steps": promoted_steps,
+		"unlocked_verbs": get_unlocked_rank_verbs(player_slot, faction_id),
+	}
+
+
+func get_unlocked_rank_verbs(player_slot: int, faction_id: String) -> Array[String]:
+	var out: Array[String] = []
+	if not has_slot(player_slot) or not factions.has(faction_id):
+		return out
+	var frep: Dictionary = (_slots[player_slot]["factions"] as Dictionary)[faction_id]
+	var ridx := int(frep["rank_index"])
+	var standing := int(frep["standing"])
+	var keys: Array = RANK_VERBS.keys()
+	keys.sort()
+	for vk: Variant in keys:
+		var vd: Dictionary = RANK_VERBS[vk]
+		if ridx >= int(vd["min_rank"]) and standing >= int(vd["min_standing"]):
+			out.append(String(vk))
+	return out
+
+
+## Invoke a rank- & standing-gated Faction Rank Verb.
+func invoke_rank_verb(player_slot: int, faction_id: String, verb_id: String, args: Dictionary = {}) -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered or invalid player_slot"}
+	if not factions.has(faction_id):
+		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
+	if not RANK_VERBS.has(verb_id):
+		return {"ok": false, "error": "unknown rank verb: %s" % verb_id}
+
+	var vd: Dictionary = RANK_VERBS[verb_id]
+	var frep: Dictionary = (_slots[player_slot]["factions"] as Dictionary)[faction_id]
+	var cur_rank := int(frep["rank_index"])
+	var cur_standing := int(frep["standing"])
+	if cur_rank < int(vd["min_rank"]):
+		return {
+			"ok": false,
+			"error": "rank_too_low",
+			"verb_id": verb_id,
+			"required_rank": int(vd["min_rank"]),
+			"current_rank": cur_rank,
+		}
+	if cur_standing < int(vd["min_standing"]):
+		return {
+			"ok": false,
+			"error": "standing_too_low",
+			"verb_id": verb_id,
+			"required_standing": int(vd["min_standing"]),
+			"current_standing": cur_standing,
+		}
+
+	# Verbs that delegate to council actions run their full validation cleanly
+	if verb_id == "sponsor_decree":
+		if not (args.get("motion_kind", "") is String):
+			return {"ok": false, "error": "motion_kind must be String"}
+		if args.has("title") and not (args["title"] is String):
+			return {"ok": false, "error": "title must be String"}
+		return propose_motion(player_slot, faction_id, String(args.get("motion_kind", "")), String(args.get("title", "")))
+	if verb_id == "petition_council":
+		if not (args.get("motion_id", "") is String):
+			return {"ok": false, "error": "motion_id must be String"}
+		if not _Rng.is_valid_int(args.get("councillor_id")):
+			return {"ok": false, "error": "councillor_id must be an int"}
+		if args.has("method") and not (args["method"] is String):
+			return {"ok": false, "error": "method must be String"}
+		return lobby_councillor(
+			player_slot, faction_id,
+			String(args.get("motion_id", "")),
+			int(args["councillor_id"]),
+			String(args.get("method", "persuade"))
+		)
+	if verb_id == "cast_council_vote":
+		if not (args.get("motion_id", "") is String) or not (args.get("vote", "") is String):
+			return {"ok": false, "error": "motion_id and vote must be String"}
+		return cast_player_vote(
+			player_slot, faction_id,
+			String(args.get("motion_id", "")),
+			String(args.get("vote", ""))
+		)
+
+	var vused: Dictionary = frep["verbs_used"]
+	vused[verb_id] = int(vused.get(verb_id, 0)) + 1
+	var outcome := ""
+	match verb_id:
+		"requisition_supplies":
+			outcome = "Issued 3 days field rations, bandages, and iron whetstone from %s depot." % String((factions[faction_id] as Dictionary)["name"])
+		"call_escort":
+			outcome = "Two sworn outriders assigned to escort Slot %d across province roads." % player_slot
+		"inspect_vault":
+			outcome = "Vault audit granted: treasury reserves verified sealed and solvent."
+		_:
+			outcome = String(vd["effect"])
+
+	(_slots[player_slot]["verb_log"] as Array).append({
+		"faction_id": faction_id,
+		"verb_id": verb_id,
+		"rank_id": String(frep["rank_id"]),
+		"outcome": outcome,
+	})
+	return {
+		"ok": true,
+		"player_slot": player_slot,
+		"faction_id": faction_id,
+		"verb_id": verb_id,
+		"rank_id": String(frep["rank_id"]),
+		"outcome": outcome,
+	}
+
+
+## Propose a faction/town council motion (requires rank >= 4 Elder / Sponsor Decree).
+func propose_motion(player_slot: int, faction_id: String, motion_kind: String, title_override: String = "") -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered or invalid player_slot"}
+	if not factions.has(faction_id):
+		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
+	if not MOTION_CATALOG.has(motion_kind):
+		return {"ok": false, "error": "unknown motion_kind: %s" % motion_kind}
+
+	var frep: Dictionary = (_slots[player_slot]["factions"] as Dictionary)[faction_id]
+	var req_rank := int((RANK_VERBS["sponsor_decree"] as Dictionary)["min_rank"])
+	var req_stand := int((RANK_VERBS["sponsor_decree"] as Dictionary)["min_standing"])
+	if int(frep["rank_index"]) < req_rank:
+		return {"ok": false, "error": "rank_too_low", "required_rank": req_rank, "current_rank": int(frep["rank_index"])}
+	if int(frep["standing"]) < req_stand:
+		return {"ok": false, "error": "standing_too_low", "required_standing": req_stand, "current_standing": int(frep["standing"])}
+
+	var fac: Dictionary = factions[faction_id]
+	var motions: Dictionary = fac["motions"]
+	for ex_mid: Variant in motions.keys():
+		var ex_m: Dictionary = motions[ex_mid]
+		if String(ex_m.get("motion_kind", "")) == motion_kind and String(ex_m.get("status", "")) == "open":
+			return {"ok": false, "error": "duplicate_open_motion", "existing_motion_id": String(ex_mid), "motion_kind": motion_kind}
+	for ep_v: Variant in fac["enacted_policies"]:
+		var ep: Dictionary = ep_v
+		if String(ep.get("motion_kind", "")) == motion_kind:
+			return {"ok": false, "error": "policy_already_enacted", "motion_kind": motion_kind}
+
+	var mdef: Dictionary = MOTION_CATALOG[motion_kind]
+	var mid := "mot_%s_%03d" % [faction_id, _next_motion_seq]
+	_next_motion_seq += 1
+
+	var motion := {
+		"motion_id": mid,
+		"faction_id": faction_id,
+		"motion_kind": motion_kind,
+		"title": title_override if not title_override.strip_edges().is_empty() else String(mdef["title"]),
+		"sponsor_slot": player_slot,
+		"status": "open",
+		"lobby_sway": {},      # str(councillor_id) -> int sway bonus
+		"player_votes": {},    # str(player_slot) -> {slot, vote, weight}
+		"result": {},
+	}
+	((factions[faction_id] as Dictionary)["motions"] as Dictionary)[mid] = motion
+	var vused: Dictionary = frep["verbs_used"]
+	vused["sponsor_decree"] = int(vused.get("sponsor_decree", 0)) + 1
+	return {"ok": true, "motion_id": mid, "motion": motion.duplicate(true)}
+
+
+## Lobby a specific NPC councillor on an open motion (requires rank >= 2 Sworn / Petition Council).
+func lobby_councillor(player_slot: int, faction_id: String, motion_id: String, councillor_id: int, method: String = "persuade") -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered or invalid player_slot"}
+	if not factions.has(faction_id):
+		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
+	if not (method in ["persuade", "favor", "appeal_honour"]):
+		return {"ok": false, "error": "unknown lobby method: %s" % method}
+
+	var frep: Dictionary = (_slots[player_slot]["factions"] as Dictionary)[faction_id]
+	if int(frep["rank_index"]) < int((RANK_VERBS["petition_council"] as Dictionary)["min_rank"]):
+		return {"ok": false, "error": "rank_too_low"}
+	if int(frep["standing"]) < int((RANK_VERBS["petition_council"] as Dictionary)["min_standing"]):
+		return {"ok": false, "error": "standing_too_low"}
+
+	var fac: Dictionary = factions[faction_id]
+	var motions: Dictionary = fac["motions"]
+	if not motions.has(motion_id):
+		return {"ok": false, "error": "unknown motion_id: %s" % motion_id}
+	var mot: Dictionary = motions[motion_id]
+	if String(mot["status"]) != "open":
+		return {"ok": false, "error": "motion_closed"}
+
+	var target_c: Dictionary = {}
+	for c_v: Variant in fac["councillors"]:
+		var cd: Dictionary = c_v
+		if int(cd["id"]) == councillor_id:
+			target_c = cd
+			break
+	if target_c.is_empty():
+		return {"ok": false, "error": "unknown councillor_id: %d" % councillor_id}
+
+	var tr: Dictionary = target_c["traits"]
+	var sway := 0
+	match method:
+		"persuade":
+			sway = 22 + int(round(float(frep["trust"]) / 35.0)) + int(round(_pole_strength(tr, "calm") * 0.15))
+		"favor":
+			# Greedy councillors respond strongly to favors; Honest councillors recoil!
+			sway = int(round(_pole_strength(tr, "greedy") * 0.45 - _pole_strength(tr, "honest") * 0.50)) + 10
+		"appeal_honour":
+			sway = int(round(_pole_strength(tr, "honest") * 0.35 + _pole_strength(tr, "loyal") * 0.30)) + 8
+
+	var lmap: Dictionary = mot["lobby_sway"]
+	var ckey := str(councillor_id)
+	lmap[ckey] = clampi(int(lmap.get(ckey, 0)) + sway, -60, 60)
+	var vused: Dictionary = frep["verbs_used"]
+	vused["petition_council"] = int(vused.get("petition_council", 0)) + 1
+	return {
+		"ok": true,
+		"motion_id": motion_id,
+		"councillor_id": councillor_id,
+		"councillor_name": String(target_c["name"]),
+		"method": method,
+		"sway_delta": sway,
+		"total_sway": int(lmap[ckey]),
+	}
+
+
+## Cast a player councillor ballot (strictly gated by Councillor rank = 5 & standing >= 820!).
+func cast_player_vote(player_slot: int, faction_id: String, motion_id: String, vote: String) -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered or invalid player_slot"}
+	if not factions.has(faction_id):
+		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
+	if not (vote in ["aye", "nay", "abstain"]):
+		return {"ok": false, "error": "invalid vote choice: %s" % vote}
+
+	var frep: Dictionary = (_slots[player_slot]["factions"] as Dictionary)[faction_id]
+	var req_rank := int((RANK_VERBS["cast_council_vote"] as Dictionary)["min_rank"])
+	var req_stand := int((RANK_VERBS["cast_council_vote"] as Dictionary)["min_standing"])
+	if int(frep["rank_index"]) < req_rank:
+		return {"ok": false, "error": "unauthorized_voter_rank_too_low", "required_rank": req_rank, "current_rank": int(frep["rank_index"])}
+	if int(frep["standing"]) < req_stand:
+		return {"ok": false, "error": "unauthorized_voter_standing_too_low", "required_standing": req_stand, "current_standing": int(frep["standing"])}
+
+	var motions: Dictionary = (factions[faction_id] as Dictionary)["motions"]
+	if not motions.has(motion_id):
+		return {"ok": false, "error": "unknown motion_id: %s" % motion_id}
+	var mot: Dictionary = motions[motion_id]
+	if String(mot["status"]) != "open":
+		return {"ok": false, "error": "motion_closed"}
+
+	var pvotes: Dictionary = mot["player_votes"]
+	var skey := str(player_slot)
+	if pvotes.has(skey):
+		return {"ok": false, "error": "duplicate_vote"}
+
+	# Influence weight: 2 votes if high fame/standing councillor, else 1
+	var weight := 2 if (int(frep["standing"]) >= 850 and int(frep["fame"]) >= 250) else 1
+	pvotes[skey] = {
+		"player_slot": player_slot,
+		"vote": vote,
+		"weight": weight,
+	}
+	var vused: Dictionary = frep["verbs_used"]
+	vused["cast_council_vote"] = int(vused.get("cast_council_vote", 0)) + 1
+	return {
+		"ok": true,
+		"motion_id": motion_id,
+		"player_slot": player_slot,
+		"vote": vote,
+		"weight": weight,
+	}
+
+
+## Deterministic NPC + Player Council Vote resolution (returns full ballot breakdown & swing proof).
+func resolve_council_vote(faction_id: String, motion_id: String) -> Dictionary:
+	if not factions.has(faction_id):
+		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
+	var fac: Dictionary = factions[faction_id]
+	var motions: Dictionary = fac["motions"]
+	if not motions.has(motion_id):
+		return {"ok": false, "error": "unknown motion_id: %s" % motion_id}
+	var mot: Dictionary = motions[motion_id]
+	if String(mot["status"]) != "open":
+		return {"ok": false, "error": "motion_already_resolved"}
+
+	var mdef: Dictionary = MOTION_CATALOG[String(mot["motion_kind"])]
+	var base_score := float(mdef["base_score"])
+	var weights: Dictionary = mdef["trait_weights"]
+	var sponsor_slot := int(mot["sponsor_slot"])
+	var sponsor_standing := 0
+	if has_slot(sponsor_slot):
+		sponsor_standing = int(((_slots[sponsor_slot]["factions"] as Dictionary)[faction_id] as Dictionary)["standing"])
+	# Modest standing credibility boost (+0..+12)
+	var standing_sway := clampf(float(sponsor_standing) / 80.0, -10.0, 12.0)
+	var lmap: Dictionary = mot["lobby_sway"]
+	var mhash := _Rng.hash_string(motion_id)
+
+	var ayes := 0
+	var nays := 0
+	var abstains := 0
+	var npc_ayes_baseline := 0
+	var npc_nays_baseline := 0
+	var ballots: Array[Dictionary] = []
+
+	for c_v: Variant in fac["councillors"]:
+		var cd: Dictionary = c_v
+		var cid := int(cd["id"])
+		var tr: Dictionary = cd["traits"]
+		var trait_term := 0.0
+		for tk: Variant in weights.keys():
+			trait_term += float(weights[tk]) * float(tr.get(String(tk), 0))
+		var noise := _Rng.draw_bell(world_seed, cid, _Rng.STREAM_POL_SUCCESSION, mhash, 1.5, 0)
+		var baseline_score := base_score + trait_term + noise
+		if baseline_score >= 4.0:
+			npc_ayes_baseline += 1
+		elif baseline_score <= -4.0:
+			npc_nays_baseline += 1
+
+		var lobby := float(int(lmap.get(str(cid), 0)))
+		var final_score := baseline_score + standing_sway + lobby
+		var ballot := "abstain"
+		if final_score >= 4.0:
+			ballot = "aye"
+			ayes += 1
+		elif final_score <= -4.0:
+			ballot = "nay"
+			nays += 1
+		else:
+			abstains += 1
+
+		ballots.append({
+			"voter_kind": "npc",
+			"id": cid,
+			"name": String(cd["name"]),
+			"role": String(cd["role"]),
+			"vote": ballot,
+			"weight": 1,
+			"score": snappedf(final_score, 0.01),
+			"baseline_score": snappedf(baseline_score, 0.01),
+			"standing_sway": snappedf(standing_sway, 0.01),
+			"lobby_sway": int(lobby),
+		})
+
+	# Add player councillor ballots in ascending slot order
+	var pvotes: Dictionary = mot["player_votes"]
+	var pkeys: Array = pvotes.keys()
+	pkeys.sort_custom(func(a: Variant, b: Variant) -> bool: return String(a).to_int() < String(b).to_int())
+	for pk: Variant in pkeys:
+		var pv: Dictionary = pvotes[pk]
+		var vchoice := String(pv["vote"])
+		var wt := int(pv["weight"])
+		if vchoice == "aye":
+			ayes += wt
+		elif vchoice == "nay":
+			nays += wt
+		else:
+			abstains += wt
+		ballots.append({
+			"voter_kind": "player",
+			"id": int(pv["player_slot"]),
+			"name": "Player Slot %d (Councillor)" % int(pv["player_slot"]),
+			"role": "councillor",
+			"vote": vchoice,
+			"weight": wt,
+			"score": 100.0 if vchoice == "aye" else (-100.0 if vchoice == "nay" else 0.0),
+			"baseline_score": 0.0,
+			"lobby_sway": 0,
+		})
+
+	var baseline_passed := npc_ayes_baseline > npc_nays_baseline
+	var passed := ayes > nays
+	var swung_by_player := (passed != baseline_passed)
+	var result := {
+		"motion_id": motion_id,
+		"faction_id": faction_id,
+		"motion_kind": String(mot["motion_kind"]),
+		"title": String(mot["title"]),
+		"passed": passed,
+		"ayes": ayes,
+		"nays": nays,
+		"abstains": abstains,
+		"baseline_npc_ayes": npc_ayes_baseline,
+		"baseline_npc_nays": npc_nays_baseline,
+		"baseline_passed": baseline_passed,
+		"standing_sway": snappedf(standing_sway, 0.01),
+		"swung_by_player": swung_by_player,
+		"policy_enacted": String(mot["motion_kind"]) if passed else "",
+		"policy_summary": String(mdef["policy_summary"]) if passed else "Motion defeated in council.",
+		"ballots": ballots,
+	}
+	mot["status"] = "passed" if passed else "failed"
+	mot["result"] = result
+	if passed:
+		(fac["enacted_policies"] as Array).append({
+			"motion_id": motion_id,
+			"motion_kind": String(mot["motion_kind"]),
+			"title": String(mot["title"]),
+			"sponsor_slot": sponsor_slot,
+			"summary": String(mdef["policy_summary"]),
+			"ayes": ayes,
+			"nays": nays,
+		})
+	return {"ok": true, "result": result.duplicate(true)}
+
+
+func get_faction_rep(player_slot: int, faction_id: String) -> Dictionary:
+	if not has_slot(player_slot) or not factions.has(faction_id):
+		return {}
+	return ((_slots[player_slot]["factions"] as Dictionary)[faction_id] as Dictionary).duplicate(true)
+
+
+func get_settlement_rep(player_slot: int, settlement_id: int) -> Dictionary:
+	if not has_slot(player_slot) or not (_slots[player_slot]["settlements"] as Dictionary).has(settlement_id):
+		return {}
+	return ((_slots[player_slot]["settlements"] as Dictionary)[settlement_id] as Dictionary).duplicate(true)
+
+
+func get_enacted_policies(faction_id: String) -> Array:
+	if not factions.has(faction_id):
+		return []
+	return ((factions[faction_id] as Dictionary)["enacted_policies"] as Array).duplicate(true)
+
+
+func get_motion(faction_id: String, motion_id: String) -> Dictionary:
+	if not factions.has(faction_id):
+		return {}
+	var ms: Dictionary = (factions[faction_id] as Dictionary)["motions"]
+	if not ms.has(motion_id):
+		return {}
+	return (ms[motion_id] as Dictionary).duplicate(true)
+
+
+func slot_hash(player_slot: int) -> String:
+	if not has_slot(player_slot):
+		return ""
+	return _Rng.to_hex64(_Rng.hash_variant(_slots[player_slot]))
+
+
+func state_hash() -> String:
+	return _Rng.to_hex64(_Rng.hash_variant(to_dict(false)))
+
+
+func to_dict(include_checksum: bool = true) -> Dictionary:
+	var slots_out: Dictionary = {}
+	for sid: int in active_slots():
+		var sd: Dictionary = (_slots[sid] as Dictionary).duplicate(true)
+		sd.erase("player_slot")
+		sd["player_slot_hex"] = _Rng.to_hex64(sid)
+		# Stringify settlement int keys deterministically for JSON
+		var setl_str: Dictionary = {}
+		var raw_setls: Dictionary = sd["settlements"]
+		var skeys: Array = raw_setls.keys()
+		skeys.sort()
+		for st_id: Variant in skeys:
+			setl_str[str(st_id)] = raw_setls[st_id]
+		sd["settlements"] = setl_str
+		slots_out[str(sid)] = sd
+
+	var facs_out: Dictionary = {}
+	var fkeys: Array = factions.keys()
+	fkeys.sort()
+	for fk: Variant in fkeys:
+		facs_out[String(fk)] = (factions[fk] as Dictionary).duplicate(true)
+
+	var snap := {
+		"format": FORMAT_TAG,
+		"version": FORMAT_VERSION,
+		"world_seed_hex": _Rng.to_hex64(world_seed),
+		"next_motion_seq": _next_motion_seq,
+		"factions": facs_out,
+		"slots": slots_out,
+	}
+	if include_checksum:
+		snap["state_hash_hex"] = _Rng.to_hex64(_Rng.hash_variant(snap))
+	return snap
+
+
+func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
+	if not (snap is Dictionary):
+		return {"ok": false, "error": "faction snapshot must be a Dictionary"}
+	var d: Dictionary = snap
+	if not (d.get("format") is String) or String(d["format"]) != FORMAT_TAG or not _Rng.is_valid_int(d.get("version")) or int(d["version"]) != FORMAT_VERSION:
+		return {"ok": false, "error": "incompatible faction_ledger snapshot format/version"}
+
+	if require_checksum or d.has("state_hash_hex"):
+		if not (d.get("state_hash_hex") is String):
+			return {"ok": false, "error": "faction_ledger state_hash_hex must be String"}
+		var claimed := String(d["state_hash_hex"])
+		var cp := d.duplicate(true)
+		cp.erase("state_hash_hex")
+		if claimed != _Rng.to_hex64(_Rng.hash_variant(cp)):
+			return {"ok": false, "error": "faction_ledger checksum mismatch"}
+
+	var ws := _Rng.from_hex64(d.get("world_seed_hex", ""))
+	if not bool(ws["ok"]):
+		return {"ok": false, "error": "invalid world_seed_hex in faction_ledger"}
+	if not _Rng.is_valid_int(d.get("next_motion_seq")) or int(d["next_motion_seq"]) < 1:
+		return {"ok": false, "error": "invalid next_motion_seq"}
+	if not (d.get("factions") is Dictionary) or not (d.get("slots") is Dictionary):
+		return {"ok": false, "error": "missing factions/slots"}
+
+	var parsed_factions: Dictionary = {}
+	var raw_f: Dictionary = d["factions"]
+	for fk: Variant in raw_f.keys():
+		if not (fk is String):
+			return {"ok": false, "error": "faction key must be String"}
+		var fid := String(fk)
+		var fv: Variant = raw_f[fk]
+		if fid.is_empty() or not (fv is Dictionary):
+			return {"ok": false, "error": "malformed faction entry"}
+		var fd: Dictionary = (fv as Dictionary).duplicate(true)
+		if not (fd.get("rivals") is Array) or not (fd.get("allies") is Array) or not (fd.get("councillors") is Array) or not (fd.get("motions") is Dictionary) or not (fd.get("enacted_policies") is Array):
+			return {"ok": false, "error": "incomplete faction fields for %s" % fid}
+		if fd.has("lawful") and not (fd["lawful"] is bool):
+			return {"ok": false, "error": "invalid lawful flag for %s" % fid}
+		if fd.has("max_infamy_for_rank") and (not _Rng.is_valid_int(fd["max_infamy_for_rank"]) or int(fd["max_infamy_for_rank"]) < 0):
+			return {"ok": false, "error": "invalid max_infamy_for_rank for %s" % fid}
+		# Normalize ethos and councillor numeric ids/traits cleanly to int
+		if fd.has("ethos"):
+			if not (fd["ethos"] is Dictionary):
+				return {"ok": false, "error": "invalid ethos in %s" % fid}
+			var ce: Dictionary = {}
+			for ek: Variant in (fd["ethos"] as Dictionary).keys():
+				var ev: Variant = (fd["ethos"] as Dictionary)[ek]
+				if not (ek is String) or not _Rng.is_valid_int(ev):
+					return {"ok": false, "error": "invalid ethos entry in %s" % fid}
+				ce[String(ek)] = int(ev)
+			fd["ethos"] = ce
+		else:
+			fd["ethos"] = {}
+		var clean_c: Array = []
+		for cv: Variant in fd["councillors"]:
+			if not (cv is Dictionary) or not _Rng.is_valid_int((cv as Dictionary).get("id")):
+				return {"ok": false, "error": "invalid councillor entry"}
+			var cc: Dictionary = (cv as Dictionary).duplicate(true)
+			cc["id"] = int(cc["id"])
+			if cc.has("traits"):
+				if not (cc["traits"] is Dictionary):
+					return {"ok": false, "error": "invalid councillor traits"}
+				var ct: Dictionary = {}
+				for tk: Variant in (cc["traits"] as Dictionary).keys():
+					var tv: Variant = (cc["traits"] as Dictionary)[tk]
+					if not (tk is String) or not _Rng.is_valid_int(tv):
+						return {"ok": false, "error": "invalid councillor trait value"}
+					ct[String(tk)] = int(tv)
+				cc["traits"] = ct
+			else:
+				cc["traits"] = {}
+			clean_c.append(cc)
+		fd["councillors"] = clean_c
+		fd["max_infamy_for_rank"] = int(fd.get("max_infamy_for_rank", 350))
+		# Normalize and validate motions strictly
+		var clean_m: Dictionary = {}
+		for mk: Variant in (fd["motions"] as Dictionary).keys():
+			if not (mk is String):
+				return {"ok": false, "error": "motion key must be String"}
+			var mv: Variant = (fd["motions"] as Dictionary)[mk]
+			if not (mv is Dictionary):
+				return {"ok": false, "error": "malformed motion entry"}
+			var mm: Dictionary = (mv as Dictionary).duplicate(true)
+			if not (mm.get("motion_kind") is String) or not MOTION_CATALOG.has(String(mm["motion_kind"])):
+				return {"ok": false, "error": "unknown motion_kind in snapshot: %s" % str(mm.get("motion_kind", ""))}
+			if not (mm.get("status") is String) or not (String(mm["status"]) in ["open", "passed", "failed"]):
+				return {"ok": false, "error": "invalid motion status in snapshot"}
+			if not _Rng.is_valid_int(mm.get("sponsor_slot", 0)) or int(mm.get("sponsor_slot", 0)) < 0:
+				return {"ok": false, "error": "invalid sponsor_slot in motion"}
+			mm["sponsor_slot"] = int(mm.get("sponsor_slot", 0))
+			if not (mm.get("lobby_sway") is Dictionary):
+				return {"ok": false, "error": "motion lobby_sway must be Dictionary"}
+			var cl: Dictionary = {}
+			for lk: Variant in (mm["lobby_sway"] as Dictionary).keys():
+				var lv: Variant = (mm["lobby_sway"] as Dictionary)[lk]
+				if not (lk is String) or not _Rng.is_valid_int(lv) or int(lv) < -60 or int(lv) > 60:
+					return {"ok": false, "error": "invalid lobby_sway entry"}
+				cl[String(lk)] = int(lv)
+			mm["lobby_sway"] = cl
+			if not (mm.get("player_votes") is Dictionary):
+				return {"ok": false, "error": "motion player_votes must be Dictionary"}
+			var cpv: Dictionary = {}
+			for pvk: Variant in (mm["player_votes"] as Dictionary).keys():
+				var pvv: Variant = (mm["player_votes"] as Dictionary)[pvk]
+				if not (pvv is Dictionary):
+					return {"ok": false, "error": "malformed player_vote entry"}
+				var pvd: Dictionary = (pvv as Dictionary).duplicate(true)
+				if not _Rng.is_valid_int(pvd.get("player_slot")) or int(pvd["player_slot"]) < 0:
+					return {"ok": false, "error": "invalid player_slot in player_votes"}
+				if not (pvd.get("vote") is String) or not (String(pvd["vote"]) in ["aye", "nay", "abstain"]):
+					return {"ok": false, "error": "invalid vote choice in player_votes"}
+				if not _Rng.is_valid_int(pvd.get("weight")) or int(pvd["weight"]) <= 0:
+					return {"ok": false, "error": "invalid vote weight in player_votes"}
+				pvd["player_slot"] = int(pvd["player_slot"])
+				pvd["weight"] = int(pvd["weight"])
+				cpv[String(pvk)] = pvd
+			mm["player_votes"] = cpv
+			if mm.has("result"):
+				if not (mm["result"] is Dictionary):
+					return {"ok": false, "error": "motion result must be Dictionary"}
+				if not (mm["result"] as Dictionary).is_empty():
+					var res: Dictionary = (mm["result"] as Dictionary).duplicate(true)
+					for ik: String in ["ayes", "nays", "abstains", "baseline_npc_ayes", "baseline_npc_nays"]:
+						if res.has(ik):
+							if not _Rng.is_valid_int(res[ik]) or int(res[ik]) < 0:
+								return {"ok": false, "error": "invalid tally field %s in motion result" % ik}
+							res[ik] = int(res[ik])
+					if res.has("standing_sway"):
+						if not _Rng.is_valid_finite_number(res["standing_sway"]):
+							return {"ok": false, "error": "invalid standing_sway in motion result"}
+						res["standing_sway"] = float(res["standing_sway"])
+					if res.has("ballots"):
+						if not (res["ballots"] is Array):
+							return {"ok": false, "error": "motion result ballots must be Array"}
+						var cb: Array = []
+						for bv: Variant in res["ballots"]:
+							if not (bv is Dictionary):
+								return {"ok": false, "error": "malformed ballot entry in motion result"}
+							var bd: Dictionary = (bv as Dictionary).duplicate(true)
+							if not _Rng.is_valid_int(bd.get("id", 0)) or not _Rng.is_valid_int(bd.get("weight", 1)) or not _Rng.is_valid_int(bd.get("lobby_sway", 0)):
+								return {"ok": false, "error": "invalid integer field in ballot entry"}
+							bd["id"] = int(bd.get("id", 0))
+							bd["weight"] = int(bd.get("weight", 1))
+							bd["lobby_sway"] = int(bd.get("lobby_sway", 0))
+							cb.append(bd)
+						res["ballots"] = cb
+					mm["result"] = res
+			clean_m[String(mk)] = mm
+		fd["motions"] = clean_m
+		var clean_ep: Array = []
+		for epv: Variant in fd["enacted_policies"]:
+			if not (epv is Dictionary):
+				return {"ok": false, "error": "malformed enacted policy"}
+			var epd: Dictionary = (epv as Dictionary).duplicate(true)
+			if not _Rng.is_valid_int(epd.get("sponsor_slot", 0)) or not _Rng.is_valid_int(epd.get("ayes", 0)) or not _Rng.is_valid_int(epd.get("nays", 0)):
+				return {"ok": false, "error": "invalid integer field in enacted policy"}
+			epd["sponsor_slot"] = int(epd.get("sponsor_slot", 0))
+			epd["ayes"] = int(epd.get("ayes", 0))
+			epd["nays"] = int(epd.get("nays", 0))
+			clean_ep.append(epd)
+		fd["enacted_policies"] = clean_ep
+		parsed_factions[fid] = fd
+
+	var parsed_slots: Dictionary = {}
+	var raw_s: Dictionary = d["slots"]
+	for sk: Variant in raw_s.keys():
+		var pk := _Rng.parse_slot_key(sk)
+		if not bool(pk["ok"]):
+			return {"ok": false, "error": String(pk["error"])}
+		var slot_id := int(pk["slot"])
+		var sv: Variant = raw_s[sk]
+		if not (sv is Dictionary):
+			return {"ok": false, "error": "slot entry must be a Dictionary"}
+		var sd: Dictionary = sv
+		if sd.has("player_slot_hex"):
+			var hx := _Rng.from_hex64(sd["player_slot_hex"])
+			if not bool(hx["ok"]) or int(hx["value"]) < 0 or int(hx["value"]) != slot_id:
+				return {"ok": false, "error": "invalid or mismatched player_slot_hex"}
+		if parsed_slots.has(slot_id):
+			return {"ok": false, "error": "duplicate slot_id %d in faction_ledger" % slot_id}
+		if not (sd.get("factions") is Dictionary) or not (sd.get("settlements") is Dictionary):
+			return {"ok": false, "error": "slot missing factions/settlements"}
+		var raw_sf: Dictionary = sd["factions"]
+		for efk: Variant in raw_sf.keys():
+			if not (efk is String) or not parsed_factions.has(String(efk)):
+				return {"ok": false, "error": "unknown faction %s in slot %d" % [str(efk), slot_id]}
+		var clean_sf: Dictionary = {}
+		for fid: String in parsed_factions.keys():
+			if not (raw_sf.get(fid) is Dictionary):
+				return {"ok": false, "error": "slot %d missing faction %s" % [slot_id, fid]}
+			var fr: Dictionary = raw_sf[fid]
+			if not _Rng.is_valid_int(fr.get("rank_index")) or int(fr["rank_index"]) < 0 or int(fr["rank_index"]) >= RANK_LADDER.size():
+				return {"ok": false, "error": "invalid rank_index in faction %s" % fid}
+			var ridx := int(fr["rank_index"])
+			if not (fr.get("rank_id") is String) or String(fr["rank_id"]) != String((RANK_LADDER[ridx] as Dictionary)["id"]):
+				return {"ok": false, "error": "mismatched rank_id in faction %s" % fid}
+			if not _Rng.is_valid_int(fr.get("fame", 0)) or not _Rng.is_valid_int(fr.get("infamy", 0)) \
+				or not _Rng.is_valid_int(fr.get("trust", 0)) or not _Rng.is_valid_int(fr.get("standing", 0)) \
+				or not _Rng.is_valid_int(fr.get("positive_deeds", 0)) or not _Rng.is_valid_int(fr.get("negative_deeds", 0)):
+				return {"ok": false, "error": "invalid numeric reputation field in faction %s" % fid}
+			var f_fame := int(fr.get("fame", 0))
+			var f_infamy := int(fr.get("infamy", 0))
+			var f_trust := int(fr.get("trust", 0))
+			var f_standing := int(fr.get("standing", 0))
+			var f_pos := int(fr.get("positive_deeds", 0))
+			var f_neg := int(fr.get("negative_deeds", 0))
+			if f_fame < 0 or f_fame > 1000 or f_infamy < 0 or f_infamy > 1000 \
+				or f_trust < -1000 or f_trust > 1000 or f_standing < -1000 or f_standing > 1000 \
+				or f_pos < 0 or f_neg < 0:
+				return {"ok": false, "error": "out-of-range reputation value in faction %s" % fid}
+			var clean_vu: Dictionary = {}
+			if fr.has("verbs_used"):
+				if not (fr["verbs_used"] is Dictionary):
+					return {"ok": false, "error": "verbs_used must be Dictionary"}
+				for vk: Variant in (fr["verbs_used"] as Dictionary).keys():
+					var vv: Variant = (fr["verbs_used"] as Dictionary)[vk]
+					if not (vk is String) or not _Rng.is_valid_int(vv) or int(vv) < 0:
+						return {"ok": false, "error": "invalid verbs_used entry"}
+					clean_vu[String(vk)] = int(vv)
+			clean_sf[fid] = {
+				"faction_id": fid,
+				"fame": f_fame,
+				"infamy": f_infamy,
+				"trust": f_trust,
+				"standing": f_standing,
+				"rank_index": ridx,
+				"rank_id": String((RANK_LADDER[ridx] as Dictionary)["id"]),
+				"positive_deeds": f_pos,
+				"negative_deeds": f_neg,
+				"verbs_used": clean_vu,
+			}
+		var clean_st: Dictionary = {}
+		for stk: Variant in (sd["settlements"] as Dictionary).keys():
+			var stpk := _Rng.parse_slot_key(stk)
+			if not bool(stpk["ok"]):
+				return {"ok": false, "error": "invalid settlement key: %s" % str(stk)}
+			var st_id := int(stpk["slot"])
+			if not settlements.has(st_id):
+				return {"ok": false, "error": "unknown settlement_id %d in snapshot" % st_id}
+			var srv: Variant = (sd["settlements"] as Dictionary)[stk]
+			if not (srv is Dictionary):
+				return {"ok": false, "error": "malformed settlement entry for %d" % st_id}
+			var sr: Dictionary = srv
+			if not _Rng.is_valid_int(sr.get("fame", 0)) or not _Rng.is_valid_int(sr.get("infamy", 0)) \
+				or not _Rng.is_valid_int(sr.get("trust", 0)) or not _Rng.is_valid_int(sr.get("standing", 0)):
+				return {"ok": false, "error": "invalid settlement reputation numbers for %d" % st_id}
+			var s_fame := int(sr.get("fame", 0))
+			var s_infamy := int(sr.get("infamy", 0))
+			var s_trust := int(sr.get("trust", 0))
+			var s_standing := int(sr.get("standing", 0))
+			if s_fame < 0 or s_fame > 1000 or s_infamy < 0 or s_infamy > 1000 \
+				or s_trust < -1000 or s_trust > 1000 or s_standing < -1000 or s_standing > 1000:
+				return {"ok": false, "error": "out-of-range settlement reputation for %d" % st_id}
+			clean_st[st_id] = {
+				"settlement_id": st_id,
+				"fame": s_fame,
+				"infamy": s_infamy,
+				"trust": s_trust,
+				"standing": s_standing,
+			}
+		var clean_dl: Array = []
+		if sd.has("deed_log"):
+			if not (sd["deed_log"] is Array):
+				return {"ok": false, "error": "deed_log must be Array"}
+			for dlv: Variant in sd["deed_log"]:
+				if not (dlv is Dictionary):
+					return {"ok": false, "error": "malformed deed_log entry"}
+				var dld: Dictionary = (dlv as Dictionary).duplicate(true)
+				for ik: String in ["settlement_id", "standing_delta", "trust_delta", "fame_delta", "infamy_delta"]:
+					if dld.has(ik):
+						if not _Rng.is_valid_int(dld[ik]):
+							return {"ok": false, "error": "invalid int field %s in deed_log" % ik}
+						dld[ik] = int(dld[ik])
+				clean_dl.append(dld)
+		var clean_vl: Array = []
+		if sd.has("verb_log"):
+			if not (sd["verb_log"] is Array):
+				return {"ok": false, "error": "verb_log must be Array"}
+			for vlv: Variant in sd["verb_log"]:
+				if not (vlv is Dictionary):
+					return {"ok": false, "error": "malformed verb_log entry"}
+				clean_vl.append((vlv as Dictionary).duplicate(true))
+		parsed_slots[slot_id] = {
+			"player_slot": slot_id,
+			"factions": clean_sf,
+			"settlements": clean_st,
+			"deed_log": clean_dl,
+			"verb_log": clean_vl,
+		}
+
+	# Atomic swap
+	world_seed = int(ws["value"])
+	_next_motion_seq = int(d["next_motion_seq"])
+	factions = parsed_factions
+	_slots = parsed_slots
+	return {"ok": true}

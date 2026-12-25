@@ -1,0 +1,50 @@
+{
+ "spells": [
+  {
+   "id": "peat_spark",
+   "substance": "heat",
+   "school": "school.heat",
+   "form": "bolt",
+   "modifiers": [],
+   "rank": 1,
+   "rollout": "M9",
+   "ops": [
+    {
+     "op": "paint",
+     "radius_cells": 1,
+     "material": "ember_motes",
+     "count": 6,
+     "replace_solids": false
+    },
+    {
+     "op": "add_heat",
+     "radius_cells": 6,
+     "degrees": 550,
+     "count": 1
+    }
+   ],
+   "cells_touched": 929,
+   "will_cost": 3,
+   "cost_basis": "per cast",
+   "duration_s": 0,
+   "legality_class": "harmful",
+   "deed": "Assault/Wound/Kill",
+   "act_tag": "spell.peat_spark",
+   "use": "A slow coal flicked from the palm: lights damp peat where a dart would only hiss.",
+   "tells": "sparking trail, thud and hiss on impact",
+   "interactions": [
+    "fire_oil_slick",
+    "steam_scald",
+    "soak_protects_from_fire"
+   ],
+   "npc_archetypes": [
+    "outlaw_caster",
+    "war_caster"
+   ],
+   "learn_from": [
+    "tutor",
+    "errand"
+   ]
+  }
+ ]
+}

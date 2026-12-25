@@ -1,0 +1,250 @@
+{
+ "doc": "Cloud CT, spec row P50 (game/world/townlife/home_visits.gd): the words of an ordinary home one can walk into. `homes`: per site of the valley's plan, what the house is called and what gives its people away, piece by piece (the piece kinds are CottageInterior's). A piece without words of its own there takes `looks`. {owner} the first of the household still named in the residents' file, {people} all of them, {sleeper} who lies asleep inside, {n} how many pieces were looked at.",
+ "enough": 3,
+ "words": {
+  "prompt_knock": "[@interact] Knock at {name}",
+  "prompt_out": "[@interact] Step outside",
+  "prompt_look": "[@interact] Look at the {piece}",
+  "title": "{name}",
+  "sub_home": "Somebody is in",
+  "sub_out": "Nobody is in",
+  "sub_night": "Everybody is asleep",
+  "fact_people": "Lives here",
+  "go_in": "Go in",
+  "go_in_hint": "They have asked you to",
+  "go_in_empty": "Lift the latch and go in",
+  "go_in_empty_hint": "Belorgard leaves its doors on the latch by day",
+  "go_in_night": "Go in, quietly",
+  "go_in_night_hint": "This is trespass, and somebody is asleep in there",
+  "leave": "Leave",
+  "nobody": "You knock. The house has the sound of a house with nobody in it. The latch is not down.",
+  "night": "You knock, not loudly. Inside somebody turns over in a bed, and nobody comes. The house is dark.",
+  "woken": "{sleeper} sits up in the dark. \"Who is that? Out! Out of my house!\"",
+  "known_title": "Who lives in {name}",
+  "known": "You have seen how they live there: {people}.",
+  "prompt_round": "[@interact] Look round the room",
+  "town_name": "the house of {owner}",
+  "town_empty_name": "an empty house",
+  "town_nobody_lives": "Nobody, now",
+  "town_nobody_home": "You knock. Nobody comes, and a neighbour's shutter moves. They are out at their work.",
+  "town_many": "There are {n} of them under this roof, and the bench by the table is worn in as many places.",
+  "town_few": "{n} live here: {people}.",
+  "town_one": "{owner} lives here alone, and has stopped setting out a second bowl.",
+  "town_none": "Nobody has lived here for a while.",
+  "sub_resting": "Somebody is asleep in there",
+  "resting": "You knock. A voice from under a blanket: \"It is open. Whoever you are, you are very loud.\"",
+  "go_in_resting": "Go in, softly",
+  "go_in_resting_hint": "They keep other hours than the rest of us",
+  "prompt_trade": "[@interact] Go in at {name}",
+  "prompt_trade_shut": "[@interact] {name} (shut)",
+  "sub_shut": "Shut",
+  "shut": "The door is locked, and there is nobody behind it. It opens at {open}.",
+  "go_in_trade": "Go in",
+  "go_in_trade_hint": "{keeper} is at work",
+  "fact_staff": "Works here"
+ },
+ "pieces": {
+  "weapon_rack": "weapon rack",
+  "counting_table": "counting table",
+  "anvil": "small anvil",
+  "herbs": "drying herbs",
+  "shrine": "wall shrine",
+  "bones": "shelf of bones",
+  "books": "books",
+  "toys": "toys on the floor",
+  "bed": "bed",
+  "table": "table",
+  "hearth": "hearth",
+  "chest": "chest",
+  "tools": "tools on the wall",
+  "trough": "kneading trough",
+  "workbench": "workbench",
+  "loom": "loom",
+  "wardrobe": "wardrobe",
+  "dresser": "dresser",
+  "shelf": "shelf",
+  "barrel": "barrel",
+  "pegs": "cloaks on the pegs",
+  "washstand": "washstand",
+  "sacks": "sacks",
+  "crate": "crate",
+  "flour": "flour sacks",
+  "baskets": "baskets",
+  "nets": "nets",
+  "harness_stand": "suit of harness",
+  "counter": "counter",
+  "goods": "shelves of goods",
+  "oven": "oven",
+  "bread": "bread rack",
+  "altar": "altar",
+  "bench": "bench",
+  "map_table": "map on the table",
+  "cell": "barred corner",
+  "forge": "forge",
+  "bellows": "bellows",
+  "stalls": "stalls",
+  "stall": "stall",
+  "hay": "hay",
+  "saddle": "saddles",
+  "manger": "manger",
+  "quench": "quench tub",
+  "tongs": "tongs on the wall"
+ },
+ "looks": {
+  "weapon_rack": "Four hooks, three blades, and one clean shape in the dust where a fourth goes out at night.",
+  "counting_table": "Scales, a strongbox, and a row of pebbles that somebody uses to add up what they would rather not say aloud.",
+  "anvil": "Too small for a trade. Somebody does not leave the work at the forge.",
+  "herbs": "Bunches hung by the stalk, each tied with a different thread, so that a hand finds the right one in the dark.",
+  "shrine": "The candle ends are fresh, and the wood below them is worn by a forehead.",
+  "bones": "A fox, a heron, and something with too many teeth, each with its place wiped clean around it.",
+  "books": "Not many, all read. One of them is propped open with a spoon.",
+  "toys": "A cart with three wheels and a knight with no head. The knight is winning.",
+  "bed": "Made up tight. Whoever sleeps here gets up before the birds do.",
+  "table": "Scrubbed white, with one ring burnt into it that nobody has owned up to.",
+  "hearth": "Banked and swept. The pot has been mended twice by somebody who can and once by somebody who cannot.",
+  "chest": "Locked, and the key hung on the nail beside it.",
+  "tools": "Every handle dark from the same two hands.",
+  "trough": "Flour in the grain of it that no scrubbing will ever get out.",
+  "wardrobe": "Good cloth, and lavender against the moth.",
+  "dresser": "The best plates at the back, where they can be seen and not reached.",
+  "flour": "Good flour, tied with a baker's knot, and a cat-shaped dent in the top sack.",
+  "harness_stand": "A harness on its stand, every strap done up, as if somebody had stepped out of it a moment ago.",
+  "shelf": "Crocks, a candle, a stone with a hole in it. Everybody has a shelf like this and nobody can say how.",
+  "barrel": "Small beer, and the cup on its chain.",
+  "washstand": "A chipped basin, and a bit of mirror that has been looked into very hard."
+ },
+ "homes": {
+  "cottage_nw": {
+   "name": "the Marsh house",
+   "greet": [
+    "\"Come in, come in. Mind the children, and mind the bucket. Everybody else has.\"",
+    "\"It is open. It is always open. Harl broke the latch and calls it hospitality.\""
+   ],
+   "looks": {
+    "shrine": "Sister Odile's. The candles are the cheap kind and there are a great many of them.",
+    "herbs": "Matron Edyth's bunches, one thread to each complaint. The red one is for children who eat what they find.",
+    "toys": "The children have been told to pick these up. The evidence is against them.",
+    "tools": "Old Wendel's hoe and scythe. The handles have been replaced and the blades have been replaced, and he will tell you it is his father's hoe.",
+    "bed": "Six people sleep in this house. There is a line in chalk down the middle of the big bed, and it has been argued over.",
+    "barrel": "Harl Tenpenny's, off the cart. He says it is empty. It is quite full of not being empty."
+   }
+  },
+  "cottage_n": {
+   "name": "the Hartley house",
+   "greet": [
+    "\"In with you, before the heat goes out. Orin charges for it.\"",
+    "\"Wipe your boots. Mistress Ashcombe can hear mud.\""
+   ],
+   "looks": {
+    "anvil": "Orin Hartley has a forge across the green and an anvil by his bed. He says it is for small work. He says it helps him sleep.",
+    "counting_table": "Factor Pryor's half is in order. Mistress Ashcombe's half is in silk. The line between them is very exact.",
+    "books": "Rowan Ash's ledgers, brought home from the granary. In the margin of one he has worked out how long until he may retire. He is nineteen.",
+    "bed": "The blankets are fine wool. The feet of the bed stand in tin cups, against the mice.",
+    "chest": "Vela Ashcombe's cloth, the pieces she sells all day and could not bear to see go."
+   }
+  },
+  "cottage_s": {
+   "name": "the Holloway house",
+   "greet": [
+    "\"Come in. Nothing in here is for sale. Well. Make me an offer.\"",
+    "\"There is bread, if you are quick and Tessa is not home.\""
+   ],
+   "looks": {
+    "counting_table": "Dain Holloway's scales. One pan has a crumb of wax beneath it, where nobody would look who was not looking.",
+    "bones": "Tessa Merrow brings one back from every road. The labels say where. The big one only says 'ran'.",
+    "bed": "A traveller's bed, never quite unpacked. There is still a strap round the blanket.",
+    "flour": "The baker's, up at three every morning. The wall beside it is dented at the height of an elbow, once for each lodger who asked her to be quieter.",
+    "table": "Two chairs that match and one that does not. Dain and Tessa have been partners for eleven years and still sit where they can see each other's hands."
+   }
+  },
+  "cottage_ne": {
+   "name": "the guards' house",
+   "greet": [
+    "\"At ease. That is a joke. Come in.\"",
+    "\"Keep your voice down, the night watch is asleep. The night watch is always asleep. Do not tell Ser Aldric.\""
+   ],
+   "looks": {
+    "weapon_rack": "The watch's own. Everything on it is oiled, numbered and hung in order, and Sergeant Pike's name is scratched on a hook that he did not pay for.",
+    "bed": "Bunks, squared off so hard that a coin would bounce. Somebody has tried it. The coin is still under there.",
+    "chest": "Boots, whetstones, and one very good hat that nobody will admit to.",
+    "harness_stand": "Ser Aldric's. The dents have been beaten out of the front and left in the back, where he says they are none of your business."
+   }
+  }
+ },
+ "town_greet": [
+  "{owner} opens, looks at your boots, and decides they will do. \"In or out. The heat is not free.\"",
+  "\"A stranger! Sit. No, not there, that one is broken. Nor that one.\" {owner} is still looking for a chair.",
+  "{owner} holds the door with a foot, the way people do who have been sold things. Then the foot moves.",
+  "\"You are not from the tax? Good. Come in, then.\" {owner} looks up and down the street before shutting the door."
+ ],
+ "town_wealth": [
+  "Little in here, and all of it mended.",
+  "A plain room, clean, with one good thing in it, and that one put where you would see it.",
+  "A comfortable house. Somebody has bought a second lamp, and lights both.",
+  "A well-off house, and they like you to notice."
+ ],
+ "same": {
+  "bed_double": "bed",
+  "bed_bunk": "bed",
+  "bed_pallet": "bed",
+  "bed_box": "bed",
+  "basket": "baskets",
+  "planks": "workbench",
+  "lowbed": "bed",
+  "bread_rack": "bread",
+  "goods_shelf": "goods",
+  "shop_counter": "counter"
+ },
+ "trades": {
+  "cottage_flagon": {
+   "kind": "general_shop",
+   "looks": {
+    "counter": "Worn into a dip in the middle, where forty years of elbows have haggled.",
+    "goods": "Rope beside candles beside a cheese. There is an order to it, and only one person alive knows what it is."
+   }
+  },
+  "cottage_sw": {
+   "kind": "bakery",
+   "looks": {
+    "oven": "Lit at three, raked at five. By noon it is only warm, and the cat has the lease.",
+    "trough": "The dough has been left under a cloth with a cross cut in it, so that nothing gets in, or so that nothing gets out.",
+    "flour": "Two sacks. One says 'fine'. The other says nothing, which is honest of it.",
+    "bread": "Yesterday's on the bottom shelf, for half. Everybody asks for it as if it were for their pig."
+   }
+  },
+  "cottage_back_nw": {
+   "kind": "temple",
+   "looks": {
+    "altar": "Plain wood, and polished by sleeves. Someone has left a turnip among the candles. It has been left where it is.",
+    "shrine": "The names of the winter's dead, in chalk, so that there is room for the next.",
+    "bench": "Short, hard, and made by somebody who thought that sermons were too long."
+   }
+  },
+  "cottage_back_ne": {
+   "kind": "guard_tower",
+   "looks": {
+    "weapon_rack": "Spears for the watch, all of a length. One has a notch for every quiet night, and very few notches.",
+    "map_table": "The valley, with pins in it. The pins are clean. The barrow has nine.",
+    "cell": "Big enough for one drunk. There is a cushion in it, and nobody will say who brought it.",
+    "bed": "A bunk for whoever is off watch. It is warm. It is always warm."
+   }
+  },
+  "smithy": {
+   "kind": "smith",
+   "looks": {
+    "anvil": "It rings if you so much as look at it. The horn has been worn bright by three generations of the same wrist.",
+    "forge": "Banked low, and still too hot to stand by. The coals breathe when the door opens.",
+    "quench": "Black water, and at the bottom of it a ring that somebody has not yet come to ask about.",
+    "counter": "Nails by weight, hinges by the pair, and a horseshoe hung upside down by somebody who was told off for it."
+   }
+  },
+  "farmstead_barn": {
+   "kind": "stable",
+   "looks": {
+    "stalls": "Swept, strawed and named. The name over the last stall has been scratched out by teeth.",
+    "hay": "This year's on top. Somebody sleeps in it: there is a dent, and half an apple.",
+    "saddle": "Mended, all of them, with the same neat stitch."
+   }
+  }
+ }
+}

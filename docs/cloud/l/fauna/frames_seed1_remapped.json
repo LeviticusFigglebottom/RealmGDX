@@ -1,0 +1,142 @@
+{
+ "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)",
+ "remap": {
+  "birch_hills": "desert_dunes",
+  "highland_moor": "ashlands",
+  "mixed_forest": "fen",
+  "pine_upland": "alpine"
+ },
+ "seed": 1,
+ "shots": [
+  {
+   "biome": "alpine",
+   "draw_calls": 6,
+   "drawn": {
+    "ash_motes": 110,
+    "crows": 21,
+    "ibex": 5,
+    "lizard": 3,
+    "raptors": 7,
+    "songbirds": 22
+   },
+   "from": [
+    -497.3,
+    63.7,
+    -815.6
+   ],
+   "hour": 11.0,
+   "look_at": [
+    -488.3,
+    60.1,
+    -803.6
+   ],
+   "name": "alpine_11h0",
+   "png": "alpine_11h0.png",
+   "remapped": true,
+   "seed": 1
+  },
+  {
+   "biome": "desert_dunes",
+   "draw_calls": 5,
+   "drawn": {
+    "antelope": 33,
+    "crows": 5,
+    "doves": 15,
+    "lizard": 7,
+    "ravens": 8,
+    "vultures": 19
+   },
+   "from": [
+    557.5,
+    23.2,
+    59.7
+   ],
+   "hour": 13.0,
+   "look_at": [
+    566.5,
+    23.6,
+    71.7
+   ],
+   "name": "desert_dunes_13h0",
+   "png": "desert_dunes_13h0.png",
+   "remapped": true,
+   "seed": 1
+  },
+  {
+   "biome": "fen",
+   "draw_calls": 3,
+   "drawn": {
+    "heron": 10,
+    "midges": 87,
+    "songbirds": 63
+   },
+   "from": [
+    -510.9,
+    9.7,
+    531.4
+   ],
+   "hour": 10.0,
+   "look_at": [
+    -501.9,
+    6.8,
+    543.4
+   ],
+   "name": "fen_10h0",
+   "png": "fen_10h0.png",
+   "remapped": true,
+   "seed": 1
+  },
+  {
+   "biome": "fen",
+   "draw_calls": 3,
+   "drawn": {
+    "boar": 1,
+    "fireflies": 72,
+    "owls": 3
+   },
+   "from": [
+    -503.6,
+    10.9,
+    168.9
+   ],
+   "hour": 22.5,
+   "look_at": [
+    -500.0,
+    9.6,
+    173.7
+   ],
+   "name": "fen_22h5_close",
+   "png": "fen_22h5_close.png",
+   "remapped": true,
+   "seed": 1
+  },
+  {
+   "biome": "ashlands",
+   "draw_calls": 6,
+   "drawn": {
+    "ash_motes": 156,
+    "crows": 12,
+    "doves": 17,
+    "lizard": 8,
+    "raptors": 2,
+    "ravens": 7,
+    "vultures": 7
+   },
+   "from": [
+    541.0,
+    61.6,
+    640.1
+   ],
+   "hour": 15.0,
+   "look_at": [
+    544.6,
+    60.9,
+    644.9
+   ],
+   "name": "ashlands_15h0_close",
+   "png": "ashlands_15h0_close.png",
+   "remapped": true,
+   "seed": 1
+  }
+ ]
+}

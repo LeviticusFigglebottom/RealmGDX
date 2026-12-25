@@ -1,0 +1,47 @@
+[
+  {
+    "enc": "goblins",
+    "enemy_swings_per_fight": 5.9,
+    "guard_breaks_per_fight": 0.0,
+    "hits_per_fight": 7.3,
+    "hits_taken_per_fight": 3.6,
+    "mean_hp_left": 0.14,
+    "mean_time_s": 7.1,
+    "parries_per_fight": 0.0,
+    "policy": "careless",
+    "ripostes_per_fight": 0.1,
+    "runs": 8,
+    "staggers_per_fight": 2.0,
+    "win_rate": 0.63
+  },
+  {
+    "enc": "goblins",
+    "enemy_swings_per_fight": 8.5,
+    "guard_breaks_per_fight": 0.0,
+    "hits_per_fight": 8.9,
+    "hits_taken_per_fight": 2.3,
+    "mean_hp_left": 0.39,
+    "mean_time_s": 10.8,
+    "parries_per_fight": 1.0,
+    "policy": "new",
+    "ripostes_per_fight": 0.9,
+    "runs": 8,
+    "staggers_per_fight": 1.4,
+    "win_rate": 1.0
+  },
+  {
+    "enc": "goblins",
+    "enemy_swings_per_fight": 8.3,
+    "guard_breaks_per_fight": 0.0,
+    "hits_per_fight": 8.0,
+    "hits_taken_per_fight": 1.1,
+    "mean_hp_left": 0.59,
+    "mean_time_s": 12.1,
+    "parries_per_fight": 3.3,
+    "policy": "skilled",
+    "ripostes_per_fight": 2.0,
+    "runs": 8,
+    "staggers_per_fight": 1.1,
+    "win_rate": 1.0
+  }
+]

@@ -1,0 +1,1208 @@
+{
+ "schema": "realm-culture-text/1",
+ "culture": "clanfolk",
+ "display": {
+  "name": "Clanfolk",
+  "adjective": "Glennish",
+  "plural": "the Clans",
+  "homeland": "the High Glens",
+  "language": "Glentongue"
+ },
+ "summary": "Moor and glen clans: drystone blackhouses with roped thatch, tower houses for chiefs, holy wells hung with rags, and feuds that outlive the feuders.",
+ "blurb": "Every glen is a family and every family has a grudge. They will sing you to sleep, feed you mutton, and never forgive what your grandfather did.",
+ "names": {
+  "min_len": 3,
+  "max_len": 12,
+  "capitalize": "words",
+  "forbid": [
+   "(\\w{2,3})\\1",
+   "hh",
+   "ghgh",
+   "ii",
+   "aa"
+  ],
+  "rules": {
+   "given_m": [
+    [
+     "<cm_root><cm_end>",
+     5
+    ],
+    [
+     "<cm_single>",
+     3
+    ]
+   ],
+   "cm_root": [
+    [
+     "Cael",
+     1
+    ],
+    [
+     "Dun",
+     1
+    ],
+    [
+     "Fergh",
+     1
+    ],
+    [
+     "Gorm",
+     1
+    ],
+    [
+     "Lach",
+     1
+    ],
+    [
+     "Mor",
+     1
+    ],
+    [
+     "Ruadh",
+     1
+    ],
+    [
+     "Seor",
+     1
+    ],
+    [
+     "Tav",
+     1
+    ],
+    [
+     "Eoin",
+     1
+    ],
+    [
+     "Brod",
+     1
+    ],
+    [
+     "Dugh",
+     1
+    ],
+    [
+     "Ewan",
+     1
+    ],
+    [
+     "Niall",
+     1
+    ],
+    [
+     "Somh",
+     1
+    ],
+    [
+     "Alast",
+     1
+    ],
+    [
+     "Coll",
+     1
+    ],
+    [
+     "Rann",
+     1
+    ],
+    [
+     "Art",
+     1
+    ],
+    [
+     "Cuan",
+     1
+    ],
+    [
+     "Lorc",
+     1
+    ],
+    [
+     "Murch",
+     1
+    ],
+    [
+     "Brann",
+     1
+    ],
+    [
+     "Conn",
+     1
+    ],
+    [
+     "Diarm",
+     1
+    ],
+    [
+     "Fionn",
+     1
+    ],
+    [
+     "Gill",
+     1
+    ],
+    [
+     "Tormod",
+     1
+    ]
+   ],
+   "cm_end": [
+    [
+     "an",
+     3
+    ],
+    [
+     "ach",
+     2
+    ],
+    [
+     "as",
+     2
+    ],
+    [
+     "ie",
+     1
+    ],
+    [
+     "al",
+     2
+    ],
+    [
+     "ric",
+     1
+    ],
+    [
+     "ain",
+     2
+    ],
+    [
+     "or",
+     1
+    ]
+   ],
+   "cm_single": [
+    [
+     "Ruadh",
+     1
+    ],
+    [
+     "Coll",
+     1
+    ],
+    [
+     "Fingal",
+     1
+    ],
+    [
+     "Angus",
+     1
+    ],
+    [
+     "Dughal",
+     1
+    ],
+    [
+     "Torcall",
+     1
+    ],
+    [
+     "Iain",
+     1
+    ],
+    [
+     "Calum",
+     1
+    ],
+    [
+     "Domhnall",
+     1
+    ],
+    [
+     "Seumas",
+     1
+    ],
+    [
+     "Lachlan",
+     1
+    ],
+    [
+     "Eachann",
+     1
+    ],
+    [
+     "Ruairidh",
+     1
+    ],
+    [
+     "Coinneach",
+     1
+    ],
+    [
+     "Uilleam",
+     1
+    ],
+    [
+     "Padruig",
+     1
+    ],
+    [
+     "Somhairle",
+     1
+    ],
+    [
+     "Torquil",
+     1
+    ]
+   ],
+   "given_f": [
+    [
+     "<cf_root><cf_end>",
+     5
+    ],
+    [
+     "<cf_single>",
+     3
+    ]
+   ],
+   "cf_root": [
+    [
+     "Ail",
+     1
+    ],
+    [
+     "Bri",
+     1
+    ],
+    [
+     "Cait",
+     1
+    ],
+    [
+     "Eil",
+     1
+    ],
+    [
+     "Fion",
+     1
+    ],
+    [
+     "Isb",
+     1
+    ],
+    [
+     "Mair",
+     1
+    ],
+    [
+     "Mor",
+     1
+    ],
+    [
+     "Sin",
+     1
+    ],
+    [
+     "Un",
+     1
+    ],
+    [
+     "Ceit",
+     1
+    ],
+    [
+     "Orl",
+     1
+    ],
+    [
+     "Sorch",
+     1
+    ],
+    [
+     "Grain",
+     1
+    ],
+    [
+     "Dear",
+     1
+    ],
+    [
+     "Ciar",
+     1
+    ],
+    [
+     "Rois",
+     1
+    ],
+    [
+     "Beath",
+     1
+    ],
+    [
+     "Muir",
+     1
+    ],
+    [
+     "Teag",
+     1
+    ],
+    [
+     "Sian",
+     1
+    ],
+    [
+     "Brig",
+     1
+    ],
+    [
+     "Lile",
+     1
+    ]
+   ],
+   "cf_end": [
+    [
+     "ead",
+     2
+    ],
+    [
+     "a",
+     3
+    ],
+    [
+     "ag",
+     2
+    ],
+    [
+     "iona",
+     1
+    ],
+    [
+     "ith",
+     1
+    ],
+    [
+     "el",
+     1
+    ],
+    [
+     "ie",
+     1
+    ],
+    [
+     "ina",
+     1
+    ],
+    [
+     "ean",
+     1
+    ]
+   ],
+   "cf_single": [
+    [
+     "Morag",
+     1
+    ],
+    [
+     "Sine",
+     1
+    ],
+    [
+     "Una",
+     1
+    ],
+    [
+     "Ailsa",
+     1
+    ],
+    [
+     "Kirsty",
+     1
+    ],
+    [
+     "Seonag",
+     1
+    ],
+    [
+     "Mhairi",
+     1
+    ],
+    [
+     "Eilidh",
+     1
+    ],
+    [
+     "Catriona",
+     1
+    ],
+    [
+     "Grainne",
+     1
+    ],
+    [
+     "Deirdre",
+     1
+    ],
+    [
+     "Rhona",
+     1
+    ],
+    [
+     "Iseabail",
+     1
+    ],
+    [
+     "Peigi",
+     1
+    ],
+    [
+     "Oighrig",
+     1
+    ],
+    [
+     "Beathag",
+     1
+    ],
+    [
+     "Ealasaid",
+     1
+    ]
+   ],
+   "family": [
+    [
+     "<clan_root><clan_end>",
+     1
+    ]
+   ],
+   "clan_root": [
+    [
+     "Dun",
+     1,
+     "fort"
+    ],
+    [
+     "Glen",
+     1,
+     "valley"
+    ],
+    [
+     "Ach",
+     1,
+     "field"
+    ],
+    [
+     "Bal",
+     1,
+     "farm"
+    ],
+    [
+     "Craig",
+     1,
+     "crag"
+    ],
+    [
+     "Drum",
+     1,
+     "ridge"
+    ],
+    [
+     "Kin",
+     1,
+     "head"
+    ],
+    [
+     "Lochan",
+     1,
+     "small loch"
+    ],
+    [
+     "Strath",
+     1,
+     "broad valley"
+    ],
+    [
+     "Ard",
+     1,
+     "height"
+    ],
+    [
+     "Inver",
+     1,
+     "rivermouth"
+    ],
+    [
+     "Tor",
+     1,
+     "hill"
+    ]
+   ],
+   "clan_end": [
+    [
+     "brae",
+     1,
+     "slope"
+    ],
+    [
+     "more",
+     1,
+     "great"
+    ],
+    [
+     "beg",
+     1,
+     "little"
+    ],
+    [
+     "ross",
+     1,
+     "promontory"
+    ],
+    [
+     "gowan",
+     1,
+     "smith"
+    ],
+    [
+     "dhu",
+     1,
+     "black"
+    ],
+    [
+     "bane",
+     1,
+     "white"
+    ],
+    [
+     "ruadh",
+     1,
+     "red"
+    ],
+    [
+     "eck",
+     1,
+     "place"
+    ],
+    [
+     "lie",
+     1,
+     "meadow"
+    ]
+   ],
+   "settlement": [
+    [
+     "<cpre_{found}><croot><cpost>",
+     8
+    ]
+   ],
+   "cpre_default": [
+    [
+     "Bal",
+     2,
+     "farm of"
+    ],
+    [
+     "Ach",
+     2,
+     "field of"
+    ],
+    [
+     "Kin",
+     1,
+     "head of"
+    ],
+    [
+     "Strath",
+     1,
+     "vale of"
+    ],
+    [
+     "Glen",
+     1,
+     "glen of"
+    ]
+   ],
+   "cpre_ford": [
+    [
+     "Ath",
+     2,
+     "ford of"
+    ],
+    [
+     "Drochaid ",
+     1,
+     "bridge of"
+    ]
+   ],
+   "cpre_crossroads": [
+    [
+     "Crois",
+     2,
+     "cross of"
+    ],
+    [
+     "Tigh ",
+     1,
+     "house of"
+    ]
+   ],
+   "cpre_mine": [
+    [
+     "Meinn",
+     2,
+     "mine of"
+    ],
+    [
+     "Lag",
+     1,
+     "hollow of"
+    ]
+   ],
+   "cpre_shrine": [
+    [
+     "Kil",
+     4,
+     "church of"
+    ],
+    [
+     "Tobar",
+     1,
+     "well of"
+    ]
+   ],
+   "cpre_harbour": [
+    [
+     "Inver",
+     3,
+     "mouth of"
+    ],
+    [
+     "Port",
+     1,
+     "port of"
+    ]
+   ],
+   "croot": [
+    [
+     "an",
+     1,
+     "the"
+    ],
+    [
+     "more",
+     1,
+     "great"
+    ],
+    [
+     "ross",
+     1,
+     "headland"
+    ],
+    [
+     "nish",
+     1,
+     "point"
+    ],
+    [
+     "carron",
+     1,
+     "rough river"
+    ],
+    [
+     "lochy",
+     1,
+     "dark water"
+    ],
+    [
+     "ewe",
+     1,
+     "yew"
+    ],
+    [
+     "fearn",
+     1,
+     "alder"
+    ],
+    [
+     "braid",
+     1,
+     "upland"
+    ],
+    [
+     "dhu",
+     1,
+     "black"
+    ],
+    [
+     "gorm",
+     1,
+     "blue"
+    ],
+    [
+     "buie",
+     1,
+     "yellow"
+    ],
+    [
+     "iver",
+     1,
+     "deep"
+    ]
+   ],
+   "cpost": [
+    [
+     "",
+     5
+    ],
+    [
+     "ie",
+     1,
+     "little"
+    ],
+    [
+     "lan",
+     1,
+     "enclosure"
+    ],
+    [
+     "more",
+     1,
+     "great"
+    ]
+   ],
+   "region": [
+    [
+     "<clan_root><clan_end>",
+     1
+    ]
+   ],
+   "realm_monarchy": [
+    [
+     "~the Kingdom ~of <region>",
+     1
+    ]
+   ],
+   "realm_council": [
+    [
+     "~the Council ~of ~the Clans",
+     1
+    ]
+   ],
+   "realm_theocracy": [
+    [
+     "~the Kirklands ~of <region>",
+     1
+    ]
+   ],
+   "realm_free_city": [
+    [
+     "~the Burgh ~of <croot>",
+     1
+    ]
+   ],
+   "realm_chiefdom": [
+    [
+     "Clan <family>",
+     3
+    ],
+    [
+     "~the Lordship ~of <region>",
+     1
+    ]
+   ],
+   "deity": [
+    [
+     "Saint <given_m>",
+     2
+    ],
+    [
+     "Saint <given_f>",
+     2
+    ],
+    [
+     "~the <d_adj> <d_noun>",
+     1
+    ]
+   ],
+   "d_adj": [
+    [
+     "Blue",
+     1
+    ],
+    [
+     "Grey",
+     1
+    ],
+    [
+     "Old",
+     1
+    ],
+    [
+     "Green",
+     1
+    ],
+    [
+     "Weeping",
+     1
+    ],
+    [
+     "Hollow",
+     1
+    ]
+   ],
+   "d_noun": [
+    [
+     "Hag",
+     1
+    ],
+    [
+     "Piper",
+     1
+    ],
+    [
+     "Herdsman",
+     1
+    ],
+    [
+     "Selkie",
+     1
+    ],
+    [
+     "Bride",
+     1
+    ],
+    [
+     "Stag",
+     1
+    ]
+   ]
+  }
+ },
+ "epithets": {
+  "slayer": [
+   "Wolf-Killer",
+   "the Strong"
+  ],
+  "burner": [
+   "the Burner",
+   "Burnt-Byre"
+  ],
+  "fire_tamer": [
+   "Wet-Sleeves"
+  ],
+  "rescuer": [
+   "the Kindly"
+  ],
+  "hangman": [
+   "the Rope"
+  ],
+  "thief": [
+   "Cattle-Lifter",
+   "the Fox"
+  ],
+  "victor": [
+   "the Victorious",
+   "Claymore"
+  ],
+  "unlucky": [
+   "the Unlucky",
+   "Cold-Feet"
+  ],
+  "founder": [
+   "Stone-Setter"
+  ],
+  "young": [
+   "Og",
+   "the Young"
+  ],
+  "old": [
+   "Mor",
+   "the Old"
+  ],
+  "watchful": [
+   "the Watcher"
+  ],
+  "rich": [
+   "Many-Cattle"
+  ],
+  "maimed": [
+   "One-Hand",
+   "Crooked-Leg"
+  ],
+  "good": [
+   "the Good"
+  ],
+  "cruel": [
+   "Dubh",
+   "the Black"
+  ]
+ },
+ "titles": {
+  "ruler": {
+   "monarchy": [
+    "King",
+    "Queen"
+   ],
+   "council": [
+    "Chief of Chiefs"
+   ],
+   "theocracy": [
+    "Abbot"
+   ],
+   "free_city": [
+    "Provost"
+   ],
+   "chiefdom": [
+    "Chief",
+    "Chieftainess"
+   ]
+  },
+  "heir": [
+   "Tanist"
+  ],
+  "noble": [
+   "Laird",
+   "Lady"
+  ],
+  "priest": [
+   "Minister"
+  ],
+  "guard": [
+   "Gillie"
+  ],
+  "executioner": [
+   "Hangman"
+  ],
+  "gravedigger": [
+   "Cairn-Keeper"
+  ],
+  "healer": [
+   "Howdie",
+   "Well-Wife"
+  ],
+  "official": [
+   "Tacksman"
+  ],
+  "scholar": [
+   "Seanchaidh"
+  ],
+  "merchant": [
+   "Drover"
+  ]
+ },
+ "deities": {
+  "well_saint": {
+   "name": "Saint Brannoch",
+   "epithets": [
+    "of the Clouties",
+    "Who Cools the Fever"
+   ],
+   "symbol": "a thorn tree hung with rags"
+  },
+  "winter_hag": {
+   "name": "the Blue Hag",
+   "epithets": [
+    "Who Washes Her Plaid in the Whirlpool",
+    "Mother of Winter"
+   ],
+   "symbol": "a blue staff"
+  },
+  "bright_one": {
+   "name": "Lassa the Bright",
+   "epithets": [
+    "the Bright Arrow",
+    "Lady of Forge and Song"
+   ],
+   "symbol": "a cross of rushes"
+  }
+ },
+ "holidays": {
+  "beltane": {
+   "name": "Beltane",
+   "bark": [
+    "Drive them through, quick, before the fires die!"
+   ]
+  },
+  "hollowmass": {
+   "name": "Hollowmass",
+   "bark": [
+    "Leave the door open and a plate on the table. Granny might come."
+   ]
+  },
+  "gathering": {
+   "name": "the Gathering",
+   "bark": [
+    "Toss the caber or hold your tongue!"
+   ]
+  },
+  "first_footing": {
+   "name": "First-Footing",
+   "bark": [
+    "Who'll be first over the step this year? Not a redhead, I pray."
+   ]
+  }
+ },
+ "proverbs": [
+  "A grudge is a long rope; it reaches the grandchildren.",
+  "The guest is the glen's honour.",
+  "Mist on the hill, water in the mill.",
+  "Never trust a still day on the moor.",
+  "What's sung is remembered; what's written is lost."
+ ],
+ "greetings": [
+  "Come in out of the wind, come in.",
+  "Whose are you, then?",
+  "Sit, sit. The kettle's on and the dog won't bite. Much."
+ ],
+ "eras": {
+  "war": [
+   [
+    "~the Burning ~of the Glens",
+    1
+   ],
+   [
+    "~the <family> Feud",
+    1
+   ]
+  ],
+  "plague": [
+   [
+    "~the Black Spring",
+    1
+   ]
+  ],
+  "golden_age": [
+   [
+    "~the Fat Cattle Years",
+    1
+   ]
+  ]
+ },
+ "samples": {
+  "note": "Golden outputs of the reference realiser (docs/CULTURES.md 5) with name_seed = (u32)mix64((salt << 20) + i*7919 + 13), salt = sum of the culture id's character codes. A port must reproduce these exactly.",
+  "given_m": [
+   "Padruig",
+   "Taval",
+   "Ewanach",
+   "Seorach",
+   "Seumas",
+   "Moral",
+   "Lorcor",
+   "Ruadh",
+   "Brannas",
+   "Diarmal"
+  ],
+  "given_f": [
+   "Beathith",
+   "Ceita",
+   "Eila",
+   "Una",
+   "Una",
+   "Beathel",
+   "Ciara",
+   "Brigina",
+   "Caitag",
+   "Sine"
+  ],
+  "full_names": [
+   "Fingal mac Diarmach",
+   "Eilean nic Dughach",
+   "Gormach mac Ruadhie",
+   "Sorchead nic Brodan",
+   "Artal mac Dunan",
+   "Orlead nic Calum"
+  ],
+  "settlements": [
+   {
+    "name": "Balcarron",
+    "gloss": "farm of rough river",
+    "founding_reason": "found.default",
+    "biome": "highland_moor"
+   },
+   {
+    "name": "Athewe",
+    "gloss": "ford of yew",
+    "founding_reason": "found.ford",
+    "biome": "pine_upland"
+   },
+   {
+    "name": "Croisnish",
+    "gloss": "cross of point",
+    "founding_reason": "found.crossroads",
+    "biome": "alpine"
+   },
+   {
+    "name": "Meinndhu",
+    "gloss": "mine of black",
+    "founding_reason": "found.mine",
+    "biome": "coastal_cliffs"
+   },
+   {
+    "name": "Kilnish",
+    "gloss": "church of point",
+    "founding_reason": "found.shrine",
+    "biome": "chalk_downs"
+   },
+   {
+    "name": "Invermore",
+    "gloss": "mouth of great",
+    "founding_reason": "found.harbour",
+    "biome": "fen"
+   },
+   {
+    "name": "Achbuie",
+    "gloss": "field of yellow",
+    "founding_reason": "found.default",
+    "biome": "highland_moor"
+   },
+   {
+    "name": "Balbraid",
+    "gloss": "farm of upland",
+    "founding_reason": "found.default",
+    "biome": "pine_upland"
+   }
+  ],
+  "realms": {
+   "monarchy": "the Kingdom of Torbane",
+   "council": "the Council of the Clans",
+   "theocracy": "the Kirklands of Lochandhu",
+   "free_city": "the Burgh of Braid",
+   "chiefdom": "Clan Glenlie"
+  },
+  "generated_deities": [
+   "Saint Morie",
+   "Saint Torcall",
+   "Saint Coll",
+   "Saint Eoinric"
+  ],
+  "eras": [
+   {
+    "kind": "war",
+    "name": "the Ardmore Feud"
+   },
+   {
+    "kind": "reign",
+    "name": "the Reign of Dunan"
+   },
+   {
+    "kind": "plague",
+    "name": "the Black Spring"
+   },
+   {
+    "kind": "golden_age",
+    "name": "the Fat Cattle Years"
+   },
+   {
+    "kind": "great_fire",
+    "name": "the Great Fire of Achbraid"
+   }
+  ],
+  "epithets": {
+   "slayer": "Wolf-Killer",
+   "burner": "the Burner",
+   "fire_tamer": "Wet-Sleeves",
+   "rescuer": "the Kindly",
+   "hangman": "the Rope"
+  }
+ },
+ "fire_customs_text": {
+  "alarm": "pipes and shouting"
+ }
+}

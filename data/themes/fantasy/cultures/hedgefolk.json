@@ -1,0 +1,1456 @@
+{
+ "schema": "realm-culture-text/1",
+ "culture": "hedgefolk",
+ "display": {
+  "name": "Hedgefolk",
+  "adjective": "Hedgish",
+  "plural": "the Hedgefolk",
+  "homeland": "the Crooked Woods",
+  "language": "Lowspeech (Hedge cant)"
+ },
+ "summary": "Cottagers of the crooked woods: leaning jettied houses, hex-marks over every door, pumpkin lanterns, bargains with the Fair Neighbours and names taken from the hedgerow.",
+ "blurb": "Their houses lean, their hedges listen, and their grandmothers know your true name. Mind your manners at the fairy ring, and never, ever say thank you.",
+ "names": {
+  "min_len": 3,
+  "max_len": 14,
+  "capitalize": "words",
+  "forbid": [
+   "(\\w{2,3})\\1",
+   "aa",
+   "oo$"
+  ],
+  "rules": {
+   "given_m": [
+    [
+     "<plant_m>",
+     3
+    ],
+    [
+     "<fey_m>",
+     3
+    ],
+    [
+     "<virtue>",
+     1
+    ]
+   ],
+   "plant_m": [
+    [
+     "Hazel",
+     1
+    ],
+    [
+     "Rue",
+     1
+    ],
+    [
+     "Sorrel",
+     1
+    ],
+    [
+     "Teasel",
+     1
+    ],
+    [
+     "Burdock",
+     1
+    ],
+    [
+     "Rowan",
+     1
+    ],
+    [
+     "Alder",
+     1
+    ],
+    [
+     "Briar",
+     1
+    ],
+    [
+     "Bracken",
+     1
+    ],
+    [
+     "Yarrow",
+     1
+    ],
+    [
+     "Tansy",
+     1
+    ],
+    [
+     "Quince",
+     1
+    ],
+    [
+     "Sloe",
+     1
+    ],
+    [
+     "Hawthorn",
+     1
+    ],
+    [
+     "Basil",
+     1
+    ]
+   ],
+   "fey_m": [
+    [
+     "<fey_a><fey_b_m>",
+     1
+    ]
+   ],
+   "fey_a": [
+    [
+     "Pell",
+     1
+    ],
+    [
+     "Quill",
+     1
+    ],
+    [
+     "Tibb",
+     1
+    ],
+    [
+     "Hob",
+     1
+    ],
+    [
+     "Nim",
+     1
+    ],
+    [
+     "Wick",
+     1
+    ],
+    [
+     "Puck",
+     1
+    ],
+    [
+     "Fen",
+     1
+    ],
+    [
+     "Bram",
+     1
+    ],
+    [
+     "Tam",
+     1
+    ],
+    [
+     "Mott",
+     1
+    ],
+    [
+     "Lirr",
+     1
+    ],
+    [
+     "Cob",
+     1
+    ],
+    [
+     "Ash",
+     1
+    ],
+    [
+     "Thim",
+     1
+    ],
+    [
+     "Bunt",
+     1
+    ],
+    [
+     "Dimm",
+     1
+    ],
+    [
+     "Fitch",
+     1
+    ],
+    [
+     "Kipp",
+     1
+    ],
+    [
+     "Lobb",
+     1
+    ],
+    [
+     "Ross",
+     1
+    ],
+    [
+     "Wim",
+     1
+    ]
+   ],
+   "fey_b_m": [
+    [
+     "y",
+     2
+    ],
+    [
+     "wick",
+     2
+    ],
+    [
+     "ble",
+     2
+    ],
+    [
+     "kin",
+     2
+    ],
+    [
+     "o",
+     1
+    ],
+    [
+     "ock",
+     1
+    ],
+    [
+     "et",
+     1
+    ]
+   ],
+   "given_f": [
+    [
+     "<plant_f>",
+     3
+    ],
+    [
+     "<fey_f>",
+     3
+    ],
+    [
+     "<virtue>",
+     1
+    ]
+   ],
+   "plant_f": [
+    [
+     "Nettle",
+     1
+    ],
+    [
+     "Bryony",
+     1
+    ],
+    [
+     "Clover",
+     1
+    ],
+    [
+     "Rosemary",
+     1
+    ],
+    [
+     "Bramble",
+     1
+    ],
+    [
+     "Violet",
+     1
+    ],
+    [
+     "Hyssop",
+     1
+    ],
+    [
+     "Primrose",
+     1
+    ],
+    [
+     "Holly",
+     1
+    ],
+    [
+     "Myrtle",
+     1
+    ],
+    [
+     "Elder",
+     1
+    ],
+    [
+     "Snowdrop",
+     1
+    ],
+    [
+     "Juniper",
+     1
+    ],
+    [
+     "Saffron",
+     1
+    ],
+    [
+     "Marigold",
+     1
+    ]
+   ],
+   "fey_f": [
+    [
+     "<fey_a><fey_b_f>",
+     1
+    ]
+   ],
+   "fey_b_f": [
+    [
+     "ina",
+     2
+    ],
+    [
+     "ette",
+     2
+    ],
+    [
+     "ia",
+     2
+    ],
+    [
+     "wen",
+     2
+    ],
+    [
+     "ella",
+     1
+    ],
+    [
+     "ie",
+     1
+    ]
+   ],
+   "virtue": [
+    [
+     "Patience",
+     1
+    ],
+    [
+     "Mercy",
+     1
+    ],
+    [
+     "Prudence",
+     1
+    ],
+    [
+     "Hush",
+     1
+    ],
+    [
+     "Thrift",
+     1
+    ],
+    [
+     "Merry",
+     1
+    ],
+    [
+     "Wren",
+     1
+    ],
+    [
+     "Moth",
+     1
+    ]
+   ],
+   "family": [
+    [
+     "<hf_a><hf_b>",
+     5
+    ],
+    [
+     "<hf_whole>",
+     2
+    ]
+   ],
+   "hf_a": [
+    [
+     "Thistle",
+     1
+    ],
+    [
+     "Moss",
+     1
+    ],
+    [
+     "Crook",
+     1
+    ],
+    [
+     "Bramble",
+     1
+    ],
+    [
+     "Toad",
+     1
+    ],
+    [
+     "Fern",
+     1
+    ],
+    [
+     "Owl",
+     1
+    ],
+    [
+     "Willow",
+     1
+    ],
+    [
+     "Hedge",
+     1
+    ],
+    [
+     "Bracken",
+     1
+    ],
+    [
+     "Nettle",
+     1
+    ],
+    [
+     "Hollow",
+     1
+    ],
+    [
+     "Candle",
+     1
+    ],
+    [
+     "Button",
+     1
+    ],
+    [
+     "Gall",
+     1
+    ],
+    [
+     "Puddle",
+     1
+    ],
+    [
+     "Thimble",
+     1
+    ],
+    [
+     "Cobble",
+     1
+    ],
+    [
+     "Mallow",
+     1
+    ],
+    [
+     "Toadstool",
+     1
+    ]
+   ],
+   "hf_b": [
+    [
+     "wick",
+     1
+    ],
+    [
+     "bottom",
+     1
+    ],
+    [
+     "shank",
+     1
+    ],
+    [
+     "down",
+     1
+    ],
+    [
+     "whistle",
+     1
+    ],
+    [
+     "thorn",
+     1
+    ],
+    [
+     "by",
+     1
+    ],
+    [
+     "wort",
+     1
+    ],
+    [
+     "foot",
+     1
+    ],
+    [
+     "root",
+     1
+    ],
+    [
+     "hollow",
+     1
+    ],
+    [
+     "bell",
+     1
+    ],
+    [
+     "pocket",
+     1
+    ],
+    [
+     "knock",
+     1
+    ],
+    [
+     "wallow",
+     1
+    ],
+    [
+     "cap",
+     1
+    ]
+   ],
+   "hf_whole": [
+    [
+     "Underleaf",
+     1
+    ],
+    [
+     "Gallowglass",
+     1
+    ],
+    [
+     "Mousebright",
+     1
+    ],
+    [
+     "Pennyroyal",
+     1
+    ],
+    [
+     "Owlbreath",
+     1
+    ],
+    [
+     "Hedgepig",
+     1
+    ],
+    [
+     "Crookshanks",
+     1
+    ],
+    [
+     "Fiddlewood",
+     1
+    ],
+    [
+     "Tumbledown",
+     1
+    ],
+    [
+     "Mothwing",
+     1
+    ]
+   ],
+   "true_name": [
+    [
+     "<tn_a><tn_b>",
+     3
+    ],
+    [
+     "<tn_a>-<tn_c>",
+     2
+    ]
+   ],
+   "tn_a": [
+    [
+     "Ash",
+     1
+    ],
+    [
+     "Bryn",
+     1
+    ],
+    [
+     "Cinder",
+     1
+    ],
+    [
+     "Dusk",
+     1
+    ],
+    [
+     "Ember",
+     1
+    ],
+    [
+     "Fern",
+     1
+    ],
+    [
+     "Gloam",
+     1
+    ],
+    [
+     "Hollow",
+     1
+    ],
+    [
+     "Ivy",
+     1
+    ],
+    [
+     "Juniper",
+     1
+    ],
+    [
+     "Lark",
+     1
+    ],
+    [
+     "Moth",
+     1
+    ],
+    [
+     "Nettle",
+     1
+    ],
+    [
+     "Owl",
+     1
+    ],
+    [
+     "Quill",
+     1
+    ],
+    [
+     "Rook",
+     1
+    ],
+    [
+     "Sorrow",
+     1
+    ],
+    [
+     "Thorn",
+     1
+    ],
+    [
+     "Willow",
+     1
+    ],
+    [
+     "Wren",
+     1
+    ]
+   ],
+   "tn_b": [
+    [
+     "song",
+     1
+    ],
+    [
+     "whisper",
+     1
+    ],
+    [
+     "mere",
+     1
+    ],
+    [
+     "wick",
+     1
+    ],
+    [
+     "knot",
+     1
+    ],
+    [
+     "hush",
+     1
+    ],
+    [
+     "ling",
+     1
+    ],
+    [
+     "thimble",
+     1
+    ]
+   ],
+   "tn_c": [
+    [
+     "~in-~the-Well",
+     1
+    ],
+    [
+     "~under-Ash",
+     1
+    ],
+    [
+     "~who-Hums",
+     1
+    ],
+    [
+     "~of-Seven-Knots",
+     1
+    ],
+    [
+     "~behind-~the-Door",
+     1
+    ],
+    [
+     "~at-Midnight",
+     1
+    ]
+   ],
+   "title_folk": [
+    [
+     "Mother",
+     1
+    ],
+    [
+     "Father",
+     1
+    ],
+    [
+     "Granny",
+     1
+    ],
+    [
+     "Gaffer",
+     1
+    ]
+   ],
+   "settlement": [
+    [
+     "<hs_root_{biome_family}><hs_suf_{found}>",
+     6
+    ],
+    [
+     "<hs_pre> <hs_root_{biome_family}><hs_suf_{found}>",
+     2
+    ]
+   ],
+   "hs_pre": [
+    [
+     "Little",
+     2
+    ],
+    [
+     "Much",
+     1
+    ],
+    [
+     "Crooked",
+     1
+    ],
+    [
+     "Nether",
+     1
+    ],
+    [
+     "Owl",
+     1
+    ],
+    [
+     "Lantern",
+     1
+    ]
+   ],
+   "hs_root_default": [
+    [
+     "Thimble",
+     1
+    ],
+    [
+     "Bramble",
+     1
+    ],
+    [
+     "Toad",
+     1
+    ],
+    [
+     "Moss",
+     1
+    ],
+    [
+     "Candle",
+     1
+    ],
+    [
+     "Hollow",
+     1
+    ],
+    [
+     "Crook",
+     1
+    ],
+    [
+     "Puddle",
+     1
+    ],
+    [
+     "Bee",
+     1
+    ],
+    [
+     "Thistle",
+     1
+    ],
+    [
+     "Button",
+     1
+    ],
+    [
+     "Kettle",
+     1
+    ],
+    [
+     "Nettle",
+     1
+    ],
+    [
+     "Magpie",
+     1
+    ],
+    [
+     "Sloe",
+     1
+    ]
+   ],
+   "hs_root_dark": [
+    [
+     "Hex",
+     1
+    ],
+    [
+     "Gallow",
+     1
+    ],
+    [
+     "Crow",
+     1
+    ],
+    [
+     "Coffin",
+     1
+    ],
+    [
+     "Wither",
+     1
+    ],
+    [
+     "Witch",
+     1
+    ],
+    [
+     "Grim",
+     1
+    ],
+    [
+     "Hollow",
+     1
+    ]
+   ],
+   "hs_root_arcane": [
+    [
+     "Glimmer",
+     1
+    ],
+    [
+     "Moon",
+     1
+    ],
+    [
+     "Spore",
+     1
+    ],
+    [
+     "Dream",
+     1
+    ],
+    [
+     "Wisp",
+     1
+    ]
+   ],
+   "hs_suf_default": [
+    [
+     "bottom",
+     2
+    ],
+    [
+     "dell",
+     2
+    ],
+    [
+     "wick",
+     2
+    ],
+    [
+     "end",
+     1
+    ],
+    [
+     "hollow",
+     2
+    ],
+    [
+     "combe",
+     1
+    ],
+    [
+     "nook",
+     1
+    ],
+    [
+     "cross",
+     1
+    ]
+   ],
+   "hs_suf_ford": [
+    [
+     "ford",
+     3
+    ],
+    [
+     "stepping",
+     1
+    ]
+   ],
+   "hs_suf_crossroads": [
+    [
+     " Crossways",
+     2
+    ],
+    [
+     "-~at-~the-Stile",
+     1
+    ],
+    [
+     "stile",
+     2
+    ],
+    [
+     "gate",
+     1
+    ]
+   ],
+   "hs_suf_mine": [
+    [
+     "delve",
+     2
+    ],
+    [
+     " Barrows",
+     1
+    ]
+   ],
+   "hs_suf_shrine": [
+    [
+     " Ring",
+     2
+    ],
+    [
+     "well",
+     2
+    ],
+    [
+     "grove",
+     1
+    ]
+   ],
+   "hs_suf_harbour": [
+    [
+     " Landing",
+     2
+    ],
+    [
+     "staithe",
+     1
+    ]
+   ],
+   "region": [
+    [
+     "<hs_root_default><region_end>",
+     1
+    ]
+   ],
+   "region_end": [
+    [
+     "wood",
+     2
+    ],
+    [
+     "wold",
+     1
+    ],
+    [
+     "holt",
+     1
+    ],
+    [
+     "shaw",
+     1
+    ],
+    [
+     "dingle",
+     1
+    ]
+   ],
+   "realm_monarchy": [
+    [
+     "~the Thistle Crown ~of <region>",
+     1
+    ]
+   ],
+   "realm_council": [
+    [
+     "~the Moot ~of <region>",
+     2
+    ],
+    [
+     "~the Hedge-Council ~of <region>",
+     1
+    ]
+   ],
+   "realm_theocracy": [
+    [
+     "~the Grove ~of <region>",
+     1
+    ]
+   ],
+   "realm_free_city": [
+    [
+     "~the Free Market ~of <hs_root_default><hs_suf_default>",
+     1
+    ]
+   ],
+   "realm_chiefdom": [
+    [
+     "~the Hundred ~of <region>",
+     1
+    ]
+   ],
+   "deity": [
+    [
+     "~the <d_title> <d_place>",
+     3
+    ],
+    [
+     "<fey_a><fey_b_f> ~of ~the Hill",
+     1
+    ]
+   ],
+   "d_title": [
+    [
+     "Lady",
+     1
+    ],
+    [
+     "Lord",
+     1
+    ],
+    [
+     "Green Man",
+     1
+    ],
+    [
+     "Hollow Woman",
+     1
+    ],
+    [
+     "Grey Piper",
+     1
+    ],
+    [
+     "Laughing Fox",
+     1
+    ],
+    [
+     "Long-Fingered Mother",
+     1
+    ],
+    [
+     "Sleeping King",
+     1
+    ]
+   ],
+   "d_place": [
+    [
+     "~in ~the Hedge",
+     1
+    ],
+    [
+     "Under ~the Hill",
+     1
+    ],
+    [
+     "~of Ash ~and Apple",
+     1
+    ],
+    [
+     "~of ~the Crossroads",
+     1
+    ],
+    [
+     "~of ~the Last Light",
+     1
+    ],
+    [
+     "~of Mouse-Bones",
+     1
+    ]
+   ]
+  }
+ },
+ "epithets": {
+  "slayer": [
+   "Wolf-Witch",
+   "the Brave"
+  ],
+  "burner": [
+   "Kindling",
+   "Scorch"
+  ],
+  "fire_tamer": [
+   "Bucket-Bones"
+  ],
+  "rescuer": [
+   "Lucky-Hands"
+  ],
+  "hangman": [
+   "Knot-Tier"
+  ],
+  "thief": [
+   "Magpie",
+   "Sticky"
+  ],
+  "victor": [
+   "Thistle-Crowned"
+  ],
+  "unlucky": [
+   "Black-Cat",
+   "Hob-Struck"
+  ],
+  "founder": [
+   "First-Hearth"
+  ],
+  "young": [
+   "Little"
+  ],
+  "old": [
+   "Old"
+  ],
+  "watchful": [
+   "Owl-Eye"
+  ],
+  "rich": [
+   "Goldbutton"
+  ],
+  "maimed": [
+   "Three-Fingers"
+  ],
+  "good": [
+   "Sweetbriar"
+  ],
+  "cruel": [
+   "Nightshade"
+  ]
+ },
+ "titles": {
+  "ruler": {
+   "monarchy": [
+    "Thistle King",
+    "Thistle Queen"
+   ],
+   "council": [
+    "Moot-Speaker"
+   ],
+   "theocracy": [
+    "Grove-Mother",
+    "Grove-Father"
+   ],
+   "free_city": [
+    "Market-Reeve"
+   ],
+   "chiefdom": [
+    "Hundred-Elder"
+   ]
+  },
+  "heir": [
+   "Seedling"
+  ],
+  "noble": [
+   "Squire",
+   "Dame"
+  ],
+  "priest": [
+   "Cunning-Man",
+   "Wise-Woman"
+  ],
+  "guard": [
+   "Hedge-Warden"
+  ],
+  "executioner": [
+   "Knot-Tier"
+  ],
+  "gravedigger": [
+   "Yew-Warden"
+  ],
+  "healer": [
+   "Wise-Woman",
+   "Cunning-Man"
+  ],
+  "official": [
+   "Hayward"
+  ],
+  "scholar": [
+   "Riddler"
+  ],
+  "merchant": [
+   "Pedlar"
+  ]
+ },
+ "deities": {
+  "queen_under_the_hill": {
+   "name": "the Lady Under the Hill",
+   "epithets": [
+    "Who Keeps Her Bargains to the Letter",
+    "Silver-Apple"
+   ],
+   "symbol": "a silver apple"
+  },
+  "hollow_man": {
+   "name": "the Hollow Man",
+   "epithets": [
+    "Lantern-Head",
+    "Who Eats the Last Harvest"
+   ],
+   "symbol": "a carved pumpkin lantern"
+  },
+  "old_crone_of_the_well": {
+   "name": "Granny Copperkettle",
+   "epithets": [
+    "Who Knows How It Ends",
+    "the Wishing Crone"
+   ],
+   "symbol": "a copper cup"
+  }
+ },
+ "holidays": {
+  "hollow_eve": {
+   "name": "Hollow Eve",
+   "bark": [
+    "Keep your lantern lit, dearie. All night, mind."
+   ]
+  },
+  "bargain_night": {
+   "name": "Bargain Night",
+   "bark": [
+    "Door's open. If they come, they come.",
+    "Never say 'thank you' to them. Never."
+   ]
+  },
+  "first_blossom": {
+   "name": "First Blossom",
+   "bark": [
+    "Crown of petals for you, and one for the cat."
+   ]
+  },
+  "mushroom_moon": {
+   "name": "Mushroom Moon",
+   "bark": [
+    "Red with spots, leave it be. Brown and fat, in the basket."
+   ]
+  }
+ },
+ "proverbs": [
+  "Never thank a fair one; they'll think you owe them.",
+  "Iron in your pocket, salt on your sill.",
+  "A crooked house stands longest.",
+  "The hedge has ears and the ears have teeth.",
+  "Every bargain has two ends; hold the short one."
+ ],
+ "greetings": [
+  "Well now, who's this wandered in?",
+  "Wipe your feet and keep your name to yourself.",
+  "Kettle's on. Don't touch the jars."
+ ],
+ "eras": {
+  "war": [
+   [
+    "~the Thorn Years",
+    1
+   ]
+  ],
+  "plague": [
+   [
+    "~the Grey Blight",
+    1
+   ]
+  ],
+  "golden_age": [
+   [
+    "~the Honey Years",
+    1
+   ]
+  ],
+  "dark_years": [
+   [
+    "~the Years ~of Open Doors",
+    1
+   ]
+  ]
+ },
+ "samples": {
+  "note": "Golden outputs of the reference realiser (docs/CULTURES.md 5) with name_seed = (u32)mix64((salt << 20) + i*7919 + 13), salt = sum of the culture id's character codes. A port must reproduce these exactly.",
+  "given_m": [
+   "Fitcho",
+   "Lirrock",
+   "Burdock",
+   "Yarrow",
+   "Basil",
+   "Bracken",
+   "Patience",
+   "Rowan",
+   "Briar",
+   "Yarrow"
+  ],
+  "given_f": [
+   "Elder",
+   "Wren",
+   "Nettle",
+   "Hyssop",
+   "Tibbia",
+   "Patience",
+   "Snowdrop",
+   "Hyssop",
+   "Puckette",
+   "Clover"
+  ],
+  "full_names": [
+   "Patience Cobbleroot",
+   "Quillina Mossby",
+   "Alder Brackenknock",
+   "Clover Mothwing",
+   "Ashble Toadpocket",
+   "Nettle Bramblefoot"
+  ],
+  "settlements": [
+   {
+    "name": "Crownook",
+    "gloss": null,
+    "founding_reason": "found.default",
+    "biome": "witchwood"
+   },
+   {
+    "name": "Toadstepping",
+    "gloss": null,
+    "founding_reason": "found.ford",
+    "biome": "blossom_vale"
+   },
+   {
+    "name": "Owl Toadstile",
+    "gloss": null,
+    "founding_reason": "found.crossroads",
+    "biome": "deepwood"
+   },
+   {
+    "name": "Sporedelve",
+    "gloss": null,
+    "founding_reason": "found.mine",
+    "biome": "fungal_forest"
+   },
+   {
+    "name": "Crookwell",
+    "gloss": null,
+    "founding_reason": "found.shrine",
+    "biome": "mixed_forest"
+   },
+   {
+    "name": "Gallowstaithe",
+    "gloss": null,
+    "founding_reason": "found.harbour",
+    "biome": "witchwood"
+   },
+   {
+    "name": "Candlehollow",
+    "gloss": null,
+    "founding_reason": "found.default",
+    "biome": "blossom_vale"
+   },
+   {
+    "name": "Owl Puddledell",
+    "gloss": null,
+    "founding_reason": "found.default",
+    "biome": "deepwood"
+   }
+  ],
+  "realms": {
+   "monarchy": "the Thistle Crown of Hollowshaw",
+   "council": "the Hedge-Council of Puddledingle",
+   "theocracy": "the Grove of Toadwood",
+   "free_city": "the Free Market of Kettlecross",
+   "chiefdom": "the Hundred of Brambleholt"
+  },
+  "generated_deities": [
+   "the Sleeping King of the Crossroads",
+   "Buntia of the Hill",
+   "the Sleeping King of Mouse-Bones",
+   "Buntwen of the Hill"
+  ],
+  "true_names": [
+   "Cinderwick",
+   "Ashwick",
+   "Willow-under-Ash",
+   "Juniper-who-Hums"
+  ],
+  "eras": [
+   {
+    "kind": "war",
+    "name": "the Thorn Years"
+   },
+   {
+    "kind": "reign",
+    "name": "the Upside-Down Years of Bramkin"
+   },
+   {
+    "kind": "plague",
+    "name": "the Grey Blight"
+   },
+   {
+    "kind": "golden_age",
+    "name": "the Honey Years"
+   },
+   {
+    "kind": "great_fire",
+    "name": "the Great Fire of Mossdell"
+   }
+  ],
+  "epithets": {
+   "slayer": "Wolf-Witch",
+   "burner": "Kindling",
+   "fire_tamer": "Bucket-Bones",
+   "rescuer": "Lucky-Hands",
+   "hangman": "Knot-Tier"
+  }
+ },
+ "fire_customs_text": {
+  "alarm": "goose and bell"
+ }
+}

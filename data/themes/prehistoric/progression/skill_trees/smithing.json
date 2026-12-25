@@ -1,0 +1,50 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Toolmaking",
+    "doc": "Shaping stone, bone and wood into tools and blades.",
+    "work": "toolmaking"
+  },
+  "perks": {
+    "smithing_1b": {
+      "name": "Fire Tender"
+    },
+    "smithing_2a": {
+      "name": "Spare Kindling",
+      "doc": "At the making place you can break up a weapon you have no use for and keep what it was made of. And a piece takes one bundle of wood less, never less than one."
+    },
+    "smithing_2b": {
+      "name": "Trader's Word"
+    },
+    "smithing_3a": {
+      "name": "Fewer Blows"
+    },
+    "smithing_6b": {
+      "name": "Banked Embers"
+    },
+    "smithing_8b": {
+      "name": "Head of the Fire"
+    },
+    "smithing_9b": {
+      "name": "Busy Hearth"
+    },
+    "smithing_10a": {
+      "name": "Master Knapper"
+    },
+    "smithing_10b": {
+      "name": "Famous Toolmaker"
+    },
+    "smithing_4b": {
+      "name": "Good Name"
+    },
+    "smithing_7a": {
+      "name": "Known Mark"
+    }
+  },
+  "lines": {
+    "act.smithing.melt": "Break up your {piece} for what it is made of",
+    "act.smithing.melt.hint": "The poorest you carry and do not hold. It takes a bundle of wood.",
+    "act.smithing.melt.done": "You break up your {piece} and keep what is good of it."
+  }
+}

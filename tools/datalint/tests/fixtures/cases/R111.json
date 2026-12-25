@@ -1,0 +1,211 @@
+{
+ "rule": "R111",
+ "cases": [
+  {
+   "name": "throws names an attack its archetype does not have",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "hooks": [
+        {
+         "item": "pelt"
+        },
+        {
+         "kind": "throws",
+         "attack": "spit"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R111",
+     "error",
+     "wolf:spit"
+    ]
+   ]
+  },
+  {
+   "name": "throws names an attack that exists only on another archetype",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "hooks": [
+        {
+         "item": "pelt"
+        },
+        {
+         "kind": "throws",
+         "attack": "boulder"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R111",
+     "error",
+     "wolf:boulder"
+    ],
+    [
+     "R111",
+     "error",
+     "it is an attack of giant"
+    ]
+   ]
+  },
+  {
+   "name": "species archetype is unknown",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "archetype": "dire_beast"
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R111",
+     "error",
+     "archetype:wolf:dire_beast"
+    ]
+   ]
+  },
+  {
+   "name": "archetypes file missing makes every archetype unknown",
+   "patch": {
+    "data/monsters/archetypes.json": {
+     "archetypes": null
+    }
+   },
+   "expect": [
+    [
+     "R111",
+     "error",
+     "archetype:wolf:beast"
+    ],
+    [
+     "R111",
+     "error",
+     "archetype:deer:grazer"
+    ]
+   ]
+  },
+  {
+   "name": "attack ref on a species with no archetype",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "archetype": null
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R111",
+     "error",
+     "wolf:rock_throw"
+    ]
+   ]
+  },
+  {
+   "name": "throws hook without an attack",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "hooks": [
+        {
+         "item": "pelt"
+        },
+        {
+         "kind": "throws",
+         "cause_attribution": true
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R111",
+     "warn",
+     "wolf:throws"
+    ]
+   ]
+  },
+  {
+   "name": "attack ref outside hooks is checked too",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "deer": {
+       "attack": "bite"
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R111",
+     "error",
+     "deer:bite"
+    ]
+   ]
+  },
+  {
+   "name": "own archetype attack is fine",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "hooks": [
+        {
+         "item": "pelt"
+        },
+        {
+         "kind": "throws",
+         "attack": "bite"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "attack-like words in other hook fields are not attack refs",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "hooks": [
+        {
+         "item": "pelt"
+        },
+        {
+         "kind": "emits",
+         "substance": "rot",
+         "via": "sting"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": []
+  }
+ ]
+}

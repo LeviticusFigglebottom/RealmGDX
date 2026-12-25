@@ -1,0 +1,22 @@
+
+void FUN_141871755(void)
+
+{
+  undefined8 uStack0000000000000118;
+  undefined *puStack0000000000000140;
+  undefined1 uStack0000000000000148;
+  undefined4 uStack0000000000000150;
+  undefined1 uStack0000000000000190;
+  undefined4 uStack0000000000000198;
+  
+  uStack0000000000000198 = 0;
+  uStack0000000000000190 = 0;
+  uStack0000000000000150 = 0;
+  uStack0000000000000148 = 0;
+  puStack0000000000000140 = &UNK_14592c57b;
+  uStack0000000000000118 = 0x144d5d2f6;
+  FUN_144d5cf20(&UNK_14619f6c8,&UNK_14619f470,0xa2,&UNK_14619f6a0);
+  return;
+}
+
+

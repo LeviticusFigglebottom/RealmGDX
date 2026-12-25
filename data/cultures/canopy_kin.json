@@ -1,0 +1,805 @@
+{
+ "schema": "realm-culture/1",
+ "id": "canopy_kin",
+ "kind": "people",
+ "rollout": "catalogue",
+ "playable_origin": true,
+ "style_family": "mixed",
+ "language_family": "canopy",
+ "theme_text": "data/themes/fantasy/cultures/canopy_kin.json",
+ "seeding": {
+  "default_weight": 0.8,
+  "homeland_biomes": {
+   "jungle": 3.0,
+   "mangrove": 2.5,
+   "archipelago": 2.0,
+   "river_delta": 0.6,
+   "karst": 0.8
+  },
+  "tolerated_families": {
+   "tropical": 1.0,
+   "coastal": 0.9,
+   "wetland": 0.7,
+   "hot": 0.5
+  },
+  "avoid_families": [
+   "cold",
+   "arid",
+   "volcanic"
+  ],
+  "spread": "river_chain",
+  "coast_bias": 0.4,
+  "river_bias": 0.9
+ },
+ "values": {
+  "land_bond": 1.2,
+  "kinship": 0.8,
+  "revelry": 0.6,
+  "ancestry": 0.6,
+  "mercy": 0.4
+ },
+ "trait_means": [
+  0,
+  38,
+  0,
+  -12,
+  18,
+  -21,
+  29,
+  5
+ ],
+ "trait_means_doc": "Derived: clamp(round(sum over values of weight x VALUES[v].traits), -60, 60), order bold,kind,honest,greedy,pious,ambitious,loyal,hot. Genesis: t = clamp(trait_means[t] + bell(people.trait_spread x 25), -100, 100) (SIM_CONTRACT 7.1).",
+ "quirk_bias": {
+  "habit:sing": 1.6,
+  "habit:carve": 1.6,
+  "love:birds": 1.5,
+  "fear:open_ground": 1.3,
+  "appetite:fruit": 1.6,
+  "vanity": 1.2
+ },
+ "role_bias": {
+  "fisher": 1.6,
+  "farmer": 1.0,
+  "artisan": 1.4,
+  "entertainer": 1.3,
+  "herder": 0.2
+ },
+ "names": {
+  "scheme": "teknonymy",
+  "lineage_inherit": "house",
+  "female_takes_spouse_lineage": false,
+  "formats": {
+   "full": "{given} ~of {family}",
+   "parent_m": "Father-of-{child}",
+   "parent_f": "Mother-of-{child}",
+   "short": "{given}",
+   "epithet": "{given} {epithet}",
+   "formal": "{title} {given} ~of {family}"
+  },
+  "teknonymy": {
+   "after": "first_child_birth",
+   "used_in": [
+    "address",
+    "barks"
+   ],
+   "event": "Birth"
+  }
+ },
+ "epithet_bias": {
+  "rescuer": 1.4,
+  "good": 1.3,
+  "slayer": 1.2
+ },
+ "architecture": {
+  "plan_shape": {
+   "stilted_rect": 5,
+   "long": 2
+  },
+  "proportions": {
+   "bay": 18,
+   "plate": 44,
+   "eave": 12,
+   "verge": 8,
+   "roof_pitch_deg": 60,
+   "plinth_h": 0,
+   "roof_thickness": 5,
+   "jetty": 0,
+   "stilt_h": 24
+  },
+  "jitter": {
+   "bay": 1,
+   "plate": 1,
+   "crooked": 0.05
+  },
+  "masonry": {
+   "course": 3,
+   "block": 6,
+   "bond": 2
+  },
+  "motifs": {
+   "brace": {
+    "cross": 2,
+    "none": 2
+   },
+   "gable": {
+    "saddle_upswept": 6
+   },
+   "arch": {
+    "none": 4
+   },
+   "window": {
+    "screen_open": 4,
+    "lattice": 2
+   },
+   "door": {
+    "sliding_screen": 2,
+    "carved_portal": 2
+   },
+   "finial": {
+    "horns": 3,
+    "bundle": 2
+   },
+   "chimney": {
+    "none": 3,
+    "smoke_hole": 1
+   }
+  },
+  "ornament_rates": {
+   "carved_bargeboard": 0.6,
+   "shell_inlay": 0.4,
+   "painted_strake": 0.5
+  },
+  "materials_default": {
+   "walls": [
+    "bamboo",
+    "plank"
+   ],
+   "frame": "bamboo",
+   "roof": "palmthatch",
+   "foundation_type": "stilts",
+   "roof_styles": [
+    {
+     "style": "palm_thatch",
+     "weight": 5
+    },
+    {
+     "style": "round_thatch_cone",
+     "weight": 1
+    }
+   ]
+  },
+  "wealth_ladder": {
+   "roof": [
+    "palm_thatch",
+    "palm_thatch",
+    "palm_thatch"
+   ],
+   "infill": [
+    "screen",
+    "bamboo",
+    "carved_plank"
+   ],
+   "unlocks": {
+    "wealthy": [
+     "carved_posts",
+     "painted_gable"
+    ],
+    "noble": [
+     "great_house_ancestor_posts",
+     "buffalo_horn_gable",
+     "shell_inlay"
+    ]
+   }
+  },
+  "colours": {
+   "door": [
+    "hibiscus",
+    "saffron",
+    "indigo"
+   ],
+   "shutters": [],
+   "limewash": []
+  },
+  "role_variants": {
+   "temple": "spirit_house",
+   "hall": "great_house",
+   "tavern": "palm_wine_shelter",
+   "well": "rain_jar",
+   "market": "canoe_market",
+   "gallows": "exile_canoe",
+   "crypt": "ancestor_cave",
+   "mill": "rice_pounder",
+   "granary": "raised_rice_barn",
+   "jail": "cage_house",
+   "dock": "canoe_landing"
+  },
+  "special_buildings": [
+   "spirit_house",
+   "canoe_landing",
+   "raised_rice_barn",
+   "ancestor_posts",
+   "walkway"
+  ]
+ },
+ "settlement": {
+  "layout": {
+   "clearing_ring": 3,
+   "linear": 2
+  },
+  "walls_bias": 0.3,
+  "firebreak_bias": 0.8,
+  "green_space": "dance_ground",
+  "dark_places": {
+   "burial": {
+    "tree_burial": 2,
+    "ancestor_cave": 3,
+    "sea_burial": 1
+   },
+   "execution": {
+    "exile_canoe": 3,
+    "cliff_drop": 1
+   },
+   "plague_pit": {
+    "quarantine_isle": 3,
+    "pyre": 1
+   }
+  }
+ },
+ "dress": {
+  "skin_ramps": {
+   "skin_brown": 4,
+   "skin_deep": 3,
+   "skin_olive": 2
+  },
+  "hair_groups": {
+   "black": 5,
+   "hair": 1.5
+  },
+  "hair_styles": {
+   "long": 3,
+   "tied": 3,
+   "short": 1
+  },
+  "beards": {
+   "": 5,
+   "stubble": 1
+  },
+  "headwear": {
+   "": 5,
+   "brim": 1
+  },
+  "tiers": {
+   "poor": {
+    "tunic": {
+     "": 3.0,
+     "undyed": 1.0
+    },
+    "trous": {
+     "undyed": 2.0,
+     "saffron": 1.0
+    },
+    "boot": {
+     "": 5.0
+    },
+    "belt": {
+     "": 2.0,
+     "rope": 1.0
+    },
+    "over": {
+     "": 5.0
+    }
+   },
+   "common": {
+    "tunic": {
+     "": 2.0,
+     "hibiscus": 1.0,
+     "saffron": 1.0
+    },
+    "trous": {
+     "hibiscus": 2.0,
+     "saffron": 2.0,
+     "indigo": 1.0
+    },
+    "boot": {
+     "": 5.0
+    },
+    "belt": {
+     "rope": 1.0
+    },
+    "over": {
+     "": 4.0
+    }
+   },
+   "wealthy": {
+    "tunic": {
+     "hibiscus": 1.0,
+     "indigo": 1.0
+    },
+    "trous": {
+     "indigo": 2.0,
+     "saffron": 1.0
+    },
+    "boot": {
+     "": 5.0
+    },
+    "belt": {
+     "saffron": 1.0
+    },
+    "over": {
+     "": 2.0,
+     "linen": 1.0
+    }
+   },
+   "noble": {
+    "tunic": {
+     "indigo": 2.0,
+     "damask": 1.0
+    },
+    "trous": {
+     "indigo": 1.0,
+     "damask": 1.0
+    },
+    "boot": {
+     "": 5.0
+    },
+    "belt": {
+     "gold": 1.0
+    },
+    "over": {
+     "feather_cape": 3.0
+    }
+   }
+  },
+  "accent_metal": {
+   "poor": "shell",
+   "common": "shell",
+   "wealthy": "copper",
+   "noble": "gold"
+  },
+  "signature_garment": {
+   "token": "wrap_skirt",
+   "tiers": [
+    "poor",
+    "common",
+    "wealthy",
+    "noble"
+   ],
+   "rate": 0.95
+  },
+  "tattoo": {
+   "group": "tattoo",
+   "rate_by_age": {
+    "child": 0.0,
+    "adult": 0.6,
+    "elder": 0.9
+   },
+   "pattern": "bands_on_arms_and_face",
+   "dev_note": "Tattoos record deeds: one band per epithet earned (visible deed history)."
+  },
+  "props": {
+   "fan": 1.0,
+   "fishing_spear": 1.5,
+   "flower_behind_ear": 1.5,
+   "carving_knife": 1.0
+  },
+  "body": {
+   "girth": [
+    0.95,
+    1.2
+   ],
+   "head_jitter": 1
+  },
+  "role_dress": {
+   "priest": {
+    "props": [
+     "feather_staff"
+    ]
+   },
+   "guard": {
+    "props": [
+     "shark_tooth_club"
+    ]
+   }
+  },
+  "dev_note": "Barefoot at every tier (boot slot empty); 'feather_cape' and 'shell' are requested groups (fallback: damask, linen)."
+ },
+ "faith": {
+  "rollout": "M7",
+  "v1_fallback": {
+   "faith_tag": "faith.many_spirits",
+   "temple_variant": "spirit_house"
+  },
+  "structure": {
+   "animist": 4,
+   "ancestor_veneration": 3
+  },
+  "deity_count": [
+   4,
+   9
+  ],
+  "anchors": [
+   {
+    "slot": "tree_mother",
+    "domains": [
+     "growth",
+     "ancestors"
+    ],
+    "substance": "earth",
+    "temperament": {
+     "kind": 40,
+     "pious": 50
+    },
+    "symbol": "banyan"
+   },
+   {
+    "slot": "rain_bringer",
+    "domains": [
+     "rain",
+     "storm"
+    ],
+    "substance": "water",
+    "temperament": {
+     "hot": 50,
+     "greedy": 20
+    },
+    "symbol": "frog"
+   },
+   {
+    "slot": "trickster_bird",
+    "domains": [
+     "trickery",
+     "fire"
+    ],
+    "substance": "heat",
+    "temperament": {
+     "honest": -60,
+     "kind": 20
+    },
+    "symbol": "hornbill"
+   }
+  ],
+  "domain_bias": {
+   "growth": 2.0,
+   "rain": 2.0,
+   "ancestors": 2.0,
+   "beasts": 1.5,
+   "sea": 1.4,
+   "war": 0.6,
+   "trade": 0.6
+  },
+  "temple": {
+   "form": "spirit_house",
+   "placement": "great_tree"
+  },
+  "clergy_role": "priest",
+  "rites": {
+   "offering": 3,
+   "dance": 3,
+   "bone_rewrapping": 1,
+   "procession": 1
+  },
+  "sanctified": [
+   "water",
+   "earth",
+   "heat"
+  ],
+  "abhorred": [
+   "rot",
+   "cold"
+  ],
+  "tolerance": 0.9,
+  "taboos": [
+   "fear:cutting_spirit_trees",
+   "oath:name_of_the_dead_unspoken"
+  ]
+ },
+ "holidays": [
+  {
+   "id": "rain_welcome",
+   "anchor": {
+    "type": "season",
+    "season": "spring",
+    "at": 0.6,
+    "year_frac": 0.15
+   },
+   "duration_days": 2,
+   "activities": [
+    "dance",
+    "feast",
+    "blessing"
+   ],
+   "core": true,
+   "effects": {
+    "mood": 9,
+    "demand": {
+     "food": 1.3,
+     "drink": 1.6
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "The first deluge is danced in; everyone soaks on purpose (wet conditions: Storm magic dangerous all day)."
+  },
+  {
+   "id": "canoe_race",
+   "anchor": {
+    "type": "season",
+    "season": "summer",
+    "at": 0.4,
+    "year_frac": 0.35
+   },
+   "duration_days": 1,
+   "activities": [
+    "games",
+    "contest",
+    "fair"
+   ],
+   "core": true,
+   "effects": {
+    "mood": 8,
+    "demand": {
+     "drink": 1.5
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Villages race carved war canoes; the losing village owes the winner a feast (opinion and stock shift)."
+  },
+  {
+   "id": "night_of_fireflies",
+   "anchor": {
+    "type": "season",
+    "season": "summer",
+    "at": 0.8,
+    "year_frac": 0.45
+   },
+   "duration_days": 1,
+   "activities": [
+    "vigil",
+    "dance",
+    "lantern_float"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 6,
+    "demand": {},
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Lovers walk the mangrove walkways among fireflies; new lover bonds form; glow accents everywhere."
+  },
+  {
+   "id": "ancestor_turning",
+   "anchor": {
+    "type": "season",
+    "season": "autumn",
+    "at": 0.5,
+    "year_frac": 0.625
+   },
+   "duration_days": 3,
+   "activities": [
+    "visiting_dead",
+    "feast",
+    "procession"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 5,
+    "demand": {
+     "food": 1.5
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": true,
+   "dev_note": "Every few years the ancestors' bones are taken from the cave, washed, rewrapped in new cloth and danced with. Gore 'off' shows sealed bundles; 'low' shows clean bones; never flesh."
+  }
+ ],
+ "law": {
+  "government_bias": {
+   "monarchy": 0.6,
+   "council": 1.6,
+   "theocracy": 0.6,
+   "free_city": 0.4,
+   "chiefdom": 2.0
+  },
+  "succession_bias": {
+   "primogeniture": 0.8,
+   "elective": 1.8
+  },
+  "policy_bias": {
+   "forest_law": 1.6,
+   "guest_right": 1.3,
+   "ancestor_rites": 1.8,
+   "tolls": 0.4,
+   "conscription": 0.6,
+   "public_execution": 0.2,
+   "exile": 1.8
+  },
+  "punishments": {
+   "1": {
+    "fine": 3,
+    "shaming": 2
+   },
+   "2": {
+    "shaming": 3,
+    "fine": 1
+   },
+   "3": {
+    "exile": 3
+   },
+   "4": {
+    "exile": 3
+   },
+   "5": {
+    "exile": 2,
+    "cliff_drop": 1
+   }
+  },
+  "crime_severity": {
+   "theft": 2,
+   "poaching": 1,
+   "smuggling": 0,
+   "brawling": 1,
+   "arson": 4,
+   "murder": 4,
+   "kinslaying": 5,
+   "necromancy": 2,
+   "blasphemy": 2,
+   "spirit_tree_felling": 5,
+   "oathbreaking": 3
+  },
+  "trial": {
+   "elders": 4,
+   "ordeal": 1
+  },
+  "blood_price": true,
+  "guest_right_days": 2,
+  "magic_law": {
+   "default": "free",
+   "substances": {
+    "heat": "feared",
+    "cold": "feared",
+    "charge": "free",
+    "water": "free",
+    "earth": "free",
+    "rot": "banned",
+    "sanctity": "free",
+    "mind": "free"
+   }
+  }
+ },
+ "fire_customs": {
+  "alarm": "drum",
+  "brigade_bias": 1.3,
+  "bucket_source": "river_or_rain_jar",
+  "firebreak_willingness": 1.5,
+  "rebuild_upgrade": 0.0,
+  "dev_note": "Palm thatch goes up like paper, so neighbours cut the walkway and pole-push burning houses off their stilts into the water (firebreak by collapse). Rebuilds take a day and use fresh green thatch."
+ },
+ "death_customs": {
+  "burial": {
+   "ancestor_cave": 3,
+   "tree_burial": 2,
+   "sea_burial": 1
+  },
+  "mourning_group": "undyed",
+  "plague_response": {
+   "quarantine_isle": 3,
+   "pyre": 1
+  },
+  "undead_attitude": "commune",
+  "grave_goods": "medium",
+  "wake": true,
+  "name_taboo": true
+ },
+ "reckoning": {
+  "mode": "regnal",
+  "fallback": "remembered_disaster",
+  "chronicler_slant": "song",
+  "count_unit": "rains since the great flood"
+ },
+ "heraldry": {
+  "tinctures": [
+   "hibiscus",
+   "saffron",
+   "indigo",
+   "undyed"
+  ],
+  "divisions": {
+   "plain": 3,
+   "chevronny": 2
+  },
+  "charge_families": {
+   "bird": 3,
+   "beast": 2,
+   "plant": 2
+  }
+ },
+ "biome_variants": {
+  "mangrove": {
+   "foundation_type": "stilts",
+   "layout": "walkway_web",
+   "special_buildings": [
+    "walkway",
+    "net_house"
+   ],
+   "dev_note": "Houses joined by walkways over the water."
+  },
+  "archipelago": {
+   "foundation_type": "stilts",
+   "special_buildings": [
+    "canoe_landing",
+    "beacon_tower"
+   ],
+   "dev_note": "Island villages, outrigger canoes on every beach."
+  },
+  "karst": {
+   "foundation_type": "cliff_cut",
+   "special_buildings": [
+    "ladder_shrine",
+    "ancestor_cave"
+   ],
+   "dev_note": "Houses on ledges among the spires; ancestor caves above."
+  },
+  "jungle": {
+   "special_buildings": [
+    "great_house",
+    "raised_rice_barn",
+    "spirit_house"
+   ],
+   "dev_note": "The reference longhouse village."
+  }
+ },
+ "p3_surfaces": [
+  "parents are renamed after their first child: 'Mother-of-Kailo' appears in dialogue after a birth event",
+  "upswept saddle roofs with giant eaves and horned finials",
+  "tattoo bands on adults: one band per epithet earned, so deeds are visible on the body",
+  "the canoe race: the losing village owes a feast and you can see the stock move",
+  "burning houses pole-pushed off their stilts into the water",
+  "the dead are never named aloud; ask about them and NPCs refuse"
+ ],
+ "rng": {
+  "streams": {
+   "seeding": "worldgen.culture (WG_Cultures)",
+   "names": "people.names (GEN_Name)",
+   "traits": "people.traits (GEN_Traits)",
+   "quirks": "people.quirks (GEN_Quirks)",
+   "looks": "people.looks (GEN_Look, CNT_NpcLook)",
+   "faith": "people.faith (GEN_Faith); worldgen.lore (WG_Faiths)",
+   "buildings": "content.building (CNT_BuildingPlan)",
+   "settlement_layout": "content.settlement_layout (CNT_SettlementPlan)",
+   "holidays": "none at runtime (calendar-fixed); worldgen.lore (WG_Calendar) picks non-core holidays per world",
+   "policies": "politics.policy (POL_Policy) reads law.policy_bias",
+   "justice": "politics.justice (POL_Justice) reads law.punishments",
+   "fire": "fire.response (FIRE_Response) reads fire_customs"
+  },
+  "knobs": [
+   "culture.count",
+   "culture.style_spread",
+   "culture.biome_adaptation",
+   "people.name_style",
+   "people.trait_spread",
+   "content.variety",
+   "content.whimsy",
+   "content.dark_places",
+   "content.dark_events",
+   "content.gore",
+   "magic.legality",
+   "politics.government_mix",
+   "sim.fire_response",
+   "culture.enabled [requested]",
+   "culture.weights [requested]",
+   "culture.lore_variety [requested]",
+   "culture.holiday_density [requested]",
+   "culture.border_blend [requested]"
+  ]
+ }
+}

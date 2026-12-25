@@ -1,0 +1,381 @@
+class_name ExchangeWindow
+extends CanvasLayer
+## Items lane: two heaps of things and what passes between them: the fallen and your pack, a chest and your pack, a smith's
+## rack and your pack with prices. Their side on the left, yours in the middle, the maker's tag of the chosen thing on the
+## right set against what you wear. One press takes, gives, buys or sells; `Take all` empties a body. Mouse, keys and pad
+## (PadNav). One per scene, for one player slot; it holds no state of the world, only what is chosen.
+
+signal closed
+signal changed
+
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const Page := preload("res://ui/screens/hub_page.gd")
+const UiWindow := preload("res://ui/kit/ui_window.gd")
+const PadNav := preload("res://ui/kit/pad_nav.gd")
+const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const MATERIAL := "forge_iron"  # theme-lint: ok (ui art material id)
+const COLS_THEIRS := 5
+const COLS_MINE := 5
+
+var session: ValleySession
+var slot := 0
+var body: LootBody                    # a body or a chest...
+var shop: ItemTrade                   # ...or a keeper's boards
+var gear: PlayerGear
+var win: UiWindow
+var _theirs: GridContainer
+var _mine: GridContainer
+var _card: VBoxContainer
+var _line: Label
+var _acts: Page.WordRow
+var _their_hdr: Label
+var _pick: ItemModel
+var _pick_mine := false
+var _focus := ""
+var _socks := {}
+var text_scale := 1.0
+
+
+static func open_body(parent: Node, p_session: ValleySession, p_slot: int, b: LootBody, scale := 1.0) -> ExchangeWindow:
+	var w := ExchangeWindow.new()
+	w.body = b
+	return w._start(parent, p_session, p_slot, scale)
+
+
+static func open_shop(parent: Node, p_session: ValleySession, p_slot: int, t: ItemTrade, scale := 1.0) -> ExchangeWindow:
+	var w := ExchangeWindow.new()
+	w.shop = t
+	return w._start(parent, p_session, p_slot, scale)
+
+
+func _start(parent: Node, p_session: ValleySession, p_slot: int, scale: float) -> ExchangeWindow:
+	name = "ExchangeWindow"
+	layer = Metrics.LAYER_WINDOW
+	session = p_session
+	slot = p_slot
+	text_scale = scale
+	gear = PlayerGear.of(session, slot)
+	parent.add_child(self)
+	_build()
+	refresh()
+	return self
+
+
+func _build() -> void:
+	win = UiWindow.new()
+	win.name = "Window"
+	win.configure({realm_material = MATERIAL, max_size = Vector2(1120, 660), dock = UiWindow.DOCK_CENTER, scrim_alpha = 0.35, text_scale = text_scale, reserve_subtitle = true})
+	add_child(win)
+	win.close_requested.connect(close)
+	var row := HBoxContainer.new()
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override(&"separation", 16)
+	win.content().add_child(row)
+	_theirs = _side(row, ScreenWords.w("items.exchange_window.theirs"), COLS_THEIRS)
+	_their_hdr = (_theirs.get_meta(&"hdr") as Label)
+	_mine = _side(row, ScreenWords.w("items.exchange_window.mine"), COLS_MINE)
+	(_mine.get_meta(&"hdr") as Label).text = ScreenWords.w("items.exchange_window.your_pack")
+	var leaf := PanelContainer.new()
+	leaf.name = "Tag"
+	leaf.theme_type_variation = &"LeafPanel"
+	leaf.custom_minimum_size = Vector2(310, 0)
+	leaf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	leaf.theme = Page.tag_theme(MATERIAL, false, null, text_scale)
+	leaf.clip_contents = true
+	row.add_child(leaf)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	leaf.add_child(sc)
+	_card = VBoxContainer.new()
+	_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_card.add_theme_constant_override(&"separation", 4)
+	sc.add_child(_card)
+	# What was said and what can be done: beside each other while they fit, else the buttons under the words.
+	var foot := Page.WordRow.new()
+	foot.name = "Foot"
+	foot.separation = 12
+	win.content().add_child(foot)
+	_line = Label.new()
+	_line.name = "Says"
+	_line.theme_type_variation = &"SubtitleLabel"
+	_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	foot.add_child(_line)
+	_acts = Page.WordRow.new()
+	_acts.separation = 10
+	foot.add_child(_acts)
+	PadNav.attach(win, {on_close = close, preferred = _first})
+
+
+func _side(row: Control, p_name: String, cols: int) -> GridContainer:
+	var v := VBoxContainer.new()
+	v.name = p_name
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override(&"separation", 6)
+	row.add_child(v)
+	var h := Label.new()
+	h.theme_type_variation = &"SectionLabel"
+	v.add_child(h)
+	var well: Dictionary = Page.well(p_name + ScreenWords.w("items.exchange_window.well"), "InnerRecessPanel", 2)
+	(well["panel"] as Control).custom_minimum_size = Vector2(cols * 64.0 + 34.0, 0)
+	v.add_child(well["panel"])
+	var g := GridContainer.new()
+	g.columns = cols
+	g.add_theme_constant_override(&"h_separation", 6)
+	g.add_theme_constant_override(&"v_separation", 6)
+	(well["list"] as VBoxContainer).add_child(g)
+	g.set_meta(&"hdr", h)
+	return g
+
+
+var _cols := COLS_THEIRS
+
+
+## Both heaps stand in as many columns as leave the maker's tag its words: five, fewer on a small canvas.
+func _fit_cols() -> void:
+	if win == null or win.panel == null or not is_inside_tree():
+		return
+	var wells: Array = [_theirs, _mine].map(func(g: GridContainer) -> Control: return g.find_parent("*Well") as Control)
+	# (Five columns ask a little more than the window's width and always did; it may grow by that where the screen has it.)
+	var room := Metrics.window_size(Metrics.canvas_size(get_viewport()), Vector2(1170, 660)).x
+	for c in range(_cols, 1, -1):           # only ever fewer: the heaps do not jump as things are looked at
+		_cols = c
+		for w: Control in wells:
+			w.custom_minimum_size.x = c * 64.0 + 34.0
+		for g: GridContainer in [_theirs, _mine]:
+			if g.columns != 1 or g == _mine:
+				g.columns = c
+		if win.panel.get_combined_minimum_size().x <= room + 0.5:
+			break
+
+
+func close() -> void:
+	if is_queued_for_deletion():
+		return
+	closed.emit()
+	queue_free()
+
+
+func _first() -> Control:
+	for k: String in _socks:
+		if is_instance_valid(_socks[k]):
+			return _socks[k]
+	return win.close_button
+
+
+## The things on their side now.
+func their_things() -> Array[ItemModel]:
+	return shop.stock if shop != null else body.items
+
+
+func refresh() -> void:
+	if body != null:
+		body.refresh(slot)
+	var keep := _focus
+	_socks.clear()
+	for g: GridContainer in [_theirs, _mine]:
+		for c in g.get_children():
+			g.remove_child(c)
+			c.queue_free()
+	var purse := session.purse.coin(slot)
+	if shop != null:
+		var k: Dictionary = ItemSources.doc()["keepers"][shop.keeper]
+		win.set_title(String(k["title"]).substr(0, 1).to_upper() + String(k["title"]).substr(1), GearCatalog.word("have") % [session.settlement_name(shop.place), VoiceWords.money(purse)])
+		_their_hdr.text = ScreenWords.w("items.exchange_window.for_sale")
+		if _line.text == "":
+			_line.text = String(k["says"])
+	else:
+		win.set_title(body.title, body.subtitle)
+		_their_hdr.text = ScreenWords.w("items.exchange_window.in_the_chest") if body.in_chest or body.away_id != "" else ScreenWords.w("items.exchange_window.on_the_body")
+	if body != null and (body.coin_cp > 0 or not body.goods.is_empty()):
+		var c := _add(_theirs, "money", null)
+		c.icon_key = GearIcon.MONEY
+		c.count = body.coin_cp
+		c.tooltip_text = GearCatalog.word("money" if body.goods.is_empty() else "money_and_spoil") % VoiceWords.money(body.coin_cp)
+		c.pressed.connect(func() -> void:
+			var got := body.take_purse(slot)
+			_say(GearCatalog.word("take_money") % VoiceWords.money(got)))
+	var alike := {}                       # eight loaves are one loaf and an 8
+	for i in their_things().size():
+		var it: ItemModel = their_things()[i]
+		var key := PlayerGear.stack_key(it)
+		if key != "" and shop != null:
+			key += "|%d" % shop.ask(it)
+		if key != "" and alike.has(key):
+			(alike[key] as ItemSocket).count += 1
+			continue
+		var k := _add(_theirs, "their:%d" % i, it)
+		k.count = 1
+		if key != "":
+			alike[key] = k
+		if shop != null:
+			k.tag = str(shop.ask(it))
+			k.disabled = false
+			k._fit()
+		k.pressed.connect(func() -> void: _act_or_pick(it, false))
+	for st: Dictionary in gear.stacks():
+		var it: ItemModel = st["item"]
+		var k := _add(_mine, "mine:%d" % it.item_id, it)
+		k.count = int(st["count"])
+		k.worn = gear.slot_of(it.item_id) != ""
+		if shop != null and shop.refuses(it) == "":
+			k.tag = str(shop.pays(it))
+			k._fit()
+		k.pressed.connect(func() -> void: _act_or_pick(it, true))
+	if their_things().is_empty() and _theirs.get_child_count() == 0:
+		_theirs.columns = 1
+		_theirs.add_child(Page.empty_state(Page.line(ScreenWords.w("items.exchange_window.nothing_more"), "SubtitleLabel")))
+	else:
+		_theirs.columns = _cols
+	if _pick != null and not (_pick in their_things()) and gear.item(_pick.item_id) == null:
+		_pick = null
+	_draw_card()
+	_draw_acts()
+	_fit_cols()
+	if keep != "" and _socks.has(keep):
+		(_socks[keep] as Control).grab_focus.call_deferred()
+	elif keep != "":
+		_first().grab_focus.call_deferred()
+
+
+func _add(g: GridContainer, key: String, it: ItemModel) -> ItemSocket:
+	var k := ItemSocket.new(key, 58.0)
+	if it != null:
+		k.show_item(it)
+		k.chosen = it == _pick
+	_socks[key] = k
+	k.focus_entered.connect(func() -> void:
+		_focus = key
+		if it != null:
+			_choose(it, key.begins_with("mine")))
+	k.mouse_entered.connect(func() -> void:
+		if it != null:
+			_choose(it, key.begins_with("mine")))
+	k.asked.connect(func(_what: StringName, _s: ItemSocket) -> void:
+		if it != null:
+			_choose(it, key.begins_with("mine"))
+			act())
+	k.accepts = func(data: Dictionary) -> bool: return String(data["from"]).begins_with("mine") != key.begins_with("mine")
+	k.given.connect(func(data: Dictionary, _s: ItemSocket) -> void:
+		var src: ItemSocket = data["socket"]
+		_choose(src.item, String(data["from"]).begins_with("mine"))
+		act())
+	g.add_child(k)
+	return k
+
+
+func _choose(it: ItemModel, mine: bool) -> void:
+	if it == _pick:
+		return
+	_pick = it
+	_pick_mine = mine
+	for key: String in _socks:
+		var s: ItemSocket = _socks[key]
+		if is_instance_valid(s) and s.chosen != (s.item == it):
+			s.chosen = s.item == it
+			s.queue_redraw()
+	_draw_card()
+	_draw_acts()
+	_fit_cols()
+
+
+## A press on a thing already looked at does what the button says; from a body, one press takes.
+func _act_or_pick(it: ItemModel, mine: bool) -> void:
+	_choose(it, mine)
+	if shop == null:
+		act()
+
+
+func verb() -> String:
+	if _pick == null:
+		return ""
+	if shop != null:
+		return ScreenWords.w("items.exchange_window.sell") if _pick_mine else ScreenWords.w("items.exchange_window.buy")
+	if _pick_mine:
+		return ScreenWords.w("items.exchange_window.put_in") if body.away_id != "" else ""
+	return ScreenWords.w("items.exchange_window.take")
+
+
+## Does what the button says with the chosen thing.
+func act() -> Dictionary:
+	if _pick == null or verb() == "":
+		return {"ok": false}
+	var it := _pick
+	var r := {}
+	if shop != null:
+		r = shop.sell(it.item_id) if _pick_mine else shop.buy(it)
+		if bool(r.get("ok", false)):
+			_say(GearCatalog.word("sold") % VoiceWords.money(int(r["got_cp"])) if _pick_mine else GearCatalog.word("bought") % VoiceWords.money(int(r["paid_cp"])))
+	elif _pick_mine:
+		r = body.put(it.item_id, slot)
+	else:
+		r = body.take(it, slot)
+		if bool(r.get("ok", false)):
+			_say(ScreenWords.w("items.exchange_window.you_take_the", {"display_name": it.display_name}))
+	if not bool(r.get("ok", false)):
+		_say(String(r.get("error", "")))
+	else:
+		_pick = null
+		changed.emit()
+		refresh()
+	return r
+
+
+func take_all() -> void:
+	if body == null:
+		return
+	var r := body.take_all(slot)
+	changed.emit()
+	if (body.away_id == "" or body.found) and body.empty():
+		_say(ScreenWords.w("items.exchange_window.you_take_everything"))
+		close()
+		return
+	_say(ScreenWords.w("items.exchange_window.you_take", {"count": VoiceWords.count(int(r["count"]), "thing")}))
+	refresh()
+
+
+func _say(line: String) -> void:
+	if line != "":
+		_line.text = line
+	if body != null:
+		refresh.call_deferred()
+
+
+func _draw_card() -> void:
+	for c in _card.get_children():
+		_card.remove_child(c)
+		c.queue_free()
+	if _pick == null:
+		_card.add_child(Page.empty_state(Page.line(ScreenWords.w("items.exchange_window.look_at_a_thing_to_read_its"), "SubtitleLabel")))
+		return
+	var price := ""
+	var note := ""
+	if shop != null:
+		if _pick_mine:
+			note = shop.refuses(_pick)
+			price = GearCatalog.word("gives") % VoiceWords.money(shop.pays(_pick)) if note == "" else ""
+		else:
+			price = GearCatalog.word("money") % VoiceWords.money(shop.ask(_pick))
+			if session.purse.coin(slot) < shop.ask(_pick):
+				note = ScreenWords.w("items.exchange_window.more_than_you_have")
+	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "note": note, "ledger": gear.ledger})
+
+
+func _draw_acts() -> void:
+	for c in _acts.get_children():
+		_acts.remove_child(c)
+		c.queue_free()
+	if verb() != "":
+		var b := Button.new()
+		b.name = "ActButton"
+		b.text = verb()
+		b.theme_type_variation = &"PrimaryButton"
+		b.pressed.connect(func() -> void: act())
+		_acts.add_child(b)
+	if body != null and not body.empty():
+		var a := Button.new()
+		a.name = "TakeAllButton"
+		a.text = ScreenWords.w("items.exchange_window.take_all")
+		a.pressed.connect(take_all)
+		_acts.add_child(a)

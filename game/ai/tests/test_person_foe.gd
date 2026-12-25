@@ -1,0 +1,163 @@
+extends SceneTree
+## Lane creatures: human foes on the people's figures, long bodies, ages (headless, the sculptor on).
+##   PF1 every look of every human species of people.json is cut by the sculptor, one drawn skin, a weapon in the hand
+##   PF2 he goes through every clip a foe has without a bone gone wrong, and his blow reaches out where the crowd's lands
+##   PF3 near he is a person, far one of the crowd, further let go; let go in mid-cut he holds nobody up, and nothing is
+##       left of him or his worker after
+##   PF4 a leader's look in the band is a leader's here: the names are the coats'
+##   PF5 a long body bites from its jaws and is struck at its flank: a dragon's reach is not its belly's
+##   PF7 he wears his own: every garment the sculptor is given has the colours his row states, his hat is his row's, a cloth
+##       hat has a colour stated, and nobody else's clothes (the items lane's worn_kit) are put over them
+##   PF6 dragons are met young, grown and ancient; none is taller than its roof; a leader is no hatchling
+## godot --headless --path game --script res://ai/tests/test_person_foe.gd
+
+var _pass := 0
+var _fail := 0
+
+
+func _ok(what: String, good: bool, more := "") -> void:
+	print("%s: %s%s" % ["PASS" if good else "FAIL", what, "  (%s)" % more if more != "" else ""])
+	_pass += int(good)
+	_fail += int(not good)
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	FigureModel.enabled = true
+	var world := Node3D.new()
+	root.add_child(world)
+	await process_frame
+	if not FigureModel.usable():
+		_ok("PF0 the sculptor is here", false, "no realm_figure extension: nothing else can be tested")
+		return _end()
+	PersonFoe._style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
+	PersonFoe._warm = CrowdRigFactory.new(false)
+	var bad: Array = []
+	var wrong: Array = []
+	var names: Array = []
+	var n := 0
+	var most := 0
+	var tried := 0
+	for sp: String in PersonFoe.rows():
+		var coats: Array = (CreatureLibrary.spec_of(sp).get("coats", {}) as Dictionary).keys()
+		var looks: Dictionary = PersonFoe.rows()[sp]
+		for l: String in looks:
+			if not coats.has(l):
+				names.append(sp + ":" + l)
+		if looks.size() != coats.size():
+			names.append(sp)
+		for l: String in looks:
+			n += 1
+			var p := PersonFoe.make(world, sp, l, 3, 11)
+			p._got[0] = PersonFoe._describe(p.row, int(p._got[1]))
+			p._raise()
+			if p.rig == null or p.rig.mesh_count() != 1 or p.rig.held(&"weapon_r") == null:
+				bad.append("%s:%s" % [sp, l])
+				p.free_all()
+				continue
+			most = maxi(most, ((p.rig.skins[0].mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+			tried += 1
+			var out := 0.0
+			var idle := 0.0
+			for c: String in ["stand", "walk", "run", "notice", "rear", "strike", "rear2", "strike2", "hurt", "rest", "stand", "dead"]:
+				for i in 12:
+					p.show(Transform3D(Basis.IDENTITY, Vector3(5, 0, 5)), c, i / 11.0, 0.58, 0.05, 1.4 if c == "walk" else (4.0 if c == "run" else 0.0), 2 if c.begins_with("rear2") or c.begins_with("strike2") else 1, Vector3.ZERO, 5.0)
+					for b: StringName in RigParts.BONES:
+						var t := (p.rig.bones[b] as Node3D).global_transform
+						if not t.is_finite() or t.origin.distance_to(Vector3(5, 1, 5)) > 3.0:
+							wrong.append("%s:%s %s %s" % [sp, l, c, b])
+					var hand := (p.rig.bones[&"hand_r"] as Node3D).global_position.z - 5.0
+					if c == "strike" and i in [6, 7, 8]:
+						out = maxf(out, hand)
+					elif c == "rear" and i == 11:
+						idle = hand
+			if out < idle + 0.05:
+				wrong.append("%s:%s strikes no further out (%.2f) than he drew back (%.2f)" % [sp, l, out, idle])
+			p.free_all()
+	_ok("PF1 every human look is cut and armed", bad.is_empty() and n >= 40, "%d looks, at most %d vertices far mesh; bad %s" % [n, most, str(bad)])
+	_ok("PF2 he goes through a foe's every clip, and his blow goes out", wrong.is_empty() and tried == n and n > 0, "%d tried; %s" % [tried, str(wrong.slice(0, 6))])
+	_ok("PF4 looks are the coats' own names", names.is_empty(), str(names))
+	# PF7
+	var strange: Array = []
+	for sp: String in PersonFoe.rows():
+		for l: String in PersonFoe.rows()[sp]:
+			var r: Dictionary = PersonFoe.rows()[sp][l]
+			var d := PersonFoe._describe(r, 991)["desc"] as Dictionary
+			var ops := FigureOps.new()
+			var got := FigureSpec.from_desc(d, ops)
+			if d.has("worn_kit"):
+				strange.append("%s:%s dressed by another" % [sp, l])
+			for role: String in (r["kit"]["ramps"] as Dictionary):
+				var want := Color(String(r["kit"]["ramps"][role][0][0])).srgb_to_linear()
+				if not (got.mats as Dictionary).has(StringName(role)) or not (ops.ramp_of(int(got.mats[StringName(role)]))[0] as Color).is_equal_approx(want):
+					strange.append("%s:%s %s" % [sp, l, role])
+			var hat := String((r["acc"] as Dictionary).get("hat", ""))
+			if String(got.hat) != hat:
+				strange.append("%s:%s hat %s, not %s" % [sp, l, got.hat, hat])
+			if hat != "" and not hat in ["helmet", "nasal_helm", "mail_coif", "great_helm"] and not (r["kit"]["ramps"] as Dictionary).has("hat"):
+				strange.append("%s:%s no colour for his %s" % [sp, l, hat])
+	_ok("PF7 every one wears his own kit in its own colours", strange.is_empty(), str(strange.slice(0, 8)))
+	# PF3
+	var nodes0 := world.get_child_count()
+	var q := PersonFoe.make(world, "bandit", "baron", 1, 5)
+	var far := q.near(200.0)
+	var saw := false
+	for i in 400:
+		if q.near(20.0):
+			saw = true
+			break
+		await create_timer(0.02).timeout
+	var kept := q.near(41.0)
+	var crowd := not q.near(50.0)
+	q.near(120.0)
+	await process_frame
+	await process_frame
+	_ok("PF3 near a person, far the crowd's, further let go", not far and saw and kept and crowd and q.rig == null and world.get_child_count() == nodes0)
+	# Let go in mid-cut: nobody waits for the worker, whose answer is nobody's (this wait hung the game, 22 December).
+	q.near(20.0)
+	var asked := PersonFoe.working()
+	var t0 := Time.get_ticks_usec()
+	q.free_all()
+	var took := (Time.get_ticks_usec() - t0) / 1000.0
+	var still := PersonFoe.working()
+	t0 = Time.get_ticks_usec()
+	while PersonFoe.working() > 0 and Time.get_ticks_usec() - t0 < 30000000:
+		await process_frame
+	_ok("PF3b let go in mid-cut he holds nobody up", asked == 1 and still == 1 and PersonFoe.working() == 0, "%.3f ms; his worker went on alone for %.0f ms" % [took, (Time.get_ticks_usec() - t0) / 1000.0])
+	_ok("PF3c nothing left of him", world.get_child_count() == nodes0 and q.rig == null and q._got[0] == null and q._task < 0 and PersonFoe.make(world, "bandit", "no_such_look", 1, 5) == null)
+	# and one let go in the frame his body is ready, or asked for again after, is as good as new
+	saw = false
+	for i in 400:
+		if q.near(20.0):
+			saw = true
+			break
+		await create_timer(0.02).timeout
+	q.free_all()
+	_ok("PF3d asked for again he comes again, and goes", saw and q.rig == null and PersonFoe.working() == 0)
+	await process_frame
+	# PF5
+	var b := DungeonBestiary.new()
+	var rec := {"radius": 1.18, "front_m": DungeonBestiary._front_of(MonsterLook.stature("salamander_drake"), 1.0), "cell": Vector3.ZERO, "yaw": 0.0}
+	var ahead := b._girth(rec, Vector3(0, 0, 20))
+	var beside := b._girth(rec, Vector3(20, 0, 0))
+	var manlike := b._girth({"radius": 0.3, "front_m": DungeonBestiary._front_of(MonsterLook.stature("bandit"), 1.0), "cell": Vector3.ZERO, "yaw": 0.0}, Vector3(0, 0, 9))
+	b.free()
+	_ok("PF5 jaws before, flank beside", ahead > 6.0 and absf(beside - 1.18) < 0.01 and absf(manlike - 0.3) < 0.001, "ahead %.1f m, beside %.2f m, a man %.2f m" % [ahead, beside, manlike])
+	# PF6
+	var seen := {}
+	var tall := 0.0
+	var young_lead := false
+	for r in 60:
+		seen[MonsterLook.age("salamander_drake", r, false, INF)[0]] = true
+		young_lead = young_lead or MonsterLook.age("salamander_drake", r, true, INF)[0] == "young"
+		tall = maxf(tall, float(MonsterLook.age("salamander_drake", r, true, 5.0)[1]) * float(MonsterLook.stature("salamander_drake")["height"]))
+	_ok("PF6 young, grown and ancient, and none through the roof", seen.size() == 3 and not young_lead and tall <= 5.0 and MonsterLook.age("bandit", 4, false, INF) == ["", 1.0], "%s, %.1f m under 5 m" % [str(seen.keys()), tall])
+	_end()
+
+
+func _end() -> void:
+	print("SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
+	quit(0 if _fail == 0 else 1)

@@ -1,0 +1,303 @@
+{
+  "schema": "realm-combat/1",
+  "id": "improvised",
+  "version": 1,
+  "doc": "Anything grabbable in a fight maps to a family by its kit tag. Tavern brawls are the showcase: chairs break into chair legs, bottles into broken bottles, lanterns into fires. Items are kit pieces from the content builders (bedroom_kit, dungeon_kit, inn_rooms); this table only reads their tags.",
+  "rules": [
+    "Grab: interact with a loose kit piece within 1.2 m while in combat (0.4 s).",
+    "Improvised hits never count as 'armed' for brawl law (see defeat.json brawl) unless flags include 'escalates'.",
+    "breaks_after counts landed hits; the broken item drops as its breaks_into (another improvised entry, or debris voxels)."
+  ],
+  "items": [
+    {
+      "tag": "kit.chair",
+      "family": "blunt",
+      "as": "wpn.blunt.club",
+      "dmg": {
+        "crush": 12
+      },
+      "breaks_after": 2,
+      "breaks_into": "kit.chair_leg",
+      "flags": [
+        "two_handed",
+        "knockdown"
+      ],
+      "note": "Shatters over a back in classic style (debris voxels)."
+    },
+    {
+      "tag": "kit.stool",
+      "family": "blunt",
+      "as": "wpn.blunt.club",
+      "dmg": {
+        "crush": 10
+      },
+      "breaks_after": 2,
+      "breaks_into": "kit.chair_leg",
+      "flags": []
+    },
+    {
+      "tag": "kit.chair_leg",
+      "family": "blunt",
+      "as": "wpn.blunt.club",
+      "dmg": {
+        "crush": 8
+      },
+      "breaks_after": 4,
+      "flags": []
+    },
+    {
+      "tag": "kit.bottle",
+      "family": "blunt",
+      "as": "wpn.blunt.club",
+      "dmg": {
+        "crush": 7
+      },
+      "breaks_after": 1,
+      "breaks_into": "kit.broken_bottle",
+      "flags": [
+        "throwable",
+        "spills_contents"
+      ],
+      "note": "Spills its liquid (ale, oil) as MatterSim paint."
+    },
+    {
+      "tag": "kit.broken_bottle",
+      "family": "short",
+      "as": "wpn.short.knife",
+      "dmg": {
+        "cut": 10
+      },
+      "breaks_after": 3,
+      "flags": [
+        "escalates"
+      ],
+      "note": "Drawing it turns a brawl into an armed fight (law and witnesses notice)."
+    },
+    {
+      "tag": "kit.mug",
+      "family": "thrown",
+      "as": "wpn.thrown.rock",
+      "dmg": {
+        "crush": 5
+      },
+      "breaks_after": 1,
+      "flags": [
+        "spills_contents"
+      ]
+    },
+    {
+      "tag": "kit.plate",
+      "family": "thrown",
+      "as": "wpn.thrown.rock",
+      "dmg": {
+        "crush": 4
+      },
+      "breaks_after": 1,
+      "flags": [
+        "shatters"
+      ],
+      "note": "Spins like a disc."
+    },
+    {
+      "tag": "kit.pan",
+      "family": "blunt",
+      "as": "wpn.blunt.club",
+      "dmg": {
+        "crush": 10
+      },
+      "breaks_after": 99,
+      "flags": [
+        "blocks",
+        "bong"
+      ],
+      "note": "block_eff 0.6. Head hits make a comic 'bong' and always daze."
+    },
+    {
+      "tag": "kit.broom",
+      "family": "polearm",
+      "as": "wpn.blunt.staff",
+      "dmg": {
+        "crush": 5
+      },
+      "breaks_after": 5,
+      "flags": [
+        "sweep",
+        "nonlethal"
+      ],
+      "note": "Sweeps embers out of a fire too."
+    },
+    {
+      "tag": "kit.pitchfork",
+      "family": "polearm",
+      "as": "wpn.polearm.pitchfork",
+      "flags": [],
+      "note": "The real weapon (farm kit)."
+    },
+    {
+      "tag": "kit.shovel",
+      "family": "blunt",
+      "as": "wpn.blunt.staff",
+      "dmg": {
+        "crush": 13,
+        "cut": 4
+      },
+      "breaks_after": 20,
+      "flags": [
+        "dig",
+        "flat_whack",
+        "two_handed"
+      ],
+      "note": "Gravediggers. Digs soil 1x."
+    },
+    {
+      "tag": "kit.woodaxe",
+      "family": "heavy",
+      "as": "wpn.heavy.woodaxe",
+      "flags": [],
+      "note": "Chopping-block axe (region_structures axe-in-block anchor)."
+    },
+    {
+      "tag": "kit.hammer",
+      "family": "blunt",
+      "as": "wpn.blunt.club",
+      "dmg": {
+        "crush": 11
+      },
+      "breaks_after": 30,
+      "flags": [
+        "tool"
+      ]
+    },
+    {
+      "tag": "kit.torch",
+      "family": "blunt",
+      "as": "wpn.blunt.club",
+      "dmg": {
+        "crush": 6,
+        "heat": 8
+      },
+      "breaks_after": 12,
+      "flags": [
+        "ignites",
+        "light",
+        "scares_beasts"
+      ],
+      "note": "Each hit add_heat 300 C at the tip cell: lights cloaks, thatch and fur armour. Beasts with fear(fire) keep 2 m away."
+    },
+    {
+      "tag": "kit.lantern",
+      "family": "thrown",
+      "as": "wpn.thrown.flask",
+      "dmg": {
+        "crush": 3
+      },
+      "breaks_after": 1,
+      "flags": [
+        "payload_lamp_lit"
+      ],
+      "note": "Throw it: oil fire pool where it breaks."
+    },
+    {
+      "tag": "kit.candlestick",
+      "family": "blunt",
+      "as": "wpn.blunt.club",
+      "dmg": {
+        "crush": 9
+      },
+      "breaks_after": 20,
+      "flags": [
+        "noble_metal_sometimes"
+      ],
+      "note": "Chapel candlesticks are noble metal: they bite undead."
+    },
+    {
+      "tag": "kit.bucket",
+      "family": "thrown",
+      "as": "wpn.thrown.rock",
+      "dmg": {
+        "crush": 4
+      },
+      "breaks_after": 3,
+      "flags": [
+        "helmet_gag",
+        "carries_water"
+      ],
+      "note": "Full bucket: a water throw (soak + douse). Grapple + bucket = bucket on the head (blind 3 s)."
+    },
+    {
+      "tag": "kit.plank",
+      "family": "blunt",
+      "as": "wpn.blunt.club",
+      "dmg": {
+        "crush": 9
+      },
+      "breaks_after": 3,
+      "flags": [
+        "two_handed",
+        "sweep"
+      ]
+    },
+    {
+      "tag": "kit.bone",
+      "family": "blunt",
+      "as": "wpn.blunt.club",
+      "dmg": {
+        "crush": 6
+      },
+      "breaks_after": 3,
+      "flags": [
+        "crypt"
+      ],
+      "note": "Femurs from an ossuary (desecration if taken from a niche)."
+    },
+    {
+      "tag": "kit.skull",
+      "family": "thrown",
+      "as": "wpn.thrown.rock",
+      "dmg": {
+        "crush": 6
+      },
+      "breaks_after": 1,
+      "flags": [
+        "crypt",
+        "shatters"
+      ]
+    },
+    {
+      "tag": "kit.fish",
+      "family": "blunt",
+      "as": "wpn.blunt.club",
+      "dmg": {
+        "crush": 1
+      },
+      "breaks_after": 6,
+      "flags": [
+        "slap",
+        "whimsy"
+      ],
+      "note": "Poise damage 0, slap sound, 100% chance the target is insulted (Hot targets escalate)."
+    },
+    {
+      "tag": "kit.rope",
+      "family": "unarmed",
+      "flags": [
+        "bind"
+      ],
+      "note": "Bind a downed or yielded actor (Imprison deed if done against their will)."
+    },
+    {
+      "tag": "kit.barrel",
+      "family": "unarmed",
+      "dmg": {
+        "crush": 15
+      },
+      "breaks_after": 1,
+      "breaks_into": "shd.barrel_lid",
+      "flags": [
+        "roll",
+        "knockdown"
+      ],
+      "note": "Shove a barrel: it rolls down slopes and knocks people over."
+    }
+  ]
+}

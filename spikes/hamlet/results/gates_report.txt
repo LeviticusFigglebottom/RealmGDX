@@ -1,0 +1,74 @@
+=== M3 HAMLET STAMP EXIT GATES ===
+  [PASS] Chronicle sites loaded — CTL bldgs=20 IGN bldgs=20
+Stamped CTL (1664x224x1408) in 75506 ms { &"plan": 8, &"terrain": 2966, &"bldgs": 69727, &"yards": 1210, &"nature": 1595 }, sha256=0298095921884375
+Stamped IGN (1664x224x1408) in 72305 ms { &"plan": 13, &"terrain": 7006, &"bldgs": 61119, &"yards": 2511, &"nature": 1655 }, sha256=eaea909ac78c681a
+
+--- GATE 1: History Contrast & Continuity ---
+  [PASS] 1.0 same volume dimensions — 1664x224x1408 vs 1664x224x1408
+  CTL vs IGN: changed_lots=10/20, ruined=1, rebuilt=6, expanded=3, abandoned=13(ctl:8), converted=1
+  Voxel diff: 3003964 / 524812288 total (0.5724%), 3003964 / 133208728 non-air union (2.2551%)
+  Changed lots: slot 2: farmstead/standing -> cottage/standing; slot 5: cottage/standing -> cottage/rebuilt; slot 6: farmstead/standing -> farmstead/rebuilt; slot 7: barn/standing -> barn/ruin; slot 8: cottage/standing -> cottage/rebuilt; slot 9: cottage/standing -> cottage/standing; slot 12: cottage/standing -> cottage/standing; slot 17: cottage/standing -> cottage/rebuilt; slot 18: cottage/standing -> cottage/rebuilt; slot 19: cottage/standing -> cottage/rebuilt
+  [PASS] 1.1 history changes lots (ruined+rebuilt > 0) — changed=10 ruined=1 rebuilt=6
+  [PASS] 1.2 history produces measurable voxel diff — diff_vox=3003964 (2.2551% of non-air)
+  [PASS] 1.3 untouched Chronicle buildings have 0 diff voxels — untouched=9 diff_vox=0
+  [PASS] 1.4 abandon-only buildings keep exact shell & stay unfurnished (0 cats) — abandon_only=2 bad=0
+  [PASS] 1.5 burned barn wall planks burn open (>= 50% open air vs standing CTL) — burned_to_air=4552/4648 (97.9%)
+
+--- GATE 1b: All 5 Chronicle History States Coverage + 0 Floating Islands ---
+  [PASS] 1b state 'burned/ruin' — diff=140715 char=18211 weed=0 moss=0 max_y=84 float_isl=0 kind=ruin
+  [PASS] 1b state 'burned/ruin 2-storey' — diff=143118 char=20683 weed=0 moss=0 max_y=87 float_isl=0 kind=ruin
+  [PASS] 1b state 'rebuilt' — diff=78420 char=0 weed=0 moss=0 max_y=123 float_isl=0 kind=rebuilt
+  [PASS] 1b state 'expanded' — diff=156565 char=0 weed=0 moss=0 max_y=168 float_isl=0 kind=standing
+  [PASS] 1b state 'cleared' — diff=236459 char=0 weed=618 moss=1674 max_y=23 float_isl=0 kind=cleared
+  [PASS] 1b state 'abandoned' — diff=30672 char=0 weed=0 moss=1324 max_y=123 float_isl=0 kind=standing
+
+--- GATE 2: Determinism, JSON, Adapter Contract, Palette Remap, Edge Cases & Lint ---
+  [PASS] 2.1 identical history control = 0 diff & identical SHA-256 — diff=0 sha=0298095921884375 vs 0298095921884375
+  [PASS] 2.2 IGN determinism across fresh runs — sha=eaea909ac78c681a vs eaea909ac78c681a
+  [PASS] 2.3 SiteSource JSON path byte-identical to DLL path — json=0298095921884375 vs dll=0298095921884375
+  [PASS] 2.3b SiteSource.from_json handles pretty-printed multi-line JSON — loaded_bldgs=20 name='Belorgard'
+  [PASS] 2.4 swappable plan_adapter (default sequential safe) & refusal — mock plan=20 build=20 refused='type dragon_cathedral is not a dwelling this grammar builds' label='MinimalContractAdapter'
+  [PASS] 2.4b CottageGrammar palette remap parity (0 flipped sway/glow flags) — cottage_ids=246 unmapped=0 flipped_sway=0 flipped_glow=0 weed_surface=10
+  [PASS] 2.4c CottageAdapter / BuildingState / BuildingPlan edge contract — alias_bad=0 cap_bad=0 bit31=true s64=true r40=true st=true rt=true
+  [PASS] 2.4d dense volume size guard cleanly refuses oversized city — refused=true err='volume 12416x224x12416 (34531180544 voxels) exceeds dense stamper limit 1100000000; use chunked streaming'
+  [PASS] 2.5 multiplayer-ready & determinism lint (no player singleton or unseeded rand* in hamlet/) — hits=0 []
+
+--- GATE 3 (CTL): Reachability, Geometry, Floating Islands, Interiors & Green Scale ---
+  [PASS] 3a (CTL) 0 overlaps, 0 lot escapes, 0 refused buildings — overlaps=0 escapes=0 empty=0 (n=20)
+  [PASS] 3b (CTL) 0 floating / 0 buried buildings (voxel-verified) — floating=0 buried=0 checked=20/20
+  [PASS] 3b2 (CTL) 0 floating 6-connected voxel islands (well/shrine/ruins/fences/green) & 0 treetop clips — islands=0 vox=0 top_clips=0 details=[]
+  [PASS] 3c (CTL) natural terrain blending (no harsh cliffs: max step <= 2) — max_step=1 cliff_cols=0
+  [PASS] 3d (CTL) walkable road & lane slopes (WalkRule) — pts=3668 blocked=0 bad_step=0 max_slope=0.504
+  [PASS] 3e (CTL) doors face roads/lanes/green — bad_orient=0 / 19
+  [PASS] 3f (CTL) on-foot reachability, strict D1/D3, interior capsule/stairs, 0 overhangs & tables — reached=20/20 d1_bad=0 d3_bad=0 int_bad=0 overhangs=0 no_table=0 unreached=[]
+  [PASS] 3h (CTL) village green props H1/H4 headroom (>= 32), crate inside sr & signs >= 1 — stalls=2 signs=1 lanterns=2 bad_h1=0 crate_out=0 bad_h4=0 bad_sign=0
+
+--- GATE 3 (IGN): Reachability, Geometry, Floating Islands, Interiors & Green Scale ---
+  [PASS] 3a (IGN) 0 overlaps, 0 lot escapes, 0 refused buildings — overlaps=0 escapes=0 empty=0 (n=20)
+  [PASS] 3b (IGN) 0 floating / 0 buried buildings (voxel-verified) — floating=0 buried=0 checked=20/20
+  [PASS] 3b-NEG floating/buried catches real voxel lift (+6), bury (-6), and 2x lift — lifted=1 buried=1 two_lifted=2
+  [PASS] 3b2 (IGN) 0 floating 6-connected voxel islands (well/shrine/ruins/fences/green) & 0 treetop clips — islands=0 vox=0 top_clips=0 details=[]
+  [PASS] 3b2-NEG 6-connected floating detector catches injected 2x2x2 floating block — islands=1 vox=8 (expected 1/8)
+  [PASS] 3c (IGN) natural terrain blending (no harsh cliffs: max step <= 2) — max_step=1 cliff_cols=0
+  [PASS] 3d (IGN) walkable road & lane slopes (WalkRule) — pts=3668 blocked=0 bad_step=0 max_slope=0.504
+  [PASS] 3d-NEG walk-field catches 10-vox solid wall beside g+3 ledge (no 8-10 vox blind spot) — wall_gh=30 climbed_onto_wall=false
+  [PASS] 3e (IGN) doors face roads/lanes/green — bad_orient=0 / 19
+  [PASS] 3f (IGN) on-foot reachability, strict D1/D3, interior capsule/stairs, 0 overhangs & tables — reached=20/20 d1_bad=0 d3_bad=0 int_bad=0 overhangs=0 no_table=0 unreached=[]
+  [PASS] 3f-NEG blocked 2-storey stair FAILS interior 3D capsule flood — slot 4 reached_upper=false (expected false)
+  [PASS] 3g-NEG real voxel barricade ringing slot 2 FAILS reachability via _build_walk_field — slot 2 reached=false (expected false)
+  [PASS] 3h (IGN) village green props H1/H4 headroom (>= 32), crate inside sr & signs >= 1 — stalls=1 signs=1 lanterns=2 bad_h1=0 crate_out=0 bad_h4=0 bad_sign=0
+
+--- GATE 3i: Adversarial Edge Inputs (E2, E3, E5, P2, P3) ---
+  [PASS] 3i-E2 explicit b.facing preserved verbatim — got facing=north
+  [PASS] 3i-E3 west-of-green shrine facing east gets flanking shade trees — shrine_lot_trunk_vox=4228
+  [PASS] 3i-E5 dense non-256-grid lots suffer 0 road/lane columns inside lots — cut_cols=0 seg_hits=0 road_segs=0
+  [PASS] 3i-P2 tight/wide expanded lot has 0 fence-in-wall & 0 floating voxels — float_isl=0 fp=[P: (256, 244), S: (127, 85)] lot=[P: (224, 224), S: (192, 192)]
+  [PASS] 3i-P3 0-road isolated settlement spawn_road is clear & WalkRule-feasible — spawn=(484, 54, 448) feas=1
+
+--- GATE 3j: Multi-Seed Road-vs-Lot Clearance (V2-F1) & Biome Differentiation (V2-F7) ---
+  [PASS] 3j road & green gate on Toriven (6-road forest) — bldgs=27 pts=7512 blocked=0 bad_step=0 max_slope=0.504 stalls=1 signs=1 lanterns=2 bad_h1=0 crate_out=0 bad_h4=0 bad_sign=0
+  [PASS] 3j road & green gate on Galunias (meadow) — bldgs=34 pts=5700 blocked=0 bad_step=0 max_slope=0.504 stalls=2 signs=1 lanterns=2 bad_h1=0 crate_out=0 bad_h4=0 bad_sign=0
+  [PASS] 3j road & green gate on Caelunmund (48-bldg meadow) — bldgs=48 pts=9094 blocked=0 bad_step=0 max_slope=0.504 stalls=2 signs=1 lanterns=2 bad_h1=0 crate_out=0 bad_h4=0 bad_sign=0
+  [PASS] 3j road & green gate on Bramaias (alpine mountain) — bldgs=34 pts=6674 blocked=0 bad_step=0 max_slope=0.505 stalls=1 signs=1 lanterns=2 bad_h1=0 crate_out=0 bad_h4=0 bad_sign=0
+  [PASS] 3j-biome mountain/alpine pine dominance (>= 70%), 0 red tile roofs, 0 treetop clips & wetland reeds/mud/birch — alpine_pine=89.8% alpine_tile=0 top_clips=0 wet_reed=72469 wet_mud=291316 wet_birch=1278808
+=== SUMMARY: ALL PASS (0 failures, 882.87 s) ===

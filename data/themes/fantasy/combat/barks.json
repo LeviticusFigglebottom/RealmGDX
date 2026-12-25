@@ -1,0 +1,274 @@
+{
+  "schema": "realm-theme-combat/1",
+  "theme": "fantasy",
+  "id": "barks",
+  "version": 1,
+  "doc": "Tracery-like grammar fragments for combat barks, chosen by archetype, situation and traits (bark choice uses bubble.local). {subject}/{target}/{weapon}/{place}/{leader} are filled by the grammar. Tone: whimsical people in dark moments; never gloating gore.",
+  "rules": {
+    "challenge": {
+      "default": [
+        "You picked the wrong {place} to wander into.",
+        "Draw, then.",
+        "Last chance to walk away."
+      ],
+      "arch.duellist": [
+        "En garde, {target}.",
+        "Let us see if your {weapon} is as sharp as your tongue.",
+        "To first blood? No? Pity."
+      ],
+      "arch.brawler": [
+        "Come on then!",
+        "I've been wanting this all night.",
+        "Hold my ale."
+      ],
+      "arch.glory_hound": [
+        "So you're the famous {target}. Shorter than I heard.",
+        "They'll sing about this. About me."
+      ],
+      "arch.zealot": [
+        "Back to the grave with you!",
+        "The gods are watching. So am I."
+      ],
+      "arch.mercenary": [
+        "Nothing personal. Paid in advance.",
+        "Your purse or your teeth."
+      ],
+      "arch.trickster": [
+        "Look! Behind you!",
+        "Let's be friends. ...Psych."
+      ],
+      "arch.peacemaker": [
+        "Nobody needs to bleed today.",
+        "Put it down, friend. Please."
+      ]
+    },
+    "taunt_waiting": {
+      "default": [
+        "Get him!",
+        "Go on, then!",
+        "My turn next!"
+      ],
+      "arch.coward": [
+        "You first.",
+        "I'm, uh, guarding the flank.",
+        "I'll hold the torch!"
+      ],
+      "arch.butcher": [
+        "He's limping.",
+        "Smell that? Fear."
+      ]
+    },
+    "hit_taken": {
+      "default": [
+        "Argh!",
+        "Lucky!",
+        "Is that all?"
+      ],
+      "arch.berserker": [
+        "MORE!",
+        "That tickled."
+      ],
+      "vanity": [
+        "Not the face!"
+      ]
+    },
+    "parried": {
+      "default": [
+        "Ha!",
+        "Too slow.",
+        "Saw that coming from the next village."
+      ]
+    },
+    "guard_broken": {
+      "default": [
+        "My arm!",
+        "Oof!"
+      ]
+    },
+    "low_stamina": {
+      "default": [
+        "*wheeze*",
+        "Give me... a moment...",
+        "Getting too old for this."
+      ]
+    },
+    "ally_down": {
+      "default": [
+        "{ally}!",
+        "They got {ally}!"
+      ],
+      "arch.shieldbrother": [
+        "You'll pay for that!",
+        "Stay down, {ally}, I've got you!"
+      ],
+      "arch.coward": [
+        "That's it, I'm off.",
+        "Nobody said anything about dying!"
+      ]
+    },
+    "yield": {
+      "default": [
+        "I yield! I yield!",
+        "Enough! Mercy!",
+        "Take it, take it all!"
+      ],
+      "arch.trickster": [
+        "Mercy, good {target}... closer, I can't hear you..."
+      ],
+      "honest+": [
+        "I am beaten. I won't lift a hand again today."
+      ]
+    },
+    "accept_yield": {
+      "default": [
+        "Drop it and get out.",
+        "Live, then. Tell them who spared you."
+      ],
+      "law": [
+        "You're under arrest."
+      ]
+    },
+    "refuse_yield": {
+      "default": [
+        "No quarter!",
+        "Too late for that."
+      ],
+      "arch.butcher": [
+        "Begging suits you."
+      ]
+    },
+    "spared_by_player": {
+      "default": [
+        "I... thank you.",
+        "I won't forget this."
+      ],
+      "honest+": [
+        "I owe you a life. I pay my debts."
+      ],
+      "arch.trickster": [
+        "Fool."
+      ]
+    },
+    "flee": {
+      "default": [
+        "Run!",
+        "Not worth it!",
+        "Mother was right about soldiering!"
+      ]
+    },
+    "rout": {
+      "default": [
+        "They've broken us!",
+        "Every man for himself!"
+      ]
+    },
+    "rally": {
+      "leader": [
+        "Stand! Stand, you dogs!",
+        "To me! To me!"
+      ]
+    },
+    "orders_heard": {
+      "hold": [
+        "Holding!",
+        "Shields!"
+      ],
+      "follow": [
+        "Right behind you!"
+      ],
+      "charge": [
+        "For {leader}!",
+        "Chaaarge!"
+      ]
+    },
+    "defect": {
+      "default": [
+        "Your lord doesn't pay enough for this.",
+        "I always liked your side better."
+      ]
+    },
+    "on_fire": {
+      "default": [
+        "I'M ON FIRE!",
+        "Water! WATER!"
+      ],
+      "fear(fire)": [
+        "Not the fire, not the fire!"
+      ]
+    },
+    "brawl": {
+      "start": [
+        "Outside. Now.",
+        "Say that again.",
+        "You spilled my drink."
+      ],
+      "win": [
+        "And stay down!",
+        "Next round's on you."
+      ],
+      "lose": [
+        "Ow.",
+        "Rematch next market day."
+      ],
+      "crowd": [
+        "Hit him!",
+        "Two coppers on the big one!",
+        "Mind the table!",
+        "Not the good chairs!"
+      ],
+      "escalate_warning": [
+        "Steel? In MY tavern?",
+        "Guards! He's drawn a blade!"
+      ]
+    },
+    "fish": {
+      "hit_with_fish": [
+        "Did you just... hit me with a fish?",
+        "That's a herring.",
+        "This means war."
+      ]
+    },
+    "hat_flies": {
+      "default": [
+        "My hat!",
+        "That was my good hat!"
+      ]
+    },
+    "undead": {
+      "pious+": [
+        "Rest, poor soul.",
+        "By the light!"
+      ],
+      "default": [
+        "Why won't it stay dead?!"
+      ]
+    }
+  },
+  "defeat_narration": {
+    "robbed": [
+      "You wake to birdsong and an unusually light purse.",
+      "Your {weapon} is gone. So are your boots. Somebody left you your dignity, mostly."
+    ],
+    "debt": [
+      "'{rescuer}'s fee,' says the note on your chest. It is not a small number.",
+      "The healer smiles the smile of a creditor."
+    ],
+    "captured": [
+      "Stone walls. A locked door. Through the bars you can see your pack on a table.",
+      "The cooking pot is large and someone is chopping onions."
+    ],
+    "rescued": [
+      "{rescuer} found you in a ditch and carried you home. They want to know your name.",
+      "A gravedigger was very surprised when you sat up."
+    ],
+    "none": [
+      "You come to on the tavern floor. Someone has drawn a moustache on you."
+    ]
+  },
+  "wound_narration": {
+    "wound.lost_teeth": "You'll be whistling your esses for the rest of your life.",
+    "wound.lost_eye": "The world is narrower now, on the left.",
+    "wound.face_scar": "It'll make a good story. Probably not the true one.",
+    "wound.lame_leg": "The knee never quite agrees with you again."
+  }
+}

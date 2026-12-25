@@ -1,0 +1,1778 @@
+{
+  "format": "realm-monster-sim-responses",
+  "schema_version": 1,
+  "status": "v1 draft 2026-12-10",
+  "doc": "How monsters respond to the simulation: famine, war, abandoned settlements, cursed land, plague, fire, policy, player deeds. Each response = trigger (core fields/events only) -> effect on lairs/parties/spawns -> what the player SEES (P3) -> the Situation it can seed (P2) -> its remediation. Pass: event-triggered responses run as Reactions (P1) the tick after their Event; state-triggered responses run in the monthly sweep (P7, after Injectors). Every response draws on the named stream and its magnitude is multiplied by monsters.sim_coupling (requested knob, default 1.0) and by the listed knob. 'species' lists who reacts; 'spawns' create lairs/parties (MON_Spawn) and the lair is placed by WG_Lairs rules at runtime.",
+  "responses": {
+    "famine_bold": {
+      "doc": "Hungry predators and tribes get bold when farms fail.",
+      "trigger": {
+        "settlement.food_security": "< 0.4 for 30 days"
+      },
+      "effect": {
+        "raid_mult": 1.8,
+        "flee_threshold_mult": 0.5,
+        "torch_repel_disabled": true
+      },
+      "visible": [
+        "wolves at the village edge in daylight",
+        "goblins trading openly for scraps"
+      ],
+      "stream": "MON_Raid",
+      "cadence": "monthly",
+      "knob": "monsters.raid_rate",
+      "situation": "threat",
+      "remediation": "food relief (caravans, granary opened by policy) restores the threshold",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "famine_vermin": {
+      "doc": "Famine and spoiled stores breed rats.",
+      "trigger": {
+        "settlement.food_security": "< 0.5",
+        "or": "granary building condition < 0.5"
+      },
+      "effect": {
+        "spawn": {
+          "species": "giant_rat",
+          "lair": "rat_warren",
+          "where": "inside settlement"
+        },
+        "lair_growth_mult": 2.0
+      },
+      "visible": [
+        "rats in daylight",
+        "gnawed sacks; bread price up"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "monsters.lair_growth",
+      "situation": "shortage",
+      "remediation": "cats (a household quirk love(cat)), ratcatcher role, smoking out the warren",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "famine_ghouls": {
+      "doc": "In long famines the starving dead don't stay buried.",
+      "trigger": {
+        "settlement.food_security": "< 0.25 for 90 days",
+        "deaths_last_year": "> 5% pop"
+      },
+      "effect": {
+        "spawn": {
+          "species": "ghoul",
+          "lair": "crypt|plague_pit",
+          "count": [
+            2,
+            6
+          ]
+        }
+      },
+      "visible": [
+        "open graves in the churchyard",
+        "the priest refuses to bury at night"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "monsters.undead",
+      "situation": "threat",
+      "remediation": "proper burial with rites (sanctity), food relief",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "famine_hags": {
+      "doc": "Hags prey on desperate households with bargains.",
+      "trigger": {
+        "settlement.food_security": "< 0.4",
+        "settlement.unrest": "> 0.4"
+      },
+      "effect": {
+        "hag_bargain_rate": 3.0,
+        "curse_rate": 1.5
+      },
+      "visible": [
+        "a household suddenly well-fed (a bargain) and a child missing next season",
+        "hex marks multiply"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "situation": "missing_person",
+      "remediation": "expose the bargain; break it at a shrine",
+      "handoff_stream": "PPL_Decision",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "famine_outlaws": {
+      "doc": "Hunger makes outlaws: real Persons leave households to join bandits.",
+      "trigger": {
+        "settlement.food_security": "< 0.4",
+        "household.wealth": "low"
+      },
+      "effect": {
+        "recruit": {
+          "faction_kind": "BanditCompany",
+          "rate_per_month": "0.01 of laborers"
+        }
+      },
+      "visible": [
+        "a farmer you knew is now among the bandits (Person persistence)",
+        "wanted poster with a familiar face"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "knob": "politics.plot_rate",
+      "situation": "feud",
+      "remediation": "relief, amnesty policy, work",
+      "handoff_stream": "PPL_Decision",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "famine_wendigo": {
+      "doc": "Who eats human flesh in a famine winter becomes the wendigo.",
+      "trigger": {
+        "event": "Death(cause=starvation) in cold biome",
+        "and": "a Deed or rumour of cannibalism"
+      },
+      "effect": {
+        "transform": {
+          "person": "the eater",
+          "into": "wendigo"
+        },
+        "note": "a notable monster with the Person's name"
+      },
+      "visible": [
+        "a neighbour who vanished in the snow",
+        "a voice calling names across the lake"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "monsters.pressure",
+      "situation": "missing_person",
+      "remediation": "fire and a priest; or the wendigo starves when spring comes",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "granary_magnet": {
+      "doc": "Full granaries attract vermin and raiders.",
+      "trigger": {
+        "settlement.stock[food]": "> 2× demand"
+      },
+      "effect": {
+        "raid_weight_mult": 1.6,
+        "species_tags": [
+          "vermin_horde",
+          "great_beast"
+        ],
+        "tribes": [
+          "goblin_warren"
+        ]
+      },
+      "visible": [
+        "cats on granary steps",
+        "goblin scouts eyeing the barn"
+      ],
+      "stream": "MON_Raid",
+      "cadence": "monthly",
+      "knob": "monsters.raid_rate",
+      "situation": "threat",
+      "remediation": "stone granaries, guards",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "harvest_raids": {
+      "doc": "Autumn: hedge goblins and scarecrow things come for the harvest.",
+      "trigger": {
+        "season": "autumn",
+        "settlement.role": "farmstead-heavy"
+      },
+      "effect": {
+        "raid_mult": 1.5,
+        "species": [
+          "hedge_goblin",
+          "scarecrow_thing"
+        ]
+      },
+      "visible": [
+        "stooks knocked down",
+        "a scarecrow that moved"
+      ],
+      "stream": "MON_Raid",
+      "cadence": "monthly",
+      "knob": "monsters.raid_rate",
+      "situation": "threat",
+      "remediation": "harvest watch (NPC schedule), burning the old scarecrows (a festival)",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "crop_raiders": {
+      "doc": "Boar sounders destroy root crops near forests.",
+      "trigger": {
+        "province.resources.timber": "> 0.5",
+        "settlement.farm_share": "> 0.3"
+      },
+      "effect": {
+        "raid_target": "fields",
+        "food_production_mult": 0.85
+      },
+      "visible": [
+        "rooted-up turnip fields (terrain decal)",
+        "a boar hunt announced"
+      ],
+      "stream": "MON_Raid",
+      "cadence": "monthly",
+      "knob": "monsters.raid_rate",
+      "situation": "shortage",
+      "remediation": "boar hunt (a communal event the player can join)",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "livestock_magnet": {
+      "doc": "Herds draw predators.",
+      "trigger": {
+        "settlement.livestock": "> 0"
+      },
+      "effect": {
+        "raid_weight_mult": 1.4,
+        "raid_target": "livestock"
+      },
+      "visible": [
+        "sheep missing from high pastures",
+        "shepherd with a new dog"
+      ],
+      "stream": "MON_Raid",
+      "cadence": "monthly",
+      "knob": "monsters.raid_rate",
+      "situation": "threat",
+      "remediation": "shepherds, dogs, walls; killing the lair",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "winter_hunger": {
+      "doc": "Winter makes cold-country predators hungry and bold.",
+      "trigger": {
+        "season": "winter",
+        "biome.family": [
+          "cold",
+          "highland"
+        ]
+      },
+      "effect": {
+        "raid_mult": 1.5,
+        "forage_radius_mult": 1.5
+      },
+      "visible": [
+        "tracks right up to doors in the snow (taiga tracks_persist)",
+        "wolves on the frozen lake"
+      ],
+      "stream": "MON_Raid",
+      "cadence": "monthly",
+      "knob": "monsters.raid_rate",
+      "situation": "threat",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "spring_waking": {
+      "doc": "Hibernators wake hungry.",
+      "trigger": {
+        "season": "early spring"
+      },
+      "effect": {
+        "raid_mult": 2.0,
+        "days": 14,
+        "species_behaviour": "hibernate"
+      },
+      "visible": [
+        "a bear's tracks to the smokehouse",
+        "early-spring attack rumours"
+      ],
+      "stream": "MON_Raid",
+      "cadence": "monthly",
+      "situation": "threat",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "overfishing_hungry": {
+      "doc": "Overfished waters make lurkers hunt boats.",
+      "trigger": {
+        "settlement.fish_production": "> sustainable 1.3× for 2 years"
+      },
+      "effect": {
+        "raid_target": "vessels",
+        "raid_mult": 2.0,
+        "species_tags": [
+          "deep_lurker"
+        ]
+      },
+      "visible": [
+        "torn nets",
+        "a fishers' strike (feud)"
+      ],
+      "stream": "MON_Raid",
+      "cadence": "monthly",
+      "knob": "economy.volatility",
+      "situation": "feud",
+      "remediation": "a fishing ban (policy), killing the lurker",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "healer_demand": {
+      "doc": "Healers buy leeches; leech-gathering is a job.",
+      "trigger": {
+        "settlement.has_role": "healer"
+      },
+      "effect": {
+        "market_good": "leech_jar",
+        "demand_mult": 1.2
+      },
+      "visible": [
+        "leech-gatherers wading in the fen with pale legs"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "handoff_stream": "ECO_Trade",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "war_follow_armies": {
+      "doc": "Scavengers shadow armies.",
+      "trigger": {
+        "party.kind": "Army",
+        "within_km": 10
+      },
+      "effect": {
+        "spawn_party": {
+          "order": "Escort",
+          "species_tags": [
+            "swarm",
+            "pack_hunter"
+          ],
+          "follows": "army"
+        }
+      },
+      "visible": [
+        "crows above a marching column (armies are visible from far off)",
+        "carrion hounds at the camp edge"
+      ],
+      "stream": "MON_Migrate",
+      "cadence": "reaction",
+      "knob": "monsters.raid_rate",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "battlefield_feast": {
+      "doc": "After a battle, scavengers gather.",
+      "trigger": {
+        "event": "Battle",
+        "casualties": "> 20"
+      },
+      "effect": {
+        "lair": "bone_pit|battlefield",
+        "spawn": {
+          "species_tags": [
+            "swarm",
+            "pack_hunter",
+            "restless_dead",
+            "dread_hound"
+          ]
+        },
+        "duration_days": "until buried"
+      },
+      "visible": [
+        "carrion birds you can see from a mile off",
+        "packs at dusk"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "reaction",
+      "knob": "content.dark_places",
+      "remediation": "burial parties and pyres (NPC remediation; content.gore_decay_days)",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "battlefield_rises": {
+      "doc": "Unburied soldiers rise as revenants.",
+      "trigger": {
+        "site.kind": "battlefield",
+        "unburied_dead": "> 30",
+        "days_since": "> 30",
+        "site.sanctity": "< 0"
+      },
+      "effect": {
+        "spawn": {
+          "species": "revenant_soldier",
+          "count": "unburied/10",
+          "looks": "from the Death events"
+        }
+      },
+      "visible": [
+        "rusted standards raised again",
+        "marching at night"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "monsters.undead",
+      "situation": "threat",
+      "remediation": "mass burial + rites; returning a standard to the regiment's town",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "warscar_restless": {
+      "doc": "Warscar overlays keep restless dead until healed.",
+      "trigger": {
+        "overlay": "warscar",
+        "age_years": "< heal_years"
+      },
+      "effect": {
+        "undead_regen": 0.3
+      },
+      "visible": [
+        "fog that holds shapes",
+        "bones turned up by the plough"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "monsters.undead",
+      "situation": "threat",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "war_deserters": {
+      "doc": "Losing armies shed deserters who turn outlaw.",
+      "trigger": {
+        "faction.at_war": true,
+        "army.morale": "< 0.3"
+      },
+      "effect": {
+        "spawn_faction": {
+          "kind": "BanditCompany",
+          "species": "deserters",
+          "members": "real soldier Persons"
+        }
+      },
+      "visible": [
+        "men in torn livery living rough",
+        "unsent letters home"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "knob": "politics.war_frequency",
+      "situation": "feud",
+      "remediation": "amnesty, pay arrears, or the noose (justice)",
+      "handoff_stream": "POL_War",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "war_mercenaries": {
+      "doc": "Tribes sell swords in wartime.",
+      "trigger": {
+        "faction.at_war": true,
+        "faction.treasury": "high"
+      },
+      "effect": {
+        "hire": {
+          "faction_kinds": [
+            "MonsterTribe"
+          ],
+          "tribes": [
+            "goblin_warren",
+            "centaur_herd"
+          ]
+        }
+      },
+      "visible": [
+        "goblin auxiliaries in a lord's army",
+        "centaur outriders"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "knob": "factions.monster_tribes",
+      "handoff_stream": "POL_Diplomacy",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "war_privateers": {
+      "doc": "War licenses pirates.",
+      "trigger": {
+        "faction.at_war": true,
+        "coastal": true
+      },
+      "effect": {
+        "target": "enemy shipping",
+        "raid_mult": 2.0,
+        "species": [
+          "pirates",
+          "wreckers"
+        ]
+      },
+      "visible": [
+        "pirate gibbets fill after peace"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "situation": "caravan_missing",
+      "handoff_stream": "POL_War",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "abandoned_settlement": {
+      "doc": "Empty towns fill: first rats and spiders, then ghosts of the dead, then goblins or bandits who move in.",
+      "trigger": {
+        "settlement.population": "== 0",
+        "or": "building.ABANDONED share > 0.6"
+      },
+      "effect": {
+        "succession": [
+          {
+            "after_days": 30,
+            "species": [
+              "giant_rat",
+              "giant_spider"
+            ]
+          },
+          {
+            "after_days": 60,
+            "species": [
+              "restless_ghost"
+            ],
+            "if": "deaths there in last 5 years"
+          },
+          {
+            "after_days": 120,
+            "species_tags": [
+              "outlaw_band"
+            ],
+            "lair": "ruin (the settlement Site becomes a lair; buildings keep their plans, occupant dressing layers on)",
+            "tribes": [
+              "goblin_warren"
+            ]
+          }
+        ]
+      },
+      "visible": [
+        "a ghost town with fresh webs",
+        "smoke from a chimney in a dead village (squatters)",
+        "goblin carpentry patching a burned roof"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "monsters.pressure",
+      "situation": "threat",
+      "remediation": "resettlement (colony policy / migration) evicts them; or the tribe becomes the new village",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "plague_village_ghosts": {
+      "doc": "Sealed plague villages are haunted by their dead.",
+      "trigger": {
+        "site.dark": "plague"
+      },
+      "effect": {
+        "spawn": {
+          "species": "restless_ghost",
+          "count": [
+            1,
+            4
+          ],
+          "looks": "from PlagueDeath events"
+        }
+      },
+      "visible": [
+        "barred doors with chalk marks",
+        "a child's song at night (no gore on children: just the song)"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "monsters.undead",
+      "situation": "heresy",
+      "remediation": "burning and blessing; naming the dead in the chapel",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "murder_haunts": {
+      "doc": "A murdered Person may become a ghost bound to the house.",
+      "trigger": {
+        "event": "Killed",
+        "traced": false,
+        "victim.traits.loyal|hot": "high"
+      },
+      "effect": {
+        "spawn": {
+          "species": "restless_ghost",
+          "bound_to": "place of death"
+        },
+        "chance": 0.15
+      },
+      "visible": [
+        "candles gutter in one house"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "reaction",
+      "knob": "monsters.undead",
+      "situation": "missing_person",
+      "remediation": "solve the murder (justice) or bury the body properly",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "execution_haunts": {
+      "doc": "Unjust executions leave ghosts and black dogs.",
+      "trigger": {
+        "event": "Execution",
+        "victim.innocent": true,
+        "or": "crossroads burial"
+      },
+      "effect": {
+        "spawn": {
+          "species": [
+            "restless_ghost",
+            "black_dog"
+          ],
+          "at": "gallows/crossroads"
+        },
+        "chance": 0.35
+      },
+      "visible": [
+        "locals won't pass the gallows after dark",
+        "a black dog on the crossroads"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "reaction",
+      "knob": "content.dark_events",
+      "situation": "heresy",
+      "remediation": "pardon (posthumous), reburial in the churchyard",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "crossroads_burial": {
+      "doc": "Crossroads burials attract dread hounds.",
+      "trigger": {
+        "site.dark": "burial",
+        "site.placement": "crossroads"
+      },
+      "effect": {
+        "lair": "crossroads",
+        "species": "black_dog"
+      },
+      "visible": [
+        "a stake marker at the crossroads"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "content.dark_places",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "execution_crowd": {
+      "doc": "Crows gather before and after hangings.",
+      "trigger": {
+        "event": "Execution scheduled"
+      },
+      "effect": {
+        "spawn_party": {
+          "species": "crow_murder",
+          "at": "gallows"
+        }
+      },
+      "visible": [
+        "crows over the gallows mean someone hangs today (a readable forecast)"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "reaction",
+      "knob": "content.dark_events",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "cursed_ground": {
+      "doc": "Negative sanctity grows the dead.",
+      "trigger": {
+        "cell.sanctity": "< -0.3 (biome sanctity_bias + desecration deeds)"
+      },
+      "effect": {
+        "undead_lair_growth": "+ 0.2 per -0.1 sanctity",
+        "rise_chance_mult": 2.0
+      },
+      "visible": [
+        "grass dies in a ring",
+        "graves sink",
+        "lights burn green"
+      ],
+      "stream": "MON_LairGrowth",
+      "cadence": "monthly",
+      "knob": "monsters.undead",
+      "situation": "heresy",
+      "remediation": "consecration (Consecrate deed, a temple build intent, a procession)",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "moonless_rising": {
+      "doc": "Necropolis: the dead rise on moonless nights.",
+      "trigger": {
+        "moon": "new",
+        "biome": "necropolis_plain"
+      },
+      "effect": {
+        "spawn_party": {
+          "species": "skeleton_host",
+          "order": "Patrol",
+          "until": "dawn"
+        }
+      },
+      "visible": [
+        "open tomb doors in the morning",
+        "footprints from the tombs"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "daily",
+      "knob": "monsters.undead",
+      "situation": "threat",
+      "remediation": "sealing tombs (Repair deeds), sanctity",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "necromancer_raise": {
+      "doc": "A necromancer (lich, bone cult) raises the local dead.",
+      "trigger": {
+        "lair_within_km": 20,
+        "occupant_kind": [
+          "lich",
+          "bone_cult"
+        ]
+      },
+      "effect": {
+        "converts": "crypt/barrow pop to skeletons",
+        "rate_per_month": 2
+      },
+      "visible": [
+        "graves emptied by spade, neatly",
+        "skeletons marching in step"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "monsters.undead",
+      "situation": "threat",
+      "remediation": "kill the necromancer; break the phylactery",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "crypt_robbed": {
+      "doc": "Robbed crypts wake.",
+      "trigger": {
+        "deed": "Desecrate|Theft at site.kind=burial"
+      },
+      "effect": {
+        "stage_up": 2,
+        "spawn": {
+          "species_tags": [
+            "restless_dead",
+            "barrow_lord"
+          ]
+        }
+      },
+      "visible": [
+        "the crypt door broken from outside, then from inside"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "reaction",
+      "knob": "monsters.undead",
+      "situation": "threat",
+      "remediation": "return the grave goods (item ledger knows which)",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "barrow_robbed": {
+      "doc": "Robbing a barrow wakes its lord.",
+      "trigger": {
+        "deed": "Theft of grave_goods at barrow|kurgan"
+      },
+      "effect": {
+        "wake": [
+          "barrow_wight",
+          "draugr",
+          "kurgan_guardian"
+        ],
+        "hunts": "the thief (Info row)"
+      },
+      "visible": [
+        "blue lights moving toward the thief's village",
+        "the kurgan statue turned to face the road"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "reaction",
+      "knob": "monsters.undead",
+      "situation": "threat",
+      "remediation": "return the goods; or destroy the lord",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "tomb_robbed": {
+      "doc": "Mummies curse tomb robbers.",
+      "trigger": {
+        "deed": "Theft at buried_city"
+      },
+      "effect": {
+        "curse": "ill_luck on thief and buyers",
+        "wake": "mummy"
+      },
+      "visible": [
+        "merchants who bought tomb goods fall ill (DEM_Illness weight)"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "reaction",
+      "knob": "monsters.undead",
+      "situation": "heresy",
+      "remediation": "return the amulet",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "plague_source": {
+      "doc": "A plague lord radiates plague and blight.",
+      "trigger": {
+        "lair": "blight_heart",
+        "occupant": "plague_lord"
+      },
+      "effect": {
+        "illness_weight_km20": 2.0,
+        "blight_spread": true
+      },
+      "visible": [
+        "plague carts out of every nearby town",
+        "the blight ring on the map"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "knob": "sim.injector_rate",
+      "situation": "threat",
+      "remediation": "kill the plague lord (cleansing quirk starts)",
+      "handoff_stream": "INJ_Plague",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "plague_scavenge": {
+      "doc": "Plague deaths feed scavengers and ghouls.",
+      "trigger": {
+        "event": "PlagueDeath count > 10 in settlement"
+      },
+      "effect": {
+        "food_for": [
+          "giant_rat",
+          "ghoul",
+          "carrion_hound",
+          "crow_murder"
+        ],
+        "spawn_lair": "plague_pit"
+      },
+      "visible": [
+        "rats and crows at the lime pit",
+        "the pit is guarded at night"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "reaction",
+      "knob": "monsters.undead",
+      "situation": "threat",
+      "remediation": "lime and burial (gore decay steps visible)",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "plague_scapegoat": {
+      "doc": "Plague towns blame witches and cults; mobs form.",
+      "trigger": {
+        "settlement.plague": true,
+        "unrest": "> 0.5"
+      },
+      "effect": {
+        "mob_target": "hag|cult|outsider (often innocent)"
+      },
+      "visible": [
+        "a witch-hunt mob with torches (fire chain)",
+        "a burned hut on the edge of town"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "knob": "content.dark_events",
+      "situation": "heresy",
+      "remediation": "the player can find the real cause",
+      "handoff_stream": "PPL_Decision",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "blight_spread": {
+      "doc": "Blight overlay spreads and carries its monsters.",
+      "trigger": {
+        "overlay": "blighted_land",
+        "biomes.dynamic_overlays": true
+      },
+      "effect": {
+        "lair_spread": [
+          "blight_hound",
+          "ghoul"
+        ]
+      },
+      "visible": [
+        "violet veins creeping across fields",
+        "corroded fences"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "biomes.quirk_intensity",
+      "situation": "threat",
+      "remediation": "cleansing (sanctity) or kill the heart",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "cult_patron": {
+      "doc": "Monsters worshipped by cults grow with the cult.",
+      "trigger": {
+        "faction.kind": "Cult",
+        "patron_species": "in range"
+      },
+      "effect": {
+        "lair_growth_mult": 1.5,
+        "sacrifice_events": true
+      },
+      "visible": [
+        "missing people",
+        "altars with fresh stains (gore variants)"
+      ],
+      "stream": "MON_LairGrowth",
+      "cadence": "monthly",
+      "knob": "content.dark_events",
+      "situation": "plot_forming",
+      "remediation": "expose the cult (secret members' Info rows)",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "cult_recruits_despair": {
+      "doc": "Cults recruit where unrest and grief are high.",
+      "trigger": {
+        "settlement.unrest": "> 0.5",
+        "or": "recent mass death"
+      },
+      "effect": {
+        "recruit_rate": 0.005
+      },
+      "visible": [
+        "a sign scratched on doors",
+        "a neighbour with a new pendant"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "knob": "politics.plot_rate",
+      "situation": "plot_forming",
+      "handoff_stream": "PPL_Decision",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "drawn_to_fires": {
+      "doc": "Fire creatures follow smoke columns.",
+      "trigger": {
+        "event": "FireStarted (abstract or MatterSim)",
+        "within_km": 15
+      },
+      "effect": {
+        "party_order": "Hunt",
+        "target": "fire",
+        "species_tags": [
+          "elemental",
+          "drake"
+        ]
+      },
+      "visible": [
+        "sightings follow the smoke",
+        "a burning town attracts a drake: the worst day of the year"
+      ],
+      "stream": "MON_Migrate",
+      "cadence": "reaction",
+      "knob": "magic.fire_spread_rate",
+      "situation": "threat",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "fire_in_their_forest": {
+      "doc": "Burning the fungal forest turns myconids and rot hulks hostile.",
+      "trigger": {
+        "event": "FireStarted in fungal_forest",
+        "agent": "known"
+      },
+      "effect": {
+        "hostility": {
+          "toward": "agent's faction",
+          "years": 3
+        }
+      },
+      "visible": [
+        "spore clouds drift toward the village",
+        "myconid pickets on the paths"
+      ],
+      "stream": "MON_Response",
+      "cadence": "reaction",
+      "situation": "feud",
+      "remediation": "a gift of compost; planting",
+      "handoff_stream": "PPL_Opinion",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "town_fire_sparks": {
+      "doc": "A monster's fire becomes a town fire with a culprit.",
+      "trigger": {
+        "monster_event": "ignites building"
+      },
+      "effect": {
+        "fire_event": {
+          "cause": "monster",
+          "blame": "species notable or the player who provoked it"
+        }
+      },
+      "visible": [
+        "bucket chains, firebreaks (owner decision 8)",
+        "the town blames whoever angered the drake"
+      ],
+      "stream": "MON_Response",
+      "cadence": "reaction",
+      "knob": "sim.town_fire_rate",
+      "situation": "fire",
+      "remediation": "fire response (sim.fire_response)",
+      "handoff_stream": "FIRE_Ignite",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "hearth_neglect": {
+      "doc": "A hearth drake leaves (or burns) a house whose hearth goes cold.",
+      "trigger": {
+        "building.hearth_cold_days": "> 7",
+        "occupant": "hearth_drake"
+      },
+      "effect": {
+        "choice": [
+          "move_to_neighbour",
+          "ignite (Hot trait)"
+        ]
+      },
+      "visible": [
+        "the always-smoking chimney stops smoking",
+        "a scorched roof"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "situation": "fire",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "deforestation_displace": {
+      "doc": "Felling forests pushes beasts toward people.",
+      "trigger": {
+        "province.resources.timber": "-25% in 5 years"
+      },
+      "effect": {
+        "migrate": {
+          "toward": "nearest settlements"
+        },
+        "raid_mult": 1.5
+      },
+      "visible": [
+        "wolves where there were none",
+        "boars in the town gardens"
+      ],
+      "stream": "MON_Migrate",
+      "cadence": "monthly",
+      "knob": "monsters.raid_rate",
+      "situation": "threat",
+      "remediation": "replanting (policy), hunts",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "deforestation_wrath": {
+      "doc": "Forest guardians fight back against loggers.",
+      "trigger": {
+        "province.resources.timber": "-15% in 3 years",
+        "guardian_lair_within_km": 10
+      },
+      "effect": {
+        "hostility": "loggers and their settlement",
+        "effects": [
+          "paths close",
+          "trees regrow on cleared plots",
+          "logging camps attacked"
+        ]
+      },
+      "visible": [
+        "felled trees standing again",
+        "woodcutters who come back with hair turned white"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "situation": "feud",
+      "remediation": "a bargain with the guardian (quota, sacred grove)",
+      "handoff_stream": "PPL_Decision",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "overgrowth_spreads": {
+      "doc": "Jungle overgrowth spreads vine horrors into ruins and fields.",
+      "trigger": {
+        "biome": "jungle",
+        "building.ABANDONED": true
+      },
+      "effect": {
+        "spawn": {
+          "species": "vine_horror",
+          "lair": "liana_curtain"
+        }
+      },
+      "visible": [
+        "creepers that twitch"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "biomes.quirk_intensity",
+      "situation": "threat",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "flood_spread": {
+      "doc": "Floods carry water monsters inland.",
+      "trigger": {
+        "event": "Flood injector / river_delta annual_flood"
+      },
+      "effect": {
+        "migrate": {
+          "species_tags": [
+            "water_ambusher",
+            "water_fey"
+          ],
+          "into": "flooded cells"
+        },
+        "drowned_rise": true
+      },
+      "visible": [
+        "crocodiles in the village street after the flood",
+        "drowned dead on the tide line"
+      ],
+      "stream": "MON_Migrate",
+      "cadence": "reaction",
+      "knob": "monsters.raid_rate",
+      "situation": "threat",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "drought_waterholes": {
+      "doc": "Drought concentrates life at the last water.",
+      "trigger": {
+        "weather": "drought injector",
+        "biome.family": [
+          "hot",
+          "arid"
+        ]
+      },
+      "effect": {
+        "lair_move": "toward waterholes",
+        "raid_mult": 1.3
+      },
+      "visible": [
+        "lions and crocodiles share one waterhole",
+        "raiders hold the wells"
+      ],
+      "stream": "MON_Migrate",
+      "cadence": "monthly",
+      "situation": "feud",
+      "remediation": "water rights deals (oasis quirk)",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "drought_rainmaker": {
+      "doc": "Thunderbirds and djinn bring rain; killing them ends it.",
+      "trigger": {
+        "species_alive": [
+          "thunderbird",
+          "djinn"
+        ]
+      },
+      "effect": {
+        "rain_mult_km30": 1.2,
+        "on_death": "rain_mult 0.8 for 10 years"
+      },
+      "visible": [
+        "storms out of a clear sky over the canyon"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "knob": "weather.variability",
+      "handoff_stream": "TRV_Weather",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "storm_surge": {
+      "doc": "Storms bring sea monsters and drowned dead ashore.",
+      "trigger": {
+        "weather": "storm",
+        "coastal": true
+      },
+      "effect": {
+        "spawn_party": {
+          "species_tags": [
+            "deep_lurker"
+          ],
+          "near": "harbour"
+        },
+        "drowned_rise": true
+      },
+      "visible": [
+        "wreckage and shapes in the surf"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "daily",
+      "knob": "weather.variability",
+      "situation": "threat",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "mist_hunts": {
+      "doc": "Moor hounds hunt in the mist banks.",
+      "trigger": {
+        "weather.fog": "> 0.6",
+        "biome": "highland_moor"
+      },
+      "effect": {
+        "party_order": "Hunt",
+        "species": "moor_hound"
+      },
+      "visible": [
+        "baying in the mist",
+        "sheep over the tor edge"
+      ],
+      "stream": "MON_Raid",
+      "cadence": "daily",
+      "knob": "monsters.night_bonus",
+      "situation": "threat",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "fen_lights": {
+      "doc": "Wisps appear on still, misty nights.",
+      "trigger": {
+        "weather.fog": "> 0.4",
+        "biome": "fen"
+      },
+      "effect": {
+        "spawn": {
+          "species": "will_o_wisp"
+        }
+      },
+      "visible": [
+        "lights over the fen"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "daily",
+      "knob": "monsters.night_bonus",
+      "situation": "missing_person",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "dusk_emerge": {
+      "doc": "Bat swarms pour out at dusk.",
+      "trigger": {
+        "time": "dusk"
+      },
+      "effect": {
+        "party_order": "Hunt",
+        "species": "bat_swarm"
+      },
+      "visible": [
+        "a black ribbon out of the sinkhole"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "daily",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "summer_thaw": {
+      "doc": "Permafrost thaw releases mammoth revenants.",
+      "trigger": {
+        "season": "summer",
+        "biome": "tundra"
+      },
+      "effect": {
+        "wake": "mammoth_revenant"
+      },
+      "visible": [
+        "tusks out of the thawing ground"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "monsters.undead",
+      "situation": "threat",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "eruption_wakes": {
+      "doc": "Ashfall and tremors wake ash ghouls.",
+      "trigger": {
+        "weather.special": "ashfall"
+      },
+      "effect": {
+        "wake": "ash_ghoul"
+      },
+      "visible": [
+        "one fewer ash cast each morning"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "daily",
+      "knob": "monsters.undead",
+      "situation": "threat",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "dunes_reveal": {
+      "doc": "Migrating dunes uncover tombs and their keepers.",
+      "trigger": {
+        "quirk": "migrating_dunes uncovers site"
+      },
+      "effect": {
+        "wake": "mummy"
+      },
+      "visible": [
+        "a newly revealed doorway in the dunes"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "reaction",
+      "knob": "biomes.quirk_intensity",
+      "situation": "lost_item",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "peat_cutting_disturbs": {
+      "doc": "Peat cutting finds bog bodies, and some get up.",
+      "trigger": {
+        "building.role": "peat_cuttings active"
+      },
+      "effect": {
+        "spawn": {
+          "species": "bog_body"
+        },
+        "chance": 0.05
+      },
+      "visible": [
+        "a shape in the peat that moved"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "monsters.undead",
+      "situation": "lost_item",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "blossom_season": {
+      "doc": "Spring bloom: wasps and pixies peak.",
+      "trigger": {
+        "season": "spring",
+        "biome": "blossom_vale"
+      },
+      "effect": {
+        "lair_growth_mult": 1.6,
+        "species": [
+          "wasp_queen",
+          "pixie_swarm"
+        ]
+      },
+      "visible": [
+        "humming in the blossom"
+      ],
+      "stream": "MON_LairGrowth",
+      "cadence": "monthly",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "full_moon": {
+      "doc": "Shapeshifters change at the full moon.",
+      "trigger": {
+        "moon": "full"
+      },
+      "effect": {
+        "shapeshift": true,
+        "hunt": true
+      },
+      "visible": [
+        "howling and savaged sheep",
+        "one villager always 'away'"
+      ],
+      "stream": "MON_Raid",
+      "cadence": "daily",
+      "knob": "monsters.night_bonus",
+      "situation": "missing_person",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "infection_spread": {
+      "doc": "A shapeshifter's bite can pass the curse.",
+      "trigger": {
+        "deed": "Wound by werewolf"
+      },
+      "effect": {
+        "curse": "beast_shape",
+        "chance": 0.25
+      },
+      "visible": [
+        "fever, then a new household member is 'away' at the full moon"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "reaction",
+      "knob": "monsters.pressure",
+      "situation": "missing_person",
+      "remediation": "a priest's cure before the next full moon",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "caravan_magnet": {
+      "doc": "Caravan routes draw raiders and burrowers.",
+      "trigger": {
+        "route.traffic": "high"
+      },
+      "effect": {
+        "lair_place_bias": "near route",
+        "raid_target": "caravans"
+      },
+      "visible": [
+        "caravan guards hired at a premium (price)",
+        "wrecks along the road"
+      ],
+      "stream": "MON_Raid",
+      "cadence": "monthly",
+      "knob": "economy.caravan_density",
+      "situation": "caravan_missing",
+      "remediation": "patrols (policy), escorts",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "road_traffic_tolls": {
+      "doc": "Trolls and giants hold crossings on busy roads.",
+      "trigger": {
+        "route.traffic": "high",
+        "route.crosses": "river|pass"
+      },
+      "effect": {
+        "lair": "troll_bridge|giant_grave",
+        "toll_cost_mult": 1.15
+      },
+      "visible": [
+        "prices higher on one side of the bridge",
+        "a heap of tolls under it"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "monsters.pressure",
+      "situation": "debt",
+      "remediation": "pay, riddle, or fight",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "policy_smuggling": {
+      "doc": "High tariffs grow smuggler bands.",
+      "trigger": {
+        "policy": "tolls active (data/cultures/_shared.json policy_tags) on the settlement owner faction",
+        "toll_rate": "> 0.2 of goods value"
+      },
+      "effect": {
+        "faction_growth": "smugglers",
+        "rate": "toll_rate x 2"
+      },
+      "visible": [
+        "lights in the cove",
+        "cheap goods in the back room"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "knob": "politics.policy_churn",
+      "situation": "plot_forming",
+      "remediation": "lower tariffs, excise raids",
+      "handoff_stream": "POL_Policy",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "policy_offends_spirits": {
+      "doc": "Policies that abuse water/land anger its spirits.",
+      "trigger": {
+        "policy": "floodgate profit | water rights monopoly"
+      },
+      "effect": {
+        "flood": true,
+        "spring_level": "falls"
+      },
+      "visible": [
+        "the river rises without rain"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "situation": "feud",
+      "remediation": "repeal, offering",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "timber_eaters": {
+      "doc": "Termites near towns rot timber buildings.",
+      "trigger": {
+        "lair": "termite_cathedral within 2 km of settlement"
+      },
+      "effect": {
+        "building.condition_decay_mult": 1.5
+      },
+      "visible": [
+        "houses sag; posts hollow"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "situation": "shortage",
+      "remediation": "stone footings, burning the mound",
+      "handoff_stream": "ECO_Production",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "wool_magnet": {
+      "doc": "Gloom moths eat wool stores.",
+      "trigger": {
+        "settlement.stock[cloth]": "high"
+      },
+      "effect": {
+        "cloth_spoil_mult": 1.2
+      },
+      "visible": [
+        "holes in every cloak in town"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "situation": "shortage",
+      "remediation": "cedar chests (a trade good), a moth hunt at the lamp-lit crypt",
+      "handoff_stream": "ECO_Production",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "grazing_competition": {
+      "doc": "Centaurs and herders contest pasture.",
+      "trigger": {
+        "biome": "steppe",
+        "herder_settlements": "> 0"
+      },
+      "effect": {
+        "feud": true
+      },
+      "visible": [
+        "burned pasture lines"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "situation": "feud",
+      "remediation": "a grazing treaty",
+      "handoff_stream": "POL_Diplomacy",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "egg_trade": {
+      "doc": "Griffin eggs fetch fortunes; theft brings the parent.",
+      "trigger": {
+        "deed": "Theft griffin_egg"
+      },
+      "effect": {
+        "hunt_thief": true
+      },
+      "visible": [
+        "a griffin circling the town where the egg was sold"
+      ],
+      "stream": "MON_Raid",
+      "cadence": "reaction",
+      "situation": "threat",
+      "remediation": "return the egg",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "hoard_grows_with_raids": {
+      "doc": "Dragons' hoards grow from raids; the hoard size is a rumour.",
+      "trigger": {
+        "raid_success": true,
+        "species_tags": [
+          "drake"
+        ]
+      },
+      "effect": {
+        "hoard_value": "+ raided luxury stock"
+      },
+      "visible": [
+        "tavern estimates of the hoard go up"
+      ],
+      "stream": "MON_Raid",
+      "cadence": "reaction",
+      "knob": "dungeon.loot_richness",
+      "situation": "lost_item",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "lonely_travellers": {
+      "doc": "Fey and hags prey on lone travellers.",
+      "trigger": {
+        "party.size": 1,
+        "road": "wild"
+      },
+      "effect": {
+        "encounter_weight_mult": 2.0,
+        "species": [
+          "huldra",
+          "hag",
+          "nixie"
+        ]
+      },
+      "visible": [
+        "warnings to travel in company"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "knob": "travel.encounter_rate",
+      "situation": "missing_person",
+      "handoff_stream": "TRV_Encounter",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "drowning_season": {
+      "doc": "Summer swimming season = water fey season.",
+      "trigger": {
+        "season": "summer"
+      },
+      "effect": {
+        "lure_rate": 1.5,
+        "species_tags": [
+          "water_fey"
+        ]
+      },
+      "visible": [
+        "mothers keep children from the lake (no gore on children: they simply stay home)"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "situation": "missing_person",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "fey_offended": {
+      "doc": "Breaking fey rules (iron in the ring, felling the tree, rudeness) brings curses.",
+      "trigger": {
+        "deed": "Vandalism|Trespass at fey lair"
+      },
+      "effect": {
+        "curse": "household of the agent",
+        "kinds": [
+          "sour",
+          "ill_luck"
+        ]
+      },
+      "visible": [
+        "milk soured, cows dry",
+        "the offender's luck visibly fails (prices against them)"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "reaction",
+      "situation": "feud",
+      "remediation": "an apology gift at the ring",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "neglect_awakens": {
+      "doc": "The chalk giant walks if its figure is not scoured for 7 years.",
+      "trigger": {
+        "site": "chalk_figure",
+        "years_since_scoured": ">= 7"
+      },
+      "effect": {
+        "wake": "chalk_giant",
+        "faction_legitimacy": -0.1
+      },
+      "visible": [
+        "the figure's outline has moved",
+        "turf peeled up in a stride"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "biomes.quirk_intensity",
+      "situation": "threat",
+      "remediation": "the scouring festival (a build intent the realm can afford or not)",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "mine_breach": {
+      "doc": "Deep mines break into the Underdeep.",
+      "trigger": {
+        "building.role": "mine",
+        "depth": "> threshold",
+        "or": "ore_strike injector"
+      },
+      "effect": {
+        "spawn": {
+          "species_tags": [
+            "ooze",
+            "troll",
+            "construct"
+          ],
+          "via": "the mine",
+          "tribes": [
+            "goblin_warren"
+          ]
+        }
+      },
+      "visible": [
+        "miners refuse the lower galleries",
+        "goblin torches in the deep"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "monsters.pressure",
+      "situation": "threat",
+      "remediation": "seal the gallery, or make a deal with the tribe",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "missing_person_wraps": {
+      "doc": "Spiders keep prey alive: missing persons may be in the web.",
+      "trigger": {
+        "event": "missing_person near web_hollow"
+      },
+      "effect": {
+        "captive": {
+          "alive_days": 5
+        }
+      },
+      "visible": [
+        "a wrapped bundle that moves"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "reaction",
+      "situation": "missing_person",
+      "remediation": "rescue (Rescue deed)",
+      "knob": "monsters.sim_coupling",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "wreckers_victims": {
+      "doc": "Wrecked crews rise as drowned dead.",
+      "trigger": {
+        "event": "Shipwreck caused by wreckers"
+      },
+      "effect": {
+        "spawn": {
+          "species": "drowned_dead",
+          "looks": "from the crew Death events"
+        }
+      },
+      "visible": [
+        "drowned sailors laid on rocks (gore variants)"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "reaction",
+      "knob": "monsters.undead",
+      "situation": "threat",
+      "remediation": "bury them; douse the false light",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "shipwreck_dead": {
+      "doc": "Shipwrecks seed drowned dead and sirens.",
+      "trigger": {
+        "event": "Shipwreck"
+      },
+      "effect": {
+        "spawn": {
+          "species": "drowned_dead",
+          "chance": 0.4
+        }
+      },
+      "visible": [
+        "wet footprints from the sea"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "reaction",
+      "knob": "monsters.undead",
+      "situation": "threat",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "unrest_outlaws": {
+      "doc": "Unrest and harsh law swell bandit numbers.",
+      "trigger": {
+        "settlement.unrest": "> 0.5",
+        "or": "politics.law_harshness high"
+      },
+      "effect": {
+        "recruit_rate": 0.01
+      },
+      "visible": [
+        "more wanted posters",
+        "a robbed tax wagon"
+      ],
+      "stream": "MON_Response",
+      "cadence": "monthly",
+      "knob": "politics.law_harshness",
+      "situation": "feud",
+      "handoff_stream": "PPL_Decision",
+      "scaled_by": "monsters.sim_coupling"
+    },
+    "lair_cleared_vacuum": {
+      "doc": "A cleared lair is re-colonised, sometimes by something worse.",
+      "trigger": {
+        "site.kind": "lair",
+        "occupant": "none",
+        "years": ">= monsters.recolonize_years"
+      },
+      "effect": {
+        "claim": "highest habitat-fit species in province, bias to competitor guild"
+      },
+      "visible": [
+        "the wolves are gone; now there are goblins in the den",
+        "rumours: 'better the wolves we knew'"
+      ],
+      "stream": "MON_Spawn",
+      "cadence": "monthly",
+      "knob": "monsters.pressure",
+      "situation": "threat",
+      "remediation": "settle it (a hunting lodge, a shrine) to deny it",
+      "scaled_by": "monsters.sim_coupling"
+    }
+  },
+  "cadences": {
+    "reaction": "P1, the tick after the triggering Event (event-driven)",
+    "daily": "P5 World.Daily",
+    "monthly": "P7 World.Monthly sweep"
+  },
+  "stream_rule": "SIM_CONTRACT 4.4: every roll made by this table uses a MON_* stream. Spawns -> MON_Spawn, raids -> MON_Raid, movement -> MON_Migrate, lair stage -> MON_LairGrowth, everything else (curse/transform/haunt/decision-nudge chances) -> MON_Response. 'handoff_stream' names the OTHER system's stream that system uses when it acts on the nudge on its own schedule (e.g. POL_War rolls whether the raid-war is declared); the monster table never draws from it. Every rule's magnitude is multiplied by monsters.sim_coupling."
+}

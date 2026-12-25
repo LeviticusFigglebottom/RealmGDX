@@ -1,0 +1,3 @@
+{"id": "wild_vulture", "extends": "crow", "doc": "A vulture of the dry lands: the crow's frame in dun browns, a pale head (cloud L fauna).",
+ "colors": {"coat": "#6a4c34", "wing": "#3e2c20", "beak": "#c8b898", "leg": "#8a7a6a", "sheen": "#8a6a4c", "eye_lit": "#e9e2d2"},
+ "coats": {"dun": {}, "dark": {"colors": {"coat": "#4a3628", "wing": "#2c2018"}}}}

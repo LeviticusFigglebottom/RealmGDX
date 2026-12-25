@@ -1,0 +1,2 @@
+# textgen-preview runs on the standard library; pytest is only for the tests.
+pytest>=7

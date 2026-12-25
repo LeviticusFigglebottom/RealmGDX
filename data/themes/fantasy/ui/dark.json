@@ -1,0 +1,55 @@
+{
+  "format": "realm-ui-skin/1",
+  "schema_version": 1,
+  "id": "dark",
+  "display_name": "Dark Place Override",
+  "scope": "dark",
+  "register": "dark",
+  "ground": {
+    "group": "dwater",
+    "shade_index": 0,
+    "hex": "#1a2a28"
+  },
+  "rot_ground": {
+    "group": "corrupt",
+    "shade_index": 2,
+    "hex": "#2a1430"
+  },
+  "ink": {
+    "group": "chalk",
+    "shade_index": 0,
+    "hex": "#d8d4c8"
+  },
+  "ink_muted": {
+    "group": "fstem",
+    "shade_index": 0,
+    "hex": "#9fb4ac"
+  },
+  "accent": {
+    "group": "coldlamp",
+    "shade_index": 0,
+    "hex": "#c8f0dc"
+  },
+  "metal": {
+    "group": "iron",
+    "shade_index": 1,
+    "hex": "#4a4a4c"
+  },
+  "material": {
+    "kind": "stone",
+    "grain": "stone",
+    "noise_opacity": 0.16
+  },
+  "frame_kind": "double_rule",
+  "corner_ornament": "iron_clamp",
+  "radius": 0,
+  "margin_px": 28,
+  "upright_text": true,
+  "gore_frame_allowed": false,
+  "display_font": "res://fonts/Cinzel-SemiBold.ttf",
+  "body_font": "res://fonts/EBGaramond-Regular.ttf",
+  "body_font_italic": "res://fonts/EBGaramond-Italic.ttf",
+  "body_font_semibold": "res://fonts/EBGaramond-SemiBold.ttf",
+  "label_font": "res://fonts/Cinzel-Regular.ttf",
+  "motif_note": "Cold iron and wet stone override for dungeons, crypts, gallows, plague pits, and rot sites; swaps ground to rot_ground (corrupt) in blighted places; never embeds gore in frame chrome."
+}

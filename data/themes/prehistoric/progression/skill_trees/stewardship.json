@@ -1,0 +1,29 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Keeping",
+    "doc": "Keeping a dwelling and its stores, and those who share them.",
+    "work": "keeping"
+  },
+  "perks": {
+    "stewardship_5a": {
+      "name": "Known by the Elders"
+    },
+    "stewardship_8b": {
+      "name": "Huts by the Gathering-Place"
+    },
+    "stewardship_7b": {
+      "name": "Good Name for Debts"
+    },
+    "stewardship_2b": {
+      "name": "Dues in Advance",
+      "doc": "You can ask a lodger for four weeks at once, for a quarter off: yours now, and nothing until they are lived out."
+    }
+  },
+  "lines": {
+    "act.stewardship.ahead": "Ask for four weeks ahead ({n})",
+    "act.stewardship.ahead.done": "{lodger} gives you {n} for the four weeks to come.",
+    "act.stewardship.ahead.owed": "{lodger} has paid ahead. You would owe {n}, and you have not got it."
+  }
+}

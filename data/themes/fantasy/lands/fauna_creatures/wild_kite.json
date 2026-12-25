@@ -1,0 +1,3 @@
+{"id": "wild_kite", "extends": "crow", "doc": "A kite, buzzard or eagle: the crow's frame in rufous and umber (cloud L fauna).",
+ "colors": {"coat": "#8a4a26", "wing": "#4a3020", "beak": "#d0b050", "leg": "#d0a840", "sheen": "#a8683a", "eye_lit": "#e9e2d2"},
+ "coats": {"rufous": {}, "umber": {"colors": {"coat": "#5a3c26"}}}}

@@ -1,0 +1,389 @@
+{
+  "schema": "realm-biome/1",
+  "id": "laurel_forest",
+  "name": "Laurel Cloudwood",
+  "family": "temperate",
+  "tagline": "Warm, dripping evergreen forest of glossy laurels in standing cloud: tree ferns, bearded branches, red camellias and a canopy that never drops its leaves.",
+  "rollout": "catalogue",
+  "default_weight": 1.3,
+  "habitability": 0.5,
+  "tone": {
+    "whimsy": 0.65,
+    "dread": 0.35
+  },
+  "placement": {
+    "temperature_c": [14, 22],
+    "rainfall": [0.62, 1.0],
+    "elevation_m": [0, 1400],
+    "slope_max": 1.2,
+    "coast": "any",
+    "river": "any",
+    "adjacency": {
+      "prefers": ["olive_terraces", "karst", "jungle", "deepwood"],
+      "avoids": ["desert_dunes", "cactus_scrub"]
+    },
+    "min_patch_km2": 0.5,
+    "layer": "surface"
+  },
+  "terrain": {
+    "base_height_m": 220,
+    "relief_m": 260,
+    "roughness": 0.6,
+    "octaves": 5,
+    "domain_warp": 0.35,
+    "ridge": 0.45,
+    "terrace_m": 0.0,
+    "erosion": 0.65,
+    "features": ["ravines", "waterfalls", "streams", "fallen_trunks"],
+    "strata": [
+      {
+        "group": "dirt",
+        "depth_m": 0.8
+      },
+      {
+        "group": "cloudstone",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": ["dirt", "litter", "path", "pebble", "plank"],
+    "groups": {
+      "laurelfloor": {
+        "hex": ["#36502e", "#405c34", "#2e4628", "#4a663a", "#3a4a2a"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "GRASS"
+      },
+      "laurelleaf": {
+        "hex": ["#24502c", "#2e6034", "#1c4224", "#3c7240", "#5a8a52"],
+        "sway": 0.5,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "laurelbark": {
+        "hex": ["#5e5c48", "#4e4c3a", "#6c6a54", "#43412f"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "WOOD"
+      },
+      "treefern": {
+        "hex": ["#4e8c3a", "#5e9c46", "#427c32", "#70ae56"],
+        "sway": 0.5,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "beardmoss": {
+        "hex": ["#a8b88e", "#96a87c", "#bccaa2"],
+        "sway": 0.95,
+        "glow": false,
+        "surface": "HANG"
+      },
+      "camellia": {
+        "hex": ["#d23c4c", "#f2e6ea", "#e46a8c"],
+        "sway": 0.5,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "cloudstone": {
+        "hex": ["#5c625a", "#4c524a", "#6c726a", "#40463e"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      }
+    },
+    "roles": {
+      "top": "laurelfloor",
+      "sub": "dirt",
+      "deep": "cloudstone",
+      "cliff": "cloudstone",
+      "path": "path",
+      "shore": "pebble",
+      "accent": "camellia"
+    }
+  },
+  "water": {
+    "tint": "#3a7a64",
+    "clarity": 0.85,
+    "behaviour": "flowing",
+    "freezes_in_winter": false
+  },
+  "flora": [
+    {
+      "species": "laurel",
+      "op": "planned:laurel_tree",
+      "density_per_ha": 70,
+      "slope": [0, 1.2],
+      "wetness": [0.4, 1],
+      "altitude": [0, 1],
+      "cluster": 0.6,
+      "scale": [0.8, 1.3],
+      "recipe": "straight taper trunk (laurelbark) ra 4 rb 2, often 2-3 stems from one root; dense rounded fill_blob crown (laurelleaf) radius 9-13 vox stacked twice, height x0.9, so crowns touch into a closed glossy canopy; 1-3 beardmoss hang strands per limb"
+    },
+    {
+      "species": "tree_fern",
+      "op": "planned:tree_fern",
+      "density_per_ha": 25,
+      "slope": [0, 1.0],
+      "wetness": [0.6, 1],
+      "altitude": [0, 1],
+      "cluster": 0.7,
+      "scale": [0.7, 1.2],
+      "recipe": "thin fill_taper stem (laurelbark) ra 2 rb 2 height 2-4 m; at the top 8-12 fronds as fill_taper strokes (treefern) length 6-10 vox fanned out and drooping 30 degrees; under the canopy and along streams"
+    },
+    {
+      "species": "camellia",
+      "op": "bush",
+      "density_per_ha": 8,
+      "slope": [0, 0.8],
+      "wetness": [0.5, 1],
+      "altitude": [0, 1],
+      "cluster": 0.5,
+      "scale": [0.8, 1.2],
+      "palette": {
+        "bush": "laurelleaf",
+        "flower": "camellia"
+      }
+    },
+    {
+      "species": "beard_moss",
+      "op": "planned:hang_curtain",
+      "density_per_ha": 15,
+      "slope": [0, 2.0],
+      "wetness": [0.7, 1],
+      "altitude": [0, 1],
+      "cluster": 0.7,
+      "scale": [0.8, 1.2],
+      "palette": {
+        "hmoss": "beardmoss"
+      }
+    },
+    {
+      "species": "fallen_laurel",
+      "op": "fallen_log",
+      "density_per_ha": 4,
+      "slope": [0, 0.6],
+      "wetness": [0.5, 1],
+      "altitude": [0, 1],
+      "cluster": 0.3,
+      "scale": [0.8, 1.2],
+      "palette": {
+        "bark": "laurelbark"
+      }
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "laurelfloor",
+      "density": 0.8,
+      "where": "flat"
+    },
+    {
+      "group": "litter",
+      "density": 0.4,
+      "where": "canopy_gaps"
+    },
+    {
+      "group": "camellia",
+      "density": 0.04,
+      "where": "spring"
+    },
+    {
+      "group": "pebble",
+      "density": 0.2,
+      "where": "channel_banks"
+    }
+  ],
+  "fauna": {
+    "critters": ["tree_frog", "giant_slug", "salamander", "glow_worm"],
+    "game": ["deer", "boar", "laurel_pigeon"],
+    "birds": ["laurel_pigeon", "firecrest", "buzzard"]
+  },
+  "monsters": [
+    {
+      "species": "dryad_circle",
+      "weight": 2,
+      "family": "fey",
+      "lair": "giant_laurel",
+      "matter_hook": "rooted: fire wounds them, soak heals them",
+      "night_only": false
+    },
+    {
+      "species": "mist_wraith",
+      "weight": 2,
+      "family": "spirit",
+      "lair": "cloud_bank",
+      "matter_hook": "lives in fog: wind or sun thins it to nothing",
+      "night_only": true
+    },
+    {
+      "species": "giant_serpent",
+      "weight": 1,
+      "family": "beast",
+      "lair": "ravine",
+      "matter_hook": "cold-blooded: slow in the cool fog, fast in sun gaps",
+      "night_only": false
+    },
+    {
+      "species": "charcoal_outlaws",
+      "weight": 1,
+      "family": "human",
+      "lair": "charcoal_burners_clearing",
+      "matter_hook": "smoke screens in wet wood",
+      "night_only": false
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 2,
+      "cloudy": 4,
+      "drizzle": 4,
+      "rain": 2,
+      "downpour": 0.8,
+      "storm": 0.4
+    },
+    "fog": 0.75,
+    "wind_mult": 0.7,
+    "light_tint": "#e8f0e0",
+    "sky_tint": "#b4c4c0",
+    "specials": [
+      {
+        "id": "cloud_bank",
+        "weight": 1.2,
+        "doc": "a cloud sits on the forest: 20 m visibility and fine drip from every leaf"
+      }
+    ],
+    "season_amplitude": 0.4
+  },
+  "matter": {
+    "ambient_c": {
+      "day": 20,
+      "night": 13,
+      "season_swing": 4
+    },
+    "humidity": 0.92,
+    "ground_soak": 0.7,
+    "dry_rate_mult": 0.5,
+    "fire_spread_mult": 0.45,
+    "sanctity_bias": 0.1,
+    "notes": "Always dripping: the leaves comb water out of the fog, so the ground never dries and Storm runs along the wet floor; only a long dry wind lets it burn."
+  },
+  "pois": [
+    {
+      "poi": "waterfall_grotto",
+      "weight": 3
+    },
+    {
+      "poi": "giant_tree",
+      "weight": 2
+    },
+    {
+      "poi": "hermit_cottage",
+      "weight": 2
+    },
+    {
+      "poi": "fairy_ring",
+      "weight": 1.5
+    },
+    {
+      "poi": "wishing_well",
+      "weight": 1
+    },
+    {
+      "poi": "charcoal_burners_clearing",
+      "weight": 1.5
+    },
+    {
+      "poi": "woodcutters_camp",
+      "weight": 1
+    },
+    {
+      "poi": "witch_hut",
+      "weight": 1.2
+    },
+    {
+      "poi": "hanging_tree",
+      "weight": 0.8
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["slab", "plank"],
+      "frame": "wood",
+      "roof": "shingle"
+    },
+    "foundation_type": "stone_footing",
+    "roof_styles": [
+      {
+        "style": "shingle",
+        "weight": 5
+      },
+      {
+        "style": "tile_terracotta",
+        "weight": 2
+      }
+    ],
+    "layout_bias": "scattered_farmsteads",
+    "economy": {
+      "grain": 0.6,
+      "meat_fish": 1.0,
+      "timber": 1.4,
+      "stone": 0.8,
+      "iron": 0.5,
+      "cloth": 0.8,
+      "luxury": 1.1,
+      "extended": {
+        "bay_leaf": 1.5,
+        "charcoal": 1.3,
+        "tea": 1.2
+      }
+    },
+    "special_buildings": ["charcoal_kiln", "rain_cistern", "laurel_shrine"],
+    "max_tier": "town",
+    "notes": "Stone-footed houses with steep shingle roofs in clearings, linked by sunken mossy lanes; water is never short."
+  },
+  "quirks": [
+    {
+      "id": "cloud_drip",
+      "kind": "both",
+      "doc": "Fog drip: the canopy combs water from passing cloud, so the floor stays soaked (Storm conducts, fires die back) and fog banks roll in each evening.",
+      "systems": ["weather", "conditions", "matter"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "soak_floor": 0.7,
+        "evening_fog": 0.6
+      }
+    },
+    {
+      "id": "laurel_crowns",
+      "kind": "gameplay",
+      "doc": "Laurel is the leaf of honour: crowns cut here confer legitimacy at games and coronations, and the bay-leaf trade is a lordly right worth fighting over.",
+      "systems": ["chronicle.politics", "chronicle.economy"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "legitimacy": 0.1
+      }
+    },
+    {
+      "id": "bearded_branches",
+      "kind": "visual",
+      "doc": "Grey-green beard moss hangs from every limb and sways in the drip; it hides a still figure at 15 m and shows where the fog lies thickest.",
+      "systems": ["content.flora", "player"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "conceal_m": 15
+      }
+    }
+  ],
+  "ambience": {
+    "music": ["harp_sparse", "flute", "soft_choir"],
+    "day": ["drip", "stream", "pigeon_coo", "frogs"],
+    "night": ["drip", "tree_frogs", "owl"],
+    "tags": ["lush", "misty", "secretive"]
+  },
+  "distinct_from": "A warm evergreen forest wrapped in cloud: glossy laurel canopy, tree ferns and beard moss, dripping all year; the only forest that is both warm and never loses its leaves outside the tropics.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

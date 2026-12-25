@@ -1,0 +1,23 @@
+# Two-player headless script (tests/two_players.sh). "<when> <slot> <verb> args"; see chronicle_cli --players.
+# Both slots join at the same tick: P0 orders them by slot, whatever the submission order.
+y1 0 join s1
+y1 1 join s2
+y1+60 0 focus 1 p1
+y1+60 1 focus 1 p2
+y1+120 0 cmd 2 travel s2
+y1+120 1 cmd 2 pay slot0 30
+y1+180 0 cmd 3 buy s2 0 5
+y1+180 1 cmd 3 rest
+# rejected on purpose: a duplicate seq, a gap, and slot 1 driving slot 0's person
+y1+240 0 cmd 3 rest
+y1+240 1 cmd 9 rest
+y1+240 1 cmd 4 as slot0 travel s1
+# deeds through the same queue: a gift seen by both players
+y1+300 0 deed 4 10 slot1
+y2 0 compress 5 8
+y2 1 compress 5 4
+y3 1 cmd 6 pay slot0 10
+y3+60 1 compress 7 0
+y5 0 leave 6
+y6 0 join s3
+y6+60 0 cmd 7 travel s1

@@ -1,0 +1,27 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Running",
+    "doc": "Running, swimming, climbing; the long trail on foot.",
+    "work": "running"
+  },
+  "perks": {
+    "athletics_3b": {
+      "name": "Long Trek"
+    },
+    "athletics_6b": {
+      "name": "Herd Pace"
+    },
+    "athletics_10b": {
+      "name": "Trail Leader"
+    },
+    "athletics_3a": {
+      "name": "Trail Legs"
+    },
+    "athletics_2b": {
+      "name": "Over the Wall",
+      "doc": "Jump at a wall and you pull yourself up it: a pen's wall or a bank, where others go round. It costs you wind. And a hard landing barely checks you."
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "format": "realm-region-names",
+  "schema_version": 1,
+  "doc": "Names the district banner shows in the country round Belorgard (game/world/region/region_names.gd, docs/slice/b1/READERS.md section 4). Inside Belorgard's square the banner keeps Belorgard's own districts. Outside it, in this order: a hamlet's own name near its pad (`hamlets` only for a hamlet the Chronicle left unnamed); the rise past the plan's bounds (`rise`, one name per side of the valley); the river's banks (`river`, one name per valley); a highroad (`highroad`, one name per quarter of the valley); else the dominant biome at that place (`biomes`, or `default` for a biome without a list), one name per stretch of country some 400 m across. Every choice is drawn from the world seed and the place, never at random. Names are for players: no biome ids, no directions in game terms.",
+  "hamlets": [
+    "Thistlecombe", "Mossbridge", "Hollins End", "Wrenfold", "Brackenholt", "Coldharbour", "Lantern Cross",
+    "Nettlebeck", "Ashwick", "Owlpen", "Fallowmere", "Hob's Hollow"
+  ],
+  "river": [
+    "Banks of the Wendle", "Banks of the Silverrun", "Banks of the Harrowell", "Banks of the Lisk",
+    "Banks of the Mawdry", "Banks of the Glimmerbourne"
+  ],
+  "highroad": [
+    "The King's Highroad", "The Old Drovers' Way", "The Wainwright Road", "The Pilgrims' Road",
+    "The Salt Road", "The Long Causeway", "The Lantern Road", "The Wool Road"
+  ],
+  "rise": [
+    "The Greyfell Rise", "Wolfstair Scarp", "The Stone Teeth", "Thornback Heights", "The Shoulders of Morrow",
+    "The Weeping Crags", "Ravenhowe Slopes", "The Old King's Stair"
+  ],
+  "biomes": {
+    "temperate_meadow": ["Buttercup Leas", "The Gentle Acres", "Larkrise Fields", "Clover Downs", "The Hayward's Meadows", "Sweetgrass Hollow", "Primrose Leas"],
+    "mixed_forest": ["The Hartwood", "Owlsgrove", "Fernhallow Wood", "The Tangled Chase", "Hazelmere Copse", "The Greenmantle"],
+    "deepwood": ["The Elder Dark", "Hollowroot Deeps", "The Gloaming Wood", "Witherbough", "The Whispering Weald", "Grimwood Hollow"],
+    "birch_hills": ["The Silver Knolls", "Paleback Hills", "Ghostbark Rise", "The White Wands", "Lightfall Braes", "Candlebirch Hills"],
+    "pine_upland": ["The Resin Heights", "Blackpine Shoulder", "Windsong Ridge", "The Needlewood", "Cold Hearth Uplands", "Tarnshadow Pines"],
+    "highland_moor": ["Heatherhowe", "The Lonely Moor", "Curlew's Waste", "Peatsmoke Fell", "The Barren Crown", "Mistwold"],
+    "lakeland": ["The Glass Waters", "Swanmere Shore", "Reedwater Reach", "The Still Meres"],
+    "blossom_vale": ["The Petal Vale", "Queen's Orchard", "Honeyblossom Dell", "The Rosewild"],
+    "witchwood": ["The Crooked Wood", "Hagsthorn", "The Wood That Listens", "Blackbriar Tangle"],
+    "fen": ["The Sullen Fen", "Bitternmire", "Lanternbog", "The Drowned Acres"],
+    "salt_marsh": ["The Brine Flats", "Samphire Reach", "Gullcry Marsh"],
+    "chalk_downs": ["The White Downs", "Skylark Down", "The Giant's Back", "Flintcombe Down"],
+    "alpine": ["The Frostcrowns", "Eagle's Throne", "The High Snows"],
+    "glacier": ["The Long Ice", "The Frozen Stair", "Winter's Tongue"],
+    "taiga": ["The Snowpine Reaches", "Wolfwinter Wood", "The Frostbark"],
+    "tundra": ["The Pale Waste", "Bonewind Flats", "The Hushed Plain"],
+    "redrock_canyon": ["The Red Gorges", "Emberwall Canyon", "The Rust Clefts"],
+    "badlands": ["The Broken Lands", "Thirstrock", "The Scoured Hills"],
+    "steppe": ["The Wide Grass", "Windmane Steppe", "The Sea of Grass"],
+    "savanna": ["The Golden Plain", "Lionsgrass", "The Sunwide"],
+    "desert_dunes": ["The Burning Sands", "Duneshadow", "The Restless Sea"],
+    "oasis": ["The Palm Shade", "Sweetwell", "The Green Mercy"],
+    "ashlands": ["The Cinder Fields", "Smokefall", "The Ashen Reach"],
+    "obsidian_fields": ["The Black Glass", "Shardplain", "The Night-Stone Fields"],
+    "fungal_forest": ["The Mushroom Halls", "Sporelight Wood", "The Capwood"],
+    "crystal_barrens": ["The Singing Stones", "Prismwaste", "The Glimmer Barrens"],
+    "blighted_land": ["The Withering", "Rotfield", "The Grey Sorrow"],
+    "necropolis_plain": ["The Field of Cairns", "Barrowdown", "The Quiet Kings' Plain"],
+    "warscar": ["The Old Battlefield", "Ravens' Harvest", "The Broken Banners"],
+    "coastal_cliffs": ["The Gull Cliffs", "Stormedge", "The Sea Wall"],
+    "archipelago": ["The Scattered Isles", "Seastack Sound", "The Hundred Rocks"],
+    "mangrove": ["The Rootwater", "Tanglemangrove", "The Wading Wood"],
+    "jungle": ["The Green Deep", "Vinehall", "The Humming Wilds"],
+    "river_delta": ["The Many Mouths", "Silt Reaches", "The Braided Water"],
+    "skyshard_reach": ["The Shard Reach", "Stargrave", "The Floating Stones"],
+    "karst": ["The Needle Spires", "Hollowstone", "The Sinkhole Downs"],
+    "olive_terraces": ["The Olive Steps", "Whitewall Hills", "The Cypress Rise"],
+    "laurel_forest": ["The Dripping Wood", "Laurelmist", "The Cloud Holt"],
+    "cactus_scrub": ["The Thorn Flats", "Caliche Reach", "The Spine Country"]
+  },
+  "default": ["The Wild Country", "The Far Reaches", "The Quiet Lands", "The Borderwold"]
+}

@@ -1,0 +1,10 @@
+{
+ "kinds": {
+  "feud": {
+   "core_index": 1,
+   "pois": [
+    "standing_stone"
+   ]
+  }
+ }
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "realm-combat/1",
+  "id": "service",
+  "version": 1,
+  "doc": "Enlisting in a realm's host (game/combat/service/, ServiceTerms, ServiceLog, ValleyService; docs/cloud/u/ENLIST.md). A recruiting serjeant stands by the training yard; the interact key there opens his card. A term of one of `terms` days for a daily wage by rank, a bounty at signing, a roll to answer every roll_every_days at the post (the pay is handed over there), and the march when the host is called out (battle_pay_days days' wage on top for each battle stood). Numbers only: every word is data/themes/<theme>/realm/service_words.json. `pay_mult` multiplies wages and bounties (a host may override it with player.service_pay_mult in its config overrides; 0 = nobody is taken on).",
+  "pay_mult": 1.0,
+  "post": {
+    "doc": "Where the serjeant stands: offset_from_yard from the training yard's centre; the key works within reach_m.",
+    "offset_from_yard": [17.0, 0.0, 9.5],
+    "reach_m": 2.4,
+    "kit": {"gear_kit": "sergeant", "archetype": "arming_sword", "tier": "iron", "shield": ""},
+    "banner_rgb": [0.2, 0.32, 0.62]
+  },
+  "terms": [
+    {"days": 7, "bounty_cp": 20},
+    {"days": 30, "bounty_cp": 60}
+  ],
+  "ranks": [
+    {"id": "footman", "wage_cp": 10, "men": 0, "marks": 0, "battles": 0, "voice": false},
+    {"id": "file_leader", "wage_cp": 15, "men": 2, "marks": 4, "battles": 1, "voice": false},
+    {"id": "serjeant", "wage_cp": 22, "men": 4, "marks": 9, "battles": 2, "voice": true}
+  ],
+  "marks": {
+    "doc": "What the line counts: a battle stood to its end, the field won, enemies he and his men brought down (only those WarTip counted, at most max_kills a battle), and being carried off it wounded.",
+    "stood": 2, "won": 1, "kill": 1, "max_kills": 3
+  },
+  "men_kit": {"archetype": "falchion", "tier": "iron", "shield": "buckler", "gear_kit": "watch", "role": "guard",
+    "hp": 70.0, "attack_damage": 11.0, "armor_pierce": 0.10, "poise_damage": 12.0, "move_speed": 3.5},
+  "roll_every_days": 3,
+  "absent_after_days": 6,
+  "max_accrue_days": 30,
+  "call": {
+    "doc": "The drum: a warning notice_h hours ahead (fewer when the enemy is nearer, never under one), then the card; unanswered for grace_h hours is a missed muster. Hosts farther apart than reach_km are not called for; the same two hosts not again for again_h hours. When the realm's host lies before an enemy town and no enemy host is near, a company is called to its lines every lines_again_h hours (walked at walk_km_h) and the garrison sallies (a slice of at least sally_min men).",
+    "reach_km": 8.0, "notice_h": 3, "close_km_h": 1.2, "grace_h": 3, "again_h": 24, "lines_again_h": 72, "walk_km_h": 0.6, "sally_min": 20
+  },
+  "battle_pay_days": 1,
+  "miss_fine_days": 2,
+  "miss_limit": 2,
+  "desert": {
+    "fine_days": 5, "min_days_left": 2, "victim_report_to": "garren_pike",
+    "ledger_deed": "betray_ally", "ledger_magnitude": 1.0, "amend_magnitude": 0.5
+  },
+  "discharge": {"cp_per_day": 2, "cp_per_battle": 10, "ledger_deed": "civic_service", "ledger_magnitude": 1.0},
+  "battle_deed": {"ledger_deed": "defend_town", "ledger_magnitude": 0.4},
+  "banners_max": 3,
+  "reach_km": 12.0
+}

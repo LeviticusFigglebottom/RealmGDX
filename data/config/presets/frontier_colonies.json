@@ -1,0 +1,38 @@
+{
+  "format": "realm-config-preset",
+  "schema_version": 2,
+  "id": "frontier_colonies",
+  "label": "Frontier Colonies",
+  "home_land": "deepwood",
+  "inherits": "old_empire",
+  "pitch": "Independent settlements carving out the wild.",
+  "overrides": {
+    "combat.arms_level": 1.5,
+    "settlement.density": 0.7,
+    "settlement.size_distribution": "many_small",
+    "settlement.max_tier": "town",
+    "politics.realm_count": [0, 0],
+    "politics.minor_realms": [0, 0],
+    "politics.max_realm_share": 0.18,
+    "politics.admin_capacity_mult": 0.8,
+    "politics.plot_rate": "low",
+    "politics.war_frequency": "low",
+    "politics.war_curve": "rising",
+    "politics.independents": ["colonies", "free_holds"],
+    "politics.colony_founding": 2.0,
+    "monsters.pressure": "high",
+    "magic.prevalence": "rare",
+    "world.dungeon_density": 1.2,
+    "world.wilderness_share": 0.6,
+    "content.ruin_frequency": 1.6,
+    "history.epoch_years": 40,
+    "travel.encounter_rate": 1.3,
+    "content.age_bias": -0.5,
+    "biomes.weights": {
+      "deepwood": 1.6,
+      "taiga": 1.4,
+      "jungle": 1.4,
+      "temperate_meadow": 0.6
+    }
+  }
+}

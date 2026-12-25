@@ -1,0 +1,47 @@
+[
+  {
+    "enc": "bandits",
+    "enemy_swings_per_fight": 7.0,
+    "guard_breaks_per_fight": 0.0,
+    "hits_per_fight": 9.1,
+    "hits_taken_per_fight": 3.5,
+    "mean_hp_left": 0.1,
+    "mean_time_s": 14.7,
+    "parries_per_fight": 0.0,
+    "policy": "careless",
+    "ripostes_per_fight": 1.5,
+    "runs": 8,
+    "staggers_per_fight": 2.0,
+    "win_rate": 0.5
+  },
+  {
+    "enc": "bandits",
+    "enemy_swings_per_fight": 9.8,
+    "guard_breaks_per_fight": 0.3,
+    "hits_per_fight": 13.5,
+    "hits_taken_per_fight": 2.8,
+    "mean_hp_left": 0.45,
+    "mean_time_s": 24.8,
+    "parries_per_fight": 0.5,
+    "policy": "new",
+    "ripostes_per_fight": 2.1,
+    "runs": 8,
+    "staggers_per_fight": 3.9,
+    "win_rate": 1.0
+  },
+  {
+    "enc": "bandits",
+    "enemy_swings_per_fight": 9.9,
+    "guard_breaks_per_fight": 0.0,
+    "hits_per_fight": 14.0,
+    "hits_taken_per_fight": 2.1,
+    "mean_hp_left": 0.55,
+    "mean_time_s": 24.7,
+    "parries_per_fight": 0.8,
+    "policy": "skilled",
+    "ripostes_per_fight": 2.9,
+    "runs": 8,
+    "staggers_per_fight": 4.6,
+    "win_rate": 1.0
+  }
+]

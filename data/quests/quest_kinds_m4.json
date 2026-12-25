@@ -1,0 +1,260 @@
+{
+  "format": "realm-quest-kinds",
+  "schema_version": 1,
+  "milestone": "M4",
+  "doc": "The first six QuestInstance kinds (GAME_PLAN 6, M4: 'Situations -> the first 6 quest kinds with beat templates, including one that can go moot with a visible clock'). A QuestInstance = Situation + giver + goal predicate + suggested approaches + stakes per approach + optional twist (SIM_CONTRACT 6.11 Quest row: {situation, giver, player, beat, twist, approach_stakes[4], state}). Every kind resolves by predicate, so ANY approach counts, including ones not listed. All six can go moot; recover_caravan is the M4 showcase for the visible moot clock.",
+  "shared": {
+    "offer_paths": ["giver approaches the player when urgency >= 0.5 and opinion of player >= -20", "player asks 'work' or 'rumours' in dialogue", "notice board decal in the market (job_sources.json)", "overheard bark near the place (Bubble only)"],
+    "accept": "Accepting writes a Quest row and an Info row (memory) for the giver: 'the stranger promised'. Declining writes nothing. Accepting two quests with opposite predicates is allowed and remembered.",
+    "reward_formula": "pay = clamp(stakes * offer_mult(stance) * giver.wealth * 0.08, 5, giver.wealth * 0.5) * quests.reward_scale; draw an extra item from the giver's possessions with QST_Reward (scale dungeon.loot_richness) when stance is desperate.",
+    "reward_stream": "QST_Reward",
+    "reward_knob": "dungeon.loot_richness (bound by contract); proposed quests.reward_scale",
+    "approach_stakes_slots": "Quest.approach_stakes[4] stores the 4 suggested approaches' reputation stake (fx) shown to the player, e.g. 'the guild will frown on bribery'.",
+    "journal_hints": {
+      "full": "Objective line, map marker on the place, the clock stage name and days left, each suggested approach as a bullet.",
+      "light": "Objective line and the place name; days left shown as words ('soon', 'any day now'); no marker until the player has visited.",
+      "none": "Only what the giver said, quoted. The player keeps their own notes."
+    }
+  },
+  "kinds": [
+    {
+      "id": "relieve_shortage",
+      "situation_kind": "shortage",
+      "fun": "The board says bread is three times its price. You can fix that, and the board will tell you that you did.",
+      "m4_proof": "Deliver grain during a famine. Within 1-3 sessions: price board falls, the soup line disappears, the baker greets you by name, a ballad line in the inn, and the lord's opinion moves.",
+      "givers": [
+        {"filter": {"role": "official", "same_settlement": true}, "weight": 3, "voice": "duty"},
+        {"filter": {"role": "merchant", "trait": {"greedy": "<= 20"}}, "weight": 2, "voice": "worry"},
+        {"filter": {"role": "priest"}, "weight": 2, "voice": "mercy"},
+        {"filter": {"role": "farmer", "household_food_days": "< 2"}, "weight": 1, "voice": "plea"}
+      ],
+      "giver_draw": {"stream": "QST_Beat", "knob": "quests.density"},
+      "goal": {"field": "settlement.stock", "target": "$place", "arg": "$tag", "cmp": ">=", "value": 8.0, "doc": "8 days of demand. The amount needed is shown in the journal as a cart-load count (stock deficit / 1 cart)."},
+      "suggested": [
+        {"approach": "deliver", "pitch": "buy where it's cheap and bring it here", "stake": {"settlement_opinion": 15, "fame": 0.5}},
+        {"approach": "expose", "pitch": "someone is sitting on full sacks; prove it", "stake": {"settlement_opinion": 12, "hoarder_opinion": -60}, "requires_cause": "hoarder"},
+        {"approach": "fight", "pitch": "clear the road so the caravans come back", "stake": {"settlement_opinion": 10, "fame": 0.4}, "requires_cause": "road_threat"},
+        {"approach": "pay", "pitch": "fund a relief cart from the next town", "stake": {"settlement_opinion": 12, "wealth": "-cost"}}
+      ],
+      "also_counts": ["steal from the hoarder and hand it out (theft, but beloved)", "escort an existing caravan here (deliver via party.at)", "labour: repair the broken mill so local grain can be milled (tag stock rises by recipe)", "elemental: thaw the frozen river so barges arrive", "relocate: lead the hungriest households to a town with food (demand falls)"],
+      "outcomes": [
+        {"id": "relieved_gift", "when": "deliver/pay with price <= 1.2x base", "consequence": "shortage.relieved_gift"},
+        {"id": "relieved_profit", "when": "deliver sold at > 2.5x base", "consequence": "shortage.relieved_profiteer"},
+        {"id": "relieved_hoarder_exposed", "when": "expose", "consequence": "shortage.hoarder_exposed"},
+        {"id": "relieved_by_theft", "when": "steal then gift", "consequence": "shortage.robin_hood"},
+        {"id": "relieved_road_cleared", "when": "fight/clear threat then caravans arrive", "consequence": "threat.cleared_force"},
+        {"id": "worsened_arson", "when": "player Arson on bld.granary/bld.warehouse in this settlement", "consequence": "shortage.granary_burned"},
+        {"id": "moot", "when": "predicate true, no player Deed in chain", "consequence": "generic.moot"},
+        {"id": "failed", "when": "due reached", "consequence": "shortage.famine"}
+      ],
+      "templates": ["hidden_culprit", "the_proud_refuse", "third_party_opposes", "lying_giver", "too_late_already", "ambition_ladder", "weather_turns", "plague_house"],
+      "clock": {"ladder": "standard", "base_days": [6, 10]},
+      "rewards": {"pay": true, "favour_bond": "official gives a debt bond in the player's favour (a future 'ask' verb)", "titles": "at fame >= 2 in this settlement: a toast in the inn names you"}
+    },
+    {
+      "id": "clear_threat",
+      "situation_kind": "threat",
+      "fun": "There are torches on the hill at night. Go up and find out who holds them.",
+      "m4_proof": "Kill the bandit captain. Within 1-3 sessions: raids stop, the road traffic returns (caravans visible), the captain's sword appears on the tavern wall or in your hand with history, his widow in the camp curses you, the safety number shows as fewer guards and open shutters.",
+      "givers": [
+        {"filter": {"role": "guard"}, "weight": 3, "voice": "duty"},
+        {"filter": {"role": "official"}, "weight": 2, "voice": "duty"},
+        {"filter": {"role": ["farmer", "herder"], "lost_to_raid": true}, "weight": 3, "voice": "anger"},
+        {"filter": {"role": "merchant", "caravan_raided": true}, "weight": 2, "voice": "worry"}
+      ],
+      "giver_draw": {"stream": "QST_Beat", "knob": "quests.density"},
+      "goal": {"field": "site.threat", "target": "$subject0", "cmp": "<", "value": 0.2},
+      "threat_maths": "site.threat = clamp(occupant strength * hunger * (1 - morale_broken) * leader_factor, 0, 1). leader_factor = 1.0 alive, 0.45 dead (the band scatters unless a Loyal >= 40 lieutenant takes over: then 0.8 and a new leader notable is promoted). Recruiting or relocating sets occupant = 0 (threat 0).",
+      "suggested": [
+        {"approach": "fight", "pitch": "go up there and end it", "stake": {"settlement_opinion": 15, "fame": 0.6}},
+        {"approach": "duel", "pitch": "their captain is proud; call him out", "stake": {"fame": 0.9}, "requires": "leader Bold >= 0 or Hot >= 40"},
+        {"approach": "bribe", "pitch": "pay them to move on (the council will chip in)", "stake": {"settlement_opinion": 5, "guard_opinion": -10}},
+        {"approach": "expose", "pitch": "find out who is feeding them and tell the lord", "stake": {"lord_opinion": 15}, "requires_template": "the_bigger_fish"}
+      ],
+      "also_counts": ["recruit them as your war band", "relocate them (escort deserters to another realm)", "persuade them to stop (sympathetic_target)", "elemental: burn the camp's palisade or flood the den", "sanctify for undead lairs", "starve them: cut their supply (they leave when hunger > 0.9)", "lure a rival monster pack into them (MON_Migrate pressure)"],
+      "outcomes": [
+        {"id": "cleared_force", "when": "fight/ambush/elemental with occupants killed", "consequence": "threat.cleared_force"},
+        {"id": "cleared_leader_slain", "when": "leader killed, band scattered", "consequence": "threat.leader_slain"},
+        {"id": "cleared_mercy", "when": "persuade/relocate/recruit with occupants alive", "consequence": "threat.cleared_mercy"},
+        {"id": "cleared_bribe", "when": "bribe", "consequence": "threat.paid_off"},
+        {"id": "cleared_sanctify", "when": "sanctify an undead lair", "consequence": "threat.sanctified"},
+        {"id": "collateral", "when": "any, plus a Kill/Arson of a non-target in the blame chain", "consequence": "threat.collateral"},
+        {"id": "moot", "when": "patrol/rival/migration", "consequence": "generic.moot"},
+        {"id": "failed", "when": "3 strikes", "consequence": "threat.escalated"}
+      ],
+      "templates": ["sympathetic_target", "wrong_monster", "the_bigger_fish", "rival_adventurer", "the_price_of_mercy", "trap_reward", "lying_giver", "the_informant", "weather_turns", "grave_robbers", "battlefield_scavengers"],
+      "clock": {"ladder": "recurring", "base_days": [3, 6]},
+      "rewards": {"pay": true, "loot": "camp loot table (CNT_Loot) + leader's weapon as a unique Item with history 'taken from <leader> at <site>'", "rank": "guard faction standing +"}
+    },
+    {
+      "id": "recover_caravan",
+      "situation_kind": "caravan_missing",
+      "fun": "Read the road. Every caravan is a real Party, so the trail is real: the ruts, the broken axle, the one survivor hiding at the shepherd's hut.",
+      "m4_proof": "The M4 visible moot clock. The merchant posts a notice with a deadline; each day the price of the cargo tag at the destination ticks up on the board; at crisis he hires a rival sellsword (a visible NPC who leaves town on the road) who may get there first. If the rival wins, the rumour names him and the merchant pays him in front of you.",
+      "givers": [
+        {"filter": {"role": "merchant", "owns_party": "$subject0"}, "weight": 4, "voice": "worry"},
+        {"filter": {"kin_of": "driver"}, "weight": 2, "voice": "plea"},
+        {"filter": {"role": "official", "cargo_tag": "food"}, "weight": 1, "voice": "duty"}
+      ],
+      "giver_draw": {"stream": "QST_Beat", "knob": "quests.density"},
+      "goal": {"any": [
+        {"field": "party.at", "target": "$subject0", "cmp": "at", "value": "$goal"},
+        {"field": "party.cargo", "target": "$subject0", "arg": "$tag", "cmp": ">=", "value": "0.6 * original"},
+        {"field": "item.holder", "target": "$cargo_items", "cmp": "==", "value": "$giver"}
+      ]},
+      "trail": {
+        "doc": "Clues are real world state placed as Bubble anchors along the Party's last route segment. Each clue is an Info row source when inspected.",
+        "clues": [
+          {"id": "ruts_off_road", "when": "taken", "surface": "voxel: deep wheel ruts leaving the road into trees"},
+          {"id": "broken_wheel", "when": "breakdown or ambush", "surface": "voxel: a spoked wheel in the ditch"},
+          {"id": "spilled_cargo", "when": "taken", "surface": "voxel: split sacks/crates of the cargo tag"},
+          {"id": "survivor", "when": "taken and a driver fled (bold <= -20)", "surface": "an NPC at the nearest shepherd_hut/hermit_cottage who tells what he saw"},
+          {"id": "crows", "when": "drivers killed", "surface": "carrion birds circling (gore per content.gore)"},
+          {"id": "black_market_sale", "when": "boil+, cargo being sold", "surface": "price for the tag dips in a nearby town; a fence with suspiciously many sacks"}
+        ]
+      },
+      "suggested": [
+        {"approach": "fight", "pitch": "take it back from whoever has it", "stake": {"merchant_opinion": 20, "fame": 0.4}},
+        {"approach": "pay", "pitch": "if they want ransom, I'll pay what's fair", "stake": {"merchant_opinion": 10}},
+        {"approach": "deliver", "pitch": "if it's just stuck, get it moving", "stake": {"merchant_opinion": 15}},
+        {"approach": "inform", "pitch": "at least tell me what happened to my men", "stake": {"kin_opinion": 15}}
+      ],
+      "also_counts": ["steal the cargo back from the fence", "expose the fence to the guards", "labour: repair the wheel, clear the rockfall, rebuild the bridge", "elemental: freeze the flooded ford so the carts can cross"],
+      "outcomes": [
+        {"id": "recovered_intact", "when": "party reaches goal with >= 90% cargo", "consequence": "caravan.recovered"},
+        {"id": "recovered_partial", "when": "60-90% cargo", "consequence": "caravan.recovered_partial"},
+        {"id": "drivers_saved", "when": "drivers rescued, cargo lost", "consequence": "caravan.drivers_saved"},
+        {"id": "fate_told", "when": "inform only", "consequence": "caravan.fate_told"},
+        {"id": "kept_cargo", "when": "player holds the cargo and sells it elsewhere", "consequence": "caravan.kept_cargo"},
+        {"id": "moot_rival", "when": "the hired rival recovers it", "consequence": "generic.moot_rival"},
+        {"id": "moot", "when": "arrives on its own / patrol", "consequence": "generic.moot"},
+        {"id": "failed", "when": "due", "consequence": "caravan.lost"}
+      ],
+      "moot_showcase": {
+        "visible_steps": [
+          {"stage": "simmer", "surface": "notice on the board with the due day written on it"},
+          {"stage": "boil", "surface": "cargo tag price +15%/day on the destination board; merchant paces outside his shop (anchor)"},
+          {"stage": "crisis", "surface": "merchant hires a rival: a promoted sellsword notable with a visible quirk leaves by the road gate (a real Party you can follow, race or join)"},
+          {"stage": "due_or_rival_success", "surface": "rival returns with the carts; merchant pays him in the market; tavern bark 'did you hear, <rival> brought back the wagons'"}
+        ],
+        "rival_draw": {"stream": "QST_Moot", "knob": "quests.clock_speed", "doc": "Rival's success chance per day = 0.25 * rival skill/100 * (1 - takers' strength); the rival is a real Party so the player can also meet, help or ambush him."}
+      },
+      "templates": ["inside_man", "rival_adventurer", "sympathetic_target", "weather_turns", "too_late_already", "trap_reward", "the_bigger_fish", "cursed_item"],
+      "clock": {"ladder": "standard", "base_days": [4, 7]},
+      "rewards": {"pay": true, "goods": "a share of the cargo (10%) at the merchant's discretion (Generous >= 30)", "trade_discount": "merchant prices -10% for the player for 60 days"}
+    },
+    {
+      "id": "end_feud",
+      "situation_kind": "feud",
+      "fun": "Both families will talk to you. Both are a bit right. The fence between their fields will be mended, burned or moved, and you decide which.",
+      "m4_proof": "The M4 'one rivalry that can escalate to raids'. Each strike is a visible event (a broken fence, a burned haystack, a brawl). Ending it in peace puts both heads at one tavern table; taking a side changes who owns the contested field (owner change visible on the farmstead's look).",
+      "givers": [
+        {"filter": {"is_subject": 0}, "weight": 3, "voice": "grievance", "goal_variant": "win_for_A"},
+        {"filter": {"is_subject": 1}, "weight": 3, "voice": "grievance", "goal_variant": "win_for_B"},
+        {"filter": {"role": ["priest", "official"], "trait": {"kind": ">= 20"}}, "weight": 2, "voice": "peace", "goal_variant": "peace"},
+        {"filter": {"kin_of": "subject", "trait": {"kind": ">= 40"}}, "weight": 1, "voice": "plea", "goal_variant": "peace"}
+      ],
+      "giver_draw": {"stream": "QST_Beat", "knob": "quests.density"},
+      "goal_variants": {
+        "peace": {"all": [{"field": "person.opinion_of", "arg": "$subject0->$subject1", "cmp": ">=", "value": 0}, {"field": "person.opinion_of", "arg": "$subject1->$subject0", "cmp": ">=", "value": 0}]},
+        "win_for_A": {"any": [{"field": "person.at", "target": "$subject1", "cmp": "!=", "value": "$place"}, {"field": "event.exists", "arg": "contested_owner=$subject0", "cmp": "==", "value": 1}, {"field": "person.alive", "target": "$subject1", "cmp": "dead"}]},
+        "win_for_B": {"any": [{"field": "person.at", "target": "$subject0", "cmp": "!=", "value": "$place"}, {"field": "event.exists", "arg": "contested_owner=$subject1", "cmp": "==", "value": 1}, {"field": "person.alive", "target": "$subject0", "cmp": "dead"}]}
+      },
+      "suggested": [
+        {"approach": "mediate", "pitch": "get them in one room", "stake": {"both_opinion": 10, "fame": 0.4}, "for": ["peace"]},
+        {"approach": "expose", "pitch": "find who really broke the fence", "stake": {"culprit_opinion": -50}, "for": ["peace", "win_for_A", "win_for_B"]},
+        {"approach": "threaten", "pitch": "make them back down", "stake": {"target_opinion": -40}, "for": ["win_for_A", "win_for_B"]},
+        {"approach": "sabotage", "pitch": "teach them a lesson they'll see from the road", "stake": {"infamy": 0.4}, "for": ["win_for_A", "win_for_B"], "doc": "The M4 'burn the granary' path: the player may burn the rival's barn or granary. It is arson, it is remembered and it may start a shortage."}
+      ],
+      "also_counts": ["pay the debt that started it", "find the deed of the field (lost_item) and bring it to the lord", "arrange a marriage (template love_across_lines)", "duel the hot-headed son", "relocate the weaker household to a new farm elsewhere"],
+      "mediation_maths": "Each mediate attempt: success if speech + Presence + 20*(shared quirk) - |Hot|/4 of the angrier head > opinion gap/2. A success moves both directed edges by +20 * people.opinion_volatility. A failure by more than 30 is a public scene: strike counter +1.",
+      "outcomes": [
+        {"id": "peace", "when": "peace variant met", "consequence": "feud.peace"},
+        {"id": "peace_marriage", "when": "peace via spouse bond", "consequence": "feud.marriage"},
+        {"id": "won_by_law", "when": "expose/lord judged", "consequence": "feud.won_by_law"},
+        {"id": "won_by_force", "when": "threaten/sabotage/kill", "consequence": "feud.won_by_force"},
+        {"id": "blood_feud", "when": "a Kill in the chain", "consequence": "feud.blood"},
+        {"id": "moot", "when": "priest, marriage, death of age", "consequence": "generic.moot"},
+        {"id": "failed", "when": "3 strikes", "consequence": "feud.escalated"}
+      ],
+      "templates": ["double_hire", "old_debt_old_wound", "love_across_lines", "false_accusation", "lying_giver", "third_party_opposes", "ambition_ladder"],
+      "clock": {"ladder": "recurring", "base_days": [4, 7]},
+      "rewards": {"pay": "from the winning side, or both sides at half for peace", "land": "win variants: the winner may offer the player grazing or a stall (property-lite: a stash chest in their barn)"}
+    },
+    {
+      "id": "settle_debt",
+      "situation_kind": "debt",
+      "fun": "Money is personal here. You can be the bailiff, the benefactor or the burglar who steals the ledger.",
+      "m4_proof": "A debt you settle changes a house you can see: the cow stays in the byre, or the bailiff carts out the loom and the family moves into the lean-to.",
+      "givers": [
+        {"filter": {"is_subject": "creditor"}, "weight": 3, "voice": "collect", "goal_variant": "collect"},
+        {"filter": {"is_subject": "debtor"}, "weight": 2, "voice": "plea", "goal_variant": "free"},
+        {"filter": {"kin_of": "debtor"}, "weight": 2, "voice": "plea", "goal_variant": "free"}
+      ],
+      "giver_draw": {"stream": "QST_Beat", "knob": "quests.density"},
+      "goal_variants": {
+        "collect": {"any": [{"field": "debt.balance", "cmp": "<=", "value": 0, "paid_to": "$giver"}, {"field": "item.holder", "target": "$collateral", "cmp": "==", "value": "$giver"}]},
+        "free": {"any": [{"field": "debt.balance", "cmp": "<=", "value": 0}, {"field": "person.bond", "arg": "debt", "cmp": "==", "value": 0}]}
+      },
+      "suggested": [
+        {"approach": "pay", "pitch": "settle it yourself", "stake": {"debtor_opinion": 30, "wealth": "-balance"}, "for": ["free", "collect"]},
+        {"approach": "persuade", "pitch": "convince the creditor to forgive or wait", "stake": {"creditor_opinion": -5, "debtor_opinion": 20}, "for": ["free"]},
+        {"approach": "threaten", "pitch": "lean on whoever is in the way", "stake": {"infamy": 0.3}, "for": ["free", "collect"]},
+        {"approach": "labour", "pitch": "work the debt off (days of work at the creditor's)", "stake": {"debtor_opinion": 20}, "for": ["free"]}
+      ],
+      "also_counts": ["steal and burn the ledger (debt bond erased if the creditor is a Household; a faction keeps copies)", "expose the creditor's usury to the lord (if law caps interest)", "win the money at dice for the debtor (vice)", "help the debtor flee (relocate: becomes missing_person for the creditor)", "find the lost heirloom that would cover it (lost_item)"],
+      "outcomes": [
+        {"id": "paid_by_player", "when": "pay", "consequence": "debt.paid_by_player"},
+        {"id": "forgiven", "when": "persuade", "consequence": "debt.forgiven"},
+        {"id": "collected", "when": "collect variant", "consequence": "debt.collected"},
+        {"id": "worked_off", "when": "labour", "consequence": "debt.worked_off"},
+        {"id": "ledger_burned", "when": "steal/sabotage", "consequence": "debt.ledger_burned"},
+        {"id": "debtor_fled", "when": "relocate", "consequence": "debt.debtor_fled"},
+        {"id": "moot", "when": "dice, amnesty, creditor death", "consequence": "generic.moot"},
+        {"id": "failed", "when": "due", "consequence": "debt.seized"}
+      ],
+      "templates": ["old_debt_old_wound", "trap_reward", "lying_giver", "the_proud_refuse", "gibbet_debt", "ambition_ladder"],
+      "clock": {"ladder": "standard", "base_days": [8, 14]},
+      "rewards": {"pay": "collect: 10-20% of balance; free: the debtor's household gives food, a bed, and a debt bond in the player's favour"}
+    },
+    {
+      "id": "find_missing",
+      "situation_kind": "missing_person",
+      "fun": "Ask around, follow the trail, and decide what to do when you find them, because some don't want to come back.",
+      "m4_proof": "The empty chair at the table is a voxel fact; bring them home and it is filled, with a family meal anchor the next evening.",
+      "givers": [
+        {"filter": {"bond_to": "$subject0", "bond": ["kin", "spouse", "lover"]}, "weight": 4, "voice": "plea"},
+        {"filter": {"employer_of": "$subject0"}, "weight": 1, "voice": "worry"},
+        {"filter": {"role": "official", "subject_notable": true}, "weight": 1, "voice": "duty"}
+      ],
+      "giver_draw": {"stream": "QST_Beat", "knob": "quests.density"},
+      "goal": {"any": [
+        {"field": "person.at", "target": "$subject0", "cmp": "at", "value": "$home"},
+        {"field": "event.exists", "arg": "Inform(kin_informed_of_fate, about=$subject0)", "cmp": "==", "value": 1}
+      ]},
+      "trail": {
+        "doc": "Every witness who saw the missing person holds an Info row about their passing (PPL_Witness at the time they left). Asking 'people -> <name>' in dialogue returns the fact with the holder's confidence and distortion (Deceitful witnesses mislead).",
+        "clue_kinds": ["witness_fact", "dropped_item (a shawl on a bramble)", "footprints (taiga tracks_persist quirk keeps them longer)", "the POI the Situation names", "a letter left behind (if fled willingly)"]
+      },
+      "suggested": [
+        {"approach": "rescue", "pitch": "bring them home, whatever it takes", "stake": {"giver_opinion": 30, "fame": 0.6}},
+        {"approach": "pay", "pitch": "if someone holds them, I can pay", "stake": {"giver_opinion": 20}},
+        {"approach": "inform", "pitch": "even if it's bad news, I need to know", "stake": {"giver_opinion": 15}},
+        {"approach": "persuade", "pitch": "if they left on their own, talk to them", "stake": {"giver_opinion": 20, "subject_opinion": 10}}
+      ],
+      "also_counts": ["relocate (help them stay away and lie to the family: a Lie Deed)", "fight their takers", "escort them home past danger"],
+      "outcomes": [
+        {"id": "returned_alive", "when": "home", "consequence": "missing.returned"},
+        {"id": "returned_unwilling", "when": "home against their wish (threaten/force)", "consequence": "missing.returned_unwilling"},
+        {"id": "found_dead_told", "when": "inform of death", "consequence": "missing.found_dead"},
+        {"id": "let_go", "when": "player tells the family the truth: they chose to leave", "consequence": "missing.let_go"},
+        {"id": "covered_for", "when": "player lies to the family", "consequence": "missing.covered_for"},
+        {"id": "moot", "when": "search party or walked home", "consequence": "generic.moot"},
+        {"id": "failed", "when": "due", "consequence": "missing.lost"}
+      ],
+      "templates": ["doesnt_want_found", "ticking_hostage", "love_across_lines", "lying_giver", "the_informant", "the_last_heir", "the_quiet_cult", "plague_house"],
+      "clock": {"ladder": "standard", "base_days": [5, 9]},
+      "rewards": {"pay": true, "gift": "an heirloom from the family with history 'given in thanks for <subject>'", "companion": "the rescued person may offer to join if opinion >= 60 and traits fit (Bold >= 0)"}
+    }
+  ]
+}

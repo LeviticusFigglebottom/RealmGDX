@@ -1,0 +1,54 @@
+name: data_tools
+
+# config_lint, config_docs --check, biome_sheets tests + render audit, textgen_preview tests + seeds 1-20
+# variety floor, m4_check tests + --strict audit. All gates live in tools/ci/data_tools_ci.sh so they run
+# the same locally (docs/DATALINT.md).
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  data_tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            tools/biome_sheets/requirements.txt
+            tools/textgen_preview/requirements.txt
+            tools/m4_check/requirements.txt
+            tools/ui_art/requirements.txt
+      - name: Install requirements
+        run: python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt -r tools/m4_check/requirements.txt -r tools/ui_art/requirements.txt
+      - name: Data tool gates
+        env:
+          DATA_TOOLS_CI_OUT: ${{ runner.temp }}/data_tools
+        run: bash tools/ci/data_tools_ci.sh
+      - name: Check the repo was not written to
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain --ignored)" ]; then
+            git status --porcelain --ignored
+            echo "data_tools_ci.sh left files in the repo; reports must go to /tmp"
+            exit 1
+          fi
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-tools-reports
+          path: |
+            ${{ runner.temp }}/data_tools/**/*.md
+            ${{ runner.temp }}/data_tools/**/*.json
+            ${{ runner.temp }}/data_tools/**/*.txt
+            ${{ runner.temp }}/data_tools/biome_sheets/overview.png
+            ${{ runner.temp }}/data_tools/biome_sheets/similarity.png
+          if-no-files-found: ignore

@@ -1,0 +1,620 @@
+{
+ "schema": "realm-structure-types/1",
+ "group": "defence",
+ "types": [
+  {
+   "id": "palisade",
+   "group": "defence",
+   "role": "wall",
+   "tags": [
+    "fortified",
+    "wall",
+    "fire_risk"
+   ],
+   "setting": "both",
+   "rollout": "M5",
+   "footprint_bays": [
+    [
+     1,
+     1
+    ],
+    [
+     20,
+     200
+    ]
+   ],
+   "storeys": [
+    1,
+    1
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "town"
+    ],
+    "threat_min": 0.5
+   },
+   "count": {
+    "per": "settlement",
+    "n": [
+     0,
+     1
+    ],
+    "rule": "settlement.walls_threshold"
+   },
+   "rooms": [],
+   "exterior": [
+    "palisade_ring",
+    "dry_ditch",
+    "timber_gate",
+    "wall_walk_timber?"
+   ],
+   "grammar": {
+    "plan_shape": "ring",
+    "massing": [
+     "ring_segments"
+    ],
+    "facade_tokens": [],
+    "roof": "none",
+    "ops": [
+     "planned:palisade",
+     "rs._post"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "guard",
+      [
+       0,
+       4
+      ]
+     ]
+    ],
+    "hours": "always",
+    "player": [
+     "climb",
+     "set_fire",
+     "siege"
+    ]
+   },
+   "variants": {
+    "timber": {},
+    "thorn_boma": {
+     "biome_family": [
+      "hot"
+     ],
+     "biome": [
+      "savanna"
+     ]
+    },
+    "ice_wall": {
+     "biome": [
+      "glacier",
+      "tundra"
+     ]
+    },
+    "stake_palisade": {
+     "faction_kind": [
+      "BanditCompany"
+     ]
+    },
+    "hedge_bank": {
+     "culture": [
+      "hedgefolk"
+     ]
+    }
+   }
+  },
+  {
+   "id": "earthwork",
+   "group": "defence",
+   "role": "wall",
+   "tags": [
+    "fortified",
+    "wall"
+   ],
+   "setting": "both",
+   "rollout": "M5",
+   "footprint_bays": [
+    [
+     2,
+     4
+    ],
+    [
+     20,
+     200
+    ]
+   ],
+   "storeys": [
+    1,
+    1
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "city"
+    ],
+    "threat_min": 0.4
+   },
+   "count": {
+    "per": "settlement",
+    "n": [
+     0,
+     1
+    ]
+   },
+   "rooms": [],
+   "exterior": [
+    "earth_ramparts",
+    "dry_ditch",
+    "moat?"
+   ],
+   "grammar": {
+    "plan_shape": "ring",
+    "massing": [
+     "bank_and_ditch"
+    ],
+    "facade_tokens": [],
+    "roof": "none",
+    "ops": [
+     "planned:rampart"
+    ]
+   },
+   "function": {
+    "staff": [],
+    "hours": "always",
+    "player": [
+     "climb"
+    ]
+   }
+  },
+  {
+   "id": "curtain_wall",
+   "group": "defence",
+   "role": "wall",
+   "tags": [
+    "fortified",
+    "wall",
+    "landmark"
+   ],
+   "setting": "urban",
+   "rollout": "M8",
+   "footprint_bays": [
+    [
+     1,
+     3
+    ],
+    [
+     40,
+     400
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": true,
+   "requires": {
+    "tier": [
+     "town",
+     "metropolis"
+    ],
+    "threat_min": 0.5,
+    "prosperity_min": 0.3,
+    "resources": {
+     "stone": 0.15
+    }
+   },
+   "count": {
+    "per": "settlement_ring",
+    "n": [
+     0,
+     3
+    ],
+    "rule": "rings by tier/threat/history (settlement_layouts.json walls)"
+   },
+   "rooms": [
+    {
+     "room": "wall_walk",
+     "n": 1
+    }
+   ],
+   "exterior": [
+    "crenellation",
+    "arrow_slits",
+    "hoarding",
+    "machicolation?"
+   ],
+   "grammar": {
+    "plan_shape": "ring",
+    "massing": [
+     "ring_segments",
+     "towers every 3..6 bays x 8"
+    ],
+    "facade_tokens": [
+     "slit"
+    ],
+    "roof": "walk",
+    "ops": [
+     "planned:curtain_wall",
+     "planned:crenel",
+     "mas.ashlar"
+    ]
+   },
+   "facts": {
+    "history.boom": "new ring outside the old; old wall becomes a street line or is quarried",
+    "history.siege": "breach patch in a different stone, scorch",
+    "policy.curfew": "gates shut at the bell"
+   },
+   "function": {
+    "staff": [
+     [
+      "guard",
+      [
+       2,
+       40
+      ]
+     ]
+    ],
+    "hours": "always",
+    "player": [
+     "climb",
+     "siege",
+     "smuggle",
+     "pay_toll"
+    ],
+    "player_detail": {
+     "smuggle": "postern",
+     "pay_toll": "gate"
+    }
+   },
+   "culture_variant_from": "culture.architecture.role_variants.gate",
+   "variants": {
+    "mudbrick": {
+     "biome_family": [
+      "hot",
+      "arid"
+     ],
+     "biome": [
+      "river_delta"
+     ]
+    },
+    "basalt": {
+     "biome": [
+      "ashlands",
+      "obsidian_fields"
+     ]
+    },
+    "drystone": {
+     "biome": [
+      "highland_moor"
+     ]
+    },
+    "rammed_earth": {
+     "biome": [
+      "steppe",
+      "savanna"
+     ]
+    },
+    "sea_wall": {
+     "coast": true
+    }
+   }
+  },
+  {
+   "id": "gatehouse",
+   "group": "defence",
+   "role": "gate",
+   "tags": [
+    "fortified",
+    "gate",
+    "toll",
+    "landmark"
+   ],
+   "setting": "urban",
+   "rollout": "M8",
+   "footprint_bays": [
+    [
+     6,
+     10
+    ],
+    [
+     6,
+     10
+    ]
+   ],
+   "storeys": [
+    2,
+    3
+   ],
+   "tall": true,
+   "requires": {
+    "tier": [
+     "village",
+     "metropolis"
+    ],
+    "threat_min": 0.4
+   },
+   "count": {
+    "per": "road_through_wall",
+    "n": 1
+   },
+   "rooms": [
+    {
+     "room": "gate_passage",
+     "n": 1
+    },
+    {
+     "room": "guardroom",
+     "n": [
+      1,
+      2
+     ]
+    },
+    {
+     "room": "tower_level",
+     "n": [
+      0,
+      2
+     ]
+    },
+    {
+     "room": "wall_walk",
+     "n": 1
+    }
+   ],
+   "exterior": [
+    "gate_towers",
+    "portcullis",
+    "murder_holes",
+    "drawbridge?",
+    "heraldic_banner",
+    "toll_bar?",
+    "gallows_beam? (gate_post execution)"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "twin_towers+passage|tower_over_passage"
+    ],
+    "facade_tokens": [
+     "gate_arch",
+     "slit",
+     "window_upper"
+    ],
+    "roof": "flat_walk|culture_cones",
+    "ops": [
+     "planned:gatehouse",
+     "planned:portcullis",
+     "mas.voussoir",
+     "mas.ashlar"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "guard",
+      [
+       2,
+       12
+      ]
+     ],
+     [
+      "official",
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    "hours": "always",
+    "player": [
+     "pay_toll",
+     "evade_toll",
+     "smuggle",
+     "siege",
+     "hear_rumours",
+     "bribe"
+    ],
+    "p3": "heraldry and gate style announce whose land this is",
+    "player_detail": {
+     "hear_rumours": "arrivals"
+    }
+   },
+   "culture_variant_from": "culture.architecture.role_variants.gate",
+   "variants": {
+    "timber_gate": {
+     "wall": "palisade"
+    },
+    "triumphal_gate": {
+     "culture": [
+      "imperial"
+     ]
+    },
+    "barbican": {
+     "tier_min": "city",
+     "threat_min": 0.7
+    },
+    "causeway_gate": {
+     "biome": [
+      "fen"
+     ]
+    },
+    "water_gate": {
+     "river": true
+    }
+   }
+  },
+  {
+   "id": "wall_tower",
+   "group": "defence",
+   "role": "tower",
+   "tags": [
+    "fortified",
+    "tower"
+   ],
+   "setting": "urban",
+   "rollout": "M8",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     6
+    ]
+   ],
+   "storeys": [
+    2,
+    4
+   ],
+   "tall": true,
+   "requires": {
+    "tier": [
+     "town",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "wall_run",
+    "n": "every 3..6 bays x 8"
+   },
+   "rooms": [
+    {
+     "room": "tower_level",
+     "n": [
+      1,
+      3
+     ]
+    },
+    {
+     "room": "wall_walk",
+     "n": 1
+    }
+   ],
+   "exterior": [
+    "crenellation",
+    "arrow_slits",
+    "hoarding?"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "tower_round|tower_square|d_shaped (culture wall_style)"
+    ],
+    "facade_tokens": [
+     "slit"
+    ],
+    "roof": "flat_walk|cone",
+    "ops": [
+     "planned:tower_round",
+     "planned:tower_square",
+     "planned:crenel"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "guard",
+      [
+       0,
+       4
+      ]
+     ]
+    ],
+    "hours": "always",
+    "player": [
+     "climb",
+     "siege"
+    ]
+   }
+  },
+  {
+   "id": "sea_wall",
+   "group": "defence",
+   "role": "wall",
+   "tags": [
+    "infrastructure",
+    "flood_defence",
+    "wall"
+   ],
+   "setting": "both",
+   "rollout": "M8",
+   "footprint_bays": [
+    [
+     2,
+     4
+    ],
+    [
+     20,
+     300
+    ]
+   ],
+   "storeys": [
+    1,
+    1
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "metropolis"
+    ],
+    "coast": true
+   },
+   "count": {
+    "per": "shore_run",
+    "n": [
+     0,
+     1
+    ],
+    "when": "biome salt_marsh/fen/coastal_cliffs/river_delta"
+   },
+   "rooms": [],
+   "exterior": [
+    "sluice",
+    "dike_watch",
+    "harbour_wall"
+   ],
+   "grammar": {
+    "plan_shape": "linear",
+    "massing": [
+     "dike|harbour_wall"
+    ],
+    "facade_tokens": [],
+    "roof": "none",
+    "ops": [
+     "planned:dike",
+     "planned:sluice",
+     "mas.ashlar"
+    ]
+   },
+   "facts": {
+    "flood": "a breach floods a quarter (flood history mark); fenfolk flood_vigil holiday"
+   },
+   "function": {
+    "staff": [
+     [
+      "laborer",
+      [
+       0,
+       4
+      ]
+     ]
+    ],
+    "hours": "always",
+    "player": [
+     "sabotage",
+     "repair"
+    ],
+    "player_detail": {
+     "repair": "job"
+    }
+   }
+  }
+ ]
+}

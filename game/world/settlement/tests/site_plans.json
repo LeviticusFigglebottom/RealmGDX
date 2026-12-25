@@ -1,0 +1,2476 @@
+{
+	"capital/capital": {
+		"culture_index": 4,
+		"from": "free_cities seed 6 year 100 Toreric",
+		"plan": {
+			"capital": true,
+			"captured": [],
+			"castle": true,
+			"coast": false,
+			"districts": [
+				"palace",
+				"noble",
+				"market",
+				"craft",
+				"temple",
+				"slum",
+				"garrison",
+				"foreign"
+			],
+			"frontier": true,
+			"households": 3301.0,
+			"kind_id": "capital",
+			"layout": "grid",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -165.0
+				},
+				{
+					"name": "boom_quarter",
+					"since": 5.0,
+					"tier": 4.0
+				}
+			],
+			"realm": 360287970189639680.0,
+			"river": false,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -165.0,
+					"type": "council_hall",
+					"when": "GOV"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -165.0,
+					"type": "concentric_castle",
+					"when": "threat"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -165.0,
+					"type": "temple"
+				},
+				{
+					"count": 2.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -165.0,
+					"type": "barracks"
+				},
+				{
+					"count": 2.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -165.0,
+					"type": "market_hall"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -165.0,
+					"type": "tier"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 5.0,
+					"type": "academy"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -165.0,
+					"type": "library"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 5.0,
+					"type": "theatre"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -165.0,
+					"type": "aqueduct"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -165.0,
+					"type": "row"
+				}
+			],
+			"tier_name": "capital",
+			"walls": {
+				"gates": 3.0,
+				"rings": 2.0,
+				"type": "curtain_wall"
+			},
+			"year": 100.0
+		},
+		"population": 10472,
+		"prosperity": 0.855499267578125,
+		"tier": 4
+	},
+	"city/city": {
+		"culture_index": 3,
+		"from": "free_cities seed 4 year 100 Eliador",
+		"plan": {
+			"capital": false,
+			"captured": [],
+			"castle": false,
+			"coast": false,
+			"districts": [
+				"market",
+				"craft",
+				"noble",
+				"temple",
+				"slum",
+				"garrison"
+			],
+			"frontier": true,
+			"households": 1462.0,
+			"kind_id": "city",
+			"layout": "linear",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -74.0
+				},
+				{
+					"name": "boom_quarter",
+					"since": 60.0,
+					"tier": 4.0
+				}
+			],
+			"realm": 360287970189639680.0,
+			"river": false,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -74.0,
+					"type": "market_hall"
+				},
+				{
+					"count": 2.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -74.0,
+					"type": "temple"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -74.0,
+					"type": "temple_citadel"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -74.0,
+					"type": "council_hall",
+					"when": "GOV"
+				},
+				{
+					"count": 2.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -74.0,
+					"type": "guildhall"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -74.0,
+					"type": "curtain_wall",
+					"when": "threat"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -74.0,
+					"type": "gatehouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -74.0,
+					"type": "warehouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -74.0,
+					"type": "gaol"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -74.0,
+					"type": "barracks"
+				},
+				{
+					"count": 2.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -74.0,
+					"type": "inn"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -74.0,
+					"type": "noble_mansion"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 60.0,
+					"type": "theatre"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 60.0,
+					"type": "library"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 60.0,
+					"type": "almshouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 60.0,
+					"type": "watch_house"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 60.0,
+					"type": "exchange"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -74.0,
+					"type": "covered_bazaar"
+				},
+				{
+					"count": 11.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": 60.0,
+					"type": "craft"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -74.0,
+					"type": "execution_scaffold"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "optional",
+					"resolved": true,
+					"since": -74.0,
+					"type": "arena"
+				}
+			],
+			"tier_name": "city",
+			"walls": {
+				"gates": 4.0,
+				"rings": 1.0,
+				"type": "curtain_wall"
+			},
+			"year": 100.0
+		},
+		"population": 4513,
+		"prosperity": 1.0,
+		"tier": 3
+	},
+	"city/fortress_town": {
+		"culture_index": 1,
+		"from": "old_empire seed 4 year 100 Alaeven",
+		"plan": {
+			"capital": false,
+			"captured": [],
+			"castle": true,
+			"coast": false,
+			"districts": [
+				"garrison",
+				"market",
+				"craft"
+			],
+			"frontier": true,
+			"households": 740.0,
+			"kind_id": "fortress_town",
+			"layout": "radial",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -123.0
+				},
+				{
+					"name": "boom_quarter",
+					"since": 4.0,
+					"tier": 3.0
+				}
+			],
+			"realm": 360287970189639680.0,
+			"river": true,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -123.0,
+					"type": "concentric_castle"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -123.0,
+					"type": "curtain_wall"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -123.0,
+					"type": "gatehouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -123.0,
+					"type": "barracks"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -123.0,
+					"type": "smithy"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -123.0,
+					"type": "armourer"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -123.0,
+					"type": "granary"
+				},
+				{
+					"count": 2.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -123.0,
+					"type": "well"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -123.0,
+					"type": "tavern"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -123.0,
+					"type": "chapel"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -123.0,
+					"type": "gallows"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -123.0,
+					"type": "stable"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "optional",
+					"resolved": true,
+					"since": -123.0,
+					"type": "river_fort"
+				}
+			],
+			"tier_name": "city",
+			"walls": {
+				"gates": 4.0,
+				"rings": 1.0,
+				"type": "curtain_wall"
+			},
+			"year": 100.0
+		},
+		"population": 2399,
+		"prosperity": 0.927825927734375,
+		"tier": 3
+	},
+	"city/port": {
+		"culture_index": 2,
+		"from": "free_cities seed 4 year 100 Pellaven",
+		"plan": {
+			"capital": false,
+			"captured": [],
+			"castle": false,
+			"coast": true,
+			"districts": [
+				"docks",
+				"market",
+				"slum",
+				"temple",
+				"noble"
+			],
+			"frontier": true,
+			"households": 890.0,
+			"kind_id": "port",
+			"layout": "organic",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -193.0
+				}
+			],
+			"realm": 360287970189639680.0,
+			"river": false,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -193.0,
+					"type": "wharf"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -193.0,
+					"type": "warehouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -193.0,
+					"type": "fishery"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -193.0,
+					"type": "tavern"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -193.0,
+					"type": "lighthouse",
+					"when": "harbour mouth"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": false,
+					"since": -193.0,
+					"type": "customs",
+					"when": "toll_house variant"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -193.0,
+					"type": "shipyard"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -193.0,
+					"type": "lofts"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -193.0,
+					"type": "sea_wall"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -193.0,
+					"type": "gibbet",
+					"when": "pirate_gibbets"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -193.0,
+					"type": "chapel_of_drowned"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -193.0,
+					"type": "walk",
+					"when": "cooperage variant"
+				}
+			],
+			"tier_name": "city",
+			"walls": {
+				"gates": 4.0,
+				"rings": 1.0,
+				"type": "curtain_wall"
+			},
+			"year": 100.0
+		},
+		"population": 2874,
+		"prosperity": 1.0,
+		"tier": 3
+	},
+	"farmstead/hamlet": {
+		"culture_index": 1,
+		"from": "old_empire seed 1 year 100 Haloias",
+		"plan": {
+			"capital": false,
+			"captured": [],
+			"castle": false,
+			"coast": false,
+			"districts": [],
+			"frontier": true,
+			"households": 2.0,
+			"kind_id": "hamlet",
+			"layout": "organic",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -150.0
+				}
+			],
+			"realm": 360287970189639680.0,
+			"river": false,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -150.0,
+					"type": "cottage"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -150.0,
+					"type": "well"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -150.0,
+					"type": "barn"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -150.0,
+					"type": "wayside_shrine"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -150.0,
+					"type": "smithy"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "optional",
+					"resolved": true,
+					"since": -150.0,
+					"type": "manor_house"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "optional",
+					"resolved": true,
+					"since": -150.0,
+					"type": "charcoal_camp"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "optional",
+					"resolved": true,
+					"since": -150.0,
+					"type": "watermill"
+				}
+			],
+			"tier_name": "farmstead",
+			"walls": {
+				"gates": 0.0,
+				"rings": 0.0,
+				"type": "none"
+			},
+			"year": 100.0
+		},
+		"population": 5,
+		"prosperity": 0.402862548828125,
+		"tier": 0
+	},
+	"farmstead/mining_camp": {
+		"culture_index": 4,
+		"from": "old_empire seed 5 year 100 Vararric",
+		"plan": {
+			"capital": false,
+			"captured": [
+				36.0,
+				40.0,
+				42.0,
+				75.0,
+				81.0,
+				87.0
+			],
+			"castle": false,
+			"coast": false,
+			"districts": [
+				"works",
+				"camp"
+			],
+			"frontier": true,
+			"households": 2.0,
+			"kind_id": "mining_camp",
+			"layout": "scattered",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -305.0
+				}
+			],
+			"realm": 360287970189639740.0,
+			"river": true,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -305.0,
+					"type": "mine_head"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -305.0,
+					"type": "tavern"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -305.0,
+					"type": "smithy"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": false,
+					"since": -305.0,
+					"type": "housing",
+					"when": "tenement variant: bunkhouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -305.0,
+					"type": "trading_post"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -305.0,
+					"type": "chapel"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -305.0,
+					"type": "lockup"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "optional",
+					"resolved": true,
+					"since": -305.0,
+					"type": "kiln_works"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "optional",
+					"resolved": true,
+					"since": -305.0,
+					"type": "bathhouse"
+				}
+			],
+			"tier_name": "farmstead",
+			"walls": {
+				"gates": 3.0,
+				"rings": 1.0,
+				"type": "palisade"
+			},
+			"year": 100.0
+		},
+		"population": 3,
+		"prosperity": 0.419464111328125,
+		"tier": 0
+	},
+	"hamlet/hamlet": {
+		"culture_index": 1,
+		"from": "old_empire seed 5 year 100 Belaeven",
+		"plan": {
+			"capital": false,
+			"captured": [
+				24.0,
+				47.0,
+				51.0,
+				58.0
+			],
+			"castle": false,
+			"coast": false,
+			"districts": [],
+			"frontier": true,
+			"households": 57.0,
+			"kind_id": "hamlet",
+			"layout": "scattered",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -278.0
+				},
+				{
+					"name": "boom_quarter",
+					"since": 96.0,
+					"tier": 1.0
+				},
+				{
+					"name": "burned_district",
+					"since": 24.0
+				}
+			],
+			"realm": 360287970189639740.0,
+			"river": true,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 24.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 24.0
+						}
+					],
+					"need": "required",
+					"resolved": true,
+					"since": -278.0,
+					"type": "cottage"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -278.0,
+					"type": "well"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 30.0,
+					"type": "farmstead"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 30.0,
+					"type": "smithy"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "optional",
+					"resolved": true,
+					"since": 30.0,
+					"type": "fishery"
+				}
+			],
+			"tier_name": "hamlet",
+			"walls": {
+				"gates": 4.0,
+				"rings": 1.0,
+				"type": "palisade"
+			},
+			"year": 100.0
+		},
+		"population": 178,
+		"prosperity": 0.446380615234375,
+		"tier": 0
+	},
+	"hamlet/mining_camp": {
+		"culture_index": 1,
+		"from": "free_cities seed 3 year 100 Caelaeven",
+		"plan": {
+			"capital": false,
+			"captured": [],
+			"castle": false,
+			"coast": false,
+			"districts": [
+				"works",
+				"camp"
+			],
+			"frontier": true,
+			"households": 44.0,
+			"kind_id": "mining_camp",
+			"layout": "linear",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -261.0
+				},
+				{
+					"name": "boom_quarter",
+					"since": 74.0,
+					"tier": 1.0
+				}
+			],
+			"realm": 360287970189639680.0,
+			"river": false,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -261.0,
+					"type": "mine_head"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -261.0,
+					"type": "tavern"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -261.0,
+					"type": "smithy"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": false,
+					"since": -261.0,
+					"type": "housing",
+					"when": "tenement variant: bunkhouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -261.0,
+					"type": "trading_post"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -261.0,
+					"type": "assay",
+					"when": "exchange variant"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "optional",
+					"resolved": true,
+					"since": -261.0,
+					"type": "kiln_works"
+				}
+			],
+			"tier_name": "hamlet",
+			"walls": {
+				"gates": 3.0,
+				"rings": 1.0,
+				"type": "curtain_wall"
+			},
+			"year": 100.0
+		},
+		"population": 126,
+		"prosperity": 0.999862670898438,
+		"tier": 0
+	},
+	"town/fortress_town": {
+		"culture_index": 3,
+		"from": "old_empire seed 1 year 100 Ashilwyn",
+		"plan": {
+			"capital": false,
+			"captured": [],
+			"castle": true,
+			"coast": false,
+			"districts": [
+				"garrison",
+				"market",
+				"craft"
+			],
+			"frontier": true,
+			"households": 440.0,
+			"kind_id": "fortress_town",
+			"layout": "radial",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -62.0
+				},
+				{
+					"name": "boom_quarter",
+					"since": 64.0,
+					"tier": 3.0
+				}
+			],
+			"realm": 360287970189639680.0,
+			"river": false,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -62.0,
+					"type": "stone_keep"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -62.0,
+					"type": "curtain_wall"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -62.0,
+					"type": "gatehouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -62.0,
+					"type": "barracks"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -62.0,
+					"type": "smithy"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -62.0,
+					"type": "armourer"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -62.0,
+					"type": "granary"
+				},
+				{
+					"count": 2.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -62.0,
+					"type": "well"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -62.0,
+					"type": "beacon"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -62.0,
+					"type": "gallows"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -62.0,
+					"type": "stable"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "optional",
+					"resolved": true,
+					"since": -62.0,
+					"type": "river_fort"
+				}
+			],
+			"tier_name": "town",
+			"walls": {
+				"gates": 4.0,
+				"rings": 1.0,
+				"type": "curtain_wall"
+			},
+			"year": 100.0
+		},
+		"population": 1443,
+		"prosperity": 0.944229125976563,
+		"tier": 2
+	},
+	"town/market_town": {
+		"culture_index": 1,
+		"from": "old_empire seed 1 year 100 Evebrook",
+		"plan": {
+			"capital": false,
+			"captured": [],
+			"castle": true,
+			"coast": false,
+			"districts": [
+				"market",
+				"craft",
+				"temple",
+				"noble"
+			],
+			"frontier": false,
+			"households": 419.0,
+			"kind_id": "market_town",
+			"layout": "linear",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -131.0
+				},
+				{
+					"name": "boom_quarter",
+					"since": 60.0,
+					"tier": 3.0
+				}
+			],
+			"realm": 360287970189639680.0,
+			"river": false,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -131.0,
+					"type": "market_hall"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -131.0,
+					"type": "temple"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -131.0,
+					"type": "inn"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -131.0,
+					"type": "tavern"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -131.0,
+					"type": "moot_hall"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -131.0,
+					"type": "granary"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -131.0,
+					"type": "smithy"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -131.0,
+					"type": "fortified_manor",
+					"when": "GOV"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 27.0,
+					"type": "townhouse_row"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -131.0,
+					"type": "guildhall"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -131.0,
+					"type": "warehouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 27.0,
+					"type": "courthouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 27.0,
+					"type": "gaol"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 27.0,
+					"type": "barracks"
+				},
+				{
+					"count": 3.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -131.0,
+					"type": "craft"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 27.0,
+					"type": "bathhouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -131.0,
+					"type": "gallows"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 27.0,
+					"type": "trading_post"
+				}
+			],
+			"tier_name": "town",
+			"walls": {
+				"gates": 3.0,
+				"rings": 1.0,
+				"type": "curtain_wall"
+			},
+			"year": 100.0
+		},
+		"population": 1303,
+		"prosperity": 0.837005615234375,
+		"tier": 2
+	},
+	"town/monastery_town": {
+		"culture_index": 4,
+		"from": "old_empire seed 5 year 100 Alenbrook",
+		"plan": {
+			"capital": true,
+			"captured": [
+				34.0
+			],
+			"castle": false,
+			"coast": false,
+			"districts": [
+				"precinct",
+				"market"
+			],
+			"frontier": true,
+			"households": 375.0,
+			"kind_id": "monastery_town",
+			"layout": "radial",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -315.0
+				},
+				{
+					"name": "burned_district",
+					"since": 34.0
+				}
+			],
+			"realm": 360287970189639680.0,
+			"river": false,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 34.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 35.0
+						}
+					],
+					"need": "required",
+					"resolved": true,
+					"since": -315.0,
+					"type": "monastery"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 34.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 35.0
+						}
+					],
+					"need": "required",
+					"resolved": true,
+					"since": -315.0,
+					"type": "inn"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 34.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 35.0
+						}
+					],
+					"need": "required",
+					"resolved": true,
+					"since": -315.0,
+					"type": "market_cross"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 34.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 35.0
+						}
+					],
+					"need": "typical",
+					"resolved": true,
+					"since": -315.0,
+					"type": "brewery"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 34.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 35.0
+						}
+					],
+					"need": "typical",
+					"resolved": true,
+					"since": -315.0,
+					"type": "almshouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -315.0,
+					"type": "library"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -315.0,
+					"type": "N",
+					"when": "monastic granges"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 34.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 35.0
+						}
+					],
+					"need": "typical",
+					"resolved": true,
+					"since": -315.0,
+					"type": "churchyard"
+				}
+			],
+			"tier_name": "town",
+			"walls": {
+				"gates": 4.0,
+				"rings": 1.0,
+				"type": "curtain_wall"
+			},
+			"year": 100.0
+		},
+		"population": 1170,
+		"prosperity": 0.989883422851563,
+		"tier": 2
+	},
+	"town/port": {
+		"culture_index": 3,
+		"from": "free_cities seed 1 year 100 Ulorford",
+		"plan": {
+			"capital": false,
+			"captured": [
+				75.0
+			],
+			"castle": false,
+			"coast": true,
+			"districts": [
+				"docks",
+				"market",
+				"temple",
+				"noble"
+			],
+			"frontier": true,
+			"households": 465.0,
+			"kind_id": "port",
+			"layout": "linear",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -186.0
+				},
+				{
+					"name": "boom_quarter",
+					"since": 97.0,
+					"tier": 3.0
+				}
+			],
+			"realm": 360287970189639680.0,
+			"river": false,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -186.0,
+					"type": "wharf"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -186.0,
+					"type": "warehouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -186.0,
+					"type": "fishery"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -186.0,
+					"type": "tavern"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": false,
+					"since": -186.0,
+					"type": "customs",
+					"when": "toll_house variant"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -186.0,
+					"type": "sea_wall"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -186.0,
+					"type": "gibbet",
+					"when": "pirate_gibbets"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -186.0,
+					"type": "chapel_of_drowned"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -186.0,
+					"type": "walk",
+					"when": "cooperage variant"
+				}
+			],
+			"tier_name": "town",
+			"walls": {
+				"gates": 4.0,
+				"rings": 1.0,
+				"type": "curtain_wall"
+			},
+			"year": 100.0
+		},
+		"population": 1500,
+		"prosperity": 1.0,
+		"tier": 2
+	},
+	"village/fortress_town": {
+		"culture_index": 4,
+		"from": "old_empire seed 6 year 100 Selorven",
+		"plan": {
+			"capital": true,
+			"captured": [
+				14.0,
+				48.0,
+				87.0,
+				94.0
+			],
+			"castle": true,
+			"coast": false,
+			"districts": [
+				"garrison",
+				"market",
+				"craft"
+			],
+			"frontier": true,
+			"households": 154.0,
+			"kind_id": "fortress_town",
+			"layout": "grid",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -203.0
+				},
+				{
+					"name": "boom_quarter",
+					"since": 58.0,
+					"tier": 2.0
+				}
+			],
+			"realm": 360287970189639740.0,
+			"river": false,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -203.0,
+					"type": "stone_keep"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -203.0,
+					"type": "curtain_wall"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -203.0,
+					"type": "gatehouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -203.0,
+					"type": "barracks"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -203.0,
+					"type": "smithy"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -203.0,
+					"type": "armourer"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -203.0,
+					"type": "granary"
+				},
+				{
+					"count": 2.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -203.0,
+					"type": "cistern"
+				},
+				{
+					"count": 2.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 58.0,
+					"type": "watchtower"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 58.0,
+					"type": "tavern"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -203.0,
+					"type": "chapel"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 58.0,
+					"type": "gallows"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -203.0,
+					"type": "stable"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "optional",
+					"resolved": true,
+					"since": -203.0,
+					"type": "river_fort"
+				}
+			],
+			"tier_name": "village",
+			"walls": {
+				"gates": 4.0,
+				"rings": 1.0,
+				"type": "curtain_wall"
+			},
+			"year": 100.0
+		},
+		"population": 451,
+		"prosperity": 0.999343872070313,
+		"tier": 1
+	},
+	"village/mining_camp": {
+		"culture_index": 2,
+		"from": "old_empire seed 5 year 100 Asharmere",
+		"plan": {
+			"capital": false,
+			"captured": [
+				17.0,
+				39.0,
+				54.0,
+				58.0
+			],
+			"castle": false,
+			"coast": false,
+			"districts": [
+				"works",
+				"camp"
+			],
+			"frontier": true,
+			"households": 67.0,
+			"kind_id": "mining_camp",
+			"layout": "linear",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -60.0
+				},
+				{
+					"name": "boom_quarter",
+					"since": 96.0,
+					"tier": 1.0
+				},
+				{
+					"name": "burned_district",
+					"since": 39.0
+				}
+			],
+			"realm": 360287970189639740.0,
+			"river": false,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 39.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 39.0
+						}
+					],
+					"need": "required",
+					"resolved": true,
+					"since": -60.0,
+					"type": "mine_head"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 39.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 39.0
+						}
+					],
+					"need": "required",
+					"resolved": true,
+					"since": -60.0,
+					"type": "tavern"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 39.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 39.0
+						}
+					],
+					"need": "required",
+					"resolved": true,
+					"since": -60.0,
+					"type": "smithy"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 39.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 39.0
+						}
+					],
+					"need": "required",
+					"resolved": false,
+					"since": -60.0,
+					"type": "housing",
+					"when": "tenement variant: bunkhouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -60.0,
+					"type": "trading_post"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 39.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 39.0
+						}
+					],
+					"need": "typical",
+					"resolved": true,
+					"since": -60.0,
+					"type": "chapel"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -60.0,
+					"type": "assay",
+					"when": "exchange variant"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 39.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 39.0
+						}
+					],
+					"need": "typical",
+					"resolved": true,
+					"since": -60.0,
+					"type": "lockup"
+				}
+			],
+			"tier_name": "village",
+			"walls": {
+				"gates": 3.0,
+				"rings": 1.0,
+				"type": "palisade"
+			},
+			"year": 100.0
+		},
+		"population": 198,
+		"prosperity": 0.321243286132813,
+		"tier": 1
+	},
+	"village/monastery_town": {
+		"culture_index": 4,
+		"from": "old_empire seed 5 year 100 Morowyn",
+		"plan": {
+			"capital": false,
+			"captured": [
+				36.0,
+				61.0,
+				69.0,
+				75.0,
+				81.0
+			],
+			"castle": false,
+			"coast": false,
+			"districts": [
+				"precinct",
+				"market"
+			],
+			"frontier": true,
+			"households": 110.0,
+			"kind_id": "monastery_town",
+			"layout": "linear",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -183.0
+				},
+				{
+					"name": "boom_quarter",
+					"since": 56.0,
+					"tier": 2.0
+				},
+				{
+					"name": "burned_district",
+					"since": 61.0
+				}
+			],
+			"realm": 360287970189639740.0,
+			"river": false,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -183.0,
+					"type": "monastery"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 61.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 61.0
+						}
+					],
+					"need": "required",
+					"resolved": true,
+					"since": -183.0,
+					"type": "pilgrim_hospice"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 61.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 61.0
+						}
+					],
+					"need": "required",
+					"resolved": true,
+					"since": -183.0,
+					"type": "market_cross"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -183.0,
+					"type": "brewery"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -183.0,
+					"type": "library"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -183.0,
+					"type": "N",
+					"when": "monastic granges"
+				}
+			],
+			"tier_name": "village",
+			"walls": {
+				"gates": 4.0,
+				"rings": 1.0,
+				"type": "palisade"
+			},
+			"year": 100.0
+		},
+		"population": 335,
+		"prosperity": 0.996826171875,
+		"tier": 1
+	},
+	"village/port": {
+		"culture_index": 3,
+		"from": "old_empire seed 2 year 100 Moraeric",
+		"plan": {
+			"capital": false,
+			"captured": [
+				50.0,
+				74.0,
+				82.0
+			],
+			"castle": false,
+			"coast": true,
+			"districts": [
+				"docks",
+				"market",
+				"temple"
+			],
+			"frontier": true,
+			"households": 178.0,
+			"kind_id": "port",
+			"layout": "grid",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -213.0
+				},
+				{
+					"name": "boom_quarter",
+					"since": 50.0,
+					"tier": 2.0
+				},
+				{
+					"name": "burned_district",
+					"since": 50.0
+				}
+			],
+			"realm": 360287970189639680.0,
+			"river": true,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -213.0,
+					"type": "wharf"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -213.0,
+					"type": "warehouse"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 50.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 50.0
+						}
+					],
+					"need": "required",
+					"resolved": true,
+					"since": -213.0,
+					"type": "fishery"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -213.0,
+					"type": "tavern"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 50.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 50.0
+						}
+					],
+					"need": "required",
+					"resolved": false,
+					"since": -213.0,
+					"type": "customs",
+					"when": "toll_house variant"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": false,
+					"since": -213.0,
+					"type": "lofts"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 50.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 50.0
+						}
+					],
+					"need": "typical",
+					"resolved": true,
+					"since": -213.0,
+					"type": "sea_wall"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 50.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 50.0
+						}
+					],
+					"need": "typical",
+					"resolved": true,
+					"since": 7.0,
+					"type": "gibbet",
+					"when": "pirate_gibbets"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 50.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 50.0
+						}
+					],
+					"need": "typical",
+					"resolved": false,
+					"since": -213.0,
+					"type": "chapel_of_drowned"
+				},
+				{
+					"count": 1.0,
+					"fate": [
+						{
+							"change": "burned",
+							"year": 50.0
+						},
+						{
+							"change": "rebuilt",
+							"year": 50.0
+						}
+					],
+					"need": "typical",
+					"resolved": false,
+					"since": -213.0,
+					"type": "walk",
+					"when": "cooperage variant"
+				}
+			],
+			"tier_name": "village",
+			"walls": {
+				"gates": 4.0,
+				"rings": 1.0,
+				"type": "palisade"
+			},
+			"year": 100.0
+		},
+		"population": 523,
+		"prosperity": 0.89361572265625,
+		"tier": 1
+	},
+	"village/village": {
+		"culture_index": 0,
+		"from": "old_empire seed 6 year 100 Belunric",
+		"plan": {
+			"capital": false,
+			"captured": [
+				34.0
+			],
+			"castle": false,
+			"coast": false,
+			"districts": [],
+			"frontier": true,
+			"households": 160.0,
+			"kind_id": "village",
+			"layout": "organic",
+			"quarters": [
+				{
+					"name": "old_core",
+					"since": -93.0
+				},
+				{
+					"name": "boom_quarter",
+					"since": 33.0,
+					"tier": 2.0
+				}
+			],
+			"realm": 360287970189639680.0,
+			"river": false,
+			"schema": "realm-site-plan/1",
+			"structures": [
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -93.0,
+					"type": "cottage"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -93.0,
+					"type": "well"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -93.0,
+					"type": "chapel"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -93.0,
+					"type": "tavern"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "required",
+					"resolved": true,
+					"since": -93.0,
+					"type": "market_cross"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 33.0,
+					"type": "farmstead"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 33.0,
+					"type": "granary"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 33.0,
+					"type": "churchyard"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -93.0,
+					"type": "lockup"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": -93.0,
+					"type": "manor_house"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "typical",
+					"resolved": true,
+					"since": 33.0,
+					"type": "bakery",
+					"when": "communal_oven"
+				},
+				{
+					"count": 1.0,
+					"fate": [],
+					"need": "optional",
+					"resolved": true,
+					"since": 33.0,
+					"type": "toll_house"
+				}
+			],
+			"tier_name": "village",
+			"walls": {
+				"gates": 3.0,
+				"rings": 1.0,
+				"type": "palisade"
+			},
+			"year": 100.0
+		},
+		"population": 498,
+		"prosperity": 0.963027954101563,
+		"tier": 1
+	}
+}

@@ -1,0 +1,96 @@
+{
+  "failed": 0,
+  "gates": [
+    {
+      "detail": "houses=64/64 multi=49 stairs=98/98 uses=986/986",
+      "name": "All 64 real v2 cottages (2000..2063, walkability parity): door+stair paths valid & 100%% use-point coverage",
+      "passed": true
+    },
+    {
+      "detail": "phys_pass=64/64 flagged(0)=[] key_fails=[]",
+      "name": "64 real v2 cottages (default RigActor margin=0.16): 2008/2030/2038 + h<=7 benches pass; flags only M2 w=9 h>=12 pinches",
+      "passed": true
+    },
+    {
+      "detail": "fixed=0 raw_ctrl=364",
+      "name": "Straw-pallet walk-over blocked (2024 & 2055): 0 stands on pallets vs >100 without non-walkable bedding flag",
+      "passed": true
+    },
+    {
+      "detail": "raw[54]=(72.5, 19.0, 69.5) fails capsule_clear",
+      "name": "Control [fault=2 broken wall clearance on cottage 2003]: independent validator FAILS as expected",
+      "passed": true
+    },
+    {
+      "detail": "smoothed segment 4 clips at (69.46,19,68.77)",
+      "name": "Control [fault=6 broken smoother on cottage 2003]: independent validator FAILS as expected",
+      "passed": true
+    },
+    {
+      "detail": "legs=28/28 mantles=4 lev=0",
+      "name": "PhysicsWalker real RigActor walks (2001/2003/2008/2011/2030/2038, player+NPC+sprint, up+down): 0 stuck, 0 levitation",
+      "passed": true
+    },
+    {
+      "detail": "w9={ &\"nav_ok\": false, &\"phys_ok\": false } w10={ &\"nav_ok\": true, &\"phys_ok\": true } w12={ &\"nav_ok\": true, &\"phys_ok\": true }",
+      "name": "Doorway width physics parity (V2 F4): w=9 blocked in both VoxelNav & PhysicsWalker; w=10 & w=12 pass both",
+      "passed": true
+    },
+    {
+      "detail": "h28={ &\"nav_ok\": false, &\"phys_ok\": false } h30={ &\"nav_ok\": true, &\"phys_ok\": true }",
+      "name": "H1 low-ceiling step-up physics parity (V2 F5): headroom 28 blocked in both; headroom 30 passes both",
+      "passed": true
+    },
+    {
+      "detail": "before=3515 after=425 hash_eq=true",
+      "name": "Burned door: incremental update_volume opens direct route & matches full rebuild hash",
+      "passed": true
+    },
+    {
+      "detail": "stale=3515 after=425",
+      "name": "Control [skip dirty update]: stale graph misses burned door & hash diverges as expected",
+      "passed": true
+    },
+    {
+      "detail": "kept_locked=true rem=1 cleared_cost=425 hash_eq=true",
+      "name": "Burned registered LOCKED door (V2 F10): update_volume preserves logical lock, remove_doors_in_box opens & matches full hash",
+      "passed": true
+    },
+    {
+      "detail": "open=370 detour=3528 key=410 pad_sealed_ok=false blk=false cl=true",
+      "name": "Locked/closed doors toggle without rebuild + padded threshold cannot bypass lock (V1 #8)",
+      "passed": true
+    },
+    {
+      "detail": "d1={ \"valid\": false, \"why\": \"shaft blocked\" } d2={ \"valid\": false, \"why\": \"top landing blocked\" } d3={ \"valid\": false, \"why\": \"shaft blocked\" } d4=true abs={ \"valid\": false, \"why\": \"ladder not found\" }",
+      "name": "GDExtension ladder hardening (V1 #2/#9e, V2 F3): pinhole/wall/beam rejected, valid climbs, absent get_ladder has {valid,why}",
+      "passed": true
+    },
+    {
+      "detail": "A_pts=7 B_pts=6 under=1.67 over=1.81 det=true/true w_inc=true",
+      "name": "Outdoor VoxelWorld: 3D-faithful smoothed paths (no tunneling), scarp detoured up+down, update_world parity",
+      "passed": true
+    },
+    {
+      "detail": "flood=2536(fail=0) ug=false closet_ok=false negdc=180 self0=true bad_st=false nan_ok=false",
+      "name": "GDExtension contracts (V1 #7/#9, V2 F6): flood centers 100% clear, underground false, wall-snap blocked, input validation clean",
+      "passed": true
+    },
+    {
+      "detail": "hash_eq=true diffs=0",
+      "name": "GDExtension determinism: build(1)==build(4) & find_paths(1)==find_paths(4) (24 queries)",
+      "passed": true
+    },
+    {
+      "detail": "divergences=10",
+      "name": "Control [fault=5 shared singleton scratch]: find_paths(4) diverges as expected",
+      "passed": true
+    },
+    {
+      "detail": "1t_p95=6.10ms 4t_p95=6.06ms nodes=3136",
+      "name": "GDExtension perf: 64^3 build p95 < 50 ms",
+      "passed": true
+    }
+  ],
+  "passed": 18
+}

@@ -1,0 +1,43 @@
+{
+ "format": "realm-score/1",
+ "id": "tavern_jig",
+ "title": "Three Geese",
+ "about": "a jig for one lute",
+ "seed": 82,
+ "tonic": "G",
+ "mode": "ionian",
+ "meter": "6/8",
+ "bpm": 106,
+ "room": "chamber",
+ "lufs": -21,
+ "mono": true,
+ "seconds": [40, 90],
+ "sections_least": 3,
+ "most_a_second": 20,
+ "form": "A B A B A",
+ "players": {
+  "lute": {"instrument": "lute", "role": "lead", "octave": 4, "pan": 0, "gain": 0},
+  "thumb": {"instrument": "lute", "role": "bass", "octave": 3, "pan": 0, "gain": -3},
+  "foot": {"instrument": "frame_drum", "role": "drum", "octave": 3, "pan": 0, "gain": -15, "as": {"hz": 74, "ring": 0.2, "knock": 0.5}}
+ },
+ "figures": {"foot": "Dq. Ke -q"},
+ "sections": {
+  "A": {
+   "bars": 8,
+   "tune": "5,e 1 3 5> 3 1 | 2e 4 3 2 7, 5, | 5,e 1 3 5> 3 5 | 6e 5 4 3q. /? | 4e 6 1' 7> 5 3 | 4e 3 2 5q 3e | 4e 3 2 1 2 7, | 1h. /",
+   "bass": "1q. 1 | 5,q. 5, | 1q. 1 | 4,q. 1 | 4,q. 5, | 2q. 1 | 2q. 5, | 1h. /"
+  },
+  "B": {
+   "bars": 8,
+   "tune": "1'q 7e 6q 5e | 4e 5 6 5q. | 6q 5e 4q 3e | 2h. /? | 1'q 7e 6q 5e | 4e 5 6 5q 3e | 4e 3 2 1 2 7, | 1h. /",
+   "bass": "6,q. 4, | 2q. 3 | 4,q. 2 | 5,h. | 6,q. 4, | 2q. 3 | 2q. 5, | 1h. /"
+  }
+ },
+ "order": [
+  {"sec": "A", "lute": "tune", "thumb": "bass", "dyn": "mf"},
+  {"sec": "B", "lute": "tune", "thumb": "bass", "dyn": "mf"},
+  {"sec": "A", "lute": "tune", "thumb": "bass", "dyn": "mf", "foot": "%foot", "mark": "A2"},
+  {"sec": "B", "lute": "tune", "thumb": "bass", "dyn": "mf", "foot": "%foot", "mark": "B2"},
+  {"sec": "A", "lute": "tune", "thumb": "bass", "dyn": "f", "foot": "%foot", "rit": 0.75, "rit_bars": 2, "mark": "A3"}
+ ]
+}

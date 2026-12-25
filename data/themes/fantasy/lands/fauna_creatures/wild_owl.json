@@ -1,0 +1,3 @@
+{"id": "wild_owl", "extends": "songbird", "doc": "An owl or nightjar on the wing at dusk: the songbird's frame in buff and grey (cloud L fauna).",
+ "colors": {"coat": "#b89a6c", "wing": "#8a7050", "breast": "#e6dcc4", "pale": "#f0e8d8", "beak": "#6a5a48", "leg": "#a89880", "bar": "#e8dcc0"},
+ "coats": {"barn": {}, "tawny": {"colors": {"coat": "#7a5a3a", "wing": "#5a4028", "breast": "#b89a70"}}}}

@@ -1,0 +1,315 @@
+{
+  "schema": "realm-biome/1",
+  "id": "steppe",
+  "name": "Grass Steppe",
+  "family": "arid",
+  "tagline": "An ocean of wind-combed grass to every horizon; kurgans, yurts and riders on the skyline.",
+  "rollout": "M8",
+  "default_weight": 2.0,
+  "habitability": 0.5,
+  "tone": {
+    "whimsy": 0.55,
+    "dread": 0.35
+  },
+  "placement": {
+    "temperature_c": [4, 16],
+    "rainfall": [0.2, 0.45],
+    "elevation_m": [50, 800],
+    "slope_max": 0.3,
+    "coast": "any",
+    "river": "any",
+    "adjacency": {
+      "prefers": ["savanna", "badlands", "temperate_meadow"],
+      "avoids": []
+    },
+    "min_patch_km2": 2.0,
+    "layer": "surface"
+  },
+  "terrain": {
+    "base_height_m": 250,
+    "relief_m": 25,
+    "roughness": 0.2,
+    "octaves": 3,
+    "domain_warp": 0.15,
+    "ridge": 0.0,
+    "terrace_m": 0.0,
+    "erosion": 0.6,
+    "features": ["swells", "kurgans", "gullies"],
+    "strata": [
+      {
+        "group": "chernozem",
+        "depth_m": 1.5
+      },
+      {
+        "group": "strata",
+        "depth_m": 8
+      },
+      {
+        "group": "stone",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": ["strata", "stone", "pebble", "flower"],
+    "groups": {
+      "steppegrass": {
+        "hex": ["#b8a870", "#a89a60", "#c8b47c", "#8a8650", "#9a9460"],
+        "sway": 1.0,
+        "glow": false,
+        "surface": "GRASS"
+      },
+      "feathergrass": {
+        "hex": ["#e0dcc0", "#d0ccb0"],
+        "sway": 1.0,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "felt": {
+        "hex": ["#e0d4b8", "#c8b898", "#8a3a2a", "#2a4a7a"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "CLOTH"
+      },
+      "chernozem": {
+        "hex": ["#2e2822", "#38302a", "#26201c", "#40362e"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SOIL"
+      },
+      "steppeoak": {
+        "hex": ["#5a6a34", "#6a7a3c", "#4e5c2e", "#7a8848"],
+        "sway": 0.5,
+        "glow": false,
+        "surface": "LEAF"
+      }
+    },
+    "roles": {
+      "top": "steppegrass",
+      "sub": "chernozem",
+      "deep": "strata",
+      "cliff": "stone",
+      "path": "path",
+      "shore": "pebble",
+      "accent": "feathergrass"
+    }
+  },
+  "water": {
+    "tint": "#5a6a5a",
+    "clarity": 0.6,
+    "behaviour": "flowing",
+    "freezes_in_winter": false
+  },
+  "flora": [
+    {
+      "species": "lone_tree",
+      "op": "oak",
+      "density_per_ha": 0.05,
+      "slope": [0, 0.3],
+      "wetness": [0.3, 1],
+      "altitude": [0, 1],
+      "cluster": 0.0,
+      "scale": [0.7, 1.0],
+      "palette": {
+        "oakleaf": "steppeoak"
+      }
+    },
+    {
+      "species": "tall_grass",
+      "op": "planned:grass_columns",
+      "density_per_ha": 2000,
+      "slope": [0, 0.5],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.9,
+      "scale": [1, 2],
+      "recipe": "2-4 voxel sway columns (steppegrass), wind-combed by shader sway"
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "steppegrass",
+      "density": 0.95,
+      "where": "flat"
+    },
+    {
+      "group": "feathergrass",
+      "density": 0.1,
+      "where": "flat"
+    },
+    {
+      "group": "flower",
+      "density": 0.02,
+      "where": "spring"
+    }
+  ],
+  "fauna": {
+    "critters": ["marmot", "steppe_eagle_prey"],
+    "game": ["wild_horse", "saiga", "wolf"],
+    "birds": ["steppe_eagle", "lark", "bustard"]
+  },
+  "monsters": [
+    {
+      "species": "centaur_band",
+      "weight": 2,
+      "family": "humanoid",
+      "lair": "nomad_camp",
+      "matter_hook": "mounted archers; fire arrows",
+      "night_only": false
+    },
+    {
+      "species": "wolf",
+      "weight": 2,
+      "family": "beast",
+      "lair": "wolf_den",
+      "matter_hook": "open-ground packs",
+      "night_only": false
+    },
+    {
+      "species": "kurgan_guardian",
+      "weight": 1,
+      "family": "undead",
+      "lair": "kurgan",
+      "matter_hook": "stone statue wakes if the mound is robbed",
+      "night_only": true
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 5,
+      "cloudy": 3,
+      "drizzle": 1,
+      "rain": 1,
+      "downpour": 0.4,
+      "storm": 0.8
+    },
+    "fog": 0.05,
+    "wind_mult": 2.0,
+    "light_tint": "#fff6e0",
+    "sky_tint": "#90c0f0",
+    "specials": [
+      {
+        "id": "wind_storm",
+        "weight": 0.4,
+        "doc": "grass flattens; arrows drift"
+      },
+      {
+        "id": "prairie_fire",
+        "weight": 0.1,
+        "doc": "lightning grass fire front"
+      }
+    ],
+    "season_amplitude": 1.0
+  },
+  "matter": {
+    "ambient_c": {
+      "day": 22,
+      "night": 6,
+      "season_swing": 16
+    },
+    "humidity": 0.3,
+    "ground_soak": 0.15,
+    "dry_rate_mult": 1.4,
+    "fire_spread_mult": 1.8,
+    "sanctity_bias": 0.0,
+    "notes": "Dry grass is a fire highway: wind-driven fronts outrun walkers."
+  },
+  "pois": [
+    {
+      "poi": "kurgan",
+      "weight": 4
+    },
+    {
+      "poi": "nomad_camp",
+      "weight": 3
+    },
+    {
+      "poi": "battlefield",
+      "weight": 1.5
+    },
+    {
+      "poi": "standing_stones",
+      "weight": 1
+    },
+    {
+      "poi": "gallows_hill",
+      "weight": 0.5
+    },
+    {
+      "poi": "caravanserai",
+      "weight": 1
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["felt", "adobe"],
+      "frame": "wood",
+      "roof": "felt"
+    },
+    "foundation_type": "none",
+    "roof_styles": [
+      {
+        "style": "felt_yurt",
+        "weight": 6
+      },
+      {
+        "style": "flat_mud",
+        "weight": 2
+      }
+    ],
+    "layout_bias": "camp_ring",
+    "economy": {
+      "grain": 0.8,
+      "meat_fish": 1.4,
+      "timber": 0.1,
+      "stone": 0.3,
+      "iron": 0.4,
+      "cloth": 1.4,
+      "luxury": 0.6,
+      "extended": {
+        "horses": 2.5,
+        "kumis": 1.0
+      }
+    },
+    "special_buildings": ["yurt", "horse_lines", "kurgan_shrine"],
+    "max_tier": "town",
+    "notes": "Mostly nomadic: settlements are Parties that move seasonally."
+  },
+  "quirks": [
+    {
+      "id": "grass_fire_fronts",
+      "kind": "gameplay",
+      "doc": "Wind-driven grass fires advance as a front; backburning is the counter.",
+      "systems": ["matter", "weather"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "front_speed_mps": 3.0
+      }
+    },
+    {
+      "id": "far_horizon",
+      "kind": "gameplay",
+      "doc": "Riders and smoke visible at 3 km; ambushes need gullies.",
+      "systems": ["player", "ui"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    },
+    {
+      "id": "mobile_towns",
+      "kind": "gameplay",
+      "doc": "Nomad settlements move with seasons; their location is a rumour.",
+      "systems": ["chronicle.people", "chronicle.economy"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    }
+  ],
+  "ambience": {
+    "music": ["morin_khuur", "throat_singing"],
+    "day": ["wind_grass", "lark", "hooves_far"],
+    "night": ["wind", "wolf_far"],
+    "tags": ["vast", "free"]
+  },
+  "distinct_from": "Moving sea of sway-grass to the horizon; mobile towns; fire fronts.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

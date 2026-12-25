@@ -1,0 +1,306 @@
+{
+ "format": "realm-lands-poi-kind",
+ "schema_version": 1,
+ "id": "hermit_hut",
+ "registry_poi": "hermit_cottage",
+ "dark": false,
+ "place": "remote",
+ "road_m": [
+  70,
+  9999
+ ],
+ "half": [
+  7.0,
+  7.0
+ ],
+ "height": 7,
+ "relief_max": 2.5,
+ "weight": 1.0,
+ "biomes": {
+  "families": {},
+  "default": 1.0
+ },
+ "states": {
+  "intact": 0.8,
+  "ruined": 1.2,
+  "occupied": 2.6,
+  "abandoned": 1.4
+ },
+ "hooks": {
+  "loot": 0.8,
+  "person": 2.0,
+  "clue": 1.2
+ },
+ "hooks_by_state": {
+  "occupied": {
+   "person": 4.0
+  }
+ },
+ "leads_to": {
+  "dungeon": 0.4,
+  "quest": 1.2,
+  "none": 0.8
+ },
+ "causes": {
+  "ruined": {
+   "hermit_died": 2,
+   "burned_out": 1
+  },
+  "abandoned": {
+   "hermit_vanished": 2,
+   "hermit_died": 1
+  },
+  "occupied": {
+   "hermit_lives_here": 3
+  },
+  "intact": {
+   "hermit_away": 2
+  }
+ },
+ "layouts": [
+  {
+   "id": "turf_hut",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "hut",
+     "at": [
+      0,
+      -0.25
+     ],
+     "params": {
+      "w": [
+       3.4,
+       4.2
+      ],
+      "d": [
+       3.4,
+       4.2
+      ],
+      "h": [
+       1.7,
+       2.0
+      ],
+      "roof": {
+       "cone": 2,
+       "gable": 1
+      },
+      "walls": "culture",
+      "round": true
+     }
+    },
+    {
+     "sym": "garden",
+     "at": [
+      0.45,
+      0.5
+     ],
+     "params": {
+      "w": [
+       2.6,
+       3.4
+      ],
+      "d": [
+       2.0,
+       2.6
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "at": [
+      -0.4,
+      0.45
+     ],
+     "params": {
+      "r": 0.4
+     }
+    },
+    {
+     "sym": "bench",
+     "scatter": "front",
+     "n": 1,
+     "params": {}
+    },
+    {
+     "sym": "logpile",
+     "scatter": "side",
+     "n": 1,
+     "params": {
+      "len": [
+       1.2,
+       1.8
+      ],
+      "rows": [
+       2,
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "rock_shelter",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "outcrop",
+     "at": [
+      0,
+      -0.75
+     ],
+     "params": {
+      "w": [
+       10.0,
+       12.0
+      ],
+      "d": [
+       3.0,
+       4.0
+      ],
+      "h": [
+       3.0,
+       4.0
+      ]
+     }
+    },
+    {
+     "sym": "lean_to",
+     "at": [
+      0,
+      -0.32
+     ],
+     "params": {
+      "w": [
+       3.2,
+       4.0
+      ],
+      "d": [
+       2.2,
+       2.6
+      ],
+      "h": [
+       1.9,
+       2.2
+      ]
+     }
+    },
+    {
+     "sym": "drying_rack",
+     "scatter": "any",
+     "n": 1,
+     "params": {}
+    },
+    {
+     "sym": "garden",
+     "at": [
+      0.45,
+      0.5
+     ],
+     "params": {
+      "w": [
+       2.2,
+       3.0
+      ],
+      "d": [
+       1.8,
+       2.4
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "at": [
+      -0.35,
+      0.3
+     ],
+     "params": {
+      "r": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "id": "stilt_hut",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "stilt_hut",
+     "at": [
+      0,
+      -0.2
+     ],
+     "params": {
+      "w": [
+       3.0,
+       3.6
+      ],
+      "d": [
+       2.8,
+       3.4
+      ],
+      "h": [
+       1.4,
+       2.0
+      ]
+     }
+    },
+    {
+     "sym": "garden",
+     "at": [
+      -0.45,
+      0.5
+     ],
+     "params": {
+      "w": [
+       2.2,
+       3.0
+      ],
+      "d": [
+       1.8,
+       2.4
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "at": [
+      0.45,
+      0.5
+     ],
+     "params": {
+      "r": 0.4
+     }
+    },
+    {
+     "sym": "logpile",
+     "scatter": "edge",
+     "n": 1,
+     "params": {
+      "len": [
+       1.2,
+       1.8
+      ],
+      "rows": [
+       2,
+       3
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "hook_details": {
+  "person": [
+   "hermit"
+  ],
+  "loot": [
+   "trinket",
+   "provisions"
+  ],
+  "clue": [
+   "letter",
+   "carved_name"
+  ]
+ }
+}

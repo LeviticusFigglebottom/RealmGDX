@@ -1,0 +1,18 @@
+{
+ "dwellers": {
+  "by_kind": {
+   "peat_cutting": "forgefolk"
+  }
+ },
+ "boss_hoards": {
+  "peat_cutting": {
+   "cp": [
+    4,
+    9
+   ],
+   "goods": 1,
+   "things": 1,
+   "line": "The cutters' winter money, in a crock under the last turf."
+  }
+ }
+}

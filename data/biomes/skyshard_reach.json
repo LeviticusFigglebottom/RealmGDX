@@ -1,0 +1,316 @@
+{
+  "schema": "realm-biome/1",
+  "id": "skyshard_reach",
+  "name": "Skyshard Reach",
+  "family": "arcane",
+  "tagline": "An arcane anomaly: islands of rock float above the land trailing roots and waterfalls that pour upward.",
+  "rollout": "catalogue",
+  "default_weight": 0.4,
+  "habitability": 0.2,
+  "tone": {
+    "whimsy": 0.95,
+    "dread": 0.35
+  },
+  "placement": {
+    "temperature_c": [-5, 28],
+    "rainfall": [0.2, 1.0],
+    "elevation_m": [50, 2000],
+    "slope_max": 1.5,
+    "coast": "any",
+    "river": "any",
+    "adjacency": {
+      "prefers": ["crystal_barrens", "alpine"],
+      "avoids": []
+    },
+    "min_patch_km2": 0.2,
+    "layer": "surface",
+    "overlay": {
+      "hosts": ["*"],
+      "trigger": "worldgen",
+      "max_share": 0.03,
+      "radius_m": [300, 1500]
+    }
+  },
+  "terrain": {
+    "base_height_m": 0,
+    "relief_m": 40,
+    "roughness": 0.6,
+    "octaves": 4,
+    "domain_warp": 0.6,
+    "ridge": 0.2,
+    "terrace_m": 0.0,
+    "erosion": 0.3,
+    "features": ["floating_isles", "crater_bowls", "inverted_falls", "gravity_wells"],
+    "strata": [
+      {
+        "group": "grass",
+        "depth_m": 0.5
+      },
+      {
+        "group": "dirt",
+        "depth_m": 2
+      },
+      {
+        "group": "stone",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": ["grass", "tuft", "dirt", "stone", "root", "flower", "crystal", "oak", "oakleaf"],
+    "groups": {
+      "skygrass": {
+        "hex": ["#6aaa5a", "#7aba6a", "#5a9a4a", "#8acc7a"],
+        "sway": 1.0,
+        "glow": false,
+        "surface": "GRASS"
+      },
+      "isleunder": {
+        "hex": ["#5a4a3a", "#6a5a48", "#4a3c2e"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      },
+      "arcanevein": {
+        "hex": ["#7ac8ff", "#b0e0ff", "#c890ff"],
+        "sway": 0.0,
+        "glow": true,
+        "surface": "MATTE"
+      },
+      "skyflower": {
+        "hex": ["#80d0ff", "#f0a0ff", "#ffffff"],
+        "sway": 1.0,
+        "glow": false,
+        "surface": "LEAF"
+      }
+    },
+    "roles": {
+      "top": "skygrass",
+      "sub": "dirt",
+      "deep": "isleunder",
+      "cliff": "isleunder",
+      "path": "path",
+      "shore": "pebble",
+      "accent": "arcanevein"
+    }
+  },
+  "water": {
+    "tint": "#7ad0ff",
+    "clarity": 1.0,
+    "behaviour": "inverted",
+    "freezes_in_winter": false
+  },
+  "flora": [
+    {
+      "species": "isle_oak",
+      "op": "oak",
+      "density_per_ha": 3,
+      "slope": [0, 0.5],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.4,
+      "scale": [0.6, 0.9]
+    },
+    {
+      "species": "dangling_roots",
+      "op": "planned:hang_curtain",
+      "density_per_ha": 30,
+      "slope": [0, 3.0],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.8,
+      "scale": [0.8, 1.2],
+      "recipe": "root HANG strands beneath every floating isle"
+    },
+    {
+      "species": "skyshard",
+      "op": "planned:crystal_cluster",
+      "density_per_ha": 2,
+      "slope": [0, 1.0],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.6,
+      "scale": [0.5, 2.0],
+      "recipe": "crystal_barrens crystal_spire recipe with arcanevein glow"
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "skyflower",
+      "density": 0.06,
+      "where": "flat"
+    },
+    {
+      "group": "arcanevein",
+      "density": 0.01,
+      "where": "isle_undersides"
+    }
+  ],
+  "fauna": {
+    "critters": ["floating_jellyfish", "glow_moth"],
+    "game": ["sky_ray"],
+    "birds": ["swift", "kite"]
+  },
+  "monsters": [
+    {
+      "species": "wind_elemental",
+      "weight": 2,
+      "family": "elemental",
+      "lair": "isle_top",
+      "matter_hook": "gusts shove off isles",
+      "night_only": false
+    },
+    {
+      "species": "arcane_wisp",
+      "weight": 2,
+      "family": "spirit",
+      "lair": "gravity_well",
+      "matter_hook": "drains Will",
+      "night_only": false
+    },
+    {
+      "species": "roc",
+      "weight": 1,
+      "family": "beast",
+      "lair": "eyrie",
+      "matter_hook": "carries off actors",
+      "night_only": false
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 5,
+      "cloudy": 3,
+      "drizzle": 1,
+      "rain": 1,
+      "downpour": 0.5,
+      "storm": 0.7
+    },
+    "fog": 0.15,
+    "wind_mult": 1.6,
+    "light_tint": "#f4f0ff",
+    "sky_tint": "#8ac0ff",
+    "specials": [
+      {
+        "id": "mana_storm",
+        "weight": 0.2,
+        "doc": "wild magic surge: random substance effects"
+      },
+      {
+        "id": "rising_rain",
+        "weight": 0.3,
+        "doc": "rain falls upward"
+      }
+    ],
+    "season_amplitude": 1.0
+  },
+  "matter": {
+    "ambient_c": "inherit_host",
+    "humidity": 0.5,
+    "ground_soak": 0.3,
+    "dry_rate_mult": 1.0,
+    "fire_spread_mult": 1.0,
+    "sanctity_bias": 0.2,
+    "notes": "Inherits host ambient; arcane field lowers spell cost and raises backlash."
+  },
+  "pois": [
+    {
+      "poi": "skyshard_isle",
+      "weight": 6
+    },
+    {
+      "poi": "inverted_waterfall",
+      "weight": 3
+    },
+    {
+      "poi": "ruined_tower",
+      "weight": 2
+    },
+    {
+      "poi": "resonance_spire",
+      "weight": 1
+    },
+    {
+      "poi": "hermit_cottage",
+      "weight": 1.5
+    },
+    {
+      "poi": "necromancer_tower",
+      "weight": 0.3
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["found", "plast"],
+      "frame": "oak",
+      "roof": "shingle"
+    },
+    "foundation_type": "chained_isle",
+    "roof_styles": [
+      {
+        "style": "shingle",
+        "weight": 3
+      },
+      {
+        "style": "dome",
+        "weight": 1
+      }
+    ],
+    "layout_bias": "mage_enclave",
+    "economy": {
+      "grain": 0.2,
+      "meat_fish": 0.2,
+      "timber": 0.3,
+      "stone": 0.4,
+      "iron": 0.2,
+      "cloth": 0.4,
+      "luxury": 2.0,
+      "extended": {
+        "arcana": 3.0
+      }
+    },
+    "special_buildings": ["mage_tower", "chain_lift", "observatory"],
+    "max_tier": "village",
+    "notes": "Mage enclaves on isles connected by chains and lifts."
+  },
+  "quirks": [
+    {
+      "id": "floating_isles",
+      "kind": "both",
+      "doc": "Voxel islands 10-80 m across float 20-200 m up; reached by chains, vines, Stone stairs.",
+      "systems": ["terrain_fn", "player"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    },
+    {
+      "id": "wild_surges",
+      "kind": "gameplay",
+      "doc": "Casting has a chance to add a random Substance (magic.wild_surges scales it).",
+      "systems": ["magic"],
+      "knob": "magic.wild_surges",
+      "rng_stream": "magic.surges",
+      "params": {
+        "surge_chance": 0.1
+      }
+    },
+    {
+      "id": "low_gravity",
+      "kind": "gameplay",
+      "doc": "Near gravity wells jumps go 2x higher and falls are slower.",
+      "systems": ["player", "combat"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "gravity_mult": 0.5
+      }
+    }
+  ],
+  "ambience": {
+    "music": ["celesta", "choir_ethereal", "harp"],
+    "day": ["wind_high", "chimes", "rushing_up"],
+    "night": ["hum_arcane", "chimes"],
+    "tags": ["wonder", "whimsical"]
+  },
+  "distinct_from": "Floating islands, upward waterfalls, glowing veins: the signature 'wow' anomaly.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

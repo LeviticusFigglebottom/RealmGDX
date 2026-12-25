@@ -1,0 +1,20 @@
+{
+ "format": "realm-theme-quest-names/1",
+ "theme": "prehistoric",
+ "doc": "The prehistoric theme's quests/names.json (data/themes/prehistoric/, read through ThemeData; promoted from the second-theme test fixture, B5). Files this theme does not ship come from the default theme.",
+ "meeting_house_names": [
+  "The Long Fire"
+ ],
+ "meeting_house_names_bare": [
+  "Long Fire"
+ ],
+ "rival_names": [
+  "Ash-Hand"
+ ],
+ "male_given_names": [
+  "Tor"
+ ],
+ "female_given_names": [
+  "Ochra"
+ ]
+}

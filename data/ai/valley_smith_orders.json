@@ -1,0 +1,34 @@
+{
+  "format": "realm-valley-smith-orders/1",
+  "doc": "Cloud W: pieces ordered from the smith at his forge (StationCraft station_order / station_collect; spec A111, docs/cloud/w/reach/craft.md). A quality is the hand he works it with (0..100) and the days it takes. What he asks is the piece's fair worth by the same rule as your own work x `markup`, never under what any shop would ask for the like, nor under his lot of iron and charcoal: dearer than your own work, and never a trade. `deposit_share` is paid at the order, the rest when it is fetched. A finished piece waits for as long as it takes.",
+  "maker": {"key": "orin_forge", "maker_id": 71011, "name": "Orin Hartley", "guild": "Smiths' Hall"},
+  "material": "bloom",
+  "process": "oil",
+  "deposit_share": 0.5,
+  "most_waiting": 2,
+  "qualities": [
+    {"id": "plain", "label": "plain and sound", "skill": 45, "days": 1, "markup": 1.35},
+    {"id": "good", "label": "good work", "skill": 68, "days": 2, "markup": 1.5},
+    {"id": "best", "label": "the smith's best", "skill": 95, "days": 4, "markup": 1.7}
+  ],
+  "words": {
+    "open": "Order a piece from the smith",
+    "open_hint": "Made while you are about your own affairs",
+    "away": "The smith is away with the levy and takes no orders",
+    "full": "There are enough of your orders on the bench already",
+    "piece": "Piece: {piece}",
+    "piece_hint": "Change what is made for you",
+    "quality": "Work: {quality}",
+    "quality_hint": "The better the work, the longer and the dearer",
+    "place": "Order it: {price}, {deposit} of it now",
+    "place_hint": "Ready in {days}; it waits for you after that",
+    "poor": " (you are short)",
+    "back": "Back to your own work",
+    "take": "Take {piece}: pay {due}",
+    "take_free": "Take {piece}",
+    "ready_hint": "It is done and waits on the shelf",
+    "not_ready": "Ready in {days}",
+    "ordered": "The smith takes {deposit} and nods. {piece} will be ready in {days}, and {due} more is owed when you fetch it.",
+    "taken": "{piece} is yours: {band}. The smith has the {due}."
+  }
+}

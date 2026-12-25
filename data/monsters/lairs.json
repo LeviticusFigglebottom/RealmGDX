@@ -1,0 +1,1260 @@
+{
+  "format": "realm-monster-lairs",
+  "schema_version": 1,
+  "status": "v1 draft 2026-12-10",
+  "doc": "Lair kinds. A lair is a Site (SIM_CONTRACT §6.9, kind 'lair' or the POI's own site role) with occupant = a monster faction or MonsterPack home, threat = f(population), population = head count. Every lair token used by data/biomes/*.json monsters[] rows and by species.json is declared here. 'poi' points at data/biomes/_pois.json when the lair IS a catalogued POI; otherwise 'builder' names the operation (existing or planned:<op> with a recipe of reference ops). Growth stages are VISIBLE (P3): each stage swaps the lair's dressing kit so a player can read how bad it has got from the outside. Stage = population / capacity crossing the class thresholds.",
+  "stage_thresholds": [
+    0.1,
+    0.35,
+    0.7,
+    1.0
+  ],
+  "stage_names": [
+    "sign",
+    "occupied",
+    "established",
+    "infested",
+    "overflowing"
+  ],
+  "classes": {
+    "den": {
+      "doc": "Burrows, caves and dens of beasts.",
+      "stages": [
+        "tracks and scat at the mouth; a gnawed bone",
+        "worn path, flattened bedding, a few bones",
+        "bone heap outside (bone kit), young at play by day, claw-marked trees",
+        "carcasses dragged in from farms (livestock-coloured hides), the stink; paths radiate to settlements",
+        "a second den dug nearby; the overflow pack leaves (migration)"
+      ],
+      "plan_kind": "dungeon:den",
+      "interior": "carve + dress (dungeon_builder ops); bedding = hay/litter kit; bone kit by stage"
+    },
+    "nest": {
+      "doc": "Built nests: eyries, hives, webs, rookeries.",
+      "stages": [
+        "a feather/strand/wax smear",
+        "a small nest structure",
+        "full nest; eggs/brood/comb visible; droppings whiten the rock",
+        "the structure is enormous (hive 3x, web across a whole hollow); swarming at dusk",
+        "a daughter nest on the next ridge"
+      ],
+      "plan_kind": "planned:nest",
+      "interior": "flora/plate ops: stick-weave (eyrie), paper shells (hive), silk sheets (web)"
+    },
+    "water": {
+      "doc": "Lairs that are a body of water: pools, lochs, channels, sea caves.",
+      "stages": [
+        "ripples and a slide in the bank",
+        "a regular drinking spot is abandoned by animals",
+        "bones in the shallows; the jetty is avoided",
+        "boats stay ashore; fish prices up; a reward notice",
+        "attacks at the next crossing downstream"
+      ],
+      "plan_kind": "voxel_liquid:pool",
+      "interior": "VoxelLiquid + dwater/silt; a submerged hoard anchor"
+    },
+    "burial": {
+      "doc": "Barrows, crypts, kurgans, tombs: the dead's houses. They do not breed; they rise (sim responses).",
+      "stages": [
+        "sealed; grave goods intact",
+        "the seal is cracked; cold air breathes out",
+        "open; footprints out and back; a blue light",
+        "the dead walk the nearby road at night; grave goods appear in the market (robbers)",
+        "the rising spreads to the nearest churchyard"
+      ],
+      "plan_kind": "dungeon:crypt",
+      "interior": "DungeonPlan origin crypt/barrow; era layers; ossuary (C6)"
+    },
+    "fey": {
+      "doc": "Rings, glades, giant trees, enchanted pools. Whimsy first; a dark heart second.",
+      "stages": [
+        "toadstools in a line",
+        "a full ring / a too-perfect glade; music at night",
+        "offerings left by locals; lights; a tiny door",
+        "people go missing for a night and come back a year later (missing_person)",
+        "the ring appears in a village green"
+      ],
+      "plan_kind": "planned:fey_site",
+      "interior": "flora ops (mushrooms, flower tufts), glow motes, a hidden door"
+    },
+    "arcane": {
+      "doc": "Anomalies: spires, gravity wells, geodes, glass gardens.",
+      "stages": [
+        "a hum",
+        "visible glow and caustics",
+        "objects float / crystals regrow",
+        "spells misfire within 50 m",
+        "the anomaly grows a satellite"
+      ],
+      "plan_kind": "planned:anomaly",
+      "interior": "crystal/mglass fill_taper clusters, glow groups"
+    },
+    "fire": {
+      "doc": "Vents, lava tubes, quarries in volcanic ground.",
+      "stages": [
+        "warm stone, sulfur smell",
+        "a glow at night",
+        "scorch marks radiating out; slag heaps",
+        "fires start in the scrub around it",
+        "a second vent opens"
+      ],
+      "plan_kind": "dungeon:lava_tube",
+      "interior": "basalt/vent/ember groups; MatterSim ambient hot"
+    },
+    "camp": {
+      "doc": "Camps of intelligent factions: bandits, nomads, smugglers, wreckers, tribes.",
+      "stages": [
+        "a cold firepit",
+        "tents/lean-tos for a handful; a lookout",
+        "palisade or cave walls, loot piles, a captive (missing_person)",
+        "a tolled road, a gallows of their own (dark POI), recruits from nearby towns",
+        "they found a second camp or seize a hamlet (becomes a settlement owned by the faction)"
+      ],
+      "plan_kind": "planned:camp",
+      "interior": "cottage_builder lean-to bays, canvas, firepit, loot clutter kit"
+    },
+    "ruin": {
+      "doc": "Ruins and dead places occupied by something.",
+      "stages": [
+        "a ruin; birds nest in it",
+        "a fresh fire-scar or barricade inside",
+        "occupant's dressing over the ruin (warren doors, webs, bones, totems)",
+        "the ruin is repaired in the occupant's style (goblin carpentry, cult paint)",
+        "the occupant claims the land around: patrols, tolls"
+      ],
+      "plan_kind": "dungeon:ruin",
+      "interior": "era layering: original culture layer + occupant layer (STYLE_RULES 7.3)"
+    },
+    "haunt": {
+      "doc": "Places bound to an event: a crossroads burial, a murder house, a chimney, a dungeon room.",
+      "stages": [
+        "a cold spot",
+        "lights dim; objects moved",
+        "the replay is seen by many; locals avoid it",
+        "the haunting reaches neighbours (nightmares, soured milk)",
+        "a second haunt where the wrong continued"
+      ],
+      "plan_kind": "none (dressing on an existing place)",
+      "interior": "lighting and condition changes on the host building"
+    },
+    "dread": {
+      "doc": "Monster-made dark places: bone pits, battlefields, blight hearts.",
+      "stages": [
+        "old weathered bones",
+        "fresh bones; carrion birds",
+        "carcass heaps (gore variants), a smell you can see (flies)",
+        "the ground itself darkens (sanctity falls)",
+        "a new bone pit on a road"
+      ],
+      "plan_kind": "planned:pit_bones",
+      "interior": "bone kit + stain (C5) with gore variants"
+    }
+  },
+  "clear_outcomes": {
+    "ruin_then_recolonise": "Site condition drops to ruined; empty for monsters.recolonize_years (requested knob) then any species whose habitat fits may claim it (lair_cleared_vacuum).",
+    "burned_camp": "Charred camp kit (STYLE_RULES §8 burnt state); the faction loses cohesion; survivors flee as a Party.",
+    "resealed_or_robbed": "If the player reseals (Repair deed) the burial calms; if robbed, a 'barrow_robbed' response fires.",
+    "buried_field": "Burial mounds replace corpses (visible remediation); revenant rising stops.",
+    "cleansing_begins": "blighted_land 'cleansing' quirk starts at the heart and moves outward by heal rate.",
+    "reburied": "A marker and fresh turf; the response ends.",
+    "dunes_cover_again": "migrating_dunes cover it within a year; it will be revealed again.",
+    "excavated": "Becomes a resource/landmark POI for scholars.",
+    "scoured": "The hill figure is bright white again; legitimacy bonus for the realm that paid for it.",
+    "evicted": "The drake leaves for another chimney in the same town (unless killed). Its hoard stays: whose spoons are these?",
+    "reburied_in_churchyard": "Requires a priest Person: an Event that the parish remembers.",
+    "cult_broken": "Faction dissolves; secret members become exposed (Info rows).",
+    "drained_or_blessed": "Drained (labour) or consecrated (sanctity); the drowned stop rising.",
+    "appeased": "Offering or bargain; the guardian returns to neutral and the place's bonus returns.",
+    "ring_broken": "Ring stones/toadstools removed; fey_offended response fires unless done with a bargain.",
+    "burned": "MatterSim fire consumes it; ash and char dressing; nothing returns for a generation.",
+    "smoked_out": "Smoke (MatterSim gas) drives occupants out as a fleeing Party: they go SOMEWHERE (migration).",
+    "laid_to_rest": "The wrong was righted (burial, justice, item returned, consecration): the haunt dressing fades over a day.",
+    "bargain_struck": "A debt Info row with the djinn.",
+    "tower_cleansed": "Sanctity rises; the necropolis loses its undead_regen; liches reform unless the phylactery is broken.",
+    "moved_on": "Nomads strike camp and leave; a ring of flattened grass remains for a season.",
+    "burned_and_blessed": "Plague village is burned (by order) and blessed; a plague_pit POI remains.",
+    "consecrated": "Altar flipped/consecrated; positive sanctity patch.",
+    "raided_by_excise": "Goods confiscated into the realm treasury.",
+    "light_doused": "No more wrecks; the drowned rest in a season.",
+    "tribe_scattered": "Survivors become hedge_goblin bands or join another warren (migration).",
+    "bridge_freed": "Traffic and prices on the road recover; the bridge may become a toll_bridge POI owned by the realm.",
+    "burned_or_inherited": "Burn the hut, or take it (the hag's herbs and books are yours; so are her debts).",
+    "none": "Nothing special."
+  },
+  "lairs": {
+    "bandit_camp": {
+      "class": "camp",
+      "site_role": "lair",
+      "capacity": 30,
+      "terrain": [
+        "forest_edge",
+        "hill",
+        "ravine"
+      ],
+      "raid_radius_km": 12,
+      "hoard": "camp_loot",
+      "on_cleared": "burned_camp",
+      "notes": "Outlaw camp (faction BanditCompany).",
+      "poi": "bandit_camp",
+      "builder": "planned:camp",
+      "poi_dark": false
+    },
+    "barrow": {
+      "class": "burial",
+      "site_role": "burial",
+      "capacity": 8,
+      "terrain": [
+        "ridge",
+        "plain"
+      ],
+      "hoard": "barrow_hoard",
+      "on_cleared": "resealed_or_robbed",
+      "poi": "barrow",
+      "builder": "dungeon:barrow",
+      "poi_dark": true
+    },
+    "battlefield": {
+      "class": "dread",
+      "site_role": "battlefield",
+      "capacity": 40,
+      "terrain": [
+        "open_flat"
+      ],
+      "hoard": "battlefield_salvage",
+      "on_cleared": "buried_field",
+      "notes": "Created by the Chronicle at a Battle event (warscar overlay).",
+      "poi": "battlefield",
+      "builder": "planned:battle_scar",
+      "poi_dark": true
+    },
+    "blight_heart": {
+      "class": "dread",
+      "site_role": "lair",
+      "capacity": 20,
+      "terrain": [
+        "blight_center"
+      ],
+      "raid_radius_km": 15,
+      "hoard": "blight_hoard",
+      "on_cleared": "cleansing_begins",
+      "poi": "blight_heart",
+      "builder": "planned:blight_core",
+      "poi_dark": true
+    },
+    "bog_body_site": {
+      "class": "burial",
+      "site_role": "burial",
+      "capacity": 4,
+      "terrain": [
+        "bog"
+      ],
+      "hoard": "bog_offerings",
+      "on_cleared": "reburied",
+      "poi": "bog_body_site",
+      "builder": "planned:bog_body",
+      "poi_dark": true
+    },
+    "bog_pool": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 10,
+      "terrain": [
+        "bog",
+        "fen"
+      ],
+      "builder": "voxel_liquid:pool + peat/dmoss rim + reed flora",
+      "hoard": "bog_offerings",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "bone_pit": {
+      "class": "dread",
+      "site_role": "lair",
+      "capacity": 16,
+      "terrain": [
+        "monster_territory",
+        "gully"
+      ],
+      "raid_radius_km": 8,
+      "hoard": "victims_pile",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "bone_pit",
+      "builder": "planned:pit_bones",
+      "poi_dark": true
+    },
+    "buried_city": {
+      "class": "ruin",
+      "site_role": "ruin",
+      "capacity": 20,
+      "terrain": [
+        "dune_sea"
+      ],
+      "hoard": "tomb_hoard",
+      "on_cleared": "dunes_cover_again",
+      "poi": "buried_city",
+      "builder": "dungeon:ruin_sanded",
+      "poi_dark": false
+    },
+    "buried_village": {
+      "class": "ruin",
+      "site_role": "ruin",
+      "capacity": 24,
+      "terrain": [
+        "ash_plain"
+      ],
+      "builder": "cottage_builder (burnt state) half-filled with ash fill_blob; ash-cast figures from NpcLook in ashcast ramp",
+      "hoard": "victims_pile",
+      "on_cleared": "excavated"
+    },
+    "cave_mouth": {
+      "class": "den",
+      "site_role": "lair",
+      "capacity": 6,
+      "terrain": [
+        "cliff",
+        "hill"
+      ],
+      "raid_radius_km": 6,
+      "hoard": "den_bones",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "cave_mouth",
+      "builder": "dungeon:cave",
+      "poi_dark": false
+    },
+    "cave_river": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 10,
+      "terrain": [
+        "underground_river"
+      ],
+      "builder": "dungeon:tunnel + voxel_liquid:flowing",
+      "hoard": "drowned_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "cenote": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 3,
+      "terrain": [
+        "sinkhole_pool",
+        "jungle"
+      ],
+      "builder": "sinkhole carve + voxel_liquid:spring + liana hmoss curtains",
+      "hoard": "cenote_offerings",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "chalk_figure": {
+      "class": "fey",
+      "site_role": "lair",
+      "capacity": 1,
+      "terrain": [
+        "chalk_hillside"
+      ],
+      "hoard": "chalk_offerings",
+      "on_cleared": "scoured",
+      "notes": "The lair is the figure: scouring resets the 7-year clock.",
+      "poi": "chalk_figure",
+      "builder": "planned:hill_figure",
+      "poi_dark": false
+    },
+    "channel": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 6,
+      "terrain": [
+        "river_delta",
+        "mangrove",
+        "river"
+      ],
+      "builder": "voxel_liquid:flowing + mud bank slide decal",
+      "hoard": "drowned_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "chimney": {
+      "class": "haunt",
+      "site_role": "settlement",
+      "capacity": 1,
+      "terrain": [
+        "settlement"
+      ],
+      "builder": "none: a flag on a Building (hearth_drake occupant)",
+      "hoard": "shiny_hoard_small",
+      "on_cleared": "evicted",
+      "notes": "A lair INSIDE a settlement: the building gets the always-smoking chimney dressing."
+    },
+    "cliff_dwellings": {
+      "class": "camp",
+      "site_role": "ruin",
+      "capacity": 20,
+      "terrain": [
+        "cliff"
+      ],
+      "hoard": "camp_loot",
+      "on_cleared": "burned_camp",
+      "poi": "cliff_dwellings",
+      "builder": "planned:cliff_rooms",
+      "poi_dark": false
+    },
+    "creek": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 2,
+      "terrain": [
+        "salt_marsh",
+        "tidal"
+      ],
+      "builder": "voxel_liquid:tidal channel",
+      "hoard": "drowned_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "crossroads": {
+      "class": "haunt",
+      "site_role": "burial",
+      "capacity": 1,
+      "terrain": [
+        "crossroads"
+      ],
+      "builder": "planned:crossroads_burial (a stake marker + gibbet_cage optional)",
+      "on_cleared": "reburied_in_churchyard",
+      "notes": "Suicides and the executed were buried at crossroads; the black dog sits on the grave."
+    },
+    "crypt": {
+      "class": "burial",
+      "site_role": "burial",
+      "capacity": 14,
+      "terrain": [
+        "churchyard_or_hill"
+      ],
+      "hoard": "crypt_hoard",
+      "on_cleared": "resealed_or_robbed",
+      "poi": "crypt",
+      "builder": "dungeon:crypt",
+      "poi_dark": true
+    },
+    "deep_channel": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 1,
+      "terrain": [
+        "sea_between_isles"
+      ],
+      "builder": "voxel_liquid:deep + wreck debris",
+      "hoard": "drowned_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "deep_crevasse": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 1,
+      "terrain": [
+        "glacier"
+      ],
+      "builder": "crevasse TerrainFn feature + ice cave carve",
+      "hoard": "frozen_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "deep_water": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 1,
+      "terrain": [
+        "lake_centre"
+      ],
+      "builder": "voxel_liquid:deep",
+      "hoard": "drowned_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "dragon_skeleton": {
+      "class": "dread",
+      "site_role": "lair",
+      "capacity": 1,
+      "terrain": [
+        "fossil_bed"
+      ],
+      "hoard": "fossil_hoard",
+      "on_cleared": "cult_broken",
+      "poi": "dragon_skeleton",
+      "builder": "planned:giant_skeleton",
+      "poi_dark": false
+    },
+    "drowned_village": {
+      "class": "ruin",
+      "site_role": "ruin",
+      "capacity": 20,
+      "terrain": [
+        "lakeshore",
+        "delta"
+      ],
+      "hoard": "drowned_hoard",
+      "on_cleared": "drained_or_blessed",
+      "poi": "drowned_village",
+      "builder": "planned:flooded_cottages",
+      "poi_dark": false
+    },
+    "dune_sea": {
+      "class": "den",
+      "site_role": "lair",
+      "capacity": 2,
+      "terrain": [
+        "deep_sand"
+      ],
+      "builder": "none: a territory over dune terrain (migrating_dunes)",
+      "raid_radius_km": 20,
+      "hoard": "caravan_wreck",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "dungeon_room": {
+      "class": "haunt",
+      "site_role": "dungeon",
+      "capacity": 1,
+      "terrain": [
+        "dungeon"
+      ],
+      "builder": "CNT_DungeonPlan places it in a room",
+      "hoard": "dissolved_hoard_small",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "eyrie": {
+      "class": "nest",
+      "site_role": "lair",
+      "capacity": 4,
+      "terrain": [
+        "cliff_top",
+        "pinnacle",
+        "isle_top"
+      ],
+      "builder": "planned:eyrie (stick-weave from deadwood/ligger tubes on a ledge, wool scraps, bones below)",
+      "raid_radius_km": 20,
+      "hoard": "eyrie_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "fairy_ring": {
+      "class": "fey",
+      "site_role": "lair",
+      "capacity": 30,
+      "terrain": [
+        "meadow",
+        "glade"
+      ],
+      "hoard": "fey_hoard",
+      "on_cleared": "ring_broken",
+      "poi": "fairy_ring",
+      "builder": "flora:mushrooms_ring",
+      "poi_dark": false
+    },
+    "field_edge": {
+      "class": "haunt",
+      "site_role": "resource",
+      "capacity": 2,
+      "terrain": [
+        "farmland"
+      ],
+      "builder": "region_structures scarecrow + crow-free field",
+      "hoard": "seed_hoard",
+      "on_cleared": "burned"
+    },
+    "floodgate": {
+      "class": "water",
+      "site_role": "landmark",
+      "capacity": 1,
+      "terrain": [
+        "delta"
+      ],
+      "hoard": "offering_hoard",
+      "on_cleared": "appeased",
+      "poi": "floodgate",
+      "builder": "planned:sluice",
+      "poi_dark": false
+    },
+    "frozen_lake": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 1,
+      "terrain": [
+        "taiga_lake"
+      ],
+      "builder": "voxel_liquid:frozen + ice-fishing holes",
+      "hoard": "frozen_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "geode_grotto": {
+      "class": "arcane",
+      "site_role": "resource",
+      "capacity": 4,
+      "terrain": [
+        "crystal_barrens"
+      ],
+      "hoard": "crystal_hoard",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "geode_grotto",
+      "builder": "dungeon:geode",
+      "poi_dark": false
+    },
+    "giant_grave": {
+      "class": "burial",
+      "site_role": "burial",
+      "capacity": 2,
+      "terrain": [
+        "mountain_pass"
+      ],
+      "hoard": "giant_hoard",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "giant_grave",
+      "builder": "planned:giant_cairn",
+      "poi_dark": true
+    },
+    "giant_tree": {
+      "class": "fey",
+      "site_role": "landmark",
+      "capacity": 6,
+      "terrain": [
+        "deepwood",
+        "forest"
+      ],
+      "hoard": "fey_hoard",
+      "on_cleared": "appeased",
+      "poi": "giant_tree",
+      "builder": "flora:oak_x3",
+      "poi_dark": false
+    },
+    "glade": {
+      "class": "fey",
+      "site_role": "lair",
+      "capacity": 1,
+      "terrain": [
+        "birch_forest"
+      ],
+      "builder": "flora clearing + flower tufts + a spring",
+      "hoard": "fey_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "glass_garden": {
+      "class": "arcane",
+      "site_role": "landmark",
+      "capacity": 3,
+      "terrain": [
+        "obsidian_fields"
+      ],
+      "hoard": "glass_hoard",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "glass_garden",
+      "builder": "planned:glass_spikes",
+      "poi_dark": false
+    },
+    "gravity_well": {
+      "class": "arcane",
+      "site_role": "lair",
+      "capacity": 7,
+      "terrain": [
+        "skyshard_reach"
+      ],
+      "builder": "planned:gravity_well (floating rubble ring around a glowing vein; low_gravity quirk x2)",
+      "hoard": "arcane_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "haunt": {
+      "class": "haunt",
+      "site_role": "burial",
+      "capacity": 3,
+      "terrain": [
+        "any_building",
+        "hanging_tree",
+        "gallows_hill"
+      ],
+      "builder": "none: condition overlay on an existing Building/Site",
+      "on_cleared": "laid_to_rest"
+    },
+    "hive": {
+      "class": "nest",
+      "site_role": "lair",
+      "capacity": 200,
+      "terrain": [
+        "blossom_tree",
+        "cliff"
+      ],
+      "builder": "planned:hive (paper shell ell + comb plates; waxcomb)",
+      "hoard": "hive_hoard",
+      "on_cleared": "burned"
+    },
+    "ice_cave": {
+      "class": "den",
+      "site_role": "lair",
+      "capacity": 6,
+      "terrain": [
+        "glacier",
+        "alpine"
+      ],
+      "hoard": "frozen_hoard",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "ice_cave",
+      "builder": "dungeon:ice_cave",
+      "poi_dark": false
+    },
+    "isle_top": {
+      "class": "arcane",
+      "site_role": "lair",
+      "capacity": 2,
+      "terrain": [
+        "skyshard_isle"
+      ],
+      "builder": "skyshard isle top + wind-scoured flora",
+      "hoard": "arcane_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "kopje": {
+      "class": "den",
+      "site_role": "lair",
+      "capacity": 7,
+      "terrain": [
+        "savanna_outcrop"
+      ],
+      "builder": "boulder pile (fill_blob granite) + acacia flora",
+      "raid_radius_km": 10,
+      "hoard": "den_bones",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "kurgan": {
+      "class": "burial",
+      "site_role": "burial",
+      "capacity": 1,
+      "terrain": [
+        "steppe"
+      ],
+      "hoard": "kurgan_hoard",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "kurgan",
+      "builder": "planned:mound_stone_ring",
+      "poi_dark": false
+    },
+    "lake": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 2,
+      "terrain": [
+        "lake"
+      ],
+      "builder": "voxel_liquid:still + lily flora + rocks",
+      "hoard": "drowned_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "lava_tube": {
+      "class": "fire",
+      "site_role": "lair",
+      "capacity": 1,
+      "terrain": [
+        "volcanic"
+      ],
+      "raid_radius_km": 25,
+      "hoard": "dragon_hoard",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "lava_tube",
+      "builder": "dungeon:lava_tube",
+      "poi_dark": false
+    },
+    "liana_curtain": {
+      "class": "ruin",
+      "site_role": "lair",
+      "capacity": 4,
+      "terrain": [
+        "jungle"
+      ],
+      "builder": "hanging vine strands (hmoss-like HANG) over a ruin wall",
+      "hoard": "victims_pile",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "loch": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 1,
+      "terrain": [
+        "highland_lake"
+      ],
+      "builder": "voxel_liquid:deep peat-brown",
+      "hoard": "drowned_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "mammoth_graveyard": {
+      "class": "burial",
+      "site_role": "burial",
+      "capacity": 3,
+      "terrain": [
+        "tundra"
+      ],
+      "hoard": "ivory_hoard",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "mammoth_graveyard",
+      "builder": "planned:bone_field",
+      "poi_dark": false
+    },
+    "mausoleum_row": {
+      "class": "burial",
+      "site_role": "burial",
+      "capacity": 30,
+      "terrain": [
+        "necropolis"
+      ],
+      "hoard": "crypt_hoard",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "mausoleum_row",
+      "builder": "planned:mausoleums",
+      "poi_dark": true
+    },
+    "mirage_pool": {
+      "class": "fey",
+      "site_role": "lair",
+      "capacity": 1,
+      "terrain": [
+        "desert"
+      ],
+      "hoard": "djinn_hoard",
+      "on_cleared": "bargain_struck",
+      "poi": "mirage_pool",
+      "builder": "fx:mirage",
+      "poi_dark": false
+    },
+    "moth_roost": {
+      "class": "nest",
+      "site_role": "lair",
+      "capacity": 12,
+      "terrain": [
+        "old_barn",
+        "crypt",
+        "deepwood"
+      ],
+      "builder": "silk + wool scraps under rafters (dungeon_kit hang ops)",
+      "hoard": "wool_scraps",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "mushroom_hollow": {
+      "class": "fey",
+      "site_role": "lair",
+      "capacity": 12,
+      "terrain": [
+        "fungal_forest"
+      ],
+      "hoard": "spore_hoard",
+      "on_cleared": "appeased",
+      "poi": "mushroom_hollow",
+      "builder": "planned:giant_cap_house",
+      "poi_dark": false
+    },
+    "necromancer_tower": {
+      "class": "ruin",
+      "site_role": "dungeon",
+      "capacity": 30,
+      "terrain": [
+        "remote_high"
+      ],
+      "raid_radius_km": 20,
+      "hoard": "necro_hoard",
+      "on_cleared": "tower_cleansed",
+      "poi": "necromancer_tower",
+      "builder": "dungeon:tower_dark",
+      "poi_dark": true
+    },
+    "nomad_camp": {
+      "class": "camp",
+      "site_role": "settlement",
+      "capacity": 20,
+      "terrain": [
+        "steppe"
+      ],
+      "raid_radius_km": 30,
+      "hoard": "camp_loot",
+      "on_cleared": "moved_on",
+      "poi": "nomad_camp",
+      "builder": "planned:yurt_ring",
+      "poi_dark": false
+    },
+    "obsidian_quarry": {
+      "class": "fire",
+      "site_role": "resource",
+      "capacity": 4,
+      "terrain": [
+        "obsidian_fields"
+      ],
+      "hoard": "glass_hoard",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "obsidian_quarry",
+      "builder": "planned:quarry",
+      "poi_dark": false
+    },
+    "overgrown_ziggurat": {
+      "class": "ruin",
+      "site_role": "dungeon",
+      "capacity": 40,
+      "terrain": [
+        "jungle"
+      ],
+      "raid_radius_km": 15,
+      "hoard": "temple_hoard",
+      "on_cleared": "cult_broken",
+      "poi": "overgrown_ziggurat",
+      "builder": "dungeon:ziggurat",
+      "poi_dark": false
+    },
+    "plague_village": {
+      "class": "ruin",
+      "site_role": "plague_pit",
+      "capacity": 20,
+      "terrain": [
+        "remote"
+      ],
+      "hoard": "victims_pile",
+      "on_cleared": "burned_and_blessed",
+      "poi": "plague_village",
+      "builder": "planned:village_sealed",
+      "poi_dark": true
+    },
+    "pool": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 4,
+      "terrain": [
+        "underdeep"
+      ],
+      "builder": "voxel_liquid:still in a cave carve + etched floor stain",
+      "hoard": "dissolved_hoard_small",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "rat_warren": {
+      "class": "den",
+      "site_role": "lair",
+      "capacity": 120,
+      "terrain": [
+        "settlement_underside",
+        "sewer",
+        "granary",
+        "underdeep"
+      ],
+      "builder": "planned:rat_warren (gnawed holes along walls; dungeon_kit mouse-hole op scaled; droppings ddirt)",
+      "raid_radius_km": 1,
+      "hoard": "granary_spoil",
+      "on_cleared": "smoked_out",
+      "notes": "Often inside or under a settlement (granary, cellars). Capacity scales with settlement food stock."
+    },
+    "resonance_spire": {
+      "class": "arcane",
+      "site_role": "landmark",
+      "capacity": 3,
+      "terrain": [
+        "crystal_barrens"
+      ],
+      "hoard": "crystal_hoard",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "resonance_spire",
+      "builder": "planned:crystal_spire",
+      "poi_dark": false
+    },
+    "rookery": {
+      "class": "nest",
+      "site_role": "lair",
+      "capacity": 80,
+      "terrain": [
+        "dead_tree",
+        "gallows_hill",
+        "battlefield_edge",
+        "church_tower"
+      ],
+      "builder": "flora:dead_large + stick nests (ligger tubes)",
+      "hoard": "shiny_hoard_small",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "rot_log": {
+      "class": "den",
+      "site_role": "lair",
+      "capacity": 2,
+      "terrain": [
+        "fungal_forest"
+      ],
+      "builder": "flora:fallen_log x3 scale + fungus/moss",
+      "hoard": "dissolved_hoard_small",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "ruin": {
+      "class": "ruin",
+      "site_role": "ruin",
+      "capacity": 3,
+      "terrain": [
+        "jungle",
+        "forest"
+      ],
+      "builder": "dungeon:ruin (any ruined Site re-used; era layer = original culture)",
+      "hoard": "temple_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "ruined_tower": {
+      "class": "ruin",
+      "site_role": "ruin",
+      "capacity": 6,
+      "terrain": [
+        "hill",
+        "moor"
+      ],
+      "raid_radius_km": 10,
+      "hoard": "victims_pile",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "ruined_tower",
+      "builder": "masonry:tower_ruin",
+      "poi_dark": false
+    },
+    "sacrificial_altar": {
+      "class": "dread",
+      "site_role": "execution",
+      "capacity": 12,
+      "terrain": [
+        "high_or_hidden"
+      ],
+      "hoard": "altar_hoard",
+      "on_cleared": "consecrated",
+      "poi": "sacrificial_altar",
+      "builder": "planned:altar_stone",
+      "poi_dark": true
+    },
+    "sea_cave": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 1,
+      "terrain": [
+        "coast"
+      ],
+      "builder": "cliff carve + voxel_liquid:surf",
+      "hoard": "drowned_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "shipwreck": {
+      "class": "ruin",
+      "site_role": "ruin",
+      "capacity": 12,
+      "terrain": [
+        "coast",
+        "reef"
+      ],
+      "hoard": "drowned_hoard",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "shipwreck",
+      "builder": "planned:wreck_hull",
+      "poi_dark": false
+    },
+    "sinkhole": {
+      "class": "den",
+      "site_role": "lair",
+      "capacity": 400,
+      "terrain": [
+        "karst"
+      ],
+      "hoard": "guano_heap",
+      "on_cleared": "smoked_out",
+      "poi": "sinkhole",
+      "builder": "planned:sinkhole",
+      "poi_dark": false
+    },
+    "skerry": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 3,
+      "terrain": [
+        "sea_rock"
+      ],
+      "builder": "rock stack + wreck debris + bone flotsam",
+      "hoard": "drowned_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "smugglers_cove": {
+      "class": "camp",
+      "site_role": "ruin",
+      "capacity": 20,
+      "terrain": [
+        "coast"
+      ],
+      "hoard": "smuggler_cache",
+      "on_cleared": "raided_by_excise",
+      "poi": "smugglers_cove",
+      "builder": "dungeon:sea_cave",
+      "poi_dark": false
+    },
+    "spore_hollow": {
+      "class": "fey",
+      "site_role": "lair",
+      "capacity": 6,
+      "terrain": [
+        "fungal_forest"
+      ],
+      "builder": "mushroom ring in a dell + sporeglow",
+      "hoard": "spore_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "spring_pool": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 1,
+      "terrain": [
+        "oasis"
+      ],
+      "builder": "voxel_liquid:spring + tilework rim",
+      "hoard": "offering_hoard",
+      "on_cleared": "appeased"
+    },
+    "sulfur_vent": {
+      "class": "fire",
+      "site_role": "lair",
+      "capacity": 3,
+      "terrain": [
+        "volcanic"
+      ],
+      "hoard": "sulfur_heap",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "sulfur_vent",
+      "builder": "matter:vent",
+      "poi_dark": false
+    },
+    "termite_cathedral": {
+      "class": "nest",
+      "site_role": "lair",
+      "capacity": 2000,
+      "terrain": [
+        "savanna"
+      ],
+      "hoard": "mound_heap",
+      "on_cleared": "burned",
+      "poi": "termite_cathedral",
+      "builder": "planned:spire_mound",
+      "poi_dark": false
+    },
+    "tidal_creek": {
+      "class": "water",
+      "site_role": "lair",
+      "capacity": 8,
+      "terrain": [
+        "salt_marsh"
+      ],
+      "builder": "voxel_liquid:tidal channel + wreck spars",
+      "hoard": "drowned_hoard",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "tor": {
+      "class": "den",
+      "site_role": "lair",
+      "capacity": 6,
+      "terrain": [
+        "moor_hilltop"
+      ],
+      "hoard": "den_bones",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "tor",
+      "builder": "flora:boulder_stack",
+      "poi_dark": false
+    },
+    "troll_bridge": {
+      "class": "den",
+      "site_role": "waystation",
+      "capacity": 1,
+      "terrain": [
+        "river_crossing_on_road"
+      ],
+      "hoard": "toll_heap",
+      "on_cleared": "bridge_freed",
+      "notes": "Placed only where a road crosses water: traffic feeds it (road_traffic_tolls).",
+      "poi": "troll_bridge",
+      "builder": "planned:bridge_stone",
+      "poi_dark": false
+    },
+    "wallow": {
+      "class": "den",
+      "site_role": "lair",
+      "capacity": 8,
+      "terrain": [
+        "forest_mud"
+      ],
+      "builder": "mud fill_blob + rooted turf + rubbing tree with bark worn smooth",
+      "hoard": "none",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "warren": {
+      "class": "camp",
+      "site_role": "lair",
+      "capacity": 60,
+      "terrain": [
+        "hedge_bank",
+        "underdeep",
+        "hillside"
+      ],
+      "builder": "planned:warren (round doors in banks, junk totems, low tunnels with plank shoring; goblin culture kit)",
+      "raid_radius_km": 8,
+      "hoard": "goblin_hoard",
+      "on_cleared": "tribe_scattered"
+    },
+    "web_hollow": {
+      "class": "nest",
+      "site_role": "lair",
+      "capacity": 8,
+      "terrain": [
+        "deepwood",
+        "witchwood",
+        "underdeep"
+      ],
+      "builder": "planned:web_hollow (dell or cave carve; silk sheets as MatterSim mon_web voxels strung between trunks; wrapped bundles hang via dungeon_kit hang op)",
+      "hoard": "wrapped_victims",
+      "on_cleared": "ruin_then_recolonise"
+    },
+    "witch_hut": {
+      "class": "ruin",
+      "site_role": "ruin",
+      "capacity": 3,
+      "terrain": [
+        "deep_wild",
+        "bog"
+      ],
+      "hoard": "witch_hoard",
+      "on_cleared": "burned_or_inherited",
+      "poi": "witch_hut",
+      "builder": "cottage_builder:crooked",
+      "poi_dark": true
+    },
+    "wolf_den": {
+      "class": "den",
+      "site_role": "lair",
+      "capacity": 10,
+      "terrain": [
+        "forest_or_taiga"
+      ],
+      "raid_radius_km": 10,
+      "hoard": "den_bones",
+      "on_cleared": "ruin_then_recolonise",
+      "poi": "wolf_den",
+      "builder": "dungeon:den",
+      "poi_dark": true
+    },
+    "wreckers_light": {
+      "class": "camp",
+      "site_role": "lair",
+      "capacity": 10,
+      "terrain": [
+        "headland"
+      ],
+      "hoard": "smuggler_cache",
+      "on_cleared": "light_doused",
+      "poi": "wreckers_light",
+      "builder": "planned:false_beacon",
+      "poi_dark": true
+    }
+  },
+  "growth_cadence": {
+    "knob": "monsters.growth_cadence (yearly|monthly|session, default monthly)",
+    "stream": "MON_LairGrowth",
+    "monthly": "P7 slice: lair runs when day == mix64(site_id) % 30; r/12 per run",
+    "yearly": "P8 YearlySliced (old behaviour; always used in pre-play epoch history)",
+    "session": "monthly + the weekly stir pass doubled (for short campaigns)",
+    "stir": {
+      "who": "lairs the player has an Info row about or has entered",
+      "cadence": "P6 weekly, key = week",
+      "add": "0.05*K*stir",
+      "stir": "1 + 0.5*(player wounded or fled here) + 0.5*(a raid from here succeeded this month)"
+    },
+    "herald_days": [
+      1,
+      2
+    ],
+    "herald": "the NEXT stage's first tell appears 1-2 game days before the stage applies (tracks, a second smoke, missing livestock), and a rumour line rumour.lair.worsening fires in the nearest settlement"
+  }
+}

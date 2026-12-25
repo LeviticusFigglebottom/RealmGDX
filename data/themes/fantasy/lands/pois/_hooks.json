@@ -1,0 +1,280 @@
+{
+ "format": "realm-lands-poi-hooks",
+ "schema_version": 1,
+ "doc": "The live hooks of the places of interest (docs/cloud/l/POIS.md, Hooks): where on a place its person stands, its chest and its clue lie (`anchors`, fractions of the place's half extents in its own axes, +Z the way in; a kind file's own `anchors` win), how near a player must be to use one (`reach_m`), how far a person is drawn (`person_draw_m`), what loot table a chest rolls (`loot_hoards`, data/monsters/loot.json hoards), what a clue looks like (`clue_props`), and every line a hook says (`text`). Symbols: {place} the place's own words, {era} {years} {cause} its history, {dir} {dist} {target} where its lead lies, {quest} what its lead asks for, {role} {culture} the person.",
+ "reach_m": 2.6,
+ "person_draw_m": 110.0,
+ "person_drop_m": 130.0,
+ "people_max": 6,
+ "anchors": {
+  "person": [
+   0.0,
+   0.8
+  ],
+  "loot": [
+   0.55,
+   0.62
+  ],
+  "clue": [
+   -0.55,
+   0.62
+  ]
+ },
+ "loot_hoards": {
+  "watchtower": "camp_loot",
+  "roadside_shrine": "offering_hoard",
+  "standing_stones": "offering_hoard",
+  "battlefield": "battlefield_salvage",
+  "outlying_farm": "seed_hoard",
+  "woodcutter_camp": "camp_loot",
+  "hunting_lodge": "den_bones",
+  "bandit_camp": "smuggler_cache",
+  "mine_entrance": "shiny_hoard_small",
+  "hermit_hut": "witch_hoard",
+  "wizards_ruin": "arcane_hoard",
+  "shipwreck": "drowned_hoard",
+  "monster_nest": "eyrie_hoard",
+  "old_bridge": "toll_heap",
+  "border_post": "toll_heap"
+ },
+ "clue_props": {
+  "letter": "note",
+  "map_scrap": "note",
+  "ledger_page": "crate_note",
+  "carved_name": "stele",
+  "old_seal": "stele",
+  "tracks": "tracks"
+ },
+ "text": {
+  "places": {
+   "watchtower": "the old watchtower",
+   "roadside_shrine": "the wayside shrine",
+   "standing_stones": "the standing stones",
+   "battlefield": "the old battlefield",
+   "outlying_farm": "the lone farm",
+   "woodcutter_camp": "the woodcutters' camp",
+   "hunting_lodge": "the hunting lodge",
+   "bandit_camp": "the outlaws' camp",
+   "mine_entrance": "the mine",
+   "hermit_hut": "the hermit's hut",
+   "wizards_ruin": "the wizard's ruin",
+   "shipwreck": "the wreck",
+   "monster_nest": "the nest",
+   "old_bridge": "the old bridge",
+   "border_post": "the border post",
+   "waystation": "the old waystation",
+   "mass_grave": "the burial ground",
+   "pilgrim_cairn": "the pilgrims' cairn"
+  },
+  "eras": {
+   "first_years": "the first years",
+   "old_kingdom": "the old kingdom",
+   "the_long_war": "the long war",
+   "the_grey_plague": "the grey plague",
+   "living_memory": "living memory"
+  },
+  "dirs": [
+   "north",
+   "north-east",
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west"
+  ],
+  "targets": {
+   "dungeon": "a way down into the dark"
+  },
+  "quests": {
+   "clear_threat": "something on these roads that needs putting down",
+   "find_missing": "someone who walked out of here and never came back",
+   "recover_caravan": "a cart that never reached the next town",
+   "end_feud": "two families who will not let an old wrong lie",
+   "settle_debt": "a debt someone means to collect",
+   "relieve_shortage": "a village going short before the harvest"
+  },
+  "pointer_dungeon": [
+   "{dir} of here, some {dist} paces, the ground opens on {target}.",
+   "Go {dir}, {dist} paces or so: there is {target}, and it is not empty."
+  ],
+  "pointer_quest": [
+   "It speaks of {quest}.",
+   "Whoever wrote it was worried about {quest}."
+  ],
+  "pointer_none": [
+   "Nothing more than that.",
+   "Whatever it meant, it meant it a long time ago."
+  ],
+  "clue": {
+   "letter": [
+    "A letter, rain-spotted, weighed down under a stone. \"... since {cause} at {place} ...\" {pointer}"
+   ],
+   "map_scrap": [
+    "A scrap of map, the ink run but readable: a cross marked near {place}. {pointer}"
+   ],
+   "ledger_page": [
+    "A ledger page, the last line in a shaking hand, dated to {era}. {pointer}"
+   ],
+   "carved_name": [
+    "A name is carved here, and under it a line about {cause}, in {era}. {pointer}"
+   ],
+   "old_seal": [
+    "An old seal cut into the stone, a sign from {era}, some {years} years gone. {pointer}"
+   ],
+   "tracks": [
+    "Tracks in the soft ground, leading away. {pointer}"
+   ]
+  },
+  "person_greet": {
+   "keeper": [
+    "You've come to {place}. I keep it, such as it is."
+   ],
+   "squatter": [
+    "This is mine now. Nobody else wanted it."
+   ],
+   "outlaw": [
+    "Keep your hands where I can see them, traveller."
+   ],
+   "hermit": [
+    "Few come this far. Sit, if you must."
+   ],
+   "worker": [
+    "Mind the work. What do you want?"
+   ],
+   "pilgrim": [
+    "I came to see {place} before my knees give out."
+   ],
+   "survivor": [
+    "You're the first face I've seen in days."
+   ],
+   "shepherd": [
+    "The flock shelters here when the weather turns."
+   ]
+  },
+  "person_story": [
+   "They say this place has stood since {era}. It came to what you see through {cause}.",
+   "It was {cause}, back in {era}, or near enough. That is what happened here."
+  ],
+  "person_lead": [
+   "If you want my advice: {pointer}",
+   "One more thing. {pointer}"
+  ],
+  "causes": {
+   "apprentice_returned": "the apprentice who came back",
+   "battle_remembered": "the battle, still remembered",
+   "beacon_kept": "a beacon kept lit",
+   "beast_attack": "the beast that came in the night",
+   "between_seasons": "a slack season",
+   "border_moved": "the border moving on",
+   "broken_in_the_war": "the war that broke it",
+   "brood_moved_on": "the brood moving on",
+   "brood_out_hunting": "the brood out hunting",
+   "brood_season": "the brood season",
+   "burned_by_the_faithful": "the burning the faithful set",
+   "burned_in_a_raid": "the raid that burned it",
+   "burned_out": "the fire",
+   "cave_in": "the cave-in",
+   "cleared_by_the_watch": "the watch clearing it out",
+   "crew_drowned": "the crew drowning",
+   "crew_vanished": "the crew vanishing",
+   "cultists": "the cultists",
+   "desecrated": "its desecration",
+   "experiment_went_wrong": "a working gone wrong",
+   "faith_fell": "the old faith failing",
+   "family_returned": "the family coming home",
+   "famine": "the famine",
+   "felling_season": "the felling season",
+   "feud": "the feud",
+   "fire": "the fire",
+   "fire_got_loose": "a fire that got loose",
+   "fisher_camp": "the fishers who camp there",
+   "flood": "the flood",
+   "flood_took_the_span": "the flood that took the span",
+   "frontier_moved": "the frontier moving on",
+   "frost_heave": "the frost heaving it",
+   "game_failed": "the game failing",
+   "garrison_recalled": "the garrison being called home",
+   "garrisoned": "the garrison",
+   "hermit_away": "the hermit wandering",
+   "hermit_died": "the hermit dying",
+   "hermit_lives_here": "the hermit",
+   "hermit_vanished": "the hermit vanishing",
+   "hunters_burned_it": "the hunters burning it out",
+   "hunting_party": "the hunting party",
+   "ice_floe": "the ice",
+   "keeper_lives_here": "its keeper",
+   "keeper_tends": "its keeper",
+   "kept_by_the_crown": "the crown keeping it",
+   "kept_by_the_old_ways": "the old ways",
+   "kingdom_fell": "the fall of the kingdom",
+   "leader_hanged": "the hanging of their leader",
+   "lightning": "the lightning",
+   "lord_died": "the lord dying",
+   "master_vanished": "the master vanishing",
+   "miners_at_work": "the miners",
+   "mourners": "the mourners",
+   "moved_on": "their moving on",
+   "moved_to_town": "the family going to the town",
+   "old_age": "old age",
+   "old_battle": "the old battle",
+   "outlaws_hide": "outlaws hiding there",
+   "outlaws_moved_in": "outlaws moving in",
+   "owner_waits": "an owner who waits",
+   "pilgrim_resting": "a pilgrim resting",
+   "pilgrims_camp": "the pilgrims",
+   "plague": "the plague",
+   "poachers": "the poachers",
+   "preying_on_the_road": "the robbing on the road",
+   "rite_tonight": "the rite to come",
+   "rites_forgotten": "the rites being forgotten",
+   "road_moved": "the road moving away",
+   "run_aground_lately": "running aground",
+   "salvagers": "the salvagers",
+   "scavengers_digging": "the scavengers digging",
+   "seam_ran_out": "the seam running out",
+   "shepherds_shelter": "the shepherds",
+   "siege": "the siege",
+   "something_below": "something below",
+   "squatters": "the squatters",
+   "stand_felled_out": "the last of the stand felled",
+   "still_used_by_drovers": "the drovers",
+   "stone_robbers": "the stone robbers",
+   "storm": "the storm",
+   "stormed_in_the_war": "the storming in the war",
+   "survivors_camp": "the survivors",
+   "tenant_farmer": "a tenant",
+   "toll_abolished": "the toll being done away with",
+   "toll_collected": "the toll",
+   "toll_keeper": "the toll-keeper",
+   "toppled_by_zealots": "the zealots who toppled them",
+   "village_tends": "the village",
+   "waiting_for_the_band": "the band yet to come back",
+   "warded_and_waiting": "its wards",
+   "wolves": "the wolves",
+   "wreckers": "the wreckers",
+   "sacked": "the sack",
+   "settlement_captured": "the town's capture",
+   "battle": "the battle",
+   "building_burned": "the burning",
+   "caravan_lost": "the lost caravan",
+   "pilgrimage": "the pilgrims",
+   "miracle": "the miracle",
+   "missing_presumed_dead": "the ones who never came back",
+   "keeper_died": "its keeper's death",
+   "outlaws_hold_it": "the outlaws",
+   "keeper_returned": "its keeper",
+   "gravediggers_at_work": "the gravediggers",
+   "kept_by_the_parish": "the parish",
+   "pilgrims_stopped_coming": "the pilgrims staying away",
+   "pilgrims_resting": "the pilgrims",
+   "pilgrims_add_a_stone": "the pilgrims' stones"
+  },
+  "loot_found": "You search {place} and find: {items}.",
+  "loot_coin": "{coin} copper",
+  "loot_empty": "You have already searched {place}.",
+  "loot_nothing": "There is nothing left worth taking.",
+  "journal_clue": "Found at {place}",
+  "journal_person": "Met at {place}"
+ }
+}

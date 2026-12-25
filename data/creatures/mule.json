@@ -1,0 +1,44 @@
+{
+  "id": "mule",
+  "doc": "A carrier's mule: a horse's frame under a donkey's ears, a hogged mane and a cow's tail. Everything not said here is the horse's.",
+  "extends": "horse",
+  "size": 0.92,
+  "outfits": ["cart_harness", "pack_load"],
+  "bones": [
+    {"name": "forelock", "drop": true},
+    {"name": "mane1_l", "drop": true},
+    {"name": "mane2_l", "drop": true},
+    {"name": "mane3_l", "drop": true},
+    {"name": "mane4_l", "drop": true},
+    {"name": "mane5_l", "drop": true}
+  ],
+  "parts": [
+    {"name": "lock1_l", "drop": true},
+    {"name": "lock2_l", "drop": true},
+    {"name": "lock3_l", "drop": true},
+    {"name": "lock4_l", "drop": true},
+    {"name": "lock5_l", "drop": true},
+    {"name": "forelock", "drop": true},
+    {"name": "tail_lock_l", "drop": true},
+    {"name": "tail_lock_c", "drop": true},
+    {"name": "ear_l", "at": [1.05, 1.6, -1.0], "dir": 116, "rot": [0, 0, -20], "rings": [{"s": -0.4, "v": 0.0, "w": 0.6, "h": 0.45}, {"s": 2.0, "v": 0.0, "w": 0.85, "h": 0.45}, {"s": 4.4, "v": 0.0, "w": 0.6, "h": 0.35}, {"s": 6.2, "v": 0.0, "w": 0.12, "h": 0.12}]},
+    {"name": "crest", "rings": [{"s": 1.2, "v": 4.0, "w": 0.4, "h": 0.4, "bone": "neck1"}, {"s": 3.0, "v": 4.1, "w": 0.45, "h": 0.7, "bone": "neck1"}, {"s": 8.0, "v": 3.5, "w": 0.45, "h": 0.7, "bone": "neck2"}, {"s": 12.4, "v": 2.6, "w": 0.4, "h": 0.6, "bone": "head"}]},
+    {"name": "tail", "rings": [{"s": -0.5, "v": 0.2, "w": 0.5, "h": 0.5, "bone": "tail0"}, {"s": 1.4, "v": -1.2, "w": 0.45, "h": 0.5, "bone": "tail0"}, {"s": 5.0, "v": -2.0, "w": 0.4, "h": 0.45, "bone": "tail1"}, {"s": 8.5, "v": -2.2, "w": 0.6, "h": 0.7, "bone": "tail2"}, {"s": 12.0, "v": -2.1, "w": 0.95, "h": 1.1, "bone": "tail3"}, {"s": 16.0, "v": -1.9, "w": 0.5, "h": 0.6, "bone": "tail3"}]}
+  ],
+  "colors": {
+    "coat": "#6b5544",
+    "deep": "#46362b",
+    "light": "#a08870",
+    "points": "#33281f",
+    "mane": "#2a211b",
+    "skin": "#8f7f6f",
+    "inner": "#8a7464"
+  },
+  "coats": {
+    "bramble": {"doc": "The mule's own brown.", "paint": []},
+    "chestnut": {"doc": "A sorrel-brown mule, dark-maned like the other.", "colors": {"coat": "#6a4a38", "deep": "#483227", "light": "#94765e", "points": "#33261f", "mane": "#2a1f19", "skin": "#8a7768"}, "paint": []}
+  },
+  "life": {
+    "mane": []
+  }
+}

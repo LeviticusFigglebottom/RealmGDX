@@ -1,0 +1,103 @@
+extends SceneTree
+## What a player owns stays where his save has it: the plot he bought, the strip he sowed, his hens' pen, the stable his horse is in. Two saves
+## of a build that did not write those places down, on lands where its finders had found no clear ground (owned_places_lib.gd), are
+## opened, saved by the game of today, and opened again. What nobody has touched in such a journey may move to clear ground.
+##   godot --headless --path game --script res://tests/saves/test_owned_places.gd [-- plant=today]
+## plant=today: the owned things are found anew by the rule of today. They stand elsewhere then, and the test fails.
+
+const Lib := preload("res://tests/saves/home_land_lib.gd")
+const Owned := preload("res://tests/saves/owned_places_lib.gd")
+const FIX := "res://tests/saves/fixtures/released/devbuild-2026-12-24_owned_land%d"
+const NEAR_M := 0.02                       # a horse's place is saved in whole centimetres
+
+var fails := 0
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _ok(c: bool, what: String) -> void:
+	print(("ok   " if c else "FAIL ") + what)
+	fails += 0 if c else 1
+
+
+static func _off(now: Dictionary, was: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for k: String in was:
+		var a: Array = now[k] if now[k] is Array else [now[k]]
+		var b: Array = was[k] if was[k] is Array else [was[k]]
+		for i in b.size():
+			if absf(float(a[i]) - float(b[i])) > NEAR_M:
+				out.append("%s %s, was %s" % [k, str(a), str(b)])
+				break
+	return out
+
+
+func _run() -> void:
+	OS.set_environment("REALM_REGION", "0")
+	var tmp := OS.get_user_data_dir().path_join("owned_places")
+	DirAccess.make_dir_recursive_absolute(tmp)
+	var elsewhere := 0
+	for land: int in [55120011, 7]:
+		var want: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIX % land + "_expect.json"))
+		var was: Dictionary = want["places"]
+		var p := tmp.path_join("old%d.rlmsav" % land)
+		var f := FileAccess.open(p, FileAccess.WRITE)
+		f.store_buffer(FileAccess.get_file_as_bytes(FIX % land + "_f3.rlmsav.gz").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
+		f.close()
+		var lv: LivingValley = await Lib.open(self, tmp, {"seed": land, "save_path": p})
+		var slot := lv.local_slot
+		var name := "land %d, an old save" % land
+		_ok(lv.session.home_land_seed == land and lv.session.home_land_rev == int(want["home_land_rev"]), name + ": its own land")
+		if OS.get_cmdline_user_args().has("plant=today"):
+			_today(lv, int(want["plot"]))
+		var off := _off(Owned.places(lv), was)
+		_ok(off.is_empty(), "%s: his plot, his strip, his pen, his stable and the horse in her stall are where they were %s" % [name, str(off)])
+		_ok(ValleyMounts.of(lv).horse_state(slot, "bramble").get("state") == "stabled" and int(ValleyHomestead.of(lv).state[slot]["pile"]["stone"]) == 3 and ValleyLand.of(lv).rented(slot),
+			"%s: and they are still his" % name)
+		_ok(bool(lv.action_quick_save().get("ok", false)), name + ": saves")
+		var again := lv.quick_save_path()
+		var rec: Dictionary = ValleyHomestead.of(lv).capture_slot(slot)
+		_ok(rec.has("at") and ValleyMounts.of(lv).capture_slot(slot).has("stables") and ValleyLand.of(lv).capture_slot(slot).has("stands"), name + ": the new save says where they lie")
+		await Lib.close(self, lv)
+		var next: LivingValley = await Lib.open(self, tmp, {"seed": land, "save_path": again})
+		off = _off(Owned.places(next), was)
+		_ok(off.is_empty(), "land %d, saved again and opened: all of it where it was %s" % [land, str(off)])
+		var held := tmp.path_join("held%d.rlmsav" % land)
+		DirAccess.copy_absolute(again, held)
+		await Lib.close(self, next)
+		# Loaded inside a running journey of the same land, whose things stand by the rule of today.
+		var other: LivingValley = await Lib.open(self, tmp, {"seed": land, "home_land_seed": land})
+		_today(other, int(want["plot"]))
+		var there := _off(Owned.places(other), was)
+		elsewhere += there.size()
+		print("     land %d: a new journey has %s" % [land, str(there)])
+		other.quick_save_base = tmp.path_join("other%d.rlmsav" % land)
+		other.action_quick_save()
+		DirAccess.copy_absolute(held, other.quick_save_path())
+		_ok(bool(other.action_quick_load().get("ok", false)), "land %d: loaded inside a running new journey" % land)
+		for _i in 60:
+			await physics_frame
+		off = _off(Owned.places(other), was)
+		_ok(off.is_empty(), "land %d, there: all of it where it was %s" % [land, str(off)])
+		await Lib.close(self, other)
+	_ok(elsewhere > 0, "a new journey's things stand elsewhere on those lands, so this can fail")
+	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	quit(0 if fails == 0 else 1)
+
+
+## The plot and the stable found by the rule of today.
+func _today(lv: LivingValley, site: int) -> void:
+	var hs := ValleyHomestead.of(lv)
+	var m := ValleyMounts.of(lv)
+	hs.state.clear()
+	hs._clear()
+	m.kept_stables = {}
+	m._stood = {}
+	m.first_laid = false
+	m._stale = true
+	m.build(lv.world, false)
+	hs._ensure_site(site)
+	hs.state[lv.local_slot] = ValleyHomesteadSave.make_slot(site, "", {"stone": 3}, -1, 0, "", lv.world.settlement_id)

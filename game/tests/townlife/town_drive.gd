@@ -1,0 +1,209 @@
+extends RefCounted
+## Cloud CT: the player's hands for the town-life journeys, on the model of QA's driver (game/tests/qa/
+## qa_play_common.gd on claude/cloud-qa-play2; docs/cloud/AUDIT1_ORDERS.md rule 1). Not a test: preload it.
+##
+## Honest about what is a player command:
+##   - Title -> New Journey -> a way to begin -> Begin Journey are Button.pressed emits (clicks on those buttons).
+##   - E and Esc are key presses through Input.parse_input_event (the viewport routes them as a real key).
+##   - Walking stands the body on the ground one physics frame at a time along a straight line at a run (7 m/s) and
+##     sets its facing (QA's run_to); the move keys are not used; walls are not checked. It waits for ground still
+##     coming in, as a walking player must.
+##   - A card's choice is a Button.pressed emit (a click).
+
+const LJ := preload("res://tests/life/life_journey.gd")
+const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const RUN_MPS := 7.0
+## The country the towns' journeys walk: these New Journey rules, set as the rules panel sets them, with
+## REALM_REGION=1 (a suite sets it in _initialize, before the boot).
+const COUNTRY := {"world.generator": "v2", "settlement.size_distribution": "few_large"}
+
+var tree: SceneTree
+var tag := ""
+var launcher: RealmLauncher = null
+var v: LivingValley = null
+var tmp := ""
+var held_frames := 0   # frames spent waiting for ground (wait_ground)
+
+
+func _init(p_tree: SceneTree, p_tag: String) -> void:
+	tree = p_tree
+	tag = p_tag
+
+
+func frames(n: int) -> void:
+	for _i in n:
+		await tree.process_frame
+
+
+## Title -> New Journey -> the first way to begin (or `experience_id`) -> Begin Journey, by the buttons.
+## `knobs` {rule: value} are New Journey's rules, set as the rules panel sets them (the menu's schema_config.set_knob),
+## before Begin Journey: e.g. {"world.generator": "v2"} for a country of generated towns (with REALM_REGION=1).
+## "preset" among them is no rule but the realm's card, pressed before the rules are set.
+func boot(experience_id := "", seed_val := 11, knobs: Dictionary = {}) -> Dictionary:
+	tmp = OS.get_user_data_dir().path_join("town_drive_" + tag)
+	DirAccess.make_dir_recursive_absolute(tmp)
+	launcher = FD.make_launcher(tree, tmp, tag)
+	await frames(4)
+	var menu := launcher.menu_node
+	var info := {}
+	var ng := menu.find_child("NewGameButton", true, false) as Button
+	info["new_game_button"] = ng != null
+	if ng == null:
+		return info
+	ng.pressed.emit()
+	await frames(3)
+	var spin := menu.find_child("SeedSpin", true, false)
+	if spin is SpinBox:
+		(spin as SpinBox).value = seed_val          # the player types a seed (reproducible runs)
+	await frames(2)
+	var eb: Button = null
+	if experience_id != "":
+		eb = menu.find_child("Experience_" + experience_id, true, false) as Button
+	if eb == null:
+		var row := menu.find_child("ExperienceRow", true, false)
+		if row != null:
+			for b: Node in row.get_children():
+				if b is Button:
+					eb = b as Button
+					break
+	info["experience_button"] = eb != null
+	if eb != null:
+		eb.pressed.emit()
+	await frames(2)
+	if knobs.has("preset"):   # the realm's card on the wizard's second page ("Shattered Provinces"...), chosen by its button
+		var pb: Button = (menu.get("_preset_cards_buttons") as Dictionary).get(String(knobs["preset"]), null) as Button
+		info["preset_button"] = pb != null
+		if pb != null:
+			pb.pressed.emit()
+		knobs = knobs.duplicate()
+		knobs.erase("preset")
+		await frames(2)
+	if not knobs.is_empty():
+		var sc: Object = menu.get("schema_config")
+		for k: String in knobs.keys():
+			var kr: Variant = sc.call("set_knob", k, knobs[k]) if sc != null else {}
+			info["knob:" + k] = kr is Dictionary and bool((kr as Dictionary).get("ok", false))
+		await frames(2)
+	var qb := menu.find_child("WizardQuickBeginButton", true, false) as Button
+	info["begin_button"] = qb != null
+	if qb == null:
+		return info
+	qb.pressed.emit()
+	await frames(8)
+	for _i in 30:
+		await tree.physics_frame
+	v = launcher.active_world as LivingValley
+	info["ok"] = v != null and v.session != null
+	return info
+
+
+func finish() -> void:
+	if launcher != null and is_instance_valid(launcher):
+		launcher.queue_free()
+	await frames(2)
+
+
+## One key press and release through Input.
+func press(action: StringName) -> void:
+	Input.parse_input_event(LJ.action_event(action, true))
+	await frames(2)
+	Input.parse_input_event(LJ.action_event(action, false))
+	await frames(2)
+
+
+## Waits while the world holds the body because the ground under it is still coming in (ValleyWorld.arrive: out of
+## the player's hands until then), thirty seconds of frames at most: a player cannot walk where there is no ground yet.
+func wait_ground() -> void:
+	for _i in 1800:
+		if v.world == null or not v.world.has_method(&"is_held") or not bool(v.world.call(&"is_held", v.player_actor)):
+			return
+		held_frames += 1
+		await tree.physics_frame
+
+
+## Runs along a straight line to `to` (stopping `stop_short` before it) and faces `face_to`.
+func run_to(to: Vector3, face_to: Vector3 = Vector3.INF, stop_short := 0.0) -> void:
+	var from := v.player_actor.global_position
+	var flat := Vector2(to.x - from.x, to.z - from.z)
+	var d := maxf(0.0, flat.length() - stop_short)
+	var dir := flat.normalized() if flat.length() > 0.001 else Vector2.ZERO
+	var n := maxi(1, ceili(d / (RUN_MPS / float(Engine.physics_ticks_per_second))))
+	for i in range(1, n + 1):
+		var f := d * float(i) / n
+		LJ.stand(v, Vector3(from.x + dir.x * f, 0.0, from.z + dir.y * f), face_to if face_to != Vector3.INF else to)
+		await tree.physics_frame
+		await wait_ground()
+	if face_to != Vector3.INF:
+		LJ.face(v, face_to)
+	await frames(2)
+
+
+## Runs to a business's door and faces it.
+func go_to(b: Dictionary) -> void:
+	var p: Vector3 = b["pos"]
+	var from := v.player_actor.global_position
+	var dir := Vector2(from.x - p.x, from.z - p.z)
+	var stand := p + (Vector3(dir.x, 0.0, dir.y).normalized() * 1.4 if dir.length() > 0.1 else Vector3(0, 0, 1.4))
+	await run_to(stand, p)
+
+
+func card_ids() -> PackedStringArray:
+	return LJ.card_ids(v)
+
+
+## The generated town ({town, businesses}, TownLife.towns) with the most kinds of business, among those that have
+## every kind of `need`; {} when the country has none.
+func biggest_town(tl: TownLife, need: Array = []) -> Dictionary:
+	var best: Dictionary = {}
+	var best_n := 0
+	for e: Dictionary in tl.towns(v):
+		if not bool((e["town"] as Dictionary).get("own_people", false)):
+			continue
+		var kinds := kinds_of(e)
+		if need.all(func(k: String) -> bool: return kinds.has(k)) and kinds.size() > best_n:
+			best = e
+			best_n = kinds.size()
+	return best
+
+
+## kind -> its first business in the town `e`.
+static func kinds_of(e: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for b: Dictionary in (e.get("businesses", []) as Array):
+		if not out.has(String(b["kind"])):
+			out[String(b["kind"])] = b
+	return out
+
+
+## Clicks the card's choice `id`, however far down the card it is (false when it is not there or not enabled).
+func click(id: String) -> bool:
+	var c: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+	var b: Button = c.call(&"choice_button", id) as Button if c != null and bool(c.call(&"is_open")) else null
+	var ok := b != null and not b.disabled
+	if ok:
+		b.pressed.emit()
+	await frames(3)
+	return ok
+
+
+func prompt() -> String:
+	return v.interact_prompt()
+
+
+## A bed is let from dusk (ValleyOrientation.may_sleep). By day: the wait key and "until dusk" on its card, as a player
+## who comes to the inn too early does. True when beds are to be had now.
+func to_dusk() -> bool:
+	if ValleyOrientation.may_sleep(v):
+		return true
+	await press(&"rest_wait")
+	await frames(2)
+	var rq := ValleyRest.of(v)
+	# Less than an hour before dusk the card offers the hour alone.
+	for id: String in ["wait_dusk", "wait_hour"]:
+		if rq.card_open() and rq.choice_ids().has(id):
+			rq._card.choice_selected.emit(id)
+			await frames(6)
+			break
+	if not ValleyOrientation.may_sleep(v):
+		print("  no wait: refusal '%s', window open %s, card %s %s, %.1f h" % [rq.wait_refusal(), bool(v.call(&"_is_any_modal_open")), rq.card_open(), str(rq.choice_ids()), TownLife.hour_of(v)])
+	return ValleyOrientation.may_sleep(v)

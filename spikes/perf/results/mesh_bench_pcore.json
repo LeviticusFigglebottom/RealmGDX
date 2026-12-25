@@ -1,0 +1,12 @@
+{
+"section_mesh_std_vector": {"n": 1820, "min_ms": 0.169, "median_ms": 2.842, "p95_ms": 4.816, "max_ms": 5.618, "mean_ms": 2.550},
+"section_collision_std_vector": {"n": 1820, "min_ms": 11.920, "median_ms": 15.097, "p95_ms": 17.837, "max_ms": 18.821, "mean_ms": 14.999},
+"section_mesh_plus_collision_std_vector": {"n": 1820, "min_ms": 12.103, "median_ms": 17.810, "p95_ms": 21.936, "max_ms": 23.023, "mean_ms": 17.550},
+"nonempty_section_faces_total": 6339321,
+"region_mesh_plus_collision_threads_1": {"n": 5, "min_ms": 12807.174, "median_ms": 12970.406, "p95_ms": 13092.272, "max_ms": 13092.272, "mean_ms": 12950.016},
+"region_mesh_plus_collision_threads_4": {"n": 5, "min_ms": 3276.190, "median_ms": 3284.349, "p95_ms": 3300.746, "max_ms": 3300.746, "mean_ms": 3286.017},
+"region_mesh_plus_collision_threads_8": {"n": 5, "min_ms": 1728.286, "median_ms": 1750.949, "p95_ms": 1800.616, "max_ms": 1800.616, "mean_ms": 1756.656},
+"region_mesh_plus_collision_threads_16": {"n": 5, "min_ms": 1075.661, "median_ms": 1087.604, "p95_ms": 1134.322, "max_ms": 1134.322, "mean_ms": 1098.650},
+"region_mesh_plus_collision_threads_24": {"n": 5, "min_ms": 1124.454, "median_ms": 1124.989, "p95_ms": 1138.170, "max_ms": 1138.170, "mean_ms": 1127.513},
+"hardware_concurrency": 24
+}

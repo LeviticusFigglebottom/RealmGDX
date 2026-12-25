@@ -1,0 +1,4 @@
+{
+  "doc": "Actions that get keys (or no key) from GDScript instead of data/input/actions.json, per file, when the lint was added (Combat spec 1.12). The lint fails on any action not listed here. Only shrink it: move an action into actions.json, then run shortcut_clash_lint.py shrink.",
+  "hidden": {}
+}

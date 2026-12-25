@@ -1,0 +1,208 @@
+{
+ "schema": "realm-eras/1",
+ "rollout": "M4 (chronicle books and 'Why?' links name eras); watch-mode ticker M6",
+ "stream": "history.eras (GEN_EraName)",
+ "knobs": [
+  "history.era_min_years [requested]",
+  "history.chronicler_bias [requested]"
+ ],
+ "detectors": [
+  {
+   "kind": "founding",
+   "start": {
+    "event": "Founded",
+    "condition": "realm founded"
+   },
+   "end": {
+    "years": 10
+   },
+   "priority": 5,
+   "tags": [
+    "dawn"
+   ]
+  },
+  {
+   "kind": "reign",
+   "start": {
+    "event": "Succession"
+   },
+   "end": {
+    "event": "Succession",
+    "same_faction": true
+   },
+   "min_years": 8,
+   "priority": 2,
+   "tags": [
+    "crown"
+   ],
+   "dev_note": "Named for the ruler; only for rulers with fame above the median or reign >= 20 years."
+  },
+  {
+   "kind": "war",
+   "start": {
+    "event": "WarDeclared"
+   },
+   "end": {
+    "event": "PeaceMade|Annexed",
+    "dev_note": "PeaceMade is a requested EventKind if not already present"
+   },
+   "min_days": 120,
+   "priority": 6,
+   "tags": [
+    "blood",
+    "iron"
+   ]
+  },
+  {
+   "kind": "plague",
+   "start": {
+    "event": "InjectorStarted",
+    "subkind": "plague"
+   },
+   "end": {
+    "metric": "plague deaths per month < 10% of peak"
+   },
+   "priority": 7,
+   "tags": [
+    "sickness"
+   ]
+  },
+  {
+   "kind": "famine",
+   "start": {
+    "metric": "food_security < 0.3 in >= 25% of a realm's settlements for >= 90 days"
+   },
+   "end": {
+    "metric": "food_security > 0.5 for 90 days"
+   },
+   "priority": 6,
+   "tags": [
+    "hunger"
+   ]
+  },
+  {
+   "kind": "great_fire",
+   "start": {
+    "metric": ">= 8 BuildingBurned in one settlement within 3 days"
+   },
+   "end": {
+    "days": 1
+   },
+   "priority": 8,
+   "point_event": true,
+   "tags": [
+    "fire"
+   ],
+   "dev_note": "A point era: named after the settlement (the Great Fire of X)."
+  },
+  {
+   "kind": "golden_age",
+   "start": {
+    "metric": "realm prosperity > 0.7 and no war for >= 10 years"
+   },
+   "end": {
+    "metric": "prosperity < 0.55 or war"
+   },
+   "priority": 3,
+   "tags": [
+    "plenty"
+   ]
+  },
+  {
+   "kind": "long_peace",
+   "start": {
+    "metric": "no war anywhere for >= 25 years"
+   },
+   "end": {
+    "event": "WarDeclared"
+   },
+   "priority": 1,
+   "tags": [
+    "peace"
+   ]
+  },
+  {
+   "kind": "dark_years",
+   "start": {
+    "metric": "Execution + Massacre + Desecration events >= 12 per year in a realm for 3 years"
+   },
+   "end": {
+    "metric": "below half that for 2 years"
+   },
+   "priority": 5,
+   "tags": [
+    "dread"
+   ]
+  },
+  {
+   "kind": "monster_tide",
+   "start": {
+    "event": "InjectorStarted",
+    "subkind": "monster_migration"
+   },
+   "end": {
+    "metric": "lair threat back below the 10-year mean"
+   },
+   "priority": 5,
+   "tags": [
+    "beasts"
+   ]
+  },
+  {
+   "kind": "schism",
+   "start": {
+    "metric": ">= 3 heresy Situations active in a realm"
+   },
+   "end": {
+    "metric": "none active for 5 years"
+   },
+   "priority": 4,
+   "tags": [
+    "faith"
+   ]
+  },
+  {
+   "kind": "omen",
+   "start": {
+    "event": "InjectorStarted",
+    "subkind": "omen"
+   },
+   "end": {
+    "years": 2
+   },
+   "priority": 4,
+   "tags": [
+    "sign"
+   ]
+  },
+  {
+   "kind": "year",
+   "start": {
+    "calendar": "year"
+   },
+   "end": {
+    "calendar": "year"
+   },
+   "priority": 0,
+   "only_for_reckoning": "cycle",
+   "tags": [
+    "cycle"
+   ]
+  }
+ ],
+ "rules": [
+  "Detectors run in the Decade/Yearly history phase over the event log (SIM_CONTRACT 9); an era is an Event of a requested kind EraBegan/EraEnded with payload {kind, faction_or_place} so it is hashed and survives compaction.",
+  "At most 2 eras overlap per realm; a higher-priority era replaces a lower one when both start in the same year.",
+  "Eras shorter than history.era_min_years are dropped unless point_event (great_fire).",
+  "Each culture names each era independently: name_seed = (u32)(rng(world_seed, era_event_id, GEN_EraName, culture_index, 0) >> 32). Books by a chronicler of culture c use c's name; the 'Why?' panel shows the reader's own culture's name with others in a tooltip.",
+  "Chronicler slant (culture.reckoning.chronicler_slant x history.chronicler_bias) picks adjective sets: the same war is 'the Glorious War' in one book and 'the Butchery' in another.",
+  "Reckoning: dates print per culture.reckoning.mode: regnal ('the 12th year of Queen Ysolde'), founding ('212 of the City'), myth_epoch ('years since the First Spring'), cycle ('the Year of the Hare', 12-year cycle from the world start), flood_count / winters / remembered_disaster ('three winters after the Burning of Ulfby')."
+ ],
+ "surfaces": [
+  "chronicle books and ballads",
+  "event cards in watch mode",
+  "dialogue dates ('back in the Thorn Years')",
+  "monuments and name pillars",
+  "Worldline 'Why?' panel"
+ ]
+}

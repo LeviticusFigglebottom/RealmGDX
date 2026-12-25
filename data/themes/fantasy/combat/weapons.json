@@ -1,0 +1,550 @@
+{
+  "schema": "realm-theme-combat/1",
+  "theme": "fantasy",
+  "id": "weapons",
+  "version": 1,
+  "doc": "Fantasy nouns for every core weapon, ammo, shield and improvised-break token. 'variants' are keyed by culture/biome/role tags; the grammar picks the variant matching the bearer's culture first, then role, else 'name'. Epithet seeds feed unique-item naming (an artifact's epithet comes from its Event history first; seeds are fallbacks).",
+  "nouns": {
+    "wpn.blade.arming": {
+      "name": "arming sword",
+      "plural": "arming swords",
+      "variants": {
+        "northern": "broadsword",
+        "coastal": "cutlass",
+        "steppe": "sidesword"
+      },
+      "epithet_seeds": [
+        "Oathkeeper",
+        "Little Sister",
+        "the Notched One"
+      ]
+    },
+    "wpn.blade.long": {
+      "name": "longsword",
+      "variants": {
+        "highland": "hand-and-a-half",
+        "noble": "bastard sword"
+      },
+      "epithet_seeds": [
+        "Widowmaker",
+        "the Long Argument"
+      ]
+    },
+    "wpn.blade.curved": {
+      "name": "sabre",
+      "variants": {
+        "steppe": "shamshir",
+        "desert": "scimitar",
+        "coastal": "falchion"
+      }
+    },
+    "wpn.blade.great": {
+      "name": "greatsword",
+      "variants": {
+        "highland": "claymore",
+        "northern": "zweihander"
+      }
+    },
+    "wpn.blade.thin": {
+      "name": "rapier",
+      "variants": {
+        "noble": "estoc",
+        "southern": "smallsword"
+      }
+    },
+    "wpn.blade.chopper": {
+      "name": "machete",
+      "variants": {
+        "jungle": "cane-knife",
+        "northern": "seax"
+      }
+    },
+    "wpn.short.knife": {
+      "name": "knife",
+      "variants": {
+        "coastal": "gutting knife",
+        "farm": "paring knife"
+      }
+    },
+    "wpn.short.dagger": {
+      "name": "dagger",
+      "variants": {
+        "noble": "rondel",
+        "highland": "dirk"
+      }
+    },
+    "wpn.short.stiletto": {
+      "name": "stiletto",
+      "variants": {
+        "noble": "misericorde"
+      }
+    },
+    "wpn.short.sickle": {
+      "name": "sickle",
+      "variants": {
+        "jungle": "kama"
+      }
+    },
+    "wpn.short.parrying": {
+      "name": "parrying dagger",
+      "variants": {
+        "noble": "main-gauche"
+      }
+    },
+    "wpn.heavy.hatchet": {
+      "name": "hatchet",
+      "variants": {
+        "northern": "hand-axe"
+      }
+    },
+    "wpn.heavy.axe": {
+      "name": "bearded axe",
+      "variants": {
+        "northern": "skeggox"
+      }
+    },
+    "wpn.heavy.great_axe": {
+      "name": "great axe",
+      "variants": {
+        "northern": "dane axe",
+        "executioner": "headsman's axe"
+      }
+    },
+    "wpn.heavy.war_pick": {
+      "name": "war pick",
+      "variants": {
+        "noble": "horseman's pick",
+        "miner": "miner's pick"
+      }
+    },
+    "wpn.heavy.woodaxe": {
+      "name": "woodcutter's axe",
+      "variants": {
+        "northern": "felling axe"
+      }
+    },
+    "wpn.blunt.club": {
+      "name": "club",
+      "variants": {
+        "highland": "cudgel",
+        "coastal": "belaying pin",
+        "criminal": "cosh"
+      }
+    },
+    "wpn.blunt.mace": {
+      "name": "mace",
+      "variants": {
+        "clergy": "holy mace",
+        "northern": "morning star"
+      }
+    },
+    "wpn.blunt.flail": {
+      "name": "flail",
+      "variants": {
+        "farm": "threshing flail"
+      }
+    },
+    "wpn.blunt.warhammer": {
+      "name": "warhammer",
+      "variants": {
+        "noble": "lucerne hammer"
+      }
+    },
+    "wpn.blunt.maul": {
+      "name": "maul",
+      "variants": {
+        "laborer": "sledge",
+        "northern": "beetle"
+      }
+    },
+    "wpn.blunt.staff": {
+      "name": "quarterstaff",
+      "variants": {
+        "pilgrim": "pilgrim's staff",
+        "focus": "wizard's staff",
+        "herder": "crook"
+      }
+    },
+    "wpn.polearm.spear": {
+      "name": "spear",
+      "variants": {
+        "coastal": "fishing spear",
+        "jungle": "assegai"
+      }
+    },
+    "wpn.polearm.boar_spear": {
+      "name": "boar spear",
+      "variants": {
+        "hunting": "winged spear"
+      }
+    },
+    "wpn.polearm.glaive": {
+      "name": "glaive",
+      "variants": {
+        "steppe": "guandao"
+      }
+    },
+    "wpn.polearm.halberd": {
+      "name": "halberd",
+      "variants": {
+        "guard_post": "watchman's bill"
+      }
+    },
+    "wpn.polearm.lucerne": {
+      "name": "lucerne hammer"
+    },
+    "wpn.polearm.pitchfork": {
+      "name": "pitchfork",
+      "variants": {
+        "mob": "hayfork"
+      }
+    },
+    "wpn.polearm.billhook": {
+      "name": "billhook",
+      "variants": {
+        "farm": "hedging bill"
+      }
+    },
+    "wpn.unarmed.fists": {
+      "name": "fists",
+      "variants": {
+        "brawl": "knuckles"
+      }
+    },
+    "wpn.unarmed.knuckles": {
+      "name": "brass knuckles",
+      "variants": {
+        "criminal": "knuckle-duster"
+      }
+    },
+    "wpn.unarmed.gauntlet": {
+      "name": "gauntleted fist"
+    },
+    "wpn.ranged.shortbow": {
+      "name": "shortbow",
+      "variants": {
+        "steppe": "horn bow",
+        "jungle": "hunting bow"
+      }
+    },
+    "wpn.ranged.longbow": {
+      "name": "longbow",
+      "variants": {
+        "highland": "war bow"
+      }
+    },
+    "wpn.ranged.crossbow": {
+      "name": "crossbow",
+      "variants": {
+        "noble": "arbalest",
+        "guard_post": "windlass crossbow"
+      }
+    },
+    "wpn.ranged.sling": {
+      "name": "sling",
+      "variants": {
+        "herder": "shepherd's sling"
+      }
+    },
+    "wpn.thrown.knife": {
+      "name": "throwing knife"
+    },
+    "wpn.thrown.javelin": {
+      "name": "javelin",
+      "variants": {
+        "jungle": "throwing spear"
+      }
+    },
+    "wpn.thrown.axe": {
+      "name": "throwing axe",
+      "variants": {
+        "northern": "francisca"
+      }
+    },
+    "wpn.thrown.rock": {
+      "name": "rock",
+      "variants": {
+        "crypt": "skull",
+        "town": "cobble"
+      }
+    },
+    "wpn.thrown.flask": {
+      "name": "flask",
+      "payload_names": {
+        "oil": "flask of lamp oil",
+        "water": "water skin",
+        "acid": "vial of vitriol",
+        "holy_water": "phial of holy water",
+        "lamp_lit": "lit lantern"
+      }
+    },
+    "wpn.thrown.net": {
+      "name": "weighted net",
+      "variants": {
+        "coastal": "cast net"
+      }
+    },
+    "ammo.arrow.broadhead": {
+      "name": "broadhead arrow"
+    },
+    "ammo.arrow.bodkin": {
+      "name": "bodkin arrow"
+    },
+    "ammo.arrow.fire": {
+      "name": "fire arrow",
+      "variants": {
+        "bought": "pitch arrow"
+      }
+    },
+    "ammo.arrow.blunt": {
+      "name": "bird bolt"
+    },
+    "ammo.bolt.standard": {
+      "name": "quarrel"
+    },
+    "ammo.bolt.heavy": {
+      "name": "siege bolt"
+    },
+    "ammo.stone": {
+      "name": "sling stone"
+    },
+    "ammo.shot": {
+      "name": "lead shot"
+    },
+    "shd.buckler": {
+      "name": "buckler"
+    },
+    "shd.round": {
+      "name": "round shield",
+      "variants": {
+        "northern": "linden shield"
+      }
+    },
+    "shd.heater": {
+      "name": "heater shield",
+      "variants": {
+        "noble": "kite shield"
+      }
+    },
+    "shd.tower": {
+      "name": "pavise",
+      "variants": {
+        "guard_post": "tower shield"
+      }
+    },
+    "shd.barrel_lid": {
+      "name": "barrel lid"
+    },
+    "shd.door": {
+      "name": "a whole door",
+      "bark": "{subject} is using a door as a shield."
+    },
+    "kit.broken_bottle": {
+      "name": "broken bottle"
+    },
+    "kit.chair_leg": {
+      "name": "chair leg"
+    },
+    "kit.chair": {
+      "name": "chair",
+      "variants": {
+        "brawl": "tavern chair",
+        "noble": "carved chair",
+        "farm": "settle chair"
+      }
+    },
+    "kit.stool": {
+      "name": "stool",
+      "variants": {
+        "farm": "milking stool",
+        "brawl": "tap-room stool"
+      }
+    },
+    "kit.bottle": {
+      "name": "bottle",
+      "variants": {
+        "brawl": "ale bottle",
+        "noble": "wine bottle",
+        "criminal": "gin bottle"
+      }
+    },
+    "kit.mug": {
+      "name": "tankard",
+      "variants": {
+        "brawl": "pewter tankard",
+        "farm": "clay mug",
+        "northern": "drinking horn"
+      }
+    },
+    "kit.plate": {
+      "name": "plate",
+      "variants": {
+        "farm": "wooden trencher",
+        "town": "pewter plate",
+        "noble": "silver platter"
+      }
+    },
+    "kit.pan": {
+      "name": "frying pan",
+      "variants": {
+        "farm": "skillet",
+        "town": "griddle"
+      }
+    },
+    "kit.broom": {
+      "name": "broom",
+      "variants": {
+        "farm": "besom",
+        "town": "yard brush"
+      }
+    },
+    "kit.pitchfork": {
+      "name": "pitchfork",
+      "variants": {
+        "farm": "hay fork",
+        "mob": "pitchfork"
+      }
+    },
+    "kit.shovel": {
+      "name": "shovel",
+      "variants": {
+        "crypt": "grave spade",
+        "miner": "miner's shovel",
+        "farm": "spade",
+        "town": "fire shovel"
+      }
+    },
+    "kit.woodaxe": {
+      "name": "woodaxe",
+      "variants": {
+        "farm": "splitting axe",
+        "laborer": "felling axe",
+        "northern": "chopping axe"
+      }
+    },
+    "kit.hammer": {
+      "name": "hammer",
+      "variants": {
+        "laborer": "bung mallet",
+        "miner": "rock hammer",
+        "farm": "fencing maul"
+      }
+    },
+    "kit.torch": {
+      "name": "torch",
+      "variants": {
+        "mob": "pitch torch",
+        "crypt": "tallow brand",
+        "town": "fire iron"
+      }
+    },
+    "kit.lantern": {
+      "name": "lantern",
+      "variants": {
+        "coastal": "storm lantern",
+        "crypt": "dark lantern",
+        "guard_post": "watch lantern"
+      }
+    },
+    "kit.candlestick": {
+      "name": "candlestick",
+      "variants": {
+        "clergy": "altar candlestick",
+        "noble": "silver candlestick"
+      }
+    },
+    "kit.bucket": {
+      "name": "bucket",
+      "variants": {
+        "farm": "milk pail",
+        "coastal": "bailing bucket",
+        "town": "fire bucket"
+      }
+    },
+    "kit.plank": {
+      "name": "plank",
+      "variants": {
+        "coastal": "deck plank",
+        "laborer": "scaffold board",
+        "brawl": "bench seat"
+      }
+    },
+    "kit.bone": {
+      "name": "bone",
+      "variants": {
+        "crypt": "ossuary femur",
+        "herder": "ox shank"
+      }
+    },
+    "kit.skull": {
+      "name": "skull",
+      "variants": {
+        "crypt": "ossuary skull"
+      }
+    },
+    "kit.fish": {
+      "name": "fish",
+      "plural": "fish",
+      "variants": {
+        "coastal": "salt cod",
+        "northern": "stockfish",
+        "town": "wet herring"
+      }
+    },
+    "kit.rope": {
+      "name": "rope",
+      "variants": {
+        "coastal": "hawser",
+        "farm": "hay rope",
+        "executioner": "hangman's rope"
+      }
+    },
+    "kit.barrel": {
+      "name": "barrel",
+      "variants": {
+        "brawl": "ale cask",
+        "coastal": "herring barrel",
+        "farm": "cider barrel"
+      }
+    }
+  },
+  "quality_words": {
+    "crude": [
+      "crude",
+      "rough",
+      "pitted"
+    ],
+    "common": [
+      ""
+    ],
+    "fine": [
+      "fine",
+      "well-balanced",
+      "keen"
+    ],
+    "masterwork": [
+      "masterwork",
+      "{maker}'s",
+      "peerless"
+    ]
+  },
+  "durability_words": {
+    "sound": "",
+    "worn": "notched",
+    "damaged": "chipped",
+    "broken": "broken"
+  },
+  "material_words": {
+    "gear.ferrous": "iron",
+    "gear.ferrous_fine": "steel",
+    "gear.alloy_soft": "bronze",
+    "gear.noble": "silver",
+    "gear.glassy": "obsidian",
+    "gear.timber": "wooden",
+    "gear.bone": "bone",
+    "gear.stone": "stone",
+    "gear.chitin": "chitin"
+  },
+  "pattern": "{quality} {material} {name}",
+  "unique_pattern": "{epithet}, {maker}'s {name}"
+}

@@ -1,0 +1,735 @@
+{
+ "format": "realm-craft/1",
+ "schema_version": 1,
+ "id": "examples",
+ "status": "v1 design 2026-12-10",
+ "theme_boundary": "core tokens, tags and numbers only; every noun is in data/themes/fantasy/crafting/",
+ "doc": "Worked examples computed by the reference derivation (float; Chronicle's fx results match to the shown precision). Regenerate with the generator if derivation.json changes. Damage = arming sword light cut base 18 (data/combat/weapons.json); variance draw 0 (the mean result).",
+ "examples": [
+  {
+   "name": "Example A: fen arming sword (bog iron + silver dust, charcoal forge, oil quench)",
+   "base": "wpn.blade.arming",
+   "inputs": [
+    {
+     "material": "ferrous.bog",
+     "share": 0.9375
+    },
+    {
+     "material": "add.silver_dust",
+     "share": 0.0625
+    }
+   ],
+   "process": {
+    "hs": "hs.charcoal",
+    "bellows": true,
+    "quench": "q.oil",
+    "temper": "t.straw",
+    "folds": 3,
+    "skill": 40,
+    "tool_q": 0.5,
+    "station": "st.forge"
+   },
+   "technique": null,
+   "measured": null,
+   "heat": {
+    "source_max_c": 1275,
+    "peak_c": 1140,
+    "work_c": [
+     850,
+     1200
+    ],
+    "evenness": 0.7,
+    "working_factor_W": 0.88
+   },
+   "precision": 0.516,
+   "notes": [],
+   "property_table": {
+    "density": 7.6,
+    "hardness": 0.947,
+    "brittle": 0.22,
+    "resist": 0.15,
+    "electric": 1.0,
+    "conductivity": 7.0,
+    "sanctity": 0.1,
+    "melt": 1450.0,
+    "toughness": 0.507,
+    "edge": 0.511,
+    "flex": 0.3,
+    "workability": 0.7,
+    "purity": 0.538,
+    "lustre": 0.31,
+    "resonance": 0.2,
+    "essence": {
+     "water": 0.086
+    }
+   },
+   "stats": {
+    "dmg_mult": 1.04,
+    "durability_mult": 0.893,
+    "mass_mult": 0.889,
+    "value_mult": 1.458,
+    "quality": 158,
+    "band": "common",
+    "light_damage": 18.7,
+    "mass_kg": 1.01,
+    "durability_hits": 357
+   },
+   "quirks": [
+    "cold_short",
+    "rusts_fast"
+   ],
+   "quirks_eligible": [
+    "cold_short",
+    "rusts_fast"
+   ],
+   "palette": {
+    "blade": {
+     "ramp": "metal.bog",
+     "variant": "blackened (oil quench) -> straw band near the edge (temper)",
+     "edge_row": "metal.bog[0] lit shade",
+     "pattern": "flecks: noble.silver[0], 1 per ~24 blade voxels (share 1/16 x 0.5 density, position hash3(item_seed))",
+     "accent": "none: sanctity 0.10 is under the holy_edge threshold (0.20), so no glow voxel; the journal logs a near miss"
+    },
+    "guard_pommel": {
+     "ramp": "metal.bronze",
+     "variant": "bright"
+    },
+    "grip": {
+     "ramp": "wood.bog_oak",
+     "wrap": "hide.leather alternating 2 shades"
+    }
+   },
+   "shape": {
+    "blade_profile": "straight_taper (workability 0.70, edge 0.5 -> not 'leaf', not 'needle')",
+    "guard": "bar (fenfolk weight 3)",
+    "pommel": "disc (fenfolk 2) - tie-break by part index",
+    "length_vox": 15,
+    "width_vox": 3
+   },
+   "parts": {
+    "blade": "mix above",
+    "guard": "cuprous.bronze",
+    "grip": "wood.bog_oak + hide.tanned wrap",
+    "pommel": "cuprous.bronze"
+   },
+   "matter_props_for_gear_rules": {
+    "density": 7.6,
+    "hardness": 0.947,
+    "brittle": 0.22,
+    "resist": 0.15,
+    "electric": 1.0,
+    "conductivity": 7.0,
+    "sanctity": 0.1
+   }
+  },
+  {
+   "name": "Example B: the same blade with more silver, a holy-water quench and a blue temper",
+   "base": "wpn.blade.arming",
+   "inputs": [
+    {
+     "material": "ferrous.bog",
+     "share": 0.875
+    },
+    {
+     "material": "add.silver_dust",
+     "share": 0.125
+    }
+   ],
+   "process": {
+    "hs": "hs.charcoal",
+    "bellows": true,
+    "quench": "q.holy_water",
+    "temper": "t.blue",
+    "folds": 3,
+    "skill": 40,
+    "tool_q": 0.5,
+    "station": "st.forge"
+   },
+   "technique": null,
+   "measured": null,
+   "heat": {
+    "source_max_c": 1275,
+    "peak_c": 1140,
+    "work_c": [
+     850,
+     1200
+    ],
+    "evenness": 0.7,
+    "working_factor_W": 0.88
+   },
+   "precision": 0.516,
+   "notes": [],
+   "property_table": {
+    "density": 7.6,
+    "hardness": 0.969,
+    "brittle": 0.187,
+    "resist": 0.15,
+    "electric": 1.0,
+    "conductivity": 7.0,
+    "sanctity": 0.356,
+    "melt": 1450.0,
+    "toughness": 0.521,
+    "edge": 0.511,
+    "flex": 0.3,
+    "workability": 0.7,
+    "purity": 0.538,
+    "lustre": 0.37,
+    "resonance": 0.25,
+    "essence": {
+     "water": 0.086
+    }
+   },
+   "stats": {
+    "dmg_mult": 1.042,
+    "durability_mult": 0.929,
+    "mass_mult": 0.889,
+    "value_mult": 1.566,
+    "quality": 158,
+    "band": "common",
+    "light_damage": 18.7,
+    "mass_kg": 1.01,
+    "durability_hits": 372
+   },
+   "quirks": [
+    "holy_edge",
+    "rusts_fast"
+   ],
+   "quirks_eligible": [
+    "holy_edge",
+    "rusts_fast"
+   ],
+   "palette": {
+    "blade": {
+     "ramp": "metal.bog",
+     "variant": "blued (temper) with gilt accent (holy water)",
+     "pattern": "flecks of noble.silver[0] at 2/16",
+     "accent": "1 glow.holy voxel near the ricasso (holy_edge tell)"
+    }
+   },
+   "shape": {
+    "blade_profile": "straight_taper",
+    "guard": "bar",
+    "pommel": "disc"
+   },
+   "parts": {
+    "blade": "mix above",
+    "guard": "cuprous.bronze",
+    "grip": "wood.bog_oak",
+    "pommel": "cuprous.bronze"
+   },
+   "matter_props_for_gear_rules": {
+    "density": 7.6,
+    "hardness": 0.969,
+    "brittle": 0.187,
+    "resist": 0.15,
+    "electric": 1.0,
+    "conductivity": 7.0,
+    "sanctity": 0.356
+   }
+  },
+  {
+   "name": "Example C: bog iron alone, peat hearth, water quench, no temper (what a poor fen village makes)",
+   "base": "wpn.short.knife",
+   "inputs": [
+    {
+     "material": "ferrous.bog",
+     "share": 1.0
+    }
+   ],
+   "process": {
+    "hs": "hs.peat",
+    "bellows": true,
+    "quench": "q.water",
+    "temper": "t.none",
+    "folds": 0,
+    "skill": 25,
+    "tool_q": 0.3,
+    "station": "st.bloomery"
+   },
+   "technique": null,
+   "measured": null,
+   "heat": {
+    "source_max_c": 944,
+    "peak_c": 944,
+    "work_c": [
+     850,
+     1200
+    ],
+    "evenness": 0.55,
+    "working_factor_W": 0.82
+   },
+   "precision": 0.374,
+   "notes": [],
+   "property_table": {
+    "density": 7.6,
+    "hardness": 0.998,
+    "brittle": 0.34,
+    "resist": 0.15,
+    "electric": 1.0,
+    "conductivity": 7.0,
+    "sanctity": 0.0,
+    "melt": 1450.0,
+    "toughness": 0.45,
+    "edge": 0.462,
+    "flex": 0.3,
+    "workability": 0.7,
+    "purity": 0.4,
+    "lustre": 0.25,
+    "resonance": 0.15,
+    "essence": {
+     "water": 0.086
+    }
+   },
+   "stats": {
+    "dmg_mult": 1.03,
+    "durability_mult": 0.781,
+    "mass_mult": 0.974,
+    "value_mult": 0.75,
+    "quality": 127,
+    "band": "common",
+    "light_damage": 11.3,
+    "mass_kg": 0.25,
+    "durability_hits": 156
+   },
+   "quirks": [
+    "cold_short",
+    "rusts_fast"
+   ],
+   "quirks_eligible": [
+    "cold_short",
+    "rusts_fast"
+   ],
+   "palette": {
+    "blade": {
+     "ramp": "metal.bog",
+     "variant": "grey"
+    }
+   },
+   "shape": {
+    "blade_profile": "broad (low skill: precision < 0.5 picks the forgiving profile)"
+   },
+   "parts": {
+    "blade": "ferrous.bog",
+    "grip": "wood.birch"
+   },
+   "matter_props_for_gear_rules": {
+    "density": 7.6,
+    "hardness": 0.998,
+    "brittle": 0.34,
+    "resist": 0.15,
+    "electric": 1.0,
+    "conductivity": 7.0,
+    "sanctity": 0.0
+   }
+  },
+  {
+   "name": "Example D: carburised bloom iron, pattern-welded, coal forge with lime flux, brine quench, straw temper, master smith",
+   "base": "wpn.blade.long",
+   "inputs": [
+    {
+     "material": "ferrous.bloom",
+     "share": 0.6875
+    },
+    {
+     "material": "ferrous.deep",
+     "share": 0.125
+    },
+    {
+     "material": "add.carbon",
+     "share": 0.125
+    },
+    {
+     "material": "add.lime",
+     "share": 0.0625
+    }
+   ],
+   "process": {
+    "hs": "hs.coal",
+    "bellows": true,
+    "quench": "q.brine",
+    "temper": "t.straw",
+    "folds": 8,
+    "skill": 85,
+    "tool_q": 0.85,
+    "station": "st.guild_forge"
+   },
+   "technique": "pattern_weld",
+   "measured": null,
+   "heat": {
+    "source_max_c": 1478,
+    "peak_c": 1220,
+    "work_c": [
+     950,
+     1250
+    ],
+    "evenness": 0.6,
+    "working_factor_W": 0.84
+   },
+   "precision": 0.848,
+   "notes": [
+    "alloy.carburised: t=0.85 toward steel"
+   ],
+   "property_table": {
+    "density": 7.815,
+    "hardness": 1.323,
+    "brittle": 0.322,
+    "resist": 0.187,
+    "electric": 1.0,
+    "conductivity": 8.0,
+    "sanctity": 0.0,
+    "melt": 1538.0,
+    "toughness": 0.671,
+    "edge": 0.788,
+    "flex": 0.464,
+    "workability": 0.45,
+    "purity": 0.825,
+    "lustre": 0.425,
+    "resonance": 0.123,
+    "essence": {
+     "water": 0.027,
+     "earth": 0.029
+    }
+   },
+   "stats": {
+    "dmg_mult": 1.159,
+    "durability_mult": 1.012,
+    "mass_mult": 0.785,
+    "value_mult": 1.665,
+    "quality": 219,
+    "band": "fine",
+    "light_damage": 26.3,
+    "mass_kg": 1.27,
+    "durability_hits": 638
+   },
+   "quirks": [
+    "pattern_bloom"
+   ],
+   "quirks_eligible": [
+    "pattern_bloom"
+   ],
+   "palette": {
+    "blade": {
+     "ramp": "metal.steel (carburised t >= 0.75 relabels the dominant ramp)",
+     "variant": "straw",
+     "pattern": "banding: metal.iron / metal.deep alternate every 2 voxels (8 folds)"
+    }
+   },
+   "shape": {
+    "blade_profile": "fullered (flex >= 0.45 and precision >= 0.75)",
+    "guard": "bar for an imperial smith; the same craft by a fjordfolk smith gets 'lobed' (cuisines.json shape_weights)"
+   },
+   "parts": {
+    "blade": "mix above",
+    "guard": "ferrous.steel",
+    "grip": "wood.ash + hide.tanned",
+    "pommel": "ferrous.steel"
+   },
+   "matter_props_for_gear_rules": {
+    "density": 7.815,
+    "hardness": 1.323,
+    "brittle": 0.322,
+    "resist": 0.187,
+    "electric": 1.0,
+    "conductivity": 8.0,
+    "sanctity": 0.0
+   }
+  },
+  {
+   "name": "Example E: star iron with ember dust in dragonfire, blood of the drake that breathed it, blue temper",
+   "base": "wpn.blade.great",
+   "inputs": [
+    {
+     "material": "ferrous.meteoric",
+     "share": 0.9375
+    },
+    {
+     "material": "add.ember_dust",
+     "share": 0.0625
+    }
+   ],
+   "process": {
+    "hs": "hs.monster_breath",
+    "bellows": false,
+    "quench": "q.blood",
+    "temper": "t.blue",
+    "folds": 4,
+    "skill": 70,
+    "tool_q": 0.7,
+    "station": "st.forge"
+   },
+   "technique": null,
+   "measured": {
+    "peak_c": 1590,
+    "evenness": 0.42
+   },
+   "heat": {
+    "source_max_c": 1700,
+    "peak_c": 1590,
+    "work_c": [
+     1250,
+     1600
+    ],
+    "evenness": 0.42,
+    "working_factor_W": 0.768
+   },
+   "precision": 0.714,
+   "notes": [],
+   "property_table": {
+    "density": 7.9,
+    "hardness": 1.331,
+    "brittle": 0.099,
+    "resist": 0.6,
+    "electric": 1.0,
+    "conductivity": 7.0,
+    "sanctity": 0.036,
+    "melt": 1500.0,
+    "toughness": 0.772,
+    "edge": 0.755,
+    "flex": 0.45,
+    "workability": 0.3,
+    "purity": 0.84,
+    "lustre": 0.6,
+    "resonance": 0.6,
+    "essence": {
+     "heat": 0.345,
+     "charge": 0.15,
+     "rot": 0.023,
+     "air": 0.086
+    }
+   },
+   "stats": {
+    "dmg_mult": 1.151,
+    "durability_mult": 1.302,
+    "mass_mult": 0.897,
+    "value_mult": 4.4,
+    "quality": 190,
+    "band": "fine",
+    "light_damage": 34.8,
+    "mass_kg": 2.6,
+    "durability_hits": 911
+   },
+   "quirks": [
+    "ember_veined",
+    "pattern_bloom"
+   ],
+   "quirks_eligible": [
+    "ember_veined",
+    "pattern_bloom"
+   ],
+   "palette": {
+    "blade": {
+     "ramp": "metal.star",
+     "variant": "rust_dark (drake blood) shading to blued",
+     "pattern": "veins: glow.ember, max 3 voxels (STYLE 3.4)",
+     "accent": "pommel crystal 1 glow voxel"
+    }
+   },
+   "shape": {
+    "blade_profile": "broad_taper",
+    "guard": "crescent"
+   },
+   "parts": {
+    "blade": "mix above",
+    "guard": "ferrous.meteoric",
+    "grip": "wood.ash + fur.pelt",
+    "pommel": "arcane.crystal"
+   },
+   "matter_props_for_gear_rules": {
+    "density": 7.9,
+    "hardness": 1.331,
+    "brittle": 0.099,
+    "resist": 0.6,
+    "electric": 1.0,
+    "conductivity": 7.0,
+    "sanctity": 0.036
+   }
+  },
+  {
+   "name": "Example F: obsidian knife (knapped; no fire, no quench)",
+   "base": "wpn.short.knife",
+   "inputs": [
+    {
+     "material": "glassy.obsidian",
+     "share": 1.0
+    }
+   ],
+   "process": {
+    "hs": "hs.wood_fire",
+    "bellows": false,
+    "quench": "q.air",
+    "temper": "t.none",
+    "folds": 0,
+    "skill": 50,
+    "tool_q": 0.5,
+    "station": "st.knapping_stone"
+   },
+   "technique": null,
+   "measured": null,
+   "heat": {
+    "source_max_c": 900,
+    "peak_c": null,
+    "work_c": null,
+    "evenness": 0.45,
+    "working_factor_W": 1.0
+   },
+   "precision": 0.6,
+   "notes": [
+    "cold method (knap): no heat, quench or temper; W = 1"
+   ],
+   "property_table": {
+    "density": 2.4,
+    "hardness": 1.6,
+    "brittle": 0.92,
+    "resist": 0.5,
+    "electric": 0.0,
+    "conductivity": 0.5,
+    "sanctity": 0.0,
+    "melt": 900.0,
+    "toughness": 0.1,
+    "edge": 0.99,
+    "flex": 0.05,
+    "workability": 0.4,
+    "purity": 0.9,
+    "lustre": 0.8,
+    "resonance": 0.3,
+    "essence": {
+     "heat": 0.086
+    }
+   },
+   "stats": {
+    "dmg_mult": 1.212,
+    "durability_mult": 0.51,
+    "mass_mult": 0.308,
+    "value_mult": 2.34,
+    "quality": 186,
+    "band": "fine",
+    "light_damage": 14.4,
+    "mass_kg": 0.13,
+    "durability_hits": 143
+   },
+   "quirks": [
+    "brittle_warning",
+    "razor"
+   ],
+   "quirks_eligible": [
+    "brittle_warning",
+    "razor"
+   ],
+   "palette": {
+    "blade": {
+     "ramp": "stone.obsidian",
+     "variant": "bright"
+    }
+   },
+   "shape": {
+    "blade_profile": "scalloped (knap method forces it)"
+   },
+   "parts": {
+    "blade": "glassy.obsidian",
+    "grip": "hide.tanned"
+   },
+   "matter_props_for_gear_rules": {
+    "density": 2.4,
+    "hardness": 1.6,
+    "brittle": 0.92,
+    "resist": 0.5,
+    "electric": 0.0,
+    "conductivity": 0.5,
+    "sanctity": 0.0
+   }
+  },
+  {
+   "name": "Example G: bronze spearhead from copper + tin (1/8), wood fire with bellows, water quench (barely matters)",
+   "base": "wpn.polearm.spear",
+   "inputs": [
+    {
+     "material": "cuprous.copper",
+     "share": 0.875
+    },
+    {
+     "material": "cuprous.tin",
+     "share": 0.125
+    }
+   ],
+   "process": {
+    "hs": "hs.wood_fire",
+    "bellows": true,
+    "quench": "q.water",
+    "temper": "t.none",
+    "folds": 4,
+    "skill": 45,
+    "tool_q": 0.5,
+    "station": "st.forge"
+   },
+   "technique": null,
+   "measured": null,
+   "heat": {
+    "source_max_c": 1009,
+    "peak_c": 840,
+    "work_c": [
+     600,
+     850
+    ],
+    "evenness": 0.45,
+    "working_factor_W": 0.78
+   },
+   "precision": 0.526,
+   "notes": [
+    "alloy.bronze: tin 0.125, snap weight 1.00"
+   ],
+   "property_table": {
+    "density": 8.8,
+    "hardness": 0.864,
+    "brittle": 0.133,
+    "resist": 0.6,
+    "electric": 1.0,
+    "conductivity": 10.0,
+    "sanctity": 0.0,
+    "melt": 950.0,
+    "toughness": 0.65,
+    "edge": 0.535,
+    "flex": 0.45,
+    "workability": 0.8,
+    "purity": 0.744,
+    "lustre": 0.65,
+    "resonance": 0.3,
+    "essence": {}
+   },
+   "stats": {
+    "dmg_mult": 1.042,
+    "durability_mult": 1.084,
+    "mass_mult": 0.999,
+    "value_mult": 1.15,
+    "quality": 166,
+    "band": "fine",
+    "light_damage": 25.9,
+    "mass_kg": 1.8,
+    "durability_hits": 531
+   },
+   "quirks": [],
+   "quirks_eligible": [],
+   "palette": {
+    "head": {
+     "ramp": "metal.bronze",
+     "variant": "bright"
+    }
+   },
+   "shape": {
+    "head_profile": "leaf (workability >= 0.75 and hardness < 1.0)"
+   },
+   "parts": {
+    "head": "mix above",
+    "haft": "wood.ash"
+   },
+   "matter_props_for_gear_rules": {
+    "density": 8.8,
+    "hardness": 0.864,
+    "brittle": 0.133,
+    "resist": 0.6,
+    "electric": 1.0,
+    "conductivity": 10.0,
+    "sanctity": 0.0
+   }
+  }
+ ]
+}

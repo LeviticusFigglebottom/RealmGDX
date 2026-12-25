@@ -1,0 +1,1162 @@
+# fight log: bandits  (seed 7, 8 runs per policy, real game, 60 Hz fixed step)
+boot 247 ms, enc=bandits policies=careless,new,skilled runs=8 seed=7 frames=false
+RESULT careless run 0: win in 20.1 s, hero hp 13, hits 11 (ripostes 3), taken 3 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 4, enemy swings 7
+RESULT careless run 1: win in 21.8 s, hero hp 36, hits 14 (ripostes 3), taken 4 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 4, enemy swings 10
+RESULT careless run 2: loss in 9.5 s, hero hp 0, hits 6 (ripostes 0), taken 4 (caught mid-swing 2), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
+RESULT careless run 3: loss in 7.7 s, hero hp 0, hits 5 (ripostes 0), taken 3 (caught mid-swing 2), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
+RESULT careless run 4: loss in 9.4 s, hero hp 0, hits 5 (ripostes 0), taken 4 (caught mid-swing 2), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
+RESULT careless run 5: win in 19.2 s, hero hp 27, hits 12 (ripostes 3), taken 3 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 4, enemy swings 8
+RESULT careless run 6: loss in 9.4 s, hero hp 0, hits 5 (ripostes 0), taken 4 (caught mid-swing 3), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
+RESULT careless run 7: win in 20.3 s, hero hp 0, hits 15 (ripostes 3), taken 3 (caught mid-swing 2), blocks 0, parries 0, guard breaks 0, staggers dealt 4, enemy swings 9
+RESULT new run 0: win in 25.5 s, hero hp 36, hits 15 (ripostes 2), taken 2 (caught mid-swing 0), blocks 2, parries 1, guard breaks 0, staggers dealt 5, enemy swings 12
+RESULT new run 1: win in 24.1 s, hero hp 61, hits 14 (ripostes 3), taken 2 (caught mid-swing 0), blocks 1, parries 1, guard breaks 0, staggers dealt 4, enemy swings 9
+RESULT new run 2: win in 22.2 s, hero hp 39, hits 14 (ripostes 3), taken 2 (caught mid-swing 0), blocks 1, parries 1, guard breaks 0, staggers dealt 5, enemy swings 10
+RESULT new run 3: win in 24.1 s, hero hp 30, hits 14 (ripostes 2), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 4, enemy swings 9
+RESULT new run 4: win in 28.0 s, hero hp 54, hits 11 (ripostes 1), taken 3 (caught mid-swing 0), blocks 0, parries 0, guard breaks 1, staggers dealt 2, enemy swings 10
+RESULT new run 5: win in 28.3 s, hero hp 39, hits 11 (ripostes 1), taken 4 (caught mid-swing 0), blocks 1, parries 0, guard breaks 1, staggers dealt 2, enemy swings 9
+RESULT new run 6: win in 24.9 s, hero hp 38, hits 16 (ripostes 2), taken 4 (caught mid-swing 0), blocks 1, parries 1, guard breaks 0, staggers dealt 4, enemy swings 12
+RESULT new run 7: win in 20.9 s, hero hp 60, hits 13 (ripostes 3), taken 3 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 5, enemy swings 7
+RESULT skilled run 0: win in 24.9 s, hero hp 13, hits 14 (ripostes 2), taken 4 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 4, enemy swings 10
+RESULT skilled run 1: win in 24.4 s, hero hp 71, hits 15 (ripostes 3), taken 2 (caught mid-swing 0), blocks 1, parries 1, guard breaks 0, staggers dealt 4, enemy swings 11
+RESULT skilled run 2: win in 26.2 s, hero hp 61, hits 13 (ripostes 4), taken 2 (caught mid-swing 0), blocks 0, parries 2, guard breaks 0, staggers dealt 5, enemy swings 10
+RESULT skilled run 3: win in 25.2 s, hero hp 52, hits 12 (ripostes 3), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 5, enemy swings 10
+RESULT skilled run 4: win in 23.6 s, hero hp 58, hits 13 (ripostes 3), taken 2 (caught mid-swing 0), blocks 2, parries 1, guard breaks 0, staggers dealt 5, enemy swings 9
+RESULT skilled run 5: win in 24.3 s, hero hp 70, hits 16 (ripostes 2), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 4, enemy swings 10
+RESULT skilled run 6: win in 24.7 s, hero hp 39, hits 14 (ripostes 3), taken 2 (caught mid-swing 0), blocks 1, parries 1, guard breaks 0, staggers dealt 5, enemy swings 9
+RESULT skilled run 7: win in 24.0 s, hero hp 74, hits 15 (ripostes 3), taken 1 (caught mid-swing 0), blocks 2, parries 1, guard breaks 0, staggers dealt 5, enemy swings 10
+
+## per policy
+SUMMARY {"enc":"bandits","enemy_swings_per_fight":7.0,"guard_breaks_per_fight":0.0,"hits_per_fight":9.1,"hits_taken_per_fight":3.5,"mean_hp_left":0.1,"mean_time_s":14.7,"parries_per_fight":0.0,"policy":"careless","ripostes_per_fight":1.5,"runs":8,"staggers_per_fight":2.0,"win_rate":0.5}
+SUMMARY {"enc":"bandits","enemy_swings_per_fight":9.8,"guard_breaks_per_fight":0.3,"hits_per_fight":13.5,"hits_taken_per_fight":2.8,"mean_hp_left":0.45,"mean_time_s":24.8,"parries_per_fight":0.5,"policy":"new","ripostes_per_fight":2.1,"runs":8,"staggers_per_fight":3.9,"win_rate":1.0}
+SUMMARY {"enc":"bandits","enemy_swings_per_fight":9.9,"guard_breaks_per_fight":0.0,"hits_per_fight":14.0,"hits_taken_per_fight":2.1,"mean_hp_left":0.55,"mean_time_s":24.7,"parries_per_fight":0.8,"policy":"skilled","ripostes_per_fight":2.9,"runs":8,"staggers_per_fight":4.6,"win_rate":1.0}
+
+## timeline of every fight (t in s; hitstop in ms; kick in degrees; shake is trauma; held-guard frames folded)
+### careless run 0: win in 20.1 s
+  1.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  2.250  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  2.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.417  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":112.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  3.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.033  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":95.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  3.333  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":true,"damage":52.8,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+  4.567  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  5.183  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.183  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":74.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  5.300  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":9.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.733  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  6.200  swing     {"audio":"wpn_swing_blade","heavy":true}
+  6.200  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood","damage":23.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":51.2,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  6.700  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  6.850  reel      {"id":"bandit_cleaver"}
+  6.850  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.850  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":33.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+  7.500  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.500  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":36.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+  8.367  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  8.800  swing     {"audio":"wpn_swing_blade","heavy":true}
+  8.800  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":26.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":59.0,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Crushing blow"}
+  9.000  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":24.2,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  9.900  reel      {"id":"bandit_skirmisher"}
+  9.900  swing     {"audio":"wpn_swing_blade","heavy":true}
+  9.900  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":27.3,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":31.7,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+ 10.583  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.583  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":41.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 19.050  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 19.367  reel      {"id":"bandit_marksman"}
+ 19.367  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 19.367  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":27.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":33.0,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 20.050  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 20.050  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":49.7,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### careless run 1: win in 21.8 s
+  1.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  2.200  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  2.617  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.617  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood","damage":28.1,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":101.9,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  3.150  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":true,"damage":19.7,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+  4.367  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  4.900  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":11.3,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.583  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  5.800  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.800  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood","damage":23.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":78.9,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  6.233  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  6.450  reel      {"id":"bandit_cleaver"}
+  6.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.450  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":61.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+  7.100  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.100  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":36.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":24.6,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Riposte!"}
+  7.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.783  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":7.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  8.150  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  8.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.400  hit       {"audio":"hit_plate+thud_cloth+groan","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+  9.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.067  hit       {"audio":"clang_metal","damage":6.6,"heavy":false,"hit_kind":"blocked_by_enemy","hitstop_ms":40,"hp":78.4,"kick":-0.6,"kill":false,"riposte":false,"shake":0.1,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Blocked"}
+  9.617  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  9.650  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.650  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":59.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+ 10.267  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.267  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":39.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+ 10.433  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":21.0,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+ 10.833  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 11.333  reel      {"id":"bandit_skirmisher"}
+ 11.333  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 11.333  hit       {"audio":"hit_flesh+land_stone","damage":31.7,"heavy":true,"hit_kind":"guard_break_dealt","hitstop_ms":135,"hp":7.3,"kick":1.2,"kill":false,"riposte":false,"shake":0.34,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Guard broken!"}
+ 12.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.033  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":33.6,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 15.600  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 16.667  blow      {"attacker":"bandit_marksman","audio":"hit_leather","counter":false,"damage":12.0,"hitstop_ms":50,"kick":-1.0,"result":"hit","shake":0.22}
+ 20.450  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 20.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 20.517  hit       {"audio":"hit_flesh+thud_cloth","damage":21.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":39.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_marksman","vfx":"flash","word":"Crushing blow"}
+ 21.133  reel      {"id":"bandit_marksman"}
+ 21.133  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 21.133  hit       {"audio":"hit_flesh+thud_cloth","damage":24.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":14.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 21.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 21.783  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":35.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### careless run 2: loss in 9.5 s
+  2.200  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  2.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.383  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":112.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  3.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.000  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":91.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  3.283  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":true,"damage":52.8,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+  4.117  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  4.550  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  5.083  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":11.3,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.733  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":65.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  6.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.350  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":73.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  6.633  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  6.967  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.967  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":52.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  7.583  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.583  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  7.583  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":true,"damage":28.2,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+  8.150  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  8.783  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  9.450  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":7.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+### careless run 3: loss in 7.7 s
+  2.233  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  2.650  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.650  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood","damage":24.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":105.8,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  3.250  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":true,"damage":52.8,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+  4.050  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  4.483  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  5.100  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.100  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":61.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  5.217  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":21.0,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  6.117  swing     {"audio":"wpn_swing_blade","heavy":true}
+  6.117  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood","damage":23.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":82.8,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  6.617  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  6.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.767  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":64.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  7.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.383  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":44.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  7.667  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":true,"damage":26.2,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+### careless run 4: loss in 9.4 s
+  1.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  2.233  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  2.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.400  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":112.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  3.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.017  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":95.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  3.283  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":true,"damage":28.2,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+  4.567  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  5.100  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":11.3,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.750  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":74.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  6.333  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  6.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.367  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":57.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  6.650  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  6.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.983  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":39.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  7.417  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":true,"damage":52.8,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+  8.767  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  9.433  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":7.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+### careless run 5: win in 19.2 s
+  1.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  2.283  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  2.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.467  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":109.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  3.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.083  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":92.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  3.333  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":true,"damage":28.2,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+  4.567  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  5.183  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.183  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":74.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  5.300  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":21.0,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.950  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  6.450  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  6.567  reel      {"id":"bandit_cleaver"}
+  6.567  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.567  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":36.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+  6.767  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  7.217  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.217  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":31.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":5.0,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Riposte!"}
+  7.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.900  hit       {"audio":"hit_plate+thud_cloth+groan","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+  8.483  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  8.900  swing     {"audio":"wpn_swing_blade","heavy":true}
+  8.900  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":26.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":59.0,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Crushing blow"}
+  9.117  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":24.2,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  9.767  reel      {"id":"bandit_skirmisher"}
+  9.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.767  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":38.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+ 10.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.417  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":41.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 13.083  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 18.183  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 18.500  reel      {"id":"bandit_marksman"}
+ 18.500  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 18.500  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":27.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":33.0,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 19.183  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 19.183  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":36.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### careless run 6: loss in 9.4 s
+  2.200  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  2.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.383  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":109.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  3.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.000  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":92.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  3.283  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":true,"damage":52.8,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+  4.117  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  4.550  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  5.083  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":11.3,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.733  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":64.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  6.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.350  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":71.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  6.633  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  6.967  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.967  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  7.567  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":true,"damage":28.2,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+  8.150  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  8.733  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  9.383  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":7.8,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+### careless run 7: win in 20.3 s
+  2.233  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  2.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.400  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":112.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  3.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.017  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":91.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  3.317  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":true,"damage":52.8,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+  4.117  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  4.567  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  5.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.167  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":74.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  5.300  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":21.0,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.950  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":56.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  6.567  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.567  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  6.750  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  7.183  reel      {"id":"bandit_cleaver"}
+  7.183  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.183  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":18.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+  7.833  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.833  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":31.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+  8.300  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  8.550  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  8.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.733  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":61.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  9.167  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":25.8,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  9.833  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.833  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":42.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+ 10.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.450  hit       {"audio":"clang_metal","damage":5.7,"heavy":false,"hit_kind":"blocked_by_enemy","hitstop_ms":40,"hp":36.6,"kick":-0.6,"kill":false,"riposte":false,"shake":0.1,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Blocked"}
+ 10.717  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+ 11.033  reel      {"id":"bandit_skirmisher"}
+ 11.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.033  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":13.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+ 11.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.683  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":33.6,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 14.067  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 18.933  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 19.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 19.000  hit       {"audio":"hit_flesh+thud_cloth","damage":21.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":39.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_marksman","vfx":"flash","word":"Crushing blow"}
+ 19.617  reel      {"id":"bandit_marksman"}
+ 19.617  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 19.617  hit       {"audio":"hit_flesh+thud_cloth","damage":24.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":14.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 20.267  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 20.267  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":35.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### new run 0: win in 25.5 s
+  1.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  2.200  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  2.217  react     {"contact_in":0.72,"guard_at":0.59,"to":"bandit_cleaver"}
+  2.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.367  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":112.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  2.817  guard_up  {}
+  3.133  blow      {"attacker":"bandit_cleaver","audio":"impact_wood","counter":false,"damage":7.0,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  3.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.533  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":91.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  4.333  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  4.350  react     {"contact_in":0.57,"guard_at":0.39,"to":"bandit_skirmisher"}
+  4.750  guard_up  {}
+  4.983  blow      {"attacker":"bandit_skirmisher","audio":"impact_wood","counter":false,"damage":8.4,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  5.483  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.483  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":65.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  6.100  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.100  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":73.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  6.200  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  6.500  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  7.117  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":false,"damage":33.0,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+  8.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.417  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":52.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  8.700  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  8.717  react     {"contact_in":0.47,"guard_at":0.48,"to":"bandit_skirmisher"}
+  9.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.033  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":46.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  9.333  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":16.1,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  9.983  reel      {"id":"bandit_skirmisher"}
+  9.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.983  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":26.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+ 10.567  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 10.583  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+ 10.600  react     {"contact_in":0.72,"guard_at":0.49,"to":"bandit_cleaver"}
+ 10.633  reel      {"id":"bandit_cleaver"}
+ 10.633  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.633  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":31.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+ 11.100  guard_up  {}
+ 12.217  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 12.217  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood","damage":23.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":8.8,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+ 12.550  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+ 12.567  react     {"contact_in":0.72,"guard_at":0.4,"to":"bandit_cleaver"}
+ 12.867  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.867  hit       {"audio":"hit_plate+thud_cloth+groan","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+ 13.300  guard_up  {}
+ 13.733  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+ 13.750  react     {"contact_in":0.47,"guard_at":0.42,"to":"bandit_skirmisher"}
+ 13.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.933  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":2.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+ 14.317  guard_up  {}
+ 14.350  reel      {"id":"bandit_skirmisher"}
+ 14.350  blow      {"attacker":"bandit_skirmisher","audio":"combat_parry+clang_metal","counter":false,"damage":0.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+ 15.117  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 15.117  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":45.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 16.367  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 23.683  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 23.700  react     {"contact_in":0.47,"guard_at":0.48,"to":"bandit_marksman"}
+ 23.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 23.750  hit       {"audio":"hit_flesh+thud_cloth","damage":21.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":39.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_marksman","vfx":"flash","word":"Crushing blow"}
+ 24.183  guard_up  {}
+ 24.867  reel      {"id":"bandit_marksman"}
+ 24.867  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.867  hit       {"audio":"hit_flesh+thud_cloth","damage":24.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":14.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 25.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 25.517  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":35.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### new run 1: win in 24.1 s
+  1.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  2.200  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  2.217  react     {"contact_in":0.72,"guard_at":0.39,"to":"bandit_cleaver"}
+  2.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.367  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":112.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  2.750  guard_up  {}
+  3.133  blow      {"attacker":"bandit_cleaver","audio":"impact_wood","counter":false,"damage":7.0,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  3.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.533  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":91.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  4.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.333  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":74.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  4.517  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  4.533  react     {"contact_in":0.47,"guard_at":0.5,"to":"bandit_skirmisher"}
+  5.033  guard_up  {}
+  5.050  reel      {"id":"bandit_skirmisher"}
+  5.050  blow      {"attacker":"bandit_skirmisher","audio":"combat_parry+clang_metal","counter":false,"damage":0.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.667  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":56.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  6.050  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  6.283  reel      {"id":"bandit_cleaver"}
+  6.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.283  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":35.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+  6.733  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  7.300  swing     {"audio":"wpn_swing_blade","heavy":true}
+  7.300  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":40.3,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+  7.800  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  7.817  react     {"contact_in":0.47,"guard_at":0.53,"to":"bandit_skirmisher"}
+  8.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.067  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":64.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  8.417  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":11.3,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  9.150  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.150  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":41.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  9.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.767  hit       {"audio":"clang_metal","damage":5.4,"heavy":false,"hit_kind":"blocked_by_enemy","hitstop_ms":40,"hp":35.9,"kick":-0.6,"kill":false,"riposte":false,"shake":0.1,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Blocked"}
+ 10.083  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+ 10.733  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":21.0,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+ 10.867  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 11.383  reel      {"id":"bandit_skirmisher"}
+ 11.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.383  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":15.7,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+ 12.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.033  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":41.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 22.267  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 22.283  react     {"contact_in":0.47,"guard_at":0.58,"to":"bandit_marksman"}
+ 22.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 22.333  hit       {"audio":"hit_flesh+thud_cloth","damage":20.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":40.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_marksman","vfx":"flash","word":"Crushing blow"}
+ 22.883  guard_up  {}
+ 23.417  reel      {"id":"bandit_marksman"}
+ 23.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 23.417  hit       {"audio":"hit_flesh+thud_cloth","damage":21.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":19.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 24.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.067  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":42.7,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### new run 2: win in 22.2 s
+  1.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  2.183  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  2.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.367  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":112.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  3.183  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":false,"damage":33.0,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+  4.467  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  4.483  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.483  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":64.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  5.200  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":21.0,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.650  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  5.850  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.850  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":41.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  6.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.467  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":95.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  6.600  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  6.617  react     {"contact_in":0.72,"guard_at":0.43,"to":"bandit_cleaver"}
+  7.050  guard_up  {}
+  7.450  blow      {"attacker":"bandit_cleaver","audio":"impact_wood","counter":false,"damage":7.0,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  7.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.900  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":77.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  8.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.517  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":57.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  8.883  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  8.900  react     {"contact_in":0.47,"guard_at":0.51,"to":"bandit_skirmisher"}
+  9.417  guard_up  {}
+  9.433  reel      {"id":"bandit_skirmisher"}
+  9.433  blow      {"attacker":"bandit_skirmisher","audio":"combat_parry+clang_metal","counter":false,"damage":0.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+ 10.017  reel      {"id":"bandit_cleaver"}
+ 10.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.017  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":40.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+ 10.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.667  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":31.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":8.7,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Riposte!"}
+ 10.833  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 11.567  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.567  hit       {"audio":"hit_plate+thud_cloth+groan","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+ 11.933  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+ 11.950  react     {"contact_in":0.47,"guard_at":0.3,"to":"bandit_skirmisher"}
+ 12.233  reel      {"id":"bandit_skirmisher"}
+ 12.233  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.233  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":22.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+ 12.650  guard_up  {}
+ 13.483  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 13.483  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":47.7,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 16.167  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 20.017  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 20.033  react     {"contact_in":0.47,"guard_at":0.45,"to":"bandit_marksman"}
+ 20.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 20.083  hit       {"audio":"hit_flesh+thud_cloth","damage":24.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_marksman","vfx":"flash","word":"Crushing blow"}
+ 20.483  guard_up  {}
+ 21.167  reel      {"id":"bandit_marksman"}
+ 21.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 21.167  hit       {"audio":"hit_flesh+thud_cloth","damage":20.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":15.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 22.150  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 22.150  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":36.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### new run 3: win in 24.1 s
+  2.200  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  2.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.383  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":109.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  2.850  dodge_cmd {}
+  3.633  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.633  hit       {"audio":"hit_plate+thud_cloth","damage":23.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":90,"hp":86.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  3.967  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  4.233  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  4.250  react     {"contact_in":0.47,"guard_at":0.3,"to":"bandit_skirmisher"}
+  4.267  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.267  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":64.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  4.650  guard_up  {}
+  4.850  blow      {"attacker":"bandit_skirmisher","audio":"impact_wood","counter":false,"damage":9.7,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  5.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.283  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":41.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  5.900  reel      {"id":"bandit_skirmisher"}
+  5.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.900  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":22.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+  6.467  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  7.333  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth","counter":false,"damage":17.6,"hitstop_ms":120,"kick":-2.4,"result":"hit","shake":0.55}
+  7.967  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  8.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.033  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":68.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  8.650  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.650  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":47.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  8.900  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  8.917  react     {"contact_in":0.47,"guard_at":0.31,"to":"bandit_skirmisher"}
+  9.233  guard_up  {}
+  9.433  blow      {"attacker":"bandit_skirmisher","audio":"impact_wood","counter":false,"damage":9.7,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  9.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.933  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":2.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+ 10.483  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+ 10.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.550  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 11.533  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":false,"damage":33.0,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+ 12.833  reel      {"id":"bandit_cleaver"}
+ 12.833  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.833  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":26.7,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+ 13.050  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 13.483  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.483  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":29.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+ 22.433  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 22.500  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 22.500  hit       {"audio":"hit_flesh+thud_cloth","damage":21.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":39.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_marksman","vfx":"flash","word":"Crushing blow"}
+ 23.450  reel      {"id":"bandit_marksman"}
+ 23.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 23.450  hit       {"audio":"hit_flesh+thud_cloth","damage":24.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":14.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 24.100  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.100  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":35.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### new run 4: win in 28.0 s
+  1.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  2.200  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  2.217  react     {"contact_in":0.82,"guard_at":0.54,"to":"bandit_cleaver"}
+  2.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.367  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":112.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  2.767  guard_up  {}
+  3.200  blow      {"attacker":"bandit_cleaver","audio":"impact_wood+land_stone+thud_cloth","counter":false,"damage":0.0,"hitstop_ms":140,"kick":-2.6,"result":"guard_broken","shake":0.55}
+  4.333  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  4.350  react     {"contact_in":0.47,"guard_at":0.44,"to":"bandit_skirmisher"}
+  4.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.533  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":61.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  4.917  guard_up  {}
+  4.967  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":16.1,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.617  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.617  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":42.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  6.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.350  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":94.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  6.633  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  6.650  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  6.967  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.967  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":73.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  7.583  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth","counter":false,"damage":17.6,"hitstop_ms":120,"kick":-2.4,"result":"hit","shake":0.55}
+  8.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.283  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":56.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  8.700  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  8.717  react     {"contact_in":0.57,"guard_at":0.53,"to":"bandit_skirmisher"}
+  8.900  reel      {"id":"bandit_skirmisher"}
+  8.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.900  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":22.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+  9.317  guard_up  {}
+  9.933  reel      {"id":"bandit_cleaver"}
+  9.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.933  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":35.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+ 10.583  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.583  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":29.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":5.7,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Riposte!"}
+ 10.850  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 11.550  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+ 11.567  react     {"contact_in":0.82,"guard_at":0.34,"to":"bandit_cleaver"}
+ 11.617  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.617  hit       {"audio":"hit_plate+thud_cloth+groan","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+ 12.050  guard_up  {}
+ 12.217  blow      {"attacker":"bandit_marksman","audio":"hit_leather","counter":false,"damage":12.0,"hitstop_ms":50,"kick":-1.0,"result":"hit","shake":0.22}
+ 12.550  guard_up  {}
+ 12.783  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+ 12.800  react     {"contact_in":0.57,"guard_at":0.43,"to":"bandit_skirmisher"}
+ 13.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.033  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 13.467  guard_up  {}
+ 25.950  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 28.033  unengaged_left {"ids":["bandit_marksman"]}
+### new run 5: win in 28.3 s
+  1.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  2.233  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  2.250  react     {"contact_in":0.82,"guard_at":0.38,"to":"bandit_cleaver"}
+  2.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.400  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":112.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  2.783  guard_up  {}
+  3.233  blow      {"attacker":"bandit_cleaver","audio":"impact_wood+land_stone+thud_cloth","counter":false,"damage":0.0,"hitstop_ms":140,"kick":-2.6,"result":"guard_broken","shake":0.55}
+  4.567  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.567  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":95.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  4.950  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  5.183  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.183  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":61.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  5.683  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":9.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  6.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.333  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":42.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  6.633  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  6.933  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  6.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.950  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":77.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  7.867  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth","counter":false,"damage":17.6,"hitstop_ms":120,"kick":-2.4,"result":"hit","shake":0.55}
+  8.033  blow      {"attacker":"bandit_marksman","audio":"hit_leather","counter":false,"damage":12.0,"hitstop_ms":50,"kick":-1.0,"result":"hit","shake":0.22}
+  8.633  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.633  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":56.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  9.250  reel      {"id":"bandit_cleaver"}
+  9.250  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.250  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":39.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+  9.600  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  9.617  react     {"contact_in":0.47,"guard_at":0.59,"to":"bandit_skirmisher"}
+  9.900  reel      {"id":"bandit_skirmisher"}
+  9.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.900  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":22.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+ 10.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.550  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":36.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":2.8,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Riposte!"}
+ 10.917  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 11.233  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.233  hit       {"audio":"hit_plate+thud_cloth+groan","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+ 11.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.250  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+ 12.267  react     {"contact_in":0.47,"guard_at":0.34,"to":"bandit_skirmisher"}
+ 12.283  blow      {"attacker":"bandit_marksman","audio":"hit_leather","counter":false,"damage":12.0,"hitstop_ms":50,"kick":-1.0,"result":"hit","shake":0.22}
+ 12.617  guard_up  {}
+ 12.850  blow      {"attacker":"bandit_skirmisher","audio":"impact_wood","counter":false,"damage":9.7,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+ 13.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.283  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 25.050  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 28.283  unengaged_left {"ids":["bandit_marksman"]}
+### new run 6: win in 24.9 s
+  1.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  2.283  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  2.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.450  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":112.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  2.933  dodge_cmd {}
+  3.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.717  hit       {"audio":"hit_plate+thud_cloth","damage":24.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":90,"hp":88.7,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  4.250  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  4.800  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":16.1,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.450  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":61.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  6.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.067  hit       {"audio":"clang_metal","damage":5.4,"heavy":false,"hit_kind":"blocked_by_enemy","hitstop_ms":40,"hp":56.1,"kick":-0.6,"kill":false,"riposte":false,"shake":0.1,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Blocked"}
+  6.367  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  6.383  react     {"contact_in":0.57,"guard_at":0.49,"to":"bandit_skirmisher"}
+  6.467  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  6.650  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.650  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  7.033  guard_up  {}
+  7.100  reel      {"id":"bandit_skirmisher"}
+  7.100  blow      {"attacker":"bandit_skirmisher","audio":"combat_parry+clang_metal","counter":false,"damage":0.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  7.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.717  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":67.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  8.100  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  8.117  react     {"contact_in":0.72,"guard_at":0.51,"to":"bandit_cleaver"}
+  8.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.333  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":50.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  8.717  guard_up  {}
+  9.050  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth","counter":false,"damage":17.6,"hitstop_ms":120,"kick":-2.4,"result":"hit","shake":0.55}
+  9.750  reel      {"id":"bandit_cleaver"}
+  9.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.750  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":32.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+ 10.300  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+ 10.400  reel      {"id":"bandit_skirmisher"}
+ 10.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.400  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":12.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+ 10.783  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 11.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.067  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":29.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":3.1,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Riposte!"}
+ 11.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.750  hit       {"audio":"hit_plate+thud_cloth+groan","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+ 12.317  blow      {"attacker":"bandit_marksman","audio":"hit_leather","counter":false,"damage":12.0,"hitstop_ms":50,"kick":-1.0,"result":"hit","shake":0.22}
+ 15.500  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 15.567  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+ 15.583  react     {"contact_in":0.57,"guard_at":0.35,"to":"bandit_skirmisher"}
+ 15.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 15.750  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":10.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+ 16.133  guard_up  {}
+ 16.300  blow      {"attacker":"bandit_skirmisher","audio":"impact_wood","counter":false,"damage":3.9,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+ 16.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 16.717  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 18.967  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 20.033  blow      {"attacker":"bandit_marksman","audio":"hit_leather","counter":false,"damage":12.0,"hitstop_ms":50,"kick":-1.0,"result":"hit","shake":0.22}
+ 23.233  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 23.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 23.300  hit       {"audio":"hit_flesh+thud_cloth","damage":21.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":39.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_marksman","vfx":"flash","word":"Crushing blow"}
+ 24.250  reel      {"id":"bandit_marksman"}
+ 24.250  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.250  hit       {"audio":"hit_flesh+thud_cloth","damage":24.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":14.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 24.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.900  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":35.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### new run 7: win in 20.9 s
+  2.183  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  2.200  react     {"contact_in":0.72,"guard_at":0.41,"to":"bandit_cleaver"}
+  2.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.367  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":112.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  2.750  guard_up  {}
+  3.117  blow      {"attacker":"bandit_cleaver","audio":"impact_wood","counter":false,"damage":7.0,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  3.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.517  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":91.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  4.000  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  4.133  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.133  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":74.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  4.417  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  4.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.750  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":64.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  5.150  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":9.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.800  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.800  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  6.300  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  6.417  reel      {"id":"bandit_cleaver"}
+  6.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.417  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":36.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+  7.350  swing     {"audio":"wpn_swing_blade","heavy":true}
+  7.350  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":42.3,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+  8.200  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  8.217  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  8.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.400  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":41.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  8.833  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":11.3,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  9.483  reel      {"id":"bandit_skirmisher"}
+  9.483  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.483  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":22.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+  9.650  blow      {"attacker":"bandit_marksman","audio":"hit_leather","counter":false,"damage":12.0,"hitstop_ms":50,"kick":-1.0,"result":"hit","shake":0.22}
+ 10.533  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 10.533  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":47.7,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 18.533  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 18.550  react     {"contact_in":0.47,"guard_at":0.42,"to":"bandit_marksman"}
+ 18.600  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 18.600  hit       {"audio":"hit_flesh+thud_cloth","damage":24.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_marksman","vfx":"flash","word":"Crushing blow"}
+ 18.983  guard_up  {}
+ 19.683  reel      {"id":"bandit_marksman"}
+ 19.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 19.683  hit       {"audio":"hit_flesh+thud_cloth","damage":20.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":15.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 20.917  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 20.917  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":49.7,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### skilled run 0: win in 24.9 s
+  1.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  2.283  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  2.983  dodge_cmd {}
+  3.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.783  hit       {"audio":"hit_plate+thud_cloth","damage":28.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":90,"hp":101.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  4.150  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  4.167  react     {"contact_in":0.47,"guard_at":0.35,"to":"bandit_skirmisher"}
+  4.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.417  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":65.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  4.767  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":24.2,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.417  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":45.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  5.583  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  6.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.033  hit       {"audio":"clang_metal","damage":6.6,"heavy":false,"hit_kind":"blocked_by_enemy","hitstop_ms":40,"hp":39.0,"kick":-0.6,"kill":false,"riposte":false,"shake":0.1,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Blocked"}
+  6.283  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  6.300  react     {"contact_in":0.57,"guard_at":0.47,"to":"bandit_skirmisher"}
+  6.617  reel      {"id":"bandit_skirmisher"}
+  6.617  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.617  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":19.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+  7.033  guard_up  {}
+  7.617  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  7.633  react     {"contact_in":0.72,"guard_at":0.57,"to":"bandit_cleaver"}
+  7.650  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.650  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":84.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  8.217  guard_up  {}
+  8.567  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth","counter":false,"damage":17.6,"hitstop_ms":120,"kick":-2.4,"result":"hit","shake":0.55}
+  9.267  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.267  hit       {"audio":"clang_metal","damage":6.6,"heavy":false,"hit_kind":"blocked_by_enemy","hitstop_ms":40,"hp":13.2,"kick":-0.6,"kill":false,"riposte":false,"shake":0.1,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Blocked"}
+  9.650  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  9.667  react     {"contact_in":0.57,"guard_at":0.44,"to":"bandit_skirmisher"}
+  9.850  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.850  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 10.283  guard_up  {}
+ 10.517  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 10.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.900  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":66.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+ 11.417  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+ 11.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.550  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":45.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+ 11.933  blow      {"attacker":"bandit_marksman","audio":"hit_leather","counter":false,"damage":12.0,"hitstop_ms":50,"kick":-1.0,"result":"hit","shake":0.22}
+ 12.100  dodge_cmd {}
+ 12.483  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":false,"damage":33.0,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+ 13.783  reel      {"id":"bandit_cleaver"}
+ 13.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.783  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":28.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+ 14.433  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 14.433  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":31.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+ 22.917  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 22.933  react     {"contact_in":0.47,"guard_at":0.33,"to":"bandit_marksman"}
+ 23.267  guard_up  {}
+ 24.267  reel      {"id":"bandit_marksman"}
+ 24.267  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 24.267  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":33.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":27.0,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 24.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.950  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":35.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### skilled run 1: win in 24.4 s
+  2.200  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  2.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.450  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":112.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  2.900  dodge_cmd {}
+  3.033  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  3.883  swing     {"audio":"wpn_swing_blade","heavy":true}
+  4.150  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  4.167  react     {"contact_in":0.57,"guard_at":0.48,"to":"bandit_skirmisher"}
+  4.433  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.433  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":65.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  4.817  guard_up  {}
+  4.883  reel      {"id":"bandit_skirmisher"}
+  4.883  blow      {"attacker":"bandit_skirmisher","audio":"combat_parry+clang_metal","counter":false,"damage":0.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.600  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.600  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone","damage":47.7,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":18.1,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Riposte!"}
+  6.467  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  6.483  react     {"contact_in":0.72,"guard_at":0.58,"to":"bandit_cleaver"}
+  7.000  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  7.067  guard_up  {}
+  7.333  blow      {"attacker":"bandit_cleaver","audio":"impact_wood","counter":false,"damage":7.0,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  7.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.733  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":91.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  8.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.350  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":74.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  8.700  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  8.967  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.967  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":56.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  9.433  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":9.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+ 10.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.083  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 10.550  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+ 10.750  reel      {"id":"bandit_cleaver"}
+ 10.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.750  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":39.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+ 11.233  dodge_cmd {}
+ 11.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.400  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":31.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":7.9,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Riposte!"}
+ 12.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.083  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":31.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+ 12.233  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 12.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.950  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":14.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+ 13.050  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+ 13.733  dodge_cmd {}
+ 14.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 15.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 15.000  hit       {"audio":"hit_plate+thud_cloth+groan","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+ 16.450  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 17.533  blow      {"attacker":"bandit_marksman","audio":"hit_leather","counter":false,"damage":12.0,"hitstop_ms":50,"kick":-1.0,"result":"hit","shake":0.22}
+ 22.683  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 22.700  react     {"contact_in":0.47,"guard_at":0.35,"to":"bandit_marksman"}
+ 22.817  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 22.817  hit       {"audio":"hit_flesh+thud_cloth","damage":20.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":40.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_marksman","vfx":"flash","word":"Crushing blow"}
+ 23.200  guard_up  {}
+ 23.783  reel      {"id":"bandit_marksman"}
+ 23.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 23.783  hit       {"audio":"hit_flesh+thud_cloth","damage":21.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":19.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 24.433  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.433  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":42.7,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### skilled run 2: win in 26.2 s
+  2.250  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  2.950  dodge_cmd {}
+  3.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.750  hit       {"audio":"hit_plate+thud_cloth","damage":23.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":90,"hp":107.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  3.883  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  4.117  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  4.133  react     {"contact_in":0.57,"guard_at":0.44,"to":"bandit_skirmisher"}
+  4.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.383  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":64.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  4.767  guard_up  {}
+  4.850  reel      {"id":"bandit_skirmisher"}
+  4.850  blow      {"attacker":"bandit_skirmisher","audio":"combat_parry+clang_metal","counter":false,"damage":0.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.567  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.567  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone","damage":55.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":9.4,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Riposte!"}
+  6.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.383  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":89.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  6.617  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  6.633  react     {"contact_in":0.72,"guard_at":0.62,"to":"bandit_cleaver"}
+  7.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.000  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":72.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  7.383  guard_up  {}
+  7.567  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth","counter":false,"damage":17.6,"hitstop_ms":120,"kick":-2.4,"result":"hit","shake":0.55}
+  8.150  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  8.517  reel      {"id":"bandit_cleaver"}
+  8.517  swing     {"audio":"wpn_swing_blade","heavy":true}
+  8.517  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood","damage":28.1,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":43.9,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+  8.917  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  8.933  react     {"contact_in":0.57,"guard_at":0.43,"to":"bandit_skirmisher"}
+  9.200  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.200  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":29.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":14.1,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Riposte!"}
+  9.650  guard_up  {}
+  9.717  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":21.0,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+ 10.617  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 10.617  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood+groan","damage":24.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":143,"hp":0.0,"kick":1.22,"kill":true,"riposte":false,"shake":0.41,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+ 13.033  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 14.267  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+ 14.283  react     {"contact_in":0.47,"guard_at":0.33,"to":"bandit_skirmisher"}
+ 14.483  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 14.483  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":10.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+ 14.867  guard_up  {}
+ 14.883  reel      {"id":"bandit_skirmisher"}
+ 14.883  blow      {"attacker":"bandit_skirmisher","audio":"combat_parry+clang_metal","counter":false,"damage":0.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+ 15.600  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 15.600  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":45.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 16.833  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 24.483  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 24.500  react     {"contact_in":0.47,"guard_at":0.32,"to":"bandit_marksman"}
+ 24.583  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.583  hit       {"audio":"hit_flesh+thud_cloth","damage":21.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":39.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_marksman","vfx":"flash","word":"Crushing blow"}
+ 24.967  guard_up  {}
+ 25.583  reel      {"id":"bandit_marksman"}
+ 25.583  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 25.583  hit       {"audio":"hit_flesh+thud_cloth","damage":24.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":14.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 26.233  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.233  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":35.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### skilled run 3: win in 25.2 s
+  2.183  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  3.033  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth","counter":false,"damage":17.6,"hitstop_ms":120,"kick":-2.4,"result":"hit","shake":0.55}
+  3.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.733  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":112.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  4.000  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  4.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.350  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":91.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  4.550  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  4.567  react     {"contact_in":0.47,"guard_at":0.34,"to":"bandit_skirmisher"}
+  4.917  guard_up  {}
+  5.083  blow      {"attacker":"bandit_skirmisher","audio":"impact_wood","counter":false,"damage":9.7,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  5.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.550  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":65.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  6.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.167  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":45.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  6.283  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  6.983  dodge_cmd {}
+  7.833  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  8.017  swing     {"audio":"wpn_swing_blade","heavy":true}
+  8.017  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood","damage":37.9,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":113,"hp":53.4,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Crushing blow"}
+  8.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.683  hit       {"audio":"clang_metal","damage":5.4,"heavy":false,"hit_kind":"blocked_by_enemy","hitstop_ms":40,"hp":40.2,"kick":-0.6,"kill":false,"riposte":false,"shake":0.1,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Blocked"}
+  8.783  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  8.800  react     {"contact_in":0.57,"guard_at":0.46,"to":"bandit_skirmisher"}
+  9.267  guard_up  {}
+  9.433  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":21.0,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+ 10.333  reel      {"id":"bandit_cleaver"}
+ 10.333  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 10.333  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood","damage":24.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":29.2,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+ 11.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.017  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":36.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+ 12.417  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+ 12.433  react     {"contact_in":0.47,"guard_at":0.34,"to":"bandit_skirmisher"}
+ 12.683  reel      {"id":"bandit_skirmisher"}
+ 12.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.683  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":21.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+ 12.900  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 13.100  guard_up  {}
+ 13.750  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 13.750  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":47.7,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 16.067  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 23.133  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 23.150  react     {"contact_in":0.47,"guard_at":0.34,"to":"bandit_marksman"}
+ 23.500  guard_up  {}
+ 24.483  reel      {"id":"bandit_marksman"}
+ 24.483  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 24.483  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":33.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":27.0,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 25.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 25.167  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":35.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### skilled run 4: win in 23.6 s
+  2.200  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  2.217  react     {"contact_in":0.72,"guard_at":0.59,"to":"bandit_cleaver"}
+  2.817  guard_up  {}
+  2.950  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  3.050  blow      {"attacker":"bandit_cleaver","audio":"impact_wood","counter":false,"damage":7.0,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  3.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.467  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":112.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  4.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.083  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":91.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  4.333  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  4.350  react     {"contact_in":0.47,"guard_at":0.32,"to":"bandit_skirmisher"}
+  4.700  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.700  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":65.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  4.967  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":16.1,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.867  reel      {"id":"bandit_skirmisher"}
+  5.867  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.867  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":27.3,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":38.5,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+  6.283  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  6.983  dodge_cmd {}
+  7.000  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  7.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.767  hit       {"audio":"hit_plate+thud_cloth","damage":28.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":90,"hp":63.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  8.250  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  8.267  react     {"contact_in":0.47,"guard_at":0.35,"to":"bandit_skirmisher"}
+  8.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.400  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  8.783  guard_up  {}
+  8.867  reel      {"id":"bandit_skirmisher"}
+  8.867  blow      {"attacker":"bandit_skirmisher","audio":"combat_parry+clang_metal","counter":false,"damage":0.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  9.583  swing     {"audio":"wpn_swing_blade","heavy":true}
+  9.583  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":47.7,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 10.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.417  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":42.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+ 10.683  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+ 10.700  react     {"contact_in":0.72,"guard_at":0.58,"to":"bandit_cleaver"}
+ 11.283  guard_up  {}
+ 11.550  blow      {"attacker":"bandit_cleaver","audio":"impact_wood","counter":false,"damage":7.0,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+ 11.950  reel      {"id":"bandit_cleaver"}
+ 11.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.950  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":25.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+ 12.183  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 12.600  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.600  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":31.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+ 13.583  blow      {"attacker":"bandit_marksman","audio":"hit_leather","counter":false,"damage":12.0,"hitstop_ms":50,"kick":-1.0,"result":"hit","shake":0.22}
+ 21.567  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 21.583  react     {"contact_in":0.47,"guard_at":0.37,"to":"bandit_marksman"}
+ 21.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 21.683  hit       {"audio":"hit_flesh+thud_cloth","damage":24.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_marksman","vfx":"flash","word":"Crushing blow"}
+ 22.067  guard_up  {}
+ 22.917  reel      {"id":"bandit_marksman"}
+ 22.917  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 22.917  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":27.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":8.6,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 23.600  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 23.600  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":36.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### skilled run 5: win in 24.3 s
+  1.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  2.200  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  2.217  react     {"contact_in":0.72,"guard_at":0.62,"to":"bandit_cleaver"}
+  2.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.467  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":109.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  2.850  guard_up  {}
+  3.133  blow      {"attacker":"bandit_cleaver","audio":"impact_wood","counter":false,"damage":7.0,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  3.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.550  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":92.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  4.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.167  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":74.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  4.433  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  4.450  react     {"contact_in":0.47,"guard_at":0.34,"to":"bandit_skirmisher"}
+  4.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.783  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":61.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  5.067  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":11.3,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.717  hit       {"audio":"hit_flesh+thud_cloth","damage":19.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":42.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  6.317  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  6.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.333  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":56.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  6.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  7.017  dodge_cmd {}
+  7.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.283  reel      {"id":"bandit_cleaver"}
+  8.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.283  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":39.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+  8.833  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  8.850  react     {"contact_in":0.57,"guard_at":0.43,"to":"bandit_skirmisher"}
+  8.933  reel      {"id":"bandit_skirmisher"}
+  8.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.933  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":22.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+  9.583  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.583  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":41.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 10.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.333  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":22.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+ 10.750  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 11.717  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+ 11.833  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.833  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":34.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+ 12.400  dodge_cmd {}
+ 13.400  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 13.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.950  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":17.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+ 14.567  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 14.567  hit       {"audio":"hit_plate+thud_cloth+groan","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+ 15.983  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 17.083  blow      {"attacker":"bandit_marksman","audio":"hit_leather","counter":false,"damage":12.0,"hitstop_ms":50,"kick":-1.0,"result":"hit","shake":0.22}
+ 22.533  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 22.550  react     {"contact_in":0.47,"guard_at":0.38,"to":"bandit_marksman"}
+ 22.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 22.717  hit       {"audio":"hit_flesh+thud_cloth","damage":24.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_marksman","vfx":"flash","word":"Crushing blow"}
+ 23.100  guard_up  {}
+ 23.633  reel      {"id":"bandit_marksman"}
+ 23.633  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 23.633  hit       {"audio":"hit_flesh+thud_cloth","damage":20.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":15.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 24.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.283  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":36.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### skilled run 6: win in 24.7 s
+  1.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  2.217  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  2.233  react     {"contact_in":0.72,"guard_at":0.61,"to":"bandit_cleaver"}
+  2.850  guard_up  {}
+  3.067  blow      {"attacker":"bandit_cleaver","audio":"impact_wood","counter":false,"damage":7.0,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  3.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.467  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":109.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  4.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.083  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":92.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  4.333  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.6}
+  4.350  react     {"contact_in":0.57,"guard_at":0.46,"to":"bandit_skirmisher"}
+  4.700  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.700  hit       {"audio":"hit_flesh+thud_cloth","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":64.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  5.067  blow      {"attacker":"bandit_skirmisher","audio":"hit_leather+thud_cloth","counter":false,"damage":21.0,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.717  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":41.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  6.250  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  6.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.333  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":75.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  6.617  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  7.250  blow      {"attacker":"bandit_cleaver","audio":"hit_leather+land_stone+thud_cloth+spell_earth_impact+land_wood","counter":false,"damage":33.0,"hitstop_ms":156,"kick":-2.4,"result":"hit","shake":0.55}
+  8.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.550  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":57.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  8.883  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  8.900  react     {"contact_in":0.47,"guard_at":0.36,"to":"bandit_skirmisher"}
+  9.167  reel      {"id":"bandit_skirmisher"}
+  9.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.167  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":17.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Staggered - strike!"}
+  9.583  guard_up  {}
+ 10.017  reel      {"id":"bandit_cleaver"}
+ 10.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.017  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":40.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+ 10.633  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 10.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.667  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":31.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":8.7,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Riposte!"}
+ 11.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.550  hit       {"audio":"hit_plate+thud_cloth+groan","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+ 11.983  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+ 12.000  react     {"contact_in":0.47,"guard_at":0.37,"to":"bandit_skirmisher"}
+ 12.383  guard_up  {}
+ 12.517  reel      {"id":"bandit_skirmisher"}
+ 12.517  blow      {"attacker":"bandit_skirmisher","audio":"combat_parry+clang_metal","counter":false,"damage":0.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+ 13.317  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 13.317  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":45.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+ 22.933  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 22.950  react     {"contact_in":0.47,"guard_at":0.35,"to":"bandit_marksman"}
+ 23.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 23.017  hit       {"audio":"hit_flesh+thud_cloth","damage":21.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":39.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_marksman","vfx":"flash","word":"Crushing blow"}
+ 23.400  guard_up  {}
+ 24.033  reel      {"id":"bandit_marksman"}
+ 24.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.033  hit       {"audio":"hit_flesh+thud_cloth","damage":24.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":14.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 24.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.683  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":35.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}
+### skilled run 7: win in 24.0 s
+  1.700  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  2.217  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+  2.233  react     {"contact_in":0.72,"guard_at":0.57,"to":"bandit_cleaver"}
+  2.817  guard_up  {}
+  3.067  blow      {"attacker":"bandit_cleaver","audio":"impact_wood","counter":false,"damage":7.0,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  3.833  swing     {"audio":"wpn_swing_blade","heavy":true}
+  3.833  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood","damage":24.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":105.8,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+  4.267  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  4.283  react     {"contact_in":0.47,"guard_at":0.37,"to":"bandit_skirmisher"}
+  4.483  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.483  hit       {"audio":"hit_flesh+thud_cloth","damage":23.5,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":61.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Solid hit"}
+  4.867  guard_up  {}
+  4.883  reel      {"id":"bandit_skirmisher"}
+  4.883  blow      {"attacker":"bandit_skirmisher","audio":"combat_parry+clang_metal","counter":false,"damage":0.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.617  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.617  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone","damage":45.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":16.1,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_skirmisher","vfx":"flash","word":"Riposte!"}
+  5.817  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+  6.100  windup    {"heavy":true,"id":"bandit_cleaver","windup_s":0.85}
+  6.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.350  hit       {"audio":"hit_plate+thud_cloth","damage":17.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":87.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  6.800  dodge_cmd {}
+  7.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.533  hit       {"audio":"clang_metal","damage":6.6,"heavy":false,"hit_kind":"blocked_by_enemy","hitstop_ms":40,"hp":9.5,"kick":-0.6,"kill":false,"riposte":false,"shake":0.1,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Blocked"}
+  8.117  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.117  hit       {"audio":"hit_plate+thud_cloth","damage":17.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":70.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Hit"}
+  8.400  windup    {"heavy":false,"id":"bandit_skirmisher","windup_s":0.5}
+  8.417  react     {"contact_in":0.47,"guard_at":0.32,"to":"bandit_skirmisher"}
+  8.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.733  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":20.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"bandit_skirmisher","vfx":"flash","word":"Down"}
+  9.167  guard_up  {}
+  9.567  reel      {"id":"bandit_cleaver"}
+  9.567  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.567  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":50.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Staggered - strike!"}
+ 10.217  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.217  hit       {"audio":"hit_plate+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":29.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":20.2,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Riposte!"}
+ 10.800  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 11.200  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 11.200  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood","damage":24.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":27.8,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+ 11.850  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.850  hit       {"audio":"hit_plate+thud_cloth","damage":20.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":7.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_cleaver","vfx":"sparks","word":"Solid hit"}
+ 11.983  windup    {"heavy":false,"id":"bandit_cleaver","windup_s":0.75}
+ 12.000  react     {"contact_in":0.72,"guard_at":0.63,"to":"bandit_cleaver"}
+ 12.633  guard_up  {}
+ 12.833  blow      {"attacker":"bandit_cleaver","audio":"impact_wood","counter":false,"damage":7.0,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+ 13.583  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 13.583  hit       {"audio":"hit_plate+land_stone+spell_earth_impact+land_wood+groan","damage":23.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":0.0,"kick":1.22,"kill":true,"riposte":false,"shake":0.41,"staggered":true,"target":"bandit_cleaver","vfx":"sparks","word":"Down"}
+ 16.233  windup    {"heavy":false,"id":"bandit_marksman","windup_s":1.0}
+ 17.317  blow      {"attacker":"bandit_marksman","audio":"hit_leather","counter":false,"damage":12.0,"hitstop_ms":50,"kick":-1.0,"result":"hit","shake":0.22}
+ 22.217  windup    {"heavy":false,"id":"bandit_marksman","windup_s":0.5}
+ 22.233  react     {"contact_in":0.47,"guard_at":0.37,"to":"bandit_marksman"}
+ 22.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 22.350  hit       {"audio":"hit_flesh+thud_cloth","damage":21.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":39.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"bandit_marksman","vfx":"flash","word":"Crushing blow"}
+ 22.733  guard_up  {}
+ 23.317  reel      {"id":"bandit_marksman"}
+ 23.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 23.317  hit       {"audio":"hit_flesh+thud_cloth","damage":24.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":14.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Staggered - strike!"}
+ 23.967  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 23.967  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":35.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":true,"target":"bandit_marksman","vfx":"flash","word":"Down"}

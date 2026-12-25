@@ -1,0 +1,120 @@
+{
+ "format": "realm-magic/1",
+ "schema_version": 1,
+ "theme_boundary": "core: tags/roles/ids only; nouns in data/themes/fantasy/magic/",
+ "doc": "Legal regimes for magic (magic.legality).",
+ "detail": "magic.legality (exists): culture (each culture picks), free, licensed, feared, banned. Laws are policies a ruler can change (POL_Policy) and the player can petition, so legality shifts over history and is announced by proclamation (P3).",
+ "classes": [
+  "benign",
+  "utility",
+  "harmful",
+  "destructive",
+  "feared",
+  "forbidden"
+ ],
+ "regimes": {
+  "free": {
+   "crime_classes": [
+    "forbidden"
+   ],
+   "fine": {
+    "forbidden": 200
+   },
+   "npc_penalty": {
+    "harmful": -0.1,
+    "destructive": -0.4,
+    "feared": -0.2,
+    "forbidden": -0.8
+   },
+   "guards": "treat harmful casting like armed assault",
+   "visible": "street casters, spell vendors in the market"
+  },
+  "licensed": {
+   "crime_classes": [
+    "destructive",
+    "feared",
+    "forbidden",
+    "unlicensed:*"
+   ],
+   "fine": {
+    "unlicensed": 25,
+    "destructive": 100,
+    "feared": 150,
+    "forbidden": 400
+   },
+   "licence": {
+    "issuer": "academy (or the crown)",
+    "cost": 30,
+    "renewal_days": 90,
+    "carries": "a licence token item; guards ask to see it"
+   },
+   "npc_penalty": {
+    "harmful": -0.3,
+    "destructive": -0.8,
+    "feared": -0.6,
+    "forbidden": -1.2
+   },
+   "guards": "ask for the licence after any public cast",
+   "visible": "licence plaques on shop doors, inspectors at the gate"
+  },
+  "feared": {
+   "crime_classes": [
+    "harmful",
+    "destructive",
+    "feared",
+    "forbidden"
+   ],
+   "fine": {
+    "harmful": 80,
+    "destructive": 300
+   },
+   "jail": {
+    "feared": 3,
+    "forbidden": "trial"
+   },
+   "npc_penalty": {
+    "utility": -0.3,
+    "harmful": -0.7,
+    "destructive": -1.2,
+    "feared": -1.0,
+    "forbidden": -2.0
+   },
+   "guards": "arrest on sight for harmful casting; crowds react with fear (Timid flee, Cruel throw stones)",
+   "visible": "garlic and iron charms on doors, a ducking stool, casters hide their sashes"
+  },
+  "banned": {
+   "crime_classes": [
+    "*"
+   ],
+   "fine": {
+    "*": 150
+   },
+   "jail": {
+    "*": "trial"
+   },
+   "npc_penalty": {
+    "benign": -0.6,
+    "utility": -0.9,
+    "harmful": -1.5,
+    "destructive": -2.0,
+    "feared": -2.0,
+    "forbidden": -3.0
+   },
+   "guards": "any cast is a crime; witch-finders patrol",
+   "visible": "public burnings of tomes, witch-finder posters, hedge witches only in the wilds"
+  }
+ },
+ "culture_defaults_hint": "culture regime = weighted by mean Pious and Kind of the culture plus history (a city burned by a mage bans magic for a generation: Event-driven policy change).",
+ "player_consequence": "Each illegal cast is an IllegalCasting deed (requested); it is witnessed and traced like any crime and feeds infamy, bounties and guard hostility.",
+ "resolution": {
+  "doc": "How one cast is judged (reconciled 2026-12-10: the culture per-substance law and the per-class regime table are two axes of ONE model).",
+  "steps": [
+   "1. regime = magic.legality knob if it is not \"culture\"; else the settlement owner faction's active policy tag if any (magic_ban -> banned, magic_license -> licensed; data/cultures/_shared.json policy_tags); else culture.magic_law.substances[spell.substance] (data/cultures/<id>.json), falling back to culture.magic_law.default.",
+   "2. class = spell.legality_class (data/magic/spells.json; composed spells take the worst class of their ops).",
+   "3. crime if class is in regimes[regime].crime_classes -> deed IllegalCasting (plus whatever the effect did), fine/jail from the regime.",
+   "4. opinion: witnesses judge deed.IllegalCasting through the canonical table (data/dialogue/deed_surfacing.json judgement), J multiplied by -npc_penalty[class] of the regime. npc_penalty is NOT a separate opinion delta."
+  ],
+  "example": "Hearthfolk village, regime from culture: rot is banned there, so a benign rot spell (unlocking a rusted gate) is still a crime with a 150 fine and a trial, while the same village shrugs at a water spell (free)."
+ },
+ "npc_penalty_doc": "Multiplier on the canonical deed.IllegalCasting judgement (see resolution step 4), not an opinion delta of its own."
+}

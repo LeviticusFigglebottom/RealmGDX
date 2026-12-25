@@ -1,0 +1,29 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Leading",
+    "doc": "Gathering hunters and fighters, feeding them, and keeping them standing when the fight turns.",
+    "work": "leading"
+  },
+  "perks": {
+    "leadership_1b": {
+      "name": "Fair Shares"
+    },
+    "leadership_4a": {
+      "name": "Lean Shares"
+    },
+    "leadership_8b": {
+      "name": "Share-Giver"
+    },
+    "leadership_1a": {
+      "name": "Raise the Totem"
+    },
+    "leadership_10a": {
+      "name": "Great Chief"
+    },
+    "leadership_7a": {
+      "name": "Few Mouths"
+    }
+  }
+}

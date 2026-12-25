@@ -1,0 +1,143 @@
+{
+  "schema": "realm-combat/1",
+  "id": "input_modes",
+  "version": 1,
+  "doc": "combat.style: the only difference between modes is input mapping and the attack-direction layer. Weapon families, stances, timings and damage are shared (owner decision 6). Live knob: switching mid-game is allowed out of combat.",
+  "knob": "combat.style",
+  "modes": {
+    "simple": {
+      "pitch": "Barony / Minecraft immediacy: click to hit, hold to hit hard, right-click to block.",
+      "bindings": {
+        "attack_tap": "LMB tap: next light in the family chain",
+        "attack_hold": "LMB hold > 0.22 s: family heavy",
+        "thrust": "E: thrust (or the family's thrust entry)",
+        "block": "RMB hold",
+        "dodge": "Alt + move",
+        "shove": "F",
+        "grapple": "F + LMB",
+        "stance": "R cycles Guard -> Flow -> Press (or 1/2/3)",
+        "yield": "hold Y 1 s",
+        "order": "Z hold / X follow / C charge (war band)"
+      },
+      "block": {
+        "directions": "all",
+        "stamina_mult": 1.25,
+        "chip_through": 0.0,
+        "doc": "Omnidirectional, so it costs more and leaks a little."
+      },
+      "parry": {
+        "enabled": true,
+        "window_mult": 1.0,
+        "doc": "Block pressed inside the stance parry window before contact."
+      },
+      "npc_attack_direction": "NPCs still swing in real directions (animation), but any block stops them.",
+      "aim_assist": {
+        "melee_soft_lock": 0.35,
+        "doc": "Soft yaw pull toward the nearest hostile in a 30 degree cone."
+      }
+    },
+    "directional": {
+      "pitch": "Mount & Blade: the direction of the mouse in the 0.15 s before the click picks the swing; blocks must match.",
+      "bindings": {
+        "attack": "LMB; mouse right/left/up/down in the last 0.15 s = right/left/overhead/thrust",
+        "attack_hold": "hold > 0.22 s = heavy in that direction",
+        "block": "RMB; direction = mouse direction (or auto, see assist)",
+        "feint": "RMB during windup cancels (allowed in windup only); +6 stamina",
+        "dodge": "Alt + move",
+        "shove": "F",
+        "grapple": "F + LMB",
+        "stance": "R / 1 2 3",
+        "yield": "hold Y 1 s"
+      },
+      "direction_sample_window": 0.15,
+      "block": {
+        "directions": [
+          "right",
+          "left",
+          "overhead",
+          "thrust"
+        ],
+        "match_required": true,
+        "stamina_mult": 1.0,
+        "chip_through": 0.0,
+        "mismatch": "hit lands as unblocked"
+      },
+      "parry": {
+        "enabled": true,
+        "window_mult": 1.0,
+        "requires_match": true
+      },
+      "chamber": {
+        "perk": "blade_100",
+        "doc": "Attack in the same direction as an incoming swing inside the parry window: both blocks and strikes."
+      },
+      "group": {
+        "doc": "Against several, only the one he is fighting (the locked target, else whoever struck first) asks for the right side; a raised guard meets the others' blows from in front whatever its side, for the assisted block's stamina (RigActor._is_rival)."
+      },
+      "assist": {
+        "knob": "combat.directional_assist",
+        "doc": "0 = pure manual. 1 = block auto-matches the incoming direction (costs 1.15x stamina); attacks snap to the direction least defended by the target. Values between blend: auto-block activates with probability = assist on each incoming swing (combat.local)."
+      },
+      "npc_reading": {
+        "doc": "NPCs choose a block direction after a read delay from the attacker's windup start. If the windup is shorter than the delay they guess (weighted to the last direction they saw).",
+        "read_delay_s": "0.38 - 0.20 x skill - 0.06 x max(Calm,0) + 0.08 x max(Hot,0)",
+        "guess_weights": {
+          "last_seen": 0.5,
+          "uniform": 0.5
+        }
+      },
+      "direction_bias": {
+        "doc": "Per family damage multipliers by direction in directional mode (simple mode uses its chain).",
+        "blade": {
+          "right": 1.0,
+          "left": 1.0,
+          "overhead": 1.1,
+          "thrust": 0.95
+        },
+        "short": {
+          "right": 0.9,
+          "left": 0.9,
+          "overhead": 1.15,
+          "thrust": 1.1
+        },
+        "heavy": {
+          "right": 1.0,
+          "left": 1.0,
+          "overhead": 1.15,
+          "thrust": 0.45
+        },
+        "blunt": {
+          "right": 1.0,
+          "left": 1.0,
+          "overhead": 1.15,
+          "thrust": 0.5
+        },
+        "polearm": {
+          "right": 0.85,
+          "left": 0.85,
+          "overhead": 1.0,
+          "thrust": 1.0
+        },
+        "unarmed": {
+          "right": 1.0,
+          "left": 1.1,
+          "overhead": 1.5,
+          "thrust": 0.8
+        }
+      }
+    },
+    "arcade": {
+      "status": "unavailable (reserved in schema)",
+      "pitch": "later: twin-stick style, auto-face, larger hit arcs."
+    }
+  },
+  "camera": {
+    "first_person": "default (owner decision 2). Viewmodel low-right (rig spike); helmet vision slits apply here.",
+    "third_person": "over-shoulder; NPC stance posture and stamina tells read best here.",
+    "both": "Every combat tell must read in both cameras (see feedback.json)."
+  },
+  "gamepad": {
+    "simple": "RT tap/hold, LT block, RB shove, B dodge, Y stance",
+    "directional": "right stick flick picks direction before RT; LT + right stick blocks"
+  }
+}

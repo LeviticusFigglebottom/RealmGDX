@@ -1,0 +1,109 @@
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+==== on { "region": true } ====
+region settlement hamlet_1 "" at (60, -700): fish, green round well_square, 7 buildings, hearthfolk, mixed_forest
+region settlement hamlet_2 "" at (-480, -300): timber, street round timber_yard, 6 buildings, hedgefolk, deepwood
+region settlement hamlet_3 "" at (-180, 560): grain, cross round green, 8 buildings, imperial, temperate_meadow
+valley built (region on) in 12375 ms
+  collected 1893 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 266 ms
+  collected 1952 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 181 ms
+  collected 1986 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 154 ms
+  collected 1974 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 192 ms
+  collected 2020 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 239 ms
+  the PC's views (third-person camera on the highroad): model / PC
+    highroad x 0 looking east    with  122 (+ 15 shadow) / 350   without   82 (+ 15 shadow) / 300   the region adds  +40 ( +40 with shadows) / the spike's page  +50   live 36   [ground 31, flora_near 11, far_trees 36, undergrowth 5, cover 18, far_ring 4, buildings 17]
+    highroad x 0 looking west    with  124 (+ 13 shadow) / 231   without   78 (+ 13 shadow) / 231   the region adds  +46 ( +46 with shadows) / the spike's page   +0   live 36   [ground 43, flora_near 10, far_trees 29, undergrowth 5, cover 18, water 1, far_ring 4, buildings 12, other 2]
+    highroad x 80 looking east   with  112 (+ 15 shadow) / 283   without   60 (+ 15 shadow) / 230   the region adds  +52 ( +52 with shadows) / the spike's page  +53   live 38   [ground 29, flora_near 12, far_trees 37, undergrowth 5, cover 13, far_ring 4, buildings 12]
+    highroad x 80 looking west   with  152 (+ 15 shadow) / 359   without  103 (+ 15 shadow) / 361   the region adds  +49 ( +49 with shadows) / the spike's page   -2   live 38   [ground 48, flora_near 7, far_trees 48, undergrowth 5, cover 23, water 1, far_ring 6, buildings 14]
+    highroad x 160 looking east  with  107 (+ 11 shadow) / 256   without   38 (+ 11 shadow) / 175   the region adds  +69 ( +69 with shadows) / the spike's page  +81   live 38   [ground 26, flora_near 8, far_trees 34, undergrowth 5, cover 22, far_ring 4, buildings 6, other 2]
+    highroad x 160 looking west  with  150 (+ 17 shadow) / 354   without  130 (+ 17 shadow) / 354   the region adds  +20 ( +20 with shadows) / the spike's page   +0   live 38   [ground 39, flora_near 15, far_trees 44, undergrowth 6, cover 13, water 2, far_ring 3, buildings 26, other 2]
+    highroad x 240 looking east  with  101 (+ 16 shadow) / 239   without   15 (+ 11 shadow) / 142   the region adds  +86 ( +91 with shadows) / the spike's page  +97   live 37   [ground 25, flora_near 12, far_trees 31, undergrowth 4, cover 17, far_ring 4, buildings 5, other 3]
+    highroad x 240 looking west  with  154 (+ 16 shadow) / 328   without  130 (+ 16 shadow) / 328   the region adds  +24 ( +24 with shadows) / the spike's page   +0   live 37   [ground 35, flora_near 8, far_trees 55, undergrowth 5, cover 17, water 3, far_ring 3, buildings 26, other 2]
+    highroad x 320 looking east  with  104 (+ 20 shadow) / 244   without    2 (+ 12 shadow) / 130   the region adds +102 (+110 with shadows) / the spike's page +114   live 38   [ground 21, flora_near 18, far_trees 31, undergrowth 5, cover 16, far_ring 4, buildings 1, other 8]
+    highroad x 320 looking west  with  153 (+ 17 shadow) / 324   without  106 (+ 12 shadow) / 296   the region adds  +47 ( +52 with shadows) / the spike's page  +28   live 38   [ground 36, flora_near 12, far_trees 60, undergrowth 4, cover 11, water 2, far_ring 4, buildings 23, other 1]
+  calibration against the PC (model = colour pass + estimated sun shadow passes; residual = PC - model):
+    view                            PC model resid |    PC model resid |    PC model  error
+                                     with the page |           without |       the page adds
+    highroad x 0 looking east      350   137   213 |   300    97   203 |   +50   +40   -20%
+    highroad x 0 looking west      231   137    94 |   231    91   140 |    +0   +46    +46
+    highroad x 80 looking east     283   127   156 |   230    75   155 |   +53   +52    -2%
+    highroad x 80 looking west     359   167   192 |   361   118   243 |    -2   +49    +51
+    highroad x 160 looking east    256   118   138 |   175    49   126 |   +81   +69   -15%
+    highroad x 160 looking west    354   167   187 |   354   147   207 |    +0   +20    +20
+    highroad x 240 looking east    239   117   122 |   142    26   116 |   +97   +91    -6%
+    highroad x 240 looking west    328   170   158 |   328   146   182 |    +0   +24    +24
+    highroad x 320 looking east    244   124   120 |   130    14   116 |  +114  +110    -4%
+    highroad x 320 looking west    324   170   154 |   296   118   178 |   +28   +52   +86%
+    residual without the page: looking east [116, 116, 126, 155, 203], looking west [140, 178, 182, 207, 243]
+  collected 2016 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 204 ms
+  per block, from the highroad at x 0 looking east (blocks drawn):
+    Block_1_-1_0_3: { "ground": 1 }; far trees {  }
+    Block_1_-1_1_3: { "ground": 1 }; far trees {  }
+    Block_1_0_0_0: { "ground": 2 }; far trees {  }
+    Block_1_0_0_1: { "ground": 2 }; far trees {  }
+    Block_1_0_0_2: { "ground": 3 }; far trees {  }
+    Block_1_0_0_3: { "ground": 3 }; far trees {  }
+    Block_1_0_1_0: { "ground": 1 }; far trees {  }
+    Block_1_0_1_1: { "ground": 1 }; far trees {  }
+    Block_1_0_1_2: { "ground": 1 }; far trees {  }
+    Block_1_0_1_3: { "ground": 2 }; far trees {  }
+    Block_1_1_0_0: { "ground": 3 }; far trees {  }
+    Block_1_1_1_0: { "ground": 2 }; far trees {  }
+  collected 2016 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 149 ms
+  collected 2066 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 209 ms
+  collected 1993 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 197 ms
+  collected 1996 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 239 ms
+  collected 2007 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 228 ms
+  collected 2275 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 307 ms
+  collected 2362 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 320 ms
+  collected 1913 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 165 ms
+  fixed views (eye 1.7 m, FOV 62):
+    crossroads looking N (-z)                       145 (without the page 83)  shadow  20 [5, 5, 5, 5]  [ground 45, flora_near 13, far_trees 45, undergrowth 5, cover 11, water 3, far_ring 6, buildings 12, other 5]
+    crossroads looking NE                           132 (without the page 78)  shadow  22 [5, 5, 6, 6]  [ground 35, flora_near 8, far_trees 45, undergrowth 5, cover 15, water 2, far_ring 4, buildings 17, other 1]
+    crossroads looking E (+x)                       142 (without the page 87)  shadow  12 [5, 4, 3, 0]  [ground 40, flora_near 11, far_trees 49, undergrowth 5, cover 12, far_ring 6, buildings 19]
+    crossroads looking SE                           126 (without the page 79)  shadow  22 [5, 5, 6, 6]  [ground 37, flora_near 9, far_trees 42, undergrowth 5, cover 11, far_ring 4, buildings 18]
+    crossroads looking S (+z)                       146 (without the page 86)  shadow  17 [4, 4, 5, 4]  [ground 50, flora_near 10, far_trees 46, undergrowth 5, cover 11, water 3, far_ring 6, buildings 15]
+    crossroads looking SW                           136 (without the page 82)  shadow  20 [4, 4, 6, 6]  [ground 45, flora_near 11, far_trees 38, undergrowth 6, cover 13, water 3, far_ring 4, buildings 16]
+    crossroads looking W (-x)                       139 (without the page 78)  shadow  13 [4, 4, 4, 1]  [ground 50, flora_near 11, far_trees 42, undergrowth 4, cover 10, water 1, far_ring 6, buildings 12, other 3]
+    crossroads looking NW                           138 (without the page 75)  shadow  19 [4, 4, 5, 6]  [ground 45, flora_near 9, far_trees 44, undergrowth 4, cover 12, water 4, far_ring 4, buildings 11, other 5]
+    east border (x 248) looking at the town         180 (without the page 145)  shadow  16 [5, 4, 5, 2]  [ground 45, flora_near 10, far_trees 68, undergrowth 4, cover 17, water 3, far_ring 3, buildings 28, other 2]
+    west border (x -248) looking at the town        167 (without the page 138)  shadow  23 [8, 7, 6, 2]  [ground 46, flora_near 8, far_trees 68, undergrowth 4, cover 8, water 1, far_ring 3, buildings 27, other 2]
+    north border (z -248) looking at the town       167 (without the page 141)  shadow  27 [10, 4, 7, 6]  [ground 41, flora_near 6, far_trees 72, undergrowth 4, cover 9, water 1, far_ring 3, buildings 28, other 3]
+    south border (z 248) looking at the town        159 (without the page 134)  shadow  30 [8, 7, 8, 7]  [ground 44, flora_near 10, far_trees 62, undergrowth 4, cover 9, water 1, far_ring 3, buildings 26]
+    east highroad x 512 looking E                   125 (without the page 1)  shadow  17 [6, 5, 5, 1]  [ground 38, flora_near 14, far_trees 39, undergrowth 4, cover 13, far_ring 6, other 11]
+    east highroad x 512 looking W                   147 (without the page 59)  shadow  15 [5, 4, 4, 2]  [ground 45, flora_near 11, far_trees 62, undergrowth 4, cover 10, far_ring 5, buildings 8, other 2]
+    east highroad x 768 looking E                   117 (without the page 1)  shadow  20 [6, 7, 7, 0]  [ground 50, flora_near 15, far_trees 30, undergrowth 5, cover 11, far_ring 4, other 2]
+    east highroad x 768 looking W                   121 (without the page 1)  shadow  29 [7, 8, 8, 6]  [ground 43, flora_near 16, far_trees 36, undergrowth 6, cover 8, water 1, far_ring 4, other 7]
+    east highroad x 1000 looking E                   78 (without the page 1)  shadow  16 [4, 6, 4, 2]  [ground 30, flora_near 6, far_trees 18, undergrowth 4, cover 17, far_ring 3]
+    east highroad x 1000 looking W                  107 (without the page 1)  shadow  16 [5, 6, 5, 0]  [ground 27, flora_near 8, far_trees 34, undergrowth 5, cover 16, water 1, far_ring 6, other 10]
+  a longer view (colour pass; far ground and ring / far trees of it), far plane [400.0, 800.0, 1600.0, 3200.0] m:
+    highroad x 0 looking east                       122 ( 4 / 36)    127 ( 7 / 36)    129 ( 9 / 36)    129 ( 9 / 36)
+    highroad x 0 looking west                       124 ( 4 / 29)    128 ( 7 / 30)    130 ( 9 / 30)    130 ( 9 / 30)
+    highroad x 80 looking east                      112 ( 4 / 37)    115 ( 7 / 37)    117 ( 9 / 37)    117 ( 9 / 37)
+    highroad x 80 looking west                      152 ( 6 / 48)    161 ( 6 / 49)    166 (11 / 49)    166 (11 / 49)
+    highroad x 160 looking east                     107 ( 4 / 34)    114 ( 7 / 37)    116 ( 9 / 37)    116 ( 9 / 37)
+    highroad x 160 looking west                     150 ( 3 / 44)    186 ( 6 / 54)    193 (13 / 54)    193 (13 / 54)
+    highroad x 240 looking east                     101 ( 4 / 31)    108 ( 7 / 33)    110 ( 9 / 33)    110 ( 9 / 33)
+    highroad x 240 looking west                     154 ( 3 / 55)    170 ( 6 / 55)    177 (13 / 55)    177 (13 / 55)
+    highroad x 320 looking east                     104 ( 4 / 31)    107 ( 7 / 31)    109 ( 9 / 31)    109 ( 9 / 31)
+    highroad x 320 looking west                     153 ( 4 / 60)    188 ( 7 / 75)    195 (14 / 75)    195 (14 / 75)
+    crossroads looking N (-z)                       145 ( 6 / 45)    154 (13 / 46)    154 (13 / 46)    154 (13 / 46)
+    crossroads looking NE                           132 ( 4 / 45)    138 ( 8 / 45)    139 ( 9 / 45)    139 ( 9 / 45)
+    crossroads looking E (+x)                       142 ( 6 / 49)    153 (13 / 49)    153 (13 / 49)    153 (13 / 49)
+    crossroads looking SE                           126 ( 4 / 42)    149 ( 8 / 43)    150 ( 9 / 43)    150 ( 9 / 43)
+    crossroads looking S (+z)                       146 ( 6 / 46)    172 (13 / 48)    172 (13 / 48)    172 (13 / 48)
+    crossroads looking SW                           136 ( 4 / 38)    156 ( 8 / 39)    157 ( 9 / 39)    157 ( 9 / 39)
+    crossroads looking W (-x)                       139 ( 6 / 42)    147 (13 / 43)    147 (13 / 43)    147 (13 / 43)
+    crossroads looking NW                           138 ( 4 / 44)    147 ( 8 / 45)    148 ( 9 / 45)    148 ( 9 / 45)
+    east border (x 248) looking at the town         180 ( 3 / 68)    198 ( 8 / 68)    203 (13 / 68)    203 (13 / 68)
+    west border (x -248) looking at the town        167 ( 3 / 68)    178 ( 8 / 68)    183 (13 / 68)    183 (13 / 68)
+    north border (z -248) looking at the town       167 ( 3 / 72)    182 ( 8 / 72)    187 (13 / 72)    187 (13 / 72)
+    south border (z 248) looking at the town        159 ( 3 / 62)    176 ( 8 / 63)    181 (13 / 63)    181 (13 / 63)
+    east highroad x 512 looking E                   125 ( 6 / 39)    134 ( 7 / 39)    134 ( 7 / 39)    134 ( 7 / 39)
+    east highroad x 512 looking W                   147 ( 5 / 62)    231 (10 / 93)    237 (16 / 93)    237 (16 / 93)
+    east highroad x 768 looking E                   117 ( 4 / 30)    125 ( 4 / 30)    125 ( 4 / 30)    125 ( 4 / 30)
+    east highroad x 768 looking W                   121 ( 4 / 36)    232 ( 7 / 90)    282 (17 / 104)    282 (17 / 104)
+    east highroad x 1000 looking E                   78 ( 3 / 18)     78 ( 3 / 18)     78 ( 3 / 18)     78 ( 3 / 18)
+    east highroad x 1000 looking W                  107 ( 6 / 34)    144 (10 / 54)    259 (16 / 102)    264 (21 / 102)
+  far ground: 24 pages, 736736 vertices, 25933 ms of worker time in all; far-tree quad jobs 63 (slowest 1252 ms); 215 block jobs: merged undergrowth 38078812 vertices, instanced undergrowth 0 instances
+draw_call_report: done in 240.6 s
+draw_call_report: JSON written to /tmp/claude-0/-home-user-RealmGDX/9203ef6c-5c63-55e4-869d-8bda1c24f78e/scratchpad/dc.json

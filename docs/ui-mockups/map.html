@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Map (hub, Journey group)</title>
+<link rel="stylesheet" href="plates-art.css">
+<link rel="stylesheet" href="plates.css">
+<style>
+.hub{left:212px;top:61px;width:1176px;height:778px}
+.hubhead{display:flex;align-items:flex-start;gap:16px}
+.tabrow{display:flex;gap:10px;padding:0 20px;margin-top:10px}
+.tabrow .tab{flex:1;height:36px}
+.subrow{display:flex;gap:12px;margin-top:10px;align-items:center}
+.subrow .btn{min-height:30px;height:30px;font-size:14px}
+.pagearea{position:absolute;display:flex;gap:18px}
+.chart{position:relative;width:628px}
+.chart svg{position:absolute;left:14px;top:14px;width:600px;height:530px}
+.pl{position:absolute;font-size:15px;color:#2a1c10;transform:translateX(-50%);white-space:nowrap}
+.mbtn{min-height:30px;height:30px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="intro">
+<h1>Map (hub, Journey group)</h1>
+<p>As built on <code>claude/overhaul-ui</code> (capture <code>x10_hub_map</code> in <code>docs/visual-audit/ui/after/</code>). The page is called "Cartographer's Chart" and wears <code>manuscript</code>. Drawn at 1920x1080 with the game's own textures and fonts; one design unit (du) is 1.2 px. The world behind is a flat stand-in under the window's 50% scrim.</p>
+</div>
+<div class="plate">
+<h2 class="plate-title">Cartographer's Chart</h2>
+<p class="plate-sub">The hub window on its Journey tab group, Map page: a vellum page with the painted vine bar in its left margin.</p>
+<div class="screen m-ms">
+  <div class="world"></div><div class="scrim"></div>
+  <div class="abs hub a-manuscript-page">
+    <div class="hubhead"><div class="grow"><div class="t-title">Cartographer's Chart</div><div class="t-sub" style="margin-top:2px">Draidor</div></div><div class="t-sect" style="margin-top:14px">Q / E &nbsp;Pages</div><div class="btn a-manuscript-button" style="margin-top:2px">Close</div></div><div class="tabrow"><div class="tab a-manuscript-tab">Journal</div><div class="tab a-manuscript-tab">Inventory</div><div class="tab a-manuscript-tab_active">Map</div><div class="tab a-manuscript-tab">Market</div><div class="tab a-manuscript-tab">Crafting</div><div class="tab a-manuscript-tab">Chronicle</div><div class="tab a-manuscript-tab">Realm &gt;</div></div>
+    <div class="subrow"><span class="t-sect">Chart</span><div class="btn mbtn a-manuscript-button" style="width:146px">Near</div><div class="btn mbtn primary a-manuscript-button_primary" style="width:146px">Whole Valley</div></div>
+    <div class="pagearea" style="left:66px;right:34px;top:192px;bottom:30px">
+      <div class="chart a-manuscript-recess">
+        <svg viewBox="0 0 600 530"><g stroke="#57432c" stroke-opacity=".18" stroke-width="1"><path d="M120 0V530M240 0V530M360 0V530M480 0V530M0 132H600M0 265H600M0 398H600"/></g>
+        <path d="M22 126 L250 236 L300 268 L346 310 L456 352 L575 418" fill="none" stroke="#6f7f86" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+        <g stroke="#57432c" stroke-width="1.4" stroke-dasharray="6 5" fill="none"><path d="M220 96 L300 268 L124 388 L220 96 L484 202 L124 388"/><path d="M484 202 L300 268 L472 396 M300 268 L400 418"/></g>
+        <g fill="#a0522d" stroke="#2a1c10" stroke-width="1.4"><path d="M220 88l8 8-8 8-8-8z M484 194l8 8-8 8-8-8z M124 380l8 8-8 8-8-8z M472 388l8 8-8 8-8-8z"/></g>
+        <path d="M392 412h16l-8 13z" fill="#2a1c10"/><circle cx="300" cy="268" r="11" fill="none" stroke="#2a1c10" stroke-width="1.6"/><path d="M300 261l7 7-7 7-7-7z" fill="#b9331f" stroke="#2a1c10"/>
+        <path d="M22 498v16M14 506h16" stroke="#8c2414" stroke-width="1.4"/><path d="M520 512h64v-5" fill="none" stroke="#2a1c10" stroke-width="1.6"/></svg>
+        <span class="pl" style="left:234px;top:126px">Belildor</span><span class="pl" style="left:528px;top:222px">Ashilwyn</span><span class="pl" style="left:272px;top:290px">Draidor</span><span class="pl" style="left:138px;top:420px">Belorgard</span><span class="pl" style="left:520px;top:424px">Elderroot Sanctuary</span><span class="pl" style="left:398px;top:448px">Hollowbone Barrow</span>
+        <span class="pl t-sect" style="left:36px;top:486px;color:#2a1c10">N</span><span class="pl t-sect" style="left:562px;top:500px;color:#2a1c10">20 leagues</span>
+      </div>
+      <div class="grow a-manuscript-leaf">
+        <div class="t-sect">Legend</div>
+        <div class="t-sub" style="margin-top:8px">◆ Town · ▼ Crypt · ! Crisis · ● Here</div>
+        <div class="rule"></div>
+        <div class="t-sect">◆ Settlement · Calm</div>
+        <div class="t-head" style="margin-top:8px">Draidor</div>
+        <div class="t-sub" style="margin-top:8px">Temperate Meadow · Hearthfolk · 268 souls · you are here</div>
+        <div class="t-sect" style="margin-top:10px">Word from the road</div>
+        <div class="t-sub" style="margin-top:8px">The roads are quiet; no word from this place.</div>
+        <div class="btn disabled a-manuscript-button_disabled" style="margin-top:10px">You are here</div>
+        <div class="t-sect" style="margin-top:12px">Charted places</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:10px"><div class="btn mbtn primary a-manuscript-button_primary">Draidor</div><div class="btn mbtn a-manuscript-button">Ashilwyn</div><div class="btn mbtn a-manuscript-button">Belildor</div><div class="btn mbtn a-manuscript-button">Belorgard</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout wrap" style="left:8px;top:330px">manuscript/page · vine side keeps 66 du</div>
+  <div class="callout wrap" style="left:1396px;top:176px">manuscript/tab, tab_active (red top edge)</div>
+  <div class="callout wrap" style="left:1396px;top:330px">inspector: manuscript/leaf</div>
+</div>
+<ul class="plate-notes">
+<li>The hub is one centred window, 1176 x 778 du, over a 50% scrim; it is never full screen. It opens on the page whose key was pressed (J, I, M, B, C, L; K, P, O, U) and from the pause column's "Journal &amp; Map".</li>
+<li>Two tab groups share one tab row. The <b>Journey</b> group is Journal, Inventory, Map, Market, Crafting, Chronicle and a last tab "Realm &gt;"; the <b>Realm</b> group is Character, Companions, Council, Crime and "&lt; Journey". The last tab swaps the row to the other group. Q and E step through the pages; the hint sits beside Close.</li>
+<li>The window wears the page's material: <code>manuscript</code> on the Journal and Map pages drawn in the captures, <code>forge_iron</code> on Crafting and Character. Size, header, tab row and Close do not move when the material changes.</li>
+<li>The map is a hub page in the same 1176 x 778 window, not a full-screen chart. The vine bar with ivy and gold bezants runs down the page's left margin and repeats every 64 du; text starts 66 du in, so it never meets the vine.</li>
+<li>"Chart" switches between Near and Whole Valley; the chosen one is the vermilion button.</li>
+<li>Left: the chart, drawn in sepia on a sunk panel: settlements as diamonds, crypts as triangles, the road as a grey line, known ways as dashed lines, a ring round where you stand, a north mark and a scale bar. Each mark has a shape of its own and a written name.</li>
+<li>Right: the inspector leaf. Legend, then the chosen place: its kind and state in words, its name, country, people and size, word from the road, a greyed "You are here" button for the place you stand in, and the charted places as buttons.</li>
+<li>Not built from the earlier plate: the cartouche scroll with a gold-leaf initial, the compass rose, and the waypost with painted finger boards. The separate Atlas (capture <code>x22_atlas</code>) is an older surface that is not on the kit yet and is not drawn here.</li>
+</ul>
+</div>
+</body>
+</html>

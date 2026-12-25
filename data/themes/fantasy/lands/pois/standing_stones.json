@@ -1,0 +1,364 @@
+{
+ "format": "realm-lands-poi-kind",
+ "schema_version": 1,
+ "id": "standing_stones",
+ "registry_poi": "standing_stones",
+ "dark": false,
+ "place": "open",
+ "road_m": [
+  18,
+  260
+ ],
+ "half": [
+  9.0,
+  9.0
+ ],
+ "height": 7,
+ "relief_max": 2.0,
+ "weight": 1.0,
+ "biomes": {
+  "families": {
+   "highland": 1.8,
+   "temperate": 1.0,
+   "cold": 1.2,
+   "coastal": 1.2,
+   "arcane": 1.5
+  },
+  "default": 0.7
+ },
+ "states": {
+  "intact": 1.5,
+  "ruined": 2.0,
+  "occupied": 0.8,
+  "abandoned": 1.2
+ },
+ "hooks": {
+  "loot": 0.4,
+  "person": 0.6,
+  "clue": 2.0
+ },
+ "hooks_by_state": {
+  "occupied": {
+   "person": 2.5
+  }
+ },
+ "leads_to": {
+  "dungeon": 0.5,
+  "quest": 1.0,
+  "none": 1.0
+ },
+ "causes": {
+  "ruined": {
+   "toppled_by_zealots": 1.5,
+   "frost_heave": 1,
+   "stone_robbers": 1
+  },
+  "abandoned": {
+   "rites_forgotten": 2
+  },
+  "occupied": {
+   "rite_tonight": 2,
+   "pilgrims_camp": 1
+  },
+  "intact": {
+   "kept_by_the_old_ways": 2
+  }
+ },
+ "layouts": [
+  {
+   "id": "ring",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "ring_stones",
+     "at": [
+      0,
+      0
+     ],
+     "params": {
+      "r": [
+       5.0,
+       7.4
+      ],
+      "n": [
+       7,
+       13
+      ],
+      "h": [
+       1.6,
+       3.0
+      ],
+      "w": [
+       0.7,
+       1.1
+      ]
+     }
+    },
+    {
+     "sym": "altar",
+     "at": [
+      0,
+      0
+     ],
+     "p": 0.5,
+     "params": {
+      "w": [
+       1.4,
+       2.0
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "at": [
+      0,
+      0.3
+     ],
+     "states": [
+      "occupied"
+     ],
+     "params": {
+      "r": 0.6
+     }
+    },
+    {
+     "sym": "tent",
+     "at": [
+      0.75,
+      0.75
+     ],
+     "states": [
+      "occupied"
+     ],
+     "params": {
+      "w": [
+       1.8,
+       2.4
+      ],
+      "d": [
+       2.2,
+       3.0
+      ],
+      "h": [
+       1.4,
+       1.8
+      ],
+      "kind": {
+       "a_frame": 2,
+       "round": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "avenue",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "stone_row",
+     "at": [
+      0,
+      0.15
+     ],
+     "params": {
+      "pairs": [
+       3,
+       4
+      ],
+      "gap": [
+       2.4,
+       3.2
+      ],
+      "spacing": [
+       2.6,
+       3.2
+      ],
+      "h": [
+       1.4,
+       2.6
+      ]
+     }
+    },
+    {
+     "sym": "dolmen",
+     "at": [
+      0,
+      -0.72
+     ],
+     "params": {
+      "w": [
+       2.4,
+       3.2
+      ],
+      "h": [
+       1.6,
+       2.2
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "at": [
+      0.6,
+      0.6
+     ],
+     "states": [
+      "occupied"
+     ],
+     "params": {
+      "r": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "dolmen_mound",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "mound",
+     "at": [
+      0,
+      -0.2
+     ],
+     "params": {
+      "r": [
+       4.5,
+       6.0
+      ],
+      "h": [
+       1.2,
+       1.9
+      ],
+      "mat": "turf"
+     }
+    },
+    {
+     "sym": "dolmen",
+     "at": [
+      0,
+      0.5
+     ],
+     "params": {
+      "w": [
+       2.2,
+       3.0
+      ],
+      "h": [
+       1.5,
+       2.0
+      ]
+     }
+    },
+    {
+     "sym": "menhir",
+     "scatter": "edge",
+     "n": [
+      2,
+      4
+     ],
+     "params": {
+      "h": [
+       1.4,
+       2.4
+      ],
+      "w": [
+       0.6,
+       1.0
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "at": [
+      0.6,
+      0.75
+     ],
+     "states": [
+      "occupied"
+     ],
+     "params": {
+      "r": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "henge",
+   "weight": 0.8,
+   "slots": [
+    {
+     "sym": "ring_stones",
+     "at": [
+      0,
+      0
+     ],
+     "params": {
+      "r": [
+       5.6,
+       7.2
+      ],
+      "n": [
+       8,
+       12
+      ],
+      "h": [
+       2.2,
+       3.2
+      ],
+      "w": [
+       0.9,
+       1.2
+      ],
+      "lintels": true
+     }
+    },
+    {
+     "sym": "menhir",
+     "at": [
+      0,
+      0
+     ],
+     "params": {
+      "h": [
+       2.6,
+       3.6
+      ],
+      "w": [
+       0.8,
+       1.1
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "at": [
+      0.3,
+      0.3
+     ],
+     "states": [
+      "occupied"
+     ],
+     "params": {
+      "r": 0.5
+     }
+    }
+   ]
+  }
+ ],
+ "hook_details": {
+  "person": [
+   "pilgrim",
+   "keeper"
+  ],
+  "loot": [
+   "trinket",
+   "heirloom"
+  ],
+  "clue": [
+   "carved_name",
+   "tracks"
+  ]
+ }
+}

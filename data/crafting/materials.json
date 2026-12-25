@@ -1,0 +1,2685 @@
+{
+ "format": "realm-craft/1",
+ "schema_version": 1,
+ "id": "materials",
+ "status": "v1 design 2026-12-10",
+ "theme_boundary": "core tokens, tags and numbers only; every noun is in data/themes/fantasy/crafting/",
+ "doc": "THE shared material-property registry. Each entry: matter (MatterSim define_material name + props, or a ref to the owning file whose values win), craft (craft-only axes), essence, palette ramp, economy (goods token + tags + relative value), sources (resource tokens, biomes, POIs, monsters) and quirk hooks. Physics, magic, combat gear rules, economy and crafting read these same rows. Ingredients live in ingredients.json on the same schema.",
+ "matter_resolution": "matter.ref wins (data/monsters/materials.json, data/magic/materials.json); matter.base names the base material whose struct defaults are copied before props apply; otherwise props are the full proposal to the base material table (request in _index.json). Unknown keys are ignored by define_material.",
+ "materials": [
+  {
+   "id": "ferrous.bloom",
+   "kind": "metal",
+   "gear_class": "gear.ferrous",
+   "tier": 1,
+   "matter": {
+    "name": "iron",
+    "props": {
+     "density": 7.8,
+     "hardness": 1.0,
+     "brittle": 0.15,
+     "resist": 0.2,
+     "electric": 1.0,
+     "conductivity": 8.0,
+     "melt": 1538,
+     "corrode_into": "rust",
+     "shades": "metal_iron"
+    }
+   },
+   "craft": {
+    "toughness": 0.6,
+    "edge": 0.55,
+    "flex": 0.35,
+    "workability": 0.6,
+    "purity": 0.6,
+    "lustre": 0.35,
+    "resonance": 0.1,
+    "hardenability": 0.45,
+    "work_c": [
+     900,
+     1250
+    ]
+   },
+   "palette": {
+    "ramp": "metal.iron"
+   },
+   "economy": {
+    "good": "iron",
+    "tags": [
+     "metal"
+    ],
+    "value": 1.0
+   },
+   "sources": {
+    "resource_tokens": [
+     "ore"
+    ],
+    "biomes": {
+     "mixed_forest": 0.6,
+     "pine_upland": 0.5,
+     "alpine": 0.5,
+     "highland_moor": 0.4,
+     "underdeep": 0.8,
+     "*": 0.2
+    }
+   },
+   "quirk_hooks": [
+    "rusts_fast"
+   ]
+  },
+  {
+   "id": "ferrous.bog",
+   "kind": "metal",
+   "gear_class": "gear.ferrous",
+   "tier": 1,
+   "matter": {
+    "name": "bog_iron",
+    "base": "iron",
+    "props": {
+     "density": 7.6,
+     "hardness": 0.9,
+     "brittle": 0.25,
+     "resist": 0.15,
+     "electric": 1.0,
+     "conductivity": 7.0,
+     "melt": 1450,
+     "corrode_into": "rust",
+     "shades": "metal_bog"
+    }
+   },
+   "craft": {
+    "toughness": 0.45,
+    "edge": 0.5,
+    "flex": 0.3,
+    "workability": 0.7,
+    "purity": 0.45,
+    "lustre": 0.25,
+    "resonance": 0.15,
+    "hardenability": 0.35,
+    "work_c": [
+     850,
+     1200
+    ]
+   },
+   "essence": {
+    "water": 0.1
+   },
+   "palette": {
+    "ramp": "metal.bog"
+   },
+   "economy": {
+    "good": "iron",
+    "tags": [
+     "metal"
+    ],
+    "value": 0.6
+   },
+   "sources": {
+    "resource_tokens": [
+     "bog_iron"
+    ],
+    "biomes": {
+     "fen": 1.0,
+     "lakeland": 0.3,
+     "salt_marsh": 0.3
+    }
+   },
+   "quirk_hooks": [
+    "cold_short"
+   ],
+   "doc": "Phosphorus-rich: works easily and cheaply, but goes brittle in hard frost (cold_short)."
+  },
+  {
+   "id": "ferrous.deep",
+   "kind": "metal",
+   "gear_class": "gear.ferrous",
+   "tier": 2,
+   "matter": {
+    "name": "deep_iron",
+    "base": "iron",
+    "props": {
+     "density": 7.9,
+     "hardness": 1.1,
+     "brittle": 0.12,
+     "resist": 0.3,
+     "electric": 1.0,
+     "conductivity": 8.0,
+     "melt": 1550,
+     "corrode_into": "rust",
+     "shades": "metal_deep"
+    }
+   },
+   "craft": {
+    "toughness": 0.65,
+    "edge": 0.6,
+    "flex": 0.35,
+    "workability": 0.45,
+    "purity": 0.7,
+    "lustre": 0.3,
+    "resonance": 0.25,
+    "hardenability": 0.5,
+    "work_c": [
+     950,
+     1300
+    ]
+   },
+   "essence": {
+    "earth": 0.2
+   },
+   "palette": {
+    "ramp": "metal.deep"
+   },
+   "economy": {
+    "good": "iron",
+    "tags": [
+     "metal",
+     "arcane"
+    ],
+    "value": 1.8
+   },
+   "sources": {
+    "resource_tokens": [
+     "ore"
+    ],
+    "biomes": {
+     "underdeep": 1.0,
+     "karst": 0.3
+    },
+    "pois": [
+     "abandoned_mine"
+    ]
+   },
+   "quirk_hooks": [
+    "earthbound"
+   ]
+  },
+  {
+   "id": "ferrous.steel",
+   "kind": "metal",
+   "gear_class": "gear.ferrous_fine",
+   "tier": 2,
+   "matter": {
+    "name": "steel",
+    "base": "iron",
+    "props": {
+     "density": 7.85,
+     "hardness": 1.15,
+     "brittle": 0.18,
+     "resist": 0.25,
+     "electric": 1.0,
+     "conductivity": 7.0,
+     "melt": 1480,
+     "corrode_into": "rust",
+     "shades": "metal_steel"
+    }
+   },
+   "craft": {
+    "toughness": 0.65,
+    "edge": 0.75,
+    "flex": 0.5,
+    "workability": 0.5,
+    "purity": 0.7,
+    "lustre": 0.45,
+    "resonance": 0.1,
+    "hardenability": 0.8,
+    "work_c": [
+     850,
+     1150
+    ]
+   },
+   "palette": {
+    "ramp": "metal.steel"
+   },
+   "economy": {
+    "good": "iron",
+    "tags": [
+     "metal",
+     "military"
+    ],
+    "value": 2.2
+   },
+   "sources": {
+    "alloy_of": "alloy.carburised",
+    "biomes": {}
+   },
+   "doc": "Normally produced by the carburised alloy rule (ferrous + carbon), or bought as bar stock in cities with a crucible."
+  },
+  {
+   "id": "ferrous.meteoric",
+   "kind": "metal",
+   "gear_class": "gear.ferrous_fine",
+   "tier": 3,
+   "matter": {
+    "name": "star_iron",
+    "base": "iron",
+    "props": {
+     "density": 7.9,
+     "hardness": 1.25,
+     "brittle": 0.1,
+     "resist": 0.6,
+     "electric": 1.0,
+     "conductivity": 7.0,
+     "melt": 1500,
+     "sanctity": 0.1,
+     "corrode_into": "rust",
+     "shades": "metal_star"
+    }
+   },
+   "craft": {
+    "toughness": 0.75,
+    "edge": 0.7,
+    "flex": 0.45,
+    "workability": 0.3,
+    "purity": 0.8,
+    "lustre": 0.6,
+    "resonance": 0.6,
+    "hardenability": 0.55,
+    "work_c": [
+     1250,
+     1600
+    ]
+   },
+   "essence": {
+    "charge": 0.2,
+    "air": 0.1
+   },
+   "palette": {
+    "ramp": "metal.star"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "metal",
+     "arcane",
+     "luxury"
+    ],
+    "value": 9.0
+   },
+   "sources": {
+    "pois": [
+     "meteor_crater",
+     "skyshard"
+    ],
+    "biomes": {
+     "skyshard_reach": 0.6,
+     "crystal_barrens": 0.2
+    },
+    "injector": "omen (a falling star leaves a crater Site)"
+   },
+   "quirk_hooks": [
+    "storm_touched",
+    "pattern_bloom"
+   ],
+   "doc": "Needs a fire above 1250 C to work at all: charcoal with good bellows barely reaches it; coal, an ember core, dragonfire or a strong magic flame do."
+  },
+  {
+   "id": "cuprous.copper",
+   "kind": "metal",
+   "gear_class": "gear.alloy_soft",
+   "tier": 1,
+   "matter": {
+    "name": "copper",
+    "props": {
+     "density": 8.9,
+     "hardness": 0.55,
+     "brittle": 0.05,
+     "resist": 0.55,
+     "electric": 1.0,
+     "conductivity": 30.0,
+     "melt": 1085,
+     "corrode_into": "verdigris",
+     "shades": "metal_copper"
+    }
+   },
+   "craft": {
+    "toughness": 0.7,
+    "edge": 0.3,
+    "flex": 0.4,
+    "workability": 0.9,
+    "purity": 0.7,
+    "lustre": 0.7,
+    "resonance": 0.3,
+    "hardenability": 0.0,
+    "work_c": [
+     500,
+     900
+    ]
+   },
+   "essence": {
+    "charge": 0.15
+   },
+   "palette": {
+    "ramp": "metal.copper"
+   },
+   "economy": {
+    "good": "iron",
+    "tags": [
+     "metal"
+    ],
+    "value": 0.9
+   },
+   "sources": {
+    "resource_tokens": [
+     "copper"
+    ],
+    "biomes": {
+     "redrock_canyon": 1.0,
+     "badlands": 0.3,
+     "karst": 0.3
+    }
+   },
+   "quirk_hooks": [
+    "lightning_rod"
+   ]
+  },
+  {
+   "id": "cuprous.tin",
+   "kind": "metal",
+   "gear_class": "gear.alloy_soft",
+   "tier": 1,
+   "matter": {
+    "name": "tin",
+    "props": {
+     "density": 7.3,
+     "hardness": 0.3,
+     "brittle": 0.2,
+     "resist": 0.6,
+     "electric": 0.9,
+     "conductivity": 5.0,
+     "melt": 232,
+     "shades": "metal_tin"
+    }
+   },
+   "craft": {
+    "toughness": 0.3,
+    "edge": 0.15,
+    "flex": 0.2,
+    "workability": 0.95,
+    "purity": 0.7,
+    "lustre": 0.6,
+    "resonance": 0.1,
+    "hardenability": 0.0,
+    "work_c": [
+     100,
+     200
+    ]
+   },
+   "palette": {
+    "ramp": "metal.tin"
+   },
+   "economy": {
+    "good": "iron",
+    "tags": [
+     "metal"
+    ],
+    "value": 1.4
+   },
+   "sources": {
+    "resource_tokens": [
+     "tin"
+    ],
+    "biomes": {
+     "alpine": 0.4,
+     "chalk_downs": 0.2,
+     "coastal_cliffs": 0.4
+    },
+    "trade": "caravans"
+   }
+  },
+  {
+   "id": "cuprous.bronze",
+   "kind": "metal",
+   "gear_class": "gear.alloy_soft",
+   "tier": 1,
+   "matter": {
+    "name": "bronze",
+    "props": {
+     "density": 8.8,
+     "hardness": 0.85,
+     "brittle": 0.12,
+     "resist": 0.6,
+     "electric": 1.0,
+     "conductivity": 10.0,
+     "melt": 950,
+     "corrode_into": "verdigris",
+     "shades": "metal_bronze"
+    }
+   },
+   "craft": {
+    "toughness": 0.65,
+    "edge": 0.5,
+    "flex": 0.45,
+    "workability": 0.8,
+    "purity": 0.7,
+    "lustre": 0.65,
+    "resonance": 0.3,
+    "hardenability": 0.05,
+    "work_c": [
+     600,
+     850
+    ]
+   },
+   "palette": {
+    "ramp": "metal.bronze"
+   },
+   "economy": {
+    "good": "iron",
+    "tags": [
+     "metal"
+    ],
+    "value": 1.3
+   },
+   "sources": {
+    "alloy_of": "alloy.bronze"
+   },
+   "quirk_hooks": [
+    "green_patina"
+   ],
+   "doc": "Hardens by hammering, not by quenching: the quench barely matters, the folds and the cold-hammered edge do."
+  },
+  {
+   "id": "noble.silver",
+   "kind": "metal",
+   "gear_class": "gear.noble",
+   "tier": 2,
+   "matter": {
+    "name": "silver",
+    "props": {
+     "density": 10.5,
+     "hardness": 0.5,
+     "brittle": 0.05,
+     "resist": 0.85,
+     "electric": 1.0,
+     "conductivity": 35.0,
+     "melt": 962,
+     "sanctity": 0.25,
+     "corrode_into": "tarnish",
+     "shades": "metal_silver"
+    }
+   },
+   "craft": {
+    "toughness": 0.55,
+    "edge": 0.3,
+    "flex": 0.4,
+    "workability": 0.9,
+    "purity": 0.8,
+    "lustre": 0.9,
+    "resonance": 0.6,
+    "hardenability": 0.0,
+    "work_c": [
+     500,
+     850
+    ]
+   },
+   "palette": {
+    "ramp": "metal.silver"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "metal",
+     "luxury"
+    ],
+    "value": 6.0
+   },
+   "sources": {
+    "resource_tokens": [
+     "silver"
+    ],
+    "biomes": {
+     "alpine": 1.0,
+     "karst": 0.2
+    }
+   },
+   "quirk_hooks": [
+    "holy_edge"
+   ]
+  },
+  {
+   "id": "noble.gold",
+   "kind": "metal",
+   "gear_class": "gear.noble",
+   "tier": 3,
+   "matter": {
+    "name": "gold",
+    "props": {
+     "density": 19.3,
+     "hardness": 0.35,
+     "brittle": 0.02,
+     "resist": 0.98,
+     "electric": 1.0,
+     "conductivity": 25.0,
+     "melt": 1064,
+     "sanctity": 0.1,
+     "shades": "metal_gold"
+    }
+   },
+   "craft": {
+    "toughness": 0.5,
+    "edge": 0.15,
+    "flex": 0.3,
+    "workability": 0.95,
+    "purity": 0.85,
+    "lustre": 1.0,
+    "resonance": 0.7,
+    "hardenability": 0.0,
+    "work_c": [
+     600,
+     950
+    ]
+   },
+   "palette": {
+    "ramp": "metal.gold"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "metal",
+     "luxury"
+    ],
+    "value": 30.0
+   },
+   "sources": {
+    "pois": [
+     "barrow",
+     "dragon_hoard"
+    ],
+    "biomes": {
+     "redrock_canyon": 0.1,
+     "alpine": 0.1
+    }
+   },
+   "quirk_hooks": [
+    "vain"
+   ]
+  },
+  {
+   "id": "glassy.obsidian",
+   "kind": "stone",
+   "gear_class": "gear.glassy",
+   "tier": 2,
+   "matter": {
+    "name": "obsidian",
+    "ref": "data/monsters/materials.json#mon_obsidian",
+    "props": {}
+   },
+   "craft": {
+    "toughness": 0.1,
+    "edge": 1.0,
+    "flex": 0.05,
+    "workability": 0.4,
+    "purity": 0.9,
+    "lustre": 0.8,
+    "resonance": 0.3,
+    "hardenability": 0.0
+   },
+   "essence": {
+    "heat": 0.1
+   },
+   "palette": {
+    "ramp": "stone.obsidian"
+   },
+   "economy": {
+    "good": "stone",
+    "tags": [
+     "military",
+     "tool"
+    ],
+    "value": 1.2
+   },
+   "sources": {
+    "resource_tokens": [
+     "obsidian"
+    ],
+    "biomes": {
+     "obsidian_fields": 1.0,
+     "ashlands": 0.4
+    }
+   },
+   "quirk_hooks": [
+    "razor"
+   ],
+   "process": {
+    "method": "knap",
+    "doc": "Shaped by knapping (pressure flaking), never forged. Heat sources do not apply; skill and tool quality do."
+   }
+  },
+  {
+   "id": "stone.flint",
+   "kind": "stone",
+   "gear_class": "gear.stone",
+   "tier": 1,
+   "matter": {
+    "name": "flint",
+    "base": "stone",
+    "props": {
+     "density": 2.6,
+     "hardness": 0.95,
+     "brittle": 0.75,
+     "resist": 0.9,
+     "electric": 0.0,
+     "conductivity": 2.0,
+     "shades": "stone_flint"
+    }
+   },
+   "craft": {
+    "toughness": 0.15,
+    "edge": 0.85,
+    "flex": 0.05,
+    "workability": 0.5,
+    "purity": 0.7,
+    "lustre": 0.3,
+    "resonance": 0.05,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "stone.flint"
+   },
+   "economy": {
+    "good": "stone",
+    "tags": [
+     "tool"
+    ],
+    "value": 0.2
+   },
+   "sources": {
+    "resource_tokens": [
+     "flint"
+    ],
+    "biomes": {
+     "chalk_downs": 1.0,
+     "badlands": 0.3
+    }
+   },
+   "quirk_hooks": [
+    "razor"
+   ],
+   "process": {
+    "method": "knap"
+   }
+  },
+  {
+   "id": "arcane.crystal",
+   "kind": "crystal",
+   "gear_class": "gear.glassy",
+   "tier": 3,
+   "matter": {
+    "name": "crystal",
+    "ref": "data/monsters/materials.json#mon_crystal",
+    "props": {}
+   },
+   "craft": {
+    "toughness": 0.2,
+    "edge": 0.8,
+    "flex": 0.1,
+    "workability": 0.25,
+    "purity": 0.9,
+    "lustre": 1.0,
+    "resonance": 1.0,
+    "hardenability": 0.0
+   },
+   "essence": {
+    "charge": 0.3,
+    "mind": 0.2
+   },
+   "palette": {
+    "ramp": "stone.crystal"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "arcane",
+     "luxury"
+    ],
+    "value": 5.0
+   },
+   "sources": {
+    "resource_tokens": [
+     "crystals"
+    ],
+    "biomes": {
+     "crystal_barrens": 1.0,
+     "skyshard_reach": 0.3
+    }
+   },
+   "quirk_hooks": [
+    "storm_touched",
+    "singing"
+   ],
+   "process": {
+    "method": "grind",
+    "doc": "Ground and set on a wheel; used as edges, inlays and pommel stones."
+   }
+  },
+  {
+   "id": "mon.scale",
+   "kind": "scale",
+   "gear_class": "gear.chitin",
+   "tier": 3,
+   "matter": {
+    "name": "mon_scale",
+    "ref": "data/monsters/materials.json#mon_scale",
+    "props": {}
+   },
+   "craft": {
+    "toughness": 0.8,
+    "edge": 0.2,
+    "flex": 0.3,
+    "workability": 0.2,
+    "purity": 0.9,
+    "lustre": 0.7,
+    "resonance": 0.5,
+    "hardenability": 0.0
+   },
+   "essence": {
+    "heat": 0.4
+   },
+   "palette": {
+    "ramp": "scale.drake"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "military",
+     "luxury"
+    ],
+    "value": 12.0
+   },
+   "sources": {
+    "monsters": [
+     "drake",
+     "wyvern",
+     "sea_serpent",
+     "naga"
+    ]
+   },
+   "quirk_hooks": [
+    "fireproof"
+   ],
+   "process": {
+    "method": "lace",
+    "doc": "Drilled and laced or riveted onto a backing (con.scale, con.lamellar, shields). Not forged."
+   }
+  },
+  {
+   "id": "mon.scale_frost",
+   "kind": "scale",
+   "gear_class": "gear.chitin",
+   "tier": 3,
+   "matter": {
+    "name": "mon_scale_frost",
+    "ref": "data/monsters/materials.json#mon_scale_frost",
+    "props": {}
+   },
+   "craft": {
+    "toughness": 0.75,
+    "edge": 0.2,
+    "flex": 0.3,
+    "workability": 0.2,
+    "purity": 0.9,
+    "lustre": 0.7,
+    "resonance": 0.55,
+    "hardenability": 0.0
+   },
+   "essence": {
+    "cold": 0.5
+   },
+   "palette": {
+    "ramp": "scale.frost"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "military",
+     "arcane"
+    ],
+    "value": 12.0
+   },
+   "sources": {
+    "monsters": [
+     "frost_wyrm"
+    ]
+   },
+   "quirk_hooks": [
+    "rime_bitten"
+   ],
+   "process": {
+    "method": "lace"
+   }
+  },
+  {
+   "id": "mon.chitin",
+   "kind": "chitin",
+   "gear_class": "gear.chitin",
+   "tier": 2,
+   "matter": {
+    "name": "mon_chitin",
+    "ref": "data/monsters/materials.json#mon_chitin",
+    "props": {}
+   },
+   "craft": {
+    "toughness": 0.4,
+    "edge": 0.45,
+    "flex": 0.2,
+    "workability": 0.5,
+    "purity": 0.8,
+    "lustre": 0.5,
+    "resonance": 0.2,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "chitin"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "military",
+     "build"
+    ],
+    "value": 2.0
+   },
+   "sources": {
+    "monsters": [
+     "giant_spider",
+     "giant_beetle",
+     "ankheg"
+    ]
+   },
+   "process": {
+    "method": "lace"
+   }
+  },
+  {
+   "id": "mon.bone",
+   "kind": "bone",
+   "gear_class": "gear.bone",
+   "tier": 1,
+   "matter": {
+    "name": "mon_bone",
+    "ref": "data/monsters/materials.json#mon_bone",
+    "props": {}
+   },
+   "craft": {
+    "toughness": 0.35,
+    "edge": 0.35,
+    "flex": 0.2,
+    "workability": 0.7,
+    "purity": 0.7,
+    "lustre": 0.3,
+    "resonance": 0.2,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "bone"
+   },
+   "economy": {
+    "good": "stone",
+    "tags": [
+     "build",
+     "tool"
+    ],
+    "value": 0.2
+   },
+   "sources": {
+    "monsters": [
+     "*"
+    ],
+    "biomes": {
+     "tundra": 1.0,
+     "badlands": 0.5
+    }
+   },
+   "process": {
+    "method": "carve"
+   }
+  },
+  {
+   "id": "mon.gravebone",
+   "kind": "bone",
+   "gear_class": "gear.bone",
+   "tier": 2,
+   "matter": {
+    "name": "mon_gravebone",
+    "ref": "data/monsters/materials.json#mon_gravebone",
+    "props": {}
+   },
+   "craft": {
+    "toughness": 0.3,
+    "edge": 0.35,
+    "flex": 0.2,
+    "workability": 0.65,
+    "purity": 0.6,
+    "lustre": 0.25,
+    "resonance": 0.5,
+    "hardenability": 0.0
+   },
+   "essence": {
+    "rot": 0.3
+   },
+   "palette": {
+    "ramp": "bone.grave"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "arcane"
+    ],
+    "value": 1.5
+   },
+   "sources": {
+    "pois": [
+     "crypt",
+     "barrow",
+     "ossuary"
+    ],
+    "biomes": {
+     "necropolis_plain": 1.0
+    }
+   },
+   "quirk_hooks": [
+    "grave_touched"
+   ],
+   "process": {
+    "method": "carve"
+   },
+   "legality": "possession is a crime under feared/banned regimes (magic legality.json, class profane)"
+  },
+  {
+   "id": "wood.ash",
+   "kind": "wood",
+   "gear_class": "gear.timber",
+   "tier": 1,
+   "matter": {
+    "name": "ash_wood",
+    "base": "wood",
+    "props": {
+     "density": 0.7,
+     "hardness": 0.4,
+     "brittle": 0.1,
+     "resist": 0.3,
+     "electric": 0.0,
+     "conductivity": 0.15,
+     "ignite": 300,
+     "fuel": 1.0,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "porosity": 0.3,
+     "corrode_into": "mulch",
+     "shades": "wood_ash"
+    }
+   },
+   "craft": {
+    "toughness": 0.75,
+    "edge": 0.1,
+    "flex": 0.65,
+    "workability": 0.8,
+    "purity": 0.8,
+    "lustre": 0.3,
+    "resonance": 0.2,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "wood.ash"
+   },
+   "economy": {
+    "good": "timber",
+    "tags": [
+     "build",
+     "fuel"
+    ],
+    "value": 0.3
+   },
+   "sources": {
+    "biomes": {
+     "mixed_forest": 1.0,
+     "temperate_meadow": 0.6,
+     "birch_hills": 0.5,
+     "deepwood": 0.6
+    }
+   },
+   "process": {
+    "method": "carve"
+   }
+  },
+  {
+   "id": "wood.oak",
+   "kind": "wood",
+   "gear_class": "gear.timber",
+   "tier": 1,
+   "matter": {
+    "name": "oak_wood",
+    "base": "wood",
+    "props": {
+     "density": 0.75,
+     "hardness": 0.5,
+     "brittle": 0.1,
+     "resist": 0.3,
+     "electric": 0.0,
+     "conductivity": 0.15,
+     "ignite": 310,
+     "fuel": 1.1,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "porosity": 0.3,
+     "corrode_into": "mulch",
+     "shades": "wood_oak"
+    }
+   },
+   "craft": {
+    "toughness": 0.7,
+    "edge": 0.1,
+    "flex": 0.4,
+    "workability": 0.6,
+    "purity": 0.8,
+    "lustre": 0.35,
+    "resonance": 0.2,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "wood.oak"
+   },
+   "economy": {
+    "good": "timber",
+    "tags": [
+     "build",
+     "fuel"
+    ],
+    "value": 0.3
+   },
+   "sources": {
+    "biomes": {
+     "deepwood": 1.0,
+     "temperate_meadow": 0.8,
+     "mixed_forest": 0.8,
+     "lakeland": 0.6,
+     "blossom_vale": 0.6
+    }
+   },
+   "process": {
+    "method": "carve"
+   }
+  },
+  {
+   "id": "wood.yew",
+   "kind": "wood",
+   "gear_class": "gear.timber",
+   "tier": 1,
+   "matter": {
+    "name": "yew_wood",
+    "base": "wood",
+    "props": {
+     "density": 0.67,
+     "hardness": 0.45,
+     "brittle": 0.1,
+     "resist": 0.3,
+     "electric": 0.0,
+     "conductivity": 0.15,
+     "ignite": 300,
+     "fuel": 1.0,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "porosity": 0.3,
+     "corrode_into": "mulch",
+     "shades": "wood_yew"
+    }
+   },
+   "craft": {
+    "toughness": 0.7,
+    "edge": 0.1,
+    "flex": 0.9,
+    "workability": 0.65,
+    "purity": 0.8,
+    "lustre": 0.5,
+    "resonance": 0.35,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "wood.yew"
+   },
+   "economy": {
+    "good": "timber",
+    "tags": [
+     "build",
+     "fuel"
+    ],
+    "value": 0.8
+   },
+   "sources": {
+    "biomes": {
+     "necropolis_plain": 1.0,
+     "highland_moor": 0.3,
+     "chalk_downs": 0.3
+    }
+   },
+   "quirk_hooks": [
+    "supple"
+   ],
+   "process": {
+    "method": "carve"
+   },
+   "doc": "The bow wood: heartwood/sapwood pairs give the best draw. Grows in churchyards (necropolis_plain, temples)."
+  },
+  {
+   "id": "wood.pine",
+   "kind": "wood",
+   "gear_class": "gear.timber",
+   "tier": 1,
+   "matter": {
+    "name": "pine_wood",
+    "base": "wood",
+    "props": {
+     "density": 0.5,
+     "hardness": 0.3,
+     "brittle": 0.12,
+     "resist": 0.3,
+     "electric": 0.0,
+     "conductivity": 0.15,
+     "ignite": 270,
+     "fuel": 1.4,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "porosity": 0.3,
+     "corrode_into": "mulch",
+     "shades": "wood_pine"
+    }
+   },
+   "craft": {
+    "toughness": 0.45,
+    "edge": 0.1,
+    "flex": 0.5,
+    "workability": 0.9,
+    "purity": 0.8,
+    "lustre": 0.25,
+    "resonance": 0.15,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "wood.pine"
+   },
+   "economy": {
+    "good": "timber",
+    "tags": [
+     "build",
+     "fuel"
+    ],
+    "value": 0.3
+   },
+   "sources": {
+    "biomes": {
+     "pine_upland": 1.0,
+     "taiga": 0.9,
+     "alpine": 0.6
+    }
+   },
+   "process": {
+    "method": "carve"
+   }
+  },
+  {
+   "id": "wood.birch",
+   "kind": "wood",
+   "gear_class": "gear.timber",
+   "tier": 1,
+   "matter": {
+    "name": "birch_wood",
+    "base": "wood",
+    "props": {
+     "density": 0.65,
+     "hardness": 0.4,
+     "brittle": 0.12,
+     "resist": 0.3,
+     "electric": 0.0,
+     "conductivity": 0.15,
+     "ignite": 290,
+     "fuel": 1.1,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "porosity": 0.3,
+     "corrode_into": "mulch",
+     "shades": "wood_birch"
+    }
+   },
+   "craft": {
+    "toughness": 0.6,
+    "edge": 0.1,
+    "flex": 0.55,
+    "workability": 0.8,
+    "purity": 0.8,
+    "lustre": 0.4,
+    "resonance": 0.2,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "wood.birch"
+   },
+   "economy": {
+    "good": "timber",
+    "tags": [
+     "build",
+     "fuel"
+    ],
+    "value": 0.3
+   },
+   "sources": {
+    "biomes": {
+     "birch_hills": 1.0,
+     "taiga": 0.5,
+     "fen": 0.4
+    }
+   },
+   "process": {
+    "method": "carve"
+   }
+  },
+  {
+   "id": "wood.bamboo",
+   "kind": "wood",
+   "gear_class": "gear.timber",
+   "tier": 1,
+   "matter": {
+    "name": "bamboo",
+    "base": "wood",
+    "props": {
+     "density": 0.6,
+     "hardness": 0.45,
+     "brittle": 0.15,
+     "resist": 0.3,
+     "electric": 0.0,
+     "conductivity": 0.15,
+     "ignite": 290,
+     "fuel": 1.0,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "porosity": 0.3,
+     "corrode_into": "mulch",
+     "shades": "wood_bamboo"
+    }
+   },
+   "craft": {
+    "toughness": 0.65,
+    "edge": 0.1,
+    "flex": 0.85,
+    "workability": 0.7,
+    "purity": 0.8,
+    "lustre": 0.45,
+    "resonance": 0.2,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "wood.bamboo"
+   },
+   "economy": {
+    "good": "timber",
+    "tags": [
+     "build",
+     "fuel"
+    ],
+    "value": 0.3
+   },
+   "sources": {
+    "biomes": {
+     "jungle": 1.0,
+     "mangrove": 0.4
+    }
+   },
+   "quirk_hooks": [
+    "supple"
+   ],
+   "process": {
+    "method": "carve"
+   }
+  },
+  {
+   "id": "wood.bog_oak",
+   "kind": "wood",
+   "gear_class": "gear.timber",
+   "tier": 1,
+   "matter": {
+    "name": "bog_oak",
+    "base": "wood",
+    "props": {
+     "density": 0.9,
+     "hardness": 0.6,
+     "brittle": 0.15,
+     "resist": 0.3,
+     "electric": 0.0,
+     "conductivity": 0.15,
+     "ignite": 340,
+     "fuel": 0.7,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "porosity": 0.3,
+     "corrode_into": "mulch",
+     "shades": "wood_bog_oak"
+    }
+   },
+   "craft": {
+    "toughness": 0.6,
+    "edge": 0.1,
+    "flex": 0.3,
+    "workability": 0.45,
+    "purity": 0.8,
+    "lustre": 0.6,
+    "resonance": 0.3,
+    "hardenability": 0.0
+   },
+   "essence": {
+    "water": 0.15
+   },
+   "palette": {
+    "ramp": "wood.bog_oak"
+   },
+   "economy": {
+    "good": "timber",
+    "tags": [
+     "build",
+     "fuel"
+    ],
+    "value": 1.2
+   },
+   "sources": {
+    "biomes": {
+     "fen": 1.0,
+     "lakeland": 0.2
+    }
+   },
+   "process": {
+    "method": "carve"
+   },
+   "doc": "Oak preserved black in peat for centuries: dense, rot-proof, a status grip in the fens."
+  },
+  {
+   "id": "wood.acacia",
+   "kind": "wood",
+   "gear_class": "gear.timber",
+   "tier": 1,
+   "matter": {
+    "name": "acacia_wood",
+    "base": "wood",
+    "props": {
+     "density": 0.95,
+     "hardness": 0.7,
+     "brittle": 0.12,
+     "resist": 0.3,
+     "electric": 0.0,
+     "conductivity": 0.15,
+     "ignite": 330,
+     "fuel": 1.0,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "porosity": 0.3,
+     "corrode_into": "mulch",
+     "shades": "wood_acacia"
+    }
+   },
+   "craft": {
+    "toughness": 0.65,
+    "edge": 0.1,
+    "flex": 0.35,
+    "workability": 0.4,
+    "purity": 0.8,
+    "lustre": 0.4,
+    "resonance": 0.15,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "wood.acacia"
+   },
+   "economy": {
+    "good": "timber",
+    "tags": [
+     "build",
+     "fuel"
+    ],
+    "value": 0.3
+   },
+   "sources": {
+    "biomes": {
+     "savanna": 1.0,
+     "badlands": 0.3
+    }
+   },
+   "process": {
+    "method": "carve"
+   }
+  },
+  {
+   "id": "wood.palm",
+   "kind": "wood",
+   "gear_class": "gear.timber",
+   "tier": 1,
+   "matter": {
+    "name": "palm_wood",
+    "base": "wood",
+    "props": {
+     "density": 0.55,
+     "hardness": 0.35,
+     "brittle": 0.15,
+     "resist": 0.3,
+     "electric": 0.0,
+     "conductivity": 0.15,
+     "ignite": 280,
+     "fuel": 1.0,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "porosity": 0.3,
+     "corrode_into": "mulch",
+     "shades": "wood_palm"
+    }
+   },
+   "craft": {
+    "toughness": 0.55,
+    "edge": 0.1,
+    "flex": 0.6,
+    "workability": 0.7,
+    "purity": 0.8,
+    "lustre": 0.3,
+    "resonance": 0.1,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "wood.palm"
+   },
+   "economy": {
+    "good": "timber",
+    "tags": [
+     "build",
+     "fuel"
+    ],
+    "value": 0.3
+   },
+   "sources": {
+    "biomes": {
+     "oasis": 1.0,
+     "desert_dunes": 0.3,
+     "archipelago": 0.6
+    }
+   },
+   "process": {
+    "method": "carve"
+   }
+  },
+  {
+   "id": "wood.fungal",
+   "kind": "wood",
+   "gear_class": "gear.timber",
+   "tier": 1,
+   "matter": {
+    "name": "fungal_stem",
+    "base": "wood",
+    "props": {
+     "density": 0.4,
+     "hardness": 0.25,
+     "brittle": 0.1,
+     "resist": 0.3,
+     "electric": 0.0,
+     "conductivity": 0.15,
+     "ignite": 360,
+     "fuel": 0.6,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "porosity": 0.3,
+     "corrode_into": "mulch",
+     "shades": "wood_fungal"
+    }
+   },
+   "craft": {
+    "toughness": 0.4,
+    "edge": 0.1,
+    "flex": 0.55,
+    "workability": 0.9,
+    "purity": 0.8,
+    "lustre": 0.3,
+    "resonance": 0.4,
+    "hardenability": 0.0
+   },
+   "essence": {
+    "rot": 0.1,
+    "mind": 0.05
+   },
+   "palette": {
+    "ramp": "wood.fungal"
+   },
+   "economy": {
+    "good": "timber",
+    "tags": [
+     "build",
+     "fuel"
+    ],
+    "value": 0.3
+   },
+   "sources": {
+    "biomes": {
+     "fungal_forest": 1.0,
+     "underdeep": 0.4
+    }
+   },
+   "process": {
+    "method": "carve"
+   }
+  },
+  {
+   "id": "wood.heartwood",
+   "kind": "wood",
+   "gear_class": "gear.timber",
+   "tier": 3,
+   "matter": {
+    "name": "heartwood",
+    "base": "wood",
+    "props": {
+     "density": 0.8,
+     "hardness": 0.55,
+     "brittle": 0.05,
+     "resist": 0.3,
+     "electric": 0.0,
+     "conductivity": 0.15,
+     "ignite": 340,
+     "fuel": 1.0,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "porosity": 0.3,
+     "corrode_into": "mulch",
+     "shades": "wood_heart"
+    }
+   },
+   "craft": {
+    "toughness": 0.8,
+    "edge": 0.1,
+    "flex": 0.6,
+    "workability": 0.6,
+    "purity": 0.8,
+    "lustre": 0.6,
+    "resonance": 0.8,
+    "hardenability": 0.0
+   },
+   "essence": {
+    "earth": 0.3
+   },
+   "palette": {
+    "ramp": "wood.heart"
+   },
+   "economy": {
+    "good": "timber",
+    "tags": [
+     "build",
+     "fuel"
+    ],
+    "value": 6.0
+   },
+   "sources": {
+    "biomes": {
+     "deepwood": 0.1,
+     "witchwood": 0.1
+    }
+   },
+   "quirk_hooks": [
+    "singing"
+   ],
+   "process": {
+    "method": "carve"
+   },
+   "sources_note": "loot heartwood (data/monsters/loot.json) from tree-spirits; tier 3"
+  },
+  {
+   "id": "hide.raw",
+   "kind": "hide",
+   "gear_class": "gear.hide",
+   "tier": 1,
+   "matter": {
+    "name": "mon_hide",
+    "ref": "data/monsters/materials.json#mon_hide",
+    "props": {}
+   },
+   "craft": {
+    "toughness": 0.6,
+    "edge": 0.0,
+    "flex": 0.6,
+    "workability": 0.7,
+    "purity": 0.8,
+    "lustre": 0.3,
+    "resonance": 0.1,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "hide.raw"
+   },
+   "economy": {
+    "good": "cloth",
+    "tags": [
+     "cloth"
+    ],
+    "value": 0.8
+   },
+   "sources": {
+    "biomes": {
+     "*": 0.5
+    }
+   },
+   "process": {
+    "method": "sew"
+   }
+  },
+  {
+   "id": "hide.tanned",
+   "kind": "hide",
+   "gear_class": "gear.hardened_hide",
+   "tier": 1,
+   "matter": {
+    "name": "leather",
+    "base": "mon_hide",
+    "props": {
+     "density": 1.0,
+     "hardness": 0.5,
+     "brittle": 0.1,
+     "porosity": 0.25,
+     "ignite": 380,
+     "fuel": 0.8,
+     "resist": 0.6,
+     "shades": "leather"
+    }
+   },
+   "craft": {
+    "toughness": 0.7,
+    "edge": 0.0,
+    "flex": 0.45,
+    "workability": 0.6,
+    "purity": 0.8,
+    "lustre": 0.45,
+    "resonance": 0.1,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "hide.leather"
+   },
+   "economy": {
+    "good": "cloth",
+    "tags": [
+     "cloth"
+    ],
+    "value": 1.2
+   },
+   "sources": {
+    "biomes": {
+     "mangrove": 1.0,
+     "deepwood": 0.5,
+     "*": 0.4
+    }
+   },
+   "process": {
+    "method": "tan"
+   }
+  },
+  {
+   "id": "fur.pelt",
+   "kind": "fur",
+   "gear_class": "gear.fur",
+   "tier": 1,
+   "matter": {
+    "name": "mon_fur",
+    "ref": "data/monsters/materials.json#mon_fur",
+    "props": {}
+   },
+   "craft": {
+    "toughness": 0.45,
+    "edge": 0.0,
+    "flex": 0.8,
+    "workability": 0.8,
+    "purity": 0.8,
+    "lustre": 0.4,
+    "resonance": 0.1,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "fur.pelt"
+   },
+   "economy": {
+    "good": "cloth",
+    "tags": [
+     "cloth"
+    ],
+    "value": 1.5
+   },
+   "sources": {
+    "biomes": {
+     "taiga": 1.0,
+     "tundra": 0.8,
+     "pine_upland": 0.6
+    }
+   },
+   "process": {
+    "method": "sew"
+   }
+  },
+  {
+   "id": "fibre.linen",
+   "kind": "fibre",
+   "gear_class": "gear.fiber",
+   "tier": 1,
+   "matter": {
+    "name": "linen",
+    "props": {
+     "density": 0.4,
+     "ignite": 250,
+     "fuel": 2.0,
+     "porosity": 0.8,
+     "hardness": 0.1,
+     "burn_into": "ash",
+     "shades": "linen"
+    }
+   },
+   "craft": {
+    "toughness": 0.4,
+    "edge": 0.0,
+    "flex": 0.7,
+    "workability": 0.9,
+    "purity": 0.8,
+    "lustre": 0.4,
+    "resonance": 0.05,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "fibre.linen"
+   },
+   "economy": {
+    "good": "cloth",
+    "tags": [
+     "cloth"
+    ],
+    "value": 0.8
+   },
+   "sources": {
+    "biomes": {
+     "river_delta": 1.0,
+     "lakeland": 0.4,
+     "temperate_meadow": 0.3
+    }
+   },
+   "process": {
+    "method": "sew"
+   }
+  },
+  {
+   "id": "fibre.wool",
+   "kind": "fibre",
+   "gear_class": "gear.fiber",
+   "tier": 1,
+   "matter": {
+    "name": "wool",
+    "props": {
+     "density": 0.35,
+     "ignite": 570,
+     "fuel": 1.0,
+     "porosity": 0.7,
+     "hardness": 0.1,
+     "conductivity": 0.04,
+     "burn_into": "ash",
+     "shades": "wool"
+    }
+   },
+   "craft": {
+    "toughness": 0.45,
+    "edge": 0.0,
+    "flex": 0.75,
+    "workability": 0.85,
+    "purity": 0.8,
+    "lustre": 0.3,
+    "resonance": 0.05,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "fibre.wool"
+   },
+   "economy": {
+    "good": "cloth",
+    "tags": [
+     "cloth"
+    ],
+    "value": 0.8
+   },
+   "sources": {
+    "biomes": {
+     "chalk_downs": 1.0,
+     "highland_moor": 0.9,
+     "steppe": 0.5
+    }
+   },
+   "process": {
+    "method": "sew"
+   }
+  },
+  {
+   "id": "fibre.felt",
+   "kind": "fibre",
+   "gear_class": "gear.fiber",
+   "tier": 1,
+   "matter": {
+    "name": "felt",
+    "props": {
+     "density": 0.45,
+     "ignite": 560,
+     "fuel": 1.0,
+     "porosity": 0.5,
+     "hardness": 0.15,
+     "conductivity": 0.03,
+     "burn_into": "ash",
+     "shades": "felt"
+    }
+   },
+   "craft": {
+    "toughness": 0.55,
+    "edge": 0.0,
+    "flex": 0.5,
+    "workability": 0.8,
+    "purity": 0.8,
+    "lustre": 0.2,
+    "resonance": 0.05,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "fibre.felt"
+   },
+   "economy": {
+    "good": "cloth",
+    "tags": [
+     "cloth"
+    ],
+    "value": 0.7
+   },
+   "sources": {
+    "biomes": {
+     "steppe": 1.0,
+     "tundra": 0.4
+    }
+   },
+   "process": {
+    "method": "sew"
+   }
+  },
+  {
+   "id": "fibre.silk",
+   "kind": "fibre",
+   "gear_class": "gear.fiber",
+   "tier": 1,
+   "matter": {
+    "name": "mon_web",
+    "ref": "data/monsters/materials.json#mon_web",
+    "props": {}
+   },
+   "craft": {
+    "toughness": 0.65,
+    "edge": 0.0,
+    "flex": 0.9,
+    "workability": 0.7,
+    "purity": 0.8,
+    "lustre": 0.7,
+    "resonance": 0.3,
+    "hardenability": 0.0
+   },
+   "palette": {
+    "ramp": "fibre.silk"
+   },
+   "economy": {
+    "good": "cloth",
+    "tags": [
+     "cloth"
+    ],
+    "value": 4.0
+   },
+   "sources": {
+    "biomes": {
+     "underdeep": 0.3,
+     "jungle": 0.3
+    }
+   },
+   "quirk_hooks": [
+    "featherweight"
+   ],
+   "process": {
+    "method": "sew"
+   }
+  },
+  {
+   "id": "add.carbon",
+   "kind": "additive",
+   "tier": 1,
+   "matter": {
+    "name": "carbon_dust",
+    "props": {
+     "phase": "powder",
+     "density": 1.5,
+     "shades": "dust_carbon"
+    }
+   },
+   "palette": {
+    "ramp": "dust.carbon"
+   },
+   "economy": {
+    "good": "timber",
+    "tags": [
+     "fuel"
+    ],
+    "value": 0.1
+   },
+   "sources": {
+    "made_from": "charcoal (any wooded biome)",
+    "biomes": {
+     "mixed_forest": 1.0,
+     "*": 0.5
+    }
+   },
+   "additive": {
+    "max_share": 0.125,
+    "at_saturation": {
+     "alloy": "alloy.carburised"
+    },
+    "pattern": "none",
+    "overdose": "each 1/16 beyond max_share: purity -0.08, brittle +0.05 (journal: 'too much')"
+   },
+   "doc": "Packed charcoal dust and bone meal: turns bloom/bog/deep iron toward steel (alloy.carburised)"
+  },
+  {
+   "id": "add.silver_dust",
+   "kind": "additive",
+   "tier": 1,
+   "matter": {
+    "name": "silver_dust",
+    "props": {
+     "phase": "powder",
+     "density": 1.5,
+     "shades": "metal_silver"
+    }
+   },
+   "palette": {
+    "ramp": "metal.silver"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "metal",
+     "luxury"
+    ],
+    "value": 6.0
+   },
+   "sources": {
+    "made_from": "noble.silver filings",
+    "biomes": {
+     "alpine": 1.0
+    }
+   },
+   "quirk_hooks": [
+    "holy_edge"
+   ],
+   "additive": {
+    "max_share": 0.125,
+    "at_saturation": {
+     "sanctity": 0.2,
+     "lustre": 0.12,
+     "toughness": -0.04,
+     "resonance": 0.1
+    },
+    "pattern": "flecks",
+    "overdose": "each 1/16 beyond max_share: purity -0.08, brittle +0.05 (journal: 'too much')"
+   },
+   "doc": "Silver filings hammered into the surface: bites the undead, flecks the blade with bright points."
+  },
+  {
+   "id": "add.sulfur",
+   "kind": "additive",
+   "tier": 1,
+   "matter": {
+    "name": "brimstone",
+    "props": {
+     "phase": "powder",
+     "density": 1.5,
+     "shades": "dust_sulfur"
+    }
+   },
+   "essence": {
+    "heat": 0.3
+   },
+   "palette": {
+    "ramp": "dust.sulfur"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "arcane",
+     "fuel"
+    ],
+    "value": 0.8
+   },
+   "sources": {
+    "resource_tokens": [
+     "sulfur"
+    ],
+    "biomes": {
+     "ashlands": 1.0,
+     "obsidian_fields": 0.5
+    }
+   },
+   "quirk_hooks": [
+    "ember_veined",
+    "brimstone_reek"
+   ],
+   "additive": {
+    "max_share": 0.0625,
+    "at_saturation": {
+     "brittle": 0.12,
+     "purity": -0.1,
+     "essence.heat": 0.25
+    },
+    "pattern": "flecks",
+    "overdose": "each 1/16 beyond max_share: purity -0.08, brittle +0.05 (journal: 'too much')"
+   },
+   "doc": "A pinch makes a hot-tempered blade; a spoonful makes a brittle one."
+  },
+  {
+   "id": "add.lime",
+   "kind": "additive",
+   "tier": 1,
+   "matter": {
+    "name": "lime_flux",
+    "props": {
+     "phase": "powder",
+     "density": 1.5,
+     "shades": "dust_lime"
+    }
+   },
+   "palette": {
+    "ramp": "dust.lime"
+   },
+   "economy": {
+    "good": "stone",
+    "tags": [
+     "build"
+    ],
+    "value": 0.2
+   },
+   "sources": {
+    "resource_tokens": [
+     "lime"
+    ],
+    "biomes": {
+     "karst": 1.0,
+     "chalk_downs": 0.8
+    }
+   },
+   "additive": {
+    "max_share": 0.0625,
+    "at_saturation": {
+     "purity": 0.15
+    },
+    "pattern": "none",
+    "overdose": "each 1/16 beyond max_share: purity -0.08, brittle +0.05 (journal: 'too much')"
+   },
+   "doc": "Flux: draws slag out of the bloom. Cleaner iron, no other effect."
+  },
+  {
+   "id": "add.bone_ash",
+   "kind": "additive",
+   "tier": 1,
+   "matter": {
+    "name": "bone_ash",
+    "props": {
+     "phase": "powder",
+     "density": 1.5,
+     "shades": "dust_bone"
+    }
+   },
+   "palette": {
+    "ramp": "dust.bone"
+   },
+   "economy": {
+    "good": "stone",
+    "tags": [
+     "build"
+    ],
+    "value": 0.1
+   },
+   "sources": {
+    "made_from": "calcined mon.bone",
+    "biomes": {
+     "*": 1.0
+    }
+   },
+   "additive": {
+    "max_share": 0.0625,
+    "at_saturation": {
+     "toughness": 0.06,
+     "purity": 0.05
+    },
+    "pattern": "none",
+    "overdose": "each 1/16 beyond max_share: purity -0.08, brittle +0.05 (journal: 'too much')"
+   },
+   "doc": "Bone ash flux: a little tougher, a little cleaner."
+  },
+  {
+   "id": "add.crystal_dust",
+   "kind": "additive",
+   "tier": 1,
+   "matter": {
+    "name": "crystal_dust",
+    "props": {
+     "phase": "powder",
+     "density": 1.5,
+     "shades": "stone_crystal"
+    }
+   },
+   "essence": {
+    "charge": 0.3
+   },
+   "palette": {
+    "ramp": "stone.crystal"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "arcane"
+    ],
+    "value": 3.0
+   },
+   "sources": {
+    "resource_tokens": [
+     "crystals"
+    ],
+    "biomes": {
+     "crystal_barrens": 1.0
+    }
+   },
+   "quirk_hooks": [
+    "storm_touched",
+    "singing"
+   ],
+   "additive": {
+    "max_share": 0.0625,
+    "at_saturation": {
+     "resonance": 0.2,
+     "brittle": 0.05,
+     "essence.charge": 0.15
+    },
+    "pattern": "flecks",
+    "overdose": "each 1/16 beyond max_share: purity -0.08, brittle +0.05 (journal: 'too much')"
+   }
+  },
+  {
+   "id": "add.ember_dust",
+   "kind": "additive",
+   "tier": 1,
+   "matter": {
+    "name": "ember_dust",
+    "ref": "data/monsters/materials.json#mon_ember_core",
+    "props": {}
+   },
+   "essence": {
+    "heat": 0.8
+   },
+   "palette": {
+    "ramp": "glow.ember"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "arcane",
+     "fuel"
+    ],
+    "value": 8.0
+   },
+   "sources": {
+    "made_from": "ground mon_ember_core",
+    "monsters": [
+     "fire_elemental",
+     "salamander",
+     "magma_drake"
+    ]
+   },
+   "quirk_hooks": [
+    "ember_veined"
+   ],
+   "additive": {
+    "max_share": 0.0625,
+    "at_saturation": {
+     "essence.heat": 0.45,
+     "emission": 0.1,
+     "toughness": -0.03
+    },
+    "pattern": "veins",
+    "overdose": "each 1/16 beyond max_share: purity -0.08, brittle +0.05 (journal: 'too much')"
+   }
+  },
+  {
+   "id": "add.frost_dust",
+   "kind": "additive",
+   "tier": 1,
+   "matter": {
+    "name": "frost_dust",
+    "ref": "data/monsters/materials.json#mon_frost_heart",
+    "props": {}
+   },
+   "essence": {
+    "cold": 0.8
+   },
+   "palette": {
+    "ramp": "glow.rime"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "arcane"
+    ],
+    "value": 8.0
+   },
+   "sources": {
+    "made_from": "shaved mon_frost_heart",
+    "monsters": [
+     "frost_wyrm",
+     "ice_wight"
+    ]
+   },
+   "quirk_hooks": [
+    "rime_bitten"
+   ],
+   "additive": {
+    "max_share": 0.0625,
+    "at_saturation": {
+     "essence.cold": 0.45,
+     "brittle": 0.04
+    },
+    "pattern": "veins",
+    "overdose": "each 1/16 beyond max_share: purity -0.08, brittle +0.05 (journal: 'too much')"
+   }
+  },
+  {
+   "id": "add.storm_dust",
+   "kind": "additive",
+   "tier": 1,
+   "matter": {
+    "name": "storm_dust",
+    "ref": "data/monsters/materials.json#mon_storm_feather",
+    "props": {}
+   },
+   "essence": {
+    "charge": 0.8
+   },
+   "palette": {
+    "ramp": "glow.storm"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "arcane"
+    ],
+    "value": 7.0
+   },
+   "sources": {
+    "made_from": "storm-feather ash or fulgurite",
+    "monsters": [
+     "thunderbird",
+     "storm_roc"
+    ],
+    "biomes": {
+     "crystal_barrens": 0.5
+    }
+   },
+   "quirk_hooks": [
+    "storm_touched"
+   ],
+   "additive": {
+    "max_share": 0.0625,
+    "at_saturation": {
+     "essence.charge": 0.45,
+     "electric": 0.05
+    },
+    "pattern": "veins",
+    "overdose": "each 1/16 beyond max_share: purity -0.08, brittle +0.05 (journal: 'too much')"
+   }
+  },
+  {
+   "id": "add.grave_dust",
+   "kind": "additive",
+   "tier": 1,
+   "matter": {
+    "name": "grave_dust",
+    "props": {
+     "phase": "powder",
+     "density": 1.5,
+     "shades": "dust_grave"
+    }
+   },
+   "essence": {
+    "rot": 0.6
+   },
+   "palette": {
+    "ramp": "dust.grave"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "arcane"
+    ],
+    "value": 2.0
+   },
+   "sources": {
+    "pois": [
+     "crypt",
+     "barrow",
+     "plague_pit",
+     "ossuary"
+    ]
+   },
+   "quirk_hooks": [
+    "grave_touched"
+   ],
+   "additive": {
+    "max_share": 0.0625,
+    "at_saturation": {
+     "sanctity": -0.3,
+     "essence.rot": 0.4,
+     "toughness": -0.05
+    },
+    "pattern": "flecks",
+    "overdose": "each 1/16 beyond max_share: purity -0.08, brittle +0.05 (journal: 'too much')"
+   },
+   "legality": {
+    "class": "profane",
+    "doc": "reagent.grave: possession is a crime under feared/banned (magic legality.json)"
+   }
+  },
+  {
+   "id": "add.relic_dust",
+   "kind": "additive",
+   "tier": 1,
+   "matter": {
+    "name": "relic_dust",
+    "props": {
+     "phase": "powder",
+     "density": 1.5,
+     "shades": "glow_holy"
+    }
+   },
+   "palette": {
+    "ramp": "glow.holy"
+   },
+   "economy": {
+    "good": "luxury",
+    "tags": [
+     "arcane",
+     "luxury"
+    ],
+    "value": 15.0
+   },
+   "sources": {
+    "pois": [
+     "temple",
+     "saints_tomb",
+     "wayshrine"
+    ]
+   },
+   "quirk_hooks": [
+    "holy_edge"
+   ],
+   "additive": {
+    "max_share": 0.0625,
+    "at_saturation": {
+     "sanctity": 0.3,
+     "resonance": 0.1
+    },
+    "pattern": "flecks",
+    "overdose": "each 1/16 beyond max_share: purity -0.08, brittle +0.05 (journal: 'too much')"
+   },
+   "doc": "Grinding a relic is itself a Deed: Desecrate unless the temple consents (a quest reward or a pious master).",
+   "legality": {
+    "class": "sacrilege_without_consent"
+   }
+  },
+  {
+   "id": "add.salt",
+   "kind": "additive",
+   "tier": 1,
+   "matter": {
+    "name": "salt_flux",
+    "props": {
+     "phase": "powder",
+     "density": 1.5,
+     "shades": "dust_salt"
+    }
+   },
+   "essence": {
+    "water": 0.1
+   },
+   "palette": {
+    "ramp": "dust.salt"
+   },
+   "economy": {
+    "good": "meat_fish",
+    "tags": [
+     "food"
+    ],
+    "value": 0.5
+   },
+   "sources": {
+    "resource_tokens": [
+     "salt",
+     "salts"
+    ],
+    "biomes": {
+     "salt_marsh": 1.0,
+     "badlands": 0.6
+    }
+   },
+   "additive": {
+    "max_share": 0.0625,
+    "at_saturation": {
+     "purity": 0.05,
+     "resist": -0.05
+    },
+    "pattern": "none",
+    "overdose": "each 1/16 beyond max_share: purity -0.08, brittle +0.05 (journal: 'too much')"
+   }
+  },
+  {
+   "id": "fuel.charcoal",
+   "kind": "fuel",
+   "tier": 1,
+   "matter": {
+    "name": "charcoal",
+    "props": {
+     "phase": "solid",
+     "density": 0.4,
+     "ignite": 350,
+     "fuel": 3.0,
+     "burn_temp": 1100,
+     "smoke_rate": 0.1,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "conductivity": 0.2,
+     "shades": "fuel_charcoal"
+    }
+   },
+   "palette": {
+    "ramp": "fuel.charcoal"
+   },
+   "economy": {
+    "good": "timber",
+    "tags": [
+     "fuel"
+    ],
+    "value": 0.4
+   },
+   "sources": {
+    "biomes": {
+     "mixed_forest": 1.0,
+     "deepwood": 0.8,
+     "pine_upland": 0.8,
+     "birch_hills": 0.8,
+     "*": 0.4
+    }
+   },
+   "doc": "Clean, even heat. The default smith's fuel."
+  },
+  {
+   "id": "fuel.coal",
+   "kind": "fuel",
+   "tier": 1,
+   "matter": {
+    "name": "coal",
+    "props": {
+     "phase": "solid",
+     "density": 1.2,
+     "ignite": 350,
+     "fuel": 4.0,
+     "burn_temp": 1200,
+     "smoke_rate": 0.5,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "conductivity": 0.2,
+     "shades": "fuel_coal"
+    }
+   },
+   "palette": {
+    "ramp": "fuel.coal"
+   },
+   "economy": {
+    "good": "stone",
+    "tags": [
+     "fuel"
+    ],
+    "value": 0.3
+   },
+   "sources": {
+    "biomes": {
+     "underdeep": 1.0,
+     "highland_moor": 0.6,
+     "alpine": 0.5,
+     "karst": 0.5,
+     "badlands": 0.4
+    }
+   },
+   "doc": "Hotter, dirtier: sulphur makes iron brittle unless fluxed."
+  },
+  {
+   "id": "fuel.peat",
+   "kind": "fuel",
+   "tier": 1,
+   "matter": {
+    "name": "peat",
+    "props": {
+     "phase": "solid",
+     "density": 1.2,
+     "ignite": 260,
+     "fuel": 2.0,
+     "burn_temp": 850,
+     "smoke_rate": 0.9,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "conductivity": 0.2,
+     "shades": "fuel_peat"
+    }
+   },
+   "palette": {
+    "ramp": "fuel.peat"
+   },
+   "economy": {
+    "good": "stone",
+    "tags": [
+     "fuel"
+    ],
+    "value": 0.1
+   },
+   "sources": {
+    "biomes": {
+     "fen": 1.0,
+     "highland_moor": 0.8,
+     "salt_marsh": 0.4
+    }
+   },
+   "doc": "Low, smoky heat. Poor for forging, perfect for smoking fish and malt."
+  },
+  {
+   "id": "fuel.dung",
+   "kind": "fuel",
+   "tier": 1,
+   "matter": {
+    "name": "dung_cake",
+    "props": {
+     "phase": "solid",
+     "density": 1.2,
+     "ignite": 350,
+     "fuel": 1.5,
+     "burn_temp": 800,
+     "smoke_rate": 0.7,
+     "burn_into": "ash",
+     "flame": "fire",
+     "smoke": "smoke",
+     "conductivity": 0.2,
+     "shades": "fuel_dung"
+    }
+   },
+   "palette": {
+    "ramp": "fuel.dung"
+   },
+   "economy": {
+    "good": "stone",
+    "tags": [
+     "fuel"
+    ],
+    "value": 0.05
+   },
+   "sources": {
+    "biomes": {
+     "steppe": 1.0,
+     "savanna": 0.8,
+     "tundra": 0.6,
+     "desert_dunes": 0.4
+    }
+   },
+   "doc": "Treeless lands burn dried dung: low heat, steady."
+  },
+  {
+   "id": "liquid.blood",
+   "kind": "liquid",
+   "tier": 1,
+   "matter": {
+    "name": "blood",
+    "props": {
+     "phase": "liquid",
+     "density": 1.06,
+     "viscosity": 0.3,
+     "heat_capacity": 3.6,
+     "conductivity": 0.5,
+     "electric": 0.4,
+     "sanctity": -0.05,
+     "boil": 100,
+     "boil_into": "steam",
+     "shades": "liquid_blood"
+    }
+   },
+   "essence": {
+    "rot": 0.05
+   },
+   "palette": {
+    "ramp": "liquid.blood"
+   },
+   "sources": {
+    "from": "any bled creature; a creature's own essence is carried (drake blood: heat 0.2)"
+   },
+   "quirk_hooks": [
+    "blood_quenched"
+   ],
+   "doc": "Requested base material (gore already draws blood decals; this makes blood a MatterSim liquid). Blood of a person is a Desecrate deed when used."
+  }
+ ]
+}

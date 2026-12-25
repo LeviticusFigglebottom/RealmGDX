@@ -1,0 +1,2379 @@
+{
+ "schema": "realm-structure-types/1",
+ "group": "seat",
+ "types": [
+  {
+   "id": "manor_house",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "noble",
+    "hall",
+    "faction_seat"
+   ],
+   "setting": "rural",
+   "rollout": "M7",
+   "footprint_bays": [
+    [
+     6,
+     10
+    ],
+    [
+     4,
+     6
+    ]
+   ],
+   "storeys": [
+    2,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "town"
+    ],
+    "faction_kind": [
+     "Realm",
+     "VassalHolding"
+    ]
+   },
+   "count": {
+    "per": "lordship",
+    "n": 1,
+    "when": "settlement has a noble lord and threat < walls_threshold"
+   },
+   "rooms": [
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "solar",
+     "n": 1
+    },
+    {
+     "room": "kitchen",
+     "n": 1
+    },
+    {
+     "room": "noble_bedchamber",
+     "n": [
+      1,
+      3
+     ]
+    },
+    {
+     "room": "cellar",
+     "n": 1
+    },
+    {
+     "room": "chapel_room",
+     "n": [
+      0,
+      1
+     ]
+    }
+   ],
+   "exterior": [
+    "heraldic_banner",
+    "dovecote_tower?",
+    "herb_garden",
+    "yard"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "hall_range",
+     "cross_wing[solar]",
+     "service_wing"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "oriel"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build(stone ground floor)",
+     "cot._wing"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "noble",
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      "guard",
+      [
+       0,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       2,
+       6
+      ]
+     ]
+    ],
+    "hours": "civic",
+    "player": [
+     "petition",
+     "take_job",
+     "pay_tithe",
+     "attend_feast",
+     "burgle",
+     "assassinate"
+    ],
+    "player_detail": {
+     "assassinate": "deed"
+    }
+   },
+   "culture_variant_from": "culture.architecture.role_variants.hall"
+  },
+  {
+   "id": "fortified_manor",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "noble",
+    "fortified",
+    "faction_seat"
+   ],
+   "setting": "rural",
+   "rollout": "M7",
+   "footprint_bays": [
+    [
+     8,
+     14
+    ],
+    [
+     8,
+     14
+    ]
+   ],
+   "storeys": [
+    2,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "town"
+    ],
+    "threat_min": 0.3
+   },
+   "count": {
+    "per": "lordship",
+    "n": 1,
+    "when": "threat >= walls_threshold or border province"
+   },
+   "rooms": [
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "solar",
+     "n": 1
+    },
+    {
+     "room": "kitchen",
+     "n": 1
+    },
+    {
+     "room": "noble_bedchamber",
+     "n": [
+      1,
+      3
+     ]
+    },
+    {
+     "room": "guardroom",
+     "n": 1
+    },
+    {
+     "room": "armoury",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "tower_level",
+     "n": [
+      1,
+      2
+     ]
+    }
+   ],
+   "exterior": [
+    "moat",
+    "gate_towers_mini",
+    "crenellation",
+    "heraldic_banner"
+   ],
+   "grammar": {
+    "plan_shape": "courtyard",
+    "massing": [
+     "courtyard_ring",
+     "gatehouse_mini",
+     "corner_tower[1..2]"
+    ],
+    "facade_tokens": [
+     "window",
+     "slit",
+     "great_door",
+     "gate_arch"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "planned:curtain_wall(low)",
+     "planned:moat",
+     "planned:tower_square"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "noble",
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      "guard",
+      [
+       3,
+       10
+      ]
+     ],
+     [
+      "laborer",
+      [
+       2,
+       8
+      ]
+     ]
+    ],
+    "hours": "civic",
+    "player": [
+     "petition",
+     "take_job",
+     "siege",
+     "infiltrate"
+    ],
+    "player_detail": {
+     "siege": "war"
+    }
+   },
+   "storeys_if_allowed": 3
+  },
+  {
+   "id": "motte_and_bailey",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "fortified",
+    "faction_seat",
+    "frontier"
+   ],
+   "setting": "both",
+   "rollout": "M7",
+   "footprint_bays": [
+    [
+     20,
+     40
+    ],
+    [
+     20,
+     40
+    ]
+   ],
+   "storeys": [
+    1,
+    3
+   ],
+   "tall": true,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "town"
+    ],
+    "government": [
+     "monarchy",
+     "chiefdom"
+    ],
+    "era": [
+     "founding",
+     "frontier"
+    ]
+   },
+   "count": {
+    "per": "lordship",
+    "n": 1
+   },
+   "rooms": [
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "tower_level",
+     "n": [
+      1,
+      2
+     ]
+    },
+    {
+     "room": "barrack_hall",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "stable",
+     "n": 1
+    },
+    {
+     "room": "kitchen",
+     "n": 1
+    },
+    {
+     "room": "yard",
+     "n": 1
+    }
+   ],
+   "exterior": [
+    "motte_mound",
+    "bailey_yard",
+    "palisade_ring",
+    "dry_ditch",
+    "timber_tower",
+    "heraldic_banner"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "motte(mound+timber tower)",
+     "bailey(palisade ring)",
+     "hall_in_bailey"
+    ],
+    "facade_tokens": [
+     "slit",
+     "door_raised",
+     "gate_arch"
+    ],
+    "roof": "culture|flat_walk",
+    "ops": [
+     "planned:motte",
+     "planned:palisade",
+     "planned:tower_timber",
+     "cot.build(hall)"
+    ]
+   },
+   "facts": {
+    "era": "first seat of a conquering lord; upgraded to bt.stone_keep in place (the mound stays: history mark)",
+    "fire": "timber: burnable in a siege"
+   },
+   "function": {
+    "staff": [
+     [
+      "noble",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "guard",
+      [
+       4,
+       20
+      ]
+     ]
+    ],
+    "hours": "civic",
+    "player": [
+     "petition",
+     "siege",
+     "set_fire",
+     "recruit"
+    ]
+   }
+  },
+  {
+   "id": "stone_keep",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "fortified",
+    "faction_seat",
+    "landmark"
+   ],
+   "setting": "both",
+   "rollout": "M7",
+   "footprint_bays": [
+    [
+     10,
+     16
+    ],
+    [
+     10,
+     16
+    ]
+   ],
+   "storeys": [
+    3,
+    4
+   ],
+   "tall": true,
+   "requires": {
+    "tier": [
+     "village",
+     "city"
+    ],
+    "government": [
+     "monarchy",
+     "chiefdom",
+     "theocracy"
+    ],
+    "resources": {
+     "stone": 0.2
+    }
+   },
+   "count": {
+    "per": "lordship",
+    "n": 1
+   },
+   "rooms": [
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "solar",
+     "n": 1
+    },
+    {
+     "room": "noble_bedchamber",
+     "n": [
+      1,
+      2
+     ]
+    },
+    {
+     "room": "chapel_room",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "guardroom",
+     "n": 1
+    },
+    {
+     "room": "armoury",
+     "n": 1
+    },
+    {
+     "room": "cellar",
+     "n": 1
+    },
+    {
+     "room": "gaol_cell",
+     "n": [
+      0,
+      2
+     ]
+    },
+    {
+     "room": "wall_walk",
+     "n": 1
+    }
+   ],
+   "exterior": [
+    "crenellation",
+    "arrow_slits",
+    "forebuilding_stair",
+    "curtain_wall?",
+    "heraldic_banner"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "keep_block",
+     "forebuilding",
+     "corner_turrets?",
+     "bailey_wall?"
+    ],
+    "facade_tokens": [
+     "slit",
+     "door_raised",
+     "window_upper",
+     "plain"
+    ],
+    "roof": "flat_walk",
+    "ops": [
+     "mas.ashlar",
+     "planned:tower_square",
+     "planned:crenel",
+     "planned:forebuilding"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "noble",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "guard",
+      [
+       6,
+       30
+      ]
+     ],
+     [
+      "laborer",
+      [
+       2,
+       8
+      ]
+     ]
+    ],
+    "hours": "civic",
+    "player": [
+     "petition",
+     "take_job",
+     "stand_trial",
+     "siege",
+     "infiltrate",
+     "climb"
+    ],
+    "player_detail": {
+     "stand_trial": "lord judges"
+    }
+   },
+   "dev_note": "Interiors: <= content.storeys_max furnished floors; upper tower levels are stair/defence levels until multi-storey (>2) lands (GAME_PLAN after-M10)."
+  },
+  {
+   "id": "tower_house",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "fortified",
+    "feud"
+   ],
+   "setting": "rural",
+   "rollout": "M8",
+   "footprint_bays": [
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     8
+    ]
+   ],
+   "storeys": [
+    3,
+    5
+   ],
+   "tall": true,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "town"
+    ],
+    "culture": [
+     "clanfolk",
+     "fjordfolk",
+     "hearthfolk"
+    ]
+   },
+   "count": {
+    "per": "lordship",
+    "n": 1,
+    "when": "feud-heavy culture or bandit threat"
+   },
+   "rooms": [
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "solar",
+     "n": 1
+    },
+    {
+     "room": "noble_bedchamber",
+     "n": 1
+    },
+    {
+     "room": "tower_level",
+     "n": [
+      1,
+      2
+     ]
+    },
+    {
+     "room": "cellar",
+     "n": 1
+    }
+   ],
+   "exterior": [
+    "barmkin_wall",
+    "crenellation",
+    "outside_stair",
+    "heraldic_banner"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "tall_tower",
+     "barmkin_yard"
+    ],
+    "facade_tokens": [
+     "slit",
+     "door_raised",
+     "window_upper"
+    ],
+    "roof": "culture_steep|flat_walk",
+    "ops": [
+     "mas.ashlar",
+     "planned:tower_square",
+     "planned:barmkin"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "noble",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "guard",
+      [
+       1,
+       6
+      ]
+     ]
+    ],
+    "hours": "civic",
+    "player": [
+     "petition",
+     "feud",
+     "siege"
+    ],
+    "player_detail": {
+     "feud": "Situation"
+    }
+   },
+   "culture_variant_from": "culture.architecture.role_variants.hall"
+  },
+  {
+   "id": "concentric_castle",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "fortified",
+    "faction_seat",
+    "landmark",
+    "compound"
+   ],
+   "setting": "both",
+   "rollout": "M8",
+   "footprint_bays": [
+    [
+     40,
+     64
+    ],
+    [
+     40,
+     64
+    ]
+   ],
+   "storeys": [
+    2,
+    4
+   ],
+   "tall": true,
+   "requires": {
+    "tier": [
+     "town",
+     "metropolis"
+    ],
+    "government": [
+     "monarchy",
+     "theocracy"
+    ],
+    "prosperity_min": 0.5,
+    "threat_min": 0.5,
+    "resources": {
+     "stone": 0.3
+    }
+   },
+   "count": {
+    "per": "realm_or_major_vassal",
+    "n": [
+     0,
+     1
+    ]
+   },
+   "rooms": [
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "throne_room|audience_chamber",
+     "n": 1
+    },
+    {
+     "room": "solar",
+     "n": 1
+    },
+    {
+     "room": "noble_bedchamber",
+     "n": [
+      2,
+      6
+     ]
+    },
+    {
+     "room": "chapel_room",
+     "n": 1
+    },
+    {
+     "room": "kitchen",
+     "n": 1
+    },
+    {
+     "room": "barrack_hall",
+     "n": [
+      1,
+      3
+     ]
+    },
+    {
+     "room": "armoury",
+     "n": 1
+    },
+    {
+     "room": "gaol_cell",
+     "n": [
+      1,
+      4
+     ]
+    },
+    {
+     "room": "treasury_vault",
+     "n": 1
+    },
+    {
+     "room": "stable",
+     "n": 1
+    },
+    {
+     "room": "gate_passage",
+     "n": [
+      1,
+      2
+     ]
+    },
+    {
+     "room": "wall_walk",
+     "n": [
+      2,
+      4
+     ]
+    }
+   ],
+   "exterior": [
+    "curtain_wall",
+    "gate_towers",
+    "moat",
+    "drawbridge",
+    "machicolation",
+    "portcullis",
+    "murder_holes",
+    "postern",
+    "heraldic_banner"
+   ],
+   "grammar": {
+    "plan_shape": "ring",
+    "massing": [
+     "outer_ward_ring",
+     "inner_ward_ring",
+     "gatehouse_x2",
+     "corner_towers",
+     "inner_hall_block"
+    ],
+    "facade_tokens": [
+     "slit",
+     "gate_arch",
+     "window_upper"
+    ],
+    "roof": "flat_walk|culture_cones",
+    "ops": [
+     "planned:curtain_wall",
+     "planned:gatehouse",
+     "planned:tower_round",
+     "planned:tower_square",
+     "planned:moat",
+     "mas.ashlar"
+    ]
+   },
+   "facts": {
+    "siege": "breaches patched in a different stone; ditch silted in peace",
+    "treasury": "unfinished outer ring when the treasury fails"
+   },
+   "function": {
+    "staff": [
+     [
+      "noble",
+      [
+       2,
+       8
+      ]
+     ],
+     [
+      "guard",
+      [
+       20,
+       120
+      ]
+     ],
+     [
+      "official",
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      "laborer",
+      [
+       6,
+       20
+      ]
+     ]
+    ],
+    "hours": "civic",
+    "player": [
+     "petition",
+     "stand_trial",
+     "join_faction",
+     "rank_up",
+     "siege",
+     "infiltrate",
+     "climb",
+     "attend_court"
+    ]
+   },
+   "compound": [
+    "curtain_wall",
+    "gatehouse",
+    "wall_tower",
+    "stone_keep|palace hall",
+    "barracks",
+    "chapel",
+    "stable"
+   ],
+   "dev_note": "The M8 exit image: 'the owner rides from a city to a distant visible castle'.",
+   "footprint_is": "compound_envelope",
+   "compound_rule": "the envelope is split into component Building slots, each <= 48 bays at the builder culture bay (<= 60 m at a 20-voxel bay), inside the 64 m Building cap (GAME_PLAN 4.11)"
+  },
+  {
+   "id": "palace",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "noble",
+    "faction_seat",
+    "landmark",
+    "compound"
+   ],
+   "setting": "urban",
+   "rollout": "M8",
+   "footprint_bays": [
+    [
+     30,
+     64
+    ],
+    [
+     24,
+     50
+    ]
+   ],
+   "storeys": [
+    2,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "city",
+     "metropolis"
+    ],
+    "government": [
+     "monarchy",
+     "theocracy",
+     "free_city"
+    ],
+    "prosperity_min": 0.6,
+    "capital": true
+   },
+   "count": {
+    "per": "realm_capital",
+    "n": [
+     0,
+     1
+    ]
+   },
+   "rooms": [
+    {
+     "room": "throne_room",
+     "n": 1
+    },
+    {
+     "room": "audience_chamber",
+     "n": [
+      1,
+      2
+     ]
+    },
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "noble_bedchamber",
+     "n": [
+      4,
+      12
+     ]
+    },
+    {
+     "room": "solar",
+     "n": [
+      1,
+      3
+     ]
+    },
+    {
+     "room": "kitchen",
+     "n": [
+      1,
+      2
+     ]
+    },
+    {
+     "room": "chapel_room",
+     "n": 1
+    },
+    {
+     "room": "library",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "treasury_vault",
+     "n": 1
+    },
+    {
+     "room": "guardroom",
+     "n": [
+      1,
+      2
+     ]
+    },
+    {
+     "room": "bath_hall",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "secret_room",
+     "n": [
+      0,
+      2
+     ]
+    },
+    {
+     "room": "cloister",
+     "n": [
+      0,
+      1
+     ]
+    }
+   ],
+   "exterior": [
+    "courtyard",
+    "colonnade",
+    "fountain",
+    "statue",
+    "herb_garden",
+    "orchard",
+    "heraldic_banner",
+    "balcony",
+    "dome?"
+   ],
+   "grammar": {
+    "plan_shape": "courtyard",
+    "massing": [
+     "courts[2..4]",
+     "state_wing",
+     "private_wing",
+     "service_court",
+     "gate_court"
+    ],
+    "facade_tokens": [
+     "window",
+     "oriel",
+     "arch",
+     "great_door",
+     "balcony"
+    ],
+    "roof": "culture",
+    "ops": [
+     "planned:courtyard",
+     "planned:colonnade",
+     "planned:dome",
+     "mas.ashlar",
+     "cot._wing"
+    ]
+   },
+   "facts": {
+    "threat": "palaces exist where threat is low; under siege the court moves to the citadel",
+    "government": "monarchy: throne room; free_city: doge-style palace with council chamber instead of throne"
+   },
+   "function": {
+    "staff": [
+     [
+      "ruler",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "noble",
+      [
+       4,
+       20
+      ]
+     ],
+     [
+      "guard",
+      [
+       10,
+       60
+      ]
+     ],
+     [
+      "official",
+      [
+       2,
+       10
+      ]
+     ],
+     [
+      "laborer",
+      [
+       10,
+       40
+      ]
+     ],
+     [
+      "entertainer",
+      [
+       0,
+       4
+      ]
+     ]
+    ],
+    "hours": "civic",
+    "player": [
+     "petition",
+     "attend_court",
+     "join_faction",
+     "rank_up",
+     "assassinate",
+     "burgle",
+     "duel",
+     "hear_court_rumours"
+    ],
+    "player_detail": {
+     "assassinate": "deed"
+    }
+   },
+   "variants": {
+    "courtyard_palace": {
+     "culture": [
+      "wellfolk"
+     ]
+    },
+    "basilica_palace": {
+     "culture": [
+      "imperial"
+     ]
+    },
+    "hall_palace": {
+     "culture": [
+      "fjordfolk",
+      "clanfolk"
+     ]
+    }
+   },
+   "storeys_if_allowed": 3,
+   "footprint_is": "compound_envelope",
+   "compound_rule": "the envelope is split into component Building slots, each <= 48 bays at the builder culture bay (<= 60 m at a 20-voxel bay), inside the 64 m Building cap (GAME_PLAN 4.11)"
+  },
+  {
+   "id": "citadel",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "fortified",
+    "military",
+    "compound"
+   ],
+   "setting": "urban",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     30,
+     60
+    ],
+    [
+     30,
+     60
+    ]
+   ],
+   "storeys": [
+    2,
+    4
+   ],
+   "tall": true,
+   "requires": {
+    "tier": [
+     "city",
+     "metropolis"
+    ],
+    "threat_min": 0.4
+   },
+   "count": {
+    "per": "capital_or_fortress_town",
+    "n": [
+     0,
+     1
+    ]
+   },
+   "rooms": [
+    {
+     "room": "barrack_hall",
+     "n": [
+      2,
+      6
+     ]
+    },
+    {
+     "room": "armoury",
+     "n": [
+      1,
+      2
+     ]
+    },
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "council_chamber",
+     "n": 1
+    },
+    {
+     "room": "gaol_cell",
+     "n": [
+      2,
+      6
+     ]
+    },
+    {
+     "room": "treasury_vault",
+     "n": 1
+    },
+    {
+     "room": "chapel_room",
+     "n": 1
+    },
+    {
+     "room": "kitchen",
+     "n": 1
+    },
+    {
+     "room": "gate_passage",
+     "n": 1
+    },
+    {
+     "room": "wall_walk",
+     "n": [
+      2,
+      6
+     ]
+    }
+   ],
+   "exterior": [
+    "curtain_wall",
+    "gate_towers",
+    "machicolation",
+    "dry_ditch",
+    "heraldic_banner"
+   ],
+   "grammar": {
+    "plan_shape": "ring",
+    "massing": [
+     "hill_top_ring",
+     "inner_keep",
+     "gate_to_town",
+     "gate_to_field"
+    ],
+    "facade_tokens": [
+     "slit",
+     "gate_arch"
+    ],
+    "roof": "flat_walk",
+    "ops": [
+     "planned:curtain_wall",
+     "planned:gatehouse",
+     "planned:tower_square",
+     "mas.ashlar"
+    ]
+   },
+   "facts": {
+    "conquest": "a conqueror's citadel built INTO the old town (cuts streets): the most visible conquest mark"
+   },
+   "function": {
+    "staff": [
+     [
+      "noble",
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      "soldier",
+      [
+       40,
+       300
+      ]
+     ],
+     [
+      "guard",
+      [
+       10,
+       40
+      ]
+     ]
+    ],
+    "hours": "always",
+    "player": [
+     "recruit",
+     "petition",
+     "siege",
+     "infiltrate",
+     "break_out"
+    ]
+   },
+   "footprint_is": "compound_envelope",
+   "compound_rule": "the envelope is split into component Building slots, each <= 48 bays at the builder culture bay (<= 60 m at a 20-voxel bay), inside the 64 m Building cap (GAME_PLAN 4.11)"
+  },
+  {
+   "id": "temple_citadel",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "sacred",
+    "fortified",
+    "faction_seat",
+    "landmark",
+    "compound"
+   ],
+   "setting": "urban",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     30,
+     60
+    ],
+    [
+     24,
+     50
+    ]
+   ],
+   "storeys": [
+    2,
+    3
+   ],
+   "tall": true,
+   "requires": {
+    "tier": [
+     "town",
+     "metropolis"
+    ],
+    "government": [
+     "theocracy"
+    ]
+   },
+   "count": {
+    "per": "theocracy_capital",
+    "n": 1
+   },
+   "rooms": [
+    {
+     "room": "nave",
+     "n": 1
+    },
+    {
+     "room": "sanctuary",
+     "n": 1
+    },
+    {
+     "room": "throne_room|audience_chamber",
+     "n": 1
+    },
+    {
+     "room": "chapter_house",
+     "n": 1
+    },
+    {
+     "room": "cloister",
+     "n": 1
+    },
+    {
+     "room": "cell_monastic",
+     "n": [
+      6,
+      20
+     ]
+    },
+    {
+     "room": "barrack_hall",
+     "n": [
+      1,
+      3
+     ]
+    },
+    {
+     "room": "treasury_vault",
+     "n": 1
+    },
+    {
+     "room": "library",
+     "n": 1
+    },
+    {
+     "room": "gaol_cell",
+     "n": [
+      1,
+      4
+     ]
+    }
+   ],
+   "exterior": [
+    "curtain_wall",
+    "spire|dome",
+    "gate_towers",
+    "statue",
+    "heraldic_banner (faith symbol)"
+   ],
+   "grammar": {
+    "plan_shape": "ring",
+    "massing": [
+     "great_temple",
+     "walled_precinct",
+     "gate",
+     "clergy_ranges"
+    ],
+    "facade_tokens": [
+     "arched",
+     "slit",
+     "great_door"
+    ],
+    "roof": "culture",
+    "ops": [
+     "mas.ashlar",
+     "planned:curtain_wall",
+     "planned:vault",
+     "planned:dome|spire"
+    ]
+   },
+   "facts": {
+    "faith": "temple form from culture.faith.temple; iconography = patron deity (Faction.faith_patron, M7)"
+   },
+   "function": {
+    "staff": [
+     [
+      "ruler",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "priest",
+      [
+       10,
+       40
+      ]
+     ],
+     [
+      "guard",
+      [
+       10,
+       40
+      ]
+     ]
+    ],
+    "hours": "temple",
+    "player": [
+     "petition",
+     "confess",
+     "stand_trial",
+     "join_faction",
+     "rank_up",
+     "seek_sanctuary",
+     "pay_tithe"
+    ],
+    "player_detail": {
+     "stand_trial": "religious court"
+    }
+   },
+   "footprint_is": "compound_envelope",
+   "compound_rule": "the envelope is split into component Building slots, each <= 48 bays at the builder culture bay (<= 60 m at a 20-voxel bay), inside the 64 m Building cap (GAME_PLAN 4.11)"
+  },
+  {
+   "id": "hillfort",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "fortified",
+    "frontier"
+   ],
+   "setting": "wild",
+   "rollout": "M7",
+   "footprint_bays": [
+    [
+     30,
+     64
+    ],
+    [
+     24,
+     64
+    ]
+   ],
+   "storeys": [
+    1,
+    1
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "town"
+    ],
+    "government": [
+     "chiefdom"
+    ],
+    "elevation": "hilltop"
+   },
+   "count": {
+    "per": "chiefdom",
+    "n": 1
+   },
+   "rooms": [
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "yard",
+     "n": 1
+    },
+    {
+     "room": "storeroom",
+     "n": [
+      1,
+      2
+     ]
+    }
+   ],
+   "exterior": [
+    "earth_ramparts",
+    "palisade_ring",
+    "dry_ditch",
+    "timber_gate",
+    "round_houses"
+   ],
+   "grammar": {
+    "plan_shape": "ring",
+    "massing": [
+     "ramparts[1..3 rings]",
+     "gate_passage",
+     "roundhouses inside"
+    ],
+    "facade_tokens": [],
+    "roof": "none",
+    "ops": [
+     "planned:rampart",
+     "planned:palisade",
+     "planned:roundhouse"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "noble",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "guard",
+      [
+       4,
+       20
+      ]
+     ]
+    ],
+    "hours": "civic",
+    "player": [
+     "petition",
+     "siege",
+     "feast"
+    ],
+    "player_detail": {
+     "feast": "hospitality"
+    }
+   },
+   "poi_ref": "hillfort",
+   "dev_note": "Abandoned hillforts are POIs (ruins on the downs: chalk_downs barrows + hillforts).",
+   "footprint_is": "compound_envelope",
+   "compound_rule": "the envelope is split into component Building slots, each <= 48 bays at the builder culture bay (<= 60 m at a 20-voxel bay), inside the 64 m Building cap (GAME_PLAN 4.11)"
+  },
+  {
+   "id": "river_fort",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "fortified",
+    "military",
+    "toll"
+   ],
+   "setting": "both",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     16,
+     30
+    ],
+    [
+     12,
+     24
+    ]
+   ],
+   "storeys": [
+    2,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "village",
+     "city"
+    ],
+    "river": true,
+    "threat_min": 0.3
+   },
+   "count": {
+    "per": "ford_or_bridge",
+    "n": [
+     0,
+     1
+    ]
+   },
+   "rooms": [
+    {
+     "room": "guardroom",
+     "n": 1
+    },
+    {
+     "room": "barrack_hall",
+     "n": 1
+    },
+    {
+     "room": "armoury",
+     "n": 1
+    },
+    {
+     "room": "gate_passage",
+     "n": 1
+    },
+    {
+     "room": "tower_level",
+     "n": [
+      1,
+      3
+     ]
+    }
+   ],
+   "exterior": [
+    "water_gate",
+    "chain_boom",
+    "curtain_wall",
+    "toll_bar"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "walled_rect_on_bank",
+     "water_gate",
+     "bridge_tower?"
+    ],
+    "facade_tokens": [
+     "slit",
+     "gate_arch"
+    ],
+    "roof": "flat_walk",
+    "ops": [
+     "planned:curtain_wall",
+     "planned:tower_square",
+     "rs._bridge"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "guard",
+      [
+       6,
+       30
+      ]
+     ],
+     [
+      "official",
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    "hours": "always",
+    "player": [
+     "pay_toll",
+     "smuggle",
+     "siege"
+    ]
+   },
+   "dev_note": "GAME_PLAN 4.1: 'the fort sits on the ford for a reason'.",
+   "storeys_if_allowed": 3
+  },
+  {
+   "id": "clan_hall",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "hall",
+    "faction_seat",
+    "hospitality"
+   ],
+   "setting": "both",
+   "rollout": "M7",
+   "footprint_bays": [
+    [
+     10,
+     18
+    ],
+    [
+     5,
+     8
+    ]
+   ],
+   "storeys": [
+    1,
+    1
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "city"
+    ],
+    "government": [
+     "chiefdom"
+    ]
+   },
+   "count": {
+    "per": "chiefdom",
+    "n": 1
+   },
+   "rooms": [
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "kitchen",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      1,
+      4
+     ]
+    },
+    {
+     "room": "byre",
+     "n": [
+      0,
+      1
+     ]
+    }
+   ],
+   "exterior": [
+    "carved_posts",
+    "beast_head_finials",
+    "turf_roof?",
+    "trophy_wall",
+    "heraldic_banner"
+   ],
+   "grammar": {
+    "plan_shape": "long",
+    "massing": [
+     "long_hall"
+    ],
+    "facade_tokens": [
+     "great_door",
+     "plain",
+     "slit"
+    ],
+    "roof": "culture_long",
+    "ops": [
+     "cot.build(long, high plate)",
+     "planned:carved_post",
+     "planned:central_hearth"
+    ]
+   },
+   "facts": {
+    "hospitality": "guest_right benches; feasts are where alliances are made (dialogue)"
+   },
+   "function": {
+    "staff": [
+     [
+      "noble",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "guard",
+      [
+       2,
+       10
+      ]
+     ]
+    ],
+    "hours": "civic",
+    "player": [
+     "petition",
+     "feast",
+     "duel",
+     "speak_at_assembly",
+     "swear_oath"
+    ],
+    "player_detail": {
+     "swear_oath": "join_faction"
+    }
+   },
+   "culture_variant_from": "culture.architecture.role_variants.hall",
+   "variants": {
+    "mead_hall": {
+     "culture": [
+      "fjordfolk"
+     ]
+    },
+    "great_house": {
+     "culture": [
+      "canopy_kin"
+     ]
+    },
+    "polder_hall": {
+     "culture": [
+      "fenfolk"
+     ]
+    },
+    "moot_tree_house": {
+     "culture": [
+      "hedgefolk"
+     ]
+    }
+   }
+  },
+  {
+   "id": "council_hall",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "civic",
+    "assembly",
+    "faction_seat",
+    "landmark"
+   ],
+   "setting": "urban",
+   "rollout": "M7",
+   "footprint_bays": [
+    [
+     10,
+     16
+    ],
+    [
+     6,
+     10
+    ]
+   ],
+   "storeys": [
+    2,
+    3
+   ],
+   "tall": true,
+   "requires": {
+    "tier": [
+     "town",
+     "metropolis"
+    ],
+    "government": [
+     "council",
+     "free_city"
+    ]
+   },
+   "count": {
+    "per": "republic_or_city_state",
+    "n": 1
+   },
+   "rooms": [
+    {
+     "room": "council_chamber",
+     "n": 1
+    },
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "counting_room",
+     "n": [
+      1,
+      2
+     ]
+    },
+    {
+     "room": "library",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "treasury_vault",
+     "n": 1
+    },
+    {
+     "room": "guardroom",
+     "n": 1
+    }
+   ],
+   "exterior": [
+    "bell_tower",
+    "arcade",
+    "statue",
+    "heraldic_banner (city arms)",
+    "notice_board"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range_on_arcade",
+     "bell_tower"
+    ],
+    "facade_tokens": [
+     "arch",
+     "window",
+     "great_door",
+     "balcony"
+    ],
+    "roof": "culture",
+    "ops": [
+     "planned:arcade_ground",
+     "planned:tower_square",
+     "mas.ashlar"
+    ]
+   },
+   "facts": {
+    "election": "candidates' banners on the arcade before a vote (GAME_PLAN M7 council votes)",
+    "policy.free_assembly": "open gallery"
+   },
+   "function": {
+    "staff": [
+     [
+      "official",
+      [
+       4,
+       20
+      ]
+     ],
+     [
+      "guard",
+      [
+       2,
+       8
+      ]
+     ]
+    ],
+    "hours": "civic",
+    "player": [
+     "petition",
+     "vote",
+     "speak_at_assembly",
+     "bribe",
+     "expose",
+     "read_chronicle"
+    ],
+    "player_detail": {
+     "expose": "plot"
+    }
+   },
+   "variants": {
+    "basilica": {
+     "culture": [
+      "imperial"
+     ]
+    },
+    "thing_stead": {
+     "culture": [
+      "fjordfolk"
+     ],
+     "open_air": true
+    },
+    "guild_republic_hall": {
+     "culture": [
+      "forgefolk"
+     ]
+    }
+   }
+  },
+  {
+   "id": "colonial_stockade",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "fortified",
+    "frontier",
+    "faction_seat"
+   ],
+   "setting": "both",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     20,
+     40
+    ],
+    [
+     20,
+     40
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "town"
+    ],
+    "faction_kind": [
+     "Colony"
+    ]
+   },
+   "count": {
+    "per": "colony",
+    "n": 1
+   },
+   "rooms": [
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "barrack_hall",
+     "n": 1
+    },
+    {
+     "room": "storeroom",
+     "n": [
+      1,
+      3
+     ]
+    },
+    {
+     "room": "chapel_room",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "counting_room",
+     "n": 1
+    }
+   ],
+   "exterior": [
+    "palisade_ring",
+    "corner_blockhouses",
+    "flagpole_banner",
+    "gate_towers_timber"
+   ],
+   "grammar": {
+    "plan_shape": "ring",
+    "massing": [
+     "square_palisade",
+     "blockhouses[2..4]",
+     "grid_inside"
+    ],
+    "facade_tokens": [
+     "slit",
+     "gate_arch"
+    ],
+    "roof": "culture",
+    "ops": [
+     "planned:palisade",
+     "planned:blockhouse",
+     "cot.build"
+    ]
+   },
+   "facts": {
+    "culture": "home-culture style imported unchanged (biome adaptation x0.5): visibly foreign",
+    "growth": "town grows outside on a grid; stockade becomes the old fort"
+   },
+   "function": {
+    "staff": [
+     [
+      "official",
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      "soldier",
+      [
+       4,
+       30
+      ]
+     ]
+    ],
+    "hours": "always",
+    "player": [
+     "petition",
+     "trade",
+     "recruit",
+     "take_job"
+    ],
+    "player_detail": {
+     "take_job": "frontier"
+    }
+   }
+  },
+  {
+   "id": "khan_camp",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "mobile",
+    "faction_seat"
+   ],
+   "setting": "wild",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     20,
+     40
+    ],
+    [
+     20,
+     40
+    ]
+   ],
+   "storeys": [
+    1,
+    1
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "metropolis"
+    ],
+    "government": [
+     "chiefdom",
+     "monarchy"
+    ],
+    "culture": [
+     "steppe_riders"
+    ]
+   },
+   "count": {
+    "per": "steppe_realm",
+    "n": 1
+   },
+   "rooms": [
+    {
+     "room": "tent_interior",
+     "n": [
+      4,
+      12
+     ]
+    },
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "stable",
+     "n": [
+      1,
+      3
+     ]
+    }
+   ],
+   "exterior": [
+    "horse_lines",
+    "standard_poles",
+    "camp_ring",
+    "kurgan_nearby"
+   ],
+   "grammar": {
+    "plan_shape": "round",
+    "massing": [
+     "great_tent",
+     "ring_of_tents"
+    ],
+    "facade_tokens": [
+     "hide_flap"
+    ],
+    "roof": "felt",
+    "ops": [
+     "planned:yurt(great)",
+     "planned:standard_pole"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "ruler",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "guard",
+      [
+       10,
+       60
+      ]
+     ]
+    ],
+    "hours": "always",
+    "player": [
+     "petition",
+     "horse_games",
+     "duel",
+     "swear_oath"
+    ],
+    "player_detail": {
+     "horse_games": "holiday"
+    }
+   },
+   "dev_note": "Static until the Chronicle 'relocate settlement' verb exists (CULTURES §18)."
+  },
+  {
+   "id": "boss_hall",
+   "group": "seat",
+   "role": "seat",
+   "tags": [
+    "seat",
+    "lair",
+    "monster_tribe"
+   ],
+   "setting": "wild",
+   "rollout": "M5",
+   "footprint_bays": [
+    [
+     8,
+     16
+    ],
+    [
+     6,
+     12
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "metropolis"
+    ],
+    "faction_kind": [
+     "MonsterTribe"
+    ]
+   },
+   "count": {
+    "per": "tribe",
+    "n": 1
+   },
+   "rooms": [
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "treasury_vault|storeroom",
+     "n": 1
+    },
+    {
+     "room": "gaol_cell",
+     "n": [
+      0,
+      2
+     ]
+    },
+    {
+     "room": "kennel",
+     "n": [
+      0,
+      1
+     ]
+    }
+   ],
+   "exterior": [
+    "junk_totem",
+    "trophy_skulls",
+    "stolen_bell",
+    "loot_heap"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "ramshackle_hall|cave_hall"
+    ],
+    "facade_tokens": [
+     "patched",
+     "great_door"
+    ],
+    "roof": "patch",
+    "ops": [
+     "cot.build(crooked 1.0)",
+     "planned:patch_roof",
+     "dungeon:den"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "ruler",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "guard",
+      [
+       2,
+       12
+      ]
+     ]
+    ],
+    "hours": "always",
+    "player": [
+     "parley",
+     "trade",
+     "raid",
+     "rescue_captives"
+    ],
+    "player_detail": {
+     "trade": "loot_heap"
+    }
+   },
+   "dark": true,
+   "gore": "STYLE_RULES 7.2 table row for its content",
+   "culture_variant_from": "culture.architecture.role_variants.hall"
+  }
+ ]
+}

@@ -1,0 +1,3389 @@
+{
+  "format": "realm-monster-archetypes",
+  "schema_version": 1,
+  "status": "v1 draft 2026-12-10",
+  "doc": "Creature archetypes: the reusable 'how it lives and fights' layer. A species (species.json) names one archetype and overrides only what makes it different. Core-facing: tags and roles only, no theme nouns in fields that code reads (ids are opaque registry tokens). Stats are relative to an average adult person: health 100, damage 20 per hit, walk 1.4 m/s. temperament uses the 8 SIM_CONTRACT traits in order [bold, kind, honest, greedy, pious, ambitious, loyal, hot] so monster notables (Person rows with a non-human body token) run on the same decision code.",
+  "trait_order": [
+    "bold",
+    "kind",
+    "honest",
+    "greedy",
+    "pious",
+    "ambitious",
+    "loyal",
+    "hot"
+  ],
+  "substances": [
+    "heat",
+    "cold",
+    "charge",
+    "water",
+    "earth",
+    "rot",
+    "sanctity",
+    "mind"
+  ],
+  "special_weakness_tags": {
+    "bane_iron": "Cold iron: items whose theme material carries the 'iron' flag (core goods tag metal). Fey and hags.",
+    "bane_metal": "The theme's bane metal for shapeshifters (fantasy: silver). Items with the 'bane' flag.",
+    "reflected_gaze": "A reflective surface (polished metal, mirror, still water) between gazer and target turns the gaze back.",
+    "salt": "Goods with the theme flag 'salt' (salt_marsh salt economy). Leeches and some spirits."
+  },
+  "multiplier_rules": "weak/resist values multiply incoming damage of that substance or weapon family (weak > 1, resist < 1, 0 = immune). Missing = 1.0. Stacks multiplicatively with armour material resist and body-zone multipliers (GAME_PLAN 4.6).",
+  "archetypes": {
+    "pack_hunter": {
+      "doc": "Canids that hunt together and fear fire. The everyday danger of the wild, and the first monster most players meet.",
+      "body": "quadruped_canid",
+      "size": "medium",
+      "tier": 1,
+      "temperament": [
+        20,
+        -30,
+        0,
+        40,
+        0,
+        0,
+        70,
+        30
+      ],
+      "behaviours": [
+        "den_life",
+        "hunt_pack",
+        "patrol_territory",
+        "raid_settlement",
+        "flee_fire",
+        "scavenge_dead"
+      ],
+      "social": "pack",
+      "group_size": [
+        3,
+        8
+      ],
+      "diet": "carnivore",
+      "activity": "crepuscular",
+      "stats": {
+        "health": 55,
+        "damage": 14,
+        "speed_mps": 9.0,
+        "armour": 0.05,
+        "sight_m": 40,
+        "hearing_m": 80,
+        "smell_m": 300,
+        "morale": 45
+      },
+      "attacks": [
+        {
+          "id": "bite",
+          "as_family": "short",
+          "reach_m": 1.2,
+          "windup_s": 0.45,
+          "damage_mult": 1.0
+        },
+        {
+          "id": "pounce_knockdown",
+          "as_family": "unarmed",
+          "reach_m": 3.0,
+          "windup_s": 0.6,
+          "damage_mult": 0.6,
+          "knockdown": true
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 1.3
+        },
+        "resist": {
+          "cold": 0.6
+        },
+        "repelled_by": [
+          {
+            "field": "heat",
+            "above_c": 200,
+            "doc": "torches hold them at the light's edge"
+          }
+        ]
+      },
+      "world": {
+        "party_strength_per_head": 0.6,
+        "territory_km": 8,
+        "growth_r": 0.35,
+        "raid_propensity": 0.5,
+        "migrate_propensity": 0.6,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "paw prints in mud and snow",
+        "howls at dusk",
+        "gnawed carcasses"
+      ],
+      "families": [
+        "beast",
+        "spirit",
+        "aberration"
+      ]
+    },
+    "lone_stalker": {
+      "doc": "Solitary cats and cat-like hunters: patient, ambushing, dragging kills into cover.",
+      "body": "quadruped_feline",
+      "size": "large",
+      "tier": 2,
+      "temperament": [
+        40,
+        -40,
+        -40,
+        30,
+        0,
+        0,
+        -20,
+        -10
+      ],
+      "behaviours": [
+        "stalk_ambush",
+        "patrol_territory",
+        "den_life",
+        "raid_settlement"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        3
+      ],
+      "diet": "carnivore",
+      "activity": "crepuscular",
+      "stats": {
+        "health": 110,
+        "damage": 26,
+        "speed_mps": 11.0,
+        "armour": 0.08,
+        "sight_m": 60,
+        "hearing_m": 50,
+        "smell_m": 120,
+        "morale": 55
+      },
+      "attacks": [
+        {
+          "id": "pounce",
+          "as_family": "unarmed",
+          "reach_m": 6.0,
+          "windup_s": 0.5,
+          "damage_mult": 1.2,
+          "knockdown": true
+        },
+        {
+          "id": "rake",
+          "as_family": "blade",
+          "reach_m": 1.4,
+          "windup_s": 0.4,
+          "damage_mult": 1.0
+        },
+        {
+          "id": "throat_bite",
+          "as_family": "short",
+          "reach_m": 1.0,
+          "windup_s": 0.4,
+          "damage_mult": 1.6,
+          "requires": "target_down"
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 1.2
+        }
+      },
+      "world": {
+        "party_strength_per_head": 1.4,
+        "territory_km": 12,
+        "growth_r": 0.2,
+        "raid_propensity": 0.3,
+        "migrate_propensity": 0.4,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "drag marks",
+        "kills hung in trees",
+        "silence of birds"
+      ],
+      "families": [
+        "beast"
+      ]
+    },
+    "great_beast": {
+      "doc": "Huge omnivores and grazers that are deadly when cornered, hungry or guarding young.",
+      "body": "quadruped_heavy",
+      "size": "large",
+      "tier": 2,
+      "temperament": [
+        50,
+        -10,
+        0,
+        20,
+        0,
+        0,
+        0,
+        60
+      ],
+      "behaviours": [
+        "den_life",
+        "forage",
+        "guard_lair",
+        "hibernate",
+        "flee_fire"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        2
+      ],
+      "diet": "omnivore",
+      "activity": "diurnal",
+      "stats": {
+        "health": 260,
+        "damage": 40,
+        "speed_mps": 8.0,
+        "armour": 0.2,
+        "sight_m": 30,
+        "hearing_m": 40,
+        "smell_m": 400,
+        "morale": 70
+      },
+      "attacks": [
+        {
+          "id": "swipe",
+          "as_family": "heavy",
+          "reach_m": 1.8,
+          "windup_s": 0.6,
+          "damage_mult": 1.0,
+          "stagger": true
+        },
+        {
+          "id": "maul",
+          "as_family": "short",
+          "reach_m": 1.2,
+          "windup_s": 0.5,
+          "damage_mult": 1.3
+        },
+        {
+          "id": "charge",
+          "as_family": "unarmed",
+          "reach_m": 8.0,
+          "windup_s": 1.0,
+          "damage_mult": 1.5,
+          "knockdown": true
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 1.1
+        },
+        "resist": {
+          "cold": 0.5
+        }
+      },
+      "world": {
+        "party_strength_per_head": 2.5,
+        "territory_km": 10,
+        "growth_r": 0.15,
+        "raid_propensity": 0.2,
+        "migrate_propensity": 0.3,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "claw scars on bark 2 m up",
+        "overturned logs",
+        "beehives torn open"
+      ],
+      "families": [
+        "beast",
+        "undead"
+      ]
+    },
+    "water_ambusher": {
+      "doc": "Things that wait in water: crocodiles, giant serpents, pike-monsters. The water's edge becomes a place you watch.",
+      "body": "reptile_low",
+      "size": "large",
+      "tier": 2,
+      "temperament": [
+        30,
+        -50,
+        -60,
+        40,
+        0,
+        0,
+        0,
+        -40
+      ],
+      "behaviours": [
+        "water_ambush",
+        "den_life",
+        "guard_lair"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        4
+      ],
+      "diet": "carnivore",
+      "activity": "any",
+      "stats": {
+        "health": 200,
+        "damage": 34,
+        "speed_mps": 3.0,
+        "armour": 0.4,
+        "sight_m": 20,
+        "hearing_m": 30,
+        "smell_m": 80,
+        "morale": 60
+      },
+      "attacks": [
+        {
+          "id": "lunge_bite",
+          "as_family": "short",
+          "reach_m": 2.5,
+          "windup_s": 0.4,
+          "damage_mult": 1.4,
+          "grab": true
+        },
+        {
+          "id": "death_roll",
+          "as_family": "unarmed",
+          "reach_m": 0.5,
+          "windup_s": 1.2,
+          "damage_mult": 2.0,
+          "requires": "grabbed_in_water"
+        },
+        {
+          "id": "tail_slap",
+          "as_family": "heavy",
+          "reach_m": 2.0,
+          "windup_s": 0.5,
+          "damage_mult": 0.7,
+          "knockdown": true
+        }
+      ],
+      "matter": {
+        "resist": {
+          "cut": 0.7,
+          "pierce": 0.7
+        },
+        "weak": {
+          "cold": 1.5,
+          "charge": 1.4
+        },
+        "notes": "cold-blooded: Frost slows it to a crawl; Storm in its water is deadly to it AND you"
+      },
+      "world": {
+        "party_strength_per_head": 1.8,
+        "territory_km": 4,
+        "growth_r": 0.2,
+        "raid_propensity": 0.15,
+        "migrate_propensity": 0.2,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "slides in the mud bank",
+        "eyes in the water",
+        "livestock that won't drink"
+      ],
+      "families": [
+        "beast",
+        "dragon"
+      ]
+    },
+    "deep_lurker": {
+      "doc": "Sea and lake giants that attack boats rather than people. A reason to fear the crossing.",
+      "body": "aquatic",
+      "size": "huge",
+      "tier": 3,
+      "temperament": [
+        40,
+        -40,
+        -30,
+        50,
+        0,
+        0,
+        0,
+        20
+      ],
+      "behaviours": [
+        "water_ambush",
+        "guard_lair"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        1
+      ],
+      "diet": "carnivore",
+      "activity": "any",
+      "stats": {
+        "health": 600,
+        "damage": 50,
+        "speed_mps": 6.0,
+        "armour": 0.3,
+        "sight_m": 40,
+        "hearing_m": 200,
+        "smell_m": 0,
+        "morale": 70
+      },
+      "attacks": [
+        {
+          "id": "ram_boat",
+          "as_family": "heavy",
+          "reach_m": 4.0,
+          "windup_s": 1.5,
+          "damage_mult": 1.5,
+          "targets": "vessel"
+        },
+        {
+          "id": "drag_under",
+          "as_family": "unarmed",
+          "reach_m": 3.0,
+          "windup_s": 0.8,
+          "damage_mult": 1.0,
+          "grab": true
+        },
+        {
+          "id": "tentacle_sweep",
+          "as_family": "heavy",
+          "reach_m": 6.0,
+          "windup_s": 0.9,
+          "damage_mult": 0.8,
+          "knockdown": true
+        }
+      ],
+      "matter": {
+        "weak": {
+          "charge": 1.6
+        },
+        "resist": {
+          "heat": 0.5,
+          "water": 0.0
+        }
+      },
+      "world": {
+        "party_strength_per_head": 5.0,
+        "territory_km": 6,
+        "growth_r": 0.05,
+        "raid_propensity": 0.05,
+        "migrate_propensity": 0.1,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "capsized boats",
+        "fishing nets torn through",
+        "fish-price spikes when fishers stay home"
+      ],
+      "families": [
+        "beast",
+        "aberration"
+      ]
+    },
+    "burrower": {
+      "doc": "Hunts by vibration under sand or soil: walk softly or run fast.",
+      "body": "serpentine",
+      "size": "huge",
+      "tier": 3,
+      "temperament": [
+        50,
+        -50,
+        0,
+        60,
+        0,
+        0,
+        0,
+        10
+      ],
+      "behaviours": [
+        "burrow_strike",
+        "forage"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        2
+      ],
+      "diet": "carnivore",
+      "activity": "any",
+      "stats": {
+        "health": 500,
+        "damage": 60,
+        "speed_mps": 7.0,
+        "armour": 0.35,
+        "sight_m": 0,
+        "hearing_m": 0,
+        "smell_m": 0,
+        "morale": 80
+      },
+      "attacks": [
+        {
+          "id": "burst_swallow",
+          "as_family": "unarmed",
+          "reach_m": 3.0,
+          "windup_s": 1.0,
+          "damage_mult": 2.5,
+          "grab": true
+        },
+        {
+          "id": "thrash",
+          "as_family": "heavy",
+          "reach_m": 5.0,
+          "windup_s": 0.8,
+          "damage_mult": 1.0,
+          "knockdown": true
+        }
+      ],
+      "matter": {
+        "weak": {
+          "water": 1.4,
+          "cold": 1.3
+        },
+        "resist": {
+          "heat": 0.4
+        }
+      },
+      "world": {
+        "party_strength_per_head": 4.0,
+        "territory_km": 20,
+        "growth_r": 0.05,
+        "raid_propensity": 0.05,
+        "migrate_propensity": 0.4,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "travelling bulges in the dunes",
+        "caravans that vanish without tracks"
+      ],
+      "families": [
+        "beast"
+      ]
+    },
+    "hive": {
+      "doc": "A queen and her brood in a built nest. The nest IS the monster: kill the queen or burn the nest.",
+      "body": "insectoid_6_swarm",
+      "size": "small",
+      "tier": 2,
+      "temperament": [
+        60,
+        -30,
+        0,
+        0,
+        0,
+        0,
+        100,
+        60
+      ],
+      "behaviours": [
+        "nest_brood",
+        "swarm",
+        "guard_lair",
+        "forage"
+      ],
+      "social": "colony",
+      "group_size": [
+        20,
+        200
+      ],
+      "diet": "omnivore",
+      "activity": "diurnal",
+      "stats": {
+        "health": 8,
+        "damage": 4,
+        "speed_mps": 6.0,
+        "armour": 0.0,
+        "sight_m": 15,
+        "hearing_m": 20,
+        "smell_m": 60,
+        "morale": 100
+      },
+      "attacks": [
+        {
+          "id": "sting",
+          "as_family": "short",
+          "reach_m": 0.5,
+          "windup_s": 0.4,
+          "damage_mult": 1.0,
+          "applies": "venom"
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 2.5,
+          "water": 1.5
+        },
+        "repelled_by": [
+          {
+            "field": "smoke",
+            "doc": "smoke calms the hive (beekeepers know)"
+          }
+        ]
+      },
+      "world": {
+        "party_strength_per_head": 0.05,
+        "territory_km": 2,
+        "growth_r": 0.6,
+        "raid_propensity": 0.1,
+        "migrate_propensity": 0.0,
+        "capacity_mult": 1.5,
+        "notes": "party strength counts the swarm as one unit per 20"
+      },
+      "tells": [
+        "droning",
+        "a nest structure you can see from a distance",
+        "stung livestock"
+      ],
+      "families": [
+        "beast"
+      ]
+    },
+    "swarm": {
+      "doc": "Bats, crows, rats, moths: one mind, many bodies. A nuisance until there are hundreds.",
+      "body": "swarm_cloud",
+      "size": "tiny",
+      "tier": 1,
+      "temperament": [
+        -20,
+        -20,
+        0,
+        70,
+        0,
+        0,
+        60,
+        0
+      ],
+      "behaviours": [
+        "swarm",
+        "scavenge_dead",
+        "den_life",
+        "flee_fire"
+      ],
+      "social": "swarm",
+      "group_size": [
+        12,
+        60
+      ],
+      "diet": "scavenger",
+      "activity": "crepuscular",
+      "stats": {
+        "health": 4,
+        "damage": 2,
+        "speed_mps": 8.0,
+        "armour": 0.0,
+        "sight_m": 20,
+        "hearing_m": 40,
+        "smell_m": 80,
+        "morale": 20
+      },
+      "attacks": [
+        {
+          "id": "peck_bite",
+          "as_family": "short",
+          "reach_m": 0.4,
+          "windup_s": 0.4,
+          "damage_mult": 1.0
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 2.0
+        }
+      },
+      "world": {
+        "party_strength_per_head": 0.02,
+        "territory_km": 3,
+        "growth_r": 0.8,
+        "raid_propensity": 0.1,
+        "migrate_propensity": 0.8,
+        "capacity_mult": 2.0
+      },
+      "tells": [
+        "the sky darkening at dusk",
+        "droppings",
+        "a crowd of birds over a battlefield"
+      ],
+      "families": [
+        "beast",
+        "fey"
+      ]
+    },
+    "web_weaver": {
+      "doc": "Builds its hunting ground out of MatterSim web. Fire and blades are the answer.",
+      "body": "insectoid_8",
+      "size": "large",
+      "tier": 2,
+      "temperament": [
+        -10,
+        -60,
+        -80,
+        50,
+        0,
+        0,
+        0,
+        -50
+      ],
+      "behaviours": [
+        "web_trap",
+        "den_life",
+        "nest_brood",
+        "guard_lair"
+      ],
+      "social": "group",
+      "group_size": [
+        1,
+        6
+      ],
+      "diet": "carnivore",
+      "activity": "nocturnal",
+      "stats": {
+        "health": 90,
+        "damage": 18,
+        "speed_mps": 6.0,
+        "armour": 0.25,
+        "sight_m": 15,
+        "hearing_m": 20,
+        "smell_m": 0,
+        "morale": 50
+      },
+      "attacks": [
+        {
+          "id": "fang",
+          "as_family": "short",
+          "reach_m": 1.2,
+          "windup_s": 0.4,
+          "damage_mult": 1.0,
+          "applies": "venom"
+        },
+        {
+          "id": "web_shot",
+          "as_family": "ranged",
+          "reach_m": 10.0,
+          "windup_s": 0.6,
+          "damage_mult": 0.0,
+          "applies": "snared"
+        },
+        {
+          "id": "drop",
+          "as_family": "unarmed",
+          "reach_m": 6.0,
+          "windup_s": 0.4,
+          "damage_mult": 1.2,
+          "from_above": true
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 1.8,
+          "crush": 1.3
+        },
+        "body_material": "mon_chitin"
+      },
+      "world": {
+        "party_strength_per_head": 1.0,
+        "territory_km": 2,
+        "growth_r": 0.4,
+        "raid_propensity": 0.05,
+        "migrate_propensity": 0.1,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "sheets of web across paths",
+        "wrapped bundles",
+        "dry husks of animals"
+      ],
+      "families": [
+        "beast",
+        "aberration"
+      ]
+    },
+    "sky_raptor": {
+      "doc": "Great fliers that hunt from above and carry off what they catch. The danger is the drop.",
+      "body": "avian_large",
+      "size": "large",
+      "tier": 2,
+      "temperament": [
+        50,
+        -20,
+        0,
+        40,
+        0,
+        0,
+        0,
+        30
+      ],
+      "behaviours": [
+        "swoop_carry",
+        "guard_lair",
+        "nest_brood",
+        "raid_settlement"
+      ],
+      "social": "pair",
+      "group_size": [
+        1,
+        4
+      ],
+      "diet": "carnivore",
+      "activity": "diurnal",
+      "stats": {
+        "health": 140,
+        "damage": 24,
+        "speed_mps": 16.0,
+        "armour": 0.1,
+        "sight_m": 200,
+        "hearing_m": 40,
+        "smell_m": 0,
+        "morale": 55
+      },
+      "attacks": [
+        {
+          "id": "talon_grab",
+          "as_family": "unarmed",
+          "reach_m": 2.0,
+          "windup_s": 0.5,
+          "damage_mult": 1.0,
+          "grab": true,
+          "carry": true
+        },
+        {
+          "id": "beak",
+          "as_family": "short",
+          "reach_m": 1.2,
+          "windup_s": 0.4,
+          "damage_mult": 1.1
+        },
+        {
+          "id": "wing_buffet",
+          "as_family": "unarmed",
+          "reach_m": 2.5,
+          "windup_s": 0.4,
+          "damage_mult": 0.5,
+          "shove": 6
+        }
+      ],
+      "matter": {
+        "weak": {
+          "pierce": 1.4,
+          "charge": 1.2
+        }
+      },
+      "world": {
+        "party_strength_per_head": 1.6,
+        "territory_km": 20,
+        "growth_r": 0.15,
+        "raid_propensity": 0.4,
+        "migrate_propensity": 0.3,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "shadows on the ground",
+        "livestock lost from high pastures",
+        "bones beneath cliffs"
+      ],
+      "families": [
+        "beast"
+      ]
+    },
+    "shapeshifter": {
+      "doc": "People by day, beasts by night. The danger lives inside a settlement and the Chronicle knows who.",
+      "body": "biped_barony",
+      "size": "large",
+      "tier": 3,
+      "temperament": [
+        40,
+        -30,
+        -70,
+        0,
+        0,
+        0,
+        0,
+        60
+      ],
+      "behaviours": [
+        "stalk_ambush",
+        "hunt_pack",
+        "raid_settlement"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        3
+      ],
+      "diet": "carnivore",
+      "activity": "nocturnal",
+      "stats": {
+        "health": 180,
+        "damage": 30,
+        "speed_mps": 10.0,
+        "armour": 0.15,
+        "sight_m": 50,
+        "hearing_m": 60,
+        "smell_m": 400,
+        "morale": 65
+      },
+      "attacks": [
+        {
+          "id": "claw_flurry",
+          "as_family": "blade",
+          "reach_m": 1.5,
+          "windup_s": 0.4,
+          "damage_mult": 1.0,
+          "chain": 3
+        },
+        {
+          "id": "bite",
+          "as_family": "short",
+          "reach_m": 1.1,
+          "windup_s": 0.4,
+          "damage_mult": 1.4,
+          "applies": "curse_beast_shape"
+        }
+      ],
+      "matter": {
+        "weak": {
+          "sanctity": 1.5
+        },
+        "notes": "regenerates except from wounds by its theme-weakness material tag ('silver' in fantasy) and Flame",
+        "regenerates": {
+          "rate_per_s": 2.0,
+          "unless_tags": [
+            "bane_metal"
+          ],
+          "unless_substances": [
+            "heat"
+          ]
+        }
+      },
+      "world": {
+        "party_strength_per_head": 2.0,
+        "territory_km": 6,
+        "growth_r": 0.05,
+        "raid_propensity": 0.3,
+        "migrate_propensity": 0.1,
+        "capacity_mult": 1.0,
+        "notes": "a shapeshifter is a hidden Person row (HIDDEN_IDENTITY flag) living in a settlement household"
+      },
+      "tells": [
+        "savaged livestock on full-moon nights",
+        "a villager with fresh scratches",
+        "a dog that won't go near one house"
+      ],
+      "families": [
+        "beast"
+      ]
+    },
+    "vermin_horde": {
+      "doc": "Rats and their kin: the monster of famine, plague and abandoned places.",
+      "body": "swarm_cloud",
+      "size": "small",
+      "tier": 1,
+      "temperament": [
+        -40,
+        -20,
+        -30,
+        90,
+        0,
+        0,
+        30,
+        0
+      ],
+      "behaviours": [
+        "swarm",
+        "forage",
+        "raid_settlement",
+        "flee_fire",
+        "den_life"
+      ],
+      "social": "swarm",
+      "group_size": [
+        10,
+        80
+      ],
+      "diet": "omnivore",
+      "activity": "nocturnal",
+      "stats": {
+        "health": 6,
+        "damage": 3,
+        "speed_mps": 5.0,
+        "armour": 0.0,
+        "sight_m": 6,
+        "hearing_m": 20,
+        "smell_m": 60,
+        "morale": 15
+      },
+      "attacks": [
+        {
+          "id": "nip",
+          "as_family": "short",
+          "reach_m": 0.3,
+          "windup_s": 0.4,
+          "damage_mult": 1.0,
+          "applies": "illness_chance"
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 1.5,
+          "water": 1.3
+        }
+      },
+      "world": {
+        "party_strength_per_head": 0.03,
+        "territory_km": 1,
+        "growth_r": 1.0,
+        "raid_propensity": 0.7,
+        "migrate_propensity": 0.9,
+        "capacity_mult": 3.0,
+        "notes": "growth follows settlement food stock and corpse count, not wilderness prey"
+      },
+      "tells": [
+        "gnawed sacks",
+        "droppings in the granary",
+        "rats in daylight (a bad sign)"
+      ],
+      "families": [
+        "beast"
+      ]
+    },
+    "bloodsucker": {
+      "doc": "Leeches and drinkers: weak alone, a slow drain that makes wading a decision.",
+      "body": "aquatic",
+      "size": "small",
+      "tier": 1,
+      "temperament": [
+        -10,
+        -30,
+        0,
+        80,
+        0,
+        0,
+        0,
+        0
+      ],
+      "behaviours": [
+        "water_ambush"
+      ],
+      "social": "group",
+      "group_size": [
+        3,
+        12
+      ],
+      "diet": "blood",
+      "activity": "any",
+      "stats": {
+        "health": 20,
+        "damage": 3,
+        "speed_mps": 2.0,
+        "armour": 0.0,
+        "sight_m": 2,
+        "hearing_m": 10,
+        "smell_m": 20,
+        "morale": 100
+      },
+      "attacks": [
+        {
+          "id": "latch",
+          "as_family": "short",
+          "reach_m": 0.3,
+          "windup_s": 0.4,
+          "damage_mult": 0.3,
+          "applies": "drain"
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 1.5
+        },
+        "repelled_by": [
+          {
+            "tag": "salt",
+            "doc": "salt makes them drop off; carrying it is a choice"
+          }
+        ]
+      },
+      "world": {
+        "party_strength_per_head": 0.05,
+        "territory_km": 1,
+        "growth_r": 0.6,
+        "raid_propensity": 0.0,
+        "migrate_propensity": 0.2,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "leeches on wading animals",
+        "pale herders"
+      ],
+      "families": [
+        "beast"
+      ]
+    },
+    "goblinkin": {
+      "doc": "Small clever tribes: thieves, raiders, traders and builders with their own culture. Can be fought, bribed, hired or befriended.",
+      "body": "biped_barony",
+      "size": "medium",
+      "tier": 1,
+      "temperament": [
+        -10,
+        -20,
+        -40,
+        70,
+        10,
+        40,
+        20,
+        30
+      ],
+      "behaviours": [
+        "tribal_life",
+        "steal_trinkets",
+        "raid_settlement",
+        "den_life",
+        "call_allies"
+      ],
+      "social": "tribe",
+      "group_size": [
+        4,
+        40
+      ],
+      "diet": "omnivore",
+      "activity": "nocturnal",
+      "stats": {
+        "health": 45,
+        "damage": 12,
+        "speed_mps": 5.5,
+        "armour": 0.1,
+        "sight_m": 30,
+        "hearing_m": 40,
+        "smell_m": 20,
+        "morale": 35
+      },
+      "attacks": [
+        {
+          "id": "stab",
+          "as_family": "short",
+          "reach_m": 1.0,
+          "windup_s": 0.4,
+          "damage_mult": 1.0
+        },
+        {
+          "id": "sling",
+          "as_family": "ranged",
+          "reach_m": 25,
+          "windup_s": 0.8,
+          "damage_mult": 0.6
+        },
+        {
+          "id": "torch_throw",
+          "as_family": "ranged",
+          "reach_m": 12,
+          "windup_s": 1.0,
+          "damage_mult": 0.3,
+          "applies": "ignite"
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 1.0
+        },
+        "notes": "light-averse: daylight -20% morale"
+      },
+      "world": {
+        "party_strength_per_head": 0.4,
+        "territory_km": 6,
+        "growth_r": 0.4,
+        "raid_propensity": 0.6,
+        "migrate_propensity": 0.5,
+        "capacity_mult": 1.5,
+        "notes": "a MonsterTribe faction (SIM_CONTRACT §6.7) with a chief Person"
+      },
+      "tells": [
+        "warren doors in banks",
+        "totems of stolen junk",
+        "missing tools",
+        "small boot prints"
+      ],
+      "families": [
+        "goblinoid"
+      ]
+    },
+    "troll": {
+      "doc": "Big, dim, regenerating and bound by rules (noon, tolls, riddles). Fightable with wits, deadly with fists.",
+      "body": "biped_barony",
+      "size": "huge",
+      "tier": 3,
+      "temperament": [
+        60,
+        -30,
+        20,
+        60,
+        0,
+        0,
+        0,
+        50
+      ],
+      "behaviours": [
+        "toll_keeper",
+        "guard_lair",
+        "sun_stone",
+        "raid_settlement",
+        "forage"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        3
+      ],
+      "diet": "omnivore",
+      "activity": "nocturnal",
+      "stats": {
+        "health": 420,
+        "damage": 45,
+        "speed_mps": 5.0,
+        "armour": 0.3,
+        "sight_m": 25,
+        "hearing_m": 30,
+        "smell_m": 150,
+        "morale": 75
+      },
+      "attacks": [
+        {
+          "id": "club",
+          "as_family": "heavy",
+          "reach_m": 2.6,
+          "windup_s": 0.9,
+          "damage_mult": 1.2,
+          "stagger": true
+        },
+        {
+          "id": "grab_throw",
+          "as_family": "unarmed",
+          "reach_m": 2.0,
+          "windup_s": 1.0,
+          "damage_mult": 0.8,
+          "grab": true,
+          "throw_m": 8
+        },
+        {
+          "id": "stomp",
+          "as_family": "heavy",
+          "reach_m": 1.5,
+          "windup_s": 0.7,
+          "damage_mult": 1.0
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 1.6
+        },
+        "regenerates": {
+          "rate_per_s": 4.0,
+          "unless_substances": [
+            "heat",
+            "rot"
+          ]
+        },
+        "day_state": {
+          "light_above": 0.7,
+          "effect": "petrify"
+        }
+      },
+      "world": {
+        "party_strength_per_head": 4.0,
+        "territory_km": 5,
+        "growth_r": 0.05,
+        "raid_propensity": 0.3,
+        "migrate_propensity": 0.2,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "huge footprints",
+        "a heap of bones and tolls under a bridge",
+        "boulders moved"
+      ],
+      "families": [
+        "giant"
+      ]
+    },
+    "giant": {
+      "doc": "Hill-sized people with their own grudges and graves. Throwing boulders makes them artillery: cause attribution counts.",
+      "body": "biped_giant",
+      "size": "colossal",
+      "tier": 4,
+      "temperament": [
+        60,
+        0,
+        30,
+        30,
+        20,
+        10,
+        0,
+        40
+      ],
+      "behaviours": [
+        "guard_lair",
+        "raid_settlement",
+        "forage",
+        "bargain"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        2
+      ],
+      "diet": "omnivore",
+      "activity": "diurnal",
+      "stats": {
+        "health": 1400,
+        "damage": 90,
+        "speed_mps": 6.0,
+        "armour": 0.35,
+        "sight_m": 120,
+        "hearing_m": 80,
+        "smell_m": 0,
+        "morale": 85
+      },
+      "attacks": [
+        {
+          "id": "stomp",
+          "as_family": "heavy",
+          "reach_m": 3.0,
+          "windup_s": 1.2,
+          "damage_mult": 1.0,
+          "area_m": 3,
+          "knockdown": true
+        },
+        {
+          "id": "sweep",
+          "as_family": "heavy",
+          "reach_m": 6.0,
+          "windup_s": 1.4,
+          "damage_mult": 1.2,
+          "knockdown": true
+        },
+        {
+          "id": "boulder",
+          "as_family": "ranged",
+          "reach_m": 80,
+          "windup_s": 2.0,
+          "damage_mult": 2.0,
+          "area_m": 4,
+          "destroys": "timber_walls"
+        }
+      ],
+      "matter": {
+        "weak": {
+          "crush": 0.8,
+          "pierce": 0.7
+        },
+        "notes": "legs are the weak zone: hamstring to topple (body-zone multiplier x2 on legs)"
+      },
+      "world": {
+        "party_strength_per_head": 12.0,
+        "territory_km": 25,
+        "growth_r": 0.02,
+        "raid_propensity": 0.2,
+        "migrate_propensity": 0.3,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "boulders in fields",
+        "giant cairns on passes",
+        "ground shaking"
+      ],
+      "families": [
+        "giant"
+      ]
+    },
+    "wyvern": {
+      "doc": "Two-legged dragons that dive from cliffs and poison. A dragon you can survive at level one, if you run.",
+      "body": "dragon_winged",
+      "size": "huge",
+      "tier": 3,
+      "temperament": [
+        60,
+        -50,
+        0,
+        60,
+        0,
+        0,
+        0,
+        60
+      ],
+      "behaviours": [
+        "swoop_carry",
+        "guard_lair",
+        "raid_settlement",
+        "nest_brood"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        2
+      ],
+      "diet": "carnivore",
+      "activity": "diurnal",
+      "stats": {
+        "health": 500,
+        "damage": 45,
+        "speed_mps": 14.0,
+        "armour": 0.45,
+        "sight_m": 150,
+        "hearing_m": 60,
+        "smell_m": 0,
+        "morale": 75
+      },
+      "attacks": [
+        {
+          "id": "tail_sting",
+          "as_family": "short",
+          "reach_m": 4.0,
+          "windup_s": 0.7,
+          "damage_mult": 1.2,
+          "applies": "venom"
+        },
+        {
+          "id": "dive_strike",
+          "as_family": "unarmed",
+          "reach_m": 3.0,
+          "windup_s": 0.6,
+          "damage_mult": 1.5,
+          "knockdown": true
+        },
+        {
+          "id": "bite",
+          "as_family": "short",
+          "reach_m": 2.0,
+          "windup_s": 0.4,
+          "damage_mult": 1.0
+        }
+      ],
+      "matter": {
+        "resist": {
+          "heat": 0.6
+        },
+        "weak": {
+          "pierce": 1.2
+        },
+        "body_material": "mon_scale"
+      },
+      "world": {
+        "party_strength_per_head": 6.0,
+        "territory_km": 25,
+        "growth_r": 0.04,
+        "raid_propensity": 0.4,
+        "migrate_propensity": 0.3,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "scorched/poisoned carcasses",
+        "a shadow over the canyon",
+        "nest on a pinnacle"
+      ],
+      "families": [
+        "dragon"
+      ]
+    },
+    "drake": {
+      "doc": "Four-legged dragons with an element. A hoard, a lair and an elemental breath that MatterSim makes real.",
+      "body": "dragon_winged",
+      "size": "huge",
+      "tier": 4,
+      "temperament": [
+        70,
+        -40,
+        -20,
+        95,
+        0,
+        60,
+        0,
+        60
+      ],
+      "behaviours": [
+        "guard_lair",
+        "raid_settlement",
+        "nest_brood",
+        "bargain"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        1
+      ],
+      "diet": "carnivore",
+      "activity": "diurnal",
+      "stats": {
+        "health": 900,
+        "damage": 60,
+        "speed_mps": 12.0,
+        "armour": 0.6,
+        "sight_m": 200,
+        "hearing_m": 80,
+        "smell_m": 300,
+        "morale": 90
+      },
+      "attacks": [
+        {
+          "id": "breath",
+          "as_family": "ranged",
+          "reach_m": 14,
+          "windup_s": 1.4,
+          "damage_mult": 1.5,
+          "form": "cone",
+          "emits": true
+        },
+        {
+          "id": "bite",
+          "as_family": "short",
+          "reach_m": 2.5,
+          "windup_s": 0.5,
+          "damage_mult": 1.4
+        },
+        {
+          "id": "tail_sweep",
+          "as_family": "heavy",
+          "reach_m": 5.0,
+          "windup_s": 0.8,
+          "damage_mult": 1.0,
+          "knockdown": true
+        },
+        {
+          "id": "wing_buffet",
+          "as_family": "unarmed",
+          "reach_m": 6.0,
+          "windup_s": 0.6,
+          "damage_mult": 0.3,
+          "shove": 10
+        }
+      ],
+      "matter": {
+        "body_material": "mon_scale",
+        "resist": {
+          "cut": 0.6,
+          "pierce": 0.6
+        }
+      },
+      "world": {
+        "party_strength_per_head": 15.0,
+        "territory_km": 30,
+        "growth_r": 0.01,
+        "raid_propensity": 0.35,
+        "migrate_propensity": 0.1,
+        "capacity_mult": 1.0,
+        "notes": "a drake is always a notable (Person row, body token 'drake'): name, hoard, grudges"
+      },
+      "tells": [
+        "scorched hillsides",
+        "missing herds",
+        "a hoard rumour in every tavern within 30 km"
+      ],
+      "families": [
+        "dragon"
+      ]
+    },
+    "great_wyrm": {
+      "doc": "Legless world-shapers: ice or magma. Encounters are set pieces around their element.",
+      "body": "wyrm",
+      "size": "colossal",
+      "tier": 5,
+      "temperament": [
+        80,
+        -50,
+        0,
+        80,
+        0,
+        40,
+        0,
+        20
+      ],
+      "behaviours": [
+        "guard_lair",
+        "burrow_strike",
+        "bargain"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        1
+      ],
+      "diet": "carnivore",
+      "activity": "any",
+      "stats": {
+        "health": 2400,
+        "damage": 90,
+        "speed_mps": 9.0,
+        "armour": 0.6,
+        "sight_m": 120,
+        "hearing_m": 200,
+        "smell_m": 0,
+        "morale": 100
+      },
+      "attacks": [
+        {
+          "id": "breath",
+          "as_family": "ranged",
+          "reach_m": 20,
+          "windup_s": 2.0,
+          "damage_mult": 2.0,
+          "form": "cone",
+          "emits": true
+        },
+        {
+          "id": "coil_crush",
+          "as_family": "unarmed",
+          "reach_m": 4.0,
+          "windup_s": 1.5,
+          "damage_mult": 2.0,
+          "grab": true
+        },
+        {
+          "id": "surface_burst",
+          "as_family": "heavy",
+          "reach_m": 6.0,
+          "windup_s": 1.2,
+          "damage_mult": 1.5,
+          "area_m": 6,
+          "knockdown": true
+        }
+      ],
+      "matter": {
+        "body_material": "mon_scale"
+      },
+      "world": {
+        "party_strength_per_head": 30.0,
+        "territory_km": 40,
+        "growth_r": 0.005,
+        "raid_propensity": 0.1,
+        "migrate_propensity": 0.05,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "the element itself misbehaves (rivers freeze in summer, fissures glow)",
+        "a legend with a date (Event log)"
+      ],
+      "families": [
+        "dragon"
+      ]
+    },
+    "restless_dead": {
+      "doc": "Shambling dead: risen corpses that walk, hunger and are undone by sanctity. Their kind depends on how they died and where (ash, peat, sea, sand).",
+      "body": "biped_barony",
+      "size": "large",
+      "tier": 1,
+      "temperament": [
+        80,
+        -80,
+        0,
+        40,
+        -100,
+        0,
+        0,
+        -60
+      ],
+      "behaviours": [
+        "rise_at_night",
+        "forage",
+        "raid_settlement",
+        "scavenge_dead"
+      ],
+      "social": "horde",
+      "group_size": [
+        3,
+        20
+      ],
+      "diet": "flesh",
+      "activity": "nocturnal",
+      "stats": {
+        "health": 70,
+        "damage": 16,
+        "speed_mps": 1.6,
+        "armour": 0.1,
+        "sight_m": 20,
+        "hearing_m": 40,
+        "smell_m": 40,
+        "morale": 100
+      },
+      "attacks": [
+        {
+          "id": "claw",
+          "as_family": "blade",
+          "reach_m": 1.2,
+          "windup_s": 0.6,
+          "damage_mult": 1.0
+        },
+        {
+          "id": "grab_bite",
+          "as_family": "short",
+          "reach_m": 1.0,
+          "windup_s": 0.9,
+          "damage_mult": 1.3,
+          "grab": true
+        }
+      ],
+      "matter": {
+        "weak": {
+          "sanctity": 2.5,
+          "heat": 1.3,
+          "crush": 1.3
+        },
+        "resist": {
+          "pierce": 0.5,
+          "mind": 0.0,
+          "cold": 0.5
+        },
+        "repelled_by": [
+          {
+            "field": "sanctity",
+            "above": 0.3,
+            "doc": "will not cross consecrated ground; crumbles slowly on it (mon_gravebone)"
+          }
+        ],
+        "body_material": "mon_gravebone"
+      },
+      "world": {
+        "party_strength_per_head": 0.5,
+        "territory_km": 3,
+        "growth_r": 0.0,
+        "raid_propensity": 0.4,
+        "migrate_propensity": 0.5,
+        "capacity_mult": 1.0,
+        "notes": "does not breed: grows only by RISING (sim responses: battlefields, plague, cursed ground, unburied dead)"
+      },
+      "tells": [
+        "open graves",
+        "a smell",
+        "dogs howling at the churchyard",
+        "shuffling footprints toward the village"
+      ],
+      "families": [
+        "undead"
+      ]
+    },
+    "barrow_lord": {
+      "doc": "Armed dead with will: the barrow-king's retainers, frost-touched draugr, soldiers still fighting. They guard and they remember.",
+      "body": "biped_barony",
+      "size": "large",
+      "tier": 3,
+      "temperament": [
+        90,
+        -60,
+        40,
+        60,
+        -80,
+        40,
+        100,
+        -40
+      ],
+      "behaviours": [
+        "guard_lair",
+        "rise_at_night",
+        "formation_fight",
+        "haunt_site"
+      ],
+      "social": "warband",
+      "group_size": [
+        1,
+        8
+      ],
+      "diet": "none",
+      "activity": "nocturnal",
+      "stats": {
+        "health": 180,
+        "damage": 30,
+        "speed_mps": 3.5,
+        "armour": 0.45,
+        "sight_m": 40,
+        "hearing_m": 40,
+        "smell_m": 0,
+        "morale": 100
+      },
+      "attacks": [
+        {
+          "id": "blade_swing",
+          "as_family": "blade",
+          "reach_m": 1.6,
+          "windup_s": 0.5,
+          "damage_mult": 1.0
+        },
+        {
+          "id": "shield_bash",
+          "as_family": "unarmed",
+          "reach_m": 1.0,
+          "windup_s": 0.4,
+          "damage_mult": 0.5,
+          "stagger": true
+        },
+        {
+          "id": "chill_touch",
+          "as_family": "unarmed",
+          "reach_m": 1.0,
+          "windup_s": 0.7,
+          "damage_mult": 0.8,
+          "emits": {
+            "substance": "cold",
+            "form": "touch"
+          }
+        }
+      ],
+      "matter": {
+        "weak": {
+          "sanctity": 2.0,
+          "heat": 1.2
+        },
+        "resist": {
+          "cold": 0.0,
+          "mind": 0.0,
+          "pierce": 0.6
+        },
+        "repelled_by": [
+          {
+            "field": "sanctity",
+            "above": 0.5
+          }
+        ]
+      },
+      "world": {
+        "party_strength_per_head": 2.0,
+        "territory_km": 2,
+        "growth_r": 0.0,
+        "raid_propensity": 0.1,
+        "migrate_propensity": 0.0,
+        "capacity_mult": 1.0,
+        "notes": "bound to its burial site: never migrates; robbing the grave goods is what wakes it"
+      },
+      "tells": [
+        "grave goods glinting in an opened mound",
+        "cold blue eye-lights in the dark",
+        "the clink of mail at night"
+      ],
+      "families": [
+        "undead"
+      ]
+    },
+    "arch_undead": {
+      "doc": "Undead powers: liches, plague lords, animated dragon bones. Each is the HEART of something larger (a blight, a cult, a necropolis).",
+      "body": "biped_barony",
+      "size": "large",
+      "tier": 5,
+      "temperament": [
+        60,
+        -90,
+        -60,
+        40,
+        -100,
+        100,
+        -40,
+        -70
+      ],
+      "behaviours": [
+        "guard_lair",
+        "possess_or_charm",
+        "curse",
+        "bargain"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        1
+      ],
+      "diet": "souls",
+      "activity": "nocturnal",
+      "stats": {
+        "health": 800,
+        "damage": 50,
+        "speed_mps": 4.0,
+        "armour": 0.4,
+        "sight_m": 80,
+        "hearing_m": 80,
+        "smell_m": 0,
+        "morale": 100
+      },
+      "attacks": [
+        {
+          "id": "death_bolt",
+          "as_family": "ranged",
+          "reach_m": 30,
+          "windup_s": 1.2,
+          "damage_mult": 1.5,
+          "emits": {
+            "substance": "rot",
+            "form": "bolt"
+          }
+        },
+        {
+          "id": "raise_dead",
+          "as_family": "ranged",
+          "reach_m": 20,
+          "windup_s": 3.0,
+          "damage_mult": 0.0,
+          "summons": "restless_dead"
+        },
+        {
+          "id": "fear_wave",
+          "as_family": "ranged",
+          "reach_m": 15,
+          "windup_s": 2.0,
+          "damage_mult": 0.0,
+          "emits": {
+            "substance": "mind",
+            "form": "wave"
+          }
+        }
+      ],
+      "matter": {
+        "weak": {
+          "sanctity": 2.0
+        },
+        "resist": {
+          "cold": 0.0,
+          "rot": 0.0,
+          "mind": 0.0
+        },
+        "notes": "always a notable; killing it emits a world Event (cleansing starts, necropolis quiets)"
+      },
+      "world": {
+        "party_strength_per_head": 25.0,
+        "territory_km": 30,
+        "growth_r": 0.0,
+        "raid_propensity": 0.2,
+        "migrate_propensity": 0.0,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "the land around it dies (blight overlay)",
+        "the dead walk in numbers",
+        "a cult recruits in the nearest town"
+      ],
+      "families": [
+        "undead"
+      ]
+    },
+    "dread_hound": {
+      "doc": "Spirit dogs of crossroads and moors: omens that are also predators. Fear is their weapon.",
+      "body": "spirit",
+      "size": "medium",
+      "tier": 2,
+      "temperament": [
+        50,
+        -50,
+        -20,
+        0,
+        -60,
+        0,
+        80,
+        -20
+      ],
+      "behaviours": [
+        "hunt_pack",
+        "haunt_site",
+        "possess_or_charm"
+      ],
+      "social": "pack",
+      "group_size": [
+        1,
+        5
+      ],
+      "diet": "fear",
+      "activity": "nocturnal",
+      "stats": {
+        "health": 80,
+        "damage": 18,
+        "speed_mps": 12.0,
+        "armour": 0.0,
+        "sight_m": 80,
+        "hearing_m": 100,
+        "smell_m": 600,
+        "morale": 100
+      },
+      "attacks": [
+        {
+          "id": "bite",
+          "as_family": "short",
+          "reach_m": 1.2,
+          "windup_s": 0.4,
+          "damage_mult": 1.0
+        },
+        {
+          "id": "fear_howl",
+          "as_family": "ranged",
+          "reach_m": 30,
+          "windup_s": 1.5,
+          "damage_mult": 0.0,
+          "emits": {
+            "substance": "mind",
+            "form": "aura"
+          },
+          "applies": "fear"
+        }
+      ],
+      "matter": {
+        "weak": {
+          "sanctity": 1.8,
+          "heat": 1.2
+        },
+        "resist": {
+          "cut": 0.6,
+          "pierce": 0.6,
+          "cold": 0.0
+        }
+      },
+      "world": {
+        "party_strength_per_head": 1.2,
+        "territory_km": 6,
+        "growth_r": 0.0,
+        "raid_propensity": 0.2,
+        "migrate_propensity": 0.2,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "a dog that has no shadow",
+        "the howl BEFORE a death in the parish (rumour)",
+        "fog that follows the pack"
+      ],
+      "families": [
+        "spirit",
+        "aberration"
+      ]
+    },
+    "hunger_spirit": {
+      "doc": "Spirits of starvation and cold that hunt the desperate. They grow in famine winters.",
+      "body": "spirit",
+      "size": "huge",
+      "tier": 4,
+      "temperament": [
+        60,
+        -100,
+        -60,
+        100,
+        -80,
+        0,
+        0,
+        -30
+      ],
+      "behaviours": [
+        "stalk_ambush",
+        "possess_or_charm",
+        "lure_victim"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        1
+      ],
+      "diet": "flesh",
+      "activity": "nocturnal",
+      "stats": {
+        "health": 500,
+        "damage": 45,
+        "speed_mps": 13.0,
+        "armour": 0.2,
+        "sight_m": 60,
+        "hearing_m": 120,
+        "smell_m": 800,
+        "morale": 100
+      },
+      "attacks": [
+        {
+          "id": "rend",
+          "as_family": "blade",
+          "reach_m": 2.0,
+          "windup_s": 0.4,
+          "damage_mult": 1.3
+        },
+        {
+          "id": "hunger_whisper",
+          "as_family": "ranged",
+          "reach_m": 40,
+          "windup_s": 2.0,
+          "damage_mult": 0.0,
+          "emits": {
+            "substance": "mind",
+            "form": "aura"
+          },
+          "applies": "hunger_curse"
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 2.0,
+          "sanctity": 1.5
+        },
+        "resist": {
+          "cold": 0.0
+        }
+      },
+      "world": {
+        "party_strength_per_head": 5.0,
+        "territory_km": 30,
+        "growth_r": 0.0,
+        "raid_propensity": 0.3,
+        "migrate_propensity": 0.6,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "frost on the inside of doors",
+        "a voice calling a missing person's name",
+        "stripped bones in the snow"
+      ],
+      "families": [
+        "spirit"
+      ]
+    },
+    "haunting": {
+      "doc": "Ghosts and wraiths bound to a wrong: they frighten, they repeat, they can be laid to rest.",
+      "body": "spirit",
+      "size": "large",
+      "tier": 2,
+      "temperament": [
+        0,
+        -20,
+        60,
+        0,
+        -30,
+        0,
+        80,
+        -30
+      ],
+      "behaviours": [
+        "haunt_site",
+        "possess_or_charm"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        3
+      ],
+      "diet": "none",
+      "activity": "nocturnal",
+      "stats": {
+        "health": 100,
+        "damage": 12,
+        "speed_mps": 3.0,
+        "armour": 0.0,
+        "sight_m": 30,
+        "hearing_m": 30,
+        "smell_m": 0,
+        "morale": 100
+      },
+      "attacks": [
+        {
+          "id": "chill_pass",
+          "as_family": "unarmed",
+          "reach_m": 1.0,
+          "windup_s": 0.8,
+          "damage_mult": 0.8,
+          "emits": {
+            "substance": "cold",
+            "form": "touch"
+          }
+        },
+        {
+          "id": "wail",
+          "as_family": "ranged",
+          "reach_m": 20,
+          "windup_s": 2.0,
+          "damage_mult": 0.0,
+          "emits": {
+            "substance": "mind",
+            "form": "aura"
+          },
+          "applies": "fear"
+        }
+      ],
+      "matter": {
+        "weak": {
+          "sanctity": 3.0
+        },
+        "resist": {
+          "cut": 0.0,
+          "crush": 0.0,
+          "pierce": 0.0,
+          "cold": 0.0
+        },
+        "notes": "physical weapons pass through unless blessed/bane-tagged; the REAL solution is resolving its wrong (behaviour haunt_site.resolve)",
+        "body_material": "mon_ectoplasm"
+      },
+      "world": {
+        "party_strength_per_head": 0.5,
+        "territory_km": 0.2,
+        "growth_r": 0.0,
+        "raid_propensity": 0.0,
+        "migrate_propensity": 0.0,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "cold spots (temperature field visible with a Frost-sense)",
+        "objects moved",
+        "the same scene at the same hour"
+      ],
+      "families": [
+        "spirit",
+        "undead"
+      ]
+    },
+    "lure_light": {
+      "doc": "Lights and voices that lead you somewhere deadly. The environment does the killing.",
+      "body": "spirit",
+      "size": "tiny",
+      "tier": 1,
+      "temperament": [
+        -30,
+        -60,
+        -100,
+        0,
+        -20,
+        0,
+        0,
+        -50
+      ],
+      "behaviours": [
+        "lure_victim"
+      ],
+      "social": "group",
+      "group_size": [
+        1,
+        7
+      ],
+      "diet": "none",
+      "activity": "nocturnal",
+      "stats": {
+        "health": 15,
+        "damage": 0,
+        "speed_mps": 4.0,
+        "armour": 0.0,
+        "sight_m": 60,
+        "hearing_m": 30,
+        "smell_m": 0,
+        "morale": 0
+      },
+      "attacks": [],
+      "matter": {
+        "weak": {
+          "water": 1.5,
+          "sanctity": 1.5
+        },
+        "resist": {
+          "heat": 0.0
+        },
+        "notes": "harmless by itself; Tide extinguishes it"
+      },
+      "world": {
+        "party_strength_per_head": 0.1,
+        "territory_km": 1,
+        "growth_r": 0.0,
+        "raid_propensity": 0.0,
+        "migrate_propensity": 0.0,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "lights over the marsh that move against the wind",
+        "a lantern where no one lives"
+      ],
+      "families": [
+        "spirit"
+      ]
+    },
+    "water_fey": {
+      "doc": "Beautiful, lethal water folk: horses that drown riders, singers that wreck boats, guardians of springs. Often bargain first.",
+      "body": "biped_barony",
+      "size": "large",
+      "tier": 3,
+      "temperament": [
+        30,
+        -40,
+        -60,
+        40,
+        0,
+        0,
+        0,
+        -10
+      ],
+      "behaviours": [
+        "lure_victim",
+        "bargain",
+        "guard_lair",
+        "possess_or_charm"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        3
+      ],
+      "diet": "flesh",
+      "activity": "any",
+      "stats": {
+        "health": 160,
+        "damage": 24,
+        "speed_mps": 8.0,
+        "armour": 0.1,
+        "sight_m": 40,
+        "hearing_m": 80,
+        "smell_m": 0,
+        "morale": 60
+      },
+      "attacks": [
+        {
+          "id": "drag_under",
+          "as_family": "unarmed",
+          "reach_m": 2.0,
+          "windup_s": 0.6,
+          "damage_mult": 1.0,
+          "grab": true
+        },
+        {
+          "id": "song_charm",
+          "as_family": "ranged",
+          "reach_m": 40,
+          "windup_s": 2.0,
+          "damage_mult": 0.0,
+          "emits": {
+            "substance": "mind",
+            "form": "aura"
+          },
+          "applies": "charm"
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 1.3,
+          "earth": 1.3
+        },
+        "resist": {
+          "water": 0.0,
+          "cold": 0.5
+        },
+        "notes": "Tide spells heal or strengthen them; dry ground weakens them (-30% when > 20 m from water)"
+      },
+      "world": {
+        "party_strength_per_head": 2.0,
+        "territory_km": 3,
+        "growth_r": 0.02,
+        "raid_propensity": 0.05,
+        "migrate_propensity": 0.0,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "a fine horse grazing alone by the water",
+        "singing on the rocks",
+        "drowned with no struggle"
+      ],
+      "families": [
+        "fey",
+        "aberration"
+      ]
+    },
+    "trickster_fey": {
+      "doc": "Small fey that steal, mislead and punish rudeness. Whimsy with teeth.",
+      "body": "biped_barony",
+      "size": "small",
+      "tier": 1,
+      "temperament": [
+        10,
+        -10,
+        -80,
+        60,
+        -10,
+        0,
+        0,
+        40
+      ],
+      "behaviours": [
+        "steal_trinkets",
+        "lure_victim",
+        "bargain",
+        "flee_iron",
+        "curse"
+      ],
+      "social": "group",
+      "group_size": [
+        1,
+        12
+      ],
+      "diet": "none",
+      "activity": "any",
+      "stats": {
+        "health": 30,
+        "damage": 8,
+        "speed_mps": 9.0,
+        "armour": 0.0,
+        "sight_m": 40,
+        "hearing_m": 60,
+        "smell_m": 0,
+        "morale": 30
+      },
+      "attacks": [
+        {
+          "id": "pinch_prick",
+          "as_family": "short",
+          "reach_m": 0.5,
+          "windup_s": 0.4,
+          "damage_mult": 1.0
+        },
+        {
+          "id": "glamour",
+          "as_family": "ranged",
+          "reach_m": 15,
+          "windup_s": 1.5,
+          "damage_mult": 0.0,
+          "emits": {
+            "substance": "mind",
+            "form": "bolt"
+          },
+          "applies": "confuse"
+        }
+      ],
+      "matter": {
+        "weak": {
+          "bane_iron": 3.0
+        },
+        "resist": {
+          "mind": 0.0
+        },
+        "repelled_by": [
+          {
+            "tag": "metal",
+            "doc": "cold iron (core goods tag 'metal' with the theme flag 'iron')"
+          }
+        ]
+      },
+      "world": {
+        "party_strength_per_head": 0.2,
+        "territory_km": 2,
+        "growth_r": 0.2,
+        "raid_propensity": 0.3,
+        "migrate_propensity": 0.1,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "items moved overnight",
+        "milk soured",
+        "fairy rings in the grass",
+        "a tiny door in a tree root"
+      ],
+      "families": [
+        "fey"
+      ]
+    },
+    "wild_guardian": {
+      "doc": "Spirits of forest, fungus and river that defend their place. Peaceful until the place is harmed; then relentless.",
+      "body": "plant_mass",
+      "size": "huge",
+      "tier": 3,
+      "temperament": [
+        40,
+        40,
+        60,
+        -60,
+        60,
+        0,
+        0,
+        -20
+      ],
+      "behaviours": [
+        "guard_lair",
+        "bargain",
+        "curse",
+        "patrol_territory"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        6
+      ],
+      "diet": "light",
+      "activity": "any",
+      "stats": {
+        "health": 600,
+        "damage": 40,
+        "speed_mps": 3.0,
+        "armour": 0.4,
+        "sight_m": 60,
+        "hearing_m": 60,
+        "smell_m": 0,
+        "morale": 90
+      },
+      "attacks": [
+        {
+          "id": "root_lash",
+          "as_family": "heavy",
+          "reach_m": 6.0,
+          "windup_s": 0.9,
+          "damage_mult": 1.0,
+          "grab": true
+        },
+        {
+          "id": "entangle",
+          "as_family": "ranged",
+          "reach_m": 15,
+          "windup_s": 1.2,
+          "damage_mult": 0.0,
+          "applies": "rooted"
+        },
+        {
+          "id": "crush",
+          "as_family": "heavy",
+          "reach_m": 2.0,
+          "windup_s": 1.2,
+          "damage_mult": 1.5
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 2.0,
+          "rot": 1.5
+        },
+        "resist": {
+          "water": 0.0,
+          "earth": 0.3,
+          "cut": 0.7
+        },
+        "regenerates": {
+          "rate_per_s": 3.0,
+          "unless_substances": [
+            "heat",
+            "rot"
+          ],
+          "needs": "soil_contact"
+        }
+      },
+      "world": {
+        "party_strength_per_head": 3.0,
+        "territory_km": 5,
+        "growth_r": 0.0,
+        "raid_propensity": 0.0,
+        "migrate_propensity": 0.0,
+        "capacity_mult": 1.0,
+        "notes": "hostility = deforestation/pollution in its territory over the last year (sim response)"
+      },
+      "tells": [
+        "a face in the bark",
+        "paths that close behind you",
+        "felled trees regrown overnight"
+      ],
+      "families": [
+        "fey"
+      ]
+    },
+    "hag": {
+      "doc": "Old wicked women of hut and marsh who deal in curses and bargains. Every hag knows something you need.",
+      "body": "biped_barony",
+      "size": "large",
+      "tier": 3,
+      "temperament": [
+        20,
+        -70,
+        -70,
+        70,
+        -60,
+        50,
+        0,
+        -30
+      ],
+      "behaviours": [
+        "curse",
+        "bargain",
+        "lure_victim",
+        "guard_lair"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        3
+      ],
+      "diet": "flesh",
+      "activity": "nocturnal",
+      "stats": {
+        "health": 150,
+        "damage": 22,
+        "speed_mps": 4.0,
+        "armour": 0.1,
+        "sight_m": 40,
+        "hearing_m": 60,
+        "smell_m": 100,
+        "morale": 60
+      },
+      "attacks": [
+        {
+          "id": "claw",
+          "as_family": "blade",
+          "reach_m": 1.4,
+          "windup_s": 0.4,
+          "damage_mult": 1.0
+        },
+        {
+          "id": "hex",
+          "as_family": "ranged",
+          "reach_m": 25,
+          "windup_s": 1.4,
+          "damage_mult": 1.0,
+          "emits": {
+            "substance": "rot",
+            "form": "bolt"
+          },
+          "applies": "curse"
+        },
+        {
+          "id": "shape_swap",
+          "as_family": "ranged",
+          "reach_m": 0,
+          "windup_s": 2.0,
+          "damage_mult": 0.0,
+          "applies": "disguise"
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 1.4,
+          "sanctity": 1.3,
+          "bane_iron": 1.5
+        },
+        "resist": {
+          "mind": 0.3,
+          "rot": 0.3
+        }
+      },
+      "world": {
+        "party_strength_per_head": 2.0,
+        "territory_km": 4,
+        "growth_r": 0.0,
+        "raid_propensity": 0.1,
+        "migrate_propensity": 0.0,
+        "capacity_mult": 1.0,
+        "notes": "a hag is a notable Person (body token 'hag'); a coven of 3 forms a Cult faction"
+      },
+      "tells": [
+        "hex marks on doors",
+        "a missing child's shoe (gore-safe evidence)",
+        "a cottage that is crooked in a way timber can't be"
+      ],
+      "families": [
+        "fey"
+      ]
+    },
+    "elemental": {
+      "doc": "Living weather and fire. They feed their element and make MatterSim dangerous around them.",
+      "body": "spirit",
+      "size": "large",
+      "tier": 3,
+      "temperament": [
+        60,
+        0,
+        50,
+        0,
+        0,
+        0,
+        0,
+        70
+      ],
+      "behaviours": [
+        "elemental_drift",
+        "drawn_to_fire",
+        "guard_lair"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        3
+      ],
+      "diet": "element",
+      "activity": "any",
+      "stats": {
+        "health": 300,
+        "damage": 30,
+        "speed_mps": 6.0,
+        "armour": 0.0,
+        "sight_m": 30,
+        "hearing_m": 30,
+        "smell_m": 0,
+        "morale": 100
+      },
+      "attacks": [
+        {
+          "id": "element_touch",
+          "as_family": "unarmed",
+          "reach_m": 1.5,
+          "windup_s": 0.5,
+          "damage_mult": 1.0,
+          "emits": true
+        },
+        {
+          "id": "element_burst",
+          "as_family": "ranged",
+          "reach_m": 8,
+          "windup_s": 1.5,
+          "damage_mult": 1.4,
+          "form": "burst",
+          "emits": true
+        }
+      ],
+      "matter": {
+        "resist": {
+          "cut": 0.5,
+          "pierce": 0.3,
+          "mind": 0.0
+        }
+      },
+      "world": {
+        "party_strength_per_head": 3.0,
+        "territory_km": 10,
+        "growth_r": 0.0,
+        "raid_propensity": 0.1,
+        "migrate_propensity": 0.5,
+        "capacity_mult": 1.0,
+        "notes": "spawned by environment (vents, storms, isle tops), not bred"
+      },
+      "tells": [
+        "weather or fire moving against the wind",
+        "scorched/swept lines across the land"
+      ],
+      "families": [
+        "elemental",
+        "spirit"
+      ]
+    },
+    "construct": {
+      "doc": "Made things that walk: golems of crystal and glass, straw men, chests with teeth. Material is everything.",
+      "body": "construct",
+      "size": "large",
+      "tier": 2,
+      "temperament": [
+        100,
+        0,
+        100,
+        0,
+        0,
+        0,
+        100,
+        -100
+      ],
+      "behaviours": [
+        "guard_lair",
+        "mimic_object"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        4
+      ],
+      "diet": "none",
+      "activity": "any",
+      "stats": {
+        "health": 350,
+        "damage": 35,
+        "speed_mps": 3.0,
+        "armour": 0.6,
+        "sight_m": 20,
+        "hearing_m": 20,
+        "smell_m": 0,
+        "morale": 100
+      },
+      "attacks": [
+        {
+          "id": "slam",
+          "as_family": "heavy",
+          "reach_m": 1.8,
+          "windup_s": 0.9,
+          "damage_mult": 1.2,
+          "stagger": true
+        },
+        {
+          "id": "grab",
+          "as_family": "unarmed",
+          "reach_m": 1.5,
+          "windup_s": 0.8,
+          "damage_mult": 0.5,
+          "grab": true
+        }
+      ],
+      "matter": {
+        "resist": {
+          "mind": 0.0,
+          "rot": 0.2,
+          "cold": 0.5,
+          "cut": 0.5,
+          "pierce": 0.3
+        },
+        "notes": "behaviour and weakness come from body_material (see species)"
+      },
+      "world": {
+        "party_strength_per_head": 2.5,
+        "territory_km": 1,
+        "growth_r": 0.0,
+        "raid_propensity": 0.0,
+        "migrate_propensity": 0.0,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "statues that are not where they were",
+        "a guardian that has not moved in a century (and will)"
+      ],
+      "families": [
+        "construct"
+      ]
+    },
+    "ooze": {
+      "doc": "Living corrosive liquid (MatterSim). It eats armour; it splits when cut.",
+      "body": "amorphous",
+      "size": "large",
+      "tier": 2,
+      "temperament": [
+        30,
+        -50,
+        0,
+        90,
+        0,
+        0,
+        0,
+        -90
+      ],
+      "behaviours": [
+        "forage",
+        "water_ambush",
+        "mimic_object"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        4
+      ],
+      "diet": "omnivore",
+      "activity": "any",
+      "stats": {
+        "health": 160,
+        "damage": 14,
+        "speed_mps": 1.2,
+        "armour": 0.0,
+        "sight_m": 0,
+        "hearing_m": 15,
+        "smell_m": 30,
+        "morale": 100
+      },
+      "attacks": [
+        {
+          "id": "engulf",
+          "as_family": "unarmed",
+          "reach_m": 1.0,
+          "windup_s": 1.0,
+          "damage_mult": 1.0,
+          "grab": true,
+          "emits": {
+            "substance": "rot",
+            "form": "touch"
+          }
+        },
+        {
+          "id": "splash",
+          "as_family": "ranged",
+          "reach_m": 4,
+          "windup_s": 0.8,
+          "damage_mult": 0.6,
+          "emits": {
+            "substance": "rot",
+            "form": "burst"
+          }
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 1.5,
+          "cold": 1.5
+        },
+        "resist": {
+          "pierce": 0.2,
+          "mind": 0.0
+        },
+        "splits_on": [
+          "blade"
+        ],
+        "body_material": "mon_slime"
+      },
+      "world": {
+        "party_strength_per_head": 0.8,
+        "territory_km": 1,
+        "growth_r": 0.3,
+        "raid_propensity": 0.0,
+        "migrate_propensity": 0.1,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "etched, pitted floors",
+        "half-dissolved armour in a puddle",
+        "clean bones"
+      ],
+      "families": [
+        "aberration"
+      ]
+    },
+    "plant_horror": {
+      "doc": "Plants and fungi that hunt: vines that grab, screamers that summon, rotting hulks that heal in decay.",
+      "body": "plant_mass",
+      "size": "large",
+      "tier": 2,
+      "temperament": [
+        30,
+        -60,
+        0,
+        60,
+        0,
+        0,
+        0,
+        -40
+      ],
+      "behaviours": [
+        "guard_lair",
+        "call_allies",
+        "web_trap"
+      ],
+      "social": "group",
+      "group_size": [
+        1,
+        6
+      ],
+      "diet": "light",
+      "activity": "any",
+      "stats": {
+        "health": 220,
+        "damage": 20,
+        "speed_mps": 1.0,
+        "armour": 0.1,
+        "sight_m": 10,
+        "hearing_m": 30,
+        "smell_m": 0,
+        "morale": 100
+      },
+      "attacks": [
+        {
+          "id": "lash",
+          "as_family": "blade",
+          "reach_m": 4.0,
+          "windup_s": 0.6,
+          "damage_mult": 1.0,
+          "grab": true
+        },
+        {
+          "id": "spore_cloud",
+          "as_family": "ranged",
+          "reach_m": 6,
+          "windup_s": 1.5,
+          "damage_mult": 0.5,
+          "form": "burst",
+          "applies": "spores"
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 1.8,
+          "cut": 1.4
+        },
+        "resist": {
+          "pierce": 0.4,
+          "mind": 0.0,
+          "water": 0.0
+        },
+        "body_material": "mon_vine"
+      },
+      "world": {
+        "party_strength_per_head": 0.8,
+        "territory_km": 0.5,
+        "growth_r": 0.3,
+        "raid_propensity": 0.0,
+        "migrate_propensity": 0.05,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "swallowed ruins",
+        "animal skeletons in the leaves",
+        "a scream in the canopy"
+      ],
+      "families": [
+        "aberration",
+        "fey"
+      ]
+    },
+    "outlaw_band": {
+      "doc": "People who prey on people: bandits, pirates, smugglers, wreckers, grave robbers, deserters. Human factions (BanditCompany), not bestiary; they use the people systems for everything.",
+      "body": "biped_barony",
+      "size": "large",
+      "tier": 1,
+      "temperament": [
+        20,
+        -30,
+        -60,
+        70,
+        -10,
+        30,
+        10,
+        30
+      ],
+      "behaviours": [
+        "tribal_life",
+        "raid_settlement",
+        "den_life"
+      ],
+      "social": "band",
+      "group_size": [
+        4,
+        30
+      ],
+      "diet": "omnivore",
+      "activity": "any",
+      "stats": {
+        "health": 100,
+        "damage": 20,
+        "speed_mps": 5.0,
+        "armour": 0.2,
+        "sight_m": 40,
+        "hearing_m": 40,
+        "smell_m": 0,
+        "morale": 40
+      },
+      "attacks": [
+        {
+          "id": "weapon",
+          "as_family": "blade",
+          "reach_m": 1.4,
+          "windup_s": 0.4,
+          "damage_mult": 1.0
+        }
+      ],
+      "matter": {},
+      "world": {
+        "party_strength_per_head": 1.0,
+        "territory_km": 8,
+        "growth_r": 0.3,
+        "raid_propensity": 0.7,
+        "migrate_propensity": 0.6,
+        "capacity_mult": 1.0,
+        "notes": "members are Persons (hashed or serial); recruits come from unrest, famine and war (sim responses)"
+      },
+      "tells": [
+        "cold camp fires",
+        "a robbed caravan",
+        "wanted posters"
+      ],
+      "families": [
+        "humanoid"
+      ]
+    },
+    "cult": {
+      "doc": "Zealots of a dark power: they recruit from despair, sacrifice at altars and summon what they worship.",
+      "body": "biped_barony",
+      "size": "large",
+      "tier": 2,
+      "temperament": [
+        30,
+        -70,
+        -70,
+        20,
+        90,
+        60,
+        80,
+        20
+      ],
+      "behaviours": [
+        "tribal_life",
+        "curse",
+        "raid_settlement"
+      ],
+      "social": "band",
+      "group_size": [
+        5,
+        40
+      ],
+      "diet": "omnivore",
+      "activity": "nocturnal",
+      "stats": {
+        "health": 90,
+        "damage": 18,
+        "speed_mps": 5.0,
+        "armour": 0.1,
+        "sight_m": 30,
+        "hearing_m": 30,
+        "smell_m": 0,
+        "morale": 70
+      },
+      "attacks": [
+        {
+          "id": "ritual_blade",
+          "as_family": "short",
+          "reach_m": 1.0,
+          "windup_s": 0.4,
+          "damage_mult": 1.0
+        },
+        {
+          "id": "dark_rite",
+          "as_family": "ranged",
+          "reach_m": 20,
+          "windup_s": 2.0,
+          "damage_mult": 1.0,
+          "emits": {
+            "substance": "rot",
+            "form": "bolt"
+          }
+        }
+      ],
+      "matter": {
+        "weak": {
+          "sanctity": 1.2
+        }
+      },
+      "world": {
+        "party_strength_per_head": 1.2,
+        "territory_km": 6,
+        "growth_r": 0.2,
+        "raid_propensity": 0.3,
+        "migrate_propensity": 0.2,
+        "capacity_mult": 1.0,
+        "notes": "a Cult faction (SIM_CONTRACT §6.7 kind Cult) with secret members in settlements (quirk secret(heretic))"
+      },
+      "tells": [
+        "sacrificial altars with dark stains",
+        "missing people",
+        "a sign scratched on doors"
+      ],
+      "families": [
+        "humanoid"
+      ]
+    },
+    "horse_folk": {
+      "doc": "Nomad horse-people: proud, mobile, honour-bound. Neither monsters nor townsfolk; a faction to deal with.",
+      "body": "biped_barony",
+      "size": "large",
+      "tier": 2,
+      "temperament": [
+        60,
+        10,
+        60,
+        10,
+        40,
+        20,
+        70,
+        40
+      ],
+      "behaviours": [
+        "tribal_life",
+        "hunt_pack",
+        "raid_settlement",
+        "bargain"
+      ],
+      "social": "tribe",
+      "group_size": [
+        4,
+        20
+      ],
+      "diet": "grazer",
+      "activity": "diurnal",
+      "stats": {
+        "health": 220,
+        "damage": 26,
+        "speed_mps": 14.0,
+        "armour": 0.15,
+        "sight_m": 150,
+        "hearing_m": 60,
+        "smell_m": 0,
+        "morale": 70
+      },
+      "attacks": [
+        {
+          "id": "bow",
+          "as_family": "ranged",
+          "reach_m": 60,
+          "windup_s": 0.9,
+          "damage_mult": 1.0
+        },
+        {
+          "id": "fire_arrow",
+          "as_family": "ranged",
+          "reach_m": 60,
+          "windup_s": 1.2,
+          "damage_mult": 0.8,
+          "applies": "ignite"
+        },
+        {
+          "id": "trample",
+          "as_family": "heavy",
+          "reach_m": 2.0,
+          "windup_s": 0.8,
+          "damage_mult": 1.2,
+          "knockdown": true
+        }
+      ],
+      "matter": {},
+      "world": {
+        "party_strength_per_head": 2.5,
+        "territory_km": 40,
+        "growth_r": 0.15,
+        "raid_propensity": 0.4,
+        "migrate_propensity": 0.9,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "hoof-churned steppe",
+        "arrows with banded fletching",
+        "a camp that is gone by morning"
+      ],
+      "families": [
+        "humanoid"
+      ]
+    },
+    "gaze_beast": {
+      "doc": "A creature whose look is the attack: petrification, paralysis, fear. Mirrors and blindfolds become tools.",
+      "body": "reptile_low",
+      "size": "large",
+      "tier": 3,
+      "temperament": [
+        20,
+        -50,
+        -30,
+        40,
+        0,
+        0,
+        0,
+        -50
+      ],
+      "behaviours": [
+        "guard_lair",
+        "stalk_ambush"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        2
+      ],
+      "diet": "minerals",
+      "activity": "diurnal",
+      "stats": {
+        "health": 260,
+        "damage": 28,
+        "speed_mps": 3.5,
+        "armour": 0.5,
+        "sight_m": 40,
+        "hearing_m": 30,
+        "smell_m": 60,
+        "morale": 70
+      },
+      "attacks": [
+        {
+          "id": "gaze",
+          "as_family": "ranged",
+          "reach_m": 20,
+          "windup_s": 1.5,
+          "damage_mult": 0.0,
+          "applies": "petrify_progressive",
+          "needs": "line_of_sight_to_eyes"
+        },
+        {
+          "id": "bite",
+          "as_family": "short",
+          "reach_m": 1.4,
+          "windup_s": 0.5,
+          "damage_mult": 1.2
+        }
+      ],
+      "matter": {
+        "weak": {
+          "reflected_gaze": 10.0
+        },
+        "resist": {
+          "heat": 0.6
+        },
+        "notes": "a reflective surface (polished shield, mirror, still water) between you reflects the gaze"
+      },
+      "world": {
+        "party_strength_per_head": 3.0,
+        "territory_km": 3,
+        "growth_r": 0.03,
+        "raid_propensity": 0.05,
+        "migrate_propensity": 0.05,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "unnervingly lifelike statues of animals and people",
+        "stone-dust trails"
+      ],
+      "families": [
+        "beast"
+      ]
+    },
+    "mimic": {
+      "doc": "Things that pretend to be furniture. One per dungeon is a joke; three is a lesson.",
+      "body": "construct",
+      "size": "medium",
+      "tier": 1,
+      "temperament": [
+        40,
+        -30,
+        -100,
+        100,
+        0,
+        0,
+        0,
+        -70
+      ],
+      "behaviours": [
+        "mimic_object",
+        "guard_lair"
+      ],
+      "social": "solitary",
+      "group_size": [
+        1,
+        1
+      ],
+      "diet": "flesh",
+      "activity": "any",
+      "stats": {
+        "health": 120,
+        "damage": 25,
+        "speed_mps": 2.0,
+        "armour": 0.3,
+        "sight_m": 5,
+        "hearing_m": 10,
+        "smell_m": 0,
+        "morale": 100
+      },
+      "attacks": [
+        {
+          "id": "snap",
+          "as_family": "short",
+          "reach_m": 1.0,
+          "windup_s": 0.4,
+          "damage_mult": 1.6,
+          "grab": true
+        },
+        {
+          "id": "tongue",
+          "as_family": "unarmed",
+          "reach_m": 3.0,
+          "windup_s": 0.5,
+          "damage_mult": 0.5,
+          "grab": true
+        }
+      ],
+      "matter": {
+        "weak": {
+          "heat": 1.5,
+          "crush": 1.3
+        },
+        "body_material": "mon_hide"
+      },
+      "world": {
+        "party_strength_per_head": 0.5,
+        "territory_km": 0.05,
+        "growth_r": 0.0,
+        "raid_propensity": 0.0,
+        "migrate_propensity": 0.0,
+        "capacity_mult": 1.0
+      },
+      "tells": [
+        "a chest in the wrong place",
+        "tooth marks on the floor around it",
+        "the one clean object in a dusty room"
+      ],
+      "families": [
+        "aberration",
+        "construct"
+      ]
+    }
+  },
+  "damage_types": [
+    "cut",
+    "pierce",
+    "crush"
+  ],
+  "damage_types_doc": "weak/resist physical keys are COMBAT damage types; a hit's damage_mix (data/combat/families.json, 8 families incl. blunt/thrown) is split across them. Monster attacks' as_family picks a family moveset/damage_mix: claws/swipes 'heavy' (mostly cut), slams/tramples 'blunt' (crush)."
+}

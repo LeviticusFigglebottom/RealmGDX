@@ -1,0 +1,52 @@
+{
+ "format": "realm-theme-quest-resolutions/1",
+ "theme": "prehistoric",
+ "doc": "The prehistoric theme's quests/resolution_branches.json (data/themes/prehistoric/, read through ThemeData; promoted from the second-theme test fixture, B5). Files this theme does not ship come from the default theme.",
+ "kinds": {
+  "shortage": [
+   {
+    "choice_id": "share_the_cache",
+    "category": "diplomatic",
+    "approach": "deliver",
+    "label": "Share the Winter Cache With #place#",
+    "deed": "Gift",
+    "consequence": "shortage.relieved_gift",
+    "coin": 3,
+    "fame": 0.6,
+    "infamy": 0.0,
+    "rep": 22,
+    "hook": "Dried meat reaches #place#'s hearths before the thaw."
+   },
+   {
+    "choice_id": "drive_off_raiders",
+    "category": "violent",
+    "approach": "fight",
+    "label": "Drive the Raiders From the Ford",
+    "deed": "Kill",
+    "consequence": "threat.cleared_force",
+    "coin": 4,
+    "fame": 0.55,
+    "infamy": 0.0,
+    "rep": 18,
+    "hook": "The ford is open again."
+   }
+  ]
+ },
+ "prose": {
+  "callback_summary": "Fireside talk in %s recalls how %s ended the trouble before you came down the valley.",
+  "moot_solvers": [
+   "the elders",
+   "a hunting party",
+   "a wandering band"
+  ],
+  "contest_prizes": [
+   "a mammoth-ivory bead",
+   "a flint blade"
+  ],
+  "official_fallback": [
+   "elder"
+  ],
+  "site_outskirts": "the hunting grounds of %s",
+  "site_wolf_ridge": "the wolf rocks above %s"
+ }
+}

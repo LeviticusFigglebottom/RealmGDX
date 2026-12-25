@@ -1,0 +1,77 @@
+[
+  {
+    "how": "launcher.tscn mounts MainMenu",
+    "ok": true,
+    "route": "Launcher shows the title screen"
+  },
+  {
+    "how": "show_screen",
+    "ok": true,
+    "route": "Title -> new_game"
+  },
+  {
+    "how": "show_screen",
+    "ok": true,
+    "route": "Title -> load_game"
+  },
+  {
+    "how": "show_screen",
+    "ok": true,
+    "route": "Title -> settings"
+  },
+  {
+    "how": "show_screen",
+    "ok": true,
+    "route": "Title -> coop"
+  },
+  {
+    "how": "show_screen",
+    "ok": true,
+    "route": "Title -> codex"
+  },
+  {
+    "how": "show_screen",
+    "ok": true,
+    "route": "Title -> credits"
+  },
+  {
+    "how": "launch_new_world: settlement Galormar, mode new_game",
+    "ok": true,
+    "route": "Title -> New Journey -> Living Valley"
+  },
+  {
+    "how": "hour 0, weather ?, graphics preset Medium",
+    "ok": true,
+    "route": "New journey: time of day and quality at the first frame"
+  },
+  {
+    "how": "{ \"ok\": true, \"path\": \"C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/saves2/world-0000000000000001/quick.rlmsav\", \"format_version\": 3, \"theme_id\": \"fant",
+    "ok": true,
+    "route": "Valley -> quick save"
+  },
+  {
+    "how": "request_return_to_menu (can_return_to_menu=true)",
+    "ok": true,
+    "route": "Valley -> quit to title"
+  },
+  {
+    "how": "Continue loads quick.rlmsav; hero at (0.0, 3.4, 0.0) (saved at (0.0, 3.4, 0.0))",
+    "ok": true,
+    "route": "Title -> Continue (load that save)"
+  },
+  {
+    "how": "{ \"ok\": true, \"slot_id\": 0, \"from_scene\": \"valley\", \"to_scene\": \"hamlet\", \"scene\": \"hamlet\", \"theme_id\": \"fantasy\", \"skin_id\": \"hearthfolk\", \"leagues\": 3, \"travel_time\": \"2 hrs by ",
+    "ok": true,
+    "route": "Travel -> hamlet scene"
+  },
+  {
+    "how": "{ \"ok\": true, \"slot_id\": 0, \"from_scene\": \"hamlet\", \"to_scene\": \"inn\", \"scene\": \"inn\", \"theme_id\": \"fantasy\", \"skin_id\": \"hearthfolk\", \"leagues\": 4, \"travel_time\": \"3 hrs by ridge ",
+    "ok": true,
+    "route": "Travel -> inn scene"
+  },
+  {
+    "how": "{ \"ok\": true, \"slot_id\": 0, \"from_scene\": \"inn\", \"to_scene\": \"dungeon\", \"scene\": \"dungeon\", \"theme_id\": \"fantasy\", \"skin_id\": \"dark\", \"leagues\": 6, \"travel_time\": \"4 hrs by lantern",
+    "ok": true,
+    "route": "Travel -> dungeon scene"
+  }
+]

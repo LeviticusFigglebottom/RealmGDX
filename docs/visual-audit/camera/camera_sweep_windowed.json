@@ -1,0 +1,138 @@
+{
+  "blocked_spots_skipped": 99,
+  "camera": {
+    "distance_m": 4.0,
+    "pivot_m": 1.4,
+    "probe_radius_m": 0.2,
+    "vfov_deg": 52.0
+  },
+  "examples": [
+    "tavern_door: inside mesh oot/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_plaster_cream | hero (-20.5, 2.95, -20.5) cam (-22.52, 6.94, -22.32) yaw 3.98 pitch -0.64 boom 3.39",
+    "tavern_door: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-20.5, 2.95, -20.5) cam (-22.74, 6.18, -22.13) yaw 4.08 pitch -0.43 boom 3.05",
+    "tavern_door: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-18.5, 3.07, -18.5) cam (-21.33, 5.69, -20.14) yaw 4.19 pitch -0.20 boom 3.34",
+    "tavern_door: inside mesh ot/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_banner_crimson | hero (-14.5, 3.26, -12.5) cam (-14.5, 6.24, -7.17) yaw 0.00 pitch -0.20 boom 5.44",
+    "tavern_door: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-18.77, 3.06, -18.77) cam (-22.03, 6.02, -22.03) yaw -2.36 pitch -0.24 boom 4.52",
+    "tavern_door: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-18.71, 3.06, -18.71) cam (-22.0, 6.03, -22.0) yaw -2.36 pitch -0.24 boom 4.56",
+    "tavern_door: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-18.66, 3.06, -18.66) cam (-21.98, 6.04, -21.98) yaw -2.36 pitch -0.24 boom 4.60",
+    "tavern_door: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-18.6, 3.07, -18.6) cam (-21.95, 6.06, -21.95) yaw -2.36 pitch -0.24 boom 4.65",
+    "tavern_door: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-18.54, 3.07, -18.54) cam (-21.9, 6.06, -21.9) yaw -2.36 pitch -0.24 boom 4.65",
+    "tavern_door: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-18.49, 3.07, -18.49) cam (-21.84, 6.06, -21.84) yaw -2.36 pitch -0.24 boom 4.65",
+    "tavern_door: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-18.43, 3.07, -18.43) cam (-21.79, 6.07, -21.79) yaw -2.36 pitch -0.24 boom 4.65",
+    "tavern_door: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-18.37, 3.08, -18.37) cam (-21.73, 6.07, -21.73) yaw -2.36 pitch -0.24 boom 4.65",
+    "tavern_door: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-18.32, 3.08, -18.32) cam (-21.67, 6.07, -21.67) yaw -2.36 pitch -0.24 boom 4.65",
+    "tavern_door: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-18.26, 3.08, -18.26) cam (-21.62, 6.07, -21.62) yaw -2.36 pitch -0.24 boom 4.65",
+    "tavern: inside mesh oot/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_plaster_cream | hero (-34.0, 2.39, -26.0) cam (-34.8, 6.54, -24.61) yaw 5.76 pitch -0.95 boom 2.76",
+    "tavern: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_dark_beam | hero (-34.0, 2.48, -20.0) cam (-32.06, 3.28, -17.84) yaw 0.73 pitch 0.41 boom 3.16",
+    "tavern: inside mesh oot/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_plaster_cream | hero (-34.0, 2.51, -18.0) cam (-32.02, 6.61, -18.42) yaw 1.78 pitch -0.81 boom 2.93",
+    "tavern: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_dark_beam | hero (-32.0, 2.36, -28.0) cam (-32.7, 6.5, -26.42) yaw 5.86 pitch -0.91 boom 2.83",
+    "tavern: inside mesh ot/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_dressed_ashlar | hero (-26.0, 2.8, -18.0) cam (-24.39, 3.21, -20.22) yaw 2.51 pitch 0.51 boom 3.15",
+    "tavern: inside mesh ot/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_dressed_ashlar | hero (-26.0, 2.8, -18.0) cam (-24.65, 3.17, -20.33) yaw 2.62 pitch 0.55 boom 3.16",
+    "tavern: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-26.0, 2.8, -18.0) cam (-26.47, 6.09, -18.82) yaw 3.67 pitch -0.95 boom 1.63",
+    "tavern: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-26.0, 2.8, -18.0) cam (-26.78, 5.95, -17.13) yaw 5.55 pitch -0.81 boom 1.69",
+    "tavern: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_oak_timber | hero (-26.0, 2.8, -18.0) cam (-26.36, 5.94, -16.89) yaw 5.97 pitch -0.81 boom 1.69",
+    "tavern: inside mesh /root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate | hero (-26.0, 2.8, -18.0) cam (-26.28, 5.73, -16.67) yaw 6.07 pitch -0.64 boom 1.69",
+    "smithy: inside mesh root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_cobble_stone | hero (18.0, 3.1, 16.0) cam (19.32, 3.34, 20.08) yaw 0.31 pitch 0.41 boom 4.67",
+    "smithy: inside mesh ingValley/@Node3D@2/ValleyArchitecture/ValleyArch_weathered_ruin_stone | hero (18.0, 2.93, 22.0) cam (15.15, 3.37, 21.7) yaw 4.61 pitch 0.51 boom 3.29",
+    "smithy: inside mesh ot/LivingValley/@Node3D@2/ValleyArchitecture/ValleyEmissive_ember_glow | hero (24.0, 3.02, 14.0) cam (24.28, 4.59, 15.33) yaw 0.21 pitch 0.24 boom 1.40",
+    "granary: inside mesh Node3D@2/ValleyArchitecture/DynamicTitheGranary/Granary_dressed_ashlar | hero (24.0, 2.88, -20.0) cam (25.64, 3.26, -22.26) yaw 2.51 pitch 0.51 boom 3.21",
+    "watermill_yard: inside mesh @2/ValleyOrganicFoliage/OrganicFoliageScatter/TreeTrunks_Oak#89 | hero (-20.0, 3.21, 10.25) cam (-21.16, 7.74, 8.66) yaw 3.77 pitch -0.91 boom 3.22",
+    "woodland_trunks: inside mesh ValleyOrganicFoliage/OrganicFoliageScatter/TreeTrunks_Spruce#229 | hero (162.0, 8.82, 102.0) cam (164.48, 12.09, 103.1) yaw 1.15 pitch -0.43 boom 2.98",
+    "woodland_trunks: inside mesh lleyOrganicFoliage/OrganicFoliageScatter/TreeCanopies_Spruce#229 | hero (164.0, 8.96, 102.0) cam (164.55, 11.72, 102.0) yaw 1.57 pitch -0.95 boom 0.95"
+  ],
+  "frames": 66937,
+  "frames_behind_collision": 0,
+  "frames_inside_visual_mesh": 526,
+  "hero_spots": 783,
+  "inside_mesh_with_no_collider_at_lens": 526,
+  "meshes_entered": {
+    "/root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_dark_beam": 10,
+    "/root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_oak_timber": 27,
+    "/root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_roof_slate": 146,
+    "@2/ValleyOrganicFoliage/OrganicFoliageScatter/TreeTrunks_Oak": 2,
+    "Node3D@2/ValleyArchitecture/DynamicTitheGranary/Granary_dressed_ashlar": 3,
+    "ValleyOrganicFoliage/OrganicFoliageScatter/TreeTrunks_Spruce": 2,
+    "ingValley/@Node3D@2/ValleyArchitecture/ValleyArch_weathered_ruin_stone": 61,
+    "lleyOrganicFoliage/OrganicFoliageScatter/TreeCanopies_Spruce": 7,
+    "oot/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_plaster_cream": 4,
+    "ot/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_banner_crimson": 2,
+    "ot/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_dressed_ashlar": 126,
+    "ot/LivingValley/@Node3D@2/ValleyArchitecture/ValleyEmissive_ember_glow": 4,
+    "root/LivingValley/@Node3D@2/ValleyArchitecture/ValleyArch_cobble_stone": 132
+  },
+  "shortest_boom_m": 0.12,
+  "stations": {
+    "bandit_palisade": {
+      "bad": 23,
+      "frames": 3968
+    },
+    "bandit_patrol_1": {
+      "bad": 38,
+      "frames": 4340
+    },
+    "bandit_patrol_2": {
+      "bad": 7,
+      "frames": 4296
+    },
+    "bandit_patrol_3": {
+      "bad": 2,
+      "frames": 4280
+    },
+    "cottage_yard": {
+      "bad": 1,
+      "frames": 4060
+    },
+    "deepwood_trunks": {
+      "bad": 0,
+      "frames": 4340
+    },
+    "farmland_barn": {
+      "bad": 9,
+      "frames": 1012
+    },
+    "granary": {
+      "bad": 3,
+      "frames": 1732
+    },
+    "market_cross": {
+      "bad": 8,
+      "frames": 3888
+    },
+    "smithy": {
+      "bad": 103,
+      "frames": 4068
+    },
+    "standing_stones": {
+      "bad": 35,
+      "frames": 4340
+    },
+    "stone_bridge": {
+      "bad": 171,
+      "frames": 3822
+    },
+    "tavern": {
+      "bad": 16,
+      "frames": 1246
+    },
+    "tavern_door": {
+      "bad": 14,
+      "frames": 4323
+    },
+    "training_yard": {
+      "bad": 7,
+      "frames": 4326
+    },
+    "village_well": {
+      "bad": 73,
+      "frames": 4276
+    },
+    "watermill_yard": {
+      "bad": 6,
+      "frames": 4280
+    },
+    "woodland_trunks": {
+      "bad": 10,
+      "frames": 4340
+    }
+  },
+  "visual_meshes_indexed": 15264
+}

@@ -1,0 +1,195 @@
+{
+ "schema": "realm-eras-text/1",
+ "slant_adjectives": {
+  "heroic": [
+   "Glorious",
+   "Great",
+   "Bold",
+   "Unbroken"
+  ],
+  "official": [
+   "Pacified",
+   "Restored",
+   "Lawful",
+   "Ordered"
+  ],
+  "grudge": [
+   "Treacherous",
+   "Bitter",
+   "Black",
+   "Burning"
+  ],
+  "plain": [
+   "Long",
+   "Hard",
+   "Grey",
+   "Good"
+  ],
+  "dry": [
+   "Wet",
+   "Dry",
+   "Muddy",
+   "Late"
+  ],
+  "song": [
+   "Red",
+   "Weeping",
+   "Singing",
+   "Many-Fish"
+  ],
+  "riddling": [
+   "Upside-Down",
+   "Crooked",
+   "Moon-Eaten",
+   "Whispering"
+  ],
+  "ledger": [
+   "Lean",
+   "Profitable",
+   "Costly",
+   "Balanced"
+  ],
+  "boastful": [
+   "Biggest",
+   "Best",
+   "Shiniest",
+   "Stabbiest"
+  ],
+  "scholarly": [
+   "Second",
+   "Lesser",
+   "Late",
+   "Middle"
+  ]
+ },
+ "rules": {
+  "era_founding": [
+   [
+    "~the Dawn ~of <region>",
+    2
+   ],
+   [
+    "~the First Years",
+    1
+   ]
+  ],
+  "era_reign": [
+   [
+    "~the Reign ~of {ruler}",
+    3
+   ],
+   [
+    "~the {slant} Years ~of {ruler}",
+    1
+   ]
+  ],
+  "era_war": [
+   [
+    "~the {slant} War",
+    3
+   ],
+   [
+    "~the War ~of {enemy}",
+    2
+   ],
+   [
+    "~the <region> War",
+    1
+   ]
+  ],
+  "era_plague": [
+   [
+    "~the {slant} Death",
+    2
+   ],
+   [
+    "~the Coughing Years",
+    1
+   ],
+   [
+    "~the Pestilence ~of {year}",
+    1
+   ]
+  ],
+  "era_famine": [
+   [
+    "~the Hungry Years",
+    2
+   ],
+   [
+    "~the {slant} Hunger",
+    1
+   ]
+  ],
+  "era_great_fire": [
+   [
+    "~the Great Fire ~of {settlement}",
+    3
+   ],
+   [
+    "~the Burning ~of {settlement}",
+    2
+   ]
+  ],
+  "era_golden_age": [
+   [
+    "~the {slant} Age",
+    2
+   ],
+   [
+    "~the Long Summer",
+    1
+   ]
+  ],
+  "era_long_peace": [
+   [
+    "~the Long Peace",
+    3
+   ],
+   [
+    "~the Quiet Years",
+    1
+   ]
+  ],
+  "era_dark_years": [
+   [
+    "~the Gallows Years",
+    2
+   ],
+   [
+    "~the {slant} Years",
+    1
+   ]
+  ],
+  "era_monster_tide": [
+   [
+    "~the Years ~of Wolves",
+    2
+   ],
+   [
+    "~the Beast-Tide",
+    1
+   ]
+  ],
+  "era_schism": [
+   [
+    "~the Schism",
+    2
+   ],
+   [
+    "~the Quarrel ~of ~the Faithful",
+    1
+   ]
+  ],
+  "era_omen": [
+   [
+    "~the Year ~of the Sign",
+    2
+   ],
+   [
+    "~the Comet Years",
+    1
+   ]
+  ]
+ }
+}

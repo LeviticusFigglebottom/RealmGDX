@@ -1,0 +1,3857 @@
+{
+ "model": "tools/perf/draw_call_count.gd",
+ "camera": {
+  "tp_fov": 52.0,
+  "eye_fov": 62.0,
+  "aspect": 1.77777777777778,
+  "near": 0.05,
+  "far": 400.0
+ },
+ "on": {
+  "config": {
+   "region": true
+  },
+  "pc_views": [
+   {
+    "name": "highroad x 0 looking east",
+    "pos": [
+     -3.9,
+     5.6,
+     0.0
+    ],
+    "total": 122,
+    "by_cat": {
+     "ground": 31,
+     "flora_near": 11,
+     "far_trees": 36,
+     "undergrowth": 5,
+     "cover": 18,
+     "water": 0,
+     "far_ring": 4,
+     "buildings": 17,
+     "actors": 0,
+     "other": 0
+    },
+    "shadow": [
+     5,
+     4,
+     5,
+     1
+    ],
+    "shadow_total": 15,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_0_1_3": {
+      "ground": 2
+     },
+     "Block_1_0_1_0": {
+      "ground": 1
+     },
+     "Block_1_0_1_2": {
+      "ground": 1
+     },
+     "Block_1_0_1_1": {
+      "ground": 1
+     },
+     "Block_1_1_0_0": {
+      "ground": 3
+     },
+     "Block_1_-1_0_3": {
+      "ground": 1
+     },
+     "Block_1_0_0_3": {
+      "ground": 3
+     },
+     "Block_1_0_0_0": {
+      "ground": 2
+     },
+     "Block_1_0_0_2": {
+      "ground": 3
+     },
+     "Block_1_0_0_1": {
+      "ground": 2
+     }
+    },
+    "by_species_far": {},
+    "without": 82,
+    "without_shadow_total": 15,
+    "without_by_cat": {
+     "ground": 12,
+     "flora_near": 11,
+     "far_trees": 18,
+     "undergrowth": 5,
+     "cover": 18,
+     "water": 0,
+     "far_ring": 1,
+     "buildings": 17,
+     "actors": 0,
+     "other": 0
+    },
+    "x": 0,
+    "dir": "east",
+    "pc_with": 350,
+    "pc_without": 300,
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 122,
+      "far_ring": 4,
+      "far_trees": 36,
+      "ground": 31,
+      "water": 0
+     },
+     {
+      "far": 800.0,
+      "total": 127,
+      "far_ring": 7,
+      "far_trees": 36,
+      "ground": 33,
+      "water": 0
+     },
+     {
+      "far": 1600.0,
+      "total": 129,
+      "far_ring": 9,
+      "far_trees": 36,
+      "ground": 33,
+      "water": 0
+     },
+     {
+      "far": 3200.0,
+      "total": 129,
+      "far_ring": 9,
+      "far_trees": 36,
+      "ground": 33,
+      "water": 0
+     }
+    ],
+    "blocks_live": 36
+   },
+   {
+    "name": "highroad x 0 looking west",
+    "pos": [
+     3.9,
+     5.6,
+     0.0
+    ],
+    "total": 124,
+    "by_cat": {
+     "ground": 43,
+     "flora_near": 10,
+     "far_trees": 29,
+     "undergrowth": 5,
+     "cover": 18,
+     "water": 1,
+     "far_ring": 4,
+     "buildings": 12,
+     "actors": 0,
+     "other": 2
+    },
+    "shadow": [
+     4,
+     4,
+     3,
+     2
+    ],
+    "shadow_total": 13,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_-1_0_2_3": {
+      "ground": 1
+     },
+     "Block_-1_0_2_0": {
+      "ground": 1
+     },
+     "Block_-1_0_2_2": {
+      "ground": 1
+     },
+     "Block_-1_0_2_1": {
+      "ground": 1
+     },
+     "Block_-1_1_3_0": {
+      "ground": 3
+     },
+     "Block_-1_-1_3_3": {
+      "ground": 3
+     },
+     "Block_-1_0_3_3": {
+      "ground": 4
+     },
+     "Block_-1_0_3_0": {
+      "ground": 4
+     },
+     "Block_-1_0_3_2": {
+      "ground": 4
+     },
+     "Block_-1_0_3_1": {
+      "other": 2,
+      "ground": 4
+     }
+    },
+    "by_species_far": {},
+    "without": 78,
+    "without_shadow_total": 13,
+    "without_by_cat": {
+     "ground": 17,
+     "flora_near": 10,
+     "far_trees": 14,
+     "undergrowth": 5,
+     "cover": 18,
+     "water": 1,
+     "far_ring": 1,
+     "buildings": 12,
+     "actors": 0,
+     "other": 0
+    },
+    "x": 0,
+    "dir": "west",
+    "pc_with": 231,
+    "pc_without": 231,
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 124,
+      "far_ring": 4,
+      "far_trees": 29,
+      "ground": 43,
+      "water": 1
+     },
+     {
+      "far": 800.0,
+      "total": 128,
+      "far_ring": 7,
+      "far_trees": 30,
+      "ground": 43,
+      "water": 1
+     },
+     {
+      "far": 1600.0,
+      "total": 130,
+      "far_ring": 9,
+      "far_trees": 30,
+      "ground": 43,
+      "water": 1
+     },
+     {
+      "far": 3200.0,
+      "total": 130,
+      "far_ring": 9,
+      "far_trees": 30,
+      "ground": 43,
+      "water": 1
+     }
+    ],
+    "blocks_live": 36
+   },
+   {
+    "name": "highroad x 80 looking east",
+    "pos": [
+     76.1,
+     5.4,
+     -5.9
+    ],
+    "total": 112,
+    "by_cat": {
+     "ground": 29,
+     "flora_near": 12,
+     "far_trees": 37,
+     "undergrowth": 5,
+     "cover": 13,
+     "water": 0,
+     "far_ring": 4,
+     "buildings": 12,
+     "actors": 0,
+     "other": 0
+    },
+    "shadow": [
+     4,
+     4,
+     6,
+     1
+    ],
+    "shadow_total": 15,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_1_1_0": {
+      "ground": 3
+     },
+     "Block_1_-1_1_3": {
+      "ground": 1
+     },
+     "Block_1_0_1_3": {
+      "ground": 4
+     },
+     "Block_1_0_1_0": {
+      "ground": 1
+     },
+     "Block_1_0_1_2": {
+      "ground": 1
+     },
+     "Block_1_0_1_1": {
+      "ground": 1
+     },
+     "Block_1_1_0_0": {
+      "ground": 1
+     },
+     "Block_1_-1_0_3": {
+      "ground": 1
+     },
+     "Block_1_0_0_3": {
+      "ground": 3
+     },
+     "Block_1_0_0_0": {
+      "ground": 2
+     },
+     "Block_1_0_0_2": {
+      "ground": 3
+     },
+     "Block_1_0_0_1": {
+      "undergrowth": 1,
+      "ground": 2
+     }
+    },
+    "by_species_far": {},
+    "without": 60,
+    "without_shadow_total": 15,
+    "without_by_cat": {
+     "ground": 6,
+     "flora_near": 12,
+     "far_trees": 12,
+     "undergrowth": 4,
+     "cover": 13,
+     "water": 0,
+     "far_ring": 1,
+     "buildings": 12,
+     "actors": 0,
+     "other": 0
+    },
+    "x": 80,
+    "dir": "east",
+    "pc_with": 283,
+    "pc_without": 230,
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 112,
+      "far_ring": 4,
+      "far_trees": 37,
+      "ground": 29,
+      "water": 0
+     },
+     {
+      "far": 800.0,
+      "total": 115,
+      "far_ring": 7,
+      "far_trees": 37,
+      "ground": 29,
+      "water": 0
+     },
+     {
+      "far": 1600.0,
+      "total": 117,
+      "far_ring": 9,
+      "far_trees": 37,
+      "ground": 29,
+      "water": 0
+     },
+     {
+      "far": 3200.0,
+      "total": 117,
+      "far_ring": 9,
+      "far_trees": 37,
+      "ground": 29,
+      "water": 0
+     }
+    ],
+    "blocks_live": 38
+   },
+   {
+    "name": "highroad x 80 looking west",
+    "pos": [
+     83.9,
+     5.4,
+     -5.9
+    ],
+    "total": 152,
+    "by_cat": {
+     "ground": 48,
+     "flora_near": 7,
+     "far_trees": 48,
+     "undergrowth": 5,
+     "cover": 23,
+     "water": 1,
+     "far_ring": 6,
+     "buildings": 14,
+     "actors": 0,
+     "other": 0
+    },
+    "shadow": [
+     3,
+     6,
+     4,
+     2
+    ],
+    "shadow_total": 15,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_-1_1_3_0": {
+      "ground": 3
+     },
+     "Block_-1_-1_3_3": {
+      "ground": 4
+     },
+     "Block_0_1_0_0": {
+      "ground": 1
+     },
+     "Block_0_-1_0_3": {
+      "ground": 1
+     },
+     "Block_-1_0_3_3": {
+      "ground": 4
+     },
+     "Block_-1_0_3_0": {
+      "ground": 4
+     },
+     "Block_-1_0_3_2": {
+      "ground": 4
+     },
+     "Block_-1_0_3_1": {
+      "ground": 4
+     }
+    },
+    "by_species_far": {},
+    "without": 103,
+    "without_shadow_total": 15,
+    "without_by_cat": {
+     "ground": 23,
+     "flora_near": 7,
+     "far_trees": 29,
+     "undergrowth": 5,
+     "cover": 23,
+     "water": 1,
+     "far_ring": 1,
+     "buildings": 14,
+     "actors": 0,
+     "other": 0
+    },
+    "x": 80,
+    "dir": "west",
+    "pc_with": 359,
+    "pc_without": 361,
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 152,
+      "far_ring": 6,
+      "far_trees": 48,
+      "ground": 48,
+      "water": 1
+     },
+     {
+      "far": 800.0,
+      "total": 161,
+      "far_ring": 6,
+      "far_trees": 49,
+      "ground": 53,
+      "water": 1
+     },
+     {
+      "far": 1600.0,
+      "total": 166,
+      "far_ring": 11,
+      "far_trees": 49,
+      "ground": 53,
+      "water": 1
+     },
+     {
+      "far": 3200.0,
+      "total": 166,
+      "far_ring": 11,
+      "far_trees": 49,
+      "ground": 53,
+      "water": 1
+     }
+    ],
+    "blocks_live": 38
+   },
+   {
+    "name": "highroad x 160 looking east",
+    "pos": [
+     156.1,
+     10.9,
+     -13.0
+    ],
+    "total": 107,
+    "by_cat": {
+     "ground": 26,
+     "flora_near": 8,
+     "far_trees": 34,
+     "undergrowth": 5,
+     "cover": 22,
+     "water": 0,
+     "far_ring": 4,
+     "buildings": 6,
+     "actors": 0,
+     "other": 2
+    },
+    "shadow": [
+     4,
+     3,
+     3,
+     1
+    ],
+    "shadow_total": 11,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_0_2_3": {
+      "ground": 2
+     },
+     "Block_1_0_2_0": {
+      "ground": 1
+     },
+     "Block_1_0_2_2": {
+      "ground": 2
+     },
+     "Block_1_0_2_1": {
+      "ground": 1
+     },
+     "Block_1_1_1_0": {
+      "ground": 1
+     },
+     "Block_1_-1_1_3": {
+      "ground": 1
+     },
+     "Block_1_0_1_3": {
+      "ground": 4
+     },
+     "Block_1_0_1_0": {
+      "ground": 1
+     },
+     "Block_1_0_1_2": {
+      "other": 1,
+      "ground": 1
+     },
+     "Block_1_0_1_1": {
+      "cover": 3,
+      "ground": 1
+     },
+     "Block_1_0_0_3": {
+      "undergrowth": 1,
+      "ground": 2
+     },
+     "Block_1_0_0_0": {
+      "ground": 2
+     },
+     "Block_1_0_0_2": {
+      "undergrowth": 1,
+      "ground": 3
+     },
+     "Block_1_0_0_1": {
+      "other": 1,
+      "undergrowth": 1,
+      "ground": 2
+     }
+    },
+    "by_species_far": {},
+    "without": 38,
+    "without_shadow_total": 11,
+    "without_by_cat": {
+     "ground": 2,
+     "flora_near": 8,
+     "far_trees": 0,
+     "undergrowth": 2,
+     "cover": 19,
+     "water": 0,
+     "far_ring": 1,
+     "buildings": 6,
+     "actors": 0,
+     "other": 0
+    },
+    "x": 160,
+    "dir": "east",
+    "pc_with": 256,
+    "pc_without": 175,
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 107,
+      "far_ring": 4,
+      "far_trees": 34,
+      "ground": 26,
+      "water": 0
+     },
+     {
+      "far": 800.0,
+      "total": 114,
+      "far_ring": 7,
+      "far_trees": 37,
+      "ground": 27,
+      "water": 0
+     },
+     {
+      "far": 1600.0,
+      "total": 116,
+      "far_ring": 9,
+      "far_trees": 37,
+      "ground": 27,
+      "water": 0
+     },
+     {
+      "far": 3200.0,
+      "total": 116,
+      "far_ring": 9,
+      "far_trees": 37,
+      "ground": 27,
+      "water": 0
+     }
+    ],
+    "blocks_live": 38
+   },
+   {
+    "name": "highroad x 160 looking west",
+    "pos": [
+     163.9,
+     10.9,
+     -13.0
+    ],
+    "total": 150,
+    "by_cat": {
+     "ground": 39,
+     "flora_near": 15,
+     "far_trees": 44,
+     "undergrowth": 6,
+     "cover": 13,
+     "water": 2,
+     "far_ring": 3,
+     "buildings": 26,
+     "actors": 0,
+     "other": 2
+    },
+    "shadow": [
+     4,
+     4,
+     7,
+     2
+    ],
+    "shadow_total": 17,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_0_1_1": {
+      "cover": 3
+     },
+     "Block_0_1_0_0": {
+      "water": 1,
+      "ground": 3
+     },
+     "Block_0_-1_0_3": {
+      "ground": 3
+     },
+     "Block_0_-1_1_3": {
+      "ground": 1
+     }
+    },
+    "by_species_far": {},
+    "without": 130,
+    "without_shadow_total": 17,
+    "without_by_cat": {
+     "ground": 32,
+     "flora_near": 15,
+     "far_trees": 37,
+     "undergrowth": 6,
+     "cover": 10,
+     "water": 1,
+     "far_ring": 1,
+     "buildings": 26,
+     "actors": 0,
+     "other": 2
+    },
+    "x": 160,
+    "dir": "west",
+    "pc_with": 354,
+    "pc_without": 354,
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 150,
+      "far_ring": 3,
+      "far_trees": 44,
+      "ground": 39,
+      "water": 2
+     },
+     {
+      "far": 800.0,
+      "total": 186,
+      "far_ring": 6,
+      "far_trees": 54,
+      "ground": 59,
+      "water": 2
+     },
+     {
+      "far": 1600.0,
+      "total": 193,
+      "far_ring": 13,
+      "far_trees": 54,
+      "ground": 59,
+      "water": 2
+     },
+     {
+      "far": 3200.0,
+      "total": 193,
+      "far_ring": 13,
+      "far_trees": 54,
+      "ground": 59,
+      "water": 2
+     }
+    ],
+    "blocks_live": 38
+   },
+   {
+    "name": "highroad x 240 looking east",
+    "pos": [
+     236.1,
+     10.4,
+     -17.5
+    ],
+    "total": 101,
+    "by_cat": {
+     "ground": 25,
+     "flora_near": 12,
+     "far_trees": 31,
+     "undergrowth": 4,
+     "cover": 17,
+     "water": 0,
+     "far_ring": 4,
+     "buildings": 5,
+     "actors": 0,
+     "other": 3
+    },
+    "shadow": [
+     5,
+     4,
+     4,
+     3
+    ],
+    "shadow_total": 16,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_0_3_2": {
+      "ground": 1
+     },
+     "Block_1_0_3_1": {
+      "ground": 1
+     },
+     "Block_1_1_2_0": {
+      "other": 1,
+      "ground": 2
+     },
+     "Block_1_-1_2_3": {
+      "ground": 1
+     },
+     "Block_1_0_2_3": {
+      "ground": 2
+     },
+     "Block_1_0_2_0": {
+      "ground": 1
+     },
+     "Block_1_0_2_2": {
+      "ground": 3
+     },
+     "Block_1_0_2_1": {
+      "cover": 2,
+      "ground": 1
+     },
+     "Block_1_0_1_3": {
+      "ground": 3
+     },
+     "Block_1_0_1_0": {
+      "undergrowth": 1,
+      "ground": 1
+     },
+     "Block_1_0_1_2": {
+      "other": 1,
+      "undergrowth": 1,
+      "ground": 1
+     },
+     "Block_1_0_1_1": {
+      "cover": 3,
+      "undergrowth": 1,
+      "ground": 1
+     },
+     "Block_1_0_0_0": {
+      "ground": 1
+     },
+     "Block_1_0_0_2": {
+      "cover": 3,
+      "undergrowth": 1,
+      "flora_near": 3,
+      "ground": 2
+     },
+     "Block_1_0_0_1": {
+      "other": 1,
+      "cover": 5,
+      "flora_near": 6,
+      "ground": 2
+     }
+    },
+    "by_species_far": {},
+    "without": 15,
+    "without_shadow_total": 11,
+    "without_by_cat": {
+     "ground": 2,
+     "flora_near": 3,
+     "far_trees": 0,
+     "undergrowth": 0,
+     "cover": 4,
+     "water": 0,
+     "far_ring": 1,
+     "buildings": 5,
+     "actors": 0,
+     "other": 0
+    },
+    "x": 240,
+    "dir": "east",
+    "pc_with": 239,
+    "pc_without": 142,
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 101,
+      "far_ring": 4,
+      "far_trees": 31,
+      "ground": 25,
+      "water": 0
+     },
+     {
+      "far": 800.0,
+      "total": 108,
+      "far_ring": 7,
+      "far_trees": 33,
+      "ground": 25,
+      "water": 0
+     },
+     {
+      "far": 1600.0,
+      "total": 110,
+      "far_ring": 9,
+      "far_trees": 33,
+      "ground": 25,
+      "water": 0
+     },
+     {
+      "far": 3200.0,
+      "total": 110,
+      "far_ring": 9,
+      "far_trees": 33,
+      "ground": 25,
+      "water": 0
+     }
+    ],
+    "blocks_live": 37
+   },
+   {
+    "name": "highroad x 240 looking west",
+    "pos": [
+     243.9,
+     10.4,
+     -17.5
+    ],
+    "total": 154,
+    "by_cat": {
+     "ground": 35,
+     "flora_near": 8,
+     "far_trees": 55,
+     "undergrowth": 5,
+     "cover": 17,
+     "water": 3,
+     "far_ring": 3,
+     "buildings": 26,
+     "actors": 0,
+     "other": 2
+    },
+    "shadow": [
+     5,
+     4,
+     5,
+     2
+    ],
+    "shadow_total": 16,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_0_2_1": {
+      "cover": 2
+     },
+     "Block_1_0_1_1": {
+      "cover": 3
+     },
+     "Block_0_1_0_0": {
+      "water": 1,
+      "ground": 2
+     },
+     "Block_0_-1_0_3": {
+      "ground": 2
+     },
+     "Block_0_1_1_0": {
+      "ground": 1
+     },
+     "Block_0_-1_1_3": {
+      "water": 1,
+      "ground": 3
+     }
+    },
+    "by_species_far": {},
+    "without": 130,
+    "without_shadow_total": 16,
+    "without_by_cat": {
+     "ground": 27,
+     "flora_near": 8,
+     "far_trees": 48,
+     "undergrowth": 5,
+     "cover": 12,
+     "water": 1,
+     "far_ring": 1,
+     "buildings": 26,
+     "actors": 0,
+     "other": 2
+    },
+    "x": 240,
+    "dir": "west",
+    "pc_with": 328,
+    "pc_without": 328,
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 154,
+      "far_ring": 3,
+      "far_trees": 55,
+      "ground": 35,
+      "water": 3
+     },
+     {
+      "far": 800.0,
+      "total": 170,
+      "far_ring": 6,
+      "far_trees": 55,
+      "ground": 47,
+      "water": 3
+     },
+     {
+      "far": 1600.0,
+      "total": 177,
+      "far_ring": 13,
+      "far_trees": 55,
+      "ground": 47,
+      "water": 3
+     },
+     {
+      "far": 3200.0,
+      "total": 177,
+      "far_ring": 13,
+      "far_trees": 55,
+      "ground": 47,
+      "water": 3
+     }
+    ],
+    "blocks_live": 37
+   },
+   {
+    "name": "highroad x 320 looking east",
+    "pos": [
+     316.1,
+     7.6,
+     -18.6
+    ],
+    "total": 104,
+    "by_cat": {
+     "ground": 21,
+     "flora_near": 18,
+     "far_trees": 31,
+     "undergrowth": 5,
+     "cover": 16,
+     "water": 0,
+     "far_ring": 4,
+     "buildings": 1,
+     "actors": 0,
+     "other": 8
+    },
+    "shadow": [
+     6,
+     5,
+     7,
+     2
+    ],
+    "shadow_total": 20,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_-1_3_3": {
+      "ground": 1
+     },
+     "Block_1_0_3_3": {
+      "other": 4,
+      "ground": 1
+     },
+     "Block_1_0_3_0": {
+      "ground": 1
+     },
+     "Block_1_0_3_2": {
+      "other": 1,
+      "ground": 1
+     },
+     "Block_1_0_3_1": {
+      "other": 1,
+      "ground": 1
+     },
+     "Block_1_1_2_0": {
+      "ground": 1
+     },
+     "Block_1_-1_2_3": {
+      "ground": 1
+     },
+     "Block_1_0_2_3": {
+      "ground": 2
+     },
+     "Block_1_0_2_0": {
+      "ground": 1
+     },
+     "Block_1_0_2_2": {
+      "ground": 3
+     },
+     "Block_1_0_2_1": {
+      "cover": 2,
+      "ground": 1
+     },
+     "Block_1_0_1_3": {
+      "undergrowth": 1,
+      "ground": 1
+     },
+     "Block_1_0_1_0": {
+      "undergrowth": 1,
+      "ground": 1
+     },
+     "Block_1_0_1_2": {
+      "other": 1,
+      "undergrowth": 1,
+      "flora_near": 3,
+      "ground": 1
+     },
+     "Block_1_0_1_1": {
+      "undergrowth": 1,
+      "flora_near": 6,
+      "ground": 1
+     },
+     "Block_1_0_0_2": {
+      "cover": 5,
+      "undergrowth": 1,
+      "flora_near": 3,
+      "ground": 1
+     },
+     "Block_1_0_0_1": {
+      "other": 1,
+      "cover": 9,
+      "flora_near": 6,
+      "ground": 2
+     }
+    },
+    "by_species_far": {},
+    "without": 2,
+    "without_shadow_total": 12,
+    "without_by_cat": {
+     "ground": 0,
+     "flora_near": 0,
+     "far_trees": 0,
+     "undergrowth": 0,
+     "cover": 0,
+     "water": 0,
+     "far_ring": 1,
+     "buildings": 1,
+     "actors": 0,
+     "other": 0
+    },
+    "x": 320,
+    "dir": "east",
+    "pc_with": 244,
+    "pc_without": 130,
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 104,
+      "far_ring": 4,
+      "far_trees": 31,
+      "ground": 21,
+      "water": 0
+     },
+     {
+      "far": 800.0,
+      "total": 107,
+      "far_ring": 7,
+      "far_trees": 31,
+      "ground": 21,
+      "water": 0
+     },
+     {
+      "far": 1600.0,
+      "total": 109,
+      "far_ring": 9,
+      "far_trees": 31,
+      "ground": 21,
+      "water": 0
+     },
+     {
+      "far": 3200.0,
+      "total": 109,
+      "far_ring": 9,
+      "far_trees": 31,
+      "ground": 21,
+      "water": 0
+     }
+    ],
+    "blocks_live": 38
+   },
+   {
+    "name": "highroad x 320 looking west",
+    "pos": [
+     323.9,
+     7.6,
+     -18.6
+    ],
+    "total": 153,
+    "by_cat": {
+     "ground": 36,
+     "flora_near": 12,
+     "far_trees": 60,
+     "undergrowth": 4,
+     "cover": 11,
+     "water": 2,
+     "far_ring": 4,
+     "buildings": 23,
+     "actors": 0,
+     "other": 1
+    },
+    "shadow": [
+     8,
+     4,
+     4,
+     1
+    ],
+    "shadow_total": 17,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_0_2_1": {
+      "cover": 2
+     },
+     "Block_1_0_0_2": {
+      "cover": 3,
+      "undergrowth": 1,
+      "flora_near": 3,
+      "ground": 1
+     },
+     "Block_1_0_0_1": {
+      "cover": 6,
+      "flora_near": 6,
+      "ground": 2
+     },
+     "Block_0_1_2_0": {
+      "ground": 1
+     },
+     "Block_0_-1_2_3": {
+      "ground": 1
+     },
+     "Block_0_1_1_0": {
+      "ground": 3
+     },
+     "Block_0_-1_1_3": {
+      "water": 1,
+      "ground": 3
+     }
+    },
+    "by_species_far": {},
+    "without": 106,
+    "without_shadow_total": 12,
+    "without_by_cat": {
+     "ground": 25,
+     "flora_near": 3,
+     "far_trees": 49,
+     "undergrowth": 3,
+     "cover": 0,
+     "water": 1,
+     "far_ring": 1,
+     "buildings": 23,
+     "actors": 0,
+     "other": 1
+    },
+    "x": 320,
+    "dir": "west",
+    "pc_with": 324,
+    "pc_without": 296,
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 153,
+      "far_ring": 4,
+      "far_trees": 60,
+      "ground": 36,
+      "water": 2
+     },
+     {
+      "far": 800.0,
+      "total": 188,
+      "far_ring": 7,
+      "far_trees": 75,
+      "ground": 51,
+      "water": 2
+     },
+     {
+      "far": 1600.0,
+      "total": 195,
+      "far_ring": 14,
+      "far_trees": 75,
+      "ground": 51,
+      "water": 2
+     },
+     {
+      "far": 3200.0,
+      "total": 195,
+      "far_ring": 14,
+      "far_trees": 75,
+      "ground": 51,
+      "water": 2
+     }
+    ],
+    "blocks_live": 38
+   }
+  ],
+  "calibration": {
+   "rows": [
+    {
+     "name": "highroad x 0 looking east",
+     "pc_with": 350,
+     "model_with": 137,
+     "resid_with": 213,
+     "pc_without": 300,
+     "model_without": 97,
+     "resid_without": 203,
+     "pc_adds": 50,
+     "model_adds": 40,
+     "model_adds_colour_only": 40
+    },
+    {
+     "name": "highroad x 0 looking west",
+     "pc_with": 231,
+     "model_with": 137,
+     "resid_with": 94,
+     "pc_without": 231,
+     "model_without": 91,
+     "resid_without": 140,
+     "pc_adds": 0,
+     "model_adds": 46,
+     "model_adds_colour_only": 46
+    },
+    {
+     "name": "highroad x 80 looking east",
+     "pc_with": 283,
+     "model_with": 127,
+     "resid_with": 156,
+     "pc_without": 230,
+     "model_without": 75,
+     "resid_without": 155,
+     "pc_adds": 53,
+     "model_adds": 52,
+     "model_adds_colour_only": 52
+    },
+    {
+     "name": "highroad x 80 looking west",
+     "pc_with": 359,
+     "model_with": 167,
+     "resid_with": 192,
+     "pc_without": 361,
+     "model_without": 118,
+     "resid_without": 243,
+     "pc_adds": -2,
+     "model_adds": 49,
+     "model_adds_colour_only": 49
+    },
+    {
+     "name": "highroad x 160 looking east",
+     "pc_with": 256,
+     "model_with": 118,
+     "resid_with": 138,
+     "pc_without": 175,
+     "model_without": 49,
+     "resid_without": 126,
+     "pc_adds": 81,
+     "model_adds": 69,
+     "model_adds_colour_only": 69
+    },
+    {
+     "name": "highroad x 160 looking west",
+     "pc_with": 354,
+     "model_with": 167,
+     "resid_with": 187,
+     "pc_without": 354,
+     "model_without": 147,
+     "resid_without": 207,
+     "pc_adds": 0,
+     "model_adds": 20,
+     "model_adds_colour_only": 20
+    },
+    {
+     "name": "highroad x 240 looking east",
+     "pc_with": 239,
+     "model_with": 117,
+     "resid_with": 122,
+     "pc_without": 142,
+     "model_without": 26,
+     "resid_without": 116,
+     "pc_adds": 97,
+     "model_adds": 91,
+     "model_adds_colour_only": 86
+    },
+    {
+     "name": "highroad x 240 looking west",
+     "pc_with": 328,
+     "model_with": 170,
+     "resid_with": 158,
+     "pc_without": 328,
+     "model_without": 146,
+     "resid_without": 182,
+     "pc_adds": 0,
+     "model_adds": 24,
+     "model_adds_colour_only": 24
+    },
+    {
+     "name": "highroad x 320 looking east",
+     "pc_with": 244,
+     "model_with": 124,
+     "resid_with": 120,
+     "pc_without": 130,
+     "model_without": 14,
+     "resid_without": 116,
+     "pc_adds": 114,
+     "model_adds": 110,
+     "model_adds_colour_only": 102
+    },
+    {
+     "name": "highroad x 320 looking west",
+     "pc_with": 324,
+     "model_with": 170,
+     "resid_with": 154,
+     "pc_without": 296,
+     "model_without": 118,
+     "resid_without": 178,
+     "pc_adds": 28,
+     "model_adds": 52,
+     "model_adds_colour_only": 47
+    }
+   ],
+   "resid_without_east": [
+    116,
+    116,
+    126,
+    155,
+    203
+   ],
+   "resid_without_west": [
+    140,
+    178,
+    182,
+    207,
+    243
+   ]
+  },
+  "blocks": {
+   "Block_1_1_1_0": {
+    "cats": {
+     "ground": 2
+    },
+    "far_species": {},
+    "near_species": {}
+   },
+   "Block_1_-1_1_3": {
+    "cats": {
+     "ground": 1
+    },
+    "far_species": {},
+    "near_species": {}
+   },
+   "Block_1_0_1_3": {
+    "cats": {
+     "ground": 2
+    },
+    "far_species": {},
+    "near_species": {}
+   },
+   "Block_1_0_1_0": {
+    "cats": {
+     "ground": 1
+    },
+    "far_species": {},
+    "near_species": {}
+   },
+   "Block_1_0_1_2": {
+    "cats": {
+     "ground": 1
+    },
+    "far_species": {},
+    "near_species": {}
+   },
+   "Block_1_0_1_1": {
+    "cats": {
+     "ground": 1
+    },
+    "far_species": {},
+    "near_species": {}
+   },
+   "Block_1_1_0_0": {
+    "cats": {
+     "ground": 3
+    },
+    "far_species": {},
+    "near_species": {}
+   },
+   "Block_1_-1_0_3": {
+    "cats": {
+     "ground": 1
+    },
+    "far_species": {},
+    "near_species": {}
+   },
+   "Block_1_0_0_3": {
+    "cats": {
+     "ground": 3
+    },
+    "far_species": {},
+    "near_species": {}
+   },
+   "Block_1_0_0_0": {
+    "cats": {
+     "ground": 2
+    },
+    "far_species": {},
+    "near_species": {}
+   },
+   "Block_1_0_0_2": {
+    "cats": {
+     "ground": 3
+    },
+    "far_species": {},
+    "near_species": {}
+   },
+   "Block_1_0_0_1": {
+    "cats": {
+     "ground": 2
+    },
+    "far_species": {},
+    "near_species": {}
+   }
+  },
+  "fixed_views": [
+   {
+    "name": "crossroads looking N (-z)",
+    "pos": [
+     0.0,
+     4.9,
+     0.0
+    ],
+    "total": 145,
+    "by_cat": {
+     "ground": 45,
+     "flora_near": 13,
+     "far_trees": 45,
+     "undergrowth": 5,
+     "cover": 11,
+     "water": 3,
+     "far_ring": 6,
+     "buildings": 12,
+     "actors": 0,
+     "other": 5
+    },
+    "shadow": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "shadow_total": 20,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_0_-1_0_2": {
+      "ground": 1
+     },
+     "Block_0_-1_1_2": {
+      "water": 1,
+      "ground": 1
+     },
+     "Block_-1_-1_3_3": {
+      "other": 1,
+      "ground": 4
+     },
+     "Block_0_-1_0_3": {
+      "ground": 4
+     },
+     "Block_-1_0_3_0": {
+      "ground": 1
+     },
+     "Block_1_-1_0_2": {
+      "ground": 1
+     },
+     "Block_1_-1_1_3": {
+      "ground": 1
+     },
+     "Block_0_-1_3_2": {
+      "ground": 1
+     },
+     "Block_0_-1_2_2": {
+      "ground": 1
+     },
+     "Block_1_-1_0_3": {
+      "ground": 1
+     },
+     "Block_1_0_0_0": {
+      "ground": 1
+     },
+     "Block_0_-1_3_3": {
+      "ground": 2
+     },
+     "Block_0_-1_2_3": {
+      "other": 1,
+      "ground": 3
+     },
+     "Block_0_-1_1_3": {
+      "other": 1,
+      "water": 1,
+      "ground": 3
+     }
+    },
+    "by_species_far": {},
+    "without": 83,
+    "without_shadow_total": 20,
+    "without_by_cat": {
+     "ground": 20,
+     "flora_near": 13,
+     "far_trees": 18,
+     "undergrowth": 5,
+     "cover": 11,
+     "water": 1,
+     "far_ring": 1,
+     "buildings": 12,
+     "actors": 0,
+     "other": 2
+    },
+    "group": "crossroads",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 145,
+      "far_ring": 6,
+      "far_trees": 45,
+      "ground": 45,
+      "water": 3
+     },
+     {
+      "far": 800.0,
+      "total": 154,
+      "far_ring": 13,
+      "far_trees": 46,
+      "ground": 45,
+      "water": 4
+     },
+     {
+      "far": 1600.0,
+      "total": 154,
+      "far_ring": 13,
+      "far_trees": 46,
+      "ground": 45,
+      "water": 4
+     },
+     {
+      "far": 3200.0,
+      "total": 154,
+      "far_ring": 13,
+      "far_trees": 46,
+      "ground": 45,
+      "water": 4
+     }
+    ]
+   },
+   {
+    "name": "crossroads looking NE",
+    "pos": [
+     0.0,
+     4.9,
+     0.0
+    ],
+    "total": 132,
+    "by_cat": {
+     "ground": 35,
+     "flora_near": 8,
+     "far_trees": 45,
+     "undergrowth": 5,
+     "cover": 15,
+     "water": 2,
+     "far_ring": 4,
+     "buildings": 17,
+     "actors": 0,
+     "other": 1
+    },
+    "shadow": [
+     5,
+     5,
+     6,
+     6
+    ],
+    "shadow_total": 22,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_0_-1_1_2": {
+      "water": 1,
+      "ground": 1
+     },
+     "Block_1_0_1_0": {
+      "ground": 1
+     },
+     "Block_0_-1_3_2": {
+      "ground": 1
+     },
+     "Block_1_0_1_2": {
+      "ground": 1
+     },
+     "Block_1_0_1_1": {
+      "ground": 1
+     },
+     "Block_0_-1_2_2": {
+      "water": 1,
+      "ground": 1
+     },
+     "Block_1_-1_0_3": {
+      "ground": 1
+     },
+     "Block_1_0_0_0": {
+      "ground": 2
+     },
+     "Block_0_-1_3_3": {
+      "ground": 2
+     },
+     "Block_1_0_0_2": {
+      "ground": 2
+     },
+     "Block_1_0_0_1": {
+      "ground": 2
+     },
+     "Block_0_-1_2_3": {
+      "other": 1,
+      "ground": 3
+     },
+     "Block_0_-1_1_3": {
+      "ground": 2
+     }
+    },
+    "by_species_far": {},
+    "without": 78,
+    "without_shadow_total": 22,
+    "without_by_cat": {
+     "ground": 15,
+     "flora_near": 8,
+     "far_trees": 17,
+     "undergrowth": 5,
+     "cover": 15,
+     "water": 0,
+     "far_ring": 1,
+     "buildings": 17,
+     "actors": 0,
+     "other": 0
+    },
+    "group": "crossroads",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 132,
+      "far_ring": 4,
+      "far_trees": 45,
+      "ground": 35,
+      "water": 2
+     },
+     {
+      "far": 800.0,
+      "total": 138,
+      "far_ring": 8,
+      "far_trees": 45,
+      "ground": 37,
+      "water": 2
+     },
+     {
+      "far": 1600.0,
+      "total": 139,
+      "far_ring": 9,
+      "far_trees": 45,
+      "ground": 37,
+      "water": 2
+     },
+     {
+      "far": 3200.0,
+      "total": 139,
+      "far_ring": 9,
+      "far_trees": 45,
+      "ground": 37,
+      "water": 2
+     }
+    ]
+   },
+   {
+    "name": "crossroads looking E (+x)",
+    "pos": [
+     0.0,
+     4.9,
+     0.0
+    ],
+    "total": 142,
+    "by_cat": {
+     "ground": 40,
+     "flora_near": 11,
+     "far_trees": 49,
+     "undergrowth": 5,
+     "cover": 12,
+     "water": 0,
+     "far_ring": 6,
+     "buildings": 19,
+     "actors": 0,
+     "other": 0
+    },
+    "shadow": [
+     5,
+     4,
+     3,
+     0
+    ],
+    "shadow_total": 12,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_1_0_1": {
+      "ground": 1
+     },
+     "Block_1_-1_0_2": {
+      "ground": 1
+     },
+     "Block_1_1_1_0": {
+      "ground": 2
+     },
+     "Block_1_-1_1_3": {
+      "ground": 1
+     },
+     "Block_1_0_1_3": {
+      "ground": 2
+     },
+     "Block_1_0_1_0": {
+      "ground": 1
+     },
+     "Block_1_0_1_2": {
+      "ground": 1
+     },
+     "Block_1_0_1_1": {
+      "ground": 1
+     },
+     "Block_1_1_0_0": {
+      "ground": 4
+     },
+     "Block_1_-1_0_3": {
+      "ground": 1
+     },
+     "Block_1_0_0_3": {
+      "ground": 3
+     },
+     "Block_1_0_0_0": {
+      "ground": 2
+     },
+     "Block_0_1_3_0": {
+      "ground": 1
+     },
+     "Block_0_-1_3_3": {
+      "ground": 1
+     },
+     "Block_1_0_0_2": {
+      "ground": 3
+     },
+     "Block_1_0_0_1": {
+      "ground": 2
+     }
+    },
+    "by_species_far": {},
+    "without": 87,
+    "without_shadow_total": 12,
+    "without_by_cat": {
+     "ground": 13,
+     "flora_near": 11,
+     "far_trees": 26,
+     "undergrowth": 5,
+     "cover": 12,
+     "water": 0,
+     "far_ring": 1,
+     "buildings": 19,
+     "actors": 0,
+     "other": 0
+    },
+    "group": "crossroads",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 142,
+      "far_ring": 6,
+      "far_trees": 49,
+      "ground": 40,
+      "water": 0
+     },
+     {
+      "far": 800.0,
+      "total": 153,
+      "far_ring": 13,
+      "far_trees": 49,
+      "ground": 44,
+      "water": 0
+     },
+     {
+      "far": 1600.0,
+      "total": 153,
+      "far_ring": 13,
+      "far_trees": 49,
+      "ground": 44,
+      "water": 0
+     },
+     {
+      "far": 3200.0,
+      "total": 153,
+      "far_ring": 13,
+      "far_trees": 49,
+      "ground": 44,
+      "water": 0
+     }
+    ]
+   },
+   {
+    "name": "crossroads looking SE",
+    "pos": [
+     0.0,
+     4.9,
+     0.0
+    ],
+    "total": 126,
+    "by_cat": {
+     "ground": 37,
+     "flora_near": 9,
+     "far_trees": 42,
+     "undergrowth": 5,
+     "cover": 11,
+     "water": 0,
+     "far_ring": 4,
+     "buildings": 18,
+     "actors": 0,
+     "other": 0
+    },
+    "shadow": [
+     5,
+     5,
+     6,
+     6
+    ],
+    "shadow_total": 22,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_0_1_1_1": {
+      "ground": 1
+     },
+     "Block_1_0_1_3": {
+      "ground": 1
+     },
+     "Block_0_1_3_1": {
+      "ground": 1
+     },
+     "Block_1_0_1_2": {
+      "ground": 1
+     },
+     "Block_1_0_1_1": {
+      "ground": 1
+     },
+     "Block_0_1_2_1": {
+      "ground": 1
+     },
+     "Block_1_1_0_0": {
+      "ground": 1
+     },
+     "Block_1_0_0_3": {
+      "ground": 3
+     },
+     "Block_0_1_3_0": {
+      "ground": 3
+     },
+     "Block_1_0_0_2": {
+      "ground": 3
+     },
+     "Block_1_0_0_1": {
+      "ground": 2
+     },
+     "Block_0_1_2_0": {
+      "ground": 3
+     },
+     "Block_0_1_1_0": {
+      "ground": 2
+     }
+    },
+    "by_species_far": {},
+    "without": 79,
+    "without_shadow_total": 22,
+    "without_by_cat": {
+     "ground": 14,
+     "flora_near": 9,
+     "far_trees": 21,
+     "undergrowth": 5,
+     "cover": 11,
+     "water": 0,
+     "far_ring": 1,
+     "buildings": 18,
+     "actors": 0,
+     "other": 0
+    },
+    "group": "crossroads",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 126,
+      "far_ring": 4,
+      "far_trees": 42,
+      "ground": 37,
+      "water": 0
+     },
+     {
+      "far": 800.0,
+      "total": 149,
+      "far_ring": 8,
+      "far_trees": 43,
+      "ground": 54,
+      "water": 1
+     },
+     {
+      "far": 1600.0,
+      "total": 150,
+      "far_ring": 9,
+      "far_trees": 43,
+      "ground": 54,
+      "water": 1
+     },
+     {
+      "far": 3200.0,
+      "total": 150,
+      "far_ring": 9,
+      "far_trees": 43,
+      "ground": 54,
+      "water": 1
+     }
+    ]
+   },
+   {
+    "name": "crossroads looking S (+z)",
+    "pos": [
+     0.0,
+     4.9,
+     0.0
+    ],
+    "total": 146,
+    "by_cat": {
+     "ground": 50,
+     "flora_near": 10,
+     "far_trees": 46,
+     "undergrowth": 5,
+     "cover": 11,
+     "water": 3,
+     "far_ring": 6,
+     "buildings": 15,
+     "actors": 0,
+     "other": 0
+    },
+    "shadow": [
+     4,
+     4,
+     5,
+     4
+    ],
+    "shadow_total": 17,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_0_1_0_1": {
+      "water": 1,
+      "ground": 1
+     },
+     "Block_0_1_1_1": {
+      "ground": 1
+     },
+     "Block_-1_1_3_0": {
+      "ground": 4
+     },
+     "Block_0_1_0_0": {
+      "water": 1,
+      "ground": 4
+     },
+     "Block_-1_0_3_3": {
+      "ground": 1
+     },
+     "Block_1_1_0_1": {
+      "ground": 2
+     },
+     "Block_1_1_1_0": {
+      "ground": 1
+     },
+     "Block_0_1_3_1": {
+      "ground": 2
+     },
+     "Block_0_1_2_1": {
+      "ground": 1
+     },
+     "Block_1_1_0_0": {
+      "ground": 4
+     },
+     "Block_1_0_0_3": {
+      "ground": 1
+     },
+     "Block_0_1_3_0": {
+      "ground": 3
+     },
+     "Block_0_1_2_0": {
+      "ground": 3
+     },
+     "Block_0_1_1_0": {
+      "ground": 3
+     }
+    },
+    "by_species_far": {},
+    "without": 86,
+    "without_shadow_total": 17,
+    "without_by_cat": {
+     "ground": 19,
+     "flora_near": 10,
+     "far_trees": 24,
+     "undergrowth": 5,
+     "cover": 11,
+     "water": 1,
+     "far_ring": 1,
+     "buildings": 15,
+     "actors": 0,
+     "other": 0
+    },
+    "group": "crossroads",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 146,
+      "far_ring": 6,
+      "far_trees": 46,
+      "ground": 50,
+      "water": 3
+     },
+     {
+      "far": 800.0,
+      "total": 172,
+      "far_ring": 13,
+      "far_trees": 48,
+      "ground": 54,
+      "water": 4
+     },
+     {
+      "far": 1600.0,
+      "total": 172,
+      "far_ring": 13,
+      "far_trees": 48,
+      "ground": 54,
+      "water": 4
+     },
+     {
+      "far": 3200.0,
+      "total": 172,
+      "far_ring": 13,
+      "far_trees": 48,
+      "ground": 54,
+      "water": 4
+     }
+    ]
+   },
+   {
+    "name": "crossroads looking SW",
+    "pos": [
+     0.0,
+     4.9,
+     0.0
+    ],
+    "total": 136,
+    "by_cat": {
+     "ground": 45,
+     "flora_near": 11,
+     "far_trees": 38,
+     "undergrowth": 6,
+     "cover": 13,
+     "water": 3,
+     "far_ring": 4,
+     "buildings": 16,
+     "actors": 0,
+     "other": 0
+    },
+    "shadow": [
+     4,
+     4,
+     6,
+     6
+    ],
+    "shadow_total": 20,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_0_1_0_1": {
+      "water": 1,
+      "ground": 1
+     },
+     "Block_-1_0_2_3": {
+      "ground": 1
+     },
+     "Block_0_1_1_1": {
+      "ground": 1
+     },
+     "Block_-1_0_2_2": {
+      "ground": 1
+     },
+     "Block_-1_0_2_1": {
+      "ground": 1
+     },
+     "Block_-1_1_3_0": {
+      "ground": 1
+     },
+     "Block_0_1_0_0": {
+      "water": 1,
+      "ground": 4
+     },
+     "Block_-1_0_3_3": {
+      "ground": 4
+     },
+     "Block_-1_0_3_2": {
+      "ground": 4
+     },
+     "Block_-1_0_3_1": {
+      "ground": 2
+     },
+     "Block_0_1_2_1": {
+      "ground": 1
+     },
+     "Block_0_1_2_0": {
+      "ground": 2
+     },
+     "Block_0_1_1_0": {
+      "ground": 3
+     }
+    },
+    "by_species_far": {},
+    "without": 82,
+    "without_shadow_total": 20,
+    "without_by_cat": {
+     "ground": 19,
+     "flora_near": 11,
+     "far_trees": 15,
+     "undergrowth": 6,
+     "cover": 13,
+     "water": 1,
+     "far_ring": 1,
+     "buildings": 16,
+     "actors": 0,
+     "other": 0
+    },
+    "group": "crossroads",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 136,
+      "far_ring": 4,
+      "far_trees": 38,
+      "ground": 45,
+      "water": 3
+     },
+     {
+      "far": 800.0,
+      "total": 156,
+      "far_ring": 8,
+      "far_trees": 39,
+      "ground": 48,
+      "water": 3
+     },
+     {
+      "far": 1600.0,
+      "total": 157,
+      "far_ring": 9,
+      "far_trees": 39,
+      "ground": 48,
+      "water": 3
+     },
+     {
+      "far": 3200.0,
+      "total": 157,
+      "far_ring": 9,
+      "far_trees": 39,
+      "ground": 48,
+      "water": 3
+     }
+    ]
+   },
+   {
+    "name": "crossroads looking W (-x)",
+    "pos": [
+     0.0,
+     4.9,
+     0.0
+    ],
+    "total": 139,
+    "by_cat": {
+     "ground": 50,
+     "flora_near": 11,
+     "far_trees": 42,
+     "undergrowth": 4,
+     "cover": 10,
+     "water": 1,
+     "far_ring": 6,
+     "buildings": 12,
+     "actors": 0,
+     "other": 3
+    },
+    "shadow": [
+     4,
+     4,
+     4,
+     1
+    ],
+    "shadow_total": 13,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_-1_0_2_3": {
+      "ground": 1
+     },
+     "Block_-1_0_2_0": {
+      "ground": 1
+     },
+     "Block_-1_0_2_2": {
+      "ground": 1
+     },
+     "Block_-1_0_2_1": {
+      "ground": 1
+     },
+     "Block_-1_1_3_0": {
+      "ground": 4
+     },
+     "Block_-1_-1_3_3": {
+      "other": 1,
+      "ground": 4
+     },
+     "Block_0_1_0_0": {
+      "ground": 1
+     },
+     "Block_0_-1_0_3": {
+      "ground": 1
+     },
+     "Block_-1_0_3_3": {
+      "ground": 4
+     },
+     "Block_-1_0_3_0": {
+      "ground": 4
+     },
+     "Block_-1_0_3_2": {
+      "ground": 4
+     },
+     "Block_-1_0_3_1": {
+      "other": 2,
+      "ground": 4
+     }
+    },
+    "by_species_far": {},
+    "without": 78,
+    "without_shadow_total": 13,
+    "without_by_cat": {
+     "ground": 20,
+     "flora_near": 11,
+     "far_trees": 19,
+     "undergrowth": 4,
+     "cover": 10,
+     "water": 1,
+     "far_ring": 1,
+     "buildings": 12,
+     "actors": 0,
+     "other": 0
+    },
+    "group": "crossroads",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 139,
+      "far_ring": 6,
+      "far_trees": 42,
+      "ground": 50,
+      "water": 1
+     },
+     {
+      "far": 800.0,
+      "total": 147,
+      "far_ring": 13,
+      "far_trees": 43,
+      "ground": 50,
+      "water": 1
+     },
+     {
+      "far": 1600.0,
+      "total": 147,
+      "far_ring": 13,
+      "far_trees": 43,
+      "ground": 50,
+      "water": 1
+     },
+     {
+      "far": 3200.0,
+      "total": 147,
+      "far_ring": 13,
+      "far_trees": 43,
+      "ground": 50,
+      "water": 1
+     }
+    ]
+   },
+   {
+    "name": "crossroads looking NW",
+    "pos": [
+     0.0,
+     4.9,
+     0.0
+    ],
+    "total": 138,
+    "by_cat": {
+     "ground": 45,
+     "flora_near": 9,
+     "far_trees": 44,
+     "undergrowth": 4,
+     "cover": 12,
+     "water": 4,
+     "far_ring": 4,
+     "buildings": 11,
+     "actors": 0,
+     "other": 5
+    },
+    "shadow": [
+     4,
+     4,
+     5,
+     6
+    ],
+    "shadow_total": 19,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_0_-1_0_2": {
+      "ground": 1
+     },
+     "Block_-1_0_2_0": {
+      "ground": 1
+     },
+     "Block_0_-1_1_2": {
+      "water": 1,
+      "ground": 1
+     },
+     "Block_-1_0_2_2": {
+      "ground": 1
+     },
+     "Block_-1_0_2_1": {
+      "ground": 1
+     },
+     "Block_-1_-1_3_3": {
+      "ground": 1
+     },
+     "Block_0_-1_0_3": {
+      "ground": 4
+     },
+     "Block_-1_0_3_0": {
+      "ground": 4
+     },
+     "Block_-1_0_3_2": {
+      "ground": 2
+     },
+     "Block_-1_0_3_1": {
+      "other": 2,
+      "ground": 4
+     },
+     "Block_0_-1_2_2": {
+      "water": 1,
+      "ground": 1
+     },
+     "Block_0_-1_2_3": {
+      "ground": 2
+     },
+     "Block_0_-1_1_3": {
+      "other": 1,
+      "water": 1,
+      "ground": 3
+     }
+    },
+    "by_species_far": {},
+    "without": 75,
+    "without_shadow_total": 19,
+    "without_by_cat": {
+     "ground": 19,
+     "flora_near": 9,
+     "far_trees": 16,
+     "undergrowth": 4,
+     "cover": 12,
+     "water": 1,
+     "far_ring": 1,
+     "buildings": 11,
+     "actors": 0,
+     "other": 2
+    },
+    "group": "crossroads",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 138,
+      "far_ring": 4,
+      "far_trees": 44,
+      "ground": 45,
+      "water": 4
+     },
+     {
+      "far": 800.0,
+      "total": 147,
+      "far_ring": 8,
+      "far_trees": 45,
+      "ground": 48,
+      "water": 4
+     },
+     {
+      "far": 1600.0,
+      "total": 148,
+      "far_ring": 9,
+      "far_trees": 45,
+      "ground": 48,
+      "water": 4
+     },
+     {
+      "far": 3200.0,
+      "total": 148,
+      "far_ring": 9,
+      "far_trees": 45,
+      "ground": 48,
+      "water": 4
+     }
+    ]
+   },
+   {
+    "name": "east border (x 248) looking at the town",
+    "pos": [
+     248.0,
+     9.9,
+     0.0
+    ],
+    "total": 180,
+    "by_cat": {
+     "ground": 45,
+     "flora_near": 10,
+     "far_trees": 68,
+     "undergrowth": 4,
+     "cover": 17,
+     "water": 3,
+     "far_ring": 3,
+     "buildings": 28,
+     "actors": 0,
+     "other": 2
+    },
+    "shadow": [
+     5,
+     4,
+     5,
+     2
+    ],
+    "shadow_total": 16,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_0_2_1": {
+      "cover": 2
+     },
+     "Block_0_1_1_1": {
+      "ground": 1
+     },
+     "Block_0_-1_1_2": {
+      "ground": 1
+     },
+     "Block_0_1_0_0": {
+      "water": 1,
+      "ground": 2
+     },
+     "Block_0_-1_0_3": {
+      "ground": 2
+     },
+     "Block_1_0_1_1": {
+      "cover": 3
+     },
+     "Block_0_1_2_0": {
+      "ground": 1
+     },
+     "Block_0_-1_2_3": {
+      "ground": 1
+     },
+     "Block_0_1_1_0": {
+      "ground": 3
+     },
+     "Block_0_-1_1_3": {
+      "water": 1,
+      "ground": 3
+     }
+    },
+    "by_species_far": {},
+    "without": 145,
+    "without_shadow_total": 16,
+    "without_by_cat": {
+     "ground": 31,
+     "flora_near": 10,
+     "far_trees": 56,
+     "undergrowth": 4,
+     "cover": 12,
+     "water": 1,
+     "far_ring": 1,
+     "buildings": 28,
+     "actors": 0,
+     "other": 2
+    },
+    "group": "borders",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 180,
+      "far_ring": 3,
+      "far_trees": 68,
+      "ground": 45,
+      "water": 3
+     },
+     {
+      "far": 800.0,
+      "total": 198,
+      "far_ring": 8,
+      "far_trees": 68,
+      "ground": 57,
+      "water": 3
+     },
+     {
+      "far": 1600.0,
+      "total": 203,
+      "far_ring": 13,
+      "far_trees": 68,
+      "ground": 57,
+      "water": 3
+     },
+     {
+      "far": 3200.0,
+      "total": 203,
+      "far_ring": 13,
+      "far_trees": 68,
+      "ground": 57,
+      "water": 3
+     }
+    ]
+   },
+   {
+    "name": "west border (x -248) looking at the town",
+    "pos": [
+     -248.0,
+     19.7,
+     0.0
+    ],
+    "total": 167,
+    "by_cat": {
+     "ground": 46,
+     "flora_near": 8,
+     "far_trees": 68,
+     "undergrowth": 4,
+     "cover": 8,
+     "water": 1,
+     "far_ring": 3,
+     "buildings": 27,
+     "actors": 0,
+     "other": 2
+    },
+    "shadow": [
+     8,
+     7,
+     6,
+     2
+    ],
+    "shadow_total": 23,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_0_1_2_1": {
+      "ground": 1
+     },
+     "Block_0_-1_2_2": {
+      "ground": 1
+     },
+     "Block_0_1_3_0": {
+      "ground": 2
+     },
+     "Block_0_-1_3_3": {
+      "ground": 2
+     },
+     "Block_0_1_2_0": {
+      "ground": 3
+     },
+     "Block_0_-1_2_3": {
+      "ground": 3
+     },
+     "Block_0_1_1_0": {
+      "ground": 1
+     },
+     "Block_0_-1_1_3": {
+      "ground": 1
+     }
+    },
+    "by_species_far": {},
+    "without": 138,
+    "without_shadow_total": 23,
+    "without_by_cat": {
+     "ground": 32,
+     "flora_near": 8,
+     "far_trees": 55,
+     "undergrowth": 4,
+     "cover": 8,
+     "water": 1,
+     "far_ring": 1,
+     "buildings": 27,
+     "actors": 0,
+     "other": 2
+    },
+    "group": "borders",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 167,
+      "far_ring": 3,
+      "far_trees": 68,
+      "ground": 46,
+      "water": 1
+     },
+     {
+      "far": 800.0,
+      "total": 178,
+      "far_ring": 8,
+      "far_trees": 68,
+      "ground": 51,
+      "water": 1
+     },
+     {
+      "far": 1600.0,
+      "total": 183,
+      "far_ring": 13,
+      "far_trees": 68,
+      "ground": 51,
+      "water": 1
+     },
+     {
+      "far": 3200.0,
+      "total": 183,
+      "far_ring": 13,
+      "far_trees": 68,
+      "ground": 51,
+      "water": 1
+     }
+    ]
+   },
+   {
+    "name": "north border (z -248) looking at the town",
+    "pos": [
+     0.0,
+     21.7,
+     -248.0
+    ],
+    "total": 167,
+    "by_cat": {
+     "ground": 41,
+     "flora_near": 6,
+     "far_trees": 72,
+     "undergrowth": 4,
+     "cover": 9,
+     "water": 1,
+     "far_ring": 3,
+     "buildings": 28,
+     "actors": 0,
+     "other": 3
+    },
+    "shadow": [
+     10,
+     4,
+     7,
+     6
+    ],
+    "shadow_total": 27,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_0_0_2": {
+      "ground": 3
+     },
+     "Block_1_0_0_1": {
+      "ground": 1
+     },
+     "Block_-1_0_2_2": {
+      "ground": 1
+     },
+     "Block_-1_0_3_3": {
+      "ground": 2
+     },
+     "Block_-1_0_3_2": {
+      "ground": 4
+     },
+     "Block_-1_0_3_1": {
+      "ground": 1
+     }
+    },
+    "by_species_far": {},
+    "without": 141,
+    "without_shadow_total": 27,
+    "without_by_cat": {
+     "ground": 29,
+     "flora_near": 6,
+     "far_trees": 60,
+     "undergrowth": 4,
+     "cover": 9,
+     "water": 1,
+     "far_ring": 1,
+     "buildings": 28,
+     "actors": 0,
+     "other": 3
+    },
+    "group": "borders",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 167,
+      "far_ring": 3,
+      "far_trees": 72,
+      "ground": 41,
+      "water": 1
+     },
+     {
+      "far": 800.0,
+      "total": 182,
+      "far_ring": 8,
+      "far_trees": 72,
+      "ground": 50,
+      "water": 1
+     },
+     {
+      "far": 1600.0,
+      "total": 187,
+      "far_ring": 13,
+      "far_trees": 72,
+      "ground": 50,
+      "water": 1
+     },
+     {
+      "far": 3200.0,
+      "total": 187,
+      "far_ring": 13,
+      "far_trees": 72,
+      "ground": 50,
+      "water": 1
+     }
+    ]
+   },
+   {
+    "name": "south border (z 248) looking at the town",
+    "pos": [
+     0.0,
+     10.2,
+     248.0
+    ],
+    "total": 159,
+    "by_cat": {
+     "ground": 44,
+     "flora_near": 10,
+     "far_trees": 62,
+     "undergrowth": 4,
+     "cover": 9,
+     "water": 1,
+     "far_ring": 3,
+     "buildings": 26,
+     "actors": 0,
+     "other": 0
+    },
+    "shadow": [
+     8,
+     7,
+     8,
+     7
+    ],
+    "shadow_total": 30,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_0_1_1": {
+      "ground": 1
+     },
+     "Block_1_0_0_2": {
+      "ground": 1
+     },
+     "Block_1_0_0_1": {
+      "ground": 2
+     },
+     "Block_1_0_0_0": {
+      "ground": 2
+     },
+     "Block_-1_0_2_1": {
+      "ground": 1
+     },
+     "Block_-1_0_3_0": {
+      "ground": 2
+     },
+     "Block_-1_0_3_2": {
+      "ground": 1
+     },
+     "Block_-1_0_3_1": {
+      "ground": 4
+     }
+    },
+    "by_species_far": {},
+    "without": 134,
+    "without_shadow_total": 30,
+    "without_by_cat": {
+     "ground": 30,
+     "flora_near": 10,
+     "far_trees": 53,
+     "undergrowth": 4,
+     "cover": 9,
+     "water": 1,
+     "far_ring": 1,
+     "buildings": 26,
+     "actors": 0,
+     "other": 0
+    },
+    "group": "borders",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 159,
+      "far_ring": 3,
+      "far_trees": 62,
+      "ground": 44,
+      "water": 1
+     },
+     {
+      "far": 800.0,
+      "total": 176,
+      "far_ring": 8,
+      "far_trees": 63,
+      "ground": 53,
+      "water": 1
+     },
+     {
+      "far": 1600.0,
+      "total": 181,
+      "far_ring": 13,
+      "far_trees": 63,
+      "ground": 53,
+      "water": 1
+     },
+     {
+      "far": 3200.0,
+      "total": 181,
+      "far_ring": 13,
+      "far_trees": 63,
+      "ground": 53,
+      "water": 1
+     }
+    ]
+   },
+   {
+    "name": "east highroad x 512 looking E",
+    "pos": [
+     512.0,
+     23.2,
+     113.3
+    ],
+    "total": 125,
+    "by_cat": {
+     "ground": 38,
+     "flora_near": 14,
+     "far_trees": 39,
+     "undergrowth": 4,
+     "cover": 13,
+     "water": 0,
+     "far_ring": 6,
+     "buildings": 0,
+     "actors": 0,
+     "other": 11
+    },
+    "shadow": [
+     6,
+     5,
+     5,
+     1
+    ],
+    "shadow_total": 17,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_2_1_1_0": {
+      "ground": 1
+     },
+     "Block_2_0_1_1": {
+      "ground": 2
+     },
+     "Block_2_0_1_3": {
+      "ground": 2
+     },
+     "Block_2_0_1_2": {
+      "ground": 2
+     },
+     "Block_2_1_0_1": {
+      "ground": 1
+     },
+     "Block_2_0_0_0": {
+      "ground": 3
+     },
+     "Block_1_1_3_1": {
+      "ground": 1
+     },
+     "Block_2_1_0_0": {
+      "ground": 2
+     },
+     "Block_2_0_0_1": {
+      "ground": 4
+     },
+     "Block_1_0_3_0": {
+      "ground": 1
+     },
+     "Block_2_0_0_3": {
+      "ground": 4
+     },
+     "Block_2_0_0_2": {
+      "other": 2,
+      "ground": 4
+     },
+     "Block_1_1_3_0": {
+      "ground": 2
+     },
+     "Block_1_0_3_1": {
+      "other": 1,
+      "ground": 1
+     },
+     "Block_1_0_3_3": {
+      "other": 6,
+      "undergrowth": 1,
+      "ground": 1
+     },
+     "Block_1_0_3_2": {
+      "other": 1,
+      "undergrowth": 1,
+      "ground": 1
+     },
+     "Block_1_0_2_1": {
+      "ground": 1
+     },
+     "Block_1_0_2_3": {
+      "other": 1,
+      "cover": 5,
+      "undergrowth": 1,
+      "flora_near": 6,
+      "ground": 2
+     },
+     "Block_1_0_2_2": {
+      "cover": 8,
+      "undergrowth": 1,
+      "flora_near": 6,
+      "ground": 3
+     },
+     "Block_1_0_1_2": {
+      "flora_near": 2
+     }
+    },
+    "by_species_far": {},
+    "without": 1,
+    "without_shadow_total": 7,
+    "without_by_cat": {
+     "ground": 0,
+     "flora_near": 0,
+     "far_trees": 0,
+     "undergrowth": 0,
+     "cover": 0,
+     "water": 0,
+     "far_ring": 1,
+     "buildings": 0,
+     "actors": 0,
+     "other": 0
+    },
+    "group": "country",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 125,
+      "far_ring": 6,
+      "far_trees": 39,
+      "ground": 38,
+      "water": 0
+     },
+     {
+      "far": 800.0,
+      "total": 134,
+      "far_ring": 7,
+      "far_trees": 39,
+      "ground": 46,
+      "water": 0
+     },
+     {
+      "far": 1600.0,
+      "total": 134,
+      "far_ring": 7,
+      "far_trees": 39,
+      "ground": 46,
+      "water": 0
+     },
+     {
+      "far": 3200.0,
+      "total": 134,
+      "far_ring": 7,
+      "far_trees": 39,
+      "ground": 46,
+      "water": 0
+     }
+    ]
+   },
+   {
+    "name": "east highroad x 512 looking W",
+    "pos": [
+     512.0,
+     23.2,
+     113.3
+    ],
+    "total": 147,
+    "by_cat": {
+     "ground": 45,
+     "flora_near": 11,
+     "far_trees": 62,
+     "undergrowth": 4,
+     "cover": 10,
+     "water": 0,
+     "far_ring": 5,
+     "buildings": 8,
+     "actors": 0,
+     "other": 2
+    },
+    "shadow": [
+     5,
+     4,
+     4,
+     2
+    ],
+    "shadow_total": 15,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_0_2_2": {
+      "flora_near": 1
+     },
+     "Block_1_0_1_2": {
+      "other": 1,
+      "cover": 5,
+      "undergrowth": 1,
+      "flora_near": 6,
+      "ground": 1
+     },
+     "Block_1_0_1_3": {
+      "cover": 5,
+      "undergrowth": 1,
+      "flora_near": 4,
+      "ground": 3
+     },
+     "Block_0_1_3_2": {
+      "ground": 1
+     },
+     "Block_1_1_0_1": {
+      "ground": 1
+     },
+     "Block_1_1_0_0": {
+      "ground": 3
+     },
+     "Block_1_0_0_3": {
+      "undergrowth": 1,
+      "ground": 3
+     },
+     "Block_0_1_3_1": {
+      "ground": 4
+     },
+     "Block_0_1_2_1": {
+      "ground": 1
+     },
+     "Block_0_1_3_0": {
+      "ground": 3
+     },
+     "Block_0_1_2_0": {
+      "ground": 2
+     },
+     "Block_1_0_1_1": {
+      "ground": 1
+     },
+     "Block_1_0_0_2": {
+      "undergrowth": 1,
+      "ground": 3
+     },
+     "Block_1_0_0_1": {
+      "other": 1,
+      "ground": 2
+     },
+     "Block_1_0_0_0": {
+      "ground": 2
+     }
+    },
+    "by_species_far": {},
+    "without": 59,
+    "without_shadow_total": 9,
+    "without_by_cat": {
+     "ground": 15,
+     "flora_near": 0,
+     "far_trees": 35,
+     "undergrowth": 0,
+     "cover": 0,
+     "water": 0,
+     "far_ring": 1,
+     "buildings": 8,
+     "actors": 0,
+     "other": 0
+    },
+    "group": "country",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 147,
+      "far_ring": 5,
+      "far_trees": 62,
+      "ground": 45,
+      "water": 0
+     },
+     {
+      "far": 800.0,
+      "total": 231,
+      "far_ring": 10,
+      "far_trees": 93,
+      "ground": 75,
+      "water": 1
+     },
+     {
+      "far": 1600.0,
+      "total": 237,
+      "far_ring": 16,
+      "far_trees": 93,
+      "ground": 75,
+      "water": 1
+     },
+     {
+      "far": 3200.0,
+      "total": 237,
+      "far_ring": 16,
+      "far_trees": 93,
+      "ground": 75,
+      "water": 1
+     }
+    ]
+   },
+   {
+    "name": "east highroad x 768 looking E",
+    "pos": [
+     768.0,
+     56.2,
+     366.6
+    ],
+    "total": 117,
+    "by_cat": {
+     "ground": 50,
+     "flora_near": 15,
+     "far_trees": 30,
+     "undergrowth": 5,
+     "cover": 11,
+     "water": 0,
+     "far_ring": 4,
+     "buildings": 0,
+     "actors": 0,
+     "other": 2
+    },
+    "shadow": [
+     6,
+     7,
+     7,
+     0
+    ],
+    "shadow_total": 20,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_2_1_3_2": {
+      "ground": 2
+     },
+     "Block_2_0_3_3": {
+      "ground": 2
+     },
+     "Block_2_1_3_1": {
+      "ground": 2
+     },
+     "Block_2_1_3_0": {
+      "ground": 2
+     },
+     "Block_2_1_2_3": {
+      "ground": 4
+     },
+     "Block_2_0_2_2": {
+      "ground": 4
+     },
+     "Block_2_1_1_3": {
+      "ground": 1
+     },
+     "Block_2_1_2_2": {
+      "ground": 4
+     },
+     "Block_2_0_2_3": {
+      "ground": 4
+     },
+     "Block_2_1_2_1": {
+      "ground": 4
+     },
+     "Block_2_1_2_0": {
+      "ground": 4
+     },
+     "Block_2_1_1_2": {
+      "ground": 2
+     },
+     "Block_2_1_1_1": {
+      "other": 1,
+      "undergrowth": 1,
+      "ground": 3
+     },
+     "Block_2_1_1_0": {
+      "undergrowth": 1,
+      "ground": 3
+     },
+     "Block_2_0_1_3": {
+      "undergrowth": 1,
+      "ground": 4
+     },
+     "Block_2_0_1_2": {
+      "ground": 1
+     },
+     "Block_2_1_0_1": {
+      "other": 1,
+      "cover": 6,
+      "undergrowth": 1,
+      "flora_near": 6,
+      "ground": 1
+     },
+     "Block_2_1_0_0": {
+      "cover": 5,
+      "undergrowth": 1,
+      "flora_near": 6,
+      "ground": 2
+     },
+     "Block_2_0_0_3": {
+      "ground": 1
+     },
+     "Block_1_1_3_0": {
+      "flora_near": 3
+     }
+    },
+    "by_species_far": {},
+    "without": 1,
+    "without_shadow_total": 17,
+    "without_by_cat": {
+     "ground": 0,
+     "flora_near": 0,
+     "far_trees": 0,
+     "undergrowth": 0,
+     "cover": 0,
+     "water": 0,
+     "far_ring": 1,
+     "buildings": 0,
+     "actors": 0,
+     "other": 0
+    },
+    "group": "country",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 117,
+      "far_ring": 4,
+      "far_trees": 30,
+      "ground": 50,
+      "water": 0
+     },
+     {
+      "far": 800.0,
+      "total": 125,
+      "far_ring": 4,
+      "far_trees": 30,
+      "ground": 58,
+      "water": 0
+     },
+     {
+      "far": 1600.0,
+      "total": 125,
+      "far_ring": 4,
+      "far_trees": 30,
+      "ground": 58,
+      "water": 0
+     },
+     {
+      "far": 3200.0,
+      "total": 125,
+      "far_ring": 4,
+      "far_trees": 30,
+      "ground": 58,
+      "water": 0
+     }
+    ]
+   },
+   {
+    "name": "east highroad x 768 looking W",
+    "pos": [
+     768.0,
+     56.2,
+     366.6
+    ],
+    "total": 121,
+    "by_cat": {
+     "ground": 43,
+     "flora_near": 16,
+     "far_trees": 36,
+     "undergrowth": 6,
+     "cover": 8,
+     "water": 1,
+     "far_ring": 4,
+     "buildings": 0,
+     "actors": 0,
+     "other": 7
+    },
+    "shadow": [
+     7,
+     8,
+     8,
+     6
+    ],
+    "shadow_total": 29,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_1_1_3": {
+      "ground": 4
+     },
+     "Block_1_1_2_3": {
+      "ground": 1
+     },
+     "Block_1_1_2_2": {
+      "ground": 1
+     },
+     "Block_1_1_1_2": {
+      "ground": 2
+     },
+     "Block_1_1_3_1": {
+      "other": 1,
+      "cover": 4,
+      "undergrowth": 1,
+      "flora_near": 6,
+      "ground": 1
+     },
+     "Block_2_1_0_0": {
+      "flora_near": 4
+     },
+     "Block_1_1_2_1": {
+      "other": 3,
+      "undergrowth": 1,
+      "ground": 2
+     },
+     "Block_1_1_3_0": {
+      "other": 1,
+      "cover": 4,
+      "undergrowth": 1,
+      "flora_near": 6,
+      "ground": 3
+     },
+     "Block_1_1_2_0": {
+      "other": 1,
+      "undergrowth": 1,
+      "ground": 3
+     },
+     "Block_1_0_3_3": {
+      "undergrowth": 1,
+      "ground": 1
+     },
+     "Block_1_0_2_3": {
+      "other": 1,
+      "undergrowth": 1,
+      "ground": 2
+     },
+     "Block_1_0_2_2": {
+      "ground": 1
+     },
+     "Block_1_1_1_1": {
+      "ground": 4
+     },
+     "Block_1_0_1_2": {
+      "ground": 1
+     },
+     "Block_1_1_1_0": {
+      "ground": 4
+     },
+     "Block_1_0_1_3": {
+      "ground": 4
+     },
+     "Block_1_1_0_2": {
+      "water": 1,
+      "ground": 2
+     },
+     "Block_1_1_0_1": {
+      "ground": 2
+     },
+     "Block_1_1_0_0": {
+      "ground": 2
+     },
+     "Block_1_0_0_3": {
+      "ground": 1
+     },
+     "Block_1_0_1_1": {
+      "ground": 1
+     },
+     "Block_1_0_0_2": {
+      "ground": 1
+     }
+    },
+    "by_species_far": {},
+    "without": 1,
+    "without_shadow_total": 18,
+    "without_by_cat": {
+     "ground": 0,
+     "flora_near": 0,
+     "far_trees": 0,
+     "undergrowth": 0,
+     "cover": 0,
+     "water": 0,
+     "far_ring": 1,
+     "buildings": 0,
+     "actors": 0,
+     "other": 0
+    },
+    "group": "country",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 121,
+      "far_ring": 4,
+      "far_trees": 36,
+      "ground": 43,
+      "water": 1
+     },
+     {
+      "far": 800.0,
+      "total": 232,
+      "far_ring": 7,
+      "far_trees": 90,
+      "ground": 78,
+      "water": 2
+     },
+     {
+      "far": 1600.0,
+      "total": 282,
+      "far_ring": 17,
+      "far_trees": 104,
+      "ground": 97,
+      "water": 3
+     },
+     {
+      "far": 3200.0,
+      "total": 282,
+      "far_ring": 17,
+      "far_trees": 104,
+      "ground": 97,
+      "water": 3
+     }
+    ]
+   },
+   {
+    "name": "east highroad x 1000 looking E",
+    "pos": [
+     1000.0,
+     63.0,
+     460.0
+    ],
+    "total": 78,
+    "by_cat": {
+     "ground": 30,
+     "flora_near": 6,
+     "far_trees": 18,
+     "undergrowth": 4,
+     "cover": 17,
+     "water": 0,
+     "far_ring": 3,
+     "buildings": 0,
+     "actors": 0,
+     "other": 0
+    },
+    "shadow": [
+     4,
+     6,
+     4,
+     2
+    ],
+    "shadow_total": 16,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_2_1_3_3": {
+      "ground": 3
+     },
+     "Block_2_1_3_2": {
+      "ground": 4
+     },
+     "Block_2_0_3_3": {
+      "ground": 3
+     },
+     "Block_2_1_3_1": {
+      "undergrowth": 1,
+      "ground": 4
+     },
+     "Block_2_1_3_0": {
+      "ground": 4
+     },
+     "Block_2_1_2_2": {
+      "undergrowth": 1,
+      "ground": 3
+     },
+     "Block_2_1_2_1": {
+      "cover": 11,
+      "undergrowth": 1,
+      "flora_near": 3,
+      "ground": 4
+     },
+     "Block_2_1_2_0": {
+      "undergrowth": 1,
+      "ground": 3
+     },
+     "Block_2_1_1_1": {
+      "cover": 6,
+      "flora_near": 3,
+      "ground": 2
+     }
+    },
+    "by_species_far": {},
+    "without": 1,
+    "without_shadow_total": 6,
+    "without_by_cat": {
+     "ground": 0,
+     "flora_near": 0,
+     "far_trees": 0,
+     "undergrowth": 0,
+     "cover": 0,
+     "water": 0,
+     "far_ring": 1,
+     "buildings": 0,
+     "actors": 0,
+     "other": 0
+    },
+    "group": "country",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 78,
+      "far_ring": 3,
+      "far_trees": 18,
+      "ground": 30,
+      "water": 0
+     },
+     {
+      "far": 800.0,
+      "total": 78,
+      "far_ring": 3,
+      "far_trees": 18,
+      "ground": 30,
+      "water": 0
+     },
+     {
+      "far": 1600.0,
+      "total": 78,
+      "far_ring": 3,
+      "far_trees": 18,
+      "ground": 30,
+      "water": 0
+     },
+     {
+      "far": 3200.0,
+      "total": 78,
+      "far_ring": 3,
+      "far_trees": 18,
+      "ground": 30,
+      "water": 0
+     }
+    ]
+   },
+   {
+    "name": "east highroad x 1000 looking W",
+    "pos": [
+     1000.0,
+     63.0,
+     460.0
+    ],
+    "total": 107,
+    "by_cat": {
+     "ground": 27,
+     "flora_near": 8,
+     "far_trees": 34,
+     "undergrowth": 5,
+     "cover": 16,
+     "water": 1,
+     "far_ring": 6,
+     "buildings": 0,
+     "actors": 0,
+     "other": 10
+    },
+    "shadow": [
+     5,
+     6,
+     5,
+     0
+    ],
+    "shadow_total": 16,
+    "merged": 0,
+    "by_block_cat": {
+     "Block_1_2_3_0": {
+      "ground": 1
+     },
+     "Block_1_1_2_3": {
+      "water": 1,
+      "ground": 2
+     },
+     "Block_2_1_0_3": {
+      "ground": 1
+     },
+     "Block_1_1_3_3": {
+      "ground": 1
+     },
+     "Block_2_1_1_2": {
+      "undergrowth": 1,
+      "flora_near": 3,
+      "ground": 1
+     },
+     "Block_2_1_0_2": {
+      "other": 1,
+      "undergrowth": 1,
+      "ground": 1
+     },
+     "Block_1_1_3_2": {
+      "ground": 1
+     },
+     "Block_2_1_1_1": {
+      "other": 1,
+      "cover": 16,
+      "undergrowth": 1,
+      "flora_near": 3,
+      "ground": 3
+     },
+     "Block_2_1_1_0": {
+      "flora_near": 2,
+      "ground": 1
+     },
+     "Block_1_1_2_2": {
+      "ground": 1
+     },
+     "Block_2_1_0_1": {
+      "other": 1,
+      "undergrowth": 1,
+      "ground": 1
+     },
+     "Block_1_1_3_1": {
+      "other": 1,
+      "ground": 1
+     },
+     "Block_2_1_0_0": {
+      "undergrowth": 1,
+      "ground": 2
+     },
+     "Block_1_1_2_1": {
+      "other": 1,
+      "ground": 1
+     },
+     "Block_2_0_0_3": {
+      "ground": 1
+     },
+     "Block_1_1_3_0": {
+      "ground": 3
+     },
+     "Block_1_1_2_0": {
+      "other": 1,
+      "ground": 2
+     },
+     "Block_1_0_3_3": {
+      "other": 4,
+      "ground": 1
+     },
+     "Block_1_0_3_2": {
+      "ground": 1
+     },
+     "Block_1_0_2_3": {
+      "ground": 1
+     }
+    },
+    "by_species_far": {},
+    "without": 1,
+    "without_shadow_total": 8,
+    "without_by_cat": {
+     "ground": 0,
+     "flora_near": 0,
+     "far_trees": 0,
+     "undergrowth": 0,
+     "cover": 0,
+     "water": 0,
+     "far_ring": 1,
+     "buildings": 0,
+     "actors": 0,
+     "other": 0
+    },
+    "group": "country",
+    "longer": [
+     {
+      "far": 400.0,
+      "total": 107,
+      "far_ring": 6,
+      "far_trees": 34,
+      "ground": 27,
+      "water": 1
+     },
+     {
+      "far": 800.0,
+      "total": 144,
+      "far_ring": 10,
+      "far_trees": 54,
+      "ground": 36,
+      "water": 1
+     },
+     {
+      "far": 1600.0,
+      "total": 259,
+      "far_ring": 16,
+      "far_trees": 102,
+      "ground": 74,
+      "water": 2
+     },
+     {
+      "far": 3200.0,
+      "total": 264,
+      "far_ring": 21,
+      "far_trees": 102,
+      "ground": 74,
+      "water": 2
+     }
+    ]
+   }
+  ],
+  "far": {
+   "far_ground_vertices": 736736,
+   "far_ground_pages": 24,
+   "far_ground_worker_ms": 25933.447,
+   "quad_jobs": 63,
+   "quad_job_ms_max": 1252.152,
+   "blocks_loaded": 215,
+   "undergrowth_merged_vertices": 38078812,
+   "undergrowth_instances": 0
+  }
+ },
+ "log": [
+  "\n==== on { \"region\": true } ====",
+  "valley built (region on) in 12375 ms",
+  "  collected 1893 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 266 ms",
+  "  collected 1952 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 181 ms",
+  "  collected 1986 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 154 ms",
+  "  collected 1974 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 192 ms",
+  "  collected 2020 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 239 ms",
+  "  the PC's views (third-person camera on the highroad): model / PC",
+  "    highroad x 0 looking east    with  122 (+ 15 shadow) / 350   without   82 (+ 15 shadow) / 300   the region adds  +40 ( +40 with shadows) / the spike's page  +50   live 36   [ground 31, flora_near 11, far_trees 36, undergrowth 5, cover 18, far_ring 4, buildings 17]",
+  "    highroad x 0 looking west    with  124 (+ 13 shadow) / 231   without   78 (+ 13 shadow) / 231   the region adds  +46 ( +46 with shadows) / the spike's page   +0   live 36   [ground 43, flora_near 10, far_trees 29, undergrowth 5, cover 18, water 1, far_ring 4, buildings 12, other 2]",
+  "    highroad x 80 looking east   with  112 (+ 15 shadow) / 283   without   60 (+ 15 shadow) / 230   the region adds  +52 ( +52 with shadows) / the spike's page  +53   live 38   [ground 29, flora_near 12, far_trees 37, undergrowth 5, cover 13, far_ring 4, buildings 12]",
+  "    highroad x 80 looking west   with  152 (+ 15 shadow) / 359   without  103 (+ 15 shadow) / 361   the region adds  +49 ( +49 with shadows) / the spike's page   -2   live 38   [ground 48, flora_near 7, far_trees 48, undergrowth 5, cover 23, water 1, far_ring 6, buildings 14]",
+  "    highroad x 160 looking east  with  107 (+ 11 shadow) / 256   without   38 (+ 11 shadow) / 175   the region adds  +69 ( +69 with shadows) / the spike's page  +81   live 38   [ground 26, flora_near 8, far_trees 34, undergrowth 5, cover 22, far_ring 4, buildings 6, other 2]",
+  "    highroad x 160 looking west  with  150 (+ 17 shadow) / 354   without  130 (+ 17 shadow) / 354   the region adds  +20 ( +20 with shadows) / the spike's page   +0   live 38   [ground 39, flora_near 15, far_trees 44, undergrowth 6, cover 13, water 2, far_ring 3, buildings 26, other 2]",
+  "    highroad x 240 looking east  with  101 (+ 16 shadow) / 239   without   15 (+ 11 shadow) / 142   the region adds  +86 ( +91 with shadows) / the spike's page  +97   live 37   [ground 25, flora_near 12, far_trees 31, undergrowth 4, cover 17, far_ring 4, buildings 5, other 3]",
+  "    highroad x 240 looking west  with  154 (+ 16 shadow) / 328   without  130 (+ 16 shadow) / 328   the region adds  +24 ( +24 with shadows) / the spike's page   +0   live 37   [ground 35, flora_near 8, far_trees 55, undergrowth 5, cover 17, water 3, far_ring 3, buildings 26, other 2]",
+  "    highroad x 320 looking east  with  104 (+ 20 shadow) / 244   without    2 (+ 12 shadow) / 130   the region adds +102 (+110 with shadows) / the spike's page +114   live 38   [ground 21, flora_near 18, far_trees 31, undergrowth 5, cover 16, far_ring 4, buildings 1, other 8]",
+  "    highroad x 320 looking west  with  153 (+ 17 shadow) / 324   without  106 (+ 12 shadow) / 296   the region adds  +47 ( +52 with shadows) / the spike's page  +28   live 38   [ground 36, flora_near 12, far_trees 60, undergrowth 4, cover 11, water 2, far_ring 4, buildings 23, other 1]",
+  "  calibration against the PC (model = colour pass + estimated sun shadow passes; residual = PC - model):",
+  "    view                            PC model resid |    PC model resid |    PC model  error",
+  "                                     with the page |           without |       the page adds",
+  "    highroad x 0 looking east      350   137   213 |   300    97   203 |   +50   +40   -20%",
+  "    highroad x 0 looking west      231   137    94 |   231    91   140 |    +0   +46    +46",
+  "    highroad x 80 looking east     283   127   156 |   230    75   155 |   +53   +52    -2%",
+  "    highroad x 80 looking west     359   167   192 |   361   118   243 |    -2   +49    +51",
+  "    highroad x 160 looking east    256   118   138 |   175    49   126 |   +81   +69   -15%",
+  "    highroad x 160 looking west    354   167   187 |   354   147   207 |    +0   +20    +20",
+  "    highroad x 240 looking east    239   117   122 |   142    26   116 |   +97   +91    -6%",
+  "    highroad x 240 looking west    328   170   158 |   328   146   182 |    +0   +24    +24",
+  "    highroad x 320 looking east    244   124   120 |   130    14   116 |  +114  +110    -4%",
+  "    highroad x 320 looking west    324   170   154 |   296   118   178 |   +28   +52   +86%",
+  "    residual without the page: looking east [116, 116, 126, 155, 203], looking west [140, 178, 182, 207, 243]",
+  "  collected 2016 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 204 ms",
+  "  per block, from the highroad at x 0 looking east (blocks drawn):",
+  "    Block_1_-1_0_3: { \"ground\": 1 }; far trees {  }",
+  "    Block_1_-1_1_3: { \"ground\": 1 }; far trees {  }",
+  "    Block_1_0_0_0: { \"ground\": 2 }; far trees {  }",
+  "    Block_1_0_0_1: { \"ground\": 2 }; far trees {  }",
+  "    Block_1_0_0_2: { \"ground\": 3 }; far trees {  }",
+  "    Block_1_0_0_3: { \"ground\": 3 }; far trees {  }",
+  "    Block_1_0_1_0: { \"ground\": 1 }; far trees {  }",
+  "    Block_1_0_1_1: { \"ground\": 1 }; far trees {  }",
+  "    Block_1_0_1_2: { \"ground\": 1 }; far trees {  }",
+  "    Block_1_0_1_3: { \"ground\": 2 }; far trees {  }",
+  "    Block_1_1_0_0: { \"ground\": 3 }; far trees {  }",
+  "    Block_1_1_1_0: { \"ground\": 2 }; far trees {  }",
+  "  collected 2016 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 149 ms",
+  "  collected 2066 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 209 ms",
+  "  collected 1993 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 197 ms",
+  "  collected 1996 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 239 ms",
+  "  collected 2007 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 228 ms",
+  "  collected 2275 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 307 ms",
+  "  collected 2362 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 320 ms",
+  "  collected 1913 instances (462 MultiMesh boxes from the overworld's records, 0 without a box) in 165 ms",
+  "  fixed views (eye 1.7 m, FOV 62):",
+  "    crossroads looking N (-z)                       145 (without the page 83)  shadow  20 [5, 5, 5, 5]  [ground 45, flora_near 13, far_trees 45, undergrowth 5, cover 11, water 3, far_ring 6, buildings 12, other 5]",
+  "    crossroads looking NE                           132 (without the page 78)  shadow  22 [5, 5, 6, 6]  [ground 35, flora_near 8, far_trees 45, undergrowth 5, cover 15, water 2, far_ring 4, buildings 17, other 1]",
+  "    crossroads looking E (+x)                       142 (without the page 87)  shadow  12 [5, 4, 3, 0]  [ground 40, flora_near 11, far_trees 49, undergrowth 5, cover 12, far_ring 6, buildings 19]",
+  "    crossroads looking SE                           126 (without the page 79)  shadow  22 [5, 5, 6, 6]  [ground 37, flora_near 9, far_trees 42, undergrowth 5, cover 11, far_ring 4, buildings 18]",
+  "    crossroads looking S (+z)                       146 (without the page 86)  shadow  17 [4, 4, 5, 4]  [ground 50, flora_near 10, far_trees 46, undergrowth 5, cover 11, water 3, far_ring 6, buildings 15]",
+  "    crossroads looking SW                           136 (without the page 82)  shadow  20 [4, 4, 6, 6]  [ground 45, flora_near 11, far_trees 38, undergrowth 6, cover 13, water 3, far_ring 4, buildings 16]",
+  "    crossroads looking W (-x)                       139 (without the page 78)  shadow  13 [4, 4, 4, 1]  [ground 50, flora_near 11, far_trees 42, undergrowth 4, cover 10, water 1, far_ring 6, buildings 12, other 3]",
+  "    crossroads looking NW                           138 (without the page 75)  shadow  19 [4, 4, 5, 6]  [ground 45, flora_near 9, far_trees 44, undergrowth 4, cover 12, water 4, far_ring 4, buildings 11, other 5]",
+  "    east border (x 248) looking at the town         180 (without the page 145)  shadow  16 [5, 4, 5, 2]  [ground 45, flora_near 10, far_trees 68, undergrowth 4, cover 17, water 3, far_ring 3, buildings 28, other 2]",
+  "    west border (x -248) looking at the town        167 (without the page 138)  shadow  23 [8, 7, 6, 2]  [ground 46, flora_near 8, far_trees 68, undergrowth 4, cover 8, water 1, far_ring 3, buildings 27, other 2]",
+  "    north border (z -248) looking at the town       167 (without the page 141)  shadow  27 [10, 4, 7, 6]  [ground 41, flora_near 6, far_trees 72, undergrowth 4, cover 9, water 1, far_ring 3, buildings 28, other 3]",
+  "    south border (z 248) looking at the town        159 (without the page 134)  shadow  30 [8, 7, 8, 7]  [ground 44, flora_near 10, far_trees 62, undergrowth 4, cover 9, water 1, far_ring 3, buildings 26]",
+  "    east highroad x 512 looking E                   125 (without the page 1)  shadow  17 [6, 5, 5, 1]  [ground 38, flora_near 14, far_trees 39, undergrowth 4, cover 13, far_ring 6, other 11]",
+  "    east highroad x 512 looking W                   147 (without the page 59)  shadow  15 [5, 4, 4, 2]  [ground 45, flora_near 11, far_trees 62, undergrowth 4, cover 10, far_ring 5, buildings 8, other 2]",
+  "    east highroad x 768 looking E                   117 (without the page 1)  shadow  20 [6, 7, 7, 0]  [ground 50, flora_near 15, far_trees 30, undergrowth 5, cover 11, far_ring 4, other 2]",
+  "    east highroad x 768 looking W                   121 (without the page 1)  shadow  29 [7, 8, 8, 6]  [ground 43, flora_near 16, far_trees 36, undergrowth 6, cover 8, water 1, far_ring 4, other 7]",
+  "    east highroad x 1000 looking E                   78 (without the page 1)  shadow  16 [4, 6, 4, 2]  [ground 30, flora_near 6, far_trees 18, undergrowth 4, cover 17, far_ring 3]",
+  "    east highroad x 1000 looking W                  107 (without the page 1)  shadow  16 [5, 6, 5, 0]  [ground 27, flora_near 8, far_trees 34, undergrowth 5, cover 16, water 1, far_ring 6, other 10]",
+  "  a longer view (colour pass; far ground and ring / far trees of it), far plane [400.0, 800.0, 1600.0, 3200.0] m:",
+  "    highroad x 0 looking east                       122 ( 4 / 36)    127 ( 7 / 36)    129 ( 9 / 36)    129 ( 9 / 36)",
+  "    highroad x 0 looking west                       124 ( 4 / 29)    128 ( 7 / 30)    130 ( 9 / 30)    130 ( 9 / 30)",
+  "    highroad x 80 looking east                      112 ( 4 / 37)    115 ( 7 / 37)    117 ( 9 / 37)    117 ( 9 / 37)",
+  "    highroad x 80 looking west                      152 ( 6 / 48)    161 ( 6 / 49)    166 (11 / 49)    166 (11 / 49)",
+  "    highroad x 160 looking east                     107 ( 4 / 34)    114 ( 7 / 37)    116 ( 9 / 37)    116 ( 9 / 37)",
+  "    highroad x 160 looking west                     150 ( 3 / 44)    186 ( 6 / 54)    193 (13 / 54)    193 (13 / 54)",
+  "    highroad x 240 looking east                     101 ( 4 / 31)    108 ( 7 / 33)    110 ( 9 / 33)    110 ( 9 / 33)",
+  "    highroad x 240 looking west                     154 ( 3 / 55)    170 ( 6 / 55)    177 (13 / 55)    177 (13 / 55)",
+  "    highroad x 320 looking east                     104 ( 4 / 31)    107 ( 7 / 31)    109 ( 9 / 31)    109 ( 9 / 31)",
+  "    highroad x 320 looking west                     153 ( 4 / 60)    188 ( 7 / 75)    195 (14 / 75)    195 (14 / 75)",
+  "    crossroads looking N (-z)                       145 ( 6 / 45)    154 (13 / 46)    154 (13 / 46)    154 (13 / 46)",
+  "    crossroads looking NE                           132 ( 4 / 45)    138 ( 8 / 45)    139 ( 9 / 45)    139 ( 9 / 45)",
+  "    crossroads looking E (+x)                       142 ( 6 / 49)    153 (13 / 49)    153 (13 / 49)    153 (13 / 49)",
+  "    crossroads looking SE                           126 ( 4 / 42)    149 ( 8 / 43)    150 ( 9 / 43)    150 ( 9 / 43)",
+  "    crossroads looking S (+z)                       146 ( 6 / 46)    172 (13 / 48)    172 (13 / 48)    172 (13 / 48)",
+  "    crossroads looking SW                           136 ( 4 / 38)    156 ( 8 / 39)    157 ( 9 / 39)    157 ( 9 / 39)",
+  "    crossroads looking W (-x)                       139 ( 6 / 42)    147 (13 / 43)    147 (13 / 43)    147 (13 / 43)",
+  "    crossroads looking NW                           138 ( 4 / 44)    147 ( 8 / 45)    148 ( 9 / 45)    148 ( 9 / 45)",
+  "    east border (x 248) looking at the town         180 ( 3 / 68)    198 ( 8 / 68)    203 (13 / 68)    203 (13 / 68)",
+  "    west border (x -248) looking at the town        167 ( 3 / 68)    178 ( 8 / 68)    183 (13 / 68)    183 (13 / 68)",
+  "    north border (z -248) looking at the town       167 ( 3 / 72)    182 ( 8 / 72)    187 (13 / 72)    187 (13 / 72)",
+  "    south border (z 248) looking at the town        159 ( 3 / 62)    176 ( 8 / 63)    181 (13 / 63)    181 (13 / 63)",
+  "    east highroad x 512 looking E                   125 ( 6 / 39)    134 ( 7 / 39)    134 ( 7 / 39)    134 ( 7 / 39)",
+  "    east highroad x 512 looking W                   147 ( 5 / 62)    231 (10 / 93)    237 (16 / 93)    237 (16 / 93)",
+  "    east highroad x 768 looking E                   117 ( 4 / 30)    125 ( 4 / 30)    125 ( 4 / 30)    125 ( 4 / 30)",
+  "    east highroad x 768 looking W                   121 ( 4 / 36)    232 ( 7 / 90)    282 (17 / 104)    282 (17 / 104)",
+  "    east highroad x 1000 looking E                   78 ( 3 / 18)     78 ( 3 / 18)     78 ( 3 / 18)     78 ( 3 / 18)",
+  "    east highroad x 1000 looking W                  107 ( 6 / 34)    144 (10 / 54)    259 (16 / 102)    264 (21 / 102)",
+  "  far ground: 24 pages, 736736 vertices, 25933 ms of worker time in all; far-tree quad jobs 63 (slowest 1252 ms); 215 block jobs: merged undergrowth 38078812 vertices, instanced undergrowth 0 instances"
+ ],
+ "seconds": 240.641
+}

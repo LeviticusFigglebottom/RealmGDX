@@ -1,0 +1,1360 @@
+# fight log: crypt  (seed 7, 8 runs per policy, real game, 60 Hz fixed step)
+boot 302 ms, enc=crypt policies=careless,new,skilled runs=8 seed=7 frames=false
+RESULT careless run 0: loss in 6.6 s, hero hp 0, hits 8 (ripostes 0), taken 2 (caught mid-swing 2), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
+RESULT careless run 1: loss in 5.3 s, hero hp 0, hits 6 (ripostes 0), taken 2 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 1, enemy swings 3
+RESULT careless run 2: win in 34.2 s, hero hp 14, hits 21 (ripostes 2), taken 3 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 4, enemy swings 3
+RESULT careless run 3: loss in 6.3 s, hero hp 0, hits 7 (ripostes 0), taken 2 (caught mid-swing 2), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
+RESULT careless run 4: win in 33.9 s, hero hp 13, hits 21 (ripostes 3), taken 3 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 3, enemy swings 3
+RESULT careless run 5: loss in 6.6 s, hero hp 0, hits 8 (ripostes 0), taken 2 (caught mid-swing 2), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
+RESULT careless run 6: loss in 5.3 s, hero hp 0, hits 6 (ripostes 0), taken 2 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
+RESULT careless run 7: loss in 5.3 s, hero hp 0, hits 6 (ripostes 0), taken 2 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
+RESULT new run 0: loss in 32.8 s, hero hp 0, hits 19 (ripostes 2), taken 2 (caught mid-swing 0), blocks 3, parries 0, guard breaks 0, staggers dealt 2, enemy swings 6
+RESULT new run 1: win in 36.4 s, hero hp 51, hits 22 (ripostes 3), taken 2 (caught mid-swing 0), blocks 0, parries 2, guard breaks 0, staggers dealt 2, enemy swings 5
+RESULT new run 2: win in 45.1 s, hero hp 47, hits 16 (ripostes 1), taken 1 (caught mid-swing 0), blocks 3, parries 0, guard breaks 0, staggers dealt 1, enemy swings 5
+RESULT new run 3: win in 40.5 s, hero hp 22, hits 24 (ripostes 1), taken 2 (caught mid-swing 0), blocks 3, parries 1, guard breaks 0, staggers dealt 2, enemy swings 9
+RESULT new run 4: win in 34.5 s, hero hp 66, hits 22 (ripostes 2), taken 1 (caught mid-swing 0), blocks 1, parries 1, guard breaks 0, staggers dealt 2, enemy swings 3
+RESULT new run 5: win in 35.0 s, hero hp 52, hits 23 (ripostes 4), taken 2 (caught mid-swing 0), blocks 0, parries 1, guard breaks 0, staggers dealt 3, enemy swings 3
+RESULT new run 6: win in 36.2 s, hero hp 48, hits 24 (ripostes 1), taken 1 (caught mid-swing 0), blocks 3, parries 0, guard breaks 0, staggers dealt 2, enemy swings 5
+RESULT new run 7: win in 35.1 s, hero hp 56, hits 23 (ripostes 2), taken 1 (caught mid-swing 0), blocks 2, parries 1, guard breaks 0, staggers dealt 2, enemy swings 6
+RESULT skilled run 0: win in 47.1 s, hero hp 90, hits 11 (ripostes 3), taken 0 (caught mid-swing 0), blocks 1, parries 3, guard breaks 0, staggers dealt 0, enemy swings 5
+RESULT skilled run 1: win in 38.8 s, hero hp 91, hits 20 (ripostes 3), taken 0 (caught mid-swing 0), blocks 1, parries 2, guard breaks 0, staggers dealt 2, enemy swings 5
+RESULT skilled run 2: win in 35.7 s, hero hp 76, hits 18 (ripostes 3), taken 1 (caught mid-swing 0), blocks 0, parries 4, guard breaks 0, staggers dealt 2, enemy swings 6
+RESULT skilled run 3: win in 35.9 s, hero hp 80, hits 22 (ripostes 2), taken 0 (caught mid-swing 0), blocks 2, parries 1, guard breaks 0, staggers dealt 2, enemy swings 5
+RESULT skilled run 4: win in 36.1 s, hero hp 67, hits 20 (ripostes 4), taken 1 (caught mid-swing 0), blocks 1, parries 2, guard breaks 0, staggers dealt 2, enemy swings 5
+RESULT skilled run 5: win in 37.1 s, hero hp 90, hits 22 (ripostes 3), taken 0 (caught mid-swing 0), blocks 1, parries 3, guard breaks 0, staggers dealt 2, enemy swings 6
+RESULT skilled run 6: win in 38.1 s, hero hp 77, hits 21 (ripostes 4), taken 1 (caught mid-swing 0), blocks 0, parries 3, guard breaks 0, staggers dealt 2, enemy swings 5
+RESULT skilled run 7: win in 37.6 s, hero hp 81, hits 23 (ripostes 3), taken 0 (caught mid-swing 0), blocks 2, parries 1, guard breaks 0, staggers dealt 3, enemy swings 6
+
+## per policy
+SUMMARY {"enc":"crypt","enemy_swings_per_fight":3.4,"guard_breaks_per_fight":0.0,"hits_per_fight":10.4,"hits_taken_per_fight":2.3,"mean_hp_left":0.03,"mean_time_s":12.9,"parries_per_fight":0.0,"policy":"careless","ripostes_per_fight":0.6,"runs":8,"staggers_per_fight":1.0,"win_rate":0.25}
+SUMMARY {"enc":"crypt","enemy_swings_per_fight":5.3,"guard_breaks_per_fight":0.0,"hits_per_fight":21.6,"hits_taken_per_fight":1.5,"mean_hp_left":0.43,"mean_time_s":37.0,"parries_per_fight":0.8,"policy":"new","ripostes_per_fight":2.0,"runs":8,"staggers_per_fight":2.0,"win_rate":0.88}
+SUMMARY {"enc":"crypt","enemy_swings_per_fight":5.4,"guard_breaks_per_fight":0.0,"hits_per_fight":19.6,"hits_taken_per_fight":0.4,"mean_hp_left":0.82,"mean_time_s":38.3,"parries_per_fight":2.4,"policy":"skilled","ripostes_per_fight":3.1,"runs":8,"staggers_per_fight":1.9,"win_rate":1.0}
+
+## timeline of every fight (t in s; hitstop in ms; kick in degrees; shake is trauma; held-guard frames folded)
+### careless run 0: loss in 6.6 s
+  0.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.317  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  0.667  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.933  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":38.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.450  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":39.5,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  2.117  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.117  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  2.633  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  2.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.733  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":4.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  3.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.350  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  3.750  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  4.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.017  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  4.533  blow      {"attacker":"barrow_skeleton_3","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":40.0,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  5.450  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.450  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":20.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":30.4,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Crushing blow"}
+  5.833  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  6.100  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.100  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":14.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+### careless run 1: loss in 5.3 s
+  0.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.867  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.917  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.917  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.533  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  1.733  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+thud_cloth","counter":false,"damage":25.2,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  2.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.383  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  2.700  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  3.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.000  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  3.483  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":37.5,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  4.150  reel      {"id":"barrow_skeleton_3"}
+  4.150  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.150  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":3.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_3","vfx":"shards","word":"Staggered - strike!"}
+  4.500  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  4.800  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.800  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+### careless run 2: win in 34.2 s
+  0.633  swing     {"audio":"wpn_swing_blade","heavy":true}
+  0.633  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":20.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":49.2,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Crushing blow"}
+  1.167  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  1.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.283  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  1.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.900  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  2.033  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+thud_cloth","counter":false,"damage":24.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  2.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.683  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  3.000  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  3.300  reel      {"id":"barrow_skeleton_3"}
+  3.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.300  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":3.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_3","vfx":"shards","word":"Staggered - strike!"}
+  3.817  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":36.7,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  4.483  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.483  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":30.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  5.100  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  5.100  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.100  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+  5.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.767  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":14.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  6.017  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+thud_cloth","counter":false,"damage":24.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  6.983  swing     {"audio":"wpn_swing_blade","heavy":true}
+  6.983  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+bone_rattle","damage":25.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":143,"hp":0.0,"kick":1.22,"kill":true,"riposte":false,"shake":0.41,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  8.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.667  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+  9.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.283  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":38.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+  9.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.900  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 10.517  reel      {"id":"barrow_skeleton_2"}
+ 10.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.517  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":4.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 11.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.167  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":28.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 26.883  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 26.883  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":25.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":9.6,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Crushing blow"}
+ 27.533  reel      {"id":"barrow_skeleton_3"}
+ 27.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.533  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 28.517  reel      {"id":"barrow_skeleton_1"}
+ 28.517  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 28.517  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":21.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":13.2,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"barrow_skeleton_1","vfx":"shards","word":"Staggered - strike!"}
+ 29.200  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.733  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":27.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 32.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 32.983  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 33.600  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 33.600  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 34.217  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 34.217  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+### careless run 3: loss in 6.3 s
+  0.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.317  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  0.600  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.933  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.383  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":37.6,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  2.300  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.300  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":20.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":14.3,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Crushing blow"}
+  2.683  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  2.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.950  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  3.417  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  3.617  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.617  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  4.200  blow      {"attacker":"barrow_skeleton_3","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":39.5,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  5.117  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.117  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":20.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":30.4,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Crushing blow"}
+  5.500  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  5.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.767  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":14.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+### careless run 4: win in 33.9 s
+  0.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.867  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.917  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.917  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.533  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":38.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.733  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+thud_cloth","counter":false,"damage":24.7,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  2.633  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.633  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":25.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":13.1,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Crushing blow"}
+  2.817  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  3.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.283  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  3.650  blow      {"attacker":"barrow_skeleton_3","audio":"hit_leather+thud_cloth","counter":false,"damage":24.7,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  4.550  swing     {"audio":"wpn_swing_blade","heavy":true}
+  4.550  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":21.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":48.2,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Crushing blow"}
+  4.933  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  5.200  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.200  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":29.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  5.717  blow      {"attacker":"barrow_skeleton_3","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":37.5,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  6.383  reel      {"id":"barrow_skeleton_3"}
+  6.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.383  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":14.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_3","vfx":"shards","word":"Staggered - strike!"}
+  7.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.033  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":28.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+  8.567  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.567  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+  9.183  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.183  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+  9.800  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.800  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 10.417  reel      {"id":"barrow_skeleton_2"}
+ 10.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.417  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 11.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.067  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":27.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 25.150  reel      {"id":"barrow_skeleton_1"}
+ 25.150  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 25.150  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_1","vfx":"shards","word":"Staggered - strike!"}
+ 25.800  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.333  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":27.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 28.433  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.433  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 29.050  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.050  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 29.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.667  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 32.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 32.667  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 33.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 33.283  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 33.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 33.900  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+### careless run 5: loss in 6.6 s
+  0.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.317  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  0.633  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.933  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.417  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":39.5,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  2.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.083  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  2.600  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  2.700  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.700  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":3.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  3.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.317  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  3.717  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  3.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.983  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  4.500  blow      {"attacker":"barrow_skeleton_3","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":38.2,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  5.417  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.417  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":21.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":32.8,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Crushing blow"}
+  5.800  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  6.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.067  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":14.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+### careless run 6: loss in 5.3 s
+  0.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.867  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.917  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.917  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.533  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.733  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+thud_cloth","counter":false,"damage":24.1,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  2.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.383  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  2.700  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  3.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.000  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":3.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  3.483  blow      {"attacker":"barrow_skeleton_3","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":38.8,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  4.150  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.150  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  4.517  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  4.817  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.817  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+### careless run 7: loss in 5.3 s
+  0.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.867  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.917  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.917  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.533  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.733  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+thud_cloth","counter":false,"damage":23.1,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  2.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.383  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  2.700  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  3.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.000  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  3.483  blow      {"attacker":"barrow_skeleton_3","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":40.3,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  4.150  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.150  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  4.517  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  4.817  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.817  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+### new run 0: loss in 32.8 s
+  0.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.867  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.883  react     {"contact_in":0.68,"guard_at":0.51,"to":"barrow_skeleton_1"}
+  0.917  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.917  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.400  guard_up  {}
+  1.650  blow      {"attacker":"barrow_skeleton_1","audio":"impact_wood","counter":false,"damage":23.6,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  2.133  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.133  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":38.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  2.583  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  2.600  react     {"contact_in":0.68,"guard_at":0.6,"to":"barrow_skeleton_3"}
+  2.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.750  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  3.200  guard_up  {}
+  3.367  blow      {"attacker":"barrow_skeleton_3","audio":"impact_wood","counter":false,"damage":23.4,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  3.850  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.850  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":4.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  4.300  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  4.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.467  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  5.133  blow      {"attacker":"barrow_skeleton_3","audio":"hit_leather+thud_cloth","counter":false,"damage":24.2,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.783  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  6.300  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  6.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.400  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  7.083  blow      {"attacker":"barrow_skeleton_3","audio":"hit_leather+thud_cloth","counter":false,"damage":23.6,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  7.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.733  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  8.250  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  8.267  react     {"contact_in":0.68,"guard_at":0.55,"to":"barrow_skeleton_3"}
+  8.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.350  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  8.817  guard_up  {}
+  9.033  blow      {"attacker":"barrow_skeleton_3","audio":"impact_wood","counter":false,"damage":24.4,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  9.500  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.500  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 10.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.900  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 11.817  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.817  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 12.433  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.433  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 13.467  reel      {"id":"barrow_skeleton_2"}
+ 13.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.467  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":3.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 14.117  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 14.117  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":32.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 26.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.850  reel      {"id":"barrow_skeleton_1"}
+ 26.850  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.850  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_1","vfx":"shards","word":"Staggered - strike!"}
+ 27.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.900  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":32.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 30.817  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.817  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 31.433  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 31.433  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":3.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 32.067  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+### new run 1: win in 36.4 s
+  0.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.383  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.000  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.233  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  1.933  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  1.933  blow      {"attacker":"barrow_skeleton_3","audio":"hit_leather+thud_cloth","counter":false,"damage":24.9,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  2.717  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+thud_cloth","counter":false,"damage":24.5,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  3.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.367  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  3.683  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  3.700  react     {"contact_in":0.68,"guard_at":0.52,"to":"barrow_skeleton_3"}
+  3.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.983  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  4.367  guard_up  {}
+  4.467  reel      {"id":"barrow_skeleton_3"}
+  4.467  blow      {"attacker":"barrow_skeleton_3","audio":"combat_parry+clang_metal","counter":false,"damage":23.4,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.300  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.300  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+bone_rattle","damage":20.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":143,"hp":0.0,"kick":1.22,"kill":true,"riposte":false,"shake":0.41,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  6.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.000  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  6.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.667  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  7.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.283  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  7.633  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  7.650  react     {"contact_in":0.68,"guard_at":0.55,"to":"barrow_skeleton_3"}
+  8.217  guard_up  {}
+  8.333  reel      {"id":"barrow_skeleton_3"}
+  8.333  blow      {"attacker":"barrow_skeleton_3","audio":"combat_parry+clang_metal","counter":false,"damage":23.6,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  8.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.983  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":28.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 10.500  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.500  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 11.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.317  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 11.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.933  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 12.550  reel      {"id":"barrow_skeleton_2"}
+ 12.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.550  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 13.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.533  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":27.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 27.267  reel      {"id":"barrow_skeleton_1"}
+ 27.267  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.267  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_1","vfx":"shards","word":"Staggered - strike!"}
+ 28.500  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 28.500  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":44.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 30.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.367  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 30.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.983  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":3.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 31.667  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 31.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 31.950  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 35.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 35.167  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 35.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 35.783  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":3.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 36.433  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 36.433  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+### new run 2: win in 45.1 s
+  0.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.317  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  0.583  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.933  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":38.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.367  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+thud_cloth","counter":false,"damage":24.3,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  2.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.017  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  2.533  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  2.550  react     {"contact_in":0.68,"guard_at":0.4,"to":"barrow_skeleton_1"}
+  2.633  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.633  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":4.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  3.017  guard_up  {}
+  3.317  blow      {"attacker":"barrow_skeleton_1","audio":"impact_wood","counter":false,"damage":22.8,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  3.800  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.800  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  4.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.467  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  5.133  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.133  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  5.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.750  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  5.950  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  5.967  react     {"contact_in":0.68,"guard_at":0.5,"to":"barrow_skeleton_3"}
+  6.483  guard_up  {}
+  6.650  blow      {"attacker":"barrow_skeleton_3","audio":"impact_wood","counter":false,"damage":24.1,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  7.217  reel      {"id":"barrow_skeleton_3"}
+  7.217  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.217  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_3","vfx":"shards","word":"Staggered - strike!"}
+  7.867  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.867  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":27.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+  9.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.850  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.250  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 14.700  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 15.233  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 16.233  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 16.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 17.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 18.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 18.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 19.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 19.917  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 20.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 21.200  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 21.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 22.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 22.850  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 23.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.267  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.867  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 25.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.400  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 26.800  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+ 26.817  react     {"contact_in":0.68,"guard_at":0.46,"to":"barrow_skeleton_1"}
+ 27.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.017  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":3.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 27.400  guard_up  {}
+ 27.583  blow      {"attacker":"barrow_skeleton_1","audio":"impact_wood","counter":false,"damage":24.8,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+ 28.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.067  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 28.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.733  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 29.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.450  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":3.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 30.033  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 30.050  react     {"contact_in":0.68,"guard_at":0.32,"to":"barrow_skeleton_3"}
+ 30.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.067  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 30.500  guard_up  {}
+ 31.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 31.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 32.617  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 33.150  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 33.817  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 34.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 34.883  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 35.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 36.117  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 36.650  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 37.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 37.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 38.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 39.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 40.250  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 40.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 41.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 41.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 42.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 43.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 44.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 44.833  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 45.083  unengaged_left {"ids":["barrow_skeleton_2"]}
+### new run 3: win in 40.5 s
+  0.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.317  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  0.633  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.650  react     {"contact_in":0.68,"guard_at":0.42,"to":"barrow_skeleton_1"}
+  0.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.933  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.317  guard_up  {}
+  2.517  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  2.600  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.600  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  3.300  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+thud_cloth","counter":false,"damage":24.5,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  3.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.950  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":3.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  4.467  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  4.483  react     {"contact_in":0.68,"guard_at":0.52,"to":"barrow_skeleton_1"}
+  5.017  guard_up  {}
+  5.167  reel      {"id":"barrow_skeleton_1"}
+  5.167  blow      {"attacker":"barrow_skeleton_1","audio":"combat_parry+clang_metal","counter":false,"damage":23.9,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.833  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.833  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  6.317  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  6.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.450  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  7.100  blow      {"attacker":"barrow_skeleton_3","audio":"hit_leather+thud_cloth","counter":false,"damage":25.0,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  7.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.750  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  8.267  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  8.283  react     {"contact_in":0.68,"guard_at":0.31,"to":"barrow_skeleton_3"}
+  8.600  guard_up  {}
+  8.967  blow      {"attacker":"barrow_skeleton_3","audio":"impact_wood","counter":false,"damage":23.8,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  9.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.517  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 10.100  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 10.117  react     {"contact_in":0.68,"guard_at":0.41,"to":"barrow_skeleton_3"}
+ 10.133  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.133  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 10.567  guard_up  {}
+ 10.733  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+ 10.750  react     {"contact_in":0.68,"guard_at":-0.22,"to":"barrow_skeleton_1"}
+ 11.433  blow      {"attacker":"barrow_skeleton_1","audio":"impact_wood","counter":false,"damage":24.5,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+ 11.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.983  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 13.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.750  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 14.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 14.367  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 15.433  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 15.433  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 16.050  reel      {"id":"barrow_skeleton_2"}
+ 16.050  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 16.050  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 17.117  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 17.117  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":27.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 31.817  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 31.817  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 32.433  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 32.433  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 32.850  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 33.050  reel      {"id":"barrow_skeleton_3"}
+ 33.050  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 33.050  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 33.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 33.900  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 34.483  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+ 34.500  react     {"contact_in":0.68,"guard_at":0.47,"to":"barrow_skeleton_1"}
+ 34.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 34.517  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 34.983  guard_up  {}
+ 35.267  blow      {"attacker":"barrow_skeleton_1","audio":"impact_wood","counter":false,"damage":23.4,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+ 35.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 35.750  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 39.050  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 39.050  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 39.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 39.667  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 40.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 40.517  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+### new run 4: win in 34.5 s
+  0.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.317  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  0.650  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.667  react     {"contact_in":0.68,"guard_at":0.41,"to":"barrow_skeleton_1"}
+  0.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.933  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.317  guard_up  {}
+  1.433  reel      {"id":"barrow_skeleton_1"}
+  1.433  blow      {"attacker":"barrow_skeleton_1","audio":"combat_parry+clang_metal","counter":false,"damage":24.1,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  2.267  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.267  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":36.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  3.017  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  3.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.033  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  3.800  blow      {"attacker":"barrow_skeleton_3","audio":"hit_leather+thud_cloth","counter":false,"damage":24.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  4.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.450  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  4.967  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  4.983  react     {"contact_in":0.68,"guard_at":0.3,"to":"barrow_skeleton_3"}
+  5.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.067  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  5.450  guard_up  {}
+  5.750  blow      {"attacker":"barrow_skeleton_3","audio":"impact_wood","counter":false,"damage":23.5,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  6.233  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.233  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":3.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  6.850  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.850  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+  8.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.400  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+  9.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.017  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":38.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+  9.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.667  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 10.283  reel      {"id":"barrow_skeleton_2"}
+ 10.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.283  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":4.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 11.450  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 11.450  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":38.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 24.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.317  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 24.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.950  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 25.567  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 25.567  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 28.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.167  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 28.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.783  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 29.400  reel      {"id":"barrow_skeleton_3"}
+ 29.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.400  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 33.250  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 33.250  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 33.867  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 33.867  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 34.500  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 34.500  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+### new run 5: win in 35.0 s
+  0.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.317  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  0.633  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.933  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.417  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+thud_cloth","counter":false,"damage":23.2,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  2.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.067  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  2.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.683  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  2.967  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  3.667  blow      {"attacker":"barrow_skeleton_3","audio":"hit_leather+thud_cloth","counter":false,"damage":24.4,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  4.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.317  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  4.683  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  4.700  react     {"contact_in":0.68,"guard_at":0.52,"to":"barrow_skeleton_3"}
+  4.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.983  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  5.367  guard_up  {}
+  5.467  reel      {"id":"barrow_skeleton_3"}
+  5.467  blow      {"attacker":"barrow_skeleton_3","audio":"combat_parry+clang_metal","counter":false,"damage":23.9,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  6.050  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.050  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":32.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":21.0,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Riposte!"}
+  6.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.733  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":5.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  7.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.350  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+  8.833  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.833  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+  9.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.450  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 10.100  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.100  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 10.717  reel      {"id":"barrow_skeleton_2"}
+ 10.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.717  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 11.600  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.600  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":27.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 26.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.600  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.600  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 27.217  reel      {"id":"barrow_skeleton_1"}
+ 27.217  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.217  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_1","vfx":"shards","word":"Staggered - strike!"}
+ 28.217  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 28.217  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":38.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 28.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.983  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 29.700  reel      {"id":"barrow_skeleton_3"}
+ 29.700  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.700  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_3","vfx":"shards","word":"Staggered - strike!"}
+ 30.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.350  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":28.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 33.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 33.550  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 34.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 34.167  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 35.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 35.000  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+### new run 6: win in 36.2 s
+  0.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.317  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  0.700  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.717  react     {"contact_in":0.68,"guard_at":0.55,"to":"barrow_skeleton_1"}
+  0.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.933  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.317  guard_up  {}
+  1.483  blow      {"attacker":"barrow_skeleton_1","audio":"impact_wood","counter":false,"damage":22.9,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.967  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.967  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  2.583  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.583  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  2.700  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  3.400  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+thud_cloth","counter":false,"damage":23.6,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  4.050  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.050  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  4.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.717  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  4.900  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  4.917  react     {"contact_in":0.68,"guard_at":0.35,"to":"barrow_skeleton_3"}
+  5.267  guard_up  {}
+  5.600  blow      {"attacker":"barrow_skeleton_3","audio":"impact_wood","counter":false,"damage":23.9,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  6.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.167  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  6.733  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  6.750  react     {"contact_in":0.68,"guard_at":0.46,"to":"barrow_skeleton_3"}
+  6.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.783  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  7.217  guard_up  {}
+  7.517  blow      {"attacker":"barrow_skeleton_3","audio":"impact_wood","counter":false,"damage":24.2,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  8.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.000  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":3.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  8.617  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.617  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 10.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.017  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 10.633  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.633  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":38.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 11.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.367  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 11.983  reel      {"id":"barrow_skeleton_2"}
+ 11.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.983  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":4.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 13.267  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 13.267  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":38.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 25.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 25.900  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 26.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.517  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 27.133  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.133  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 29.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.933  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 30.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.550  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 31.233  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 31.250  react     {"contact_in":0.68,"guard_at":0.42,"to":"barrow_skeleton_3"}
+ 31.483  reel      {"id":"barrow_skeleton_3"}
+ 31.483  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 31.483  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 34.883  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 34.883  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 35.500  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 35.500  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 36.233  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 36.233  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+### new run 7: win in 35.1 s
+  0.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.317  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  0.667  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.683  react     {"contact_in":0.68,"guard_at":0.52,"to":"barrow_skeleton_1"}
+  0.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.933  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.317  guard_up  {}
+  1.450  reel      {"id":"barrow_skeleton_1"}
+  1.450  blow      {"attacker":"barrow_skeleton_1","audio":"combat_parry+clang_metal","counter":false,"damage":24.5,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  2.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.033  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":28.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":7.5,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Riposte!"}
+  2.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.717  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  3.150  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  3.167  react     {"contact_in":0.68,"guard_at":0.46,"to":"barrow_skeleton_3"}
+  3.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.350  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  3.733  guard_up  {}
+  4.933  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  4.950  react     {"contact_in":0.68,"guard_at":0.39,"to":"barrow_skeleton_3"}
+  5.117  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.117  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  5.500  guard_up  {}
+  5.717  blow      {"attacker":"barrow_skeleton_3","audio":"impact_wood","counter":false,"damage":23.0,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  6.200  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.200  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  6.817  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.817  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+  7.383  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  7.483  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.483  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  9.117  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.117  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+  9.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.733  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 10.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.417  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 11.033  reel      {"id":"barrow_skeleton_2"}
+ 11.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.033  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 11.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.683  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":27.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 28.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.300  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 28.917  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.917  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 29.350  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 29.567  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.567  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 30.133  blow      {"attacker":"barrow_skeleton_3","audio":"hit_leather+thud_cloth","counter":false,"damage":25.1,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+ 30.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.783  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":2.7,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 31.200  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 31.217  react     {"contact_in":0.68,"guard_at":0.58,"to":"barrow_skeleton_3"}
+ 31.400  reel      {"id":"barrow_skeleton_1"}
+ 31.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 31.400  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 31.850  guard_up  {}
+ 32.050  blow      {"attacker":"barrow_skeleton_3","audio":"impact_wood","counter":false,"damage":24.9,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+ 32.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 32.467  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 33.500  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 33.500  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 34.117  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 34.117  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 35.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 35.067  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+### skilled run 0: win in 47.1 s
+  0.400  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.417  react     {"contact_in":0.68,"guard_at":0.59,"to":"barrow_skeleton_1"}
+  0.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.450  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.017  guard_up  {}
+  1.183  blow      {"attacker":"barrow_skeleton_1","audio":"impact_wood","counter":false,"damage":24.6,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.967  swing     {"audio":"wpn_swing_blade","heavy":true}
+  1.967  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":25.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":28.5,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Crushing blow"}
+  2.333  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  2.350  react     {"contact_in":0.68,"guard_at":0.54,"to":"barrow_skeleton_1"}
+  2.900  guard_up  {}
+  3.033  reel      {"id":"barrow_skeleton_1"}
+  3.033  blow      {"attacker":"barrow_skeleton_1","audio":"combat_parry+clang_metal","counter":false,"damage":22.8,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  3.900  swing     {"audio":"wpn_swing_blade","heavy":true}
+  3.900  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":36.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  4.617  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  4.633  react     {"contact_in":0.68,"guard_at":0.58,"to":"barrow_skeleton_3"}
+  5.217  guard_up  {}
+  5.317  reel      {"id":"barrow_skeleton_3"}
+  5.317  blow      {"attacker":"barrow_skeleton_3","audio":"combat_parry+clang_metal","counter":false,"damage":23.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  6.183  swing     {"audio":"wpn_swing_blade","heavy":true}
+  6.183  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone","damage":38.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":31.8,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Riposte!"}
+  6.917  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.917  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":13.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  7.650  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.650  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+  9.567  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 15.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 15.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 17.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 17.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 19.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 20.117  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 21.633  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 22.267  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 23.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 24.600  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 25.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.717  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 27.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.733  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 28.450  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+ 28.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.717  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 29.967  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.967  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 30.567  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 30.583  react     {"contact_in":0.68,"guard_at":0.57,"to":"barrow_skeleton_3"}
+ 31.167  guard_up  {}
+ 31.267  reel      {"id":"barrow_skeleton_3"}
+ 31.267  blow      {"attacker":"barrow_skeleton_3","audio":"combat_parry+clang_metal","counter":false,"damage":23.3,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+ 32.133  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 32.133  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":44.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 33.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 33.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 35.700  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 36.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 37.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 38.217  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 38.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 39.500  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 40.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 41.483  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 42.700  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 44.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 45.250  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 45.800  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 46.917  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 47.133  unengaged_left {"ids":["barrow_skeleton_2"]}
+### skilled run 1: win in 38.8 s
+  0.483  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.500  react     {"contact_in":0.68,"guard_at":0.55,"to":"barrow_skeleton_1"}
+  0.583  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.583  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.050  guard_up  {}
+  1.267  blow      {"attacker":"barrow_skeleton_1","audio":"impact_wood","counter":false,"damage":23.7,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  2.050  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.050  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":21.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":32.8,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Crushing blow"}
+  2.417  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  2.433  react     {"contact_in":0.68,"guard_at":0.55,"to":"barrow_skeleton_1"}
+  3.000  guard_up  {}
+  4.017  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  4.033  react     {"contact_in":0.68,"guard_at":0.56,"to":"barrow_skeleton_1"}
+  4.600  guard_up  {}
+  4.717  reel      {"id":"barrow_skeleton_1"}
+  4.717  blow      {"attacker":"barrow_skeleton_1","audio":"combat_parry+clang_metal","counter":false,"damage":23.9,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.583  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.583  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":44.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  7.217  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.217  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  7.683  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  7.700  react     {"contact_in":0.68,"guard_at":0.56,"to":"barrow_skeleton_3"}
+  8.267  guard_up  {}
+  8.383  reel      {"id":"barrow_skeleton_3"}
+  8.383  blow      {"attacker":"barrow_skeleton_3","audio":"combat_parry+clang_metal","counter":false,"damage":23.1,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  9.233  swing     {"audio":"wpn_swing_blade","heavy":true}
+  9.233  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone","damage":38.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":16.4,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Riposte!"}
+  9.967  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.967  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 11.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.717  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 12.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.333  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":38.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 12.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.950  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 14.283  reel      {"id":"barrow_skeleton_2"}
+ 14.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 14.283  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":4.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 14.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 14.933  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":28.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 27.817  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.817  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 28.800  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.800  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 29.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.683  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 31.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 31.400  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 32.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 32.083  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 32.600  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 32.617  react     {"contact_in":0.68,"guard_at":0.59,"to":"barrow_skeleton_3"}
+ 32.833  reel      {"id":"barrow_skeleton_3"}
+ 32.833  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 32.833  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 37.200  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 37.200  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 37.817  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 37.817  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 38.800  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 38.800  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+### skilled run 2: win in 35.7 s
+  0.383  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.450  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.167  blow      {"attacker":"barrow_skeleton_1","audio":"hit_leather+thud_cloth","counter":false,"damage":23.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  2.067  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.067  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":20.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":30.4,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Crushing blow"}
+  2.450  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  2.467  react     {"contact_in":0.68,"guard_at":0.59,"to":"barrow_skeleton_1"}
+  2.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.717  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  3.100  guard_up  {}
+  3.233  reel      {"id":"barrow_skeleton_1"}
+  3.233  blow      {"attacker":"barrow_skeleton_1","audio":"combat_parry+clang_metal","counter":false,"damage":24.7,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  4.017  swing     {"audio":"wpn_swing_blade","heavy":true}
+  4.017  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":25.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":28.5,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Crushing blow"}
+  4.667  reel      {"id":"barrow_skeleton_3"}
+  4.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.667  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":13.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_3","vfx":"shards","word":"Staggered - strike!"}
+  4.817  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  4.833  react     {"contact_in":0.68,"guard_at":0.59,"to":"barrow_skeleton_1"}
+  5.433  guard_up  {}
+  5.517  reel      {"id":"barrow_skeleton_1"}
+  5.517  blow      {"attacker":"barrow_skeleton_1","audio":"combat_parry+clang_metal","counter":false,"damage":24.5,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  6.383  swing     {"audio":"wpn_swing_blade","heavy":true}
+  6.383  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":38.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  7.150  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.150  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+  8.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.900  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+  9.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.517  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":38.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+  9.900  windup    {"heavy":false,"id":"barrow_skeleton_2","windup_s":0.7}
+  9.917  react     {"contact_in":0.68,"guard_at":0.57,"to":"barrow_skeleton_2"}
+ 10.483  guard_up  {}
+ 10.600  reel      {"id":"barrow_skeleton_2"}
+ 10.600  blow      {"attacker":"barrow_skeleton_2","audio":"combat_parry+clang_metal","counter":false,"damage":24.5,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+ 11.450  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 11.450  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":44.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 28.150  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.150  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 28.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.767  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 29.500  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.500  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 29.833  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 29.850  react     {"contact_in":0.68,"guard_at":0.56,"to":"barrow_skeleton_3"}
+ 30.117  reel      {"id":"barrow_skeleton_3"}
+ 30.117  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.117  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 30.567  guard_up  {}
+ 30.883  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+ 30.900  react     {"contact_in":0.68,"guard_at":0.57,"to":"barrow_skeleton_1"}
+ 31.483  guard_up  {}
+ 31.583  reel      {"id":"barrow_skeleton_1"}
+ 31.583  blow      {"attacker":"barrow_skeleton_1","audio":"combat_parry+clang_metal","counter":false,"damage":24.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+ 32.450  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 32.450  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":38.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 33.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 34.217  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 34.217  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 35.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 35.083  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":3.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 35.700  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 35.700  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+### skilled run 3: win in 35.9 s
+  0.400  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.417  react     {"contact_in":0.68,"guard_at":0.57,"to":"barrow_skeleton_1"}
+  0.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.467  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  1.000  guard_up  {}
+  1.183  blow      {"attacker":"barrow_skeleton_1","audio":"impact_wood","counter":false,"damage":24.2,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.617  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.617  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":38.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  2.233  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.233  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  2.800  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  2.817  react     {"contact_in":0.68,"guard_at":0.55,"to":"barrow_skeleton_3"}
+  3.050  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.050  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":4.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  3.433  guard_up  {}
+  3.583  reel      {"id":"barrow_skeleton_3"}
+  3.583  blow      {"attacker":"barrow_skeleton_3","audio":"combat_parry+clang_metal","counter":false,"damage":24.6,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  4.367  reel      {"id":"barrow_skeleton_1"}
+  4.367  swing     {"audio":"wpn_swing_blade","heavy":true}
+  4.367  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+bone_rattle","damage":21.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":0.0,"kick":1.22,"kill":true,"riposte":false,"shake":0.41,"staggered":true,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  5.100  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.100  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":32.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":37.1,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Riposte!"}
+  5.783  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  5.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.783  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.7,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  5.800  react     {"contact_in":0.7,"guard_at":0.56,"to":"barrow_skeleton_3"}
+  6.367  guard_up  {}
+  6.567  blow      {"attacker":"barrow_skeleton_3","audio":"impact_wood","counter":false,"damage":25.0,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  7.367  swing     {"audio":"wpn_swing_blade","heavy":true}
+  7.367  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+bone_rattle","damage":21.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":143,"hp":0.0,"kick":1.22,"kill":true,"riposte":false,"shake":0.41,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+  9.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.900  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 10.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.550  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 11.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.517  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 12.133  reel      {"id":"barrow_skeleton_2"}
+ 12.133  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.133  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 12.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.783  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":27.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 26.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.533  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 27.200  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.200  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 27.700  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+ 27.717  react     {"contact_in":0.68,"guard_at":0.54,"to":"barrow_skeleton_1"}
+ 27.867  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.867  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 28.383  guard_up  {}
+ 29.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.083  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 29.700  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.700  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 30.100  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 30.117  react     {"contact_in":0.68,"guard_at":0.55,"to":"barrow_skeleton_3"}
+ 30.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.333  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 34.617  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 34.617  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 35.233  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 35.233  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 35.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 35.950  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+### skilled run 4: win in 36.1 s
+  0.417  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.433  react     {"contact_in":0.68,"guard_at":0.54,"to":"barrow_skeleton_1"}
+  0.983  guard_up  {}
+  1.117  reel      {"id":"barrow_skeleton_1"}
+  1.117  blow      {"attacker":"barrow_skeleton_1","audio":"combat_parry+clang_metal","counter":false,"damage":24.6,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  1.983  swing     {"audio":"wpn_swing_blade","heavy":true}
+  1.983  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone","damage":44.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":25.6,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Riposte!"}
+  2.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.717  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":10.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  3.433  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.433  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  4.283  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  4.300  react     {"contact_in":0.68,"guard_at":0.54,"to":"barrow_skeleton_3"}
+  4.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.417  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  4.850  guard_up  {}
+  5.067  blow      {"attacker":"barrow_skeleton_3","audio":"impact_wood","counter":false,"damage":23.9,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  5.850  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.850  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":20.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":30.4,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Crushing blow"}
+  6.217  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  6.233  react     {"contact_in":0.68,"guard_at":0.56,"to":"barrow_skeleton_3"}
+  6.800  guard_up  {}
+  6.917  reel      {"id":"barrow_skeleton_3"}
+  6.917  blow      {"attacker":"barrow_skeleton_3","audio":"combat_parry+clang_metal","counter":false,"damage":24.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  7.783  swing     {"audio":"wpn_swing_blade","heavy":true}
+  7.783  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":38.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+  9.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.467  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 10.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.083  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 10.467  windup    {"heavy":false,"id":"barrow_skeleton_2","windup_s":0.7}
+ 10.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.717  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 11.250  blow      {"attacker":"barrow_skeleton_2","audio":"hit_leather+thud_cloth","counter":false,"damage":23.3,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+ 11.900  reel      {"id":"barrow_skeleton_2"}
+ 11.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.900  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 12.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.550  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":27.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 25.483  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 25.483  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 26.200  reel      {"id":"barrow_skeleton_1"}
+ 26.200  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.200  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":0.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_1","vfx":"shards","word":"Staggered - strike!"}
+ 26.850  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.383  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":28.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 29.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.383  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 30.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.067  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 30.517  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 30.533  react     {"contact_in":0.68,"guard_at":0.55,"to":"barrow_skeleton_3"}
+ 30.700  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.700  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 34.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 34.400  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 35.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 35.467  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 36.150  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 36.150  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+### skilled run 5: win in 37.1 s
+  0.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.533  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  0.917  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.933  react     {"contact_in":0.68,"guard_at":0.56,"to":"barrow_skeleton_1"}
+  1.500  guard_up  {}
+  1.617  reel      {"id":"barrow_skeleton_1"}
+  1.617  blow      {"attacker":"barrow_skeleton_1","audio":"combat_parry+clang_metal","counter":false,"damage":23.9,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  2.483  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.483  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":20.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":49.2,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Crushing blow"}
+  3.133  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.133  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":33.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  3.267  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  3.283  react     {"contact_in":0.68,"guard_at":0.53,"to":"barrow_skeleton_1"}
+  3.833  guard_up  {}
+  3.967  reel      {"id":"barrow_skeleton_1"}
+  3.967  blow      {"attacker":"barrow_skeleton_1","audio":"combat_parry+clang_metal","counter":false,"damage":24.1,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  4.833  reel      {"id":"barrow_skeleton_3"}
+  4.833  swing     {"audio":"wpn_swing_blade","heavy":true}
+  4.833  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":25.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":7.7,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"barrow_skeleton_3","vfx":"shards","word":"Staggered - strike!"}
+  5.467  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  5.483  react     {"contact_in":0.68,"guard_at":0.54,"to":"barrow_skeleton_1"}
+  5.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.517  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":27.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+  6.033  guard_up  {}
+  6.367  blow      {"attacker":"barrow_skeleton_1","audio":"impact_wood","counter":false,"damage":24.2,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  6.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.767  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  7.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.383  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  7.583  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  7.600  react     {"contact_in":0.68,"guard_at":0.56,"to":"barrow_skeleton_1"}
+  8.167  guard_up  {}
+  8.283  reel      {"id":"barrow_skeleton_1"}
+  8.283  blow      {"attacker":"barrow_skeleton_1","audio":"combat_parry+clang_metal","counter":false,"damage":24.9,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  9.133  swing     {"audio":"wpn_swing_blade","heavy":true}
+  9.133  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":36.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 10.800  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.800  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 11.833  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.833  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 12.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.450  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 13.067  reel      {"id":"barrow_skeleton_2"}
+ 13.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.067  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":3.5,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 13.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.717  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":32.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 27.250  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.250  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 28.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.983  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 29.500  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 29.517  react     {"contact_in":0.68,"guard_at":0.59,"to":"barrow_skeleton_3"}
+ 29.600  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 29.600  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 30.217  guard_up  {}
+ 30.967  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.967  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 31.583  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 31.583  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 31.900  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+ 31.917  react     {"contact_in":0.68,"guard_at":0.57,"to":"barrow_skeleton_1"}
+ 32.500  guard_up  {}
+ 34.050  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 34.050  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 35.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 35.367  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":18.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 36.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 36.450  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 37.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 37.067  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+### skilled run 6: win in 38.1 s
+  0.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.517  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  0.883  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.900  react     {"contact_in":0.68,"guard_at":0.54,"to":"barrow_skeleton_1"}
+  1.450  guard_up  {}
+  1.583  reel      {"id":"barrow_skeleton_1"}
+  1.583  blow      {"attacker":"barrow_skeleton_1","audio":"combat_parry+clang_metal","counter":false,"damage":24.8,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  2.450  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.450  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone","damage":44.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":9.4,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Riposte!"}
+  2.933  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  2.950  react     {"contact_in":0.68,"guard_at":0.56,"to":"barrow_skeleton_3"}
+  3.517  guard_up  {}
+  3.633  reel      {"id":"barrow_skeleton_3"}
+  3.633  blow      {"attacker":"barrow_skeleton_3","audio":"combat_parry+clang_metal","counter":false,"damage":25.2,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  4.500  swing     {"audio":"wpn_swing_blade","heavy":true}
+  4.500  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+bone_rattle","damage":20.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":143,"hp":0.0,"kick":1.22,"kill":true,"riposte":false,"shake":0.41,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+  5.200  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.200  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":53.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  5.817  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.817  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  6.433  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.433  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  6.800  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+  6.817  react     {"contact_in":0.68,"guard_at":0.57,"to":"barrow_skeleton_3"}
+  7.400  guard_up  {}
+  7.500  reel      {"id":"barrow_skeleton_3"}
+  7.500  blow      {"attacker":"barrow_skeleton_3","audio":"combat_parry+clang_metal","counter":false,"damage":22.9,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  8.367  swing     {"audio":"wpn_swing_blade","heavy":true}
+  8.367  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":38.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 10.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.017  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 11.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.300  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 11.917  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.917  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 12.533  reel      {"id":"barrow_skeleton_2"}
+ 12.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.533  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 13.183  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.183  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":27.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 26.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.117  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.117  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 27.733  reel      {"id":"barrow_skeleton_1"}
+ 27.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 27.733  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_1","vfx":"shards","word":"Staggered - strike!"}
+ 28.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.383  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":28.3,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 30.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.033  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 30.650  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.650  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 31.117  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 31.133  react     {"contact_in":0.68,"guard_at":0.58,"to":"barrow_skeleton_3"}
+ 31.267  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 31.267  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 36.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 36.033  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 36.433  windup    {"heavy":false,"id":"barrow_skeleton_2","windup_s":0.7}
+ 36.650  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 36.650  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 37.217  blow      {"attacker":"barrow_skeleton_2","audio":"hit_leather+thud_cloth","counter":false,"damage":23.0,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+ 38.117  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 38.117  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood+bone_rattle","damage":21.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":143,"hp":0.0,"kick":1.22,"kill":true,"riposte":false,"shake":0.41,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+### skilled run 7: win in 37.6 s
+  0.567  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.567  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+  0.933  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  0.950  react     {"contact_in":0.68,"guard_at":0.59,"to":"barrow_skeleton_1"}
+  1.550  guard_up  {}
+  1.633  reel      {"id":"barrow_skeleton_1"}
+  1.633  blow      {"attacker":"barrow_skeleton_1","audio":"combat_parry+clang_metal","counter":false,"damage":24.8,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  2.500  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.500  hit       {"audio":"hit_bone_chitin+land_stone+spell_earth_impact+land_wood","damage":20.8,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":98,"hp":30.4,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Crushing blow"}
+  3.100  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  3.117  react     {"contact_in":0.68,"guard_at":0.57,"to":"barrow_skeleton_1"}
+  3.150  reel      {"id":"barrow_skeleton_3"}
+  3.150  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.150  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":14.3,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_3","vfx":"shards","word":"Staggered - strike!"}
+  3.700  guard_up  {}
+  3.917  blow      {"attacker":"barrow_skeleton_1","audio":"impact_wood","counter":false,"damage":22.8,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  4.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.317  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":32.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+  4.967  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  4.983  react     {"contact_in":0.68,"guard_at":0.59,"to":"barrow_skeleton_1"}
+  5.050  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.050  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":54.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  5.583  guard_up  {}
+  6.850  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  6.867  react     {"contact_in":0.68,"guard_at":0.58,"to":"barrow_skeleton_1"}
+  7.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.033  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":38.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  7.450  guard_up  {}
+  7.633  blow      {"attacker":"barrow_skeleton_1","audio":"impact_wood","counter":false,"damage":25.2,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  8.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.067  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  8.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.683  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":4.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+  8.950  windup    {"heavy":false,"id":"barrow_skeleton_1","windup_s":0.7}
+  9.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.300  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 10.833  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.833  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":51.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 11.483  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.483  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":35.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 12.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.300  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 13.300  reel      {"id":"barrow_skeleton_2"}
+ 13.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.300  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":0.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_2","vfx":"shards","word":"Staggered - strike!"}
+ 13.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.950  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":27.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}
+ 25.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 26.533  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":16.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 27.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.050  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.050  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":0.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Solid hit"}
+ 28.417  windup    {"heavy":false,"id":"barrow_skeleton_3","windup_s":0.7}
+ 28.433  react     {"contact_in":0.68,"guard_at":0.56,"to":"barrow_skeleton_3"}
+ 28.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 28.667  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_3","vfx":"shards","word":"Down"}
+ 30.617  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 30.617  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Solid hit"}
+ 31.267  reel      {"id":"barrow_skeleton_1"}
+ 31.267  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 31.267  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":3.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_skeleton_1","vfx":"shards","word":"Staggered - strike!"}
+ 31.917  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 31.917  hit       {"audio":"hit_bone_chitin+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+bone_rattle","damage":32.9,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_skeleton_1","vfx":"shards","word":"Down"}
+ 36.183  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 36.183  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":15.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":19.6,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 36.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 36.983  hit       {"audio":"hit_bone_chitin+thud_cloth","damage":16.2,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":3.4,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Solid hit"}
+ 37.600  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 37.600  hit       {"audio":"hit_bone_chitin+thud_cloth+bone_rattle","damage":18.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_skeleton_2","vfx":"shards","word":"Down"}

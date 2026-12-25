@@ -1,0 +1,223 @@
+{
+  "format": "realm-ledger-who-may",
+  "version": 1,
+  "doc": "Who may press a verb on the Realm Ledger's house pages (game/ui/ledger/who_may.gd). `ops`: standing -> verbs; a verb not named here is open to anyone. `line` (en_ui.json ledger.who.<standing>) says in one breath who could and how to get there. The simulations keep their own refusals; this only decides what a person is offered.",
+  "roles": {
+    "crown": [
+      "ruler"
+    ],
+    "office": [
+      "ruler",
+      "heir",
+      "noble",
+      "official"
+    ],
+    "house": [
+      "ruler",
+      "heir",
+      "noble"
+    ],
+    "land": [
+      "ruler",
+      "heir",
+      "noble"
+    ],
+    "guild": [
+      "merchant",
+      "artisan"
+    ],
+    "learned": [
+      "scholar",
+      "priest"
+    ],
+    "arms": [
+      "ruler",
+      "heir",
+      "noble",
+      "guard",
+      "soldier"
+    ]
+  },
+  "ops": {
+    "crown": [
+      "mint_strike_coinage",
+      "mint_debase_or_recoin",
+      "dynasty_hold_coronation",
+      "dynasty_set_succession_law"
+    ],
+    "office": [
+      "medicine_set_quarantine",
+      "medicine_upgrade_sanitation",
+      "fort_fortify_curtain",
+      "fort_deploy_counter_tunnel",
+      "fort_dig_or_fire_sapper_mine",
+      "cadastral_collect_exchequer_geld",
+      "cadastral_survey_parcel",
+      "signal_operate_semaphore_horn",
+      "signal_prepare_or_light_beacon",
+      "post_set_bridge_toll",
+      "post_build_infrastructure",
+      "bridge_fortify_ice_starling",
+      "bridge_lay_arch_keystone",
+      "bridge_sink_cofferdam_pier",
+      "canal_operate_pound_lock",
+      "polder_build_sea_dyke",
+      "mills_construct_facility",
+      "academy_cast_city_ward",
+      "optics_operate_lighthouse",
+      "pageant_launch_fireworks"
+    ],
+    "house": [
+      "dynasty_broker_marriage",
+      "banquet_host_peace_feast",
+      "menagerie_charter_park",
+      "menagerie_acquire_specimen",
+      "intrigue_plant_agent",
+      "intrigue_counter_sweep",
+      "tourney_hold_pas_darmes",
+      "chivalry_vigil_and_dubbing",
+      "cathedral_charter_project",
+      "abbey_enshrine_relic",
+      "pageant_build_automaton_float",
+      "textile_weave_heraldic_tapestry",
+      "merc_charter_company",
+      "merc_sign_contract",
+      "merc_march_resupply"
+    ],
+    "land": [
+      "estate_assign_room",
+      "estate_hire_retainer",
+      "viticulture_age_cellar_vintage",
+      "viticulture_harvest_vintage",
+      "viticulture_toast_barrique",
+      "orangery_graft_citrus_scion",
+      "orangery_harvest_winter_fruit",
+      "orangery_stoke_hypocaust",
+      "forestry_charter_compartment",
+      "apiary_brew_metheglin",
+      "apiary_overwinter_hives",
+      "stables_breed_companion",
+      "abbey_endow_and_cultivate",
+      "polder_harvest_reclaimed_tulips",
+      "polder_run_windpump_chain",
+      "icehouse_store_summer_vault",
+      "icehouse_pack_cold_chain"
+    ],
+    "guild": [
+      "horology_cast_bourdon_bell",
+      "horology_commission_clock",
+      "horology_craft_nav_instrument",
+      "armoury_ballistic_proof_test",
+      "armoury_forge_billet_plate",
+      "armoury_heat_treat_quench",
+      "goldsmith_assay_touchstone",
+      "goldsmith_cut_gemstone",
+      "goldsmith_fire_cloisonne_enamel",
+      "luthier_build_string_instrument",
+      "luthier_cast_and_voice_pipe_organ",
+      "sculptor_carve_pointing_statue",
+      "sculptor_pour_lost_wax_bronze",
+      "optics_commission_blank",
+      "optics_grind_instrument",
+      "ceramics_fire_bottle_kiln",
+      "ceramics_mix_mineral_glaze",
+      "wheelwright_assemble_wheel",
+      "wheelwright_build_carriage",
+      "wheelwright_shrink_fit_tire",
+      "tannery_craft_saddlery_or_boots",
+      "tannery_boil_cuir_bouilli",
+      "fresco_paint_giornata_plaster",
+      "chandlers_distill_perfume",
+      "futures_open_contract",
+      "cartel_action",
+      "guild_complete_task",
+      "guild_lobby_charter",
+      "lib_print_edition",
+      "lib_bind_manuscript",
+      "distill_age_oak_cask",
+      "distill_run_copper_still",
+      "saltworks_package_and_pay_gabelle",
+      "forestry_blow_stained_glass",
+      "mills_regulate_and_maintain",
+      "cathedral_advance_masonry",
+      "caravanserai_issue_hawala_note",
+      "papermill_stretch_vellum",
+      "mining_shore_and_equip"
+    ],
+    "learned": [
+      "academy_defend_thesis",
+      "academy_cast_thermal_rite",
+      "univ_anatomical_demo",
+      "univ_hold_disputation",
+      "lib_compose_treatise",
+      "medicine_compound_theriac"
+    ]
+  },
+  "met": {
+    "doc": "Pages a journey starts with, and the standings that open the rest from the first day. A page also opens once its own matter is met (who_may.gd met).",
+    "always": [
+      "journal",
+      "character",
+      "atlas",
+      "site_dungeons",
+      "codex",
+      "market",
+      "needs",
+      "camp",
+      "companions"
+    ],
+    "by_standing": {
+      "workshop": [
+        "guild"
+      ],
+      "homestead": [
+        "land"
+      ],
+      "court": [
+        "office",
+        "house"
+      ],
+      "war_band": [
+        "arms"
+      ],
+      "civic": [
+        "land",
+        "office",
+        "house",
+        "guild"
+      ],
+      "war_sea": [
+        "office",
+        "house"
+      ],
+      "election": [
+        "office",
+        "house"
+      ],
+      "institutions": [
+        "guild",
+        "learned",
+        "office",
+        "house"
+      ],
+      "enterprise": [
+        "guild",
+        "land",
+        "house"
+      ],
+      "civic_martial": [
+        "office",
+        "house"
+      ],
+      "artisans": [
+        "guild"
+      ],
+      "agrarian": [
+        "land"
+      ],
+      "court_spectacle": [
+        "house"
+      ]
+    }
+  }
+}

@@ -1,0 +1,1865 @@
+{
+  "schema": "realm-ai/1",
+  "id": "belorgard_residents",
+  "version": 2,
+  "doc": "Belorgard's scheduled cast (AI_BEHAVIOR_AUDIT_SPEC sections 2.3-2.4). game/ai/resident_schedule_table.gd wraps NpcBrain.evaluate_base_routine (npc_brain.gd:343) and maps each brain state and brain zone to a Belorgard zone and activity with zone_map; a resident's overrides replace the brain's answer inside their window, for the spec rows the brain does not produce. spec_samples are the spec's 06:00 / 12:00 / 18:00 / 00:00 table, which the acceptance test checks on an ordinary (non-market) day. Override windows are inferred around the spec's sample times. Check with tools/ai_schedules/schedules.py. Read by game/ai/resident_schedule_table.gd; `home` names a door record of the town, `look` feeds NpcAssembler, `speaker` is the name a caption shows, `name_pool` names generated people.",
+  "seated_activities": [
+    "seated_drinking",
+    "bench_sitting",
+    "bench_alms",
+    "bench_tending",
+    "seated_home_door"
+  ],
+  "zone_map": [
+    {
+      "state": "SLEEP",
+      "zone": "homes",
+      "activity": "asleep"
+    },
+    {
+      "role": "tavernkeep",
+      "state": "TAVERN_SOCIAL",
+      "zone": "inn_bar",
+      "activity": "innkeeper_tending",
+      "doc": "NpcBrain puts the keeper in TAVERN_SOCIAL after 17:30; in Belorgard she keeps tending the bar (spec 2.4)."
+    },
+    {
+      "role": "child",
+      "state": "TAVERN_SOCIAL",
+      "zone": "homes",
+      "activity": "home_doors",
+      "doc": "NpcBrain's default branch sends everyone without a role branch to the tavern after 18:00, children included; children stay at their home doors (spec 2.4)."
+    },
+    {
+      "brain_zone": "market_hall",
+      "state": "DAWN_CHORES",
+      "zone": "homes",
+      "activity": "dressing",
+      "doc": "Belorgard has no market hall; merchants' 06:00-07:30 chores happen at home (spec 2.4 has them at home at 06:00)."
+    },
+    {
+      "brain_zone": "smithy",
+      "state": "DAWN_CHORES",
+      "zone": "forge",
+      "activity": "lighting_forge"
+    },
+    {
+      "brain_zone": "smithy",
+      "zone": "forge",
+      "activity": "smith_hammering"
+    },
+    {
+      "brain_zone": "tavern",
+      "state": "TAVERN_SOCIAL",
+      "zone": "inn_tables",
+      "activity": "seated_drinking"
+    },
+    {
+      "brain_zone": "tavern",
+      "zone": "inn_bar",
+      "activity": "innkeeper_tending"
+    },
+    {
+      "role": "merchant",
+      "brain_zone": "market_square",
+      "state": "MARKET_BROWSE",
+      "zone": "market",
+      "activity": "stall_front",
+      "doc": "Audit 1 item 5 (cloud W): NpcBrain's midday market (11:00-16:00, 09:00-16:30 on a market day) is a merchant's own trading hours: they keep their stall, so a stall is manned from half past seven to six (spec 12:00: stall front, haggling)."
+    },
+    {
+      "brain_zone": "market_square",
+      "state": "MARKET_BROWSE",
+      "zone": "market",
+      "activity": "browsing"
+    },
+    {
+      "brain_zone": "market_square",
+      "zone": "market",
+      "activity": "stall_front"
+    },
+    {
+      "brain_zone": "market_hall",
+      "zone": "market",
+      "activity": "closing_stall",
+      "doc": "Afternoon market_hall work (16:00-18:00) is closing the stall and counting."
+    },
+    {
+      "brain_zone": "chapel",
+      "state": "CHAPEL_PRAYER",
+      "zone": "shrine",
+      "activity": "kneeling_prayer"
+    },
+    {
+      "brain_zone": "chapel",
+      "zone": "shrine",
+      "activity": "tending_shrine"
+    },
+    {
+      "brain_zone": "fields",
+      "zone": "fields",
+      "activity": "farmer_rows"
+    },
+    {
+      "brain_zone": "barracks",
+      "zone": "yard",
+      "activity": "drilling"
+    },
+    {
+      "brain_zone": "patrol_loop",
+      "zone": "patrol",
+      "activity": "watch_patrol"
+    },
+    {
+      "brain_zone": "manor",
+      "zone": "homes",
+      "activity": "at_home",
+      "doc": "Belorgard has no manor; nobles' manor time is spent at home (inferred)."
+    },
+    {
+      "brain_zone": "bakery",
+      "zone": "homes",
+      "activity": "baking",
+      "doc": "The baker's oven is at home (spec 2.4)."
+    },
+    {
+      "brain_zone": "docks",
+      "zone": "jetty",
+      "activity": "fishing"
+    },
+    {
+      "brain_zone": "homes_west",
+      "zone": "homes",
+      "activity": "at_home"
+    },
+    {
+      "brain_zone": "well",
+      "zone": "well",
+      "activity": "children_playing"
+    },
+    {
+      "brain_zone": "granary",
+      "zone": "granary",
+      "activity": "tallying"
+    }
+  ],
+  "residents": [
+    {
+      "key": "orin_forge",
+      "name": "Mastersmith Orin Hartley",
+      "role": "blacksmith",
+      "pious": 15,
+      "pious_source": "game/progression/faction_ledger.gd",
+      "source": "game/progression/faction_ledger.gd",
+      "shift_parity": 0,
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "forge"
+          ],
+          "text": "dawn chores, lights the forge, sweeps"
+        },
+        "12:00": {
+          "zone": [
+            "forge"
+          ],
+          "text": "hammering at the anvil"
+        },
+        "18:00": {
+          "zone": [
+            "inn_tables"
+          ],
+          "text": "seated, drinking"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [],
+      "home": "cottage_n",
+      "look": {
+        "role": "smith",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Orin Hartley"
+    },
+    {
+      "key": "marta_quillfeather",
+      "name": "Marta Quillfeather",
+      "role": "tavernkeep",
+      "pious": 0,
+      "pious_source": "game/people/data/inn_cast.json",
+      "source": "game/people/data/inn_cast.json",
+      "shift_parity": 0,
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep (sleeps 23:30-07:00)"
+        },
+        "12:00": {
+          "zone": [
+            "market"
+          ],
+          "text": "buying from stalls"
+        },
+        "18:00": {
+          "zone": [
+            "inn_bar"
+          ],
+          "text": "tending bar, walks to tables"
+        },
+        "00:00": {
+          "zone": [
+            "inn_bar"
+          ],
+          "text": "last orders, wiping down (closes 23:30)"
+        }
+      },
+      "overrides": [
+        {
+          "from": "11:00",
+          "to": "12:30",
+          "zone": "market",
+          "activity": "browsing",
+          "why": "Spec 12:00 has her buying at the market; NpcBrain only sends her before 11:00 on an ordinary day.",
+          "inferred_window": true
+        },
+        {
+          "from": "23:30",
+          "to": "00:30",
+          "zone": "inn_bar",
+          "activity": "wiping_down",
+          "why": "Spec samples her at the bar at 00:00 but also says she closes and sleeps at 23:30; this keeps the 00:00 sample. The lead should pick one.",
+          "inferred_window": true
+        }
+      ],
+      "home": "sunken_flagon_tavern",
+      "look": {
+        "role": "innkeeper",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Marta Quillfeather"
+    },
+    {
+      "key": "maelis_coin",
+      "name": "Factor Maelis Pryor",
+      "role": "merchant",
+      "pious": -15,
+      "pious_source": "game/progression/faction_ledger.gd",
+      "source": "game/progression/faction_ledger.gd",
+      "shift_parity": 0,
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        },
+        "12:00": {
+          "zone": [
+            "market"
+          ],
+          "text": "stall front, haggling"
+        },
+        "18:00": {
+          "zone": [
+            "market"
+          ],
+          "text": "closing stall, counting"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [
+        {
+          "from": "18:00",
+          "to": "18:30",
+          "zone": "market",
+          "activity": "closing_stall",
+          "why": "Spec 18:00 has her closing the stall; NpcBrain sends merchants to the tavern at 18:00.",
+          "inferred_window": true
+        }
+      ],
+      "home": "cottage_n",
+      "look": {
+        "role": "merchant",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "wealthy"
+      },
+      "speaker": "Maelis Pryor"
+    },
+    {
+      "key": "vela_loom",
+      "name": "Mistress Vela Ashcombe",
+      "role": "merchant",
+      "pious": 10,
+      "pious_source": "game/progression/faction_ledger.gd",
+      "source": "game/progression/faction_ledger.gd",
+      "shift_parity": 0,
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "dressing"
+        },
+        "12:00": {
+          "zone": [
+            "market"
+          ],
+          "text": "haggle pair with Dain Holloway"
+        },
+        "18:00": {
+          "zone": [
+            "inn_tables"
+          ],
+          "text": "seated with guild"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [],
+      "home": "cottage_n",
+      "look": {
+        "role": "merchant",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "wealthy"
+      },
+      "speaker": "Vela Ashcombe"
+    },
+    {
+      "key": "dain_copper",
+      "name": "Broker Dain Holloway",
+      "role": "merchant",
+      "pious": -30,
+      "pious_source": "game/progression/faction_ledger.gd",
+      "source": "game/progression/faction_ledger.gd",
+      "shift_parity": 0,
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        },
+        "12:00": {
+          "zone": [
+            "market"
+          ],
+          "text": "haggle pair with Vela Ashcombe"
+        },
+        "18:00": {
+          "zone": [
+            "market",
+            "inn_tables"
+          ],
+          "text": "market to inn walk"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [],
+      "home": "cottage_s",
+      "look": {
+        "role": "merchant",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "wealthy"
+      },
+      "speaker": "Dain Holloway"
+    },
+    {
+      "key": "tessa_road",
+      "name": "Caravaner Tessa Merrow",
+      "role": "merchant",
+      "pious": 5,
+      "pious_source": "game/progression/faction_ledger.gd",
+      "source": "game/progression/faction_ledger.gd",
+      "shift_parity": 0,
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "granary"
+          ],
+          "text": "loading cart bay"
+        },
+        "12:00": {
+          "zone": [
+            "crossroads"
+          ],
+          "text": "checking a caravan in"
+        },
+        "18:00": {
+          "zone": [
+            "inn_tables"
+          ],
+          "text": "seated"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [
+        {
+          "from": "05:30",
+          "to": "07:30",
+          "zone": "granary",
+          "activity": "loading_cart",
+          "why": "Spec 06:00 outfitter at the granary cart bay.",
+          "inferred_window": true
+        },
+        {
+          "from": "11:30",
+          "to": "12:30",
+          "zone": "crossroads",
+          "activity": "checking_caravan",
+          "why": "Spec 12:00 checking a caravan in.",
+          "inferred_window": true
+        }
+      ],
+      "home": "cottage_s",
+      "look": {
+        "role": "merchant",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Tessa Merrow"
+    },
+    {
+      "key": "wendel_marsh",
+      "name": "Old Wendel Marsh",
+      "role": "farmer",
+      "pious": 20,
+      "pious_source": "game/people/data/inn_cast.json",
+      "source": "game/people/data/inn_cast.json",
+      "shift_parity": 0,
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "fields"
+          ],
+          "text": "walking to the rows"
+        },
+        "12:00": {
+          "zone": [
+            "fields"
+          ],
+          "text": "working a row"
+        },
+        "18:00": {
+          "zone": [
+            "market",
+            "homes"
+          ],
+          "text": "market to home (market 13:30-15:00 earlier)"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [],
+      "home": "cottage_nw",
+      "look": {
+        "role": "farmer",
+        "sex": "m",
+        "age_band": "elder",
+        "wealth": "common"
+      },
+      "speaker": "Wendel Marsh"
+    },
+    {
+      "key": "harl_tenpenny",
+      "name": "Harl Tenpenny",
+      "role": "merchant",
+      "pious": 30,
+      "pious_source": "game/people/data/inn_cast.json",
+      "source": "game/people/data/inn_cast.json",
+      "shift_parity": 0,
+      "variant": "carter",
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "granary"
+          ],
+          "text": "hitching mule"
+        },
+        "12:00": {
+          "zone": [
+            "east_road"
+          ],
+          "text": "with his cart (road traffic, section 3)"
+        },
+        "18:00": {
+          "zone": [
+            "inn_tables"
+          ],
+          "text": "seated"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [
+        {
+          "from": "05:30",
+          "to": "07:30",
+          "zone": "granary",
+          "activity": "hitching_mule",
+          "why": "Spec 06:00.",
+          "inferred_window": true
+        },
+        {
+          "from": "09:00",
+          "to": "16:00",
+          "zone": "east_road",
+          "activity": "road_traffic",
+          "why": "Spec 12:00: on the east road with his cart (road traffic, spec section 3).",
+          "inferred_window": true
+        }
+      ],
+      "home": "cottage_nw",
+      "look": {
+        "role": "merchant",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Harl Tenpenny"
+    },
+    {
+      "key": "odile_vane",
+      "name": "Sister Odile Vane",
+      "role": "priest",
+      "pious": 80,
+      "pious_source": "game/people/data/inn_cast.json",
+      "source": "game/people/data/inn_cast.json",
+      "shift_parity": 0,
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "shrine"
+          ],
+          "text": "dawn prayer, kneeling"
+        },
+        "12:00": {
+          "zone": [
+            "market"
+          ],
+          "text": "almsgiving at a bench"
+        },
+        "18:00": {
+          "zone": [
+            "shrine"
+          ],
+          "text": "evening prayer"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [
+        {
+          "from": "11:30",
+          "to": "13:00",
+          "zone": "market",
+          "activity": "bench_alms",
+          "why": "Spec 12:00 almsgiving at a market bench; NpcBrain keeps priests at the chapel except on market days.",
+          "inferred_window": true
+        }
+      ],
+      "home": "cottage_nw",
+      "look": {
+        "role": "priest",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Odile Vane"
+    },
+    {
+      "key": "ser_aldric",
+      "name": "Ser Aldric of Belorgard",
+      "role": "noble",
+      "pious": 50,
+      "pious_source": "inferred: no traits in code",
+      "source": "game/scenes/valley/valley_combat_encounters.gd",
+      "shift_parity": 0,
+      "variant": "knight",
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "yard"
+          ],
+          "text": "drilling alone"
+        },
+        "12:00": {
+          "zone": [
+            "yard"
+          ],
+          "text": "drilling recruits"
+        },
+        "18:00": {
+          "zone": [
+            "well"
+          ],
+          "text": "seated on bench"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [
+        {
+          "from": "04:00",
+          "to": "05:30",
+          "zone": "shrine",
+          "activity": "kneeling_prayer",
+          "why": "Lead's ruling, 12-17: the shrine before 08:00. NpcBrain's noble sleeps until 07:00; he keeps a vigil before dawn: the walk from the homes (about 100 m, some 55 game minutes at time_scale 48) has him kneeling by about 05:00.",
+          "inferred_window": true
+        },
+        {
+          "from": "05:30",
+          "to": "08:00",
+          "zone": "yard",
+          "activity": "drilling_alone",
+          "why": "Spec 06:00 (drilling alone). He walks from the shrine to the yard at first light and drills alone until the recruits come at 08:00.",
+          "inferred_window": true
+        },
+        {
+          "from": "08:00",
+          "to": "13:00",
+          "zone": "yard",
+          "activity": "drilling_recruits",
+          "why": "Spec 12:00; on his post through the forenoon, as the quest card says (lead's ruling, 12-17). NpcBrain's noble would pray and browse the market.",
+          "inferred_window": true
+        },
+        {
+          "from": "17:30",
+          "to": "19:00",
+          "zone": "well",
+          "activity": "bench_sitting",
+          "why": "Spec 18:00 seated on the well bench.",
+          "inferred_window": true
+        }
+      ],
+      "home": "cottage_ne",
+      "look": {
+        "role": "noble",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "wealthy"
+      },
+      "speaker": "Ser Aldric"
+    },
+    {
+      "key": "torwald_reed",
+      "name": "Captain Torwald Reed",
+      "role": "guard",
+      "pious": 25,
+      "pious_source": "game/progression/faction_ledger.gd",
+      "source": "game/progression/faction_ledger.gd",
+      "shift_parity": 0,
+      "patrol_loop": "A",
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "crossroads"
+          ],
+          "text": "posting the day watch"
+        },
+        "12:00": {
+          "zone": [
+            "patrol"
+          ],
+          "text": "patrol loop A"
+        },
+        "18:00": {
+          "zone": [
+            "inn_tables"
+          ],
+          "text": "seated"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [
+        {
+          "from": "05:45",
+          "to": "06:30",
+          "zone": "crossroads",
+          "activity": "posting_watch",
+          "why": "Spec 06:00 posting the day watch.",
+          "inferred_window": true
+        },
+        {
+          "from": "17:30",
+          "to": "19:30",
+          "zone": "inn_tables",
+          "activity": "seated_drinking",
+          "why": "Spec 18:00; NpcBrain's day watch patrols until 19:30.",
+          "inferred_window": true
+        }
+      ],
+      "home": "cottage_ne",
+      "look": {
+        "role": "guard",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Torwald Reed"
+    },
+    {
+      "key": "garren_pike",
+      "name": "Sergeant Garren Pike",
+      "role": "guard",
+      "pious": 10,
+      "pious_source": "game/progression/faction_ledger.gd",
+      "source": "game/progression/faction_ledger.gd",
+      "shift_parity": 0,
+      "patrol_loop": "B",
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "yard"
+          ],
+          "text": "drilling"
+        },
+        "12:00": {
+          "zone": [
+            "patrol"
+          ],
+          "text": "patrol loop B"
+        },
+        "18:00": {
+          "zone": [
+            "crossroads"
+          ],
+          "text": "handing over"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [
+        {
+          "from": "17:45",
+          "to": "18:15",
+          "zone": "crossroads",
+          "activity": "handing_over",
+          "why": "Spec 18:00 handover to the night watch.",
+          "inferred_window": true
+        }
+      ],
+      "home": "cottage_ne",
+      "look": {
+        "role": "guard",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Garren Pike"
+    },
+    {
+      "key": "lyra_fenwick",
+      "name": "Warden Lyra Fenwick",
+      "role": "guard",
+      "pious": 30,
+      "pious_source": "game/progression/faction_ledger.gd",
+      "source": "game/progression/faction_ledger.gd",
+      "shift_parity": 1,
+      "patrol_loop": "A",
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "patrol"
+          ],
+          "text": "patrol loop A (ends 06:30)"
+        },
+        "12:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        },
+        "18:00": {
+          "zone": [
+            "crossroads"
+          ],
+          "text": "taking the watch"
+        },
+        "00:00": {
+          "zone": [
+            "patrol"
+          ],
+          "text": "patrol loop A with lantern"
+        }
+      },
+      "overrides": [
+        {
+          "from": "06:00",
+          "to": "06:30",
+          "zone": "patrol",
+          "activity": "watch_patrol",
+          "why": "Spec: night patrol ends 06:30; NpcBrain's ends at 06:00.",
+          "inferred_window": true
+        },
+        {
+          "from": "17:45",
+          "to": "18:15",
+          "zone": "crossroads",
+          "activity": "taking_watch",
+          "why": "Spec 18:00.",
+          "inferred_window": true
+        }
+      ],
+      "home": "cottage_ne",
+      "look": {
+        "role": "guard",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Lyra Fenwick"
+    },
+    {
+      "key": "night_watch",
+      "name": "Night watch (generated)",
+      "role": "guard",
+      "pious": 20,
+      "pious_source": "inferred",
+      "source": "generated",
+      "shift_parity": 1,
+      "patrol_loop": "B",
+      "generated": true,
+      "count": 1,
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "patrol"
+          ],
+          "text": "patrol loop B (ends 06:30)"
+        },
+        "12:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        },
+        "18:00": {
+          "zone": [
+            "crossroads"
+          ],
+          "text": "at the crossroads"
+        },
+        "00:00": {
+          "zone": [
+            "patrol"
+          ],
+          "text": "patrol loop B with lantern"
+        }
+      },
+      "overrides": [
+        {
+          "from": "06:00",
+          "to": "06:30",
+          "zone": "patrol",
+          "activity": "watch_patrol",
+          "why": "Spec: night patrol ends 06:30.",
+          "inferred_window": true
+        },
+        {
+          "from": "17:45",
+          "to": "18:15",
+          "zone": "crossroads",
+          "activity": "taking_watch",
+          "why": "Spec 18:00.",
+          "inferred_window": true
+        }
+      ],
+      "home": "cottage_ne",
+      "look": {
+        "role": "guard",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "name_pool": [
+        "Watchman Ansel Holt",
+        "Watchman Wat Thorn",
+        "Watchman Hale Dunmore",
+        "Watchman Jory Wick"
+      ],
+      "name_pool_doc": "one name per generated person, drawn without repeats through RealmRng STREAM_GEN_NAME (world seed, resident key); a caption never shows the row's placeholder name"
+    },
+    {
+      "key": "rowan_ash",
+      "name": "Clerk Rowan Ash",
+      "role": "noble",
+      "pious": 15,
+      "pious_source": "game/progression/faction_ledger.gd",
+      "source": "game/progression/faction_ledger.gd",
+      "shift_parity": 0,
+      "variant": "clerk",
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "at home"
+        },
+        "12:00": {
+          "zone": [
+            "granary"
+          ],
+          "text": "tallying sacks"
+        },
+        "18:00": {
+          "zone": [
+            "inn_tables"
+          ],
+          "text": "seated"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [
+        {
+          "from": "07:30",
+          "to": "08:30",
+          "zone": "shrine",
+          "activity": "kneeling_prayer",
+          "why": "The 30-minute day (valley_clock.json time_scale 48): the walk from the homes to the wayside shrine is about 100 m, some 55 in-game minutes, so he sets out at 07:30 to be kneeling well before 09:00 instead of at 08:30 (round three, LIFE-04).",
+          "inferred_window": true
+        },
+        {
+          "from": "10:00",
+          "to": "13:00",
+          "zone": "granary",
+          "activity": "tallying",
+          "why": "Spec 12:00 clerk tallying sacks; NpcBrain's noble browses the market.",
+          "inferred_window": true
+        }
+      ],
+      "home": "cottage_n",
+      "look": {
+        "role": "official",
+        "sex": "m",
+        "age_band": "youth",
+        "wealth": "common"
+      },
+      "speaker": "Rowan Ash"
+    },
+    {
+      "key": "edyth_barrow",
+      "name": "Matron Edyth Barrow",
+      "role": "priest",
+      "pious": 70,
+      "pious_source": "game/progression/faction_ledger.gd",
+      "source": "game/progression/faction_ledger.gd",
+      "shift_parity": 0,
+      "variant": "healer",
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "at home"
+        },
+        "12:00": {
+          "zone": [
+            "well"
+          ],
+          "text": "bench, tending a child"
+        },
+        "18:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "home door, seated"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [
+        {
+          "from": "05:00",
+          "to": "09:00",
+          "zone": "homes",
+          "activity": "at_home",
+          "why": "Spec 06:00 at home; NpcBrain's priest prays at the chapel.",
+          "inferred_window": true
+        },
+        {
+          "from": "10:00",
+          "to": "14:00",
+          "zone": "well",
+          "activity": "bench_tending",
+          "why": "Spec 12:00 on the well bench tending a child.",
+          "inferred_window": true
+        },
+        {
+          "from": "16:00",
+          "to": "21:30",
+          "zone": "homes",
+          "activity": "seated_home_door",
+          "why": "Spec 18:00 seated at her door; NpcBrain's priest prays. The healer variant may want its own brain role.",
+          "inferred_window": true
+        }
+      ],
+      "home": "cottage_nw",
+      "look": {
+        "role": "healer",
+        "sex": "f",
+        "age_band": "elder",
+        "wealth": "common"
+      },
+      "speaker": "Edyth Barrow"
+    },
+    {
+      "key": "baker",
+      "name": "Baker (generated)",
+      "role": "baker",
+      "pious": 30,
+      "pious_source": "inferred",
+      "source": "generated",
+      "shift_parity": 0,
+      "generated": true,
+      "count": 1,
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "home oven: baking (starts 04:30)"
+        },
+        "12:00": {
+          "zone": [
+            "market"
+          ],
+          "text": "stall"
+        },
+        "18:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "at home"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [
+        {
+          "from": "11:00",
+          "to": "13:00",
+          "zone": "market",
+          "activity": "stall_front",
+          "why": "Spec 12:00 baker's stall; NpcBrain keeps the baker at the oven until 13:00.",
+          "inferred_window": true
+        },
+        {
+          "from": "17:30",
+          "to": "18:30",
+          "zone": "homes",
+          "activity": "at_home",
+          "why": "Spec 18:00 at home; NpcBrain sends the baker to the market.",
+          "inferred_window": true
+        }
+      ],
+      "home": "cottage_s",
+      "look": {
+        "role": "baker",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "name_pool": [
+        "Goodwife Agnes Pruett",
+        "Goodwife Annis Tull",
+        "Goodwife Berta Lowe"
+      ],
+      "name_pool_doc": "one name per generated person, drawn without repeats through RealmRng STREAM_GEN_NAME (world seed, resident key); a caption never shows the row's placeholder name"
+    },
+    {
+      "key": "children",
+      "name": "Children (generated, 2-4)",
+      "role": "child",
+      "pious": 0,
+      "pious_source": "inferred",
+      "source": "generated",
+      "shift_parity": 0,
+      "work_zone": "well",
+      "generated": true,
+      "count": 2,
+      "spec_samples": {
+        "06:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "at home"
+        },
+        "12:00": {
+          "zone": [
+            "well"
+          ],
+          "text": "well and green: playing"
+        },
+        "18:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "home doors"
+        },
+        "00:00": {
+          "zone": [
+            "homes"
+          ],
+          "text": "asleep"
+        }
+      },
+      "overrides": [],
+      "home": "cottage_nw",
+      "look": {
+        "role": "commoner",
+        "sex": "m",
+        "age_band": "child",
+        "wealth": "common"
+      },
+      "name_pool": [
+        "Kit Marsh",
+        "Wren Marsh",
+        "Tam Barrow",
+        "Nell Barrow"
+      ],
+      "name_pool_doc": "one name per generated person, drawn without repeats through RealmRng STREAM_GEN_NAME (world seed, resident key); a caption never shows the row's placeholder name"
+    }
+  ],
+  "town_acts": {
+    "doc": "What the people do about a crisis the town feels (ResidentScheduleTable._town_act; the reason tokens are TownPressure's, PersonStore.town_reasons, worst first). For each reason, the first rule whose window holds the minute and whose `when` lists the planned activity takes share_pm per mille of the people (one RealmRng STREAM_PPL_SCHEDULE draw per person and rule: the same people every day) to its zone and activity; `not_roles` and `not_keys` are never taken (one keeper minds a stall through every hard time but a shut market: with nobody behind any counter a morning's errand could not be done). A siege keeps people in and thins the market, a fire draws a crowd to the burning home and ruins set them rebuilding it (`at_ruin`: the plan carries `lot`, ruin_lot below, the home the burned dwelling stands for: the people do not know which house the Chronicle counts as ruined), famine and hunger queue them at the granary in the morning and set them quarrelling on the square in the afternoon, plenty fills the market by day and keeps them late at the Flagon. The watch (`not_roles` guard) keeps its posts, and the keeper and the away are never in a `when` list. The weather's tokens (weather_wet, weather_hard) come from the sky, not the store (ResidentScheduleTable.sky_turned, set by WeWeatherLife when the weather turns), after a siege or a fire and before every other reason (hard weather: instead of them); a rule's `who` names the only people it takes. The tokens sick and sick_in are one person's own (the sick of the day), a plague's sick are never in the store's reasons. A calm town (no reasons) is exactly the base schedule (docs/ai-schedules/golden.json).",
+    "ruin_lot": "cottage_s",
+    "rules": [
+      {
+        "reason": "weather_hard",
+        "doc": "cloud WE: in storm, blizzard or blowing sand (WeatherActs.shelter \"hard\") two keepers cover their goods and go in; the others trade on under the awning, so nobody is shut out of the market.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "stall_front",
+          "closing_stall"
+        ],
+        "who": [
+          "dain_copper",
+          "tessa_road"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "weather_hard",
+        "doc": "The children are called in.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "children_playing",
+          "home_doors"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "weather_hard",
+        "doc": "The healer and the priest wait under their own eaves, where whoever needs them finds them.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "bench_tending",
+          "bench_alms"
+        ],
+        "who": [
+          "edyth_barrow",
+          "odile_vane"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "sheltering"
+      },
+      {
+        "reason": "weather_hard",
+        "doc": "The Flagon's keeper goes back to her bar.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "browsing"
+        ],
+        "who": [
+          "marta_quillfeather"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "inn_bar",
+        "activity": "innkeeper_tending"
+      },
+      {
+        "reason": "weather_hard",
+        "doc": "Some make for the Flagon, some stand under the eaves, the rest go home (a watchman off his watch too).",
+        "from": "10:00",
+        "to": "22:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "loading_cart",
+          "hitching_mule",
+          "checking_caravan"
+        ],
+        "not_roles": [
+          "child"
+        ],
+        "share_pm": 300,
+        "zone": "inn_tables",
+        "activity": "seated_drinking"
+      },
+      {
+        "reason": "weather_hard",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "loading_cart",
+          "hitching_mule",
+          "checking_caravan"
+        ],
+        "not_roles": [
+          "child"
+        ],
+        "share_pm": 350,
+        "zone": "homes",
+        "activity": "sheltering"
+      },
+      {
+        "reason": "weather_hard",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "loading_cart",
+          "hitching_mule",
+          "checking_caravan"
+        ],
+        "not_roles": [],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "weather_wet",
+        "doc": "cloud WE: in rain and snow only the idle go in: the market, the fields and the forge go on.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "children_playing"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "weather_wet",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "bench_tending",
+          "bench_alms",
+          "bench_sitting",
+          "seated_home_door"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "sheltering"
+      },
+      {
+        "reason": "weather_wet",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "browsing"
+        ],
+        "who": [
+          "marta_quillfeather"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "inn_bar",
+        "activity": "innkeeper_tending"
+      },
+      {
+        "reason": "weather_wet",
+        "from": "10:00",
+        "to": "20:00",
+        "when": [
+          "browsing"
+        ],
+        "not_roles": [
+          "guard",
+          "child"
+        ],
+        "share_pm": 350,
+        "zone": "inn_tables",
+        "activity": "seated_drinking"
+      },
+      {
+        "reason": "weather_wet",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "browsing"
+        ],
+        "not_roles": [
+          "guard",
+          "child"
+        ],
+        "share_pm": 300,
+        "zone": "homes",
+        "activity": "sheltering"
+      },
+      {
+        "reason": "siege_shut",
+        "doc": "lane N item 26: while a siege shuts the market (ValleySiegeLook adds this token while ValleySiege.market_shut) the stall keepers, their customers and the road's traders all stay indoors.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "stall_front",
+          "closing_stall",
+          "browsing",
+          "checking_caravan",
+          "loading_cart",
+          "hitching_mule",
+          "road_traffic"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "siege",
+        "from": "06:00",
+        "to": "22:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "children_playing",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "stall_front",
+          "closing_stall",
+          "seated_drinking",
+          "checking_caravan",
+          "loading_cart",
+          "hitching_mule"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "not_keys": ["maelis_coin"],
+        "share_pm": 700,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "fire",
+        "from": "06:00",
+        "to": "23:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "children_playing",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "at_home",
+          "stall_front",
+          "closing_stall",
+          "seated_drinking",
+          "smith_hammering",
+          "tallying"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "not_keys": ["maelis_coin"],
+        "share_pm": 600,
+        "zone": "homes",
+        "activity": "fire_watch",
+        "at_ruin": true
+      },
+      {
+        "reason": "sick",
+        "doc": "cloud WE: whoever is sick today (ResidentScheduleTable.sick, from ValleySickness) sits in the sun by the own door in the middle of the day and keeps to bed for the rest of it. A keeper trades till one; the smith, the Flagon's keeper and the watch stay at their posts and cough there.",
+        "from": "10:00",
+        "to": "16:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "seated_drinking",
+          "loading_cart",
+          "hitching_mule",
+          "checking_caravan",
+          "road_traffic"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "seated_home_door"
+      },
+      {
+        "reason": "sick",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "seated_drinking",
+          "loading_cart",
+          "hitching_mule",
+          "checking_caravan",
+          "road_traffic"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "sick",
+        "from": "13:00",
+        "to": "23:30",
+        "when": [
+          "stall_front",
+          "closing_stall"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "sick_in",
+        "doc": "The same in foul weather: in bed all day.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "seated_drinking",
+          "loading_cart",
+          "hitching_mule",
+          "checking_caravan",
+          "road_traffic"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "sick_in",
+        "from": "13:00",
+        "to": "23:30",
+        "when": [
+          "stall_front",
+          "closing_stall"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "plague",
+        "doc": "cloud WE: while the Chronicle has a plague on the town's province two keepers shut at noon (the others trade on, so nobody is shut out of the market), the children are kept in, and the square, the benches and the Flagon thin out.",
+        "from": "12:00",
+        "to": "23:30",
+        "when": [
+          "stall_front",
+          "closing_stall"
+        ],
+        "who": [
+          "dain_copper",
+          "tessa_road"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "plague",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "children_playing"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "plague",
+        "from": "07:00",
+        "to": "22:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "home_doors"
+        ],
+        "not_roles": [
+          "guard",
+          "priest"
+        ],
+        "share_pm": 450,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "plague",
+        "from": "16:00",
+        "to": "23:30",
+        "when": [
+          "seated_drinking"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 400,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "ruins",
+        "from": "07:00",
+        "to": "18:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "children_playing",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "at_home",
+          "smith_hammering"
+        ],
+        "not_roles": [
+          "child",
+          "guard"
+        ],
+        "share_pm": 450,
+        "zone": "homes",
+        "activity": "rebuilding",
+        "at_ruin": true
+      },
+      {
+        "reason": "famine",
+        "from": "07:00",
+        "to": "12:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "children_playing",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "at_home",
+          "stall_front"
+        ],
+        "not_roles": [
+          "child",
+          "guard"
+        ],
+        "not_keys": ["maelis_coin"],
+        "share_pm": 600,
+        "zone": "granary",
+        "activity": "queuing"
+      },
+      {
+        "reason": "famine",
+        "from": "12:00",
+        "to": "18:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "home_doors",
+          "stall_front",
+          "closing_stall"
+        ],
+        "not_roles": [
+          "child",
+          "guard"
+        ],
+        "not_keys": ["maelis_coin"],
+        "share_pm": 350,
+        "zone": "market",
+        "activity": "quarrelling"
+      },
+      {
+        "reason": "hunger",
+        "from": "07:00",
+        "to": "12:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "children_playing",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "at_home",
+          "stall_front"
+        ],
+        "not_roles": [
+          "child",
+          "guard"
+        ],
+        "not_keys": ["maelis_coin"],
+        "share_pm": 400,
+        "zone": "granary",
+        "activity": "queuing"
+      },
+      {
+        "reason": "hunger",
+        "from": "12:00",
+        "to": "18:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "home_doors",
+          "stall_front",
+          "closing_stall"
+        ],
+        "not_roles": [
+          "child",
+          "guard"
+        ],
+        "not_keys": ["maelis_coin"],
+        "share_pm": 250,
+        "zone": "market",
+        "activity": "quarrelling"
+      },
+      {
+        "reason": "plenty",
+        "from": "10:00",
+        "to": "16:00",
+        "when": [
+          "at_home",
+          "bench_sitting",
+          "seated_home_door",
+          "farmer_rows",
+          "tending_shrine",
+          "smith_hammering"
+        ],
+        "not_roles": [
+          "child",
+          "guard"
+        ],
+        "share_pm": 450,
+        "zone": "market",
+        "activity": "browsing"
+      },
+      {
+        "reason": "plenty",
+        "from": "17:00",
+        "to": "23:30",
+        "when": [
+          "at_home",
+          "seated_home_door",
+          "bench_sitting",
+          "kneeling_prayer",
+          "tending_shrine",
+          "smith_hammering",
+          "farmer_rows",
+          "asleep"
+        ],
+        "not_roles": [
+          "child",
+          "guard"
+        ],
+        "share_pm": 550,
+        "zone": "inn_tables",
+        "activity": "seated_drinking"
+      }
+    ]
+  }
+}

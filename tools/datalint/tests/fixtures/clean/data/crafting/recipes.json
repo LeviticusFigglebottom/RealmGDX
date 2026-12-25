@@ -1,0 +1,11 @@
+{
+ "recipes": [
+  {
+   "id": "bar",
+   "input": {
+    "ref": "data/crafting/materials.json#ferrous.iron"
+   },
+   "output": "ferrous.iron"
+  }
+ ]
+}

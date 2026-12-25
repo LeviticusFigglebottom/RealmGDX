@@ -1,0 +1,13 @@
+{
+  "format": "realm-grammar/1", "theme": "fantasy", "area": "threat",
+  "symbols": {
+    "threat.vow": [
+      {"t": "You'll pay.", "tags": ["warm"]},
+      {"t": "I'll feed you to the [b:#beast#]#b#, and the #b.s# will thank me.", "tags": ["menacing"]},
+      {"t": "Run along.", "when": ["cruel >= 40"], "tags": ["menacing"]},
+      {"t": "Please go.", "when": ["kind >= 40"]}
+    ],
+    "beast": ["pig", "crow"],
+    "threat.broken": ["This goes #nowhere#."]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "realm-ai/1",
+  "id": "road_traffic",
+  "version": 1,
+  "doc": "Valley road traffic from AI_BEHAVIOR_AUDIT_SPEC section 3 (PR #31): road classes, who travels, the slot conveyor, time of day, vignette hooks, spawn ring and player interaction. game/ai/road_traffic.gd reads this when the AI track builds it. Not read by game code yet. Distances metres, speeds m/s, hours in-game.",
+  "status": "draft: spec values; values the spec does not give are marked inferred",
+  "roads_source": "game/scenes/valley/valley_landscape_builder.gd road_defs (Catmull-Rom, 8 samples per span), until World's road spline contract (spec 3.6, request W-1) lands",
+  "roads": [
+    {"id": "west_bridge_mill", "class": "arterial", "spec_length_m": 260},
+    {"id": "east_caravan_highroad", "class": "arterial", "spec_length_m": 255},
+    {"id": "north_quarry_road", "class": "arterial", "spec_length_m": 210},
+    {"id": "south_watchtower_switchback", "class": "lane", "spec_length_m": 240, "doc": "passes the bandit camp at (-42,172)"},
+    {"id": "east_farmland_lane", "class": "lane", "spec_length_m": 110},
+    {"id": "deepwood_glade_trail", "class": "trail", "spec_length_m": 160}
+  ],
+  "classes": {
+    "arterial": {"spacing_m": 220, "groups_per_km_both": 9, "cart_slots_per_direction_min": 1},
+    "lane": {"spacing_m": 400, "groups_per_km_both": 5, "cart_slots_per_direction": [0, 1]},
+    "trail": {"spacing_m": 400, "groups_per_km_both": 5, "cart_slots_per_direction": [0, 0]}
+  },
+  "slots": {
+    "doc": "Spec 3.3. A slot's position is s = (slot_index * spacing + speed * t) mod length, plus a bounded wobble from its own seeded phase. At the road end a group hands over to the other direction out of view.",
+    "wobble_m": 40,
+    "count_rule": "max(1, floor(length / spacing)) per direction",
+    "count_rule_doc": "inferred: the spec gives a spacing but not how a road shorter than two spacings is split",
+    "composition_streams": {"cart": "STREAM_ECO_CARAVAN", "traveller": "STREAM_TRV_ENCOUNTER", "pilgrim": "STREAM_TRV_ENCOUNTER", "hunter": "STREAM_TRV_ENCOUNTER"},
+    "composition_seed": ["world seed", "road id", "slot index", "in-game day"],
+    "chronicle_first": "session.valley_map.active_road_caravans() (valley_map.gd:461), CaravanRouteSim, RegionSchedules; filler groups pad the density after that"
+  },
+  "group_types": [
+    {"id": "traveller", "people": [1, 2], "speed_mps": 1.3, "behaviour": "walks the centre-line offset 0.9 m to the right; greets on pass", "lane_offset_m": 0.9},
+    {"id": "cart", "people": [1, 1], "speed_mps": 1.1, "behaviour": "covered trade wagon, one pack mule leading 2.2 m ahead, carter walking or on the box; wheel turn = distance / wheel radius", "mule_lead_m": 2.2, "is_cart": true},
+    {"id": "mule_train", "people": [1, 1], "speed_mps": 1.0, "behaviour": "2-3 pack mules and a drover (CaravanVoxelBuilder pack_mule_train)", "mules": [2, 3]},
+    {"id": "pilgrim", "people": [1, 3], "speed_mps": 0.9, "behaviour": "plain robes; stops at the wayside shrine"},
+    {"id": "hunter", "people": [1, 1], "speed_mps": 1.4, "behaviour": "bow, sometimes a hound; leaves the road toward woods and uses hunter lean-tos"}
+  ],
+  "time_of_day": {
+    "doc": "Spec 3.3: share of groups moving; the rest camp at the nearest campfire vignette.",
+    "bands": [
+      {"from": "05:00", "to": "07:00", "moving": [0.15, 1.0], "ramp": true, "rest": "break camp"},
+      {"from": "07:00", "to": "17:30", "moving": 1.0},
+      {"from": "17:30", "to": "21:00", "moving": 0.6, "rest": "camp"},
+      {"from": "21:00", "to": "05:00", "moving": 0.15, "rest": "camp, or behind a door; who is still abroad carries a light (cloud WE, AUDIT_8)"}
+    ],
+    "ramp_doc": "inferred: linear from 15% at 05:00 to 100% at 07:00"
+  },
+  "hooks": [
+    {"contract_type": "shrine", "world_key": "wayside_shrine", "pos_xz": [88.0, -16.0], "landmark": "wayside_shrine", "users": ["pilgrim", "Odile Vane"], "behaviour": "kneel, then continue", "dwell_s": [20, 40], "hours": "any; most at dawn and dusk"},
+    {"contract_type": "cart_rest", "world_key": "cart_rest", "users": ["cart"], "behaviour": "cart parks in the bay, mule grazes, carter sits, then rejoins its slot", "dwell_game_min": [2, 5], "hours": "any"},
+    {"contract_type": "hunter_leanto", "world_key": "hunters_leanto", "users": ["hunter"], "behaviour": "hunter sits or skins; hound lies down", "hours": ["05:00-09:00", "16:00-20:00"]},
+    {"contract_type": "charcoal", "world_key": "charcoal_clearing", "users": ["collier (generated)"], "behaviour": "rakes the clamp, carries wood; smoke from World", "hours": ["06:00-18:00"]},
+    {"contract_type": "bandit_camp", "world_key": "bandit_camp", "pos_xz": [-42.0, 172.0], "landmark": "watchtower_crag", "users": ["bandits (combat_enemies.json)"], "behaviour": "road traffic thins to zero within thin_radius_m of the camp centre until the Chronicle state bandits_cleared", "thin_radius_m": 80, "lifted_by": "bandits_cleared", "hours": "any"},
+    {"contract_type": "campfire", "world_key": "roadside_campfire", "users": ["camped groups"], "behaviour": "1-3 seated around the fire point; one stands at times", "seated": [1, 3], "hours": ["17:30-07:00"]}
+  ],
+  "spawn": {
+    "doc": "Spec 3.5.",
+    "spawn_ring_m": 160,
+    "fade_in_s": 0.6,
+    "despawn_m": 200,
+    "despawn_out_of_view_m": 170,
+    "no_pop_in_view_m": 90,
+    "max_carts": 4,
+    "max_road_people": 12,
+    "caravan_raided": "removes that caravan's slot for the in-game day"
+  },
+  "player": {
+    "cart_slow_m": 8,
+    "cart_stop_m": 4,
+    "cart_clear_s": 1.5,
+    "traveller_step_aside_m": 1.2,
+    "meet_doc": "Cloud WE: a cart or a mule train that is met head on keeps to its right. see_m: from how far, or see_s seconds before a gallop is there; lane_m: nearer than this to its line; clear_m: so far from its middle he is past its wheels; over_m: the farthest it goes over, less where a bank, water or something solid stands; nose_m: nearer than this it stops all the same; stand_s: this long it waits for one who stands in its way before it goes round him.",
+    "meet": {"see_m": 26.0, "see_s": 4.5, "tail_m": 6.0, "lane_m": 3.2, "clear_m": 2.0, "over_m": 1.8, "nose_m": 2.2, "stand_s": 10.0, "say_m": 14.0,
+      "words": ["Keep to your right, friend.", "Room for two. Go on by.", "I hold the verge. Go on.", "Mind the wheel. Good road."],
+      "words_stood": ["I'll go round you, then.", "Mind your toes. Coming by.", "Stand, then. I'm going by."]},
+    "pushes_player": false
+  }
+}

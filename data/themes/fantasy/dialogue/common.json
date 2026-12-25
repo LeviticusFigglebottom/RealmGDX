@@ -1,0 +1,111 @@
+{
+  "format": "realm-grammar/1",
+  "theme": "fantasy",
+  "area": "common",
+  "doc": "Shared fragments: voice transforms (hedges, oaths, tells), connective tissue and little flourishes reused by every other file.",
+  "symbols": {
+    "common.hedge": [
+      "I mean...", "Well, um,", "If you don't mind me saying,", "Not that it's my place, but", "Forgive me, but",
+      "I-I suppose", "Perhaps,", "Only, um,", "Don't take this wrong, but", "I wouldn't like to say, but",
+      "Begging your pardon,", "If it's no bother,", "Er,"
+    ],
+    "common.curse": [
+      "blast it", "rot and ruin", "damn my boots", "pox take it", "by the hanged man's toes", "curse it all", "bloody hell", "gods' teeth",
+      {"t": "piss and vinegar", "tags": ["crude"]}, {"t": "by the devil's armpit", "tags": ["crude", "whimsy"]}, {"t": "sweet suffering saints", "tags": ["profane"]},
+      "hells bells", "thunder and turnips"
+    ],
+    "common.oath_pious": [
+      "gods keep us", "by the Light", "saints preserve us", "blessings on it", "may the Mother watch", "heaven willing",
+      "by the holy well", "as the Book says", "praise be", "Light guard you", "the gods see all"
+    ],
+    "common.oath_profane": [
+      "gods? pfah", "whatever the priests say", "so much for prayers", "no saint ever paid my rent", "heaven's deaf anyway",
+      "may the gods sleep in", "bless my backside", "spit on the altar", "by the empty sky"
+    ],
+    "common.liar_tell": [
+      "Honestly,", "I swear on my mother,", "Truly, truly,", "Hand on heart,", "I'd never lie to you, so:", "Trust me,", "On my word,", "No word of a lie,"
+    ],
+    "common.blunt": [
+      "Plainly:", "I'll not dress it up.", "Straight answer:", "Truth is,", "I'll tell you true.", "No sense lying:"
+    ],
+    "common.greedy_aside": [
+      "Not that there's coin in it for me.", "And nobody's paid me for saying so.", "Mind, that's worth a copper, that is.",
+      "Information isn't free, mind.", "A copper would jog my memory further.", "If there were profit in it, I'd say more.",
+      "Course, a coin or two never hurt the telling.", "I'm only saying it because I'm generous like that.",
+      "There. I'd charge for that in the next town.",
+      "I could have sold you that.",
+      "If it turns out useful, you know where I am, and you know I've expenses.",
+      "That's free. The next one might not be."
+    ],
+    "common.self_regard": [
+      "But then, I always knew it.", "I've said as much to better folk than you.", "Remember who told you, mind.",
+      "You'll find I'm usually right.", "One day they'll listen to me.", "I'll have a seat at that table before long.",
+      "Not that anyone asks my opinion. Yet.", "Mark me, I saw that coming before anyone.",
+      "They'll be asking me to say that at the hall one day.",
+      "I don't mind who hears me say it, either.",
+      "I'd have made a good reeve.",
+      "Somebody ought to be writing these down."
+    ],
+    "common.measured": [
+      "Let us be sensible.", "Calmly, now.", "Think on it.", "Let me consider.", "One thing at a time.", "Slowly does it."
+    ],
+    "common.hic": ["*hic*", "*hic* pardon", "*urp*", "*hic* ...where was I"],
+    "common.elder_aside": [
+      "In my day we'd have had them in the stocks, you know.", "Mind you, my knees told me rain was coming.",
+      "It wasn't like this when I was your age. It was worse, but we complained better.", "I've buried two husbands and a goat, so I know trouble.",
+      "Not that the young ever listen.", "You mark an old body's words.", "Now, where was I? Oh, yes.",
+      "My father used to say the same, rest him.",
+      "I've had these boots longer than you've had teeth.",
+      "Speak up, there's a wind in this ear.",
+      "I've seen it done worse, and by people who were praised for it.",
+      "There were more trees then.",
+      "I forget names. I don't forget what they did.",
+      "I'll be sitting down now, don't mind me."
+    ],
+    "common.child_aside": [
+      "Is that a real sword?", "My mam says I'm not to talk to strangers.", "Guess what, I found a frog this morning!",
+      "Are you a hero or a robber?", "I can whistle with my fingers, watch.", "Have you got any sweets?",
+      {"t": "There's a ghost in the well, everyone knows.", "tags": ["whimsy"]}, "When I'm big I'm going to have a horse.",
+      "I can count to a hundred, but I miss out some.",
+      "We've got a new cat. It's under there.",
+      "My tooth's loose. Look. You're not looking.",
+      "I'm not supposed to be here.",
+      "Can you whistle? I can nearly.",
+      "Your boots are really big.",
+      "My brother ate a beetle and he was all right.",
+      "I've got a stone that looks like a potato.",
+      "Do you know any giants?",
+      "I've been awake since it was dark.",
+      "You talk funny. It's nice, though.",
+      "I could beat you to that wall."
+    ],
+
+    "common.yes": ["Aye.", "Yes.", "That's so.", "True enough.", "Right you are.", "Course."],
+    "common.no": ["No.", "Nay.", "Not likely.", "Never.", "Not a chance."],
+    "common.so": ["So", "Anyhow,", "Well,", "Now,", "Mind you,", "Thing is,"],
+    "common.very": ["right", "proper", "terrible", "awful", "mighty", "fair", "wicked"],
+    "common.folk": ["folk", "people", "everyone", "the whole street", "half the town", "the old wives", "the market crowd"],
+    "common.someone": ["someone", "somebody", "a body", "some fool", "one of them"],
+    "common.bad_end": [
+      "end up in a ditch", "end up on the gallows", "get your throat cut", "go the way of the last one", "not come back", "feed the crows",
+      {"t": "end up a story we tell children", "tags": ["whimsy", "dark"]}, {"t": "be dug up by the dogs come spring", "tags": ["dark", "gore_low"]}
+    ],
+    "common.good_luck": [
+      "Good luck to you.", "Mind how you go.", "Gods speed you.", "Keep your feet dry.", "Watch your purse.", "Don't die.", "Keep to the road."
+    ],
+    "common.food_moan": [
+      "bread's gone dear", "the bins are near empty", "we're down to turnip soup", "my lot are eating nettles", "even the rats look thin"
+    ],
+    "common.cheer": ["Ha!", "Ho!", "Hah, there!", "Well now!", "Oh-ho!", "Lovely."],
+    "common.sigh": ["*sigh*", "Ah well.", "Such is life.", "What can you do.", "Mm."],
+    "common.whimsy_simile": [
+      {"t": "like a goose in a bonnet", "tags": ["whimsy"]}, {"t": "like a badger at a wedding", "tags": ["whimsy"]}, {"t": "like a cat in a bucket", "tags": ["whimsy"]},
+      {"t": "like a pig in a pulpit", "tags": ["whimsy"]}, {"t": "like a hedgehog in a hat shop", "tags": ["whimsy"]}, {"t": "like a frog at a funeral", "tags": ["whimsy", "dark"]},
+      "like a bull in a dairy", "like a fox in the henhouse", "like a ferret down a trouser leg", "like a duck in a thunderstorm"
+    ],
+    "common.dark_simile": [
+      {"t": "like a crow on a gallows", "tags": ["dark"]}, {"t": "like the last candle in a crypt", "tags": ["dark"]}, {"t": "like a rope that's been used", "tags": ["dark"]},
+      {"t": "like a grave that won't stay filled", "tags": ["dark"]}, {"t": "like teeth in a well", "tags": ["dark", "gore_low"]}, "like a winter with no end"
+    ]
+  }
+}

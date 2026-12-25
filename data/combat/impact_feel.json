@@ -1,0 +1,176 @@
+{
+  "schema": "realm-combat/1",
+  "id": "impact_feel",
+  "version": 1,
+  "doc": "P3 combat-feel (docs/prod/combat-feel/README.md): what a blow feels like at the moment it lands. Read by game/combat/feel/combat_impact_feel.gd (CombatImpactFeel.resolve), applied in the live game by combat_feel_hooks.gd. Times in ms, camera angles in degrees, shake is trauma 0..1 (felt as trauma squared). Every number here is presentation only: damage, poise and stamina stay in vitals.json / profiles.json / encounter_tuning.json.",
+  "weight_doc": "A blow's weight class comes from the striking weapon: the player's archetype (archetype_weight) or the enemy's (enemy_weight). Heavy attacks step one class up.",
+  "weight_order": ["light", "medium", "heavy", "colossal"],
+  "archetype_weight": {
+    "rondel_dagger": "light",
+    "unarmed": "light",
+    "recurve_bow": "light",
+    "spell_staff": "medium",
+    "arming_sword": "medium",
+    "falchion": "medium",
+    "bastard_longsword": "heavy",
+    "battle_axe": "heavy",
+    "flanged_mace": "heavy",
+    "ash_spear": "medium",
+    "halberd": "heavy",
+    "great_dane_axe": "colossal",
+    "lucerne_warhammer": "colossal"
+  },
+  "weapon_weight": {
+    "wpn.blade.great": "colossal", "wpn.blade.thin": "light", "wpn.blade.chopper": "medium",
+    "wpn.short.sickle": "medium", "wpn.heavy.hatchet": "medium", "wpn.heavy.woodaxe": "heavy",
+    "wpn.blunt.club": "medium", "wpn.blunt.warhammer": "heavy", "wpn.blunt.maul": "colossal", "wpn.blunt.staff": "medium",
+    "wpn.polearm.boar_spear": "heavy", "wpn.polearm.pitchfork": "light", "wpn.unarmed.knuckles": "medium",
+    "wpn.thrown.net": "light", "wpn.thrown.flask": "light", "wpn.thrown.rock": "medium"
+  },
+  "enemy_weight": {
+    "bandit_skirmisher": "medium",
+    "bandit_cleaver": "colossal",
+    "bandit_marksman": "light",
+    "duelist_ser_aldric": "medium",
+    "wolf": "medium",
+    "skeleton": "medium",
+    "giant_spider": "light",
+    "goblin_tribe": "light",
+    "default": "medium"
+  },
+  "hitstop_ms": {
+    "doc": "Both fighters hold the contact frame this long. Dealt = the hero's blow landing; taken = a blow on the hero. combat.hit_stop (config) scales all of it.",
+    "dealt": {"light": 45, "medium": 70, "heavy": 110, "colossal": 140},
+    "taken": {"light": 50, "medium": 70, "heavy": 95, "colossal": 120},
+    "heavy_attack_mult": 1.3,
+    "riposte_add": 70,
+    "kill_add": 45,
+    "crit_add": 15,
+    "stagger_add": 25,
+    "blocked_by_enemy": 40,
+    "guard_break_dealt": 135,
+    "player_blocked": 45,
+    "player_guard_broken": 140,
+    "parry": 150,
+    "max": 200,
+    "reduced_motion_max": 90,
+    "reduced_motion_doc": "Hit-stop is a held frame, not camera motion, so it stays under accessibility.motion_reduction, but shorter: a long freeze reads as a hitch to someone sensitive to motion."
+  },
+  "camera": {
+    "doc": "kick: a rotational punch of the lens (pitch up/down, yaw toward the swing) that springs back in return_ms; shake: trauma added (0..1), decays at shake_decay_per_s; fov_punch: degrees narrowed for a moment. All three are zero under accessibility.motion_reduction.",
+    "return_ms": 110,
+    "shake_decay_per_s": 2.6,
+    "shake_max_deg": 1.6,
+    "shake_max_m": 0.05,
+    "events": {
+      "hit_dealt":      {"kick_deg": {"light": 0.45, "medium": 0.7, "heavy": 1.0, "colossal": 1.3}, "shake": {"light": 0.10, "medium": 0.16, "heavy": 0.24, "colossal": 0.32}, "fov_punch": 0.0},
+      "heavy_dealt_mult": 1.35,
+      "riposte_dealt":  {"kick_deg": 1.8, "shake": 0.42, "fov_punch": 2.5},
+      "kill_dealt":     {"kick_deg": 0.9, "shake": 0.30, "fov_punch": 1.5},
+      "blocked_by_enemy": {"kick_deg": -0.6, "shake": 0.10, "fov_punch": 0.0},
+      "guard_break_dealt": {"kick_deg": 1.2, "shake": 0.34, "fov_punch": 1.0},
+      "hit_taken":      {"kick_deg": {"light": -1.0, "medium": -1.4, "heavy": -1.9, "colossal": -2.4}, "shake": {"light": 0.22, "medium": 0.30, "heavy": 0.42, "colossal": 0.55}, "fov_punch": 0.0},
+      "player_blocked": {"kick_deg": -0.7, "shake": 0.12, "fov_punch": 0.0},
+      "player_guard_broken": {"kick_deg": -2.6, "shake": 0.55, "fov_punch": 0.0},
+      "parry":          {"kick_deg": 0.9, "shake": 0.18, "fov_punch": 3.0}
+    }
+  },
+  "knockback_m": {
+    "doc": "How far a blow shoves the enemy it lands on (metres, over knock_ms). Enemies are moved on their record, so walls still hold them (the encounter's own ground and leash logic). Blocked blows shove the blocker a little; a riposte throws them.",
+    "dealt": {"light": 0.12, "medium": 0.22, "heavy": 0.38, "colossal": 0.55},
+    "heavy_attack_mult": 1.4,
+    "blocked_mult": 0.5,
+    "riposte": 0.9,
+    "stagger_extra": 0.2,
+    "knock_ms": 160
+  },
+  "riposte": {
+    "doc": "A perfect block (parry) opens the attacker: it reels for opening_s, the opening marker shows over its head, and the hero's next blow inside riposte_window_s is a riposte: damage x damage_mult, poise x poise_mult, the heaviest hit-stop and a throw. A hit on any staggered enemy is a riposte too (a guard break or a poise break earns the same reward).",
+    "opening_s": 1.25,
+    "riposte_window_s": 1.25,
+    "damage_mult": 1.75,
+    "poise_mult": 2.0,
+    "on_staggered_target": true
+  },
+  "stagger": {
+    "doc": "Enemy poise breaks: the stagger time on the encounter record (the brains' stagger_min_s is the floor).",
+    "poise_break_s": 1.1,
+    "guard_break_s": 1.15,
+    "parry_s": 1.25
+  },
+  "vfx": {
+    "doc": "Impact class by the material a blow lands on. Dark fantasy, no gore: flesh takes a white-hot flash and ash-and-ember motes, never red droplets. count/speed/life scale with the blow's weight (weight_scale). Every class also draws a short streak along the swing.",
+    "material_class": {
+      "metal": "sparks", "plate": "sparks", "mail": "sparks", "iron": "sparks", "steel": "sparks",
+      "wood": "chips", "timber": "chips", "shield_wood": "chips",
+      "bone": "shards", "bone_chitin": "shards", "chitin": "shards",
+      "leather": "dust", "hide": "dust", "fur": "dust", "cloth": "dust",
+      "stone": "grit", "earth": "grit",
+      "flesh": "flash",
+      "ward": "runes"
+    },
+    "weight_scale": {"light": 0.75, "medium": 1.0, "heavy": 1.25, "colossal": 1.5},
+    "classes": {
+      "sparks": {"count": 6, "cone_deg": 110, "speed": 4.2, "life_s": 0.34, "size_vox": 2.0, "gravity": 9.0, "colors": ["#ffe9a0", "#ffb040", "#ff7a1a"]},
+      "chips":  {"count": 5, "cone_deg": 120, "speed": 2.6, "life_s": 0.55, "size_vox": 2.5, "gravity": 7.0, "colors": ["#b88450", "#8a5a2e", "#d8b07a"]},
+      "shards": {"count": 5, "cone_deg": 120, "speed": 2.8, "life_s": 0.45, "size_vox": 2.0, "gravity": 8.0, "colors": ["#efe6cc", "#cfc29c", "#a89b78"]},
+      "dust":   {"count": 5, "cone_deg": 150, "speed": 1.6, "life_s": 0.42, "size_vox": 3.0, "gravity": -0.6, "colors": ["#e8dcc0", "#b8a88c", "#9c8c74"]},
+      "grit":   {"count": 5, "cone_deg": 120, "speed": 2.4, "life_s": 0.4, "size_vox": 2.0, "gravity": 8.0, "colors": ["#b8b0a2", "#8c857a", "#ffd470"]},
+      "flash":  {"count": 5, "cone_deg": 100, "speed": 2.6, "life_s": 0.3, "size_vox": 2.0, "gravity": -1.0, "colors": ["#fff4dc", "#ffc070", "#ff8a3a"]},
+      "runes":  {"count": 6, "cone_deg": 160, "speed": 1.8, "life_s": 0.4, "size_vox": 2.0, "gravity": 0.0, "colors": ["#92e0ff", "#ffe89a"]}
+    },
+    "streak": {"cubes": 5, "length_m": 0.55, "life_s": 0.09, "color": "#fff8e8"},
+    "riposte_ring": {"cubes": 8, "radius_m": 0.5, "life_s": 0.35, "color": "#ffe7a8"},
+    "stagger_ring": {"cubes": 8, "radius_m": 0.55, "life_s": 0.4, "color": "#ff9a3c"},
+    "heavy_burst": {"doc": "Round two: weight at third-person range. A heavy attack, a riposte or a kill that lands throws a second, larger burst of the material's cubes (count and size x factor) and a big flash, on top of the ordinary impact.", "heavy": 1.7, "riposte": 2.1, "kill": 1.5},
+    "ground_ring": {"doc": "A body knocked back at least min_knock_m kicks a ring of dust along the ground at its feet.", "min_knock_m": 0.3, "radius_m": 0.85, "cubes": 12, "life_s": 0.5, "size_vox": 3.0, "color": "#a8987c"},
+    "opening_marker": {"doc": "Over a reeling enemy's head while it can be riposted: a gold wedge that shrinks as the opening closes.", "color": "#ffe7a8", "color_cb": "#ffffff"}
+  },
+  "audio": {
+    "doc": "Layers per event. whoosh: by weapon family at swing start (heavy pitched down). impact: material cue + a weight layer + an optional voice. Cues must exist in game/audio/sounds.json (checked by the test). pitch and vol_db per layer.",
+    "whoosh": {
+      "light":    [{"cue": "wpn_swing_short", "pitch": 1.08, "vol_db": -2.0}],
+      "medium":   [{"cue": "wpn_swing_blade", "pitch": 1.0, "vol_db": 0.0}],
+      "heavy":    [{"cue": "wpn_swing_blunt", "pitch": 0.92, "vol_db": 1.0}],
+      "colossal": [{"cue": "wpn_swing_heavy", "pitch": 0.85, "vol_db": 2.0}],
+      "heavy_attack_pitch_mult": 0.9,
+      "heavy_attack_vol_add_db": 1.5
+    },
+    "impact_material": {
+      "sparks": "hit_plate", "chips": "impact_wood", "shards": "hit_bone_chitin", "dust": "hit_leather",
+      "grit": "spell_earth_impact", "flash": "hit_flesh", "runes": "spell_sanctity_impact"
+    },
+    "weight_layer": {
+      "light": [],
+      "medium": [{"cue": "thud_cloth", "pitch": 0.9, "vol_db": -4.0}],
+      "heavy": [{"cue": "land_stone", "pitch": 0.8, "vol_db": -2.0}],
+      "colossal": [{"cue": "land_stone", "pitch": 0.7, "vol_db": 0.0}, {"cue": "thud_cloth", "pitch": 0.7, "vol_db": -3.0}]
+    },
+    "heavy_layer": [{"cue": "spell_earth_impact", "pitch": 0.55, "vol_db": -1.0}, {"cue": "land_wood", "pitch": 0.6, "vol_db": -2.0}],
+    "heavy_layer_doc": "Under a heavy attack, a riposte or a hero caught mid-swing: a deep crunch and a body-weight thump (pitched-down earth impact and wood landing).",
+    "riposte_layer": [{"cue": "combat_parry", "pitch": 0.8, "vol_db": -2.0}, {"cue": "land_stone", "pitch": 0.65, "vol_db": 0.0}],
+    "kill_layer": [{"cue": "groan", "pitch": 0.9, "vol_db": -3.0}],
+    "bone_kill_layer": [{"cue": "bone_rattle", "pitch": 1.0, "vol_db": 0.0}],
+    "parry_layer": [{"cue": "combat_parry", "pitch": 1.0, "vol_db": 2.0}, {"cue": "clang_metal", "pitch": 1.25, "vol_db": -3.0}],
+    "stagger_voice": {"humanoid": "actor_humanoid_hurt", "bone": "bone_snap", "beast": "actor_beast_hurt", "insect": "actor_insect_hurt"},
+    "creature_voice": {"doc": "kind -> {hurt, kill}: an animal's own cry under a blow that lands on it. Cues must exist in sounds.json. The cues wait for claude/prod-creatures: wolf wolf_yelp_1 / wolf_whimper_1, giant_spider spider_shriek_1 for both."},
+    "telegraph_tell": {
+      "doc": "Played once when an enemy's wind-up starts: the sound half of the telegraph. A heavy (guard-breaking) blow has a deeper grunt and a scrape of iron, so it can be learned by ear. by_kind replaces the voice for creatures that do not grunt.",
+      "light": [{"cue": "groan", "pitch": 1.2, "vol_db": -9.0}],
+      "heavy": [{"cue": "groan", "pitch": 0.78, "vol_db": -2.0}, {"cue": "clang_metal", "pitch": 0.55, "vol_db": -10.0}],
+      "by_kind": {"skeleton": "bone_rattle", "giant_spider": "spider_hiss_1", "goblin_tribe": "goblin_grumble", "wolf": "wolf_growl_1"}
+    },
+    "winded_voice": {"cue": "actor_humanoid_hurt", "pitch": 0.85, "vol_db": -9.0}
+  },
+  "words": {
+    "doc": "The target bar's line for a blow: words, not numbers (no damage-number spam). The tier is the share of the target's max health the blow took.",
+    "tiers": [[0.0, "Grazed"], [0.08, "Hit"], [0.16, "Solid hit"], [0.28, "Crushing blow"]],
+    "blocked": "Blocked",
+    "guard_break": "Guard broken!",
+    "staggered": "Staggered - strike!",
+    "riposte": "Riposte!",
+    "kill": "Down",
+    "parry": "Parried - strike now!",
+    "counter": "Caught mid-swing!"
+  }
+}

@@ -1,0 +1,46 @@
+{
+ "format": "realm-score/1",
+ "id": "home_night",
+ "title": "Banked Fire",
+ "about": "home by night: a harp and a low flute, somebody hums behind a shutter",
+ "seed": 12,
+ "tonic": "D",
+ "mode": "dorian",
+ "meter": "3/4",
+ "bpm": 66,
+ "room": "chamber",
+ "lufs": -23,
+ "form": "intro A B A coda",
+ "players": {
+  "flute": {"instrument": "low_flute", "role": "lead", "octave": 4, "pan": 0.1, "gain": 0},
+  "harp": {"instrument": "harp", "role": "figure", "octave": 3, "pan": -0.3, "gain": 0},
+  "hum": {"instrument": "hum", "role": "pad", "octave": 4, "pan": 0.3, "gain": -7, "far": 1.5},
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.1, "gain": -9}
+ },
+ "figures": {"rock": "r f R T R f", "slow": "r - f - R -"},
+ "sections": {
+  "intro": {"bars": 4, "chords": "1 4 7 5o"},
+  "A": {
+   "bars": 8,
+   "tune": "1h. | 5h. | (6q 5) 3 | 2h. /? | 3q (4 5) | 4q (3 1) | 2h 7,q | 1h. /",
+   "second": "1h. | 1h. | 1h 1q | 7,h. | 1h. | 1h. | 7,h 5,q | 5,h. /",
+   "bass": "1h. | 3,h. | 4,q 1h | 5,h. | 1h. | 4,q 1h | 5,h. | 1,h. /",
+   "chords": "1 3 4:1_1:2 5 1 4:1_1:2 5 1o"
+  },
+  "B": {
+   "bars": 8,
+   "tune": "(5h 6q) | 1'h. | (7h 6q) | 5h. /? | (6q 5 4) | 3h 1q | (2q 3 1) | 2h. /?",
+   "second": "3h 4q | 1h. | 2h 1q | 3h. | 1h. | 1h 1q | 7,h 1q | 7,h. /?",
+   "bass": "3,h 4,q | 4,h. | 5,h 4,q | 1h. | 4,h. | 1h 3,q | 5,h. | 5,h. /?",
+   "chords": "3:2_4:1 4 5:2_4:1 1 4 1 5 5"
+  },
+  "coda": {"bars": 4, "tune": "1q 5h | (6q 5 3) | 2h. | 1h. /", "second": "1h. | 1h. | 7,h. | 5,h. /", "bass": "1h. | 4,q 1h | 5,h. | 1,h. /", "chords": "1 4:1_1:2 5 1o"}
+ },
+ "order": [
+  {"sec": "intro", "harp": "@rock", "dyn": "p"},
+  {"sec": "A", "flute": "tune", "harp": "@rock", "dyn": "p"},
+  {"sec": "B", "flute": "tune", "hum": "second", "harp": "@slow", "low": "bass", "dyn": "mp"},
+  {"sec": "A", "mark": "A2", "flute": "tune", "hum": "second", "harp": "@rock", "low": "bass-", "dyn": "mp"},
+  {"sec": "coda", "harp": "tune", "hum": "second-", "low": "bass-", "dyn": "p", "rit": 0.62}
+ ]
+}

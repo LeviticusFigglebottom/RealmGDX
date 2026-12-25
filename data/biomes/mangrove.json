@@ -1,0 +1,305 @@
+{
+  "schema": "realm-biome/1",
+  "id": "mangrove",
+  "name": "Mangrove",
+  "family": "tropical",
+  "tagline": "Stilt-rooted mangroves over brackish channels; fireflies, mudskippers and villages on walkways.",
+  "rollout": "catalogue",
+  "default_weight": 0.8,
+  "habitability": 0.4,
+  "tone": {
+    "whimsy": 0.6,
+    "dread": 0.5
+  },
+  "placement": {
+    "temperature_c": [22, 32],
+    "rainfall": [0.6, 1.0],
+    "elevation_m": [-2, 5],
+    "slope_max": 0.1,
+    "coast": "required",
+    "river": "any",
+    "adjacency": {
+      "prefers": ["jungle", "river_delta", "archipelago"],
+      "avoids": []
+    },
+    "min_patch_km2": 0.5,
+    "layer": "surface"
+  },
+  "terrain": {
+    "base_height_m": 0,
+    "relief_m": 2,
+    "roughness": 0.2,
+    "octaves": 3,
+    "domain_warp": 0.6,
+    "ridge": 0.0,
+    "terrace_m": 0.0,
+    "erosion": 0.3,
+    "features": ["root_mazes", "channels", "mudbanks"],
+    "strata": [
+      {
+        "group": "mud",
+        "depth_m": 2
+      },
+      {
+        "group": "silt",
+        "depth_m": 3
+      },
+      {
+        "group": "stone",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": ["mud", "silt", "plank", "rope", "reed"],
+    "groups": {
+      "mangroveleaf": {
+        "hex": ["#2a5a2a", "#3a6a30", "#1e4a22", "#4a7a3a"],
+        "sway": 0.4,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "proproot": {
+        "hex": ["#6a4a3a", "#5a3e30", "#7a5a46", "#4a3226"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "WOOD"
+      },
+      "firefly": {
+        "hex": ["#e8ff70", "#c8f050"],
+        "sway": 0.0,
+        "glow": true,
+        "surface": "GLASS"
+      },
+      "brackish": {
+        "hex": ["#5a5a3a", "#4a4a30"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "MUD"
+      }
+    },
+    "roles": {
+      "top": "brackish",
+      "sub": "mud",
+      "deep": "silt",
+      "cliff": "proproot",
+      "path": "plank",
+      "shore": "mud",
+      "accent": "firefly"
+    }
+  },
+  "water": {
+    "tint": "#4a5a3a",
+    "clarity": 0.3,
+    "behaviour": "tidal",
+    "freezes_in_winter": false
+  },
+  "flora": [
+    {
+      "species": "mangrove",
+      "op": "planned:mangrove",
+      "density_per_ha": 40,
+      "slope": [0, 0.3],
+      "wetness": [0.8, 1],
+      "altitude": [0, 1],
+      "cluster": 0.8,
+      "scale": [0.7, 1.2],
+      "recipe": "8-14 arching fill_taper prop roots (proproot) meeting a trunk 2-4 m up; dense blob crown (mangroveleaf)"
+    },
+    {
+      "species": "snag",
+      "op": "dead",
+      "density_per_ha": 1,
+      "slope": [0, 0.3],
+      "wetness": [0.8, 1],
+      "altitude": [0, 1],
+      "cluster": 0.3,
+      "scale": [0.8, 1.2]
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "firefly",
+      "density": 0.0,
+      "where": "night_motes"
+    },
+    {
+      "group": "reed",
+      "density": 0.1,
+      "where": "channel_edges"
+    }
+  ],
+  "fauna": {
+    "critters": ["mudskipper", "fiddler_crab", "firefly"],
+    "game": ["crocodile", "monkey"],
+    "birds": ["heron", "kingfisher", "ibis"]
+  },
+  "monsters": [
+    {
+      "species": "swamp_croc",
+      "weight": 3,
+      "family": "beast",
+      "lair": "channel",
+      "matter_hook": "ambush from water",
+      "night_only": false
+    },
+    {
+      "species": "bog_hag",
+      "weight": 1,
+      "family": "fey",
+      "lair": "witch_hut",
+      "matter_hook": "curses",
+      "night_only": false
+    },
+    {
+      "species": "drowned_dead",
+      "weight": 1,
+      "family": "undead",
+      "lair": "drowned_village",
+      "matter_hook": "soaked",
+      "night_only": true
+    },
+    {
+      "species": "pirates",
+      "weight": 1,
+      "family": "human",
+      "lair": "smugglers_cove",
+      "matter_hook": "hide in channels",
+      "night_only": false
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 2,
+      "cloudy": 3,
+      "drizzle": 2,
+      "rain": 3,
+      "downpour": 2,
+      "storm": 1.0
+    },
+    "fog": 0.4,
+    "wind_mult": 0.6,
+    "light_tint": "#f0ffe0",
+    "sky_tint": "#88b8b0",
+    "specials": [
+      {
+        "id": "monsoon_squall",
+        "weight": 0.4,
+        "doc": "warm torrential squalls"
+      }
+    ],
+    "season_amplitude": 1.0
+  },
+  "matter": {
+    "ambient_c": {
+      "day": 30,
+      "night": 24,
+      "season_swing": 3
+    },
+    "humidity": 0.95,
+    "ground_soak": 0.9,
+    "dry_rate_mult": 0.4,
+    "fire_spread_mult": 0.2,
+    "sanctity_bias": 0.0,
+    "notes": "Always soaked: fire almost impossible; Storm deadly."
+  },
+  "pois": [
+    {
+      "poi": "stilt_village_ruin",
+      "weight": 3
+    },
+    {
+      "poi": "smugglers_cove",
+      "weight": 2
+    },
+    {
+      "poi": "sunken_temple",
+      "weight": 1
+    },
+    {
+      "poi": "drowned_village",
+      "weight": 1
+    },
+    {
+      "poi": "fishing_weir",
+      "weight": 2
+    },
+    {
+      "poi": "hanging_tree",
+      "weight": 0.6
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["plank", "reed"],
+      "frame": "proproot",
+      "roof": "palmthatch"
+    },
+    "foundation_type": "stilts",
+    "roof_styles": [
+      {
+        "style": "palm_thatch",
+        "weight": 4
+      },
+      {
+        "style": "reed_thatch",
+        "weight": 3
+      }
+    ],
+    "layout_bias": "walkway_web",
+    "economy": {
+      "grain": 0.3,
+      "meat_fish": 2.0,
+      "timber": 0.8,
+      "stone": 0.0,
+      "iron": 0.0,
+      "cloth": 0.3,
+      "luxury": 0.6,
+      "extended": {
+        "crab": 1.5,
+        "tannin": 1.0
+      }
+    },
+    "special_buildings": ["walkway", "net_house", "boat_landing"],
+    "max_tier": "village",
+    "notes": "Entire villages on stilts joined by plank walkways."
+  },
+  "quirks": [
+    {
+      "id": "root_walkways",
+      "kind": "gameplay",
+      "doc": "Prop roots are climbable walkways: verticality and ambush everywhere.",
+      "systems": ["player", "combat"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    },
+    {
+      "id": "always_wet",
+      "kind": "gameplay",
+      "doc": "Everything is soaked: fire spread x0.2, Storm on soaked x2.",
+      "systems": ["matter", "magic"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "fire_mult": 0.2,
+        "storm_mult": 2.0
+      }
+    },
+    {
+      "id": "firefly_nights",
+      "kind": "visual",
+      "doc": "Firefly swarms pulse in sync at night (glow motes).",
+      "systems": ["content.flora"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    }
+  ],
+  "ambience": {
+    "music": ["marimba_soft", "flute_bamboo"],
+    "day": ["insects", "drip", "lapping"],
+    "night": ["frogs", "fireflies_hum", "croc_splash"],
+    "tags": ["humid", "whimsical"]
+  },
+  "distinct_from": "Arched stilt roots over brown water; walkway villages; firefly nights.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

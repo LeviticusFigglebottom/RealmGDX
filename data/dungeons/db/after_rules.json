@@ -1,0 +1,31 @@
+{
+  "format": "realm-site-after-rules",
+  "schema_version": 1,
+  "doc": "Life after a site dungeon (docs/cloud/db/AFTER.md). Core rules, no theme words: which states exist, which are hostile (someone holds the place against the player again), how often a site moves on, and the caps that keep the world from churning. The kinds' tables (who comes, with what weight) live in the theme: data/themes/<theme>/dungeons/after.json.",
+  "states": {
+    "entered":    {"hostile": false, "chance": 0.6,  "min_days": 2, "doc": "the player fought in here and left it half done"},
+    "cleared":    {"hostile": false, "chance": 0.45, "min_days": 1, "doc": "emptied by the player: the place is up for grabs"},
+    "looted":     {"hostile": false, "chance": 0.2,  "min_days": 3, "doc": "others came for what was left"},
+    "resettled":  {"hostile": false, "chance": 0.06, "min_days": 5, "doc": "honest folk live or work there now"},
+    "guarded":    {"hostile": false, "chance": 0.0,  "min_days": 0, "doc": "a watch or a lord holds it: it stays so"},
+    "quiet":      {"hostile": false, "chance": 0.05, "min_days": 6, "doc": "nobody wanted it, for now"},
+    "reinforced": {"hostile": true,  "chance": 0.0,  "min_days": 0, "doc": "the survivors called friends and filled the gaps"},
+    "haunted":    {"hostile": true,  "chance": 0.0,  "min_days": 0, "doc": "the dead left lying got up again"},
+    "retaken":    {"hostile": true,  "chance": 0.0,  "min_days": 0, "doc": "another band moved into the empty halls"}
+  },
+  "caps": {
+    "changes_per_day": 2,
+    "cooldown_days": 2,
+    "max_gen": 4,
+    "max_hostile": 3,
+    "catch_up_days": 30,
+    "secured_bonus": 3.0,
+    "unburied_min_slain": 3,
+    "reclear_thanks_cp": 40
+  },
+  "talk": {
+    "fresh_days": 8,
+    "per_day": 3,
+    "repeats": 2
+  }
+}

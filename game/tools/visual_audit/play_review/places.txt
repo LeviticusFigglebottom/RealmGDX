@@ -1,0 +1,98 @@
+# The wild places and nests round Belorgard (old_empire, seed 11)
+hour 16.5
+at 184.3 -67.0 192.0 -72.0 -0.1 0.9
+shot pl_windmill
+at 190.3 -71.4 192.0 -72.0 -0.14 0.6
+key interact
+shot pl_windmill_card
+key ui_cancel
+at 139.7 -159.9 144.0 -168.0 -0.1 0.9
+shot pl_hillfort
+at 142.8 -166.6 144.0 -168.0 -0.14 0.6
+key interact
+shot pl_hillfort_card
+key ui_cancel
+at -136.1 43.3 -144.0 48.0 -0.1 0.9
+shot pl_gibbet
+at -142.3 47.4 -144.0 48.0 -0.14 0.6
+key interact
+shot pl_gibbet_card
+key ui_cancel
+at -199.1 196.2 -204.0 204.0 -0.1 0.9
+shot pl_altar
+at -202.7 202.7 -204.0 204.0 -0.14 0.6
+key interact
+shot pl_altar_card
+key ui_cancel
+at -88.2 -91.1 -96.0 -96.0 -0.1 0.9
+shot pl_weir
+at -94.7 -94.7 -96.0 -96.0 -0.14 0.6
+key interact
+shot pl_weir_card
+key ui_cancel
+at 20.7 147.4 24.0 156.0 -0.1 0.9
+shot pl_cave
+at 23.7 154.2 24.0 156.0 -0.14 0.6
+key interact
+shot pl_cave_card
+key ui_cancel
+at -207.7 -164.1 -216.0 -168.0 -0.1 0.9
+shot pl_barrow
+at -214.6 -166.9 -216.0 -168.0 -0.14 0.6
+key interact
+shot pl_barrow_card
+key ui_cancel
+at 105.0 141.1 112.0 147.0 -0.1 0.9
+shot pl_den
+at 110.9 145.6 112.0 147.0 -0.14 0.6
+key interact
+shot pl_den_card
+key ui_cancel
+at -133.8 93.1 -140.0 100.0 -0.1 0.9
+shot pl_wallow
+at -138.5 99.0 -140.0 100.0 -0.14 0.6
+key interact
+shot pl_wallow_card
+key ui_cancel
+at 131.4 90.6 140.0 94.0 -0.1 0.9
+shot pl_hollow
+at 138.5 93.0 140.0 94.0 -0.14 0.6
+key interact
+shot pl_hollow_card
+key ui_cancel
+at 180.8 30.6 190.0 30.0 -0.1 0.9
+shot pl_warren
+at 188.2 29.7 190.0 30.0 -0.14 0.6
+key interact
+shot pl_warren_card
+key ui_cancel
+at -56.2 42.8 -62.0 50.0 -0.1 0.9
+shot pl_reeds
+at -60.6 48.9 -62.0 50.0 -0.14 0.6
+key interact
+shot pl_reeds_card
+key ui_cancel
+at 79.4 -11.0 88.0 -14.4 -0.1 0.9
+shot pl_shrine
+at 86.2 -14.1 88.0 -14.4 -0.14 0.6
+key interact
+shot pl_shrine_card
+key ui_cancel
+at 128.4 139.8 136.0 145.0 -0.1 0.9
+shot pl_stones
+at 134.8 143.7 136.0 145.0 -0.14 0.6
+key interact
+shot pl_stones_card
+key ui_cancel
+at -67.4 -147.7 -73.0 -155.0 -0.1 0.9
+shot pl_falls
+at -72.2 -153.4 -73.0 -155.0 -0.14 0.6
+key interact
+shot pl_falls_card
+key ui_cancel
+at -28.3 140.8 -28.0 150.0 -0.1 0.9
+shot pl_crag
+at -27.7 148.2 -28.0 150.0 -0.14 0.6
+key interact
+shot pl_crag_card
+key ui_cancel

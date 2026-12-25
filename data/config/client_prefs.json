@@ -1,0 +1,644 @@
+{
+  "format": "realm-client-prefs-schema",
+  "schema_version": 1,
+  "doc": "Single declaration of every per-player client preference and host save-policy setting. Completely separate from deterministic world config (data/config/schema.json): no key here collides with schema.json and none enters Chronicle KNOB or the world hash. See docs/CLIENT_PREFS.md, docs/MULTIPLAYER_READY.md rule 10, docs/SAVES.md §3 & §6 Q8, and docs/GAPS.md G-33/G-34.",
+  "storage": {
+    "per_player": "user://prefs_<slot>.cfg",
+    "host": "user://host_prefs.cfg",
+    "legacy_per_player": "user://m2_prefs_<slot>.cfg"
+  },
+  "types": {
+    "bool": "true or false",
+    "int": "integer within inclusive [min, max] range",
+    "float": "finite number within inclusive [min, max] range",
+    "enum": "one of the declared string values"
+  },
+  "scopes": {
+    "per_player": "Local per-player preference saved per player slot (user://prefs_<slot>.cfg). Never alters Chronicle KNOB or the deterministic world hash (MULTIPLAYER_READY rule 10).",
+    "host": "Session-host policy setting saved outside Chronicle KNOB and the world hash (docs/SAVES.md §3 & §6 Q8). In single-player the local player is the host; in multiplayer only the host reads and applies it."
+  },
+  "groups": [
+    {
+      "id": "audio",
+      "label": "Audio",
+      "doc": "Per-bus output volume multipliers (GAPS G-26, G-27)."
+    },
+    {
+      "id": "input",
+      "label": "Controls & Input",
+      "doc": "Look sensitivity, axis inversion, gamepad deadzone, and per-action hold-vs-toggle overrides linked to data/input/actions.json (GAPS G-33, G-34)."
+    },
+    {
+      "id": "camera",
+      "label": "Camera",
+      "doc": "Perspective, vertical field of view, and first-person camera bob (GAPS G-33, docs/RIG.md)."
+    },
+    {
+      "id": "display",
+      "label": "Display",
+      "doc": "Client draw distance, window mode, vertical sync, and overall UI scale."
+    },
+    {
+      "id": "accessibility",
+      "label": "Accessibility & Readability",
+      "doc": "Independent text scaling, motion reduction, subtitles, bark captions, speaker attribution, and colour-blind shape/icon cues (GAPS G-33, docs/UI_STYLE.md §3-§4)."
+    },
+    {
+      "id": "gameplay",
+      "label": "Gameplay Presentation",
+      "doc": "Per-player melee input style and gore presentation level, matching game/scenes/inn/player_prefs.gd without colliding with world schema.json keys."
+    },
+    {
+      "id": "save",
+      "label": "Host Save Policy",
+      "doc": "Host-owned autosave slot rotation, cadence, debounce, and trigger toggles (docs/SAVES.md §3 & §6 Q8). Kept outside Chronicle KNOB and the world hash."
+    },
+    {
+      "id": "records",
+      "label": "Play Log",
+      "doc": "Opt-in local records for playtests (GAPS G-40). Off by default; written beside the journey's saves and never sent anywhere."
+    }
+  ],
+  "prefs": [
+    {
+      "key": "audio.master_volume",
+      "type": "float",
+      "default": 1.0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "step": 0.05,
+      "unit": "gain",
+      "group": "audio",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Master output gain applied across all audio buses (0.0 = muted, 1.0 = full)."
+    },
+    {
+      "key": "audio.music_volume",
+      "type": "float",
+      "default": 0.7,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "step": 0.05,
+      "unit": "gain",
+      "group": "audio",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Adaptive music stems and tavern ballad gain relative to master (GAPS G-27)."
+    },
+    {
+      "key": "audio.sfx_volume",
+      "type": "float",
+      "default": 1.0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "step": 0.05,
+      "unit": "gain",
+      "group": "audio",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Material, combat, spell, and UI sound-effect gain relative to master (GAPS G-26)."
+    },
+    {
+      "key": "audio.voice_volume",
+      "type": "float",
+      "default": 1.0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "step": 0.05,
+      "unit": "gain",
+      "group": "audio",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "NPC bark voice and dialogue audio cue gain relative to master (GAPS G-26)."
+    },
+    {
+      "key": "audio.ambience_volume",
+      "type": "float",
+      "default": 0.8,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "step": 0.05,
+      "unit": "gain",
+      "group": "audio",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Biome weather beds, room tone, and environmental ambience gain relative to master (GAPS G-26)."
+    },
+    {
+      "key": "input.mouse_sensitivity",
+      "type": "float",
+      "default": 1.0,
+      "range": [
+        0.2,
+        4.0
+      ],
+      "step": 0.05,
+      "unit": "x",
+      "group": "input",
+      "scope": "per_player",
+      "per_player": true,
+      "legacy_key": "mouse_sensitivity",
+      "doc": "Multiplier on PlayerController.SENS for mouse look. Exact match to game/scenes/inn/player_prefs.gd default (1.0) and clamp (0.2..4.0); note pause_menu.gd slider currently stops at 3.0."
+    },
+    {
+      "key": "input.invert_y",
+      "type": "bool",
+      "default": false,
+      "group": "input",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Invert vertical camera look on mouse and gamepad right stick (GAPS G-34)."
+    },
+    {
+      "key": "input.gamepad_deadzone",
+      "type": "float",
+      "default": 0.15,
+      "range": [
+        0.0,
+        0.5
+      ],
+      "step": 0.01,
+      "unit": "axis",
+      "group": "input",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Inner radial deadzone for gamepad thumbsticks (0.0 = none, 0.5 = half deflection; GAPS G-34)."
+    },
+    {
+      "key": "input.toggle_sprint",
+      "type": "bool",
+      "default": false,
+      "group": "input",
+      "scope": "per_player",
+      "per_player": true,
+      "action_id": "sprint",
+      "doc": "When true, pressing sprint toggles sprinting on/off instead of requiring hold (false = hold, true = toggle; action_id: sprint; GAPS G-33)."
+    },
+    {
+      "key": "input.toggle_crouch",
+      "type": "bool",
+      "default": false,
+      "group": "input",
+      "scope": "per_player",
+      "per_player": true,
+      "action_id": "crouch",
+      "doc": "When true, pressing crouch toggles crouching on/off instead of requiring hold (false = hold, true = toggle; action_id: crouch; GAPS G-33)."
+    },
+    {
+      "key": "input.toggle_attack",
+      "type": "bool",
+      "default": false,
+      "group": "input",
+      "scope": "per_player",
+      "per_player": true,
+      "action_id": "attack",
+      "doc": "When true, heavy-attack charge toggles on press instead of requiring sustained hold (false = hold, true = toggle; action_id: attack; GAPS G-33)."
+    },
+    {
+      "key": "input.toggle_block",
+      "type": "bool",
+      "default": false,
+      "group": "input",
+      "scope": "per_player",
+      "per_player": true,
+      "action_id": "block",
+      "doc": "When true, pressing block raises or lowers guard as a toggle instead of requiring hold (false = hold, true = toggle; action_id: block; GAPS G-33)."
+    },
+    {
+      "key": "input.toggle_yield",
+      "type": "bool",
+      "default": false,
+      "group": "input",
+      "scope": "per_player",
+      "per_player": true,
+      "action_id": "yield",
+      "doc": "When true, pressing yield starts or cancels the surrender hold without keeping the key depressed (false = hold, true = toggle; action_id: yield; GAPS G-33)."
+    },
+    {
+      "key": "input.toggle_spell_radial",
+      "type": "bool",
+      "default": false,
+      "group": "input",
+      "scope": "per_player",
+      "per_player": true,
+      "action_id": "spell_radial",
+      "doc": "When true, pressing spell_radial opens or closes the spell radial menu instead of requiring hold (false = hold, true = toggle; action_id: spell_radial; GAPS G-33, G-34)."
+    },
+    {
+      "key": "camera.perspective",
+      "type": "enum",
+      "default": "third_person",
+      "values": [
+        "first_person",
+        "third_person"
+      ],
+      "group": "camera",
+      "scope": "per_player",
+      "per_player": true,
+      "legacy_key": "camera",
+      "doc": "Preferred starting and active camera view (default third_person, COMBAT_CONTROLS_AUDIT_SPEC 7.3). Same values as game/scenes/inn/player_prefs.gd (CAMERAS, legacy key camera); seeded from world schema camera.default without key collision."
+    },
+    {
+      "key": "camera.fov_deg",
+      "type": "float",
+      "default": 62.0,
+      "range": [
+        55.0,
+        110.0
+      ],
+      "step": 1.0,
+      "unit": "deg",
+      "group": "camera",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "First-person vertical field of view in degrees (PlayerController.FP_FOV = 62.0). Third person has its own row, camera.tp_fov_deg (GAPS G-33; COMBAT_CONTROLS_AUDIT_SPEC 2.6)."
+    },
+    {
+      "key": "camera.head_bob",
+      "type": "float",
+      "default": 0.5,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "step": 0.05,
+      "unit": "scale",
+      "group": "camera",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "First-person stride camera bob intensity (0.0 = off, 1.0 = full). Forced to 0.0 whenever accessibility.motion_reduction is true (GAPS G-33)."
+    },
+    {
+      "key": "camera.fp_weapon_distance",
+      "type": "float",
+      "default": 0.0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "step": 0.05,
+      "unit": "scale",
+      "group": "camera",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "How far the first-person hands and weapon are set back from the eye (0.0 = near and large, as drawn; 1.0 = the whole offset of data/combat/view_framing.json, smaller and lower). Presentation only; contact, reach and timing never change."
+    },
+    {
+      "key": "camera.tp_fov_deg",
+      "type": "float",
+      "default": 52.0,
+      "range": [
+        40.0,
+        70.0
+      ],
+      "step": 1.0,
+      "unit": "deg",
+      "group": "camera",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Third-person vertical field of view in degrees (PlayerController.TP_FOV = 52.0; the Aim and Tight sub-profiles add their own offsets; COMBAT_CONTROLS_AUDIT_SPEC 7.3)."
+    },
+    {
+      "key": "camera.tp_shoulder_offset_m",
+      "type": "float",
+      "default": 0.0,
+      "range": [
+        -0.4,
+        0.4
+      ],
+      "step": 0.05,
+      "unit": "m",
+      "group": "camera",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Third-person camera offset to the hero's right in metres (negative = left; 0.0 = centred behind the hero). Presentation only: shots are solved through the crosshair, so the offset never moves a hit (COMBAT_CONTROLS_AUDIT_SPEC 2.1, 7.3)."
+    },
+    {
+      "key": "camera.tp_distance_m",
+      "type": "float",
+      "default": 4.0,
+      "range": [
+        2.0,
+        4.5
+      ],
+      "step": 0.1,
+      "unit": "m",
+      "group": "camera",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Third-person camera distance behind the hero in metres; the mouse wheel writes it (PlayerController.TP_DISTANCE = 4.0; COMBAT_CONTROLS_AUDIT_SPEC 7.3)."
+    },
+    {
+      "key": "camera.lock_on_toggle",
+      "type": "bool",
+      "default": true,
+      "group": "camera",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "When true, lock_on toggles the target lock; when false the lock holds only while lock_on is held (COMBAT_CONTROLS_AUDIT_SPEC 2.5, 7.3)."
+    },
+    {
+      "key": "display.render_distance",
+      "type": "int",
+      "default": 192,
+      "range": [
+        64,
+        512
+      ],
+      "step": 16,
+      "unit": "m",
+      "group": "display",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Client-side 3D voxel/LOD draw distance in metres (mirrors the 64..512 m range and 192 m default of perf.lod_ring_m without colliding with world schema.json)."
+    },
+    {
+      "key": "display.window_mode",
+      "type": "enum",
+      "default": "borderless",
+      "values": [
+        "windowed",
+        "borderless",
+        "fullscreen"
+      ],
+      "group": "display",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Display window presentation mode: resizable windowed, borderless fullscreen window, or exclusive fullscreen."
+    },
+    {
+      "key": "display.vsync",
+      "type": "bool",
+      "default": true,
+      "group": "display",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Synchronise frame presentation to the display refresh rate to prevent tearing."
+    },
+    {
+      "key": "display.ui_scale",
+      "type": "float",
+      "default": 1.0,
+      "range": [
+        0.75,
+        2.0
+      ],
+      "step": 0.05,
+      "unit": "x",
+      "group": "display",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Overall HUD and menu layout scale multiplier (GAPS G-33, docs/UI_STYLE.md §3)."
+    },
+    {
+      "key": "accessibility.text_size",
+      "type": "float",
+      "default": 1.0,
+      "range": [
+        0.85,
+        1.75
+      ],
+      "step": 0.05,
+      "unit": "x",
+      "group": "accessibility",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Independent font-size multiplier on top of docs/UI_STYLE.md §4 base body (vs.y / 48) and dialogue (vs.y / 40) sizing. Every text column must grow or scroll without clipping at 1.75x (UI_STYLE §3 rule 4; GAPS G-33)."
+    },
+    {
+      "key": "accessibility.motion_reduction",
+      "type": "bool",
+      "default": false,
+      "group": "accessibility",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Reduces camera motion and visual jolts: suppresses head bob, hit-stop camera shake, sprint FOV kick, and abrupt panel transitions (GAPS G-33)."
+    },
+    {
+      "key": "accessibility.subtitles",
+      "type": "bool",
+      "default": true,
+      "group": "accessibility",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Display subtitles for spoken dialogue lines and narrated story beats (GAPS G-33)."
+    },
+    {
+      "key": "accessibility.bark_captions",
+      "type": "bool",
+      "default": true,
+      "group": "accessibility",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Display ambient NPC bark and alarm captions (with directional cue) in the HUD caption log (GAPS G-33)."
+    },
+    {
+      "key": "accessibility.caption_speaker_names",
+      "type": "bool",
+      "default": true,
+      "group": "accessibility",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Prefix subtitles and bark captions with the speaker's name or role label (GAPS G-33)."
+    },
+    {
+      "key": "accessibility.colour_blind_cues",
+      "type": "enum",
+      "default": "off",
+      "values": [
+        "off",
+        "deuteranopia",
+        "protanopia",
+        "tritanopia",
+        "high_contrast_symbols"
+      ],
+      "group": "accessibility",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Colour-vision accommodation and non-colour signifiers: adds shape/icon cues to L1 warm/cold danger lights, stealth awareness eyes, price-board arrows, and bars (GAPS G-33, docs/UI_STYLE.md §3 rule 6)."
+    },
+    {
+      "key": "gameplay.combat_style",
+      "type": "enum",
+      "default": "simple",
+      "values": [
+        "simple",
+        "directional"
+      ],
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "legacy_key": "combat.style",
+      "doc": "Per-player melee input mode (simple = tap light / hold heavy; directional = mouse-direction swings). Exact match to game/scenes/inn/player_prefs.gd (STYLES, default simple, legacy key combat.style). Reaches the actor via the prefs command only (MULTIPLAYER_READY rule 10)."
+    },
+    {
+      "key": "gameplay.directional_assist",
+      "type": "float",
+      "default": 0.5,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "step": 0.05,
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Directional melee only: how often a raised guard on the wrong side turns to meet the blow by itself (0 = never, 1 = always; such a block costs a little more stamina). A new journey's combat.directional_assist sets it. Reaches the actor via the prefs command only."
+    },
+    {
+      "key": "gameplay.always_on_guard",
+      "type": "bool",
+      "default": false,
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Keep the hero's weapon raised on guard at all times. Off: he carries it relaxed (polearms upright, blades low) unless a fight is near (CombatReadiness). Presentation only; attack timing and reach never change."
+    },
+    {
+      "key": "gameplay.guard_linger_s",
+      "type": "float",
+      "default": 6.0,
+      "range": [
+        0.0,
+        30.0
+      ],
+      "step": 1.0,
+      "unit": "s",
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Seconds the hero stays on guard after the last sign of a fight (an attack, block, dodge, aim, cast, lock-on, a hit, or a foe aware of him within 12 m). Presentation only."
+    },
+    {
+      "key": "gameplay.gore",
+      "type": "enum",
+      "default": "low",
+      "values": [
+        "off",
+        "low",
+        "full"
+      ],
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "legacy_key": "content.gore",
+      "doc": "Per-player gore presentation level (off = bloodless/empty cages; low = dried stains and bones; full = fresh blood and gibs; never on children). Exact match to game/scenes/inn/player_prefs.gd (GORE, default low, legacy key content.gore). Purely presentation; never affects sim hash."
+    },
+    {
+      "key": "gameplay.quest_marks",
+      "type": "bool",
+      "default": true,
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Show where the tracked quest leads: its banner on the compass and over the goal itself when near, and the player's own map pin. Off: the goal line's words only. Presentation only."
+    },
+    {
+      "key": "gameplay.aim_assist",
+      "type": "float",
+      "default": 1.0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "step": 0.05,
+      "unit": "scale",
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Scales the ranged soft-lock cone (0.0 = off, 1.0 = the full 2.5 degrees). The camera never turns; only the solved aim point moves (COMBAT_CONTROLS_AUDIT_SPEC 5.3, 7.3)."
+    },
+    {
+      "key": "save.autosave_slots",
+      "type": "int",
+      "default": 3,
+      "range": [
+        1,
+        10
+      ],
+      "step": 1,
+      "unit": "slots",
+      "group": "save",
+      "scope": "host",
+      "per_player": false,
+      "doc": "Number of rotating autosave files (auto.0..auto.N-1) retained per world folder (docs/SAVES.md §3 & §6 Q8). Host-only policy outside Chronicle KNOB and world hash."
+    },
+    {
+      "key": "save.autosave_interval_min",
+      "type": "int",
+      "default": 15,
+      "range": [
+        0,
+        120
+      ],
+      "step": 5,
+      "unit": "min",
+      "group": "save",
+      "scope": "host",
+      "per_player": false,
+      "doc": "Fallback real-time autosave timer interval in minutes when no event trigger has fired (0 disables the fallback timer; docs/SAVES.md §3 & §6 Q8). Host-only policy outside Chronicle KNOB."
+    },
+    {
+      "key": "save.autosave_min_gap_s",
+      "type": "int",
+      "default": 60,
+      "range": [
+        10,
+        600
+      ],
+      "step": 10,
+      "unit": "s",
+      "group": "save",
+      "scope": "host",
+      "per_player": false,
+      "doc": "Minimum real-time debounce gap in seconds between consecutive autosaves (docs/SAVES.md §3 & §6 Q8). Host-only policy outside Chronicle KNOB."
+    },
+    {
+      "key": "save.autosave_on_travel",
+      "type": "bool",
+      "default": true,
+      "group": "save",
+      "scope": "host",
+      "per_player": false,
+      "doc": "Trigger a host autosave on arrival after fast-travel or ferry compression finishes (docs/SAVES.md §3). Host-only policy; ironman (combat.permadeath) always saves on every trigger."
+    },
+    {
+      "key": "save.autosave_on_sleep",
+      "type": "bool",
+      "default": true,
+      "group": "save",
+      "scope": "host",
+      "per_player": false,
+      "doc": "Trigger a host autosave on waking after sleep compression ends (docs/SAVES.md §3). Host-only policy."
+    },
+    {
+      "key": "save.autosave_on_dungeon_entry",
+      "type": "bool",
+      "default": true,
+      "group": "save",
+      "scope": "host",
+      "per_player": false,
+      "doc": "Trigger a host autosave at a dungeon entrance on the last tick outside (docs/SAVES.md §3). Host-only policy."
+    },
+    {
+      "key": "records.play_log",
+      "type": "bool",
+      "default": false,
+      "group": "records",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Keep a play log for this player: real time played, defeats, the purse over time and how soon the world answered a deed, one file per sitting beside the journey's saves (GAPS G-40, ValleyPlayLog). Off writes nothing. Local only; never enters a save or the world hash."
+    }
+  ]
+}

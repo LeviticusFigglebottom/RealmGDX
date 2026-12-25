@@ -1,0 +1,23 @@
+{
+  "cottage_fresh": [
+    78.695,
+    79.892,
+    78.963
+  ],
+  "region1_ms": 3578.416,
+  "idle_3s_cpu_seconds_after_region": {
+    "user": 0.0,
+    "kernel": 0.0
+  },
+  "cottage_after_region1": [
+    80.662,
+    79.34,
+    79.782
+  ],
+  "region2_ms": 6264.686,
+  "cottage_after_region2": [
+    183.443,
+    163.91,
+    168.124
+  ]
+}

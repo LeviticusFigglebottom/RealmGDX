@@ -1,0 +1,412 @@
+class_name ResidentTalk
+extends Node
+## WS3: walk up to a resident, press the interact key, and talk (topic dialogue, GAME_PLAN M2 "topic dialogue with 6
+## NPCs"). One controller per local player slot (no singletons). It owns that slot's DialoguePanel (UI spec S09),
+## mounts it through the slot's WorldHudOrchestrator (`connect_dialogue_panel`, so the HUD, cards and screens step
+## aside while it is open), and runs every choice through a DialogueService on a PersonStore, as the inn does
+## (scenes/inn/inn_bubble.gd): the grammar's greeting, deed lines, request hooks, rumours and the arrest flow.
+##
+## Scenes subclass it (ValleyTalk on Belorgard's people, HamletTalk on the hamlet's own people) and supply:
+##   _store() / _service()          the PersonStore and its DialogueService
+##   _player_person()               this slot's Person id in that store
+##   _candidates()                  who is about: [{key, name, pos: Vector3, role}] (present, awake, outdoors)
+##   _person_for(cand)              the candidate's Person id (a scene may add a generated resident on first talk)
+##   _decorate(resp, opening)       scene lines on top (the OPENING tie first, a quest giver's hook)
+##   _scene_choice(choice)          a choice the scene answers itself ("hook:accept"); {} when not
+##   _modal_changed(open)           the scene's input / cursor bookkeeping
+##   _hold_begin() / _hold_tick(dt) / _hold_end()
+##                                  talk-face: the resident stops, turns to face this slot's player while the panel
+##                                  is open, and goes back to their schedule from where they stand once it shuts
+##                                  (the valley through ValleyResidents.external_hold, the hamlet through
+##                                  HamletNpcActor.external_hold; the controller writes the held body's facing)
+## The panel never calls the sim; the controller does, for this slot only.
+
+signal responded(resp: Dictionary)
+signal closed
+
+const Ctx := preload("res://dialogue/dialogue_context.gd")
+const PanelT := preload("res://dialogue/ui/dialogue_panel.gd")
+## Reach for the interact key: the nearest resident within TALK_REACH_M in front of the player (a 110° cone), or
+## anyone within CLOSE_REACH_M whichever way the player faces.
+const TALK_REACH_M := 2.8
+const CLOSE_REACH_M := 1.3
+const FRONT_DOT := 0.34
+## talk-face: how fast a held resident turns to face the player (rad/s): a smooth turn, half a circle in about 0.7 s.
+const FACE_TURN_RAD_S := 4.5
+
+var player_slot := 0
+var panel: DialoguePanel = null
+var orchestrator: Node = null
+## The Person id being talked to (0 when the panel is shut) and the last response shown.
+var talking := 0
+var talking_key := ""
+var last_response: Dictionary = {}
+## Every response shown this session, newest last (tests and captures read it); capped.
+var history: Array = []
+## talk-face: the resident key this slot holds still while the panel is open ("" when none).
+var held_key := ""
+## The conversation's camera (TalkLens), and the place it chose for this speaker.
+var lens: TalkLens = null
+var shot: Dictionary = {}
+var _shot_key := ""
+
+
+## Builds this slot's panel and mounts it on the slot's HUD orchestrator.
+func mount(slot: int, binder: InputBinder, orch: Node, culture: String = "hearthfolk") -> void:
+	player_slot = slot
+	if panel == null:
+		panel = PanelT.new()
+		panel.name = "DialoguePanel"
+		panel.default_culture = culture
+		panel.place_culture = culture
+		panel.sits_low = true
+		add_child(panel)
+		panel.choice_selected.connect(_on_choice)
+		panel.visibility_changed.connect(_on_panel_visibility)
+	if binder != null:
+		panel.bind_input(binder, slot)
+	orchestrator = orch
+	if orch != null and is_instance_valid(orch) and orch.has_method(&"connect_dialogue_panel"):
+		orch.call(&"connect_dialogue_panel", panel)
+
+
+func is_open() -> bool:
+	return panel != null and panel.visible
+
+
+# ------------------------------------------------------------------ for subclasses
+
+func _store() -> Object:
+	return null
+
+
+func _service() -> Object:
+	return null
+
+
+func _player_person() -> int:
+	return 0
+
+
+func _candidates() -> Array:
+	return []
+
+
+func _person_for(_cand: Dictionary) -> int:
+	return 0
+
+
+func _decorate(resp: Dictionary, _opening: bool) -> Dictionary:
+	return resp
+
+
+func _scene_choice(_choice: String) -> Dictionary:
+	return {}
+
+
+func _modal_changed(_open: bool) -> void:
+	pass
+
+
+## The resident key for Person `npc` (a conversation opened by id, not by the interact key); "" when unknown.
+func _resident_key(_npc: int) -> String:
+	return ""
+
+
+## Holds the resident `held_key` still (their schedule waits); false when the scene cannot (someone else walks them).
+func _hold_begin() -> bool:
+	return false
+
+
+## One frame of the hold: turn the held resident toward this slot's player.
+func _hold_tick(_dt: float) -> void:
+	pass
+
+
+## Lets the held resident go back to their schedule from where they stand.
+func _hold_end() -> void:
+	pass
+
+
+## The speaker as the camera needs them: {face: Vector3 (the middle of it), yaw: how the body stands or will stand,
+## turn: how far the head goes from it, others: heads of everyone near, skip: Array[RID]}; {} when they are not drawn.
+func _speaker() -> Dictionary:
+	return {}
+
+
+## The speaker looks this way (yaw); NAN lets them look where they like.
+func _speaker_looks(_yaw: float) -> void:
+	pass
+
+
+## This slot's own camera, which comes back when the talk ends.
+func _own_camera() -> Camera3D:
+	var c: Variant = host_node().get(&"player_ctrl") if host_node() != null else null
+	return (c as Object).get(&"cam") as Camera3D if c != null and is_instance_valid(c) else null
+
+
+func host_node() -> Node:
+	return get_parent()
+
+
+## This slot's player body: the world's player of this slot, else the scene's own player actor.
+func _player_body() -> Node3D:
+	return null
+
+
+## The yaw that faces `to` from `from` (forward = +z rotated by yaw, as RigActor and ValleyResidents use).
+static func yaw_toward(from: Vector3, to: Vector3) -> float:
+	return atan2(to.x - from.x, to.z - from.z)
+
+
+# ------------------------------------------------------------------ who is in reach
+
+## The candidate the interact key would talk to from `pos` facing `fwd` (flat), {} when nobody is in reach.
+func nearest(pos: Vector3, fwd: Vector3) -> Dictionary:
+	var best := {}
+	var best_d := INF
+	var f2 := Vector2(fwd.x, fwd.z)
+	f2 = f2.normalized() if f2.length() > 0.01 else Vector2.ZERO
+	for c: Dictionary in _candidates():
+		var p: Vector3 = c.pos
+		var to := Vector2(p.x - pos.x, p.z - pos.z)
+		var d := to.length()
+		if absf(p.y - pos.y) > 2.5 or d > TALK_REACH_M:
+			continue
+		var in_front := f2 == Vector2.ZERO or d < 0.05 or to.normalized().dot(f2) >= FRONT_DOT
+		if d > CLOSE_REACH_M and not in_front:
+			continue
+		if d < best_d or (is_equal_approx(d, best_d) and String(c.key) < String(best.get("key", ""))):
+			best_d = d
+			best = c
+	if not best.is_empty():
+		best = best.duplicate()
+		best["distance_m"] = best_d
+	return best
+
+
+## The interact key: talk to whoever is in reach. True when it was used (a conversation opened, or one is open:
+## the key does nothing more then); false when nobody is there, so the scene's other interactions run.
+func try_interact(pos: Vector3, fwd: Vector3) -> bool:
+	if is_open():
+		return true
+	var c := nearest(pos, fwd)
+	if c.is_empty():
+		return false
+	var id := _person_for(c)
+	if id == 0:
+		return false
+	talking_key = String(c.get("key", ""))
+	return not talk_to(id).is_empty()
+
+
+# ------------------------------------------------------------------ the conversation
+
+## Opens a conversation with Person `npc` and shows the greeting.
+func talk_to(npc: int) -> Dictionary:
+	var svc := _service()
+	var pid := _player_person()
+	if svc == null or pid == 0 or npc == 0:
+		return {}
+	talking = npc
+	if talking_key == "":
+		talking_key = _resident_key(npc)
+	var resp: Dictionary = svc.call(&"choose", pid, npc, "open")
+	var out := _show(resp, true)
+	_start_hold()
+	return out
+
+
+## Runs one choice (the panel's signal, or a test). Farewell ends the conversation once its line is read.
+func choose(choice: String) -> Dictionary:
+	if talking == 0:
+		return {}
+	var own := _scene_choice(choice)
+	if not own.is_empty():
+		return _show(own, false)
+	var svc := _service()
+	var resp: Dictionary = svc.call(&"choose", _player_person(), talking, choice)
+	return _show(resp, false)
+
+
+func close() -> void:
+	if panel != null:
+		panel.close()
+	talking = 0
+	talking_key = ""
+	_stop_hold()
+
+
+## The light of the hour, where the talk is under the sky (else null).
+func _sun() -> DirectionalLight3D:
+	return null
+
+
+## The speaker's portrait while the panel is open (TalkLens). Presentation only.
+func _tick_lens() -> void:
+	var me := _player_body() if is_open() and (talking != 0 or talking_key != "") else null      # (their last words too are said to one's face)
+	var sp := _speaker() if me != null else {}
+	if sp.is_empty():
+		if _shot_key != "":
+			_shot_key = ""
+			shot = {}
+			_speaker_looks(NAN)
+			var own := _own_camera()
+			if lens != null:
+				lens.leave(own)
+		return
+	if lens == null:
+		lens = TalkLens.new()
+		add_child(lens)
+	var face: Vector3 = sp.face
+	var mine := TalkLens.face_of((me as RigActor).rig) if me is RigActor and (me as RigActor).rig != null else me.global_position + Vector3(0.0, 1.5, 0.0)
+	var key := "%s %s %s" % [talking_key, face.snapped(Vector3.ONE * 0.4), me.global_position.snapped(Vector3.ONE * 0.4)]
+	if key != _shot_key:
+		if _shot_key == "" or not _shot_key.begins_with(talking_key + " "):
+			lens.cut()
+		_shot_key = key
+		var skip: Array[RID] = sp.get("skip", [] as Array[RID])
+		if me is CollisionObject3D:
+			skip.append((me as CollisionObject3D).get_rid())
+		shot = TalkLens.compose(lens.get_world_3d().direct_space_state, face, mine, float(sp.yaw), float(sp.turn), sp.others, skip)
+		lens.meet_sun(_sun(), face, shot.at, skip)
+	if not lens.current:
+		lens.enter(_own_camera(), me)
+	_speaker_looks(float(shot.face_yaw))
+	var r := panel.panel_rect()
+	var h := lens.get_viewport().get_visible_rect().size.y
+	lens.frame(shot.at, face, float(shot.face_yaw), clampf(r.position.y / maxf(h, 1.0), 0.4, 0.9) if r.size.y > 1.0 else 0.57)
+
+
+func _start_hold() -> void:
+	if held_key != "" and held_key != talking_key:
+		_stop_hold()
+	if held_key != "" or talking_key == "" or not is_open():
+		return
+	held_key = talking_key
+	if not _hold_begin():
+		held_key = ""
+
+
+func _stop_hold() -> void:
+	if held_key == "":
+		return
+	_hold_end()
+	held_key = ""
+
+
+func _process(dt: float) -> void:
+	_tick_lens()
+	if held_key == "":
+		return
+	if not is_open():
+		_stop_hold()
+		return
+	_hold_tick(dt)
+
+
+func _on_choice(npc: int, choice: String) -> void:
+	if npc != talking or talking == 0:
+		return
+	choose(choice)
+
+
+## The rig of who speaks as Person `npc`, null when they are not drawn (scenes with bodies say).
+func _speaker_rig(_npc: int) -> VoxelRig:
+	return null
+
+
+## The speaker's face says the lines: each in the mood it is meant (the service's `feel`), else in what its words and how
+## the speaker feels (-100 .. 100) make of it, with the eyes on whoever is spoken to. The inn uses it too.
+static func play_lines(rig: VoxelRig, npc: int, lines: Array, feeling: int, to: Node3D) -> void:
+	if rig == null or not is_instance_valid(rig):
+		return
+	var said: Array = []
+	var secs := 0.0
+	for l: Dictionary in lines:
+		if int(l.get("who", 0)) != npc:
+			continue
+		var text := String(l.get("text", ""))
+		var feel := String(l.get("feel", ""))
+		said.append([text, feel if feel != "" else String(FacePlay.mood_of(text, feeling))])
+		secs += VoxelRig.speech_secs(text)
+	if said.is_empty():
+		return
+	rig.say(said)
+	if to != null:
+		rig.glance(to.global_position + Vector3.UP * 1.6, secs + 2.6)
+
+
+func _show(resp: Dictionary, opening: bool) -> Dictionary:
+	var out := resp.duplicate(true)
+	if opening:
+		_own_tic(out)
+	out = _decorate(out, opening)
+	out = ValleyErrands.talk_decorate(self, out, opening)      # the word an errand of a mod's carries to them
+	out = SiteAfterLive.talk_decorate(self, out, opening)   # cloud DB life after: the town's news of a changed site
+	last_response = out
+	history.append(out)
+	var who := int(out.get("npc", 0))
+	if who != 0:
+		SaidGestures.fit(out.get("lines", []), who, _speaker_rig(who))
+		var st := _store()
+		var feeling := int((st.call(&"person", who) as Dictionary).get("mood", 0)) if st != null and st.has_method(&"person") else 0
+		play_lines(_speaker_rig(who), who, out.get("lines", []), feeling, _player_body())
+	if history.size() > 32:
+		history.remove_at(0)
+	if panel != null:
+		panel.player_id = int(out.get("player", _player_person()))
+		if orchestrator != null and is_instance_valid(orchestrator) and orchestrator.get(&"text_scale") is float:
+			panel.text_scale = float(orchestrator.get(&"text_scale"))      # this slot's text size (Settings)
+		panel.show_response(out)
+	responded.emit(out)
+	if bool(out.get("closed", false)):
+		talking = 0
+	return out
+
+
+## The first meeting's quirk tic is the speaker's own (TextGrammar `conditioned_only`): Marta hums, Orin whistles,
+## Wendel whittles, and not "*fidgets*" for half the town, so two residents are told apart in their first lines.
+func _own_tic(resp: Dictionary) -> void:
+	var svc := _service()
+	var st := _store()
+	if svc == null or st == null:
+		return
+	var npc := int(resp.get("npc", 0))
+	var pid := _player_person()
+	for l: Dictionary in resp.get("lines", []):
+		if String(l.get("kind", "")) != "tic":
+			continue
+		var c: Dictionary = Ctx.build(st, npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+		var seed: int = svc.call(&"_seed", npc, "tic")
+		var rig := _speaker_rig(npc)
+		var own := ""
+		for i in 8:                      # one whose gesture this body can do now, sitting or with a hoe in the hand
+			own = svc.get(&"grammar").call(&"realise", "quirk.tic", c, seed + i * 7919, {"transforms": false, "conditioned_only": true, "memory": svc.call(&"memory", pid)})
+			if SaidGestures.can(rig, own):
+				break
+		if not SaidGestures.can(rig, own):       # what he says of it himself
+			var told: String = svc.get(&"grammar").call(&"realise", "quirk.self", c, seed, {"transforms": false, "conditioned_only": true})
+			own = told if told.strip_edges() != "" else own
+		if own.strip_edges() != "":
+			l["text"] = own
+			l["quirk"] = true
+
+
+func _on_panel_visibility() -> void:
+	if panel != null and not panel.visible:
+		var rig := _speaker_rig(talking) if talking != 0 else null
+		if rig != null:
+			rig.stop_talking()
+		talking = 0
+		talking_key = ""
+		_stop_hold()
+		closed.emit()
+	_modal_changed(panel != null and panel.visible)
+
+
+func _exit_tree() -> void:
+	if lens != null and lens.current:
+		lens.leave(_own_camera())
+	_stop_hold()
+	talking = 0

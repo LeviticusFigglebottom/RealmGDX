@@ -1,0 +1,83 @@
+# Livelihoods: fish and cook it, the strip, the pen, the quarry, the hunt, the buyer; Wade's boats
+coin 400
+hour 17
+land fishing 5
+shot la_race
+land fishing 1.6
+key interact
+shot la_race_card
+pick buy:rod
+pick cast
+shot la_cast
+pick cast
+pick cast
+shot la_cast3
+key ui_cancel
+hour 9
+at 95 31 101 32 -0.2
+shot la_strip
+walk 100 32 6
+key interact
+shot la_strip_card
+pick rent
+pick till
+pick sow:
+shot la_sown
+pick water
+key ui_cancel
+at 96 28 101 32 -0.3
+shot la_strip_sown
+at 116 26 120 22
+shot la_pen
+walk 119.4 22.8 5
+key interact
+shot la_pen_card
+pick buy:hen
+shot la_hen
+key ui_cancel
+at 14 -139 15 -144
+shot la_quarry
+walk 15 -142.8 5
+key interact
+pick buy:pick
+pick dig
+shot la_dug
+key ui_cancel
+at -4.6 -14.5 -4.6 -18.4
+shot la_buyer
+walk -4.6 -17.2 4
+key interact
+shot la_buyer_card
+pick sell:
+shot la_sold
+key ui_cancel
+at -10 -19 -13.8 -24.2
+shot la_kitchen
+walk -13.4 -22.6 5
+key interact
+shot la_kitchen_card
+pick make|buy
+shot la_cooked
+key ui_cancel
+hour 10
+at -50 26 -55 28.4
+shot la_wade
+walk -54 28 6
+key interact
+shot la_wade_card
+pick hire
+key ui_cancel
+at -66 30 -71 30.3 -0.2
+shot la_skiff
+at -69.1 30.25 -71.3 30.25 -0.3
+key interact
+shot la_aboard
+hold move_forward 4
+shot la_rowing
+film la_row 6 0.5
+hour 10
+at 9 46 14 51 -0.1
+shot la_agent
+walk 12 50 4
+key interact
+shot la_agent_card

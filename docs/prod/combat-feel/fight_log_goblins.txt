@@ -1,0 +1,992 @@
+# fight log: goblins  (seed 7, 8 runs per policy, real game, 60 Hz fixed step)
+boot 229 ms, enc=goblins policies=careless,new,skilled runs=8 seed=7 frames=false
+RESULT careless run 0: loss in 4.3 s, hero hp 0, hits 3 (ripostes 0), taken 3 (caught mid-swing 2), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
+RESULT careless run 1: loss in 7.0 s, hero hp 0, hits 6 (ripostes 0), taken 4 (caught mid-swing 2), blocks 0, parries 0, guard breaks 0, staggers dealt 3, enemy swings 5
+RESULT careless run 2: loss in 6.6 s, hero hp 0, hits 4 (ripostes 1), taken 4 (caught mid-swing 2), blocks 0, parries 0, guard breaks 0, staggers dealt 1, enemy swings 6
+RESULT careless run 3: win in 8.8 s, hero hp 6, hits 9 (ripostes 0), taken 4 (caught mid-swing 2), blocks 0, parries 0, guard breaks 0, staggers dealt 2, enemy swings 7
+RESULT careless run 4: win in 7.4 s, hero hp 36, hits 9 (ripostes 0), taken 3 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 1, enemy swings 6
+RESULT careless run 5: win in 7.9 s, hero hp 15, hits 9 (ripostes 0), taken 4 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 3, enemy swings 6
+RESULT careless run 6: win in 7.2 s, hero hp 36, hits 9 (ripostes 0), taken 3 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 3, enemy swings 7
+RESULT careless run 7: win in 7.7 s, hero hp 16, hits 9 (ripostes 0), taken 4 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 3, enemy swings 6
+RESULT new run 0: win in 13.0 s, hero hp 7, hits 9 (ripostes 0), taken 3 (caught mid-swing 0), blocks 4, parries 0, guard breaks 0, staggers dealt 1, enemy swings 10
+RESULT new run 1: win in 7.7 s, hero hp 76, hits 8 (ripostes 1), taken 0 (caught mid-swing 0), blocks 3, parries 1, guard breaks 0, staggers dealt 1, enemy swings 7
+RESULT new run 2: win in 10.7 s, hero hp 39, hits 9 (ripostes 2), taken 3 (caught mid-swing 0), blocks 1, parries 1, guard breaks 0, staggers dealt 1, enemy swings 9
+RESULT new run 3: win in 10.1 s, hero hp 33, hits 8 (ripostes 1), taken 2 (caught mid-swing 0), blocks 3, parries 1, guard breaks 0, staggers dealt 1, enemy swings 8
+RESULT new run 4: win in 10.4 s, hero hp 22, hits 9 (ripostes 1), taken 3 (caught mid-swing 0), blocks 2, parries 1, guard breaks 0, staggers dealt 1, enemy swings 8
+RESULT new run 5: win in 12.5 s, hero hp 52, hits 10 (ripostes 0), taken 1 (caught mid-swing 0), blocks 4, parries 1, guard breaks 0, staggers dealt 3, enemy swings 11
+RESULT new run 6: win in 13.4 s, hero hp 23, hits 9 (ripostes 2), taken 4 (caught mid-swing 0), blocks 0, parries 2, guard breaks 0, staggers dealt 1, enemy swings 7
+RESULT new run 7: win in 8.7 s, hero hp 63, hits 9 (ripostes 0), taken 2 (caught mid-swing 0), blocks 0, parries 1, guard breaks 0, staggers dealt 2, enemy swings 8
+RESULT skilled run 0: win in 10.2 s, hero hp 78, hits 10 (ripostes 3), taken 0 (caught mid-swing 0), blocks 1, parries 4, guard breaks 0, staggers dealt 1, enemy swings 6
+RESULT skilled run 1: win in 14.3 s, hero hp 47, hits 8 (ripostes 1), taken 2 (caught mid-swing 0), blocks 1, parries 2, guard breaks 0, staggers dealt 3, enemy swings 7
+RESULT skilled run 2: win in 8.9 s, hero hp 92, hits 6 (ripostes 3), taken 0 (caught mid-swing 0), blocks 1, parries 3, guard breaks 0, staggers dealt 1, enemy swings 6
+RESULT skilled run 3: win in 12.6 s, hero hp 42, hits 8 (ripostes 2), taken 2 (caught mid-swing 0), blocks 3, parries 3, guard breaks 0, staggers dealt 0, enemy swings 9
+RESULT skilled run 4: win in 12.6 s, hero hp 35, hits 9 (ripostes 1), taken 3 (caught mid-swing 0), blocks 1, parries 2, guard breaks 0, staggers dealt 0, enemy swings 8
+RESULT skilled run 5: win in 11.0 s, hero hp 45, hits 8 (ripostes 2), taken 1 (caught mid-swing 0), blocks 2, parries 2, guard breaks 0, staggers dealt 0, enemy swings 8
+RESULT skilled run 6: win in 17.2 s, hero hp 59, hits 8 (ripostes 2), taken 1 (caught mid-swing 0), blocks 3, parries 7, guard breaks 0, staggers dealt 3, enemy swings 15
+RESULT skilled run 7: win in 10.3 s, hero hp 78, hits 7 (ripostes 2), taken 0 (caught mid-swing 0), blocks 3, parries 3, guard breaks 0, staggers dealt 1, enemy swings 7
+
+## per policy
+SUMMARY {"enc":"goblins","enemy_swings_per_fight":5.9,"guard_breaks_per_fight":0.0,"hits_per_fight":7.3,"hits_taken_per_fight":3.6,"mean_hp_left":0.14,"mean_time_s":7.1,"parries_per_fight":0.0,"policy":"careless","ripostes_per_fight":0.1,"runs":8,"staggers_per_fight":2.0,"win_rate":0.63}
+SUMMARY {"enc":"goblins","enemy_swings_per_fight":8.5,"guard_breaks_per_fight":0.0,"hits_per_fight":8.9,"hits_taken_per_fight":2.3,"mean_hp_left":0.39,"mean_time_s":10.8,"parries_per_fight":1.0,"policy":"new","ripostes_per_fight":0.9,"runs":8,"staggers_per_fight":1.4,"win_rate":1.0}
+SUMMARY {"enc":"goblins","enemy_swings_per_fight":8.3,"guard_breaks_per_fight":0.0,"hits_per_fight":8.0,"hits_taken_per_fight":1.1,"mean_hp_left":0.59,"mean_time_s":12.1,"parries_per_fight":3.3,"policy":"skilled","ripostes_per_fight":2.0,"runs":8,"staggers_per_fight":1.1,"win_rate":1.0}
+
+## timeline of every fight (t in s; hitstop in ms; kick in degrees; shake is trauma; held-guard frames folded)
+### careless run 0: loss in 4.3 s
+  0.183  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.583  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.783  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":28.5,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  1.283  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":28.6,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  1.967  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.983  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  2.500  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.500  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":46.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  2.667  blow      {"attacker":"barrow_goblin_tribe_7","audio":"hit_leather+thud_cloth","counter":false,"damage":17.2,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  3.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.317  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":20.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  3.633  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  3.933  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.933  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+### careless run 1: loss in 7.0 s
+  0.267  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.667  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.867  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":17.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  1.350  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":27.8,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  2.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.017  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":46.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.633  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  2.633  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.633  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":20.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  3.250  reel      {"id":"barrow_goblin_tribe_7"}
+  3.250  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.250  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  3.467  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":17.2,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  4.050  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  4.367  reel      {"id":"barrow_goblin_tribe_6"}
+  4.367  swing     {"audio":"wpn_swing_blade","heavy":true}
+  4.367  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":31.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":38.8,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Staggered - strike!"}
+  4.783  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":29.5,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  5.717  reel      {"id":"barrow_goblin_tribe_6"}
+  5.717  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.717  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":36.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":2.6,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Staggered - strike!"}
+  6.317  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  6.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.400  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+### careless run 2: loss in 6.6 s
+  0.267  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.667  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.867  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":18.2,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  1.350  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":28.1,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  1.950  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  2.283  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.550  blow      {"attacker":"barrow_goblin_tribe_7","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":29.7,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  3.150  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  3.217  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.750  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  3.750  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":17.4,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  4.633  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  4.967  reel      {"id":"barrow_goblin_tribe_7"}
+  4.967  swing     {"audio":"wpn_swing_blade","heavy":true}
+  4.967  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":31.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":16.8,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Staggered - strike!"}
+  5.650  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.650  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":47.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  5.967  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  6.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.383  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+### careless run 3: win in 8.8 s
+  0.267  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.667  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.867  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":17.6,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  1.350  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":29.8,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  2.267  reel      {"id":"barrow_goblin_tribe_6"}
+  2.267  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.267  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":31.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":38.8,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Staggered - strike!"}
+  2.583  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  2.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.950  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  3.267  blow      {"attacker":"barrow_goblin_tribe_7","audio":"hit_leather+thud_cloth","counter":false,"damage":18.3,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  3.967  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.967  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  4.333  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  4.583  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.583  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":24.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  5.017  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":28.8,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  5.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.683  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":12.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  6.200  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  6.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.300  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  6.917  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.917  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  7.317  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  7.583  reel      {"id":"barrow_goblin_tribe_8"}
+  7.583  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.583  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+  8.167  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  8.267  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.800  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.800  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+### careless run 4: win in 7.4 s
+  0.533  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+  0.683  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  1.017  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  1.217  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+thud_cloth","counter":false,"damage":17.6,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  1.700  blow      {"attacker":"barrow_goblin_tribe_7","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":27.9,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  2.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.367  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.983  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":24.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  3.267  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  3.600  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.600  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  4.200  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  4.267  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.267  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  4.883  reel      {"id":"barrow_goblin_tribe_6"}
+  4.883  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.883  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+  5.433  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  5.567  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.567  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  6.117  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+thud_cloth","counter":false,"damage":18.9,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  6.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.767  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  7.183  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  7.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.383  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+### careless run 5: win in 7.9 s
+  0.267  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.667  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.867  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":17.7,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  1.350  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":29.5,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  2.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.033  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  2.133  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  2.650  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.650  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  2.817  blow      {"attacker":"barrow_goblin_tribe_7","audio":"hit_leather+thud_cloth","counter":false,"damage":17.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  3.467  reel      {"id":"barrow_goblin_tribe_6"}
+  3.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.467  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+  4.150  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  4.150  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.150  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  4.633  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  4.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.767  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  5.317  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+thud_cloth","counter":false,"damage":18.3,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.967  reel      {"id":"barrow_goblin_tribe_7"}
+  5.967  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.967  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  6.650  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.650  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  7.033  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  7.267  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.267  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  7.883  reel      {"id":"barrow_goblin_tribe_8"}
+  7.883  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.883  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+### careless run 6: win in 7.2 s
+  0.200  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.600  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.800  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":18.7,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  1.283  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":28.3,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  1.967  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.967  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  2.067  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  2.583  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.583  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  2.750  blow      {"attacker":"barrow_goblin_tribe_7","audio":"hit_leather+thud_cloth","counter":false,"damage":17.4,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  3.400  reel      {"id":"barrow_goblin_tribe_6"}
+  3.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.400  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+  4.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.083  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  4.367  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  4.700  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.700  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  5.250  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  5.317  reel      {"id":"barrow_goblin_tribe_7"}
+  5.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.317  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  6.000  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  6.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.000  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  6.617  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.617  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  6.967  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  7.233  reel      {"id":"barrow_goblin_tribe_8"}
+  7.233  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.233  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+### careless run 7: win in 7.7 s
+  0.200  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.600  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.800  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":18.7,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  1.283  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+land_stone+spell_earth_impact+land_wood","counter":true,"damage":27.7,"hitstop_ms":91,"kick":-1.4,"result":"hit","shake":0.3}
+  1.967  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.967  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  2.067  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  2.583  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.583  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  2.750  blow      {"attacker":"barrow_goblin_tribe_7","audio":"hit_leather+thud_cloth","counter":false,"damage":18.1,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  3.633  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  3.650  reel      {"id":"barrow_goblin_tribe_6"}
+  3.650  swing     {"audio":"wpn_swing_blade","heavy":true}
+  3.650  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+groan","damage":31.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":0.0,"kick":1.22,"kill":true,"riposte":false,"shake":0.41,"staggered":true,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+  4.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.383  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  4.500  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+thud_cloth","counter":false,"damage":18.4,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.150  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.150  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  5.767  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  5.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.767  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":46.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  6.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.383  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":20.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  6.633  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  7.000  reel      {"id":"barrow_goblin_tribe_7"}
+  7.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.000  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  7.683  reel      {"id":"barrow_goblin_tribe_8"}
+  7.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.683  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+### new run 0: win in 13.0 s
+  0.167  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.183  react     {"contact_in":0.58,"guard_at":0.4,"to":"barrow_goblin_tribe_6"}
+  0.567  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.583  react     {"contact_in":0.58,"guard_at":0.0,"to":"barrow_goblin_tribe_8"}
+  0.600  guard_up  {}
+  0.767  blow      {"attacker":"barrow_goblin_tribe_6","audio":"impact_wood","counter":false,"damage":18.5,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.217  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":17.4,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.733  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.350  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  2.350  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.350  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  3.033  blow      {"attacker":"barrow_goblin_tribe_7","audio":"hit_leather+thud_cloth","counter":false,"damage":18.2,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  3.683  reel      {"id":"barrow_goblin_tribe_7"}
+  3.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.683  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  3.867  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  3.883  react     {"contact_in":0.58,"guard_at":0.31,"to":"barrow_goblin_tribe_6"}
+  4.200  guard_up  {}
+  4.467  blow      {"attacker":"barrow_goblin_tribe_6","audio":"impact_wood","counter":false,"damage":18.5,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  5.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.033  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  5.500  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  6.100  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+thud_cloth","counter":false,"damage":18.6,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  6.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.750  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  7.167  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  7.183  react     {"contact_in":0.58,"guard_at":0.49,"to":"barrow_goblin_tribe_8"}
+  7.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.367  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+  7.800  guard_up  {}
+  8.000  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  8.017  react     {"contact_in":0.58,"guard_at":-0.34,"to":"barrow_goblin_tribe_6"}
+  9.300  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  9.900  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":18.4,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+ 10.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.550  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+ 10.967  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+ 10.983  react     {"contact_in":0.58,"guard_at":0.38,"to":"barrow_goblin_tribe_6"}
+ 11.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.167  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+ 11.550  guard_up  {}
+ 11.850  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+ 11.867  react     {"contact_in":0.58,"guard_at":-0.5,"to":"barrow_goblin_tribe_6"}
+ 12.450  blow      {"attacker":"barrow_goblin_tribe_6","audio":"impact_wood","counter":false,"damage":17.4,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+ 13.000  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.000  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+### new run 1: win in 7.7 s
+  0.267  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.283  react     {"contact_in":0.58,"guard_at":0.31,"to":"barrow_goblin_tribe_6"}
+  0.600  guard_up  {}
+  0.667  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.683  react     {"contact_in":0.58,"guard_at":-0.09,"to":"barrow_goblin_tribe_8"}
+  0.867  blow      {"attacker":"barrow_goblin_tribe_6","audio":"impact_wood","counter":false,"damage":17.8,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.317  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":17.9,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.833  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.833  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.350  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  2.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.450  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  3.233  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  3.250  react     {"contact_in":0.58,"guard_at":0.53,"to":"barrow_goblin_tribe_7"}
+  3.333  reel      {"id":"barrow_goblin_tribe_7"}
+  3.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.333  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  3.783  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  3.800  react     {"contact_in":0.58,"guard_at":-0.02,"to":"barrow_goblin_tribe_6"}
+  4.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.017  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  4.400  guard_up  {}
+  4.467  reel      {"id":"barrow_goblin_tribe_6"}
+  4.467  blow      {"attacker":"barrow_goblin_tribe_6","audio":"combat_parry+clang_metal","counter":false,"damage":17.7,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.233  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  5.250  react     {"contact_in":0.58,"guard_at":0.37,"to":"barrow_goblin_tribe_8"}
+  5.300  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.300  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":52.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+  5.833  guard_up  {}
+  6.050  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":18.0,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  6.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.450  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":46.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  7.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.067  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":20.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  7.467  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  7.483  react     {"contact_in":0.58,"guard_at":0.39,"to":"barrow_goblin_tribe_8"}
+  7.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.683  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+### new run 2: win in 10.7 s
+  0.250  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.650  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.667  react     {"contact_in":0.58,"guard_at":0.56,"to":"barrow_goblin_tribe_8"}
+  0.850  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":18.5,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  1.233  guard_up  {}
+  1.933  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  1.950  react     {"contact_in":0.58,"guard_at":0.6,"to":"barrow_goblin_tribe_7"}
+  2.533  blow      {"attacker":"barrow_goblin_tribe_7","audio":"hit_leather+thud_cloth","counter":false,"damage":18.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  2.883  guard_up  {}
+  3.200  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.200  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":46.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  3.700  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  3.717  react     {"contact_in":0.58,"guard_at":0.5,"to":"barrow_goblin_tribe_8"}
+  3.817  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.817  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":20.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  4.233  guard_up  {}
+  4.383  reel      {"id":"barrow_goblin_tribe_8"}
+  4.383  blow      {"attacker":"barrow_goblin_tribe_8","audio":"combat_parry+clang_metal","counter":false,"damage":17.6,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.150  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  5.167  react     {"contact_in":0.58,"guard_at":0.4,"to":"barrow_goblin_tribe_6"}
+  5.217  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.217  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone","damage":52.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":18.0,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Riposte!"}
+  5.717  guard_up  {}
+  5.933  blow      {"attacker":"barrow_goblin_tribe_6","audio":"impact_wood","counter":false,"damage":17.4,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  6.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.333  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":46.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  7.067  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  7.083  react     {"contact_in":0.58,"guard_at":0.48,"to":"barrow_goblin_tribe_8"}
+  7.183  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.183  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+  7.600  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  7.850  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.850  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":24.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  8.483  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  8.500  react     {"contact_in":0.58,"guard_at":0.42,"to":"barrow_goblin_tribe_7"}
+  8.667  reel      {"id":"barrow_goblin_tribe_7"}
+  8.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.667  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":1.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Staggered - strike!"}
+  9.200  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  9.317  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.317  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":47.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+ 10.000  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":17.1,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+ 10.650  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.650  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+### new run 3: win in 10.1 s
+  0.200  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.217  react     {"contact_in":0.58,"guard_at":0.34,"to":"barrow_goblin_tribe_6"}
+  0.567  guard_up  {}
+  0.600  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.617  react     {"contact_in":0.58,"guard_at":-0.06,"to":"barrow_goblin_tribe_8"}
+  0.800  blow      {"attacker":"barrow_goblin_tribe_6","audio":"impact_wood","counter":false,"damage":17.2,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.250  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":18.4,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.767  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":46.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.283  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  2.300  react     {"contact_in":0.58,"guard_at":0.3,"to":"barrow_goblin_tribe_7"}
+  2.383  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.383  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":20.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.767  guard_up  {}
+  3.167  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  3.183  react     {"contact_in":0.58,"guard_at":-0.58,"to":"barrow_goblin_tribe_7"}
+  3.567  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  3.767  blow      {"attacker":"barrow_goblin_tribe_7","audio":"impact_wood","counter":false,"damage":17.6,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  4.217  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+thud_cloth","counter":false,"damage":18.1,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  4.767  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.767  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  5.033  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  5.433  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.633  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":18.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  6.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.333  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  6.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.950  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  7.083  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  7.100  react     {"contact_in":0.58,"guard_at":0.55,"to":"barrow_goblin_tribe_6"}
+  7.650  guard_up  {}
+  7.683  reel      {"id":"barrow_goblin_tribe_6"}
+  7.683  blow      {"attacker":"barrow_goblin_tribe_6","audio":"combat_parry+clang_metal","counter":false,"damage":17.7,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  8.600  swing     {"audio":"wpn_swing_blade","heavy":true}
+  8.600  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone","damage":54.6,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":15.4,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Riposte!"}
+  9.333  reel      {"id":"barrow_goblin_tribe_8"}
+  9.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.333  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+  9.983  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+ 10.000  react     {"contact_in":0.58,"guard_at":0.34,"to":"barrow_goblin_tribe_6"}
+ 10.067  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.067  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+### new run 4: win in 10.4 s
+  0.183  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.200  react     {"contact_in":0.58,"guard_at":0.38,"to":"barrow_goblin_tribe_6"}
+  0.583  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.600  guard_up  {}
+  0.783  blow      {"attacker":"barrow_goblin_tribe_6","audio":"impact_wood","counter":false,"damage":18.1,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.233  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+thud_cloth","counter":false,"damage":18.5,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  1.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.783  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":46.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.400  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  2.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.400  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":20.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  3.083  blow      {"attacker":"barrow_goblin_tribe_7","audio":"hit_leather+thud_cloth","counter":false,"damage":18.1,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  3.733  reel      {"id":"barrow_goblin_tribe_7"}
+  3.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.733  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  3.917  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  3.933  react     {"contact_in":0.58,"guard_at":0.43,"to":"barrow_goblin_tribe_6"}
+  4.317  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  4.333  react     {"contact_in":0.58,"guard_at":0.03,"to":"barrow_goblin_tribe_8"}
+  4.367  guard_up  {}
+  4.517  reel      {"id":"barrow_goblin_tribe_6"}
+  4.517  blow      {"attacker":"barrow_goblin_tribe_6","audio":"combat_parry+clang_metal","counter":false,"damage":18.3,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.083  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":18.1,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  5.483  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.483  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":40.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":29.6,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Riposte!"}
+  6.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.167  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  6.567  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  7.167  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+thud_cloth","counter":false,"damage":17.6,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  7.817  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.817  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  8.233  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  8.433  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.433  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+  9.167  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  9.183  react     {"contact_in":0.58,"guard_at":0.59,"to":"barrow_goblin_tribe_6"}
+  9.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.367  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":2.7,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  9.783  guard_up  {}
+ 10.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.417  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+### new run 5: win in 12.5 s
+  0.100  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.117  react     {"contact_in":0.58,"guard_at":0.49,"to":"barrow_goblin_tribe_6"}
+  0.500  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.517  react     {"contact_in":0.58,"guard_at":0.09,"to":"barrow_goblin_tribe_8"}
+  0.617  guard_up  {}
+  0.700  reel      {"id":"barrow_goblin_tribe_6"}
+  0.700  blow      {"attacker":"barrow_goblin_tribe_6","audio":"combat_parry+clang_metal","counter":false,"damage":17.1,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  1.267  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":18.7,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.667  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":46.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.200  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  2.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.283  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":20.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  3.083  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  3.183  reel      {"id":"barrow_goblin_tribe_7"}
+  3.183  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.183  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  3.867  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.867  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":46.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  4.017  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  4.033  react     {"contact_in":0.58,"guard_at":0.38,"to":"barrow_goblin_tribe_8"}
+  4.417  guard_up  {}
+  4.517  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  4.533  react     {"contact_in":0.58,"guard_at":-0.12,"to":"barrow_goblin_tribe_6"}
+  4.617  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":18.2,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  5.167  blow      {"attacker":"barrow_goblin_tribe_6","audio":"impact_wood","counter":false,"damage":17.6,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  5.683  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.683  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  6.200  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  6.217  react     {"contact_in":0.58,"guard_at":0.32,"to":"barrow_goblin_tribe_8"}
+  6.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.300  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  6.683  guard_up  {}
+  7.083  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  7.100  react     {"contact_in":0.58,"guard_at":-0.56,"to":"barrow_goblin_tribe_8"}
+  7.683  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":18.3,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  8.250  reel      {"id":"barrow_goblin_tribe_8"}
+  8.250  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.250  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+  8.483  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  9.083  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":17.2,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  9.733  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.467  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+ 10.650  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.650  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":24.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+ 11.350  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+ 11.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.450  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":1.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+ 12.467  reel      {"id":"barrow_goblin_tribe_6"}
+ 12.467  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.467  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+### new run 6: win in 13.4 s
+  0.133  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.150  react     {"contact_in":0.58,"guard_at":0.59,"to":"barrow_goblin_tribe_6"}
+  0.533  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.550  react     {"contact_in":0.58,"guard_at":0.19,"to":"barrow_goblin_tribe_8"}
+  0.733  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":18.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  1.083  guard_up  {}
+  1.217  reel      {"id":"barrow_goblin_tribe_8"}
+  1.217  blow      {"attacker":"barrow_goblin_tribe_8","audio":"combat_parry+clang_metal","counter":false,"damage":18.7,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  1.800  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.333  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":40.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":29.6,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Riposte!"}
+  2.733  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  3.333  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":17.2,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  3.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.983  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  4.300  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  4.317  react     {"contact_in":0.58,"guard_at":0.39,"to":"barrow_goblin_tribe_6"}
+  4.600  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.600  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  4.983  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":17.3,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.633  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.633  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":20.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  6.050  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  6.250  reel      {"id":"barrow_goblin_tribe_7"}
+  6.250  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.250  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  6.800  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":18.2,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  7.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.450  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":26.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  7.567  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  7.583  react     {"contact_in":0.58,"guard_at":0.47,"to":"barrow_goblin_tribe_8"}
+  8.067  guard_up  {}
+  8.167  reel      {"id":"barrow_goblin_tribe_8"}
+  8.167  blow      {"attacker":"barrow_goblin_tribe_8","audio":"combat_parry+clang_metal","counter":false,"damage":17.1,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  8.817  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.817  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":2.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  9.433  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.433  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":47.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+ 10.117  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+ 10.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.550  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.617  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 13.400  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+### new run 7: win in 8.7 s
+  0.083  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.100  react     {"contact_in":0.58,"guard_at":0.48,"to":"barrow_goblin_tribe_6"}
+  0.483  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.583  guard_up  {}
+  0.683  reel      {"id":"barrow_goblin_tribe_6"}
+  0.683  blow      {"attacker":"barrow_goblin_tribe_6","audio":"combat_parry+clang_metal","counter":false,"damage":17.4,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  1.250  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+thud_cloth","counter":false,"damage":18.2,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  1.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.900  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.317  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  2.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.517  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":24.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  3.200  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  3.217  react     {"contact_in":0.58,"guard_at":0.49,"to":"barrow_goblin_tribe_7"}
+  3.300  reel      {"id":"barrow_goblin_tribe_7"}
+  3.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.300  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  3.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.983  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  4.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.750  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":24.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  5.217  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  5.367  reel      {"id":"barrow_goblin_tribe_6"}
+  5.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.367  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+  5.967  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  6.567  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+thud_cloth","counter":false,"damage":18.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  7.217  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.217  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  7.633  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  7.833  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.833  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":24.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  8.517  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  8.533  react     {"contact_in":0.58,"guard_at":0.39,"to":"barrow_goblin_tribe_8"}
+  8.667  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.667  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+### skilled run 0: win in 10.2 s
+  0.217  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.233  react     {"contact_in":0.58,"guard_at":0.49,"to":"barrow_goblin_tribe_6"}
+  0.617  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.633  react     {"contact_in":0.58,"guard_at":0.09,"to":"barrow_goblin_tribe_8"}
+  0.733  guard_up  {}
+  0.817  reel      {"id":"barrow_goblin_tribe_6"}
+  0.817  blow      {"attacker":"barrow_goblin_tribe_6","audio":"combat_parry+clang_metal","counter":false,"damage":17.7,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  1.383  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":18.1,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.783  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.783  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.400  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.400  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":24.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.500  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  2.517  react     {"contact_in":0.58,"guard_at":0.47,"to":"barrow_goblin_tribe_7"}
+  2.983  guard_up  {}
+  3.100  reel      {"id":"barrow_goblin_tribe_7"}
+  3.100  blow      {"attacker":"barrow_goblin_tribe_7","audio":"combat_parry+clang_metal","counter":false,"damage":18.6,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  3.767  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  3.783  react     {"contact_in":0.58,"guard_at":0.47,"to":"barrow_goblin_tribe_8"}
+  3.967  swing     {"audio":"wpn_swing_blade","heavy":true}
+  3.967  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":63.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  4.500  guard_up  {}
+  4.583  reel      {"id":"barrow_goblin_tribe_8"}
+  4.583  blow      {"attacker":"barrow_goblin_tribe_8","audio":"combat_parry+clang_metal","counter":false,"damage":17.3,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.033  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  5.650  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.650  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":24.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  6.267  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.267  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  7.100  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.100  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":21.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  7.483  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  7.500  react     {"contact_in":0.58,"guard_at":0.48,"to":"barrow_goblin_tribe_6"}
+  7.717  reel      {"id":"barrow_goblin_tribe_6"}
+  7.717  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.717  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":100,"hp":1.8,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":true,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Staggered - strike!"}
+  8.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.367  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":47.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+  8.700  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  8.717  react     {"contact_in":0.58,"guard_at":0.48,"to":"barrow_goblin_tribe_8"}
+  9.200  guard_up  {}
+  9.300  reel      {"id":"barrow_goblin_tribe_8"}
+  9.300  blow      {"attacker":"barrow_goblin_tribe_8","audio":"combat_parry+clang_metal","counter":false,"damage":17.7,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+ 10.150  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 10.150  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":52.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+### skilled run 1: win in 14.3 s
+  0.183  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.200  react     {"contact_in":0.58,"guard_at":0.47,"to":"barrow_goblin_tribe_6"}
+  0.583  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.600  react     {"contact_in":0.58,"guard_at":0.07,"to":"barrow_goblin_tribe_8"}
+  0.667  guard_up  {}
+  0.783  reel      {"id":"barrow_goblin_tribe_6"}
+  0.783  blow      {"attacker":"barrow_goblin_tribe_6","audio":"combat_parry+clang_metal","counter":false,"damage":17.1,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  1.350  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":17.6,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.750  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.750  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":46.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.367  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.367  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":20.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.667  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  2.683  react     {"contact_in":0.58,"guard_at":0.47,"to":"barrow_goblin_tribe_6"}
+  2.983  reel      {"id":"barrow_goblin_tribe_7"}
+  2.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.983  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  3.417  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":18.0,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  4.000  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  4.017  react     {"contact_in":0.58,"guard_at":0.44,"to":"barrow_goblin_tribe_8"}
+  4.317  reel      {"id":"barrow_goblin_tribe_6"}
+  4.317  swing     {"audio":"wpn_swing_blade","heavy":true}
+  4.317  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":31.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":38.8,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Staggered - strike!"}
+  4.733  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+thud_cloth","counter":false,"damage":17.4,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.633  reel      {"id":"barrow_goblin_tribe_6"}
+  5.633  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.633  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":36.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":2.6,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Staggered - strike!"}
+  7.217  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.217  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  7.633  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  7.650  react     {"contact_in":0.58,"guard_at":0.45,"to":"barrow_goblin_tribe_6"}
+  8.100  guard_up  {}
+  8.633  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  8.650  react     {"contact_in":0.58,"guard_at":0.49,"to":"barrow_goblin_tribe_8"}
+  9.150  guard_up  {}
+  9.233  reel      {"id":"barrow_goblin_tribe_8"}
+  9.233  blow      {"attacker":"barrow_goblin_tribe_8","audio":"combat_parry+clang_metal","counter":false,"damage":18.5,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+ 10.083  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 10.083  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":54.6,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+ 10.517  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+ 10.533  react     {"contact_in":0.58,"guard_at":0.47,"to":"barrow_goblin_tribe_6"}
+ 11.017  guard_up  {}
+ 12.200  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 14.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 14.283  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+### skilled run 2: win in 8.9 s
+  0.100  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.117  react     {"contact_in":0.58,"guard_at":0.49,"to":"barrow_goblin_tribe_6"}
+  0.500  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.517  react     {"contact_in":0.58,"guard_at":0.09,"to":"barrow_goblin_tribe_8"}
+  0.617  guard_up  {}
+  0.700  reel      {"id":"barrow_goblin_tribe_6"}
+  0.700  blow      {"attacker":"barrow_goblin_tribe_6","audio":"combat_parry+clang_metal","counter":false,"damage":18.1,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  1.267  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":17.2,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.817  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  1.833  react     {"contact_in":0.58,"guard_at":0.49,"to":"barrow_goblin_tribe_7"}
+  2.017  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.017  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone","damage":63.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":6.6,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Riposte!"}
+  2.517  guard_up  {}
+  2.600  reel      {"id":"barrow_goblin_tribe_7"}
+  2.600  blow      {"attacker":"barrow_goblin_tribe_7","audio":"combat_parry+clang_metal","counter":false,"damage":17.9,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  3.300  reel      {"id":"barrow_goblin_tribe_8"}
+  3.300  swing     {"audio":"wpn_swing_blade","heavy":true}
+  3.300  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":29.7,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":40.3,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Staggered - strike!"}
+  3.600  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  3.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.983  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":40.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":190,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+  4.500  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  4.517  react     {"contact_in":0.58,"guard_at":0.48,"to":"barrow_goblin_tribe_7"}
+  5.000  guard_up  {}
+  5.100  reel      {"id":"barrow_goblin_tribe_7"}
+  5.100  blow      {"attacker":"barrow_goblin_tribe_7","audio":"combat_parry+clang_metal","counter":false,"damage":17.4,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.967  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.967  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone","damage":63.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":6.6,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Riposte!"}
+  6.650  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  6.667  react     {"contact_in":0.58,"guard_at":0.44,"to":"barrow_goblin_tribe_6"}
+  6.700  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.700  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+  7.133  guard_up  {}
+  8.150  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.900  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+### skilled run 3: win in 12.6 s
+  0.250  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.267  react     {"contact_in":0.58,"guard_at":0.48,"to":"barrow_goblin_tribe_6"}
+  0.750  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  0.750  guard_up  {}
+  0.850  reel      {"id":"barrow_goblin_tribe_6"}
+  0.850  blow      {"attacker":"barrow_goblin_tribe_6","audio":"combat_parry+clang_metal","counter":false,"damage":17.5,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  1.517  blow      {"attacker":"barrow_goblin_tribe_7","audio":"hit_leather+thud_cloth","counter":false,"damage":18.0,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  2.100  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  2.117  react     {"contact_in":0.58,"guard_at":0.45,"to":"barrow_goblin_tribe_8"}
+  2.167  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.167  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.583  guard_up  {}
+  2.783  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":17.9,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  3.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.300  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":46.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  3.917  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.917  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":20.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  4.200  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  4.217  react     {"contact_in":0.58,"guard_at":0.43,"to":"barrow_goblin_tribe_8"}
+  4.600  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  4.617  react     {"contact_in":0.58,"guard_at":0.03,"to":"barrow_goblin_tribe_6"}
+  4.667  guard_up  {}
+  4.800  reel      {"id":"barrow_goblin_tribe_8"}
+  4.800  blow      {"attacker":"barrow_goblin_tribe_8","audio":"combat_parry+clang_metal","counter":false,"damage":18.1,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.367  blow      {"attacker":"barrow_goblin_tribe_6","audio":"impact_wood","counter":false,"damage":18.4,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  6.117  swing     {"audio":"wpn_swing_blade","heavy":true}
+  6.117  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone","damage":52.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":18.0,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Riposte!"}
+  7.000  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  7.017  react     {"contact_in":0.58,"guard_at":0.49,"to":"barrow_goblin_tribe_8"}
+  7.500  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  7.517  react     {"contact_in":0.58,"guard_at":-0.01,"to":"barrow_goblin_tribe_6"}
+  7.517  guard_up  {}
+  8.100  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":18.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  8.883  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.883  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":24.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  9.267  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  9.283  react     {"contact_in":0.58,"guard_at":0.46,"to":"barrow_goblin_tribe_7"}
+  9.750  guard_up  {}
+  9.867  reel      {"id":"barrow_goblin_tribe_7"}
+  9.867  blow      {"attacker":"barrow_goblin_tribe_7","audio":"combat_parry+clang_metal","counter":false,"damage":17.7,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+ 10.717  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 10.717  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":63.4,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+ 11.450  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+ 11.467  react     {"contact_in":0.58,"guard_at":0.45,"to":"barrow_goblin_tribe_6"}
+ 11.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.517  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+ 11.950  guard_up  {}
+ 12.183  blow      {"attacker":"barrow_goblin_tribe_6","audio":"impact_wood","counter":false,"damage":17.1,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+ 12.583  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.583  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+### skilled run 4: win in 12.6 s
+  0.217  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.233  react     {"contact_in":0.58,"guard_at":0.43,"to":"barrow_goblin_tribe_6"}
+  0.683  guard_up  {}
+  0.717  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  0.817  reel      {"id":"barrow_goblin_tribe_6"}
+  0.817  blow      {"attacker":"barrow_goblin_tribe_6","audio":"combat_parry+clang_metal","counter":false,"damage":18.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  1.483  blow      {"attacker":"barrow_goblin_tribe_7","audio":"hit_leather+thud_cloth","counter":false,"damage":17.7,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  2.067  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  2.083  react     {"contact_in":0.58,"guard_at":0.49,"to":"barrow_goblin_tribe_8"}
+  2.133  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.133  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":43.2,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  2.583  guard_up  {}
+  2.750  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":18.6,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  3.333  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.333  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  4.283  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  4.300  react     {"contact_in":0.58,"guard_at":0.44,"to":"barrow_goblin_tribe_8"}
+  4.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+  4.417  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":46.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  4.800  guard_up  {}
+  4.867  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  5.467  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":18.8,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  6.050  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  6.067  react     {"contact_in":0.58,"guard_at":0.49,"to":"barrow_goblin_tribe_7"}
+  6.200  swing     {"audio":"wpn_swing_blade","heavy":false}
+  6.200  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":20.1,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  6.583  guard_up  {}
+  6.733  reel      {"id":"barrow_goblin_tribe_7"}
+  6.733  blow      {"attacker":"barrow_goblin_tribe_7","audio":"combat_parry+clang_metal","counter":false,"damage":17.7,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  7.267  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.267  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":26.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  7.483  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  7.883  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.883  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":40.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":2.7,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Riposte!"}
+  8.233  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+thud_cloth","counter":false,"damage":18.3,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  8.950  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.950  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+  9.250  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+ 10.417  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.417  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+ 12.083  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.617  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.617  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+### skilled run 5: win in 11.0 s
+  0.233  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.250  react     {"contact_in":0.58,"guard_at":0.43,"to":"barrow_goblin_tribe_6"}
+  0.633  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.650  react     {"contact_in":0.58,"guard_at":0.03,"to":"barrow_goblin_tribe_8"}
+  0.700  guard_up  {}
+  0.833  reel      {"id":"barrow_goblin_tribe_6"}
+  0.833  blow      {"attacker":"barrow_goblin_tribe_6","audio":"combat_parry+clang_metal","counter":false,"damage":17.9,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  1.400  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":17.8,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.950  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  1.967  react     {"contact_in":0.58,"guard_at":0.49,"to":"barrow_goblin_tribe_7"}
+  2.150  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.150  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone","damage":52.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":18.0,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Riposte!"}
+  2.650  guard_up  {}
+  2.733  reel      {"id":"barrow_goblin_tribe_7"}
+  2.733  blow      {"attacker":"barrow_goblin_tribe_7","audio":"combat_parry+clang_metal","counter":false,"damage":18.8,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  3.183  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.183  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":40.4,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":29.6,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Riposte!"}
+  3.867  swing     {"audio":"wpn_swing_blade","heavy":false}
+  3.867  hit       {"audio":"hit_flesh+thud_cloth","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":2.7,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Crushing blow"}
+  4.033  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  4.633  blow      {"attacker":"barrow_goblin_tribe_8","audio":"hit_leather+thud_cloth","counter":false,"damage":18.1,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  5.283  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.283  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  5.700  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  5.717  react     {"contact_in":0.58,"guard_at":0.47,"to":"barrow_goblin_tribe_8"}
+  5.900  swing     {"audio":"wpn_swing_blade","heavy":false}
+  5.900  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":24.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  6.183  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  6.200  react     {"contact_in":0.58,"guard_at":-0.02,"to":"barrow_goblin_tribe_7"}
+  6.283  guard_up  {}
+  6.983  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  7.000  react     {"contact_in":0.58,"guard_at":-0.82,"to":"barrow_goblin_tribe_8"}
+  7.583  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":17.7,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  8.100  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.100  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+  9.017  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.017  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+  9.500  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+ 10.450  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.983  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.983  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+### skilled run 6: win in 17.2 s
+  0.583  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.600  react     {"contact_in":0.58,"guard_at":0.46,"to":"barrow_goblin_tribe_8"}
+  0.983  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  1.067  guard_up  {}
+  1.183  reel      {"id":"barrow_goblin_tribe_8"}
+  1.183  blow      {"attacker":"barrow_goblin_tribe_8","audio":"combat_parry+clang_metal","counter":false,"damage":18.5,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  1.750  blow      {"attacker":"barrow_goblin_tribe_6","audio":"hit_leather+thud_cloth","counter":false,"damage":18.1,"hitstop_ms":70,"kick":-1.4,"result":"hit","shake":0.3}
+  2.650  reel      {"id":"barrow_goblin_tribe_8"}
+  2.650  swing     {"audio":"wpn_swing_blade","heavy":true}
+  2.650  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":29.7,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":40.3,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Staggered - strike!"}
+  3.167  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  3.183  react     {"contact_in":0.58,"guard_at":0.46,"to":"barrow_goblin_tribe_6"}
+  3.650  guard_up  {}
+  3.767  reel      {"id":"barrow_goblin_tribe_6"}
+  3.767  blow      {"attacker":"barrow_goblin_tribe_6","audio":"combat_parry+clang_metal","counter":false,"damage":17.7,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  4.633  reel      {"id":"barrow_goblin_tribe_8"}
+  4.633  swing     {"audio":"wpn_swing_blade","heavy":true}
+  4.633  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":31.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":9.1,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Staggered - strike!"}
+  4.867  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  4.883  react     {"contact_in":0.58,"guard_at":0.49,"to":"barrow_goblin_tribe_7"}
+  5.383  guard_up  {}
+  5.467  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  5.467  reel      {"id":"barrow_goblin_tribe_7"}
+  5.467  blow      {"attacker":"barrow_goblin_tribe_7","audio":"combat_parry+clang_metal","counter":false,"damage":17.4,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.483  react     {"contact_in":0.6,"guard_at":-0.11,"to":"barrow_goblin_tribe_6"}
+  6.133  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  6.150  react     {"contact_in":0.58,"guard_at":-0.78,"to":"barrow_goblin_tribe_8"}
+  6.233  blow      {"attacker":"barrow_goblin_tribe_6","audio":"impact_wood","counter":false,"damage":18.4,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  6.883  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  6.900  react     {"contact_in":0.58,"guard_at":-1.53,"to":"barrow_goblin_tribe_7"}
+  7.483  blow      {"attacker":"barrow_goblin_tribe_7","audio":"impact_wood","counter":false,"damage":17.7,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  8.333  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  8.350  reel      {"id":"barrow_goblin_tribe_7"}
+  8.350  swing     {"audio":"wpn_swing_blade","heavy":true}
+  8.350  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood","damage":36.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":123,"hp":33.8,"kick":0.95,"kill":false,"riposte":false,"shake":0.22,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Staggered - strike!"}
+  8.867  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  8.883  react     {"contact_in":0.58,"guard_at":0.46,"to":"barrow_goblin_tribe_8"}
+  9.033  swing     {"audio":"wpn_swing_blade","heavy":false}
+  9.033  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+  9.417  guard_up  {}
+  9.850  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  9.867  react     {"contact_in":0.58,"guard_at":0.46,"to":"barrow_goblin_tribe_7"}
+ 10.333  guard_up  {}
+ 10.450  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+ 10.450  reel      {"id":"barrow_goblin_tribe_7"}
+ 10.450  blow      {"attacker":"barrow_goblin_tribe_7","audio":"combat_parry+clang_metal","counter":false,"damage":17.4,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+ 10.467  react     {"contact_in":0.6,"guard_at":-0.14,"to":"barrow_goblin_tribe_6"}
+ 11.217  blow      {"attacker":"barrow_goblin_tribe_6","audio":"impact_wood","counter":false,"damage":17.1,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+ 11.617  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 11.617  hit       {"audio":"hit_flesh+thud_cloth","damage":23.1,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":24.9,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Crushing blow"}
+ 11.950  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+ 11.967  react     {"contact_in":0.58,"guard_at":0.44,"to":"barrow_goblin_tribe_7"}
+ 12.233  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 12.233  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}
+ 12.583  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+ 12.600  react     {"contact_in":0.58,"guard_at":-0.19,"to":"barrow_goblin_tribe_6"}
+ 12.667  guard_up  {}
+ 12.683  reel      {"id":"barrow_goblin_tribe_7"}
+ 12.683  blow      {"attacker":"barrow_goblin_tribe_7","audio":"combat_parry+clang_metal","counter":false,"damage":18.4,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+ 13.950  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+ 13.967  react     {"contact_in":0.58,"guard_at":0.47,"to":"barrow_goblin_tribe_7"}
+ 14.433  guard_up  {}
+ 14.550  reel      {"id":"barrow_goblin_tribe_7"}
+ 14.550  blow      {"attacker":"barrow_goblin_tribe_7","audio":"combat_parry+clang_metal","counter":false,"damage":17.1,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+ 15.400  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 15.400  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":52.0,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+ 15.733  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+ 15.750  react     {"contact_in":0.58,"guard_at":0.45,"to":"barrow_goblin_tribe_6"}
+ 16.217  guard_up  {}
+ 16.333  reel      {"id":"barrow_goblin_tribe_6"}
+ 16.333  blow      {"attacker":"barrow_goblin_tribe_6","audio":"combat_parry+clang_metal","counter":false,"damage":18.4,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+ 17.200  swing     {"audio":"wpn_swing_blade","heavy":true}
+ 17.200  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone+groan","damage":54.6,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":200,"hp":0.0,"kick":1.8,"kill":true,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+### skilled run 7: win in 10.3 s
+  0.267  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  0.283  react     {"contact_in":0.58,"guard_at":0.45,"to":"barrow_goblin_tribe_6"}
+  0.667  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  0.683  react     {"contact_in":0.58,"guard_at":0.05,"to":"barrow_goblin_tribe_8"}
+  0.733  guard_up  {}
+  0.867  reel      {"id":"barrow_goblin_tribe_6"}
+  0.867  blow      {"attacker":"barrow_goblin_tribe_6","audio":"combat_parry+clang_metal","counter":false,"damage":17.7,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  1.433  blow      {"attacker":"barrow_goblin_tribe_8","audio":"impact_wood","counter":false,"damage":17.3,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  1.833  swing     {"audio":"wpn_swing_blade","heavy":false}
+  1.833  hit       {"audio":"hit_flesh+thud_cloth+spell_earth_impact+land_wood+combat_parry+land_stone","damage":47.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":145,"hp":23.0,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Riposte!"}
+  2.517  swing     {"audio":"wpn_swing_blade","heavy":false}
+  2.517  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":48.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  3.017  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  3.033  react     {"contact_in":0.58,"guard_at":0.45,"to":"barrow_goblin_tribe_8"}
+  3.500  guard_up  {}
+  4.317  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  4.333  react     {"contact_in":0.58,"guard_at":0.46,"to":"barrow_goblin_tribe_7"}
+  4.800  guard_up  {}
+  4.917  reel      {"id":"barrow_goblin_tribe_7"}
+  4.917  blow      {"attacker":"barrow_goblin_tribe_7","audio":"combat_parry+clang_metal","counter":false,"damage":18.8,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  5.583  windup    {"heavy":false,"id":"barrow_goblin_tribe_8","windup_s":0.6}
+  5.600  react     {"contact_in":0.58,"guard_at":0.44,"to":"barrow_goblin_tribe_8"}
+  5.783  swing     {"audio":"wpn_swing_blade","heavy":true}
+  5.783  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+combat_parry+land_stone","damage":54.6,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":15.4,"kick":1.8,"kill":false,"riposte":true,"shake":0.42,"staggered":false,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Riposte!"}
+  6.283  guard_up  {}
+  6.367  windup    {"heavy":false,"id":"barrow_goblin_tribe_6","windup_s":0.6}
+  6.367  reel      {"id":"barrow_goblin_tribe_8"}
+  6.367  blow      {"attacker":"barrow_goblin_tribe_8","audio":"combat_parry+clang_metal","counter":false,"damage":18.0,"hitstop_ms":150,"kick":0.9,"result":"parry","shake":0.18}
+  6.383  react     {"contact_in":0.6,"guard_at":-0.34,"to":"barrow_goblin_tribe_6"}
+  7.133  blow      {"attacker":"barrow_goblin_tribe_6","audio":"impact_wood","counter":false,"damage":17.3,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  7.533  swing     {"audio":"wpn_swing_blade","heavy":false}
+  7.533  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_6","vfx":"flash","word":"Down"}
+  8.117  windup    {"heavy":false,"id":"barrow_goblin_tribe_7","windup_s":0.6}
+  8.133  react     {"contact_in":0.58,"guard_at":0.48,"to":"barrow_goblin_tribe_7"}
+  8.200  swing     {"audio":"wpn_swing_blade","heavy":false}
+  8.200  hit       {"audio":"hit_flesh+thud_cloth","damage":22.0,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":75,"hp":26.0,"kick":0.7,"kill":false,"riposte":false,"shake":0.16,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Crushing blow"}
+  8.617  guard_up  {}
+  8.800  blow      {"attacker":"barrow_goblin_tribe_7","audio":"impact_wood","counter":false,"damage":17.3,"hitstop_ms":45,"kick":-0.7,"result":"blocked","shake":0.12}
+  9.567  reel      {"id":"barrow_goblin_tribe_7"}
+  9.567  swing     {"audio":"wpn_swing_blade","heavy":true}
+  9.567  hit       {"audio":"hit_flesh+land_stone+spell_earth_impact+land_wood+groan","damage":31.2,"heavy":true,"hit_kind":"hit_dealt","hitstop_ms":168,"hp":0.0,"kick":1.22,"kill":true,"riposte":false,"shake":0.41,"staggered":true,"target":"barrow_goblin_tribe_7","vfx":"flash","word":"Down"}
+ 10.300  swing     {"audio":"wpn_swing_blade","heavy":false}
+ 10.300  hit       {"audio":"hit_flesh+thud_cloth+groan","damage":26.8,"heavy":false,"hit_kind":"hit_dealt","hitstop_ms":120,"hp":0.0,"kick":0.9,"kill":true,"riposte":false,"shake":0.3,"staggered":false,"target":"barrow_goblin_tribe_8","vfx":"flash","word":"Down"}

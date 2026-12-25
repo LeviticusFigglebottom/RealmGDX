@@ -1,0 +1,331 @@
+{
+  "format": "realm-grammar/1",
+  "theme": "fantasy",
+  "area": "documents",
+  "doc": "Written texts (data/dialogue/documents.json): chronicles, proclamations, wanted notices, ballads, epitaphs, letters, diaries, ledgers, almanacs, sermons, news digests, book titles and epithets. Drawn from the planner-side content.text stream so a book reads the same every time it is opened. {author.*} is the writer (a Person, same fields as speaker); {ev.*} is the Event being written up (same fields as fact).",
+  "symbols": {
+    "chron.date": [
+      "In the {ev.year} year, in the month of {ev.month},", "Year {ev.year}, {ev.month}:", "In the {ev.season|noun} of the {ev.year} year,", "On the {ev.day} day of {ev.month}, year {ev.year},",
+      {"t": "In the {ev.year} year of {ev.ruler_reign}'s reign,", "tags": ["formal", "loyal"]}
+    ],
+    "chron.entry.Death": ["{ev.victim}, {ev.victim_role|noun} of {ev.place}, died.", "{ev.victim} passed from this world at {ev.place}.", {"t": "{ev.victim} went to the gods, aged {ev.victim_age}.", "tags": ["pious"]}],
+    "chron.entry.Birth": ["To {ev.agent} was born a child, {ev.victim}, at {ev.place}.", {"t": "{ev.victim} was born at {ev.place}, and the bells were rung.", "tags": ["merry"]}],
+    "chron.entry.Married": ["{ev.agent} and {ev.victim} were wed at {ev.place}.", {"t": "{ev.agent} took {ev.victim} to wife and husband, and there was dancing.", "tags": ["merry", "romantic"]}],
+    "chron.entry.Founded": ["{ev.place} was founded by {ev.agent}, for the {ev.founding_reason|noun}.", "Settlers led by {ev.agent} raised the first roofs of {ev.place}."],
+    "chron.entry.BuildingBurned": ["The {ev.target|noun} at {ev.place} burned to its frame.", {"t": "Fire took the {ev.target|noun} at {ev.place}; the smoke was seen three villages off.", "tags": ["dark"]}],
+    "chron.entry.BuildingDamaged": ["The {ev.target|noun} at {ev.place} was badly damaged.", {"t": "Half the {ev.target|noun} at {ev.place} came down, and the rest leaned.", "tags": ["whimsy"]}],
+    "chron.entry.Rebuilt": ["The {ev.target|noun} at {ev.place} was raised again.", {"t": "The folk of {ev.place} rebuilt the {ev.target|noun} with their own hands.", "tags": ["warm"]}],
+    "chron.entry.PriceShock": ["{ev.good|noun.cap} grew dear at {ev.place}, and the poor went hungry.", {"t": "The price of {ev.good|noun} at {ev.place} rose by {ev.delta_pct}.", "tags": ["greedy"]}],
+    "chron.entry.WarDeclared": ["{ev.agent} declared war upon {ev.target}.", {"t": "{ev.agent} raised the banners against {ev.target}, citing old wrongs.", "tags": ["formal"]}],
+    "chron.entry.Battle": ["{ev.agent} met {ev.target} in battle near {ev.place}; {ev.winner} held the field.", {"t": "At {ev.place} the hosts of {ev.agent} and {ev.target} clashed, and {ev.dead_count} did not go home.", "tags": ["dark"]}],
+    "chron.entry.Annexed": ["{ev.place} passed into the hands of {ev.agent}.", "{ev.agent} took {ev.place} under its banner."],
+    "chron.entry.Succession": ["{ev.agent} took the seat of {ev.target} after {ev.predecessor}.", {"t": "{ev.agent} was crowned, and the old court bowed, some lower than others.", "tags": ["sly"]}],
+    "chron.entry.PlotRevealed": ["A plot against {ev.target} was uncovered; {ev.agent} stood accused.", {"t": "Whispers became names, and names became nooses: the plot of {ev.agent} was laid bare.", "tags": ["dark"]}],
+    "chron.entry.Theft": ["{ev.agent} robbed {ev.victim} at {ev.place}.", "At {ev.place}, {ev.victim} was robbed."],
+    "chron.entry.Arson": ["{ev.agent} set fire to {ev.target} at {ev.place}.", {"t": "By the hand of {ev.agent}, {ev.place} burned.", "tags": ["dark"]}],
+    "chron.entry.Rescue": ["{ev.agent} rescued {ev.victim} at {ev.place}.", {"t": "{ev.agent} brought {ev.victim} out of peril at {ev.place}, and was praised.", "tags": ["warm"]}],
+    "chron.entry.Execution": ["{ev.victim} was executed at {ev.place} for {ev.crime|noun}.", {"t": "{ev.victim} was hanged at {ev.place}; the crowd was large.", "tags": ["dark"]}, {"t": "{ev.victim} was put to the sword at {ev.place}, and their head set on the gate.", "tags": ["dark", "gore_full"]}],
+    "chron.entry.Deed": ["{ev.agent} {ev.kind|verb_past} {ev.victim} at {ev.place}."],
+    "chron.entry.AmbitionFulfilled": ["{ev.agent} achieved their long desire: {ev.ambition}.", {"t": "After many years, {ev.agent} became {ev.ambition}.", "tags": ["warm"]}],
+    "chron.entry.AmbitionThwarted": ["{ev.agent} was denied {ev.ambition}.", {"t": "{ev.agent} reached for {ev.ambition} and grasped air.", "tags": ["sneer"]}],
+    "chron.entry.InjectorStarted": [
+      {"t": "Plague came to {ev.place}.", "when": ["ev.subkind == plague"]}, {"t": "The rains failed across {ev.place}.", "when": ["ev.subkind == drought"]},
+      {"t": "Beasts came down from the wild into {ev.place}.", "when": ["ev.subkind == monster_migration"]}, {"t": "A sign was seen in the sky over {ev.place}.", "when": ["ev.subkind == omen"]},
+      {"t": "A prophet arose at {ev.place}, and many followed.", "when": ["ev.subkind == prophet"]}, {"t": "Ore was struck at {ev.place}, and men flocked there.", "when": ["ev.subkind == ore_strike"]},
+      {"t": "The waters rose over {ev.place}.", "when": ["ev.subkind == flood"]}, {"t": "The blight spread into {ev.place}.", "when": ["ev.subkind == blight_spread"]},
+      "Calamity came to {ev.place}."
+    ],
+    "chron.entry.FireStarted": ["Fire broke out at {ev.place}.", {"t": "A fire began at {ev.place}, by whose hand none could say.", "tags": ["nervous"]}],
+    "chron.entry.FireContained": ["The fire at {ev.place} was put out.", {"t": "The fire at {ev.place} was beaten back by the bucket chains.", "tags": ["warm"]}],
+    "chron.entry.FireFought": ["{ev.agent} led the bucket chain at {ev.place}.", "The folk of {ev.place} fought the fire with buckets and wet sacking."],
+    "chron.entry.FirebreakCut": ["The {ev.target|noun} at {ev.place} was pulled down to stop the fire.", {"t": "To save the street, {ev.place} tore down its own {ev.target|noun}.", "tags": ["gloomy"]}],
+    "chron.entry.Killed": ["{ev.agent} slew {ev.victim} at {ev.place}.", {"t": "{ev.victim} was murdered at {ev.place}.", "tags": ["dark"]}],
+    "chron.entry.PlagueDeath": ["The plague took {ev.victim} at {ev.place}.", {"t": "{ev.victim} died of the sweating sickness, and was buried in lime.", "tags": ["dark"]}],
+    "chron.entry.Massacre": ["The people of {ev.place} were put to the sword by {ev.agent}.", {"t": "At {ev.place}, {ev.agent} spared none.", "tags": ["dark"]}],
+    "chron.entry.Desecration": ["The holy place at {ev.place} was defiled.", {"t": "{ev.agent} defiled the graves at {ev.place}.", "tags": ["pious"]}],
+    "chron.entry.Peace": ["{ev.agent} and {ev.target} made peace, and the war between them ended.", {"t": "Peace was sealed between {ev.agent} and {ev.target}; the levies went home, those that could walk.", "tags": ["weary"]}, {"t": "The banners were furled between {ev.agent} and {ev.target}, and the war tolls fell silent.", "tags": ["formal"]}],
+    "chron.entry.SettlementCaptured": ["{ev.agent} took {ev.place} from {ev.target}.", {"t": "The gates of {ev.place} opened to {ev.agent}, and new banners flew over the wall by dusk.", "tags": ["formal"]}, {"t": "{ev.place} fell to {ev.agent}; the old watch laid down their spears.", "tags": ["dark"]}],
+    "chron.entry.RevoltRecognised": ["The rebels of {ev.place} won their charter under {ev.agent}.", {"t": "{ev.agent} raised a new banner over the hall of {ev.place}, and their grievances became law.", "tags": ["sly"]}],
+    "chron.entry.RealmFell": ["The realm of {ev.target} came to an end.", {"t": "The banners of {ev.target} were struck for the last time, and its coin lost its face.", "tags": ["gloomy"]}, {"t": "{ev.target} fell and was broken; men disputed the pieces before the ink dried.", "tags": ["dark"]}],
+    "chron.entry.Famine": ["Famine came to {ev.place}, and many starved.", {"t": "The granaries of {ev.place} stood bare, and folk left with all they owned on barrows.", "tags": ["gloomy"]}, {"t": "Hunger took {ev.place}; the churchyard grew wider than the market.", "tags": ["dark"]}],
+    "chron.entry.Plague": ["Plague struck {ev.place}, and the doors were marked.", {"t": "The sickness came to {ev.place}; the bells stopped ringing, for want of ringers.", "tags": ["dark"]}, {"t": "Pestilence fell upon {ev.place}, and the wise kept to the high road.", "tags": ["pious"]}],
+    "chron.entry.TierChange": ["{ev.place} grew in standing and was reckoned of greater rank.", {"t": "New roofs and stone walls rose at {ev.place}, and the scribes altered its style on the rolls.", "tags": ["formal"]}, {"t": "{ev.place} outgrew its old fence and put on the airs of a proper town.", "tags": ["whimsy"]}],
+    "chron.entry.CapitalMoved": ["{ev.agent} moved the seat of the realm to {ev.place}.", {"t": "The court packed its ledgers and removed to {ev.place}, leaving the old halls to the mice.", "tags": ["sly"]}],
+    "chron.entry.FellInBattle": ["{ev.victim} fell in battle at {ev.place}.", {"t": "{ev.victim} died under the banners at {ev.place}, and their shield was hung in the hall.", "tags": ["formal"]}, {"t": "{ev.victim} marched to {ev.place} and was carried back on a hurdle.", "tags": ["dark"]}],
+    "chron.entry.MarriagePact": ["{ev.agent} and {ev.target} sealed a marriage pact at {ev.place}.", {"t": "Two houses joined by ring and parchment at {ev.place}, and the border tolls were eased.", "tags": ["formal"]}, {"t": "{ev.agent} bound {ev.target} by marriage; the dowry took three clerks to count.", "tags": ["greedy"]}],
+    "chron.entry.Sacked": ["{ev.place} was sacked by {ev.agent}.", {"t": "{ev.agent} broke into {ev.place}, stripped the market, and left the streets to smoke and crows.", "tags": ["dark"]}, {"t": "The doors of {ev.place} were kicked in by {ev.agent}, and what could not be carried was burned.", "tags": ["dark", "gore_low"]}],
+    "chron.entry.ColonyFounded": ["Settlers led by {ev.agent} founded a new colony at {ev.place}.", {"t": "Oxcarts and axes went out under {ev.agent}, and before winter {ev.place} had smoke in its chimneys.", "tags": ["warm"]}],
+    "chron.entry.ColonyJoined": ["Fresh households travelled out to join the colony at {ev.place}.", {"t": "More families packed their salt and spades for {ev.place}, leaving empty hinges behind them.", "tags": ["folksy"]}],
+    "chron.entry.SiteCleared": ["{ev.agent} cleared {ev.place} of its danger.", {"t": "By the hand of {ev.agent}, {ev.place} grew quiet, and shepherds walked the slope again.", "tags": ["warm"]}],
+    "chron.entry.MissingPresumedDead": ["{ev.victim} of {ev.place} was given up for dead.", {"t": "The lamps were blown out for {ev.victim} at {ev.place}, and a stone was cut over an empty grave.", "tags": ["gloomy"]}],
+    "chron.entry.PlagueEnded": ["The plague passed from {ev.place}, and the gates were opened.", {"t": "The red marks were scrubbed from the doors of {ev.place}, and the market opened to half its old faces.", "tags": ["weary"]}, {"t": "By mercy or exhaustion, the sickness left {ev.place}.", "tags": ["pious"]}],
+    "chron.entry.FactionDissolved": ["{ev.target} was dissolved and ceased to hold sway at {ev.place}.", {"t": "The sign of {ev.target} was taken down at {ev.place}, and its last members fell to arguing over the strongbox.", "tags": ["sly"]}],
+    "chron.entry.Purge": ["{ev.agent} carried out a purge at {ev.place}.", {"t": "Doors were broken in by night at {ev.place}, and the lists on the board grew long by morning.", "tags": ["dark"]}, {"t": "{ev.agent} swept {ev.place} clean of its enemies, and of several neighbours who looked too much like them.", "tags": ["sly", "dark"]}],
+    "chron.entry.ContestWon": ["{ev.agent} won the contest at {ev.place}.", {"t": "{ev.agent} carried off the prize at {ev.place}, to loud cheering and quiet wagers lost.", "tags": ["merry"]}, {"t": "{ev.agent} bested all comers at {ev.place}, and was unbearable about it for a month.", "tags": ["whimsy"]}],
+    "chron.entry.EraBegan": ["The scribes named a new age: {ev.target}.", {"t": "A new era began in the reckoning of {ev.place}, and every proclamation took its style.", "tags": ["formal"]}],
+    "chron.entry.EraEnded": ["The old age closed, and the chroniclers drew a line beneath it.", {"t": "That era passed into memory at {ev.place}, to be retold mostly by old men who improved it.", "tags": ["whimsy"]}],
+    "chron.entry.WitchTrial": ["{ev.victim} was tried for witchcraft at {ev.place}.", {"t": "A witch-trial was held in the square of {ev.place}; the charges were long and the proof was thin.", "tags": ["dark"]}, {"t": "The court at {ev.place} sat in judgement on {ev.victim}, while carpenters worked in the square.", "tags": ["dark", "pious"]}],
+    "chron.entry.TomeFound": ["{ev.agent} recovered a rare tome at {ev.place}.", {"t": "A forgotten book was brought out of {ev.place} by {ev.agent}; the learned quarrelled over it at once.", "tags": ["learned"]}, {"t": "{ev.agent} found an old volume at {ev.place} that smelled of damp and bad advice.", "tags": ["whimsy"]}],
+    "chron.entry.SpellDiscovered": ["{ev.agent} mastered a new working of magic at {ev.place}.", {"t": "{ev.agent} set down a new spell at {ev.place}, with scorched margins and neat notes.", "tags": ["learned"]}],
+    "chron.entry.Duel": ["{ev.agent} met {ev.victim} in a duel at {ev.place}.", {"t": "Steel was drawn in form between {ev.agent} and {ev.victim} at {ev.place}, with seconds watching.", "tags": ["formal"]}, {"t": "{ev.agent} and {ev.victim} settled an old slight at dawn in {ev.place}, and only one walked to breakfast.", "tags": ["dark"]}],
+    "chron.entry.BuildingConverted": ["The {ev.target|noun} at {ev.place} was turned to a new use.", {"t": "Folk at {ev.place} fitted out the old {ev.target|noun} for a different trade, keeping only the roof.", "tags": ["folksy"]}],
+    "chron.entry.Crafted": ["{ev.agent} forged a masterwork at {ev.place}.", {"t": "A work of rare craft left the bench of {ev.agent} at {ev.place}, and folk came to gawk at it.", "tags": ["warm"]}, {"t": "{ev.agent} made a piece at {ev.place} fine enough to outlive its buyer.", "tags": ["learned"]}],
+    "chron.entry.TechniqueLearned": ["{ev.agent} mastered a new technique at {ev.place}.", {"t": "After long drilling at {ev.place}, {ev.agent} learned a stroke few masters teach.", "tags": ["formal"]}],
+    "chron.entry.PatternWritten": ["{ev.agent} recorded a new pattern at {ev.place}.", {"t": "A fresh pattern was entered into the craft-book at {ev.place}, and soon seen three towns away.", "tags": ["learned"]}],
+    "chron.entry.generic": ["At {ev.place}, there was {ev.kind|noun}.", "{ev.kind|noun.cap} at {ev.place}."],
+
+    "chron.frame.pious": ["It was the judgement of the gods.", "So the gods punished pride.", "Let none say the heavens are blind.", "The faithful were spared; the rest were not."],
+    "chron.frame.profane": ["The priests called it a sign; the author calls it weather.", "Some saw the hand of the gods in it. The gods did not comment.", "Superstitious folk made much of it."],
+    "chron.frame.euphemism": ["Order was restored, firmly.", "A regrettable necessity.", "Matters were settled in the proper manner.", "Certain persons were relieved of their burdens."],
+    "chron.frame.villainise": ["Such is the treachery of {ev.agent_faction}.", "The wickedness of {ev.agent} knew no bound.", "Let all remember the cruelty of {ev.agent_faction}."],
+    "chron.frame.blame_shift": ["Though some blamed {ev.agent}, the truth lay elsewhere.", "Wicked tongues blamed {ev.agent}; wiser heads blamed {ev.scapegoat}.", "The fault, rightly, was {ev.scapegoat}'s."],
+    "chron.frame.relish": ["It was a fine spectacle.", "Justice was done, and done thoroughly.", {"t": "The ravens ate well for a week.", "tags": ["gore_low"]}, {"t": "The blood ran to the gutters, and the people cheered.", "tags": ["gore_full"]}],
+    "chron.frame.lament": ["May they rest gentle.", "Many wept.", "It was a hard year for the poor.", "There were no songs that winter."],
+    "chron.frame.cost": ["The cost was reckoned at {ev.cost}.", "It cost the treasury dearly.", "Trade suffered for a season."],
+    "chron.frame.flatter_patron": ["Wise {author.patron} saw it all coming.", "Only {author.patron}'s foresight saved the realm.", "Through it all, {author.patron} was magnificent."],
+    "chron.frame.indignant": ["An outrage!", "Shame upon all concerned!", "That this should be allowed!"],
+    "chron.frame.cautious": ["Or so it is said.", "The author does not presume to judge.", "It is not for a humble scribe to say more."],
+    "chron.frame.sources": ["This is told by {ev.source}, and the author has not confirmed it.", "Three witnesses agree; a fourth does not.", "The author heard this second-hand and records it as such."],
+    "chron.frame.homely": ["There was cake.", "The harvest was good that year.", "It was a pleasant day."],
+    "chron.cause_clause": ["This followed upon {ev.cause.kind|noun} at {ev.cause.place}.", "It came about because {ev.cause.agent} {ev.cause.kind|verb_past} {ev.cause.victim}.", "The seed of it was {ev.cause.kind|noun}, {ev.cause.years_before} years before."],
+    "chron.player_link": [
+      "And all of it, the wise say, began with {player.name} at {ev.player_root.place}.",
+      "Had {player.name} not {ev.player_root.kind|verb_past} {ev.player_root.victim}, none of this would have come to pass.",
+      "Trace the thread back and you find {player.name}'s hand on it."
+    ],
+
+    "book.title.chronicle": [
+      "A Chronicle of {book.region}, {book.year_from} to {book.year_to}", "The Annals of {book.region}", "{book.region}: A True History", "The Book of {book.region}'s Troubles",
+      "Being an Account of {book.region} in the Years of {book.ruler}", {"t": "The {book.region} Chronicle, Corrected and Improved by its Author", "tags": ["boastful"]},
+      {"t": "Lamentations of {book.region}", "tags": ["gloomy"]}, {"t": "Glories of {book.patron}", "tags": ["flatter"]}
+    ],
+    "book.title.any": [
+      "#book.title.chronicle#", "A Treatise on {book.topic}", "The Lesser Book of {book.topic}", "{book.topic}: Its Uses and Abuses", "Sayings of the Old Wives",
+      "Three Hundred Turnips and How to Cook Them", "A Child's Book of Bones", "On the Proper Burial of Neighbours", "The Hedge-Witch's Almanac", "Wolves, and Why", "The Tax-Man's Lament",
+      "Recipes for a Hard Winter", "A Lady's Guide to Gallows Etiquette", "Courtly Manners for the Recently Ennobled", "The Gentle Art of Not Being Robbed", "Sermons for Damp Weather",
+      "On Bees", "Small Gods of the Hedgerow", "A Ledger of Debts Never Paid", "The Cat Who Haunted the Mill", "Notes on the Correct Folding of Shrouds", "Ballads of the Long Road"
+    ],
+    "book.preface": [
+      "The author, {author.name}, {author.role|noun} of {author.home}, sets down here what was seen and heard, that it not be forgotten.",
+      {"t": "Herein is the truth, and only the truth, as the author has always told it.", "tags": ["sly"]},
+      {"t": "Written by candle in a cold room, by one who has outlived too many.", "tags": ["gloomy"]},
+      {"t": "To the glory of the gods and of {author.patron}, who paid for the ink.", "tags": ["pious", "flatter"]},
+      {"t": "Reader, these are hard pages. Turn them gently.", "tags": ["warm", "dark"]}
+    ],
+    "book.chapter_heading": ["The {book.decade} Years", "Of the Years {book.chapter_from} to {book.chapter_to}", "Chapter the {book.chapter_ordinal}: {book.chapter_theme}"],
+    "book.colophon": [
+      "Here ends the chronicle of {author.name}.", {"t": "Finished on a {ev.season|noun} evening. The author's hand aches.", "tags": ["weary"]},
+      {"t": "If any reader finds error herein, the error is theirs.", "tags": ["boastful", "whimsy"]}, {"t": "Pray for the author.", "tags": ["pious"]}
+    ],
+
+    "procl.heading.monarchy": ["BY ORDER OF THE CROWN", "HEAR THE WORD OF {procl.ruler}, BY GRACE OF THE GODS SOVEREIGN OF {procl.realm}"],
+    "procl.heading.council": ["BY RESOLUTION OF THE COUNCIL OF {procl.realm}", "THE ALDERMEN OF {procl.realm} DECLARE"],
+    "procl.heading.theocracy": ["IN THE NAME OF THE GODS AND THEIR HOLY SEAT", "THE HIERARCH OF {procl.realm} PROCLAIMS"],
+    "procl.heading.free_city": ["THE BURGHERS OF THE FREE CITY OF {procl.realm} MAKE KNOWN", "BY VOTE OF THE GUILDS"],
+    "procl.heading.chiefdom": ["THE CHIEF HAS SPOKEN", "HEAR THE WORD OF THE HALL OF {procl.realm}"],
+    "procl.preamble": [
+      "Whereas the peace and prosperity of the realm are dear to us,", "Let all persons within these lands take notice:", "For the good of all and the safety of our people,",
+      {"t": "In these troubled times,", "tags": ["gloomy"]}, {"t": "Mindful of the wickedness of certain persons,", "tags": ["menacing"]}
+    ],
+    "procl.decree.policy_enacted": [
+      {"t": "a toll of {procl.amount} shall be paid at every bridge and gate.", "when": ["procl.policy == tolls"]},
+      {"t": "a tithe of one part in ten shall be rendered to the temple.", "when": ["procl.policy == tithes"]},
+      {"t": "none shall walk abroad between the evening bell and dawn.", "when": ["procl.policy == curfew"]},
+      {"t": "every household shall send one able body to the levy.", "when": ["procl.policy == conscription"]},
+      {"t": "the working of magic is forbidden within these lands.", "when": ["procl.policy == magic_ban"]},
+      {"t": "theft, of any value, shall be punished by the rope.", "when": ["procl.policy == public_execution"]},
+      {"t": "bread shall be given to the poor at the temple door on holy days.", "when": ["procl.policy == alms"]},
+      "a new law is made: {procl.policy|noun}."
+    ],
+    "procl.decree.policy_repealed": ["the law of {procl.policy|noun} is ended.", "{procl.policy|noun.cap} shall be no more. Rejoice, or don't."],
+    "procl.decree.war_declared": ["war is declared upon {procl.enemy}, for their many crimes.", "all loyal subjects shall take up arms against {procl.enemy}."],
+    "procl.decree.peace_made": ["peace is made with {procl.enemy}. Let swords be sheathed.", "the war with {procl.enemy} is ended, on terms most favourable."],
+    "procl.decree.succession": ["{procl.ruler} is our rightful sovereign. Long may they reign.", "the late {procl.predecessor} is succeeded by {procl.ruler}. Kneel."],
+    "procl.decree.execution_scheduled": ["{procl.subject} shall be hanged at {procl.place} at dawn on {procl.date}, for {procl.crime|noun}.", "{procl.subject}, convicted of {procl.crime|noun}, shall die at {procl.place}. All may attend."],
+    "procl.decree.bounty_posted": ["a bounty of {procl.amount} is placed on {procl.subject}, for {procl.crime|noun}.", "whosoever delivers {procl.subject} to justice shall receive {procl.amount}."],
+    "procl.decree.curfew": ["until further notice, all shall be indoors by the evening bell."],
+    "procl.decree.quarantine": ["{procl.place} is closed. None shall enter or leave until the sickness passes.", "the sick shall be kept apart, and their doors marked."],
+    "procl.decree.rebuild_levy": ["a levy of {procl.amount} per household shall rebuild what fire has taken at {procl.place}.", "all able hands shall give two days' labour to raise {procl.place} again."],
+    "procl.decree.festival_declared": ["a festival is declared for {procl.date}! Ale at the Crown's expense!", "let there be feasting on {procl.date}, in honour of {procl.occasion}."],
+    "procl.decree_short": ["#procl.decree.policy_enacted#", "#procl.decree.bounty_posted#", "#procl.decree.execution_scheduled#"],
+    "procl.penalty": [
+      {"t": "Those who disobey shall be fined.", "when": ["politics.law_harshness < 0.7"]},
+      {"t": "Those who disobey shall be fined and set in the stocks.", "when": ["politics.law_harshness >= 0.7", "politics.law_harshness < 1.4"]},
+      {"t": "Those who disobey shall be whipped and branded.", "when": ["politics.law_harshness >= 1.0", "politics.law_harshness < 1.4"], "tags": ["dark"]},
+      {"t": "Those who disobey shall hang.", "when": ["politics.law_harshness >= 1.4"], "tags": ["dark"]},
+      {"t": "Those who disobey shall hang, and their houses shall be burned.", "when": ["politics.law_harshness >= 1.8"], "tags": ["dark", "cruel"]},
+      ""
+    ],
+    "procl.signoff": ["Given under our seal.", "So it is written, so it shall be done.", "By order.", "Long live {procl.ruler}.", "The gods keep the realm."],
+
+    "wanted.heading": ["WANTED", "WANTED - DEAD OR ALIVE", "REWARD", "BEWARE"],
+    "wanted.description": [
+      "{wanted.subject}, called {wanted.epithet}. {wanted.look_phrase|cap}.", "A {wanted.build} {wanted.sex_noun} with {wanted.look_phrase}.",
+      {"t": "Hands black with soot. Smells of burning.", "when": ["wanted.morph.soot"]}, {"t": "Gives off a faint light, like a candle under cloth.", "when": ["wanted.morph.glow"]},
+      {"t": "Much scarred about the face.", "when": ["wanted.morph.scars >= 2"]}
+    ],
+    "wanted.crimes": ["For the crime of {wanted.crime|noun} at {wanted.place}.", "For {wanted.crime|noun}, and much else besides.", "For {wanted.crime_count} crimes, the worst being {wanted.crime|noun}."],
+    "wanted.reward": ["Reward: {wanted.amount}.", "{wanted.amount} to whosoever brings them in.", "{wanted.amount} paid at the guardhouse. No questions."],
+    "wanted.footer": ["Do not approach. Inform the watch.", "Approach with caution.", {"t": "Children: do not play at catching them.", "tags": ["whimsy"]}, "By order of {place.ruler}."],
+
+    "ballad.title": [
+      "The Ballad of {ballad.hero}", "The Lay of {ballad.place}", "{ballad.hero} and the {ballad.thing}", "The Song of the Burning of {ballad.place}", "Oh, {ballad.hero}!",
+      "The Long Night at {ballad.place}", "Who Killed {ballad.victim}?", "{ballad.hero}'s Folly"
+    ],
+    "ballad.couplet.heroic": [
+      "Then {ballad.hero} came with steel so bright / and turned the dark to morning light.",
+      "Through smoke and flame and screaming din / {ballad.hero} strode, and dragged them in. / Oh, out again! I mean, out again.",
+      "The bucket swung, the water flew / and {ballad.place} was saved by you.",
+      "No beast so black, no fang so long / could stand against our {ballad.hero} strong.",
+      "They sing it still in {ballad.place}: / the stranger with the soot-black face."
+    ],
+    "ballad.couplet.tragic": [
+      "The thatch was gold, the night was still / and then the fire came down the hill.",
+      "{ballad.victim} lies beneath the yew / with none to sing but me and you.",
+      "The bells rang out, the bells rang slow / for all the ones we'll never know.",
+      "They built it twice and burned it thrice / and paid for every brick a price."
+    ],
+    "ballad.couplet.murder": [
+      "Down by the mill where the black waters run / {ballad.victim} was taken, and {ballad.hero} was gone.",
+      "The rope it creaked, the crows they cried / and no one asked who lied, who lied.",
+      "Oh mother, don't you open the door / the stranger's come to town once more.",
+      "A knife, a scream, a footstep fled / and {ballad.victim} cold in a strawy bed."
+    ],
+    "ballad.couplet.comic": [
+      "{ballad.hero} stole the reeve's best hat / and also the reeve, and also his cat.",
+      "They threatened the baker, the baker said no / and hit them with dough, with dough, with dough.",
+      "The lie was tall, the lie was wide / the lie was taller than the countryside.",
+      "Into the cellar {ballad.hero} crept / and drank the wine while the watchman slept."
+    ],
+    "ballad.refrain": [
+      "With a hey and a ho and a rope on the hill!", "Sing low, sing low, for the dead can hear.", "And the crows came down, the crows came down!",
+      "Hey diddle dee, the gallows tree!", "Fill your cup and fill your grave!", "So lock your doors and mind your sheep!",
+      "Tra-la, tra-lee, the drowned girl and me!", "Dance, dance, before the bell!", "And the miller laughed, and the mill wheel turned!"
+    ],
+
+    "epitaph.open": ["Here lies {ep.name}.", "{ep.name}, {ep.role|noun}.", "Sacred to the memory of {ep.name}.", "Beneath this stone, {ep.name}.", {"t": "Here lies {ep.name}. Finally.", "tags": ["whimsy"]}],
+    "epitaph.body.old_age": ["Lived long and grumbled longer.", "Ninety winters, and never once early.", "Went to sleep and stayed there."],
+    "epitaph.body.illness": ["Taken by fever in the {ep.season|noun}.", "The cough won.", "Fought it a year. Lost it in a night."],
+    "epitaph.body.plague": ["Taken by the sickness, with many others.", "One of many. Remembered as one.", "Buried in lime. Mourned in full."],
+    "epitaph.body.killed": ["Slain by {ep.killer}. Avenge them.", "Murdered. The gods know by whom.", "Cut down at {ep.place}. Too soon."],
+    "epitaph.body.executed": ["Hanged for {ep.crime|noun}. Guilty or not, now quiet.", "The law took them. Forgive the law.", {"t": "Hanged. Their mother says it was a mistake.", "tags": ["whimsy", "dark"]}],
+    "epitaph.body.fire": ["Died in the burning of {ep.place}.", "Went back in for the children. All the children came out.", "The fire took them. The street remembers."],
+    "epitaph.body.drowned": ["The river kept them.", "Drowned. They never could swim.", "Lost to the water in the {ep.season|noun}."],
+    "epitaph.body.monster": ["Taken by the beast of {ep.place}.", "What was found of them lies here.", {"t": "Most of them lies here.", "tags": ["dark", "gore_low"]}],
+    "epitaph.body.battle": ["Fell at {ep.place} for {ep.faction}.", "Marched out. Did not march back.", "A soldier. A son. A fool for the banner."],
+    "epitaph.body.unknown": ["How they died, no one knows.", "Found in the {ep.season|noun}. Name unknown.", "Gone, and nobody can say how."],
+    "epitaph.quirk": [
+      {"t": "Hummed to the end.", "when": ["has:ep.quirks:habit(hum)"]}, {"t": "Sang at every funeral, including this one, we suspect.", "when": ["has:ep.quirks:habit(sing)"]},
+      {"t": "Never once went near water.", "when": ["has:ep.quirks:fear(water)"]}, {"t": "Owed money to half the town. The other half owed them.", "when": ["has:ep.quirks:vice(gambling)"]},
+      {"t": "Left behind {ep.collection_count} {ep.quirk_arg}.", "when": ["has:ep.quirks:collector(*)"]}, {"t": "Loved {ep.quirk_arg} above all things.", "when": ["has:ep.quirks:love(*)"]},
+      {"t": "Thought themselves very handsome. Were right.", "when": ["has:ep.quirks:vanity"]}, {"t": "Asked too many questions. Knows the answers now.", "when": ["has:ep.quirks:curious"], "tags": ["dark", "whimsy"]},
+      ""
+    ],
+    "epitaph.close": ["Rest well.", "Gods keep them.", "Missed.", "Not forgotten.", {"t": "Do not dig.", "tags": ["dark"]}, {"t": "Mind the step.", "tags": ["whimsy"]}, "Light guide them home."],
+
+    "letter.salutation.love": ["My dearest {letter.to},", "My heart,", "Sweet {letter.to},"],
+    "letter.body.love": [
+      "I count the hours till the mill at midnight. If they find us, let them. I'd hang happy.", "I've kept the ribbon. I keep it under my pillow. Burn this letter.",
+      "Your {letter.from_bond} suspects. Be careful. Be careful and come anyway."
+    ],
+    "letter.closing.love": ["Ever yours,", "Burn this,", "Until the mill,"],
+    "letter.salutation.debt": ["{letter.to},", "To {letter.to}, who owes me,"],
+    "letter.body.debt": [
+      "You owe me {letter.amount}. You have owed me {letter.amount} since harvest. My patience has a bottom and you have found it.",
+      "My friends would like to visit you about the {letter.amount}. They are very large friends."
+    ],
+    "letter.closing.debt": ["Pay, or else,", "Regards, for now,", "Your creditor,"],
+    "letter.salutation.plot": ["Friend,", "Brother in the cause,", "To the one who knows,"],
+    "letter.body.plot": [
+      "{letter.plotter} is with us. So is the steward. When {letter.target} rides to the hunt, we move.",
+      "We meet at {letter.place} on the dark of the moon. Bring {letter.ally}. Tell no one, not even your wife.",
+      "{letter.target} grows suspicious. We must act before the harvest, or not at all."
+    ],
+    "letter.closing.plot": ["Destroy this.", "For the cause,", "You know who."],
+    "letter.salutation.family": ["Dear {letter.to},", "To my {letter.to_bond},"],
+    "letter.body.family": [
+      "The goat has died and your father is not speaking to the neighbours. Come home for the harvest if you can.",
+      "We are well, mostly. The roof leaks. Your sister is wed. Send coin if you have any. Send yourself if you haven't.",
+      "The fire took the barn but not the house. Your mother says to tell you she is not worried. She is very worried."
+    ],
+    "letter.closing.family": ["With love,", "Your {letter.from_bond},", "Write back,"],
+    "letter.salutation.confession": ["To whoever finds this,", "Forgive me,", "Father,"],
+    "letter.body.confession": [
+      "It was me. The fire at {letter.place}. I did not mean for anyone to be inside.", "I took the coin from the temple box. I meant to put it back. I meant to.",
+      "I worship the old gods. There. Now someone knows."
+    ],
+    "letter.closing.confession": ["May the gods be kinder than people,", "Pray for me,", "I am sorry."],
+    "letter.salutation.warning": ["{letter.to} -", "Read this quickly,"],
+    "letter.body.warning": ["They know. Leave tonight.", "Don't go to {letter.place}. Whatever they've told you, don't go.", "{letter.target} has hired someone. I don't know who. Watch the road."],
+    "letter.closing.warning": ["A friend.", "Burn this.", "Go."],
+
+    "diary.entry_head": ["{ev.day} {ev.month}.", "{ev.month}, the {ev.day}.", "Moonday. Or Tuesday. I've lost track."],
+    "diary.entry.pos": [
+      "Good day. {ev.agent} {ev.kind|verb_past} {ev.victim}, and I laughed until I cried.", "Sold everything at the market. Bought a ribbon. Felt like a lord.",
+      "{ev.victim} smiled at me today. Twice.", "The stranger helped with the fire. I didn't get their name. I should have."
+    ],
+    "diary.entry.neg": [
+      "Terrible day. {ev.kind|noun.cap} at {ev.place}. Couldn't sleep.", "I saw what {ev.agent} did. I said nothing. I'm a coward.",
+      "Bread's gone up again. We ate the last of the oats.", "They hanged {ev.victim} today. I didn't go. I heard it anyway."
+    ],
+    "diary.entry.neutral": ["Rain. Mended the fence.", "Nothing happened. The cat brought in a mouse.", "Went to temple. Long sermon. Short nap."],
+    "diary.quirk_aside": [
+      {"t": "Hummed all day. Martha threw a shoe at me.", "when": ["has:author.quirks:habit(hum)"]}, {"t": "Avoided the river again.", "when": ["has:author.quirks:fear(water)"]},
+      {"t": "Lost six pennies at dice. Won four. Up, really, in spirit.", "when": ["has:author.quirks:vice(gambling)"]}, {"t": "Found a new one for the collection!", "when": ["has:author.quirks:collector(*)"]},
+      {"t": "Prayed to the stone in the woods. Nobody saw.", "when": ["has:author.quirks:secret(heretic)"]}, ""
+    ],
+
+    "ledger.heading": ["Accounts of {author.name}, {author.role|noun}", "The Book of {author.name}'s Business", "Debts and Dealings"],
+    "ledger.line": [
+      "{ledger.date}: {ledger.good|noun}, {ledger.qty} at {ledger.price}.", "{ledger.date}: owed by {ledger.debtor}, {ledger.amount}. NOT PAID.",
+      "{ledger.date}: {ledger.good|noun} up again. {ledger.price}. Thieves.", "{ledger.date}: sold to the army, {ledger.qty} {ledger.good|noun}. Good price. Don't ask."
+    ],
+    "ledger.note": [
+      "Granary burned. Raise prices.", "Mem: never lend to {ledger.debtor} again.", "Bandits on the east road. Caravan late. Pray.", {"t": "Hid the strongbox under the third board.", "tags": ["sly"]}, ""
+    ],
+
+    "almanac.title": ["The {place.region} Almanac", "Old {author.first}'s Almanac for the Year {ev.year}", "Weather-Wisdom for {place.region}"],
+    "almanac.saying": [
+      "#lore.quirk.cap#",
+      {"t": "Red sky at night, the shepherd's delight; red sky at dawn, the barn's on fire.", "tags": ["whimsy", "dark"]},
+      "When the crows fly low, the rain will go. When they fly high, someone will die.", "Plant by the new moon, harvest by the old, bury by none of them.",
+      "A wet spring, a fat autumn. A dry spring, a thin churchyard.", "If the cat sits with its back to the fire, frost is coming. If it sits in the fire, get a new cat."
+    ],
+
+    "sermon.open": ["Brothers and sisters,", "Children of the Light,", "Friends - and you know who you are -", "Hear me, sinners all,"],
+    "sermon.sin": [
+      "There is wickedness among us.", "Someone in this town has {sermon.sin|verb_past} another, and they sit among us now.", "Pride, greed and fire: these are the sins of our season.",
+      {"t": "One of us has hands black with soot and a heart blacker still.", "when": ["sermon.about_player", "listener.morph.soot"], "tags": ["menacing"]}
+    ],
+    "sermon.example": [
+      "Remember the burning of {sermon.place}. Remember who carried the buckets, and who carried the torch.", "Think on {sermon.victim}, who lies in the churchyard. Did they deserve it?",
+      "The gods saw the {sermon.sin|noun} at {sermon.place}. They see everything. Even that. Especially that."
+    ],
+    "sermon.close": ["Go in peace, and go to the well on your way home.", "Repent. Then help rebuild.", "Light keep you, even the guilty. Especially the guilty.", "Now: the collection plate."],
+
+    "digest.head": ["While you were away from {place.settlement}:", "News since you left:", "What you missed:"],
+    "digest.item": ["- #chron.entry_light#", "- #rumour.body.cap#"],
+    "chron.entry_light": ["{ev.kind|noun.cap} at {ev.place}, {ev.age_ago}.", "{ev.agent} {ev.kind|verb_past} {ev.victim}, {ev.age_ago}."],
+    "digest.player_item": [
+      "- And folk are still talking about what you did at {ev.player_root.place}.", "- The {ev.kind|noun} at {ev.place}, they say, goes back to you.",
+      "- Someone's been asking after you. They didn't look friendly."
+    ],
+
+    "documents.epithet": [
+      {"t": "the Fire-Raiser of {ep.place}", "when": ["ep.kind == deed.Arson"]}, {"t": "the Burner", "when": ["ep.kind == deed.Arson"]},
+      {"t": "the Bucket-Bearer", "when": ["ep.kind == deed.Extinguish"]}, {"t": "the Wet Saint of {ep.place}", "when": ["ep.kind == deed.Extinguish"], "tags": ["whimsy"]},
+      {"t": "the Butcher of {ep.place}", "when": ["ep.kind == deed.Kill"], "tags": ["dark"]}, {"t": "the Beast-Slayer", "when": ["ep.kind == deed.Kill", "ep.victim_class == monster"]},
+      {"t": "the Light-Fingered", "when": ["ep.kind == deed.Theft"]}, {"t": "the Spoon-Thief", "when": ["ep.kind == deed.Theft"], "tags": ["whimsy"]},
+      {"t": "the Merciful", "when": ["ep.kind == deed.Spared"]}, {"t": "the Rescuer of {ep.place}", "when": ["ep.kind == deed.Rescue"]},
+      {"t": "the Grave-Robber", "when": ["ep.kind == deed.Desecrate"], "tags": ["dark"]}, {"t": "the Blessed", "when": ["ep.kind == deed.Consecrate"]},
+      {"t": "the Liar", "when": ["ep.kind == deed.Lie"]}, {"t": "Silver-Tongue", "when": ["ep.kind == deed.Lie"]},
+      {"t": "the Jailbreaker", "when": ["ep.kind == deed.Free"]}, {"t": "the Builder", "when": ["ep.kind in [deed.Build, deed.Repair]"]},
+      {"t": "the Healer of {ep.place}", "when": ["ep.kind == deed.Heal"]}, {"t": "the Open-Handed", "when": ["ep.kind == deed.Gift"]},
+      "the Stranger"
+    ],
+    "documents.epithet_distorted": [
+      "the Ash Witch", "the Smoke That Walks", "the Grinning Wanderer", "Old Soot-Hands", "the Ghost of {ep.place}", "the Unhanged", "the One Who Came Back",
+      {"t": "the Goose-Thief", "tags": ["whimsy"]}, {"t": "the Hundred-Handed", "tags": ["whimsy"]}, {"t": "the Night Gardener", "tags": ["dark", "whimsy"]}
+    ]
+  }
+}

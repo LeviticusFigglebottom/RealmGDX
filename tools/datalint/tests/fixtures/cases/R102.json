@@ -1,0 +1,41 @@
+{
+ "rule": "R102",
+ "cases": [
+  {
+   "name": "reference to an unknown culture",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "home_culture": "elves"
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R102",
+     "error",
+     "elves"
+    ]
+   ]
+  },
+  {
+   "name": "theme culture without a core culture",
+   "patch": {
+    "data/themes/fantasy/cultures/elves.json": {
+     "culture": "elves",
+     "display": "Elves",
+     "names": []
+    }
+   },
+   "expect": [
+    [
+     "R102",
+     "error",
+     "elves"
+    ]
+   ]
+  }
+ ]
+}

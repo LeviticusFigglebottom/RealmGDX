@@ -1,0 +1,420 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "peat_cutting",
+ "props": {},
+ "blueprints": [
+  {
+   "id": "peat_adit_mouth",
+   "kinds": [
+    "peat_cutting"
+   ],
+   "purposes": [
+    "adit_mouth"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "facing": "n",
+     "repeat": {
+      "along": "v",
+      "n": [
+       2,
+       3
+      ],
+      "span": 0.5
+     },
+     "prop": "rails"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "cart"
+    },
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "ore_pile"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "tally_board"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "crate_stack"
+    },
+    {
+     "at": [
+      0.85,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "crate"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.95
+     ],
+     "kind": "daylight",
+     "h": 4.0
+    },
+    {
+     "at": [
+      0.03,
+      0.7
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.15,
+      0.04
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.85,
+      0.04
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.25
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.15,
+      0.08
+     ],
+     "kind": "crate"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "kind": "tally"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.55
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "propped",
+     "weight": 2,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.12
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "timber_prop"
+      },
+      {
+       "at": [
+        1.0,
+        0.12
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "prop": "timber_prop"
+      },
+      {
+       "at": [
+        0.0,
+        0.88
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "timber_prop"
+      },
+      {
+       "at": [
+        1.0,
+        0.88
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "prop": "timber_prop"
+      }
+     ]
+    },
+    {
+     "id": "spoil_heaped",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.88,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "spoil_heap"
+      }
+     ]
+    }
+   ],
+   "doc": "The adit where the miners walked in: rails out of the dark, crates by the far frame, the tally board by the door; a loaded cart and the ore heap once the adit is wide."
+  }
+ ]
+}

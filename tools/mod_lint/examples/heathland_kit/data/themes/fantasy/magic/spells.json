@@ -1,0 +1,9 @@
+{
+ "spells": {
+  "peat_spark": {
+   "name": "Peat Spark",
+   "flavour": "A coal the size of a fingernail, patient as the bog.",
+   "incantation": "Smoulder!"
+  }
+ }
+}

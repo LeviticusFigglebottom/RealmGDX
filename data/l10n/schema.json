@@ -1,0 +1,115 @@
+{
+  "format": "realm-l10n-schema/1",
+  "schema_version": 1,
+  "doc": "Canonical schema specification for RealmGDX localisation UI string tables under data/l10n/ (Gap G-35). Every locale file is named ui_<locale>.json, encoded as UTF-8 without BOM, with flat dotted string keys across all six player-facing UI domains (menu, pause, hud, screen, prefs, opening). Named {placeholders} and ICU-style {one, other} (optional zero) plural objects are enforced by L10nStringTable.audit_locale_parity().",
+  "table_format": "realm-l10n-string-table/1",
+  "file_pattern": "data/l10n/ui_<locale>.json",
+  "canonical_base_locale": "en",
+  "qa_pseudo_locale": "pseudo",
+  "valid_directions": [
+    "ltr",
+    "rtl"
+  ],
+  "valid_plural_forms": [
+    "zero",
+    "one",
+    "two",
+    "few",
+    "many",
+    "other"
+  ],
+  "required_plural_forms": [
+    "one",
+    "other"
+  ],
+  "required_top_fields": [
+    "format",
+    "schema_version",
+    "locale",
+    "display_name",
+    "direction",
+    "plural_forms",
+    "strings"
+  ],
+  "required_groups": [
+    {
+      "id": "menu",
+      "prefix": "menu.",
+      "summary": "Main Menu, New Game, Continue, Seed/Culture/Background pickers, Load/Save slots, Quit"
+    },
+    {
+      "id": "pause",
+      "prefix": "pause.",
+      "summary": "Resume, Save Game, Settings, Photo Mode, Controls, World Codex, Quit to Menu, Multiplayer Time Vote"
+    },
+    {
+      "id": "hud",
+      "prefix": "hud.",
+      "summary": "Vitals, Prompt verbs, Compass directions, Calendar seasons/months/lunar phases/holidays, Weather badges, Notice Feed headers"
+    },
+    {
+      "id": "screen",
+      "prefix": "screen.",
+      "summary": "All 12 RPG screens: Inventory & Equipment, Journal & Quests, Local & World Atlas, Market & Price Board, Crafting Bench, Character & Skills, Banking & Auctions, Council & Law, Companions & Stables, Estates & Property, Chronicle Viewer, World Codex Chapters"
+    },
+    {
+      "id": "prefs",
+      "prefix": "prefs.",
+      "summary": "All 7 preference group headings and all 45 client_prefs.json setting labels"
+    },
+    {
+      "id": "opening",
+      "prefix": "opening.",
+      "summary": "Arrival backgrounds, personal tie headings, and subtle literary arrival notices"
+    }
+  ],
+  "placeholder_rules": {
+    "syntax": "{identifier}",
+    "identifier_regex": "^[A-Za-z_][A-Za-z0-9_]*$",
+    "literal_brace_escape": "{{ and }}",
+    "standard_tokens": [
+      "player",
+      "count",
+      "copper",
+      "settlement",
+      "days",
+      "year",
+      "month",
+      "day",
+      "time",
+      "phase",
+      "key",
+      "verb",
+      "target",
+      "action",
+      "actor",
+      "pct",
+      "deg",
+      "kg",
+      "cap_kg",
+      "km",
+      "eta",
+      "fare",
+      "page",
+      "total",
+      "slot",
+      "level",
+      "wall_pct",
+      "world_name",
+      "reason"
+    ]
+  },
+  "pseudo_locale_rules": {
+    "brackets": "[!! ... !!]",
+    "min_expansion_pct": 35,
+    "preserve_placeholders": true,
+    "preserve_bbcode": true,
+    "font_safe_latin1_accents": true,
+    "deterministic": true
+  },
+  "multiplayer_isolation": {
+    "per_slot_locale": true,
+    "max_slot": 254,
+    "shared_world_hash_impact": false
+  }
+}

@@ -1,0 +1,6 @@
+{
+ "format": "realm-l10n-key-usage-allow/1",
+ "doc": "Keys of game/ui/strings/en_ui.json that no player path reads, each with the reason (tools/l10n_lint/key_usage.py, K001/K002). Empty since L-292: every key is used. Leave it so: use the key, or do not add it.",
+ "keys": {},
+ "prefixes": {}
+}

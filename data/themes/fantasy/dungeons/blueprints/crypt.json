@@ -1,0 +1,3488 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "crypt",
+ "props": {
+  "crypt_effigy_tomb": {
+   "size": [
+    1.2,
+    2.4,
+    1.1
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "crypt_loculi_wall": {
+   "size": [
+    3.0,
+    0.5,
+    2.6
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "crypt_bronze_gate": {
+   "size": [
+    3.0,
+    0.3,
+    3.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "crypt_mourning_statue": {
+   "size": [
+    1.0,
+    1.0,
+    2.4
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "crypt_funeral_urn": {
+   "size": [
+    0.6,
+    0.6,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "a great house's own dead, kept together under one roof generation after generation, the founder last and greatest",
+  "rooms": [
+   {
+    "purpose": "mausoleum_door",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "processional_way",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "hall"
+    ]
+   },
+   {
+    "purpose": "house_vault",
+    "count": [
+     1,
+     4
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "loculi_gallery",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "mourning_chapel",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room",
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "embalmers_room",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "effigy_hall",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "child_vault",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "grave_goods_vault",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "sextons_lodge",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "bronze_gate_winch",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "founders_tomb",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "sealed_heir_vault",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "upper_vault_stair",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "lower_vault_stair",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "ancestor_court",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   }
+  ],
+  "near": [
+   [
+    "embalmers_room",
+    "mausoleum_door"
+   ],
+   [
+    "grave_goods_vault",
+    "founders_tomb"
+   ],
+   [
+    "child_vault",
+    "house_vault"
+   ],
+   [
+    "sextons_lodge",
+    "mausoleum_door"
+   ],
+   [
+    "mourning_chapel",
+    "processional_way"
+   ]
+  ],
+  "far": [
+   [
+    "founders_tomb",
+    "mausoleum_door"
+   ],
+   [
+    "sealed_heir_vault",
+    "mausoleum_door"
+   ]
+  ],
+  "reuse": {
+   "grave_robbers": {
+    "grave_goods_vault": "plunder_store",
+    "mourning_chapel": "robbers_camp"
+   },
+   "cult": {
+    "mourning_chapel": "rite_hall",
+    "embalmers_room": "rite_preparation"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "crypt_mausoleum_door",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "mausoleum_door"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "crypt_loculi_wall",
+     "at": "wall"
+    },
+    {
+     "prop": "carved_relief",
+     "at": "wall"
+    },
+    {
+     "prop": "crypt_funeral_urn",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "crypt_funeral_urn",
+     "at": "wall",
+     "min_side": 9.5
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "candles",
+     "h": 0.6
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "arms_in_floor"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The temple over the stair: bronze doors, the house's arms in the floor, mourners carved in the walls, the cold coming up the steps."
+  },
+  {
+   "id": "crypt_processional_way",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "processional_way"
+   ],
+   "roles": [
+    "hall"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "crypt_mourning_statue",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "crypt_mourning_statue",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "crypt_funeral_urn",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "banner",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.05,
+      0.5
+     ],
+     "kind": "candles",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "statue_names"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The processional way: a long hall the coffins were carried down, statues of the house on plinths to either hand."
+  },
+  {
+   "id": "crypt_house_vault",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "house_vault"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "crypt_loculi_wall",
+     "at": "wall"
+    },
+    {
+     "prop": "crypt_loculi_wall",
+     "at": "wall"
+    },
+    {
+     "prop": "crypt_funeral_urn",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "bones_named",
+     "at": [
+      0.2,
+      0.2
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "candles",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "family_tree"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "opened",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "loot_pile",
+       "at": "wall",
+       "min_side": 10.5
+      },
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A branch of the family in its vault: effigies on their tombs, each with its hands folded and its name worn smooth."
+  },
+  {
+   "id": "crypt_loculi_gallery",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "loculi_gallery"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "crypt_loculi_wall",
+     "at": "wall"
+    },
+    {
+     "prop": "crypt_loculi_wall",
+     "at": "wall"
+    },
+    {
+     "prop": "crypt_loculi_wall",
+     "at": "wall"
+    },
+    {
+     "prop": "bone_pile",
+     "at": "wall",
+     "min_side": 10.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "broken_slab"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A gallery walled with loculi, shelf on shelf of the lesser dead behind carved slabs, some of the slabs broken from inside."
+  },
+  {
+   "id": "crypt_mourning_chapel",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "mourning_chapel"
+   ],
+   "roles": [
+    "room",
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "pew",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "pew",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "altar",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "candles",
+     "at": "wall"
+    },
+    {
+     "prop": "ritual_circle",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "candles",
+     "h": 1.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "prayer_book"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The chapel where the house came to mourn: pews before a small altar, a window of coloured glass painted on the wall where no light comes."
+  },
+  {
+   "id": "crypt_embalmers_room",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "embalmers_room"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "embalming_slab",
+     "at": "wall",
+     "min_side": 12.5
+    },
+    {
+     "prop": "jar_shelf",
+     "at": "wall"
+    },
+    {
+     "prop": "basin",
+     "at": "wall",
+     "min_side": 10.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "embalmers_ledger"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "Where the dead were washed and wrapped: stone slabs, jars of salt and spice, the smell still in the walls."
+  },
+  {
+   "id": "crypt_effigy_hall",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "effigy_hall"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "crypt_effigy_tomb",
+     "at": "wall",
+     "min_side": 13.0
+    },
+    {
+     "prop": "crypt_effigy_tomb",
+     "at": "wall",
+     "min_side": 13.0
+    },
+    {
+     "prop": "crypt_mourning_statue",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "effigy_heraldry"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A hall of effigies: the great of the house carved life-size on their tombs, in their armour, with their dogs at their feet."
+  },
+  {
+   "id": "crypt_child_vault",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "child_vault"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "crypt_funeral_urn",
+     "at": "wall"
+    },
+    {
+     "prop": "shrine_niche",
+     "at": "wall"
+    },
+    {
+     "prop": "candles",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "toy"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "lullaby"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A small vault for the children of the house, lined with little tombs and toys left by mothers."
+  },
+  {
+   "id": "crypt_grave_goods_vault",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "grave_goods_vault"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "chest",
+     "at": "wall"
+    },
+    {
+     "prop": "weapon_rack",
+     "at": "wall"
+    },
+    {
+     "prop": "strongbox",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "grave_goods"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "inventory"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The grave goods of the house, packed to the roof: chests, weapons, plate, the things they could not take and would not leave."
+  },
+  {
+   "id": "crypt_sextons_lodge",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "sextons_lodge"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cot",
+     "at": "wall"
+    },
+    {
+     "prop": "tool_rack",
+     "at": "wall"
+    },
+    {
+     "prop": "table",
+     "at": "wall"
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "key_board"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The sexton's lodge: a cot, a lamp, a board of keys with one hook empty and one key still on it."
+  },
+  {
+   "id": "crypt_bronze_gate_winch",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "bronze_gate_winch"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "winch",
+     "at": "wall"
+    },
+    {
+     "prop": "chains",
+     "at": "wall"
+    },
+    {
+     "prop": "crypt_bronze_gate",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "winch_mark"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The winch room of the bronze gates: a drum and chain behind a grille, the gates far off down the dark answering it."
+  },
+  {
+   "id": "crypt_founders_tomb",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "founders_tomb"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     18
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     4.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "crypt_mourning_statue",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "crypt_mourning_statue",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "banner",
+     "at": "wall"
+    },
+    {
+     "prop": "banner",
+     "at": "wall"
+    },
+    {
+     "prop": "crypt_funeral_urn",
+     "at": "wall",
+     "min_side": 13.5
+    },
+    {
+     "prop": "dais",
+     "at": [
+      0.5,
+      0.15
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "candles",
+     "h": 1.4
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "founders_sword"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "founders_epitaph"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 15.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall",
+        "min_side": 14.0
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 14.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 14.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 15.0
+      }
+     ]
+    }
+   ],
+   "doc": "The founder's tomb: a domed hall, his effigy in gilt on a high tomb in the middle of the floor, the house's banners rotting round him."
+  },
+  {
+   "id": "crypt_sealed_heir_vault",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "sealed_heir_vault"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "crypt_effigy_tomb",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    },
+    {
+     "prop": "candles",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "heir_ring"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "bricked_name"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A vault bricked up and left off the family tree: an heir someone wanted forgotten, and what was buried with her."
+  },
+  {
+   "id": "crypt_vault_stair",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "upper_vault_stair",
+    "lower_vault_stair"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "crypt_loculi_wall",
+     "at": "wall"
+    },
+    {
+     "prop": "crypt_funeral_urn",
+     "at": "wall",
+     "min_side": 9.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "stair_inscription"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A stair between the vault levels, its walls lined with the oldest loculi of all."
+  },
+  {
+   "id": "crypt_ancestor_court",
+   "kinds": [
+    "crypt"
+   ],
+   "purposes": [
+    "ancestor_court"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "crypt_mourning_statue",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "crypt_mourning_statue",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "crypt_mourning_statue",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "crypt_mourning_statue",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "pool",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "statue_gaze"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "tapestry",
+      "banner",
+      "pew"
+     ]
+    },
+    "occupant": {
+     "house_dead": {
+      "add": [
+       {
+        "prop": "crypt_mourning_statue",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "loot_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A sunken court of ancestors: a ring of statues of the house round a dry fountain, all of them looking at the door you came in by."
+  }
+ ]
+}

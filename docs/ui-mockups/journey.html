@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Load Journey</title>
+<link rel="stylesheet" href="plates-art.css">
+<link rel="stylesheet" href="plates.css">
+<style>
+.hub{left:212px;top:61px;width:1176px;height:778px}
+.hubhead{display:flex;align-items:flex-start;gap:16px}
+.tabrow{display:flex;gap:10px;padding:0 20px;margin-top:10px}
+.tabrow .tab{flex:1;height:36px}
+.subrow{display:flex;gap:12px;margin-top:10px;align-items:center}
+.subrow .btn{min-height:30px;height:30px;font-size:14px}
+.pagearea{position:absolute;display:flex;gap:18px}
+.win{left:343px;top:92px;width:914px;height:716px}
+.save{margin-top:14px;padding:12px 14px}
+.save .t-head{font-size:22px}
+.save div+div{margin-top:6px;font-size:17px}
+.seal{position:absolute;right:6px;top:4px;transform:scale(.72);transform-origin:top right}
+</style>
+</head>
+<body>
+<div class="intro">
+<h1>Load Journey</h1>
+<p>As built on <code>claude/overhaul-ui</code> (captures <code>x72_title_load_game</code>, <code>t06_load_empty</code> in <code>docs/visual-audit/ui/after/</code>). Material <code>menu_gilt</code>. The New Journey flow has its own plate: <a href="newjourney.html">newjourney.html</a>. Drawn at 1920x1080 with the game's own textures and fonts; one design unit (du) is 1.2 px. The backdrop is a flat stand-in for the title diorama.</p>
+</div>
+<div class="plate">
+<h2 class="plate-title">Load Journey</h2>
+<p class="plate-sub">A centred gilt window over the title diorama; one card per saved journey, newest first.</p>
+<div class="screen m-gilt">
+  <div class="world dusk"></div><div class="scrim" style="background:rgba(0,0,0,.42)"></div>
+  <div class="abs win a-menu_gilt-frame">
+    <div class="row"><div class="grow"><div class="t-title">Load Journey</div><div class="t-sub" style="margin-top:4px">2 saved journeys, newest first · 1 file could not be read</div></div><div class="btn a-menu_gilt-plaque">Back</div></div>
+    <div class="save a-menu_gilt-card_selected" style="margin-top:10px"><i class="seal i-menu_gilt-wax_seal"></i><div class="t-head">Siege of Highgate</div><div>Day 1 of Firstthaw, Year 8 · Saved by hand</div><div class="t-sub">Saved 15 Dec 2026, 13:06</div></div>
+    <div class="save a-menu_gilt-card"><div class="t-head">Autumn at Valenford</div><div class="t-muted">Day 1 of Firstthaw, Year 3 · Autosave</div><div class="t-sub">Saved 15 Dec 2026, 13:06</div></div>
+    <div class="save a-menu_gilt-card"><div class="t-head">Unreadable file: corrupt</div><div class="t-muted">This file could not be read and has been left untouched.</div></div>
+    <div class="abs row" style="left:40px;right:40px;bottom:40px;justify-content:flex-end"><div class="btn primary a-menu_gilt-plaque_primary" style="width:174px">Load</div></div>
+  </div>
+  <div class="callout" style="left:350px;top:60px">menu_gilt/frame · 914 x 716 du, centred</div>
+  <div class="callout wrap" style="left:1266px;top:230px">chosen save: menu_gilt/card_selected + wax seal</div>
+  <div class="callout wrap" style="left:1266px;top:350px">other saves: menu_gilt/card</div>
+</div>
+<ul class="plate-notes">
+<li>914 x 716 du, centred over the dimmed diorama; the title's nav column hides while it is open.</li>
+<li>Each save is a card: the journey's name, the in-game date and how it was saved (by hand or autosave), and the real date in italics. The chosen card wears the heavier gilt frame and a wax seal; Load acts on it.</li>
+<li>A file that cannot be read is listed as a card that says so and that it was left untouched.</li>
+<li>Not built from the earlier plate: thumbnails, play time, Delete with a confirm, and the chronicle page with a ribbon. The earlier "origin charters in each people's material" and the letter of passage are gone with the old flow.</li>
+</ul>
+</div>
+</body>
+</html>

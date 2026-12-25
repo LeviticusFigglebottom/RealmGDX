@@ -1,0 +1,25 @@
+{
+ "goods": {
+  "items": [
+   {"id": "amber", "name": "Strung Shell Beads", "unit": "string", "measure_singular": "shell-string", "measure_plural": "shell-strings"}
+  ]
+ },
+ "structures": {
+  "types": {
+   "shell_shelter": {
+    "role": "market",
+    "name": "The Shell Shelter",
+    "blurb": "Driftwood, sealskin, and a wall of hanging shells.",
+    "lot_size": [96, 52, 96],
+    "ops": [
+     {
+      "op": "shell_shelter",
+      "params": {}
+     }
+    ],
+    "door": [0.0, 1.2],
+    "size": [2.3, 1.6, 2.8]
+   }
+  }
+ }
+}

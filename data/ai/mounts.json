@@ -1,0 +1,165 @@
+{
+  "schema": "realm-ai/1",
+  "id": "mounts",
+  "version": 1,
+  "doc": "Lane prod-mount: the rider's horse, its gaits, Harrow's Stable and its stablemaster (docs/slice/prod-mount/README.md). Read by game/mounts/mount_data.gd (MountData) for game/mounts/horse_body.gd and game/scenes/valley/valley_mounts.gd. Speeds in m/s, stamina in points of 100 per second, turn rates in rad/s, lengths in metres, camera FOV offsets in degrees.",
+  "horses": [
+    {"id": "bramble", "name": "Bramble", "species": "horse", "coat": "bramble", "tack": ["riding_tack"], "price_cp": 150,
+     "doc": "A bay riding mare with black points and a white blaze, sold or earned at Harrow's Stable (QUEST_HOOKS.md)."}
+  ],
+  "gaits": {
+    "doc": "Speed bands: halt < walk < trot < canter < gallop. drain: stamina spent per second at that gait (negative = recovered). turn: the most the horse turns per second at that gait (it falls with speed). cam: third-person boom (m), pivot height above the rider's seat origin (m) and FOV offset (deg) while riding at that gait; frame: the model frame pair the game swaps; stride_m: metres per frame pair.",
+    "order": ["halt", "walk", "trot", "canter", "gallop"],
+    "halt":   {"speed": 0.0, "drain": -12.0, "turn": 1.9, "cam": [5.0, 1.5, 0.0], "frame": "stand", "stride_m": 1.0},
+    "walk":   {"speed": 1.7, "drain": -7.0, "turn": 1.9, "cam": [5.2, 1.5, 0.0], "frame": "walk", "stride_m": 1.5},
+    "trot":   {"speed": 3.9, "drain": -1.0, "turn": 1.45, "cam": [5.6, 1.55, 2.0], "frame": "trot", "stride_m": 2.4},
+    "canter": {"speed": 6.4, "drain": 2.5, "turn": 1.05, "cam": [6.2, 1.6, 5.0], "frame": "canter", "stride_m": 3.2},
+    "gallop": {"speed": 9.6, "drain": 8.0, "turn": 0.72, "cam": [7.0, 1.65, 9.0], "frame": "run", "stride_m": 4.4}
+  },
+  "ride": {
+    "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter, but for a narrow river of the open country that is not in flood (weather_acts.json river), which she swims: swim_draft_m of her under water, at swim_speed, for swim_drain stamina a second, and goes in over a bank plunge_m higher than she steps down on land. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
+    "accel": 2.6, "brake": 5.5, "coast": 1.6, "rein_back": 0.8, "turn_accel": 4.0, "slide": 5.0,
+    "max_climb_deg": 36.0, "max_drop_m": 1.1, "probe_m": 1.1,
+    "wade_m": 0.35, "wade_speed": 1.6, "deep_m": 1.1,
+    "swim_draft_m": 1.15, "swim_speed": 1.4, "swim_drain": 4.0, "plunge_m": 0.7,
+    "road_bonus": 1.15, "gallop_after_s": 1.2,
+    "stamina_max": 100.0, "blown_until": 35.0,
+    "mount_reach_m": 2.4, "dismount_side_m": 1.2,
+    "call_radius_m": 160.0, "call_arrive_m": 3.0, "call_speed_gait": "gallop", "call_near_gait": "trot",
+    "make_way_m": 2.8, "remark_m": 5.0, "remark_every_s": 9.0, "remark_chance": 0.45
+  },
+  "stable": {
+    "id": "belorgard_stable", "name": "Harrow's Stable", "prop": "belorgard_stable",
+    "want": [13.0, 38.0], "search": 14.0, "face": "road", "road_min": 2.0,
+    "doc": "On the south road's east verge where it leaves Belorgard for the watchtower and the barrow (seed 1). Placed with ValleyGroundedProps' rules; its open front faces the road."
+  },
+  "stablemaster": {
+    "key": "maud_harrow", "name": "Maud Harrow", "speaker": "Maud Harrow", "role": "stablemaster",
+    "look": {"role": "commoner", "sex": "f", "age_band": "adult", "wealth": "common"},
+    "schedule": [
+      {"from": "05:30", "to": "08:00", "at": "stall_l", "activity": "mucking out", "prop": "broom"},
+      {"from": "08:00", "to": "12:30", "at": "master", "activity": "minding the yard", "prop": ""},
+      {"from": "12:30", "to": "13:30", "at": "trough", "activity": "watering at the trough", "prop": "pail"},
+      {"from": "13:30", "to": "19:30", "at": "master", "activity": "minding the yard", "prop": ""},
+      {"from": "19:30", "to": "21:00", "at": "stall_r", "activity": "bedding down the horses", "prop": "lantern"},
+      {"from": "21:00", "to": "05:30", "at": "", "activity": "asleep in the loft", "prop": ""}
+    ],
+    "lines": {
+      "greet": "Harrow's Stable. Mind where you step.",
+      "sell": "That's Bramble. Steady on the road, quick when it counts, and she knows her own mind. A hundred and fifty copper and she's yours.",
+      "short": "A hundred and fifty, friend. Come back when your purse is heavier; she'll keep.",
+      "bought": "She's yours, then. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+      "stable": "I'll rub her down and see she's fed. She'll be here when you want her.",
+      "saddle": "Saddled and waiting. Off you go.",
+      "asleep": "From the loft, thick with sleep: \"We're shut, whoever you are. Bramble's asleep, and so was I. Come back at first light; I open at half past five.\"",
+      "shut_hint": "Maud is asleep in the loft. She opens at half past five.",
+      "war_saddle_hint": "A war saddle ({price} copper) lets you fight from her back. Bridles and barding too"
+    },
+    "talk": {
+      "doc": "lane mount-b: Maud through the WS3 valley talk (ValleyTalk + DialogueService). greet: her first line by what her schedule has her doing; topics: her own, each line taken in turn as the player asks again; earn: how a stranger earns Bramble (the orientation quest's step) by where that stands.",
+      "greet": {
+        "mucking out": "Mind the barrow. Half a stall still to do, and I'll not do it twice.",
+        "minding the yard": "Harrow's Stable. You'll want something, or you'd not have come this far down the road.",
+        "watering at the trough": "Pail's heavy and the trough's thirsty. Talk while I pour.",
+        "bedding down the horses": "Keep your voice low. They're settling, and a horse that won't settle won't sleep."
+      },
+      "topics": [
+        {"id": "horse", "label": "Tell me about Bramble.", "lines": [
+          "Bramble's a bay, nine years, sound in every leg. She'll take a road at a gallop and a bridge at a walk, and she won't be argued with about either.",
+          "She was foaled the spring the river came over the south paddock. Swam out before her mother did. She's been sure of herself ever since.",
+          "Talk to her before you get on. She doesn't need it. You do."]},
+        {"id": "road", "label": "What of the south road?", "lines": [
+          "The south road runs past the watchtower to the old barrow. Good going in the dry, and nobody with sense rides it after dark.",
+          "There's a stretch under the crag where the road narrows. That's where they wait, when anyone waits. Keep to a trot there and keep your eyes up.",
+          "The barrow's older than Belorgard. Horses don't like it. Bramble will take you to its mouth, but she'll want to be gone before you're in."]},
+        {"id": "family", "label": "Is the stable a family concern?", "lines": [
+          "My father built it, my husband roofed it, and I've kept it standing since the fever took him. Three winters now.",
+          "My girl's apprenticed to the farrier over in Hollin. She'll come back to it, or she won't. The horses don't mind which.",
+          "Harrows have kept horses on this road since it was a track. We'll be keeping them when it's a track again."]},
+        {"id": "tack", "label": "Can I fight from her back?", "lines": [
+          "Not in a riding saddle. Swing at a man from that and you'll be the one on the ground. The war saddle has a high cantle to brace on. Sixty copper, at the rail.",
+          "With a spear and a clear run, let her gallop. It comes down by itself when she has the speed. Ride past him close, not over him.",
+          "A shield on your arm, if you own one. A heavy blow can still throw you, war saddle or no."]},
+        {"id": "earn", "label": "How might a stranger earn her?", "lines": []},
+        {"id": "heard", "label": "Heard anything worth knowing?", "lines": [
+          "Folk ride in, folk talk. Most of it's weather, but not all.",
+          "A carter came through at dawn with his ox lathered. Wouldn't say what he'd seen on the east track. Wouldn't stop to water, either.",
+          "The horses have been restless at night. They hear things on the road before I do."]},
+        {"id": "trade", "label": "Let's talk trade.", "lines": ["Business, then. Step up to the rail."]}
+      ],
+      "earn": {
+        "how": "Coin's one way. The other is to do this valley a turn I can't pay you for in coin. The crag-rats on the south road took two of my colts. Put an end to that, and we'll talk.",
+        "given": "Then she's yours, and gladly. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+        "owned": "You've already got her. Now earn her the other way: bring her back sound."
+      }
+    }
+  },
+  "remarks": {
+    "doc": "What Belorgard's people say when a rider comes close (the ambient bark gate, priority bark).",
+    "walk": ["A fine animal.", "Keep her to the road, rider.", "Mind the washing, if you please.", "Good day to you, horseman."],
+    "fast": ["Steady! There are children about!", "Rein her in, you fool!", "Watch the hooves!", "Slow down, for pity's sake!"]
+  },
+  "keep": {
+    "doc": "Lane N (docs/cloud/n/reach/horse_keep.md; ValleyHorseKeep): what a horse costs to keep. belly 0..100; each day's turn she grazes (open grass, free), eats at Harrow's Stable (stable_day_cp a day on a slate, at most slate_max_cp), eats his own grain (one measure lasts grain_days) or is fed by a stall boy in town (boy_day_cp, only while leave_cp stay in the purse). Fed she gains gain_a_day; unfed she loses loss_a_day (on winter grass winter_loss_a_day, in the stall with a full slate slate_loss_a_day). Under lean_below and hungry_below she is slower (effects, never under slowest). At home_at she says she will go; a day later she walks home to the stable. shoes_m: metres a set lasts on hard road; soft ground wears soft_wear of it. town_m: the town, round the market cross, where she may not graze.",
+    "stable_day_cp": 2, "slate_max_cp": 28, "boy_day_cp": 2, "leave_cp": 20, "grain_days": 3,
+    "gain_a_day": 25, "loss_a_day": 12, "winter_loss_a_day": 5, "slate_loss_a_day": 5, "lean_below": 55, "hungry_below": 30, "home_at": 8,
+    "shoes_m": 20000, "worn_below_m": 3000, "soft_wear": 0.5, "shoes_cp": 12, "offer_below_m": 12000,
+    "town_m": 45.0, "slowest": 0.75,
+    "effects": {"lean": {"speed": 0.95}, "hungry": {"speed": 0.85, "drain": 1.15}, "worn": {"speed": 0.96}, "gone": {"speed": 0.88, "drain": 1.15}},
+    "words": {
+      "lean": "Bramble looks lean. She has had little to eat where you left her.",
+      "hungry": "Bramble is hungry. She paws the ground and will not hurry.",
+      "will_go": "Bramble keeps looking down the road to Harrow's Stable. If nobody feeds her, she will go home.",
+      "went_home": "Bramble has walked home to Harrow's Stable. Maud has put her in her stall and fed her.",
+      "worn": "One of Bramble's shoes is loose. The farrier's lad at Harrow's Stable fits new ones.",
+      "gone": "Bramble has cast a shoe. She goes short on the road until she is shod.",
+      "tag_lean": "lean", "tag_hungry": "hungry", "tag_worn": "loose shoe", "tag_gone": "cast shoe",
+      "fact_belly": "{name}", "fact_shoes": "Shoes", "fact_slate": "Maud's slate",
+      "v_": "well fed", "v_lean": "lean", "v_hungry": "hungry", "s_": "sound", "s_worn": "worn", "s_gone": "one is cast",
+      "shoe": "Have {name} shod ({price})", "shoe_hint": "The farrier's lad comes out with his irons", "shoe_short": "A set costs {price}; your purse holds {have}.",
+      "shod": "The lad pulls the old nails, rasps her hooves and sets four new shoes. She tries them on the cobbles, pleased with the noise.",
+      "settle": "Settle Maud's slate ({price})", "settle_hint": "Hay and oats, {n} days of it",
+      "settled": "Maud wipes the slate with her sleeve. \"{price}. Square.\"",
+      "settled_part": "Maud takes {price} and leaves {left} on the slate. \"It'll keep. So will she.\"",
+      "slate_full": "\"The slate's full, friend. She gets hay till it's wiped, and hay alone won't keep her up.\"",
+      "boy": "A stall boy fed Bramble while she stood in town: {price}.",
+      "keep": "In town she eats from a stall or your own grain; out on the grass she costs you nothing."
+    }
+  },
+  "fetch": {"doc": "Cloud W (ValleyHorseFetch): a horse that is out of his reach is brought. The lad walks walk_kmh there and back and needs catch_min to catch her (least_min to most_min in all); the fee is base_cp and per_km_cp for the way, never over most_cp (a shift at the forge brings 24). Who cannot pay owes it. not_before_him_m: she is not taken from before the player's eyes.",
+    "base_cp": 4, "per_km_cp": 3, "most_cp": 24, "walk_kmh": 5.0, "catch_min": 20, "least_min": 40, "most_min": 600, "not_before_him_m": 40.0,
+    "words": {
+      "ask": "Have {name} fetched ({price})",
+      "ask_owe": "Have {name} fetched, and owe the {price}",
+      "ask_hint": "A lad goes out for her. She is here in {hours}.",
+      "pay_first": "Pay what you owe for the last time first.",
+      "pay": "Pay for the fetching ({price})",
+      "pay_hint": "What you owe the lads who went out",
+      "paid": "{price}, counted twice. \"The lads will drink to her.\"",
+      "out": "A lad is out for {name}",
+      "out_hint": "Back with her in {hours}, at {at}",
+      "sent": "\"I know the place. He'll have her here in {hours}.\" A lad takes a halter off the nail and goes.",
+      "sent_owe": "\"Pay me when you have it: {price}.\" A lad takes a halter off the nail and goes. She is here in {hours}.",
+      "brought": "{name} is found. She stands at {at}, muddy to the belly and glad of it.",
+      "turned_back": "{name} is no longer out there, so the lad has turned back. You have your {price} again.",
+      "turned_back_owe": "{name} is no longer out there, so the lad has turned back. You owe nothing for it.",
+      "whistle": "{name} will not come.", "where": "Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.",
+      "half_hour": "half an hour", "one_hour": "an hour", "hours": "{n} hours"
+    }},
+  "prompts": {
+    "mount": "Mount Bramble",
+    "dismount": "Dismount",
+    "dismount_at": "Dismount at {place}",
+    "rein_in": "Rein in at {place}",
+    "fight": "You cannot fight from a riding saddle. Dismount, or buy a war saddle at Harrow's Stable.",
+    "on_foot": "Not from the saddle. Dismount first.",
+    "no_room": "There is no room to dismount here.",
+    "call": "You whistle for Bramble.",
+    "call_far": "Bramble is too far away to hear you.",
+    "call_stabled": "Bramble is in her stall at Harrow's Stable.",
+    "blown": "Bramble is blown. Let her walk.",
+    "refuse_slope": "Bramble will not climb that.",
+    "refuse_water": "Bramble will not go into deep water.",
+    "talk_maud": "Talk with Maud"
+  }
+}

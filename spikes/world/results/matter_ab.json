@@ -1,0 +1,17 @@
+{
+  "tool": "spikes/world/tools/matter_ab.gd",
+  "sim": "128x32x128 cells (128 bricks awake), 6x6 tiles of the m3 content, 150 ticks, ~16 bricks per checkerboard pass",
+  "runs": {
+    "threaded1": {"step_ms": 317.6},
+    "serial":    {"step_ms": 2092.4, "env": "REALM_MATTER_SERIAL=1"},
+    "threaded2": {"step_ms": 313.6}
+  },
+  "md5": {
+    "det_cells.bin": "69E3AFCDF8CDFF97C0FB4AF4AF110377",
+    "det_charge.bin": "96B7F24F82098C732B852214EE389630",
+    "det_temp.bin": "C028560A6018A3A745B88B9FE88660DD",
+    "det_volume.bin": "73286971859B603BB66BD468B18AB783",
+    "summary.json": "D0A5BF422910D95589DEE8D6D70CFAB9"
+  },
+  "verdict": "all three runs byte-identical on cells, temperature, charge, target volume and per-10-tick summary trace; threaded 6.6x faster"
+}

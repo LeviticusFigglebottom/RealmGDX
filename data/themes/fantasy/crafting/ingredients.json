@@ -1,0 +1,282 @@
+{
+ "format": "realm-theme-craft/1",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "id": "ingredients",
+ "doc": "Regional nouns per ingredient archetype; 'biomes' override 'name' where the archetype is local.",
+ "nouns": {
+  "grain.hardy": {
+   "name": "barley",
+   "biomes": {
+    "taiga": "rye",
+    "steppe": "millet",
+    "highland_moor": "oats",
+    "alpine": "rye",
+    "fen": "barley"
+   }
+  },
+  "grain.fine": {
+   "name": "wheat",
+   "biomes": {
+    "karst": "spelt",
+    "river_delta": "emmer"
+   }
+  },
+  "grain.paddy": {
+   "name": "rice"
+  },
+  "tuber": {
+   "name": "turnip",
+   "biomes": {
+    "alpine": "potato",
+    "jungle": "yam",
+    "taiga": "swede"
+   }
+  },
+  "legume": {
+   "name": "beans",
+   "biomes": {
+    "savanna": "cowpeas",
+    "oasis": "chickpeas"
+   }
+  },
+  "greens": {
+   "name": "greens",
+   "biomes": {
+    "fen": "samphire",
+    "salt_marsh": "samphire",
+    "taiga": "nettles"
+   }
+  },
+  "root_veg": {
+   "name": "carrots",
+   "biomes": {
+    "chalk_downs": "parsnips"
+   }
+  },
+  "allium": {
+   "name": "onions",
+   "biomes": {
+    "karst": "garlic",
+    "temperate_meadow": "leeks",
+    "chalk_downs": "garlic",
+    "witchwood": "ramsons"
+   }
+  },
+  "fruit.sweet": {
+   "name": "apples",
+   "biomes": {
+    "oasis": "dates",
+    "jungle": "mangoes",
+    "blossom_vale": "cherries",
+    "archipelago": "figs"
+   }
+  },
+  "fruit.sour": {
+   "name": "crab apples",
+   "biomes": {
+    "karst": "lemons",
+    "archipelago": "limes"
+   }
+  },
+  "berry": {
+   "name": "berries",
+   "biomes": {
+    "taiga": "lingonberries",
+    "highland_moor": "blaeberries",
+    "deepwood": "brambles"
+   }
+  },
+  "nut": {
+   "name": "hazelnuts",
+   "biomes": {
+    "oasis": "almonds",
+    "deepwood": "acorns (leached)"
+   }
+  },
+  "mushroom.common": {
+   "name": "field mushrooms",
+   "biomes": {
+    "fungal_forest": "shelf-caps",
+    "underdeep": "cave-ears"
+   }
+  },
+  "mushroom.dream": {
+   "name": "dreamcap"
+  },
+  "herb.mild": {
+   "name": "parsley and thyme",
+   "biomes": {
+    "oasis": "mint"
+   }
+  },
+  "herb.bitter": {
+   "name": "wormwood",
+   "biomes": {
+    "fen": "bog-myrtle",
+    "highland_moor": "heather tops"
+   }
+  },
+  "herb.cooling": {
+   "name": "mint",
+   "biomes": {
+    "glacier": "snow-sorrel"
+   }
+  },
+  "spice.hot": {
+   "name": "pepper",
+   "biomes": {
+    "jungle": "fire-pods",
+    "desert_dunes": "dragon pepper"
+   }
+  },
+  "spice.warm": {
+   "name": "cinnamon",
+   "biomes": {
+    "oasis": "cumin and cinnamon"
+   }
+  },
+  "salt": {
+   "name": "salt",
+   "biomes": {
+    "salt_marsh": "marsh salt",
+    "badlands": "rock salt"
+   }
+  },
+  "honey": {
+   "name": "honey"
+  },
+  "milk": {
+   "name": "milk",
+   "biomes": {
+    "steppe": "mare's milk",
+    "alpine": "goat's milk",
+    "savanna": "cow's milk",
+    "tundra": "reindeer milk"
+   }
+  },
+  "cheese": {
+   "name": "cheese"
+  },
+  "butter": {
+   "name": "butter",
+   "biomes": {
+    "oasis": "ghee"
+   }
+  },
+  "egg": {
+   "name": "eggs"
+  },
+  "meat.domestic": {
+   "name": "mutton",
+   "biomes": {
+    "temperate_meadow": "pork",
+    "savanna": "beef",
+    "steppe": "horse",
+    "alpine": "goat"
+   }
+  },
+  "meat.game": {
+   "name": "venison",
+   "biomes": {
+    "deepwood": "boar",
+    "taiga": "elk",
+    "tundra": "caribou"
+   }
+  },
+  "meat.fowl": {
+   "name": "fowl",
+   "biomes": {
+    "lakeland": "duck",
+    "salt_marsh": "goose"
+   }
+  },
+  "fish.lean": {
+   "name": "pike",
+   "biomes": {
+    "coastal_cliffs": "cod",
+    "river_delta": "carp",
+    "archipelago": "snapper"
+   }
+  },
+  "fish.fatty": {
+   "name": "herring",
+   "biomes": {
+    "fen": "eel",
+    "taiga": "salmon",
+    "lakeland": "eel",
+    "salt_marsh": "mullet"
+   }
+  },
+  "shellfish": {
+   "name": "mussels",
+   "biomes": {
+    "mangrove": "mud crab",
+    "archipelago": "oysters"
+   }
+  },
+  "offal": {
+   "name": "offal"
+  },
+  "grub": {
+   "name": "palm grubs",
+   "biomes": {
+    "fungal_forest": "cap-weevils"
+   }
+  },
+  "fat.animal": {
+   "name": "lard",
+   "biomes": {
+    "steppe": "tail fat"
+   }
+  },
+  "oil.plant": {
+   "name": "olive oil",
+   "biomes": {
+    "oasis": "date-seed oil"
+   }
+  },
+  "blood": {
+   "name": "blood"
+  },
+  "monster.ember_flesh": {
+   "name": "salamander steak"
+  },
+  "monster.frost_flesh": {
+   "name": "yeti haunch"
+  },
+  "monster.fungal_flesh": {
+   "name": "myconid flesh"
+  },
+  "reagent.ember": {
+   "name": "ember salt"
+  },
+  "reagent.frost": {
+   "name": "frostcap"
+  },
+  "reagent.storm": {
+   "name": "thunderglass"
+  },
+  "reagent.grave": {
+   "name": "grave dust"
+  },
+  "reagent.relic": {
+   "name": "saint's knucklebone"
+  },
+  "reagent.spore": {
+   "name": "puffball dust"
+  },
+  "reagent.venom": {
+   "name": "venom"
+  },
+  "reagent.troll_blood": {
+   "name": "troll blood"
+  },
+  "reagent.peat_resin": {
+   "name": "bog resin"
+  },
+  "reagent.sanctified_water": {
+   "name": "holy water"
+  }
+ }
+}

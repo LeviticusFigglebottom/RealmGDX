@@ -1,0 +1,1605 @@
+class_name CottageInterior
+extends RefCounted
+## Stairs and furnishing for a v2 cottage (BuildingPlan.v2; docs/SCALE.md, docs/WALKABILITY.md).
+##
+## Runs after CottageBuilder has raised the shell, and reads that shell back from the volume: per floor
+## and per column, whether there is floor, how much clear height there is, and whether the player's
+## capsule (26 voxels tall, radius 4.5, steps of 4) can stand there. Then, in order:
+##   1. the hearth at the chimney (an inglenook against a gable stack, or a fire cut into a ridge stack);
+##   2. keep-clear zones inside the front door and each annex doorway (and the open door leaf);
+##   3. a staircase (multi-storey only): straight or quarter-turn with a landing, risers <= 4 voxels,
+##      treads 4-5 deep, 10-14 wide; the floor above is cut away over every tread so the standing
+##      headroom over each tread nose is >= 32 voxels (2.0 m), and a balustrade guards the opening;
+##   4. the household's furniture by room program (STRUCTURES.md §5), wealth and role (BuildingPlan.interior).
+## Every piece is tried at candidate spots in a seeded order; one is kept only if, with it in place, the
+## capsule can still walk from the front door to every room, the stair foot and every piece already
+## placed (a "use point" in front of it), and each room keeps a fair share of its clear standing area.
+## A piece that fits nowhere is simply left out (the log says so). Deterministic in the plan alone.
+
+const CAP_H := 26
+const STEP := 4
+const HEAD := 32                 # standard headroom over floors, treads and through doors (SCALE.md H1)
+const HEARTH_CLEAR := 10         # kept clear of furniture in front of a hearth
+const REACH := 8                 # a use point is served by a reachable capsule centre this close
+const KEEP_ROOM := 0.4           # each room keeps >= this share of its open standing area once furnished
+## Capsule disc (radius 4.47 on cell centres): half-width of each row dz = -4..4.
+const DISC := [2, 3, 4, 4, 4, 4, 4, 3, 2]
+
+var c: CottageBuilder
+var vol: VoxelVolume
+var plan: BuildingPlan
+var host: InteriorHost
+var kit: BedroomKit
+var rng := RandomNumberGenerator.new()
+var wealth := &"common"
+var role := &"farmer"
+var household := 2
+var notes: PackedStringArray = []
+
+var _solid := PackedByteArray()
+var _glass := PackedByteArray()          # window panes and leads: nothing stands or hangs in front of them
+var gx0 := 0                     # grid: columns [gx0, gx0 + gw) x [gz0, gz0 + gd)
+var gz0 := 0
+var gw := 0
+var gd := 0
+## Floors: &"g" ground, &"u" upper. Each {y (stand level), floor, walk, occ (0 free, 1 taken, 2 keep
+## clear), clear (headroom from y), targets [[Vector2i...] alternatives], seed, rooms {name: Rect2i},
+## base {room: reachable centres before furniture}}
+var fl := {}
+var stair := {}
+var _why := {}
+var _g0 := {}
+
+
+func _init(builder: CottageBuilder) -> void:
+	c = builder
+	vol = builder.vol
+	plan = builder.plan
+	host = InteriorHost.new(vol, InteriorHost.aliased(builder.pal._kit))
+	kit = BedroomKit.new(host)
+	var it: Dictionary = plan.interior
+	rng.seed = hash([int(it.get("seed", plan.seed)), &"interior"])
+	wealth = it.get("wealth", &"common")
+	role = it.get("role", &"farmer")
+	household = int(it.get("household", 2))
+	_solid.resize(256)
+	var e: Array = builder.pal.get("_entries")
+	for i in range(1, mini(256, e.size())):
+		_solid[i] = 1 if float(e[i][1]) <= 0.0 else 0
+	_glass.resize(256)
+	for g: StringName in [builder._m.pane, builder._m.lead]:
+		for id: int in builder.pal.groups[g]:
+			_glass[id] = 1
+
+
+func build() -> void:
+	var G := c.y0 + 7
+	gx0 = c.x0 - plan.bay - 2
+	gz0 = c.rz0 - 2
+	gw = (c.x1 + plan.bay + 3) - gx0
+	gd = (maxi(c.z1, c.rz1) + 2 * plan.bay + 3) - gz0
+	var rooms := {main = Rect2i(c.x0 + 1, c.z0 + 1, c.x1 - c.x0 - 1, c.z1 - c.z0 - 1)}
+	if not plan.wing.is_empty():
+		var wl: int = int(plan.wing.bays) * plan.bay
+		var wx0 := c.x0 if plan.wing.side == &"west" else c.x1 - wl
+		rooms.wing = Rect2i(wx0 + 1, c.z1 + 2, wl - 1, int(plan.wing.depth) * plan.bay - 2)
+	if not plan.lean_to.is_empty():
+		var l: Dictionary = plan.lean_to
+		var dep: int = l.depth
+		var xlo := c.x1 if l.side == &"east" else c.x0 - dep
+		var lz0 := c.z0 + int(l.z_lo_bays) * plan.bay
+		rooms.lean = Rect2i(xlo + 1, lz0 + 1, dep - 1, c.z1 - lz0 - 1)
+	fl[&"g"] = _floor(G, rooms)
+	var doors: Array = c.anchors.get(&"doors", [])
+	var front: Dictionary = doors[0] if not doors.is_empty() and doors[0].kind == &"front" else {}
+	fl.g.seed = Vector2i(front.at.x, front.at.z - 7) if not front.is_empty() else rooms.main.get_center()
+	if c._up_h > 0:
+		fl[&"u"] = _floor(c._y_up, {up = Rect2i(c.x0 + 1, c.rz0 + 1, c.x1 - c.x0 - 1, c.rz1 - c.rz0 - 1)})
+	_scan(&"g")
+	if fl.has(&"u"):
+		_scan(&"u")
+	# 1. Hearth.
+	_hearth()
+	_rescan(&"g", Rect2i(gx0, gz0, gw, gd))
+	if fl.has(&"u"):
+		_rescan(&"u", Rect2i(gx0, gz0, gw, gd))
+	# 2. Keep-clear zones: inside every doorway, and the leaf's swing.
+	for d: Dictionary in doors:
+		var n: Vector3i = d.n
+		var at: Vector3i = d.at
+		var half := int(d.w) / 2 + 2
+		for k in range(1, 15):
+			for u in range(-half, half + 1):
+				var p := Vector2i(at.x, at.z) - Vector2i(n.x, n.z) * k + Vector2i(absi(n.z), absi(n.x)) * u
+				_mark(&"g", p, 2, false)
+				if d.kind != &"front":
+					_mark(&"g", Vector2i(at.x, at.z) + Vector2i(n.x, n.z) * (k + 1) + Vector2i(absi(n.z), absi(n.x)) * u, 2, false)
+		_target(&"g", [Vector2i(at.x, at.z) - Vector2i(n.x, n.z) * 6], StringName("door_" + d.kind))
+		if d.kind != &"front":
+			_target(&"g", [Vector2i(at.x, at.z) + Vector2i(n.x, n.z) * 7], StringName("in_" + d.kind))
+		if d.has("hinge"):
+			var h: Vector3i = d.hinge
+			for j in range(0, int(d.w) + 1):
+				_mark(&"g", Vector2i(h.x, h.z - j), 1, false)
+	# 3. Stairs.
+	if fl.has(&"u"):
+		_stairs()
+	_rescan(&"g", Rect2i(gx0, gz0, gw, gd))
+	if fl.has(&"u"):
+		_rescan(&"u", Rect2i(gx0, gz0, gw, gd))
+	for f: StringName in fl:
+		_baseline(f)
+	# 4. Furniture.
+	_furnish()
+	c.anchors[&"stairs"] = [stair] if not stair.is_empty() else []
+	c.anchors[&"uses"] = _uses()
+	c.anchors[&"lamps"] = host.anchors.lamps.duplicate()
+	c.anchors[&"candles"] = host.anchors.candles.duplicate()
+	c.anchors[&"hearth"] = host.anchors.hearth.duplicate()
+	c.anchors[&"interior_log"] = notes
+
+
+# ======================================================================= grid
+
+func _floor(y: int, rooms: Dictionary) -> Dictionary:
+	var n := gw * gd
+	var f := {y = y, rooms = rooms, targets = [], kinds = [], seed = Vector2i(), base = {}}
+	for k: String in ["floor", "walk", "occ"]:
+		var a := PackedByteArray()
+		a.resize(n)
+		f[k] = a
+	var cl := PackedInt32Array()
+	cl.resize(n)
+	f.clear = cl
+	return f
+
+
+func _in(p: Vector2i) -> bool:
+	return p.x >= gx0 and p.y >= gz0 and p.x < gx0 + gw and p.y < gz0 + gd
+
+
+func _i(p: Vector2i) -> int:
+	return (p.y - gz0) * gw + (p.x - gx0)
+
+
+func _s(x: int, y: int, z: int) -> bool:
+	return _solid[vol.get_voxel(x, y, z)] == 1
+
+
+func _scan(f: StringName) -> void:
+	_rescan(f, Rect2i(gx0, gz0, gw, gd))
+
+
+## Re-reads floor / headroom / walkability of the columns in r at floor f from the volume.
+func _rescan(f: StringName, r: Rect2i) -> void:
+	var F: Dictionary = fl[f]
+	var y: int = F.y
+	var rr := r.intersection(Rect2i(gx0, gz0, gw, gd))
+	for z in range(rr.position.y, rr.end.y):
+		for x in range(rr.position.x, rr.end.x):
+			var i := _i(Vector2i(x, z))
+			var flo := _s(x, y - 1, z)
+			var k := 0
+			while k < 64 and not _s(x, y + k, z):
+				k += 1
+			F.clear[i] = k
+			F.floor[i] = 1 if flo else 0
+			var ok := flo
+			if ok and k < CAP_H:
+				for kk in range(maxi(k, STEP), CAP_H):
+					if _s(x, y + kk, z):
+						ok = false
+						break
+			F.walk[i] = 1 if ok else 0
+
+
+func _mark(f: StringName, p: Vector2i, v: int, only_free := true) -> void:
+	if not _in(p):
+		return
+	var F: Dictionary = fl[f]
+	var i := _i(p)
+	if only_free and F.occ[i] != 0:
+		return
+	if v == 2 and F.occ[i] == 1:
+		return
+	F.occ[i] = v
+
+
+func _target(f: StringName, alts: Array, kind := &"") -> void:
+	(fl[f].targets as Array).append(alts)
+	(fl[f].kinds as Array).append(kind)
+
+
+## Capsule centres: cells where the whole disc is walkable (separable: row runs, then the disc's rows).
+func _centres(f: StringName, walk: PackedByteArray) -> PackedByteArray:
+	var run := PackedInt32Array()    # per cell: walkable run length centred test via prefix sums per row
+	run.resize(gw * gd)
+	var pre := PackedInt32Array()
+	pre.resize(gw + 1)
+	var hw := [PackedByteArray(), PackedByteArray(), PackedByteArray()]   # half-width 2, 3, 4
+	for h in 3:
+		hw[h].resize(gw * gd)
+	for z in gd:
+		pre[0] = 0
+		for x in gw:
+			pre[x + 1] = pre[x] + walk[z * gw + x]
+		for x in gw:
+			for h in 3:
+				var r := h + 2
+				if x - r >= 0 and x + r < gw and pre[x + r + 1] - pre[x - r] == 2 * r + 1:
+					hw[h][z * gw + x] = 1
+	var out := PackedByteArray()
+	out.resize(gw * gd)
+	for z in range(4, gd - 4):
+		for x in range(4, gw - 4):
+			var ok := true
+			for dz in range(-4, 5):
+				if hw[DISC[dz + 4] - 2][(z + dz) * gw + x] == 0:
+					ok = false
+					break
+			if ok:
+				out[z * gw + x] = 1
+	return out
+
+
+## Reachable capsule centres on floor f from its seed (the nearest centre to it).
+func _reach(f: StringName, walk: PackedByteArray) -> PackedByteArray:
+	var cen := _centres(f, walk)
+	var seen := PackedByteArray()
+	seen.resize(gw * gd)
+	var s: Vector2i = fl[f].seed
+	var best := -1
+	var bd := 1 << 30
+	for dz in range(-10, 11):
+		for dx in range(-10, 11):
+			var p := s + Vector2i(dx, dz)
+			if _in(p) and cen[_i(p)] == 1 and dx * dx + dz * dz < bd:
+				bd = dx * dx + dz * dz
+				best = _i(p)
+	if best < 0:
+		return seen
+	var q := PackedInt32Array([best])
+	seen[best] = 1
+	var h := 0
+	while h < q.size():
+		var i := q[h]
+		h += 1
+		var x := i % gw
+		var z := i / gw
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var xx := x + d.x
+			var zz := z + d.y
+			if xx < 0 or zz < 0 or xx >= gw or zz >= gd:
+				continue
+			var j := zz * gw + xx
+			if seen[j] == 0 and cen[j] == 1:
+				seen[j] = 1
+				q.append(j)
+	return seen
+
+
+func _served(seen: PackedByteArray, p: Vector2i, reach := REACH) -> bool:
+	for dz in range(-reach, reach + 1):
+		for dx in range(-reach, reach + 1):
+			if dx * dx + dz * dz > reach * reach:
+				continue
+			var q := p + Vector2i(dx, dz)
+			if _in(q) and seen[_i(q)] == 1:
+				return true
+	return false
+
+
+func _count(seen: PackedByteArray, r: Rect2i) -> int:
+	var n := 0
+	var rr := r.intersection(Rect2i(gx0, gz0, gw, gd))
+	for z in range(rr.position.y, rr.end.y):
+		for x in range(rr.position.x, rr.end.x):
+			n += seen[_i(Vector2i(x, z))]
+	return n
+
+
+func _baseline(f: StringName) -> void:
+	var seen := _reach(f, fl[f].walk)
+	for k: String in fl[f].rooms:
+		fl[f].base[k] = _count(seen, fl[f].rooms[k])
+
+
+## Would floor f still work with these cells made unwalkable (and these targets added)?
+func _ok(f: StringName, cells: Array, extra_targets: Array = []) -> bool:
+	var F: Dictionary = fl[f]
+	var walk: PackedByteArray = F.walk.duplicate()
+	for p: Vector2i in cells:
+		if _in(p):
+			walk[_i(p)] = 0
+	var seen := _reach(f, walk)
+	for alts: Array in (F.targets as Array) + extra_targets:
+		var any := false
+		for p: Vector2i in alts:
+			if _served(seen, p):
+				any = true
+				break
+		if not any:
+			return false
+	for k: String in F.rooms:
+		var b: int = F.base.get(k, 0)
+		# Keep a share of the room's open standing area, and never less than the standard (SCALE.md R1:
+		# 0.75 m2 of capsule centres in a room, 0.5 m2 in an outshot store) where the room has it to give.
+		var need := maxi(int(b * KEEP_ROOM), mini(128 if k == "lean" else 192, int(b * 0.6)))
+		if b > 0 and _count(seen, F.rooms[k]) < need:
+			return false
+	return true
+
+
+func _uses() -> Array:
+	var out: Array = []
+	for f: StringName in fl:
+		for i in (fl[f].targets as Array).size():
+			out.append({floor = f, y = fl[f].y, at = fl[f].targets[i], kind = fl[f].kinds[i]})
+	return out
+
+
+# ======================================================================= hearth
+
+func _hearth() -> void:
+	var ch: Dictionary = plan.chimney
+	if ch.side == &"":
+		return
+	var G: int = fl.g.y
+	var zc := (c.rz0 + c.rz1) / 2
+	if ch.get("style", &"gable") == &"ridge":
+		# A fire cut into the south face of the stack that already rises from the floor.
+		var xc := c.x0 + int(ch.get("bay_line", 1)) * plan.bay
+		var hx: int = ch.stack_half
+		var hz: int = maxi(3, int(ch.stack_depth) / 2 + 1)
+		var zf := zc + hz + 1
+		for x in range(xc - hx + 1, xc + hx + 1):
+			for y in range(G, G + 12):
+				for z in range(zf - 2, zf + 1):
+					vol.set_voxel(x, y, z, 0)
+			for z in range(zf - 2, zf + 1):
+				vol.set_voxel(x, G - 1, z, c._chim(x, G - 1, z))
+		for x in range(xc - hx, xc + hx + 2):            # mantel
+			vol.set_voxel(x, G + 12, zf + 1, c._timber(x, G + 12, zf + 1, false))
+		_fire(Vector3i(xc - hx + 1, G, zf - 2), _X, _Z, 2 * hx, 3)
+		for x in range(xc - hx - 1, xc + hx + 3):
+			for z in range(zc - hz - 2, zf + 2):
+				_mark(&"g", Vector2i(x, z), 1, false)
+			for z in range(zf + 2, zf + 2 + HEARTH_CLEAR):
+				_mark(&"g", Vector2i(x, z), 2, true)
+		_target(&"g", [Vector2i(xc, zf + 7)], &"hearth")
+		host.anchors.hearth.append(Vector3(xc + 0.5, G + 3, zf - 1))
+		return
+	# Inglenook against a gable stack: stone cheeks and back, a timber mantel beam, a hood narrowing up
+	# into the wall, a stone hearth, the fire, a pot on a chain.
+	var east: bool = ch.side == &"east"
+	var half: int = ch.breast_half
+	var wdt := 2 * half + 2
+	var dep := 7
+	var za := zc - half
+	var gx := c.x1 - 1 if east else c.x0 + 1          # first interior column off the gable
+	var out := -1 if east else 1                       # into the room
+	var top := G + mini(30, c._plate - 9)
+	for i in wdt:
+		var z := za + i
+		for j in dep:
+			var x := gx + out * j
+			var cheek := i <= 1 or i >= wdt - 2
+			for y in range(G - 1, top + 1):
+				var k := y - G
+				var hood := k >= 19 and j <= dep - 1 - (k - 19) / 2
+				var put := false
+				if y == G - 1:
+					put = true                              # hearth stone
+				elif cheek and k < 19:
+					put = true
+				elif j == 0 and k < 19:
+					put = true                              # fire back
+				elif hood or k == 18:
+					put = true
+				if put:
+					var is_mantel := k >= 17 and k <= 18 and j >= dep - 2
+					vol.set_voxel(x, y, z, c._timber(x, y, z, false) if is_mantel else c._chim(x, y, z))
+				elif k >= 0 and k < 19:
+					vol.set_voxel(x, y, z, 0)
+	_fire(Vector3i(gx + out * 1, G, za + 2), Vector3i(0, 0, 1), Vector3i(out, 0, 0), wdt - 4, 4)
+	# Fire-irons: a crane arm and a pot.
+	var px := gx + out * 3
+	for y in range(G + 7, G + 17):
+		vol.set_voxel(px, y, zc, c.pal.groups[c._m.iron][0])
+	for y in range(G + 4, G + 8):
+		for dz in range(-2, 3):
+			for dx in range(-2, 3):
+				if absi(dx) + absi(dz) < 4:
+					vol.set_voxel(px + dx, y, zc + dz, c.pal.groups[c._m.iron][1 if y > G + 5 else 0])
+	for j in range(-1, dep + 1):
+		for i in range(-1, wdt + 1):
+			_mark(&"g", Vector2i(gx + out * j, za + i), 1, false)
+	# The hearth's front is kept clear (a table or a bench drawn up against the fire read as clutter in
+	# the captures, and the fire's use point needs a body's room): HEARTH_CLEAR deep, the inglenook's width.
+	for j in range(dep + 1, dep + 1 + HEARTH_CLEAR):
+		for i in range(0, wdt):
+			_mark(&"g", Vector2i(gx + out * j, za + i), 2, true)
+	_target(&"g", [Vector2i(gx + out * (dep + 6), zc)], &"hearth")
+	host.anchors.hearth.append(Vector3(gx + out * 2 + 0.5, G + 3, zc + 0.5))
+
+
+## Logs and embers in a fire bed of w x dep from o (a along, d into the room's back).
+func _fire(o: Vector3i, a: Vector3i, d: Vector3i, w: int, dep: int) -> void:
+	for i in range(1, w - 1):
+		for j in dep:
+			var p := o + a * i + d * j
+			var r := VoxelVolume.hash3(p.x, p.y, p.z)
+			if j == 1 or j == 2:
+				host.put(p.x, p.y, p.z, &"wood", 1 if r < 0.5 else 0)
+				if r > 0.35:
+					host.put(p.x, p.y + 1, p.z, &"ember", 0 if r > 0.7 else 1)
+			elif r > 0.5:
+				host.put(p.x, p.y, p.z, &"ember", 1)
+
+
+# ======================================================================= stairs
+
+const _X := Vector3i(1, 0, 0)
+const _Z := Vector3i(0, 0, 1)
+
+
+func _stairs() -> void:
+	var G: int = fl.g.y
+	var U: int = fl.u.y
+	var R := U - G
+	var n := ceili(R / float(STEP))
+	var m := n - 1
+	var main: Rect2i = fl.g.rooms.main
+	var best: Dictionary = {}
+	var best_score := -1.0
+	var ncands := 0
+	# Widest first (SCALE.md S3): a 16-wide flight (1.0 m) gives the 9-wide capsule +-3.5 of side play, so
+	# a player coming in off the centre line climbs without meeting the screen; 14 and 12 only where a
+	# 16 does not fit (12 is the least: 10 cannot be walked off its centre line).
+	for W: int in [16, 14, 12]:
+		var cands: Array = []
+		for t: int in [5, 4]:
+			# Straight flights along x (with the ridge) and along z, against either wall or centred.
+			for ax in 2:
+				var along_lo := main.position.x if ax == 0 else main.position.y
+				var along_hi := (main.end.x if ax == 0 else main.end.y) - 1
+				var lat_lo := main.position.y if ax == 0 else main.position.x
+				var lat_hi := (main.end.y if ax == 0 else main.end.x) - 1
+				var run := m * t
+				if run + 2 > along_hi - along_lo + 1:
+					continue
+				# Against either wall, centred, and every 4 between (2043: a ridge stack's hearth front and
+				# the front door's keep-clear left a free band only between those three lines).
+				var lats: Array = [lat_lo, lat_hi - W + 1, (lat_lo + lat_hi - W + 1) / 2]
+				for l2 in range(lat_lo + 4, lat_hi - W + 1, 4):
+					if not l2 in lats:
+						lats.append(l2)
+				for l: int in lats:
+					for dir: int in [1, -1]:
+						var p0 := along_lo if dir > 0 else along_hi
+						var span := (along_hi - along_lo + 1) - run
+						for off in range(0, span, 4):
+							cands.append({kind = &"straight", ax = ax, dir = dir, l = l, p0 = p0 + dir * off, W = W, t = t})
+			# Quarter turns: a flight along x against a long wall, a landing in the corner, a flight
+			# along z against the gable, running away from that wall.
+			for zw: int in [0, 1]:
+				for xe: int in [0, 1]:
+					for m1 in range(2, m - 2):
+						cands.append({kind = &"quarter", zw = zw, xe = xe, m1 = m1, W = W, t = t})
+		_shuffle(cands)
+		ncands += cands.size()
+		var tried := 0
+		for cd: Dictionary in cands:
+			var s := _stair_layout(cd, G, U, n)
+			if s.is_empty():
+				continue
+			tried += 1
+			var score := _stair_score(s)
+			if score < 0.0:
+				_why["unreachable"] = _why.get("unreachable", 0) + 1
+			if score > best_score:
+				best_score = score
+				best = s
+			if tried >= 14 and best_score > 0.0:
+				break
+		if best_score > 0.0:
+			break
+	if best.is_empty():
+		notes.append("stairs: no layout fits (R %d, main %s, %d candidates: %s)" % [R, str(main), ncands, str(_why)])
+		return
+	_build_stair(best, G, U)
+	stair = {kind = best.kind, risers = n, rise = R / float(n), run = best.t, width = best.W,
+			foot = best.foot, top = best.top, treads = best.treads.size(),
+			path = best.treads.map(func(tr: Array) -> Vector3i: return Vector3i((tr[0] as Rect2i).get_center().x, int(tr[1]), (tr[0] as Rect2i).get_center().y))}
+
+
+func _shuffle(a: Array) -> void:
+	for i in range(a.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var t: Variant = a[i]
+		a[i] = a[j]
+		a[j] = t
+
+
+## Tread rects and heights for a candidate; {} if it does not fit (floor, occupancy, headroom).
+func _stair_layout(cd: Dictionary, G: int, U: int, n: int) -> Dictionary:
+	var main: Rect2i = fl.g.rooms.main
+	var W: int = cd.W
+	var t: int = cd.t
+	var R := U - G
+	var treads: Array = []                      # [Rect2i, stand height]
+	var arrive: Rect2i
+	var foot: Array = []                        # alternative approach points
+	if cd.kind == &"straight":
+		for k in range(1, n):
+			var a0: int = cd.p0 + (cd.dir * (k - 1) * t if cd.dir > 0 else -(k * t - 1))
+			treads.append([_rect(cd.ax, a0, cd.l, t, W), G + k * R / n])
+		var a_end: int = cd.p0 + (cd.dir * (n - 1) * t if cd.dir > 0 else -((n - 1) * t) - 11)
+		arrive = _rect(cd.ax, a_end, cd.l, 12, W)
+		var f0: Rect2i = treads[0][0]
+		var c0 := f0.get_center()
+		var dv := Vector2i(cd.dir, 0) if cd.ax == 0 else Vector2i(0, cd.dir)
+		foot = [c0 - dv * 8]      # a 4-deep first tread with a 7-high second behind it is climbed from in front only
+	else:
+		var m: int = n - 1
+		var m1: int = cd.m1
+		var north: bool = cd.zw == 0
+		var east: bool = cd.xe == 1
+		var zl := main.position.y if north else main.end.y - W
+		var xc := main.end.x - W if east else main.position.x
+		var dx := 1 if east else -1
+		var dz := 1 if north else -1
+		# Flight 1 runs along x toward the corner, ending at the landing (the corner square).
+		for k in range(1, m1 + 1):
+			var x := xc - (m1 - k + 1) * t if east else xc + W + (m1 - k) * t
+			treads.append([Rect2i(x, zl, t, W), G + k * R / n])
+		treads.append([Rect2i(xc, zl, W, W), G + (m1 + 1) * R / n])     # landing
+		var z_after := zl + W if north else zl - 1
+		for k in range(m1 + 2, n):
+			var j := k - (m1 + 2)
+			var z := z_after + j * t if north else z_after - (j + 1) * t + 1
+			treads.append([Rect2i(xc, z, W, t), G + k * R / n])
+		var zn := z_after + (m - m1 - 1) * t if north else z_after - (m - m1 - 1) * t - 11
+		arrive = Rect2i(xc, zn, W, 12)
+		var f0: Rect2i = treads[0][0]
+		var c0 := f0.get_center()
+		foot = [c0 - Vector2i(dx * 8, 0)]
+	# The foot is approached inside the hall: a flight run up from a gable wall had its foot behind that
+	# wall, in the outshot (2031, 2035, 2054: the planner saw it served through the outshot's doorway, and
+	# the player met a wall). A capsule (radius 4.5) has to stand there.
+	if not main.grow(-4).has_point(foot[0]):
+		_why["foot_out"] = _why.get("foot_out", 0) + 1
+		return {}
+	# Fit: every tread column has floor, is free, and has headroom over the tread once the floor above
+	# is cut away there; the arrival is upper floor with headroom; all inside the main range.
+	for tr: Array in treads:
+		var r: Rect2i = tr[0]
+		if not main.encloses(r):
+			_why["outside"] = _why.get("outside", 0) + 1
+			return {}
+		for z in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				var i := _i(Vector2i(x, z))
+				if fl.g.floor[i] == 0 or fl.g.occ[i] != 0 or fl.g.clear[i] < U - G - 2:
+					_why["ground"] = _why.get("ground", 0) + 1
+					return {}
+				if (U - int(tr[1])) + int(fl.u.clear[i]) < HEAD:
+					_why["headroom"] = _why.get("headroom", 0) + 1
+					return {}
+	if not Rect2i(fl.u.rooms.up).encloses(arrive):
+		_why["arrive_out"] = _why.get("arrive_out", 0) + 1
+		return {}
+	for z in range(arrive.position.y, arrive.end.y):
+		for x in range(arrive.position.x, arrive.end.x):
+			var i := _i(Vector2i(x, z))
+			if fl.u.floor[i] == 0 or fl.u.clear[i] < HEAD - 2:
+				_why["arrive_low"] = _why.get("arrive_low", 0) + 1
+				return {}
+	var cells: Array = []
+	var on_tread := {}
+	for tr: Array in treads:
+		var r: Rect2i = tr[0]
+		for z in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				cells.append(Vector2i(x, z))
+				on_tread[Vector2i(x, z)] = true
+	# Boxed stair (scale fix): the capsule is 9 across, and its head and its step-up need CAP_H + STEP clear
+	# over the whole disc, not only over the tread under its centre. On an open-sided flight a player
+	# walking off the centre line hangs part of the body out past the strings and lifts its head into the
+	# edge of the floor above; the release controller stalled there mid-flight. So every open side of the
+	# flight is closed by a boarded screen from the ground floor up to the floor above (a boxed cottage
+	# stair): the body stays over the treads, where the floor above is cut away. The entry at the foot and
+	# the arrival stay open; walls already close the other sides. The loft keeps its floor (no wider well).
+	var screen: Array = []
+	var f0r: Rect2i = treads[0][0]
+	var c0f := f0r.get_center()
+	var fp: Vector2i = foot[0]
+	var back := Vector2i(signi(fp.x - c0f.x), signi(fp.y - c0f.y))
+	var entry := Rect2i(f0r.position + back, f0r.size).grow_individual(absi(back.y), absi(back.x), absi(back.y), absi(back.x))   # no newel posts at the entry corners: a body coming in off-centre caught on them
+	var seen_s := {}
+	for tr: Array in treads:
+		var r: Rect2i = tr[0]
+		for z in range(r.position.y - 1, r.end.y + 1):
+			for x in range(r.position.x - 1, r.end.x + 1):
+				var p := Vector2i(x, z)
+				if on_tread.has(p) or seen_s.has(p) or entry.has_point(p) or arrive.has_point(p):
+					continue
+				if not main.has_point(p) or not _in(p) or fl.g.floor[_i(p)] == 0:
+					continue
+				seen_s[p] = true
+				screen.append(p)
+	var top := arrive.get_center()
+	return {kind = cd.kind, W = W, t = cd.t, treads = treads, arrive = arrive, foot = foot, top = top, cells = cells,
+			screen = screen}
+
+
+func _rect(ax: int, a0: int, l: int, run: int, W: int) -> Rect2i:
+	return Rect2i(a0, l, run, W) if ax == 0 else Rect2i(l, a0, W, run)
+
+
+## Higher is better: ground-floor standing area kept (with the foot reachable), upper floor reachable
+## from the arrival. -1 = unusable.
+func _stair_score(s: Dictionary) -> float:
+	var walk: PackedByteArray = fl.g.walk.duplicate()
+	for p: Vector2i in s.cells + s.screen:
+		walk[_i(p)] = 0
+	var seen := _reach(&"g", walk)
+	var foot_ok := false
+	for p: Vector2i in s.foot:
+		if _in(p) and _served(seen, p, 3):
+			foot_ok = true
+	if not foot_ok:
+		return -1.0
+	# The stair must not cut the ground floor in two: every room keeps most of its open floor.
+	if _g0.is_empty():
+		var s0 := _reach(&"g", fl.g.walk)
+		for k: String in fl.g.rooms:
+			_g0[k] = _count(s0, fl.g.rooms[k])
+	for k: String in fl.g.rooms:
+		if _count(seen, fl.g.rooms[k]) < int(_g0[k] * (0.55 if k == "main" else 0.8)):
+			return -1.0
+	for alts: Array in fl.g.targets:
+		var any := false
+		for p: Vector2i in alts:
+			any = any or _served(seen, p)
+		if not any:
+			return -1.0
+	var g := _count(seen, fl.g.rooms.main)
+	var uw: PackedByteArray = fl.u.walk.duplicate()
+	for p: Vector2i in s.cells:
+		uw[_i(p)] = 0
+	var save: Vector2i = fl.u.seed
+	fl.u.seed = s.top
+	var useen := _reach(&"u", uw)
+	fl.u.seed = save
+	var u := _count(useen, fl.u.rooms.up)
+	if u == 0:
+		return -1.0
+	# A flight run up across a window reads wrong (treads cutting the glass): count the treads with glass
+	# beside them, between the tread and head height, and prefer layouts with none.
+	var crossed := 0
+	for tr: Array in s.treads:
+		var r: Rect2i = tr[0]
+		var yt: int = tr[1]
+		var hit := false
+		for z in range(r.position.y - 1, r.end.y + 1):
+			for x in range(r.position.x - 1, r.end.x + 1):
+				if hit or r.has_point(Vector2i(x, z)):
+					continue
+				for k in range(0, 28, 3):
+					if _glass[vol.get_voxel(x, yt + k, z)] == 1:
+						hit = true
+						break
+		if hit:
+			crossed += 1
+	return (g + u * 1.2) * (1.0 + (0.15 if s.t == 5 else 0.0) + (0.1 if s.W >= 12 else 0.0)) / (1.0 + 0.03 * crossed)
+
+
+func _build_stair(s: Dictionary, G: int, U: int) -> void:
+	var holes := {}
+	for tr: Array in s.treads:
+		var r: Rect2i = tr[0]
+		var top: int = tr[1]
+		for z in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				holes[Vector2i(x, z)] = true
+				for y in range(G - 1, top):
+					var edge := x == r.position.x or x == r.end.x - 1 or z == r.position.y or z == r.end.y - 1
+					if y == top - 1:
+						vol.set_voxel(x, y, z, c.pal.pick(c._m.floor, x, 2, z / 3))     # tread
+					elif edge:
+						vol.set_voxel(x, y, z, c._timber(x, y, z, false))              # strings and risers
+					else:
+						vol.set_voxel(x, y, z, c.pal.pick(c._m.floor, x, 1, z))
+				vol.set_voxel(x, U - 1, z, 0)                                           # the floor above, cut away
+	for p: Vector2i in s.screen:                     # the boxed stair's screen (see _stair_layout)
+		for y in range(G, U - 1):
+			var post := posmod(p.x + p.y, 8) == 0 or y == U - 2
+			vol.set_voxel(p.x, y, p.y, c._timber(p.x, y, p.y, y != U - 2) if post else c.pal.pick(c._m.floor, p.x + p.y, y, 2))
+	# Balustrade on the upper floor round the opening, open where you arrive.
+	var arrive: Rect2i = s.arrive
+	var rail := {}
+	for p: Vector2i in holes:
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q := p + d
+			if holes.has(q) or arrive.grow(1).has_point(q) or not _in(q):
+				continue
+			if fl.u.floor[_i(q)] == 1 and not _s(q.x, U + 8, q.y):
+				rail[q] = true
+	for q: Vector2i in rail:
+		var post := posmod(q.x + q.y, 3) == 0
+		for k in range(0, 15):
+			if post or k == 7 or k >= 13:
+				vol.set_voxel(q.x, U + k, q.y, c._timber(q.x, U + k, q.y, post))
+	for p: Vector2i in s.cells + s.screen:
+		_mark(&"g", p, 1, false)
+	for p: Vector2i in holes:
+		_mark(&"u", p, 1, false)
+	for q: Vector2i in rail:
+		_mark(&"u", q, 1, false)
+	_target(&"g", s.foot, &"stair_foot")
+	fl.u.seed = s.top
+	for z in range(arrive.position.y, arrive.end.y):
+		for x in range(arrive.position.x, arrive.end.x):
+			_mark(&"u", Vector2i(x, z), 2, false)
+	# Keep the approach to the foot clear: a capsule standing there (radius 4.5) and a step round it.
+	for p: Vector2i in s.foot:
+		for dz in range(-6, 7):
+			for dx in range(-6, 7):
+				_mark(&"g", p + Vector2i(dx, dz), 2, true)
+
+
+# ======================================================================= furnishing
+
+## Room programs (STRUCTURES.md §5): hall/kitchen below, chambers above; the role's workplace in the
+## lean-to when there is one. Counts and extras scale with wealth.
+func _furnish() -> void:
+	var rich := wealth == &"wealthy"
+	var poor := wealth == &"poor"
+	var two := fl.has(&"u") and not stair.is_empty()
+	var sleep_f := &"u" if two else &"g"
+	var sleep_room := &"up" if two else (&"wing" if fl.g.rooms.has("wing") else &"main")
+	var lean_big: bool = fl.g.rooms.has("lean") and fl.g.base.get("lean", 0) >= 400
+	var work_room := &"lean" if lean_big else (&"wing" if fl.g.rooms.has("wing") and two else &"main")
+	# Hall: a table with seats, near the hearth (in a one-room house the beds claim their walls first).
+	if two:
+		_table_group(&"g", &"main", rich, poor)
+	# Beds: the couple's, then the rest of the household, in the chambers first, then the wing, then the hall.
+	var rooms: Array = []
+	if two:
+		rooms.append([&"u", &"up"])
+	if fl.g.rooms.has("wing"):
+		rooms.append([&"g", &"wing"])
+	rooms.append([&"g", &"main"])
+	# What each sleeper gets, by what the plan has room for (SCALE.md R6): the couple a double, the
+	# children bunks (two to a bunk), anyone else a single; where none of those fits, a box bed (a
+	# double shut in a cupboard, for the couple) or a straw pallet on the floor (one sleeper, 4 high, so
+	# it never closes a passage). A small plan thus sleeps its whole household (V12).
+	var placed := 0
+	var want := household
+	while placed < want:
+		var rem := want - placed
+		var kinds: Array = []
+		if placed == 0 and rem >= 2:
+			kinds = [&"bed_double", &"bed_box", &"bed_bunk", &"bed", &"bed_pallet"]
+		elif rem >= 2:
+			kinds = [&"bed_bunk", &"bed", &"bed_pallet"]
+		else:
+			kinds = [&"bed", &"bed_pallet"]
+		var got := &""
+		for kind: StringName in kinds:
+			if _sleep_piece(kind, rooms, poor, placed):
+				got = kind
+				break
+		if got == &"":
+			# The household is bounded by what the plan can sleep (SCALE.md R6): the plan's household is
+			# set to the sleepers placed, and the log says so (the harness counts these, WALKABILITY.md).
+			notes.append("household bounded: %d of %d sleep here (no room for a bed %d)" % [placed, household, placed + 1])
+			if placed > 0:
+				plan.interior.household = placed
+				household = placed
+			break
+		placed += 2 if got in [&"bed_double", &"bed_box", &"bed_bunk"] else 1
+	if not two:
+		# A one-room cottage under ~13 m2 (4 x 3 bays) takes its table against a wall: the free-standing
+		# table and its benches (23 deep) left no floor for the rest of the household's things (V11).
+		var mr: Rect2i = fl.g.rooms.main
+		if mr.size.x * mr.size.y < 13 * 256:
+			_wall_table_any(&"g", &"main", poor)
+		if not notes[-1].begins_with("table g at"):
+			_table_group(&"g", &"main", rich, poor)
+	if notes[-1] == "table g: no place":
+		_table_group(&"g", &"main", rich, true, true)   # a small table for two, then
+	# Storage and washing by the beds.
+	_wall(sleep_f, sleep_room, 14, 10, 11, _chest, &"chest", _far_from_door(sleep_f))
+	if not poor:
+		_wall(sleep_f, sleep_room, 13, 8, 20, _washstand, &"washstand", _far_from_door(sleep_f))
+	if rich:
+		_wall(sleep_f, sleep_room, 20, 11, 37, _wardrobe, &"wardrobe", _far_from_door(sleep_f))
+		_wall(sleep_f, sleep_room, 14, 10, 11, _chest, &"chest", _far_from_door(sleep_f))
+	if not poor:
+		_wall(&"g", &"main", 16, 6, 28, _dresser, &"dresser", _near_hearth(false))
+	_wall(&"g", &"main", 14, 3, 24, _shelf, &"shelf", _near_hearth(false))
+	# The trade.
+	_workplace(work_room)
+	# Stores by the door, a peg rail with cloaks, a rug, lights, herbs drying.
+	_wall(&"g", &"main", 11, 11, 12, _barrel, &"barrel", _near_door())
+	_wall(&"g", &"main", 14, 3, 25, _pegs, &"pegs", _near_door())
+	_rug(&"g", &"main")                      # a rag rug: the poor make theirs from worn-out clothes
+	if two and not poor:
+		_rug(&"u", &"up")
+	if rich and rng.randf() < 0.7:
+		_free_small(&"g", &"main", 20, 16, 6, _cat, &"cat")
+	# A plate shelf high on the hall wall (and a shelf of odds and ends in the chamber): over head
+	# height, so it costs no floor (a small cottage keeps its crockery up out of the way).
+	_high_shelf(&"g", &"main", _near_hearth(false))
+	if two:
+		_high_shelf(&"u", &"up", _far_from_door(&"u"))
+	else:
+		_high_shelf(&"g", &"main", _far_from_door(&"g"))   # and one over the beds in a one-room cottage
+	_lights(two)
+
+
+## One sleeping piece of `kind` on the first floor/room in `rooms` that takes it. Notes "<kind> <f> at".
+func _sleep_piece(kind: StringName, rooms: Array, poor: bool, placed: int) -> bool:
+	for fr: Array in rooms:
+		var f: StringName = fr[0]
+		var room: StringName = fr[1]
+		var score := _far_from_door(f)
+		match kind:
+			&"bed_double":
+				if _wall(f, room, 24, 32, 19, _bed.bind(&"patch" if not poor else &"plain", 22), kind, score):
+					return true
+			&"bed":
+				var w := 14 if placed < 3 else 12
+				var cover: StringName = [&"patch", &"plain", &"fur"][rng.randi() % 3] if not poor else &"plain"
+				if _wall(f, room, w + 2, 30, 19, _bed.bind(cover, w), kind, score):
+					return true
+			&"bed_bunk":
+				if _wall(f, room, 16, 31, 38, _bunk, kind, score):
+					return true
+			&"bed_box":
+				if _wall(f, room, 20, 31, 30, _box_bed.bind(&"patch" if not poor else &"plain"), kind, score):
+					return true
+			&"bed_pallet":
+				if _wall(f, room, 12, 26, 3, _pallet.bind(&"plain" if poor else &"patch"), kind, score):
+					return true
+	return false
+
+
+func _workplace(room: StringName) -> void:
+	match role:
+		&"carpenter":
+			_wall(&"g", room, 22, 9, 16, _workbench, &"workbench", _any())
+			_wall(&"g", room, 12, 4, 30, _plank_stack, &"planks", _any())
+		&"weaver":
+			_wall(&"g", room, 20, 17, 27, _loom, &"loom", _any())
+			_wall(&"g", room, 8, 8, 8, _baskets, &"basket", _any())
+		&"cooper":
+			_wall(&"g", room, 11, 11, 12, _barrel, &"barrel", _any())
+			_wall(&"g", room, 11, 11, 12, _barrel, &"barrel", _any())
+			_wall(&"g", room, 22, 9, 16, _workbench, &"workbench", _any())
+		&"baker":
+			_wall(&"g", room, 18, 7, 10, _trough, &"trough", _any())
+			_wall(&"g", room, 12, 8, 9, _sacks, &"flour", _any())
+			_wall(&"g", room, 14, 3, 24, _shelf, &"shelf", _any())
+		&"fisher":
+			_wall(&"g", room, 18, 6, 28, _nets, &"nets", _any())
+			_wall(&"g", room, 8, 8, 8, _baskets, &"basket", _any())
+		_:
+			_wall(&"g", room, 14, 3, 30, _tools, &"tools", _any())
+			_wall(&"g", room, 12, 8, 9, _sacks, &"sacks", _any())
+			_wall(&"g", room, 10, 10, 10, _crate, &"crate", _any())
+
+
+# ---------- placement ----------
+
+## Scores: lower is better. p = the piece's footprint centre.
+func _any() -> Callable:
+	return func(_f: StringName, _p: Vector2) -> float: return 0.0
+
+
+func _near_hearth(_far: bool) -> Callable:
+	var h: Vector2 = Vector2(host.anchors.hearth[0].x, host.anchors.hearth[0].z) if not host.anchors.hearth.is_empty() else Vector2(fl.g.rooms.main.get_center())
+	return func(_f: StringName, p: Vector2) -> float: return p.distance_to(h)
+
+
+func _far_from_door(f: StringName) -> Callable:
+	var s: Vector2 = Vector2(fl[f].seed)
+	return func(_f: StringName, p: Vector2) -> float: return -p.distance_to(s)
+
+
+func _near_door() -> Callable:
+	var s: Vector2 = Vector2(fl.g.seed)
+	return func(_f: StringName, p: Vector2) -> float: return p.distance_to(s)
+
+
+## A piece with its back to a wall: w along the wall, dep out of it, h tall. `draw(o, a, d)` gets the
+## front-left-bottom corner o (at the floor's stand level), a along the piece, d toward the wall.
+func _wall(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Callable, kind: StringName, score: Callable) -> bool:
+	if not fl.has(f) or not fl[f].rooms.has(room):
+		return false
+	var F: Dictionary = fl[f]
+	var r: Rect2i = F.rooms[room]
+	var y: int = F.y
+	var cands: Array = []
+	var hw := 20 if h >= 20 else 6                  # low pieces (beds, chests) may stand under a window
+	for d: Vector2i in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+		var a := Vector2i(-d.y, d.x)                  # a = d x up: the piece's width runs this way
+		for z in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				var p0 := Vector2i(x, z)               # back-left cell, against the wall
+				if r.has_point(p0 + d) or not (_s(p0.x + d.x, y + 6, p0.y + d.y) and _s(p0.x + d.x, y + hw, p0.y + d.y)):
+					continue
+				var o := p0 - d * (dep - 1)
+				var cells: Array = []
+				var fits := true
+				for i in w:
+					var back := p0 + a * i
+					if not _in(back) or r.has_point(back + d) or not (_s(back.x + d.x, y + 6, back.y + d.y) and _s(back.x + d.x, y + hw, back.y + d.y)):
+						fits = false
+						break
+					for k in range(1, h + 2 if h >= 20 else 0):   # no tall piece or hanging over window glass (2003)
+						if _glass[vol.get_voxel(back.x + d.x, y + k, back.y + d.y)] == 1:
+							fits = false
+							break
+					if not fits:
+						break
+					for j in dep:
+						var q := o + a * i + d * j
+						if not r.has_point(q):
+							fits = false
+							break
+						var k := _i(q)
+						# Floor with room over it for the piece (not standing height: a bed or a chest
+						# goes under the eaves of a loft, where a person cannot stand).
+						if F.occ[k] != 0 or F.floor[k] == 0 or F.clear[k] < h + 1:
+							fits = false
+							break
+						cells.append(q)
+					if not fits:
+						break
+				if not fits:
+					continue
+				var front := o - d * 6 + a * (w / 2)
+				var centre := Vector2(o + a * (w - 1)) * 0.5 + Vector2(o + d * (dep - 1)) * 0.5
+				var bed := String(kind).begins_with("bed")
+				var mid := o + d * (dep / 2)
+				var sides: Array = []
+				if bed:
+					for q: Vector2i in [mid - a * 6, mid + a * (w - 1 + 6)]:
+						if r.has_point(q) and _in(q) and F.occ[_i(q)] != 1:
+							sides.append(q)
+				if _in(front) and F.occ[_i(front)] != 1:
+					cands.append([score.call(f, centre) + rng.randf() * 4.0, o, a, d, cells, [front] + (sides if not r.has_point(front) else [])])
+				elif bed:
+					# A bed is got into from either side as well as from its foot. Where the foot point is
+					# off the room's floor (verifier F6: in 2024's and 2055's 31-wide wing a 30-long bed's
+					# foot point fell past the far wall, so no bed went there and the household was bounded
+					# to one sleeper), its sides serve. A spot whose foot point is off the grid or occupied is
+					# tried after every other, without a draw from rng, so other houses furnish as before.
+					if not sides.is_empty():
+						cands.append([1000.0 + score.call(f, centre), o, a, d, cells, sides])
+	cands.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+	var tries := 0
+	for cd: Array in cands:
+		tries += 1
+		if tries > 90:
+			break
+		var cells: Array = cd[4]
+		# A piece no higher than a step is walked over (a rug, a low crate), but nobody walks over a bed:
+		# a straw pallet (3 high) laid across the way to 2062's double bed left that bed's use point on it.
+		var blocks := h > STEP or String(kind).begins_with("bed")
+		if not _ok(f, cells if blocks else [], [cd[5]]):
+			continue
+		var o: Vector2i = cd[1]
+		var a: Vector2i = cd[2]
+		var d: Vector2i = cd[3]
+		var bb := Rect2i(o, Vector2i.ONE)
+		for q: Vector2i in cells:
+			bb = bb.expand(q)
+		var before := _walk_copy(f, bb.grow(3))
+		draw.call(Vector3i(o.x, y, o.y), Vector3i(a.x, 0, a.y), Vector3i(d.x, 0, d.y))
+		for q: Vector2i in cells:
+			_mark(f, q, 1, false)
+		_target(f, cd[5], kind)
+		_rescan(f, bb.grow(3))
+		_overhang(f, bb.grow(3), before, cells, kind)
+		notes.append("%s %s at %s" % [kind, f, str(o)])
+		return true
+	notes.append("%s %s: no place in %s (%d spots, %d tried)" % [kind, f, room, cands.size(), tries])
+	return false
+
+
+func _walk_copy(f: StringName, r: Rect2i) -> Dictionary:
+	var out := {}
+	var rr := r.intersection(Rect2i(gx0, gz0, gw, gd))
+	for z in range(rr.position.y, rr.end.y):
+		for x in range(rr.position.x, rr.end.x):
+			out[Vector2i(x, z)] = fl[f].walk[_i(Vector2i(x, z))]
+	return out
+
+
+## Gate: a drawn piece may only close the floor it reserved. Columns that stopped being walkable outside
+## the footprint are an overhang (the planner's checks did not see them); counted in `overhangs` and
+## logged, so the harness fails it (WALKABILITY.md V13).
+var overhangs := 0
+
+
+func _overhang(f: StringName, r: Rect2i, before: Dictionary, cells: Array, kind: StringName) -> void:
+	var own := {}
+	for q: Vector2i in cells:
+		own[q] = true
+	var n := 0
+	for p: Vector2i in before:
+		if int(before[p]) == 1 and fl[f].walk[_i(p)] == 0 and not own.has(p):
+			n += 1
+	if n > 0:
+		overhangs += n
+		notes.append("overhang %s %s: %d columns outside its footprint" % [kind, f, n])
+
+
+## A free-standing piece (no wall behind it), axis-aligned w x dep.
+func _free_small(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Callable, kind: StringName) -> bool:
+	var F: Dictionary = fl[f]
+	var r: Rect2i = F.rooms[room]
+	var cands: Array = []
+	for z in range(r.position.y, r.end.y - dep, 2):
+		for x in range(r.position.x, r.end.x - w, 2):
+			var cells: Array = []
+			var fits := true
+			for j in dep:
+				for i in w:
+					var q := Vector2i(x + i, z + j)
+					var k := _i(q)
+					if F.occ[k] != 0 or F.walk[k] == 0 or F.clear[k] < h + 1:
+						fits = false
+						break
+					cells.append(q)
+				if not fits:
+					break
+			if fits:
+				cands.append([rng.randf(), Vector2i(x, z), cells])
+	cands.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+	for cd: Array in cands.slice(0, 20):
+		if not _ok(f, cd[2]):
+			continue
+		var o: Vector2i = cd[1]
+		var before := _walk_copy(f, Rect2i(o, Vector2i(w, dep)).grow(3))
+		draw.call(Vector3i(o.x, F.y, o.y), w, dep)
+		for q: Vector2i in cd[2]:
+			_mark(f, q, 1, false)
+		_rescan(f, Rect2i(o, Vector2i(w, dep)).grow(3))
+		_overhang(f, Rect2i(o, Vector2i(w, dep)).grow(3), before, cd[2], kind)
+		notes.append("%s %s at %s" % [kind, f, str(o)])
+		return true
+	return false
+
+
+## The hall table: a trestle table with benches (stools for the poor, chairs for the wealthy) along both
+## long sides, free-standing near the hearth. Local frame: a along the table, e across it; footprint rows
+## across are seats 0..3, gap 4..5, table 6..16, gap 17..18, seats 19..22.
+func _table_group(f: StringName, room: StringName, rich: bool, poor: bool, small := false) -> void:
+	var F: Dictionary = fl[f]
+	var r: Rect2i = F.rooms[room]
+	var len := 16 if small else clampi(8 + household * 5, 16, 30)
+	var wid := 11
+	var across := 23
+	var hx := Vector2(host.anchors.hearth[0].x, host.anchors.hearth[0].z) if not host.anchors.hearth.is_empty() else Vector2(r.get_center())
+	var best: Array = []
+	for along_x: bool in [true, false]:
+		var w := len if along_x else across
+		var dep := across if along_x else len
+		for z in range(r.position.y + 2, r.end.y - dep - 1, 2):
+			for x in range(r.position.x + 2, r.end.x - w - 1, 2):
+				var cells: Array = []
+				var fits := true
+				for j in dep:
+					for i in w:
+						var q := Vector2i(x + i, z + j)
+						var k := _i(q)
+						if F.occ[k] != 0 or F.walk[k] == 0 or F.clear[k] < 14:
+							fits = false
+							break
+						cells.append(q)
+					if not fits:
+						break
+				if fits:
+					var cc := Vector2(x + w * 0.5, z + dep * 0.5)
+					best.append([cc.distance_to(hx) * 0.6 + cc.distance_to(Vector2(r.get_center())) * 0.4 + rng.randf() * 3.0, Vector2i(x, z), along_x, cells, w, dep])
+	best.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+	var n := 0
+	for cd: Array in best:
+		n += 1
+		if n > 120:
+			break
+		var o2: Vector2i = cd[1]
+		var along_x: bool = cd[2]
+		var a2 := Vector2i(1, 0) if along_x else Vector2i(0, 1)
+		var e2 := Vector2i(0, 1) if along_x else Vector2i(1, 0)
+		var sides: Array = [o2 + a2 * (len / 2) - e2 * 4, o2 + a2 * (len / 2) + e2 * (across + 3)]
+		if not _ok(f, cd[3], [[sides[0], sides[1]]]):
+			continue
+		var o := Vector3i(o2.x, F.y, o2.y)
+		var a := Vector3i(a2.x, 0, a2.y)
+		var e := Vector3i(e2.x, 0, e2.y)
+		var tr := Rect2i(o2, Vector2i(cd[4], cd[5])).grow(3)
+		var before := _walk_copy(f, tr)
+		_table(o + e * 6, a, e, len, wid)
+		for side in 2:
+			# Seats on the far side sit at 19..22 (bench, stools: 4 deep); a chair is 5 deep, so it sits one
+			# nearer (18..22) or its legs stood a row outside the group's footprint (V13).
+			var base := o + e * (0 if side == 0 else (18 if rich else 19))
+			if poor:
+				for s in range(2, len - 3, 7):
+					_stool(base + a * s, a, e)
+			elif rich:
+				for s in range(2, len - 5, 8):
+					_chair(base + a * s, a, e, side == 0)
+			else:
+				_bench(base + a * 2, a, e, len - 4)
+		for q: Vector2i in cd[3]:
+			_mark(f, q, 1, false)
+		_target(f, [sides[0], sides[1]], &"table")
+		_rescan(f, tr)
+		_overhang(f, tr, before, cd[3], &"table")
+		var top := o + e * 11 + a * (len / 2) + Vector3i(0, 12, 0)
+		kit.candle(top, 3)
+		host.put(top.x + a.x * 3, top.y, top.z + a.z * 3, &"clay", 1)
+		host.put(top.x - a.x * 4 + e.x, top.y, top.z - a.z * 4 + e.z, &"wood", 2)
+		_table_top = top
+		notes.append("table %s at %s (%s)" % [f, str(o2), "x" if along_x else "z"])
+		return
+	if not small:
+		_table_group(f, room, rich, poor, true)   # no room for the household's table: a table for two
+		return
+	# No room for a free-standing table: a board table against a wall with a bench along its front
+	# (a wall table: 14 deep instead of 23, and it may stand under a window).
+	if not _wall_table_any(f, room, poor):
+		notes.append("table %s: no place" % f)
+
+
+func _wall_table_any(f: StringName, room: StringName, poor: bool) -> bool:
+	for wl: int in [clampi(8 + household * 5, 16, 24), 16]:
+		if _wall(f, room, wl, 14, 12, _wall_table.bind(wl, poor), &"table", _near_hearth(false)):
+			return true
+	return false
+
+
+## A shelf on the wall over head height (board at +32, 2.0 m: the H1 headroom, so a body stepping up
+## under it keeps 26 + 4 clear; crocks, jugs and plates on it). It reserves no floor; the overhang gate
+## (V13) checks that it closes none. (At +27 it stopped the release controller's step-up at 2010's stair
+## foot: test_houses.)
+func _high_shelf(f: StringName, room: StringName, score: Callable) -> bool:
+	if not fl.has(f) or not fl[f].rooms.has(room):
+		return false
+	var F: Dictionary = fl[f]
+	var r: Rect2i = F.rooms[room]
+	var y: int = F.y
+	var w := 14
+	var cands: Array = []
+	for d: Vector2i in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+		var a := Vector2i(-d.y, d.x)
+		for z in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				var p0 := Vector2i(x, z)
+				if r.has_point(p0 + d):
+					continue
+				var fits := true
+				for i in w:
+					var b := p0 + a * i
+					if not r.has_point(b) or r.has_point(b + d):
+						fits = false
+						break
+					for k in range(29, 39):
+						if not _s(b.x + d.x, y + k, b.y + d.y) or _glass[vol.get_voxel(b.x + d.x, y + k, b.y + d.y)] == 1:
+							fits = false
+							break
+					for j in 4:
+						var q := b - d * j
+						if not _in(q) or F.floor[_i(q)] == 0 or F.clear[_i(q)] < 39:
+							fits = false
+							break
+					if not fits:
+						break
+				if fits:
+					cands.append([score.call(f, Vector2(p0 + a * (w / 2))) + rng.randf() * 4.0, p0, a, d])
+	if cands.is_empty():
+		return false
+	cands.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+	var p0: Vector2i = cands[0][1]
+	var a: Vector2i = cands[0][2]
+	var d: Vector2i = cands[0][3]
+	var o := Vector3i(p0.x, y, p0.y) - Vector3i(d.x, 0, d.y) * 3     # front-left, d toward the wall
+	var A := Vector3i(a.x, 0, a.y)
+	var D := Vector3i(d.x, 0, d.y)
+	var bb := Rect2i(p0, Vector2i.ONE).expand(p0 + a * (w - 1)).expand(p0 - d * 3)
+	var before := _walk_copy(f, bb.grow(2))
+	for i in w:
+		for j in 4:
+			_v(o, A, D, i, j, 32, &"dplank", 1 if j == 0 else 2)
+		_v(o, A, D, i, 0, 33, &"dtimber", 1)          # a lip along the front
+	for i in range(1, w - 1, 3):                        # crocks and jugs, plates leaning on the wall
+		var g: StringName = [&"clay", &"clay", &"brass"][posmod(i + p0.y, 3)]
+		var hgt := 2 + posmod(i * 7 + p0.x, 3)
+		for k in range(33, 33 + hgt):
+			_v(o, A, D, i, 2, k, g, 1 if k == 33 else 2)
+		for k in range(33, 37):
+			_v(o, A, D, i + 1, 3, k, &"clay", 0 if k == 36 else 2)
+	_rescan(f, bb.grow(2))
+	_overhang(f, bb.grow(2), before, [], &"high_shelf")
+	notes.append("high_shelf %s at %s" % [f, str(p0)])
+	return true
+
+
+var _table_top := Vector3i(-1, -1, -1)
+
+
+func _rug(f: StringName, room: StringName) -> void:
+	var F: Dictionary = fl[f]
+	var r: Rect2i = F.rooms[room]
+	var best := Vector2i(-1, -1)
+	var bs := -1
+	for z in range(r.position.y + 6, r.end.y - 6, 2):
+		for x in range(r.position.x + 9, r.end.x - 9, 2):
+			var free := 0
+			for dz in range(-5, 6, 2):
+				for dx in range(-8, 9, 2):
+					var q := Vector2i(x + dx, z + dz)
+					if F.occ[_i(q)] == 0 and F.walk[_i(q)] == 1:
+						free += 1
+			if free > bs:
+				bs = free
+				best = Vector2i(x, z)
+	if bs >= 40:
+		kit.rag_rug(Vector3i(best.x, F.y, best.y), 8, 5)
+		notes.append("rug %s at %s" % [f, str(best)])
+
+
+func _lights(two: bool) -> void:
+	var G: int = fl.g.y
+	if _table_top.x >= 0:
+		if two:
+			var deck: int = fl.u.y - 2
+			var chain := maxi(1, deck - (G + 32) - 7)
+			kit.lantern(Vector3i(_table_top.x, deck, _table_top.z), chain)
+		else:
+			# A tie beam across the hall at the wall plate, a lantern and herbs hung from it.
+			var x := _table_top.x
+			var yb := c.y0 + c._plate - 1
+			for z in range(c.z0 + 1, c.z1):
+				for y in range(yb, yb + 2):
+					for dx in 2:
+						if vol.get_voxel(x + dx, y, z) == 0:
+							vol.set_voxel(x + dx, y, z, c._timber(x + dx, y, z, false))
+			kit.lantern(Vector3i(x, yb - 1, _table_top.z), maxi(1, yb - 1 - (G + 32) - 7))
+			kit.herbs(Vector3i(x, yb - 1, c.z0 + 4), 3)
+			kit.garlic(Vector3i(x + 1, yb - 1, c.z1 - 4))
+
+
+# ---------- pieces (local frame: o front-left-bottom, a along, d toward the wall, k up) ----------
+
+func _v(o: Vector3i, a: Vector3i, d: Vector3i, i: int, j: int, k: int, g: StringName, shade := -1) -> void:
+	kit.vox(o, a, d, i, j, k, g, shade)
+
+
+func _table(o: Vector3i, a: Vector3i, d: Vector3i, len: int, wid: int) -> void:
+	for i in len:
+		for j in wid:
+			var edge := i == 0 or i == len - 1 or j == 0 or j == wid - 1
+			_v(o, a, d, i, j, 11, &"dplank", 1 if edge else host.line_shade(i, j, j / 4, 0))
+	for i: int in [2, len - 3]:
+		for j in range(1, wid - 1):
+			_v(o, a, d, i, j, 0, &"dtimber", 1)
+			_v(o, a, d, i, j, 10, &"dtimber", 2)
+		for k in range(1, 10):
+			_v(o, a, d, i, wid / 2, k, &"dtimber", 1)
+			_v(o, a, d, i, wid / 2 - 1, k, &"dtimber", 2)
+	for i in range(2, len - 2):
+		_v(o, a, d, i, wid / 2, 4, &"dtimber", 2)
+
+
+func _bench(o: Vector3i, a: Vector3i, d: Vector3i, len: int) -> void:
+	for i in len:
+		for j in 4:
+			_v(o, a, d, i, j, 6, &"dplank", 2 if j > 0 and j < 3 else 1)
+	for i: int in [1, len - 2]:
+		for j in 4:
+			for k in 6:
+				_v(o, a, d, i, j, k, &"dtimber", 1)
+
+
+func _stool(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	for i in 4:
+		for j in 4:
+			_v(o, a, d, i, j, 6, &"dplank", 2)
+	for p: Vector2i in [Vector2i(0, 0), Vector2i(3, 0), Vector2i(0, 3), Vector2i(3, 3)]:
+		for k in 6:
+			_v(o, a, d, p.x, p.y, k, &"dtimber", 1)
+
+
+## A chair 5 x 5 (seat at 7 voxels), its back on row j = 0 (back_near) or j = 4.
+func _chair(o: Vector3i, a: Vector3i, d: Vector3i, back_near: bool) -> void:
+	for i in 5:
+		for j in 5:
+			_v(o, a, d, i, j, 6, &"dplank", 2)
+	for p: Vector2i in [Vector2i(0, 0), Vector2i(4, 0), Vector2i(0, 4), Vector2i(4, 4)]:
+		for k in 6:
+			_v(o, a, d, p.x, p.y, k, &"dtimber", 1)
+	var bj := 0 if back_near else 4
+	for i in 5:
+		for k in range(7, 16):
+			if i == 0 or i == 4 or k >= 14 or k == 10:
+				_v(o, a, d, i, bj, k, &"dtimber", 1)
+
+
+## The kit's cover drapes one voxel past the bed's frame on either side (4-8 high: a wall to the
+## capsule), so a bed of width w takes w + 2 along the wall and is drawn one in (2035: the drape closed
+## the passage beside a bed the planner had left exactly a capsule wide).
+func _bed(o: Vector3i, a: Vector3i, d: Vector3i, cover: StringName, w: int) -> void:
+	kit.bed(o + a, a, d, w, 32 if w >= 20 else 30, cover, int(o.x * 7 + o.z))
+
+
+## Two bunks one over the other (the kit's bunk: a ladder at the foot, a rail on the top bunk).
+func _bunk(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	kit.bunk(o + a + d, a, d, 14, 30, int(o.x * 7 + o.z))
+
+
+## A box bed (a lit clos): a double shut in a boarded cupboard, open along its front with a curtain
+## drawn back, its roof a shelf. 20 wide x 31 deep x 30 tall; the bed inside is 18 x 30.
+func _box_bed(o: Vector3i, a: Vector3i, d: Vector3i, cover: StringName) -> void:
+	kit.bed(o + a + d, a, d, 18, 30, cover, int(o.x * 7 + o.z), 0, false)
+	for j in 31:
+		for k in 30:
+			for i: int in [0, 19]:
+				var post := j == 0 or k == 29 or k == 0
+				_v(o, a, d, i, j, k, &"dtimber" if post else &"dplank", 1 if post else 2)
+	for i in 20:
+		for j in 31:
+			_v(o, a, d, i, j, 29, &"dplank", 1 if i == 0 or i == 19 or j == 0 else 2)
+		for k in range(19, 29):                      # the front lintel board over the opening
+			if k >= 25:
+				_v(o, a, d, i, 0, k, &"dtimber", 1)
+	for k in range(4, 25):                           # the curtain, drawn back to the head end
+		for j in range(0, 3):
+			_v(o, a, d, 1, j, k, &"rug", 1 + posmod(k / 3 + j, 2))
+
+
+## A straw pallet on the floor: a ticking mattress 2 high, a bolster and a blanket. 12 x 26.
+func _pallet(o: Vector3i, a: Vector3i, d: Vector3i, cover: StringName) -> void:
+	for i in 12:
+		for j in 26:
+			var edge := i == 0 or i == 11 or j == 0 or j == 25
+			_v(o, a, d, i, j, 0, &"straw", 1 if edge else 0)
+			if j >= 21:
+				if i > 0 and i < 11 and j < 25:
+					_v(o, a, d, i, j, 1, &"linen", 0 if j == 22 or j == 23 else 1)
+			elif not edge or j == 0:
+				var patch := posmod(i / 3 + j / 3, 4)
+				_v(o, a, d, i, j, 1, &"quilt" if cover == &"patch" and posmod(i, 3) != 0 else &"canvas", patch if cover == &"patch" else 1)
+
+
+## A wall table: a board table along the wall (8 deep, top at 12) and a bench along its front.
+func _wall_table(o: Vector3i, a: Vector3i, d: Vector3i, len: int, poor: bool) -> void:
+	_table(o + d * 6, a, d, len, 8)
+	if poor:
+		for s in range(2, len - 3, 7):
+			_stool(o + a * s, a, d)
+	else:
+		_bench(o + a * 2, a, d, len - 4)
+	var top := o + d * 10 + a * (len / 2) + Vector3i(0, 12, 0)
+	kit.candle(top, 3)
+	host.put(top.x + a.x * 3, top.y, top.z + a.z * 3, &"clay", 1)
+	_table_top = top
+
+
+## The kit's chest is 14 x 9 with its lock one voxel proud of the front (V13): reserved 14 x 10, drawn one back.
+func _chest(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	kit.chest(o + d, a, d, false)
+
+
+func _washstand(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	kit.washstand(o + a, a, d)
+
+
+func _wardrobe(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	kit.wardrobe(o + a, a, d, false, o.x + o.z)
+
+
+func _dresser(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	var w := 16
+	for i in w:
+		for j in 6:
+			for k in 11:
+				var shell := i == 0 or i == w - 1 or j == 0 or j == 5 or k == 0 or k == 10
+				if shell:
+					_v(o, a, d, i, j, k, &"dplank" if j == 0 and i > 0 and i < w - 1 and k > 0 and k < 10 else &"dtimber", 2 if (i == w / 2 and j == 0) else 1)
+			_v(o, a, d, i, j, 11, &"dplank", 1)
+		for k in range(12, 28):
+			_v(o, a, d, i, 5, k, &"dplank", 2)                     # back boards
+		for k: int in [17, 22, 27]:
+			for j in range(2, 6):
+				_v(o, a, d, i, j, k, &"dplank", 1)
+	for k in range(12, 28):
+		for j in range(2, 6):
+			_v(o, a, d, 0, j, k, &"dtimber", 1)
+			_v(o, a, d, w - 1, j, k, &"dtimber", 1)
+	_v(o, a, d, 4, 0, 5, &"iron", 0)
+	_v(o, a, d, 11, 0, 5, &"iron", 0)
+	# Plates standing on the shelves, jugs on the counter.
+	for k: int in [18, 23]:
+		for i in range(2, w - 2, 4):
+			for di in 3:
+				for dk in 3:
+					if not (di != 1 and dk == 2):
+						_v(o, a, d, i + di, 4, k + dk, &"clay", 1 if di == 1 and dk == 1 else 2)
+	for i: int in [3, 9]:
+		for k in range(12, 16):
+			for di in 2:
+				for dj in 2:
+					_v(o, a, d, i + di, 2 + dj, k, &"clay", 0 if k < 15 else 1)
+
+
+func _shelf(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	var w := 14
+	for k: int in [14, 21]:
+		for i in w:
+			for j in 3:
+				_v(o, a, d, i, j, k, &"dplank", 1)
+		for i: int in [1, w - 2]:
+			_v(o, a, d, i, 2, k - 1, &"dtimber", 1)
+			_v(o, a, d, i, 2, k - 2, &"dtimber", 1)
+	for k: int in [15, 22]:
+		var i := 1
+		while i < w - 2:
+			var tall := 2 + int(VoxelVolume.hash3(o.x + i, k, o.z) * 3.0)
+			for kk in tall:
+				_v(o, a, d, i, 1, k + kk, &"clay", (i + kk) % 3)
+				_v(o, a, d, i + 1, 1, k + kk, &"clay", (i + kk + 1) % 3)
+			i += 4
+
+
+func _pegs(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	kit.peg_rail(o + d * 2 + Vector3i(0, 24, 0), a, d, 14, o.x + o.z)
+
+
+func _barrel(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	kit.barrel(o + a * 5 + d * 5, 4, 12)
+
+
+func _crate(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	var lo := o + a * 1 + d * 1
+	var hi := o + a * 8 + d * 8
+	kit.crate(Vector3i(mini(lo.x, hi.x), o.y, mini(lo.z, hi.z)), Vector3i(8, 8, 8))
+
+
+func _sacks(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	kit.sack(o + a * 3 + d * 4, 3)
+	kit.sack(o + a * 8 + d * 4, 3)
+
+
+func _baskets(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	for i in 8:
+		for j in 8:
+			for k in 6:
+				var e := i == 0 or i == 7 or j == 0 or j == 7 or k == 0
+				if e:
+					_v(o, a, d, i, j, k, &"rope", (i + k) % 2)
+				elif k == 5:
+					_v(o, a, d, i, j, k, &"hay", (i * j) % 3)
+
+
+func _workbench(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	var w := 22
+	for i in w:
+		for j in 9:
+			for k: int in [11, 12]:
+				_v(o, a, d, i, j, k, &"dplank", 1 if k == 12 else 2)
+	for i: int in [1, w - 2]:
+		for j: int in [1, 7]:
+			for k in 11:
+				_v(o, a, d, i, j, k, &"dtimber", 1)
+		for j in range(1, 8):
+			_v(o, a, d, i, j, 3, &"dtimber", 2)
+	for i in range(1, w - 1):
+		_v(o, a, d, i, 1, 3, &"dtimber", 2)
+	for k in range(9, 15):                                          # vice
+		_v(o, a, d, 0, -1 + 1, k, &"dtimber", 0)
+	_v(o, a, d, 0, 0, 14, &"iron", 0)
+	match role:
+		&"cooper":
+			for i in range(4, 16):                                  # a hoop on the bench
+				_v(o, a, d, i, 4, 13, &"iron", 1)
+		_:
+			for i in range(5, 13):                                  # a saw
+				_v(o, a, d, i, 3, 13, &"iron", 1)
+			_v(o, a, d, 4, 3, 13, &"wood", 0)
+			_v(o, a, d, 3, 3, 13, &"wood", 0)
+			for i in range(15, 19):                                 # a plane
+				_v(o, a, d, i, 5, 13, &"wood", 2)
+			_v(o, a, d, 16, 5, 14, &"iron", 0)
+	for i in range(3, w - 3, 3):                                    # shavings
+		if VoxelVolume.hash3(o.x + i, 1, o.z) > 0.4:
+			_v(o, a, d, i, -1, 0, &"canvas", 2)
+
+
+func _plank_stack(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	for i in range(1, 11, 3):
+		for k in range(0, 28 - i):
+			var j := 3 - k / 10
+			_v(o, a, d, i, clampi(j, 0, 3), k, &"dplank", i % 3)
+			_v(o, a, d, i + 1, clampi(j, 0, 3), k, &"dplank", (i + 1) % 3)
+
+
+func _loom(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	var w := 20
+	# The frame stands back against the wall (j 7..16); a bench in front (j 0..3).
+	for i: int in [0, w - 1]:
+		for j in range(7, 17):
+			_v(o, a, d, i, j, 0, &"dtimber", 1)
+		for k in 27:
+			_v(o, a, d, i, 7, k, &"dtimber", 1)
+			_v(o, a, d, i, 16, k, &"dtimber", 1)
+	for i in w:
+		_v(o, a, d, i, 7, 12, &"dtimber", 2)                       # breast beam
+		_v(o, a, d, i, 16, 14, &"dtimber", 2)                      # warp beam
+		_v(o, a, d, i, 11, 26, &"dtimber", 2)                      # top beam
+	for i in range(2, w - 2):
+		for j in range(8, 16):
+			var woven := j < 11
+			_v(o, a, d, i, j, 13 if j < 12 else 14, &"rug" if woven else &"linen", (i / 3) % 3 if woven else 0)
+		for k in range(15, 26):
+			if i % 2 == 0:
+				_v(o, a, d, i, 11, k, &"linen", 1)                 # heddles
+	_bench(o + a * 3, a, d, w - 6)
+
+
+func _trough(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	for i in 18:
+		for j in 7:
+			for k in 10:
+				var e := i == 0 or i == 17 or j == 0 or j == 6
+				if k < 3 and (i == 1 or i == 16) and (j == 1 or j == 5):
+					_v(o, a, d, i, j, k, &"dtimber", 1)
+				elif k >= 3 and (e or k == 3):
+					_v(o, a, d, i, j, k, &"dplank", 1)
+				elif k == 7 and not e:
+					_v(o, a, d, i, j, k, &"canvas", 2)             # dough under a cloth
+
+
+func _nets(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	for i in 18:
+		for k in range(6, 28):
+			if (i + k) % 3 == 0 or (i - k) % 3 == 0:
+				_v(o, a, d, i, 5, k, &"rope", (i + k) % 2)
+	for i in range(0, 18, 5):
+		_v(o, a, d, i, 5, 27, &"wood", 1)
+	for i in range(2, 7):                                         # a creel on the floor
+		for j in range(0, 4):
+			for k in 5:
+				_v(o, a, d, i, j, k, &"rope", k % 2)
+
+
+func _tools(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	for i in 14:
+		_v(o, a, d, i, 2, 24, &"dtimber", 1)                       # rack rail
+	for t in 3:
+		var i := 2 + t * 5
+		for k in range(1, 30):
+			_v(o, a, d, i, 1, k, &"wood", 1)                       # handles
+		match t:
+			0:
+				for k in range(26, 30):
+					for di: int in [-1, 1]:
+						_v(o, a, d, i + di, 1, k, &"iron", 0)      # pitchfork tines
+			1:
+				for di in range(-2, 3):
+					_v(o, a, d, i + di, 1, 1, &"iron", 1)          # spade blade
+					_v(o, a, d, i + di, 1, 2, &"iron", 1)
+			2:
+				for di in range(1, 6):
+					_v(o, a, d, i + di, 1, 29 - di / 2, &"iron", 1)   # scythe blade
+
+
+func _cat(o: Vector3i, w: int, dep: int) -> void:
+	kit.cat(o + Vector3i(w / 2, 0, dep / 2), [&"fur", &"ginger"][rng.randi() % 2])

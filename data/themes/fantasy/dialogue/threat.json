@@ -1,0 +1,118 @@
+{
+  "format": "realm-grammar/1",
+  "theme": "fantasy",
+  "area": "threat",
+  "doc": "Threats aimed at the player: vows of vengeance (deed surfacing), guard warnings and arrests, road hold-ups, angry crowds, rival notables. Each threat names something real (the deed, the law, the gallows on the hill) so the menace is a visible consequence, not noise.",
+  "symbols": {
+    "threat.vow": [
+      "I'll see you hang for {fact.victim}.", {"t": "Every night I'll think of you. Every night. Until it's done.", "tags": ["dark", "menacing"]},
+      {"t": "You won't see me coming. You'll see me going.", "tags": ["menacing", "whimsy"]}, {"t": "My family remembers. My family always remembers.", "tags": ["loyal", "menacing"]},
+      {"t": "The gods may forgive you. I'm not a god.", "tags": ["pious", "menacing"]}, {"t": "I'll find you, and I'll bring friends, and the friends will bring rope.", "tags": ["dark"]}
+    ],
+    "threat.warn": [
+      "Put that weapon away, or I'll put it away for you.", {"t": "Easy now. We don't draw steel in {place.settlement}.", "tags": ["calm"]},
+      {"t": "Sheathe it. Last warning. Second last. Gods, just sheathe it.", "tags": ["weary", "whimsy"]}, {"t": "You want trouble? The watch has trouble to spare.", "tags": ["menacing"]},
+      {"t": "Weapons away inside the walls. Law of {place.ruler}.", "tags": ["formal"]}
+    ],
+    "threat.arrest": [
+      "Stop right there, {listener.address}! You're wanted for {listener.charge}.", {"t": "In the name of {place.ruler}, you're under arrest.", "tags": ["formal"]},
+      {"t": "Come quietly. Or don't. I've not hit anyone all week.", "tags": ["menacing", "whimsy"]}, {"t": "Pay the fine of {listener.bounty}, or come with me to the cells.", "tags": ["curt"]},
+      {"t": "It's the gallows for you, unless you've a very good story. Have you got a very good story?", "tags": ["dark", "whimsy"], "when": ["politics.law_harshness >= 1.4"]}
+    ],
+    "threat.charge": ["The charge is {listener.charge}.", "It's for {listener.charge}.", "This is about {listener.charge}."],
+    "threat.arrest_choice_pay": [
+      "Smart. Coin's cheaper than rope.", {"t": "Paid in full. Behave yourself.", "tags": ["curt"]}, {"t": "#threat.pay_ack# #threat.pay_warn#", "w": 8}
+    ],
+    "threat.arrest_choice_jail": [
+      "Off to the cells, then. Mind the step. And the rats.", {"t": "You'll enjoy the gaol. Everybody does, eventually. Or else.", "tags": ["dark", "whimsy"]},
+      {"t": "#threat.jail_ack# #threat.jail_tail#", "w": 8}
+    ],
+    "threat.arrest_choice_resist": [
+      "Resisting! To arms!", {"t": "Oh, you'll regret that.", "tags": ["menacing"]}, {"t": "#threat.resist_cry# #threat.resist_call#", "w": 8}
+    ],
+    "threat.pay_ack": ["Smart.", "Sensible.", "Good choice.", "Coin's cheaper than rope.", "Paid in full.", "There. Was that so hard?", "Counted and correct."],
+    "threat.pay_warn": [
+      "Behave yourself.", "Next time it's the cells.", "Don't make me learn your face.", {"t": "Spend the rest on soap.", "tags": ["sneer"]},
+      {"t": "The magistrate thanks you. I don't.", "tags": ["curt"]}, "Keep your nose clean, {listener.address}.", "Off you go.",
+      {"t": "The gallows is disappointed, but it'll live.", "tags": ["dark", "whimsy"]}
+    ],
+    "threat.jail_ack": ["Off to the cells, then.", "Cells it is.", "Right. In you go.", "Gaol, then.", "As you like.", "Hands where I can see them.", "Walk."],
+    "threat.jail_tail": [
+      "Mind the step. And the rats.", {"t": "The straw's fresh. Ish.", "tags": ["whimsy"]}, {"t": "Supper's gruel. Breakfast is also gruel.", "tags": ["whimsy"]},
+      {"t": "You'll make friends. The rats are very forward.", "tags": ["whimsy", "dark"]}, {"t": "The last fellow carved poems on the wall. They're awful.", "tags": ["whimsy"]},
+      {"t": "Somebody has to keep the lice company.", "tags": ["crude"]}, {"t": "Don't sing. The last singer never came out.", "tags": ["dark"]}
+    ],
+    "threat.resist_cry": [
+      "Resisting!", {"t": "Oh, you'll regret that.", "tags": ["menacing"]}, "To arms!", "Right, that's it!", "Ring the bell!", "Grab them!", "Steel out!"
+    ],
+    "threat.resist_call": [
+      "Lads, with me!", "Mind their hands!", "Somebody fetch the sergeant!", {"t": "Nobody hits a watchman twice!", "tags": ["brave"]},
+      "Don't let them reach the gate!", {"t": "This is going in my report!", "tags": ["whimsy"]}, "Shields up!", {"t": "Aim for the knees!", "tags": ["cruel"]}
+    ],
+    "threat.holdup": [
+      {"t": "#threat.holdup_demand# #threat.holdup_quip#", "w": 8},
+      "Your purse or your life. Purse preferred - less mess.", {"t": "Stand and deliver! ...That's how you say it, isn't it?", "tags": ["nervous", "whimsy"]},
+      {"t": "Toll road. Toll's everything you're carrying.", "tags": ["greedy", "menacing"]}, {"t": "Hand it over, quick, and nobody needs digging a grave.", "tags": ["dark"]},
+      {"t": "We were soldiers once. Now we're hungry. Your coin, please.", "tags": ["weary", "humble"]}
+    ],
+    "threat.holdup_infamous": [
+      {"t": "#threat.infamous_notice# #threat.infamous_backout#", "w": 8},
+      "Wait... it's {listener.epithet}! On second thought, safe travels.", {"t": "Lads, it's {listener.epithet}. Lads? Lads, come back!", "tags": ["nervous", "whimsy"]}
+    ],
+    "threat.mob": [
+      {"t": "#threat.mob_shout# #threat.mob_cry#", "w": 8},
+      "That's them! That's the one!", {"t": "Get the rope!", "tags": ["dark", "menacing"]}, {"t": "Murderer! Fire-raiser! Out of our town!", "tags": ["hot"]},
+      {"t": "We've had enough of you! Out!", "tags": ["folksy"]}, {"t": "Throw something! Throw something! Not that, that's my cabbage!", "tags": ["whimsy"]}
+    ],
+    "threat.rival_notable": [
+      {"t": "#threat.rival_open# #threat.rival_close#", "w": 8},
+      "You've been meddling in my affairs. That stops now.", {"t": "I've lords in my pocket and knives in my cellar. Choose which you'd like to meet.", "tags": ["scheming", "menacing"]},
+      {"t": "Stay out of my way, or you'll find there are worse things than dying. Debts, for instance.", "tags": ["greedy", "dark"]}
+    ],
+    "threat.last_warning": [
+      {"t": "#threat.last_open# #threat.last_close#", "w": 8},
+      "One more step.", {"t": "I mean it.", "tags": ["curt"]}, {"t": "I'll do it. I will. I'm doing it.", "tags": ["nervous"]}, {"t": "Don't make me.", "tags": ["warm", "menacing"]}
+    ],
+    "threat.defeated_player": [
+      {"t": "#threat.defeat_open# #threat.defeat_close#", "w": 8},
+      "Stay down. Stay down and live.", {"t": "Take their purse and leave them for the crows.", "tags": ["cruel", "dark"]},
+      {"t": "We'll let you live. Tell everyone who spared you.", "tags": ["boastful"]}, {"t": "Drag them to the lord. Let the lord decide.", "tags": ["loyal"]}
+    ],
+    "threat.holdup_demand": [
+      "Your purse or your life.", "Stand and deliver!", "Coin on the ground. Now.", "Empty your pockets.", "Nobody move.", "This road's ours.", "Hands up, purse down."
+    ],
+    "threat.holdup_quip": [
+      "Purse preferred - less mess.", "We're not greedy. Just thorough.", {"t": "The crows here are very well fed.", "tags": ["dark"]}, "Boots too. Nice boots.", {"t": "Don't make us dig.", "tags": ["dark", "menacing"]}, {"t": "We'll be quick. We're always quick.", "tags": ["whimsy"]}, "Quiet, now. The trees listen."
+    ],
+    "threat.infamous_notice": [
+      "Wait... it's {listener.epithet}.", "Hold on. Is that {listener.epithet}?", "Lads. Lads. Look who it is.", "Oh no. Oh, it's them.", "That face. I've seen it on a poster.", "Hang on, I know that cloak."
+    ],
+    "threat.infamous_backout": [
+      "On second thought, safe travels.", "We were just leaving.", {"t": "Lads, come back!", "tags": ["nervous", "whimsy"]}, "Nobody saw anything.", "Toll's waived. Today. Forever.", {"t": "I've a sudden urge to be a farmer.", "tags": ["whimsy"]}, "Run!"
+    ],
+    "threat.mob_shout": [
+      "That's them!", "There!", "Look, it's the one!", "Don't let them get away!", "Neighbours, out here!", "It's them, I'd know them anywhere!"
+    ],
+    "threat.mob_cry": [
+      {"t": "Get the rope!", "tags": ["dark", "menacing"]}, "Out of our town!", "We've had enough of you!", "Ring the bell!", {"t": "Throw something! Not that, that's my cabbage!", "tags": ["whimsy"]}, "Fetch the watch!", {"t": "Bring torches!", "tags": ["hot"]}, "Make them pay!"
+    ],
+    "threat.rival_open": [
+      "You've been meddling in my affairs.", "I know what you've been doing.", "Word reaches me. All of it.", "You stepped on my toes.", "My friends tell me about you.", "We should talk, you and I."
+    ],
+    "threat.rival_close": [
+      "That stops now.", {"t": "I'd hate for your luck to run out.", "tags": ["sly"]}, {"t": "Accidents happen. Mostly to people like you.", "tags": ["dark", "scheming"]}, "Stay out of my way.", {"t": "My cellar has room for one more.", "tags": ["dark", "menacing"]}, {"t": "Debts are worse than dying. I hold a lot of debts.", "tags": ["greedy"]}, "Choose your friends better."
+    ],
+    "threat.last_open": [
+      "One more step.", "I mean it.", "Back.", "Don't.", "Last warning.", "I'm counting.", "Easy."
+    ],
+    "threat.last_close": [
+      "I'll do it.", "Don't make me.", "Nobody has to get hurt.", {"t": "My hand's shaking, and that's worse for you.", "tags": ["nervous", "whimsy"]}, "Turn around and walk.", {"t": "The ground's soft here. Easy digging.", "tags": ["dark"]}, "Think about it."
+    ],
+    "threat.defeat_open": [
+      "Stay down.", "That's enough.", "Yield.", "Look at you now.", "Down you go.", "Not so fierce now."
+    ],
+    "threat.defeat_close": [
+      "Stay down and live.", {"t": "Take their purse and leave them for the crows.", "tags": ["cruel", "dark"]}, {"t": "Tell everyone who spared you.", "tags": ["boastful"]}, {"t": "The lord can decide what's left of you.", "tags": ["loyal"]}, "Crawl home.", {"t": "Next time I won't be so bored.", "tags": ["cruel", "whimsy"]}, "Remember this face."
+    ]
+  }
+}

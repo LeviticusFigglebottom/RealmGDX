@@ -1,0 +1,234 @@
+{
+  "schema": "realm-ai/1",
+  "id": "combat_enemies",
+  "version": 1,
+  "doc": "Valley hostile timings and rules from AI_BEHAVIOR_AUDIT_SPEC section 5 (PR #31). game/ai/combat_brain.gd, bandit_brain.gd, wolf_pack_brain.gd and attack_token_pool.gd read this once the AI track ports the valley enemies onto RigActor + ActionFSM + HitSweeper; it then replaces the spec dictionaries in valley_combat_encounters.gd (bandits 448-537, Ser Aldric 397-426, wolves 753-794). Not read by game code yet. Times are seconds, distances metres, speeds m/s.",
+  "status": "draft: spec values; every value the spec does not give is marked inferred",
+  "telegraph": {
+    "doc": "Spec 5.3. Applies to every bandit and wolf attack.",
+    "windup_floor_s": 0.4,
+    "windup_floor_rule": "windup = max(data value, windup_floor_s), applied in code when specs load; a unit test fails if any table value is below the floor",
+    "pose_half_peak_by_s": 0.2,
+    "pose_curve": "ease_out",
+    "pose_curve_doc": "replaces the smoothstep in valley_combat_encounters.gd near line 1578 so the pose moves fast first, then holds",
+    "commit_at_windup_frac": 0.6,
+    "turn_rad_s_before_commit": 6.0,
+    "turn_rad_s_after_commit": 1.5,
+    "turn_rad_s_active": 0.0,
+    "windup_sound": true,
+    "windup_sound_doc": "bandit grunt or weapon scrape, wolf snarl, at windup start; captioned only under the accessibility setting",
+    "hits": "HitSweeper swept arc from the weapon or jaw; no distance checks",
+    "player_block_cone_deg": 120
+  },
+  "states": {
+    "doc": "Spec 5.2 and 5.8.",
+    "call_out": ["Come out of there!", "He's in the tent! Watch the mouth of it.", "There's one way out, and I'm standing in it.", "Skulk all you like. We can wait.", "Out! Or we bring it down on you."],
+    "call_out_doc": "Said now and then by those who wait at the mouth of a tent the hero has gone into (ValleyCombatEncounters._at_the_mouth).",
+    "alert_s": [0.6, 1.2],
+    "alert_doc": "turn, call out or howl; no attack. ALERT always comes before the first attack.",
+    "group_wake_delay_s": [0.2, 0.8],
+    "group_wake_stream": "STREAM_MON_HUNT",
+    "target_choice": "nearest player slot that damaged it in the last recent_damage_s, otherwise the nearest visible",
+    "recent_damage_s": 5.0,
+    "hitstun_s": 0.28,
+    "stagger_min_s": 1.2,
+    "separation_m": 1.4,
+    "offscreen_attacks": false,
+    "offscreen_archer_shots": 1,
+    "offscreen_doc": "enemies off screen hold the ring or move into view; an archer already firing may loose one shot from off screen with the draw sound still at its full windup"
+  },
+  "tokens": {
+    "doc": "Spec 5.6. One pool per target player slot. Counts come from data/combat/group_fights.json attack_tokens; they are copied here so the check can catch a drift.",
+    "source": "data/combat/group_fights.json",
+    "melee_by_difficulty": {"story": 1, "easy": 2, "normal": 3, "hard": 4, "brutal": 5},
+    "ranged": 2,
+    "max_in_windup_or_active_per_target": 1,
+    "gap_between_enemies_s": 1.0,
+    "gap_p3_doc": "P3 fight design (docs/prod/combat-feel/FIGHT_DESIGN.md): 0.35 -> 0.7 s, a beat between attackers so one blow can be answered before the next is wound.",
+    "gap_doc": "from the end of one enemy's active to the start of the next enemy's windup on the same target",
+    "lunge_tokens_per_pack": 1,
+    "ring_wait_radius_m": [2.5, 4.5],
+    "tokenless": "hold the ring and strafe; may block and reposition, never attack",
+    "returned_on": ["recover_end", "staggered", "left_engage"]
+  },
+  "leash": {
+    "doc": "Spec 5.7. Homes are the encounter anchors in valley_combat_encounters.gd (bc_c, wp_c).",
+    "bandit": {
+      "home_xz": [-42.0, 172.0],
+      "home_var": "bc_c",
+      "leash_target_from_home_m": 40.0,
+      "leash_no_sight_no_damage_s": 10.0,
+      "return_speed_mps": 2.2,
+      "return_gait": "walk"
+    },
+    "wolf": {
+      "home_xz": [108.0, 136.0],
+      "home_var": "wp_c",
+      "leash_target_from_home_m": 35.0,
+      "leash_on_break_off": true,
+      "return_speed_mps": 3.0,
+      "return_gait": "trot"
+    },
+    "on_arrival": "regain full HP and poise, then patrol or idle",
+    "on_arrival_doc": "the usual Souls convention; keeping it is a live-play decision (spec section 8)",
+    "attack_while_returning": false,
+    "re_aggro": "only after the reset completes, or if damaged on the way back",
+    "combat_flag": "is_player_in_combat(slot) is false once every hostile targeting that slot is in RETURN, RESET or IDLE"
+  },
+  "bandit_morale": {
+    "doc": "Spec 5.4. Simple rules for the valley camp; group_fights.json keeps the fuller 0..100 morale model for war bands.",
+    "flee_when_group_lost_frac": 0.5,
+    "flee_when_hp_frac_below": 0.2,
+    "flee_hp_rule_needs_no_ally_within_m": 10.0,
+    "flee_to": "camp",
+    "attack_while_fleeing": false
+  },
+  "wolf_packs": {
+    "deepwood": {
+      "doc": "Spec 5.5. Roles follow group_fights.json roles and behaviours.json hunt_pack.",
+      "behaviour": "hunt_pack",
+      "roles": {
+        "alpha": {"group_role": "front", "does": "holds in front of the target and draws attention", "attacks": ["lunge"], "attacks_doc": "inferred: the spec gives the alpha no attack of its own; it may take the pack's lunge token"},
+        "stalker": {"group_role": "flanker", "does": "circles at the flank angle", "attacks": ["nip", "lunge"]},
+        "runner": {"group_role": "striker", "does": "makes most lunges", "attacks": ["lunge"], "lunge_priority": 1}
+      },
+      "howl_s": 1.2,
+      "howl_doc": "the alpha howls standing, head up; no wolf attacks during the howl",
+      "flank_angle_deg": 70,
+      "circle_ring_m": [4.5, 6.0],
+      "circle_speed_mps": 2.4,
+      "circle_switch_dir_s": [3.0, 6.0],
+      "chase_beyond_m": 8.0,
+      "chase_speed_mps": 5.4,
+      "chase_doc": "slower than pack_hunter's 9 so a sprinting player at 5.0 m/s gains only a little; VERIFY IN LIVE PLAY (spec)",
+      "break_off_wounded_count": 2,
+      "break_off_hp_frac": 0.4,
+      "fire_avoid_m": 3.0,
+      "fire_doc": "no approach within 3 m of a burning fire or torch fire point (heat repel)"
+    }
+  },
+  "enemies": [
+    {
+      "id": "bandit_skirmisher",
+      "name": "Crag Skirmisher",
+      "kind": "bandit",
+      "weapon": "falchion",
+      "shield": "buckler",
+      "behaviour": {"strafe_m": [2.9, 3.7], "attacks_in_pairs": true, "blocks": "often"},
+      "pattern": ["light_slash", "combo_second"],
+      "attacks": [
+        {"id": "light_slash", "windup_s": 0.6, "active_s": 0.15, "recover_s": 0.5, "token": "melee", "directions": ["left", "right", "overhead"]},
+        {"id": "combo_second", "windup_s": 0.5, "active_s": 0.15, "recover_s": 0.9, "token": "melee", "only_after": "light_slash", "punish_window": true, "doc": "the longer recover is the punish window"},
+        {"id": "buckler_bash", "windup_s": 0.5, "active_s": 0.12, "recover_s": 0.6, "token": "melee", "damage": "low", "poise_damage": true, "trigger": "the player blocks twice in a row"}
+      ]
+    },
+    {
+      "id": "bandit_cleaver",
+      "name": "Ironhand Cleaver",
+      "kind": "bandit",
+      "weapon": "great_dane_axe",
+      "behaviour": {"pushes_forward": true},
+      "pattern": ["overhead_chop", "sweep"],
+      "pattern_doc": "inferred: the spec lists the two attacks but not an order",
+      "attacks": [
+        {"id": "overhead_chop", "windup_s": 0.85, "active_s": 0.2, "recover_s": 1.3, "token": "melee", "guard_break": true, "hyper_armour_from_s": 0.3, "poise_taken_mult": 0.3, "flash_s": 0.1, "flash_doc": "0.1 s flash on the axe head at the commit point"},
+        {"id": "sweep", "windup_s": 0.75, "active_s": 0.22, "recover_s": 0.9, "token": "melee", "arc": "wide"}
+      ]
+    },
+    {
+      "id": "bandit_marksman",
+      "name": "Watchtower Marksman",
+      "kind": "bandit",
+      "weapon": "recurve_bow",
+      "behaviour": {"keep_m": [10.0, 22.0], "relocate_after_shots": 2, "kick_within_m": 2.5, "after_kick": "back off"},
+      "pattern": ["bow_loose"],
+      "attacks": [
+        {"id": "bow_loose", "windup_s": 1.0, "active_s": 0.1, "recover_s": 0.9, "token": "ranged", "projectile": true, "doc": "visible draw; the arrow is a real projectile that can be dodged sideways; recover is the reload"},
+        {"id": "kick", "windup_s": 0.5, "active_s": 0.12, "recover_s": 0.7, "token": "melee", "trigger": "a player within kick_within_m"}
+      ]
+    },
+    {
+      "id": "outlaw_caster",
+      "name": "Hedge-caster",
+      "kind": "bandit",
+      "weapon": "spell_staff",
+      "behaviour": {"keep_m": [6.5, 13.0], "casts": true, "doc": "What he casts, what it costs him and when is data/magic/walked.json foes (game/magic/foe_caster.gd): the spell's own wind-up and recovery replace the row's, never shorter than 1.0 s."},
+      "pattern": ["cast"],
+      "attacks": [
+        {"id": "cast", "windup_s": 1.3, "active_s": 0.1, "recover_s": 1.1, "token": "ranged", "projectile": true, "doc": "stance, growing light and sound at the hand; a stagger or one real blow breaks it"},
+        {"id": "strike", "windup_s": 0.65, "active_s": 0.15, "recover_s": 0.8, "token": "melee", "doc": "the staff itself, when his Will is gone and the hero is on him"}
+      ]
+    },
+    {
+      "id": "duelist_ser_aldric",
+      "name": "Ser Aldric of Belorgard",
+      "kind": "duelist",
+      "weapon": "arming_sword",
+      "shield": "heater_shield",
+      "behaviour": {"hostile": false, "doc": "training duels and a possible fight"},
+      "pattern": ["strike"],
+      "attacks": [
+        {"id": "strike", "windup_s": 0.75, "active_s": 0.16, "recover_s": 0.6, "token": "melee", "doc": "P3 fight design: the teacher's strike reads (0.55 -> 0.75 s wind-up) and his recovery is honest (0.52 -> 0.6 s)"},
+        {"id": "sweep", "windup_s": 1.05, "active_s": 0.22, "recover_s": 0.95, "token": "melee", "arc": "wide", "guard_break": true, "doc": "the wide cut that no guard and no parry holds: every boss has one, and here it is met first, slow, from a man who says so"}
+      ],
+      "every": {"sweep": 3},
+      "every_after_met": 4,
+      "every_doc": "each third blow of a bout is this one (the others go by the pattern), once the pupil has met every_after_met blows of it with guard, parry or a step: first the lesson, then the wide one",
+      "feint": {"windup_s": 0.4, "real_attack": "strike", "rule": "a feint may never shorten the real windup: after a feint the strike still has its full windup"}
+    },
+    {
+      "id": "wolf_alpha",
+      "name": "Timber Wolf Alpha",
+      "kind": "wolf",
+      "pack": "deepwood",
+      "pack_role": "alpha",
+      "pattern": ["lunge"],
+      "attacks": "wolf"
+    },
+    {
+      "id": "wolf_stalker",
+      "name": "Deepwood Stalker",
+      "kind": "wolf",
+      "pack": "deepwood",
+      "pack_role": "stalker",
+      "pattern": ["nip"],
+      "attacks": "wolf"
+    },
+    {
+      "id": "wolf_runner",
+      "name": "Timber Pack-Runner",
+      "kind": "wolf",
+      "pack": "deepwood",
+      "pack_role": "runner",
+      "pattern": ["lunge"],
+      "attacks": "wolf"
+    }
+  ],
+  "shared_attacks": {
+    "wolf": [
+      {"id": "lunge", "windup_s": 0.5, "active_s": 0.25, "recover_s": 0.8, "token": "lunge", "fixed_path_m": 2.5, "doc": "crouch, snarl, hackles; straight 2.5 m fixed at the commit point, no homing during active"},
+      {"id": "nip", "windup_s": 0.4, "active_s": 0.12, "recover_s": 0.55, "token": "melee", "close_only": true, "damage": "low", "doc": "from the flanker"}
+    ]
+  },
+  "archetype_floor": {
+    "doc": "Spec 5.3: the code clamp covers archetype attacks under the floor, but the data should say what plays, so the lead raises them in data/monsters/archetypes.json in one change. proposed_s is the spec's value for pack_hunter bite and the floor itself for the rest (inferred: the lowest value that passes).",
+    "file": "data/monsters/archetypes.json",
+    "raise": [
+      {"archetype": "pack_hunter", "attack": "bite", "proposed_s": 0.45},
+      {"archetype": "lone_stalker", "attack": "rake", "proposed_s": 0.4},
+      {"archetype": "water_ambusher", "attack": "lunge_bite", "proposed_s": 0.4},
+      {"archetype": "hive", "attack": "sting", "proposed_s": 0.4},
+      {"archetype": "swarm", "attack": "peck_bite", "proposed_s": 0.4},
+      {"archetype": "web_weaver", "attack": "fang", "proposed_s": 0.4},
+      {"archetype": "sky_raptor", "attack": "beak", "proposed_s": 0.4},
+      {"archetype": "shapeshifter", "attack": "claw_flurry", "proposed_s": 0.4},
+      {"archetype": "vermin_horde", "attack": "nip", "proposed_s": 0.4},
+      {"archetype": "bloodsucker", "attack": "latch", "proposed_s": 0.4},
+      {"archetype": "goblinkin", "attack": "stab", "proposed_s": 0.4},
+      {"archetype": "dread_hound", "attack": "bite", "proposed_s": 0.4},
+      {"archetype": "trickster_fey", "attack": "pinch_prick", "proposed_s": 0.4},
+      {"archetype": "cult", "attack": "ritual_blade", "proposed_s": 0.4},
+      {"archetype": "mimic", "attack": "snap", "proposed_s": 0.4}
+    ]
+  }
+}

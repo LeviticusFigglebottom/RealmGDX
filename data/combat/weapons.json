@@ -1,0 +1,1456 @@
+{
+  "schema": "realm-combat/1",
+  "id": "weapons",
+  "version": 1,
+  "doc": "Weapon base types. Each id is a role token (theme maps nouns to it). Numbers are light-attack base damage per type for 'swing' and 'thrust' (movesets multiply them), armour penetration ap (fraction of armour reduction ignored), poise and stamina multipliers, block efficiency (share of damage stopped by a weapon block), parry window multiplier, durability (hits before 'worn'), voxel_power (destruction.json), allowed head materials (gear_materials.json) and relative value (arming sword = 1.0; economy owns real prices).",
+  "material_effects": "Head material multiplies: damage (dmg_mult), durability, mass and value; and adds MatterSim behaviour (a ferrous weapon conducts Storm, a noble one bites undead). See gear_materials.json.",
+  "quality": {
+    "doc": "Item.quality (u8) -> crude 0-63 / common 64-159 / fine 160-223 / masterwork 224-255",
+    "crude": {
+      "dmg": 0.85,
+      "durability": 0.6,
+      "value": 0.5
+    },
+    "common": {
+      "dmg": 1.0,
+      "durability": 1.0,
+      "value": 1.0
+    },
+    "fine": {
+      "dmg": 1.08,
+      "durability": 1.4,
+      "value": 2.5
+    },
+    "masterwork": {
+      "dmg": 1.15,
+      "durability": 2.0,
+      "value": 6.0,
+      "visible": "maker's mark decal + 1 accent voxel (gilt, inlay); grammar names the maker"
+    }
+  },
+  "durability_states": [
+    {
+      "state": "sound",
+      "from": 1.0
+    },
+    {
+      "state": "worn",
+      "from": 0.6,
+      "dmg": 0.95,
+      "visible": "notched edge shade"
+    },
+    {
+      "state": "damaged",
+      "from": 0.3,
+      "dmg": 0.85,
+      "visible": "chipped silhouette (1-2 voxels removed)"
+    },
+    {
+      "state": "broken",
+      "from": 0.0,
+      "dmg": 0.5,
+      "visible": "snapped: blade half-length / haft splinters; becomes improvised"
+    }
+  ],
+  "melee": [
+    {
+      "id": "wpn.blade.arming",
+      "family": "blade",
+      "hands": 1,
+      "mass_kg": 1.1,
+      "reach_m": 0.95,
+      "speed": 1.0,
+      "swing": {
+        "cut": 18,
+        "crush": 2
+      },
+      "thrust": {
+        "pierce": 16
+      },
+      "ap": 0.1,
+      "poise": 1.0,
+      "stamina": 1.0,
+      "block_eff": 0.75,
+      "parry": 1.0,
+      "durability": 400,
+      "voxel_power": 0.6,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft",
+        "gear.noble",
+        "gear.glassy"
+      ],
+      "tags": [
+        "sidearm"
+      ],
+      "verbs": [],
+      "value": 1.0,
+      "note": "The reference weapon (rig spike: 18 light / 32 heavy)."
+    },
+    {
+      "id": "wpn.blade.long",
+      "family": "blade",
+      "hands": [
+        1,
+        2
+      ],
+      "mass_kg": 1.5,
+      "reach_m": 1.1,
+      "speed": 0.92,
+      "swing": {
+        "cut": 21,
+        "crush": 2
+      },
+      "thrust": {
+        "pierce": 19
+      },
+      "ap": 0.15,
+      "poise": 1.15,
+      "stamina": 1.1,
+      "block_eff": 0.75,
+      "parry": 1.1,
+      "durability": 450,
+      "voxel_power": 0.7,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "hand_and_half",
+        "noble"
+      ],
+      "verbs": [
+        "half_sword"
+      ],
+      "value": 1.8,
+      "note": "Two-handed grip: +10% damage, -block with shield impossible."
+    },
+    {
+      "id": "wpn.blade.curved",
+      "family": "blade",
+      "hands": 1,
+      "mass_kg": 1.0,
+      "reach_m": 0.9,
+      "speed": 1.1,
+      "swing": {
+        "cut": 19
+      },
+      "thrust": {
+        "pierce": 9
+      },
+      "ap": 0.0,
+      "poise": 0.9,
+      "stamina": 0.95,
+      "block_eff": 0.7,
+      "parry": 0.9,
+      "durability": 380,
+      "voxel_power": 0.55,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "mounted_ok",
+        "steppe"
+      ],
+      "verbs": [],
+      "value": 1.1,
+      "note": "Faster cuts that drag; poor thrust. +20% vs unarmoured (cut bleed)."
+    },
+    {
+      "id": "wpn.blade.great",
+      "family": "blade",
+      "hands": 2,
+      "mass_kg": 2.8,
+      "reach_m": 1.4,
+      "speed": 0.78,
+      "swing": {
+        "cut": 28,
+        "crush": 4
+      },
+      "thrust": {
+        "pierce": 22
+      },
+      "ap": 0.15,
+      "poise": 1.7,
+      "stamina": 1.5,
+      "block_eff": 0.75,
+      "parry": 0.9,
+      "durability": 500,
+      "voxel_power": 1.0,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "two_handed",
+        "sweep"
+      ],
+      "verbs": [
+        "sweep"
+      ],
+      "value": 3.0,
+      "note": "Side swings hit 2 targets. Too long for 1-bay interiors: swings clip walls (world ray stops them)."
+    },
+    {
+      "id": "wpn.blade.thin",
+      "family": "blade",
+      "hands": 1,
+      "mass_kg": 0.9,
+      "reach_m": 1.05,
+      "speed": 1.15,
+      "swing": {
+        "cut": 10
+      },
+      "thrust": {
+        "pierce": 21
+      },
+      "ap": 0.25,
+      "poise": 0.6,
+      "stamina": 0.85,
+      "block_eff": 0.65,
+      "parry": 1.4,
+      "durability": 300,
+      "voxel_power": 0.2,
+      "materials": [
+        "gear.ferrous_fine",
+        "gear.noble"
+      ],
+      "tags": [
+        "noble",
+        "duelling"
+      ],
+      "verbs": [],
+      "value": 2.2,
+      "note": "Duellist's thrusting sword: best parry, thrust finds mail gaps, cuts are weak. Breaks if it blocks a heavy (durability x3 loss)."
+    },
+    {
+      "id": "wpn.blade.chopper",
+      "family": "blade",
+      "hands": 1,
+      "mass_kg": 0.9,
+      "reach_m": 0.75,
+      "speed": 1.05,
+      "swing": {
+        "cut": 16,
+        "crush": 3
+      },
+      "ap": 0.0,
+      "poise": 1.0,
+      "stamina": 0.9,
+      "block_eff": 0.6,
+      "parry": 0.7,
+      "durability": 350,
+      "voxel_power": 0.9,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "tool",
+        "jungle"
+      ],
+      "verbs": [
+        "clear_brush"
+      ],
+      "value": 0.5,
+      "note": "Brush blade: cuts vines, reeds and webs 3x faster; a jungle/mangrove tool everyone carries."
+    },
+    {
+      "id": "wpn.short.knife",
+      "family": "short",
+      "hands": 1,
+      "mass_kg": 0.25,
+      "reach_m": 0.45,
+      "speed": 1.35,
+      "swing": {
+        "cut": 11
+      },
+      "thrust": {
+        "pierce": 13
+      },
+      "ap": 0.05,
+      "poise": 0.4,
+      "stamina": 0.7,
+      "block_eff": 0.2,
+      "parry": 0.6,
+      "durability": 200,
+      "voxel_power": 0.2,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "tool",
+        "concealable",
+        "improvised_ok"
+      ],
+      "verbs": [
+        "pickpocket"
+      ],
+      "value": 0.1,
+      "note": "Everyone has one. Not a crime to carry anywhere."
+    },
+    {
+      "id": "wpn.short.dagger",
+      "family": "short",
+      "hands": 1,
+      "mass_kg": 0.4,
+      "reach_m": 0.5,
+      "speed": 1.15,
+      "swing": {
+        "cut": 11
+      },
+      "thrust": {
+        "pierce": 15
+      },
+      "ap": 0.15,
+      "poise": 0.5,
+      "stamina": 0.75,
+      "block_eff": 0.35,
+      "parry": 0.9,
+      "durability": 300,
+      "voxel_power": 0.25,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft",
+        "gear.noble",
+        "gear.glassy"
+      ],
+      "tags": [
+        "concealable",
+        "sidearm"
+      ],
+      "verbs": [
+        "pickpocket"
+      ],
+      "value": 0.4
+    },
+    {
+      "id": "wpn.short.stiletto",
+      "family": "short",
+      "hands": 1,
+      "mass_kg": 0.3,
+      "reach_m": 0.5,
+      "speed": 1.2,
+      "swing": {
+        "cut": 3
+      },
+      "thrust": {
+        "pierce": 17
+      },
+      "ap": 0.45,
+      "poise": 0.3,
+      "stamina": 0.7,
+      "block_eff": 0.2,
+      "parry": 0.7,
+      "durability": 220,
+      "voxel_power": 0.1,
+      "materials": [
+        "gear.ferrous_fine"
+      ],
+      "tags": [
+        "concealable",
+        "assassin"
+      ],
+      "verbs": [
+        "find_gap"
+      ],
+      "value": 0.8,
+      "note": "Finds the gaps: thrusts vs mail/plate roll a gap (combat.local) at 35% for full armour bypass."
+    },
+    {
+      "id": "wpn.short.sickle",
+      "family": "short",
+      "hands": 1,
+      "mass_kg": 0.45,
+      "reach_m": 0.55,
+      "speed": 1.12,
+      "swing": {
+        "cut": 16
+      },
+      "ap": 0.0,
+      "poise": 0.8,
+      "stamina": 0.8,
+      "block_eff": 0.3,
+      "parry": 0.6,
+      "durability": 250,
+      "voxel_power": 0.5,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "tool",
+        "hooked",
+        "farm"
+      ],
+      "verbs": [
+        "hook_trip",
+        "harvest"
+      ],
+      "value": 0.2,
+      "note": "Hooks a leg or a shield rim like a tiny bearded axe; reaps grain and reeds."
+    },
+    {
+      "id": "wpn.short.parrying",
+      "family": "short",
+      "hands": 1,
+      "mass_kg": 0.45,
+      "reach_m": 0.5,
+      "speed": 1.15,
+      "swing": {
+        "cut": 9
+      },
+      "thrust": {
+        "pierce": 13
+      },
+      "ap": 0.1,
+      "poise": 0.4,
+      "stamina": 0.7,
+      "block_eff": 0.65,
+      "parry": 1.6,
+      "durability": 320,
+      "voxel_power": 0.2,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "off_hand",
+        "duelling"
+      ],
+      "verbs": [
+        "off_hand_parry"
+      ],
+      "value": 0.7,
+      "note": "Off-hand: hold with any one-handed weapon; block uses this parry, raising the parry window x1.3."
+    },
+    {
+      "id": "wpn.heavy.hatchet",
+      "family": "heavy",
+      "hands": 1,
+      "mass_kg": 0.9,
+      "reach_m": 0.7,
+      "speed": 1.05,
+      "swing": {
+        "cut": 17,
+        "crush": 2
+      },
+      "ap": 0.05,
+      "poise": 1.2,
+      "stamina": 1.0,
+      "block_eff": 0.5,
+      "parry": 0.6,
+      "durability": 350,
+      "voxel_power": 1.2,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "tool",
+        "throwable"
+      ],
+      "verbs": [
+        "fell"
+      ],
+      "value": 0.3,
+      "note": "Camp axe: fells saplings, can be thrown (as wpn.thrown.axe stats x0.85)."
+    },
+    {
+      "id": "wpn.heavy.axe",
+      "family": "heavy",
+      "hands": 1,
+      "mass_kg": 1.3,
+      "reach_m": 0.85,
+      "speed": 1.0,
+      "swing": {
+        "cut": 21,
+        "crush": 3
+      },
+      "ap": 0.1,
+      "poise": 1.4,
+      "stamina": 1.15,
+      "block_eff": 0.55,
+      "parry": 0.6,
+      "durability": 380,
+      "voxel_power": 1.4,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "hooked"
+      ],
+      "verbs": [
+        "hook",
+        "fell"
+      ],
+      "value": 0.8,
+      "note": "Family reference. The beard hooks shields."
+    },
+    {
+      "id": "wpn.heavy.great_axe",
+      "family": "heavy",
+      "hands": 2,
+      "mass_kg": 2.6,
+      "reach_m": 1.3,
+      "speed": 1.0,
+      "swing": {
+        "cut": 26,
+        "crush": 4
+      },
+      "ap": 0.15,
+      "poise": 1.8,
+      "stamina": 1.4,
+      "block_eff": 0.7,
+      "parry": 0.5,
+      "durability": 450,
+      "voxel_power": 2.0,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "two_handed",
+        "hooked"
+      ],
+      "verbs": [
+        "hook",
+        "fell",
+        "guard_break"
+      ],
+      "value": 1.6,
+      "note": "Rig spike 'heavy' weapon: 26 light / 45 heavy."
+    },
+    {
+      "id": "wpn.heavy.war_pick",
+      "family": "heavy",
+      "hands": 1,
+      "mass_kg": 1.4,
+      "reach_m": 0.85,
+      "speed": 0.95,
+      "swing": {
+        "pierce": 20,
+        "crush": 6
+      },
+      "ap": 0.5,
+      "poise": 1.3,
+      "stamina": 1.2,
+      "block_eff": 0.5,
+      "parry": 0.5,
+      "durability": 420,
+      "voxel_power": 1.6,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "anti_armour"
+      ],
+      "verbs": [
+        "dig",
+        "pierce_plate"
+      ],
+      "value": 1.0,
+      "note": "Punches through plate (ap 0.5). Also digs: mines stone at 0.5x a real pick."
+    },
+    {
+      "id": "wpn.heavy.woodaxe",
+      "family": "heavy",
+      "hands": 2,
+      "mass_kg": 2.2,
+      "reach_m": 1.15,
+      "speed": 0.9,
+      "swing": {
+        "cut": 22,
+        "crush": 4
+      },
+      "ap": 0.05,
+      "poise": 1.6,
+      "stamina": 1.4,
+      "block_eff": 0.6,
+      "parry": 0.4,
+      "durability": 400,
+      "voxel_power": 2.4,
+      "materials": [
+        "gear.ferrous"
+      ],
+      "tags": [
+        "tool",
+        "two_handed",
+        "improvised_ok"
+      ],
+      "verbs": [
+        "fell"
+      ],
+      "value": 0.4,
+      "note": "Felling axe. Fells trees 2x faster than any war axe; every woodcutter has one when the bandits come."
+    },
+    {
+      "id": "wpn.blunt.club",
+      "family": "blunt",
+      "hands": 1,
+      "mass_kg": 1.0,
+      "reach_m": 0.8,
+      "speed": 1.05,
+      "swing": {
+        "crush": 14
+      },
+      "ap": 0.0,
+      "poise": 1.3,
+      "stamina": 1.0,
+      "block_eff": 0.5,
+      "parry": 0.5,
+      "durability": 200,
+      "voxel_power": 0.9,
+      "materials": [
+        "gear.timber",
+        "gear.bone"
+      ],
+      "tags": [
+        "cheap",
+        "improvised_ok",
+        "nonlethal_pref"
+      ],
+      "verbs": [],
+      "value": 0.05,
+      "note": "Splinters: wooden clubs lose 1 durability step per hit on metal."
+    },
+    {
+      "id": "wpn.blunt.mace",
+      "family": "blunt",
+      "hands": 1,
+      "mass_kg": 1.3,
+      "reach_m": 0.8,
+      "speed": 1.0,
+      "swing": {
+        "crush": 19
+      },
+      "ap": 0.35,
+      "poise": 1.5,
+      "stamina": 1.1,
+      "block_eff": 0.55,
+      "parry": 0.6,
+      "durability": 500,
+      "voxel_power": 1.2,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "anti_armour",
+        "clergy"
+      ],
+      "verbs": [
+        "dent"
+      ],
+      "value": 0.9,
+      "note": "Family reference. Flanges bite plate (ap 0.35 on crush)."
+    },
+    {
+      "id": "wpn.blunt.flail",
+      "family": "blunt",
+      "hands": 1,
+      "mass_kg": 1.4,
+      "reach_m": 0.95,
+      "speed": 0.9,
+      "swing": {
+        "crush": 20
+      },
+      "ap": 0.3,
+      "poise": 1.6,
+      "stamina": 1.2,
+      "block_eff": 0.3,
+      "parry": 0.3,
+      "durability": 380,
+      "voxel_power": 1.1,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "wraps_shields",
+        "unpredictable"
+      ],
+      "verbs": [
+        "wrap"
+      ],
+      "value": 1.1,
+      "note": "Wraps around shields and weapon blocks: 50% of damage passes a weapon block, 30% a shield. Self-hit on a fumble: 3% (combat.local), comedic bonk."
+    },
+    {
+      "id": "wpn.blunt.warhammer",
+      "family": "blunt",
+      "hands": 2,
+      "mass_kg": 1.4,
+      "reach_m": 1.25,
+      "speed": 0.95,
+      "swing": {
+        "crush": 18,
+        "pierce": 6
+      },
+      "ap": 0.45,
+      "poise": 1.6,
+      "stamina": 1.15,
+      "block_eff": 0.65,
+      "parry": 0.6,
+      "durability": 520,
+      "voxel_power": 1.5,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "anti_armour",
+        "noble"
+      ],
+      "verbs": [
+        "dent",
+        "pierce_plate"
+      ],
+      "value": 1.4,
+      "note": "Hammer face for dents, back spike for plate (thrust input uses the spike: pierce 16, ap 0.5)."
+    },
+    {
+      "id": "wpn.blunt.maul",
+      "family": "blunt",
+      "hands": 2,
+      "mass_kg": 4.0,
+      "reach_m": 1.25,
+      "speed": 0.75,
+      "swing": {
+        "crush": 30
+      },
+      "ap": 0.4,
+      "poise": 2.4,
+      "stamina": 1.6,
+      "block_eff": 0.65,
+      "parry": 0.4,
+      "durability": 600,
+      "voxel_power": 2.6,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft",
+        "gear.timber"
+      ],
+      "tags": [
+        "two_handed"
+      ],
+      "verbs": [
+        "ground_slam",
+        "knockdown"
+      ],
+      "value": 1.2,
+      "note": "Breaks stone walls (thin) in 3-5 hits. Heavy hits knock down anyone with poise < 50%."
+    },
+    {
+      "id": "wpn.blunt.staff",
+      "family": "blunt",
+      "hands": 2,
+      "mass_kg": 1.8,
+      "reach_m": 1.6,
+      "speed": 1.15,
+      "swing": {
+        "crush": 12
+      },
+      "thrust": {
+        "crush": 10
+      },
+      "ap": 0.0,
+      "poise": 1.1,
+      "stamina": 0.85,
+      "block_eff": 0.75,
+      "parry": 1.2,
+      "durability": 300,
+      "voxel_power": 0.6,
+      "materials": [
+        "gear.timber"
+      ],
+      "tags": [
+        "two_handed",
+        "focus",
+        "pilgrim",
+        "nonlethal_pref"
+      ],
+      "verbs": [
+        "sweep",
+        "vault"
+      ],
+      "value": 0.1,
+      "note": "Quarterstaff: fast, defensive, reach. Doubles as a spell focus (magic tag 'focus') and a walking aid (+stamina on travel)."
+    },
+    {
+      "id": "wpn.polearm.spear",
+      "family": "polearm",
+      "hands": [
+        1,
+        2
+      ],
+      "mass_kg": 1.8,
+      "reach_m": 2.0,
+      "speed": 1.0,
+      "swing": {
+        "cut": 8
+      },
+      "thrust": {
+        "pierce": 23
+      },
+      "ap": 0.2,
+      "poise": 1.0,
+      "stamina": 1.0,
+      "block_eff": 0.65,
+      "parry": 0.8,
+      "durability": 350,
+      "voxel_power": 0.6,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft",
+        "gear.glassy",
+        "gear.bone"
+      ],
+      "tags": [
+        "shield_ok",
+        "cheap"
+      ],
+      "verbs": [
+        "brace",
+        "reach"
+      ],
+      "value": 0.4,
+      "note": "Family reference. With a shield: one-handed, -10% damage. Thrown in a pinch (as javelin x0.7)."
+    },
+    {
+      "id": "wpn.polearm.boar_spear",
+      "family": "polearm",
+      "hands": 2,
+      "mass_kg": 2.2,
+      "reach_m": 1.9,
+      "speed": 0.95,
+      "swing": {
+        "cut": 8
+      },
+      "thrust": {
+        "pierce": 24
+      },
+      "ap": 0.2,
+      "poise": 1.2,
+      "stamina": 1.1,
+      "block_eff": 0.7,
+      "parry": 0.8,
+      "durability": 380,
+      "voxel_power": 0.6,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "hunting",
+        "lugs"
+      ],
+      "verbs": [
+        "brace"
+      ],
+      "value": 0.6,
+      "note": "Lugs stop a braced impaling at the crossbar: braced vs beasts x3.0 instead of x2.5, and the beast is held for 1 s."
+    },
+    {
+      "id": "wpn.polearm.glaive",
+      "family": "polearm",
+      "hands": 2,
+      "mass_kg": 2.6,
+      "reach_m": 2.0,
+      "speed": 0.92,
+      "swing": {
+        "cut": 24
+      },
+      "thrust": {
+        "pierce": 14
+      },
+      "ap": 0.1,
+      "poise": 1.4,
+      "stamina": 1.2,
+      "block_eff": 0.7,
+      "parry": 0.8,
+      "durability": 400,
+      "voxel_power": 1.2,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "two_handed",
+        "hooked"
+      ],
+      "verbs": [
+        "sweep",
+        "hook_trip"
+      ],
+      "value": 1.3
+    },
+    {
+      "id": "wpn.polearm.halberd",
+      "family": "polearm",
+      "hands": 2,
+      "mass_kg": 3.0,
+      "reach_m": 2.2,
+      "speed": 0.85,
+      "swing": {
+        "cut": 26,
+        "crush": 4
+      },
+      "thrust": {
+        "pierce": 20
+      },
+      "ap": 0.3,
+      "poise": 1.7,
+      "stamina": 1.35,
+      "block_eff": 0.7,
+      "parry": 0.7,
+      "durability": 480,
+      "voxel_power": 1.8,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "two_handed",
+        "hooked",
+        "guard_post"
+      ],
+      "verbs": [
+        "hook_trip",
+        "brace",
+        "chop"
+      ],
+      "value": 1.8,
+      "note": "Axe, spike and hook. Town guards' weapon; chops doors like a heavy (voxel_power 1.8)."
+    },
+    {
+      "id": "wpn.polearm.lucerne",
+      "family": "polearm",
+      "hands": 2,
+      "mass_kg": 2.6,
+      "reach_m": 1.9,
+      "speed": 0.9,
+      "swing": {
+        "crush": 24,
+        "pierce": 8
+      },
+      "thrust": {
+        "pierce": 16
+      },
+      "ap": 0.45,
+      "poise": 1.75,
+      "stamina": 1.3,
+      "block_eff": 0.65,
+      "parry": 0.55,
+      "durability": 500,
+      "voxel_power": 1.6,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "two_handed",
+        "anti_armour",
+        "noble"
+      ],
+      "verbs": [
+        "dent",
+        "pierce_plate",
+        "brace"
+      ],
+      "value": 1.7,
+      "note": "Lucerne hammer: a pole-hammer, four-pronged face, back spike and top spike on a 1.5 m haft (VOXEL_GEAR_SPEC 8). The player's lucerne_warhammer archetype; wpn.blunt.warhammer stays the short horseman's hammer."
+    },
+    {
+      "id": "wpn.polearm.pitchfork",
+      "family": "polearm",
+      "hands": 2,
+      "mass_kg": 1.6,
+      "reach_m": 1.8,
+      "speed": 1.0,
+      "swing": {
+        "crush": 4
+      },
+      "thrust": {
+        "pierce": 15
+      },
+      "ap": 0.0,
+      "poise": 0.9,
+      "stamina": 1.0,
+      "block_eff": 0.6,
+      "parry": 0.5,
+      "durability": 180,
+      "voxel_power": 0.3,
+      "materials": [
+        "gear.ferrous",
+        "gear.timber"
+      ],
+      "tags": [
+        "tool",
+        "farm",
+        "improvised_ok",
+        "mob"
+      ],
+      "verbs": [
+        "brace",
+        "pin_target"
+      ],
+      "value": 0.1,
+      "note": "The mob's weapon. A thrust into someone against a wall pins them 0.8 s."
+    },
+    {
+      "id": "wpn.polearm.billhook",
+      "family": "polearm",
+      "hands": 2,
+      "mass_kg": 2.2,
+      "reach_m": 1.9,
+      "speed": 0.95,
+      "swing": {
+        "cut": 20
+      },
+      "thrust": {
+        "pierce": 12
+      },
+      "ap": 0.1,
+      "poise": 1.3,
+      "stamina": 1.15,
+      "block_eff": 0.65,
+      "parry": 0.7,
+      "durability": 360,
+      "voxel_power": 1.4,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "tool",
+        "hooked",
+        "farm"
+      ],
+      "verbs": [
+        "hook_trip",
+        "clear_brush"
+      ],
+      "value": 0.5,
+      "note": "Hedger's tool turned weapon: trips, hooks, and cuts hedges/vines 2x."
+    },
+    {
+      "id": "wpn.unarmed.fists",
+      "family": "unarmed",
+      "hands": 1,
+      "mass_kg": 0.0,
+      "reach_m": 0.6,
+      "speed": 1.0,
+      "swing": {
+        "crush": 8
+      },
+      "ap": 0.0,
+      "poise": 0.8,
+      "stamina": 0.8,
+      "block_eff": 0.15,
+      "parry": 0.5,
+      "voxel_power": 0.2,
+      "materials": [],
+      "tags": [
+        "always",
+        "nonlethal"
+      ],
+      "verbs": [
+        "grapple",
+        "kick"
+      ],
+      "value": 0.0,
+      "note": "Rig spike: 6 light / 10 heavy. Never kills outright (knock_out)."
+    },
+    {
+      "id": "wpn.unarmed.knuckles",
+      "family": "unarmed",
+      "hands": 1,
+      "mass_kg": 0.3,
+      "reach_m": 0.6,
+      "speed": 1.0,
+      "swing": {
+        "crush": 12
+      },
+      "ap": 0.05,
+      "poise": 1.0,
+      "stamina": 0.8,
+      "block_eff": 0.2,
+      "parry": 0.5,
+      "durability": 400,
+      "voxel_power": 0.3,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "concealable",
+        "criminal",
+        "nonlethal"
+      ],
+      "verbs": [
+        "grapple"
+      ],
+      "value": 0.2
+    },
+    {
+      "id": "wpn.unarmed.gauntlet",
+      "family": "unarmed",
+      "hands": 1,
+      "mass_kg": 0.0,
+      "reach_m": 0.6,
+      "speed": 0.95,
+      "swing": {
+        "crush": 13
+      },
+      "ap": 0.1,
+      "poise": 1.1,
+      "stamina": 0.85,
+      "block_eff": 0.35,
+      "parry": 0.6,
+      "voxel_power": 0.4,
+      "materials": [],
+      "tags": [
+        "derived",
+        "nonlethal"
+      ],
+      "verbs": [
+        "grapple",
+        "catch_blade"
+      ],
+      "value": 0.0,
+      "note": "Not an item: fists while wearing metal gauntlets (armour_pieces hands.gauntlets). Can grab a blade in a parry (perk unarmed_75)."
+    }
+  ],
+  "ranged": [
+    {
+      "id": "wpn.ranged.shortbow",
+      "draw_time": 0.55,
+      "hold_time": 2.0,
+      "reload": 0.0,
+      "speed_mps": 45,
+      "dmg_mult": 1.0,
+      "might_req": 25,
+      "sway": 1.0,
+      "range_eff_m": 40,
+      "ammo": [
+        "arrow"
+      ],
+      "tags": [
+        "hunting",
+        "cheap",
+        "mounted_ok"
+      ],
+      "value": 0.5,
+      "note": "Family reference."
+    },
+    {
+      "id": "wpn.ranged.longbow",
+      "draw_time": 0.85,
+      "hold_time": 1.4,
+      "reload": 0.0,
+      "speed_mps": 58,
+      "dmg_mult": 1.45,
+      "might_req": 55,
+      "sway": 1.2,
+      "range_eff_m": 70,
+      "ammo": [
+        "arrow"
+      ],
+      "tags": [
+        "war",
+        "two_handed"
+      ],
+      "value": 1.2,
+      "note": "Below might_req: draw_time x(1 + deficit/40) and sway x1.5. Volleys arc over walls."
+    },
+    {
+      "id": "wpn.ranged.crossbow",
+      "draw_time": 0.0,
+      "hold_time": 99.0,
+      "reload": 2.4,
+      "speed_mps": 60,
+      "dmg_mult": 1.8,
+      "might_req": 0,
+      "sway": 0.6,
+      "range_eff_m": 55,
+      "ammo": [
+        "bolt"
+      ],
+      "tags": [
+        "war",
+        "pins",
+        "easy"
+      ],
+      "value": 1.5,
+      "note": "Reload is a windup state (block/dodge cancel resets it). Holds a loaded bolt indefinitely. Bolts pin."
+    },
+    {
+      "id": "wpn.ranged.sling",
+      "draw_time": 0.7,
+      "hold_time": 3.0,
+      "reload": 0.0,
+      "speed_mps": 35,
+      "dmg_mult": 1.0,
+      "might_req": 10,
+      "sway": 1.3,
+      "range_eff_m": 30,
+      "ammo": [
+        "stone",
+        "shot"
+      ],
+      "tags": [
+        "cheap",
+        "herder",
+        "free_ammo"
+      ],
+      "value": 0.02,
+      "note": "Spun windup (audible whirr gives you away). Ammo is any loose stone; picking one off the ground takes 0.5 s."
+    }
+  ],
+  "ammo": [
+    {
+      "id": "ammo.arrow.broadhead",
+      "dmg": {
+        "cut": 8,
+        "pierce": 14
+      },
+      "ap": 0.0,
+      "flags": [
+        "bleed"
+      ],
+      "recover_chance": 0.6,
+      "note": "+25% vs unarmoured."
+    },
+    {
+      "id": "ammo.arrow.bodkin",
+      "dmg": {
+        "pierce": 18
+      },
+      "ap": 0.35,
+      "flags": [],
+      "recover_chance": 0.6
+    },
+    {
+      "id": "ammo.arrow.fire",
+      "dmg": {
+        "pierce": 12
+      },
+      "ap": 0.0,
+      "flags": [
+        "ignites"
+      ],
+      "matter": {
+        "op": "add_heat",
+        "amount_c": 450,
+        "radius_cells": 2,
+        "blame": "shooter"
+      },
+      "recover_chance": 0.0,
+      "note": "Made by touching a nocked arrow to flame (light_arrow) or bought wrapped in pitch. Flight: smoke trail, light."
+    },
+    {
+      "id": "ammo.arrow.blunt",
+      "dmg": {
+        "crush": 9
+      },
+      "ap": 0.0,
+      "flags": [
+        "nonlethal",
+        "knock_out"
+      ],
+      "recover_chance": 0.8,
+      "note": "Bird bolts: knock out, never kill. Good for bounties wanted alive."
+    },
+    {
+      "id": "ammo.bolt.standard",
+      "dmg": {
+        "pierce": 20
+      },
+      "ap": 0.4,
+      "flags": [
+        "pins"
+      ],
+      "recover_chance": 0.5
+    },
+    {
+      "id": "ammo.bolt.heavy",
+      "dmg": {
+        "pierce": 26,
+        "crush": 4
+      },
+      "ap": 0.5,
+      "flags": [
+        "pins",
+        "knockback"
+      ],
+      "recover_chance": 0.4,
+      "note": "Knockback 2 m/s."
+    },
+    {
+      "id": "ammo.stone",
+      "dmg": {
+        "crush": 14
+      },
+      "ap": 0.1,
+      "flags": [
+        "free",
+        "shatters_brittle"
+      ],
+      "recover_chance": 0.2,
+      "note": "Any loose stone voxel group or pebble cover."
+    },
+    {
+      "id": "ammo.shot",
+      "dmg": {
+        "crush": 18
+      },
+      "ap": 0.2,
+      "flags": [
+        "shatters_brittle"
+      ],
+      "recover_chance": 0.3,
+      "note": "Cast lead shot."
+    }
+  ],
+  "thrown": [
+    {
+      "id": "wpn.thrown.knife",
+      "mass_kg": 0.2,
+      "dmg": {
+        "pierce": 12,
+        "cut": 3
+      },
+      "ap": 0.1,
+      "stack": 5,
+      "spin": "end_over_end",
+      "flags": [
+        "quick",
+        "recoverable"
+      ],
+      "value": 0.15
+    },
+    {
+      "id": "wpn.thrown.javelin",
+      "mass_kg": 1.2,
+      "dmg": {
+        "pierce": 26
+      },
+      "ap": 0.25,
+      "stack": 3,
+      "spin": "none",
+      "flags": [
+        "overhand_pref",
+        "pins",
+        "recoverable",
+        "shield_drag"
+      ],
+      "value": 0.3,
+      "note": "Family reference. Stuck in a shield: shield block_eff -0.2 and +2 kg until pulled (1 s)."
+    },
+    {
+      "id": "wpn.thrown.axe",
+      "mass_kg": 1.0,
+      "dmg": {
+        "cut": 22,
+        "crush": 4
+      },
+      "ap": 0.15,
+      "stack": 2,
+      "spin": "end_over_end",
+      "flags": [
+        "shield_split",
+        "recoverable"
+      ],
+      "value": 0.4,
+      "note": "Overhand throw into a wooden shield removes 2 planks."
+    },
+    {
+      "id": "wpn.thrown.rock",
+      "mass_kg": 0.6,
+      "dmg": {
+        "crush": 9
+      },
+      "ap": 0.05,
+      "stack": 1,
+      "spin": "tumble",
+      "flags": [
+        "free",
+        "improvised",
+        "shatters_brittle"
+      ],
+      "value": 0.0,
+      "note": "Any loose stone, brick or skull. Breaking windows is a crime (Vandalism)."
+    },
+    {
+      "id": "wpn.thrown.flask",
+      "mass_kg": 0.5,
+      "dmg": {
+        "crush": 3
+      },
+      "ap": 0.0,
+      "stack": 3,
+      "spin": "tumble",
+      "flags": [
+        "breaks",
+        "payload"
+      ],
+      "matter": {
+        "op": "paint",
+        "radius_cells": 3,
+        "payloads": {
+          "oil": "fuel puddle; ignites from any heat (add a torch, fire arrow or Flame)",
+          "water": "soak (Tide-like): extinguish, then Storm deals x2",
+          "acid": "corrosive: rusts armour (gear_materials.resist), eats doors",
+          "holy_water": "sanctity paint: undead burn and avoid",
+          "lamp_lit": "oil + ignition: instant fire pool (the classic)"
+        }
+      },
+      "value": 0.2,
+      "note": "Flask contents are the MatterSim liquid in the bottle. Lanterns thrown count as lamp_lit."
+    },
+    {
+      "id": "wpn.thrown.net",
+      "mass_kg": 1.5,
+      "dmg": {},
+      "ap": 0.0,
+      "stack": 1,
+      "spin": "spread",
+      "flags": [
+        "entangle",
+        "nonlethal",
+        "recoverable"
+      ],
+      "value": 0.3,
+      "note": "Entangles up to 2 actors in a 1.2 m spread: no attacks, move x0.3 for 3 s or until cut free. Fishers carry them."
+    }
+  ]
+}

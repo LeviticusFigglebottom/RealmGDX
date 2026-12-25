@@ -1,0 +1,141 @@
+{
+ "format": "realm-magic/1",
+ "schema_version": 1,
+ "theme_boundary": "core: tags/roles/ids only; nouns in data/themes/fantasy/magic/",
+ "doc": "Perf guardrails for magic, derived from M0_PERF (fire 76-95 ms/tick).",
+ "source": "docs/M0_PERF.md (c): one fully involved house = sim 19.4 ms median / 22.2 p95, dirty remesh 35 ms median / 52 p95 (9 ms per dirty chunk), fluid+gas remesh 10 ms, total tick 76 / 95 ms against a 33.3 ms budget. A light fire = 5.1 ms sim, 17 ms total. Remesh, not the sim, is the main cost.",
+ "principles": [
+  "Seed, don't fill: fire spells add heat to a few cells and let fire spread by its own rules. A fireball touches ~7.9k cells once; the house it lights does the rest, and that is what the budget must protect against.",
+  "Cells touched per cast are capped by magic.cell_cap (20000) and by rank (6k..20k).",
+  "Every op is counted against a per-second Bubble budget; excess casts queue (visible as a longer windup), never silently fail.",
+  "Structural ops (solids appear or vanish) cost remesh; they are capped per cast and per second.",
+  "When MatterSim is over budget, magic degrades in visible, explainable ways (fizzles with a tell), never by changing outcomes silently."
+ ],
+ "per_cast": {
+  "cells_max": "min(magic.cell_cap, rank.max_cells_per_cast)",
+  "structural_dirty_chunks_max": 2,
+  "discharge_power_max": 300,
+  "ignition_seeds_max": 8
+ },
+ "per_second_bubble": {
+  "cells_touched": {
+   "value": 60000,
+   "knob": "magic.cells_per_second (hidden)"
+  },
+  "new_ignitions": {
+   "value": 24,
+   "doc": "ignition seeds from magic per second across all casters"
+  },
+  "discharges": {
+   "value": 3,
+   "doc": "the charge solve floods up to 250k cells; three per second keeps it under ~4 ms (estimate)"
+  },
+  "structural_cells": {
+   "value": 12000,
+   "doc": "conjured or destroyed solid cells per second; each 64^3 dirty chunk costs ~9 ms to remesh"
+  },
+  "npc_casts": {
+   "value": 4,
+   "knob": "magic.npc_cast_budget (hidden)"
+  }
+ },
+ "live_caps": {
+  "burning_cells_soft": {
+   "value": 3000,
+   "doc": "above this, magic heat ops are scaled to radius x0.7 and ignition seeds halved; the cast shows a guttering tell ('the air is already thick with fire')"
+  },
+  "burning_cells_hard": {
+   "value": 6000,
+   "doc": "~ one fully involved house (M0_PERF census ~6k fire cells). New magic ignitions are refused with a fizzle tell; natural spread continues."
+  },
+  "liquid_cells_from_magic": {
+   "value": 40000,
+   "doc": "fluid remesh 10 ms at house-fire scale; older conjured water above the cap is allowed to drain (no new paints)"
+  },
+  "conjured_solid_cells": {
+   "value": 24000,
+   "doc": "oldest conjured stone/ice decays early (crumbles with the normal tell) when the cap is exceeded"
+  },
+  "gas_cells_from_magic": {
+   "value": 30000,
+   "doc": "mist, fumes and vapour lifetimes are shortened x0.5 above this"
+  }
+ },
+ "degrade_ladder": [
+  {
+   "when": "MatterSim step p95 > 22 ms over 2 s",
+   "do": "radius x0.8 on new casts; aura pulse 1 Hz"
+  },
+  {
+   "when": "step p95 > 30 ms or dirty-chunk queue > 6",
+   "do": "structural ops deferred to next window (longer windup shown); NPC casting of heat and flood paused"
+  },
+  {
+   "when": "tick total > 95 ms (M0 heavy-fire p95)",
+   "do": "refuse new ignition and flood ops with fizzle tells; wardens switch to non-magic firefighting"
+  }
+ ],
+ "knobs": [
+  "magic.cell_cap (exists)",
+  "perf.matter_radius_m (exists)",
+  "magic.cells_per_second",
+  "magic.npc_cast_budget",
+  "magic.burning_cells_cap"
+ ],
+ "site_ladder": {
+  "doc": "The degrade ladder for a valley matter site (ws6b; ValleyMatterLadder). The site's MatterSim steps on a worker thread with double-buffered results, so the main thread pays only the bodies, watches, fire response and mesh swaps (target: main_ms_target per frame, p95). The rungs below key on the worker's step cost (p95 over window_s) and limit what the fire may cost the machine; each rung is visible and explainable (a slower fire, fizzles with a tell), and none changes the outcome of a fixed step schedule.",
+  "window_s": 2.0,
+  "main_ms_target": 4.0,
+  "calm_factor": 0.7,
+  "rungs": [
+   {
+    "id": "full",
+    "when_step_p95_ms": 0.0,
+    "step_hz": 30.0,
+    "focus_scale": 1.0,
+    "cast_radius_scale": 1.0,
+    "mesh_ms": 6.0,
+    "swaps_per_frame": 6,
+    "far_every": 2,
+    "refuse_ignition": false,
+    "doc": "everything as designed; a site with no player inside its focus radius steps every 2nd tick"
+   },
+   {
+    "id": "ease",
+    "when_step_p95_ms": 22.0,
+    "step_hz": 30.0,
+    "focus_scale": 0.8,
+    "cast_radius_scale": 0.8,
+    "mesh_ms": 4.0,
+    "swaps_per_frame": 4,
+    "far_every": 3,
+    "refuse_ignition": false,
+    "doc": "degrade_ladder rung 1: radius x0.8 on new casts, focus radius x0.8, fewer mesh rebuilds per step"
+   },
+   {
+    "id": "strain",
+    "when_step_p95_ms": 30.0,
+    "step_hz": 20.0,
+    "focus_scale": 0.8,
+    "cast_radius_scale": 0.8,
+    "mesh_ms": 3.0,
+    "swaps_per_frame": 3,
+    "far_every": 4,
+    "refuse_ignition": false,
+    "doc": "degrade_ladder rung 2: the sim steps at 20 Hz (the fire burns slower, never differently); NPC heat and flood casting would pause here (none in the valley yet)"
+   },
+   {
+    "id": "overload",
+    "when_step_p95_ms": 95.0,
+    "step_hz": 15.0,
+    "focus_scale": 0.8,
+    "cast_radius_scale": 0.8,
+    "mesh_ms": 3.0,
+    "swaps_per_frame": 3,
+    "far_every": 6,
+    "refuse_ignition": true,
+    "doc": "degrade_ladder rung 3: new magic ignitions fizzle with a tell (MagicSystem hard burning cap); the sim steps at 15 Hz"
+   }
+  ]
+ }
+}

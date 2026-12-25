@@ -1,0 +1,7 @@
+{
+ "animals": [
+  {"id": "deer", "spook_dist": 20},
+  {"id": "hare", "$pack": "remove"},
+  {"id": "crow", "$pack": "remove"}
+ ]
+}

@@ -1,0 +1,98 @@
+{
+  "format": "realm-settlement-talk",
+  "schema_version": 1,
+  "doc": "Local talk and rumour of an outlying settlement (game/world/settlement/settlement_people.gd talk). Tokens: #place# #trade# #centre# #goods# #folk# #neighbour# #direction# #neighbour_trade# #neighbour_goods#. Player-facing: whimsical, never cartoony; dark in some places, regal in others.",
+  "count": [
+    4,
+    8
+  ],
+  "unnamed_place": "this place",
+  "witness": {
+    "theft": ["I saw your hand go where it had no business. I will say so to whoever asks.", "You took what was not yours, in broad view. I have eyes, and so has the watch.", "That was thieving, what you did. I saw it from where I stood."],
+    "pickpocket": ["I saw whose purse you had your fingers in.", "Keep your hands where I can see them. I saw what they did before."],
+    "deed": ["I saw what you did here. I will not swear to anything else.", "People saw that, you know. I was one of them."],
+    "answered": ["You have answered for it, they tell me. Then I have nothing more to say of it.", "I saw what you did. It is paid now, so let it lie."]
+  },
+  "directions": {
+    "n": "north",
+    "ne": "north-east",
+    "e": "east",
+    "se": "south-east",
+    "s": "south",
+    "sw": "south-west",
+    "w": "west",
+    "nw": "north-west"
+  },
+  "folk": {
+    "grain": "farming folk",
+    "fish": "river folk",
+    "timber": "timber folk",
+    "stone": "quarry folk",
+    "iron": "forge folk",
+    "cloth": "wool folk",
+    "trade": "road folk"
+  },
+  "neighbour_phrase": {
+    "named": "#neighbour#",
+    "unnamed": "the #neighbour_trade# to the #direction#"
+  },
+  "place": [
+    "They say #place# lives by #trade#, and will say it twice if you do not stop them.",
+    "Best talk in #place# is at #centre#, where nobody is in a hurry and everybody has an opinion.",
+    "Our #goods# is fair, and our word fairer. Ask anyone. Ask twice, if you like.",
+    "Folk here keep their doors shut after dark, and their reasons to themselves.",
+    "The old ones say #place# was settled for #trade#, and for nothing else; they were wrong, but only just.",
+    "If the wind sits in the east you can smell the #trade# from the road. We call that home.",
+    "There is a fine hush over #centre# at dusk. Some call it peace; the older folk call it listening.",
+    "Strangers are welcome at #centre#. Strangers who come back are welcome at the fire."
+  ],
+  "wealth": [
+    [
+      "Lean years, these. We mend what we have and bless what we are given.",
+      "The roof leaks, the larder echoes, and still the lamps are lit."
+    ],
+    [
+      "A fair living, no more, no less. The #goods# sells, the children grow.",
+      "We want for little and ask for less."
+    ],
+    [
+      "Good harvests have been kind to #place#; the granaries are fat and the lamps are many.",
+      "There is silver in the village chest, and an argument about what to do with it."
+    ],
+    [
+      "Fine hangings in the hall and banners on the bridge, as if a king were due. Perhaps one is.",
+      "A prosperous place, and a watchful one; wealth draws all manner of visitors."
+    ]
+  ],
+  "neighbour": [
+    "Past the ridge you will find #neighbour#. Good #neighbour_goods# comes from there, and poor manners.",
+    "Carts from #neighbour# come by at market, and leave heavier than they came.",
+    "I hear a cart was lost on the road to #neighbour# last week. No one will say with what.",
+    "If you are bound for #neighbour#, go by day and keep to the lane.",
+    "My cousin married into #neighbour#. We do not speak of it at table.",
+    "Songs from #neighbour# are sweeter than ours, I am told, but I would not trust a song that sweet."
+  ],
+  "neighbour_dir": [
+    "Walk #direction# and you will find #neighbour#. Walk further and you will find regret.",
+    "Smoke over the #direction# hills is #neighbour#, or something that wants to be mistaken for it."
+  ],
+  "rumour": [
+    "A light was seen on the old road last night, going nowhere in no hurry.",
+    "The dogs will not go near the east field since the thaw. Draw your own conclusions.",
+    "A rider in good cloth passed through at dawn and asked after nothing, which is how you know it mattered.",
+    "Someone has been leaving fresh bread on the shrine stones. The priest swears it is not him."
+  ],
+  "neighbour_dir_note": "neighbour_dir lines are used only for neighbours that have a name.",
+  "goods_names": {
+    "meat_fish": "fish",
+    "luxury": "fine goods",
+    "grain": "grain",
+    "ale": "ale",
+    "timber": "timber",
+    "charcoal": "charcoal",
+    "stone": "stone",
+    "iron": "iron",
+    "cloth": "cloth",
+    "wool": "wool"
+  }
+}

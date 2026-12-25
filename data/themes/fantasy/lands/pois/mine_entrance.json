@@ -1,0 +1,437 @@
+{
+ "format": "realm-lands-poi-kind",
+ "schema_version": 1,
+ "id": "mine_entrance",
+ "registry_poi": "abandoned_mine",
+ "dark": false,
+ "place": "rocky",
+ "road_m": [
+  6,
+  140
+ ],
+ "half": [
+  10.0,
+  10.0
+ ],
+ "height": 9,
+ "relief_max": 4.5,
+ "weight": 1.0,
+ "biomes": {
+  "families": {
+   "highland": 2.0,
+   "cold": 1.3,
+   "arid": 1.4,
+   "volcanic": 1.2,
+   "temperate": 0.7
+  },
+  "default": 0.6
+ },
+ "states": {
+  "intact": 0.8,
+  "ruined": 1.2,
+  "occupied": 1.4,
+  "abandoned": 2.6
+ },
+ "hooks": {
+  "loot": 1.4,
+  "person": 0.8,
+  "clue": 1.4
+ },
+ "hooks_by_state": {
+  "occupied": {
+   "person": 2.5
+  }
+ },
+ "leads_to": {
+  "dungeon": 2.0,
+  "quest": 1.0,
+  "none": 0.3
+ },
+ "causes": {
+  "ruined": {
+   "cave_in": 2,
+   "flood": 1
+  },
+  "abandoned": {
+   "seam_ran_out": 2,
+   "something_below": 1.5
+  },
+  "occupied": {
+   "miners_at_work": 2,
+   "outlaws_hide": 1
+  },
+  "intact": {
+   "owner_waits": 1.5
+  }
+ },
+ "layouts": [
+  {
+   "id": "adit_portal",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "outcrop",
+     "at": [
+      0,
+      -0.6
+     ],
+     "params": {
+      "w": [
+       14.0,
+       18.0
+      ],
+      "d": [
+       6.0,
+       7.5
+      ],
+      "h": [
+       4.0,
+       6.0
+      ]
+     }
+    },
+    {
+     "sym": "adit",
+     "at": [
+      0,
+      -0.25
+     ],
+     "params": {
+      "w": [
+       1.8,
+       2.4
+      ],
+      "h": [
+       2.2,
+       2.6
+      ]
+     }
+    },
+    {
+     "sym": "rails",
+     "at": [
+      0,
+      0.25
+     ],
+     "params": {
+      "len": [
+       5.0,
+       7.0
+      ]
+     }
+    },
+    {
+     "sym": "spoil",
+     "scatter": "side",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "r": [
+       1.4,
+       2.2
+      ]
+     }
+    },
+    {
+     "sym": "cart",
+     "scatter": "front",
+     "n": 1,
+     "params": {
+      "broken": false,
+      "ore": true
+     }
+    },
+    {
+     "sym": "crates",
+     "scatter": "any",
+     "n": 1,
+     "params": {
+      "n": [
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    },
+    {
+     "sym": "tent",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {
+      "w": [
+       1.8,
+       2.4
+      ],
+      "d": [
+       2.2,
+       3.0
+      ],
+      "h": [
+       1.4,
+       1.8
+      ],
+      "kind": {
+       "a_frame": 2,
+       "round": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "headframe",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "headframe",
+     "at": [
+      0,
+      -0.1
+     ],
+     "params": {
+      "h": [
+       4.5,
+       6.0
+      ],
+      "w": [
+       2.6,
+       3.2
+      ]
+     }
+    },
+    {
+     "sym": "hut",
+     "at": [
+      -0.55,
+      -0.55
+     ],
+     "params": {
+      "w": [
+       3.2,
+       4.2
+      ],
+      "d": [
+       2.8,
+       3.2
+      ],
+      "h": [
+       2.0,
+       2.3
+      ],
+      "roof": {
+       "lean": 1,
+       "gable": 1
+      },
+      "walls": "timber"
+     }
+    },
+    {
+     "sym": "spoil",
+     "scatter": "edge",
+     "n": [
+      2,
+      3
+     ],
+     "params": {
+      "r": [
+       1.6,
+       2.6
+      ]
+     }
+    },
+    {
+     "sym": "rock",
+     "scatter": "edge",
+     "n": [
+      2,
+      4
+     ],
+     "params": {
+      "r": [
+       0.6,
+       1.2
+      ],
+      "h": [
+       0.5,
+       1.0
+      ]
+     }
+    },
+    {
+     "sym": "crates",
+     "scatter": "any",
+     "n": 1,
+     "params": {
+      "n": [
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "cut_face",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "outcrop",
+     "at": [
+      0,
+      -0.62
+     ],
+     "params": {
+      "w": [
+       16.0,
+       19.0
+      ],
+      "d": [
+       6.0,
+       7.5
+      ],
+      "h": [
+       5.0,
+       7.0
+      ],
+      "terraced": true
+     }
+    },
+    {
+     "sym": "adit",
+     "at": [
+      0.35,
+      -0.3
+     ],
+     "params": {
+      "w": [
+       1.6,
+       2.0
+      ],
+      "h": [
+       2.0,
+       2.4
+      ]
+     }
+    },
+    {
+     "sym": "ladder_up",
+     "at": [
+      -0.4,
+      -0.32
+     ],
+     "params": {
+      "h": [
+       3.0,
+       4.0
+      ]
+     }
+    },
+    {
+     "sym": "spoil",
+     "scatter": "front",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "r": [
+       1.2,
+       2.0
+      ]
+     }
+    },
+    {
+     "sym": "lean_to",
+     "at": [
+      -0.55,
+      0.4
+     ],
+     "params": {
+      "w": [
+       2.6,
+       3.2
+      ],
+      "d": [
+       2.0,
+       2.4
+      ],
+      "h": [
+       1.8,
+       2.0
+      ]
+     }
+    },
+    {
+     "sym": "cart",
+     "scatter": "front",
+     "n": 1,
+     "params": {
+      "broken": true,
+      "ore": true
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    }
+   ]
+  }
+ ],
+ "hook_details": {
+  "person": [
+   "worker",
+   "outlaw",
+   "survivor"
+  ],
+  "loot": [
+   "tools",
+   "coin_purse"
+  ],
+  "clue": [
+   "map_scrap",
+   "ledger_page",
+   "tracks"
+  ]
+ },
+ "anchors": {
+  "person": [
+   0.0,
+   0.85
+  ],
+  "loot": [
+   0.6,
+   0.7
+  ],
+  "clue": [
+   -0.6,
+   0.7
+  ]
+ }
+}

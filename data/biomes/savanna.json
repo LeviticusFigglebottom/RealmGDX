@@ -1,0 +1,305 @@
+{
+  "schema": "realm-biome/1",
+  "id": "savanna",
+  "name": "Savanna",
+  "family": "hot",
+  "tagline": "Golden grass, flat-crowned trees, termite cathedrals and waterholes where everything meets at dusk.",
+  "rollout": "catalogue",
+  "default_weight": 1.5,
+  "habitability": 0.5,
+  "tone": {
+    "whimsy": 0.65,
+    "dread": 0.35
+  },
+  "placement": {
+    "temperature_c": [20, 30],
+    "rainfall": [0.3, 0.6],
+    "elevation_m": [50, 1200],
+    "slope_max": 0.4,
+    "coast": "any",
+    "river": "any",
+    "adjacency": {
+      "prefers": ["steppe", "jungle", "desert_dunes"],
+      "avoids": []
+    },
+    "min_patch_km2": 0.5,
+    "layer": "surface"
+  },
+  "terrain": {
+    "base_height_m": 400,
+    "relief_m": 30,
+    "roughness": 0.25,
+    "octaves": 3,
+    "domain_warp": 0.2,
+    "ridge": 0.0,
+    "terrace_m": 0.0,
+    "erosion": 0.5,
+    "features": ["termite_mounds", "kopjes", "waterholes", "dry_rivers"],
+    "strata": [
+      {
+        "group": "redsoil",
+        "depth_m": 2
+      },
+      {
+        "group": "strata",
+        "depth_m": 6
+      },
+      {
+        "group": "stone",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": ["pebble", "stone", "bark", "deadwood"],
+    "groups": {
+      "goldgrass": {
+        "hex": ["#d8a840", "#e0b850", "#c89838", "#e8c460", "#b88a30"],
+        "sway": 1.0,
+        "glow": false,
+        "surface": "GRASS"
+      },
+      "redsoil": {
+        "hex": ["#a8502a", "#b8603a", "#904020"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SOIL"
+      },
+      "acacialeaf": {
+        "hex": ["#6a7a44", "#7a8a50", "#5a6a3a"],
+        "sway": 0.4,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "termiteclay": {
+        "hex": ["#b06a3a", "#a05a30", "#c07a48"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      }
+    },
+    "roles": {
+      "top": "goldgrass",
+      "sub": "redsoil",
+      "deep": "strata",
+      "cliff": "stone",
+      "path": "redsoil",
+      "shore": "pebble",
+      "accent": "termiteclay"
+    }
+  },
+  "water": {
+    "tint": "#6a6a4a",
+    "clarity": 0.4,
+    "behaviour": "still",
+    "freezes_in_winter": false
+  },
+  "flora": [
+    {
+      "species": "acacia",
+      "op": "planned:flat_crown",
+      "density_per_ha": 1.5,
+      "slope": [0, 0.4],
+      "wetness": [0, 0.8],
+      "altitude": [0, 1],
+      "cluster": 0.2,
+      "scale": [0.8, 1.2],
+      "recipe": "taper trunk splitting into 3 limbs, wide flat blob crown (acacialeaf) (radius x1.8, height x0.3)"
+    },
+    {
+      "species": "baobab",
+      "op": "planned:baobab",
+      "density_per_ha": 0.2,
+      "slope": [0, 0.3],
+      "wetness": [0, 0.6],
+      "altitude": [0, 1],
+      "cluster": 0.1,
+      "scale": [1.0, 1.4],
+      "recipe": "huge taper trunk ra 10 rb 7, stubby root-like limbs on top, sparse leaf"
+    },
+    {
+      "species": "kopje_boulder",
+      "op": "boulder",
+      "density_per_ha": 1,
+      "slope": [0, 0.6],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.9,
+      "scale": [2.0, 4.0],
+      "recipe": "mossy=false"
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "goldgrass",
+      "density": 0.9,
+      "where": "flat"
+    }
+  ],
+  "fauna": {
+    "critters": ["dung_beetle", "meerkat"],
+    "game": ["zebra_like", "antelope", "elephant", "giraffe_like"],
+    "birds": ["vulture", "hornbill"]
+  },
+  "monsters": [
+    {
+      "species": "lion",
+      "weight": 3,
+      "family": "beast",
+      "lair": "kopje",
+      "matter_hook": "hunts at dusk near waterholes",
+      "night_only": false
+    },
+    {
+      "species": "giant_termite",
+      "weight": 2,
+      "family": "beast",
+      "lair": "termite_cathedral",
+      "matter_hook": "Flame bursts the mound",
+      "night_only": false
+    },
+    {
+      "species": "hyena_spirit",
+      "weight": 1,
+      "family": "spirit",
+      "lair": "bone_pit",
+      "matter_hook": "laughter fear aura",
+      "night_only": true
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 5,
+      "cloudy": 2,
+      "drizzle": 0.5,
+      "rain": 1.5,
+      "downpour": 1.0,
+      "storm": 0.8
+    },
+    "fog": 0.05,
+    "wind_mult": 1.2,
+    "light_tint": "#fff0c8",
+    "sky_tint": "#88c0f0",
+    "specials": [
+      {
+        "id": "dry_season",
+        "weight": 0.5,
+        "doc": "no rain for weeks; grass fires"
+      },
+      {
+        "id": "first_rains",
+        "weight": 0.2,
+        "doc": "sudden greening"
+      }
+    ],
+    "season_amplitude": 1.0
+  },
+  "matter": {
+    "ambient_c": {
+      "day": 32,
+      "night": 18,
+      "season_swing": 5
+    },
+    "humidity": 0.35,
+    "ground_soak": 0.15,
+    "dry_rate_mult": 1.3,
+    "fire_spread_mult": 1.6,
+    "sanctity_bias": 0.0,
+    "notes": "Season, not temperature, drives everything: wet vs dry."
+  },
+  "pois": [
+    {
+      "poi": "termite_cathedral",
+      "weight": 4
+    },
+    {
+      "poi": "waterhole",
+      "weight": 4
+    },
+    {
+      "poi": "tor",
+      "weight": 1.5
+    },
+    {
+      "poi": "bone_pit",
+      "weight": 1.5
+    },
+    {
+      "poi": "nomad_camp",
+      "weight": 1
+    },
+    {
+      "poi": "standing_stones",
+      "weight": 0.6
+    },
+    {
+      "poi": "battlefield",
+      "weight": 0.5
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["daub", "termiteclay"],
+      "frame": "wood",
+      "roof": "thatch"
+    },
+    "foundation_type": "stone_footing",
+    "roof_styles": [
+      {
+        "style": "round_thatch_cone",
+        "weight": 6
+      }
+    ],
+    "layout_bias": "kraal_ring",
+    "economy": {
+      "grain": 0.8,
+      "meat_fish": 1.4,
+      "timber": 0.3,
+      "stone": 0.6,
+      "iron": 0.6,
+      "cloth": 0.8,
+      "luxury": 0.8,
+      "extended": {
+        "ivory": 1.2,
+        "cattle": 2.0
+      }
+    },
+    "special_buildings": ["kraal", "granary_raised"],
+    "max_tier": "town",
+    "notes": "Round daub houses with conical thatch inside thorn-fence rings."
+  },
+  "quirks": [
+    {
+      "id": "wet_dry_seasons",
+      "kind": "both",
+      "doc": "Two seasons: dry (gold, fires, herds at waterholes) and wet (green, floods).",
+      "systems": ["weather", "content.flora", "chronicle.economy"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    },
+    {
+      "id": "waterhole_dusk",
+      "kind": "gameplay",
+      "doc": "At dusk animals and monsters converge on waterholes; hunting and danger peak.",
+      "systems": ["chronicle.monsters", "player"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    },
+    {
+      "id": "termite_cathedrals",
+      "kind": "visual",
+      "doc": "6-10 m clay spires dot the plain; landmarks and lairs.",
+      "systems": ["content.flora"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    }
+  ],
+  "ambience": {
+    "music": ["kora_like", "drums_soft"],
+    "day": ["cicadas", "hornbill", "wind"],
+    "night": ["lion_roar_far", "crickets", "hyena"],
+    "tags": ["warm", "wild"]
+  },
+  "distinct_from": "Gold grass + flat crowns + red soil; wet/dry season engine.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

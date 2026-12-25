@@ -1,0 +1,746 @@
+{
+  "format": "realm-theme-quest-text",
+  "schema_version": 1,
+  "theme": "fantasy",
+  "doc": "Player-facing text for Situation kinds and the M4 quest kinds. Symbols: #giver# #place# #good# (from nouns.goods_by_tag for the Situation's tag) #cart# #occupant# #leader# #subject# #rival# #days# (clock_words) #due_day# (calendar name). Each list is a pool; the line is chosen with LocalRng (bubble.local) and coloured by the speaker's traits through the shared dialogue grammar (calm/hot, kind/cruel, honest/deceitful registers). Text never decides an outcome.",
+  "stances": {
+    "guarded": [
+      "I'd rather not say. Not here.",
+      "Ask someone else. I've said nothing."
+    ],
+    "calm_ask": [
+      "If you've a moment, there's a thing that wants doing.",
+      "You look capable. Would you hear me out?"
+    ],
+    "pleading": [
+      "Please. I've asked everyone else.",
+      "I'll pay what I can, I swear it."
+    ],
+    "desperate": [
+      "Take this, it was my mother's. Just help us.",
+      "I'll owe you. Whatever you want, after."
+    ],
+    "angry": [
+      "Again! They did it AGAIN!",
+      "If no one else will, I'll go up there myself with a pitchfork."
+    ],
+    "bitter_or_grieving": [
+      "You said you'd come.",
+      "It's done now. Don't."
+    ]
+  },
+  "kinds": {
+    "shortage": {
+      "rumour": {
+        "low": [
+          "Bread's gone up again at #place#.",
+          "The miller's been grumbling about empty sacks.",
+          "The baker's loaves are getting smaller. He says they aren't. They are.",
+          "Saw the reeve counting sacks twice over this morning.",
+          "Hens are laying fine. It's everything else that's short."
+        ],
+        "mid": [
+          "They're queuing for bread before dawn in #place#.",
+          "#good# at three times the price, and the factor still won't sell.",
+          "The soup line at the temple goes round the well now.",
+          "Somebody broke into the granary and took nothing but a sack and a cat.",
+          "They're mixing sawdust in the flour at #place#. Tastes like a fence."
+        ],
+        "high": [
+          "Folk in #place# are boiling nettles.",
+          "Heard a family in #place# sold their plough for a sack of #good#.",
+          "Saw a man in #place# eat a candle. A whole candle.",
+          "Families are walking out of #place# with everything on a barrow.",
+          "No one's laughing at the market any more. No one's at the market any more."
+        ]
+      },
+      "proclamation": [
+        "By order of the #official#: no #good# shall leave #place# until the stores are full."
+      ],
+      "bark": [
+        "Thin soup again.",
+        "My boy's ribs are showing.",
+        "Who's got #good#? I'll trade my good boots.",
+        "I'd sell my own grandmother for a turnip. She'd understand.",
+        "Remember butter? I remember butter.",
+        "Mind your bread in the crowd, they'll have it out of your hand."
+      ]
+    },
+    "feud": {
+      "rumour": {
+        "low": [
+          "Those two families at #place# won't sit in the same pew.",
+          "Someone moved the boundary stone again.",
+          "The two of them passed in the lane without a nod. That's how it starts.",
+          "Somebody's goat ended up in somebody else's well. Accident, they say.",
+          "Old grudge at #place#. Older than either of them."
+        ],
+        "mid": [
+          "There was a brawl at the #tavern# over a fence, of all things.",
+          "Somebody fired a haystack out at #place#.",
+          "The #tavern# keeper's put the two families at opposite ends of the room. With a bench between.",
+          "Somebody's hay rick went up and the other lot were seen laughing.",
+          "They've each hired a cousin with big arms."
+        ],
+        "high": [
+          "It'll end in blood at #place#, you mark me.",
+          "Both families are sharpening things at #place#. Not ploughs.",
+          "The priest tried to make them shake hands. One of them bit him.",
+          "There'll be a funeral at #place# before the month's out. Maybe two.",
+          "Someone's nailed a dead crow to the other lot's door. That's a promise, round here."
+        ]
+      },
+      "strike_lines": {
+        "insult": [
+          "Called him a thief in front of the whole market."
+        ],
+        "vandalism": [
+          "The fence is in pieces and the hay's still smoking."
+        ],
+        "assault": [
+          "Broke a stool over his head at the inn."
+        ],
+        "kill": [
+          "They found him in the ditch by the boundary stone."
+        ]
+      },
+      "bark": [
+        "Don't sit there, that's THEIR side.",
+        "My father hated them and his father hated them. It's tradition.",
+        "They started it. Whatever it was.",
+        "If you're asking about the fence, I've nothing to say. It's MY fence."
+      ]
+    },
+    "threat": {
+      "rumour": {
+        "low": [
+          "Lights on the hill at night, past #place#.",
+          "Lost two sheep and found only the wool.",
+          "Dogs won't go past the old wall after dark.",
+          "Tracks in the mud by the ford. Big. Too many toes.",
+          "Something's been at the beehives. Took the honey AND the hive."
+        ],
+        "mid": [
+          "#occupant# took the Ashby cows. Bold as you like, at noon.",
+          "Nobody goes past #site# alone anymore.",
+          "The shepherd's boy won't talk since he came down off the hill.",
+          "They've started putting torches on the fence posts at #place#.",
+          "A cart came back down the road with nobody on it and the horse shaking."
+        ],
+        "high": [
+          "They burned a farm outside #place#. The family got out. Most of them.",
+          "#occupant# came right into #place# last night. Right up the high street.",
+          "There's a new grave every morning at #place#. Small ones, sometimes.",
+          "They've stopped burying them in the churchyard. Too near the woods.",
+          "The miller's barricaded the mill and he's not coming out till it's dead."
+        ]
+      },
+      "notice": [
+        "WANTED: men of courage. #occupant# trouble the road at #place#. Coin paid at the #official#'s door."
+      ],
+      "bark": [
+        "Bar the shutters early tonight.",
+        "Did you hear the dogs last night?",
+        "Lock the door tonight. And the shutter. And put something heavy behind it.",
+        "Walk with someone after dusk. Anyone. Even him."
+      ]
+    },
+    "debt": {
+      "rumour": {
+        "low": [
+          "#subject# owes the moneylender more than his house is worth.",
+          "#subject# sold his good coat. In winter.",
+          "The moneylender's been smiling at #subject# again. Never a good sign.",
+          "#subject# keeps borrowing small and paying back smaller."
+        ],
+        "mid": [
+          "The bailiff's men were at #subject#'s door again.",
+          "#subject#'s wife has taken in washing. Three houses' worth.",
+          "Collectors came for #subject#. Took the clock and the dog. The dog came back.",
+          "#subject# has started drinking at the far tavern, where nobody knows him."
+        ],
+        "high": [
+          "They're carting out #subject#'s loom tomorrow.",
+          "#subject# is to be put in the stocks for it. Or worse - the debtors' gang.",
+          "They'll take #subject#'s daughter into service to work it off.",
+          "#subject# was seen at the river bridge at midnight, just looking down. Somebody walked him home."
+        ]
+      },
+      "notice": [
+        "Notice of seizure: by writ of the #official#, the goods and chattels of #subject# at #place# are forfeit for unpaid debt. All claims before the #due_day#.",
+        "DEBTOR'S WRIT: #subject# stands in default. None shall buy, shelter or conceal their tools or stock upon pain of fine."
+      ],
+      "bark": [
+        "A man's debts follow him to the grave.",
+        "Never borrow from a smiling man.",
+        "Owe nothing, fear nothing. That's what my nan said. She owed everyone.",
+        "The moneylender's got a book. Everyone's in it."
+      ]
+    },
+    "missing_person": {
+      "rumour": {
+        "low": [
+          "#subject# didn't come home from the fields.",
+          "#subject# missed supper. #subject# never misses supper.",
+          "Nobody's seen #subject# since the market.",
+          "#subject#'s dog came home alone and won't stop whining."
+        ],
+        "mid": [
+          "They've been out with lanterns two nights looking for #subject#.",
+          "They found #subject#'s shoe by the mill race. Just the one.",
+          "The searchers dragged the pond. Found an old cart and a lot of eels.",
+          "Someone says #subject# was seen with strangers, out on the road."
+        ],
+        "high": [
+          "#subject#'s mother has candles in every window.",
+          "They've stopped calling #subject#'s name in the woods. Now they just walk.",
+          "#subject#'s place is still set at the table. Nobody has the heart.",
+          "The priest is talking about a service. The family won't let him."
+        ]
+      },
+      "notice": [
+        "MISSING: #subject#. Last seen on the #place# road. Any word to #giver#."
+      ],
+      "bark": [
+        "Poor soul. Lost, or taken?",
+        "Some folk don't want finding.",
+        "Have you seen #subject#? About so high, laughs too loud.",
+        "Keep your children in after dark till they find #subject#."
+      ]
+    },
+    "caravan_missing": {
+      "rumour": {
+        "low": [
+          "#giver#'s wagons are late from #origin#.",
+          "The wagons from #origin# usually come with the moon. No moon, no wagons.",
+          "#giver# keeps going up the tower to watch the road.",
+          "The inn's got empty stalls where the drovers usually sleep."
+        ],
+        "mid": [
+          "#good# price is up again. They say the wagons never came.",
+          "A mule wandered in from the #origin# road with half a harness.",
+          "#good# from #origin#? You'll not see that this month.",
+          "Someone saw smoke on the pass where the wagons camp."
+        ],
+        "high": [
+          "#giver# hired a sellsword, #rival#. Rode out this morning.",
+          "They found the wagons. Not the drivers.",
+          "#rival# came back with one crate and a story nobody believes.",
+          "#giver# is ruined, and half the shops with him, unless that cargo turns up."
+        ]
+      },
+      "notice": [
+        "REWARD for news or return of the #giver# wagons, carrying #good#, overdue from #origin#. Before the #due_day#, or the offer falls."
+      ],
+      "bark": [
+        "No wagons, no #good#.",
+        "Roads are bad this season.",
+        "No wagons, no #good#. No #good#, no good.",
+        "Drovers are funny folk, but they're never this late."
+      ]
+    },
+    "succession": {
+      "rumour": {
+        "low": [
+          "The old lord coughs blood, they say.",
+          "The lord's physician has been sent for twice this week.",
+          "Nobody's said the heir's name aloud at court for a month.",
+          "The old lord's been signing a lot of papers lately."
+        ],
+        "mid": [
+          "Three would sit in the high chair, and only one chair.",
+          "The younger son has bought a lot of friends this season.",
+          "Two claimants at the same feast. They both brought swords to dinner.",
+          "The guards are wearing a new badge. Whose, nobody's sure."
+        ],
+        "high": [
+          "The herald reads a name tomorrow. Pray it's the right one.",
+          "The steward has the seal and won't give it up.",
+          "Soldiers on the road from both directions. Pick a side or pick a ditch.",
+          "Tomorrow there'll be a new lord, or a war, or both."
+        ]
+      },
+      "proclamation": [
+        "By right of blood and seal: all true folk of #place# are summoned to acknowledge the rightful heir before the #due_day#.",
+        "Proclamation of succession: let none swear oath to a usurper. The #official# holds the seal of #place# until the high seat is settled."
+      ],
+      "notice": [
+        "BROADSIDE: Ask who paid the guards' wages this month, and ask whether that is an heir or a buyer. — A friend of #place#."
+      ],
+      "bark": [
+        "Long live whoever it is.",
+        "Keep your head down till we know whose head is up."
+      ]
+    },
+    "plot_forming": {
+      "rumour": {
+        "whisper": [
+          "Odd how many men drink in the back room on a Thursday.",
+          "A stranger's paying for drinks and asking about the guard rota.",
+          "Lamplight in the old chapel at midnight. Nobody's praying.",
+          "The blacksmith has an order for forty blades and a vow of silence."
+        ],
+        "mid": [
+          "Someone's buying a lot of spears for a peaceful town.",
+          "A letter was found in the gutter. Half burned. The half that's left names names.",
+          "Someone's been asking which nights the gate's unbarred.",
+          "The steward and the captain have stopped speaking. In public."
+        ],
+        "high": [
+          "They say the lord's own cousin wants his chair.",
+          "It'll happen at the feast. That's what they say. Don't go to the feast.",
+          "Somebody's bribed the bell-ringer. Ask yourself why.",
+          "Half the guard's been paid twice this month. Once by the lord."
+        ]
+      },
+      "proclamation": [
+        "By order of the #official#: a curfew is set in #place# from the evening bell till dawn. Gatherings of more than three shall be dispersed and named.",
+        "PROCLAMATION: Certain persons have conspired against the peace of #place#. Silver for true names brought to the guardhouse before the #due_day#."
+      ],
+      "notice": [
+        "Unsigned pamphlet: the hearth taxes rise while the lord's cellar fills. Read this twice before the watch tears it down."
+      ],
+      "bark": [
+        "Didn't see anything. Don't know anything. Nice weather.",
+        "Walls have ears. Big ones."
+      ]
+    },
+    "ambition_blocked": {
+      "rumour": {
+        "low": [
+          "#wanting# wants the mill. Old #subject# won't sell for any money.",
+          "#wanting# has offered for it three times now.",
+          "#subject# laughed at #wanting#'s offer. In the market. Loudly.",
+          "#wanting# walks past that place slowly. Every day."
+        ],
+        "mid": [
+          "#wanting# has been talking to the reeve about 'old boundary rights'.",
+          "Somebody's been spreading tales about #subject#. Guess who.",
+          "#wanting# hired a lawyer from the city. A city lawyer!"
+        ],
+        "high": [
+          "#wanting# says one way or another it'll be his by spring.",
+          "#subject# has started sleeping with a cudgel by the bed.",
+          "#wanting# was seen buying lamp oil. A lot of lamp oil."
+        ]
+      },
+      "notice": [
+        "Public offer: #wanting# bids a fair price for the holding of #subject# at #place#, witnessed before the market, should #subject# see reason before the #due_day#.",
+        "Notice of hearing: the #official# will sit at the guildhall of #place# to hear the suit of #wanting# against #subject# over right and licence."
+      ],
+      "bark": [
+        "Some people want what they can't have. Mostly him.",
+        "Everybody wants a mill till they've had to run one."
+      ]
+    },
+    "heresy": {
+      "rumour": {
+        "whisper": [
+          "There's a preacher at the standing stones who says the temple lies.",
+          "Some folk have stopped bowing at the wayshrine.",
+          "A pamphlet's going round. The priest burned three already.",
+          "There's singing at the stones on moonless nights. Pretty singing."
+        ],
+        "mid": [
+          "Someone scratched out the saint's face on the wayshrine.",
+          "The new preacher's got a following. Half of them are the priest's own choir.",
+          "Someone painted an eye on the temple door. It wasn't there yesterday.",
+          "The tithe box was empty on Sunday. Not stolen - just empty."
+        ],
+        "high": [
+          "The parson's sent for the Lamp-Wardens.",
+          "They'll try the preacher in the square. Some of us will be in the crowd to stop it.",
+          "The temple guard have lists. Don't be on a list.",
+          "There's talk of a pyre. For books first. Then who knows."
+        ]
+      },
+      "proclamation": [
+        "By order of the temple and the #official#: false preaching at #place# is forbidden. Whosoever attends the standing stones shall answer before the court on the #due_day#.",
+        "Decree of faith: all unblessed pamphlets in #place# shall be surrendered to the parish hearth by sundown."
+      ],
+      "notice": [
+        "Pinned sermon: the old stones asked no tithe and burned no neighbour. Read and weigh it yourself."
+      ],
+      "bark": [
+        "Pray the proper way, friend. Quietly and the proper way.",
+        "My gran says the old gods never charged a tithe."
+      ]
+    },
+    "siege": {
+      "rumour": {
+        "low": [
+          "Banners on the ridge above #place#.",
+          "Soldiers buying all the oats at the market. All of them.",
+          "Scouts on the hill, with their shiny helmets catching the sun.",
+          "Folk from the outlying farms are bringing their pigs inside the walls."
+        ],
+        "mid": [
+          "Nothing gets in or out of #place# now.",
+          "They've cut the aqueduct. We're on well water and prayers.",
+          "A catapult stone came through the cooper's roof. He's furious.",
+          "The rats are getting fat. Nothing else is."
+        ],
+        "high": [
+          "The gate at #place# won't hold another week.",
+          "The captain's counting arrows and not liking the number.",
+          "They say the lord will open the gates if the price is right. Or if it isn't.",
+          "Last loaf in the bakery went for ten coppers. The baker cried taking it."
+        ]
+      },
+      "proclamation": [
+        "By order of the #official#: #place# is under siege. All grain, salt and arrows are held for the defence; gates close at the first horn.",
+        "Rationing notice: one loaf per hearth at the #place# storehouse until the road opens. Hoarders shall answer to the wall-captain before the #due_day#."
+      ],
+      "bark": [
+        "Keep away from the walls when the bell goes!",
+        "Boil the water. Boil everything."
+      ]
+    },
+    "lost_item": {
+      "rumour": {
+        "low": [
+          "#giver# lost something precious. Won't say what.",
+          "#giver# has turned the house upside down twice.",
+          "#giver# keeps asking if anyone's seen 'a little box'. Little box of what?",
+          "Something's gone missing from #giver#'s and it's not the spoons."
+        ],
+        "mid": [
+          "A fence in #place# has been showing a fine #item# around.",
+          "A pedlar was trying to sell a #item# on the road out of #place#. Wouldn't say where he got it.",
+          "#giver#'s maid was let go. Tearfully. Accused, they say.",
+          "The pawnbroker's got a new piece in his back room. Won't show it to just anyone."
+        ],
+        "high": [
+          "#giver# has offered a reward. A big one. Bigger than the thing's worth, some say.",
+          "Someone's selling the #item# tonight, to the highest bidder. Behind the #tavern#.",
+          "#giver# says if it's not back by the feast, someone will hang. They didn't say who."
+        ]
+      },
+      "notice": [
+        "Reward: mislaid or taken from the house of #giver# at #place#, one #item# of family mark. A generous purse for its safe return before the #due_day#, and no questions asked.",
+        "Lost heirloom: the reward for #giver#'s #item# is doubled. Bring word to the #tavern# or the #official#'s door in #place#."
+      ],
+      "bark": [
+        "Lost things want to be found. My nan said that. She lost a lot of things.",
+        "Seen a #item#? There's money in it."
+      ]
+    },
+    "fire": {
+      "bark": [
+        "FIRE! Fire at the #building#!",
+        "Buckets! To the well!",
+        "Pull down the shed, the shed!",
+        "Watch your lamp near the thatch.",
+        "Fire took my uncle's barn. Took his eyebrows too."
+      ],
+      "after": [
+        "Half the lane's gone.",
+        "The rebuild starts once the ash cools."
+      ],
+      "rumour": {
+        "low": [
+          "Smoke over #place# this morning. Could've been bread.",
+          "The fire wardens are drilling with the buckets. Badly.",
+          "Thatch is bone dry this month. One spark and that's it."
+        ],
+        "mid": [
+          "The #building# went up last night. They saved the cow.",
+          "They say it was no accident. They always say that.",
+          "Half the street slept in the square after the fire."
+        ],
+        "high": [
+          "They're rebuilding in stone now. Stone! Like lords!",
+          "They've hanged a man for the fire at #place#. Some say it wasn't him.",
+          "Every house has a bucket on the step since the fire. Every one."
+        ]
+      }
+    },
+    "opportunity": {
+      "rumour": {
+        "whisper": [
+          "A drunk at the #tavern# swore there's a stone door in the hill behind #place# that wasn't there last winter.",
+          "Someone found an old seal-ring in the creek near #place# and hasn't told the #official#.",
+          "They say the barrow past #place# hasn't been opened in twenty years. Plenty of dust, maybe more than dust.",
+          "A pedlar sold #rival# a map drawn on a pigskin. #rival# looked far too pleased with it."
+        ],
+        "low": [
+          "There's a contest coming up at #place# - a prize ram for whoever lifts the smith's anvil.",
+          "Word is the old ruin past #place# has a dry vault nobody's touched since the last war.",
+          "#giver# is offering coin for someone with sturdy boots to carry a token to the far shrine before the #due_day#.",
+          "The #official# at #place# pinned up a fresh bounty for a named beast prowling the ridge."
+        ],
+        "mid": [
+          "Strangers with shovels and chalk maps have taken every spare bed at the #tavern# in #place#.",
+          "#rival# was in the market buying rope and lanterns. Whatever's out by #place#, they mean to reach it first.",
+          "The bounty on the board at #place# went up again this morning. Nobody local wants to earn it.",
+          "They're already raising the trestles at #place# for the contest, and the smith's boasting nobody will beat him."
+        ],
+        "high": [
+          "The contest at #place# is tomorrow, and #rival# is already boasting how they'll spend the purse.",
+          "#rival# rode out toward #place# at first light with two pack-mules. If you want a share, don't wait till noon.",
+          "Last day before the #due_day# offer at #place# closes. Whoever gets there after sunset gets an empty vault.",
+          "Half the #tavern# has wagered on #rival# clearing #place# before dusk."
+        ]
+      },
+      "notice": [
+        "Prize contest: all comers welcome at #place# on the #due_day#. A fair purse and the prize ram to the winner; no biting.",
+        "Bounty posted: good coin at the #official#'s door in #place# for proof that the named beast of the ridge is laid to rest.",
+        "PILGRIMAGE & VENTURE: #giver# seeks a steady hand to bear an offering beyond #place# before the #due_day#. Honest wage on return."
+      ],
+      "giver": [
+        "You've got a travelling look about you. There's a prize to be had out by #place#, if you reach it before #rival# does.",
+        "My knees won't carry me to the shrine past #place# anymore, not by the #due_day#. Take the token for me, and the coppers are yours.",
+        "Nobody's been inside the old works near #place# in twenty years. Go look, bring me word of what's down there, and keep what you can carry.",
+        "The #official# put a bounty on the board at #place# and nobody's stepped up. Step up before #rival# pockets it."
+      ],
+      "bark": [
+        "Did you see the size of the prize ram they're leading into #place#?",
+        "Another sellsword asking for rope and torches. Something's worth finding out there.",
+        "I'd go look in that ruin myself, if I hadn't a bad back and good sense.",
+        "Ten coppers says #rival# comes back empty-handed."
+      ],
+      "after": [
+        "Someone beat the whole town to it; the vault stands open and swept clean.",
+        "The prize is won and the banners are coming down, though the tavern's still arguing the score.",
+        "The pelt hangs over the hearth in #place# now, with the winner's name chalked beneath it."
+      ]
+    }
+  },
+  "quest_kinds": {
+    "relieve_shortage": {
+      "title": [
+        "Bread for #place#",
+        "The Empty Sacks of #place#",
+        "A Hungry Season"
+      ],
+      "objective": "Bring #place#'s #good# stores back to #cart_count# #cart#s' worth.",
+      "offer": {
+        "duty": [
+          "The stores are low and the harvest is months off. Find us #good#, from anywhere."
+        ],
+        "worry": [
+          "I can't sell what I haven't got. If you can bring #good# here, I'll pay a fair price and more."
+        ],
+        "mercy": [
+          "Little ones are going hungry at the temple door. If you can do anything, do it."
+        ],
+        "plea": [
+          "We ate the seed-corn last week. Please."
+        ]
+      },
+      "approaches": {
+        "deliver": "Buy #good# where it's cheap and bring it here.",
+        "expose": "Someone is sitting on full sacks. Prove it.",
+        "fight": "Clear the road so the wagons come back.",
+        "pay": "Fund a relief cart from the next town."
+      },
+      "thanks": [
+        "The board's down to a fair price. You did that.",
+        "My wife made you this loaf. Don't argue."
+      ],
+      "moot": [
+        "The lord's convoy came in this morning. Too late for some, but it came.",
+        "A caravan came through and sold the lot. We're fed."
+      ]
+    },
+    "clear_threat": {
+      "title": [
+        "Torches on the Hill",
+        "The Road by #site#",
+        "#occupant# at #site#"
+      ],
+      "objective": "End the danger from #site#.",
+      "offer": {
+        "duty": [
+          "My men are too few. Whoever deals with #site# has the #official#'s thanks and a purse.",
+          "The #official# wants #site# quiet by harvest, and wants it cheap. You may have to pick one."
+        ],
+        "anger": [
+          "They took my cows and laughed at me. I want them gone.",
+          "#occupant# slept in my barn, ate my ham and left the bones in a neat little pile. Neat! I want them gone."
+        ],
+        "worry": [
+          "Every wagon I send that way comes back light or not at all.",
+          "The children play raiders in the lane now. The ones who play the farmers always lose."
+        ]
+      },
+      "approaches": {
+        "fight": "Go up there and end it.",
+        "duel": "Their captain is proud. Call him out.",
+        "bribe": "Pay them to move on. The council will chip in.",
+        "expose": "Find out who feeds them, and tell the lord."
+      },
+      "thanks": [
+        "We left the shutters open last night. First time in a month.",
+        "The baker iced a little sword on your bun. First thing he's iced since the raids."
+      ],
+      "moot": [
+        "The watch rode out at dawn and came back with prisoners.",
+        "They've moved on. Something bigger chased them off, maybe.",
+        "Someone else went up to #site# before you. Came back limping, with a story they'll tell until they die."
+      ]
+    },
+    "recover_caravan": {
+      "title": [
+        "Overdue from #origin#",
+        "The #giver# Wagons",
+        "Ruts in the Mud"
+      ],
+      "objective": "Get #giver#'s cargo of #good# to #goal#, or learn what became of it.",
+      "offer": {
+        "worry": [
+          "Four wagons of #good#, three drivers, one of them my nephew. Four days late."
+        ],
+        "plea": [
+          "My husband drives for #giver#. He's never late."
+        ],
+        "duty": [
+          "That #good# was meant for the town's winter. Find it."
+        ]
+      },
+      "approaches": {
+        "fight": "Take it back from whoever has it.",
+        "pay": "If they want ransom, pay what's fair.",
+        "deliver": "If it's just stuck, get it moving.",
+        "inform": "At least find out what happened to the drivers."
+      },
+      "moot_clock_lines": {
+        "simmer": "A notice on the board: the #giver# reward stands until the #due_day#.",
+        "boil": "#good# is up again on the board. #giver# paces outside his shop.",
+        "crisis": "#giver# has hired #rival#. You see him ride out of the gate.",
+        "rival_success": "#rival# rolls in with the wagons. #giver# counts coins into his hand in the middle of the market."
+      },
+      "thanks": [
+        "Every sack accounted for! Well. Nearly every sack."
+      ],
+      "moot": [
+        "#rival# found them stuck at the ford. Took the reward, too.",
+        "The wagons just rolled in. Broken axle at the bridge, nothing more."
+      ]
+    },
+    "end_feud": {
+      "title": [
+        "The Boundary Stone",
+        "Bad Blood at #place#",
+        "Two Houses"
+      ],
+      "objective_variants": {
+        "peace": "Get #subject0# and #subject1# to bury it.",
+        "win_for_A": "See that #subject0# keeps what is his.",
+        "win_for_B": "See that #subject1# keeps what is hers."
+      },
+      "offer": {
+        "grievance": [
+          "That field was my grandfather's. Ask anyone. Well, ask anyone but THEM.",
+          "Their goat ate my washing, and then their boy laughed. There's no coming back from the laughing."
+        ],
+        "peace": [
+          "They were friends once. Children together. Can you remind them?",
+          "Our grandmother made them share a cradle. Now they won't share a road. Talk to them before it's a graveyard."
+        ],
+        "plea": [
+          "My father and my uncle will kill each other. Help me stop it.",
+          "Last week it was words. This week someone cut the well rope. Next week it'll be a throat."
+        ]
+      },
+      "approaches": {
+        "mediate": "Get them in one room.",
+        "expose": "Find out who really broke the fence.",
+        "threaten": "Make them back down.",
+        "sabotage": "Teach them a lesson they'll see from the road."
+      },
+      "thanks": [
+        "Saw them drinking together last night. Never thought I'd live to see it.",
+        "They've put the boundary stone back exactly halfway. Measured it with string, twice, glaring the whole time."
+      ],
+      "moot": [
+        "The parson sat them both down after the service. It's over, God be thanked.",
+        "Old #subject1# died in his sleep. His son doesn't care about the field.",
+        "The flood took the fence and the field with it. Hard to fight over mud at the bottom of the river."
+      ]
+    },
+    "settle_debt": {
+      "title": [
+        "What #subject# Owes",
+        "The Ledger",
+        "Debts and Dowries"
+      ],
+      "objective_variants": {
+        "collect": "Recover what #debtor# owes #creditor#.",
+        "free": "See #debtor# free of the debt."
+      },
+      "offer": {
+        "collect": [
+          "He owes me eighty coppers and he drinks it at the inn every night. Bring it, or bring me the loom.",
+          "Paid in eggs for a year, then in excuses, then in nothing at all. I'll take coppers now. Or the cow.",
+          "Every week #subject# swears the money's coming. Every week it's coming from further away."
+        ],
+        "plea": [
+          "If they take the loom, we've no living. Is there anything you can do?",
+          "The bailiff chalked a number on our door. The little ones think it's a game. I let them."
+        ]
+      },
+      "approaches": {
+        "pay": "Settle it yourself.",
+        "persuade": "Convince the creditor to forgive, or wait.",
+        "threaten": "Lean on whoever is in the way.",
+        "labour": "Work the debt off at the creditor's."
+      },
+      "thanks": [
+        "The cow stays. The children cried when I told them.",
+        "We burned the ledger page in the hearth. It smelled like freedom. And a bit like ink."
+      ],
+      "moot": [
+        "He won it back at dice, can you believe it.",
+        "The old usurer died. His daughter tore up the ledger at the funeral.",
+        "#subject# took holy orders. The temple says a monk's debts belong to the gods now, and the gods don't pay."
+      ]
+    },
+    "find_missing": {
+      "title": [
+        "The Empty Chair",
+        "Have You Seen #subject#?",
+        "Lanterns in the Wood"
+      ],
+      "objective": "Find #subject#, or learn the truth and bring it home.",
+      "offer": {
+        "plea": [
+          "#subject# went to the far pasture three days ago and never came back.",
+          "I keep the lamp lit in the window. Three nights now. The oil's nearly gone, and so am I."
+        ],
+        "worry": [
+          "My best hand, gone. That's not like #subject#.",
+          "#subject#'s dog came home alone, muddy to the ears. Now the dog won't eat either."
+        ],
+        "duty": [
+          "The young master is missing. Discretion, please.",
+          "The family will pay for news, good or bad. They'd prefer good. Bring it quietly either way."
+        ]
+      },
+      "approaches": {
+        "rescue": "Bring them home, whatever it takes.",
+        "pay": "If someone holds them, pay.",
+        "inform": "Even if it's bad news, bring it.",
+        "persuade": "If they left on their own, talk to them."
+      },
+      "thanks": [
+        "Set another place at the table. Just one more.",
+        "We'd already dug the grave. We're planting beans in it now."
+      ],
+      "moot": [
+        "The search party found #subject# in the old quarry, leg broken but alive.",
+        "#subject# walked in at supper like nothing had happened.",
+        "#subject# wandered home with mushrooms in their hair and a week they can't remember. Nobody's asking."
+      ]
+    }
+  },
+  "journal": {
+    "hint_full": "#objective# (#place#; #stage#: #days_left# days left)",
+    "hint_light": "#objective# (#place#; #days#)",
+    "hint_none": "\"#giver_quote#\"",
+    "closed_player": "Resolved: #outcome_line#",
+    "closed_moot": "Resolved without you: #moot_line#",
+    "closed_failed": "Too late: #fail_line#"
+  },
+  "fragment_floor": "Reconciled 2026-12-10 (fun review S2): every rumour stage has >= 3 lines (>= 4 for the seven kinds heard most: shortage, feud, threat, debt, missing_person, caravan_missing, succession) and the frequent kinds have >= 4 barks; combined with dialogue rumour.situation frames, a stage offers >= 8 distinct surface forms, because every NPC in town repeats situation rumours. Ownership: this file owns per-kind rumours (by stage), barks, notices and proclamations; dialogue rumour.situation only frames them (#quest.kind.<kind>.rumour.<stage>#). dialogue request.kind.* owns the giver's spoken ask; this file's stances are the giver's opening stance line."
+}

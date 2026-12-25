@@ -1,0 +1,234 @@
+{
+ "format": "realm-monster-ecology",
+ "schema_version": 1,
+ "status": "v1 draft 2026-12-10",
+ "doc": "World-tier population dynamics. All arithmetic is fx/fxl fixed point (SIM_CONTRACT §3); all draws name their stream. Systems: Lairs (P8 yearly-sliced growth, P4 hourly raid due-check), MonsterPacks as Parties (P4), migration (P4 + injector INJ_MonsterMigration at P7), sim responses (Reactions P1 + monthly sweep P7). Formulas use knob values already resolved into KnobTable.",
+ "lair_growth": {
+  "pass": "P8 World.YearlySliced (lair Site runs when month == mix64(site_id) % 12); a seasonal brood pulse for species with nest_brood is requested as a P7 monthly slice (see requests)",
+  "stream": "MON_LairGrowth (monsters.lairs)",
+  "formula": "pop' = pop + round( r · pop · (1 − pop / K) · food · pressure · lair_growth ) + immigrants − emigrants − losses",
+  "terms": {
+   "r": "archetype.world.growth_r (breeders) or 0 for undead/constructs/spirits (they grow only through sim responses)",
+   "K": "lairs[kind].capacity × archetype.world.capacity_mult × habitat_weight(biome)/3 × (1 + 0.5 · neighbouring_food)",
+   "food": "clamp(prey_index(province) / demand, 0.25, 1.5). prey_index = province.resources.fertility·game + livestock in raid radius + corpses (battles, plague deaths in the last year); vermin use settlement food stock",
+   "pressure": "monsters.pressure value (none 0 / low 0.5 / medium 1 / high 1.6 / very_high 2.5)",
+   "lair_growth": "monsters.lair_growth",
+   "noise": "bell(0.15) on r from MON_LairGrowth (key = year)"
+  },
+  "losses": "player kills (Deeds), patrols (garrison strength in radius · 0.02 per month), raids that failed, starvation when food < 0.5",
+  "visible": "lair stage dressing (lairs.json classes) and Province danger on the map; tavern rumours quote the stage ('the wolves at Coldwell are getting bold')"
+ },
+ "parties": {
+  "doc": "Packs ARE Parties (SIM_CONTRACT §6.8 kind MonsterPack). A lair holds its head count as Site.population; when it acts, it spawns a Party with troops [{species, count}], home = lair site, leader = notable monster or 0.",
+  "spawn": {
+   "command": "Spawn(Party MonsterPack)",
+   "stream": "MON_Spawn",
+   "size": "clamp(group_size drawn by range() from species/archetype, 1, site.population)"
+  },
+  "strength": "Σ count × archetype.world.party_strength_per_head × (1 + 0.1·tier) — compared with caravan/army/settlement garrison strength in POL_Battle autoresolve (combat.autoresolve)",
+  "morale": "50 + temperament.bold/2 + 10·(leader present) − 15·(wounded share) ; < 20 → order Flee",
+  "supplies": "hunger: 1.0 at spawn, −0.04 per game day away; < 0.3 → return or scavenge; packs that eat (Raid success) refill",
+  "orders": {
+   "Hunt": "forage/hunt behaviour; targets game, caravans' animals, lone travellers",
+   "Raid": "raid_settlement",
+   "Patrol": "patrol_territory",
+   "Travel": "migration",
+   "Flee": "after defeat or fire",
+   "Escort": "follow_army (carrion species shadow an army party)"
+  },
+  "materialise": "When a MonsterPack party enters the Bubble it is realised as individuals (species × count) with individual looks from (party_id, index) seeds; on leaving, survivors fold back into the party count (no per-wolf persistence unless one became notable by meeting the player).",
+  "notables": "A lair at stage ≥ 3 promotes its strongest member to a notable Person (body token = species, culture = none or the tribe's). Named monsters get an epithet from the Event that made them famous ('Three-Farms', 'the Widowmaker'). Rate scaled by monsters.named_rate (requested)."
+ },
+ "raids": {
+  "pass": "P4 World.Hourly checks lairs whose next_raid_tick ≤ T; the due tick is drawn at the last raid",
+  "stream": "MON_Raid (monsters.raids)",
+  "interval_days": "base 30 / (raid_propensity · monsters.raid_rate · hunger_mult · night_weight) where hunger_mult = 2 − food (0.5..1.75); night_weight uses monsters.night_bonus for nocturnal species",
+  "target_choice": "pick_weighted over settlements and roads in raid_radius: weight = softness(1/(garrison+walls+1)) × lure (livestock, granary food stock, corpses, timber for termites, wool for moths, heat for fire-drawn) × 1/distance². Ties by ID.",
+  "outcome": "autoresolve vs garrison; success → livestock/food stock loss (Event MonsterRaid → PriceShock if large), casualties (Death events), building damage (fire if the species ignites); failure → pack losses; both → rumours and a 'threat' Situation (P2)",
+  "visible": [
+   "torn fences and missing sheep next morning",
+   "price rise of the raided good in the market",
+   "watch fires and patrols (NPC response)",
+   "a bounty notice / a quest giver",
+   "after repeated raids: a palisade appears (walls build intent)"
+  ]
+ },
+ "migration": {
+  "pass": "P4 (party movement) after a P7 monthly decision; injector INJ_MonsterMigration can force a mass migration event",
+  "stream": "MON_Migrate (monsters.raids) and INJ_MonsterMigration (history.injectors)",
+  "triggers": [
+   {
+    "id": "overflow",
+    "when": "stage 4 (pop ≥ capacity)",
+    "effect": "a daughter pack (30-50% of pop) leaves to found a new lair"
+   },
+   {
+    "id": "starvation",
+    "when": "food < 0.4 for 3 months",
+    "effect": "the whole lair moves, raiding on the way"
+   },
+   {
+    "id": "fire",
+    "when": "lair site or its forest burned (Event BuildingBurned/FireStarted in radius)",
+    "effect": "flee to nearest suitable habitat"
+   },
+   {
+    "id": "deforestation",
+    "when": "province timber resource fell > 25% in 5 years",
+    "effect": "forest species displaced toward remaining forest, i.e. TOWARD other settlements"
+   },
+   {
+    "id": "war",
+    "when": "an Army party passes within 2 km or a battle happens within 10 km",
+    "effect": "beasts flee; scavengers follow (follow_army)"
+   },
+   {
+    "id": "blight",
+    "when": "blighted_land overlay spreads over the lair",
+    "effect": "living species flee; undead species gain"
+   },
+   {
+    "id": "consecration",
+    "when": "sanctity raised in lair (Consecrate deed / new temple in radius)",
+    "effect": "undead/spirit lairs move away or weaken"
+   },
+   {
+    "id": "season",
+    "when": "species with seasonal range (taiga wolves follow herds in winter; harpies move with the fish)",
+    "effect": "a seasonal route between two lairs"
+   },
+   {
+    "id": "injector",
+    "when": "INJ_MonsterMigration fires",
+    "effect": "1-3 packs of a species from a far biome arrive in a province: new monsters in a known land, and the rumours that announce them"
+   }
+  ],
+  "routing": "A* on the Chronicle map cells; cost = terrain × (1 + road_avoidance·traffic) × habitat_misfit; road_avoidance = (−bold+100)/200 so bold species use roads. Destination = best-scoring free lair slot within 40 km (habitat fit × food × 1/(competitors+1)).",
+  "visible": [
+   "a stream of tracks crossing the road",
+   "rumours: 'wolves came down from the north'",
+   "the map's danger shading moving",
+   "refugee animals (deer herds) ahead of the migration"
+  ]
+ },
+ "competition": {
+  "doc": "Lairs of competing archetypes in overlapping territory reduce each other's K; predators of the same guild fight (patrol_territory challenge). Visible as monster-vs-monster fights the player can stumble on, and as one species replacing another in rumours.",
+  "guilds": {
+   "pack_predators": [
+    "pack_hunter",
+    "lone_stalker",
+    "dread_hound",
+    "shapeshifter"
+   ],
+   "big_predators": [
+    "great_beast",
+    "troll",
+    "wyvern",
+    "drake",
+    "sky_raptor"
+   ],
+   "water_predators": [
+    "water_ambusher",
+    "deep_lurker",
+    "water_fey"
+   ],
+   "scavengers": [
+    "swarm",
+    "vermin_horde",
+    "restless_dead"
+   ],
+   "tribes": [
+    "goblinkin",
+    "outlaw_band",
+    "cult",
+    "horse_folk"
+   ]
+  },
+  "pairs": [
+   {
+    "a": "goblinkin",
+    "b": "giant_spider",
+    "rule": "goblins burn webs; spiders eat goblins: stalemate dressing (burnt web edges in the warren)"
+   },
+   {
+    "a": "outlaw_band",
+    "b": "goblinkin",
+    "rule": "bandits sometimes hire goblins (shared faction Membership) when both are weak"
+   },
+   {
+    "a": "pack_hunter",
+    "b": "great_beast",
+    "rule": "wolves avoid bear territory; a bear kill feeds the pack later (scavenge)"
+   },
+   {
+    "a": "restless_dead",
+    "b": "vermin_horde",
+    "rule": "rats and ghouls share plague pits; one rumour feeds the other"
+   },
+   {
+    "a": "drake",
+    "b": "*",
+    "rule": "a drake within 30 km halves every other lair's K (everything flees the dragon)"
+   },
+   {
+    "a": "wild_guardian",
+    "b": "goblinkin",
+    "rule": "the forest guardian hunts goblins that fell trees; a player-brokered truce is a quest"
+   }
+  ],
+  "visible_staging": "Reconciled 2026-12-10 (fun review S3): when two competing lairs' raid radii overlap a road, at most once per game week per road segment the encounter table stages a monster-vs-monster fight within sight of the road (TRV_Encounter, materialised from both Parties: the K reduction made visible). Remains, tracks and a fleeing loser stay for 2 days.",
+  "stream_note": "the staging pick uses TRV_Encounter; the outcome uses POL_Battle autoresolve as for any Party clash"
+ },
+ "daily_and_seasonal": {
+  "night": "Nocturnal species weight × monsters.night_bonus; night_only species absent by day (dormant in lair, behaviour rise_at_night). Undead rise when sun light < 0.25 and twice as often on moonless nights (necropolis moonless_rising).",
+  "season": {
+   "winter": "hibernators sleep; wolves/yeti/wendigo × 1.5 raid; hives dormant",
+   "spring": "brood pulse (nest_brood ×1.5); hungry waking bears",
+   "summer": "thaws (mammoth revenants), wasps peak, fire creatures × wildfire",
+   "autumn": "fattening; scarecrow things in the harvest; fey revels (witchwood endless_autumn)"
+  },
+  "weather": "fog/mist: dread hounds and moor hounds hunt (highland_moor mist_banks); storms: thunderbirds, drowned_dead on surge; rain soaks targets (Storm/Frost/petrify combos become live)"
+ },
+ "worldgen": {
+  "stream": "WG_Lairs (worldgen.poi)",
+  "placement": "For each province: target lairs = area_km2 × 0.08 × monsters.pressure × world.dungeon_density × (1 − 0.6·settled_share). For each: pick biome monster row by weight × species.tone factor × species_set filter × undead knob (undead family) × factions.monster_tribes (goblinoid/human tribe rows). Place on a lair terrain cell ≥ 1.5 km from settlements (≥ 0.3 km for rat_warren/chimney/haunt, which live IN settlements).",
+  "tone_factor": "1 + (content.whimsy − 1)·species.tone.whimsy·biome.tone.whimsy + (content.dark_places − 1)·species.tone.dread·biome.tone.dread",
+  "initial_pop": "capacity × (0.3 + 0.4·unit()) × pressure",
+  "history": "During epoch history (pre-play) lairs grow, raid, migrate and get cleared by NPC heroes (a notable's AmbitionFulfilled) so a fresh world already has burned dens, legendary kills and a dragon that ate a town in year 140."
+ },
+ "encounters": {
+  "doc": "Travel encounters are REAL nearby Parties (travel.encounter_rate). A monster encounter is a MonsterPack whose route intersects yours; its species, size and hunger are what the World says. No random monsters from nothing.",
+  "stream": "TRV_Encounter (travel.encounters)",
+  "warning": "Every encounter gets a P3 tell before contact: tracks, sound, birds going quiet, a shadow on water. The tell list comes from species.tells + archetype.tells."
+ },
+ "catch_up": "Re-entering a province: lairs roll forward in closed form — pop(t) logistic solution over elapsed years with the average food; raids that would have happened are summarised as Events by count (no tick replay; SIM_CONTRACT §11.4).",
+ "knobs": [
+  "monsters.pressure",
+  "monsters.lair_growth",
+  "monsters.raid_rate",
+  "monsters.undead",
+  "monsters.species_set",
+  "monsters.night_bonus",
+  "factions.monster_tribes",
+  "world.dungeon_density",
+  "content.dark_places",
+  "content.whimsy",
+  "travel.encounter_rate",
+  "systems.monsters"
+ ],
+ "requested_knobs": [
+  "monsters.migration_rate",
+  "monsters.sim_coupling",
+  "monsters.recolonize_years",
+  "monsters.named_rate",
+  "monsters.brood_pulse"
+ ],
+ "notables": "A lair at stage >= 3 promotes its strongest member to a notable Person (body token = species). Culture: a tribe member keeps its tribe's culture_ref (data/monsters/tribes.json); a beast or undead notable takes the culture of the settlement that suffered it most (most Deeds/Events against that settlement), because that culture's people name it: the epithet is built by that culture's naming grammar from the Event that made it famous ('Three-Farms' in Hearthfolk, 'Barn-Bane' in Fjordfolk). Never culture = none. Rate scaled by monsters.named_rate (requested). A named monster is also a quest target: quests/story_templates.json 'named_beast_bounty'.",
+ "hunt": {
+  "doc": "World-tier Hunt order (behaviours.json world_order Hunt): which prey herd, livestock pen or road a pack goes for this outing, separate from WHEN it raids (MON_Raid).",
+  "stream": "MON_Hunt (0x0906, monsters.raids)",
+  "knob": "monsters.raid_rate",
+  "weights": "prey_index x 1/distance^2 x (1 + 0.5*hunger) x avoid(torch-lit or walled targets for fire-shy species)",
+  "visible": "carcasses and drag marks on the chosen side of the valley; herders move flocks the other way"
+ }
+}

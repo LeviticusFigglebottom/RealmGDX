@@ -1,0 +1,21 @@
+{
+  "reps": 1,
+  "build_chunks64_collision_false": {
+    "n": 1,
+    "min_ms": 1626.674,
+    "median_ms": 1626.674,
+    "p95_ms": 1626.674,
+    "max_ms": 1626.674,
+    "mean_ms": 1626.674,
+    "total_ms": 1626.674
+  },
+  "build_chunks64_collision_true": {
+    "n": 1,
+    "min_ms": 2521.087,
+    "median_ms": 2521.087,
+    "p95_ms": 2521.087,
+    "max_ms": 2521.087,
+    "mean_ms": 2521.087,
+    "total_ms": 2521.087
+  }
+}

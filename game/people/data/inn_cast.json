@@ -1,0 +1,72 @@
+{
+  "format": "realm-people-seed/1",
+  "doc": "M2 hand-seeded world-state stub (GAME_PLAN 6 M2: 'World state: a hand-seeded stub') for 'One Evening at the Inn'. Loaded by people/inn_seed.gd into PersonStore. Every row is shaped like SIM_CONTRACT v0.3 Person/Info/Relationship/Event/Situation so the store can later be swapped for ChronicleView. Traits are the 8 axes in contract order [bold, kind, honest, greedy, pious, ambitious, loyal, hot] (positive pole). Quirks are tokens of people/data/quirks.json. `look` names a reference patron recipe (NpcLook.patron_recipe) or 'innkeeper'; `seat` names a seat in DungeonPlan.inn_patrons_reference() (or an inn anchor) and `table` groups people who share talk and rumours. Opinions are permille (-1000..1000), familiarity 0..255. Times are relative ticks (minutes) before the start tick.",
+  "start": {"day": 120, "hour": 18, "minute": 0, "doc": "day 120 of year 0 (summer), 18:00 - the evening starts"},
+  "settlement": {"key": "brackenford", "name": "Brackenford", "tier": 1, "ruler": "Lord Aldo Fenwick", "government": "monarchy",
+    "safety": 0.62, "prosperity": 0.48, "food_security": 0.55, "unrest": 0.2, "garrison": 3, "walls": 1, "policies": ["tolls", "curfew"],
+    "biome": "temperate_vale", "ambience": ["cheerful"], "region": "the Bracken Vale"},
+  "places": [
+    {"key": "inn", "type": "building", "role": "tavern", "name": "the Sunken Flagon"},
+    {"key": "gallows", "type": "site", "role": "execution", "name": "Gallows Hill"},
+    {"key": "east_road", "type": "site", "role": "waystation", "name": "the East Road"},
+    {"key": "market", "type": "building", "role": "market", "name": "the market square"},
+    {"key": "jail", "type": "building", "role": "barracks", "name": "the watch-house"},
+    {"key": "rooms", "type": "building", "role": "inn_rooms", "name": "the rooms above the Flagon"},
+    {"key": "temple", "type": "building", "role": "temple", "name": "the chapel of the Hearth"},
+    {"key": "farm", "type": "site", "role": "farm", "name": "Marsh's farm"}
+  ],
+  "people": [
+    {"key": "marta", "name": "Marta Quillfeather", "first": "Marta", "sex": "f", "age_band": "adult", "role": "role.merchant", "job": "innkeeper",
+     "traits": [20, 10, -10, 55, 0, 40, 30, 45], "quirks": ["counts_everything", "hums_while_working"], "attributes": [45, 40, 60, 55, 50],
+     "wealth": 140, "faith": "faith.hearth", "look": "innkeeper", "seat": "innkeeper", "table": "bar", "home": "rooms"},
+    {"key": "brannoc", "name": "Brannoc Ashby", "first": "Brannoc", "sex": "m", "age_band": "adult", "role": "role.herder", "job": "drover",
+     "traits": [60, -30, -55, 70, -40, 20, -30, 65], "quirks": ["gambler", "hates_tax_men"], "attributes": [65, 50, 45, 50, 60],
+     "wealth": 35, "faith": "faith.hearth", "look": "dice_drover", "seat": "dice_drover", "table": "dice_table", "home": "rooms"},
+    {"key": "odile", "name": "Sister Odile Vane", "first": "Odile", "sex": "f", "age_band": "adult", "role": "role.priest", "job": "priest",
+     "traits": [-60, 70, 40, -40, 80, -20, 50, -50], "quirks": ["fears_dark", "secret_lover"], "attributes": [30, 45, 65, 50, 40],
+     "wealth": 20, "faith": "faith.hearth", "look": "hooded_drinker", "seat": "hooded_drinker", "table": "dice_table", "home": "temple"},
+    {"key": "wendel", "name": "Old Wendel Marsh", "first": "Wendel", "sex": "m", "age_band": "elder", "role": "role.farmer", "job": "farmer",
+     "traits": [10, 30, 75, -10, 20, -70, 60, -70], "quirks": ["whittles", "loves_cheese"], "attributes": [35, 30, 55, 45, 35],
+     "wealth": 60, "faith": "faith.hearth", "look": "pipe_elder", "seat": "pipe_elder", "table": "hearth", "home": "farm"},
+    {"key": "pip", "name": "Pip Larkspur", "first": "Pip", "sex": "m", "age_band": "youth", "role": "role.entertainer", "job": "bard",
+     "traits": [55, 20, -20, 10, -30, 65, -50, 20], "quirks": ["sings_when_drunk", "vain"], "attributes": [40, 70, 50, 75, 50],
+     "wealth": 12, "faith": "faith.hearth", "look": "bard", "seat": "bard", "table": "hearth", "home": "rooms"},
+    {"key": "harl", "name": "Harl Tenpenny", "first": "Harl", "sex": "m", "age_band": "adult", "role": "role.laborer", "job": "carter",
+     "traits": [-20, 40, 60, -10, 30, -10, 75, -20], "quirks": ["fears_water", "secret_lover"], "attributes": [60, 40, 40, 45, 60],
+     "wealth": 25, "faith": "faith.hearth", "look": "carter", "seat": "carter", "table": "bar", "home": "east_road"},
+    {"key": "mags", "name": "Mags Thornbury", "first": "Mags", "sex": "f", "age_band": "adult", "role": "role.artisan", "job": "weaver",
+     "traits": [15, 45, -10, 0, -10, 0, -40, 10], "quirks": ["curious", "collects_buttons"], "attributes": [40, 50, 55, 60, 50],
+     "wealth": 45, "faith": "faith.hearth", "look": "old_friend_cap", "seat": "old_friend_cap", "table": "friends_table", "home": "market"},
+    {"key": "tobble", "name": "Tobble Brask", "first": "Tobble", "sex": "m", "age_band": "adult", "role": "role.laborer", "job": "thatcher",
+     "traits": [-10, 20, 20, -20, -50, -80, 10, -40], "quirks": ["drinker", "whistles"], "attributes": [55, 35, 35, 40, 45],
+     "wealth": 8, "faith": "faith.hearth", "look": "sleeper", "seat": "sleeper", "table": "long_table", "home": "rooms"},
+    {"key": "rusk", "name": "Sergeant Rusk Hallam", "first": "Rusk", "sex": "m", "age_band": "adult", "role": "role.guard", "job": "guard",
+     "traits": [70, -35, 50, -15, 10, 30, 80, 30], "quirks": ["oath_of_silence_on_sundays", "curious"], "attributes": [70, 50, 50, 55, 65],
+     "wealth": 30, "faith": "faith.hearth", "look": "balcony_guest", "seat": "door", "table": "bar", "home": "jail"}
+  ],
+  "relationships": [
+    ["harl", "odile", 800, 200, ["lover"]], ["odile", "harl", 850, 200, ["lover"]],
+    ["brannoc", "harl", -200, 150, ["debt"]], ["harl", "brannoc", -300, 150, ["debt"]],
+    ["marta", "brannoc", -400, 200, ["rival"]], ["brannoc", "marta", -150, 200, ["rival"]],
+    ["wendel", "mags", 600, 255, ["kin"]], ["mags", "wendel", 700, 255, ["kin"]],
+    ["pip", "marta", 300, 180, ["debt"]], ["marta", "pip", 100, 180, []],
+    ["rusk", "brannoc", -500, 140, []], ["rusk", "marta", 400, 200, []], ["marta", "rusk", 350, 200, []],
+    ["tobble", "marta", 500, 220, []], ["marta", "tobble", 150, 220, []],
+    ["mags", "marta", 300, 230, []], ["mags", "pip", 200, 160, []], ["mags", "odile", 250, 170, []], ["mags", "brannoc", -100, 150, []],
+    ["odile", "brannoc", -300, 120, []], ["wendel", "brannoc", -350, 150, []], ["pip", "mags", 250, 160, []],
+    ["harl", "rusk", 300, 120, []], ["rusk", "harl", 200, 120, []], ["tobble", "brannoc", 150, 160, []], ["brannoc", "tobble", 50, 160, []]
+  ],
+  "events": [
+    {"key": "caravan", "kind": "CaravanLost", "ago": 4320, "place": "east_road", "actors": [["harl", 1]], "magnitude": 1.5,
+     "holders": [["harl", 0, 230, 0], ["mags", 1, 190, 10, "harl"], ["marta", 2, 150, 30, "mags"], ["rusk", 1, 200, 0, "harl"]]},
+    {"key": "ale_price", "kind": "PriceShock", "ago": 2880, "place": "market", "actors": [], "magnitude": 0.4, "subkind": "drink", "causes": ["caravan"],
+     "holders": [["marta", 0, 255, 0], ["brannoc", 1, 200, 0, "marta"], ["tobble", 1, 220, 0, "marta"]]},
+    {"key": "dice_cheat", "kind": "Deed", "deed": "Theft", "ago": 1500, "place": "inn", "actors": [["brannoc", 0], ["tobble", 1]], "magnitude": 0.3, "subkind": "loaded_dice", "secret": true,
+     "holders": [["brannoc", 0, 255, 0], ["wendel", 0, 210, 0]]},
+    {"key": "hanging", "kind": "Execution", "ago": 14400, "place": "gallows", "actors": [], "victim_name": "a horse thief from Mossby", "magnitude": 1.0,
+     "holders": [["rusk", 0, 255, 0], ["mags", 1, 220, 20, "rusk"], ["pip", 2, 180, 60, "mags"], ["odile", 0, 255, 0]]}
+  ],
+  "situations": [
+    {"key": "caravan_sit", "kind": "caravan_missing", "wanting": ["harl"], "subjects": [], "place": "east_road", "urgency": 0.7, "due_in": 4320, "stakes": 2.0, "event": "caravan", "causes": ["caravan"], "ladder": 2}
+  ]
+}

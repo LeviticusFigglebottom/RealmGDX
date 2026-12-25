@@ -1,0 +1,6 @@
+{
+ "animals": {
+  "$pack": "remove"
+ },
+ "wary_at_flee_mult": "very"
+}

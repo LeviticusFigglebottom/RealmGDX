@@ -1,0 +1,7 @@
+{
+ "x\nRejected (0):\n  none\u202e\u0007": {"$pack": "remove"},
+ "animals": [
+  {"id": "bad id\n", "spook_dist": 1},
+  {"id": "deer", "spook\u2028dist": {"$pack": "replace"}, "flee_m": 3}
+ ]
+}

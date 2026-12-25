@@ -1,0 +1,153 @@
+{
+ "rule": "R108",
+ "cases": [
+  {
+   "name": "unknown weapon token",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "weapon": "wpn.claw"
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R108",
+     "error",
+     "wpn.claw"
+    ]
+   ]
+  },
+  {
+   "name": "unknown prey species",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "prey": [
+        "unicorn"
+       ]
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R108",
+     "error",
+     "unicorn"
+    ]
+   ]
+  },
+  {
+   "name": "unknown lair",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "lair": "nest"
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R108",
+     "error",
+     "nest"
+    ]
+   ]
+  },
+  {
+   "name": "unknown loot item",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "hooks": [
+        {
+         "item": "boulder"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R108",
+     "warn",
+     "boulder"
+    ]
+   ]
+  },
+  {
+   "name": "wildcard weapon token is allowed",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "weapon": "wpn.*"
+      }
+     }
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "tame animal species is a body of the animal kit (data/creatures)",
+   "patch": {
+    "data/creatures/hen.json": {
+     "id": "hen"
+    },
+    "data/creatures/horse.json": {
+     "id": "horse"
+    },
+    "data/ai/yard_animals.json": {
+     "flocks": [
+      {
+       "id": "well_hens",
+       "species": "hen",
+       "n": 2
+      }
+     ]
+    },
+    "data/ai/mounts.json": {
+     "horses": [
+      {
+       "id": "bramble",
+       "species": "horse"
+      }
+     ]
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "unknown tame animal species",
+   "patch": {
+    "data/creatures/hen.json": {
+     "id": "hen"
+    },
+    "data/ai/yard_animals.json": {
+     "flocks": [
+      {
+       "id": "odd",
+       "species": "griffin",
+       "n": 1
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R108",
+     "error",
+     "griffin"
+    ]
+   ]
+  }
+ ]
+}

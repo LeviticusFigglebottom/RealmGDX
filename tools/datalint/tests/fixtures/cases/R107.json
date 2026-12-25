@@ -1,0 +1,56 @@
+{
+ "rule": "R107",
+ "cases": [
+  {
+   "name": "improvised token without a theme noun",
+   "patch": {
+    "data/themes/fantasy/combat/weapons.json": {
+     "nouns": {
+      "kit.stool": null
+     }
+    }
+   },
+   "expect": [
+    [
+     "R107",
+     "error",
+     "kit.stool"
+    ]
+   ]
+  },
+  {
+   "name": "orphan theme species",
+   "patch": {
+    "data/themes/fantasy/monsters/species.json": {
+     "species": {
+      "dragon": "dragon"
+     }
+    }
+   },
+   "expect": [
+    [
+     "R107",
+     "warn",
+     "dragon"
+    ]
+   ]
+  },
+  {
+   "name": "structure type without a theme name",
+   "patch": {
+    "data/themes/fantasy/structures/types.json": {
+     "types": {
+      "shrine": null
+     }
+    }
+   },
+   "expect": [
+    [
+     "R107",
+     "error",
+     "shrine"
+    ]
+   ]
+  }
+ ]
+}

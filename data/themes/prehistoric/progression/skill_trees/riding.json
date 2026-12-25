@@ -1,0 +1,21 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Riding",
+    "doc": "The beast under you: her pace, her wind, your seat, and fighting from her back.",
+    "work": "riding"
+  },
+  "perks": {
+    "riding_2b": {
+      "name": "Ride Him Down",
+      "doc": "Shove from her back at a trot or faster and she goes shoulder first into whoever stands before you: he is down, she loses way and wind. A levelled spear turns her."
+    },
+    "riding_3a": {
+      "name": "Bare Back"
+    },
+    "riding_8b": {
+      "name": "Known Call"
+    }
+  }
+}

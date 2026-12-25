@@ -1,0 +1,88 @@
+{
+  "id": "giant_rat",
+  "doc": "A giant rat: cat-sized, greasy and scarred, yellow teeth, a bald tail as long as itself. Looks: sewer brown, plague-grey with sores, pale. Written by tools/creatures/make_monsters.py; do not edit by hand.",
+  "texel": 0.125,
+  "size": 0.98,
+  "bones": [
+    {"name": "body", "at": [0, 1.86, 0.15]},
+    {"name": "hind", "parent": "body", "at": [0, 2.3, -0.75]},
+    {"name": "chest", "parent": "body", "at": [0, 1.9, 1.05]},
+    {"name": "neck1", "parent": "chest", "at": [0, 2.4, 2.4]},
+    {"name": "neck2", "parent": "neck1", "at": [0, 2.55, 3.05]},
+    {"name": "head", "parent": "neck2", "at": [0, 2.7, 3.4]},
+    {"name": "jaw", "parent": "head", "on": "head", "at": [0, -0.61, 0.8]},
+    {"name": "ear_l", "parent": "head", "on": "head", "at": [0.6, 0.7, 0.3], "mirror": true},
+    {"name": "tail0", "parent": "hind", "at": [0, 1.7, -3.5]},
+    {"name": "tail1", "parent": "tail0", "at": [0, 1.0, -5.2]},
+    {"name": "tail2", "parent": "tail1", "at": [0, 0.6, -7.0]},
+    {"name": "tail3", "parent": "tail2", "at": [0, 0.45, -8.8]}
+  ],
+  "legs": [
+    {"name": "fore_l", "parent": "chest", "mirror": true, "joints": [[0.71, 1.9, 2.2], [0.75, 1.14, 1.95], [0.75, 0.46, 2.14], [0.75, 0.13, 2.24], [0.75, 0.0, 2.33]], "bend": [18, -62, 70], "glide": 0.3},
+    {"name": "hind_l", "parent": "hind", "mirror": true, "joints": [[0.9, 2.3, -1.9], [0.95, 1.38, -1.53], [0.95, 0.67, -2.36], [0.95, 0.16, -2.11], [0.95, 0.0, -1.95]], "bend": [-34, 66, -54], "glide": 0.25}
+  ],
+  "parts": [
+    {"name": "torso", "mat": "coat", "c": 0.6, "bone": "body", "rings": [{"s": -3.6, "v": 2.1, "w": 0.7, "h": 0.8, "bone": "hind"}, {"s": -2.8, "v": 2.3, "w": 1.35, "h": 1.5, "bone": "hind"}, {"s": -1.2, "v": 2.5, "w": 1.5, "h": 1.75, "bone": "hind"}, {"s": 0.8, "v": 2.3, "w": 1.25, "h": 1.45, "bone": "body"}, {"s": 2.4, "v": 2.2, "w": 1.0, "h": 1.2, "bone": "chest"}, {"s": 3.0, "v": 2.2, "w": 0.7, "h": 0.9, "bone": "chest"}]},
+    {"name": "neck", "mat": "coat", "at": [0, 2.4, 2.4], "dir": 12.99, "c": 0.45, "caps": [false, false], "rings": [{"s": -0.4, "v": 0.0, "w": 1.0, "h": 1.15, "bone": "chest"}, {"s": 1.33, "v": 0.0, "w": 0.85, "h": 0.95, "bone": "head"}]},
+    {"name": "head", "mat": "coat", "bone": "head", "at": [0, 2.7, 3.4], "dir": -14, "c": 0.33, "rings": [{"s": -0.4, "v": 0.0, "w": 0.8, "h": 0.85}, {"s": 0.6, "v": 0.0, "w": 0.9, "h": 0.9}, {"s": 1.8, "v": -0.15, "w": 0.62, "h": 0.62}, {"s": 2.9, "v": -0.3, "w": 0.32, "h": 0.32}, {"s": 3.2, "v": -0.3, "w": 0.2, "h": 0.2}]},
+    {"name": "chin", "mat": "coat", "bone": "jaw", "on": "head", "rings": [{"s": 0.8, "v": -0.7, "w": 0.5, "h": 0.18}, {"s": 2.6, "v": -0.62, "w": 0.22, "h": 0.12}]},
+    {"name": "ear_l", "mat": "ear", "bone": "ear_l", "on": "head", "mirror": true, "at": [0.6, 0.7, 0.3], "dir": 100, "rot": [0, 0, -30], "rings": [{"s": -0.2, "v": 0.0, "w": 0.42, "h": 0.12}, {"s": 0.35, "v": 0.0, "w": 0.55, "h": 0.1}, {"s": 0.85, "v": 0.0, "w": 0.34, "h": 0.08}]},
+    {"name": "eye_l", "mat": "eye", "bone": "head", "on": "head", "mirror": true, "at": [0.72, 0.25, 1.4], "rings": [{"s": -0.18, "v": 0.0, "w": 0.22, "h": 0.18}, {"s": 0.18, "v": 0.0, "w": 0.22, "h": 0.18}]},
+    {"name": "fore_l", "mat": "coat", "mirror": true, "at": [0.75, 0, 0], "dir": -90, "c": 0.09, "rings": [{"s": -2.17, "v": 2.29, "w": 0.236, "h": 0.409, "bone": "fore_l0"}, {"s": -1.18, "v": 1.96, "w": 0.42, "h": 0.59, "bone": "fore_l1"}, {"s": -0.83, "v": 2.04, "w": 0.34, "h": 0.41, "bone": "fore_l1"}, {"s": -0.51, "v": 2.12, "w": 0.26, "h": 0.31, "bone": "fore_l1"}, {"s": -0.43, "v": 2.15, "w": 0.26, "h": 0.31, "bone": "fore_l2"}, {"s": -0.34, "v": 2.18, "w": 0.21, "h": 0.22, "bone": "fore_l2"}, {"s": -0.13, "v": 2.24, "w": 0.23, "h": 0.25, "bone": "fore_l3"}, {"s": -0.08, "v": 2.28, "w": 0.24, "h": 0.26, "bone": "fore_l3"}]},
+    {"name": "forepaw_l", "mat": "paw", "mirror": true, "bone": "fore_l3", "at": [0.75, 0, 2.33], "rings": [{"s": -0.5, "v": 0.15, "w": 0.31, "h": 0.15}, {"s": 0.17, "v": 0.17, "w": 0.36, "h": 0.17}, {"s": 0.61, "v": 0.12, "w": 0.32, "h": 0.12}]},
+    {"name": "hind_l", "mat": "coat", "mirror": true, "at": [0.95, 0, 0], "dir": -90, "c": 0.09, "rings": [{"s": -2.62, "v": -2.03, "w": 0.279, "h": 0.558, "bone": "hind_l0"}, {"s": -2.02, "v": -1.93, "w": 0.6, "h": 1.2, "bone": "hind_l0"}, {"s": -1.38, "v": -1.63, "w": 0.55, "h": 0.86, "bone": "hind_l1"}, {"s": -1.02, "v": -1.94, "w": 0.41, "h": 0.53, "bone": "hind_l1"}, {"s": -0.73, "v": -2.29, "w": 0.26, "h": 0.35, "bone": "hind_l1"}, {"s": -0.63, "v": -2.34, "w": 0.26, "h": 0.31, "bone": "hind_l2"}, {"s": -0.49, "v": -2.27, "w": 0.21, "h": 0.22, "bone": "hind_l2"}, {"s": -0.16, "v": -2.11, "w": 0.23, "h": 0.25, "bone": "hind_l3"}, {"s": -0.1, "v": -2.05, "w": 0.24, "h": 0.26, "bone": "hind_l3"}]},
+    {"name": "hindpaw_l", "mat": "paw", "mirror": true, "bone": "hind_l3", "at": [0.95, 0, -1.95], "rings": [{"s": -0.5, "v": 0.15, "w": 0.31, "h": 0.15}, {"s": 0.17, "v": 0.17, "w": 0.36, "h": 0.17}, {"s": 0.61, "v": 0.12, "w": 0.32, "h": 0.12}]},
+    {"name": "tail", "mat": "bare", "at": [0, 1.7, -3.5], "dir": -169.62, "c": 0.06, "rings": [{"s": -0.0, "v": 0.0, "w": 0.3, "h": 0.3, "bone": "tail0"}, {"s": 1.8, "v": 0.38, "w": 0.24, "h": 0.24, "bone": "tail1"}, {"s": 3.64, "v": 0.45, "w": 0.2, "h": 0.2, "bone": "tail2"}, {"s": 5.44, "v": 0.28, "w": 0.16, "h": 0.16, "bone": "tail3"}, {"s": 7.22, "v": 0.0, "w": 0.07, "h": 0.07, "bone": "tail3"}]},
+    {"name": "incisors_l", "mat": "tooth", "bone": "head", "mirror": true, "on": "head", "tube": [[0.14, -0.42, 3.05, 0.13, 0.1], [0.14, -0.76, 3.15, 0.1, 0.08]]}
+  ],
+  "mats": {
+    "coat": {"kind": "coat", "color": "coat"},
+    "ear": {"kind": "coat", "color": "coat"},
+    "eye": {"kind": "eye", "color": "eye"},
+    "paw": {"kind": "coat", "color": "points"},
+    "bare": {"kind": "matte", "color": "bare"},
+    "tooth": {"kind": "matte", "color": "tooth"},
+    "claw": {"kind": "matte", "color": "claw"},
+    "horn": {"kind": "matte", "color": "horn"},
+    "maw": {"kind": "matte", "color": "maw"}
+  },
+  "finish": {
+    "all": {"grain": 0.08, "streak": 3, "top": 0.07, "under": 0.16, "edge": 0.05},
+    "eye": {"grain": 0.0, "top": 0.0, "under": 0.0, "edge": 0.0},
+    "bare": {"grain": 0.1, "streak": 1}
+  },
+  "colors": {"coat": "#4a3d33", "deep": "#2a221c", "light": "#75654f", "points": "#9a7468", "hoof": "#2b2421", "skin": "#9a6a60", "inner": "#a3766a", "eye": "#b8321f", "eye_lit": "#e9e2d2", "white": "#d8cfbe", "bare": "#8f6a5e", "paw": "points", "tooth": "#c9a94e", "sore": "#8a3f36", "claw": "#2a231d", "horn": "#6b5d48", "maw": "#4a1c1a"},
+  "paint": [
+    {"color": "deep", "a": 0.55, "mats": ["coat"], "parts": ["torso", "neck"], "n": [0, 1, 0], "nmin": 0.55, "ax": [0, 0.5], "soft": 0.5},
+    {"color": "light", "a": 0.6, "parts": ["torso"], "ball": {"at": [0, 0.85, 0], "r": [2.25, 0.9, 3.07]}, "soft": 0.35},
+    {"color": "light", "a": 0.22, "mats": ["coat"], "parts": ["torso", "neck", "hind_*"], "spots": {"scale": 1.2, "min": 0.6, "seed": 3}},
+    {"color": "points", "a": 0, "parts": ["fore_*", "hind_*"], "y": [-1, 0.8], "soft": 0.34},
+    {"color": "skin", "a": 0.9, "parts": ["head", "chin"], "space": "part", "z": [3.02, 99], "soft": 0.07},
+    {"color": "inner", "a": 1, "parts": ["ear_*"], "space": "part", "n": [0, -1, 0], "nmin": 0.5, "ax": [0, 0.34], "z": [0.2, 0.68]},
+    {"color": "eye_lit", "a": 1, "mats": ["eye"], "space": "part", "y": [0.02, 9], "z": [0.0, 0.13]}
+  ],
+  "coats": {
+    "brown": {},
+    "plague": {"colors": {"coat": "#5f5c56", "deep": "#3a3835", "light": "#87817a"}, "paint": [{"color": "sore", "a": 0.85, "mats": ["coat"], "parts": ["torso", "neck", "head"], "spots": {"scale": 1.2, "min": 0.72, "seed": 8}}]},
+    "pale": {"colors": {"coat": "#a89c88", "deep": "#7a6d5a", "light": "#c9bea9"}}
+  },
+  "life": {"body": "body", "head": "head", "tail_stream": 0.4, "look": [["neck1", 0.4, 0.3, 14], ["head", 0.6, 0.7, 0]], "ears": ["ear_l", "ear_r"], "ears_flat": [-55, 0, -10], "tail": ["tail0", "tail1", "tail2", "tail3"]},
+  "look": {"rim": 0.3, "eye_shine": 0.9},
+  "stature": {"height": 0.26, "radius": 0.12, "length": 1.04, "clear": 0.0},
+  "impact": "flesh",
+  "voice": {"kin": "rat", "pitch": 0.75},
+  "clips": {
+    "stand": {"cycle_s": 3.6, "osc": [{"bone": "chest", "ch": "rx", "amp": 0.6}, {"bone": "body", "ch": "y", "amp": 0.01, "at": 0.2}, {"bone": "neck1", "ch": "rx", "amp": 1.3, "at": 0.15}, {"bone": "head", "ch": "rx", "amp": 1.3, "at": 0.4}, {"bones": ["tail0", "tail1", "tail2", "tail3"], "ch": "rz", "amp": 10, "at": 0.1}, {"bone": "head", "ch": "ry", "amp": 5, "at": 0.3}], "pose": {}},
+    "walk": {"stride": 0.16, "legs": {"duty": 0.6, "lift": 0.21, "tuck": 38, "contact": {"hind_r": 0.0, "fore_r": 0.25, "hind_l": 0.5, "fore_l": 0.75}}, "osc": [{"bone": "body", "ch": "y", "amp": 0.02, "k": 2, "at": 0.3}, {"bone": "body", "ch": "rz", "amp": 1.6, "at": 0.3}, {"bone": "hind", "ch": "ry", "amp": 3, "at": 0.05}, {"bone": "chest", "ch": "ry", "amp": 2, "at": 0.55}, {"bone": "neck1", "ch": "rx", "amp": 1, "k": 2, "at": 0.6}, {"bone": "head", "ch": "rx", "amp": 0.7, "k": 2, "at": 0.8}, {"bones": ["tail0", "tail1", "tail2", "tail3"], "ch": "rz", "amp": 10, "at": 0.2}], "pose": {}},
+    "run": {"stride": 0.59, "pose": {"neck1": [8.0, 0.0, 0.0], "head": [-8.0, 0.0, 0.0], "tail0": [15.0, 0, 0]}, "legs": {"duty": 0.16, "lift": 0.57, "tuck": 80, "contact": {"hind_l": 0.0, "hind_r": 0.04, "fore_l": 0.46, "fore_r": 0.52}}, "osc": [{"bone": "body", "ch": "y", "amp": 0.31, "k": 1, "at": 0.82}, {"bone": "body", "ch": "rx", "amp": 7, "at": 0.45}, {"bone": "hind", "ch": "rx", "amp": 16, "at": 0.8}, {"bone": "chest", "ch": "rx", "amp": 6.4, "at": 0.35}, {"bone": "neck1", "ch": "rx", "amp": 7, "at": 0.05}, {"bone": "head", "ch": "rx", "amp": 5, "at": 0.55}]},
+    "notice": {"once": true, "cycle_s": 1.1, "keys": [{"t": 0, "pose": {}}, {"t": 0.28, "pose": {"neck1": [-16.0, 0.0, 0.0], "neck2": [-8.0, 0.0, 0.0], "head": [10.0, 0.0, 0.0], "jaw": [8.0, 0.0, 0.0], "body": [-3.0, 0.0, 0.0]}}, {"t": 0.52, "pose": {"neck1": [8.0, 0.0, 0.0], "neck2": [4.0, 0.0, 0.0], "head": [-16.0, 0.0, 0.0], "jaw": [38.0, 0.0, 0.0], "body": [2.0, 0.0, 0.0, 0.0, -0.21, 0.1], "chest": [5.0, 0.0, 0.0]}}, {"t": 0.82, "pose": {"neck1": [8.0, 0.0, 0.0], "neck2": [4.0, 0.0, 0.0], "head": [-16.0, 8.0, 0.0], "jaw": [38.0, 0.0, 0.0], "body": [2.0, 0.0, 0.0, 0.0, -0.21, 0.1], "chest": [5.0, 0.0, 0.0]}}, {"t": 1, "pose": {}}]},
+    "rear": {"once": true, "cycle_s": 0.5, "keys": [{"t": 0, "pose": {}}, {"t": 0.7, "pose": {"body": [-3.0, 0.0, 0.0, 0.0, -0.21, -0.38], "chest": [4.0, 0.0, 0.0], "neck1": [-24.0, 0.0, 0.0], "neck2": [-8.0, 0.0, 0.0], "head": [12.0, 0.0, 0.0], "jaw": [34.0, 0.0, 0.0]}}, {"t": 1, "pose": {"body": [-3.24, 0.0, 0.0, 0.0, -0.24, -0.44], "chest": [4.32, 0.0, 0.0], "neck1": [-25.92, 0.0, 0.0], "neck2": [-8.64, 0.0, 0.0], "head": [12.96, 0.0, 0.0], "jaw": [36.72, 0.0, 0.0], "tail0": [3.0, 0, 0]}}]},
+    "strike": {"once": true, "cycle_s": 0.3, "keys": [{"t": 0, "pose": {"body": [-3.24, 0.0, 0.0, 0.0, -0.24, -0.44], "chest": [4.32, 0.0, 0.0], "neck1": [-25.92, 0.0, 0.0], "neck2": [-8.64, 0.0, 0.0], "head": [12.96, 0.0, 0.0], "jaw": [36.72, 0.0, 0.0], "tail0": [3.0, 0, 0]}}, {"t": 0.55, "pose": {"body": [4.0, 0.0, 0.0, 0.0, -0.1, 0.45], "chest": [4.0, 0.0, 0.0], "neck1": [12.0, 0.0, 0.0], "neck2": [8.0, 0.0, 0.0], "head": [-12.0, 0.0, 0.0], "jaw": [5.0, 0.0, 0.0]}, "feet": {"fore_l": [0.0, 0.0, 0.45], "fore_r": [0.0, 0.0, 0.28], "hind_l": [0.0, 0.0, 0.14]}}, {"t": 0.72, "pose": {"body": [4.0, 0.0, 0.0, 0.0, -0.1, 0.45], "chest": [4.0, 0.0, 0.0], "neck1": [12.0, 0.0, 0.0], "neck2": [8.0, 0.0, 0.0], "head": [-12.0, 0.0, 0.0], "jaw": [5.0, 0.0, 0.0]}, "feet": {"fore_l": [0.0, 0.0, 0.45], "fore_r": [0.0, 0.0, 0.28], "hind_l": [0.0, 0.0, 0.14]}}, {"t": 1, "pose": {}}]},
+    "rear2": {"once": true, "cycle_s": 0.6, "keys": [{"t": 0, "pose": {}}, {"t": 0.7, "pose": {"body": [-8.0, 0.0, 0.0, 0.0, -0.62, -0.52], "chest": [10.0, 0.0, 0.0], "hind": [-10.0, 0.0, 0.0], "neck1": [17.0, 0.0, 0.0], "neck2": [8.0, 0.0, 0.0], "head": [-28.0, 0.0, 0.0], "jaw": [30.0, 0.0, 0.0], "tail0": [36.0, 0.0, 0.0]}, "feet": {"fore_l": [0.09, 0.0, 0.28], "fore_r": [-0.09, 0.0, 0.28], "hind_l": [0.07, 0.0, 0.09], "hind_r": [-0.07, 0.0, -0.07]}}, {"t": 1, "pose": {"body": [-8.64, 0.0, 0.0, 0.0, -0.71, -0.6], "chest": [10.8, 0.0, 0.0], "hind": [-10.8, 0.0, 0.0], "neck1": [16.08, 0.0, 0.0], "neck2": [8.64, 0.0, 0.0], "head": [-30.24, 0.0, 0.0], "jaw": [32.4, 0.0, 0.0], "tail0": [38.88, 0.0, 0.0]}, "feet": {"fore_l": [0.09, 0.0, 0.28], "fore_r": [-0.09, 0.0, 0.28], "hind_l": [0.07, 0.0, 0.09], "hind_r": [-0.07, 0.0, -0.07]}}]},
+    "strike2": {"once": true, "cycle_s": 0.36, "keys": [{"t": 0, "pose": {"body": [-8.64, 0.0, 0.0, 0.0, -0.71, -0.6], "chest": [10.8, 0.0, 0.0], "hind": [-10.8, 0.0, 0.0], "neck1": [16.08, 0.0, 0.0], "neck2": [8.64, 0.0, 0.0], "head": [-30.24, 0.0, 0.0], "jaw": [32.4, 0.0, 0.0], "tail0": [38.88, 0.0, 0.0]}, "feet": {"fore_l": [0.09, 0.0, 0.28], "fore_r": [-0.09, 0.0, 0.28], "hind_l": [0.07, 0.0, 0.09], "hind_r": [-0.07, 0.0, -0.07]}}, {"t": 0.083, "pose": {"body": [-8.72, 0.0, 0.0, 0.0, -0.36, -0.54], "chest": [10.14, 0.0, 0.0], "head": [-28.5, 0.0, 0.0], "hind": [-10.63, 0.0, 0.0], "jaw": [32.87, 0.0, 0.0], "neck1": [15.58, 0.0, 0.0], "neck2": [8.11, 0.0, 0.0], "tail0": [38.33, 0.0, 0.0]}, "feet": {"fore_l": [0.08, 0.04, 0.33, 1.23], "fore_r": [-0.08, 0.04, 0.32, 1.23], "hind_l": [0.07, 0.01, 0.04, 2.77], "hind_r": [-0.07, 0.01, -0.11, 2.77]}, "attach": 0.0}, {"t": 0.55, "pose": {"body": [-10.0, 0.0, 0.0, 0.0, 0.35, 0.41], "hind": [-8.0, 0.0, 0.0], "neck1": [8.0, 0.0, 0.0], "head": [-2.0, 0.0, 0.0], "jaw": [40.0, 0.0, 0.0], "tail0": [30.0, 0.0, 0.0]}, "feet": {"fore_l": [0.0, 0.73, 1.07, 20.0], "fore_r": [0.0, 0.62, 0.93, 20.0], "hind_l": [0.0, 0.1, -0.76, 45.0], "hind_r": [0.0, 0.09, -0.69, 45.0]}}, {"t": 0.72, "pose": {"body": [-10.0, 0.0, 0.0, 0.0, 0.35, 0.41], "hind": [-8.0, 0.0, 0.0], "neck1": [8.0, 0.0, 0.0], "head": [-2.0, 0.0, 0.0], "jaw": [40.0, 0.0, 0.0], "tail0": [30.0, 0.0, 0.0]}, "feet": {"fore_l": [0.0, 0.73, 1.07, 20.0], "fore_r": [0.0, 0.62, 0.93, 20.0], "hind_l": [0.0, 0.1, -0.76, 45.0], "hind_r": [0.0, 0.09, -0.69, 45.0]}}, {"t": 1, "pose": {}}]},
+    "hurt": {"once": true, "cycle_s": 0.34, "keys": [{"t": 0, "pose": {}}, {"t": 0.35, "pose": {"body": [0.0, 0.0, 8.0, 0.0, -0.24, -0.28], "chest": [7.0, 0.0, 0.0], "neck1": [12.0, 18.0, 0.0], "head": [8.0, 14.0, 14.0], "jaw": [24.0, 0.0, 0.0]}}, {"t": 1, "pose": {}}]},
+    "dead": {"once": true, "cycle_s": 0.7, "keys": [{"t": 0, "pose": {}}, {"t": 0.333, "pose": {"body": [5.96, 0.0, 29.79, 0.0, -0.08, 0.0], "neck1": [13.9, 0.0, 0.0]}, "feet": {}, "attach": 0.497}, {"t": 1, "attach": 1, "pose": {"body": [0.0, 0.0, 86.0, 0.28, -0.33, 0.0], "neck1": [16.0, 0.0, 6.0], "neck2": [8.0, 0.0, 4.0], "head": [-6.0, 0.0, 4.0], "tail0": [-10.0, 0.0, 0.0]}, "feet": {"fore_l": [0, 0.11, 0.23], "hind_l": [0, 0.15, -0.19], "hind_r": [0, 0, 0.19]}}]},
+    "rest": {"cycle_s": 5.0, "pose": {"body": [0.0, 0.0, 0.0, 0.0, -0.75, 0.0], "chest": [2.0, 8.0, 0.0], "neck1": [10.0, 24.0, 0.0], "neck2": [8.0, 22.0, 0.0], "head": [-10.0, 12.0, 0.0], "tail0": [2.0, -12.0, 0.0], "tail1": [0.0, -15.0, 0.0], "tail2": [0.0, -15.0, 0.0], "tail3": [0.0, -15.0, 0.0]}, "feet": {"fore_l": [0.069, 0, 0.646], "fore_r": [-0.069, 0, 0.532], "hind_l": [0.173, 0, 0.368], "hind_r": [-0.173, 0, 0.46]}, "osc": [{"bone": "chest", "ch": "rx", "amp": 1.4}, {"bone": "neck1", "ch": "rx", "amp": 1.6, "at": 0.1}]},
+    "feed": {"cycle_s": 2.8, "pose": {"neck1": [34.0, 0.0, 0.0], "neck2": [53.2, 0.0, 0.0], "head": [-80.1, 0.0, 0.0]}, "feet": {"fore_l": [0, 0, 0.19], "fore_r": [0, 0, -0.17]}, "osc": [{"bone": "head", "ch": "rx", "amp": 8, "k": 3}, {"bone": "jaw", "ch": "rx", "amp": 9, "k": 5}, {"bone": "neck2", "ch": "ry", "amp": 7, "k": 2}, {"bone": "chest", "ch": "ry", "amp": 2}]}
+  }
+}

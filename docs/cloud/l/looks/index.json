@@ -1,0 +1,702 @@
+{
+ "alpine": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": 800.0,
+    "z": 416.0
+   },
+   {
+    "what": "most wooded",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": -928.0
+   },
+   {
+    "what": "by the river",
+    "x": 224.0,
+    "z": -864.0
+   },
+   {
+    "what": "border taiga",
+    "x": -672.0,
+    "z": -256.0
+   },
+   {
+    "what": "border pine_upland",
+    "x": -368.0,
+    "z": 864.0
+   }
+  ]
+ },
+ "ashlands": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": -224.0,
+    "z": -480.0
+   },
+   {
+    "what": "most wooded",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": -928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border badlands",
+    "x": 736.0,
+    "z": -848.0
+   },
+   {
+    "what": "border witchwood",
+    "x": 928.0,
+    "z": 240.0
+   }
+  ]
+ },
+ "badlands": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": 864.0,
+    "z": 416.0
+   },
+   {
+    "what": "most wooded",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": -928.0
+   },
+   {
+    "what": "by the river",
+    "x": 224.0,
+    "z": -672.0
+   },
+   {
+    "what": "border desert_dunes",
+    "x": -736.0,
+    "z": -160.0
+   },
+   {
+    "what": "border ashlands",
+    "x": 736.0,
+    "z": -848.0
+   }
+  ]
+ },
+ "birch_hills": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": -160.0,
+    "z": -608.0
+   },
+   {
+    "what": "most wooded",
+    "x": -352.0,
+    "z": -864.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border taiga",
+    "x": -944.0,
+    "z": -480.0
+   },
+   {
+    "what": "border highland_moor",
+    "x": -896.0,
+    "z": -560.0
+   }
+  ]
+ },
+ "cactus_scrub": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": -288.0,
+    "z": -480.0
+   },
+   {
+    "what": "most wooded",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": -928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border desert_dunes",
+    "x": -880.0,
+    "z": 624.0
+   },
+   {
+    "what": "border steppe",
+    "x": -640.0,
+    "z": 272.0
+   }
+  ]
+ },
+ "coastal_cliffs": {
+  "stand_in": "highland_moor",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": -480.0,
+    "z": -224.0
+   },
+   {
+    "what": "most wooded",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": -928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border temperate_meadow",
+    "x": -720.0,
+    "z": 656.0
+   },
+   {
+    "what": "border highland_moor",
+    "x": 0.0,
+    "z": 0.0
+   }
+  ]
+ },
+ "deepwood": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": 32.0,
+    "z": -672.0
+   },
+   {
+    "what": "most wooded",
+    "x": -480.0,
+    "z": -928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border mixed_forest",
+    "x": -944.0,
+    "z": 240.0
+   },
+   {
+    "what": "border witchwood",
+    "x": -304.0,
+    "z": -704.0
+   }
+  ]
+ },
+ "desert_dunes": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": 864.0,
+    "z": 416.0
+   },
+   {
+    "what": "most wooded",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "highest",
+    "x": -928.0,
+    "z": -736.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border badlands",
+    "x": -736.0,
+    "z": -160.0
+   },
+   {
+    "what": "border steppe",
+    "x": -224.0,
+    "z": -432.0
+   }
+  ]
+ },
+ "fen": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": -96.0,
+    "z": 480.0
+   },
+   {
+    "what": "most wooded",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": -928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border lakeland",
+    "x": -208.0,
+    "z": 928.0
+   },
+   {
+    "what": "border highland_moor",
+    "x": -560.0,
+    "z": 656.0
+   }
+  ]
+ },
+ "highland_moor": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": -480.0,
+    "z": -224.0
+   },
+   {
+    "what": "most wooded",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": -928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border fen",
+    "x": -560.0,
+    "z": 656.0
+   },
+   {
+    "what": "border pine_upland",
+    "x": -656.0,
+    "z": -960.0
+   }
+  ]
+ },
+ "jungle": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": 480.0,
+    "z": 96.0
+   },
+   {
+    "what": "most wooded",
+    "x": -352.0,
+    "z": -864.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border fen",
+    "x": 528.0,
+    "z": 144.0
+   },
+   {
+    "what": "border deepwood",
+    "x": 0.0,
+    "z": 688.0
+   }
+  ]
+ },
+ "lakeland": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": 544.0,
+    "z": 160.0
+   },
+   {
+    "what": "most wooded",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": -928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border temperate_meadow",
+    "x": -640.0,
+    "z": -768.0
+   },
+   {
+    "what": "border fen",
+    "x": -208.0,
+    "z": 928.0
+   }
+  ]
+ },
+ "laurel_forest": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": -480.0,
+    "z": -288.0
+   },
+   {
+    "what": "most wooded",
+    "x": 352.0,
+    "z": -928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "by the river",
+    "x": -352.0,
+    "z": 608.0
+   },
+   {
+    "what": "border mixed_forest",
+    "x": -832.0,
+    "z": -544.0
+   },
+   {
+    "what": "border deepwood",
+    "x": -736.0,
+    "z": -496.0
+   }
+  ]
+ },
+ "mixed_forest": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": -928.0,
+    "z": 224.0
+   },
+   {
+    "what": "most wooded",
+    "x": -928.0,
+    "z": -864.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border temperate_meadow",
+    "x": 544.0,
+    "z": -912.0
+   },
+   {
+    "what": "border deepwood",
+    "x": -944.0,
+    "z": 240.0
+   }
+  ]
+ },
+ "olive_terraces": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": 800.0,
+    "z": 96.0
+   },
+   {
+    "what": "most wooded",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": -928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border pine_upland",
+    "x": -272.0,
+    "z": 832.0
+   },
+   {
+    "what": "border desert_dunes",
+    "x": 624.0,
+    "z": -64.0
+   }
+  ]
+ },
+ "pine_upland": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": -928.0,
+    "z": 224.0
+   },
+   {
+    "what": "most wooded",
+    "x": 800.0,
+    "z": -928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border birch_hills",
+    "x": -304.0,
+    "z": 480.0
+   },
+   {
+    "what": "border alpine",
+    "x": -368.0,
+    "z": 864.0
+   }
+  ]
+ },
+ "steppe": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": -288.0,
+    "z": -480.0
+   },
+   {
+    "what": "most wooded",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": -928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border desert_dunes",
+    "x": -224.0,
+    "z": -432.0
+   },
+   {
+    "what": "border temperate_meadow",
+    "x": 528.0,
+    "z": 144.0
+   }
+  ]
+ },
+ "taiga": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": 32.0,
+    "z": -672.0
+   },
+   {
+    "what": "most wooded",
+    "x": -480.0,
+    "z": -928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border pine_upland",
+    "x": -656.0,
+    "z": -800.0
+   },
+   {
+    "what": "border alpine",
+    "x": -672.0,
+    "z": -256.0
+   }
+  ]
+ },
+ "temperate_meadow": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": -288.0,
+    "z": -480.0
+   },
+   {
+    "what": "most wooded",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": -928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border mixed_forest",
+    "x": 544.0,
+    "z": -912.0
+   },
+   {
+    "what": "border fen",
+    "x": 560.0,
+    "z": -896.0
+   }
+  ]
+ },
+ "witchwood": {
+  "stand_in": "",
+  "tiles": [
+   {
+    "what": "open ground",
+    "x": 480.0,
+    "z": 96.0
+   },
+   {
+    "what": "most wooded",
+    "x": -352.0,
+    "z": -864.0
+   },
+   {
+    "what": "highest",
+    "x": 928.0,
+    "z": 928.0
+   },
+   {
+    "what": "by the river",
+    "x": 32.0,
+    "z": -480.0
+   },
+   {
+    "what": "border deepwood",
+    "x": -304.0,
+    "z": -704.0
+   },
+   {
+    "what": "border ashlands",
+    "x": 928.0,
+    "z": 240.0
+   }
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "format": "realm-config-preset",
+ "schema_version": 2,
+ "id": "burnt_moors",
+ "label": "The Burnt Moors",
+ "inherits": "dark_age",
+ "pitch": "Dry summers, thatch roofs, and few neighbours to help with the buckets.",
+ "doc": "The kit's world preset (docs/MODDING.md 8.7): Dark Age, warmer and with more fires, and with the wars gone out of it. Only what differs is named.",
+ "overrides": {
+  "world.climate": "warm",
+  "sim.town_fire_rate": 1.8,
+  "politics.war_frequency": "low",
+  "settlement.density": 0.8
+ }
+}

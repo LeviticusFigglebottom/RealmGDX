@@ -1,0 +1,27 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "War Cunning",
+    "doc": "Where to stand, when to rush, when to run.",
+    "work": "war cunning"
+  },
+  "perks": {
+    "tactics_4a": {
+      "name": "Paid Spear"
+    },
+    "tactics_8a": {
+      "name": "Wall-Breaker"
+    },
+    "tactics_3a": {
+      "name": "Carry the Hurt"
+    },
+    "tactics_9b": {
+      "name": "Healers' Sledge"
+    },
+    "tactics_2b": {
+      "name": "Voice of the Line",
+      "doc": "In a battle everyone on your side obeys you: your Hold key stands them where they are, your Charge key sends them in at once."
+    }
+  }
+}

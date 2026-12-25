@@ -1,0 +1,12 @@
+{
+  "doc": "Cloud W: a decree's price in numbers, as its card says it before the click (DirectiveDesk.price_text). Theme data: another theme ships its own copy.",
+  "words": {
+    "held": "the treasury holds %d",
+    "wall": "%d coin to the masons, now; %s",
+    "muster": "%d coin now (%d men at %d a man); %s",
+    "muster_kept": "no coin now: the %d men under arms are kept there",
+    "muster_none": "no coin now: the realm has too few men or too little coin to raise a host",
+    "tax": "the tax goes from %.1f to %.1f in the hundred",
+    "tax_unrest": ", and the towns' unrest rises by %d in the hundred"
+  }
+}

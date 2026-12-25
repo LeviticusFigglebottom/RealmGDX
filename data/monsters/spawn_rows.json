@@ -1,0 +1,98 @@
+{
+  "format": "realm-monster-spawn-rows",
+  "schema_version": 1,
+  "status": "v1 2026-12-10",
+  "doc": "Spawn rows for species that live IN or AROUND settlements and dungeons rather than in a biome's wilderness, so they had no data/biomes monsters[] row and never spawned. These rows apply in ANY biome when their 'where' condition holds; weight is comparable to biome rows. Requested: the biomes owner may instead copy them into each biome's monsters[] (lint then checks equality). Theme-free: species ids are the catalogue's content ids.",
+  "rows": [
+    {
+      "species": "giant_rat",
+      "weight": 3,
+      "family": "beast",
+      "lair": "rat_warren",
+      "where": "settlement with granary; weight x2 when food_security < 0.5 or a building is ABANDONED",
+      "night_only": false,
+      "matter_hook": "gnaws stored food; smoked out by fire"
+    },
+    {
+      "species": "rat_king",
+      "weight": 0.3,
+      "family": "beast",
+      "lair": "rat_warren",
+      "where": "rat_warren at stage >= 3 (promotion, not a fresh spawn)",
+      "night_only": true,
+      "matter_hook": "tangled tails burn"
+    },
+    {
+      "species": "hearth_drake",
+      "weight": 1.5,
+      "family": "dragon",
+      "lair": "chimney",
+      "where": "settlement with >= 3 chimneyed buildings; x2 in climate cold/temperate in autumn-winter (warm flues); x0 if fire.enabled false",
+      "night_only": false,
+      "matter_hook": "nests in hot flues; sneezes sparks onto thatch (Arson blame: species, not a person)"
+    },
+    {
+      "species": "restless_ghost",
+      "weight": 1.2,
+      "family": "spirit",
+      "lair": "haunt",
+      "where": "building where a Killed/Execution/PlagueDeath event happened and no burial rite followed; x content.dark_places",
+      "night_only": true,
+      "matter_hook": "ectoplasm gas; holy ground dissolves it"
+    },
+    {
+      "species": "crow_murder",
+      "weight": 2,
+      "family": "beast",
+      "lair": "rookery",
+      "where": "farmland within 2 km of a settlement; x2 after a Battle or gibbet within 5 km",
+      "night_only": false,
+      "matter_hook": "flock scatters at loud noise; strips seed fields"
+    },
+    {
+      "species": "gloom_moth",
+      "weight": 1.5,
+      "family": "beast",
+      "lair": "moth_roost",
+      "where": "settlement storing wool/cloth goods; x2 in damp months",
+      "night_only": true,
+      "matter_hook": "drawn to lamps; dust is flammable"
+    },
+    {
+      "species": "dire_boar",
+      "weight": 2,
+      "family": "beast",
+      "lair": "wallow",
+      "where": "forest or meadow edge within 3 km of farmland (any biome with tree cover)",
+      "night_only": false,
+      "matter_hook": "tears fences; mud wallow soaks it (fire-resistant while wet)"
+    },
+    {
+      "species": "mimic",
+      "weight": 0.6,
+      "family": "aberration",
+      "lair": "dungeon_room",
+      "where": "any dungeon room with loot; never outdoors",
+      "night_only": false,
+      "matter_hook": "wooden: burns"
+    },
+    {
+      "species": "bone_cult",
+      "weight": 0.8,
+      "family": "humanoid",
+      "lair": "necromancer_tower",
+      "where": "province with a lich or bone_dragon lair, or settlement unrest > 0.6 and a desecrated crypt; x content.dark_places x factions.monster_tribes",
+      "night_only": true,
+      "matter_hook": "chalk circles break when soaked"
+    },
+    {
+      "species": "tyrant_guard",
+      "weight": 0.4,
+      "family": "humanoid",
+      "lair": "bandit_camp",
+      "where": "any open country, in place of a biome's own lair (monsters/wilds.json rare); more where roads are unguarded",
+      "night_only": false,
+      "matter_hook": "canvas pavilions burn; plate rusts in the wet"
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "checks": [
+    {
+      "msg": "Standalone &'swim' op available before ValleySurfaces.new() (builtin=true, send_err='')",
+      "ok": true
+    },
+    {
+      "msg": "Slot 0 soaked & chilled via command queue (wet=100.0, cold=100.0)",
+      "ok": true
+    },
+    {
+      "msg": "Sleep without rented room lease is rejected (hp stays 45)",
+      "ok": true
+    },
+    {
+      "msg": "MULTIPLAYER_READY Rule 8: 2-player sleep_rest holds world_hour=8 pending Slot 1 agreement",
+      "ok": true
+    },
+    {
+      "msg": "Slot 0 day labour paid exact wages (+56 cp) without unilateral 2-player clock jump (hour=8)",
+      "ok": true
+    },
+    {
+      "msg": "Slot 0 paid fine #1 cleanly (bounty=0, wanted=false)",
+      "ok": true
+    },
+    {
+      "msg": "Slot 0 resisted fine #2 -> wanted=true, bounty escalated 20->30",
+      "ok": true
+    },
+    {
+      "msg": "Slot 0 state populated & CommandBus advanced PlayerSlots seq (grain=3, tiles=2, seq=76)",
+      "ok": true
+    },
+    {
+      "msg": "2-PLAYER ISOLATION: Slot 1 is 100% untouched (hash=194273762, coin=100, hp=80, tiles=0, journal=0, wanted=false)",
+      "ok": true
+    },
+    {
+      "msg": "Rule 8 consensus: Slot 1 agreement resolves sleep (hour=8->16, Slot0 hp=100 dry/warm, Slot1 personal state untouched)",
+      "ok": true
+    },
+    {
+      "msg": "Reverse isolation: Slot 1 actions do not leak into Slot 0",
+      "ok": true
+    },
+    {
+      "msg": "PlayerSlots.leave(1) blocks further commands (err='slot 1 not active', shifts=0)",
+      "ok": true
+    },
+    {
+      "msg": "Rule 8 single-player auto-agree advances world_hour immediately (16->24)",
+      "ok": true
+    },
+    {
+      "msg": "2x famine multiplier doubles grain prices cleanly (buy 12->24, sell 9->18)",
+      "ok": true
+    },
+    {
+      "msg": "Famine buy (-120) and sell (+54) coin transfers exact",
+      "ok": true
+    },
+    {
+      "msg": "Command replay reproduces bit-identical state_hash WITH tick_needs (2952843464)",
+      "ok": true
+    },
+    {
+      "msg": "Exploit guards: rent overflow, 5 negative/zero args & bad-type arg rejected cleanly; valid queued cmd still flushed",
+      "ok": true
+    },
+    {
+      "msg": "Resist-fine int64 overflow guard holds (capped amount=1000000, coin=100, wanted=true)",
+      "ok": true
+    },
+    {
+      "msg": "Cross-inn lease isolation holds (sunken_flagon=2, oak_hearth=1)",
+      "ok": true
+    },
+    {
+      "msg": "wet_cold exposure: wet=100.0 cold=100.0 stam_mult=0.45 shiver_barks=2",
+      "ok": true
+    },
+    {
+      "msg": "Standing by hearth dries & warms cleanly (wet=0.0 cold=0.0 stam_mult=1.00)",
+      "ok": true
+    },
+    {
+      "msg": "Warm rain (28C, 40s) wets cleanly without hypothermia (wet=100.0, cold=0.0, downed=false)",
+      "ok": true
+    },
+    {
+      "msg": "Zero-strength hearth at -20C does not block cold (cold=100.0)",
+      "ok": true
+    },
+    {
+      "msg": "set_mode(MODE_OFF) resets shiver_count cleanly to 0",
+      "ok": true
+    },
+    {
+      "msg": "Negative control (needs=off): stays 0 (wet=0.0 cold=0.0 barks=0)",
+      "ok": true
+    },
+    {
+      "msg": "VoxelLiquid.build_mesh produces non-empty water surface mesh (2 surfaces)",
+      "ok": true
+    },
+    {
+      "msg": "Buoyancy floats Slot 0 near surface (feet=1.04m vs bed=0.25m, water=2.13m, swimming=true)",
+      "ok": true
+    },
+    {
+      "msg": "Diving submerges head & drains breath (dive_y=0.25m, breath 100->76)",
+      "ok": true
+    },
+    {
+      "msg": "Surfacing raises head & recovers breath (surf_y=1.13m, breath->100)",
+      "ok": true
+    },
+    {
+      "msg": "Clean water->shore exit with 0 falls/stuck (exit_y=2.26m, dry=true, on_floor=true, falls=0)",
+      "ok": true
+    },
+    {
+      "msg": "Heavy armour (25 kg) sinks & resists surfacing (idle_y=0.26m, surf_try_y=0.26m, head_under=true)",
+      "ok": true
+    },
+    {
+      "msg": "NPC (slot=-1, actor_id=1) on shore never collides with Player Slot 1 swim state (p1_in_water=true, exits=0)",
+      "ok": true
+    },
+    {
+      "msg": "Negative control (swim disabled): Slot 1 sinks to lakebed (feet=0.25m vs bed=0.25m, swimming=false)",
+      "ok": true
+    },
+    {
+      "msg": "Material SFX table & deterministic bark voice contours active (26 slot-0 audio events, 11 voiced barks)",
+      "ok": true
+    },
+    {
+      "msg": "MaterialAudio per-slot isolation: Slot 0 events never alter Slot 1 pitch (1.050) or bark notes",
+      "ok": true
+    },
+    {
+      "msg": "MULTIPLAYER_READY player-singleton lint: 0 hits across dungeon/ & surfaces/ (CLEAN)",
+      "ok": true
+    }
+  ],
+  "elapsed_ms": 340,
+  "failed": 0,
+  "total": 36
+}

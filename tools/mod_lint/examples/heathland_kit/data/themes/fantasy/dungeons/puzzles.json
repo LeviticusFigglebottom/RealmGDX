@@ -1,0 +1,10 @@
+{
+ "kind_weights": {
+  "peat_cutting": {
+   "water_channels": 4,
+   "sluice_pools": 3,
+   "lever_bank": 2,
+   "pressure_plates": 1
+  }
+ }
+}

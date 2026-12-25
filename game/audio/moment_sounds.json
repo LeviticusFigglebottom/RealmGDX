@@ -1,0 +1,781 @@
+{
+ "_doc": "What happens in a dungeon kind's own room (moments.json); made by tools/audio_synth/moment_sounds.py, mono, heard to 34 m.",
+ "sounds": [
+  {
+   "name": "gallery_groan",
+   "kind": "sfx",
+   "seconds": 1.8,
+   "prompt": "Props under load: a groan that rises, three cracks of thick timber, grit running; it ends open, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "gallery_fall",
+   "kind": "sfx",
+   "seconds": 3.0,
+   "prompt": "A passage comes down: one blow, stones rolling out, dust settling, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "stone_drop_1",
+   "kind": "sfx",
+   "seconds": 0.7,
+   "prompt": "A head-sized stone falls on stone and bounces out, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "stone_drop_2",
+   "kind": "sfx",
+   "seconds": 0.7,
+   "prompt": "A head-sized stone falls on stone and bounces out, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "stone_drop_3",
+   "kind": "sfx",
+   "seconds": 0.7,
+   "prompt": "A head-sized stone falls on stone and bounces out, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "rubble_pull_1",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A stone dragged out of a heap by hand, small ones after it, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "rubble_pull_2",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A stone dragged out of a heap by hand, small ones after it, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "rubble_pull_3",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A stone dragged out of a heap by hand, small ones after it, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "crew_lift",
+   "kind": "sfx",
+   "seconds": 1.6,
+   "prompt": "Six dead rowers lift their heads together: dry, small and close, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "crew_over",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "Bones over a plank side, a clatter on stone, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "tide_turn",
+   "kind": "sfx",
+   "seconds": 1.2,
+   "prompt": "The first water runs in under rock, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "tide_rise",
+   "kind": "sfx",
+   "seconds": 14.0,
+   "prompt": "A basin fills: it starts thin and ends broad and calm, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "long_because": "as long as the basin takes to fill (moments.json rise_s)",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hull_lift",
+   "kind": "sfx",
+   "seconds": 3.0,
+   "prompt": "An old hull comes off the sand: one long groan, then ropes and slow wood, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wick_out_1",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "prompt": "A cluster of candles goes out: a small breath and a hiss, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wick_out_2",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "prompt": "A cluster of candles goes out: a small breath and a hiss, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wick_out_3",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "prompt": "A cluster of candles goes out: a small breath and a hiss, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "dark_falls",
+   "kind": "sfx",
+   "seconds": 2.5,
+   "prompt": "The last light is out: the air of the room goes under, something large breathes low, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wick_takes",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "A cluster of candles is lit again, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "heads_turn",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "Ten stone heads begin to turn, stone on stone, not together, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "heads_away",
+   "kind": "sfx",
+   "seconds": 2.5,
+   "prompt": "The stone heads turn away and end with one stop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "bench_over",
+   "kind": "sfx",
+   "seconds": 1.2,
+   "prompt": "Two benches and a long table go over, tin and cups after, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "men_called",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "A shout without words, answered from the next room, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "drum_below",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "Three beats of a skin drum under the floor, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "drum_near",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "The answering drum, close by and faster, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "pads_round",
+   "kind": "sfx",
+   "seconds": 2.5,
+   "prompt": "A heavy beast circles on gravel, breathing, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "pack_comes",
+   "kind": "sfx",
+   "seconds": 1.2,
+   "prompt": "More than one beast, running at him, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "backs_move",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "Hundreds of small wet bodies turn over on a ledge, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "rats_come",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "The same bodies pour down and toward him, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wight_arm_breaks",
+   "kind": "sfx",
+   "seconds": 2.1,
+   "prompt": "A crack runs down an arm of ice, then a dry report and pieces falling on stone, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wight_open",
+   "kind": "loop",
+   "seconds": 6.9,
+   "prompt": "Old ice grating under load, a loop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wight_mends",
+   "kind": "sfx",
+   "seconds": 1.05,
+   "prompt": "Ice pushes out of ice, thick to thin, and a hand is set down hard, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wight_creak_1",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "Ice creaks under load as he goes, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wight_creak_2",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "Ice creaks under load as he goes, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wight_creak_3",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "Ice creaks under load as he goes, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wight_creak_4",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "Ice creaks under load as he goes, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "queen_hum",
+   "kind": "loop",
+   "seconds": 8.3,
+   "prompt": "The whole hive hums in one tone, a loop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "queen_wings_last",
+   "kind": "sfx",
+   "seconds": 5.4,
+   "prompt": "Single wings, fewer and fewer, then nothing, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "torch_takes",
+   "kind": "sfx",
+   "seconds": 1.3,
+   "prompt": "Flint, and a torch catches, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "torch_burns",
+   "kind": "loop",
+   "seconds": 9.1,
+   "prompt": "A torch burns in the hand, a loop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "torch_gutters",
+   "kind": "loop",
+   "seconds": 7.7,
+   "prompt": "The last of a torch: it sinks and catches itself, a loop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "orrery_wakes",
+   "kind": "sfx",
+   "seconds": 1.4,
+   "prompt": "A tall brass machine gives one long groan and lets go of its rust, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "orrery_turns",
+   "kind": "loop",
+   "seconds": 17.9,
+   "prompt": "Three great rings turn past each other, slow and heavy, a loop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "long_because": "a loop that must not tire",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wall_sinks",
+   "kind": "sfx",
+   "seconds": 2.5,
+   "prompt": "A slab of wall goes down into the floor and seats itself, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "ice_booms",
+   "kind": "sfx",
+   "seconds": 1.6,
+   "prompt": "The deep ringing report of lake ice, running away, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "ice_breaks",
+   "kind": "sfx",
+   "seconds": 2.4,
+   "prompt": "A crack runs toward him, plates part, black water slaps, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "fall_surges",
+   "kind": "sfx",
+   "seconds": 1.6,
+   "prompt": "A fall of fire swells and spits, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "floor_splits",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "Rock splits with a dull tear, then a low roar of heat, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_bell",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "One bronze bell, made to be pitched from 0.6 to 1.7, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_fire",
+   "kind": "sfx",
+   "seconds": 1.4,
+   "prompt": "A brazier catches, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_out",
+   "kind": "sfx",
+   "seconds": 1.0,
+   "prompt": "A brazier is smothered, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_grind_1",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A stone ring turns one place and falls into its notch, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_grind_2",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A stone ring turns one place and falls into its notch, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_grind_3",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A stone ring turns one place and falls into its notch, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_metal_1",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "A lever is thrown, a key comes off its nail, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_metal_2",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "A lever is thrown, a key comes off its nail, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_wood_1",
+   "kind": "sfx",
+   "seconds": 0.65,
+   "prompt": "A beam settles with a knock, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_wood_2",
+   "kind": "sfx",
+   "seconds": 0.65,
+   "prompt": "A beam settles with a knock, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_water",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "A basin fills and runs over, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_lift_1",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "A small weight is taken up or set down, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_lift_2",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "A small weight is taken up or set down, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_lift_3",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "A small weight is taken up or set down, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_bones",
+   "kind": "sfx",
+   "seconds": 0.75,
+   "prompt": "A bundle of bones is laid down, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_plate_1",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "A stone plate sinks under a foot, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_plate_2",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "A stone plate sinks under a foot, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_darts",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "prompt": "A volley of darts from the wall, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_scrape_1",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "A statue is moved one pace on rollers, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_scrape_2",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "A statue is moved one pace on rollers, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_scrape_3",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "A statue is moved one pace on rollers, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_solved",
+   "kind": "sfx",
+   "seconds": 1.8,
+   "prompt": "Something heavy unlatches behind the wall and settles, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hand_no",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "prompt": "A dull catch: it does not move, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "countermine",
+   "kind": "sfx",
+   "seconds": 1.8,
+   "prompt": "A charge goes off under the next gallery, then a breath of dust and grit, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "ball_breath",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "For one breath a full ballroom, cut off, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "bellows_wake",
+   "kind": "sfx",
+   "seconds": 2.5,
+   "prompt": "Large old bellows draw one breath under the floor, iron creaks, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "forge_takes_1",
+   "kind": "sfx",
+   "seconds": 0.9,
+   "prompt": "A forge takes fire, a low rush, then coals, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "forge_takes_2",
+   "kind": "sfx",
+   "seconds": 0.9,
+   "prompt": "A forge takes fire, a low rush, then coals, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "lamp_wakes_1",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "An oil lamp kindles by itself, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "lamp_wakes_2",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "An oil lamp kindles by itself, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "lamp_wakes_3",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "An oil lamp kindles by itself, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "glow_wakes_1",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "A light without fire opens like a bud, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "glow_wakes_2",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "A light without fire opens like a bud, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "glow_wakes_3",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "A light without fire opens like a bud, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "chant_breaks",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "Low voices in one breath stop at once, cloth turns, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "hoods_come",
+   "kind": "sfx",
+   "seconds": 1.2,
+   "prompt": "Many soft shoes on stone, quick, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "comb_hums",
+   "kind": "sfx",
+   "seconds": 2.5,
+   "prompt": "Thousands of wings start under the floor and the hum climbs, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "swarm_comes",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "Many hard feet on wax and stone, toward him, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "torch_dies",
+   "kind": "sfx",
+   "seconds": 0.7,
+   "prompt": "A torch goes out, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  }
+ ]
+}

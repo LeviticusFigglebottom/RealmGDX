@@ -1,0 +1,35 @@
+{
+ "sites": [
+  {
+   "id": "shell_shelter",
+   "type": "shell_shelter",
+   "offset": [14.0, 18.0],
+   "facing": [0, 0, 1],
+   "use": "work",
+   "keeper": "Suri of the Shingle",
+   "keeper_role": "shore trader",
+   "person": "suri_shore",
+   "spot": [0.6, 3.2],
+   "reach": 3.0,
+   "prompt": "Hear {keeper} out",
+   "says": [
+    {
+     "when": {
+      "has": ["shells_worn"]
+     },
+     "text": "{keeper} sees the string at the girl's neck before she sees you, and goes on seeing it. \"Then they will ask me where it came from,\" she says. \"Good.\""
+    },
+    {
+     "when": {
+      "has": ["shells_ring"]
+     },
+     "text": "{keeper} has sold out, and is pleased and sorry in about equal parts."
+    }
+   ],
+   "lines": {
+    "greet": "{keeper} unhooks a string of shells and lets it run through her fingers. \"Hear that? That is the sea. Nine days' walk. I carry it so you need not.\"",
+    "none": "\"When I have more, you will hear it,\" she says."
+   }
+  }
+ ]
+}

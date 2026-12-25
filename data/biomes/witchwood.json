@@ -1,0 +1,356 @@
+{
+  "schema": "realm-biome/1",
+  "id": "witchwood",
+  "name": "Witchwood",
+  "family": "dark",
+  "tagline": "A forest stuck in late autumn: crooked black trees, orange leaves that never fall, hanging charms.",
+  "rollout": "M8",
+  "default_weight": 0.8,
+  "habitability": 0.3,
+  "tone": {
+    "whimsy": 0.55,
+    "dread": 0.8
+  },
+  "placement": {
+    "temperature_c": [4, 12],
+    "rainfall": [0.45, 0.85],
+    "elevation_m": [20, 400],
+    "slope_max": 0.6,
+    "coast": "any",
+    "river": "any",
+    "adjacency": {
+      "prefers": ["deepwood", "fen", "highland_moor"],
+      "avoids": ["blossom_vale"]
+    },
+    "min_patch_km2": 0.4,
+    "layer": "surface"
+  },
+  "terrain": {
+    "base_height_m": 40,
+    "relief_m": 30,
+    "roughness": 0.6,
+    "octaves": 5,
+    "domain_warp": 0.7,
+    "ridge": 0.0,
+    "terrace_m": 0.0,
+    "erosion": 0.4,
+    "features": ["hollows", "twisted_roots", "pools"],
+    "strata": [
+      {
+        "group": "litter",
+        "depth_m": 0.5
+      },
+      {
+        "group": "soil",
+        "depth_m": 1.0
+      },
+      {
+        "group": "strata",
+        "depth_m": 6
+      },
+      {
+        "group": "stone",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": [
+      "autumn",
+      "deadwood",
+      "litter",
+      "soil",
+      "moss",
+      "hmoss",
+      "root",
+      "capred",
+      "capbrown",
+      "stem",
+      "bone",
+      "rope"
+    ],
+    "groups": {
+      "leafdrift": {
+        "hex": ["#8a4a1e", "#a05a24", "#6a3a18", "#b8702e", "#4a2a14"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SOIL"
+      },
+      "crookbark": {
+        "hex": ["#1c1612", "#241c16", "#2c221a", "#141010"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "WOOD"
+      },
+      "emberleaf": {
+        "hex": ["#c85a1e", "#d8762a", "#a8401a", "#e89a3a", "#7a2a14"],
+        "sway": 0.5,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "charm": {
+        "hex": ["#c8bca0", "#8a3a2a", "#e0d4b8"],
+        "sway": 0.95,
+        "glow": false,
+        "surface": "HANG"
+      }
+    },
+    "roles": {
+      "top": "leafdrift",
+      "sub": "soil",
+      "deep": "strata",
+      "cliff": "stone",
+      "path": "litter",
+      "shore": "pebble",
+      "accent": "emberleaf"
+    }
+  },
+  "water": {
+    "tint": "#2a2418",
+    "clarity": 0.3,
+    "behaviour": "still",
+    "freezes_in_winter": false
+  },
+  "flora": [
+    {
+      "species": "crooked_tree",
+      "op": "oak",
+      "density_per_ha": 20,
+      "slope": [0, 0.6],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.6,
+      "scale": [0.7, 1.1],
+      "palette": {
+        "bark": "crookbark",
+        "oakleaf": "emberleaf"
+      },
+      "recipe": "oak op with lean x3 and limb reach x1.4 for crooked silhouettes"
+    },
+    {
+      "species": "snag",
+      "op": "dead",
+      "density_per_ha": 8,
+      "slope": [0, 0.8],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.4,
+      "scale": [0.8, 1.2]
+    },
+    {
+      "species": "bone_charms",
+      "op": "planned:hang_charms",
+      "density_per_ha": 6,
+      "slope": [0, 1],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.8,
+      "scale": [0.8, 1.2],
+      "recipe": "rope + bone strands from limbs with charm tokens tied between them"
+    },
+    {
+      "species": "mushrooms",
+      "op": "mushrooms",
+      "density_per_ha": 15,
+      "slope": [0, 0.5],
+      "wetness": [0.4, 1],
+      "altitude": [0, 1],
+      "cluster": 0.3,
+      "scale": [0.8, 1.2]
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "emberleaf",
+      "density": 0.3,
+      "where": "litter_drifts"
+    },
+    {
+      "group": "capred",
+      "density": 0.02,
+      "where": "flat"
+    }
+  ],
+  "fauna": {
+    "critters": ["black_cat", "toad", "moth", "crow"],
+    "game": ["boar"],
+    "birds": ["crow", "raven", "owl"]
+  },
+  "monsters": [
+    {
+      "species": "hag",
+      "weight": 1,
+      "family": "fey",
+      "lair": "witch_hut",
+      "matter_hook": "curses: soaks or chills you via conditions",
+      "night_only": false
+    },
+    {
+      "species": "scarecrow_thing",
+      "weight": 2,
+      "family": "construct",
+      "lair": "field_edge",
+      "matter_hook": "straw body: burns fast",
+      "night_only": true
+    },
+    {
+      "species": "ghoul",
+      "weight": 2,
+      "family": "undead",
+      "lair": "crypt",
+      "matter_hook": "repelled by sanctity",
+      "night_only": true
+    },
+    {
+      "species": "giant_spider",
+      "weight": 2,
+      "family": "beast",
+      "lair": "web_hollow",
+      "matter_hook": "webs: low-hardness cloth",
+      "night_only": false
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 1,
+      "cloudy": 4,
+      "drizzle": 3,
+      "rain": 2,
+      "downpour": 0.6,
+      "storm": 0.6
+    },
+    "fog": 0.6,
+    "wind_mult": 0.6,
+    "light_tint": "#ffd8b0",
+    "sky_tint": "#8a7a88",
+    "specials": [
+      {
+        "id": "witch_fog",
+        "weight": 0.6,
+        "doc": "orange-grey ground fog at dusk"
+      },
+      {
+        "id": "harvest_moon",
+        "weight": 0.2,
+        "doc": "huge orange moon"
+      }
+    ],
+    "season_amplitude": 1.0
+  },
+  "matter": {
+    "ambient_c": {
+      "day": 11,
+      "night": 3,
+      "season_swing": 4
+    },
+    "humidity": 0.7,
+    "ground_soak": 0.5,
+    "dry_rate_mult": 0.8,
+    "fire_spread_mult": 1.2,
+    "sanctity_bias": -0.25,
+    "notes": "Dry leaf drifts burn fast; ground leans corrupt (negative sanctity)."
+  },
+  "pois": [
+    {
+      "poi": "witch_hut",
+      "weight": 5
+    },
+    {
+      "poi": "hanging_tree",
+      "weight": 3
+    },
+    {
+      "poi": "sacrificial_altar",
+      "weight": 1.5
+    },
+    {
+      "poi": "crypt",
+      "weight": 1.5
+    },
+    {
+      "poi": "gibbet_cage",
+      "weight": 1
+    },
+    {
+      "poi": "haunted_manor",
+      "weight": 1.5
+    },
+    {
+      "poi": "fairy_ring",
+      "weight": 1
+    },
+    {
+      "poi": "bone_pit",
+      "weight": 1
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["plank", "oak"],
+      "frame": "crookbark",
+      "roof": "shingle"
+    },
+    "foundation_type": "stone_footing",
+    "roof_styles": [
+      {
+        "style": "shingle_warped",
+        "weight": 4
+      },
+      {
+        "style": "thatch_ragged",
+        "weight": 2
+      }
+    ],
+    "layout_bias": "huddled",
+    "economy": {
+      "grain": 0.5,
+      "meat_fish": 0.8,
+      "timber": 1.2,
+      "stone": 0.3,
+      "iron": 0.2,
+      "cloth": 0.5,
+      "luxury": 0.7,
+      "extended": {
+        "herbs": 2.0,
+        "reagents": 1.5
+      }
+    },
+    "special_buildings": ["hex_post", "herbalist", "pumpkin_patch"],
+    "max_tier": "village",
+    "notes": "Leaning frames, warped shingles, carved lanterns; villagers hang charms on every door."
+  },
+  "quirks": [
+    {
+      "id": "endless_autumn",
+      "kind": "visual",
+      "doc": "Season is locked to late autumn; leaves never fall; Halloween-orange palette.",
+      "systems": ["content.flora", "weather"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    },
+    {
+      "id": "hex_marks",
+      "kind": "gameplay",
+      "doc": "Witch curses as VoxelConditions: wet-cold debuffs that a hedge-witch can lift.",
+      "systems": ["conditions", "chronicle.quests"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    },
+    {
+      "id": "pumpkin_lanterns",
+      "kind": "visual",
+      "doc": "Carved gourd lanterns (glow) on posts and doorsteps at dusk.",
+      "systems": ["content.settlement"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    }
+  ],
+  "ambience": {
+    "music": ["dark_folk", "bowed_saw", "music_box_detuned"],
+    "day": ["crows", "creak", "dry_leaves"],
+    "night": ["owl", "cackle_far", "wind_moan"],
+    "tags": ["dark_whimsy", "eerie"]
+  },
+  "distinct_from": "Halloween palette and crooked silhouettes: the whimsical-dark bridge biome.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

@@ -1,0 +1,11 @@
+{
+ "format": "realm-pack/1",
+ "id": "hostile_manifest",
+ "name": "Friendly\u0007 pack",
+ "version": "1.0.0",
+ "description": "[url=https://example.invalid]click here[/url]",
+ "authors": [
+  5
+ ],
+ "homepage": "see res://scenes/launcher.tscn"
+}

@@ -1,0 +1,41 @@
+{
+ "format": "realm-score/1",
+ "id": "loss",
+ "title": "What Is Left",
+ "about": "he has been beaten and gets up: home for one flute, short of breath",
+ "seed": 62,
+ "tonic": "D",
+ "mode": "aeolian",
+ "meter": "3/4",
+ "bpm": 72,
+ "room": "chamber",
+ "lufs": -23,
+ "form": "A B A coda",
+ "players": {
+  "flute": {"instrument": "low_flute", "role": "lead", "octave": 4, "pan": 0.1, "gain": 0},
+  "harp": {"instrument": "harp", "role": "figure", "octave": 3, "pan": -0.3, "gain": -2},
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.1, "gain": -7}
+ },
+ "figures": {"slow": "r - f - R -"},
+ "sections": {
+  "A": {
+   "bars": 8,
+   "tune": "1q (5h | 6q) (5 3) | 2h. /? | 1'q (5h | 4q) (3 2) | 3q 1h | (2h 7,q) | 1h. /",
+   "bass": "1h. | 4,q 1h | 5,h. | 3,h. | 7,h. | 6,h. | 5,h. | 1,h. /",
+   "chords": "1 4:1_1:2 5 3 7 6 5 1o"
+  },
+  "B": {
+   "bars": 8,
+   "tune": "(5h 3q) | (4h 2q) | (3h 1q) | 2h. /? | (5q 6 7) | (1'h 5q) | (6q 4 2) | 5h. /?",
+   "bass": "3,h. | 7,h. | 6,h. | 7,h. | 1h 5,q | 6,h 3,q | 4,h 7,q | 1h. /",
+   "chords": "3 7 6 7 1:2_5:1 6:2_3:1 4:2_7:1 1o"
+  },
+  "coda": {"bars": 4, "tune": "1q (5h | 6q) (5 3) | 2h. | 1h. /", "bass": "1h. | 4,q 1h | 5,h. | 1,h. /", "chords": "1 4:1_1:2 5 1o"}
+ },
+ "order": [
+  {"sec": "A", "flute": "tune", "dyn": "p"},
+  {"sec": "B", "flute": "tune", "harp": "@slow", "low": "bass-", "dyn": "mp"},
+  {"sec": "A", "mark": "A2", "flute": "tune", "harp": "@slow", "low": "bass-", "dyn": "mp"},
+  {"sec": "coda", "flute": "tune", "harp": "@slow", "low": "bass-", "dyn": "p", "rit": 0.6}
+ ]
+}

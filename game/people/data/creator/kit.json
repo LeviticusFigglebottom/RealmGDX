@@ -1,0 +1,27 @@
+{
+  "format": "realm-creator-kit/1",
+  "doc": "Pack items the character creator's lifepath and discipline grant (lifepaths.json / disciplines.json `kit`). CreatorRules.apply_to_session adds each as an ItemModel to the slot's ItemLedger: base_id `kit.<id>`, template_kind `kind` (tool | dish | armour), with the weight and volume here. `name` is what the pack shows; `doc` is its provenance line.",
+  "items": {
+    "bread": {"name": "Heel of bread", "kind": "dish", "weight_kg": 0.3, "volume_l": 0.4, "doc": "Baked in the farmstead oven the morning you left."},
+    "tally_tablet": {"name": "Wax tally-tablet", "kind": "tool", "weight_kg": 0.2, "volume_l": 0.2, "doc": "Your mother's shop accounts, scratched in beeswax."},
+    "whetstone": {"name": "Whetstone", "kind": "tool", "weight_kg": 0.3, "volume_l": 0.1, "doc": "A garrison whetstone, worn hollow in the middle."},
+    "prayer_beads": {"name": "Prayer beads", "kind": "tool", "weight_kg": 0.1, "volume_l": 0.1, "doc": "Thirty-three beads of cloister boxwood."},
+    "waterskin": {"name": "Waterskin", "kind": "tool", "weight_kg": 0.4, "volume_l": 1.2, "doc": "A drover's goatskin, patched twice."},
+    "snare_wire": {"name": "Coil of snare wire", "kind": "tool", "weight_kg": 0.2, "volume_l": 0.1, "doc": "Brass wire, bent from a stolen candlestick."},
+    "forge_tongs": {"name": "Forge tongs", "kind": "tool", "weight_kg": 1.1, "volume_l": 0.6, "doc": "Your old master's tongs; he never asked for them back."},
+    "quill_and_ink": {"name": "Quill and ink", "kind": "tool", "weight_kg": 0.1, "volume_l": 0.1, "doc": "A goose quill and a horn of oak-gall ink."},
+    "bedroll": {"name": "Bedroll", "kind": "tool", "weight_kg": 2.0, "volume_l": 6.0, "doc": "Oiled wool, smelling of a hundred campfires."},
+    "smoked_venison": {"name": "Smoked venison", "kind": "dish", "weight_kg": 0.5, "volume_l": 0.5, "doc": "Strips of your last buck, smoked over alder."},
+    "herb_satchel": {"name": "Satchel of herbs", "kind": "tool", "weight_kg": 0.4, "volume_l": 1.0, "doc": "Feverfew, yarrow, and something you do not name aloud."},
+    "lockpicks": {"name": "Set of lockpicks", "kind": "tool", "weight_kg": 0.1, "volume_l": 0.1, "doc": "Rolled in a strip of oilcloth; never yours, if anyone asks."},
+    "debt_note": {"name": "Creased note of debt", "kind": "tool", "weight_kg": 0.05, "volume_l": 0.05, "doc": "A hundred and twenty coppers owed, in a hand you do not like."},
+    "kin_letter": {"name": "Letter in green wax", "kind": "tool", "weight_kg": 0.05, "volume_l": 0.05, "doc": "From kin near Brackenford. The seal is a sheaf of barley."},
+    "mourning_ribbon": {"name": "Black mourning ribbon", "kind": "tool", "weight_kg": 0.05, "volume_l": 0.05, "doc": "Tied at a graveside, never untied since."},
+    "torn_broadsheet": {"name": "Torn broadsheet", "kind": "tool", "weight_kg": 0.05, "volume_l": 0.05, "doc": "A tavern notice with a name on it you know too well."},
+    "compass_case": {"name": "Empty compass case", "kind": "tool", "weight_kg": 0.1, "volume_l": 0.1, "doc": "Brass and walnut, the shape of what was stolen."},
+    "gambeson": {"name": "Padded gambeson", "kind": "armour", "weight_kg": 3.0, "volume_l": 4.0, "doc": "Quilted linen, stained at the collar with someone else's blood."},
+    "arrow_quiver": {"name": "Quiver of arrows", "kind": "tool", "weight_kg": 0.9, "volume_l": 2.0, "doc": "Two dozen shafts, grey goose fletching."},
+    "chalk_and_salt": {"name": "Chalk and a pouch of salt", "kind": "tool", "weight_kg": 0.3, "volume_l": 0.2, "doc": "For circles that should not be crossed."},
+    "leather_jack": {"name": "Boiled-leather jack", "kind": "armour", "weight_kg": 2.5, "volume_l": 3.5, "doc": "Hardened in wax, scorched black along one sleeve."}
+  }
+}

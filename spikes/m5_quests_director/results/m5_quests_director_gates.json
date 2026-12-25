@@ -1,0 +1,206 @@
+{
+  "all_passed": true,
+  "checks": [
+    {
+      "gate": "Q1",
+      "message": "Catalog validated: 12 core v1 kinds (14 total), 31 story + 9 dark = 40 beat templates (126 beats), 4 ladders, 22 approaches, 77 consequences, 6 director nudges",
+      "passed": true
+    },
+    {
+      "gate": "Q1",
+      "message": "All 14 Situation kinds (12 core + fire + opportunity) x seeds 1..5 materialized cleanly (70/70): 0 token leaks, 0 dev-doc leaks, 0 missing fields",
+      "passed": true
+    },
+    {
+      "gate": "Q1",
+      "message": "Exhaustive 40/40 template sweep (31 story + 9 dark x 3 gore tiers x 5 seeds = 600 materializations): 0 token leaks, 0 dev-doc leaks, 9/9 dark templates vary gore copy off vs full",
+      "passed": true
+    },
+    {
+      "gate": "Q1",
+      "message": "Live Chronicle GDExtension DLL bridge verified (Chronicle + ChronicleView loaded, 5 live old_empire Y2 settlements synced, H=0xab9e9813fb2f374d)",
+      "passed": true
+    },
+    {
+      "gate": "Q1",
+      "message": "Negative controls: caught 3 synthetic token leaks (#missing_good#, {bad_town}, $giver), 5 dev-doc leaks, 7 grammar leaks, unknown kind rejected, surface validator tripped",
+      "passed": true
+    },
+    {
+      "gate": "Q2",
+      "message": "4 distinct generated M5 quests played end-to-end (succession/diplomatic, siege/violent, plot_forming/dark, lost_item/moot) with complications & 4 unique branch hashes",
+      "passed": true
+    },
+    {
+      "gate": "Q2",
+      "message": "Same-seed quest branching proof: diplomatic vs violent vs dark produce 3 distinct branch hashes, chronicle lines, rewards & fame/infamy/rep deltas",
+      "passed": true
+    },
+    {
+      "gate": "Q2",
+      "message": "All 4 resolved/moot playthroughs pass strict surface audit (0 token leaks, 0 dev-doc leaks)",
+      "passed": true
+    },
+    {
+      "gate": "Q2",
+      "message": "Terminal-state immutability: re-resolving, advancing, or mooting terminal quests rejected cleanly with unchanged branch hashes",
+      "passed": true
+    },
+    {
+      "gate": "Q3",
+      "message": "120-day valley pacing caps & cooldowns held: max_concurrent=6/6, max_per_settlement=2/2, cap_violations=0, cooldown_violations=0 (total_spawned=53)",
+      "passed": true
+    },
+    {
+      "gate": "Q3",
+      "message": "Crisis responsiveness & kind diversity verified: calm_avg=4.88 < crisis_avg=5.83 (<= cap 6), distinct_kinds=12/12, entropy=3.52 bits (98.3% of max), max_kind_share=11.3%",
+      "passed": true
+    },
+    {
+      "gate": "Q3",
+      "message": "Dark-template tone knob scaling: dark_events=0.0 -> 0 dark (0.0%), dark_events=1.0 -> 18 (34.0%), dark_events=2.0 -> 20 (37.0%)",
+      "passed": true
+    },
+    {
+      "gate": "Q3",
+      "message": "SIM_CONTRACT §14.4 gore invariance: gore=off and gore=full yield bit-identical sim_pacing_hash (e9def0ca6124a940)",
+      "passed": true
+    },
+    {
+      "gate": "Q3",
+      "message": "Quiet-period Director nudges fired deterministically on QST_Director (6 nudges over 40 quiet days: { \"lair_stir\": 2, \"surface_dormant\": 2, \"route_party\": 2 })",
+      "passed": true
+    },
+    {
+      "gate": "Q3",
+      "message": "Negative control (director_bypass=true) caught: max_concurrent=31 > cap 6, cap_violations=145, cooldown_violations=54",
+      "passed": true
+    },
+    {
+      "gate": "Q4",
+      "message": "Forward isolation: Slot 0 accept/beat/resolve leaves Slot 1 hash 100% unchanged (9aaf1cf15f52b025)",
+      "passed": true
+    },
+    {
+      "gate": "Q4",
+      "message": "Reverse isolation: Slot 1 accept/beat/resolve leaves Slot 0 hash 100% unchanged (b4d629f847c037ad)",
+      "passed": true
+    },
+    {
+      "gate": "Q4",
+      "message": "Shared-world resolution: acting Slot 0 completes with reward/credit while non-acting subscriber Slot 1 transitions cleanly to MOOT",
+      "passed": true
+    },
+    {
+      "gate": "Q4",
+      "message": "Departed Slot 1 cleanly rejected on subsequent accept_quest & set_player_focus",
+      "passed": true
+    },
+    {
+      "gate": "Q4",
+      "message": "Static lint (MULTIPLAYER_READY.md): 0 player-singleton hits across spikes/m5_quests_director/**",
+      "passed": true
+    },
+    {
+      "gate": "Q4",
+      "message": "Static lint (SIM_CONTRACT §4): 0 unseeded global RNG hits across spikes/m5_quests_director/**",
+      "passed": true
+    },
+    {
+      "gate": "Q5",
+      "message": "Mid-run Save/Load round-trip bit-identical (H=78b5b80a3200cf3a, s0=ba785d265065d144, s1=b2f76a7f62e6cdde) + 15-day forward parity exact (H+15d=7dd4695b48382a6c)",
+      "passed": true
+    },
+    {
+      "gate": "Q5",
+      "message": "Adversarial hardening (13 attack vectors): malformed JSON, tampered checksum, bad format, non-Dict/negative slot snapshots, negative/dup/unknown slot joins, NaN knob, negative stress & invalid choice all rejected cleanly (guard_pre=7dd4695b48382a6c)",
+      "passed": true
+    },
+    {
+      "gate": "Q5",
+      "message": "Lossless int64 (> 9e15 & negative) JSON round-trip: hex64 edge values, world_seed, next_situation_id & huge player_slot preserved bit-identically",
+      "passed": true
+    },
+    {
+      "gate": "Q5",
+      "message": "Edge-case hardening: atomic configure/stress, strict numeric typing, negative/unknown spawn IDs (0 ID leak), 0-settlements sim & NaN/Inf RNG safety all verified",
+      "passed": true
+    },
+    {
+      "gate": "Q5",
+      "message": "Deep checksummed from_dict() hardening: 11 crafted schema/range/type corruptions rejected cleanly with 0 crashes & 0 state mutation",
+      "passed": true
+    }
+  ],
+  "failed": 0,
+  "metrics": {
+    "catalog": {
+      "core_12_kinds": 12,
+      "dark_templates": 9,
+      "live_chronicle_hash": "0xab9e9813fb2f374d",
+      "story_templates": 31,
+      "sweep_materializations": 670,
+      "total_beats": 126,
+      "total_situation_kinds": 14,
+      "total_templates": 40
+    },
+    "director_120d": {
+      "bypass_cap_violations": 145,
+      "bypass_max_concurrent": 31,
+      "calm_avg_active": 4.88,
+      "crisis_avg_active": 5.83,
+      "dark_high_count": 20,
+      "dark_norm_count": 18,
+      "dark_zero_count": 0,
+      "distinct_core_kinds": 12,
+      "entropy_bits": 3.523,
+      "max_concurrent": 6,
+      "max_per_settlement": 2,
+      "norm_state_hash": "450d222a1d9661d1",
+      "normalized_entropy": 0.983,
+      "quiet_nudges": 6,
+      "total_spawned": 53,
+      "valley_cap": 6
+    },
+    "playthroughs": [
+      {
+        "branch_hash": "fd805309e4dd0e48",
+        "category": "diplomatic",
+        "choice": "broker_accord",
+        "coin": 95,
+        "kind": "succession"
+      },
+      {
+        "branch_hash": "ba04fb5270957a61",
+        "category": "violent",
+        "choice": "lead_dawn_sally",
+        "coin": 150,
+        "kind": "siege"
+      },
+      {
+        "branch_hash": "03f3f94433eae452",
+        "category": "dark",
+        "choice": "join_plot_dark",
+        "coin": 220,
+        "kind": "plot_forming"
+      },
+      {
+        "branch_hash": "090a218a3db5a904",
+        "category": "moot",
+        "choice": "moot",
+        "coin": 0,
+        "kind": "lost_item"
+      }
+    ],
+    "save_load": {
+      "forward_15d_hash": "7dd4695b48382a6c",
+      "mid_run_hash": "78b5b80a3200cf3a",
+      "slot0_hash": "ba785d265065d144",
+      "slot1_hash": "b2f76a7f62e6cdde"
+    }
+  },
+  "passed": 26,
+  "suite": "m5_quests_director",
+  "suite_hash": "ef75ffad622e3dfc",
+  "total": 26
+}

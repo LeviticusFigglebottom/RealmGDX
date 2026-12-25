@@ -1,0 +1,98 @@
+{
+  "suite": "m12_landplan_integrated",
+  "pass": 18,
+  "total": 18,
+  "digest": "41c876f801ff8ff04ca8c7ad4f673e27145c0e3729727f98aa9b2ec746161b90",
+  "gates": [
+    {
+      "id": "A1",
+      "ok": true,
+      "msg": "hygiene across 7 scripts in game/world/land_plan/**: 0 raw RNG, 0 raw keys/mouse, 0 var_to_bytes, 0 player singletons (hits=[])"
+    },
+    {
+      "id": "B1",
+      "ok": true,
+      "msg": "LandPlan across 4 biomes (3+ boundary styles, 4 parcels, Chronicle-bound): temperate_meadow(hedgerow_drystone,flt=0,ovf=0), pine_upland(granite_dyke,flt=0,ovf=0), lakeland(wattle_hedgerow,flt=0,ovf=0), deepwood(hedgerow_drystone,flt=0,ovf=0)"
+    },
+    {
+      "id": "B2",
+      "ok": true,
+      "msg": "LandPlan 4-way facing: 4 facings (+Z/+X/-Z/-X): same_vox_count=true, unique_hashes=4/4"
+    },
+    {
+      "id": "B3",
+      "ok": true,
+      "msg": "LandPlan RigActor walk over plank footbridge & wooden stile: arrived=true, dist=5.52m, falls=0, air_steps=0"
+    },
+    {
+      "id": "C1",
+      "ok": true,
+      "msg": "5 construction stages (3-storey, 0 floaters, 0 overflow, 5 unique hashes): s0:site_cleared(flt=0,ovf=0), s1:foundation(flt=0,ovf=0), s2:timber_frame_scaffold(flt=0,ovf=0), s3:walls_roofing(flt=0,ovf=0), s4:complete(flt=0,ovf=0)"
+    },
+    {
+      "id": "C2",
+      "ok": true,
+      "msg": "Chronicle+material progression: 0-mat stalled@0, 0-tick stalled@0, bad-mat/neg-tick rejected, 2-slot coop reached stage 4 (complete), $i64 RT ok"
+    },
+    {
+      "id": "C3",
+      "ok": true,
+      "msg": "3-storey interior: 3 floors (y=6/46/86), 2 switchback stairs, min_headroom=36 vox; RigActor climbed Ground->2nd->3rd (end_local_y=86.1 vox, falls=0, air=0)"
+    },
+    {
+      "id": "C4",
+      "ok": true,
+      "msg": "StagedConstruction 4-way facing (3-storey scaffold): 4 facings (+Z/+X/-Z/-X): same_vox_count=true, unique_hashes=4/4"
+    },
+    {
+      "id": "D1",
+      "ok": true,
+      "msg": "4 signage archetypes bound to Chronicle: shopfront_hanging_sign='Draidor Forge & Anvil'(flt=0,ovf=0), crossroads_fingerpost='Draidor Crossroads'(flt=0,ovf=0), milestone_obelisk='Draidor — 1 mi'(flt=0,ovf=0), tavern_heraldic_signboard='The Amber Bridge'(flt=0,ovf=0)"
+    },
+    {
+      "id": "D2",
+      "ok": true,
+      "msg": "SettlementSignage biome/culture distinct (meadow!=pine) & 4-way facing 0 floaters/overflow across all 4 archetypes"
+    },
+    {
+      "id": "E1",
+      "ok": true,
+      "msg": "goblin_palisade_warren: flt=0, ovf=0, 4-way=true, RigActor walk arrived=true (dist=3.66m, falls=0, air=0)"
+    },
+    {
+      "id": "E2",
+      "ok": true,
+      "msg": "troll_cairn_bridge_den: flt=0, ovf=0, 4-way=true, RigActor walk arrived=true (dist=5.17m, falls=0, air=0)"
+    },
+    {
+      "id": "E3",
+      "ok": true,
+      "msg": "undead_barrow_camp: flt=0, ovf=0, 4-way=true, RigActor walk arrived=true (dist=3.14m, falls=0, air=0)"
+    },
+    {
+      "id": "E4",
+      "ok": true,
+      "msg": "undead_barrow_camp content.gore off(g=0,s=0) < low(g=0,s=94) < full(g=207,s=182); 0 floaters; 0 diffs outside dark_anchors (leaks=0/0)"
+    },
+    {
+      "id": "F1",
+      "ok": true,
+      "msg": "Steppe Yurt+Wagon Ring: flt=0, ovf=0, 4-way=true, RigActor walked into Khan's Great Yurt arrived=true (dist=4.29m, falls=0)"
+    },
+    {
+      "id": "F2",
+      "ok": true,
+      "msg": "Chronicle-synced migration: [&\"spring\", &\"summer\", &\"autumn\", &\"winter\"] ([&\"summer_pastures\", &\"high_steppe\", &\"sheltered_valleys\", &\"river_bends\"]), saw_transit=true, relocations=3, kurgans permanent, tick-regression rejected"
+    },
+    {
+      "id": "F3",
+      "ok": true,
+      "msg": "2-player CommandBus isolation & arrival invariance (4fe76d3bb2b552f7); winter fodder 2x standing=10; spoof/stale/unk rejected"
+    },
+    {
+      "id": "F4",
+      "ok": true,
+      "msg": "SaveGame Format-3 .rlmsav round-trip (2420 bytes): lossless $i64 camp_id=1311768467463790321, hash 582a64902c197a8c == live; corrupt magic/CRC rejected"
+    }
+  ]
+}

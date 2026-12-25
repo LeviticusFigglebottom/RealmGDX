@@ -1,0 +1,2003 @@
+{
+  "format": "realm-story-templates",
+  "schema_version": 1,
+  "doc": "Hand-written beat templates (GAME_PLAN 4.8: ~30). Generation picks one FRAME per quest (QST_Beat, scale quests.density) from templates whose preconditions hold in world state, and with chance quests.twist_rate one TWIST (QST_Twist) from a different template that allows mode twist. Slots are filled from real entities (predicates.json slot_filters); nothing is invented that the world does not contain, except where 'promote' says a commoner is promoted to fill a slot (journaled Promote command). Beats fire on triggers (dialogue topic, entering a place, a clock stage, an Event) and every beat names what the player perceives. Text for every id/beat lives in data/themes/fantasy/quests/text_templates.json.",
+  "selection": {
+    "frame": {
+      "stream": "QST_Beat",
+      "knob": "quests.density",
+      "rule": "weight * fit; fit = 1 + 0.5 per precondition that matched a trait with |t| >= 60 (strong personalities make stronger stories). Templates used for another quest in the same settlement within 30 days get weight x0.25 (P4: no visible repetition)."
+    },
+    "twist": {
+      "stream": "QST_Twist",
+      "knob": "quests.twist_rate",
+      "rule": "chance(quests.twist_rate); then pick by weight among mode twist templates compatible with the frame (no two templates that both set goal_override)."
+    },
+    "dark": "Templates with dark: true are in dark_templates.json; their weight is multiplied by content.dark_events (a sim knob that may change outcomes). content.gore never changes selection."
+  },
+  "templates": [
+    {
+      "id": "lying_giver",
+      "modes": [
+        "frame",
+        "twist"
+      ],
+      "applies_to": [
+        "threat",
+        "feud",
+        "debt",
+        "shortage",
+        "missing_person",
+        "caravan_missing"
+      ],
+      "weight": 1.0,
+      "preconditions": [
+        {
+          "slot": "$giver",
+          "trait": "honest",
+          "cmp": "<=",
+          "value": -30
+        }
+      ],
+      "slots": {
+        "$truth": "the real reason, drawn from the giver's Info rows with valence < 0 about $target (QST_Beat)"
+      },
+      "beats": [
+        {
+          "id": "hook",
+          "trigger": "accept",
+          "doc": "Giver tells a FABRICATED version: 'bandits stole my sheep' (they were his debt payment, lawfully taken).",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "crack",
+          "trigger": "talk to $target or any witness with an Info row about $truth",
+          "doc": "The other side's story disagrees; the witness names the giver.",
+          "surfaces": [
+            "dialogue",
+            "journal.note"
+          ]
+        },
+        {
+          "id": "proof",
+          "trigger": "find the item or document (ItemLedger) or 2 independent witnesses",
+          "doc": "The truth is provable.",
+          "surfaces": [
+            "item",
+            "journal.note"
+          ]
+        },
+        {
+          "id": "choice",
+          "trigger": "proof",
+          "doc": "Finish the job anyway (giver pays, injustice done), turn on the giver (expose), or walk away and tell the target.",
+          "surfaces": [
+            "dialogue options"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "expose",
+          "side_with_other"
+        ],
+        "outcomes_extra": [
+          {
+            "id": "giver_exposed",
+            "consequence": "template.giver_exposed"
+          }
+        ]
+      },
+      "liar_tells": "Deceitful givers have a visible tell from their quirks or a habit(anim) idle (fidgets, won't meet your eye) so the player can suspect before proof."
+    },
+    {
+      "id": "sympathetic_target",
+      "modes": [
+        "frame",
+        "twist"
+      ],
+      "applies_to": [
+        "threat",
+        "caravan_missing",
+        "debt"
+      ],
+      "weight": 1.4,
+      "preconditions": [
+        {
+          "any": [
+            {
+              "slot": "$subject0.occupant",
+              "faction_kind": "BanditCompany",
+              "members_origin": "deserters_or_refugees"
+            },
+            {
+              "slot": "$subject0.leader",
+              "trait": "kind",
+              "cmp": ">=",
+              "value": 20
+            }
+          ]
+        }
+      ],
+      "slots": {
+        "$families": "promote 2-4 commoners (children, spouses) in the camp if none exist (Promote, CNT_NpcLook)",
+        "$leader_reason": "the leader's top Info row: the war, the famine or the lord's tax that made them outlaws"
+      },
+      "beats": [
+        {
+          "id": "hook",
+          "trigger": "accept",
+          "doc": "Standard threat.",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "reveal",
+          "trigger": "enter the camp Site or observe it for 60 s",
+          "doc": "Washing lines, a child's toy, a cook pot too big for raiders. The leader speaks before fighting.",
+          "surfaces": [
+            "voxel: camp dressed as a refugee camp (laundry, cradles, a patched tent)",
+            "dialogue"
+          ]
+        },
+        {
+          "id": "plea",
+          "trigger": "talk",
+          "doc": "Leader offers terms: 'we only take what we need; give us a road out or work and we stop'.",
+          "surfaces": [
+            "dialogue options"
+          ]
+        },
+        {
+          "id": "choice",
+          "trigger": "plea",
+          "doc": "Kill them (fast pay, sad aftermath), relocate them, recruit them, persuade the town to hire them, or find who drove them here.",
+          "surfaces": [
+            "dialogue options",
+            "journal.update",
+            "voxel: camp packs up or falls silent"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "relocate",
+          "recruit",
+          "persuade"
+        ],
+        "outcomes_extra": [
+          {
+            "id": "families_slain",
+            "consequence": "template.families_slain"
+          },
+          {
+            "id": "outlaws_integrated",
+            "consequence": "template.outlaws_integrated"
+          }
+        ]
+      },
+      "aftermath": "If killed: orphans appear as beggars in the nearest settlement within 3 days; the ballad version depends on the chronicler's Kind trait."
+    },
+    {
+      "id": "third_party_opposes",
+      "modes": [
+        "frame",
+        "twist"
+      ],
+      "applies_to": [
+        "shortage",
+        "feud",
+        "threat",
+        "debt",
+        "succession",
+        "lost_item"
+      ],
+      "weight": 1.0,
+      "preconditions": [
+        {
+          "exists": "$third",
+          "filter": "a notable whose ambition or wealth benefits from the Situation persisting (e.g. a grain merchant profiting from the shortage)"
+        }
+      ],
+      "slots": {
+        "$third": "QST_Beat over candidates with greedy >= 30 or ambitious >= 30 and a stake in the inverse predicate"
+      },
+      "beats": [
+        {
+          "id": "warning",
+          "trigger": "first visit to $place after accept",
+          "doc": "$third's man warns the player off, politely.",
+          "surfaces": [
+            "dialogue",
+            "bark"
+          ]
+        },
+        {
+          "id": "counter_offer",
+          "trigger": "boil",
+          "doc": "$third offers more to drop it or to fail convincingly.",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "obstruction",
+          "trigger": "crisis",
+          "doc": "$third acts: hires thugs (Warband party), buys up the goods first, bribes the guard.",
+          "surfaces": [
+            "party on the road",
+            "price board jumps",
+            "guard refuses you"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "side_with_other",
+          "expose"
+        ],
+        "spawns": {
+          "kind": "feud",
+          "between": [
+            "$giver",
+            "$third"
+          ],
+          "when": "resolved",
+          "stream": "QST_Beat",
+          "knob": "quests.density"
+        }
+      }
+    },
+    {
+      "id": "cursed_item",
+      "modes": [
+        "twist"
+      ],
+      "applies_to": [
+        "lost_item",
+        "caravan_missing",
+        "threat"
+      ],
+      "weight": 0.8,
+      "preconditions": [
+        {
+          "exists": "$item",
+          "filter": "a unique Item in the quest's chain (cargo, loot, the lost item)"
+        }
+      ],
+      "slots": {
+        "$curse": "one of: drains_will, attracts_undead, rots_food_in_pack, bad_luck_witness (everyone who sees it remembers you badly), cold_aura (Frost: freezes water within 2 m), whispering (Mind)"
+      },
+      "curse_draw": {
+        "stream": "QST_Twist",
+        "knob": "quests.twist_rate"
+      },
+      "beats": [
+        {
+          "id": "symptom",
+          "trigger": "carry $item 1 game day",
+          "doc": "A visible effect: frost rimes the pack (MatterSim cold), food spoils, crows follow, sleep is broken.",
+          "surfaces": [
+            "voxel/matter effect",
+            "player condition icon"
+          ]
+        },
+        {
+          "id": "lore",
+          "trigger": "ask a priest/scholar or read a book",
+          "doc": "The item's history (its Event list) explains the curse: 'the sword that killed King Aldo'.",
+          "surfaces": [
+            "dialogue",
+            "book"
+          ]
+        },
+        {
+          "id": "choice",
+          "trigger": "lore",
+          "doc": "Deliver it anyway (the giver suffers: a Situation for them later), cleanse it (sanctify at a shrine: a mini-quest), keep it (the curse is also a power), or bury it.",
+          "surfaces": [
+            "dialogue options",
+            "journal.update",
+            "item tooltip"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "sanctify"
+        ],
+        "outcomes_extra": [
+          {
+            "id": "delivered_cursed",
+            "consequence": "template.delivered_cursed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trap_reward",
+      "modes": [
+        "twist"
+      ],
+      "applies_to": [
+        "threat",
+        "caravan_missing",
+        "debt",
+        "lost_item"
+      ],
+      "weight": 0.7,
+      "preconditions": [
+        {
+          "slot": "$giver",
+          "any": [
+            {
+              "trait": "honest",
+              "cmp": "<=",
+              "value": -40
+            },
+            {
+              "trait": "greedy",
+              "cmp": ">=",
+              "value": 50
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": "ambush_at_payment",
+          "doc": "The meeting place is a back alley; the giver's men try to take back the pay and silence you.",
+          "requires": "giver Cruel <= -20"
+        },
+        {
+          "id": "marked_coin",
+          "doc": "Payment is in coin or goods stolen from the lord; guards who see it (ItemLedger) accuse you of Theft.",
+          "requires": "giver Deceitful"
+        },
+        {
+          "id": "the_deed_is_a_debt",
+          "doc": "The reward 'property' carries the previous owner's debt; a creditor arrives within 5 days (spawns debt with player as debtor).",
+          "requires": "giver Greedy"
+        },
+        {
+          "id": "witness_to_be_silenced",
+          "doc": "You now know too much: the giver hires someone to kill you within 10 days (a real hostile Party).",
+          "requires": "giver Cruel and the quest touched a secret Event"
+        }
+      ],
+      "variant_draw": {
+        "stream": "QST_Twist",
+        "knob": "quests.twist_rate"
+      },
+      "beats": [
+        {
+          "id": "tell",
+          "trigger": "on completion",
+          "doc": "One small warning sign: a nervous servant, an odd meeting place, a too-generous offer.",
+          "surfaces": [
+            "dialogue",
+            "bark"
+          ]
+        },
+        {
+          "id": "spring",
+          "trigger": "collect reward",
+          "doc": "The trap.",
+          "surfaces": [
+            "combat or accusation"
+          ]
+        }
+      ],
+      "changes": {
+        "outcomes_extra": [
+          {
+            "id": "trap_survived",
+            "consequence": "template.trap_survived"
+          }
+        ]
+      }
+    },
+    {
+      "id": "doesnt_want_found",
+      "modes": [
+        "frame",
+        "twist"
+      ],
+      "applies_to": [
+        "missing_person"
+      ],
+      "weight": 1.3,
+      "preconditions": [
+        {
+          "slot": "$subject0",
+          "any": [
+            {
+              "bond": "lover",
+              "to_outside_household": true
+            },
+            {
+              "opinion_of": "$giver",
+              "cmp": "<=",
+              "value": -30
+            },
+            {
+              "ambition": "leave_home"
+            },
+            {
+              "debt": true
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "id": "trail",
+          "trigger": "accept",
+          "doc": "Witnesses say they left calmly, with a pack.",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "found",
+          "trigger": "reach $subject0",
+          "doc": "They are alive, working, maybe married. They ask you not to tell.",
+          "surfaces": [
+            "npc at a new home",
+            "dialogue"
+          ]
+        },
+        {
+          "id": "why",
+          "trigger": "talk",
+          "doc": "The reason is real world state: a cruel father (giver Kind <= -40), a forced betrothal, a debt, a lover the family hates.",
+          "surfaces": [
+            "dialogue",
+            "journal.note"
+          ]
+        },
+        {
+          "id": "choice",
+          "trigger": "why",
+          "doc": "Drag them back (returned_unwilling), tell the family the truth (let_go), lie to the family (covered_for), or broker a reconciliation (mediate).",
+          "surfaces": [
+            "dialogue options",
+            "journal.update"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "mediate",
+          "deceive"
+        ],
+        "goal_override": null
+      }
+    },
+    {
+      "id": "double_hire",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "feud",
+        "succession",
+        "ambition_blocked"
+      ],
+      "weight": 1.0,
+      "preconditions": [
+        {
+          "both_sides_have_wealth": ">= 30"
+        }
+      ],
+      "beats": [
+        {
+          "id": "hire_A",
+          "trigger": "accept from A",
+          "doc": "Side A hires you.",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "hire_B",
+          "trigger": "visit B within 2 days",
+          "doc": "Side B, not knowing, offers more for the opposite.",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "exposure_risk",
+          "trigger": "accept both",
+          "doc": "Each day holding both, PPL_Rumour may carry the fact to either side; if found out, both sides' opinion -40 and a strike happens at once.",
+          "surfaces": [
+            "rumour",
+            "dialogue"
+          ]
+        }
+      ],
+      "exposure_stream": {
+        "stream": "PPL_Rumour",
+        "knob": "people.rumor_speed"
+      },
+      "changes": {
+        "outcomes_extra": [
+          {
+            "id": "played_both",
+            "consequence": "template.played_both"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hidden_culprit",
+      "modes": [
+        "frame",
+        "twist"
+      ],
+      "applies_to": [
+        "shortage",
+        "caravan_missing",
+        "fire"
+      ],
+      "weight": 1.2,
+      "preconditions": [
+        {
+          "exists": "$culprit",
+          "filter": "a notable merchant or official with greedy >= 40 whose stock of the tag is >= 3x the settlement's per-household share"
+        }
+      ],
+      "beats": [
+        {
+          "id": "smell",
+          "trigger": "ask about prices",
+          "doc": "Townsfolk grumble: 'funny how the reeve's barn is always locked'.",
+          "surfaces": [
+            "rumour",
+            "bark"
+          ]
+        },
+        {
+          "id": "look",
+          "trigger": "enter or peek into $culprit's warehouse (trespass)",
+          "doc": "Full sacks to the rafters.",
+          "surfaces": [
+            "voxel: warehouse interior filled with the tag's kit (sacks, barrels)"
+          ]
+        },
+        {
+          "id": "ledger",
+          "trigger": "steal or read the ledger",
+          "doc": "Proof he is selling out of town at night.",
+          "surfaces": [
+            "item: ledger with history"
+          ]
+        },
+        {
+          "id": "choice",
+          "trigger": "proof",
+          "doc": "Expose to the lord, open the barn to the crowd (a riot!), blackmail him for a cut, or burn it (the P1 granary moment: it makes the famine worse).",
+          "surfaces": [
+            "dialogue options",
+            "journal.update",
+            "crowd"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "expose",
+          "steal",
+          "sabotage"
+        ],
+        "outcomes_extra": [
+          {
+            "id": "barn_opened_riot",
+            "consequence": "template.barn_riot"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrong_monster",
+      "modes": [
+        "twist"
+      ],
+      "applies_to": [
+        "threat"
+      ],
+      "weight": 0.9,
+      "preconditions": [
+        {
+          "slot": "$subject0.occupant",
+          "faction_kind": "MonsterTribe"
+        }
+      ],
+      "variants": [
+        {
+          "id": "starving",
+          "doc": "The beast raids because its forest was felled or its prey hunted out; a feeding trail leads to new grounds (relocate)."
+        },
+        {
+          "id": "guardian",
+          "doc": "It guards a nest or a spring; killing it releases something worse (a second, nastier lair Site spawns within 3 km)."
+        },
+        {
+          "id": "framed",
+          "doc": "Wolves are blamed, but the 'raids' are a neighbour's thefts (Theft Events with a Person agent); tracks are boots, not paws."
+        },
+        {
+          "id": "cursed_person",
+          "doc": "The monster is a cursed villager (missing_person in disguise); sanctify or a cure turns them back."
+        }
+      ],
+      "variant_draw": {
+        "stream": "QST_Twist",
+        "knob": "quests.twist_rate"
+      },
+      "beats": [
+        {
+          "id": "anomaly",
+          "trigger": "inspect the lair or a raid site",
+          "doc": "Something does not fit: boot prints, a nest, a shredded dress.",
+          "surfaces": [
+            "voxel clues",
+            "journal.note"
+          ]
+        },
+        {
+          "id": "truth",
+          "trigger": "lore check or follow the trail",
+          "doc": "The variant's truth.",
+          "surfaces": [
+            "dialogue",
+            "voxel"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "relocate",
+          "expose",
+          "heal",
+          "sanctify"
+        ]
+      }
+    },
+    {
+      "id": "inside_man",
+      "modes": [
+        "frame",
+        "twist"
+      ],
+      "applies_to": [
+        "caravan_missing",
+        "lost_item",
+        "siege"
+      ],
+      "weight": 1.0,
+      "preconditions": [
+        {
+          "exists": "$insider",
+          "filter": "a member of the caravan/household with loyal <= -30 and (greedy >= 30 or a debt bond)"
+        }
+      ],
+      "beats": [
+        {
+          "id": "survivor_story",
+          "trigger": "find the survivor",
+          "doc": "Survivor says the guard captain 'went for help' right before the attack.",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "too_clean",
+          "trigger": "inspect the ambush site",
+          "doc": "No arrows in the wagons, the strongbox opened with a key.",
+          "surfaces": [
+            "voxel"
+          ]
+        },
+        {
+          "id": "spend",
+          "trigger": "boil",
+          "doc": "$insider spends lavishly in the next town (look_rev: new coat, rings).",
+          "surfaces": [
+            "npc look change",
+            "rumour"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "expose",
+          "threaten"
+        ]
+      }
+    },
+    {
+      "id": "ticking_hostage",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "missing_person",
+        "threat",
+        "debt"
+      ],
+      "weight": 0.9,
+      "preconditions": [
+        {
+          "slot": "$subject0",
+          "flag": "CAPTIVE"
+        }
+      ],
+      "clock_override": {
+        "ladder": "hostage",
+        "base_days": [
+          1.5,
+          3
+        ]
+      },
+      "beats": [
+        {
+          "id": "demand",
+          "trigger": "accept",
+          "doc": "A ransom note or a messenger with a token (a lock of hair, a ring) and a named day.",
+          "surfaces": [
+            "item: token",
+            "dialogue.deadline_named"
+          ]
+        },
+        {
+          "id": "proof_of_life",
+          "trigger": "boil",
+          "doc": "A second token. The takers are serious.",
+          "surfaces": [
+            "item"
+          ]
+        },
+        {
+          "id": "exchange",
+          "trigger": "go to the exchange place",
+          "doc": "Pay, fight, or swap (yourself, a lie, a fake purse).",
+          "surfaces": [
+            "set piece at a POI"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "pay",
+          "deceive",
+          "rescue"
+        ]
+      }
+    },
+    {
+      "id": "rival_adventurer",
+      "modes": [
+        "twist"
+      ],
+      "applies_to": [
+        "threat",
+        "caravan_missing",
+        "lost_item",
+        "missing_person"
+      ],
+      "weight": 0.9,
+      "preconditions": [
+        {
+          "exists_or_promote": "$rival",
+          "filter": "a notable with role soldier/criminal and bold >= 30, not hostile to player"
+        }
+      ],
+      "beats": [
+        {
+          "id": "meet",
+          "trigger": "accept or boil",
+          "doc": "$rival is in the tavern bragging he will do it first. His quirk is loud and visible.",
+          "surfaces": [
+            "npc",
+            "bark"
+          ]
+        },
+        {
+          "id": "race",
+          "trigger": "rival leaves",
+          "doc": "He is a real Party on the road; you can see him ahead, overtake, help or hinder.",
+          "surfaces": [
+            "party on road",
+            "map dot if journal_hints=full"
+          ]
+        },
+        {
+          "id": "outcome",
+          "trigger": "resolution",
+          "doc": "If he wins: moot_rival, and he lords it over you next time. If you win: he resents or admires you by traits; if you helped him: a friend.",
+          "surfaces": [
+            "dialogue",
+            "rumour"
+          ]
+        }
+      ],
+      "rival_success": {
+        "stream": "QST_Moot",
+        "knob": "quests.clock_speed"
+      },
+      "changes": {
+        "outcomes_extra": [
+          {
+            "id": "rival_beaten",
+            "consequence": "template.rival_beaten"
+          },
+          {
+            "id": "rival_helped",
+            "consequence": "template.rival_helped"
+          }
+        ]
+      }
+    },
+    {
+      "id": "too_late_already",
+      "modes": [
+        "twist"
+      ],
+      "applies_to": [
+        "shortage",
+        "threat",
+        "caravan_missing",
+        "missing_person",
+        "fire"
+      ],
+      "weight": 0.6,
+      "preconditions": [
+        {
+          "situation_stage": ">= crisis",
+          "at_accept": true
+        }
+      ],
+      "beats": [
+        {
+          "id": "arrive",
+          "trigger": "reach $place",
+          "doc": "The worst has partly happened: a farmstead is ash, a driver is dead. The goal shrinks to salvage.",
+          "surfaces": [
+            "voxel damage",
+            "funeral"
+          ]
+        },
+        {
+          "id": "salvage",
+          "trigger": "on arrival",
+          "doc": "A smaller predicate replaces the old one (save the remaining cargo / the last child / one barn).",
+          "surfaces": [
+            "journal.update"
+          ]
+        }
+      ],
+      "changes": {
+        "goal_override": "scale target value by 0.5; pay x0.6; fame x0.7"
+      }
+    },
+    {
+      "id": "the_proud_refuse",
+      "modes": [
+        "twist"
+      ],
+      "applies_to": [
+        "shortage",
+        "debt"
+      ],
+      "weight": 0.7,
+      "preconditions": [
+        {
+          "slot": "$beneficiary",
+          "any": [
+            {
+              "quirk_effect": "vanity"
+            },
+            {
+              "trait": "bold",
+              "cmp": ">=",
+              "value": 50
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "id": "refusal",
+          "trigger": "offer charity",
+          "doc": "'We are no beggars.' Opinion -10 if pushed.",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "workaround",
+          "trigger": "refusal",
+          "doc": "Help must be disguised: 'lose' a purse at their door, buy their worthless goods at a high price, have the priest give it 'from the temple'.",
+          "surfaces": [
+            "dialogue options"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "deceive (kind lie)"
+        ],
+        "consequence_mod": "a kind lie is judged honest -4 instead of -18 by Kind judges"
+      }
+    },
+    {
+      "id": "old_debt_old_wound",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "debt",
+        "feud"
+      ],
+      "weight": 0.9,
+      "preconditions": [
+        {
+          "exists": "past Event between the two households: Kill, Theft or broken Marriage, >= 5 years ago (history)"
+        }
+      ],
+      "beats": [
+        {
+          "id": "surface",
+          "trigger": "ask why",
+          "doc": "It's not about money: the debt is a blood-price, or the feud began when one grandfather cheated the other.",
+          "surfaces": [
+            "dialogue",
+            "chronicle book in the inn"
+          ]
+        },
+        {
+          "id": "relic",
+          "trigger": "lore",
+          "doc": "An object from the old wrong still exists (the Item, the grave, the deed).",
+          "surfaces": [
+            "item",
+            "voxel grave"
+          ]
+        },
+        {
+          "id": "choice",
+          "trigger": "relic",
+          "doc": "Returning the relic or a public apology at the grave ends both Situations at once.",
+          "surfaces": [
+            "dialogue options",
+            "journal.update",
+            "voxel grave"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "mediate",
+          "inform"
+        ],
+        "resolves_also": "the linked Situation"
+      }
+    },
+    {
+      "id": "love_across_lines",
+      "modes": [
+        "frame",
+        "twist"
+      ],
+      "applies_to": [
+        "feud",
+        "missing_person",
+        "succession"
+      ],
+      "weight": 0.8,
+      "preconditions": [
+        {
+          "exists": "$lovers",
+          "filter": "a lover bond between members of the two sides (or promote one if both households have an unmarried adult)"
+        }
+      ],
+      "beats": [
+        {
+          "id": "secret",
+          "trigger": "spend a night in $place or ask about the young people",
+          "doc": "Seen together at the hot spring / the mill / the hay barn.",
+          "surfaces": [
+            "rumour",
+            "npc schedule anomaly (both absent at the same hour)"
+          ]
+        },
+        {
+          "id": "plea",
+          "trigger": "talk to either lover",
+          "doc": "They ask for help: to marry, to elope, or to keep it quiet.",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "wedding_or_flight",
+          "trigger": "approach",
+          "doc": "A wedding ends the feud (spouse bond, both families at one table); an elopement spawns missing_person for both.",
+          "surfaces": [
+            "wedding event: bunting, feast anchors",
+            "or two empty chairs"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "mediate",
+          "relocate"
+        ],
+        "outcomes_extra": [
+          {
+            "id": "wedding",
+            "consequence": "feud.marriage"
+          }
+        ]
+      }
+    },
+    {
+      "id": "false_accusation",
+      "modes": [
+        "frame",
+        "twist"
+      ],
+      "applies_to": [
+        "feud",
+        "heresy",
+        "lost_item",
+        "fire"
+      ],
+      "weight": 0.9,
+      "preconditions": [
+        {
+          "slot": "$giver",
+          "trait": "honest",
+          "cmp": "<=",
+          "value": -20
+        },
+        {
+          "slot": "$accused",
+          "has_no_info_linking_to": "the Event"
+        }
+      ],
+      "beats": [
+        {
+          "id": "accusation",
+          "trigger": "accept",
+          "doc": "Giver names the culprit with confidence: 'the tinker did it'.",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "alibi",
+          "trigger": "talk to $accused or witnesses",
+          "doc": "The accused was seen elsewhere (witness Info rows).",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "real_culprit",
+          "trigger": "follow the evidence (blame table for fire, ItemLedger for theft)",
+          "doc": "The real culprit is someone else, sometimes the giver.",
+          "surfaces": [
+            "item",
+            "journal.note"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "expose"
+        ],
+        "outcomes_extra": [
+          {
+            "id": "innocent_punished",
+            "consequence": "template.innocent_punished"
+          }
+        ]
+      }
+    },
+    {
+      "id": "the_price_of_mercy",
+      "modes": [
+        "twist"
+      ],
+      "applies_to": [
+        "threat",
+        "feud",
+        "plot_forming"
+      ],
+      "weight": 0.8,
+      "preconditions": [
+        {
+          "outcome_family": "mercy (Spared Deed in the chain)"
+        }
+      ],
+      "callback": {
+        "delay_days": [
+          10,
+          40
+        ],
+        "delay_draw": {
+          "stream": "QST_Twist",
+          "knob": "quests.twist_rate"
+        },
+        "variants": [
+          {
+            "id": "gratitude",
+            "weight_from": "spared.loyal + spared.kind",
+            "doc": "The spared one returns as a guard, a witness who lies for you, or a companion. The town sees him working the gate."
+          },
+          {
+            "id": "relapse",
+            "weight_from": "-spared.kind + spared.greedy",
+            "doc": "He raids again; the town remembers who let him go (opinion -15 toward the player, rumour)."
+          },
+          {
+            "id": "vengeance",
+            "weight_from": "spared.hot - spared.kind",
+            "doc": "He blames you for his dead brothers and comes for you (a hostile Party)."
+          }
+        ]
+      },
+      "beats": [
+        {
+          "id": "return",
+          "trigger": "callback",
+          "doc": "The variant.",
+          "surfaces": [
+            "npc",
+            "rumour",
+            "event"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weather_turns",
+      "modes": [
+        "twist"
+      ],
+      "applies_to": [
+        "shortage",
+        "caravan_missing",
+        "missing_person",
+        "threat"
+      ],
+      "weight": 0.7,
+      "preconditions": [
+        {
+          "weather_front_possible": [
+            "storm",
+            "downpour",
+            "snow",
+            "heatwave"
+          ],
+          "biome_quirk_any": [
+            "sinking_ground",
+            "crevasses",
+            "meltwater",
+            "smouldering_peat",
+            "gales",
+            "shifting_channels"
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "id": "front",
+          "trigger": "boil",
+          "doc": "A real weather front (TRV_Weather) arrives: the ford floods, snow closes the pass, peat smoulders.",
+          "surfaces": [
+            "weather",
+            "voxel water level",
+            "matter"
+          ]
+        },
+        {
+          "id": "matter_answer",
+          "trigger": "front",
+          "doc": "MatterSim offers answers: freeze the flood into a bridge, melt the snow, soak the peat, shelter in a cave.",
+          "surfaces": [
+            "journal.hint (full only)"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "elemental",
+          "labour"
+        ],
+        "clock": "+1 day to due (the takers are stuck too)"
+      }
+    },
+    {
+      "id": "the_bigger_fish",
+      "modes": [
+        "twist"
+      ],
+      "applies_to": [
+        "threat",
+        "caravan_missing",
+        "shortage"
+      ],
+      "weight": 0.7,
+      "preconditions": [
+        {
+          "exists": "$patron",
+          "filter": "a noble or merchant with ambition or plot membership who gains from the threat (e.g. wants the road unsafe to sell his own escort)"
+        }
+      ],
+      "beats": [
+        {
+          "id": "letter",
+          "trigger": "loot the leader or search the camp",
+          "doc": "A letter or a purse with $patron's seal (heraldry_seed decal).",
+          "surfaces": [
+            "item: sealed letter"
+          ]
+        },
+        {
+          "id": "denial",
+          "trigger": "confront $patron",
+          "doc": "He denies, threatens, or offers a place in his scheme.",
+          "surfaces": [
+            "dialogue"
+          ]
+        }
+      ],
+      "changes": {
+        "spawns": {
+          "kind": "plot_forming",
+          "leader": "$patron",
+          "stream": "QST_Beat",
+          "knob": "quests.density"
+        },
+        "adds_approaches": [
+          "expose",
+          "side_with_other"
+        ]
+      }
+    },
+    {
+      "id": "ambition_ladder",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "shortage",
+        "threat",
+        "debt",
+        "feud"
+      ],
+      "weight": 0.8,
+      "preconditions": [
+        {
+          "slot": "$giver",
+          "trait": "ambitious",
+          "cmp": ">=",
+          "value": 40,
+          "has_ambition": true
+        }
+      ],
+      "beats": [
+        {
+          "id": "hook",
+          "trigger": "accept",
+          "doc": "Giver wants the problem solved in HIS name ('tell them the reeve sent you').",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "credit",
+          "trigger": "resolution",
+          "doc": "If credited to him, his ambition_progress jumps; within 30 days he gains office or the mill, visible (new sign, new coat, a proclamation).",
+          "surfaces": [
+            "npc look",
+            "proclamation"
+          ]
+        },
+        {
+          "id": "return_favour",
+          "trigger": "later",
+          "doc": "As a powerful man he remembers you (patron) or forgets you (Fickle).",
+          "surfaces": [
+            "dialogue"
+          ]
+        }
+      ],
+      "changes": {
+        "credit_choice": "the player chooses in dialogue who takes credit: self (fame) or the giver (his ambition, a debt bond in your favour)"
+      }
+    },
+    {
+      "id": "the_informant",
+      "modes": [
+        "twist"
+      ],
+      "applies_to": [
+        "threat",
+        "missing_person",
+        "lost_item",
+        "plot_forming",
+        "caravan_missing"
+      ],
+      "weight": 0.8,
+      "preconditions": [
+        {
+          "exists": "$informant",
+          "filter": "a criminal/beggar/child-free adult with an Info row about the subject and greedy >= 20 or a need"
+        }
+      ],
+      "beats": [
+        {
+          "id": "approach",
+          "trigger": "ask around in a tavern at night",
+          "doc": "Someone sidles up: they know where, for a price, a favour or a deed (steal something, pay a debt, beat up a man).",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "deal",
+          "trigger": "accept deal",
+          "doc": "The price is itself a tiny job; the info is true with probability tied to their Honest trait (PPL_Lie).",
+          "surfaces": [
+            "journal.subtask"
+          ]
+        }
+      ],
+      "lie_draw": {
+        "stream": "PPL_Lie",
+        "knob": "people.deceit_rate"
+      }
+    },
+    {
+      "id": "the_last_heir",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "succession",
+        "missing_person"
+      ],
+      "weight": 0.6,
+      "preconditions": [
+        {
+          "exists": "a person with HIDDEN_IDENTITY flag or a kin bond to a dead ruler not known publicly"
+        }
+      ],
+      "beats": [
+        {
+          "id": "rumour",
+          "trigger": "slow_burn hidden stage",
+          "doc": "Old servants whisper that the old lord had another child.",
+          "surfaces": [
+            "rumour.whisper"
+          ]
+        },
+        {
+          "id": "find",
+          "trigger": "follow",
+          "doc": "The heir is a commoner: a farrier, a novice, a shepherd, with a token (ring, birthmark, letter).",
+          "surfaces": [
+            "npc",
+            "item"
+          ]
+        },
+        {
+          "id": "choice",
+          "trigger": "find",
+          "doc": "Bring them forward (a new claimant enters POL_Succession), hide them (protect a quiet life), or sell the secret.",
+          "surfaces": [
+            "proclamation if revealed"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "expose",
+          "relocate",
+          "deceive"
+        ]
+      }
+    },
+    {
+      "id": "siege_supply",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "siege",
+        "shortage"
+      ],
+      "weight": 0.8,
+      "preconditions": [
+        {
+          "situation": "siege active at $place"
+        }
+      ],
+      "beats": [
+        {
+          "id": "ask",
+          "trigger": "accept outside the walls",
+          "doc": "Get food (or medicine, or a message) inside.",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "routes",
+          "trigger": "scout",
+          "doc": "Real routes: a sewer/drain, a postern, the river at night, a bribed sentry, a forged pass.",
+          "surfaces": [
+            "voxel: drain grate, postern door"
+          ]
+        },
+        {
+          "id": "inside",
+          "trigger": "enter",
+          "doc": "Inside, the shortage is visible; delivering lowers it at once.",
+          "surfaces": [
+            "price board inside",
+            "thin faces"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "deliver",
+          "deceive",
+          "bribe"
+        ]
+      }
+    },
+    {
+      "id": "relic_chain",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "lost_item"
+      ],
+      "weight": 1.0,
+      "preconditions": [
+        {
+          "slot": "$item",
+          "history_len": ">= 2"
+        }
+      ],
+      "beats": [
+        {
+          "id": "first_holder",
+          "trigger": "accept",
+          "doc": "The first holder sold it on; he tells you to whom (Info row).",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "second_holder",
+          "trigger": "find",
+          "doc": "The second holder loves it (collector quirk) and won't sell; or pawned it; or it was buried with someone.",
+          "surfaces": [
+            "npc",
+            "grave"
+          ]
+        },
+        {
+          "id": "history_reveal",
+          "trigger": "hold the item",
+          "doc": "Each holder adds a line to the item's history, readable in the tooltip.",
+          "surfaces": [
+            "item tooltip"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "pay",
+          "steal",
+          "persuade"
+        ]
+      }
+    },
+    {
+      "id": "named_beast_bounty",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "threat",
+        "opportunity"
+      ],
+      "weight": 1.4,
+      "preconditions": [
+        {
+          "exists": "$beast",
+          "filter": "a monster notable (data/monsters/ecology.json notables) with an epithet, alive, home lair within 1 day"
+        },
+        {
+          "exists": "$victim_kin",
+          "filter": "a living Person whose kin or livestock $beast killed (Killed / MonsterRaid Event)"
+        }
+      ],
+      "slots": {
+        "$beast": "the named monster; its epithet comes from the Event that made it famous, in the naming culture's grammar",
+        "$poster": "the settlement leader or $victim_kin, who posts the bounty (BountyPosted)"
+      },
+      "beats": [
+        {
+          "id": "poster",
+          "trigger": "open",
+          "doc": "A bounty notice with a drawing of $beast that is clearly by someone who has only heard of it. The epithet is in big letters.",
+          "surfaces": [
+            "notice",
+            "document"
+          ]
+        },
+        {
+          "id": "song",
+          "trigger": "boil",
+          "doc": "Children skip to a rhyme about $beast; a tavern sings its tally of farms.",
+          "surfaces": [
+            "bark",
+            "rumour"
+          ]
+        },
+        {
+          "id": "tells",
+          "trigger": "approach lair",
+          "doc": "The lair is at a visible stage; the beast's marks (scar, torn ear) match the poster's one accurate detail.",
+          "surfaces": [
+            "voxel lair stage",
+            "tracks"
+          ]
+        },
+        {
+          "id": "trophy",
+          "trigger": "resolution",
+          "doc": "Bring back proof (a body part by gore level, or a cloth with its blood at gore off). The poster hangs it over the hall door: the settlement's 'known for' may change to your deed.",
+          "surfaces": [
+            "item",
+            "voxel trophy",
+            "identity.known_for.deed"
+          ]
+        }
+      ],
+      "changes": {
+        "outcomes_extra": [
+          {
+            "id": "beast_slain",
+            "consequence": "threat.leader_slain"
+          },
+          {
+            "id": "beast_spared",
+            "consequence": "threat.cleared_mercy"
+          }
+        ]
+      },
+      "links": "monsters notables + loot victim provenance; cultures epithet grammar; settlement identity"
+    },
+    {
+      "id": "contest_champion",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "opportunity",
+        "ambition_blocked"
+      ],
+      "weight": 1.2,
+      "preconditions": [
+        {
+          "calendar": "a holiday or observance with activity contest or games within 3 days (data/cultures/*.json holidays, _observances.json)"
+        },
+        {
+          "exists": "$champion",
+          "filter": "a resident notable who has won it >= 2 times (Chronicle ContestWon) and is Bold or Ambitious >= 30"
+        }
+      ],
+      "slots": {
+        "$prize": "a real item or animal from settlement stock (a ram, a ham, a silver spoon)",
+        "$champion": "the reigning winner",
+        "$sponsor": "a giver who wants the champion beaten (rivalry, a wager, a grudge)"
+      },
+      "beats": [
+        {
+          "id": "boast",
+          "trigger": "open",
+          "doc": "$champion boasts at the inn; the prize is displayed in the square, garlanded.",
+          "surfaces": [
+            "bark",
+            "voxel prize"
+          ]
+        },
+        {
+          "id": "practice",
+          "trigger": "accept",
+          "doc": "Optional: practice with a local (raises the event skill for the day), or rig it (sabotage approach; judged through the canonical table).",
+          "surfaces": [
+            "dialogue",
+            "minigame hook"
+          ]
+        },
+        {
+          "id": "event",
+          "trigger": "holiday day",
+          "doc": "The contest runs as a real bubble event: wrestling uses brawl rules, races use the road graph, archery uses ranged. Crowd barks by trait.",
+          "surfaces": [
+            "crowd",
+            "barks"
+          ]
+        },
+        {
+          "id": "result",
+          "trigger": "resolution",
+          "doc": "Win: the prize is yours, fame local, $champion resents or admires you. Lose: $champion buys you a drink. Rigged and caught: infamy and a feud.",
+          "surfaces": [
+            "rumour",
+            "journal"
+          ]
+        }
+      ],
+      "changes": {
+        "outcomes_extra": [
+          {
+            "id": "contest_won",
+            "consequence": "template.rival_beaten"
+          },
+          {
+            "id": "contest_lost",
+            "consequence": "generic.moot_rival"
+          }
+        ]
+      },
+      "links": "cultures holidays/observances; combat brawl rules; deed judgement (sabotage)"
+    },
+    {
+      "id": "contest",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "opportunity",
+        "ambition_blocked",
+        "debt",
+        "feud"
+      ],
+      "weight": 1.0,
+      "preconditions": [
+        {
+          "calendar": "a holiday or observance with activity contest or games, or a market day or fortnight fair, within 3 days (data/cultures/*.json holidays, _observances.json)"
+        },
+        {
+          "exists": "$organiser",
+          "filter": "the reeve, guild warden, herald or tavern keeper who keeps the entry roll"
+        }
+      ],
+      "slots": {
+        "$prize": "a real item, animal or purse from settlement stock or the organiser's pocket (a ram, a cheese wheel, a silver cup, the wager pot)",
+        "$organiser": "keeps the roll, takes the entry fee and judges",
+        "$favourite": "the local favourite, a resident with the best skill for the event (promote a strong commoner if none)",
+        "$giver": "whoever wants the player to enter: kin of the debtor who needs the purse, one side of a feud settling it by contest, or the player alone (no giver)",
+        "$bookmaker": "optional: a Greedy resident taking bets (wager variant)",
+        "$cheat": "whoever fixed the contest (the briber, the sabotaging rival or $bookmaker); filled when the_fix fires"
+      },
+      "variants": [
+        {
+          "id": "fair_games",
+          "doc": "Market-day or holiday games: sheaf toss, greasy pole, archery at the butts, a footrace round the green. Open to anyone who pays a penny.",
+          "requires": "holiday, observance or market day"
+        },
+        {
+          "id": "tournament",
+          "doc": "A lord's tournament: jousting at the lists for gentry, a blunted-weapon melee for everyone else. Entry needs a sponsor or a coat of arms.",
+          "requires": "settlement has a seat type and a noble resident"
+        },
+        {
+          "id": "wager",
+          "doc": "A private wager: a horse race, a wrestling bout or a drinking match, staked with real coin. $bookmaker holds the pot; losers must pay.",
+          "requires": "$bookmaker exists or $giver is Greedy"
+        }
+      ],
+      "variant_draw": {
+        "stream": "QST_Beat",
+        "knob": "quests.density"
+      },
+      "beats": [
+        {
+          "id": "announce",
+          "trigger": "open",
+          "doc": "$organiser cries the contest in the square; the prize is on show and the entry roll is pinned up.",
+          "surfaces": [
+            "bark",
+            "notice_board",
+            "voxel prize"
+          ]
+        },
+        {
+          "id": "entry",
+          "trigger": "accept",
+          "doc": "The player signs the roll and pays the entry fee (fair_games, wager stake) or finds a sponsor (tournament).",
+          "surfaces": [
+            "dialogue",
+            "journal"
+          ]
+        },
+        {
+          "id": "the_fix",
+          "trigger": "talk to $bookmaker or enter the tavern the night before",
+          "doc": "Rumour that the contest is fixed: someone has bribed the judge, weighted a rival's sheaf, or paid $favourite to lose. The player can expose it, ignore it or join it.",
+          "surfaces": [
+            "rumour",
+            "dialogue"
+          ]
+        },
+        {
+          "id": "heats",
+          "trigger": "holiday day",
+          "doc": "The contest runs as a real bubble event: footraces use the road graph, wrestling and the melee use brawl rules, archery uses ranged. Crowd barks by trait.",
+          "surfaces": [
+            "crowd",
+            "barks"
+          ]
+        },
+        {
+          "id": "result",
+          "trigger": "resolution",
+          "doc": "Win: $organiser hands over the prize in front of the crowd and a ContestWon Event names the player. Lose: the crowd cheers $favourite. Rigged and caught: the prize is withheld and the cheat is pilloried.",
+          "surfaces": [
+            "rumour",
+            "journal",
+            "voxel prize"
+          ]
+        }
+      ],
+      "complications": [
+        {
+          "kind": "feud",
+          "when": "resolution",
+          "doc": "a sore loser's household accuses the winner of cheating (stronger if the fix was real)"
+        },
+        {
+          "kind": "debt",
+          "when": "resolution",
+          "doc": "wager variant: a loser cannot pay the stake and $bookmaker comes collecting"
+        },
+        {
+          "kind": "ambition_blocked",
+          "when": "resolution",
+          "doc": "$favourite, beaten, wants a rematch at the next holiday"
+        }
+      ],
+      "approaches": [
+        "compete (win it fair; practise the day before for a skill bonus)",
+        "sabotage (weight a rival's sheaf, loosen a girth strap; judged through the canonical table)",
+        "bribe (the judge or $favourite)",
+        "deceive (enter a ringer under your name)",
+        "expose (bring the fix to $organiser with a witness or the bribe coin)",
+        "back a champion (stake coin on $favourite or the player through $bookmaker)",
+        "decline (the contest runs without you)"
+      ],
+      "changes": {
+        "outcomes_extra": [
+          {
+            "id": "contest_won",
+            "consequence": "template.contest_won"
+          },
+          {
+            "id": "fix_exposed",
+            "consequence": "template.contest_fix_exposed"
+          },
+          {
+            "id": "cheat_caught",
+            "consequence": "template.contest_cheat_caught"
+          },
+          {
+            "id": "contest_lost",
+            "consequence": "generic.moot_rival"
+          }
+        ]
+      },
+      "links": "cultures holidays, observances and market days; combat brawl rules; deed judgement (sabotage, bribe); request.beat.contest giver lines"
+    },
+    {
+      "id": "treasure_rumour",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "opportunity",
+        "lost_item"
+      ],
+      "weight": 1.0,
+      "preconditions": [
+        {
+          "exists": "$hoard",
+          "filter": "an Item or hoard whose holder is a ruin/dungeon Site or a dead Person with no heir"
+        },
+        {
+          "exists": "$teller",
+          "filter": "a living Person with an Info row about $hoard (a grandparent, a drunk veteran, a grave robber)"
+        }
+      ],
+      "slots": {
+        "$map": "a document (dialogue documents) drawn by the author's traits: accurate if Honest, embellished if Boastful, wrong if Deceitful",
+        "$rival_party": "a party that learns of it at boil (rival_adventurer twist)"
+      },
+      "beats": [
+        {
+          "id": "tale",
+          "trigger": "open",
+          "doc": "$teller tells it for a drink; the map is half a map.",
+          "surfaces": [
+            "dialogue",
+            "document"
+          ]
+        },
+        {
+          "id": "other_half",
+          "trigger": "accept",
+          "doc": "The other half is held by someone with their own reasons (a lost_item hook, or a trade).",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "site",
+          "trigger": "arrive",
+          "doc": "The ruin is real; its history (Chronicle) explains why the treasure is there and who else died for it.",
+          "surfaces": [
+            "voxel ruin",
+            "remains"
+          ]
+        },
+        {
+          "id": "find",
+          "trigger": "resolution",
+          "doc": "The treasure is real, smaller than the story, and belonged to a named dead person whose kin may want it back (callback).",
+          "surfaces": [
+            "item",
+            "journal"
+          ]
+        }
+      ],
+      "changes": {
+        "outcomes_extra": [
+          {
+            "id": "treasure_found",
+            "consequence": "template.rival_beaten"
+          }
+        ]
+      },
+      "links": "Chronicle history; dialogue documents; monsters loot provenance"
+    },
+    {
+      "id": "misrule_crime_wave",
+      "modes": [
+        "twist"
+      ],
+      "applies_to": [
+        "lost_item",
+        "feud",
+        "debt",
+        "plot_forming"
+      ],
+      "weight": 0.8,
+      "preconditions": [
+        {
+          "calendar": "an inversion holiday is running (activity inversion: Misrule and similar, data/cultures/*.json)"
+        }
+      ],
+      "slots": {
+        "$lord_of_misrule": "the beggar crowned for the holiday (a real Person)"
+      },
+      "beats": [
+        {
+          "id": "decree",
+          "trigger": "open",
+          "doc": "$lord_of_misrule barks absurd decrees; thefts are easier (witness strength x0.5 per the holiday effect).",
+          "surfaces": [
+            "bark",
+            "crowd"
+          ]
+        },
+        {
+          "id": "cover",
+          "trigger": "boil",
+          "doc": "The real thief uses the holiday as cover; everyone blames the revellers.",
+          "surfaces": [
+            "rumour"
+          ]
+        },
+        {
+          "id": "crowned",
+          "trigger": "player infamy or fame is highest in town",
+          "doc": "The player may be crowned instead: three days of absurd authority (decrees are real, small policy changes that expire).",
+          "surfaces": [
+            "dialogue options",
+            "proclamation"
+          ]
+        }
+      ],
+      "changes": {},
+      "links": "cultures holidays (inversion); deed judgement witness strength"
+    },
+    {
+      "id": "bargain_night_vanishing",
+      "modes": [
+        "frame",
+        "twist"
+      ],
+      "applies_to": [
+        "missing_person"
+      ],
+      "weight": 0.9,
+      "preconditions": [
+        {
+          "calendar": "a holiday with a vanish effect (hedgefolk Bargain Night and kin) in the last 3 days"
+        },
+        {
+          "exists": "$vanished",
+          "filter": "a Person who made a bargain that night (a fey quirk, a debt bond, a wish at a fairy_ring POI)"
+        }
+      ],
+      "slots": {
+        "$bargainer": "who took them: a fey species notable, a hag, or simply a lover's boat (world state decides; never rolled)"
+      },
+      "beats": [
+        {
+          "id": "empty_bed",
+          "trigger": "open",
+          "doc": "The bed is made, the shoes are by the door, there is a ribbon tied to the gate.",
+          "surfaces": [
+            "interior",
+            "rumour"
+          ]
+        },
+        {
+          "id": "terms",
+          "trigger": "talk to a hedgefolk elder",
+          "doc": "Bargains have terms; terms have loopholes. The elder knows three.",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "ring",
+          "trigger": "arrive at the fairy_ring / the place",
+          "doc": "Whatever took them wants a trade: a name, a memory, a year, or a good joke.",
+          "surfaces": [
+            "dialogue options",
+            "whimsy"
+          ]
+        }
+      ],
+      "changes": {
+        "adds_approaches": [
+          "deceive",
+          "pay",
+          "mediate"
+        ]
+      },
+      "links": "cultures holidays; monsters fey species; dialogue quirk hooks"
+    }
+  ],
+  "cross_area_doc": "Reconciled 2026-12-10 (fun review S2): five templates tie quests to cultures (holidays, observances, epithets), monsters (named notables, loot provenance) and the Chronicle (ruins, treasure). See docs/DESIGN_DATA_INDEX.md causal map."
+}

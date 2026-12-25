@@ -1,0 +1,342 @@
+{
+  "schema": "realm-biome/1",
+  "id": "badlands",
+  "name": "Badlands",
+  "family": "arid",
+  "tagline": "Striped clay hoodoos, alkali flats and fossil beds; a crumbling maze where giants' bones surface.",
+  "rollout": "catalogue",
+  "default_weight": 0.8,
+  "habitability": 0.15,
+  "tone": {
+    "whimsy": 0.4,
+    "dread": 0.55
+  },
+  "placement": {
+    "temperature_c": [8, 22],
+    "rainfall": [0.05, 0.3],
+    "elevation_m": [100, 900],
+    "slope_max": 1.2,
+    "coast": "any",
+    "river": "any",
+    "adjacency": {
+      "prefers": ["redrock_canyon", "steppe"],
+      "avoids": ["deepwood"]
+    },
+    "min_patch_km2": 0.5,
+    "layer": "surface"
+  },
+  "terrain": {
+    "base_height_m": 250,
+    "relief_m": 80,
+    "roughness": 0.8,
+    "octaves": 6,
+    "domain_warp": 0.4,
+    "ridge": 0.6,
+    "terrace_m": 3.0,
+    "erosion": 1.0,
+    "features": ["hoodoos", "rills", "alkali_flats", "fossil_beds"],
+    "strata": [
+      {
+        "group": "band_cream",
+        "depth_m": 2
+      },
+      {
+        "group": "band_red",
+        "depth_m": 4
+      },
+      {
+        "group": "band_ochre",
+        "depth_m": 3
+      },
+      {
+        "group": "band_purple",
+        "depth_m": 4
+      },
+      {
+        "group": "clay_stripe",
+        "depth_m": 20
+      },
+      {
+        "group": "stone",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": ["pebble", "bone", "deadwood", "sand"],
+    "groups": {
+      "clay_stripe": {
+        "hex": ["#b85848", "#c08a40", "#e0d0b0", "#7a5a70", "#a8483a", "#d09a50"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      },
+      "alkali": {
+        "hex": ["#e8e4d8", "#dcd4c0", "#f0ece4"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SOIL"
+      },
+      "caprock": {
+        "hex": ["#5a5048", "#4a423a"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      },
+      "saltbush": {
+        "hex": ["#8a9a8a", "#9aa89a"],
+        "sway": 0.4,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "band_red": {
+        "hex": ["#a8483a", "#984034", "#b85848"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      },
+      "band_ochre": {
+        "hex": ["#c08a40", "#b07c38", "#d09a50"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      },
+      "band_purple": {
+        "hex": ["#7a5a70", "#6a4c62", "#8a6a80"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      },
+      "band_cream": {
+        "hex": ["#e0d0b0", "#d4c4a4", "#ece0c4"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      }
+    },
+    "roles": {
+      "top": "clay_stripe",
+      "sub": "band_red",
+      "deep": "band_purple",
+      "cliff": "band_red",
+      "path": "alkali",
+      "shore": "alkali",
+      "accent": "caprock"
+    }
+  },
+  "water": {
+    "tint": "#8a8a6a",
+    "clarity": 0.3,
+    "behaviour": "still",
+    "freezes_in_winter": false
+  },
+  "flora": [
+    {
+      "species": "saltbush",
+      "op": "bush",
+      "density_per_ha": 8,
+      "slope": [0, 0.5],
+      "wetness": [0, 0.4],
+      "altitude": [0, 1],
+      "cluster": 0.5,
+      "scale": [0.3, 0.5],
+      "palette": {
+        "bush": "saltbush"
+      }
+    },
+    {
+      "species": "bleached_snag",
+      "op": "dead",
+      "density_per_ha": 1,
+      "slope": [0, 0.5],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.3,
+      "scale": [0.8, 1.2]
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "alkali",
+      "density": 0.0,
+      "where": "flats_only"
+    },
+    {
+      "group": "bone",
+      "density": 0.003,
+      "where": "eroded_slopes"
+    }
+  ],
+  "fauna": {
+    "critters": ["lizard", "rattlesnake"],
+    "game": ["pronghorn"],
+    "birds": ["vulture", "hawk"]
+  },
+  "monsters": [
+    {
+      "species": "bone_dragon",
+      "weight": 1,
+      "family": "undead",
+      "lair": "dragon_skeleton",
+      "matter_hook": "fossil dragon animated by cults; sanctity shatters it",
+      "night_only": true
+    },
+    {
+      "species": "basilisk",
+      "weight": 1,
+      "family": "beast",
+      "lair": "cave_mouth",
+      "matter_hook": "petrifying gaze: turns soaked targets to stone",
+      "night_only": false
+    },
+    {
+      "species": "ghoul",
+      "weight": 2,
+      "family": "undead",
+      "lair": "bone_pit",
+      "matter_hook": "repelled by sanctity",
+      "night_only": true
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 6,
+      "cloudy": 3,
+      "drizzle": 0.5,
+      "rain": 0.6,
+      "downpour": 0.3,
+      "storm": 0.6
+    },
+    "fog": 0.05,
+    "wind_mult": 1.4,
+    "light_tint": "#fff0d8",
+    "sky_tint": "#8ab8e8",
+    "specials": [
+      {
+        "id": "dust_devil",
+        "weight": 0.4,
+        "doc": "whirlwinds carry dust"
+      },
+      {
+        "id": "gumbo_mud",
+        "weight": 0.3,
+        "doc": "after rain the clay becomes sticky mud"
+      }
+    ],
+    "season_amplitude": 1.0
+  },
+  "matter": {
+    "ambient_c": {
+      "day": 26,
+      "night": 6,
+      "season_swing": 14
+    },
+    "humidity": 0.15,
+    "ground_soak": 0.05,
+    "dry_rate_mult": 1.5,
+    "fire_spread_mult": 0.1,
+    "sanctity_bias": -0.1,
+    "notes": "Little fuel: fire barely spreads. Rain turns clay to gumbo mud."
+  },
+  "pois": [
+    {
+      "poi": "fossil_bed",
+      "weight": 5
+    },
+    {
+      "poi": "dragon_skeleton",
+      "weight": 2
+    },
+    {
+      "poi": "bone_pit",
+      "weight": 2
+    },
+    {
+      "poi": "gibbet_cage",
+      "weight": 1
+    },
+    {
+      "poi": "bandit_camp",
+      "weight": 2
+    },
+    {
+      "poi": "necromancer_tower",
+      "weight": 0.6
+    },
+    {
+      "poi": "sacrificial_altar",
+      "weight": 1
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["adobe", "found"],
+      "frame": "deadwood",
+      "roof": "adobe"
+    },
+    "foundation_type": "stone_footing",
+    "roof_styles": [
+      {
+        "style": "flat_mud",
+        "weight": 5
+      }
+    ],
+    "layout_bias": "fortified_compact",
+    "economy": {
+      "grain": 0.3,
+      "meat_fish": 0.6,
+      "timber": 0.1,
+      "stone": 1.0,
+      "iron": 0.5,
+      "cloth": 0.3,
+      "luxury": 0.6,
+      "extended": {
+        "fossils": 1.5,
+        "salts": 1.0
+      }
+    },
+    "special_buildings": ["fossil_hall", "cistern"],
+    "max_tier": "village",
+    "notes": ""
+  },
+  "quirks": [
+    {
+      "id": "crumbling_hoodoos",
+      "kind": "gameplay",
+      "doc": "Hoodoos shatter when struck hard (low hardness): collapses can bury foes.",
+      "systems": ["combat", "matter"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "hardness": 0.3
+      }
+    },
+    {
+      "id": "fossil_trade",
+      "kind": "gameplay",
+      "doc": "Fossils are a luxury good; scholars and cults compete for big finds.",
+      "systems": ["chronicle.economy", "chronicle.quests"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    },
+    {
+      "id": "gumbo",
+      "kind": "gameplay",
+      "doc": "After rain, clay becomes gumbo: movement x0.4 and carts stall for a day.",
+      "systems": ["weather", "player", "chronicle.economy"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "move_mult": 0.4
+      }
+    }
+  ],
+  "ambience": {
+    "music": ["dry_percussion", "bowed_bone"],
+    "day": ["wind_dry", "rattle"],
+    "night": ["coyote", "wind_moan"],
+    "tags": ["barren", "eerie"]
+  },
+  "distinct_from": "Multicolour striped clay maze; fossils and bone dragons; almost nothing burns.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

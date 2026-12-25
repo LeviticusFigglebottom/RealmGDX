@@ -1,0 +1,1532 @@
+{
+ "format": "realm-grammar/1",
+ "theme": "fantasy",
+ "area": "request",
+ "doc": "Requests: how people who want something ask for it (Situation + QuestInstance). Lines rise in desperation as the clock runs (situation.urgency), and beat templates colour the ask. A lying giver uses the same words as an honest one - plus their liar's tell.",
+ "symbols": {
+    "request.board": [
+      {"t": "It's on the board as \"{board.title}\"{board.where}, and there's {board.left}.", "when": ["board.left"]},
+      {"t": "Look for \"{board.title}\"{board.where} on the notice board. I make it {board.left}.", "when": ["board.left"], "tags": ["honest"]},
+      {"t": "They've written it up as \"{board.title}\"{board.where}, with {board.left}.", "when": ["board.left"], "tags": ["formal"]},
+      {"t": "The notice calls it \"{board.title}\"{board.where}, and I'd not wait, there's {board.left}.", "when": ["board.left"], "tags": ["nervous"]},
+      {"t": "You'll have walked past it on the board, \"{board.title}\"{board.where}. There's {board.left} to do it in.", "when": ["board.left"], "tags": ["folksy"]},
+      {"t": "\"{board.title}\"{board.where}, that's how it stands on the board, and there's {board.left}.", "when": ["board.left"], "tags": ["curt"]},
+      "It's on the board as \"{board.title}\"{board.where}.",
+      {"t": "You'll find it on the notice board, \"{board.title}\"{board.where}.", "when": ["!board.left"], "tags": ["calm"]},
+      {"t": "The clerk's put it up as \"{board.title}\"{board.where}.", "when": ["!board.left"], "tags": ["folksy"]},
+      {"t": "Read the notice, it says \"{board.title}\"{board.where}.", "when": ["!board.left"], "tags": ["curt"]}
+    ],
+  "request.hook": [
+   {
+    "t": "You look capable. Are you capable? Please say you're capable.",
+    "tags": [
+     "nervous",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "A word, {listener.address}, if you've a moment. I've a problem.",
+    "tags": [
+     "formal"
+    ]
+   },
+   {
+    "t": "You! You've a sword. Or at least boots. I need help.",
+    "tags": [
+     "curt",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Gods sent you. They must have. Nobody else has come.",
+    "tags": [
+     "pious",
+     "gloomy"
+    ]
+   },
+   {
+    "t": "There's coin in it, if you're the sort who likes coin.",
+    "tags": [
+     "greedy"
+    ]
+   },
+   "Could I trouble you? It's important.",
+      {"t": "Have you a pair of hands and an hour? I'm short of both.", "tags": ["folksy"]},
+      {"t": "I was going to ask the next honest face. You'll do.", "tags": ["warm"]},
+      {"t": "There's something that wants doing, and everyone here has a reason why it isn't them.", "tags": ["weary"]},
+      {"t": "I'll come straight to it, I need somebody.", "tags": ["curt"]},
+      {"t": "I've a piece of work going, and I'd sooner it went to someone who asks questions first.", "tags": ["sly"]},
+      {"t": "I've asked two people already. One laughed and one's hiding.", "tags": ["whimsy"]},
+      {"t": "There's work on my books with no name against it.", "w": 3, "when": ["speaker.job == clerk"]},
+      {"t": "I've more gate than guards, and there's a thing outside it that needs seeing to.", "w": 3, "when": ["speaker.role == role.guard"]},
+      {"t": "You've come at a good time. Good for me, I mean.", "tags": ["honest"]},
+      {"t": "It isn't a grand sort of errand, but it matters to somebody.", "tags": ["humble"]}
+    ],
+  "request.offer": [
+   "#request.kind# #request.urgency# #request.reward#",
+   {
+    "t": "#request.kind# #request.reward#",
+    "when": [
+     "situation.urgency < 0.4"
+    ]
+   },
+   {
+    "t": "#request.urgency# #request.kind# #request.reward#",
+    "when": [
+     "situation.urgency >= 0.7"
+    ]
+   },
+   {
+    "t": "#request.kind# I can pay. #request.reward#"
+   },
+   {
+    "t": "Here's the thing. #request.kind# #request.reward#",
+    "tags": [
+     "chatty"
+    ]
+   },
+   {
+    "t": "#request.kind# Will you? #request.reward#",
+    "tags": [
+     "humble"
+    ]
+   },
+   {
+    "t": "Listen. #request.kind# #request.urgency#",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "#request.kind# #request.deadline_named# #request.reward#",
+    "when": [
+     "situation.days_left > 0"
+    ]
+   }
+  ],
+  "request.kind": [
+   {
+    "t": "#request.kind.shortage#",
+    "when": [
+     "situation.kind == shortage"
+    ]
+   },
+   {
+    "t": "#request.kind.feud#",
+    "when": [
+     "situation.kind == feud"
+    ]
+   },
+   {
+    "t": "#request.kind.threat#",
+    "when": [
+     "situation.kind == threat"
+    ]
+   },
+   {
+    "t": "#request.kind.debt#",
+    "when": [
+     "situation.kind == debt"
+    ]
+   },
+   {
+    "t": "#request.kind.missing_person#",
+    "when": [
+     "situation.kind == missing_person"
+    ]
+   },
+   {
+    "t": "#request.kind.succession#",
+    "when": [
+     "situation.kind == succession"
+    ]
+   },
+   {
+    "t": "#request.kind.plot_forming#",
+    "when": [
+     "situation.kind == plot_forming"
+    ]
+   },
+   {
+    "t": "#request.kind.caravan_missing#",
+    "when": [
+     "situation.kind == caravan_missing"
+    ]
+   },
+   {
+    "t": "#request.kind.ambition_blocked#",
+    "when": [
+     "situation.kind == ambition_blocked"
+    ]
+   },
+   {
+    "t": "#request.kind.heresy#",
+    "when": [
+     "situation.kind == heresy"
+    ]
+   },
+   {
+    "t": "#request.kind.siege#",
+    "when": [
+     "situation.kind == siege"
+    ]
+   },
+   {
+    "t": "#request.kind.lost_item#",
+    "when": [
+     "situation.kind == lost_item"
+    ]
+   },
+   {
+    "t": "#request.kind.fire#",
+    "when": [
+     "situation.kind == fire"
+    ]
+   },
+   "There's trouble, and I need it gone."
+  ],
+  "request.kind.shortage": [
+   "We're out of {situation.subject|noun}. If someone could bring a cartload before the week's out, they'd be a hero.",
+   {
+    "t": "The bins are bare. My little ones are eating soup made of soup. Find us {situation.subject|noun}, anywhere.",
+    "tags": [
+     "whimsy",
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Somebody's hoarding {situation.subject|noun}. Find out who. Make them share.",
+    "tags": [
+     "menacing",
+     "scheming"
+    ]
+   },
+   "The cellar's empty and the cart's not coming. Find {situation.subject|noun} - buy it, beg it, I won't ask.",
+   {
+    "t": "We've been eating the seed grain. You know what that means come spring.",
+    "tags": [
+     "dark",
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Bring {situation.subject|noun}. Even a little. Children don't understand 'later'.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "The factor's sitting on a barn of {situation.subject|noun} waiting for the price to climb. Change his mind.",
+    "tags": [
+     "menacing",
+     "scheming"
+    ]
+   },
+   {
+    "t": "A wagon of {situation.subject|noun} and I'll name my next goat after you.",
+    "tags": [
+     "whimsy"
+    ]
+   }
+  ],
+  "request.kind.feud": [
+   "Me and {situation.subject} - it's gone too far. Somebody's going to get hurt. Maybe you could talk sense into them.",
+   {
+    "t": "{situation.subject} wronged my family. I want it put right. However you put it right is your business.",
+    "tags": [
+     "menacing",
+     "dark"
+    ]
+   },
+   {
+    "t": "The feud with {situation.subject} started over a goat. The goat's long dead. The feud isn't.",
+    "tags": [
+     "whimsy"
+    ]
+   },
+   "They've been at each other since before I was born. Make it stop - one way or another.",
+   {
+    "t": "Last night they burned our rick. Tonight it's their turn. Somebody has to break it.",
+    "tags": [
+     "menacing"
+    ]
+   },
+   {
+    "t": "Talk to them. They'll not hear it from family.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "I want them shamed. Not dead. Well. Shamed first.",
+    "tags": [
+     "menacing",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Bring both of them to the table, and I'll pay for the ale.",
+    "tags": [
+     "generous",
+     "folksy"
+    ]
+   }
+  ],
+  "request.kind.threat": [
+   "Something's come down from {situation.place}. It's taken sheep, and now it's taken a man. Kill it, drive it off - just stop it.",
+   {
+    "t": "There's a nest of something at {situation.place}. We hear it at night. Scratching. Laughing, maybe.",
+    "tags": [
+     "dark",
+     "nervous"
+    ]
+   },
+   {
+    "t": "The beasts at {situation.place} need clearing out. The lord won't send soldiers for peasants. You're not a soldier. Good.",
+    "tags": [
+     "profane",
+     "curt"
+    ]
+   },
+   {
+    "t": "Whatever's at {situation.place} has a taste for us now. Go and take the taste away.",
+    "tags": [
+     "dark"
+    ]
+   },
+   {
+    "t": "Our dogs won't go past the gate. Our dogs. I've seen them fight a bear.",
+    "tags": [
+     "nervous",
+     "folksy"
+    ]
+   },
+   {
+    "t": "Bring back proof. A head, a tail, a claw. People won't sleep till they see it.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "The watch has three old men and a spear. Help them.",
+    "tags": [
+     "weary",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "It took the miller's lad. I want it to know it made a mistake.",
+    "tags": [
+     "menacing"
+    ]
+   }
+  ],
+  "request.kind.debt": [
+   "{situation.subject} owes me, and won't pay. Get my coin back and you'll have a share.",
+   {
+    "t": "I owe money to dangerous people. If you could... speak to them. Or speak to them with a sword.",
+    "tags": [
+     "nervous",
+     "dark"
+    ]
+   },
+   {
+    "t": "A debt's a debt. Collect it. Fingers optional.",
+    "tags": [
+     "menacing",
+     "gore_low"
+    ]
+   },
+   {
+    "t": "I owe more than I own. Help me pay - or help me not have to.",
+    "tags": [
+     "honest"
+    ]
+   },
+   {
+    "t": "The moneylender's men come Moonday. I'd rather they found nothing to take.",
+    "tags": [
+     "sly"
+    ]
+   },
+   {
+    "t": "Work it off with me. Two backs make lighter labour.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "Talk to him for me. He likes strangers. He hates me.",
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "If I lose the house, my father's ghost will never forgive me. He's very particular.",
+    "tags": [
+     "whimsy"
+    ]
+   }
+  ],
+  "request.kind.missing_person": [
+   "My {situation.subject_bond}, {situation.subject}, went to {situation.place} and never came back. Please. Please find them.",
+   {
+    "t": "{situation.subject} is missing. I keep a lamp in the window. Bring them home, or bring me news. Even bad news.",
+    "tags": [
+     "warm",
+     "gloomy"
+    ]
+   },
+   {
+    "t": "{situation.subject} ran off. Probably with that minstrel. Find them, drag them back by the ear.",
+    "tags": [
+     "menacing",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Find {situation.subject}. Alive, I pray. Otherwise... I need to know.",
+    "tags": [
+     "dark"
+    ]
+   },
+   {
+    "t": "{situation.subject} took the east road and not even the dog came back.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Someone saw {situation.subject} with strangers. Find the strangers.",
+    "tags": [
+     "menacing"
+    ]
+   },
+   {
+    "t": "Bring them home. Tell them nobody's angry. I'm angry. Tell them anyway.",
+    "tags": [
+     "warm",
+     "menacing"
+    ]
+   },
+   {
+    "t": "There's a candle in the window for {situation.subject}. I'd like to blow it out.",
+    "tags": [
+     "gloomy",
+     "warm"
+    ]
+   }
+  ],
+  "request.kind.succession": [
+   "When the old lord dies there'll be blood. I'd like it to be the right blood. Help my candidate.",
+   {
+    "t": "The seat's empty, and {situation.subject} means to have it. Help them, and you'll be remembered.",
+    "tags": [
+     "scheming",
+     "formal"
+    ]
+   },
+   {
+    "t": "Whoever sits that chair next decides if we eat. Help the right one sit.",
+    "tags": [
+     "scheming"
+    ]
+   },
+   {
+    "t": "Carry a letter. Don't read it. Don't lose it. Don't be seen.",
+    "tags": [
+     "curt",
+     "sly"
+    ]
+   },
+   {
+    "t": "The other claimant has a cousin in the guard. We need friends too.",
+    "tags": [
+     "scheming"
+    ]
+   },
+   {
+    "t": "The old lord named an heir before he died. Find the paper that says so.",
+    "tags": [
+     "learned"
+    ]
+   },
+   {
+    "t": "Find out which way the guard captain leans. Then lean them our way.",
+    "tags": [
+     "scheming",
+     "sly"
+    ]
+   },
+   {
+    "t": "There's a will. There's always a will. Someone's hidden it.",
+    "tags": [
+     "learned",
+     "nervous"
+    ]
+   },
+   {
+    "t": "When the bells ring for the old lord, I want our banner hung first.",
+    "tags": [
+     "loyal",
+     "boastful"
+    ]
+   }
+  ],
+  "request.kind.plot_forming": [
+   "There's a plot. I know it. Find proof and the Crown will reward you. Or the plotters will, if you prefer.",
+   {
+    "t": "Someone's meeting in the cellar of {situation.place} after curfew. Find out who. Quietly.",
+    "tags": [
+     "sly",
+     "scheming"
+    ]
+   },
+   {
+    "t": "Something's being planned. I want to know what before it happens to me.",
+    "tags": [
+     "nervous",
+     "scheming"
+    ]
+   },
+   {
+    "t": "Follow them on Thursday night. See who they meet.",
+    "tags": [
+     "sly"
+    ]
+   },
+   {
+    "t": "Somebody's buying spears. Find out who's paying.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "If there's a knife coming, I'd like to see it first.",
+    "tags": [
+     "dark"
+    ]
+   },
+   {
+    "t": "Too many cloaks in the tavern lately. Too many whispers. Count them for me.",
+    "tags": [
+     "sly",
+     "gossip"
+    ]
+   },
+   {
+    "t": "Three people asked me the steward's hours today. Nobody asks that.",
+    "tags": [
+     "nervous",
+     "learned"
+    ]
+   },
+   {
+    "t": "Find the letter they're passing round. Then find who wrote it.",
+    "tags": [
+     "curt",
+     "scheming"
+    ]
+   }
+  ],
+  "request.kind.caravan_missing": [
+   "The caravan from {situation.place} is a week late. My whole year's in those wagons. Find it.",
+   {
+    "t": "Wagons don't vanish. Bandits do the vanishing. Find the wagons and you'll find the bandits.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "My wagons left {situation.place} a week back. Find them - or what's left.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "Everything I own was on those carts. Everything. And my good hat.",
+    "tags": [
+     "whimsy",
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Bring the cargo back and the drivers too, if they're breathing.",
+    "tags": [
+     "dark"
+    ]
+   },
+   {
+    "t": "{situation.rival} rode out after it already. I'd rather you got there first.",
+    "tags": [
+     "scheming"
+    ]
+   },
+   {
+    "t": "The last trader through said he saw smoke on the road. Smoke and crows.",
+    "tags": [
+     "dark",
+     "gossip"
+    ]
+   },
+   {
+    "t": "Find the drivers. One of them owes me a song and two silver.",
+    "tags": [
+     "whimsy",
+     "greedy"
+    ]
+   },
+   {
+    "t": "If the mules came home without the wagons, I'll know who to blame.",
+    "tags": [
+     "menacing",
+     "sly"
+    ]
+   }
+  ],
+  "request.kind.ambition_blocked": [
+   "I've waited years for my chance and {situation.subject} keeps blocking me. Help me get round them. Or over them.",
+   {
+    "t": "Everyone says I'm not fit for it. Prove them wrong for me.",
+    "tags": [
+     "nervous",
+     "boastful"
+    ]
+   },
+   {
+    "t": "There's one thing standing between me and what I've earned. Move it.",
+    "tags": [
+     "boastful"
+    ]
+   },
+   {
+    "t": "Persuade them to sell. Persuade them gently. Then less gently.",
+    "tags": [
+     "menacing",
+     "sly"
+    ]
+   },
+   {
+    "t": "I've waited twenty years. I can wait a week. Not two.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Find what they want more than the mill. Everyone wants something more.",
+    "tags": [
+     "scheming",
+     "learned"
+    ]
+   },
+   {
+    "t": "They laugh at me in the hall. I'd like them to stop laughing. Help me with that.",
+    "tags": [
+     "hot",
+     "boastful"
+    ]
+   },
+   {
+    "t": "Get me one seat at the right table. I'll do the rest. I'll do all the rest.",
+    "tags": [
+     "scheming"
+    ]
+   },
+   {
+    "t": "My grandfather nearly had it. My father nearly had it. I'm done with nearly.",
+    "tags": [
+     "weary",
+     "loyal"
+    ]
+   }
+  ],
+  "request.kind.heresy": [
+   "There's heresy in {situation.place}. The temple wants names.",
+   {
+    "t": "Some poor souls are praying to the wrong gods. The priests will burn them if they're found. Warn them? Or turn them in. I can't choose.",
+    "tags": [
+     "warm",
+     "dark"
+    ]
+   },
+   {
+    "t": "There's a preacher at the stones saying things. Find out what. Then decide what to do.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "Bring me the pamphlets. All of them. And the printer, if you can.",
+    "tags": [
+     "cold",
+     "pious"
+    ]
+   },
+   {
+    "t": "They're not wicked. Just wrong. Help them be quietly wrong somewhere else.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "The temple wants names. I want no one hanged. Help me with both.",
+    "tags": [
+     "honest",
+     "nervous"
+    ]
+   },
+   {
+    "t": "The new hymn has a verse the priests don't like. Find out who wrote it.",
+    "tags": [
+     "learned",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Someone's leaving offerings at the old stones again. Nobody admits a thing.",
+    "tags": [
+     "gossip",
+     "pious"
+    ]
+   },
+   {
+    "t": "Heretics or neighbours. Today it's hard to tell the difference.",
+    "tags": [
+     "weary",
+     "dark"
+    ]
+   }
+  ],
+  "request.kind.siege": [
+   "The army's around {situation.place}. My family's inside. Get a message through. Get food through. Get anything through.",
+   {
+    "t": "Break the siege and every bell in the province rings for you.",
+    "tags": [
+     "brave",
+     "formal"
+    ]
+   },
+   {
+    "t": "Get word out. Get food in. Either, both, I don't care which first.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "There's a postern by the tannery. Nobody watches it because of the smell.",
+    "tags": [
+     "sly",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "The well's going bad. Find another, or a way to the river.",
+    "tags": [
+     "dark"
+    ]
+   },
+   {
+    "t": "If you can burn their siege tower, the town will name a street after you. A small street.",
+    "tags": [
+     "whimsy",
+     "menacing"
+    ]
+   },
+   {
+    "t": "They're starving us slow. I'd rather they tried it fast. Help us last.",
+    "tags": [
+     "gloomy",
+     "brave"
+    ]
+   },
+   {
+    "t": "Find a guide who knows the old drains. Pay them. Pay them double.",
+    "tags": [
+     "sly",
+     "greedy"
+    ]
+   },
+   {
+    "t": "Every night they sing outside the walls. I want them to stop singing.",
+    "tags": [
+     "dark",
+     "menacing"
+    ]
+   }
+  ],
+  "request.kind.lost_item": [
+   "My family's {situation.subject|noun} - it's been taken. Bring it back. It's not worth much. It's worth everything.",
+   {
+    "t": "Somebody stole the {situation.subject|noun}. I have suspicions. I always have suspicions.",
+    "tags": [
+     "scheming",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "It's worth nothing to anyone but me. Which is why I'll pay anything.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "A fence in town has it, I'd swear. Get it back. Buy it, take it, I won't ask.",
+    "tags": [
+     "sly"
+    ]
+   },
+   {
+    "t": "Bring it back before my wife notices. She notices everything.",
+    "tags": [
+     "whimsy",
+     "nervous"
+    ]
+   },
+   {
+    "t": "It was my father's and his father's. I'll not be the one who lost it.",
+    "tags": [
+     "loyal"
+    ]
+   },
+   {
+    "t": "It was in the chest last night. The chest was locked. I had the key. Explain that.",
+    "tags": [
+     "whimsy",
+     "nervous"
+    ]
+   },
+   {
+    "t": "Find it and I'll stop accusing my brother. He'd like that very much.",
+    "tags": [
+     "whimsy",
+     "honest"
+    ]
+   },
+   {
+    "t": "It's small, it's silver, and it hums at night. Don't ask about the humming.",
+    "tags": [
+     "whimsy",
+     "dark"
+    ]
+   }
+  ],
+  "request.kind.fire": [
+   "The fire's spreading! Help the bucket chain or help pull down the next house - just help!",
+   {
+    "t": "The well's that way! Every pair of hands counts!",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "Buckets! Grab one! We'll talk money after!",
+    "tags": [
+     "curt",
+     "brave"
+    ]
+   },
+   {
+    "t": "Help us cut it off at the lane - pull the shed down!",
+    "tags": [
+     "brave"
+    ]
+   },
+   {
+    "t": "Somebody set it. Find them when it's out.",
+    "tags": [
+     "menacing"
+    ]
+   },
+   {
+    "t": "My children are inside! Please!",
+    "tags": [
+     "nervous",
+     "dark"
+    ]
+   },
+   {
+    "t": "Get the old folk out of the almshouse! They can't run!",
+    "tags": [
+     "warm",
+     "brave"
+    ]
+   },
+   {
+    "t": "Ring the bell! Then help me with this door!",
+    "tags": [
+     "curt",
+     "brave"
+    ]
+   },
+   {
+    "t": "The wind's turning! It'll take the whole street!",
+    "tags": [
+     "nervous",
+     "gloomy"
+    ]
+   }
+  ],
+  "request.urgency": [
+   {
+    "t": "There's still time. A little.",
+    "when": [
+     "situation.urgency < 0.4"
+    ]
+   },
+   {
+    "t": "It can't wait long.",
+    "when": [
+     "situation.urgency >= 0.4",
+     "situation.urgency < 0.7"
+    ]
+   },
+   {
+    "t": "We've {situation.days_left} days at most.",
+    "when": [
+     "situation.days_left > 0",
+     "situation.urgency >= 0.4"
+    ]
+   },
+   {
+    "t": "Please. It's getting worse every day. You can see it, can't you?",
+    "when": [
+     "situation.urgency >= 0.7"
+    ],
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "I'm begging you. I've never begged anyone. I'm begging.",
+    "when": [
+     "situation.urgency >= 0.85"
+    ],
+    "tags": [
+     "humble"
+    ]
+   },
+   {
+    "t": "If you don't go today there'll be nothing left to save.",
+    "when": [
+     "situation.urgency >= 0.85"
+    ],
+    "tags": [
+     "dark"
+    ]
+   },
+   {
+    "t": "Every day you wait costs us.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "situation.urgency >= 0.4",
+     "situation.urgency < 0.7"
+    ]
+   },
+   {
+    "t": "The crows are already circling, and I don't mean it kindly.",
+    "tags": [
+     "dark"
+    ],
+    "when": [
+     "situation.urgency >= 0.7"
+    ]
+   },
+   ""
+  ],
+  "request.reward": [
+   "I'll pay {situation.reward}.",
+   {
+    "t": "There's {situation.reward} for you. It's all I have.",
+    "tags": [
+     "generous",
+     "gloomy"
+    ]
+   },
+   {
+    "t": "{situation.reward}. And my eternal gratitude, which is worth less.",
+    "tags": [
+     "whimsy"
+    ]
+   },
+   {
+    "t": "{situation.reward}, half now - no, all after. All after.",
+    "tags": [
+     "greedy",
+     "sly"
+    ]
+   },
+   {
+    "t": "I can't pay much. {situation.reward}. And a pie.",
+    "tags": [
+     "warm",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "The gods will reward you. And so will I: {situation.reward}.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "{situation.reward}, and you can keep the mule.",
+    "tags": [
+     "whimsy",
+     "generous"
+    ]
+   },
+   {
+    "t": "{situation.reward}. Counted twice, so don't haggle.",
+    "tags": [
+     "curt",
+     "greedy"
+    ]
+   },
+   {
+    "t": "{situation.reward}, and I'll say nice things about you at your funeral.",
+    "tags": [
+     "dark",
+     "whimsy"
+    ]
+   }
+  ],
+  "request.accepted": [
+   "Thank you. Thank you!",
+   {
+    "t": "Gods bless you.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "Don't die. That'd be awkward.",
+    "tags": [
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Good. Go. Now.",
+    "tags": [
+     "curt"
+    ]
+   }
+  ],
+  "request.declined": [
+   "I see. Well. I'll find someone. Someone.",
+   {
+    "t": "Coward.",
+    "tags": [
+     "menacing",
+     "sneer"
+    ]
+   },
+   {
+    "t": "Of course. Why would you? Why would anyone?",
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "If you change your mind, I'll be here. Waiting. Possibly dead.",
+    "tags": [
+     "dark",
+     "whimsy"
+    ]
+   }
+  ],
+  "request.redirect": [
+   "Not me, but {situation.giver} at the {situation.giver_place|noun} is desperate for help.",
+   {
+    "t": "Ask {situation.giver}. They've been pestering everyone.",
+    "tags": [
+     "gossip"
+    ]
+   },
+   {
+    "t": "Try the guild. Or the temple. Or {situation.giver}, who never shuts up about it.",
+    "tags": [
+     "whimsy"
+    ]
+   }
+  ],
+  "request.nothing": [
+   "Nothing for you, sorry.",
+   {
+    "t": "No work. Try the next town.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "Work? I've barely got work for myself.",
+    "tags": [
+     "weary"
+    ]
+   }
+  ],
+  "request.moot": [
+   "Oh - it's been dealt with. {situation.solver} sorted it. You're too late.",
+   {
+    "t": "Never mind. Someone else did it. Got the reward and all.",
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Too late, {listener.address}. It ended badly. Don't ask.",
+    "tags": [
+     "dark"
+    ],
+    "when": [
+     "situation.failed"
+    ]
+   }
+  ],
+  "request.progress": [
+   "Any news? Anything?",
+   {
+    "t": "Well? Is it done?",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "I've been praying for you. Hope it's helping.",
+    "tags": [
+     "pious",
+     "warm"
+    ]
+   }
+  ],
+  "request.thanks": [
+   "You did it! I'll tell everyone.",
+   {
+    "t": "Here's your due. You've earned it twice.",
+    "tags": [
+     "generous"
+    ]
+   },
+   {
+    "t": "Gods smile on you. I certainly do.",
+    "tags": [
+     "pious",
+     "warm"
+    ]
+   },
+   {
+    "t": "Well done. Here. Count it if you like. I would.",
+    "tags": [
+     "greedy",
+     "honest"
+    ]
+   }
+  ],
+  "request.beat.lying_giver": [
+   {
+    "t": "And they're dangerous - armed, cruel, the lot. Don't listen to a word they say.",
+    "tags": [
+     "sly"
+    ]
+   },
+   {
+    "t": "Oh, it's simple. Nothing more to it. Nothing at all.",
+    "tags": [
+     "sly"
+    ]
+   },
+   {
+    "t": "Honestly, it's my property by rights. Everyone knows that.",
+    "tags": [
+     "sly",
+     "greedy"
+    ]
+   },
+   {
+    "t": "I'd go myself, only my knee. Yes. My knee.",
+    "tags": [
+     "sly",
+     "whimsy"
+    ]
+   }
+  ],
+  "request.beat.sympathetic_target": [
+   "They're bandits, aye. Though some say they were soldiers once, who came home to nothing.",
+   {
+    "t": "They've families out there, I hear. Doesn't matter. Does it?",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Mind, they're not wicked. Just in the way.",
+    "tags": [
+     "honest",
+     "gloomy"
+    ]
+   },
+   {
+    "t": "They've children, I suppose. Everybody's got children.",
+    "tags": [
+     "weary"
+    ]
+   }
+  ],
+  "request.beat.third_party_opposes": [
+   "Mind, {situation.rival} wants the opposite, and pays better. Don't let them find you first.",
+   {
+    "t": "There's others interested. Be quick.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "Someone else wants this done the other way. They'll not be pleased with you.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "If {situation.rival} asks, you never met me.",
+    "tags": [
+     "sly"
+    ]
+   }
+  ],
+  "request.beat.cursed_item": [
+   "Don't hold it too long. It... does things. Gets into your dreams.",
+   {
+    "t": "Wrap it in linen before you touch it. Don't ask why. I did. I regret it.",
+    "tags": [
+     "dark",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Don't hold it longer than you must. It hums.",
+    "tags": [
+     "dark",
+     "nervous"
+    ]
+   },
+   {
+    "t": "It's perfectly ordinary. Don't look at it at night.",
+    "tags": [
+     "sly",
+     "whimsy"
+    ]
+   }
+  ],
+  "request.beat.trap_reward": [
+   "Come alone to collect your pay. Just you. Nobody else needs to know.",
+   {
+    "t": "Meet me at {situation.place} after dark for the reward. It's quieter there.",
+    "tags": [
+     "sly",
+     "dark"
+    ]
+   },
+   {
+    "t": "The pay's good. Too good? No such thing.",
+    "tags": [
+     "greedy",
+     "sly"
+    ]
+   },
+   {
+    "t": "Collect your reward at the old mill. After dark. Alone. It's simpler.",
+    "tags": [
+     "menacing"
+    ]
+   }
+  ],
+  "request.beat.doesnt_want_found": [
+   "They left a note. Said not to look. But they didn't mean it. They couldn't have.",
+   {
+    "t": "Some say they ran away on purpose. Nonsense. Who'd run from me?",
+    "tags": [
+     "boastful",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "If they ran, they ran from something. Bring them back anyway.",
+    "tags": [
+     "cold"
+    ]
+   },
+   {
+    "t": "Tell them we forgive them. Tell them whatever brings them home.",
+    "tags": [
+     "warm",
+     "sly"
+    ]
+   }
+  ],
+  "request.beat.rival_adventurer": [
+   {
+    "t": "Be quick. {situation.rival} took the same job an hour ago, and they don't stop for lunch.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "Whoever brings it first gets paid. I'm not running a charity for second place.",
+    "tags": [
+     "greedy"
+    ]
+   },
+   {
+    "t": "{situation.rival} swore they'd beat you there. Swore it on their mother. Their mother's alive and furious about it.",
+    "tags": [
+     "whimsy"
+    ]
+   }
+  ],
+  "request.beat.double_hire": [
+   {
+    "t": "I may have asked one or two others. Just to be sure.",
+    "tags": [
+     "sly",
+     "nervous"
+    ]
+   },
+   {
+    "t": "First back gets the purse. Fair's fair.",
+    "tags": [
+     "greedy"
+    ]
+   }
+  ],
+  "request.beat.hidden_culprit": [
+   {
+    "t": "Everyone says it's the obvious one. Everyone's usually wrong.",
+    "tags": [
+     "learned"
+    ]
+   },
+   {
+    "t": "Look closer to home than you'd like. I'm not saying whose.",
+    "tags": [
+     "sly",
+     "dark"
+    ]
+   }
+  ],
+  "request.beat.wrong_monster": [
+   {
+    "t": "Wolves, it was. Or bears. Something with teeth.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "The tracks don't match the stories. Make of that what you will.",
+    "tags": [
+     "learned",
+     "dark"
+    ]
+   }
+  ],
+  "request.beat.too_late_already": [
+   {
+    "t": "It may be too late. Go anyway. Someone should.",
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "If you find them... bring something back. Anything. For the grave.",
+    "tags": [
+     "dark",
+     "warm"
+    ]
+   }
+  ],
+  "request.beat.the_proud_refuse": [
+   {
+    "t": "They'll not thank you. Proud as goats. Help them anyway.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Don't tell them I sent you. They'd rather starve than owe me.",
+    "tags": [
+     "warm",
+     "sly"
+    ]
+   }
+  ],
+  "request.beat.ticking_hostage": [
+   {
+    "t": "They said dawn. It's past midnight. Please.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Every hour you stand here, they cut something. They sent a lock of hair. They'll send worse.",
+    "tags": [
+     "dark"
+    ]
+   }
+  ],
+  "request.beat.named_beast_bounty": [
+   {
+    "t": "They call it {situation.subject}. Took three farms. Took my brother on the fourth.",
+    "tags": [
+     "dark"
+    ]
+   },
+   {
+    "t": "There's a price on {situation.subject}'s head, and a bigger one on its hide.",
+    "tags": [
+     "greedy"
+    ]
+   },
+   {
+    "t": "The children have a skipping song about {situation.subject}. I want it to be a song about a dead thing.",
+    "tags": [
+     "dark",
+     "whimsy"
+    ]
+   }
+  ],
+  "request.beat.contest": [
+   {
+    "t": "There's a prize at the fair - a whole ram! - and the smith's won it six years running. Somebody beat him. Please.",
+    "tags": [
+     "whimsy",
+     "merry"
+    ]
+   },
+   {
+    "t": "Enter for us. Our village hasn't won since the bell tower fell.",
+    "tags": [
+     "folksy"
+    ]
+   }
+  ],
+  "request.beat.treasure_rumour": [
+   {
+    "t": "My grandfather swore there's silver in the old barrow. Grandfather swore a lot.",
+    "tags": [
+     "whimsy"
+    ]
+   },
+   {
+    "t": "I've a map. Half a map. A quarter. It's mostly a stain. But the stain's in the right place.",
+    "tags": [
+     "whimsy",
+     "sly"
+    ]
+   }
+  ],
+  "request.deadline_named": [
+   {
+    "t": "By {situation.due_day}. Not a day after.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "You've until {situation.due_day}. After that it won't matter.",
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "{situation.days_left} days. I counted them on the doorframe.",
+    "tags": [
+     "nervous",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Before the moon's full - that's {situation.due_day}.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "The magistrate decides on {situation.due_day}. Make it count.",
+    "tags": [
+     "formal"
+    ]
+   },
+   {
+    "t": "{situation.days_left} days, and the first one's already half gone.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "By {situation.due_day}, or I go myself, and I'm no good with a sword.",
+    "tags": [
+     "honest"
+    ]
+   },
+   {
+    "t": "{situation.due_day}. Write it down. Write it on your hand.",
+    "tags": [
+     "chatty"
+    ]
+   }
+  ],
+  "request.giver_pleads": [
+   {
+    "t": "I've asked everyone. You're the last door.",
+    "tags": [
+     "humble"
+    ]
+   },
+   {
+    "t": "Please. I'll pay double. I'll find it somewhere.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Look at me. Do I look like I sleep? I don't sleep.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "I can't do it alone. I've tried. Look at my hands.",
+    "tags": [
+     "honest"
+    ]
+   },
+   {
+    "t": "My mother would know what to do. My mother's dead. So I'm asking you.",
+    "tags": [
+     "gloomy",
+     "warm"
+    ]
+   },
+   {
+    "t": "I'll owe you. Me and mine, for as long as there's a me and mine.",
+    "tags": [
+     "loyal"
+    ]
+   },
+   {
+    "t": "Don't make me beg in the street. I will. I'll do it.",
+    "tags": [
+     "boastful",
+     "nervous"
+    ]
+   },
+   {
+    "t": "Please. Please. I don't have another word left.",
+    "tags": [
+     "dark"
+    ]
+   }
+  ]
+ },
+ "beat_coverage": "request.beat.<template_id> uses the quest template ids of data/quests/story_templates.json and dark_templates.json exactly. Templates without a request.beat symbol fall back to data/themes/fantasy/quests/text_templates.json <id>.<first beat> spoken by the giver. Reconciled 2026-12-10: giver_lies->lying_giver, third_party->third_party_opposes, reward_trap->trap_reward, does_not_want_finding->doesnt_want_found; added rival_adventurer, double_hire, hidden_culprit, wrong_monster, too_late_already, the_proud_refuse, ticking_hostage, named_beast_bounty, contest, treasure_rumour."
+}

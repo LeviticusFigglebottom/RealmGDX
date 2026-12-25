@@ -1,0 +1,315 @@
+{
+  "schema": "realm-biome/1",
+  "id": "archipelago",
+  "name": "Sea Stacks & Archipelago",
+  "family": "coastal",
+  "tagline": "Dozens of islets and stacks in a turquoise shallows; hermit chapels, bird colonies, boats and tidal causeways.",
+  "rollout": "catalogue",
+  "default_weight": 0.8,
+  "habitability": 0.45,
+  "tone": {
+    "whimsy": 0.8,
+    "dread": 0.3
+  },
+  "placement": {
+    "temperature_c": [5, 26],
+    "rainfall": [0.3, 0.9],
+    "elevation_m": [-20, 80],
+    "slope_max": 3.0,
+    "coast": "required",
+    "river": "any",
+    "adjacency": {
+      "prefers": ["coastal_cliffs", "mangrove"],
+      "avoids": []
+    },
+    "min_patch_km2": 2.0,
+    "layer": "surface"
+  },
+  "terrain": {
+    "base_height_m": -5,
+    "relief_m": 60,
+    "roughness": 0.6,
+    "octaves": 5,
+    "domain_warp": 0.5,
+    "ridge": 0.4,
+    "terrace_m": 0.0,
+    "erosion": 0.8,
+    "features": ["sea_stacks", "islets", "tidal_causeways", "skerries", "reefs"],
+    "strata": [
+      {
+        "group": "sand",
+        "depth_m": 1.0
+      },
+      {
+        "group": "cliffrock",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": ["sand", "pebble", "grass", "tuft", "stone", "plank", "rope"],
+    "groups": {
+      "cliffrock": {
+        "hex": ["#a89c84", "#b8ac94", "#988c76", "#c8bca4"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      },
+      "shellsand": {
+        "hex": ["#f0e6d0", "#e6dcc4", "#f8f0e0"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SOIL"
+      },
+      "turquoise_shallows": {
+        "hex": ["#3ac8c0", "#5ad8d0"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "GLASS"
+      },
+      "seagrass": {
+        "hex": ["#4a9a4a", "#5aaa54", "#3a8a40"],
+        "sway": 1.0,
+        "glow": false,
+        "surface": "GRASS"
+      },
+      "coral": {
+        "hex": ["#e87a6a", "#f0a080", "#c85a7a"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      }
+    },
+    "roles": {
+      "top": "seagrass",
+      "sub": "shellsand",
+      "deep": "cliffrock",
+      "cliff": "cliffrock",
+      "path": "shellsand",
+      "shore": "shellsand",
+      "accent": "coral"
+    }
+  },
+  "water": {
+    "tint": "#2ab8c8",
+    "clarity": 0.95,
+    "behaviour": "tidal",
+    "freezes_in_winter": false
+  },
+  "flora": [
+    {
+      "species": "windbent_pine",
+      "op": "pine",
+      "density_per_ha": 1,
+      "slope": [0, 1.0],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.5,
+      "scale": [0.5, 0.8],
+      "recipe": "pine op leaned 15 deg"
+    },
+    {
+      "species": "sea_bush",
+      "op": "bush",
+      "density_per_ha": 3,
+      "slope": [0, 0.6],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.4,
+      "scale": [0.4, 0.7]
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "seagrass",
+      "density": 0.6,
+      "where": "flat"
+    },
+    {
+      "group": "coral",
+      "density": 0.0,
+      "where": "shallows_floor"
+    },
+    {
+      "group": "turquoise_shallows",
+      "density": 0.25,
+      "where": "shallow_water"
+    }
+  ],
+  "fauna": {
+    "critters": ["crab", "seal", "dolphin"],
+    "game": ["goat"],
+    "birds": ["puffin", "tern", "gannet"]
+  },
+  "monsters": [
+    {
+      "species": "siren",
+      "weight": 2,
+      "family": "fey",
+      "lair": "skerry",
+      "matter_hook": "song charms boat crews",
+      "night_only": false
+    },
+    {
+      "species": "kraken_spawn",
+      "weight": 1,
+      "family": "aberration",
+      "lair": "deep_channel",
+      "matter_hook": "drags boats; Storm stuns it",
+      "night_only": false
+    },
+    {
+      "species": "pirates",
+      "weight": 3,
+      "family": "human",
+      "lair": "smugglers_cove",
+      "matter_hook": "faction raiders by boat",
+      "night_only": false
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 5,
+      "cloudy": 3,
+      "drizzle": 1,
+      "rain": 1,
+      "downpour": 0.5,
+      "storm": 0.8
+    },
+    "fog": 0.15,
+    "wind_mult": 1.8,
+    "light_tint": "#fff8f0",
+    "sky_tint": "#70c0f0",
+    "specials": [
+      {
+        "id": "squall",
+        "weight": 0.4,
+        "doc": "sudden squall line"
+      }
+    ],
+    "season_amplitude": 1.0
+  },
+  "matter": {
+    "ambient_c": {
+      "day": 20,
+      "night": 14,
+      "season_swing": 5
+    },
+    "humidity": 0.75,
+    "ground_soak": 0.4,
+    "dry_rate_mult": 1.2,
+    "fire_spread_mult": 0.8,
+    "sanctity_bias": 0.1,
+    "notes": "Island hermitages give small sanctity islands."
+  },
+  "pois": [
+    {
+      "poi": "lighthouse",
+      "weight": 3
+    },
+    {
+      "poi": "shipwreck",
+      "weight": 3
+    },
+    {
+      "poi": "natural_arch",
+      "weight": 3
+    },
+    {
+      "poi": "pirate_gibbets",
+      "weight": 1.5
+    },
+    {
+      "poi": "smugglers_cove",
+      "weight": 2
+    },
+    {
+      "poi": "hermit_cottage",
+      "weight": 2
+    },
+    {
+      "poi": "oracle_cave",
+      "weight": 1
+    },
+    {
+      "poi": "wayshrine",
+      "weight": 1.5
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["found", "plast"],
+      "frame": "plank",
+      "roof": "slate"
+    },
+    "foundation_type": "stone_footing",
+    "roof_styles": [
+      {
+        "style": "slate",
+        "weight": 3
+      },
+      {
+        "style": "tile_terracotta",
+        "weight": 3
+      },
+      {
+        "style": "thatch_roped",
+        "weight": 1
+      }
+    ],
+    "layout_bias": "island_cluster",
+    "economy": {
+      "grain": 0.3,
+      "meat_fish": 2.4,
+      "timber": 0.1,
+      "stone": 1.0,
+      "iron": 0.2,
+      "cloth": 0.4,
+      "luxury": 1.2,
+      "extended": {
+        "pearls": 1.5,
+        "fish": 2.0
+      }
+    },
+    "special_buildings": ["boat_shed", "beacon_tower", "island_chapel"],
+    "max_tier": "town",
+    "notes": "Villages on the larger isles; tidal causeways link them."
+  },
+  "quirks": [
+    {
+      "id": "boat_travel",
+      "kind": "gameplay",
+      "doc": "Most routes are by boat (a Party with its own encounters); tidal causeways at low tide.",
+      "systems": ["player", "chronicle.economy"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    },
+    {
+      "id": "clear_shallows",
+      "kind": "visual",
+      "doc": "Turquoise water with visible coral/sand floor (high clarity).",
+      "systems": ["terrain_fn"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    },
+    {
+      "id": "isle_isolation",
+      "kind": "gameplay",
+      "doc": "Rumours spread 0.5x between isles; each isle can have its own lord.",
+      "systems": ["chronicle.people", "chronicle.politics"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "rumor_mult": 0.5
+      }
+    }
+  ],
+  "ambience": {
+    "music": ["sea_shanty_bright", "whistle", "harp"],
+    "day": ["waves", "terns", "wind"],
+    "night": ["waves_soft", "seal_call"],
+    "tags": ["whimsical", "open"]
+  },
+  "distinct_from": "Turquoise shallows and dozens of stacks; boats and tides.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

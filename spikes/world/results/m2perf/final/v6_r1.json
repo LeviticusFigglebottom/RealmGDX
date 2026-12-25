@@ -1,0 +1,239 @@
+{
+  "options": {
+    "mode": "batch",
+    "budget": 0,
+    "fbudget": 0,
+    "mover": "voxel",
+    "collision": 1,
+    "verify": 0,
+    "ticks": 300,
+    "inc": 1,
+    "wcommit": 1
+  },
+  "physics_engine": "DEFAULT",
+  "origin": "(108, 37, 78)",
+  "input_md5": "b55dd4778a9b6687e600c90697527060",
+  "initial_collision_ms": 9.865,
+  "collision_triangles": 17156,
+  "roof_cell": "(64.0, 89.0, 64.0)",
+  "setup_ms": 176.687,
+  "scenario_ticks": {
+    "actors_move": {
+      "n": 300,
+      "min_ms": 0.214,
+      "median_ms": 0.639,
+      "p95_ms": 0.902,
+      "max_ms": 1.331,
+      "mean_ms": 0.617,
+      "total_ms": 185.063
+    },
+    "actors_sample": {
+      "n": 300,
+      "min_ms": 0.346,
+      "median_ms": 0.541,
+      "p95_ms": 0.81,
+      "max_ms": 1.072,
+      "mean_ms": 0.576,
+      "total_ms": 172.678
+    },
+    "sim_step": {
+      "n": 300,
+      "min_ms": 1.78,
+      "median_ms": 3.61,
+      "p95_ms": 4.068,
+      "max_ms": 4.319,
+      "mean_ms": 3.528,
+      "total_ms": 1058.435
+    },
+    "events": {
+      "n": 300,
+      "min_ms": 0.001,
+      "median_ms": 0.002,
+      "p95_ms": 0.014,
+      "max_ms": 1.031,
+      "mean_ms": 0.007,
+      "total_ms": 2.159
+    },
+    "remesh_voxel": {
+      "n": 300,
+      "min_ms": 0.628,
+      "median_ms": 6.719,
+      "p95_ms": 9.444,
+      "max_ms": 10.562,
+      "mean_ms": 6.763,
+      "total_ms": 2028.948
+    },
+    "remesh_fluid": {
+      "n": 300,
+      "min_ms": 0.0,
+      "median_ms": 0.0,
+      "p95_ms": 0.0,
+      "max_ms": 0.0,
+      "mean_ms": 0.0,
+      "total_ms": 0.0
+    },
+    "lights": {
+      "n": 300,
+      "min_ms": 0.012,
+      "median_ms": 0.02,
+      "p95_ms": 0.029,
+      "max_ms": 0.179,
+      "mean_ms": 0.021,
+      "total_ms": 6.268
+    },
+    "tick_total": {
+      "n": 300,
+      "min_ms": 4.117,
+      "median_ms": 12.211,
+      "p95_ms": 15.25,
+      "max_ms": 18.643,
+      "mean_ms": 12.209,
+      "total_ms": 3662.667
+    }
+  },
+  "settle_tick_total": {
+    "n": 60,
+    "min_ms": 2.814,
+    "median_ms": 3.124,
+    "p95_ms": 3.748,
+    "max_ms": 4.991,
+    "mean_ms": 3.188,
+    "total_ms": 191.293
+  },
+  "dirty_per_tick": {
+    "max": 6,
+    "mean": 3.9
+  },
+  "fluid_per_tick": {
+    "max": 16,
+    "mean": 13.96
+  },
+  "voxel_backlog": {
+    "max": 0,
+    "mean": 0.0
+  },
+  "fluid_backlog": {
+    "max": 0,
+    "mean": 0.0
+  },
+  "batch_worker_sum": {
+    "n": 300,
+    "min_ms": 4.401,
+    "median_ms": 48.013,
+    "p95_ms": 75.569,
+    "max_ms": 98.346,
+    "mean_ms": 47.474,
+    "total_ms": 14242.291
+  },
+  "batch_commit": {
+    "n": 300,
+    "min_ms": 0.008,
+    "median_ms": 0.035,
+    "p95_ms": 0.057,
+    "max_ms": 0.092,
+    "mean_ms": 0.036,
+    "total_ms": 10.941
+  },
+  "batch_kinds": {
+    "mesh": {
+      "sum": {
+        "n": 300,
+        "min_ms": 0.0,
+        "median_ms": 22.305,
+        "p95_ms": 39.454,
+        "max_ms": 49.402,
+        "mean_ms": 22.686,
+        "total_ms": 6805.903
+      },
+      "slowest_item": {
+        "n": 300,
+        "min_ms": 0.0,
+        "median_ms": 6.422,
+        "p95_ms": 8.808,
+        "max_ms": 9.856,
+        "mean_ms": 6.43,
+        "total_ms": 1928.883
+      }
+    },
+    "collision": {
+      "sum": {
+        "n": 300,
+        "min_ms": 0.0,
+        "median_ms": 5.216,
+        "p95_ms": 8.083,
+        "max_ms": 11.069,
+        "mean_ms": 5.012,
+        "total_ms": 1503.474
+      },
+      "slowest_item": {
+        "n": 300,
+        "min_ms": 0.0,
+        "median_ms": 1.494,
+        "p95_ms": 2.0,
+        "max_ms": 2.819,
+        "mean_ms": 1.477,
+        "total_ms": 443.188
+      }
+    },
+    "liquid": {
+      "sum": {
+        "n": 300,
+        "min_ms": 0.0,
+        "median_ms": 5.483,
+        "p95_ms": 13.246,
+        "max_ms": 24.066,
+        "mean_ms": 5.724,
+        "total_ms": 1717.307
+      },
+      "slowest_item": {
+        "n": 300,
+        "min_ms": 0.0,
+        "median_ms": 1.013,
+        "p95_ms": 4.061,
+        "max_ms": 7.825,
+        "mean_ms": 1.284,
+        "total_ms": 385.164
+      }
+    },
+    "gas": {
+      "sum": {
+        "n": 300,
+        "min_ms": 0.0,
+        "median_ms": 14.612,
+        "p95_ms": 19.379,
+        "max_ms": 25.086,
+        "mean_ms": 14.052,
+        "total_ms": 4215.607
+      },
+      "slowest_item": {
+        "n": 300,
+        "min_ms": 0.0,
+        "median_ms": 2.648,
+        "p95_ms": 3.528,
+        "max_ms": 4.743,
+        "mean_ms": 2.592,
+        "total_ms": 777.556
+      }
+    }
+  },
+  "voxel_mover_on_floor_mean": 0.837,
+  "state_md5": "937eb39fb437153c3b4b87b453b2eebb",
+  "voxels_md5": "e2bbf7feaf51dc0dc48919d6bc9563f0",
+  "census_end": {
+    "stone": 356569,
+    "dirt": 15138,
+    "foliage": 11267,
+    "air": 1067675,
+    "wood": 13774,
+    "water": 7951,
+    "ash": 651,
+    "sand": 1503,
+    "iron": 515,
+    "plaster": 3202,
+    "smoke": 67049,
+    "fire": 6756,
+    "glass": 483,
+    "thatch": 19605,
+    "steam": 726
+  }
+}

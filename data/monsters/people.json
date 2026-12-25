@@ -1,0 +1,2725 @@
+{
+ "format": "realm-monster-people",
+ "schema_version": 1,
+ "doc": "Human foes on the people's own figures (game/world/dungeons/person_foe.gd). species -> look (the coat names of data/creatures/<species>.json, so a leader is a leader in both) -> who he is (person: NpcAssembler.look_for), what he wears (kit: FigureSpec's pieces, with his own colour ramps, lit to dark, and a surface), accessories, face (sculpt), and what he holds (combat archetypes; `prop`/`off` from ai_props). A species or look with no row keeps its creature-kit body.",
+ "species": {
+  "bandit": {
+   "footpad": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "cord": true,
+      "half_mask": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#56603a",
+        "#444c2e",
+        "#333a23",
+        "#242918"
+       ],
+       7
+      ],
+      "rag": [
+       [
+        "#7a4a2a",
+        "#5f3920",
+        "#452918",
+        "#301c11"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "flanged_mace",
+    "tier": "iron",
+    "acc": {
+     "hat": "hood"
+    },
+    "person": {
+     "culture": "hearthfolk",
+     "wealth": "poor"
+    },
+    "sculpt": {}
+   },
+   "cutter": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "jerkin": "gear_hide",
+      "bracers": "gear_hide",
+      "cord": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#7a4a2a",
+        "#5f3920",
+        "#452918",
+        "#301c11"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "battle_axe",
+    "tier": "iron",
+    "acc": {
+     "hat": ""
+    },
+    "person": {
+     "culture": "fjordfolk"
+    },
+    "sculpt": {
+     "hair_style": "bald",
+     "beard": "full"
+    }
+   },
+   "poacher": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "jerkin": "gear_leather",
+      "mantle": "gear_moss",
+      "hood_roll": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#56603a",
+        "#444c2e",
+        "#333a23",
+        "#242918"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#56603a",
+        "#444c2e",
+        "#333a23",
+        "#242918"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "ash_spear",
+    "tier": "iron",
+    "acc": {
+     "feather": true,
+     "hat": "cap"
+    },
+    "person": {
+     "culture": "hedgefolk"
+    },
+    "sculpt": {}
+   },
+   "highwayman": {
+    "kit": {
+     "pieces": {
+      "boots": 3,
+      "half_mask": true,
+      "sash": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#cfc8b8",
+        "#a8a294",
+        "#7f7a70",
+        "#5a564f"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "rag": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "sash_cloth": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ],
+      "over": [
+       [
+        "#2f3d5a",
+        "#253047",
+        "#1b2335",
+        "#131826"
+       ],
+       7
+      ]
+     },
+     "over": "coat"
+    },
+    "weapon": "arming_sword",
+    "tier": "steel",
+    "acc": {
+     "feather": true,
+     "hat": "tricorne"
+    },
+    "person": {
+     "wealth": "wealthy"
+    },
+    "sculpt": {}
+   },
+   "baron": {
+    "kit": {
+     "pieces": {
+      "boots": 3,
+      "arms": "mail",
+      "mail_collar": true,
+      "mail_shirt": true,
+      "spaulder_r": 2,
+      "spaulder_l": 2
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#5a2030",
+        "#451824",
+        "#33121b",
+        "#240d13"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "fur": [
+       [
+        "#6a5a48",
+        "#524537",
+        "#3c3228",
+        "#29221b"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       7
+      ],
+      "metal": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ],
+      "over": [
+       [
+        "#5a2030",
+        "#451824",
+        "#33121b",
+        "#240d13"
+       ],
+       7
+      ]
+     },
+     "over": "fur_cloak"
+    },
+    "weapon": "bastard_longsword",
+    "tier": "steel",
+    "acc": {
+     "crown": true,
+     "hat": "circlet"
+    },
+    "person": {
+     "wealth": "noble",
+     "age_band": "elder",
+     "culture": "imperial"
+    },
+    "sculpt": {
+     "scar": true,
+     "beard": "full",
+     "hair_style": "long"
+    },
+    "scale": 1.05
+   }
+  },
+  "deserters": {
+   "pikeman": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "arms": "quilt",
+      "cord": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#b9b09a",
+        "#958d79",
+        "#706a5a",
+        "#4e4a3f"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ],
+      "padding": [
+       [
+        "#b9b09a",
+        "#958d79",
+        "#706a5a",
+        "#4e4a3f"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "halberd",
+    "tier": "iron",
+    "acc": {
+     "hat": "helmet"
+    },
+    "person": {
+     "culture": "imperial",
+     "role": "guard"
+    },
+    "sculpt": {}
+   },
+   "swordsman": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "arms": "quilt",
+      "mail_sleeve": true,
+      "mail_collar": true,
+      "badge": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#2f3d5a",
+        "#253047",
+        "#1b2335",
+        "#131826"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "arming_sword",
+    "tier": "iron",
+    "acc": {
+     "hat": "mail_coif"
+    },
+    "person": {
+     "culture": "imperial",
+     "role": "guard"
+    },
+    "sculpt": {},
+    "shield": "heater_shield"
+   },
+   "axeman": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "arms": "quilt",
+      "bracers": "gear_leather"
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "battle_axe",
+    "tier": "iron",
+    "acc": {
+     "hat": ""
+    },
+    "person": {
+     "culture": "fjordfolk"
+    },
+    "sculpt": {
+     "beard": "full",
+     "scar": true
+    }
+   },
+   "captain": {
+    "kit": {
+     "pieces": {
+      "boots": 3,
+      "arms": "mail",
+      "mail_collar": true,
+      "mail_shirt": true,
+      "sash": true,
+      "spaulder_r": 2,
+      "spaulder_l": 2,
+      "greaves": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ],
+      "metal": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ],
+      "over": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ]
+     },
+     "over": "cloak"
+    },
+    "weapon": "bastard_longsword",
+    "tier": "steel",
+    "acc": {
+     "hat": "nasal_helm"
+    },
+    "person": {
+     "wealth": "wealthy",
+     "culture": "imperial"
+    },
+    "sculpt": {
+     "eyepatch": true
+    }
+   }
+  },
+  "raiders": {
+   "veiled": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "sash": true,
+      "half_mask": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#c0a064",
+        "#9a7f4e",
+        "#745f3a",
+        "#524328"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#33427a",
+        "#28345f",
+        "#1d2646",
+        "#141a31"
+       ],
+       7
+      ],
+      "rag": [
+       [
+        "#33427a",
+        "#28345f",
+        "#1d2646",
+        "#141a31"
+       ],
+       7
+      ],
+      "sash_cloth": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ],
+      "over": [
+       [
+        "#c0a064",
+        "#9a7f4e",
+        "#745f3a",
+        "#524328"
+       ],
+       7
+      ]
+     },
+     "over": "wrap_coat"
+    },
+    "weapon": "falchion",
+    "tier": "steel",
+    "acc": {
+     "hat": "wrap"
+    },
+    "person": {
+     "culture": "wellfolk"
+    },
+    "sculpt": {
+     "always_mask": true
+    }
+   },
+   "lancer": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "sash": true,
+      "half_mask": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#cfc8b8",
+        "#a8a294",
+        "#7f7a70",
+        "#5a564f"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#c0a064",
+        "#9a7f4e",
+        "#745f3a",
+        "#524328"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ],
+      "rag": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ],
+      "sash_cloth": [
+       [
+        "#c0a064",
+        "#9a7f4e",
+        "#745f3a",
+        "#524328"
+       ],
+       7
+      ],
+      "over": [
+       [
+        "#cfc8b8",
+        "#a8a294",
+        "#7f7a70",
+        "#5a564f"
+       ],
+       7
+      ]
+     },
+     "over": "wrap_coat"
+    },
+    "weapon": "ash_spear",
+    "tier": "steel",
+    "acc": {
+     "hat": "wrap"
+    },
+    "person": {
+     "culture": "steppe_riders"
+    },
+    "sculpt": {
+     "always_mask": true
+    }
+   },
+   "bareheaded": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "sash": true,
+      "bracers": "gear_leather"
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#7a4a2a",
+        "#5f3920",
+        "#452918",
+        "#301c11"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#c0a064",
+        "#9a7f4e",
+        "#745f3a",
+        "#524328"
+       ],
+       7
+      ],
+      "sash_cloth": [
+       [
+        "#33427a",
+        "#28345f",
+        "#1d2646",
+        "#141a31"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#33427a",
+        "#28345f",
+        "#1d2646",
+        "#141a31"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "battle_axe",
+    "tier": "steel",
+    "acc": {
+     "hat": "kerchief"
+    },
+    "person": {
+     "culture": "wellfolk"
+    },
+    "sculpt": {
+     "beard": "full"
+    }
+   },
+   "chief": {
+    "kit": {
+     "pieces": {
+      "boots": 3,
+      "sash": true,
+      "mail_collar": true,
+      "arms": "mail"
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#cfc8b8",
+        "#a8a294",
+        "#7f7a70",
+        "#5a564f"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#c0a064",
+        "#9a7f4e",
+        "#745f3a",
+        "#524328"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#cfc8b8",
+        "#a8a294",
+        "#7f7a70",
+        "#5a564f"
+       ],
+       7
+      ],
+      "metal": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ],
+      "sash_cloth": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       7
+      ],
+      "over": [
+       [
+        "#2f5668",
+        "#25434f",
+        "#1b323c",
+        "#13232a"
+       ],
+       7
+      ]
+     },
+     "over": "cloak"
+    },
+    "weapon": "falchion",
+    "tier": "steel",
+    "acc": {
+     "hat": "plumed_wrap"
+    },
+    "person": {
+     "culture": "wellfolk",
+     "wealth": "noble"
+    },
+    "sculpt": {
+     "beard": "goatee"
+    },
+    "shield": "buckler",
+    "scale": 1.03
+   }
+  },
+  "pirates": {
+   "rigger": {
+    "kit": {
+     "pieces": {
+      "boots": 1,
+      "sash": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#cfc8b8",
+        "#a8a294",
+        "#7f7a70",
+        "#5a564f"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#2f5668",
+        "#25434f",
+        "#1b323c",
+        "#13232a"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ],
+      "sash_cloth": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ],
+      "trim": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "falchion",
+    "tier": "steel",
+    "acc": {
+     "hat": "kerchief"
+    },
+    "person": {
+     "culture": "fenfolk"
+    },
+    "sculpt": {}
+   },
+   "mate": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "jerkin": "gear_leather",
+      "sash": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#b9b09a",
+        "#958d79",
+        "#706a5a",
+        "#4e4a3f"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#2f3d5a",
+        "#253047",
+        "#1b2335",
+        "#131826"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "sash_cloth": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "battle_axe",
+    "tier": "steel",
+    "acc": {
+     "hat": "kerchief"
+    },
+    "person": {
+     "culture": "canopy_kin"
+    },
+    "sculpt": {
+     "beard": "full",
+     "eyepatch": true
+    }
+   },
+   "harpooner": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "bracers": "gear_hide",
+      "cord": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#2f5668",
+        "#25434f",
+        "#1b323c",
+        "#13232a"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#b9b09a",
+        "#958d79",
+        "#706a5a",
+        "#4e4a3f"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "ash_spear",
+    "tier": "steel",
+    "acc": {
+     "tattoo": 2,
+     "hat": ""
+    },
+    "person": {
+     "culture": "canopy_kin"
+    },
+    "sculpt": {
+     "hair_style": "bald"
+    }
+   },
+   "captain": {
+    "kit": {
+     "pieces": {
+      "boots": 3,
+      "sash": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#cfc8b8",
+        "#a8a294",
+        "#7f7a70",
+        "#5a564f"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "trim": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       7
+      ],
+      "metal": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ],
+      "sash_cloth": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       7
+      ],
+      "over": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ]
+     },
+     "over": "coat"
+    },
+    "weapon": "falchion",
+    "tier": "steel",
+    "acc": {
+     "feather": true,
+     "hat": "tricorne"
+    },
+    "person": {
+     "wealth": "wealthy"
+    },
+    "sculpt": {
+     "beard": "forked",
+     "hair_style": "long"
+    },
+    "scale": 1.03
+   }
+  },
+  "smugglers": {
+   "boatman": {
+    "kit": {
+     "pieces": {
+      "boots": 3,
+      "cord": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#5d5a36",
+        "#49472b",
+        "#363420",
+        "#252416"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#5d5a36",
+        "#49472b",
+        "#363420",
+        "#252416"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "ash_spear",
+    "tier": "steel",
+    "acc": {
+     "hat": "hood"
+    },
+    "person": {
+     "culture": "fenfolk"
+    },
+    "sculpt": {}
+   },
+   "carrier": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "jerkin": "gear_hide"
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "flanged_mace",
+    "tier": "steel",
+    "acc": {
+     "back": "sack",
+     "hat": "cap"
+    },
+    "person": {
+     "culture": "fenfolk"
+    },
+    "sculpt": {
+     "stout": 0.8,
+     "beard": "short"
+    }
+   },
+   "lookout": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "half_mask": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "rag": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "over": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ]
+     },
+     "over": "cloak"
+    },
+    "weapon": "rondel_dagger",
+    "tier": "steel",
+    "acc": {
+     "hat": "hood"
+    },
+    "person": {
+     "sex": "f"
+    },
+    "sculpt": {
+     "always_mask": true
+    }
+   },
+   "leader": {
+    "kit": {
+     "pieces": {
+      "boots": 3,
+      "sash": true,
+      "bracers": "gear_leather"
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#cfc8b8",
+        "#a8a294",
+        "#7f7a70",
+        "#5a564f"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ],
+      "sash_cloth": [
+       [
+        "#7a4a2a",
+        "#5f3920",
+        "#452918",
+        "#301c11"
+       ],
+       7
+      ],
+      "metal": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ],
+      "over": [
+       [
+        "#2f5a3c",
+        "#25472f",
+        "#1b3423",
+        "#132519"
+       ],
+       7
+      ]
+     },
+     "over": "cloak"
+    },
+    "weapon": "arming_sword",
+    "tier": "steel",
+    "acc": {
+     "hat": ""
+    },
+    "person": {
+     "sex": "f",
+     "wealth": "wealthy"
+    },
+    "sculpt": {
+     "hair": [
+      "#9a4426",
+      "#73301a",
+      "#4d1f11",
+      "#331509"
+     ],
+     "hair_style": "long"
+    }
+   }
+  },
+  "grave_robbers": {
+   "digger": {
+    "kit": {
+     "pieces": {
+      "boots": 3,
+      "cord": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "over": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ]
+     },
+     "over": "leather_apron"
+    },
+    "weapon": "flanged_mace",
+    "tier": "iron",
+    "acc": {
+     "back": "spade",
+     "hat": "cap"
+    },
+    "person": {
+     "wealth": "poor"
+    },
+    "sculpt": {
+     "beard": "short"
+    }
+   },
+   "boy": {
+    "kit": {
+     "pieces": {
+      "boots": 2
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "rondel_dagger",
+    "tier": "steel",
+    "acc": {
+     "hat": "hood"
+    },
+    "person": {
+     "age_band": "youth",
+     "wealth": "poor"
+    },
+    "sculpt": {},
+    "off": "lantern"
+   },
+   "prybar": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "jerkin": "gear_hide"
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#45305e",
+        "#35254a",
+        "#271b37",
+        "#1a1226"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "flanged_mace",
+    "tier": "iron",
+    "acc": {
+     "hat": ""
+    },
+    "person": {
+     "wealth": "poor"
+    },
+    "sculpt": {
+     "hair_style": "long",
+     "scar": true
+    }
+   },
+   "leader": {
+    "kit": {
+     "pieces": {
+      "boots": 3
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "trim": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ],
+      "over": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ]
+     },
+     "over": "coat"
+    },
+    "weapon": "rondel_dagger",
+    "tier": "steel",
+    "acc": {
+     "hat": "beak_mask"
+    },
+    "person": {
+     "wealth": "wealthy"
+    },
+    "sculpt": {
+     "masked": true
+    },
+    "scale": 1.03,
+    "off": "lantern"
+   }
+  },
+  "wreckers": {
+   "gaffer": {
+    "kit": {
+     "pieces": {
+      "boots": 3,
+      "cord": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#2f5668",
+        "#25434f",
+        "#1b323c",
+        "#13232a"
+       ],
+       7
+      ],
+      "over": [
+       [
+        "#2f5668",
+        "#25434f",
+        "#1b323c",
+        "#13232a"
+       ],
+       7
+      ]
+     },
+     "over": "cloak"
+    },
+    "weapon": "ash_spear",
+    "tier": "steel",
+    "acc": {
+     "hat": "hood"
+    },
+    "person": {
+     "culture": "fjordfolk",
+     "wealth": "poor"
+    },
+    "sculpt": {}
+   },
+   "coatman": {
+    "kit": {
+     "pieces": {
+      "boots": 3
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#b9b09a",
+        "#958d79",
+        "#706a5a",
+        "#4e4a3f"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#2f5668",
+        "#25434f",
+        "#1b323c",
+        "#13232a"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#2f5668",
+        "#25434f",
+        "#1b323c",
+        "#13232a"
+       ],
+       7
+      ],
+      "over": [
+       [
+        "#5d5a36",
+        "#49472b",
+        "#363420",
+        "#252416"
+       ],
+       7
+      ]
+     },
+     "over": "coat"
+    },
+    "weapon": "battle_axe",
+    "tier": "iron",
+    "acc": {
+     "hat": "cap"
+    },
+    "person": {
+     "culture": "fjordfolk"
+    },
+    "sculpt": {
+     "beard": "full"
+    }
+   },
+   "billwoman": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "cord": true,
+      "bracers": "gear_hide"
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#2f5668",
+        "#25434f",
+        "#1b323c",
+        "#13232a"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#7a4a2a",
+        "#5f3920",
+        "#452918",
+        "#301c11"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "falchion",
+    "tier": "iron",
+    "acc": {
+     "hat": "kerchief"
+    },
+    "person": {
+     "sex": "f",
+     "culture": "fenfolk"
+    },
+    "sculpt": {}
+   },
+   "keeper": {
+    "kit": {
+     "pieces": {
+      "boots": 3,
+      "mantle": "gear_undyed"
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "over": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ]
+     },
+     "over": "cloak"
+    },
+    "weapon": "spell_staff",
+    "tier": "steel",
+    "acc": {
+     "hat": ""
+    },
+    "person": {
+     "age_band": "elder",
+     "culture": "fjordfolk"
+    },
+    "sculpt": {
+     "hair": [
+      "#dcd8cc",
+      "#b8b4a8",
+      "#8c887e",
+      "#66635b"
+     ],
+     "beard": "long",
+     "hair_style": "long"
+    },
+    "scale": 1.03,
+    "off": "lantern"
+   }
+  },
+  "serpent_cult": {
+   "knife": {
+    "kit": {
+     "pieces": {
+      "boots": 1,
+      "cord": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#2f5a3c",
+        "#25472f",
+        "#1b3423",
+        "#132519"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#2f5a3c",
+        "#25472f",
+        "#1b3423",
+        "#132519"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#2f5a3c",
+        "#25472f",
+        "#1b3423",
+        "#132519"
+       ],
+       7
+      ],
+      "trim": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       7
+      ],
+      "iron": [
+       [
+        "#a8793f",
+        "#7d572b",
+        "#53391c"
+       ],
+       4
+      ]
+     },
+     "wide_sleeve": true
+    },
+    "weapon": "rondel_dagger",
+    "tier": "steel",
+    "acc": {
+     "garb": "robe",
+     "hat": "serpent_mask"
+    },
+    "person": {
+     "role": "priest"
+    },
+    "sculpt": {
+     "masked": true
+    }
+   },
+   "guard": {
+    "kit": {
+     "pieces": {
+      "boots": 1,
+      "cord": true,
+      "spaulder_r": 1,
+      "spaulder_l": 1
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#c0a064",
+        "#9a7f4e",
+        "#745f3a",
+        "#524328"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#c0a064",
+        "#9a7f4e",
+        "#745f3a",
+        "#524328"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#c0a064",
+        "#9a7f4e",
+        "#745f3a",
+        "#524328"
+       ],
+       7
+      ],
+      "trim": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       7
+      ],
+      "iron": [
+       [
+        "#a8793f",
+        "#7d572b",
+        "#53391c"
+       ],
+       4
+      ]
+     }
+    },
+    "weapon": "ash_spear",
+    "tier": "steel",
+    "acc": {
+     "garb": "robe",
+     "hat": "serpent_mask"
+    },
+    "person": {
+     "role": "priest"
+    },
+    "sculpt": {
+     "masked": true
+    }
+   },
+   "asp": {
+    "kit": {
+     "pieces": {
+      "boots": 1,
+      "cord": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#56603a",
+        "#444c2e",
+        "#333a23",
+        "#242918"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#2f5a3c",
+        "#25472f",
+        "#1b3423",
+        "#132519"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#56603a",
+        "#444c2e",
+        "#333a23",
+        "#242918"
+       ],
+       7
+      ],
+      "trim": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       7
+      ]
+     },
+     "wide_sleeve": true
+    },
+    "weapon": "rondel_dagger",
+    "tier": "steel",
+    "acc": {
+     "garb": "robe",
+     "tattoo": 2,
+     "hat": "hood"
+    },
+    "person": {
+     "role": "priest",
+     "sex": "f"
+    },
+    "sculpt": {}
+   },
+   "leader": {
+    "kit": {
+     "pieces": {
+      "boots": 1,
+      "cord": true,
+      "mantle": "gear_latten"
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#5a2030",
+        "#451824",
+        "#33121b",
+        "#240d13"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#5a2030",
+        "#451824",
+        "#33121b",
+        "#240d13"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#5a2030",
+        "#451824",
+        "#33121b",
+        "#240d13"
+       ],
+       7
+      ],
+      "trim": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       7
+      ],
+      "iron": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ]
+     },
+     "wide_sleeve": true
+    },
+    "weapon": "spell_staff",
+    "tier": "steel",
+    "acc": {
+     "garb": "robe",
+     "hat": "serpent_crown"
+    },
+    "person": {
+     "role": "priest",
+     "wealth": "noble"
+    },
+    "sculpt": {
+     "masked": true
+    },
+    "scale": 1.05
+   }
+  },
+  "bone_cult": {
+   "reaper": {
+    "kit": {
+     "pieces": {
+      "boots": 1,
+      "cord": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "trim": [
+       [
+        "#d6c9a8",
+        "#b3a686",
+        "#8b8066",
+        "#665d4a"
+       ],
+       7
+      ]
+     },
+     "wide_sleeve": true
+    },
+    "weapon": "battle_axe",
+    "tier": "steel",
+    "acc": {
+     "garb": "robe",
+     "hat": "skull_mask"
+    },
+    "person": {
+     "role": "priest"
+    },
+    "sculpt": {
+     "masked": true
+    }
+   },
+   "digger": {
+    "kit": {
+     "pieces": {
+      "boots": 2,
+      "cord": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#6e6a64",
+        "#565350",
+        "#403e3b",
+        "#2d2b29"
+       ],
+       7
+      ],
+      "trim": [
+       [
+        "#d6c9a8",
+        "#b3a686",
+        "#8b8066",
+        "#665d4a"
+       ],
+       7
+      ]
+     }
+    },
+    "weapon": "flanged_mace",
+    "tier": "steel",
+    "acc": {
+     "garb": "robe",
+     "hat": "skull_mask"
+    },
+    "person": {
+     "role": "priest"
+    },
+    "sculpt": {
+     "masked": true
+    }
+   },
+   "novice": {
+    "kit": {
+     "pieces": {
+      "boots": 1,
+      "cord": true
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#6b4c34",
+        "#543b28",
+        "#3e2b1e",
+        "#2b1e15"
+       ],
+       7
+      ],
+      "trim": [
+       [
+        "#d6c9a8",
+        "#b3a686",
+        "#8b8066",
+        "#665d4a"
+       ],
+       7
+      ]
+     },
+     "wide_sleeve": true
+    },
+    "weapon": "rondel_dagger",
+    "tier": "steel",
+    "acc": {
+     "garb": "robe",
+     "tattoo": 3,
+     "hat": "hood"
+    },
+    "person": {
+     "role": "priest",
+     "age_band": "youth"
+    },
+    "sculpt": {}
+   },
+   "leader": {
+    "kit": {
+     "pieces": {
+      "boots": 1,
+      "cord": true,
+      "mantle": "gear_bone"
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#45305e",
+        "#35254a",
+        "#271b37",
+        "#1a1226"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "hat": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "trim": [
+       [
+        "#d6c9a8",
+        "#b3a686",
+        "#8b8066",
+        "#665d4a"
+       ],
+       7
+      ]
+     },
+     "wide_sleeve": true
+    },
+    "weapon": "spell_staff",
+    "tier": "steel",
+    "acc": {
+     "garb": "robe",
+     "hat": "antler_skull"
+    },
+    "person": {
+     "role": "priest",
+     "wealth": "noble"
+    },
+    "sculpt": {
+     "sealed": true,
+     "masked": true
+    },
+    "scale": 1.06
+   }
+  },
+  "tyrant_guard": {
+   "halberdier": {
+    "kit": {
+     "pieces": {
+      "boots": 1,
+      "plate": true,
+      "arms": "mail",
+      "spaulder_r": 2,
+      "spaulder_l": 2
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "boot": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       3
+      ],
+      "glove": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       3
+      ],
+      "iron": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       4
+      ],
+      "hat": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       7
+      ],
+      "mail": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       4
+      ],
+      "latten": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ],
+      "metal": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ]
+     }
+    },
+    "weapon": "halberd",
+    "tier": "steel",
+    "acc": {
+     "hat": "great_helm"
+    },
+    "person": {
+     "culture": "imperial"
+    },
+    "sculpt": {
+     "sealed": true,
+     "masked": true
+    },
+    "scale": 1.03
+   },
+   "shieldman": {
+    "kit": {
+     "pieces": {
+      "boots": 1,
+      "plate": true,
+      "arms": "mail",
+      "spaulder_r": 2,
+      "spaulder_l": 2
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "boot": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       3
+      ],
+      "glove": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       3
+      ],
+      "iron": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       4
+      ],
+      "hat": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       7
+      ],
+      "mail": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       4
+      ],
+      "latten": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ],
+      "metal": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ]
+     }
+    },
+    "weapon": "arming_sword",
+    "tier": "steel",
+    "acc": {
+     "hat": "great_helm"
+    },
+    "person": {
+     "culture": "imperial"
+    },
+    "sculpt": {
+     "sealed": true,
+     "masked": true
+    },
+    "shield": "kite_shield",
+    "scale": 1.03
+   },
+   "serjeant": {
+    "kit": {
+     "pieces": {
+      "boots": 1,
+      "plate": true,
+      "arms": "mail",
+      "spaulder_r": 2,
+      "spaulder_l": 2
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "trim": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       7
+      ],
+      "boot": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       3
+      ],
+      "glove": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       3
+      ],
+      "iron": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       4
+      ],
+      "hat": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       7
+      ],
+      "mail": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       4
+      ],
+      "latten": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ],
+      "metal": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ],
+      "over": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ]
+     },
+     "over": "tabard"
+    },
+    "weapon": "lucerne_warhammer",
+    "tier": "steel",
+    "acc": {
+     "hat": "great_helm"
+    },
+    "person": {
+     "culture": "imperial"
+    },
+    "sculpt": {
+     "sealed": true,
+     "masked": true
+    },
+    "scale": 1.05
+   },
+   "tyrant": {
+    "kit": {
+     "pieces": {
+      "boots": 1,
+      "plate": true,
+      "arms": "mail",
+      "spaulder_r": 2,
+      "spaulder_l": 2
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "fur": [
+       [
+        "#3c3836",
+        "#2b2826",
+        "#1e1c1b",
+        "#131211"
+       ],
+       7
+      ],
+      "boot": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       3
+      ],
+      "glove": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       3
+      ],
+      "iron": [
+       [
+        "#5a5c62",
+        "#3e4046",
+        "#2a2b30",
+        "#1a1a1e"
+       ],
+       4
+      ],
+      "hat": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       7
+      ],
+      "mail": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       4
+      ],
+      "latten": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ],
+      "metal": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ],
+      "over": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ]
+     },
+     "over": "fur_cloak"
+    },
+    "weapon": "great_dane_axe",
+    "tier": "steel",
+    "acc": {
+     "hat": "tyrant_helm"
+    },
+    "person": {
+     "culture": "imperial",
+     "wealth": "noble"
+    },
+    "sculpt": {
+     "sealed": true,
+     "masked": true
+    },
+    "scale": 1.16
+   }
+  }
+ }
+}

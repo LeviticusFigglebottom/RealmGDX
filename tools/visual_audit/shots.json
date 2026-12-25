@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "res_root": "game/ (game/project.godot)",
+  "about": "The 12-shot contact sheet from docs/CLAUDE_VISUAL_AUDIT_BRIEF.md section 4, as data. capture_contact_sheet.gd (Phase 0, written on the PC) saves one PNG per shot, part and resolution under the names below; contact_sheet.py checks the folder and builds the sheet.",
+  "file_pattern": "{id}{part}_{slug}_{w}x{h}.png",
+  "resolutions": [[1920, 1080], [2560, 1080]],
+  "gates_doc": "Gate names are the PR #30 check names (tools/overhaul_checks) or a spec section.",
+  "shots": [
+    {
+      "id": "01", "slug": "title", "title": "Title screen",
+      "scene": "res://scenes/menu/main_menu.tscn",
+      "frame": "Title screen as it first appears, no menu open over it.",
+      "criteria": "Live voxel diorama behind the menu, 5 or fewer main buttons, no test or developer items, no checkerboard backdrop, margins at least 20 px.",
+      "gates": ["ui_layout", "UI_GODOT_AUDIT_SPEC 3.7"]
+    },
+    {
+      "id": "02", "slug": "pause", "title": "Pause menu and settings",
+      "scene": "res://scenes/valley/living_valley.tscn",
+      "frame": "In the valley at noon: the pause column, then each settings tab.",
+      "parts": ["a_column", "b_settings_graphics", "c_settings_audio", "d_settings_controls", "e_settings_gameplay"],
+      "extra_resolutions": [[1280, 720]],
+      "criteria": "Pause is a column, not a full-screen panel. Settings is a centred window. Every tab legible and nothing clipped from 720p to 2560x1080.",
+      "gates": ["ui_layout", "UI_GODOT_AUDIT_SPEC 3.7"]
+    },
+    {
+      "id": "03", "slug": "hud_caption", "title": "HUD with a live bark caption",
+      "scene": "res://scenes/valley/living_valley.tscn",
+      "frame": "Third person on a road beside a merchant who is speaking; weapons sheathed.",
+      "extra_resolutions": [[1280, 720]],
+      "criteria": "Caption is a one-line pill at the bottom centre, 48 px tall or less. Vitals and weapon slots at the bottom left with no clipping. Compass and prompts inside the safe frame.",
+      "gates": ["ui_layout", "UI_GODOT_AUDIT_SPEC 3.3", "UI_GODOT_AUDIT_SPEC 3.6"]
+    },
+    {
+      "id": "04", "slug": "turnaround", "title": "Hero turnaround",
+      "scene": "res://scenes/valley/living_valley.tscn",
+      "frame": "Hero standing on a road, camera at chest height, 3 m away, in kit A (arming sword and heater shield).",
+      "parts": ["a_front", "b_back", "c_left", "d_right"],
+      "criteria": "One voxel body with voxel armour, uniform voxel scale, no smooth Craft_* pieces, feet on the ground.",
+      "gates": ["rig_scale", "gear_clearance", "VOXEL_GEAR_SPEC 3"]
+    },
+    {
+      "id": "05", "slug": "sword_shield", "title": "Sword and shield, idle and block",
+      "scene": "res://scenes/valley/living_valley.tscn",
+      "frame": "Three-quarter front view, 2.5 m away.",
+      "parts": ["a_idle", "b_block"],
+      "criteria": "Shield strap sits on the forearm. No weapon or shield passing through the arm or torso.",
+      "gates": ["gear_clearance", "VOXEL_GEAR_SPEC 4"]
+    },
+    {
+      "id": "06", "slug": "poses", "title": "Two-handed and ranged poses",
+      "scene": "res://scenes/valley/living_valley.tscn",
+      "frame": "Three-quarter front view, 3 m away, one weapon per part, ready stance (bow drawn, staff mid-cast).",
+      "parts": ["a_dane_axe", "b_warhammer", "c_spear", "d_bow", "e_staff"],
+      "criteria": "Same voxel scale and materials on every weapon, both hands on the grip, bow draw and staff cast lined up.",
+      "gates": ["gear_clearance", "rig_scale", "VOXEL_GEAR_SPEC 4"]
+    },
+    {
+      "id": "07", "slug": "belorgard_square", "title": "Belorgard square",
+      "scene": "res://scenes/valley/living_valley.tscn",
+      "frame": "Over-the-shoulder third person at the edge of the square, mid-morning, looking across it.",
+      "criteria": "Villagers walking, sitting and working on their schedules. No glowing kiosk poles or floating signs.",
+      "gates": ["ground_confetti", "AI_BEHAVIOR_AUDIT_SPEC", "VOXEL_WORLD_OVERHAUL_SPEC 5"]
+    },
+    {
+      "id": "08", "slug": "cottage_flagon", "title": "Cottage and Sunken Flagon close-up",
+      "scene": "res://scenes/valley/living_valley.tscn",
+      "frame": "Ten metres from the Sunken Flagon front with a cottage beside it, late afternoon.",
+      "criteria": "Timber, plaster, thatch and stone read clearly, crisp rooflines, warm windows, no single 1/16 m cubes scattered on the ground.",
+      "gates": ["ground_confetti", "VOXEL_WORLD_OVERHAUL_SPEC"]
+    },
+    {
+      "id": "09", "slug": "highroad_bridge_mill", "title": "Highroad, stone bridge and watermill",
+      "scene": "res://scenes/valley/living_valley.tscn",
+      "frame": "On the outer highroad looking along it toward the bridge and mill.",
+      "criteria": "Something along the road every 45 to 75 m (walls, hedges, milestones, the bridge, travellers). No bare flat lawn.",
+      "gates": ["road_vignettes", "VOXEL_WORLD_OVERHAUL_SPEC 5.1"]
+    },
+    {
+      "id": "10", "slug": "deepwood_shrine_tower", "title": "Deepwood, shrine and ruined watchtower",
+      "scene": "res://scenes/valley/living_valley.tscn",
+      "frame": "On the Deepwood trail looking along it: milestone behind, the fallen-tree detour ahead, the standing stones beyond, golden daylight. (Redefined by the World track: the wayside shrine is on the east highroad and the watchtower ruin 180 m south-west, so no frame holds both, and the road-vignette spacing rule leaves no room for a second shrine on this trail.)",
+      "criteria": "Layered tree canopies, stepped cliffs and trails, clean distance haze.",
+      "gates": ["ground_confetti", "VOXEL_WORLD_OVERHAUL_SPEC"]
+    },
+    {
+      "id": "11", "slug": "combat", "title": "Live combat encounter",
+      "scene": "res://scenes/valley/living_valley.tscn",
+      "frame": "Third person against a bandit or wolf: one frame in the enemy's wind-up, one on a block or parry spark.",
+      "parts": ["a_windup", "b_block_spark"],
+      "criteria": "Readable wind-up, swing arc that matches the voxel style, block and parry sparks, a target bar that comes and goes, fair camera framing.",
+      "gates": ["COMBAT_CONTROLS_AUDIT_SPEC 4"]
+    },
+    {
+      "id": "12", "slug": "safe_zone_perf", "title": "Safe frame and performance",
+      "scene": "res://scenes/valley/living_valley.tscn",
+      "frame": "Busiest valley view with the full HUD showing and the perf overlay on.",
+      "criteria": "Every HUD cluster 20 px or more from the edge. 350 draw calls or fewer. 60 to 120 FPS while orbiting and moving (record the numbers in BASELINE.md).",
+      "gates": ["ui_layout", "perf_budget"]
+    }
+  ]
+}

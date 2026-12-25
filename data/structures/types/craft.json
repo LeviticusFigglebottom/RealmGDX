@@ -1,0 +1,2503 @@
+{
+ "schema": "realm-structure-types/1",
+ "group": "craft",
+ "types": [
+  {
+   "id": "printing_house",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "knowledge",
+    "information",
+    "craft"
+   ],
+   "setting": "urban",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     4,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    2,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "city",
+     "metropolis"
+    ],
+    "goods": {
+     "books": "demand"
+    }
+   },
+   "count": {
+    "per": "settlement",
+    "n": [
+     0,
+     1
+    ]
+   },
+   "rooms": [
+    {
+     "room": "press_room",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": 1
+    },
+    {
+     "room": "storeroom",
+     "n": 1
+    }
+   ],
+   "exterior": [
+    "sign_bracket",
+    "notice_board"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build"
+    ]
+   },
+   "facts": {
+    "policy.magic_ban|censorship": "seized presses (sealed door)"
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "print_pamphlet",
+     "buy_books",
+     "hire"
+    ],
+    "npc_recipe": {
+     "in": {
+      "cloth": 0.2
+     },
+     "out": {
+      "luxury": 0.2
+     },
+     "per": "month"
+    },
+    "p3": "a pamphlet you print becomes a rumour with you as the source",
+    "services": [
+     "printing_press"
+    ],
+    "npc_recipe_extended": {
+     "in": {
+      "cloth": 0.2
+     },
+     "out": {
+      "books": 1.0
+     },
+     "per": "month",
+     "when": "economy.goods_set = extended"
+    }
+   }
+  },
+  {
+   "id": "shipyard",
+   "group": "craft",
+   "role": "dock",
+   "tags": [
+    "production",
+    "travel",
+    "military"
+   ],
+   "setting": "both",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     8,
+     16
+    ],
+    [
+     6,
+     10
+    ]
+   ],
+   "storeys": [
+    1,
+    1
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "town",
+     "metropolis"
+    ],
+    "coast": true,
+    "resources": {
+     "timber": 0.3
+    }
+   },
+   "count": {
+    "per": "port",
+    "n": [
+     0,
+     1
+    ]
+   },
+   "rooms": [
+    {
+     "room": "workshop_floor",
+     "n": 1
+    },
+    {
+     "room": "yard",
+     "n": 1
+    },
+    {
+     "room": "storeroom",
+     "n": 1
+    }
+   ],
+   "exterior": [
+    "slipway",
+    "crane"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "slipway",
+     "shed"
+    ],
+    "facade_tokens": [
+     "open_bay"
+    ],
+    "roof": "culture",
+    "ops": [
+     "planned:slipway",
+     "planned:hull_ribs"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       2,
+       8
+      ]
+     ],
+     [
+      "laborer",
+      [
+       2,
+       10
+      ]
+     ]
+    ],
+    "hours": "dawn_dusk",
+    "player": [
+     "buy_boat",
+     "work_shift",
+     "sabotage"
+    ]
+   }
+  },
+  {
+   "id": "bakery",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "production",
+    "craft",
+    "food",
+    "fire_risk"
+   ],
+   "setting": "both",
+   "rollout": "M7",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "village",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "demand",
+    "n": [
+     0,
+     3
+    ],
+    "district": [
+     "market"
+    ]
+   },
+   "rooms": [
+    {
+     "room": "kitchen",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      0,
+      2
+     ]
+    }
+   ],
+   "exterior": [
+    "chimney",
+    "sign_bracket",
+    "shopfront_shutters"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "lean_to?",
+     "yard?"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "cot._lean_to"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "buy",
+     "cook",
+     "work_shift",
+     "hear_rumours"
+    ],
+    "npc_recipe": {
+     "in": {
+      "grain": 1.0,
+      "timber": 0.2
+     },
+     "out": {},
+     "service": "bread",
+     "effect": "baking: settlement food value of grain x1.1 (bread keeps)",
+     "per": "month"
+    },
+    "stations": [
+     "st.oven"
+    ],
+    "player_detail": {
+     "cook": "player-facing: oven",
+     "hear_rumours": "dawn queue"
+    }
+   },
+   "variants": {
+    "communal_oven": {
+     "tier_max": "village"
+    },
+    "clay_oven_yard": {
+     "biome_family": [
+      "hot",
+      "arid"
+     ]
+    }
+   }
+  },
+  {
+   "id": "brewery",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "production",
+    "craft",
+    "drink"
+   ],
+   "setting": "both",
+   "rollout": "M8",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "village",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "demand",
+    "n": [
+     0,
+     3
+    ],
+    "district": [
+     "craft"
+    ]
+   },
+   "rooms": [
+    {
+     "room": "vat_room",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      0,
+      2
+     ]
+    },
+    {
+     "room": "cellar",
+     "n": 1
+    }
+   ],
+   "exterior": [
+    "chimney",
+    "loading_door_hoist",
+    "sign_bracket"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "lean_to?",
+     "yard?"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "cot._lean_to"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "buy",
+     "brew",
+     "work_shift"
+    ],
+    "npc_recipe": {
+     "in": {
+      "grain": 0.8,
+      "timber": 0.2
+     },
+     "out": {},
+     "service": "drink",
+     "per": "month"
+    },
+    "stations": [
+     "st.brewhouse"
+    ],
+    "npc_recipe_extended": {
+     "in": {
+      "grain": 0.8,
+      "timber": 0.2
+     },
+     "out": {
+      "ale": 1.0
+     },
+     "per": "month",
+     "when": "economy.goods_set = extended"
+    },
+    "player_detail": {
+     "brew": "player-facing"
+    }
+   },
+   "variants": {
+    "cider_press": {
+     "biome": [
+      "blossom_vale"
+     ]
+    },
+    "kumis_tent": {
+     "culture": [
+      "steppe_riders"
+     ]
+    },
+    "palm_wine": {
+     "culture": [
+      "canopy_kin"
+     ]
+    },
+    "still_house": {
+     "culture": [
+      "clanfolk"
+     ],
+     "station": "still"
+    }
+   }
+  },
+  {
+   "id": "shambles",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "production",
+    "craft",
+    "food",
+    "smell"
+   ],
+   "setting": "urban",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "town",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "demand",
+    "n": [
+     0,
+     3
+    ],
+    "district": [
+     "market"
+    ]
+   },
+   "rooms": [
+    {
+     "room": "stall_bay",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      0,
+      2
+     ]
+    },
+    {
+     "room": "smoke_room",
+     "n": [
+      0,
+      1
+     ]
+    }
+   ],
+   "exterior": [
+    "awning",
+    "midden",
+    "drain"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "lean_to?",
+     "yard?"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "cot._lean_to"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "buy",
+     "work_shift"
+    ],
+    "npc_recipe": {
+     "in": {
+      "meat_fish": 1.0
+     },
+     "out": {
+      "meat_fish": 1.0
+     },
+     "per": "month"
+    }
+   },
+   "dev_note": "Butchers' street: blood gutter (content.gore off: swept clean). Placed downhill and downwind."
+  },
+  {
+   "id": "tannery",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "production",
+    "craft",
+    "smell",
+    "edge_of_town"
+   ],
+   "setting": "urban",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "town",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "demand",
+    "n": [
+     0,
+     3
+    ],
+    "district": [
+     "edge"
+    ]
+   },
+   "rooms": [
+    {
+     "room": "tan_yard",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      0,
+      2
+     ]
+    }
+   ],
+   "exterior": [
+    "tan_pits",
+    "drying_racks",
+    "smoke_vent"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "lean_to?",
+     "yard?"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "cot._lean_to"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "buy",
+     "sell",
+     "craft",
+     "train_skill",
+     "work_shift",
+     "hire"
+    ],
+    "npc_recipe": {
+     "in": {
+      "meat_fish": 0.2,
+      "timber": 0.1
+     },
+     "out": {
+      "cloth": 0.6,
+      "luxury": 0.1
+     },
+     "per": "month"
+    },
+    "stations": [
+     "st.tannery"
+    ],
+    "player_detail": {
+     "craft": "player-facing",
+     "train_skill": "craft"
+    }
+   },
+   "dev_note": "Always downstream/downwind at the town edge; its smell is a condition the player carries until bathing."
+  },
+  {
+   "id": "dyeworks",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "production",
+    "craft",
+    "colour"
+   ],
+   "setting": "urban",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "town",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "demand",
+    "n": [
+     0,
+     3
+    ],
+    "district": [
+     "edge"
+    ]
+   },
+   "rooms": [
+    {
+     "room": "dye_yard",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      0,
+      2
+     ]
+    }
+   ],
+   "exterior": [
+    "tenter_frames",
+    "drying_racks"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "lean_to?",
+     "yard?"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "cot._lean_to"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "buy",
+     "sell",
+     "craft",
+     "train_skill",
+     "work_shift",
+     "hire"
+    ],
+    "npc_recipe": {
+     "in": {
+      "cloth": 0.5
+     },
+     "out": {
+      "cloth": 0.5,
+      "luxury": 0.2
+     },
+     "per": "month"
+    },
+    "stations": [
+     "st.dye_vat"
+    ],
+    "player_detail": {
+     "craft": "player-facing",
+     "train_skill": "craft"
+    }
+   },
+   "variants": {
+    "spore_dye": {
+     "biome": [
+      "fungal_forest"
+     ]
+    }
+   },
+   "dev_note": "Its river runs coloured downstream (water tint from the dye ramp): visible from the bridge."
+  },
+  {
+   "id": "weaver",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "production",
+    "craft",
+    "cloth"
+   ],
+   "setting": "both",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "village",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "demand",
+    "n": [
+     0,
+     3
+    ],
+    "district": [
+     "craft"
+    ]
+   },
+   "rooms": [
+    {
+     "room": "loom_room",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      0,
+      2
+     ]
+    }
+   ],
+   "exterior": [
+    "tenter_frames",
+    "sign_bracket"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "lean_to?",
+     "yard?"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "cot._lean_to"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "buy",
+     "sell",
+     "craft",
+     "train_skill",
+     "work_shift",
+     "hire"
+    ],
+    "npc_recipe": {
+     "in": {
+      "cloth": 0.6
+     },
+     "out": {
+      "cloth": 1.0
+     },
+     "per": "month"
+    },
+    "stations": [
+     "st.loom"
+    ],
+    "player_detail": {
+     "craft": "player-facing",
+     "train_skill": "craft"
+    }
+   }
+  },
+  {
+   "id": "pottery",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "production",
+    "craft",
+    "fire_risk"
+   ],
+   "setting": "both",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "village",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "demand",
+    "n": [
+     0,
+     3
+    ],
+    "district": [
+     "craft"
+    ]
+   },
+   "rooms": [
+    {
+     "room": "kiln_room",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      0,
+      2
+     ]
+    }
+   ],
+   "exterior": [
+    "kiln_dome",
+    "drying_racks",
+    "shopfront_shutters"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "lean_to?",
+     "yard?"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "cot._lean_to"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "buy",
+     "sell",
+     "craft",
+     "train_skill",
+     "work_shift",
+     "hire"
+    ],
+    "npc_recipe": {
+     "in": {
+      "stone": 0.3,
+      "timber": 0.4
+     },
+     "out": {
+      "stone": 0.3,
+      "luxury": 0.1
+     },
+     "per": "month"
+    },
+    "stations": [
+     "st.kiln"
+    ],
+    "player_detail": {
+     "craft": "player-facing",
+     "train_skill": "craft"
+    }
+   }
+  },
+  {
+   "id": "glassworks",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "production",
+    "craft",
+    "luxury",
+    "fire_risk"
+   ],
+   "setting": "urban",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "town",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "demand",
+    "n": [
+     0,
+     3
+    ],
+    "district": [
+     "craft"
+    ]
+   },
+   "rooms": [
+    {
+     "room": "furnace_room",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      0,
+      2
+     ]
+    }
+   ],
+   "exterior": [
+    "kiln_dome",
+    "smoke_vent"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "lean_to?",
+     "yard?"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "cot._lean_to"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "buy",
+     "sell",
+     "craft",
+     "train_skill",
+     "work_shift",
+     "hire"
+    ],
+    "npc_recipe": {
+     "in": {
+      "stone": 0.3,
+      "timber": 0.8
+     },
+     "out": {
+      "luxury": 0.6
+     },
+     "per": "month"
+    },
+    "stations": [
+     "st.glass_furnace"
+    ],
+    "player_detail": {
+     "craft": "player-facing",
+     "train_skill": "craft"
+    }
+   },
+   "variants": {
+    "lens_works": {
+     "biome": [
+      "crystal_barrens"
+     ],
+     "station_heat": "hs.solar_lens (data/crafting/processes.json)"
+    }
+   }
+  },
+  {
+   "id": "cooperage",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "production",
+    "craft",
+    "build"
+   ],
+   "setting": "both",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "village",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "demand",
+    "n": [
+     0,
+     3
+    ],
+    "district": [
+     "craft"
+    ]
+   },
+   "rooms": [
+    {
+     "room": "workshop_floor",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      0,
+      2
+     ]
+    }
+   ],
+   "exterior": [
+    "yard",
+    "sign_bracket"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "lean_to?",
+     "yard?"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "cot._lean_to"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "buy",
+     "sell",
+     "craft",
+     "train_skill",
+     "work_shift",
+     "hire"
+    ],
+    "npc_recipe": {
+     "in": {
+      "timber": 0.8
+     },
+     "out": {
+      "tools_weapons": 0.4
+     },
+     "per": "month"
+    },
+    "stations": [
+     "st.workbench"
+    ],
+    "player_detail": {
+     "craft": "player-facing",
+     "train_skill": "craft"
+    }
+   },
+   "variants": {
+    "carpenter": {},
+    "wheelwright": {
+     "road": true
+    },
+    "cooper": {}
+   }
+  },
+  {
+   "id": "goldsmith",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "production",
+    "craft",
+    "luxury"
+   ],
+   "setting": "urban",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "city",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "demand",
+    "n": [
+     0,
+     3
+    ],
+    "district": [
+     "market"
+    ]
+   },
+   "rooms": [
+    {
+     "room": "workshop_floor",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      0,
+      2
+     ]
+    },
+    {
+     "room": "treasury_vault",
+     "n": [
+      0,
+      1
+     ]
+    }
+   ],
+   "exterior": [
+    "sign_bracket",
+    "shuttered",
+    "barred_window"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "lean_to?",
+     "yard?"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "cot._lean_to"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "buy",
+     "sell",
+     "appraise",
+     "burgle",
+     "forge"
+    ],
+    "npc_recipe": {
+     "in": {
+      "luxury": 0.4,
+      "iron": 0.05
+     },
+     "out": {
+      "luxury": 1.0
+     },
+     "quality": "CraftProfile (data/crafting/npc_profiles.json) owns quality, stats and look; station tier and condition are CraftProfile inputs. This recipe owns quantity only.",
+     "per": "month"
+    },
+    "stations": [
+     "st.forge"
+    ],
+    "player_detail": {
+     "sell": "loot",
+     "forge": "fine work"
+    }
+   }
+  },
+  {
+   "id": "armourer",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "production",
+    "craft",
+    "military",
+    "metal",
+    "fire_risk"
+   ],
+   "setting": "urban",
+   "rollout": "M8",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "town",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "demand",
+    "n": [
+     0,
+     3
+    ],
+    "district": [
+     "craft"
+    ]
+   },
+   "rooms": [
+    {
+     "room": "forge_floor",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      0,
+      2
+     ]
+    },
+    {
+     "room": "armoury",
+     "n": [
+      0,
+      1
+     ]
+    }
+   ],
+   "exterior": [
+    "chimney",
+    "shopfront_shutters",
+    "heraldic_banner"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "lean_to?",
+     "yard?"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "cot._lean_to"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "buy",
+     "sell",
+     "repair",
+     "forge",
+     "commission"
+    ],
+    "npc_recipe": {
+     "in": {
+      "iron": 1.0,
+      "timber": 0.5
+     },
+     "out": {
+      "tools_weapons": 1.0
+     },
+     "quality": "CraftProfile (data/crafting/npc_profiles.json) owns quality, stats and look; station tier and condition are CraftProfile inputs. This recipe owns quantity only.",
+     "per": "month"
+    },
+    "stations": [
+     "st.forge"
+    ],
+    "player_detail": {
+     "forge": "player-facing: armour as materials, M9"
+    }
+   },
+   "variants": {
+    "vent_forge": {
+     "culture": [
+      "forgefolk"
+     ],
+     "heat_source": "volcanic_vent"
+    }
+   }
+  },
+  {
+   "id": "bowyer",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "production",
+    "craft",
+    "military"
+   ],
+   "setting": "both",
+   "rollout": "M12",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "village",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "demand",
+    "n": [
+     0,
+     3
+    ],
+    "district": [
+     "craft"
+    ]
+   },
+   "rooms": [
+    {
+     "room": "workshop_floor",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      0,
+      2
+     ]
+    }
+   ],
+   "exterior": [
+    "sign_bracket",
+    "target_butts"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "lean_to?",
+     "yard?"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "cot._lean_to"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "buy",
+     "sell",
+     "craft",
+     "train_skill",
+     "work_shift",
+     "hire"
+    ],
+    "npc_recipe": {
+     "in": {
+      "timber": 0.5,
+      "cloth": 0.1
+     },
+     "out": {
+      "tools_weapons": 0.6
+     },
+     "quality": "CraftProfile (data/crafting/npc_profiles.json) owns quality, stats and look; station tier and condition are CraftProfile inputs. This recipe owns quantity only.",
+     "per": "month"
+    },
+    "stations": [
+     "st.workbench"
+    ],
+    "player_detail": {
+     "craft": "player-facing",
+     "train_skill": "craft"
+    }
+   }
+  },
+  {
+   "id": "apothecary",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "production",
+    "craft",
+    "medicine",
+    "healing"
+   ],
+   "setting": "both",
+   "rollout": "M8",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "village",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "demand",
+    "n": [
+     0,
+     3
+    ],
+    "district": [
+     "market"
+    ]
+   },
+   "rooms": [
+    {
+     "room": "laboratory",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      0,
+      2
+     ]
+    }
+   ],
+   "exterior": [
+    "herb_garden",
+    "sign_bracket",
+    "dk.bottle window"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "lean_to?",
+     "yard?"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "cot._lean_to"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "buy",
+     "sell_herbs",
+     "cure",
+     "alchemy",
+     "buy_poison"
+    ],
+    "npc_recipe": {
+     "in": {},
+     "out": {},
+     "service": "remedies from the CraftProfile remedy slot",
+     "per": "month"
+    },
+    "stations": [
+     "st.alembic"
+    ],
+    "npc_recipe_extended": {
+     "in": {
+      "reagents": 0.5
+     },
+     "out": {
+      "medicine": 1.0
+     },
+     "per": "month",
+     "when": "economy.goods_set = extended"
+    },
+    "player_detail": {
+     "alchemy": "player-facing",
+     "buy_poison": "crime"
+    }
+   },
+   "variants": {
+    "herbalist": {
+     "culture": [
+      "hedgefolk"
+     ],
+     "biome": [
+      "witchwood"
+     ]
+    }
+   }
+  },
+  {
+   "id": "alchemist",
+   "group": "craft",
+   "role": "workshop",
+   "tags": [
+    "production",
+    "craft",
+    "arcane",
+    "fire_risk",
+    "explosion_risk"
+   ],
+   "setting": "urban",
+   "rollout": "M9",
+   "footprint_bays": [
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "town",
+     "metropolis"
+    ]
+   },
+   "count": {
+    "per": "demand",
+    "n": [
+     0,
+     3
+    ],
+    "district": [
+     "craft"
+    ]
+   },
+   "rooms": [
+    {
+     "room": "laboratory",
+     "n": 1
+    },
+    {
+     "room": "shopfront",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "bedchamber",
+     "n": [
+      0,
+      2
+     ]
+    }
+   ],
+   "exterior": [
+    "smoke_vent",
+    "warding_lamps",
+    "chimney"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "lean_to?",
+     "yard?"
+    ],
+    "facade_tokens": [
+     "window",
+     "door",
+     "brace_l",
+     "brace_r",
+     "plain",
+     "shopfront"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "cot._lean_to"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       3
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "shop",
+    "player": [
+     "buy_reagents",
+     "alchemy",
+     "research",
+     "report_unlicensed"
+    ],
+    "npc_recipe": {
+     "in": {
+      "timber": 0.3
+     },
+     "out": {},
+     "service": "reagents and remedies from the CraftProfile remedy slot",
+     "per": "month"
+    },
+    "stations": [
+     "st.alembic"
+    ],
+    "npc_recipe_extended": {
+     "in": {
+      "reagents": 0.4,
+      "timber": 0.3
+     },
+     "out": {
+      "reagents": 0.8,
+      "medicine": 0.2
+     },
+     "per": "month",
+     "when": "economy.goods_set = extended"
+    },
+    "player_detail": {
+     "report_unlicensed": "MAGIC"
+    }
+   },
+   "dev_note": "magic_license plaque or sealed door; MatterSim accidents (fumes, fires) are its quests."
+  },
+  {
+   "id": "guildhall",
+   "group": "craft",
+   "role": "hall",
+   "tags": [
+    "faction_seat",
+    "civic",
+    "commerce"
+   ],
+   "setting": "urban",
+   "rollout": "M7",
+   "footprint_bays": [
+    [
+     6,
+     12
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "storeys": [
+    2,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "town",
+     "metropolis"
+    ],
+    "faction_kind": [
+     "Guild"
+    ]
+   },
+   "count": {
+    "per": "guild_faction",
+    "n": 1
+   },
+   "rooms": [
+    {
+     "room": "great_hall",
+     "n": 1
+    },
+    {
+     "room": "council_chamber",
+     "n": 1
+    },
+    {
+     "room": "counting_room",
+     "n": 1
+    },
+    {
+     "room": "treasury_vault",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "kitchen",
+     "n": [
+      0,
+      1
+     ]
+    },
+    {
+     "room": "storeroom",
+     "n": [
+      0,
+      1
+     ]
+    }
+   ],
+   "exterior": [
+    "heraldic_banner",
+    "guild_sign",
+    "oriel",
+    "bell_cote",
+    "statue"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "cross_wing",
+     "stair_tower?"
+    ],
+    "facade_tokens": [
+     "window",
+     "oriel",
+     "great_door",
+     "carved_bay"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build(stone ground floor)",
+     "cot._wing",
+     "planned:stair_tower"
+    ]
+   },
+   "facts": {
+    "boom": "rebuilt in stone in a boom era: GAME_PLAN 'stone guildhall from the boom'",
+    "policy.guild_charter": "bell, members' signs",
+    "schism": "a second hall across the square (MAGIC guild_schism)"
+   },
+   "function": {
+    "staff": [
+     [
+      "merchant",
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      "artisan",
+      [
+       2,
+       10
+      ]
+     ],
+     [
+      "official",
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "hours": "civic",
+    "player": [
+     "join_faction",
+     "rank_up",
+     "take_job",
+     "train_skill",
+     "buy_licence",
+     "petition",
+     "expose_member"
+    ],
+    "p3": "guild signs on member shops; the guildmaster's feud is a rumour",
+    "player_detail": {
+     "take_job": "guild_contract"
+    }
+   },
+   "variants": {
+    "merchants": {
+     "guild_template": "merchants"
+    },
+    "smiths": {
+     "guild_template": "smiths"
+    },
+    "masons": {
+     "guild_template": "masons"
+    },
+    "weavers": {
+     "guild_template": "weavers"
+    },
+    "brewers": {
+     "guild_template": "brewers"
+    },
+    "fishers": {
+     "guild_template": "fishers"
+    },
+    "physicians": {
+     "guild_template": "physicians"
+    },
+    "carters": {
+     "guild_template": "carters"
+    },
+    "mages_academy": {
+     "guild_template": "mages_academy"
+    },
+    "thieves_hidden": {
+     "guild_template": "thieves_hidden"
+    },
+    "mercenary_company": {
+     "guild_template": "mercenary_company"
+    },
+    "scribes": {
+     "guild_template": "scribes"
+    }
+   },
+   "dev_note": "Per-guild: the variant decides the sign, the hall's ground floor (smiths: forge display; mages: library/lab; thieves: hidden behind a gaming_house), and its job filter.",
+   "storeys_if_allowed": 3
+  },
+  {
+   "id": "bellows_house",
+   "group": "craft",
+   "role": "mill",
+   "tags": [
+    "production",
+    "processing",
+    "fire_risk"
+   ],
+   "setting": "both",
+   "rollout": "M8",
+   "footprint_bays": [
+    [
+     3,
+     4
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "village",
+     "metropolis"
+    ],
+    "culture": [
+     "forgefolk"
+    ]
+   },
+   "count": {
+    "per": "settlement",
+    "n": [
+     0,
+     1
+    ]
+   },
+   "rooms": [
+    {
+     "room": "mill_floor",
+     "n": 1
+    },
+    {
+     "room": "workshop_floor",
+     "n": [
+      0,
+      1
+     ]
+    }
+   ],
+   "exterior": [
+    "waterwheel?",
+    "mill_race?",
+    "vent_tower?",
+    "smoke_vent"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "wheel_side"
+    ],
+    "facade_tokens": [
+     "door",
+     "window",
+     "plain"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "planned:waterwheel",
+     "planned:bellows"
+    ]
+   },
+   "facts": {
+    "prosperity": "the bellows' breathing is heard across the hold; a missed beat means trouble at the wheel",
+    "deed.Vandalism": "a cut bellows skin puts every forge in the hold out until it is mended"
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "always",
+    "player": [
+     "work_shift",
+     "sabotage",
+     "repair",
+     "hear_rumours"
+    ],
+    "npc_recipe": {
+     "none": "drives the great bellows for the settlement's forges (a river wheel or a vent draught); it moves no goods itself"
+    },
+    "p3": "when it stops, every smithy in the hold goes cold"
+   },
+   "culture_variant_from": "culture.architecture.role_variants.mill",
+   "dev_note": "Job 6 (datalint-fixes): forgefolk role_variants.mill. It powers forges, not millstones, and has its own room program, so it is a type rather than a watermill variant."
+  }
+ ]
+}

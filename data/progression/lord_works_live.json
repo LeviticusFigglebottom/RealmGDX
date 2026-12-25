@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "doc": "W lord play (docs/cloud/w/reach/travel.md, item 4): what a realm decree does to the town you can walk past. Read by game/scenes/valley/valley_lord_works.gd. The decree itself is the Chronicle's (DirectiveDesk, OP_P_DIRECTIVE; get_realm_policy(directive), get_settlements(walls)); this file only says how the town shows it. bp = basis points (10000 = 100%).",
+  "tax": {
+    "raise_price_bp": 1500,
+    "lower_price_bp": -1000,
+    "grumble_radius_m": 18.0,
+    "grumble_every_s": 40.0
+  },
+  "levy": {
+    "men": 5,
+    "spacing_m": 1.8,
+    "hp": 80.0
+  },
+  "works": {
+    "show_rampart_walls_min": 1,
+    "build_days": 3
+  },
+  "words": {
+    "notice_prompt": "Read the crier's notice",
+    "notice_title": "By order of {realm}",
+    "notice_raise": "The realm's tax is raised to {tax}%. Every stall in {town} adds its share to the price, {days} more days.",
+    "notice_lower": "The realm's tax is lowered to {tax}%. The stalls of {town} ease their prices, {days} more days.",
+    "notice_k_decree": "Decree",
+    "notice_k_tax": "Tax",
+    "notice_k_prices": "At the stalls",
+    "notice_v_prices": "{good}: {now|money} (was {was|money})",
+    "grumble_raise": ["\"Another tax, and the harvest not in.\"", "\"They tax the salt now, and the bread after.\"", "\"Let the lord eat his own coin.\"", "\"Prices up again. Who orders this?\""],
+    "grumble_lower": ["\"Cheaper at the stalls today, thank the realm.\"", "\"A lighter tax. Long may it last.\""],
+    "levy_prompt": "Speak with the levy",
+    "levy_title": "The levy mustered",
+    "levy_body": "{men} of {town}'s men stand in a line on the green under arms, called up by {realm}'s decree. The realm has {troops} under arms; {days} days left of the muster.",
+    "levy_name": "Levy man of {town}",
+    "works_prompt_scaffold": "Look at the wall works",
+    "works_prompt_rampart": "Look at the town wall",
+    "works_title_scaffold": "The wall works",
+    "works_title_rampart": "The town wall",
+    "works_body_scaffold": "Masons are raising {town}'s wall on the realm's coin ({realm}'s decree): {build_left} more days of work. The walls stand at {walls}.",
+    "works_body_rampart": "{town}'s wall stands finished: walls at {walls}. A siege will find it harder going.",
+    "ok": "Go on"
+  }
+}

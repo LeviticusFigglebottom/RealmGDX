@@ -1,0 +1,368 @@
+{
+  "schema": "realm-biome/1",
+  "id": "deepwood",
+  "name": "Old-Growth Deepwood",
+  "family": "temperate",
+  "tagline": "Cathedral oaks forty metres tall, moss on everything, green twilight at noon.",
+  "rollout": "M4",
+  "default_weight": 1.5,
+  "habitability": 0.35,
+  "tone": {
+    "whimsy": 0.55,
+    "dread": 0.55
+  },
+  "placement": {
+    "temperature_c": [6, 14],
+    "rainfall": [0.7, 1.0],
+    "elevation_m": [20, 400],
+    "slope_max": 0.6,
+    "coast": "any",
+    "river": "any",
+    "adjacency": {
+      "prefers": ["mixed_forest", "fungal_forest", "witchwood"],
+      "avoids": ["steppe", "desert_dunes"]
+    },
+    "min_patch_km2": 1.0,
+    "layer": "surface"
+  },
+  "terrain": {
+    "base_height_m": 60,
+    "relief_m": 40,
+    "roughness": 0.55,
+    "octaves": 5,
+    "domain_warp": 0.5,
+    "ridge": 0.0,
+    "terrace_m": 0.0,
+    "erosion": 0.3,
+    "features": ["root_mounds", "fallen_giants", "moss_hummocks", "streams"],
+    "strata": [
+      {
+        "group": "litter",
+        "depth_m": 0.5
+      },
+      {
+        "group": "soil",
+        "depth_m": 2.0
+      },
+      {
+        "group": "strata",
+        "depth_m": 6
+      },
+      {
+        "group": "stone",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": [
+      "oakleaf",
+      "bark",
+      "moss",
+      "hmoss",
+      "root",
+      "fern",
+      "litter",
+      "soil",
+      "deadwood",
+      "capred",
+      "capbrown",
+      "stem",
+      "fungus"
+    ],
+    "groups": {
+      "oldbark": {
+        "hex": ["#262a22", "#30342a", "#3a3e32", "#1e221a"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "WOOD"
+      },
+      "deepleaf": {
+        "hex": ["#12302a", "#183a32", "#1e443a", "#0e2822", "#244e42"],
+        "sway": 0.4,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "deepmoss": {
+        "hex": ["#1e5a3e", "#26684a", "#307a56", "#184c34"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "GRASS"
+      }
+    },
+    "roles": {
+      "top": "deepmoss",
+      "sub": "soil",
+      "deep": "strata",
+      "cliff": "stone",
+      "path": "litter",
+      "shore": "pebble",
+      "accent": "fungus"
+    }
+  },
+  "water": {
+    "tint": "#16343a",
+    "clarity": 0.4,
+    "behaviour": "flowing",
+    "freezes_in_winter": false
+  },
+  "flora": [
+    {
+      "species": "ancient_oak",
+      "op": "oak",
+      "density_per_ha": 6,
+      "slope": [0, 0.5],
+      "wetness": [0.5, 1],
+      "altitude": [0, 1],
+      "cluster": 0.2,
+      "scale": [2.2, 3.2],
+      "palette": {
+        "bark": "oldbark",
+        "oakleaf": "deepleaf"
+      }
+    },
+    {
+      "species": "fallen_giant",
+      "op": "fallen_log",
+      "density_per_ha": 4,
+      "slope": [0, 0.3],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.2,
+      "scale": [2.0, 3.0]
+    },
+    {
+      "species": "fern",
+      "op": "fern",
+      "density_per_ha": 200,
+      "slope": [0, 0.6],
+      "wetness": [0.5, 1],
+      "altitude": [0, 1],
+      "cluster": 0.7,
+      "scale": [0.8, 1.2]
+    },
+    {
+      "species": "mushrooms",
+      "op": "mushrooms",
+      "density_per_ha": 30,
+      "slope": [0, 0.5],
+      "wetness": [0.6, 1],
+      "altitude": [0, 1],
+      "cluster": 0.6,
+      "scale": [0.8, 1.2]
+    },
+    {
+      "species": "hanging_moss",
+      "op": "planned:hang_curtain",
+      "density_per_ha": 40,
+      "slope": [0, 1],
+      "wetness": [0.6, 1],
+      "altitude": [0, 1],
+      "cluster": 0.7,
+      "scale": [0.8, 1.2],
+      "recipe": "hmoss strands under every big limb (reference dungeon life op)"
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "deepmoss",
+      "density": 0.6,
+      "where": "flat"
+    },
+    {
+      "group": "fungus",
+      "density": 0.01,
+      "where": "night_glow_logs"
+    }
+  ],
+  "fauna": {
+    "critters": ["moth", "beetle", "salamander"],
+    "game": ["red_deer", "wild_boar", "aurochs"],
+    "birds": ["owl", "nightjar", "raven"]
+  },
+  "monsters": [
+    {
+      "species": "wolf",
+      "weight": 2,
+      "family": "beast",
+      "lair": "wolf_den",
+      "matter_hook": "avoids fire",
+      "night_only": false
+    },
+    {
+      "species": "ettercap",
+      "weight": 2,
+      "family": "aberration",
+      "lair": "web_hollow",
+      "matter_hook": "webs are low-hardness cloth: Flame clears them",
+      "night_only": false
+    },
+    {
+      "species": "green_man",
+      "weight": 1,
+      "family": "fey",
+      "lair": "giant_tree",
+      "matter_hook": "regrows from moss; Rot spells hurt it",
+      "night_only": false
+    },
+    {
+      "species": "werewolf",
+      "weight": 1,
+      "family": "beast",
+      "lair": "wolf_den",
+      "matter_hook": "silver weakness",
+      "night_only": true
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 2,
+      "cloudy": 3,
+      "drizzle": 3,
+      "rain": 2,
+      "downpour": 0.6,
+      "storm": 0.3
+    },
+    "fog": 0.5,
+    "wind_mult": 0.4,
+    "light_tint": "#d8f0c8",
+    "sky_tint": "#7aa0b8",
+    "specials": [
+      {
+        "id": "green_twilight",
+        "weight": 1.0,
+        "doc": "canopy cuts daylight to 40%; torches matter at noon"
+      }
+    ],
+    "season_amplitude": 1.0
+  },
+  "matter": {
+    "ambient_c": {
+      "day": 14,
+      "night": 7,
+      "season_swing": 7
+    },
+    "humidity": 0.85,
+    "ground_soak": 0.75,
+    "dry_rate_mult": 0.5,
+    "fire_spread_mult": 0.5,
+    "sanctity_bias": 0.1,
+    "notes": "Saturated moss resists ignition but logs smoulder for days."
+  },
+  "pois": [
+    {
+      "poi": "giant_tree",
+      "weight": 4
+    },
+    {
+      "poi": "witch_hut",
+      "weight": 2
+    },
+    {
+      "poi": "hermit_cottage",
+      "weight": 1
+    },
+    {
+      "poi": "fairy_ring",
+      "weight": 2
+    },
+    {
+      "poi": "hanging_tree",
+      "weight": 1.2
+    },
+    {
+      "poi": "sacrificial_altar",
+      "weight": 0.8
+    },
+    {
+      "poi": "wolf_den",
+      "weight": 2
+    },
+    {
+      "poi": "haunted_manor",
+      "weight": 0.5
+    },
+    {
+      "poi": "standing_stones",
+      "weight": 1
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["oak", "plank"],
+      "frame": "oak",
+      "roof": "turf"
+    },
+    "foundation_type": "stone_footing",
+    "roof_styles": [
+      {
+        "style": "turf",
+        "weight": 3
+      },
+      {
+        "style": "shingle",
+        "weight": 3
+      },
+      {
+        "style": "bark",
+        "weight": 2
+      }
+    ],
+    "layout_bias": "clearing_ring",
+    "economy": {
+      "grain": 0.4,
+      "meat_fish": 1.2,
+      "timber": 2.4,
+      "stone": 0.3,
+      "iron": 0.2,
+      "cloth": 0.4,
+      "luxury": 0.8,
+      "extended": {
+        "herbs": 1.5
+      }
+    },
+    "special_buildings": ["treehouse", "druid_grove"],
+    "max_tier": "village",
+    "notes": "Settlements only in clearings; houses built around/onto giant trunks."
+  },
+  "quirks": [
+    {
+      "id": "green_twilight",
+      "kind": "both",
+      "doc": "Daylight under canopy is 40%: stealth +, perception -, NPCs carry lanterns at noon.",
+      "systems": ["player", "content.npc", "weather"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "light": 0.4
+      }
+    },
+    {
+      "id": "lost_paths",
+      "kind": "gameplay",
+      "doc": "Without a road or waymarker the compass drifts; fast travel off-road is blocked.",
+      "systems": ["player"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "compass_drift_deg": 25
+      }
+    },
+    {
+      "id": "giant_scale",
+      "kind": "visual",
+      "doc": "Trees 2.2-3.2x reference oak; fallen giants form natural bridges and walls.",
+      "systems": ["content.flora"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    }
+  ],
+  "ambience": {
+    "music": ["choir_low", "harp_sparse"],
+    "day": ["deep_birdsong", "drips", "creak"],
+    "night": ["owl", "wolf_far", "nightjar"],
+    "tags": ["mysterious", "ancient"]
+  },
+  "distinct_from": "Scale and darkness: 3x trees, moss-green light; nothing else feels this enclosed.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

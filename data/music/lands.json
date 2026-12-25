@@ -1,0 +1,19 @@
+{
+ "_doc": "The wild's own music by land: data/music/scores/wild.json as each kind of country has it. families: which of data/biomes these are; the players named here take the place of the score's own (by the same name). A land that is not here has the score as it is written.",
+ "lands": {
+  "cold": {"title": "White Ground", "about": "the wild in the north: a horn a long way off, a harp like ice, low voices", "families": ["cold"], "tonic": "D", "mode": "aeolian", "pace": 0.86, "seed": 131,
+   "players": {"flute": {"instrument": "horn", "octave": 3, "far": 1.9, "gain": -1}, "hum": {"instrument": "low_choir", "octave": 3, "gain": -10}, "low": {"octave": 2}}},
+  "dry": {"title": "Heat Standing", "about": "the wild where no rain falls: an oud's few notes and a low flute over a drone", "families": ["arid", "hot"], "tonic": "F", "mode": "aeolian", "pace": 0.94, "seed": 132,
+   "players": {"harp": {"instrument": "oud", "octave": 3, "gain": -2}, "flute": {"octave": 4}, "hum": {"instrument": "drone", "octave": 2, "gain": -12}}},
+  "wet": {"title": "Reeds and Tide", "about": "the wild by water: a fiddle, a harp, the major key and room", "families": ["wetland", "coastal"], "tonic": "G", "mode": "ionian", "pace": 1.0, "seed": 133,
+   "players": {"flute": {"instrument": "fiddle", "octave": 4, "gain": -3, "far": 1.6}}},
+  "high": {"title": "Above the Trees", "about": "the wild on the heights: a shawm on the next hill, a harp, a drone in the wind", "families": ["highland"], "tonic": "F", "mode": "ionian", "pace": 0.95, "seed": 134,
+   "players": {"flute": {"instrument": "shawm", "octave": 4, "gain": -7, "far": 2.0}, "hum": {"instrument": "drone", "octave": 2, "gain": -12}}},
+  "hot_wood": {"title": "Under Many Leaves", "about": "the wild where it always rains: a hollow log, a flute, voices far back", "families": ["tropical"], "tonic": "D", "mode": "ionian", "pace": 1.08, "seed": 135,
+   "players": {"harp": {"instrument": "slit_drum", "octave": 4, "gain": -6}, "flute": {"instrument": "flute", "octave": 4}}},
+  "dark": {"title": "Nobody's Ground", "about": "the wild where something is wrong: a low string has the tune, a great bell under it", "families": ["dark", "volcanic", "subterranean"], "tonic": "C", "mode": "aeolian", "pace": 0.8, "seed": 136,
+   "players": {"flute": {"instrument": "low_fiddle", "octave": 3, "gain": -4, "far": 1.7}, "harp": {"instrument": "great_bell", "octave": 3, "gain": -9}, "hum": {"instrument": "low_choir", "octave": 3, "gain": -9}}},
+  "strange": {"title": "Glass and Air", "about": "the wild where the ground hums: bells for a harp, voices for a flute", "families": ["arcane"], "tonic": "F", "mode": "aeolian", "pace": 0.9, "seed": 137,
+   "players": {"flute": {"instrument": "choir", "octave": 4, "gain": -7, "far": 1.8}, "harp": {"instrument": "bells", "octave": 4, "gain": -8}}}
+ }
+}

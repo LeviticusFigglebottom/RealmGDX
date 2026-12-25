@@ -1,0 +1,1191 @@
+{
+  "schema": "realm-ai/1",
+  "id": "belorgard_places",
+  "version": 3,
+  "doc": "Belorgard schedule zones (AI spec 2.2). Each zone names a landmark from valley_landscape_builder.gd and its (x, z); anchors and seats are offsets in metres from that point, turned by frame_yaw_rad (the building's own yaw) so they follow the building. Authored against the Phase 0 town (docs/visual-audit/ai/README.md has the top-down map). game/ai/belorgard_places.gd reads this, pushes any anchor out of a building's collision box, and builds a plain bench or table for every seat (AI-owned props until World's anchor contract, request W-1, supplies seats). When World moves a building, only this file changes.",
+  "zones": {
+    "forge": {
+      "landmark": "smithy",
+      "pos": [
+        22,
+        16
+      ],
+      "frame_yaw_rad": -2.35,
+      "frame_doc": "the smithy's yaw; local +z is the open front of the forge shed, the anvil is at local (1.2, 0.6), the hearth at (-2.6, -1.45), the trough at (3.1, -1.2)",
+      "anchors": {
+        "anvil": [
+          [
+            1.2,
+            1.55
+          ]
+        ],
+        "anvil_face": [
+          [
+            1.2,
+            0.6
+          ]
+        ],
+        "hearth": [
+          [
+            -2.4,
+            0.25
+          ]
+        ],
+        "hearth_face": [
+          [
+            -2.6,
+            -1.45
+          ]
+        ],
+        "quench_trough": [
+          [
+            3.1,
+            -0.15
+          ]
+        ],
+        "stand": [
+          [
+            -0.6,
+            2.6
+          ]
+        ]
+      },
+      "seats": [
+        {
+          "id": "forge_bench",
+          "kind": "bench",
+          "offset": [
+            -1.2,
+            5.0
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    "inn_bar": {
+      "landmark": "tavern",
+      "pos": [
+        -23.0,
+        -23.25
+      ],
+      "frame_yaw_rad": 0.0,
+      "frame_doc": "The Sunken Flagon is a walkable hall (World track round three, VoxelCraft._tavern_hall): 12 x 9 m, the door in the middle of the front wall at local (0, 4.5), the hearth on the back wall, the bar along the east side (barkeep behind it at x 3.6 to 4.7), the stair along the west wall, three trestle tables with a bench each side. The frame is the hall's centre with yaw 0: local +z is out of the front door. furniture 'world': the seats and tables here are World's craft, not AI stand-ins.",
+      "anchors": {
+        "bar": [
+          [
+            4.15,
+            -0.5
+          ]
+        ],
+        "door": [
+          [
+            0.0,
+            3.9
+          ]
+        ],
+        "serve": [
+          [
+            -1.0,
+            -1.25
+          ],
+          [
+            -1.0,
+            1.6
+          ],
+          [
+            2.2,
+            -0.9
+          ],
+          [
+            -4.35,
+            0.2
+          ]
+        ],
+        "sweep": [
+          [
+            0.0,
+            2.6
+          ],
+          [
+            1.6,
+            1.4
+          ],
+          [
+            -1.4,
+            0.2
+          ]
+        ]
+      },
+      "seats": [],
+      "furniture": "world"
+    },
+    "inn_tables": {
+      "landmark": "tavern",
+      "pos": [
+        -23.0,
+        -23.25
+      ],
+      "frame_yaw_rad": 0.0,
+      "frame_doc": "The Sunken Flagon is a walkable hall (World track round three, VoxelCraft._tavern_hall): 12 x 9 m, the door in the middle of the front wall at local (0, 4.5), the hearth on the back wall, the bar along the east side (barkeep behind it at x 3.6 to 4.7), the stair along the west wall, three trestle tables with a bench each side. The frame is the hall's centre with yaw 0: local +z is out of the front door. furniture 'world': the seats and tables here are World's craft, not AI stand-ins.",
+      "anchors": {
+        "door": [
+          [
+            0.0,
+            3.9
+          ]
+        ],
+        "stand": [
+          [
+            -1.2,
+            3.0
+          ],
+          [
+            1.8,
+            2.6
+          ],
+          [
+            2.4,
+            -2.6
+          ],
+          [
+            -0.6,
+            -2.9
+          ]
+        ]
+      },
+      "tables": [
+        {
+          "offset": [
+            -2.75,
+            -1.25
+          ],
+          "size": [
+            2.5,
+            0.8
+          ]
+        },
+        {
+          "offset": [
+            -2.75,
+            1.625
+          ],
+          "size": [
+            2.5,
+            0.8
+          ]
+        },
+        {
+          "offset": [
+            0.625,
+            -0.875
+          ],
+          "size": [
+            2.5,
+            0.8
+          ]
+        }
+      ],
+      "seats": [
+        {
+          "id": "table_0",
+          "kind": "bench",
+          "offset": [
+            -3.375,
+            -2.0625
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_1",
+          "kind": "bench",
+          "offset": [
+            -3.375,
+            -0.4375
+          ],
+          "yaw_deg": 180
+        },
+        {
+          "id": "table_2",
+          "kind": "bench",
+          "offset": [
+            -2.125,
+            -2.0625
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_3",
+          "kind": "bench",
+          "offset": [
+            -2.125,
+            -0.4375
+          ],
+          "yaw_deg": 180
+        },
+        {
+          "id": "table_4",
+          "kind": "bench",
+          "offset": [
+            -3.375,
+            0.8125
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_5",
+          "kind": "bench",
+          "offset": [
+            -3.375,
+            2.4375
+          ],
+          "yaw_deg": 180
+        },
+        {
+          "id": "table_6",
+          "kind": "bench",
+          "offset": [
+            -2.125,
+            0.8125
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_7",
+          "kind": "bench",
+          "offset": [
+            -2.125,
+            2.4375
+          ],
+          "yaw_deg": 180
+        },
+        {
+          "id": "table_8",
+          "kind": "bench",
+          "offset": [
+            0.0,
+            -1.6875
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_9",
+          "kind": "bench",
+          "offset": [
+            0.0,
+            -0.0625
+          ],
+          "yaw_deg": 180
+        },
+        {
+          "id": "table_10",
+          "kind": "bench",
+          "offset": [
+            1.25,
+            -1.6875
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_11",
+          "kind": "bench",
+          "offset": [
+            1.25,
+            -0.0625
+          ],
+          "yaw_deg": 180
+        }
+      ],
+      "seats_doc": "12 seats on the taproom's six benches, two a bench, facing their table (yaw 0 = local +z). Ids unchanged from the forecourt layout.",
+      "furniture": "world"
+    },
+    "market": {
+      "landmark": "market_cross",
+      "pos": [
+        -6,
+        -22
+      ],
+      "frame_yaw_rad": 0.0,
+      "frame_doc": "The five timber stalls of World's site plan (game/world/grammar/valley_site_plan.gd, round two): stall_a (-15.25,-5.5), stall_b (18.25,-8.5), stall_d (10.5,-16) and stall_e (-5.5,-10) with rot 0, stall_c (18,2.5) with rot 3, round the square. A stall's counter is at its origin, the vendor's side is its local -Z and the customer's +Z (voxel_craft.gd _stall). vendor = 0.75 m behind the counter, stall_front = 1.4 m in front of it, two browse spots either side of each front. Offsets are from the market cross (-6,-22).",
+      "anchors": {
+        "stall_vendor": [
+          [
+            -9.25,
+            15.75
+          ],
+          [
+            24.25,
+            12.75
+          ],
+          [
+            24.75,
+            24.5
+          ],
+          [
+            16.5,
+            5.25
+          ],
+          [
+            0.5,
+            11.25
+          ]
+        ],
+        "stall_front": [
+          [
+            -9.25,
+            17.9
+          ],
+          [
+            24.25,
+            14.9
+          ],
+          [
+            22.6,
+            24.5
+          ],
+          [
+            16.5,
+            7.4
+          ],
+          [
+            0.5,
+            13.4
+          ]
+        ],
+        "browse": [
+          [
+            -10.55,
+            18.4
+          ],
+          [
+            -7.95,
+            18.4
+          ],
+          [
+            22.95,
+            15.4
+          ],
+          [
+            25.55,
+            15.4
+          ],
+          [
+            22.1,
+            23.2
+          ],
+          [
+            22.1,
+            25.8
+          ],
+          [
+            15.2,
+            7.9
+          ],
+          [
+            17.8,
+            7.9
+          ],
+          [
+            -0.8,
+            13.9
+          ],
+          [
+            1.8,
+            13.9
+          ]
+        ],
+        "quarrel": [
+          [
+            -4.0,
+            -4.0
+          ],
+          [
+            -2.8,
+            -4.0
+          ],
+          [
+            4.0,
+            3.6
+          ],
+          [
+            5.2,
+            3.6
+          ]
+        ],
+        "quarrel_face": [
+          [
+            -2.8,
+            -4.0
+          ],
+          [
+            -4.0,
+            -4.0
+          ],
+          [
+            5.2,
+            3.6
+          ],
+          [
+            4.0,
+            3.6
+          ]
+        ]
+      },
+      "seats": [
+        {
+          "id": "market_bench_0",
+          "kind": "bench",
+          "offset": [
+            -4.2,
+            -1.6
+          ],
+          "yaw_deg": 90
+        },
+        {
+          "id": "market_bench_1",
+          "kind": "bench",
+          "offset": [
+            -4.2,
+            2.2
+          ],
+          "yaw_deg": 90
+        },
+        {
+          "id": "market_bench_2",
+          "kind": "bench",
+          "offset": [
+            -1.0,
+            4.6
+          ],
+          "yaw_deg": 180
+        }
+      ],
+      "seats_doc": "benches on the lawn west and south of the cross, facing it"
+    },
+    "well": {
+      "landmark": "village_well",
+      "pos": [
+        -8.5,
+        6.5
+      ],
+      "frame_yaw_rad": 0.0,
+      "anchors": {
+        "stand": [
+          [
+            0.0,
+            2.5
+          ],
+          [
+            -2.4,
+            0.8
+          ]
+        ],
+        "play": [
+          [
+            -5.5,
+            5.5
+          ],
+          [
+            3.5,
+            6.5
+          ],
+          [
+            -1.5,
+            9.5
+          ],
+          [
+            -7.0,
+            10.0
+          ]
+        ]
+      },
+      "seats": [
+        {
+          "id": "well_bench",
+          "kind": "bench",
+          "offset": [
+            2.6,
+            3.2
+          ],
+          "yaw_deg": -140
+        },
+        {
+          "id": "well_bench_b",
+          "kind": "bench",
+          "offset": [
+            -3.6,
+            3.4
+          ],
+          "yaw_deg": 140
+        }
+      ]
+    },
+    "yard": {
+      "landmark": "training_yard",
+      "pos": [
+        34,
+        16
+      ],
+      "frame_yaw_rad": 0.0,
+      "frame_doc": "the three pells stand on the north arc at (-2.6,-3.2), (0,-3.7), (2.6,-3.2); Ser Aldric's own post is the duelist at (1.5, 0)",
+      "anchors": {
+        "drill": [
+          [
+            -2.6,
+            -1.6
+          ],
+          [
+            0.0,
+            -2.1
+          ],
+          [
+            2.6,
+            -1.6
+          ]
+        ],
+        "drill_face": [
+          [
+            -2.6,
+            -3.2
+          ],
+          [
+            0.0,
+            -3.7
+          ],
+          [
+            2.6,
+            -3.2
+          ]
+        ],
+        "aldric_post": [
+          [
+            1.5,
+            0.0
+          ]
+        ],
+        "recruit": [
+          [
+            -2.2,
+            2.6
+          ],
+          [
+            0.4,
+            3.4
+          ],
+          [
+            3.0,
+            2.6
+          ]
+        ]
+      },
+      "seats": []
+    },
+    "granary": {
+      "landmark": "granary",
+      "pos": [
+        28,
+        -26
+      ],
+      "frame_yaw_rad": 0.0,
+      "anchors": {
+        "door": [
+          [
+            -5.6,
+            5.4
+          ]
+        ],
+        "cart_bay": [
+          [
+            -8.0,
+            3.4
+          ]
+        ],
+        "tally": [
+          [
+            -4.4,
+            7.4
+          ]
+        ],
+        "mule": [
+          [
+            -9.4,
+            5.6
+          ]
+        ],
+        "queue": [
+          [
+            -6.3,
+            6.1
+          ],
+          [
+            -7.0,
+            6.8
+          ],
+          [
+            -7.8,
+            7.5
+          ],
+          [
+            -8.5,
+            8.2
+          ],
+          [
+            -9.2,
+            8.9
+          ],
+          [
+            -9.9,
+            9.6
+          ]
+        ]
+      },
+      "seats": []
+    },
+    "fields": {
+      "landmark": "wheat_terraces",
+      "pos": [
+        136,
+        48
+      ],
+      "frame_yaw_rad": 0.0,
+      "anchors": {
+        "row": [
+          [
+            [
+              -18,
+              -8
+            ],
+            [
+              10,
+              -8
+            ]
+          ],
+          [
+            [
+              -18,
+              -4
+            ],
+            [
+              10,
+              -4
+            ]
+          ],
+          [
+            [
+              -18,
+              4
+            ],
+            [
+              10,
+              4
+            ]
+          ],
+          [
+            [
+              -18,
+              8
+            ],
+            [
+              10,
+              8
+            ]
+          ]
+        ]
+      },
+      "anchors_doc": "rows run between the dry-stone walls at x = 114 and x = 150",
+      "seats": []
+    },
+    "mill": {
+      "landmark": "watermill",
+      "pos": [
+        -102,
+        26
+      ],
+      "anchors": {
+        "door": [
+          [
+            3,
+            0
+          ]
+        ],
+        "sack_pile": [
+          [
+            4,
+            2
+          ]
+        ]
+      },
+      "seats": []
+    },
+    "jetty": {
+      "landmark": "fishing_jetty",
+      "pos": [
+        -66,
+        29
+      ],
+      "anchors": {
+        "rod": [
+          [
+            1,
+            3
+          ],
+          [
+            -1,
+            3
+          ]
+        ]
+      },
+      "seats": []
+    },
+    "shrine": {
+      "landmark": "wayside_shrine",
+      "pos": [
+        88,
+        -16
+      ],
+      "frame_yaw_rad": 0.0,
+      "frame_doc": "the shrine stands at the landmark, 10 m north of the east highroad (moved off the road by the World track, round two); people kneel on its south side, facing it from the road",
+      "anchors": {
+        "kneel": [
+          [
+            0.0,
+            2.4
+          ]
+        ],
+        "tend": [
+          [
+            -1.8,
+            1.6
+          ],
+          [
+            1.7,
+            1.9
+          ]
+        ],
+        "face": [
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "seats": [
+        {
+          "id": "shrine_bench",
+          "kind": "bench",
+          "offset": [
+            3.4,
+            4.6
+          ],
+          "yaw_deg": 200
+        }
+      ]
+    },
+    "burying": {
+      "landmark": "wayside_shrine",
+      "pos": [
+        88,
+        -16
+      ],
+      "frame_yaw_rad": 0.0,
+      "frame_doc": "the town's burying ground, beside the wayside shrine (docs/cloud/x/lives.md): twelve plots in two rows, stones to the north; the mourners stand round the foot of the grave (ValleyResidents, anchor graveside)",
+      "anchors": {
+        "grave": [[-6.0, -1.5], [-8.2, -1.5], [-10.4, -1.5], [-12.6, -1.5], [-14.8, -1.5], [-17.0, -1.5], [-6.0, -5.5], [-8.2, -5.5], [-10.4, -5.5], [-12.600000000000001, -5.5], [-14.8, -5.5], [-17.0, -5.5]]
+      },
+      "seats": []
+    },
+    "crossroads": {
+      "landmark": "belorgard_crossroads",
+      "pos": [
+        0,
+        0
+      ],
+      "frame_yaw_rad": 0.0,
+      "anchors": {
+        "watch_post": [
+          [
+            3.4,
+            4.4
+          ],
+          [
+            1.8,
+            5.6
+          ],
+          [
+            5.0,
+            5.4
+          ]
+        ],
+        "caravan_check": [
+          [
+            6.5,
+            -4.6
+          ]
+        ]
+      },
+      "seats": []
+    },
+    "homes": {
+      "landmark": null,
+      "pos": null,
+      "doc": "Homes are the four cottages and the inn, taken at run time from the town's door records (ValleyWorld.doors). A resident's `home` in belorgard_residents.json names the record. Sleeping and indoor residents are not drawn (Tier C).",
+      "lots": [
+        "cottage_n",
+        "cottage_nw",
+        "cottage_ne",
+        "cottage_s",
+        "sunken_flagon_tavern"
+      ],
+      "fallback_doors": {
+        "cottage_n": [
+          -5.6,
+          -31.9
+        ],
+        "cottage_nw": [
+          -32.1,
+          9.0
+        ],
+        "cottage_ne": [
+          34.1,
+          -10.8
+        ],
+        "cottage_s": [
+          -18.4,
+          28.4
+        ],
+        "sunken_flagon_tavern": [
+          -23.6,
+          -18.6
+        ]
+      },
+      "anchors": {
+        "door": "per lot",
+        "doorstep_seat": "a stool beside each door"
+      },
+      "seats": []
+    },
+    "east_road": {
+      "landmark": null,
+      "pos": null,
+      "anchors": {},
+      "seats": [],
+      "doc": "Harl Tenpenny's day with his cart is road traffic (road_traffic.json named_groups); the resident is not drawn in town while it lasts."
+    }
+  },
+  "patrol_loops": {
+    "A": {
+      "posts": [
+        [
+          3.0,
+          3.6
+        ],
+        [
+          -15.0,
+          -10.6
+        ],
+        [
+          -10.6,
+          -18.4
+        ],
+        [
+          2.6,
+          -24.0
+        ],
+        [
+          15.6,
+          11.2
+        ]
+      ],
+      "doc": "crossroads, inn forecourt, market cross, north road, smithy; every leg is clear of the Phase 0 buildings"
+    },
+    "B": {
+      "posts": [
+        [
+          -2.6,
+          4.6
+        ],
+        [
+          -10.4,
+          10.6
+        ],
+        [
+          29.0,
+          7.6
+        ],
+        [
+          21.0,
+          -20.6
+        ],
+        [
+          7.0,
+          -8.0
+        ]
+      ],
+      "doc": "crossroads, well, training yard, granary, east road"
+    }
+  },
+  "patrol_doc": "Posts are absolute (x, z). The watch stops 8 s at each post (in-game seconds are real seconds here: the stop is for the player to see) and turns to the road.",
+  "activities": {
+    "doc": "What each schedule activity looks like: where in the zone (anchor), the pose loop, what is held, and whether it is indoors (not drawn). game/ai/resident_agent.gd reads this.",
+    "asleep": {
+      "indoors": true
+    },
+    "at_home": {
+      "indoors": true
+    },
+    "dressing": {
+      "indoors": true
+    },
+    "baking": {
+      "indoors": true,
+      "doc": "the oven is at home (spec 2.4)"
+    },
+    "home_doors": {
+      "anchor": "home_door",
+      "pose": "idle_look",
+      "spread_m": 1.6
+    },
+    "sheltering": {
+      "anchor": "home_door",
+      "eaves": true,
+      "pose": "idle_look",
+      "doc": "cloud WE: out of the wet, close under the house wall beside the door"
+    },
+    "seated_home_door": {
+      "anchor": "home_seat",
+      "pose": "sit",
+      "seated": true
+    },
+    "lighting_forge": {
+      "anchor": "hearth",
+      "face": "hearth_face",
+      "pose": "stoke",
+      "prop": "poker",
+      "alt_anchor": "stand",
+      "alt_pose": "sweep",
+      "alt_prop": "broom",
+      "dwell_s": [
+        10,
+        16
+      ],
+      "alt_dwell_s": 8.0
+    },
+    "smith_hammering": {
+      "anchor": "anvil",
+      "face": "anvil_face",
+      "pose": "hammer",
+      "prop": "hammer",
+      "alt_anchor": "quench_trough",
+      "alt_pose": "quench",
+      "dwell_s": [
+        7,
+        11
+      ],
+      "alt_dwell_s": 3.0,
+      "doc": "6 to 10 strikes at 1.1 s each, then two or three seconds at the quench trough (spec 2.5)"
+    },
+    "seated_drinking": {
+      "seat_zone": true,
+      "pose": "sit_drink",
+      "seated": true,
+      "prop": "tankard",
+      "stand_anchor": "stand",
+      "stand_pose": "stand_drink"
+    },
+    "innkeeper_tending": {
+      "anchor": "bar",
+      "cycle": "serve",
+      "pose": "carry",
+      "prop": "tankard",
+      "dwell_s": [
+        20,
+        45
+      ]
+    },
+    "wiping_down": {
+      "anchor": "sweep",
+      "cycle": "sweep",
+      "pose": "sweep",
+      "prop": "broom",
+      "dwell_s": [
+        10,
+        18
+      ]
+    },
+    "browsing": {
+      "anchor": "browse",
+      "cycle": "browse",
+      "pose": "idle_look",
+      "dwell_s": [
+        14,
+        30
+      ]
+    },
+    "stall_front": {
+      "anchor": "stall_vendor",
+      "face": "stall_front",
+      "pose": "hawk"
+    },
+    "closing_stall": {
+      "anchor": "stall_vendor",
+      "face": "stall_front",
+      "pose": "pack"
+    },
+    "bench_alms": {
+      "seat_zone": true,
+      "pose": "sit_give",
+      "seated": true,
+      "stand_anchor": "browse",
+      "stand_pose": "idle_look"
+    },
+    "bench_sitting": {
+      "seat_zone": true,
+      "pose": "sit",
+      "seated": true,
+      "stand_anchor": "stand",
+      "stand_pose": "idle_look"
+    },
+    "bench_tending": {
+      "seat_zone": true,
+      "pose": "sit_give",
+      "seated": true,
+      "stand_anchor": "stand",
+      "stand_pose": "idle_look"
+    },
+    "children_playing": {
+      "anchor": "play",
+      "cycle": "play",
+      "pose": "run_play",
+      "dwell_s": [
+        1,
+        3
+      ],
+      "speed_mps": 2.6
+    },
+    "kneeling_prayer": {
+      "anchor": "kneel",
+      "face": "face",
+      "pose": "kneel"
+    },
+    "mourning": {
+      "anchor": "graveside",
+      "pose": "mourn"
+    },
+    "tending_shrine": {
+      "anchor": "tend",
+      "face": "face",
+      "cycle": "tend",
+      "pose": "tend",
+      "dwell_s": [
+        25,
+        50
+      ]
+    },
+    "farmer_rows": {
+      "rows": "row",
+      "pose": "hoe",
+      "prop": "hoe",
+      "speed_mps": 0.6,
+      "end_pause_s": [
+        4,
+        8
+      ]
+    },
+    "drilling": {
+      "anchor": "drill",
+      "face": "drill_face",
+      "pose": "drill",
+      "prop": "waster"
+    },
+    "drilling_alone": {
+      "anchor": "drill",
+      "face": "drill_face",
+      "pose": "drill",
+      "prop": "waster",
+      "duelist": true
+    },
+    "drilling_recruits": {
+      "anchor": "aldric_post",
+      "pose": "drill",
+      "duelist": true
+    },
+    "watch_patrol": {
+      "patrol": true,
+      "pose": "patrol",
+      "prop": "spear",
+      "night_prop": "lantern",
+      "post_wait_s": 8,
+      "speed_mps": 1.2
+    },
+    "posting_watch": {
+      "anchor": "watch_post",
+      "pose": "guard",
+      "prop": "spear"
+    },
+    "handing_over": {
+      "anchor": "watch_post",
+      "pose": "talk",
+      "prop": "spear"
+    },
+    "taking_watch": {
+      "anchor": "watch_post",
+      "pose": "guard",
+      "prop": "spear"
+    },
+    "loading_cart": {
+      "anchor": "door",
+      "cycle": "cart_bay",
+      "pose": "carry",
+      "prop": "sack",
+      "dwell_s": [
+        5,
+        9
+      ]
+    },
+    "hitching_mule": {
+      "anchor": "mule",
+      "face": "cart_bay",
+      "pose": "tend"
+    },
+    "checking_caravan": {
+      "anchor": "caravan_check",
+      "pose": "tally",
+      "prop": "ledger"
+    },
+    "tallying": {
+      "anchor": "tally",
+      "face": "door",
+      "pose": "tally",
+      "prop": "ledger"
+    },
+    "road_traffic": {
+      "away": true
+    },
+    "fishing": {
+      "anchor": "rod",
+      "pose": "idle_look"
+    },
+    "queuing": {
+      "anchor": "queue",
+      "face": "door",
+      "pose": "idle_look",
+      "doc": "town_acts (famine, hunger): a line out from the granary door, each facing it"
+    },
+    "quarrelling": {
+      "anchor": "quarrel",
+      "face": "quarrel_face",
+      "pose": "talk",
+      "doc": "town_acts (famine, hunger): two pairs on the square west and south-east of the cross, each facing the other"
+    },
+    "fire_watch": {
+      "anchor": "ruin",
+      "pose": "idle_look",
+      "doc": "town_acts (fire): the crowd before the burning home (the plan's `lot`), in rows facing its door (ValleyResidents._begin)"
+    },
+    "rebuilding": {
+      "anchor": "ruin",
+      "pose": "carry",
+      "prop": "sack",
+      "doc": "town_acts (ruins): carrying at the burned home (the plan's `lot`) until it is rebuilt"
+    }
+  }
+}

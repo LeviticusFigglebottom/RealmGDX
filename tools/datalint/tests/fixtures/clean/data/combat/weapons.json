@@ -1,0 +1,14 @@
+{
+ "melee": [
+  {
+   "id": "wpn.sword",
+   "gear": "gear.iron"
+  },
+  {
+   "id": "wpn.fang"
+  }
+ ],
+ "ranged": [],
+ "ammo": [],
+ "thrown": []
+}

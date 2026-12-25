@@ -1,0 +1,959 @@
+{
+  "schema": "realm-combat/1",
+  "id": "profiles",
+  "version": 1,
+  "doc": "Combat timing profiles from docs/COMBAT_CONTROLS_AUDIT_SPEC.md section 4: profile (tp third person, fp first person) -> family -> parameter, plus the 12 archetypes. ActionFSM reads every timing from here (CombatProfiles). Reach and arc are measured on the voxel weapons (see reach_doc). Check with tools/combat_profiles/profiles.py.",
+  "units": {
+    "frames": "at 60 fps; 1 frame = 16.7 ms",
+    "ms": "milliseconds",
+    "m": "metres",
+    "block.chip": "share of hp taken through a block",
+    "stamina": "points"
+  },
+  "fps": 60,
+  "reach_offset_m": 0.55,
+  "reach_doc": "archetypes[].reach_m is the farthest the weapon's Tip gets from the hero's axis (flat, metres) within 30 degrees of the aim during the ACTIVE frames of the cuts he plays (right, left, overhead), thrust_reach_m the same for his thrusts; both measured on the scale-1.0 hero with the voxel weapon by game/combat/tests/measure_weapon_reach.gd into docs/combat-profiles/measured_reach.json and rounded to 0.05; profiles.py check P07 fails when the two drift more than 0.05 m apart. families[].arc_deg is the full hit cone (centred on the facing) the Tip sweeps while it is at least 60% of that reach out. A target is hit when its axis is within reach_m + its radius (+ half the third-person lunge, + the first-person forgiveness capsule) and inside the cone. weapons.json reach_m is the nominal design reach the voxel grid lengths derive from (tools/gear_grids), not the hit reach. reach_offset_m is only the fallback for a weapon with no archetype row.",
+  "knockback_doc": "WeaponKit.FAMILY.knock (m/s) moves a standing target about 0.19 m per m/s. Rule: a heavy from 80% of reach must leave the target inside reach of the next swing from the same spot, so moved <= 0.2 x reach + 0.15 m: blade [1.0, 2.0] (0.19 / 0.38 m), heavy [1.4, 2.2] (0.27 / 0.42 m). The third-person lunge_m covers the rest for short weapons (dagger).",
+  "rounding": "frames are rounded half away from zero after multiplying (GDScript roundi)",
+  "profiles": {
+    "tp": {
+      "label": "Third person (Souls-like)",
+      "windup_cancel": "family table",
+      "stamina_model": "every swing costs",
+      "movement": "planted with lunge in ACTIVE",
+      "poise_model": "light chips, hyper armour decides trades",
+      "dodge": "roll",
+      "hit_test": "swept weapon hurtbox",
+      "forgiveness_capsule_m": 0.0,
+      "lock_on": "camera_follows",
+      "block_arc_deg": 120,
+      "block_arc_cos": 0.5
+    },
+    "fp": {
+      "label": "First person (Skyrim-like)",
+      "windup_cancel": "any frame into block or dodge",
+      "stamina_model": "light almost free, heavy costly",
+      "movement": "walk while swinging, no lunge",
+      "poise_model": "light barely, heavy staggers, no hyper armour",
+      "dodge": "step",
+      "hit_test": "swept hurtbox plus crosshair capsule",
+      "forgiveness_capsule_m": 0.15,
+      "lock_on": "marker_only",
+      "block_arc_deg": 140,
+      "block_arc_cos": 0.34
+    }
+  },
+  "npc_profile": "tp",
+  "shared": {
+    "tp": {
+      "dodge_stamina": 18,
+      "dodge_cooldown_f": 15,
+      "shove": {
+        "w": 10,
+        "a": 7,
+        "r": 15
+      },
+      "shove_stamina": 14,
+      "swap_f": 18
+    },
+    "fp": {
+      "dodge_stamina": 12,
+      "dodge_cooldown_f": 21,
+      "shove": {
+        "w": 8,
+        "a": 7,
+        "r": 10
+      },
+      "shove_stamina": 8,
+      "swap_f": 12
+    },
+    "block_stamina_regen_scale": 0.5,
+    "stance_parry_scale": {
+      "guard": 1.0,
+      "flow": 0.67,
+      "press": 0.44
+    },
+    "stamina_gate_share": 0.5,
+    "telegraph_min_ms": 400,
+    "telegraph_doc": "Spec 4.4 item 5 puts telegraph_min_ms in data/combat/feedback.json; it is copied here for the checker and is not the source."
+  },
+  "families": {
+    "one_hand_shield": {
+      "clip_set": "one_hand",
+      "label": "One-handed + shield",
+      "arc_deg": 140,
+      "tp": {
+        "light": {
+          "w": 16,
+          "a": 6,
+          "r": 22
+        },
+        "heavy": {
+          "w": 32,
+          "a": 7,
+          "r": 32
+        },
+        "stamina": {
+          "light": 17,
+          "heavy": 33
+        },
+        "poise": {
+          "light": 14,
+          "heavy": 32
+        },
+        "hitstop_ms": {
+          "light": 60,
+          "heavy": 95
+        },
+        "parry_f": 10,
+        "block": {
+          "chip": 0.1,
+          "stamina": 16
+        },
+        "dodge": {
+          "iframes_f": 18,
+          "distance_m": 1.6,
+          "kind": "roll"
+        },
+        "move_mult": 0.2,
+        "lunge_m": 0.3,
+        "chain_from_f": 12,
+        "cancel": {
+          "windup": "none",
+          "recovery_from": 14
+        },
+        "hyper_armour": {}
+      },
+      "fp": {
+        "light": {
+          "w": 12,
+          "a": 6,
+          "r": 14
+        },
+        "heavy": {
+          "w": 26,
+          "a": 7,
+          "r": 21
+        },
+        "stamina": {
+          "light": 5,
+          "heavy": 25
+        },
+        "poise": {
+          "light": 6,
+          "heavy": 24
+        },
+        "hitstop_ms": {
+          "light": 40,
+          "heavy": 70
+        },
+        "parry_f": 7,
+        "block": {
+          "chip": 0.08,
+          "stamina": 10
+        },
+        "dodge": {
+          "iframes_f": 6,
+          "distance_m": 0.9,
+          "kind": "step"
+        },
+        "move_mult": 0.75,
+        "lunge_m": 0.0,
+        "chain_from_f": 7,
+        "cancel": {
+          "windup": "all",
+          "recovery_from": 0
+        },
+        "hyper_armour": {}
+      },
+      "today": "light 12/8/14, heavy 22/10/19, stamina 10/22, parry 220 ms, i-frames 280 ms, cone about 2.4 m at +-75 degrees",
+      "members": [
+        "arming_sword",
+        "falchion",
+        "battle_axe",
+        "flanged_mace"
+      ]
+    },
+    "two_hand_heavy": {
+      "clip_set": "two_hand_heavy",
+      "label": "Two-handed heavy",
+      "arc_deg": 150,
+      "tp": {
+        "light": {
+          "w": 29,
+          "a": 10,
+          "r": 34
+        },
+        "heavy": {
+          "w": 50,
+          "a": 12,
+          "r": 45
+        },
+        "stamina": {
+          "light": 28,
+          "heavy": 53
+        },
+        "poise": {
+          "light": 30,
+          "heavy": 64
+        },
+        "hitstop_ms": {
+          "light": 95,
+          "heavy": 130
+        },
+        "parry_f": 6,
+        "block": {
+          "chip": 0.15,
+          "stamina": 22
+        },
+        "dodge": {
+          "iframes_f": 15,
+          "distance_m": 1.3,
+          "kind": "roll"
+        },
+        "move_mult": 0.05,
+        "lunge_m": 0.4,
+        "chain_from_f": 22,
+        "cancel": {
+          "windup": "none",
+          "recovery_from": 25
+        },
+        "hyper_armour": {
+          "active": [
+            "light",
+            "heavy"
+          ],
+          "heavy_windup_from_f": 20
+        }
+      },
+      "fp": {
+        "light": {
+          "w": 22,
+          "a": 10,
+          "r": 24
+        },
+        "heavy": {
+          "w": 41,
+          "a": 12,
+          "r": 30
+        },
+        "stamina": {
+          "light": 10,
+          "heavy": 37
+        },
+        "poise": {
+          "light": 14,
+          "heavy": 46
+        },
+        "hitstop_ms": {
+          "light": 65,
+          "heavy": 95
+        },
+        "parry_f": 4,
+        "block": {
+          "chip": 0.12,
+          "stamina": 14
+        },
+        "dodge": {
+          "iframes_f": 5,
+          "distance_m": 0.8,
+          "kind": "step"
+        },
+        "move_mult": 0.55,
+        "lunge_m": 0.0,
+        "chain_from_f": 15,
+        "cancel": {
+          "windup": "all",
+          "recovery_from": 0
+        },
+        "hyper_armour": {}
+      },
+      "today": "light 19/11/24, heavy 35/12/32, stamina 14/31, hyper armour on heavy ACTIVE only",
+      "members": [
+        "great_dane_axe",
+        "lucerne_warhammer",
+        "bastard_longsword"
+      ]
+    },
+    "polearm": {
+      "clip_set": "polearm",
+      "label": "Polearm (light thrust, heavy sweep)",
+      "arc_deg": 150,
+      "tp": {
+        "light": {
+          "w": 21,
+          "a": 7,
+          "r": 28
+        },
+        "heavy": {
+          "w": 38,
+          "a": 10,
+          "r": 38
+        },
+        "stamina": {
+          "light": 20,
+          "heavy": 37
+        },
+        "poise": {
+          "light": 18,
+          "heavy": 40
+        },
+        "hitstop_ms": {
+          "light": 70,
+          "heavy": 105
+        },
+        "parry_f": 7,
+        "block": {
+          "chip": 0.14,
+          "stamina": 20
+        },
+        "dodge": {
+          "iframes_f": 16,
+          "distance_m": 1.4,
+          "kind": "roll"
+        },
+        "move_mult": 0.15,
+        "lunge_m": 0.25,
+        "chain_from_f": 16,
+        "cancel": {
+          "windup": "none",
+          "recovery_from": 18
+        },
+        "hyper_armour": {},
+        "point_blank": {
+          "within_m": 1.0,
+          "damage_mult": 0.5
+        },
+        "sweep_targets": 3
+      },
+      "fp": {
+        "light": {
+          "w": 15,
+          "a": 7,
+          "r": 18
+        },
+        "heavy": {
+          "w": 31,
+          "a": 10,
+          "r": 25
+        },
+        "stamina": {
+          "light": 6,
+          "heavy": 28
+        },
+        "poise": {
+          "light": 8,
+          "heavy": 30
+        },
+        "hitstop_ms": {
+          "light": 50,
+          "heavy": 75
+        },
+        "parry_f": 5,
+        "block": {
+          "chip": 0.11,
+          "stamina": 12
+        },
+        "dodge": {
+          "iframes_f": 6,
+          "distance_m": 0.9,
+          "kind": "step"
+        },
+        "move_mult": 0.65,
+        "lunge_m": 0.0,
+        "chain_from_f": 10,
+        "cancel": {
+          "windup": "all",
+          "recovery_from": 0
+        },
+        "hyper_armour": {},
+        "point_blank": {
+          "within_m": 1.0,
+          "damage_mult": 0.75
+        },
+        "sweep_targets": 3
+      },
+      "today": "plays the heavy clip, 19/11/24; sweep_targets 3 in data, not used in the valley",
+      "notes": "tp windup cancel is not stated in the spec; recorded as none (inferred).",
+      "members": [
+        "ash_spear",
+        "halberd"
+      ]
+    },
+    "dagger": {
+      "clip_set": "dagger",
+      "label": "Dagger",
+      "arc_deg": 120,
+      "tp": {
+        "light": {
+          "w": 9,
+          "a": 4,
+          "r": 14
+        },
+        "heavy": {
+          "w": 20,
+          "a": 5,
+          "r": 24
+        },
+        "stamina": {
+          "light": 10,
+          "heavy": 22
+        },
+        "poise": {
+          "light": 7,
+          "heavy": 16
+        },
+        "hitstop_ms": {
+          "light": 35,
+          "heavy": 60
+        },
+        "parry_f": 9,
+        "block": {
+          "chip": 0.25,
+          "stamina": 24
+        },
+        "dodge": {
+          "iframes_f": 22,
+          "distance_m": 1.8,
+          "kind": "roll"
+        },
+        "move_mult": 0.4,
+        "lunge_m": 0.45,
+        "chain_from_f": 6,
+        "cancel": {
+          "windup": [
+            0,
+            4
+          ],
+          "recovery_from": 7
+        },
+        "hyper_armour": {},
+        "backstab": {
+          "arc_deg": 60,
+          "damage_mult": 2.0
+        }
+      },
+      "fp": {
+        "light": {
+          "w": 7,
+          "a": 4,
+          "r": 9
+        },
+        "heavy": {
+          "w": 16,
+          "a": 5,
+          "r": 15
+        },
+        "stamina": {
+          "light": 3,
+          "heavy": 16
+        },
+        "poise": {
+          "light": 3,
+          "heavy": 12
+        },
+        "hitstop_ms": {
+          "light": 25,
+          "heavy": 45
+        },
+        "parry_f": 7,
+        "block": {
+          "chip": 0.2,
+          "stamina": 16
+        },
+        "dodge": {
+          "iframes_f": 8,
+          "distance_m": 1.0,
+          "kind": "step"
+        },
+        "move_mult": 0.9,
+        "lunge_m": 0.0,
+        "chain_from_f": 4,
+        "cancel": {
+          "windup": "all",
+          "recovery_from": 0
+        },
+        "hyper_armour": {},
+        "backstab": {
+          "arc_deg": 60,
+          "damage_mult": 2.0
+        }
+      },
+      "today": "plays the blade clip, 12/8/14",
+      "members": [
+        "rondel_dagger"
+      ]
+    },
+    "unarmed": {
+      "clip_set": "unarmed",
+      "label": "Bare hands",
+      "arc_deg": 110,
+      "tp": {
+        "light": {
+          "w": 8,
+          "a": 4,
+          "r": 12
+        },
+        "heavy": {
+          "w": 18,
+          "a": 5,
+          "r": 20
+        },
+        "stamina": {
+          "light": 7,
+          "heavy": 16
+        },
+        "poise": {
+          "light": 9,
+          "heavy": 20
+        },
+        "hitstop_ms": {
+          "light": 35,
+          "heavy": 60
+        },
+        "parry_f": 6,
+        "block": {
+          "chip": 0.5,
+          "stamina": 26
+        },
+        "dodge": {
+          "iframes_f": 22,
+          "distance_m": 1.8,
+          "kind": "roll"
+        },
+        "move_mult": 0.4,
+        "lunge_m": 0.4,
+        "chain_from_f": 5,
+        "cancel": {
+          "windup": [
+            0,
+            4
+          ],
+          "recovery_from": 6
+        },
+        "hyper_armour": {}
+      },
+      "fp": {
+        "light": {
+          "w": 6,
+          "a": 4,
+          "r": 8
+        },
+        "heavy": {
+          "w": 14,
+          "a": 5,
+          "r": 13
+        },
+        "stamina": {
+          "light": 2,
+          "heavy": 11
+        },
+        "poise": {
+          "light": 5,
+          "heavy": 15
+        },
+        "hitstop_ms": {
+          "light": 25,
+          "heavy": 45
+        },
+        "parry_f": 4,
+        "block": {
+          "chip": 0.45,
+          "stamina": 18
+        },
+        "dodge": {
+          "iframes_f": 8,
+          "distance_m": 1.0,
+          "kind": "step"
+        },
+        "move_mult": 0.9,
+        "lunge_m": 0.0,
+        "chain_from_f": 3,
+        "cancel": {
+          "windup": "all",
+          "recovery_from": 0
+        },
+        "hyper_armour": {}
+      },
+      "members": [
+        "unarmed"
+      ],
+      "notes": "Items lane, 2026-12-21: fists are a real way to fight. Fast, short, cheap; no edge to parry steel with, so the parry is narrow and a block leaks."
+    },
+    "bow": {
+      "clip_set": "bow",
+      "label": "Bow",
+      "ranged": true,
+      "tp": {
+        "draw_full_f": 51,
+        "release_a_f": 1,
+        "recovery_f": 18,
+        "hold_before_sway_f": 84,
+        "sway": {
+          "amp_deg": 0.4,
+          "growth_deg_s": 0.4
+        },
+        "stamina": {
+          "draw": 12,
+          "per_s_held": 10
+        },
+        "arrow_speed_mps": [
+          28,
+          58
+        ],
+        "poise_full_draw": 16,
+        "hitstop_ms": {
+          "hit": 30
+        },
+        "parry_f": 0,
+        "block": {
+          "efficiency": 0.25
+        },
+        "dodge": {
+          "iframes_f": 19,
+          "distance_m": 1.6,
+          "kind": "roll"
+        },
+        "move_mult": 0.4,
+        "cancel": {
+          "draw": "all"
+        },
+        "camera": "aim_profile"
+      },
+      "fp": {
+        "draw_full_f": 42,
+        "release_a_f": 1,
+        "recovery_f": 12,
+        "hold_before_sway_f": 120,
+        "sway": {
+          "amp_deg": 0.3,
+          "growth_deg_s": 0.3
+        },
+        "stamina": {
+          "draw": 6,
+          "per_s_held": 5
+        },
+        "arrow_speed_mps": [
+          28,
+          58
+        ],
+        "poise_full_draw": 10,
+        "hitstop_ms": {
+          "hit": 20
+        },
+        "parry_f": 0,
+        "block": {
+          "efficiency": 0.25
+        },
+        "dodge": {
+          "iframes_f": 7,
+          "distance_m": 0.9,
+          "kind": "step"
+        },
+        "move_mult": 0.5,
+        "cancel": {
+          "draw": "all"
+        },
+        "camera": "zoom_minus_8_deg_past_60pct"
+      },
+      "today": "draw 0.71 s during WINDUP, auto-release at 1.1 s, parry 220 ms with any weapon",
+      "members": [
+        "recurve_bow"
+      ]
+    },
+    "staff": {
+      "clip_set": "staff",
+      "label": "Staff (bolt, charged bolt, jab)",
+      "arc_deg": 30,
+      "ranged": true,
+      "tp": {
+        "light": {
+          "w": 22,
+          "a": 4,
+          "r": 20
+        },
+        "heavy": {
+          "w": 40,
+          "a": 4,
+          "r": 26
+        },
+        "stamina": {
+          "light": 10,
+          "heavy": 22
+        },
+        "poise": {
+          "light": 8,
+          "heavy": 20
+        },
+        "bolt": {
+          "speed_mps": 34,
+          "gravity_scale": 1.2
+        },
+        "blow": {
+          "damage_mult": 0.6
+        },
+        "hitstop_ms": {
+          "light": 40,
+          "heavy": 70
+        },
+        "parry_f": 8,
+        "block": {
+          "chip": 0.12,
+          "stamina": 18
+        },
+        "dodge": {
+          "iframes_f": 18,
+          "distance_m": 1.6,
+          "kind": "roll"
+        },
+        "move_mult": 0.35,
+        "lunge_m": 0.0,
+        "chain_from_f": 10,
+        "cancel": {
+          "windup": [
+            0,
+            12
+          ],
+          "windup_by": "dodge",
+          "recovery_from": null
+        },
+        "hyper_armour": {}
+      },
+      "fp": {
+        "light": {
+          "w": 16,
+          "a": 4,
+          "r": 14
+        },
+        "heavy": {
+          "w": 30,
+          "a": 4,
+          "r": 18
+        },
+        "stamina": {
+          "light": 6,
+          "heavy": 18
+        },
+        "poise": {
+          "light": 6,
+          "heavy": 16
+        },
+        "bolt": {
+          "speed_mps": 34,
+          "gravity_scale": 1.2
+        },
+        "blow": {
+          "damage_mult": 0.6
+        },
+        "hitstop_ms": {
+          "light": 30,
+          "heavy": 50
+        },
+        "parry_f": 6,
+        "block": {
+          "chip": 0.1,
+          "stamina": 12
+        },
+        "dodge": {
+          "iframes_f": 6,
+          "distance_m": 0.9,
+          "kind": "step"
+        },
+        "move_mult": 0.7,
+        "lunge_m": 0.0,
+        "chain_from_f": 6,
+        "cancel": {
+          "windup": "all",
+          "recovery_from": 0
+        },
+        "hyper_armour": {}
+      },
+      "today": "plays the heavy clip, charge +2.2/s, fires at ACTIVE",
+      "notes": "light is the bolt cast, heavy the charged bolt; the jab uses the shared shove. A light attack with a foe inside thrust_reach_m, or any attack with Will too short for the bolt, is a blow with the wood at blow.damage_mult of the listed damage. tp recovery cancel is not stated (recorded as null, inferred none).",
+      "members": [
+        "spell_staff"
+      ]
+    }
+  },
+  "own_reach_doc": "Weapons that are not the one their archetype was measured on: [cut, thrust] in metres, measured on their own model with measure_weapon_reach.gd -- items=<ids>. A weapon that is not here is guessed from weapons.json reach_m.",
+  "own_reach": {
+    "wpn.blunt.maul": [1.48, 1.54],
+    "wpn.short.knife": [0.92, 1.13],
+    "wpn.short.sickle": [0.93, 1.07],
+    "wpn.short.stiletto": [0.98, 1.20],
+    "wpn.blade.chopper": [1.19, 1.39],
+    "wpn.blade.great": [2.04, 2.05],
+    "wpn.blade.thin": [1.50, 1.74],
+    "wpn.polearm.boar_spear": [1.77, 2.08],
+    "wpn.polearm.glaive": [1.91, 2.21],
+    "wpn.blunt.flail": [1.41, 1.59],
+    "wpn.short.parrying": [0.98, 1.20],
+    "wpn.heavy.hatchet": [1.18, 1.38],
+    "wpn.heavy.war_pick": [1.24, 1.41],
+    "wpn.heavy.woodaxe": [1.33, 1.44],
+    "wpn.blunt.club": [1.24, 1.44],
+    "wpn.blunt.warhammer": [1.41, 1.47],
+    "wpn.polearm.pitchfork": [1.68, 2.01],
+    "wpn.polearm.billhook": [1.77, 2.07],
+    "wpn.thrown.javelin": [1.36, 1.56],
+    "wpn.thrown.axe": [1.07, 1.26],
+    "wpn.thrown.knife": [0.88, 1.09]
+  },
+  "archetypes": [
+    {
+      "key": "arming_sword",
+      "weapon_id": "wpn.blade.arming",
+      "hands": 1,
+      "family": "one_hand_shield",
+      "frame_mult": 1.0,
+      "poise_mult": 1.0,
+      "parry_mult": 1.0,
+      "reach_m": 1.4,
+      "thrust_reach_m": 1.65,
+      "note": "Family baseline; default slot 1 with heater shield."
+    },
+    {
+      "key": "falchion",
+      "weapon_id": "wpn.blade.curved",
+      "hands": 1,
+      "family": "one_hand_shield",
+      "frame_mult": 0.91,
+      "poise_mult": 0.9,
+      "parry_mult": 0.9,
+      "reach_m": 1.4,
+      "thrust_reach_m": 1.65,
+      "note": "speed 1.10 in data."
+    },
+    {
+      "key": "battle_axe",
+      "weapon_id": "wpn.heavy.axe",
+      "hands": 1,
+      "family": "one_hand_shield",
+      "frame_mult": 1.15,
+      "poise_mult": 1.4,
+      "parry_mult": 0.6,
+      "reach_m": 1.3,
+      "thrust_reach_m": 1.6,
+      "note": "Slower, hits harder, poor parry."
+    },
+    {
+      "key": "flanged_mace",
+      "weapon_id": "wpn.blunt.mace",
+      "hands": 1,
+      "family": "one_hand_shield",
+      "frame_mult": 1.18,
+      "poise_mult": 1.5,
+      "parry_mult": 0.6,
+      "reach_m": 1.25,
+      "thrust_reach_m": 1.5,
+      "note": "AP 0.35: best vs plate."
+    },
+    {
+      "key": "great_dane_axe",
+      "weapon_id": "wpn.heavy.great_axe",
+      "hands": 2,
+      "family": "two_hand_heavy",
+      "frame_mult": 1.0,
+      "poise_mult": 1.0,
+      "parry_mult": 1.0,
+      "reach_m": 1.55,
+      "thrust_reach_m": 1.7,
+      "note": "Family baseline; default slot 2."
+    },
+    {
+      "key": "lucerne_warhammer",
+      "weapon_id": "wpn.polearm.lucerne",
+      "hands": 2,
+      "family": "two_hand_heavy",
+      "frame_mult": 1.08,
+      "poise_mult": 0.97,
+      "parry_mult": 1.1,
+      "reach_m": 1.75,
+      "thrust_reach_m": 1.85,
+      "note": "AP 0.45. Two-handed pole-hammer (polearm row, heavy timing)."
+    },
+    {
+      "key": "bastard_longsword",
+      "weapon_id": "wpn.blade.long",
+      "hands": 2,
+      "family": "two_hand_heavy",
+      "frame_mult": 0.8,
+      "poise_mult": 0.65,
+      "parry_mult": 2.0,
+      "reach_m": 1.76,
+      "thrust_reach_m": 1.78,
+      "note": "The quick end of the family: two-handed sword timing."
+    },
+    {
+      "key": "ash_spear",
+      "weapon_id": "wpn.polearm.spear",
+      "hands": 2,
+      "family": "polearm",
+      "frame_mult": 1.0,
+      "poise_mult": 1.0,
+      "parry_mult": 1.0,
+      "reach_m": 1.88,
+      "thrust_reach_m": 2.22,
+      "note": "Family baseline."
+    },
+    {
+      "key": "halberd",
+      "weapon_id": "wpn.polearm.halberd",
+      "hands": 2,
+      "family": "polearm",
+      "frame_mult": 1.35,
+      "poise_mult": 1.7,
+      "parry_mult": 0.85,
+      "reach_m": 2.03,
+      "thrust_reach_m": 2.35
+    },
+    {
+      "key": "rondel_dagger",
+      "weapon_id": "wpn.short.dagger",
+      "hands": 1,
+      "family": "dagger",
+      "frame_mult": 1.0,
+      "poise_mult": 1.0,
+      "parry_mult": 1.0,
+      "reach_m": 1.05,
+      "thrust_reach_m": 1.3,
+      "note": "No shield (off hand free)."
+    },
+    {
+      "key": "unarmed",
+      "weapon_id": "wpn.unarmed.fists",
+      "hands": 1,
+      "family": "unarmed",
+      "frame_mult": 1.0,
+      "poise_mult": 1.0,
+      "parry_mult": 1.0,
+      "reach_m": 0.8,
+      "thrust_reach_m": 0.95,
+      "note": "Bare fists: what everyone has when they own no weapon."
+    },
+    {
+      "key": "recurve_bow",
+      "weapon_id": "wpn.ranged.longbow",
+      "hands": 2,
+      "family": "bow",
+      "frame_mult": 1.0,
+      "poise_mult": 1.0,
+      "parry_mult": 0.0,
+      "reach_m": null,
+      "thrust_reach_m": null,
+      "note": "Default slot 3."
+    },
+    {
+      "key": "spell_staff",
+      "weapon_id": "wpn.blunt.staff",
+      "hands": 2,
+      "family": "staff",
+      "frame_mult": 1.0,
+      "poise_mult": 1.0,
+      "parry_mult": 1.0,
+      "reach_m": 1.3,
+      "thrust_reach_m": 1.8,
+      "note": "Default slot 4. Reach is the one-handed swing or jab."
+    }
+  ]
+}

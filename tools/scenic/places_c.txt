@@ -1,0 +1,66 @@
+# The three lands that stand only in data/world/region_biomes (2026-12-23). How to write one: places_a.txt.
+cactus_scrub
+pointing_arm
+the cactus that points
+Follow the arm to the last well
+A cactus four times your height has one arm held straight out, and tied to a pole. Nine dry wells lie round it in a curve. The arm points at the tenth.
+The well digger bound the arm to a pole when it was as long as his thumb, toward the place his mother had dreamt of. It grew, and swung a little every year, and every year he dug where it pointed. He was seventy-one when it stopped moving.
+nobody; a wren, in a hole in the elbow
+A ribbed green column cactus 10.5 m tall with three arms raised and one level arm 4 m long lashed to a propped pole, pink and yellow flowers on its crowns, a curve of nine small stone well heads with plank lids and notched sticks, a tenth with a sweep and bucket, blue agaves on pale ground
+draw | Draw a bucket from the tenth | It is a long way down, and cold when it comes. | D:1;b:deep_roots,1 | The rope is out to its last knot before you hear water. It tastes of stone, and of somebody being right.
+untie | Cut the arm loose from its pole | The cord is good, and the job is done. The arm has leaned on it for sixty years. | i:vine_fibre,14;b:ill_omen,1 | You have the cord. Behind you the arm goes down a hand's breadth, slowly, and now it points at nothing.
+
+cactus_scrub
+long_race
+the long race
+Take a seat at the long race
+Two lanes marked with white stones, a ribbon at one end, and three benches under a striped awning. The runners are both on the course. They are tortoises.
+It began on a market day thirty-one years ago, for a mule. The man who bet on the red one has died, and so has the mule. His son has the slip. By common consent nobody helps, nobody hurries them, and nobody goes home for good.
+two tortoises, one of them asleep; a hat, keeping somebody's seat
+Two lanes 14 m long edged with white pebbles on pale ground, a red ribbon between two painted posts at one end, a tortoise with a red number eleven steps from it and one with a blue number asleep among flowers, a red and white awning over three stepped benches, a slate of odds, a jar of stakes on a stool, flat prickly pears
+bet | Put two copper on the blue one | It is asleep. The odds are very good. | c:2;b:patience,2 | They write your name on the slate under a great many others. The blue one opens an eye, looks at the ribbon, and shuts it again.
+stakes | Walk off with the jar of stakes | Thirty-one years of small bets, and nobody is looking but the runners. | i:bandit_loot,25;b:ill_omen,2 | It is heavy. At the edge of the scrub you look back. The red one has stopped, with one foot in the air, and has turned its head.
+
+laurel_forest
+fog_harp
+the harp that drinks the cloud
+Hold your hand under the strings
+A harp as tall as a house stands in the fog on the ridge. Every string runs with water, and at its foot seven jars are filling, each with its own note.
+A harper was fined for playing on a day of mourning: he was to carry the hill village its water for a year. He looked at the hill, and at the cloud that never leaves it, and strung this. On the last day of the year they paid him to stay.
+nobody; drops, going down the strings in turn
+A harp frame 8.8 m tall of three grey laurel trunks on a mossy ridge, forty pale strings beaded with drops, bearded moss blowing from its neck, a hollowed log along the slanting foot leading to seven clay jars that grow in size, a stone basin brim full, tree ferns round it
+drink | Drink from the largest jar | It has been cloud until this morning. | D:1;b:clear_head,2 | It has no taste at all. You had forgotten that water could do that.
+string | Cut a string out of it | They are good gut and as long as a well rope. The harp has forty, and the village has the harp. | i:vine_fibre,12;b:ill_omen,1 | It lets go with a note you feel in your teeth. In the sixth jar the drip stops.
+
+laurel_forest
+forty_parasols
+the forty umbrellas
+Go in among the umbrellas
+Red, yellow and blue, they stand open in the moss under the black trees, forty of them, handles in the ground. There is one small stone in the middle.
+It has never been dry here. When the umbrella mender was buried, forty people came, each under one that she had mended, and as she went down the rain stopped. They stood a while and did not know what to do. Then they put them in the ground round her, open, and walked home in the sun.
+nobody; it is raining, but only out there
+Forty open umbrellas of oiled cloth in red, yellow, blue, plum and cream, waist high to head high, standing by their handles in deep moss in three loose rings round a small grey stone with an open umbrella carved on it, a gap in the rings towards the path, four blown over, ferns and fallen red camellias
+borrow | Borrow one for the road | The custom is to bring it back. Nobody counts, and there have always been forty. | b:wayfarers_grace,3 | You take a yellow one with a patch at the rim. It comes out of the moss with a small kiss, and the rain above you starts to talk about something else.
+right | Set the blown ones up again | Four are on their sides, filling. | t:8 | You shake them out and push the handles in deep. Under the last one a dormouse has been living. You leave her that one as it was.
+
+olive_terraces
+runaway_wheel
+the wheel that ran away
+Stand where the wheel stopped
+Every wall on the hillside has the same gap in it, one under the other, all the way down. At the bottom a millstone taller than you stands on its edge, a hand from somebody's door.
+It got away from the oxen on the morning of a wedding, up at the mill, and took five terraces and a goose. The bride was in the doorway with her mouth full of pins. She said that anything which had come that far to see her had better stay.
+a cat, asleep on top of the wheel
+Five dry-stone terraces stepping up a hillside with silver olives on them, all five walls broken by one straight gap 1.6 m wide with the stones lying where they fell, a grey millstone 2.1 m across standing on edge at the foot, its rut behind it, one hand from the blue door of a small whitewashed house with a tiled roof
+door | Stand between the wheel and the door | There is room, if you breathe out. It has not moved for ninety years. | b:careful_step,2 | The stone is warm along your back. You find that you are thinking very clearly about everything you still mean to do.
+wall | Close up a yard of the lowest wall | The stones are all still there. Every family mends one yard, and then remembers something urgent. | t:9 | The last stone goes in as if it had been waiting. From here you can see up through the other four, to the sky.
+
+olive_terraces
+noon_awning
+the tax collector's shade
+Go in under the awning
+A white sail stands on four poles over one old olive tree, and round the tree the ground is worn in a ring. There is a pillow on the bench.
+The tax collector lay down here at noon for as long as it takes to eat a fig. Nine villages took turns at the poles, and carried the shade round the tree with the sun so that he should not wake. They kept it up for three days, until the quarter had ended. He got the pillow afterwards, with a card.
+nobody. The ledger is open where he left it
+A very old hollow olive with a trunk like wrung cloth and a round whitewashed bench about it, a square white canvas 5 m wide on four long poles beside it, a ring of bare red earth worn round the tree, a folding desk with an open ledger, a pen and an ink pot, a blue pillow, nine pairs of sandals in a row
+lie | Lie down where he lay | For a moment only. | h:0.45 | When you open your eyes the shadow is where it was, and so are you, and somebody has put a fig beside your head.
+strike | Strike one name out of the ledger | The pen is dry, but there is ink. It is still the ledger they use. | b:fair_meeting,3 | You choose with your eyes shut: a widow, two goats, eleven years behind. She will never know who it was, and will suspect everybody kindly.

@@ -1,0 +1,296 @@
+{
+  "format": "realm-notices/1",
+  "theme": "fantasy",
+  "area": "notices",
+  "doc": "Crisp on-screen notice (toast) lines for every `now` entry in data/surfacing/channels.json. Keyed by entry id (`deed.<Kind>`, `event.<Kind>`, `situation.<kind>.<stage>`). Each entry maps to a non-empty list of short in-world toast lines using context variables from data/dialogue/context.json ({ev.place}, {ev.victim}, {ev.target}, {ev.agent}, {situation.place}, {situation.subject}, {player.name}); the first line is the fallback if optional fields are unset. Checked by tools/surfacing_lint.",
+  "notices": {
+    "deed.Kill": [
+      "You were seen.",
+      "Eyes at {ev.place} saw blood on your hands.",
+      "Word of {ev.victim}'s death is already on the street."
+    ],
+    "deed.Wound": [
+      "{ev.victim} will remember that.",
+      "Blood drawn in {ev.place} does not go unnoticed.",
+      "Witnesses saw your blade find {ev.victim}."
+    ],
+    "deed.Assault": [
+      "You were seen.",
+      "The watch is already hearing of the brawl at {ev.place}.",
+      "Hands were raised against {ev.victim}, and folk were watching."
+    ],
+    "deed.Theft": [
+      "Someone cried thief: you were seen.",
+      "Eyes followed your hand at {ev.place}.",
+      "{ev.victim} knows what is missing, and who stood closest."
+    ],
+    "deed.Arson": [
+      "You were seen.",
+      "Someone saw the spark leave your hand at {ev.place}.",
+      "Soot on your sleeves and eyes in the lane."
+    ],
+    "deed.Trespass": [
+      "You shouldn't be here.",
+      "Someone caught you on private ground at {ev.place}.",
+      "The door was barred for a reason, and you were seen inside."
+    ],
+    "deed.Rescue": [
+      "{ev.victim} will remember this.",
+      "Folk at {ev.place} saw you pull {ev.victim} clear.",
+      "A good turn done in plain sight."
+    ],
+    "deed.Threaten": [
+      "{ev.victim} is afraid of you now.",
+      "Your threat landed hard at {ev.place}.",
+      "{ev.victim} backed down, and will not forget why."
+    ],
+    "deed.Desecrate": [
+      "You were seen.",
+      "The shrine at {ev.place} went dark under watching eyes.",
+      "Sacrilege at {ev.place}, and tongues are already loose."
+    ],
+    "deed.Free": [
+      "The watch knows your face.",
+      "The cell stands open at {ev.place}, and eyes saw you loose {ev.victim}.",
+      "The jailer's bells are ringing for you now."
+    ],
+    "deed.Extinguish": [
+      "The street saw you fight the fire.",
+      "Folk at {ev.place} saw your buckets hold the blaze back.",
+      "Soaked to the bone, and the whole lane remembers."
+    ],
+    "deed.Spared": [
+      "{ev.victim} will remember that you let them live.",
+      "You stayed your hand; {ev.victim} walks away owing their breath.",
+      "Mercy shown at {ev.place}, for good or ill."
+    ],
+    "deed.Accuse": [
+      "The reeve believes you.",
+      "Your charge against {ev.victim} has been taken down at {ev.place}.",
+      "The court acts on your word; hope it holds."
+    ],
+    "deed.Recruit": [
+      "{ev.victim} joins your band.",
+      "{ev.victim} shoulders a pack and falls in beside you.",
+      "Another pair of boots on your road."
+    ],
+    "deed.Betray": [
+      "They know what you did.",
+      "Word of your treachery has reached {ev.victim}.",
+      "Old allies at {ev.place} are barring their doors to you."
+    ],
+    "deed.Bewitch": [
+      "The charm will not last.",
+      "A glaze settles over {ev.victim}'s eyes, for now.",
+      "Glamour holds {ev.victim} - until the spell wears thin."
+    ],
+    "deed.IllegalCasting": [
+      "Magic was seen in the square.",
+      "Forbidden light flared at {ev.place}, and eyes caught your hands.",
+      "The watch does not miss a glowing palm under the ban."
+    ],
+    "deed.Defeat": [
+      "{ev.victim} yields to you.",
+      "The bout at {ev.place} is yours.",
+      "{ev.victim} lowers steel and gives ground before the crowd."
+    ],
+    "deed.Yield": [
+      "You live, and they took your purse.",
+      "Steel hits the dirt; you keep your skin, if not your coin.",
+      "Word will spread that you yielded at {ev.place}."
+    ],
+    "deed.Poison": [
+      "You are named a poisoner.",
+      "The cup at {ev.place} was traced to your hand.",
+      "Grey lips and whispered names - yours is first among them."
+    ],
+    "deed.Pickpocket": [
+      "A guard saw your hand in a purse.",
+      "Caught with fingers in {ev.victim}'s purse at {ev.place}.",
+      "{ev.victim} felt the tug and shouted for the watch."
+    ],
+    "situation.shortage.crisis": [
+      "Hunger in {situation.place}.",
+      "Rationing has begun in {situation.place}; the bins are bare.",
+      "The soup line wraps the temple at {situation.place}."
+    ],
+    "situation.feud.strike": [
+      "The feud has drawn blood.",
+      "Old grudges boiled over in {situation.place}.",
+      "Smoke and shouting along the boundary at {situation.place}."
+    ],
+    "situation.threat.strike": [
+      "Raiders struck {situation.place}.",
+      "Something came out of the wilds at {situation.place}.",
+      "Broken fences and empty pens outside {situation.place}."
+    ],
+    "situation.missing_person.crisis": [
+      "Searchers are out for {situation.subject}.",
+      "Lanterns are moving through the woods outside {situation.place}.",
+      "Candles burn in the window for {situation.subject}."
+    ],
+    "situation.succession.crisis": [
+      "The lord of {situation.place} is dying.",
+      "Rival banners are gathering outside the keep at {situation.place}.",
+      "Two claims on one chair in {situation.place}."
+    ],
+    "situation.plot_forming.crisis": [
+      "Something is about to happen in {situation.place}.",
+      "The watch is doubled and curfew rings early in {situation.place}.",
+      "Shutters are bolting before dusk across {situation.place}."
+    ],
+    "situation.caravan_missing.crisis": [
+      "The caravan to {situation.place} is lost on the road.",
+      "Broken wheels and crows on the road out of {situation.place}.",
+      "The reward for the missing wagons has doubled at {situation.place}."
+    ],
+    "situation.heresy.crisis": [
+      "The faithful are gathering at the stones with torches.",
+      "A trial is cried in {situation.place}, and windows are breaking.",
+      "Temple bells ring sharp over {situation.place} tonight."
+    ],
+    "situation.siege.boil": [
+      "{situation.place} is besieged.",
+      "Tents ring the walls of {situation.place}, and the gates are barred.",
+      "Smoke over the gatehouse at {situation.place}; rationing begins."
+    ],
+    "situation.siege.crisis": [
+      "The walls of {situation.place} are breached.",
+      "A gap opens in the stonework of {situation.place}.",
+      "Defenders are falling back into the streets of {situation.place}."
+    ],
+    "situation.fire.simmer": [
+      "Fire caught the thatch at {situation.place}. The well is near.",
+      "Smoke rises over {situation.place}, and the bell is ringing.",
+      "Bucket chains are forming at the well in {situation.place}."
+    ],
+    "situation.fire.crisis": [
+      "The fire is spreading. Every pail helps.",
+      "Roofs are catching down the lane in {situation.place}.",
+      "Flames leap the eaves at {situation.place}. Stand back, or take a pail."
+    ],
+    "event.WarDeclared": [
+      "{ev.agent} has declared war on {ev.target}.",
+      "War is proclaimed; the banners rise against {ev.target}.",
+      "Recruiters are setting tables in the square - war with {ev.target}."
+    ],
+    "event.SettlementCaptured": [
+      "{ev.place} has fallen.",
+      "New banners fly over the gatehouse of {ev.place}.",
+      "{ev.agent} holds the walls of {ev.place}."
+    ],
+    "event.PlotRevealed": [
+      "A plot against {ev.target} is uncovered.",
+      "Conspirators named at {ev.place}; the watch is knocking down doors.",
+      "Whispers turned to warrants in {ev.place} tonight."
+    ],
+    "event.Execution": [
+      "A hanging in the square.",
+      "The bell tolls for {ev.victim} at {ev.place}.",
+      "The scaffold takes {ev.victim} before a quiet crowd."
+    ],
+    "event.Revolt": [
+      "The commons of {ev.place} have risen.",
+      "Barricades of carts block the high street of {ev.place}.",
+      "Shops are shuttered and the bells ring angrily: {ev.place} is in revolt."
+    ],
+    "event.RealmFell": [
+      "The realm of {ev.target} is no more.",
+      "The banners of {ev.target} come down across the valley.",
+      "{ev.target} has fallen; no one knows whose coin holds good."
+    ],
+    "event.Famine": [
+      "Famine in {ev.place}.",
+      "The granaries of {ev.place} are empty and bread triples.",
+      "Hunger grips {ev.place}; families are taking to the road."
+    ],
+    "event.Plague": [
+      "Plague in {ev.place}.",
+      "Red crosses chalked on doors across {ev.place}.",
+      "Quarantine cried in {ev.place}; the dead-cart rolls after dusk."
+    ],
+    "event.SuccessionCrisis": [
+      "Two claimants for one chair.",
+      "Rival proclamations hang over {ev.place}, and armed men hold the crossroad.",
+      "The seat of {ev.place} is contested in the open."
+    ],
+    "event.FireStarted": [
+      "A fire has started.",
+      "Smoke is rising over the roofs of {ev.place}.",
+      "Fire broke out in {ev.place}. The well is the nearest water."
+    ],
+    "event.FireFought": [
+      "The street has turned out with pails.",
+      "A bucket line runs from the well in {ev.place}.",
+      "Hands make a chain from the well: the street is fighting the fire."
+    ],
+    "event.Sacked": [
+      "{ev.place} has been sacked.",
+      "Smoke pours over the broken gates of {ev.place}.",
+      "Stalls stripped and doors kicked in across {ev.place}."
+    ],
+    "event.ThreatEscalated": [
+      "The raiders grow bolder.",
+      "Outlying farms stand empty around {ev.place}; the raids strike by daylight now.",
+      "The bounty on the board doubles at {ev.place}."
+    ],
+    "event.FeudEscalated": [
+      "The feud at {ev.place} has turned bloody.",
+      "A barn burns on the boundary and both houses carry steel to market.",
+      "Words have given way to blades in {ev.place}."
+    ],
+    "event.Riot": [
+      "A riot broke out in the market.",
+      "Stalls are overturned and cobbles fly in {ev.place}.",
+      "The watch charged with clubs across the square of {ev.place}."
+    ],
+    "event.Purge": [
+      "Arrests in the night.",
+      "Doors forced across {ev.place}, and fresh names pinned to the board.",
+      "A purge sweeps {ev.place}; nobody speaks above a whisper."
+    ],
+    "event.WitchTrial": [
+      "A witch is on trial at {ev.place}.",
+      "A crowd packs the court at {ev.place} while timber is stacked in the square.",
+      "Charges of witchcraft nailed to the gate of {ev.place}."
+    ],
+    "event.SpellDiscovered": [
+      "You have learned something new.",
+      "A new working of magic enters your journal.",
+      "The signs fall into place; a fresh spell is yours."
+    ],
+    "event.Duel": [
+      "A duel is called at {ev.place}.",
+      "Seconds pace the ground in {ev.place} as onlookers form a ring.",
+      "Steel drawn in form at {ev.place}."
+    ],
+    "event.Brawl": [
+      "A brawl broke out in the tavern.",
+      "Benches fly and glass breaks at {ev.place}.",
+      "Fists are up in {ev.place}. Mind your mug."
+    ],
+    "event.MonsterRaid": [
+      "Something came out of the wilds at {ev.place}.",
+      "Claw marks on the byre doors and torn flocks outside {ev.place}.",
+      "Beasts struck {ev.place} - bar the shutters before dark."
+    ],
+    "event.Flood": [
+      "The river is over its banks.",
+      "Brown water climbs the lanes of {ev.place}.",
+      "Fields drowned and cellars filling across {ev.place}."
+    ],
+    "event.TechniqueLearned": [
+      "You have learned a new technique.",
+      "A fresh stroke is yours, noted down in your journal.",
+      "Your hands remember the new stance."
+    ],
+    "event.PlayerJoined": [
+      "{ev.agent} has entered the world.",
+      "Another traveller, {ev.agent}, walks the valley roads."
+    ],
+    "event.PlayerLeft": [
+      "{ev.agent} has left the world.",
+      "{ev.agent} has stepped away; their hearth waits as they left it."
+    ]
+  }
+}

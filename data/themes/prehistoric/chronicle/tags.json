@@ -1,0 +1,26 @@
+{
+  "format": "realm-theme-chronicle-tags/1",
+  "theme": "prehistoric",
+  "doc": "The prehistoric theme's chronicle/tags.json (data/themes/prehistoric/, read through ThemeData; promoted from the second-theme test fixture, B5). Files this theme does not ship come from the default theme.",
+  "labels": {
+    "CROWN": "Chief's Staff",
+    "FEALTY": "Kin-Bond",
+    "WAR": "War",
+    "CHARTER": "Hunting Right",
+    "COURT": "Elders' Circle",
+    "GALLOWS": "Cast Out",
+    "ORE": "Stone",
+    "PRICES": "Trade",
+    "CARAVAN": "Trade Band",
+    "PLAYER": "Wanderer",
+    "BUCKETS": "Fire Watch",
+    "DECREE": "Word",
+    "REPEAL": "Word Lapsed"
+  },
+  "unworded_events": {
+    "24": "the hunters gather",
+    "25": "the hunters disperse",
+    "26": "the clans move their hearth"
+  },
+  "unworded_fallback": "a thing the elders do not tell"
+}

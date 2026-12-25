@@ -1,0 +1,6 @@
+{
+ "format": "realm-boss-casts/1",
+ "schema_version": 1,
+ "doc": "Bosses of bosses.json that also cast (cloud SK magic, game/magic/boss_caster.gd): boss id -> the caster row of data/magic/walked.json foes.casters. A boss not named here casts nothing.",
+ "bosses": {"bone_lich": "arch_undead"}
+}

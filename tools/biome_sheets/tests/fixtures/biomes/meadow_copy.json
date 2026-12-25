@@ -1,0 +1,127 @@
+{
+ "schema": "realm-biome/1",
+ "id": "meadow_copy",
+ "name": "Meadow Copy",
+ "family": "temperate",
+ "tagline": "Meadow Copy fixture.",
+ "rollout": "test",
+ "default_weight": 1.0,
+ "habitability": 0.5,
+ "tone": {
+  "whimsy": 0.5,
+  "dread": 0.2
+ },
+ "terrain": {
+  "relief_m": 20,
+  "strata": [
+   {
+    "group": "dirt",
+    "depth_m": 1
+   },
+   {
+    "group": "stone",
+    "depth_m": 999
+   }
+  ]
+ },
+ "palette": {
+  "inherit": [
+   "grass",
+   "dirt",
+   "stone",
+   "bush"
+  ],
+  "groups": {
+   "turf_meadow_copy": {
+    "hex": [
+     "#5e7e2e",
+     "#68892f",
+     "#516f27",
+     "#749538"
+    ],
+    "sway": 0.0,
+    "glow": false,
+    "surface": "GRASS"
+   }
+  },
+  "roles": {
+   "top": "turf_meadow_copy",
+   "sub": "dirt",
+   "deep": "stone",
+   "cliff": "stone",
+   "path": "dirt",
+   "shore": "stone",
+   "accent": "grass"
+  }
+ },
+ "water": {
+  "tint": "#3e6a6e",
+  "behaviour": "still"
+ },
+ "flora": [
+  {
+   "species": "field_oak",
+   "op": "oak",
+   "density_per_ha": 5,
+   "scale": [
+    0.9,
+    1.3
+   ]
+  },
+  {
+   "species": "hedge",
+   "op": "bush",
+   "density_per_ha": 5,
+   "scale": [
+    0.8,
+    1.2
+   ]
+  }
+ ],
+ "ground_cover": [],
+ "pois": [
+  {
+   "poi": "well",
+   "weight": 2
+  },
+  {
+   "poi": "shrine",
+   "weight": 1
+  },
+  {
+   "poi": "gibbet",
+   "weight": 1
+  }
+ ],
+ "settlement": {
+  "materials": {
+   "walls": [
+    "stone"
+   ],
+   "frame": "dirt",
+   "roof": "shingle"
+  },
+  "roof_styles": [
+   {
+    "style": "shingle",
+    "weight": 1
+   }
+  ],
+  "special_buildings": [
+   "mill"
+  ],
+  "layout_bias": "open",
+  "max_tier": "village"
+ },
+ "matter": {
+  "fire_spread_mult": 1.0
+ },
+ "quirks": [
+  {
+   "id": "meadow_copy_quirk",
+   "kind": "visual",
+   "doc": "A fixture quirk."
+  }
+ ],
+ "distinct_from": "Pink canopy everywhere; no plants at all."
+}

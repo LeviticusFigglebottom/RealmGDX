@@ -1,0 +1,2 @@
+# mod_lint uses the standard library only; pytest runs its tests.
+pytest>=7

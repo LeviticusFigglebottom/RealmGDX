@@ -1,0 +1,181 @@
+{
+ "zones": {
+  "ring": {
+   "landmark": "none",
+   "pos": [-26, 30],
+   "frame_yaw_rad": 0.0,
+   "anchors": {
+    "stand": [
+     [-0.8, 1.2]
+    ],
+    "face": [
+     [0.0, 4.0]
+    ]
+   },
+   "seats": []
+  },
+  "lodge": {
+   "landmark": "none",
+   "pos": [-44, 14],
+   "frame_yaw_rad": 0.0,
+   "anchors": {
+    "stand": [
+     [4.4, 0.4]
+    ],
+    "face": [
+     [9.0, -4.0]
+    ]
+   },
+   "seats": []
+  },
+  "pit": {
+   "landmark": "none",
+   "pos": [-6, 31],
+   "frame_yaw_rad": 0.0,
+   "anchors": {
+    "stand": [
+     [0.0, -3.8]
+    ],
+    "face": [
+     [2.0, -9.0]
+    ]
+   },
+   "seats": []
+  },
+  "outcast": {
+   "landmark": "none",
+   "pos": [-43, 28],
+   "frame_yaw_rad": 0.0,
+   "anchors": {
+    "stand": [
+     [0.6, 3.4]
+    ],
+    "face": [
+     [0.0, 1.6]
+    ],
+    "child": [
+     [-1.7, 2.6]
+    ]
+   },
+   "seats": []
+  },
+  "mended": {
+   "landmark": "none",
+   "pos": [-16, 39],
+   "frame_yaw_rad": 0.0,
+   "anchors": {
+    "stand": [
+     [0.6, -3.6]
+    ],
+    "face": [
+     [0.0, -7.0]
+    ]
+   },
+   "seats": []
+  },
+  "lee": {
+   "landmark": "none",
+   "pos": [-14, -66],
+   "frame_yaw_rad": 0.0,
+   "anchors": {
+    "stand": [
+     [0.6, 3.4]
+    ],
+    "face": [
+     [2.0, 8.0]
+    ]
+   },
+   "seats": []
+  },
+  "shrine": {
+   "landmark": "none",
+   "pos": [-41, -22],
+   "frame_yaw_rad": 0.0,
+   "anchors": {
+    "kneel": [
+     [1.6, 3.8]
+    ],
+    "tend": [
+     [1.8, 4.6],
+     [-1.9, 4.4]
+    ],
+    "face": [
+     [0.0, 0.0]
+    ],
+    "drum": [
+     [0.0, 3.8]
+    ],
+    "drum_face": [
+     [2.0, 9.0]
+    ]
+   },
+   "seats": []
+  },
+  "granary": {
+   "landmark": "none",
+   "pos": [24, -20],
+   "frame_yaw_rad": 0.0,
+   "anchors": {
+    "stand": [
+     [0.0, 2.6]
+    ],
+    "door": [
+     [0.6, 2.8]
+    ],
+    "cart_bay": [
+     [-2.6, 3.2]
+    ],
+    "tally": [
+     [-1.8, 2.8]
+    ],
+    "mule": [
+     [-4.0, 3.4]
+    ],
+    "queue": [
+     [1.8, 3.4],
+     [2.8, 3.8],
+     [3.8, 4.2],
+     [4.8, 4.6],
+     [5.8, 5.0],
+     [6.6, 5.6]
+    ],
+    "face": [
+     [2.0, 8.0]
+    ]
+   },
+   "seats": []
+  },
+  "fields": {
+   "landmark": "none",
+   "pos": [27, 41],
+   "frame_yaw_rad": 0.0,
+   "anchors": {
+    "row": [
+     [
+      [-2.0, -3.4],
+      [2.0, -3.4]
+     ],
+     [
+      [-2.0, -4.2],
+      [2.0, -4.2]
+     ],
+     [
+      [-2.0, -5.0],
+      [2.0, -5.0]
+     ],
+     [
+      [-2.0, -5.8],
+      [2.0, -5.8]
+     ]
+    ]
+   },
+   "seats": []
+  }
+ },
+ "activities": {
+  "tending_place": {"anchor": "stand", "face": "face", "pose": "tend"},
+  "standing_by": {"anchor": "watch_post", "pose": "idle_look"},
+  "drumming": {"anchor": "drum", "face": "drum_face", "pose": "tend"},
+  "watching": {"anchor": "child", "face": "face", "pose": "idle_look"}
+ }
+}

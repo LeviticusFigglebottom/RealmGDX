@@ -1,0 +1,251 @@
+{
+  "format": "realm-creator-lifepaths/1",
+  "doc": "Character creator lifepath (docs/slice/creator/SCHEMA.md section 2; owner Cloud B b-classes, read by CreatorRules). Four stages picked in order; each option grants attribute deltas (might, grace, wits, presence, vigor; base 50, sum clamped 20..80), skill deltas (the 19 SIM_CONTRACT ids; base 0, sum clamped 0..40), kit ids (kit.json), a purse delta in copper pennies (base 120, sum clamped 0..600) and, on the drive stage only, the Opening preset, tie kind and wizard background family. `look` is the word the summary's look phrase borrows (raised stage only).",
+  "stages": [
+    {
+      "id": "raised",
+      "prompt": "Where were you raised?",
+      "options": [
+        {
+          "id": "raised.farmstead",
+          "stage": "raised",
+          "title": "A farmstead at the lane's end",
+          "text": "Mud to the ankle in spring, dust to the knee in harvest. You learned to mend a fence before you learned your letters, and to judge weather by the colour of the hedge-crows. The lane ran out at your gate; the world, you were told, began somewhere past it.",
+          "grants_line": "Vigor, athletics, craft, a heel of bread",
+          "attributes": {"vigor": 5},
+          "skills": {"athletics": 10, "craft": 5},
+          "kit": ["bread"],
+          "coin_cp": 0,
+          "opening": {},
+          "look": "farm-broad"
+        },
+        {
+          "id": "raised.market_town",
+          "stage": "raised",
+          "title": "Over a shop in a market town",
+          "text": "The shutters came down at dawn and the bargaining began before the bread was cold. You counted change for strangers, carried bolts of cloth up narrow stairs, and learned that a smile costs nothing and sells a great deal.",
+          "grants_line": "Presence, trade, speech, a wax tally-tablet",
+          "attributes": {"presence": 5},
+          "skills": {"trade": 10, "speech": 5},
+          "kit": ["tally_tablet"],
+          "coin_cp": 40,
+          "opening": {},
+          "look": "town-sharp"
+        },
+        {
+          "id": "raised.march_fort",
+          "stage": "raised",
+          "title": "In the shadow of a border fort",
+          "text": "Horn calls marked your hours and the garrison's spare spears were your toys. The soldiers swore, gambled and taught you to stand a pike against a charging boy twice your size. Every autumn, fewer of them came back from the hills.",
+          "grants_line": "Might, polearm, riding, a whetstone",
+          "attributes": {"might": 5},
+          "skills": {"polearm": 10, "riding": 5},
+          "kit": ["whetstone"],
+          "coin_cp": 0,
+          "opening": {},
+          "look": "fort-hardened"
+        },
+        {
+          "id": "raised.cloister",
+          "stage": "raised",
+          "title": "Among the cloister bells",
+          "text": "Seven bells a day, cold water, colder stone. The sisters taught you to read by candle-stub and to keep silent when the abbess passed. Some nights you swore the old saints answered when you prayed; some nights you were sure they did not.",
+          "grants_line": "Wits, lore, sanctity, prayer beads",
+          "attributes": {"wits": 5},
+          "skills": {"lore": 10, "skill.magic.sanctity": 5},
+          "kit": ["prayer_beads"],
+          "coin_cp": 0,
+          "opening": {},
+          "look": "cloister-pale"
+        }
+      ]
+    },
+    {
+      "id": "youth",
+      "prompt": "What filled your youth?",
+      "options": [
+        {
+          "id": "youth.drover",
+          "stage": "youth",
+          "title": "Driving cattle on the old roads",
+          "text": "Three hundred miles of drove road, a dog that understood you better than your kin, and nights under a sky so wide it frightened you. You learned which fords lie and which ones only look honest.",
+          "grants_line": "Vigor, riding, athletics, a waterskin",
+          "attributes": {"vigor": 5},
+          "skills": {"riding": 10, "athletics": 5},
+          "kit": ["waterskin"],
+          "coin_cp": 10,
+          "opening": {},
+          "look": ""
+        },
+        {
+          "id": "youth.poacher",
+          "stage": "youth",
+          "title": "Snares in the lord's wood",
+          "text": "The lord's deer were fat and your family was not. You learned to walk without breaking a twig, to read a hare's track in frost, and to look entirely innocent when the verderer rode by.",
+          "grants_line": "Grace, stealth, ranged, a coil of snare wire",
+          "attributes": {"grace": 5},
+          "skills": {"stealth": 10, "ranged": 5},
+          "kit": ["snare_wire"],
+          "coin_cp": 0,
+          "opening": {},
+          "look": ""
+        },
+        {
+          "id": "youth.apprentice",
+          "stage": "youth",
+          "title": "Apprenticed at the forge",
+          "text": "Seven years at the bellows for a smith who spoke mostly in grunts. Your forearms thickened, your eyebrows never quite grew back, and you came to know good iron by its ring the way a priest knows a hymn.",
+          "grants_line": "Might, craft, heavy weapons, forge tongs",
+          "attributes": {"might": 5},
+          "skills": {"craft": 10, "heavy": 5},
+          "kit": ["forge_tongs"],
+          "coin_cp": 0,
+          "opening": {},
+          "look": ""
+        },
+        {
+          "id": "youth.scribe",
+          "stage": "youth",
+          "title": "Copying ledgers for a hedge-scholar",
+          "text": "Old Master Brannoc paid in soup and sermons. You copied his ledgers, his star charts and, when he was drunk, his love letters. Ink stained your fingers; curiosity stained the rest of you.",
+          "grants_line": "Wits, lore, trade, quill and ink",
+          "attributes": {"wits": 5},
+          "skills": {"lore": 10, "trade": 5},
+          "kit": ["quill_and_ink"],
+          "coin_cp": 0,
+          "opening": {},
+          "look": ""
+        }
+      ]
+    },
+    {
+      "id": "became",
+      "prompt": "What did you become?",
+      "options": [
+        {
+          "id": "became.sellsword",
+          "stage": "became",
+          "title": "A sword for hire",
+          "text": "You took a captain's coin and followed his banner wherever the pay was. You have stood in shield walls that broke and some that held. You no longer ask which side is in the right, only which side is paying.",
+          "grants_line": "Might, blade, unarmed, a bedroll",
+          "attributes": {"might": 5},
+          "skills": {"blade": 10, "unarmed": 5},
+          "kit": ["bedroll"],
+          "coin_cp": 20,
+          "opening": {},
+          "look": ""
+        },
+        {
+          "id": "became.hunter",
+          "stage": "became",
+          "title": "A hunter and tracker",
+          "text": "You sold venison to inns and your services to anyone who had lost something in the woods: a strayed heifer, a runaway son, once a bishop. The forest pays poorly, but it pays in quiet.",
+          "grants_line": "Grace, ranged, stealth, smoked venison",
+          "attributes": {"grace": 5},
+          "skills": {"ranged": 10, "stealth": 5},
+          "kit": ["smoked_venison"],
+          "coin_cp": 10,
+          "opening": {},
+          "look": ""
+        },
+        {
+          "id": "became.hedge_witch",
+          "stage": "became",
+          "title": "A hedge-witch",
+          "text": "Village wives came to your door after dark for fever-cures and love charms, and crossed the lane to avoid you by day. You learned what grows where water runs, and what the water itself will do if asked properly.",
+          "grants_line": "Wits, tide, earth, a satchel of herbs",
+          "attributes": {"wits": 5},
+          "skills": {"skill.magic.water": 10, "skill.magic.earth": 5},
+          "kit": ["herb_satchel"],
+          "coin_cp": 0,
+          "opening": {},
+          "look": ""
+        },
+        {
+          "id": "became.smuggler",
+          "stage": "became",
+          "title": "A runner of untaxed goods",
+          "text": "Salt, wine, and once a crate you were wise enough not to open. You know every ford the excise men forgot and every innkeeper who keeps a second cellar. Your purse is heavier than most; your list of friends is shorter.",
+          "grants_line": "Presence, short blades, speech, a set of lockpicks",
+          "attributes": {"presence": 5},
+          "skills": {"short": 10, "speech": 5},
+          "kit": ["lockpicks"],
+          "coin_cp": 40,
+          "opening": {},
+          "look": ""
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "prompt": "What drove you to the road?",
+      "options": [
+        {
+          "id": "drive.debt",
+          "stage": "drive",
+          "title": "A debt you could not pay",
+          "text": "You drank on credit at the Sunken Flagon last winter, and a good deal more than you meant to. Now the debt has grown teeth, and the only way out of it lies through the valley.",
+          "grants_line": "Speech, a creased note of debt, a lighter purse",
+          "attributes": {"presence": 5},
+          "skills": {"speech": 5},
+          "kit": ["debt_note"],
+          "coin_cp": -20,
+          "opening": {"preset": "sellsword", "tie_kind": "debt_owed", "background_archetype": "market_craft"},
+          "look": ""
+        },
+        {
+          "id": "drive.kin",
+          "stage": "drive",
+          "title": "A letter from kin you barely know",
+          "text": "The letter came sealed in green wax: an uncle, or a mother's cousin, keeps a farm near Brackenford and is in want of family. You had nothing better waiting, and a little blood is still blood.",
+          "grants_line": "Vigor, speech, a letter sealed in green wax",
+          "attributes": {"vigor": 5},
+          "skills": {"speech": 5},
+          "kit": ["kin_letter"],
+          "coin_cp": 0,
+          "opening": {"preset": "hedge_witch", "tie_kind": "kin", "background_archetype": "culture_kin"},
+          "look": ""
+        },
+        {
+          "id": "drive.vow",
+          "stage": "drive",
+          "title": "A vow made at a graveside",
+          "text": "You knelt in the wet earth and promised the dead something you have not yet told the living. The one who taught you your letters is said to keep a chapel at the Flagon. Perhaps they will understand.",
+          "grants_line": "Wits, lore, a black mourning ribbon",
+          "attributes": {"wits": 5},
+          "skills": {"lore": 5},
+          "kit": ["mourning_ribbon"],
+          "coin_cp": 0,
+          "opening": {"preset": "pilgrim", "tie_kind": "mentor", "background_archetype": "history_forged"},
+          "look": ""
+        },
+        {
+          "id": "drive.rival",
+          "stage": "drive",
+          "title": "An old rival's name in the wrong mouth",
+          "text": "A drover in a roadside tavern spoke a name you had hoped was buried, and spoke it as a friend would. Whatever your rival is doing in the valley, you mean to see it before it sees you.",
+          "grants_line": "Grace, stealth, a torn broadsheet",
+          "attributes": {"grace": 5},
+          "skills": {"stealth": 5},
+          "kit": ["torn_broadsheet"],
+          "coin_cp": 10,
+          "opening": {"preset": "smuggler", "tie_kind": "rival", "background_archetype": "local_calling"},
+          "look": ""
+        },
+        {
+          "id": "drive.heirloom",
+          "stage": "drive",
+          "title": "Your grandfather's compass, stolen",
+          "text": "Brass, dented, its needle swinging true for sixty years. A thief took it from your pack on the high road, and a carter swears he saw it change hands in the valley. Nothing else you own is worth the walk.",
+          "grants_line": "Wits, lore, an empty compass case",
+          "attributes": {"wits": 5},
+          "skills": {"lore": 5},
+          "kit": ["compass_case"],
+          "coin_cp": 0,
+          "opening": {"preset": "nobody", "tie_kind": "heirloom", "background_archetype": "adopt_notable", "background_fallback": "history_forged"},
+          "look": ""
+        }
+      ]
+    }
+  ]
+}

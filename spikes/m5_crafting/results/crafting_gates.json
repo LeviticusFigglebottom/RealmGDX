@@ -1,0 +1,199 @@
+{
+  "checks": [
+    {
+      "gate": "C1",
+      "msg": "Loaded 16/16 crafting JSONs + 6 theme files + loot.json (121 items, 45 hoards, 53 mats, 49 ings) with 0 errors (CLEAN)",
+      "ok": true
+    },
+    {
+      "gate": "C1",
+      "msg": "R104 MatterSim materials resolve against data/magic/materials.json (verdigris=true, tarnish=true, milk=true, tallow=true, char=true)",
+      "ok": true
+    },
+    {
+      "gate": "C1",
+      "msg": "examples.json derivation parity: 7/7 worked examples match across heat, precision, 15 axes, essences, stats & quirks (EXACT)",
+      "ok": true
+    },
+    {
+      "gate": "C1",
+      "msg": "npc_profiles.json parity: 37/37 regional biomes match all 9 ref_blade fields (333/333 checks, EXACT)",
+      "ok": true
+    },
+    {
+      "gate": "C1",
+      "msg": "Settlement CraftProfile derives all 8 product classes (blade/heavy/polearm/armour_metal/armour_soft/bow/staple_dish/remedy)",
+      "ok": true
+    },
+    {
+      "gate": "C1",
+      "msg": "Negative controls: corrupt material, corrupt base, corrupt part material & illegal (st.forge, hs.peat) all fail cleanly",
+      "ok": true
+    },
+    {
+      "gate": "C2",
+      "msg": "Alloy physics ordering holds: steel>bloom>bog>copper on hardness (1.258>1.061>0.947>0.550), edge & dmg_mult; gold(2.07kg)>copper(1.13kg)>steel(1.04kg)>bone(0.40kg)",
+      "ok": true
+    },
+    {
+      "gate": "C2",
+      "msg": "Quench severity monotonicity air<fat(tallow)<oil<water<brine on hardness (1.178<1.262<1.276<1.374<1.416) & brittle; tallow adds toughness",
+      "ok": true
+    },
+    {
+      "gate": "C2",
+      "msg": "Additive overdose (>max_share) penalizes purity (0.662->0.530) & brittle (0.147->0.226) with journal warning",
+      "ok": true
+    },
+    {
+      "gate": "C2",
+      "msg": "Armour derivation ordering: steel cuirass cut=0.827 > bronze cuirass 0.793 > leather jerkin 0.327",
+      "ok": true
+    },
+    {
+      "gate": "C2",
+      "msg": "Negative controls: zero share, negative share, unknown quench, unknown heat source & folds=99 all rejected cleanly",
+      "ok": true
+    },
+    {
+      "gate": "C2",
+      "msg": "Counter-based CRF_Variance repeatable (q=162 vs mean 158, delta=+4, quirks untouched=[\"holy_edge\", \"rusts_fast\"])",
+      "ok": true
+    },
+    {
+      "gate": "C3",
+      "msg": "Fenfolk peat-smoked eel ('smoked eel'): harmony fenfolk=0.795 > wellfolk=0.676, spoil=600d, quirks=[\"smoked_peat\"]",
+      "ok": true
+    },
+    {
+      "gate": "C3",
+      "msg": "Pepper stew buffs=[\"buff.fed\", \"buff.warming\"]; underdone tox=0.20; burnt bitter=0.45 & quirk=[\"burnt_char\"]",
+      "ok": true
+    },
+    {
+      "gate": "C3",
+      "msg": "Closed-form spoilage: open(0) < crock(99) < salt_box(203) < ice_house(248)",
+      "ok": true
+    },
+    {
+      "gate": "C3",
+      "msg": "R104 milk alchemy base: 'Healing draught (milk)' dom=healing pot=0.097 tox=0.023 shelf=141d (milk phase=liquid, density=1.03)",
+      "ok": true
+    },
+    {
+      "gate": "C3",
+      "msg": "Fire flask (heat pot=0.226, burst=1.5x) & R104 tallow quench ('dung fire, tallow-quenched, straw-tempered, 1 folds', tallow melt=45C->lamp_oil) verified",
+      "ok": true
+    },
+    {
+      "gate": "C3",
+      "msg": "Negative controls: holy_water curdles on profane grave dust, >4 alchemy inputs, unknown base & unknown ingredient rejected cleanly",
+      "ok": true
+    },
+    {
+      "gate": "C4",
+      "msg": "Full provenance timeline preserved in chronological order (9 events: forged -> quenched -> named -> slayed -> promoted -> damaged -> corroded -> repaired -> traded; promoted=true, hash=2c4b7734350a59f4)",
+      "ok": true
+    },
+    {
+      "gate": "C4",
+      "msg": "R104 corrosion targets resolved from materials.json: copper->verdigris, silver->tarnish",
+      "ok": true
+    },
+    {
+      "gate": "C4",
+      "msg": "Negative control: broken item (0 hits) rejects repair cleanly ('broken item cannot be repaired (must be reforged)')",
+      "ok": true
+    },
+    {
+      "gate": "C4",
+      "msg": "LootRoller deterministic parity: dragon_hoard (3 heirlooms, 535 cp) bit-identical across runs; goblin_hoard ok; bad hoard rejected",
+      "ok": true
+    },
+    {
+      "gate": "C4",
+      "msg": "NPC regional loadout weapon scales with wealth tier (alpine poor q=150 < noble q=172)",
+      "ok": true
+    },
+    {
+      "gate": "C4",
+      "msg": "Bounded promotion cap (cap=3): 4th promoted item demotes oldest LRU item while keeping its provenance history",
+      "ok": true
+    },
+    {
+      "gate": "C5",
+      "msg": "Slot 0 crafting, containers (bulky pack rejection, max nesting depth 2), equipment & 3x observation unlock verified",
+      "ok": true
+    },
+    {
+      "gate": "C5",
+      "msg": "2-PLAYER ISOLATION: Slot 1 & Slot 2 hashes 100% untouched during all Slot 0 crafting/looting/knowledge ops (s1=b9a5f6a9bf658fb8)",
+      "ok": true
+    },
+    {
+      "gate": "C5",
+      "msg": "Slot 0->Slot 1 transfer clean (Slot 2 isolated=true); leave_player(1) blocks further commands",
+      "ok": true
+    },
+    {
+      "gate": "C5",
+      "msg": "MULTIPLAYER_READY player-singleton lint: 0 hits across core/, crafting/, tools/ (CLEAN)",
+      "ok": true
+    },
+    {
+      "gate": "C5",
+      "msg": "Deterministic RNG lint: 0 unseeded randf/randi/RandomNumberGenerator hits across core/, crafting/, tools/ (CLEAN)",
+      "ok": true
+    },
+    {
+      "gate": "C6",
+      "msg": "Save/load JSON round-trip bit-identical: state_hash=bf00833d693b981b, slot0=d1c0ebd0e8a4377e, slot1=eea88b5e2db35720, all item_hashes & histories exact",
+      "ok": true
+    },
+    {
+      "gate": "C6",
+      "msg": "Negative controls: malformed JSON, tampered checksum, tampered payload coin, bad schema_version & corrupt item all rejected cleanly",
+      "ok": true
+    },
+    {
+      "gate": "C7",
+      "msg": "Non-example formulas verified: electrum, crucible (+0.10 pur), differential, inlay, etch, work_hammer gating, ranged bow (draw=1.14x, supple), thrown javelin, polearm fit & disjoint work_c",
+      "ok": true
+    },
+    {
+      "gate": "C7",
+      "msg": "Forge adversarial hardening: all 14 malformed/exploit specs (shares!=16, duplicates, NaN/Inf, neg heat, cold-station bypass, fuel blade, bad IDs) rejected",
+      "ok": true
+    },
+    {
+      "gate": "C7",
+      "msg": "Cook/Alchemy hardening: -20C stew=underdone, 11 malformed/non-Dict/illegal-station inputs rejected cleanly, NaN freshness guarded, calcine@forge ok",
+      "ok": true
+    },
+    {
+      "gate": "C7",
+      "msg": "Ledger atomicity & slot guards: failed cmds keep state_hash/tick unchanged; neg slot/coin, unjoined slot & duplicate-join wipe rejected; slot 999999 supported",
+      "ok": true
+    },
+    {
+      "gate": "C7",
+      "msg": "Transfer/container guards: neg price, ghost/self transfer, ghost/uncontained removal & self-nesting rejected; equipped transfer cleanly clears main_hand",
+      "ok": true
+    },
+    {
+      "gate": "C7",
+      "msg": "Snapshot structural validation: circular containers, neg coin & wrong-typed Variant payloads rejected cleanly with 0 script errors",
+      "ok": true
+    },
+    {
+      "gate": "C7",
+      "msg": "LootRoller ('none' hoard clean 0 rolls; bad id/richness/tier rejected) & CraftRng NaN/Inf hashes deterministic & distinct",
+      "ok": true
+    }
+  ],
+  "elapsed_ms": 174,
+  "failed": 0,
+  "final_ledger_hash_hex": "bf00833d693b981b",
+  "passed": 38,
+  "total": 38
+}

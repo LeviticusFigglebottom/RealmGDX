@@ -1,0 +1,152 @@
+{
+ "format": "realm-magic/1",
+ "schema_version": 1,
+ "theme_boundary": "core: tags/roles/ids only; nouns in data/themes/fantasy/magic/",
+ "doc": "Modifiers (glyphs) applied on top of form x substance. rank = minimum school rank to use it.",
+ "modifiers": [
+  {
+   "id": "wide",
+   "rollout": "M9",
+   "rank": 2,
+   "cost_mult": 1.1,
+   "effect": {
+    "radius_mult": 1.5
+   },
+   "doc": "Radius x1.5 (cells x3.4; cost follows cells)."
+  },
+  {
+   "id": "focused",
+   "rollout": "M9",
+   "rank": 2,
+   "cost_mult": 1.2,
+   "effect": {
+    "radius_mult": 0.6,
+    "intensity_mult": 1.6,
+    "range_mult": 1.5
+   },
+   "doc": "Tighter and hotter: melts a lock without lighting the door."
+  },
+  {
+   "id": "lingering",
+   "rollout": "M9",
+   "rank": 3,
+   "cost_mult": 1.5,
+   "effect": {
+    "duration_mult": 3.0,
+    "lifetime_mult": 3.0
+   },
+   "doc": "Effects and conjured matter last three times longer."
+  },
+  {
+   "id": "swift",
+   "rollout": "M9",
+   "rank": 2,
+   "cost_mult": 1.2,
+   "effect": {
+    "speed_mult": 2.0,
+    "windup_mult": 0.6
+   },
+   "doc": "Faster projectile and windup; for duels."
+  },
+  {
+   "id": "quiet",
+   "rollout": "M9",
+   "rank": 3,
+   "cost_mult": 1.4,
+   "effect": {
+    "witness_radius_mult": 0.4,
+    "tell_volume_mult": 0.2,
+    "light_mult": 0.3
+   },
+   "doc": "Muffled tells. The residue is unchanged, so a quiet arson is still traceable."
+  },
+  {
+   "id": "split",
+   "rollout": "M9",
+   "rank": 3,
+   "cost_mult": 1.8,
+   "effect": {
+    "projectiles": 3,
+    "intensity_mult": 0.5,
+    "spread_deg": 18
+   },
+   "doc": "Three bolts at half intensity; for Tempest this is chain lightning."
+  },
+  {
+   "id": "delayed",
+   "rollout": "M9",
+   "rank": 2,
+   "cost_mult": 1.1,
+   "effect": {
+    "fuse_s": [
+     2,
+     6
+    ]
+   },
+   "doc": "Fuse set by the caster (2-6 s) with a visible fizzing sigil."
+  },
+  {
+   "id": "burst",
+   "rollout": "M9",
+   "rank": 2,
+   "cost_mult": 1.6,
+   "effect": {
+    "radius_mult": 2.0,
+    "intensity_mult": 0.8,
+    "applies_to": [
+     "bolt"
+    ]
+   },
+   "doc": "Bolt detonates into an area. Radius x2 means cells x8, so the cap bites quickly."
+  },
+  {
+   "id": "profane",
+   "rollout": "M9",
+   "rank": 3,
+   "cost_mult": 1.0,
+   "effect": {
+    "sanctity_sign": -1,
+    "applies_to_substances": [
+     "sanctity",
+     "heat"
+    ]
+   },
+   "legality_override": "forbidden",
+   "deed_kind": "Desecrate",
+   "doc": "Inverts sanctity (grave-mist instead of hallow motes). On heat it swaps fire for profane_fire, whose smoke is grave-mist. Always forbidden; always a Desecrate deed on holy ground."
+  },
+  {
+   "id": "channel",
+   "rollout": "M9",
+   "rank": 3,
+   "cost_mult": 0.25,
+   "effect": {
+    "sustained": true,
+    "pulse_hz": 4,
+    "cost_per": "pulse"
+   },
+   "doc": "Hold to keep casting: a flamethrower, a hose, a held arc. Cost per pulse; movement slowed to a walk."
+  },
+  {
+   "id": "bound",
+   "rollout": "M9",
+   "rank": 1,
+   "cost_mult": 1.0,
+   "effect": {
+    "reagent_slot": true
+   },
+   "doc": "Consumes a reagent to multiply the effect (reagents.json). Unlocks reagent-only variants (brine, lamp oil)."
+  },
+  {
+   "id": "anchored",
+   "rollout": "post_M9",
+   "rank": 4,
+   "cost_mult": 2.5,
+   "effect": {
+    "lifetime_mult": 20.0,
+    "needs_site": true
+   },
+   "doc": "Binds a ward or rune to a shrine, gate or doorstone so it lasts game days. Guild and temple work; capped per site."
+  }
+ ]
+}

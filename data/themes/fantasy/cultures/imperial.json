@@ -1,0 +1,1579 @@
+{
+ "schema": "realm-culture-text/1",
+ "culture": "imperial",
+ "display": {
+  "name": "Imperials",
+  "adjective": "Imperial",
+  "plural": "the Imperials",
+  "homeland": "the Old Provinces",
+  "language": "High Vellan"
+ },
+ "summary": "Heirs of the Old Empire: ashlar, terracotta and colonnades on a grid; forums, triumphs, a census and a law for everything. The default ruling culture of The Old Empire preset.",
+ "blurb": "They built the roads you walk on, and they will tell you so. Taxes are counted, laws are written, and everyone has three names and a strong opinion about baths.",
+ "names": {
+  "min_len": 3,
+  "max_len": 14,
+  "capitalize": "words",
+  "forbid": [
+   "(\\w{2,3})\\1",
+   "uu",
+   "ii",
+   "iusius"
+  ],
+  "rules": {
+   "given_m": [
+    [
+     "Gaius",
+     1
+    ],
+    [
+     "Lucius",
+     1
+    ],
+    [
+     "Marcus",
+     2
+    ],
+    [
+     "Quintus",
+     1
+    ],
+    [
+     "Titus",
+     1
+    ],
+    [
+     "Decimus",
+     1
+    ],
+    [
+     "Sextus",
+     1
+    ],
+    [
+     "Aulus",
+     1
+    ],
+    [
+     "Servius",
+     1
+    ],
+    [
+     "Gnaeus",
+     1
+    ],
+    [
+     "Tiberius",
+     1
+    ],
+    [
+     "Publius",
+     1
+    ],
+    [
+     "Spurius",
+     1
+    ],
+    [
+     "Numerius",
+     1
+    ],
+    [
+     "Faustus",
+     1
+    ],
+    [
+     "Appius",
+     1
+    ],
+    [
+     "Vibius",
+     1
+    ],
+    [
+     "Kaeso",
+     1
+    ],
+    [
+     "Statius",
+     1
+    ],
+    [
+     "Postumus",
+     1
+    ]
+   ],
+   "given_f": "<family_f>",
+   "family": [
+    [
+     "<gens_root><gens_end>",
+     1
+    ]
+   ],
+   "gens_root": [
+    [
+     "Vel",
+     1
+    ],
+    [
+     "Aur",
+     1
+    ],
+    [
+     "Cass",
+     1
+    ],
+    [
+     "Corn",
+     1
+    ],
+    [
+     "Jul",
+     1
+    ],
+    [
+     "Val",
+     1
+    ],
+    [
+     "Fab",
+     1
+    ],
+    [
+     "Sulp",
+     1
+    ],
+    [
+     "Hor",
+     1
+    ],
+    [
+     "Lic",
+     1
+    ],
+    [
+     "Op",
+     1
+    ],
+    [
+     "Plaut",
+     1
+    ],
+    [
+     "Sem",
+     1
+    ],
+    [
+     "Terent",
+     1
+    ],
+    [
+     "Calp",
+     1
+    ],
+    [
+     "Ant",
+     1
+    ],
+    [
+     "Clod",
+     1
+    ],
+    [
+     "Domit",
+     1
+    ],
+    [
+     "Mar",
+     1
+    ],
+    [
+     "Petr",
+     1
+    ],
+    [
+     "Sabin",
+     1
+    ],
+    [
+     "Vers",
+     1
+    ],
+    [
+     "Tull",
+     1
+    ],
+    [
+     "Pomp",
+     1
+    ],
+    [
+     "Aemil",
+     1
+    ],
+    [
+     "Ael",
+     1
+    ],
+    [
+     "Afran",
+     1
+    ],
+    [
+     "Apul",
+     1
+    ],
+    [
+     "Aquil",
+     1
+    ],
+    [
+     "Atil",
+     1
+    ],
+    [
+     "Aufid",
+     1
+    ],
+    [
+     "Avid",
+     1
+    ],
+    [
+     "Caecil",
+     1
+    ],
+    [
+     "Calv",
+     1
+    ],
+    [
+     "Canin",
+     1
+    ],
+    [
+     "Carvil",
+     1
+    ],
+    [
+     "Claud",
+     1
+    ],
+    [
+     "Cluent",
+     1
+    ],
+    [
+     "Coel",
+     1
+    ],
+    [
+     "Curt",
+     1
+    ],
+    [
+     "Decim",
+     1
+    ],
+    [
+     "Duill",
+     1
+    ],
+    [
+     "Egnat",
+     1
+    ],
+    [
+     "Fabr",
+     1
+    ],
+    [
+     "Flamin",
+     1
+    ],
+    [
+     "Flav",
+     1
+    ],
+    [
+     "Fulv",
+     1
+    ],
+    [
+     "Fur",
+     1
+    ],
+    [
+     "Gell",
+     1
+    ],
+    [
+     "Gemin",
+     1
+    ],
+    [
+     "Herenn",
+     1
+    ],
+    [
+     "Hirt",
+     1
+    ],
+    [
+     "Hostil",
+     1
+    ],
+    [
+     "Jun",
+     1
+    ],
+    [
+     "Laber",
+     1
+    ],
+    [
+     "Lael",
+     1
+    ],
+    [
+     "Larc",
+     1
+    ],
+    [
+     "Lucr",
+     1
+    ],
+    [
+     "Lutat",
+     1
+    ],
+    [
+     "Maec",
+     1
+    ],
+    [
+     "Mamil",
+     1
+    ],
+    [
+     "Manl",
+     1
+    ],
+    [
+     "Marc",
+     1
+    ],
+    [
+     "Memm",
+     1
+    ],
+    [
+     "Minuc",
+     1
+    ],
+    [
+     "Muc",
+     1
+    ],
+    [
+     "Munat",
+     1
+    ],
+    [
+     "Naev",
+     1
+    ],
+    [
+     "Numit",
+     1
+    ],
+    [
+     "Caes",
+     1
+    ],
+    [
+     "Octav",
+     1
+    ],
+    [
+     "Opim",
+     1
+    ],
+    [
+     "Ovin",
+     1
+    ],
+    [
+     "Papir",
+     1
+    ],
+    [
+     "Pers",
+     1
+    ],
+    [
+     "Pinar",
+     1
+    ],
+    [
+     "Plot",
+     1
+    ],
+    [
+     "Porc",
+     1
+    ],
+    [
+     "Postum",
+     1
+    ],
+    [
+     "Quinct",
+     1
+    ],
+    [
+     "Rabir",
+     1
+    ],
+    [
+     "Rubell",
+     1
+    ],
+    [
+     "Rutil",
+     1
+    ],
+    [
+     "Salv",
+     1
+    ],
+    [
+     "Scrib",
+     1
+    ],
+    [
+     "Serg",
+     1
+    ],
+    [
+     "Sert",
+     1
+    ],
+    [
+     "Sext",
+     1
+    ],
+    [
+     "Sicin",
+     1
+    ],
+    [
+     "Suet",
+     1
+    ],
+    [
+     "Tarquin",
+     1
+    ],
+    [
+     "Statil",
+     1
+    ],
+    [
+     "Treb",
+     1
+    ],
+    [
+     "Tuc",
+     1
+    ],
+    [
+     "Ulp",
+     1
+    ],
+    [
+     "Umbr",
+     1
+    ],
+    [
+     "Vatin",
+     1
+    ],
+    [
+     "Ventid",
+     1
+    ],
+    [
+     "Verg",
+     1
+    ],
+    [
+     "Vib",
+     1
+    ],
+    [
+     "Vinic",
+     1
+    ],
+    [
+     "Vips",
+     1
+    ],
+    [
+     "Volumn",
+     1
+    ],
+    [
+     "Acil",
+     1
+    ]
+   ],
+   "gens_end": [
+    [
+     "ius",
+     2
+    ],
+    [
+     "inius",
+     1
+    ],
+    [
+     "ellius",
+     1
+    ],
+    [
+     "onius",
+     1
+    ],
+    [
+     "idius",
+     1
+    ],
+    [
+     "enius",
+     1
+    ],
+    [
+     "atius",
+     1
+    ],
+    [
+     "ilius",
+     1
+    ],
+    [
+     "anius",
+     1
+    ]
+   ],
+   "family_f": [
+    [
+     "<gens_root><gens_end_f>",
+     1
+    ]
+   ],
+   "gens_end_f": [
+    [
+     "ia",
+     2
+    ],
+    [
+     "inia",
+     1
+    ],
+    [
+     "ellia",
+     1
+    ],
+    [
+     "onia",
+     1
+    ],
+    [
+     "idia",
+     1
+    ],
+    [
+     "enia",
+     1
+    ],
+    [
+     "atia",
+     1
+    ],
+    [
+     "ilia",
+     1
+    ],
+    [
+     "ania",
+     1
+    ]
+   ],
+   "cognomen_rufus": "Rufus",
+   "cognomen_flavus": "Flavus",
+   "cognomen_niger": "Niger",
+   "cognomen_canus": "Canus",
+   "cognomen_crassus": "Crassus",
+   "cognomen_macer": "Macer",
+   "cognomen_luscus": "Luscus",
+   "cognomen_pius": "Pius",
+   "cognomen_ferox": "Ferox",
+   "cognomen_random": [
+    [
+     "Longus",
+     1
+    ],
+    [
+     "Paulus",
+     1
+    ],
+    [
+     "Severus",
+     1
+    ],
+    [
+     "Felix",
+     1
+    ],
+    [
+     "Celer",
+     1
+    ],
+    [
+     "Lentulus",
+     1
+    ],
+    [
+     "Brutus",
+     1
+    ],
+    [
+     "Varro",
+     1
+    ],
+    [
+     "Naso",
+     1
+    ],
+    [
+     "Cicurinus",
+     1
+    ],
+    [
+     "Scaevola",
+     1
+    ],
+    [
+     "Agricola",
+     1
+    ],
+    [
+     "Balbus",
+     1
+    ],
+    [
+     "Tuditanus",
+     1
+    ],
+    [
+     "Cato",
+     1
+    ],
+    [
+     "Dentatus",
+     1
+    ],
+    [
+     "Albinus",
+     1
+    ],
+    [
+     "Bibulus",
+     1
+    ],
+    [
+     "Caepio",
+     1
+    ],
+    [
+     "Calvus",
+     1
+    ],
+    [
+     "Crispus",
+     1
+    ],
+    [
+     "Densus",
+     1
+    ],
+    [
+     "Gallus",
+     1
+    ],
+    [
+     "Galba",
+     1
+    ],
+    [
+     "Lepidus",
+     1
+    ],
+    [
+     "Lupus",
+     1
+    ],
+    [
+     "Maximus",
+     1
+    ],
+    [
+     "Nerva",
+     1
+    ],
+    [
+     "Pansa",
+     1
+    ],
+    [
+     "Piso",
+     1
+    ],
+    [
+     "Pulcher",
+     1
+    ],
+    [
+     "Regulus",
+     1
+    ],
+    [
+     "Sura",
+     1
+    ],
+    [
+     "Strabo",
+     1
+    ],
+    [
+     "Tubero",
+     1
+    ],
+    [
+     "Vitulus",
+     1
+    ],
+    [
+     "Corvus",
+     1
+    ],
+    [
+     "Silo",
+     1
+    ],
+    [
+     "Turdus",
+     1
+    ],
+    [
+     "Nasica",
+     1
+    ]
+   ],
+   "settlement": [
+    [
+     "<ipre_{found}><iroot_{biome_family}>",
+     6,
+     ""
+    ],
+    [
+     "<iroot_{biome_family}><isuf>",
+     3,
+     ""
+    ],
+    [
+     "Colonia <iroot_{biome_family}>",
+     1,
+     "colony of"
+    ]
+   ],
+   "ipre_default": [
+    [
+     "",
+     6
+    ],
+    [
+     "Aquae ",
+     1,
+     "waters of"
+    ],
+    [
+     "Vicus ",
+     1,
+     "village of"
+    ]
+   ],
+   "ipre_ford": [
+    [
+     "Pons ",
+     3,
+     "bridge of"
+    ],
+    [
+     "Vadum ",
+     1,
+     "ford of"
+    ]
+   ],
+   "ipre_crossroads": [
+    [
+     "Forum ",
+     3,
+     "market of"
+    ],
+    [
+     "Trivium ",
+     1,
+     "three roads of"
+    ]
+   ],
+   "ipre_mine": [
+    [
+     "Metalla ",
+     2,
+     "mines of"
+    ],
+    [
+     "Ferraria ",
+     1,
+     "ironworks of"
+    ]
+   ],
+   "ipre_shrine": [
+    [
+     "Fanum ",
+     3,
+     "shrine of"
+    ],
+    [
+     "Templum ",
+     1,
+     "temple of"
+    ]
+   ],
+   "ipre_harbour": [
+    [
+     "Portus ",
+     3,
+     "port of"
+    ],
+    [
+     "Statio ",
+     1,
+     "anchorage of"
+    ]
+   ],
+   "iroot_default": [
+    [
+     "Aurelia",
+     1,
+     "golden"
+    ],
+    [
+     "Novium",
+     1,
+     "new place"
+    ],
+    [
+     "Velia",
+     1,
+     "Velius's"
+    ],
+    [
+     "Albana",
+     1,
+     "white"
+    ],
+    [
+     "Viridia",
+     1,
+     "green"
+    ],
+    [
+     "Lucentum",
+     1,
+     "shining"
+    ],
+    [
+     "Durum",
+     1,
+     "strong"
+    ],
+    [
+     "Septimia",
+     1,
+     "seventh"
+    ],
+    [
+     "Magna",
+     1,
+     "great"
+    ],
+    [
+     "Sabina",
+     1,
+     "of the hills"
+    ],
+    [
+     "Florentia",
+     1,
+     "flowering"
+    ],
+    [
+     "Placentia",
+     1,
+     "pleasing"
+    ],
+    [
+     "Faventia",
+     1,
+     "favoured"
+    ],
+    [
+     "Clivum",
+     1,
+     "slope"
+    ]
+   ],
+   "iroot_wetland": [
+    [
+     "Palus",
+     1,
+     "marsh"
+    ],
+    [
+     "Aquileia",
+     1,
+     "of the eagle-waters"
+    ],
+    [
+     "Paludia",
+     1,
+     "marshes"
+    ],
+    [
+     "Ripa",
+     1,
+     "riverbank"
+    ]
+   ],
+   "iroot_highland": [
+    [
+     "Mons Album",
+     1,
+     "white mountain"
+    ],
+    [
+     "Saxa",
+     1,
+     "rocks"
+    ],
+    [
+     "Alpina",
+     1,
+     "high"
+    ],
+    [
+     "Petra",
+     1,
+     "rock"
+    ]
+   ],
+   "iroot_coastal": [
+    [
+     "Maritima",
+     1,
+     "by the sea"
+    ],
+    [
+     "Litora",
+     1,
+     "shores"
+    ],
+    [
+     "Salinae",
+     1,
+     "saltworks"
+    ],
+    [
+     "Caput",
+     1,
+     "headland"
+    ]
+   ],
+   "iroot_arid": [
+    [
+     "Arida",
+     1,
+     "dry"
+    ],
+    [
+     "Sicca",
+     1,
+     "dry"
+    ],
+    [
+     "Rubra",
+     1,
+     "red"
+    ],
+    [
+     "Solis",
+     1,
+     "of the sun"
+    ]
+   ],
+   "iroot_hot": "<iroot_arid>",
+   "iroot_dark": [
+    [
+     "Tenebra",
+     1,
+     "darkness"
+    ],
+    [
+     "Funeria",
+     1,
+     "of tombs"
+    ],
+    [
+     "Mortua",
+     1,
+     "dead"
+    ]
+   ],
+   "iroot_cold": [
+    [
+     "Glacies",
+     1,
+     "ice"
+    ],
+    [
+     "Frigida",
+     1,
+     "cold"
+    ],
+    [
+     "Borea",
+     1,
+     "north wind"
+    ]
+   ],
+   "isuf": [
+    [
+     " Superior",
+     1,
+     "upper"
+    ],
+    [
+     " Inferior",
+     1,
+     "lower"
+    ],
+    [
+     " Nova",
+     2,
+     "new"
+    ],
+    [
+     " Vetus",
+     1,
+     "old"
+    ],
+    [
+     " Major",
+     1,
+     "greater"
+    ]
+   ],
+   "region": [
+    [
+     "<iroot_default>",
+     2
+    ],
+    [
+     "Provincia <iroot_default>",
+     1
+    ]
+   ],
+   "realm_monarchy": [
+    [
+     "~the Empire ~of <region>",
+     2
+    ],
+    [
+     "~the Principate ~of <region>",
+     1
+    ]
+   ],
+   "realm_council": [
+    [
+     "~the Republic ~of <region>",
+     3
+    ]
+   ],
+   "realm_theocracy": [
+    [
+     "~the Pontificate ~of <region>",
+     1
+    ]
+   ],
+   "realm_free_city": [
+    [
+     "~the Free City ~of <iroot_default>",
+     1
+    ]
+   ],
+   "realm_chiefdom": [
+    [
+     "~the Client Kingdom ~of <region>",
+     1
+    ]
+   ],
+   "deity": [
+    [
+     "<god_root><god_end>",
+     3
+    ],
+    [
+     "Divus <given_m>",
+     1
+    ]
+   ],
+   "god_root": [
+    [
+     "Jun",
+     1
+    ],
+    [
+     "Merc",
+     1
+    ],
+    [
+     "Vest",
+     1
+    ],
+    [
+     "Fort",
+     1
+    ],
+    [
+     "Sat",
+     1
+    ],
+    [
+     "Bell",
+     1
+    ],
+    [
+     "Pom",
+     1
+    ],
+    [
+     "Terminal",
+     1
+    ],
+    [
+     "Faun",
+     1
+    ],
+    [
+     "Lar",
+     1
+    ],
+    [
+     "Pales",
+     1
+    ],
+    [
+     "Concord",
+     1
+    ]
+   ],
+   "god_end": [
+    [
+     "o",
+     1
+    ],
+    [
+     "ia",
+     1
+    ],
+    [
+     "ur",
+     1
+    ],
+    [
+     "us",
+     1
+    ],
+    [
+     "ona",
+     1
+    ],
+    [
+     "ina",
+     1
+    ]
+   ]
+  }
+ },
+ "epithets": {
+  "slayer": [
+   "Leonicida",
+   "the Bold"
+  ],
+  "burner": [
+   "Incendiarius",
+   "the Burner"
+  ],
+  "fire_tamer": [
+   "Vigilis",
+   "the Watchman"
+  ],
+  "rescuer": [
+   "Servator",
+   "the Saviour"
+  ],
+  "hangman": [
+   "Carnifex"
+  ],
+  "thief": [
+   "Fur",
+   "Sticky-Fingers"
+  ],
+  "victor": [
+   "Victor",
+   "Triumphator"
+  ],
+  "unlucky": [
+   "Infelix"
+  ],
+  "founder": [
+   "Conditor"
+  ],
+  "young": [
+   "Iunior",
+   "the Young"
+  ],
+  "old": [
+   "Senex"
+  ],
+  "watchful": [
+   "Argus"
+  ],
+  "rich": [
+   "Dives",
+   "Crassus"
+  ],
+  "maimed": [
+   "Manus Ferrea",
+   "One-Hand"
+  ],
+  "good": [
+   "Optimus",
+   "Pius"
+  ],
+  "cruel": [
+   "Saevus",
+   "the Cruel"
+  ]
+ },
+ "titles": {
+  "ruler": {
+   "monarchy": [
+    "Emperor",
+    "Empress"
+   ],
+   "council": [
+    "Consul"
+   ],
+   "theocracy": [
+    "Pontifex"
+   ],
+   "free_city": [
+    "Duumvir"
+   ],
+   "chiefdom": [
+    "Client King",
+    "Client Queen"
+   ]
+  },
+  "heir": [
+   "Caesar"
+  ],
+  "noble": [
+   "Senator"
+  ],
+  "priest": [
+   "Flamen",
+   "Vestal"
+  ],
+  "guard": [
+   "Legionary"
+  ],
+  "executioner": [
+   "Carnifex"
+  ],
+  "gravedigger": [
+   "Libitinarius"
+  ],
+  "healer": [
+   "Medicus"
+  ],
+  "official": [
+   "Aedile",
+   "Quaestor"
+  ],
+  "scholar": [
+   "Grammaticus"
+  ],
+  "merchant": [
+   "Negotiator"
+  ]
+ },
+ "deities": {
+  "sky_emperor": {
+   "name": "Jovar",
+   "epithets": [
+    "Optimus Maximus",
+    "Who Hurls the Noon"
+   ],
+   "symbol": "an eagle on a sun disc"
+  },
+  "lady_of_the_hearth_flame": {
+   "name": "Vestina",
+   "epithets": [
+    "Keeper of the Undying Flame",
+    "Mother of the City"
+   ],
+   "symbol": "a flame in a round house"
+  },
+  "deified_founder": {
+   "name": "Divus {founder}",
+   "epithets": [
+    "Father of the Fatherland"
+   ],
+   "symbol": "a laurel crown"
+  }
+ },
+ "holidays": {
+  "founding_day": {
+   "name": "Natalis Urbis",
+   "bark": [
+    "The City's birthday! The games are on the emperor."
+   ]
+  },
+  "misrule": {
+   "name": "the Days of Misrule",
+   "bark": [
+    "Bow to me, I am Lord of Misrule! ...until Tuesday.",
+    "Watch your purse, it's Misrule."
+   ]
+  },
+  "feast_of_the_unquiet": {
+   "name": "Lemuria",
+   "bark": [
+    "Nine beans over the left shoulder. Don't look back!"
+   ]
+  },
+  "census_day": {
+   "name": "Census Day",
+   "bark": [
+    "Name, household, livestock. Next!"
+   ]
+  },
+  "triumph": {
+   "name": "the Triumph",
+   "bark": [
+    "Look at the loot on that cart! Hail the victor!"
+   ]
+  }
+ },
+ "proverbs": [
+  "All roads lead home, but only if you paid the toll.",
+  "The law is hard, but it is the law.",
+  "Count twice, build once.",
+  "Even the gods keep accounts.",
+  "A good bath settles any quarrel."
+ ],
+ "greetings": [
+  "Ave. State your business.",
+  "Health and good fortune to you, citizen.",
+  "Wipe your sandals; this is a respectable street."
+ ],
+ "eras": {
+  "reign": [
+   [
+    "~the Principate ~of {ruler}",
+    1
+   ]
+  ],
+  "war": [
+   [
+    "~the <iroot_default> War",
+    1
+   ],
+   [
+    "~the Social War",
+    1
+   ]
+  ],
+  "golden_age": [
+   [
+    "~the Golden Age ~of {ruler}",
+    1
+   ],
+   [
+    "~the Peace ~of {ruler}",
+    1
+   ]
+  ],
+  "plague": [
+   [
+    "~the Pestilence ~of {year}",
+    1
+   ]
+  ]
+ },
+ "samples": {
+  "note": "Golden outputs of the reference realiser (docs/CULTURES.md 5) with name_seed = (u32)mix64((salt << 20) + i*7919 + 13), salt = sum of the culture id's character codes. A port must reproduce these exactly.",
+  "given_m": [
+   "Appius",
+   "Appius",
+   "Gnaeus",
+   "Gaius",
+   "Tiberius",
+   "Sextus",
+   "Faustus",
+   "Decimus",
+   "Kaeso",
+   "Sextus"
+  ],
+  "given_f": [
+   "Scribia",
+   "Sextia",
+   "Salvia",
+   "Pompia",
+   "Manlellia",
+   "Tarquinonia",
+   "Petrinia",
+   "Lucronia",
+   "Aufidia",
+   "Pinaria"
+  ],
+  "full_names": [
+   "Kaeso Opimellius Tubero",
+   "Rutilia Minor",
+   "Numerius Flavonius Maximus",
+   "Antania Quarta",
+   "Sextus Lutatonius Tuditanus",
+   "Sabinia Maior"
+  ],
+  "settlements": [
+   {
+    "name": "Colonia Petra",
+    "gloss": "colony of rock",
+    "founding_reason": "found.default",
+    "biome": "karst"
+   },
+   {
+    "name": "Pons Durum",
+    "gloss": "bridge of strong",
+    "founding_reason": "found.ford",
+    "biome": "temperate_meadow"
+   },
+   {
+    "name": "Forum Aquileia",
+    "gloss": "market of of the eagle-waters",
+    "founding_reason": "found.crossroads",
+    "biome": "river_delta"
+   },
+   {
+    "name": "Metalla Caput",
+    "gloss": "mines of headland",
+    "founding_reason": "found.mine",
+    "biome": "archipelago"
+   },
+   {
+    "name": "Fanum Lucentum",
+    "gloss": "shrine of shining",
+    "founding_reason": "found.shrine",
+    "biome": "chalk_downs"
+   },
+   {
+    "name": "Portus Sicca",
+    "gloss": "port of dry",
+    "founding_reason": "found.harbour",
+    "biome": "savanna"
+   },
+   {
+    "name": "Rubra",
+    "gloss": "red",
+    "founding_reason": "found.default",
+    "biome": "oasis"
+   },
+   {
+    "name": "Colonia Saxa",
+    "gloss": "colony of rocks",
+    "founding_reason": "found.default",
+    "biome": "karst"
+   }
+  ],
+  "realms": {
+   "monarchy": "the Empire of Viridia",
+   "council": "the Republic of Placentia",
+   "theocracy": "the Pontificate of Placentia",
+   "free_city": "the Free City of Albana",
+   "chiefdom": "the Client Kingdom of Faventia"
+  },
+  "generated_deities": [
+   "Palesona",
+   "Vestia",
+   "Palesona",
+   "Fortus"
+  ],
+  "eras": [
+   {
+    "kind": "war",
+    "name": "the Durum War"
+   },
+   {
+    "kind": "reign",
+    "name": "the Principate of Spurius"
+   },
+   {
+    "kind": "plague",
+    "name": "the Pestilence of 246"
+   },
+   {
+    "kind": "golden_age",
+    "name": "the Peace of Vibius"
+   },
+   {
+    "kind": "great_fire",
+    "name": "the Great Fire of Septimia"
+   }
+  ],
+  "epithets": {
+   "slayer": "Leonicida",
+   "burner": "Incendiarius",
+   "fire_tamer": "Vigilis",
+   "rescuer": "Servator",
+   "hangman": "Carnifex"
+  }
+ },
+ "fire_customs_text": {
+  "alarm": "watch trumpet"
+ }
+}

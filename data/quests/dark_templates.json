@@ -1,0 +1,843 @@
+{
+  "format": "realm-story-templates",
+  "schema_version": 1,
+  "dark": true,
+  "doc": "Dark-fantasy beat templates (owner decision 3: whimsical visuals, dark places and events in contrast). Rules: (1) Selection weight x content.dark_events (sim knob; 0 disables these templates). (2) Events are recorded plainly (Execution, PlagueDeath, Desecration, Massacre) with the GORE flag; content.gore (off/low/full) only chooses the surfacing column and never changes an outcome, clock or hash (SIM_CONTRACT 14.4). (3) STYLE_RULES 7.1: every dark beat keeps one warm, human or funny detail (C2), implication over display (C5), a lit route (C7). (4) STYLE_RULES 7.2 'never': no gore on children or child-sized figures at any level, no gore in cosy interiors except as an event that NPCs then clean (content.gore_decay_days). (5) Every dark template has a mercy path and a pragmatic path; none requires the player to do the dark thing.",
+  "gore_columns": [
+    "off",
+    "low",
+    "full"
+  ],
+  "templates": [
+    {
+      "id": "dawn_execution",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "heresy",
+        "feud",
+        "succession",
+        "plot_forming",
+        "debt",
+        "missing_person"
+      ],
+      "weight": 1.0,
+      "dark_bits": [
+        "execution"
+      ],
+      "preconditions": [
+        {
+          "exists": "$condemned",
+          "flag": "CAPTIVE",
+          "sentence": "death (POL_Justice under politics.law_harshness >= 0.8)"
+        },
+        {
+          "site": "gallows_hill or execution_block within the settlement or 1 km"
+        }
+      ],
+      "clock_override": {
+        "ladder": "hostage",
+        "base_days": [
+          1,
+          2.5
+        ],
+        "doc": "Executions are scheduled at dawn; the day is named by the herald."
+      },
+      "slots": {
+        "$condemned": "the prisoner",
+        "$executioner": "role.executioner (promote if none)",
+        "$judge": "the faction leader or official who passed sentence",
+        "$kin": "the condemned's kin with opinion >= 40"
+      },
+      "guilt": {
+        "draw": {
+          "stream": "QST_Beat",
+          "knob": "quests.density"
+        },
+        "doc": "Truth is world state: if the Event the condemned is sentenced for has the condemned as agent, they are guilty; if FABRICATED or false_accusation applied, innocent. Mixed cases: guilty of a lesser thing (stole bread in the famine).",
+        "share_innocent": "set by the chain, not a roll, when the chain exists; otherwise 0.35 x content.dark_events"
+      },
+      "beats": [
+        {
+          "id": "proclamation",
+          "trigger": "open",
+          "doc": "The herald reads the sentence in the square; a crowd gathers.",
+          "surfaces": [
+            "proclamation",
+            "bark.crowd"
+          ],
+          "warm_detail": "A pie-seller works the crowd and argues prices with a goose."
+        },
+        {
+          "id": "plea",
+          "trigger": "talk to $kin",
+          "doc": "Kin beg for help: proof, a pardon, a rescue, or just a last visit.",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "cell_visit",
+          "trigger": "visit the jail",
+          "doc": "The condemned speaks: defiant, repentant or broken by traits. He may confess something useful (Info row) whatever his guilt.",
+          "surfaces": [
+            "dialogue",
+            "jail interior (warm guardroom before the cold cells, STYLE C2)"
+          ]
+        },
+        {
+          "id": "dawn",
+          "trigger": "due",
+          "doc": "The execution happens unless prevented.",
+          "surfaces": [
+            "event"
+          ],
+          "gore": {
+            "off": "The crowd gathers, a drum, the camera turns to the crowd's faces at the drop; afterwards an empty rope and a chronicle line.",
+            "low": "Crowd and scaffold; framing cuts at the drop; a hooded, sacked silhouette hangs until it is cut down within a game day (content.gore_decay_days).",
+            "full": "Shown. The body keeps its NpcLook clothes under the hood (no face detail) and is left as a deterrent per law until kin claim it or crows strip it."
+          }
+        },
+        {
+          "id": "after",
+          "trigger": "after due",
+          "doc": "Kin wear mourning; a burial or, under harsh law, a gibbet. If innocent and later proven, the judge's legitimacy drops and a riot may form.",
+          "surfaces": [
+            "mourning cloth on door",
+            "grave",
+            "rumour"
+          ]
+        }
+      ],
+      "approaches": [
+        "expose (prove innocence: 2 witnesses or the true culprit's item)",
+        "persuade (the judge: Kind, Pious mercy appeals; a Greedy judge takes a fine instead)",
+        "bribe (the jailer or executioner)",
+        "rescue (break out: an Imprison/Free Deed, outlaw flag)",
+        "deceive (forged pardon)",
+        "inform (bring kin for a last visit: mercy, no change)",
+        "let it happen"
+      ],
+      "outcomes": [
+        {
+          "id": "pardoned",
+          "consequence": "dark.pardoned"
+        },
+        {
+          "id": "broken_out",
+          "consequence": "dark.broken_out"
+        },
+        {
+          "id": "executed_guilty",
+          "consequence": "dark.executed_guilty"
+        },
+        {
+          "id": "executed_innocent",
+          "consequence": "dark.executed_innocent"
+        }
+      ]
+    },
+    {
+      "id": "plague_house",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "shortage",
+        "heresy",
+        "missing_person",
+        "threat"
+      ],
+      "weight": 1.0,
+      "dark_bits": [
+        "plague",
+        "mass_grave"
+      ],
+      "requires": "systems.plague",
+      "preconditions": [
+        {
+          "injector": "INJ_Plague active in province or DEM_Illness cluster >= 3 deaths in 10 days in $place"
+        }
+      ],
+      "slots": {
+        "$healer": "role.healer or priest (may be absent: then the quest is 'bring a healer')",
+        "$sealed": "households under quarantine (red-cross doors as a culture motif)",
+        "$profiteer": "optional: a greedy merchant selling false cures"
+      },
+      "beats": [
+        {
+          "id": "signs",
+          "trigger": "enter $place",
+          "doc": "Shutters, a cart bell, chalk marks on doors, empty market.",
+          "surfaces": [
+            "voxel: chalked doors, a plague cart, lime sacks",
+            "bark.cough",
+            "price board: medicine x4"
+          ],
+          "warm_detail": "A child chalks hopscotch beside the chalk marks; a dog waits at a sealed door."
+        },
+        {
+          "id": "ask",
+          "trigger": "talk to $healer",
+          "doc": "Needs medicine (goods tag medicine), clean water, hands to nurse, or someone to deal with the bodies.",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "pit",
+          "trigger": "boil",
+          "doc": "A plague_pit Site is dug outside town; its dark bit is set.",
+          "surfaces": [
+            "new dark POI"
+          ],
+          "gore": {
+            "off": "A lime-covered mound and a wooden marker.",
+            "low": "Shrouded bodies laid at the edge, lime, a cart; crows and flies anchors.",
+            "full": "Heaped shrouded bodies with limbs visible, lime, rats."
+          }
+        },
+        {
+          "id": "breaking_point",
+          "trigger": "crisis",
+          "doc": "Townsfolk want to burn the sealed houses with the sick inside (a Cruel/Timid mob forms). The healer begs you to stop it.",
+          "surfaces": [
+            "mob NPCs with torches",
+            "dialogue"
+          ]
+        }
+      ],
+      "approaches": [
+        "heal (bring medicine: stock of tag medicine rises; deaths/day fall visibly)",
+        "deliver (food to sealed houses)",
+        "labour (bury the dead: plague_pit decays faster; illness spread x0.7)",
+        "expose (the profiteer's false cure)",
+        "persuade or fight (stop the mob)",
+        "sanctify (priest's blessing calms the pious: unrest falls)",
+        "elemental (burn infected bedding in a controlled fire; MatterSim fire in town is a risk)",
+        "relocate (lead the healthy away: plague spreads with them, x1.2 in the destination: a choice with a cost)"
+      ],
+      "outcomes": [
+        {
+          "id": "plague_eased",
+          "consequence": "dark.plague_eased"
+        },
+        {
+          "id": "mob_burned_houses",
+          "consequence": "dark.plague_burning"
+        },
+        {
+          "id": "plague_ran_its_course",
+          "consequence": "dark.plague_course"
+        }
+      ]
+    },
+    {
+      "id": "grave_robbers",
+      "modes": [
+        "frame",
+        "twist"
+      ],
+      "applies_to": [
+        "threat",
+        "lost_item",
+        "heresy"
+      ],
+      "weight": 1.0,
+      "dark_bits": [
+        "burial"
+      ],
+      "preconditions": [
+        {
+          "site_any": [
+            "crypt",
+            "barrow",
+            "mausoleum_row",
+            "kurgan",
+            "giant_grave",
+            "battlefield"
+          ],
+          "within_km": 3
+        }
+      ],
+      "slots": {
+        "$robbers": "a small criminal Party (promote 2-3); motive drawn by world state: poverty (shortage active), a scholar's commission, a necromancer's order, or a fence's greed",
+        "$dead": "the named dead in the tomb (from history Events)"
+      },
+      "motive_draw": {
+        "stream": "QST_Beat",
+        "knob": "quests.density"
+      },
+      "beats": [
+        {
+          "id": "desecration",
+          "trigger": "open",
+          "doc": "Opened graves in the churchyard; the sexton is furious; the pious are afraid.",
+          "surfaces": [
+            "voxel: dug-up graves, scattered grave goods",
+            "rumour"
+          ],
+          "gore": {
+            "off": "Opened empty coffins and scattered flowers.",
+            "low": "Open coffins with bones, a skull on the path.",
+            "full": "Bodies in grave clothes pulled half out."
+          }
+        },
+        {
+          "id": "watch",
+          "trigger": "keep watch at night",
+          "doc": "Lantern light among the stones at night; diggers with sacks.",
+          "surfaces": [
+            "npc party at night",
+            "coldlamp light"
+          ],
+          "warm_detail": "One robber apologises to each skull as he lifts it."
+        },
+        {
+          "id": "motive",
+          "trigger": "catch or talk",
+          "doc": "The motive is shown: starving family, a scholar's letter, a necromancer's mark.",
+          "surfaces": [
+            "dialogue",
+            "item"
+          ]
+        },
+        {
+          "id": "rising",
+          "trigger": "crisis, if the tomb's sanctity < 0.3 and monsters.undead > 0",
+          "doc": "Disturbed dead rise on moonless nights (threat Site spawns: undead).",
+          "surfaces": [
+            "undead at night",
+            "graveyard mist"
+          ]
+        }
+      ],
+      "approaches": [
+        "fight or expose (hand them to the guard: they may hang: chains into dawn_execution)",
+        "persuade (return the goods; the poor robbers get work)",
+        "sanctify (reconsecrate the graves: rising stops)",
+        "labour (rebury the dead with the sexton)",
+        "side_with_other (take a cut of the grave goods: Desecrate Deed, pious hate it)",
+        "steal (the grave goods back for the families)"
+      ],
+      "outcomes": [
+        {
+          "id": "robbers_stopped",
+          "consequence": "dark.robbers_stopped"
+        },
+        {
+          "id": "graves_restored",
+          "consequence": "dark.graves_restored"
+        },
+        {
+          "id": "player_robbed_graves",
+          "consequence": "dark.player_desecrated"
+        }
+      ]
+    },
+    {
+      "id": "the_quiet_cult",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "heresy",
+        "plot_forming",
+        "missing_person"
+      ],
+      "weight": 0.9,
+      "dark_bits": [
+        "cult"
+      ],
+      "requires": "factions.cults (schema) and systems.religion",
+      "preconditions": [
+        {
+          "faction_kind": "Cult",
+          "members": ">= 3",
+          "within_km": 5
+        }
+      ],
+      "slots": {
+        "$hierophant": "cult leader (a notable with pious <= -30 or a secret(heretic) quirk)",
+        "$members": "townsfolk the player has met if possible (P4: they are people you know: the baker, the friendly guard)",
+        "$rite_site": "sacrificial_altar, standing_stones, crypt or a cellar",
+        "$offering": "optional captive (missing_person) chosen by the cult's doctrine"
+      },
+      "doctrine_draw": {
+        "stream": "QST_Beat",
+        "knob": "quests.density",
+        "options": [
+          "harvest_rite (wants a good harvest: offering is livestock, or a person in famine)",
+          "ancestor_voice (talks to the dead in the crypt: grave-robbing ties)",
+          "storm_bride (Storm magic, sacrifices at the cliff in a gale)",
+          "the_quiet (a vow of silence; harmless until the leader turns)",
+          "rot_saint (Rot substance; corrodes the temple bell)"
+        ]
+      },
+      "clock_override": {
+        "ladder": "slow_burn",
+        "base_days": [
+          10,
+          20
+        ],
+        "doc": "The rite is set for a moon phase or a festival day (calendar is theme data)."
+      },
+      "beats": [
+        {
+          "id": "oddities",
+          "trigger": "hidden stage",
+          "doc": "A symbol scratched into a door lintel; the baker closes early on the same weekday; mud from the stones on boots.",
+          "surfaces": [
+            "voxel decal",
+            "npc schedule anomaly",
+            "bark"
+          ]
+        },
+        {
+          "id": "invitation",
+          "trigger": "befriend a member (opinion >= 40)",
+          "doc": "They invite you. It sounds kind at first: belonging, a feast.",
+          "surfaces": [
+            "dialogue"
+          ],
+          "warm_detail": "Members bring a potluck; someone knits during the chant."
+        },
+        {
+          "id": "rite_reveal",
+          "trigger": "attend or spy",
+          "doc": "The rite at $rite_site: what the doctrine wants.",
+          "surfaces": [
+            "set piece"
+          ],
+          "gore": {
+            "off": "Blackened stone, candles, a bound animal set free in the end.",
+            "low": "Dark dried stains on the stone; a bound offering, shown hooded.",
+            "full": "A fresh victim on the altar if not prevented (never a child-sized figure: offerings are adults or livestock)."
+          }
+        },
+        {
+          "id": "choice",
+          "trigger": "rite_reveal",
+          "doc": "Stop the rite, expose the members (some of them friends), turn the cult (lead it toward its harmless form), or join.",
+          "surfaces": [
+            "dialogue options",
+            "journal.update",
+            "set piece"
+          ]
+        }
+      ],
+      "approaches": [
+        "expose (to the priest/lord: members are arrested; under harsh law, executions follow)",
+        "fight (break up the rite)",
+        "rescue (the offering)",
+        "persuade (members one by one leave when opinion of the player beats loyalty to the leader)",
+        "recruit (take over the cult: the player becomes its leader; heresy follows the player)",
+        "sanctify (the site: rite fails)",
+        "side_with_other (join)"
+      ],
+      "outcomes": [
+        {
+          "id": "cult_broken_quietly",
+          "consequence": "dark.cult_broken_quietly"
+        },
+        {
+          "id": "cult_purged",
+          "consequence": "dark.cult_purged"
+        },
+        {
+          "id": "rite_completed",
+          "consequence": "dark.rite_completed"
+        },
+        {
+          "id": "player_joined",
+          "consequence": "dark.player_joined_cult"
+        }
+      ]
+    },
+    {
+      "id": "body_snatcher",
+      "modes": [
+        "frame",
+        "twist"
+      ],
+      "applies_to": [
+        "missing_person",
+        "heresy",
+        "lost_item"
+      ],
+      "weight": 0.7,
+      "dark_bits": [
+        "burial",
+        "torture"
+      ],
+      "preconditions": [
+        {
+          "exists": "$anatomist",
+          "role": [
+            "scholar",
+            "healer"
+          ],
+          "trait": {
+            "ambitious": ">= 30"
+          }
+        }
+      ],
+      "beats": [
+        {
+          "id": "missing_corpse",
+          "trigger": "open",
+          "doc": "A fresh grave is empty; the widow wants her husband back.",
+          "surfaces": [
+            "voxel: disturbed grave",
+            "dialogue"
+          ]
+        },
+        {
+          "id": "the_cellar",
+          "trigger": "trail leads to $anatomist",
+          "doc": "A cellar workshop with drawings and jars.",
+          "surfaces": [
+            "interior"
+          ],
+          "gore": {
+            "off": "Drawings, covered tables, jars of herbs.",
+            "low": "A sheeted shape on the table; jars with pale things; an anatomy chart.",
+            "full": "An opened body on the table under the sheet's edge; instruments."
+          },
+          "warm_detail": "The anatomist's notes are brilliant, and his cat sleeps on the chart."
+        },
+        {
+          "id": "case",
+          "trigger": "talk",
+          "doc": "His work could stop the plague or heal wounds (medicine recipe unlock for the settlement if he continues with consent).",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "choice",
+          "trigger": "case",
+          "doc": "Return the body and expose him, return the body and keep his secret, or arrange lawful bodies (the gallows' unclaimed dead, via the official).",
+          "surfaces": [
+            "dialogue options",
+            "journal.update"
+          ]
+        }
+      ],
+      "approaches": [
+        "expose",
+        "steal (the body back)",
+        "persuade",
+        "mediate (widow and anatomist)",
+        "labour (rebury)"
+      ],
+      "outcomes": [
+        {
+          "id": "body_returned_exposed",
+          "consequence": "dark.anatomist_exposed"
+        },
+        {
+          "id": "lawful_bodies",
+          "consequence": "dark.anatomist_lawful"
+        }
+      ]
+    },
+    {
+      "id": "witch_hunt",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "heresy"
+      ],
+      "weight": "n/a (opened_by)",
+      "dark_bits": [
+        "execution"
+      ],
+      "preconditions": [
+        {
+          "exists": "$accused",
+          "filter": "a healer/herbalist or an outsider, or a person with a visible odd quirk (talks to crows, collects bones)"
+        },
+        {
+          "settlement_any": "shortage, plague or a missing child in the last 20 days"
+        }
+      ],
+      "slots": {
+        "$accuser": "a Pious and Hot or Deceitful notable (the accuser may sincerely believe it)",
+        "$accused": "the accused. Guilt is NOT rolled: she is actually practising a curse only if world state says so (a secret(heretic) quirk, or a harmful Mind/Rot spell Event with her as agent in the last 20 days); otherwise she is guilty only of being odd"
+      },
+      "beats": [
+        {
+          "id": "rumour",
+          "trigger": "open",
+          "doc": "'She soured the milk. She was seen at the crossroads at night.'",
+          "surfaces": [
+            "rumour",
+            "bark"
+          ]
+        },
+        {
+          "id": "hut",
+          "trigger": "visit $accused",
+          "doc": "A witch_hut or a cottage of herbs and odd charms. She is prickly, kind, or frightening by traits.",
+          "surfaces": [
+            "interior"
+          ],
+          "warm_detail": "She has named every one of her chickens after saints."
+        },
+        {
+          "id": "mob",
+          "trigger": "crisis",
+          "doc": "A mob with torches heads for her home (MatterSim fire risk in town; the hanging tree outside).",
+          "surfaces": [
+            "mob party",
+            "torches"
+          ],
+          "gore": {
+            "off": "A frayed rope on the hanging tree is all that remains if she dies; the chronicle tells it.",
+            "low": "A hooded figure on the hanging tree, cut down within a day.",
+            "full": "The body left on the tree in its own clothes, hooded, as a warning."
+          }
+        },
+        {
+          "id": "true_cause",
+          "trigger": "investigate",
+          "doc": "The real cause of the misfortune: a hoarder (hidden_culprit), a poisoned well, a wolf, or the accuser himself.",
+          "surfaces": [
+            "journal.note",
+            "item"
+          ]
+        }
+      ],
+      "approaches": [
+        "expose (the true cause)",
+        "persuade or threaten (the mob)",
+        "fight (the mob: you hurt neighbours)",
+        "relocate (hide her, take her away)",
+        "sanctify (a priest's public blessing of her)",
+        "let it happen"
+      ],
+      "outcomes": [
+        {
+          "id": "witch_saved_truth",
+          "consequence": "dark.witch_saved"
+        },
+        {
+          "id": "witch_hidden",
+          "consequence": "dark.witch_hidden"
+        },
+        {
+          "id": "witch_hanged",
+          "consequence": "dark.witch_hanged"
+        }
+      ],
+      "opened_by": "ONLY the magic system: MAG_WitchHunt (knob magic.witch_hunts) opens a heresy Situation of guild-politics kind witch_trial (data/magic/guilds.json); this template is the quest frame laid on THAT Situation. It is never drawn on its own by QST_Beat, so there are no double trials and one knob controls the rate. content.dark_events still gates the execution beat's surfacing (dark_bits) and can veto the hunt entirely at 0."
+    },
+    {
+      "id": "gibbet_debt",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "debt",
+        "feud"
+      ],
+      "weight": 0.7,
+      "dark_bits": [
+        "execution"
+      ],
+      "preconditions": [
+        {
+          "law": "politics.law_harshness >= 1.0 and a creditor with kind <= -40"
+        },
+        {
+          "site": "gibbet_cage at a crossroads"
+        }
+      ],
+      "beats": [
+        {
+          "id": "sight",
+          "trigger": "pass the crossroads",
+          "doc": "A cage at the crossroads with a sign: the debtor's name and the sum.",
+          "surfaces": [
+            "voxel"
+          ],
+          "gore": {
+            "off": "An empty rusted cage with a padlocked sign; the body was taken in the night by someone.",
+            "low": "Dry remains in the cage: bone and rag, no flesh.",
+            "full": "Remains in their own clothes, flies, carrion birds."
+          }
+        },
+        {
+          "id": "widow",
+          "trigger": "ask in town",
+          "doc": "The widow wants to bury him; the creditor will release the body when the debt is paid.",
+          "surfaces": [
+            "dialogue"
+          ],
+          "warm_detail": "She leaves a fresh flower on the cage every morning; the crows leave it alone."
+        },
+        {
+          "id": "choice",
+          "trigger": "talk",
+          "doc": "Pay, steal the body at night (Theft of a corpse: a crime with a kind heart), shame the creditor, or ask the lord for mercy.",
+          "surfaces": [
+            "dialogue options",
+            "journal.update",
+            "voxel"
+          ]
+        }
+      ],
+      "approaches": [
+        "pay",
+        "steal",
+        "expose (usury)",
+        "persuade (the lord or a priest)",
+        "labour (a proper burial)"
+      ],
+      "outcomes": [
+        {
+          "id": "buried",
+          "consequence": "dark.buried_with_honour"
+        }
+      ]
+    },
+    {
+      "id": "scapegoat",
+      "modes": [
+        "twist"
+      ],
+      "applies_to": [
+        "shortage",
+        "fire",
+        "threat",
+        "heresy"
+      ],
+      "weight": 0.7,
+      "dark_bits": [
+        "execution"
+      ],
+      "preconditions": [
+        {
+          "exists": "$outsiders",
+          "filter": "a household of a different culture or faith in $place, or a Pilgrims/Refugees party camped outside"
+        }
+      ],
+      "beats": [
+        {
+          "id": "blame",
+          "trigger": "boil",
+          "doc": "The misfortune is blamed on the outsiders; their windows broken; they stop coming to market.",
+          "surfaces": [
+            "voxel: broken shutters",
+            "bark",
+            "npc schedule change"
+          ]
+        },
+        {
+          "id": "expulsion",
+          "trigger": "crisis",
+          "doc": "The official orders them out, or a mob plans worse.",
+          "surfaces": [
+            "proclamation",
+            "refugee party leaving"
+          ]
+        }
+      ],
+      "approaches": [
+        "expose (the true cause)",
+        "persuade (the official)",
+        "relocate (escort them safely)",
+        "fight (defend them)"
+      ],
+      "outcomes": [
+        {
+          "id": "outsiders_defended",
+          "consequence": "dark.outsiders_defended"
+        },
+        {
+          "id": "outsiders_expelled",
+          "consequence": "dark.outsiders_expelled"
+        }
+      ]
+    },
+    {
+      "id": "battlefield_scavengers",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "lost_item",
+        "missing_person",
+        "threat"
+      ],
+      "weight": 0.8,
+      "dark_bits": [
+        "battlefield",
+        "mass_grave"
+      ],
+      "preconditions": [
+        {
+          "event": "Battle within 30 days and 5 km, or a battlefield Site"
+        }
+      ],
+      "slots": {
+        "$fallen": "a dead soldier from the Battle Event's casualty list (promote if needed)",
+        "$kin": "their kin",
+        "$token": "a unique Item on the body (a ring, a letter, a carved horse)",
+        "$scavengers": "camp-followers stripping the dead (a criminal Party)"
+      },
+      "beats": [
+        {
+          "id": "ask",
+          "trigger": "open",
+          "doc": "Kin ask you to find $fallen, or at least bring back $token.",
+          "surfaces": [
+            "dialogue"
+          ]
+        },
+        {
+          "id": "field",
+          "trigger": "enter the battlefield",
+          "doc": "The field after battle.",
+          "surfaces": [
+            "dark POI"
+          ],
+          "gore": {
+            "off": "Shrouded mounds, rusted arms, crows.",
+            "low": "Bones among the weapons, shrouded dead, crows and flies anchors.",
+            "full": "Unburied dead in their clothes, carrion birds."
+          },
+          "warm_detail": "A burial detail of old soldiers sings as they dig; they share their bread."
+        },
+        {
+          "id": "scavengers",
+          "trigger": "find the body stripped",
+          "doc": "$token is with the scavengers.",
+          "surfaces": [
+            "npc party"
+          ]
+        }
+      ],
+      "approaches": [
+        "fight",
+        "pay",
+        "persuade",
+        "labour (bury the dead: mass_grave Site with a marker; burial raises site sanctity)",
+        "inform"
+      ],
+      "outcomes": [
+        {
+          "id": "token_returned",
+          "consequence": "dark.token_returned"
+        },
+        {
+          "id": "dead_buried",
+          "consequence": "dark.dead_buried"
+        }
+      ]
+    }
+  ]
+}
