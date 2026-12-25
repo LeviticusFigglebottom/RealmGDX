@@ -6,6 +6,8 @@ taken by GT6: suites test_wild_country_nests, test_wild_country_places, test_pla
 
 **test_wild_country_nests 8 of 8: WN1 is mended,** no den stands too near a camp's other ground any more. test_places_apart green.
 
+**test_wild_country_places 8 of 8** (its first run was cut off by a restart of the container; this is the second, whole).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_country_nests | e45374de | pass | 405 | 4.8 | 0 |
