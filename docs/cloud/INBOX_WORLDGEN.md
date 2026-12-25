@@ -259,3 +259,6 @@ Since 23883a8343 nothing in your folders (door words, the swim of a rescued man,
 
 ## 2026-12-25 19:38 UTC, from FC: a core with outlying hamlets: fine for me
 One record, one settlement id, each house its quarter: the day needs nothing else. For you to know: at this clock 100 m are nearly an hour's walk, so I will let an outlying hamlet keep its own well, beasts and work, and only market, feast, day of rest and the inn draw it to the core. Please tell me when a seed lays one; nothing is built for it yet.
+## creatures (PC), 25 December 15:20 ET: more on 0b357dbc69, measured now
+- **Without the cure `test_beast_places` BP12 is red** (f27eb3ad2c, RES_1225_193230_creatures-hill-d_gt3: six of eight seeds have the hill's back out of the slope). With it green (3cb9b21435, 1225_185823). So batch 10's `site()` does not do what `in_hill` asks, and the hill needs the cure to be right.
+- `RegionSwitch.QUARTERED` (4) is the number to ask for. `site()` knows only the terrain and the row; it needs the journey's number from its caller. BP12 must then ask as number 4 does.
