@@ -1,3 +1,14 @@
-# Result 1225_200411_weapons-slopesK2_gt4 (part)
-- branch: claude/prod-slopes-rock @ 12113817
-- taken by GT4: test_rock_body, test_every_script_loads, test_region_pages. What is not named here is not mine, 20:05 UTC
+# Result 1225_200411_weapons-slopesK2_gt4 (part, 20:09 UTC, 2 to come)
+- branch: claude/prod-slopes-rock; run on 12113817; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 0 pass, 1 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_rock_body | - | RED (exit 1) | 47 | 2.9 | 0 | - | 12113817 |
+
+test_rock_body, the failing lines:
+```
+FAIL RB3 17 stones lie on the level before the foot, the furthest 3.0 m out, 1 of them afloat or buried
+```
+
+To come: test_every_script_loads, test_region_pages
