@@ -150,6 +150,7 @@ var _hip_h := SEAT_FALLBACK
 var _friend: Node3D = null
 var _met := {"l": 0.0, "r": 0.0, "rein": 0.0}      # 0 an iron hangs .. 1 it is at his foot; the reins and his hands
 var let_off := Callable()           # ends his way into the saddle while a foot is on the ground (ValleyMounts.break_off)
+var lets_off := false               # at his next step (in the middle of a frame his old pose would be seen at the new place)
 var _weighs := false                 # she has felt his weight
 var _had_rider: RigActor = null
 var _pitch := 0.0
@@ -1082,6 +1083,10 @@ func _someone_inside() -> bool:
 
 ## RigActor._move hands the carried body here instead of walking it (the RigActor.carrier hook).
 func carry(actor: RigActor, _dt: float) -> void:
+	if lets_off:
+		lets_off = false
+		if actor == rider and let_off.is_valid() and bool(let_off.call()):
+			return
 	if actor == rider:
 		_place_rider()
 

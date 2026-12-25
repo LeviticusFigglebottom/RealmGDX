@@ -880,16 +880,18 @@ func break_off(slot: int) -> bool:
 
 
 ## Watches the way into the saddle: a blow, or his own second thought.
-func _on_the_way(slot: int, on: GettingOn, a: RigActor) -> void:
+func _on_the_way(slot: int, on: GettingOn, a: RigActor, hb: HorseBody) -> void:
 	if not is_same(a.last_hit, _hit_was.get(slot)):
 		_hit_was[slot] = a.last_hit
-		if not break_off(slot):
+		if a.anim.mount_u() < GettingOn.OFF_FLOOR:
+			hb.lets_off = true
+		else:
 			if a.fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
 				dismount(slot, true)
 			else:
 				on.back = true
-	elif on.back:
-		break_off(slot)
+	elif on.back and a.anim.mount_u() < GettingOn.OFF_FLOOR:
+		hb.lets_off = true
 
 
 var _hit_was := {}                     # slot -> his last hit as he began to get on
@@ -1795,7 +1797,7 @@ func _physics_process(dt: float) -> void:
 		else:
 			var on := _getting_on(slot)
 			if on != null:
-				_on_the_way(slot, on, a)
+				_on_the_way(slot, on, a, hb)
 				if not riding.has(slot):
 					return
 			_react_residents(hb)

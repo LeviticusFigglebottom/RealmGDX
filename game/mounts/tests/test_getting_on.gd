@@ -64,7 +64,7 @@ func _ticks(n: int, until := Callable()) -> int:
 
 
 ## She stands at the spot with her head to +z, he at `x` to her left and `z` before her.
-func _set(x: float, z: float) -> void:
+func _place_him(x: float, z: float) -> void:
 	if vm.is_mounted(lv.local_slot):
 		vm.dismount(lv.local_slot, true)
 		await _ticks(90)
@@ -123,7 +123,7 @@ func _run() -> void:
 	hb = vm.body(slot, "bramble")
 	_ok("SPOT", "there is an open place by the stable", _find_spot(), str(spot))
 	for side: float in [1.0, -1.0]:
-		await _set(side * 1.2, -0.1)
+		await _place_him(side * 1.2, -0.1)
 		vm.go_and_mount(slot, "bramble")
 		var i := await _ticks(5, _on)
 		var near := a.anim.getting_on.near if a.anim.getting_on != null else 0.0
@@ -131,7 +131,7 @@ func _run() -> void:
 		_ok("BESIDE", "he gets on at once from %s" % ("her left" if side > 0.0 else "her right"), i <= 2 and near == side and _on() and not a.anim.mount_active() and _most < FAST,
 			"after %d ticks, side %.0f, longest step %.3f m" % [i, near, _most])
 	for from: Vector2 in [Vector2(0.1, 2.3), Vector2(0.0, -2.2)]:
-		await _set(from.x, from.y)
+		await _place_him(from.x, from.y)
 		vm.go_and_mount(slot, "bramble")
 		var i := await _ticks(400, _on)
 		var walked := _most
@@ -147,14 +147,14 @@ func _run() -> void:
 	wall.add_child(cs)
 	lv.add_child(wall)
 	wall.global_position = spot + Vector3(1.1, 1.0, -0.2)
-	await _set(0.35, 2.2)
+	await _place_him(0.35, 2.2)
 	vm.go_and_mount(slot, "bramble")
 	var took := await _ticks(400, _on)
 	var on_side := a.anim.getting_on.near if a.anim.getting_on != null else 0.0
 	await _ticks(130)
 	_ok("SHUT", "her left walled up, he gets on from her right", _on() and on_side < 0.0 and _most < FAST and took > 20, "%d ticks, side %.0f, longest step %.3f m" % [took, on_side, _most])
 	wall.free()
-	await _set(0.1, 2.3)
+	await _place_him(0.1, 2.3)
 	vm.go_and_mount(slot, "bramble")
 	await _ticks(15)
 	var led := a.led != null
@@ -163,8 +163,12 @@ func _run() -> void:
 	a.move_dir = Vector3.ZERO
 	await _ticks(120)
 	_ok("MIND", "his own step ends the walk", led and a.led == null and not _on(), "led %s, mounted %s" % [led, _on()])
+	await _place_him(1.2, -0.1)
+	a.command(&"dodge", {"dir": Vector3(1.0, 0.0, 0.0)})
+	await _ticks(40)
+	var hop := _most                      # an ordinary dodge's
 	for what: String in ["a dodge", "a stroke", "a blow"]:
-		await _set(1.2, -0.1)
+		await _place_him(1.2, -0.1)
 		vm.go_and_mount(slot, "bramble")
 		await _ticks(90, func() -> bool: return _u() > 0.3)
 		var at := _u()
@@ -183,7 +187,7 @@ func _run() -> void:
 		var busy := a.fsm.is_busy()
 		var p := a.global_position
 		await _ticks(40)
-		var good := i <= 3 and _free_again() and absf(off) < 0.12 and _most < 0.16 and _nearest > 0.3
+		var good := i <= 3 and _free_again() and absf(off) < 0.12 and _most < (hop + 0.03 if what == "a dodge" else 0.12) and _nearest > 0.3
 		if what == "a dodge":
 			good = good and busy and a.global_position.x - p.x > 0.5
 		elif what == "a stroke":
@@ -191,9 +195,9 @@ func _run() -> void:
 		else:
 			good = good and a.vitals.hp < hp
 		_ok("FIGHT", "%s while a foot is on the ground sets him free beside her" % what, good,
-			"at %.2f, free after %d ticks, %.2f m over the ground, busy %s, then %.2f m along, longest step %.3f m, hp %.0f of %.0f" % [at, i, off, busy, a.global_position.x - p.x, _most, a.vitals.hp, hp])
+			"at %.2f, free after %d ticks, %.2f m over the ground, busy %s, then %.2f m along, longest step %.3f m (a dodge on foot %.3f), hp %.0f of %.0f" % [at, i, off, busy, a.global_position.x - p.x, _most, hop, a.vitals.hp, hp])
 	for what: String in ["a dodge", "the key"]:
-		await _set(1.2, -0.1)
+		await _place_him(1.2, -0.1)
 		vm.go_and_mount(slot, "bramble")
 		await _ticks(120, func() -> bool: return _u() > 0.6)
 		var at := _u()
@@ -203,8 +207,8 @@ func _run() -> void:
 			vm.try_interact(slot)
 		var i := await _ticks(60, _free_again)
 		await _ticks(20)
-		_ok("FIGHT" if what == "a dodge" else "AGAIN", "%s higher up brings him down again" % what, at >= 0.6 and i < 45 and _free_again() and _most < 0.16, "at %.2f, down after %d ticks, longest step %.3f m" % [at, i, _most])
-	await _set(0.1, 2.3)
+		_ok("FIGHT" if what == "a dodge" else "AGAIN", "%s higher up brings him down again" % what, at >= 0.6 and i < 45 and _free_again() and _most < 0.12, "at %.2f, down after %d ticks, longest step %.3f m" % [at, i, _most])
+	await _place_him(0.1, 2.3)
 	vm.mount(slot, "bramble")
 	await _ticks(130)
 	_ok("PLANT", "without the walk he would glide", _most > FAST, "longest step %.3f m" % _most)
