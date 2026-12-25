@@ -439,6 +439,13 @@ func prebuild_step() -> bool:
 	return true
 
 
+## The next piece now, whatever the clock says (RealmLauncher, in the frames the loading card waits for the ground).
+func build_one_more() -> void:
+	if prebuild_idle and not _pb_done and not planted_asleep:
+		_pb_left = PREBUILD_AFTER_S        # what is left when the card lifts waits as before, and never two in one frame
+		_pb_done = prebuild_step()
+
+
 const PREBUILD_AFTER_S := 30.0
 const PREBUILD_EVERY_S := 2.0
 const PREBUILD_FIRST: Array[StringName] = [&"journal", &"inventory", &"map"]

@@ -1,0 +1,529 @@
+{
+ "schema": "realm-story-words/1",
+ "id": "beams",
+ "_doc": "Prehistoric words for data/stories/lines/beams.json (StoryEngine.themed). Words only.",
+ "title": "Twelve Beams",
+ "summary": "The winter left {home} twelve beams. They will close the gap in the bank or roof the newest family, and something has been at the gap.",
+ "lead": {
+  "notice": {
+   "title": "Twelve beams: which way are they to be cut?",
+   "text": "Whoever has a cousin on the wall, or a cousin under the sled, has said enough. {carpenter} is sitting on the wood, by the south trail, and wants to hear somebody else.",
+   "objective": "Hear what {carpenter} has to say, by the wood on the south trail."
+  }
+ },
+ "hook": {
+  "call": "You've no cousins here?",
+  "town": {
+   "0": "Twelve beams! We'll be fighting over who gets the bark next.",
+   "1": "There's four of them asleep under a sled, and a hole in the bank you could drag it through."
+  }
+ },
+ "roles": {
+  "carpenter": {
+   "label": "the pole-cutter"
+  },
+  "watch": {
+   "label": "the one who keeps the bank"
+  },
+  "comer": {
+   "label": "the head of the newest family"
+  },
+  "wood": {
+   "label": "the one who knows the wood"
+  },
+  "near": {
+   "label": "the next camp"
+  }
+ },
+ "stages": {
+  "b1": {
+   "title": "Twelve Beams",
+   "body": "{carpenter} is sitting on the wood so that nobody can take it. \"Twelve,\" says {carpenter}, without getting up. \"That's what the winter left us.\" One hand goes north, where there's a gap in the wall a sled could go through. The other goes to a sled by the back hut, with a hide hung across it. \"Twelve will close that, or roof that. There's four of them under the hide. There'll be five by the new moon. And something has been at the gap, two nights running.\" Both hands come down. \"I can cut it either way. I can't cut it both ways. And there's nobody over us to ask.\"",
+   "journal": "{home} has twelve beams, a gap in its wall, and a family under a sled. {carpenter} will cut the wood one way or the other, and wants to hear a stranger first.",
+   "choices": {
+    "wall": {
+     "text": "I'll look at the gap.",
+     "hint": "{watch} keeps it, from the spear ground.",
+     "result": "\"Go by day,\" says {carpenter}. \"By night it looks at you.\""
+    },
+    "wagon": {
+     "text": "I'll talk to them under the sled.",
+     "hint": "{comer}, by the back hut.",
+     "result": "\"Knock on the runner,\" says {carpenter}. \"They like it when you knock.\""
+    },
+    "later": {
+     "text": "Keep sitting. I'll come back."
+    },
+    "no": {
+     "text": "It's your wood, and your camp.",
+     "hint": "In three days it will be cut one way or the other without you."
+    }
+   }
+  },
+  "b2": {
+   "title": "The Gap",
+   "body": "{watch} has the look of somebody who has stood in a gap for six nights. \"They stop where the light stops,\" says {watch}. \"Last night they stopped nearer.\" There are tracks to be shown, and they're shown to you, and one of them is as wide as a bowl. \"I fell asleep, the fourth night. Standing up. I'm not proud of it. Give me the beams and I can lie down. If we lose the wall, then nobody has a roof. That's all my side of it.\"",
+   "journal": "{watch} has stood in the gap for six nights, and wants the twelve beams for the wall.",
+   "clock": {
+    "text": "It is the third night. The wood is still lying by the south trail, and nobody has cut it."
+   },
+   "choices": {
+    "side": {
+     "text": "The wall first. I'll say so.",
+     "hint": "The family stays under the sled until there is more wood. The first snow won't wait.",
+     "result": "\"Thank you,\" says {watch}, with both eyes shut."
+    },
+    "hear": {
+     "text": "First I'll hear the ones under the sled.",
+     "hint": "You promise nothing yet.",
+     "result": "\"Do,\" says {watch}. \"Take them this.\" It's half a smoked fish. The other half has been slept on."
+    },
+    "more": {
+     "text": "Is there no other wood in this country?",
+     "hint": "{wood} would know. It is a walk, along the trail.",
+     "result": "\"There's all the wood in the world,\" says {watch}. \"It's standing up. Ask {wood}, where the trail goes in.\""
+    }
+   }
+  },
+  "b3": {
+   "title": "Under the Blanket",
+   "body": "You knock on the wheel. {comer} comes out backwards, so as not to let the warm out. \"They told us there was room here,\" says {comer}. \"And there is. There's nothing but room.\" Behind the hide somebody is counting aloud, slowly, for a child who has got as far as seven. \"I won't say us first. How could I say it? We came last. I'd only like somebody to tell me the other thing to my face. Everyone's so kind about it.\"",
+   "journal": "{comer} and three more live under a sled by the back hut, and the fifth of them is nearly here. The twelve beams would make a roof.",
+   "clock": {
+    "text": "It is the third night. The wood is still lying by the south trail, and nobody has cut it."
+   },
+   "choices": {
+    "side": {
+     "text": "A roof first. I'll say so.",
+     "hint": "The gap stays open. Somebody will have to stand in it.",
+     "result": "{comer} looks at you, and then goes back in under the hide, quickly. The counting stops."
+    },
+    "hear": {
+     "text": "First I'll hear the one on the wall.",
+     "hint": "You promise nothing yet.",
+     "result": "\"That's right,\" says {comer}. \"Six nights! I take the broth round, when there's broth.\""
+    },
+    "more": {
+     "text": "There must be more wood than twelve beams.",
+     "hint": "{wood} would know. It is a walk, along the trail.",
+     "result": "\"I can carry,\" says {comer} at once. \"We can all carry. Ask {wood}, where the trail goes in.\""
+    }
+   }
+  },
+  "b4": {
+   "title": "Somebody's Mark",
+   "body": "{wood} takes you in as far as eight straight trees, standing in a row as if they had been told to. Each has a notch cut in it at the height of a hand. \"That's {near}'s mark,\" says {wood}. \"They came in spring and chose them. They'll come in autumn and count them.\" The bark is patted, as one pats a dog. \"There's a big one down behind, too. It's nobody's. It's crooked, and it weighs as much as a mammoth. I'd sooner you took that. You won't, though. People like a straight tree.\"",
+   "journal": "{wood} knows where there is more wood, along the deepwood trail.",
+   "clock": {
+    "text": "It is the third night, and nothing has come out of the wood but the dark."
+   },
+   "choices": {
+    "cut": {
+     "text": "Take the eight.",
+     "hint": "Straight, near, and already chosen. {near} can count.",
+     "result": "It takes until dusk. Nobody sings, which is unusual with an axe. {wood} doesn't watch."
+    },
+    "pay": {
+     "text": "Leave shells for them, in the notch.",
+     "hint": "Dear, and nobody can say that you stole.",
+     "result": "You push the shells into the eighth notch, and {wood} puts a flat stone over it. \"They'll never believe it,\" says {wood}. \"I'll have to come and point.\""
+    },
+    "crooked": {
+     "text": "We'll have the crooked one.",
+     "hint": "Nobody's, and a day's hard work. {carpenter} will have words about it.",
+     "result": "\"Well,\" says {wood}, and has to go and look at something behind a tree. It takes six people and a good deal of language to get it home."
+    },
+    "leave": {
+     "text": "Twelve will have to do.",
+     "hint": "You go back to {carpenter} with what you know.",
+     "result": "\"It generally does,\" says {wood}."
+    }
+   }
+  },
+  "b5": {
+   "title": "Which Way to Cut",
+   "body": "The axe has been ground twice, to have something to do. {carpenter} gets up off the wood for the first time in three days. \"Tell me,\" says {carpenter}. \"I'll do it, whichever it is. But I want it said aloud, by somebody, so that I can point at them afterwards.\" There are a good many people about who have stopped to look at the weather.",
+   "journal": "{carpenter} is ready to cut, by the south trail, and wants to be told which way.",
+   "clock": {
+    "text": "Nobody told {carpenter} which way to cut. It is dark, and the wood is still lying by the south trail."
+   },
+   "choices": {
+    "wall": {
+     "text": "Cut it for the wall.",
+     "hint": "The gap is closed tonight. The sled keeps its hide.",
+     "result": "\"Wall,\" says {carpenter}, and spits on both hands. Nobody looks round towards the back hut."
+    },
+    "roof": {
+     "text": "Cut it for a roof.",
+     "hint": "They sleep dry. The gap stays open tonight.",
+     "result": "\"Roof,\" says {carpenter}, and spits on both hands. Somebody goes to tell {watch}, and walks slowly."
+    },
+    "both": {
+     "text": "Cut both. There is wood enough now.",
+     "hint": "It wants every hand in {home} before dark.",
+     "result": "{carpenter} counts it. Then {carpenter} counts it again, moving the lips. \"By dark?\" says {carpenter}. \"All right. By dark.\""
+    },
+    "house": {
+     "text": "Put the hut in the gap.",
+     "hint": "A hut is a wall with people in it. It wants every hand before dark.",
+     "result": "It's quiet. {carpenter} looks north, and then towards the back hut, and then at the twelve beams, for rather a long time. \"Who told you that?\" says {carpenter}. \"I've been sitting on it for three days.\""
+    }
+   }
+  },
+  "b6": {
+   "title": "The Third Night",
+   "body": "The north side of the camp, by night. There's a fire, and {watch} on the near side of it, and on the far side there is a place where the dark is a little thicker than it should be. It moves when you look away. \"There they are,\" says {watch}, very quietly. \"Good evening.\"",
+   "journal": "After dark {watch} will be on the north side of the camp, behind the drying racks, where the wall is.",
+   "clock": {
+    "text": "On the third night they stopped where the light stopped. Then the light went out."
+   },
+   "choices": {
+    "stand": {
+     "text": "Stand in the gap with {watch}.",
+     "hint": "Two are more than one. It may cost you.",
+     "result": "You take the left side. {watch} moves over, and says \"Mind the edge\", because there is one."
+    },
+    "wake": {
+     "text": "Wake the camp. Everybody to the gap.",
+     "hint": "Everybody is a great many, and some of them have pots. A frightened crowd may run.",
+     "result": "You beat on the lodge poles. People come out as they are, and some of them ought not to have."
+    },
+    "bed": {
+     "text": "Go and lie down.",
+     "hint": "{watch} has done it for six nights.",
+     "result": "\"Sleep well,\" says {watch}, and means it."
+    }
+   }
+  },
+  "b7": {
+   "title": "By Dark",
+   "body": "{comer} is first at the wood, and has brought everybody who was under the hide, including one who can only hold the thongs. The sun is over the fish weir. \"I've never built where anybody could see,\" says {comer}. Door-hides are up along the south trail, and there are people standing in them, with their arms folded, waiting to find out what sort of thing this is.",
+   "journal": "It has to be up by dark. {comer} is at the wood, by the south trail, and there are not enough hands yet.",
+   "clock": {
+    "text": "The light went, and the beams were still on the ground. It is night, and the gap is open."
+   },
+   "choices": {
+    "lift_house": {
+     "text": "Take one end. Ask the nearest shelter for the other.",
+     "hint": "The hut goes into the gap. A meal helps.",
+     "result": "You pick the one with the most folded arms. It works better than you had hoped: it's the arms that were cold."
+    },
+    "lift_both": {
+     "text": "Half to the wall, half to the roof. Now.",
+     "hint": "Twice the work before the same dark. A meal helps.",
+     "result": "You shout it. Nobody has ever shouted here except about fire, so they come running, and by then it's too late to go back."
+    },
+    "supper": {
+     "text": "Have the long hearth send meat out here.",
+     "hint": "People will stand about for nothing. They'll stay for a rib.",
+     "result": "It comes on a hide, carried by two. The hide is wanted back."
+    },
+    "stop": {
+     "text": "It can't be done by dark. Leave it.",
+     "hint": "The wood lies where it is, and the gap is open.",
+     "result": "{comer} nods, and goes on holding the end of the beam for a while."
+    }
+   }
+  },
+  "b8": {
+   "title": "Eight Trees",
+   "body": "In the morning the wall is whole and there's smoke from a new smoke hole. There are also four people from {near} on the trail, with a measuring stick. {wood} is with them, and looks unhappy. \"They've come early,\" says {wood}. \"They want to know about eight trees.\" The one with the stick doesn't say anything. The stick is put down on the road, quite gently, between you and them.",
+   "journal": "People from {near} have come down the east trail to ask about eight trees. {wood} is with them.",
+   "clock": {
+    "text": "The people from {near} waited on the trail until noon. Then they picked up their stick."
+   },
+   "choices": {
+    "stone": {
+     "text": "Look under the flat stone, in the eighth notch.",
+     "hint": "You left shells. {wood} can point.",
+     "result": "They send the youngest. It takes a while. The youngest comes back running, with a hand held out in front, and nobody says a word about the stick again."
+    },
+    "bent": {
+     "text": "Count them. They're all standing.",
+     "hint": "You took the crooked one, and {wood} saw it.",
+     "result": "They go and count. They come back and count the beams in the wall, too, and one of them begins to laugh. \"That?\" they say. \"You built with that?\""
+    },
+    "pay": {
+     "text": "Give shells for the eight.",
+     "hint": "More than it would have been in the wood.",
+     "result": "They're counted twice. \"You might have asked,\" says the one with the stick."
+    },
+    "show": {
+     "text": "Take them to see the roof.",
+     "hint": "They have slept under a sled themselves, and may remember it. Or not.",
+     "result": "You walk them round by the back hut and say nothing. On the way there somebody inside begins to count, for a child. It gets as far as eight."
+    },
+    "lie": {
+     "text": "What eight trees?",
+     "hint": "{wood} is standing next to them.",
+     "result": "It's a fine morning, and very quiet. {wood} looks at the trail."
+    }
+   }
+  },
+  "b9": {
+   "title": "The First Quiet One",
+   "body": "The north side of the camp, by night. There's a fire, and {watch} on the near side of it, and on the far side there is a place where the dark is a little thicker than it should be. It moves when you look away. \"There they are,\" says {watch}, very quietly. \"Good evening.\"",
+   "journal": "After dark {watch} will be on the north side of the camp, behind the drying racks, where the wall is.",
+   "clock": {
+    "text": "You slept through the night. So, for the first time in a week, did {watch}."
+   },
+   "choices": {
+    "listen": {
+     "text": "Listen, from behind the new wall.",
+     "hint": "Twelve beams, and all of them hold.",
+     "result": "Something breathes along the other side of the wood. It goes the whole length of the new part, to the end, and stops there. Then it goes away."
+    }
+   }
+  },
+  "b10": {
+   "title": "The Third Night",
+   "body": "The north side of the camp, by night. There's a fire, and {watch} on the near side of it, and on the far side there is a place where the dark is a little thicker than it should be. It moves when you look away. \"There they are,\" says {watch}, very quietly. \"Good evening.\"",
+   "journal": "After dark {watch} will be on the north side of the camp, behind the drying racks, where the wall is.",
+   "clock": {
+    "text": "{watch} stood in the gap alone, and after midnight fell asleep, standing up."
+   },
+   "choices": {
+    "stand": {
+     "text": "Stand in the gap with {watch}.",
+     "hint": "Two are more than one. It may cost you.",
+     "result": "You take the left side. {watch} moves over, and says \"Mind the edge\", because there is one."
+    },
+    "wake": {
+     "text": "Wake the camp. Everybody to the gap.",
+     "hint": "Everybody is a great many, and some of them have pots. A frightened crowd may run.",
+     "result": "You beat on the lodge poles. People come out as they are, and some of them ought not to have."
+    },
+    "bed": {
+     "text": "Go and lie down.",
+     "hint": "{watch} has done it for six nights.",
+     "result": "\"Sleep well,\" says {watch}, and means it."
+    }
+   }
+  }
+ },
+ "endings": {
+  "house": {
+   "title": "A Wall with People in It",
+   "text": "It's up by dark, with the door to the south and its back to everything else. {comer} goes in first and comes straight out again, to look at it. That night something walks along the wall as far as the new part, and hears a child counting inside, and stops. Then somebody in there says, quite crossly, \"Eight\". It goes away.",
+   "town": {
+    "0": "Best bit of wall we have. It's the only bit that says good morning.",
+    "1": "{watch} slept till noon. We all went and looked. It was lovely."
+   },
+   "abroad": {
+    "0": "In {home} they closed the bank with a hut. With the people in it! We've three gaps and four cousins, and we've been thinking.",
+    "1": "Is it so that a child in {home} frightened them off by counting?"
+   },
+   "after": {
+    "title": "Five",
+    "body": "\"It's a girl,\" says {comer}. \"She was born with her back to the wall. {watch} came round to say that we were to keep the noise up.\" There's a notch in the first post that wasn't there last week, and beside it a very small one. \"They've started to call us the Gate. 'Go up as far as the Gate.' We've been here eleven days!\""
+   },
+   "mark": {
+    "prompt": "Look at the hut in the wall",
+    "title": "The Gate",
+    "look": "Twelve beams and a door-hide. On the door pole somebody has cut the marks from one to eight, for practice, and then, in another hand, nine. There's a light behind the door-hide. From outside it must look as if the wall had one eye open.",
+    "prop": "hut"
+   },
+   "effects": {
+    "4": {
+     "title": "Said at the first post",
+     "text": "The newest hut stands in the north wall. It is to be called the Gate, and the one who lives in it needn't stand watch, since they do it in their sleep."
+    },
+    "5": {
+     "text": "{home} closed its gap with a hut. The stranger said it, and then everybody had known it all along."
+    },
+    "6": {
+     "text": "One for the door and two for the floor, and who's that walking? Count some more."
+    }
+   }
+  },
+  "both": {
+   "title": "Before Dark",
+   "text": "There's a wall with no gap in it, and a roof with smoke over it, and four people from {near} at the long hearth, who came about eight trees and are being asked how one builds a proper smoke hole. It has all been paid for, one way or another. {watch} is asleep on the ground with a fur over both eyes.",
+   "town": {
+    "0": "Both! By dark! I held a thong. It's the fourth from the left. I'll show you.",
+    "1": "{near} aren't so bad. One of them has my cap. I told them to keep it."
+   },
+   "abroad": {
+    "0": "{home} put up a wall and a roof between noon and dark. We took nine winters over our lodge.",
+    "1": "We do well enough with {home}. They ask about a tree first, now. It's quite embarrassing."
+   },
+   "after": {
+    "title": "Nothing to Sit On",
+    "body": "\"I've nothing left to sit on,\" says {carpenter}, and stands about by the south trail, with arms that hang down too far. \"I keep coming here in the morning. It's all up there, look, being something.\" There's a tally, on a bit of bark. \"{near} want a smoke hole. The widow wants a rack. I'm to do the rack first. She has said so. Aloud.\""
+   },
+   "mark": {
+    "prompt": "Look at the new stretch of wall",
+    "title": "Before Dark",
+    "look": "The new part of the wall. You can tell which thongs were tied by daylight and which weren't. One beam is a good deal lower than the rest, and bent, and somebody small has been using it to look out over.",
+    "prop": "palisade"
+   },
+   "effects": {
+    "4": {
+     "title": "Said at the first post",
+     "text": "The north wall is closed, and the sled by the back hut is a sled again."
+    },
+    "5": {
+     "text": "A wall and a roof in one day, in {home}. There was a roast on a hide."
+    }
+   }
+  },
+  "wall": {
+   "title": "Whole",
+   "text": "In the morning {watch} is found asleep at the foot of the new wood, with one hand flat against it. Nothing has come in. By the back hut there is frost on the hide, and it has been shaken out, and folded, and hung up again the other way round, since that side was drier. {comer} says good morning to everybody first.",
+   "town": {
+    "0": "I slept! The whole night. And then I lay there and thought about the sled.",
+    "1": "The wall's sound. Nobody's said thank you yet. Nobody has said anything yet."
+   },
+   "abroad": {
+    "0": "{home} has closed its wall. There was a family wanted the wood for a roof, they say. There always is.",
+    "1": "They're safe in {home} now, them that are inside."
+   },
+   "after": {
+    "title": "The Other Side",
+    "body": "\"The widow has us,\" says {comer}. \"Since the snow. All five.\" It was a boy, and he's well, and he was born under a sled with his eyes open, or so {comer} tells it. \"I don't say that you were wrong. I lie there and hear them go round outside. I'd have said the wall as well.\" The hide is over one arm. \"I only thought that somebody might come and tell us. Beforehand.\""
+   },
+   "mark": {
+    "prompt": "Look at the new stretch of wall",
+    "title": "Whole",
+    "look": "Twelve beams, set close. It is good work, and there's not a finger's breadth between them. On the inside, at about the height of a child, somebody has drawn a hut with a bit of charcoal. It has a door, and a smoke hole, and smoke.",
+    "prop": "palisade"
+   },
+   "effects": {
+    "4": {
+     "title": "Said at the first post",
+     "text": "The north wall is closed. The next wood is for the family by the back hut, and there's a knot tied on it."
+    },
+    "5": {
+     "text": "They cut the twelve beams for the wall. The sled by the back hut has frost on it."
+    }
+   }
+  },
+  "stood": {
+   "title": "Good Evening",
+   "text": "They come at the time when the fire is lowest: three of them, and then a fourth that you hadn't counted. It isn't like the songs. It is mostly leaning, and shouting, and somebody's pot. Towards morning there is nobody in the gap but you and {watch}, both still standing, each under the impression that the other one is holding them up.",
+   "town": {
+    "0": "I was in the gap! I had the big pot. I'd do it again. I'd bring the ladle.",
+    "1": "You can see right out through it, still. I've got used to it. It's a nice view."
+   },
+   "abroad": {
+    "0": "{home} has a hole in its wall and people standing in it. We've a wall, and I wouldn't try either of them.",
+    "1": "They stood in a gap all night in {home}. One had a pot. It's in all the versions."
+   },
+   "after": {
+    "title": "The Left Side",
+    "body": "\"There's a tally now,\" says {watch}. \"Two each night, until the next wood. They all cut their marks. The widow is on it. She has brought her own stool.\" There's a new scar, and it's being kept out of the sun with great care. \"I still leave you the left side. I don't notice it, until somebody else is standing there.\""
+   },
+   "mark": {
+    "prompt": "Look at the barrier in the gap",
+    "title": "Good Evening",
+    "look": "A bar across two posts, where the wall isn't. It wouldn't stop a goat. There's a cooking pot hung on it, badly dented, and under it a board with marks in pairs, two for each night until the spring. Your mark is at the top. Nobody has been put beside it. They were waiting to ask.",
+    "prop": "old_spears"
+   },
+   "effects": {
+    "5": {
+     "title": "Said at the first post",
+     "text": "The north gap is to be stood in, two each night, until there's wood. The tally is by the first post."
+    },
+    "6": {
+     "text": "They came through the dark at {home}, four of them, and there were people standing in the hole."
+    },
+    "7": {
+     "text": "What did you bring to the hole in the wall? A pot, and my mother, and that was all."
+    }
+   }
+  },
+  "breached": {
+   "title": "In the Morning",
+   "text": "They are in the camp for less than the time it takes to skin a hare. In the morning there are nine dogs fewer, and a door-hide with marks on the inside. {watch} has one arm tied up, and is trying to explain to people that it was the other one that was asleep. There's no blood by the back hut. They hadn't thought of looking under the sled.",
+   "town": {
+    "0": "Nine dogs. I'd had one of them from a pup. It came when you called it. That was the trouble.",
+    "1": "I've put the stones against the door-hide. It's not much of a life. But it's a very safe one."
+   },
+   "abroad": {
+    "0": "Something got in, down at {home}. We've been round our own wall twice since, and it isn't even evening.",
+    "1": "Nine dogs, they lost. If they want pups we've some, but say it kindly."
+   },
+   "after": {
+    "title": "The Other Arm",
+    "body": "\"It'll bend,\" says {watch}, and shows you how far. \"It'll never be a wall again. But then it never was one.\" The gap has been stopped up with everything there was: sleds, a bed of poles, a door-hide with marks on it. \"They ask me what it was like. I say that it was very quick. I say that they were hungry, the same as anybody. They don't like that. They want me to say that they were wicked.\""
+   },
+   "mark": {
+    "prompt": "Look at what is in the gap",
+    "title": "In the Morning",
+    "look": "Two posts and a bar, a broken sled, half a bed of poles, and a door-hide. There are marks on the hide, four and four, quite deep, on the side where the people were. Somebody has sewn the edges down, so that nobody should be hurt by it.",
+    "prop": "old_spears"
+   },
+   "effects": {
+    "3": {
+     "title": "Said at the first post",
+     "text": "Nine dogs were lost in the night. Door-hides are to be tied at dusk until the wall is closed."
+    },
+    "4": {
+     "text": "They got in at {home}. There's a door there with marks on the inside."
+    }
+   }
+  },
+  "debt": {
+   "title": "A Stick in the Road",
+   "text": "The wall is whole, and there's smoke from the new roof. The people from {near} go back up the trail without raising their voices. In the evening it's found that they have left the stick behind, standing upright in the road, with eight notches cut in it. Nobody likes to pull it out. Nobody much likes to walk past it either.",
+   "town": {
+    "0": "It's only a stick. I've told the children that it's only a stick.",
+    "1": "We'd have done the same for {near}. We'd have let them have eight. If they'd asked."
+   },
+   "abroad": {
+    "0": "We don't lend to {home} just now. No, it's nothing. It's about some trees.",
+    "1": "Straight roof, they have, in {home}. We know where they got it."
+   },
+   "after": {
+    "title": "Eight Stumps",
+    "body": "\"I go that way round, now,\" says {wood}. \"So as not to meet them. They used to give me honey.\" The stumps are very pale, in a row. \"They were for a birthing lodge, those. Did I say? They wanted it straight.\" {wood} puts a hand down flat on the nearest. \"It was a good roof you put on. I went and looked. It's what makes it so difficult.\""
+   },
+   "mark": {
+    "prompt": "Look at the stick",
+    "title": "A Stick in the Road",
+    "look": "A measuring stick with eight notches in it. It has been moved here off the trail, where the sleds had to go round it. Somebody has tied a strip of red hide on it, to make it friendlier. It hasn't helped.",
+    "prop": "staff"
+   },
+   "effects": {
+    "5": {
+     "title": "Said at the first post",
+     "text": "There will be no wood from {near} this winter. The wall is closed all the same."
+    },
+    "6": {
+     "text": "{near} say that {home} took eight of their trees. {home} says, what trees?"
+    }
+   }
+  },
+  "alone": {
+   "title": "Not Cut",
+   "text": "Nobody will say it, so nobody says it. {carpenter} falls asleep on the wood, holding the axe. In the night they come in through the gap, and go round by the back hut, and it's {watch} and {comer} who meet them there, with a spear and a sled pole, not having been introduced. In the morning there are twelve beams by the south trail, with dew on them.",
+   "town": {
+    "0": "We were waiting to hear what the others thought. I expect the others were, too.",
+    "1": "Twelve beams, with dew on them. I walked round by the fish weir, so as not to see."
+   },
+   "abroad": {
+    "0": "{home} had the wood lying there the whole time. Lying there! We've had a meeting about it. We've to have another.",
+    "1": "Nobody rules in {home}, you know. That's what they wanted. Well."
+   },
+   "after": {
+    "title": "Dew",
+    "body": "\"I cut it the next day,\" says {carpenter}. \"I went and cut it, without asking. For the wall. Or it may have been for the roof. I had to stop and look, after.\" The axe is hanging up behind the door, and {carpenter} doesn't look at it. \"They're both mending. They've got very thick, those two. They sit there and say how one of us might have opened a mouth. They mean me. I think they mean me.\""
+   },
+   "mark": {
+    "prompt": "Look at the gap",
+    "title": "Not Cut",
+    "look": "Two posts and a bar, for now. A spear and a sled pole are leaning on it side by side, and there's one cap hung on the both of them. On the bar somebody has cut a line with a knife, and cut a mouth under it, shut",
+    "prop": "old_spears"
+   },
+   "effects": {
+    "2": {
+     "title": "Said at the first post",
+     "text": "The beams have been cut. It was a day late, and everybody is sorry."
+    },
+    "3": {
+     "text": "There were twelve beams at {home}, and nobody would say what for, until it was dark."
+    }
+   }
+  }
+ }
+}

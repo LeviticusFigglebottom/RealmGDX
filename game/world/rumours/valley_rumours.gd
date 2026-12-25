@@ -245,6 +245,9 @@ func subjects(lv: Node) -> Array:
 				name = RumourMill.fill(hn, {"road": String((_words("way").get("roads", {}) as Dictionary).get(road, _words("way").get("road_word", "the road")))})
 			out.append({"id": "heard:" + String(e["id"]), "topic": String((topics.get("heard", {}) as Dictionary).get(String(e.get("kind", "")), "seen")),
 				"level": clampi(int(e.get("level", 2)), 1, 3), "name": name, "pos": at, "road": road, "source": "heard"})
+	for tr: Dictionary in SpellTraces.of(lv).subjects():      # cloud SK magic: what a spell left lying
+		tr["road"] = nearest_road(rds, tr["pos"], near)
+		out.append(tr)
 	_place_in_country(lv, out, near)
 	subject_count = out.size()
 	return out

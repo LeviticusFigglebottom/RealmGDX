@@ -516,9 +516,13 @@ func _watch_view(sc: LivingValley, secs: float) -> Array[float]:
 	var most_body := 0.0
 	var was := pc.cam_yaw
 	var was_body := hips.global_rotation.y
+	var next := maxf(root.get_process_delta_time(), 0.0001)
 	while secs > 0.0:
 		await process_frame
-		var dt := maxf(root.get_process_delta_time(), 0.0001)
+		# (The signal comes before the frame's own work: what has turned since the last one turned in THAT frame's time. Divided by
+		# the new frame's, a long frame before a short one read as a jerk: 0.157 rad on a busy machine for a turn of 0.05.)
+		var dt := next
+		next = maxf(root.get_process_delta_time(), 0.0001)
 		secs -= dt
 		most = maxf(most, absf(angle_difference(was, pc.cam_yaw)) / (dt * 60.0))
 		most_body = maxf(most_body, absf(angle_difference(was_body, hips.global_rotation.y)) / maxf(dt * 60.0, 1.0))

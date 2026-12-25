@@ -58,11 +58,21 @@ static func nearest(entrances: Array, pos: Vector3, reach := REACH_M) -> Diction
 	return best
 
 
+## Where the key finds a mouth from `pos`: its forecourt, or the dark door at the foot of its stair, whichever is nearer. (It was
+## always the forecourt: who had walked down stood before the door with nothing to press.)
+static func spot(e: Dictionary, pos: Vector3) -> Vector3:
+	var m: Vector2 = e["mouth"]
+	var at := Vector3(m.x, float(e["y"]), m.y)
+	if e.has("door") and pos.distance_to(e["door"] as Vector3) < pos.distance_to(at):
+		return e["door"]
+	return at
+
+
 ## Where the way out of the dungeon sets a player down: a step out of the mouth, away from the arch.
 static func exit_point(e: Dictionary, world: Object = null) -> Vector3:
 	var m: Vector2 = e["mouth"]
 	var c: Vector2 = e["pos"]
-	var out := m + (m - c).normalized() * STEP_OUT_M
+	var out := m + (e["out"] as Vector2 if e.has("out") else (m - c).normalized()) * STEP_OUT_M      # (a mouth in a body's back wall lies behind its middle)
 	var y := float(e["y"])
 	if world != null and world.has_method(&"ground_y_at"):
 		y = float(world.call(&"ground_y_at", out.x, out.y))

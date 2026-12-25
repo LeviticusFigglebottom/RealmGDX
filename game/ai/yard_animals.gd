@@ -63,10 +63,26 @@ var sheltering := false:
 		if v == sheltering:
 			return
 		sheltering = v
+		_woke_wet = v and _lived < FRESH_S
 		for b in beasts:
 			b.left = minf(b.left, 1.0 + float(b.id % 7))     # each on its own moment
+## Those with a roof in their pen (_raise_byres) go under it.
 const WALL_M := 0.55
+const BYRE_TRIES := 24
+const FRESH_S := 1.0                # a yard that wakes in the storm has its beasts under the roof already
 var _walls: Dictionary = {}        # beast id -> Vector2 under a wall (INF: none near)
+var byres: Array = []              # {b: HamletSky.byre_for, at: [middle, yaw], y, ids}
+var _stalls: Dictionary = {}       # beast id -> [place, yaw, the place before the roof]
+var _posts := PackedVector2Array()
+var _tries: Dictionary = {}
+var _byre_todo: Array = []         # herds whose roof is still to be put up, one a tick
+var _byre_task := -1
+var _byre_free := Callable()       # opts "byre_free": where a settlement lets one stand
+var _houses: Array = []            # opts "houses": Array[Rect2], the walls where there is no TownNav
+var _lived := 0.0
+var _byre_tries := 0
+var _byre_wait := 0.0
+var _woke_wet := false             # it rained already when this yard woke: whose roof goes up later is under it at once
 
 var _doc: Dictionary = {}
 var _crowds: Dictionary = {}       # species -> CreatureCrowd
@@ -99,6 +115,9 @@ func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictiona
 	var ko: Variant = opts.get("keep_out", null)
 	if ko is Callable and (ko as Callable).is_valid():
 		_keep_out = ko
+	if opts.get("byre_free", null) is Callable:
+		_byre_free = opts["byre_free"]
+	_houses = opts.get("houses", [])
 	if opts.get("trunks", null) is PackedVector2Array:
 		_trunks = opts["trunks"]
 		_trunks_given = true
@@ -150,6 +169,126 @@ func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictiona
 		if _crowds.has(b.species):
 			b.coat = (_crowds[b.species] as CreatureCrowd).model.coat_index(String((b.habit["_coats"] as Dictionary).get(b.id, "")))
 	counts["placed"] = beasts.size()
+	var herds := {}
+	for b in beasts:
+		if b.pen == "" and not b.ring or (HamletSky.rules().get("byre", {}) as Dictionary).get(b.species, null) == null:
+			continue
+		var hk := "%s %s %s" % [b.species, b.pen, b.home]
+		if not herds.has(hk):
+			herds[hk] = []
+		(herds[hk] as Array).append(b)
+	_byre_todo = herds.values()
+
+
+## The next herd's roof: where it has room in the pen, its posts and its walls now, its look from a worker.
+func _raise_byre() -> void:
+	var first: Beast = (_byre_todo[0] as Array)[0]
+	if world != null and world.has_method(&"ground_live_at") and not bool(world.call(&"ground_live_at", first.home.x, first.home.y)):
+		_byre_wait = 0.5                            # its ground is still to come
+		return
+	var herd: Array = _byre_todo.pop_front()
+	var b := HamletSky.byre_for(first.species, herd.size())
+	var half: Vector2 = pens.pens[first.pen]["half"] if first.pen != "" else Vector2.ONE * first.radius
+	var free := func(q: Vector2) -> bool:
+		if first.pen != "" and not pens.inside(first.pen, q, 0.6) or first.pen == "" and q.distance_to(first.home) > first.radius:
+			return false
+		for o: Dictionary in byres:
+			if q.distance_to((o["at"] as Array)[0]) < (float((o["b"] as Dictionary)["w"]) + float((o["b"] as Dictionary)["d"])) * 0.5:
+				return false
+		return _open(q) and (not _byre_free.is_valid() or bool(_byre_free.call(q)))
+	var at := HamletSky.plan_byre(b, first.home, half, free)
+	if at.is_empty():
+		_byre_tries += 1
+		if _byre_tries < BYRE_TRIES:                # the woods and the houses about may still be coming: asked again
+			_byre_todo.append(herd)
+			_byre_wait = 3.0
+		return
+	var front := Vector2(sin(float(at[1])), cos(float(at[1])))
+	var along := Vector2(front.y, -front.x)
+	var low := INF
+	var high := -INF
+	for q: Vector2 in HamletSky.byre_posts(b):
+		var g := _ground((at[0] as Vector2) + along * q.x + front * q.y)
+		low = minf(low, g)
+		high = maxf(high, g)
+	if high - low > float(HamletSky.rules().get("byre_slope_m", 0.4)):
+		return
+	var row := {"b": b, "at": at, "y": high, "ids": [], "node": null, "look": null}
+	for q: Vector2 in HamletSky.byre_posts(b):
+		_posts.append((at[0] as Vector2) + along * q.x + front * q.y)
+	for i in herd.size():
+		var o: Beast = herd[i]
+		var st := HamletSky.byre_stall(b, at, i)
+		_stalls[o.id] = [st[0], st[1], (st[0] as Vector2) + front * (float(b["d"]) * 0.5 + 0.8 - ((st[0] as Vector2) - (at[0] as Vector2)).dot(front))]
+		(row["ids"] as Array).append(o.id)
+	byres.append(row)
+	var body := HamletSky.byre_body(b)
+	body.name = "Byre_%d" % byres.size()
+	add_child(body)
+	body.transform = Transform3D(Basis(Vector3.UP, float(at[1])), Vector3((at[0] as Vector2).x, high, (at[0] as Vector2).y))
+	row["node"] = body
+	if _woke_wet:
+		settle_under(herd)
+	if visuals:
+		row["look"] = [null]
+		_byre_task = WorkerThreadPool.add_task(_grow_byre.bind(b, row["look"]), false, "byre")
+
+
+static func _grow_byre(b: Dictionary, into: Array) -> void:
+	into[0] = HamletSky.byre_surfaces(b)
+
+
+func _tend_byres(dt: float) -> void:
+	if _byre_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_byre_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_byre_task)
+		_byre_task = -1
+		var row: Dictionary = byres[-1]
+		var ow: Variant = world.get(&"overworld") if world != null else null
+		var mi := MeshInstance3D.new()
+		var m := ArrayMesh.new()
+		for sf: Array in (row["look"] as Array)[0]:
+			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
+			if ow is Object and is_instance_valid(ow):
+				m.surface_set_material(m.get_surface_count() - 1, (ow as Object).call(&"material"))
+		mi.mesh = m
+		mi.visibility_range_end = 160.0
+		(row["node"] as Node).add_child(mi)
+		row["look"] = null
+	elif not _byre_todo.is_empty():
+		_byre_wait -= dt
+		if _byre_wait <= 0.0:
+			_raise_byre()
+
+
+## Everybody where the weather has long put them: under the roof, or by the wall.
+func settle_under(some: Array = beasts) -> void:
+	if not sheltering:
+		return
+	for b: Beast in some:
+		var to := Vector2.INF
+		if _stalls.has(b.id):
+			to = (_stalls[b.id] as Array)[0]
+			b.yaw = float((_stalls[b.id] as Array)[1])
+		elif b.pen == "":
+			to = _under_wall(b)
+		if to == Vector2.INF:
+			continue
+		b.pos = to
+		b.y = _ground(to)
+		b.goal = to
+		b.mode = Mode.DO
+		b.stand_yaw = INF
+		b.clip = String(b.habit.get("stand", "stand"))
+		b.left = _draw_f(b, 5.0, 30.0)
+		if b.body != null:
+			b.body.transform = Transform3D(Basis(Vector3.UP, b.yaw), Vector3(b.pos.x, b.y, b.pos.y))
+
+
+## Whether `b` is under its roof now (tests).
+func under_roof(b: Beast) -> bool:
+	return _stalls.has(b.id) and b.pos.distance_to((_stalls[b.id] as Array)[0]) < 0.5
 
 
 ## The rows of the data that belong to this yard's settlement (a row without `settlement` is the data's own).
@@ -234,6 +373,10 @@ func teardown() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
+	if _byre_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_byre_task)
+		_byre_task = -1
+	byres.clear()
 	pens = null
 	beasts.clear()
 	_crowds.clear()
@@ -333,6 +476,9 @@ func _open(p: Vector2) -> bool:
 	for t in _trunks:
 		if t.distance_squared_to(p) < TRUNK_M * TRUNK_M:
 			return false
+	for t in _posts:
+		if t.distance_squared_to(p) < 0.4 * 0.4:
+			return false
 	return world == null or not world.has_method(&"is_walkable") or bool(world.call(&"is_walkable", Vector3(p.x, _ground(p), p.y)))
 
 
@@ -366,7 +512,24 @@ func _is_night() -> bool:
 ## Picks what to do next: one of its habits, by weight.
 func _choose(b: Beast) -> void:
 	b.mode = Mode.DO
-	if sheltering and b.pen == "" and not b.ring:
+	if sheltering and _stalls.has(b.id):
+		var st: Array = _stalls[b.id]
+		if b.pos.distance_to(st[0]) > 0.4:
+			for k: int in [0, 2]:                        # straight in, else round to its open side first
+				if b.pos.distance_to(st[k]) > 0.4 and _can_go(b, st[k]):
+					b.goal = st[k]
+					b.mode = Mode.GO
+					return
+			if b.pos.distance_to(st[2]) <= 0.4:           # a post or a neighbour's rump: it squeezes by
+				b.goal = st[0]
+				b.mode = Mode.GO
+				return
+			_tries[b.id] = int(_tries.get(b.id, 0)) + 1
+			if int(_tries[b.id]) % 6 != 0 and _wander(b):       # something is in its way: a few steps aside, and again
+				return
+		else:
+			b.stand_yaw = float(st[1])
+	elif sheltering and b.pen == "" and (not b.ring or not _houses.is_empty()):
 		var at := _under_wall(b)
 		if at != Vector2.INF and b.pos.distance_to(at) > 0.4 and _can_go(b, at):
 			b.goal = at
@@ -406,11 +569,29 @@ func _under_wall(b: Beast) -> Vector2:
 					break
 			if best != Vector2.INF:
 				break
+	elif not _houses.is_empty():
+		var near := INF
+		for r: Rect2 in _houses:                         # a settlement's: the nearest open spot along its houses' walls
+			var g := r.grow(WALL_M)
+			for k in 24:
+				var u := (float(k % 6) + 0.5) / 6.0
+				var p: Vector2 = [Vector2(lerpf(g.position.x, g.end.x, u), g.position.y), Vector2(lerpf(g.position.x, g.end.x, u), g.end.y),
+					Vector2(g.position.x, lerpf(g.position.y, g.end.y, u)), Vector2(g.end.x, lerpf(g.position.y, g.end.y, u))][k / 6]
+				var d := p.distance_to(b.home)
+				if d < near and d < b.radius + 3.0 and _at_home(b, p) and _open(p) and _apart(b, p):
+					near = d
+					best = p
 	_walls[b.id] = best
 	return best
 
 
 func _walk_somewhere(b: Beast) -> void:
+	if not _wander(b):
+		_choose(b)
+
+
+## Sends it to a place near by; false when there is none.
+func _wander(b: Beast) -> bool:
 	var st: Array = b.habit.get("step_m", [1.0, 3.0]) as Array
 	for _try in 5:
 		var ang := _draw_f(b, 0.0, TAU)
@@ -423,8 +604,8 @@ func _walk_somewhere(b: Beast) -> void:
 			b.goal = p
 			b.stand_yaw = float(lv[1])
 			b.mode = Mode.GO
-			return
-	_choose(b)
+			return true
+	return false
 
 
 func _can_go(b: Beast, p: Vector2) -> bool:
@@ -455,6 +636,10 @@ func _run_from(b: Beast, from: Vector2) -> void:
 func tick(dt: float, threats: Array) -> void:
 	if _torn_down:
 		return
+	_tend_byres(dt)
+	if _lived < FRESH_S:
+		_lived += dt
+		settle_under()
 	var greeting := 0
 	var asleep := 0
 	var night := _is_night()

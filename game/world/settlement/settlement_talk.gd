@@ -361,6 +361,12 @@ func _news(npc: int, b: Dictionary) -> Array:
 				tw = t
 	if not (sess is Object) or tw == null:
 		return out
+	var eng := StoryEngine.of(sess as Object)                          # cloud PR: how his town's own matter ended, heard here once
+	var here := int(tw.rec.get("settlement_id", 0))
+	var far := eng.abroad_line(player_slot, str(here)) if eng != null and here != int((sess as Object).get(&"active_settlement_id")) else ""
+	if far != "":
+		out.append({"who": npc, "text": far, "kind": "news", "place": _cur, "feel": "pleased"})
+		return out
 	if not b.has("news_said"):
 		b["news_said"] = {}
 	DelveLive.seed_rumours(sess as Object, player_slot, int(tw.rec.get("settlement_id", 0)))   # cloud DB: how dangerous its dungeon is

@@ -84,6 +84,16 @@ static func spot_of(kind: String) -> Vector2:
 	return _v2(row(kind).get("spot", [0.0, half_of(kind).y - 1.0]))
 
 
+## Does this body hold the mouth of the dungeon below it (row `mouth`: where one stands before it, metres from its middle, x 0; its
+## hook `mouth` is there in every seed)? Then the region sets this body at the dungeon's place, and no entrance piece (RegionSites).
+static func holds_mouth(kind: String) -> bool:
+	return row(kind).has("mouth")
+
+
+static func mouth_of(kind: String) -> Vector2:
+	return _v2(row(kind).get("mouth", [0.0, half_of(kind).y]))
+
+
 ## How far off it is made out, and how high it stands.
 static func seen_m(kind: String) -> float:
 	return float(row(kind).get("seen", 90.0))
@@ -206,6 +216,11 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 			s += 60.0                                            # too steep to walk up into, though it lies as the land lies
 			clear = false
 		s += (hi - lo) * (1.0 if open else 4.0)
+		if bool(row(kind).get("in_hill", false)):                # what comes out of the land has its back to the higher ground
+			var up := 0.0
+			for i in 5:
+				up += (hs[i] - hs[20 + i]) / 5.0
+			s -= 1.5 * clampf(up, -2.5, 2.5)
 		s += 3.0 if k >= 16 else 0.0
 		s -= clampf(t.road_edge(mid.x, mid.y) - t.road_edge(at.x, at.y), -6.0, 6.0) * 0.15      # its back is to the wild
 		if s < best_s - 0.0001:
@@ -488,6 +503,8 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
 	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts, "lost": c.lost,
 		"spec": spec, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
+	if bool(spec.get("cover", false)):
+		out["cover"] = WeShelter.cover(c, land)                   # cloud WE: where in it one stands dry
 	if scr.has_method(&"skin"):
 		out.merge(scr.call(&"skin", spec, visuals), true)
 	if scr.has_method(&"parts"):

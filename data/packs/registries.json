@@ -4947,6 +4947,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.evening",
+   "match": "themes/*/towns/evening.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.penance",
    "match": "themes/*/towns/penance.json",
    "collections": []
