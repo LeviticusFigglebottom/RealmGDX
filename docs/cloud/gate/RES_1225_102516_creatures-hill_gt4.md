@@ -1,8 +1,10 @@
-# Result 1225_102516_creatures-hill_gt4 (part, 10:42 UTC, 4 to come)
+# Result 1225_102516_creatures-hill_gt4 (part, 10:43 UTC, 4 to come)
 - branch: claude/prod-creatures-hill; run on 0ce26e18; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
 
 GT4 has the whole request: both runs of test_place_bodies and the fossil bed as well.
+
+**test_beast_places, 84 of 85: BP12, for two of its 24 hills (seeds 5 and 21) earth stands before the bones.** The row walks from the dig toward the side of the shrine hook in steps of 0.9 m and allows ground up to 0.7 m above the land there, 2.1 m before the face; on those two it is higher. The back lies in the rising ground for all eight slopes and no hill is open at the top. 5 and 21 are both of plan 1 (seed mod 4). By reading, it fits 981892ddb ("the land by the fossil hill is high on one hand and low on the other, by the seed"): on these two the high hand is the dig's; not traced.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
