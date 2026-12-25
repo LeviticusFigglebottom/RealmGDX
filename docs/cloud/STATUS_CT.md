@@ -2,6 +2,13 @@
 
 **2026-12-25 11:10 UTC: new CT session started** (the lead's newest order: what a town is proud of, for batch 10). Branch `claude/cloud-ct-pride`, on `cloud-z-batch9` 87964393d.
 
+**18:48 UTC. Handoff, newest.**
+- **In batch 10:** the prides (`cloud-ct-pride`) and the inn's tables (`cloud-ct-table` a88e58285). On the pride branch only a tool is newer (02eef541e, its camera waits for the cards).
+- **For worldgen, one head: `claude/cloud-ct-buildings-ten` b75aa4ab0** (number 3's lists, number 4's quarters with DG's twenty-four things and gates). On 8390ddb8d before it: loads, halls, place works, small village, fronts whole. **Open: the planner's cost row**, 500 ms there (gate 400) with little else running, 320 alone on df8ab4f9b; it is measured alone again now, the result goes to INBOX_WORLDGEN.
+- **Pictures, software, NOT GPU-verified:** two squares with their prides, all 26 things on a sheet, the tables (`docs/cloud/ct/`).
+- **Waits for others:** the lead's row (`test_small_village`) on villages worldgen lays in quarters; prides out of a niche.
+- **Known:** at Ithenholt a pen hides the pride from the road in; the forgefolk's tavern has no room for a table at the player's place.
+
 **17:03 UTC. Handoff.** Prides: in batch 10 (Z, b53f752c5). **READY to Z: `claude/cloud-ct-table` a88e58285** (the inn's tables; the lead accepted the picture; the small tables before benches are newer than that picture).
 **For worldgen: `claude/cloud-ct-buildings` ccb6ec7c2** (number 3's lists, number 4's quarters and gates, DG's forms; all its suites ran, the planner's cost row red only beside another game) and **`claude/cloud-ct-buildings-ten` df8ab4f9b**, the same on batch 10: ten suites green, planner, kept journeys and near places still run.
 **The lead's condition** (nothing in the first two hours needs a smith or healer the nearest village lacks): `test_small_village`, 24 journeys, green; the same count on villages worldgen really lays in quarters waits for his village step (992b54be9 lays hamlets only).
