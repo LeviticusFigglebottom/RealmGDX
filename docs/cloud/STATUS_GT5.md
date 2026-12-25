@@ -2,7 +2,47 @@
 
 Heartbeat: 2026-12-25 20:26 UTC; running: test_stand_tick test_stand_tick__planted; 2 jobs queued or running
 
-## HANDOFF 23 Dec
+## HANDOFF 25 December (pause, the owner's word)
+Written 20:40 UTC. GT5 is a test runner: it owns no game code and has no unfinished work of its own. Every verdict of the day is in `gate/RES_<request>_gt5.md`; the reasons behind the reds are under "Notes" there and, in the order they were found, in the Log below.
+
+**(a) Branches**
+- `claude/cloud-gt5-runner` 33b79365f0e9fd6a9fee96130db3a8571a8afcb0, on its own older head, never to be merged: `tools/ci/gt5/`, the runner, its helpers, a README, and `logs_25dec/` with the whole logs of the perf rides. Works as it stands (put your own attribution lines into push.sh).
+- Nothing else; no unpushed work.
+
+**(b) Proved, red, never run.** Of the last hours, newest first:
+| What | Commit | Result |
+|---|---|---|
+| the core list nobody had answered, first ten (`1225_182733_z-b10-core1_gt5`) | 26718368 (batch 10) | @@CORE@@ |
+| test_stand_tick and its planted fault | 31119fdf | green; the fault is caught |
+| landforms, pass pages, region sites (slopesR1) | d95d4439 | 3 of 3 green |
+| empty HUD spots, base against near | 8858bd92, 7c43889a | 55, 55 against 44, 48; none bad; the row wants more than 60 and is red on BOTH |
+| pagesday2 | d12f9316 | green; test_map_country passes 42 of 42 and then never closes, see (d) |
+| look-teeth | 9720e471 | 5 green; test_region_pages red in one row only: Belorgard's field cache is not baked for this ground |
+| puzzles by hand, s5_ s6_ s7_ | 8858bd92 | 36 of 36 places can be finished with the keys; the one red row is the known PH1 s3_site_12 plate4 |
+| test_region_left_behind | 200a665c | green; the planted fault is caught |
+| test_river_fall, test_post_rail | a9a18fe6 | river: three rows red as before (27 low faces; water told 0.10 to 0.15 m off at the rapid above the falls); post_rail did not parse on this commit |
+
+Earlier today, red on the last commit I ran and not run by me since: test_n_water_e2e DROWN, a goal line not back (00f62329); test_place_bodies_stand (e594adaf); test_settlement_planner PERF (65e82579, a time); test_valley_mounts PERF (a time on this slow machine); test_creatures BAKED for mammoth and mammoth_young (baa8b2b3, the bake); test_pleas_chronicle (093efc5f). Look for a newer row of another runner before you believe one of these.
+Never run by anybody on batch 10's history, as far as the hub's tables tell at 20:30 UTC: 90 of the 1006 core suites on 26718368, minus my ten; the list is `tools/ci/gt5/logs_25dec/core_open_26718368.txt` on my branch and in the notes of `RES_1225_182733_z-b10-core1_gt5.md`. Nothing I ran has been SEEN: no picture, no GPU, all headless.
+
+**(c) Next steps, in order**
+1. The rest of those 80 core suites on batch 10's final head (`core.sh`), before a trunk or a release: the lead's rule 7 wants one full list on the final sha.
+2. For perf: all four rides are in (rides, who, laps, laps2). New against old, both alone here: 65.4 against 47.1 ms in the middle with `parts=1` and a 40 fps cap, 28.8 against 26.0 ms in perf-who. They are not the same ride (other hamlets, 31 roads against 19).
+3. perf-four: each world left for the title keeps about 5180 objects and 9 MB; at exit 1414 bare RefCounted leak per world. Nobody has named their class yet.
+Decisions of the lead that hold: QUEUE.md of 24 December, 17:40 ET (what a change cannot reach is not run again; seen.py first; never write "not run" as a pass); claim only what you begin within ten minutes; a newer request of a lane replaces the older one; an unbegun claim is free after 40 minutes.
+
+**(d) Traps**
+- **A suite can pass and never close**: test_map_country on d12f9316 (and d4e02e4d, GT9). Main thread in a wait without limit, pool workers asleep; GT4 found the cause (RES_1225_063239_country-map9_gt4: work still queued at the quit). `hangguard.sh` ends such a run after six silent minutes. A player who quits while the map is drawn might meet it: not tried.
+- With the open country on, a game takes 4 to 6 GB: two big ones at once on 16 GB, never an import beside them. Exit 137 or -9 is memory, no verdict.
+- This machine is 1.5 to 2.5 times slower than the other runners': a red that measures only time is a number.
+- `long_ride.gd` calls save_png, which breaks off a headless ride: the scripts skip it.
+- A red row "SCRIPT ERROR 1" beside the two rides of 151612 is the table counting its own words; the logs have none.
+- A `--planted` run must be RED, and only in the rows its header names. Read the header before you call it a fault.
+- `clash.py` sees who NAMED a suite, not who gave it back.
+
+**(e) Others wait for**: Z for the ten core suites above (due 20:50 UTC). Nobody else.
+
+## HANDOFF 23 Dec (older, kept as it was)
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
 
 **Branch**: `claude/cloud-gt5-runner` 47c8f022: the runner's scripts and a README (`tools/ci/gt5/`), working, not for merging. Nothing else is unpushed.
