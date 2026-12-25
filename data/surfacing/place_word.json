@@ -673,6 +673,10 @@
    "gift": {
     "heard": "You stood them a round at the caravanserai. By now that story is over two seas, and in it you are taller.",
     "again": "Somebody calls your name across the yard, nearly right. A camel has your place, and is asked to move."
+   },
+   "unload": {
+    "heard": "You carried bales at the caravan inn, and drank tea after it with the carters. My husband waited eleven years for that glass.",
+    "again": "They have a glass for you on the shelf by the door. It is the one with the chip, which is an honour."
    }
   },
   "sulfur_vent": {

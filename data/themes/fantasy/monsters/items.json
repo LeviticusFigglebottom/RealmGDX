@@ -532,11 +532,11 @@
    "name": "Gnawed drover's whistle",
    "desc": "A bone whistle with tooth marks round it. It still gives one note."
   },
-  "tower_shutter": {
-   "name": "Watchman's dice",
+  "antler_dice": {
+   "name": "Pair of antler dice",
    "desc": "Two dice cut from antler. One of them has two fives."
   },
-  "sling_stones": {
+  "sling_pebbles": {
    "name": "Pouch of sling stones",
    "desc": "River pebbles, all of one weight, carried up a hill by people who expected company."
   },
@@ -744,7 +744,7 @@
    "name": "Left-hand glove",
    "desc": "Black kid, very fine. The right one was thrown away afterwards, always."
   },
-  "false_chart": {
+  "sounding_lead": {
    "name": "Pilot's lead",
    "desc": "A sounding lead with tallow in its foot, and sand in the tallow. It touched bottom here, once."
   },
@@ -752,7 +752,7 @@
    "name": "Gold earring",
    "desc": "It was to pay for his burial, wherever he might be washed up. That is what they are for."
   },
-  "well_bucket": {
+  "childs_slate": {
    "name": "Child's slate",
    "desc": "A row of the letter a, getting better. The last one is perfect."
   },
