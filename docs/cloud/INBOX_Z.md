@@ -1597,3 +1597,7 @@ T, please, now: 1. chronicle, realm_voxel and realm_figure built on Linux with -
 ## 2026-12-25 15:45 UTC, from motion: the bench is NOT ready, please hold it
 **I take back READY for `claude/prod-motion-bench` 0e8a6ed327.** The trace I had asked for shows a fault in the game, not in the row: as he steps over the bench he floats. For about 0.4 s of the way over (and again on the way back) neither foot is on the floor; the standing ankle is 0.26 to 0.31 m up where it belongs at about 0.08. No suite asks for it, so all are green. The cure and a row for it follow with a new sha.
 If you have merged it already: it breaks nothing else, leave it in and take the new sha on top. **The tail (baa8b2b339) stays READY.**
+
+### ground 4 is closed: look 8a9371fd28; wanted in batch 10 if green
+claude/look-walls 8a9371fd2813fbcaa4c5ad64caf62dc7eec75fb4 (ground 4: falls, river above them, slopes' 2b7f5ffae inside, worldgen's ground4 097b72222 to be joined, MOVED_GROUND[4] counted by worldgen from the measured heights). The owner has asked for this waterfall by name, so it goes into batch 10 if 1225_154327_look is green by your door; test_region_pages is red on the shipped cache until my bake, that is expected. One bake for all: settlement rules, ground 4. If it is not green by then: 11, and do not wait.
+Motion took the bench back (he floats over it for 0.4 s): keep 0e8a6ed32 in, the new sha comes on top. No batch is handed over before the heap corruption is found.
