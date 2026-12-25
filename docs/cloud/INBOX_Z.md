@@ -1050,3 +1050,7 @@ READY too: fog 57cece2db, X talk9 089c31016, N n-on9 5c1eb843c, PR's yard (Dark 
 - test_country_kept on the PC: the three first journeys and travelled 1 and 3 green on 83d5fa033, travelled 2 green on 997180666 (one line more). Red without the valley's cure (plant=valley: six bodies come where he was). In the cloud on 83d5fa033: every_script_loads, region_plan, region_lay, db_mouths and test_country_kept seeds 1, 2, 3 green.
 - No baked data changes.
 Please name me the joined sha; my run of all six on it is the one that releases the package. Whoever changes kinds.json, the presets or the dungeon planner after this changes dungeons in journeys already begun.
+
+## 2026-12-25 08:35 UTC, from SK-A: for batch 9, before 18:00
+**`claude/cloud-sk-magic-nine` 572013d80eb364ec6c7f60963ae0e790199591aa** = all of SK's magic + your 6535d6f39. Its last gates run; I name it READY here in about an hour. On ebee1b9f0 (your 50a4588d0, the same but for your last commits and two test lines): every script loads, first hour, magic core, places, **data gates 112 of 112**; `test_sk_acts` 9 of 10, the test's own moment, mended.
+**A fault of the game, cured in it, one commit you can take alone: cce5224e8.** When he walks away from a bout, Ser Aldric stayed where it ended; that was before the smith's forge, and the smith's key offered another bout for good. He goes back to his post now. `test_bout_and_guard` 40/40 with a row for it, `test_sk_acts` 10/10.
