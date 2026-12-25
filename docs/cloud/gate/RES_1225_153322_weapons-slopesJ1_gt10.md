@@ -6,6 +6,8 @@
 
 **test_list_guard: pass** (it is Python, tools/ci/test_list_guard/test_list_guard.py: 868 rows, 0 findings; not in the table).
 
+**test_post_feet: red, and it can not end:** SCRIPT ERROR "Invalid access to property or key 'jetty' on a base object of type 'Dictionary'" at test_post_feet.gd:79 in _run; after that nothing quits the game. I ended it by hand after 1191 s (the rc -15 in the table is that). The same kind of fault as in test_quarter_edge on 3f3a2b40 ('open', line 204). The other suites are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_post_feet | 522eac8c | **FAIL** rc=-15 | 1191 | 3.1 | 1 |
