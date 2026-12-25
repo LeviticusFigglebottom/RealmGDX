@@ -555,8 +555,10 @@ func _gate_swing(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 	var turned := 0.0
 	Input.action_press(&"move_forward")
 	var from := hb.global_position
-	while pc.swinging():
+	var rides := 0.0                         # s since he sits (she stands until then)
+	while pc.swinging() or rides < 1.0:
 		await process_frame
+		rides += root.get_process_delta_time() if a.anim.getting_on == null else 0.0
 		turned = maxf(turned, absf(angle_difference(h0, hb.heading)))
 	_release_keys()
 	_ok("SWING", "forward held meanwhile rides her on the way she faces", turned < 0.35 and (hb.global_position - from).dot(hb.forward()) > 0.5, "she turned %.2f rad at most and went %.2f m" % [turned, (hb.global_position - from).dot(hb.forward())])

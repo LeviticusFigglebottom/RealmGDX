@@ -555,6 +555,9 @@ $godotSuites = @(
     @{ Name = "test_saddle_pass"; Script = "res://mounts/tests/test_saddle_pass.gd" },
     @{ Name = "test_whistle_town"; Script = "res://mounts/tests/test_whistle_town.gd" },
     @{ Name = "test_ride_pose"; Script = "res://mounts/tests/test_ride_pose.gd" },
+    @{ Name = "test_getting_on"; Script = "res://mounts/tests/test_getting_on.gd" },
+    @{ Name = "test_getting_down"; Script = "res://mounts/tests/test_getting_down.gd" },
+    @{ Name = "test_mount_saved_e2e"; Script = "res://scenes/valley/tests/test_mount_saved_e2e.gd" },
     @{ Name = "test_valley_mounts"; Script = "res://scenes/valley/tests/test_valley_mounts.gd" },
     @{ Name = "test_valley_saddle"; Script = "res://scenes/valley/n/tests/test_valley_saddle.gd" },
     # Vertical slice WS2: the Flagon's door (valley -> inn interior -> valley), the OPENING scene half from New Journey

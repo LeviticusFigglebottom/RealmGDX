@@ -238,6 +238,24 @@ func velocity() -> Vector3:
 	return travel * speed
 
 
+## What a rider's cloak lies on: her croup, her back and the cantle, in the world as she is posed now, each a capsule {a, b, r} (m).
+## [bone, from, to (voxels: her left, up, forward), radius]: along the top of her trunk's rings (data/creatures/horse.json `torso`;
+## its sides fall straight from there), and across the hind edge of the saddle (outfits/riding_tack.json `seat`).
+const CLOTH_LIES: Array[Array] = [["hind", Vector3(0.0, 22.1, -5.5), Vector3(0.0, 21.9, -11.2), 3.9], ["body", Vector3(0.0, 21.7, -5.5), Vector3(0.0, 21.6, 1.0), 3.75],
+	["body", Vector3(-1.3, 27.1, -4.4), Vector3(1.3, 27.1, -4.4), 1.4]]
+
+
+func cloth_bodies() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if rig == null or rig.motion == null:
+		return out
+	var m := rig.voxel_m()
+	for i in CLOTH_LIES.size() if not tack.is_empty() else CLOTH_LIES.size() - 1:
+		var c: Array = CLOTH_LIES[i]
+		out.append({a = rig.on_bone(String(c[0]), c[1] as Vector3), b = rig.on_bone(String(c[0]), c[2] as Vector3), r = float(c[3]) * m})
+	return out
+
+
 # ------------------------------------------------------------------ ticking
 
 func _enter_tree() -> void:

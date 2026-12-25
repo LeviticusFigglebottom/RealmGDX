@@ -125,7 +125,7 @@ static func _leg(p: Dictionary, body: RigAnimator, sfx: String, ankle: Vector3, 
 
 ## Both hands on her as he comes to stand by her: low on the saddle, for the pommel is over his head there, and up it as he rises.
 func _hands(p: Dictionary, u: float, body: RigAnimator, seat: Vector3) -> void:
-	var takes := smoothstep(0.2, 0.36, u)
+	var takes := smoothstep(0.2 if seat_at == Vector3.ZERO else 0.27, 0.36, u)      # (getting off he lets go before he steps back)
 	var rides := smoothstep(0.84, 1.0, u)
 	var side_near := -1 if near > 0.0 else 1          # the hand on her hind side, once he has turned to her
 	for side: int in [-1, 1]:
