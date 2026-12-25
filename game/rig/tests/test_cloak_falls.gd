@@ -72,7 +72,7 @@ func _run() -> void:
 		for way: String in WAYS:
 			var t := _boots(b, WAYS[way])
 			seen += int(t.seen)
-			_ok("CF5", t.deep <= BOOT_CM, "hem %.1f under the knee, %s: a boot %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth" % [below, way, t.deep, t.at, t.f, t.looks, t.of, t.seen])
+			_ok("CF5", t.deep <= BOOT_CM, "hem %.1f under the knee, %s: a boot or calf %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth" % [below, way, t.deep, t.at, t.f, t.looks, t.of, t.seen])
 		var p := _boots(b, WAYS["runs"], true)
 		_ok("CF6", seen > 0 and p.deep > BOOT_CM, "hem %.1f, planted, a cloak that stands off for nobody, he runs: %.1f cm (%d corners met cloth, %d in the rows above)" % [below, p.deep, p.seen, seen])
 		# ... and with both put away: the board lies on the cloak, and holds it closer to him
@@ -85,7 +85,7 @@ func _run() -> void:
 		VoxelRig.cloak_in_one = false
 		for way: String in WAYS:
 			var t := _boots(b, WAYS[way])
-			_ok("CF8", t.deep <= BOOT_CM and t.seen > 0 and t.hem <= HEM_FRAME, "shield on his back, %s: a boot %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth; the hem goes %.0f mm in a frame at most" % [way, t.deep, t.at, t.f, t.looks, t.of, t.seen, t.hem * 1000.0])
+			_ok("CF8", t.deep <= BOOT_CM and t.seen > 0 and t.hem <= HEM_FRAME, "shield on his back, %s: a boot or calf %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth; the hem goes %.0f mm in a frame at most" % [way, t.deep, t.at, t.f, t.looks, t.of, t.seen, t.hem * 1000.0])
 			_ok("CF8", t.board <= BOARD_CM and t.boards > 0 and t.tips <= TIPS, "... and the cloth is %.1f cm before the board at most (%d places looked at); it tips by %.1f degrees at most" % [t.board, t.boards, t.tips])
 			_ok("CF9", t.fore <= FORE_CM, "... no cloth further forward than %.1f cm before the middle of his hips, at %s" % [t.fore, t.fore_at])
 			_ok("CF10", t.rest <= CALF_CM, "... and at rest its hem hangs %.1f cm behind his calf" % t.rest)
