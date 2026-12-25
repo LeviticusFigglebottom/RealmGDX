@@ -40,3 +40,4 @@
 
 ## Notes
 - **test_n_water_e2e on 00f62329: the second cough is gone on this box, which had counted it on b380b019 (SWIM, gasps=1).** One new DROWN row is red: 'and what came meanwhile is read after it': after 5.2 s the other notice ('What came meanwhile.') is there and the row does not take it; the line stands whole above.
+- To that red row, read closer: the notice does come after 5.2 s, inside the 2 to 40 s allowed; what fails is the row's other half, the goal's line, which should stand on the HUD again by then (goal visible, or no goal text).
