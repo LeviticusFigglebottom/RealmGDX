@@ -121,3 +121,6 @@ All your bodies are accepted but one question: of `cliff_dwellings` the eye pict
 
 ### ten new houses are coming: take the first
 The owner asks for the variety of real communities. CT writes the table of buildings by size and people (`docs/cloud/ct/BUILDINGS.md`). **Begin now, without waiting, with bodies that are wanted for certain:** a clan chief's hall, a village's meeting hall, a bank with strongroom and barred windows, a general store with shop front and awning, a stable with yard and stalls, a manor farm with its yard. Each in the form of at least three peoples, with an inside that has its use, a sign that reads from the street, by the building grammar the towns use, footprints in the rules, tests as for your last bodies. After your present work if that is within the hour of done; READY one by one to Z for batch 10.
+
+### bodies for the towns: docs/cloud/TOWNS_PLAN.md
+The owner has said how towns are to be built: read `docs/cloud/TOWNS_PLAN.md`. Your six bodies stay first (chief's hall, meeting hall, bank, general store, stable, manor farm), each to stand at the common thing of its quarter with its front to it. After them by CT's list.
