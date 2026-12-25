@@ -1753,7 +1753,7 @@ func _abroad(tw: Town, ri: int, kind: String, id: String) -> Dictionary:
 ## The streets of `ct` with nobody in them, to find a way by and to stand in. The graph is laid once and shared; what is written goes into the new one.
 func _lanes_of(ct: Town) -> Town:
 	_lanes_lock.lock()
-	if ct.lanes == null:
+	if not ct.lanes is Town:
 		var g := Town.new()
 		g.rec = ct.rec
 		_build_graph(g)
