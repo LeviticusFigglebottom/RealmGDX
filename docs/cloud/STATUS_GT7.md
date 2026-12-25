@@ -287,3 +287,4 @@
 - heartbeat 2026-12-25 18:14 UTC. 1225_111441_z-b9-core_gt7: 98 green, 16 red, 70 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go; 1225_102115_perf-horse1_gt7: 7 green, 2 red, 1 to go
 - heartbeat 2026-12-25 18:29 UTC. 1225_111441_z-b9-core_gt7: 102 green, 16 red, 66 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go; 1225_102115_perf-horse1_gt7: 7 green, 2 red, 1 to go
 - 2026-12-25 18:32 UTC: Taken: 1225_182918_perf-frame whole. perf-closing: the first runs were killed for memory beside other games; again now, alone. **z-b9-core: 120 of 185 done, 104 green, 16 red; below, below_2, past_2, war, war_2 of the great lines green too.**
+- heartbeat 2026-12-25 18:46 UTC. 1225_182918_perf-frame_gt7: 0 green, 0 red, 6 to go; 1225_172959_perf-closing_gt7: 1 green, 2 red, 1 to go; 1225_111441_z-b9-core_gt7: 106 green, 16 red, 62 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go; 1225_102115_perf-horse1_gt7: 7 green, 2 red, 1 to go
