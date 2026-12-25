@@ -1,7 +1,7 @@
 class_name StockPens
 extends Node3D
 ## The fences that keep the stock: pens and paddocks of data/ai/yard_animals.json (`pens`), in the valley's own
-## post-and-rail (VoxelCraft.boundary_piece, the piece the field boundaries use) on the same 0.5 m lattice.
+## post-and-rail (PostRail, as the field boundaries have it), its cells chosen on the same 0.5 m lattice.
 ## It is built after the world and beside it: the site plan, the terrain, the flora and their digests know nothing of
 ## it. A piece is left out on a road, in the river, on a step in the ground, at a trunk, and in a building or an older
 ## boundary, so a pen closes against a wall that is there already.
@@ -10,7 +10,7 @@ extends Node3D
 ## width]]}. Its flock names it with "pen".
 
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
-const Overworld := preload("res://world/grammar/voxel_overworld.gd")
+const PostRail := preload("res://world/grammar/post_rail.gd")
 const CELL := 0.5
 const SOLID_H := 0.95
 const STEP_MAX_M := 0.75
@@ -50,6 +50,7 @@ func _build(id: String, c: Vector2, half: Vector2, gates: Array, craft: Object, 
 	var gaps := 0
 	var placed := 0
 	var origin := Vector3(c.x, 0.0, c.y)
+	var rim := {"n": [], "e": [], "s": [], "w": []}      # the middles of each side's cells that stand, west to east or north to south
 	for side: String in ["n", "e", "s", "w"]:
 		var along := Vector2(1, 0) if side in ["n", "s"] else Vector2(0, 1)
 		var out := Vector2(0, -1) if side == "n" else (Vector2(0, 1) if side == "s" else (Vector2(1, 0) if side == "e" else Vector2(-1, 0)))
@@ -75,18 +76,22 @@ func _build(id: String, c: Vector2, half: Vector2, gates: Array, craft: Object, 
 				from = k
 			var p := c + out * (half.y if along.x > 0.0 else half.x) + along * float(k) * CELL
 			var hr: Vector2 = field.call(&"height_range", p.x, p.y, 0.25, 0.25)
-			var post := first or last or k % 4 == 0 or absi(k) == n
-			var at := Vector3(p.x, hr.x, p.y)
-			if visuals:
-				var arr: Array = craft.call(&"boundary_piece", "fence_post" if post else "fence_rail_x", 0 if post else absi(k) % 2)
-				batch.add_arrays(arr, Transform3D(Basis(Vector3.UP, 0.0 if along.x > 0.0 else PI * 0.5), at - origin))
-			Overworld._box_faces(faces, at - origin - Vector3(0.25, 0.25, 0.25), at - origin + Vector3(0.25, SOLID_H, 0.25))
-			pieces.append({"pen": id, "pos": at, "post": post})
+			(rim[side] as Array).append(p)
+			pieces.append({"pen": id, "pos": Vector3(p.x, hr.x, p.y), "post": false})
 			placed += 1
 			if last and nav != null:
 				var mid := c + out * (half.y if along.x > 0.0 else half.x) + along * float(from + k) * 0.5 * CELL
 				var hl := float(k - from + 1) * 0.5 * CELL
 				nav.add_box(mid, hl if along.x > 0.0 else 0.15, 0.15 if along.x > 0.0 else hl, Vector2(1, 0), Vector2(0, 1))
+	var ground := func(x: float, z: float) -> float: return (field.call(&"height_range", x, z, 0.25, 0.25) as Vector2).x
+	for run: PackedVector2Array in _runs(rim):
+		var laid := PostRail.lay(PostRail.line_of(run), ground)
+		PostRail.draw(laid, craft, batch if visuals else null, origin)
+		PostRail.solid(laid, faces, origin)
+		for at: Vector3 in laid["posts"]:
+			for pc in pieces:
+				if String(pc["pen"]) == id and Vector2((pc["pos"] as Vector3).x - at.x, (pc["pos"] as Vector3).z - at.z).length() < 0.3:
+					pc["post"] = true
 	pens[id] = {"centre": c, "half": half, "pieces": placed, "gaps": gaps, "gates": gates}
 	counts["left_out"] = int(counts["left_out"]) + gaps
 	if not batch.is_empty() and visuals:
@@ -145,3 +150,32 @@ func teardown() -> void:
 	for c in get_children():
 		remove_child(c)
 		c.free()
+
+
+## The rim's cells as runs without a break, once round the pen: a side goes on round the corner, and a run that ends where the first
+## began is one with it.
+static func _runs(rim: Dictionary) -> Array[PackedVector2Array]:
+	var all: Array[Vector2] = []
+	for side: String in ["n", "e", "s", "w"]:
+		var cells: Array = (rim[side] as Array).duplicate()
+		if side in ["s", "w"]:
+			cells.reverse()
+		for p: Vector2 in cells:
+			all.append(p)
+	var out: Array[PackedVector2Array] = []
+	var cur := PackedVector2Array()
+	for p in all:
+		if not cur.is_empty() and cur[cur.size() - 1].distance_to(p) > CELL * 1.5:
+			out.append(cur)
+			cur = PackedVector2Array()
+		cur.append(p)
+	if cur.is_empty():
+		return out
+	if all.size() > 3 and cur[cur.size() - 1].distance_to(all[0]) < CELL * 1.5:
+		if out.is_empty():
+			cur.append(all[0])               # closed all round
+		else:
+			cur.append_array(out[0])
+			out.remove_at(0)
+	out.append(cur)
+	return out
