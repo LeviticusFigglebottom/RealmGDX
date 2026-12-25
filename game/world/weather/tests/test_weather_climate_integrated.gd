@@ -51,12 +51,13 @@ func _test_all_37_biomes_4_seasons() -> void:
 	var loaded := sim.biome_ids()
 
 	_check(canonical.size() == 37, "canonical_biome_count_37", "got=%d" % canonical.size())
-	# The Chronicle's 37 by its own list, and by name the three lands the open country has of its own (data/world/region_registry.json).
+	# The Chronicle's 37 by its own list, and where the journey has the open country (DataRoot.country_on) its own three by name as well.
 	var want := Array(canonical)
-	want.append_array(["olive_terraces", "laurel_forest", "cactus_scrub"])
+	if DataRoot.country_on():
+		want.append_array(["olive_terraces", "laurel_forest", "cactus_scrub"])
 	var strange := loaded.filter(func(b: String) -> bool: return not b in want)
 	var missing := want.filter(func(b: String) -> bool: return not b in loaded)
-	_check(strange.is_empty() and missing.is_empty() and loaded.size() == want.size(), "weather_sim_loaded_all_40_lands_by_name", "got=%d strange=%s missing=%s" % [loaded.size(), strange, missing])
+	_check(strange.is_empty() and missing.is_empty() and loaded.size() == want.size(), "weather_sim_loaded_every_land_by_name", "country=%s got=%d strange=%s missing=%s" % [DataRoot.country_on(), loaded.size(), strange, missing])
 	for own: String in ["olive_terraces", "laurel_forest", "cactus_scrub"]:
 		for s_own in 4:
 			var pr := sim.get_biome_seasonal_profile(own, s_own)
