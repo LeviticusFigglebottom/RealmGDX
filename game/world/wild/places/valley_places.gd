@@ -266,6 +266,7 @@ static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, worl
 	var t0 := Time.get_ticks_usec()
 	var c := WildCountry.new(p_wp)
 	c.first = s != null and RegionSwitch.first(s.country_rev)
+	t.fronts = not c.first
 	var n := WildCountryNests.new(c)
 	var list: Array = []
 	var dens: Array = []
@@ -303,10 +304,12 @@ func _country_dens(t: WildCountry.RegionTerrain, world_seed: int, s: ValleySessi
 	var said := lay.said(lay_key, "nests") if lay != null else ""
 	if said != "":
 		return wcn.from_kept(RegionLay.rows_of(said))
-	var rows := wcn.plan(world_seed, t, CampRounds.all_grounds(country_list))      # and clear of where a camp stands in another season
-	if s != null and RegionSwitch.first(s.country_rev):
-		leave_bare(WildCountry.RegionTerrain.new(t.d, t.hamlet_places), rows, s)
-	lay_bodies(WildCountry.RegionTerrain.new(t.d, t.hamlet_places), rows)
+	var rows := wcn.plan(world_seed, t, CampRounds.all_grounds(country_list))      # off every ground a camp will move to as well (Z: WN1, seed 11)
+	var on := WildCountry.RegionTerrain.new(t.d, t.hamlet_places)
+	on.fronts = not (s != null and RegionSwitch.first(s.country_rev))
+	if not on.fronts:
+		leave_bare(on, rows, s)
+	lay_bodies(on, rows)
 	if lay != null:
 		lay.say(lay_key, "nests", WildCountryNests.to_keep(rows))
 	return rows

@@ -187,6 +187,8 @@ class Terrain extends RefCounted:
 		return out
 	func road_edge(_x: float, _z: float) -> float:      # metres from the nearest road's edge (negative on it)
 		return 999.0
+	func road_way(_at: Vector2) -> Vector2:             # which way the nearest road lies, one metre long (zero: none known)
+		return Vector2.ZERO
 	func river_edge(_x: float, _z: float) -> float:     # metres from the river's edge (negative in it)
 		return 999.0
 	func building_clear(_x: float, _z: float) -> bool:
