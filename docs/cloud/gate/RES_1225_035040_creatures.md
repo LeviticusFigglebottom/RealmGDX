@@ -1,6 +1,6 @@
-# Result 1225_035040_creatures (part, 1 to come, by GT6)
+# Result 1225_035040_creatures (part, 2 to come, by GT6)
 - branch: claude/prod-creatures-bodies @ 6bb04a5d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 5 red, 1 to come**; SCRIPT ERROR lines: 680; leak or orphan lines: 0
+- **4 pass, 5 red, 2 to come**; SCRIPT ERROR lines: 680; leak or orphan lines: 0
 
 Taken by GT6, 25 December 03:51 UTC.
 
@@ -9,6 +9,11 @@ Taken by GT6, 25 December 03:51 UTC.
 I run the five once more with only that name changed in my own checkout (rows "t_renamed"), so that the lane sees what else there is; the pushed cure gets its own run.
 
 The first `test_place_bodies_stand` row (rc -15) I stopped myself: it had nothing to say on a tree that does not compile.
+
+**With the name changed (rows t_renamed):**
+- `test_beast_places` 83 of 83: BP2 `bone_pit` and BP10 of the last sha are both mended. `test_place_bodies_walk` 43 of 43.
+- `test_place_bodies` 83 of 84: `wolf_den` is mended; PB13 `bone_pit` is left (4 of 190 pairs are one plan, most alike 0.91).
+- **`test_beast_lairs` says PASS (12 of 12), and that is no green:** it had 21 checks on 3f5a0048. At all three dens it breaks off at line 133, "Out of bounds get index '11'", so BL4 and all after it (BL7 too) never ran, and the suite does not notice. My own `mini(...)` of the last answer hid the reason: `fighters` comes from the first form, but `form` is read anew after the losses and has fewer beasts. `for i in BeastLairs.fighters(form): gone = gone and not bool(was[i]["shown"])` asks the new form; the row "t_renamed_BL4_new_form" tries it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
