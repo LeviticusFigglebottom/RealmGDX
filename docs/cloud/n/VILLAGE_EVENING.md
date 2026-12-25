@@ -56,6 +56,6 @@ Rules `game/world/townlife/tavern_evening.gd`, the part `parts/town_evening.gd`,
 `game/world/settlement/tools/inn_look.gd` draws an inn's room with its people. Seen with it (llvmpipe / NOT GPU-verified): two inns, everybody on a bench or stool round the fire, knees free. The first version had people with their faces to the wall and two rows on one bed; a seat now wants room for the knees or a table before it.
 
 ## Not done
-- He himself does not sit down yet: `TownEvening` keeps a seat free and calls `RigActor.take_seat` as soon as the motion lane has it (INBOX_LEAD, 12:52 UTC).
+- He sits down himself, on the seat kept free for him, with the table's card (`RigActor.take_seat`, the motion lane; `claude/cloud-n-bench`), and walks off it. In a house without a bench he stands.
 - The song is words; the inn's music is the world's own (AU), and does not know which song was called for.
 - At most ten are drawn in a village's room, fourteen in a town's; whoever else is there is only counted.
