@@ -261,7 +261,7 @@ func _geton() -> void:
 	var pc: PlayerController = lv.player_ctrl
 	var way := _run_of(0.0)
 	var a: Vector2 = way[0]
-	for what: Array in [["left", 1.0, &"tp"], ["right", -1.0, &"tp"], ["eyes", 1.0, &"fp"]]:
+	for what: Array in [["left", 1.0, &"tp"], ["right", -1.0, &"tp"], ["eyes", 1.0, &"fp"]] if _height == "" else [[_height, 1.0, &"tp"]]:
 		if vm.is_mounted(lv.local_slot):
 			vm.dismount(lv.local_slot, true)
 		pc.set_view(what[2])
@@ -275,7 +275,7 @@ func _geton() -> void:
 		var yaw := _clear(at, hb.heading + (PI * 0.5 - 0.55) * side, 3.6, -0.3)
 		for i in 111:
 			if i == 9:
-				print("geton %s: %s" % [what[0], str(vm.mount(lv.local_slot, "bramble"))])
+				print("geton %s: %s, hips %.3f m, leg %.3f m" % [what[0], str(vm.mount(lv.local_slot, "bramble")), lv.player_actor.anim.hips_rest, lv.player_actor.anim.leg_long.x + lv.player_actor.anim.leg_long.y])
 			if what[2] == &"fp":
 				pc.cam.make_current()
 			else:

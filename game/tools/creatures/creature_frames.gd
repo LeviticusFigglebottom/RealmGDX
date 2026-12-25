@@ -13,12 +13,20 @@ var lv: LivingValley = null
 var cam: Camera3D = null
 
 
+var _height := ""
+
+
 func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("out="):
 			_out = a.substr(4)
 		elif a.begins_with("only="):
 			_only = a.substr(5).split(",")
+		elif a.begins_with("height="):        # the rider: short, average or tall
+			_height = a.substr(7)
+			var ap := HeroLook.default_appearance()
+			ap["height"] = _height
+			HeroLook.set_creator_for_slot(0, {"appearance": ap})
 		elif a.begins_with("seed="):
 			_seed = int(a.substr(5))
 	AudioServer.set_bus_mute(0, true)

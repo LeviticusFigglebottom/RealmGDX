@@ -268,8 +268,8 @@ func _run() -> void:
 		a.tick(DT)
 	await process_frame
 
-	hb.animate(DT)
-	hb.animate(DT)
+	hb._irons_hang()                         # (what animate() does while nobody rides her; without her looks it does nothing then)
+	hb.rig.meet()
 	var strap := _strap(hb, "l")
 	# ---- MOUNT (what ValleyMounts.mount does, then the clip)
 	var stand_hips := _hips(a)
