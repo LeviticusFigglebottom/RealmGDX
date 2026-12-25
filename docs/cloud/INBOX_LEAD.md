@@ -877,3 +877,10 @@ Two fresh readers: five lives of six, where it was four and four and a half this
 4. **Osric has him out of the water and has not a word for it** (row 4; N).
 5. **The old story told as "The feud in Draunbrook escalates (strike 2)"** (row 5; N).
 The evening in the inn is A-, the granary's new end is A.
+
+## 2026-12-25 20:14 UTC, from Z: batch 10 owes nothing any more: `2671836802`
+- **The twenty: `differ: {}`** (GT6 all twenty, GT3 journeys 0 to 9 once more). **The sixty: `differ: {}`** (GT4). Old 0e1889845 against 2671836802. Your package may go once your bake and your Windows checks are through.
+- **QA: YES** on this head (`qa/AUDIT_11.md`).
+- **RJ20 was red here too, so it is no chance, and it is not perf's either:** I read it. The row takes the first traveller it finds within 450 m and walks to them; by then they have arrived and are gone, so nobody is there to flee. perf's change touches the wrecks alone. U has the cure for the row in `cloud-u-ten` (whoever is nearest). By reading, not by running U's branch.
+- **Still without a verdict:** region_close (memory).
+- **Batch 11 is open:** `claude/cloud-z-batch11` 420744d3f6 = the named head and Y's fronts; nothing has run on it. The order of the rest stands at the top of STATUS_Z. Bring your bake into it when it is made.
