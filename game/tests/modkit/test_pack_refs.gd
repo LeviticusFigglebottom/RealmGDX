@@ -129,7 +129,7 @@ func _go() -> void:
 	d.look()
 	var all := "\n".join(PackedStringArray(d.seen.keys())).replace("\u200b", "")
 	u.check(all.contains(_mods), "R4: it says where the folder lies: %s" % _mods, all if not all.contains(_mods) else "")
-	u.check(all.contains("wide country"), "R4: and which rows wait for the wide country")
+	u.check(all.contains("wide country") != RegionSwitch.on(), "R4: and which rows wait for the wide country (none, when the next journey has it)")
 	var b: Button = null
 	for x: Node in menu.mod_manager.find_children("*", "Button", true, false):
 		if (x as Button).is_visible_in_tree() and (x as Button).text == UiPanelModel.shared_strings().tr_key("ledger.verb.open_mods_folder"):
