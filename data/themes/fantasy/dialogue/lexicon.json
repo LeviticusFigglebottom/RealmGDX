@@ -40,6 +40,33 @@
     "role.gravedigger": {"noun": ["gravedigger", "sexton", "bone-keeper"], "address": ["Sexton"]}
   },
 
+  "jobs_doc": "A person's own trade by their job ({speaker.trade|noun}): one word each, so that nobody is a chandler at noon and a trader by night. A job not here is said by the role.",
+  "jobs": {
+    "job.guard": {"noun": ["guard"]},
+    "job.blacksmith": {"noun": ["smith"]},
+    "job.tavernkeep": {"noun": ["innkeeper"]},
+    "job.innkeeper": {"noun": ["innkeeper"]},
+    "job.smith": {"noun": ["smith"]},
+    "job.merchant": {"noun": ["merchant"]},
+    "job.weaver": {"noun": ["weaver"]},
+    "job.broker": {"noun": ["broker"]},
+    "job.caravaner": {"noun": ["caravaner"]},
+    "job.farmer": {"noun": ["farmer"]},
+    "job.carter": {"noun": ["carter"]},
+    "job.priest": {"noun": ["priest"]},
+    "job.matron": {"noun": ["healer"]},
+    "job.knight": {"noun": ["knight"]},
+    "job.clerk": {"noun": ["clerk"]},
+    "job.baker": {"noun": ["baker"]},
+    "job.stablemaster": {"noun": ["stable-keeper"]},
+    "job.commoner": {"noun": ["labourer"]},
+    "job.child": {"noun": ["child"]},
+    "job.drover": {"noun": ["drover"]},
+    "job.bard": {"noun": ["minstrel"]},
+    "job.thatcher": {"noun": ["thatcher"]},
+    "job.outlaw": {"noun": ["outlaw"]}
+  },
+
   "governments": {
     "monarchy":  {"ruler": ["the King", "the Queen", "the Crown"], "body": ["the Crown"], "seat": ["the throne"]},
     "council":   {"ruler": ["the Council", "the Aldermen"], "body": ["the Council"], "seat": ["the Council chamber"]},

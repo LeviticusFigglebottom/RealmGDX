@@ -26,6 +26,13 @@ static func register(session: Object) -> RegionLay:
 	return a
 
 
+## Before a save is read: one without a record (every journey of the old valley) must not keep the record of the journey left behind.
+static func begin_load(session: Object) -> void:
+	var lay := register(session)
+	if lay != null:
+		lay.records = {}
+
+
 static func key_of(seed_v: int, focus: int) -> String:
 	return "%d:%d" % [seed_v, focus]
 

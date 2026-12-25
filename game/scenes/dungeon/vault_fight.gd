@@ -12,11 +12,13 @@ extends Node
 ## session (`Dungeon._mount_hero`); the frame tools and tests ask for it (`Dungeon.mount_vault_fight`).
 ## One per vault; `rows` carries one entry per joined player slot.
 
+const ValleyDefeatT := preload("res://scenes/valley/valley_defeat.gd")
 const ROSTER: Array = [{species = "skeleton", count = [2, 3], where = "hero_room", matter = ""}]
 const RING_MAX_VOX := 120              # the bones lie within 7.5 m of the altar (and 3 m out: the plan's entrance rule)
 const HERO_CLEAR_M := 3.0              # none stands within this of a hero when they rise
 const HEADROOM_VOX := 28               # a stand cell has this much air above it (1.75 m)
-const DOWNED_S := 3.0                  # a downed hero stands again at the altar after this (the vault's revive)
+const DOWNED_S := 3.0                  # a downed hero lies this long, then wakes by the way in (`_wake`)
+const WAKE_GRACE_S := 8.0              # and nobody strikes him for this long (LivingValley.DEFEAT_WAKE_GRACE_S)
 const RATTLE := &"bone_rattle"
 const RATTLE_CAPTION := "Bones rattle and stir on the floor"
 const HEAP_RING_M := Vector2(3.0, 7.0)   # the heaps lie this far from the altar
@@ -43,6 +45,9 @@ var foes: VaultFoes = null              # both, as the hero's swing, lock and fe
 var _hitstop_t := 0.0
 var _said_this_wake := false
 var _downed_t: Dictionary = {}         # slot -> seconds down
+var _grace_t: Dictionary = {}          # slot -> seconds of grace left after a fall
+var _way_in: Dictionary = {}           # slot -> [where he came in, which way he faced]: the fallen wake there
+var last_fall: Dictionary = {}         # tests: the plan of the last fall
 
 # ---- combat-feel (round eight): the vault's blows feel as the barrow's do, and its lens is the indoor one.
 # CombatFeelHooks reads its host by these names (as it reads LivingValley); the vault owns no numbers.
@@ -542,7 +547,7 @@ func rows() -> Array:
 	var hero: Variant = dungeon.get(&"vault_hero")
 	if hero is RigActor and is_instance_valid(hero):
 		var sl := int(dungeon.get(&"local_slot"))
-		out.append({"slot": sl, "actor": hero, "untouchable": _downed_t.has(sl)})
+		out.append({"slot": sl, "actor": hero, "untouchable": _downed_t.has(sl) or float(_grace_t.get(sl, 0.0)) > 0.0})
 	return out
 
 
@@ -574,14 +579,50 @@ func _process(dt: float) -> void:
 	for r: Dictionary in rs:
 		var a: RigActor = r.actor
 		var sl := int(r.slot)
+		if not _way_in.has(sl):
+			_way_in[sl] = [a.global_position, a.rotation.y]
+		if float(_grace_t.get(sl, 0.0)) > 0.0:
+			_grace_t[sl] = maxf(0.0, float(_grace_t[sl]) - dt)
+			if float(_grace_t[sl]) == 0.0 and dungeon.get(&"vault_player_hud") != null:
+				(dungeon.get(&"vault_player_hud") as Object).call(&"set_place", String(dungeon.get(&"PLACE_TITLE")), String(dungeon.get(&"PLACE_LINE")))
 		if a.is_down():
 			_downed_t[sl] = float(_downed_t.get(sl, 0.0)) + dt
 			if float(_downed_t[sl]) >= DOWNED_S:
-				var at: Vector3 = dungeon.call(&"get_reliquary_altar_position")
-				a.revive(at + Vector3(0.0, 0.05, 1.2), 0.0)
 				_downed_t.erase(sl)
+				_wake(a, sl)
 		elif _downed_t.has(sl):
 			_downed_t.erase(sl)
+
+
+## Cloud X (V85): the road's rule below ground. He used to stand up whole beside the altar, among the bones that had felled
+## him, at no price. One fall is one price (ValleyDefeat's rules, by VaultJourney.fall: hours, health, perhaps a wound or a
+## debt); he wakes by the way he came in, and the bones go back to their places. What he has broken or taken stays so.
+func _wake(a: RigActor, sl: int) -> void:
+	var vj := dungeon.get(&"vault_journey") as VaultJourney
+	last_fall = vj.fall() if vj != null else {}
+	bestiary.stand_down(sl)
+	if vj != null and vj.ended:
+		return                                 # an Ironman journey: the launcher has taken him home to his end
+	var at: Array = _way_in.get(sl, [a.global_position, a.rotation.y])
+	a.revive(at[0] as Vector3 + Vector3(0.0, 0.05, 0.0), float(at[1]))
+	if not last_fall.is_empty():
+		a.vitals.max_hp *= float(ValleyDefeatT.WOUND_MAX_HP.get(StringName(last_fall.get("wound", &"")), 1.0))
+		a.hp = a.max_hp * float(last_fall.get("hp", 0.5))
+		_tell(sl, String(last_fall.get("text", "")), String(last_fall.get("wound_text", "")))
+	_grace_t[sl] = WAKE_GRACE_S
+
+
+func _tell(sl: int, text: String, wound: String) -> void:
+	var ph: Variant = dungeon.get(&"vault_player_hud")
+	if ph is Object and is_instance_valid(ph):
+		(ph as Object).call(&"set_place", ValleyDefeatT.HOURS_TITLE, (text + " " + wound).strip_edges())
+	var rb := dungeon.get(&"reliquary_bridge") as DungeonReliquaryBridge
+	if rb != null:
+		var strip: CaptionStrip = rb.get_slot_caption_strip(sl)
+		if strip == null:
+			strip = rb.ensure_slot_caption_strip(sl)
+		if strip != null:
+			strip.push_caption(&"", text, SoundBank.BUS_SFX)
 
 
 ## Tools and tests: the state in one line.
