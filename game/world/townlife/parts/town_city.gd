@@ -14,11 +14,13 @@ const PART := "city"
 const _ThemeData = preload("res://themes/theme_data.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const DATA_SUB := "towns/city.json"
+const WALKERS_SUB := "towns/walkers.json"
 const LOOK_S := 0.5
 const SEASONS := ["spring", "summer", "autumn", "winter"]
 const NEAR_M := 150.0            # beyond the crowd's own LIVE_M: a town has its day before anybody in it is drawn
 
 static var _doc: Dictionary = {}
+static var _walk_words: Dictionary = {}
 
 var _wait := 0.0
 var _given: Dictionary = {}      # town index -> the key of the day it was given
@@ -33,6 +35,7 @@ var _law: Dictionary = {}        # town index -> [from, until]: the curfew of th
 var _dead: Dictionary = {}       # town index -> whom a village has buried (dead_of)
 var _lost: Dictionary = {}       # town index -> [hour, whom nobody can meet] (lost_of)
 var _crowd_id := 0
+var _walk_day: Dictionary = {}   # town index -> the day its walkers were last asked for while it was far off
 var _held: Dictionary = {}       # "town|day|crises" -> whether its market is held (_give_village)
 var _last_min := -1.0
 var _rung: Dictionary = {}
@@ -66,6 +69,7 @@ func look(tl: TownLife, lv: Node) -> void:
 		_ctx.clear()
 		_asked.clear()
 		_lost.clear()
+		_walk_day.clear()
 		_ctx_key = ""
 	var at := _where(lv)
 	if not at.is_finite():
@@ -74,8 +78,14 @@ func look(tl: TownLife, lv: Node) -> void:
 		fire.queue_free()                    # he has ridden away from it
 		fire = null
 	var day := day_index(TownLife.now_min(lv))
+	var ready := crowd.errands_ready()
+	var far_given := false                   # one far place a look: a day of the calendar and its context cost a few milliseconds
 	for tw: SettlementCrowd.Town in crowd.towns:
 		if not tw.live and at.distance_to(tw.rec["pos"]) - float(tw.rec.get("radius", 0.0)) > SettlementCrowd.LIVE_M + NEAR_M:
+			if ready and not far_given and int(_walk_day.get(tw.idx, -1)) != day and VillageDay.has_day(tw.rec):      # far off: but who of it is on the road today is to be met there
+				_walk_day[tw.idx] = day
+				far_given = true
+				_give_village(tl, lv, crowd, tw, day)
 			continue
 		if CityDay.has_day(tw.rec):
 			_give(tl, lv, crowd, tw, day)
@@ -223,7 +233,8 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 		_dead[tw.idx] = dead_of(lv, int(tw.rec.get("settlement_id", 0)))
 	var dead: Array = _dead.get(tw.idx, [])
 	var lost := lost_of(lv, tw)
-	var key := "%d|%d|%s|%s|%s" % [day, absent.size(), ",".join(PackedStringArray(crises)), str(dead), str(lost.keys())]
+	var ready := crowd.errands_ready()
+	var key := "%d|%s|%d|%s|%s|%s" % [day, ready, absent.size(), ",".join(PackedStringArray(crises)), str(dead), str(lost.keys())]
 	if _given.get(tw.idx, "") == key:
 		return
 	_given[tw.idx] = key
@@ -232,7 +243,8 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 	if tw.ctx.is_empty():
 		ctx = VillageDay.context(tw.rec, tw.cast, crowd.seed_val)
 	crowd.day_of_town(tw.idx, {"absent": absent, "season": maxi(0, SEASONS.find(String(rh.get("season", "summer")))), "feast": String(rh.get("feast", "")) != "",
-		"feast_name": String(rh.get("feast_name", "")), "sorrow": not dead.is_empty(), "dead": dead, "lot": day, "crises": crises.duplicate(), "lost": lost}, ctx)
+		"feast_name": String(rh.get("feast_name", "")), "sorrow": not dead.is_empty(), "dead": dead, "lot": day,
+		"walkers": crowd.walkers_of(tw.idx, day) if ready else {}, "rest": bool(rh.get("rest_day", false)), "market": bool(rh.get("market_day", false)), "crises": crises.duplicate(), "lost": lost}, ctx)
 
 
 ## Whom of its people nobody can meet now (LostPeople), read once an hour.
@@ -472,8 +484,33 @@ func _cry(tl: TownLife, lv: Node, why: bool) -> void:
 
 # ------------------------------------------------------------------ a villager on market day
 
+## What one who walks to the next place says of it: where he is met, and why he goes (towns/walkers.json); "" while he is at home.
+static func walker_line(lv: Node, crowd: SettlementCrowd, a: SettlementCrowd.Agent) -> String:
+	var row: Dictionary = a.town.walks[a.key]
+	var there := a.place_kind == "abroad" and a.phase == SettlementCrowd.PH_AT
+	if not there and a.phase != SettlementCrowd.PH_WALK:
+		return ""
+	if _walk_words.is_empty():
+		var v: Variant = _ThemeData.load_json(WALKERS_SUB)
+		_walk_words = v if v is Dictionary else {}
+	var coming := a.place_kind == "home"
+	if coming and a.pos2.distance_to(a.town.rec["pos"]) < 60.0:      # among his own houses again
+		return ""
+	var s: Object = lv.get(&"session") if lv != null else null
+	var sf: Object = s.get(&"surfaces") if s != null else null
+	var thing := String(sf.call(&"display_name", StringName(String(row["thing"])))).to_lower() if sf != null and String(row["thing"]) != "" else String(doc()["guest_plain"])
+	var to := int(row["to"])
+	var vm: Variant = s.get(&"valley_map") if s != null else null
+	var home_name := String(s.call(&"settlement_name", int((vm as ValleyMap).hub_settlement_id()))) if vm is ValleyMap else ""
+	var fill := {"from": String(a.town.rec.get("name", "")), "to": home_name if to < 0 else String((crowd.towns[to] as SettlementCrowd.Town).rec.get("name", "")), "thing": thing}
+	var pick := func(l: Array) -> String: return TownModel.fill(String(l[posmod(a.eid, l.size())]), fill)
+	return "\"%s %s\"" % [pick.call(_walk_words["moments"]["there" if there else "home" if coming else "out"]), pick.call(_walk_words["why"][String(row["why"])])]
+
+
 ## What `a`, in from a village, says first when he is spoken to; "" for a townsman.
 static func guest_line(lv: Node, crowd: SettlementCrowd, a: SettlementCrowd.Agent) -> String:
+	if a != null and a.town.walks.has(a.key):
+		return walker_line(lv, crowd, a)
 	if a == null or not a.r.has("visitor"):
 		return ""
 	var goods := ""
@@ -511,7 +548,7 @@ func _bell(tl: TownLife, lv: Node, crowd: SettlementCrowd, at: Vector2) -> void:
 	if _rung.size() > 32:
 		_rung.clear()
 	var ring := TownRhythm.bells_crossed(TownLife._seed(s), town, was, now, crises, _rung)
-	if ring.is_empty():
+	if ring.is_empty() or now - float(ring["_m"]) > TownRhythm.BELL_LATE_MIN:
 		return
 	var line := String(ring.get("words", ""))
 	if String(ring["id"]) == "dusk" and market_held(tl, lv, sid, floori(now / 1440.0) + 1):

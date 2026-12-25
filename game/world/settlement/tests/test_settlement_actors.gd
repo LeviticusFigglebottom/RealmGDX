@@ -217,7 +217,7 @@ func _run() -> void:
 		for a: SettlementCrowd.Agent in drawn:
 			y_ok = y_ok and absf(a.pos.y - w.ground_y_at(a.pos.x, a.pos.z)) < 0.01
 			if a.rig != null:
-				rig_ok = rig_ok and a.rig is CrowdRig and a.rig.visible and a.rig.position.is_equal_approx(a.pos)
+				rig_ok = rig_ok and a.rig is CrowdRig and a.rig.visible and a.rig.position.is_equal_approx(a.pos + Vector3.UP * SettlementCrowd.lift(a))      # (who sits on a bench is lifted to its seat)
 		_ok(y_ok and rig_ok, "seed %d: drawn residents stand on world.ground_y_at, their CrowdRig where they are" % s)
 		# The schedule hour: everybody home at 03:00; at 10:59 each at (or walking to) their place for 10:00.
 		var night := sc.roster_at(3.0 * 60.0)
