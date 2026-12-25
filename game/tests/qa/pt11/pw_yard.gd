@@ -37,6 +37,11 @@ func _run() -> void:
 		await p.duel("guard", 25.0, "Ser Aldric", 14.0)
 		await p.idle(12.0)
 		print("[yard] Aldric after the bout %s, hp %.0f, panel '%s'" % [str(aldric()), p.v.player_actor.hp, p.panel()])
+	if OS.get_cmdline_user_args().has("line=1"):
+		await in_line()
+		print("[yard] errors %d %s" % [p.trap.count, str(p.trap.lines).left(900)])
+		quit(0)
+		return
 	for r: Dictionary in p.foes():
 		if String(r.get("kind", "")) != "dummy":
 			continue
@@ -71,3 +76,32 @@ func _run() -> void:
 
 func aldric() -> Vector3:
 	return (p.v.combat_encounters.get_target_status("duelist_ser_aldric") as Dictionary).get("pos", Vector3.INF)
+
+
+## line=1: he stands so that Ser Aldric is straight between him and the straw man, and casts there and stays there, four times.
+func in_line() -> void:
+	var d := Vector3.INF
+	for r: Dictionary in p.foes():
+		if String(r.get("kind", "")) == "dummy" and (r.pos as Vector3).distance_to(aldric()) < d.distance_to(aldric()):
+			d = r.pos
+	var to := (aldric() - d) * Vector3(1, 0, 1)
+	await p.teleport(d + to.normalized() * (to.length() + 2.5))
+	await p.idle(0.8)
+	for _q in 7:
+		var ih: Variant = p.v.valley_gear.gear.in_hand()
+		if ih != null and String(ih.display_name).containsn("staff"):
+			break
+		await p.key("Q")
+		await p.idle(1.2)
+	for k in 4:
+		await aim(d + Vector3(0, 1.1, 0))
+		var me := p.v.player_actor.global_position
+		var ab := Vector2(d.x - me.x, d.z - me.z).normalized()
+		var al := aldric()
+		var n := p.toasts.size()
+		var cr := (p.v.session.deeds.log as Array).size()
+		await p.key("G")
+		await p.idle(3.0)
+		print("[yard] cast %d in the line: Aldric %.1f m beside it before, %.1f after; deeds %s; told %s" % [k + 1, absf(Vector2(al.x - me.x, al.z - me.z).cross(ab)), absf(Vector2(aldric().x - me.x, aldric().z - me.z).cross(ab)),
+			str((p.v.session.deeds.log as Array).slice(cr).map(func(x: Dictionary) -> String: return String(x.get("kind", "")))), str(p.toasts.slice(n).map(func(x: Dictionary) -> String: return String(x.text).left(150)))])
+		await p.idle(4.0)

@@ -161,7 +161,7 @@ func act() -> void:
 			var low := bt.text.to_lower()
 			if low == "" and bt.has_meta(&"choice_id"):
 				low = String(bt.get_meta(&"choice_id"))
-			if not bt.is_visible_in_tree() or bt.disabled or low.length() < 4 or done.has(low) or NO.any(func(x: String) -> bool: return low.contains(x)):
+			if not bt.is_visible_in_tree() or bt.disabled or low.length() < 4 or done.has(low) or ((want == "" or not low.contains(want)) and NO.any(func(x: String) -> bool: return low.contains(x))):
 				continue
 			var sc := 0
 			if want != "" and low.contains(want):
