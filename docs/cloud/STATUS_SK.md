@@ -1,5 +1,10 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+**2026-12-25 12:35 UTC, batch 10: `claude/cloud-sk-magic-ten` 233eb0cb8a5023cb61baa4268ab176a1be023239** (on Z's 1fc28908d, plus `cloud-sk-freed-shot`). Not READY yet, its last gates run.
+- **On this sha:** `test_sk_traces_country` 8/8 by keys in the open country, no engine error (5 before `cloud-sk-freed-shot`). Dearest step with two dozen burnt patches 7 to 15 ms on a busy cloud machine, once a new patch, never all at once.
+- **On 951313b31** (the same but for how burnt patches are worked out, one sentence of the card, and the freed shot): 3443 scripts load; magic core 10/10, law 13/13, saves 7/7, places 6/6, old rites in the country 5/5, first hour, country rumours green. River 8/8 on 16193eacb.
+- **Running:** hungry night (killed once for memory, three games at a time; my doing), rumours' journey, wild places' journey, the map stall, the data gates whole.
+
 **2026-12-25 11:40 UTC.** **MK3 settled: the test's, no player sees it** (the watch's arrest card holds his keys; INBOX_Z). `claude/cloud-sk-mk3` 4f596932bb98ef9ad5b2ea7dca50ca8c317849f7, tests only, **READY for batch 9**: `test_sk_magic_marks` 15/15, `test_sk_magic_town` 5/5.
 **Batch 10: `claude/cloud-sk-magic-ten`, NOT READY yet:** burnt grass, a frozen ford, a watch-fire on a hilltop, and people who speak of them (`docs/cloud/sk/reach/magic_traces.md`). In the open country by his keys 7/7 before a last review; it runs again, neighbours are requested (`REQ_*_sk-traces`). The trees on the K page are in batch 9 already.
 
