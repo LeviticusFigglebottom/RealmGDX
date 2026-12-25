@@ -4,6 +4,8 @@
 
 **Taken by GT10, 22:58 UTC: test_crime_seen, test_hud_layout, test_key_as_told, test_laws_journey, test_orientation_live, test_ws3_bribe_kept, test_rumours_journey** (seen.py: RUN, all seven). What is not named here is free.
 
+00:30 UTC: what has not begun waits behind the rehearsal of the switch, by the lead's word of 19:32 ET. Free for whoever has room.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_crime_seen | 6eaace0f | pass | 364 | 4.1 | 0 |
