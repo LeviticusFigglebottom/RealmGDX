@@ -1,9 +1,22 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-**2026-12-25 00:20 UTC: new session, on the lead's order of 24 Dec 19:12 ET (base `pc-country-pt3` ec5216f17). Three branches, all WIP, nothing run yet:**
-- `claude/cloud-w-pt3-fire`: GR4. Cause by reading: N's symmetric step (batch 2) lets a dearth he made BEFORE the fire stand above the price's ceiling, unseen; the first twenty measures sold only worked that off, each at the full famine price.
-- `claude/cloud-w-pt3-booth` (on `cloud-z-batch4` a8fcd89ef, where the bodies are): the booth's stair, and both bridges up to 16 m of `span_half`.
-- `claude/cloud-w-pt3-stalls`: several kinds a town was in batch 2 already (AUDIT_8 saw the tree before it); new: what the road brings from the neighbours stands on the shelves and is said; no house is called "Saint van Rietveen's".
+**2026-12-25 03:05 UTC, the lead's order of 24 Dec 19:12 ET: points 1 to 3 cured, point 4 confirmed.** One sha a point, and all of them joined on Z's batch 7:
+
+| Point | Branch | Sha | Base | What |
+| --- | --- | --- | --- | --- |
+| 1 granary | `claude/cloud-w-pt3-fire` | 2c13482ea | pt3 ec5216f17 | GR4 **+396 -> -169**. Z has it in batch 7 already |
+| 2 booth | `claude/cloud-w-pt3-booth` | ee40b0b36 | batch 4 a8fcd89ef | sill and stair; both bridges up to `span_half` 16 m, `half` 24 along the road |
+| 3 stalls | `claude/cloud-w-pt3-stalls` | 12afa509c | pt3 ec5216f17 | own wares at each stall, the road's goods, names, the road post's word |
+| all | `claude/cloud-w-pt3-all` | **849a82289** | batch 7 4f13f3a08 | the three together; no `chronicle/` of mine |
+
+- **1, the cause:** N's step for buying and selling (batch 2) is sound; what fell away with it is that a dearth he makes himself stood on the price above its ceiling, unseen. He bought the stalls bare, burnt the granary, and the first twenty measures sold only worked that off, each at the full famine price. A dearth counts now only as far as the price can show it, and a town in want goes by one step both ways. The fine is untouched. **An honest carrier:** up to ten measures from a town with plenty bring him 78 clear, from an ordinary one 38 (`test_n_copper_ahead` HONEST).
+- **2:** the ten bridges of the near country (9.7 to 15.1 m) could never be taken before; they can now. Not tried on a real one: this tree plans none.
+- **3:** names with "~" were cured in batch 2 already (2,653 names of eleven peoples hold none); new, a house goes by its keeper's given name, never "Saint van Rietveen's". Halafell's two stalls sold fish both; now fish, and stone with timber. The card says what came by the road, and from where. **Two more faults met on the way and cured:** in a country town the road post took "here" from the home counter and praised goods no stall there sells; after a load his glut in a country town was forgotten until he opened a stall.
+- **4:** the quarry's week feeds a man: 150 -> 197 on pt3 with the cure in. Prices after a fire: the lead's word was carts of relief, by PR and N, and that is in Z's batch 3; I add no second rule.
+- **Green on the joined tree 849a82289:** every script loads, `test_w_stall_row`, `test_w_bridges`, `test_w_country_run_live` (new: a trader between Halafell and Belunford by keys), `test_w_grain_run_live`, `test_place_bodies` lane w. **Running there:** far haggle, fix_trade, the towns' journey, the town's life, a week of every trade, released formats, `data_tools_ci`.
+- **Green on the single branches:** the money search in three worlds, trade felt, prices move, place trade (both), land, share, upland and away markets, the week and the mixed week, orders, the luxury run (on the old ground, where it belongs), one ledger's land, settlement services.
+- **I changed one planted fault,** in `test_w_no_money_loop`: a price that leaps from floor to ceiling no longer passes the limit by itself, because the leap lived on the hidden dearth. The plant puts that dearth back; the limit is as it was.
+- **NOT GPU-verified:** `w/booth_stair.jpg`, software. **PC, please look at:** the toll booth from behind, where the land falls beside the road.
 
 **2026-12-24 17:15 UTC: new session started.** `claude/cloud-w-next6` a6a8a455f + `cloud-z-next6` 0515da930 merge without a conflict; the toolchain builds, then its list runs. No sha is READY until this page says so.
 
