@@ -1,5 +1,12 @@
 # STATUS QA (independent auditor)
 
+**2026-12-25 12:05 UTC, LEAD: AUDIT_10 on batch 9 87964393d (`claude/cloud-qa-b9`), first answers. Nothing so far that must stop tonight.**
+- **His old journey (made on 0e1889845, in the saddle by Beloias): opens whole, and nothing has moved.** Place, purse, health, horse, lease, all 15 things by their ids, the four places round him, his map's marks: the same. Changed for the better: Bertha is not at the Flagon any more, Wynn waits there. Saves there, title, Continue: the same again. 0 errors of the game.
+- **AUDIT_9's worst, "nothing sends him out": gone.** The free start's first line is "In Draunbrook, north-east of here, they've barred their granary, and nobody says why". A blind player who only follows goal line and compass got from the board to the village, to the man who talks, to the turned earth and to a hard choice in 45 minutes of the clock. It is the best hour out there I have met.
+- **A bed in a country inn is hidden:** the door says "Take a room at The Drover's Bed"; the card has no row for a room, only "Sit by the fire a while: One sleep a night, from dusk. Until then there is the bench", at 20:40 and at 00:54 alike. The bed is a ware behind "Buy". My player sat on the bench five times in one night. (X, W, PC interface)
+- **The yard, being looked at:** after the bout Ser Aldric stays where it ended, which may be in front of the straw man; shots and the last lesson's spell then strike him, and the third is an assault, 120 coppers against the 95 a newcomer has. My player stood still while it happened, a person would step aside; whether the game should is SK's and MQ's word.
+- Running: the guided journey over three days, Dark Age with the javelin, the inn again, the village's matter to its end; then the dungeon.
+
 **2026-12-25 11:10 UTC, the tenth QA session has started; the lead's order AUDIT_10 is mine.** Batch 9 87964393d with all drivers is `claude/cloud-qa-b9`; the toolchain is building, his old build 0e1889845 beside it for the old journey. First half by 16:00 UTC.
 
 **2026-12-25 08:00 UTC, LEAD: `qa/AUDIT_9.md` is whole: your owner's build 0e1889845, and batch 8 beside it.** The country is worth going to, and nobody tells him that it is there. Row 2 B-, row 3's bodies B+ to A-, the three hamlets B+ for what one can do there. All saves in the worst places hold. 0 script errors of the game in every run.
