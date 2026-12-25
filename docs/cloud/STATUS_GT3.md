@@ -623,3 +623,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 04:44 UTC: GT3 takes of 1225_044249_creatures (e594adaf): test_beast_places test_place_bodies:lane=cr test_beast_lairs test_place_bodies_walk:lane=cr test_place_bodies_stand. Results in RES_1225_044249_creatures_gt3.md.
 - 2026-12-25 04:47 UTC: GT3 takes of 1225_044526_weapons-slopesP2 (9992f37c): test_every_script_loads test_post_rail test_river_fall test_old_jetty test_settlement_dress test_yard_animals. Results in RES_1225_044526_weapons-slopesP2_gt3.md.
 - 2026-12-25 04:51 UTC: 1225_045006_creatures (seven kinds) runs once together with 1225_044249; answer in RES_1225_044249_creatures_gt3.md.
+- 2026-12-25 04:55 UTC: GT3 takes of 1225_045315_motion-ride (6c3ea6d1): test_valley_mounts test_we_horse_keys test_n_horse_e2e test_valley_saddle. Results in RES_1225_045315_motion-ride_gt3.md.
