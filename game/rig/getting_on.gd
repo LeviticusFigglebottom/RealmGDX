@@ -129,8 +129,9 @@ func _hands(p: Dictionary, u: float, body: RigAnimator, seat: Vector3) -> void:
 		var back := 1.0 - smoothstep(0.56, 0.74, u) if side == side_near else 0.0      # (off the cantle before his leg comes over it)
 		var down := 1.0 - smoothstep(0.42, 0.68, u)
 		var arm := body.on_saddle(p, seat, side, side_near, back, down)
-		var press := body.on_saddle(p, seat, side, side_near, back, down, true)         # over it he leans on his palms
-		var hold := takes * (1.0 - smoothstep(10.0, 13.0, float(arm["far"])))
+		var press := body.on_saddle(p, seat, side, side_near, back, down, true, smoothstep(0.64, 0.78, u))         # over it he leans on his palms
+		var reach := RigPoseKit.UPPER + RigPoseKit.LOWER + RigPoseKit.MAX_PROTRACT
+		var hold := takes * (1.0 - smoothstep(reach, reach + 1.5, float(arm["far"])))        # (a hand goes out to what it can touch, never toward it)
 		var leans := smoothstep(0.46, 0.64, u)
 		for b: String in ["upper_arm", "lower_arm", "hand", "shoulder"]:
 			var k := StringName(b + sfx)
