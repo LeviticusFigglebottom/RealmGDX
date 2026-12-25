@@ -2019,7 +2019,7 @@ func _wake_clear_of_foes() -> void:
 		woke = "barrow_stair"
 	else:
 		var p := player_actor.global_position
-		var town: Vector3 = world.player_spawn
+		var town := world.nearest_haven(p)
 		var foe_at: Array = []
 		for r: Variant in _lock_on_candidates(local_slot):
 			if r is Dictionary and (r as Dictionary).get("pos") is Vector3 and bool((r as Dictionary).get("valid", true)) \
