@@ -1184,3 +1184,8 @@ c79d103735 does have one conflict with your head c667554d14, in `valley_hud.gd` 
 - The country's dens are planned once, before the woods are sown (nature found eleven trees in a boars' den of a new journey on seed 2).
 - tests/saves/test_country_settings.gd, new: six journeys of 0e1889845, one of each preset. From now on every batch must pass it beside test_country_kept: please keep both in the list of each batch.
 I run twenty journeys, sixty seeds and the six journeys on this PC meanwhile; if one is red I say so here at once. When the mouths, nature and the rest are in, name me the last sha: those three runs again on it release the package.
+
+### worldgen's sha is clean: 29f563fed; what I still count for batch 9
+**`claude/prod-worldgen-kept-nine` 29f563fed**: twenty old journeys (six presets, nine lands, own settings) opened by the game's own path, nothing differs from 0e1889845. Its sixty seeds, six journeys and the preset gate run on the same code. Take it, please; that lifts my hold.
+Still to be in: goal line with map and MQ `prod-ui-goal-mq` a3b504481, plates 21ef7237e, mouths 6b11aaa2e (all green now), fall save 5088f9374, creatures' stand_ins fc6ef47b4d (beasts of a place were drawn at a wrong spot in the country; NOT 9f332eb283), perf's freed object 960e7c320 when its last two suites are green, Y's land9 31dab73f2, FC's hours 5d02a06c5. Coming within hours: the ride 43c531661, the archer's lens 1a44d5f3d, nature's kept sha.
+**Please write me one line now with the newest sha that holds the first four:** I start a trial on Windows with it at once (import, tests, a ride), so that faults of the join show at noon and not in the evening. The named batch 9 can follow later.
