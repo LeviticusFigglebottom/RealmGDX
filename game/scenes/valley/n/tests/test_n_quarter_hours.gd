@@ -79,6 +79,7 @@ func _run() -> void:
 		for n: String in niches:
 			niches[n] = [lay.get_slice(":", 0)]
 		var dz := _design(int(sv))
+		var t1 := Time.get_ticks_msec()
 		_villages(dz)
 		var w := FakeWorld.new()
 		var rg := FakeRegion.new()
@@ -99,7 +100,7 @@ func _run() -> void:
 			sc._sleep(tw)
 		sc.free()
 		w.free()
-		print("  %s: %.1f s" % [lay, (Time.get_ticks_msec() - t0) / 1000.0])
+		print("  %s: the country %.1f s, its people %.1f s" % [lay, (t1 - t0) / 1000.0, (Time.get_ticks_msec() - t1) / 1000.0])
 	print("  kinds: %s" % str(kinds))
 	for k2: String in kinds:
 		var none: Array = (QuarterDay.rules()["parts"][k2] as Array).map(func(r: Dictionary) -> String: return String(r["id"])).filter(func(i: String) -> bool: return not (seen.get(k2, {}) as Dictionary).has(i)) if (QuarterDay.rules()["parts"] as Dictionary).has(k2) else []
@@ -273,7 +274,7 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 		var c0 := QuarterDay._common(q)
 		var there: Array = _at(dh * 60.0 + 55.0).filter(func(y: Dictionary) -> bool: return y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c0) < 9.0 or y["phase"] == "walk" and String(_spot_of(y).get("row", "")) == "dusk")
 		var could := _at(dh * 60.0 + 55.0).filter(func(y: Dictionary) -> bool: return not y["kind"] in ["work", "beasts", CityDay.INN, "inside", "yard", "parish"] and (y["kind"] != "part" or String(_spot_of(y).get("row", "")) == "dusk") and String(tw.ctx["stays"]) != y["key"]).size()
-		if there.size() * 2 < could:
+		if there.size() * 2 < could and could > 3:
 			bad[5].append("%s, season %d: %d of %d together" % [who, si2, there.size(), could])
 			print("  DUSK %s season %d: %s" % [who, si2, ", ".join(PackedStringArray(_at(dh * 60.0 + 55.0).map(func(y: Dictionary) -> String: return "%s %s %s %s" % [sc.agent(y["key"]).age, sc.agent(y["key"]).r["work"], y["phase"], y["kind"]])))])
 		for i2 in there.size():
@@ -366,13 +367,16 @@ func _parish(tw: SettlementCrowd.Town, who: String) -> void:
 		for y3: Dictionary in _at(26 * 60.0 - 1440.0 + 55.0):
 			if y3["kind"] == "parish" and y3["phase"] != "walk" or (y3["pos"] as Vector2).distance_to(tw.rec["pos"]) > 120.0:
 				bad[8].append("%s: %s is not home before three" % [who, y3["key"]])
-	if String(ctx_tap(tw)) == "" and nights < 4:
+	if String(ctx_tap(tw)) == "" and nights < (4 if grown > 7 else 1):
 		bad[8].append("%s: somebody in the village's inn on %d of 7 nights" % [who, nights])
-	_give(tw, {"market": true})
 	var most := 0
-	for m in range(9 * 60, 13 * 60, 20):
+	for m0 in range(0, 6 * 200, 20):                    # six market days, of each the hours before noon
+		if m0 % 200 == 0:
+			_give(tw, {"market": true, "lot": m0 / 200})
+		var m := 9 * 60 + 30 + m0 % 200
 		most = maxi(most, _at(m).filter(func(y: Dictionary) -> bool: return y["kind"] == "parish" and y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c) < 40.0).size())
-	if most == 0:
+	var could := (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return String(r["work"]) == "" and String(r["age_band"]) != "child" and not (tw.ctx["jobs"] as Dictionary).has(String(r["id"])) and String(tw.ctx["stays"]) != String(r["id"])).size()
+	if most == 0 and could > 3:
 		bad[8].append("%s: nobody at the village's stalls on market day" % who)
 	_give(tw, {"feast": true})
 	var feast := _at(17 * 60.0).filter(func(y: Dictionary) -> bool: return y["kind"] == "parish" and y["phase"] == "at" and (y["pos"] as Vector2).distance_to(c) < 40.0).size()

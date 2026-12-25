@@ -73,13 +73,14 @@ static func context(ctx: Dictionary, rec: Dictionary, cast: Dictionary, core := 
 		if String(r.get("work", "")) != "" and band != "child" and String(r.get("role", "")) != "innkeep" and int(r.get("person", 0)) == 0 and not (ctx["sellers"] as Dictionary).has(id) \
 				and String((ctx["trades"] as Dictionary).get(String(r["work"]), "")) in (_r("spare")["at"] as Array):
 			hands.append([2.0 + _lot(ctx, ri, 10), id])       # after all who have no trade
+			stay.append([4, _lot(ctx, ri, 0), id])
 			continue
 		if band == "child" or String(r.get("work", "")) != "" or String(r.get("role", "")) == "innkeep" or r.has("visitor") or r.has("watch") or (ctx["sellers"] as Dictionary).has(id):
 			continue
 		var keeps := (ctx["water"] as Dictionary).has(id)
 		var beasts := (ctx["tends"] as Dictionary).has(id)
-		if not beasts and String(ctx["lantern"]) != id:
-			stay.append([0 if band == "elder" and not (ctx["sits"] as Array).has(id) else 1 if keeps else 2, _lot(ctx, ri, 0), id])
+		if String(ctx["lantern"]) != id:
+			stay.append([3 if beasts else 0 if band == "elder" and not (ctx["sits"] as Array).has(id) else 1 if keeps else 2, _lot(ctx, ri, 0), id])
 		if band == "elder":
 			old.append([_lot(ctx, ri, 1), id])
 		elif not keeps and not beasts and int(r.get("person", 0)) == 0 and String(ctx["lantern"]) != id and (String(ctx["first"]) != id or int(ctx["fields"]) == 0):
@@ -354,7 +355,8 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 		_lay(out, jobs.filter(func(j: Dictionary) -> bool: return not feast or bool(j["feast"])), ctx, st, true)
 	if String(ctx.get("stays", "")) == id and planted != "left":
 		for h0 in 24:
-			out[h0] = home
+			if String((out[h0] as Array)[0]) != "beasts":            # (so small a place that whoever stays sees to them too)
+				out[h0] = home
 		return
 	if r.has("visitor") or String(r.get("role", "")) == "innkeep":
 		return

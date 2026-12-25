@@ -121,6 +121,8 @@ class Town extends RefCounted:
 	var walks := {}                # who walks to the next place today (NeighbourWalk.gone): the town is awake while a player is near one of them
 	var arms := {}                 # gate -> the road outside it: Array of Vector2, nearest first
 	var keeps := {}                # lane N: which of the cast's residents (ri) -> the centre piece that is his stall
+	var lanes: Town = null         # its street graph for those who come in from its hamlets (_in_parish): laid once, never changed after
+	var village: Town = null       # and such a hamlet's own look at it, while its day is laid
 	var hamlets: Array = []        # lane N: the outlying places whose people belong to it (rec.of): they sit in its inn of an evening
 	var boards := {}               # that piece -> its SettlementStall in the world, once the site has come
 
@@ -207,6 +209,7 @@ var _scan_i := 0
 var _drawn: Array = []        # tier A and B agents
 var _route_budget := 0
 var _torn_down := false
+var _lanes_lock := Mutex.new()
 var _design: Object = null
 var guests := {}              # lane N: town index -> {village record id: {resident id: true}} who go to its market
 var _errands := {}            # town index -> its errands to the next places (errands_of)
@@ -1741,6 +1744,29 @@ func _abroad(tw: Town, ri: int, kind: String, id: String) -> Dictionary:
 	return out
 
 
+## The streets of `ct` with nobody in them, to find a way by and to stand in. The graph is laid once and shared; what is written goes into the new one.
+func _lanes_of(ct: Town) -> Town:
+	_lanes_lock.lock()
+	if ct.lanes == null:
+		var g := Town.new()
+		g.rec = ct.rec
+		_build_graph(g)
+		for b: Dictionary in g.rec["buildings"]:
+			g.pieces[String(b["id"])] = b
+		ct.lanes = g
+	_lanes_lock.unlock()
+	var out := Town.new()
+	out.rec = ct.rec
+	out.doors = ct.doors
+	out.live = true
+	out.pieces = ct.lanes.pieces
+	out.nodes = ct.lanes.nodes
+	out.adj = ct.lanes.adj
+	out.wts = ct.lanes.wts
+	out.segs = ct.lanes.segs
+	return out
+
+
 ## Lane N: the settlement a hamlet belongs to (rec.of), null when it stands alone.
 func core_of(tw: Town) -> Town:
 	var of := String(tw.rec.get("of", ""))
@@ -1765,14 +1791,10 @@ func _in_parish(tw: Town, ri: int, what: String) -> Dictionary:
 	var ct := core_of(tw)
 	if pa.is_empty() or ct == null:
 		return home
-	var there := Town.new()
-	there.rec = ct.rec
-	there.doors = ct.doors
-	there.live = true
-	_build_graph(there)
-	var bmap := {}
-	for b: Dictionary in there.rec["buildings"]:
-		bmap[String(b["id"])] = b
+	if tw.village == null:
+		tw.village = _lanes_of(ct)
+	var there := tw.village
+	var bmap := there.pieces
 	var pieces: Array = there.rec.get("centre_pieces", [])
 	# Its own people stand there already: the hamlet's stand behind them, each beside the next of his own.
 	var mine: Array = tw.stood.get_or_add("parish:" + what, [])
