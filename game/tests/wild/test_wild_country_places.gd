@@ -198,7 +198,22 @@ static func changed(a: Dictionary, b: Dictionary) -> Array:
 ## At a place whose prompt is up: E, its card, then its buttons in order (not "leave") until one changes something.
 func act_at(p: Variant, pl: ValleyPlaces, pid: String) -> Dictionary:
 	var v: LivingValley = p.v
+	if not String(v.interact_target().get("id", "")).contains(pid) and not pl.place_by_id(pid).is_empty():
+		var spot: Vector3 = pl.place_by_id(pid)["pos"]        # somebody else in reach is nearer (a camp by the road): a few steps on, to the place's own spot
+		await p.walk_keys(spot, 1.2, 15.0, true)
+		p.look_at(spot + (spot - v.player_actor.global_position))
+		await p.frames(40)
 	var out := {"prompt": p.hud_prompt(), "target": String(v.interact_target().get("id", "")), "card": "", "pressed": "", "changed": []}
+	if String(out["target"]).contains(pid + ValleyPlaces.ACT):      # he stands at one of its things: the key does what the thing says, and the card tells how it went
+		var was := snap(p, pl, pid)
+		out["prompt"] = p.hud_prompt()
+		await p.key("E")
+		await p.frames(8)
+		out["card"] = p.panel()
+		out["pressed"] = String(out["target"]).get_slice(ValleyPlaces.ACT, 1)
+		out["changed"] = changed(was, snap(p, pl, pid))
+		await p.close_all()
+		return out
 	if not String(out["target"]).ends_with(pid):
 		return out
 	await p.key("E")
@@ -233,7 +248,7 @@ func approach(p: Variant, at: Vector3, reach: float) -> float:
 	var stand := clampf(reach - 3.0, 2.0, 8.0)
 	var to := at + Vector3(away.normalized().x, 0.0, away.normalized().y) * stand if away.length() > stand else me
 	await ground_ready(p, me, to)
-	var left: float = await p.walk_keys(to, 1.5, 60.0, true)
+	var left: float = await p.walk_keys(to, 1.5, maxf(60.0, away.length() / 3.0), true)      # (the last place may lie 380 m off: a minute is too short for that)
 	if left > 1.5 and left < 25.0:
 		await p.go(to, 1.5)
 	p.look_at(at)
@@ -465,6 +480,8 @@ func _run() -> void:
 				await p.frames(45)
 				hidden_res["done"] = true
 				hidden_res["ok"] = hidden_ok and found.has(rid) and bool(fault["seen"])
+				var me3: Vector3 = v.player_actor.global_position
+				print("  WC3 %s walked up to: %.1f m from its spot, %.1f m under it, reach %.1f, sees %s, air %.2f" % [rid, Vector2(rp.x - me3.x, rp.z - me3.z).length(), rp.y - me3.y, pl.reach_of(rid), str(pl.sees(v, rp, pl.sight_m_of(rid))), WeWeatherLife.on(v).eyes()])
 				hidden_res["detail"] = "%s from (%d,%d) %.0f m faced: %s, not found there; walked up: found %s; ground ignored: %s" % [rid, roundi(here.x), roundi(here.z),
 					Vector2(rp.x - here.x, rp.z - here.z).length(), str(s_now), str(found.has(rid)), str(fault)]
 				break

@@ -199,10 +199,14 @@ func _test_two_days(dt: float) -> Dictionary:
 		"the price board moved over the two days (%d of %d goods: %s)" % [changed.size(), g1.size(), ", ".join(changed.slice(0, 3))],
 		"n=%d" % changed.size())
 	var market_ok := true
+	var by_law := {"price_mult_bp": {}, "stock": {}}
+	for r: Dictionary in g1:
+		by_law.price_mult_bp[StringName(String(r["theme_id"]))] = clampi(int(round(float(r["index_ratio"]) * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
+	RealmLawBook.of(s).apply_market(by_law)          # a realm's trade law (cloud U: open market, guild charter) stands on the board's prices
 	for r: Dictionary in g1:
 		var gid := StringName(String(r["theme_id"]))
 		if s.surfaces.market.price_mult_bp.has(gid):
-			var want := clampi(int(round(float(r["index_ratio"]) * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
+			var want := int(by_law.price_mult_bp[gid])
 			market_ok = market_ok and int(s.surfaces.market.price_mult_bp[gid]) == want
 	_ok("G2", market_ok and String(board1["date"]) == date1,
 		"the market's buy/sell multipliers follow the new board after the rollover refresh (%s)" % date1, "mkt")

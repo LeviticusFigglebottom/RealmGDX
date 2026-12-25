@@ -144,10 +144,12 @@ func household(lv: Node, site: String) -> Array:
 	var r := _residents(lv)
 	if r == null:
 		return out
+	var away := ValleyFriends.away_of(lv)
 	for a: ValleyResidents.Agent in r.agents:
 		if String(a.person.get("home", "")) == site:
-			out.append({"key": a.key, "name": String(a.person.get("speaker", a.person.get("name", ""))), "zone": a.zone,
-				"asleep": bool(a.act.get("indoors", false))})
+			var gone := away.has(a.key)          # out on the road with a player: the bed is empty
+			out.append({"key": a.key, "name": String(a.person.get("speaker", a.person.get("name", ""))), "zone": "road" if gone else a.zone,
+				"asleep": not gone and bool(a.act.get("indoors", false))})
 	return out
 
 

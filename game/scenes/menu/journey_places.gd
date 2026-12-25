@@ -34,6 +34,7 @@ var plan_hamlets: Callable = Callable()
 var _world := ""                       # the world `_hams` is the plan of
 var _hams: Variant = null              # its hamlets; null: not made yet
 var _asked := ""                       # the world being planned in the background
+var _tasks: Array[int] = []            # the plans being made
 var _home_land := ""
 var _climate := "temperate"
 
@@ -129,23 +130,40 @@ func _plan(world: String, settlements: Array, world_seed: int, home_id: int, ove
 	if _asked == world:
 		return false
 	_asked = world
-	var rows := settlements.duplicate(true)
-	var rules := overrides.duplicate(true)
-	var land := _home_land
-	var task := [0]
-	task[0] = WorkerThreadPool.add_task(func() -> void:
-		var hams := _of(script.call(&"make_plan", world_seed, rows, home_id, rules, land))
-		_made.call_deferred(world, hams, task), false, "start places")
+	var job := _work.bind(script, [world_seed, settlements.duplicate(true), home_id, overrides.duplicate(true), _home_land], world, weakref(self))
+	_tasks.append(WorkerThreadPool.add_task(job, false, "start places"))
 	return false
 
 
-func _made(world: String, hams: Array, task: Array) -> void:
-	WorkerThreadPool.wait_for_task_completion(int(task[0]))
+## The worker's part. It knows this page only weakly: the player may be gone from it, or from the game, before the plan is made.
+static func _work(script: GDScript, asked: Array, world: String, page: WeakRef) -> void:
+	_deliver.call_deferred(page, world, _of(script.callv(&"make_plan", asked)))
+
+
+static func _deliver(page: WeakRef, world: String, hams: Array) -> void:
+	var p: Variant = page.get_ref()
+	if p != null:
+		(p as Object).call(&"_made", world, hams)
+
+
+func _made(world: String, hams: Array) -> void:
+	_tasks = _tasks.filter(func(id: int) -> bool:
+		if not WorkerThreadPool.is_task_completed(id):
+			return true
+		WorkerThreadPool.wait_for_task_completion(id)
+		return false)
 	if world != _asked:                    # the player has chosen another world since
 		return
 	_asked = ""
 	_take(world, hams)
 	arrived.emit()
+
+
+## A plan still being made is waited for (a second or two): the game must not end under its worker.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for id: int in _tasks:
+			WorkerThreadPool.wait_for_task_completion(id)
 
 
 func _take(world: String, hams: Array) -> void:

@@ -2583,11 +2583,6 @@
    "collections": []
   },
   {
-   "id": "themes.dialogue.people",
-   "match": "themes/*/dialogue/people.json",
-   "collections": []
-  },
-  {
    "id": "themes.dialogue.quirks",
    "match": "themes/*/dialogue/quirks.json",
    "collections": []
@@ -3575,6 +3570,31 @@
    ]
   },
   {
+   "id": "progression.companion_friends",
+   "match": "progression/companion_friends.json",
+   "collections": [
+    {
+     "path": "people",
+     "kind": "map",
+     "required": [
+      "group",
+      "weapon"
+     ]
+    },
+    {
+     "path": "wishes",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "poles",
+      "wants",
+      "ask"
+     ]
+    }
+   ]
+  },
+  {
    "id": "progression.companion_life",
    "match": "progression/companion_life.json",
    "collections": [
@@ -3634,28 +3654,8 @@
    "collections": []
   },
   {
-   "id": "progression.night_live",
-   "match": "progression/night_live.json",
-   "collections": []
-  },
-  {
    "id": "progression.lord_works_live",
    "match": "progression/lord_works_live.json",
-   "collections": []
-  },
-  {
-   "id": "world.stealth",
-   "match": "world/stealth.json",
-   "collections": []
-  },
-  {
-   "id": "themes.realm.stealth_words",
-   "match": "themes/*/realm/stealth_words.json",
-   "collections": []
-  },
-  {
-   "id": "themes.realm.weather_words",
-   "match": "themes/*/realm/weather_words.json",
    "collections": []
   },
   {
@@ -3758,6 +3758,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.hungry_night",
+   "match": "surfacing/hungry_night.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.wild_nests",
    "match": "surfacing/wild_nests.json",
    "collections": []
@@ -3771,6 +3776,34 @@
    "id": "surfacing.wild_places",
    "match": "surfacing/wild_places.json",
    "collections": []
+  },
+  {
+   "id": "surfacing.place_weather",
+   "match": "surfacing/place_weather.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": [
+      "say"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "surfacing.bodies",
+   "match": "surfacing/bodies/*.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": [
+      "half",
+      "height",
+      "spot"
+     ]
+    }
+   ]
   },
   {
    "id": "themes.chronicle.calendar",
@@ -3828,6 +3861,46 @@
      "required": [
       "id",
       "trait_weights"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai.earth",
+   "match": "ai/earth.json",
+   "collections": []
+  },
+  {
+   "id": "ai.earth_ways",
+   "match": "ai/earth_ways.json",
+   "collections": []
+  },
+  {
+   "id": "ai.player_hamlet",
+   "match": "ai/player_hamlet.json",
+   "collections": []
+  },
+  {
+   "id": "progression.works",
+   "match": "progression/works.json",
+   "collections": [
+    {
+     "path": "pieces",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "kind",
+      "cost"
+     ]
+    },
+    {
+     "path": "blocks",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "mat"
      ]
     }
    ]
@@ -3924,23 +3997,6 @@
      "required": [
       "pet_id",
       "sim_kind"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "ai.town_lives",
-   "match": "ai/town_lives.json",
-   "collections": [
-    {
-     "path": "relations",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id",
-      "sex",
-      "age",
-      "word"
      ]
     }
    ]
@@ -4204,16 +4260,6 @@
    "collections": []
   },
   {
-   "id": "themes.towns.homes",
-   "match": "themes/*/towns/homes.json",
-   "collections": []
-  },
-  {
-   "id": "themes.towns.home_words",
-   "match": "themes/*/towns/home_words.json",
-   "collections": []
-  },
-  {
    "id": "themes.interiors.blueprints",
    "match": "themes/*/interiors/blueprints.json",
    "collections": [
@@ -4298,6 +4344,11 @@
   {
    "id": "themes.towns.identity",
    "match": "themes/*/towns/identity.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.kin",
+   "match": "themes/*/towns/kin.json",
    "collections": []
   },
   {
@@ -4475,23 +4526,18 @@
    ]
   },
   {
-   "id": "themes.realm.captive_words",
-   "match": "themes/*/realm/captive_words.json",
-   "collections": []
-  },
-  {
    "id": "themes.realm.decree_words",
    "match": "themes/*/realm/decree_words.json",
    "collections": []
   },
   {
-   "id": "themes.realm.journeys_end",
-   "match": "themes/*/realm/journeys_end.json",
+   "id": "themes.realm.law_words",
+   "match": "themes/*/realm/law_words.json",
    "collections": []
   },
   {
-   "id": "themes.realm.law_words",
-   "match": "themes/*/realm/law_words.json",
+   "id": "themes.realm.plot_words",
+   "match": "themes/*/realm/plot_words.json",
    "collections": []
   },
   {
@@ -4597,8 +4643,23 @@
    "collections": []
   },
   {
+   "id": "themes.towns.anyone",
+   "match": "themes/*/towns/anyone.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.duty",
    "match": "themes/*/towns/duty.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.homes",
+   "match": "themes/*/towns/homes.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.home_words",
+   "match": "themes/*/towns/home_words.json",
    "collections": []
   },
   {
@@ -4730,6 +4791,37 @@
    "collections": []
   },
   {
+   "id": "themes.realm.weather_words",
+   "match": "themes/*/realm/weather_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.muster_words",
+   "match": "themes/*/realm/muster_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.quests.ways_down",
+   "match": "themes/*/quests/ways_down.json",
+   "collections": [
+    {
+     "path": "jobs",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "deep",
+      "door",
+      "goal",
+      "notice",
+      "start",
+      "back",
+      "ends"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.realm.sickness_words",
    "match": "themes/*/realm/sickness_words.json",
    "collections": []
@@ -4737,6 +4829,53 @@
   {
    "id": "world.sickness",
    "match": "world/sickness.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.people",
+   "match": "themes/*/dialogue/people.json",
+   "collections": []
+  },
+  {
+   "id": "progression.night_live",
+   "match": "progression/night_live.json",
+   "collections": []
+  },
+  {
+   "id": "world.stealth",
+   "match": "world/stealth.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.stealth_words",
+   "match": "themes/*/realm/stealth_words.json",
+   "collections": []
+  },
+  {
+   "id": "ai.town_lives",
+   "match": "ai/town_lives.json",
+   "collections": [
+    {
+     "path": "relations",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "sex",
+      "age",
+      "word"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.realm.captive_words",
+   "match": "themes/*/realm/captive_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.journeys_end",
+   "match": "themes/*/realm/journeys_end.json",
    "collections": []
   }
  ]

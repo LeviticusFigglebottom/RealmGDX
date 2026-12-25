@@ -99,6 +99,20 @@ build/linux/tax_test: tests/tax_test.cpp $(LIB_LOBJ) $(HDR)
 tax_test: build/linux/tax_test
 .PHONY: tax_test
 
+# A player's place (OP_P_PLACE, §20.19): founding, one household at a time, leaving, levy, raid, help, save/load (tests/places.sh)
+build/linux/places_test: tests/places_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/places_test.cpp $(LIB_LOBJ) -o $@ -pthread
+places_test: build/linux/places_test
+.PHONY: places_test
+
+# A player's place over the centuries (OP_P_PLACE, §20.19): durable properties, neighbours, safety, threads, save/delta (tests/places_centuries.sh)
+build/linux/places_centuries_test: tests/places_centuries_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/places_centuries_test.cpp $(LIB_LOBJ) -o $@ -pthread
+places_centuries_test: build/linux/places_centuries_test
+.PHONY: places_centuries_test
+
 # Plots against a ruler (OP_P_PLOT, §20.12): standing gates, coup, crushed, betrayed, a nobody's head, rising, save/load (tests/plots.sh)
 build/linux/plots_test: tests/plots_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux
@@ -120,6 +134,12 @@ rise_test: build/linux/rise_test
 .PHONY: rise_test
 
 # Lairs that live, and the guard against a standstill (src/lairs.cpp; tests/lairs.sh)
+build/linux/relief_test: tests/relief_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/relief_test.cpp $(LIB_LOBJ) -o $@ -pthread
+relief_test: build/linux/relief_test
+.PHONY: relief_test
+
 build/linux/lairs_test: tests/lairs_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/lairs_test.cpp $(LIB_LOBJ) -o $@ -pthread
