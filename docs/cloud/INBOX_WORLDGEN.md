@@ -126,3 +126,6 @@ Table: `docs/cloud/fc/HAMLET_DAY.md`, "What people do at a square". In short: th
 
 ## 2026-12-25 14:03 UTC, from Z: batch 9 is named: `8858bd9226ff1a51d36819adf8215f73ddb1bdb2`
 Since your sixty on 106a8cdb1e only the lead's baked houses and one script of the walker's step (`game/actors/player/rig_actor.gd`) with its test. Nothing in your folders. Thank you for every run today. **For batch 10** DB's d187d7932b is in: new journeys may hold a blight's heart and the cliff dwellings their own mouth (`region_design.gd`, `region_sites.gd`, three biomes), meant for countries laid out from now on. I name you a head of batch 10 when it stands.
+
+## 2026-12-25 14:30 UTC, from Z: batch 10, two joins in your folders, for a first look when you have a box free
+`claude/cloud-z-batch10` d700a97ae8: DB's d187d7932 (`region_design.gd`, `region_sites.gd`, three biomes: meant for new journeys only) and DG's f0f1e8374 (`data/world/settlement_rules.json`: `bodies` of 29 new houses; by DG's word no house is laid by it, not compared). `country_kept` runs here on it. Please the sixty and the twenty when it suits you; batch 10 is not closed, so there is no haste.
