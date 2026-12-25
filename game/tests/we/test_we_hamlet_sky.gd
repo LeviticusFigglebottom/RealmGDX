@@ -42,6 +42,15 @@ class FakeSession extends RefCounted:
 class FakeValley extends Node:
 	var session: Object = null
 	var ai_director: AiDirector = null
+	var local_slot := 0
+
+
+class Viewer extends Node3D:
+	var crouched := false
+	var sprint := false
+	var velocity := Vector3.ZERO
+	var slot := 0
+	var face_yaw := 0.0
 
 
 func _initialize() -> void:
@@ -286,21 +295,24 @@ func _at_well(sc: SettlementCrowd, minute: float) -> Array:
 
 
 func _well(design: RegionDesign, s: int) -> void:
-	var rec := {}
-	for r: Dictionary in design.settlement_recs:
-		for p: Dictionary in r.get("centre_pieces", []):
-			if rec.is_empty() and String(p["type"]) in SettlementCrowd.WELLS:
-				rec = r
-	if rec.is_empty():
-		print("note: seed %d has no settlement with a well" % s)
-		return
+	var n_wells := 0
+	for rec: Dictionary in design.settlement_recs:
+		if (rec.get("centre_pieces", []) as Array).any(func(p: Dictionary) -> bool: return String(p["type"]) in SettlementCrowd.WELLS):
+			n_wells += 1
+			if _well_of(design, rec, s):
+				return
+	_ok("HS6", n_wells == 0, "seed %d: some hour somebody stands at a well" % s, "%d wells" % n_wells)
+
+
+## False when nobody ever stands at this one.
+func _well_of(design: RegionDesign, rec: Dictionary, s: int) -> bool:
 	var c: Vector2 = rec["pos"]
 	var reg := FakeRegion.new()
 	reg.design = design
 	var w := FakeWorld.new()
 	w.region = reg
 	root.add_child(w)
-	var eye := Node3D.new()
+	var eye := Viewer.new()
 	w.add_child(eye)
 	w.players = [eye]
 	eye.position = Vector3(c.x + 3.0, design.sample_height(c.x + 3.0, c.y), c.y + 3.0)
@@ -324,6 +336,12 @@ func _well(design: RegionDesign, s: int) -> void:
 		if n > best:
 			best = n
 			hour = float(h) * 60.0 + 59.0
+	if best == 0:
+		d.teardown()
+		for n0: Node in [d, w, vale]:
+			root.remove_child(n0)
+			n0.free()
+		return false
 	var out_dry := sc.roster_at(hour).filter(func(r: Dictionary) -> bool: return r["phase"] != "indoors").size()
 	ses.weather_sim.weather_state = "rain"
 	ses.weather_sim.precipitation_bps = 6200
@@ -348,6 +366,7 @@ func _well(design: RegionDesign, s: int) -> void:
 	for n: Node in [d, w, vale]:
 		root.remove_child(n)
 		n.free()
+	return true
 
 
 func _belorgard() -> void:

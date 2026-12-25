@@ -273,7 +273,7 @@ func _show(r: Dictionary, wash: bool, boards: bool) -> void:
 	if wash and mi != null:
 		var gone := clampf((float(r["wt"]) - float(r["wd"])) / float(rules().get("washing_s", 1.2)), 0.0, 1.0)
 		mi.transparency = gone
-		mi.visible = gone < 1.0
+		mi.visible = gone < 0.999
 	if not boards or (r["wins"] as Array).is_empty():
 		return
 	var mm := r["boards"] as MultiMeshInstance3D if is_instance_valid(r["boards"]) else null
