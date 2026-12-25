@@ -1,0 +1,46 @@
+extends SceneTree
+## Writes the saves test_country_kept.gd opens: journeys in the open country as the owner's package of 24 December 2026 had it (0e1889845):
+## the hero has half emptied a wild place, dropped something by the river, left his horse there and stands where a highroad leaves the
+## country. That build found its wild places anew at every opening and did not write them down. Run inside a checkout of that commit:
+##   godot --headless --path game --script <this file> -- <game/tests/saves/country_known_lib.gd of a newer tree> <output dir>
+const SEEDS := [1, 2, 3]
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _run() -> void:
+	OS.set_environment("REALM_REGION", "")
+	var lib: GDScript = load(OS.get_cmdline_user_args()[0])
+	var out := OS.get_cmdline_user_args()[1]
+	DirAccess.make_dir_recursive_absolute(out)
+	for seed_v: int in SEEDS:
+		var lv: LivingValley = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
+		lv.apply_session_config({"seed": seed_v})
+		lv.autosave_root = out
+		lv.prefs_dir = out
+		lv.enable_autosave = false
+		lv.quick_save_base = out.path_join("made.rlmsav")
+		root.add_child(lv)
+		for _i in 60:
+			await physics_frame
+		var did: Dictionary = await lib.call(&"live", lv)
+		var r := lv.action_quick_save()
+		var name := "devbuild-2026-12-24_country_seed%d" % seed_v
+		var f := FileAccess.open(out.path_join(name + "_f3.rlmsav.gz"), FileAccess.WRITE)
+		f.store_buffer(FileAccess.get_file_as_bytes(lv.quick_save_path()).compress(FileAccess.COMPRESSION_GZIP))
+		f.close()
+		var known: Dictionary = lib.call(&"known", lv)
+		f = FileAccess.open(out.path_join(name + "_expect.json"), FileAccess.WRITE)
+		f.store_string(JSON.stringify({"seed": seed_v, "did": did, "his": lib.call(&"his", lv), "known": known}, "", true) + "\n")
+		f.close()
+		f = FileAccess.open(out.path_join(name + "_ground.bin"), FileAccess.WRITE)      # for measuring, not kept
+		f.store_var(lib.call(&"ground", lv))
+		f.close()
+		print("COUNTRY ", seed_v, " saved ", r.get("ok", false), " ", did, " ", lib.call(&"over", lv), " knows ", known.size())
+		lv.queue_free()
+		for _i in 3:
+			await process_frame
+	quit()

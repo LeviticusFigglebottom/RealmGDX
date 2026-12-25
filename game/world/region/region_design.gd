@@ -20,6 +20,7 @@ const RegionPlanner := preload("res://world/region/region_planner.gd")
 const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
 
 const VERSION := 6                    # part of a page cache key, when pages are cached (4: mesa caps, shoulders)
+const FIRST_KEPT := 6                  # the shape the country had when the first journeys were saved in it (a save without a number)
 const HALF_B := 256.0
 const BK_M := 32.0                    # bucket size of road segments and river segments
 const EDGE_MARGIN_M := 200.0          # open pages reach at least this far past the plan's bounds
@@ -2340,6 +2341,12 @@ func _pool_centre(cx: float, cz: float) -> PackedFloat64Array:
 	out[3] = o[O_MA]
 	out[4] = o[O_MS]
 	return out
+
+
+## Has the ground at a point changed since the country had shape `v`? Every change of shape says here where; one that says nothing
+## may be anywhere. ValleyWorld.settled asks when a journey is opened that was saved on an older shape.
+func moved_since(_x: float, _z: float, v: int) -> bool:
+	return v < VERSION
 
 
 ## How far the ground has climbed toward the mountains. The climb starts along a line that wanders some 50 m either
