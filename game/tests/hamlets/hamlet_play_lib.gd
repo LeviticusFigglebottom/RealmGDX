@@ -160,9 +160,9 @@ func talk_with(aid: String) -> bool:
 		await frames(8)
 		var tk := SettlementTalk.of(v)
 		if tk.is_open():
+			for l: Dictionary in tk.last_response.get("lines", []):      # whoever it is, he hears them out
+				heard.append(String(l["text"]))
 			if tk.talking_key == aid:
-				for l: Dictionary in tk.last_response.get("lines", []):
-					heard.append(String(l["text"]))
 				return true
 			tk.close()
 			await frames(6)
