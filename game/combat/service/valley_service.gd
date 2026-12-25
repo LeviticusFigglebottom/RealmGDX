@@ -279,9 +279,7 @@ func tick(dt: float) -> void:
 	if post != null:
 		post.visible = not in_dungeon
 	if serjeant != null and is_instance_valid(serjeant) and not in_dungeon:
-		serjeant.targets = []
-		serjeant.move_speed_now = 0.0
-		serjeant.encounter_tick(dt)
+		serjeant.stand_tick(dt)
 	_acc += dt
 	if _acc >= 0.2:
 		_acc = 0.0

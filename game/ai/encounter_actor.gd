@@ -155,6 +155,35 @@ func place(pos: Vector3, yaw: float) -> void:
 	_prev_yaw = yaw
 
 
+const STAND_FULL_M := 60.0          # as near as this whoever sees him sees him move in every frame
+const STAND_FAR_S := 0.097          # further off ten times a second (ValleyResidents.pose_step)
+const STAND_NONE_M := 400.0         # a man is no more than a few dots there
+var stood := 0                      # how often he has been posed by stand_tick (tests)
+var _stand_due := 0.0
+var _stand_seen := false
+
+
+## encounter_tick for a body that only stands at its place (a camp's captain, a levy in line, a serjeant at his post): it fights nobody and
+## goes nowhere, so where no eye is on it, it lives on in longer breaths. Whoever turns to it finds it, in that same frame, as it should stand.
+func stand_tick(dt: float) -> void:
+	_stand_due += dt
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var to := global_position + Vector3.UP - cam.global_position if cam != null else Vector3.ZERO
+	var far := to.length()
+	# (seen: well past the picture's edge, 78 degrees off its middle)
+	var seen := cam == null or far < 6.0 or (far < STAND_NONE_M and to.dot(-cam.global_basis.z) > 0.2 * far)
+	var came := seen and not _stand_seen
+	_stand_seen = seen
+	var every := (0.0 if far <= STAND_FULL_M else STAND_FAR_S) if seen else ValleyResidents.OVERLOOKED_S
+	if not came and _stand_due < every:
+		return
+	targets = []
+	move_speed_now = 0.0
+	stood += 1
+	encounter_tick(_stand_due)
+	_stand_due = 0.0
+
+
 ## One step: clocks, the FSM, the pose, then the swept hit. Returns the metres the swing stepped forward (the
 ## encounter adds it to where it keeps the fighter).
 func encounter_tick(dt: float) -> Vector3:

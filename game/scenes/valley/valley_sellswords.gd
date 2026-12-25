@@ -112,9 +112,7 @@ func tick(dt: float) -> void:
 	if camp != null:
 		camp.visible = not in_dungeon
 	if captain != null and is_instance_valid(captain) and not in_dungeon:
-		captain.targets = []
-		captain.move_speed_now = 0.0
-		captain.encounter_tick(dt)
+		captain.stand_tick(dt)
 	_acc += dt
 	if _acc >= 0.2:
 		_acc = 0.0
