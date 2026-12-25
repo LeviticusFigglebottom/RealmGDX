@@ -1,6 +1,11 @@
-# Result 1225_030042_motion-ride_gt4 (part, 03:13 UTC, 4 to come)
+# Result 1225_030042_motion-ride_gt4 (part, 03:14 UTC, 4 to come)
 - branch: claude/prod-motion-ride; run on 8822956c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 2 pass, 1 not green; SCRIPT ERROR 0
+
+**test_n_water_e2e: green, 63 of 63:** the couched lance strikes (10.8 m/s, triple damage), and he is beaten by the water after 12.2 s.
+**test_valley_mounts, 110 of 112:**
+- RIDE "the gallop drains her stamina": 100.0 -> 95.0 in 240 frames, the row wants more than 5. The gait's new drain is 2.0 a second where it was 8.0, so the row's bound is of the old gait; half a point would do.
+- PERF: ridden gallop 105.1 us of 100, idle 8.8 of 10, live average 167.1, with two other suites beside. A number for the PC and no verdict (137 to 307 us were read on full boxes tonight).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
