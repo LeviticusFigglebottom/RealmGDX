@@ -223,6 +223,10 @@
    {"if": "crisis_war", "say": "Ore is wanted by the cart, and they are paid by the promise."},
    {"if": "", "say": "They count themselves when they sit down. It is a habit, and nobody jokes about it."},
    {"if": "", "say": "Everybody came up today. They drink to that first, every night."}]},
+  "burners": {"name": "the charcoal burners", "today": [
+   {"if": "rest", "say": "The clamp keeps no day of rest. One of them is out there now, and they have left a stool empty."},
+   {"if": "", "say": "They sit nearest the door and are asked not to lean on the wall."},
+   {"if": "", "say": "Two of them are asleep upright. The night watch at the clamp was theirs."}]},
   "forge_yard": {"name": "the forges", "today": [
    {"if": "rest", "say": "The fires are banked, and they keep looking at the door as if one might have got out."},
    {"if": "crisis_war", "say": "They have made the same thing two hundred times this week, and it is not a ploughshare."},
