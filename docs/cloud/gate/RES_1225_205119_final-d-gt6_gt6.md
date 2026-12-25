@@ -1,6 +1,6 @@
-# Result 1225_205119_final-d-gt6_gt6 (part, 2 to come, by GT6)
+# Result 1225_205119_final-d-gt6_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-z-final @ 86ae5988; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **6 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_town_nav, test_town_model, test_hamlet_hours, test_n_evening_e2e, test_hamlet_day_e2e, test_hamlet_board, test_town_sights, test_town_life_journey, 21:08 UTC. **What is not named here is free.**
 
@@ -15,4 +15,5 @@ taken by GT6: suites test_town_nav, test_town_model, test_hamlet_hours, test_n_e
 | test_hamlet_hours | 86ae5988 | pass | 122 | 3.4 | 0 |
 | test_hamlet_day_e2e | 86ae5988 | pass | 201 | 4.8 | 0 |
 | test_town_sights | 86ae5988 | pass | 58 | 3.4 | 0 |
+| test_n_evening_e2e | 86ae5988 | pass | 271 | 5.4 | 0 |
 
