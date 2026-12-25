@@ -4,6 +4,8 @@
 
 **Taken by GT10, 02:22 UTC: test_we_open_sky_journey, test_arrival_truth, test_w_fix_trade_live, test_journey_experiences, test_region_defeat_wake, test_wild_country_encounters.**
 
+**test_we_open_sky_journey, 17 of 18: OJ10 is the test's own, named and mended by WE already** (INBOX_Z, 01:20 UTC: this tree's storm has about 9 m/s of wind, that is no gale and nobody tells him of one; 07927f1d on claude/cloud-we-ice brings its own gale, 18 of 18). That commit is not in 5ab585d8.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_we_open_sky_journey | 5ab585d8 | **FAIL** rc=1 | 396 | 4.4 | 0 |
