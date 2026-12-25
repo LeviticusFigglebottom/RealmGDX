@@ -1176,7 +1176,8 @@ var shot_dir := Vector3.ZERO          # ... or simply written here each tick (a 
 const AIM_TURN := 18.0                # rad/s: how fast a drawn shot is brought round: a flick of the lens is a swing of the bow, not a jump
 const AIM_ON := deg_to_rad(3.0)
 const AIM_SLIDE := deg_to_rad(60.0)   # rad/s, and AIM_EASE of what is left a tick: when the mark leaps (the edge of a trunk crosses
-const AIM_EASE := 0.12                # the crosshair) and the lens did not turn, the bow is swung over to it in a few frames, not thrown
+const AIM_EASE := 0.10                # the crosshair) and the lens did not turn, the bow is swung over to it in a few frames, not thrown
+const AIM_DRAWN := Vector2(0.75, 0.95)      # ... once it is drawn: while he still raises it the lens comes over his shoulder, and it goes along
 static var aim_leaps := false         # a planted fault: as it was, the whole leap in one frame (test_shot_as_drawn)
 var shot_look := Vector3.ZERO         # the way the lens looks as `shot_way` is asked: what it turns by, the bow follows at once
 var _aim_yaw := 0.0
@@ -1202,7 +1203,9 @@ func _aim_along(dt: float) -> void:
 	else:
 		_aim_owed += Vector2(absf(angle_difference(_aim_look.x, look.x)), absf(look.y - _aim_look.y))
 		var left := Vector2(absf(angle_difference(_aim_yaw, yaw)), absf(up - _aim_up))
-		var slide := Vector2(maxf(AIM_SLIDE * dt, left.x * AIM_EASE), maxf(AIM_SLIDE * dt, left.y * AIM_EASE))
+		var drawn := smoothstep(AIM_DRAWN.x, AIM_DRAWN.y, anim.bow_draw_weight) if fsm.is_ranged_draw() else 0.0
+		var ease := lerpf(1.0, AIM_EASE, drawn)
+		var slide := Vector2(maxf(AIM_SLIDE * dt, left.x * ease), maxf(AIM_SLIDE * dt, left.y * ease))
 		var was := _aim_yaw
 		_aim_yaw = rotate_toward(_aim_yaw, yaw, minf(absf(angle_difference(_aim_yaw, turn)), _aim_owed.x + slide.x))
 		_aim_up = move_toward(_aim_up, up, _aim_owed.y + slide.y)
