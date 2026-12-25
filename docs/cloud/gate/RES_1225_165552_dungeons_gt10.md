@@ -10,6 +10,8 @@
 
 **The answer for the six hand-made places: nothing is shut to who plays with the keys.** All six are played from the door to the end, every lock open, every puzzle solved by its own things, every room of the main way seen; six runs, all rows green (the spire tower_downward: 3 puzzles, 29 rooms).
 
+**Seed 5: all twelve places are played to their end** (three spires among them: s5_site_2, 4 and 6), 35 of 35 rows green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_site_puzzles_by_hand (tower_downward) | 8858bd92 | pass | 309 | 4.1 | 0 |
