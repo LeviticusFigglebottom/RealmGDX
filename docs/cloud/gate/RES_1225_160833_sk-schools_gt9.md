@@ -1,0 +1,10 @@
+# Result 1225_160833_sk-schools_gt9 (part, 6 to come, by GT9)
+- branch: claude/cloud-sk-schools @ 0905f1aa; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+**Taken by GT9, 16:11 UTC: test_every_script_loads, test_z_first_hour, test_pad_first_hour, test_sk_magic_core, test_sk_teachers_live, test_sk_trees_live.** What is not named here is free.
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+
