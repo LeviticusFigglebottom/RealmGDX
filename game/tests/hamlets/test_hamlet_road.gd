@@ -125,7 +125,8 @@ func _all() -> void:
 			break
 		var q := RoadCompany.stands_at(run)
 		await p.walk_keys(Vector3(q.x, 0.0, q.y), 3.0, 6.0)
-		if int(run["hands"]["done"]) >= 3 and not half:
+		run = _road()
+		if RoadCompany.walks(run) and int(run["hands"]["done"]) >= 3 and not half:
 			half = true
 			var was: Dictionary = (run["hands"] as Dictionary).duplicate()
 			await p.key(KEY_F5)

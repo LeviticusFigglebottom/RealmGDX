@@ -39,16 +39,17 @@ by name and is not used here: this list names what ran, on `claude/cloud-mq-next
 | faith.starved | go, carry, find, boy, keep, accuse, clock, leave | `test_story_ends_by_keys` |
 | war.deserter | sign, drill, run, bribe | `test_story_ends_by_keys` |
 | past.named | listen, time, leave, truth, gift, forgive, talk, say, both (seed 12) | `test_story_ends_by_keys` |
+| war.yielded | sign, drill, strip, hold, spare, spared (seed 12) | `test_story_ends_by_keys` |
 
 **The world's own (no choice leads there):** crown.passed (the ruler changes), faith.martyred (the zealot dies), past.unsaid (the friend
 dies), war.paper_peace (peace comes), wild.reclaimed (the town falls). The bots reach them by the engine (`BOTS.md`).
 
-**33 of the 39 are reached by keys (25 December, evening).** Those of that evening ran on `claude/cloud-mq-hamlets10` (the first five) and
-on batch 10's head 10290b429 (crown.council, wild.warden, faith.starved, war.deserter, past.named).
+**34 of the 39 are reached by keys (25 December, evening).** Those of that evening ran on `claude/cloud-mq-hamlets10` (the first five) and
+on batch 10's head 10290b429 (crown.council, wild.warden, faith.starved, war.deserter, past.named, war.yielded).
 
-**The other 6** have a way by choices (`test_story_ends_by_keys`, SE1) and no named run yet:
+**The other 5** have a way by choices (`test_story_ends_by_keys`, SE1) and no named run yet:
 - **the dice said no on seed 11:** past.buried (85 in 100, lost), crown.torn (75), guilds.justice and war.sacked (50). Another seed may give them: `seed=12`, `seed=13`.
-- **the clock ran out:** war.yielded and war.fallen, before the test went along with the levy; it does now.
+- **the clock ran out:** war.fallen, before the test went along with the levy; it does now.
 
 `godot --headless --path game --script res://tests/stories/test_story_ends_by_keys.gd -- line=crown end=torn seed=12` (about eight
 minutes). Add a row here with every green run.
