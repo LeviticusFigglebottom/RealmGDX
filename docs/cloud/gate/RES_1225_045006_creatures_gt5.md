@@ -13,3 +13,6 @@ FAIL BS3 fossil_bed read done at the thing, and seen  [1.1 m short, '[@interact]
 FAIL BS3 fossil_bed rob done at the thing, and seen  [10.2 m short, '[@interact] Read the stones' (his words: 'Dig for grave goods') | Bones of creatures nobody has seen alive, in stripes of clay. Scholars pay for them. | changed false]
 PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 38, "dropped": 36, "make_ms_max": 5885.483, "set_ms_max": 107.774, "faces": 46350 }]
 ```
+
+## Notes
+- test_place_bodies_stand, seven kinds with REALM_REGION=1: all rows green but BS3 of fossil_bed, three times: at the stones 'read' leaves nothing seen as changed, 'respects' and 'rob' are done 8.2 and 10.2 m from the thing, with the key still offering to read the stones.
