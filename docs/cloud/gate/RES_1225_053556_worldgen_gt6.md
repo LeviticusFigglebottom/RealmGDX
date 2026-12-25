@@ -5,6 +5,8 @@
 taken by GT6: suites test_country_kept, test_wild_country_nests, test_wild_country_places, 05:39 UTC. **What is not named here is free.**
 The row of the roads and the river in test_country_kept will be red here again by the halves (RES_1225_052511_worldgen_gt6.md); what counts is that no other line is.
 
+**test_country_kept on 3b0d1ee1: 66 lines green, 6 red, and all red ones are the row of the halves,** with the same river hashes as on 7b17fec7 and, for seeds 1 and 2, as the build of the saves gives on Linux (seed 3 I did not run on it). Nothing else is red; no script error.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_country_kept | 3b0d1ee1 | **FAIL** rc=1 | 331 | 4.8 | 0 |
