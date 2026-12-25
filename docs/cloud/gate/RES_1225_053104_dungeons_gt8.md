@@ -1,9 +1,25 @@
-# Result 1225_053104_dungeons_gt8 (part, 8 to come, 05:48 UTC, by GT8)
+# Result 1225_053104_dungeons_gt8 (part, 7 to come, 05:51 UTC, by GT8)
 - branch: claude/prod-places@3a3adedd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| build_1 | **FAIL** | 1 | 927 | 0 | 0 |
 | build_2 | PASS | 0 | 702 | 0 | 0 |
+
+**build_1** (rc=1, 927 s)
+```
+  [FAIL] [W:geode] 4 seeds, 10 levels walk clean (styles { "hollow_stone": 9, "terraced": 1 }) -- seed 24757 tier 4 L0: ["HEADROOM_LOW:27<32@(381, 40, 541)"]
+SUMMARY: 23/24 PASS, 1 FAIL
+(tail)
+  [PASS] [X:oubliette] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 11024 ms (205070 cells) vs fast 2323 ms (205067 stands)
+  [PASS] [W:spire] 4 seeds, 30 levels walk clean (styles { "stack": 30 }) -- build mean 3026 ms max 8496, walk mean 1819 ms max 5287, 44.7 s wall
+  [PASS] [O:spire] every pack placed reachable in its room (or the nearest standable one), deterministic -- 73 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 841 ms
+  [PASS] [D:spire] same plan same voxel_hash, next seed differs -- 96940b652a79 / 05291cf72646
+  [PASS] [X:spire] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 8083 ms (126165 cells) vs fast 1196 ms (126159 stands)
+levels built and walked: 80
+time 887.7 s
+SUMMARY: 23/24 PASS, 1 FAIL
+```
 
 **build_2** (rc=0, 702 s)
 ```
