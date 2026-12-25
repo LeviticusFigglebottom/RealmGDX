@@ -40,6 +40,49 @@ CT: nothing more (the clamp is there). Worldgen: nothing; the rules and the pavi
 
 ---
 
+## HANDOFF, 25 December, for whoever comes next (seventh session; paused on the owner's word)
+
+### (a) What there is
+| Work | Branch and sha | Base | State |
+|---|---|---|---|
+| **The common ground of a village and a town**: nineteen things, their rules as data with a checker, paving with a reason, CT's clamp | `claude/cloud-dg-commons` 17ad7f2fc1187d8aaca65f79ece8859e93d1a32c | `cloud-dg-forms` | **READY for number 4** |
+| The same joined with CT's table (`cloud-ct-buildings-ten` 61969ce260) | `claude/cloud-dg-commons-ct` 753a9e9ef8f28e79bcf95c52fd78eb5d0532da15 | the line above | READY but for one lint row of CT's (b). **The one to take:** it saves whoever merges a doubled variable (d) |
+| Twenty-four things a quarter works at | `claude/cloud-dg-forms` f49f8c94e0a0a62efe067dbea8bb7fdf1f0c2e5a | `cloud-z-batch10` a8d79cee56 | READY for number 4; it is inside both lines above |
+| Digging, building, homestead to hamlet, spade, ways, perils, ore | in the trunk's batches (last `claude/cloud-dg-batch10` 74347bf375) | | taken by Z |
+| Older branches `cloud-dg-*` | | | all inside the above; nothing waits in them |
+
+Pages (on the branches): `docs/cloud/dg/COMMON_GROUND.md`, `THINGS.md`, `HOUSES.md`; how the lane fits together: `CONTRACT.md`, `BUILD.md`, `EARTH.md`, `HAMLET.md`, `WAYS.md`.
+**Nothing of this for tonight's build:** it changes `settlement_rules.json` (part of the world cache's key) and is for number 4. `chronicle/` is untouched.
+
+### (b) What is proved, what is red, what nobody has seen
+- **On 17ad7f2fc1 or a commit before it with the same things:** `test_common_things` 138/138, `test_common_things_walk` 19/19 (the player's own body to every place of work), `test_common_rules` 31/31, `test_quarter_things` 171/171, `test_quarter_things_walk` 24/24, `test_culture_halls` 120/120, planner 22/22 (429 ms for a settlement beside four games, 204 on a quieter box; gate 400), `test_every_script_loads` green, `overhaul_checks_ci.sh` OK. Every row has its planted fault.
+- **On 753a9e9ef8 (the join):** the same but the planner and `overhaul_checks`, and `test_culture_forms`, all green; theme_lint and save_audit green.
+- **Data gates, one run on the first branch while its last small commits were made:** 110 of 112 gone through green, one red, audio_audit: no `scipy` on this box; with it 25/25. The last 1 (mod_lint's examples and what follows) had not come round when I closed. Not run whole on the join.
+- **Red on the join, not mine:** `signal_fit`: `village_shape.gd:51` asks for `great_edge`, which nobody has. It comes with CT's branch; CT or worldgen know the function that is to stand there. CT's own suites were not run by me on the join.
+- **Never run or seen:** any picture from the game or a GPU (the sheets are drawn from the voxels, **NOT GPU-verified**); any of it laid by the planner: the two grounds in `test_common_rules` are laid by hand; the paving in the real field; a frame time; the hours at the places of work.
+
+### (c) Next, in order; and what holds
+1. **Worldgen** asks `CommonRules.wants(place)` for a core or a square, lays, and asks `CommonRules.faults(..)` as a row of its audit; `SquarePaving.lay(..)` in place of `MarketPlace.ground`. The numbers in `lands/common_things.json` are my proposal: change them there, not in code.
+2. **CT** puts the new things into `quarters.json` (`common`, `wants`): cross or tree, well house and notice post for the heart; clamp for the burners; conduit, arcade, beam and boards for the market.
+3. One village and one town laid so, by day and night, on the PC; the lead judges.
+4. **Slopes:** how a kerb 0.5 m wide and a gutter are drawn in the smooth ground.
+5. N and FC: hours at `meta.works` (a proposal stands in THINGS.md; COMMON_GROUND.md has none yet). Who lowers the road's bar at dusk: `ctx.shut` has no caller.
+
+**The lead's decisions that hold:** every thing has a rule: what for, beside what, how much room, how many at most; no single stones in grass; new things only for number 4, older journeys keep their places bit for bit; nothing is made twice (look at what CT and W have first); kinds that keep steps for slopes are named in INBOX_LEAD.
+
+### (d) Traps
+- **Smoke:** CT and I cured the same fault on one evening: `VoxelCraft` took the tip of a saw or a mast for a chimney. My words are CT's now, but a merge of `cloud-dg-commons` with CT's branch goes through "without a conflict" and leaves `var smoke` twice in `culture_forms.gd`: it does not load. Take `cloud-dg-commons-ct`.
+- `bodies` in `settlement_rules.json` is one line; new rows are half the ground, the largest of eight seeds (`_half` in `test_quarter_things`). A change makes shipped world caches stale until the lead bakes.
+- `PackedVector2Array` inside an Array is copied by `as`: an append to it is lost, silently.
+- A thing's posts start at the ground, not on a footing whose height the seed decides: what hangs is trimmed (`pruned`), and the test tells it as "trimmed".
+- `--import` leaves `.uid` files: add files by name. A Godot start costs 30 s; no more than four at once, and time rows only on a quiet box. The audio gate wants `scipy` (`pip install scipy`).
+- The voxel measure of a way said yes where the real body stuck, twice: run the `_walk` suites.
+
+### (e) Who waits for what from this lane
+CT: nothing more (the clamp is there). Worldgen: nothing; the rules and the paving are theirs to take. Z: nothing for tonight. Nobody is blocked by DG.
+
+---
+
 Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts fit: `docs/cloud/dg/CONTRACT.md` on `claude/cloud-dg-base`.
 
 **2026-12-25 20:20 UTC: new session started** (seventh). Order: the common ground of a village and a town, each thing with its rule, paving with a reason, and CT's clamp for the charcoal burners. On `claude/cloud-dg-commons` (base `claude/cloud-dg-forms` f49f8c94e0).
