@@ -758,6 +758,9 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 	return {"ok": true, "error": ""}
 
 
+var refused: Array[String] = []          # why each spot was not taken when he last wanted to get down (tests, the overlay)
+
+
 ## A safe place to step down: beside her (left, then right), behind, in front; on walkable ground within a step of
 ## hers, out of deep water, and with room for a standing body (a capsule test on world collision). Vector3.INF: none.
 ## `toward`: where a blow drives him (he comes down on that side of her); else her left, as one gets down.
@@ -775,19 +778,21 @@ func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 	var cands: Array[Vector3] = [c - r * side, c + r * side, c - r * (side + 0.6), c + r * (side + 0.6),
 		c - f * (HorseBody.BODY_HALF + 1.0), c + f * (HorseBody.BODY_HALF + 1.0),
 		c - (r + f).normalized() * (side + 0.9), c + (r - f).normalized() * (side + 0.9), c + (f - r).normalized() * (side + 0.9), c + (f + r).normalized() * (side + 0.9)]
+	refused.clear()
 	for p: Vector3 in cands:
 		var gy := _floor_at(p, c.y)
 		var q := Vector3(p.x, gy, p.z)
-		if absf(gy - c.y) > 0.7 and absf(gy - terrain.ground_y(c.x, c.z)) > 0.6:
-			continue
-		if world != null and not world.is_walkable(q):
-			continue
 		var wy := terrain.water_y(q)
-		if is_finite(wy) and wy - gy > 0.5:
-			continue
-		if not _room_at(q, hb):
-			continue
-		return q + Vector3(0.0, 0.02, 0.0)
+		if absf(gy - c.y) > 0.7 and absf(gy - terrain.ground_y(c.x, c.z)) > 0.6:
+			refused.append("%.1f m under or over her" % (gy - c.y))
+		elif world != null and not world.is_walkable(q):
+			refused.append("not walkable")
+		elif is_finite(wy) and wy - gy > 0.5:
+			refused.append("deep water")
+		elif not _room_at(q, hb):
+			refused.append("no room")
+		else:
+			return q + Vector3(0.0, 0.02, 0.0)
 	return Vector3.INF
 
 
@@ -809,13 +814,15 @@ func _room_at(q: Vector3, hb: HorseBody) -> bool:
 	var space := get_world_3d().direct_space_state
 	if space == null:
 		return true
+	# From the knee up: on a bank of single voxels the next step touched a body that stood right on this one, and there was never room.
+	var knee := 0.35
 	var cap := CapsuleShape3D.new()
 	cap.radius = RigActor.RADIUS
-	cap.height = RigActor.HEIGHT
+	cap.height = RigActor.HEIGHT - knee
 	var qp := PhysicsShapeQueryParameters3D.new()
 	qp.shape = cap
 	qp.collision_mask = 1
-	qp.transform = Transform3D(Basis.IDENTITY, q + Vector3(0.0, RigActor.HEIGHT * 0.5 + 0.05, 0.0))
+	qp.transform = Transform3D(Basis.IDENTITY, q + Vector3(0.0, knee + cap.height * 0.5 + 0.05, 0.0))
 	qp.exclude = hb.exclude
 	return space.intersect_shape(qp, 1).is_empty()
 
