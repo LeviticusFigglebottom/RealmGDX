@@ -1,6 +1,6 @@
-# Result 1225_042014_weapons-slopesP1 (part, 6 to come, by GT6)
+# Result 1225_042014_weapons-slopesP1 (part, 5 to come, by GT6)
 - branch: claude/prod-living-waters @ 857a8862; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 3 red, 6 to come**; SCRIPT ERROR lines: 270; leak or orphan lines: 0
+- **0 pass, 4 red, 5 to come**; SCRIPT ERROR lines: 270; leak or orphan lines: 0
 
 Taken by GT6, 25 December 04:21 UTC.
 
@@ -12,6 +12,7 @@ The two rows with rc -15 I stopped myself. All six run once more with only that 
 | test_post_rail | 857a8862 | **FAIL** rc=1 | 66 | 2.9 | 65 |
 | test_river_fall | 857a8862 | **FAIL** rc=-15 | 40 | 2.8 | 67 |
 | test_settlement_dress | 857a8862 | **FAIL** rc=-15 | 105 | 2.9 | 138 |
+| test_post_rail (voxel_call_mended) | 857a8862 | **FAIL** rc=1 | 40 | 3.4 | 0 |
 
 **test_post_rail** @ 857a8862 (rc=1, 66 s)
 ```
@@ -143,4 +144,10 @@ SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
 SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
 SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
 SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+```
+
+**test_post_rail (voxel_call_mended)** @ 857a8862 (rc=1, 40 s)
+```
+FAIL Y 11 yards and paddocks: 110 posts, 99 bays, 180 m: 0 rails without two posts, 0 pairs of posts nearer than half a bay, 0 bays too long, 0 left out on a steep step, 0 posts alone, 0 places buried, 0 hanging high; 0 of them begin or end elsewhere than their cells
+SUMMARY test_post_rail: 7 checks, 1 failed
 ```
