@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-2_gt8 (part, 5 to come, 02:32 UTC, by GT8)
+# Result 1224_233500_switch-mixed-2_gt8 (part, 5 to come, 02:38 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
