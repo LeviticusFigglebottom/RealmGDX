@@ -83,7 +83,7 @@ static func _yes(v: Variant) -> bool:            # bool(null) is an error in GDS
 
 
 static func night_of(h: float) -> float:
-	var x := fposmod(h, 24.0)
+	var x := DayLight.sun_hour(h)
 	if x < 12.0:
 		return 1.0 - smoothstep(4.5, 6.5, x)
 	return smoothstep(19.0, 21.5, x)

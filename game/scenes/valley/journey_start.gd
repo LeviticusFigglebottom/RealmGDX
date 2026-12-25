@@ -240,7 +240,8 @@ static func start_hour_from_config(cfg: Dictionary) -> float:
 
 ## What the loading card says of the road's end, by the hour the journey opens at (QA LOOK_1: it spoke of dusk and lit lamps,
 ## and the curtain rose on a sunny afternoon). The bounds are the light's own: AtmosphereRig.night_factor_for_hour.
-static func opening_line(hour: float) -> String:
+static func opening_line(at_hour: float) -> String:
+	var hour := DayLight.sun_hour(at_hour)
 	if hour < 4.5 or hour >= 20.5:
 		return ScreenWords.w("valley.journey_start.the_road_ends_in_the_dark")
 	if hour < 6.5:

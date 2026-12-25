@@ -764,7 +764,8 @@ func _tend_scenic(lv: Node) -> void:
 
 
 ## How dark it is out of doors, 0 to 1, for the lamps.
-static func darkness(h: float) -> float:
+static func darkness(at_hour: float) -> float:
+	var h := DayLight.sun_hour(at_hour)
 	return clampf(maxf((h - 18.5) / 1.5, (6.5 - h) / 1.5), 0.0, 1.0)
 
 

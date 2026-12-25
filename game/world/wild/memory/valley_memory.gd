@@ -677,7 +677,7 @@ func _sync_bodies(lv: Node, pl: ValleyPlaces) -> void:
 	var key := ""
 	if not r.is_empty():
 		var p := pst_of(pl, lv, r)
-		var h := ValleyPlaces.hour(lv)
+		var h := DayLight.sun_hour(ValleyPlaces.hour(lv))
 		b = (words("kinds")[kind_of(p["event"])]["stand"] as Dictionary).get(str(int(p.get("stage", 0))), {})
 		var there := (h >= 5.0 and h < 8.0) or (h >= 17.0 and h < 21.0) if String(b.get("hours", "")) == "dusk" else (h >= 7.0 and h < 20.0)
 		if b.is_empty() or not there or not stand.is_up(String(r["id"])):

@@ -571,6 +571,7 @@ func in_hours(kind: String, hour: float) -> bool:
 	if kind == "night" or kind == "day":
 		return OrientationLine.is_dark(floori(hour * 60.0 + 0.0001)) == (kind == "night")
 	var r: Array = rules.get(kind + "_hours", [0, 24])
+	hour = DayLight.sun_hour(hour)                  # dusk and dawn are the sun's
 	var a := float(r[0])
 	var b := float(r[1])
 	return (hour >= a and hour < b) if a <= b else (hour >= a or hour < b)

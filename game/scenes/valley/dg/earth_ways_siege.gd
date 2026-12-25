@@ -92,7 +92,7 @@ func _today(lv: Node) -> int:
 
 
 func night(lv: Node) -> bool:
-	return EarthWays.in_hours(EarthWays.minute_of_day(lv), EarthWays.cfg("siege").get("night", []) as Array)
+	return EarthWays.in_hours(EarthWays.sun_minute(lv), EarthWays.cfg("siege").get("night", []) as Array)
 
 
 # ------------------------------------------------------------------ the key and the card

@@ -55,8 +55,9 @@ static func pacing(key: String, dflt: float) -> float:
 	return float((doc().get("pacing", {}) as Dictionary).get(key, dflt))
 
 
-## One idea of dark: 20:30 to 05:00.
-static func is_dark(hour: float) -> bool:
+## One idea of dark: 20:30 to 05:00 of the sun's hours (DayLight).
+static func is_dark(at_hour: float) -> bool:
+	var hour := DayLight.sun_hour(at_hour)
 	var d: Dictionary = doc().get("dark", {})
 	return hour >= float(d.get("from_h", 20.5)) or hour < float(d.get("to_h", 5.0))
 
@@ -291,7 +292,7 @@ static func _busy(lv: Node, slot: int, pa: RigActor) -> bool:
 func _tell(lv: Node, n: Dictionary, now: int, dark: bool, safe: bool) -> void:
 	if int(n["told"]) >= 0:
 		return
-	var h := WildEncounters.hour_of(lv)
+	var h := DayLight.sun_hour(WildEncounters.hour_of(lv))
 	if not dark and h < pacing("tell_from_h", 19.5) or bool(lv.get(&"_in_dungeon")):
 		return
 	n["told"] = now

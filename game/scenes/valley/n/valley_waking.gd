@@ -134,7 +134,7 @@ static func plan(seed_v: int, slot: int, now: int, target: int, rec: Dictionary,
 static func hide_chance(at: Dictionary) -> float:
 	var h: Dictionary = doc().get("hide", {})
 	var c := float((h.get("base", {}) as Dictionary).get(String(at["grp"]), 0.5)) + float(h.get("per_m", 0.0)) * float(at.get("dist", 0.0))
-	var hour := float(at.get("hour", 0.0))
+	var hour := DayLight.sun_hour(float(at.get("hour", 0.0)))
 	if hour >= float(h.get("light_after_h", 5.0)) and hour < float(h.get("light_before_h", 21.0)):
 		c += float(h.get("light", 0.0))
 	for k: String in ["hound", "horse", "weather", "awake"]:

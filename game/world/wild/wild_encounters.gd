@@ -342,7 +342,7 @@ func collect_hooks(lv: Node, pos: Vector3) -> Array:
 
 
 static func _dark(hour: float) -> bool:
-	return hour >= WildWorldRead.NIGHT_FROM_H or hour < WildWorldRead.NIGHT_TO_H
+	return WildWorldRead.is_night(hour)
 
 
 ## What the director would draw here and now if the stretch were over (tests, the dev overlay): {kind, weights}.
@@ -1430,8 +1430,7 @@ static func rate_of(s: Object) -> float:
 	var wild := int(TownWorld.levels(ov)["wild"])                # a wilder world's roads are less quiet (cloud PR)
 	var night := false
 	if wild >= 3 and s != null and s.get(&"chronicle") is Object and s.get(&"chronicle") != null:
-		var h := (int((s.get(&"chronicle") as Object).call(&"get_tick")) % 1440) / 60
-		night = h >= 20 or h < 5
+		night = WildWorldRead.is_night(float(int((s.get(&"chronicle") as Object).call(&"get_tick")) % 1440) / 60.0)
 	return WildEncounterDirector.clamp_rate(float(ov.get("travel.encounter_rate", 1.0)) * (1.0 + 0.2 * float(maxi(0, wild - 1))) * (1.0 + 0.25 * float(wild - 1) if night else 1.0))
 
 

@@ -182,7 +182,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_ensure_view(lv)
 	if view != null:
 		var fwd := _look_fwd(lv)
-		var dark := WildWorldRead.NIGHT_FROM_H <= hour_of(lv) or hour_of(lv) < WildWorldRead.NIGHT_TO_H
+		var dark := WildWorldRead.is_night(hour_of(lv))
 		for p: Dictionary in _near:
 			p["night"] = dark
 		view.update(dt, _near, pos, fwd)

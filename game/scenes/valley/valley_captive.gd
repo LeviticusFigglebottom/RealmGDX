@@ -121,6 +121,7 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 
 static func is_night(minute: int) -> bool:
 	var R := rules()
+	minute = int(DayLight.sun_hour(float(minute) / 60.0) * 60.0)
 	return minute >= int(R.get("night_from", 20)) * 60 or minute < int(R.get("night_to", 5)) * 60
 
 
@@ -129,7 +130,7 @@ static func _minute(lv: Node) -> int:
 
 
 static func _to_dark(lv: Node) -> int:
-	return posmod(int(rules().get("night_from", 20)) * 60 + 30 - _minute(lv), 1440)
+	return posmod(ceili(DayLight.clock_hour(float(rules().get("night_from", 20)) + 0.5) * 60.0) - _minute(lv), 1440)
 
 
 ## The companion who could come for him, "" with nobody at his side.

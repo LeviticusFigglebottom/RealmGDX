@@ -616,7 +616,7 @@ func answer(id: String, choice: String) -> void:
 static func move_parts(parts: Array, dt: float, t: float, wind: float, hour: float, at_work: bool, held := false) -> void:
 	for q: Dictionary in parts:
 		var p: Dictionary = q["p"]
-		var day := hour_in(hour, 6.0, 19.5)
+		var day := hour_in(DayLight.sun_hour(hour), 6.0, 19.5)
 		var when := String(p.get("when", "always"))
 		var on := when == "always" or (when == "day" and day) or (when == "night" and not day) or (when == "work" and at_work)
 		if held and String(p.get("motion", "still")) in ["wind", "turn"]:       # tied down, or frozen in

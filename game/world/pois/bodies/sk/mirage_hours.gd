@@ -15,4 +15,5 @@ func _enter_tree() -> void:
 
 func _process(_dt: float) -> void:
 	var h := float(_stand.get(&"_hour")) if is_instance_valid(_stand) else 12.0
+	h = DayLight.sun_hour(h)
 	visible = h >= float(DAY[0]) and h < float(DAY[1])

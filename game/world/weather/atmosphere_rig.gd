@@ -65,6 +65,7 @@ var _lit_hour: float = -1.0
 var _has_weather: bool = false
 var _w_state: String = "clear"
 var _season: String = "Spring"
+var _set_day := false                    # this rig told DayLight the day of the year
 var _vis_m: int = 800
 var _is_sub: bool = false
 var _sky_tint: Color = Color("#9cc8ee")
@@ -116,6 +117,11 @@ var _built: bool = false
 func _ready() -> void:
 	name = "AtmosphereRig"
 	ensure_built()
+
+
+func _exit_tree() -> void:
+	if _set_day:
+		DayLight.today = NAN                          # the world whose day it was is gone
 
 
 func _process(delta: float) -> void:
@@ -175,7 +181,7 @@ func get_time_of_day_label() -> String:
 
 
 static func time_of_day_label_for_hour(hour_f: float) -> String:
-	var h := fposmod(hour_f + 0.0001, 24.0)
+	var h := fposmod(DayLight.sun_hour(hour_f) + 0.0001, 24.0)      # the words are the light's
 	if h >= 5.0 and h < 8.0:
 		return "Early Dawn"
 	if h >= 8.0 and h < 12.0:
@@ -232,7 +238,7 @@ func get_sun_altitude_deg() -> float:
 
 static func sun_altitude_deg_for(hour_f: float, season: String = "Spring") -> float:
 	var bias := _season_elev_bias(season)
-	var h := fposmod(hour_f, 24.0)
+	var h := DayLight.sun_hour(hour_f)
 	if h >= 5.5 and h <= 19.0:
 		return sin((h - 5.5) / 13.5 * PI) * (56.0 + bias)
 	return -sin(fposmod(h - 19.0, 24.0) / 10.5 * PI) * (34.0 - bias)
@@ -332,26 +338,30 @@ static func _luma(c: Color) -> float:
 	return c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722
 
 
-static func night_factor_for_hour(hour_f: float) -> float:
+static func night_factor_for_hour(at_hour: float) -> float:
+	var hour_f := DayLight.sun_hour(at_hour)
 	if hour_f < 12.0:
 		return 1.0 - smoothstep(4.3, 5.9, hour_f)
 	return smoothstep(18.9, 20.6, hour_f)      # about a hundred minutes from the last gold to full night, and back at dawn
 
 
 ## Golden-hour weight: full 06:12-06:42 and 17:30-18:30, gone by 19:42, zero at its feet so nothing pops as the clock passes.
-static func golden_factor_for_hour(hour_f: float) -> float:
+static func golden_factor_for_hour(at_hour: float) -> float:
+	var hour_f := DayLight.sun_hour(at_hour)
 	if hour_f < 12.0:
 		return smoothstep(4.9, 6.2, hour_f) * (1.0 - smoothstep(6.7, 8.8, hour_f))
 	return smoothstep(15.3, 17.5, hour_f) * (1.0 - smoothstep(18.4, 19.9, hour_f))
 
 
 ## How far the low sun colours thick fog: within an hour or so of sunrise and sunset. At any other hour fog is grey-white.
-static func fog_gold_for_hour(hour_f: float) -> float:
+static func fog_gold_for_hour(at_hour: float) -> float:
+	var hour_f := DayLight.sun_hour(at_hour)
 	return smoothstep(5.0, 6.0, hour_f) * (1.0 - smoothstep(6.8, 7.9, hour_f)) + smoothstep(17.2, 18.2, hour_f) * (1.0 - smoothstep(18.8, 19.6, hour_f))
 
 
 ## Blue-hour weight: the half light after sunset (18:42-21:12, full 19:30-20:00) and before dawn, when the lit windows carry the village.
-static func blue_factor_for_hour(hour_f: float) -> float:
+static func blue_factor_for_hour(at_hour: float) -> float:
+	var hour_f := DayLight.sun_hour(at_hour)
 	if hour_f < 12.0:
 		return smoothstep(3.7, 4.7, hour_f) * (1.0 - smoothstep(5.1, 6.1, hour_f))
 	return smoothstep(18.6, 19.7, hour_f) * (1.0 - smoothstep(20.0, 21.2, hour_f))
@@ -359,7 +369,8 @@ static func blue_factor_for_hour(hour_f: float) -> float:
 
 ## Rose-hour weight: the afterglow between the gold and the blue (round six): the sun just under the hills, the haze
 ## and the far snow pink. Evening full 19:12-19:30, gone by 20:06; at dawn full 05:12-05:24.
-static func rose_factor_for_hour(hour_f: float) -> float:
+static func rose_factor_for_hour(at_hour: float) -> float:
+	var hour_f := DayLight.sun_hour(at_hour)
 	if hour_f < 12.0:
 		return smoothstep(4.6, 5.2, hour_f) * (1.0 - smoothstep(5.4, 6.1, hour_f))
 	return smoothstep(18.6, 19.2, hour_f) * (1.0 - smoothstep(19.5, 20.1, hour_f))
@@ -367,7 +378,8 @@ static func rose_factor_for_hour(hour_f: float) -> float:
 
 ## How far the sun's own light has sunk (0 by day, 1 once it is under the hills): the key light fades through the
 ## gold, 18:12-19:24 in the evening and 05:12-06:36 at dawn, so 19:00 is no longer full day (round six).
-static func sun_sink_for_hour(hour_f: float) -> float:
+static func sun_sink_for_hour(at_hour: float) -> float:
+	var hour_f := DayLight.sun_hour(at_hour)
 	if hour_f < 12.0:
 		return 1.0 - smoothstep(5.2, 6.6, hour_f)
 	return smoothstep(18.2, 19.4, hour_f)
@@ -469,6 +481,9 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 
 	_w_state = w_state
 	_season = season
+	if snapshot.has("year01"):                        # (a snapshot made by hand names a season and no day: the sun as it was tuned)
+		DayLight.today = float(snapshot["year01"])
+		_set_day = true
 	_vis_m = clampi(int(snapshot.get("visibility_m", 800)), 12, 800)
 	_is_sub = is_sub
 	var bfc := String(snapshot.get("biome_fog_color", ""))
@@ -555,9 +570,10 @@ func _apply_lighting(hour_f: float) -> void:
 	var env := world_env.environment
 	var sky_mat := env.sky.sky_material as ProceduralSkyMaterial
 
-	# 1. Solar elevation & time-of-day grading (05:30 sunrise, 12:15 zenith, 19:00 sunset)
+	# 1. Solar elevation & time-of-day grading (sunrise and sunset by the day of the year: DayLight)
+	var sun_h := DayLight.sun_hour(hour_f)
 	var season_elev_bias := _season_elev_bias(season)
-	var day_arc := clampf(sin(clampf((hour_f - 5.5) / 13.5, 0.0, 1.0) * PI), 0.0, 1.0)
+	var day_arc := clampf(sin(clampf((sun_h - 5.5) / 13.5, 0.0, 1.0) * PI), 0.0, 1.0)
 	var night_t := night_factor_for_hour(hour_f)
 	var golden_t := golden_factor_for_hour(hour_f)
 	var blue_t := blue_factor_for_hour(hour_f)
@@ -568,9 +584,9 @@ func _apply_lighting(hour_f: float) -> void:
 
 	# The compass: yaw 0 puts the sun in the south (+Z), 90 in the east (+X). By day it goes from the east by the south
 	# to the west, so evening light comes down the west road; by night it eases back, so its yaw never jumps at midnight.
-	var sun_yaw_deg := lerpf(SUN_YAW_DAWN_DEG, SUN_YAW_DUSK_DEG, clampf((hour_f - 6.0) / 13.0, 0.0, 1.0))
-	if hour_f > 19.0 or hour_f < 6.0:
-		var night_h := (hour_f - 19.0) if hour_f > 19.0 else (hour_f + 5.0)
+	var sun_yaw_deg := lerpf(SUN_YAW_DAWN_DEG, SUN_YAW_DUSK_DEG, clampf((sun_h - 6.0) / 13.0, 0.0, 1.0))
+	if sun_h > 19.0 or sun_h < 6.0:
+		var night_h := (sun_h - 19.0) if sun_h > 19.0 else (sun_h + 5.0)
 		sun_yaw_deg = lerpf(SUN_YAW_DUSK_DEG, SUN_YAW_DAWN_DEG, smoothstep(0.0, 11.0, night_h))
 	if not is_nan(_yaw_override_deg):
 		sun_yaw_deg = _yaw_override_deg

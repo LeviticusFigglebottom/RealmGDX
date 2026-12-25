@@ -103,7 +103,7 @@ static func step_text(step_id: String, field: String, flavour: String) -> String
 	return hours_words(String(v)) if v != null else ""
 
 
-## Full dark, by the clock (AtmosphereRig: the blue of dusk is gone by 20:30, first light is at five).
+## Full dark, by the hours the sun has (DayLight; AtmosphereRig: the blue of dusk is gone by its 20:30, first light is at its five).
 const DARK_FROM_MIN := 20 * 60 + 30
 const DARK_UNTIL_MIN := 5 * 60
 
@@ -112,7 +112,7 @@ const DARK_UNTIL_MIN := 5 * 60
 ## opens or shuts with the light (WildPlaces.in_hours) ask this (QA audit 4 #7: at 20:16 nobody worked "in the dark" at
 ## the weir, and at 20:43 the sky over the shrine was "too bright to read").
 static func is_dark(minute_of_day: int) -> bool:
-	var m := posmod(minute_of_day, 1440)
+	var m := floori(DayLight.sun_hour(float(minute_of_day) / 60.0) * 60.0 + 0.001)
 	return m >= DARK_FROM_MIN or m < DARK_UNTIL_MIN
 
 

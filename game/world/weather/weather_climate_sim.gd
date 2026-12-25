@@ -1754,6 +1754,7 @@ func get_snapshot() -> Dictionary:
 		"surface_precipitation_blocked": surface_precipitation_blocked,
 		"weather_state": weather_state,
 		"weather_label": label_of(weather_state),
+		"year01": DayLight.year_of(self),
 		"prev_weather_state": prev_weather_state,
 		"is_severe": is_severe_weather(weather_state),
 		"weather_duration_ticks": weather_duration_ticks,

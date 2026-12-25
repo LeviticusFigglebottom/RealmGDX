@@ -60,7 +60,7 @@ func tool(lv: Node, slot: int) -> String:
 
 func hear_chance(lv: Node, slot: int) -> float:
 	var t := tool(lv, slot)
-	var night := EarthWays.in_hours(EarthWays.minute_of_day(lv), EarthWays.cfg("cell").get("night", []) as Array)
+	var night := EarthWays.in_hours(EarthWays.sun_minute(lv), EarthWays.cfg("cell").get("night", []) as Array)
 	return clampf(num("hear_night" if night else "hear_day") * float((EarthWays.cfg("tools").get(t, {}) as Dictionary).get("noise", 1.0)), 0.0, 1.0)
 
 
@@ -84,7 +84,7 @@ func dress(lv: Node, spec: Dictionary) -> void:
 		rows.append({"id": "earth_spoon", "text": EarthWays.word("cell_keep_spoon"), "enabled": true, "hint": EarthWays.word("cell_keep_spoon_hint")})
 	else:
 		var hard := paved(lv) and t == "spoon"
-		var night := EarthWays.in_hours(EarthWays.minute_of_day(lv), EarthWays.cfg("cell").get("night", []) as Array)
+		var night := EarthWays.in_hours(EarthWays.sun_minute(lv), EarthWays.cfg("cell").get("night", []) as Array)
 		var hint := EarthWays.word("cell_hint_stone") if hard else EarthWays.word("cell_hint_night" if night else "cell_hint_day")
 		rows.append({"id": "earth_dig", "text": EarthWays.word("cell_dig") % t, "enabled": not hard, "hint": hint})
 		if night:
@@ -154,7 +154,7 @@ func _dig_night(lv: Node, slot: int) -> String:
 		var r := dig_spell(lv, slot)
 		if bool(r.heard) or float(r.progress) >= 0.999 or _law(lv).minutes_left(slot) <= 0:
 			return String(r.line)
-		if not EarthWays.in_hours(EarthWays.minute_of_day(lv), hours):
+		if not EarthWays.in_hours(EarthWays.sun_minute(lv), hours):
 			break
 	return EarthWays.word("cell_dug_night")
 

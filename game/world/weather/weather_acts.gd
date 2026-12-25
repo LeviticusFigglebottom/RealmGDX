@@ -79,7 +79,7 @@ static func wind_ms(from: Variant) -> Vector3:
 
 ## How dark it is at a minute of the day: 0 by day, 1 in full night.
 static func dark01(minute: float) -> float:
-	var h := fposmod(minute, 1440.0) / 60.0
+	var h := DayLight.sun_hour(minute / 60.0)
 	if h >= 12.0:
 		return smoothstep(19.0, 21.0, h)
 	return 1.0 - smoothstep(4.5, 6.5, h)
@@ -140,7 +140,8 @@ static func gloom(from: Variant) -> bool:
 
 ## The hour the lamps go by: the clock's, or lamp-lighting time in a gloom by day.
 static func lamp_hour(from: Variant, hour: float) -> float:
-	return 18.5 if hour > 5.8 and hour < 18.5 and gloom(from) else hour
+	var sun := DayLight.sun_hour(hour)
+	return DayLight.clock_hour(18.5) if sun > 5.8 and sun < 18.5 and gloom(from) else hour
 
 
 ## Hours until nobody need shelter any more: 0 when it is fair now, -1 when it holds for the next `hours`.

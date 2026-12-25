@@ -21,7 +21,8 @@ static func _f(d: Dictionary, k: String, v: float) -> float:
 # ------------------------------------------------------------------ heat
 
 ## How high the sun's own heat stands, 0..1: none at dawn and dusk, whole from mid-morning to mid-afternoon.
-static func sun01(hour: float) -> float:
+static func sun01(at_hour: float) -> float:
+	var hour := DayLight.sun_hour(at_hour)
 	var h := rules("heat")
 	var up: Array = h.get("sun_up", [7.0, 10.0])
 	var down: Array = h.get("sun_down", [16.0, 19.0])
@@ -67,7 +68,8 @@ static func thirst_c(air: float, shade: bool, heat_borne: float) -> float:
 
 ## Whether the ground itself stands between him and the sun: a canyon's wall, a steep hill. `ground`: (x, z) -> height.
 ## The sun's way is the sky's own (AtmosphereRig: from the east by the south to the west).
-static func ground_shades(ground: Callable, at: Vector3, hour: float) -> bool:
+static func ground_shades(ground: Callable, at: Vector3, at_hour: float) -> bool:
+	var hour := DayLight.sun_hour(at_hour)
 	var arc := sin(clampf((hour - 5.5) / 13.5, 0.0, 1.0) * PI)
 	if arc <= 0.02:
 		return true
@@ -172,6 +174,11 @@ static func mist_morning(ws: WeatherClimateSim, bid: String, day: int) -> bool:
 	return odds > 0.0 and RealmRng.draw_f01(ws.world_seed, RealmRng.hash_string("dawn_mist:" + bid), RealmRng.STREAM_TRV_WEATHER, day, 7) < odds
 
 
+## When the dawn mist gathers, stands, begins to lift and is gone, by today's clock: the data has it by the sun.
+static func mist_hours() -> Array:
+	return (rules("mist").get("hours", [4.0, 5.5, 8.0, 10.0]) as Array).map(func(h: Variant) -> float: return DayLight.clock_hour(float(h)))
+
+
 ## How thick the dawn mist lies now, 0..1: it gathers before light, stands, and is gone by mid-morning. Only under a sky
 ## with nothing falling from it and no wind.
 @warning_ignore("integer_division")
@@ -180,7 +187,7 @@ static func mist01(ws: WeatherClimateSim) -> float:
 			or not (ws.weather_state in ["clear", "overcast"]) or ws.ambient_temp_dc < -20:
 		return 0.0
 	var h := float(posmod(ws.current_tick, 1440)) / 60.0
-	var hrs: Array = rules("mist").get("hours", [4.0, 5.5, 8.0, 10.0])
+	var hrs: Array = mist_hours()
 	if h <= float(hrs[0]) or h >= float(hrs[3]) or not mist_morning(ws, ws.surface_land(), ws.current_tick / 1440):
 		return 0.0
 	return smoothstep(float(hrs[0]), float(hrs[1]), h) * (1.0 - smoothstep(float(hrs[2]), float(hrs[3]), h))
@@ -193,7 +200,7 @@ static func mist_over(ws: WeatherClimateSim, bid: String) -> float:
 	if ws._manual_override_active or not ws.systems_weather_enabled or ws.surface_precipitation_blocked:
 		return 0.0
 	var h := float(posmod(ws.current_tick, 1440)) / 60.0
-	var hrs: Array = rules("mist").get("hours", [4.0, 5.5, 8.0, 10.0])
+	var hrs: Array = mist_hours()
 	@warning_ignore("integer_division")
 	if h <= float(hrs[0]) or h >= float(hrs[3]) or not mist_morning(ws, bid, ws.current_tick / 1440):
 		return 0.0
@@ -212,7 +219,7 @@ static func mist_ahead(ws: WeatherClimateSim) -> bool:
 	var day := ws.current_tick / 1440 + (1 if h >= 10 else 0)
 	if not mist_morning(ws, ws.surface_land(), day):
 		return false
-	var at := day * 1440 + 360 - ws.current_tick
+	var at := day * 1440 + roundi(DayLight.clock_hour(6.0) * 60.0) - ws.current_tick
 	var st := ws.weather_state
 	for t: Dictionary in ws.peek_turns(ceili(float(maxi(at, 0)) / 360.0) + 1):
 		if int(t["in_ticks"]) <= at:
@@ -238,7 +245,7 @@ static func with_mist(ws: WeatherClimateSim, snap: Dictionary) -> Dictionary:
 ## The mist's own next turn: {state, in_hours} until it lies thick, or until it has lifted; {} when there is none about.
 static func mist_turn(ws: WeatherClimateSim) -> Dictionary:
 	var h := float(posmod(ws.current_tick, 1440)) / 60.0
-	var hrs: Array = rules("mist").get("hours", [4.0, 5.5, 8.0, 10.0])
+	var hrs: Array = mist_hours()
 	if mist01(ws) >= 0.5:
 		return {"state": ws.weather_state, "in_hours": maxf(0.0, (float(hrs[2]) + float(hrs[3])) * 0.5 - h)}
 	if h >= float(hrs[2]) and h < float(hrs[3]) or not mist_ahead(ws):
@@ -272,7 +279,7 @@ static func seen_over(from: Variant, land: String) -> String:
 		return ""
 	var st := ws.land_state_now(land)
 	if mist_over(ws, land) >= 0.5:                       # a dawn mist counts while it will still lie there when he comes into it
-		var hrs: Array = rules("mist").get("hours", [4.0, 5.5, 8.0, 10.0])
+		var hrs: Array = mist_hours()
 		var left := (float(hrs[2]) + float(hrs[3])) * 0.5 - float(posmod(ws.current_tick, 1440)) / 60.0
 		if left * 60.0 > float(WeatherClimateSim.LAND_TURN_TICKS):
 			st = "fog"
