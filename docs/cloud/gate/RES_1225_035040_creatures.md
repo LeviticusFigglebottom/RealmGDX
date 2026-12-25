@@ -1,12 +1,14 @@
-# Result 1225_035040_creatures (complete, by GT6)
+# Result 1225_035040_creatures (part, 5 to come, by GT6)
 - branch: claude/prod-creatures-bodies @ 6bb04a5d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 677; leak or orphan lines: 0
+- **1 pass, 4 red, 5 to come**; SCRIPT ERROR lines: 677; leak or orphan lines: 0
 
 Taken by GT6, 25 December 03:51 UTC.
 
 **None of these rows is a verdict on the beasts: 6bb04a5d does not compile.** `game/world/wild/beasts/beast_fossils.gd:222`: `var t := lerpf(0.62, 0.98, float(k) / 3.0)` stands inside the loop that already has `var t` at line 210 ("There is already a variable named "t" declared in this scope"). With it `BeastFossils`, and `BeastPlaces` which extends it, do not load. Another name at 222 is the cure. The green of `test_place_bodies_walk` counts for nothing here either: it ran without the beasts' bodies.
 
 I run the five once more with only that name changed in my own checkout (rows "t_renamed"), so that the lane sees what else there is; the pushed cure gets its own run.
+
+The first `test_place_bodies_stand` row (rc -15) I stopped myself: it had nothing to say on a tree that does not compile.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
