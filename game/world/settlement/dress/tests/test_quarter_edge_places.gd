@@ -34,6 +34,7 @@ func _run() -> void:
 	var lined := 0
 	var metres := 0.0
 	var ways := 0
+	var wide := 0
 	var bad: Array[String] = []
 	var twice: Array[String] = []
 	var rule: Array[String] = []
@@ -57,6 +58,7 @@ func _run() -> void:
 					continue
 				lined += 1
 				ways += (pl["gates"] as Array).size()
+				wide += (pl.get("open", []) as Array).size()
 				for run: PackedVector2Array in pl["runs"]:
 					metres += SettlementPlanner.poly_len(run)
 				var ids := (rec["buildings"] as Array).filter(func(b: Dictionary) -> bool: return String(b.get("quarter", "")) == String(q["id"])).map(func(b: Dictionary) -> String: return String(b["id"]))
@@ -70,7 +72,7 @@ func _run() -> void:
 				rule.append("seed %s %s" % [sv, line])
 	for b: String in bad + rule.slice(0, 20):
 		print("     " + b)
-	_ok("QP1", bad.is_empty() and lined > 0 and ways >= lined, "%d quarters, %d with a line, %.0f m of it, %d ways in; %d faults" % [n, lined, metres, ways, bad.size()] + (": " + "; ".join(bad.slice(0, 40)) if not bad.is_empty() else ""))
+	_ok("QP1", bad.is_empty() and lined > 0 and ways + wide >= lined, "%d quarters, %d with a line, %.0f m of it, %d ways in, %d open on a side; %d faults" % [n, lined, metres, ways, wide, bad.size()] + (": " + "; ".join(bad.slice(0, 40)) if not bad.is_empty() else ""))
 	_ok("QP2", twice.is_empty(), "%d homes fenced twice %s" % [twice.size(), str(twice.slice(0, 4))])
 	_ok("QP3", rule.is_empty(), "%d breaches of the dressing's rule" % rule.size() + (": " + "; ".join(rule.slice(0, 10)) if not rule.is_empty() else ""))
 	print("SUMMARY test_quarter_edge_places: %d failed" % fails)

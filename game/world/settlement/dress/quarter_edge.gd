@@ -13,6 +13,7 @@ const DATA_REL := "world/quarter_edges.json"
 const STEP_M := 0.25
 const WAY_CLEAR_M := 0.3               # a gate's post so far from the street's edge
 const INTO_M := 0.45                   # a line runs so far into the wall of the house it meets
+const VERGE_M := 0.8                   # and the line so far beside a road it goes along
 const DOOR_M := 1.0                    # half a door's path
 const SLIT_M := 0.4                    # between two houses so near nobody passes, and nothing is put
 const ALONG := 2.5                     # a street on the line for longer than so many times its width runs along it: no way in
@@ -36,11 +37,17 @@ static func data() -> Dictionary:
 	return d
 
 
-## {line, gate, out_m} for a kind of quarter of this people.
-static func form_of(kind: String, people: String) -> Dictionary:
+## {line, gate, out_m} for a kind of quarter of this people, where it lies (q.lies): in a clearing the wood is at hand, and what stands is
+## a loose hurdle.
+static func form_of(kind: String, people: String, lies := "") -> Dictionary:
 	var d := data()
 	var own: Dictionary = (d["people"] as Dictionary).get(people, {})
-	return own.get(kind, (d["kinds"] as Dictionary).get(kind, d["none"]))
+	var form: Dictionary = own.get(kind, (d["kinds"] as Dictionary).get(kind, d["none"]))
+	var there: Dictionary = (d["lies"] as Dictionary).get(lies, {})
+	if (there.get("instead_of", []) as Array).has(form["line"]):
+		form = form.duplicate()
+		form["line"] = there["line"]
+	return form
 
 
 ## The outline: round its houses and its common thing, `out_m` outside them.
@@ -69,16 +76,114 @@ static func _in_house(b: Dictionary, p: Vector2, grow: float) -> bool:
 
 ## Where the edge of quarter `q` runs. `all`: every building of the settlement; `streets`: rec["streets"]; `height`: Callable(x, z) -> m;
 ## `dry`: Callable(Vector2) -> bool.
-## {form, ring, runs: [PackedVector2Array], gates: [{a, b, mid, dir, width, street}], faults: [String]}
+## {form, ring, runs: [PackedVector2Array], gates: [{a, b, mid, dir, width, street}], open: [PackedVector2Array], faults: [String]}
 ## `doors`: [[from, to]] the paths from the houses' doors: one that leaves by the line gets a gap of its own between two posts.
 static func plan(q: Dictionary, all: Array, streets: Array, height: Callable, dry: Callable, doors: Array = []) -> Dictionary:
-	var form := form_of(String(q["kind"]), String(q.get("people", "")))
-	var out := {"form": form, "ring": PackedVector2Array(), "runs": [], "gates": [], "faults": []}
+	var form := form_of(String(q["kind"]), String(q.get("people", "")), String(q.get("lies", "")))
 	if String(form["line"]) == "none" and String(form["gate"]) == "none":
-		return out
+		return {"form": form, "ring": PackedVector2Array(), "runs": [], "gates": [], "open": [], "faults": []}
+	var own := all.filter(func(b: Dictionary) -> bool: return String(b.get("quarter", "")) == String(q["id"]))
+	var ring := outline(q, own, float(form["out_m"]))
+	for i in streets.size():
+		if not (q.get("way_streets", []) as Array).has(i):
+			ring = _kept_off(ring, streets[i], q, own)
+	var out := _trace(q, form, ring, all, own, streets, height, dry, doors)
+	if not (out["along"] as Array).is_empty():
+		for i: int in out["along"]:
+			ring = _taken_in(ring, streets[i])
+		out = _trace(q, form, ring, all, own, streets, height, dry, doors)
+	out.erase("along")
+	return out
+
+
+## The outline on its own side of a road that does not lead in: what lies beyond the road is not the quarter's. A house of its own over
+## there keeps the outline as it was, and the road is named (_trace).
+static func _kept_off(ring: PackedVector2Array, st: Dictionary, q: Dictionary, own: Array) -> PackedVector2Array:
+	if ring.is_empty():
+		return ring
+	var best := ring
+	for band: PackedVector2Array in Geometry2D.offset_polyline(st["points"], float(st["half_width"]) + WAY_CLEAR_M + VERGE_M, Geometry2D.JOIN_ROUND, Geometry2D.END_ROUND):
+		var from := best
+		var most := -1
+		for piece: PackedVector2Array in Geometry2D.clip_polygons(from, band):
+			if Geometry2D.is_polygon_clockwise(piece) != Geometry2D.is_polygon_clockwise(from):
+				continue                     # a hole
+			var n := own.filter(func(b: Dictionary) -> bool: return Geometry2D.is_point_in_polygon(b["pos"], piece)).size()
+			if (q.get("common", {}) as Dictionary).has("pos") and Geometry2D.is_point_in_polygon(q["common"]["pos"], piece):
+				n += 1
+			if n > most:
+				most = n
+				best = piece
+	var kept := best
+	if own.any(func(b: Dictionary) -> bool: return Geometry2D.is_point_in_polygon(b["pos"], ring) and not Geometry2D.is_point_in_polygon(b["pos"], kept)):
+		return ring
+	return kept
+
+
+## The outline out round a road that leads in but runs along it first: both its verges are inside, and it is crossed square, at its end.
+static func _taken_in(ring: PackedVector2Array, st: Dictionary) -> PackedVector2Array:
+	var out := ring
+	for grown: PackedVector2Array in Geometry2D.offset_polygon(ring, float(st["half_width"]) + WAY_CLEAR_M, Geometry2D.JOIN_ROUND):
+		for part: PackedVector2Array in Geometry2D.intersect_polyline_with_polygon(st["points"], grown):
+			for band: PackedVector2Array in Geometry2D.offset_polyline(part, float(st["half_width"]) + WAY_CLEAR_M + VERGE_M, Geometry2D.JOIN_ROUND, Geometry2D.END_BUTT):
+				var big := out
+				for piece: PackedVector2Array in Geometry2D.merge_polygons(out, band):
+					if _area(piece) > _area(big):
+						big = piece
+				out = big
+	return out
+
+
+static func _area(poly: PackedVector2Array) -> float:
+	var a := 0.0
+	for k in poly.size():
+		a += poly[k].cross(poly[(k + 1) % poly.size()]) * 0.5
+	return absf(a)
+
+
+static func _middle(q: Dictionary, ring: PackedVector2Array) -> Vector2:
+	var mid := Vector2.ZERO
+	for p in ring:
+		mid += p / ring.size()
+	return (q.get("common", {}) as Dictionary).get("pos", mid)
+
+
+## The nearest of a house's four walls to `p`, from outside: a point on it.
+static func _wall_near(b: Dictionary, p: Vector2) -> Vector2:
+	var d := p - (b["pos"] as Vector2)
+	var h := SettlementPlanner.own_half(b)
+	var x := SettlementPlanner.in_world(b, Vector2(1, 0))
+	var y := SettlementPlanner.in_world(b, Vector2(0, 1))
+	return (b["pos"] as Vector2) + x * clampf(d.dot(x), -h.x, h.x) + y * clampf(d.dot(y), -h.y, h.y)
+
+
+## A quarter that lies open on one side (q.open: to the water, the fields, the wood): from the middle of that side no line either way,
+## until its last house on each hand. The steps of `at` from the first to the last without one, or [] .
+static func _open_side(q: Dictionary, at: PackedVector2Array, own: Array, out_m: float) -> Array[int]:
+	var way: Vector2 = q.get("open", Vector2.ZERO)
+	if way == Vector2.ZERO or own.is_empty():
+		return []
+	var mid := _middle(q, at)
+	var first := 0
+	for k in at.size():
+		if (at[k] - mid).normalized().dot(way.normalized()) > (at[first] - mid).normalized().dot(way.normalized()):
+			first = k
+	var by := func(k: int) -> bool:
+		var p := at[posmod(k, at.size())]
+		return own.any(func(b: Dictionary) -> bool: return _wall_near(b, p).distance_to(p) < out_m + 0.35)
+	var lo := first
+	var hi := first
+	while hi - lo < at.size() and not by.call(lo):
+		lo -= 1
+	while hi - lo < at.size() and not by.call(hi):
+		hi += 1
+	return [lo + 1, hi - 1] if hi - lo > 1 else ([] as Array[int])
+
+
+## The edge along `ring`; `along`: the ways that run beside it instead of crossing it.
+static func _trace(q: Dictionary, form: Dictionary, ring: PackedVector2Array, all: Array, own: Array, streets: Array, height: Callable, dry: Callable, doors: Array) -> Dictionary:
+	var out := {"form": form, "ring": ring, "runs": [], "gates": [], "open": [], "faults": [], "along": []}
 	var id := String(q["id"])
-	var ring := outline(q, all.filter(func(b: Dictionary) -> bool: return String(b.get("quarter", "")) == id), float(form["out_m"]))
-	out["ring"] = ring
 	if ring.is_empty():
 		(out["faults"] as Array).append("%s: no house and no middle" % id)
 		return out
@@ -111,13 +216,19 @@ static func plan(q: Dictionary, all: Array, streets: Array, height: Callable, dr
 		if w == "" and absf(float(height.call(p.x, p.y)) - float(height.call(at[k - 1].x, at[k - 1].y))) > DROP_M:
 			w = "cliff"
 		why.append(w)
+	var side := _open_side(q, at, own, float(form["out_m"]))
+	if not side.is_empty():
+		var gap := PackedVector2Array()
+		for k in range(side[0], side[1] + 1):
+			why[posmod(k, at.size())] = "open"
+			gap.append(at[posmod(k, at.size())])
+		(out["open"] as Array).append(gap)
 	var from := 0
 	while from < why.size() and why[from] == why[from - 1]:
 		from += 1
 	if from == why.size():
 		if why[0] == "" and String(form["line"]) != "none":
-			ring.append(ring[0])
-			(out["runs"] as Array).append(ring)
+			(out["runs"] as Array).append(ring + PackedVector2Array([ring[0]]))
 		(out["faults"] as Array).append("%s: no way in" % id)
 		return out
 	var k := 0
@@ -134,6 +245,10 @@ static func plan(q: Dictionary, all: Array, streets: Array, height: Callable, dr
 					run.append(at[(s + i) % at.size()])
 				if why[s - 1] == "house":
 					run.insert(0, run[0] + (at[s - 1] - run[0]).normalized() * INTO_M)
+				if why[s - 1] == "open":              # the open side's line goes in to its last house, and ends at the wall
+					run.insert(0, _to_wall(own, run[0]))
+				if why[(e + 1) % why.size()] == "open":
+					run.append(_to_wall(own, run[run.size() - 1]))
 				if why[(e + 1) % why.size()] == "house":
 					run.append(run[run.size() - 1] + (at[(e + 1) % at.size()] - run[run.size() - 1]).normalized() * INTO_M)
 				(out["runs"] as Array).append(PostRail.line_of(run))
@@ -148,6 +263,7 @@ static func plan(q: Dictionary, all: Array, streets: Array, height: Callable, dr
 			if not (q.get("way_streets", []) as Array).has(i):
 				(out["faults"] as Array).append("%s: street %d crosses its edge at %s and is no way in" % [id, i, a.lerp(b, 0.5).snappedf(0.1)])
 			elif a.distance_to(b) > 2.0 * (float(st["half_width"]) + WAY_CLEAR_M) * ALONG:
+				(out["along"] as Array).append(i)
 				(out["faults"] as Array).append("%s: street %d runs along its edge at %s for %.0f m" % [id, i, a.lerp(b, 0.5).snappedf(0.1), a.distance_to(b)])
 			else:
 				var pts: PackedVector2Array = st["points"]
@@ -160,9 +276,18 @@ static func plan(q: Dictionary, all: Array, streets: Array, height: Callable, dr
 						way = (pts[j] - pts[j - 1]).normalized()
 				(out["gates"] as Array).append({"a": a, "b": b, "mid": a.lerp(b, 0.5), "dir": way, "width": a.distance_to(b), "street": i})
 		k += n
-	if not (out["gates"] as Array).any(func(g: Dictionary) -> bool: return int(g["street"]) >= 0):
+	if (out["open"] as Array).is_empty() and not (out["gates"] as Array).any(func(g: Dictionary) -> bool: return int(g["street"]) >= 0):
 		(out["faults"] as Array).append("%s: no way in" % id)
 	return out
+
+
+static func _to_wall(own: Array, p: Vector2) -> Vector2:
+	var best := Vector2.INF
+	for b: Dictionary in own:
+		var w := _wall_near(b, p)
+		if w.distance_to(p) < best.distance_to(p):
+			best = w
+	return best + (best - p).normalized() * INTO_M
 
 
 static func _nearest(at: PackedVector2Array, p: Vector2) -> int:
@@ -190,11 +315,18 @@ static func leaks(q: Dictionary, planned: Dictionary, all: Array, height: Callab
 		for bay: Vector2i in laid["bays"]:
 			bars.append([Vector2(posts[bay.x].x, posts[bay.x].z), Vector2(posts[bay.y].x, posts[bay.y].z)])
 	var gates: Array = planned["gates"]
+	var shut: Array = gates.map(func(g: Dictionary) -> Array: return [g["a"], g["b"]])
+	for gap: PackedVector2Array in planned.get("open", []):        # the open side is a way out, and nobody has to find it
+		for j in range(1, gap.size()):
+			shut.append([gap[j - 1], gap[j]])
+		for e: Vector2 in [gap[0], gap[gap.size() - 1]]:
+			var own := all.filter(func(b: Dictionary) -> bool: return String(b.get("quarter", "")) == id)
+			shut.append([e, _to_wall(own, e)])
 	var near := all.filter(func(b: Dictionary) -> bool: return box.grow(20.0).has_point(b["pos"]))
 	var n := Vector2i(ceili(box.size.x * 2.0), ceili(box.size.y * 2.0))
 	var seen := PackedByteArray()
 	seen.resize(n.x * n.y)
-	for r: Array in bars + gates.map(func(g: Dictionary) -> Array: return [g["a"], g["b"]]):
+	for r: Array in bars + shut:
 		var a: Vector2 = r[0]
 		var b: Vector2 = r[1]
 		var m := maxi(1, ceili(a.distance_to(b) * 8.0))
@@ -203,11 +335,7 @@ static func leaks(q: Dictionary, planned: Dictionary, all: Array, height: Callab
 			for w: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1)]:      # two cells thick: a flood by sides does not slip through a slanting line
 				if c.x + w.x < n.x and c.y + w.y < n.y:
 					seen[(c.y + w.y) * n.x + c.x + w.x] = 1
-	var mid := Vector2.ZERO
-	for p in ring:
-		mid += p / ring.size()
-	if (q.get("common", {}) as Dictionary).has("pos"):
-		mid = q["common"]["pos"]
+	var mid := _middle(q, ring)
 	var open: Array[Vector2i] = [Vector2i(((mid - box.position) * 2.0).floor())]
 	var out: Array = []
 	var reached := {}
