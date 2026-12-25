@@ -28,6 +28,9 @@ const TRIES := 240          # bouts fought out to say an honest chance
 ## The planted fault (tests): true lets a second try be paid for at the same fair.
 static var planted_twice := false
 
+static var _year_asked: Array = [0, 0, 0, null]
+static var _year_said := ""
+
 var look: Dictionary = {}         # what stands now, for tests and the PC's pictures: {game: {pos, yaw}}
 var _spots_key := ""
 var _spots: Dictionary = {}
@@ -135,10 +138,17 @@ static func coming(tl: Object, lv: Node, day: int) -> Dictionary:
 
 ## What this year leaves of a fair, by the same reasons as the feast's (TownFeast: PR's third blind reading found a harvest fair on
 ## the board over a harvest kept behind barred doors): "hunger" | "fire" | "siege", "dark" where the nights are hungry, "" as ever.
+## Asked in every frame, answered once an hour of the Chronicle: its list of towns is long.
 static func year_of(session: Object) -> String:
 	var ch := TownFeast._chronicle(session)
+	var hour := floori(float(int(ch.call(&"get_tick"))) / 60.0) if ch != null else -1
+	var town: Variant = session.get(&"active_settlement_id")
+	if _year_asked[0] == session.get_instance_id() and _year_asked[1] == (ch.get_instance_id() if ch != null else 0) and _year_asked[2] == hour and _year_asked[3] == town:
+		return _year_said
 	var why := TownFeast.trouble(TownFeast._town(session, ch)) if ch != null else ""
-	return why if why != "" else ("dark" if TownWorld.is_hungry(JK.overrides_of(session)) else "")
+	_year_asked = [session.get_instance_id(), ch.get_instance_id() if ch != null else 0, hour, town]
+	_year_said = why if why != "" else ("dark" if TownWorld.is_hungry(JK.overrides_of(session)) else "")
+	return _year_said
 
 
 ## The fair `f` in such a year: none in hunger, fire or siege; where the nights are hungry it is a day's trade under the season's own

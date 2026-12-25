@@ -16,6 +16,9 @@ const DATA_SUB := "towns/board.json"
 const PART := "board"
 const PIECE := "notice_board"
 
+var _boards: Array = []
+var _boards_of := 0
+
 
 
 static func doc() -> Dictionary:
@@ -40,9 +43,15 @@ static func boards(design: RegionDesign) -> Array:
 
 
 func part_candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
+	var d := SettlementServices.design_of(lv)
+	if d == null:
+		return []
+	if _boards_of != d.get_instance_id():
+		_boards_of = d.get_instance_id()
+		_boards = boards(d)
 	var reach := float(doc().get("reach_m", 2.6))
 	var at := Vector2(pos.x, pos.z)
-	return boards(SettlementServices.design_of(lv)).filter(func(b: Dictionary) -> bool: return (b["pos"] as Vector2).distance_to(at) <= reach) \
+	return _boards.filter(func(b: Dictionary) -> bool: return (b["pos"] as Vector2).distance_to(at) <= reach) \
 		.map(func(b: Dictionary) -> Dictionary: return {"id": b["sid"], "pos": Vector3(b["pos"].x, pos.y, b["pos"].y), "reach": reach, "bias_deg": 0.0})
 
 
