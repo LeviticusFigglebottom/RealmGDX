@@ -5,6 +5,7 @@ extends SceneTree
 ##   PW2  from its spot to each thing an act is done at, and back to the spot
 ##   PW3  by the hooks `way` in to `inside`, up its stairs, and out again the same way
 ##   PW4  a man is not held by what is round it: from 3 m off its left side, he gets to its right side going round behind it
+##   PW7  the same way in when everything a card offers there has been done and has left its mark
 ##   PW6  where the land falls away under it, to the front and to the side: from below, up to its spot and to each act's thing
 ##   PW5  planted: a wall across the way in is told
 ## Run: godot --headless --fixed-fps 60 --path game --script res://tests/wild/test_place_bodies_walk.gd [-- kinds=windmill lane=w say=1]
@@ -53,7 +54,7 @@ func _run() -> void:
 	for kind: String in PoiBody.rows():
 		if (not only.is_empty() and kind not in only) or (a.has("lane") and String(a["lane"]) != String(PoiBody.row(kind)["lane"])):
 			continue
-		for i in 2:
+		for i in int(a.get("seeds", "2")):
 			await _one(kind, 11 + i * 101)
 			if i == 0 and String(PoiBody.row(kind).get("lay", "level")) == "level" and String(PoiBody.row(kind).get("ground", "level")) not in PoiBody.CROSSINGS:
 				await _hang(kind)
@@ -179,6 +180,33 @@ func _one(kind: String, seed_v: int) -> void:
 	for q: Vector2 in [Vector2(-half.x - 1.5, -half.y - 1.5), Vector2(half.x + 1.5, -half.y - 1.5), Vector2(half.x + 1.5, 0.0)]:
 		round_ok = round_ok and await _go(Vector3(q.x, 0, q.y), 0.35, 8.0 + half.length() * 1.6) <= 0.6
 	_gate("PW4 " + tag, round_ok, "round behind it", str(A.global_position.snappedf(0.1)))
+	(u["node"] as Node).queue_free()
+	await physics_frame
+	if not ins.is_empty():
+		await _when_done(kind, seed_v, tag)
+
+
+## PW7: what he did there has left something standing (a stack of kindling, a gift): the way in is free all the same.
+func _when_done(kind: String, seed_v: int, tag: String) -> void:
+	var did := {}
+	for h: Dictionary in _hooks((PoiBody.make(PoiBody.spec_of(kind, seed_v, "temperate_meadow", "hearthfolk"), false)), "act"):
+		did[String(h["kind"]).get_slice(":", 1)] = 0
+	var spec := PoiBody.spec_of(kind, seed_v, "temperate_meadow", "hearthfolk")
+	(spec["marks"] as Dictionary)["did"] = did
+	var made := PoiBody.make(spec, false)
+	var u := PoiBodyStand.build(made, false, null, null, 100.0)
+	root.add_child(u["node"])
+	(u["node"] as Node3D).position.y = PoiBodyStand.LIFT_M
+	await physics_frame
+	var sp := PoiBody.spot_of(kind)
+	await _put(Vector3(sp.x, 0.6, sp.y))
+	var stuck := ""
+	for h: Dictionary in _hooks(made, "way") + _hooks(made, "inside"):
+		await _go(h["pos"])
+		if not _is_at(h["pos"]):
+			stuck = "at %s, wanted %s" % [A.global_position.snappedf(0.1), (h["pos"] as Vector3).snappedf(0.1)]
+			break
+	_gate("PW7 " + tag, stuck == "", "in by its way when all is done that can be done there", stuck)
 	(u["node"] as Node).queue_free()
 	await physics_frame
 
