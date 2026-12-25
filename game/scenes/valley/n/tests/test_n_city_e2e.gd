@@ -11,7 +11,7 @@ extends SceneTree
 ##   CE9 CURFEW   a war's curfew: one of the watch tells him to go in, and an hour later the next takes a fine, once a night
 ##   CE8 FIRE     the Chronicle's own fire in the city (lit by a deed, by code): a house in flames, people with buckets, he among them by E
 ##   CE5 QUARTER  a keeper in the fine quarter asks more for the same thing than one in the poor (where the city has both)
-##   CE6 KEPT     F5 and F9 in the city: the same day, the same people in the same places, but those whose house has burnt since, who live next door; a week on, it lives again
+##   CE6 KEPT     F5 and F9 in the city: the same day, the same people in the same places, but those whose house or whose tavern has burnt since; a week on, it lives again
 ## Planted: N_CITY_PLANT=seven_to_six (the plain day): CE1 red.
 ##   REALM_REGION=1 godot --headless --path game --script res://scenes/valley/n/tests/test_n_city_e2e.gd [-- preset=old_empire seed=1]
 
@@ -465,6 +465,9 @@ func _stands() -> Dictionary:
 	return out
 
 
+const RING_M := 10.0               # the crowd stands up to 5 m round a fountain or a stand (SettlementCrowd._spot): two places in one ring
+
+
 func _kept() -> void:
 	await hour_to(20.0)
 	var c: Vector2 = rec["pos"]
@@ -495,19 +498,27 @@ func _kept() -> void:
 	# What the fire of CE8 has ruined is seen in ruins after a load (FC): its people live next door then. Everybody else has the same day.
 	var stood1 := _stands()
 	var burnt: Array = stood0.keys().filter(func(b9: String) -> bool: return not String(stood0[b9]).contains(" ruin,") and String(stood1.get(b9, "")).contains(" ruin,"))
-	var hit := func(k: String) -> bool: return (before[k] as Array).any(func(p: Array) -> bool: return String(p[1]).trim_prefix("b:") in burnt)
+	# A business out of a ruin opens in the next free house (CT): whoever works there, or drinks there, has another door in his day. But only a
+	# burnt house may have lost its business, and no more doors may have opened than were lost: a fire once moved five.
+	var shops1 := TownCity.shops_of(tl, v, sid)
+	var lost: Array = shops0.keys().filter(func(b5: String) -> bool: return shops1.get(b5, "") != shops0[b5])
+	var opened: Array = shops1.keys().filter(func(b6: String) -> bool: return shops0.get(b6, "") != shops1[b6])
+	var moved := lost.all(func(b7: String) -> bool: return b7 in burnt) and opened.size() <= lost.size()
+	print("NOTE businesses out of the ruins: %s, opened in %s" % [lost, opened])
+	var hit := func(k: String) -> bool:
+		return (before[k] as Array).any(func(p: Array) -> bool: return String(p[1]).trim_prefix("b:") in burnt) \
+			or (now.get(k, []) as Array).any(func(p2: Array) -> bool: return String(p2[1]).trim_prefix("b:") in opened)
 	var housed := burnt.all(func(b9: String) -> bool: return String(stood1[b9]).contains(", 0 live there"))
 	print("NOTE in ruins since: %d houses, %d people" % [burnt.size(), before.keys().filter(hit).size()])
 	# Where nobody stands inside another (SettlementCrowd._room), who comes later steps aside. A guest from a burnt house has other places to
-	# go, so a few who come after him in the list stand a step or five from where they stood, at the same thing in the same hour: 5 of 562 in
+	# go, so a few who come after him in the list stand elsewhere in the ring round the same thing in the same hour (RING_M): 5 of 562 in
 	# FC's run (INBOX_N, 25 December 09:43 UTC). That is no other day. More than one in fifty, or anybody at another thing, is.
-	var aside := before.keys().filter(func(k: String) -> bool: return not hit.call(k) and not _same_day(before[k], now.get(k, [])) and _same_day(before[k], now.get(k, []), 5.0)).size()
+	var aside := before.keys().filter(func(k: String) -> bool: return not hit.call(k) and not _same_day(before[k], now.get(k, [])) and _same_day(before[k], now.get(k, []), RING_M)).size()
 	print("NOTE a few steps aside: %d of %d" % [aside, before.size()])
-	var same: bool = now.size() == before.size() and housed and aside * 50 <= before.size() and (not burnt.is_empty() or aside == 0) \
-		and before.keys().all(func(k: String) -> bool: return hit.call(k) or _same_day(before[k], now.get(k, []), 5.0))
+	var same: bool = now.size() == before.size() and housed and moved and aside * 50 <= before.size() and (not burnt.is_empty() or aside == 0) \
+		and before.keys().all(func(k: String) -> bool: return hit.call(k) or _same_day(before[k], now.get(k, []), RING_M))
 	if not same:
 		print("NOTE before %s\nNOTE after  %s" % [st0, str([tw().day, SettlementTalk.crowd_of(v).sky_asks]).left(900)])
-		var shops1 := TownCity.shops_of(tl, v, sid)
 		for bid: String in shops0.merged(shops1):
 			if shops0.get(bid, "") != shops1.get(bid, ""):
 				print("NOTE house %s was a %s, is a %s" % [bid, shops0.get(bid, "-"), shops1.get(bid, "-")])

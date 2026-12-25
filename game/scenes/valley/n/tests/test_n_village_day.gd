@@ -6,7 +6,8 @@ extends SceneTree
 ##   VD3 NIGHT    from ten to five nobody is out of doors, but the last table on its way home from the inn at eleven (VILLAGE_EVENING.md)
 ##   VD4 KEPT     a feast has most of the place on the green at six; a sorrow has them stand together at half past eleven, and the fields empty
 ##   VD5 WHERE    `whereabouts` says of everybody what the crowd has them do, now and for an hour to come, and that they sleep at two
-##   VD7 DOORS    between eight and five at least six doors of ten have somebody behind them at every hour but one at the well
+##   VD7 DOORS    between eight and five at least six doors of ten have somebody behind them at every hour but one at the well (the keeper in his inn is
+##                behind its door: he was not counted, and with his wife at the stable of an evening the house passed for empty)
 ##   VD8 KEEPERS  every house of the village with a card that is no dwelling has a resident of the village to keep it, and at three he is at its door
 ##   VD6 SAME     the same day twice is the same
 ##   VD9 LANTERN  in a village (no smaller place) one man goes from door to door with a lantern from nine to two, seen at three doors at least
@@ -218,7 +219,7 @@ func _run() -> void:
 			for ri in folk.size():
 				var hrs := CityDay.hours_of_day(folk[ri], ri, tw.ctx, tw.day)
 				for h5 in range(8, 18):
-					if hrs[h5][0] == "home" and in_house.has(hrs[h5][1]) and not h5 in in_house[hrs[h5][1]]:
+					if hrs[h5][0] in ["home", "inn"] and in_house.has(hrs[h5][1]) and not h5 in in_house[hrs[h5][1]]:
 						in_house[hrs[h5][1]] = (in_house[hrs[h5][1]] as PackedInt32Array) + PackedInt32Array([h5])
 			var by_door := PackedStringArray()
 			for h6 in range(8, 18):
