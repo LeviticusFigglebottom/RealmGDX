@@ -1,0 +1,37 @@
+"""One-off: writes to member containers in functions that workers reach, in classes whose objects are shared. No lock on the lines above."""
+import sys,re,os
+from collections import defaultdict
+R='.'      # the root of a clone, run from there; sys.path.insert(0,R+'/tools/op_lint'); sys.argv=['x']
+import op_lint
+old=set(open(sys.argv[1]).read().split()) if len(sys.argv)>1 else set()
+w,hits,reached,n,blind=op_lint.scan(R+'/game',R+'/gdx/extension_api.json')
+KIND=re.compile(r'Dictionary|Array|Packed')
+by=defaultdict(list)
+for f,why in reached.items():
+    by[(f.cls.path, f.cls.label())].append((f,why))
+out=[]
+for (path,lab),fs in by.items():
+    if any(k in '/'+path for k in ('/tests/','/tools/')): continue
+    src=open(os.path.join(R,'game',path),encoding='utf-8-sig').read().split('\n')
+    cls=fs[0][0].cls
+    names=set(cls.vars)
+    if not names: continue
+    starts=sorted(set(i for i,l in enumerate(src) if re.match(r'\s*(static )?func |^\S',l)))
+    for f,why in fs:
+        i=f.line-1
+        if not re.match(r'\s*(static )?func',src[i]): continue
+        ind=len(src[i])-len(src[i].lstrip())
+        j=i+1
+        local=set(re.findall(r'(\w+)\s*(?::|,|\))',src[i]))
+        lock=False
+        while j<len(src) and (not src[j].strip() or len(src[j])-len(src[j].lstrip())>ind):
+            l=src[j].split('#')[0]
+            if '.lock()' in l: lock=True
+            if '.unlock()' in l: lock=False
+            m=re.match(r'\s*var (\w+)',l)
+            if m: local.add(m.group(1))
+            m=re.search(r'(?:^\s*|[:;]\s*)(?:self\.)?(\w+)(\[[^=]*\]\s*[-+*/]?=[^=]|\.(append|append_array|push_back|resize|erase|clear|merge|remove_at|insert|sort|pop_back|pop_front)\()',l)
+            if m and m.group(1) in names and m.group(1) not in local and not lock:
+                out.append((path,j+1,f.name,l.strip()[:110],str(why)[:110]))
+            j+=1
+for o in sorted(set(out)): print('%s:%d  %s | %s   <- %s'%o)
