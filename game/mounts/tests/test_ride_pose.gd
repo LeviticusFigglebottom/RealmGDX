@@ -313,8 +313,8 @@ func _run() -> void:
 					up_off = off
 					up_where = "%s at %.2f, from the seat %s" % [sd, way, q]
 				up_n += 1
-				if OS.has_environment("MOUNT_TRACE") and i % 4 == 0:
-					print("   TR %.2f %s from the seat %s, %.2f off" % [way, sd, q, off])
+				if i % 3 == 0:
+					printerr("  [FAIL] TR %.2f %s from the seat %s, %.2f off" % [way, sd, q, off])
 	_told("MOUNT")
 	_ok("MOUNT", "both hands are on the saddle until he is over it", up_n > 60 and up_off < 0.12, "%d readings, %.3f m off at the worst: %s" % [up_n, up_off, up_where])
 	var seat := hb.seat_world()
