@@ -138,9 +138,9 @@ func _run() -> void:
 				if TownElection.next_day(int(f["day"])) <= int(f["day"]) + 1:
 					clash.append([cid, f["day"]])
 	_ok("FA8", clash.is_empty() and fairs == 1120, "no fair is ever an election day or the eve of one, in 28 years of ten cultures", str(clash.slice(0, 4)))
-	# The council sits on the evening before each seventh day, which is market day's own: every fair has one, so the hours must part.
+	# The council sits on the evening before each seventh day, which is market day's own: a fair on a market day has one (every fair, till a feast's went to its feast), so the hours must part.
 	var sits_from := float(TownCouncilHall.cfg().get("from_hour", 17))
-	_ok("FA9", evenings == fairs and TownFair._hour("until") <= sits_from, "the council sits on a fair's evening too, and never before the games are over", "%d of %d fairs; games until %d:00, council from %d:00" % [evenings, fairs, TownFair._hour("until"), int(sits_from)])
+	_ok("FA9", evenings > 0 and TownFair._hour("until") <= sits_from, "the council sits on many a fair's evening too, and never before the games are over", "%d of %d fairs; games until %d:00, council from %d:00" % [evenings, fairs, TownFair._hour("until"), int(sits_from)])
 	_ok("FA8p", TownElection.next_day(int(TownElection.next_day(5000)) - 1) <= int(TownElection.next_day(5000)), "planted: a fair on an election's eve would be caught")
 
 	var said_two: Array = []

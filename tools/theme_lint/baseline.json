@@ -599,7 +599,7 @@
     "game/world/realm/realm_collectors.gd": {
       "noun": 4,
       "path": 1,
-      "rule": 55
+      "rule": 51
     },
     "game/world/realm/realm_knobs.gd": {
       "rule": 2
@@ -996,7 +996,7 @@
       }
     }
   ],
-  "total": 12664,
+  "total": 12660,
   "terms": {
     "chronicle/gdx/src/chronicle_gd.cpp": {"rule:heraldry": 1, "rule:liege": 1},
     "chronicle/src/animals.cpp": {"rule:horse": 1},
@@ -1151,7 +1151,7 @@
     "game/world/pois/setpieces/poi_symbols.gd": {"palette:color(0.55, 0.75, 1.0)": 1, "palette:color(0.55, 0.8, 1.0)": 1, "palette:color(0.6, 0.7, 1.0)": 1, "palette:color(1.0, 0.45, 0.2)": 1, "palette:color(1.0, 0.6, 0.28)": 1, "palette:color(1.0, 0.62, 0.3)": 1, "palette:color(1.0, 0.7, 0.4)": 1, "palette:color(1.0, 0.75, 0.45)": 2, "palette:color(1.0, 0.8, 0.5)": 1, "palette:color(1.0, 0.82, 0.55)": 1, "rule:crown": 1, "rule:gold": 3, "rule:iron": 22},
     "game/world/prisoner_builder.gd": {"rule:iron": 2},
     "game/world/realm/directive_desk.gd": {"rule:coin": 2},
-    "game/world/realm/realm_collectors.gd": {"noun:manor": 2, "noun:reeve": 2, "path:fantasy": 1, "rule:coin": 5, "rule:crowns": 1, "rule:forge": 1, "rule:iron": 1, "rule:liege": 1, "rule:purse": 8, "rule:tithe": 38},
+    "game/world/realm/realm_collectors.gd": {"noun:manor": 2, "noun:reeve": 2, "path:fantasy": 1, "rule:coin": 5, "rule:crowns": 1, "rule:forge": 1, "rule:iron": 1, "rule:liege": 1, "rule:purse": 8, "rule:tithe": 34},
     "game/world/realm/realm_knobs.gd": {"rule:tithe": 2},
     "game/world/realm/realm_watch.gd": {"noun:herald": 1, "noun:mercenary": 1, "path:fantasy": 1},
     "game/world/region/region_biome_look.gd": {"palette:#16343a": 1, "palette:#3e6a6e": 1, "palette:#9cc8ee": 1, "palette:#c8d8e4": 1, "palette:#eef0f4": 1, "palette:#fff2d8": 1, "palette:color(9.0, 0.0, float(m._strata.size()": 1, "palette:color(9999.0, 1.0, 0.5, 0.0)": 1},

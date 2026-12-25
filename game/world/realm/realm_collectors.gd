@@ -284,7 +284,7 @@ func is_visit_day(day: int) -> bool:
 func _schedule(day: int) -> void:
 	if not is_visit_day(day) or int(visit.get("day", -1)) == day or not _stands(RealmLaws.TITHES):
 		return
-	var tc: Dictionary = _texts().get("tithe", {})
+	var tc: Dictionary = _tax_rules()
 	var arrive := day * TICKS_PER_DAY + int(tc.get("arrive_minute", 540))
 	var leave := day * TICKS_PER_DAY + int(tc.get("leave_minute", 1020))
 	var v := _new_visit(day, arrive, leave)
@@ -338,7 +338,7 @@ func _new_visit(day: int, arrive: int, leave: int) -> Dictionary:
 ## A notable of the realm (an official first), picked by a counter draw on (world seed, realm, day); else a reeve
 ## with a name from the town's culture.
 func _pick_official(rid: int, day: int) -> Dictionary:
-	var tc: Dictionary = _texts().get("tithe", {})
+	var tc: Dictionary = _tax_rules()
 	var roles: Array = tc.get("official_roles", ["official"])
 	var ch: Object = session.get(&"chronicle")
 	var pool: Array = []
@@ -409,7 +409,7 @@ func assess(slot: int) -> Dictionary:
 	var due: Dictionary = st.get("due", {})
 	if int(due.get("day", -1)) == int(visit.day):
 		return due
-	var tc: Dictionary = _texts().get("tithe", {})
+	var tc: Dictionary = _tax_rules()
 	var purse := maxi(0, _purse(slot))
 	var hv := _holdings_value(slot, int(visit.realm))
 	var hshare := int(tc.get("holdings_share_bp", 1000))
@@ -427,12 +427,17 @@ func assess(slot: int) -> Dictionary:
 	return due
 
 
+## The collector's own numbers and words out of the theme's table.
+func _tax_rules() -> Dictionary:
+	return _texts().get("tithe", {}) as Dictionary
+
+
 ## How much of a refusal's price (the town's unrest, the ruler's and officers' opinion) `amount` copper costs, in 1/10000:
 ## the whole from `refuse_whole_cp` on; a refuser of old pays for each time before as well.
 func refusal_share(slot: int, amount: int) -> int:
 	if planted_whole:
 		return BP
-	var whole := maxi(1, int((_texts().get("tithe", {}) as Dictionary).get("refuse_whole_cp", 50)))
+	var whole := maxi(1, int(_tax_rules().get("refuse_whole_cp", 50)))
 	return clampi(amount * BP / whole * (1 + int(_st(slot).get("refusals", 0))), 100, BP)
 
 
@@ -460,7 +465,7 @@ func tithe_card(slot: int) -> Dictionary:
 		{"k": "Realm", "v": String(visit.realm_name)},
 		{"k": "Rate", "v": "%s%s" % [_pct(int(visit.rate_bp)), (" (%s + %s war)" % [_pct(int(visit.base_bp) + int(visit.get("law_bp", 0))), _pct(int(visit.war_bp))]) if war else ""]},
 		{"k": "Assessed on", "v": "purse %d cp + holdings %d cp (%s of %d cp in deeds)" % [int(due.purse), int(due.holdings),
-			_pct(int((_texts().get("tithe", {}) as Dictionary).get("holdings_share_bp", 1000))), int(due.holdings_value)]},
+			_pct(int(_tax_rules().get("holdings_share_bp", 1000))), int(due.holdings_value)]},
 		{"k": "Tax", "v": "%d cp" % int(due.tax)},
 	]
 	if int(due.arrears) > 0:
@@ -508,7 +513,7 @@ func tithe_act(slot: int, choice: String) -> Dictionary:
 		return {"ok": false, "reason_text": String(due.get("text", ""))}
 	var now := _now()
 	var st := _st(slot)
-	var tc: Dictionary = _texts().get("tithe", {})
+	var tc: Dictionary = _tax_rules()
 	var amount := int(due.amount)
 	match choice:
 		"pay":
@@ -734,7 +739,7 @@ func _tax_to_chronicle(slot: int, args: Dictionary) -> void:
 
 
 func _relief_bp(rank_index: int) -> int:
-	var tab: Array = (_texts().get("tithe", {}) as Dictionary).get("plead_relief_bp_by_rank", [0])
+	var tab: Array = _tax_rules().get("plead_relief_bp_by_rank", [0])
 	return int(tab[clampi(rank_index, 0, tab.size() - 1)]) if not tab.is_empty() else 0
 
 

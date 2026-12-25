@@ -65,6 +65,7 @@ class Walker extends RefCounted:
 var ask: Dictionary = {}
 var asks: Array = []             # tests: {role, at_tick} each time a player was stopped
 var _asked_visit := -1           # the visit day the collector has already come across for
+var _walking_off := false        # the card closes because he walked off: the refusal speaks for itself
 var host: Node = null
 var walkers: Dictionary = {}          # id -> Walker
 var spawned_total := 0

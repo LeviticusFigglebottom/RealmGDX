@@ -9671,7 +9671,7 @@
     "error.spell.unknown_form": "You have not learned that shape yet.",
     "error.spell.unknown_school": "You have not learned that school yet.",
     "hud.goal.shop": "Look in at {shop}, which is yours: the prices, the hands and the till.",
-    "hud.goal.war": "{realm} is at war with {foe}. {who}, by the training yard, signs men on.",
+    "hud.goal.war": "{who} signs men on by the training yard. {realm} is at war with {foe}.",
     "ledger.section.character.attributes": "What you are made of",
     "ledger.verb.raise_attribute": "Raise",
     "new_game.reign.away": "{ruler} lives in another town than the capital, and you begin there.",

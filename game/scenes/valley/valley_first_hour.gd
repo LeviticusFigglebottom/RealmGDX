@@ -609,7 +609,8 @@ static func whole(g: String, cap: int) -> String:
 
 
 ## "A Land at War" (experiences.json `begins`: at_war): until he has put his hand to a roll the goal is the man who calls for hands
-## (QA V10: the board and the Flagon it named know of no war). "" in every other journey, and where no banner is at war.
+## (QA V10: the board and the Flagon it named know of no war). He comes first in the line: with long names only the first sentence
+## has room (`whole`), and then the line said that there is a war and not what to do. "" in every other journey, and where no banner is at war.
 static func war_goal(p_host: Node, slot: int) -> String:
 	var s: Variant = p_host.get(&"session")
 	var j: Variant = (s as Object).get(&"journey") if s != null else null
