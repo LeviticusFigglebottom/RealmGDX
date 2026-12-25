@@ -5,19 +5,21 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 **2026-12-25 03:14 UTC: new session started** (the lead's newest order). f34e10a4e is already in Z's batch 7 2e92facd4, so I work on that sha: branch `claude/cloud-n-keepers`. First the stalls lit and laden without a keeper, then MQ's three hamlets by the hour.
 
 ## Handoff, eighth session (25 December): start here
-**READY for Z: `claude/cloud-n-on9` = `593acd6794eedd183fb650b829d3da40f7b2bfa5`** = batch 9 7952693af + everything of N below, the clash with X in `settlement_people.gd` settled. No `chronicle/` change of N's; `--import`. It takes the place of every sha named under it.
+**READY for Z: `claude/cloud-n-on9` = `5c1eb843cb206da3d7c1b4d4803c5d93218f1bfd`** = batch 9 c233796f3 + everything of N below, the clash with X in `settlement_people.gd` settled. No `chronicle/` change of N's; `--import`. It takes the place of every sha named under it.
 
 | Branch | sha | What |
 | --- | --- | --- |
 | `cloud-n-keepers` | cc0374522, in batch 9; now cc4cfb92e | stalls with their keepers, villages by the hour, quest marks; the rest of CE6 since |
 | `cloud-n-horses` | 41ee18b86 | the horse market, on cc4cfb92e |
-| **`cloud-n-on9`** | **593acd679** | both on batch 9: take this one |
+| **`cloud-n-on9`** | **5c1eb843c** | both on batch 9: take this one |
 
 - **CE6, the whole truth.** On cc0374522 I called it cured and it was not: my green run had no house in ruins yet. What was left: a guest from a burnt house took his host's shop, hands of other shops changed places, and somebody was sent to mind a shop in a ruin. On cc4cfb92e the whole city suite is **10 of 10** with twelve houses in ruins. CE6 now leaves out the 58 people whose own house or shop had burnt, for they rightly live next door; everybody else must have the same day to a hand's breadth. `test_n_city_day` CD9 asks the same in a minute, with planted faults.
 - **The horse market** (`n/HORSE_MARKET.md`): two horses in a village, three in a town, beside the road on the market day; a hand down her legs, bought, ridden away, sold back for about half.
-- **Green on cloud-n-on9:** `test_n_villages_e2e` 6, `test_n_horse_market_e2e` 5 (both on 593acd679); on 6e8a1af82, one test row earlier: `test_n_city_day` 18, `test_n_village_day` 9 (seeds 1, 2), `test_n_stalls` 6 (near, seeds 1 and 3), settlement people 20.
+- **Z's red in the horse market, cured:** the road post stands wherever the road comes in, and its key took the bought horse's (HE3; HE5 followed). The row and the place where she is led out keep 5.5 m from it now.
+- **Green on cloud-n-on9 5c1eb843c:** `test_n_horse_market_e2e` 5 of 5 in three worlds (seeds 1, 3, 5), `test_n_horse_market` 5; on 593acd679 `test_n_villages_e2e` 6; on 6e8a1af82, one test row earlier: `test_n_city_day` 18, `test_n_village_day` 9 (seeds 1, 2), `test_n_stalls` 6 (near, seeds 1 and 3), settlement people 20.
 - **Green on the N branches alone:** city by keys 10 of 10 (cc4cfb92e), stalls on five seeds and in the wide country, roles 19, WE's horses 65, N's horse 13, duties 10, and what stands below.
 - **Not run on the joined tree:** the city by keys, WE's horse suite, stalls on seeds 2, 4, 5, `data_tools_ci`; a GPU anywhere.
+- **A world may have no horse market:** where every place is a hamlet (old_empire, seed 2) there is none; `test_n_horse_market_e2e` says so and stops.
 - **For CT:** a shop in a ruin still has its card (`TownSizes.from_record` passes buildings of role "ruin"); nobody stands there now.
 - **Next, for whoever is N:** the list is done and nothing is begun. What the lead sees on real frames (a covered stall at dusk, people with tools, the row of horses) comes first.
 
