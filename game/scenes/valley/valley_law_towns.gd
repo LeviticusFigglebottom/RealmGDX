@@ -310,6 +310,8 @@ func places(sid: int) -> Dictionary:
 	var c: Vector2 = tw.rec["pos"]
 	var out := {"sid": sid, "town": SettlementServices.place_name(tw.rec)}
 	var taken: Array = []
+	for n: int in [2, 3]:                 # lane N: the horse market's rail on its day (in Variador the pen stood among the horses)
+		taken.append_array(TownHorses.rail_of(tw.rec, n).map(func(h: Dictionary) -> Vector2: return h["pos"]))
 	for want: Array in [["cell", "gaol"], ["fence", "fence"]]:
 		var d := duty(sid, String(want[1]))
 		var house := _building(tw, String(d.get("building_id", ""))) if bool(d.get("ok", false)) else {}
