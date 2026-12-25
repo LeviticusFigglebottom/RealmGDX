@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 268 to go**, GT7, 2026-12-25 05:50 UTC. claude/cloud-z-batch9 **dca0b2f01** since 05:45 UTC (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 267 to go**, GT7, 2026-12-25 05:52 UTC. claude/cloud-z-batch9 **dca0b2f01** since 05:45 UTC (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **31 green, 13 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 25 suites.
+- **32 green, 13 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 26 suites.
 
 - **For DG and Z: `test_dg_country_build_e2e` was red once on batch 7 (the first house at (258, 30, -376) did not go up whole, all else followed) and green the second time: 1 of 2, not a steady fault. `test_dg_hold_e2e` is red on batch 7, green on DG's own trees;** hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). It runs again alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
@@ -113,3 +113,4 @@
 | test_dg_ways_unit | b94740585 | pass | 189 | 3.0 | 0 |
 | test_earth_ground | b94740585 | pass | 40 | 3.0 | 0 |
 | test_dg_works_e2e | b94740585 | pass | 271 | 5.4 | yes |
+| test_every_card | b94740585 | pass | 608 | 4.2 | yes |
