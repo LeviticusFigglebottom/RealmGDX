@@ -1629,13 +1629,13 @@ func _step_site_commit(run: SiteRun) -> void:
 
 
 func _drop_site_out(run: SiteRun) -> void:
-	for kid: Node in run.out.get("kids", []):
-		if is_instance_valid(kid) and kid.get_parent() == null:
-			kid.free()
+	for kid: Variant in run.out.get("kids", []):                 # untyped: what a load has freed already may not be assigned to a Node
+		if is_instance_valid(kid) and (kid as Node).get_parent() == null:
+			(kid as Node).free()
 	for nk: String in ["node", "body"]:
-		var n: Node = run.out.get(nk)
-		if n != null and is_instance_valid(n) and n.get_parent() == null:
-			n.free()
+		var n: Variant = run.out.get(nk)
+		if is_instance_valid(n) and (n as Node).get_parent() == null:
+			(n as Node).free()
 	run.out = {}
 
 
