@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 265 to go**, GT7, 2026-12-25 06:20 UTC. claude/cloud-z-batch9 **dca0b2f01** since 05:45 UTC (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 263 to go**, GT7, 2026-12-25 06:22 UTC. claude/cloud-z-batch9 **dca0b2f01** since 05:45 UTC (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **33 green, 13 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 28 suites.
+- **34 green, 13 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 30 suites.
 
 - **For DG and Z: `test_dg_country_build_e2e` was red once on batch 7 (the first house at (258, 30, -376) did not go up whole, all else followed) and green the second time: 1 of 2, not a steady fault. `test_dg_hold_e2e` is red on batch 7, green on DG's own trees;** hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). It runs again alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
@@ -20,6 +20,13 @@
     - CHECK FAIL planted: the same said by another on that day is found
     - TEST camp_days_e2e FAIL (88 checks, 1 failed)
 - `test_camp_pay_e2e` [b9474058] rc 1, 384 s, 0 SCRIPT ERROR, peak 3903 MB, 2 beside at start
+    - CHECK FAIL P6: and every one shuts
+    - CHECK FAIL P6: a page opens with F1
+    - CHECK FAIL P6: and every one shuts
+    - CHECK FAIL P6: of 679 lines that may be called across the camp none names coin, drawn or not { "A copper says that crow goes first.": "copper" }
+    - CHECK FAIL planted: one coin word put back among them is found
+    - TEST camp_pay_e2e FAIL (57 checks, 5 failed)
+- `test_camp_pay_e2e` [dca0b2f0] rc 1, 413 s, 0 SCRIPT ERROR, peak 3971 MB, 2 beside at start
     - CHECK FAIL P6: and every one shuts
     - CHECK FAIL P6: a page opens with F1
     - CHECK FAIL P6: and every one shuts
@@ -116,3 +123,4 @@
 | test_dg_works_e2e | b94740585 | pass | 271 | 5.4 | yes |
 | test_every_card | b94740585 | pass | 608 | 4.2 | yes |
 | test_homes_enter | dca0b2f01 | pass | 155 | 4.1 | yes |
+| test_horse_ride | dca0b2f01 | pass | 48 | 3.0 | yes |
