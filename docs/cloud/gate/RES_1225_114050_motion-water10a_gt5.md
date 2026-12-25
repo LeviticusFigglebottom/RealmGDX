@@ -7,3 +7,6 @@
 | test_every_script_loads | PASS | 255 | 3.0 | 0 | 0 |
 | test_n_water_rules | PASS | 313 | 4.1 | 0 | 1 |
 | test_n_water_e2e | PASS | 1015 | 4.8 | 0 | 2 |
+
+## Notes
+- All three green on this machine, the drowning among them (test_n_water_e2e, 1015 s).
