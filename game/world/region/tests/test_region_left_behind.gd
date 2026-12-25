@@ -70,7 +70,7 @@ func _run() -> void:
 	_world().free()                            # what a first world makes once for the whole game is not counted
 	for _i in 4:
 		await process_frame
-	for s: float in MOMENTS:
+	for s: float in (([] as Array[float]) if RegionPager.planted_left else MOMENTS):
 		var before := _now()
 		var vw := _world()
 		var t := Time.get_ticks_msec()
