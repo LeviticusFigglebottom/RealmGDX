@@ -1,6 +1,6 @@
-# Result 1225_042014_weapons-slopesP1 (part, 1 to come, by GT6)
+# Result 1225_042014_weapons-slopesP1 (complete, by GT6)
 - branch: claude/prod-living-waters @ 857a8862; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 5 red, 1 to come**; SCRIPT ERROR lines: 270; leak or orphan lines: 1
+- **4 pass, 5 red, 0 to come**; SCRIPT ERROR lines: 270; leak or orphan lines: 3
 
 Taken by GT6, 25 December 04:21 UTC.
 
@@ -21,6 +21,7 @@ The two rows with rc -15 I stopped myself. All six run once more with only that 
 | test_river_fall (voxel_call_mended) | 857a8862 | pass | 68 | 3.6 | 0 |
 | test_old_jetty (voxel_call_mended) [--fixed-fps 60] | 857a8862 | **FAIL** rc=1 | 389 | 4.1 | 0 |
 | test_settlement_dress (voxel_call_mended) | 857a8862 | pass | 72 | 2.6 | 0 |
+| test_yard_animals (voxel_call_mended) | 857a8862 | pass | 86 | 4.1 | 0 |
 | test_every_script_loads (voxel_call_mended) | 857a8862 | pass | 116 | 2.8 | 0 |
 
 **test_post_rail** @ 857a8862 (rc=1, 66 s)
