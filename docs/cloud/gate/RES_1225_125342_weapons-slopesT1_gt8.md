@@ -1,4 +1,4 @@
-# Result 1225_125342_weapons-slopesT1_gt8 (part, 1 to come, 16:00 UTC, by GT8)
+# Result 1225_125342_weapons-slopesT1_gt8 (final, 19:05 UTC, by GT8)
 - branch: claude/prod-living-waters@efe32363; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -69,5 +69,5 @@ SUMMARY 19/19
 
 **test_settlement_doors is not run here:** its one row stands on the base 992b54be too (1225_152237).
 
-
 **FREE, 19:02 UTC: test_home_land was not begun by GT8; its other suites are answered here.**
+
