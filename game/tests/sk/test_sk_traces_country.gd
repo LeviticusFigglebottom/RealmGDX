@@ -3,6 +3,7 @@ extends "res://tests/sk/test_sk_old_rites_country.gd"
 ## Set, said here: the seed; a staff bought with coin given him; Frost known and a Frost Dart written at the table; he is set down at each place;
 ## the sky is made dry or wet by hand; the clock is let run to the hour.
 ##   TC1  Flame into a meadow of the country burns the grass off: the ground is bare there (planted: in the rain it does not take)
+##   TC1b two dozen long patches: each step works out one, and what the dearest cost
 ##   TC2  Frost on the country's own river: it bears him over deep water, and is kept as a ford
 ##   TC3  Flame by night on a high place's spot lights a watch-fire; its card said so before; by it he is warm (planted: Tide lights nothing)
 ##   TC4  an hour or two later people speak of all three, and an innkeeper tells him of one in words
@@ -15,7 +16,7 @@ extends "res://tests/sk/test_sk_old_rites_country.gd"
 func _end(j: Dictionary) -> void:
 	await LJ.finish(self, j)
 	print("sk_traces_country: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 7 else 0)
+	quit(1 if fails > 0 or checks < 8 else 0)
 
 
 func _tr() -> SpellTraces:
@@ -161,6 +162,22 @@ func _run() -> void:
 	var o := SpellTraces.at(row) if not row.is_empty() else Vector2.INF
 	_gate("TC1", there and planted == 0 and not row.is_empty() and o.distance_to(Vector2(ahead.x, ahead.z)) < 2.5 and _bare_now(Vector3(o.x, 0.0, o.y)) and _tr().burnt.size() > 20 and _plants_at(_tr().burnt) <= 0,
 		"Flame burns the grass of a meadow", "at %s there %s; in the rain %s; then %s, %s, %d columns bare, plants on them %d" % [m, there, wet.get("why"), r1.get("ok"), _tr().last, _tr().burnt.size(), _plants_at(_tr().burnt)])
+
+	# many patches at once: what one step costs
+	_tr().step_us = 0
+	var many := {}
+	for i in 23:
+		var q := Vector3(m.x + float(i % 6) * 1.7, 0.0, m.y + 10.0 + float(i / 6) * 9.0)
+		q.y = float(v.world.ground_y_at(q.x, q.z))
+		many[_tr().burn(slot, "wave", q, Vector3.BACK)] = true
+	await create_timer(3.0).timeout
+	var t0 := Time.get_ticks_usec()
+	var mm := SpellTraces.tiles(v.world, (_tr()._patch.values()[-1] as Dictionary)["black"], 0.0)
+	var draw_us := Time.get_ticks_usec() - t0
+	_gate("TC1b", _of_kind("scorch").size() == 24 and _tr()._patch.size() == 24 and mm.instance_count > 60 and _tr().step_us < 25000 and draw_us < 25000, "two dozen patches are worked out one a step",
+		"%d rows %d patches, dearest step %d us, one drawn %d us (%d squares) on this machine" % [_of_kind("scorch").size(), _tr()._patch.size(), _tr().step_us, draw_us, mm.instance_count])
+	_tr().rows().assign([row])
+	await create_timer(1.0).timeout
 
 	# the river
 	var bank := _bank()

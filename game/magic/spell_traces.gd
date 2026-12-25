@@ -17,13 +17,16 @@ const LOOK_S := 0.5
 const COL_M := 0.25                      # a column of the ground's plants (GroundCarpet)
 const GROWS := ["open", "lush", "dry", "verge", "forest", "wheat"]     # GroundCarpet.habitat: what can burn
 const MINUTES_PER_DAY := 1440
+const GREEN_STEP_MIN := 360              # a patch greens four times a day
+const OUT_M := 90.0                      # a burnt patch is drawn this near the player
 
 var last: Dictionary = {}                # tests: the last trace laid, or why there was none {ok, kind, why, row}
 var burnt: Dictionary = {}               # Vector2i column -> true, as the carpet was last told
 var _lv: WeakRef = null
 var _t := 0.0
-var _sig := 0                            # the rows and the hour the ground was last dressed by
-var _views: Dictionary = {}              # row key -> Node3D
+var _patch: Dictionary = {}              # a burnt row's key -> {cols, black, step, view}: worked out one a step, never all at once
+var _views: Dictionary = {}              # the fires that burn: key -> Node3D
+var step_us := 0                         # tests: the dearest step so far
 var _carpet := 0
 
 
@@ -177,19 +180,8 @@ static func still_black(d: float, days: float) -> bool:
 	return d <= 1.0 - clampf((days - from) / maxf(0.01, num("scorch", "days", 5.0) - from), 0.0, 1.0)
 
 
-## The bare columns of every patch as it is now: column -> days old.
-func black(tick: int) -> Dictionary:
-	var out := {}
-	var shapes: Dictionary = rules("scorch").get("shapes", {})
-	for r: Dictionary in rows():
-		if String(r["kind"]) != "scorch":
-			continue
-		var days := days_old(r, tick)
-		var cols := columns(r, shapes.get(String(r["form"]), {}))
-		for c: Vector2i in cols:
-			if still_black(float(cols[c]), days):
-				out[c] = days
-	return out
+static func _key(r: Dictionary) -> String:
+	return "%d:%d:%s:%d" % [r["x_cm"], r["z_cm"], r["form"], r["yaw_mrad"]]
 
 
 # ------------------------------------------------------------------ the ford
@@ -391,7 +383,7 @@ func tick(dt: float) -> void:
 		return
 	_t = 0.0
 	var all := rows()
-	if all.is_empty() and burnt.is_empty() and _views.is_empty():
+	if all.is_empty() and _patch.is_empty() and _views.is_empty():
 		return
 	var t := now()
 	for i in range(all.size() - 1, -1, -1):
@@ -403,64 +395,114 @@ func tick(dt: float) -> void:
 	_dress_fires(all, t)
 
 
-## The carpet hears of the burnt columns when they change: a new patch, a quarter of a day's growing, another carpet, another journey.
+## The burnt patches: at most one is worked out a step (new, or a quarter of a day greener), then the carpet hears of the
+## columns that changed. Each is drawn by itself, while a player is near and the ground under it stands.
 func _dress_ground(all: Array, t: int) -> void:
 	var w := _world()
 	if w == null:
 		return
+	var began := Time.get_ticks_usec()
+	var want := {}
+	for r: Dictionary in all:
+		if String(r["kind"]) == "scorch":
+			want[_key(r)] = r
+	var changed := false
+	for k: String in _patch.keys():
+		if not want.has(k):
+			_undraw(_patch[k])
+			_patch.erase(k)
+			changed = true
+	for k: String in want:
+		var r: Dictionary = want[k]
+		var step := (t - int(r["tick"])) / GREEN_STEP_MIN
+		var p: Dictionary = _patch.get(k, {})
+		if not p.is_empty() and int(p["step"]) == step:
+			continue
+		if p.is_empty():
+			p = {"cols": columns(r, (rules("scorch").get("shapes", {}) as Dictionary).get(String(r["form"]), {})), "at": at(r), "view": null}
+			_patch[k] = p
+		p["step"] = step
+		p["days"] = float(step * GREEN_STEP_MIN) / MINUTES_PER_DAY
+		var left := {}
+		for c: Vector2i in p["cols"]:
+			if still_black(float(p["cols"][c]), float(p["days"])):
+				left[c] = true
+		p["black"] = left
+		_undraw(p)
+		changed = true
+		_t = LOOK_S                                  # the next one on the next frame
+		break
 	var carpet := int(w.ground_carpet.get_instance_id()) if is_instance_valid(w.ground_carpet) else 0
-	var sig := [t / 360, carpet, all.filter(func(r: Dictionary) -> bool: return String(r["kind"]) == "scorch")].hash()
-	if sig == _sig:
-		return
-	_sig = sig
-	var is_now := black(t)
-	var fresh := {}
-	for c: Vector2i in is_now:
-		if not burnt.has(c) or carpet != _carpet:
-			fresh[c] = true
-	var back := {}
-	for c: Vector2i in burnt:
-		if not is_now.has(c):
-			back[c] = true
-	_carpet = carpet
-	burnt = is_now
-	if carpet != 0:
-		w.ground_carpet.burn_ground(burnt, fresh, back)
-	_draw_black(w)
+	if changed or carpet != _carpet:
+		var is_now := {}
+		for k: String in _patch:
+			is_now.merge(_patch[k]["black"])
+		var fresh := {}
+		for c: Vector2i in is_now:
+			if not burnt.has(c) or carpet != _carpet:
+				fresh[c] = true
+		var back := {}
+		for c: Vector2i in burnt:
+			if not is_now.has(c):
+				back[c] = true
+		_carpet = carpet
+		burnt = is_now
+		if carpet != 0:
+			w.ground_carpet.burn_ground(burnt, fresh, back)
+	else:
+		_draw_one(w)
+	step_us = maxi(step_us, Time.get_ticks_usec() - began)
 
 
-## The black on the ground: one flat square a column, one MultiMesh for all patches. Dark at first, brown as it greens.
-func _draw_black(w: ValleyWorld) -> void:
-	var had: Variant = _views.get("black")
-	if is_instance_valid(had):
-		(had as Node).queue_free()
-	_views.erase("black")
-	if burnt.is_empty() or DisplayServer.get_name() == "headless" or lv() == null or not lv().is_inside_tree():
+func _undraw(p: Dictionary) -> void:
+	if is_instance_valid(p["view"]):
+		(p["view"] as Node).queue_free()
+	p["view"] = null
+
+
+## Draws one near patch that is not drawn yet, and lets go of those he has left behind.
+func _draw_one(w: ValleyWorld) -> void:
+	var a := SpellField.of(lv())._actor(int(lv().get(&"local_slot")))
+	if a == null or DisplayServer.get_name() == "headless" or not lv().is_inside_tree():
 		return
+	for k: String in _patch:
+		var p: Dictionary = _patch[k]
+		var o: Vector2 = p["at"]
+		var d := o.distance_to(Vector2(a.global_position.x, a.global_position.z))
+		if is_instance_valid(p["view"]):
+			if d > OUT_M * 1.25:
+				_undraw(p)
+		elif d < OUT_M and not (p["black"] as Dictionary).is_empty() and w.ground_live_at(o.x, o.y):
+			var mi := MultiMeshInstance3D.new()
+			mi.name = "SpellScorch"
+			mi.multimesh = tiles(w, p["black"], float(p["days"]))
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			lv().add_child(mi)
+			p["view"] = mi
+			return
+
+
+## The black on the ground: one flat square a column, a patch one MultiMesh. Dark at first, brown as it greens.
+static func tiles(w: ValleyWorld, cols: Dictionary, days: float) -> MultiMesh:
 	var tile := BoxMesh.new()
 	tile.size = Vector3(COL_M, 0.03, COL_M)
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 1.0
 	tile.material = mat
-	var cols: Array = burnt.keys().filter(func(c: Vector2i) -> bool: return _grows(w, c))
+	var on: Array = cols.keys().filter(func(c: Vector2i) -> bool: return _grows(w, c))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	mm.mesh = tile
-	mm.instance_count = cols.size()
-	for i in cols.size():
-		var c: Vector2i = cols[i]
+	mm.instance_count = on.size()
+	var old := days / maxf(0.1, num("scorch", "days", 5.0))
+	for i in on.size():
+		var c: Vector2i = on[i]
 		var p := Vector2(float(c.x) + 0.5, float(c.y) + 0.5) * COL_M
 		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(p.x, w.ground_y_at(p.x, p.y) + 0.004, p.y)))
-		var k := VoxelVolume.hash3(c.x, 3, c.y)
-		mm.set_instance_color(i, Color(0.035, 0.031, 0.028).lerp(Color(0.13, 0.095, 0.06), clampf(float(burnt[c]) / maxf(0.1, num("scorch", "days", 5.0)) + k * 0.25, 0.0, 1.0)))
-	var mi := MultiMeshInstance3D.new()
-	mi.name = "SpellScorch"
-	mi.multimesh = mm
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	lv().add_child(mi)
-	_views["black"] = mi
+		mm.set_instance_color(i, Color(0.035, 0.031, 0.028).lerp(Color(0.13, 0.095, 0.06), clampf(old + VoxelVolume.hash3(c.x, 3, c.y) * 0.25, 0.0, 1.0)))
+	return mm
 
 
 ## The watch-fires that burn now: a pile of wood, the flame, its light and smoke. The node stands headless too (tests).
@@ -470,7 +512,7 @@ func _dress_fires(all: Array, t: int) -> void:
 		if is_lit(r, t):
 			want["fire:" + String(r["place"])] = r
 	for k: String in _views.keys():
-		if k != "black" and not want.has(k):
+		if not want.has(k):
 			if is_instance_valid(_views[k]):
 				(_views[k] as Node).queue_free()
 			_views.erase(k)
