@@ -1,6 +1,6 @@
-# Result 1225_053556_worldgen_gt6 (part, 1 to come, by GT6)
+# Result 1225_053556_worldgen_gt6 (complete, by GT6)
 - branch: claude/prod-worldgen-kept @ 3b0d1ee1; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **1 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_country_kept, test_wild_country_nests, test_wild_country_places, 05:39 UTC. **What is not named here is free.**
 The row of the roads and the river in test_country_kept will be red here again by the halves (RES_1225_052511_worldgen_gt6.md); what counts is that no other line is.
@@ -13,6 +13,7 @@ The row of the roads and the river in test_country_kept will be red here again b
 |---|---|---|---|---|---|
 | test_country_kept | 3b0d1ee1 | **FAIL** rc=1 | 331 | 4.8 | 0 |
 | test_wild_country_nests | 3b0d1ee1 | **FAIL** rc=1 | 439 | 4.8 | 0 |
+| test_wild_country_places | 3b0d1ee1 | pass | 939 | 5.0 | 0 |
 
 **test_country_kept** @ 3b0d1ee1 (rc=1, 331 s)
 ```
