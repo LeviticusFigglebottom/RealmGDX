@@ -212,13 +212,8 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 			hi = maxf(hi, ys[i])
 			hs.append(ys[i])
 		var by_road := clampf(t.road_edge(mid.x, mid.y) - road_at, -6.0, 6.0) * 0.15
-		var hill := 0.0
-		if bool(row(kind).get("in_hill", false)):                # what comes out of the land has its back to the higher ground
-			for i in 5:
-				hill += (hs[i] - hs[20 + i]) / 5.0
-			hill = 1.5 * clampf(hill, -2.5, 2.5)
 		# What stands in its way only counts against it: a way that is behind already is not asked for that, the dearest question.
-		if (hi - lo) * (1.0 if open else 4.0) + (3.0 if k >= 16 else 0.0) - by_road - hill > best_s + 0.001:
+		if (hi - lo) * (1.0 if open else 4.0) + (3.0 if k >= 16 else 0.0) - by_road > best_s + 0.001:
 			continue
 		var way := crossed(t, mid, half, yaw)                    # a road, water, a house
 		if way > 0:
@@ -236,7 +231,11 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 			s += 60.0                                            # too steep to walk up into, though it lies as the land lies
 			clear = false
 		s += (hi - lo) * (1.0 if open else 4.0)
-		s -= hill
+		if bool(row(kind).get("in_hill", false)):                # what comes out of the land has its back to the higher ground
+			var up := 0.0
+			for i in 5:
+				up += (hs[i] - hs[20 + i]) / 5.0
+			s -= 1.5 * clampf(up, -2.5, 2.5)
 		s += 3.0 if k >= 16 else 0.0
 		s -= by_road                                             # its back is to the wild
 		if s < best_s - 0.0001:
