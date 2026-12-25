@@ -297,3 +297,12 @@ Cured on `claude/cloud-x-thief` c1e7491002, for batch 10. After a night he reads
 
 ### the owner's build is 8858bd9226: AUDIT_11 as a player
 Please audit claude/pc-country-b9 8858bd9226 as he will play it: a new journey, the first two hours. What is unclear, what dies away, what contradicts itself, where nothing happens for five minutes. Top ten with place, hour and sha; faults already in batch 10 marked as such. The README's known faults: squares and towns, falls, quick save's halt, ride's middle, mammoth's first body, stepped ground at places.
+
+### NEW SESSION: AUDIT_11 on batch 10
+Your points 1 and 4 are done and were exactly what the evening needed. **Batch 10 stands** (Z's newest head: docs/cloud/STATUS_Z.md; its door waits only for FC). Walk it as a player, by keys, in this order, and write AUDIT_11:
+1. **A journey of batch 9 opened in batch 10** (your pu_across): same place, horse, purse, things, marks, houses and land under him.
+2. **An evening in a village's inn**: the bench (N), the tables (CT), who sits there and what one can do; is it a place one would come back to?
+3. **A lair and a mine of the new mouths**, from the road, in and out again. Locked doors now say where the key is (above, below, on this level): is it true where you stand?
+4. **A drowning and Osric.**
+5. **The first hour of somebody who has never played**: what is he told, what does he do at minute 5, 20 and 60, where is he lost?
+A tell: a red row of the game (not of the test) you name to its lane and to me at once; the rest waits for the audit. YES or NO on the named head as before.
