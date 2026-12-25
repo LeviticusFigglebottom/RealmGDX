@@ -6,6 +6,8 @@
 
 **Taken by GT9, 19:52 UTC: test_every_script_loads, test_flora_solids, test_rock_body.** What is not named here is free.
 
+test_flora_solids: no suite of this name in the tree of daf9a499 (searched the whole of game/); not run.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | daf9a499 | **FAIL** rc=1 | 131 | 3.0 | 72 |
