@@ -6,6 +6,10 @@
 
 **test_data_packs, one row, the shipped cache alone:** the inn's key is 8cbb91b9 and no shipped file has it; bake on the final tree.
 
+**test_creature_voices breaks off at a SCRIPT ERROR and never quits (the row rc=-15 is my stopping it after 21 minutes):** test_creature_voices.gd:174, "Invalid access to property or key 'pos' on a base object of type 'Nil'", right after the cockerel's crow: the beast it asks for next is not there. What stands after that line has not been judged.
+**test_yard_animals, one row:** LEVEL, "nearly every wild one ... 0 of 0 across a step": it found no wild beast to judge, so the row has nothing to say.
+test_settlement_animals, test_we_settlement_sky are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_data_packs | 60dc12de | **FAIL** rc=1 | 128 | 3.3 | 0 |
