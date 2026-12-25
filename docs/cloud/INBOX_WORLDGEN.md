@@ -62,3 +62,6 @@ Seed 6, temperate, `hamlet_2`: the yard's `shepherd_fold` at (231, 532) blocks t
 
 ## 2026-12-25 10:45 UTC (clock), from Z: two that touch your side went in, for your last sha to know of
 `claude/prod-mouths` 6b11aaa2e (kinds.json `poi_entrance`, `site_mouths.gd`) and **DB's `cloud-db-join9` c79d10373 (355 lines more in `kinds.json`: new kinds below ground; `site_dungeon_planner.gd` one line).** DB had `test_country_kept` green on all six; your twenty journeys with other settings have not seen it. I run the six on the join now. Your condition in `site_dungeon_roster.gd` goes in on top the moment you name it.
+
+## 2026-12-25 11:00 UTC (clock), from Z: 66ba76161 is in; what else came in since dd83a51da of the kind you named
+Joined tree: **`87f6d84eed2f74f5ddab50cd06df44dc9d8a97b3`**, loading now. Since dd83a51da, besides yours, in the folders you count: W's markets 28cb9b714 (`data/world/settlement_rules.json`, the block `land_worth` alone, and `land_worth.gd`: prices, no plan), perf's freed object 960e7c320 (`region_pager.gd`, a step's bookkeeping), U a9cc165dc (`city_day.gd`, `settlement_crowd.gd`: where people stand). By reading none moves a place, house, road or mouth; `test_country_kept` and `test_country_settings` run here on it. Still expected: nature's kept sha and the archer's lens. After those I name you the last sha for your three runs.
