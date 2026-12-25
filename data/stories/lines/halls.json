@@ -644,6 +644,8 @@
         "title": "The Long Way Home",
         "body": "{master_b} has a cup and is not drinking it. \"You spoke well. I thought so at the time.\" A thumb goes round the rim. \"Eleven of ours have gone to look for work over the hill. I tell them it is only for a season. You can say it so often that it begins to sound like a date.\""
       },
+      "town": ["Have you seen the price of {good_word}? Don't say it so loud. There's one of {guild_b} behind you.", "{guild_a} won, so {guild_a} pay for the drinks. Nobody told {guild_a}."],
+      "mark": {"at": "green", "off": [0.0, -2.8], "prop": "bench", "prompt": "Look at the empty bench", "title": "The Long Way Home", "look": "{guild_b} used to sit here at midday. Somebody has scratched a line down the middle of the bench, for the two halls. One half is worn smooth. The other is beginning to grow moss."},
       "effects": [
         {
           "do": "price",
@@ -683,6 +685,8 @@
         "title": "What It Costs",
         "body": "{master_a} bows, exactly as far as is polite. \"That hearing cost me a good deal of money. I have been working out how much, and I find I respect the sum.\" The gloves go on. \"Buy your {good_word} somewhere else for a while. I hear it's dear here.\""
       },
+      "town": ["{good_word} is dear, and I'm glad of it. Ask me again when I need {good_word}.", "{guild_b} went back to work the same morning. You could hear them. They were singing, badly."],
+      "mark": {"at": "fountain", "off": [0.0, -2.8], "prop": "crate", "prompt": "Look at the crate by the fountain", "title": "What It Costs", "look": "A crate from {guild_a}, sent to {guild_b} as the council ordered. On the lid somebody has written what it cost them, to the last copper, and under that, smaller: 'Paid. With pleasure.' The second word is crossed out."},
       "effects": [
         {
           "do": "price",
@@ -722,6 +726,8 @@
         "title": "The Middle of the Table",
         "body": "\"We still don't like them,\" says {master_a}. \"But it turns out they don't like the same people.\" There are two sorts of apron on the green, and they are carrying the same bench. \"You might have made more out of it. I hope somebody has told you that. I would have.\""
       },
+      "town": ["Two halls at one table! I was there. I'd have been there longer, but they ran out of cheese.", "They still argue about {matter}. They do it sitting down now. It's much quieter."],
+      "mark": {"at": "green", "off": [0.0, -2.8], "prop": "bench", "prompt": "Look at the middle of the bench", "title": "One Table", "look": "One of the benches from the long table. The two halls each cut their mark at their own end. Between them somebody has cut a third, small and very careful. It is a chair. You think it might be yours."},
       "effects": [
         {
           "do": "price",
@@ -774,6 +780,8 @@
         "title": "Told to Everybody",
         "body": "\"I tell it to everyone who comes through,\" says {teller}. \"I do you taller than you are. I hope that's all right.\" A look over one shoulder, from habit. \"Funny thing. The two halls had a hundred years of reasons to fight, and the one they had last week wasn't theirs.\""
       },
+      "town": ["{hand} still bows to me in the street. I don't bow back. I nod. It's killing us both.", "They want to put your name up in both halls. They can't agree which goes first."],
+      "mark": {"at": "fountain", "off": [0.0, -2.8], "prop": "stool", "prompt": "Look at the third chair", "title": "The Third Chair", "look": "The seat {hand} had at the hearing. Nobody would take it back into the hall, so it stands here. Children dare each other to sit on it. Someone has left a flower, and someone else has left a fish."},
       "effects": [
         {
           "do": "price",
@@ -830,6 +838,8 @@
         "title": "How Is the Cough?",
         "body": "{hand} asks after your chest, and seems to mean it. \"I have both their doors now, or as good as. I keep the old signs up. People like a sign.\" A coin turns over between two fingers. \"If you should ever hear of two brothers who are fond of each other, do let me know.\""
       },
+      "town": ["Is the chest better? You were very ill, I heard. On the one day. What luck.", "{hand} has bought both doors. Kept the signs, though. That's nice. Is that nice?"],
+      "mark": {"at": "fountain", "off": [0.0, -2.8], "prop": "pail", "prompt": "Look at the pot of broth", "title": "A Bad Chest", "look": "A pot of broth with your name on it, for the cough. It has been here since the hearing. It is quite cold. There is a spoon beside it, and the spoon has been stood where you can't help looking at it."},
       "effects": [
         {
           "do": "price",
@@ -865,6 +875,8 @@
         "title": "It Was True",
         "body": "\"It was true, what you said,\" says {master_b}. \"I knew it when I heard it. So did half the council, I think. You could see them working out what it would cost them to say so.\" The cup is pushed across to you. \"Next time I shall stand up as well. There's always a next time.\""
       },
+      "town": ["I thought you spoke very well. So did everybody. That's what they said, on the way home.", "It was true, wasn't it? What you told them? I only ask because nobody else will."],
+      "mark": {"at": "green", "off": [0.0, -2.8], "prop": "stool", "prompt": "Look at the overturned stool", "title": "Heard, and Thanked", "look": "Somebody in the council's hall knocked this over, getting up to agree with you. Then they looked round, and sat down again on the floor. It was put out here afterwards. Nobody has asked for it back."},
       "effects": [
         {
           "do": "price",
@@ -905,6 +917,8 @@
         "title": "Nobody Told You Wrong",
         "body": "\"Well, it's settled,\" says {teller}. \"Nobody's happy, so it must have been fair.\" There is a space at the fountain where people of one hall used to stand. \"I still say somebody ought to have talked to both of them. I said so at the time. I said so to you.\""
       },
+      "town": ["Both of them were at fault! I could have told them that. I did tell them that. To the one hall, and then to the other.", "{good_word} costs more again. It's nobody's doing. It never is."],
+      "mark": {"at": "fountain", "off": [0.0, -2.8], "prop": "tax_notice", "prompt": "Read the notice", "title": "Settled", "look": "The council's finding, nailed up: both halls at fault, and no appeal. Under it are two answers in two hands, each saying it was the other. Under those, small, in a third: 'Did nobody think to ask a stranger?'"},
       "effects": [
         {
           "do": "price",

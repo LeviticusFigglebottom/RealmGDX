@@ -164,8 +164,8 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 			var sd: Variant = chronicle.call(&"get_site_descriptor", int(d["id"]))
 			if sd is Dictionary and (sd as Dictionary).has("culture"):
 				var ci := int((sd as Dictionary)["culture"])
-				if ci >= 0 and ci < HamletPlanAdapter.CULTURE_ORDER.size():
-					f["culture"] = String(HamletPlanAdapter.CULTURE_ORDER[ci])
+				if CultureRegistry.id_of(ci) != "":
+					f["culture"] = CultureRegistry.id_of(ci)
 		out[int(d["id"])] = f
 	return out
 
@@ -183,9 +183,44 @@ static func journey_inputs(session: Object, plan: Dictionary, lay_key := "") -> 
 	var poi_plan := preload("res://world/pois/setpieces/poi_setpiece_plan.gd")
 	var out := {"knobs": knobs_from(over), "poi_knobs": poi_plan.knobs_from(over),
 		"poi_sites": poi_plan.sites_from(ch, plan), "poi_events": poi_plan.events_from(ch, plan)}
+	if plan.has("wide"):
+		out["ruined"] = ruined_of(ch, plan)      # as it is today: what befell a town since is what he finds there
 	var lay := RegionLay.register(session) if lay_key != "" else null
 	# As they stood when the country was first built, not as they stand today (RegionLay).
 	out["facts"] = lay.facts(lay_key, func() -> Dictionary: return facts_from(ch, plan)) if lay != null and ch != null else facts_from(ch, plan)
+	return out
+
+
+## The share of each of the plan's towns that lies in ruins now: settlement id -> 0..1. The Chronicle counts the houses a siege, a sack or a
+## fire has ruined and nobody has mended (`ruined`), of all its households (some five souls each).
+const SOULS_A_HOUSE := 5.0
+static func ruined_of(chronicle: Object, plan: Dictionary) -> Dictionary:
+	var out := {}
+	if chronicle == null or not chronicle.has_method(&"get_settlements"):
+		return out
+	var want := {}
+	for i: Variant in (plan.get("inputs", {}) as Dictionary).get("settlement_ids", []):
+		want[int(i)] = true
+	for st: Variant in chronicle.call(&"get_settlements"):
+		var n := int((st as Dictionary).get("ruined", 0)) if st is Dictionary else 0
+		if n > 0 and want.has(int(st["id"])):
+			out[int(st["id"])] = clampf(float(n) / maxf(float(int(st.get("population", 0))) / SOULS_A_HOUSE + float(n), 1.0), 0.0, 0.8)
+	return out
+
+
+## Which of a town's homes those are: house id -> "burnt", as many as the share asks for and one at least; the same houses whenever it is
+## asked, and more of them when more is ruined. For apply_marks.
+static func ruin_marks(rec: Dictionary, share: float, s: int) -> Dictionary:
+	var out := {}
+	if share <= 0.0:
+		return out
+	var homes: Array = []
+	for b: Dictionary in rec["buildings"]:
+		if String((b.get("laid", b) as Dictionary)["role"]) == "home":
+			homes.append([RealmRng.draw_f01(s, RealmRng.hash_string(String(b["id"])) & 0x7FFFFFFF, S_PROFILE, 77), String(b["id"])])
+	homes.sort()
+	for k in mini(maxi(int(round(share * float(homes.size()))), 1), homes.size()):
+		out[homes[k][1]] = "burnt"
 	return out
 
 
@@ -1124,6 +1159,7 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 	design.entrances = plan_entrances(design)
 	var recs: Array = []
 	for pf: Dictionary in profiles(design, facts, knobs):
+		LoadTrace.tick()                 # the loading card moves on between two towns
 		var out := plan_one(design, pf, knobs)
 		# A town short of three quarters of its buildings (its lanes ran out on rough or wet ground: every pass walked,
 		# every frontage taken) is planned again reaching farther (x1.25, x1.5, then x2, its tier's reach_m stretched alike).

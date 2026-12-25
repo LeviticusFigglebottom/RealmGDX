@@ -14,6 +14,7 @@ extends RefCounted
 signal deed_recorded(rec: Dictionary)
 signal caption(text: String, kind: String)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const People := preload("res://people/valley_people.gd")
 const LandOf := preload("res://world/region/land_of.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
@@ -149,8 +150,8 @@ func join_slot(slot: int, display_name: String = "", look_phrase: String = "") -
 	ensure()
 	if slots.has(slot):
 		return int(slots[slot])
-	var nm := display_name if display_name != "" else "the stranger"
-	var pid: int = store.player_join(slot, nm, {"location": store.venue, "look_phrase": look_phrase if look_phrase != "" else "a dusty traveller"})
+	var nm := display_name if display_name != "" else ScreenWords.w("valley.deeds.the_stranger")
+	var pid: int = store.player_join(slot, nm, {"location": store.venue, "look_phrase": look_phrase if look_phrase != "" else ScreenWords.w("valley.deeds.a_dusty_traveller")})
 	store.advance_ticks(0)
 	slots[slot] = pid
 	reconcile_purse(slot)
@@ -306,7 +307,7 @@ const NEWS_PER_DAY := 2
 const NEWS_REALM_FLOOR := 0.3
 const NEWS_SALIENCE := 100
 const NEWS_CONFIDENCE := 190
-const NEWS_SKIP: Array[StringName] = [&"Deed", &"PlayerJoined", &"PlayerLeft", &"DebugNudge"]
+const NEWS_SKIP: Array[StringName] = [&"Deed", &"PlayerJoined", &"PlayerLeft", &"DebugNudge", &"SituationOpened", &"SituationClosed"]   # a situation is told as one (rumour.situation), not as an event
 ## A shock that struck the world by itself says which (chronicle InjectorKind -> the talk's subkind).
 const SHOCKS := {3: &"monster_migration", 4: &"prophet"}
 var _news_cursor := 0          # the Chronicle's event count already read (runtime: a load starts from its own count)
@@ -351,10 +352,14 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 		var ev: Dictionary = ev_v
 		var t := int(ev.get("tick", 0))
 		var k := int(ev.get("kind", 0))
-		if t <= from_tick or t > to_tick or bool(ev.get("secret", false)) or k <= 0 or k >= E.EVENT_KINDS.size() or E.EVENT_KINDS[k] in NEWS_SKIP:
+		if t <= from_tick or t > to_tick or bool(ev.get("secret", false)) or k <= 0 or k >= E.EVENT_KINDS.size() or E.EVENT_KINDS[k] in NEWS_SKIP \
+				or (E.EVENT_KINDS[k] == &"InjectorStarted" and not SHOCKS.has(int(ev.get("subkind", 0)))):   # a shock nobody has words for is not told
 			continue
-		if dialogue != null and dialogue.grammar != null and not bool(dialogue.grammar.names_kind("rumour.body", "event.%s" % E.EVENT_KINDS[k])):
+		if dialogue != null and dialogue.grammar != null and not bool(dialogue.grammar.names_kind("rumour.body", "event.%s" % E.EVENT_KINDS[k])) \
+				and (PeopleTies.news_words(String(ev.get("text", ""))) == "" or E.EVENT_KINDS[k] == &"InjectorStarted"):
 			continue                                  # nobody has words for it
+		if E.EVENT_KINDS[k] == &"Feast" and TownWorld.is_hungry(TownWorld.JK.overrides_of(session)):
+			continue                                  # kept behind barred doors there (TownFeast): nobody danced
 		var here := int(ev.get("place", 0)) == sid or int(ev.get("home", 0)) == sid
 		var founded := ValleyHamlet.founded_row(ch, int(ev.get("place", 0))) if k >= ValleyHamlet.EK_FOUNDED_PLACE else {}   # lane DG: the player's place next door is the town's talk
 		if founded.is_empty() and not living:
@@ -394,6 +399,9 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 			at = ValleyHamlet.store_place(store, int(ev.get("place", 0)), String((p.founded as Dictionary)["name"]))
 		var id: int = store.emit_event(E.EVENT_KINDS[int(ev.kind)], [], at, mag,
 			SHOCKS.get(int(ev.get("subkind", 0)), &"chronicle") if E.EVENT_KINDS[int(ev.kind)] == &"InjectorStarted" else &"chronicle", [0, 0], [cid, 0], 0, E.O_CHRONICLE, 0, int(ev.get("tick", 0)))
+		var told := PeopleTies.news_words(String(ev.get("text", "")))
+		if told != "" and E.EVENT_KINDS[int(ev.kind)] != &"InjectorStarted":   # cloud MQ (G027): the town says what happened, with its names, not "something bad"
+			store.names[id] = {"name": "someone", "first": "someone", "news": told}
 		var who: Array = [hearers[posmod(cid, hearers.size())]]
 		if bool(p.here) and hearers.size() > 1:
 			who.append(hearers[posmod(cid / 7 + 1, hearers.size())])
@@ -451,6 +459,9 @@ func update_town_pressure() -> Dictionary:
 	if granary_fire(sid):      # the Chronicle's own fires are flagged in its row; one set to the granary took its grain and was no word to anybody
 		row = row.duplicate()
 		row["fire"] = true
+	if bread_short(int(row.get("id", sid))):
+		row = row.duplicate()
+		row["bread_short"] = true
 	var tp := TownPressure.from_settlement(row, at_war)
 	store.town_pressure = int(tp.value)
 	store.season_shift = session.weather_sim.season_shift_days() if session.weather_sim != null else 0
@@ -458,6 +469,22 @@ func update_town_pressure() -> Dictionary:
 	store.town_reasons = ValleySiegeLook.reasons_for(session, (tp.reasons as Array).duplicate())   # + siege_shut: keepers in
 	_update_town_story(int(row.get("id", sid)), row, at_war, tp)
 	return tp
+
+
+## Is bread short here, or does the notice board say that people go hungry: a shortage or a famine open in the town, grain
+## scarce or dear at its market, or a shortage among the board's notices (a neighbour's too)? Nobody praises the harvest then.
+func bread_short(sid: int) -> bool:
+	var ch := session.chronicle as Object
+	if ch.has_method(&"get_active_situations"):
+		for q: Dictionary in ch.call(&"get_active_situations", sid):
+			if String(q.get("kind_token", str(q.get("kind", "")))) in ["shortage", "famine"]:
+				return true
+	if ch.has_method(&"get_settlement_prices"):
+		for g: Dictionary in (ch.call(&"get_settlement_prices", sid) as Dictionary).get("goods", []):
+			if String(g.get("theme_id", "")) == "grain" and String(g.get("band", "")) in ["scarce", "dear"]:
+				return true
+	var board := session.get(&"quest_board") as ValleyQuestBoard
+	return board != null and board.shows_hunger()
 
 
 ## What the talk and the songs of a town under realm `owner` name: {realm, ruler, enemy (while at war)}.
@@ -844,6 +871,9 @@ func _chronicle_deed(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -
 			popts["amount"] = int(opts["amount"])
 		if opts.has("pct"):
 			popts["pct"] = int(opts["pct"])
+		for k: String in ["sit_id", "caravan_id", "target_id"]:   # the situation, the cart or the creature a deed is about
+			if opts.has(k):
+				popts[k] = int(opts[k])
 		# ws4's QuestDirector.skip_settled_closed: quests closed on earlier syncs are not rebuilt on the deed's two syncs
 		# (they cost 250-350 ms each otherwise). Transitions from active are still seen, so proclamations hold.
 		var qd: Object = session.quest_director
@@ -867,7 +897,7 @@ func _chronicle_deed(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -
 
 func _last_deed_event(agent: int, deed_kind: int) -> int:
 	var best := 0
-	for id in store.events_since(0, {"kind": "Deed"}, 4096):
+	for id in store.events_since(0, {"kind": "Deed"}, 4096):  # l10n: ok (kinds of deeds, as the Chronicle files them)
 		var ev: Dictionary = store.event(int(id))
 		if int(ev.get("deed_kind", -1)) == deed_kind and not (ev.actors as Array).is_empty() and int(ev.actors[0][0]) == agent:
 			best = maxi(best, int(id))
@@ -899,14 +929,14 @@ func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable =
 	# The Theft deed moved the coin in Belorgard's ledger (keeper -> player); record() carried it into the purse. A
 	# thief nobody could name (ValleyLaw: disguised, nobody close) took it from the keeper to no one: it is added here.
 	var named := bool(rec.get("identified", true))
-	_pack_adjust(slot, 0 if named else take, 0, "Lifted from a stall", "You took %s from %s's stall." % [VoiceWords.money(take), store.first_name(keeper)])
+	_pack_adjust(slot, 0 if named else take, 0, ScreenWords.w("valley.deeds.lifted_from_a_stall"), ScreenWords.w("valley.deeds.you_took_from_s_stall", {"money": VoiceWords.money(take), "store": store.first_name(keeper)}))
 	rec["coin"] = take
 	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
 	if law != null:
 		rec["goods"] = law.lift_goods(slot, store.display_name(keeper))   # the wares go in the pack, marked stolen
 	# cloud SK: unhooded and unnamed (roguery.name_range_mult): nobody who saw stood near enough to know you.
-	var unnamed_line := " Under the hood, nobody knows your face." if law != null and law.disguised(slot) else " Nobody who saw stood near enough to know your face."
-	caption.emit("You lift %s from %s's stall." % [VoiceWords.money(take), store.first_name(keeper)] + ("" if named else unnamed_line), "deed")
+	var unnamed_line := ScreenWords.w("valley.deeds.under_the_hood_nobody_knows") if law != null and law.disguised(slot) else ScreenWords.w("valley.deeds.nobody_who_saw_stood_near")
+	caption.emit(ScreenWords.w("valley.deeds.you_lift_from_s_stall", {"money": VoiceWords.money(take), "store": store.first_name(keeper)}) + ("" if named else unnamed_line), "deed")
 	return rec
 
 
@@ -939,9 +969,9 @@ func know_night_watch(residents: Object) -> void:
 
 ## What becomes of fire put to a wet thatch, by what wetted it (cloud WE).
 const SMOULDER := {
-	&"rain": "Rain runs off the thatch. Your fire smokes, hisses and goes out. The tithe granary stands.",
-	&"soaked": "The thatch is still soaked from the rains. Your fire smokes, sulks and goes out. The tithe granary stands.",
-	&"snow": "Snow slides off the thatch onto your fire and puts it out. The tithe granary stands.",
+	&"rain": "valley.deeds.rain_runs_off_the_thatch",
+	&"soaked": "valley.deeds.the_thatch_is_still_soaked",
+	&"snow": "valley.deeds.snow_slides_off_the_thatch",
 }
 
 
@@ -959,12 +989,12 @@ func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Cal
 		var tried := record(slot, &"Vandalism", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
 			"magnitude": 0.5, "subkind": "smoulder", "place_key": "granary"})
 		tried["smoulder"] = true
-		caption.emit(ThemeData.word("granary.smoulder_" + String(why), String(SMOULDER[why])), "deed")
+		caption.emit(ThemeData.word("granary.smoulder_" + String(why), ScreenWords.w(SMOULDER[why])), "deed")
 		return tried
 	var rec := record(slot, &"Arson", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
 		"magnitude": 1.6, "subkind": "granary", "place_key": "granary", "chronicle": "burn_granary", "pct": 90})
 	var unseen := (rec.get("witnesses", []) as Array).is_empty()
-	caption.emit("Flame takes the thatch of the tithe granary." + (" Nobody saw you set it. Its light will soon show your face: be gone." if unseen else ""), "deed")
+	caption.emit(ScreenWords.w("valley.deeds.flame_takes_the_thatch_of_the") + (ScreenWords.w("valley.deeds.nobody_saw_you_set_it_its_light") if unseen else ""), "deed")
 	return rec
 
 
@@ -978,11 +1008,11 @@ func deliver_grain(slot: int, pos: Vector3, observers: Array, measures: int = -1
 	if n <= 0:
 		return {"ok": false, "error": "you carry no grain"}
 	if not free:
-		_pack_adjust(slot, 0, -n, "Grain given to the granary", "You gave %d measures of grain to the tithe granary." % n)
+		_pack_adjust(slot, 0, -n, ScreenWords.w("valley.deeds.grain_given_to_the_granary"), ScreenWords.w("valley.deeds.you_gave_measures_of_grain_to", {"n": int(n)}))
 	var rec := record(slot, &"Gift", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers,
 		"magnitude": 1.2, "subkind": "grain", "place_key": "granary", "chronicle": "deliver_grain", "amount": maxi(400, n * 400)})
 	rec["measures"] = n
-	caption.emit("You stack %d measures of grain inside the tithe granary." % n, "deed")
+	caption.emit(ScreenWords.w("valley.deeds.you_stack_measures_of_grain", {"n": int(n)}), "deed")
 	return rec
 
 
@@ -1008,7 +1038,7 @@ func bandit_slain(slot: int, combat_id: String, pos: Vector3, observers: Array =
 		store.persons[victim].death_tick = int(store.tick)
 		store._touch("persons", victim)
 	if captain:
-		caption.emit("Gorm Ironhand, captain of the crag, is dead.", "deed")
+		caption.emit(ScreenWords.w("valley.deeds.gorm_ironhand_captain_of_the"), "deed")
 	return rec
 
 
@@ -1052,14 +1082,14 @@ func band_slew_captain(slot: int, agent: int, pos: Vector3, member_id: String = 
 				break
 	var place := int(store.place_by_key(&"crag"))
 	var rec := {
-		"ok": true, "slot": slot, "kind": "Kill", "subkind": "bandit_captain", "agent": agent, "leader": leader,
+		"ok": true, "slot": slot, "kind": "Kill", "subkind": "bandit_captain", "agent": agent, "leader": leader,  # l10n: ok (kinds of deeds, as the Chronicle files them)
 		"by_band_member": member_id, "victim": victim, "witnesses": [], "event": ev_id,
 		"place": place if place != 0 else int(store.venue), "pos": pos, "tick": int(store.tick),
 		"chronicle": "kill_bandit_captain", "chronicle_ok": bool(ch_res.get("ok", false)), "chronicle_result": ch_res,
 	}
 	remember(rec)
 	deed_recorded.emit(rec)
-	caption.emit("Gorm Ironhand, captain of the crag, is dead: your war band cut him down.", "deed")
+	caption.emit(ScreenWords.w("valley.deeds.gorm_ironhand_captain_of_the_2"), "deed")
 	return rec
 
 
@@ -1156,20 +1186,27 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 		if not sheet.is_empty():
 			fine = maxi(1, law.fine_due(slot, sheet))
 	var sheet_fine := fine
+	var words := law.charge_words(slot, sheet) if law != null and not sheet.is_empty() else ""
+	if words == "":                              # no sheet: the warrant's own crime
+		words = Judge.charge_word(store, store.event(int(g.cause)))
 	dialogue.arrest_fine_fn = (func(_p: int, _c: int) -> int: return sheet_fine) if not sheet.is_empty() else Callable()
+	dialogue.arrest_charge_fn = func(_p: int, _c: int) -> String: return words
 	var r: Dictionary = dialogue.choose(pid, int(g.guard), "open" if choice == "open" else "arrest:" + choice)
 	dialogue.arrest_fine_fn = Callable()
+	dialogue.arrest_charge_fn = Callable()
 	store.advance_ticks(0)
 	var after := reconcile_purse(slot)
 	var paid := choice == "pay" and String(r.get("outcome", "")) == "fined"
 	if paid:
-		_pack_adjust(slot, 0, 0, "Paid the watch's fine", "You paid %s to %s of the watch, and the matter is closed." % [VoiceWords.money(fine), String(g.guard_name)])
+		_pack_adjust(slot, 0, 0, ScreenWords.w("valley.deeds.paid_the_watchs_fine"), ScreenWords.w("valley.deeds.you_paid_to_of_the_watch_and", {"money": VoiceWords.money(fine), "g": String(g.guard_name)}))
 	var have := after if after >= 0 else int(store.persons[pid].wealth) / E.FX_ONE
-	return {"ok": true, "guard": g, "lines": (r.get("lines", []) as Array).map(func(l): return String(l.text)),
+	return {"ok": true, "guard": g,
+		# Told on a card and in a toast, with nobody's name before it: his words only, never what he does meanwhile.
+		"lines": (r.get("lines", []) as Array).map(func(l): return BarkLabel.spoken(String(l.text))).filter(func(t: String) -> bool: return t != ""),
 		"menu": (r.get("menu", []) as Array).map(func(m): return {"id": String(m.id), "label": String(m.get("label", m.id))}),
 		"outcome": String(r.get("outcome", "")), "fine": fine, "purse_before": before, "purse": have,
 		"affordable": have >= fine, "paid": paid, "charges": sheet,
-		"charge_words": law.charge_words(slot, sheet) if law != null and not sheet.is_empty() else ""}
+		"charge_words": words}
 
 
 # ------------------------------------------------------------------ the one purse (WS5c)

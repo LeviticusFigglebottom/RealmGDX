@@ -144,10 +144,12 @@ func household(lv: Node, site: String) -> Array:
 	var r := _residents(lv)
 	if r == null:
 		return out
+	var away := ValleyFriends.away_of(lv)
 	for a: ValleyResidents.Agent in r.agents:
 		if String(a.person.get("home", "")) == site:
-			out.append({"key": a.key, "name": String(a.person.get("speaker", a.person.get("name", ""))), "zone": a.zone,
-				"asleep": bool(a.act.get("indoors", false))})
+			var gone := away.has(a.key)          # out on the road with a player: the bed is empty
+			out.append({"key": a.key, "name": String(a.person.get("speaker", a.person.get("name", ""))), "zone": "road" if gone else a.zone,
+				"asleep": not gone and bool(a.act.get("indoors", false))})
 	return out
 
 
@@ -357,7 +359,7 @@ func _keep(lv: Node, at: Vector3) -> void:
 			continue
 		var h: Dictionary = hs[site]
 		var spot := _keeper_spot(h)
-		var here := not spot.is_empty() and home_state(lv, site) == "trade" and (h["door"] as Vector3).distance_to(at) < KEEPER_DRAW_M
+		var here := not spot.is_empty() and (h["door"] as Vector3).distance_to(at) < KEEPER_DRAW_M and home_state(lv, site) == "trade"
 		if here == _at_work.has(site):
 			continue
 		if _keepers == null or not is_instance_valid(_keepers):
@@ -521,7 +523,7 @@ func knock_town(lv: Node, bid: String) -> Dictionary:
 	if h.is_empty():
 		return {}
 	var v := _town_vars(lv, h)
-	var op: Dictionary = SettlementDoors.open_for(h["door"], _cast(lv, h), int(TownLife.hour_of(lv)))
+	var op: Dictionary = SettlementDoors.open_for(h["door"], TownCity.household_today(lv, h.get("rec", {}), bid, _cast(lv, h)), int(TownLife.hour_of(lv)))
 	var open := bool(op["open"])
 	var body := word("town_nobody_home", v)
 	if open:

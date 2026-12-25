@@ -59,7 +59,7 @@ static func speaker(store: Object, id: int) -> Dictionary:
 		"faith": String(store.token(int(p.faith))), "culture": int(p.culture), "wealth_tier": tier,
 		"age_band": String(ex.get("age_band", "adult")), "sex": ["f", "m", "x"][clampi(int(p.sex), 0, 2)],
 		"health": health, "drunk": drunk, "employer": int(p.employer), "liege": int(p.liege),
-		"ambition": {"template": int(amb.template), "target": ""}, "ambition.target": ambition_target(store, id), "ambition_rival": ambition_rival(store, id),
+		"ambition": {"template": int(amb.template), "target": ""}, "ambition.target": _want(store, id, String(ex.get("key", "")), String(store.token(int(p.role)))), "ambition_rival": ambition_rival(store, id),
 		"ambition_flags": [], "household.size": 3, "household.food_days": 12,
 		"is_companion": (int(p.flags) & E.P_COMPANION) != 0, "fame": float(p.fame) / 65536.0,
 		"infamy": float(p.infamy) / 65536.0, "kin_name": kin if kin != "" else "my old mother",
@@ -85,6 +85,14 @@ static func ambition_target(store: Object, id: int) -> String:
 		return TownWorld.hope(tw, id)
 	var role := String(store.token(int((store.persons[id] as Dictionary).role)))
 	return String((w.by_role as Dictionary).get(role, w["else"]))
+
+
+## The same once the guild's seat is filled: who holds it, and those it was taken from, say so (cloud MQ, TownMatters).
+static func _want(store: Object, id: int, key: String, role: String) -> String:
+	var seat := String(store.get_meta(&"town_seat", ""))
+	if seat != "" and TownMatters.side_of(TownMatters.SEAT_ID, key) != "":
+		return TownMatters.ambition(key, role, seat)
+	return ambition_target(store, id)
 
 
 ## Whom this person has against them in it: the next living one of the guild seat's rivals, "" for everybody else.
@@ -215,6 +223,12 @@ static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 static func build(store: Object, speaker_id: int, player_id: int, memory: Object = null, overrides: Dictionary = {}) -> Dictionary:
 	var ctx := world(store, overrides)
 	ctx.speaker = speaker(store, speaker_id)
+	# What this one wants, by name (overrides.ambitions: resident key -> {target, line}; cloud MQ: the guild seat has three
+	# claimants, and each says so in words of their own).
+	var want: Dictionary = (overrides.get("ambitions", {}) as Dictionary).get(String((store.extra.get(speaker_id, {}) as Dictionary).get("key", "")), {})
+	if not want.is_empty() and not (ctx.speaker as Dictionary).is_empty():
+		ctx.speaker["ambition.target"] = String(want.get("target", ctx.speaker["ambition.target"]))
+		ctx.speaker["ambition_line"] = String(want.get("line", ""))
 	ctx.listener = listener(store, player_id, speaker_id)
 	ctx.rel = rel(store, speaker_id, player_id, memory)
 	ctx.conversation = {"turn": 0, "topic": "", "last_attitude": "none", "strikes": 0}
@@ -306,8 +320,12 @@ static func fact(store: Object, holder: int, row: Dictionary, viewer: int, gramm
 		"instrument_dramatic": "a cursed blade", "monstrous_trait": "smoke for breath", "far_place": "Mossby",
 		"victim_bond": "", "agent_id": agent, "victim_id": victim, "target_id": target,
 	}
+	var told := String((store.names.get(int(ev.id), {}) as Dictionary).get("news", ""))
+	if told != "":
+		f.news = told
+		f.kind = "event.News"
 	f.at = "here" if int(ev.place) != 0 and int(ev.place) == int(store.settlement_id) else "at %s" % String(f.place)
-	f.told = grammar == null or not grammar.has_method(&"names_kind") or bool(grammar.call(&"names_kind", "rumour.body", kind))
+	f.told = grammar == null or not grammar.has_method(&"names_kind") or bool(grammar.call(&"names_kind", "rumour.body", String(f.kind)))
 	f.glad = kind in GLAD
 	if agent != 0:
 		f.agent = _who(store, holder, agent, viewer)
@@ -348,6 +366,10 @@ static func _actor(ev: Dictionary, role: int) -> int:
 	return 0
 
 
+## What somebody holds against a rival, each with its own article: a line says "they took {subject.grievance}", never "my {...}".
+const GRIEVANCES: Array[String] = ["the money"]
+
+
 ## The `subject` scope for the people topic.
 static func subject(store: Object, speaker_id: int, subj: int) -> Dictionary:
 	var p: Dictionary = store.persons.get(subj, {})
@@ -380,7 +402,7 @@ static func subject(store: Object, speaker_id: int, subj: int) -> Dictionary:
 	var owes := (int(r.get("bonds", 0)) & E.B_DEBT) != 0 and int(store.opinion(speaker_id, subj)) < 0
 	return {"id": subj, "name": store.display_name(subj), "first": store.first_name(subj), "pron": pron, "bond": bond,
 		"relation": "cousin" if bond == "kin" else bond, "opinion": int(r.get("opinion", 0)) / 10, "owes_speaker": owes,
-		"home": "house", "death_ago": "", "pole": pole, "poles": poles,
+		"home": "house", "death_ago": "", "grievance": GRIEVANCES[0], "pole": pole, "poles": poles,
 		"quirks": store.quirk_effects(subj), "role": String(store.token(int(p.get("role", 0)))), "age_band": String(ex.get("age_band", "adult")),
 		"rival": rival}.merged(_deed_of(store, speaker_id, subj, poles))
 

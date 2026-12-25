@@ -251,6 +251,16 @@ static func card_ids(v: LivingValley) -> PackedStringArray:
 	return card.call(&"choice_ids") as PackedStringArray
 
 
+## The words under the open card's button `id`: its hint, or, when it is shut, why. "" when it is not there.
+static func hint_of(v: LivingValley, id: String) -> String:
+	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+	if card != null and bool(card.call(&"is_open")):
+		for c: Variant in (card.get(&"_spec") as Dictionary).get("choices", []):
+			if String((c as Dictionary).get("id", "")) == id:
+				return String((c as Dictionary).get("hint", ""))
+	return ""
+
+
 static func press_card(v: LivingValley, id: String) -> bool:
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card == null:
@@ -263,6 +273,26 @@ static func press_card(v: LivingValley, id: String) -> bool:
 			b.pressed.emit()
 			return true
 	return false
+
+
+## Somebody of the realm's who walks up and will not let him by without an answer (RealmArrivalsView: the bridge's toll, the
+## tithe): paid, as a man on his way does; what he cannot pay he owes, or refuses. True when there was such a question.
+static func answer_official(tree: SceneTree, v: LivingValley) -> bool:
+	var ids := card_ids(v)
+	if not ids.has("refuse") or not (ids.has("pay") or ids.has("owe")):
+		return false
+	for say: String in ["pay", "owe", "refuse"]:
+		if press_card(v, say):
+			print("  STOPPED by the realm's man => %s" % say)
+			break
+	for _i in 6:
+		await tree.process_frame
+	var view := v.get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+	if view != null and view._card != null and view._card.is_open():      # his receipt
+		view._card.dismiss()
+	for _i in 4:
+		await tree.process_frame
+	return true
 
 
 ## The yes on the forge's card (E there asks first); false when no such card is open.
