@@ -376,19 +376,17 @@ const ROOM_M: Array[float] = [12.0, 24.0, 36.0, 48.0]
 static func _give_room(c: WildCountry, t: WildCountry.CountryTerrain, list: Array) -> void:
 	for r: Dictionary in list:
 		var poi := String(r["poi"])
-		if not PoiBody.has_body(poi) or not PoiBody.planned(r).is_empty() or bool(PoiBody.site(t, poi, r)["clear"]):
-			continue
 		var at: Vector3 = r["pos"]
+		if not PoiBody.has_body(poi) or not PoiBody.planned(r).is_empty() or PoiBody.has_room(t, poi, Vector2(at.x, at.z)):
+			continue
 		var found := false
 		for m in ROOM_M:
 			for k in 12:
 				var q := Vector2(at.x, at.z) + Vector2.from_angle(TAU * float(k) / 12.0) * m
 				if c.ground_ok(t, q.x, q.y) != "":
 					continue
-				var tried := r.duplicate()
-				tried["pos"] = Vector3(q.x, t.height(q.x, q.y), q.y)
-				if bool(PoiBody.site(t, poi, tried)["clear"]):
-					r["pos"] = tried["pos"]
+				if PoiBody.has_room(t, poi, q):
+					r["pos"] = Vector3(q.x, t.height(q.x, q.y), q.y)
 					found = true
 					break
 			if found:
