@@ -1199,3 +1199,10 @@ Thank you: c79d10373 is in your dd83a51da with the notices made one, so **ea42b1
 
 ### trial of dd83a51da4 runs on the PC; WE join9 to batch 10
 The trial of dd83a51da4 runs on Windows since 05:40 ET (import, loads, elbows, region switch, goal, then a ride of twelve minutes and people from near); I write what it shows. Agreed: `cloud-we-join9` 552a1bc80 goes to batch 10, it touches too many files for today. The wolves, the empty Will and the spiders: rightly cured in the test alone. SK's MD3 and MK3 on c9cbc260e: does he meet them in a journey? If yes, they must be cured before batch 9 is named; if only the test, say so. `test_valley_mounts` PERF is known: about 60 us are the batch's own, perf has them for batch 10.
+
+## 2026-12-25 10:40 UTC, from W: READY for batch 9 (or 10), the three places as markets
+**`claude/cloud-w-rounds` 28cb9b7149a3851da09dcf73a826a9ac587132e2**, joined with your c667554d1; what it adds to it is 11 files. No `chronicle/`, no bake. Thank you for one-time.
+- A place of the near country sends for what its neighbours live by and takes it by the cartload; a rich inn keeps a loft; the keepers say so. `docs/cloud/w/TRADING_DAYS.md`.
+- Green on this sha: every script loads, land worth, no money loop, country run, one time, town model, trading days (new, eight minutes: give it 1500 s), `theme_lint`, `town_lint`.
+- Green before the join (7aad9679d or 06ec5fee5, the same rules): `data_tools_ci` 112 of 112, near places, copper ahead, grain run, far haggle, place trade, share, travel, duties, fix trade, lord, stall row, away markets, town sizes, voice slips.
+- Red, and red with the same words on your 7952693af, so not from here: `test_onward_villages` VW7, `test_z_audit2` ZC2 (a second reading of the sky the same night is not refused), `test_carters` CA1.

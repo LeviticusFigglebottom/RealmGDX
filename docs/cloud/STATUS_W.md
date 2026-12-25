@@ -1,6 +1,21 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-**2026-12-25 09:22 UTC, orders 2 and 3 are built; their lists run. Neither is READY before this page says so.**
+## HANDOFF 25 December, 10:40 UTC (newest; read this first)
+**The lead's three orders of 07:05 UTC are done.** Nothing of W runs any more.
+| Order | Where it is | State |
+| --- | --- | --- |
+| 1 luxury run | nothing to take | green on batch 9 |
+| 2 the three places as markets | `claude/cloud-w-rounds` 28cb9b7149a3851da09dcf73a826a9ac587132e2, on batch 9 c667554d1 | **READY to Z.** Suites: INBOX_Z of this hour |
+| 3 one measure of time | `claude/cloud-w-one-time` 3a339e32b | **in batch 9** |
+| A63 | `docs/cloud/w/A63_BULK.md` | the page is written, my advice is not to build; waits for the lead's word |
+
+- **Waiting for:** the lead (A63; the clock on the open road), WE (the same), CT (my changes in their files), Z (joining rounds).
+- **Not mine, seen red on plain batch 9 7952693af:** `test_carters` CA1, `test_onward_villages` VW7, `test_z_audit2` ZC2.
+- **Traps:** this machine holds two country runs at once, not three (4 to 5 GB each since batch 9). A trip takes hours now: a test that trades after one waits for morning with `ValleyOrientation.pass_minutes`, and pays the realm's collector (`_answer_the_official`) wherever he presses a key. A join can double a line without a conflict: load every script after it.
+- `claude/cloud-w-markets` is not for joining (it took generated files in and out again).
+- **Not seen on a card:** all of it is headless.
+
+**2026-12-25, orders 2 and 3 as they were built (the HANDOFF above is newer).**
 | Order | Branch | Sha | Base | State |
 | --- | --- | --- | --- | --- |
 | 1 luxury run | nothing to take | | batch 9 | green, see below |
