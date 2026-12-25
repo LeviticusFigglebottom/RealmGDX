@@ -10,6 +10,8 @@ They run on 0e188984 (the tip of claude/pc-country-on), which has 5ab585d8 in it
 - **test_wild_country_places, 7 of 8, what a player does is all green:** he finds 7 places, the gallows hill has its own key again (WC4, red this afternoon: a camp stood on the same spot), the cairn is reached (WC6, red too), the farmstead sells; no script error, never through the ground. Red is only WC0, known and with U: the plan counts "0 m of country road" and so 2 places by the road where 3 are wanted.
 - **The country's places take 1.8 to 4.5 s to plan now, 0.05 to 0.2 s before (for Y, U and perf).** From WC0's own line in every run on the hub: the eight on trees without Y's join say "4631 m of country road, planned in 51 to 197 ms"; the six with it (join8, the bodies, this candidate) say "0 m of country road, planned in 1775 to 4468 ms", 2130 ms here. So the same change lost the roads and made the plan slow; by the log of `wild_country.gd` the scenic planner of 23 and 24 December ("the whole land looked at before a bad spot is taken") is the likely place, not tried. It happens **once for a journey, not each day** (`_plan_country` keeps it by world and seed), so most likely under the loading card: some seconds more of loading rather than a stall in play. Read, not measured in the game.
 
+- test_wild_road_party is green here on 0e188984; GT9 saw it red on 5ab585d8 by a freed object in `region_pager.gd:1622`. The code is the same on both, so that is chance here and no cure: b903d0e6, which GT9 names, is still wanted.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_country_places | 0e188984 | **FAIL** rc=1 | 1112 | 4.5 | 0 |
