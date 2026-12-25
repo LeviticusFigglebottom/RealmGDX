@@ -14,6 +14,8 @@
 - For the test: leave out the cast in the town, or clear the crime after it (or answer him once).
 - Two things a player sees on that card: he says "You're wanted for illegalcasting" (one word, an id and no name of the crime), and at times "Stop right there, ...You!".
 
+**A number for perf, no verdict: test_every_place_page_hamlet peaks at 7.2 GB with the country on** (green, 181 of 181; the other country games here take 3.8 to 5.0 GB). It enters the hamlet's own scene out of a valley with its country. Killed once for memory beside two others, then run with one light game beside it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_first_rules | 4d04747b | pass | 56 | 2.7 | 0 |
