@@ -95,11 +95,21 @@ static func context(rec: Dictionary, cast: Dictionary, shops: Dictionary, seed: 
 				and int(r00.get("person", 0)) == 0 and not keeps.has(String(r00["id"])):
 			hands.append([RealmRng.draw_f01(seed, int(ctx["ent"]) * 1000 + i0, RealmRng.STREAM_PPL_SCHEDULE, SALT + 4, 0), String(r00["id"])])
 	hands.sort()
+	# Each house looks for its hand from a place in that order of its own, so that one house more or less changes nobody else's work.
+	var taken := {}
 	for b0: Dictionary in rec.get("buildings", []):
 		var id0 := String(b0["id"])
-		if shops.has(id0) and not kept.has(id0) and String(b0.get("role", "")) != INN and hands.size() > 20:
+		if shops.has(id0) and not kept.has(id0) and String(b0.get("role", "")) != INN and hands.size() - taken.size() > 20:
 			kept[id0] = true
-			keeps[String((hands.pop_back() as Array)[1])] = id0
+			var hid := ""
+			var least := INF
+			for hd: Array in hands:
+				var u0 := fposmod(float(hd[0]) - float(RealmRng.hash_string(id0) % 9973) / 9973.0, 1.0)
+				if u0 < least and not taken.has(hd[1]):
+					least = u0
+					hid = String(hd[1])
+			taken[hid] = true
+			keeps[hid] = id0
 	ctx["keeps"] = keeps
 	ctx["sellers"] = {}                # who has a stall on the square
 	for s0: Dictionary in cast.get("stalls", []):
