@@ -6,6 +6,9 @@ extends Node3D
 ##   thick enough for a man (ice_bears): a floor he walks on, pale, hard under foot, and it groans while it is young
 ##   thin (`ice.shows` up to that): it is there to be seen and heard; it cracks under him for `ice.warn_s` and says so,
 ##   and then goes: he is in cold water beside the hole and can swim and climb out as from any water
+## One rule and one voice for all the ice there is (the lead, 24 December): the pond by the weather; in a land of deep winter the slab and the
+## thin shelf that are laid out on its river (VoxelOverworld._ice_at); in the country the shore ice drawn on slack water. `kind_at` says
+## which. What bears says so once a day; what is thin carries him while it cracks, says so, and goes. Under a foot all of it is glass.
 ## A horse and a cart go by the ground's own water (HorseTerrain): the ice never carries them.
 
 const NODE_NAME := "ValleyWeIce"
@@ -13,6 +16,9 @@ const RADIUS := 17.0
 const CELL := 0.5
 const THICK := 0.3
 const COLD_BATH := 55.0
+const SHALLOW_M := 0.5
+const HOLE_M := 2.6                 # so wide round where he went in it is open water till it freezes over
+const RAFT := Vector3(1.6, 0.25, 1.6)
 const PALETTE: Array[Color] = [Color("#9cc8da"), Color("#b8dcea"), Color("#82b2c8")]
 
 var host: Node = null
@@ -23,6 +29,9 @@ var cracked := 0.0                 # seconds thin ice has been cracking under hi
 var creaks := 0
 var breaks := 0
 var last_word := ""
+var raft: StaticBody3D = null       # the piece of thin ice under his own feet, wherever thin ice is drawn
+var holes: Array = []              # [Vector2, the minute it is closed again]: in thin ice off the pond
+var lands_ice := true              # tests: false = the drawn ice of the lands is nobody's, as it was
 var _creak_in := 0.0
 var _said := -1000000
 var _white := -1
@@ -62,6 +71,42 @@ static func _num(key: String, d: float) -> float:
 	return float((WeatherActs.rules().get("ice", {}) as Dictionary).get(key, d))
 
 
+## The land's own ice at `p`, off the weather's pond: "sound", "thin" or "" (open water, or none of it drawn).
+func kind_at(p: Vector3) -> String:
+	var w := _world()
+	if w == null or not lands_ice or w.in_dungeon(p):
+		return ""
+	if w.overworld != null and int(w.overworld.stats.get("ice_boxes", 0)) > 0 and ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(Vector2(p.x, p.z)):
+		return "sound" if w.overworld.on_ice(Vector3(p.x, w.water_level, p.z)) else ("thin" if w.overworld.thin_ice(p.x, p.z) else "")
+	if w.region == null or w.region.look == null or w.region.design == null or ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(Vector2(p.x, p.z)):
+		return ""
+	var top := w.region.water_y(p.x, p.z)
+	if top < -900.0:
+		return ""
+	var slack := 1.0 - smoothstep(0.25, 0.7, w.river_current(p).length())
+	var shore := 1.0 - smoothstep(1.2, 3.4, -float((w.region.design._query_river_info(p.x, p.z) as Vector2).x))
+	return "thin" if w.region.look.shore_ice(p.x, top, p.z) * slack * shore > 0.45 else ""
+
+
+## Water worth falling into: at the very rim he goes through to the bed, and nobody need tell him to swim.
+func _deep(p: Vector3, top: float) -> bool:
+	return top - _world().ground_y_at(p.x, p.z) >= SHALLOW_M
+
+
+## The top of the water at `p`, as a foot on its ice has it.
+func _top_at(p: Vector3) -> float:
+	var w := _world()
+	if ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(Vector2(p.x, p.z)) or w.region == null:
+		return w.water_level + 0.02
+	return w.region.water_y(p.x, p.z) + 0.02
+
+
+## In a land of deep winter the mill's bay has the land's own slab: the weather lays no second one over it.
+func _slab_there() -> bool:
+	var w := _world()
+	return lands_ice and w != null and w.overworld != null and int(w.overworld.stats.get("ice_boxes", 0)) > 0
+
+
 ## "" no ice, "thin", or "sound" (it bears a man).
 static func state(from: Variant) -> String:
 	if WeatherActs.ice_bears(from, &"man"):
@@ -72,10 +117,19 @@ static func state(from: Variant) -> String:
 	return "thin"
 
 
-## Whether he stands on the ice at `p` (his feet at its top).
+## Whether he stands on the ice at `p` (his feet at its top), whosever it is.
 func carries(p: Vector3) -> bool:
+	if _on_land_ice(p) != "":
+		return true
 	return is_whole() and over_pond(p) and p.y > _top() - 0.12 and p.y < _top() + 0.5 and _world() != null \
 		and is_finite(_world().query_water_y(Vector3(p.x, _top() - 0.3, p.z)))
+
+
+func _on_land_ice(p: Vector3) -> String:
+	var k := kind_at(p)
+	if k == "" or absf(p.y - _top_at(p)) > 0.3 or k == "thin" and (raft == null or raft.collision_layer == 0):
+		return ""
+	return k
 
 
 func is_whole() -> bool:
@@ -92,10 +146,73 @@ func _physics_process(dt: float) -> void:
 		return
 	settle()
 	var a := host.get(&"player_actor") as RigActor
+	if a != null and is_instance_valid(a) and _lands(a, dt):
+		return
 	if a == null or not is_instance_valid(a) or not is_whole() or a.carrier != null or not over_pond(a.global_position) or not carries(a.global_position):
 		cracked = 0.0
 		return
 	_under(a, dt)
+
+
+## The lands' own ice under him: true when it is that he has to do with, and not the pond.
+func _lands(a: RigActor, dt: float) -> bool:
+	var s := _session()
+	var now := s.weather_sim.current_tick
+	holes = holes.filter(func(h: Array) -> bool: return int(h[1]) > now)
+	var p := a.global_position
+	var k := kind_at(p) if a.carrier == null else ""
+	var next := k
+	if a.carrier == null and k == "":                          # the step from the bank onto it
+		next = kind_at(p + Vector3(a.velocity.x, 0.0, a.velocity.z) * 0.12)
+	var here := Vector2(p.x, p.z)
+	var open := holes.any(func(h: Array) -> bool: return (h[0] as Vector2).distance_to(here) < HOLE_M)
+	var top := _top_at(p) if next != "" else 0.0
+	var holds := next == "thin" and not open and not a.in_water and p.y > top - 0.15 and p.y < top + 1.0     # a swimmer breaks through it
+	_lay(holds, Vector3(p.x, top - RAFT.y * 0.5, p.z))
+	if k == "" or absf(p.y - top) > 0.3 or k == "thin" and not holds:
+		if k != "":
+			cracked = 0.0
+		return k != ""
+	_creak_in -= dt
+	if k == "sound":
+		cracked = 0.0
+		_say("ice_holds", s)
+		return true
+	if not a.is_on_floor():
+		return true
+	if cracked == 0.0:
+		_say("ice_thin", s, true)
+	_cracks(a, dt)
+	if cracked >= _num("warn_s", 2.5):
+		holes.append([here, now + int(_num("hole_min", 180.0))])
+		_lay(false, Vector3.ZERO)
+		if _deep(p, top):
+			_goes(a, s)
+		else:                                                  # to his shins: wet boots, and a word that is true
+			breaks += 1
+			cracked = 0.0
+			_sound(&"splash", p, -6.0, 1.3)
+			s.needs.chill(a.slot, COLD_BATH * 0.3)
+			_say("ice_rim", s, true)
+	return true
+
+
+func _lay(on: bool, at: Vector3) -> void:
+	if raft == null:
+		if not on:
+			return
+		raft = StaticBody3D.new()
+		raft.name = "ThinIce"
+		raft.collision_mask = 0
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = RAFT
+		cs.shape = bx
+		raft.add_child(cs)
+		add_child(raft)
+	raft.collision_layer = 1 if on else 0
+	if on:
+		raft.global_position = at
 
 
 ## The ice as the weather has it now: there, gone, or the hole he made. `at_once`: a journey just opened.
@@ -104,7 +221,7 @@ func settle(at_once := false) -> void:
 	var w := _world()
 	if s == null or w == null or w.landscape == null:
 		return
-	var st := state(s)
+	var st := state(s) if not _slab_there() else ""
 	var hole := s.weather_sim != null and broken_until > s.weather_sim.current_tick
 	if st == "" or hole:
 		if floor_body != null:
@@ -138,6 +255,7 @@ func settle(at_once := false) -> void:
 func on_loaded() -> void:
 	broken_until = -1
 	cracked = 0.0
+	holes = []
 	_said = -1000000
 	_open_s = 0.0
 	settle(true)
@@ -167,20 +285,28 @@ func _under(a: RigActor, dt: float) -> void:
 		return
 	if cracked == 0.0:
 		_say("ice_thin", s, true)
-	cracked += dt
-	if _creak_in <= 0.0:
-		_creak(a, -2.0 + cracked * 2.0, 1.0 + cracked * 0.1)
-		_creak_in = 0.55
+	_cracks(a, dt)
 	if cracked >= _num("warn_s", 2.5):
 		_break(a, s)
 
 
+func _cracks(a: RigActor, dt: float) -> void:
+	cracked += dt
+	if _creak_in <= 0.0:
+		_creak(a, -2.0 + cracked * 2.0, 1.0 + cracked * 0.1)
+		_creak_in = 0.55
+
+
 ## It goes under him: cold water, never a silent end. The hole stays open for some hours.
 func _break(a: RigActor, s: ValleySession) -> void:
-	breaks += 1
-	cracked = 0.0
 	broken_until = s.weather_sim.current_tick + int(_num("hole_min", 180.0))
 	floor_body.collision_layer = 0
+	_goes(a, s)
+
+
+func _goes(a: RigActor, s: ValleySession) -> void:
+	breaks += 1
+	cracked = 0.0
 	_sound(&"splash", a.global_position, 0.0, 1.0)
 	_sound(&"clink_glass", a.global_position, -2.0, 0.6)
 	s.needs.chill(a.slot, COLD_BATH)

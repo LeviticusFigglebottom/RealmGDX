@@ -141,8 +141,8 @@ What a player meets now (QA PLAY_2 chaos findings 1-4, 7, 8 and round 2 item 8):
 | Theft | 4 coppers | a share of the till: 1/8 of what the keeper holds, 4..20 coppers |
 | The lock-up | "0 things back in your pack", a stale "47 hours left" after sitting it out | "Time served. Off you go." when nothing was held; sitting it out ends the sentence |
 
-Not changed, with evidence: the watch only coming at the hue and cry or the night's report (finding 5) and the curfew
-never being enforced are the watch's schedule, not the record; the fence's hours (finding 9) are right (round 2
+Not changed, with evidence: the watch only coming at the hue and cry or the night's report (finding 5; the curfew, then
+never enforced, is kept since [night.md](night.md)) is the watch's schedule, not the record; the fence's hours (finding 9) are right (round 2
 corrected it); striking townsfolk (finding 10, `living_valley.gd` `_melee_foes`: blows resolve only against combat
 encounters and the wild) is an owner decision: it would need the residents as melee targets (lock-on candidates and
 `apply_player_melee_hit` on `ValleyResidents` agents), an Assault/Wound deed through `ValleyDeeds.record` on a hit
@@ -246,3 +246,16 @@ memory: `court_witnesses` and `_remembered_by_others` do not ask today whether s
 Tests: `test_silence_rules` (numbers, control and planted faults, no walked town) and `test_life_silence` (from New
 Journey). PC: a stall just robbed, E, the card's quiet word and the talk panel with the two long rows; the panel's line
 after it; the assize card with "Will not speak".
+
+## A warrant shuts doors (SP S26)
+While a watchman holds a warrant and no hood hides him, the keepers of the market know it. By nature (`ValleyRegard.keeper_manner`): the greedy
+and the deceitful sell half as dear again, the honest and the timid will not trade at all (a hand or a word may still cross the counter), the
+rest serve and warn him. The smith gives no shift; the inn gives no room, as before. All of it ends with the warrant. Words and the price:
+`data/progression/regard.json` `keepers`. Nothing is saved: it is read from the law's own record. Test: `test_life_wanted`.
+Not there: the market page by its own key, the settlements of the country, the craft stations.
+
+## Penance (A48, for cloud CT's temple)
+`ValleyLaw.atone(slot, share := 1.0)` lowers the town's book of his infamy (`PersonStore`): by `ATONE_MOST` (0.10 of 1.0) at most, once in
+`ATONE_DAYS` (7), never while a charge is open or a sentence runs. It touches no bounty, charge or sentence. `atone_state(slot)` says beforehand whether it
+may be done and why not (`clean`, `open`, `serving`, `early` with `days`). The realms' ledger (`FactionLedger`) stays as it is. Words, card and penance are
+CT's. Saved: `atoned_day` in `PLYR` `valley_law`, optional. Test: `test_silence_rules` SR12.

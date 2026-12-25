@@ -34,6 +34,11 @@
   },
   "along_hint_one": "You go with them and are there tomorrow. They feed you.",
   "along_hint": "You go with them and are there in {days} days. They feed you. The town gets on without you.",
+  "board_clock": {
+    "one": "It will be settled by tomorrow",
+    "many": "{days} days until it is settled, with you or without",
+    "none": "It is being settled now"
+  },
   "lead_told": "{who} is asking for you: {where}.",
   "due_told": "{title}: {who} is waiting for you now: {where}.",
   "where_when": "{where}, {when}",

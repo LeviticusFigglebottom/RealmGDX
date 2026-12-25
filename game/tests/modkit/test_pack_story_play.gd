@@ -61,10 +61,10 @@ func _play() -> void:
 	# M1
 	_next_start([])
 	var own := StoryEngine.line_ids()
-	_gate("M1", own.size() == 7 and not own.has(line_id), "without the mod the game's seven lines", own)
+	_gate("M1", own.size() == 8 and not own.has(line_id), "without the mod the game's eight lines (PR's halls is the eighth)", own)
 	_next_start([PACK])
 	var with_it := StoryEngine.line_ids()
-	_gate("M1", with_it.size() == 8 and with_it.has(line_id) and StoryEngine.refused.is_empty(), "with it one more", [with_it, StoryEngine.refused])
+	_gate("M1", with_it.size() == 9 and with_it.has(line_id) and StoryEngine.refused.is_empty(), "with it one more", [with_it, StoryEngine.refused])
 
 	# M2
 	var bad: Dictionary = StoryEngine.line(line_id).duplicate(true)

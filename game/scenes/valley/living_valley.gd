@@ -221,6 +221,7 @@ func unsaved_play_s() -> float:
 
 ## "Save and leave": the quick save, or in an Ironman journey, which has none, its one own save.
 func save_before_leaving() -> Dictionary:
+	settle_fall()
 	if session != null and session.game_session != null and AutosaveManager.is_ironman_session(session.game_session):
 		return request_valley_autosave(AutosaveManager.TRIGGER_EXIT, "%s (Exit)" % session.settlement_name(), true, {"force": true, "background": false})
 	return action_quick_save(true)
@@ -235,6 +236,8 @@ func is_in_fight() -> bool:
 
 
 func request_return_to_menu() -> void:
+	if _downed_t >= 0.0 and ValleyJourneysEnd.takes(self, defeat_plan):
+		settle_fall()                      # Ironman: nobody walks out of his own death
 	if return_to_menu_callback.is_valid():
 		return_to_menu_callback.call()
 	else:
@@ -1740,9 +1743,6 @@ func _run_boot_check() -> void:
 	get_tree().quit(0 if ok else 1)
 
 
-var _ice_said := false                  # once a session: the first step onto ice that bears
-
-
 func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	if actor != null and actor.in_water:
 		return VoxelPalette.Surface.SEEP
@@ -1753,12 +1753,6 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	if ice != null and ice.carries(at):
 		return VoxelPalette.Surface.GLASS
 	var under := ValleyGround.surface_at(world, at)
-	if under == VoxelPalette.Surface.GLASS and not _ice_said and actor == player_actor and world.overworld != null and world.overworld.on_ice(at):
-		_ice_said = true
-		if hud != null:
-			hud.show_toast(String(world.overworld.home_look().wear.get("ice_line", "")))
-		if audio_bridge != null and audio_bridge.bank != null:
-			audio_bridge.bank.play_3d(&"matter_freeze", at, SoundBank.BUS_SFX, 1, 0, 0.7, -9.0)
 	if under in [int(VoxelPalette.Surface.SOIL), int(VoxelPalette.Surface.GRASS)]:      # cloud WE: what the weather left on it
 		if WeatherActs.snow01(session) >= ValleyWeRoads.SNOW_FELT:
 			return VoxelPalette.Surface.GRASS
@@ -1857,7 +1851,30 @@ func _plan_defeat() -> void:
 	var traits: Dictionary = (attacker as RigActor).traits if attacker is RigActor else {}
 	var vk := StringName(_down_info.get("victor_kind", &"bandit"))
 	defeat_plan = _ValleyDefeat.resolve(vk, traits, ov, maxi(coin, 0), hash([valley_seed, local_slot, _defeat_seq]))
+	defeat_plan = ValleyCaptive.plan(self, defeat_plan)
 	_down_info = {}
+	if session != null and session.game_session != null:
+		session.game_session.before_save = _settle_in_save
+
+
+var _in_save := false                    # a save is being taken: what the fall brings asks for none of its own
+
+func _settle_in_save() -> void:
+	_in_save = true
+	settle_fall()
+	_in_save = false
+
+
+## Cloud X: whoever saves or leaves while the hero lies there takes the fall with him. The save used to hold a man beaten
+## and unpaid: loaded, he stood up where he had fallen. True when there was a fall to settle.
+func settle_fall() -> bool:
+	if session != null and session.game_session != null and session.game_session.before_save == _settle_in_save:
+		session.game_session.before_save = Callable()
+	if _downed_t < 0.0 or _bout_lost or ValleyPassage.is_running(self):
+		return false
+	_wake_from_defeat()
+	ValleyPassage.finish(self)
+	return true
 
 
 ## Cloud T config: the down is over; carry out the plan (purse, clock, wound) and say what happened. The plan's hours
@@ -1867,6 +1884,8 @@ func _wake_from_defeat() -> void:
 		return                                 # one defeat, one consequence
 	if defeat_plan.is_empty():
 		_plan_defeat()
+	if ValleyJourneysEnd.wake(self, defeat_plan):
+		return                                 # Ironman: a fall is a death; an heir takes up the road, or the journey is over
 	var fall := DelveLive.fall_story(self, defeat_plan)   # cloud DB: a fall in a site dungeon becomes the place's story
 	if not fall.is_empty():
 		defeat_plan = fall
@@ -1882,7 +1901,45 @@ func _wake_from_defeat() -> void:
 	_rise_from_defeat(plan)
 
 
+## An Ironman journey's hero was struck down in a place that is no part of the valley (the Sunken Vault): he is brought here
+## to what that means (ValleyJourneysEnd).
+func fell_elsewhere(victor: StringName, where: String) -> void:
+	if player_actor == null or _downed_t >= 0.0:
+		return
+	player_actor._down()
+	_down_info = {"victor_kind": victor}
+	_downed_t = 0.0
+	_plan_defeat()
+	defeat_plan["place"] = where
+
+
+## The dead leave the road (ValleyJourneysEnd): out from below, whoever fought him back at his post, then `heir` puts the
+## next of the family on their feet at home.
+func rise_from_death(heir: Callable) -> void:
+	_downed_t = -1.0
+	defeat_plan = {}
+	_foes_stand_down()
+	if _in_dungeon:
+		action_toggle_dungeon(true)
+	heir.call()
+	_revive_grace_t = DEFEAT_WAKE_GRACE_S
+	_hud_last_sig = ""
+
+
+## Whoever felled him lets him be: below ground each goes back to its post (the dead stay dead, what he opened stays open),
+## in the open the camp, the pack and a lair's beasts walk home.
+func _foes_stand_down() -> void:
+	var df := _dungeon_foes()
+	if df == null:
+		df = _wild_foes()
+	if df != null:
+		df.stand_down(local_slot)
+	if combat_encounters != null and is_instance_valid(combat_encounters):
+		combat_encounters.stand_down()
+
+
 func _rise_from_defeat(plan: Dictionary) -> void:
+	_foes_stand_down()                     # while he is still among them: they are asked for by where he stands
 	_downed_t = -1.0
 	_hud_last_sig = ""
 	last_defeat = _ValleyDefeat.rise(plan, player_actor, session, local_slot)
@@ -1894,7 +1951,13 @@ func _rise_from_defeat(plan: Dictionary) -> void:
 		if String(last_defeat.get("wound_text", "")) != "":
 			hud.show_toast(String(last_defeat["wound_text"]))
 	_rising = defeat_behind_fade
-	_wake_clear_of_foes()
+	if bool(last_defeat.get("held", false)):
+		ValleyCaptive.of(self).begin(self)     # tied up in the camp of those who felled him (valley_captive.gd)
+		_revive_grace_t = DEFEAT_WAKE_GRACE_S
+		last_defeat["woke"] = "held"
+		last_defeat["woke_at"] = player_actor.global_position
+	else:
+		_wake_clear_of_foes()
 	_rising = false
 
 
@@ -1959,8 +2022,6 @@ func _wake_clear_of_foes() -> void:
 			to.y = float(world.ground_y_at(to.x, to.z)) + 0.1
 			world.teleport_player(player_actor, to)
 			player_actor.velocity = Vector3.ZERO
-	if combat_encounters != null and is_instance_valid(combat_encounters):
-		combat_encounters.stand_down()
 	_revive_grace_t = DEFEAT_WAKE_GRACE_S
 	last_defeat["woke"] = woke
 	last_defeat["woke_at"] = player_actor.global_position
@@ -2098,7 +2159,7 @@ func _process(dt: float) -> void:
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
-		var near_h := (not _in_dungeon) and player_actor.global_position.distance_to(hearth_w) < 4.5
+		var near_h := (not _in_dungeon) and (player_actor.global_position.distance_to(hearth_w) < 4.5 or ValleyWorks.of(self).near_hearth(player_actor.global_position))  # lane DG: or a fire he built
 		var amb_temp := 8.0 if _in_dungeon else WeatherActs.air_c(session)
 		var rain_lvl := 0.0
 		if (not _in_dungeon) and session.weather_sim != null and (session.weather_sim.weather_state in ["rain", "storm"]):
@@ -2693,7 +2754,7 @@ func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Diction
 	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
 		fl_opts["label"] = label
-	if bool(fl_opts["background"]) and autosave_manager.can_trigger_now():   # a sleep's save is read behind its card
+	if bool(fl_opts["background"]) and (bool(fl_opts.get("force", false)) or autosave_manager.can_trigger_now()):   # a sleep's save is read behind its card
 		var held := session.game_session
 		if ValleyPassage.hold_save(self, func() -> void: _flush_autosave(held, fl_opts)):
 			return {"ok": true, "code": "", "saved": false, "deferred": false, "started": true, "error": ""}
@@ -2961,6 +3022,9 @@ func site_dungeon_prompt() -> String:
 	if slot < 0:                    # the barrow is no roster site: its lord's things first (cloud DB), then its end and its way out
 		if not _in_dungeon or world == null or player_actor == null:
 			return ""
+		var below := ValleyWaysDown.below_prompt(self)      # cloud PR: what somebody above asked him to bring
+		if below != "":
+			return below
 		var lords: String = world.barrow.words_at(player_actor.global_position) if world.barrow != null else ""
 		return lords if lords != "" or world.barrow_end == null else world.barrow_end.prompt(player_actor.global_position)
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
@@ -2980,6 +3044,8 @@ func at_way_out(pos: Vector3) -> bool:
 ## True when something was in reach.
 func site_dungeon_interact() -> bool:
 	var slot := site_dungeon_slot_here()
+	if slot < 0 and ValleyWaysDown.below_use(self):
+		return true
 	if slot < 0:
 		if world.barrow != null and world.barrow.interact(self, player_actor.global_position, local_slot):
 			return true                # cloud DB: the lord's things
@@ -3435,7 +3501,10 @@ func interact_candidates() -> Array:
 	out.append_array(ValleyRoadTravel.of(self).interact_candidates(pos))   # W travel: counting house, ferry, the road's party
 	out.append_array(ValleyLordWorks.of(self).interact_candidates(pos))   # W lord play: tax notice, levy, wall works
 	out.append_array(ValleyLand.of(self).interact_candidates(pos))  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
+	out.append_array(ValleyEarth.of(self).interact_candidates(pos))  # lane DG: out of a pit too deep to climb
+	out.append_array(ValleyWorks.of(self).interact_candidates(pos))  # lane DG: the doors, beds and fires players built
 	out.append_array(ValleyNeeds.of(self).interact_candidates(pos))  # lane N needs: the well, the river, the hatch, the healer
+	out.append_array(ValleyHamlet.of(self).interact_candidates(pos))  # lane DG: the hearth of the player's place
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
 		var sp := SettlementServices.of(self).point_near(pos)
@@ -3515,7 +3584,7 @@ func interact_prompt() -> String:
 	if _in_dungeon:
 		var lying := valley_gear.candidate(player_actor.global_position) if valley_gear != null and player_actor != null else {}
 		return "[@interact] Take up %s" % String(lying["name"]) if not lying.is_empty() else site_dungeon_prompt()
-	return String(key_use().get("words", ""))
+	return ValleyThiefLife.with_steal(self, String(key_use().get("words", "")))      # cloud X stealth: "[T] Lift something" beside it
 
 
 ## The interact key's one rule above ground (QA audit 1 item 3): what E does and the words the HUD shows for it, read
@@ -3589,12 +3658,16 @@ func pick_words(t: Dictionary) -> String:
 			return RealmArrivalsView.prompt_for(t)
 		ValleyLife.KIND:
 			return ValleyLife.of(self).prompt(self, t)
-		"w_travel", "w_lord":
+		"w_travel", "w_lord", "works":  # lane DG: works
 			return String(t.get("prompt", ""))
 		"land":  # lane N land
 			return ValleyLand.prompt_for(t)
+		"earth_out":                                # lane DG
+			return ValleyEarth.of(self).prompt_for(t)
 		"needs":  # lane N needs
-			return ValleyNeeds.of(self).prompt_of(String(t.get("ref", ""))) + (RealmLawLife.well_suffix(self) if String(t.get("ref", "")) == "well" else "")
+			return ValleyNeeds.of(self).healer_said(ValleyNeeds.of(self).prompt_of(String(t.get("ref", "")))) + (RealmLawLife.well_suffix(self) if String(t.get("ref", "")) == "well" else "")
+		ValleyHamlet.KIND:  # lane DG
+			return ValleyHamlet.of(self).prompt()
 		"theme_site":
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""
@@ -3679,10 +3752,16 @@ func use_interact_target(t: Dictionary) -> bool:
 			return ValleyRoadTravel.of(self).interact(t)
 		"w_lord":
 			return ValleyLordWorks.of(self).interact(t)
+		"works":  # lane DG: a door, a bed or a fire somebody built
+			return ValleyWorks.of(self).interact(t)
 		"land":  # lane N land
 			return ValleyLand.of(self).interact(t)
+		"earth_out":                                # lane DG
+			return ValleyEarth.of(self).interact(local_slot, t)
 		"needs":  # lane N needs
 			return ValleyNeeds.of(self).interact(t)
+		ValleyHamlet.KIND:  # lane DG
+			return ValleyHamlet.of(self).interact(t)
 		"theme_site":
 			var tsu := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsu != null and tsu.interact(String(t.ref))
@@ -3695,7 +3774,6 @@ func action_context_interact() -> void:
 	if player_actor == null or world == null or player_actor.is_down():     # (the HUD shows no prompt then)
 		return
 	var pos := player_actor.global_position
-	var seen := hud.prompt_text() if hud != null and hud.is_prompt_visible() else ""      # what stood on the screen when he pressed
 	if hud != null:
 		hud.ask_prompt_now()               # the words asked anew in the moment of the key
 	if _in_dungeon:
@@ -3721,9 +3799,20 @@ func action_context_interact() -> void:
 		&"rest":
 			ValleyRest.of(self).ask_inn()  # lane N time (QA audit 1 item 8): the room is asked for on a card, by night only
 		&"forge":
-			if hud != null and seen != String(u["words"]):
-				return                 # it takes six hours at once: never before its words were seen (at the edge of reach they come up only now)
-			action_forge_shift()   # lane X: once a day, takes its hours, says why when refused
+			action_forge_ask()     # lane X: once a day; the hours and the pay are asked on a card (SP S16)
+
+
+## E at the forge: six hours are never taken unasked. A card says the hours, the pay and when he is done; the yes is
+## action_forge_shift. Worked already today: the old toast says when again.
+func action_forge_ask() -> void:
+	var dl := session.deeds if session != null else null
+	if dl != null and ValleyRegard.keeper_manner(session, local_slot, dl.store, dl.person_by_key("orin_forge")) != "":      # SP S26
+		if hud != null:
+			hud.show_toast(ValleyRegard.keeper_line("smith", ""))
+		return
+	var life := ValleyLife.of(self).provider("skills") as ValleySkillsLife
+	if life == null or not life.ask_shift(self):
+		action_forge_shift()
 
 
 ## A shift at the smithy's forge, as the HUD's "Work at the Smithy" offers it. The session's router holds the one
@@ -3835,6 +3924,7 @@ func action_quick_save(quiet := false) -> Dictionary:
 		if hud != null:
 			hud.show_toast("This journey keeps itself: there is no quick save in Ironman.")
 		return err_res
+	settle_fall()
 	ValleyPassage.finish(self)             # a defeat's hours are whole before they are written
 	var save_summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
@@ -4009,6 +4099,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.toggle_help()
 	elif _action_pressed(event, &"interact"):
 		action_context_interact()
+	elif _action_pressed(event, &"steal"):
+		ValleyThiefLife.of(self).steal_key(self)      # cloud X stealth
 	elif _action_pressed(event, &"swap_weapon"):
 		action_cycle_weapon_slot(1)
 	elif _action_pressed(event, &"use_quick_item"):
@@ -4290,11 +4382,15 @@ func action_equip_weapon_in_slot(
 func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	if weapon_loadout == null or player_actor == null or not is_instance_valid(player_actor):
 		return
-	var st := weapon_loadout.get_active_loadout()
-	var mv := weapon_loadout.get_active_moveset()
+	var digger := ValleyEarth.of(self).hand(local_slot)      # lane DG: a spade or a pick in hand
+	var tool_load := digger.loadout() if digger != null else null
+	var st := weapon_loadout.get_active_loadout() if tool_load == null else tool_load.get_active_loadout()
+	var mv := weapon_loadout.get_active_moveset() if tool_load == null else tool_load.get_active_moveset()
 	var hands := int(mv.get("hands", 1))
 	var stowed := not hands_stowed_by.is_empty()   # lane N cards (review item 29): aboard a boat, in the lock-up
 	var rig_fam: StringName = &"" if stowed else (&"heavy" if hands >= 2 else (&"blade" if weapon_loadout.is_armed() else &""))
+	if tool_load != null and not stowed:
+		rig_fam = &"heavy"
 
 	player_actor.family = rig_fam
 	if player_actor.fsm != null:
@@ -4305,8 +4401,8 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 		player_actor.anim.bow_draw_weight = 0.0
 	player_actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
 
-	var world_wpn := weapon_loadout.build_active_weapon_node() if not stowed else null
-	var world_sh := weapon_loadout.build_active_shield_node() if not stowed else null
+	var world_wpn := (digger.tool_node() if tool_load != null else weapon_loadout.build_active_weapon_node()) if not stowed else null
+	var world_sh := weapon_loadout.build_active_shield_node() if not stowed and tool_load == null else null
 	if player_actor.rig != null:
 		player_actor.rig.hold(&"weapon_r", world_wpn)
 		player_actor.rig.hold(&"weapon_l", world_sh)
@@ -4324,10 +4420,10 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 			PlayerController._layer_all(world_sh, PlayerController.FP_HIDE_LAYER)
 		player_ctrl._weapon_seen = world_wpn
 		if player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
-			vm_wpn = weapon_loadout.build_active_weapon_node() if not stowed else null
+			vm_wpn = (digger.tool_node() if tool_load != null else weapon_loadout.build_active_weapon_node()) if not stowed else null
 			player_ctrl.vm.set_weapon(vm_wpn, rig_fam)
 			# First person carries what the body carries: the shield rides the view model's left forearm.
-			player_ctrl.vm.set_shield(weapon_loadout.build_active_shield_node() if not stowed else null)
+			player_ctrl.vm.set_shield(weapon_loadout.build_active_shield_node() if not stowed and tool_load == null else null)
 			_equipped_vm_weapon = vm_wpn
 		else:
 			_equipped_vm_weapon = null
@@ -4997,6 +5093,7 @@ func _valley_spells() -> ValleySpellCaster:
 		_fire_crew.bind(_spells, ai_director.residents)
 		_fire_crew.thrown.connect(func(from: Vector3, to: Vector3) -> void:
 			spell_form_vfx().play("water", "cone", from, from + (to - from).limit_length(4.0), {}))
+	ValleyWorks.of(self).fire.bind(_spells)      # lane DG: what a player raised burns as a cottage does
 	_spells.spell_selected.connect(func(_ps: int, _i: int, spell_name: String) -> void:
 		if hud != null:
 			hud.show_toast("%s is ready." % spell_name))
@@ -5427,6 +5524,8 @@ func _tick_live_combat(dt: float) -> void:
 	# (ValleyDefeat: robbed, captured, in debt, rescued, left; hours pass; maybe a wound), clear of the foes, with grace.
 	if _downed_t >= 0.0:
 		_downed_t += dt
+		if not _bout_lost:
+			ValleyJourneysEnd.seal(self, defeat_plan, _downed_t)
 		if _downed_t >= 2.5:
 			if _bout_lost:
 				_downed_t = -1.0
@@ -5454,10 +5553,10 @@ func _tick_live_combat(dt: float) -> void:
 			last_enemy_attack_event = {}
 			var we := WeWeatherLife.on(self)
 			combat_encounters.set_player_targets([{
-				"eyes": we.eyes() if we != null else 1.0, "scent": we.scent() if we != null else 1.0,
+				"eyes": (we.eyes() if we != null else 1.0) * ValleyStealth.share(self), "scent": we.scent() if we != null else 1.0,
 				"slot": local_slot, "actor": player_actor, "sprinting": player_actor.sprint,
 				"gait": WildlifeHerds.gait_of(player_actor),
-				"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0,
+				"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or ValleyCaptive.holds(self),
 				"held": card_hold(),
 			}])
 			var c_res := combat_encounters.tick_encounters(

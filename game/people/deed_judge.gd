@@ -16,6 +16,8 @@ const HELPFUL := [&"Rescue", &"Heal", &"Gift", &"Free", &"Extinguish", &"Repair"
 const CRIMES := [&"Kill", &"Wound", &"Assault", &"Theft", &"Arson", &"Vandalism", &"Desecrate", &"Pickpocket",
 	&"LockPicked", &"Poison", &"Poach", &"Plant", &"Threaten", &"Bribe",
 	&"IllegalCasting"]        # cloud SK magic (MagicLaw)
+## Deeds that are a crime only as one thing: a side betrayed is no matter for the watch, the town itself is (SiegeTurncoat).
+const CRIME_SUBKINDS := {&"Betray": [&"own_town"]}
 const FALLBACK := {&"Poach": &"Theft", &"Pickpocket": &"Theft", &"Plant": &"Theft", &"LockPicked": &"Theft",
 	&"Dig": &"Vandalism", &"Poison": &"Assault"}
 
@@ -51,8 +53,8 @@ static func is_harmful(kind: StringName) -> bool:
 	return kind in HARMFUL
 
 
-static func is_crime(kind: StringName) -> bool:
-	return kind in CRIMES
+static func is_crime(kind: StringName, subkind: StringName = &"") -> bool:
+	return kind in CRIMES or (subkind != &"" and subkind in (CRIME_SUBKINDS.get(kind, []) as Array))
 
 
 ## A crime as the watch charges it ("theft", "bribery"): what a fine is for, in the words of every card and voice.
