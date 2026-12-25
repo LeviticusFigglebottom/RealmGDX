@@ -350,12 +350,39 @@ func _order_and_weather(clock_first: bool, planted: bool) -> float:
 	return apart
 
 
+## A deed is taken at the minute it comes in, off the hour; then the clock walks on for three hours.
+func _order_and_hours(planted: bool) -> float:
+	LivingClock.planted_whole_hours = planted
+	var j := _journey()
+	var s: ValleySession = j["session"]
+	var clock: LivingClock = j["clock"]
+	var rig: AtmosphereRig = j["rig"]
+	_walk(j, 5.0, FPS60)
+	var t0 := int(s.chronicle.call(&"get_tick"))
+	s.chronicle.call(&"run_to_tick", t0 + 6)             # no step lies there: it still tells t0
+	s.perform_deed(0, "burn_granary", {"advance_days": 0})
+	for i in range(7, 62):
+		s.chronicle.call(&"run_to_tick", t0 + i)
+		if int(s.chronicle.call(&"get_tick")) > t0:
+			break
+	_order_moved = int(s.chronicle.call(&"get_tick")) - t0
+	_walk(j, 75.0 * 3.0 + 40.0, FPS60)
+	var apart := fposmod(rig.get_hour() * 60.0 - float(posmod(int(s.chronicle.call(&"get_tick")), 1440)) - clock.pending_minutes() + 720.0, 1440.0) - 720.0
+	_end(j)
+	LivingClock.planted_whole_hours = false
+	return apart
+
+
 var _order_moved := 0
 
 func _test_order_and_weather() -> void:
 	for first: bool in [true, false]:
 		var a := _order_and_weather(first, false)
 		_ok("G7", _order_moved > 0 and absf(a) < 0.01, "an order's %d minutes are owed once, the %s read first (%.2f min apart)" % [_order_moved, "clock" if first else "weather", a])
+	var o := _order_and_hours(false)
+	_ok("G7", posmod(_order_moved, 60) != 0 and absf(o) < 1.01, "three hours after an order that left the Chronicle off the hour (%d min) the two are one clock (%.2f min apart)" % [_order_moved, o])
+	var o2 := _order_and_hours(true)
+	_ok("G7", absf(o2) > 1.5, "planted: a step booked as the whole hour asked for, and the row sees it (%.2f min apart)" % o2)
 	var p := _order_and_weather(true, true)
 	_ok("G7", _order_moved > 0 and absf(p - _order_moved) < 0.01, "planted: the sky takes them too, and the row sees it (%.2f min apart)" % p)
 
