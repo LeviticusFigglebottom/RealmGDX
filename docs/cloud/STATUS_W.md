@@ -4,7 +4,7 @@
 **14:05 UTC.**
 | Part | Branch | State |
 | --- | --- | --- |
-| The niches: sixteen, one a place, none twice in twenty countries of six presets; CT has a quarter for each, worldgen's form taken | `claude/cloud-w-niches` | WIP: the scale of hills and roads is being set, then the table and the sha |
+| The niches: sixteen, one a place, none twice in twenty countries of six presets; CT has a quarter for each, worldgen's form taken | `claude/cloud-w-niches` fa71a4efb | written, the table is `w/NICHES.md`; `test_town_niches` 8 of 8; the settlement suites and the kept journeys run (14:36 UTC) |
 | The road brings goods: every fifth day carters stand in one place, told of beforehand | `claude/cloud-w-road-days` | WIP: the pure test green in 24 places, by keys next |
 | Does a day hold enough (summer, winter) | `claude/cloud-w-day` | being measured |
 | The inn's bed on the first page (QA, row 2) | `claude/cloud-w-bed` | in work |
