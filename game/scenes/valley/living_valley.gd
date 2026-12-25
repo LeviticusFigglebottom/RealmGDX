@@ -5652,7 +5652,7 @@ func _tick_live_combat(dt: float) -> void:
 	wind_aim.tick(self, dt, _shot_in_hand(drawing, active_arch))
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.ranged_aiming = drawing
-		player_ctrl.shot_flies = _active_projectiles.any(func(p: RangedArrowProjectile) -> bool:
+		player_ctrl.shot_flies = _active_projectiles.any(func(p: Variant) -> bool:      # untyped: one freed meanwhile is no RangedArrowProjectile any more
 			return is_instance_valid(p) and p.is_flying() and p.flight_time < SHOT_WATCHED_S)
 		player_ctrl.ranged_draw = (_bow_draw_t if active_arch == "recurve_bow" else _staff_charge_t if active_arch == "spell_staff" else clampf(fsm.hold / 0.5, 0.0, 1.0)) if drawing else 0.0
 
