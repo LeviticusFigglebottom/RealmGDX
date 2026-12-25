@@ -14,6 +14,18 @@
 **test_valley_life LIFE-13 and LIFE-17: these two ARE the switch's** (red with the country, green with REALM_REGION=0; a second pair of runs follows as valley_life_run2). With the country: 3 crows, 2 animals ambling, no deer on its walk frames, no deer to start with an arrow or a cart; without: 13 crows, 15 ambling, all well. LIFE-10 is green in both (13 deer and 11 rabbits against 22 and 27). By the code it is the way the animals are laid, not that they are gone: `WildlifeHerds` places every cell of the old valley at once, but with a streamed country only the cells round the players as they go (`_stream_cells`, the `return` before the loop), and the test's player stands at (900, 900) for the 600 steps of LIFE-13. So the test wants its player near the animals, out of their sight; that a player at Belorgard meets as many as before is not shown by it (13 deer against 22 round him at the start).
 **test_live_play_fixes_b ARCH:** 132 mesh surfaces where 120 are allowed (green on 118f6fbc on 24 Dec); its row with REALM_REGION=0 follows.
 
+**test_measured_ride: RR-dark_age IS the switch's, and it is more than a rounding: Belorgard's own roads are emptier with the country on.** The same ride, dark age, 20 km, once each way (rows measured_ride_dark_age):
+
+| met in 20 km | with the country | REALM_REGION=0 |
+|---|---|---|
+| wayside, per km | 4.00 (row wants 4.0) | 5.45 |
+| of these "trace" | 0 | 35 |
+| deer | 11 | 34 |
+| encounters of the wild | 0 | 1 |
+| everything, per km | 28.6 | 30.4 |
+
+In all six worlds of the full run the encounters stand at 0.0 a km with the country, and four of the six have less than 4.4 wayside sights a km. The traces (`WaysideModel`, kind "trace") hang on dungeon sites near the road; by the code, not tried: with the country the sites are the region's, and none is near the home roads. Camps, field work and children are more than before (27, 18, 5 against 16, 10, 1), so the roads are not dead; what is missing are the signs of something near by, and the deer (see test_valley_life above). The other five worlds are inside their bands.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_ws3_talk | - | RED (exit 1) | 39 | 2.6 | 0 | - | 4d04747b |
