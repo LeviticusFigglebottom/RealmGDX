@@ -1,4 +1,4 @@
-# Result 1225_115822_dungeons_gt8 (part, 1 to come, 12:43 UTC, by GT8)
+# Result 1225_115822_dungeons_gt8 (part, 1 to come, 12:44 UTC, by GT8)
 - branch: claude/prod-mouths-ten@982ded9e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -300,5 +300,26 @@ WARNING: 1415 ObjectDB instances were leaked at exit (run with `--verbose` for d
   ok   W2 at the foot of 12 of 12 the key picks the mouth
   ok   W3 the plant: a wall across the way is told
   MOUTHS WALKED: PASS (4 checks, 0 failed)
+```
+
+**test_mouths_walked SEED=2 REALM_COUNTRY=3: 11 of 12; the red is cave_mouth entrance_site_12** (and cave_mouth entrance_site_3 is held up 2.40 s). All its lines:
+```
+  haunted_manor entrance_site_1: walked; longest held up 0.08 s
+  barrow entrance_site_2: walked; longest held up 0.07 s
+  cave_mouth entrance_site_3: walked; longest held up 2.40 s at (-823.52, 35.41, 300.0)
+  ruined_tower entrance_site_4: walked; longest held up 0.17 s
+  abandoned_mine entrance_site_5: walked; longest held up 0.07 s
+  sacrificial_altar entrance_site_6: walked; longest held up 0.37 s at (-524.05, 27.38, -439.96)
+  sunken_temple entrance_site_7: walked; longest held up 0.08 s
+  sinkhole entrance_site_8: walked; longest held up 0.07 s
+  abandoned_mine entrance_site_9: walked; longest held up 0.07 s
+  crypt entrance_site_10: walked; longest held up 0.08 s
+  barrow entrance_site_11: walked; longest held up 0.07 s
+  cave_mouth entrance_site_12: in: 2.24 m short of point 3 of 3, at (-312.92, 13.49, -0.17); longest held up 3.02 s at (-312.92, 13.49, -0.17)
+  FAIL W1 11 of 12 mouths walked in and out by the forward key: cave_mouth entrance_site_12: in: 2.24 m short of point 3 of 3, at (-312.92, 13.49, -0.17)
+  FAIL W1 never held up more than 3.02 s
+  FAIL W2 at the foot of 11 of 12 the key picks the mouth
+  ok   W3 the plant: a wall across the way is told
+  MOUTHS WALKED: FAILED (4 checks, 3 failed)
 ```
 
