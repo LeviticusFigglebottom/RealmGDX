@@ -863,6 +863,8 @@ func _wire_signals() -> void:
 		var l := line()
 		if l != null:
 			l.places = _places()
+			if l.current_step_id(slot) == "yard" and l.needs(slot, "yard").has("throw"):
+				_yard_arms(true)            # a save from the days when the forbidden spell was the lesson here
 	var talk := host.get_node_or_null("ValleyTalk")
 	var lt := line()
 	if talk == null and lt != null and lt.is_active(slot) and host.get(&"hud_orchestrator") != null:
@@ -885,6 +887,8 @@ func _on_combat_hit(h: Dictionary) -> void:
 		_lesson("heavy" if heavy else "light")
 	elif src == "spell_bolt":
 		_lesson("spell")
+	elif Throwing.ROWS.has(src) and line().wants(slot, "throw"):
+		_lesson("throw")
 	else:
 		_lesson("bow")
 
@@ -915,7 +919,7 @@ func _lesson(lesson: String) -> void:
 	if l == null or not l.wants(slot, lesson):
 		return
 	var fl := l.flavour(slot)
-	var need := int(LineT.requirements("yard", fl).get(lesson, 1))
+	var need := int(l.needs(slot, "yard").get(lesson, 1))
 	var had := l.count(slot, "yard", lesson)
 	_event(lesson)
 	if had + 1 >= need:
@@ -1236,7 +1240,8 @@ func _yard_arms(lend: bool) -> void:
 	var vg: Variant = host.get(&"valley_gear")
 	if vg is ValleyGear and is_instance_valid(vg):
 		if lend:
-			(vg as ValleyGear).lend_practice_arms(ScreenWords.w("valley.orientation.ser_aldric"))
+			(vg as ValleyGear).lend_practice_arms(ScreenWords.w("valley.orientation.ser_aldric"),
+				"throw" if line() != null and line().needs(slot, "yard").has("throw") else "staff")
 		else:
 			(vg as ValleyGear).return_loans()
 

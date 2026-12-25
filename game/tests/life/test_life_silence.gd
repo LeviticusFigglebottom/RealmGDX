@@ -44,13 +44,14 @@ func _panel_press(id: String) -> bool:
 ## stand at the stalls all morning; who sees a payment is test_silence_rules SR11's).
 func _answer(id: String, yes: bool) -> void:
 	var dl: ValleyDeeds = v.session.deeds
-	var seen_by: Callable = dl.dialogue.witness_fn
-	if yes:
-		dl.dialogue.witness_fn = func(_agent: int, _target: int) -> Array: return []
+	var look: Callable = dl.eyes.get(slot, Callable())
+	if yes:                       # through the game's own eyes: the panel sets the witness rule anew at every press
+		dl.eyes[slot] = func() -> Dictionary: return {"pos": v.player_actor.global_position, "observers": [], "los": Callable()}
 	var was: Variant = dl.store.knobs.get("dialogue.persuasion_difficulty")
 	dl.store.knobs["dialogue.persuasion_difficulty"] = 0.01 if yes else 1000.0
 	await _panel_press(id)
-	dl.dialogue.witness_fn = seen_by
+	if look.is_valid():
+		dl.eyes[slot] = look
 	if was == null:
 		dl.store.knobs.erase("dialogue.persuasion_difficulty")
 	else:

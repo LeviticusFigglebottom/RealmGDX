@@ -13,6 +13,7 @@ extends RefCounted
 ##
 ## MULTIPLAYER_READY: everything is for lv.local_slot; the lines' lasting marks are StoryEngine's shared state.
 
+const FreeGoal := preload("res://scenes/valley/free_goal.gd")
 const NAME := "stories"
 const ASK_ID := "stories:ask"
 const ID_PREFIX := "stories:"
@@ -301,8 +302,10 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		point = ValleyPleas.goal_point(lv, goal)     # the goal line names somebody a notice is about
 	if point == Vector3.INF and goal == UiPanelModel.shared_strings().tr_key("hud.goal.free"):
 		point = lead_point
-	if point == Vector3.INF and goal != "":
-		point = ValleyHamlets.free_point(lv, goal)     # nothing in hand: the village the goal line names
+	elif point == Vector3.INF and goal != "":
+		var idle := FreeGoal.read(lv)
+		if String(idle["words"]).begins_with(goal):
+			point = idle["at"]           # INF when nothing is known of a place: no mark
 	if hud is Object and is_instance_valid(hud) and "goal_point" in (hud as Object):
 		(hud as Object).set(&"goal_point", point)
 
@@ -1023,7 +1026,10 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 				return false
 			var out: Dictionary = desk.call(&"issue", slot, String(ef.get("act", "start")))
 			return bool(out.get("ok", false))
-		"fight", "item":
+		"item":      # something to learn from, as pay (cloud SK): {do: item, thing: an id of data/magic/walked.json}
+			var craft := ValleyMagicLife.craft(lv)
+			return craft != null and craft.give_thing(slot, String(ef.get("thing", ""))) != 0
+		"fight":
 			return false
 	return false
 

@@ -89,7 +89,11 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 		var half := PoiBody.half_of(kind)
 		var mid: Vector2 = lie["mid"]
 		circles.append_array(PoiBody.keep_of(kind, lie, Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z))["keep_clear"])
-		floors.append([mid, float(lie["yaw"]), half * (1.0 if String(PoiBody.row(kind).get("lay", "level")) == "level" else 0.85)])      # no blade stands in it, high grass begins at its edge
+		var level := String(PoiBody.row(kind).get("lay", "level")) == "level"
+		var f: Array = [mid, float(lie["yaw"]), half * (1.0 if level else 0.85)]      # no blade stands in it, high grass begins at its edge
+		if not level:
+			f.append(true)                                    # ... but on open land short tufts do, in patches (no lawn of the bare ground's green)
+		floors.append(f)
 	return [circles, floors]
 
 
@@ -251,7 +255,17 @@ func _ground_moved(r: Dictionary) -> bool:
 		if i >= then.size() or absf(now[i] - then[i]) > 0.001:
 			return true
 	# Its colours too: from afar the woods' floor is not known yet, only that there is ground.
-	return visuals and _tints(r) != (r.get("tint", PackedColorArray()) as PackedColorArray)
+	return visuals and _other_land(_tints(r), r.get("tint", PackedColorArray()))
+
+
+## Is the land of another colour than the body was grown with? A shade's difference is not worth growing it again.
+static func _other_land(a: PackedColorArray, b: PackedColorArray) -> bool:
+	if a.size() != b.size():
+		return true
+	var d := 0.0
+	for i in a.size():
+		d += absf(a[i].r - b[i].r) + absf(a[i].g - b[i].g) + absf(a[i].b - b[i].b)
+	return not a.is_empty() and d / float(a.size()) > 0.02
 
 
 ## Is the ground itself there under all of a body and its bank, not only its plan?

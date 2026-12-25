@@ -208,7 +208,10 @@ func press(cell: int) -> Dictionary:
 			if i >= 0:
 				host.call(&"action_select_spell", i)
 		"":
-			_say("Nothing on %d. Put something there from your pack." % cell)
+			if gear.spells().is_empty():
+				_say("Nothing on %d. Put something there from your pack." % cell)
+			else:
+				_say("Nothing on %d. Put a thing or a spell there from your pack; [@spell_radial] readies your next spell." % cell)
 	if not bool(last_press.get("ok", false)) and String(last_press.get("error", "")) != "":
 		_say(String(last_press["error"]))
 	sync(true, true)
@@ -238,6 +241,11 @@ func use(iid: int) -> Dictionary:
 ## Food gives a little health back, a dressing or a draught more; the body shows it by the bars.
 func _body_uses(r: Dictionary) -> void:
 	if not bool(r.get("ok", false)):
+		return
+	if String(r.get("use", "")) == "read":
+		if ValleyTeachers.open_book(host, SkillTeachers.book_of(String(r.get("base_id", "")))):      # cloud SK: a book that teaches a skill
+			return
+		ValleyMagicLife.open_tome(host, String(r.get("base_id", "")).trim_prefix("kit."), String(r.get("title", "")))      # cloud SK: a tome of magic opens at its page
 		return
 	var actor: RigActor = host.get("player_actor")
 	if actor != null and is_instance_valid(actor) and actor.vitals != null:
@@ -301,16 +309,18 @@ const LOAN_KEY := "loan"
 
 
 ## What the hero lacks for a lesson, on loan: a waster, a bow, a staff. Marked as the lender's; nobody will buy them.
-func lend_practice_arms(lender: String) -> int:
+## `last`: what the last lesson is done with, "staff", or "throw" where a staff's work is forbidden (OrientationLine.instead).
+func lend_practice_arms(lender: String, last := "staff") -> int:
 	if gear == null:
 		return 0
-	var have := {"blade": false, "bow": false, "staff": false}
+	var have := {"blade": false, "bow": false, "staff": last != "staff", "throw": last != "throw"}
 	for it: ItemModel in gear.ledger.list_items(slot):
 		if GearCatalog.kind(it) == &"weapon":
-			have["staff" if GearCatalog.is_focus(it) else ("bow" if GearCatalog.archetype_of(it) == "recurve_bow" else "blade")] = true
+			have["throw" if it.base_id.begins_with("wpn.thrown.") else "staff" if GearCatalog.is_focus(it) else ("bow" if GearCatalog.archetype_of(it) == "recurve_bow" else "blade")] = true
 	var n := 0
 	for row: Array in [["blade", "wpn.blunt.club", {"name": "wooden waster", "tier": "iron"}], ["bow", "wpn.ranged.shortbow", {"name": "practice bow", "tier": "iron"}],
-			["staff", "wpn.blunt.staff", {"name": "singed practice staff", "tier": "iron", "focus": true}]]:
+			["staff", "wpn.blunt.staff", {"name": "singed practice staff", "tier": "iron", "focus": true}],
+			["throw", "wpn.thrown.javelin", {"name": "practice javelin", "tier": "iron"}], ["throw", "wpn.thrown.javelin", {"name": "practice javelin", "tier": "iron"}]]:
 		if bool(have[row[0]]):
 			continue
 		var it := GearMaker.make(gear.ledger.data, String(row[1]), GearMaker.context(host.get("session"), 0, "poor", 900 + n), row[2])
@@ -327,10 +337,14 @@ func lend_practice_arms(lender: String) -> int:
 func return_loans() -> int:
 	var n := 0
 	var held_loan := gear != null and gear.in_hand() != null and gear.in_hand().craft_spec.has(LOAN_KEY)
-	for it: ItemModel in (gear.ledger.list_items(slot) if gear != null else []):
-		if it.craft_spec.has(LOAN_KEY):
-			gear.ledger.remove_item(slot, it.item_id)
-			n += 1
+	var lent: Array = gear.ledger.list_items(slot) if gear != null else []
+	for h: Dictionary in (gear.heaps() if gear != null else []):          # what he threw or laid down goes back too
+		lent.append_array(h["items"])
+	lent = lent.filter(func(it: ItemModel) -> bool: return it.craft_spec.has(LOAN_KEY))
+	for it: ItemModel in lent:
+		held_loan = held_loan or (gear.in_hand() == null and gear.ledger.is_away(slot, it.item_id))      # it has just left his hand
+		gear.ledger.remove_item(slot, it.item_id)
+		n += 1
 	if held_loan:
 		var own := _own_weapon()
 		if own != null:

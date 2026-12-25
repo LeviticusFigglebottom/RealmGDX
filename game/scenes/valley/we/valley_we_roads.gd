@@ -196,11 +196,20 @@ func _roofed(a: RigActor, crowns := false) -> bool:
 	return false
 
 
+## On whose feet he goes over the ground: FOOT, MOUNT, or &"" for nobody's: he stands, he swims, a boat has him, or a load holds him where he is
+## (ValleyWorld's pin is a carrier too, and no horse).
+static func goes_by(carrier: Node, speed: float, in_water: bool) -> StringName:
+	if carrier is HorseBody:
+		return WeatherActs.MOUNT
+	return &"" if carrier != null or in_water or speed < 0.6 else WeatherActs.FOOT
+
+
 ## One word when he first steps into it, and again only when it is something else or another day.
 func _say(s: ValleySession, slot: int, a: RigActor, firm: bool) -> void:
-	if firm or Vector2(a.velocity.x, a.velocity.z).length() < 0.6 and a.carrier == null:
+	var in_water := bool(s.swim.state_of(slot).get("in_water", false)) if s.swim != null else false
+	var who := goes_by(a.carrier, Vector2(a.velocity.x, a.velocity.z).length(), in_water)
+	if firm or who == &"":
 		return
-	var who := WeatherActs.MOUNT if a.carrier != null else WeatherActs.FOOT
 	var why := WeatherActs.pace_why(s, who)
 	if why == &"":
 		return

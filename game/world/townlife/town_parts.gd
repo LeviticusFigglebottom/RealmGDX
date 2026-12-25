@@ -20,6 +20,7 @@ static func register_all(tl: Object) -> void:
 	(tl as Object).call(&"add_handler", "arena", TownArena.new())  # cloud CT: bouts, betting, the champion (parts/town_arena.gd)
 	(tl as Object).call(&"add_handler", "bank", TownBank.new())  # cloud CT: deposits, loans, letters of credit, the vault (parts/town_bank.gd)
 	(tl as Object).call(&"add_handler", "blessing", TownBlessing.new())  # cloud CT: what a prayer gives, once a day (parts/town_blessing.gd)
+	(tl as Object).call(&"add_handler", "board", TownBoard.new())  # cloud CT: the board on a country square, where things are, what sells where (parts/town_board.gd)
 	(tl as Object).call(&"add_handler", "brew", TownBrew.new())  # cloud CT: the alchemist's bench through StationCraft (parts/town_brew.gd)
 	(tl as Object).call(&"add_handler", "city", TownCity.new())  # lane N: a town's people by the hours of its houses, its quarters, its hard days (parts/town_city.gd)
 	(tl as Object).call(&"add_handler", "election", TownElection.new())  # cloud CT: the hustings, the ballot and the count (parts/town_election.gd)

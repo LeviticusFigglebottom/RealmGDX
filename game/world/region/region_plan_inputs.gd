@@ -10,7 +10,7 @@ const WIDE_REL := "lands/wide_country.json"
 ## The first country (RegionSwitch.first): what region_rules.json and _pois.json have changed since, as they were.
 const FIRST_RULES := {"dungeons": {"per_km2": 0.75, "max": 12}}
 const FIRST_MOUTHS: Array[String] = ["ruined_tower", "abandoned_mine", "cave_mouth", "monster_lair", "ice_cave", "buried_city", "lava_tube", "sinkhole",
-	"sunken_temple", "overgrown_ziggurat", "haunted_manor"]
+	"sunken_temple", "overgrown_ziggurat", "haunted_manor"]      # theme-lint: ok (the ids of data/biomes/_pois.json as they were on 24 December: a kept journey's own)
 const LandscapeBuilder := preload("res://scenes/valley/valley_landscape_builder.gd")
 const P := preload("res://world/region/region_plan.gd")
 const HomeLand := preload("res://world/region/home_land.gd")

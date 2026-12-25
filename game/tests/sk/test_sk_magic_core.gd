@@ -5,7 +5,8 @@ extends SceneTree
 ##   MC0  New Journey (hybrid) boots; the three staff spells and the two plain shapes are known, nothing else
 ##   MC1  the writing table answers the interact key and its words are on the HUD
 ##   MC2  a beginner is refused what needs practice (the button is shut and says why)
-##   MC3  Frost and the Fan are learned at the table: coin goes, the clock runs, the book of what he knows grows
+##   MC3  Frost is learned of the one who teaches, met in talk (the hour is moved on until they are out of doors), and the
+##        Fan is copied at the table: coin goes, the clock runs, what he knows grows
 ##   MC4  Frost Fan is written: ink is paid and it is in the book; planted fault: the bridge refuses to write away
 ##        from a table, and refuses a school he has not learned
 ##   MC5  the spell key brings it to the hand after the known ones and the HUD names it
@@ -67,12 +68,15 @@ func _run() -> void:
 	v.session.purse.reconcile(slot)
 	var coin0 := c.coin(slot)
 	var t0 := c.now_tick()
-	await J.open_place(self, v, "table")
-	var l1 := await J.click(self, v, "learn:schools:cold")
+	var tutor := await J.ask_tutor(self, v)
+	var lesson := int(c.check(slot, "schools", "cold", "tutor", ValleyMagicLife.terms_of(v, ValleyMagicLife.tutor_of(v)))["price_cp"])
+	t0 = c.now_tick()
+	var l1 := tutor and await J.click(self, v, "learn:schools:cold")
 	await J.frames(self, 5)
+	await J.open_place(self, v, "table")
 	var l2 := await J.click(self, v, "learn:forms:cone")
 	await J.frames(self, 5)
-	_gate("MC3", l1 and l2 and c.knows(slot, "schools", "cold") and c.knows(slot, "forms", "cone") and c.coin(slot) == coin0 - 65
+	_gate("MC3", l1 and l2 and c.knows(slot, "schools", "cold") and c.knows(slot, "forms", "cone") and c.coin(slot) == coin0 - 25 - lesson and lesson > 0
 		and c.now_tick() - t0 >= 100, "Frost and the Fan are learned for coin and time",
 		"levels %d coin %d -> %d, %d minutes" % [b.level(slot, "elements"), coin0, c.coin(slot), c.now_tick() - t0])
 
@@ -82,7 +86,7 @@ func _run() -> void:
 	var book := c.bridge().spellbook_of(slot)
 	var away := c.bridge().compose_for_slot(slot, "cold", "bolt")
 	var unknown := c.write(slot, "rot", "bolt")
-	_gate("MC4", book.size() == 1 and String(book[0].form) == "cone" and c.coin(slot) == coin0 - 71
+	_gate("MC4", book.size() == 1 and String(book[0].form) == "cone" and c.coin(slot) == coin0 - 31 - lesson
 		and String(away.get("error", "")) == "needs_table" and String(unknown.reason) == "unknown_school"
 		and c.bridge().spellbook_of(slot).size() == 1, "a Frost Fan is written; not away from a table, nor of an unknown school",
 		"book %d, away '%s', unknown '%s', said '%s'" % [book.size(), away.get("error", ""), unknown.reason, ml.last_line])

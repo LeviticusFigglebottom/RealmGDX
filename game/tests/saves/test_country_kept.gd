@@ -4,12 +4,14 @@ extends SceneTree
 ## by the game of today, every hamlet, house and door, road, river, bridge, site, wild place, den and lair is where it was, what he took
 ## is taken, and he, his horse and what he dropped stand on the ground, with a way to go.
 ##   godot --headless --path game --script res://tests/saves/test_country_kept.gd [-- seed=2] [-- plant=shifted]
-## plant=shifted: a place he knows is a metre off. The test fails.
+## [-- well]: only the well travelled journeys (country_known_lib.gd, live_well): a companion, something laid down at every place of the
+## valley, a dungeon half done; seed 2 was saved inside it.
+## plant=shifted: a place he knows is a metre off. plant=valley: the valley's places get their bodies whoever has been there. The test fails.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const Basin := preload("res://scenes/valley/valley_landscape_builder.gd")
 const Known := preload("res://tests/saves/country_known_lib.gd")
-const FIX := "res://tests/saves/fixtures/released/devbuild-2026-12-24_country_seed%d"
+const FIX := "res://tests/saves/fixtures/released/devbuild-2026-12-24_country_%s"
 
 var fails := 0
 
@@ -133,11 +135,53 @@ func _as_he_knew_it(lv: LivingValley, name: String, id: String, was: Dictionary)
 	_ok(not PoiBody.stands(row) and now == was and "looted" in states, "%s: %s is as he knew it, states %s" % [name, str(was["title"]), str(states)])
 
 
+## The well travelled journey (country_known_lib.gd, live_well): the valley's places where he has been stay as they were, his companion is
+## with him, what he laid down lies there, and every dungeon of the country is the one it was, the one he began as he left it.
+func _well(lv: LivingValley, name: String, want: Dictionary) -> void:
+	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	var d: Dictionary = want["did"]
+	var now := Known.valley(lv)
+	var was: Dictionary = want["valley"]
+	var moved := was.keys().filter(func(id: String) -> bool: return not now.has(id) or String(now[id][3]) != String(was[id][3]) or Vector2(now[id][0], now[id][2]).distance_to(Vector2(was[id][0], was[id][2])) > 0.02)
+	_ok(was.size() > 2 and moved.is_empty() and now.size() == was.size(), "%s: the valley's %d places are where they were %s" % [name, was.size(), str(moved)])
+	var bodied: Array = (d["valley"] + d["country"] + [d["pinned"]]).filter(func(id: String) -> bool: return vp.bodies.rows.has(id) or PoiBody.stands(vp.plan_row(id)))
+	_ok((d["valley"] as Array).size() > 1 and bodied.is_empty(), "%s: no body has come where he was: %s %s" % [name, str(d["valley"] + d["country"]), str(bodied)])
+	_ok(lv.session.progression.companion_party.get_party(lv.local_slot).any(func(m: Dictionary) -> bool: return String(m["companion_id"]) == String(d["companion"])), "%s: %s is with him" % [name, str(d["companion"])])
+	var heaps: Array = Known.his(lv)["heaps"]
+	var gone: Array = (want["his"]["heaps"] as Array).filter(func(h: Array) -> bool: return not heaps.any(func(q: Array) -> bool: return Vector2(q[0], q[2]).distance_to(Vector2(h[0], h[2])) < 0.3))
+	_ok(gone.is_empty(), "%s: what he laid down lies where he laid it %s" % [name, str(gone)])
+	var first := String(d["valley"][0])                     # half emptied
+	_ok(int((Known.his(lv)["places"].get(first, {}) as Dictionary).get("looted_until", 0)) == 100000, "%s: %s is still emptied" % [name, first])
+	var dun := Known.dungeons(lv)
+	var other := {}
+	for id: String in want["dungeons"]:
+		var o: Dictionary = want["dungeons"][id]
+		var n: Dictionary = JSON.parse_string(JSON.stringify(dun.get(id, {}), "", true))
+		var off := o.keys().filter(func(k: String) -> bool: return JSON.stringify(n.get(k), "", true) != JSON.stringify(o[k], "", true))
+		if not off.is_empty():
+			other[id] = [String(o["kind"]), String(n.get("kind", "gone")), off, "begun" if bool(o["been"]) else "never entered"]
+	_ok(dun.size() == (want["dungeons"] as Dictionary).size() and other.is_empty(), "%s: the country's %d dungeons are what they were, begun: %s; other: %s" % [name, dun.size(), str(d["dungeon"]), str(other)])
+	if bool(d["below"]):
+		var slot := lv.site_dungeon_slot_here()
+		var st: Dictionary = lv.world.site_dungeons.state(slot) if slot > 0 else {}
+		var best := st.get("bestiary") as DungeonBestiary
+		var dead: Array = want["dungeons"][d["dungeon"]]["state"]["packs_slain"]
+		var up: Array = (best.occupants as Array).filter(func(r: Dictionary) -> bool: return String(r.get("pack_key", "")) in dead) if best != null else []
+		var due := (st.get("occupants", []) as Array).filter(func(r: Dictionary) -> bool: return String(r.get("species", "")) != "" and not String(r.get("pack_key", "")) in dead).size()
+		var stand := best.occupants.size() if best != null else 0
+		var at := lv.player_actor.global_position
+		_ok(String(st.get("site_id", "")) == String(d["dungeon"]) and up.is_empty() and stand == due and lv.world.dungeon_stand_ok(at),
+			"%s: he stands in %s (%s) at %s where one can stand (%s), none of the dead stands again %s, of the living %d of %d" % [name, str(d["dungeon"]), str(st.get("site_id")), str(at), str(lv.world.dungeon_stand_ok(at)), str(up), stand, due])
+
+
 func _on_ground(lv: LivingValley, name: String) -> void:
 	var over := Known.over(lv)
+	var below := lv.site_dungeon_slot_here() > 0
+	if below:
+		over.erase("hero")
 	_ok(over.values().all(func(m: float) -> bool: return absf(m) < 0.4), "%s: he, his horse and what he dropped stand on the ground %s" % [name, str(over)])
 	var stuck: Array = []
-	for p: Vector3 in [lv.player_actor.global_position, ValleyMounts.of(lv).body(lv.local_slot).global_position]:
+	for p: Vector3 in ([] if below else [lv.player_actor.global_position]) + [ValleyMounts.of(lv).body(lv.local_slot).global_position]:
 		if not lv.world._way_off(p):
 			stuck.append(p)
 	_ok(stuck.is_empty(), "%s: and he and she have a way to go %s" % [name, str(stuck)])
@@ -148,17 +192,20 @@ func _run() -> void:
 	var tmp := OS.get_user_data_dir().path_join("country_kept")
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var args: Array = Array(OS.get_cmdline_user_args())
-	for seed_v: int in [1, 2, 3]:
-		if args.any(func(a: String) -> bool: return a.begins_with("seed=")) and not args.has("seed=%d" % seed_v):
+	ValleyPlaces.keeps_valley = not args.has("plant=valley")
+	for which: String in ["seed1", "seed2", "seed3", "well_seed1", "well_seed2", "well_seed3"]:
+		var seed_v := which.right(1).to_int()
+		var well := which.begins_with("well")
+		if args.any(func(a: String) -> bool: return a.begins_with("seed=")) and not args.has("seed=%d" % seed_v) or args.has("well") and not well:
 			continue
-		var want: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIX % seed_v + "_expect.json"))
+		var want: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIX % which + "_expect.json"))
 		var was: Dictionary = want["known"]
 		var did: Dictionary = want["his"]
-		var p := tmp.path_join("old%d.rlmsav" % seed_v)
+		var p := tmp.path_join("old_%s.rlmsav" % which)
 		var f := FileAccess.open(p, FileAccess.WRITE)
-		f.store_buffer(FileAccess.get_file_as_bytes(FIX % seed_v + "_f3.rlmsav.gz").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
+		f.store_buffer(FileAccess.get_file_as_bytes(FIX % which + "_f3.rlmsav.gz").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
 		f.close()
-		var name := "seed %d" % seed_v
+		var name := ("travelled, " if well else "") + "seed %d" % seed_v
 		_lies = ""
 		for turn: String in ["opened", "saved by today's game and opened again"]:
 			var lv: LivingValley = await Lib.open(self, tmp, {"seed": seed_v, "save_path": p})
@@ -166,7 +213,7 @@ func _run() -> void:
 				await physics_frame
 			var built := func() -> bool:           # the pages come round him one by one; until his is there the design's height answers, and she and the heap are far off
 				var q := lv.player_actor.global_position
-				return Basin.WORLD_BOUNDS.has_point(Vector2(q.x, q.z)) or lv.world.region.page_field(q.x, q.z) != null
+				return lv.site_dungeon_slot_here() > 0 or Basin.WORLD_BOUNDS.has_point(Vector2(q.x, q.z)) or lv.world.region.page_field(q.x, q.z) != null
 			for _i in 1800:
 				if built.call():
 					break
@@ -189,16 +236,22 @@ func _run() -> void:
 			var off := _moved(now, was)
 			_ok((off["by"] as Dictionary).is_empty(), "%s: all %d things of the country he knows are where they were, %d are new %s" % [here, was.size(), off["new"], str([off["by"], off["first"]])])
 			var his := Known.his(lv)
-			_ok(_wild(his["places"]) == _wild(did["places"]) and _wild(did["places"]) != "{}" and his["found_ids"] == [String(want["did"]["place"])], "%s: what he found and took is as he left it: %s, found %s (was %s, %s)" % [here, _wild(his["places"]), str(his["found_ids"]), _wild(did["places"]), str(want["did"]["place"])])
+			var found: Array = did["found_ids"] if well else [String(want["did"]["place"])]
+			found.sort()
+			(his["found_ids"] as Array).sort()
+			_ok(_wild(his["places"]) == _wild(did["places"]) and (_wild(did["places"]) != "{}" or well) and his["found_ids"] == found, "%s: what he found and took is as he left it: %s, found %s (was %s, %s)" % [here, _wild(his["places"]), str(his["found_ids"]), _wild(did["places"]), str(found)])
 			_ok((his["heaps"] as Array).size() == (did["heaps"] as Array).size(), "%s: %d heaps lie there" % [here, (his["heaps"] as Array).size()])
 			_ok(["hero", "horse"].all(func(k: String) -> bool: return Vector2(his[k][0], his[k][2]).distance_to(Vector2(did[k][0], did[k][2])) < 0.3),
 				"%s: he stands at %s and she at %s" % [here, str(his["hero"]), str(his["horse"])])
-			_bodies(lv, here, String(want["did"]["place"]))
-			_as_he_knew_it(lv, here, String(want["did"]["place"]), want["view"])
+			_bodies(lv, here, String(want["did"]["pinned" if well else "place"]))
+			if well:
+				_well(lv, here, want)
+			else:
+				_as_he_knew_it(lv, here, String(want["did"]["place"]), want["view"])
 			_on_ground(lv, here)
 			for a: String in args:
-				if a.begins_with("ground="):          # the heights of that game (gen_country_kept_fixture.gd): how far the land has moved
-					var then: PackedFloat64Array = FileAccess.open(a.trim_prefix("ground=").path_join(FIX.get_file() % seed_v + "_ground.bin"), FileAccess.READ).get_var()
+				if a.begins_with("ground=") and not well:          # the heights of that game (gen_country_kept_fixture.gd): how far the land has moved
+					var then: PackedFloat64Array = FileAccess.open(a.trim_prefix("ground=").path_join(FIX.get_file() % which + "_ground.bin"), FileAccess.READ).get_var()
 					var today := Known.ground(lv)
 					var n := 0
 					var most := 0.0
@@ -206,7 +259,7 @@ func _run() -> void:
 						n += int(absf(then[i] - today[i]) > 0.05)
 						most = maxf(most, absf(then[i] - today[i]))
 					print("ground: %d of %d points moved, %.2f m at the most" % [n, then.size(), most])
-			if turn != "opened":
+			if turn != "opened" and not well:
 				_marked(lv, here)
 			var lay: RegionLay = RegionLay.register(lv.session)
 			var key := RegionLay.key_of(seed_v, lv.world.settlement_id)
@@ -224,7 +277,7 @@ func _run() -> void:
 					rec["plan"] = plan_said
 				print("cost: a save with the plan %s ms, without %s ms" % [str(ms[true]), str(ms[false])])
 			_ok(bool(lv.action_quick_save().get("ok", false)), here + ": saves")
-			p = tmp.path_join("again%d.rlmsav" % seed_v)
+			p = tmp.path_join("again_%s.rlmsav" % which)
 			DirAccess.copy_absolute(lv.quick_save_path(), p)
 			await Lib.close(self, lv)
 	print("COUNTRY_KEPT: %s" % ("PASS" if fails == 0 else "FAIL %d" % fails))

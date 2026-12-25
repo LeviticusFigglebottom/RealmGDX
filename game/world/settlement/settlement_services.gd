@@ -21,8 +21,12 @@ var host: Node = null
 var _points: Array = []
 var _points_design: Object = null
 var _points_ms := 0
+var _points_at := Vector2.INF           # where they were asked for: those about there only (NEAR_M)
+const NEAR_M := 80.0                    # a stall or bed whose house stands further off than this is not asked for its doorway
+const NEAR_MOVED_M := 25.0              # and all are asked again once he has gone this far
 var _card: InteractionCardPresenter = null
 var _card_ctx: Dictionary = {}
+const TALK_M := 4.0                # so near their stall its keeper is spoken to over it
 
 
 # ------------------------------------------------------------------ the hook
@@ -131,8 +135,11 @@ func point_near(pos: Vector3) -> Dictionary:
 	if d == null or s == null or s.get(&"surfaces") == null:
 		return {}
 	# Again every few seconds: a building's door moves from the plan's to its grown prefab's doorway once it has grown.
-	if _points_design != d or Time.get_ticks_msec() - _points_ms > 3000:
-		_points = points_of(d, kit_of(host))
+	# Only of the houses about him: the doorways of every town at once, each found in the whole region's plan, were 30 to 270 ms.
+	var here := Vector2(pos.x, pos.z)
+	if _points_design != d or Time.get_ticks_msec() - _points_ms > 3000 or _points_at.distance_squared_to(here) > NEAR_MOVED_M * NEAR_MOVED_M:
+		_points = points_of(d, kit_of(host), here)
+		_points_at = here
 		_points_design = d
 		_points_ms = Time.get_ticks_msec()
 	return _as_lived(nearest(_points, pos, float(cfg().get("reach_m", 3.0))))
@@ -185,11 +192,14 @@ func use_point(pt: Dictionary) -> bool:
 ## Every stall and bed of the design's settlements: [{kind: "stall"|"bed", settlement (rec id), pos: Vector3, rec,
 ## stall | service, seller (name), id}]. Stalls at a market piece stand at the piece, others a step outside their
 ## building's door (SettlementDoors: the grown prefab's doorway when `kit` has grown it, else the planner's door).
-static func points_of(design: RegionDesign, kit: Object = null) -> Array:
+## With `near`, only those whose piece or house stands within NEAR_M of it, in the same order.
+static func points_of(design: RegionDesign, kit: Object = null, near := Vector2.INF) -> Array:
 	var out: Array = []
 	if design == null:
 		return out
 	for rec: Dictionary in design.settlement_recs:
+		if near.is_finite() and not (rec["buildings"] as Array).any(_about.bind(near)) and not (rec.get("centre_pieces", []) as Array).any(_about.bind(near)):
+			continue
 		var c := cast_of(rec, design.seed_val)
 		var names := {}
 		for r: Dictionary in c["residents"]:
@@ -213,10 +223,14 @@ static func points_of(design: RegionDesign, kit: Object = null) -> Array:
 			var at := Vector3.INF
 			if st.has("piece_index"):
 				var pc: Dictionary = rec["centre_pieces"][int(st["piece_index"])]
+				if not _about(pc, near):
+					continue
 				at = Vector3((pc["pos"] as Vector2).x, gy, (pc["pos"] as Vector2).y)
 			else:
 				var b := _building(rec, String(st.get("building", "")))
 				if not b.is_empty():
+					if not _about(b, near):
+						continue
 					at = SettlementDoors.door_of(rec, b, SettlementDoors.part_of(design, b), kit)["outside"]
 			if at.is_finite() and not tradable(st.get("goods", []), rec).is_empty():
 				out.append({"kind": "stall", "id": String(st["id"]), "settlement": String(rec["id"]), "pos": at, "rec": rec,
@@ -225,12 +239,16 @@ static func points_of(design: RegionDesign, kit: Object = null) -> Array:
 			if String(sv.get("kind", "")) != "bed":
 				continue
 			var ib := _building(rec, String(sv["building"]))
-			if ib.is_empty():
+			if ib.is_empty() or not _about(ib, near):
 				continue
 			out.append({"kind": "bed", "id": String(sv["building"]), "settlement": String(rec["id"]),
 				"pos": SettlementDoors.door_of(rec, ib, SettlementDoors.part_of(design, ib), kit)["outside"], "rec": rec,
 				"service": sv, "seller": String(names.get(String(sv.get("keeper", "")), ""))})
 	return out
+
+
+static func _about(thing: Dictionary, near: Vector2) -> bool:
+	return not near.is_finite() or (thing["pos"] as Vector2).distance_squared_to(near) <= NEAR_M * NEAR_M
 
 
 static var _cast_cache := {}
@@ -381,7 +399,8 @@ static func board_ratios(rec: Dictionary, chronicle: Object) -> Dictionary:
 		return out
 	for gv: Variant in ((v as Object).call(&"prices", int(rec["settlement_id"])) as Dictionary).get("goods", []):
 		if gv is Dictionary:
-			out[String((gv as Dictionary).get("theme_id", (gv as Dictionary).get("core_token", "")))] = clampf(float((gv as Dictionary).get("index_ratio", 1.0)), 0.25, 4.0)
+			var good := String((gv as Dictionary).get("theme_id", (gv as Dictionary).get("core_token", "")))
+			out[good] = LandWorth.ratio(rec, good, float((gv as Dictionary).get("index_ratio", 1.0)))
 	return out
 
 
@@ -397,6 +416,8 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 	for g: StringName in ValleySurfaces.BASE_PRICES:
 		mult[g] = int(round(float(board.get(String(g), pr.get(String(g), 1.0))) * ValleyWeSeasons.worth(sky, String(g)) * float(ValleySurfaces.BP)))
 		stock[g] = int(cf.get("stock_own", 30)) if String(g) in own else int(cf.get("stock_other", 4))
+		if String(g) == String(LandWorth.cfg().get("luxury", "")):      # cloud CT: fine things come a few at a time, wherever they are cheap
+			stock[g] = mini(int(stock[g]), int(cf.get("stock_luxury", 3)))
 	var coins: Array = cf.get("merchant_coin_by_wealth", [300, 600, 1200, 2400])
 	var mid := market_id(rec)
 	var mk := surfaces.open_market(mid, place_name(rec), mult, stock, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]))
@@ -518,6 +539,8 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 	elif keeper != 0:               # cloud W: a talk moves his prices, as at the home market (ValleyHaggle)
 		choices.append(ValleyHaggle.row(sf, slot, keeper, _day(), String(pt["seller"]).get_slice(" ", 0)))
 	var seller := String(pt.get("seller", ""))
+	if _at_stall(pt) != "":              # cloud X: who stands at it all day can be spoken to, as at the home market (ValleyMatters)
+		choices.append({"id": "talk", "text": TownMatters.word("stall_talk", {"who": seller.get_slice(" ", 0)}), "enabled": true, "hint": TownMatters.word("stall_talk_hint")})
 	if seller != "" and ll != null:      # cloud X roles: a deed the town's own people see and its watch answers
 		choices.append({"id": "steal", "text": word("steal") % seller.get_slice(" ", 0), "enabled": true, "hint": word("steal_hint")})
 	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
@@ -533,6 +556,19 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		"notice": notice, "choices": choices, "show_hints": true}))
 	_sync_modal()
 	return res
+
+
+## The key of the seller (as _as_lived names them) when they stand by their stall now, "" when they are somewhere else.
+func _at_stall(pt: Dictionary) -> String:
+	var crowd := SettlementTalk.crowd_of(host)
+	var at: Vector3 = pt["pos"]
+	for tw: SettlementCrowd.Town in (crowd.towns if crowd != null else []):
+		if String(tw.rec["id"]) != String(pt["settlement"]):
+			continue
+		for a: SettlementCrowd.Agent in tw.agents:
+			if a.name == String(pt.get("seller", "")) and a.drawn and a.phase != SettlementCrowd.PH_INDOORS and a.pos2.distance_to(Vector2(at.x, at.z)) <= TALK_M:
+				return a.key
+	return ""
 
 
 ## The seller at a stall as a number of his own, the same every day (0: nobody by name stands there).
@@ -627,6 +663,12 @@ func _on_choice(id: String) -> void:
 		close_card()
 		ValleyLawLife.of(host).towns_of(host).steal_from_stall(pt)
 		return
+	if id == "talk":
+		var who := _at_stall(pt)
+		close_card()
+		if who != "":
+			SettlementTalk.of(host).talk_to_key(who)
+		return
 	if id == "haggle":
 		open_haggle_card(pt)
 		return
@@ -650,6 +692,8 @@ func _on_choice(id: String) -> void:
 	_foley(&"coin_clink" if bool(r["ok"]) else &"button_click")
 	var line := ""
 	if bool(r["ok"]):
+		TownMemory.note(s, slot, int((pt["rec"] as Dictionary).get("settlement_id", 0)), String(pt.get("seller", "")), "bought" if op == "buy" else "sold",
+			TownMemory.thing(ValleySurfaces.display_name(StringName(good)).to_lower()))
 		line = word("bought" if op == "buy" else "sold") % [ValleySurfaces.display_name(StringName(good)), absi(int(r["paid"]))]
 	else:
 		line = word("no_trade_why") % String(r["error"]) if String(r["error"]) != "" else word("no_trade")
@@ -668,6 +712,7 @@ func rest_here(pt: Dictionary) -> Dictionary:
 	var r := rest(sf, slot, pt["rec"], pt["service"], _chronicle())
 	_reconcile(slot)
 	if bool(r["ok"]):
+		TownMemory.note(s, slot, int((pt["rec"] as Dictionary).get("settlement_id", 0)), String(pt.get("seller", "")), "slept")
 		ValleyOrientation.after_rest(host, int(r["rest_count_before"]), _woken.bind(pt, int(r["paid"])))
 	else:
 		_toast(word("no_bed") % [place_name(pt["rec"]), int(r["rate"])])
