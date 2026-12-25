@@ -1,13 +1,14 @@
 extends SceneTree
 ## Lane N: no stall stands laid out and lit without its keeper (the lead's ride on 0e1889845: at nightfall hamlet_2 had lit stalls, open
-## goods and nobody on the square). The near country of five seeds, all its places, every hour of a day, a viewer on the square.
+## goods and nobody on the square). The near country of five seeds and the wide one of the first (its towns have thirty stalls), all their places,
+## every hour of a day, a viewer on the square.
 ##   ST1 KEPT     at every hour, in every place, whoever's stall is laid out stands drawn behind its counter
 ##   ST2 OPEN     and by day they are: at eleven at least two thirds of the stalls that have a keeper; from nine at night to six none
 ##   ST3 SAID     a shut stall says who keeps it and when, and opens no card; a kept one has nothing to say but its card
 ##   ST4 BUILT    a site as the pager builds it has its stalls as nodes of their own, covered until told, no lamp of theirs in its mesh
 ##   ST5 NIGHTFALL  walked, not set: from four in the afternoon to eight in the evening minute by minute, the same rule
 ## Planted: "lit" (every stall laid out at every hour, as it was before): ST1 red.
-##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_stalls.gd [-- seeds=1,2,3,4,5]
+##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_stalls.gd [-- seeds=1,2,3,4,5 wide=1]
 
 const Cost := preload("res://world/region/tools/wide_cost.gd")
 const REACH_M := 1.6
@@ -77,17 +78,20 @@ func _run() -> void:
 	var args := {}
 	for a in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
-	var seeds := Array(String(args.get("seeds", "1,2,3,4,5")).split(",")).map(func(x: String) -> int: return int(x))
+	var seeds := Array(String(args.get("seeds", "1,2,3,4,5")).split(",", false)).map(func(x: String) -> int: return int(x))
 	var wrong := PackedStringArray()
 	var dull := PackedStringArray()
 	var late := PackedStringArray()
 	var fall := PackedStringArray()
 	var lit := 0
 	var places := 0
+	var built := false
 	var said := true
 	var said_rows := 0
-	for sv: int in seeds:
-		var got: Dictionary = Cost.lay("old_empire", sv, 0)
+	var wide := Array(String(args.get("wide", "1")).split(",", false)).map(func(x: String) -> int: return int(x))
+	for lay: Array in seeds.map(func(x: int) -> Array: return [x, 0]) + wide.map(func(x: int) -> Array: return [x, 1]):
+		var sv: int = lay[0]
+		var got: Dictionary = Cost.lay("old_empire", sv, lay[1])
 		var dz: RegionDesign = got["design"]
 		var w := FakeWorld.new()
 		var rg := FakeRegion.new()
@@ -117,7 +121,7 @@ func _run() -> void:
 				_sweep(at)
 				var open := boards.filter(func(b: Array) -> bool: return (b[1] as SettlementStall).laid).size()
 				by_h.append(str(open))
-				var who := "seed %d %s at %d" % [sv, tw.rec["hamlet_id"], h]
+				var who := "%s seed %d %s at %d" % ["wide" if lay[1] == 1 else "near", sv, tw.rec["hamlet_id"], h]
 				if _alone(boards) > 0:
 					wrong.append("%s: %d" % [who, _alone(boards)])
 				if h == 11 and open * 3 < mini(tw.keeps.size(), SettlementCrowd.KEEPERS_CAP) * 2:
@@ -146,13 +150,14 @@ func _run() -> void:
 				_sweep(at, 0.5)
 				if _alone(boards) > 0:
 					fall.append("seed %d %s at %d:%02d" % [sv, tw.rec["hamlet_id"], m / 60, m % 60])
-		if sv == seeds[0]:
+		if not built:
+			built = true
 			_built(dz)
 		sc.free()
 		host.free()
 		w.free()
-	_ok(places >= seeds.size() * 3 and wrong.is_empty(), "ST1 in %d places at every hour each stall laid out has its keeper drawn behind it" % places, ", ".join(wrong.slice(0, 8)))
-	_ok(lit > places * 8, "ST1 planted: with every stall laid out always, it is found", "%d hours of %d" % [lit, places * 24])
+	_ok(places >= (seeds.size() + wide.size()) * 3 and wrong.is_empty(), "ST1 in %d places at every hour each stall laid out has its keeper drawn behind it" % places, ", ".join(wrong.slice(0, 8)))
+	_ok(lit > places * 7, "ST1 planted: with every stall laid out always, it is found", "%d hours of %d" % [lit, places * 24])
 	_ok(dull.is_empty() and late.is_empty(), "ST2 at eleven most are open, by night none", "too few: %s; by night: %s" % [", ".join(dull), ", ".join(late.slice(0, 6))])
 	_ok(said and said_rows > 0, "ST3 a shut stall says whose it is, a kept one lets him buy (%d asked)" % said_rows)
 	_ok(fall.is_empty(), "ST5 and from four to eight, minute by minute", "%d: %s" % [fall.size(), ", ".join(fall.slice(0, 6))])

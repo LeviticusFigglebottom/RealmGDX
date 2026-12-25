@@ -1347,6 +1347,8 @@ $godotSuites = @(
     @{ Name = "test_n_city_day"; Script = "res://scenes/valley/n/tests/test_n_city_day.gd" }
     # lane N: no stall of the country is laid out and lit without its keeper behind it: five seeds, every place and hour (~2 min).
     @{ Name = "test_n_stalls"; Script = "res://scenes/valley/n/tests/test_n_stalls.gd" }
+    # lane N: the near country's villages by the hour: fields, well, tavern, feast, sorrow, and where somebody is (~1 min).
+    @{ Name = "test_n_village_day"; Script = "res://scenes/valley/n/tests/test_n_village_day.gd" }
     # lane N: a day in the far city by keys: baker, market guest, guild, court, changer, theatre, crier, fire, dearth, save (long, 5 GB).
     @{ Name = "test_n_city_e2e"; Script = "res://scenes/valley/n/tests/test_n_city_e2e.gd" }
     # lane N: a share in a cart: the rules, the Chronicle's caravan read right, the save, 120 days bounded on three worlds (~1 min).

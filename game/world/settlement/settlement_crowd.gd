@@ -152,6 +152,7 @@ class Agent extends RefCounted:
 	var synced := false                 # drawn: standing or walking where the clock had them when they came into view
 	var aside := StepAside.new()
 	var base := Vector2.ZERO            # their place without the room they give others
+	var tool_held: StringName = &""     # a hoe or a scythe, in the fields (_take_tool)
 	var stall := -1                     # the centre piece that is their stall (Town.keeps)
 	var vel := Vector2.ZERO             # how they moved in the last frame, m/s
 	var rig: CrowdRig = null
@@ -761,6 +762,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 			a.drawn = false
 			return
 	a.rig.come_or_go(true, dt)
+	_take_tool(a)
 	a.rig.position = a.pos
 	a.rig.rotation.y = a.yaw
 	a.pose_accum += dt
@@ -780,10 +782,11 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	a.anim.sit = &""
 	var pose := a.anim.evaluate(pdt)
 	pose = NpcAssembler.apply_posture(pose, a.look, false, 7.0, a.rig.bearing_of(a.look))
-	ResidentPoses.apply(pose, &"", a.t, a.rig.leg_drop_m)
+	var loop := _busy_with(a)
+	ResidentPoses.apply(pose, loop, a.t, a.rig.leg_drop_m)
 	if a.ill:
 		ResidentPoses.ill(pose, a.t, a.rig.held(&"weapon_r") == null)
-	elif a.speed_now < 0.05:
+	elif a.speed_now < 0.05 and loop == &"":
 		IdleManners.apply(pose, a.look, a.t, a.rig.held(&"weapon_r") == null, a.rig.held(&"weapon_l") == null, a.rig)
 	var want_head := 0.0
 	if not is_nan(a.talk_look):
@@ -797,6 +800,31 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	a.rig.set_pose(pose)
 	a.draws += 1
 	last_frame["posed"] = int(last_frame["posed"]) + 1
+
+
+## Lane N: what his hands do where he stands: the land's work, a cry over the counter, a bowed head. &"": nothing of its own.
+func _busy_with(a: Agent) -> StringName:
+	if a.phase == PH_WALK and a.tool_held != &"":
+		return &"shoulder"
+	if a.phase != PH_AT or a.held or a.ill or a.speed_now > 0.05 or not is_nan(a.talk_look):
+		return &""
+	match a.place_kind:
+		"field": return &"mow" if a.tool_held == &"scythe" else (&"hoe" if a.tool_held == &"hoe" else &"")
+		"mourn": return &"mourn"
+	return &"hawk" if at_stall(a) else &""
+
+
+## A tool for whoever is at work in the fields; it is put down with the work, not carried home through the door.
+func _take_tool(a: Agent) -> void:
+	var want := &""
+	if a.place_kind == "field" and not a.held:
+		var tools: Array = VillageDay._r("field").get("tools", [])
+		var si := VillageDay._season(a.town.day)
+		want = StringName(String(tools[si])) if si < tools.size() else &""
+	if want == a.tool_held:
+		return
+	a.tool_held = want
+	a.rig.hold(&"weapon_r", AiProps.make_prop(want) if want != &"" else null)
 
 
 ## Moves a drawn resident's own place (`base`) on by `dt`: along the route the clock has them on, at their walk speed,
@@ -1247,6 +1275,35 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			_stand(tw, "piece:%d" % pick, pt)
 			return {"anchor": "piece:%d" % pick, "apt": pp, "pt": pt, "yaw": atan2(-d.x, -d.y), "indoors": false, "kind": kind}
 		return {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": false, "kind": kind}
+	if kind == "field":                     # lane N: a strip of his own in the field, along its longer side
+		var fs: Array = tw.rec.get("fields", [])
+		var fr: Rect2 = (fs[int(id)] as Rect2).grow(-1.2) if int(id) < fs.size() else Rect2(c, Vector2.ZERO)
+		var long_x := fr.size.x >= fr.size.y
+		var u0 := RealmRng.draw_f01(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 500 + i, 0)
+		var v0 := RealmRng.draw_f01(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 600 + i, 0)
+		var mid := fr.get_center()
+		var fp := mid
+		for turn4 in 16:
+			fp = fr.position + fr.size * Vector2(fposmod(u0 + turn4 * 0.31, 1.0), fposmod(v0 + turn4 * 0.19, 1.0))
+			# not in the scarecrow or the rick, which stand in the middle, nor on another's strip
+			if (fr.size == Vector2.ZERO or fp.distance_to(mid) > 2.6) and _room(tw, "field:" + id, fp) and _room(tw, "field:" + id, fp + Vector2(0.8, 0.8)):
+				break
+		_stand(tw, "field:" + id, fp)
+		var edge := fr.grow(1.0)
+		var by := c.clamp(edge.position, edge.end)       # in at the side that looks to the place
+		var to_row := 0.0 if v0 < 0.5 else PI
+		return {"anchor": "field:" + id, "apt": by, "pt": fp, "yaw": to_row + (PI * 0.5 if long_x else 0.0), "indoors": false, "kind": kind}
+	if kind == "mourn":                     # lane N: they stand in a half ring before the holy house, or round the middle of the green
+		var hb: Dictionary = bmap.get(id, {})
+		var m0: Vector2 = c if hb.is_empty() else hb["door"]
+		var face := Vector2(0, 1) if hb.is_empty() else (m0 - Vector2(hb["pos"])).normalized()
+		var kn := (tw.stood.get_or_add("mourn", []) as Array).size()
+		var ring := kn / 9
+		var ang := (float(kn % 9) - 4.0) / 4.5 * PI * 0.5
+		var md := face.rotated(ang)
+		var mp := m0 + md * (3.0 + 1.1 * ring)
+		_stand(tw, "mourn", mp)
+		return {"anchor": "b:" + id if not hb.is_empty() else "centre", "apt": m0, "pt": mp, "yaw": atan2(-md.x, -md.y), "indoors": false, "kind": kind}
 	if kind == "post" or kind == "away":
 		return _post(tw, a, ri, kind, id, bmap, pieces, i)
 	var b: Dictionary = bmap.get(id, {})
@@ -1782,6 +1839,7 @@ func _build_rig(a: Agent) -> void:
 	rig.rotation.y = a.yaw
 	rig.set_casts_shadow(false)
 	a.rig = rig
+	a.tool_held = &""
 	a.anim = RigAnimator.new(_style).fit(rig)
 	a.anim.walk = WalkStyle.of(a.look, a.eid)
 	a.anim.on_floor = true

@@ -1,0 +1,174 @@
+extends SceneTree
+## Lane N, the villages by the hour (docs/cloud/n/VILLAGE_LIFE.md), without a window: VillageDay over the crowd's own people in the near
+## country's places.
+##   VD1 LAND     a summer's morning: people at work in the fields, each within a field and an arm's length from the next; hardly any in winter
+##   VD2 WELL     every place with a well has somebody at it in the morning
+##   VD3 NIGHT    from ten to five nobody is out of doors
+##   VD4 KEPT     a feast has most of the place on the green at six; a sorrow has them stand together at half past eleven, and the fields empty
+##   VD5 WHERE    `whereabouts` says of everybody what the crowd has them do, now and for an hour to come, and that they sleep at two
+##   VD6 SAME     the same day twice is the same
+## Planted: VillageDay.planted "idle", "deaf": VD1, VD4 are found red by them.
+##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_village_day.gd [-- seeds=1,2]
+
+const Cost := preload("res://world/region/tools/wide_cost.gd")
+
+var passed := 0
+var failed := 0
+var sc: SettlementCrowd = null
+var clock: ValleyClock = null
+
+
+class FakeRegion extends RefCounted:
+	var design: RegionDesign = null
+
+
+class FakeWorld extends Node3D:
+	var region: Object = null
+
+	func ground_y_at(_x: float, _z: float) -> float:
+		return 0.0
+
+
+func _ok(c: bool, what: String, detail := "") -> void:
+	passed += int(c)
+	failed += int(not c)
+	print("  [%s] %s%s" % ["PASS" if c else "FAIL", what, "" if detail == "" else " -- " + detail])
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func give(tw: SettlementCrowd.Town, st: Dictionary) -> void:
+	sc.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": []}.merged(st, true), VillageDay.context(tw.rec, tw.cast, sc.seed_val))
+
+
+func at(minute: float) -> Array:
+	clock.set_minute(minute)
+	return sc.roster_at(minute)
+
+
+func of(rows: Array, kind: String) -> Array:
+	return rows.filter(func(x: Dictionary) -> bool: return x["phase"] == "at" and x["kind"] == kind)
+
+
+func _run() -> void:
+	var args := {}
+	for a in OS.get_cmdline_user_args():
+		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	var land := PackedStringArray()
+	var dry := PackedStringArray()
+	var night := PackedStringArray()
+	var kept := PackedStringArray()
+	var lost := PackedStringArray()
+	var same := true
+	var with_land := 0
+	var idle_seen := 0
+	var deaf_seen := 0
+	var n := 0
+	for sv: int in Array(String(args.get("seeds", "1,2")).split(",")).map(func(x: String) -> int: return int(x)):
+		var dz: RegionDesign = (Cost.lay("old_empire", sv, 0) as Dictionary)["design"]
+		var w := FakeWorld.new()
+		var rg := FakeRegion.new()
+		rg.design = dz
+		w.region = rg
+		root.add_child(w)
+		clock = ValleyClock.new()
+		sc = SettlementCrowd.new()
+		root.add_child(sc)
+		sc.setup(w, clock, dz, {"visuals": false, "world_seed": sv})
+		for tw: SettlementCrowd.Town in sc.towns:
+			var who := "seed %d %s" % [sv, tw.rec["hamlet_id"]]
+			print("NOTE %s %s, a %s of %d houses and %d people, trade %s, %d fields, inn %s, square %s" % [who, tw.rec["name"], tw.rec.get("tier", "?"), (tw.rec["buildings"] as Array).size(),
+				(tw.cast["residents"] as Array).size(), tw.rec["trade"], (tw.rec["fields"] as Array).size(), tw.rec["inn"] != "", str((tw.rec["centre_pieces"] as Array).map(func(p: Dictionary) -> String: return String(p["type"])))])
+			if not VillageDay.has_day(tw.rec):
+				continue
+			n += 1
+			sc._wake(tw)
+			give(tw, {})
+			var m9 := at(9.7 * 60.0)
+			var by := PackedStringArray()
+			for h in 24:
+				var rows := at(h * 60.0 + 40.0)
+				var c := {}
+				for x: Dictionary in rows:
+					if x["phase"] != "indoors":
+						c[x["kind"]] = int(c.get(x["kind"], 0)) + 1
+				by.append("%d%s" % [h, str(c).replace(" ", "").replace("\"", "")])
+				if (h >= 22 or h < 5) and not c.is_empty():
+					night.append("%s at %d: %s" % [who, h, str(c)])
+			print("NOTE   by the hour: %s" % " ".join(by))
+			# ---- the land
+			var hands := of(m9, "field")
+			if (tw.rec["fields"] as Array).size() > 0:
+				with_land += 1
+				var bad := hands.filter(func(x: Dictionary) -> bool: return not (tw.rec["fields"] as Array).any(func(f: Rect2) -> bool: return f.has_point(x["pos"]))).size()
+				var near := INF
+				for i in hands.size():
+					for j in i:
+						near = minf(near, (hands[i]["pos"] as Vector2).distance_to(hands[j]["pos"]))
+				give(tw, {"season": 3})
+				var cold := of(at(10.7 * 60.0), "field").size()
+				VillageDay.planted = "idle"
+				give(tw, {})
+				idle_seen += int(of(at(9.7 * 60.0), "field").is_empty())
+				VillageDay.planted = ""
+				var free := (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return String(r["work"]) == "" and String(r["age_band"]) in ["adult", "youth"]).size()
+				if hands.size() * 3 < free or bad > 0 or near < 0.8 or cold * 2 >= hands.size():
+					land.append("%s: %d hands, %d outside, nearest %.2f m, %d in winter" % [who, hands.size(), bad, near, cold])
+			# ---- the well
+			give(tw, {})
+			var ctx := tw.ctx
+			var drew := 0
+			for m: float in [6.8, 7.8, 8.8]:
+				drew += at(m * 60.0).filter(func(x: Dictionary) -> bool: return x["kind"] == "centre" and int((sc.agent(x["key"]).spots[x["entry"]] as Dictionary).get("stall", -1)) < 0).size()
+			if ctx["well"] != "" and drew < 1:
+				dry.append(who)
+			# ---- a feast and a sorrow
+			var people := (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return not r.has("visitor")).size()
+			give(tw, {"feast": true})
+			var joy := of(at(18.7 * 60.0), "centre").size()
+			give(tw, {"sorrow": true})
+			var sad := at(11.4 * 60.0)      # they have been called at ten, and the farthest has a quarter of an hour to walk
+			var stood := of(sad, "mourn").size()
+			var toil := of(sad, "field").size()
+			VillageDay.planted = "deaf"
+			give(tw, {"sorrow": true})
+			deaf_seen += int(of(at(11.4 * 60.0), "mourn").is_empty())
+			VillageDay.planted = ""
+			if joy * 2 < people or stood * 3 < people or toil > 0:
+				kept.append("%s: %d of %d at the feast, %d mourn, %d in the fields" % [who, joy, people, stood, toil])
+			# ---- where somebody is
+			give(tw, {})
+			var sid := int(tw.rec["settlement_id"])
+			if sid != 0:
+				var now := at(9.7 * 60.0)
+				var kinds := {}
+				for x: Dictionary in now:
+					kinds[x["key"]] = x
+				var ahead := sc.everybody(sid, 18.6)
+				for e: Dictionary in sc.everybody(sid):
+					if kinds.has(e["key"]) and (e["kind"] != kinds[e["key"]]["kind"] or (e["pos"] as Vector2).distance_to(kinds[e["key"]]["pos"]) > 0.01):
+						lost.append("%s %s now %s, said %s" % [who, e["name"], kinds[e["key"]]["kind"], e["kind"]])
+				var then := {}
+				for x2: Dictionary in at(18.6 * 60.0):
+					then[x2["key"]] = x2
+				for e2: Dictionary in ahead:
+					if then.has(e2["key"]) and e2["kind"] != then[e2["key"]]["kind"]:
+						lost.append("%s %s at 18:36 %s, said %s" % [who, e2["name"], then[e2["key"]]["kind"], e2["kind"]])
+				var sleepers := sc.everybody(sid, 2.0).filter(func(e3: Dictionary) -> bool: return e3["asleep"]).size()
+				if sleepers < people - 3:
+					lost.append("%s: %d of %d asleep at two" % [who, sleepers, people])
+			same = same and str(at(17.2 * 60.0)) == str(at(17.2 * 60.0))
+			sc._sleep(tw)
+		sc.free()
+		w.free()
+	_ok(n >= 1, "the near countries have %d villages with a day of their own, %d with fields" % [n, with_land])
+	_ok(land.is_empty() and idle_seen == with_land, "VD1 in the fields on a summer's morning, each on his strip, hardly any in winter; planted: found in %d" % idle_seen, ", ".join(land))
+	_ok(dry.is_empty(), "VD2 at the well in the morning", ", ".join(dry))
+	_ok(night.is_empty(), "VD3 nobody is abroad by night", ", ".join(night.slice(0, 6)))
+	_ok(kept.is_empty() and deaf_seen == n, "VD4 a feast and a sorrow are kept by the whole place; planted: found in %d" % deaf_seen, ", ".join(kept))
+	_ok(lost.is_empty(), "VD5 where somebody is, now and later, is what the crowd does with him", "%d: %s" % [lost.size(), ", ".join(lost.slice(0, 6))])
+	_ok(same, "VD6 the same day twice")
+	print("SUMMARY %d passed, %d failed" % [passed, failed])
+	quit(0 if failed == 0 else 1)

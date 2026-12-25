@@ -62,6 +62,7 @@ static func context(rec: Dictionary, cast: Dictionary, shops: Dictionary, seed: 
 	for p: Dictionary in rec.get("centre_pieces", []):
 		pieces[String(p["type"])] = true
 	ctx["pieces"] = pieces.keys()
+	ctx["blaze"] = fire_of(ctx["pieces"])
 	ctx["market"] = String(_r("market").get("piece", "")) if pieces.has(String(_r("market").get("piece", ""))) else ""
 	# The watch's round: every gate, the square, then the doors that are worth a look.
 	var posts: Array[String] = []
@@ -246,6 +247,8 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 		return gone
 	if planted == "seven_to_six" or ctx.is_empty():
 		return plain
+	if ctx.has("village"):
+		return VillageDay.hours_of_day(r, ri, ctx, st, plain, home)
 	if r.has("visitor"):
 		return _visit(r, ri, ctx, st)
 	if r.has("watch"):
@@ -304,6 +307,11 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 				for h5 in range(int(sh.get("from", 18)), int(sh.get("from", 18)) + int(sh.get("stay_h", 3))):
 					if String((out[h5] as Array)[0]) in ["home", "centre", INN] and is_open(ctx, st, hb, h5):
 						out[h5] = ["inside", hb]
+	# ---- the fire on the square is not left to itself of an evening
+	if wid == "" and not child and not siege:
+		for h11: int in at_fire(ctx, _f(seed, ent, ri, 22)):
+			if String((out[h11] as Array)[0]) in ["home", "centre", INN]:
+				out[h11] = ["centre", String(ctx["blaze"])]
 	# ---- dearth: in line before the baker's door
 	var q := _r("queue")
 	if (ctx["line"] as Dictionary).has(id) and _any(st, q.get("crises", []) as Array):
@@ -331,6 +339,20 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			if _in(h8, cf - 1, int(st.get("curfew_until", 6))) and String((out[h8] as Array)[0]) in ["centre", INN]:
 				out[h8] = home
 	return out
+
+
+## The open fire among the kinds of piece `pieces`, "" for none. (Asked once, by the context: days are laid out on a worker.)
+static func fire_of(pieces: Array) -> String:
+	for p: String in _r("blaze").get("pieces", []):
+		if p in pieces:
+			return p
+	return ""
+
+
+## The hours one with the lot `u` sits by the open fire on the square, [] for most and where none burns.
+static func at_fire(ctx: Dictionary, u: float) -> Array:
+	var b := _r("blaze")
+	return range(int(b.get("from", 18)), int(b.get("until", 22))) if String(ctx.get("blaze", "")) != "" and u < float(b.get("p", 0.08)) else []
 
 
 static func _piece(ctx: Dictionary, want: String, seed: int, ent: int, ri: int) -> String:
@@ -381,7 +403,7 @@ static func _at_trade(r: Dictionary, wid: String, ri: int, ctx: Dictionary, st: 
 		if not shut and _in(h, first, c):
 			if to_gate and n_gates > 0:
 				out.append(["post", "gate:%d" % (ri % n_gates)])
-			elif String(p[0]) == "centre" and h >= 8 and h < 18:
+			elif String(p[0]) == "centre" and h >= 7 and h < 18:
 				out.append(p)                                    # his stall, or his midday on the square
 			elif h < int(w.get("door_from", 6)) or h >= int(w.get("door_until", 20)):
 				out.append(["inside", wid])
@@ -389,7 +411,7 @@ static func _at_trade(r: Dictionary, wid: String, ri: int, ctx: Dictionary, st: 
 				out.append(["work", wid])
 		elif h >= 18 and String(p[0]) in [INN, "centre"]:
 			out.append(p)
-		elif not shut and not to_gate and String(p[0]) == "centre" and h >= 8 and h < 18 and (ctx.get("sellers", {}) as Dictionary).has(String(r["id"])):
+		elif not shut and not to_gate and String(p[0]) == "centre" and h >= 7 and h < 18 and (ctx.get("sellers", {}) as Dictionary).has(String(r["id"])):
 			out.append(p)                                        # his stall is kept the market's hours, whatever his house's are
 		elif stroll >= 0 and _in(h, stroll, stroll + int(_r("shut").get("stay_h", 2))) and not (ctx["pieces"] as Array).is_empty():
 			out.append(["centre", _piece(ctx, "", seed, ent, ri)])

@@ -298,8 +298,8 @@ static func _stall_frame(craft: Craft, sd: int) -> Dictionary:
 	craft._barrel(p, -40, -16)
 	craft._sack(p, -40, 0, 1)
 	craft._sack(p, -44, 9, 2)
-	p.fill(p.one(&"iron", 0), 20, 31, 14, 20, 35, 14)
-	p.fill(p.one(&"iron", 0), 19, 26, 13, 21, 26, 15)
+	p.fill(p.one(&"iron", 0), 20, 31, 14, 20, 35, 14)      # theme-lint: ok (a material group of the palette)
+	p.fill(p.one(&"iron", 0), 19, 26, 13, 21, 26, 15)      # theme-lint: ok (a material group of the palette)
 	return craft._finish(p)
 
 

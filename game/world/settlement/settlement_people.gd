@@ -287,10 +287,8 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 			plan.append([int(sch.get("wake", 6)), "inn", String(r["work"])])
 			plan.append([int(sch.get("home", 21)) + 2, "home", String(r["home"])])
 		elif not skeep.is_empty() and stall_seller.has(String(r["id"])):
-			var has_shop := String(r["work"]) != ""
-			if has_shop and int(sch.get("work_from", 7)) < int(skeep["stall_from"]):
-				plan.append([int(sch.get("work_from", 7)), "work", String(r["work"])])      # the goods are fetched from the shop first
-			plan.append([int(skeep["stall_from"]), "centre", String(stall_seller[String(r["id"])])])
+			var has_shop := String(r["work"]) != ""         # he sets out an hour before: in a city it is a long way with a barrow
+			plan.append([int(skeep["stall_from"]) - 1, "centre", String(stall_seller[String(r["id"])])])
 			plan.append([int(skeep["stall_to"]), "work", String(r["work"])] if has_shop else [int(skeep["stall_to"]), "home", String(r["home"])])
 			_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
 		elif not tday.is_empty() and String(r["work"]) == "":
