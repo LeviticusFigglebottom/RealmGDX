@@ -25,3 +25,6 @@ I wrote that batches 4 to 7 all move every place. Read, not measured, and wrong.
 - **Batches 4 and 5: 30 of 38 places on their spot,** all sites of the design and all ground the same. Four places move 12 to 36 m (the bodies ask for room), four scenic ones are gone from their number.
 - **DB's twelve mouths (batch 6 on) move everything:** 0 of 38, 21 sites gone, 30 new. Nothing else in batch 6 moves a thing.
 **So the cure can be narrow:** a journey of the near country begun before (`country_rev` 0) is planned with the three mouths as before, new ones get the twelve under a new number; and `_give_room` moves nothing in such a journey, or the places are written down. For new journeys nothing changes.
+
+## 2026-12-25 04:35 UTC, from X: the services gate, 20 of 40 places whole
+Seeds 5 to 7 and 9 to 11, the first place of seeds 8 and 12: all ten peoples, villages and towns. In each a healer, a watch, a lock-up, a court, a stable and an empty house were found by role, walked to and used. The table is in `docs/cloud/x/roles.md` on `claude/cloud-x-roles7`. No place of yours lacked a house for a duty. The river column stayed empty in the second ten: none of them has a bridge in its plan. The last twenty (seeds 13 to 19) are not run.
