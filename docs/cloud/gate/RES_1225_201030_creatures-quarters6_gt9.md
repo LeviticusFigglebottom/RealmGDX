@@ -6,7 +6,9 @@
 
 **test_creatures: only BAKED is red: goose, mammoth, mammoth_young, pony and pony+pit_harness are stale against their present data** (128 baked). To be cured by `tools/creatures/bake_creatures.gd` on the branch; every other row green.
 
-**test_quarter_beasts: QB4 and QB5 red.** QB4: 6 of 6 out on the grass after 147 s, longest step 0.06, but **144 steps in walls**. QB5: five birds go up from him by 0.0 m, "come down" false, "gone" true. QB5 was red on the earlier heads as well (RES_1225_192733_gt4: 0 went up, 0.0 m), QB4 was green there (GT8, quarters5).
+**test_quarter_beasts: QB4 and QB5 red.** QB4: 6 of 6 out on the grass after 147 s, longest step 0.06, but **144 steps in walls**. QB5: five birds go up from him by 0.0 m, "come down" false, "gone" true. QB5 was red on the earlier heads as well (RES_1225_192733_gt4: 0 went up, 0.0 m), QB4 was green on 00604ba0 (GT4, quarters4), so it is new since; before that it was red for another reason (a step of 1.72).
+
+test_creatures: the goose's bill in the ground (FLOOR, red on 2496470b, GT8) is mended here; the five stale bakes were stale there already.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
