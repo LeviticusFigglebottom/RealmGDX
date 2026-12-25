@@ -294,7 +294,7 @@ func _greeting(npc: int, a: SettlementCrowd.Agent, b: Dictionary, lines: Array) 
 			mem.tell(player_slot, sid, a.name, row, _tick())
 			if greeted:
 				out.pop_front()
-			out.push_front({"who": npc, "text": text, "kind": "remember", "place": _cur, "feel": "stern" if String(row["kind"]) == "caught" else "pleased"})
+			out.push_front({"who": npc, "text": text, "kind": "remember", "place": _cur, "feel": {"caught": "stern", "robbed": "stern", "loss": "weary", "afar": "curious"}.get(String(row["kind"]), "pleased")})
 			greeted = false
 			break
 	if greeted:
@@ -374,7 +374,12 @@ func _news(npc: int, b: Dictionary) -> Array:
 		if not (b["news_said"] as Dictionary).has(line):
 			(b["news_said"] as Dictionary)[line] = true
 			out.append({"who": npc, "text": line, "kind": "news", "place": _cur, "feel": "pleased"})
-			break
+			return out
+	var laws := RealmLawBook.of(sess as Object)      # cloud X: one law a person, as it touches them, and each told once
+	var say := laws.folk_say(int(tw.rec.get("settlement_id", 0)), talking_key) if laws != null else {}
+	if not say.is_empty() and not (b["news_said"] as Dictionary).has(say["id"]):
+		(b["news_said"] as Dictionary)[say["id"]] = true
+		out.append({"who": npc, "text": String(say["text"]), "kind": "news", "place": _cur})
 	return out
 
 

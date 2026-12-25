@@ -140,7 +140,7 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 		if key != "" and String(house_of(t, lv, String(biz["sid"]), String(r["id"])).get("bid", "")) == String(biz["bid"]):
 			var led_out := "_out" if opens == "stable" and _horse_here(lv, biz) else ""
 			v.merge(_horse_words(lv, r), true)
-			out.append({"id": "%s:%s" % [PART, String(r["id"])], "text": TownModel.fill(String(r[key + led_out]), v), "enabled": true, "hint": TownModel.fill(String(r["hint" + led_out]), v)})
+			out.append({"id": "%s:%s" % [PART, String(r["id"])], "text": TownModel.fill(String(r[key + led_out]), v), "enabled": true, "hint": TownModel.fill(String(r.get("hint_own", r["hint"]) if key == "row_own" else r["hint" + led_out]), v)})
 	return out
 
 

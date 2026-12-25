@@ -2695,6 +2695,28 @@ func design_heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFlo
 	return out
 
 
+## sample_height at many points in one call: the same answers.
+func sample_heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:
+	var out := design_heights(xs, zs)
+	for k in xs.size():
+		if _pad_box.has_point(Vector2(xs[k], zs[k])):
+			out[k] = pads_height(xs[k], zs[k], out[k])
+	return out
+
+
+## How far a hamlet's pad levels the ground here, 0..1: o[O_PAD] of `_height` (the same sum), for whoever asks nothing else.
+func pad_weight(x: float, z: float) -> float:
+	var pad := 0.0
+	for p in range(0, _pads.size(), 4):
+		var px := x - _pads[p]
+		var pz := z - _pads[p + 1]
+		var r := _pads[p + 2]
+		var d2 := px * px + pz * pz
+		if d2 < (r + 26.0) * (r + 26.0):
+			pad = maxf(pad, 1.0 - _ss(r, r + 26.0, sqrt(d2)))
+	return pad
+
+
 ## The far ring samples the same ground: it climbs from the bounds on, out to the horizon. (The design's own: a
 ## farmstead's yard is a few far-ring cells at most and is not drawn there.) Toward its end the ring's ground is held
 ## over a rim, RIM_Y and more: a gorge or a pass that ran out low to the ring's end left a slot through which a viewer

@@ -148,8 +148,21 @@ static func recall(facts: Dictionary, r: Dictionary, mem: Dictionary, day: int, 
 	var rows := (doc().get("remember", []) as Array).filter(func(x: Dictionary) -> bool:
 		var span: Array = x.get("days", [0, 1000000])
 		return String(x["kind"]) == String(mem["kind"]) and (x["who"] as Array).has(String(r["age_band"])) and n >= int(x.get("least", 1)) and n <= int(x.get("most", 1000000)) \
-			and days >= int(span[0]) and days <= int(span[1]))
+			and days >= int(span[0]) and days <= int(span[1]) and (not x.has("answered") or bool(x["answered"]) == (String(mem["what"]) == TownMemory.ANSWERED)) \
+			and (not x.has("night") or bool(x["night"]) == bool(mem.get("night", false))) and not said.has("m:" + String(x["t"])))
 	return _first_unsaid(rows, facts, r, {"n": _number(n), "what": String(mem["what"]), "ago": _since(days)}, day, said, seed)
+
+
+## What somebody on the road says of a theft in a town (`mem`: TownMemory.on_the_road), "" without words for it.
+static func road_line(mem: Dictionary) -> String:
+	var rows := (doc().get("remember", []) as Array).filter(func(x: Dictionary) -> bool: return String(x["kind"]) == "road")
+	return "" if rows.is_empty() else String(rows[posmod(int(mem["days"]) + int(mem["n"]), rows.size())]["t"]).format({"what": mem["what"], "ago": _since(int(mem["days"]))})
+
+
+## How one he robbed, and never made it good to, serves him.
+static func sore_line(turn: int) -> String:
+	var rows: Array = doc().get("sore", [])
+	return "" if rows.is_empty() else String(rows[posmod(turn, rows.size())])
 
 
 ## How `r` says good day in their own way, "" when every such line has been heard here today (voices.json "greet").
@@ -172,6 +185,7 @@ static func _first_unsaid(rows: Array, facts: Dictionary, r: Dictionary, more: D
 		var text := _say(row, facts, own, seed, who, day * 64 + 63, said)
 		if text != "" and not said.has("t:" + text):
 			said["t:" + text] = true
+			said["m:" + String(row["t"])] = true      # one of them has said it: not the next child with another name in it
 			return text
 	return ""
 

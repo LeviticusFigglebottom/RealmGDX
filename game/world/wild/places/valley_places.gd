@@ -76,6 +76,8 @@ var finds := {}                     # each of them by its id (two may come at on
 
 var _lv: Node = null
 var _plan_key := ""
+var _bodies_land := ""           # the land (_land_key) the bodies were laid on: another journey opened in this one brings another
+static var planted_old_ground := false      # a planted fault for test_another_ground: they stay on the ground of the journey he left
 var _acc := 0.0
 var _card: InteractionCardPresenter = null
 var _open: Dictionary = {}       # {type: place | nest | ground, id}
@@ -166,13 +168,13 @@ func world_facts(lv: Node) -> Dictionary:
 
 # ------------------------------------------------------------------ the plan
 
-## Which land stands round him: its seed and its plan's digest. A load builds the new land into the world that stands, so by the world
+## Which land stands round him: its seed, its home ground and its plan's digest. A load builds the new land into the world that stands, so by the world
 ## alone a journey of the near country opened in one of the wide kept the wide one's places and dens. Asked of the land and not of the
 ## session, which is the new one already while the old land still stands.
 func _land_key(lv: Node, w: ValleyWorld) -> String:
 	var region: Object = w.get(&"region")
 	var design: RegionDesign = region.get(&"design") if region != null else null
-	return "%d:%d:%s" % [w.get_instance_id(), _seed(lv), String(design.plan.get("digest", "")) if design != null else "none"]
+	return "%d:%s:%d:%s" % [w.get_instance_id(), w.home_ground(), _seed(lv), String(design.plan.get("digest", "")) if design != null else "none"]
 
 
 func ensure_plan(lv: Node) -> void:
@@ -376,19 +378,17 @@ const ROOM_M: Array[float] = [12.0, 24.0, 36.0, 48.0]
 static func _give_room(c: WildCountry, t: WildCountry.CountryTerrain, list: Array) -> void:
 	for r: Dictionary in list:
 		var poi := String(r["poi"])
-		if not PoiBody.has_body(poi) or not PoiBody.planned(r).is_empty() or bool(PoiBody.site(t, poi, r)["clear"]):
-			continue
 		var at: Vector3 = r["pos"]
+		if not PoiBody.has_body(poi) or not PoiBody.planned(r).is_empty() or PoiBody.has_room(t, poi, Vector2(at.x, at.z)):
+			continue
 		var found := false
 		for m in ROOM_M:
 			for k in 12:
 				var q := Vector2(at.x, at.z) + Vector2.from_angle(TAU * float(k) / 12.0) * m
 				if c.ground_ok(t, q.x, q.y) != "":
 					continue
-				var tried := r.duplicate()
-				tried["pos"] = Vector3(q.x, t.height(q.x, q.y), q.y)
-				if bool(PoiBody.site(t, poi, tried)["clear"]):
-					r["pos"] = tried["pos"]
+				if PoiBody.has_room(t, poi, q):
+					r["pos"] = Vector3(q.x, t.height(q.x, q.y), q.y)
 					found = true
 					break
 			if found:
@@ -558,11 +558,14 @@ func _stand_scenic(lv: Node, w: Object, region: Object) -> void:
 func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 	var region: Object = w.get(&"region")
 	var d: Object = region.get(&"design") if region != null else null
-	if not is_instance_valid(bodies) or bodies.world != w:
+	var land := _land_key(lv, w)
+	if not is_instance_valid(bodies) or bodies.world != w or (land != _bodies_land and not planted_old_ground):
 		if is_instance_valid(bodies):
+			bodies.name = "PlaceBodiesBefore"          # it goes at the end of the frame: the next one takes the name now
 			bodies.queue_free()
 		bodies = PoiBodyStand.new()
 		bodies.name = "PlaceBodies"
+		_bodies_land = land
 		lv.add_child(bodies)
 		bodies.setup(w, _body_ground(w, d), _seed(lv), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
 		bodies.state_of = body_state.bind(lv)

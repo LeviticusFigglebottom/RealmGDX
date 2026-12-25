@@ -456,6 +456,7 @@ static func _patch(grids: Dictionary, sects: Array[Vector2i]) -> void:
 		var g: AStarGrid2D = row["g"]
 		var town: Dictionary = row["town"]
 		var hands: bool = row["hands"]
+		(g.get_meta(&"dry") as Dictionary).clear()
 		for q: Vector2i in sects:
 			var r := Rect2i(q * SECT, Vector2i.ONE * SECT).intersection(g.region)
 			g.fill_solid_region(r, false)
@@ -489,6 +490,17 @@ static func warm() -> void:
 			_grid(cl, r, true)
 
 
+## Makes the grids that a way from `p` to `q` is found on, if they are not there. True when it had to: that is work enough for a frame.
+static func made_ready(p: Vector2, q: Vector2, hands: bool) -> bool:
+	var n := int(stats["grids"])
+	for cl: Dictionary in _find_clusters():
+		var r: Rect2i = cl["r"]
+		var t := _clip(cl["m"], p, q)
+		if t.x <= t.y and r.size.x <= SPAN_MAX and r.size.y <= SPAN_MAX:
+			_grid(cl, r, hands)
+	return int(stats["grids"]) != n
+
+
 static func _grid(cl: Dictionary, window: Rect2i, hands: bool) -> AStarGrid2D:
 	var key := "%s|%s|%d|%d" % [window, hands, 0 if hands else _doors_v, WalkRound._version]
 	var grids: Dictionary = cl["grids"]
@@ -503,6 +515,7 @@ static func _grid(cl: Dictionary, window: Rect2i, hands: bool) -> AStarGrid2D:
 	g.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	g.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	g.update()
+	g.set_meta(&"dry", {})
 	# Whole pieces at a time, in the order `_remark` weighs them: what is wide, what is climbed, what stands, the doors.
 	var here: Array[Dictionary] = []
 	for key2: String in _src:
@@ -605,22 +618,25 @@ static func _way(cl: Dictionary, a: Vector2, b: Vector2, hands: bool) -> Array:
 		if ids.is_empty():
 			break
 		out = _pull(ids, hands, g)
-		var wet := Vector2i(1 << 30, 0)
+		var wet := false
 		if walk_fn.is_valid():
+			var dry: Dictionary = g.get_meta(&"dry")          # asked once a cell: a long way is asked for again and again
 			var p := a
 			for q: Vector2 in out:
 				var n := maxi(1, ceili(p.distance_to(q)))
 				for i in range(1, n + 1):
 					var x := p.lerp(q, float(i) / float(n))
-					if not _edge.has(cell(x)) and not bool(walk_fn.call(Vector3(x.x, 0.0, x.y))):
-						wet = cell(x)
-						break
-				if wet.x != 1 << 30:
-					break
+					var k := cell(x)
+					if _edge.has(k):
+						continue
+					if not dry.has(k):
+						dry[k] = bool(walk_fn.call(Vector3(x.x, 0.0, x.y)))
+					if not dry[k]:                # the river: another way (and the grid remembers); all of this way's wet spots at once
+						wet = true
+						g.fill_solid_region(Rect2i(k - Vector2i(2, 2), Vector2i(5, 5)).intersection(r))
 				p = q
-		if wet.x == 1 << 30:
+		if not wet:
 			break
-		g.fill_solid_region(Rect2i(wet - Vector2i(2, 2), Vector2i(5, 5)).intersection(r))      # the river: another way (and the grid remembers)
 		stats["wet"] = int(stats.get("wet", 0)) + 1
 	if ka != from or out.is_empty():
 		out.insert(0, mid(from))
