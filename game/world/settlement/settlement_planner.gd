@@ -574,6 +574,7 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		out[bi]["trade_rec"] = trades[bt]
 		taken_t[bt] = true
 		left.erase(bi)
+	_niches(design, out, trades)
 	# Centre and pattern, hamlet by hamlet: centres differ, (pattern, centre) differs from the hub's and each other's.
 	var used_c := {}
 	var used_p := {}
@@ -654,6 +655,22 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 					break
 		of_kin[0] = int(of_kin[0]) + 1
 	return out
+
+
+## Cloud W (docs/cloud/w/NICHES.md): what each place lives by. In a country begun since the twelve mouths (RegionSwitch) the niche comes
+## first and gives the trade and the goods; in an older one it is read out of the trade the place was built for, and nothing else changes.
+static func _niches(design: RegionDesign, out: Array, trades: Array) -> void:
+	var bound := design.country_rev <= RegionSwitch.MOUTHS
+	var got := TownNiches.plan(TownNiches.places_of(design, out, bound), design.seed_val)
+	for i in out.size():
+		var n: Dictionary = got[i]
+		out[i]["niche"] = n
+		if bound or n.is_empty():
+			continue
+		for t: Dictionary in trades:
+			if String(t["id"]) == String(n["trade"]):
+				out[i]["trade"] = String(t["id"])
+				out[i]["trade_rec"] = t.merged({"goods": n["goods"]}, true)
 
 
 ## The inn a settlement builds (rules.inns, SETTLEMENTS.md 18): one its wealth allows, not yet taken in this valley
@@ -1108,6 +1125,8 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		"pattern": String(pf["pattern"]), "landmark": String(pf.get("landmark", "")), "inn": String(inn_v.get("id", "")), "fit": pf["fit"], "buildings": buildings, "centre_pieces": pieces,
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
+	if not (pf.get("niche", {}) as Dictionary).is_empty():
+		rec["niche"] = pf["niche"]
 	if bool(o["town"]):
 		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground"]:
 			rec[k9] = o[k9]
