@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 06:08 UTC (running: 1225_052821_z-b9-lands_gt6 test_z_belorgard_fit, 1225_052821_z-b9-lands_gt6 test_near_miss, 1225_060144_creatures-hill test_beast_places; 15 suites waiting)
+Heartbeat: 2026-12-25 06:36 UTC (running: 1225_062900_people-elb-cured test_figure_sculpt, 1225_062900_people-elb-cured test_cover, 1225_062900_people-elb-cured test_body_rules; 28 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -173,3 +173,5 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-25 04:41 UTC: people-joined: folk of places never walk (Chronicle's tick is whole hours, LEAP_H 0.4), cure on trial; slopesP1 857a8862 did not compile (voxel_craft.gd:992), its rows run with the call mended; taken: nature 741109cd (3), perf-life8 (5 of 15); story_play_below green.
 - 2026-12-25 05:12 UTC: nature 741109cd green (3); perf-ring2 07b88622 green (2); slopesP1 answered; perf-life8: every script loads, wild_country_places under way; people-c939: five short ones taken. The folk's walk is cured by the lane.
 - 2026-12-25 05:42 UTC: worldgen's kept country: nothing has moved, the red row is Windows/Linux rounding of halves in the test's file (proved with 0e188984); 3b0d1ee1 under way (kept, two walks); batch 9 lands: six taken; people-c939: *cough* has no gesture; perf-life8: a den too near a camp's other ground, one line without its sum.
+- 2026-12-25 06:12 UTC: worldgen 3b0d1ee1 answered (country walk 8 of 8; WN1 a den by a camp's other ground, now kept with the journey); batch 9 lands: horse and Belorgard fit green, near_miss is the test's spot by a weir; creatures-hill: PB1, PB13; taken: z-b9-stand (hermit_cottage and nomad_camp, then the first half), people-walk 7 rows.
+- 2026-12-25 06:28 UTC: weapons-near-b9 74a8c727: near_miss green; elbows: an open stretch of 2 to 9 cm on five of eight, measured (RES_1225_060304_people-walk_gt6); z-b9-stand: hermit_cottage and nomad_camp red again, being traced; taken: elb1224, nature e5dd8b2d, z-b9-kept (4).

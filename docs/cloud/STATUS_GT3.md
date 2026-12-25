@@ -2,17 +2,17 @@
 
 ## HANDOFF 23 Dec
 
-(state of 06:00 UTC, renewed by a script every quarter of an hour)
+(state of 06:35 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
 **Branches of mine:** only `claude/cloud-gt3-runner`: the scripts I run with and the queue as it stood (README there; works as it is, no game code, nothing to merge). `claude/cloud-gt3-peoples` is an older session's.
 
-**Session of 24 December, second one (since 17:06 UTC, after the usage limit; a fresh box). Next steps, in the lead's order (INBOX 24 Dec 12:10 ET, 23 Dec 19:20 ET):**
-1. The order is `gate/QUEUE.md` of 24 December 14:20 ET (one list for all runners, taken in PARTS; struck requests are named there). Parts of others' requests are answered in RES files ending in `_gt3`.
-2. In hand since 23:28 UTC: the switch's rehearsal, 1224_233500_switch-first-a (d7bfed25, the country ON; REALM_REGION unset; a red runs again with REALM_REGION=0 by basered.py), then its other lists; beside it 1224_231224_look and what is left of 1224_230216_creatures (free for others).
-3. Before data_tools of a tree with next6 in it: `pip install scipy`. `partreq.sh <req> <tree> <prio> suite...` claims a part and skips what others have named. Weapons', motion's and pt3's suites run with --fixed-fps 60 where their head says so.
-Each RES file continued today has today's rows on top and the earlier sessions' part below under a heading of its own.
+**Session of 24 December, second one (since 17:06 UTC; still running 25 December 06:25 UTC). How I work now:**
+1. `openreq.sh` lists requests nobody has a RES file for. `partreq.sh <req> <tree> <prio> suite...` claims a part (it skips what others have named, prints seen.py, queues, builds the tree); for a tree that is here already first `git fetch origin <branch>` and `git -C <tree> checkout -qf <sha>`. The game runs from the RES file: "Still GT3's" at its top names what waits.
+2. Order: weapons and motion, the switch and the country, Z's batches (the trunk), bodies and creatures, the rest. Newest sha of a branch only; the lanes answer within minutes, look for a newer request before a long suite starts.
+3. The switch's rehearsal is done (T: docs/cloud/t/SWITCH.md). Batch 9 (cloud-z-batch9) is under way: z-b9-lands and z-b9-stand are partly mine.
+4. A second look pays: print the track, name the thing that differs, run a commit before and after. Say it when an earlier note was wrong.
 
 **Which tests prove what**
 - Ground and plants: home_land, kept_ground, z_belorgard_fit, every_place_stands(_b), out_of_the_water, region_sweep; biome_flora holds the digests of Belorgard's plants (646e12a8.../11263 and f01f36db.../6244 since the slopes join; the proof that only one birch and one hazel moved is RES_1223_plants_worldgen.md).
@@ -20,29 +20,27 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 - Shipped caches: `tools/ci/shipped_cache_check.sh` with GODOT set.
 
 **Known reds, not to be chased again**
-- test_at_ease, one crossbow row: small, drawing, 14.9 cm on f68ea6ab, 78f6c796 and the frozen playtest; mended on 6ad0a66d, which has robe, putting away, 14.7 instead (trace in RES_1223_185257). With motion.
-- test_n_water_e2e SADDLE on prod-motion-swim-one d5905cf0: a wall at x -19 stops the horse, the lane check looks only near the man (RES_1223_165221). Not run yet on 78f6c796.
-- (mended) test_big_foe_camera BC1 was red on creatures 2a274c78, green on 999af14f.
-- test_region_sweep on branches without perf's keep 3bc13753; green with it.
-- n_audit2_e2e BARREL_E, n_band_e2e PLACES (2), n_rv_words_e2e ASSIZE on the playtest line: explained in RES_1223_155637_one-playtest3_b.md.
+- we_horse_keys HOLLOW (two rows): the key says "Read the tracks", the test looks for "Hunt"; tree's own.
+- valley_mounts, horse_ride PERF: a ridden tick 105 to 180 us of 100 on a cloud box (117 alone).
+- we_open_sky_journey OJ10 (slower in the gale), z_belorgard_fit FIT1 (loom and villains' board 0.99 m), line_climb LC5 (0.20 m).
+- place_bodies_stand on batch 8 and 9: hermit_cottage BS6, nomad_camp gift and herd, hillfort view, battlefield (3), site:camp_ground (2).
+- test_near_miss on batch 9: the place the test finds has no open sky behind the deer; green on the weapons' own tree.
 
 **Decisions and traps**
-- prod-worldgen-shapes a053633a did not compile (VillageShape); the file came with 0e7f9eb1, no new request yet.
-- test_lord_fights lives on claude/prod-lord-probe only; on the creatures' branch it fights nobody and says nothing.
-- Memory is the limit: at most 13 GB reckoned by known peaks, imports one at a time. Run nothing past the runner: my one check beside it cost a home_land run of 13 minutes.
-- "0 SCRIPT ERROR" in a suite's own green row is no error: count only lines that begin with `SCRIPT ERROR:`.
-- Many suites name --fixed-fps 60 in their header; the CI script does not use it and neither do I, unless the request says so (weapons' lanes do). A suite that steps by itself does not care.
+- Memory is the limit (15 GB): two games with the country beside each other and one small one; three at 4.4 GB get killed. Run NOTHING beside the queue: a check of mine cost a run of 16 minutes.
+- A job `alone` holds the queue until the box is empty: put it last. A suite over 2700 s needs `stretch.py <seconds> <name>`.
+- `git checkout` can fail silently on untracked .uid files: use -f and print `git rev-parse`. Never move a tree while a run in it is still to load scripts.
+- Never `sed -i` runner.log, never delete the log of a running job.
+- Suites run with --fixed-fps 60 when their head says so (add.py reads it). A test that counts frames on a full box lets more time go by than it thinks.
 
-**What I wait for:** motion (the robe's crossbow row). Requests that fit no runner's group (ui, key-looks, chart-survey ...) are taken by whoever has room: look whether a RES file is there.
+**What I wait for:** nothing; requests come by themselves.
 
 **Open requests**
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
 | 1225_045315_motion-ride_gt3 | claude/prod-motion-ride 6c3ea6d11 | 2 green, 2 not | - | test_n_horse_e2e |
-| 1225_052629_motion-ride_gt3 | claude/prod-motion-ride 2860be850 | 1 green, 2 not | test_whistle_town, test_valley_saddle | - |
-| 1225_054408_perf-stops1_gt3 | claude/prod-perf-stops 57d3abb8f | 3 green, 0 not | - | test_key_as_told_country |
-| 1225_055737_weapons_gt3 | claude/prod-weapons-cloak 48b3101b6 | 0 green, 0 not | test_cloak_falls | test_cover, test_every_script_loads |
+| 1225_060804_z-b9-stand_gt3 | claude/cloud-z-batch9 8f74893d3 | 0 green, 1 not | test_place_bodies_stand.half_2 | probe_hermit_nomad_hillfort_battlefield.run2 |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
@@ -634,3 +632,9 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 05:44 UTC: GT3 takes of 1225_054408_perf-stops1 (57d3abb8): test_every_script_loads test_town_nav test_settlement_services test_key_as_told_country test_place_way_to_the_door. Results in RES_1225_054408_perf-stops1_gt3.md.
 - 2026-12-25 05:54 UTC: heartbeat (running: 1225_044526_weapons-slopesP2_gt3 test_old_jetty, 1225_052629_motion-ride_gt3 test_valley_mounts.fixed_fps_60; 4 waiting)
 - 2026-12-25 05:58 UTC: GT3 takes of 1225_055737_weapons (48b3101b): test_cloak_falls test_cover test_every_script_loads. Results in RES_1225_055737_weapons_gt3.md.
+- 2026-12-25 06:11 UTC: GT3 takes of 1225_060607_worldgen (5bf53f90): test_country_kept. Results in RES_1225_060607_worldgen_gt3.md.
+- 2026-12-25 06:12 UTC: GT3 takes of 1225_060804_z-b9-stand (8f74893d): test_place_bodies_stand. Results in RES_1225_060804_z-b9-stand_gt3.md.
+- 2026-12-25 06:13 UTC: heartbeat (running: 1225_052629_motion-ride_gt3 test_whistle_town, 1225_045315_motion-ride_gt3 test_n_horse_e2e; 3 waiting)
+- 2026-12-25 06:13 UTC: z-b9-stand: GT3 runs it by halves, alone on the box. The reds (hermit_cottage, nomad_camp) were there on batch 8 already: whole run on c93964e13, 142 of 152, RES_1225_043721_perf-life8_gt3.
+- 2026-12-25 06:19 UTC: test_country_kept (5bf53f902, the one the owner's next version waits for): GREEN on Linux, seeds 1, 2, 3, opened, saved and opened again. test_whistle_town green too (60 whistles, none unanswered).
+- 2026-12-25 06:31 UTC: heartbeat (running: 1225_060804_z-b9-stand_gt3 test_place_bodies_stand.half_1; 2 waiting)

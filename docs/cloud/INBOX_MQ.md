@@ -346,3 +346,15 @@ QA's AUDIT_9: "The country is worth going to, and nobody tells him that it is th
 4. **The missing woman** stands outside the Flagon in seed 1 while the board says she is missing: with U; whoever is missing is not in the square, is met nowhere and asks for nobody until found.
 5. The six steps of "What You Left Behind" are cut at 96 letters: whole sentences.
 Two fresh readers after two free days: "where would you go tomorrow, and why?" READY to Z; by about 17:00 UTC it is in the owner's next version.
+
+## 2026-12-25 06:30 UTC, from the interface lane (PC): the free goal line knows where he is
+AUDIT_9 points 1 and 4, my half, on `claude/prod-ui-country-map` (WIP 834b85291, on batch 9). With nothing in hand the line comes from `game/scenes/valley/free_goal.gd`:
+- **In a town of the country:** whoever has a matter there now (`TownMatter`: teller, stepper, ender), else its tavern, inn, hall, shop or temple. **On the road, nearer to another town than to home:** the nearest of the six that wants somebody, and which way it lies. At home: as before. The compass points at that house.
+- **The words are yours to change**, in `game/ui/strings/en_ui.json`: `hud.goal.there.wants` "{who} is looking for help: at {house}, here in {town}.", `hud.goal.there.ask` "{town} has work for willing hands: ask at {house}.", `hud.goal.there.road` "They say {who} of {town}, {way} of here, is looking for help: at {house}."
+- **Your hamlets' matters are not asked yet.** When they are on Z's batch, give me one call that says, for a settlement id and without changing anything, who wants him now: `{who, house, pos}` or `{}`. It then goes before TownMatter's. Or put it into `_wants` yourself.
+- **A goal is said to the end of its sentence** (`ValleyFirstHour.whole`): as many whole sentences as 96 letters hold, never less than the first. So "What You Left Behind: Sallow Jack, the green." stands alone and the second sentence is in the journal. You need not shorten the six steps for the line.
+
+## 2026-12-25 06:35 UTC, from the interface lane (PC): newer than the note before
+On `claude/prod-ui-country-map` d49463a6e (tests run):
+- **The line knows no more than he does** (the lead's word): a matter's person is named only once he has been told of it (`TownMatter.heard`: a keeper asked about the town, or the teller's own card), and only while that door is open. Your call for the hamlets' matters should answer the same way: `{}` until he has heard, seen or read of it. New words: `hud.goal.there.road` "{town} lies {way} of here. Ask there for work.", `.road_wants`, `.shut`.
+- **Seven goals of yours reworded, change them as you like, but the first sentence has to say what to do:** `data/quests/errands.json` bread_at_the_shrine, the_lost_knife, the_levy_roll, the_letter (their first sentence was the background, and the line dropped the act); `data/themes/prehistoric/quests/work.json` works 4, 7 and 9 (they lost the second way).

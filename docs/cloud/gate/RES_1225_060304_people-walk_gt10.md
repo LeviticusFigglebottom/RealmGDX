@@ -1,10 +1,30 @@
-# Result 1225_060304_people-walk_gt10 (part, 4 to come, by GT10)
+# Result 1225_060304_people-walk_gt10 (part, 2 to come, by GT10)
 - branch: claude/prod-people-walk @ 9e03991f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 06:04 UTC: test_every_script_loads, test_place_folk, test_place_folk_walk, test_land_dress.** What is not named here is free.
 
+**test_place_folk, 144 of 145: PF8 toll_bridge on falling ground, and now it is known what bars the way: the stone way-in at the front, not the booth.** Traced (seed 213, the test's slope; heights in voxels of 0.125 m over the planned ground, `+` = there is a way from the front):
+```
+z 23.38   -8.  -8.  -7.  -3+  -6.  -6.
+z 22.88   -8.  -8.  -7.   0+  -6+  -6.
+z 22.38   -8.   1+   1+   1+   1+  -6+  -6.
+z 21.88   -8.   1+   1+   1+   1+   1+  -6.
+z 21.38   -8.  -8.  -7+   1+   1+   1.  -6.
+z 20.88   -8.  -8.  -7.  -7.  -6.  -6.  -6.
+```
+- The front (0.06, -0.5, 23.56) lies on the slabs of the way-in. They stay near the planned level (0 to 1) while the land beside them has fallen to -6 and -7. A step down is 2 voxels at most (`max_drop`), so whoever begins on the slabs cannot leave them: **nothing else of the whole ground is come to**, the road (free and even all the way to the counter) as little as the booth.
+- So my note on 89209f1f (the booth's side decides) told only what the six seeds showed; this is the cause for the one traced.
+- toll_bridge.gd draws that way-in (`D.way(c, spec, 1.5)`) only where it has no water of the country's; over the country's own bridge the road is the way, and this does not arise there.
+- Cures to choose from: the slabs follow the land as it falls, or the way is asked from the road beside them.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_every_script_loads | 9e03991f | pass | 124 | 3.0 | 0 |
+| test_place_folk | 9e03991f | **FAIL** rc=1 | 102 | 3.1 | 0 |
+| trace_gt10_toll (copy_that_tells_where_the_way_ends) | 9e03991f | (green so; no row for seen.py) | 38 | 3.1 | 0 |
 
-
+**test_place_folk** @ 9e03991f (rc=1, 102 s)
+```
+FAIL PF8 toll_bridge 2: he is spoken to over his counter  [2.3 m; goal not reachable]
+```

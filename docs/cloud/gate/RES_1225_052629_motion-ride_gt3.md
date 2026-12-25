@@ -1,7 +1,5 @@
-# Result 1225_052629_motion-ride_gt3 (part, 1 to come, 06:06 UTC, by GT3)
+# Result 1225_052629_motion-ride_gt3 (final, 06:19 UTC, by GT3)
 - branch: claude/prod-motion-ride @ 2860be850; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_whistle_town.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_horse_ride: 92 of 93. The one red is this commit's own new row:** "up a hill of half-metre steps she gallops as up a smooth one": she keeps straight now (0.00 m aside, so nothing turns her any more), but in six seconds she comes 26.9 m on the steps against 38.6 m on the smooth hill of the same 20 degrees; allowed is 1 m of difference. So something still brakes her on every step or some of them: `_wall_at` looking far along the ground is cured by the new rule, what is left would be the near look (reach up to BODY_HALF + 0.65, still level) or the plain step before her chest.
 
@@ -11,7 +9,9 @@ test_valley_mounts as it is, test_ride_beats_running, test_horse_river_country: 
 
 **test_valley_mounts with --fixed-fps 60 (c735d44ed): 111 of 112.** She trots at 6.3 and gallops at 10.8 m/s with no refusal; the four RIDE rows are green. So the ride is right, and the red of 6c3ea6d11 was the test's frames on a full box. Left is PERF, 179 us of 100 with two games beside it.
 
-2 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_valley_mounts.fixed_fps_60, test_valley_saddle
+**test_whistle_town (676d4ca42): GREEN.** 60 whistles, she comes to every one that has a way, the longest 25.2 s; two have no way for a horse at all ((-15.1, 23.9) and (-16.1, 66.9)). The three places she gave up at on 9eb311342 take her 16 s and less now.
+
+3 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_valley_mounts.fixed_fps_60, test_valley_saddle, test_whistle_town
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ test_valley_mounts as it is, test_ride_beats_running, test_horse_river_country: 
 | test_saddle_pass | PASS | 199 | 2.8 | 2 |
 | test_valley_mounts.fixed_fps_60 | **red** | 292 | 4.6 | 2 |
 | test_valley_saddle | PASS | 538 | 4.8 | 1 |
+| test_whistle_town | PASS | 1110 | 4.2 | 1 |
 
 test_horse_ride:
 ```

@@ -1,7 +1,7 @@
 # RES one-b7_core
-- **in work, 267 to go**, GT7, 2026-12-25 06:08 UTC. claude/cloud-z-batch9 **dca0b2f01** since 05:45 UTC (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
+- **in work, 254 to go**, GT7, 2026-12-25 06:35 UTC. claude/cloud-z-batch9 **63154ca6c** since 06:33 UTC, dca0b2f01 since 05:45 (batch 7 b94740585 before it; every row says its commit). claude/pc-country-b7 **b94740585** (batch 7, taken by the lead; nobody asked, this fills the gaps between requests by the brief's rule for an empty queue). Its core profile has 855 suites; seen.py calls 843 of 855 RUN: 192 have no green row on any commit it knows, 123 changed themselves since, 528 only stand behind new libraries or other causes. **Only the first two kinds run here, 315 suites, the never green first;** the others wait for a sha that is named final. Rows are free for any runner from the bottom, if named.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **32 green, 13 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 26 suites.
+- **37 green, 17 red.** SCRIPT ERROR lines: 8. Orphan or leak lines: 34 suites.
 
 - **For DG and Z: `test_dg_country_build_e2e` was red once on batch 7 (the first house at (258, 30, -376) did not go up whole, all else followed) and green the second time: 1 of 2, not a steady fault. `test_dg_hold_e2e` is red on batch 7, green on DG's own trees;** hold: besides two rows of milliseconds, a shot in the pit does not stop in its wall or floor (HO1), the passage under whole turf (HO5) and the horse in the shallow trench (HO2). It runs again alone.
 - `test_dg_alive_fire_e2e` COST is milliseconds with two games beside; it runs again alone.
@@ -9,16 +9,29 @@
 - `test_db_barrow_e2e` BE1: he walks by keys to Hollowbone Barrow's mouth and is stuck 73 m short; the prompt does come up in the end.
 - `test_dg_bot_e2e`, `test_dg_earth_e2e` were killed for memory (4.8 GB each, three beside each other), no verdict; they run again.
 - `test_dg_perils_dead_e2e` WHO: the dead one at the door is "Lamwin Tedrics", the one missing from the roll "Aga Tedrics": two of one house, the wrong name on one side; SAVED follows from it. COST (also in perils_beasts) is milliseconds beside other games.
+- The camp on batch 9: `test_camp_mod_e2e` and `test_camp_days_e2e` green; **`test_camp_pay_e2e` P6 stays red:** F1's page does not open, and a line of the camp names coin ("A copper says that crow goes first.").
+- **`test_inn_key_as_told` (dca0b2f01; killed for memory at 298 s, no verdict yet): the net under the inn's bodies caught the player 79 times**, "sunk 0.25 m into solid voxels" and put back at (-8.12, 3.05, 3.38), from the first place the test sets him on, (-2.22, 3.05, 1.98). Whether the test sets him down inside the floor or the inn's floor is wrong there, was not looked at; it runs again.
+- `test_envoys` EMBASSY: in 614 days no neighbour's court turned to him (wanted within two and a half years); red on the switch's list too.
+- `test_enlist_frontier`, `test_key_as_told_country` were killed for memory and run again.
 
 ## Red
 - `test_camp_mod_e2e` [b9474058] rc 1, 242 s, 0 SCRIPT ERROR, peak 3681 MB, 2 beside at start
     - CHECK FAIL K4: flint for a hide, hides for a third blade, three blades for a string of shells [{ "ok": false, "at": "choice barter:7", "ids": ["barter:0 (shut)", "barter:1", "barter:2", "barter:3 (shut)", "barter:4 (shut)", "barter:7 (shut)"] }, "[@interact] Barter with Ama Two-Rivers", (-25.77886, 2.508866, 30.94127)]
     - CHECK FAIL K4: the pack's good is in the player's hands
     - TEST camp_mod_e2e FAIL (28 checks, 2 failed)
+- `test_camp_mod_e2e` [dca0b2f0] rc 0, 252 s, 0 SCRIPT ERROR, peak 3712 MB, 0 beside at start **green this time**
 - `test_camp_days_e2e` [b9474058] rc 1, 665 s, 0 SCRIPT ERROR, peak 3944 MB, 2 beside at start
     - CHECK FAIL planted: the same said by another on that day is found
     - TEST camp_days_e2e FAIL (88 checks, 1 failed)
+- `test_camp_days_e2e` [dca0b2f0] rc 0, 697 s, 0 SCRIPT ERROR, peak 4015 MB, 1 beside at start **green this time**
 - `test_camp_pay_e2e` [b9474058] rc 1, 384 s, 0 SCRIPT ERROR, peak 3903 MB, 2 beside at start
+    - CHECK FAIL P6: and every one shuts
+    - CHECK FAIL P6: a page opens with F1
+    - CHECK FAIL P6: and every one shuts
+    - CHECK FAIL P6: of 679 lines that may be called across the camp none names coin, drawn or not { "A copper says that crow goes first.": "copper" }
+    - CHECK FAIL planted: one coin word put back among them is found
+    - TEST camp_pay_e2e FAIL (57 checks, 5 failed)
+- `test_camp_pay_e2e` [dca0b2f0] rc 1, 413 s, 0 SCRIPT ERROR, peak 3971 MB, 2 beside at start
     - CHECK FAIL P6: and every one shuts
     - CHECK FAIL P6: a page opens with F1
     - CHECK FAIL P6: and every one shuts
@@ -78,6 +91,44 @@
     -     { "status": "serving", "realm_name": "the Colony of Bramoias", "late": false, "spoke": false, "call": { "army": 432345564227567639, "due": 6005880, "enemy": 0, "town": 216172782113783821 }, "called": { "432345564227567639|21617278211378
 - `test_envoys` [b9474058] rc 1, 590 s, 0 SCRIPT ERROR, peak 4154 MB, 2 beside at start
     - FAIL [EMBASSY] within two years and a half a neighbour's court turns to him by itself  (after 614 days, wars 1)
+- `test_inn_key_as_told` [dca0b2f0] rc -9 (killed, memory?), 298 s, 0 SCRIPT ERROR, peak 5768 MB, 2 beside at start
+    - no FAIL line; last lines:
+    -      GDScript backtrace (most recent call first):
+    -          [0] _respawn (res://actors/player/fall_net.gd:132)
+    -          [1] check (res://actors/player/fall_net.gd:106)
+    -          [2] _guard_bodies (res://scenes/inn/inn_bubble.gd:539)
+    -          [3] _physics_process (res://scenes/inn/inn_bubble.gd:365)
+    - InnEvening: FALL-THROUGH caught #79: actor 72057594037927946 at (14.25, 3.31, 14.96) sunk 0.25 m into solid voxels; respawned at (-8.12, 3.05, 3.38)
+- `test_key_as_told_country` [dca0b2f0] rc -9 (killed, memory?), 361 s, 0 SCRIPT ERROR, peak 4756 MB, 2 beside at start
+    - no FAIL line; last lines:
+    -   [PASS] [KC1] 52 places, nests and lookouts have words  [without: []]
+    - ValleyWorld arrival: Actor1001 held at (-317.95, 25.05, -592.97) until the ground there is live
+    - ValleyWorld arrival: Actor1001 set down at (-317.95, 25.05, -592.97) after 3.2 s
+    - ValleyWorld arrival: Actor1001 held at (472.10, 32.05, 499.75) until the ground there is live
+    - ValleyWorld arrival: Actor1001 set down at (472.10, 32.05, 499.75) after 9.0 s
+    - ValleyWorld arrival: Actor1001 held at (-773.75, 46.05, -180.00) until the ground there is live
+- `test_kin_greets` [dca0b2f0] rc 1, 351 s, 3 SCRIPT ERROR, peak 4452 MB, 2 beside at start
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 seed 11 history_forged: his name, the tie, the same person ["Osric Redbrook", "mentor", "Yvain of Halilwyn", "Yvain of Halilwyn", true, ""]
+    - CHECK FAIL KG03 seed 11 history_forged: the want is met [false, "", "due", 0, 15, 0, 35]
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 seed 11 market_craft: his name, the tie, the same person ["Aldwin Wainwright", "debt_owed", "Aldric of Elilmar", "Aldric of Elilmar", true, ""]
+    - CHECK FAIL KG03 seed 11 market_craft: the want is met [true, "", "due", 0, -24, 0, -15]
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 seed 11 culture_kin: his name, the tie, the same person ["Rowan of the Ford", "kin", "Yvain of Halilwyn", "Yvain of Halilwyn", true, ""]
+    - CHECK FAIL KG03 seed 11 culture_kin: the want is met [false, "", "due", 0, 20, 0, 45]
+    - TEST kin_greets_1 FAIL (12 checks, 6 failed)
+- `test_kin_greets_2` [dca0b2f0] rc 1, 382 s, 3 SCRIPT ERROR, peak 4571 MB, 2 beside at start
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 seed 11 local_calling: his name, the tie, the same person ["Gareth Wainwright", "rival", "Thora of Coramund", "Thora of Coramund", true, ""]
+    - CHECK FAIL KG03 seed 11 local_calling: the want is met [false, "", "due", 0, 30, 0, -35]
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 seed 11 adopt_notable: his name, the tie, the same person ["Ivo of Zanebrook", "tally", "Aldric of Elilmar", "Maud of Nororias", true, ""]
+    - CHECK FAIL KG03 seed 11 adopt_notable: the want is met [true, "", "due", 0, -14, 0, 0]
+    - SCRIPT ERROR: Cannot call method 'find_children' on a null value.
+    - CHECK FAIL KG02 seed 23 history_forged: his name, the tie, the same person ["Decimus Vesper", "mentor", "Isolde of Draenfell", "Isolde of Draenfell", true, ""]
+    - CHECK FAIL KG03 seed 23 history_forged: the want is met [false, "", "due", 0, 15, 0, 35]
+    - TEST kin_greets_2 FAIL (12 checks, 6 failed)
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
@@ -114,3 +165,8 @@
 | test_earth_ground | b94740585 | pass | 40 | 3.0 | 0 |
 | test_dg_works_e2e | b94740585 | pass | 271 | 5.4 | yes |
 | test_every_card | b94740585 | pass | 608 | 4.2 | yes |
+| test_homes_enter | dca0b2f01 | pass | 155 | 4.1 | yes |
+| test_horse_ride | dca0b2f01 | pass | 48 | 3.0 | yes |
+| test_homes_inside | dca0b2f01 | pass | 133 | 3.1 | 0 |
+| test_horse_river | dca0b2f01 | pass | 155 | 4.4 | yes |
+| test_interior_blueprints | dca0b2f01 | pass | 56 | 3.0 | 0 |

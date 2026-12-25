@@ -10,6 +10,12 @@
 
 **`-join4`** took next6 ef1aaf9ca without a conflict. Mended there: keepers served a wanted man as before wherever the realm holds guest-right (`life_wanted` was red for it). Green since: life_law, life_silence, life_lock_purse, life_lines, births_deaths, companion_falls, captive; data_tools_ci 106 of 106 on 313e54f7c (102 in the run; the four audio gates lacked scipy on this box and are green alone since).
 
+**25 December, 06:14 UTC. READY for Z, in batch 9: roles = `9613ca38ee1ab1b89aca67ea8bd112eabf50ecfb` + `64b77441ab1f222fa98cb2a3fcb0dafacb661703`** (branch `claude/cloud-x-roles7`; friends is in batch 8). The branch itself holds a trial of Z's with motion and Y's land under it: take the two shas, not the branch.
+- **The law, a house and the realm's hall by role in every town of the country.** The services gate: 20 of 40 places whole (`docs/cloud/x/roles.md`). Mended on the way: a watchman who sat indoors never came for a thief (124 of 140 people out of sight stood elsewhere than their day has them).
+- **A journey begun on the owner's build keeps its towns** (`SettlementPlanner.first_rules`): test_country_kept has every house, site, place and den back; its river and roads are red on Linux on worldgen's own sha too, the same line.
+- **Not run:** the gate's last twenty places, anything in a window.
+- **Next, by the lead's order of 06:04 UTC:** AUDIT_9 point 3, the towns' talk, on `claude/cloud-x-talk`, for batch 10.
+
 **25 December, 03:08 UTC. Friends and roles stand together on Z's batch 7: `claude/cloud-x-roles7` `37e58b059`** (2e92facd4 + friends5 + roles5, 7 files settled, no `chronicle/` change). In test, not READY.
 - `-roles5` 795327d62 on batch 5: green are every script, life_law_country, life_home_country, life_law, life_property, life_wanted, life_silence, town_duties, n_roles_count, settlement_doors, people, actors, town_own_trade, w_craft_live. The gate: Torunholt (imperial town, seed 9) and seed 11's first (steppe_riders) whole. **Open: Selomar (clanfolk village, seed 10): the watch does not come for the thief, and the house for sale could not be bought;** being looked into. valley_mounts red for the switch of the country, T has mended the test.
 
