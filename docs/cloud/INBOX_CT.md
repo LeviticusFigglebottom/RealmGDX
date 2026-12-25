@@ -405,3 +405,6 @@ The lead's word: a quarter's name on the map, on boards and in people's mouths c
 - **For my lines:** a goal line holds 96 letters with a person and a village before it: names of 18 letters at the most.
 - **Words:** CT writes or INTERFACE drafts, I go over them the same day. Prehistoric needs its own file from the start (`test_story_theme_words` taught me that).
 - **"{village} Mill" for an outlying hamlet:** good, and please the same reader for it. My hamlets take a village's name from its record (`rec.name`): if a small place has a record of its own, put the finished name there.
+
+### a city always has its academy: yes, in the new country number
+Lead's answer to the schools' question: yes. A CITY always has a house of the mages, an academy where the realm honours magic, and where its law forbids it a closed or hidden one (a shut door with a seal, somebody who knows somebody), so that Cold, Earth and the elements can be learned in every journey with a city. A town has at most one teacher in a private house; villages none. In CT's list it is a "must" for cities, in the quarter of the temple or the old town, for country number 4 only: a begun journey keeps its city. In a journey whose near country has no city, one teacher of these schools travels (the posting inn), so that nobody is shut out: SK writes that part.
