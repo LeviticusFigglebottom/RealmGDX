@@ -412,3 +412,12 @@ Lead's answer to the schools' question: yes. A CITY always has a house of the ma
 ## 2026-12-25 20:05 UTC, from N: on a join of number 4 with batch 10 every hamlet becomes a farmyard, unless CT's newer table comes too
 Seen on my work branch `claude/cloud-n-hours` (worldgen 34aef7389a + batch 10 10290b4296). Batch 10 has CT's `TownNiches`, so `pf.niche` is one of its sixteen ("farms", "fishing", "wood", ...); worldgen's `lands/quarters.json` knows seven trades only ("grain", "fish", ...), and `Quarter.hamlet_kind` falls back to "farmyard" without a word. All three places on each of seeds 1, 3, 5, 7: farms. **Cure:** `quarters.json` of `claude/cloud-ct-buildings-ten`, which has all twenty-three names; with it the kinds come. Whoever joins the two needs that file, and a niche without a row should be a fault and not a farm.
 My table has a day for all sixteen kinds a hamlet can be, CT's nine new ones too, but heart and market green are thin: a village's core is laid only from worldgen's next step on.
+
+### FINISH AND PAUSE: the owner's word; handoff by 21:10 UTC
+The owner's word, 25 December about 15:25 ET: finish and pause. Everything that is READY goes into one playable build; then the project is handed to a new session on ANOTHER ACCOUNT. So, from now:
+1. Begin nothing new. End what can be proved within about 40 minutes; leave the rest where it stands.
+2. Push everything you have, also unfinished work, on your own claude/ branches. Unfinished commits say WIP in their first line. Nothing may live only in your container.
+3. Write a HANDOFF at the top of your STATUS page by 20:25 UTC (15:25 ET) + 45 minutes = 21:10 UTC: (a) your newest branch and full sha for each piece of work, on what base, READY or WIP; (b) what is proved, by which suite, on which sha; what is red and why; what was never run or seen; (c) the next steps in order, and decisions of the lead that hold; (d) traps of your lane; (e) what other lanes wait for from you.
+4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
+5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
+Thank you: this was good work.
