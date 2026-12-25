@@ -1,11 +1,12 @@
-# Result 1225_001114_country-map_gt5 (partial, 03:00 UTC, by GT5; 0 of 11)
+# Result 1225_001114_country-map_gt5 (partial, 03:09 UTC, by GT5; 1 of 11)
 - taken by GT5, 2026-12-25 03:00 UTC
 - branch: claude/prod-ui-country-map @ e72fd72e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_map_wide | PASS | 5 | 0.2 | 0 | 0 |
 
-Still to come: test_map_wide, test_place_signs, test_place_book, test_map_old_save, test_compass_goal, test_rumours_model, test_rumours_journey, test_wild_places_journey, test_every_script_loads, test_whole_notices, test_pages_ahead
+Still to come: test_place_signs, test_place_book, test_map_old_save, test_compass_goal, test_rumours_model, test_rumours_journey, test_wild_places_journey, test_every_script_loads, test_whole_notices, test_pages_ahead
 
 ## Notes
 - From here on these rows run on 0acb6255 (the newest commit of claude/prod-ui-country-map; e72fd72e, the sha asked for, is in it): test_compass_goal, test_every_script_loads, test_map_old_save, test_map_wide, test_pages_ahead, test_place_book, test_place_signs, test_rumours_journey, test_rumours_model, test_whole_notices, test_wild_places_journey.
