@@ -52,6 +52,8 @@ func _run() -> void:
 		for st: Array in [["day"], ["night"], ["day", "occupied"], ["day", "fresh"]]:
 			for c: Dictionary in wp.choices_of(poi, Array(st, TYPE_STRING, &"", null)):
 				var id := String(c["id"])
+				if (c.get("effect", {}) as Dictionary).has("item") and wp.item_name(String(c["effect"]["item"])).strip_edges() in ["", "{item}"]:
+					bad.append("%s %s: it gives a thing without a name" % [poi, id])      # the execution square, 25 December: "Between the boards you find ."
 				if not id in QUIET and not (c.get("effect", {}) as Dictionary).is_empty() and PlaceWord.row(wp, poi, id).is_empty():
 					bad.append("%s %s: nobody speaks of it" % [poi, id])
 	_gate("PW1", kinds >= 88 and bad.is_empty(), "whatever he does at a place has its words, whole and once", "%d kinds, %s" % [kinds, bad.slice(0, 8)])
