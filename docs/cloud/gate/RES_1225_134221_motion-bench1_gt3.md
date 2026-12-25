@@ -1,7 +1,5 @@
-# Result 1225_134221_motion-bench1_gt3 (part, 1 to come, 13:54 UTC, by GT3)
+# Result 1225_134221_motion-bench1_gt3 (final, 13:56 UTC, by GT3)
 - branch: claude/prod-motion-bench @ 2e931c83c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_every_script_loads.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **The new suite, first run: 22 rows green, 5 red, and two of the five are the test's own.**
 - **TS7 "beaten down" and TS9 "down he takes no seat": the blow breaks off half way.** `SCRIPT ERROR: Invalid cast: could not convert value to 'Vector3'` in RigActor.receive_hit (rig_actor.gd:2843), called at test_take_seat.gd:188 with `dir = &"right"`; the function wants a Vector3 there. His health is taken before that line (the lighter blow leaves 94 of 100), but the function ends there, so he does not fall, is not down, and takes the seat. The same error comes at line 135.
@@ -36,10 +34,11 @@ Every row of test_take_seat:
     [PASS] TS9 :: in a blow he takes no seat (1)
     [PASS] TS10 :: without it he does not stay there: (0.0, 0.005547, 0.344859)
 
-1 pass, 1 not; SCRIPT ERROR lines 2; leaks at exit: none
+2 pass, 1 not; SCRIPT ERROR lines 2; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_every_script_loads | PASS | 117 | 3.0 | 2 |
 | test_ledge | PASS | 79 | 3.1 | 2 |
 | test_take_seat | **red** | 113 | 3.1 | 2 |
 
