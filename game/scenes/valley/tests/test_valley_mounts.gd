@@ -57,13 +57,18 @@ func _ok(gate: String, label: String, cond: bool, detail: String = "") -> void:
 		printerr("  [FAIL] %s :: %s%s" % [gate, label, (" — " + detail) if detail != "" else ""])
 
 
-## n frames in the saddle, and where she goes meanwhile, twice a second.
+## n ticks in the saddle, and where she goes meanwhile, twice a second. (Ticks, not frames: a slow machine puts several into a frame,
+## and she was ridden on past the end of the way that had been looked at.)
 func _ridden(hb: HorseBody, way: float, n: int) -> void:
-	for i in n:
-		await _frames(1)
-		if i % 30 == 0:
+	var t0 := Engine.get_physics_frames()
+	var told := -30
+	while Engine.get_physics_frames() - t0 < n:
+		var i := Engine.get_physics_frames() - t0
+		if i - told >= 30:
+			told = i
 			var p := hb.global_position
-			_track.append("%d/%d (%.1f, %.1f) %.1f %s %+.0f%s %s" % [i, Engine.get_physics_frames(), p.x, p.z, hb.speed, hb.gait, rad_to_deg(angle_difference(way, hb.heading)), " passing" if hb._passing else "", hb.refusal])
+			_track.append("%d (%.1f, %.1f) %.1f %s %+.0f%s %s" % [i, p.x, p.z, hb.speed, hb.gait, rad_to_deg(angle_difference(way, hb.heading)), " passing" if hb._passing else "", hb.refusal])
+		await _frames(1)
 
 
 func _frames(n: int) -> void:
