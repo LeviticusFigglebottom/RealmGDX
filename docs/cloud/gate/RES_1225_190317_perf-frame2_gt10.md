@@ -8,6 +8,8 @@
 
 **test_frame_asks finds its planted fault (the one red row); all else so far is green.**
 
+**All ten green, test_n_mixed_week_e2e too (1881 s).**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 5d57ba60 | pass | 143 | 3.2 | 0 |
