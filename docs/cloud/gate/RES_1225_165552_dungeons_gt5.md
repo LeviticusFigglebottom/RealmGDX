@@ -1,8 +1,20 @@
-# Result 1225_165552_dungeons_gt5 (partial, 16:58 UTC, by GT5; 0 of 3)
+# Result 1225_165552_dungeons_gt5 (partial, 17:47 UTC, by GT5; 1 of 3)
 - taken by GT5, 2026-12-25 16:58 UTC
 - branch: claude/cloud-z-batch9 @ 8858bd92; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_site_puzzles_by_hand_s5_ | **red** (exit 1) | 2650 | 4.2 | 0 | 0 |
 
-Still to come: test_site_puzzles_by_hand_s7_, test_site_puzzles_by_hand_s6_, test_site_puzzles_by_hand_s5_
+Still to come: test_site_puzzles_by_hand_s7_, test_site_puzzles_by_hand_s6_
+
+### test_site_puzzles_by_hand_s5_: 0 lines
+```
+
+```
+
+### test_site_puzzles_by_hand_s5_: failing lines
+```
+  [FAIL] PH1 9825 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]
+SUMMARY: 34/35 PASS, 1 FAIL
+```
