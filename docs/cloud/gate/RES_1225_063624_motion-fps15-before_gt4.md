@@ -2,6 +2,8 @@
 - branch: claude/prod-motion-ride; run on c1f8cea8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
 
+**The fault shows, as asked: at 15 frames a second the ride's rows are red on c1f8cea8e by the frame clock alone** (107 of 112). A frame holds four ticks here, so `_frames(240)` is sixteen seconds: she trots 6.4 m/s straight along 300 degrees, is at 10.8 m/s at (-87.9, 112.0), reaches the river at the end of the 136 m at tick 1763, in the middle of the sprint's own wait, and stands. "Gallops", "drains her stamina", "boom and FOV" and "carried at her speed" then read a halted horse. PERF (166 us) is red at any rate. The same commit without a fixed rate had those four green (RES_1225_062149_motion-ride_gt4, 111 of 112). The run after the mend (7707490c5) is GT3's.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_valley_mounts, 15 frames a second | --fixed-fps 15 | RED (exit 5) | 294 | 4.5 | 0 | 2829 | c1f8cea8 |
