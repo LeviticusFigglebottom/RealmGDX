@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-first-b_gt8 (part, 1 to come, 00:07 UTC, by GT8)
+# Result 1224_233500_switch-first-b_gt8 (final, 00:14 UTC, by GT8)
 - branch: claude/cloud-t-switch@d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_camp_days_e2e (REALM_REGION=0) | **FAIL** | 1 | 657 | 0 | 1 |
 | test_camp_pay_e2e (REALM_REGION=0) | **FAIL** | 1 | 363 | 0 | 1 |
 | test_ruler_save (REALM_REGION=0) | **FAIL** | 1 | 178 | 0 | 1 |
+| test_sk_magic_saves (REALM_REGION=0) | **FAIL** | 1 | 372 | 0 | 1 |
 | test_camp_days_e2e | **FAIL** | 1 | 624 | 0 | 1 |
 | test_camp_pay_e2e | **FAIL** | 1 | 347 | 0 | 1 |
 | test_compass_goal | PASS | 0 | 147 | 0 | 1 |
@@ -46,6 +47,20 @@ CHECK FAIL RS9: the realm's ruler is the heir by name ["heir_too_small", "Edda o
 CHECK FAIL RS10: a succession by right, in the annals with both names []
 CHECK FAIL RS11: saved, loaded, and the heir rules ["", ""]
 TEST ruler_save FAIL (12 checks, 3 failed)
+```
+
+**test_sk_magic_saves (REALM_REGION=0)** (rc=1, 372 s)
+```
+FAIL MS5 one of the barrow's own, burning and rotted: as he was  [site_0/hero_room/draugr#0 in the barrow: { "rotted": 179.892424242424, "burning": 4.89242424242424 } -> {  }]
+(tail)
+PASS MS1 a load leaves nothing of the other journey's spells  [had { "rotted": 180.0, "wet": 18.0, "off_balance": 5.0 }, planted { "rotted": 179.904700666667, "wet": 17.9047006666667, "off_balance": 4.90470066666667 }, after {  }, Will 74, his 32]
+PASS MS2 rot, water and earth on a toll-taker, the caster's Will: as they were  [{ "rotted": 179.627952666667, "wet": 17.6279526666667, "off_balance": 4.62795266666667 } -> { "off_balance": 4.58481733333333, "rotted": 179.584817333333, "wet": 17.5848173333333 }, armour less 0.40 -> 0.40, his Will 16
+PASS MS3 his Will, the hush, the mantle and the burn: as they were  [{ "will_m": 20000, "hush_ms": 11833, "mantle": { "school": "sanctity", "mods": [], "left_ms": 17807, "k_m": 1000, "lasts_m": 3000 }, "burn": [8951, 1500] } -> { "will_m": 20000, "hush_ms": 11600, "mantle": { "school": "sanctity", "
+PASS MS4 a save without them loads and brings none back  [{  }, {  }]
+FAIL MS5 one of the barrow's own, burning and rotted: as he was  [site_0/hero_room/draugr#0 in the barrow: { "rotted": 179.892424242424, "burning": 4.89242424242424 } -> {  }]
+sk_magic_saves: 6 checks, 1 failed
+WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **test_camp_days_e2e** (rc=1, 624 s)
@@ -128,4 +143,5 @@ What had not begun on d7bfed25 is in RES_1224_233500_switch-first-b_gt8_on.md.
 | test_camp_days_e2e | the tree's own: the same rows red with REALM_REGION=0 | CHECK FAIL planted: the same said by another on that day is found |
 | test_camp_pay_e2e | the tree's own: the same rows red with REALM_REGION=0 | CHECK FAIL P6: and every one shuts<br>CHECK FAIL P6: a page opens with F1 |
 | test_ruler_save | the tree's own: the same rows red with REALM_REGION=0 | CHECK FAIL RS9: the realm's ruler is the heir by name ["heir_too_small", "Edda of Loriwick", "Rowan Hearthbrook", "Edda of Loriwick"]<br>CHECK FAIL RS10: a succession by right, in the annals with both names []<br>CHECK FAIL RS11: saved, loaded, and the heir rules ["", ""] |
+| test_sk_magic_saves | **in part the SWITCH'S: these rows are red only with the country on** | FAIL MS1 a load leaves nothing of the other journey's spells  [had { "rotted": 180.0, "wet": 18.0, "off_balance": 5.0 }, planted { "rotted": 179.851590666667, "wet": 17.8515906666667, "off_balance": 4.85159066666668 }, after { "ro<br>FAIL MS2 rot, water and earth on a toll-taker, the caster's Will: as they were  [{ "rotted": 179.333333333333, "wet": 17.3333333333333, "off_balance": 4.33333333333333 } -> {  }, armour less 0.00 -> 0.00, his Will 6.2 -> 6.2 of 32 |
 
