@@ -939,7 +939,7 @@ var cloth_flow := Vector3.ZERO
 var cloth_kick := 0.0
 var cloth_roof := INF                 # the water's face over him (world y): wet cloth does not stand out of it
 var _wet_t := 0.0
-static var CLOAK_HEM := FigureOps.bone_index(&"cloak_hem")
+static var HEM_BONE := FigureOps.bone_index(&"cloak_hem")
 var _cloak_now := Transform3D.IDENTITY     # its lower bone as it was set this frame
 var _hem_was := Transform3D(Basis.IDENTITY, Vector3.INF)
 var _hip_p := Vector3.INF                  # in the water: where the cloak is at his hips, and its hem (world), and how they go
@@ -963,7 +963,7 @@ func _cloak_step(dt: float) -> void:
 	var now := _cloak_dry()
 	if _hem_was != now:
 		_hem_was = now
-		_put_bone(CLOAK_HEM, now)
+		_put_bone(HEM_BONE, now)
 
 
 func _cloak_dry() -> Transform3D:
@@ -1037,7 +1037,7 @@ func _cloak_afloat(dt: float) -> void:
 	var hangs := torso.affine_inverse() * _cloak_dry()
 	_put_bone(CLOAK_LOW, torso * _cloak_mix(hangs, Transform3D(b1, at - b1 * at), k))
 	_hem_was = torso * _cloak_mix(hangs, Transform3D(b2, p1 - b2 * hip), k)
-	_put_bone(CLOAK_HEM, _hem_was)
+	_put_bone(HEM_BONE, _hem_was)
 
 
 ## `p` on its string of `long` from `from`, off his back by `off` (there it lies at rest at `home`), no further than `most`, and under
