@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 7 to come, 03:55 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 6 to come, 03:56 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -17,6 +17,7 @@
 | test_lord_halls | **FAIL** | 1 | 679 | 0 | 0 |
 | test_site_content | PASS | 0 | 521 | 0 | 0 |
 | test_site_presets | **FAIL** | 1 | 344 | 0 | 0 |
+| test_wide_bodies | **FAIL** | 1 | 714 | 0 | 0 |
 
 All 29 rows whole: `RES_1225_015909_dungeons_gt8_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -142,6 +143,21 @@ SUMMARY: 90/91 PASS, 1 FAIL, 307.7 s
   [PASS] [F11] a secret nobody can find is caught by the play
   [PASS] [F12] a view walled up is caught
 SUMMARY: 90/91 PASS, 1 FAIL, 307.7 s
+```
+
+**test_wide_bodies** (rc=1, 714 s)
+```
+  [FAIL] WB4 444 put in tight places, 1 stayed there ["smugglers_cove/s1/L1 L1R00 a boss of 1.13 m from (253, 24, 402), ends at (273, 24, 392)"]
+SUMMARY: 5 passed, 1 failed
+(tail)
+levels 58, walks 66, longest graph 1853 ms, longest change of width 1.52 ms
+  TOO TIGHT for its width, goes narrower: canyon_wyvern in ["dragon_roost/s1/L1 L1R03 (goes as one of 12 cells, wants 15)"]
+  SQUEEZED ice_cavern/s1/L1 L1R00 ["a boss of 1.13 m"]: 1 of 160 steps
+  [PASS] WB2 66 walks: 0 species shut in, 0 no more to the door
+  [PASS] WB3 528 pushes against the walls, 0 ended too near []
+  [FAIL] WB4 444 put in tight places, 1 stayed there ["smugglers_cove/s1/L1 L1R00 a boss of 1.13 m from (253, 24, 402), ends at (273, 24, 392)"]
+  [PASS] WB5 498 bodies fielded, 18 wide ones, 0 stand too near a wall and are not named []
+SUMMARY: 5 passed, 1 failed
 ```
 
 **Taken by GT8, 02:42 UTC: test_lord_halls, test_wide_bodies, test_site_dungeon_build, test_site_presets, test_site_dungeon_plan, test_site_content, test_site_puzzles, test_room_blueprints, test_site_kept, test_site_closed, test_barrow_ways_round, test_db_kinds, test_db_judge, test_db_bosses_unit, test_db_loot_rules, test_db_site_after, test_dungeon_space.** What is not named here is not mine.
