@@ -2,6 +2,12 @@
 - branch: claude/prod-perf-mounts; run on 6af7c4f1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 3 pass, 1 not green; SCRIPT ERROR 0
 
+**test_valley_mounts, 110 of 112.**
+- **PERF: 114.0 us a ridden tick, 4.3 standing** (100 and 10 allowed), with other jobs beside it. Batch 9 without this, on this box today: 124.0 alone, 123.5 with one job beside; with the ride 121.9. So some 10 us better, still over.
+- **SWING, 0.151 rad in a frame for 0.15: the load, not the horse.** It counts what the view turns from one drawn frame to the next, and a long frame turns more: today 0.064, 0.140 and now 0.151 on this box, for the same turn.
+
+test_horse_ride: green, "a ridden tick costs" 35.3 us (that row mostly measures a horse that stands before a cliff, see RES_1225_101523_motion-cost4_gt4). Every script loads.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_horse_ride | - | PASS | 59 | 2.9 | 0 | - | 6af7c4f1 |
