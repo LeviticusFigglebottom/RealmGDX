@@ -153,6 +153,9 @@ var slip_look_m := 0.05       # _slip_out: so far the way must be free, more tha
 var _nowhere := 0              # ticks in which he wanted to go and got nowhere
 const SLIP_AFTER := 10
 static var steps_ask := true  # _step_up takes only ground he can stand on (tests set it false to show what it was: he stepped his way up any hillside)
+static var bank_asks := true   # ... but the side of a low bank is a step all the same (tests set it false: he stood before two dungeon mouths in twelve)
+const BANK_M := 1.15           # so high a bank's side may be ...
+const BANK_REACH_M := 1.5      # ... and so far off its top
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
 var wall_steps := 0           # cloud SK act: of those, how many only the climber could make
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
@@ -1031,7 +1034,19 @@ func _could_stand(kc: KinematicCollision3D, dir: Vector3) -> bool:
 	var at := kc.get_position() + dir * 0.04
 	var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.3, 0), at - Vector3(0, 0.2, 0), 1, [get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	return hit.is_empty() or (hit["normal"] as Vector3).y >= least
+	return hit.is_empty() or (hit["normal"] as Vector3).y >= least or bank_asks and _low_bank(kc.get_position(), dir, least)
+
+
+## Whether the steep ground at `at` is only the side of a low bank: within BANK_REACH_M on, and no more than BANK_M up, lies ground he can
+## stand on. A hillside has none; the bank before a dungeon's mouth, a ditch's edge and a terrace have, and he goes up them as he did.
+func _low_bank(at: Vector3, dir: Vector3, least: float) -> bool:
+	var space := get_world_3d().direct_space_state
+	for k in range(1, 7):
+		var p := at + dir * (BANK_REACH_M / 6.0 * float(k))
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, BANK_M, 0), p - Vector3(0, 0.2, 0), 1, [get_rid()]))
+		if not hit.is_empty() and (hit["normal"] as Vector3).y >= least:
+			return true
+	return false
 
 
 ## A walkable surface under the capsule's centre within a step and a bit below the feet (a stair tread
