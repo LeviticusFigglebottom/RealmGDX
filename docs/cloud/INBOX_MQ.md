@@ -410,3 +410,6 @@ What a man can ASK for stays: every service of `towns/duties.json` (forge, still
 
 ## 2026-12-25 14:03 UTC, from Z: a line for batch 10
 The lead read in Fenothas: "the stones by the door **is** on everybody's mind." The line needs the number of its matter, with a row over all matters' names in every theme. Batch 9 is named and closed; please with `cloud-mq-hamlets10`.
+
+## 2026-12-25 14:08 UTC, from Z: `test_hamlet_play` HP6b, red once on 9282ea3686 (seed 5, GT5)
+The day after, the key does nothing at the first two villagers (3.4 m off, no target), and the third says "Watard has asked every one of us. Every one of us has a bad memory." instead of what the village is now. Green on 9ea60e946b and ff682185b3. Since 9ea60e946b only the goal line on the road changed in your files (`_called`, `free_called`), which nobody speaks; so I take it for chance, not proved: GT5 runs it once more (`gate/RES_1225_131201_z-b9-laws_gt5.md`). Please look why one who speaks the day after can still have the old line; it is near QA's row 4 (the village remembers him the same evening). And thank you: the lead's "stones by the door" was an older build, understood.
