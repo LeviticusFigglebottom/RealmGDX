@@ -629,33 +629,48 @@ func _plan_round(minute: int, dt: float) -> void:
 
 ## `players`: Array of Vector3 (every player slot's position). Empty: read them from the world.
 func tick(dt: float, players: Array = []) -> void:
+	var zz_t := Time.get_ticks_usec()
 	if _torn_down or clock == null:
 		return
+	zz_t = Lap.at("valley_residents.tick | if _torn_down or clock == null:", zz_t)
 	if _own_rigs:
 		_rigs.begin_frame()
+	zz_t = Lap.at("valley_residents.tick | if _own_rigs:", zz_t)
 	_fs = {"build": 0, "build_us": 0, "begin": 0, "path": 0, "path_us": 0, "settle_us": 0, "pose": 0, "pose_us": 0, "props": 0}
+	zz_t = Lap.at("valley_residents.tick | _fs = {'build': 0, 'build_us': 0, 'begin': 0, 'path': 0, 'path_us': 0,", zz_t)
 	var pts: Array = players if not players.is_empty() else _player_points()
+	zz_t = Lap.at("valley_residents.tick | var pts: Array = players if not players.is_empty() else _player_points", zz_t)
 	if clock.consume_jump():
 		var ts := Time.get_ticks_usec()
 		settle()
 		_fs["settle_us"] = Time.get_ticks_usec() - ts
+	zz_t = Lap.at("valley_residents.tick | if clock.consume_jump():", zz_t)
 	var minute := clock.minute_of_day()
+	zz_t = Lap.at("valley_residents.tick | var minute := clock.minute_of_day()", zz_t)
 	_plan_t += dt
+	zz_t = Lap.at("valley_residents.tick | _plan_t += dt", zz_t)
 	if minute != _last_minute or _plan_t >= 1.0:
 		_plan_t = 0.0
 		_last_minute = minute
 		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else (FOUL_HURRY if table.sky_hard() else 1.0)
 		if _plan_at < 0:
 			_plan_at = 0                         # a round still under way goes on, by the minute that is now
+	zz_t = Lap.at("valley_residents.tick | if minute != _last_minute or _plan_t >= 1.0:", zz_t)
 	if _plan_at >= 0:
 		_plan_round(minute, dt)
+	zz_t = Lap.at("valley_residents.tick | if _plan_at >= 0:", zz_t)
 	_tier_t += dt
+	zz_t = Lap.at("valley_residents.tick | _tier_t += dt", zz_t)
 	if _tier_t >= 0.5:
 		_tier_t = 0.0
 		_assign_tiers(pts)
+	zz_t = Lap.at("valley_residents.tick | if _tier_t >= 0.5:", zz_t)
 	var night := clock.is_night() or gloomy
+	zz_t = Lap.at("valley_residents.tick | var night := clock.is_night() or gloomy", zz_t)
 	var eyes := _eye_points(pts)
+	zz_t = Lap.at("valley_residents.tick | var eyes := _eye_points(pts)", zz_t)
 	_see_players(dt, pts)
+	zz_t = Lap.at("valley_residents.tick | _see_players(dt, pts)", zz_t)
 	for a: Agent in agents:
 		_tick_agent(a, dt)
 		if not visuals:
@@ -694,6 +709,9 @@ func tick(dt: float, players: Array = []) -> void:
 
 ## Every local eye: each player slot's body and every current camera (the root viewport's and each viewport's
 ## that a player lives in), so split screen measures from the nearest of them, never from one camera.
+	zz_t = Lap.at("valley_residents.tick | for a: Agent in agents:", zz_t)
+
+
 func _eye_points(pts: Array) -> Array:
 	var out: Array = pts.duplicate()
 	var seen := {}

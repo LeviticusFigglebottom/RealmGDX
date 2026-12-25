@@ -2081,19 +2081,30 @@ func tick_encounters(
 	player_parry_window: bool,
 	player_sprinting: bool = false
 ) -> Dictionary:
+	var zz_t := Time.get_ticks_usec()
 	var safe_dt := clampf(dt, 0.0, 0.1)
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | var safe_dt := clampf(dt, 0.0, 0.1)", zz_t)
 	sim_time += safe_dt
 
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | sim_time += safe_dt", zz_t)
 	var active_ai_count := 0
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | var active_ai_count := 0", zz_t)
 	var culled_ai_count := 0
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | var culled_ai_count := 0", zz_t)
 	_events = []
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | _events = []", zz_t)
 	_damage_applied = 0.0
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | _damage_applied = 0.0", zz_t)
 	_proxy_damage = 0.0
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | _proxy_damage = 0.0", zz_t)
 	var rows := _target_rows(player_pos, player_blocking, player_parry_window, player_sprinting)
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | var rows := _target_rows(player_pos, player_blocking, player_parry_win", zz_t)
 	_player_targets = []
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | _player_targets = []", zz_t)
 	_rows = rows
 
 	# 1. Step Armor Test Dummy spring wobble oscillations
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | _rows = rows", zz_t)
 	for d: Dictionary in _dummies:
 		var pivot: Node3D = d.get("pivot", null) as Node3D
 		var ang := float(d["wobble_angle"])
@@ -2110,6 +2121,7 @@ func tick_encounters(
 			pivot.basis = Basis.IDENTITY
 
 	# 2. Step Humanoid Fighters (Ser Aldric + 3 Watchtower Bandits) with <= 95 m culling
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | for d: Dictionary in _dummies:", zz_t)
 	for f: Dictionary in _fighters:
 		_tick_thrown(f, safe_dt)
 		if not bool(f["alive"]):
@@ -2124,7 +2136,9 @@ func tick_encounters(
 		_tick_humanoid_fighter(f, safe_dt, rows)
 
 	# 3. Step Deepwood Wolves with <= 95 m culling
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | for f: Dictionary in _fighters:", zz_t)
 	var beasts_moved := false
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | var beasts_moved := false", zz_t)
 	for w: Dictionary in _wolves:
 		if not bool(w["alive"]):
 			if float(w.get("corpse_t", -1.0)) > 0.0:
@@ -2141,6 +2155,7 @@ func tick_encounters(
 		_tick_wolf(w, safe_dt, rows)
 
 	# 4. Step Woodland Red Stags with <= 95 m culling
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | for w: Dictionary in _wolves:", zz_t)
 	for s: Dictionary in _stags:
 		if not bool(s["alive"]):
 			if float(s.get("corpse_t", -1.0)) > 0.0:
@@ -2156,11 +2171,14 @@ func tick_encounters(
 		beasts_moved = true
 		_tick_stag(s, safe_dt, near)
 
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | for s: Dictionary in _stags:", zz_t)
 	_tick_recruits(safe_dt, rows)
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | _tick_recruits(safe_dt, rows)", zz_t)
 	if visuals_built and beasts_moved:
 		_sync_wildlife_multimeshes(safe_dt)
 
 	# 5. Step active enemy arrows fired by Watchtower Marksman
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | if visuals_built and beasts_moved:", zz_t)
 	if not _enemy_arrows.is_empty():
 		var keep_arrows: Array[Dictionary] = []
 		var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if (is_inside_tree() and get_world_3d() != null) else null
@@ -2184,6 +2202,7 @@ func tick_encounters(
 		_enemy_arrows = keep_arrows
 
 	# 6. Gently rotate & hover unclaimed Lootable Weapon Drops
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | if not _enemy_arrows.is_empty():", zz_t)
 	for d_rec: Dictionary in _loot_drops:
 		if bool(d_rec.get("picked_up", false)):
 			continue
@@ -2193,6 +2212,7 @@ func tick_encounters(
 			ln.position = base_p + Vector3(0.0, 0.36 + sin(sim_time * 2.4 + float(d_rec["drop_id"])) * 0.06, 0.0)
 			ln.rotation.y = fmod(sim_time * 1.1 + float(d_rec["drop_id"]), TAU)
 
+	zz_t = Lap.at("valley_combat_encounters.tick_encounters | for d_rec: Dictionary in _loot_drops:", zz_t)
 	return {
 		"active_ai": active_ai_count,
 		"culled_ai": culled_ai_count,
@@ -2204,6 +2224,8 @@ func tick_encounters(
 
 
 ## An arrow reached a body: the body answers it (block in the front arc, parry, dodge i-frames) like any blow.
+
+
 func _arrow_strikes(arec: Dictionary, proj: RangedArrowProjectile, row: Dictionary, at: Vector3) -> void:
 	var target := row["actor"] as RigActor
 	if target == null or not is_instance_valid(target):

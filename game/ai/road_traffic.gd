@@ -535,27 +535,45 @@ func moving_share(minute: float) -> float:
 # ------------------------------------------------------------------ tick
 
 func tick(dt: float, players: Array) -> void:
+	var zz_t := Time.get_ticks_usec()
 	if _torn_down or clock == null:
 		return
+	zz_t = Lap.at("road_traffic.tick | if _torn_down or clock == null:", zz_t)
 	_time_s += dt
+	zz_t = Lap.at("road_traffic.tick | _time_s += dt", zz_t)
 	if _own_rigs:
 		_rigs.begin_frame()
+	zz_t = Lap.at("road_traffic.tick | if _own_rigs:", zz_t)
 	_fs = {"build": 0, "build_us": 0, "place_us": 0, "draw_us": 0}
+	zz_t = Lap.at("road_traffic.tick | _fs = {'build': 0, 'build_us': 0, 'place_us': 0, 'draw_us': 0}", zz_t)
 	var tpl := Time.get_ticks_usec()
+	zz_t = Lap.at("road_traffic.tick | var tpl := Time.get_ticks_usec()", zz_t)
 	var minute := clock.minute_f()
+	zz_t = Lap.at("road_traffic.tick | var minute := clock.minute_f()", zz_t)
 	var share := moving_share(minute)
+	zz_t = Lap.at("road_traffic.tick | var share := moving_share(minute)", zz_t)
 	var night := clock.is_night()
+	zz_t = Lap.at("road_traffic.tick | var night := clock.is_night()", zz_t)
 	var c := {"groups": groups.size(), "moving": 0, "drawn_groups": 0, "drawn_people": 0, "drawn_carts": 0, "drawn_mules": 0, "camped": 0, "stopped": 0}
+	zz_t = Lap.at("road_traffic.tick | var c := {'groups': groups.size(), 'moving': 0, 'drawn_groups': 0, 'dr", zz_t)
 	for o: String in _mule_mm:
 		(_mule_mm[o] as CreatureCrowd).begin()
+	zz_t = Lap.at("road_traffic.tick | for o: String in _mule_mm:", zz_t)
 	for f: String in _veh_n.keys():
 		_veh_n[f] = 0
+	zz_t = Lap.at("road_traffic.tick | for f: String in _veh_n.keys():", zz_t)
 	var carts := 0
+	zz_t = Lap.at("road_traffic.tick | var carts := 0", zz_t)
 	var mules := 0
+	zz_t = Lap.at("road_traffic.tick | var mules := 0", zz_t)
 	var people := 0
+	zz_t = Lap.at("road_traffic.tick | var people := 0", zz_t)
 	var shadows := 0
+	zz_t = Lap.at("road_traffic.tick | var shadows := 0", zz_t)
 	var order: Array = []
+	zz_t = Lap.at("road_traffic.tick | var order: Array = []", zz_t)
 	breaks.tick(self, roads, dt)
+	zz_t = Lap.at("road_traffic.tick | breaks.tick(self, roads, dt)", zz_t)
 	for g: Group in groups:
 		g.t += dt
 		g.moving = g.moving_rank < share
@@ -572,11 +590,16 @@ func tick(dt: float, players: Array) -> void:
 		if g.stop_i >= 0:
 			c["stopped"] += 1
 		order.append(g)
+	zz_t = Lap.at("road_traffic.tick | for g: Group in groups:", zz_t)
 	if dt > 0.0:
 		_were = players.duplicate()
+	zz_t = Lap.at("road_traffic.tick | if dt > 0.0:", zz_t)
 	order.sort_custom(func(a: Group, b: Group) -> bool: return a.dist < b.dist)
+	zz_t = Lap.at("road_traffic.tick | order.sort_custom(func(a: Group, b: Group) -> bool: return a.dist < b.", zz_t)
 	_fs["place_us"] = Time.get_ticks_usec() - tpl
+	zz_t = Lap.at("road_traffic.tick | _fs['place_us'] = Time.get_ticks_usec() - tpl", zz_t)
 	tpl = Time.get_ticks_usec()
+	zz_t = Lap.at("road_traffic.tick | tpl = Time.get_ticks_usec()", zz_t)
 	for g: Group in order:
 		var lim := _despawn if g.drawn else _spawn_ring
 		var want := visuals and g.dist <= lim and people + g.people <= _max_people
@@ -664,6 +687,7 @@ func tick(dt: float, players: Array) -> void:
 			mules += 1
 		g.mule_at = g.travel
 		g.beasts_fresh = false
+	zz_t = Lap.at("road_traffic.tick | for g: Group in order:", zz_t)
 	if visuals:
 		for f: String in _veh_mm.keys():
 			var vmi := _veh_mm[f] as MultiMeshInstance3D
@@ -671,15 +695,23 @@ func tick(dt: float, players: Array) -> void:
 			vmi.visible = int(_veh_n[f]) > 0
 		for o: String in _mule_mm:
 			(_mule_mm[o] as CreatureCrowd).finish()
+	zz_t = Lap.at("road_traffic.tick | if visuals:", zz_t)
 	_fs["draw_us"] = Time.get_ticks_usec() - tpl - int(_fs["build_us"])
+	zz_t = Lap.at("road_traffic.tick | _fs['draw_us'] = Time.get_ticks_usec() - tpl - int(_fs['build_us'])", zz_t)
 	c["drawn_people"] = people
+	zz_t = Lap.at("road_traffic.tick | c['drawn_people'] = people", zz_t)
 	c["drawn_carts"] = carts
+	zz_t = Lap.at("road_traffic.tick | c['drawn_carts'] = carts", zz_t)
 	c["drawn_mules"] = mules
+	zz_t = Lap.at("road_traffic.tick | c['drawn_mules'] = mules", zz_t)
 	counts = c
 
 
 ## A cart is solid to whoever walks into it: one box round its body, carried along with it, and only once nobody stands
 ## where it is (it closes round nobody).
+	zz_t = Lap.at("road_traffic.tick | counts = c", zz_t)
+
+
 func _stand_solid(g: Group, xf: Transform3D, players: Array) -> void:
 	if g.solid == null or not is_instance_valid(g.solid):
 		var model := String(((_assemblies["wagon" if g.wagon else "cart"] as Array)[0] as Dictionary)["model"])

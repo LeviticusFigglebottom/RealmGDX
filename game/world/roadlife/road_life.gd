@@ -117,24 +117,36 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zz_t := Time.get_ticks_usec()
 	var s: Object = lv.get(&"session")
+	zz_t = Lap.at("road_life.on_valley_tick | var s: Object = lv.get(&'session')", zz_t)
 	var pa: Variant = lv.get(&"player_actor")
+	zz_t = Lap.at("road_life.on_valley_tick | var pa: Variant = lv.get(&'player_actor')", zz_t)
 	if s == null or not (pa is Node3D) or not is_instance_valid(pa):
 		return
+	zz_t = Lap.at("road_life.on_valley_tick | if s == null or not (pa is Node3D) or not is_instance_valid(pa):", zz_t)
 	_real_t += dt
+	zz_t = Lap.at("road_life.on_valley_tick | _real_t += dt", zz_t)
 	var pos: Vector3 = (pa as Node3D).global_position
+	zz_t = Lap.at("road_life.on_valley_tick | var pos: Vector3 = (pa as Node3D).global_position", zz_t)
 	var T := now_min(lv)
+	zz_t = Lap.at("road_life.on_valley_tick | var T := now_min(lv)", zz_t)
 	var ai: Variant = lv.get(&"ai_director")
+	zz_t = Lap.at("road_life.on_valley_tick | var ai: Variant = lv.get(&'ai_director')", zz_t)
 	if ai is AiDirector and is_instance_valid(ai) and (ai as AiDirector).clock != null:
 		RoadLifeMix.set_time_scale((ai as AiDirector).clock.time_scale)      # a walk is a walk at every day length
 	# Between full ticks the parties walk on by their own speed (the model is worked out four times a second).
+	zz_t = Lap.at("road_life.on_valley_tick | if ai is AiDirector and is_instance_valid(ai) and (ai as AiDirector).c", zz_t)
 	for p: Dictionary in _near:
 		var vel: Vector3 = p.get("vel", Vector3.ZERO)
 		if vel != Vector3.ZERO:
 			p["pos"] = (p["pos"] as Vector3) + vel * dt
 	# A party stopped by the player (on the card, or the player standing in its way) loses those minutes.
+	zz_t = Lap.at("road_life.on_valley_tick | for p: Dictionary in _near:", zz_t)
 	var mins := dt * RoadLifeMix.time_scale() / 60.0
+	zz_t = Lap.at("road_life.on_valley_tick | var mins := dt * RoadLifeMix.time_scale() / 60.0", zz_t)
 	var halt_m := float(_talk_doc().get("halt_m", 3.0))
+	zz_t = Lap.at("road_life.on_valley_tick | var halt_m := float(_talk_doc().get('halt_m', 3.0))", zz_t)
 	for p: Dictionary in _near:
 		var sid := String(p["sid"])
 		var talking := (not _talk.is_empty() and String(_talk.get("sid", "")) == sid and _card_open()) or (held_sid != "" and sid == held_sid)
@@ -148,7 +160,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_halts[sid + ":now"] = true
 		else:
 			_halts.erase(sid + ":now")
+	zz_t = Lap.at("road_life.on_valley_tick | for p: Dictionary in _near:", zz_t)
 	_t_acc += dt
+	zz_t = Lap.at("road_life.on_valley_tick | _t_acc += dt", zz_t)
 	if _t_acc >= TICK_S:
 		_t_acc = 0.0
 		if _real_t - _facts_t >= FACTS_S:
@@ -160,7 +174,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_hear(lv, pos, T)
 		_near = parties_near(lv, pos, float(_view_doc().get("drop_ring_m", 190.0)) + 10.0)
 		_dangers(lv, pos, T)
+	zz_t = Lap.at("road_life.on_valley_tick | if _t_acc >= TICK_S:", zz_t)
 	_ensure_view(lv)
+	zz_t = Lap.at("road_life.on_valley_tick | _ensure_view(lv)", zz_t)
 	if view != null:
 		var fwd := _look_fwd(lv)
 		var dark := WildWorldRead.NIGHT_FROM_H <= hour_of(lv) or hour_of(lv) < WildWorldRead.NIGHT_TO_H
@@ -174,6 +190,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 ## The parties within `radius_m` of `pos`: [{id, sid, kind, pos, from, to, state, road, s, heading, people, names,
 ## ...}] (RoadParties records with their place in the world).
 ## `at`: the valley minute asked for (now by default): the model answers for later tonight as it does for now (lane N waking).
+	zz_t = Lap.at("road_life.on_valley_tick | if view != null:", zz_t)
+
+
 func parties_near(lv: Node, pos: Vector3, radius_m: float, at := -INF) -> Array:
 	_ensure_roads(lv)
 	var out: Array = []

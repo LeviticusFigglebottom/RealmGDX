@@ -328,14 +328,21 @@ func open_part_page(lv: Node, who: Dictionary, page: String, spec: Dictionary) -
 
 ## Each part's handler that lives on the frame (bells, a bank's due loans, a business's takings) has `tick(tl, lv, dt)`.
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zz_t := Time.get_ticks_usec()
 	_bind_lands(lv)
+	zz_t = Lap.at("town_life.on_valley_tick | _bind_lands(lv)", zz_t)
 	for hn: String in handlers.keys():
 		var h: Object = handlers[hn]
 		if h.has_method(&"tick"):
+			var zz_h := Time.get_ticks_usec()
 			h.call(&"tick", self, lv, dt)
+			Lap.at("town | " + hn, zz_h)
 
 
 ## The session knows each country place by its land, for the prices told of it from afar (LandWorth), as soon as the country lies.
+	zz_t = Lap.at("town_life.on_valley_tick | for hn: String in handlers.keys():", zz_t)
+
+
 func _bind_lands(lv: Node) -> void:
 	var s: Object = lv.get(&"session")
 	var d := SettlementServices.design_of(lv)

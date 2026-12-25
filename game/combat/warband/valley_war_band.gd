@@ -394,34 +394,50 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## LivingValley._process: one line. Tests drive `tick` themselves with auto_tick off.
 func frame(dt: float) -> void:
+	var zz_t := Time.get_ticks_usec()
 	if auto_tick:
 		tick(dt)
+	zz_t = Lap.at("valley_war_band.frame | if auto_tick:", zz_t)
 	if host != null:
 		ValleyBattle.of(host).frame(dt)            # lane M: the instanced battle (its trigger and its field)
+	zz_t = Lap.at("valley_war_band.frame | if host != null:", zz_t)
 	if host != null and ThemeTown.runs("musters"):
 		ValleySellswords.of(host).frame(dt)        # the sellsword company's camp by the yard (contracts)
 		ValleyMusterField.of(host).frame(dt)       # the realm's host gathering at the muster field
+	zz_t = Lap.at("valley_war_band.frame | if host != null and ThemeTown.runs('musters'):", zz_t)
 	if host != null and ThemeTown.runs("war"):
 		ValleyWarCampaign.of(host).frame(dt)       # cloud U: the war as the player meets it (march, news, terms)
 		ValleyService.of(host).frame(dt)           # cloud U enlist: serving in a realm's host for a wage
+	zz_t = Lap.at("valley_war_band.frame | if host != null and ThemeTown.runs('war'):", zz_t)
 
 
 func tick(dt: float) -> void:
+	var zz_t := Time.get_ticks_usec()
 	var b := band()
+	zz_t = Lap.at("valley_war_band.tick | var b := band()", zz_t)
 	if b == null:
 		return
+	zz_t = Lap.at("valley_war_band.tick | if b == null:", zz_t)
 	_bind_encounters()
+	zz_t = Lap.at("valley_war_band.tick | _bind_encounters()", zz_t)
 	_settle_wages(b)
+	zz_t = Lap.at("valley_war_band.tick | _settle_wages(b)", zz_t)
 	var step := clampf(dt, 0.0, 0.1)
+	zz_t = Lap.at("valley_war_band.tick | var step := clampf(dt, 0.0, 0.1)", zz_t)
 	sim_time += step
+	zz_t = Lap.at("valley_war_band.tick | sim_time += step", zz_t)
 	_frame += 1
+	zz_t = Lap.at("valley_war_band.tick | _frame += 1", zz_t)
 	var in_dungeon := bool(host.get(&"_in_dungeon")) if host != null else false
+	zz_t = Lap.at("valley_war_band.tick | var in_dungeon := bool(host.get(&'_in_dungeon')) if host != null else ", zz_t)
 	var keep: Dictionary = {}
+	zz_t = Lap.at("valley_war_band.tick | var keep: Dictionary = {}", zz_t)
 	for slot: int in b.slots():
 		for m: Dictionary in b.members(slot):
 			keep["%d:%s" % [slot, String(m["id"])]] = true
 		if not in_dungeon:
 			_tick_slot(b, slot, step)
+	zz_t = Lap.at("valley_war_band.tick | for slot: int in b.slots():", zz_t)
 	for k: String in bodies.keys():
 		var bd: Dictionary = bodies[k]
 		if keep.has(k) or (float(bd.get("corpse_t", -1.0)) > 0.0 and not in_dungeon):
@@ -429,15 +445,20 @@ func tick(dt: float) -> void:
 				_tick_corpse(bd, step)
 			continue
 		_free_body(k)
+	zz_t = Lap.at("valley_war_band.tick | for k: String in bodies.keys():", zz_t)
 	for k: String in bodies.keys():
 		var a := (bodies[k] as Dictionary).get("actor") as EncounterActor
 		if a != null and is_instance_valid(a):
 			a.visible = not in_dungeon
+	zz_t = Lap.at("valley_war_band.tick | for k: String in bodies.keys():", zz_t)
 	_hud_acc += step
+	zz_t = Lap.at("valley_war_band.tick | _hud_acc += step", zz_t)
 	if _hud_acc >= 0.2:
 		_hud_acc = 0.0
 		_update_hud(b)
+	zz_t = Lap.at("valley_war_band.tick | if _hud_acc >= 0.2:", zz_t)
 	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
+	zz_t = Lap.at("valley_war_band.tick | _sync_prompt()              # every frame: the words never lag the key", zz_t)
 
 
 func _foes() -> Array:

@@ -1048,23 +1048,40 @@ var _day_people: Array[String] = []     # StandIns ids of those who work or live
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zz_t := Time.get_ticks_usec()
 	_lv = lv
+	zz_t = Lap.at("valley_places.on_valley_tick | _lv = lv", zz_t)
 	_track_speed(lv, dt)
+	zz_t = Lap.at("valley_places.on_valley_tick | _track_speed(lv, dt)", zz_t)
 	hunt.tick(lv, dt)
+	zz_t = Lap.at("valley_places.on_valley_tick | hunt.tick(lv, dt)", zz_t)
 	_acc += dt
+	zz_t = Lap.at("valley_places.on_valley_tick | _acc += dt", zz_t)
 	if _acc < TICK_S:
 		return
+	zz_t = Lap.at("valley_places.on_valley_tick | if _acc < TICK_S:", zz_t)
 	_acc = 0.0
+	zz_t = Lap.at("valley_places.on_valley_tick | _acc = 0.0", zz_t)
 	ensure_plan(lv)
+	zz_t = Lap.at("valley_places.on_valley_tick | ensure_plan(lv)", zz_t)
 	live_to_today(lv)
+	zz_t = Lap.at("valley_places.on_valley_tick | live_to_today(lv)", zz_t)
 	_discover(lv)
+	zz_t = Lap.at("valley_places.on_valley_tick | _discover(lv)", zz_t)
 	_watch_wolves(lv)
+	zz_t = Lap.at("valley_places.on_valley_tick | _watch_wolves(lv)", zz_t)
 	_calm_pack(lv)
+	zz_t = Lap.at("valley_places.on_valley_tick | _calm_pack(lv)", zz_t)
 	_send_pack(lv)
+	zz_t = Lap.at("valley_places.on_valley_tick | _send_pack(lv)", zz_t)
 	_tend_scenic(lv)
+	zz_t = Lap.at("valley_places.on_valley_tick | _tend_scenic(lv)", zz_t)
 	_tend_bodies(lv)
+	zz_t = Lap.at("valley_places.on_valley_tick | _tend_bodies(lv)", zz_t)
 	memory.tick(lv, self, darkness(hour(lv)))
+	zz_t = Lap.at("valley_places.on_valley_tick | memory.tick(lv, self, darkness(hour(lv)))", zz_t)
 	var rig: Variant = lv.get(&"atmosphere_rig")
+	zz_t = Lap.at("valley_places.on_valley_tick | var rig: Variant = lv.get(&'atmosphere_rig')", zz_t)
 	if _markers is StandIns and is_instance_valid(_markers) and rig is AtmosphereRig and is_instance_valid(rig):
 		var h := (rig as AtmosphereRig).get_hour()
 		for id: String in _day_people:
@@ -1072,6 +1089,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 
 # ------------------------------------------------------------------ found
+	zz_t = Lap.at("valley_places.on_valley_tick | if _markers is StandIns and is_instance_valid(_markers) and rig is Atm", zz_t)
+
 
 func _stands_at(me: Vector3, p: Dictionary) -> bool:
 	var at: Vector3 = p["pos"]

@@ -474,6 +474,7 @@ func _lay_due(tw: Town) -> bool:
 
 ## Whether the day asked for is laid out; asked each frame while one is not. `wait`: until it is.
 func _lay_look(tw: Town, wait := false) -> bool:
+	var zz_t := Time.get_ticks_usec()
 	while true:
 		if tw.lay_task >= 0:
 			if not wait and not WorkerThreadPool.is_task_completed(tw.lay_task):
@@ -484,6 +485,7 @@ func _lay_look(tw: Town, wait := false) -> bool:
 		if tw.lay_rev == tw.day_asked:
 			return true
 		_lay_begin(tw)
+	zz_t = Lap.at("settlement_crowd._lay_look | while true:", zz_t)
 	return true
 
 
@@ -597,13 +599,19 @@ static func of_world(w: Object) -> SettlementCrowd:
 
 ## `viewers`: Array of Vector3 (every player slot's position; AiDirector passes its pts).
 func tick(dt: float, viewers: Array) -> void:
+	var zz_t := Time.get_ticks_usec()
 	if _torn_down or clock == null:
 		return
+	zz_t = Lap.at("settlement_crowd.tick | if _torn_down or clock == null:", zz_t)
 	last_frame = {"scanned": 0, "evaluated": 0, "routes": 0, "posed": 0}
+	zz_t = Lap.at("settlement_crowd.tick | last_frame = {'scanned': 0, 'evaluated': 0, 'routes': 0, 'posed': 0}", zz_t)
 	_route_budget = ROUTES_PER_FRAME
+	zz_t = Lap.at("settlement_crowd.tick | _route_budget = ROUTES_PER_FRAME", zz_t)
 	_day_budget = DAYS_PER_FRAME
 	# Level of detail: O(settlements).
+	zz_t = Lap.at("settlement_crowd.tick | _day_budget = DAYS_PER_FRAME", zz_t)
 	var changed := false
+	zz_t = Lap.at("settlement_crowd.tick | var changed := false", zz_t)
 	for tw: Town in towns:
 		var want := SettlementPeople.lod(tw.rec, viewers, DROP_M if tw.live else LIVE_M) == "live"
 		if want and not tw.live:
@@ -621,22 +629,33 @@ func tick(dt: float, viewers: Array) -> void:
 			_hang_doors(tw, dt)
 		if tw.live and _lay_due(tw):
 			_lay_look(tw)
+	zz_t = Lap.at("settlement_crowd.tick | for tw: Town in towns:", zz_t)
 	if _own_rigs and _rigs != null:
 		_rigs.begin_frame()
+	zz_t = Lap.at("settlement_crowd.tick | if _own_rigs and _rigs != null:", zz_t)
 	if changed:
 		_rebuild_all(viewers)
+	zz_t = Lap.at("settlement_crowd.tick | if changed:", zz_t)
 	if _all.is_empty():
 		return
+	zz_t = Lap.at("settlement_crowd.tick | if _all.is_empty():", zz_t)
 	var minute := clock.minute_f()
+	zz_t = Lap.at("settlement_crowd.tick | var minute := clock.minute_f()", zz_t)
 	var moved := fposmod(minute - _was_minute + 720.0, 1440.0) - 720.0
+	zz_t = Lap.at("settlement_crowd.tick | var moved := fposmod(minute - _was_minute + 720.0, 1440.0) - 720.0", zz_t)
 	_jumped = absf(moved) > 3.0 + clock.time_scale / 60.0 * dt * 3.0      # the time was set, not lived through
+	zz_t = Lap.at("settlement_crowd.tick | _jumped = absf(moved) > 3.0 + clock.time_scale / 60.0 * dt * 3.0      ", zz_t)
 	_settling = SETTLE_S if _jumped else maxf(0.0, _settling - dt)
+	zz_t = Lap.at("settlement_crowd.tick | _settling = SETTLE_S if _jumped else maxf(0.0, _settling - dt)", zz_t)
 	_was_minute = minute
+	zz_t = Lap.at("settlement_crowd.tick | _was_minute = minute", zz_t)
 	if sky_since >= 0.0:
 		_sky_left -= maxf(0.0, moved)
 		if _jumped or _sky_left <= 0.0:
 			sky_since = -1.0                   # whoever went in or out for the weather is there
+	zz_t = Lap.at("settlement_crowd.tick | if sky_since >= 0.0:", zz_t)
 	_viewer_moves.clear()
+	zz_t = Lap.at("settlement_crowd.tick | _viewer_moves.clear()", zz_t)
 	for i in viewers.size():
 		if viewers[i] is Vector3:
 			var p := Vector2((viewers[i] as Vector3).x, (viewers[i] as Vector3).z)
@@ -647,7 +666,9 @@ func tick(dt: float, viewers: Array) -> void:
 			_viewer_was[i] = p
 			_viewer_moves.append({"p": p, "v": _viewer_v[i], "player": true})
 	# Round-robin scan: a few residents a frame; a full sweep re-tiers everyone.
+	zz_t = Lap.at("settlement_crowd.tick | for i in viewers.size():", zz_t)
 	var n := mini(SCAN_PER_FRAME, _all.size())
+	zz_t = Lap.at("settlement_crowd.tick | var n := mini(SCAN_PER_FRAME, _all.size())", zz_t)
 	for _k in n:
 		var a: Agent = _all[_scan_i]
 		if a.day_rev != a.town.day_rev and _day_budget > 0:
@@ -663,11 +684,13 @@ func tick(dt: float, viewers: Array) -> void:
 			_assign_tiers()
 			break
 	# The drawn ones.
+	zz_t = Lap.at("settlement_crowd.tick | for _k in n:", zz_t)
 	for a: Agent in _drawn:
 		if a.day_rev != a.town.day_rev and (_day_budget > 0 or _settling > 0.0):      # after a leap all who are seen at once
 			_day_budget -= 1
 			_lay_day(a, minute, _settling <= 0.0)
 		_tick_drawn(a, dt, minute, viewers)
+	zz_t = Lap.at("settlement_crowd.tick | for a: Agent in _drawn:", zz_t)
 	for i in range(_going.size() - 1, -1, -1):      # out of the picture, at a doorway or the far edge
 		var g: Agent = _going[i]
 		if g.drawn:
@@ -675,6 +698,7 @@ func tick(dt: float, viewers: Array) -> void:
 		elif g.rig == null or not is_instance_valid(g.rig) or not g.rig.come_or_go(false, dt):
 			_going.remove_at(i)
 			g.synced = g.synced and g.tier != TIER_C
+	zz_t = Lap.at("settlement_crowd.tick | for i in range(_going.size() - 1, -1, -1):      # out of the picture, ", zz_t)
 
 
 func _dist(a: Agent, viewers: Array) -> float:
@@ -1180,17 +1204,25 @@ func _ask_doors(tw: Town, kit: Object, into: Dictionary) -> void:
 ## The residents, from where the last call left off, for at most `budget_us` (-1: all of them, waiting for the worker).
 ## True once the town is live.
 func _wake_some(tw: Town, budget_us: int) -> bool:
+	var zz_t := Time.get_ticks_usec()
 	if tw.wake_task >= 0:
 		if budget_us >= 0 and not WorkerThreadPool.is_task_completed(tw.wake_task):
 			return false
 		WorkerThreadPool.wait_for_task_completion(tw.wake_task)
 		tw.wake_task = -1
+	zz_t = Lap.at("settlement_crowd._wake_some | if tw.wake_task >= 0:", zz_t)
 	var t0 := Time.get_ticks_usec()
+	zz_t = Lap.at("settlement_crowd._wake_some | var t0 := Time.get_ticks_usec()", zz_t)
 	var rec := tw.rec
+	zz_t = Lap.at("settlement_crowd._wake_some | var rec := tw.rec", zz_t)
 	var bmap := tw.wake_pieces
+	zz_t = Lap.at("settlement_crowd._wake_some | var bmap := tw.wake_pieces", zz_t)
 	tw.pieces = bmap
+	zz_t = Lap.at("settlement_crowd._wake_some | tw.pieces = bmap", zz_t)
 	var pieces: Array = rec.get("centre_pieces", [])
+	zz_t = Lap.at("settlement_crowd._wake_some | var pieces: Array = rec.get('centre_pieces', [])", zz_t)
 	var ent := RealmRng.hash_string(String(rec["id"])) % 100000
+	zz_t = Lap.at("settlement_crowd._wake_some | var ent := RealmRng.hash_string(String(rec['id'])) % 100000", zz_t)
 	for ri in range(tw.agents.size(), (tw.cast["residents"] as Array).size()):
 		if budget_us >= 0 and Time.get_ticks_usec() - t0 >= budget_us:
 			return false
@@ -1229,62 +1261,95 @@ func _wake_some(tw: Town, budget_us: int) -> bool:
 		tw.by_key[a.key] = a
 		if visuals and not r.has("visitor"):      # a villager is dressed when he comes (_build_rig)
 			_rigs.request(_rig_id(a), _look_person(a), _look_ctx(a))
+	zz_t = Lap.at("settlement_crowd._wake_some | for ri in range(tw.agents.size(), (tw.cast['residents'] as Array).size", zz_t)
 	if _lay_due(tw) and not _lay_look(tw, budget_us < 0):      # lane N: the town's day before anybody is seen
 		return false
+	zz_t = Lap.at("settlement_crowd._wake_some | if _lay_due(tw) and not _lay_look(tw, budget_us < 0):      # lane N: t", zz_t)
 	for a2: Agent in tw.agents:
 		if a2.day_rev != tw.day_rev:
 			_lay_day(a2, clock.minute_f(), false)
 			_at(a2, a2.hours[int(fposmod(clock.minute_f(), 1440.0) / 60.0)])
+	zz_t = Lap.at("settlement_crowd._wake_some | for a2: Agent in tw.agents:", zz_t)
 	tw.waking = false
+	zz_t = Lap.at("settlement_crowd._wake_some | tw.waking = false", zz_t)
 	tw.wake_pieces = {}
+	zz_t = Lap.at("settlement_crowd._wake_some | tw.wake_pieces = {}", zz_t)
 	tw.live = true
+	zz_t = Lap.at("settlement_crowd._wake_some | tw.live = true", zz_t)
 	return true
 
 
 func _sleep(tw: Town) -> void:
+	var zz_t := Time.get_ticks_usec()
 	if not tw.live and not tw.waking:
 		return
+	zz_t = Lap.at("settlement_crowd._sleep | if not tw.live and not tw.waking:", zz_t)
 	if tw.wake_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(tw.wake_task)
 		tw.wake_task = -1
+	zz_t = Lap.at("settlement_crowd._sleep | if tw.wake_task >= 0:", zz_t)
 	if tw.lay_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(tw.lay_task)
 		tw.lay_task = -1
+	zz_t = Lap.at("settlement_crowd._sleep | if tw.lay_task >= 0:", zz_t)
 	if tw.door_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(tw.door_task)
 		tw.door_task = -1
+	zz_t = Lap.at("settlement_crowd._sleep | if tw.door_task >= 0:", zz_t)
 	tw.unhung = 0
+	zz_t = Lap.at("settlement_crowd._sleep | tw.unhung = 0", zz_t)
 	tw.laid = []
+	zz_t = Lap.at("settlement_crowd._sleep | tw.laid = []", zz_t)
 	tw.laying = []
+	zz_t = Lap.at("settlement_crowd._sleep | tw.laying = []", zz_t)
 	tw.lay_rev = 0                 # to be laid out again when they wake
+	zz_t = Lap.at("settlement_crowd._sleep | tw.lay_rev = 0                 # to be laid out again when they wake", zz_t)
 	tw.waking = false
+	zz_t = Lap.at("settlement_crowd._sleep | tw.waking = false", zz_t)
 	tw.wake_pieces = {}
+	zz_t = Lap.at("settlement_crowd._sleep | tw.wake_pieces = {}", zz_t)
 	tw.live = false
+	zz_t = Lap.at("settlement_crowd._sleep | tw.live = false", zz_t)
 	for a: Agent in tw.agents:
 		if _rigs != null:
 			_rigs.forget(_rig_id(a))
 		a.rig = null
 		a.anim = null
 		a.look = null
+	zz_t = Lap.at("settlement_crowd._sleep | for a: Agent in tw.agents:", zz_t)
 	tw.agents.clear()
+	zz_t = Lap.at("settlement_crowd._sleep | tw.agents.clear()", zz_t)
 	for b: Variant in tw.boards.values():
 		if is_instance_valid(b):
 			(b as SettlementStall).lay(false)
+	zz_t = Lap.at("settlement_crowd._sleep | for b: Variant in tw.boards.values():", zz_t)
 	tw.boards.clear()
+	zz_t = Lap.at("settlement_crowd._sleep | tw.boards.clear()", zz_t)
 	tw.stood.clear()
+	zz_t = Lap.at("settlement_crowd._sleep | tw.stood.clear()", zz_t)
 	tw.pieces = {}
+	zz_t = Lap.at("settlement_crowd._sleep | tw.pieces = {}", zz_t)
 	tw.by_key.clear()
+	zz_t = Lap.at("settlement_crowd._sleep | tw.by_key.clear()", zz_t)
 	tw.trees.clear()
+	zz_t = Lap.at("settlement_crowd._sleep | tw.trees.clear()", zz_t)
 	tw.anchors.clear()
+	zz_t = Lap.at("settlement_crowd._sleep | tw.anchors.clear()", zz_t)
 	tw.nodes = PackedVector2Array()
+	zz_t = Lap.at("settlement_crowd._sleep | tw.nodes = PackedVector2Array()", zz_t)
 	tw.adj.clear()
+	zz_t = Lap.at("settlement_crowd._sleep | tw.adj.clear()", zz_t)
 	tw.wts.clear()
+	zz_t = Lap.at("settlement_crowd._sleep | tw.wts.clear()", zz_t)
 	tw.segs = PackedInt32Array()
+	zz_t = Lap.at("settlement_crowd._sleep | tw.segs = PackedInt32Array()", zz_t)
 	if tw.root != null and is_instance_valid(tw.root):
 		if tw.root.get_parent() != null:
 			tw.root.get_parent().remove_child(tw.root)
 		tw.root.free()
+	zz_t = Lap.at("settlement_crowd._sleep | if tw.root != null and is_instance_valid(tw.root):", zz_t)
 	tw.root = null
+	zz_t = Lap.at("settlement_crowd._sleep | tw.root = null", zz_t)
 
 
 func _rebuild_all(viewers: Array) -> void:

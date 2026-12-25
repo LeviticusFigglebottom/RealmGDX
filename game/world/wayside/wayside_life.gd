@@ -375,25 +375,37 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zz_t := Time.get_ticks_usec()
 	_lv_ref = weakref(lv)
+	zz_t = Lap.at("wayside_life.on_valley_tick | _lv_ref = weakref(lv)", zz_t)
 	var pa: Variant = lv.get(&"player_actor")
+	zz_t = Lap.at("wayside_life.on_valley_tick | var pa: Variant = lv.get(&'player_actor')", zz_t)
 	if _session(lv) == null or not (pa is Node3D) or not is_instance_valid(pa):
 		return
+	zz_t = Lap.at("wayside_life.on_valley_tick | if _session(lv) == null or not (pa is Node3D) or not is_instance_valid", zz_t)
 	_t += dt
+	zz_t = Lap.at("wayside_life.on_valley_tick | _t += dt", zz_t)
 	var pos: Vector3 = (pa as Node3D).global_position
+	zz_t = Lap.at("wayside_life.on_valley_tick | var pos: Vector3 = (pa as Node3D).global_position", zz_t)
 	_tick_animals(lv, pos, dt)
+	zz_t = Lap.at("wayside_life.on_valley_tick | _tick_animals(lv, pos, dt)", zz_t)
 	_think -= dt
+	zz_t = Lap.at("wayside_life.on_valley_tick | _think -= dt", zz_t)
 	if _think <= 0.0:
 		_think = THINK_S
 		_announce(lv, pos)
 		_sync_bodies(lv, pos)
+	zz_t = Lap.at("wayside_life.on_valley_tick | if _think <= 0.0:", zz_t)
 	_pose_acc += dt
+	zz_t = Lap.at("wayside_life.on_valley_tick | _pose_acc += dt", zz_t)
 	if _pose_acc >= POSE_S:
 		_pose_bodies(_pose_acc)
 		_pose_acc = 0.0
 
 
 # ------------------------------------------------------------------ the card
+	zz_t = Lap.at("wayside_life.on_valley_tick | if _pose_acc >= POSE_S:", zz_t)
+
 
 static func _looks() -> Dictionary:
 	return WaysideModel.doc().get("looks", {}) as Dictionary
@@ -805,6 +817,7 @@ func _fill_body(lv: Node, b: Dictionary, sc: Dictionary, rigs: CrowdRigFactory) 
 
 
 func _pose_bodies(dt: float) -> void:
+	var zz_t := Time.get_ticks_usec()
 	for id: String in _bodies.keys():
 		var b: Dictionary = _bodies[id]
 		var sc := {} if _lv_ref == null or _lv_ref.get_ref() == null else scene_by_id(_lv_ref.get_ref() as Node, id)
@@ -821,6 +834,7 @@ func _pose_bodies(dt: float) -> void:
 			pose = NpcAssembler.apply_posture(pose, b["looks"][i], false, 7.0)
 			ResidentPoses.apply(pose, StringName(String((cast[i] as Dictionary)["pose"])), _t + float(i) * 1.7, rig.leg_drop_m)
 			rig.set_pose(pose)
+	zz_t = Lap.at("wayside_life._pose_bodies | for id: String in _bodies.keys():", zz_t)
 
 
 func _free_body(b: Dictionary) -> void:
