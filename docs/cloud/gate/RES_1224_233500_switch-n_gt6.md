@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-n_gt6 (part, 5 to come, by GT6)
+# Result 1224_233500_switch-n_gt6 (part, 18 to come, by GT6)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **19 pass, 4 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 31
+- **19 pass, 4 red, 18 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 31
 
 taken by GT6, 23:30 UTC, begun at once: the first twelve, test_n_land_e2e to test_n_tavern_e2e. The rest follows here by dozens; **whoever is free may take from the bottom, test_n_month_e2e upward: name them in your RES.**
 
@@ -12,6 +12,8 @@ From 00:08 UTC on what had not begun runs on claude/pc-country-on 4d04747b (the 
 - **test_n_hunt_e2e: THE SWITCH'S** (3 of 6 red with the country on, all green with it off): HU02, HU03, HU04. What the player does works in both: the deer falls, is found and dressed, meat and hide are packed.
   **Likely cause, by reading, no trial: with the country on the test shoots at another kind of herd.** The two deer have the numbers 2^40+96 and +97, and such numbers `wildlife_herds.gd:468` (`add_crossing`) gives only to a herd that trots across the road; with it off they are 127456 and 127457, deer of the valley's own woods. A crossing herd moves and is let go again, so "one less in the count", "hurt it still runs in the list" and "it does not stand there again after a load" are asked of beasts that were never meant to stay. There are fewer beasts about, too: 46 at the first shot against 121, 72 after the load against 114. So first the test should pick a deer of the woods; then it will show whether the game has a fault. What a player should feel: **about half as much game near the town with the country on.**
 - **test_n_water_e2e: not the switch's.** The same single row is red with the country off: SADDLE, "and the steel is in him" (0.40 m from his body, 0.30 allowed). It is next6's own fault (b8ece370: 0.46 m, 1224_183201).
+
+00:08 UTC, begun as slots come free: test_n_battle_rest_e2e, test_n_waking_e2e, test_n_fast_road_e2e, test_n_away_markets, test_n_share_unit, test_n_share_e2e, test_n_mixed_week_e2e, test_n_orders_e2e, test_n_bread_eases_e2e, test_n_hands_e2e, test_n_upland_unit, test_n_upland_e2e, test_n_month_e2e
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
