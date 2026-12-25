@@ -1,4 +1,4 @@
-# Result 1225_015909_dungeons_gt8 (part, 15 to come, 03:41 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 15 to come, 03:42 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -67,4 +67,8 @@ SUMMARY: 19/20 PASS, 1 FAIL
 test_site_dungeon_build runs in five parts by --kinds, all 27 kinds. test_site_puzzles runs with every other game on the box suspended.
 
 **test_site_dungeon_build, one pattern so far: HEADROOM_LOW, one spot each, 28 to 30 where 32 are asked.** geode seed 16838 tier 3 level 0 at (34, 40, 369); blight seed 24757 tier 4 level 0 at (828, 44, 22); dragon_roost seed 24757 tier 4 level 2 at (403, 34, 52). The dragon roost was clean on claude/prod-cave-walls 0f9df624 (RES_1224_191029, the same seeds) and geode and blight on claude/prod-geode-blight a30b3cc9 (GT7). What lies between is the join and e523e50c, which breaks "the rock under the dome" at every height: a guess, not traced, that the broken rock hangs into the way.
+
+All five build parts are in: a fourth kind has it too, lair seed 16838 tier 3 level 2 at (384, 40, 246), 29 of 32. **beast_nest is mended** (seed 8919, the stair out of reach). The other 23 kinds walk clean.
+
+**test_site_puzzles is green, alone:** T1 counts the riddles by themselves now, 53420 ms of 90 s; the plans take 124966 ms beside that (16029 ms on claude/prod-words-whole 5f76546d, also alone). If that is not meant, the planning has become about eight times as slow on this tree.
 
