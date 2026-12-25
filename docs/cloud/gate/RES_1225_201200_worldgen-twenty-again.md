@@ -1,6 +1,6 @@
-# Result 1225_201200_worldgen-twenty-again (part, 2 to come, by GT6)
+# Result 1225_201200_worldgen-twenty-again (part, 1 to come, by GT6)
 - branch: claude/cloud-z-batch10 @ 9a202aef; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT6, 20:14 UTC, before all else, by the lead's word in the INBOX ("twenty once more"): begun and saved on OLD = 9a202aef1b (the owner's build of this afternoon), read by OLD and by NEW = 2671836802.** Four strands of five, as before; of your country_by_setting.gd only the loop's bounds come from outside, no other line is changed. The proof of the number stands below: each row "journey" has to end in 2.
 
@@ -18,6 +18,7 @@ The others follow.
 |---|---|---|---|---|---|
 | again_0_4 | 9a202aef | pass | 567 | 3.5 | 0 |
 | again_5_9 | 9a202aef | pass | 621 | 3.5 | 0 |
+| again_10_14 | 9a202aef | pass | 722 | 3.5 | 0 |
 
 again_0_4 @ 9a202aef, lines asked for:
 ```
@@ -59,6 +60,28 @@ WAY 9 ["frontier_colonies", 160088, "cactus_scrub", 2] things 360 44358 ms
 rc 0
 == compare
 5 countries {'bridge': 4, 'dungeon': 82, 'ground': 429, 'hamlet': 22, 'house': 606, 'journey': 5, 'nest': 19, 'place': 198, 'river': 5, 'road': 213, 'site': 498, 'wayside': 234}
+differ: {}
+compare rc 0
+```
+
+again_10_14 @ 9a202aef, lines asked for:
+```
+== OLD 9a202aef, journeys 10 to 14
+WAY 10 ["shattered_provinces", 166239, "", 2] things 449 58946 ms
+WAY 11 ["daggerfall_classic", 172390, "deepwood", 2] things 558 47997 ms
+WAY 12 ["old_empire", 178541, "highland_moor", 2] things 484 44231 ms
+WAY 13 ["dark_age", 184692, "steppe", 2] things 505 87937 ms
+WAY 14 ["free_cities", 190843, "taiga", 2] things 450 44318 ms
+rc 0
+== NEW 26718368
+WAY 10 ["shattered_provinces", 166239, "", 2] things 449 52050 ms
+WAY 11 ["daggerfall_classic", 172390, "deepwood", 2] things 558 47168 ms
+WAY 12 ["old_empire", 178541, "highland_moor", 2] things 484 36114 ms
+WAY 13 ["dark_age", 184692, "steppe", 2] things 505 42064 ms
+WAY 14 ["free_cities", 190843, "taiga", 2] things 450 42923 ms
+rc 0
+== compare
+5 countries {'dungeon': 72, 'ground': 429, 'hamlet': 21, 'house': 734, 'journey': 5, 'nest': 15, 'place': 187, 'river': 5, 'road': 206, 'site': 535, 'wayside': 235, 'bridge': 2}
 differ: {}
 compare rc 0
 ```
