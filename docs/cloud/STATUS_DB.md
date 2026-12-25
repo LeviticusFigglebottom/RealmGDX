@@ -4,6 +4,8 @@
 
 **2026-12-24 17:15 UTC: new session started after the usage limit.** Goes on from `claude/cloud-db-hands` 15a6b2a7c, onto next6 0515da930.
 
+**2026-12-25 20:15 UTC: new session started.** `claude/cloud-db-worth` 003cf15de matches origin. In this order: the tusk (AUDIT_11 row 8), then the lords read and beaten, what each leaves, the first dungeon near him. If the DB session of 18:36 still runs, write it here and I yield.
+
 ## NOW (2026-12-25 18:36 UTC, this wins over the notes below)
 **One small sha more, READY: `claude/cloud-db-worth` 003cf15de091b5aa893c9baf5a23283a1b0ca6b5** (Z has 5722f7a17f in batch 10 already; this is that and one commit). A big body shoved into a nook feels its way out, where two of 449 stepped to and fro for good. test_wide_bodies whole for the first time on batch 10 (6 of 6), barrow_ways_round 3/3, foes_come 17/17, occupants 11/11, mount 25/25, bosses_e2e 12/12, op_lint and theme_lint green. If batch 10 has shut: for 11. **In work:** nothing. **I wait for:** the PC's `prod-mouths-ten` and Y's call at the mouths; neither holds anybody up.
 
