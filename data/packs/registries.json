@@ -4938,6 +4938,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.table",
+   "match": "themes/*/towns/table.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.prides",
    "match": "themes/*/towns/prides.json",
    "collections": [
