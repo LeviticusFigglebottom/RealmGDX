@@ -6,6 +6,8 @@ extends SceneTree
 ##   GP3  the longest goal in the game's own data, at the length the first hour cuts at
 ##   GP4  the feedback plate, which wraps its words too: one line after three keeps no room for three
 ##   GP5  on every plate of the HUD the words stand on the full of its ground, not in its fading rim
+##   GP6  the goal's and the feedback's plate are as wide as their longest line, with the same room left and right of it, and the
+##        words stand on the full ground there too; planted: the old width, and the old room at the side
 ##   godot --headless --path game --script res://ui/tests/test_goal_plate.gd   (exit = failures)
 
 const SHAPES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]
@@ -104,6 +106,7 @@ func _run() -> void:
 	h.free()
 	await _gp3()
 	await _gp4_5()
+	await _gp6()
 	print("goal_plate: %d checks, %d failed" % [checks, fails])
 	quit(fails)
 
@@ -151,6 +154,68 @@ static func ground_at(box: StyleBox, d: float, below: bool) -> float:
 	var y := int((d + (e.w if below else e.y)) / float(box.get(&"tex_scale")))
 	y = clampi(img.get_height() - 1 - y if below else y, 0, img.get_height() - 1)
 	return img.get_pixel(x, y).a / img.get_pixel(x, img.get_height() / 2).a
+
+
+## The room beside the longest line: [left, right].
+static func sides(panel: PanelContainer, l: Label) -> Array:
+	var p := TextParagraph.new()
+	p.width = l.size.x
+	p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	p.add_string(l.text, l.get_theme_font(&"font"), l.get_theme_font_size(&"font_size"))
+	var w := 0.0
+	for i in p.get_line_count():
+		w = maxf(w, p.get_line_width(i))
+	var x := l.get_global_rect().position.x - panel.get_global_rect().position.x
+	return [x, panel.size.x - x - w]
+
+
+## How full the ground is where the words begin, `d` du in from its left end.
+static func ground_side(box: StyleBox, d: float) -> float:
+	var img: Image = (box.get(&"texture") as Texture2D).get_image()
+	if img.is_compressed():
+		img.decompress()
+	var y := img.get_height() / 2
+	return img.get_pixel(clampi(int(d / float(box.get(&"tex_scale"))), 0, img.get_width() / 2), y).a / img.get_pixel(img.get_width() / 2, y).a
+
+
+func _gp6() -> void:
+	var bad: Array = []
+	var old_caught := false
+	for size: float in [1.0, 1.5]:
+		var h := _hud()
+		h.call(&"set_text_scale", size)
+		for t: String in SAID:
+			h.call(&"set_goal", t)
+			h.set(&"_status_toast_timer", 0.0)
+			h.call(&"show_toast", t, 30.0)
+			await _frames(3)
+			var g: Array = sides(h.get(&"_goal_panel"), h.get(&"_goal_lbl"))
+			if absf(g[0] - g[1]) > 4.0:
+				bad.append(["goal", size, t.left(12), g])
+			var toast: PanelContainer = h.get(&"_status_toast_panel")
+			var s: Array = sides(toast, h.get(&"_status_toast_lbl"))
+			if s[1] > toast.get_theme_stylebox(&"panel").get_margin(SIDE_RIGHT) + 4.0:
+				bad.append(["feedback", size, t.left(12), s])
+			if t == SAID[1] and size == 1.0:
+				(h.get(&"_goal_lbl") as Label).custom_minimum_size.x = 380.0
+				await _frames(3)
+				g = sides(h.get(&"_goal_panel"), h.get(&"_goal_lbl"))
+				old_caught = g[1] - g[0] > 4.0
+		h.free()
+	ok(bad.is_empty(), "GP6 the plates are as wide as their longest line", bad)
+	ok(old_caught, "GP6 planted: the old width is caught")
+	var h2 := _hud()
+	await _frames(2)
+	var faint: Array = []
+	for n: StringName in [&"_goal_panel", &"_status_toast_panel", &"_prompt_panel", &"_target_panel", &"_location_banner"]:
+		var box := (h2.get(n) as PanelContainer).get_theme_stylebox(&"panel")
+		var g := ground_side(box, box.get_margin(SIDE_LEFT))
+		if g < 0.95:
+			faint.append([n, g])
+	ok(faint.is_empty(), "GP6 the words begin on the full ground of five plates", faint)
+	var pill := (h2.get(&"_goal_panel") as PanelContainer).get_theme_stylebox(&"panel")
+	ok(ground_side(pill, 22.0) < 0.95, "GP6 planted: the old room at the side is caught", ground_side(pill, 22.0))
+	h2.free()
 
 
 func _gp4_5() -> void:

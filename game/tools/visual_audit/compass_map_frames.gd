@@ -62,11 +62,10 @@ func _world() -> void:
 ## in two, the prompt; then the target's bar in the name's place.
 func _plates(v: LivingValley) -> void:
 	await _go(v, Vector2(30, 40), Vector2(60, 70), 3.0)
+	ValleyOrientation.of(v).choose("skip")        # with the guide gone the goal has its own line: two lines at home
+	await _seconds(2.0)
+	_note("goal line: %s, shown %s" % [v.hud.goal_text(), v.hud.is_goal_visible() if v.hud.has_method(&"is_goal_visible") else "?"])
 	v.hud.set_process(false)                      # what stands on it now stays
-	ValleyFirstHour.of(v).process_mode = Node.PROCESS_MODE_DISABLED      # it hides the goal while the guide's card is open
-	v.hud.set_goal("Find work in town: the notice board by the market cross, or ask at the Flagon.")
-	v.hud.set_goal_on_card(false)
-	v.hud_orchestrator.onboarding_overlay.visible = false
 	v.hud.show_prompt("[@interact] Talk to Marta")
 	for s: Array in [["p1_name", "Northern Pine Uplands & Quarry"], ["p2_target", ""]]:
 		v.hud.show_toast("The ground near Evebrook would not hold. You were set down on firm land, some 220 paces south of it.", 30.0)
@@ -77,7 +76,6 @@ func _plates(v: LivingValley) -> void:
 		await _seconds(0.6)
 		await _shoot(String(s[0]))
 	v.hud.set_process(true)
-	ValleyFirstHour.of(v).process_mode = Node.PROCESS_MODE_INHERIT
 
 
 ## Each step of the guided day from one place on the square, facing its goal, then with it at the side and behind.
