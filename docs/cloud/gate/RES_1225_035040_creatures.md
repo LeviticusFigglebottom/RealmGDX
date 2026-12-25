@@ -1,6 +1,6 @@
-# Result 1225_035040_creatures (part, 1 to come, by GT6)
+# Result 1225_035040_creatures (complete, by GT6)
 - branch: claude/prod-creatures-bodies @ 6bb04a5d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 677; leak or orphan lines: 0
+- **1 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 677; leak or orphan lines: 0
 
 Taken by GT6, 25 December 03:51 UTC.
 
@@ -14,6 +14,7 @@ I run the five once more with only that name changed in my own checkout (rows "t
 | test_place_bodies -- lane=cr | 6bb04a5d | **FAIL** rc=1 | 95 | 3.0 | 613 |
 | test_beast_lairs | 6bb04a5d | **FAIL** rc=1 | 2 | 0.0 | 1 |
 | test_place_bodies_walk -- lane=cr [--fixed-fps 60] | 6bb04a5d | pass | 73 | 2.8 | 46 |
+| test_place_bodies_stand (seven_kinds) | 6bb04a5d | **FAIL** rc=-15 | 52 | 2.8 | 0 |
 
 **test_beast_places** @ 6bb04a5d (rc=1, 2 s)
 ```
@@ -83,4 +84,11 @@ SCRIPT ERROR: Invalid call. Nonexistent function 'draw' in base 'GDScript'.
 **test_beast_lairs** @ 6bb04a5d (rc=1, 2 s)
 ```
 SCRIPT ERROR: Parse Error: Could not resolve class "BeastPlaces", because of a parser error.
+```
+
+**test_place_bodies_stand (seven_kinds)** @ 6bb04a5d (rc=-15, 52 s)
+```
+... last lines:
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
 ```
