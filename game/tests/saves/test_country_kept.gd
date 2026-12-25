@@ -31,6 +31,15 @@ static func _same(a: Variant, b: Variant) -> bool:
 	return absf(float(a) - float(b)) < 0.021
 
 
+## What was done to the country's wild places. (The valley's own memories of history go on by the day.)
+static func _wild(st: Dictionary) -> String:
+	var out := {}
+	for id: String in st:
+		if id.begins_with("wc:"):
+			out[id] = st[id]
+	return JSON.stringify(out, "", true)
+
+
 ## What is no longer where it was, by kind, and what is new.
 static func _moved(now: Dictionary, was: Dictionary) -> Dictionary:
 	var off := {}
@@ -58,7 +67,7 @@ func _run() -> void:
 	OS.set_environment("REALM_REGION", "")
 	var tmp := OS.get_user_data_dir().path_join("country_kept")
 	DirAccess.make_dir_recursive_absolute(tmp)
-	var args := OS.get_cmdline_user_args()
+	var args: Array = Array(OS.get_cmdline_user_args())
 	for seed_v: int in [1, 2, 3]:
 		if args.any(func(a: String) -> bool: return a.begins_with("seed=")) and not args.has("seed=%d" % seed_v):
 			continue
@@ -83,7 +92,7 @@ func _run() -> void:
 			var off := _moved(now, was)
 			_ok((off["by"] as Dictionary).is_empty(), "%s: all %d things of the country he knows are where they were, %d are new %s" % [here, was.size(), off["new"], str([off["by"], off["first"]])])
 			var his := Known.his(lv)
-			_ok(JSON.stringify(his["places"], "", true) == JSON.stringify(did["places"], "", true) and int(his["found"]) == int(did["found"]), here + ": what he found and took is as he left it")
+			_ok(_wild(his["places"]) == _wild(did["places"]) and _wild(did["places"]) != "{}" and int(his["found"]) == int(did["found"]), here + ": what he found and took is as he left it")
 			_ok((his["heaps"] as Array).size() == (did["heaps"] as Array).size(), "%s: %d heaps lie there" % [here, (his["heaps"] as Array).size()])
 			_ok(_same(his["horse"], did["horse"]) and Vector2(his["hero"][0], his["hero"][2]).distance_to(Vector2(did["hero"][0], did["hero"][2])) < 0.3,
 				"%s: he stands at %s and she at %s" % [here, str(his["hero"]), str(his["horse"])])

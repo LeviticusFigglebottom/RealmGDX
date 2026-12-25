@@ -80,7 +80,23 @@ func seed_from(jp: Dictionary, p_ledger: ItemLedger, p_store: Object, p_person: 
 	_set_all(coin_in)
 	var b: Variant = scene.get("bubble") if scene != null else null
 	deeds_since = (b.get("deed_log") as Array).size() if b != null else 0
+	_leave_empty(jp.get("town_gone", []) as Array, b as Object if b != null else null)
 	return {"ok": true, "coin": coin}
+
+
+## A regular who has died in the valley (TownLives) keeps their seat no more: the place at the table stays empty.
+func _leave_empty(gone: Array, bubble: Object) -> void:
+	if store == null or gone.is_empty():
+		return
+	var any := false
+	for id: int in (store.get("persons") as Dictionary):
+		var p: Dictionary = (store.get("persons") as Dictionary)[id]
+		if String(store.call(&"display_name", id)) in gone and (int(p.flags) & ValleyPeople.E.P_ALIVE) != 0:
+			p.flags = int(p.flags) & ~ValleyPeople.E.P_ALIVE
+			(store.get("schedule") as Dictionary).erase(id)
+			any = true
+	if any and bubble != null and not (bubble.get("npcs") as Dictionary).is_empty():
+		bubble.call(&"refresh_schedule", true)
 
 
 func _wealth() -> int:

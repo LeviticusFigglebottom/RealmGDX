@@ -497,6 +497,7 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var wind_dir := Vector2(-sin(az_rad), cos(az_rad)).normalized()
 	var wind_str := clampf(float(wind_dkts) / 110.0, 0.12, 2.8)
 	var cloud_cov := clampf(float(cloud_bps) / 10000.0, 0.0, 1.0)
+	Engine.set_meta(&"wind_strength", wind_str)      # what turns with the wind reads it there (PoiBodyStand)
 	if _apply_globals:
 		RenderingServer.global_shader_parameter_set(&"wind", Vector4(wind_dir.x, wind_dir.y, wind_str, float(day_i % 64) * 1.7 + float(hour) * 0.45))
 		RenderingServer.global_shader_parameter_set(&"wind_scroll", wind_dir * wind_str * 1.4)

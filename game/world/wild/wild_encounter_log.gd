@@ -15,6 +15,7 @@ extends RefCounted
 ##   last_min game minute of the last encounter; checks: the director's check counter (its RNG key)
 ##   seq      the next encounter id
 ##   evening  the world's own meeting: owed, met, still to be told of (WildEvening); absent in older saves: nothing owed
+##   night    HungryNight's record (plain ints and texts), only in a world whose roads are walked by night
 ##   bounty_to the id of the last road fight the watch has paid for (bounty_due / bounty_settle)
 ##   live     (the save only) the encounter standing before the player, when one waits or is being fought: pack_live.
 ##            WildEncounters owns it while the valley runs (hold_live: its own Dictionary, read when the save is made)
@@ -135,7 +136,7 @@ func entries(s: int) -> Array:
 ## The road fights the watch pays a bounty for: won, and against what makes a road unsafe. The log's `trace` says how a
 ## meeting ended ("fought" only when the last of them fell: a lost fight is "beaten", one run from is "fled"); a fight
 ## with the watch itself or a duel is nobody's bounty.
-const BOUNTY_KINDS: Array[String] = ["highwaymen", "looters", "cultists", "beast_on_kill", "ghost"]
+const BOUNTY_KINDS: Array[String] = ["highwaymen", "looters", "cultists", "beast_on_kill", "ghost", "hungry_night"]
 const BOUNTY_TRACES: Array[String] = ["fought", "killed_beast", "banished"]
 
 
@@ -262,6 +263,20 @@ static func _plain(v: Variant) -> Variant:
 	return null
 
 
+## Whole numbers again after JSON made floats of them.
+static func _whole(v: Variant) -> Variant:
+	if v is float:
+		return roundi(v)
+	if v is Array:
+		return (v as Array).map(_whole)
+	if v is Dictionary:
+		var out: Dictionary = {}
+		for k: Variant in (v as Dictionary).keys():
+			out[String(k)] = _whole(v[k])
+		return out
+	return v
+
+
 static func _back(v: Variant) -> Variant:
 	if v is Array:
 		return (v as Array).map(_back)
@@ -311,6 +326,8 @@ func to_dict(s: int = -1) -> Dictionary:
 	var own := WildEvening.pack(st)
 	if not own.is_empty():
 		out["evening"] = own
+	if st.get("night") is Dictionary and not (st["night"] as Dictionary).is_empty():
+		out["night"] = _plain(st["night"])
 	return out
 
 
@@ -359,6 +376,8 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 		"bounty_to": int(dd.get("bounty_to", 0)),          # absent in older saves: the watch has paid for nothing yet
 		"play_s": float(dd.get("play_ms", 0)) / 1000.0, "recent": recent, "evening": WildEvening.unpack(dd.get("evening")),
 		"last_play_s": float(dd.get("last_play_ms", 0)) / 1000.0}      # absent in older saves: the stretch counts as run
+	if dd.get("night") is Dictionary:                    # absent in older saves and in worlds without such nights
+		_slots[si]["night"] = _whole(dd["night"])
 	var live: Variant = dd.get("live")                   # absent in older saves and when nobody stands: nobody
 	_loaded[si] = (live as Dictionary).duplicate(true) if live is Dictionary else {}
 	return {"ok": true, "error": ""}

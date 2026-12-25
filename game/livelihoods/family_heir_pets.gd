@@ -426,6 +426,7 @@ func execute_heir_succession(
 		"renown": prev_renown,
 		"deeds_transferred": (st["deeds_owned"] as Array).size(),
 		"heirlooms_transferred": (st["heirlooms"] as Array).size(),
+		"spouse_id": int((st["spouse"] as Dictionary).get("npc_id", 0)),     # the heir's other parent
 	}
 
 	# Atomic commit

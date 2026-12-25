@@ -15,8 +15,9 @@ extends RefCounted
 
 const SUB_NAME := "region_lay"
 const SCHEMA_VERSION := 1
+const Shelf := preload("res://world/region/region_plan_shelf.gd")
 
-const PARTS: Array[String] = ["rows", "facts", "places", "nests"]
+const PARTS: Array[String] = ["rows", "facts", "places", "nests", "plan"]
 
 var records: Dictionary = {}          # "seed:focus" -> {part: String}, of PARTS
 
@@ -57,6 +58,12 @@ func rows(key: String, now: Array) -> Array:
 	return got
 
 
+## Writes down `now` as the rows of a journey just begun; one that has rows keeps them.
+func give_rows(key: String, now: Array) -> void:
+	if not now.is_empty():
+		rows(key, now)
+
+
 ## The facts its towns are laid from (SettlementPlanner.facts_from): the record's, or `make`'s written down.
 func facts(key: String, make: Callable) -> Dictionary:
 	var out := {}
@@ -81,6 +88,21 @@ func say(key: String, part: String, list: Array) -> String:
 static func rows_of(text: String) -> Array:
 	var v: Variant = JSON.to_native(JSON.parse_string(text))
 	return v if v is Array else []
+
+
+## The plan itself, for every country: the record's, or `make`'s written down. So a planner
+## that has changed since never moves a journey already begun. About 200 KB. A record that cannot be read is made anew.
+func plan(key: String, make: Callable) -> Dictionary:
+	var rec: Dictionary = records.get_or_add(key, {})
+	if String(rec.get("plan", "")) != "":
+		var got := Shelf.unpack(Marshalls.base64_to_raw(String(rec["plan"])))
+		if not got.is_empty():
+			return got
+		push_warning("RegionLay: the country kept with this journey cannot be read; it is planned again")
+	var made: Dictionary = make.call()
+	if not made.has("error"):
+		rec["plan"] = Marshalls.raw_to_base64(Shelf.pack(made))
+	return made
 
 
 func _kept(key: String, part: String, make: Callable) -> Variant:

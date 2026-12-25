@@ -35,8 +35,8 @@ static func known(lv: LivingValley) -> Dictionary:
 	for i in d.bridges.size():
 		out["bridge:%d" % i] = _v2(d.bridges[i]["pos"]) + _v2(d.bridges[i]["dir"]) + [snappedf(float(d.bridges[i]["deck_y"]), 0.01)]
 	var river := PackedVector2Array()
-	for i in d._sax.size():
-		river.append(Vector2(d._sax[i], d._saz[i]))
+	for i in d._rx.size():
+		river.append(Vector2(d._rx[i], d._rz[i]))
 	out["river"] = _way(river)
 	for s: Dictionary in d.sites:
 		if (s["pos"] as Vector2).is_finite():
@@ -78,7 +78,7 @@ static func his(lv: LivingValley) -> Dictionary:
 	for h: Dictionary in lv.valley_gear.gear.heaps():
 		heaps.append(_v3(ValleyGear._heap_at(h)))
 	var st: Dictionary = WildPlacesStore.of(lv.session).save_shared_dict()
-	return {"hero": _v3(lv.player_actor.global_position), "horse": _v3(ValleyMounts.of(lv).body(lv.local_slot).global_position), "heaps": heaps,
+	return {"horse_is": String(ValleyMounts.of(lv).body(lv.local_slot).mode), "hero": _v3(lv.player_actor.global_position), "horse": _v3(ValleyMounts.of(lv).body(lv.local_slot).global_position), "heaps": heaps,
 		"places": JSON.parse_string(JSON.stringify(st["places"], "", true)), "found": WildPlacesStore.of(lv.session).slot(lv.local_slot)["discovered"].size(),
 		"seen": MapKnowledge.of(lv).revealed_cells(lv.local_slot), "deed": lv.session.country_rev, "listed": vp.country_list.size()}
 
@@ -99,7 +99,7 @@ static func _spot(lv: LivingValley, near: Vector2, reach: float, water := false)
 		for k in 16:
 			var q := near + Vector2.from_angle(TAU * k / 16.0) * r
 			var e: float = lv.world.region.design._query_river_info(q.x, q.y).x
-			if e < 1.0 or water and e > 4.0:
+			if e < 1.0 or water and e > 12.0:
 				continue
 			var y := lv.world.ground_y_at(q.x, q.y)
 			var low := y
@@ -108,7 +108,7 @@ static func _spot(lv: LivingValley, near: Vector2, reach: float, water := false)
 				var h := lv.world.ground_y_at(q.x + cos(TAU * m / 8.0), q.y + sin(TAU * m / 8.0))
 				low = minf(low, h)
 				high = maxf(high, h)
-			if high - low < 0.8:
+			if high - low < (1.6 if water else 0.8):
 				return Vector3(q.x, y + 0.05, q.y)
 	return Vector3.INF
 
@@ -135,14 +135,15 @@ static func live(lv: LivingValley) -> Dictionary:
 	st.place(String(here["id"]))["looted_until"] = 100000
 	st.slot(slot)["discovered"][String(here["id"])] = 1
 	var bank := Vector3.INF
-	for i in d._sax.size():
-		var p := Vector2(d._sax[i], d._saz[i])
-		if maxf(absf(p.x), absf(p.y)) > 340.0 and maxf(absf(p.x), absf(p.y)) < d.half - 60.0:
-			bank = _spot(lv, p, 40.0, true)
+	for i in d._rx.size():
+		var p := Vector2(d._rx[i], d._rz[i])
+		if maxf(absf(p.x), absf(p.y)) > 290.0 and maxf(absf(p.x), absf(p.y)) < d.half - 60.0:
+			bank = _spot(lv, p, 60.0, true)
 			if bank.is_finite():
 				break
 	await _go(lv, bank)
 	ValleyMounts.of(lv).grant_horse(slot)
+	ValleyMounts.of(lv).saddle_horse(slot)        # led out: a stalled horse is saved as stalled, wherever her body is put
 	ValleyMounts.of(lv).body(slot).place(bank, 0.4)
 	var mine: Array = lv.valley_gear.gear.ledger.list_items(slot) if lv.valley_gear.gear.ledger != null else []
 	if not mine.is_empty():

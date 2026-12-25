@@ -4,6 +4,7 @@
  "title": "The Last Dry Peat",
  "summary": "One dry stack of peat came off the heath before the rain, and the cutter has promised it to two houses in {home}.",
  "lead": {"priority": 20},
+ "hook": {"call": "You! Have you got dry hands?", "town": ["One dry stack came off the heath this year. One! And {cutter} has been seen shaking two people's hands.", "{old} hasn't had smoke since the rain started. I took soup round. It was cold when I got there, and so was {old}."]},
  "requires": [],
  "orphan": "stolen",
  "roles": {
@@ -65,6 +66,9 @@
    "later": "A year on, {brewer} buys peat in the spring and keeps the key to the shed.",
    "after": {"at": "cottage", "who": "old", "title": "Too hot, if anything",
     "body": "{old} opens the door, and the heat comes out before the words do. \"It's too hot, if anything,\" says {old}, very pleased. \"I had to move the chair.\""},
+   "town": ["{old}'s got a fire in. I walked past slowly. Twice.", "Sour malt all down the lane, and {brewer} won't say a word about it."],
+   "mark": {"at": "cottage", "off": [1.4, -2.4], "prop": "basket", "prompt": "Look in the peat basket", "title": "Too Hot",
+    "look": "A basket of dry peat by the door, nearly full. Somebody has chalked a line on the wicker, and a word beside it: 'enough'. The line has been rubbed out and moved up, four times."},
    "effects": [{"do": "mark", "key": "last_dry_peat.went_to", "value": "old"}, {"do": "mood", "by": 1}]
   },
   "shared": {
@@ -73,6 +77,9 @@
    "later": "A year on, the brew from the back lane is the one people ask for, and nobody has moved the vat.",
    "after": {"at": "cottage", "who": "brewer", "title": "It sings",
     "body": "{brewer} is sitting in the chair by the window, listening. \"It sings, you know, when it's nearly ready. {old} heard it first. I've made ale for twenty years and I thought that was the pipes.\""},
+   "town": ["There's a vat in {old}'s kitchen. They had to take the door off. It hasn't gone back on right.", "If you hear somebody talking to a barrel on the back lane, that's {old}. Leave them be."],
+   "mark": {"at": "cottage", "off": [1.4, -2.4], "prop": "stool", "prompt": "Look at the stool by the door", "title": "One Fire",
+    "look": "A stool for whoever is waiting for the jug to be filled. Five names are cut in the seat, for the five who carried the vat. One of them is yours. It is spelled better than you do."},
    "effects": [{"do": "mark", "key": "last_dry_peat.went_to", "value": "both"}, {"do": "mood", "by": 2}, {"do": "renown", "by": 1},
     {"do": "rumour", "text": "There is a vat in {old}'s kitchen, they say, and a queue at the door."}]
   },
@@ -82,6 +89,9 @@
    "later": "A year on, {old} has bought a second blanket and tells everybody what a bargain it was.",
    "after": {"at": "fountain", "who": "brewer", "title": "The first jug",
     "body": "{brewer} hands you a jug without being asked. \"The first of it. I took one round to {old} as well. {old} thanked me.\" The three fingers tap the rim. \"I'd rather have been shouted at.\""},
+   "town": ["{brewer}'s ale came out well. {cutter} hasn't touched a drop of it.", "{old}'s got two blankets on and says it's the fashion."],
+   "mark": {"at": "fountain", "off": [1.4, -2.4], "prop": "pail", "prompt": "Look at the pail of ash", "title": "Paid For",
+    "look": "Peat ash from under the vat, put out for anybody's garden. It is still a little warm. There is a mark in it where somebody has held both hands over it, for quite a while."},
    "effects": [{"do": "mark", "key": "last_dry_peat.went_to", "value": "brewer"}, {"do": "mood", "by": -1}]
   },
   "stolen": {
@@ -90,6 +100,9 @@
    "later": "A year on, everybody in {home} knows who took the peat, and no two of them agree.",
    "after": {"at": "green", "who": "cutter", "title": "The coat",
     "body": "{cutter} is wearing the good coat. \"They folded it,\" says {cutter}. \"Whoever took it. They folded my coat first.\""},
+   "town": ["Everybody knows who had that peat. Ask three people. You'll get four names.", "They folded the coat! That's what I can't get past. Who folds the coat?"],
+   "mark": {"at": "green", "off": [-1.4, -2.4], "prop": "crate", "prompt": "Look at the empty crate", "title": "Nobody's Peat",
+    "look": "The crate the peat stood on. There is a dry square on it, exactly the size of one stack, and a note in three different hands: 'It was not me'."},
    "effects": [{"do": "mark", "key": "last_dry_peat.went_to", "value": "nobody"}]
   }
  },
