@@ -61,6 +61,10 @@ static func _band(age: int, cfg: Dictionary) -> String:
 
 # ------------------------------------------------------------------ cast
 
+## Planted fault for the tests: "by_role" (a burnt house is no house: everybody behind it in the list moves up).
+static var planted := ""
+
+
 static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary:
 	var cfg := _data(PEOPLE_REL)
 	var hh_cfg: Dictionary = cfg.get("household", {})
@@ -74,9 +78,14 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 	var homes: Array = []
 	var works: Array = []
 	var inns: Array = []
+	var empty := vacant_homes(rec)
 	for b: Dictionary in rec.get("buildings", []):
-		match String(b.get("role", "")):
-			"home": homes.append(b)
+		# Lane N: by what the house was laid as. A home that burnt once dropped out of this list after a load, and everybody after it moved
+		# one house on, with another name and other kin (test_n_city_e2e CE6). Its people are cast as ever and go to live next door (_homeless).
+		match String((b if planted == "by_role" else b.get("laid", b) as Dictionary).get("role", "")):
+			"home":
+				if not empty.has(String(b["id"])):
+					homes.append(b)
 			"work": works.append(b)
 			"inn": inns.append(b)
 	var pieces: Array = []
@@ -228,21 +237,31 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 			if int(w["person"]) == 0 or String(w["role"]) in ["", home_role]:
 				w["role"] = job
 
+	_homeless(homes, works, residents, households)
+	works = works.filter(_stands)
+	inns = inns.filter(_stands)
+	services = services.filter(func(sv: Dictionary) -> bool: return inns.any(func(ib2: Dictionary) -> bool: return String(ib2["id"]) == String(sv["building"])))
+
 	# Stalls: one per market piece, one per work building (their trade goods).
 	var goods: Array = rec.get("goods", [])
 	var stalls: Array = []
 	var sellers: Array = []
 	for r: Dictionary in residents:
-		if String(r["work"]) != "":
+		if String(r["work"]) != "" and String(r["role"]) != "innkeep":
 			sellers.append(r)
 	var market_piece := String((cfg.get("stall", {}) as Dictionary).get("market_piece", "market_stall"))
+	# Lane N: a stall to a keeper. Where there are more stalls than people of a trade, one of those without a trade keeps it.
+	var n_stalls := (rec.get("centre_pieces", []) as Array).filter(func(pc0: Dictionary) -> bool: return String(pc0["type"]) == market_piece).size()
+	for r1: Dictionary in residents:
+		if sellers.size() < n_stalls + 1 and String(r1["work"]) == "" and String(r1["age_band"]) == "adult" and int(r1["person"]) == 0 and String(r1["role"]) != "innkeep":
+			sellers.append(r1)
 	var mi2 := 0
 	for pi in (rec.get("centre_pieces", []) as Array).size():
 		var pc: Dictionary = rec["centre_pieces"][pi]
 		if String(pc["type"]) != market_piece:
 			continue
 		var seller_id := ""
-		if not sellers.is_empty():
+		if mi2 < sellers.size():
 			seller_id = String(sellers[(mi2 + 1) % sellers.size()]["id"])
 		var gl: Array = []
 		if not goods.is_empty():
@@ -269,6 +288,7 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 			stall_seller[String(s["seller"])] = String(s["piece"])
 	var midday := int(sch.get("midday", 12))
 	var tday: Dictionary = sch.get("town", {}) if not ["", "farmstead", "hamlet"].has(String(rec.get("tier", ""))) else {}
+	var skeep: Dictionary = sch.get("town", {})        # a stall is kept the same hours everywhere
 	for ri in residents.size():
 		var r: Dictionary = residents[ri]
 		var plan: Array = [[0, "home", String(r["home"])]]
@@ -280,12 +300,11 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 		if is_keeper:
 			plan.append([int(sch.get("wake", 6)), "inn", String(r["work"])])
 			plan.append([int(sch.get("home", 21)) + 2, "home", String(r["home"])])
-		elif not tday.is_empty() and String(r["work"]) != "" and stall_seller.has(String(r["id"])):
-			if int(sch.get("work_from", 7)) < int(tday["stall_from"]):
-				plan.append([int(sch.get("work_from", 7)), "work", String(r["work"])])      # the goods are fetched from the shop first
-			plan.append([int(tday["stall_from"]), "centre", String(stall_seller[String(r["id"])])])
-			plan.append([int(tday["stall_to"]), "work", String(r["work"])])
-			_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
+		elif not skeep.is_empty() and stall_seller.has(String(r["id"])):
+			var has_shop := String(r["work"]) != ""         # he sets out an hour before: in a city it is a long way with a barrow
+			plan.append([int(skeep["stall_from"]) - 1, "centre", String(stall_seller[String(r["id"])])])
+			plan.append([int(skeep["stall_to"]), "work", String(r["work"])] if has_shop else [int(skeep["stall_to"]), "home", String(r["home"])])
+			_evening(plan, r, inn_id, pc_pick if pc_pick != market_piece else "", sch, seed, ent, rkey)
 		elif not tday.is_empty() and String(r["work"]) == "":
 			for turn in 2:
 				var span: Array = tday["morning" if turn == 0 else "afternoon"]
@@ -303,9 +322,7 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 				_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
 		elif String(r["work"]) != "":
 			plan.append([int(sch.get("work_from", 7)), "work", String(r["work"])])
-			if stall_seller.has(String(r["id"])):
-				plan.append([midday, "centre", String(stall_seller[String(r["id"])])])
-			elif pc_pick != "" and RealmRng.draw_f01(seed, ent, S_CAST, 11000 + rkey, 0) < float(sch.get("centre_p", 0.6)):
+			if pc_pick != "" and RealmRng.draw_f01(seed, ent, S_CAST, 11000 + rkey, 0) < float(sch.get("centre_p", 0.6)):
 				plan.append([midday, "centre", pc_pick])
 			plan.append([int(sch.get("back_to_work", 13)), "work", String(r["work"])])
 			_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
@@ -338,9 +355,54 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 		if call != "" and String(r2["age_band"]) != "child":
 			r2["calling"] = call
 
-	var out := {"residents": residents, "households": households, "stalls": stalls, "services": services}
+	var out := {"residents": residents, "households": households, "stalls": stalls, "services": services, "vacant": empty}
 	out["hash"] = _hash(out)
 	return out
+
+
+static func _stands(b: Dictionary) -> bool:
+	return String(b.get("role", "")) != "ruin"
+
+
+## Whose house lies in ruins lives in the next home that stands, and whose place of work does has none.
+static func _homeless(homes: Array, works: Array, residents: Array, households: Array) -> void:
+	var standing := homes.filter(_stands)
+	var to := {}
+	for i in homes.size():
+		if not _stands(homes[i]) and not standing.is_empty():
+			for k in range(1, homes.size()):
+				if _stands(homes[(i + k) % homes.size()]):
+					to[String(homes[i]["id"])] = String(homes[(i + k) % homes.size()]["id"])
+					break
+	var idle := {}
+	for w: Dictionary in works:
+		if not _stands(w):
+			idle[String(w["id"])] = true
+	if to.is_empty() and idle.is_empty():
+		return
+	for r: Dictionary in residents:
+		if to.has(String(r["home"])):
+			r["home"] = to[String(r["home"])]
+			r["lodger"] = true                   # a guest there: the house's own people keep its shop (CityDay.context, TownSizes.people_of)
+		if idle.has(String(r["work"])):
+			r["work"] = ""
+	for hh: Dictionary in households:
+		hh["building"] = to.get(String(hh["building"]), hh["building"])
+
+
+## The homes of `rec` nobody lives in, by building id: for sale (ValleyHomesCountry). Some by the place's tier, the last of its
+## homes; none where too few would be left. From the record alone, so every reader has the same.
+## In a journey of the first country (`first`) none: he may know who lives there.
+static func vacant_homes(rec: Dictionary) -> Array[String]:
+	if bool(rec.get("first", false)):
+		return []
+	var c: Dictionary = _data(PEOPLE_REL).get("vacant", {})
+	var ids: Array[String] = []
+	for b: Dictionary in rec.get("buildings", []):
+		if String((b.get("laid", b) as Dictionary).get("role", "")) == "home":      # (by what it was laid as: a fire empties no other house)
+			ids.append(String(b["id"]))
+	var n := clampi(int((c.get("by_tier", {}) as Dictionary).get(String(rec.get("tier", "hamlet")), 0)), 0, maxi(0, ids.size() - int(c.get("min_left", 3))))
+	return ids.slice(ids.size() - n)
 
 
 ## A name from the culture's name rules (HamletPeople.generate). Some cultures write a rule as one plain template

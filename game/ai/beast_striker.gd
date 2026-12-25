@@ -128,7 +128,7 @@ func sweep(pos: Vector3, yaw: float, targets: Array, untouchable: Dictionary, at
 		var hp_before := t.hp
 		var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
 		var info := {
-			attacker = null, attacker_id = 0, target = t, target_id = t.actor_id, zone = hb.zone, bone = &"",
+			attacker = null, attacker_id = 0, victor_kind = &"beast", target = t, target_id = t.actor_id, zone = hb.zone, bone = &"",
 			point = cc.point, local_point = t.global_transform.affine_inverse() * (cc.point as Vector3),
 			zone_gap = hb.signed_distance(cc.point), from = pos, dir = fwd,
 			push = (tp - pos) * Vector3(1, 0, 1),

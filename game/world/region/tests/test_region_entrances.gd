@@ -131,7 +131,7 @@ func _plan(sd: int) -> void:
 		var allowed := not pads.is_empty()
 		for k in range(0, pads.size(), 8):
 			allowed = allowed and RegionSites.pad_allowed(d, pads, k)
-		var piece := RegionSites.entrance_piece(sp, heads.get(String(sp.id), {}))
+		var piece := RegionSites.entrance_piece(sp.merged({"in_body": mine[0].has("body")}), heads.get(String(sp.id), {}))
 		var part: Dictionary = (st.get("parts", [{}]) as Array)[0] if not e.has("body") else {"type": "body/" + String(e["body"])}      # (its own body, not a piece)
 		var ok := int(e["slot"]) == int(sp.slot) and String(st.get("kind", "")) == "entrance" and allowed \
 			and _pad_holding(pads, e["mouth"]) >= 0 and _pad_holding(pads, e["pos"]) >= 0 \

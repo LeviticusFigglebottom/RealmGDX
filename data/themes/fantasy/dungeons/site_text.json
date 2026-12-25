@@ -31,6 +31,32 @@
     "Listening"
    ]
   },
+  "ziggurat": {
+   "name": "ziggurat",
+   "a_name": "a ziggurat",
+   "tone": "regal",
+   "short": "A stepped mount under a forest, raised to keep the count of days. It is dry inside, and cold, and swept.",
+   "nouns": [
+    "Mount",
+    "Terraces",
+    "Stair",
+    "House of Days",
+    "Pyramid",
+    "Steps"
+   ],
+   "adjs": [
+    "Counted",
+    "Rooted",
+    "Jaguar",
+    "Sun-Shut",
+    "Feathered",
+    "Unfinished",
+    "Hundred-Step",
+    "Vine-Held",
+    "Noon",
+    "Patient"
+   ]
+  },
   "blight": {
    "name": "blight heart",
    "a_name": "a blight heart",
@@ -851,6 +877,10 @@
    "name": "the crystal's brood",
    "short": "Things the stone has grown: they stand like crystals until a step rings through the floor."
   },
+  "day_keepers": {
+   "name": "the keepers of days",
+   "short": "Priests in masks who never stopped counting. After dark some of them put down the mask and go on four feet."
+  },
   "blighted": {
    "name": "the blighted",
    "short": "What drank from the black root and did not die of it: hounds, the dead of a sick village, worse."
@@ -967,6 +997,23 @@
   "shard_slope": "Shard Slope",
   "deep_seam": "Deep Seam",
   "standing_crystal": "Standing Crystal",
+  "upper_doorway": "Upper Doorway",
+  "great_stair": "Great Stair",
+  "calendar_hall": "Calendar Hall",
+  "offering_terrace": "Offering Terrace",
+  "jaguar_hall": "Hall of Jaguars",
+  "day_keepers_cells": "Day-Keepers' Cells",
+  "rooted_hall": "Rooted Hall",
+  "ball_court": "Ball Court",
+  "incense_cell": "Incense Cell",
+  "jade_store": "Jade Store",
+  "regalia_room": "Regalia Room",
+  "shutter_winch": "Shutter Winch",
+  "sun_shrine": "Sun Shrine",
+  "first_shrine": "First Shrine",
+  "terrace_flight": "Terrace Flight",
+  "under_stair": "Under-Stair",
+  "star_shaft": "Star Shaft",
   "sunken_mouth": "Sunken Mouth",
   "burst_root_hall": "Burst Root Hall",
   "sick_garden": "Sick Garden",
@@ -1401,6 +1448,20 @@
     ],
     [
      "{place} {Noun}",
+     1
+    ]
+   ],
+   "ziggurat": [
+    [
+     "the {Adj} {Noun} of {place}",
+     4
+    ],
+    [
+     "the {Adj} {Noun}",
+     4
+    ],
+    [
+     "the {Noun} of {place}",
      1
     ]
    ],
@@ -2695,6 +2756,20 @@
      "a lode-stone that pulls toward silver"
     ]
    },
+   "ziggurat": {
+    "low": [
+     "a clay dog that was meant to show somebody the way",
+     "a string of days: knotted cord, a bead for every feast"
+    ],
+    "mid": [
+     "a mask of the sun, in gold leaf over fig wood",
+     "an obsidian mirror that shows the room a little earlier"
+    ],
+    "high": [
+     "the peg of the great calendar, solid jade, warm to the hand",
+     "the jaguar throne-cloth of the first {culture_adj} day-keeper"
+    ]
+   },
    "sunken_temple": {
     "low": [
      "a pearl-eyed idol the size of a hand",
@@ -2949,6 +3024,20 @@
     "high": [
      "the heart crystal of the hollow, which hums when it is lifted",
      "a crown of points, grown and not made"
+    ]
+   },
+   "ziggurat": {
+    "low": [
+     "a stopped jar of honey, good yet, and three jade beads",
+     "a bundle of green feathers and an obsidian knife"
+    ],
+    "mid": [
+     "an ear of maize in jade, every grain cut",
+     "a robber's sack from an older robbery, never carried out"
+    ],
+    "high": [
+     "a jaguar in black stone with gold for its spots",
+     "the plumed crown they only took out for the last day of the count"
     ]
    },
    "blight": {

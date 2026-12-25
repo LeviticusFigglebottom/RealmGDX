@@ -87,7 +87,7 @@ func _run() -> void:
 func _test_presets_and_generated() -> void:
 	print("-- Part 1: Presets (G01-G05) & Generated Slots 0..3 (G06-G09)")
 	var preset_specs := [
-		{"id": "sellsword", "gate": "G01", "expect_kind": "debt_owed", "expect_partner": "marta", "tokens": ["twelve crowns", "owe", "slate"]},
+		{"id": "sellsword", "gate": "G01", "expect_kind": "debt_owed", "expect_partner": "marta", "tokens": ["hundred and twenty coppers", "owe", "slate"]},
 		{"id": "hedge_witch", "gate": "G02", "expect_kind": "kin", "expect_partner": "wendel", "tokens": ["kin", "mags"]},
 		{"id": "pilgrim", "gate": "G03", "expect_kind": "mentor", "expect_partner": "odile", "tokens": ["letters", "taught"]},
 		{"id": "smuggler", "gate": "G04", "expect_kind": "rival", "expect_partner": "brannoc", "tokens": ["dice", "east road"]},
@@ -111,7 +111,11 @@ func _test_presets_and_generated() -> void:
 		var partner_key := String(s.extra.get(partner, {}).get("key", ""))
 		var ctrl_pl: int = s.player_join(7, "Control", {"location": s.venue})
 		var raw_resp: Dictionary = svc.choose(pl, partner, "open")
+		# PLANTED: a word to a stranger in the partner's first talk (what marks the world), as DialogueService._open marks it.
+		(raw_resp["lines"] as Array).append({"who": partner, "text": "You'll be new. The crown is far.", "kind": "town", "to_known": "The crown is far."})
 		var enr_resp: Dictionary = dir.enrich_dialogue_response(0, pl, raw_resp)
+		var said: Array = (enr_resp["lines"] as Array).map(func(l: Dictionary) -> String: return String(l["text"]))
+		var one_face: bool = "The crown is far." in said and not str(said).contains("You'll be new")
 		var ctrl_resp: Dictionary = svc.choose(ctrl_pl, partner, "open")
 		var first_line := String((enr_resp.lines[0] as Dictionary).text) if not (enr_resp.lines as Array).is_empty() else ""
 		var first_kind := String((enr_resp.lines[0] as Dictionary).kind) if not (enr_resp.lines as Array).is_empty() else ""
@@ -123,7 +127,7 @@ func _test_presets_and_generated() -> void:
 				tok_hit = true
 				break
 		var secret_ok := (pid_str != "smuggler") or int(op.tie.get("secret", 0)) != 0
-		var ok_all := skills_ok \
+		var ok_all := skills_ok and one_face \
 			and String(op.tie.kind) == String(ps["expect_kind"]) \
 			and partner_key == String(ps["expect_partner"]) \
 			and bool(chk.loud_notable.ok) and bool(chk.boiling_situation.ok) and bool(chk.personal_tie.ok) \
@@ -277,7 +281,7 @@ func _test_live_inn_scene_and_first_10_minutes() -> void:
 	var marta_resp: Dictionary = responses.get(marta.actor_id, {})
 	var marta_first := String((marta_resp.get("lines", [{}])[0] as Dictionary).get("text", "")) if not (marta_resp.get("lines", []) as Array).is_empty() else ""
 	var marta_tie_ok := bool(dir.slot_summary(0).get("tie_line_delivered", false)) \
-		and marta_first.to_lower().contains("twelve crowns")
+		and marta_first.to_lower().contains("hundred and twenty coppers")
 	gate("G19", marta_tie_ok, "First-10-Min Step A: Tie partner (Marta) speaks live personal-tie line on first greeting",
 		"\"%s\"" % marta_first)
 
@@ -605,7 +609,7 @@ func _test_exit_coop_roundtrip_and_orphans() -> void:
 	var deed_isolated := bool(dir_coop.slot_summary(0).get("first_deed_done", false)) \
 		and not bool(dir_coop.slot_summary(1).get("first_deed_done", false))
 	var coop_ok := slot0_done_only and deed_isolated and line0 != line1 \
-		and line0.to_lower().contains("twelve crowns") and line1.to_lower().contains("dice") \
+		and line0.to_lower().contains("hundred and twenty coppers") and line1.to_lower().contains("dice") \
 		and int(dir_coop.slot_summary(0)["tie"]["partner"]) != int(dir_coop.slot_summary(1)["tie"]["partner"])
 	gate("G25", coop_ok, "2P Co-op PlayerSlots isolation: Slot 0 & Slot 1 maintain independent ties, lines & deeds (0 bleed)",
 		"slot0=%s slot1=%s" % [dir_coop.slot_summary(0)["tie"]["kind"], dir_coop.slot_summary(1)["tie"]["kind"]])

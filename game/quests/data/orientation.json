@@ -65,8 +65,8 @@
     "guest": {
       "default": "Slept well? Good. The stair didn't get you, then. I'm Marta, and you're in the ledger now.",
       "known": "Slept well? All these years down the street, and you had to pay me for a bed to find out about that stair.",
-      "debt_owed": "Slept well? I should hope so. I looked at you twice last night, and I know that face: twelve crowns you still owe me, and the bed doesn't come off it.",
-      "debt_due": "Slept well? I haven't forgotten the twelve crowns I owe you from the road. Sit, eat, and I'll square the tally.",
+      "debt_owed": "Slept well? I should hope so. I looked at you twice last night, and I know that face: a hundred and twenty coppers you still owe me, and the bed doesn't come off it.",
+      "debt_due": "Slept well? I haven't forgotten the hundred and twenty coppers I owe you from the road. Sit, eat, and I'll square the tally.",
       "kin": "Slept well? I lay awake over it, and I'm sure now: you're my own kin, under my own roof. Sit, and tell me where the road took you.",
       "mentor": "Slept well? I knew you by your step on the stair. I taught you your trade once, years ago; let me see what you've made of it.",
       "rival": "Slept well? You would. We crossed paths on the road before, and neither of us came out ahead. Your coin's good here; watch the rest of you.",
@@ -75,8 +75,8 @@
     "spoken": {
       "default": "There you are again. What'll it be?",
       "known": "There you are again. Your usual corner's free.",
-      "debt_owed": "There you are again. The twelve crowns are where they were: on my slate.",
-      "debt_due": "There you are again. I still have your twelve crowns in mind, don't think I haven't.",
+      "debt_owed": "There you are again. The hundred and twenty coppers are where they were: on my slate.",
+      "debt_due": "There you are again. I still have your hundred and twenty coppers in mind, don't think I haven't.",
       "kin": "There you are again. Kin of mine shouldn't stand about in the doorway.",
       "mentor": "There you are again. Still remember what I taught you?",
       "rival": "You again. I said watch your step, and I meant every step.",
@@ -290,6 +290,19 @@
       "done": {
         "default": "Smoke curls off the straw. Aldric steps on it, carefully. \"Useful. Terrifying, but useful.\"",
         "staff": "The straw man wears a black scar for its trouble. \"I have seen witches less tidy. Do that on the crag.\""
+      }
+    },
+    "throw": {
+      "short": "Throw",
+      "label": "Throw a javelin at a straw man",
+      "teach": {
+        "default": "Spells are a crime here: step back and throw a javelin ({swap_weapon}, {attack}) at a straw man.",
+        "staff": "Your art is a crime here: step back and throw a javelin ({swap_weapon}, {attack}) at a straw man.",
+        "hybrid": "Sparks are a crime here: step back and throw a javelin ({swap_weapon}, {attack}) at a straw man."
+      },
+      "done": {
+        "default": "The straw man has a javelin in him. \"That needs no licence and no priest. Fetch it; you only have what you pick up.\"",
+        "staff": "The straw man has a javelin in him. \"There. Nobody was ever hanged for that. Keep the other thing for outside the walls.\""
       }
     }
   },
@@ -507,6 +520,9 @@
       },
       "objective_straw": "Learn the yard's lessons on the straw men in Ser Aldric's yard.",
       "hint_straw": "This lesson is on the straw men in Ser Aldric's yard: hit one of them, not him.",
+      "instead": {
+        "spell": { "lesson": "throw", "most": 2, "where_forbidden": { "substance": "heat", "form": "bolt" } }
+      },
       "lesson_order": {
         "default": [
           "guard",

@@ -60,6 +60,16 @@ func press(action: StringName) -> void:
 		await frames(2)
 
 
+## Whatever E opened out there (a wood has things of its own to offer) is left by the back key.
+func put_away(what: String) -> void:
+	for _i in 3:
+		if not lv._is_any_modal_open():
+			return
+		print("  (info) E opened something else, left by the back key: %s" % what)
+		await press(&"menu_back")
+		await frames(4)
+
+
 func to_hour(h: int) -> void:
 	var m := posmod(h * 60 - ValleyOrientation.visible_minute(lv), 1440)
 	ValleyOrientation.pass_minutes(lv, m if m > 0 else 1440)
@@ -273,8 +283,10 @@ func _house(c: Vector2) -> void:
 	var prompt := lv.interact_prompt()
 	var at_door := lv.player_actor.global_position
 	await stand(at_door + Vector3(0.0, 0.0, 6.0))                 # planted: E pressed out of its reach
+	var says := lv.interact_prompt()
 	await press(&"interact")
 	var far := leaf.is_open
+	await put_away(says)
 	await stand(at_door)
 	lv.player_actor.face_yaw = PI
 	await frames(3)

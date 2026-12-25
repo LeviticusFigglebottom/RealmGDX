@@ -5,6 +5,12 @@ extends RefCounted
 
 const RULES_REL := "world/region_rules.json"
 const BASIN_REL := "world/region_basin.json"
+## What the wide country changes in the rules, under the active theme. Not under data/world: that folder is the shipped caches' key.
+const WIDE_REL := "lands/wide_country.json"
+## The first country (RegionSwitch.first): what region_rules.json and _pois.json have changed since, as they were.
+const FIRST_RULES := {"dungeons": {"per_km2": 0.75, "max": 12}}
+const FIRST_MOUTHS: Array[String] = ["ruined_tower", "abandoned_mine", "cave_mouth", "monster_lair", "ice_cave", "buried_city", "lava_tube", "sinkhole",
+	"sunken_temple", "overgrown_ziggurat", "haunted_manor"]      # theme-lint: ok (the ids of data/biomes/_pois.json as they were on 24 December: a kept journey's own)
 const LandscapeBuilder := preload("res://scenes/valley/valley_landscape_builder.gd")
 const P := preload("res://world/region/region_plan.gd")
 const HomeLand := preload("res://world/region/home_land.gd")
@@ -163,6 +169,14 @@ static func load_overlays(biomes_dir := "") -> Array:
 	return out
 
 
+## `over` laid over a copy of `base`, table by table; a list or a number is replaced whole.
+static func _laid_over(base: Dictionary, over: Dictionary) -> Dictionary:
+	var out := base.duplicate()
+	for k: Variant in over:
+		out[k] = _laid_over(out[k], over[k]) if over[k] is Dictionary and out.get(k) is Dictionary else over[k]
+	return out
+
+
 static func _range(v: Variant, lo: float, hi: float) -> Array:
 	if v is Array and (v as Array).size() >= 2:
 		return [float(v[0]), float(v[1])]
@@ -221,14 +235,22 @@ static func demo_settlements() -> Array:
 
 ## Builds the planner's inputs. `settlements` is Chronicle.get_settlements() (or any array of such records);
 ## `overrides` holds schema keys ("world.size": "tiny"). Returns {"error": "..."} when a data file is missing.
+## `country_rev` (RegionSwitch.WIDE): the near country by region_rules.json; a wide one has wide_country.json laid over it; the first one the few rules that were others then.
 ## The basin is the land it wears in this climate (HomeLand): `home_land` when a journey says which, else as a new journey draws it.
-static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}, home_land := "?") -> Dictionary:
+static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}, home_land := "?", country_rev := RegionSwitch.NEW_JOURNEYS) -> Dictionary:
 	var knobs := resolve_knobs(overrides)
 	if knobs.is_empty():
 		return {"error": "config schema not found at %s" % DataRoot.schema_path()}
 	var rules: Variant = DataRoot.load_json(RULES_REL)
 	if not (rules is Dictionary):
 		return {"error": "missing %s" % DataRoot.path(RULES_REL)}
+	if RegionSwitch.first(country_rev):
+		rules = _laid_over(rules as Dictionary, FIRST_RULES)
+	if RegionSwitch.wide(country_rev):
+		var wide: Variant = ThemeData.load_json(WIDE_REL)
+		if not (wide is Dictionary) or not ((wide as Dictionary).get("rules") is Dictionary):
+			return {"error": "missing %s" % WIDE_REL}
+		rules = _laid_over(rules as Dictionary, (wide as Dictionary)["rules"])
 	var basin: Variant = DataRoot.load_json(BASIN_REL)
 	if not (basin is Dictionary):
 		return {"error": "missing %s" % DataRoot.path(BASIN_REL)}
@@ -238,6 +260,11 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 	var biomes := load_biomes()
 	if biomes.is_empty():
 		return {"error": "no biomes under %s" % DataRoot.biomes_dir()}
+	var pois := load_pois()
+	if RegionSwitch.first(country_rev):
+		for p: Dictionary in pois:
+			if not String(p["id"]) in FIRST_MOUTHS:
+				(p["tags"] as Array).erase("dungeon_entry")
 	return {
 		"seed": seed,
 		"settlements": reduce_settlements(settlements),
@@ -245,7 +272,7 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 		"knobs": knobs,
 		"biomes": biomes,
 		"overlays": load_overlays(),
-		"pois": load_pois(),
+		"pois": pois,
 		"rules": rules,
 		"basin": basin,
 		"basin_reach": basin_reach(seed, basin as Dictionary, rules as Dictionary),

@@ -275,9 +275,10 @@ func _start(before: int) -> void:
 		return
 	var j := Job.new()
 	j.preset_path = String(schema_config.get_preset_path(schema_config.active_preset_id))
-	j.schema_path = String(schema_config.schema_path)
 	j.world_seed = int(schema_config.active_seed)
-	j.sets = schema_config.build_chronicle_sets()
+	var tell := CultureRegistry.told(String(schema_config.active_preset_id), schema_config.build_chronicle_sets(), String(schema_config.schema_path))
+	j.schema_path = String(tell["schema"])
+	j.sets = tell["sets"]
 	j.before = before
 	j.asked = _asked
 	j.chronicle = ClassDB.instantiate(&"Chronicle")

@@ -9,6 +9,7 @@ extends RefCounted
 ##   - QuestData + QuestDirector + PlayerQuestLog + ChronicleBook + NoticeFeed
 ## Strictly MULTIPLAYER_READY (docs/MULTIPLAYER_READY.md): ZERO player singletons; every action keyed by `player_slot: int`.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _DataRoot = preload("res://core/data_root.gd")
 const _QuestData = preload("res://quests/quest_data.gd")
 const _QuestDirector = preload("res://quests/quest_director.gd")
@@ -74,7 +75,8 @@ var world_seed: int = 1
 const HOME_LAND := 1
 var home_land_seed: int = HOME_LAND
 ## Which country lies round this journey's valley (RegionSwitch): decided when it is begun, then only read. A save without it stays
-## in the old valley.
+## in the old valley. 0 = the near country of a few hamlets, 1 = the wide one with a real town and a real, far city
+## (docs/slice/region/PLAN_FORMAT.md section 13).
 var country_rev: int = RegionSwitch.for_new()
 ## What that ground wears in this world's climate (HomeLand): "" the temperate meadow it was made in, else a land's id. Decided when a
 ## journey is begun; a save without the field keeps the meadow it was played on.
@@ -92,6 +94,7 @@ const GROUND_REV := VoxelTerrainField.NEWEST_REV
 var home_land_rev: int = GROUND_REV
 var ground_rev: int = GROUND_REV               # what a save writes
 var saved_ground_rev: int = GROUND_REV         # what the save this journey was loaded from said
+var saved_country_shape: int = RegionDesign.VERSION    # the shape of the country (RegionDesign.VERSION) that save was made on
 var plants_rev: int = KeptPlaces.REV           # whose plants he has walked among (a save without the number: older ones)
 var kept_places: Array[Vector3] = []           # [x, z, radius]: no plant takes root here in this journey (KeptPlaces)
 var jump_in_year: int = 2
@@ -761,10 +764,12 @@ func _register_session_subsystems() -> void:
 	EnteringLog.register(self)  # cloud Y: the troubles opened when a slot came into a town (PLYR, entering)
 	VillagesLog.register(self)  # cloud Y: what each slot did in the towns away from home (PLYR, villages)
 	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
+	GrainCarts.of(self)  # cloud MQ: grain on the carts to other towns, shared (TRVL, grain_loads)
 	TownMatters.register(self)  # cloud MQ: what the town quarrels about, shared (LAIR, matters)
 	StoryEngine.register(self)  # cloud MQ: the great stories, shared marks and per-slot runs (LAIR, stories)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 	WildEncounterLog.register(self)  # cloud Y: encounters on the road, per slot (PLYR, wild_encounters)
+	PleaBook.register(self)  # cloud MQ: what people ask of him and how he ended it, per slot (PLYR, pleas)
 	OnwardLog.register(self)  # cloud Y: the threads of days two to four, per slot (PLYR, onward)
 	RoadLifeLog.register(self)  # cloud U: the road's people met, per slot (PLYR, road_life)
 	TownLifeLog.register(self)  # cloud CT: shelves, keepers' friendship and buffs at the towns' businesses, per slot (PLYR, town_life)
@@ -773,6 +778,7 @@ func _register_session_subsystems() -> void:
 	ServiceLog.register(self)  # cloud U enlist: the slot's service in a realm's host (PLYR, war_service)
 	PlotThread.register(self)  # cloud U plot: how far the slot is drawn into the realm's plot (PLYR, plot_thread)
 	RumourBook.register(self); MapKnowledge.register(self)  # cloud U parts 4/5: rumours heard, the map's knowledge (PLYR, rumours / map_knowledge)
+	ChroniclerShelf.of(self)  # cloud MQ G025: who keeps the town's book for each slot, the other side's books bought (PLYR, chroniclers)
 	ValleyNeedsSave.register(self)  # lane N needs: Belorgard's fever (TRVL, valley_needs)
 	ValleyShareSave.register(self)  # lane N share: the slot's loads on the carts (TRVL, valley_share)
 	ValleyWakingSave.register(self)  # lane N waking: the slot's last broken night, and who stands over him (TRVL, valley_waking)
@@ -795,6 +801,7 @@ func _current_chronicle_tick() -> int:
 func _adopt_wizard_chronicle(ch: Object, overrides: Dictionary, threads: int) -> void:
 	game_session.chronicle = ch
 	game_session.bus.chronicle = ch
+	CultureRegistry.begin(CultureRegistry.plan(overrides))
 	game_session.world_seed = int(ch.call(&"get_seed")) if ch.has_method(&"get_seed") else world_seed
 	game_session.preset_name = preset_name
 	game_session.config_overrides = overrides.duplicate(true)
@@ -929,6 +936,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		req_setl = int((setls[0] as Dictionary)["id"]) if not setls.is_empty() else ((3 << 56) | 1)
 
 	active_settlement_id = req_setl
+	if opts.get("country_rows") is Array:                # the numbers the menu planned this journey's country from
+		RegionLay.register(self).give_rows(RegionLay.key_of(world_seed, req_setl), opts["country_rows"])
 	deeds = ValleyDeeds.new(self)
 	quest_board = ValleyQuestBoard.new(self)
 	if realm_watch != null:
@@ -2731,6 +2740,12 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 				res = quest_director.deed_escort_caravan(chronicle, player_slot, cid, quest_log)
 				if bool(res.get("ok", false)):
 					get_structure_state(sid)["caravan_escorted"] = true
+		"settle_debt":                                       # cloud MQ pleas: a debt, a feud, somebody missing (ValleyPleas)
+			res = quest_director.deed_settle_debt(chronicle, player_slot, sid, int(opts.get("sit_id", 0)), quest_log)
+		"mediate_feud":
+			res = quest_director.deed_mediate_feud(chronicle, player_slot, sid, int(opts.get("sit_id", 0)), quest_log)
+		"rescue_missing":
+			res = quest_director.deed_rescue_missing(chronicle, player_slot, sid, int(opts.get("sit_id", 0)), quest_log)
 		"none":
 			res = {"ok": true, "action": "NONE"}
 
@@ -2771,17 +2786,23 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"burn_granary": "Granary Put to the Torch",
 			"deliver_grain": "Grain Relief Delivered",
 			"kill_bandit_captain": "Bandit Captain Slain",
-			"clear_lair": "The Den Is Empty",
+			"clear_lair": ScreenWords.w("valley.session.the_den_is_empty"),
 			"raid_caravan": "Valley Caravan Raided",
 			"escort_caravan": "Caravan Escorted Safely",
+			"settle_debt": ScreenWords.w("valley.session.a_debt_settled"),
+			"mediate_feud": ScreenWords.w("valley.session.a_feud_ended"),
+			"rescue_missing": ScreenWords.w("valley.session.brought_home"),
 		}
 		var body_map := {
 			"burn_granary": "Fire consumed the tithe granary at %s; grain prices surged across the square." % sname,
 			"deliver_grain": "Delivered sacks of grain into %s, easing hunger and steadying market prices." % sname,
 			"kill_bandit_captain": "Cleared the raider leader menacing %s and restored safety to the road." % sname,
-			"clear_lair": "The beasts that hunted round %s are dead. The herds can go out again." % sname,
+			"clear_lair": ScreenWords.w("valley.session.the_beasts_that_hunted_round", {"town": sname}),
 			"raid_caravan": "Plundered a valley trade caravan on the road; merchants brace for shortages.",
 			"escort_caravan": "Saw a trade caravan safely through to market in %s." % sname,
+			"settle_debt": ScreenWords.w("valley.session.a_debt_between_two_people_is", {"town": sname}),
+			"mediate_feud": ScreenWords.w("valley.session.two_houses_made_peace_at_your", {"town": sname}),
+			"rescue_missing": ScreenWords.w("valley.session.somebody_missing_is_home_again", {"town": sname}),
 		}
 		surfaces.submit(player_slot, &"add_journal", {
 			kind = &"deed",
@@ -2945,12 +2966,7 @@ func build_dialogue_snapshot(player_slot: int = 0, settlement_id: int = 0) -> Di
 		var surfs: Dictionary = q.get("surfaces", {})
 		var clk: Dictionary = q.get("clock", {})
 		if qstate == "active":
-			lines.append("%s: %s (%dd left, %s)." % [
-				String(surfs.get("title", q.get("quest_kind", "Matter"))),
-				String(surfs.get("giver_offer", "")),
-				int(clk.get("days_remaining", 0)),
-				String(clk.get("stage", "simmer")),
-			])
+			lines.append(ScreenWords.w("valley.session.d_left", {"quest_kind": String(surfs.get("title", q.get("quest_kind", "Matter"))), "giver_offer": String(surfs.get("giver_offer", "")), "days_remaining": int(clk.get("days_remaining", 0)), "stage": String(clk.get("stage", "simmer"))}))
 		else:
 			lines.append("%s [%s]: %s" % [
 				String(surfs.get("title", q.get("quest_kind", "Matter"))),
@@ -3243,6 +3259,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyHamletSave.begin_load(self)  # lane DG
 	RegionLay.begin_load(self)      # a save from before the country has no record, and must not inherit the running journey's
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
+	PleaBook.begin_load(self)  # cloud MQ: a save from before the pleas keeps none of the journey being left
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 
@@ -3430,6 +3447,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 
 	if not _valley_adapter.restored_shared:
 		saved_ground_rev = 0
+		saved_country_shape = RegionDesign.FIRST_KEPT
 		plants_rev = 0
 		kept_places = []
 		home_land_rev = 0
@@ -3966,6 +3984,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"home_land_rev": _session.home_land_rev,
 			RegionSwitch.KEY: _session.country_rev,
 			"ground_rev": _session.ground_rev,
+			"country_shape": RegionDesign.VERSION,
 			"plants_rev": _session.plants_rev,
 			"jump_in_year": _session.jump_in_year,
 			"active_settlement_id": _session.active_settlement_id,
@@ -3985,6 +4004,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			out["own_rules"] = _session.own_rules.duplicate(true)
 		if not _session.pack_preset.is_empty():
 			out["pack_preset"] = _session.pack_preset.duplicate(true)
+		if not CultureRegistry.record().is_empty():
+			out["pack_peoples"] = CultureRegistry.record()
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
 		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
@@ -4059,6 +4080,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.home_land = HomeLandT.known(String(vs.get("home_land", "")))
 		_session.lands_told = vs.has("home_land")
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
+		_session.saved_country_shape = int(vs.get("country_shape", RegionDesign.FIRST_KEPT))
 		_session.plants_rev = int(vs.get("plants_rev", 0))
 		_session.kept_places = KeptPlaces.from_save(vs.get("kept_places"))
 		_session.home_land_rev = int(vs.get("home_land_rev", _session.saved_ground_rev))
@@ -4233,13 +4255,15 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.home_land must be a String"
 		if vs.has("own_rules") and not (vs["own_rules"] is Dictionary):
 			return "TRVL.own_rules must be a Dictionary"
-		if vs.has("pack_preset") and not (vs["pack_preset"] is Dictionary):
-			return "TRVL.pack_preset must be a Dictionary"
+		if vs.has("pack_peoples") and CultureRegistry.fault(vs["pack_peoples"]) != "":
+			return "TRVL.pack_peoples " + CultureRegistry.fault(vs["pack_peoples"])
 		if vs.has("kept_places") and not (vs["kept_places"] is Array):
 			return "TRVL.kept_places must be an Array"
+		if vs.has("pack_preset") and not (vs["pack_preset"] is Dictionary):
+			return "TRVL.pack_preset must be a Dictionary"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
-		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "country_rev", "ground_rev", "plants_rev", "jump_in_year", "active_settlement_id"]:
+		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "country_rev", "ground_rev", "country_shape", "plants_rev", "jump_in_year", "active_settlement_id"]:
 			if vs.has(nk) and not ValleySession._is_num(vs[nk]):
 				return "TRVL.%s must be numeric" % nk
 		var st: Variant = vs.get("structure_states", {})

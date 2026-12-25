@@ -23,8 +23,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		"door_x": dx, "leaf": "open", "leaf_side": -1 if hx > dx else 1})
 	B.hearth(c, hx, z0 + 3, int(h["top"]))
 	B.bed(c, bx, z0 + 4, "hide")
-	B.table(c, hx - 4, z1 - 12)
-	B.stool(c, hx + (-8 if hx > dx else 7), z1 - 10)
+	B.table(c, hx + 2 if hx > dx else hx - 10, z1 - 12)               # by the wall: in a small room it stood in the doorway's line
+	B.stool(c, hx - 2 if hx > dx else hx, z1 - 10)
 	for y: int in [11, 15]:
 		B.shelf(c, mini(dx, hx) + 2, maxi(dx, hx) - 8, y, z0 + 3, ["bone", "door", "cloth", "canvas", "plank"])
 	if c.r01() < 0.6 and x0 > -48 and s > 0:
@@ -34,14 +34,16 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	B.at(c, "enter", c.cx + dx, c.gy + 1, c.cz + z1 - 1)
 	B.at(c, "stand:talk", c.cx + dx, c.gy, c.cz + z1 + 7)
 	var gx := dx + (6 if hx > dx else -6)
-	B.way_in(c, [Vector3i(dx, 0, z1 + 10), Vector3i(dx, 1, z1 - 1), Vector3i((dx + hx) / 2, 1, z1 - 15)])
+	B.way_in(c, [Vector3i(dx, 0, z1 + 10), Vector3i(dx, 1, z1 - 1), Vector3i(dx + (2 if hx > dx else -2), 1, z1 - 14)])
 	B.at(c, "act:gift", c.cx + gx, c.gy, c.cz + z1 + 7)
 	B.at(c, "person:night", c.cx + hx, c.gy + 1, c.cz + z0 + 13)
 	c.add_struct(c.cx + x0 - 2, c.cz + z0 - 2, c.cx + x0 + w + 2, c.cz + z1 + 2, c.gy, c.gy + int(h["top"]))
 	if B.done(spec, "gift"):
 		B.box(c, "straw", gx, 0, z1 + 1, gx + 3, 1, z1 + 3)      # on the doorstep
 		B.box(c, "canvas", gx + 1, 2, z1 + 2, gx + 2, 2, z1 + 2)
-	_block(c, clampi(-s * 6 + c.rint(-8, 8), -40, 40), c.rint(8, 20), spec)
+	# The block and its stack stand off the way he comes: beyond the door, seen from the spot, or on the spot's far side.
+	var side := c.rint(0, 8)
+	_block(c, (mini(dx, 0) - 20 - side) if dx >= 0 else (maxi(dx, 0) + 20 + side), c.rint(8, 20), spec)
 	# what he will not stop making, his goat, his garden: wherever there is room
 	var q := Y.spot_for(c, spec, 17, 16)
 	if q.x < 900:

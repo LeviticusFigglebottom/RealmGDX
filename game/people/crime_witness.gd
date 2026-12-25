@@ -6,7 +6,10 @@ extends RefCounted
 ##
 ## observers: [{id, pos: Vector3 (eye), facing: Vector3 (unit, y ignored), awake: bool, sight (optional)}]
 ## `sight` (0..1, default 1.0: nothing changes): the share of their sight the weather and the dark leave them now
-## (WeatherActs.sight, put on the rows by whoever draws the people). It shortens how far they see, never how they hear.
+## (WeatherActs.sight) times what his own body leaves to be seen (ValleyStealth.share: crouched, he is seen from less
+## far). Put on the rows by whoever draws the people. It shortens how far they see, never how they hear.
+## `hear` (default 1.0) does the same for hearing: creeping is heard from less far, running from farther. `clear`
+## (default 1.0) is what `sight` would be on a clear day, for `hidden_from` to tell the weather's doing from his own.
 ## los: Callable(from: Vector3, to: Vector3) -> bool (true = clear). In game: a physics or VoxelWorld ray; in tests:
 ## `los_boxes([...AABB])`. Default: always clear.
 ##
@@ -75,9 +78,9 @@ static func deeds_this_tick(store: Object) -> int:
 ## Who would have seen the act on a clear day and did not, for the weather or the dark (ids in id order).
 static func hidden_from(store: Object, agent: int, victim: int, act_pos: Vector3, observers: Array,
 		los: Callable = Callable(), mode: String = "") -> Array:
-	if not observers.any(func(o: Dictionary) -> bool: return float(o.get("sight", 1.0)) < 1.0):
+	if not observers.any(func(o: Dictionary) -> bool: return float(o.get("sight", 1.0)) < float(o.get("clear", 1.0))):
 		return []
-	var clear := observers.map(func(o: Dictionary) -> Dictionary: return o.merged({"sight": 1.0}, true))
+	var clear := observers.map(func(o: Dictionary) -> Dictionary: return o.merged({"sight": float(o.get("clear", 1.0))}, true))
 	var saw := witnesses(store, agent, victim, act_pos, observers, los, mode)
 	return witnesses(store, agent, victim, act_pos, clear, los, mode).filter(func(id: int) -> bool: return not id in saw)
 
@@ -94,13 +97,13 @@ static func notice_pm(o: Dictionary, act_pos: Vector3, los: Callable, mode: Stri
 	var to := act_pos - pos
 	var dist := to.length()
 	var max_d := (SURE_RANGE if mode == "lenient" else 18.0) * float(o.get("sight", 1.0))
-	if dist > max_d and (mode != "realistic" or dist > HEAR_RANGE):
+	var heard := mode == "realistic" and dist <= HEAR_RANGE * float(o.get("hear", 1.0))
+	if dist > max_d and not heard:
 		return 0
 	var facing: Vector3 = o.get("facing", Vector3.FORWARD)
 	var flat := Vector3(to.x, 0.0, to.z).normalized() if dist > 0.01 else facing
 	var cosang := Vector3(facing.x, 0.0, facing.z).normalized().dot(flat)
 	var in_cone := cosang >= (FACING_COS if mode == "lenient" else -0.17)
-	var heard := mode == "realistic" and dist <= HEAR_RANGE
 	if not in_cone and not heard:
 		return 0
 	if los.is_valid() and not bool(los.call(pos, act_pos)) and not heard:

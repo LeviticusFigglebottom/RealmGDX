@@ -109,6 +109,64 @@
    },
    "slain": "{name} comes away from the root and falls. The beating in the walls slows, and stops."
   },
+  "day_keeper": {
+   "names": [
+    "Ixara",
+    "Old Temoc",
+    "Chalan",
+    "Mother Zayan"
+   ],
+   "epithets": [
+    "the Day-Keeper",
+    "Who Still Counts",
+    "the Last on the Stair"
+   ],
+   "intro": "{name} does not turn round. \"One hundred thousand and six,\" says the voice behind the sun mask, and a peg goes into the wall. Then the mask comes off, and what is under it has whiskers.",
+   "phases": [
+    "",
+    "{name} pulls the rope, and far up the shutter falls across the shaft. In the dark there are two green lights, low down, and they move.",
+    "{name} roars, and it goes up through every terrace. Bare feet and soft feet come running down the stair."
+   ],
+   "tells": {
+    "heavy": "{name} rears up with both paws spread, as tall as the calendar stone.",
+    "sweep": "{name} drops flat, tail lashing: the claws will come round the whole floor."
+   },
+   "answer": {
+    "heavy": "Turn the paws aside, or step off the line: the spotted chest is open.",
+    "sweep": "Out of reach until the turn is done. No shield will hold it."
+   },
+   "cues": [
+    {
+     "sound": "peg_in_stone",
+     "visual": "mask_comes_off"
+    },
+    {
+     "sound": "shutter_falls",
+     "visual": "eyes_in_the_dark"
+    },
+    {
+     "sound": "roar_up_the_stair",
+     "visual": "keepers_from_the_stair"
+    }
+   ],
+   "weakness": {
+    "record": "Cut small, under the last ring of the calendar stone: \"The skin closes over any wound but a burn. Let the keeper hold it until the last day is told. After the last day the keeper may go. It fell due long ago, and nobody has dared to say so.\"",
+    "survivor": "",
+    "rumour": "They say the priest of {place} cannot stop counting, and heals like water, and is afraid of nothing on earth but a lit torch.",
+    "known": "fire makes wounds that do not close, and {given} is free on the day somebody turns the calendar to its end."
+   },
+   "what": "the small writing under the calendar stone",
+   "who": "",
+   "endings": {
+    "turn_the_last_day": {
+     "prompt": "[@interact] Turn the calendar stone to its last day",
+     "done": "The ring goes round with a groan, and stops, and there is no day after. {name} looks at it for a long time. Then {given} hangs the mask on the peg and goes up the shaft into the sun, on four feet, not looking back.",
+     "talk": "Somebody told the last day at {place}. A great spotted cat was seen on the top step at noon, asleep.",
+     "deed": "told the last day at {place} and let {name} go"
+    }
+   },
+   "slain": "{name} falls across the gold disc. Somewhere above a rope runs out, and the light comes down on both of you."
+  },
   "singing_drake": {
    "names": [],
    "epithets": [],

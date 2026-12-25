@@ -19,6 +19,7 @@ const RUMOUR_LINES := 2
 var host: Node = null
 ## settlement record id -> {store, dialogue, player, lines: Array[String], said: {index: true}}
 var books: Dictionary = {}
+var heard: Dictionary = {}         # rows of SettlementVoice he has heard in any town since this journey was opened
 var _cur := ""
 var _last_choice := ""
 ## A crowd handed in directly (tests); else the host's AiDirector's.
@@ -183,7 +184,8 @@ func choose(choice: String) -> Dictionary:
 
 
 ## The settlement's own lines on top of the service's: one as the talk opens, RUMOUR_LINES under "Rumours?".
-func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
+func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
+	var resp := ValleyCarters.far_decorate(host, player_slot, _here_sid(), resp_in)   # cloud MQ: grain he has brought them
 	var npc := int(resp.get("npc", 0))
 	var b := _book()
 	if npc == 0 or b.is_empty() or bool(resp.get("closed", false)):
@@ -195,9 +197,30 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		return resp
 	var said: Dictionary = b["said"]
 	var lines: Array = resp.get("lines", [])
-	if opening:
+	var guest := TownCity.guest_line(host, crowd(), crowd().agent(talking_key)) if opening and crowd() != null else ""      # lane N: in from a village for the market
+	if guest != "":
+		lines.append({"who": npc, "text": guest, "kind": "place", "place": _cur})
+		resp["lines"] = lines
+		return resp
+	var ag := crowd().agent(talking_key) if crowd() != null else null
+	var child := ag != null and ag.age == "child"
+	if opening and child:                 # prices, harvests and proclamations are their elders' talk
+		lines = lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) != "town")
+		resp["lines"] = lines
+	elif opening:
 		lines.append_array(_trouble(npc))
 		lines.append_array(_news(npc, b))
+	if opening:
+		var ll := ValleyLawLife.of(host) if host is LivingValley else null
+		var saw := ll.towns_of(host).what_saw(talking_key) if ll != null else ""      # cloud X roles: he says what he saw you do
+		if saw != "":
+			lines.append({"who": npc, "text": saw, "kind": "witness", "place": _cur, "feel": "stern"})
+	if opening and ag != null:
+		var own := _voice(ag, b)
+		if own != "":
+			lines.append({"who": npc, "text": own, "kind": "place", "place": _cur})
+			resp["lines"] = lines
+			return resp
 	var start := RealmRng.draw_int_range(crowd().seed_val, AiData.key_id(talking_key), RealmRng.STREAM_CNT_TEXT, said.size(), 0, 0, pool.size() - 1)
 	for k in pool.size():
 		if want <= 0:
@@ -212,6 +235,39 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	return resp
 
 
+## What this one says of their own accord (SettlementVoice): their house, calling and age, the town's matter, a place to go to.
+## What was said is kept for the day, in the town's book. "" where the theme has no voices.
+func _voice(a: SettlementCrowd.Agent, b: Dictionary) -> String:
+	var sc := crowd()
+	var sess: Variant = host.get(&"session") if host != null and is_instance_valid(host) else null
+	var ch: Variant = (sess as Object).get(&"chronicle") if sess is Object else null
+	var day := int((ch as Object).call(&"get_tick")) / 1440 if ch is Object and (ch as Object).has_method(&"get_tick") else 0
+	if int((b.get("voice", {}) as Dictionary).get("day", -1)) != day:
+		var recs: Array = []
+		for t: SettlementCrowd.Town in sc.towns:
+			recs.append(t.rec)
+		var key := "s%d" % int(a.town.rec.get("settlement_id", 0))
+		var life := ValleyLife.of(host) if host is LivingValley else null
+		var tl := life.provider("townlife") as TownLife if life != null else null
+		var shops: Array = tl.businesses(host).filter(func(q: Dictionary) -> bool: return String(q["sid"]) == key) if tl != null else []
+		var vp := life.provider("places") as ValleyPlaces if life != null else null
+		b["voice"] = {"day": day, "said": SettlementVoice.next_day((b.get("voice", {}) as Dictionary).get("said", {})), "facts": SettlementVoice.town_facts(a.town.rec, a.town.cast, recs, shops,
+			vp.titled(vp.country_list) if vp != null else [], tl.crises_at(host, key) if tl != null else [],
+			SettlementVoice.past_of(ch as Object if ch is Object else null, int(a.town.rec.get("settlement_id", 0))))}
+	var v: Dictionary = b["voice"]
+	return String(SettlementVoice.pick(v["facts"], a.r, {"hour": sc.clock.minute_f() / 60.0 if sc.clock != null else 12.0, "wet": sc.sky_asks != &""}, day, v["said"], sc.seed_val, heard).get("text", ""))
+
+
+## The Chronicle's id of the settlement whose people he talks with (0: none).
+func _here_sid() -> int:
+	var sc := crowd()
+	if sc != null:
+		for t: SettlementCrowd.Town in sc.towns:
+			if String(t.rec["id"]) == _cur:
+				return int(t.rec.get("settlement_id", 0))
+	return 0
+
+
 ## Cloud Y (G128): what is wrong in the town he has just come into, from the first person he talks to there.
 func _trouble(npc: int) -> Array:
 	var out: Array = []
@@ -224,10 +280,16 @@ func _trouble(npc: int) -> Array:
 
 
 func _scene_choice(choice: String) -> Dictionary:
-	if choice != WeWeatherLife.ASK_ID:
+	if choice == WeWeatherLife.ASK_ID:
+		var a := crowd().agent(talking_key) if crowd() != null else null
+		return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
+	if choice != ValleyCarters.BROUGHT:
 		return {}
-	var a := crowd().agent(talking_key) if crowd() != null else null
-	return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
+	var said := ValleyCarters.far_give(host, player_slot, _here_sid())
+	var out: Dictionary = last_response.duplicate(true)
+	out["lines"] = [{"who": talking, "text": said, "kind": "deed", "feel": "pleased"}]
+	out["menu"] = (out.get("menu", []) as Array).filter(func(r: Dictionary) -> bool: return String(r.get("id", "")) != ValleyCarters.BROUGHT)
+	return out
 
 
 ## Section 14: the work done here is heard here. The first resident talked to after a quest, contract, caravan or deed

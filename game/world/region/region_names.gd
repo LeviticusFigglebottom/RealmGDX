@@ -95,7 +95,8 @@ func name_at(x: float, z: float) -> String:
 	var bid := design.biome_at(x, z)
 	var lst: Array = (_data.get("biomes", {}) as Dictionary).get(bid, []) as Array
 	if lst.is_empty():
-		lst = _list("default")
+		var own := preload("res://world/region/land_rows.gd").name_of(bid)      # a pack's land without a list goes by its own name
+		lst = [own] if own != "" else _list("default")
 	return _pick(lst, _stretch(x, z), _SALT_STRETCH + bid.hash() % 997)
 
 

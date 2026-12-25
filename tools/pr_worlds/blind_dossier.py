@@ -3,14 +3,14 @@
 
   python3 -I blind_dossier.py run.json out.md        exit 1 when a world's title or its sentence of New Journey stands in it
 
-No judgement goes in: every world is cut by the same rules. The arrival card, the board, the stall, the errand, the purse and the
+No judgement goes in: every world is cut by the same rules. The arrival card, what stands in the square, the board, the stall, the errand, the purse and the
 blows are always given. Of what people say about TALK words are given, of what the road, the screen and the pages say as much
 as fits into MOST words; which lines, a fixed draw decides (what somebody says of himself and of trade comes last), so that no hand
 chooses. A talk's answer is given whole, also where it repeats itself. A row already read is not given again.
 """
 import hashlib, json, re, sys
 
-MOST = 2300
+MOST = 2500
 TALK = 1000                     # fewer when the rest that is always given is long
 FORBIDDEN = ["Old Empire", "Dark Age", "Free Cities", "Frontier Colonies", "Shattered Provinces", "Wide Country", "daggerfall", "preset",
              "One vast realm rules", "Few hearths are left", "Rich trading cities", "Young settlements cut", "A dozen feuding", "A wide land thick"]
@@ -56,6 +56,10 @@ def rows(run):
                 got = new(parts, pages[src], 160)
                 if got:
                     add("page", "%s: %s" % (src, " · ".join(got)))
+            elif src.startswith("In the square"):
+                got = new(parts, 99, 400)
+                if got:
+                    add("act", "%s: %s" % (src.replace("[@interact] ", ""), " · ".join(got)))
             elif src == "The wares":
                 if day == 1:
                     add("wares", "The wares: " + parts[-1])
@@ -132,7 +136,7 @@ def rows(run):
                 got = new(t.split(": ", 1)[1].split(" | "), 14)
                 add("act", "On my screen: " + " · ".join(got))
             elif t.startswith("I answered"):
-                add("road", t)
+                add("act" if out and out[-1]["line"].startswith("Purse") else "road", t)      # what he paid for is always told
             else:
                 add("act", t.replace("[@interact] ", ""))
     return out

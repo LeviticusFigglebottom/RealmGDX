@@ -15,10 +15,11 @@
       {"t": "Weapons away inside the walls. Law of {place.ruler}.", "tags": ["formal"]}
     ],
     "threat.arrest": [
-      "Stop right there, {listener.address}! You're wanted for {fact.kind|noun}.", {"t": "In the name of {place.ruler}, you're under arrest.", "tags": ["formal"]},
+      "Stop right there, {listener.address}! You're wanted for {listener.charge}.", {"t": "In the name of {place.ruler}, you're under arrest.", "tags": ["formal"]},
       {"t": "Come quietly. Or don't. I've not hit anyone all week.", "tags": ["menacing", "whimsy"]}, {"t": "Pay the fine of {listener.bounty}, or come with me to the cells.", "tags": ["curt"]},
       {"t": "It's the gallows for you, unless you've a very good story. Have you got a very good story?", "tags": ["dark", "whimsy"], "when": ["politics.law_harshness >= 1.4"]}
     ],
+    "threat.charge": ["The charge is {listener.charge}.", "It's for {listener.charge}.", "This is about {listener.charge}."],
     "threat.arrest_choice_pay": [
       "Smart. Coin's cheaper than rope.", {"t": "Paid in full. Behave yourself.", "tags": ["curt"]}, {"t": "#threat.pay_ack# #threat.pay_warn#", "w": 8}
     ],

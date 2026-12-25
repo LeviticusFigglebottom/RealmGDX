@@ -99,7 +99,7 @@ func _table() -> void:
 ## The fifteen kinds of place whose bodies and dungeons are DB's (docs/cloud/PLACE_BODIES.md), and what lies below each most
 ## often: said here a second time, so that a wrong row in kinds.json cannot vouch for itself.
 const FIFTEEN := {"abandoned_mine": "mine", "cave_mouth": "cave", "ice_cave": "ice_cavern", "lava_tube": "lava_depth", "sinkhole": "flooded_depth",
-	"buried_city": "sewer", "sunken_temple": "sunken_temple", "overgrown_ziggurat": "sunken_temple", "geode_grotto": "geode", "crypt": "crypt",
+	"buried_city": "sewer", "sunken_temple": "sunken_temple", "overgrown_ziggurat": "ziggurat", "geode_grotto": "geode", "crypt": "crypt",
 	"ossuary": "catacomb", "barrow": "barrow", "necromancer_tower": "spire", "sacrificial_altar": "cult_shrine", "blight_heart": "blight"}
 
 
@@ -341,6 +341,7 @@ func _bodies() -> void:
 	var plan := RegionDesign.make_plan(1, [], 0, {})
 	for i in held.size():
 		plan["sites"][i]["poi"] = held[i]
+		plan["sites"][i]["in_body"] = true
 	var d := RegionDesign.new()
 	d.setup(bel, 1, plan, true)
 	var bad: Array = []
@@ -360,6 +361,12 @@ func _bodies() -> void:
 		var g: Vector2 = st.gate
 		if (g - (e.pos as Vector2)).dot(o) < PoiBody.half_of(String(e.body)).y:
 			bad.append("%s: its road ends in it" % e.poi)
+	var laid := plan.duplicate(true)                  # a country laid out before the plan said so: its ground is what it was
+	for s2: Dictionary in laid["sites"]:
+		s2.erase("in_body")
+	var d2 := RegionDesign.new()
+	d2.setup(bel, 1, laid, true)
+	_ok(not d2.entrances.any(func(e: Dictionary) -> bool: return e.has("body")), "MO8 a country laid out before has the entrance piece there still")
 	var rows := ValleyPlaces.mouth_rows(d.entrances)
 	for r in rows:
 		if PoiBody.planned(r).is_empty() or not PoiBody.has_body(String(r["poi"])):

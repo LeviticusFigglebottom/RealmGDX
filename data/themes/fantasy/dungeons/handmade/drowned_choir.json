@@ -15,7 +15,7 @@
  ],
  "ambience": {"fluid": "water", "moisture": 0.95},
  "place": {
-  "pois": ["sunken_temple", "overgrown_ziggurat", "drowned_village", "oracle_cave", "sinkhole", "buried_city"],
+  "pois": ["sunken_temple", "drowned_village", "oracle_cave", "sinkhole", "buried_city"],
   "site_tiers": [2, 6],
   "chance": 50,
   "reasons": ["drowned_god", "cult_rite", "stolen_relic"],

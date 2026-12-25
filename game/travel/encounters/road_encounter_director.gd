@@ -284,6 +284,22 @@ const BIOME_37_BASE_WEIGHTS := {
 	"underdeep":        [2300, 1300, 1400, 1000, 2400, 700,  0, 900],
 }
 
+## The open country's own lands (data/world/region_registry.json `add`), beside the table: a journey without the country never meets them,
+## and its order of lands stays what it was.
+const COUNTRY_BASE_WEIGHTS := {
+	"olive_terraces":   [1500, 2300, 2000, 1200, 700,  700,  0, 1600],
+	"laurel_forest":    [2000, 1300, 1800, 900,  1900, 1100, 0, 1000],
+	"cactus_scrub":     [2400, 1500, 1100, 1200, 1500, 1200, 0, 1100],
+}
+
+
+static func has_base(bid: String) -> bool:
+	return BIOME_37_BASE_WEIGHTS.has(bid) or COUNTRY_BASE_WEIGHTS.has(bid)
+
+
+static func base_of(bid: String) -> Array:
+	return BIOME_37_BASE_WEIGHTS[bid] if BIOME_37_BASE_WEIGHTS.has(bid) else COUNTRY_BASE_WEIGHTS[bid]
+
 # ---- Authoritative Fixed-Point Simulation State (losslessly serialized via export_state_dict!) ----
 var world_seed: int = 1
 var director_epoch_id: int = 0
@@ -452,17 +468,17 @@ func verify_37_biome_coverage() -> Dictionary:
 	var missing: Array[String] = []
 	var zero_sum: Array[String] = []
 	for bid: String in biome_order:
-		if not BIOME_37_BASE_WEIGHTS.has(bid):
+		if not has_base(bid):
 			missing.append(bid)
 		else:
-			var arr: Array = BIOME_37_BASE_WEIGHTS[bid]
+			var arr: Array = base_of(bid)
 			var s := 0
 			for v in arr:
 				s += int(v)
 			if s <= 0 or arr.size() != ARCHETYPE_ORDER.size():
 				zero_sum.append(bid)
 	return {
-		"ok": biome_order.size() == 37 and missing.is_empty() and zero_sum.is_empty(),
+		"ok": biome_order.size() == BIOME_37_BASE_WEIGHTS.size() + (COUNTRY_BASE_WEIGHTS.size() if DataRoot.country_on() else 0) and missing.is_empty() and zero_sum.is_empty(),
 		"total_biomes": biome_order.size(),
 		"explicit_tables": BIOME_37_BASE_WEIGHTS.size(),
 		"missing": missing,
@@ -770,7 +786,7 @@ func _register_corridor(
 	var c_biome := String(sa["biome_id"])
 	if cartography_sim != null and CartographySim.in_bounds(gx, gz):
 		var cb := cartography_sim.biome_id_at(gx, gz)
-		if BIOME_37_BASE_WEIGHTS.has(cb):
+		if has_base(cb):
 			c_biome = cb
 
 	corridors[ck] = {
@@ -818,7 +834,7 @@ func configure_corridor(corridor_key: String, patch: Dictionary) -> Dictionary:
 		c["famine_bp"] = clampi(int(patch["famine_bp"]), 0, BPS_SCALE)
 	if patch.has("biome_id"):
 		var b := String(patch["biome_id"]).strip_edges().to_lower()
-		if BIOME_37_BASE_WEIGHTS.has(b):
+		if has_base(b):
 			c["biome_id"] = b
 	return {"ok": true, "corridor": c.duplicate(true)}
 
@@ -1047,12 +1063,12 @@ func _probe_fauna_hazard(biome_id: String, season: String, weather_state: String
 func compute_encounter_weights(corridor_key: String = "", biome_override: String = "", context: Dictionary = {}) -> Dictionary:
 	var c: Dictionary = corridors.get(corridor_key, {})
 	var bid := biome_override.strip_edges().to_lower()
-	if bid == "" or not BIOME_37_BASE_WEIGHTS.has(bid):
+	if bid == "" or not has_base(bid):
 		bid = String(c.get("biome_id", "temperate_meadow"))
-	if not BIOME_37_BASE_WEIGHTS.has(bid):
+	if not has_base(bid):
 		bid = "temperate_meadow"
 
-	var base_arr: Array = BIOME_37_BASE_WEIGHTS[bid]
+	var base_arr: Array = base_of(bid)
 	var raw_w := {}
 	for i in ARCHETYPE_ORDER.size():
 		raw_w[ARCHETYPE_ORDER[i]] = int(base_arr[i])

@@ -23,6 +23,25 @@
       "alike_to": "ice_cavern",
       "pc": "A man standing whole inside a great crystal who turns his head to the light; a cleft with holds in it, daylight at the top."
     },
+    "ziggurat": {
+      "boss": "day_keeper",
+      "moment": {
+        "type": "sunfall",
+        "at": "set_piece",
+        "line": "The sun finds the shaft. It comes down every terrace at once and stands on the floor, and round it the stone jaguars open their eyes."
+      },
+      "choice": {
+        "ending": "turn_the_last_day"
+      },
+      "way_out": {
+        "type": "shaft",
+        "link": "rope",
+        "prompt": "[@interact] Climb the light shaft to the top terrace",
+        "line": "The shutter stands open. There are holds up the side of the shaft, cut for whoever used to sweep it, and at the end of them is sky."
+      },
+      "alike_to": "spire",
+      "pc": "A beam of sun that comes down a shaft and stands on the floor, stone jaguars round it whose eyes light; holds cut up the side of a shaft, a square of sky at the top."
+    },
     "blight": {
       "boss": "blight_source",
       "moment": {

@@ -1,6 +1,9 @@
 class_name M6SchemaConfig
 extends RefCounted
 
+const LandRows := preload("res://scenes/menu/land_rows.gd")
+const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 ## Integrated M6 Schema-Driven Config Model, 6-Preset Loader, Dynamic UI Generator & Live Forecast Validator.
@@ -29,6 +32,7 @@ var schema_path: String = ""
 var presets_dir: String = ""
 
 var groups_ordered: Array[Dictionary] = []
+var text_scale := 1.0                 # accessibility.text_size, as the menu hands it to build_ui
 var groups_by_id: Dictionary = {}
 var tiers_meta: Dictionary = {}
 var knobs_ordered: Array[Dictionary] = []
@@ -146,7 +150,7 @@ func _load_schema(path: String) -> Dictionary:
 	_values.clear()
 	for k in root["knobs"]:
 		if k is Dictionary and k.has("key") and k.has("type"):
-			var kd: Dictionary = _normalize_knob_def(k)
+			var kd: Dictionary = _normalize_knob_def(CultureRegistry.open_rule(k))
 			var key := String(kd["key"])
 			knobs_ordered.append(kd)
 			knobs_by_key[key] = kd
@@ -171,6 +175,8 @@ func _load_biomes(path: String) -> Dictionary:
 	if not (parsed["data"] is Dictionary):
 		return {"ok": false, "error": "biomes index root must be JSON object"}
 	var data: Dictionary = parsed["data"]
+	if path == DataRoot.path("biomes/_index.json") and DataRoot.load_json("biomes/_index.json") is Dictionary:
+		data = DataRoot.load_json("biomes/_index.json")      # the registry with packs' lands and the country's
 	var raw_biomes: Variant = data.get("biomes", [])
 	if not (raw_biomes is Array):
 		return {"ok": false, "error": "biomes index missing biomes[] array"}
@@ -214,7 +220,7 @@ func _load_presets(dir_path: String) -> Dictionary:
 		var why := PackPresets.fault(mid)
 		var whole := PackPresets.path_of(mid) if why == "" else ""
 		if why == "" and whole == "":
-			why = "it could not be written to the game's own folder"
+			why = ScreenWords.w("new_game.it_could_not_be_written_to_the")
 		if why != "":
 			refused_presets.append({"id": mid, "pack": PackPresets.pack_of(mid), "why": why})
 			continue
@@ -350,13 +356,13 @@ func waiting_text(key: String) -> String:
 	if v is Dictionary:
 		var more: Array = (v as Dictionary).keys().filter(func(b: Variant) -> bool: return float((v as Dictionary)[b]) > 1.0)
 		more.sort()
-		said = "more " + ", ".join(more.map(func(b: Variant) -> String: return String(b).replace("_", " "))) if not more.is_empty() else "as usual"
+		said = ScreenWords.w("new_game.more_of", {"kinds": ", ".join(more.map(func(b: Variant) -> String: return String(b).replace("_", " ")))}) if not more.is_empty() else ScreenWords.w("new_game.as_usual")
 	elif v is String:
 		said = option_label(String(v)).to_lower()
 	else:
 		var usual := float((knobs_by_key[key] as Dictionary).get("default", 0.0))
-		said = "as usual" if is_equal_approx(float(v), usual) else ("more than usual" if float(v) > usual else "less than usual")
-	return "%s: %s. %s" % [rule_label(key), said, String(RULE_DOCS.get(key, ""))]
+		said = ScreenWords.w("new_game.as_usual") if is_equal_approx(float(v), usual) else (ScreenWords.w("new_game.more_than_usual") if float(v) > usual else ScreenWords.w("new_game.less_than_usual"))
+	return "%s: %s. %s" % [rule_label(key), said, ScreenWords.w(RULE_DOCS[key]) if RULE_DOCS.has(key) else ""]
 
 
 ## Keys of every rule the menu offers, in schema order.
@@ -550,7 +556,7 @@ func validate_value(key: String, raw_value: Variant, from_json := false, from_pr
 		if requested_aliases.has(key):
 			return {
 				"ok": false,
-				"error": "unknown knob '%s' (alias for '%s', not a declared schema knob)" % [key, String(requested_aliases[key])],
+				"error": ScreenWords.w("new_game.unknown_knob_alias_for_not_a", {"key": key, "requested_aliases": String(requested_aliases[key])}),
 			}
 		return {"ok": false, "error": "unknown knob '%s' (not in schema)" % key}
 
@@ -822,7 +828,7 @@ func run_forecast(seed := -1, preview_years := 0, extra_sets := {}) -> Dictionar
 		return {
 			"ok": false,
 			"status": "invalid_input",
-			"error": "seed must be non-negative (got %d)" % use_seed,
+			"error": ScreenWords.w("new_game.seed_must_be_non_negative_got", {"use_seed": int(use_seed)}),
 			"hits": [],
 			"derived": {},
 			"counts": {"error": 1, "warn": 0, "adjust": 0, "info": 0},
@@ -876,10 +882,11 @@ func run_forecast(seed := -1, preview_years := 0, extra_sets := {}) -> Dictionar
 	ch.set_threads(4)
 	var sets := build_chronicle_sets(extra_sets)
 	var ppath := get_preset_path(active_preset_id)
-	var created: bool = bool(ch.create_with(ppath, use_seed, schema_path, sets))
+	var tell := CultureRegistry.told(active_preset_id, sets, schema_path)
+	var created: bool = bool(ch.create_with(ppath, use_seed, String(tell["schema"]), tell["sets"]))
 	var err := String(ch.get_error())
 	var raw_report := String(ch.get_rule_report())
-	var parsed := parse_rule_report(raw_report)
+	var parsed := _with_country_lands(parse_rule_report(raw_report))
 
 	var preview := {}
 	if created and preview_years > 0:
@@ -934,7 +941,7 @@ func run_forecast(seed := -1, preview_years := 0, extra_sets := {}) -> Dictionar
 
 ## A rule report the forecast's own run brought (JourneyForecast), in run_forecast's form.
 func weighed(ok: bool, report: String) -> Dictionary:
-	var parsed := parse_rule_report(report)
+	var parsed := _with_country_lands(parse_rule_report(report))
 	var counts: Dictionary = parsed["counts"]
 	var exp_knobs := get_experimental_knobs()
 	var status := "rejected" if not ok else "adjusted" if int(counts["adjust"]) > 0 else "warnings" if int(counts["warn"]) > 0 or not exp_knobs.is_empty() else "healthy"
@@ -945,6 +952,25 @@ func weighed(ok: bool, report: String) -> Dictionary:
 
 func get_last_forecast() -> Dictionary:
 	return _last_forecast
+
+
+## How long it takes to walk across the country these rules lay, in minutes of an hour's walk (4 km); 0 with the country
+## off: the realm's map is not walked then. (region_rules.json `size`, as RegionPlanner reads it.)
+func walk_minutes() -> int:
+	var rs: Variant = DataRoot.load_json("world/region_rules.json") if DataRoot.country_on() else null
+	if not (rs is Dictionary):
+		return 0
+	var size: Dictionary = (rs as Dictionary)["size"]
+	var km := float((get_knob_def("world.size").get("values", {}) as Dictionary).get(String(get_value("world.size")), get_value("world.size_km")))
+	return roundi(clampf(float(size["base_m"]) + float(size["per_km_m"]) * km, float(size["min_m"]), float(size["max_m"])) / 4000.0 * 60.0)
+
+
+## The Chronicle counts the lands it knows; the country's own three it does not (DataRoot.country_registry), the walked land does.
+func _with_country_lands(parsed: Dictionary) -> Dictionary:
+	var der: Dictionary = parsed["derived"]
+	if DataRoot.country_on() and der.has("$biomes.enabled_surface_count"):
+		der["$biomes.enabled_surface_count"] = float(LandRows.count(get_value("biomes.enabled"), biomes_by_id))
+	return parsed
 
 
 static func parse_rule_report(raw: String) -> Dictionary:
@@ -1086,6 +1112,7 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	var highlight_keys: Array = opts.get("highlight_keys", [])
 	var compact_mode := bool(opts.get("compact", false))
 	var hide_presets := bool(opts.get("hide_presets", false))
+	text_scale = clampf(float(opts.get("text_scale", 1.0)), 0.75, 1.75)
 
 	var root_box := VBoxContainer.new()
 	root_box.name = "SchemaNewGamePanel"
@@ -1105,20 +1132,20 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	title_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_vb.add_theme_constant_override(&"separation", 2)
 	hdr_row.add_child(title_vb)
-	var title_lbl := _make_label("The rules this realm grows from", 16 if compact_mode else 18, Color("#ece4d4"))
+	var title_lbl := _make_label(ScreenWords.w("new_game.the_rules_this_realm_grows_from"), 16 if compact_mode else 18, Color("#ece4d4"))
 	title_vb.add_child(title_lbl)
 	var pitch_lbl := _make_label("", 14, Color("#c7bca7"), true)
 	title_vb.add_child(pitch_lbl)
 
-	var diff_badge_pack := _make_badge("Nothing changed", Color("#2e241b"), Color("#ece4d4"))
+	var diff_badge_pack := _make_badge(ScreenWords.w("new_game.nothing_changed"), Color("#2e241b"), Color("#ece4d4"))
 	hdr_row.add_child(diff_badge_pack["panel"])
 	var exp_badge_pack := _make_badge("", Color("#2a221c"), Color("#e8c9a0"))
 	(exp_badge_pack["panel"] as Control).visible = false
-	(exp_badge_pack["panel"] as Control).tooltip_text = "Rules set outside the range the game has been tried at."
+	(exp_badge_pack["panel"] as Control).tooltip_text = ScreenWords.w("new_game.rules_set_outside_the_range_the")
 	hdr_row.add_child(exp_badge_pack["panel"])
 	var reset_btn := Button.new()
-	reset_btn.text = "Undo changes"
-	reset_btn.tooltip_text = "Put every rule back to what this kind of realm starts with."
+	reset_btn.text = ScreenWords.w("new_game.undo_changes")
+	reset_btn.tooltip_text = ScreenWords.w("new_game.put_every_rule_back_to_what")
 	reset_btn.custom_minimum_size = Vector2(64, 28)
 	hdr_row.add_child(reset_btn)
 
@@ -1158,28 +1185,28 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	var tier_opt := OptionButton.new()
 	(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_option", tier_opt)   # B9: d-pad steps it
 	tier_opt.name = "TierFilter"
-	for t_lbl: String in ["Common rules (%d)" % basic_count, "Finer rules", "Every rule (%d)" % offered_count, "Changed by you", "Outside tried range"]:
+	for t_lbl: String in [ScreenWords.w("new_game.common_rules", {"basic_count": int(basic_count)}), ScreenWords.w("new_game.finer_rules"), ScreenWords.w("new_game.every_rule", {"offered_count": int(offered_count)}), ScreenWords.w("new_game.changed_by_you"), ScreenWords.w("new_game.outside_tried_range")]:
 		tier_opt.add_item(t_lbl)
-	tier_opt.tooltip_text = "Which rules to list."
+	tier_opt.tooltip_text = ScreenWords.w("new_game.which_rules_to_list")
 	tier_opt.add_theme_font_size_override(&"font_size", 14)
 	filter_row.add_child(tier_opt)
 
 	var group_opt := OptionButton.new()
 	(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_option", group_opt)   # B9: d-pad steps it
 	group_opt.name = "GroupFilter"
-	group_opt.add_item("Every subject")
+	group_opt.add_item(ScreenWords.w("new_game.every_subject"))
 	group_opt.set_item_metadata(0, "")
 	for gi in groups_ordered.size():
 		var gd: Dictionary = groups_ordered[gi]
-		group_opt.add_item(String(gd.get("label", gd["id"])))
+		group_opt.add_item(subject_label(String(gd["id"])))
 		group_opt.set_item_metadata(gi + 1, String(gd["id"]))
-	group_opt.tooltip_text = "Show one subject only."
+	group_opt.tooltip_text = ScreenWords.w("new_game.show_one_subject_only")
 	group_opt.add_theme_font_size_override(&"font_size", 14)
 	filter_row.add_child(group_opt)
 
 	var search_edit := LineEdit.new()
 	search_edit.name = "KnobSearch"
-	search_edit.placeholder_text = "Search the rules..."
+	search_edit.placeholder_text = ScreenWords.w("new_game.search_the_rules")
 	search_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	search_edit.add_theme_font_size_override(&"font_size", 14)
 	filter_row.add_child(search_edit)
@@ -1190,8 +1217,8 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	# Expert toggle: the data keys and types are for people who edit the rule files; off unless asked for.
 	var expert_cb := CheckBox.new()
 	expert_cb.name = "ExpertKeysToggle"
-	expert_cb.text = "Expert: show rule keys"
-	expert_cb.tooltip_text = "Show each rule's key and type as they are written in the realm's rule files."
+	expert_cb.text = ScreenWords.w("new_game.expert_show_rule_keys")
+	expert_cb.tooltip_text = ScreenWords.w("new_game.show_each_rules_key_and_type_as")
 	expert_cb.add_theme_font_size_override(&"font_size", 14)
 	expert_cb.button_pressed = bool(opts.get("expert_keys", false))
 	filter_row.add_child(expert_cb)
@@ -1199,7 +1226,7 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	# 4. Scrollable Schema Knob List (100% of knobs in `knobs_ordered` rendered dynamically!)
 	var scroll := ScrollContainer.new()
 	scroll.name = "KnobScroll"
-	scroll.custom_minimum_size.y = 170.0     # some rules stay in view on a low screen; the page around it scrolls
+	scroll.custom_minimum_size.y = 170.0 * maxf(1.0, text_scale)     # some rules stay in view on a low screen; the page around it scrolls
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1223,11 +1250,11 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	var fc_hdr := HBoxContainer.new()
 	fc_hdr.add_theme_constant_override(&"separation", 8)
 	fc_vb.add_child(fc_hdr)
-	fc_hdr.add_child(_make_label("What these rules will grow", 14, Color("#d4b47a")))
+	fc_hdr.add_child(_make_label(ScreenWords.w("new_game.what_these_rules_will_grow"), 14, Color("#d4b47a")))
 	var fc_spacer := Control.new()
 	fc_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fc_hdr.add_child(fc_spacer)
-	var fc_status_pack := _make_badge("Reckoning", Color("#332920"), Color("#ece4d4"))
+	var fc_status_pack := _make_badge(ScreenWords.w("new_game.reckoning"), Color("#332920"), Color("#ece4d4"))
 	fc_hdr.add_child(fc_status_pack["panel"])
 	var fc_derived_lbl := _make_label("", 14, Color("#d9ceb9"), true)
 	fc_vb.add_child(fc_derived_lbl)
@@ -1282,10 +1309,10 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 		var head := VBoxContainer.new()
 		head.name = "RuleGroup_" + gid
 		head.add_theme_constant_override(&"separation", 0)
-		var head_lbl := _make_label(String(gdef.get("label", gid.capitalize())), 17, Color("#e9c77e"))
+		var head_lbl := _make_label(subject_label(gid), 17, Color("#e9c77e"))
 		head_lbl.theme_type_variation = &"SectionLabel"
 		head.add_child(head_lbl)
-		var gdoc := _player_doc(String(gdef.get("doc", "")))
+		var gdoc := String(JourneyWords.subject(gid).get("line", _player_doc(String(gdef.get("doc", "")))))
 		if gdoc != "" and not compact_mode:
 			head.add_child(_make_label(gdoc, 14, Color("#bfb4a0"), true))
 		list_vb.add_child(head)
@@ -1301,10 +1328,10 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	if not waiting.is_empty():
 		var wide := VBoxContainer.new()
 		wide.name = "WideCountryRules"
-		var wide_lbl := _make_label("The wide country", 17, Color("#e9c77e"))
+		var wide_lbl := _make_label(ScreenWords.w("screen.known_land.tab_far"), 17, Color("#e9c77e"))
 		wide_lbl.theme_type_variation = &"SectionLabel"
 		wide.add_child(wide_lbl)
-		wide.add_child(_make_label("The roads out of the valley are still closed. These rules come with the world you chose and shape the country beyond, once it opens.", 14, Color("#bfb4a0"), true))
+		wide.add_child(_make_label(ScreenWords.w("new_game.the_roads_out_of_the_valley_are"), 14, Color("#bfb4a0"), true))
 		var wide_rows := {}
 		for key: String in waiting:
 			var l := _make_label("", 14, Color("#d8cdb8"), true)
@@ -1351,7 +1378,19 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 		_: tier_opt.select(0)
 
 	refresh_ui(ui_handle, bool(opts.get("run_initial_forecast", false)))
+	grow_text(root_box)
 	return ui_handle
+
+
+## The player's text size on everything under `node` that names a size of its own (a label's, a box's, a list's): each is
+## written for 100% and grows once from that. What takes its size from the page's theme has grown with it already.
+func grow_text(node: Node) -> void:
+	if is_equal_approx(text_scale, 1.0):
+		return
+	for c: Node in node.find_children("*", "Control", true, false) + [node]:
+		if c is Control and (c as Control).has_theme_font_size_override(&"font_size") and not c.has_meta(&"grown"):
+			c.set_meta(&"grown", true)
+			(c as Control).add_theme_font_size_override(&"font_size", Metrics.font((c as Control).get_theme_font_size(&"font_size"), text_scale))
 
 
 func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> Dictionary:
@@ -1365,7 +1404,7 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 	row.name = "KnobRow_" + key.replace(".", "_")
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var plain := JourneyWords.page_line(key)       # V02: what a player will see of it, for every offered rule
-	row.tooltip_text = String(RULE_DOCS.get(key, plain if plain != "" else _player_doc(doc)))
+	row.tooltip_text = ScreenWords.w(RULE_DOCS.get(key, plain if plain != "" else _player_doc(doc)))
 
 	var row_vb := VBoxContainer.new()
 	row_vb.add_theme_constant_override(&"separation", 2)
@@ -1386,22 +1425,25 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 
 	var key_lbl := _make_label(rule_label(key), 15 if compact else 16, Color("#ece4d4"))
 	key_lbl.name = "RuleName"
+	if text_scale > 1.2:                      # at large text a long name takes a second line instead of pushing the choice out
+		key_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		key_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_hb.add_child(key_lbl)
 	var meta_lbl := _make_label("%s  (%s)" % [key, ktype], 14, Color("#b0a48e"))
 	meta_lbl.name = "RuleKey"
 	meta_lbl.visible = false
 	name_hb.add_child(meta_lbl)
 
-	var mod_badge := _make_badge("Changed", Color("#3b4c39"), Color("#f0f5ea"))
+	var mod_badge := _make_badge(ScreenWords.w("new_game.changed"), Color("#3b4c39"), Color("#f0f5ea"))
 	(mod_badge["panel"] as Control).visible = false
 	name_hb.add_child(mod_badge["panel"])
 
-	var exp_badge := _make_badge("Outside tried range", Color("#8a3918"), Color("#fff0dc"))
+	var exp_badge := _make_badge(ScreenWords.w("new_game.outside_tried_range"), Color("#8a3918"), Color("#fff0dc"))
 	(exp_badge["panel"] as Control).visible = false
 	name_hb.add_child(exp_badge["panel"])
 
 	if not compact:
-		var line_lbl := _make_label(plain if plain != "" else String(RULE_DOCS.get(key, _player_doc(doc))), 14, Color("#bfb4a0"), true)
+		var line_lbl := _make_label(plain if plain != "" else ScreenWords.w(RULE_DOCS.get(key, _player_doc(doc))), 14, Color("#bfb4a0"), true)
 		line_lbl.name = "RuleLine"
 		left_vb.add_child(line_lbl)
 
@@ -1413,10 +1455,12 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 	var controls := {}
 	var state_box: Dictionary = ui_handle["state"]
 
-	match ktype:
+	if ktype == "biome_set" or (ktype == "weights" and kd.get("domain") is String and kd["domain"] == "biome_registry"):
+		controls["lands"] = LandRows.build(self, key, ktype, row_vb, ctrl_holder, func() -> void: refresh_ui(ui_handle, false))
+	match "lands" if controls.has("lands") else ktype:
 		"bool":
 			var cb := CheckBox.new()
-			cb.text = "On"
+			cb.text = ScreenWords.w("new_game.on")
 			cb.add_theme_font_size_override(&"font_size", 14)
 			cb.toggled.connect(func(on: bool) -> void:
 				if bool(state_box["syncing"]):
@@ -1498,8 +1542,8 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 			# What nothing reads yet is not offered (`not_offered`); it stays legal in a saved rule set.
 			var allowed: Array[String] = offered_options(kd).filter(func(o: String) -> bool: return not (o in (kd.get("not_offered", []) as Array)))
 			var set_cbs := {}
-			var wrap := HBoxContainer.new()
-			wrap.add_theme_constant_override(&"separation", 4)
+			var wrap := HFlowContainer.new()      # under the words: beside them seven boxes left the words no room
+			wrap.add_theme_constant_override(&"h_separation", 10)
 			for opt_s: String in allowed:
 				var cb := CheckBox.new()
 				cb.text = option_label(opt_s)
@@ -1519,7 +1563,7 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 				)
 				wrap.add_child(cb)
 				set_cbs[opt_s] = cb
-			ctrl_holder.add_child(wrap)
+			row_vb.add_child(wrap)
 			controls["set_boxes"] = set_cbs
 
 		"int_range":
@@ -1548,7 +1592,7 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 			controls["min_spin"] = s_lo
 			controls["max_spin"] = s_hi
 
-		"weights", "biome_set", "seed":
+		"weights", "seed":
 			var le := LineEdit.new()
 			le.custom_minimum_size = Vector2(158, 24)
 			le.add_theme_font_size_override(&"font_size", 14)
@@ -1557,8 +1601,6 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 					return
 				if ktype == "seed":
 					set_knob(key, txt.strip_edges())
-				elif ktype == "biome_set" and txt.strip_edges() == "all":
-					set_knob(key, "all")
 				else:
 					var jp := JSON.new()
 					if jp.parse(txt) == OK:
@@ -1597,11 +1639,11 @@ func refresh_ui(ui_handle: Dictionary, do_forecast := false) -> void:
 		(ui_handle["waiting_labels"][wk] as Label).text = waiting_text(String(wk))
 
 	var ov_count := override_count()
-	(ui_handle["diff_badge_label"] as Label).text = "Nothing changed" if ov_count == 0 else ("%s changed" % VoiceWords.count(ov_count, "rule"))
+	(ui_handle["diff_badge_label"] as Label).text = ScreenWords.w("new_game.nothing_changed") if ov_count == 0 else (ScreenWords.w("new_game.changed_2", {"count": VoiceWords.count(ov_count, "rule")}))
 
 	var exp_list := get_experimental_knobs()
 	var exp_lbl: Label = ui_handle["exp_badge_label"]
-	exp_lbl.text = "%d outside tried range" % exp_list.size()
+	exp_lbl.text = ScreenWords.w("new_game.outside_tried_range_2", {"exp_list": exp_list.size()})
 	(exp_lbl.get_parent() as Control).visible = not exp_list.is_empty()
 
 	var reg: Dictionary = ui_handle["widget_registry"]
@@ -1642,9 +1684,12 @@ func refresh_ui(ui_handle: Dictionary, do_forecast := false) -> void:
 			"seed":
 				(ctrls["line_edit"] as LineEdit).text = String(val)
 			"biome_set":
-				(ctrls["line_edit"] as LineEdit).text = "all" if (typeof(val) == TYPE_STRING and String(val) == "all") else JSON.stringify(val)
+				(ctrls["lands"]["sync"] as Callable).call(val)
 			"weights":
-				(ctrls["line_edit"] as LineEdit).text = JSON.stringify(val)
+				if ctrls.has("lands"):
+					(ctrls["lands"]["sync"] as Callable).call(val)
+				else:
+					(ctrls["line_edit"] as LineEdit).text = JSON.stringify(val)
 
 		var is_mod := _user_overrides.has(ks)
 		var is_exp := is_experimental(ks)
@@ -1692,7 +1737,7 @@ func apply_ui_filter(ui_handle: Dictionary) -> void:
 				show = String(entry["group"]) == group_filter
 			if show and not search.is_empty():
 				show = (key.to_lower().find(search) != -1
-					or String((groups_by_id.get(String(entry["group"]), {}) as Dictionary).get("label", entry["group"])).to_lower().find(search) != -1
+					or subject_label(String(entry["group"])).to_lower().find(search) != -1
 					or String(entry["doc_lower"]).find(search) != -1)
 
 		if show and not _user_overrides.has(key) and not needs_met(key):
@@ -1714,15 +1759,15 @@ func apply_ui_filter(ui_handle: Dictionary) -> void:
 	for gid in heads.keys():
 		(heads[gid] as Control).visible = group_shown.has(String(gid))
 
-	(ui_handle["count_label"] as Label).text = "%d of %d shown" % [matched_count, reg.size()]
+	(ui_handle["count_label"] as Label).text = ScreenWords.w("new_game.of_shown", {"matched_count": int(matched_count), "reg": reg.size()})
 
 
 func display_forecast_in_ui(ui_handle: Dictionary, fc: Dictionary) -> void:
 	var status := String(fc.get("status", "pending")).to_upper()
 	var st_lbl: Label = ui_handle["forecast_status_label"]
 	var st_pnl: PanelContainer = ui_handle["forecast_status_panel"]
-	st_lbl.text = String({"HEALTHY": "Sound", "WARNINGS": "Worth a look", "ADJUSTED": "Adjusted to fit", "REJECTED": "Will not grow",
-		"NO_DLL": "Cannot reckon here", "PENDING": "Reckoning"}.get(status, status.capitalize()))
+	st_lbl.text = String({"HEALTHY": ScreenWords.w("new_game.sound"), "WARNINGS": ScreenWords.w("new_game.worth_a_look"), "ADJUSTED": ScreenWords.w("new_game.adjusted_to_fit"), "REJECTED": ScreenWords.w("new_game.will_not_grow"),
+		"NO_DLL": ScreenWords.w("new_game.cannot_reckon_here"), "PENDING": ScreenWords.w("new_game.reckoning")}.get(status, status.capitalize()))
 	var sb_bg := Color("#26593a")
 	match status:
 		"HEALTHY": sb_bg = Color("#26593a")
@@ -1733,23 +1778,25 @@ func display_forecast_in_ui(ui_handle: Dictionary, fc: Dictionary) -> void:
 
 	var der: Dictionary = fc.get("derived", {})
 	var der_parts: Array[String] = []
-	if der.has("$world.edge_km"):
-		der_parts.append("%s km from edge to edge" % _trim_num(der["$world.edge_km"]))
+	var walk := walk_minutes()
+	if walk > 0:
+		der_parts.append(ScreenWords.w("new_game.walk_from_edge_to_edge", {"minutes": walk}))
 	if der.has("$settlements.expected"):
-		der_parts.append("about %s settlements" % _trim_num(der["$settlements.expected"]))
+		der_parts.append(ScreenWords.w("new_game.about_settlements", {"trim_num": _trim_num(der["$settlements.expected"])}))
 	if der.has("$biomes.enabled_surface_count"):
-		der_parts.append("%s kinds of country" % _trim_num(der["$biomes.enabled_surface_count"]))
+		der_parts.append(ScreenWords.w("new_game.kinds_of_country_2", {"trim_num": _trim_num(der["$biomes.enabled_surface_count"])}))
 	var der_text := " · ".join(der_parts)
 	(ui_handle["forecast_derived_label"] as Label).text = der_text.left(1).to_upper() + der_text.substr(1)
 
 	var hits_vb: VBoxContainer = ui_handle["forecast_hits_vb"]
+	grow_text.call_deferred(hits_vb)      # its rows are made below
 	for ch_node in hits_vb.get_children():
 		ch_node.queue_free()
 
 	var hits: Array = fc.get("hits", [])
 	var exp_list: Array = fc.get("experimental", [])
 	if hits.is_empty() and exp_list.is_empty():
-		hits_vb.add_child(_make_label("These rules agree with one another; the realm will grow as set.", 14, Color("#9de0ad"), true))
+		hits_vb.add_child(_make_label(ScreenWords.w("new_game.these_rules_agree_with_one"), 14, Color("#9de0ad"), true))
 		return
 
 	# RuleAdvice: the worst first, in plain words, with a button that takes the advice.
@@ -1779,99 +1826,107 @@ func _advice_taken(ui_handle: Dictionary) -> void:
 
 # ------------------------------------------------------------------ Player wording
 
-## Names for the rules a player meets first; every other rule is named from its key (`rule_label`).
+## Names for the rules a player meets first; the others have theirs in data/config/journey_words.json (`rule_label`).
 const RULE_LABELS: Dictionary = {
-	"world.seed": "World seed",
-	"world.size": "Size of the realm",
-	"world.landmass": "Land and sea",
-	"world.mountainousness": "Mountains",
-	"world.climate": "Climate",
-	"world.climate_spread": "Range of climates",
-	"world.dungeon_density": "Ruins and deep places",
-	"biomes.target_count": "Kinds of country",
-	"biomes.weights": "Kinds of land",
-	"biomes.overlay_rate": "Blighted and haunted land",
-	"content.age_bias": "Age of the ruins",
-	"settlement.density": "How settled the land is",
-	"politics.realm_structure": "One crown or many",
-	"history.epoch_years": "Years of history before you",
-	"history.start_mode": "How history is told",
-	"sim.dynamism": "How fast the world changes",
-	"magic.fire_spread_in_towns": "Fire spreads through towns",
-	"sim.fire_response": "How folk answer a fire",
-	"time.day_length_min": "Length of a day (minutes)",
-	"time.start_season": "Season you begin in",
-	"monsters.pressure": "Monsters abroad",
-	"magic.prevalence": "How common magic is",
-	"combat.style": "Way of fighting",
-	"combat.difficulty": "How hard a fight is",
-	"economy.trade_terms": "What a shop pays you",
-	"quests.clock_speed": "How fast deadlines run",
-	"dungeon.delve_setting": "The places below",
-	"combat.permadeath": "Ironman saves",
-	"content.gore": "Blood and wounds",
-	"content.dark_places": "Dark places",
-	"quests.density": "Work to be found",
-	"camera.default": "View you begin with",
-	"quests.opening_hook": "How your story opens",
-	"dialogue.verbosity": "How much folk say",
-	"start.near_holiday_days": "Days until the next holiday",
+	"world.seed": "new_game.world_seed",
+	"world.size": "new_game.size_of_the_realm",
+	"world.landmass": "new_game.land_and_sea",
+	"world.mountainousness": "new_game.mountains",
+	"world.climate": "new_game.climate",
+	"world.climate_spread": "new_game.range_of_climates",
+	"world.dungeon_density": "new_game.ruins_and_deep_places",
+	"biomes.target_count": "new_game.kinds_of_country",
+	"biomes.weights": "new_game.kinds_of_land",
+	"biomes.overlay_rate": "new_game.blighted_and_haunted_land",
+	"content.age_bias": "new_game.age_of_the_ruins",
+	"settlement.density": "new_game.how_settled_the_land_is",
+	"politics.realm_structure": "new_game.one_crown_or_many",
+	"history.epoch_years": "new_game.years_of_history_before_you",
+	"history.start_mode": "new_game.how_history_is_told",
+	"sim.dynamism": "new_game.how_fast_the_world_changes",
+	"magic.fire_spread_in_towns": "new_game.fire_spreads_through_towns",
+	"sim.fire_response": "new_game.how_folk_answer_a_fire",
+	"time.day_length_min": "new_game.length_of_a_day_minutes",
+	"time.start_season": "new_game.season_you_begin_in",
+	"monsters.pressure": "new_game.monsters_abroad",
+	"magic.prevalence": "new_game.how_common_magic_is",
+	"combat.style": "new_game.way_of_fighting",
+	"combat.difficulty": "new_game.how_hard_a_fight_is",
+	"economy.trade_terms": "new_game.what_a_shop_pays_you",
+	"quests.clock_speed": "new_game.how_fast_deadlines_run",
+	"dungeon.delve_setting": "new_game.the_places_below",
+	"combat.permadeath": "new_game.ironman_saves",
+	"content.gore": "new_game.blood_and_wounds",
+	"content.dark_places": "new_game.dark_places",
+	"quests.density": "new_game.work_to_be_found",
+	"camera.default": "new_game.view_you_begin_with",
+	"quests.opening_hook": "new_game.how_your_story_opens",
+	"dialogue.verbosity": "new_game.how_much_folk_say",
+	"start.near_holiday_days": "new_game.days_until_the_next_holiday",
 }
 
 ## What each common rule does, in the player's words (the schema's own notes are written for the people who
 ## maintain the simulation). Other rules show the schema note with file and key references cut.
 const RULE_DOCS: Dictionary = {
-	"world.seed": "The number the whole realm is grown from. 'random' draws a new one for each new journey.",
-	"world.size": "How far the realm runs from edge to edge.",
-	"world.landmass": "Where the sea lies: all around, along one coast, only as lakes, or between islands.",
-	"world.mountainousness": "How high and broken the land is. 1.0 is a country of hills with a few true peaks.",
-	"world.climate": "How warm the realm is on the whole.",
-	"world.climate_spread": "How much the weather differs from one end of the realm to the other. High values put ice and jungle in one land.",
-	"world.dungeon_density": "How many ruins, lairs and deep places there are to find. 1.0 is the usual number.",
-	"biomes.weights": "Which kinds of land there is most of.",
-	"biomes.overlay_rate": "How much of the land lies under a blight, a curse or old magic.",
-	"content.age_bias": "Whether what stands there is old and worn or newly built.",
-	"biomes.target_count": "How many different kinds of country to grow. 0 lets the size of the realm decide.",
-	"settlement.density": "How many villages and towns are founded. 1.0 is about forty in a realm of middling size.",
-	"politics.realm_structure": "From many small lordships at one end to a single empire at the other.",
-	"history.epoch_years": "How many years of history pass before you arrive.",
-	"history.start_mode": "Step straight in, or watch the years pass first and choose your moment.",
-	"sim.dynamism": "How often great events come, and how rashly the powerful decide.",
-	"magic.fire_spread_in_towns": "Whether a fire can pass from house to house in a town. Off, only what was struck burns.",
-	"sim.fire_response": "What townsfolk do when fire breaks out: run, throw water, or ring the bell and form bucket lines.",
-	"time.day_length_min": "How many minutes of your time one day in the realm takes.",
-	"time.start_season": "The season in which your journey begins.",
-	"monsters.pressure": "How many monsters roam, and how fast their numbers grow.",
-	"magic.prevalence": "How common those who work magic, and places touched by it, are.",
-	"combat.style": "Simple: light and heavy blows, block, dodge and shove. Directional: the blow follows the way you move the mouse.",
-	"combat.difficulty": "How hard enemies hit and how well they fight.",
-	"economy.trade_terms": "A shop always pays less than it asks. Usual is three quarters of its price, generous a little more, hard only half.",
-	"quests.clock_speed": "How soon a trouble on the notice board comes to a head. 0.5 gives you twice the days, 2.0 half of them.",
-	"dungeon.delve_setting": "How the dwellers of the places below fight and what they leave you: how soon they notice you, whether they flank you and call for help, how many there are, how hard they hit, how plainly they show a heavy blow, and what you find on the way. Lantern lit suits a first delve, Old blood a veteran, No quarter a party that wants no mercy. Never only their health.",
-	"combat.permadeath": "On, your journey keeps a single save: no quicksaves, and no going back to an earlier day. Once you have an heir, a defeat is your death and the heir takes up your road; until then defeat still leaves you robbed, in debt, captured or rescued.",
-	"content.whimsy": "How often folk let a playful turn of phrase slip into their talk.",
-	"content.gore": "How much blood and how many of the dead are shown.",
-	"content.dark_places": "How many gallows, crypts, plague pits, barrows and old battlefields the land holds.",
-	"quests.density": "How much of the realm's trouble is brought to you as work.",
-	"camera.default": "The view you begin in. Left alone, your Settings view is kept; change it any time in Settings.",
-	"quests.opening_hook": "Begin with something already afoot: a loud neighbour, trouble brewing, a dark place in sight and someone you know.",
-	"dialogue.verbosity": "How much people say. Terse suits a fast player.",
-	"start.near_holiday_days": "Your journey opens this many days before a holiday of your people. 0 opens at the start of the calendar.",
+	"world.seed": "new_game.the_number_the_whole_realm_is",
+	"world.size": "new_game.how_far_the_realm_runs_from",
+	"world.landmass": "new_game.where_the_sea_lies_all_around",
+	"world.mountainousness": "new_game.how_high_and_broken_the_land_is",
+	"world.climate": "new_game.how_warm_the_realm_is_on_the",
+	"world.climate_spread": "new_game.how_much_the_weather_differs",
+	"world.dungeon_density": "new_game.how_many_ruins_lairs_and_deep",
+	"biomes.weights": "new_game.which_kinds_of_land_there_is",
+	"biomes.overlay_rate": "new_game.how_much_of_the_land_lies_under",
+	"content.age_bias": "new_game.whether_what_stands_there_is_old",
+	"biomes.target_count": "new_game.how_many_different_kinds_of",
+	"settlement.density": "new_game.how_many_villages_and_towns_are",
+	"politics.realm_structure": "new_game.from_many_small_lordships_at",
+	"history.epoch_years": "new_game.how_many_years_of_history_pass",
+	"history.start_mode": "new_game.step_straight_in_or_watch_the",
+	"sim.dynamism": "new_game.how_often_great_events_come_and",
+	"magic.fire_spread_in_towns": "new_game.whether_a_fire_can_pass_from",
+	"sim.fire_response": "new_game.what_townsfolk_do_when_fire",
+	"time.day_length_min": "new_game.how_many_minutes_of_your_time",
+	"time.start_season": "new_game.the_season_in_which_your",
+	"monsters.pressure": "new_game.how_many_monsters_roam_and_how",
+	"magic.prevalence": "new_game.how_common_those_who_work_magic",
+	"combat.style": "new_game.simple_light_and_heavy_blows",
+	"combat.difficulty": "new_game.how_hard_enemies_hit_and_how",
+	"economy.trade_terms": "new_game.a_shop_always_pays_less_than_it",
+	"quests.clock_speed": "new_game.how_soon_a_trouble_on_the_notice",
+	"dungeon.delve_setting": "new_game.how_the_dwellers_of_the_places",
+	"combat.permadeath": "new_game.on_your_journey_keeps_a_single",
+	"content.whimsy": "new_game.how_often_folk_let_a_playful",
+	"content.gore": "new_game.how_much_blood_and_how_many_of",
+	"content.dark_places": "new_game.how_many_gallows_crypts_plague",
+	"quests.density": "new_game.how_much_of_the_realms_trouble",
+	"camera.default": "new_game.the_view_you_begin_in_left",
+	"quests.opening_hook": "new_game.begin_with_something_already",
+	"dialogue.verbosity": "new_game.how_much_people_say_terse_suits",
+	"start.near_holiday_days": "new_game.your_journey_opens_this_many",
 }
 
 const _LABEL_WORDS: Dictionary = {
 	"pct": "percent", "min": "minimum", "max": "maximum", "km": "(km)", "m": "(m)", "npc": "folk", "npcs": "folk",
-	"hp": "health", "xp": "experience", "ai": "minds", "lod": "detail", "fov": "field of view", "rng": "chance",
-	"dps": "harm", "ms": "(ms)", "s": "(seconds)", "sec": "(seconds)", "hz": "(per second)", "ui": "screen", "hud": "display",
-	"cfg": "settings", "mult": "strength", "prob": "chance", "num": "number of", "avg": "average",
+	"hp": "health", "xp": "experience", "ai": "minds", "lod": "detail", "fov": "new_game.field_of_view", "rng": "chance",
+	"dps": "harm", "ms": "(ms)", "s": "(seconds)", "sec": "(seconds)", "hz": "new_game.per_second", "ui": "screen", "hud": "display",
+	"cfg": "settings", "mult": "strength", "prob": "chance", "num": "new_game.number_of", "avg": "average",
 }
+
+
+## The heading a group of rules stands under.
+func subject_label(gid: String) -> String:
+	return String(JourneyWords.subject(gid).get("name", (groups_by_id.get(gid, {}) as Dictionary).get("label", gid.capitalize())))
 
 
 ## The name a rule is shown by: a written one for the common rules, otherwise the key's own words in plain order
 ## ("settlement.walls_min_pop" -> "Walls minimum pop").
 func rule_label(key: String) -> String:
+	var named := JourneyWords.rule_name(key)
+	if named != "":
+		return named
 	if RULE_LABELS.has(key):
-		return String(RULE_LABELS[key])
+		return ScreenWords.w(RULE_LABELS[key])
 	var kd: Dictionary = knobs_by_key.get(key, {})
 	if String(kd.get("label", "")) != "":
 		return String(kd["label"])
@@ -1879,7 +1934,7 @@ func rule_label(key: String) -> String:
 	var words: PackedStringArray = tail.replace(".", " ").replace("_", " ").split(" ", false)
 	var out: PackedStringArray = PackedStringArray()
 	for w: String in words:
-		out.append(String(_LABEL_WORDS.get(w, w)))
+		out.append(ScreenWords.w(_LABEL_WORDS.get(w, w)))
 	var text := " ".join(out)
 	return text.left(1).to_upper() + text.substr(1)
 
@@ -1945,7 +2000,7 @@ func _deep_copy_typed(kd: Dictionary, val: Variant) -> Variant:
 
 func _to_chronicle_json_value(key: String, raw_val: Variant) -> String:
 	var ktype := String((knobs_by_key.get(key, {}) as Dictionary).get("type", ""))
-	var val: Variant = DataPacks.chronicle_value(knobs_by_key.get(key, {}) as Dictionary, raw_val)   # B8: pack biomes stay GDScript-side
+	var val: Variant = raw_val      # packs' ids and all: CultureRegistry.told decides what the core gets
 	if ktype == "int":
 		return str(int(val))
 	if ktype == "int_range" and val is Array and (val as Array).size() == 2:

@@ -700,25 +700,25 @@ func _apply_lighting(hour_f: float) -> void:
 				# golden-hour weight in other seasons (a blend, so the palette does not switch as the hour passes).
 				var amber_t := 1.0 if season == "Autumn" else warm_t
 				if amber_t > 0.0:
-					sky_top = sky_top.lerp(Color("#5a4d5c"), amber_t)
-					sky_hor = sky_hor.lerp(Color("#e8a85e"), amber_t)
+					sky_top = sky_top.lerp(Color("#5d5a68"), amber_t)
+					sky_hor = sky_hor.lerp(Color("#e0b384"), amber_t)
 					gnd_bot = gnd_bot.lerp(Color("#4a3420"), amber_t)
 					gnd_hor = gnd_hor.lerp(Color("#c88a46"), amber_t)
-					sun_col = sun_col.lerp(Color("#ffba62"), amber_t)
+					sun_col = sun_col.lerp(Color("#ffc37c"), amber_t)
 					sun_energy = lerpf(sun_energy, 1.45, amber_t)
-					fill_col = fill_col.lerp(Color("#d89452"), amber_t)
-					amb_energy = lerpf(amb_energy, 0.50, amber_t)
+					fill_col = fill_col.lerp(Color("#9aa0b4"), amber_t)
+					amb_energy = lerpf(amb_energy, 0.46, amber_t)
 					exposure = lerpf(exposure, 1.01, amber_t)
-					glow_int = lerpf(glow_int, 0.62, amber_t)
-					glow_bloom = lerpf(glow_bloom, 0.08, amber_t)
-					fog_col = fog_col.lerp(Color("#dfa664"), amber_t)
+					glow_int = lerpf(glow_int, 0.52, amber_t)
+					glow_bloom = lerpf(glow_bloom, 0.05, amber_t)
+					fog_col = fog_col.lerp(Color("#cfa478").lerp(Color("#d99c5a"), 0.7 * golden_t), amber_t)      # theme-lint: ok (the light of a low sun, beside the table of lights that has always stood here)
 					fog_dens = lerpf(fog_dens, 0.011, amber_t)
 					fog_sky_aff = lerpf(fog_sky_aff, 0.48, amber_t)
-					fog_scatter = lerpf(fog_scatter, 0.68, amber_t)
-					vfog_dens = lerpf(vfog_dens, 0.012, amber_t)
-					vfog_albedo = vfog_albedo.lerp(Color("#f0bd78"), amber_t)
-					vfog_emiss = vfog_emiss.lerp(Color("#38210c"), amber_t)
-					vfog_aniso = lerpf(vfog_aniso, 0.64, amber_t)
+					fog_scatter = lerpf(fog_scatter, 0.24, amber_t)
+					vfog_dens = lerpf(vfog_dens, 0.006, amber_t)
+					vfog_albedo = vfog_albedo.lerp(Color("#e2c4a0"), amber_t)
+					vfog_emiss = vfog_emiss.lerp(Color("#1c140c"), amber_t)
+					vfog_aniso = lerpf(vfog_aniso, 0.50, amber_t)
 			"rain":
 				sky_top = Color("#2e3c4c")
 				sky_hor = Color("#6f8090")
@@ -932,11 +932,20 @@ func _apply_lighting(hour_f: float) -> void:
 				fog_scatter *= 1.0 - 0.9 * low_sun * day_t
 			else:
 				fog_dens = maxf(fog_dens, _biome_fog_dens)
-				fog_col = fog_col.lerp(_biome_fog_col, 0.55 * day_t)
+				# The low sun keeps its gold in every land's fog, and a storm its dark: the land's own pale haze made both milk.
+				var own := 0.2 if w_state == "storm" else 0.55 * (1.0 - 0.65 * golden_t)
+				fog_col = fog_col.lerp(_biome_fog_col, own * day_t)
 		# Scale fog subtly with visibility_m
 		var vis_scale := clampf(160.0 / float(maxi(18, vis_m)), 0.55, 1.45)
 		if fog_on and w_state != "clear":
 			fog_dens = clampf(fog_dens * lerpf(0.85, 1.15, clampf((vis_scale - 0.55) / 0.9, 0.0, 1.0)), 0.001, 0.045)
+
+		# Fog that hides a mountain hides the sky behind it as well: else the ring stands as a flat cut-out, paler than the sky over it.
+		if fog_on:
+			# (The sky's own light in the fog, `fog_aerial`, reaches the mountains and never the sky: it goes with the same weight.)
+			var hides := smoothstep(0.85, 0.99, 1.0 - exp(-fog_dens * 600.0))
+			fog_sky_aff = maxf(fog_sky_aff, 0.985 * hides)
+			fog_aerial *= 1.0 - hides
 
 		# Only touch the sky material when a value moved: every change re-renders the sky's radiance.
 		var sky_curve := 0.24 if (w_state == "clear" or w_state == "heatwave") else 0.32
@@ -1069,6 +1078,7 @@ func _rebuild_precip_cues(
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mat.albedo_color = Color(0.80, 0.90, 0.99, 0.48 if w_state == "storm" else 0.36)
+			_clear_of_lens(mat)
 			mat.no_depth_test = false
 			var fall_dir := Vector3(wind_dir.x * wind_str * 0.32, -1.0, wind_dir.y * wind_str * 0.32).normalized()
 			var slant_basis := _align_y_basis(-fall_dir)
@@ -1085,6 +1095,7 @@ func _rebuild_precip_cues(
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mat.albedo_color = Color(0.94, 0.97, 1.0, 0.76 if w_state == "blizzard" else 0.68)
+			_clear_of_lens(mat)
 			var drift_dir := Vector3(wind_dir.x * wind_str * 0.65, -0.52, wind_dir.y * wind_str * 0.65).normalized()
 			var b := _align_y_basis(-drift_dir)
 			_snow_mmi = _spawn_multimesh("SnowFlakes", mesh, mat, n_snow, center, radius, height, shelter_aabb, has_shelter, exclude_pos, exclude_rad, w_seed, phase_seed, 202, b, 0.60, 1.45)
@@ -1100,6 +1111,7 @@ func _rebuild_precip_cues(
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mat.albedo_color = Color(0.88, 0.70, 0.44, 0.44)
+			_clear_of_lens(mat)
 			var blow_dir := Vector3(wind_dir.x, -0.08, wind_dir.y).normalized()
 			var b := _align_y_basis(blow_dir)
 			_sand_mmi = _spawn_multimesh("SandstormGrit", mesh, mat, n_sand, center, radius, height * 0.7, shelter_aabb, has_shelter, exclude_pos, exclude_rad, w_seed, phase_seed, 303, b, 0.7, 1.5)
@@ -1111,42 +1123,29 @@ func _rebuild_precip_cues(
 		if n_mist > 0:
 			var mesh := QuadMesh.new()
 			mesh.size = Vector2(3.6, 1.65)
-			var sh := Shader.new()
-			sh.code = """
-shader_type spatial;
-render_mode unshaded, depth_draw_never, cull_disabled, blend_mix;
-uniform vec4 tint : source_color = vec4(0.95, 0.78, 0.48, 0.14);
-void vertex() {
-	mat4 inv_v = INV_VIEW_MATRIX;
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
-		vec4(inv_v[0].xyz * length(MODEL_MATRIX[0].xyz), 0.0),
-		vec4(inv_v[1].xyz * length(MODEL_MATRIX[1].xyz), 0.0),
-		vec4(inv_v[2].xyz * length(MODEL_MATRIX[2].xyz), 0.0),
-		MODEL_MATRIX[3]
-	);
-}
-void fragment() {
-	vec2 d = (UV - vec2(0.5)) * 2.0;
-	float r2 = dot(d, d);
-	float falloff = pow(clamp(1.0 - r2, 0.0, 1.0), 2.4);
-	ALBEDO = tint.rgb;
-	ALPHA = tint.a * falloff;
-}
-"""
 			var mat := ShaderMaterial.new()
-			mat.shader = sh
+			mat.shader = load("res://world/weather/mist_wisps.gdshader")
 			if w_state == "fog" and season == "Autumn":
-				mat.set_shader_parameter(&"tint", Color(0.98, 0.76, 0.44, 0.14))
+				mat.set_shader_parameter(&"tint", Color(0.88, 0.86, 0.80, 0.15))      # (the light tints it: a yellow card in a low sun was a pool of orange)
 			elif w_state == "blizzard":
 				mat.set_shader_parameter(&"tint", Color(0.84, 0.91, 0.99, 0.12))
 			elif w_state == "storm":
-				mat.set_shader_parameter(&"tint", Color(0.52, 0.62, 0.74, 0.09))
+				mat.set_shader_parameter(&"tint", Color(0.74, 0.80, 0.86, 0.09))
 			else:
 				mat.set_shader_parameter(&"tint", Color(0.84, 0.90, 0.92, 0.13))
-			_mist_mmi = _spawn_multimesh("MistWisps", mesh, mat, n_mist, center + Vector3(0.0, -height * 0.24, 0.0), radius * 0.95, height * 0.30, shelter_aabb, has_shelter, exclude_pos, maxf(exclude_rad, 3.2), w_seed, phase_seed, 404, Basis.IDENTITY, 0.85, 1.45)
+			# (Laid from just over the ground: from two metres and more under it most of them were never seen.)
+			_mist_mmi = _spawn_multimesh("MistWisps", mesh, mat, n_mist, center + Vector3(0.0, 0.2, 0.0), radius * 0.95, height * 0.16,
+					shelter_aabb, has_shelter, exclude_pos, maxf(exclude_rad, 3.2), w_seed, phase_seed, 404, Basis.IDENTITY, 0.85, 1.45)
 			counts["mist"] = _mist_mmi.multimesh.instance_count
 
 	return counts
+
+
+## A drop or a flake a hand before the lens was a white beam across the whole picture: near it they fade out.
+static func _clear_of_lens(mat: StandardMaterial3D) -> void:
+	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	mat.distance_fade_min_distance = 0.6
+	mat.distance_fade_max_distance = 2.2
 
 
 func _spawn_multimesh(
