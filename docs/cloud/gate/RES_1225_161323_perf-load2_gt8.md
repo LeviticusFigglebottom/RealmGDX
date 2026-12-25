@@ -1,4 +1,4 @@
-# Result 1225_161323_perf-load2_gt8 (final, 19:16 UTC, by GT8)
+# Result 1225_161323_perf-load2_gt8 (final, 19:19 UTC, by GT8)
 - branch: claude/prod-perf-load-both@cc78263d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
