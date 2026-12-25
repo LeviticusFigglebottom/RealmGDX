@@ -32,6 +32,7 @@ static func make(p_host: Node, node_name: String) -> StandIns:
 	var s := StandIns.new()
 	s.name = node_name
 	s.host = p_host
+	s.top_level = true               # it is told places in the world: hung under a den that stands somewhere, its beasts were drawn twice as far out
 	p_host.add_child(s)
 	return s
 
@@ -178,7 +179,8 @@ func _process(dt: float) -> void:
 		return
 	_tick += 1
 	var pa: Variant = host.get(&"player_actor") if host != null and is_instance_valid(host) else null
-	var pp: Vector3 = (pa as Node3D).global_position if pa is Node3D and is_instance_valid(pa) else global_position
+	var cam := get_viewport().get_camera_3d()
+	var pp: Vector3 = (pa as Node3D).global_position if pa is Node3D and is_instance_valid(pa) else (cam.global_position if cam != null else global_position)
 	for id: String in _people:
 		_draw_person(id, _people[id], dt, pp)
 	for sp: String in _beasts:

@@ -292,8 +292,8 @@ func _enlist(gate: String, days: int) -> int:
 	_ok(gate, "BOUNTY: twenty for seven days, sixty for thirty, and more only by a law of the realm", bounty == (60 if days == 30 else 20) * (3 if RealmLawBook.of(v.session).stands("conscription", pick) else 2) / 2, "%d" % bounty)
 	await _click("terms:%d" % pick)
 	var t := _card_text()
-	_ok(gate, "TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click", t.contains("10 coppers a day, and 10 more for a battle stood")
-		and t.contains("Sign for %d days: %d coppers now" % [days, bounty]) and t.contains("every 3 days") and t.contains("fine of %d" % _fine(pick, 7)) and t.contains("2 coppers a day served")
+	_ok(gate, "TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click", t.contains("10 copper a day, and 10 more for a battle stood")
+		and t.contains("Sign for %d days: %d copper now" % [days, bounty]) and t.contains("every 3 days") and t.contains("fine of %d" % _fine(pick, 7)) and t.contains("2 copper a day served")
 		and (t.contains("At war with") or t.contains("No war now")), t.left(1200))
 	var coin0 := p.purse()
 	await _click("sign:%d:%d" % [pick, days])
@@ -424,7 +424,7 @@ func _journey_serve() -> void:
 	var warn: Dictionary = _told("call_warn").back()
 	_ok("DRUM", "he was warned at least an hour before, with the hour and the place", int((_st().call as Dictionary).due) - int(warn.t) >= 60 and p.tick() >= int((_st().call as Dictionary).due) and String(warn.text).contains(" km off") and String(warn.text).contains(" Be at hand at "), String(warn.text))
 	var t := _card_text()
-	_ok("DRUM", "the card names both hosts, what is asked, and what staying away costs", t.contains("Our host") and (t.contains("Theirs") or t.contains("Before")) and t.contains("Leaving it while it fights is desertion") and t.contains("coppers from your pay"), t.left(700))
+	_ok("DRUM", "the card names both hosts, what is asked, and what staying away costs", t.contains("Our host") and (t.contains("Theirs") or t.contains("Before")) and t.contains("Leaving it while it fights is desertion") and t.contains("copper from your pay"), t.left(700))
 	var regard0 := _regard(int(_st().realm))
 	var hour0 := p.tick()
 	for r: Dictionary in _buttons():
@@ -487,7 +487,7 @@ func _journey_serve() -> void:
 		return
 	await _to_post()
 	var tt := _card_text()
-	_ok("RISE", "the serjeant's roll has him so", tt.contains("File-leader") and tt.contains("15 coppers a day"), tt.left(600))
+	_ok("RISE", "the serjeant's roll has him so", tt.contains("File-leader") and tt.contains("15 copper a day"), tt.left(600))
 	_ok("RISE", "the roll names its days by the calendar, not by a count of thousands", tt.contains("until " + PlayerWords.day_words(int(_st().end))) and RegEx.create_from_string("day \\d{3,}").search(tt) == null, tt.left(300))
 	await _close_cards()
 	if await _await_drum("SERVE"):
@@ -540,7 +540,7 @@ func _journey_field() -> void:
 	var told0 := _told("call_warn").size()
 	await _to_post()
 	var t := _card_text()
-	_ok("AMEND", "at the post: the fine or the days, in numbers; no terms offered to a deserter", t.contains("Pay the deserter's fine (%d coppers)" % _fine(r, 7)) and t.contains("Go back into the ranks for") and not _buttons().any(func(x: Dictionary) -> bool: return String(x.id).begins_with("sign") or String(x.id).begins_with("terms")), t.left(500))
+	_ok("AMEND", "at the post: the fine or the days, in numbers; no terms offered to a deserter", t.contains("Pay the deserter's fine (%d copper)" % _fine(r, 7)) and t.contains("Go back into the ranks for") and not _buttons().any(func(x: Dictionary) -> bool: return String(x.id).begins_with("sign") or String(x.id).begins_with("terms")), t.left(500))
 	var left := int(st.days_left)
 	await _click("serve_on")
 	st = _st()
@@ -633,7 +633,7 @@ func _journey_peace() -> void:
 	var coin0 := p.purse()
 	await _to_post()
 	var t := _card_text()
-	_ok("ROLL", "three days on, the serjeant has three days' wage or more waiting", t.contains("Answer the roll and draw your pay (%d coppers)" % due), "due %d: %s" % [due, t.left(400)])
+	_ok("ROLL", "three days on, the serjeant has three days' wage or more waiting", t.contains("Answer the roll and draw your pay (%d copper)" % due), "due %d: %s" % [due, t.left(400)])
 	await _click("roll")
 	_ok("ROLL", "the pay goes into the one purse, and the next roll is set", p.purse() == coin0 + due and int(_st().roll) == _day() and int(_st().owed) == 0, "purse %d -> %d" % [coin0, p.purse()])
 	coin0 = p.purse()
@@ -667,7 +667,7 @@ func _journey_peace() -> void:
 	coin0 = p.purse()
 	await _to_post()
 	var owed := int(_st().owed)
-	_ok("DISCHARGE", "the card offers the discharge with both sums, and no more to walk out from", _card_text().contains("Take your discharge: %d coppers owed and 14 on top" % owed) and not _buttons().any(func(x: Dictionary) -> bool: return String(x.id) == "desert"), _card_text().left(500))
+	_ok("DISCHARGE", "the card offers the discharge with both sums, and no more to walk out from", _card_text().contains("Take your discharge: %d copper owed and 14 on top" % owed) and not _buttons().any(func(x: Dictionary) -> bool: return String(x.id) == "desert"), _card_text().left(500))
 	await _click("discharge")
 	_ok("DISCHARGE", "discharged with honour: paid, thought well of, on nobody's roll, free to sign again", String(_st().status) == "" and p.purse() == coin0 + owed + 14 and _regard(rid) > regard0
 		and _buttons().any(func(x: Dictionary) -> bool: return String(x.id).begins_with("terms:")) and String(((_st().record as Array).back() as Dictionary).how) == "discharged",
@@ -686,7 +686,7 @@ func _journey_walk() -> void:
 	var owed := int(_st().owed)
 	await _click("desert")
 	var t := _card_text()
-	_ok("WALK", "the price is named before the last click: the pay lost, the fine, the watch, the realm's memory", t.contains("the %d coppers owed you is forfeit, the fine is %d coppers, the watch of the town is told" % [owed, _fine(rid, 7)]) and String(_st().status) == "serving", t.left(500))
+	_ok("WALK", "the price is named before the last click: the pay lost, the fine, the watch, the realm's memory", t.contains("the %d copper owed you is forfeit, the fine is %d copper, the watch of the town is told" % [owed, _fine(rid, 7)]) and String(_st().status) == "serving", t.left(500))
 	var coin0 := p.purse()
 	await _click("desert_yes")
 	_ok("WALK", "a deserter: wanted, on the watch's sheet, the realm's regard down, no coin taken yet", String(_st().status) == "deserter" and _wanted() and not _sv().charge(v.local_slot).is_empty() and _regard(rid) < regard0 and p.purse() == coin0,

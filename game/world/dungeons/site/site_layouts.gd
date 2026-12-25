@@ -32,6 +32,9 @@ static func build(ctx: Dictionary) -> Dictionary:
 		"burrow": _burrow(L)
 		"terraced": _terraced(L)
 		"den": _den(L)
+		"hollow_stone": _hollow_stone(L)
+		"rootwork": _rootwork(L)
+		"stepped_mount": _stepped_mount(L)
 		_: _organic(L)
 	return L.finish()
 
@@ -2788,6 +2791,304 @@ static func _den(L: Lay) -> void:
 		if L.degree(id) == 1 and id != L.entry:
 			L.room(id).role = "side"
 	_end_rooms(L, true)
+
+
+## A great geode: dull rock outside, light within. Variants: shell (the hollow in the middle, the way going round it in the
+## thickness of the stone and in at the far side), split (the stone has cracked in two: a rift across it, a cluster of
+## pockets on the near side and one on the far, the hollow at the back), druse (hollow within hollow: great chambers
+## joined by narrow necks, pockets of crystal off each).
+static func _hollow_stone(L: Lay) -> void:
+	var n := L.n()
+	L.jitter_along = 0.5
+	var last := bool(L.ctx.last)
+	var heart := ""
+	match L.variant:
+		"split":
+			var w := L.cap(3 if n < 9 else 4)
+			var h := L.cap(5 if n >= 7 else 4)
+			L.grid(w, h)
+			var ry := h - 3 if h > 4 else 1                      # the row of the rift
+			var rift := L.add(Rect2i(0, ry, w, 1), "hall", _fl(L, 0))
+			L.room(rift).shape = "chasm"
+			(L.room(rift).features as Array).append({id = "chasm_edge"})
+			var gate := Vector2i(L.R.i(0, w - 1), h - 1)
+			L.entry = L.add1(gate, "entrance", _fl(L, 1))
+			var near := [L.entry]
+			for c: Vector2i in L.R.shuffled(L.free_around(L.entry)):
+				if near.size() <= maxi(1, (n - 2) / 3) and c.y > ry:
+					var id := L.add1(c, "room", _fl(L, 1))
+					L.link(L.entry, id)
+					near.append(id)
+			var over: Array = near.filter(func(id: String) -> bool: return L.neighbours(id).has(rift))
+			if over.is_empty():
+				over = L.join(rift, near, "room", _fl(L, 1))
+			else:
+				L.link(L.R.pick(over), rift)
+			var tops: Array = []
+			for x in w:
+				if L.is_free(Vector2i(x, ry - 1)):
+					tops.append(Vector2i(x, ry - 1))
+			var first: Vector2i = L.R.pick(tops)
+			var far := L.add1(first, "room", _fl(L, 1))
+			var e := L.link(rift, far)
+			if not e.is_empty() and L.R.chance(0.5):
+				e.kind = "bridge"
+			L.fill(n, "room", [rift], [far])
+		"druse":
+			var side := L.cap(maxi(4, int(ceil(sqrt(float(n) * 2.2)))))
+			L.grid(side, side)
+			L.entry = L.add1(Vector2i(L.R.i(0, side - 1), side - 1), "entrance", _fl(L, 0))
+			var at := L.entry
+			var hollows: Array = []
+			while L.rooms.size() < n:
+				var spots: Array = []
+				for c: Vector2i in L.free_around(at):
+					for o: Vector2i in [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(-1, -1)]:
+						var b := Rect2i(c + o, Vector2i(2, 2))
+						if L.block_free(b):
+							spots.append(b)
+				if spots.is_empty():
+					break
+				var tier := _fl(L, hollows.size() % maxi(1, L.floors.size()))
+				var hol := L.add(L.R.pick(spots), "room", tier)
+				(L.room(hol).tags as Array).append("great")
+				L.link(at, hol)
+				hollows.append(hol)
+				for k in L.R.i(1, 2):                            # its pockets, and one of them the neck to the next hollow
+					var fr := L.free_around(hol)
+					if fr.is_empty() or L.rooms.size() >= n:
+						break
+					at = L.add1(L.R.pick(fr), "room", tier)
+					L.link(hol, at)
+			L.fill(n, "room", [L.entry])
+			if last and not hollows.is_empty():
+				heart = hollows[hollows.size() - 1]
+		_:
+			var side := L.cap(3 if n <= 8 else L.R.i(4, 5 if n > 12 else 4))
+			L.grid(side, side)
+			heart = L.add(Rect2i(1, 1, side - 2, side - 2), "hall", _fl(L, 0))
+			var ring := _ring_cells(Rect2i(0, 0, side, side))
+			var gate := Vector2i(L.R.i(0, side - 1), side - 1)
+			L.entry = L.add1(gate, "entrance", _fl(L, 1))
+			var arc := _arc(L, ring, ring.find(gate), clampi(n - 1, 3, ring.size() - 1), "room", _fl(L, 1), L.entry)
+			var door := _far_door(L, arc, heart)
+			L.link(door if door != "" else L.entry, heart)
+			L.reorient(L.R.i(0, 7))
+	if heart != "" and last:
+		L.boss = heart
+		L.room(heart).role = "boss"
+	elif heart != "" and heart != L.entry:
+		L.exit_down = heart
+		L.room(heart).role = "stair_down"
+	L.loops(clampf(float(L.ctx.loop_ratio) * float(L.K.get("loop_bias", 1.0)), 0.0, 0.5), [L.entry, heart])
+	for id: String in L.by_id.keys():
+		if L.degree(id) == 1 and id != L.entry and id != heart and L.R.chance(0.6):
+			L.room(id).role = "side"
+	_end_rooms(L, true)
+
+
+## Where a blight sits: the heart, and what grows from it. Variants: heart (its chamber in the middle, a sick ring about it
+## and roots running out from the ring to dead ends; the way in lies along one root and round the ring), taproot (one great
+## root winding down through chambers it has burst, lesser ones off it), rot (the ground gone soft: small holes run
+## together, more crawls than ways).
+static func _rootwork(L: Lay) -> void:
+	var n := L.n()
+	L.jitter_along = 0.7
+	var heart := ""
+	match L.variant:
+		"taproot":
+			var side := L.cap(maxi(4, int(ceil(sqrt(float(n) * 1.8)))))
+			L.grid(side, side)
+			var x := L.R.i(0, side - 1)
+			L.entry = L.add1(Vector2i(x, side - 1), "entrance", _fl(L, 1))
+			var at := L.entry
+			var root: Array = []
+			var dx := 1 if x < side / 2 else -1
+			var y := side - 1
+			while L.rooms.size() < maxi(4, n * 2 / 3):         # it runs along a row, sinks, and runs back
+				var nx := x + dx
+				if nx < 0 or nx >= side or (root.size() % 4 == 3 and L.R.chance(0.7)):
+					y -= 1
+					dx = -dx
+					nx = x
+				if y < 0 or not L.is_free(Vector2i(nx, y)):
+					break
+				x = nx
+				var id := L.add1(Vector2i(x, y), "room", _fl(L, 1 if root.size() < n / 3 else 0))
+				L.link(at, id)
+				root.append(id)
+				at = id
+			L.fill(n, "side", [L.entry, at], root)
+		"rot":
+			var side := L.cap(maxi(3, int(ceil(sqrt(float(n) / 0.85)))))
+			L.grid(side, side)
+			L.entry = L.add1(Vector2i(L.R.i(0, side - 1), side - 1), "entrance")
+			L.grow(L.entry, n, "room", 0.3)
+			L.tree_prim(L.entry)
+			L.loops(0.45, [L.entry])
+			for e: Dictionary in L.edges:
+				if bool(e.loop) and L.R.chance(0.7):
+					e.kind = "crawl"
+					e.w = DungeonSpace.CRAWL_W
+					e.h = DungeonSpace.CRAWL_H
+			_tiers_by_region(L, 0.4)
+		_:
+			var side := L.cap(5)
+			L.grid(side, side)
+			var hs := 1 if side == 5 else maxi(1, side - 3)
+			var at := Vector2i((side - hs) / 2, (side - hs) / 2)
+			heart = L.add(Rect2i(at, Vector2i(hs, hs)), "hall", _fl(L, 0))
+			(L.room(heart).tags as Array).append("great")
+			var ring := _ring_cells(Rect2i(at - Vector2i.ONE, Vector2i(hs + 2, hs + 2)))
+			var gates: Array = []
+			for i in ring.size():
+				var c: Vector2i = ring[i]
+				if c.y == at.y + hs and L.in_grid(c + DOWN):
+					gates.append(i)
+			var g: int = L.R.pick(gates)
+			var mouth: Vector2i = (ring[g] as Vector2i) + DOWN
+			L.entry = L.add1(mouth, "entrance", _fl(L, 1))
+			var arc := _arc(L, ring, g, clampi(n * 2 / 3, 3, ring.size() - 1), "room", _fl(L, 0))
+			L.link(L.entry, String(arc.ids[g]))
+			var door := _far_door(L, arc, heart)
+			L.link(door if door != "" else String(arc.ids[g]), heart)
+			var outer: Array = []                              # the roots: out from the ring, never back toward the heart
+			for id: String in (arc.dist as Dictionary).keys():
+				if id != String(arc.ids[g]):
+					outer.append(id)
+			L.fill(n, "side", [L.entry, heart], outer)
+			L.reorient(L.R.i(0, 7))
+	if heart != "":
+		if bool(L.ctx.last):
+			L.boss = heart
+			L.room(heart).role = "boss"
+		else:
+			L.exit_down = heart
+			L.room(heart).role = "stair_down"
+	_end_rooms(L, true)
+
+
+## A stepped mount from within: terraces, each a small step up or down (the kind's `floors`, lowest first) from the next,
+## and flights between them. Variants: processional (one great stair straight up the middle, a terrace opening off it to either side at
+## every landing, the shrine at its head), switchback (a terrace is walked to its end before the flight to the next one, the
+## flights at alternate ends), well (a terrace round a terrace, stepping down to the floor in the middle: the first flight by
+## the gate, the last on the far side).
+static func _stepped_mount(L: Lay) -> void:
+	var n := L.n()
+	L.jitter_along = 0.0                                     # the flights stand in line
+	var head := ""
+	match L.variant:
+		"switchback": head = _mount_switchback(L, n)
+		"well": head = _mount_well(L, n)
+		_: head = _mount_processional(L, n)
+	L.loops(clampf(float(L.ctx.loop_ratio) * float(L.K.get("loop_bias", 1.0)), 0.0, 0.5), [L.entry, head])
+	if bool(L.ctx.last):
+		L.boss = head
+		L.room(head).role = "boss"
+	else:
+		L.exit_down = head
+		L.room(head).role = "stair_down"
+	for id: String in L.by_id.keys():
+		if L.degree(id) == 1 and id != L.entry and id != head and L.R.chance(0.5):
+			L.room(id).role = "side"
+	L.reorient(L.R.i(0, 7))
+	L.blocked = {}                                           # what was kept clear beside the head is free rock again
+
+
+## The cells beside the head of the stair stay rock while the terraces are laid out: the shrine grows into them.
+static func _mount_clear(L: Lay, c: Vector2i) -> void:
+	for d: Vector2i in [EAST, WEST]:
+		if L.is_free(c + d):
+			L.blocked[c + d] = true
+
+
+static func _mount_processional(L: Lay, n: int) -> String:
+	var w := L.cap(3 if n < 10 else 5)
+	var h := clampi(int(ceil(float(n) / float(w))) + 1 + (1 if L.R.chance(0.4) else 0), 3, L.max_cells)
+	L.grid(w, h)
+	var cx := w / 2
+	if w > 3 and L.R.chance(0.4):                          # the stair is not always in the middle of it
+		cx += 1 if L.R.chance(0.5) else -1
+	var rising := L.R.chance(0.5)                            # up to the head, or down to it
+	var stair: Array[String] = []
+	for r in h:
+		var id := L.add1(Vector2i(cx, h - 1 - r), "entrance" if r == 0 else "hall", _fl(L, r if rising else h - 1 - r))
+		if r > 0:
+			L.link(stair[r - 1], id)
+		stair.append(id)
+	L.entry = stair[0]
+	var head: String = stair[h - 1]
+	(L.room(head).tags as Array).append("great")
+	_mount_clear(L, Vector2i(cx, 0))
+	# the terraces: rows of rooms on the landing's own floor, out from the stair, longer or shorter as it falls
+	var ends := {}                                           # [landing, side] -> the last room of that row so far
+	var guard := 0
+	while L.rooms.size() < n and guard < 200:
+		guard += 1
+		var r := L.R.i(1, h - 2)
+		if L.R.chance(0.15):
+			r = 0
+		var side := 1 if L.R.chance(0.5) else -1
+		var key := Vector2i(r, side)
+		var from: String = ends.get(key, stair[r])
+		var c := _pos(L, from) + Vector2i(side, 0)
+		if not L.is_free(c):
+			continue
+		var id := L.add1(c, "room", int(L.room(stair[r]).floor_y))
+		L.link(from, id)
+		ends[key] = id
+	return head
+
+
+static func _mount_switchback(L: Lay, n: int) -> String:
+	var w := L.cap(3 if n <= 8 else (4 if n <= 14 else 5))
+	var h := clampi(int(ceil(float(n - 1) / float(w))) + 1, 3 if n > 5 else 2, L.max_cells)
+	L.grid(w, h)
+	var left := L.R.chance(0.5)
+	var inset := 1 if w > 3 else 0
+	var x := L.R.i(0, inset) if left else w - 1 - L.R.i(0, inset)
+	var rising := L.R.chance(0.5)
+	var at := L.add1(Vector2i(x, h - 1), "entrance", _fl(L, 0 if rising else h - 1))
+	L.entry = at
+	for r in h - 1:                                          # along the terrace to its far end, then up
+		left = not left
+		var to := L.R.i(0, inset) if left else w - 1 - L.R.i(0, inset)
+		var d := signi(to - x)
+		while x != to:
+			x += d
+			var id := L.add1(Vector2i(x, h - 1 - r), "room", int(L.room(at).floor_y))
+			L.link(at, id)
+			at = id
+		var up := L.add1(Vector2i(x, h - 2 - r), "hall", _fl(L, r + 1 if rising else h - 2 - r))
+		L.link(at, up)
+		at = up
+	(L.room(at).tags as Array).append("great")
+	_mount_clear(L, Vector2i(x, 0))
+	L.fill(n, "room", [L.entry, at])
+	return at
+
+
+static func _mount_well(L: Lay, n: int) -> String:
+	var wide := L.max_cells >= 5 and n >= 11
+	var o := 1 if wide else 0
+	L.grid(5 if wide else 3, 5 if wide else 4)
+	var top := L.floors.size() - 1
+	var mid := _fl(L, top / 2)
+	var head := L.add1(Vector2i(o + 1, o + 1), "hall", _fl(L, 0))
+	(L.room(head).tags as Array).append("great")
+	var ring := _ring_cells(Rect2i(o, o, 3, 3))
+	var g := ring.find(Vector2i(o + L.R.i(0, 2), o + 2))
+	var foot: Vector2i = ring[g]
+	L.entry = L.add1(foot + DOWN, "entrance", _fl(L, top))
+	var arc := _arc(L, ring, g, clampi(n - 2 if not wide else n / 2, 3, 7), "room", mid)
+	L.link(L.entry, String(arc.ids[g]))
+	var door := _far_door(L, arc, head)
+	L.link(door if door != "" else String(arc.ids[g]), head)
+	if wide:                                                 # the uppermost terrace, to both sides of the gate
+		var rim := _ring_cells(Rect2i(0, 0, 5, 5))
+		_arc(L, rim, rim.find(foot + DOWN), n - L.rooms.size() + 1, "room", _fl(L, top), L.entry)
+	L.fill(n, "room", [head])
+	return head
 
 
 static func _touches(L: Lay, id: String) -> bool:

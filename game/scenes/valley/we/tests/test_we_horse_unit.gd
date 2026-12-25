@@ -54,13 +54,15 @@ func _stock() -> void:
 		if not coats.has(String(h.get("breed", ""))) or not painted.has(String(h.get("coat", ""))) or int(h.get("price_cp", 0)) <= 0 \
 				or String(v["mark"]) == "" or String(v["breed"]) == "" or String(h["name"]) == id:
 			bad.append(id)
-	_ok("STOCK", "every horse has a breed, a painted coat, a name, a mark and a price", bad.is_empty() and HorseStock.ids("").size() == 5, str(bad))
+	_ok("STOCK", "every horse has a breed, a painted coat, a name, a mark and a price", bad.is_empty() and HorseStock.ids("").size() >= 5, str(bad))
 	var names := {}
 	var seen := {}
+	var at_home := HorseStock.ids("").filter(func(id: String) -> bool: return not id.begins_with("market_"))      # those of the horse markets (lane N) are bought, nobody misses them
 	for id2: String in HorseStock.ids(""):
-		seen[MountData.horse(id2)["coat"]] = true
 		names[MountData.horse(id2)["name"]] = true
-	_ok("STOCK", "no two share a coat or a name: an owner can know his own", seen.size() == 5 and names.size() == 5)
+		if id2 in at_home:
+			seen[MountData.horse(id2)["coat"]] = true
+	_ok("STOCK", "no two share a name, and none of the valley's five a coat: an owner can know his own", at_home.size() == 5 and seen.size() == 5 and names.size() == HorseStock.ids("").size(), "%s, %s" % [seen.keys(), names.keys()])
 	var crooked: Array = []
 	for k: String in coats:
 		if k != "doc" and not _honest(coats[k]):

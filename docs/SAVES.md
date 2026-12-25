@@ -545,6 +545,7 @@ folders) to a chunk.
 | `game/tools/audio/heard_session.gd` | `none:tooling` | - | lane AU: the scenes' marks and recordings under the out folder; temp saves and prefs, never the player's |
 | `game/world/region/tools/plant_list.gd` | `none:tooling` | - | the list of Belorgard's plants at a commit, to the out= path given, to compare two commits; never player state |
 | `game/world/dungeons/db/tools/run_db_bots.gd` | `none:tooling` | - | proof bots, measured run: one JSON line a run to the --out file; never player state |
+| `game/world/dungeons/db/tools/run_db_fifteen.gd` | `none:tooling` | - | proof bots on real places, run by a developer: one JSON line a run to the --out file; never player state |
 | `game/world/dungeons/db/tools/bake_mouths.gd` | `none:tooling` | - | writes what each entrance piece takes of the land (theme data, `mouth_pieces.json`), run by a developer; never player state |
 | `game/world/dungeons/tools/write_blueprint_sums.gd` | `none:tooling` | - | writes the shipped room blueprints' proofs (theme data), run by a developer; never player state |
 | `game/people/creator/tools/capture_creator_game.gd` | `none:tooling` | - | P5 creator evidence: the capture log beside its frames; saves and prefs go to the folders given |

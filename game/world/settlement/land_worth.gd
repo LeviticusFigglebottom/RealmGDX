@@ -35,8 +35,43 @@ static func of_land(rec: Dictionary, good: String) -> float:
 	var by_tier: Dictionary = c.get("luxury_by_tier", {})
 	if good == String(c.get("luxury", "")):
 		w *= float(by_tier.get(String(rec.get("tier", "hamlet")), 1.0))
+	if good in wants(int(rec.get("settlement_id", 0))):
+		w = maxf(w, float(c.get("want", 1.35)))
 	w = clampf(w, lo, hi)
 	return minf(w, float(c.get("own", 0.6))) if good in (rec.get("goods", []) as Array) else w
+
+
+## Cloud W: what a place of the country sends for: every good another of its places lives by and it does not (no fine things). It is
+## never cheap there (`want`), and it is bought by the cartload, as what a place lives by is sold (`load_step`, ValleyLand.market_for):
+## that makes a round between them worth a day (docs/cloud/w/TRADING_DAYS.md). Known once the country lies (bind).
+static func wants(sid: int) -> Array:
+	return [] if planted_wantless else _wants.get(sid, [])
+
+
+static var _wants := {}                 # settlement id -> goods
+static var planted_wantless := false    # tests: nobody sends for anything, as before
+
+
+static func _bind_wants(by: Dictionary) -> void:
+	_wants = {}
+	for sid: int in by:
+		var out: Array = []
+		for other: int in by:
+			for g: Variant in ((by[other] as Dictionary).get("goods", []) as Array):
+				if other != sid and ValleySurfaces.BASE_PRICES.has(StringName(str(g))) and String(g) != String(cfg().get("luxury", "")) \
+						and not (g in ((by[sid] as Dictionary).get("goods", []) as Array)) and not out.has(String(g)):
+					out.append(String(g))
+		out.sort()
+		_wants[sid] = out
+
+
+## The share of the usual step by which one piece moves the price of `good` in the place `sid`: goods that come or go by the cart move it less.
+static func load_share(knows: Object, sid: int, good: String) -> float:
+	var by: Variant = knows.get(&"place_lands") if knows != null else null
+	if not (by is Dictionary) or not (by as Dictionary).has(sid) or planted_wantless:
+		return 1.0
+	var lives: Array = ((by as Dictionary)[sid] as Dictionary).get("goods", [])
+	return float(cfg().get("load_step", 0.5)) if good != String(cfg().get("luxury", "")) and (good in lives or good in wants(sid)) else 1.0
 
 
 ## The ratio a place's board shows: the Chronicle's, and its land's.
@@ -60,6 +95,7 @@ static func bind(session: Object, design: RegionDesign) -> void:
 			if int(r.get("settlement_id", 0)) != 0:
 				by[int(r["settlement_id"])] = r
 	session.set(&"place_lands", by)
+	_bind_wants(by)
 	var vm: Variant = session.get(&"valley_map")
 	if vm is Object and vm != null:
 		(vm as Object).set(&"place_lands", by)
