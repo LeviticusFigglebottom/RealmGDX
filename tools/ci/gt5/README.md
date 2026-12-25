@@ -13,3 +13,12 @@ What GT5 ran with on 23 December, as it stood. Paths are the cloud box's: `/home
 6. `push.sh`: put your own session's attribution lines into it first.
 7. `t.sh REQ PLACE`: takes a request as its REQ names it, with the usual memory a suite, at a place in the queue. `what.sh OUT`: what woke the watcher, and the failing lines of new reds. `go.sh`: the first start of a fresh box.
 8. A suite above 5 GB never fits beside two others and is passed over again and again: give test_country_holds `alone` with `drain`.
+
+## Added by 25 December (second and third GT5 session)
+- `part.sh REQ suite... [--prio=N] [--env="A=1"] [--suffix=_x]`: claims a PART into `RES_<REQ>_gt5.md`; runs the hub's `seen.py` first (SAME is not run, `FORCE=1` runs it all the same) and `clash.py` after (what another runner named earlier is given back; it cannot read "free again" sentences, look yourself).
+- `solo.py '<json>'`: claims jobs with commands of their own (rides, comparisons); `alone:true, drain:1` means nothing beside it. `rides.sh who.sh laps.sh laps2.sh marks.sh hbench.sh four.sh`: the perf lane's recipes. They skip `long_ride.gd`'s save_png when headless, in the checkout only, and put the file back.
+- `free.py [maxrank]`: requests and suites nobody has claimed, by the queue's order. `woke.sh OUT`: what woke the watcher. `clean.sh`: removes built worktrees no job names. `drop.py`, `move.py`: give rows back, move them to another commit.
+- `hangguard.sh`: ends a suite that printed its last word ("TEST x PASS (..)") and then was silent for six minutes (the deadlock at quit, see test_map_country).
+- `core.sh HAND suite...`: a hand of the core list nobody has answered. `logs_25dec/core_open_26718368.txt`: the 90 such suites as of 20:30 UTC, 25 December.
+- `logs_25dec/*.log.gz`: the whole logs of the perf rides (rides, who, laps, laps2, marks2) and of perf-four A and B.
+- `runner.py`: SLOTS 3, BUDGET 13.2 GB. The machine is about 1.5 to 2.5 times slower than the other runners': a red that only measures time is a number here, no verdict.

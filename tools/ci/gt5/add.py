@@ -20,8 +20,9 @@ for i,n in enumerate(names):
         if not p: print('NOT FOUND',base); continue
         cmd=f'exec $G --headless --path game --script res://{p[0][5:]}'+(f' -- {args}' if args else ''); to=int(o.get('timeout',1500))
     labels.append(lab)
-    j=dict(req=req,branch=br,commit=c,name=lab,cmd=cmd,timeout=to,mem=mem.get(base,3.5),alone=base in o.get('alone','').split(','),drain=1)
+    j=dict(req=req,branch=br,commit=c,name=lab,cmd=cmd,timeout=to,mem=mem.get(base,5.0),alone=base in o.get('alone','').split(','),drain=1)
     if 'lines' in o: j['lines']=o['lines']; j['tool']=1
+    if 'env' in o: j['cmd']='export '+o['env']+'; '+j['cmd']
     if base=='op_lint': j['lines']='op_lint'; j['mem']=1
     json.dump(j,open(f"{B}/{'hold' if 'new' in o else 'q'}/{'3' if j['alone'] else o.get('prio','5')}_{int(time.time())}_{i:03d}_{req}__{lab[:80]}.json",'w'))
 if 'new' in o:

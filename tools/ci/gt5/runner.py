@@ -2,7 +2,7 @@
 """GT5 runner. Jobs are json files in gt/q, oldest name first. One verdict is pushed to the RES file as each job ends."""
 import os,sys,json,time,re,glob,subprocess,threading,signal,shutil,datetime
 B='/home/user/gt'; HUB='/home/user/hub'; W='/home/user/w'; CACHE='/home/user/.cache/realmgdx-cloud'
-G=CACHE+'/godot/godot'; SLOTS=3; BUDGET=12.0
+G=CACHE+'/godot/godot'; SLOTS=3; BUDGET=13.2
 lock=threading.Lock(); running={}; prepping=set(); bad=set(); reslock=threading.Lock()
 now=lambda f='%H:%M':datetime.datetime.utcnow().strftime(f)
 def ev(s):
@@ -16,7 +16,10 @@ def prep(c):
     with open(log,'w') as f:
         ok=os.path.isdir(d) or subprocess.run(['git','-C','/home/user/RealmGDX','worktree','add','--detach',d,c],stdout=f,stderr=f).returncode==0
         env=dict(os.environ,REALMGDX_CLOUD_CACHE=CACHE)
-        rc=subprocess.run(['bash','tools/ci/cloud_linux_toolchain.sh'],cwd=d,env=env,stdout=f,stderr=f).returncode if ok else 99
+        import fcntl
+        with open(B+'/prep.lock','a') as lk:   # the same lock as prep.sh: never two builds of one worktree
+            fcntl.flock(lk,fcntl.LOCK_EX)
+            rc=0 if os.path.exists(d+'.ready') else subprocess.run(['bash','tools/ci/cloud_linux_toolchain.sh'],cwd=d,env=env,stdout=f,stderr=f).returncode if ok else 99
     with lock:
         prepping.discard(c)
         if rc==0: open(d+'.ready','w').close()
@@ -38,14 +41,15 @@ def run(j,path):
             if time.time()-t>j.get('timeout',1500): to=True; os.killpg(p.pid,signal.SIGKILL); p.wait(); break
             time.sleep(1)
     rc=p.returncode; txt=open(log,errors='replace').read()
-    j.update(rc=rc,secs=int(time.time()-t),peak=round(peak,1),timeout_hit=to,se=len(re.findall('SCRIPT ERROR',txt)),
+    j.update(rc=rc,secs=int(time.time()-t),peak=round(peak,1),timeout_hit=to,se=len(re.findall(r'(?m)^\s*SCRIPT ERROR',txt)),
         orph=len(re.findall(r'(?im)^.*(orphan|leaked|still in use at exit).*$',txt)),others=j.get('others',0))
     shutil.rmtree(xdg,ignore_errors=True)
     try:
         if j.get('post','row')=='row': report(j,txt)
         elif j['post']=='bots': bots(j,txt)
     except Exception as e: ev(f'REPORT ERROR {j["req"]} {j["name"]}: {e!r}')
-    json.dump(j,open(f"{B}/done/{os.path.basename(path)}",'w'),indent=1); os.remove(path)
+    json.dump(j,open(f"{B}/done/{os.path.basename(path)}",'w'),indent=1)
+    if os.path.exists(path): os.remove(path)
     ev(f"{'GREEN' if rc==0 else 'RED'} {j['req']} {j['name']} rc={rc} timeout={to} {j['secs']}s peak={j['peak']} se={j['se']}")
     with lock: running.pop(path,None)
 def report(j,txt):
@@ -128,7 +132,10 @@ def main():
                     if n: 
                         if j.get('drain'): break
                         continue
-                elif n>=SLOTS or used+need>BUDGET: continue
+                elif n>=SLOTS: continue
+                elif used+need>BUDGET:
+                    if need>=6: break  # a big one: start nothing behind it, or it waits for ever
+                    continue
                 j['others']=n; running[path]=j
             threading.Thread(target=run,args=(j,path),daemon=True).start(); time.sleep(3)
         time.sleep(4)
