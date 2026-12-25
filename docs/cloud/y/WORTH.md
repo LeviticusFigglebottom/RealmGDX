@@ -34,6 +34,83 @@ The four dens (wolf_den, monster_lair, bone_pit, termite_cathedral) have a card 
 
 **What I would call thin still**, though no cell is empty: at many kinds what he is told is another place put on his map, and the news of the towns is the same news at three places in one day. A place seen for its trodden way alone (the hermit's, 589 m) asks him to notice a path. The town's line comes once and from whoever he talks to first or second (six at the most were asked).
 
+## One of each (the lead's order of 25 December, 19:10 UTC)
+
+On `claude/cloud-y-grotto`, for batch 11. Each of the 69 kinds with a card now has **a deed that belongs to it and one thing to find that lies nowhere else**. The thing is found by whoever does the deed first, once and for good; the deed itself can be done again. It goes into the pack, has a name, a line of its own and a small worth (3 to 10). The next town speaks of a new deed the day after, and the place shows it a week later. "new": the deed is new; "had": the find hangs on an act the card had, because the kind has something of its own already (a rite, the ledge, the stars, the hounds), or its card is full (battlefield, plague pit: the burying). The four dens have their own card, the fifteen mouths are DB's.
+**Not shown in the world:** the find is told by the card, no body shows it lying there, and a new deed is done from the card and not at a marked thing.
+
+| kind | the deed | | when | what lies there, once | worth |
+|---|---|---|---|---|---|
+| windmill | Dress the millstone with him | new | by day | a miller's bill | 6 |
+| standing_stones | Sit a while and rest | had | any hour | a blue glass bead | 5 |
+| fairy_ring | Sit a while and rest | had | any hour | a very small shoe | 4 |
+| wayshrine | Say a prayer for the road | had | any hour | a pilgrim's tin badge | 3 |
+| hermit_cottage | Split his kindling | had | by day | a carved spoon | 4 |
+| giant_tree | Climb into the first fork | new | by day | a child's carved bird | 4 |
+| wishing_well | Sit a while and rest | had | any hour | a ring from the well's lip | 7 |
+| waterfall_grotto | Sit a while and rest | had | any hour | a green coin | 5 |
+| beehive_garden | Take the swarm down from the branch | new | by day | a queen's cage | 5 |
+| toll_bridge | Count the morning's carts for the keeper | new | by day | an old tally stick | 4 |
+| troll_bridge | Throw it something to gnaw (2 copper) | new | any hour | a gnawed drover's whistle | 5 |
+| ruined_tower | Clear the stair | new | by day | a pair of antler dice | 5 |
+| hillfort | Pace out the old gate | new | any hour | a pouch of sling stones | 3 |
+| bandit_camp | Cut the trip strings on the way in | new | by night | a knotted cord | 6 |
+| woodcutters_camp | Take the lower end of the saw | new | by day | a boxwood wedge | 4 |
+| charcoal_burners_clearing | Sit up with the clamp | new | by night | a clay whistle | 4 |
+| shepherd_hut | Help fold the flock (3 copper) | had | by day | a horn crook | 5 |
+| hot_spring | Clear the overflow | new | any hour | a horn comb | 4 |
+| oracle_cave | Share food or leave a gift (3 copper) | had | any hour | a painted pebble | 5 |
+| lighthouse | Carry the oil up for the keeper (4 copper) | had | by day | a chipped lens | 8 |
+| smugglers_cove | Loosen the knots on their boats | new | by night | a shuttered lantern | 6 |
+| shipwreck | Ring the ship's bell for them | new | any hour | the tongue of a ship's bell | 7 |
+| fishing_weir | Mend the torn wattle | new | by day | a painted float | 3 |
+| salt_pans | Rake the crust | new | by day | a rose of salt | 5 |
+| peat_cuttings | Turn the drying stacks | new | by day | a keg of bog butter | 8 |
+| chalk_figure | Scour the horse white | new | by day | a lump from the horse's eye | 4 |
+| tor | Add your stone to the summit | new | any hour | a stoppered flask | 5 |
+| mammoth_graveyard | Turn a skull to face the others | new | by day | a slice of tusk | 8 |
+| ice_shrine | Say a prayer for the road | had | any hour | a candle that will not light | 5 |
+| frozen_ship | Lay the first oarsman's oar down | new | any hour | a rower's bone token | 7 |
+| cliff_dwellings | Mend the lowest ladder | new | by day | a doll of maize husk | 5 |
+| natural_arch | Walk through it backwards | new | any hour | a lovers' knot of wire | 5 |
+| slot_canyon | Measure the last flood | new | any hour | a cork with a mark on it | 3 |
+| fossil_bed | Brush the big one free | new | by day | a fern of stone | 6 |
+| dragon_skeleton | Lie down inside the ribs | new | any hour | a pinch of dragon's soot | 9 |
+| kurgan | Wash the guardian's face | new | any hour | a bronze bit | 8 |
+| nomad_camp | Water the horses | had | by day | a small felt horse | 5 |
+| waterhole | Read who has been to drink | new | by day | a claw as long as a finger | 6 |
+| mirage_pool | Sit a while and rest | had | any hour | a bleached oar | 5 |
+| mirage_shrine | Sit a while and rest | had | any hour | a tile that comes and goes | 7 |
+| caravanserai | Unload with the carters | new | by day | a camel bell | 6 |
+| sulfur_vent | Sit a while and rest | had | any hour | a yellow crystal | 6 |
+| obsidian_quarry | Learn to strike a flake | new | by day | a black arrowhead | 5 |
+| glass_garden | Sit a while and rest | had | any hour | a glass tear | 8 |
+| mushroom_hollow | Gather caps for the baskets | had | any hour | a thimble cup | 4 |
+| spore_shrine | Say a prayer for the road | had | any hour | a dried dreamcap | 7 |
+| resonance_spire | Sit a while and rest | had | any hour | a humming splinter | 9 |
+| skyshard_isle | Sit a while and rest | had | any hour | a pebble that weighs nothing | 10 |
+| inverted_waterfall | Sit a while and rest | had | any hour | a drop in a vial | 8 |
+| drowned_village | Clear the weed from the church spire | new | by day | a drowned weathercock | 7 |
+| stilt_village_ruin | Nail the walkway together | new | by day | an eel-oil lamp | 5 |
+| floodgate | Grease the gate's screw | new | by day | a sluice pin | 5 |
+| haunted_manor | Lay the dead to rest (1 copper for a candle) | had | any hour | a dance card | 6 |
+| leper_colony | Draw their water and carry it round | had | by day | a small wooden clapper | 4 |
+| gallows_hill | Climb up and cut the old ropes down | new | by day | a hangman's knot | 5 |
+| gibbet_cage | Climb up and shut his eyes | new | by day | the cage's padlock | 5 |
+| hanging_tree | Take the last boot down | new | by day | an unsent letter | 4 |
+| plague_pit | Bury the dead you can | had | any hour | a corpse-cart bell | 5 |
+| battlefield | Bury the dead you can | had | any hour | a drummer's plate | 6 |
+| execution_block | Turn the block over | new | any hour | a left-hand glove | 6 |
+| mausoleum_row | Shut the open gates | new | any hour | an iron tomb key | 6 |
+| witch_hut | Pick what she asks for | had | by day | a stoppered bottle | 7 |
+| bog_body_site | Cover him over again | new | any hour | a skin cap | 6 |
+| wreckers_light | Put the false light out | new | by night | a pilot's lead | 6 |
+| pirate_gibbets | Give one of them to the tide | new | any hour | a gold earring | 9 |
+| plague_village | Draw the well clean | new | by day | a child's slate | 4 |
+| giant_grave | Pace it out, heel to toe | new | any hour | a button like a plate | 9 |
+| hunting_lodge | Feed the hounds | had | any hour | a hound's old collar | 5 |
+| sand_swallowed_caravan | Dig the leading camel's bell free | new | by day | a bale seal of lead | 7 |
+
 ## The table
 
 | kind | what draws him in from the road | what his hands do there | what he carries away | a week later, and after a load | what the next town says | run |

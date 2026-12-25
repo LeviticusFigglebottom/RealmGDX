@@ -1,5 +1,10 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-25 19:30 UTC. Two of the four are written, nothing has run yet (the toolchain is still building here).**
+- **`docs/cloud/y/BESIDE.md` is there** for worldgen: beside, away, and the path by day and by night. From data and code; no such hamlet stands in a batch, so nobody has walked it.
+- **Thin spots:** `claude/cloud-y-grotto` (on batch 10's 10290b429), all 69 kinds with a card at once: a deed of its own and one find that lies nowhere else, once. Table in `WORTH.md`, "One of each". Data, and nine lines of code.
+- **WC5 is the row's fault, not the grotto's:** since CT's rule the bare ledge is a shut button that says why, and the row pressed it. Perf had mended the row (ae86ecad7); taken, and it now also reads the button's words. GT9's other sight in that log, that he goes under on the way there, I look at next.
+
 **2026-12-25 19:15 UTC. New session started** on the lead's order of 19:10 UTC ("the wild round the outlying hamlets, and the thin spots"). Base: batch 10's head 10290b429. Order of work: WC5; `docs/cloud/y/BESIDE.md`; the thin spots; `shattered_provinces`' evening. If another Y session is awake: write here before you take one of the four.
 
 **2026-12-25 17:10 UTC. READY: `claude/cloud-y-fronts` 89ad835a9f8b521e65052cc93cb585cb6c8c0a11** (houses look to their road, new journeys only). With it the lead's order of 25 December, 10:11 UTC, is through: the 88 kinds (`cloud-y-worth`) and the prides and the first evening (`cloud-y-pride`) are in batch 10.
