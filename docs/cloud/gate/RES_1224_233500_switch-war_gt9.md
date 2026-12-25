@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-war_gt9 (part, 6 to come, by GT9)
+# Result 1224_233500_switch-war_gt9 (part, 5 to come, by GT9)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **13 pass, 21 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 33
+- **13 pass, 22 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 34
 
 **Taken by GT9, 23:30 UTC, the whole war list, begun at once.** REALM_REGION is unset, so the open country is ON; a red row runs once more on the same sha with REALM_REGION=0 (named so in the table).
 
@@ -55,6 +55,7 @@ The run of test_war_preset_wide with REALM_REGION=0 is red with the same row: no
 | test_siege_host (REALM_REGION=0) | 4d04747b | pass | 335 | 4.3 | 0 |
 | test_enlist_field (REALM_REGION=0) | 4d04747b | **FAIL** rc=1 | 217 | 3.8 | 0 |
 | test_siege_host (again) | 4d04747b | **FAIL** rc=1 | 369 | 4.3 | 0 |
+| test_enlist_serve (REALM_REGION=0) | 4d04747b | **FAIL** rc=1 | 369 | 4.2 | 0 |
 
 **test_war_march** @ d7bfed25 (rc=1, 444 s)
 ```
@@ -180,4 +181,11 @@ FAIL [HOST] the town is taken  (after 1 days: {  })
 FAIL [HOST] AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)  (grain 6, Chronicle 3, shortage 0.00)
 FAIL [HOST] AFTER: the works lie in ruins, the camp is gone
 FAIL [HOST] AFTER: houses stand burnt when the town is next built  ([])
+```
+
+**test_enlist_serve (REALM_REGION=0)** @ 4d04747b (rc=1, 369 s)
+```
+FAIL [SERVE] TERMS: wage, bounty, roll, drum, desertion, discharge and the war are named in numbers before the click  (The terms of the Kingdom of Zanaeholt / Serjeant Tilda Crane, for the Kingdom of Zanaeholt / Leave /  / You serve 7 or 30 days, as you choose. You answer the roll at this post every 3 days, and your pay is handed to you there. When the drum beats you have some hours' warning, then you march with the host and stand in its line. At war with the Kingdom of Haledor. Its host, 64 strong, lies before Zanuthas, 1.6 km from here; the drum calls companies to the lines. By the Burning B
+FAIL [DRUM] the card names both hosts, what is asked, and what staying away costs  (The drum beats: fall in / the Kingdom of Zanaeholt against the Kingdom of Haledor / Leave /  / Your company goes to relieve the men in the siege lines. You fall in now and walk out by the road; the garrison comes out at the trenches most nights. You stand in the line until it is thrown back or you are. Leaving it while it fights is desertion. / Our host / 64 men / Before / Zanuthas, 1.6 km /  /  / Fall in and march / Some hours on the road / Do not answer / 20 coppers from your pay and a mark against you / )
+FAIL [RISE] the serjeant's roll has him so  (The Recruiting Serjeant / Serjeant Tilda Crane, for the Kingdom of Zanaeholt / Leave /  / "File-leader in the host of the Kingdom of Zanaeholt, until day 1087," Serjeant Tilda Crane reads from the roll. At war with the Kingdom of Haledor. Its host, 64 strong, lies before Zanuthas, 1.6 km from here; the drum calls companies to the lines. / Your rank / File-leader / The wage / 15 coppers a day / Next roll / by day 1087 (today is day 1084) / In the line / battles 2, marks 6; serjeant at 9 marks and 2 battles /  /  / Answer the roll / Nothing is due bef
 ```
