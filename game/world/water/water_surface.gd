@@ -188,6 +188,18 @@ static func _skin(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0:
 		# It ends where it lies flat on the turf; over a step by the water it is whole, or the step's dark face shows through.
 		var hides := smoothstep(0.05, 0.2, s[c] - low[c]) * (1.0 - smoothstep(3.0, 5.0, far[c]))
 		cover[c] = maxf(1.0 - smoothstep(0.28, 0.68, over + ragged), hides) * smoothstep(-1.5, -0.7, over)
+	# A corner that is covered with bare rock on all sides but one drew a torn triangle of turf by itself on the edge of the stone.
+	var laid := cover.duplicate()
+	for j in range(1, rows):
+		for i in range(1, side):
+			var c := j * cw + i
+			if laid[c] < 0.02:
+				continue
+			var by := 0
+			for o: int in [-1, 1, -cw, cw]:
+				by += 1 if laid[c + o] > 0.3 else 0
+			if by < 2:
+				cover[c] = 0.0
 	return [s, cover, wl]
 
 
