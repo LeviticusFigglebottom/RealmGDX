@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 00:29 UTC, by GT5; 26 of 47)
+# Result 1224_233500_switch-valley_gt5 (partial, 00:32 UTC, by GT5; 26 of 37)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -31,7 +31,7 @@
 | test_ws7_economy | PASS | 301 | 3.9 | 0 | 2 |
 | test_ws5b_granary_mesh | **red** (exit 1) | 268 | 5.3 | 0 | 0 |
 
-Still to come: test_w_craft_live, test_prop_collision, test_drop_words, test_review_loot_rebuild, test_review_spell_refusal_text, test_review_props_travel, test_review_spells_rebuild, test_we_sight_journey, test_m12_hub_world_ripples_e2e, test_valley_polish, test_overhaul_p6b_live_combat, test_living_valley_integrated, test_war_band_journey_REGION_0, test_sellsword_muster_journey, test_ws5b_watch_pursuit, test_ws5b_market_price, test_ws5c_one_purse, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones
+Still to come: test_overhaul_p6b_live_combat, test_living_valley_integrated, test_war_band_journey_REGION_0, test_sellsword_muster_journey, test_ws5b_watch_pursuit, test_ws5b_market_price, test_ws5c_one_purse, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
@@ -91,3 +91,4 @@ TEST valley_deeds_live FAIL (18 checks, 2 failed)
 - **test_valley_deeds_live is not the switch's: red in the same two rows with REALM_REGION=0.** The test looks two frames after 'burn' is pressed and finds no fire and no deed; the rows after it are green, the sergeant asks his fine and grain costs more a day on. So the deed may only come later than the test looks: read from the lines, not tried.
 - **test_we_sickness_journey is the switch's: green with REALM_REGION=0.** Set to snow, the open sky chills 42.9 there and 29.1 with the country on, the very number of the roofed place: in the country nothing falls on him (the air is 0.1 C in both). test_walked_siege_journey: one row, SHORTAGE, 'three days on the siege still holds the town' finds severity 0.00; it runs with REALM_REGION=0 next.
 - **test_walked_siege_journey is the switch's: green with REALM_REGION=0 on the same 4d04747b.** With the country on, three days on, the siege's shortage in the town is 0.00. test_war_band_journey (d7bfed25): the journey 'A Land at War', seed 7, opens with the valley's realm at peace (enemies none), so no host and no battle; four rows. With REALM_REGION=0 next.
+- test_w_craft_live, test_prop_collision, test_drop_words, test_review_loot_rebuild, test_review_spell_refusal_text, test_review_props_travel, test_review_spells_rebuild, test_we_sight_journey, test_m12_hub_world_ripples_e2e, test_valley_polish: GT7 claimed them first.
