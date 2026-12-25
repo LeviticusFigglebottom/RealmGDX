@@ -1,0 +1,17 @@
+extends "res://tests/qa/pt2/pt_delve2.gd"
+## Cloud W: what one dungeon of the country leaves a fighter with: the coin in his purse, and what the smith and the market at home would give
+## for what he carries out and did not bring in (docs/cloud/w/THREE_PURSES.md). Same arguments as pt_delve2.gd.
+func _finish(kind: String, size: String, tier: int, plan: Dictionary) -> void:
+	var s: ValleySession = p.v.session
+	var sum := 0
+	var said: Array = []
+	for k: String in ["smith", "market"]:
+		var t := ItemTrade.open(s, 0, k, s.active_settlement_id)
+		for it: ItemModel in PlayerGear.of(s, 0).ledger.list_items(0):
+			if PlayerGear.of(s, 0).slot_of(it.item_id) == "" and not it.has_meta(&"w_sold") and t.refuses(it) == "":
+				it.set_meta(&"w_sold", true)
+				sum += t.pays(it)
+				said.append("%s %d" % [GearCatalog.title(it), t.pays(it)])
+	print("W_FIGHT world=%s slot=%s kind=%s size=%s ended=%s purse=%s things=%d falls=%s clock_min=%d hp=%d | %s" % [_arg("world", "1"), _arg("slot", "1"), kind, size, out.ended, str(out.get("purse", [])), sum, str(out.falls),
+		p.tick() - p.t0_tick, roundi(p.v.player_actor.hp), ", ".join(PackedStringArray(said))])
+	super._finish(kind, size, tier, plan)

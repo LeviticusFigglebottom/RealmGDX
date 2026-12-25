@@ -9,13 +9,14 @@ The lead's question: a man who trades, one who fights, one who runs errands: doe
 | Trader, seed 2 | 225 | 290 | 434 | 616 | 668 | +44 | anything |
 | Trader, seed 3 | 225 | 229 | 509 | 554 | 671 | +45 | anything but a share for 600 |
 | Errands, seed 1 | 225 | 255 | 307 | **353** | 401 | +18 | what costs up to 300 (on seed 1: the oiled coat) |
+| Errands, seed 2 | 225 | 269 | 331 | **346** | 447 | +22 | what costs up to 340 |
 | Fighter, one hold (seed 1, slot 1) | 150 | 251 | | | | +101 in coin | not measured further |
 | Fighter, one den (seed 1, slot 2) | 150 | 248, and things worth 332 | | | | +98 in coin | 580 after ONE den: anything but a share |
 
 **How each was measured**
 - **Trader:** ten days by keys, `TRADING_DAYS.md` (batch 10's join, not run again today).
-- **Errands:** `probe_w_errand_purse` (no test, no keys): what the guild, the temple and the lord ask, the board's fetching and the villages' letters, done by the books' own calls, the way by the road post's hours, bed and board 19. Seed 1 only; seeds 2 and 3 were asked for and
-  not finished, see STATUS.
+- **Errands:** `probe_w_errand_purse` (no test, no keys): what the guild, the temple and the lord ask, the board's fetching and the villages' letters, done by the books' own calls, the way by the road post's hours, bed and board 19. Seeds 1 and 2;
+  seed 3 was not run.
 - **Fighter:** QA's dungeon bot (`pt_delve2.gd` on `claude/cloud-qa-b10b`), one place each, no fall. The 332 is what smith and market would give for all of it at their first price. **Ten days of a fighter were NOT played:** how many dungeons a day holds, what healing and
   mending cost, and whether the keepers' purses hold for a second load is open.
 
