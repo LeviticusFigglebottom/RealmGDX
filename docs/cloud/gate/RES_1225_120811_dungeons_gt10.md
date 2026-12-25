@@ -1,6 +1,6 @@
-# Result 1225_120811_dungeons_gt10 (part, 1 to come, by GT10)
+# Result 1225_120811_dungeons_gt10 (complete, by GT10)
 - branch: claude/prod-mouths @ 0325cc40; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **1 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **Taken by GT10, 12:08 UTC, whole, first on this box: test_mouths_walked with SEED=1, SEED=2 and SEED=3 (one run each).**
 
@@ -13,6 +13,7 @@
 | test_mouths_walked (SEED_1) | 0325cc40 | pass | 586 | 5.7 | 0 |
 | test_mouths_walked (SEED_2) | 0325cc40 | **FAIL** rc=1 | 594 | 5.7 | 0 |
 | test_mouths_walked (SEED_3) | 0325cc40 | **FAIL** rc=1 | 572 | 5.6 | 0 |
+| trace_gt10_mouths (copy_that_tells_what_holds_him) | 0325cc40 | **FAIL** rc=1 | 185 | 4.9 | 0 |
 
 test_mouths_walked (SEED_1) @ 0325cc40, lines asked for:
 ```
@@ -107,4 +108,27 @@ ok   W3 the plant: a wall across the way is told
 MOUTHS WALKED: FAILED (4 checks, 1 failed)
 WARNING: 1415 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**trace_gt10_mouths (copy_that_tells_what_holds_him)** @ 0325cc40 (rc=1, 185 s)
+```
+FAIL W1 never held up more than 0.60 s
+MOUTHS WALKED: FAILED (4 checks, 1 failed)
+```
+
+trace_gt10_mouths (copy_that_tells_what_holds_him) @ 0325cc40, lines asked for:
+```
+     cave_mouth entrance_site_3: walked; longest held up 0.60 s at (-823.55, 35.76, 300.0)
+     cave_mouth entrance_site_12: walked; longest held up 0.08 s
+ok   W1 2 of 2 mouths walked in and out by the forward key
+FAIL W1 never held up more than 0.60 s
+ok   W2 W4 at the foot of 2 of 2 there is a prompt, the key takes him into that dungeon and out before the same mouth
+TRACE at (-323.0315, 13.50609, 0.019898) aim (0.999997, -0.002403) down false fsm 0 floor_y 13.3383578435682 ahead 13.25
+TRACE   vel (0.0, 0.0, 0.0) floor true wall true held false forward true on /root/LivingValley/@StaticBody3D@8807 n(-1.0, 0.0, 0.0)
+TRACE   vel (0.0, 0.0, 0.0) floor true wall true held false forward true on /root/LivingValley/@StaticBody3D@8807 n(-1.0, 0.0, 0.0)
+TRACE   vel (0.0, 0.0, 0.0) floor true wall true held false forward true on /root/LivingValley/@StaticBody3D@8807 n(-1.0, 0.0, 0.0)
+TRACE   vel (0.0, 0.0, 0.0) floor true wall true held false forward true on /root/LivingValley/@StaticBody3D@8807 n(-1.0, 0.0, 0.0)
+TRACE   vel (0.0, 0.0, 0.0) floor true wall true held false forward true on /root/LivingValley/@StaticBody3D@8807 n(-1.0, 0.0, 0.0)
+ok   W3 the plant: a wall across the way is told
+MOUTHS WALKED: FAILED (4 checks, 1 failed)
 ```
