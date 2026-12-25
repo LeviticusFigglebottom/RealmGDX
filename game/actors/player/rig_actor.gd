@@ -31,8 +31,6 @@ const S := 1.0 / 16.0
 const ACTOR_LAYER := 1 << 1
 const HEIGHT := 26.0 * S
 const CROUCH_HEIGHT := 17.0 * S
-const DUCK_SEC := 0.45                  # how long a swimmer goes down before a beam at his head, and how fast (m/s)
-const DUCK_V := 0.9
 const RADIUS := 4.5 * S
 const GRAVITY := 9.8
 const JUMP_V := 3.6           # m/s: about 0.65 m (10 voxels)
@@ -144,7 +142,6 @@ var _leap_from := Vector3.ZERO
 # ---- state ----
 var crouched := false
 var stoops := true                      # under a roof too low for him in the water he stoops by himself (_move); a test plants the fault here
-var _duck_t := 0.0            # so long he still goes down, to pass below what hangs before him (_move)
 var step_smooth := 0.0        # visual offset (m) that eases the body over steps
 var knock := Vector3.ZERO
 var last_hit := {}            # the last hit this actor took
@@ -585,9 +582,6 @@ func _move(dt: float) -> void:
 	# Bed under his feet and a roof on his head (a jetty's boards where the river shoals): he stoops by himself, or no step and no
 	# stroke moves him. He stands up again where there is room (_crouch).
 	var wedged := stoops and in_water and on_floor and is_on_ceiling() and move_dir.length_squared() > 0.01
-	# Afloat under the same boards with a beam before his head: he goes down an arm's length and passes below it.
-	if stoops and in_water and not on_floor and is_on_ceiling() and is_on_wall() and move_dir.length_squared() > 0.01:
-		_duck_t = DUCK_SEC
 	_crouch((wedged or (want_crouch and not is_swimming)) and not is_down())
 	var sm := CombatRules.stance_mods(stance)
 	var fwd := global_transform.basis.z
@@ -700,9 +694,6 @@ func _move(dt: float) -> void:
 			_peak_fall_speed = maxf(_peak_fall_speed, maxf(0.0, -velocity.y))
 		jump_buffer_t = maxf(0.0, jump_buffer_t - dt)
 	want_jump = false
-	_duck_t = maxf(0.0, _duck_t - dt)
-	if _duck_t > 0.0 and is_swimming and not leaping():
-		velocity.y = -DUCK_V
 	var before := global_position
 	var was_floor := on_floor
 	var vy_before := velocity.y

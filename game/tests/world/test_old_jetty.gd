@@ -2,8 +2,8 @@ extends "res://tests/world/test_out_of_the_water.gd"
 ## The millpond's jetty on the ground of an older journey (land revision 1), where the river shoals under the boards: a man of
 ## 1.6 m stood jammed there between the bed and the deck, and no stroke moved him. He stoops by himself now (RigActor `stoops`).
 ##   J1  from the places by it that an old journey may be saved in he is ashore as a player steers him, in cloth and in plate
-##   J2  under the boards the bank closes in on him like any corner: pressed home into it he can always go back the way he came, and
-##       six metres off, in the open river, he looks for the nearest other bank and is ashore
+##   J2  under the boards the bank closes in on him like any corner: pressed home into it he can always go back the way he came; and
+##       from deep under the head, which its fender posts close all round but at the shore's corner, he is out by that corner and ashore
 ##   J3  (fault) with the stoop taken from him one of the places of J1 holds him again
 ## godot --headless --fixed-fps 60 --path game --script res://tests/world/test_old_jetty.gd
 
@@ -63,10 +63,12 @@ func _run() -> void:
 				await _press(p - home, 15)
 				out += 15
 			var from := Vector2(_a.global_position.x, _a.global_position.z)
-			var tried: Array[Vector2] = [home]
-			var other := _bank(from, tried)
-			var s := await _steered(other, _lv.world.water_level)
-			_ok("J2", back > BACK_M and s < 20.0, "%.0f kg, under the boards at %s, pressed home at %s: %.1f m back in three seconds, at %s after %.1f, makes for %s, ashore %.1f s later at %s" % [kg, p, at.snappedf(0.01), back, from.snappedf(0.1), out / 60.0, other.snappedf(0.1), s, _a.global_position.snappedf(0.1)])
+			var ticks := 0                      # the row of fender posts round the head is closed but at the shore's corner: out by that
+			while ticks < 480 and Vector2(_a.global_position.x, _a.global_position.z).distance_to(JETTY) > 0.8:
+				await _press(JETTY - Vector2(_a.global_position.x, _a.global_position.z), 10)
+				ticks += 10
+			var s := ticks / 60.0 + await _steered(_bank(JETTY), _lv.world.water_level)
+			_ok("J2", back > BACK_M and s < 20.0, "%.0f kg, under the boards at %s, pressed home at %s: %.1f m back in three seconds, at %s after %.1f, ashore by the open corner %.1f s later at %s" % [kg, p, at.snappedf(0.01), back, from.snappedf(0.1), out / 60.0, s, _a.global_position.snappedf(0.1)])
 	_a.stoops = false
 	var held := await _player_round(0.0, near)
 	_ok("J3", int(held[0]) > 0, "(fault) without the stoop %d of the %d places keep him longer than %.0f s (longest %.1f)" % [held[0], near.size(), PLAYER_S, held[1]])
