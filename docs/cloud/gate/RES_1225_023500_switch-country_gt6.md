@@ -6,6 +6,9 @@ Taken by GT6, 25 December 02:24 UTC, the nine nobody had named: test_wild_countr
 
 They run on 0e188984 (the tip of claude/pc-country-on), which has 5ab585d8 in it and besides only the cure of the rim, the finder of clear ground and two tests: nearer to what is turned on tonight. The country is on.
 
+- **test_home_land is green:** old saves stand on their own ground on the candidate.
+- **test_wild_country_places, 7 of 8, what a player does is all green:** he finds 7 places, the gallows hill has its own key again (WC4, red this afternoon: a camp stood on the same spot), the cairn is reached (WC6, red too), the farmstead sells; no script error, never through the ground. Red is only WC0, known and with U: the plan counts "0 m of country road" and so 2 places by the road where 3 are wanted. One number to mind there: "planned in 2130 ms", 100 to 140 ms on the trees of 24 December (this box had two games beside); is that on the main thread, a player feels it once at the start.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_country_places | 0e188984 | **FAIL** rc=1 | 1112 | 4.5 | 0 |
