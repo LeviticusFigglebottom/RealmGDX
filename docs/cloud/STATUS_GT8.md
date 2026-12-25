@@ -181,3 +181,4 @@
 - heartbeat 2026-12-25 13:14 UTC: running mc.test_n_water_e2e mc.test_out_of_the_water; 38 parts waiting
 - heartbeat 2026-12-25 13:31 UTC: running mc.test_out_of_the_water sl.test_region_pages sl.test_settlement_doors; 31 parts waiting
 - heartbeat 2026-12-25 13:46 UTC: running mc.test_out_of_the_water md.test_n_water_e2e wg.toolchain; 48 parts waiting
+- heartbeat 2026-12-25 14:02 UTC: running ps.long_ride; 47 parts waiting
