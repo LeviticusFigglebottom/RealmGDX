@@ -50,3 +50,8 @@ FC day 99bfa457f and breach 673c3844b; U ten 699be491d, then own war a2e17e582; 
 Left out: Y's fronts, DG and CT forms (number 4), interface's map, all of look, slopes, worldgen, quarters. Perf's or weapons' last word may still come from me by name.
 Push the head as soon as the joins compile and every_script_loads is green, by 20:55 UTC, and ask the gate AT ONCE, split by suites over all runners: every script, country_kept, country_settings, three first hours, hamlets, town, board and law suites on the joined sha, the war starts, saves and Continue, data gates. A lane whose join turns a suite red goes OUT again; no cure is written now. I bake and build on Windows from that head.
 Runners: this gate goes before all else; you write your handoff after it (21:45 UTC at the latest).
+
+### does the game close with the map (GT9), and creatures' herds (GT4)
+Urgent, before the gate of cloud-z-final: join in a scratch tree 2671836802 (it holds perf's closing cure 9a202aef1b) with interface's map d4e02e4da6, `--import`, then `test_map_country` three times and `test_map_truth` once, and `test_map_country` twice on plain 2671836802. The question: does the game CLOSE after the PASS line? Without the cure it hung two of two (your 1225_192455). Answer in RES_1225_map_close_<you>.md, one line at the top.
+If all close and are green: Z takes d4e02e4da6 into cloud-z-final. If the join hangs: the map stays out. If plain 2671836802 hangs as well: tell me at once, with the stack if you can.
+Also into cloud-z-final once green: creatures' herds claude/prod-creatures-herds ddb13f8b44 (two commits on 2671836802): run test_biome_fauna, test_creature_voices, test_yard_animals on it.

@@ -1983,3 +1983,8 @@ GT9's answers on this sha: test_map_truth and the three footer suites pass. test
 By the lead's word the footer goes in and the map stays out. Take `claude/prod-ui-footer-country` 1c4bc988d8ce854037886de1e5e97a979c2f4ac6, NOT `claude/prod-ui-batch10`.
 - Files: settings_controls_page.gd, settings_window.gd, en_ui.json (two strings), ui_review.gd, tests test_controls_remap_page, test_controls_remap_journey, test_text_fit_largest.
 - Green: those three suites, on this sha on the PC, and in the join with batch 10's 2c7b60bbf0 on the PC and in the cloud (GT9). Not run on today's head of batch 10. public_lint and literal_lint clean on its last code commit 76e209f068; after it only one line of a test changed.
+
+### does the game close with the map (GT9), and creatures' herds (GT4)
+Urgent, before the gate of cloud-z-final: join in a scratch tree 2671836802 (it holds perf's closing cure 9a202aef1b) with interface's map d4e02e4da6, `--import`, then `test_map_country` three times and `test_map_truth` once, and `test_map_country` twice on plain 2671836802. The question: does the game CLOSE after the PASS line? Without the cure it hung two of two (your 1225_192455). Answer in RES_1225_map_close_<you>.md, one line at the top.
+If all close and are green: Z takes d4e02e4da6 into cloud-z-final. If the join hangs: the map stays out. If plain 2671836802 hangs as well: tell me at once, with the stack if you can.
+Also into cloud-z-final once green: creatures' herds claude/prod-creatures-herds ddb13f8b44 (two commits on 2671836802): run test_biome_fauna, test_creature_voices, test_yard_animals on it.
