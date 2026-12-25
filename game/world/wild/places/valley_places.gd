@@ -322,10 +322,12 @@ static func leave_bare(t: WildPlaces.Terrain, rows: Array, s: ValleySession) -> 
 
 ## The same inside the valley, for every journey begun before places had bodies there: which ones stay as they were is decided at its first
 ## opening and written down by their ids; what the Chronicle makes later has its body.
+static var keeps_valley := true  # (a test plants false)
+
 func _keep_valley(lv: Node, w: ValleyWorld) -> void:
 	var s := _session(lv)
 	var lay := RegionLay.register(s) if s != null and s.country_rev <= RegionSwitch.NEAR else null
-	if lay == null:
+	if lay == null or not keeps_valley:
 		return
 	var key := RegionLay.key_of(_seed(lv), int(w.get(&"settlement_id")))
 	if lay.said(key, "valley") == "":
