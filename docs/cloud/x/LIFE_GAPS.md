@@ -53,8 +53,8 @@ Struck from the candidate list, because they work (read): the heir (`n/valley_fa
 4. **Rank that costs nothing and falls in silence.** K's PROMOTE and REQUISITION; a fallen Warden is not told. (Route PROMOTE to the hall; say the fall once, from `ValleyRankVerbs._day_changes`.)
 5. **Companions ask nothing of you** after they join. `_earn_by_deed` (`valley_companion_life.gd:1071`) already matches a deed to a wish; it looks only at those who still wait.
 6. **The fence cannot wash goods.** *Built (`claude/cloud-x-life`, `test_w_ledger_law` WL9-WL11 by his card): "Have him take the mark off one ware" for his fee, an hour's work, then "Take back what he has cleaned".*
-7. **The ledger sells houses that stand nowhere.** Offer only what `ValleyHomes.house_by_bid` knows.
-8. A house cannot be sold, or walked into. 9. Town standing opens one door. 10. Two motions without effect. 11. Lock-up without escape or bribe (`law.md`).
+7. **The ledger sells houses that stand nowhere.** *Built (`claude/cloud-x-house`): it offers only what `ValleyHomes.house_by_bid` knows.*
+8. A house cannot be sold. (Walked into: built, `property.md`.) 9. Town standing opens one door. 10. Two motions without effect. 11. Lock-up without escape or bribe (`law.md`).
 
 ## Plan 1: a loyal companion is felt
 

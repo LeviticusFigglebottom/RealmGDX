@@ -8,6 +8,7 @@ extends SceneTree
 ##   HC3  the room is looked round with the key, and says how many live there
 ##   HC4  the key at the door sets him outside
 ##   HC5  no house answers for a business's door
+##   HC7  an empty house of the village answers with its sale card alone (cloud X roles), never with a knock
 ##   HC6  planted: at midnight the same door offers no way in
 ##   godot --headless --path game --script res://tests/townlife/test_town_home_country.gd
 
@@ -41,7 +42,7 @@ func _run() -> void:
 	for r: Dictionary in design.settlement_recs:
 		if String(r["name"]) == TOWN:
 			rec = r
-	var free: Array = (rec.get("buildings", []) as Array).filter(func(b: Dictionary) -> bool: return String(b.get("role", "")) == "home" and not hv._is_shop(v, String(b["id"])))
+	var free: Array = (rec.get("buildings", []) as Array).filter(func(b: Dictionary) -> bool: return String(b.get("role", "")) == "home" and not hv._is_shop(v, String(b["id"])) and not SettlementPeople.vacant_homes(rec).has(String(b["id"])))
 	_gate("HC0", free.size() >= 6, "%s has %d ordinary houses" % [TOWN, free.size()])
 	var shop_doors := 0
 	var bad1: Array = []
@@ -52,6 +53,13 @@ func _run() -> void:
 	var said: Array = []
 	var falls := v.world.fall_net.respawns
 	var one := ""
+	# Lane N: on a feast the whole village is on its green and no door has anybody behind it (this journey begins on one): the day after.
+	var life := ValleyLife.of(v).provider("townlife") as TownLife
+	for _d in 5:
+		if String(TownCity.rhythm_on(life, v, "s%d" % int(rec["settlement_id"]), TownCity.day_index(TownLife.now_min(v)), []).get("feast", "")) == "":
+			break
+		ValleyOrientation.pass_minutes(v, 1440)
+		await D.frames(6)
 	for b: Dictionary in free.slice(0, 6):
 		var bid := String(b["id"])
 		await D.run_to(LJ.ground(v, Vector3((b["pos"] as Vector2).x, 0.0, (b["pos"] as Vector2).y) + Vector3(b["front"].x, 0, b["front"].y) * 9.0 if b.has("front") else Vector3((b["door"] as Vector2).x, 0.0, (b["door"] as Vector2).y)))
@@ -68,7 +76,7 @@ func _run() -> void:
 		var pr: String = D.prompt()
 		await D.press(&"interact")
 		await D.frames(2)
-		var op := SettlementDoors.open_for(dr, SettlementServices.cast_of(rec, design.seed_val), int(TownLife.hour_of(v)))
+		var op := SettlementDoors.open_for(dr, TownCity.household_today(v, rec, bid, SettlementServices.cast_of(rec, design.seed_val)), int(TownLife.hour_of(v)))
 		var ids: Array = (hv.last_card.get("choices", []) as Array).map(func(c: Dictionary) -> String: return String(c["id"]))
 		if not pr.contains(String(vv["name"])) or not hv.card_open() or not str(hv.last_card["facts"]).contains(String(vv["people"])) or ids.has("go_in") != bool(op["open"]):
 			bad1.append("%s: '%s' %s %s" % [bid, pr, op, ids])
@@ -111,6 +119,15 @@ func _run() -> void:
 				for c: Dictionary in hv._town_candidates(v, z["pos"]):
 					shop_doors += int(String(c["id"]).ends_with(":" + String(z["building_id"])))
 	_gate("HC5", shop_doors == 0, "no business's door is a house's")
+	var sale := 0
+	var knocks := 0
+	for id: String in SettlementPeople.vacant_homes(rec):
+		var ed: Dictionary = hv.town_house(v, id)["door"]
+		var before := (ed["door"] as Vector3) + (ed["out_dir"] as Vector3) * 1.0
+		for c2: Dictionary in ValleyLife.of(v).candidates(v, before, -(ed["out_dir"] as Vector3)):
+			sale += int(String(c2["id"]).begins_with("home:") and String(c2["id"]).ends_with(id))
+			knocks += int(String(c2["id"]) == HomeVisits.ID_TOWN + id)
+	_gate("HC7", sale == SettlementPeople.vacant_homes(rec).size() and sale > 0 and knocks == 0, "an empty house answers with its sale card alone", "%d for sale, %d knocks" % [sale, knocks])
 	if one != "":
 		var h := hv.town_house(v, one)
 		var night := SettlementDoors.open_for(h["door"], hv._cast(v, h), 0)

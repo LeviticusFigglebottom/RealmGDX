@@ -13,6 +13,7 @@ const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 
 const TEX_DIR := "res://ui/textures/"
+const HUD := "hud_iron"  # theme-lint: ok (the folder of the HUD's drawn art, not a word shown)
 const MATERIALS: PackedStringArray = ["hud_iron", "forge_iron", "menu_gilt", "manuscript"]
 
 const FONT_TITLE := "res://fonts/IMFellEnglishSC-Regular.ttf"
@@ -132,6 +133,10 @@ static func _v4(a: Variant, fallback: Vector4 = Vector4.ZERO) -> Vector4:
 
 ## Nine-slice StyleBox for an art name. opts: scale (float), modulate (Color), content (Vector4 du, overrides the
 ## art's own content margin), expand (Vector4 du), no_ground (bool), draw_center (bool).
+const WASH := HUD + "/wash"
+const WASH_RIM := 16.0                 # du of its fade above and below, before it is dark enough to read on
+
+
 static func slice(name: String, opts: Dictionary = {}) -> StyleBox:
 	var m := meta(name)
 	var sb := NineSlice.new()
@@ -144,6 +149,9 @@ static func slice(name: String, opts: Dictionary = {}) -> StyleBox:
 	sb.scale = float(opts.get("scale", 1.0))
 	sb.modulate = opts.get("modulate", Color.WHITE)
 	sb.expand = opts.get("expand", Vector4.ZERO)
+	if name == WASH and not opts.has("expand") and opts.has("content"):       # it fades out over its rim: the words stand on the full of it
+		var c: Vector4 = opts["content"]
+		sb.expand = Vector4(0.0, maxf(0.0, WASH_RIM - c.y * sb.scale), 0.0, maxf(0.0, WASH_RIM - c.w * sb.scale))
 	sb.draw_center = bool(opts.get("draw_center", true))
 	if m.has("ground") and not bool(opts.get("no_ground", false)):
 		sb.ground = tex(String(m["ground"]))

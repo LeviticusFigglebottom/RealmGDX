@@ -4,6 +4,7 @@ extends Control
 ##   MoreBelow.attach(scroll, ground)      # ground: the colour the column lies on
 ## It adds itself inside the scroll container as a top-level overlay that follows the container's rectangle.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const HEIGHT := 52.0
 const BAR_ROOM := 16.0
 
@@ -12,7 +13,7 @@ var _fade: TextureRect
 var _label: Label
 
 
-static func attach(scroll: ScrollContainer, ground: Color, text := "More below  ▾") -> Control:
+static func attach(scroll: ScrollContainer, ground: Color, text := ScreenWords.w("hud.more_below")) -> Control:
 	var m: Control = new()
 	m._scroll = scroll
 	m._build(ground, text)

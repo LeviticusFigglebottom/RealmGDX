@@ -18,6 +18,7 @@ extends Node
 ## Chronicle, purse, ledger, quests and position; the launcher carries seed, preset, background and OPENING preset.
 ## Per player slot; no singletons; no RNG.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NODE_NAME := "FlagonDoor"
 const HungLanternT := preload("res://rendering/hung_lantern.gd")
 ## The lamp over the door: this far out from the door's plane and above its sill (m).
@@ -254,7 +255,7 @@ static func prompt_for(valley: Node, player_pos: Vector3) -> String:
 		if valley.get("world") == null:
 			return ""
 		door = of(valley)
-	return "[@interact] Enter the Sunken Flagon" if door.on_step(player_pos) and ThemeTown.offers("door:flagon") else ""
+	return ScreenWords.raw("valley.flagon_door.enter") if door.on_step(player_pos) and ThemeTown.offers("door:flagon") else ""
 
 
 # ------------------------------------------------------------------ in through the door
@@ -290,7 +291,7 @@ func enter() -> Dictionary:
 	var launcher := launcher_of(host)
 	if launcher == null:
 		if host != null and host.get("hud") != null:
-			host.get("hud").call(&"show_toast", "The Flagon's door is barred for the night.")
+			host.get("hud").call(&"show_toast", ScreenWords.w("valley.flagon_door.barred"))
 			WorldSound.tell(host, "door:locked", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 		return {"ok": false, "reason": "no_launcher"}
 	_entering = true
@@ -386,7 +387,7 @@ func arrive_from_interior(entry_minute: int, elapsed_min: int) -> Dictionary:
 	res["ok"] = true
 	last_arrival = res
 	if elapsed_min > 0 and host is LivingValley:
-		(host as LivingValley)._unsaved_s += LeaveQuestion.NOTHING_LOST_S     # what he did inside is not in the last save
+		(host as LivingValley).add_unsaved_play(LeaveQuestion.NOTHING_LOST_S)     # what he did inside is not in the last save
 	ValleyOrientation.on_flagon_return(host, elapsed_min)
 	return res
 
@@ -406,12 +407,14 @@ func pass_time(entry_minute: int, elapsed_min: int) -> Dictionary:
 	# steps) plus the time inside. The Chronicle never runs backwards.
 	var day_start := int(floor(float(t_restored) / 1440.0)) * 1440
 	var target := t_restored + maxi(0, elapsed_min)
+	var base := ValleyOrientation.day_base(host, t_restored)
 	if entry_minute >= 0:
 		var sky := day_start + entry_minute
 		if t_restored - sky > 720:
 			sky += 1440            # the sky passed midnight before the Chronicle's next hourly step
 		# Less behind than that, an order had run the Chronicle on past the sky: no day is lost for it (it was, before).
 		target = maxi(target, sky + maxi(0, elapsed_min))
+		base = ValleyOrientation.day_base(host, sky)
 	var clock: Variant = host.get("living_clock")
 	var lc: LivingClock = clock as LivingClock if clock is LivingClock and is_instance_valid(clock) else null
 	if target > t_restored:
@@ -431,6 +434,7 @@ func pass_time(entry_minute: int, elapsed_min: int) -> Dictionary:
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		var r := rig as AtmosphereRig
 		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
+		ValleyOrientation.set_day_for(r, target, base)
 		r.acknowledge_tick(t_now)
 	if lc != null:
 		lc.settle(target - t_now)

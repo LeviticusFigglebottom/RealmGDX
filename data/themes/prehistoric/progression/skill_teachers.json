@@ -1,0 +1,171 @@
+{
+ "schema": "realm-skill-teachers-words/1",
+ "theme": "prehistoric",
+ "subtitle": "A showing: {skill}",
+ "learn": "Learn it now",
+ "cost": "{price} {coin}, {time}.",
+ "favour": "Give {count} {goods}",
+ "favour_hint": "Taken in place of shells. {time}.",
+ "favour_short": "You carry {have} of {count}. They grow wild, for the picking.",
+ "goods": {
+  "herbs": "bunches of leaves",
+  "wild_berries": "handfuls of berries"
+ },
+ "leave": "Another day",
+ "coin": "shells",
+ "purse": "Your shells",
+ "regard": "How you stand",
+ "reach": "Can take you to",
+ "reach_v": "{top}; you are at {level}",
+ "reach_limit": "{top}, as far as you go for now; you are at {level}",
+ "after": "After this showing",
+ "after_v": "about {level}",
+ "time": {
+  "half": "a short while",
+  "hour": "a hand of the sun",
+  "hour_half": "a hand and a half of the sun",
+  "hours": "{n} hands of the sun"
+ },
+ "bands": [
+  "Not well",
+  "A stranger still",
+  "Well liked",
+  "A friend"
+ ],
+ "refuse": {
+  "regard": "\"I do not know you yet. Eat with us a while.\"",
+  "full": "\"Two have shown you things today. Your head is a full basket. Tomorrow.\"",
+  "broke": "You have not the shells for it."
+ },
+ "skills": {
+  "smithing": {
+   "ask": "Will you show me how you work the stone?",
+   "says": "\"The stone knows where it wants to break. You ask it. If you shout, it breaks your thumb.\"",
+   "dislike": "\"I give no edge to that hand.\"",
+   "wanted": "\"The spears are looking for you. Not by my stones.\"",
+   "today": "\"Your hands shake. Come when the sun does.\"",
+   "done": "{name} makes you strike the same core until a blade falls off it. It is a small blade."
+  },
+  "trade": {
+   "ask": "How do you always come away with more?",
+   "says": "\"Look at the thing you do not want. Look at it a long time. Now ask about the other one.\"",
+   "dislike": "\"I would give you nothing for something. Go.\"",
+   "wanted": "\"The spears want you. I do not trade in trouble.\"",
+   "today": "\"One trick a day. Two are worth half.\"",
+   "done": "{name} trades you your own shoe. The second time you keep it."
+  },
+  "charm": {
+   "ask": "Everybody sits by your fire. How?",
+   "says": "\"Give them the good place. Ask about the child. Then listen, and do not look at the meat.\"",
+   "dislike": "\"You would put the fire out.\"",
+   "wanted": "\"The spears sit at this fire too. Go and end it with them.\"",
+   "today": "\"Enough talk. Go and be quiet near somebody.\"",
+   "done": "{name} sends you round the fire with one bone and no words. You come back with two."
+  },
+  "medicine": {
+   "ask": "Will you teach me the leaves and the binding?",
+   "says": "\"Wash it. Then wash it. Then the leaf. The spirits hate dirt more than they hate you.\"",
+   "dislike": "\"You make wounds. I close them. No.\"",
+   "wanted": "\"The spears will come for you here and step on my leaves. End it first.\"",
+   "today": "\"Tired hands kill. Tomorrow.\"",
+   "done": "{name} makes you chew every leaf in the basket. You will not forget the grey one."
+  },
+  "stewardship": {
+   "ask": "Will you teach me the tally sticks?",
+   "says": "\"One cut, one basket. When the cuts and the baskets quarrel, look for a fat dog.\"",
+   "dislike": "\"I have a stick for you. It has many cuts.\"",
+   "wanted": "\"I cut the stick with your name on it. I cannot teach you beside it.\"",
+   "today": "\"The cuts swim. We stop.\"",
+   "done": "{name} gives you a winter of sticks to count. You find the basket nobody remembered."
+  },
+  "scouting": {
+   "ask": "How do you see what nobody sees?",
+   "says": "\"Do not look for the beast. Look for the bird that is angry about it.\"",
+   "dislike": "\"I saw you. That is all I will say.\"",
+   "wanted": "\"Tonight I am tracking you. Walk on stones.\"",
+   "today": "\"Your eyes are asleep. Take the rest of you to join them.\"",
+   "done": "{name} walks you over the same ground until you see who crossed it, and that they limped."
+  },
+  "tactics": {
+   "ask": "Will you teach me where to stand in a fight?",
+   "says": "\"High, dry, sun behind you, and somebody you like on each side. Here are pebbles. You are this one.\"",
+   "dislike": "\"I may have to fight you. Why would I tell you?\"",
+   "wanted": "\"My spears want you in the pit. Climb out of that first.\"",
+   "today": "\"Dream of it. Then come back.\"",
+   "done": "{name} surrounds you with pebbles until you leave one behind the rock."
+  },
+  "unarmed": {
+   "ask": "Will you teach me to wrestle?",
+   "says": "\"Get under. Lift. Whoever is lower is stronger. Whoever bites is disqualified, unless it is a wolf.\"",
+   "dislike": "\"I would not let go in time.\"",
+   "wanted": "\"I am sent to throw you in the pit. Not to teach you to climb out.\"",
+   "today": "\"You are bruised enough to be blue. Tomorrow.\"",
+   "done": "{name} throws you until you know the ground well. Then you throw back."
+  },
+  "leadership": {
+   "ask": "Why do they follow you?",
+   "says": "\"Go first into the cold water. Eat last. Say the names of the dead ones right.\"",
+   "dislike": "\"I have heard what they say about you. Nobody follows that.\"",
+   "wanted": "\"The hunted lead nobody. End the hunt.\"",
+   "today": "\"Enough. Go and follow somebody for a while.\"",
+   "done": "{name} gives you four hunters and no meat. By evening there is meat, and they say your name."
+  },
+  "roguery": {
+   "ask": "I hear things leave their owners near you.",
+   "says": "\"What things? Hold this shell. Where is it now? Ha. Slower. The hand that hurries is the hand they break.\"",
+   "dislike": "\"I have heard nothing and seen nothing, mostly you.\"",
+   "wanted": "\"With spears behind you? Run past, not to me.\"",
+   "today": "\"Once a day. More, and somebody counts.\"",
+   "done": "{name} takes your knife three times. The fourth time you catch the hand. It was the other hand."
+  },
+  "athletics": {
+   "ask": "You run all day. How?",
+   "says": "\"Small steps. Breathe through the nose. When it hurts, it is only the first hurt.\"",
+   "dislike": "\"I would run a long way, away from you.\"",
+   "wanted": "\"I will not run beside prey.\"",
+   "today": "\"Your legs are water. Sleep.\"",
+   "done": "{name} runs you to the ridge and back, talking all the way. You learn to run without answering."
+  },
+  "riding": {
+   "ask": "Will you teach me to sit on the beast?",
+   "says": "\"You are a sack. Be a fly. She will think of you, then she will forget you, then you are riding.\"",
+   "dislike": "\"She smells what you are. No.\"",
+   "wanted": "\"The spears would say I gave you legs. End it first.\"",
+   "today": "\"She is tired of you. So am I.\"",
+   "done": "{name} lets you fall off eleven times. The twelfth time you do not."
+  }
+ },
+ "book": {
+  "subtitle": "A bundle of marks",
+  "prompt": "[@interact] Follow the marks: {title}",
+  "teaches": "It teaches",
+  "asks": "It asks",
+  "asks_v": "{attr} {min}; you have {have}",
+  "read": "Follow the marks",
+  "read_hint": "It takes {time}, once. The bundle stays as it is.",
+  "shelf_hint": "It takes {time}, once. It goes back where it lay.",
+  "close": "Wrap it up again",
+  "learned": "You follow the marks to the last knot. Your {work} is the better for it.",
+  "read_before": "You have had what there is in it. Another may not have.",
+  "too_hard": "The marks run about like ants. It asks a better head: {attr} {min}.",
+  "at_limit": "You know this already, or as much of it as you can hold for now.",
+  "fight": "Not with somebody trying to kill you.",
+  "below": "Too dark down here to see the marks.",
+  "names": {
+   "drill_manual": "The Stake and the Blade",
+   "ledger_primer": "The Trader's Knots",
+   "herbal": "The Bag of Leaves",
+   "estate_rolls": "Sticks of Forty Winters",
+   "field_manual": "The Hill, Painted",
+   "rune_primer": "The First Signs"
+  },
+  "pages": {
+   "drill_manual": "A hide with a man painted on it, and all the places to cut him. Somebody has been practising on the hide.",
+   "ledger_primer": "A cord with a hundred knots. The small knots are what was asked. The big ones are what was paid.",
+   "herbal": "Every leaf is sewn beside a face. The face is well, or sick, or has its eyes shut.",
+   "estate_rolls": "Forty sticks, one a winter, tied in a bundle. No stick has a gap in it. Somebody was careful for forty winters.",
+   "field_manual": "One hill, painted six times. In the first there are many red hands on top of it. In the last there is one.",
+   "rune_primer": "Seven signs on bark. The bark is burnt around three of them, and those are drawn very carefully."
+  }
+ }
+}

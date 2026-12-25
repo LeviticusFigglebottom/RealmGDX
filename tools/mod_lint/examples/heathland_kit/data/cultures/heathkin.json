@@ -10,6 +10,7 @@
  "seeding": {
   "default_weight": 1.0,
   "homeland_biomes": {
+   "ember_heath": 4.0,
    "temperate_meadow": 3.0,
    "mixed_forest": 2.0,
    "chalk_downs": 2.0,
@@ -271,10 +272,9 @@
    "long": 1
   },
   "headwear": {
-   "": 3,
-   "cap": 3,
-   "brim": 2,
-   "hood": 1
+   "hood": 4,
+   "cap": 2,
+   "": 1
   },
   "tiers": {
    "poor": {
@@ -300,10 +300,9 @@
    },
    "common": {
     "tunic": {
-     "tunic": 3.0,
-     "mustard": 2.0,
-     "wool": 2.0,
-     "linen": 1.0
+     "mustard": 4.0,
+     "wool": 3.0,
+     "undyed": 1.0
     },
     "trous": {
      "trous": 1.0

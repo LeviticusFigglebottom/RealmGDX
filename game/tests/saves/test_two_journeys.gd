@@ -144,7 +144,7 @@ func _unreadable(good: Array) -> void:
 	var word := (la.menu_node.get("_continue_sub_lbl") as Label).text
 	var left := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - orphans
 	_ok("TJ7", not bool(res.ok) and la.active_world == null and la.active_scene_id == RealmLauncher.SCENE_MENU and la.menu_node.visible
-			and word.contains(RealmLauncher.SAVE_NOT_OPENED) and left <= 0, "back at the title, which says '%s'; %d nodes left behind" % [word.replace("\n", " / "), left])
+			and word.contains(UiPanelModel.shared_strings().tr_key(RealmLauncher.SAVE_NOT_OPENED)) and left <= 0, "back at the title, which says '%s'; %d nodes left behind" % [word.replace("\n", " / "), left])
 	_ok("TJ8", _saves() == before, "no save was written, changed or lost")
 	la.load_world_from_save(String(good[1].path))
 	await _ready_valley(la)
@@ -153,7 +153,7 @@ func _unreadable(good: Array) -> void:
 	for _i in 10:
 		await process_frame
 	word = (la.menu_node.get("_continue_sub_lbl") as Label).text
-	_ok("TJ9", opened and not word.contains(RealmLauncher.SAVE_NOT_OPENED), "the other journey opens (%s), and the title says '%s'" % [opened, word.replace("\n", " / ")])
+	_ok("TJ9", opened and not word.contains(UiPanelModel.shared_strings().tr_key(RealmLauncher.SAVE_NOT_OPENED)), "the other journey opens (%s), and the title says '%s'" % [opened, word.replace("\n", " / ")])
 	await _end(la)
 
 

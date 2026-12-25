@@ -64,12 +64,38 @@ func _run() -> void:
 	quit(0 if fails == 0 else 1)
 
 
+## What the key would use is the same whether every town's doorways are asked for or only those about him, wherever he stands and
+## although they were asked for as far off as he may go before they are asked again. Planted: asked for from another place.
+func _about_him(seed: int, d: RegionDesign, all: Array) -> void:
+	var asked := 0
+	var found := 0
+	var apart := 0
+	var planted := 0
+	var fewer := 0
+	for pt: Dictionary in all:
+		var at: Vector3 = pt["pos"]
+		for k in 5:
+			var he := at + Vector3([0.0, 1.5, 2.9, 3.2, 0.0][k], 0.0, [0.0, 1.5, 0.0, 0.0, 60.0][k])
+			var want := SettlementServices.nearest(all, he, 3.0)
+			var from := Vector2(he.x, he.z) + Vector2.from_angle(k * 1.3) * SettlementServices.NEAR_MOVED_M
+			var few := SettlementServices.points_of(d, null, from)
+			var got := SettlementServices.nearest(few, he, 3.0)
+			asked += 1
+			found += int(not want.is_empty())
+			fewer += int(few.size() < all.size())
+			apart += int(String(want.get("id", "")) != String(got.get("id", "")) or want.get("pos") != got.get("pos"))
+		planted += int(SettlementServices.nearest(SettlementServices.points_of(d, null, Vector2(at.x + 400.0, at.z)), at, 3.0).is_empty())
+	_ok(apart == 0 and found > all.size() and fewer == asked and planted > 0,
+		"seed %d: the doorways about him are enough: %d places, %d with a point, %d apart, %d times fewer asked for; planted, %d lost" % [seed, asked, found, apart, fewer, planted])
+
+
 func _seed(seed: int) -> void:
 	print("-- seed %d" % seed)
 	var d := _design(seed)
 	var recs: Array = d.settlement_recs
 	_ok(recs.size() >= 3, "seed %d: %d settlements" % [seed, recs.size()])
 	var pts := SettlementServices.points_of(d)
+	_about_him(seed, d, pts)
 	var bel := ValleySurfaces.new(seed)
 	var tables := {}
 	var n_inn := 0

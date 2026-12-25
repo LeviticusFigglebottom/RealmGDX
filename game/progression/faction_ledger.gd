@@ -640,6 +640,7 @@ func _bind_realm(job: Dictionary, r_v: Variant) -> void:
 
 	var prev_motions: Variant = (factions[fid] as Dictionary).get("motions") if factions.has(fid) else null
 	var prev_enacted: Variant = (factions[fid] as Dictionary).get("enacted_policies") if factions.has(fid) else null
+	var delegate: Dictionary = (factions[fid] as Dictionary).get("delegate", {}) if factions.has(fid) else {}
 	register_faction({
 		"id": fid,
 		"name": String(r.get("name", fid)),
@@ -659,6 +660,8 @@ func _bind_realm(job: Dictionary, r_v: Variant) -> void:
 		(factions[fid] as Dictionary)["motions"] = prev_motions
 	if prev_enacted is Array:
 		(factions[fid] as Dictionary)["enacted_policies"] = prev_enacted
+	if not delegate.is_empty():
+		seat_delegate(fid, delegate)
 	(factions[fid] as Dictionary)["chronicle_wars"] = int(r.get("wars", 0))
 	(factions[fid] as Dictionary)["chronicle_alive"] = true
 	(job["faction_keys"] as Array).append(fid)
@@ -1203,7 +1206,8 @@ func invoke_rank_verb(player_slot: int, faction_id: String, verb_id: String, arg
 	}
 
 
-func propose_motion(player_slot: int, faction_id: String, motion_kind: String, title_override: String = "") -> Dictionary:
+## Why the slot may not put `motion_kind` before the council now, as propose_motion answers it; {} when it may.
+func motion_refusal(player_slot: int, faction_id: String, motion_kind: String) -> Dictionary:
 	if not has_slot(player_slot):
 		return {"ok": false, "error": "unregistered or invalid player_slot"}
 	if not factions.has(faction_id):
@@ -1231,7 +1235,14 @@ func propose_motion(player_slot: int, faction_id: String, motion_kind: String, t
 		var ep: Dictionary = ep_v
 		if String(ep.get("motion_kind", "")) == motion_kind:
 			return {"ok": false, "error": "policy_already_enacted", "motion_kind": motion_kind}
+	return {}
 
+
+func propose_motion(player_slot: int, faction_id: String, motion_kind: String, title_override: String = "") -> Dictionary:
+	var no := motion_refusal(player_slot, faction_id, motion_kind)
+	if not no.is_empty():
+		return no
+	var frep: Dictionary = (_slots[player_slot]["factions"] as Dictionary)[faction_id]
 	var mdef: Dictionary = MOTION_CATALOG[motion_kind]
 	var mid := "mot_%s_%03d" % [faction_id, _next_motion_seq]
 	_next_motion_seq += 1
@@ -1294,6 +1305,28 @@ func table_why(faction_id: String, motion_kind: String) -> String:
 	return ""
 
 
+## The seat a town's trades hold beside the realm's own councillors (cloud MQ, the matter "guild_seat"): one voter more, kept
+## when the council is read again from the Chronicle. `row`: {id, name, role, traits, mandate: {motion_kind: score}}; the
+## mandate is what the holder promised for the seat and is added to every score of theirs. {} empties the seat.
+func seat_delegate(faction_id: String, row: Dictionary) -> bool:
+	if not factions.has(faction_id):
+		return false
+	var fac: Dictionary = factions[faction_id]
+	var was := int((fac.get("delegate", {}) as Dictionary).get("id", 0))
+	var cs: Array = (fac["councillors"] as Array).filter(func(c: Variant) -> bool: return int((c as Dictionary)["id"]) != was or was == 0)
+	fac["councillors"] = cs
+	if row.is_empty():
+		fac.erase("delegate")
+		return true
+	fac["delegate"] = row.duplicate(true)
+	cs.append(row.duplicate(true))
+	return true
+
+
+static func _mandate(cd: Dictionary, motion_kind: String) -> float:
+	return float((cd.get("mandate", {}) as Dictionary).get(motion_kind, 0))
+
+
 ## What was said or handed in before the vote: every councillor leans by `sway` (within the lobby's own bounds).
 func petition(faction_id: String, motion_id: String, sway: int) -> bool:
 	if not factions.has(faction_id):
@@ -1321,14 +1354,20 @@ func leaning(faction_id: String, motion_id: String) -> Vector2i:
 	return out
 
 
-func lobby_councillor(player_slot: int, faction_id: String, motion_id: String, councillor_id: int, method: String = "persuade") -> Dictionary:
+## What `cd` will say to `mot` as it stands now, by the one count of the council (council_ballots).
+func councillor_score(cd: Dictionary, mot: Dictionary, faction_id: String) -> float:
+	for b: Dictionary in council_ballots(faction_id, String(mot["motion_id"]))["ballots"]:
+		if int(b["id"]) == int(cd["id"]):
+			return float(b["score"])
+	return 0.0
+
+
+## Why no councillor would hear the slot on `motion_id` now, as lobby_councillor answers it; {} when they would.
+func lobby_refusal(player_slot: int, faction_id: String, motion_id: String) -> Dictionary:
 	if not has_slot(player_slot):
 		return {"ok": false, "error": "unregistered or invalid player_slot"}
 	if not factions.has(faction_id):
 		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
-	if not (method in ["persuade", "favor", "appeal_honour"]):
-		return {"ok": false, "error": "unknown lobby method: %s" % method}
-
 	var frep: Dictionary = (_slots[player_slot]["factions"] as Dictionary)[faction_id]
 	if int(frep["rank_index"]) < int((RANK_VERBS["petition_council"] as Dictionary)["min_rank"]):
 		return {"ok": false, "error": "rank_too_low"}
@@ -1341,9 +1380,20 @@ func lobby_councillor(player_slot: int, faction_id: String, motion_id: String, c
 	var motions: Dictionary = fac["motions"]
 	if not motions.has(motion_id):
 		return {"ok": false, "error": "unknown motion_id: %s" % motion_id}
-	var mot: Dictionary = motions[motion_id]
-	if String(mot["status"]) != "open":
+	if String((motions[motion_id] as Dictionary)["status"]) != "open":
 		return {"ok": false, "error": "motion_closed"}
+	return {}
+
+
+func lobby_councillor(player_slot: int, faction_id: String, motion_id: String, councillor_id: int, method: String = "persuade", against: bool = false) -> Dictionary:
+	if not (method in ["persuade", "favor", "appeal_honour"]):
+		return {"ok": false, "error": "unknown lobby method: %s" % method}
+	var no := lobby_refusal(player_slot, faction_id, motion_id)
+	if not no.is_empty():
+		return no
+	var frep: Dictionary = (_slots[player_slot]["factions"] as Dictionary)[faction_id]
+	var fac: Dictionary = factions[faction_id]
+	var mot: Dictionary = (fac["motions"] as Dictionary)[motion_id]
 
 	var target_c: Dictionary = {}
 	for c_v: Variant in fac["councillors"]:
@@ -1363,6 +1413,8 @@ func lobby_councillor(player_slot: int, faction_id: String, motion_id: String, c
 			sway = int(round(_pole_strength(tr, "greedy") * 0.45 - _pole_strength(tr, "honest") * 0.50)) + 10
 		"appeal_honour":
 			sway = int(round(_pole_strength(tr, "honest") * 0.35 + _pole_strength(tr, "loyal") * 0.30)) + 8
+	if against:                       # the same word, asked for the other ballot
+		sway = -sway
 
 	var lmap: Dictionary = mot["lobby_sway"]
 	var ckey := str(councillor_id)
@@ -1380,14 +1432,12 @@ func lobby_councillor(player_slot: int, faction_id: String, motion_id: String, c
 	}
 
 
-func cast_player_vote(player_slot: int, faction_id: String, motion_id: String, vote: String) -> Dictionary:
+## Why the slot has no ballot on `motion_id` now, as cast_player_vote answers it; {} when it has.
+func vote_refusal(player_slot: int, faction_id: String, motion_id: String) -> Dictionary:
 	if not has_slot(player_slot):
 		return {"ok": false, "error": "unregistered or invalid player_slot"}
 	if not factions.has(faction_id):
 		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
-	if not (vote in ["aye", "nay", "abstain"]):
-		return {"ok": false, "error": "invalid vote choice: %s" % vote}
-
 	var frep: Dictionary = (_slots[player_slot]["factions"] as Dictionary)[faction_id]
 	var req_rank := int((RANK_VERBS["cast_council_vote"] as Dictionary)["min_rank"])
 	var req_stand := int((RANK_VERBS["cast_council_vote"] as Dictionary)["min_standing"])
@@ -1404,11 +1454,20 @@ func cast_player_vote(player_slot: int, faction_id: String, motion_id: String, v
 	if String(mot["status"]) != "open":
 		return {"ok": false, "error": "motion_closed"}
 
-	var pvotes: Dictionary = mot["player_votes"]
-	var skey := str(player_slot)
-	if pvotes.has(skey):
+	if (mot["player_votes"] as Dictionary).has(str(player_slot)):
 		return {"ok": false, "error": "duplicate_vote"}
+	return {}
 
+
+func cast_player_vote(player_slot: int, faction_id: String, motion_id: String, vote: String) -> Dictionary:
+	if not (vote in ["aye", "nay", "abstain"]):
+		return {"ok": false, "error": "invalid vote choice: %s" % vote}
+	var no := vote_refusal(player_slot, faction_id, motion_id)
+	if not no.is_empty():
+		return no
+	var frep: Dictionary = (_slots[player_slot]["factions"] as Dictionary)[faction_id]
+	var pvotes: Dictionary = ((factions[faction_id]["motions"] as Dictionary)[motion_id] as Dictionary)["player_votes"]
+	var skey := str(player_slot)
 	var weight := 2 if (int(frep["standing"]) >= 850 and int(frep["fame"]) >= 250) else 1
 	pvotes[skey] = {
 		"player_slot": player_slot,
@@ -1451,7 +1510,7 @@ func council_ballots(faction_id: String, motion_id: String, less: Dictionary = {
 		for tk: Variant in weights.keys():
 			trait_term += float(weights[tk]) * float(tr.get(String(tk), 0))
 		var noise := RealmRng.draw_bell(world_seed, cid, RealmRng.STREAM_POL_SUCCESSION, mhash, 1.5, 0)
-		var baseline_score := base_score + trait_term + noise
+		var baseline_score := base_score + trait_term + noise + _mandate(cd, String(mot["motion_kind"]))
 		if String(cd.get("pledge", "")) == String(mot["motion_kind"]):
 			baseline_score = maxf(baseline_score, PLEDGE_SCORE)      # chosen on it: for it, unless he is talked out of it
 		if baseline_score >= VOTE_AT:

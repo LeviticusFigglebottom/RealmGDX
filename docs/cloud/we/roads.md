@@ -70,3 +70,13 @@ Shares of a day a caravan loses (`caravan.share` 0.5); the guide (40 + 2 a kilom
 at most 0.6); thin ice's 2.5 s. **Core's own snow keeps the passes of the meadow country shut 80 to 86 of 90 winter days** (six
 seeds, two years each), and the pond's ice bears a man 10 to 22 days a winter: long, for trade that has no low road.
 The high ground rule itself (256 m of moor on end) is in `World::over_mountain`: 5 to 27 % of the ways between towns, by seed.
+
+## All the ice there is (24 December)
+Two ices lay in the joined country: the pond's, by the weather (WE), and in a land of deep winter the slab and thin shelf laid out on the home river (look, `VoxelOverworld._ice_at`), with a line and a sound of its own, and a shelf that was
+drawn and let him fall through without a word. Now one rule answers for all of it, `ValleyWeIce.kind_at`: "sound", "thin" or "".
+- **It bears:** the same line once a day, glass under foot. In a land with a slab of its own the weather lays no second floor on the pond.
+- **It is thin** (the shelf at home; the shore ice drawn on the country's slack water): a small floor goes with him, it cracks and says so for `ice.warn_s`, and goes: cold water, a hole of 2.6 m that closes after `ice.hole_min` minutes.
+  At the rim, over less than half a metre of water, it goes as well, but he only wets his boots and is told so.
+  A swimmer breaks through it from below: nobody is shut in under it. Not saved: after a load the hole is closed, as the pond's is.
+- A horse is carried by none of it. Others walk on none of it but the slab.
+`tests/we/test_we_ice_lands.gd` (a frozen world, W). Not proved: any frame. The drawn ice of the lands does not follow the weather until look reads its numbers (`land_snow.md`).

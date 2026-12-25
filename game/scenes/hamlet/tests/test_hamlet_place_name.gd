@@ -51,6 +51,12 @@ func _run() -> void:
 	_ok("field", NAME != "" and NAME != "Belorgard" and not NAME.contains("Belorgard"), "the hamlet's name is '%s'" % NAME)
 	_ok("field", String(hamlet_spec.get("title", "")) == NAME + " Hamlet" and String(hamlet_spec.get("short_title", "")) == NAME
 			and not str(hamlet_spec).contains("Belorgard"), "travel post: %s" % str(hamlet_spec.get("title", "")))
+	var unnamed: Array[String] = []
+	for key: String in ["travel.uplands_valley_road_timber", "hamlet.activity_stations.drive_back_the_grey_pack", "hamlet.living_events.s_crier",
+			"hamlet.living_events.butts", "hamlet.living_events.patron_of"]:
+		if not UiPanelModel.shared_strings().tr_key(key).contains(NAME):
+			unnamed.append(key)
+	_ok("field", unnamed.is_empty(), "the string table's lines about the hamlet say its name %s" % str(unnamed))
 	var wp := RealmTravelWaypost3D.new()
 	root.add_child(wp)
 	wp.build_waypost("valley", Vector3.ZERO, 0.0, true)

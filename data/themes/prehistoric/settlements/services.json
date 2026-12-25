@@ -11,6 +11,8 @@
   "leave_stall": "Walk on",
   "stall_title": "%s's Hide",
   "stall_title_anon": "A Trading Hide",
+  "stall_night": "%s has rolled the hides up for the night.",
+  "stall_road": "The %s was carried here from %s.",
   "stall_body": "Things laid out for swapping at %s.",
   "fact_purse": "Your shells",
   "fact_stall_purse": "Their shells",
@@ -28,7 +30,10 @@
   "no_trade": "No swap.",
   "rested": "Slept by the fire at %s for %d shells.",
   "rest_save": "%s — Sleep",
-  "no_bed": "%s has no place for you tonight (%d shells a night)."
+  "no_bed": "%s has no place for you tonight (%d shells a night).",
+  "stall_nobody": "A hide lies over the goods. Nobody trades here.",
+  "stall_not_today": "A hide lies over the goods. %s does not trade today.",
+  "stall_shut": "Nobody is here to swap now. %s sits here from %d to %d."
  },
  "card_material": "hide_bone"
 }

@@ -51,6 +51,7 @@ const PERSON_RULES := {
 	"realm_ruler": {"special": "ruler"},
 	"realm_heir": {"special": "heir"},
 	"claimant": {"special": "claimant"},
+	"trade_master": {"special": "trade_master"},
 	"enemy_ruler": {"special": "enemy_ruler"},
 	"enemy_captain": {"special": "enemy_captain"},
 	"army_captain": {"special": "army_captain"},
@@ -209,6 +210,8 @@ static func _person_entry(n: Dictionary, rule: String) -> Dictionary:
 
 ## The best living person for a person rule (never a player's own person), of realm `realm` (0 = any), not in `taken`. {} when none fits.
 static func cast_person(snap: Dictionary, rule: String, taken: Dictionary) -> Dictionary:
+	if not (snap.get("missing", {}) as Dictionary).is_empty():      # nor whoever the board says is missing (QA AUDIT_9 no. 2)
+		taken = taken.merged(snap["missing"])
 	index(snap)
 	var spec: Dictionary = PERSON_RULES.get(rule, {})
 	if spec.is_empty():
@@ -226,6 +229,9 @@ static func cast_person(snap: Dictionary, rule: String, taken: Dictionary) -> Di
 			return _person_entry(notable(snap, p), rule) if not taken.has(p) else {}
 		"heir":
 			var p := int(rrow.get("heir", 0))
+			return _person_entry(notable(snap, p), rule) if not taken.has(p) else {}
+		"trade_master":      # the villain who buys up the town's trade (VillainRoll), so that story and wanted post name one man
+			var p := int(snap.get("trade_master", 0))
 			return _person_entry(notable(snap, p), rule) if not taken.has(p) else {}
 		"claimant":
 			var p := int(rrow.get("crisis_claimant", 0))
@@ -266,12 +272,14 @@ static func cast_person(snap: Dictionary, rule: String, taken: Dictionary) -> Di
 
 
 static func _best(snap: Dictionary, roles: Array, weights: Dictionary, realm: int, home: int, taken: Dictionary, rule: String, exclude: Array) -> Dictionary:
+	# who comes to him out of his own past (the old teacher) is nobody else's officer: she met him twice in a minute, once as a stranger
+	var partner := int((snap.get("past", {}) as Dictionary).get("partner_id", 0)) if snap.get("past") is Dictionary else 0
 	var best := {}
 	var best_sc: int = -(1 << 40)
 	for n_v: Variant in snap.get("notables", []):
 		var n: Dictionary = n_v
 		var pid := int(n.get("id", 0))
-		if pid == 0 or taken.has(pid) or pid in exclude or not (String(n.get("role", "")) in roles):
+		if pid == 0 or taken.has(pid) or pid in exclude or pid == partner or not (String(n.get("role", "")) in roles):
 			continue
 		if realm != 0 and int(n.get(FIELD_REALM_OF, 0)) != realm:
 			continue

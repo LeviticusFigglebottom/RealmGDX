@@ -3,7 +3,7 @@ extends "res://scenes/valley/tests/test_near_miss.gd"
 ## button; what he aims at is a place under his crosshair, 5 to 60 m off, uphill and down. Nothing of him (his drawn triangles, and
 ## the weapon in his hands) is on the line from the lens to it, nor within RING degrees of that line.
 ##   AC1 at full draw
-##   AC2 from the release until the shot has come down
+##   AC2 from the release until the shot has come to it, or down before it, and a tenth of a second more
 ##   AC3 then the lens goes home
 ##   AC5 he draws again at once: the lens stays where it is; he turns away or runs off: it goes home while the arrow still flies
 ##   AC4 planted: a lens straight behind him, and one that goes home as he lets go, have him before it
@@ -55,7 +55,7 @@ func _run() -> void:
 				var r := await _shot(far, slope)
 				var who := "%s, %.0f m off, %.0f degrees up" % [arm.get_extension(), far, slope]
 				_ok("AC1", r.off < ON_IT and r.drawn == "", "%s, at full draw: %s before it; the crosshair is %.1f degrees off it" % [who, r.drawn if r.drawn != "" else "nothing of him is", r.off])
-				_ok("AC2", r.looks > 3 and r.after == "", "%s, until the shot is down: %s before it, in %d of %d looks" % [who, r.after if r.after != "" else "nothing of him is", r.hidden, r.looks])
+				_ok("AC2", r.looks > 3 and r.after == "", "%s, until the shot is there: %s before it, in %d of %d looks" % [who, r.after if r.after != "" else "nothing of him is", r.hidden, r.looks])
 				if slope == 0.0 and far == 24.0:
 					_ok("AC3", r.home < 0.05, "%s: afterwards the lens is %.2f m to his side again" % [who, r.home])
 					_ok("AC4", r.behind != "", "planted, a lens straight behind him: %s before it" % (r.behind if r.behind != "" else "nothing of him is"))
@@ -74,7 +74,7 @@ func _run() -> void:
 	quit(1 if fails > 0 else 0)
 
 
-## Draws, holds the crosshair on a place `far` off, lets go, and looks at every third frame whether he is before that place.
+## Draws, holds the crosshair on a place `far` off, lets go, and looks at every third frame (each, to begin with) whether he is before that place.
 func _shot(far: float, slope: float) -> Dictionary:
 	var r := {off = 99.0, drawn = "", behind = "", after = "", looks = 0, hidden = 0, home = 0.0}
 	var up := deg_to_rad(slope)
@@ -101,11 +101,12 @@ func _shot(far: float, slope: float) -> Dictionary:
 		if lv.last_projectile_fired.is_empty():
 			if i > 90:
 				break
-		elif not is_instance_valid(p) or not (p as RangedArrowProjectile).is_flying():
+		elif not is_instance_valid(p) or not (p as RangedArrowProjectile).is_flying() \
+				or (p as Node3D).global_position.distance_to(a.global_position + Vector3.UP * 1.3) >= far:
 			down += 1
 		if down > 6:
 			break
-		if i % 3 == 0:
+		if i % 3 == 0 or i < 15:
 			r.looks += 1
 			var it := _before(lv.player_ctrl.cam.global_position, at)
 			if it != "":

@@ -174,6 +174,34 @@ static func from_region_plan(region_plan: Dictionary, knobs: Dictionary, kinds: 
 	var eff_sites: Array = raw_sites if is_equal_approx(freq, 1.0) else apply_ruin_frequency(raw_sites, eff_ov, int(region_plan.get("seed", 0)))
 	var roster := DungeonRoster.plan(eff_sites, int(region_plan.get("seed", 0)), plan_knobs, K)
 	(out.errors as Array).append_array(roster.get("errors", []))
+	_add_all(out, rows_of(region_plan, roster), plan_knobs, int(region_plan.get("seed", 0)))
+	out.digest = digest(out)
+	return out
+
+
+## The rows a region plan's dungeons are planned from: [record, slot, near] for every spec of `roster`. Also asked by
+## SiteMouths.heads, which has to know what lies behind a mouth before it is planned.
+##
+## A site of a journey of the first country (`first`, RegionDesign.plan_for) is the kind of dungeon it was in the game of 24 December 2026
+## (0e1889845), also while nobody has been in it: he may have been told of it. FIRST_KINDS: what each mouth
+## of that country may lead to, every one of them, so that no later draw reaches it.
+const FIRST_KINDS := {"ruined_tower": {"spire": 3, "ruin_hideout": 2, "oubliette": 1.5, "vault_library": 1, "cult_shrine": 0.5, "crypt": 0.5},      # theme-lint: ok (ids of the data as they were on 24 December: a kept journey's own)
+	"abandoned_mine": {"mine": 4, "delve_hold": 1, "siege_tunnel": 1},      # theme-lint: ok (ids of that day's data)
+	"cave_mouth": {"cave": 4, "warren": 2, "lair": 1, "beast_nest": 1.5, "fey_hollow": 1, "insect_hive": 0.5, "ice_cavern": 0.3, "smugglers_cove": 0.3},      # theme-lint: ok (ids of that day's data)
+	"monster_lair": {"lair": 3, "warren": 2, "cave": 1, "beast_nest": 3, "insect_hive": 2, "dragon_roost": 0.6},      # theme-lint: ok (ids of that day's data)
+	"ice_cave": {"ice_cavern": 5, "cave": 1, "lair": 1},      # theme-lint: ok (ids of that day's data)
+	"buried_city": {"sewer": 2, "ruin_hideout": 1, "catacomb": 1, "vault_library": 1.5, "crypt": 1, "siege_tunnel": 1, "oubliette": 0.5},      # theme-lint: ok (ids of that day's data)
+	"lava_tube": {"lava_depth": 3, "cave": 1, "dragon_roost": 0.5},      # theme-lint: ok (ids of that day's data)
+	"sinkhole": {"flooded_depth": 2, "cave": 2, "insect_hive": 0.7, "fey_hollow": 0.5, "smugglers_cove": 0.3},      # theme-lint: ok (ids of that day's data)
+	"sunken_temple": {"sunken_temple": 2, "cult_shrine": 1},      # theme-lint: ok (ids of that day's data)
+	"overgrown_ziggurat": {"sunken_temple": 2, "catacomb": 1, "cult_shrine": 1.5, "crypt": 0.5},      # theme-lint: ok (ids of that day's data)
+	"haunted_manor": {"haunted_manor": 5, "ruin_hideout": 1, "catacomb": 0.5, "crypt": 0.5, "oubliette": 0.5}}      # theme-lint: ok (ids of that day's data)
+
+static var keeps_first := true   # (a test plants false)
+
+static func rows_of(region_plan: Dictionary, roster: Dictionary) -> Array:
+	# asked of the country, not of the site: a journey with more ruins than usual has some that its plan does not list (apply_ruin_frequency)
+	var first: bool = keeps_first and (region_plan.get("sites", []) as Array).any(func(s: Variant) -> bool: return s is Dictionary and bool((s as Dictionary).get("first", false)))
 	var hamlets: Array = region_plan.get("hamlets", [])
 	var hub_culture := ""
 	for h: Variant in hamlets:
@@ -193,10 +221,11 @@ static func from_region_plan(region_plan: Dictionary, knobs: Dictionary, kinds: 
 				name = String(near_h.get("name", "")), culture = culture, tier = str(near_h.get("tier", "")),
 				reasons = near_reasons({kind_id = String(near_h.get("kind", ""))}, [])}
 		rec.near = near
+		if first:
+			rec["first"] = true
+			rec["kind"] = kind_of(rec, FIRST_KINDS)
 		rows.append([rec, int(spec.slot), near])
-	_add_all(out, rows, plan_knobs, int(region_plan.get("seed", 0)))
-	out.digest = digest(out)
-	return out
+	return rows
 
 
 ## Plans every row [record, slot, near], the fitting ones as the dungeons laid out by hand (SitePreset.choose: each at
@@ -517,8 +546,11 @@ static func eras_from_history(history: Array, now_year: int, culture: String, se
 
 ## The kind the planner will choose for `rec` (the same draw: SiteDungeonPlanner.choose_kind on the plan's own
 ## cursor), so history-derived era layers agree with the kind of place it is.
-static func kind_of(rec: Dictionary) -> String:
+static func kind_of(rec: Dictionary, draws := {}) -> String:
 	var TH := SiteDungeonPlanner.theme_kinds()
+	if not draws.is_empty():
+		TH = TH.duplicate()
+		TH["poi_kind"] = (TH.get("poi_kind", {}) as Dictionary).merged(draws, true)
 	var fam := String(rec.get("family", ""))
 	if fam == "":
 		fam = SiteDungeonPlanner.biome_family(String(rec.get("biome", "")))

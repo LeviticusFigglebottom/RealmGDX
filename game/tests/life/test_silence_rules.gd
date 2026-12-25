@@ -5,6 +5,7 @@ extends SceneTree
 ##   SR2  the odds: the greedy and crooked are likely to take it, the honest unlikely, a grave crime and a victim harder
 ##   SR3  fear: the timid keep it longer, 1 to 7 days
 ##   SR4  only somebody the player knows of is offered; a second witness is, once they have said it to the player's face
+##   SR12 penance (ValleyLaw.atone): a little, once a week, not while a charge is open; kept by a save
 ##   SR5  paid: the price leaves the purse, the memory stays, and neither the hour nor the night brings it out;
 ##        CONTROL: unpaid, the same theft is charged; PLANTED: gossip that ignores the mark carries it to the watch
 ##   SR6  no coin, no deed; asked again the same day the answer is the same
@@ -226,6 +227,26 @@ func _run() -> void:
 	var again := _law_line(_ask("wendel_marsh", "bribe"))
 	_gate("SR7b", "what he saw at the stall and the bribe you offered" in again and not law.court_witnesses(0).any(func(w: Dictionary) -> bool: return int(w.witness_id) == _id("wendel_marsh")),
 		"bought after all, he says nothing of the refused bribe either", again)
+
+	# ---- SR12: penance (A48) ----
+	_boot()
+	var clean := String(law.atone(0).why)
+	_theft("vela_loom", ["wendel_marsh"])
+	dl.store.persons[pid].infamy = int(0.25 * ValleyDeeds.E.FX_ONE)
+	var b9 := law.bounty(0)
+	var open9 := law.atone(0)
+	law.answer_all(0)
+	var one := law.atone(0)
+	var two := law.atone(0)
+	law.from_dict(0, law.to_dict(0))
+	var loaded := String(law.atone(0).why)
+	dl.advance_days(ValleyLaw.ATONE_DAYS)
+	var b9b := law.bounty(0)
+	var week := law.atone(0, 0.5)
+	_gate("SR12", clean == "clean" and String(open9.why) == "open" and float(open9.left) == 0.25 and b9 > 0 and absf(float(one.lowered) - ValleyLaw.ATONE_MOST) < 0.001
+		and String(two.why) == "early" and loaded == "early" and absf(float(week.lowered) - ValleyLaw.ATONE_MOST * 0.5) < 0.001 and law.bounty(0) == b9b,
+		"penance lowers the town's memory of him a little, once a week, never while a charge is open, and no bounty with it",
+		[clean, open9, one, String(two.why), loaded, week])
 
 	# ---- SR8: fear ----
 	var f8 := _fear(false)

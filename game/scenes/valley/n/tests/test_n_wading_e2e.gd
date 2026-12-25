@@ -121,8 +121,8 @@ func _run() -> void:
 	var w1 := _hud()
 	var ticks := int(v.session._current_chronicle_tick())
 	await _press()
-	_ok("WD01", "alone in the pond the drink is offered and E drinks", _in_water() and w1.contains(ValleyNeeds.L["prompt_river"])
-		and String(v.key_use().get("words", "")).contains(ValleyNeeds.L["prompt_river"]), "in water %s, HUD '%s', tick %d" % [_in_water(), w1, ticks])
+	_ok("WD01", "alone in the pond the drink is offered and E drinks", _in_water() and w1.contains(UiPanelModel.shared_strings().tr_key(ValleyNeeds.L["prompt_river"]))
+		and String(v.key_use().get("words", "")).contains(UiPanelModel.shared_strings().tr_key(ValleyNeeds.L["prompt_river"])), "in water %s, HUD '%s', tick %d" % [_in_water(), w1, ticks])
 
 	# WD02
 	var held: ItemModel = v.valley_gear.gear.in_hand()
@@ -143,7 +143,7 @@ func _run() -> void:
 		var back: ItemModel = v.valley_gear.gear.in_hand()
 		_ok("WD02", "the sword laid down in the water: 'Take up', and E takes it", _in_water() and w2.contains("Take up")
 			and back != null and back.item_id == iid, "drop %s, HUD '%s', hand %s" % [str(dr.get("ok", dr)), w2, str(back)])
-		_ok("WD04", "planted: with the old rule the drink takes the sword's words", planted.contains(ValleyNeeds.L["prompt_river"]), planted)
+		_ok("WD04", "planted: with the old rule the drink takes the sword's words", planted.contains(UiPanelModel.shared_strings().tr_key(ValleyNeeds.L["prompt_river"])), planted)
 
 	# WD03
 	v.session.surfaces.credit_coin(slot, 60)          # setup: enough for a hire

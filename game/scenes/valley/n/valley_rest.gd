@@ -201,11 +201,19 @@ func card_spec() -> Dictionary:
 		for o: Dictionary in wait_options(now):
 			if String(o["id"]) == "wait_hour" or String(o["id"]) == "wait_dusk":
 				choices.append(_wait_choice(o, true))
+		choices.append_array(_meeting_choice(now))
 	else:
 		title = word("wait_title")
 		body = word("wait_body")
+		var roof := ValleyShelter.of(host)       # cloud WE: how he sits here in this weather, and until it has gone by
+		var sky := roof.card_rows(host, now) if roof != null else {}
+		if not sky.is_empty():
+			body = body if String(sky["body"]) == "" else String(sky["body"])
+			facts.append_array(sky["facts"])
+			choices.append_array(sky["choices"])
 		for o: Dictionary in wait_options(now):
 			choices.append(_wait_choice(o, false))
+		choices.append_array(_meeting_choice(now))
 	choices.append({"id": "leave", "text": word("leave"), "enabled": true})
 	return {"title": title, "subtitle": "", "body": body, "facts": facts, "choices": choices}
 
@@ -213,6 +221,15 @@ func card_spec() -> Dictionary:
 func _wait_choice(o: Dictionary, inn: bool) -> Dictionary:
 	var key := String(o["id"]) + ("_inn" if inn else "")
 	return {"id": String(o["id"]), "text": word(key, {"until": String(o["until"])}), "enabled": true, "minutes": int(o["minutes"])}
+
+
+## Cloud MQ (QA ROWS_5: fourteen waits of an hour for a meeting after dark): one wait until the next meeting of a great line he
+## has agreed to is held, when that is within MAX_WAIT_MIN. [] when none is.
+func _meeting_choice(now: int) -> Array:
+	var m := ValleyStories.next_meeting_in(host)
+	if m.is_empty() or int(m["minutes"]) > MAX_WAIT_MIN:
+		return []
+	return [{"id": "wait_meeting", "text": word("wait_meeting", {"who": String(m["who"]), "until": clock_text(now + int(m["minutes"]))}), "enabled": true, "minutes": int(m["minutes"])}]
 
 
 func _present() -> void:
@@ -243,6 +260,8 @@ func choose(id: String) -> Dictionary:
 			return {"ok": false, "error": why}
 		var r: Variant = host.call(&"action_rest_tavern") if host.has_method(&"action_rest_tavern") else {}
 		return {"ok": r is Dictionary and bool((r as Dictionary).get("ok", true)), "id": "sleep"}
+	if id == "shelter_fire" and ValleyShelter.of(host) != null:
+		return ValleyShelter.of(host).make_fire(host)
 	for c: Dictionary in card_choices:
 		if String(c["id"]) == id and c.has("minutes"):
 			return wait(int(c["minutes"]))
@@ -262,7 +281,12 @@ func wait(minutes: int) -> Dictionary:
 			broken["id"] = "wait"
 			return broken
 		m -= int(broken.get("passed", 0))
-	var res := ValleyOrientation.pass_then(host, m, ValleyOrientation.WAIT_TITLE, ValleyOrientation.WAIT_LINE, _waited.bind(minutes))
+	var roof := ValleyShelter.of(host) if _mode != "inn" else null      # cloud WE: what these hours do to him and his horse
+	var before := roof.before_hours(host, m) if roof != null else {}
+	var res := ValleyOrientation.pass_then(host, m, ValleyOrientation.WAIT_TITLE, ValleyOrientation.WAIT_LINE, func() -> void:
+		_waited(minutes)
+		if roof != null:
+			roof.after_hours(host, before))
 	res["id"] = "wait"
 	return res
 

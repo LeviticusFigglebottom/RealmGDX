@@ -9,6 +9,8 @@ extends RefCounted
 
 const S := 0.125                       # metres per voxel
 const INV := 8.0
+const METAL := "iron"                   # theme-lint: ok (PoiStyle roles by a neutral name, for the bodies)
+const BRIGHT := "gold"                  # theme-lint: ok (the same)
 const BORDER := 2                       # empty voxels kept round the canvas (the floater sweep needs no bounds checks)
 
 var vol: VoxelVolume
@@ -34,6 +36,8 @@ var taken: Array = []                   # Rect2 (m, local) the scatter keeps cle
 var stand := PackedInt32Array()         # per column (i + k * sx): the first free layer of the ground there
 var counts := {}                        # what was drawn: symbol -> n
 var removed_floaters := 0
+var coursed := false                    # a round wall shows its courses, each its own shade (the bodies; the old set pieces keep their look)
+var lived := false                      # somebody sleeps here: a window glows when the evening comes (the bodies; the old set pieces keep their look)
 var _salt := 0
 
 
@@ -100,7 +104,16 @@ func rint(lo: int, hi: int) -> int:
 	return clampi(lo + int(floor(r01() * float(hi - lo + 1))), lo, hi)
 
 
+## What a recipe asked for and no palette has. It turns into plain stone, and until 25 December nobody was told (a cave of ice stood in
+## grey stone with every test green): tests ask for none (PB17).
+var lost := {}
+
+
 func g(role: String) -> StringName:
+	if not roles.has(role):
+		lost[role] = "no such role"
+	elif not pal.groups.has(roles[role]):
+		lost[role] = "no shades of " + String(roles[role])      # (typed: worker code, op_lint)
 	return roles.get(role, &"stone")
 
 
@@ -143,6 +156,14 @@ func clear(i0: int, y0: int, k0: int, i1: int, y1: int, k1: int) -> void:
 ## A box in one shade.
 func fill(role: String, i0: int, y0: int, k0: int, i1: int, y1: int, k1: int) -> void:
 	fill_id(shade(role, i0, y0, k0), i0, y0, k0, i1, y1, k1)
+
+
+## The glass of a window in its opening: leaded, dim by day, lit from dusk as the towns' own (voxel_glow.gdshader). Where nobody lives
+## the opening stays dark.
+func pane(i0: int, y0: int, k0: int, i1: int, y1: int, k1: int) -> void:
+	if lived and pal.groups.has(&"pane"):
+		counts["pane"] = int(counts.get("pane", 0)) + 1
+		fill_id(int((pal.groups[&"pane"] as Array)[0]), i0, y0, k0, i1, y1, k1)
 
 
 ## A box in bands of `band` layers, each its own shade (planks, logs, turf).
@@ -209,7 +230,7 @@ func ring(role: String, ci: int, ck: int, ro: float, ri_v: float, y0: int, y1: i
 			var ang := atan2(float(c.y), float(c.x))
 			var bl := float(int(ms.get("block", 4)) + 3)
 			var blk := int(floor(((ang + PI) * ro) / bl + (0.5 if (row & 1) == 1 else 0.0)))
-			fill_id(shade(role, blk, row, 3), ci + c.x, y, ck + c.y, ci + c.x, ye, ck + c.y)
+			fill_id(shade(role, blk, row, 3) if not coursed or h(blk, row, 11) < 0.22 else shade(role, 7, row, 3), ci + c.x, y, ck + c.y, ci + c.x, ye, ck + c.y)
 		y = ye + 1
 		row += 1
 
@@ -323,12 +344,18 @@ func light(p: Vector3, col: Color, energy := 1.4, rng := 7.0) -> void:
 	lights.append({"pos": p, "color": col, "energy": energy, "range": rng})
 
 
+## A light in the colour of a role that glows (lamp, ember, glow, crystal): the land's own palette says which, no colour in code.
+func lamp_light(role: String, p: Vector3, energy := 1.4, rng := 7.0) -> void:
+	light(p, pal.color_of(ids(role)[0]).lightened(0.25), energy, rng)
+
+
 func flame(p: Vector3, size_v: float) -> void:
 	flames.append({"pos": p, "size": size_v})
 
 
-func hook(kind: String, p: Vector3) -> void:
-	hooks.append({"kind": kind, "pos": p})
+## `yaw`: which way somebody at it looks (0 = +Z, the front), radians.
+func hook(kind: String, p: Vector3, yaw := 0.0) -> void:
+	hooks.append({"kind": kind, "pos": p, "yaw": yaw})
 
 
 # ------------------------------------------------------------------ passes
@@ -416,9 +443,9 @@ func snow_pass(amount: float) -> void:
 				continue
 			if hot.has(vol.get_voxel(i, t, k)):
 				continue
-			if h(i, k, 19) > amount:
-				continue
-			vol.set_voxel(i, t + 1, k, sid[int(h(i, t, k) * sid.size()) % sid.size()])
+			if h(i / 3, k / 3, 19) > amount:                  # it lies and melts by the clod, not by the grain: a mesh of
+				continue                                       # single voxels cost a wide roof fifty thousand triangles
+			vol.set_voxel(i, t + 1, k, sid[int(h(i / 7, 3, k / 7) * sid.size()) % sid.size()])
 
 
 ## Sand (or ash) drifted against every structure: the dry lands half bury their ruins.
@@ -460,8 +487,9 @@ func char_pass(amount: float) -> void:
 			vol.fill_blob(Vector3(i, t, k), Vector3(4, 5, 4), cid, 0.4, seed_v + q, false)
 
 
-## Footing: whatever touches the ground goes on down into it, so a step in the pad never shows a gap.
-func footing() -> void:
+## Footing: whatever touches the ground goes on down into it, so a step in the pad never shows a gap. `dug`: also what is
+## set into the ground already, a post or a stake, but not as deep as that (it stood on air where a road's bank falls away).
+func footing(dug := false) -> void:
 	var lay := sx * sz
 	var data := vol.get_data()
 	var base := gy * lay
@@ -471,11 +499,18 @@ func footing() -> void:
 			var v := data[row + i]
 			if v != 0 and data[row + i - lay] == 0:
 				vol.fill_column(i, k, maxi(gy - 6, 1), gy - 1, v)
+			elif v != 0 and dug:
+				var low := gy - 1
+				while low > gy - 6 and data[(low - 1) * lay + k * sx + i] != 0:
+					low -= 1
+				if low > maxi(gy - 6, 1):
+					vol.fill_column(i, k, maxi(gy - 6, 1), low - 1, data[low * lay + k * sx + i])
 
 
 ## Keeps only what is joined (6-neighbour) to the ground layer or the canvas floor: no voxel floats. Returns how
-## many were dropped. Cost follows the solid voxels, not the canvas.
-func sweep_floaters() -> int:
+## many were dropped. Cost follows the solid voxels, not the canvas. `land`: the ground's own first free layer a column,
+## where it is not flat (PoiBody): what stands on it there is on the ground too.
+func sweep_floaters(land := PackedInt32Array()) -> int:
 	var data := vol.get_data()
 	var n := data.size()
 	var lay := sx * sz
@@ -495,6 +530,13 @@ func sweep_floaters() -> int:
 					kept[at] = data[at]
 					q[tail] = at
 					tail += 1
+	if land.size() == lay:
+		for col in lay:
+			var at2 := land[col] * lay + col
+			if land[col] > 1 and at2 < n and data[at2] != 0 and kept[at2] == 0:
+				kept[at2] = data[at2]
+				q[tail] = at2
+				tail += 1
 	var head := 0
 	while head < tail:
 		var c := q[head]

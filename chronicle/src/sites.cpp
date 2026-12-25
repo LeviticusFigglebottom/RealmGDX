@@ -39,6 +39,7 @@ struct PlotGeo {
         if (si < w.routes.size()) {
             for (u32 n : w.routes[si]) {
                 const Settlement& o = w.settlements[n];
+                if (!w.places.empty() && n > si && w.place_of(o.id)) continue;   // an old town's streets do not turn to a new place
                 const i64 dx = (i64)o.x - s.x, dz = (i64)o.z - s.z;
                 if (dx || dz) {
                     const Dir d{dx, dz, lim2 * ((i128)dx * dx + (i128)dz * dz)};
@@ -596,6 +597,7 @@ void World::site_event(const Event& e) {
     case EK_TIER_CHANGE: case EK_FIREBREAK_CUT: case EK_FIRE_CONTAINED: case EK_BUILDING_BURNED: case EK_REBUILT: case EK_SACKED:
         physical = true; break;
     case EK_FIRE_STARTED: case EK_SETTLEMENT_CAPTURED: case EK_COLONY_FOUNDED: case EK_COLONY_JOINED:
+    case EK_PLACE_FOUNDED: case EK_PLACE_RAIDED: case EK_PLACE_HELD:
         physical = false; break;
     default: return;
     }
@@ -682,6 +684,12 @@ const char* event_kind_token(u16 k) {
     case EK_FLOOD: return "flood";
     case EK_SHIPWRECK: return "shipwreck";
     case EK_RITE: return "rite";
+    case EK_PLACE_FOUNDED: return "place_founded";
+    case EK_HOUSEHOLD_CAME: return "household_came";
+    case EK_HOUSEHOLD_LEFT: return "household_left";
+    case EK_PLACE_RAIDED: return "place_raided";
+    case EK_PLACE_HELPED: return "place_helped";
+    case EK_PLACE_HELD: return "place_held";
     default: return "event";
     }
 }
@@ -703,6 +711,7 @@ bool site_descriptor(const World& w, EntityId sid, SiteDescriptor& d) {
     i64 half = std::max<i64>(std::max<i64>((i64)f[2] - s.x, (i64)s.x - f[0]), std::max<i64>((i64)f[3] - s.z, (i64)s.z - f[1])) + PLOT_VOX;
     for (u32 n : w.routes[id_index(sid)]) {
         const Settlement& o = w.settlements[n];
+        if (!w.places.empty() && n > id_index(sid) && w.place_of(o.id)) continue;   // as PlotGeo: its streets stay as they were
         i64 dx = (i64)o.x - s.x, dz = (i64)o.z - s.z;
         u64 len = isqrt_u64((u64)(dx * dx + dz * dz));
         if (!len) continue;

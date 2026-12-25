@@ -51,7 +51,14 @@ func _test_all_37_biomes_4_seasons() -> void:
 	var loaded := sim.biome_ids()
 
 	_check(canonical.size() == 37, "canonical_biome_count_37", "got=%d" % canonical.size())
-	_check(loaded.size() == 37, "weather_sim_loaded_all_37_biomes", "got=%d" % loaded.size())
+	# Every land in the data, by name: the 37, and with the open country its own (data/world/region_biomes), all of them or none.
+	var country := DirAccess.get_files_at(DataRoot.path("world/region_biomes"))
+	var own := Array(country).filter(func(x: String) -> bool: return x.ends_with(".json")).map(func(x: String) -> String: return x.get_basename())
+	var missing := Array(canonical).filter(func(id: String) -> bool: return not loaded.has(id))
+	var more := loaded.filter(func(id: String) -> bool: return not canonical.has(id))
+	var strange := more.filter(func(id: String) -> bool: return not own.has(id))
+	_check(missing.is_empty() and strange.is_empty() and (more.is_empty() or more.size() == own.size()), "weather_sim_loaded_every_land_in_the_data",
+		"missing=%s strange=%s of the country's %d: %d" % [missing, strange, own.size(), more.size()])
 
 	var profile_checks := 0
 	var markov_rows_checked := 0

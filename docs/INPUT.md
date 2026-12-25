@@ -5,12 +5,12 @@
 
 **Files:**
 
-- `data/input/actions.json` — single canonical action table (131 actions across 4 contexts and 9 groups; 122 until
+- `data/input/actions.json` — single canonical action table (136 actions across 4 contexts and 9 groups; 122 until
   WS4 added `open_chronicle_book` and `open_worldline`, 125 with prod-mount `call_horse`, 127 with b-pad
   `menu_scroll_up` / `menu_scroll_down`, 2026-12-16, 131 with the P5 war band's shouted orders `warband_follow` (F2),
   `warband_hold` (F3), `warband_charge` (F4) and `warband_fall_back` (F6), 132 with Stage 3's `open_ledger` (`\`, the
   Realm Ledger), and 130 once Stage 3 dropped `cast_touch` (one cast: `cast_bolt` or the staff's attack is a touch up
-  close and a bolt further off) and the developer `debug_toggle_hints`. `--check-boot` prints, since the quick bar added `use_quick_item` (2026-12-21), `input=131/131 prefs=43`).
+  close and a bolt further off) and the developer `debug_toggle_hints`. `--check-boot` prints, since the quick bar added `use_quick_item` (2026-12-21) and `dig_tool` (`[`, a spade or pick in hand) and `build_mode` (`]`, 2026-12-23), `input=133/133 prefs=43`; 136 with the map's `map_closer`, `map_farther` and `map_to_me`, 2026-12-24).
 - `tools/input_lint/input_lint.py` — schema validator (including same-context key and gamepad collision checks) and
   GDScript raw-key scanner (`KEY_*` / `MOUSE_BUTTON_*` outside the designated input layer).
 - `tools/input_lint/tests/test_input_lint.py` — pytest suite covering schema rules, collision checks, and raw-key scanning.
@@ -141,6 +141,7 @@ Every action entry in `actions[]` declares:
 | `call_horse` | Call Horse | `KEY_H` | `JOY_BUTTON_TOUCHPAD` | `press` | no | yes | Whistle for your horse; she comes over the ground (lane prod-mount, `valley_mounts.gd`). Default H since the 2026-12-16 lead decision (was Backslash). Mount/dismount = `interact`, gallop = `sprint` |
 | `steal` | Pickpocket / Take Owned Item | `KEY_T` | — | `press` | no | yes | Lift purse / strongbox takings (`inn_evening.gd`) |
 | `rest_wait` | Rest / Pass Time | `KEY_N` | — | `press` | no | yes | Request time compression (`inn_evening.gd`) |
+| `build_mode` | Build | `KEY_BRACKETRIGHT` | `LB + R3` | `press` | no | yes | With a mallet and a saw: choose a piece to build, again to put the tools away. While they are out `attack` / `interact` set it, `stance_cycle` turns it, `swap_weapon` takes the next, `shove` takes one down (`scenes/valley/dg/valley_works.gd`) |
 | `companion_order` | Companion Order | `KEY_Z` | — | `press` | no | yes | Hold / Follow / Charge (G-23, `input_modes.json`) |
 
 #### Screens, help & saves (`group: ui`)
@@ -181,7 +182,7 @@ Every action entry in `actions[]` declares:
 
 ---
 
-### 2.3 Context: `menu` (12 actions, plus `map_select_site`)
+### 2.3 Context: `menu` (12 actions, plus the map page's `map_select_site`, `map_closer`, `map_farther`, `map_to_me`)
 
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
@@ -197,6 +198,9 @@ Every action entry in `actions[]` declares:
 | `menu_tertiary` | Menu Tertiary Action | `KEY_F` | `JOY_BUTTON_Y` | `press` | no | yes | Equip / filter / pin |
 | `menu_scroll_up` | Menu Scroll Up / Previous Folio | `KEY_PAGEUP` | `JOY_AXIS_RIGHT_Y_NEG` | `press` | no | yes | Scroll a text page up; the Chronicle Book turns back a folio (b-pad, `ui/kit/pad_nav.gd`) |
 | `menu_scroll_down` | Menu Scroll Down / Next Folio | `KEY_PAGEDOWN` | `JOY_AXIS_RIGHT_Y_POS` | `press` | no | yes | Scroll a text page down; the Chronicle Book turns on a folio (b-pad) |
+| `map_closer` | Map: Closer | `KEY_EQUAL`, `KEY_KP_ADD` | `JOY_AXIS_TRIGGER_RIGHT` | `press` | no | yes | The map page's chart, about its middle |
+| `map_farther` | Map: Farther | `KEY_MINUS`, `KEY_KP_SUBTRACT` | `JOY_AXIS_TRIGGER_LEFT` | `press` | no | yes | Out to the whole land |
+| `map_to_me` | Map: Back to You | `KEY_H` | `JOY_BUTTON_LEFT_STICK` | `press` | no | yes | The chart goes back to where the player stands |
 
 ---
 

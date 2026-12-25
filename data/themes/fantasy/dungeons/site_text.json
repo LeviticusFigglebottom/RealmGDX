@@ -5,6 +5,84 @@
  "doc": "Names and lines for site dungeons (game/world/dungeons/site/site_dungeon_story.gd). Every id kinds.json uses has text here (the story test lints it). Tokens: {name} the dungeon's proper name, {near} the nearest settlement's name, {place} that name or a place name from the builder culture's grammar, {faction} who holds it now, {boss} the boss's species name, {reward} the boss reward's name, {culture} / {culture_adj} the builders (cultures/<id>.json display), {breacher} who broke in later, {years} / {years_event} a phrase for how long ago, {kind}, {entrance}. Name patterns also use {Adj} {Noun} {given} {epithet} {beast}. Tone: dark for crypts, lairs and cults, regal for holds and temples, plain otherwise; whimsical, never cartoony.",
  "default_culture": "hearthfolk",
  "kinds": {
+  "geode": {
+   "name": "geode",
+   "a_name": "a geode",
+   "tone": "plain",
+   "short": "A hollow stone as big as a hill, dull without and lit within, cracked open.",
+   "nouns": [
+    "Geode",
+    "Hollow",
+    "Druse",
+    "Stone",
+    "Vugs",
+    "Crystal Halls"
+   ],
+   "adjs": [
+    "Singing",
+    "Split",
+    "Violet",
+    "Shut",
+    "Glittering",
+    "Many-Faced",
+    "Humming",
+    "Bright",
+    "Cracked",
+    "Listening"
+   ]
+  },
+  "ziggurat": {
+   "name": "ziggurat",
+   "a_name": "a ziggurat",
+   "tone": "regal",
+   "short": "A stepped mount under a forest, raised to keep the count of days. It is dry inside, and cold, and swept.",
+   "nouns": [
+    "Mount",
+    "Terraces",
+    "Stair",
+    "House of Days",
+    "Pyramid",
+    "Steps"
+   ],
+   "adjs": [
+    "Counted",
+    "Rooted",
+    "Jaguar",
+    "Sun-Shut",
+    "Feathered",
+    "Unfinished",
+    "Hundred-Step",
+    "Vine-Held",
+    "Noon",
+    "Patient"
+   ]
+  },
+  "blight": {
+   "name": "blight heart",
+   "a_name": "a blight heart",
+   "tone": "grave",
+   "short": "A hollow under dead ground, and in it the thing the sickness grows from.",
+   "nouns": [
+    "Root",
+    "Rot",
+    "Hollow",
+    "Canker",
+    "Gall",
+    "Sump"
+   ],
+   "adjs": [
+    "Sick",
+    "Black",
+    "Weeping",
+    "Swollen",
+    "Sour",
+    "Creeping",
+    "Husked",
+    "Warm",
+    "Unhallowed",
+    "Sallow"
+   ]
+  },
   "barrow": {
    "name": "barrow",
    "short": "A grave-mound of an old chieftain, its passages lined with the honoured dead.",
@@ -756,9 +834,57 @@
   "library_door": {
    "name": "the library door",
    "line": "A carved door in a sunken court, its stone books open on the lintel and a reader's bell beside it."
+  },
+  "sink_pit": {
+   "name": "the sinkhole",
+   "line": "The ground has simply gone, all at once and in a circle; ledges wind down past ferns to a river that comes out of the dark and goes back into it."
+  },
+  "buried_street": {
+   "name": "the buried street",
+   "line": "A blue dome and a leaning tower stand up out of the sand, and between two housefronts the old street still goes down to somebody's door."
+  },
+  "ziggurat_door": {
+   "name": "the pyramid door",
+   "line": "The forest has climbed the terraces and stopped at the door, under a stone face that was carved to be looked at from below."
+  },
+  "geode_mouth": {
+   "name": "the split geode",
+   "line": "A dull boulder the size of a house has cracked open, and inside it is all violet and teeth."
+  },
+  "bone_chapel": {
+   "name": "the bone chapel",
+   "line": "Rows of skulls look out of a whitewashed wall. Someone dusts them, and trims the hedge."
+  },
+  "black_tower": {
+   "name": "the black tower",
+   "line": "A black tower, thin as a finger, with one blue light near the top and nobody ever seen carrying it."
+  },
+  "altar_ring": {
+   "name": "the altar ring",
+   "line": "Dark stones lean in round a slab as if to hear better. The candles are new; behind them a stair goes down under a lintel."
+  },
+  "blight_crater": {
+   "name": "the blighted hollow",
+   "line": "Nothing grows here but the thing in the middle, and every dead tree is bent as far away from it as it could get."
+  },
+  "lava_tube_mouth": {
+   "name": "the lava tube",
+   "line": "The old lava left a tunnel behind it, as round as a barrel. Its roof has come down at this end, and further in the cracks are still lit."
   }
  },
  "factions": {
+  "crystal_brood": {
+   "name": "the crystal's brood",
+   "short": "Things the stone has grown: they stand like crystals until a step rings through the floor."
+  },
+  "day_keepers": {
+   "name": "the keepers of days",
+   "short": "Priests in masks who never stopped counting. After dark some of them put down the mask and go on four feet."
+  },
+  "blighted": {
+   "name": "the blighted",
+   "short": "What drank from the black root and did not die of it: hounds, the dead of a sick village, worse."
+  },
   "restless_dead": {
    "name": "the restless dead",
    "short": "The dead of this place have not finished with it."
@@ -857,6 +983,51 @@
   }
  },
  "purposes": {
+  "split_rind": "Split Rind",
+  "geode_rift": "Geode Rift",
+  "crystal_gallery": "Crystal Gallery",
+  "singing_chamber": "Singing Chamber",
+  "prospectors_drift": "Prospectors' Drift",
+  "druse_pocket": "Druse Pocket",
+  "gem_vug": "Gem Vug",
+  "prospectors_camp": "Prospectors' Camp",
+  "tuning_crystal": "Tuning Crystal",
+  "hollow_heart": "Hollow Heart",
+  "black_vug": "Black Vug",
+  "shard_slope": "Shard Slope",
+  "deep_seam": "Deep Seam",
+  "standing_crystal": "Standing Crystal",
+  "upper_doorway": "Upper Doorway",
+  "great_stair": "Great Stair",
+  "calendar_hall": "Calendar Hall",
+  "offering_terrace": "Offering Terrace",
+  "jaguar_hall": "Hall of Jaguars",
+  "day_keepers_cells": "Day-Keepers' Cells",
+  "rooted_hall": "Rooted Hall",
+  "ball_court": "Ball Court",
+  "incense_cell": "Incense Cell",
+  "jade_store": "Jade Store",
+  "regalia_room": "Regalia Room",
+  "shutter_winch": "Shutter Winch",
+  "sun_shrine": "Sun Shrine",
+  "first_shrine": "First Shrine",
+  "terrace_flight": "Terrace Flight",
+  "under_stair": "Under-Stair",
+  "star_shaft": "Star Shaft",
+  "sunken_mouth": "Sunken Mouth",
+  "burst_root_hall": "Burst Root Hall",
+  "sick_garden": "Sick Garden",
+  "black_pool": "Black Pool",
+  "husk_row": "Husk Row",
+  "boil_nook": "Boil Nook",
+  "plague_cart": "Plague Cart",
+  "healers_post": "Healers' Post",
+  "root_knot": "Root Knot",
+  "heart_chamber": "Heart Chamber",
+  "clean_spring": "Clean Spring",
+  "root_way": "Root Way",
+  "sunk_way": "Sunk Way",
+  "buried_house": "Buried House",
   "ablution_pool": "Ablution Pool",
   "adit_mouth": "Adit Mouth",
   "air_pocket": "Air Pocket",
@@ -1266,6 +1437,48 @@
  },
  "names": {
   "patterns": {
+   "geode": [
+    [
+     "the {Adj} {Noun}",
+     4
+    ],
+    [
+     "the {Adj} {Noun} of {place}",
+     3
+    ],
+    [
+     "{place} {Noun}",
+     1
+    ]
+   ],
+   "ziggurat": [
+    [
+     "the {Adj} {Noun} of {place}",
+     4
+    ],
+    [
+     "the {Adj} {Noun}",
+     4
+    ],
+    [
+     "the {Noun} of {place}",
+     1
+    ]
+   ],
+   "blight": [
+    [
+     "the {Adj} {Noun} of {place}",
+     4
+    ],
+    [
+     "the {Adj} {Noun}",
+     3
+    ],
+    [
+     "{place} {Noun}",
+     1
+    ]
+   ],
    "default": [
     [
      "the {Adj} {Noun} of {place}",
@@ -2543,6 +2756,20 @@
      "a lode-stone that pulls toward silver"
     ]
    },
+   "ziggurat": {
+    "low": [
+     "a clay dog that was meant to show somebody the way",
+     "a string of days: knotted cord, a bead for every feast"
+    ],
+    "mid": [
+     "a mask of the sun, in gold leaf over fig wood",
+     "an obsidian mirror that shows the room a little earlier"
+    ],
+    "high": [
+     "the peg of the great calendar, solid jade, warm to the hand",
+     "the jaguar throne-cloth of the first {culture_adj} day-keeper"
+    ]
+   },
    "sunken_temple": {
     "low": [
      "a pearl-eyed idol the size of a hand",
@@ -2785,6 +3012,48 @@
    }
   },
   "cache": {
+   "geode": {
+    "low": [
+     "a prospector's roll of small clear stones",
+     "a chisel with a good edge still on it"
+    ],
+    "mid": [
+     "a clear point as long as a hand, wrapped in felt",
+     "a foreman's purse, and the week's wages in it"
+    ],
+    "high": [
+     "the heart crystal of the hollow, which hums when it is lifted",
+     "a crown of points, grown and not made"
+    ]
+   },
+   "ziggurat": {
+    "low": [
+     "a stopped jar of honey, good yet, and three jade beads",
+     "a bundle of green feathers and an obsidian knife"
+    ],
+    "mid": [
+     "an ear of maize in jade, every grain cut",
+     "a robber's sack from an older robbery, never carried out"
+    ],
+    "high": [
+     "a jaguar in black stone with gold for its spots",
+     "the plumed crown they only took out for the last day of the count"
+    ]
+   },
+   "blight": {
+    "low": [
+     "a healer's bag, the bottles whole",
+     "a week's linen and a little silver"
+    ],
+    "mid": [
+     "the parish chest that paid for the healers",
+     "a warder's staff, green yet"
+    ],
+    "high": [
+     "the ward stone that was meant to go down first",
+     "a bishop's ring, sent for luck, never fetched back"
+    ]
+   },
    "default": {
     "low": [
      "a cache of rope, lamp oil and hard biscuit",

@@ -30,6 +30,7 @@ const _People = preload("res://people/valley_people.gd")
 const SCHEMA_VERSION := 1
 const TICKS_PER_DAY := 1440
 const VOX_PER_M := 16.0
+const WALK_M_PER_MIN := 80.0
 ## One named, familiar face per this many of the town's levied (the rest are "and N others").
 const LEVY_PER_FAMILIAR := 8
 ## Belorgard's residents who can be called up: their store `job` and an able age band. Not the clerk: who keeps the roll stays
@@ -361,9 +362,13 @@ static func _dist_vox(a: Dictionary, b: Dictionary) -> float:
 	return Vector2(float(int(a.get("x", 0)) - int(b.get("x", 0))), float(int(a.get("z", 0)) - int(b.get("z", 0)))).length()
 
 
-static func _dist_text(vox: float) -> String:
-	var m := vox / VOX_PER_M
-	return "%d m" % int(roundf(m / 10.0) * 10.0) if m < 1000.0 else "%.1f km" % (m / 1000.0)
+## A way as people on foot count it (QA AUDIT_9: "They come to Elorthas, 730 m away"), eight hours of it to a day.
+func _dist_text(vox: float) -> String:
+	var minutes := vox / VOX_PER_M / WALK_M_PER_MIN
+	var hours := roundi(minutes / 60.0)
+	var key := "few" if minutes < 8.0 else "quarter" if minutes < 22.0 else "half" if minutes < 45.0 else "hour" if hours <= 1 else "hours" if hours < 7 else "day" if hours < 13 else "days"
+	var words: Dictionary = _texts().get("dist", {})
+	return String(words.get(key, "")).format({"n": hours if key == "hours" else roundi(hours / 8.0)})
 
 
 func _watch_reach(w: _World, valley_sid: int, vrealm: int, now: int, ongoing: bool, out: Dictionary) -> int:
@@ -492,7 +497,7 @@ func levied_keepers() -> Array[String]:
 	var by_key := {}
 	for id: int in (st.get(&"extra") as Dictionary):
 		var ex: Dictionary = st.extra[id]
-		if String(ex.get("job", "")) in ["merchant", "weaver", "broker", "caravaner"] and String(absent_keys.get(String(ex.get("key", "")), "")) == "levy":
+		if String(ex.get("job", "")) in STALL_JOBS and String(absent_keys.get(String(ex.get("key", "")), "")) == "levy":
 			by_key[String(ex["key"])] = String(st.call(&"display_name", id))
 	var ks := by_key.keys()
 	ks.sort()

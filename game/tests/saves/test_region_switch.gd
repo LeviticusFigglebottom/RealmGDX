@@ -44,8 +44,8 @@ func _run() -> void:
 func _round_trip(tmp: String, plant: bool) -> void:
 	# A journey begun today.
 	var lv: LivingValley = await Lib.open(self, tmp, {"seed": 7})
-	_ok(lv.world.region != null and lv.session.country_rev == RegionSwitch.NEW_JOURNEYS, "a new journey stands in the country (number %d)" % lv.session.country_rev)
-	_ok(int(lv.journey_state().get(RegionSwitch.KEY, -9)) == RegionSwitch.NEW_JOURNEYS, "and takes the number along to other scenes")
+	_ok(lv.world.region != null and lv.session.country_rev == RegionSwitch.for_new(), "a new journey stands in the country (number %d)" % lv.session.country_rev)
+	_ok(int(lv.journey_state().get(RegionSwitch.KEY, -9)) == RegionSwitch.for_new(), "and takes the number along to other scenes")
 	_ok(DataRoot.country_on(), "the lists know the country's lands")
 	var stood := lv.player_actor.global_position
 	var bounds := lv.world.world_bounds
@@ -119,7 +119,7 @@ func _old(lv: LivingValley, name: String) -> void:
 
 
 func _numbers() -> void:
-	_ok(RegionSwitch.for_new() == RegionSwitch.NEW_JOURNEYS, "a new journey gets number %d" % RegionSwitch.NEW_JOURNEYS)
+	_ok(RegionSwitch.for_new() == (RegionSwitch.WIDE if OS.get_environment("REALM_COUNTRY") == "wide" else RegionSwitch.NEW_JOURNEYS), "a new journey gets number %d" % RegionSwitch.for_new())
 	_ok(RegionSwitch.of_save(RegionSwitch.UNSAID, false) == RegionSwitch.NONE, "a save without the number stays in the old valley")
 	_ok(RegionSwitch.of_save(RegionSwitch.UNSAID, true) == RegionSwitch.NEAR, "unless its journey had laid the country already")
 	_ok(RegionSwitch.of_save(RegionSwitch.NONE, true) == RegionSwitch.NONE and RegionSwitch.of_save(3, false) == 3, "a number that is said holds")

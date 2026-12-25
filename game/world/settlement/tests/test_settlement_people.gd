@@ -77,7 +77,8 @@ func _run() -> void:
 				idle.append("seed %d %s (%s, %s) %s" % [d.seed_val, rec["id"], rec["tier"], rec["trade"], rec["misses"]])
 			for b: Dictionary in rec["buildings"]:
 				if String(b["role"]) == "home":
-					homes_ok = homes_ok and hh_b.has(String(b["id"]))
+					# Cloud X roles: up to three stand empty for sale; those and only those have nobody.
+					homes_ok = homes_ok and hh_b.has(String(b["id"])) != (c1["vacant"] as Array).has(String(b["id"])) and (c1["vacant"] as Array).size() <= 3
 				elif String(b["role"]) == "work":
 					work_ok = work_ok and worked.has(String(b["id"]))
 				elif String(b["role"]) == "inn":
@@ -102,7 +103,7 @@ func _run() -> void:
 			for l: String in lines:
 				talk_n = talk_n and not l.contains("#")
 	_ok(det, "cast is deterministic (same hash twice), %d residents over %d valleys" % [n_res, designs.size()])
-	_ok(homes_ok, "every home building has a household")
+	_ok(homes_ok, "every home building has a household, but for the few that are for sale")
 	_ok(work_ok, "every work building has at least one worker")
 	_ok(idle.is_empty(), "every place has its trade's own workplace %s" % " | ".join(idle))
 	_ok(sched_ok, "every schedule place exists in the record; every resident is named and housed")

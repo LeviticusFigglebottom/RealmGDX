@@ -99,7 +99,10 @@ func _run() -> void:
 		for m: RegExMatch in key_re.search_all(text):
 			if path.ends_with("l10n_runtime_bridge.gd") and not m.get_string(1).begins_with("screen.l10n."):
 				continue
-			if not strings.has_key(m.get_string(1)):
+			var asked := m.get_string(1)
+			if asked.ends_with("_") and not strings.keys_with_prefix(asked).is_empty():
+				continue                    # the beginning of keys an id completes ("screen.crime.tab_" + tab)
+			if not strings.has_key(asked):
 				missing.append(m.get_string(1))
 		_ok(missing.is_empty(), "%s asks only for keys in the table %s" % [path.get_file(), str(missing)])
 	# The seat words a player sees.

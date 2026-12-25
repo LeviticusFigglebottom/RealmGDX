@@ -15,6 +15,8 @@ python3 -I -B tools/theme_lint/theme_lint.py branches   # B5 hard gate (T03), ab
 - **noun / rule:** a word from `terms.json` (groups structure, role, item, species = noun; currency, feudal,
   tech = rule) inside a string literal, matched whole (`_ - / .`, digits and spaces separate words).
   Grow the list in `terms.json`, not in the script.
+  A literal that is a key of `game/ui/strings/en_ui.json` is no finding: the words stand in the table, and a theme
+  says its own in `words/ui.json`.
 - **palette:** a non-grey `"#rrggbb[aa]"` literal or a numeric `Color(...)`, `Color8(...)`, `Color.html(...)`.
 - **path:** a literal holding `themes/fantasy` or exactly `"fantasy"`.
 - **branch:** a theme id compared with a string literal (`theme_id == "x"`, `== "fantasy"`, `match theme_id`).
