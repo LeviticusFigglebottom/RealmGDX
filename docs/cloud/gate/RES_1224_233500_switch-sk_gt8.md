@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-sk_gt8 (part, 17 to come, 01:31 UTC, by GT8)
+# Result 1224_233500_switch-sk_gt8 (part, 14 to come, 01:35 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -15,7 +15,10 @@
 | test_sk_lore_keys | PASS | 0 | 31 | 0 | 0 |
 | test_sk_magic_bodies | PASS | 0 | 236 | 0 | 1 |
 | test_sk_magic_bodies_keys | PASS | 0 | 60 | 0 | 0 |
+| test_sk_magic_core | PASS | 0 | 289 | 0 | 1 |
+| test_sk_magic_foes | PASS | 0 | 334 | 0 | 1 |
 | test_sk_magic_foes_keys | PASS | 0 | 54 | 0 | 0 |
+| test_sk_magic_law | PASS | 0 | 291 | 0 | 1 |
 
 **test_sk_balance (REALM_REGION=0)** (rc=1, 140 s)
 ```
@@ -96,7 +99,19 @@ SK lore keys: 16/16 checks passed
 ```
 ```
 
+**test_sk_magic_core** (rc=0, 289 s)
+```
+```
+
+**test_sk_magic_foes** (rc=0, 334 s)
+```
+```
+
 **test_sk_magic_foes_keys** (rc=0, 54 s)
+```
+```
+
+**test_sk_magic_law** (rc=0, 291 s)
 ```
 ```
 
