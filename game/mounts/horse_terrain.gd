@@ -12,6 +12,8 @@ func _init(p_world: Object = null) -> void:
 
 ## Walkable ground height at (x, z) in metres.
 func ground_y(x: float, z: float) -> float:
+	if world != null and world.has_method(&"stand_y_at"):
+		return float(world.call(&"stand_y_at", x, z))          # (ice bears her too: cloud SK magic)
 	if world != null and world.has_method(&"ground_y_at"):
 		return float(world.call(&"ground_y_at", x, z))
 	return 0.0
@@ -22,6 +24,17 @@ func water_y(p: Vector3) -> float:
 	if world != null and world.has_method(&"query_water_y"):
 		return float(world.call(&"query_water_y", p))
 	return -INF
+
+
+## How the water runs at `p` (m/s, flat); ZERO where it stands.
+func current(p: Vector3) -> Vector3:
+	return world.call(&"river_current", p) as Vector3 if world != null and world.has_method(&"river_current") else Vector3.ZERO
+
+
+## Why a ridden horse will not swim the water at `p`: &"deep" (nothing said for it: she keeps to where she can stand), &"wide"
+## or &"flood"; &"" she will.
+func swims(p: Vector3) -> StringName:
+	return world.call(&"horse_swims", p) as StringName if world != null and world.has_method(&"horse_swims") else &"deep"
 
 
 ## True on a road bed (VoxelTerrainField.road_edge_at <= 0: inside the road's edge).

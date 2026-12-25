@@ -42,7 +42,7 @@ void vertex() {
 	river_d = deep_color;
 	river_c = river_clarity;
 	if (river && region_look) {
-		river_c = look_water(INV_VIEW_MATRIX[3].xz, river_s, river_d).x;
+		river_c = look_water(INV_VIEW_MATRIX[3].xyz, river_s, river_d).x;
 	}
 }
 

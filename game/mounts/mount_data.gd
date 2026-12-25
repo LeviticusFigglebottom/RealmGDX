@@ -31,7 +31,7 @@ static func horse(id: String) -> Dictionary:
 	for h_v: Variant in (doc().get("horses", []) as Array):
 		if String((h_v as Dictionary).get("id", "")) == id:
 			return h_v as Dictionary
-	return {}
+	return HorseStock.horse(id)          # cloud WE: the others, sold or somebody's (data/ai/horse_goods.json)
 
 
 static func horse_ids() -> Array[String]:

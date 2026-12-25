@@ -2,6 +2,8 @@ extends "res://world/region/tools/nature_tour.gd"
 ## Every biome seen on a real screen: one near picture and one wide one of each, by the hour that suits it. Six starts bring
 ## all of them (GROUPS); a start's land is asked for with its own knobs, so each biome of the group has room in it.
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/biome_tour.gd -- group=<0..5> out=<dir> [ids=a,b] [dry=1]
+## road=1 takes a third picture of each: its road from a walker's eye, where the land has one. nowide=1 leaves the wide one out.
+## snowroad=1 takes the two roads of the land on which most snow lies.
 ## dry=1 names the places and takes no picture (headless). "MISS <id>" is a biome of the group that the land did not get.
 ## Group 5 stands on the coast in the registry, and an inland valley has none: it needs a data folder in which those five
 ## ask for no coast (REALM_DATA_DIR); no player meets them as the game is, and its pictures say so in their names.
@@ -36,6 +38,7 @@ const PLACES := {
 
 var _group: Array = GROUPS[0]
 var _dry := false
+var _hour := -1.0
 var _made_up := false
 
 
@@ -61,6 +64,8 @@ func _run() -> void:
 func _water_shots(d: RegionDesign, _n: int) -> Array:
 	var only: PackedStringArray = []
 	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("hour="):             # all at this hour, instead of the one that suits each
+			_hour = a.trim_prefix("hour=").to_float()
 		if a.begins_with("ids="):
 			only = a.substr(4).split(",", false)
 	var by := {}                              # "biome|kind" -> shot
@@ -71,12 +76,22 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 		if nm.ends_with("_eye"):
 			by["%s|open" % nm.trim_suffix("_eye")] = s
 	_bank_shots(d, by)
+	var road := OS.get_cmdline_user_args().has("road=1")
+	var nowide := OS.get_cmdline_user_args().has("nowide=1")
 	var out: Array = []
 	for id: String in _group:
 		if not only.is_empty() and not only.has(id):
 			continue
 		var p: Array = PLACES[id]
-		for wide: bool in [false, true]:
+		if road:
+			var w: Dictionary = by.get("%s|walk" % id, {})
+			if w.is_empty():
+				print("biome_tour: MISS a road in %s" % id)
+			else:
+				out.append({"name": "%s_road" % id, "at": w["at"], "look": w["look"], "hour": p[2] if _hour < 0.0 else _hour, "h": EYE_WALK, "lh": 0.4, "note": "road %s" % w["note"]})
+				if _dry:
+					print("biome_tour: PLACE %s_road at %s look %s" % [id, w["at"], w["look"]])
+		for wide: bool in ([false] if nowide else [false, true]):
 			var kind := ""
 			for k: String in [String(p[1 if wide else 0]), "open" if wide else "inside", "edge", "meadow", "open"]:
 				if by.has("%s|%s" % [id, k]):
@@ -92,12 +107,54 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 				var u := (to - at).normalized()
 				at -= u * (12.0 if kind != "water" else 4.0)
 				to = at + u * 75.0
-			var row := {"name": "%s%s_%s" % ["NOT_IN_GAME_" if _made_up else "", id, "wide" if wide else "near"], "at": at, "look": to, "hour": p[2],
+			var row := {"name": "%s%s_%s" % ["NOT_IN_GAME_" if _made_up else "", id, "wide" if wide else "near"], "at": at, "look": to, "hour": p[2] if _hour < 0.0 else _hour,
 				"h": float(p[3]) if wide else EYE_WALK, "lh": 2.0 if wide else 1.4, "note": "%s %s" % [kind, s.get("note", "")]}
 			out.append(row)
+			if wide and kind == "water":            # and from a height, over where the shown blocks end
+				var up := row.duplicate()
+				up.merge({"name": "%s_high" % id, "h": 34.0, "look": at + (to - at) * 2.4, "lh": 0.0}, true)
+				out.append(up)
 			if _dry:
 				print("biome_tour: PLACE %s at %s look %s hour %.1f %s" % [row["name"], at, to, p[2], row["note"]])
+	if OS.get_cmdline_user_args().has("bank=1"):       # and on a bank of each, along its water
+		for id2: String in _group:
+			var b: Dictionary = by.get("%s|water" % id2, {})
+			if not b.is_empty() and (only.is_empty() or only.has(id2)):
+				out.append({"name": "%s_bank" % id2, "at": b["at"], "look": b["look"], "hour": PLACES[id2][2] if _hour < 0.0 else _hour, "h": EYE_WALK + 1.0, "lh": 0.2, "note": b["note"]})
+	if OS.get_cmdline_user_args().has("snowroad=1"):
+		out = _snow_roads(d) + out
 	return [] if _dry else out
+
+
+## The snowiest thirty metres of road of each biome, the two with the most, from a walker's eye looking along them.
+func _snow_roads(d: RegionDesign) -> Array:
+	var best := {}
+	for id: Variant in d.road_splines:
+		var poly: PackedVector2Array = d.road_splines[id]
+		for i in range(4, poly.size() - 8, 2):
+			var p := poly[i]
+			if maxf(absf(p.x), absf(p.y)) < 330.0 or maxf(absf(p.x), absf(p.y)) > d.half - 90.0 or d.pads_height(p.x, p.y, -999.0) != -999.0:
+				continue
+			var j := i
+			while j < poly.size() - 1 and poly[j].distance_to(p) < 30.0:
+				j += 1
+			var lies := 0.0
+			for k in range(i, j + 1):
+				for off: Vector2 in [Vector2(2.6, 0), Vector2(-2.6, 0), Vector2(0, 2.6), Vector2(0, -2.6)]:
+					var q := poly[k] + off
+					lies += _rg.look.snow_at(q.x, d.design_height(q.x, q.y), q.y, 1) / (4.0 * float(j + 1 - i))
+			var b := d.biome_at(p.x, p.y)
+			if lies > float((best.get(b, [0.05]) as Array)[0]):
+				best[b] = [lies, p, poly[j]]
+	var ks := best.keys()
+	ks.sort_custom(func(a: String, b: String) -> bool: return float(best[a][0]) > float(best[b][0]))
+	var out: Array = []
+	for k: String in ks.slice(0, 2):
+		var r: Array = best[k]
+		out.append({"name": "%s_snowroad" % k, "at": r[1], "look": r[2], "hour": DAY if _hour < 0.0 else _hour, "h": EYE_WALK, "lh": 0.4, "note": "snow %.2f" % float(r[0])})
+		if _dry:
+			print("biome_tour: PLACE %s_snowroad at %s look %s snow %.2f" % [k, r[1], r[2], r[0]])
+	return out
 
 
 ## A dry stand on a bank with water along the view, one for each biome of the land, in its purest reach.

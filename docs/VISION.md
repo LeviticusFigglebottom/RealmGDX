@@ -106,7 +106,7 @@ A preset passes a band when at most one of its ten seeds misses it.
 | No stall | Events per year in each later window ≥ 40% of the year 10–50 rate; at least 1 war, fallen realm or succession per century window. | Something must keep happening. |
 | You matter | At year 100, at least half the seeds show a small cause changed who rules or which realm holds which town (≥ 2%); the same for the player's first year alone and for a ruler's war alone. | A cause, and a player, must reach beyond their own street. |
 | No blow-up | At year 100, the median small cause moves population ≤ 25%, effective realms ≤ 40% (relative) and the top realm's share ≤ 0.25. | It changes the particulars, not the world's character. |
-| Markets move | From year 100: at most half of all (town, good) prices sit below 60% of the good's base, and at most half the towns hold tools at the price floor (≤ 30%). | Pinned prices make trade, caravans and livelihoods meaningless (P8). |
+| Markets move | From year 100: at most half of all (town, good) prices sit below 60% of the good's base, and at most half the towns hold tools at the price floor (≤ 30%). The ceiling likewise (≥ 3.7 times the base): at years 2, 6 and 10, while a journey opens, at most 40% of all prices stand there; from year 100 at most 25%, and no good stands there in more than half the towns. | Pinned prices, low or high, make trade, caravans and livelihoods meaningless (P8), and a want every town shares makes every preset alike. |
 
 ### 4.3 Where it stands (2026-12-21)
 
@@ -120,6 +120,10 @@ A preset passes a band when at most one of its ten seeds misses it.
 | Classic map, `politics.model = living`, the economy as it was (with the markets band) | see `docs/WORLD_VITALITY.md` |
 | **Now, what New Journey makes (classic map, `politics.model = living`, `economy.model = living`)** | **6 of 6** |
 
+- **Prices at the ceiling, found and fixed (2026-12-23, run AA).** New Journey's worlds opened with about half of all prices
+  pinned at four times their worth, the same in every preset; a band now holds the ceiling as it holds the floor. By preset at
+  year 2 the share fell from 0.45-0.55 to 0.16-0.31, at year 100 to 0.03-0.05. 5 of 6 presets are within every band on seeds 1 to
+  10 (free_cities misses one probe band, 0.064 against 0.060), 6 of 6 on seeds 11 to 20.
 - **Convergence, found and fixed.** On the classic map one realm swallowed the world within 50–100 years in most
   seeds and stayed. Towns rising against an over-stretched or foreign crown (`OP_UPRISING`) and the rest of the
   v2 politics only ran on the v2 map. The new knob `politics.model` (auto | living) runs them on any map; New

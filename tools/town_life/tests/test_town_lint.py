@@ -66,6 +66,22 @@ def test_c15_no_money_for_ever():
     assert "C15" in codes(planted(lambda k: k["acts"].append(sly)))
 
 
+def test_visitors():
+    vis = tl.load_visitors(tl.THEME, TOP)
+    assert len(vis) == 5 and tl.validate_visitors(TOP, KINDS, vis) == []
+    v = next(iter(vis))
+    bad = copy.deepcopy(vis)
+    bad[v]["stock"][0]["id"] = KINDS[BASE]["stock"][0]["id"]
+    assert "V03" in codes(tl.validate_visitors(TOP, KINDS, bad))
+    bad = copy.deepcopy(vis)
+    bad.pop(v)
+    assert "V01" in codes(tl.validate_visitors(TOP, KINDS, bad))
+    assert "V02" in codes(tl.validate_visitors(TOP, KINDS, dict(vis, **{BASE: vis[v]})))
+    bad = copy.deepcopy(vis)
+    bad[v]["acts"] = []
+    assert "C10" in codes(tl.validate_visitors(TOP, KINDS, bad))
+
+
 def test_c04_effect():
     assert "C04" in codes(planted(lambda k: k["acts"][0].setdefault("effects", []).append({"teleport": 1})))
     assert "C04" in codes(planted(lambda k: k["stock"][0]["use"].update(fly=True)))

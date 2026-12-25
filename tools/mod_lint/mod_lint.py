@@ -104,6 +104,7 @@ def main(argv=None) -> int:
     for n in notes:
         resolver.setup.add("reject", "mods", reason=n)
     report = resolver.report()
+    resolver.advise(report)
     lint_new = None
     if not a.no_datalint and resolver.layers:
         lint_new = datalint_new(resolver, a.data, a.contract)

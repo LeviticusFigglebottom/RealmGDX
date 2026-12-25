@@ -526,6 +526,7 @@ func _sync_props() -> void:
 	if on and props == null:
 		props = ValleySiegeProps.build(self, TOWN_ANCHOR, dir(), camp_pos(), lines_pos(), _ground)
 		ValleySiegeProps.works(props, wall_pos(), dir(), _ground, _clear_at)
+		CampGround.under(props, host.get(&"world"))
 		_man_the_camp()
 	elif not on and props != null:
 		props.queue_free()
@@ -545,6 +546,7 @@ func _sync_props() -> void:
 		if key != "":
 			var d := Vector3(float(int(a.get("dir_mx", 1000))) / 1000.0, 0.0, float(int(a.get("dir_mz", 0))) / 1000.0).normalized()
 			_ruins = ValleySiegeProps.ruins(self, _wall_at(d), d, int(a.get("breaches", 0)), String(a.get("outcome", "")) == "taken", _ground, _clear_at)
+			CampGround.under(_ruins, host.get(&"world"))
 
 
 # ------------------------------------------------------------------ the card at the siege lines
@@ -819,9 +821,8 @@ func _sneak(slot: int) -> Dictionary:
 	else:
 		ss["sneaks_caught"] = int(ss.get("sneaks_caught", 0)) + 1
 		res["line"] = words("sneak_caught")
-	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).advance_minutes(60 * int(sd.get("hours", 4) if through else sd.get("caught_hours", 8)))
-		(clock as LivingClock).flush_jobs()
+	if clock is LivingClock and is_instance_valid(clock):       # the sky's hours with the Chronicle's
+		ValleyOrientation.pass_minutes(host, 60 * int(sd.get("hours", 4) if through else sd.get("caught_hours", 8)))
 	(s as Object).call(&"sync_all")
 	_say(String(res.line), slot == local_slot())
 	return res

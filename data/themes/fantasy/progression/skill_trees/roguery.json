@@ -17,7 +17,7 @@
     },
     "roguery_2a": {
       "name": "A Face in the Crowd",
-      "doc": "Without a hood, only someone within about 11 m can put a name to you; farther off they saw a thief, not you."
+      "doc": "Crouch behind someone in the street and the steal key has their purse, if nobody is looking. And without a hood, only someone within about 11 m can put a name to you."
     },
     "roguery_2b": {
       "name": "Deep Hood",
@@ -87,5 +87,12 @@
       "name": "Prince of Cutpurses",
       "doc": "The syndicate pays 10 coppers more a job and the fence a tenth more."
     }
+  },
+  "lines": {
+    "act.roguery.purse.stand": "Not standing up. Crouch first.",
+    "act.roguery.purse.none": "There is nobody within reach of your hand.",
+    "act.roguery.purse.facing": "They are looking straight at you.",
+    "act.roguery.purse.again": "Not again today. They have a hand on their purses.",
+    "act.roguery.purse.poor": "There is nothing in it."
   }
 }

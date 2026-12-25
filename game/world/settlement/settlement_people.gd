@@ -355,7 +355,7 @@ static func _name(culture: String, rule: String, seed: int, entity: int) -> Stri
 		if t.begins_with("<") and t.ends_with(">") and t.count("<") == 1:
 			rule = t.substr(1, t.length() - 2)
 		else:
-			return t.substr(0, 1).to_upper() + t.substr(1)
+			return HamletPeople.plain_name(t.substr(0, 1).to_upper() + t.substr(1))
 	var nm := HamletPeople.generate(culture, rule, seed, entity)
 	return nm if nm != "" else ("Ashby" if rule.begins_with("family") else "Tobin")
 

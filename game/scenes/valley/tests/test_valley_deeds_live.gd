@@ -77,7 +77,8 @@ func _run() -> void:
 	u.check(bool(st.get("granary_burned", false)), "the granary burns (the Chronicle took the deed)", st)
 	var arson: Array = s.deeds.log.filter(func(r): return String(r.kind) == "Arson")
 	u.check(arson.size() == 1 and int(arson[0].event) != 0, "an Arson deed in Belorgard's store, witnesses from the drawn residents", (arson[0].witnesses as Array).size() if arson.size() > 0 else -1)
-	u.check(not orch.is_interaction_card_open(), "the card closes on the deed")
+	# (a watchman who saw it from near by speaks at once: that card is his, and rightly up)
+	u.check(lv.deeds_presenter._card_kind != "granary", "the granary's card closes on the deed", _shown_title(orch) if orch.is_interaction_card_open() else "")
 	s.deeds.advance_days(1)
 	u.check(float(s.capture_four_surfaces(0).surface_1_prices.grain_price) > price_before, "a day on, grain costs more on the board")
 	# ---- the notice board, by the interact key ----
@@ -133,3 +134,8 @@ func _run() -> void:
 	u.check(errs == 0 and orphans == 0, "zero script errors and zero orphan nodes after teardown", "errors=%d orphans=%d %s" % [errs, orphans, String(_log.call(&"first_errors", 4))])
 	OS.remove_logger(_log)
 	quit(u.finish())
+
+
+static func _shown_title(orch: Object) -> String:
+	var c: Object = orch.get(&"interaction_card")
+	return "%s: %s" % [str((c.get(&"_spec") as Dictionary).get("title", "")), str((c.get(&"_spec") as Dictionary).get("body", "")).left(160)] if c != null else ""

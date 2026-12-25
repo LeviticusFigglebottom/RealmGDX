@@ -1,0 +1,45 @@
+{
+ "format": "realm-score/1",
+ "id": "dungeon",
+ "title": "Below",
+ "about": "under ground: voices that hold on to one note, a low string that tries to begin a tune",
+ "seed": 71,
+ "tonic": "E",
+ "mode": "phrygian",
+ "meter": "4/4",
+ "bpm": 68,
+ "room": "cave",
+ "lufs": -23,
+ "form": "intro A B A coda; most of it is dark and slow",
+ "players": {
+  "viol": {"instrument": "low_fiddle", "role": "lead", "octave": 3, "pan": -0.2, "gain": 0},
+  "deep": {"instrument": "low_choir", "role": "bass", "octave": 2, "pan": 0, "gain": -3, "far": 1.5, "as": {"vowel": "oo"}},
+  "mid": {"instrument": "hum", "role": "second", "octave": 4, "pan": 0.3, "gain": -4, "far": 1.6},
+  "harp": {"instrument": "harp", "role": "figure", "octave": 2, "pan": 0.4, "gain": -5},
+  "knock": {"instrument": "slit_drum", "role": "drum", "octave": 4, "pan": -0.5, "gain": -15, "far": 2.2}
+ },
+ "figures": {"drop": "r - - - f - - -", "knock": "-w | 1q -h. | -w | -h 5,q -q | -w | -w"},
+ "sections": {
+  "intro": {"bars": 4, "chords": "1o 1o 6 1o", "bass": "1w | 1w | 6w | 1w"},
+  "A": {
+   "bars": 8,
+   "tune": "(1h 5) | 6w | (5h 3) /? | -w | (2h 4) | (3h. 2q) | 1w / | -w",
+   "bass": "1w | 6w | 1h 6 | 6w | 7h 2 | 6w | 1w | 1w /",
+   "chords": "1o 6 1_6 6 7_2 6 1o 1o"
+  },
+  "B": {
+   "bars": 8,
+   "tune": "(1'h 7) | 6w | (7h 5) | (6h 4) /? | (5h 3) | (4h 2) | 3w | 2w /?",
+   "bass": "6h 5 | 4w | 3w | 4h 2 | 1h 6 | 2h 7 | 6w | 7w /?",
+   "chords": "6_3 4 3 4_2 1_6 2_7 6 7"
+  },
+  "coda": {"bars": 4, "tune": "(1h 5) | (6h 5q 3) | 2w | 1w /", "bass": "1w | 6h 1 | 7w | 1w /", "chords": "1o 6_1 7 1o"}
+ },
+ "order": [
+  {"sec": "intro", "deep": "bass", "harp": "@drop", "knock": "%knock", "dyn": "p"},
+  {"sec": "A", "viol": "tune", "deep": "bass", "harp": "@drop-", "knock": "%knock", "dyn": "mp"},
+  {"sec": "B", "mid": "tune", "viol": "&under", "deep": "bass", "knock": "%knock-", "dyn": "mp"},
+  {"sec": "A", "mark": "A2", "viol": "tune", "mid": "&under", "deep": "bass", "harp": "@drop", "knock": "%knock", "dyn": "mf"},
+  {"sec": "coda", "viol": "tune", "deep": "bass", "harp": "@drop", "dyn": "p", "rit": 0.7}
+ ]
+}

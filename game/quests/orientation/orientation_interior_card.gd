@@ -91,4 +91,4 @@ func _on_action(slot: int, _action: String) -> void:
 
 
 func _resolve(t: String) -> String:
-	return t.replace("{interact}", "E").replace("{move}", "WASD").replace("{open_journal}", "J")
+	return t.replace("{interact}", "E").replace("{move}", InputPrompt.move_keys(int(host.get(&"local_slot")) if host != null and host.get(&"local_slot") != null else 0)).replace("{open_journal}", "J")

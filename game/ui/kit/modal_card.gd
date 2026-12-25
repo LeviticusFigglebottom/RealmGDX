@@ -9,6 +9,7 @@ extends RefCounted
 ## unless `force` is set (test_modal_card.gd): their tests read it. Per parent; no singletons, no player state.
 
 const InteractionCardT := preload("res://ui/interaction_card.gd")
+const PlayerText := preload("res://ui/kit/player_text.gd")
 const NODE_NAME := "ModalCard"
 
 static var force := false
@@ -42,6 +43,7 @@ static func present(parent: Node, old_panel: Control, spec: Dictionary, on_choic
 	s["show_hints"] = true
 	if not s.has("realm_material"):
 		s["realm_material"] = "manuscript"
+	s["text_scale"] = PlayerText.of(parent)       # the player's text size, in the hamlet, the inn and the Vault too
 	card.call(&"configure_card", s)
 	_follow(parent, card)
 

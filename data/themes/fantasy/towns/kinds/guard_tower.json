@@ -1,5 +1,5 @@
 {
- "id": "guard_tower",
+ "id": "guard_tower", "look_role": "guard",
  "doc": "A tower with a ladder, a brazier and someone always on top of it. The watch changes at dawn and dusk; the night man sees what the town does not.",
  "types": [
   "watchtower",

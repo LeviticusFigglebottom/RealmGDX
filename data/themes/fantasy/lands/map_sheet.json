@@ -1,0 +1,12 @@
+{
+  "doc": "The valley's drawn map (docs/cloud/u/MAP.md): the mapmaker's washes for the land (land) and the inks of its signs (signs) and roads (roads), on the manuscript page. Every sign has a shape of its own in code, so a colour here is never the only difference. Read by game/world/mapknow/known_land_chart.gd and known_land_page.gd.",
+  "land": {
+    "blank": "#dbc99e", "water": "#7fa3a8", "meadow": "#c3c08a", "lush": "#a9b57c", "wood": "#8b9f69", "dry": "#d2c288",
+    "earth": "#cdb185", "paved": "#c9bba0", "rock": "#b3a68e", "sand": "#d6c898"
+  },
+  "signs": {
+    "rumoured": "#a8690c", "true": "#2c6a38", "exaggerated": "#b04a14", "false": "#7a2018", "known": "#2b4c74", "faded": "#7d6b50",
+    "danger": "#a31c14", "own": "#5a3478", "light": "#f6ecd0"
+  },
+  "roads": {"arterial": "#c79a4e", "lane": "#7a4a1c"}
+}

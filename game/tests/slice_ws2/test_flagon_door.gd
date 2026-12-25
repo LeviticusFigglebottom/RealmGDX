@@ -74,6 +74,7 @@ static func _rm_tree(path: String) -> void:
 
 
 static func make_launcher(tree: SceneTree, tmp_root: String, tag: String) -> RealmLauncher:
+	FlagonDoor.one_verb = false      # these journeys ask for a room on their first afternoon (FlagonDoor.one_verb says why)
 	var saves := tmp_root.path_join(tag + "_saves")
 	var prefs := tmp_root.path_join(tag + "_prefs")
 	DirAccess.make_dir_recursive_absolute(saves)

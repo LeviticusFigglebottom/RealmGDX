@@ -224,6 +224,16 @@
     "The healer at {settlement} buys leeches by the jar."
    ]
   },
+  "storm_eel": {
+   "name": "Storm Eel",
+   "plural": "Storm Eels",
+   "collective": "knot",
+   "blurb": "It lies in still water and gathers. Keep your feet dry, or let the water freeze.",
+   "rumours": [
+    "They say the water under the old chapel bites.",
+    "Somebody at {settlement} put a hand in a cellar pool and has not felt it since."
+   ]
+  },
   "giant_spider": {
    "name": "Giant Spider",
    "plural": "Giant Spiders",

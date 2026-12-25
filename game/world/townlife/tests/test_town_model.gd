@@ -196,10 +196,10 @@ func _run() -> void:
 	for kid_l: String in TownCatalog.kind_ids():
 		for a_l: Dictionary in (TownCatalog.kind(kid_l).get("acts", []) as Array):
 			var btn := TownModel.priced(String(a_l["label"]), int(a_l.get("cost", 0)))
-			if int(a_l.get("cost", 0)) > 0 and (not btn.contains(str(int(a_l["cost"]))) or btn.count(" copper)") > 1):
+			if int(a_l.get("cost", 0)) > 0 and (not btn.contains(str(int(a_l["cost"]))) or btn.count(" coppers)") > 1):
 				twice.append(btn)
-	_gate("TM34", twice.is_empty() and TownModel.priced("Throw", 3) == "Throw (3 copper)" and TownModel.priced("Throw (3 copper a go)", 3) == "Throw (3 copper a go)"
-		and TownModel.priced("Throw (13 at a time)", 3) == "Throw (13 at a time) (3 copper)", "every button says its price, once", str(twice))
+	_gate("TM34", twice.is_empty() and TownModel.priced("Throw", 3) == "Throw (3 coppers)" and TownModel.priced("Throw (3 copper a go)", 3) == "Throw (3 copper a go)"
+		and TownModel.priced("Throw (13 at a time)", 3) == "Throw (13 at a time) (3 coppers)", "every button says its price, once", str(twice))
 	# ---- no workplace of a generated town stands dark, past the tier's cap too; a second house of a trade is a second business
 	var dk := {"sid": "dk", "entity": 3, "name": "Darkwell", "tier": "village", "wealth": 1, "culture": "", "family": "", "trades": ["grain"], "facts": {},
 		"own_people": true, "buildings": []}

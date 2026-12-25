@@ -85,10 +85,13 @@ func wake_radius(rec: Dictionary, row: Dictionary) -> float:
 	var asleep := not bool(rec.awake) and String(rec.get("doing", "")) == "rest"
 	if String(row.get("gait", "")) == "sneak":
 		return SNEAK_WAKES_M if asleep else sees * 0.5
-	return sees * 0.75 if asleep else sees
+	return (sees * 0.75 if asleep else sees) * float(row.get("scent", 1.0))      # cloud WE: fog and storm hide him from it
 
 
 func _ai_step(rows: Array, out: Dictionary) -> void:
+	var k := float((rows[0] as Dictionary).get("scent", 1.0)) if not rows.is_empty() else 1.0
+	for rec: Dictionary in occupants:
+		(rec.ai as MonsterAI).sight_k = k
 	super._ai_step(rows, out)
 	for rec: Dictionary in occupants:
 		if bool(rec.alive) and not bool(rec.awake):

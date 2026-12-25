@@ -1,0 +1,12 @@
+{
+ "format": "realm-score/1", "id": "town", "title": "A town", "about": "a town by day, as its own people play it", "use": "culture", "seed": 21,
+ "meter": "4/4", "bpm": 88, "tonic": "D", "mode": "dorian", "room": "hall", "lufs": -22, "seconds": [48, 130], "most_a_second": 18,
+ "form": "intro A B A: the people's own tune (data/music/cultures.json), the lead alone, then the other player in the middle, then all",
+ "players": {}, "figures": {}, "sections": {},
+ "order": [
+  {"sec": "intro", "fig": "@fig", "drum": "%drum-", "pad": "@pad", "dyn": "p"},
+  {"sec": "A", "lead": "tune", "bass": "bass-", "fig": "@fig", "pad": "@pad", "drum": "%drum-", "dyn": "mf"},
+  {"sec": "B", "other": "tune", "second": "&under", "bass": "bass", "fig": "@fig", "pad": "@pad", "dyn": "mp"},
+  {"sec": "A", "mark": "A2", "lead": "tune", "second": "&under", "bass": "bass", "fig": "@fig", "pad": "@pad", "drum": "%drum", "bells": "%bells", "dyn": "f", "rit": 0.7}
+ ]
+}

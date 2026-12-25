@@ -81,6 +81,24 @@ func _initialize() -> void:
 	# Taxes are taken; a lord pays none in their own town; more in war.
 	var wr := TownOwn.week_result(e, 12, quiet)
 	_ok(int(wr["tax"]) > 0, "the town's levy is taken (%d)" % int(wr["tax"]))
+	_ok(wr["hard"] == [] and TownOwn.week_result(e, 12, siege)["hard"] == ["siege"], "a week keeps what kept custom away: nothing in quiet times")
+	var days: Dictionary = {}
+	var twice := 0
+	var said_before := ""
+	var thief := false
+	var et2 := e.merged({"since": 700, "staff": [{"name": "Odd", "trait": "thief", "wage": 15}]}, true)
+	for d in range(701, 742):
+		var note := TownOwn.day_note(et2, d, quiet)
+		twice += int(note == said_before)
+		thief = thief or note.contains("Odd")
+		said_before = note
+		days[note] = true
+	_ok(twice == 0 and days.size() >= 8 and thief, "the book says something else each day (%d lines in forty days), and a light-fingered hand shows" % days.size())
+	var honest := TownOwn.day_note(et2.merged({"staff": [{"name": "Odd", "trait": "honest", "wage": 20}]}, true), 701, quiet) + TownOwn.running_line(et2, 700, quiet)
+	_ok(not honest.contains("boots") and TownOwn.running_line(et2, 700, quiet) == "" and TownOwn.running_line(et2, 703, quiet).contains("day 4 of 7") , "nothing on the first day; on the fourth: %s" % TownOwn.running_line(et2, 703, quiet))
+	var e_hard := e.merged({"ledger": [{"week": 12, "takings": 9, "wages": 2, "tax": 1, "theft": 0, "net": 6, "quit": "", "hard": ["fire", "war"]}, {"week": 13, "takings": 9, "wages": 2, "tax": 1, "theft": 0, "net": 6, "quit": ""}]}, true)
+	var told := TownOwn.summary(e_hard, "Testford").split("\n")
+	_ok(told[1].contains("the fire and the war") and not told[0].contains("Custom was thin"), "and the week's line says it; a week of an older save says nothing (%s)" % told[1])
 	_ok(int(TownOwn.week_result(e, 12, quiet.merged({"lord": true}, true))["tax"]) == 0, "a lord pays no levy in their own town")
 	var war := TownOwn.week_result(e, 12, {"seed": SEED, "slot": SLOT, "crises": ["war"], "lord": false})
 	_ok(int(war["tax"]) * 10000 / maxi(1, int(war["takings"])) > int(wr["tax"]) * 10000 / maxi(1, int(wr["takings"])), "the levy is higher in war")
@@ -191,6 +209,19 @@ func _initialize() -> void:
 	_ok(not bool(TownOwn.found(recf, SEED, SLOT, town, fb, cost - 1, cost, 70)["ok"]), "planted fault: founding without the coin is refused")
 	var fr := TownOwn.found(recf, SEED, SLOT, town, fb, cost, cost, 70)
 	_ok(bool(fr["ok"]) and int(fr["paid"]) == cost and bool(TownOwn.entry(recf, String(fb["bid"]))["founded"]), "founding a business records it (%d)" % cost)
+
+	# The page says something of each day; planted: the page as it was, one sentence for the whole week.
+	var said := {}
+	var had_staff := false
+	var de := TownOwn.entry(recf, String(fb["bid"])).duplicate(true)
+	de["staff"] = [{"name": "Tib Marl", "trait": "lazy", "wage": 10}]
+	for dd in range(71, 78):
+		var dl := TownOwn.day_line(de, dd)
+		said[dl] = true
+		had_staff = had_staff or dl.contains("Tib Marl")
+	_ok(TownOwn.day_line(de, 70) == "" and said.size() == 7 and not said.has(""), "seven days, seven different lines on the page (%d)" % said.size())
+	_ok(had_staff or range(78, 90).any(func(x: int) -> bool: return TownOwn.day_line(de, x).contains("Tib Marl")), "and one of them is about who works there")
+	_ok(TownOwn.summary(de, "Testford", "", 72) != TownOwn.summary(de, "Testford", "", 73) and TownOwn.summary(de, "Testford") == TownOwn.summary(de, "Testford"), "planted: without the day the page says the same twice")
 
 	# Save round-trip of parts.own through TownLifeLog (through JSON, as a save file).
 	var log := TownLifeLog.new()

@@ -1,0 +1,123 @@
+{
+  "doc": "Cloud WE, horses as goods: the names, breeds and every line of game/scenes/valley/we/valley_horse_dealings.gd. Theme data: another theme ships its own copy. {name} the horse, {mark} what she is known by, {breed} her breed, {owner} whose she is, {first} the owner's first name, {price}/{n} money in words, {dir} where, {far} how far, {who} the speaker.",
+  "breeds": {
+    "vale": {"name": "vale mare", "of": "bred in this valley", "told": "A vale mare. Nothing about her will surprise you, and that's worth more than people think."},
+    "runner": {"name": "steppe runner", "of": "from the grass country, where they ride before they walk", "told": "A steppe runner. Nothing on this road will catch her. She'll carry you and a blanket, no more, and she'll shy from a slammed door."},
+    "cob": {"name": "fjord cob", "of": "out of the fjord farms", "told": "A fjord cob. Slow, and she knows it. She'll carry your bags and mine till the sun goes down, and she'd stand still in a battle."},
+    "courser": {"name": "old road courser", "of": "of the old imperial post line", "told": "An old road courser. Their riders changed horses every ten miles, and that's the trouble with them: ten miles."},
+    "garron": {"name": "hill garron", "of": "from the clans' high pastures", "told": "A hill garron. Not quick. Turns on a coin, eats what a goat leaves, and gets home when better horses don't."}
+  },
+  "horses": {
+    "bramble": {"name": "Bramble", "mark": "a bay with a white blaze"},
+    "sale_runner": {"name": "Whisper", "mark": "a dun with a black mane"},
+    "sale_cob": {"name": "Barrel", "mark": "a brown and white cob"},
+    "own_factor": {"name": "Tally", "mark": "a grey, dark at the knees"},
+    "own_knight": {"name": "Constance", "mark": "a chestnut, red as a fox"},
+    "own_caravaner": {"name": "Crumb", "mark": "a black garron with a rough mane"}
+  },
+  "traits": {
+    "pace": "Pace", "wind": "Wind", "nerve": "Nerve", "load": "Load",
+    "pace_low": "slow", "pace_mid": "fair", "pace_high": "quick",
+    "wind_low": "short", "wind_mid": "fair", "wind_high": "long",
+    "nerve_low": "shies easily", "nerve_mid": "steady", "nerve_high": "hard to frighten",
+    "load_v": "{n} kilos in bags"
+  },
+  "sale": {
+    "row": "See the other horses", "row_hint": "Two more stand in the back paddock",
+    "title": "The back paddock", "body": "Maud leans on the gate and names them as they come. \"Different people breed for different roads. None of them breeds for all of them.\"",
+    "buy": "Buy {name}, {breed} ({price})", "short": "Your purse holds {n}.",
+    "bought": "{name} is yours. Maud ties her at the rail for you.", "owned": "{name} is yours already",
+    "back": "Back to the rail"
+  },
+  "horse": {
+    "mount": "Mount {name}", "mount_taken": "Mount {name}, {owner}'s horse", "bags": "Open {name}'s saddlebags",
+    "untie": "{name}, {owner}'s horse", "tie_back": "Tie {name} up again at {owner}'s rail",
+    "tracks": "Look at the hoofprints", "den": "{name}, and the man who has her",
+    "call": "You whistle for {name}.", "call_far": "{name} is too far away to hear you.", "call_stabled": "{name} is in her stall at Harrow's Stable.",
+    "call_held": "{dir}, a horse answers. You know that voice: it is {name}.",
+    "call_gone": "You whistle, and only the wind answers. {name} is nowhere near."
+  },
+  "take": {
+    "title": "{name}, {owner}'s horse", "subtitle": "{breed}, {of}",
+    "body": "{mark_cap}, tied by a halter anybody could slip. She looks you over and goes back to her hay.",
+    "whose": "Whose she is", "worth": "Worth", "eyes": "Eyes on you", "eyes_none": "nobody near", "eyes_one": "somebody is near enough to see", "eyes_many": "{n} people are near enough to see",
+    "ride": "Untie her and ride off", "ride_hint": "She is not yours. This is horse theft.",
+    "leave": "Leave her be",
+    "seen": "You are up and away on {owner}'s horse, and somebody shouts.", "unseen": "You are up and away on {owner}'s horse. Nobody shouts.",
+    "journal": "Took a horse", "journal_body": "{name}, {mark}, stood at a rail and you rode off on her. She is {owner}'s, and {first} knows her when {first} sees her. You can tie her up again where she stood, settle with {first}, sell her to somebody who does not ask, or keep her out of the town."
+  },
+  "owner": {
+    "ask": ["Has anybody seen my horse?", "My horse is gone from the rail.", "Who has seen {name}?"],
+    "know": "That is my {name}! Get down off her!", "know_loose": "There you are, {name}. Home with you.",
+    "know_toast": "{owner} knows the horse: {mark}. The watch will hear of it.",
+    "took_home": "{owner} has found {name} standing alone and led her home.",
+    "open_ask": "My {name} is gone from her rail. {mark_cap}. There's {n} in it for whoever brings her, and I'll ask nothing.",
+    "open_ask_again": "She's gone again. {name}. I paid for her once already. I'll be glad of her, but I'll not pay twice.",
+    "open_know": "You. You were sitting on my horse. I know {name} as I know my own hand, and I want her back.",
+    "give": "I have {name} here. Take her.", "give_know": "Take her back. I was wrong.", "bring": "I will bring her to you.",
+    "keep": "Let me keep her. {n}.", "deny": "I have not seen her.",
+    "r_reward": "That's her! Oh, that's her. I said I'd ask nothing and I won't. Here, {n}.",
+    "r_back": "That's her. Good. We'll say no more about it.",
+    "r_know": "Hm. Well. She's back, and she's sound. I'll tell the watch it's settled. Don't let me see you near that rail.",
+    "r_bring": "Do that. She stands at my rail, or bring her to me here.",
+    "r_keep": "It's more than I gave for her. Done, and I'll tell the watch it was a sale. Next time ask first.",
+    "r_short": "With what? Come back when you have it, and come on foot.",
+    "r_deny": "If you do. {mark_cap}. You'd not mistake her.",
+    "settled": "{name} is back with {owner}, and the matter is closed.",
+    "tied": "You tie {name} up where you found her. She goes back to her hay.",
+    "watch": "The watch has led {name} back to {owner}.",
+    "sold_word": "{name} is at {owner}'s rail again. She was bought back two markets away, they say."
+  },
+  "maud": {
+    "not_mine": "That's {owner}'s {name}. I've shod her. I'll not have her in my yard, and you'll not want her in the street.",
+    "topic_breeds": "What do people ride, other places?", "topic_rails": "Whose horses stand about the town?",
+    "rails": "{owner} has {name}, {mark}: {breed}.", "rails_all": "I know all of them, and so do their owners. Coat, mark and the way she stands. You could not hide one from me.",
+    "warn": "And don't leave her out at night. There's a man been asking what your mare is worth, and he didn't want to buy.",
+    "topic_gone": "My horse is gone.", "gone": "Out all night, was she? I heard a horse go by after midnight, {dir}. One man leading, on foot. {far}. I'll swear to her before anybody you like: I know every nail in her.",
+    "found": "She's here. A man wanted me to believe {name} was his, and I gave him {n} so he'd go away. Give me what I gave him and she's yours again.",
+    "take_back": "Take {name} back ({n})", "take_back_hint": "What Maud gave the man for her", "given_back": "There. Put her in at night, will you?"
+  },
+  "word": {
+    "row": "Somebody took my horse.", "inn": "Took her? There was a fellow in for a jug before light, paid in small coin, smelled of horse. He went {dir}. {far}, by the mud on him.",
+    "market": "I was offered a horse this morning, cheap, no papers. I don't buy those. He said he had her {dir}. {far}."
+  },
+  "theft": {
+    "sign": "A man stops by {name}, looks at her teeth, looks at the road, and walks on when he sees you. It would be wise not to leave her out tonight.",
+    "sign_journal": "A stranger and your horse", "sign_journal_body": "A man looked {name} over as if he had a buyer for her. The roads are lawless. A horse in Harrow's stalls is safe; one left out at night, away from the town, may not be there in the morning.",
+    "gone": "{name} is gone. Her hoofprints lead away, and a man's boots beside them.",
+    "gone_journal": "{name} is gone", "gone_journal_body": "She was left out for the night and somebody led her off. There are prints where she stood. Maud Harrow, Marta at the Flagon and the people at the market hear most things. If she is near and you whistle, she will answer.",
+    "tracks_title": "Where {name} stood", "tracks_body": "The halter was cut, not slipped. One man, on foot, in no hurry. Her prints go {dir}. {far}.",
+    "tracks_done": "Follow them",
+    "far_near": "Not a quarter of an hour's walk", "far_mid": "A good quarter of an hour's walk", "far_long": "Half an hour's walk"
+  },
+  "den": {
+    "title": "A man with your horse", "title_asleep": "A man asleep by your horse",
+    "body": "{name} lifts her head when she sees you. The man beside her has a rope in his hand and an answer ready. \"Fine animal. Raised her from a foal.\"",
+    "body_asleep": "{name} lifts her head when she sees you. The man beside her is asleep with his hat over his eyes, and the rope is only looped.",
+    "pay": "Pay him for her ({n})", "pay_hint": "You will not see the coin again.",
+    "word": "\"Maud Harrow will swear to her.\"", "word_on": "She said she would, before anybody.", "word_off": "Your word against his. Somebody at the stable would have to swear to her.",
+    "force": "Take the rope from him", "force_hint": "He will not let go of it kindly.",
+    "quiet": "Slip the rope and lead her off", "quiet_hint": "He is asleep.",
+    "leave": "Walk on",
+    "r_pay": "He counts it twice and lets go of the rope. {name} is yours again.", "r_short": "He looks at your purse and laughs.",
+    "r_word": "He knows the name. He lets go of the rope as if it were hot. {name} is yours again.",
+    "r_quiet": "The rope slides free. {name} follows you without a sound. She is yours again.",
+    "r_force": "He drops the rope and pulls a blade.", "r_won": "The rope lies in the grass. {name} puts her nose in your hand. She is yours again.",
+    "journal": "{name} is found"
+  },
+  "bags": {
+    "buy": "Buy saddlebags for {name} ({price})", "fitted": "Saddlebags on {name}", "hint": "They hold up to {n} kilos on her back, and go where she goes",
+    "bought": "Saddlebags fitted. Stand behind the saddle to open them.", "taken": "Not on a horse that isn't yours.",
+    "title": "{name}'s saddlebags", "body_empty": "Two stiff leather bags, buckled behind the saddle. Nothing in them yet.", "body": "Two stiff leather bags, buckled behind the saddle. What is in them goes where she goes.",
+    "weight": "Weight", "weight_v": "{n} of {max} kilos", "heavy": "Full bags tire her sooner.",
+    "put": "Put in {what} ({n})", "take": "Take out {what} ({n})", "put_item": "Put in {what}", "take_item": "Take out {what}",
+    "full": "That will not fit. She carries {max} kilos and no more.", "stored": "In the bags: {what}.", "taken_out": "Taken out: {what}.",
+    "more": "More ({page} of {pages})", "leave": "Buckle them up"
+  },
+  "fence": {
+    "row": "Sell him {name} ({owner}'s horse)", "row_hint": "He offers {n}. He does not ask.", "far": "She would have to be nearer than that.",
+    "sold": "He walks round her once and counts out {n}. \"I never saw you. Nor her.\""
+  },
+  "dirs": ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"],
+  "dir_to": "to the {dir}", "dir_from": "From the {dir}"
+}

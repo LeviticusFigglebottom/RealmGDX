@@ -1,5 +1,5 @@
 {
- "id": "general_shop",
+ "id": "general_shop", "look_role": "merchant",
  "doc": "The first place a traveller looks for: rope, lamp oil, bread for the road, a blanket. Buys the farm's and the road's goods.",
  "types": ["shop_house", "trading_post", "market_cross", "market_hall", "covered_bazaar"],
  "tier_min": "hamlet",

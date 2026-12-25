@@ -151,6 +151,36 @@ func _coin(lv: LivingValley) -> int:
 	return lv.session.surfaces.coin_of(lv.local_slot)
 
 
+## DROWN: he dives and does not come up: the water beats him; the boatwright pulls him out, hours pass, his purse pays,
+## and he wakes on the bank by the post, alive. Planted (N_WATER_PLANT=gills): choking costs nothing: the first gate goes red.
+func _drown(lv: LivingValley, vw: ValleyWater, slot: int) -> void:
+	var a := lv.player_actor
+	if OS.get_environment("N_WATER_PLANT") == "gills":
+		(ValleyWater.data()["swim"] as Dictionary)["choke_hp_s"] = 0.0
+	lv.session.surfaces.credit_coin(slot, 400)
+	lv.world.teleport_player(a, Vector3(-80.0, lv.world.water_level_at(-80.0, 30.0) - 1.0, 30.0))
+	await _seconds(1.0)
+	var coin0 := lv.session.surfaces.coin_of(slot)
+	var min0 := ValleyOrientation.visible_minute(lv)
+	Input.action_press(&"crouch")
+	var t := 0.0
+	while t < 25.0 and not a.is_down():
+		await _seconds(0.25)
+		t += 0.25
+	Input.action_release(&"crouch")
+	_ok("DROWN", "held under past his breath the water beats him: down, not dead", a.is_down() and not a.dead, "after %.1f s, hp %.1f" % [t, a.vitals.hp])
+	t = 0.0
+	while t < 30.0 and (a.is_down() or String(lv.last_defeat.get("victor", "")) != "water"):
+		await _seconds(0.25)
+		t += 0.25
+	var price := ValleyWater.rescue_price(coin0)
+	var took := ValleyOrientation.visible_minute(lv) - min0
+	_ok("DROWN", "Osric Wade had him out: he wakes by the post, three hours on, for the price it says", not a.is_down() and a.vitals.hp > 0.0 and String(lv.last_defeat.get("text", "")).contains("Osric Wade")
+		and String(lv.last_defeat["text"]).contains(VoiceWords.money(price)) and coin0 - lv.session.surfaces.coin_of(slot) == price and price == 32 + int((coin0 - 400) * 0.05) and a.global_position.distance_to(vw.post_pos) < 4.0 and took >= 180 and took < 260,
+		"%s | %d of %d, %d min, %s" % [String(lv.last_defeat.get("text", "")), coin0 - lv.session.surfaces.coin_of(slot), coin0, took, str(a.global_position)])
+	_ok("DROWN", "a purse with nothing in it pays nothing, a full one never more than the most", ValleyWater.rescue_price(0) == 0 and ValleyWater.rescue_price(5) == 5 and ValleyWater.rescue_price(100000) == 60)
+
+
 func _save_and_continue() -> LivingValley:
 	var lv := _valley()
 	var res: Dictionary = lv.action_quick_save(true)
@@ -299,14 +329,19 @@ func _water(lv: LivingValley) -> void:
 	var hp0 := a.vitals.hp
 	Input.action_press(&"crouch")
 	t = 0.0
-	while t < 14.0 and vw.gasps == 0:
+	while t < 14.0 and not vw.toast_log.has(ValleyWater.prompt("choke")):
 		await _seconds(0.25)
 		t += 0.25
+	await _seconds(0.6)
 	Input.action_release(&"crouch")
+	t = 0.0
+	while t < 5.0 and vw.gasps == 0 and not a.is_down():
+		await _seconds(0.25)
+		t += 0.25
 	await _seconds(1.0)
-	_ok("SWIM", "held under, the swimmer is warned and then forced up gasping", vw.gasps == 1 and vw.toast_log.has(ValleyWater.prompt("breath"))
-		and vw.toast_log.find(ValleyWater.prompt("breath")) < vw.toast_log.rfind(ValleyWater.prompt("gasp")), "gasps=%d toasts=%s" % [vw.gasps, str(vw.toast_log)])
-	_ok("SWIM", "nobody drowns: a little health lost, never below 1", a.vitals.hp >= 1.0 and a.vitals.hp < hp0 + 0.01 and not a.dead and not bool(sess.swim.state_of(slot).get("head_under", true)), "hp %.1f -> %.1f" % [hp0, a.vitals.hp])
+	_ok("SWIM", "held under, the swimmer is warned, chokes while his head is down, and coughs when it is up", vw.gasps == 1 and vw.toast_log.has(ValleyWater.prompt("breath"))
+		and vw.toast_log.find(ValleyWater.prompt("breath")) < vw.toast_log.find(ValleyWater.prompt("choke")) and vw.toast_log.find(ValleyWater.prompt("choke")) < vw.toast_log.rfind(ValleyWater.prompt("gasp")), "gasps=%d toasts=%s" % [vw.gasps, str(vw.toast_log)])
+	_ok("SWIM", "up in time he has lost health and is on his way", a.vitals.hp > 0.0 and a.vitals.hp < hp0 - 5.0 and not a.is_down() and not bool(sess.swim.state_of(slot).get("head_under", true)), "hp %.1f -> %.1f" % [hp0, a.vitals.hp])
 	# Swim back to the bank and walk out.
 	Input.action_press(&"move_forward")
 	t = 0.0
@@ -318,6 +353,7 @@ func _water(lv: LivingValley) -> void:
 	_release_keys()
 	await _seconds(0.5)
 	_ok("SWIM", "swimming back, the player walks out of the water", not bool(sess.swim.state_of(slot).get("in_water", true)), str(a.global_position))
+	await _drown(lv, vw, slot)
 
 	# SAVE -> Continue: the boat lies where she was left, the hire is kept.
 	lv = await _save_and_continue()

@@ -3,6 +3,7 @@
   "schema_version": 2,
   "id": "frontier_colonies",
   "label": "Frontier Colonies",
+  "home_land": "deepwood",
   "inherits": "old_empire",
   "pitch": "Independent settlements carving out the wild.",
   "overrides": {
@@ -12,6 +13,7 @@
     "settlement.max_tier": "town",
     "politics.realm_count": [0, 0],
     "politics.minor_realms": [0, 0],
+    "politics.max_realm_share": 0.18,
     "politics.admin_capacity_mult": 0.8,
     "politics.plot_rate": "low",
     "politics.war_frequency": "low",

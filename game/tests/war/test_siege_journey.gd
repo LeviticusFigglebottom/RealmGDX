@@ -6,7 +6,7 @@ extends "res://tests/war/test_war_campaign_journey.gd"
 ##         day one order (storm, the climb by the interact key, engines, the gates asked for) until the town is taken; it
 ##         shows it: burnt houses, thin stalls, dear food, the works in ruins; ride home.
 ##   TOWN  the beset crown: the battle lost, "Fight on" until their host rings the player's own town; man the walls, lead a
-##         sally, mend; the Chronicle's siege answers each; F5/F9 in the siege; the siege raised, or its terms on the card.
+##         sally, mend; nobody but the besieger's envoy comes in through the ring; the Chronicle's siege answers each; F5/F9 in the siege; the siege raised, or its terms on the card.
 ## Run: godot --headless --path game --script res://tests/war/test_siege_journey.gd   (U_WAR_ONLY=host | town for one)
 ## Planted faults: docs/cloud/u/SIEGE.md.
 
@@ -122,10 +122,7 @@ func _journey_host() -> void:
 	await _hours_until(func() -> bool: return not _told("battle").is_empty(), 30)
 	_ok("HOST", "the battle is fought and won without the player", not _told("battle").is_empty() and String(_told("battle")[0].text).contains("beat "), str(_told("battle")))
 	await _hear("HOST")
-	for _i in 300:
-		await _frames(1)
-		if _wc().card_kind() == "terms":
-			break
+	await _envoy("HOST")
 	await _click("fight_on")
 	await _until_card("siege", 40)
 	_ok("HOST", "the host stands before their town, and a card asks the ruler to come", _wc().card_kind() == "siege" and not _told("siege").is_empty(), _card_text().left(300))
@@ -224,10 +221,33 @@ func _after(gate: String, town: int, taken: bool) -> void:
 		if String(r.get("theme_id", "")) == "grain":
 			chron = int(r.get("shop_buy_cp", 0))
 	var now := int(v.session.surfaces.buy_price(&"grain"))
-	_ok(gate, "AFTER: bread is dearer than the Chronicle's own price for days", now > chron and ValleySiege.after_severity(v.session, town) > 0.1, "grain %d, Chronicle %d, shortage %.2f" % [now, chron, ValleySiege.after_severity(v.session, town)])
+	# A famine town's bread can already stand at the most a stall may ask: a siege cannot make it dearer than that.
+	var most := int(ValleySurfaces.BASE_PRICES[&"grain"]) * ValleySurfaces.MAX_PRICE_MULT_BP / ValleySurfaces.BP
+	_ok(gate, "AFTER: bread is dearer than the Chronicle's own price for days (or at the most a stall may ask)", (now > chron or now == most) and ValleySiege.after_severity(v.session, town) > 0.1, "grain %d, Chronicle %d, shortage %.2f" % [now, chron, ValleySiege.after_severity(v.session, town)])
 	_ok(gate, "AFTER: the works lie in ruins, the camp is gone", _vs().props == null and _vs()._ruins != null)
 	var burnt := ValleySiege.burnt_sites(v.session, town)
 	_ok(gate, "AFTER: houses stand burnt when the town is next built", burnt.size() >= (3 if taken else 0), str(burnt))
+
+
+## Who gets in through the ring. SETUP by hand (labelled): a word from the captains and an offer of terms, because no seed
+## promises that both come on the first day of the siege.
+func _ringed() -> void:
+	await _close_cards()
+	var m := _wc().messenger
+	var left := _told("word_left").size()
+	_wc().send_word(v.local_slot, "The host is gathering again.")
+	var runner := false
+	for _i in 120:
+		await _frames(1)
+		runner = runner or m.people.any(func(q: WarMessenger.Person) -> bool: return q.kind == "word" and q.state != "leaving")
+	_ok("RING", "no runner gets in through their lines: the word comes over the wall", not runner and _told("word_left").size() == left + 1
+		and String(_told("word_left").back().text).contains("over the wall"), str(_told("word_left")))
+	if not _wc().pending().has("terms"):
+		var w := _wc().read_world()
+		_wc()._offer_terms(v.local_slot, w, w.wars[0], "setup")
+	var r := await _hear_person("terms", "Hear the envoy")
+	_ok("RING", "the besieger's own envoy is let in, and is heard", bool(r.ok), "%s; from %s, their camp %s" % [String(r.detail), str(r.from), str(_vs().camp_pos())])
+	await _close_cards()
 
 
 func _journey_town() -> void:
@@ -249,13 +269,15 @@ func _journey_town() -> void:
 	if not _vs().is_besieged():
 		await _quit_journey()
 		return
+	await _ringed()
 	var days := 0
 	var moved := false
 	var acts := {}
 	var saved := false
-	# Eight days he fights; every won day undoes a day of their work, so a stout defence can hold them off for longer than that
-	# (2026-12-23: 81 in a hundred after the eighth). Then he leaves the walls to themselves, and it has to end.
-	var fights := 8 if OS.get_environment("U_SIEGE_FIGHTS") == "" else int(OS.get_environment("U_SIEGE_FIGHTS"))      # fewer, for a quick look at the end
+	# Three days he fights; every won day undoes a day of their work, so a stout defence can hold them off for longer than eight
+	# (2026-12-23: 81 in a hundred after the eighth). Then he leaves the walls to themselves, and it has to end. It was eight days:
+	# with the envoy's walk and the first morning's rest (below) that ran past the suite's 900 s. What is checked is the same.
+	var fights := 4 if OS.get_environment("U_SIEGE_FIGHTS") == "" else int(OS.get_environment("U_SIEGE_FIGHTS"))      # fewer, for a quick look at the end
 	while days < 16 and _vs().is_besieged() and int(_pol().get("wars", 0)) > 0:
 		if not await _lines():
 			break
@@ -267,6 +289,10 @@ func _journey_town() -> void:
 		var act := "sally" if _enabled("sally") and days % 2 == 0 else ("wall" if _enabled("wall") else "rest")
 		if days >= fights:
 			act = "rest"
+		# Since the envoy comes on foot (2026-12-23) the player can stand at the walls on the ring's first morning, with a tenth of
+		# it done: one won sally raises it, and F5/F9 in the siege was never played. So he lets a young siege grow a day.
+		if days == 0 and before < 0.15:
+			act = "rest"
 		await _click(act)
 		acts[act] = int(acts.get(act, 0)) + 1
 		if act != "rest":
@@ -275,7 +301,7 @@ func _journey_town() -> void:
 		if _vs().is_besieged():
 			moved = moved or absf(_done() - before) > 0.05
 			print("  day %d %s: %.2f -> %.2f, %s" % [days, act, before, _done(), str(_vs().caption_log.back())])
-			if not saved:
+			if not saved and act != "rest":        # with a day's order given: it is part of what is saved
 				saved = true
 				await _close_cards()
 				var was := JSON.stringify(_vs().state().siege)
@@ -292,9 +318,10 @@ func _journey_town() -> void:
 			print("  day %d %s: the siege is over: %s" % [days, act, str(_vs().caption_log.slice(-2))])
 		days += 1
 	print("  %d swings; %s" % [_swings, str(ValleyBattle.of(v).history.map(func(h: Dictionary) -> String: return "%s %s, %d by his hand" % [h.outcome, str(h.lost), int(h.get("player_kills", 0))]))])
+	_ok("SAVE", "the siege was saved and loaded in its course", saved)
 	_ok("TOWN", "what the player does on the walls moves the Chronicle's own siege", moved, str(acts))
 	var a := ValleySiege.aftermath(v.session, home)
-	_ok("TOWN", "the siege comes to its end: raised by the defenders, or, the walls left alone after eight days of it, a peace under them", not a.is_empty(), "after %d days: %s; told %s" % [days, str(a), str(_told("dictated"))])
+	_ok("TOWN", "the siege comes to its end: raised by the defenders, or, the walls left alone after days of it, a peace under them", not a.is_empty(), "after %d days: %s; told %s" % [days, str(a), str(_told("dictated"))])
 	if not a.is_empty():
 		await _after("TOWN", home, false)
 	await _quit_journey()

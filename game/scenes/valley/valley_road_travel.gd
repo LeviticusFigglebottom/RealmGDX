@@ -264,7 +264,7 @@ func tick() -> void:
 
 func ensure_places() -> ValleyTravelPlaces:
 	var w := _world()
-	if w == null or w.landscape == null:
+	if w == null or w.landscape == null or not ThemeTown.runs("road_travel"):      # B5: the default town's counting house and ferry
 		return null
 	var tp := ValleyTravelPlaces.ensure(host)
 	if not tp.is_built_for(w):
@@ -464,6 +464,8 @@ func destinations(slot: int) -> Array[Dictionary]:
 		if w != null and w.region != null and not w.hamlet_in_country(i):
 			continue
 		var plan := s.plan_settlement_travel(slot, sid, "trot")
+		if String(plan.get("pass", "")) == "shut":
+			plan["guide"] = s.plan_settlement_travel(slot, sid, "trot", "guide")
 		out.append({"idx": i, "settlement_id": sid, "name": String(h.get("name", s.settlement_name(sid))), "plan": plan})
 	return out
 
@@ -481,17 +483,79 @@ func waystone_card(slot: int) -> Dictionary:
 	var busy := _busy(slot)
 	for d: Dictionary in dests:
 		var plan: Dictionary = d["plan"]
+		if String(plan.get("pass", "")) == "shut":
+			choices.append_array(_shut_choices(slot, d, busy))
+			continue
 		if not bool(plan.get("ok", false)):
 			continue
 		var hrs := float(plan.get("travel_hours", 1.0))
 		choices.append({"id": TRIP_PREFIX + str(int(d["idx"])),
 			"text": word("trip_offer", {"to": String(d["name"]), "km": snappedf(float(plan.get("distance_km", 0.0)), 0.1), "hours": snappedf(hrs, 0.5)}),
 			"hint": word("trip_busy") if busy else word("trip_offer_hint", {"hours": snappedf(hrs, 0.5), "risk": int(round(float(plan.get("encounter_chance", 0.0)) * 100.0))})
+				+ String(plan.get("slow_why", ""))
 				+ (word("trip_cargo_risk", {"cargo": int(plan.get("cargo_cp", 0))}) if float(plan.get("cargo_danger", 0.0)) >= 0.01 else "")
 				+ (arrive_word(hrs, _pace_of(slot, plan)) if not busy else "")
 				+ price_word(slot, int(d["settlement_id"])),
 			"enabled": not busy})
 	return {"facts": facts, "choices": choices}
+
+
+# ------------------------------------------------------------------ cloud WE: the weather on the way
+
+const GUIDE_SUFFIX := "_guide"
+
+
+## Why the way is longer than it was: " The road is deep in mud: 7 hours, where 5.5 would do in dry weather."
+static func slow_words(s: Object, way: Dictionary, hours: float, dry: float, rider: StringName) -> String:
+	var out := ""
+	if int(way["round"]) != 0:
+		out += word("way_round", {"by": String(s.call(&"settlement_name", int(way["round"])))})
+	elif way["state"] == &"hard":
+		out += word("pass_hard")
+	elif way["state"] == &"shut":
+		out += word("pass_guided")
+	if hours > dry:
+		var why := WeatherActs.pace_why(s, rider)
+		out += word("way_slow_%s" % (String(why) if why != &"" else "any"), {"hours": snappedf(hours, 0.5), "dry": snappedf(dry, 0.5)})
+	return out
+
+
+## What the map says of the way to `sid` now: {shut: why nobody goes ("" when they do), slow: why it is long}.
+func way_said(slot: int, sid: int) -> Dictionary:
+	var s := _session()
+	if s == null:
+		return {}
+	var plan := s.plan_settlement_travel(slot, sid, "trot")
+	return {"shut": String(plan.get("why", "")), "slow": String(plan.get("slow_why", "")).strip_edges()}
+
+
+## The two lines of a town behind a shut pass: the way that is shut, with the reason, and the guide's offer.
+func _shut_choices(slot: int, d: Dictionary, busy: bool) -> Array[Dictionary]:
+	var g: Dictionary = (d["plan"] as Dictionary).get("guide", {})
+	var out: Array[Dictionary] = [{"id": TRIP_PREFIX + str(int(d["idx"])), "text": word("trip_shut_offer", {"to": String(d["name"])}),
+		"hint": String((d["plan"] as Dictionary).get("why", "")), "enabled": false}]
+	if bool(g.get("ok", false)):
+		var price := guide_price(g)
+		var poor := purse_of(slot) < price
+		out.append({"id": TRIP_PREFIX + str(int(d["idx"])) + GUIDE_SUFFIX,
+			"text": word("guide_offer", {"to": String(d["name"]), "price": price, "hours": snappedf(float(g["travel_hours"]), 0.5)}),
+			"hint": word("trip_busy") if busy else word("guide_poor", {"price": price}) if poor
+				else word("guide_hint", {"n": roundi(1.0 / maxf(0.01, _pass_num("guide_lost", 0.15))), "risk": roundi(float(g.get("encounter_chance", 0.0)) * 100.0)}),
+			"enabled": not busy and not poor})
+	return out
+
+
+static func _pass_num(key: String, d: float) -> float:
+	return float((WeatherActs.rules().get("pass", {}) as Dictionary).get(key, d))
+
+
+static func guide_price(plan: Dictionary) -> int:
+	return roundi(_pass_num("guide_cp", 40.0) + _pass_num("guide_cp_per_km", 2.0) * float(plan.get("distance_km", 0.0)))
+
+
+## Whether the guide loses the way in the drifts on the trip begun at `tick` (hours more and a chilled traveller).
+static func guide_loses(world_seed: int, slot: int, tick: int) -> bool:
+	return RealmRng.draw_f01(world_seed, STREAM_KEY_ROAD ^ slot, RealmRng.STREAM_TRV_WEATHER, tick, 7) < _pass_num("guide_lost", 0.15)
 
 
 ## Cloud W (AUDIT_2, trader): the hour a trip of `hours` begun now ends, and whether the stalls are shut then.
@@ -563,6 +627,8 @@ func _give_cargo(slot: int, take: Dictionary) -> String:
 ## (else the good dearest there), what a unit fetches at that town's stalls and here. AUDIT_2 #3 (cloud W): "here" is
 ## the stall's price now (the market the player stands in, with what he sold or bought today), "there" the board of
 ## that town with the glut or dearth he left there (ValleyLand.town_mult_bp). "" when neither board is known.
+## Then what is worth carrying there: the good that fetches most above what it costs at the stalls here, if any does
+## (towns stand at different prices since the Chronicle's no longer all open at their ceiling; NOTE_W_PRICES).
 func price_word(slot: int, sid: int) -> String:
 	var s := _session()
 	if s == null or s.surfaces == null:
@@ -576,19 +642,25 @@ func price_word(slot: int, sid: int) -> String:
 	var best := {}
 	var best_d := -1000000
 	var carried := false
+	var bring := {}
+	var bring_d := 0
 	for r: Dictionary in (there.get("goods", []) as Array):
 		var g := String(r["theme_id"])
 		if not home.has(g):
 			continue
 		var gsn := StringName(g)
 		var has := s.surfaces.goods_of(slot, gsn) > 0
-		if carried and not has:
-			continue
 		var here_cp := s.surfaces.sell_price_for(slot, gsn) if ValleySurfaces.BASE_PRICES.has(gsn) else int((home[g] as Dictionary)["shop_sell_cp"])
 		var there_cp := int(r["shop_sell_cp"])
 		if land != null and ValleySurfaces.BASE_PRICES.has(gsn):
 			var bp := land.town_mult_bp(sid, gsn, clampi(int(round(float(r["index_ratio"]) * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP))
 			there_cp = s.surfaces.sell_price_at(slot, gsn, bp)
+			var cost := s.surfaces.buy_price_for(slot, gsn)
+			if there_cp - cost > bring_d:
+				bring_d = there_cp - cost
+				bring = {"good": String(r["label"]).to_lower(), "there": there_cp, "cost": cost}
+		if carried and not has:
+			continue
 		var d := there_cp - here_cp
 		if (has and not carried) or d > best_d:
 			best_d = d
@@ -596,7 +668,7 @@ func price_word(slot: int, sid: int) -> String:
 			carried = carried or has
 	if best.is_empty():
 		return ""
-	return word("trip_price_word", best)
+	return word("trip_price_word", best) + (word("trip_bring_word", bring) if not bring.is_empty() else "")
 
 
 func _busy(slot: int) -> bool:
@@ -606,11 +678,12 @@ func _busy(slot: int) -> bool:
 
 ## Runs a waystone card choice "trip_<hamlet index>".
 func perform_trip(choice_id: String, slot: int) -> Dictionary:
-	var idx_s := choice_id.substr(TRIP_PREFIX.length())
+	var mode := "guide" if choice_id.ends_with(GUIDE_SUFFIX) else "road"
+	var idx_s := choice_id.trim_suffix(GUIDE_SUFFIX).substr(TRIP_PREFIX.length())
 	if not idx_s.is_valid_int():
 		return _done({"ok": false, "error": "bad trip choice"})
 	# Deferred: the card's button is still emitting, and the trip rebuilds the ground the card stands on.
-	call_deferred(&"travel", slot, int(idx_s), "road")
+	call_deferred(&"travel", slot, int(idx_s), mode)
 	return {"ok": true, "deferred": true}
 
 
@@ -631,7 +704,9 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 		return _done({"ok": false, "error": word("trip_refused", {"why": "outside the open country"})})
 	var h: Dictionary = hams[idx]
 	var sid := int(h["settlement_id"])
-	var plan := s.plan_settlement_travel(slot, sid, "trot")
+	var plan := s.plan_settlement_travel(slot, sid, "trot", mode)
+	if String(plan.get("pass", "")) == "shut":
+		return _done({"ok": false, "error": String(plan["why"]), "pass": "shut"})
 	if not bool(plan.get("ok", false)):
 		return _done({"ok": false, "error": word("trip_refused", {"why": String(plan.get("error", ""))})})
 	var fare := 0
@@ -644,6 +719,14 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 		hours = float(fs["hours"])
 		if not _pay(slot, &"ferry", fare):
 			return _done({"ok": false, "error": word("ferry_cant_pay", {"fare": fare})})
+	var lost := false
+	if mode == "guide" and String(plan["pass"]) == "guide":
+		fare = guide_price(plan)
+		if not _pay(slot, &"guide", fare):
+			return _done({"ok": false, "error": word("guide_poor", {"price": fare})})
+		lost = guide_loses(s.world_seed, slot, int(s.chronicle.call(&"get_tick")))
+		if lost:
+			hours += _pass_num("guide_lost_hours", 6.0)
 	var from_id := int(plan["from_id"])
 	var home_board := s.price_board(from_id)
 	# cloud SK: athletics on the walked roads (alone on foot, or the pace of a war band you lead).
@@ -657,7 +740,7 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 		return _done({"ok": false, "error": String(cmd.get("error", "")), "cmd": cmd})
 	var res: Dictionary = cmd.get("result", {})
 	# The walked world: the destination's ground, the body set down on the road in.
-	host.call(&"_travel_to_hamlet", idx)
+	host.call(&"_travel_to_hamlet", idx, false)
 	var arrive := _arrival_point(idx)
 	var hc := host.get(&"hud_orchestrator") as Object
 	if hc != null and hc.has_method(&"close_screens"):
@@ -668,7 +751,12 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 		"tick_from": int(clk["from"]), "tick_to": int(clk["to"]), "encounter": enc, "fare_cp": fare,
 		"date": date_said(int(clk["to"])), "arrival_notices": (res.get("arrival_notices", []) as Array).duplicate(true)}
 	out["news"] = _news(slot, out, home_board)
+	if lost:
+		out["lost"] = true
+		s.needs.chill(slot, 60.0)
+		(out["news"] as Dictionary)["lead"] = word("guide_lost") + " " + String((out["news"] as Dictionary)["lead"])
 	_note_trip(slot, {"mode": mode, "fare_cp": fare, "encounter_outcome": "none" if enc == "none" else "met"})
+	host.call(&"save_the_arrival")      # where he stands now: Continue wakes him on this road
 	# Cloud Z: the wild director (cloud Y) chose who is met; its kinds map onto the road scenes staged here.
 	var stage := String(cfg("director_stage").get(enc, enc))
 	if enc != "none" and stage in ENCOUNTER_KINDS:
@@ -972,7 +1060,7 @@ func open_road(slot: int) -> Dictionary:
 				body += word("bandits_cargo", {"goods": take_w})
 			choices = [
 				{"id": "pay", "text": word("bandits_pay", {"toll": int(p["toll"])}), "hint": "", "enabled": purse_of(slot) >= int(p["toll"])},
-				{"id": "fight", "text": word("bandits_fight"), "hint": "", "enabled": true},
+				{"id": "fight", "text": word("bandits_fight"), "hint": "", "enabled": true, "harm": true},
 				{"id": "flee", "text": word("bandits_flee"), "hint": "", "enabled": true},
 			]
 		"caravan_merchant":
@@ -984,10 +1072,13 @@ func open_road(slot: int) -> Dictionary:
 				"cargo": word("caravan_cargo", {"good": cargo.replace("_", " ")}) if cargo != "" else word("caravan_cargo_none")})
 			choices = [
 				{"id": "escort", "text": word("caravan_escort", {"to": to, "fee": int(cfg("caravan").get("escort_fee_cp", 30))}), "hint": "", "enabled": true},
-				{"id": "raid", "text": word("caravan_raid"), "hint": "", "enabled": true},
+				{"id": "raid", "text": word("caravan_raid"), "hint": "", "enabled": true, "harm": true},
 				{"id": "news", "text": word("caravan_news"), "hint": "", "enabled": true},
 				{"id": "leave", "text": word("leave"), "hint": "", "enabled": true},
 			]
+			var due := _road_due(slot, p)
+			if not due.is_empty():
+				choices.insert(1, {"id": "tax", "text": word("caravan_tax", {"estate": _estate_name(due), "sum": int(due["sum"])}), "hint": "", "enabled": true})
 		"patrol_watch":
 			var bounty := int(s.surfaces.player_state(slot).get("bounty", 0))
 			title = word("patrol_title")
@@ -995,7 +1086,7 @@ func open_road(slot: int) -> Dictionary:
 				body = word("patrol_body_wanted", {"bounty": bounty})
 				choices = [
 					{"id": "pay", "text": word("patrol_pay", {"bounty": bounty}), "hint": "", "enabled": purse_of(slot) >= bounty},
-					{"id": "refuse", "text": word("patrol_refuse"), "hint": "", "enabled": true},
+					{"id": "refuse", "text": word("patrol_refuse"), "hint": "", "enabled": true, "harm": true},
 				]
 			else:
 				body = word("patrol_body_clean")
@@ -1019,6 +1110,16 @@ func open_road(slot: int) -> Dictionary:
 		facts.append({"k": word("news_k_road"), "v": "\n".join(PackedStringArray(p["lines"]))})
 	_present("road", slot, {"title": title, "subtitle": to, "body": body, "facts": facts, "choices": choices, "realm_material": "forge_iron"})
 	return {"ok": true, "kind": kind}
+
+
+## What the caravan he has met owes him as lord of the land at either end of this road (ValleyManor.road_due), {} if nothing.
+func _road_due(slot: int, p: Dictionary) -> Dictionary:
+	var m := ValleyManor.of(_session())
+	return m.road_due(slot, int((p["trip"] as Dictionary).get("from_id", 0)), int(p["to_id"]), maxi(1, int((p["caravan"] as Dictionary).get("troops", 1)))) if m != null else {}
+
+
+func _estate_name(due: Dictionary) -> String:
+	return String((ValleyManor.of(_session()).sim.estates[int(due["eid"])] as Dictionary)["name"])
 
 
 static func _top_cargo(cv: Dictionary) -> String:
@@ -1145,6 +1246,14 @@ func road_act(slot: int, choice: String) -> Dictionary:
 						line = word("caravan_repelled", {"bounty": bounty})
 					out["bounty_cp"] = bounty
 					_clear_party(slot)
+				"tax":
+					var due := _road_due(slot, p)
+					if due.is_empty():
+						return _done({"ok": false, "error": "not his road"})
+					ValleyManor.of(s).take_road_due(due)
+					out["outcome"] = "taxed"
+					out["due_cp"] = int(due["sum"])
+					line = word("caravan_taxed", {"estate": _estate_name(due), "sum": int(due["sum"])})
 				"news":
 					var said := _market_line(dest_id, "caravan_said", "caravan_said_none", {"dest": dest})
 					(p["lines"] as Array).append(said)
@@ -1373,7 +1482,7 @@ func bank_state(slot: int) -> Dictionary:
 		loans.append((l as Dictionary).duplicate())
 	var deps: Dictionary = bs.get("deposits_by_branch", {})
 	return {"deposit_here": float(deps.get(_here(slot), 0.0)), "letters": letters, "loans": loans,
-		"bounty": m8.civic.get_slot_total_bounty(slot), "debts": (bs.get("debt_situations", []) as Array).size()}
+		"bounty": m8.civic.get_slot_total_bounty(slot), "debts": ValleyDebtCollector.open_count(_session(), slot)}
 
 
 func open_bank(slot: int) -> Dictionary:
@@ -1478,38 +1587,51 @@ func bank_act(slot: int, choice: String) -> Dictionary:
 	return _done({"ok": ok, "op": String(op), "args": args, "result": r.get("result", {}), "text": text, "error": String(r.get("error", ""))})
 
 
-## A loan gone past its day (M8 debt situation) becomes a fine on the slot's name (the watch then wants it).
+## A loan gone past its day (M8 debt situation): the counting house sends its collector (ValleyDebtCollector). Refused or
+## not met in two days, it becomes a fine on the slot's name (the watch then wants it).
 func check_defaults(slot: int) -> int:
 	var s := _session()
 	if s == null or s.hub_m8 == null or s.hub_m8.civic == null:
 		return 0
 	var bs := s.hub_m8.civic.get_slot_bank_state(slot)
 	var debts: Array = bs.get("debt_situations", [])
-	if not _debts_seen.has(slot):
-		_debts_seen[slot] = debts.size() if s.surfaces.has_player(slot) and _had_fine_for(slot, debts) else 0
+	if not _debts_seen.has(slot):      # a loaded journey: a debt from before the collectors stands on the name already
+		_debts_seen[slot] = debts.size()
+		for old: Dictionary in ValleyDebtCollector.debts(s, slot):
+			if not old.has("call"):
+				old["call"] = {"stage": "posted"}
 	var seen := int(_debts_seen[slot])
 	var posted := 0
-	for i in range(seen, debts.size()):
-		var d: Dictionary = debts[i]
-		var amt := int(d.get("bounty_coin", 0))
-		if _fine(slot, String(cfg("bank").get("default_jurisdiction", "counting_house")), amt, "loan #%d in default" % int(d.get("loan_id", 0))):
-			posted += 1
-			_toast(word("bank_default", {"place": s.settlement_name(int(d.get("branch_id", 0))), "bounty": amt}))
-	_debts_seen[slot] = debts.size()
+	var own := ValleyDebtCollector.debts(s, slot)
+	for i in range(seen, own.size()):
+		if not (own[i] as Dictionary).has("call"):
+			ValleyDebtCollector.begin(s, own[i])
+			_toast(ValleyDebtCollector.word("sent", {"place": s.settlement_name(int((own[i] as Dictionary).get("branch_id", 0))), "name": ValleyDebtCollector.name_of(s, own[i])}))
+	_debts_seen[slot] = own.size()
+	for d: Dictionary in ValleyDebtCollector.overdue(s, slot):
+		var left := ValleyDebtCollector.owed(d)
+		posted += int(post_debt(slot, d))
+		_toast(ValleyDebtCollector.word("missed", {"sum": left}))
 	return posted
 
 
-## True when the slot's fines already carry its debts (a loaded journey): no second fine for them.
-func _had_fine_for(slot: int, debts: Array) -> bool:
-	if debts.is_empty():
-		return true
-	var st := _session().surfaces.player_state(slot)
-	var jur := String(cfg("bank").get("default_jurisdiction", "counting_house"))
-	var n := 0
-	for f: Variant in (st.get("fines", []) as Array):
-		if f is Dictionary and String((f as Dictionary).get("jurisdiction", "")) == jur:
-			n += 1
-	return n >= debts.size()
+## The player's answer to the collector (RealmArrivalsView's card).
+func answer_collector(slot: int, choice: String) -> Dictionary:
+	var s := _session()
+	var d := ValleyDebtCollector.calling(s, slot)
+	var r := ValleyDebtCollector.act(s, slot, choice)
+	if String(r.get("outcome", "")) == "refused":
+		post_debt(slot, d)
+	if bool(r.get("ok", false)):
+		_journal(slot, ValleyDebtCollector.name_of(s, d), String(r.text))
+		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_DEED_MAJOR, "The collector", false)
+	return r
+
+
+## The debt goes on the slot's name: what is still owed, as a fine the watch asks for.
+func post_debt(slot: int, d: Dictionary) -> bool:
+	(d["call"] as Dictionary)["stage"] = "posted"
+	return _fine(slot, String(cfg("bank").get("default_jurisdiction", "counting_house")), ValleyDebtCollector.owed(d), "loan #%d in default" % int(d.get("loan_id", 0)))
 
 
 # ------------------------------------------------------------------ the ferry
@@ -1551,6 +1673,12 @@ func _ferry_town(home: int) -> int:
 	return best
 
 
+## The settlement on the ferry's far shore (0: no crossing).
+func ferry_far_town() -> int:
+	var ends := _ferry_ends()
+	return int((_session().valley_map.hamlets[ends[1]] as Dictionary)["settlement_id"]) if ends[0] >= 0 and ends[1] >= 0 else 0
+
+
 ## Whether the crossing runs now for the slot: {open, why, fare, hours, dest_idx, dest}.
 func ferry_status(slot: int) -> Dictionary:
 	var s := _session()
@@ -1558,10 +1686,12 @@ func ferry_status(slot: int) -> Dictionary:
 	var ends := _ferry_ends()
 	if ends[0] < 0 or ends[1] < 0:
 		return {"open": false, "why": "no crossing"}
-	var cur := int(host.get(&"_hamlet_idx")) if host != null else 0
-	var dest_idx := ends[1] if cur != ends[1] else ends[0]
+	# From the town he stands in: who walked home from the far shore was offered a crossing to where he was (the scene's
+	# own index knows trips only; follow_place keeps the slot's town).
+	var far_sid := int((s.valley_map.hamlets[ends[1]] as Dictionary)["settlement_id"])
+	var dest_idx := ends[1] if int(s.slot_locations.get(slot, s.active_settlement_id)) != far_sid else ends[0]
 	var dsid := int((s.valley_map.hamlets[dest_idx] as Dictionary)["settlement_id"])
-	var plan := s.plan_settlement_travel(slot, dsid, "trot")
+	var plan := s.plan_settlement_travel(slot, dsid, "trot", "ferry")
 	var hours := maxf(0.5, snappedf(float(plan.get("travel_hours", 2.0)) * float(int(fc.get("hours_bp", 5000))) / 10000.0, 0.5))
 	var out := {"open": true, "why": "", "fare": int(fc.get("fare_cp", 12)), "hours": hours, "dest_idx": dest_idx, "dest": s.settlement_name(dsid)}
 	var hour := posmod(int(s.chronicle.call(&"get_tick")), 1440) / 60

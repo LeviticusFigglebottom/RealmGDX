@@ -9,6 +9,8 @@ extends RefCounted
 ##   4. `bone_lodge`         — Mammoth-bone rib vaulted lodge draped in ochre-stitched hides (walkable 16x34 portal)
 ##   5. `pit_dwelling_shell` — Semi-subterranean Masonry.flint/rubble winter pit shelter with walkable steps & rib roof
 ##   6. `totem_ring`         — Megalithic standing-stone trilithons, ochre/chalk/charcoal totems & mammoth-rib gate
+##   7. `cave_paint`         — Hands (and a walking beast) in ochre and chalk on the front of whatever already stands: it
+##                             colours the outermost voxel of each column it meets and adds none
 ##
 ## Every op guarantees: 0 floating voxels (100% 6-connected to ground pad), 0 lot overflow,
 ## 4-way facing support via `ThemeOpRegistry.VoxelCanvas`, and RigActor-walkable openings.
@@ -25,6 +27,7 @@ static func register_into(registry: ThemeOpRegistry) -> Dictionary:
 		[&"bone_lodge", "op_bone_lodge", "Upper Paleolithic mammoth-rib & stitched-hide dome lodge with walkable 16x34 rib-arch portal and drying rack."],
 		[&"pit_dwelling_shell", "op_pit_dwelling_shell", "Semi-subterranean winter pit dwelling with Masonry.rubble/flint walls, walkable 2-vox steps, and mammoth-rib sod roof."],
 		[&"totem_ring", "op_totem_ring", "Ceremonial standing-stone trilithons, ochre/chalk/charcoal clan totems, mammoth-rib archway, and bone-drum altar."],
+		[&"cave_paint", "op_cave_paint", "Hand marks and a beast painted on the front of what stands already; no voxel is added."],
 	]
 	var ok_all := true
 	var names: Array[String] = []
@@ -689,3 +692,39 @@ static func _build_carved_totem_post(c: ThemeOpRegistry.VoxelCanvas, base: Vecto
 		c.draw_line3d(Vector3i(base.x - 2, base.y + h + 2, base.z), Vector3i(base.x - 5, base.y + h + 5, base.z), "bone_ivory", 0, "bone_ivory")
 		c.draw_line3d(Vector3i(base.x + 2, base.y + h + 2, base.z), Vector3i(base.x + 5, base.y + h + 5, base.z), "bone_ivory", 0, "bone_ivory")
 		c.set_role(base.x, base.y + h + 1, base.z + 1, "pigment_ochre", "accent")
+
+
+# ===================================================================== OP 7: cave_paint (colour on what stands)
+
+const _HAND: Array[String] = [".x.x.", "xx.xx", "xxxxx", ".xxxx", ".xxx.", "..x.."]
+const _BEAST: Array[String] = ["....xxxx....x", "..xxxxxxxxx.x", ".xxxxxxxxxxxx", "xxxxxxxxxxx.x", ".xxxxxxxxx...", ".x.x...x.x...", ".x.x...x.x..."]
+
+
+## params: "hands": [[x, y, role], ...] (each hand's lower left corner in the lot), "beast": [x, y, role] (optional).
+## Paints toward +z: each mark takes the colour of the front-most solid voxel behind it; over open air there is no mark.
+static func op_cave_paint(ctx: Dictionary) -> Dictionary:
+	var c: ThemeOpRegistry.VoxelCanvas = ctx["canvas"]
+	var p: Dictionary = ctx.get("params", {})
+	var painted := 0
+	for h: Array in p.get("hands", []):
+		painted += _paint(c, _HAND, int(h[0]), int(h[1]), String(h[2]))
+	var beast: Array = p.get("beast", [])
+	if beast.size() == 3:
+		painted += _paint(c, _BEAST, int(beast[0]), int(beast[1]), String(beast[2]))
+	return {"ok": painted > 0, "error": "" if painted > 0 else "nothing to paint on", "painted": painted}
+
+
+static func _paint(c: ThemeOpRegistry.VoxelCanvas, shape: Array[String], x0: int, y0: int, role: String) -> int:
+	var n := 0
+	for row in shape.size():
+		for col in shape[row].length():
+			if shape[row][col] != "x":
+				continue
+			var x := x0 + col
+			var y := c.ground_y + y0 + shape.size() - 1 - row
+			for z in range(c.lot_size.z - 1, -1, -1):
+				if c.in_canonical_lot(x, y, z) and c._cells.has(c.local_to_world(x, y, z)):
+					c.set_role(x, y, z, role, "accent")
+					n += 1
+					break
+	return n

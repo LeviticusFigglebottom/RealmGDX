@@ -90,6 +90,7 @@ var combat_release_hold_s: float = 2.0
 var victory_default_hold_s: float = 5.0
 var prefer_procedural: bool = false
 var stem_seed: int = 14014
+var yields: bool = false                     # ScoreVoice plays the music: the states are kept, nothing sounds
 var suppress_procedural_stems_in_live_play: bool = false:
 	set(v):
 		suppress_procedural_stems_in_live_play = v
@@ -632,7 +633,7 @@ func set_state(
 		_ch_gains[next_idx] = 0.0
 		p.volume_db = SILENT_DB
 
-	if p.is_inside_tree() and p.stream != null and not mute_proc:
+	if p.is_inside_tree() and p.stream != null and not mute_proc and not yields:
 		p.play(float(_resume_positions.get(state_id, 0.0)))
 
 	var meta := {
@@ -806,7 +807,7 @@ func tick_music(delta: float) -> void:
 		var step := delta * float(_ch_fade_rates[i])
 		var nxt := move_toward(cur, want, step)
 		_ch_gains[i] = nxt
-		var mute_ch := suppress_procedural_stems_in_live_play and i < _ch_sources.size() and _ch_sources[i] == "procedural"
+		var mute_ch := yields or suppress_procedural_stems_in_live_play and i < _ch_sources.size() and _ch_sources[i] == "procedural"
 		if mute_ch or nxt <= MIN_LINEAR_GAIN:
 			p.volume_db = SILENT_DB
 			if p.playing and (mute_ch or want <= MIN_LINEAR_GAIN):

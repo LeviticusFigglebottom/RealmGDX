@@ -7,6 +7,7 @@ extends RefCounted
 
 const SEVERITY := {"reject": "error", "noop": "warn", "warn": "warn"}
 const APPEND_ONLY_REASON := "rows of this registry cannot be removed or reordered: saves, built-in tables or the game's own code refer to them"
+const ADD_ONLY_REASON := "this file is the game's own and stays as it is; give yours a name and an id of its own"
 const CORE_FILE_REASON := "a file the game ships cannot be removed; change or remove rows inside it instead"
 const STRUCTURE_REASON := "only rows can be removed; this key is part of the file's structure (set it to a new value instead)"
 const MAX_REPORT_FIELD := 300

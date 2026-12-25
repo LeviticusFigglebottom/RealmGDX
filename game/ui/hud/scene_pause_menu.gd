@@ -83,6 +83,11 @@ func setup(host: Host, p_title: String, p_status: String, p_dark: bool) -> Valle
 
 func _ready() -> void:
 	super._ready()
+	# A place's line is a sentence, not a date: it wraps in the arch (one of the vault's was cut in half at every size).
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	_status.clip_text = false
+	_status.custom_minimum_size.x = COLUMN_W - Art.slice("menu_gilt/arch").get_minimum_size().x
 	if _btn_save != null and not (scene != null and scene.has_method(&"action_quick_save")):
 		_btn_save.visible = false
 	refresh()

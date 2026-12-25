@@ -13,6 +13,8 @@ shader_type spatial;
 //     mix(-clip_pos.w, clip_pos.z, depth_scale) maps [-1, 1] into [-1.0, -1.0 + 2.0 * depth_scale].
 render_mode depth_draw_opaque, cull_back, diffuse_lambert, specular_schlick_ggx;
 
+#include "res://shaders/include/body_marks.gdshaderinc"
+
 uniform float depth_scale : hint_range(0.02, 1.0) = 0.12;
 uniform float viewmodel_fov : hint_range(0.0, 110.0) = 62.0;
 
@@ -34,12 +36,15 @@ uniform float emission_energy : hint_range(0.0, 16.0) = 0.0;
 // crystal shines in the hand as it does on the body, and brightens with the charge.
 uniform float glow_energy = 1.7;
 instance uniform float glow_boost = 1.0;
+instance uniform vec4 body_marks = vec4(0.0);   // as rig_voxel.gdshader's
 varying float v_glow;
+varying flat float v_reach;
 varying float v_surface_kind;
 
 void vertex() {
 	v_surface_kind = UV.y;
 	v_glow = UV.x;
+	v_reach = UV.x;
 	vec4 clip_pos = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	if (viewmodel_fov > 1.0) {
 		float cam_cot_y = abs(PROJECTION_MATRIX[1][1]);
@@ -61,6 +66,11 @@ void fragment() {
 	}
 	if (use_albedo_texture) {
 		base_albedo *= texture(albedo_texture, UV).rgb;
+	}
+
+	bool bare_hand = use_voxel_surface_pbr && v_reach > 0.01 && v_reach < 0.5;
+	if (bare_hand) {
+		base_albedo = marked_skin(base_albedo, v_reach, body_marks.xyz);
 	}
 
 	float eff_rough = roughness;
@@ -94,6 +104,8 @@ void fragment() {
 	if (use_voxel_surface_pbr && v_glow > 0.5) {
 		ALBEDO = vec3(0.0);
 		EMISSION = COLOR.rgb * glow_energy * glow_boost;
+	} else if (bare_hand && body_marks.w > 0.0) {
+		EMISSION = skin_light(base_albedo, body_marks.w);
 	} else if (emission_energy > 0.0001) {
 		EMISSION = (use_vertex_color ? COLOR.rgb : vec3(1.0)) * emission_color * emission_energy;
 	}

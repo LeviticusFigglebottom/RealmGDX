@@ -131,6 +131,25 @@ func _flicker(t: float) -> float:
 	return 0.0
 
 
+## A bolt onto `hit` now, whatever the storm's own clock says (cloud WE: the world struck something there). The land's
+## cold light and the jag are the same as any strike's; no camera is asked.
+func strike_at(hit: Vector3) -> void:
+	_t = 0.0
+	_strike = true
+	_strike_down(hit, hit + Vector3(0.0, 30.0, 12.0))
+
+
+func _strike_down(hit: Vector3, eye: Vector3) -> void:
+	var top := hit + Vector3(_rng.next_range(-6.0, 6.0), 40.0, _rng.next_range(-6.0, 6.0))
+	_build_bolt(top, hit)
+	flash_dir = (top - eye).normalized()
+	_light.look_at_from_position(top, hit, Vector3.FORWARD if absf((hit - top).normalized().y) > 0.99 else Vector3.UP)
+	_glow.global_position = hit + Vector3(0, 0.4, 0)
+	_sparks.global_position = hit + Vector3(0, 0.05, 0)
+	_sparks.restart()
+	_sparks.emitting = true
+
+
 func _fire() -> void:
 	_t = 0.0
 	var cam := get_viewport().get_camera_3d()
@@ -148,14 +167,7 @@ func _fire() -> void:
 	_force = false
 	_strike = hit.is_finite()
 	if _strike:
-		var top := hit + Vector3(_rng.next_range(-6.0, 6.0), 40.0, _rng.next_range(-6.0, 6.0))
-		_build_bolt(top, hit)
-		flash_dir = (top - eye).normalized()
-		_light.look_at_from_position(top, hit, Vector3.FORWARD if absf((hit - top).normalized().y) > 0.99 else Vector3.UP)
-		_glow.global_position = hit + Vector3(0, 0.4, 0)
-		_sparks.global_position = hit + Vector3(0, 0.05, 0)
-		_sparks.restart()
-		_sparks.emitting = true
+		_strike_down(hit, eye)
 	else:  # in-cloud: somewhere up in the sky
 		flash_dir = Vector3(cos(a) * 0.8, _rng.next_range(0.25, 0.7), sin(a) * 0.8).normalized()
 		_light.look_at_from_position(eye + flash_dir * 50.0, eye, Vector3.FORWARD if flash_dir.y > 0.99 else Vector3.UP)

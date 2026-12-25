@@ -9,7 +9,7 @@
   "perks": {
     "unarmed_1a": {
       "name": "Dirty Boxing",
-      "doc": "Kick a foe who is down, and scoop dirt from soft ground to throw in their eyes."
+      "doc": "With empty hands, shove a man who reels and he is kicked back, slower to rise. Any other gets soft ground in his eyes, and begins no blow while he blinks."
     },
     "unarmed_1b": {
       "name": "Heavy Hands",
@@ -17,7 +17,7 @@
     },
     "unarmed_2a": {
       "name": "Strip the Weapon",
-      "doc": "A grapple that takes their weapon puts it straight into your hand."
+      "doc": "With empty hands, shove a man who is reeling and his weapon is in your hand. He fights on with his fists."
     },
     "unarmed_2b": {
       "name": "Light on the Feet",
@@ -87,5 +87,13 @@
       "name": "Never Tired",
       "doc": "A fifth less stamina a punch and 0.1 m more reach."
     }
+  },
+  "lines": {
+    "act.unarmed.kick": "You kick him back.",
+    "act.unarmed.kick.again": "He is ready for the boot now.",
+    "act.unarmed.dirt": "Dirt in his eyes: he cannot see to strike.",
+    "act.unarmed.dirt.again": "He keeps his chin down. Not twice.",
+    "act.unarmed.dirt.hard": "There is nothing to scoop up from ground this hard.",
+    "act.unarmed.strip": "You twist it out of his grip: it is yours."
   }
 }

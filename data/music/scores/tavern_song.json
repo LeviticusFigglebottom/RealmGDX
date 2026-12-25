@@ -1,0 +1,44 @@
+{
+ "format": "realm-score/1",
+ "id": "tavern_song",
+ "title": "The Ferryman's Daughter",
+ "about": "a slow song without its words, for one lute",
+ "seed": 83,
+ "tonic": "A",
+ "mode": "aeolian",
+ "meter": "3/4",
+ "bpm": 88,
+ "room": "chamber",
+ "lufs": -21,
+ "mono": true,
+ "seconds": [40, 90],
+ "sections_least": 3,
+ "most_a_second": 20,
+ "form": "A A B A",
+ "players": {
+  "lute": {"instrument": "lute", "role": "lead", "octave": 3, "pan": 0, "gain": 0},
+  "thumb": {"instrument": "lute", "role": "bass", "octave": 2, "pan": 0, "gain": -3},
+  "mid": {"instrument": "lute", "role": "figure", "octave": 2, "pan": 0, "gain": -8}
+ },
+ "figures": {"mid": "- R T"},
+ "sections": {
+  "A": {
+   "bars": 8,
+   "tune": "1q 3 5 | 5h 4q | 3q 2 1 | 2h. /? | 3q 5 7 | 1'h 7q | 5q 4 3e 2 | 1h. /",
+   "bass": "1h. | 1h. | 6,h. | 5,h. | 1h 5q | 6h 5q | 1h 5,q | 1h. /",
+   "chords": "1 1 6 5 1:2_5:1 6:2_5:1 1:2_5:1 1o"
+  },
+  "B": {
+   "bars": 8,
+   "tune": "5h 1'q | 7h 5q | 6q 5 4 | 5h. /? | 5h 1'q | 2'q~ 1' 7 | 5q 4 3e 2 | 1h. /",
+   "bass": "3h 6q | 5h 3q | 4h 2q | 3h. | 3h 6q | 5h 5,q | 1h 5,q | 1h. /",
+   "chords": "3:2_6:1 5:2_3:1 4 3 3:2_6:1 5 1:2_5:1 1o"
+  }
+ },
+ "order": [
+  {"sec": "A", "lute": "tune", "thumb": "bass", "dyn": "mp", "mid": "@mid"},
+  {"sec": "A", "lute": "tune", "thumb": "bass", "dyn": "mf", "mid": "@mid", "mark": "A2"},
+  {"sec": "B", "lute": "tune", "thumb": "bass", "dyn": "mf", "mid": "@mid"},
+  {"sec": "A", "lute": "tune", "thumb": "bass", "dyn": "mp", "mid": "@mid", "rit": 0.75, "rit_bars": 2, "mark": "A3"}
+ ]
+}

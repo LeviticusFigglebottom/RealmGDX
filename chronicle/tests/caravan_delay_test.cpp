@@ -9,7 +9,10 @@
 //       no-player world's;
 //   [3] threads: 1 worker and 6 workers give the same hash with hazards on;
 //   [4] save/load in the middle of the hazards: round trip and the run continues bit-identically; a delta round trip;
-//   [5] the player leaves: no hazard after the leave.
+//   [5] the player leaves: no hazard after the leave;
+//   [6] outlaws hold one town's roads for a year (its safety kept at the floor): carts of the same homes go elsewhere, the
+//       town is served less and its bought goods run shorter than in the twin year; with the raid knob at 0 (the planted
+//       case: carters who fear nothing) nobody turns away.
 #include <algorithm>
 #include <cstdio>
 #include <map>
@@ -210,6 +213,58 @@ int main() {
         check(!ch.world().live_player(), "leave.no_live_player");
         ch.run_until(left + 30 * TICKS_PER_DAY, nullptr);
         check(count_kind(ch.world(), EK_CARAVAN_DELAYED, left) == 0 && count_kind(ch.world(), EK_CARAVAN_DELAYED) > 0, "leave.no_delay_after_leave");
+    }
+    // ---------------------------------------------------------------- [6] a bandit road turns the carts away
+    {
+        struct Year { size_t to_town = 0, elsewhere = 0; double dear = 0, stock = 0; };
+        auto year = [&](u64 seed, const Sets& sets, EntityId& town, bool outlaws) {
+            Year y;
+            Chronicle ch(nullptr, 64);
+            Sets all = sets; all.push_back({"economy.model", "\"living\""}); all.push_back({"politics.model", "\"living\""});
+            make_world(ch, seed, all);
+            ch.run_until(T0, nullptr);
+            join(ch, pick_town(ch.world()));
+            World& w = const_cast<World&>(ch.world());
+            if (!town) {                                               // the town most carts are bound for now
+                std::map<EntityId, size_t> n;
+                for (auto& p : w.parties) if (p.kind == PK_CARAVAN && p.order == PO_TRADE) ++n[p.goal];
+                size_t best = 0;
+                for (auto& [id, k] : n) if (k > best) { best = k; town = id; }
+            }
+            std::map<EntityId, Tick> seen;
+            for (int d = 0; d < 360; ++d) {
+                if (outlaws) w.settlement(town).safety = FX_ONE * 15 / 100;
+                ch.run_until(w.tick + TICKS_PER_DAY, nullptr);
+                for (auto& p : w.parties) {
+                    if (p.kind != PK_CARAVAN || p.order != PO_TRADE || seen[p.id] == p.depart) continue;
+                    seen[p.id] = p.depart;
+                    const auto& r = w.routes[id_index(p.home)];
+                    if (std::find(r.begin(), r.end(), (u32)id_index(town)) == r.end()) continue;
+                    ++(p.goal == town ? y.to_town : y.elsewhere);
+                }
+                const Settlement& s = w.settlement(town);
+                for (int g = 0; g < NUM_GOODS; ++g) y.dear += (double)s.price_smoothed[g] / (double)kGoodBase[g] / (NUM_GOODS * 360);
+            }
+            return y;
+        };
+        size_t turned = 0, fewer = 0, dearer = 0, worlds = 0, bold = 0;
+        for (u64 seed : {3ull, 5ull, 11ull, 12ull}) {
+            EntityId town = 0;
+            const Year calm = year(seed, {}, town, false), held = year(seed, {}, town, true);
+            const Sets fearless = {{"economy.caravan_raid_rate", "0"}};
+            const Year f0 = year(seed, fearless, town, false), f1 = year(seed, fearless, town, true);
+            std::printf("  seed %llu: carts to the town %zu -> %zu, elsewhere %zu -> %zu, its prices %.2f -> %.2f; without fear %zu -> %zu\n",
+                        (unsigned long long)seed, calm.to_town, held.to_town, calm.elsewhere, held.elsewhere, calm.dear, held.dear, f0.to_town, f1.to_town);
+            ++worlds;
+            if (held.to_town * 2 < calm.to_town) ++fewer;
+            if (held.elsewhere > calm.elsewhere) ++turned;
+            if (held.dear > calm.dear) ++dearer;
+            if (f1.to_town * 2 >= f0.to_town) ++bold;
+        }
+        check(fewer == worlds, "outlaws.town_served_less", std::to_string(fewer) + " of " + std::to_string(worlds));
+        check(turned >= worlds - 1, "outlaws.carts_go_elsewhere", std::to_string(turned));
+        check(dearer >= worlds - 1, "outlaws.town_pays_more", std::to_string(dearer));
+        check(bold == worlds, "outlaws.planted_fearless_carters_do_not_turn", std::to_string(bold));
     }
     std::printf("caravan_delay: %s (%d failure%s)\n", g_fails ? "FAIL" : "ok", g_fails, g_fails == 1 ? "" : "s");
     return g_fails ? 1 : 0;

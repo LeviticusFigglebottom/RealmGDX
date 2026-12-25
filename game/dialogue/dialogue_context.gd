@@ -10,7 +10,7 @@ const Judge := preload("res://people/deed_judge.gd")
 const LandOf := preload("res://world/region/land_of.gd")
 
 ## How a player looks to the people around them (morphology, kit, how witnesses saw them): the store's per-person
-## extras, key "player_look" = {morph: {soot, glow, scars}, armed, armour, wet, bloodied, look_phrase}, written by
+## extras, key "player_look" = {morph: {soot, rot, glow, scars}, armed, armour, wet, bloodied, look_phrase}, written by
 ## the Bubble when a player joins. It travels with the store's snapshot and delta (MULTIPLAYER_READY rule 1: no
 ## process-wide per-player state).
 static func player_look(store: Object, player_id: int) -> Dictionary:
@@ -58,7 +58,7 @@ static func speaker(store: Object, id: int) -> Dictionary:
 		"faith": String(store.token(int(p.faith))), "culture": int(p.culture), "wealth_tier": tier,
 		"age_band": String(ex.get("age_band", "adult")), "sex": ["f", "m", "x"][clampi(int(p.sex), 0, 2)],
 		"health": health, "drunk": drunk, "employer": int(p.employer), "liege": int(p.liege),
-		"ambition": {"template": int(amb.template), "target": ""}, "ambition.target": "the guild seat",
+		"ambition": {"template": int(amb.template), "target": ""}, "ambition.target": TownWorld.hope(store.settlement_info["world"], id) if store.settlement_info.has("world") else "the guild seat",
 		"ambition_flags": [], "household.size": 3, "household.food_days": 12,
 		"is_companion": (int(p.flags) & E.P_COMPANION) != 0, "fame": float(p.fame) / 65536.0,
 		"infamy": float(p.infamy) / 65536.0, "kin_name": kin if kin != "" else "my old mother",
@@ -77,8 +77,9 @@ static func listener(store: Object, player_id: int, speaker_id: int = 0) -> Dict
 	var d := {
 		"id": player_id, "name": store.display_name(player_id), "epithet": "the stranger",
 		"fame": clampf(float(p.fame) / 65536.0, 0.0, 1.0), "infamy": clampf(float(p.infamy) / 65536.0, 0.0, 1.0),
-		"rank": 0, "bounty": 0, "background": String(ex.get("background", "nobody")),
+		"rank": int(ex.get("rank", 0)), "rank_title": String(ex.get("rank_title", "")), "local": bool(ex.get("local", false)), "bounty": 0, "background": String(ex.get("background", "nobody")),
 		"morph.soot": bool(morph.get("soot", false)), "morph.glow": bool(morph.get("glow", false)),
+		"morph.rot": bool(morph.get("rot", false)),
 		"morph.scars": int(morph.get("scars", 0)), "armed": bool(look.get("armed", false)),
 		"armour": String(look.get("armour", "none")), "bloodied": bool(look.get("bloodied", false)),
 		"wet": bool(look.get("wet", false)), "outlaw": (int(p.flags) & E.P_OUTLAW) != 0,
@@ -96,6 +97,8 @@ static func rel(store: Object, speaker_id: int, player_id: int, memory: Object =
 	var days := 999
 	if memory != null:
 		days = memory.days_since_talk(speaker_id, store.day_of(store.tick))
+	if days >= 999 and bool((store.extra.get(player_id, {}) as Dictionary).get("local", false)):
+		days = 1                         # cloud X rank: a journey that took up a life here: they have known each other for years
 	return {"opinion": int(r.get("opinion", 0)) / 10, "familiarity": int(r.get("familiarity", 0)), "bonds": bonds,
 		# Met = this player has talked with them (per-player memory); seeing someone commit a crime is not meeting.
 		"met_before": days < 999 if memory != null else int(r.get("familiarity", 0)) >= 12, "days_since_last_talk": days}
@@ -119,8 +122,15 @@ static func time_word(hour: int) -> String:
 	return "night"
 
 
-static func season_word(day: int) -> String:
-	return ["spring", "summer", "autumn", "winter"][(posmod(day, 360) / 90) % 4]
+static func season_word(day: int, days_per := 90) -> String:
+	return ["spring", "summer", "autumn", "winter"][(posmod(day, 360) / maxi(1, days_per)) % 4]
+
+
+## The season of the journey's own calendar at `tick`.
+static func season_at(store: Object, tick: int) -> String:
+	if String(store.season_fixed) != "":
+		return String(store.season_fixed)
+	return season_word(store.day_of(tick) + int(store.season_shift), int(store.knob("time.days_per_season", 90)))
 
 
 ## place + settlement + politics + knob scopes. `overrides` (weather, building_role...) come from the Bubble.
@@ -135,7 +145,7 @@ static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 		"ruler": String(si.get("ruler", "the lord")), "ruler_role": String(si.get("government", "monarchy")),
 		"faction": String(si.get("faction", "the Crown")), "biome": land,
 		"biome_family": String(land_said["family"]), "ambience": si.get("ambience", []), "dread": 0.2, "whimsy": 0.6,
-		"weather": String(overrides.get("weather", "clear")), "season": season_word(store.day_of(store.tick)),
+		"weather": String(overrides.get("weather", "clear")), "season": season_at(store, int(store.tick)),
 		"time": time_word(store.hour_of(store.tick)), "festival": "none",
 		"building_role": String(overrides.get("building_role", venue.get("role", "tavern"))), "dark_site": ["execution"],
 		"biome_quirks": land_said["quirks"], "landmark": "Gallows Hill", "region": String(si.get("region", "the vale")),
@@ -153,8 +163,11 @@ static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 		knob[k] = store.knob(k)
 	for k in overrides.get("knobs", {}):
 		knob[k] = overrides.knobs[k]
-	return {"place": place, "settlement": settlement, "knob": knob,
-		"politics": {"law_harshness": float(store.knob("politics.law_harshness", 1.0)), "enemy": "the hill clans", "plotter": ""}}
+	var tn: Variant = store.get(&"town_names")
+	var enemy := String((tn as Dictionary).get("enemy", "")) if tn is Dictionary else ""
+	return {"place": place, "settlement": settlement, "knob": knob, "world": si.get("world", {}),   # cloud PR: TownWorld.facts
+		"feast": overrides.get("feast", {}),   # cloud PR: TownFeast.at
+		"politics": {"law_harshness": float(store.knob("politics.law_harshness", 1.0)), "enemy": enemy if enemy != "" else "the hill clans", "plotter": ""}}
 
 
 ## Full conversation context for `speaker_id` talking to `player_id`.
@@ -214,6 +227,11 @@ static func days_ago_key(days: int) -> String:
 const KIND_ALIAS := {"event.CaravanLost": "situation.caravan_missing", "event.SiegeBegun": "situation.siege"}
 
 
+## News nobody says "poor souls" to.
+const GLAD: Array[String] = ["event.Feast", "event.Peace", "event.Married", "event.Birth", "event.MarriagePact", "event.CaravanRecovered",
+	"event.PlagueEnded", "event.SiteCleared", "event.OreStrike", "event.Reconciled", "event.Rebuilt", "event.Harvest", "event.AmbitionFulfilled"]
+
+
 static func fact(store: Object, holder: int, row: Dictionary, viewer: int, grammar: Object = null, depth: int = 0) -> Dictionary:
 	var ev: Dictionary = store.events.get(int(row.get("event", 0)), {})
 	if ev.is_empty():
@@ -242,11 +260,14 @@ static func fact(store: Object, holder: int, row: Dictionary, viewer: int, gramm
 		"age_days": age_days, "hops": int(row.get("hops", 0)), "confidence": int(row.get("confidence", 255)),
 		"distortion": int(row.get("distortion", 0)), "source": store.first_name(int(row.get("source", 0))) if int(row.get("source", 0)) != 0 else "someone",
 		"magnitude": float(ev.magnitude) / 65536.0, "flags": flags, "about_player": viewer != 0 and agent == viewer,
-		"age_ago": days_ago_key(age_days), "season": season_word(store.day_of(int(ev.tick))),
+		"age_ago": days_ago_key(age_days), "season": season_at(store, int(ev.tick)),
 		"item": sub.replace("_", " ") if sub != "" else "purse", "good": sub if sub != "" else "drink",
 		"instrument_dramatic": "a cursed blade", "monstrous_trait": "smoke for breath", "far_place": "Mossby",
 		"victim_bond": "", "agent_id": agent, "victim_id": victim, "target_id": target,
 	}
+	f.at = "here" if int(ev.place) != 0 and int(ev.place) == int(store.settlement_id) else "at %s" % String(f.place)
+	f.told = grammar == null or not grammar.has_method(&"names_kind") or bool(grammar.call(&"names_kind", "rumour.body", kind))
+	f.glad = kind in GLAD
 	if agent != 0:
 		f.agent = _who(store, holder, agent, viewer)
 	if victim != 0:

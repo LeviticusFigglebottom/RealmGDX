@@ -333,6 +333,14 @@ func _test_merge_semantics() -> void:
 	_check(_json(deer["flee_m"]) == _json(_row(base["animals"], "deer")["flee_m"]), "merge.override_is_deep_merge")
 	_check(float(got["wary_at_flee_mult"]) == 1.8, "merge.scalar_set")
 	_check(got.keys() == base.keys(), "merge.key_order_kept")
+	# DataRoot.shared_json: what load_json says, read once; another set of packs starts it anew.
+	var one: Variant = DataRoot.shared_json("ai/wildlife.json")
+	var reads := DataRoot.files_read
+	_check(_json(one) == _json(got) and is_same(one, DataRoot.shared_json("ai/wildlife.json")) and DataRoot.files_read == reads, "merge.shared_json_layered_and_read_once")
+	DataPacks.configure({"no_mods": true})
+	_check(_json(DataRoot.shared_json("ai/wildlife.json")) == _json(base) and DataRoot.files_read > reads, "merge.shared_json_anew_without_the_pack")
+	DataPacks.configure({"pack_dirs": [example]})
+	_check(_json(DataRoot.shared_json("ai/wildlife.json")) == _json(got), "merge.shared_json_anew_with_the_pack")
 	var rt := DataPacks.load_json("ai/road_traffic.json") as Dictionary
 	var rt0 := DataRoot.load_core_json("ai/road_traffic.json") as Dictionary
 	var classes := rt["classes"] as Dictionary
@@ -1224,12 +1232,13 @@ func _test_identity() -> void:
 	print("data digest, independent read : %s (%d files)" % [want, files.size()])
 
 	# The merge itself is the identity: a pack that lays {} over every open file changes no value, no key order
-	# and no type, and reports no change.
+	# and no type, and reports no change. (Not over the game's world presets: a pack may add one there and touch none,
+	# V173; that such a file is refused with words is test_pack_preset_e2e's S4.)
 	var blank := {}
 	var open_files: Array[String] = []
 	var spec := DataPackSpec.from_doc(DataRoot.load_core_json(DataPackSpec.SPEC_REL))
 	for rel: String in files:
-		if spec.is_closed(rel) or spec.safe_rel(rel) != "" or not (_raw(rel) is Dictionary):
+		if spec.is_closed(rel) or spec.is_add_only(rel) or spec.safe_rel(rel) != "" or not (_raw(rel) is Dictionary):
 			continue
 		open_files.append(rel)
 		blank[rel] = {}

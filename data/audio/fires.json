@@ -1,0 +1,13 @@
+{
+  "_doc": "The fires a listener passes (game/audio/world/fires_voice.gd): how near, how loud, how small in the rain. The cue is lane places' own hearth.",
+  "cue": "pl_hearth",
+  "most": 2,
+  "hear_m": 20.0,
+  "open_db": -7.0,
+  "indoors_db": -4.0,
+  "unit_m": 2.2,
+  "rain_db": -14.0,
+  "night_db": 2.0,
+  "look_s": 0.4,
+  "fade_s": 0.8
+}

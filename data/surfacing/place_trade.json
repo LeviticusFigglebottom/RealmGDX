@@ -1,0 +1,25 @@
+{
+  "format": "realm-place-trade",
+  "schema_version": 1,
+  "doc": "Cloud W: what the working places of the wide country make, and how it reaches a town (game/world/wild/places/place_trade.gd). By POI id: `good` is one of the market's eight goods; `helped` the measures a player's day of help adds to what goes to the nearest town that evening (the Chronicle's own stock there moves, ValleyTradeFlow); `load` the most measures the keeper sells a player in one load, one load a day. The keeper asks share_bp of what the town would pay for the load, and the load is cut so that the town's price as it stands leaves at most gain_cp: the road is worth walking, and nobody grows rich by it. A place whose ware has no market of its own (honey) is not here. `load_text`, `noun` are the player's words.",
+  "share_bp": 7500,
+  "gain_cp": 24,
+  "words": {
+    "choice": "Buy a load for the market: {n} {noun} for {cost}",
+    "hint": "{town} would pay about {worth} today. One load a day.",
+    "bought": "You load {n} {noun}. \"{town} will take it,\" says the keeper, \"if you are there before the next cart.\"",
+    "sold_out": "What was made today is spoken for. Come back tomorrow.",
+    "broke": "Your purse will not cover the load.",
+    "dark": "Nobody loads a cart in the dark. Come back by day.",
+    "helped": "What you made goes to {town} with the evening's cart."
+  },
+  "kinds": {
+    "windmill": {"good": "grain", "helped": 2, "load": 6, "noun": "measures of flour"},
+    "woodcutters_camp": {"good": "timber", "helped": 2, "load": 6, "noun": "loads of timber"},
+    "charcoal_burners_clearing": {"good": "timber", "helped": 1, "load": 4, "noun": "loads of fuel wood"},
+    "peat_cuttings": {"good": "timber", "helped": 1, "load": 4, "noun": "stacks of fuel"},
+    "fishing_weir": {"good": "meat_fish", "helped": 2, "load": 6, "noun": "baskets of fish"},
+    "salt_pans": {"good": "meat_fish", "helped": 1, "load": 5, "noun": "tubs of salted fish"},
+    "obsidian_quarry": {"good": "tools_weapons", "helped": 1, "load": 2, "noun": "bundles of black blades"}
+  }
+}

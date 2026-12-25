@@ -99,6 +99,18 @@
       ],
       "consumer": "game/combat/warband/valley_war_band.gd",
       "doc": "share of health a downed member gets up with, added to 0.35"
+    },
+    "medicine.act_dress": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "interact",
+      "consumer": "game/scenes/valley/sk/sk_acts.gd",
+      "token": "medicine.act_dress",
+      "doc": "the interact key beside a fallen member of his band: a dressing from the pack stands him up now (SkActs.dress_member)"
     }
   },
   "perks": [
@@ -106,6 +118,7 @@
       "id": "medicine_1a",
       "tier": 1,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.brew_potency_mult",
@@ -118,6 +131,7 @@
       "id": "medicine_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.catch_mult",
@@ -130,11 +144,17 @@
       "id": "medicine_2a",
       "tier": 2,
       "side": "a",
+      "kind": "act",
       "effects": [
         {
           "key": "medicine.getup_s_mult",
           "value": 0.7,
           "scope": "band"
+        },
+        {
+          "key": "medicine.act_dress",
+          "value": 1.0,
+          "scope": "self"
         }
       ]
     },
@@ -142,6 +162,7 @@
       "id": "medicine_2b",
       "tier": 2,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.remedy_price_mult",
@@ -154,6 +175,7 @@
       "id": "medicine_3a",
       "tier": 3,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.sick_slow_mult",
@@ -166,6 +188,7 @@
       "id": "medicine_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.getup_hp_add",
@@ -178,6 +201,7 @@
       "id": "medicine_4a",
       "tier": 4,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.night_cure",
@@ -190,6 +214,7 @@
       "id": "medicine_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.brew_potency_mult",
@@ -202,6 +227,7 @@
       "id": "medicine_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.getup_s_mult",
@@ -219,6 +245,7 @@
       "id": "medicine_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.catch_mult",
@@ -236,6 +263,7 @@
       "id": "medicine_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.brew_potency_mult",
@@ -253,6 +281,7 @@
       "id": "medicine_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.getup_hp_add",
@@ -265,6 +294,7 @@
       "id": "medicine_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.catch_mult",
@@ -277,6 +307,7 @@
       "id": "medicine_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.getup_s_mult",
@@ -289,6 +320,7 @@
       "id": "medicine_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.sick_slow_mult",
@@ -306,6 +338,7 @@
       "id": "medicine_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.remedy_price_mult",
@@ -318,6 +351,7 @@
       "id": "medicine_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.getup_hp_add",
@@ -335,6 +369,7 @@
       "id": "medicine_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.brew_potency_mult",
@@ -347,6 +382,7 @@
       "id": "medicine_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.brew_potency_mult",
@@ -359,6 +395,7 @@
       "id": "medicine_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "medicine.getup_s_mult",

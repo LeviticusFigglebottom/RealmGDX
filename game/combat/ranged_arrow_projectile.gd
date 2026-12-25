@@ -11,6 +11,9 @@ extends Node3D
 ##     depend on the tick rate (semi-implicit Euler was 0.087 m low at 30 m and 28 m/s). `solve_launch()`
 ##     gives the low-arc launch velocity that passes through an aim point, which is how the bow and the
 ##     staff land a shot under the crosshair (docs/COMBAT_CONTROLS_AUDIT_SPEC.md 5.2).
+##   - Wind (cloud WE): `wind` is a sideways acceleration in the same closed form, taking hold LEE_M out, so a shot across
+##     a yard goes true and one across a field drifts by the same amount at any tick rate (`wind_drift`). Spell bolts
+##     take none. The shooter's host sets it (WeatherActs.arrow_push x wind_take of the thing flying).
 ##   - Physical surface lodging on impact for `LODGE_DURATION_SEC` (18 s) governed by a bounded
 ##     deterministic ring pool (`MAX_LODGED_POOL = 24`) with zero orphan node leaks.
 ##   - Emits `impacted(hit_info: Dictionary)` carrying:
@@ -33,6 +36,10 @@ const VOXEL := 1.0 / 16.0             # the gear grid; half of it is the trim gr
 const LODGE_DURATION_SEC := 18.0
 const MAX_LODGED_POOL := 24
 const MAX_FLIGHT_SEC := 10.0
+const LEE_M := 4.0                     # the wind has no hold on a shot over its first metres
+## How much of the wind each thing takes, against an arrow's 1.0; whatever is thrown by hand is heavier (WIND_THROWN).
+const WIND_TAKE := {"bolt": 0.7, "sling_stone": 0.4, "spell_bolt": 0.0}
+const WIND_THROWN := 0.4
 const DEFAULT_COLLISION_MASK := 1 | (1 << 4)  # world voxels (layer 1) + combat hurtboxes (layer 5)
 ## WS8b: nodes in this group are bodies without colliders (the barrow's MultiMesh occupants, DungeonBestiary). Each
 ## step asks them `projectile_sweep(from, to, self) -> {t, position, normal, target_id, impact_material, is_headshot}`,
@@ -62,6 +69,7 @@ var state: int = State.READY
 var velocity: Vector3 = Vector3.ZERO
 var gravity: float = GRAVITY
 var air_drag: float = 0.0
+var wind: Vector3 = Vector3.ZERO       # m/s2, set by the shooter's host before or after launch
 var base_damage: float = 22.0
 var armor_pierce: float = 0.10
 var headshot_mult: float = 1.5         # cloud SK: a head shot's bonus (the shooter's ranged.headshot_mult raises it)
@@ -79,6 +87,7 @@ var _built: bool = false
 var _p0: Vector3 = Vector3.ZERO        # closed-form flight: launch point,
 var _v0: Vector3 = Vector3.ZERO        # launch velocity,
 var _t: float = 0.0                    # and seconds since launch
+var _lee_t: float = 0.0                # seconds after launch before the wind has hold
 var _expect_pos: Vector3 = Vector3.ZERO
 var _expect_vel: Vector3 = Vector3.ZERO
 var _shown_off: Vector3 = Vector3.ZERO  # where the drawn arrow started, beside the true path (show_from)
@@ -154,6 +163,7 @@ func launch(origin: Vector3, initial_velocity: Vector3) -> void:
 	last_hit_info.clear()
 	state = State.FLYING
 	_rebase(origin, initial_velocity)
+	_lee_t = lee_seconds(initial_velocity)
 	_align_to_velocity()
 
 
@@ -186,6 +196,22 @@ func _rebase(at: Vector3, vel: Vector3) -> void:
 	_t = 0.0
 	_expect_pos = at
 	_expect_vel = vel
+
+
+## How much of WeatherActs.arrow_push a flying `p_variant` takes.
+static func wind_take(p_variant: String) -> float:
+	return float(WIND_TAKE.get(p_variant, WIND_THROWN if Throwing.ROWS.has(p_variant) else 1.0))
+
+
+static func lee_seconds(launch_velocity: Vector3) -> float:
+	return LEE_M / maxf(Vector2(launch_velocity.x, launch_velocity.z).length(), 1.0)
+
+
+## How far the wind (`accel`, m/s2) has carried a shot `t` seconds after it left with `launch_velocity`: what the
+## flight below adds, and what the mark at the crosshair shows beforehand.
+static func wind_drift(accel: Vector3, launch_velocity: Vector3, t: float) -> Vector3:
+	var held := maxf(0.0, t - lee_seconds(launch_velocity))
+	return accel * (0.5 * held * held)
 
 
 ## Low-arc launch velocity from `from` that passes through `to` at `speed` under `p_gravity` (drag-free).
@@ -240,15 +266,18 @@ func step_ballistic(dt: float, space: PhysicsDirectSpaceState3D = null) -> bool:
 	if air_drag > 0.0:
 		# Dragged flight has no closed form here: semi-implicit Euler, as before.
 		velocity.y -= gravity * safe_dt
+		velocity += wind * safe_dt
 		velocity *= maxf(0.0, 1.0 - air_drag * safe_dt)
 		pos_to = pos_from + velocity * safe_dt
 	else:
 		# Something outside moved or redirected the projectile since the last step: restart the arc there.
 		if not pos_from.is_equal_approx(_expect_pos) or not velocity.is_equal_approx(_expect_vel):
+			_lee_t = maxf(0.0, _lee_t - _t)
 			_rebase(pos_from, velocity)
 		_t += safe_dt
-		pos_to = _p0 + _v0 * _t + Vector3(0.0, -0.5 * gravity * _t * _t, 0.0)
-		velocity = _v0 + Vector3(0.0, -gravity * _t, 0.0)
+		var held := maxf(0.0, _t - _lee_t)
+		pos_to = _p0 + _v0 * _t + Vector3(0.0, -0.5 * gravity * _t * _t, 0.0) + wind * (0.5 * held * held)
+		velocity = _v0 + Vector3(0.0, -gravity * _t, 0.0) + wind * held
 		_expect_pos = pos_to
 		_expect_vel = velocity
 
@@ -315,6 +344,7 @@ func _after_blow(info: Dictionary) -> void:
 		_rest(info["position"], global_basis if is_inside_tree() else basis, true)
 		return
 	_spent = true
+	wind = Vector3.ZERO                       # it only drops now
 	state = State.FLYING
 	velocity = (dir.bounce(n) if not body else -dir + Vector3.UP * 0.6) * minf(float(info["speed_mps"]) * Throwing.BOUNCE, 3.2)
 	if body:

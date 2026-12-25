@@ -17,7 +17,7 @@
     },
     "blade_2a": {
       "name": "The Bind",
-      "doc": "A parried blade stays bound to yours: your sword breaks 10% more poise."
+      "doc": "A parried blade stays bound to yours: your sword breaks 10% more poise, and if you shove in the opening your parry made, his weapon is wrenched out of his hand."
     },
     "blade_2b": {
       "name": "Patient Guard",
@@ -87,5 +87,9 @@
       "name": "Breaker of Lines",
       "doc": "Each foe you fell gives back 20 stamina, and your band's swordsmen hit 10% harder."
     }
+  },
+  "lines": {
+    "act.blade.bind": "You wrench it out of his hand.",
+    "act.blade.bind.nothing": "He holds nothing you can wrench away."
   }
 }

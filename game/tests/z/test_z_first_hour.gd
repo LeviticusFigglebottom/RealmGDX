@@ -250,10 +250,13 @@ func observe() -> void:
 	if play_view:
 		var b := _bin()
 		b["samples"] = int(b["samples"]) + 1
-		var shown := gl != null and gl.is_visible_in_tree() and gl.text.strip_edges() != ""
+		# The guided road's corner card tells the same goal while it is open, and the line steps aside for it.
+		var ov: OnboardingOverlay = v.hud_orchestrator.onboarding_overlay
+		var on_card := ov != null and ov.has_quest_beat(v.local_slot) and ov.is_effectively_visible(v.local_slot) and ov.is_visible_in_tree()
+		var shown := on_card or (gl != null and gl.is_visible_in_tree() and gl.text.strip_edges() != "")
 		if not shown:
 			b["goal_missing"] = int(b["goal_missing"]) + 1
-		elif gl.text != _last_goal:
+		elif gl != null and gl.is_visible_in_tree() and gl.text != _last_goal:
 			_last_goal = gl.text
 			goal_texts[gl.text] = played_min()
 			print("    GOAL [+%dm] %s" % [played_min(), gl.text])

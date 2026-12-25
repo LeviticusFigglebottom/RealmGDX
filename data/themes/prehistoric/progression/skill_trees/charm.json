@@ -5,5 +5,11 @@
     "name": "Sway",
     "doc": "Bringing others round: a soft word, a gift, a hard look, a walk together.",
     "work": "swaying"
+  },
+  "perks": {
+    "charm_2b": {
+      "name": "Word of Honour",
+      "doc": "Stopped over goods, give your word to make it good and they leave you be for a day. Break it, and the price is a quarter more."
+    }
   }
 }

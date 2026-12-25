@@ -62,6 +62,14 @@
   "doc": "A culture that keeps a weekly rite (observances culture_weights.weekly_rite above 0) rests one day in every_days, after_market days after its market day; the kinds in `shut` stay shut that day (vocab hours: rest_day culture_holy_day), the temple keeps long hours. A culture with no weekly rite has no rest day."
  },
  "feast": {
+  "board": {
+   "soon": "{Said}. All are welcome, and the taverns open early and shut late.",
+   "rich": "Today. The barns are full, and the town pays for the most of your seat.",
+   "plain": "Today. All are welcome. A seat costs {cost} {money}.",
+   "none.hunger": "{Said}. No feast is held. What is in the bins has to last.",
+   "none.siege": "{Said}. No feast is held while the gates are watched.",
+   "none.fire": "{Said}. No feast is held. Every hand is wanted at the pumps."
+  },
   "activities": ["feast", "dance", "fair"],
   "observances": ["fortnight_fair", "guild_day"],
   "observance_tier_min": "village",
@@ -79,12 +87,17 @@
    "kinds": ["tavern", "inn", "cookshop"],
    "label": "Join the feast for {feast} ({cost} {money})",
    "hint": "A seat on the bench, a full plate, a cup raised with strangers; you leave fed, warm and known.",
-   "cost": 6,
+   "cost": 6, "cost_rich": 2,
    "eat": {"nutrition": 45.0, "buff": {"id": "feasted", "label": "Full from the feast", "hours": 8, "stamina": 0.1, "warmth": 0.1}},
    "drink": 30.0,
    "buff": {"id": "feast_cheer", "label": "Feast cheer", "hours": 6},
    "friend": 3,
    "fame": 1,
+   "texts_rich": [
+     "There is more on the table than on some lords'. You eat until the bench creaks, and they fill the plate again.",
+     "Full barns, full plates. An old man cries because he remembers the thin years, and then he laughs and passes the pork.",
+     "The town pays for the most of it. You put down two coppers and get up an hour later, slowly."
+   ],
    "texts": [
     "Someone hands you a drumstick and a song you don't know the words to. You sing anyway.",
     "The bench is packed, the pie is hot, and a stranger toasts your health. You toast theirs.",

@@ -6,7 +6,7 @@ extends SceneTree
 ##     worst single step by name;
 ##   the vertex, index and instance buffers of the live scene (tools/perf/vram_count.gd) by category: with no block
 ##     live, at the crossroads, and the worst seen on the ride; the region's share against its budget.
-## godot --headless --path game --script res://world/region/tests/test_region_stream_cost.gd [-- speed=33]
+## godot --headless --path game --script res://world/region/tests/test_region_stream_cost.gd [-- speed=33] [own=0: the steps share one clock with the looking round, as before]
 
 const VC := preload("res://tools/perf/vram_count.gd")
 const BUDGET_GB := 0.8                   # buffers the region may add over Belorgard alone, at the most on a ride (STREAMING.md)
@@ -88,6 +88,7 @@ func _run() -> void:
 	# ---- the cold load at the crossroads
 	var frames := PackedFloat32Array()
 	rg.stats["commit_us_max"] = 0
+	rg.steps_own_share = not "own=0" in OS.get_cmdline_user_args()
 	at[0] = Vector3(0.0, 5.0, 0.0)
 	t0 = Time.get_ticks_msec()
 	var settled := -1
@@ -199,6 +200,7 @@ func _run() -> void:
 			worst_p99_name = nm
 		lines.append("%s %d steps, 99 %% under %d us, worst %d us, mean %d us" % [nm, int(rec[0]), p99, int(rec[1]), int(rec[2]) / maxi(int(rec[0]), 1)])
 	lines.sort()
+	print("     frames with steps to do %d, in %d of them the looking round had used the budget up before the first (steps_own_share %s)" % [rg.stats.get("starved", [0, 0])[0], rg.stats.get("starved", [0, 0])[1], rg.steps_own_share])
 	print("     steps, the whole run: " + "; ".join(lines))
 	_ok(worst_p99 <= 2000, "every kind of step (seen %d times or more) stays under about 2 ms headless 99 times in 100 (the slowest: %s under %d us); the single worst steps %d us %s at the load, %d us %s on the ride" % [STEP_SAMPLES, worst_p99_name, worst_p99, step_load, step_load_name, int(rg.stats["commit_us_max"]), rg.stats["step_max"]])
 	# Per part, a live site draws its prefabs' shared meshes (counted whole in kit_bytes); merged, each site's own.

@@ -134,7 +134,7 @@ func _setup_homes(hdoc: Dictionary) -> void:
 
 func ground_y(p: Vector2) -> float:
 	if _world != null and _world.has_method(&"ground_y_at"):
-		return float(_world.call(&"ground_y_at", p.x, p.y))
+		return float(_world.call(&"stand_y_at" if _world.has_method(&"stand_y_at") else &"ground_y_at", p.x, p.y))
 	return 0.0
 
 

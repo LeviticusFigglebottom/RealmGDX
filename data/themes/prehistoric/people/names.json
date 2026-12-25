@@ -2,7 +2,7 @@
   "format": "realm-theme-people/1",
   "schema_version": 1,
   "theme": "prehistoric",
-  "doc": "The theme's people (ValleyPeople.build, HamletPeople.generate; generic, no theme named in code). `names` are name rules in the cultures' format (rules, forbid, min_len, max_len) used for every culture's kin while this theme is active; `cast` renames the valley's hand-made cast by key (people: name and first; places: name). Keys it leaves out keep the default cast. Names of the Chronicle's own notables come from the compiled Chronicle and are not changed here.",
+  "doc": "The theme's people (ValleyPeople.build, HamletPeople.generate; generic, no theme named in code). `names` are name rules in the cultures' format (rules, forbid, min_len, max_len) used for every culture's kin while this theme is active; `cast` renames the valley's hand-made cast by key (people: name and first; places: name). Keys it leaves out keep the default cast. Names of the Chronicle's own notables come from the compiled Chronicle and are not changed here. `settlements` are the names this theme gives the other places the player hears of (ThemeWording.bind_places); display only.",
   "names": {
     "min_len": 3,
     "max_len": 12,
@@ -22,6 +22,7 @@
       "fam_b": [["-Ochre", 1], ["-Rivers", 1], ["-Tusk", 1], ["-Hand", 1], ["-Runner", 1], ["-Spear", 1]]
     }
   },
+  "settlements": ["Reed Ford", "the Hill Clan", "Long Shingle", "the Elk Water camp", "Black Ridge", "the Marsh Clan", "Salt Hollow", "the River Clan", "Crow Hill", "the Far Fires"],
   "cast": {
     "people": {
       "marta_quillfeather": {"name": "Mara Hearth-Keeper", "first": "Mara"},

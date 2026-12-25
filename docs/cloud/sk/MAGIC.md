@@ -1,0 +1,84 @@
+# Magic in the walked valley (cloud SK, milestone B4)
+
+One page. Read with `docs/MAGIC.md` (the full design) and `docs/VISION.md` sections 2 and 2.1. Base:
+`cloud-z-step34` 42ccc890 (Z's candidate) + `cloud-sk-all` d187dcf9.
+
+**State, 2026-12-22 22:05 UTC:** all four parts are built and merged on `claude/cloud-sk-magic-all`. The two tables below are what was
+found at the start. What is reachable now, what is proved and the photo lists: `docs/cloud/sk/reach/magic_core.md`, `magic_bodies.md`,
+`magic_law.md`, `magic_foes.md`.
+
+## What existed at the start
+
+| Thing | Where | A player meets it? |
+| --- | --- | --- |
+| Flame, Tide, Storm as touch and bolt; a cottage burns and the deed is his | `valley_spell_caster.gd` `SPELLS`, `cast`; `living_valley.gd` `action_cast_spell` | yes: staff, Tab, G |
+| 7 schools x 7 forms, runes, wards, backlash, surges, books, saves | `valley_m9_spell_bridge.gd`, `m9_spell_composer.gd` | no |
+| Casting a made spell | `living_valley.gd` `action_cast_composed` | no: nothing calls it but a photo tool |
+| The composer's page: choose, inscribe, ready | `spell_composer_model.gd`, `ledger_specs.gd` `_spells` | the page opens; inscribing gives nothing castable, teaches nothing and costs nothing |
+| A ward turning a blow | `valley_spell_caster.gd` `evaluate_ward` | no: nobody calls it |
+| The law on casting | `_is_cast_illegal`, `data/magic/legality.json`, `data/cultures/*.json` `magic_law` | no: judged only on a building's matter, and the culture's law is not read |
+| Practice and perks | `elements`, `mysteries` in the skill trees | yes |
+| Foes that cast | `data/magic/npc_casters.json` (data only) | no |
+
+## What was missing
+
+1. No key brings a made spell to the hand. 2. A made spell cast anywhere but on a cottage's matter does nothing, and
+never touches a foe. 3. Everything is known from the start and free. 4. Rot and Sanctity are paint. 5. Nobody minds.
+6. Nobody casts back.
+
+## The design: few spells that feel different
+
+**Know, write, carry, cast.** A spell is a school in a shape. Every staff-bearer knows three schools (heat, water,
+charge) and two shapes (touch, bolt). The rest is learned in three places, each reached on foot, with coin, time and
+some practice in Elements or Mysteries (the skill trees; there is no second skill system):
+
+| Place | Teaches | Price |
+| --- | --- | --- |
+| the writing table by the wise-woman's bench | a plain staff (the default start has none); cold, earth; the shapes fan, wall, sigil, line, mantle; here spells are written | coin, an hour |
+| the wayside shrine (88, -16), on its own card (cloud Y) | sanctity | an offering and a two-hour vigil |
+| the alley behind the Flagon, after dark | rot | coin, and it is banned |
+
+A written spell goes into a book of six (ink: a few coppers, half an hour). Tab brings it to the hand after the known
+ones, the HUD names it, the cast key casts it, in both views. Data: `data/magic/walked.json`; words in the theme.
+
+**What each school does to a body** (`SpellField`; MatterSim still does buildings):
+
+| School | Only it can | Price |
+| --- | --- | --- |
+| heat | burns on after the hit; wet bodies do not burn | burns what stands near |
+| cold | slows; a wet body is frozen fast for a moment | little hurt |
+| charge | leaps to the next body, further through the wet | leaps to friends too |
+| water | soaks (sets up cold and charge), puts out fire, shoves | hardly hurts |
+| earth | throws off balance; its wall is real and stops arrows and feet | slow, dear |
+| **rot** | eats armour for the rest of the fight and weakens the arm | takes a bite of the caster's own health; hated |
+| **sanctity** | the dead fear it and do not rise again; mends the living | Will does not come back for a while; does not answer a hand that used rot today |
+
+**Shapes**: touch (hard, close), bolt (one, far), fan (several, close), line (along the ground), sigil (a trap that
+waits), wall (stands, stops, turns blows), mantle (about the caster, a few seconds).
+
+**Law** (`MagicLaw`, with X's `ValleyLaw`): the settlement's culture decides per school: free, licensed, feared or
+banned. It counts only inside the town and only when somebody sees it. The training yard is open ground for practice,
+and a spell at a foe who is on you is defence. The first unlicensed cast earns a warning, the next a charge; a licence
+is bought at the assize. Rot in sight of anyone is a crime at once. Fires, wounds and thefts stay the deeds they were.
+
+**Foes by the same rules** (`FoeCaster`): a hedge-caster among the outlaws, and one boss with DB. A spell is shown for
+at least a second (stance, light, sound), flies slowly enough to step aside, can be blocked at a cost, is turned by a
+ward, and a hit during the wind-up breaks it. A foe pays Will too and runs dry.
+
+## Contracts between the parts
+
+- `SpellCraft.of(session)`: PLYR subsystem `spell_craft`. `knows(slot, "schools"|"forms", id)`, `check(slot, kind, id)`,
+  `learn(...)`, `write(slot, school, form, mods)`, `forget(slot, i)`, `licensed(slot)`, `note_rot(slot)`,
+  `rot_today(slot)`. The bridge asks it before anything enters the book (`ValleyM9SpellBridge.book_gate`).
+- `SpellField.of(lv)`: `strike(slot, recipe, from, to)` for a player's cast; `statuses`; `ward_turns(point, school, damage, from)`
+  -> {final, turned, ward} for anything that would hurt a body behind a ward. Free runes and wards live in the bridge with site id `"world"`.
+- `MagicLaw.on_cast(lv, slot, recipe, pos, hit)`: called once for every spell that leaves a player's hand.
+- `FoeCaster`: wind-up, bolt and Will of a foe; its bolt lands through `RigActor.receive_hit` after `ward_turns`.
+
+## Order of work (branch `claude/cloud-sk-magic-<part>`)
+
+1. **core**: learn, write, carry, cast, from New Journey by keys; save and load.
+2. **bodies**: `SpellField`, the seven schools on foes, rot and sanctity, free runes and wards.
+3. **law**: `MagicLaw`, licence, warning, charge, what people say.
+4. **foes**: `FoeCaster`, the hedge-caster on the road, a boss (DB's rules).
+5. All on `claude/cloud-sk-magic-all`, with a planted fault each and the PC's photo list.

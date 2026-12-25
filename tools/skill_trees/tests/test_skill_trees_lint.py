@@ -24,14 +24,16 @@ def build(root, mutate=None):
     rules = {"rules": {"tiers": 2}, "attributes": [{"id": a, "skills": skills[a]} for a in ATTRS],
              "effect_keys": {
                  "k.mul": {"op": "mul", "min": 0.5, "max": 1.5, "consumer": "game/c.gd", "scopes": ["self", "band"]},
-                 "k.add": {"op": "add", "min": 0, "max": 10, "consumer": "game/c.gd", "scopes": ["self"]}}}
+                 "k.add": {"op": "add", "min": 0, "max": 10, "consumer": "game/c.gd", "scopes": ["self"]},
+                 "k.act_do": {"op": "add", "min": 0, "max": 1, "consumer": "game/c.gd", "scopes": ["self"], "act": "shove"}}}
     files = {}
     for a in ATTRS:
         for s in skills[a]:
             perks = []
             for t in (1, 2):
-                perks.append({"id": f"{s}_{t}a", "tier": t, "side": "a", "effects": [{"key": "k.mul", "value": 1.2}]})
-                perks.append({"id": f"{s}_{t}b", "tier": t, "side": "b", "effects": [{"key": "k.add", "value": 3}]})
+                perks.append({"id": f"{s}_{t}a", "tier": t, "side": "a", "kind": "number", "effects": [{"key": "k.mul", "value": 1.2}]})
+                perks.append({"id": f"{s}_{t}b", "tier": t, "side": "b", "kind": "number" if t == 1 else "act",
+                              "effects": [{"key": "k.add", "value": 3}] + ([{"key": "k.act_do", "value": 1}] if t == 2 else [])})
             files[s] = {"skill": {}, "sources": {f"{s}_use": {"skill": s, "xp": 10, "hook": "game/h.gd"}}, "perks": perks}
     words = {"attributes": {a: {"name": a, "doc": "d"} for a in ATTRS}}
     if mutate:
@@ -39,7 +41,8 @@ def build(root, mutate=None):
     _w(root, "data/progression/skill_trees/rules.json", rules)
     hook_text = "\n".join(f'use("{sid}")' for f in files.values() for sid in f.get("sources", {}))
     _w(root, "game/h.gd", hook_text)
-    _w(root, "game/c.gd", 'fx(slot, "k.mul") fx(slot, "k.add")')
+    _w(root, "game/c.gd", 'fx(slot, "k.mul") fx(slot, "k.add") fx(slot, "k.act_do")')
+    _w(root, "data/input/actions.json", {"actions": [{"id": "shove"}]})
     _w(root, "data/combat/perks.json", {"perks": [{"id": "old_25"}]})
     for s, f in files.items():
         _w(root, f"data/progression/skill_trees/{s}.json", f)
@@ -141,3 +144,39 @@ def test_st12_duplicate_id(tmp_path):
         ks = sorted(f)
         f[ks[1]]["perks"][0]["id"] = f[ks[0]]["perks"][0]["id"]
     assert "ST12" in codes(build(tmp_path, m))
+
+
+def test_st13_wrong_mark(tmp_path):
+    def m(r, f, w):
+        _first(f)["perks"][0]["kind"] = "act"
+    assert "ST13" in codes(build(tmp_path, m))
+
+
+def test_st13_unmarked(tmp_path):
+    def m(r, f, w):
+        _first(f)["perks"][0].pop("kind")
+    assert "ST13" in codes(build(tmp_path, m))
+
+
+def test_st13_skill_without_an_act(tmp_path):
+    def m(r, f, w):
+        p = _first(f)["perks"][3]
+        p["effects"] = p["effects"][:1]
+        p["kind"] = "number"
+    found = L.lint(str(build(tmp_path, m)))
+    assert [x["code"] for x in found] == ["ST13"] and "no act by level 50" in found[0]["msg"]
+
+
+def test_st13_act_by_no_key(tmp_path):
+    def m(r, f, w):
+        r["effect_keys"]["k.act_do"]["act"] = "a_key_nobody_bound"
+    assert "ST13" in codes(build(tmp_path, m))
+
+
+def test_st13_second_theme_words(tmp_path):
+    root = build(tmp_path)
+    p = os.path.join(root, "data/themes/prehistoric/progression/skill_trees/a1_s0.json")
+    d = json.load(open(p, encoding="utf-8"))
+    d["perks"]["a1_s0_2b"].pop("doc")
+    _w(root, "data/themes/prehistoric/progression/skill_trees/a1_s0.json", d)
+    assert "ST13" in codes(root)

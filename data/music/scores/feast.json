@@ -1,0 +1,57 @@
+{
+ "format": "realm-score/1",
+ "id": "feast",
+ "title": "The Long Board",
+ "about": "a wedding, a harvest home: a jig for shawm and fiddle over a hurdy-gurdy",
+ "seed": 64,
+ "tonic": "G",
+ "mode": "mixolydian",
+ "meter": "6/8",
+ "bpm": 108,
+ "room": "hall",
+ "lufs": -20,
+ "most_a_second": 30,
+ "form": "intro A A B A C B A coda",
+ "players": {
+  "shawm": {"instrument": "shawm", "role": "lead", "octave": 4, "pan": -0.2, "gain": 4},
+  "fiddle": {"instrument": "fiddle", "role": "second", "octave": 4, "pan": 0.3, "gain": 1},
+  "gurdy": {"instrument": "hurdy_gurdy", "role": "pad", "octave": 3, "pan": 0, "gain": -12},
+  "lute": {"instrument": "lute", "role": "figure", "octave": 3, "pan": -0.45, "gain": -4},
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.1, "gain": -8},
+  "drum": {"instrument": "frame_drum", "role": "drum", "octave": 3, "pan": 0.15, "gain": -9}
+ },
+ "figures": {"strum": "r+f R T r+f R T", "hold": "R+F", "step": "De Ks Ks Te De Te Ke"},
+ "sections": {
+  "intro": {"bars": 4, "chords": "1 1 4 5"},
+  "A": {
+   "bars": 8,
+   "tune": "5e 3 1 1 2 3 | 4q. 2q. | 3e 2 3 5q 6e | 5q. 2q. /? | 5e 3 1 1 2 3 | 4e 5 6 5q 3e | 4e 3 2 7, 1 2 | 1q. 1q. /",
+   "bass": "1q. 1 | 4,q. 5, | 1q. 3, | 3,q. 7, | 1q. 1 | 4,q. 1 | 4,q. 5, | 1q. 1,q. /",
+   "chords": "1 4_5 1 1_7 1 4_1 4_5 1o"
+  },
+  "B": {
+   "bars": 8,
+   "tune": "1'e 7 6 5 4 3 | 4q. 6q. | 7e 6 5 4 3 2 | 3q. 5q. /? | 1'e 7 6 5 4 3 | 2q 4e 6q 5e | 4e 3 2 3 2 7, | 1h. /",
+   "bass": "6,q. 1 | 2q. 4, | 5,q. 2 | 6,q. 3, | 6,q. 1 | 2q. 4, | 5,q. 5, | 1h. /",
+   "chords": "6_1 2_4 5_2 6_1 6_1 2_4 5 1o"
+  },
+  "C": {
+   "bars": 8,
+   "tune": "6q. 3q. | 4e 3 2 1q. | 2q 3e 4q 6e | 5h. /? | 6q. 1'q. | 7e 6 5 6q 3e | 4q 2e 3q 7,e | 1h. /",
+   "bass": "4,q. 1 | 2q. 6, | 5,q. 4, | 1h. | 4,q. 6, | 3,q. 4, | 2q. 5, | 1h. /",
+   "chords": "4_1 2_6 5_4 1 4_6 5_4 2_5 1o"
+  },
+  "coda": {"bars": 2, "tune": "5e 3 1 2 1 7, | 1h. /", "bass": "1q. 5, | 1,h. /", "chords": "1_5 1o"}
+ },
+ "order": [
+  {"sec": "intro", "lute": "@strum", "gurdy": "@hold", "drum": "%step", "dyn": "mp"},
+  {"sec": "A", "fiddle": "tune", "lute": "@strum", "low": "bass", "drum": "%step", "dyn": "mf"},
+  {"sec": "A", "mark": "A2", "shawm": "tune", "fiddle": "&under", "lute": "@strum", "gurdy": "@hold", "low": "bass", "drum": "%step", "dyn": "f"},
+  {"sec": "B", "fiddle": "tune", "lute": "@strum", "low": "bass", "drum": "%step", "dyn": "mf"},
+  {"sec": "A", "mark": "A3", "shawm": "tune", "fiddle": "&under", "lute": "@strum", "gurdy": "@hold", "low": "bass", "drum": "%step", "dyn": "f"},
+  {"sec": "C", "fiddle": "tune", "lute": "@strum", "low": "bass", "dyn": "mp"},
+  {"sec": "B", "mark": "B2", "shawm": "tune", "fiddle": "&under", "lute": "@strum", "gurdy": "@hold", "low": "bass", "drum": "%step", "dyn": "f"},
+  {"sec": "A", "mark": "A4", "shawm": "tune", "fiddle": "&under", "lute": "@strum", "gurdy": "@hold", "low": "bass", "drum": "%step", "dyn": "f"},
+  {"sec": "coda", "shawm": "tune", "fiddle": "&under", "lute": "@strum", "gurdy": "@hold", "low": "bass", "drum": "%step", "dyn": "f", "rit": 0.8, "rit_bars": 1}
+ ]
+}

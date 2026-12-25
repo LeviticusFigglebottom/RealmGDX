@@ -10,10 +10,11 @@ extends RefCounted
 const _ThemeData = preload("res://themes/theme_data.gd")
 const TOP_SUB := "towns/town_life.json"
 const KIND_SUB := "towns/kinds/%s.json"
+const VISITOR_SUB := "towns/visitors/%s.json"
 
 ## The effect keys an act, a purchase or a crisis may name (TownModel resolves them; TownLife applies them).
 const EFFECT_KEYS: Array[String] = ["coin", "good", "eat", "drink", "sleep", "cure", "buff", "friend", "fame", "standing",  # theme-lint: ok (effect schema keys of the town data, not words)
-	"law", "rumour", "toast", "steal", "till_take", "debt", "tire", "keep", "heal", "handler"]
+	"law", "rumour", "toast", "steal", "till_take", "debt", "tire", "keep", "heal", "bless", "handler"]
 const ACT_ROLES: Array[String] = ["acts", "thief", "lord", "friend"]
 
 static var _cache: Dictionary = {}
@@ -32,6 +33,10 @@ static func data(reload := false) -> Dictionary:
 			var kv: Variant = _ThemeData.load_json(KIND_SUB % String(id_v))
 			if kv is Dictionary and not (kv as Dictionary).is_empty():
 				kinds[String(id_v)] = kv
+		for id_w: Variant in ((top.get("visitors", {}) as Dictionary).get("order", []) as Array):   # who comes on market day (TownVisitors): no house of theirs, so not in kind_ids
+			var vv: Variant = _ThemeData.load_json(VISITOR_SUB % String(id_w))
+			if vv is Dictionary and not (vv as Dictionary).is_empty():
+				kinds[String(id_w)] = vv
 		_cache[key] = {"top": top, "kinds": kinds}
 	var out: Dictionary = _cache[key]
 	_lock.unlock()

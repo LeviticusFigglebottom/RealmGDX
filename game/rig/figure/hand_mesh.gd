@@ -62,6 +62,12 @@ var verts := PackedVector3Array()
 var norms := PackedVector3Array()
 var tones := PackedFloat32Array()              # per corner, in ramp steps; NAIL and above: a nail of tone - NAIL
 var idx := PackedInt32Array()
+## Per corner, how far along the arm its face lies: 0.02 at the elbow, REACH_WRIST, 0.48 at the finger tips, the same over
+## one face. It goes into UV.x of BARE skin only (arrays; under 0.5: above that UV.x means "this glows"), and tells the
+## shader where soot, frost and rot lie (shaders/include/body_marks.gdshaderinc).
+var reach := PackedFloat32Array()
+var _along := -1.0                             # the finger segment being drawn, 0 knuckle .. 1 tip; -1: by the height
+const REACH_WRIST := 0.20
 var pads: Array[Vector3] = []                  # the middle of every holding face of every finger segment (tests)
 var _mirror := false
 var _k := 1.0
@@ -157,6 +163,9 @@ func arrays(wear: Dictionary) -> Array:
 	var uvs := PackedVector2Array()
 	uvs.resize(tones.size())
 	uvs.fill(Vector2(0.0, wear.surface))
+	if str(wear.kind) == "skin":
+		for i in uvs.size():
+			uvs[i].x = reach[i]
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = verts
@@ -345,6 +354,7 @@ func _finger(at: Vector3, l: Array, bends: Array, fan: float, w: float, i: int, 
 		var a: PackedVector3Array = rings[j]
 		var b: PackedVector3Array = rings[j + 1]
 		var mid := (_mean(a) + _mean(b)) * 0.5
+		_along = clampf((j - 1.0) / maxf(rings.size() - 3.0, 1.0), 0.0, 1.0)
 		if kind == &"plate" and not coarse:
 			a = _swell(a, 1.16)                       # each lame stands out over the next
 		for s in n:
@@ -364,6 +374,7 @@ func _finger(at: Vector3, l: Array, bends: Array, fan: float, w: float, i: int, 
 			var db := (backs[j] + backs[mini(j + 1, backs.size() - 1)]).normalized()
 			pads.append(mid - db * THICK * 0.5 * (1.0 - 0.07 * (j - 0.5)))
 	_cap(rings[-1], _mean(rings[-2]), 1.05)
+	_along = -1.0
 
 
 ## A finger in section: a flat pad, straight sides, two bevels and a flat back. Runs round from the pad.
@@ -510,10 +521,12 @@ func _thumb(shape: StringName, handle: Dictionary, mid: float, coarse: bool, res
 		var a: PackedVector3Array = rings[j]
 		var b: PackedVector3Array = rings[j + 1]
 		var mid_p := (_mean(a) + _mean(b)) * 0.5
+		_along = clampf((j - 1.0) / maxf(rings.size() - 3.0, 1.0), 0.0, 1.0)
 		for s in n:
 			var t := (s + 1) % n
 			_quad(a[s], a[t], b[t], b[s], mid_p, _finger_tone(s, n, j + 1, 0, rings.size()) - 0.05)
 	_cap(rings[-1], _mean(rings[-2]), 0.95)
+	_along = -1.0
 
 
 ## The wrist goes up into the sleeve or the cuff; a glove has a turned cuff of its own.
@@ -694,6 +707,14 @@ func _cap(ring: PackedVector3Array, inside: Vector3, tone: float) -> void:
 	_face(ring, inside, tone)
 
 
+## A face's `reach`, with a small grain of its own, so a mark ends in a ragged line and not in a ring.
+func _reach_at(y: float, n: int) -> float:
+	var r := REACH_WRIST - 0.18 * clampf(y / 0.29, 0.0, 1.0) if y > 0.0 else REACH_WRIST + 0.12 * clampf(-y / 0.10, 0.0, 1.0)
+	if _along >= 0.0:
+		r = REACH_WRIST + 0.12 + 0.15 * _along
+	return clampf(snappedf(r + ((n * 37) % 25 - 12) * 0.001, 0.001), 0.02, 0.48)
+
+
 func _face(p: PackedVector3Array, inside: Vector3, tone: float) -> void:
 	var m := _mean(p)
 	var n := Vector3.ZERO
@@ -710,7 +731,9 @@ func _face(p: PackedVector3Array, inside: Vector3, tone: float) -> void:
 		n.x = -n.x
 		flip = not flip
 	var base := verts.size()
+	var r := _reach_at(m.y, base)
 	for q: Vector3 in p:
+		reach.append(r)
 		verts.append(Vector3(-q.x if _mirror else q.x, q.y, q.z) * _k)
 		norms.append(n)
 		tones.append(tone)

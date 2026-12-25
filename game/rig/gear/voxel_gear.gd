@@ -209,6 +209,8 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 		# lets both fists reach in every guard (VOXEL_GEAR_SPEC 5.7, PR5).
 		var gl := _marker(root, "GripL", _stand(mk["GripL"]))
 		root.set_meta(&"grip_l_y", gl.position.y)
+	if mk.has("Fore"):
+		_marker(root, "Fore", _stand(mk["Fore"]))       # where the other hand bears a crossbow
 	if is_bow:
 		var bow := root as BowRig
 		bow.tier = tier

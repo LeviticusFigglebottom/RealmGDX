@@ -24,7 +24,7 @@ extends SceneTree
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const QP := preload("res://tests/qa/qa_play_common.gd")     # QA's driver: buttons, the town survey, walking to a use point
-const SEED := 11
+const WW := preload("res://tests/war/war_worlds.gd")
 
 var _fails := 0
 var _checks := 0
@@ -54,7 +54,14 @@ func _frames(n: int) -> void:
 
 ## Title -> New Journey -> "Rule a Realm" -> Quick Begin, by the buttons (QA's driver); then the town's use points
 ## are surveyed once (where each prompt is: a map the player would learn by walking, not a player act).
-func _boot(tag: String, crown := "", seed_val := SEED, preset := "") -> bool:
+## `seed_val` 0: the first world whose crown can do what the journey asks of it (WarWorlds): the great one wins the war it begins,
+## the beset one loses it, the middling one is at peace.
+func _boot(tag: String, crown := "", seed_val := 0, preset := "") -> bool:
+	if seed_val == 0:
+		seed_val = _world(crown, preset)
+		if seed_val == 0:
+			print("  no world of twenty has such a crown")
+			return false
 	p = QP.new(self, "u_war_" + tag)
 	var b: Dictionary = await p.boot("ruler", seed_val, crown, preset)
 	_launcher = p.launcher
@@ -65,6 +72,25 @@ func _boot(tag: String, crown := "", seed_val := SEED, preset := "") -> bool:
 	await _frames(20)
 	await p.survey("arrival")
 	return true
+
+
+func _world(crown: String, preset: String) -> int:
+	# The war is fought once beforehand on a copy of the world (WW.fought); a setting that has no such war takes the next best.
+	var best: Callable = WW.march_and_win
+	var next: Callable = WW.can_win
+	var first := 8
+	match crown:
+		"beset":
+			best = WW.march_and_lose
+			next = WW.will_lose
+			first = 4
+		"middling":
+			best = WW.has_outsider
+			next = func(ch: Object, r: Dictionary) -> bool: return WW.in_peace(ch, r) and not WW.targets(ch, r).is_empty()
+			first = 11
+	var row := crown if crown != "" else "great"
+	var sd := WW.crown_where(preset, row, best, first)
+	return sd if sd != 0 else WW.crown_where(preset, row, next, first)
 
 
 func _quit_journey() -> void:
@@ -136,7 +162,10 @@ func _close_cards() -> void:
 	for _i in 4:
 		if not v._is_any_modal_open():
 			return
-		await _press(&"ui_cancel")
+		# A talk (somebody took the key at the Flagon's door) is left by the back key's own action, as Esc and the pad's B
+		# send it: `ui_cancel` alone, which no real key sends by itself, says nothing to it.
+		var talking := v.hud_orchestrator != null and v.hud_orchestrator.is_dialogue_open()
+		await _press(&"menu_back" if talking else &"ui_cancel")
 		await _frames(2)
 	if v._is_any_modal_open():
 		print("  STILL OPEN after four cancels: %s; card %s %s" % [_open_things(), str(_card_ids()), _card_text().left(200)])
@@ -267,10 +296,56 @@ func _hear(gate: String) -> void:
 	var text := _card_text()
 	var news := String(_told("battle")[0].text) if not _told("battle").is_empty() else "?"
 	_ok(gate, "MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle", said.contains("messenger") and m.is_card_open() and text.contains(news)
-		and from != Vector3.INF and from.distance_to(v.player_actor.global_position) > 15.0, "prompt '%s', from %s, state '%s', %s" % [said, str(from), m.state, text.left(260)])
+		and from != Vector3.INF and from.distance_to(v.player_actor.global_position) > 15.0, "prompt '%s', from %s, state '%s', %s | told %s, word %s" % [said, str(from), m.state, text.left(260), str(_wc().log_lines.map(func(l: Dictionary) -> String: return "%s@%d" % [l.kind, int(l.t) % 1440])), str(_wc().slot_state(v.local_slot).get("word", {}))])
 	await _click("messenger_go")
 	await _frames(6)
 	_ok(gate, "MESSENGER: heard once; then the board has it", not _told("word_heard").is_empty() and (v.session.quest_board.get(&"proclamations") as Array).size() >= board0 and not m.is_card_open(), str(_told("word_heard")).left(200))
+
+
+## Somebody brings the war's card `kind` (WarMessenger.ROLES): he sets out where the player does not see him, walks up, says
+## who he is by the prompt, and the interact key opens the card. No card may open before that. `off_m`: how far off he has to
+## set out, at least. {ok, text, detail}.
+func _hear_person(kind: String, says: String, sec := 120.0, off_m := 15.0) -> Dictionary:
+	var m := _wc().messenger
+	var from := Vector3.INF
+	var far := 0.0
+	var here_ms := 0
+	var alone := true
+	var t_end := Time.get_ticks_msec() + int(sec * 1000.0)
+	while Time.get_ticks_msec() < t_end and _wc().card_kind() != kind:
+		await _frames(2)
+		alone = alone and m.people.filter(func(q: WarMessenger.Person) -> bool: return q.state != "waiting").size() <= 1
+		var w := m.walker()
+		if w == null or w.kind != kind:
+			if m.state == "here" and m.last_prompt.contains("Hear the messenger"):    # the host's own runner came first: he is heard, and goes
+				await _press(&"interact")
+				await _frames(4)
+				await _click("messenger_go")
+			continue
+		if from == Vector3.INF:
+			from = w.pos
+			far = from.distance_to(v.player_actor.global_position)
+		if w.state != "here":
+			here_ms = 0
+			continue
+		if m.last_prompt.contains(says):
+			break
+		here_ms = Time.get_ticks_msec() if here_ms == 0 else here_ms
+		if Time.get_ticks_msec() - here_ms > 1500:          # something else has the key where he stands: a few steps on
+			here_ms = 0
+			await _walk(v.player_actor.global_position + Vector3(4.0, 0.0, 0.0), 0.0)
+	var said := m.last_prompt
+	var popped := _wc().card_kind() == kind
+	await _press(&"interact")
+	await _frames(4)
+	return {"ok": said.contains(says) and not popped and alone and _wc().card_kind() == kind and far > off_m, "text": _card_text(), "from": from,
+		"detail": "prompt '%s', set out %.0f m off, alone %s, opened by itself %s, card '%s', state '%s', pending %s" % [said, far, str(alone), str(popped), _wc().card_kind(), m.state, str(_wc().pending())]}
+
+
+## The enemy's envoy with the terms of peace.
+func _envoy(gate: String) -> void:
+	var r := await _hear_person("terms", "Hear the envoy")
+	_ok(gate, "ENVOY: their envoy walks up to the ruler, and the interact key opens the terms", bool(r.ok), String(r.detail))
 
 
 func _wc() -> ValleyWarCampaign:
@@ -313,19 +388,20 @@ func _declare(gate: String, strongest := false) -> Dictionary:
 	await _decrees_page()
 	var ids := _card_ids()
 	var wars: Array = Array(ids).filter(func(id: String) -> bool: return id.begins_with("decree_declare_war:"))
-	_ok(gate, "the map table's decrees page offers war on each bordering realm", wars.size() >= (1 if strongest else 2), str(wars.size()))
 	var rows := v.session.directive_desk().options(v.local_slot)
+	_ok(gate, "the map table's decrees page has a row of war for each bordering realm", not wars.is_empty() and wars.size() == rows.filter(func(o: Dictionary) -> bool: return String(o.id).begins_with("declare_war:")).size(), str(wars.size()))
+	wars = wars.filter(func(id: String) -> bool: return rows.any(func(o: Dictionary) -> bool: return "decree_" + String(o.id) == id and bool(o.enabled)))
 	if wars.is_empty():
 		return {}
 	if strongest:                                # the card's own number: who calls out the most men
 		var ch0: Object = v.session.chronicle
 		var men := {}
-		for t: Dictionary in ch0.call(&"war_targets", v.session.directive_desk().person_of(v.local_slot)):
+		for t: Dictionary in DirectiveDesk.targets_of(ch0, v.session.directive_desk().person_of(v.local_slot)):
 			men["decree_declare_war:%d" % int(t.settlement)] = int(t.enemy_levy)
 		wars.sort_custom(func(a: String, b: String) -> bool: return int(men.get(a, 0)) > int(men.get(b, 0)))
 	var row: Dictionary = rows.filter(func(o: Dictionary) -> bool: return String(o.id) == String(wars[0]).trim_prefix("decree_"))[0]
 	var hint := String(row.get("hint", ""))
-	_ok(gate, "PRICE: the war row names its price in numbers before the click", hint.contains("from the treasury now") and hint.contains("a week") and hint.contains("calls out about"), hint)
+	_ok(gate, "PRICE: the war row names its price in numbers before the click", hint.contains("from the treasury now") and hint.contains("a week") and (hint.contains("calls out about") or hint.contains("in the field already")), hint)
 	var t0 := _treasury()
 	await _click(String(wars[0]))
 	var pol := _pol()
@@ -336,7 +412,7 @@ func _declare(gate: String, strongest := false) -> Dictionary:
 	var second: Array = rows2.filter(func(o: Dictionary) -> bool: return String(o.id).begins_with("declare_war:") and String(o.id) != String(wars[0]).trim_prefix("decree_"))
 	var refused := second.filter(func(o: Dictionary) -> bool: return String(o.get("reason", "")) == "cant_feed")
 	_ok(gate, "COST: a second war is refused while the treasury cannot keep two hosts, in numbers",
-		(strongest and second.is_empty()) or not second.is_empty() and refused.size() == second.size() and String(refused[0].reason_text).contains("coin"),
+		_feed_rule_holds(second),
 		String(refused[0].reason_text) if not refused.is_empty() else str(second.map(func(o: Dictionary) -> String: return String(o.get("reason", "")))))
 	await _close_cards()
 	await _frames(10)
@@ -355,6 +431,16 @@ func _declare(gate: String, strongest := false) -> Dictionary:
 	_ok(gate, "the town is told when the host marches and what the war costs a day", decl.size() == 1 and String(decl[0].text).contains("08:00") and String(decl[0].text).contains("a day"),
 		String(decl[0].text) if not decl.is_empty() else "nothing told")
 	return {"enemy": enemy, "enemy_army": enemy_army, "treasury0": t0, "realm": vr}
+
+
+## In another realm of the settings (docs/cloud/u/PRESETS.md) a treasury of 110,000 may keep two hosts, and a pact may bind the rest: there
+## each war that no pact forbids is refused for its cost, with the numbers, exactly when the treasury is short of the Chronicle's own sum.
+func _feed_rule_holds(second: Array) -> bool:
+	var short := {}
+	for t: Dictionary in DirectiveDesk.targets_of(v.session.chronicle, v.session.directive_desk().person_of(v.local_slot)):
+		short["declare_war:%d" % int(t.settlement)] = int(t.feed_need) > int(t.treasury)
+	return second.all(func(o: Dictionary) -> bool:
+		return String(o.reason) in ["pacted", "at_war"] or (String(o.reason) == "cant_feed" and String(o.reason_text).contains("coin")) == bool(short[String(o.id)]))
 
 
 # ------------------------------------------------------------------ the three journeys
@@ -383,7 +469,7 @@ func _run() -> void:
 
 func _journey_march() -> void:
 	print("-- MARCH")
-	if not await _boot("march"):
+	if not await _boot("march", "", WW.crown_where("", "great", WW.long_road, 14)):
 		_ok("MARCH", "New Journey boots the valley", false)
 		return
 	var d := await _declare("MARCH")
@@ -430,6 +516,7 @@ func _journey_march() -> void:
 	var sky := ValleyOrientation.visible_minute(v)
 	_ok("MARCH", "the sky's hour goes with the Chronicle's on the road", absi(sky - int(v.session.chronicle.call(&"get_tick"))) <= 62 and sky / 60 % 24 >= 9, "sky %02d:%02d, Chronicle %02d:%02d" % [
 		sky / 60 % 24, sky % 60, int(v.session.chronicle.call(&"get_tick")) / 60 % 24, int(v.session.chronicle.call(&"get_tick")) % 60])
+	await _one_clock("at the first blow")
 	await _press(&"warband_charge")
 	var t_end := Time.get_ticks_msec() + 240000
 	while vb.is_active() and Time.get_ticks_msec() < t_end:
@@ -437,10 +524,8 @@ func _journey_march() -> void:
 	var last: Dictionary = vb.history.back() if not vb.history.is_empty() else {}
 	_ok("BATTLE", "the battle is fought to its end and the Chronicle takes it", not vb.is_active() and bool(last.get("ok", false)), str(last).left(300))
 	_ok("BATTLE", "the player's part is counted within his standing (WarTip)", (last.get("tip", {}) as Dictionary).has("cap"), str(last.get("tip", {})))
-	for _i in 600:
-		await _frames(1)
-		if _wc().card_kind() == "terms":
-			break
+	await _one_clock("after the battle")
+	await _envoy("TERMS")
 	_ok("TERMS", "after the battle won, their envoy sues for peace on a card", _wc().card_kind() == "terms", "card '%s' pending %s" % [_wc().card_kind(), str(_wc().pending())])
 	var ids := _card_ids()
 	var take: Array = Array(ids).filter(func(id: String) -> bool: return id.begins_with("terms_take_tribute:"))
@@ -455,12 +540,25 @@ func _journey_march() -> void:
 	await _frames(20)
 	_ok("PEACE", "peace: no war, and the tribute is in the treasury", int(_pol().get("wars", 0)) == 0 and amount > 0 and _treasury() >= t0 + amount - 200,
 		"treasury %d -> %d, tribute %d" % [t0, _treasury(), amount])
+	await _one_clock("after the terms")
 	var peace := _told("peace")
 	_ok("PEACE", "the town is told what the war cost, the levy's hire included, from the declaration to the peace",
 		not peace.is_empty() and String(peace[0].text).contains("from %d to" % int(d.treasury0)), "before the decree %d: %s" % [int(d.treasury0), str(peace)])
 	var board: Array = v.session.quest_board.get(&"proclamations")
 	_ok("PEACE", "the notice board carries the war's news", board.any(func(p: Dictionary) -> bool: return String(p.get("text", "")).contains("Peace with")))
 	await _quit_journey()
+
+
+## Sky and Chronicle are one clock (QA ROWS_1, lead 2026-12-23): what the sky shows is the Chronicle's minute and what the living
+## clock still owes it, never more. An order that ran the Chronicle on is owed back to the sky. Planted fault: without the
+## `_pending_minutes` line of LivingClock.pump's external move, the battle's and the terms' orders each leave a gap here.
+func _one_clock(where: String) -> void:
+	await _frames(3)
+	var t := int(v.session.chronicle.call(&"get_tick"))
+	var owed := (v.living_clock as LivingClock).pending_minutes()
+	var sky := ValleyOrientation.visible_minute(v)
+	_ok("CLOCK", "sky and Chronicle are one clock " + where, absf(float(sky - t) - owed) <= 2.0, "sky %02d:%02d, Chronicle %02d:%02d, owed %.1f min" % [
+		posmod(sky, 1440) / 60, posmod(sky, 60), posmod(t, 1440) / 60, posmod(t, 60), owed])
 
 
 func _war_since(vr: int, enemy: int) -> int:
@@ -513,11 +611,8 @@ func _journey_stay() -> void:
 	_ok("STAY", "scouts warn the town before the hosts meet", not _told("warning").is_empty(), str(_told("warning")))
 	_ok("STAY", "the battle fought without the player reaches the town as news", not _told("battle").is_empty(), "after %d h: %s" % [h, str(_told("battle"))])
 	await _hear("STAY")
-	for _i in 300:
-		await _frames(1)
-		if _wc().card_kind() == "terms":
-			break
-	_ok("STAY", "ONE AT A TIME: the terms card waits for the inn's card and then opens", _wc().card_kind() == "terms", "card '%s'" % _wc().card_kind())
+	await _envoy("STAY")
+	_ok("STAY", "ONE AT A TIME: the envoy waits until the runner is heard and gone, and brings the terms", _wc().card_kind() == "terms", "card '%s'" % _wc().card_kind())
 	await _click("fight_on")
 	_ok("STAY", "Fight on: the war goes on", int(_pol().get("wars", 0)) == 1 and not _told("fight_on").is_empty())
 	await _decrees_page()
@@ -573,7 +668,18 @@ func _lose_a_battle(gate: String) -> bool:
 		return false
 	await _flagon("sleep")
 	await _close_cards()
-	await _hours_until(func() -> bool: return not _told("battle").is_empty(), 30)
+	var vb := ValleyBattle.of(v)
+	await _hours_until(func() -> bool: return not _told("battle").is_empty() or vb.is_active() or not vb.history.is_empty(), 30)
+	if _told("battle").is_empty() and (vb.is_active() or not vb.history.is_empty()):   # they met before his own door: he sees it, no runner
+		var t_end := Time.get_ticks_msec() + 180000
+		while vb.is_active() and Time.get_ticks_msec() < t_end:
+			await _frames(10)
+		await _frames(30)
+		var h: Dictionary = vb.history.back() if not vb.history.is_empty() else {}
+		_ok(gate, "with no setup, by the crown chosen on New Journey: the battle before his own door is lost, and the end is told there",
+			String(h.get("outcome", "")) == "theirs" and not String(h.get("text", "")).is_empty(), str(h).left(400))
+		await _close_cards()
+		return String(h.get("outcome", "")) == "theirs"
 	_ok(gate, "with no setup, by the crown chosen on New Journey: the battle is lost, and the town hears it",
 		not _told("battle").is_empty() and String(_told("battle")[0].text).contains("beaten"), str(_told("battle")))
 	if not _told("battle").is_empty():
@@ -590,10 +696,7 @@ func _journey_lose() -> void:
 	if not await _lose_a_battle("LOSE"):
 		await _quit_journey()
 		return
-	for _i in 300:
-		await _frames(1)
-		if _wc().card_kind() == "terms":
-			break
+	await _envoy("LOSE")
 	var ids := _card_ids()
 	_ok("LOSE", "their herald names the price of peace: a tribute to pay", Array(ids).any(func(id: String) -> bool: return id.begins_with("terms_pay_tribute:")) and _card_text().contains("names its terms"), str(ids))
 	var t0 := _treasury()

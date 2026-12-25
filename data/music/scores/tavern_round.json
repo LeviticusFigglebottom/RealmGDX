@@ -1,0 +1,41 @@
+{
+ "format": "realm-score/1",
+ "id": "tavern_round",
+ "title": "Nobody Asked the Goat",
+ "about": "a round for one lute: the thumb comes in with the tune two bars after the fingers",
+ "seed": 85,
+ "tonic": "D",
+ "mode": "dorian",
+ "meter": "4/4",
+ "bpm": 104,
+ "room": "chamber",
+ "lufs": -21,
+ "mono": true,
+ "seconds": [40, 90],
+ "sections_least": 3,
+ "most_a_second": 20,
+ "form": "A B (the round) A",
+ "players": {
+  "lute": {"instrument": "lute", "role": "lead", "octave": 4, "pan": 0, "gain": 0},
+  "thumb": {"instrument": "lute", "role": "bass", "octave": 3, "pan": 0, "gain": -3},
+  "foot": {"instrument": "frame_drum", "role": "drum", "octave": 3, "pan": 0, "gain": -15, "as": {"hz": 74, "ring": 0.2, "knock": 0.5}}
+ },
+ "figures": {"foot": "Dq -q Tq -q"},
+ "sections": {
+  "A": {
+   "bars": 8,
+   "tune": "1q 3 2 4 | 3q 1 2 1 | 5q 5e 3 4q 4e 2 | 3q 3 5h /? | 1'q 5 7 4 | 1'q 5 7 5 /? | 3h 7, | 3h 5q 1 /",
+   "bass": "1h 7, | 1h 5,q 1 | 1h 7, | 1h 5,q 1 | 1h 7, | 1h 5,q 1 | 1h 7, | 1h. 1,q /"
+  },
+  "B": {
+   "bars": 8,
+   "tune": "5q 5e 3 4q 4e 2 | 3q 3 5h | 1'q 5 7 4 | 1'q 5 7 5 /? | 3h 7, | 3h 5q 1 | 1q 3 2 4 | 3q 1 2 1 /",
+   "bass": "1q 3 2 4 | 3q 1 2 1 | 5q 5e 3 4q 4e 2 | 3q 3 5h | 1'q 5 7 4 | 1'q 5 7 5 | 3h 7, | 3h 5q 1 /"
+  }
+ },
+ "order": [
+  {"sec": "A", "lute": "tune", "thumb": "bass", "dyn": "mf"},
+  {"sec": "B", "lute": "tune", "thumb": "bass", "dyn": "mf", "foot": "%foot"},
+  {"sec": "A", "lute": "tune", "thumb": "bass", "dyn": "f", "foot": "%foot", "rit": 0.75, "rit_bars": 2, "mark": "A2"}
+ ]
+}

@@ -17,7 +17,7 @@
     },
     "elements_2a": {
       "name": "Into the Red",
-      "doc": "You may cast deeper into spent Will before a spell is refused: down to 65% of your pool in debt, not 50%."
+      "doc": "With your Will spent, a spell of heat, cold, charge or air still goes, for your own blood, never the last of it. You may also go deeper into debt first: 65% of your pool, not 50%."
     },
     "elements_2b": {
       "name": "Grounded",
@@ -87,5 +87,8 @@
       "name": "Last Ember",
       "doc": "You may cast a quarter of your pool deeper into Will debt before a spell fails."
     }
+  },
+  "lines": {
+    "act.elements.blood": "The spell takes its price in blood."
   }
 }

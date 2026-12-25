@@ -2,7 +2,8 @@ extends SceneTree
 ## Cloud SK part wits: every effect key of roguery, scouting, tactics and engineering proven at its consumer (the
 ## function the live game calls where the key acts), with a book that has the perk and one that has not. No valley:
 ## a session stand-in carries a GameSession with the SkillBook as its subsystem (what SkillBook.of reads).
-##   WITK1   every key the four skills' perks use has a consumer case here (none left unproven)
+##   WITK1   every key the four skills' perks use has a consumer case here (none left unproven); the acts (`.act_` keys,
+##           docs/cloud/sk/ACTS.md) move no number and have their own proofs in test_sk_acts_rules.gd
 ##   WITK2.. one gate per key: the perk moves the consumer's number the way its words say; the other side of the tier
 ##           (the planted fault) and no perk leave it at the game's own value
 ##   WITK90  every consumer is identity with no book at all (a session without skill trees plays as before)
@@ -151,6 +152,8 @@ func _run() -> void:
 		var pr := proto.pair(String(p["skill"]), int(p["tier"]))
 		var other := String(pr[1]) if String(pr[0]) == String(pid) else String(pr[0])
 		for e: Dictionary in p.get("effects", []):
+			if String(e["key"]).contains(".act_"):
+				continue                         # an act is no number: proven by what it does (test_sk_acts_rules.gd)
 			var ks := "%s@%s" % [String(e["key"]), String(e.get("scope", "self"))]
 			var other_has := false
 			for e2: Dictionary in (proto.perks[other] as Dictionary).get("effects", []):

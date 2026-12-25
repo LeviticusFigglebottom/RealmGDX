@@ -45,6 +45,8 @@ const LEAGUE_ID := "call_league"
 ## "leave_league:<town>": out of the league against that town's realm (Chronicle DIR_LEAVE_LEAGUE); the answer to a call to arms he will not follow.
 const LEAVE_ID := "leave_league"
 const LEAVE_KIND := 15
+## Envoys in peace, "<id>:<town of the realm they ride to>" (Chronicle DIR_ENVOY_GIFT, DIR_ENVOY_PACT, DIR_BREAK_PACT; EnvoyDesk's card).
+const ENVOY_KINDS := {"envoy_gift": 16, "envoy_pact": 17, "break_pact": 18, "pay_demand": 19, "send_home": 20}
 const LEAGUE_KIND := 14
 
 
@@ -60,6 +62,8 @@ static func is_directive(directive_id: String) -> bool:
 			return true
 	if directive_id.begins_with("terms_") and directive_id.get_slice(":", 1).is_valid_int():
 		return TERMS.any(func(t: Dictionary) -> bool: return String(t["id"]) == kind_of(directive_id))
+	if ENVOY_KINDS.has(kind_of(directive_id)):
+		return directive_id.get_slice(":", 1).is_valid_int()
 	return (directive_id.begins_with(WAR_ID + ":") or directive_id.begins_with(LEAGUE_ID + ":") or directive_id.begins_with(LEAVE_ID + ":")) and directive_id.get_slice(":", 1).is_valid_int()
 
 
@@ -81,12 +85,13 @@ const REASONS := {
 	"not_ruler": "Only the ruler can declare war.",
 	"not_neighbour": "That realm does not border yours.",
 	"at_war": "You are already at war with them.",
-	"pacted": "A pact binds you to them; break it first by other means.",
+	"pacted": "A pact binds you to them: no war can be declared while it holds.",
 	"no_neighbour": "No realm borders yours.",
 	"cant_feed": "The treasury cannot keep another host: a second war needs a season's upkeep for every war.",
 	"terms": "They will not hear of these terms now.",
 	"no_partner": "Nobody who fears them has a free hand to answer.",
 	"not_feared": "They do not outweigh your realm.",
+	"cold": "Their ruler does not think well enough of you.",
 }
 
 ## Terms of peace (cloud U, AUDIT_2 #1): Chronicle directive kinds 7-11, applied at once (players.cpp terms_check
@@ -317,7 +322,7 @@ func _war_options(player_slot: int, k: Dictionary) -> Array[Dictionary]:
 	var pid := person_of(player_slot)
 	var why := "no_binding" if ch == null or not ch.has_method(&"war_targets") else ("no_slot" if pid == 0 else "")
 	if why == "":
-		var targets: Array = ch.call(&"war_targets", pid)
+		var targets := targets_of(ch, pid)
 		for t: Dictionary in targets:
 			var row := k.duplicate()
 			row["id"] = "%s:%d" % [WAR_ID, int(t.get("settlement", 0))]
@@ -337,6 +342,8 @@ func _war_options(player_slot: int, k: Dictionary) -> Array[Dictionary]:
 			if r == "cant_feed":
 				row["reason_text"] = ValleyWarCampaign.words("cant_feed") % [
 					int(t.get("feed_need", 0)), int(t.get("treasury", 0))]
+			elif r == "pacted":
+				row["reason_text"] = ValleyWarCampaign.words("pacted")
 			row["target"] = int(t.get("settlement", 0))
 			row["realm_name"] = String(t.get("realm_name", ""))
 			row["town"] = String(t.get("town", ""))
@@ -352,6 +359,18 @@ func _war_options(player_slot: int, k: Dictionary) -> Array[Dictionary]:
 	return out
 
 
+## The bordering realms a war can name (Chronicle.war_targets), each with the men it would send: the Chronicle counts the
+## levy still at home, and that is none for a realm whose host is out already (`enemy_out`): then the host is what comes.
+static func targets_of(ch: Object, pid: int) -> Array:
+	var out: Array = ch.call(&"war_targets", pid)
+	for t: Dictionary in out:
+		var host := int((ch.call(&"get_realm_policy", int(t.get("realm", 0))) as Dictionary).get("army_troops", 0))
+		if host > 0:
+			t["enemy_levy"] = host
+			t["enemy_out"] = true
+	return out
+
+
 ## The leagues a ruler may call: one row for each bordering realm that outweighs his, with those who would answer, their
 ## men and the price; or, once called, those bound to him (not enabled: it stands).
 func league_options(player_slot: int) -> Array[Dictionary]:
@@ -360,7 +379,7 @@ func league_options(player_slot: int) -> Array[Dictionary]:
 	var pid := person_of(player_slot)
 	if ch == null or pid == 0 or not ch.has_method(&"war_targets"):
 		return out
-	for t: Dictionary in ch.call(&"war_targets", pid):
+	for t: Dictionary in targets_of(ch, pid):
 		var why := String(t.get("league_reason", "not_feared"))
 		if why in ["not_feared", "not_ruler", "bad_settlement"]:
 			continue
@@ -395,12 +414,36 @@ func calls(player_slot: int) -> Array:
 	return ch.call(&"war_calls", pid) if ch != null and pid != 0 and ch.has_method(&"war_calls") else []
 
 
+## True when the slot's person wears the crown of the realm he is sworn to.
+func is_ruler(player_slot: int) -> bool:
+	var ch := _chronicle()
+	var pid := person_of(player_slot)
+	return ch != null and pid != 0 and (ch.call(&"get_realms") as Array).any(func(r: Dictionary) -> bool: return int(r.get("leader", 0)) == pid and bool(r.get("alive", false)))
+
+
+## The courts the slot's ruler may send to (Chronicle.envoys); empty for one who does not rule.
+func courts(player_slot: int) -> Array:
+	var ch := _chronicle()
+	var pid := person_of(player_slot)
+	return ch.call(&"envoys", pid) if ch != null and pid != 0 and ch.has_method(&"envoys") else []
+
+
+## The embassies that wait for the slot's ruler (Chronicle.embassies).
+func embassies(player_slot: int) -> Array:
+	var ch := _chronicle()
+	var pid := person_of(player_slot)
+	return ch.call(&"embassies", pid) if ch != null and pid != 0 and ch.has_method(&"embassies") else []
+
+
 ## Issues directive `directive_id` for `player_slot`. Goes CommandBus -> Chronicle.submit_directive; with
 ## opts.apply_now (default true) the Chronicle runs one minute so P0 applies it and the result can be read at once.
 ## Returns {ok, reason, reason_text, event_id, text, directive, realm}.
 func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dictionary:
 	var kind_row := {}
 	var war_town := 0
+	if ENVOY_KINDS.has(kind_of(directive_id)):
+		war_town = int(directive_id.get_slice(":", 1))
+		kind_row = {"id": kind_of(directive_id), "kind": int(ENVOY_KINDS[kind_of(directive_id)])}
 	if directive_id.begins_with(WAR_ID + ":") or directive_id.begins_with(LEAGUE_ID + ":") or directive_id.begins_with(LEAVE_ID + ":") or directive_id.begins_with("terms_"):
 		war_town = int(directive_id.get_slice(":", 1))
 	for k: Dictionary in TERMS:
@@ -449,7 +492,7 @@ func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dic
 		if String(_event_kind_name(int(ev.get("kind", 0)))) == "PolicyEnacted":
 			res["ok"] = true
 			res["event_id"] = int(ev.get("id", 0))
-			res["text"] = _body(String(ev.get("text", "")), int(ev.get("tick", 0)))
+			res["text"] = RealmLawBook.with_motive(session, ev, _body(String(ev.get("text", "")), int(ev.get("tick", 0))))
 			res["place"] = int(ev.get("place", 0))
 	if not bool(res["ok"]):
 		var rej: Array = ch.call(&"directive_rejections", 0)
@@ -515,7 +558,7 @@ static func _body(text: String, tick: int) -> String:
 ## The declare-war row's hint in numbers: "Price: 366 from the treasury now (183 men at 2 a man), about 1281 a week while it
 ## lasts; Corobrook calls out about 56 men. The treasury holds 25830."
 static func war_price_text(t: Dictionary) -> String:
-	var txt := ValleyWarCampaign.words("war_price") % [
+	var txt := ValleyWarCampaign.words("war_price_out" if bool(t.get("enemy_out", false)) else "war_price") % [
 		String(t.get("town", "")), int(t.get("cost_now", 0)), int(t.get("levy", 0)), int(t.get("upkeep_week", 0)),
 		String(t.get("realm_name", "their realm")), int(t.get("enemy_levy", 0)), int(t.get("treasury", 0))]
 	var answer: Array = t.get("answer", [])

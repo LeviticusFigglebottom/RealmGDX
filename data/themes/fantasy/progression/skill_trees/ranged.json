@@ -16,8 +16,8 @@
       "doc": "An arrow loosed at a short draw still bites: at the shortest draw it does 85% of a normal shot, not 65%."
     },
     "ranged_2a": {
-      "name": "Bodkin Habit",
-      "doc": "Your arrows find the gaps: +0.1 armour pierce, carried by every arrow."
+      "name": "Pinning Shot",
+      "doc": "Crouch and loose at full draw: the arrow goes through his foot and he stands where he is for a few breaths, unless his shield is up. Your arrows also find the gaps: +0.1 armour pierce."
     },
     "ranged_2b": {
       "name": "Flat Shot",
@@ -87,5 +87,9 @@
       "name": "Plate Splitter",
       "doc": "+0.12 armour pierce on every arrow."
     }
+  },
+  "lines": {
+    "act.ranged.pin": "The arrow holds his foot to the ground.",
+    "act.ranged.pin.shield": "He took it on his shield."
   }
 }

@@ -4,6 +4,7 @@ extends SceneTree
 ##   VJ1  down there he has the purse and the pack he left with, on the font's panel too
 ##   VJ2  one health: his hurt is on the panels, the Warden's blow is his, the spring mends him
 ##   VJ3  five seals broken: four named things in the pack, with a weight, a price and a line of story; a coin offered is gone
+##   VJ11 with them one thing whose line is this world's own past (SiteHistory): in the pack below, at home, after a load
 ##   VJ4  home: the same purse and the four things; a stall buys them; what they fetch is in proportion
 ##   VJ5  the road took its hours: four there, four back, and the time below
 ##   VJ6  saved and loaded: the four things and the mark are there
@@ -63,6 +64,15 @@ static func relics_in(led: ItemLedger, slot: int) -> Array[ItemModel]:
 	var out: Array[ItemModel] = []
 	for it: ItemModel in led.list_items(slot):
 		if it.base_id in ids:
+			out.append(it)
+	return out
+
+
+## The things with a true line (cls "history") in the pack.
+static func told_in(led: ItemLedger, slot: int) -> Array[ItemModel]:
+	var out: Array[ItemModel] = []
+	for it: ItemModel in led.list_items(slot):
+		if String(SiteLootGrant.meta(it).get("cls", "")) == "history":
 			out.append(it)
 	return out
 
@@ -158,6 +168,13 @@ func _run() -> void:
 	_ok("VJ3", whole and worth == table and after_coin == 150 - DungeonAlchemyAlcove.SILVER_OFFERING_PENCE,
 		"in the pack: %s; worth %d as the panel says %d; purse %d after an offering" % [", ".join(told), worth, table, after_coin])
 
+	var told_below := told_in(vj.ledger, 0)
+	var said := (told_below[0].display_name + ": " + String(told_below[0].history.back()["details"])) if told_below.size() == 1 else ""
+	var card := " ".join(PackedStringArray(ItemCard.story(told_below[0], 0))) if told_below.size() == 1 else ""
+	var road_f := vj.history
+	_ok("VJ11", told_below.size() == 1 and card.contains(String(told_below[0].history.back()["details"])) and (road_f.get("killing", {}) as Dictionary).is_empty() == not told_below[0].promoted,
+		"below: %d with a line of the past: %s" % [told_below.size(), said])
+
 	hero.die()
 	var t0 := Time.get_ticks_msec()
 	while (hero.is_down() or hero.hp <= 1.0) and Time.get_ticks_msec() - t0 < 20000:
@@ -173,8 +190,8 @@ func _run() -> void:
 	s = v.session
 	var led: ItemLedger = s.m9_world.item_ledger
 	got = relics_in(led, 0)
-	_ok("VJ4", s.purse.coin(0) == after_coin and s.surfaces.coin_of(0) == after_coin and got.size() == 4 and names(led, 0).size() == had.size() + 4,
-		"home: purse %d (%d), %d of the four, %d things (%d)" % [s.purse.coin(0), after_coin, got.size(), names(led, 0).size(), had.size() + 4])
+	_ok("VJ4", s.purse.coin(0) == after_coin and s.surfaces.coin_of(0) == after_coin and got.size() == 4 and names(led, 0).size() == had.size() + 5 and told_in(led, 0).size() == 1,
+		"home: purse %d (%d), %d of the four, %d things (%d)" % [s.purse.coin(0), after_coin, got.size(), names(led, 0).size(), had.size() + 5])
 	var same := 0
 	var other: Array[String] = []
 	for it: ItemModel in led.list_items(0):
@@ -201,6 +218,13 @@ func _run() -> void:
 	_ok("VJ6", bool(sv.get("ok", false)) and bool(ld.get("ok", false)) and relics_in(led, 0).size() == 4 and bool((s.journey.get(VaultJourney.MARK, {}) as Dictionary).get("taken", false)),
 		"after a load: %d of the four, mark %s" % [relics_in(led, 0).size(), str(s.journey.get(VaultJourney.MARK))])
 
+	var kept_line := told_in(led, 0)
+	var reg: Dictionary = SiteDungeonSave.of(s).loot_world.get("taken", {})
+	var k_key := SiteHistory.KEY + String(SiteLootGrant.meta(kept_line[0]).get("event", "")) if kept_line.size() == 1 else ""
+	_ok("VJ11", kept_line.size() == 1 and kept_line[0].display_name + ": " + String(kept_line[0].history.back()["details"]) == said
+		and ((road_f.get("killing", {}) as Dictionary).is_empty() or reg.get(k_key, "") == SiteHistory.VAULT),
+		"after a load: %d, the same line; the world remembers it is told: %s" % [kept_line.size(), str(reg)])
+
 	r = launcher.travel_to_realm("dungeon")
 	await _frames(20)
 	d = launcher.active_world
@@ -209,7 +233,7 @@ func _run() -> void:
 	var open := bool(altar.puzzle_engine.get_master_vault_state()["vault_unlocked"])
 	break_seals(altar)
 	await _frames(2)
-	_ok("VJ7", open and relics_in(vj.ledger, 0).size() == 4, "the coffer is open (%s) and there are still %d of the four" % [str(open), relics_in(vj.ledger, 0).size()])
+	_ok("VJ7", open and relics_in(vj.ledger, 0).size() == 4 and told_in(vj.ledger, 0).size() == 1, "the coffer is open (%s) and there are still %d of the four" % [str(open), relics_in(vj.ledger, 0).size()])
 	r = launcher.travel_to_realm("valley")
 	await _frames(10)
 	v = launcher.active_world as LivingValley
@@ -242,7 +266,7 @@ func _run() -> void:
 	await _press(menu, "MainMenuButton")
 	var q: LeaveQuestion = menu._leave_q
 	var asked := q.is_asking() and not q.save_btn.visible and q.leave_btn.visible and q.stay_btn.visible
-	var said := q.words.text
+	var q_words := q.words.text
 	var want_words := "Nothing is saved down here. Leave now and your journey goes on from the hour you set out, without what you found."
 	var esc := InputEventKey.new()
 	esc.keycode = KEY_ESCAPE
@@ -262,8 +286,8 @@ func _run() -> void:
 	await _press(menu, "MainMenuButton")
 	await _press(menu, "LeaveButton")
 	var gone_up := launcher.active_world == null and launcher.menu_node != null and launcher.menu_node.visible and not paused
-	_ok("VJ11", asked and said == want_words and by_esc and by_stay and gone_up,
-		"the way out by the menu asks '%s'; Esc stays %s, Stay stays %s, Leave is the title %s" % [said, by_esc, by_stay, gone_up])
+	_ok("VJ12", asked and q_words == want_words and by_esc and by_stay and gone_up,
+		"the way out by the menu asks '%s'; Esc stays %s, Stay stays %s, Leave is the title %s" % [q_words, by_esc, by_stay, gone_up])
 	var newest: Dictionary = {}
 	for sv_v: Dictionary in launcher.menu_node.discovered_saves:
 		if String(sv_v.get("label", "")).contains("Setting out"):

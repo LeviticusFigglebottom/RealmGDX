@@ -148,6 +148,7 @@ func _new_slot_state(player_slot: int) -> Dictionary:
 		"immunities": {},           # disease_id -> remaining_hours (float)
 		"warnings": [],             # Array[Dictionary]
 		"warning_flags": {},        # prevent duplicate spam per threshold
+		"chill_h": 0.0,             # cloud WE: hours wet and chilled through (_chill)
 	}
 
 
@@ -322,7 +323,9 @@ func tick_hours(player_slot: int, hours_dt: float, env: Dictionary = {}) -> Dict
 	var filth_factor := clampf((60.0 - float(st["cleanliness"])) / 60.0, 0.0, 1.0)
 	if (biome_id == "fen" or biome_id == "salt_marsh" or biome_id == "mangrove") and (float(st["wetness"]) > 30.0 or filth_factor > 0.25):
 		expose_slot(player_slot, "swamp_ague", clampf(0.18 + filth_factor * 0.28, 0.0, 0.75) * minf(1.0, hdt / 6.0), tick, sid)
-	if float(st["cold"]) >= 55.0 and float(st["wetness"]) >= 35.0:
+	if env.has("chill"):
+		_chill(player_slot, st, hdt, env, tick, sid)
+	elif float(st["cold"]) >= 55.0 and float(st["wetness"]) >= 35.0:
 		expose_slot(player_slot, "chill_fever", clampf(0.22 + (float(st["cold"]) - 55.0) * 0.01, 0.0, 0.80) * minf(1.0, hdt / 6.0), tick, sid)
 	if bool(env.get("wound_untreated", false)):
 		expose_slot(player_slot, "wound_rot", clampf(0.20 + filth_factor * 0.40, 0.0, 0.85) * minf(1.0, hdt / 6.0), tick, sid)
@@ -352,6 +355,36 @@ func tick_hours(player_slot: int, hours_dt: float, env: Dictionary = {}) -> Dict
 		wflags["fatigued"] = false
 
 	return st
+
+
+## Cloud WE: the winter fever as the walked country has it (env.chill: how the wet, the air and the wind chill him through
+## his clothes, 0..100, NeedsSim.chill01; ValleySickness.chill_env). Never sudden: chilled through for an hour he is told
+## so, and only hours after that, still out in it, can it turn to a fever; dry and warm it leaves him twice as fast.
+const CHILL_FROM := 40.0
+const CHILL_TOLD_H := 1.0
+const CHILL_FEVER_H := 4.0
+const CHILL_MOST_H := 12.0
+
+
+func _chill(player_slot: int, st: Dictionary, hdt: float, env: Dictionary, tick: int, sid: int) -> void:
+	var level := _finite_float(env.get("chill", 0.0), 0.0)
+	var out_h := minf(hdt, _finite_float(env.get("chill_hours", hdt), hdt))      # of one leap of the clock, so long in the open
+	if env.has("chill_hours"):
+		env["chill_hours"] = maxf(0.0, float(env["chill_hours"]) - out_h)
+	var flags: Dictionary = st["warning_flags"]
+	var was := float(st.get("chill_h", 0.0))
+	if level < CHILL_FROM or out_h <= 0.0:
+		st["chill_h"] = maxf(0.0, was - 2.0 * hdt)
+		if float(st["chill_h"]) <= 0.0:
+			flags.erase("chilled")
+		return
+	st["chill_h"] = minf(CHILL_MOST_H, was + out_h)
+	if float(st["chill_h"]) >= CHILL_TOLD_H and not bool(flags.get("chilled", false)):
+		flags["chilled"] = true
+		_emit_warning(player_slot, &"chill", "You are wet and chilled through. Get dry and warm, or a fever may come of it.", tick, sid, "event.FeastSickness")
+		return      # told now: never in the same breath
+	if was >= CHILL_FEVER_H:
+		expose_slot(player_slot, "chill_fever", clampf(0.22 + (level - CHILL_FROM) * 0.01, 0.0, 0.60) * minf(1.0, out_h / 6.0), tick, sid)
 
 
 ## Attempts deterministic disease exposure via canonical `RealmRng.STREAM_PLR_DISEASE`.
@@ -470,16 +503,44 @@ func eat_meal(player_slot: int, nutrition: float, spoiled: bool = false, cooked_
 		var buff := {
 			"id": String(cooked_buff.get("id", "hearty_stew")),
 			"label": String(cooked_buff.get("label", "Hearty Meal")),
-			"stamina_bonus": clampf(_finite_float(cooked_buff.get("stamina_bonus", 0.12), 0.12), 0.0, 0.45),
+			"stamina_bonus": clampf(_finite_float(cooked_buff.get("stamina_bonus", 0.12), 0.12), -0.5, 0.45),   # cloud W: a spoilt dish slows him
 			"warmth_bonus": clampf(_finite_float(cooked_buff.get("warmth_bonus", 0.15), 0.15), 0.0, 0.50),
 			"remaining_hours": clampf(_finite_float(cooked_buff.get("remaining_hours", 6.0), 6.0), 0.5, 48.0),
 		}
+		# Cloud W (CRAFTING section 9: one meal at a time): a meal that names its place takes it from the one before.
+		if String(cooked_buff.get("slot", "")) != "":
+			buff["slot"] = String(cooked_buff["slot"])
+			st["cooked_buffs"] = (st["cooked_buffs"] as Array).filter(func(b: Dictionary) -> bool: return String(b.get("slot", buff["slot"])) != String(buff["slot"]))
 		(st["cooked_buffs"] as Array).append(buff)
 	var sick := false
 	if spoiled and mode == MODE_FULL:
 		var ex := expose_slot(player_slot, "swamp_ague", 0.85, tick + 7, settlement_id)
 		sick = bool(ex.get("contracted", false))
 	return {"ok": true, "hunger": float(st["hunger"]), "cooked_buffs": (st["cooked_buffs"] as Array).size(), "food_sickness": sick}
+
+
+## Cloud W: what the meals eaten do together now: {stamina, warmth, rows}. At every needs setting.
+func meal_bonus(player_slot: int) -> Dictionary:
+	var out := {"stamina": 0.0, "warmth": 0.0, "rows": []}
+	if not has_slot(player_slot):
+		return out
+	for b: Dictionary in _slots[player_slot]["cooked_buffs"]:
+		out["stamina"] += float(b.get("stamina_bonus", 0.0))
+		out["warmth"] += float(b.get("warmth_bonus", 0.0))
+		(out["rows"] as Array).append(b)
+	return out
+
+
+## Cloud W: runs the meals' hours down and nothing else (a journey whose needs do not drain: off, wet_cold).
+func tick_meals(player_slot: int, hours_dt: float) -> void:
+	if not has_slot(player_slot) or hours_dt <= 0.0:
+		return
+	var left: Array = []
+	for b: Dictionary in _slots[player_slot]["cooked_buffs"]:
+		b["remaining_hours"] = float(b.get("remaining_hours", 0.0)) - hours_dt
+		if float(b["remaining_hours"]) > 0.0:
+			left.append(b)
+	_slots[player_slot]["cooked_buffs"] = left
 
 
 func drink_water(player_slot: int, hydration: float, clean: bool = true, tick: int = 0, settlement_id: int = 1) -> Dictionary:
@@ -545,7 +606,7 @@ func to_dict(player_slot: int) -> Dictionary:
 	if not is_valid_slot(player_slot):
 		return {}
 	var st: Dictionary = _slots[player_slot] if _slots.has(player_slot) else _new_slot_state(player_slot)
-	return {
+	var out := {
 		"schema_version": SCHEMA_VERSION,
 		"mode": String(mode),
 		"needs_sim": needs_sim.to_dict(player_slot),
@@ -566,6 +627,9 @@ func to_dict(player_slot: int) -> Dictionary:
 		"warnings": (st["warnings"] as Array).duplicate(true),
 		"warning_flags": (st["warning_flags"] as Dictionary).duplicate(true),
 	}
+	if float(st.get("chill_h", 0.0)) > 0.0:      # cloud WE, optional: hours wet and chilled through
+		out["chill_h"] = float(st["chill_h"])
+	return out
 
 
 func from_dict(player_slot: int, d: Variant) -> Dictionary:
@@ -616,6 +680,7 @@ func from_dict(player_slot: int, d: Variant) -> Dictionary:
 	st["immunities"] = (snap.get("immunities", {}) as Dictionary).duplicate(true) if snap.get("immunities") is Dictionary else {}
 	st["warnings"] = (snap.get("warnings", []) as Array).duplicate(true) if snap.get("warnings") is Array else []
 	st["warning_flags"] = (snap.get("warning_flags", {}) as Dictionary).duplicate(true) if snap.get("warning_flags") is Dictionary else {}
+	st["chill_h"] = clampf(_finite_float(snap.get("chill_h", 0.0), 0.0), 0.0, CHILL_MOST_H)
 
 	# Commit transactionally
 	mode = StringName(ms)

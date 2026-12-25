@@ -6,7 +6,7 @@ extends Control
 ##   Journey pages: journal, inventory, map, market, crafting, chronicle
 ##   Realm pages:   character, companions, council, crime
 ##
-## The window (res://ui/kit/ui_window.gd) is at most 1180 x 780 du, centred in the safe frame over a 45% scrim,
+## The window (res://ui/kit/ui_window.gd) is at most 1180 x 780 du (the map 1480 x 850), centred in the safe frame over a 45% scrim,
 ## so the world stays visible around it. It has one tab row: the pages of the open group plus one tab that
 ## switches to the other group. Title and subtitle follow the open page; the window wears the page's realm
 ## material (forge_iron or manuscript), or the page's culture skin where the page belongs to a place.
@@ -66,6 +66,9 @@ const BIND_BEFORE_TREE: Array[StringName] = [&"crafting"]
 ## Pages whose _ensure_ui needs no tree (prebuild_step makes their controls a step before adding them).
 const UI_BEFORE_TREE: Array[StringName] = [&"crafting"]
 const WINDOW_MAX_SIZE := Vector2(1180, 780)
+## The map alone may be larger: the other pages are read, and longer lines would not help them; the map is looked at, and
+## its chart shall have three quarters of the page beside its column of words.
+const MAP_MAX_SIZE := Vector2(1480, 850)
 const SCRIM_ALPHA := 0.45
 ## Tab id of the tab that switches between the Journey and the Realm group.
 const GROUP_SWITCH_TAB := "__group"
@@ -188,6 +191,7 @@ var _hint_lbl: Label
 var _tab_glyphs: int = -1
 const UiKeyCapGlyphs := preload("res://ui/kit/ui_keycap.gd")
 var _content_stack: Control
+var _page_scroll: ScrollContainer
 var _page_ground: PanelContainer
 var _tab_buttons: Dictionary = {}        # StringName -> Button (the window's tab buttons)
 var _group_btn: Button
@@ -252,10 +256,10 @@ func _ensure_ui() -> void:
 	_win = UiWindow.new()
 	_win.name = "HubWindow"
 	_win.configure({
-		extra_below = true,
+		extra_below = true, scroll_when_low = true,
 		realm_material = WINDOW_MATERIAL, max_size = WINDOW_MAX_SIZE, dock = UiWindow.DOCK_CENTER,
 		scrim_alpha = 0.0 if embed_mode else SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Close",
-		reserve_subtitle = true, title_lines = 1,
+		reserve_subtitle = true, title_lines = 2,
 	})
 	add_child(_win)
 	_win.content()
@@ -330,7 +334,14 @@ func _ensure_ui() -> void:
 	_page_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_page_ground.clip_contents = true
 	_win.content().add_child(_page_ground)
-	_page_ground.add_child(_content_stack)
+	# Larger text: a page taller than the window scrolls in it (focus and the right stick move it) instead of losing its
+	# foot. While the page fits, the scroll does nothing and shows no bar.
+	_page_scroll = (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
+	_page_scroll.name = "PageScroll"
+	_page_scroll.custom_minimum_size.y = PAGE_KEEP_H
+	_page_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	_page_ground.add_child(_page_scroll)
+	_page_scroll.add_child(_content_stack)
 
 	_screens = {}
 
@@ -504,6 +515,49 @@ func _apply_embed_layout() -> void:
 	if embed_mode and _win.panel != null:
 		_win.panel.position = Vector2.ZERO
 		_win.panel.size = size
+
+
+var _wide_seen := 0.0
+## What the page keeps under the header and the tabs; on a canvas with less than that the window scrolls.
+const PAGE_KEEP_H := 200.0
+
+## Room, in lines of text, that a page's list or pane keeps when the page is too tall for the window.
+const PANE_KEEP_LINES := 5.0
+
+
+## The page area is as tall as the shown page needs, never less than the window gives it: past that it scrolls. A list
+## with its own scroll asks for no height, so in a crowded page it would be squeezed to nothing; it keeps some lines.
+func _fit_page_height(rows_changed := true) -> void:
+	if _content_stack == null or not _open:
+		return
+	var scr: Control = _screens.get(_active_screen_id, null) as Control
+	if scr == null:
+		return
+	var keep := PANE_KEEP_LINES * 1.4 * float(Page.body_px(text_scale))
+	var stack: Array[Node] = []
+	if rows_changed:
+		stack.append(scr)
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is ScrollContainer:
+			var pane := n as ScrollContainer
+			if not pane.has_meta(&"pane_min_h"):
+				pane.set_meta(&"pane_min_h", pane.custom_minimum_size.y)
+			pane.custom_minimum_size.y = maxf(float(pane.get_meta(&"pane_min_h")), keep)     # and back, when the text is made smaller
+			continue
+		for ch in n.get_children():
+			if ch is Control:
+				stack.append(ch)
+	var most := scr.get_combined_minimum_size()
+	for ch in scr.get_children():
+		if ch is Control and (ch as Control).visible:
+			most = most.max((ch as Control).get_combined_minimum_size())
+	if _content_stack.size.x > 1.0 and most.x > _content_stack.size.x + 0.5 and (rows_changed or not is_equal_approx(most.x, _wide_seen)):
+		_wide_seen = most.x
+		Page.wrap_lines(scr)
+	var need := most.y
+	if not is_equal_approx(_content_stack.custom_minimum_size.y, need):
+		_content_stack.custom_minimum_size.y = need
 
 
 func set_input_binder(binder: InputBinder) -> void:
@@ -683,8 +737,10 @@ func bind_m7_m8(
 	var bus := _command_bus
 	var aid := _actor_id
 	var seqp := _seq_provider
-	_defer(&"character", func(s: Control) -> void: (s as CharacterScreen).bind(
-		ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp), "bind")
+	var trees_fn: Callable = extra_ctx.get("skill_trees", Callable()) if extra_ctx.get("skill_trees") is Callable else Callable()
+	_defer(&"character", func(s: Control) -> void:
+		(s as CharacterScreen).skill_trees_fn = trees_fn      # cloud SK: attribute points and perk choices
+		(s as CharacterScreen).bind(ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp), "bind")
 	_defer(&"companions", func(s: Control) -> void: (s as CompanionsPropertyScreen).bind(
 		ps, progression_world, oc, dk, rs, bus, aid, stewardship, cbs, seqp), "bind")
 	var realm_fn: Callable = extra_ctx.get("realm_treasury", Callable()) if extra_ctx.get("realm_treasury") is Callable else Callable()
@@ -734,7 +790,7 @@ func set_culture_context(
 
 func open_screen(screen_id: StringName) -> bool:
 	_ensure_ui()
-	if _scr(screen_id) == null:
+	if _scr(screen_id) == null or not ThemeTown.offers("page:" + String(screen_id)):   # B5: a page the theme's town has not
 		return false
 	var was_open: bool = _open
 	_open = true
@@ -743,6 +799,7 @@ func open_screen(screen_id: StringName) -> bool:
 	for sid: StringName in _screens:
 		(_screens[sid] as Control).visible = (sid == screen_id)
 
+	_win.resize_to(MAP_MAX_SIZE if screen_id == &"map" else WINDOW_MAX_SIZE)
 	_restore_page_theme(screen_id)
 	(_screens[screen_id] as Control).call("refresh")
 	_adopt_page(screen_id)
@@ -751,6 +808,8 @@ func open_screen(screen_id: StringName) -> bool:
 	_sync_tab_bar()
 	_sync_visibility()
 	_apply_embed_layout()
+	_fit_page_height()
+	_page_scroll.scroll_vertical = 0
 	_floor_dirty = true
 
 	if not was_open and manage_mouse_mode and not DisplayServer.get_name().to_lower().contains("headless"):
@@ -866,7 +925,10 @@ func cycle_tab(delta: int) -> StringName:
 
 
 func get_tab_order() -> Array[StringName]:
-	return SCREEN_ORDER.duplicate() if _m7_tabs_active else CORE_SCREEN_ORDER.duplicate()
+	var order: Array[StringName] = SCREEN_ORDER.duplicate() if _m7_tabs_active else CORE_SCREEN_ORDER.duplicate()
+	if ThemeTown.on():
+		order.assign(order.filter(func(s: StringName) -> bool: return ThemeTown.offers("page:" + String(s))))
+	return order
 
 
 func get_all_screen_order() -> Array[StringName]:
@@ -983,7 +1045,9 @@ func dispatch_input_event(event: InputEvent) -> bool:
 			return true
 		if _any_action_pressed(event, PadNav.SCROLL_UP_ACTIONS) or _any_action_pressed(event, PadNav.SCROLL_DOWN_ACTIONS):
 			var dir := -1 if _any_action_pressed(event, PadNav.SCROLL_UP_ACTIONS) else 1
-			PadNav.scroll_by(PadNav.find_scroll(_screens.get(_active_screen_id, null) as Control), dir)
+			if not PadNav.scroll_by(PadNav.find_scroll(_screens.get(_active_screen_id, null) as Control), dir):
+				if not PadNav.scroll_by(_page_scroll, dir):      # the list is at its end: the page itself moves on, then the window
+					PadNav.scroll_by(_win.column_scroll, dir)
 			return true
 		# A page rebuilt its rows under the focus: the next direction or accept puts focus back on the page.
 		if not has_focus_inside() and _any_action_pressed(event, PadNav.NAV_ACTIONS):
@@ -1262,10 +1326,10 @@ func _sync_tab_bar() -> void:
 		var tb: Button = _tab_buttons[sid]
 		tb.text = String(spec["label"])
 		tb.tooltip_text = _format_tab_text(spec)
-		tb.visible = _is_realm_page(sid) == realm_group
+		tb.visible = _is_realm_page(sid) == realm_group and ThemeTown.offers("page:" + String(sid))
 		tb.add_theme_font_size_override(&"font_size", tab_px)
 	if _group_btn != null:
-		_group_btn.visible = _m7_tabs_active
+		_group_btn.visible = _m7_tabs_active and M7_SCREEN_ORDER.any(func(s: StringName) -> bool: return ThemeTown.offers("page:" + String(s)))
 		_group_btn.text = "< Journey" if realm_group else "Realm >"
 		_group_btn.tooltip_text = "Journal, Inventory, Map, Market, Crafting, Chronicle" if realm_group \
 			else "Character, Companions, Council, Crime"
@@ -1319,6 +1383,7 @@ func _process(_dt: float) -> void:
 	if _tab_glyphs != UiKeyCapGlyphs.glyph_stamp():
 		_sync_tab_bar()   # pad <-> keys: the tab hint names the device in use
 	_sync_window_titles()
+	_fit_page_height(_floor_dirty)
 	if _floor_dirty:
 		_floor_dirty = false
 		for sid: StringName in M7_SCREEN_ORDER:

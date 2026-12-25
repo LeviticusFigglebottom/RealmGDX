@@ -20,8 +20,8 @@
       "doc": "From a high place you see two fifths farther."
     },
     "scouting_2b": {
-      "name": "Quiet Ways",
-      "doc": "The road brings someone to meet you a quarter less often."
+      "name": "Lie in Wait",
+      "doc": "You may lie in wait for outlaws on the road and fall on them: an hour, and now and then they hear you. You also meet someone a quarter less often."
     },
     "scouting_3a": {
       "name": "First Sight",
@@ -87,5 +87,11 @@
       "name": "Trailmaster",
       "doc": "Three tenths fewer road meetings, and the risky answer works 5 in a hundred more often."
     }
+  },
+  "lines": {
+    "act.scouting.ambush": "Lie in wait, and fall on them",
+    "act.scouting.ambush.hint": "An hour in the thorn. If they do not hear you, the first moments of the fight are yours.",
+    "act.scouting.ambush.done": "They never look up. You are among them before a hand finds a hilt.",
+    "act.scouting.ambush.heard": "A twig goes. They are on their feet and waiting for you."
   }
 }

@@ -14,6 +14,7 @@
 //   [6] rich towns: twin worlds at war, the realm's towns prosperous and trading in one: a larger host;
 //   [7] a living world over 300 years: leagues form, a league partner's war carries the league as its cause in why(),
 //       and the league's threat is named in the chain.
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -228,9 +229,12 @@ int main() {
         }
         check(cap[1] > fx_mul(cap[0], FXR(11, 10)), "5 able ruler", "admin capacity " + std::to_string(cap[0] / 65536.0) + " -> " +
               std::to_string(cap[1] / 65536.0) + " with wits and presence 80");
+        // The first seed from 6 on in which the smallest realm raises more than the 40 townsfolk any realm of 800
+        // souls calls out: below that floor hired swords do not show.
+        for (u64 seed = 6; seed < 36 && host[0] <= 40; ++seed)
         for (int t = 0; t < 2; ++t) {
             Chronicle ch(nullptr, 64);
-            if (!make_world(ch, "free_cities", 6, kLiving)) return 1;
+            if (!make_world(ch, "free_cities", seed, kLiving)) return 1;
             ch.run_until(2 * TICKS_PER_YEAR, nullptr);
             World& w = ch.world_mut();
             // A realm not yet feared (hired swords stop at kLeagueFear): the smallest.
@@ -243,6 +247,7 @@ int main() {
             w.faction(f).treasury = fxl_from_int(100000);
             for (EntityId s : w.faction(f).settlements)
                 if (t) { Settlement& st = w.settlement(s); st.tier = std::max<u8>(st.tier, 2); st.caravans = std::max<u8>(st.caravans, 1); st.prosperity = FX_ONE; }
+                else w.settlement(s).caravans = 0;       // the twin: the same towns without a trade (they may prosper by themselves)
             ch.run_until(w.tick + TICKS_PER_MONTH + 1, nullptr);
             const World& w2 = ch.world();
             host[t] = w2.faction(f).army ? w2.party(w2.faction(f).army).troops : 0;

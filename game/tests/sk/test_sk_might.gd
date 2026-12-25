@@ -85,7 +85,11 @@ func _swing() -> Dictionary:
 	await _frames(20)
 	var seq0 := int(v.combat_encounters._hit_seq)
 	await _press(&"attack", 3)
-	await _frames(45)
+	# To the end of the blow, not a count of drawn frames: an axe lands 27 to 79 of them after the key, by the box's pace.
+	var end := Time.get_ticks_msec() + 8000
+	while v.player_actor.fsm.state != ActionFSM.State.IDLE and int(v.combat_encounters._hit_seq) == seq0 and Time.get_ticks_msec() < end:
+		await process_frame
+	await _frames(3)
 	if int(v.combat_encounters._hit_seq) == seq0:
 		return {}
 	return v.combat_encounters._last_hit_event.duplicate(true)

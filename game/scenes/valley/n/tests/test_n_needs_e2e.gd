@@ -350,7 +350,7 @@ func _full_journey() -> void:
 	var active_seen := n.outbreak.is_active()
 	var sick := n.outbreak.sick_keys()
 	var dear := n.remedy_price("silverleaf_draught") > int(ValleyNeeds.REMEDY_PRICES["silverleaf_draught"])
-	var start_note := n.notices_sent.has(ValleyNeeds.L["outbreak_start"])
+	var start_note := n.notices_sent.has(n.say("outbreak_start", true))
 	var mid_snapshot := n.outbreak.to_dict()
 	# A sick resident out of doors coughs at the player who stands near (and may pass the fever on).
 	var cough := ""
@@ -397,7 +397,7 @@ func _full_journey() -> void:
 	_gate("NE10", cough != "" and still_active, "a sick resident out of doors coughs at the player who comes near", "remark=\"%s\"" % cough)
 	_gate("NE10", active_seen and sick.size() >= 1 and sick.size() <= NeedsOutbreak.MAX_SICK and dear and start_note
 		and n2.outbreak.phase == "over" and n2.outbreak.end_day - n2.outbreak.start_day <= NeedsOutbreak.MAX_DAYS
-		and n2.notices_sent.has(ValleyNeeds.L["outbreak_end"]),
+		and n2.notices_sent.has(n2.say("outbreak_end", true)),
 		"a fever goes round Belorgard: sick residents, the draught dearer, notices, and it passes",
 		"waited=%d sick=%s dear=%s mid=%s end=%s days=%d" % [waited, str(sick), str(dear), str(mid_snapshot), str(n2.outbreak.to_dict()), days])
 

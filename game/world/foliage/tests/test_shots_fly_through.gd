@@ -1,7 +1,6 @@
 extends SceneTree
-## What a shot flies through: the shrubs' boxes and the wide ones of fallen trunks hang on bodies that bear the mark,
-## all else on bodies that do not, in the valley and in the country round it. A shot that meets a fallen trunk meets wood
-## one sees; and for all who ask layer 1 every plant stands as it stood.
+## What a shot flies through: the crowns of trees hang on bodies that bear the mark, all else on bodies that do not, in the
+## valley and in the country round it (bushes have no body: world/nature/tests/test_plant_bodies.gd); layer 1 meets both.
 ## godot --headless --path game --script res://world/foliage/tests/test_shots_fly_through.gd
 
 const Bank := VoxelOverworld.Bank
@@ -30,11 +29,10 @@ static func _kinds(size: Vector3, bank: RefCounted, names: Array) -> Array[Strin
 	return out
 
 
-## Whether a shot should fly through this box: all of a shrub; of a fallen trunk the boxes a walker meets, not the wood
-## after them; of any other tree its crown (`old`: which boxes, first and last).
+## Whether a shot should fly through this box: all of a shrub; of a tree its crown (`old`: which boxes, first and last).
 static func _open(key: String, old: Dictionary) -> bool:
 	var v := key.get_slice("|", 0)
-	return v in ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble"] or (old.has(v) and int(key.get_slice("|", 1)) >= (old[v] as Vector2i).x and int(key.get_slice("|", 1)) < (old[v] as Vector2i).y)
+	return v in ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble", "willow_bare"] or (old.has(v) and int(key.get_slice("|", 1)) >= (old[v] as Vector2i).x and int(key.get_slice("|", 1)) < (old[v] as Vector2i).y)
 
 
 ## Boxes on the wrong sort of body: [open ones that stop a shot, others that let it through, boxes with no kind, all told].
@@ -54,20 +52,6 @@ static func _wrong(bodies: Array, kind_of: Callable, marked: Callable, old: Dict
 	return n
 
 
-## Level lines from eight sides against some boxes and the drawn plant: [lines that meet a box, of those the ones that meet nothing drawn].
-static func _air(tm: TriangleMesh, bl: Array, heights: Array) -> Array[int]:
-	var n: Array[int] = [0, 0]
-	for h: float in heights:
-		for a8 in 8:
-			var way := Vector3(sin(a8 * TAU / 8.0), 0, cos(a8 * TAU / 8.0))
-			for k in range(-60, 61):
-				var from := way.cross(Vector3.UP) * (k * 0.04) - way * 6.0 + Vector3(0, h, 0)
-				if bl.any(func(bx: Array) -> bool: return AABB((bx[0] as Vector3) - (bx[1] as Vector3) * 0.5, bx[1]).intersects_segment(from, from + way * 12.0) != null):
-					n[0] += 1
-					n[1] += 1 if tm.intersect_segment(from, from + way * 12.0).is_empty() else 0
-	return n
-
-
 ## Whether drawn wood stands round `c`, within 1.8 times `half`, on at least three of four sides.
 static func _round_wood(tm: TriangleMesh, c: Vector3, lie: Basis, half: float) -> bool:
 	var n := 0
@@ -76,10 +60,6 @@ static func _round_wood(tm: TriangleMesh, c: Vector3, lie: Basis, half: float) -
 		var b := tm.intersect_segment(c + d * half * 1.8, c)
 		n += 1 if not (a.is_empty() and b.is_empty()) else 0
 	return n >= 3
-
-
-static func _aabb(bx: Array) -> AABB:
-	return AABB((bx[0] as Vector3) - (bx[1] as Vector3) * 0.5, bx[1])
 
 
 static func _mark(b: StaticBody3D) -> bool:
@@ -96,27 +76,12 @@ func _run() -> void:
 		if not names.has(v):
 			names.append(v)
 	var old := {}
-	for v: String in ["deadfall"]:
-		var bl: Array = bank.call(&"boxes_for", v)
-		var arr: Array = bank.call(&"arrays_of", v + "@near")
-		arr = arr if not arr.is_empty() else bank.call(&"arrays_of", v)
-		var faces := PackedVector3Array()
-		var at_v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-		for i: int in arr[Mesh.ARRAY_INDEX]:
-			faces.append(at_v[i])
-		var tm := TriangleMesh.new()
-		tm.create_from_faces(faces)
-		var wide := bl.filter(func(bx: Array) -> bool: return Bank.lets_through(bx))
-		var wood := bl.filter(func(bx: Array) -> bool: return not Bank.lets_through(bx))
-		old[v] = Vector2i(0, wide.size())
-		print("     %s %s" % [v, bl])
-		var hs := [0.1, 0.25, 0.4, 0.55, 0.7, 0.9]
-		var was := _air(tm, wide, hs)
-		var now := _air(tm, wood, hs)
-		wood = wood.filter(func(bx: Array) -> bool: return bx.size() < 4)       # the boughs' own boxes are judged below
-		var inside := wood.all(func(a: Array) -> bool: return wide.any(func(b: Array) -> bool: return _aabb(b).grow(0.001).encloses(_aabb(a))))
-		_ok(now[0] > 0 and now[1] * 4 < now[0] and was[1] * 4 > was[0] and inside,
-			"%s: %d of %d lines its wood stops meet nothing drawn (%d of %d with the box a walker meets); its %d boxes of wood lie inside that one: %s" % [v, now[1], now[0], was[1], was[0], wood.size(), inside])
+	# What is no tree: a log, a stone stops a shot with the body a walker meets; no box stands there for shots alone, none lets one through.
+	var odd: Array[String] = []
+	for v: String in names:
+		if not bank.call(&"is_tree", v) and (bank.call(&"boxes_for", v) as Array).any(func(bx: Array) -> bool: return Bank.lets_through(bx) or Bank.only_shots(bx)):
+			odd.append(v)
+	_ok(odd.is_empty() and not (bank.call(&"boxes_for", "deadfall") as Array).is_empty() and (bank.call(&"boxes_for", "thicket") as Array).is_empty(), "a log stops a shot as it stops a man, a bush neither: %s" % [odd])
 	# Every other tree: the post and the wood over it stop a shot, the crown does not.
 	var crowns := 0
 	var bare: Array[String] = []
@@ -196,11 +161,11 @@ func _run() -> void:
 	var bushes := country.filter(_mark)
 	w = _wrong(country, by_name, _mark, old)
 	_ok(bushes.size() >= 20 and w[0] == 0 and w[1] == 0 and w[2] == 0,
-		"the country: %d bodies, %d of shrubs, %d boxes, %d shrubs that stop a shot, %d others that let it through, %d of no kind" % [country.size(), bushes.size(), w[3], w[0], w[1], w[2]])
+		"the country: %d bodies, %d of crowns, %d boxes, %d crowns that stop a shot, %d others that let it through, %d of no kind" % [country.size(), bushes.size(), w[3], w[0], w[1], w[2]])
 	# The planted faults: no body marked, and every body marked.
 	var none := _wrong(country, by_name, func(_b: StaticBody3D) -> bool: return false, old)
 	var all := _wrong(country, by_name, func(_b: StaticBody3D) -> bool: return true, old)
-	_ok(none[0] > 0 and all[1] > 0, "the check sees shrubs without the mark (%d) and trunks with it (%d)" % [none[0], all[1]])
+	_ok(none[0] > 0 and all[1] > 0, "the check sees crowns without the mark (%d) and trunks with it (%d)" % [none[0], all[1]])
 
 	# Every bush of the lands is on the list: low juniper was not, and stopped arrows across the slopes when it came to grow there.
 	var lands: Dictionary = ThemeData.load_json("lands/biome_flora.json")
@@ -214,7 +179,7 @@ func _run() -> void:
 				missed.append(kind)
 	_ok(bushes_n >= 10 and missed.is_empty(), "each of the lands' %d bushes lets a shot through: %s" % [bushes_n, missed])
 
-	# For walkers, riders and the lens a shrub is as solid as it was.
+	# The lens still meets the crowns.
 	await physics_frame
 	await physics_frame
 	var space := vw.get_world_3d().direct_space_state
@@ -228,7 +193,7 @@ func _run() -> void:
 		asked += 1
 		if space.intersect_point(q, 8).any(func(h: Dictionary) -> bool: return h["collider"] == b):
 			met += 1
-	_ok(asked > 0 and met == asked, "layer 1 still meets the shrubs: %d of %d" % [met, asked])
+	_ok(asked > 0 and met == asked, "layer 1 still meets the crowns: %d of %d" % [met, asked])
 	vw.free()
 	print("SHOTS FLY THROUGH %s, %d fails" % ["PASS" if _fails == 0 else "FAIL", _fails])
 	quit(1 if _fails > 0 else 0)

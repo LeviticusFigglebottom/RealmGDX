@@ -63,7 +63,7 @@ func _run() -> void:
 	if tl == null:
 		await _end(j)
 		return
-	var mine: Array = tl.businesses(v).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == TownLife.VALLEY_SID)
+	var mine: Array = tl.businesses(v).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == TownLife.VALLEY_SID and not bool(b.get("visiting", false)))   # the town's own houses: a world may open on market day, and the traders pack up before the last of these is reached
 	var kinds_here: Array = mine.map(func(b: Dictionary) -> String: return String(b["kind"]))
 	_gate("TJ2", mine.size() >= 1 and kinds_here.has("general_shop"), "Belorgard has %d businesses at its landmarks" % mine.size(), str(kinds_here))
 	var shop := _biz_of_kind(tl, v, "general_shop")
@@ -124,6 +124,12 @@ func _run() -> void:
 	var hour2 := TownLife.hour_of(v)
 	_gate("TJ5", slept and TownLife.now_min(v) > t0 + 300.0 and hour2 >= 6.5 and hour2 < 9.0, "a night's sleep: the player wakes at %.1f h" % hour2, "the inn's bed")
 	# ---- morning: open; buy bread
+	if TownLife.hour_of(v) < 7.05:                              # first light may come a minute before the shutters go up
+		ValleyLawLife.pass_minutes(v, 10)
+	for _d in 3:                                                # nor does every shop open on a day of rest
+		if not tl.is_open_now(v, shop):
+			ValleyLawLife.pass_minutes(v, 1440)
+			await process_frame
 	await _go(v, shop)
 	_gate("TJ6", tl.is_open_now(v, shop) and LJ.prompt(v).contains(String(TownCatalog.kind("general_shop")["words"]["verb"])), "at first light the shop is open", LJ.prompt(v))
 	await D.press(&"interact")
@@ -191,6 +197,8 @@ func _run() -> void:
 	# ---- every business in Belorgard: walk there, open it, use it once
 	var used: Array = []
 	var tried: Array = []
+	# The journey opens on market day in the new worlds: its three visiting traders are test_town_market_day's.
+	mine = mine.filter(func(b: Dictionary) -> bool: return not (TownVisitors.cfg()["order"] as Array).has(String(b["kind"])))
 	for b: Dictionary in mine:
 		await _go(v, b)
 		tried.append(String(b["kind"]))

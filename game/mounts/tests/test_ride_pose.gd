@@ -5,6 +5,7 @@ extends SceneTree
 ##   CLEAR     at every gait, through a whole stride, no point of the rider's legs is inside her as she is drawn
 ##   STIRRUP   the ball of each foot stands on its iron's tread, at the halt and at every gait
 ##   KNEE      at the halt the leg hangs long: each knee below its hip, the heel under the hip (the lead, 12-17: not a jockey)
+##   SHEATHE   the sword goes to the belt and the shield to the back before he climbs up; a blow from the saddle has it out
 ##   SWORD     at every gait the drawn sword is clear of her neck, chest and shoulders (carried outward and up)
 ##   REINS     both fists are before the rider's belly, over the pommel, and give with her head at the canter
 ##   POST      at the trot the rider rises out of the saddle on one beat and sits on the next
@@ -220,10 +221,16 @@ func _run() -> void:
 	var last_step := 0.0
 	var first := Vector3.INF
 	var peak_y := -INF
-	for i in 72:
+	var put_at := -1
+	var left_at := -1
+	for i in 110:
 		a.tick(DT)
 		hb.tick(DT)
 		var h := _hips(a)
+		if put_at < 0 and a.weapon.has_meta(&"in_hand"):
+			put_at = i
+		if left_at < 0 and h.distance_to(stand_hips) > 0.04:
+			left_at = i
 		if first == Vector3.INF:
 			first = h
 		if OS.has_environment("RIDE_TRACE"):
@@ -239,6 +246,32 @@ func _run() -> void:
 	_ok("MOUNT", "the hips rise over the seat on the way", peak_y > seat.y + 0.05, "peak %.2f seat %.2f" % [peak_y, seat.y])
 	_ok("MOUNT", "mount_start and mount_seated are emitted", _beats.has(&"mount_start") and _beats.has(&"mount_seated"), str(_beats))
 	await _ride(a, hb, 0.6, Vector3.ZERO)
+
+	# ---- SHEATHE: the sword to the belt and the shield to the back before he leaves the ground; out at once for a blow
+	var shield := a.rig.held(&"weapon_l")
+	_ok("SHEATHE", "the sword is at the belt before his hips leave the place he stood in", put_at >= 0 and left_at > put_at, "put away at tick %d, off the ground at %d" % [put_at, left_at])
+	_ok("SHEATHE", "at the left hip, where its scabbard hangs; a shield on the back", String(a.weapon.get_parent().name) == "stow_hip" and a.weapon.transform.is_equal_approx(ArmsWorn.rest(a.rig, a.weapon)[1])
+		and (shield == null or String(shield.get_parent().name) == "shield_back"), "%s, %s" % [a.weapon.get_parent().name, shield.get_parent().name if shield != null else &"no shield"])
+	_ok("SHEATHE", "in a scabbard", a.weapon.has_node(^"Scabbard") or (ArmsWorn.rest(a.rig, a.weapon)[0] as Node3D).find_child("Scabbard*", false, false) != null)
+	var belt := 0.0
+	for i in 40:
+		a.tick(DT)
+		hb.tick(DT)
+		belt = maxf(belt, _sword_depth(a, hb))
+	_ok("SHEATHE", "it hangs beside her, not in her", belt <= 1.5, "deepest %.2f voxels" % belt)
+	a.command(&"attack_press", {"dir": &"right"})
+	a.command(&"attack_release", {})
+	var out_at := -1
+	for i in 30:
+		a.tick(DT)
+		hb.tick(DT)
+		if out_at < 0 and a.fsm.is_attack():
+			out_at = i
+			_ok("SHEATHE", "a blow from the saddle has the sword in the hand from its first tick", not a.weapon.has_meta(&"in_hand") and a.weapon.get_parent() == a.rig.sockets[&"weapon_r"], String(a.weapon.get_parent().name))
+	_ok("SHEATHE", "he does strike from the saddle", out_at >= 0)
+	await _ride(a, hb, 1.0, Vector3.ZERO)
+	_ok("SHEATHE", "it stays out for a while after", not a.weapon.has_meta(&"in_hand"))
+	a._fought_t = -1.0e9                     # drawn for the gates below (SWORD)
 
 	# ---- RIDER / SEAT
 	_ok("RIDER", "astride is riding, not sitting", a.is_riding() and a.sitting == &"" and a.anim.ride, "sitting '%s'" % a.sitting)
@@ -356,6 +389,9 @@ func _run() -> void:
 	_ok("DISMOUNT", "the hips never jump: at most 5.4 m/s, no step changes by 2 cm", jump < 0.09 and jerk < 0.02, "largest step %.3f m, largest change %.3f m" % [jump, jerk])
 	_ok("DISMOUNT", "it ends standing beside her", absf((hs - stand).y - (stand_hips.y - 0.0)) < 0.08 and not a.anim.mount_active() and a.anim.sit_w < 0.05,
 		"hips %.2f m over the feet (standing %.2f)" % [(hs - stand).y, stand_hips.y])
+	a._fought_t = INF
+	_ok("SHEATHE", "the blade is bare in his hand", not a.weapon.has_node(^"Scabbard"))
+	_ok("SHEATHE", "on his feet again he has it in his hand", a.weapon.get_parent() == a.rig.sockets[&"weapon_r"] and not a.rig.stowed)
 	_ok("DISMOUNT", "dismount_start and dismount_land are emitted", _beats.has(&"dismount_start") and _beats.has(&"dismount_land"))
 
 	# ---- WHISTLE

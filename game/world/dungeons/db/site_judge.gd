@@ -24,14 +24,23 @@ const PARTS := ["shape", "dwellers", "hazards", "puzzles", "boss", "moment", "ch
 
 static var _data: Dictionary = {}
 static var _data_id := ""
+static var _lock := Mutex.new()            # plans are made on workers too (SitePlansAhead)
 
 
 static func data() -> Dictionary:
-	if _data.is_empty() or _data_id != ThemeData.active_id():
-		var v: Variant = ThemeData.load_json(THEME_SUB)
-		_data = v if v is Dictionary else {}
-		_data_id = ThemeData.active_id()
-	return _data
+	var id := String(ThemeData.active_id())
+	_lock.lock()
+	var have := _data if _data_id == id else {}
+	_lock.unlock()
+	if not have.is_empty():
+		return have
+	var v: Variant = ThemeData.load_json(THEME_SUB)
+	have = v if v is Dictionary else {}
+	_lock.lock()
+	_data = have
+	_data_id = id
+	_lock.unlock()
+	return have
 
 
 ## The judge's row of `kind` ({} when the theme has none).

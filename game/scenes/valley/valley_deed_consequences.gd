@@ -17,6 +17,7 @@ extends RefCounted
 ## is `ValleyDeeds.UNITS_PER_MEASURE` units (valley_deeds.gd deliver_grain). A shortage lifts when the stock reaches
 ## `LIFT_DAYS` days of the town's demand (chronicle/src/players.cpp DEED_DELIVER_GOODS: stock * 30 >= demand * 8).
 
+const OldDeeds := preload("res://people/old_deeds.gd")
 const UNITS_PER_MEASURE := 400
 const LIFT_DAYS := 8
 const DAYS_PER_MONTH := 30
@@ -157,7 +158,7 @@ static func effects_now(session: Object, d: Dictionary, slot: int = 0) -> Array[
 	var gb := int(b.get("grain_cp", 0))
 	var ga := int(a.get("grain_cp", 0))
 	var gn := int(now.get("grain_cp", 0))
-	if kind == "kill_bandit_captain" and gb == ga:
+	if kind in ["kill_bandit_captain", "clear_lair"] and gb == ga:
 		pass  # the captain's death moves no price within a session (safety feeds the caravans): no price line
 	elif gb != ga:
 		out.append({"surface": "prices", "text": "Grain on %s's board went from %s to %s a measure (%s); today it is %s." % [
@@ -191,6 +192,9 @@ static func effects_now(session: Object, d: Dictionary, slot: int = 0) -> Array[
 				out.append({"surface": "road", "text": "The raid threat on %s is ended; the watch counts the crag road clear." % town})
 			else:
 				out.append({"surface": "road", "text": "The watch counts the crag road clear of raiders."})
+		"clear_lair":
+			out.append({"surface": "road", "text": ("Nobody asks for help against the beasts round %s any more." if bool(b.get("threat", false)) and not bool(a.get("threat", false))
+				else "The herds of %s go out to grass again.") % town})
 	var heard := heard_count(session, slot, int(c.get("people_event", 0)))
 	if heard > 0:
 		out.append({"surface": "talk", "text": "%d %s in %s %s heard of it." % [heard, "person" if heard == 1 else "people", town, "has" if heard == 1 else "have"]})
@@ -253,6 +257,8 @@ static func talk_line(session: Object, slot: int, knows: bool) -> String:
 		return ""
 	var c: Dictionary = d.consequences
 	var b: Dictionary = c.get("before", {})
+	if int(session.chronicle.call(&"get_tick")) - int(b.get("tick", 0)) >= OldDeeds.OLD_TICKS:
+		return ""          # cloud PR: after a year it is no news; OldDeeds.tale tells it
 	var a: Dictionary = c.get("after", {})
 	var sid := int(d.get("settlement_id", 0))
 	var now := snapshot(session, sid)

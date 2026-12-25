@@ -119,6 +119,7 @@ func _run() -> void:
 	var poi2 := {"kind": "poi", "type": "x", "seed": 3, "spec": {"a": 2, "at": Vector2(1, 2)}}
 	_ok(RegionSites._disk_key(poi) != RegionSites._disk_key(poi2) and RegionSites._disk_key(poi).begins_with(RegionSites.part_key(poi)), "F6 two places of one kind and seed told differently are two files")
 	_props()
+	_without_the_card()
 	_prune()
 	_end()
 
@@ -139,16 +140,96 @@ func _props() -> void:
 	kit._src_hash = Job._sources_hash()
 	DirAccess.remove_absolute(_path(kit, p))
 	var plain := RegionSites.new()
-	var want := plain.mesh_arrays(plain.prefab(p)["mesh"])
+	var want := Job.prefab_surfaces(plain.prefab(p))
 	var got := kit.prop_surfaces(p)
-	_ok(not want.is_empty() and _merged(got["arrays"]) == _merged(want) and (kit._prefabs[k] as Dictionary)["mesh"] == null, "F7 a prop's surfaces make what its mesh made in a town's merged dressing, and no mesh stays")
+	_ok(not want.is_empty() and _off(_merged(got["arrays"]), _merged(want)) == "" and (kit._prefabs[k] as Dictionary)["mesh"] == null, "F7 a prop's surfaces make what its mesh made in a town's merged dressing, and no mesh stays")
 	_ok(kit.forget_idle_props(0) == 0 and kit.held() == 1, "F7 planted, not on disk: it stays")
 	var todo := kit.props_to_store()
 	_ok(todo.size() == 1 and kit.props_to_store().is_empty() and kit.store_finished(todo[0]), "F7 it is named once for the disk, and goes there")
 	_ok(kit.forget_idle_props(60000) == 0 and kit.held() == 1, "F7 planted, asked for just now: it stays")
 	_ok(kit.forget_idle_props(0) == 1 and kit.held() == 0 and not kit._surfs.has(k), "F7 idle and on disk: it goes")
 	var again: Array = kit.prop_surfaces(p)["arrays"]
-	_ok(again == got["arrays"] and _merged(again) == _merged(want) and kit.from_disk(k), "F7 asked for again it comes from disk, the same")
+	_ok(again == got["arrays"] and _off(_merged(again), _merged(want)) == "" and kit.from_disk(k), "F7 asked for again it comes from disk, the same")
+
+
+## "" when two lists of packed arrays say the same: places, UVs and indices to the bit; colours within the step of 8 bits and normals
+## within the card's rounding, which only what was read back from it has gone through.
+static func _off(a: Array, b: Array) -> String:
+	if a.size() != b.size():
+		return "%d and %d lists" % [a.size(), b.size()]
+	for i in a.size():
+		var x: Variant = a[i]
+		var y: Variant = b[i]
+		if typeof(x) != typeof(y) or (typeof(x) != TYPE_NIL and x.size() != y.size()):
+			return "list %d: %s, %s" % [i, type_string(typeof(x)), type_string(typeof(y))]
+		if typeof(x) == TYPE_NIL or x == y:
+			continue
+		if x is PackedColorArray:
+			for k in x.size():
+				var d: Color = x[k] - y[k]
+				if maxf(maxf(absf(d.r), absf(d.g)), maxf(absf(d.b), absf(d.a))) > 1.02 / 255.0:
+					return "list %d, colour %d: %s, %s" % [i, k, x[k], y[k]]
+		elif x is PackedVector3Array:
+			for k in x.size():
+				if x[k] != y[k] and (absf((x[k] as Vector3).length() - 1.0) > 0.001 or (x[k] as Vector3).distance_to(y[k]) > 0.0002):
+					return "list %d, vector %d: %s, %s" % [i, k, x[k], y[k]]
+		else:
+			return "list %d differs" % i
+	return ""
+
+
+static func _lists(surfs: Array) -> Array:
+	var out: Array = []
+	for sf: Array in surfs:
+		for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_INDEX]:
+			out.append(sf[0][slot])
+		out.append(PackedInt32Array([int(bool(sf[1]))]))
+	return out
+
+
+## F8: what is grown to be merged never goes to the card: nothing to read back, and the same as reading back gave.
+func _without_the_card() -> void:
+	_ok(ClassDB.class_has_method(&"VoxelVolume", &"mesh_surfaces"), "F8 the voxel library hands out a volume's surfaces as arrays")
+	var parts: Array[Dictionary] = [_part(true)]
+	for kind: String in ["smithy", "tavern", "granary", "blackhouse", "roundhouse", "fishery"]:
+		parts.append({"id": "b", "kind": "structure", "type": kind, "seed": 77})
+	for kind2: String in ["barrels", "lamp_clan", "notice_board", "field_corner_scarecrow", "market_stall", "roadside_campfire", "handcart", "hay_rick_and_wain",
+			"hay_wagon", "jetty", "stone_bridge", "tavern_hall"]:
+		parts.append({"id": "d", "kind": "prop", "type": kind2, "seed": 5})
+	var same: Array[String] = []
+	var off: Array[String] = []
+	var read_back := [0, 0]
+	for part in parts:
+		var key := RegionSites.part_key(part)
+		var pair: Array[Array] = []
+		for k in 2:
+			var kit := RegionSites.new()
+			kit.drop_meshes = true
+			kit.as_arrays = k == 1
+			kit._src_hash = Job._sources_hash()
+			DirAccess.remove_absolute(_path(kit, part))
+			kit.prefab(part)
+			read_back[k] += kit.surface_count(key)
+			for si in kit.surface_count(key):
+				kit.read_surface(key, si)
+			kit.mark_key_ready(key)
+			pair.append(_lists(kit._surface_arrays(key)))
+		var what := "nothing grown" if pair[0].is_empty() else _off(pair[0], pair[1])
+		(same if what == "" else off).append(String(part["type"]) + ("" if what == "" else " (%s)" % what))
+	_ok(read_back[0] > 10 and read_back[1] == 0, "F8 as meshes the card is asked for %d surfaces, as arrays for %d" % read_back)
+	_ok(off.is_empty() and same.size() == parts.size(), "F8 the same as read back: %s; not the same: %s" % [same, off])
+	var bent := _lists([[_first_arrays(parts[0]), false]])
+	var pts: PackedVector3Array = bent[0]      # a copy: put back
+	pts[0] += Vector3(0.01, 0, 0)
+	bent[0] = pts
+	_ok(_off(bent, _lists([[_first_arrays(parts[0]), false]])) != "", "F8 planted, one corner a centimetre off: told")
+
+
+static func _first_arrays(part: Dictionary) -> Array:
+	var kit := RegionSites.new()
+	kit.drop_meshes = true
+	kit.prefab(part)
+	return (kit._surface_arrays(RegionSites.part_key(part))[0][0] as Array).duplicate(true)
 
 
 func _prune() -> void:

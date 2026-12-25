@@ -26,6 +26,17 @@ const HERO_LAYER := 1 << 13        # the hero alone: his own light from the lens
 
 var rooms: Array[AABB] = []      # world boxes of the rooms; empty: nothing beyond is dimmed
 
+## Whole things that can stand in the way (a board, a pillar): owner -> [{box: AABB (world), host: Node3D or null (what
+## moves or hangs on it), gone: 0..1}]. One that comes between the lens and him, or fills the lens beside it, goes whole.
+var blocks := {}
+const BLOCKS := 8                # so many at once (interior_cut.gdshader)
+const BLOCK_NEAR_M := 1.1        # nearer to the lens than this it fills the picture, on his line or not
+const TUBE_M := 0.78             # as wide as the shader's tube from the lens to him
+const BLOCK_HOLD_M := 0.3        # what has begun to go stays gone until it is this much further out of the way: at the very
+                                 # limit it wavered with every breath of the lens, and stood there half dissolved
+static var planted_no_hold := false      # tests only
+const BLOCK_SHORT_M := 0.35      # what begins this near to him, or behind him, is what he works at: it stays
+
 var _mat: ShaderMaterial
 var _glow: ShaderMaterial
 var _rim: OmniLight3D
@@ -177,6 +188,71 @@ func follow(hero_feet: Vector3, on: bool, dt: float, look_yaw: float = 0.0, foe:
 			m.set_shader_parameter(&"cut", cut)
 			m.set_shader_parameter(&"hero", hero_feet)
 			m.set_shader_parameter(&"foe", foe if foe.is_finite() else hero_feet + Vector3(0.0, 1.0, 0.0))
+	var cam := _rim.get_viewport().get_camera_3d() if is_instance_valid(_rim) and _rim.is_inside_tree() else null
+	near_things(cam.global_position if cam != null else Vector3.INF, hero_feet, on and _own <= 0.0 and cam != null, dt)
+
+
+## Which of `blocks` are in the way of a lens at `lens`, and how far each is gone by now (dt <= 0: at once).
+func near_things(lens: Vector3, feet: Vector3, on: bool, dt: float) -> void:
+	var lo := PackedVector4Array()
+	var hi := PackedVector4Array()
+	var grazed: Array[AABB] = []
+	for list: Array in blocks.values():
+		for b: Dictionary in list:
+			var was := float(b.gone)
+			var want := 1.0 if on and in_the_way(b.box, lens, feet, was > 0.0 and not planted_no_hold) else 0.0
+			if want == 0.0 and was == 0.0:
+				if on and (b.box as AABB).grow(TUBE_M).intersects_segment(lens, feet + Vector3(0.0, 1.0, 0.0)) != null:
+					grazed.append(b.box)
+				continue
+			var now := move_toward(was, want, RATE * dt) if dt > 0.0 else want
+			b.gone = now
+			if now != was and is_instance_valid(b.host):
+				for g: Node in (b.host as Node).find_children("*", "GeometryInstance3D", true, false):
+					(g as GeometryInstance3D).transparency = now
+			if now > 0.0 and lo.size() < BLOCKS:
+				var box: AABB = b.box
+				lo.append(Vector4(box.position.x, box.position.y, box.position.z, now))
+				hi.append(Vector4(box.end.x, box.end.y, box.end.z, 0.0))
+	for box: AABB in grazed:
+		if lo.size() < BLOCKS:
+			lo.append(Vector4(box.position.x, box.position.y, box.position.z, 0.0))
+			hi.append(Vector4(box.end.x, box.end.y, box.end.z, 0.0))
+	var n := lo.size()
+	if n == 0 and _blocks_on == 0:
+		return
+	_blocks_on = n
+	lo.resize(BLOCKS)
+	hi.resize(BLOCKS)
+	for m: ShaderMaterial in [_mat, _glow]:
+		if m != null:
+			m.set_shader_parameter(&"blocks", n)
+			m.set_shader_parameter(&"block_lo", lo)
+			m.set_shader_parameter(&"block_hi", hi)
+
+
+var _blocks_on := 0
+
+
+static func in_the_way(box: AABB, lens: Vector3, feet: Vector3, held := false) -> bool:
+	var more := BLOCK_HOLD_M if held else 0.0
+	var chest := feet + Vector3(0.0, 1.0, 0.0)
+	var d := chest - lens
+	var far := d.length()
+	if far < 0.7 or box.get_center().distance_squared_to(chest) > 49.0:
+		return false
+	d /= far
+	var near := lens.clamp(box.position, box.end)
+	var from_him := chest.clamp(box.position, box.end)
+	if (from_him - lens).dot(d) > far - BLOCK_SHORT_M + more * 0.5 and (box.get_center() - lens).dot(d) > far - BLOCK_SHORT_M + more * 0.5:
+		return false
+	if near.distance_to(lens) < BLOCK_NEAR_M + more and (box.get_center() - lens).dot(d) > 0.0:
+		return true
+	var side := d.cross(Vector3.UP).normalized() * 0.5
+	for p: Vector3 in [chest, chest + Vector3(0.0, 0.55, 0.0), chest - Vector3(0.0, 0.5, 0.0), chest + side, chest - side]:
+		if box.grow(more * 0.5).intersects_segment(lens, p - d * BLOCK_SHORT_M) != null:
+			return true
+	return false
 
 
 ## True when the hero at `feet` stands in an open room (false in a passage or a burrow's mouth).

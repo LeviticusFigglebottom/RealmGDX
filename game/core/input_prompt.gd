@@ -71,6 +71,13 @@ static func key_for(action: StringName, slot: int = 0) -> String:
 	return cap_text(action, InputDeviceMode.is_pad(slot))
 
 
+## The keys that walk ("WASD" as bound now), or the pad's stick.
+static func move_keys(slot: int = 0) -> String:
+	if InputDeviceMode.is_pad(slot):
+		return key_for(&"move_forward", slot)
+	return key_for(&"move_forward", slot) + key_for(&"move_left", slot) + key_for(&"move_back", slot) + key_for(&"move_right", slot)
+
+
 ## The action's player-facing name from data/input/actions.json ("Interact"); the id made readable if missing.
 static func action_label(action: StringName) -> String:
 	if not _labels_loaded:

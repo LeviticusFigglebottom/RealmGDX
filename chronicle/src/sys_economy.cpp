@@ -23,6 +23,30 @@ constexpr i32 kExcessDecayV2[NUM_GOODS] = {0, 0, 16, 12, 16, 8, 16, 10};
 // tools), so their price reads a store of HOLD days as fair and the surplus sink keeps 4/3 of it. (A flat 40-day
 // sink starved burnt towns of timber to rebuild: famines doubled and v2 worlds lost their people.)
 constexpr i32 kHoldDaysLiving[NUM_GOODS] = {30, 30, 90, 90, 30, 90, 30, 30};
+// economy.model=living: how many days of a good's use a caravan leaves in the town it buys from. Wares held for 30
+// days are worn down past 40 (above), so the old 45 kept iron, cloth and luxuries at home for good while the next town
+// had none; what stands over a town's own fair store is for sale. Timber, stone and tools keep 45.
+inline i64 keep_days(const World& w, int g) { return w.P.economy_living ? std::min<i64>(45, kHoldDaysLiving[g]) : 45; }
+// ... and how many days of the buyer's use one load brings: a month's wares, not ten days', which left a town without a
+// trade of its own empty again before the next cart.
+inline i64 load_days(const World& w) { return w.P.economy_living ? 30 : 10; }
+// economy.model=living: what the wild takes of the outlying fields (monsters.pressure over the ordinary): a
+// share that grows as the town's safety falls, and half of it behind walls. The loops back: a town made safe (its captain
+// slain, its roads guarded) loses less at once; a hungry one draws more hands to the plough, and its people move to walls.
+inline fx wild_toll(const World& w, const Settlement& s) {
+    if (w.P.wild <= 0) return 0;
+    const fx t = fx_mul(fx_mul(F(12, 100), w.P.wild), fx_max(0, fx_sub(FX_ONE, s.safety)));
+    return fx_min(F(35, 100), s.walls ? t / 2 : t);
+}
+// economy.model=living: smiths and makers of luxuries work to their town's want: at full stretch while its store of their
+// ware is under a fair one (HOLD days), slower past it, not at all from 4/3 of it, where the surplus sink begins. Before,
+// smiths melted all the iron there was into tools nobody lacked, and iron and luxuries stood at the price ceiling for
+// centuries (docs/WORLD_VITALITY.md, the ceiling).
+inline fx craft_effort(fxl stock, fxl use_a_day, int g) {
+    const fxl third = use_a_day * (i64)kHoldDaysLiving[g] / 3;
+    if (third <= 0) return 0;
+    return fx_clamp(fx_ratio(fxl_max(0, third * 4 - stock), third), 0, FX_ONE);
+}
 constexpr i32 CARAVAN_SPEED = 400;          // voxels per tick (1.5 km/h, ox carts)
 i64 dist(i32 x0, i32 z0, i32 x1, i32 z1) {
     i64 dx = x1 - x0, dz = z1 - z0;
@@ -146,6 +170,12 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
     const fx tools = tool_ratio == FX_ONE ? FX_ONE : fx_add(F(3, 4), fx_mul(F(1, 4), tool_ratio));
     const fx homeless = ruin == 0 ? FX_ONE : fx_sub(FX_ONE, fx_mul(F(1, 2), ruin));
     const fx sp_prod = ec.sp_prod, sp_price = ec.sp_price;
+    fx eff_tool = FX_ONE, eff_lux = FX_ONE;
+    const fx toll = wild_toll(w, s);
+    if (w.P.economy_living) {
+        eff_tool = craft_effort(s.stock[GOOD_TOOL], fxl_mul(pop, kPerCap[GOOD_TOOL]) * (at_war ? 3 : 1), GOOD_TOOL);
+        eff_lux = craft_effort(s.stock[GOOD_LUXURY], fxl_mul(pop, kPerCap[GOOD_LUXURY]) * (1 + s.tier), GOOD_LUXURY);
+    }
     const bool prod_fast = pop_fast && sp_prod >= 0 && sp_prod < (1 << 18);
     // 1. Production. Raw goods first, then crafts limited by their inputs.
     for (int g = 0; g < NUM_GOODS; ++g) {
@@ -153,7 +183,9 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
         if (wk == 0) continue; // eff4 == 0 => out == 0; counter-based RNG skips draws identically
         const u32 land = s.land[g];
         const u32 eff4 = (wk < land ? wk : land) * 4 + (wk > land ? wk - land : 0);
-        const fx yld = s.yield[g];
+        // economy.model=living: the few left in a starving place work only the best of its empty fields, not the mean one.
+        const bool best_fields = g == GOOD_STAPLE && w.P.economy_living && (s.flags & SF_FAMINE) && wk < land / 4;
+        const fx yld = best_fields ? fx_mul(s.yield[g], F(14, 10)) : s.yield[g];
         const fx bfac = fx_add(FX_ONE, bell_scaled_pre4(pre_prod, (u32)g * 4, sp_prod));
         fxl out;
         if (prod_fast && wk < (1u << 16) && land < (1u << 16) && yld >= 0 && yld < (1 << 18)) {
@@ -176,20 +208,26 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
             if (siege) out = fxl_mul(out, F(1, 2));
         }
         if (g == GOOD_TOOL) {
+            if (eff_tool != FX_ONE) out = fxl_mul(out, eff_tool);
             out = fxl_min(out, fxl_min(st[GOOD_METAL], st[GOOD_FUEL] * 2));
             st[GOOD_METAL] -= out; st[GOOD_FUEL] -= out / 2;
         } else if (g == GOOD_LUXURY) {
+            if (eff_lux != FX_ONE) out = fxl_mul(out, eff_lux);
             out = fxl_min(out, fxl_min(st[GOOD_CLOTH] * 2, fxl_mul(st[GOOD_METAL], F(10, 3))));
             st[GOOD_CLOTH] -= out / 2; st[GOOD_METAL] -= fxl_mul(out, F(3, 10));
         }
         if (out < 0) out = 0;
+        if (toll > 0 && g == GOOD_STAPLE) out -= fxl_mul(out, toll);
         st[g] += out;
     }
     // 2. Consumption.
     const fxl need = pop;
-    fxl eat_fare = fxl_min(st[GOOD_FARE], need / 4);
-    const fxl eat_staple = fxl_min(st[GOOD_STAPLE], need - eat_fare);
-    eat_fare += fxl_min(st[GOOD_FARE] - eat_fare, need - eat_fare - eat_staple);
+    // economy.model=living: short commons in a famine, four fifths of a full meal, until the store is back. On poor land
+    // without tools a farmer grows food for about one mouth, so the store never filled however few were left to eat it.
+    const fxl eat = (w.P.economy_living && (s.flags & SF_FAMINE)) ? need * 4 / 5 : need;
+    fxl eat_fare = fxl_min(st[GOOD_FARE], eat / 4);
+    const fxl eat_staple = fxl_min(st[GOOD_STAPLE], eat - eat_fare);
+    eat_fare += fxl_min(st[GOOD_FARE] - eat_fare, eat - eat_fare - eat_staple);
     st[GOOD_STAPLE] -= eat_staple; st[GOOD_FARE] -= eat_fare;
     if (pop_fast) {
         const fxl ip = (fxl)s.population;
@@ -198,6 +236,7 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
         for (int g = GOOD_FUEL; g < NUM_GOODS; ++g) {
             fx pc = kPerCap[g];
             if (g == GOOD_LUXURY) pc = fx_mul(pc, fx_from_int(1 + s.tier));
+            if (g == GOOD_FUEL && w.P.hearth != FX_ONE) pc = fx_mul(pc, w.P.hearth);   // a cold country burns more
             if (g == GOOD_TOOL && at_war) pc = fx_mul(pc, fx_from_int(3));
             use[g] = ip * (fxl)pc;
             st[g] -= fxl_min(st[g], use[g]);
@@ -207,6 +246,7 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
         for (int g = GOOD_FUEL; g < NUM_GOODS; ++g) {
             fx pc = kPerCap[g];
             if (g == GOOD_LUXURY) pc = fx_mul(pc, fx_from_int(1 + s.tier));
+            if (g == GOOD_FUEL && w.P.hearth != FX_ONE) pc = fx_mul(pc, w.P.hearth);   // a cold country burns more
             if (g == GOOD_TOOL && at_war) pc = fx_mul(pc, fx_from_int(3));
             use[g] = fxl_mul(pop, pc);
             st[g] -= fxl_min(st[g], use[g]);
@@ -221,7 +261,9 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
             fxl rsv = use[g] * days;
             if (g == GOOD_METAL) {
                 const u32 tw = s.workers[GOOD_TOOL];
-                rsv += (tw < (1u << 16) ? (fxl)tw * (fxl)kRate[GOOD_TOOL] : fxl_mul(fxl_from_int(tw), kRate[GOOD_TOOL])) * days;
+                fxl melt = tw < (1u << 16) ? (fxl)tw * (fxl)kRate[GOOD_TOOL] : fxl_mul(fxl_from_int(tw), kRate[GOOD_TOOL]);
+                if (eff_tool != FX_ONE) melt = fxl_mul(melt, eff_tool);
+                rsv += melt * days;
             }
             if (st[g] > rsv) st[g] -= (st[g] - rsv) / kExcessDecayV2[g];
         }
@@ -236,7 +278,9 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
         fxl dem_base = use[g];
         if (g == GOOD_METAL) {
             const u32 tw = s.workers[GOOD_TOOL];
-            dem_base += (tw < (1u << 16) ? (fxl)tw * (fxl)kRate[GOOD_TOOL] : fxl_mul(fxl_from_int(tw), kRate[GOOD_TOOL]));
+            fxl melt = tw < (1u << 16) ? (fxl)tw * (fxl)kRate[GOOD_TOOL] : fxl_mul(fxl_from_int(tw), kRate[GOOD_TOOL]);
+            if (eff_tool != FX_ONE) melt = fxl_mul(melt, eff_tool);
+            dem_base += melt;
         }
         const fxl demand = dem_base * (((w.P.economy_living || w.P.gen_v2)) ? (i64)kHoldDaysLiving[g] : 30);
         const fx ratio = fx_ratio_band_pos(demand + FX_ONE, st[g] + FX_ONE, band_lo, band);
@@ -307,6 +351,12 @@ void intent_economy(Ctx& c) {
     fx tool_ratio = fx_clamp(fx_ratio(s.stock[GOOD_TOOL], tool_need), 0, FX_ONE);
     fx tools = fx_add(F(3, 4), fx_mul(F(1, 4), tool_ratio));
     fx homeless = fx_sub(FX_ONE, fx_mul(F(1, 2), ruin));          // burned-out households work less
+    fx eff_tool = FX_ONE, eff_lux = FX_ONE;
+    const fx toll = wild_toll(w, s);
+    if (w.P.economy_living) {
+        eff_tool = craft_effort(s.stock[GOOD_TOOL], fxl_mul(pop, kPerCap[GOOD_TOOL]) * (at_war ? 3 : 1), GOOD_TOOL);
+        eff_lux = craft_effort(s.stock[GOOD_LUXURY], fxl_mul(pop, kPerCap[GOOD_LUXURY]) * (1 + s.tier), GOOD_LUXURY);
+    }
     const fx sp_prod = prod.scaled_spread(F(6, 100)), sp_price = pr.scaled_spread(F(3, 100));   // scaled once (perf, S11 round 3)
     // 1. Production. Raw goods first, then crafts limited by their inputs.
     for (int g = 0; g < NUM_GOODS; ++g) {
@@ -321,13 +371,16 @@ void intent_economy(Ctx& c) {
         if (drought && g == GOOD_FARE) out = fxl_mul(out, F(7, 10));
         if (siege) out = fxl_mul(out, F(1, 2));
         if (g == GOOD_TOOL) {                                     // 1 METAL + 1/2 FUEL per unit
+            if (eff_tool != FX_ONE) out = fxl_mul(out, eff_tool);
             out = fxl_min(out, fxl_min(st[GOOD_METAL], st[GOOD_FUEL] * 2));
             st[GOOD_METAL] -= out; st[GOOD_FUEL] -= out / 2;
         } else if (g == GOOD_LUXURY) {                            // 1/2 CLOTH + 3/10 METAL per unit
+            if (eff_lux != FX_ONE) out = fxl_mul(out, eff_lux);
             out = fxl_min(out, fxl_min(st[GOOD_CLOTH] * 2, fxl_mul(st[GOOD_METAL], F(10, 3))));
             st[GOOD_CLOTH] -= out / 2; st[GOOD_METAL] -= fxl_mul(out, F(3, 10));
         }
         if (out < 0) out = 0;
+        if (toll > 0 && g == GOOD_STAPLE) out -= fxl_mul(out, toll);
         st[g] += out;
     }
     // 2. Consumption. Food is 1 unit per person-day, a quarter of it FARE; each covers the other.
@@ -339,6 +392,7 @@ void intent_economy(Ctx& c) {
     for (int g = GOOD_FUEL; g < NUM_GOODS; ++g) {
         fx pc = kPerCap[g];
         if (g == GOOD_LUXURY) pc = fx_mul(pc, fx_from_int(1 + s.tier));
+        if (g == GOOD_FUEL && w.P.hearth != FX_ONE) pc = fx_mul(pc, w.P.hearth);   // a cold country burns more
         if (g == GOOD_TOOL && at_war) pc = fx_mul(pc, fx_from_int(3));          // the war eats weapons
         use[g] = fxl_mul(pop, pc);
         st[g] -= fxl_min(st[g], use[g]);
@@ -350,7 +404,7 @@ void intent_economy(Ctx& c) {
         for (int g = GOOD_FUEL; g < NUM_GOODS; ++g) {
             const i64 days = hold ? (i64)kHoldDaysLiving[g] * 4 / 3 : 40;
             fxl rsv = use[g] * days;
-            if (g == GOOD_METAL) rsv += fxl_mul(fxl_from_int(s.workers[GOOD_TOOL]), kRate[GOOD_TOOL]) * days;
+            if (g == GOOD_METAL) rsv += fxl_mul(fxl_mul(fxl_from_int(s.workers[GOOD_TOOL]), kRate[GOOD_TOOL]), eff_tool) * days;
             if (st[g] > rsv) st[g] -= (st[g] - rsv) / kExcessDecayV2[g];
         }
     }
@@ -361,7 +415,7 @@ void intent_economy(Ctx& c) {
         if (st[g] < 0) st[g] = 0;
         const i64 hold_days = ((w.P.economy_living || w.P.gen_v2)) ? (i64)kHoldDaysLiving[g] : 30;
         fxl demand = use[g] * hold_days;
-        if (g == GOOD_METAL) demand += fxl_mul(fxl_from_int(s.workers[GOOD_TOOL]), kRate[GOOD_TOOL]) * hold_days;
+        if (g == GOOD_METAL) demand += fxl_mul(fxl_mul(fxl_from_int(s.workers[GOOD_TOOL]), kRate[GOOD_TOOL]), eff_tool) * hold_days;
         fx ratio = fx_clamp(fx_ratio(demand + FX_ONE, st[g] + FX_ONE), band_lo, band);
         fx price = fx_mul(fx_mul(kGoodBase[g], ratio), fx_add(FX_ONE, pr.bell_scaled(sp_price)));
         fx ps = fx_smooth(s.price_smoothed[g], price, F(1, 10));
@@ -397,9 +451,23 @@ void intent_economy(Ctx& c) {
     c.emit_ext(OP_ECO_DAY, s.id, out, 4 * NUM_GOODS);
 }
 
+// Outlaws on the way to a town: half its province's danger and what it lacks of ordinary safety (lairs are the hazard
+// pass's own). A cart is plundered and held up by the same measure (caravan_hazards).
+fx outlaw_danger(const World& w, const Settlement& s) {
+    const size_t prov = id_index(s.province);
+    const fx d = prov < w.provinces.size() ? fx_mul(w.provinces[prov].danger, F(1, 2)) : 0;
+    return fx_clamp(fx_add(d, fx_max(0, fx_sub(F(1, 2), s.safety))), 0, FX_ONE);
+}
+
+// What a carter still reckons a trip worth on that road: two and a half times the danger is taken off, so to a town whose
+// safety is at its floor nobody goes
+// (while a player is in the world and economy.caravan_raid_rate is on, like the hazards themselves).
+fx cart_nerve(fx from, fx to) { return fx_clamp(fx_sub(FX_ONE, fx_mul(F(5, 2), fx_max(from, to))), 0, FX_ONE); }
+
 // ---------------------------------------------------------------- P5 daily: caravans (Parties)
 void run_caravan_chunk(World& w, const EcoPassCache::SettSnap* sett, const EntityId* ids, size_t n,
                        Tick tick, u32 pass, fx caravan_q, bool any_hostile, CaravanSink& out) {
+    const bool wary = w.P.car_raid > 0 && w.live_player();
     for (size_t i = 0; i < n; ++i) {
         if (i + 6 < n) __builtin_prefetch(&w.parties[id_index(ids[i + 6])]);
         const EntityId pid = ids[i];
@@ -464,10 +532,11 @@ void run_caravan_chunk(World& w, const EcoPassCache::SettSnap* sett, const Entit
         const fx cap = fx_from_int(40 + 30 * home.tier);
         const fxl capv = fxl_mul(cap, FX_ONE);
         const bool cap_fast = capv < (1ll << 30);
+        const bool pass_shut = w.road_weather.pass == RP_SHUT && w.road_weather_at(home.x, home.z);
         fxl qcap[NUM_GOODS]; fx ask[NUM_GOODS];
         int sg[NUM_GOODS], ns = 0;
         for (int g = 0; g < NUM_GOODS; ++g) {
-            const fxl sur = home.stock[g] - hsnap.dem_base[g] * 45;
+            const fxl sur = home.stock[g] - hsnap.dem_base[g] * keep_days(w, g);
             if (sur > 0) {
                 sg[ns++] = g;
                 qcap[g] = fxl_min(sur / 4, capv);
@@ -484,6 +553,7 @@ void run_caravan_chunk(World& w, const EcoPassCache::SettSnap* sett, const Entit
         for (size_t ri = 0; ri < rts.size(); ++ri) {
             const u32 j = rts[ri];
             const EcoPassCache::SettSnap& d = sett[j];
+            if (pass_shut && w.over_mountain(home.x, home.z, d.x, d.z)) continue;   // §20.18: nobody sets out over a shut pass
             if (home_at_war) {
                 if (w.at_war(home.owner, d.owner)) continue;
                 if (home_hostile_army && hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;
@@ -493,10 +563,11 @@ void run_caravan_chunk(World& w, const EcoPassCache::SettSnap* sett, const Entit
                 const int g = sg[k];
                 const fx margin = fx_sub(d.price_sm[g], ask[g]);
                 if (margin > 0) {
-                    const fxl amt = fxl_min(qcap[g], d.dem_base[g] * 10 + FX_ONE);
+                    const fxl amt = fxl_min(qcap[g], d.dem_base[g] * load_days(w) + FX_ONE);
                     v += cap_fast ? ((amt * (i64)margin + 0x8000) >> 16) : fxl_mul(amt, margin);
                 }
             }
+            if (wary) v = fxl_mul(v, cart_nerve(outlaw_danger(w, home), outlaw_danger(w, w.settlements[j])));
             v -= fxl_from_int(rdist[ri] / 4000);
             if (v > best_v) { best_v = v; best = (i32)j; best_dist = rdist[ri]; }
         }
@@ -508,7 +579,7 @@ void run_caravan_chunk(World& w, const EcoPassCache::SettSnap* sett, const Entit
             const int g = sg[k];
             const fx margin = fx_sub(d.price_sm[g], ask[g]);
             if (margin > 0) {
-                const fxl amt = fxl_min(qcap[g], d.dem_base[g] * 10 + FX_ONE);
+                const fxl amt = fxl_min(qcap[g], d.dem_base[g] * load_days(w) + FX_ONE);
                 cg.v[g] = amt;
                 if (amt > 0) mask |= (u8)(1u << g);
             }
@@ -553,9 +624,9 @@ void apply_caravan_op(World& w, const EcoPassCache::SettSnap* sett, const Carava
             const fx cap = fx_from_int(40 + 30 * h.tier);
             const fxl capv = fxl_mul(cap, FX_ONE);
             for (int g = 0; g < NUM_GOODS; ++g) {
-                const fxl surplus = d.stock[g] - dsnap.dem_base[g] * 45;
+                const fxl surplus = d.stock[g] - dsnap.dem_base[g] * keep_days(w, g);
                 if (surplus <= 0 || hsnap.price_sm[g] <= fx_mul(dsnap.price_sm[g], F(115, 100))) continue;
-                const fxl amt = fxl_max(0, fxl_min(fxl_min(surplus / 4, hsnap.dem_base[g] * 10 + FX_ONE), capv));
+                const fxl amt = fxl_max(0, fxl_min(fxl_min(surplus / 4, hsnap.dem_base[g] * load_days(w) + FX_ONE), capv));
                 d.stock[g] -= amt; p.cargo[g] = amt;
             }
             const Tick leg = (p.arrive > p.depart) ? (p.arrive - p.depart) : (TICKS_PER_DAY + route_distance(w, d.id, h.id) / CARAVAN_SPEED);
@@ -610,12 +681,14 @@ void intent_caravan(Ctx& c) {
         if (!r.chance(F(1, 2))) return;
         const fx cap = fx_from_int(40 + 30 * home.tier);
         i32 best = -1; i64 best_dist = 0; fxl best_v = fxl_from_int(3);
-        const std::vector<u32>& rts = w.routes[id_index(home.id)];
+        const bool wary = w.P.car_raid > 0 && w.live_player();
+    const std::vector<u32>& rts = w.routes[id_index(home.id)];
         const std::vector<i64>& rdist = w.route_dist[id_index(home.id)];
         const bool home_at_war = home.owner && !w.faction(home.owner).wars.empty();
         const bool home_hostile_army = home_at_war && id_serial(home.owner) < w.faction_has_hostile_army.size() &&
                                        w.faction_has_hostile_army[id_serial(home.owner)] != 0;
         const fxl capv = fxl_mul(cap, FX_ONE);
+        const bool pass_shut = w.road_weather.pass == RP_SHUT && w.road_weather_at(home.x, home.z);
         fxl qcap[NUM_GOODS]; fx ask[NUM_GOODS];
         int sg[NUM_GOODS], ns = 0;
         for (int g = 0; g < NUM_GOODS; ++g) {
@@ -630,6 +703,7 @@ void intent_caravan(Ctx& c) {
         for (size_t ri = 0; ri < rts.size(); ++ri) {
             const u32 j = rts[ri];
             const Settlement& d = w.settlements[j];
+            if (pass_shut && w.over_mountain(home.x, home.z, d.x, d.z)) continue;   // §20.18: nobody sets out over a shut pass
             if (home_at_war) {
                 if (w.at_war(home.owner, d.owner)) continue;
                 if (home_hostile_army && hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;
@@ -643,6 +717,7 @@ void intent_caravan(Ctx& c) {
                     v += fxl_mul(amt, margin);
                 }
             }
+            if (wary) v = fxl_mul(v, cart_nerve(outlaw_danger(w, home), outlaw_danger(w, w.settlements[j])));
             v -= fxl_from_int(rdist[ri] / 4000);
             if (v > best_v) { best_v = v; best = (i32)j; best_dist = rdist[ri]; }
         }
@@ -687,7 +762,7 @@ void intent_caravan(Ctx& c) {
 // the hazard that cost most days, place = the town nearest to it, payload {days, new arrival}). Each draw is one
 // counter draw keyed on (caravan, tick); caravans are visited in ascending id. No player: never called.
 const char* caravan_hazard_token(u8 h) {
-    static const char* n[] = {"none", "weather", "war", "bandits", "beasts"};
+    static const char* n[] = {"none", "weather", "war", "bandits", "beasts", "mud", "snow", "storm", "pass_shut"};
     return h < CH_COUNT ? n[h] : "unknown";
 }
 namespace {
@@ -717,8 +792,14 @@ void caravan_raided(World& w, Party& p, EntityId near, u8 why, EntityId agent) {
 }
 } // namespace
 
+constexpr u32 kPassWaitDays = 3;      // a caravan at a shut pass waits so long before it looks again
 void caravan_hazards(World& w, Tick t) {
     const Params& P = w.P;
+    // Outlaws once gone, a town's roads grow safe again: a twenty-fifth of what they lack of the ordinary (6/10) every ten days,
+    // most of it back within the year. While a threat stands open there it does not heal; who clears it breaks the chain.
+    if (P.car_raid > 0 && (t / TICKS_PER_DAY) % 10 == 0)
+        for (auto& s : w.settlements)
+            if (s.safety < F(6, 10) && !has_open_situation(w, s.id, SK_THREAT)) s.safety = fx_add(s.safety, fx_max(1, fx_mul(fx_sub(F(6, 10), s.safety), F(4, 100))));
     if (w.live_caravans.empty() || (P.car_weather <= 0 && P.car_war <= 0 && P.car_raid <= 0)) return;
     std::vector<EntityId> ids;
     for (EntityId pid : w.live_caravans) {
@@ -748,7 +829,26 @@ void caravan_hazards(World& w, Tick t) {
         }
         u32 days[CH_COUNT] = {};
         EntityId agent[CH_COUNT] = {};
-        if (P.car_weather > 0) {
+        // The players' own sky where the host has told it (§20.18), the season's dice everywhere else.
+        i32 foot_x = x, foot_z = z;
+        if (P.car_weather > 0 && w.road_weather_at(x, z)) {
+            const RoadWeather& rw = w.road_weather;
+            const Settlement& hs = w.settlement(p.home);
+            const Settlement& gs = w.settlement(p.goal);
+            const bool high = rw.pass != RP_OPEN && w.over_mountain(hs.x, hs.z, gs.x, gs.z);
+            if (high && rw.pass == RP_SHUT) {
+                if (t < p.depart) continue;                          // it stands at the foot of the pass already
+                if (t < p.arrive) {
+                    days[CH_PASS_SHUT] = kPassWaitDays;
+                    // It stands on the near side: at the leg's start when it has got past the first height on paper.
+                    if (!w.over_mountain(x, z, gs.x, gs.z)) { foot_x = p.x; foot_z = p.z; }
+                }
+            } else if (rw.haul_loss) {
+                RngCursor r(w.R, pid, Stream::TRV_Weather, (u64)t);
+                const fx pw = fx_mul(FXR((i64)rw.haul_loss * (high ? 2 : 1), 10000), P.car_weather);
+                if (r.chance(pw)) days[rw.why] = 1 + (rw.why == CH_STORM ? r.below(2) : 0);
+            }
+        } else if (P.car_weather > 0) {
             fx pw = fx_mul(kSeason[season], P.car_weather);
             if (biome == BC_UPLAND || biome == BC_MOUNTAIN) pw = fx_mul(pw, fx_from_int(2));
             else if (biome == BC_WETLAND) pw = fx_mul(pw, F(3, 2));
@@ -790,6 +890,7 @@ void caravan_hazards(World& w, Tick t) {
         for (u8 k = 1; k < CH_COUNT; ++k) { total += days[k]; if (days[k] > days[main]) main = k; }
         if (!total) continue;
         if (total > 5) total = 5;
+        if (days[CH_PASS_SHUT]) { x = foot_x; z = foot_z; }
         const Tick d = (Tick)total * TICKS_PER_DAY, leg = p.arrive - p.depart;
         p.depart += d; p.arrive += d;
         const Tick el = t - p.depart;                                 // the caravan stays where it stands

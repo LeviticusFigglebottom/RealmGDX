@@ -85,6 +85,18 @@
       ],
       "consumer": "game/scenes/valley/valley_siege.gd",
       "doc": "the besiegers' pay for a won assault on the walls"
+    },
+    "tactics.act_line": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "warband_hold",
+      "consumer": "game/combat/warband/valley_battle.gd",
+      "token": "tactics.act_line",
+      "doc": "in a battle the band's hold and charge keys order the whole line of his side (ValleyBattle.line_order)"
     }
   },
   "perks": [
@@ -92,6 +104,7 @@
       "id": "tactics_1a",
       "tier": 1,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.hold_add",
@@ -104,6 +117,7 @@
       "id": "tactics_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.break_add",
@@ -116,6 +130,7 @@
       "id": "tactics_2a",
       "tier": 2,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.slice_add",
@@ -128,11 +143,17 @@
       "id": "tactics_2b",
       "tier": 2,
       "side": "b",
+      "kind": "act",
       "effects": [
         {
           "key": "tactics.ambush_s",
           "value": 3,
           "scope": "band"
+        },
+        {
+          "key": "tactics.act_line",
+          "value": 1.0,
+          "scope": "self"
         }
       ]
     },
@@ -140,6 +161,7 @@
       "id": "tactics_3a",
       "tier": 3,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.spared_frac",
@@ -152,6 +174,7 @@
       "id": "tactics_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.hold_add",
@@ -164,6 +187,7 @@
       "id": "tactics_4a",
       "tier": 4,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.assault_pay_mult",
@@ -176,6 +200,7 @@
       "id": "tactics_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.ambush_s",
@@ -188,6 +213,7 @@
       "id": "tactics_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.break_add",
@@ -200,6 +226,7 @@
       "id": "tactics_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.slice_add",
@@ -212,6 +239,7 @@
       "id": "tactics_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.spared_frac",
@@ -224,6 +252,7 @@
       "id": "tactics_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.ambush_s",
@@ -236,6 +265,7 @@
       "id": "tactics_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.hold_add",
@@ -253,6 +283,7 @@
       "id": "tactics_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.break_add",
@@ -270,6 +301,7 @@
       "id": "tactics_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.assault_pay_mult",
@@ -282,6 +314,7 @@
       "id": "tactics_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.hold_add",
@@ -294,6 +327,7 @@
       "id": "tactics_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.slice_add",
@@ -306,6 +340,7 @@
       "id": "tactics_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.spared_frac",
@@ -318,6 +353,7 @@
       "id": "tactics_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.break_add",
@@ -335,6 +371,7 @@
       "id": "tactics_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "tactics.hold_add",

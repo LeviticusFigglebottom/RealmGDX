@@ -2,7 +2,7 @@ extends SceneTree
 ## What Belorgard's basin wears follows the world's climate and stays with the journey (ValleySession.home_land, HomeLand): the
 ## ground, the ways and the houses are the same in every climate, the word is saved, loaded and taken along, and a save without
 ## it keeps the meadow.
-##   godot --headless --path game --script res://tests/saves/test_home_land_climate.gd [-- plant=forget | plant=ground | plant=word]
+##   godot --headless --path game --script res://tests/saves/test_home_land_climate.gd [-- plant=forget | plant=ground | plant=word | plant=ring]
 ## Plants: forget = the word is struck from the session before it saves; ground = a hot journey is begun on another ground;
 ## word = a chosen world names a land nobody knows.
 
@@ -90,6 +90,11 @@ func _run() -> void:
 	# deep winter: still water bears a man, the river does not
 	var winter: LivingValley = await Lib.open(self, tmp, {"seed": 7, "overrides": {"world.climate": "frozen"}})
 	var ow: VoxelOverworld = winter.world.overworld
+	# The mountains round it are told as a land's far ground (forest, dry, rock in the colour): only that ground's material reads it.
+	var rm: ShaderMaterial = null
+	if ow != null:
+		rm = ow.material() if plant == "ring" else ow.ring_material()
+	_ok(rm != null and rm.get_shader_parameter(&"region_look") == true, "the mountains round a frozen valley are drawn as its land, not as bare numbers")
 	var ice: Node = ow.find_child("Ice", true, false) if ow != null else null
 	_ok(ice is StaticBody3D and int(ow.stats.get("ice_boxes", 0)) > 0, "a frozen journey: the mill's bay is ice (%s boxes)" % (str(ow.stats.get("ice_boxes", 0)) if ow != null else "no"))
 	if ice is StaticBody3D:

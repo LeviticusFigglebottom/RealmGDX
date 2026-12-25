@@ -30,9 +30,11 @@ extends RefCounted
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
+const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
 
 ## Patches in flight: overworld instance id -> Array[CraftCellPatch].
 static var _queue := {}
+static var planted_let_go := false      # the planted fault of test_ws5b_granary_mesh
 
 var ow: Node = null
 var site_id := ""
@@ -159,7 +161,7 @@ static func set_lights(d: Dictionary, p_si: int, scale: float) -> int:
 
 
 static func _pkey(st: Dictionary) -> String:
-	return "%s|%s|%d" % [st["kind"], st["type"], int(st["seed"])]
+	return CraftJob.key_of(st)
 
 
 ## VoxelOverworld._build_dressing, for each chunk's collision: a kept chunk (the town) collides one body per
@@ -331,6 +333,17 @@ func cancel() -> void:
 	_finish_stage()
 
 
+## The overworld is going away (its own PREDELETE): every patch still waiting or in flight on it is abandoned, whoever
+## started it. Without this a siege's or a raid's patch whose holder went first left its body behind, off the tree.
+static func cancel_all(p_ow: Object) -> int:
+	if p_ow == null or planted_let_go:
+		return 0
+	var q: Array = (_queue.get(p_ow.get_instance_id(), []) as Array).duplicate()
+	for p: CraftCellPatch in q:
+		p.cancel()
+	return q.size()
+
+
 func _wait_task() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
@@ -373,10 +386,10 @@ static func grow_site(st: Dictionary) -> Dictionary:
 	var sd := int(st["seed"])
 	var job := CraftJob.new()
 	job._src_hash = CraftJob._sources_hash()
-	var path := job._cache_path(kind, sd)
+	var path := job._cache_path(kind, sd, HomeDwellers.tag(st))
 	var g: Dictionary = job._cache_read(path, kind) if path != "" else {}
 	if g.is_empty():
-		g = Craft.new().grow_structure(kind, sd)
+		g = Craft.new().grow_structure(kind, sd, {"home": st["home"]} if st.has("home") else {})
 	return g
 
 

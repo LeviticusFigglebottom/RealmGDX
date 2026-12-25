@@ -95,6 +95,9 @@ static func prove(pz: Dictionary, max_states := DEFAULT_MAX_STATES) -> Dictionar
 		any = any or bool(ways[k])
 	if not any:
 		v.append("UNSOLVABLE:%s" % pid)
+	# force and the skip are for who will not think: whoever thinks must have a way too, at every riddle
+	if String(pz.model) != "lock" and not bool(logic.ok) and not bool(logic.get("capped", false)):
+		v.append("NO_LOGIC_WAY:%s" % pid)
 	# the declared logic solution is the shortest one the search finds
 	for sol: Dictionary in pz.get("solutions", []):
 		if String(sol.via) in ["logic", "knowledge"] and String(pz.model) != "lock":

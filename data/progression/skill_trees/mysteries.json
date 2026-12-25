@@ -68,6 +68,18 @@
       ],
       "consumer": "game/scenes/valley/valley_spell_caster.gd",
       "doc": "size of your Will pool (74 x this): more casts before debt, and a deeper debt floor"
+    },
+    "mysteries.act_open_hand": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "cast_bolt",
+      "consumer": "game/scenes/valley/living_valley.gd",
+      "token": "mysteries.act_open_hand",
+      "doc": "with no staff in hand a readied spell of water, earth, rot, sanctity or mind goes from the open palm: its touch, for half as much Will again"
     }
   },
   "perks": [
@@ -75,6 +87,7 @@
       "id": "mysteries_1a",
       "tier": 1,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_cost_mult",
@@ -87,6 +100,7 @@
       "id": "mysteries_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_regen_mult",
@@ -99,6 +113,7 @@
       "id": "mysteries_2a",
       "tier": 2,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_pool_mult",
@@ -111,10 +126,16 @@
       "id": "mysteries_2b",
       "tier": 2,
       "side": "b",
+      "kind": "act",
       "effects": [
         {
           "key": "mysteries.regen_wait_mult",
           "value": 0.5,
+          "scope": "self"
+        },
+        {
+          "key": "mysteries.act_open_hand",
+          "value": 1.0,
           "scope": "self"
         }
       ]
@@ -123,6 +144,7 @@
       "id": "mysteries_3a",
       "tier": 3,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_regen_mult",
@@ -135,6 +157,7 @@
       "id": "mysteries_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_cost_mult",
@@ -147,6 +170,7 @@
       "id": "mysteries_4a",
       "tier": 4,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.regen_wait_mult",
@@ -159,6 +183,7 @@
       "id": "mysteries_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_pool_mult",
@@ -171,6 +196,7 @@
       "id": "mysteries_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_cost_mult",
@@ -188,6 +214,7 @@
       "id": "mysteries_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_regen_mult",
@@ -205,6 +232,7 @@
       "id": "mysteries_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_regen_mult",
@@ -217,6 +245,7 @@
       "id": "mysteries_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_cost_mult",
@@ -229,6 +258,7 @@
       "id": "mysteries_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_pool_mult",
@@ -241,6 +271,7 @@
       "id": "mysteries_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_regen_mult",
@@ -253,6 +284,7 @@
       "id": "mysteries_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_cost_mult",
@@ -270,6 +302,7 @@
       "id": "mysteries_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_pool_mult",
@@ -287,6 +320,7 @@
       "id": "mysteries_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.regen_wait_mult",
@@ -299,6 +333,7 @@
       "id": "mysteries_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_cost_mult",
@@ -311,6 +346,7 @@
       "id": "mysteries_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_pool_mult",
@@ -323,6 +359,7 @@
       "id": "mysteries_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "mysteries.will_regen_mult",

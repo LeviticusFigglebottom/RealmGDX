@@ -15,6 +15,7 @@ class Spec:
         self.pack = dict(raw["pack"])
         self.theme = dict(raw["theme"])
         self.closed = list(raw["closed"])
+        self.add_only = list(raw.get("add_only", []))
         self.registries = list(raw["registries"])
         self.directive_key = self.pack["directive_key"]
         self.directives = set(self.pack["directives"])
@@ -38,10 +39,14 @@ class Spec:
     # ------------------------------------------------------------------ paths
     def is_closed(self, rel: str) -> bool:
         if any(rel.startswith(p) for p in self.closed):
-            return True
+            return not self.is_add_only(rel)
         # a theme's overrides/ tree is a layer, never an address
         parts = rel.split("/")
         return len(parts) >= 3 and parts[0] == self.theme["dir"] and parts[2] == self.theme["overrides_dir"]
+
+    def is_add_only(self, rel: str) -> bool:
+        """Under a closed folder, but a pack may add files of its own here (never change the game's)."""
+        return any(rel.startswith(p) for p in self.add_only)
 
     def safe_rel(self, rel) -> str:
         """'' when `rel` is a usable path under data/ ('area/file.json'), else the reason it is not."""

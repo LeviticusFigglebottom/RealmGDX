@@ -56,8 +56,13 @@ func _run() -> void:
 func _hud(sc: Node) -> void:
 	var hud: CanvasLayer = sc.get("hud")
 	hud.set("_loadout", WeaponLoadoutController.new(0))
-	await _seconds(3.5)
 	var plates: HeroPlates = hud.get("_plates")
+	await _seconds(3.5)
+	for _i in 600:                                    # the new weapon's name stands 2.5 s of the game's own time, more of the clock's on a slow machine
+		if float(plates.get("_show_s")) <= 0.0:
+			break
+		await process_frame
+	await _seconds(0.5)
 	var spell: Control = hud.get("_spell_panel")
 	var words := plates.vitals.find_children("*", "Label", true, false).size()
 	_gate("FF01", is_equal_approx(plates.vitals.modulate.a, VH.CALM_VITALS_ALPHA) and plates.weapons.visible

@@ -5,5 +5,11 @@
     "name": "Spirit-Ways",
     "doc": "Calling water, stone, decay, the sacred and the mind.",
     "work": "spirit-ways"
+  },
+  "perks": {
+    "mysteries_2b": {
+      "name": "Open Hand",
+      "doc": "With no staff in hand, the cast key still lays the touch of water, earth, rot or mind on what is before you, for half as much Will again."
+    }
   }
 }

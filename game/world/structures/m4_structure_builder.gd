@@ -847,6 +847,12 @@ class _M4CottageShell extends CottageBuilder:
 					var s: Vector3i = at.call(u, _win_lo - 1, d)
 					vol.set_voxel(s.x, s.y, s.z, _timber(s.x, s.y, s.z, false))
 
+	## The flower box's earth: the soil's second shade, or its only one (a palette with a single soil left the whole shop unbuilt).
+	func _soil_shade() -> int:
+		var g: Array[int] = []
+		g.assign(pal.groups[_m.soil])
+		return g[mini(1, g.size() - 1)] if not g.is_empty() else 0
+
 	func _wall_cell(u: int, h: int, a: int, b: int, length: int, kind: String) -> String:
 		if _post_at(u, length):
 			return "timber_v"

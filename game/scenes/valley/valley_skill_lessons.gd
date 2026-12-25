@@ -14,7 +14,8 @@ extends RefCounted
 ## The day's bounds (AUDIT_1 item 4): the one rule for work and care that pays or bonds by the press. A bound
 ## (BOUND_KEYS: "shift" = a day's labour at any workplace, by any route through the session's router; "groom" = a
 ## mount groomed, at the Royal Stables' card or the ledger; "lesson" = an hour with the drill-master) is taken once and then refused until the first dawn
-## (DAWN_HOUR) after the work is done. Taking it owes the clock its minutes: the walked valley's skills provider pays
+## (DAWN_HOUR) after the work is done. The town's practice pieces (S12: "pin", "feel" and "trap" at the guild's lock,
+## "ring" at the stables) are bounded the same way in what they teach, never in the doing: practise() below. Taking it owes the clock its minutes: the walked valley's skills provider pays
 ## them through the living clock (ValleyLawLife.pass_minutes, the path sleep and waits use), so a six-hour shift
 ## takes six hours. The bound's next tick is saved per slot with the lessons; what is owed is paid the next frame.
 
@@ -22,13 +23,15 @@ const SUB_NAME := "skill_lessons"
 const SCHEMA_VERSION := 1
 const TICKS_PER_DAY := 1440
 const LESSON_MINUTES := 60
+## Unlearning an edge with him is the whole of the day's lesson: a day of drill (S12: it took his price and no time).
+const UNPICK_MINUTES := 8 * 60
 const LESSON_MAX_LEVEL := 30
 ## AUDIT_1 round 2 (R7): 20 + 4 a level asked 120 of a level-25 fighter with 130 in his purse; half that now (60 at
 ## level 25, 68 at 29): a lesson is a day's two shifts and some, not the whole purse.
 const BASE_PRICE_CP := 10
 const PRICE_PER_LEVEL_CP := 2
 const DAWN_HOUR := 6
-const BOUND_KEYS: Array[String] = ["shift", "groom", "lesson"]
+const BOUND_KEYS: Array[String] = ["shift", "groom", "lesson", "pin", "feel", "trap", "ring"]
 const MAX_OWED_MIN := 24 * 60
 const GROOM_MINUTES := 60
 ## Tests only (test_fix_forge, the planted fault): true lets every bound through, as before the fix.
@@ -106,6 +109,15 @@ func bound_take(slot: int, key: String, minutes: int) -> Dictionary:
 	(_st(slot)["bounds"] as Dictionary)[key] = nxt
 	owe_minutes(slot, m)
 	return {"ok": true, "next_tick": nxt, "at": clock_words(nxt)}
+
+
+## Practice at one of the town's pieces: it takes its minutes every time and teaches once a day. Returns whether this
+## time teaches (the bound `key` was open; it is taken now).
+func practise(slot: int, key: String, minutes: int) -> bool:
+	if bool(bound_take(slot, key, minutes)["ok"]):
+		return true
+	owe_minutes(slot, minutes)
+	return false
 
 
 ## The clock owes `slot` the minutes of work bounded elsewhere (the road watch's night and shift: ValleyRankVerbs).

@@ -12,6 +12,10 @@ extends RefCounted
 ##     Campaign verbs: stand (rank-gated), lobby elector, buy vote (emits Bribe Deed + witness scandal risk),
 ##     smear rival (emits Lie Deed + backfire risk), deliver speech before the assembly, tally on ballot day.
 ##   - Persistence: `$i64`-safe `export_state_dict()` / `import_state_dict()` + `GameSession` `NOTB` chunk adapter.
+##   - A walked town's election (TownElection, game/world/townlife/parts/town_election.gd) is a campaign of this sim too
+##     (`open_town_campaign`): it is `held` until the town's own hour (neither `advance_day` nor a panel counts it before),
+##     a slot may also act for another candidate (`for_candidate`), within the campaign's `limits`, and cast a ballot of its
+##     own; `count(c, slot)` tells what the vote would have been without one slot's words and money.
 ##   - Theme-neutral: all platforms/tuning loaded from `data/politics/election_campaigns.json`.
 
 const DATA_REL := "politics/election_campaigns.json"
@@ -24,6 +28,7 @@ const OP_SPECS := {
 	&"election_smear": {"route": CommandOps.Route.SIM, "req": ["campaign_id", "target_candidate_id", "claim_tag"]},
 	&"election_speech": {"route": CommandOps.Route.SIM, "req": ["campaign_id", "platform_id"]},
 	&"election_tally": {"route": CommandOps.Route.SIM, "req": ["campaign_id"]},
+	&"election_vote": {"route": CommandOps.Route.SIM, "req": ["campaign_id", "candidate_id"]},
 }
 
 var world_seed: int = 1
@@ -159,6 +164,103 @@ func open_campaign(
 	return {"ok": true, "campaign_id": cid, "ballot_day": current_day + days}
 
 
+## The one open campaign of a walked town's seat, held until its hour: whatever was open for that seat gives way to it (its
+## id is kept, and a slot already standing in it stands in this one). `limits`: what one slot may do in it, {speeches, bribes}, and
+## `speech_bar_bp`, what a speech must be better than; `count_hour`, the hour a refused count names.
+func open_town_campaign(seat_id: String, settlement_id: int, electors: Array, npc_candidates: Array, town_day: int, days_until: int, limits: Dictionary) -> Dictionary:
+	var old_id := 0
+	var standing := {}
+	var ids := campaigns.keys()
+	ids.sort()
+	for id_v: Variant in ids:
+		var o: Dictionary = campaigns[id_v]
+		if String(o["seat_id"]) == seat_id and String(o["state"]) == "open":
+			old_id = int(id_v)
+			for k: Variant in (o["candidates"] as Dictionary).keys():
+				if int(((o["candidates"] as Dictionary)[k] as Dictionary).get("slot", -1)) >= 0:
+					standing[k] = (o["candidates"] as Dictionary)[k]
+			campaigns.erase(id_v)
+	var r := open_campaign(seat_id, settlement_id, electors, npc_candidates, maxi(1, days_until))
+	var cid := int(r["campaign_id"])
+	var c: Dictionary = campaigns[cid]
+	if old_id != 0:
+		campaigns.erase(cid)
+		cid = old_id
+		c["id"] = cid
+		campaigns[cid] = c
+	(c["candidates"] as Dictionary).merge(standing)
+	c["ballot_day"] = current_day + maxi(0, days_until)
+	c["town_day"] = town_day
+	c["held"] = true
+	c["limits"] = limits.duplicate(true)
+	c["by_slot"] = {}
+	_forget_old(seat_id)
+	return {"ok": true, "campaign_id": cid}
+
+
+## The campaign of `seat_id` for the town's day `town_day`, {} when none was opened.
+func town_campaign(seat_id: String, town_day: int) -> Dictionary:
+	for c_v: Variant in campaigns.values():
+		var c: Dictionary = c_v
+		if String(c["seat_id"]) == seat_id and int(c.get("town_day", -1)) == town_day:
+			return c
+	return {}
+
+
+## Of a seat's counted elections the last KEEP_CLOSED stay in the book.
+const KEEP_CLOSED := 4
+
+func _forget_old(seat_id: String) -> void:
+	var done: Array = []
+	for id_v: Variant in campaigns.keys():
+		var c: Dictionary = campaigns[id_v]
+		if String(c["seat_id"]) == seat_id and String(c["state"]) == "closed" and c.has("town_day"):
+			done.append([int(c["town_day"]), int(id_v)])
+	done.sort()
+	for i in maxi(0, done.size() - KEEP_CLOSED):
+		campaigns.erase(int(done[i][1]))
+
+
+## What `slot` has done in a town's campaign: {speech: {candidate_id, delta_bp, against}, bribes: [{elector_id, candidate_id,
+## bp, scandal_bp, seen}], ballot: candidate id}.
+func acts_of(c: Dictionary, slot: int) -> Dictionary:
+	return (c.get("by_slot", {}) as Dictionary).get(str(slot), {}) as Dictionary
+
+
+func _note(c: Dictionary, slot: int, key: String, v: Variant) -> void:
+	if not c.has("by_slot"):
+		return
+	var by: Dictionary = c["by_slot"]
+	if not by.has(str(slot)):
+		by[str(slot)] = {"speech": {}, "bribes": [], "ballot": ""}
+	if key == "bribes":
+		((by[str(slot)] as Dictionary)["bribes"] as Array).append(v)
+	else:
+		(by[str(slot)] as Dictionary)[key] = v
+
+
+## The candidate a slot's act is for: itself, or in a town's campaign whoever it names ("" when there is none).
+func _acting_for(c: Dictionary, slot: int, for_candidate: String) -> String:
+	var who := for_candidate if for_candidate != "" and c.has("by_slot") else _slot_cand_id(slot)
+	return who if (c["candidates"] as Dictionary).has(who) else ""
+
+
+## The slot's own ballot in a town's campaign, once. Whether it has one is the caller's to know (rank, house, business).
+func cast_ballot(slot: int, campaign_id: int, candidate_id: String) -> Dictionary:
+	if not campaigns.has(campaign_id):
+		return {"ok": false, "reason": "unknown_campaign"}
+	var c: Dictionary = campaigns[campaign_id]
+	if String(c["state"]) != "open" or not c.has("by_slot"):
+		return {"ok": false, "reason": "campaign_closed"}
+	if not (c["candidates"] as Dictionary).has(candidate_id):
+		return {"ok": false, "reason": "invalid_candidate"}
+	if String(acts_of(c, slot).get("ballot", "")) != "":
+		return {"ok": false, "reason": "already_voted"}
+	_ensure_slot(slot)
+	_note(c, slot, "ballot", candidate_id)
+	return {"ok": true, "candidate_id": candidate_id}
+
+
 func _slot_cand_id(slot: int) -> String:
 	return "slot_%d" % slot
 
@@ -217,7 +319,7 @@ func lobby_elector(slot: int, campaign_id: int, elector_id: int) -> Dictionary:
 
 
 ## Buys an elector's vote: raises bribe bond, emits a Bribe Deed, and adds scandal penalty if witnessed.
-func buy_vote(slot: int, campaign_id: int, elector_id: int, offer_units: int, witnesses: int = 0) -> Dictionary:
+func buy_vote(slot: int, campaign_id: int, elector_id: int, offer_units: int, witnesses: int = 0, for_candidate: String = "") -> Dictionary:
 	var sl := _ensure_slot(slot)
 	if not campaigns.has(campaign_id):
 		return {"ok": false, "reason": "unknown_campaign"}
@@ -227,13 +329,17 @@ func buy_vote(slot: int, campaign_id: int, elector_id: int, offer_units: int, wi
 	var min_u := int(_rules.get("bribe_min_units", 25))
 	if offer_units < min_u:
 		return {"ok": false, "reason": "offer_too_low", "min_units": min_u}
-	var cid := _slot_cand_id(slot)
+	var cid := _acting_for(c, slot, for_candidate)
 	var cands: Dictionary = c["candidates"]
-	if not cands.has(cid):
+	if cid == "":
 		return {"ok": false, "reason": "not_standing"}
 	var electors: Dictionary = c["electors"]
 	if not electors.has(elector_id):
 		return {"ok": false, "reason": "unknown_elector"}
+	if c.has("limits"):
+		var bought: Array = acts_of(c, slot).get("bribes", []) as Array
+		if bought.size() >= int((c["limits"] as Dictionary).get("bribes", 1)) or bought.any(func(b: Dictionary) -> bool: return int(b["elector_id"]) == elector_id):
+			return {"ok": false, "reason": "limit"}
 	var cand: Dictionary = cands[cid]
 	var cap_bp := int(_rules.get("bribe_max_bonus_bp", 450))
 	var elec: Dictionary = electors[elector_id]
@@ -242,7 +348,8 @@ func buy_vote(slot: int, campaign_id: int, elector_id: int, offer_units: int, wi
 	var mult_pct := clampi(100 + int(e_traits.get("greedy", 0)) - int(e_traits.get("honest", 0)), 25, 200)
 	var gain_bp := mini(cap_bp, (offer_units * 4 * mult_pct) / 100)
 	var bmap: Dictionary = cand["bribe_bp_by_elector"]
-	bmap[elector_id] = mini(cap_bp, int(bmap.get(elector_id, 0)) + gain_bp)
+	var had_bp := int(bmap.get(elector_id, 0))
+	bmap[elector_id] = mini(cap_bp, had_bp + gain_bp)
 	var scandal_added := 0
 	if witnesses > 0:
 		scandal_added = int(_rules.get("bribe_scandal_witness_bp", 320)) * mini(witnesses, 3)
@@ -258,6 +365,7 @@ func buy_vote(slot: int, campaign_id: int, elector_id: int, offer_units: int, wi
 	}
 	(sl["deeds"] as Array).append(deed)
 	sl["bribes_paid"] = int(sl["bribes_paid"]) + 1
+	_note(c, slot, "bribes", {"elector_id": elector_id, "candidate_id": cid, "bp": int(bmap[elector_id]) - had_bp, "scandal_bp": scandal_added, "seen": witnesses > 0})
 	sl["actions"] = int(sl["actions"]) + 1
 	if notice_feed != null and witnesses > 0:
 		notice_feed.push_deed(slot, "Bribe", {
@@ -304,17 +412,21 @@ func smear_rival(slot: int, campaign_id: int, target_candidate_id: String, claim
 
 
 ## Delivers a speech before the assembly: pure deterministic attitude check over attending electors' traits.
-func deliver_speech(slot: int, campaign_id: int, platform_id: String) -> Dictionary:
+## In a town's campaign it may be spoken for another candidate, or `against` one: what the square makes of it (`platform_id` is
+## what is spoken to) lifts that candidate, or weighs on them; ill chosen words do the opposite.
+func deliver_speech(slot: int, campaign_id: int, platform_id: String, for_candidate: String = "", against: bool = false) -> Dictionary:
 	var sl := _ensure_slot(slot)
 	if not campaigns.has(campaign_id):
 		return {"ok": false, "reason": "unknown_campaign"}
 	var c: Dictionary = campaigns[campaign_id]
 	if String(c["state"]) != "open":
 		return {"ok": false, "reason": "campaign_closed"}
-	var cid := _slot_cand_id(slot)
+	var cid := _acting_for(c, slot, for_candidate)
 	var cands: Dictionary = c["candidates"]
-	if not cands.has(cid):
+	if cid == "":
 		return {"ok": false, "reason": "not_standing"}
+	if c.has("limits") and not (acts_of(c, slot).get("speech", {}) as Dictionary).is_empty():
+		return {"ok": false, "reason": "limit"}
 	var pdef := _platform_def(platform_id)
 	if pdef.is_empty():
 		return {"ok": false, "reason": "unknown_platform"}
@@ -331,9 +443,13 @@ func deliver_speech(slot: int, campaign_id: int, platform_id: String) -> Diction
 	var avg_fit := (total_fit / count) if count > 0 else 0
 	var cap_m := int(_rules.get("speech_max_momentum_bp", 260))
 	var roll_bp := RealmRng.draw_int_range(world_seed, campaign_id * 31 + slot, RealmRng.STREAM_POL_POLICY, current_day, int(sl["speeches_given"]), -40, 60)
-	var delta_bp := clampi(avg_fit + roll_bp, -cap_m / 2, cap_m)
+	# A town square is not won by any good word: what they expect to hear anyway counts for nothing (`speech_bar_bp`).
+	var bar := int((c.get("limits", {}) as Dictionary).get("speech_bar_bp", 0))
+	var delta_bp := clampi(avg_fit - bar + roll_bp, -cap_m / 2, cap_m)
 	var cand: Dictionary = cands[cid]
-	cand["momentum_bp"] = clampi(int(cand["momentum_bp"]) + delta_bp, -cap_m, cap_m)
+	var had_m := int(cand["momentum_bp"])
+	cand["momentum_bp"] = clampi(had_m + (-delta_bp if against else delta_bp), -cap_m, cap_m)
+	_note(c, slot, "speech", {"candidate_id": cid, "delta_bp": int(cand["momentum_bp"]) - had_m, "against": against})
 	sl["speeches_given"] = int(sl["speeches_given"]) + 1
 	sl["actions"] = int(sl["actions"]) + 1
 	return {"ok": true, "delta_bp": delta_bp, "momentum_bp": int(cand["momentum_bp"])}
@@ -371,14 +487,27 @@ func score_candidate_for_elector(campaign: Dictionary, elector: Dictionary, cand
 	return opinion_bp + fit_bp + bond_bp + lobby_bp + bribe_bp + mom_bp - scandal_bp
 
 
-## Runs ballot day for a campaign: every elector casts one deterministic ballot; ties break on STREAM_POL_SUCCESSION.
-func tally_campaign(campaign_id: int) -> Dictionary:
-	if not campaigns.has(campaign_id):
-		return {"ok": false, "reason": "unknown_campaign"}
-	var c: Dictionary = campaigns[campaign_id]
+## The vote as it would fall now (pure: nothing is written): every elector casts one deterministic ballot and each slot its own;
+## ties break on STREAM_POL_SUCCESSION. `without_slot` leaves out what that slot said, paid and voted, and the slot itself where
+## it stands. {votes {candidate: n}, ballots {elector: {candidate_id, score_bp}}, winner_id, winner_votes}.
+func count(c: Dictionary, without_slot: int = -1) -> Dictionary:
+	var campaign_id := int(c["id"])
 	var cands: Dictionary = c["candidates"]
-	if cands.is_empty():
-		return {"ok": false, "reason": "no_candidates"}
+	if without_slot >= 0:
+		cands = cands.duplicate(true)
+		cands.erase(_slot_cand_id(without_slot))
+		var acts := acts_of(c, without_slot)
+		var sp: Dictionary = acts.get("speech", {}) as Dictionary
+		if not sp.is_empty() and cands.has(String(sp["candidate_id"])):
+			var sc_cand: Dictionary = cands[String(sp["candidate_id"])]
+			sc_cand["momentum_bp"] = int(sc_cand["momentum_bp"]) - int(sp["delta_bp"])
+		for b_v: Variant in (acts.get("bribes", []) as Array):
+			var b: Dictionary = b_v
+			if cands.has(String(b["candidate_id"])):
+				var b_cand: Dictionary = cands[String(b["candidate_id"])]
+				b_cand["scandal_bp"] = int(b_cand["scandal_bp"]) - int(b["scandal_bp"])
+				var bm: Dictionary = b_cand["bribe_bp_by_elector"]
+				bm[int(b["elector_id"])] = int(bm.get(int(b["elector_id"]), 0)) - int(b["bp"])
 	var cand_ids: Array = cands.keys()
 	cand_ids.sort()
 	var counts := {}
@@ -404,6 +533,10 @@ func tally_campaign(campaign_id: int) -> Dictionary:
 				best_tie = tie
 		ballots[eid] = {"candidate_id": best_cid, "score_bp": best_score}
 		counts[best_cid] = int(counts[best_cid]) + 1
+	for sk: Variant in (c.get("by_slot", {}) as Dictionary).keys():
+		var own := String(acts_of(c, int(str(sk))).get("ballot", ""))
+		if int(str(sk)) != without_slot and counts.has(own):
+			counts[own] = int(counts[own]) + 1
 
 	var winner_id := ""
 	var winner_votes := -1
@@ -416,6 +549,24 @@ func tally_campaign(campaign_id: int) -> Dictionary:
 			winner_id = cid
 			winner_votes = vc
 			winner_tie = tie
+	return {"votes": counts, "ballots": ballots, "winner_id": winner_id, "winner_votes": winner_votes}
+
+
+## Runs ballot day for a campaign (`count`), closes it and names the winner. A town's campaign waits for the town's hour (`held`).
+func tally_campaign(campaign_id: int) -> Dictionary:
+	if not campaigns.has(campaign_id):
+		return {"ok": false, "reason": "unknown_campaign"}
+	var c: Dictionary = campaigns[campaign_id]
+	var cands: Dictionary = c["candidates"]
+	if cands.is_empty():
+		return {"ok": false, "reason": "no_candidates"}
+	if bool(c.get("held", false)):
+		return {"ok": false, "reason": "not_yet", "count_hour": int((c.get("limits", {}) as Dictionary).get("count_hour", -1))}
+	var res := count(c)
+	var counts: Dictionary = res["votes"]
+	var ballots: Dictionary = res["ballots"]
+	var winner_id := String(res["winner_id"])
+	var winner_votes := int(res["winner_votes"])
 
 	c["state"] = "closed"
 	c["winner_id"] = winner_id
@@ -445,7 +596,7 @@ func advance_day(days: int = 1) -> Array[Dictionary]:
 	for cid_v: Variant in cids:
 		var cid := int(cid_v)
 		var c: Dictionary = campaigns[cid]
-		if String(c["state"]) == "open" and current_day >= int(c["ballot_day"]):
+		if String(c["state"]) == "open" and not bool(c.get("held", false)) and current_day >= int(c["ballot_day"]):
 			closed.append(tally_campaign(cid))
 	return closed
 

@@ -31,7 +31,8 @@ const _BOARD_FONT := preload("res://fonts/IMFellEnglishSC-Regular.ttf")
 static var _doc := {}
 static var _doc_key := ""
 static var _mutex := Mutex.new()
-static var _prefabs := {}
+static var _prefabs := {}                # "type|seed" -> its piece, the one used longest ago first
+const KEEP_BYTES := 4 * 1048576          # more is let go: a piece is merged into its town, and made again on the worker if one more town asks
 
 
 static func data() -> Dictionary:
@@ -104,9 +105,10 @@ class _Cx:
 	var path_cells := {}
 	var paths_in := 0
 
-	func add_solid(rc: Rect2, tag: String) -> void:
+	## `house`: the building this rectangle is a piece of, when it stands at an angle.
+	func add_solid(rc: Rect2, tag: String, house := {}) -> void:
 		var id := solid.size()
-		solid.append([rc, tag])
+		solid.append([rc, tag, house])
 		for i in range(int(floor(rc.position.x / CELL)), int(floor(rc.end.x / CELL)) + 1):
 			for j in range(int(floor(rc.position.y / CELL)), int(floor(rc.end.y / CELL)) + 1):
 				var k2 := Vector2i(i, j)
@@ -152,18 +154,22 @@ class _Cx:
 				return true
 		return false
 
-	func solid_hit(rc: Rect2, skip := "") -> bool:
+	## `dir` and `half`: the thing's own front and half sizes when it stands at an angle; `rc` is then the square round it.
+	func solid_hit(rc: Rect2, skip := "", dir := Vector2.ZERO, half := Vector2.ZERO) -> bool:
 		for so: Array in solids_near(rc):
 			if skip != "" and (String(so[1]) == skip or String(so[1]).begins_with(skip + "_")):      # not house 12 for house 1
 				continue
-			if (so[0] as Rect2).intersects(rc):
+			if not (so[2] as Dictionary).is_empty():      # the house itself: its upright pieces reach past its walls
+				if SettlementDress.in_house(so[2], rc, dir, half, 0.0):
+					return true
+			elif (so[0] as Rect2).intersects(rc):
 				return true
 		return false
 
 	## A free spot for a thing of this footprint: no building, prop or pen under it, off the streets and door paths,
 	## on dry and (outside the level disc) even ground.
-	func clear(rc: Rect2, street_m: float, skip := "") -> bool:
-		if solid_hit(rc, skip) or path_hit(rc, PATH_R) or not off_streets(rc, street_m):
+	func clear(rc: Rect2, street_m: float, skip := "", dir := Vector2.ZERO, half := Vector2.ZERO) -> bool:
+		if solid_hit(rc, skip, dir, half) or path_hit(rc, PATH_R) or not off_streets(rc, street_m):
 			return false
 		if in_disc(rc.get_center(), rc.size.length() * 0.5):
 			return true
@@ -197,12 +203,7 @@ class _Cx:
 		return pcx.street_clear(rc, m)
 
 	func half_of(type: String, rot: int) -> Vector2:
-		var h := Vector2(1.5, 1.5)
-		if DressProps.HALF.has(type):
-			h = DressProps.HALF[type]
-		elif (doc.get("sizes", {}) as Dictionary).has(type):
-			var a: Array = doc["sizes"][type]
-			h = Vector2(float(a[0]), float(a[1]))
+		var h := SettlementDress.prop_half(doc, type)
 		return h if (rot & 1) == 0 else Vector2(h.y, h.x)
 
 	func put(type: String, pos: Vector2, rot: int, of: String, tag := "", dir := Vector2.ZERO) -> void:
@@ -221,7 +222,7 @@ class _Cx:
 	## 2026-12-21: "random stuff everywhere, not even oriented correctly"; it was a drawn spot and a drawn turn near the
 	## house). `sides`: which walls, in the order tried, of "back", "left", "right", "front"; beside a door it keeps its
 	## swing clear. `inside`: the yard it must stay in. True when it stands.
-	func lean(type: String, b: Dictionary, sides: Array, street_m: float, inside: Rect2 = Rect2(), more := 0.0) -> bool:
+	func lean(type: String, b: Dictionary, sides: Array, street_m: float, inside: Rect2 = Rect2(), more := 0.0, past := 0.0) -> bool:
 		var bp: Vector2 = b["pos"]
 		var hl := SettlementPlanner.own_half(b)
 		var fd := SettlementDress._facing(b)
@@ -234,17 +235,18 @@ class _Cx:
 				"right": n = Vector2(fd.y, -fd.x)
 			var rot := SitePlan.quarter(n)
 			var pl := half_of(type, 0)                       # across, deep
-			var h := Vector2(absf(n.y) * pl.x + absf(n.x) * pl.y, absf(n.x) * pl.x + absf(n.y) * pl.y)
+			var h := Vector2(absf(n.y) * pl.x + absf(n.x) * pl.y, absf(n.x) * pl.x + absf(n.y) * pl.y)      # as `put` keeps it
 			var a := Vector2(-n.y, n.x)
 			var gable := side == "left" or side == "right"
-			var room := (hl.y if gable else hl.x) - pl.x
+			var room := (hl.y if gable else hl.x) - pl.x + past      # past: round the corner of the wall
 			if room < 0.0:
 				continue
 			var off := (hl.x if gable else hl.y) + pl.y + gap + more
-			var steps := int(floor(room * 2.0 / 0.75)) + 1
+			var every := 0.75 if past <= 0.0 else 0.375
+			var steps := int(floor(room * 2.0 / every)) + 1
 			var from := int(f() * float(steps))
 			for q in steps:
-				var t := -room + float((from + q) % steps) * 0.75
+				var t := -room + float((from + q) % steps) * every
 				var pos := bp + n * off + a * t
 				pos = Vector2(snappedf(pos.x, 0.125), snappedf(pos.y, 0.125))
 				if side == "front" and absf((pos - (b["door"] as Vector2)).dot(a)) < pl.x + 1.3:
@@ -252,7 +254,7 @@ class _Cx:
 				var rc := Rect2(pos - h, h * 2.0)
 				if inside.size != Vector2.ZERO and not inside.encloses(rc):
 					continue
-				if not clear(rc, street_m):
+				if not clear(rc, street_m, "", n if b.has("dir") else Vector2.ZERO, pl):
 					continue
 				put(type, pos, rot, String(b["id"]), "", n if b.has("dir") else Vector2.ZERO)
 				return true
@@ -267,6 +269,21 @@ class _Cx:
 		pads.append_array(pd)
 		d["pads"] = pads
 		return true
+
+
+## Half sizes (across, deep) of a prop with its front to +Z.
+static func prop_half(doc: Dictionary, type: String) -> Vector2:
+	if DressProps.HALF.has(type):
+		return DressProps.HALF[type]
+	var a: Array = (doc.get("sizes", {}) as Dictionary).get(type, [1.5, 1.5])
+	return Vector2(float(a[0]), float(a[1]))
+
+
+## Does a thing stand in house `b`, by their true turned outlines? The house grown by `grow`; the thing is `rc`, or, with a
+## front `dir` of its own, its half sizes `half` turned to it about the middle of `rc`.
+static func in_house(b: Dictionary, rc: Rect2, dir: Vector2, half: Vector2, grow: float) -> bool:
+	return SettlementCity.crosses(b["pos"], _facing(b), SettlementPlanner.own_half(b), rc.get_center(),
+			dir if dir != Vector2.ZERO else Vector2(0, 1), half if dir != Vector2.ZERO else rc.size * 0.5, grow)
 
 
 static func seg_hits(a: Vector2, b: Vector2, rc: Rect2, r: float) -> bool:
@@ -443,7 +460,7 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 	# ---- what already stands: footprints, the planner's props, the centre's pieces, the fields, the animals' pens.
 	for b: Dictionary in buildings:
 		for fr0: Rect2 in SettlementCity.foot_of(b):
-			cx.add_solid(fr0, String(b["id"]))
+			cx.add_solid(fr0, String(b["id"]), b if b.has("dir") else {})
 		var fdir := _facing(b)
 		var door: Vector2 = b["door"]
 		var stq: Dictionary = rec["streets"][int(b["street"])]
@@ -751,9 +768,9 @@ static func _back_yard(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 		all += 1
 		var q := (Vector2(c) + Vector2(0.5, 0.5)) * 0.5
 		var here := Rect2(q - Vector2(0.25, 0.25), Vector2(0.5, 0.5))
-		if SettlementCity.foot_of(b, -0.5).any(func(fr: Rect2) -> bool: return fr.intersects(here)):
+		if in_house(b, here, Vector2.ZERO, Vector2.ZERO, -0.5):
 			continue                                         # the house's own corner: the fence starts where it comes out of the wall
-		if cx.clear(here, 0.25, id):
+		if cx.clear(here, 0.25, id) and (cells.is_empty() or q.distance_to(cells[-1]) < 0.75):      # and it goes on from the last one
 			cells.append(q)
 		elif cells.size() > 0:
 			break                                            # what is in the way ends it: no loose piece beyond
@@ -941,10 +958,7 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 			cx.lean(String(stock[(si + q) % stock.size()]), b, ["right", "left", "back", "front"], 0.6)
 		if cx.n_props == before and cx.clutter >= 1.0:
 			cx.lean("barrels", b, ["back", "left", "right", "front"], 0.2)
-		for more: float in [0.4, 0.8, 1.3]:                  # at an angle a house's footprint is kept as upright boxes, which reach past its walls
-			for small: String in ["barrels", "crates", "woodpile"]:
-				if cx.n_props == before:
-					cx.lean(small, b, ["back", "right", "left", "front"], 0.2, Rect2(), more)
+		_never_bare(cx, b, before)
 		return
 	# ---- a home: its ring was laid in the rings pass (_ring); the yard's things inside it, or round the house.
 	var rc0: Variant = cx.rings.get(id)
@@ -971,6 +985,17 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 			cx.lean(String(plist2[(s1 + q4) % plist2.size()]), b, ["back", "left", "right"], 0.5)
 		if cx.n_props - before < 1 and cx.clutter >= 1.0:       # a tidy place: a plot with little keeps little
 			cx.lean(["flower_tubs", "barrels", "crates", "bench"][s1 % 4], b, ["front", "back", "left", "right"], 0.3)
+		if not (summary["yards"] as Array).any(func(y: Dictionary) -> bool: return String(y["building"]) == id):
+			_never_bare(cx, b, before)
+
+
+## A plot where nothing found its place by the wall still has one small thing: a little further out, or just round a corner, but
+## never so far off that it stands loose (SettlementAudit: two metres).
+static func _never_bare(cx: _Cx, b: Dictionary, before: int) -> void:
+	for more: float in [0.0, 0.4, 0.8, 1.2, 1.6, 1.8]:
+		for small: String in ["barrels", "crates", "woodpile", "flower_tubs"]:
+			if cx.n_props == before:
+				cx.lean(small, b, ["back", "right", "left", "front"], 0.2, Rect2(), more, 1.5)
 
 
 ## The worn ground: irregular dirt round each building (in place of the planner's yard rectangle) and along the
@@ -1267,19 +1292,19 @@ static func audit(design: RegionDesign) -> Array:
 						out.append("%s: its board reads '%s', not its name '%s'" % [id, String(p1.get("label", "")), String(rec.get("name", ""))])
 		if boards != 1:
 			out.append("%s: %d name boards (one wanted)" % [id, boards])
-		var things: Array = []           # [label, Rect2]
+		var things: Array = []           # [label, Rect2 (upright, round it), its front if it has one of its own, half sizes to that front]
 		var per_plot := {}
 		for st2: Dictionary in by_set.get(id, []):
 			for p: Dictionary in st2["dress"]["props"]:
 				var h: Vector2 = p["half"]
-				things.append(["%s at %s" % [String(p["type"]), str(p["pos"])], Rect2((p["pos"] as Vector2) - h, h * 2.0)])
+				things.append(["%s at %s" % [String(p["type"]), str(p["pos"])], Rect2((p["pos"] as Vector2) - h, h * 2.0), p.get("dir", Vector2.ZERO), prop_half(data(), String(p["type"]))])
 				if String(p["of"]) != "":
 					per_plot[String(p["of"])] = int(per_plot.get(String(p["of"]), 0)) + 1
 			for ch: Dictionary in st2["dress"]["chains"]:
 				for cc: Vector2 in ch["cells"]:
-					things.append(["%s cell at %s" % [String(ch["kind"]), str(cc)], Rect2(cc - Vector2(0.25, 0.25), Vector2(0.5, 0.5))])
+					things.append(["%s cell at %s" % [String(ch["kind"]), str(cc)], Rect2(cc - Vector2(0.25, 0.25), Vector2(0.5, 0.5)), Vector2.ZERO, Vector2.ZERO])
 			for t: Array in st2["dress"]["trees"]:
-				things.append(["%s at (%s, %s)" % [String(t[2]), str(t[0]), str(t[1])], Rect2(float(t[0]) - 0.4, float(t[1]) - 0.4, 0.8, 0.8)])
+				things.append(["%s at (%s, %s)" % [String(t[2]), str(t[0]), str(t[1])], Rect2(float(t[0]) - 0.4, float(t[1]) - 0.4, 0.8, 0.8), Vector2.ZERO, Vector2.ZERO])
 		var keeps: Array = []               # [building id, Rect2]: the plot hook's keep_free, the house itself aside
 		for pl: Dictionary in SettlementPlanner.plots_of(rec):
 			var kf: Array = pl["keep_free"]
@@ -1318,7 +1343,7 @@ static func audit(design: RegionDesign) -> Array:
 					out.append("%s: %s blocks the door of %s" % [id, String(th[0]), String(b["id"])])
 				elif seg_hits(door, door + fdir * reach, rc, 0.9):
 					out.append("%s: %s stands on the door path of %s" % [id, String(th[0]), String(b["id"])])
-				if (b["pos"] as Vector2).distance_to(mid) < 14.0 and SettlementCity.foot_of(b, -0.5).any(func(fr: Rect2) -> bool: return fr.intersects(rc)):
+				if (b["pos"] as Vector2).distance_to(mid) < 40.0 and in_house(b, rc, th[2], th[3], -0.5):
 					out.append("%s: %s stands in the house %s" % [id, String(th[0]), String(b["id"])])
 			for pc: Dictionary in rec.get("centre_pieces", []):
 				if rc.grow(0.9).has_point(pc["pos"]):
@@ -1402,13 +1427,52 @@ static func _prefab(sites: Object, craft: Craft, type: String, sd: int, drawn :=
 	var key := "%s|%d" % [type, sd]
 	_mutex.lock()
 	var pf: Dictionary = _prefabs.get(key, {})
+	if not pf.is_empty():
+		_prefabs.erase(key)                      # used now: to the end of the line
+		_prefabs[key] = pf
 	_mutex.unlock()
 	if pf.is_empty():
+		craft.surfaces_only = true               # merged into its town, never drawn by itself: arrays, no mesh to be read back
 		pf = DressProps.build(craft, type, sd)
+		pf["arrays"] = pf["surfaces"]
+		pf.erase("surfaces")
+		pf["weighs"] = _bytes(pf)
 		_mutex.lock()
 		_prefabs[key] = pf
+		var all := 0
+		for one: Dictionary in _prefabs.values():
+			all += int(one["weighs"])
+		for old: String in _prefabs.keys():
+			if all <= KEEP_BYTES or old == key:
+				break
+			all -= int(_prefabs[old]["weighs"])
+			_prefabs.erase(old)
 		_mutex.unlock()
 	return pf
+
+
+## The bytes of the arrays in `v`.
+static func _bytes(v: Variant) -> int:
+	var n := 0
+	match typeof(v):
+		TYPE_ARRAY:
+			for x: Variant in v:
+				n += _bytes(x)
+			n += (v as Array).size() * 24
+		TYPE_DICTIONARY:
+			for k: Variant in v:
+				n += 48 + _bytes(v[k])
+		TYPE_PACKED_BYTE_ARRAY:
+			n = v.size()
+		TYPE_PACKED_INT32_ARRAY, TYPE_PACKED_FLOAT32_ARRAY:
+			n = v.size() * 4
+		TYPE_PACKED_VECTOR2_ARRAY, TYPE_PACKED_FLOAT64_ARRAY, TYPE_PACKED_INT64_ARRAY:
+			n = v.size() * 8
+		TYPE_PACKED_VECTOR3_ARRAY:
+			n = v.size() * 12
+		TYPE_PACKED_VECTOR4_ARRAY, TYPE_PACKED_COLOR_ARRAY:
+			n = v.size() * 16
+	return n
 
 
 ## A site's share, into `batch` (which RegionSites.build has already given the site's own small props): the dress
@@ -1452,16 +1516,10 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 		var cf: PackedVector3Array = pf.get("col", PackedVector3Array())
 		if not cf.is_empty():
 			faces.append_array(xf * cf)
-		if not visuals or not pf.has("mesh"):
+		if not visuals or not pf.has("arrays"):
 			continue
-		if pf.has("arrays"):
-			for sa: Array in pf["arrays"]:
-				batch.add_arrays(sa[0] as Array, xf, bool(sa[1]))
-		elif is_instance_valid(sites) and sites.has_method(&"mesh_arrays"):
-			for sf: Array in sites.call(&"mesh_arrays", pf["mesh"]):      # read from the renderer once a mesh, not once a prop
-				batch.add_arrays(sf[0] as Array, xf, bool(sf[1]))
-		else:
-			batch.add_mesh(pf["mesh"], xf)
+		for sa: Array in pf["arrays"]:
+			batch.add_arrays(sa[0] as Array, xf, bool(sa[1]))
 		if String(p.get("label", "")) != "":
 			_board_names(node, xf, String(p["label"]), int(p["seed"]))
 		for l: Dictionary in pf.get("lights", []):

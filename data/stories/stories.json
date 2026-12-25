@@ -9,6 +9,7 @@
   "put_aside": "Put this business aside",
   "put_aside_hint": "The story closes for you. The world goes on without you in it.",
   "put_aside_done": "You let it go. Somebody else will carry it, or nobody will.",
+  "asleep": "The mod this story came from is switched off. Switch it on again and the story goes on.",
   "refused_done": "You say no, and mean it. They go to look for somebody else.",
   "costs": "Costs {cost} copper.",
   "odds": "About {odds} it goes your way.",
@@ -98,10 +99,10 @@
         -14.5
       ],
       "door": [
-        -5.0,
-        5.0
+        -7.0,
+        8.0
       ],
-      "_src": "door: metres aside and out from the Flagon's own door (ValleyStories.anchor_pos): 7 m off, clear of the rest at 2.4 m and the way in. at: the old door (-14.5,-14.5), for a world without one"
+      "_src": "door: metres aside and out from the Flagon's own door (ValleyStories.anchor_pos): clear of the rest at 2.4 m, of the way in, and by 4 m of the performer's barrel (-4.6, 4.2), where E belongs to the barrel. at: the old door (-14.5,-14.5), for a world without one"
     },
     "singer": {
       "name": "the Flagon's porch",

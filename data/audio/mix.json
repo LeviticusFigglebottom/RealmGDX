@@ -1,0 +1,28 @@
+{
+  "_doc": "The mix desk (game/audio/world/mix_desk.gd): who gives way to whom. A state that holds asks each bus for an offset in dB; of several states the deepest offset wins, they do not add up. `in_s` and `out_s` are the times to go there and to come back. Order of importance: speech, danger, what the player did, the world, music.",
+  "states": {
+    "speech": {"offsets_db": {"Music": -8.0, "Ambience": -5.0, "SFX": -3.0}, "in_s": 0.18, "out_s": 1.2, "hold_s": 0.5},
+    "danger": {"offsets_db": {"Ambience": -4.0}, "in_s": 0.4, "out_s": 6.0, "hold_s": 2.0},
+    "alarm": {"offsets_db": {"Music": -12.0, "Ambience": -3.0}, "in_s": 0.25, "out_s": 4.0, "hold_s": 0.0},
+    "paused": {"offsets_db": {"Ambience": -8.0, "SFX": -12.0, "Music": -4.0}, "in_s": 0.25, "out_s": 0.5, "hold_s": 0.0},
+    "under_water": {"offsets_db": {"Music": -6.0, "Ambience": -10.0}, "in_s": 0.1, "out_s": 0.3, "hold_s": 0.0}
+  },
+  "speech_floor_db": -42.0,
+  "limiter": {"ceiling_db": -2.0, "release_s": 0.12},
+  "voices": {
+    "audible_max": 24,
+    "same_cue_max": 4,
+    "silent_below_db": -52.0,
+    "bus_weight_db": {"Voice": 30.0, "SFX": 6.0, "Ambience": 0.0, "Music": 30.0},
+    "cue_weight_db": {"hit_": 9.0, "pe_hit": 9.0, "combat_": 9.0, "clang_": 9.0, "wpn_": 5.0, "actor_": 8.0, "spell_": 7.0, "pe_bell": 12.0, "pe_horn": 12.0, "step_": -4.0, "pe_step": -4.0, "bird_": -8.0, "pl_": -6.0, "moth_": -12.0}
+  },
+  "walls": {"behind_db": -6.0, "behind_cutoff_hz": 900.0, "open_cutoff_hz": 5000.0, "from_m": 2.5, "rays_a_frame": 3},
+  "levels_lufs": {
+    "_doc": "The plan each made file is held to (tools/audio_synth/level_audit.py), before the volume the game plays it at: [lowest, highest] loudness, highest true peak.",
+    "music": [-23.0, -19.0, -1.5],
+    "amb": [-36.0, -22.0, -3.0],
+    "loop": [-34.0, -18.0, -2.0],
+    "sfx": [-42.0, -9.0, -0.5]
+  },
+  "trim_db": {"voice": -5.0, "bone_rattle": -4.5, "door_open": -14.8, "door_locked": 4.2, "door_close": 3.2, "cheer": -15.4, "groan": -12.3, "laugh": -11.5, "cough": -16.0, "page_turn": 10.3, "trader_hum": -16.3, "step_wood_1": -2.4, "step_wood_2": -2.8, "step_wood_3": 14.0, "step_stone_2": 14.0, "step_stone_3": 8.6, "step_dirt_1": 9.3, "step_dirt_2": 4.4, "step_water_1": 12.1, "step_water_2": -7.1, "land_stone": 14.0, "land_wood": 14.0, "step_grass": -17.0, "ui_click": -3.5, "ui_panel_open": -12.7, "ui_panel_close": -6.9, "ui_coin_clink": -13.2, "ui_notice_chime": -11.2, "wpn_swing_blade": -12.2, "wpn_swing_short": -11.7, "wpn_swing_heavy": -11.3, "wpn_swing_blunt": -10.2, "wpn_swing_polearm": -11.5, "wpn_ranged_release": -5.4, "wpn_thrown_release": -5.6, "wpn_swing_unarmed": -11.8, "thud_cloth": -5.1, "hit_plate": -3.1, "combat_parry": -4.4, "actor_humanoid_hurt": -2.0, "actor_humanoid_death": -3.2, "matter_ignite": -3.6, "ui_level_unlock": -13.3, "spell_heat_cast": -2.8, "spell_heat_impact": -1.9, "spell_cold_cast": -5.8, "spell_cold_impact": -5.0, "spell_charge_cast": -3.6, "spell_water_cast": -6.0, "spell_water_impact": -1.7, "spell_earth_impact": 0.6, "spell_rot_cast": -5.4, "spell_rot_impact": -5.9, "spell_sanctity_cast": -4.6, "spell_sanctity_impact": -3.6, "matter_quench_steam": -8.3, "matter_freeze": -8.3, "matter_electric_arc": -6.3, "matter_corrode": -8.8, "actor_beast_hurt": -4.8, "actor_beast_death": -3.0, "actor_reptile_hurt": -7.0, "actor_reptile_death": -6.3, "actor_insect_hurt": -9.0, "actor_spirit_hurt": -8.5, "actor_spirit_death": -6.1, "spell_air_cast": -3.7, "spell_air_impact": -4.4, "spell_mind_cast": -5.0, "spell_mind_impact": -2.5, "actor_avian_hurt": -3.9, "actor_avian_death": -5.1, "actor_ooze_hurt": -6.4, "actor_ooze_death": -4.3, "actor_construct_hurt": -3.1, "actor_construct_death": -3.8}
+}

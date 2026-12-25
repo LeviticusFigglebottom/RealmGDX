@@ -32,6 +32,27 @@
       "max_per_use": 25,
       "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
       "doc": "a parcel carried for the Nightmarket Cutpurses and the pay collected (one job a night)"
+    },
+    "practice:pin": {
+      "skill": "roguery",
+      "xp": 6,
+      "max_per_use": 6,
+      "hook": "game/scenes/valley/valley_activity_stations.gd",
+      "doc": "a pin set at the guild's practice lock: ten minutes, taught once a day (ValleySkillLessons bound \"pin\")"
+    },
+    "practice:feel": {
+      "skill": "roguery",
+      "xp": 4,
+      "max_per_use": 4,
+      "hook": "game/scenes/valley/valley_activity_stations.gd",
+      "doc": "a false pin felt for at the practice lock: ten minutes, taught once a day (bound \"feel\")"
+    },
+    "practice:trap": {
+      "skill": "roguery",
+      "xp": 8,
+      "max_per_use": 8,
+      "hook": "game/scenes/valley/valley_activity_stations.gd",
+      "doc": "the guild's practice trap disarmed: twenty minutes, taught once a day (bound \"trap\")"
     }
   },
   "effect_keys": {
@@ -126,6 +147,18 @@
       ],
       "consumer": "game/scenes/valley/valley_siege.gd",
       "doc": "chance added to slipping past siege lines with grain"
+    },
+    "roguery.act_purse": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "steal",
+      "consumer": "game/scenes/valley/sk/sk_acts.gd",
+      "token": "roguery.act_purse",
+      "doc": "crouched behind one of the town's people, the steal key lifts a purse; whoever sees it can name him (ValleyDeeds.pick_purse)"
     }
   },
   "perks": [
@@ -133,6 +166,7 @@
       "id": "roguery_1a",
       "tier": 1,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.lift_mult",
@@ -145,6 +179,7 @@
       "id": "roguery_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.fence_pay_mult",
@@ -157,10 +192,16 @@
       "id": "roguery_2a",
       "tier": 2,
       "side": "a",
+      "kind": "act",
       "effects": [
         {
           "key": "roguery.name_range_mult",
           "value": 0.6,
+          "scope": "self"
+        },
+        {
+          "key": "roguery.act_purse",
+          "value": 1.0,
           "scope": "self"
         }
       ]
@@ -169,6 +210,7 @@
       "id": "roguery_2b",
       "tier": 2,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.hood_m_mult",
@@ -181,6 +223,7 @@
       "id": "roguery_3a",
       "tier": 3,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.bounty_mult",
@@ -193,6 +236,7 @@
       "id": "roguery_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.sentence_mult",
@@ -205,6 +249,7 @@
       "id": "roguery_4a",
       "tier": 4,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.hood_wear_mult",
@@ -217,6 +262,7 @@
       "id": "roguery_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.job_reward_add",
@@ -229,6 +275,7 @@
       "id": "roguery_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.sneak_add",
@@ -241,6 +288,7 @@
       "id": "roguery_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.lift_mult",
@@ -253,6 +301,7 @@
       "id": "roguery_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.name_range_mult",
@@ -270,6 +319,7 @@
       "id": "roguery_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.fence_pay_mult",
@@ -287,6 +337,7 @@
       "id": "roguery_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.bounty_mult",
@@ -299,6 +350,7 @@
       "id": "roguery_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.sentence_mult",
@@ -311,6 +363,7 @@
       "id": "roguery_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.name_range_mult",
@@ -323,6 +376,7 @@
       "id": "roguery_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.hood_wear_mult",
@@ -335,6 +389,7 @@
       "id": "roguery_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.fence_pay_mult",
@@ -347,6 +402,7 @@
       "id": "roguery_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.lift_mult",
@@ -359,6 +415,7 @@
       "id": "roguery_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.name_range_mult",
@@ -376,6 +433,7 @@
       "id": "roguery_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "roguery.job_reward_add",

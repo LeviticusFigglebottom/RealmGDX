@@ -1,0 +1,46 @@
+{
+ "format": "realm-score/1",
+ "id": "holy",
+ "title": "The Stone at the Wayside",
+ "about": "a shrine or a chapel: home in long notes, sung; one line, then two in fifths, then three",
+ "seed": 41,
+ "tonic": "D",
+ "mode": "dorian",
+ "meter": "4/4",
+ "bpm": 88,
+ "room": "church",
+ "lufs": -22,
+ "style": "organum",
+ "form": "A (one voice) A (in fifths) B (three parts) A (all, with organ) amen",
+ "players": {
+  "high": {"instrument": "choir", "role": "lead", "octave": 4, "pan": 0.05, "gain": 0, "far": 1.3},
+  "mid": {"instrument": "choir", "role": "second", "octave": 4, "pan": -0.3, "gain": -2, "far": 1.3},
+  "deep": {"instrument": "low_choir", "role": "second", "octave": 4, "pan": -0.1, "gain": -1, "far": 1.3},
+  "organ": {"instrument": "organ", "role": "pad", "octave": 3, "pan": 0, "gain": -9},
+  "low": {"instrument": "low_choir", "role": "bass", "octave": 3, "pan": 0.1, "gain": -2, "far": 1.3},
+  "bell": {"instrument": "great_bell", "role": "colour", "octave": 3, "pan": -0.4, "gain": -15, "far": 1.8}
+ },
+ "figures": {"toll": "1w | -w | -w | -w"},
+ "sections": {
+  "A": {
+   "bars": 8,
+   "tune": "(1h 5) | 5w | (6h 5) | 3w /? | (2h 3) | (4h. 3q) | 2w | 1w /",
+   "org": "(1h 1) | 1w | (2h 1) | 6,w | (5,h 6,) | (7,h. 6,q) | 5,w | 1w /",
+   "pedal": "1w | 1w | 1w | 1w | 1w | 1w | 1w | 1w"
+  },
+  "B": {
+   "bars": 8,
+   "tune": "(5h 1') | (7h 6) | 5w | (4h 5) | (6h. 5q) | (4h 3) | 2w | 2w /?",
+   "second": "(3h 1) | (2h 4) | 3w | (2h 3) | (4h. 3q) | (2h 1) | 7,w | 7,w /?",
+   "bass": "1h 4, | 5,h 4, | 1w | 7,h 1 | 4,h 4, | 7,h 1 | 5,w | 5,w /?"
+  },
+  "amen": {"bars": 4, "tune": "(3h 4) | 2w | 1w | 1w /", "second": "(1h 1) | 7,w | 1w | 1w /", "bass": "1h 4, | 5,w | 1,w | 1,w /", "pedal": "1h 4, | 5,w | 1w | 1w"}
+ },
+ "order": [
+  {"sec": "A", "high": "tune", "bell": "%toll-", "dyn": "mp"},
+  {"sec": "A", "mark": "A2", "high": "tune", "deep": "org", "dyn": "mf"},
+  {"sec": "B", "high": "tune", "mid": "second", "low": "bass", "dyn": "mf"},
+  {"sec": "A", "mark": "A3", "high": "tune", "deep": "org", "organ": "pedal", "bell": "%toll", "dyn": "f"},
+  {"sec": "amen", "high": "tune", "mid": "second", "low": "bass", "organ": "pedal", "dyn": "mp", "rit": 0.7}
+ ]
+}

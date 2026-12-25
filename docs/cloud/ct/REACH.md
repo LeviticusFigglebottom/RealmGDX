@@ -55,7 +55,11 @@ crisis rows with what the keeper says.
 | arena: the day's bill, betting with a margin, team and beast bouts, unarmed nights, the named champion, a round-by-round duel, prizes, sponsor, title | - | W* | test_town_arena (56) |
 | A town's rhythm: market days, rest days, feasts, curfew, bells, the watch | W (bells on the HUD; market-day hours; feast and stall choices) | W* | test_town_sizes |
 | Towns by size, nothing in every town, reasons from the world | W (seven in Belorgard) | W* (a city 30+ of 37) | test_town_sizes (30 towns a tier), test_town_city_walk CW1 |
-| Own a business: buy, found, staff, rival, levy | W | W* | test_town_own (50), test_town_own_card (17) |
+| Own a business: buy, found, staff, rival, levy | W (a founded one is a stall by the market cross, with whoever is hired behind it) | W* | test_town_own (50), test_town_own_card (17), test_town_own_week (12: founded, staffed, two weeks, saved, by keys) |
+| Homes one walks into (P50) and rooms behind six trade houses (V45) | W | W* (homes) | test_town_home_journey, test_town_trade_rooms, test_town_home_country |
+| Market day's three traders from away (A110) | W | - | test_town_market_day |
+| Work one person gives by talk: guild clerk, temple sister, lord (G136) | W | - | test_town_givers |
+| A shrine's blessing, with a number and an end (A48) | W | W* | test_town_blessing_live |
 | Save inside, come back after a siege | W | W* | TJ15, CW4-CW6 |
 | No two of a kind alike in ten | - | H | CW7 |
 
@@ -67,7 +71,7 @@ every player). The proofs walk the generated city of seed 5 (Quenarbrook, 607 m 
 - **Region off (still the default) the walked world is Belorgard, a village.** Towns and cities are met with the region on.
 - No journey sees an army besiege a town it walks: a Chronicle siege is proved through TownLife without the walked world
   (`test_town_crises`); the city walk meets a fire lit in the Chronicle.
-- Interiors: a business is used at its door (or, in Belorgard, at a spot inside the Flagon and the yards). Rooms to
-  walk into are cloud S's blueprints and the PC's to build; the card is the counter.
+- Interiors: Belorgard's trade houses and lived-in cottages have rooms; in the country the ordinary houses have, and a
+  business there is used at its door.
 - Buffs this lane gives (`haggled`, `drilled`, `blessed`, `inspired`...) are read by this lane's own parts (prices,
   the arena); other systems do not read them yet.

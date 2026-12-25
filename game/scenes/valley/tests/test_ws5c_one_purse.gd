@@ -110,6 +110,7 @@ func _run() -> void:
 	u.check(_all(r0, 120), "FRESH: 120 cp on all six readings, and Belorgard's ledger holds the same for the player's Person", str(r0))
 
 	# ---- wanted for the granary's arson (the card), the watch takes the warrant ----
+	preload("res://tests/life/life_journey.gd").dry_sky(lv)      # this is of fire and fines, not of rain
 	for i in 40:                        # pressed when the HUD offers the granary: somebody nearer has the key first
 		_stand(lv, Vector2(ValleyDeeds.GRANARY_POS.x - 5.0 + 0.7 * float(i % 4), ValleyDeeds.GRANARY_POS.z + 1.0))
 		await _settle(2)

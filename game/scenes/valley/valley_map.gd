@@ -33,7 +33,13 @@ const ALL_13_STRUCTURES: Array[StringName] = [
 ## The town a journey arrives in is Belorgard wherever a player reads its name, whatever the Chronicle of this world
 ## calls it ("recorded_name": ids, saves, digests and the ledger keep that one).
 const HOME_NAME := "Belorgard"
+## With the wide country off the one other village a traveller can stand in is Halungard (F7, "Halungard Uplands", two hours by
+## the valley road): the roster's upland town goes by that name then, so that nobody hears two names for one place.
+const UPLAND_KEY := "north_upland"
+const UPLAND_NAME := "Halungard"         # RealmTravelSignpost.HAMLET_PLACE_NAME
 const TWIN_NAME := "Far Belorgard"       # another town the Chronicle itself calls Belorgard (ChronicleFormat.tell_twin)
+
+const UPLAND_SLOT := 2                   # HAMLET_SLOTS' north_upland
 
 ## Canonical 2x2 km placement of the 4 valley hamlets + 2 wilderness/dungeon biome zones.
 const HAMLET_SLOTS := [
@@ -181,6 +187,11 @@ func build_from_chronicle(chronicle: Object, focus_settlement_id: int = 0) -> vo
 	for s in all_setls:
 		if s is Dictionary and String((s as Dictionary).get("name", "")) == HOME_NAME and int((s as Dictionary)["id"]) != hub_id:
 			ChronicleFormat.twin_town = [HOME_NAME, TWIN_NAME]
+	ChronicleFormat.upland_town = []
+	if not DataRoot.country_on() and picked.size() > UPLAND_SLOT and String(picked[UPLAND_SLOT].get("name", "")) not in ["", String(picked[0].get("name", ""))]:
+		ChronicleFormat.upland_town = [String(picked[UPLAND_SLOT]["name"]), UPLAND_NAME]
+		if String(picked[UPLAND_SLOT]["name"]) == HOME_NAME:
+			ChronicleFormat.twin_town = []
 
 	for i in HAMLET_SLOTS.size():
 		var slot_def: Dictionary = HAMLET_SLOTS[i]
@@ -192,7 +203,7 @@ func build_from_chronicle(chronicle: Object, focus_settlement_id: int = 0) -> vo
 			"key": String(slot_def.key),
 			"kind": "hamlet",
 			"settlement_id": sid,
-			"name": HOME_NAME if i == 0 else ChronicleFormat.tell_twin(sname),
+			"name": HOME_NAME if i == 0 else (UPLAND_NAME if i == UPLAND_SLOT and not DataRoot.country_on() else ChronicleFormat.tell_twin(sname)),
 			"recorded_name": sname,
 			"pos_m": slot_def.pos_m,
 			"biome": slot_def.biome,
@@ -365,6 +376,11 @@ func hub_hamlet() -> Dictionary:
 
 func hub_settlement_id() -> int:
 	return int(hamlets[0]["settlement_id"]) if not hamlets.is_empty() else ((3 << 56) | 1)
+
+
+## The Chronicle's settlement behind Halungard (0 without one).
+func upland_settlement_id() -> int:
+	return int(hamlets[UPLAND_SLOT]["settlement_id"]) if hamlets.size() > UPLAND_SLOT else 0
 
 
 func hamlet_by_settlement(settlement_id: int) -> Dictionary:

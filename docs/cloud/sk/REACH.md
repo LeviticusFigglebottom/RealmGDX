@@ -49,3 +49,5 @@ at least one live number per skill, the other side as the planted fault, and sav
    (side a, side b) with the chosen one marked by shape and word, not colour only; the summary's free points with
    + buttons (`raise_attribute`, `add_focus`); "what changed" as a short list. Look wanted: an old ledger or a
    training-yard board, upright text, the culture skin.
+
+The acts of every skill (what a perk by level 50 lets him do that he could not): [ACTS.md](ACTS.md).

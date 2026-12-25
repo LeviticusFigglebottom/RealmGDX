@@ -35,6 +35,9 @@
     "army_near": "A host of {troops} men of {owner} under {leader} marches on {goal}, {dist} from {valley}.",
     "levy": "{count} of {valley}'s men and women marched with the levy of {realm} ({troops} under arms of {realm_pop} souls, {share}): {names}.",
     "levy_ongoing": "{count} of {valley}'s men and women are away with the levy of {realm} ({troops} under arms of {realm_pop} souls, {share}): {names}.",
+    "levy_nobody_known": "none of them from the stalls and workshops",
+    "levy_stayed": "{names} were called too and stay at their stalls: a town that must eat keeps its market.",
+    "levy_stayed_one": "{names} was called too and stays at the stall: a town that must eat keeps its market.",
     "levy_return": "The levy of {realm} is home after {days} days. {returned}",
     "levy_return_whole": "{names} came back whole.",
     "levy_return_hurt": "{names} came back hurt.",
@@ -42,6 +45,8 @@
     "refugees_captured": "Refugees from {place}, taken by {owner}: families with handcarts on the road to {valley}, {dist} away.",
     "refugees_sacked": "{place} burns. Refugees with nothing are on the road to {valley}, {dist} away.",
     "refugees_besieged": "People slip out of besieged {place} at night and come to {valley}, {dist} away.",
+    "refugees_fighting": "There is fighting on the roads, and people from {place} have not waited for it. They come to {valley}, {dist} away, with what they could carry.",
+    "refugees_wild": "People from {place} have left their farms to the woods. They come to {valley}, {dist} away, and want walls and company at night.",
     "refugees_famine": "Hungry folk from {place}, where the granaries are empty, beg at {valley}'s gate.",
     "battle_open": "{realm}'s host of {troops} under {leader} meets {enemy_troops} of {enemy} under {enemy_leader} by {valley}. Slice of {troops} vs {enemy_troops}: {n} vs {m} here.",
     "battle_won": "{realm} holds the field by {valley}: of our {n}, {lost} fell or fled; of their {m}, {their_lost}. {enemy} falls back with {enemy_after} of {enemy_troops}; {realm}'s host is {after} of {troops}.",
@@ -54,6 +59,7 @@
     "levy_fell": "They say {name} fell with the levy of {realm}. There is an empty place at the table, and the chapel will bury an empty grave.",
     "levy_hurt": "{name} is back from the levy, limping, and will not talk about it.",
     "levy_marched": "{name} went with the levy of {realm}; the house is quiet without them.",
+    "levy_stayed": "{name} was called to the levy of {realm} and stays behind the counter. {valley} must eat, so the market keeps three of its stalls whatever the war wants.",
     "battle_fell": "They say {name} fell in the battle by {valley}, with the host of {realm}; they carried the body off the field."
   }
 }

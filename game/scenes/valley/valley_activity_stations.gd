@@ -46,6 +46,7 @@ const STATION_STATE_TAG := 0x6B00000000000000
 const DECREES_OPEN := "realm_decrees"
 const DECREES_BACK := "decrees_back"
 const WAR_STANDS := "war_stands"         # cloud U: "How does the war stand?" (WarStands), on a card of the campaign's
+const ENVOYS_OPEN := "envoys"           # cloud U: gifts and pacts (EnvoyDesk), on a card of the campaign's
 const DECREE_PREFIX := "decree_"
 ## Plots against the ruler (PlotDesk, SIM_CONTRACT §20.12): a third page of choices at the map-table.
 const PLOTS_OPEN := "realm_plots"
@@ -250,6 +251,19 @@ const STATION_SPECS: Array[Dictionary] = [
 ## holds and went on a horse nobody rides: the player's own horse (ValleyMounts) wears no shoe and no going asks for one,
 ## so there is nothing real to sell. The simulator keeps them for the node on its own.
 const NOT_IN_A_JOURNEY: Array[String] = ["fit_winter_calkins"]
+
+## What practice at a station takes and teaches in a journey (S12: the cards said so, and nothing changed). minutes: on
+## the one clock, through ValleySkillLessons (the path a shift and a grooming take). use: a blow at the post, recorded by
+## WeaponSkills as one on a training dummy, whose own limits hold. source: a use of the skill book, once a day per bound.
+const PRACTICE: Dictionary = {
+	"perfect_parry": {"minutes": 20, "use": "parry"},
+	"riposte_strike": {"minutes": 20, "use": "riposte"},
+	"directional_drill": {"minutes": 20, "use": "light_hit"},
+	"pick_wardlock_pin": {"minutes": 10, "bound": "pin", "source": "practice:pin"},
+	"test_spool_tension": {"minutes": 10, "bound": "feel", "source": "practice:feel"},
+	"disarm_crossbow_trap": {"minutes": 20, "bound": "trap", "source": "practice:trap"},
+	"test_charge_gait": {"minutes": 30, "bound": "ring", "source": "riding:ring"},
+}
 
 const FORMATION_CYCLE: Array[String] = ["shield_wall", "wedge_charge", "ambush_crescent"]
 const SPARRING_ARCS: Array[String] = ["HIGH", "LEFT", "RIGHT", "THRUST"]
@@ -950,6 +964,7 @@ func perform_station_action(station_id: String, action_id: String, slot_id: int 
 	if _session != null and act_id in NOT_IN_A_JOURNEY:
 		return {"ok": false, "error": "not_offered", "reason_text": "The farrier shoes the horses of the coach road, and has none of yours in hand."}
 
+	var arm := _practice_arm(sid, slot_rec, act_id)       # before the drill takes the next weapon off the rack
 	var hush := _session != null and _sound_bank != null and is_instance_valid(_sound_bank)
 	if hush:
 		_sound_bank.captions_hushed = true
@@ -976,6 +991,9 @@ func perform_station_action(station_id: String, action_id: String, slot_id: int 
 			AudioServer.set_bus_mute(0, true)
 		return result
 
+	var learned := _practise(sid, act_id, arm)
+	if learned != "":
+		result["detail"] = "%s %s" % [String(result.get("detail", "")), learned]
 	primary_cue = String(result.get("audio_cue", "ui_notice_chime"))
 	badge_text = String(result.get("badge", st_id.to_upper()))
 	detail_text = String(result.get("detail", ""))
@@ -1018,6 +1036,56 @@ func perform_station_action(station_id: String, action_id: String, slot_id: int 
 		_refresh_modal()
 
 	return receipt
+
+
+## The weapon family a blow at the post trains: the drill's is the next waster off the rack (the one it names); the parry's
+## and the answer's is the weapon in the player's hand, or the last waster when the hand holds none that fences.
+func _practice_arm(sid: int, slot_rec: Dictionary, act_id: String) -> String:
+	if _session == null or String((PRACTICE.get(act_id, {}) as Dictionary).get("use", "")) == "" or _session.progression == null:
+		return ""
+	var ws := _session.progression.weapon_skills
+	var rack := int(slot_rec["sparring_weapon_idx"])
+	if act_id == "directional_drill":
+		return ws.resolve_skill_family(SPARRING_WEAPONS[(rack + 1) % SPARRING_WEAPONS.size()])
+	var lv := get_parent()
+	if lv is LivingValley and (lv as LivingValley).local_slot == sid:
+		var held := ws.resolve_skill_family(ValleySkillsLife.weapon_key(lv))
+		if held != "" and held != "ranged":
+			return held
+	return ws.resolve_skill_family(SPARRING_WEAPONS[rack % SPARRING_WEAPONS.size()])
+
+
+## Practice done: its minutes are owed to the clock and what it teaches goes to the skill's owner. Returns the line that
+## says what was learned ("" when nothing was, or outside a journey).
+func _practise(sid: int, act_id: String, arm: String) -> String:
+	var pr: Dictionary = PRACTICE.get(act_id, {})
+	var bl := ValleySkillLessons.of(_session) if _session != null and not pr.is_empty() else null
+	if bl == null:
+		return ""
+	var skill := ""
+	if pr.has("use"):
+		bl.owe_minutes(sid, int(pr["minutes"]))
+		var got := _session.progression.weapon_skills.record_combat_use(sid, arm, String(pr["use"]), {"target_kind": "training_dummy"})
+		skill = arm if int(got.get("xp_gained", 0)) > 0 else ""
+	var book := LoreSk.book(_session)
+	if pr.has("source") and bl.practise(sid, String(pr["bound"]), int(pr["minutes"])) and book != null:
+		var did := book.use(sid, String(pr["source"]))
+		skill = String(did.get("skill", "")) if float(did.get("gained", 0.0)) > 0.0 else ""
+	var word := book.word("skills", skill, "work") if book != null and skill != "" else ""
+	return ScreenWords.w("screen.practice.learned", {"skill": word}) if word != "" else ""
+
+
+## A practice button's hint: how long it takes, and that it teaches nothing (more today) where that is so.
+func _practice_hint(sid: int, act_id: String, hint: String) -> String:
+	var pr: Dictionary = PRACTICE.get(act_id, {})
+	if _session == null or pr.is_empty():
+		return hint
+	var out := "%s. %s" % [hint, ScreenWords.w("screen.practice.takes", {"n": int(pr["minutes"])})]
+	if pr.has("use") and not _session.progression.weapon_skills.post_teaches(sid, _practice_arm(sid, ensure_slot_initialized(sid), act_id), String(pr["use"])):
+		out += " " + ScreenWords.w("screen.practice.post_spent")
+	if pr.has("bound") and not bool(ValleySkillLessons.of(_session).bound_check(sid, String(pr["bound"]))["ok"]):
+		out += " " + ScreenWords.w("screen.practice.day_spent")
+	return out
 
 
 func _calm_combat_pair(sid: int, dummy_sid: int) -> void:
@@ -1442,10 +1510,14 @@ func _realm_tiles(slot_id: int) -> Array[Dictionary]:
 		var d: Dictionary = d_v
 		held.append("%s (%s left)" % [_said(String(d.get("kind_token", ""))), VoiceWords.count(int(d.get("days_left", 0)), "day")])
 	var dec := ", ".join(held) if not held.is_empty() else "none"
-	return [
+	var war := ValleyService.war_word_of(_session)
+	var near: Array[Dictionary] = []
+	if war != "":
+		near.append({"k": ValleyService.W("near.fact"), "v": war})
+	return near + [
 		{"k": "The treasury", "v": "%s, taxes at %.0f in the hundred" % [VoiceWords.money(int(float(rs.get("treasury", 0.0)))), float(rs.get("tax_rate", 0.0)) * 100.0]},
 		{"k": "The realm", "v": "%d under arms · %s · decrees in force: %s" % [int(rs.get("army_troops", 0)), VoiceWords.count(int(rs.get("wars", 0)), "war"), dec]},
-	]
+	] as Array[Dictionary]
 
 
 ## §20.12: the session's PlotDesk (null without a Chronicle that takes plots).
@@ -1743,12 +1815,15 @@ func _ensure_modal_built() -> void:
 func _on_card_choice(choice_id: String) -> void:
 	if not is_modal_open() or not _by_id.has(_active_station_id):
 		return
-	if choice_id == WAR_STANDS:
+	if choice_id == WAR_STANDS or choice_id == ENVOYS_OPEN:
 		var asked := _active_slot_id
 		close_station(true)
 		var wc: Node = get_parent().get_node_or_null(ValleyWarCampaign.NODE_NAME)
 		if wc is ValleyWarCampaign:
-			(wc as ValleyWarCampaign).show_stands(asked)
+			if choice_id == WAR_STANDS:
+				(wc as ValleyWarCampaign).show_stands(asked)
+			else:
+				(wc as ValleyWarCampaign).show_envoys(asked)
 		return
 	if choice_id == DECREES_OPEN or choice_id == DECREES_BACK:   # P5: the map-table's realm decrees page
 		ensure_slot_initialized(_active_slot_id)["decree_mode"] = choice_id == DECREES_OPEN
@@ -1951,7 +2026,7 @@ func _refresh_modal() -> void:
 			var a_id := String(ad.get("id", ""))
 			if _session != null and a_id in NOT_IN_A_JOURNEY:
 				continue
-			var a_hint := String(ad.get("hint", ""))
+			var a_hint := _practice_hint(_active_slot_id, a_id, String(ad.get("hint", "")))
 			var a_on := true
 			if a_id == "groom_destrier" and _groom_bound() != null and not bool(_groom_bound().bound_check(_active_slot_id, "groom")["ok"]):
 				a_on = false            # groomed today: the button says when it can be done again
@@ -1960,6 +2035,8 @@ func _refresh_modal() -> void:
 		if desk != null:
 			choices.append({"id": DECREES_OPEN, "text": "Realm decrees", "hint": "Taxes, peace and war, the levy, the walls", "enabled": true})
 			choices.append({"id": WAR_STANDS, "text": ValleyWarCampaign.words("stands.choice"), "hint": ValleyWarCampaign.words("stands.choice_hint"), "enabled": true})
+			if desk.is_ruler(_active_slot_id):
+				choices.append({"id": ENVOYS_OPEN, "text": ValleyWarCampaign.words("envoys.choice"), "hint": ValleyWarCampaign.words("envoys.choice_hint"), "enabled": true})
 		if pdesk != null:
 			var ruler := pdesk.is_ruler(_active_slot_id)
 			choices.append({"id": PLOTS_OPEN, "text": pdesk.text("plot.page.open.ruler" if ruler else "plot.page.open"),
@@ -1980,7 +2057,7 @@ func _refresh_modal() -> void:
 	_presenter.present({
 		"title": String(spec["title"]),
 		"subtitle": ("%s, the village green" % place) if place != "" else String(spec["sim_label"]),
-		"body": (refusal if refusal != "" else "Your word goes out under the seal. Each decree holds for its season at its price; several may hold together, one of each kind.") if desk != null and bool(slot_rec.get("decree_mode", false)) else (String(spec["motto"]) if not leads_nobody else ScreenWords.w("screen.council_table.nobody")),
+		"body": (refusal if refusal != "" else "Your word goes out under the seal. Each decree holds for its season at its price; several may hold together, one of each kind.") if desk != null and bool(slot_rec.get("decree_mode", false)) else (String(spec["motto"]) if not leads_nobody else ScreenWords.w("screen.council_table.ruler" if desk != null and desk.is_ruler(_active_slot_id) else "screen.council_table.nobody")),
 		"facts": facts,
 		"notice": notice,
 		"choices": choices,
@@ -2052,6 +2129,8 @@ func export_state_dict() -> Dictionary:
 func import_state_dict(d: Dictionary) -> Dictionary:
 	if not (d is Dictionary):
 		return {"ok": false, "error": "state_not_dict"}
+	if d.get("state_tag_i64") is int:       # the loader has decoded the whole save already (SP's S25): its big numbers stand bare
+		d = RealmRng.encode_json_safe(d, true) as Dictionary
 	var outer_only: Dictionary = {}
 	for k: Variant in d.keys():
 		if String(k) != "sub_sims":

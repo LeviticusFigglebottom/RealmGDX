@@ -10,17 +10,17 @@ extends SceneTree
 ##   J4  its world operation: the barter ring was built by `post_ring`, an op the theme declares as data
 ##       (structures/ops.json), registered as data-defined and run with voxels written
 ##   J5  barter: walking up to the ring the interact key offers the keeper's words; pressing it opens the card; the
-##       card's first button trades goods for goods at the live Chronicle's worth: the goods move, no currency is
-##       exchanged, the purse and the Chronicle are untouched
+##       card's first open button trades goods for goods at the live Chronicle's worth: whole goods move, no currency
+##       is exchanged, the purse and the Chronicle are untouched
 ##   J6  its quest: at the bone lodge the interact key opens the keeper's card; its button takes the clan's work into
-##       the journal, titled in the theme's words
+##       the journal, titled in the theme's words (its own work, quests/work.json)
 ##   J7  a quick save keeps the theme and the bartered goods; a fresh session loading it gets both back
 ##   J8  the default theme ships no world_sites, exchange rule, town words or cast: nothing of this applies to it
 ##   J9  the valley's market under the theme's barter rule: the stall card's button buys with goods, a sale pays goods;
 ##       the coin purse does not move
 ##   J10 its people: the valley cast renamed by the theme's people/names.json, kin named by its name rules
-##   J11 its words: the dialogue grammar layered over the default's (greetings are the theme's), the town's board
-##       prompt re-worded by words/town.json
+##   J11 its words: the dialogue grammar layered over the default's (greetings are the theme's); the default town's
+##       board, which the theme's town.json does not list, is not offered where it stands (planted: with the list off it is)
 ##   godot --headless --path game --script res://themes/tests/test_b5_second_theme_journey.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -39,13 +39,14 @@ func _frames(n: int) -> void:
 
 
 func _walk_to(v: LivingValley, s: Dictionary) -> void:
-	# Stands the player just outside the site's footprint, facing it (test placement; the key and buttons are the player's).
-	var c: Vector3 = s.pos
-	var half: Vector2 = s.half
-	var at := Vector3(c.x, 0.0, c.z + half.y + 1.2)
+	# Stands the player a step outside the keeper's spot, facing it (test placement; the key and buttons are the player's).
+	var c: Vector3 = (v.get_node(ThemeSites.NODE_NAME) as ThemeSites).spot_of(s)
+	var away := Vector3(c.x - s.pos.x, 0.0, c.z - s.pos.z)
+	away = away.normalized() if away.length() > 0.5 else Vector3(0.0, 0.0, 1.0)
+	var at := c + away * 1.2
 	at.y = v.world.ground_y_at(at.x, at.z) + 0.1
 	v.player_actor.global_position = at
-	v.player_actor.face_yaw = PI   # +Z -> facing -Z, toward the site
+	v.player_actor.face_yaw = atan2(-away.x, -away.z)
 	await _frames(2)
 
 
@@ -84,6 +85,25 @@ func _go() -> void:
 	var btn := menu.find_child("ThemeSelectButton_%s" % theme_id, true, false) as Button
 	u.check(btn != null and menu.registered_theme_ids().has(theme_id) and menu.registered_theme_ids()[0] == ThemeData.DEFAULT_ID,
 		"J1: New Journey's Setting row offers the data theme '%s' (default first)" % theme_id, menu.registered_theme_ids())
+	# Only a setting with a world of its own is offered; one without is registered (its saves load) and has no button.
+	var worldless := menu.registered_theme_ids().filter(func(id: String) -> bool: return not ThemeRegistry.has_world(id))
+	u.check(menu.offered_theme_ids().has(theme_id) and worldless.all(func(id: String) -> bool: return menu.find_child("ThemeSelectButton_%s" % id, true, false) == null),
+		"J1: a registered setting without a world is not offered", [menu.registered_theme_ids(), worldless])
+	var planted: Dictionary = menu.theme_registry.get_pack(theme_id).duplicate(true)
+	planted["id"] = "t_nowhere"
+	planted.erase("registry_sha256")
+	var put := menu.theme_registry.register_pack(planted)
+	menu._rebuild_wizard_step_body()
+	u.check(bool(put.get("ok", false)) and menu.registered_theme_ids().has("t_nowhere") and menu.find_child("ThemeSelectButton_t_nowhere", true, false) == null
+		and menu.find_child("ThemeSelectButton_%s" % theme_id, true, false) != null, "J1 planted: a theme put in without a world gets no button", put)
+	menu.theme_registry.unregister_pack("t_nowhere")
+	var kept: Dictionary = menu.theme_registry.get_pack(theme_id).duplicate(true)
+	menu.theme_registry.unregister_pack(theme_id)
+	menu._rebuild_wizard_step_body()
+	u.check(menu.offered_theme_ids().size() == 1 and menu.find_child("SettingRow", true, false) == null, "J1: with one setting left the row is not shown", menu.offered_theme_ids())
+	menu.theme_registry.register_pack(kept)
+	menu._rebuild_wizard_step_body()
+	btn = menu.find_child("ThemeSelectButton_%s" % theme_id, true, false) as Button
 	if btn != null:
 		btn.pressed.emit()
 	u.check(menu.active_theme_id == theme_id and menu.schema_config.theme_id == theme_id and btn != null and btn.button_pressed,
@@ -131,23 +151,27 @@ func _go() -> void:
 		return
 	var own_types := {}
 	var all_built := true
-	for s: Dictionary in ts.sites:
+	# A place of the town plan itself (`stands_at`) was built with the town; the others are the theme's world_sites.
+	# Of places that take turns on one ground (`when`) only those that stand now are looked at.
+	var raised := ts.sites.filter(func(s: Dictionary) -> bool: return not (s.spec as Dictionary).has("stands_at"))
+	var standing := raised.filter(func(s: Dictionary) -> bool: return bool(s.on))
+	for s: Dictionary in raised:
 		var tid := String(s.type)
 		all_built = all_built and int(s.build.voxels_written) > 0 and theme_types.has(tid)
 		var in_default := default_types is Dictionary and str((default_types as Dictionary).get("types", {})).contains("\"%s\"" % tid)
 		if theme_types.has(tid) and not in_default:
 			own_types[tid] = true
 	var apart := true
-	for i in ts.sites.size():
-		for j in range(i + 1, ts.sites.size()):
-			var a: Dictionary = ts.sites[i]
-			var b: Dictionary = ts.sites[j]
+	for i in standing.size():
+		for j in range(i + 1, standing.size()):
+			var a: Dictionary = standing[i]
+			var b: Dictionary = standing[j]
 			if Rect2(Vector2(a.pos.x, a.pos.z) - a.half, a.half * 2.0).intersects(Rect2(Vector2(b.pos.x, b.pos.z) - b.half, b.half * 2.0)):
 				apart = false
-	u.check(all_built and own_types.size() >= 3 and apart, "J3: %d places stand apart, built with voxels; %d are the theme's own building types %s" % [ts.sites.size(), own_types.size(), str(own_types.keys())])
+	u.check(all_built and own_types.size() >= 3 and apart, "J3: %d places stand apart, built with voxels; %d are the theme's own building types %s" % [standing.size(), own_types.size(), str(own_types.keys())])
 	var clear := true
 	var land: ValleyLandscapeBuilder = v.world.landscape
-	for s: Dictionary in ts.sites:
+	for s: Dictionary in standing:
 		clear = clear and land._is_building_clear(s.pos.x, s.pos.z) and land._query_road_info(s.pos.x, s.pos.z).x > 0.0
 	u.check(clear, "J3: every place is on clear ground, off the roads")
 
@@ -164,8 +188,9 @@ func _go() -> void:
 
 	# J5: barter
 	var ledger := ThemeSitesLedger.of(v.session)
-	var give0 := ledger.carried(0, "mammoth_hide")
-	var take0 := ledger.carried(0, "obsidian")
+	var carried0 := {}
+	for row: Dictionary in (ledger.pack().get("goods", {}) as Dictionary).get("items", []):
+		carried0[String(row.id)] = ledger.carried(0, String(row.id))
 	var coin0 := int(v.session.surfaces.coin_of(0)) if v.session.surfaces != null else -1
 	var hash0 := String(v.session.chronicle.call(&"state_hash"))
 	await _walk_to(v, ring)
@@ -176,17 +201,26 @@ func _go() -> void:
 	v.action_context_interact()
 	await _frames(2)
 	var card := ts.card()
-	var b0 := card.choice_button_at(0) if card != null else null
-	u.check(card != null and card.is_open() and b0 != null and not b0.disabled, "J5: the interact key opens the barter card with its trades")
+	var b0: Button = null
+	for i in 14:
+		var b := card.choice_button_at(i) if card != null else null
+		if b0 == null and b != null and not b.disabled and String(b.get_meta(&"choice_id", "")).begins_with("barter:"):
+			b0 = b
+	u.check(card != null and card.is_open() and b0 != null, "J5: the interact key opens the barter card with its trades")
 	if b0 != null:
 		b0.pressed.emit()
 	await _frames(2)
-	var give1 := ledger.carried(0, "mammoth_hide")
-	var take1 := ledger.carried(0, "obsidian")
 	var res := ts.last_result
+	var gid := String((res.get("given", {}) as Dictionary).get("id", ""))
+	var rid := String((res.get("received", {}) as Dictionary).get("id", ""))
+	var gave := float(carried0.get(gid, 0.0)) - ledger.carried(0, gid)
+	var got_n := ledger.carried(0, rid) - float(carried0.get(rid, 0.0))
+	var give1 := ledger.carried(0, "mammoth_hide")
 	var coin1 := int(v.session.surfaces.coin_of(0)) if v.session.surfaces != null else -1
-	u.check(bool(res.get("ok", false)) and is_equal_approx(give0 - give1, 1.0) and take1 > take0 and float(res.get("currency_exchanged", -1.0)) == 0.0,
-		"J5: the trade moved goods for goods (hide %.0f -> %.0f, obsidian %.2f -> %.2f), no currency" % [give0, give1, take0, take1], res)
+	u.check(bool(res.get("ok", false)) and gid != "" and rid != "" and gid != rid and gave >= 1.0 and got_n >= 1.0
+		and is_equal_approx(gave, roundf(gave)) and is_equal_approx(got_n, roundf(got_n))
+		and is_equal_approx(gave, float(res.given.qty)) and is_equal_approx(got_n, float(res.received.qty)) and float(res.get("currency_exchanged", -1.0)) == 0.0,
+		"J5: the trade moved whole goods for whole goods (%.0f %s for %.0f %s), no currency" % [gave, gid, got_n, rid], res)
 	u.check(coin0 == coin1 and String(v.session.chronicle.call(&"state_hash")) == hash0, "J5: the purse and the Chronicle are untouched by barter", [coin0, coin1])
 
 	# J6: its quest
@@ -204,10 +238,7 @@ func _go() -> void:
 	await _frames(2)
 	var entries: Array = v.session.quest_log.get_entries(0, "")
 	var got: Dictionary = entries.back() if entries.size() > before else {}
-	var themed_title := false
-	for pre: String in theme_titles:
-		if pre != "" and String(got.get("title", "")).begins_with(pre):
-			themed_title = true
+	var themed_title: bool = String(got.get("title", "")) != "" and (ThemeData.table("quests/work.json").get("works", []) as Array).any(func(w: Dictionary) -> bool: return String(w.title) == String(got.title))
 	u.check(p2.contains(String(lodge.keeper)) and w0 != null and bool(ts.last_result.get("ok", false)) and not got.is_empty() and themed_title,
 		"J6: at the lodge the keeper's button takes the clan's work into the journal: %s" % String(got.get("title", "")), ts.last_result)
 	card.dismiss()
@@ -257,12 +288,17 @@ func _go() -> void:
 	var line: String = gr.realise("greet.generic", {}, 11)
 	u.check(String(gr.get(&"theme_id")) == theme_id and ((greet_doc.symbols as Dictionary)["greet.generic"] as Array).has(line)
 		and gr.has_symbol("bark.fire.alarm"), "J11: the people's greeting is the theme's (\"%s\"); symbols it does not word are the default's" % line)
-	var town_words: Dictionary = (DataRoot.load_json("themes/%s/words/town.json" % theme_id) as Dictionary).get("words", {})
+	u.check(ThemeData.word("talk.farewell", "") == String(((DataRoot.load_json("themes/%s/words/town.json" % theme_id) as Dictionary).get("words", {}) as Dictionary).get("talk.farewell", "?")),
+		"J11: the town's words are the theme's: %s" % ThemeData.word("talk.farewell", ""))
 	v.player_actor.global_position = Vector3(ValleyDeeds.NOTICE_BOARD_POS.x, v.world.ground_y_at(ValleyDeeds.NOTICE_BOARD_POS.x, ValleyDeeds.NOTICE_BOARD_POS.z + 1.0) + 0.1, ValleyDeeds.NOTICE_BOARD_POS.z + 1.0)
 	v.player_actor.face_yaw = PI
 	await _frames(2)
-	var bp := v.interact_prompt()
-	u.check(bp == "[@interact] %s" % String(town_words.get("prompt.board", "?")), "J11: the town's board is offered in the theme's words: %s" % bp)
+	var board := func() -> bool: return v.interact_candidates().any(func(c: Dictionary) -> bool: return String(c.get("kind", "")) == "deeds_board")
+	u.check(not board.call(), "J11: where the default town has its board, this one offers none", v.interact_candidates())
+	var list: Variant = ThemeTown.doc()["offers"]
+	ThemeTown.doc().erase("offers")
+	u.check(board.call(), "J11 planted: without the theme's list of offers the board is back", v.interact_candidates())
+	ThemeTown.doc()["offers"] = list
 
 	# J7: save and load
 	var qs: Dictionary = v.action_quick_save(true)

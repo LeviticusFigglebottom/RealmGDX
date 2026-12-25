@@ -1,0 +1,124 @@
+{
+ "format": "realm-town-duty",
+ "schema_version": 1,
+ "doc": "Cloud PR part `duty` (game/world/townlife/parts/town_duty.gd, TownDuty): the day's work of one who serves a household (the way to begin \"Serve a Household\"). `roles` says which line of work a standing has; `lines` holds who gives the orders there (keys of data/ai/belorgard_residents.json, the first who lives in the town), the wage in coppers and the tasks, one a working day in turn. A task's step is a place (zone, anchor and index in data/ai/belorgard_places.json): `how` pass is done by going there, key by the interact key. Tokens: {boss} {lord} {name} {wage} {price} (a measure of grain in the market today). `goal` is the line over the hearts, at most 96 letters.",
+ "lord_tie": "liege",
+ "raise_every": 5,
+ "raise_by": 2,
+ "raise_max": 6,
+ "fame_done": 1,
+ "fame_missed": -2,
+ "missed_felt_max": 3,
+ "pass_reach_m": 6.0,
+ "key_reach_m": 3.0,
+ "standing_kind": "civic_service",
+ "roles": {"guard": "watch", "soldier": "watch", "official": "clerk", "laborer": "hand", "farmer": "hand", "herder": "hand", "fisher": "hand", "miner": "hand"},
+ "lines": {
+  "watch": {
+   "bosses": ["torwald_reed", "garren_pike", "lyra_fenwick"],
+   "find": "at the crossroads at first light, on the round by day, at the Flagon by evening",
+   "wage": 12,
+   "tasks": [
+    {"id": "east_round",
+     "order": "The east side today. The granary door, then the drill yard, then the shrine up the highroad. Look at the hinges and look at the faces, and come and tell me.",
+     "steps": [
+      {"at": ["granary", "door", 0], "how": "pass", "goal": "Walk the east round: go by the granary door.", "said": "The granary door is shut and the bar is whole. On to the drill yard."},
+      {"at": ["yard", "recruit", 1], "how": "pass", "goal": "Walk the east round: go by the drill yard.", "said": "Nobody in the yard who should not be. On to the shrine, up the highroad."},
+      {"at": ["shrine", "kneel", 0], "how": "pass", "goal": "Walk the east round: up the highroad to the wayside shrine.", "said": "The shrine's bowl has its coppers in it still. That is the round."}],
+     "report": "Nothing out of place from the granary to the shrine.",
+     "thanks": "Then folk slept for a reason. {wage} coppers, from {lord}'s chest."},
+    {"id": "west_round",
+     "order": "The west side. The Flagon's door, then the jetty, then the mill. If anyone is under the jetty, ask them kindly the first time.",
+     "steps": [
+      {"at": ["inn_bar", "door", 0], "how": "pass", "goal": "Walk the west round: go by the door of the Flagon.", "said": "The Flagon is loud and no more than loud. On to the jetty."},
+      {"at": ["jetty", "rod", 0], "how": "pass", "goal": "Walk the west round: go by the fishing jetty.", "said": "Nobody under the jetty. On to the mill."},
+      {"at": ["mill", "door", 0], "how": "pass", "goal": "Walk the west round: go by the mill door.", "said": "The mill door is latched. That is the round."}],
+     "report": "The Flagon, the jetty and the mill are as they should be.",
+     "thanks": "I like a dull report. {wage} coppers."},
+    {"id": "town_round",
+     "order": "Stay in the town. The forge, the well and the crossroads. Be seen: half of the work is being seen.",
+     "steps": [
+      {"at": ["forge", "stand", 0], "how": "pass", "goal": "Be seen in the town: go by the forge.", "said": "The smith nods. The fire is where a fire should be. On to the well."},
+      {"at": ["well", "stand", 0], "how": "pass", "goal": "Be seen in the town: go by the well.", "said": "They stop talking at the well, and start again. On to the crossroads."},
+      {"at": ["crossroads", "watch_post", 1], "how": "pass", "goal": "Be seen in the town: stand at the watch's post at the crossroads.", "said": "You have been seen by everyone with eyes. That is the round."}],
+     "report": "I have been to the forge, the well and the crossroads.",
+     "thanks": "So I was told, by three people. {wage} coppers."}
+   ]
+  },
+  "clerk": {
+   "bosses": ["rowan_ash", "ser_aldric"],
+   "find": "at the granary by day, at the Flagon by evening",
+   "wage": 12,
+   "tasks": [
+    {"id": "granary_count",
+     "order": "Count the sacks at the granary, then go and see what a measure costs at the market. {lord} asks for both numbers, and only ever remembers one.",
+     "steps": [
+      {"at": ["granary", "tally", 0], "how": "key", "prompt": "Count the sacks", "goal": "Count the sacks at the granary's tally board.", "said": "You count twice and write it down once. Now the price at the market."},
+      {"at": ["market", "browse", 0], "how": "key", "prompt": "Write down the price of grain", "goal": "Write down the price of grain at the market's west stall.", "said": "A measure of grain is {price} today. You write it under the sacks."}],
+     "report": "The sacks are counted, and a measure stands at {price}.",
+     "thanks": "Neatly written. I shall read out the good half. {wage} coppers."},
+    {"id": "mill_count",
+     "order": "The miller says forty sacks and the granary says thirty-six. Look at the pile by the mill, then at the granary's board, and find me the four.",
+     "steps": [
+      {"at": ["mill", "sack_pile", 0], "how": "key", "prompt": "Count the miller's pile", "goal": "Count the sacks piled by the mill.", "said": "Forty, and four of them stand apart with a mark on. Now the granary's board."},
+      {"at": ["granary", "tally", 0], "how": "key", "prompt": "Read the tally board", "goal": "Read the tally board at the granary.", "said": "Four are chalked up as the miller's own due. Nobody stole anything; nobody told anyone either."}],
+     "report": "The four are the miller's own due. They stand on the board.",
+     "thanks": "An honest miller. {lord} will want it in writing. {wage} coppers."},
+    {"id": "notice_round",
+     "order": "A word to be carried: the tithe is counted this week, and what is not brought is written down. Say it at the well, at the forge and at the crossroads, and say it politely.",
+     "steps": [
+      {"at": ["well", "stand", 0], "how": "key", "prompt": "Give out the word on the tithe", "goal": "Carry the word on the tithe to the well.", "said": "They hear you out at the well, and say nothing until you have turned round. Now the forge."},
+      {"at": ["forge", "stand", 0], "how": "key", "prompt": "Give out the word on the tithe", "goal": "Carry the word on the tithe to the forge.", "said": "The smith says the tithe is always counted this week. Now the crossroads."},
+      {"at": ["crossroads", "watch_post", 0], "how": "key", "prompt": "Give out the word on the tithe", "goal": "Carry the word on the tithe to the crossroads.", "said": "You have said it to the road and everybody on it."}],
+     "report": "The word is given out: the well, the forge and the crossroads.",
+     "thanks": "And nobody threw anything? Good. {wage} coppers."}
+   ]
+  },
+  "hand": {
+   "bosses": ["wendel_marsh", "harl_tenpenny", "ser_aldric"],
+   "find": "in the wheat rows by day, at the market after noon",
+   "wage": 9,
+   "tasks": [
+    {"id": "seed_sack",
+     "order": "There's a sack of seed for us at the granary, by the cart bay. Bring it down to the end of the wheat rows and set it in the dry.",
+     "steps": [
+      {"at": ["granary", "cart_bay", 0], "how": "key", "prompt": "Shoulder the sack of seed", "goal": "Fetch the sack of seed from the granary's cart bay.", "said": "It is heavier than it looks. Now down to the wheat rows, east of the town."},
+      {"at": ["fields", "row", 0], "how": "key", "prompt": "Set the sack down", "goal": "Bring the sack of seed to the wheat rows, east of the town.", "said": "You set it on two stones, out of the wet."}],
+     "report": "The seed is by the rows, in the dry.",
+     "thanks": "That's a back's worth. {wage} coppers, and {lord} pays, so take it."},
+    {"id": "mill_sack",
+     "order": "The mill has our flour done. Fetch a sack and leave it at the Flagon's door; Marta's folk will take it in.",
+     "steps": [
+      {"at": ["mill", "sack_pile", 0], "how": "key", "prompt": "Shoulder a sack of flour", "goal": "Fetch a sack of flour from the mill, west of the town.", "said": "White to the elbows already. Now to the door of the Flagon."},
+      {"at": ["inn_bar", "sweep", 1], "how": "key", "prompt": "Set the sack down", "goal": "Bring the flour to the door of the Flagon.", "said": "You set it down inside the door, where it will be fallen over and so found."}],
+     "report": "The flour is at the Flagon.",
+     "thanks": "Then there's bread tomorrow. {wage} coppers."},
+    {"id": "yard_water",
+     "order": "Water for the drill yard. They sweat like horses and drink like them. Draw it at the well and carry it over.",
+     "steps": [
+      {"at": ["well", "stand", 0], "how": "key", "prompt": "Draw two buckets", "goal": "Draw two buckets at the well.", "said": "Two buckets, full to where they do not slop. Now the drill yard."},
+      {"at": ["yard", "recruit", 1], "how": "key", "prompt": "Set the buckets down", "goal": "Carry the water to the drill yard.", "said": "The buckets are empty before you have straightened your back."}],
+     "report": "The yard has its water.",
+     "thanks": "For an hour. {wage} coppers."}
+   ]
+  }
+ },
+ "words": {
+  "ask": "What is the day's work?",
+  "remind": "Tell me my work again.",
+  "first": "{lord} keeps you, and it falls to me to say what for. Come to me each working day; there is a wage in it.",
+  "none_today": "You've done your day. Go and be somebody else until morning.",
+  "rest": "Nothing today. It is a day of rest, and even {lord} keeps those.",
+  "missed_one": "You were not here yesterday. I said you were ill. Do not make me say it twice.",
+  "missed_more": "{days} I have looked for you. The town has begun to look for you too, and not kindly. Your place is still yours. The wage is for those who come.",
+  "late": "That was for another day, and somebody else has done it.",
+  "paid": "{boss} pays you {wage} coppers for the day's work.",
+  "raised": "{boss} says you have earned {more} more a day from now on.",
+  "notice_one": "{boss} looked for you yesterday, and did the asking quietly.",
+  "notice_more": "{boss} has looked for you {days} running. People have noticed.",
+  "goal_ask": "Ask {boss} for the day's work: {find}.",
+  "goal_ask_short": "Ask {boss} for the day's work.",
+  "goal_report": "The day's work is done. Tell {boss}.",
+  "place": "You keep your standing and your household. {boss} gives you the day's work for {lord}, and pays for it: look {find}. {horse}"
+ }
+}

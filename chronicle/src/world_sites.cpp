@@ -249,8 +249,10 @@ std::vector<PoiSiteRow> build_world_sites(const World& w, const std::string& kin
     };
 
     // 1. Real non-settlement Site rows already present in World::sites.
+    bool living_dens = false;                    // the dens are rows of their own (lairs.cpp): none is made up beside them
     for (const Site& s : w.sites) {
-        if (s.kind == SR_SETTLEMENT) continue;
+        if (s.kind == SR_LAIR) living_dens = true;
+        if (s.kind == SR_SETTLEMENT || (s.kind == SR_LAIR && !s.population)) continue;
         PoiSiteRow r;
         r.id = s.id;
         r.kind = s.kind;
@@ -266,7 +268,7 @@ std::vector<PoiSiteRow> build_world_sites(const World& w, const std::string& kin
         r.plan_seed = s.plan_seed ? s.plan_seed : (u32)sh(wseed, s.id, 1);
         switch (s.kind) {
         case SR_DUNGEON: r.poi_code = POI_CAVE_MOUTH; r.origin = DO_CAVE; r.depth_tier = clamp_depth(r.plan_seed, 1, 4); break;
-        case SR_LAIR: r.poi_code = POI_WILD_LAIR; r.depth_tier = clamp_depth(r.plan_seed, 1, 2); break;
+        case SR_LAIR: r.poi_code = POI_WILD_LAIR; r.depth_tier = s.population >= 12 ? 2 : 1; break;
         case SR_RUIN: r.poi_code = POI_RUINED_TOWER; break;
         case SR_SHRINE: r.poi_code = POI_STANDING_STONES; break;
         case SR_BATTLEFIELD: r.poi_code = POI_BATTLEFIELD; break;
@@ -536,7 +538,7 @@ std::vector<PoiSiteRow> build_world_sites(const World& w, const std::string& kin
         // 4b. Wild lair (depth_tier 1..2).
         if ((h >> 20) % 2 == 0) {
             PoiSiteRow lair;
-            lair.id = next_id();
+            lair.id = next_id();                 // (drawn also where it is not used: the other sites keep their ids)
             lair.kind = SR_LAIR;
             lair.poi_code = POI_WILD_LAIR;
             lair.depth_tier = clamp_depth(h >> 22, 1, 2);
@@ -547,7 +549,7 @@ std::vector<PoiSiteRow> build_world_sites(const World& w, const std::string& kin
             lair.src_settlement = s.id;
             lair.history.push_back({lair.since, SHC_MADE, EK_MONSTER_RAID, OCC_NONE, 0, 0});
             fill_spatial(w, lair);
-            all.push_back(std::move(lair));
+            if (!living_dens) all.push_back(std::move(lair));
         }
 
         // 4c. Ancient shrine (standing stones or wayshrine).

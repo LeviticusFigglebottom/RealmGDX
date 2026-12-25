@@ -162,3 +162,47 @@ def test_report_sections(tmp_path):
 
 def test_repo_passes_its_own_baseline():
     assert sl.main(["check"]) == 0
+
+
+# ---- H05: a debug-only action in a walked scene (photo mode took the next-spell key)
+
+H05_ACTIONS = ACTIONS + [act("spell_radial", ["KEY_TAB"]), act("debug_freecam", ["KEY_TAB"], "debug")]
+READ_BY_CONST = 'const PHOTO := &"debug_freecam"\nfunc _unhandled_input(event):\n\tif event.is_action_pressed(PHOTO):\n\t\tpass\n'
+
+
+def loose(tmp_path, text, actions=H05_ACTIONS, rel="game/ui/hud.gd"):
+    return sl.ungated_debug_reads(actions, tree(tmp_path, {rel: text}, actions))
+
+
+def test_debug_action_read_in_a_walked_scene_is_an_error(tmp_path, capsys):
+    found = loose(tmp_path, READ_BY_CONST)
+    assert [(f[1], f[2], f[3]) for f in found] == [(3, "debug_freecam", ["spell_radial"])]
+    base = tmp_path / "base.json"
+    base.write_text(json.dumps({"hidden": {}}))
+    assert sl.main(["--root", str(tmp_path), "--baseline", str(base), "check"]) == 1
+    assert "H05 game/ui/hud.gd:3" in capsys.readouterr().out
+
+
+def test_debug_action_read_by_name_and_through_a_helper(tmp_path):
+    assert loose(tmp_path, 'func f(event):\n\tif _action_pressed(event, &"debug_freecam"):\n\t\tpass\n')
+
+
+def test_gated_or_world_actions_are_fine(tmp_path):
+    line = 'func f(event):\n\tif _dev_shortcuts and _action_pressed(event, &"debug_freecam"):\n\t\tpass\n'
+    early = 'func f(event):\n\tif not _dev_shortcuts:\n\t\treturn\n\tif event.is_action_pressed(&"debug_freecam"):\n\t\tpass\n'
+    assert loose(tmp_path, line) == [] and loose(tmp_path, early) == []
+    world = [dict(a, context=["world", "debug"], default_keys=["KEY_MINUS"]) if a["id"] == "debug_freecam" else a for a in H05_ACTIONS]
+    assert loose(tmp_path, READ_BY_CONST, world) == []
+
+
+def test_a_gate_in_another_function_does_not_count(tmp_path):
+    text = 'func g():\n\tif not _dev_shortcuts:\n\t\treturn\n\n\nfunc f(event):\n\tif event.is_action_pressed(&"debug_freecam"):\n\t\tpass\n'
+    assert len(loose(tmp_path, text)) == 1
+
+
+def test_the_repository_has_none_and_the_old_photo_mode_is_caught():
+    actions = sl.load_actions()
+    assert sl.ungated_debug_reads(actions) == []
+    old = [dict(a, context="debug", default_keys=["KEY_TAB"]) if a["id"] == "debug_freecam_toggle" else a for a in actions]
+    found = sl.ungated_debug_reads(old)
+    assert any(f[0] == "game/ui/world_hud_orchestrator.gd" and f[3] == ["spell_radial"] for f in found)

@@ -459,7 +459,7 @@ def negative_cases(sc):
 # ------------------------------------------------------------------------------------------------ scratch root
 # Lightweight directories and individual source files read by config_lint + rules_ref when os.symlink is
 # unavailable (e.g. Windows without Developer Mode, WinError 1314). Avoids copying reference/, captures/, or builds.
-SCRATCH_COPY_DIRS = ("tools", "docs", os.path.join("chronicle", "tools"))
+SCRATCH_COPY_DIRS = ("tools", "docs", os.path.join("chronicle", "tools"), os.path.join("game", "scenes", "dungeon"))   # the last: config_lint L21 reads the hand-made places
 SCRATCH_COPY_FILES = (
     os.path.join("reference", "game", "world", "voxel_palette.gd"),
     os.path.join("reference", "game", "world", "flora.gd"),

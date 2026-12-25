@@ -167,6 +167,10 @@ func _read(rd: Dictionary, look: NpcLook) -> Dictionary:
 	out.role_ruler = String(look.recipe.get(&"role", "")) == "ruler"
 	FigureGarb.dress(self, look, kit if rd.get("kit_def", {}).is_empty() and rd.get("worn_kit", {}).is_empty() else &"own")
 	_face(look, hero)
+	var won: Dictionary = rd.get("body_marks", {})        # cloud SK: the scars his own fights left (BodyMarks)
+	if not won.is_empty():
+		out.face.marks = (out.face.marks as Array) + (won.face as Array)
+		out.wounds["chest_scar"] = bool(won.chest) or bool(out.wounds.get("chest_scar", false))
 	out.mats[&"skin"] = o.mat(&"skin", out.face.skin, VoxelPalette.Surface.SKIN)
 	if not bool(out.mats.has(&"trous")):
 		out.mats[&"trous"] = out.mats.get(&"skirt", out.mats.get(&"tunic", out.mats[&"skin"]))

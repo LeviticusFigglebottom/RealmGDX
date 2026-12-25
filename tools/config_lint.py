@@ -646,7 +646,12 @@ spawned = {r.get("species") for r in (DATA.get("monsters/spawn_rows.json") or {}
 for rel, o in DATA.items():
     if rel.startswith("biomes/") and isinstance(o, dict):
         spawned |= {r.get("species") for r in o.get("monsters", []) if isinstance(r, dict)}
-for s in sorted(species - spawned):
+# one that a place laid out by hand fields by name (`fielded_by: "dungeons"`): it has to stand in that place's own roster
+HAND_DIR = os.path.join(ROOT, "game", "scenes", "dungeon")
+HAND = " ".join(open(os.path.join(HAND_DIR, f), encoding="utf-8").read() for f in sorted(os.listdir(HAND_DIR)) if f.endswith(".gd"))
+HOUSED = {s for s, v in ((DATA.get("monsters/species.json") or {}).get("species", {})).items()
+          if isinstance(v, dict) and v.get("fielded_by") == "dungeons" and f'"{s}"' in HAND}
+for s in sorted(species - spawned - HOUSED):
     err(f"L21: species {s} has no biome monsters[] row and no monsters/spawn_rows.json row (never spawns)")
 
 # L22-L24: text (theme grammar symbols)

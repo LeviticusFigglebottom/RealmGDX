@@ -14,6 +14,9 @@ extends SceneTree
 ##   BT7 a kill counts toward the struck body's own pack (ValleySiteDungeons._on_site_hit): a guard of the boss's own
 ##       species falling is not "boss slain" (the bots found it too: by plan order alone the first guard counted to the
 ##       boss; the bosses part's fix keys it on the body's id, this keeps it from coming back)
+##   BT8 no loop round the bot goes on for ever: a room goes by its id alone, and a driver whom his answers lead nowhere
+##       (QA's stood in the crypt's lift cage: he looked for the room "L0R01|(40, 7, 33)") is given nothing more after
+##       STALL_MAX of them; planted: without the guard he is asked on
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_bots.gd
 
 var _passed := 0
@@ -49,6 +52,7 @@ func _run() -> void:
 	world.name = "DelveBotWorld"
 	root.add_child(world)
 	world.setup(vs)
+	_stands_still(world, cfg)
 	var rows := DelveBotRun.sample("ci", cfg)
 	var skills: Array = ((cfg.sample as Dictionary).ci as Dictionary).get("skills", ["novice", "steady", "expert"])
 	var results := DelveBotRun.play(world, rows, skills, cfg, "", func(r: Dictionary) -> void:
@@ -77,6 +81,43 @@ func _run() -> void:
 	vs.release()
 	print("SUMMARY: %d/%d PASS, %d FAIL (%d ms)" % [_passed, _passed + _failed, _failed, Time.get_ticks_msec() - t0])
 	quit(0 if _failed == 0 else 1)
+
+
+## A driver who asks where to go and never goes: how often he is answered, at most `most` times. {asked, room}
+static func _asks(bot: DelveBot, most: int) -> Dictionary:
+	var n := 0
+	var first := ""
+	while n < most:
+		bot._dirty = true
+		bot._refresh()
+		var room := bot._pick_room()
+		if first == "":
+			first = room
+		if bot._next_task().is_empty() and room == "":
+			break
+		n += 1
+	return {asked = n, room = first}
+
+
+func _stands_still(world: DelveBotWorld, cfg: Dictionary) -> void:
+	var rec := SiteDungeonRecord.from_dict({site_id = "bt8", seed = 8441, kind = "crypt", tier = 1})
+	rec["size"] = "den"
+	world.set_sites([{site_id = "bt8", plan = SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({})), slot = 1}])
+	var bot := DelveBot.new(world, "bt8", "steady", cfg, {}, 5)
+	bot._spawn_hero()
+	bot._enter_level(0, "")
+	var most := DelveBot.STALL_MAX + 20
+	var got := _asks(bot, most)
+	_ok((bot.plan.levels[0].rooms as Dictionary).has(got.room) and int(got.asked) <= DelveBot.STALL_MAX, "BT8 the next room is a room's id (%s), and one who only asks is let go after %d" % [got.room, int(got.asked)])
+	bot.t += 1.0
+	bot._dirty = true
+	bot._refresh()
+	_ok(not bot.stalled, "BT8 when he moves on he is answered again")
+	DelveBot.stall_guard = false
+	var bad := _asks(bot, most)
+	DelveBot.stall_guard = true
+	_ok(int(bad.asked) == most, "BT8 planted: without the guard he is asked for as long as one likes (%d)" % int(bad.asked))
+	bot._teardown()
 
 
 func _coverage(cfg: Dictionary) -> void:

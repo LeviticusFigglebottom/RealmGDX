@@ -220,6 +220,7 @@ func _run() -> void:
 	var before := {}
 	for m: Dictionary in cp.get_party(slot):
 		before[String(m["companion_id"])] = int(m["approval"])
+	LJ.dry_sky(v)                             # this is of what they think of a fire, not of rain
 	var n5 := life.spoken.size()
 	# The fine is in the purse before the fire: whoever looks on calls the watch at once, and its card reads the purse as
 	# it opens (a short one leaves only the cells, and the party camps without him).

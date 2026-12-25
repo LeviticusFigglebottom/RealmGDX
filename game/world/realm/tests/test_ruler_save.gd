@@ -44,6 +44,50 @@ func _tags(path: String) -> Array:
 	return (v["envelope"]["chunks"] as Array).map(func(c: Dictionary) -> String: return String(c["tag"])) if bool(v["ok"]) else []
 
 
+## The crown passes to his child (QA V95: the council, the page and the decrees went on naming the parent). SETUP: a family made through
+## the bus, as test_n_family_unit does. Planted fault: without ValleyFamily._tell_chronicle RS9 to RS11 fail.
+func _heir(lv: LivingValley, u: Object) -> void:
+	await _settle(10)
+	var slot := lv.local_slot
+	var vf := ValleyFamily.of(lv)
+	var ch: Object = lv.session.chronicle
+	var desk := lv.session.directive_desk()
+	var adult: ValleyResidents.Agent = null
+	for a: ValleyResidents.Agent in lv.ai_director.residents.agents:
+		if a.age == "adult" and adult == null and a.key in ["orin_forge", "vela_loom", "dain_copper", "tessa_road"]:
+			adult = a
+	var npc := ValleyTalk.of(lv)._person_for({"key": adult.key, "name": adult.speaker, "role": String(adult.person.get("role", "")), "age": adult.age})
+	lv.session.submit_sim_command(slot, &"family_register_suitor", {"npc_id": npc, "name": adult.speaker, "initial_approval": 90})
+	(vf._live_state(slot)["suitors"] as Dictionary)[str(npc)]["key"] = adult.key
+	(vf._live_state(slot)["suitors"] as Dictionary)[str(npc)]["betrothed_day"] = vf.day() - 1
+	for _h in 24:
+		if vf.wedding_open(slot):
+			break
+		ValleyOrientation.pass_minutes(lv, 60)
+		await _settle(1)
+	vf.hold_wedding(slot)
+	vf.on_new_day(slot, vf.day() + 5)
+	var old := _leader(ch, desk.person_of(slot))
+	var handed := vf.hand_on(slot, "retirement")
+	var child := String(vf.state(slot).get("full_name", ""))
+	var now := _leader(ch, desk.person_of(slot))
+	u.check(bool(handed.get("ok", false)) and old != "" and child != "" and now == child, "RS9: the realm's ruler is the heir by name", [handed.get("error", ""), old, child, now])
+	var told: Array = (ch.call(&"events_since", 0, 0.0, false) as Array).filter(func(e: Dictionary) -> bool: return String(e.get("text", "")).contains("%s succeeds %s" % [child, old]))
+	u.check(told.size() == 1, "RS10: a succession by right, in the annals with both names", told)
+	var saved := lv.action_quick_save(true)
+	var loaded := lv.action_quick_load(true)
+	await _settle(6)
+	u.check(bool(saved.get("ok", false)) and bool(loaded.get("ok", false)) and _tags(lv.quick_save_path()).has("HEIR") and _leader(lv.session.chronicle, lv.session.directive_desk().person_of(slot)) == child,
+		"RS11: saved, loaded, and the heir rules", [saved.get("error", ""), loaded.get("error", "")])
+
+
+func _leader(ch: Object, pid: int) -> String:
+	for r: Dictionary in ch.call(&"get_realms"):
+		if int(r.get("leader", 0)) == pid:
+			return String(r.get("leader_name", ""))
+	return ""
+
+
 func _run() -> void:
 	var u = U.new("ruler_save")
 	await _settle(2)
@@ -78,6 +122,15 @@ func _run() -> void:
 	u.check(bool(auto.get("saved", false)) and _tags(String(auto.get("path", ""))).has("DIRV"), "RS5: the journey's own save holds it too", auto.get("error", auto.get("reason", "")))
 	var again := lv.action_quick_save(true)
 	u.check(bool(again.get("ok", false)), "RS6: saved again after the load", again.get("error", ""))
+	# A great deed's word is on the road to the other towns (record NEWS, cloud U 2026-12-23): the save holds it. Planted fault:
+	# without NEWS in SaveGame.REGISTRY every quick save after a deed is refused.
+	var deed: Dictionary = lv.session.perform_deed(0, "burn_granary", {"advance_days": 0})
+	(lv.session.chronicle as Object).call(&"run_to_tick", int((lv.session.chronicle as Object).call(&"get_tick")) + 60)
+	var told := lv.action_quick_save(true)
+	u.check(bool(deed.get("ok", false)) and bool(told.get("ok", false)) and _tags(lv.quick_save_path()).has("NEWS"), "RS7: saved while the word of a deed is on the road", [deed.get("ok"), told.get("error", ""), _tags(lv.quick_save_path())])
+	var heard := lv.action_quick_load(true)
+	u.check(bool(heard.get("ok", false)), "RS8: and loaded", heard.get("error", ""))
+	await _heir(lv, u)
 	lv.queue_free()
 	await _settle(4)
 	quit(u.finish())

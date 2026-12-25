@@ -97,6 +97,14 @@ func good_name(idx: int) -> String:
 	return String(g.get("name", "")).to_lower() if not g.is_empty() else ""
 
 
+## `qty` of good `idx` as it is counted ("2 mammoth hides"): the good's own measure, else its name.
+func good_count_words(idx: int, qty: float) -> String:
+	var g := ThemeRegistry.resolve_good_by_index(pack(), idx)
+	var n := str(int(round(qty))) if absf(qty - round(qty)) < 0.05 else "%.1f" % qty
+	var w := String(g.get("measure_singular" if n == "1" else "measure_plural", g.get("name", ""))).replace("-", " ").to_lower()
+	return "%s %s" % [n, w]
+
+
 # ------------------------------------------------------------------ a slot's goods
 
 ## The ItemLedger that holds the slot's goods, or null when the slot is not (yet) in one.
@@ -196,6 +204,19 @@ func _take(slot: int, idx: int, qty: float) -> bool:
 	return true
 
 
+## Gives or takes `qty` of the theme's good `good_id` (ThemeLife: what is gathered, asked for and given back).
+func give_good(slot: int, good_id: String, qty: float) -> bool:
+	slot_state(slot)
+	var idx := good_index(good_id)
+	return idx >= 0 and _add(slot, idx, qty)
+
+
+func take_good(slot: int, good_id: String, qty: float) -> bool:
+	slot_state(slot)
+	var idx := good_index(good_id)
+	return idx >= 0 and _take(slot, idx, qty)
+
+
 static func _set_fraction(fr: Dictionary, idx: int, f: float) -> void:
 	if f <= EPS or f >= 1.0 - EPS:   # a tolerance's worth either side of a whole unit is the whole unit
 		fr.erase(str(idx))
@@ -226,8 +247,17 @@ func quote_offer(settlement_id: int, offer_i: int) -> Dictionary:
 	var mk := market(settlement_id)
 	if not bool(mk.get("ok", false)):
 		return mk
-	var q := BarterPriceEngine.quote_trade_by_id(mk, pack(), String(o.get("give", "")), float(o.get("qty", 1)), String(o.get("take", "")))
-	return {"ok": bool(q.get("ok", false)), "give_id": String(o.get("give", "")), "give_qty": float(o.get("qty", 1)),
+	var give_qty := float(o.get("qty", 1))
+	var q := BarterPriceEngine.quote_trade_by_id(mk, pack(), String(o.get("give", "")), give_qty, String(o.get("take", "")))
+	var rate := float(q.get("receive_qty", 0.0))
+	if bool(exchange_rule().get("whole", false)) and bool(q.get("ok", false)) and rate > 0.0:
+		# Nobody cuts a hide in fifths: the fewest whole goods that fetch at least one whole good, the odd part of the
+		# worth left with the keeper.
+		if rate < 1.0:
+			give_qty *= ceilf(1.0 / rate - 0.0001)
+			q = BarterPriceEngine.quote_trade_by_id(mk, pack(), String(o.get("give", "")), give_qty, String(o.get("take", "")))
+		q["receive_qty"] = maxf(1.0, floorf(float(q.get("receive_qty", 0.0)) + 0.0001))
+	return {"ok": bool(q.get("ok", false)), "give_id": String(o.get("give", "")), "give_qty": give_qty,
 		"take_id": String(o.get("take", "")), "take_qty": float(q.get("receive_qty", 0.0)), "quote": q, "market": mk,
 		"error": String(q.get("error", ""))}
 
@@ -252,11 +282,13 @@ func barter(slot: int, settlement_id: int, offer_i: int, tick: int = 0) -> Dicti
 	if not bool(r.get("ok", false)):
 		return {"ok": false, "error": String(r.get("error", "trade refused")), "quote": qo}
 	_take(slot, gi, float(qo.give_qty))
-	_add(slot, ti, float(r.quote.receive_qty))
+	_add(slot, ti, float(qo.take_qty))
 	var hist: Array = st["trade_history"]
+	if not hist.is_empty():
+		(hist[-1] as Dictionary)["receive_qty"] = float(qo.take_qty)      # what changed hands (`whole` keeps the odd part)
 	while hist.size() > MAX_HISTORY:
 		hist.pop_front()
-	return {"ok": true, "given": {"id": qo.give_id, "qty": qo.give_qty}, "received": {"id": qo.take_id, "qty": float(r.quote.receive_qty)},
+	return {"ok": true, "given": {"id": qo.give_id, "qty": qo.give_qty}, "received": {"id": qo.take_id, "qty": float(qo.take_qty)},
 		"currency_exchanged": float(r.quote.currency_exchanged), "quote": r.quote}
 
 
@@ -331,7 +363,7 @@ func save_chunk_tag() -> String:
 	return "PLYR"
 
 
-## Schema 2: {schema_version, fraction, trade_history, seeded} (+ `inventory` only while an old save's goods wait to
+## Schema 2: {schema_version, fraction, trade_history, seeded, life?} (+ `inventory` only while an old save's goods wait to
 ## move into the ledger). The whole units are in the ledger's own chunk (LDGR), saved there.
 func to_dict(slot: int) -> Dictionary:
 	var out := {"schema_version": SCHEMA_VERSION}
@@ -340,6 +372,8 @@ func to_dict(slot: int) -> Dictionary:
 		out["fraction"] = (st.get("fraction", {}) as Dictionary).duplicate(true)
 		out["trade_history"] = (st.get("trade_history", []) as Array).duplicate(true)
 		out["seeded"] = bool(st.get("seeded", false))
+		if st.get("life") is Dictionary and not (st["life"] as Dictionary).is_empty():
+			out["life"] = (st["life"] as Dictionary).duplicate(true)     # ThemeLife: flags, works, what was told
 		if st.has("pending"):
 			out["inventory"] = (st["pending"] as Dictionary).duplicate(true)
 	return out
@@ -359,6 +393,8 @@ func from_dict(slot: int, raw: Variant) -> Dictionary:
 		return {"ok": false, "error": "PLYR.theme_sites slot %d: inventory or history malformed" % slot}
 	var st := {"fraction": (d.get("fraction", {}) as Dictionary).duplicate(true),
 		"trade_history": (d.get("trade_history", []) as Array).duplicate(true), "seeded": bool(d.get("seeded", true))}
+	if d.get("life") is Dictionary:
+		st["life"] = (d["life"] as Dictionary).duplicate(true)
 	if d.has("inventory"):
 		st["pending"] = (d["inventory"] as Dictionary).duplicate(true)
 	slots[slot] = st

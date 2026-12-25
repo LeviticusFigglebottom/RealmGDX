@@ -321,7 +321,7 @@ func _run_pillar_1_playable_worlds() -> void:
 		upright_menu = _is_subtree_upright(menu)
 		themes_ok = (
 			reg_ids.has("fantasy") and reg_ids.has("prehistoric") and reg_ids.has("steampunk")
-			and b_fan != null and b_pre != null and b_stm != null
+			and b_fan != null and b_pre != null and b_stm == null   # registered, but it has no world to begin in
 			and bool(s_fan.get("ok", false)) and bool(s_pre.get("ok", false)) and bool(s_stm.get("ok", false))
 			and fan_hash != "" and pre_hash != "" and stm_hash != ""
 			and fan_hash != pre_hash and pre_hash != stm_hash and fan_hash != stm_hash
@@ -1540,6 +1540,7 @@ func _run_pillar_3_fourteen_day_soak() -> Dictionary:
 	var rfo := tops.register_pack_module(treg.get_pack("fantasy"))
 	var rp := PrehistoricThemePack.register_into(treg, tops)
 	var rs := SteampunkPack.register(treg, tops)
+	var data_ops := ((DataRoot.load_json("themes/prehistoric/structures/ops.json") as Dictionary)["ops"] as Dictionary).size()
 	var stm_mech := SteampunkMechanics.new(MASTER_SEED)
 	stm_mech.join_player(p0_id, 5000, {}, 0)
 	stm_mech.join_player(p1_id, 5000, {}, 1)
@@ -1562,12 +1563,12 @@ func _run_pillar_3_fourteen_day_soak() -> Dictionary:
 		and bool(p14_vas.get("ok", false)) and int(p14_tax.get("conservation_error", -1)) == 0
 		and bool(rf.get("ok", false)) and bool(rfo.get("ok", false)) and bool(rp.get("ok", false)) and bool(rs.get("ok", false))
 		and treg.list_pack_ids() == ["fantasy", "prehistoric", "steampunk"]
-		and tops.list_ops().size() == 22   # B5: the prehistoric theme's post_ring is declared as data (22 = 21 + 1)
+		and tops.list_ops().size() == 21 + data_ops   # B5: 21 in script, and every op the second theme declares as data
 		and int(fw_state.get("torque_mt", 0)) > 0
 		and bool(mnt0.get("ok", false)) and bool(mnt_up.get("ok", false))
 	)
 	_gate("G23", "Pillar 3", g23_ok,
-		"PostM14Session + Steampunk Pack #3 (3 themes, 22 ops, live steam torque) + M13 Depth (2P isolated)",
+		"PostM14Session + Steampunk Pack #3 (3 themes, their ops, live steam torque) + M13 Depth (2P isolated)",
 		"themes=%d ops=%d torque=%d tax_err=%d" % [
 			treg.list_pack_ids().size(), tops.list_ops().size(), int(fw_state.get("torque_mt", 0)), int(p14_tax.get("conservation_error", -1))
 		])
@@ -2695,11 +2696,11 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 
 	var g35_ok := (
 		main_sc == LAUNCHER_SCENE and preset_ok and sc7_present == 7
-		and rel_pref_cnt == 44 and rel_act_cnt == 131   # Stage 3: open_ledger made it 132, then the touch-cast key and the dev hints toggle went (130); Ctrl+F1 dev chord (c2a39d6a) made it 127 and the P5 war band orders (warband_*) 131, as the label and InputBinder say
+		and rel_pref_cnt == 45 and rel_act_cnt == 131   # Stage 3: open_ledger made it 132, then the touch-cast key and the dev hints toggle went (130); Ctrl+F1 dev chord (c2a39d6a) made it 127 and the P5 war band orders (warband_*) 131, as the label and InputBinder say
 		and rel_boot_ok and rel_orph_delta == 0
 	)
 	_gate("G35", "Pillar 5", g35_ok,
-		"Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (44 prefs/131 actions) & bootable launcher.tscn",
+		"Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (45 prefs/131 actions) & bootable launcher.tscn",
 		"main=%s preset=%s scenes=%d/7 boot=%s orphans=%d" % [main_sc, str(preset_ok), sc7_present, str(rel_boot_ok), rel_orph_delta])
 	_metrics["windows_release_ready"] = g35_ok
 	_digest_records["g35_windows_release"] = {"main_scene": main_sc, "preset_ok": preset_ok, "scenes": sc7_present, "boot_ok": rel_boot_ok}

@@ -65,9 +65,15 @@ func attribute_cards() -> Array:
 			names.append(b.word("skills", String(s)))
 		var v := b.attr(player_slot, a)
 		var can := int(pts["attr"]) > 0 and v < int(b.rules.get("attr_max", 10))
-		var c := card("skilltree.attr." + a, b.word("attributes", a),
-			[t("skilltree.attr_value", {"value": v}), b.word("attributes", a, "doc"), ", ".join(names)],
-			status("ready" if can else "info"), can, "" if can else t("skilltree.reason.no_attr_points"))
+		var full := v >= int(b.rules.get("attr_max", 10))
+		var lines: Array = [t("skilltree.attr_value", {"value": v, "max": int(b.rules.get("attr_max", 10))}), b.word("attributes", a, "doc")]
+		if not full:                             # what one more point gives, in the numbers the learning goes by
+			var r: Dictionary = b.rules.get("rate", {})
+			var now := float(r.get("base", 0.4)) + float(r.get("per_attr", 0.15)) * v
+			lines.append(t("skilltree.attr_gives", {"skills": ", ".join(names), "limit": int((b.rules.get("limit", {}) as Dictionary).get("per_attr", 20)),
+				"faster": roundi(float(r.get("per_attr", 0.15)) / maxf(0.01, now) * 100.0)}))
+		var why := "" if can else t("skilltree.reason.attr_full" if full else "skilltree.reason.no_attr_points")
+		var c := card("skilltree.attr." + a, b.word("attributes", a), lines, status("ready" if can else "info"), can, why)
 		c["attribute"] = a
 		c["value"] = v
 		out.append(c)

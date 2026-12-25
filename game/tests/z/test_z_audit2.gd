@@ -144,10 +144,15 @@ func _first_evening() -> void:
 	for i in n:
 		if ValleyPeople.stall_keeper_near(v.session.deeds.ensure(), v.deeds_presenter.observers(), v.deeds_presenter.stall_front_at(i, 0.0), ValleyDeedsPresenter.KEEPER_REACH_M) != 0:
 			kept += 1
+	# A world may open at war (PR's six): who of the stalls' keepers marched with the levy is away for a reason the town
+	# tells, and counts as accounted for; a stall empty for no reason still fails, and two at least are kept.
+	var marched := 0
+	for key: String in ["maelis_coin", "vela_loom", "dain_copper", "tessa_road", "harl_tenpenny"]:
+		marched += 1 if RealmWatch.on_levy(v.session, key) else 0
 	var h := p.start_tick % 1440
 	var court_shut := ValleyCourt.of(v).closed_why()
-	_gate("ZA1", h == 15 * 60 and kept * 5 >= n * 3 and court_shut == "", "the journey begins at 15:00, the stalls kept, the court sitting",
-		"%02d:%02d, %d of %d stalls, court '%s'" % [h / 60, h % 60, kept, n, court_shut])
+	_gate("ZA1", h == 15 * 60 and kept >= 2 and (kept + marched) * 5 >= n * 3 and court_shut == "", "the journey begins at 15:00, the stalls kept, the court sitting",
+		"%02d:%02d, %d of %d stalls, %d keepers on the levy, court '%s'" % [h / 60, h % 60, kept, n, marched, court_shut])
 	var g0 := _goal()
 	_gate("ZA2", g0 == "Reach the door of the Sunken Flagon before full dark." and _step() == "arrival", "the first goal is asked for by day", "%s | %s" % [g0, p.clock()])
 	# To the door, as he would come: from the green, straight at it.
@@ -229,6 +234,14 @@ func _roads() -> void:
 	p.new_toasts()
 	await p.press(&"interact")
 	await p.frames(6)
+	if p.card_open() and str(p.read_card().get("choices", [])).contains("\"pay\""):   # the bridge's warden asked first (laws): paid, he goes
+		LJ.press_card(v, "pay")
+		await p.frames(6)
+		await p.close_all()
+		p.new_toasts()
+		await _go(rec["use"], rec["pos"])
+		await p.press(&"interact")
+		await p.frames(6)
 	var c := p.read_card()
 	var trips := (c.get("choices", []) as Array).filter(func(x: Dictionary) -> bool: return String(x.id).begins_with("trip_"))
 	var facts := str(p.card().get(&"_spec")) if p.card_open() else ""

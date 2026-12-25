@@ -931,6 +931,12 @@
       "pose": "idle_look",
       "spread_m": 1.6
     },
+    "sheltering": {
+      "anchor": "home_door",
+      "eaves": true,
+      "pose": "idle_look",
+      "doc": "cloud WE: out of the wet, close under the house wall beside the door"
+    },
     "seated_home_door": {
       "anchor": "home_seat",
       "pose": "sit",

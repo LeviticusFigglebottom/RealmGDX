@@ -42,6 +42,7 @@ func _burn_unseen(empty_street := false) -> Dictionary:
 			await _frames(60)
 			continue
 		if _eyes() == 0:
+			LJ.dry_sky(v)                      # this is of fire and witnesses, not of rain
 			await _key(&"interact")
 			await _frames(1)
 			if "burn" in LJ.card_ids(v) and _eyes() == 0:

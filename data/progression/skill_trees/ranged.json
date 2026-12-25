@@ -47,6 +47,18 @@
       ],
       "consumer": "game/scenes/valley/living_valley.gd",
       "doc": "multiplies an arrow's head-shot bonus (x1.5 by default; RangedArrowProjectile.headshot_mult)"
+    },
+    "ranged.act_pin": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "attack",
+      "consumer": "game/scenes/valley/sk/sk_acts.gd",
+      "token": "ranged.act_pin",
+      "doc": "an arrow at full draw loosed from a crouch goes through a man's foot: he stands where he is a while; a raised shield stops it (SkFoeActs.pin)"
     }
   },
   "perks": [
@@ -55,12 +67,14 @@
       "tier": 1,
       "side": "a",
       "legacy": "ranged_25",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "ranged_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.snap_add",
@@ -74,12 +88,20 @@
       "tier": 2,
       "side": "a",
       "legacy": "ranged_50",
-      "effects": []
+      "kind": "act",
+      "effects": [
+        {
+          "key": "ranged.act_pin",
+          "value": 1.0,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "ranged_2b",
       "tier": 2,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.arrow_speed_mult",
@@ -93,12 +115,14 @@
       "tier": 3,
       "side": "a",
       "legacy": "ranged_75",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "ranged_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.headshot_mult",
@@ -112,12 +136,14 @@
       "tier": 4,
       "side": "a",
       "legacy": "ranged_100",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "ranged_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.headshot_mult",
@@ -135,6 +161,7 @@
       "id": "ranged_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.draw_mult",
@@ -147,6 +174,7 @@
       "id": "ranged_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.pierce_add",
@@ -159,6 +187,7 @@
       "id": "ranged_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.headshot_mult",
@@ -171,6 +200,7 @@
       "id": "ranged_6b",
       "tier": 6,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.stamina_mult",
@@ -183,6 +213,7 @@
       "id": "ranged_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.arrow_speed_mult",
@@ -195,6 +226,7 @@
       "id": "ranged_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.snap_add",
@@ -207,6 +239,7 @@
       "id": "ranged_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.pierce_add",
@@ -219,6 +252,7 @@
       "id": "ranged_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.draw_mult",
@@ -236,6 +270,7 @@
       "id": "ranged_9a",
       "tier": 9,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.snap_add",
@@ -253,6 +288,7 @@
       "id": "ranged_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.headshot_mult",
@@ -265,6 +301,7 @@
       "id": "ranged_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.draw_mult",
@@ -277,6 +314,7 @@
       "id": "ranged_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "ranged.pierce_add",

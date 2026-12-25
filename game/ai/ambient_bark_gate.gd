@@ -8,6 +8,9 @@ extends RefCounted
 ## strip's public `max_visible_captions` to 1 when bound, so captions pushed past the gate by other systems still
 ## cannot stack, and it listens to `caption_displayed` so an ambient bark waits its gap after ANY caption.
 
+## A line was let through (cloud AU): who said it, what, and what `say` was given. FolkVoices puts a voice under it.
+signal said(speaker: String, line: String, opts: Dictionary)
+
 const ValleyNames := preload("res://people/valley_names.gd")
 const PRIORITY_SFX := 0
 const PRIORITY_BARK := 1
@@ -56,6 +59,9 @@ var _pick_n := 0
 var memory: LineMemory = null
 var memory_slot := 0
 var weather_fn: Callable = Callable()
+## Cloud X rank: (resident key or "", entity id, role, age band, max chars, the moment's tags, where a road person is
+## bound) -> a word in passing for who the player is (ValleyRegard.street_line), "" for a stranger. Unset: nothing changes.
+var regard_line_fn: Callable = Callable()
 var clock: Object = null                 # ValleyClock (day(), minute_of_day()) for a memory of the gate's own
 var _own_memory := false
 
@@ -134,6 +140,11 @@ func visible_count() -> int:
 	return 1 if now_s < _current_until_s else 0
 
 
+## Whether an ambient line would be let through now (cloud WE: nobody spends a line of the day on a taken strip).
+func has_room() -> bool:
+	return visible_count() == 0 and now_s >= _current_until_s and now_s >= _last_caption_end_s + gap_after_caption_s
+
+
 ## A role id, a placeholder or nothing is never a caption speaker.
 func is_real_name(speaker: String) -> bool:
 	var s := speaker.strip_edges()
@@ -204,6 +215,7 @@ func say(speaker: String, text: String, opts: Dictionary = {}) -> bool:
 	log.append(last_record)
 	if log.size() > 64:
 		log.pop_front()
+	said.emit(sp, line, opts)
 	if overhead:
 		# Parented to the speaker's own rig, so it walks with them and leaves with them.
 		labels_shown += 1
@@ -247,7 +259,18 @@ func pick_road_line(speaker: String, group_type: String, entity_id: int, road :=
 	var out: Dictionary = ends.get("out", {}) as Dictionary
 	var to := String(ends.get("in", "town")) if s_dir < 0.0 else String(out.get(road, out.get("", "the next town")))
 	var band := LineMemory.time_band(int(clock.call(&"minute_of_day")) if clock != null else 720)
+	if regard_line_fn.is_valid():
+		var rl := String(regard_line_fn.call("", entity_id, group_type, "adult", max_chars - speaker.length() - 2, _moment(band), to))
+		if rl != "":
+			return rl
 	return _pick_fitting(speaker, ((_doc.get("road", {}) as Dictionary).get(group_type, []) as Array), entity_id, _moment(band), {"to": to})
+
+
+## What a resident passing the player says of who he is ("" = nothing: they speak of their work or the hour).
+func regard_line(speaker: String, key: String, entity_id: int, role: String, age: String, hour_f: float) -> String:
+	if not regard_line_fn.is_valid():
+		return ""
+	return String(regard_line_fn.call(key, entity_id, role, age, max_chars - speaker.length() - 2, _moment(LineMemory.time_band(int(hour_f * 60.0))), ""))
 
 
 ## The moment's tags: the weather (weather_fn) and the hour's band.

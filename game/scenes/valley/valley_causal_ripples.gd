@@ -663,7 +663,7 @@ static func on_site_dungeon_event(
 				var slay_res := led2.submit_command(slot, "record_slay", {
 					"item_id": main_iid,
 					"victim_name": victim_name,
-					"place": site_id,
+					"place": _db_place(session, site_id),
 				})
 				details["weapon_slay"] = slay_res
 				var now_promoted := bool(slay_res.get("promoted", false))
@@ -773,10 +773,11 @@ static func on_craft_camp_gather(
 						for it: ItemModel in iled.list_items(slot):
 							var cur_dur := int(it.condition.get("durability_hits", 0))
 							var max_dur := int(it.condition.get("max_durability_hits", 0))
-							if cur_dur > 0 and cur_dur < max_dur:
+							if cur_dur > 0 and cur_dur < max_dur and MendRules.stone_will_do(it):
 								target_iid = it.item_id
 								break
-					if target_iid > 0:
+					var hone := iled.get_item(slot, target_iid) if target_iid > 0 else null
+					if hone != null and MendRules.stone_will_do(hone):   # cloud W: a stone at the fire keeps an edge; a worn blade wants the forge
 						var rep_w := iled.submit_command(slot, "repair_item", {"item_id": target_iid})
 						details["weapon_repair"] = rep_w
 						repaired_weapon = bool(rep_w.get("ok", false))
@@ -1717,7 +1718,21 @@ static func _db_boss_victim(session: Object, site_id: String, action: String, ar
 		return ""
 	var plan: Dictionary = ((r as Dictionary).get("plans_by_site_id", {}) as Dictionary).get(site_id, {})
 	var near: Dictionary = ((r as Dictionary).get("near_by_site_id", {}) as Dictionary).get(site_id, {})
+	if plan.is_empty():             # the barrow stands on no roster
+		plan = DbBarrow.plan_in(session, site_id)
+		near = DbBarrow.near_in(session)
 	return DbBossLive.victim_name(plan, near, action, arg) if not plan.is_empty() else ""
+
+
+## The barrow's own name, for what is written on a weapon (cloud DB); a roster site keeps its id as before.
+static func _db_place(session: Object, site_id: String) -> String:
+	var r: Variant = session.get(&"site_dungeon_roster") if session != null else null
+	var ros: Dictionary = r if r is Dictionary else {}
+	var plan: Dictionary = (ros.get("plans_by_site_id", {}) as Dictionary).get(site_id, {})
+	var near: Dictionary = (ros.get("near_by_site_id", {}) as Dictionary).get(site_id, {})
+	if plan.is_empty():             # the barrow stands on no roster
+		plan = DbBarrow.plan_in(session, site_id)
+	return SiteDungeonStory.name(plan, near) if not plan.is_empty() else site_id
 
 
 static func _append_deed_history(session: Object, entry: Dictionary) -> void:

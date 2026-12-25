@@ -15,7 +15,7 @@ extends RefCounted
 ##     wall    the walls held against the day's assault: a won fight costs the besiegers an eighth of their work.
 ##     sally   out at their camp, against more men: won, it burns the engines and a third of their work, and with no more
 ##             than that done raises the siege.
-##     mend    the works made good and the bread shared out, for coin.
+##             than that done, and the host beaten back here once before, raises the siege.
 ##     terms   what they will take to go: the Chronicle's own terms of peace, on the same card.
 ##
 ## One of these a day (plus meeting a sally). `rest` passes the time to the next morning. Every result goes to the
@@ -289,6 +289,8 @@ func _settle(slot: int, act: int, outcome: int, with_town: bool, n: Array, lost:
 	var key := ("storm" if act == ACT_STORM else "sally") + (".undecided" if outcome == RealmBattle.OUT_UNDECIDED else (".town" if not host_won else ".host"))
 	var line := words("end." + key)
 	line += " " + (words("end.raised") if raised else words("end.done") % [roundi(before * 100.0), roundi(now * 100.0)])
+	if outcome != RealmBattle.OUT_UNDECIDED and not host_won and not raised and now < 1.0 / 3.0 and bool(r.get("ok", false)):
+		line += " " + words("end.shaken")
 	if not bool(r.get("ok", false)):
 		line = words("end.unsent") % String(r.get("reason", ""))
 	vs._say(line, slot == vs.local_slot())

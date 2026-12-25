@@ -1,0 +1,14 @@
+{
+  "format": "realm-sickness",
+  "schema_version": 1,
+  "doc": "The Chronicle's plague in the walked country (cloud WE, docs/cloud/we/sickness.md; game/scenes/valley/we/valley_sickness.gd). Whether there is one, and when it ends, is the Chronicle's own (get_settlements row `plague`); who dies of it too. Here only: how many of a town lie sick on a day (`share` of its grown people, at most `most` in Belorgard and `most_town` in a settlement), for how many `days` each, then somebody else. `spared`: trades that are never among them. `shun`: how people keep off a hero who shows a sickness. leap_min: a longer leap of the clock (a night, hours on a bench) is time under a roof for the chill.",
+  "share": 0.25,
+  "most": 3,
+  "most_town": 8,
+  "days": 4,
+  "spared": ["healer", "guard", "watch", "soldier", "child"],
+  "spared_keys": ["maelis_coin", "ser_aldric"],
+  "shows": {"symptomatic": 0.6, "acute": 1.0},
+  "shun": {"near_m": 3.6, "every_s": 22.0, "retry_s": 3.0, "same_person_min": 180, "kind_share": 0.34, "back_m": 0.95, "back_s": 2.2},
+  "leap_min": 90
+}

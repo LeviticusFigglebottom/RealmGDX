@@ -5,5 +5,15 @@
     "name": "Wrestling",
     "doc": "Fists, holds and throws: fighting with empty hands.",
     "work": "wrestling"
+  },
+  "perks": {
+    "unarmed_1a": {
+      "name": "Dust in the Eyes",
+      "doc": "With empty hands, your shove is a dirty one: a man who reels is kicked back; any other gets a handful of soft ground in his eyes and begins no blow while he blinks."
+    },
+    "unarmed_2a": {
+      "name": "Take What He Holds",
+      "doc": "With empty hands, shove a man who is reeling and what he fought with is in your hand. He fights on with his fists."
+    }
   }
 }

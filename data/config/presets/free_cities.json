@@ -17,6 +17,8 @@
     "politics.plot_rate": "medium",
     "politics.war_frequency": "medium",
     "politics.war_curve": "cyclic",
+    "world.resource_richness": 1.3,
+    "world.climate": "warm",
     "politics.government_mix": {
       "free_city": 0.7,
       "council": 0.25,

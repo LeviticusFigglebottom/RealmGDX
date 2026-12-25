@@ -26,6 +26,8 @@ const SWIM_SPEED_MULT := 0.72          # horizontal swim speed relative to walk
 const DIVE_SPEED := 1.75               # m/s downward swim when diving
 const SURFACE_SPEED := 2.15            # m/s upward swim when surfacing
 const EXIT_HOP_V := 2.6                # m/s assist when surfacing against a shore bank
+const WADE_HOLDS_M := 0.35             # up to here in running water his feet hold him; from there to where he floats it takes him
+const WADE_HOLDS_MS := 0.6             # and a current no faster than this never moves a man who stands
 const MAX_BREATH := 100.0
 const MAX_BREATH_CAP := 1000.0
 const BREATH_DRAIN_RATE := 16.0        # /sec underwater (~6.25 s full breath for crisp test cadence)
@@ -36,6 +38,7 @@ const MAX_ARMOUR_KG := 1000.0
 
 var enabled := true                    # false = negative control (no buoyancy, sinks to lakebed)
 var water_query: Callable              # func(world_pos: Vector3) -> float (surface Y in metres, or -INF if dry)
+var current_query: Callable            # func(world_pos: Vector3) -> Vector3 (how the water runs there, m/s, flat), or none: still water
 var _states: Dictionary = {}           # valid player_slot (0..254) -> Dictionary
 var _npc_states: Dictionary = {}       # disjoint npc_key (< 0) -> Dictionary (ephemeral)
 
@@ -117,6 +120,7 @@ static func _new_state(slot_key: int, armour_mass_kg := 0.0) -> Dictionary:
 		"max_breath": MAX_BREATH,
 		"drowned": false,
 		"armour_mass_kg": clean_mass,
+		"drift": Vector3.ZERO,
 		"enter_count": 0,
 		"exit_count": 0,
 		"min_y_in_water": INF,
@@ -160,6 +164,23 @@ func query_water_y(world_pos: Vector3) -> float:
 		var wy := float(water_query.call(world_pos))
 		return wy if is_finite(wy) else -INF
 	return -INF
+
+
+## How the water carries a body at `pos`, `depth` in it (m/s, flat; RigActor adds it to his own movement for the step): a swimmer
+## goes with the river, one who stands only when it is quick and up to his thighs. By the bank (`held`) it has less of him.
+func _drift(pos: Vector3, depth: float, sub: float, held: bool) -> Vector3:
+	if not enabled or not current_query.is_valid() or depth <= WADE_HOLDS_M:
+		return Vector3.ZERO
+	var fl: Vector3 = current_query.call(pos)
+	if not fl.is_finite():
+		return Vector3.ZERO
+	fl.y = 0.0
+	if sub < SWIM_SUBMERSION:
+		var v := fl.length()
+		if v <= WADE_HOLDS_MS:
+			return Vector3.ZERO
+		fl *= (v - WADE_HOLDS_MS) / v * clampf((depth - WADE_HOLDS_M) / (SWIM_SUBMERSION * BODY_HEIGHT - WADE_HOLDS_M), 0.0, 1.0)
+	return fl * (0.3 if held else 1.0)
 
 
 ## Steps buoyancy, treading, diving/surfacing, breath, and shore transitions for `slot_key`.
@@ -215,6 +236,8 @@ func step_actor(slot_key: int, actor: CharacterBody3D, want_xz: Vector3, vertica
 	if bool(st["in_water"]):
 		st["min_y_in_water"] = minf(float(st["min_y_in_water"]), pos.y)
 		st["max_y_in_water"] = maxf(float(st["max_y_in_water"]), pos.y)
+
+	st["drift"] = _drift(pos, wy - pos.y, sub, actor.is_on_wall())
 
 	# Negative control / disabled mode: no buoyancy; normal gravity sinks the body straight to the bed.
 	if not enabled or not bool(st["in_water"]) or sub < SWIM_SUBMERSION:

@@ -9,6 +9,9 @@ extends RefCounted
 ##     challenge them to a fight with a real EncounterActor (ValleyCombatEncounters.spawn_battle_fighter); a kill is
 ##     DEED_KILL_BANDIT_CAPTAIN through QuestDirector, naming the Chronicle person, who dies there;
 ##   - the cult leader at the quarry hollow (HOLLOW_POS), the same choices;
+##   - a usurper at their camp on the west road (HALL_POS), the same choices;
+##   - whoever a villain sends when a crime of the player's has reached them (WORD_POS, VillainEars): one messenger at a
+##     time beside the wanted post, with an offer, a warning or a price;
 ##   - a tyrant holding the valley's town: a patrol on the highroad (PATROL_POS) that demands a levy from the purse,
 ##     a resistance contact on the west road (CONTACT_POS) who gives evidence, takes gifts and leads a rising (session
 ##     R's PlotDesk when it is bound, else a bounded abstract rising whose odds and draw are VillainRoll's), and fear
@@ -27,6 +30,8 @@ const LOOKOUT_POS := Vector3(-66.0, 0.0, 156.0)   # south_watchtower_switchback,
 const HOLLOW_POS := Vector3(12.0, 0.0, -148.0)    # north_quarry_road, the quarry hollow
 const PATROL_POS := Vector3(46.0, 0.0, -5.0)      # east_caravan_highroad just past the town
 const CONTACT_POS := Vector3(-30.0, 0.0, 3.5)     # west_bridge_mill road, by the last houses
+const HALL_POS := Vector3(-150.0, 0.0, 38.5)      # west_bridge_mill past the bridge: the claimant's camp
+const WORD_POS := Vector3(12.6, 0.0, -24.6)       # a step behind the wanted post: whoever has word for the player waits here
 const REACH_M := 2.6
 const POLL_S := 1.0                               # how often the provider looks at the Chronicle's day
 ## Deed kinds (chronicle/src/core_tokens.h DeedKind): what the Chronicle records for each act.
@@ -74,7 +79,8 @@ static func snapshot(session: Object) -> Dictionary:
 	var home_name := String(session.call(&"settlement_name", sid)) if session.has_method(&"settlement_name") else ""
 	return {"seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / VillainRoll.TICKS_PER_DAY, "home": sid,
 		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
-		"notables": ch.call(&"get_notables", 0), "lairs": ch.call(&"get_sites", "lair")}
+		"notables": ch.call(&"get_notables", 0), "lairs": ch.call(&"get_sites", "lair"),
+		"kept_out": JourneyWilds.villains_kept_out(JourneyWilds.rules_of(session))}
 
 
 static func _roll(lv: Node) -> VillainRoll:
@@ -108,6 +114,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if _poll_t <= 0.0:
 		_poll_t = POLL_S
 		sync(lv)
+		_listen(lv)
+		_ears(lv)
 		_sync_bodies(lv)
 		_sync_truce(lv)
 	_watch_fight(lv)
@@ -161,13 +169,14 @@ func _surface(lv: Node, r: VillainRoll, d: int) -> void:
 		var a := args_of(lv, r, String(e["id"]))
 		var by_slot := int(e.get("slot", (r.villains[String(e["id"])] as Dictionary).get("by_slot", -1)))
 		a["by"] = VillainRoll.word("notices.by_you") if by_slot == slot else _names_realm
+		a["foe"] = String(e.get("foe", ""))
 		var text := VillainRoll.word("notices." + what, a)
 		if text == "notices." + what:
 			continue
 		var tick := d * VillainRoll.TICKS_PER_DAY
 		var nf: Object = session.get(&"notice_feed")
 		var sid := int(session.get(&"active_settlement_id"))
-		if nf != null and nf.has_method(&"push_notice") and not (opening and what == "risen"):
+		if nf != null and nf.has_method(&"push_notice") and not (opening and what == "risen") and what != "clash":   # their quarrels are the town's talk, not the player's business
 			nf.call(&"push_notice", slot, "event.Villain", {"text": text, "settlement_id": sid, "player_settlement_id": sid,
 				"in_settlement": true, "tick": tick, "importance": 0.6})
 		var ql: Object = session.get(&"quest_log")
@@ -196,11 +205,17 @@ func spots(lv: Node) -> Array:
 	if not r.order.is_empty():
 		out.append({"spot": "board", "vid": "", "at": WANTED_POS})
 	var o := r.live_of("outlaw")
+	var w := VillainEars.word(r, int(lv.get(&"local_slot")))
+	if not w.is_empty():
+		out.append({"spot": "word", "vid": String(w["vid"]), "at": WORD_POS})
 	if o != "" and _fight.is_empty():
 		out.append({"spot": "lair", "vid": o, "at": LOOKOUT_POS})
 	var c := r.live_of("cult")
 	if c != "":
 		out.append({"spot": "lair", "vid": c, "at": HOLLOW_POS})
+	var u := r.live_of("usurper")
+	if u != "" and _fight.is_empty():
+		out.append({"spot": "lair", "vid": u, "at": HALL_POS})
 	var t := r.live_of("tyrant")
 	if t != "":
 		out.append({"spot": "patrol", "vid": t, "at": PATROL_POS})
@@ -233,6 +248,9 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 			return VillainRoll.word("patrol.prompt", a)
 		"contact":
 			return VillainRoll.word("resistance.prompt", a)
+		"word":
+			var w := VillainEars.word(r, int(lv.get(&"local_slot")))
+			return VillainRoll.word("word.%s.prompt" % String(w.get("role", ""))) if not w.is_empty() else ""
 	return ""
 
 
@@ -240,11 +258,185 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	_lv_ref = weakref(lv)
 	sync(lv)
 	var spot := String(t.get("spot", ""))
-	if spot == "":
+	if spot == "" or (spot == "word" and VillainEars.word(_roll(lv), int(lv.get(&"local_slot"))).is_empty()):
 		return false
 	_ctx = {"spot": spot, "vid": String(t.get("vid", "")), "board_i": 0}
 	_present(lv)
 	return true
+
+
+## Where a villain is met at home (the tyrant sends a patrol instead).
+static func haunt_of(r: VillainRoll, vid: String) -> Vector3:
+	match VillainEars.role_of(r, vid):
+		"cult":
+			return HOLLOW_POS
+		"usurper":
+			return HALL_POS
+	return LOOKOUT_POS
+
+
+# ------------------------------------------------------------------ what they hear (VillainEars)
+
+const WORD_NOTICE_KEY := "event.VillainWord"
+## Somebody has come for this player about their own act: said at once and to them alone, never on the notice board.
+const WORD_NOTICE := {"urgency": "now", "toast_when": "", "channels": ["on_screen_notice"]}
+
+var _heard_on: WeakRef = null             # the ValleyDeeds this provider listens to
+
+
+## Listens to the session's deeds (again after a load that made new ones).
+func _listen(lv: Node) -> void:
+	var s: Object = lv.get(&"session")
+	var dl: Variant = s.get(&"deeds") if s != null else null
+	if not (dl is ValleyDeeds) or (_heard_on != null and _heard_on.get_ref() == dl):
+		return
+	_heard_on = weakref(dl)
+	if not (dl as ValleyDeeds).deed_recorded.is_connected(_on_deed):
+		(dl as ValleyDeeds).deed_recorded.connect(_on_deed)
+
+
+## A deed was done in the walked town: a crime starts on its way to those it concerns.
+func _on_deed(rec: Dictionary) -> void:
+	var lv: Node = _lv_ref.get_ref() as Node if _lv_ref != null else null
+	var r := _roll(lv)
+	if r == null or AwayTown.is_away(lv) or not (String(rec.get("kind", "")) in ["Theft", "Arson"]):
+		return
+	var s: Object = lv.get(&"session")
+	var keeper := int(rec.get("victim", 0))
+	var store: Object = (s.get(&"deeds") as ValleyDeeds).store
+	VillainEars.hear(r, int(rec.get("slot", 0)), int(s.get(&"world_seed")), {"kind": String(rec["kind"]), "route": VillainEars.route_of(rec),
+		"ev": int(rec.get("event", 0)), "keeper": keeper, "keeper_name": String(store.call(&"first_name", keeper)) if keeper != 0 and store != null else "",
+		"taken": _taken_by(rec, store), "tick": int(s.get(&"chronicle").call(&"get_tick"))})
+
+
+## What a theft took: the record's coin is written after the signal, so the people's own event is read.
+static func _taken_by(rec: Dictionary, store: Object) -> int:
+	if rec.has("coin"):  # theme-lint: ok (ValleyDeeds record key)
+		return int(rec["coin"])  # theme-lint: ok (ValleyDeeds record key)
+	var ev: Dictionary = store.call(&"event", int(rec.get("event", 0))) if store != null else {}
+	var pay: Array = ev.get("payload", [])
+	return int(pay[0]) if not pay.is_empty() else 0
+
+
+func _word_ctx(lv: Node) -> Dictionary:
+	var slot := int(lv.get(&"local_slot"))
+	var law := ValleyLaw.of(lv.get(&"session"))
+	return {"funds": _purse(lv), "wares": law.stolen_goods(slot).size() if law != null else 0,
+		"hunted": law != null and not law.open_charges(slot).is_empty(), "busy": law != null and law.serving(slot)}
+
+
+func _ears(lv: Node) -> void:
+	var r := _roll(lv)
+	var slot := int(lv.get(&"local_slot"))
+	if r == null or AwayTown.is_away(lv) or not VillainEars.has_ear(r, slot) or String(_ctx.get("spot", "")) == "word":
+		return
+	var s: Object = lv.get(&"session")
+	var now := int(s.get(&"chronicle").call(&"get_tick"))
+	var e := VillainEars.step(r, slot, now, _word_ctx(lv))
+	if e.is_empty():
+		return
+	if int(e.get("keeper", 0)) != 0:
+		_keeper(lv, int(e["keeper"]), 0, int(e["fine"]))
+	if String(e["what"]) != "word":
+		return
+	var w := VillainEars.word(r, slot)
+	var text := VillainRoll.word("word.%s.%s.notice" % [String(w["role"]), String(w["stage"])], _word_args(lv, r, w))
+	var sid := int(s.get(&"active_settlement_id"))
+	var nf: Object = s.get(&"notice_feed")
+	if nf != null and nf.has_method(&"push_presented"):
+		nf.call(&"push_presented", slot, WORD_NOTICE_KEY, WORD_NOTICE, {"text": text, "settlement_id": sid, "tick": now, "importance": 0.95, "player_caused": true})
+	var ql: Object = s.get(&"quest_log")
+	if ql != null:
+		ql.call(&"record_rumor", slot, {"rumor_id": "villain_word_%s_%d" % [String(w["vid"]), now], "settlement_id": sid, "tick": now, "text": text})
+
+
+## Which words a messenger opens with: by the crime and how it was heard of, else the stage's plain ones.
+static func _body_of(w: Dictionary, base: String) -> String:
+	for k: String in ["%s_%s" % [String(w.get("kind", "")).to_lower(), String(w.get("route", ""))], String(w.get("kind", "")).to_lower(), String(w.get("route", ""))]:
+		if not VillainRoll.word("%s.body.%s" % [base, k]).begins_with("word."):
+			return k
+	return "any"
+
+
+func _word_args(lv: Node, r: VillainRoll, w: Dictionary) -> Dictionary:
+	var a := args_of(lv, r, String(w.get("vid", "")))
+	var foe := r.live_of("outlaw")
+	a.merge({"keeper": String(w.get("keeper_name", "")), "taken": VoiceWords.money(int(w.get("taken", 0))), "fine": VoiceWords.money(VillainEars.fine_of(w)),
+		"days": VoiceWords.count(VillainEars.JOB_DAYS, "day"), "cost": VoiceWords.money(VillainEars.RETAINER_CP), "foe": String((r.villains.get(foe, {}) as Dictionary).get("name", "")),
+		"foe_band": VillainRoll.word("kinds.%s.band" % String((r.villains.get(foe, {}) as Dictionary).get("kind", "bandit_chief")))}, true)
+	return a
+
+
+## The words of something already answered: the people in it by the names they had.
+func _past_args(lv: Node, r: VillainRoll, t: Dictionary) -> Dictionary:
+	var a := args_of(lv, r, String(t.get("vid", "")))
+	var foe: Dictionary = r.villains.get(String(t.get("foe", "")), {})
+	a.merge({"keeper": String(t.get("keeper_name", "")), "cost": VoiceWords.money(int(t.get("cost", 0))), "foe": String(foe.get("name", "")),
+		"foe_band": VillainRoll.word("kinds.%s.band" % String(foe.get("kind", "bandit_chief")))}, true)
+	return a
+
+
+## The robbed keeper's side of it: a better or worse opinion of the slot's player, a fine out of their till.
+func _keeper(lv: Node, keeper: int, opinion: int, fine: int) -> void:
+	var dl: Variant = lv.get(&"session").get(&"deeds")
+	var store: Object = (dl as ValleyDeeds).store if dl is ValleyDeeds else null
+	if store == null or not (store.get(&"persons") as Dictionary).has(keeper):
+		return
+	var pid := (dl as ValleyDeeds).join_slot(int(lv.get(&"local_slot")))
+	if opinion != 0:
+		store.call(&"nudge_rel", keeper, pid, opinion, 10)
+	if fine > 0:
+		var p: Dictionary = store.get(&"persons")[keeper]
+		p["wealth"] = maxi(0, int(p["wealth"]) - fine * PeopleEnums.FX_ONE)
+		store.call(&"_touch", "persons", keeper)
+
+
+## The slot answers the messenger: VillainEars decides, the purse, the pack, the law and the Chronicle follow.
+func _answer(lv: Node, id: String) -> Dictionary:
+	var r := _roll(lv)
+	var slot := int(lv.get(&"local_slot"))
+	var s: Object = lv.get(&"session")
+	var out := VillainEars.answer(r, slot, id, int(s.get(&"chronicle").call(&"get_tick")), _word_ctx(lv))
+	if not bool(out["ok"]):
+		return out
+	var w: Dictionary = out["word"]
+	var law := ValleyLaw.of(s)
+	if bool(out.get("wares", false)) and law != null:
+		var led := law.ledger(slot)
+		led.take_goods(slot, ValleyLaw.GOODS_ID, led.goods_count(slot, ValleyLaw.GOODS_ID, "", 1), "", 1)
+	if int(out.get("pay", 0)) != 0:
+		_purse_move(lv, int(out["pay"]))
+	if int(out.get("keeper_opinion", 0)) != 0 or int(out.get("keeper_fine", 0)) != 0:
+		_keeper(lv, int(w["keeper"]), int(out.get("keeper_opinion", 0)), int(out.get("keeper_fine", 0)))
+	if bool(out.get("hood", false)) and law != null:
+		law._st(slot)["disguise_owned"] = true
+		law.put_on_disguise(slot)
+	if out.has("crime"):
+		var c: Dictionary = out["crime"]
+		ValleyCausalRipples._record_trial_crime(s, slot, {"deed_kind": String(c["kind"]), "subtype": String(c["subtype"]),
+			"bounty_delta": int(c["bounty"]), "confidence": 255, "traced": true, "witness_ids": []})
+	for act: Array in [["accuse", DK_ACCUSE], ["recruit", DK_RECRUIT]]:
+		if out.has(act[0]):
+			_deed(lv, int(act[1]), int((r.villains[String(out[act[0]])] as Dictionary).get("person", 0)))
+	out["text"] = VillainRoll.word("word.%s.done" % String(out["key"]), _word_args(lv, r, w).merged({"cost": VoiceWords.money(int(out["cost"]))}, true))
+	return out
+
+
+## ValleyTalk._decorate: whoever the player talks to may bring up how he answered, from the next day on.
+static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool) -> Dictionary:
+	var lv: Node = talk.get(&"host") as Node
+	var self_o := ValleyLife.of(lv).provider(NAME) as ValleyVillains if lv != null and opening else null
+	if self_o == null or bool(out.get("closed", false)) or AwayTown.is_away(lv):
+		return out
+	var r := _roll(lv)
+	if r == null:
+		return out
+	var t := VillainEars.say(r, int(lv.get(&"local_slot")), npc, int(lv.get(&"session").get(&"chronicle").call(&"get_tick")) / VillainRoll.TICKS_PER_DAY)
+	if not t.is_empty():
+		var lines: Array = out.get("lines", [])
+		lines.append({"who": npc, "text": VillainRoll.word("word.%s.%s" % [String(t["key"]), "talk_keeper" if bool(t["mine"]) else "talk"], self_o._past_args(lv, r, t)), "kind": "villain_word"})
+		out["lines"] = lines
+	return out
 
 
 # ------------------------------------------------------------------ the cards
@@ -259,8 +451,8 @@ func _purse_move(lv: Node, delta: int) -> bool:
 	return mn.purse_move(int(lv.get(&"local_slot")), delta) if mn != null else false
 
 
-func _choice(id: String, text: String, hint := "", enabled := true) -> Dictionary:
-	return {"id": id, "text": text, "hint": hint, "enabled": enabled}
+func _choice(id: String, text: String, hint := "", enabled := true, harm := false) -> Dictionary:
+	return {"id": id, "text": text, "hint": hint, "enabled": enabled, "harm": harm}
 
 
 func _board_ids(r: VillainRoll) -> Array[String]:
@@ -323,6 +515,12 @@ func card_spec(lv: Node) -> Dictionary:
 			title = VillainRoll.word("hold.title", a)
 			sub = VillainRoll.word("hold.subtitle", a)
 			body = VillainRoll.word("hold.body", a)
+			var past := VillainEars.between(r, slot, vid)
+			if not past.is_empty():
+				var side := "memory" if String(past["vid"]) == vid else "memory_foe"
+				var mem := VillainRoll.word("word.%s.%s" % [String(past["key"]), side], _past_args(lv, r, past))
+				if not mem.begins_with("word."):
+					body += " " + mem
 			var pa := a.duplicate()
 			pa["cost"] = VillainRoll.PAY_CP
 			choices.append(_choice("lair:talk", VillainRoll.word("hold.talk"), VillainRoll.word("hold.talk_hint")))
@@ -330,10 +528,14 @@ func card_spec(lv: Node) -> Dictionary:
 			if r.joined(slot, vid):
 				choices.append(_choice("lair:leave_band", VillainRoll.word("hold.leave_band", a), VillainRoll.word("hold.leave_band_hint", a)))
 			else:
-				choices.append(_choice("lair:join", VillainRoll.word("hold.join", a), VillainRoll.word("hold.join_hint", a)))
+				choices.append(_choice("lair:join", VillainRoll.word("hold.join", a), VillainRoll.word("hold.join_hint", a), true, true))
 			var weak := r.power(vid) < VillainRoll.SEIZE_AT
-			choices.append(_choice("lair:seize", VillainRoll.word("hold.seize" if weak else "hold.seize_strong", a), VillainRoll.word("hold.seize_hint"), weak and r.captive(slot) == ""))
-			choices.append(_choice("lair:fight", VillainRoll.word("hold.fight", a), VillainRoll.word("hold.fight_hint")))
+			choices.append(_choice("lair:seize", VillainRoll.word("hold.seize" if weak else "hold.seize_strong", a), VillainRoll.word("hold.seize_hint"), weak and r.captive(slot) == "", true))
+			var foe := r.rival_of(vid)
+			if foe != "" and r.evidence(slot, foe) > 0:        # only one who knows something has something to tell
+				var fa := a.merged({"foe": String((r.villains[foe] as Dictionary)["name"])})
+				choices.append(_choice("lair:incite", VillainRoll.word("hold.incite", fa), VillainRoll.word("hold.incite_hint", fa)))
+			choices.append(_choice("lair:fight", VillainRoll.word("hold.fight", a), VillainRoll.word("hold.fight_hint"), true, true))
 			choices.append(_choice("close", VillainRoll.word("hold.leave")))
 		"patrol":
 			title = VillainRoll.word("patrol.title")
@@ -346,7 +548,7 @@ func card_spec(lv: Node) -> Dictionary:
 				body = VillainRoll.word("patrol.paid")
 			else:
 				choices.append(_choice("patrol:pay", VillainRoll.word("patrol.pay", ta), VillainRoll.word("patrol.pay_hint"), _purse(lv) >= VillainRoll.LEVY_CP))
-				choices.append(_choice("patrol:refuse", VillainRoll.word("patrol.refuse"), VillainRoll.word("patrol.refuse_hint", ta)))
+				choices.append(_choice("patrol:refuse", VillainRoll.word("patrol.refuse"), VillainRoll.word("patrol.refuse_hint", ta), true, true))
 			choices.append(_choice("close", VillainRoll.word("patrol.leave")))
 		"contact":
 			title = VillainRoll.word("resistance.title")
@@ -363,6 +565,20 @@ func card_spec(lv: Node) -> Dictionary:
 				choices.append(_choice("contact:plot", VillainRoll.word("resistance.rise_plot", ra), VillainRoll.word("resistance.rise_hint", ra)))
 			choices.append(_choice("contact:rise", VillainRoll.word("resistance.rise", ra), VillainRoll.word("resistance.rise_hint", ra), r.evidence(slot, vid) > 0))
 			choices.append(_choice("close", VillainRoll.word("resistance.leave")))
+		"word":
+			var w := VillainEars.word(r, slot)
+			var wa := _word_args(lv, r, w)
+			var base := "word.%s.%s" % [String(w.get("role", "")), String(w.get("stage", ""))]
+			title = VillainRoll.word("word.%s.title" % String(w.get("role", "")))
+			sub = VillainRoll.word("word.%s.subtitle" % String(w.get("role", "")), wa)
+			body = VillainRoll.word("%s.body.%s" % [base, _body_of(w, base)], wa)
+			facts = [facts[5], {"k": VillainRoll.word("facts.money"), "v": VoiceWords.money(maxi(0, _purse(lv)))}]
+			for c: Dictionary in VillainEars.choices(r, slot, _word_ctx(lv)):
+				var ca := wa.merged({"cost": VoiceWords.money(int(c["cost"]))}, true)
+				var cp := "%s.choices.%s" % [base, String(c["id"])]
+				var hint := "hint" if bool(c["enabled"]) or VillainRoll.word(cp + ".hint_no").begins_with("word.") else "hint_no"
+				choices.append(_choice("word:" + String(c["id"]), VillainRoll.word(cp + ".text", ca), VillainRoll.word("%s.%s" % [cp, hint], ca), bool(c["enabled"])))
+			choices.append(_choice("close", VillainRoll.word("word.leave")))
 	var spec := {"title": title, "subtitle": sub, "body": body, "facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}  # theme-lint: ok (UI skin id)
 	if String(last_result.get("text", "")) != "" and String(last_result.get("spot", "")) == spot:
 		spec["notice"] = {"title": "", "text": String(last_result["text"])}
@@ -459,6 +675,11 @@ func choose(lv: Node, id: String) -> Dictionary:
 		"lair:leave_band":
 			res.merge(r.act(slot, vid, "leave"), true)
 			res["text"] = VillainRoll.word("hold.leave_result", a)
+		"lair:incite":
+			var foe := r.rival_of(vid)
+			res.merge(r.act(slot, vid, "incite"), true)
+			if bool(res["ok"]):
+				res["text"] = VillainRoll.word("hold.incite_result", a.merged({"foe": String((r.villains[foe] as Dictionary)["name"])}))
 		"lair:seize":
 			res.merge(r.act(slot, vid, "seize"), true)
 			if bool(res["ok"]):
@@ -492,15 +713,19 @@ func choose(lv: Node, id: String) -> Dictionary:
 			res.merge(_plot(lv, vid), true)
 		"contact:rise":
 			res.merge(rise(lv, vid), true)
+		_ when spot == "word" and id.begins_with("word:"):
+			res.merge(_answer(lv, id.trim_prefix("word:")), true)
+			if String(res.get("why", "")) == "bad_choice":
+				return res
 		_:
 			return {"ok": false, "why": "bad_choice", "spot": spot, "text": ""}   # a forged id: refused, nothing moves
 	last_result = res
 	if _card != null and is_instance_valid(_card) and not _ctx.is_empty():
-		var still := spot == "board" or r.is_active(vid)
+		var still := spot == "board" or (r.is_active(vid) and not (spot == "word" and VillainEars.word(r, slot).is_empty()))
 		if still:
 			_present(lv)
 		else:
-			_card.present({"title": String(a.get("name", "")), "body": String(res.get("text", "")),
+			_card.present({"title": VillainRoll.word("word.%s.title" % VillainEars.role_of(r, vid)) if spot == "word" else String(a.get("name", "")), "body": String(res.get("text", "")),
 				"choices": [_choice("close", VillainRoll.word("hold.leave"))]})
 	sync(lv)
 	return res
@@ -590,7 +815,7 @@ func _pin(lv: Node, vid: String) -> void:
 	var r := _roll(lv)
 	if not (surf is Object) or r == null:
 		return
-	var at := LOOKOUT_POS if VillainRoll.role_slot_of(String((r.villains[vid] as Dictionary).get("kind", ""))) == "outlaw" else HOLLOW_POS
+	var at := haunt_of(r, vid)
 	(surf as Object).call(&"submit", int(lv.get(&"local_slot")), &"add_map_pin", {pos = at, label = String((r.villains[vid] as Dictionary).get("name", "")), confidence = 80})
 	(surf as Object).call(&"flush")
 
@@ -609,8 +834,9 @@ func start_fight(lv: Node, vid: String) -> Dictionary:
 		return {}
 	var v: Dictionary = r.villains[vid]
 	var player: Node3D = lv.get(&"player_actor") as Node3D
-	var from := player.global_position if player != null else LOOKOUT_POS
-	var dir := Vector3(LOOKOUT_POS.x - from.x, 0.0, LOOKOUT_POS.z - from.z)
+	var haunt := haunt_of(r, vid)
+	var from := player.global_position if player != null else haunt
+	var dir := Vector3(haunt.x - from.x, 0.0, haunt.z - from.z)
 	dir = dir.normalized() if dir.length() > 0.1 else Vector3.FORWARD
 	var at := from + dir * 2.4
 	var world: Object = lv.get(&"world")
@@ -712,6 +938,9 @@ func _sync_bodies(lv: Node) -> void:
 				for i in 3:
 					var p := StandIns.low_ground(world, at + Vector3(0.7 * float(i), 0.0, -1.6 * float(i)))
 					si.person("patrol_%d" % i, {"role": &"guard", "gear_kit": &"sergeant" if i == 0 else &"watch"}, p, StandIns.yaw_to(p, Vector3(0.0, 0.0, -5.0)), &"idle_look", &"" if i == 0 else &"spear")
+			"word":
+				var ww: Dictionary = ((VillainRoll.words().get("looks", {}) as Dictionary).get("word", {}) as Dictionary).get(VillainEars.role_of(r, String(s["vid"])), {})
+				si.person("word_" + String(s["vid"]), ww.get("who", {}), at, StandIns.yaw_to(at, WANTED_POS), &"idle_look", StringName(String(ww.get("holds", ""))))
 			"contact":
 				si.person("contact", {"role": &"commoner", "wealth": &"poor", "sex": &"f"}, at, StandIns.yaw_to(at, Vector3(at.x + 6.0, 0.0, at.z - 3.0)), &"idle_look", &"basket")
 

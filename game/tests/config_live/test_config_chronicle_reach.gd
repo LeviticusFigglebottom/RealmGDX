@@ -72,6 +72,7 @@ const PLAYER_KNOBS := {
 	"politics.war_siege_days": {"act": "war", "days": 14, "terms": false},
 	"politics.war_levy_floor_share": {"act": "war", "days": 1},
 	"politics.war_league_max": {"act": "league", "days": 1, "base": {"politics.model": "living"}},
+	"politics.court_initiative": {"act": "court", "days": 720, "base": {"politics.model": "living"}},
 	# The salts of streams that draw only while a player is joined: monsters (the live passes' lair draws) and travel
 	# (caravan hazards on the road).
 	"rng.salt.mon": {"act": "", "days": 180, "base": LIVE},
@@ -175,6 +176,14 @@ func _grow_player(sets: Dictionary, preset: String, sc: Dictionary) -> String:
 		return said.sha256_text()
 	if String(sc.get("act", "")) == "war":
 		return _grow_war(ch, sc)
+	if String(sc.get("act", "")) == "court":         # the smallest crown, played: which embassies come to it
+		var low: Dictionary = {}
+		for rv: Dictionary in ch.get_realms():
+			if bool(rv.get("alive", false)) and int(rv.get("leader", 0)) != 0 and (low.is_empty() or int(rv.settlements) < int(low.settlements)):
+				low = rv
+		ch.player_join(0, int(low.capital), int(low.leader))
+		ch.advance_days(int(sc.get("days", 720)))
+		return _read(ch)
 	# The realm with the most officials and nobles, one of them to adopt, and its first settlement.
 	var count := {}
 	var person := {}

@@ -48,6 +48,8 @@ static func service_realm(c: ValleyWarCampaign, slot: int) -> int:
 static func war_line(c: ValleyWarCampaign, w: Dictionary, war: Dictionary) -> String:
 	var days := maxi(0, c._now() - int(war.since)) / 1440
 	var out := _w("war") % [String(war.enemy_name), days, int(war.won), int(war.lost)]
+	if int((war.row as Dictionary).get("declared_by", 0)) == int(war.enemy):
+		out += ValleyWarCampaign._after(ValleyWarCampaign.why_war(war.row))
 	out += " " + host_line(c, w, int(w.army), true) + " " + host_line(c, w, int(war.enemy_army), false)
 	return out
 

@@ -95,6 +95,18 @@ func _factions() -> FactionLedger:
 
 
 ## One card per faction (sorted by id): rank, standing, unlocked verbs, open motions this slot may vote on.
+## Rank is given at the realm's hall, with its oath and dues (cloud X rank): the page says where it is and what it asks.
+## Without a hall (a model alone) the op goes as before.
+func seek_promotion(faction_id: String) -> Dictionary:
+	var prog: Variant = session.get(&"progression") if session != null else null
+	var fl: FactionLedger = (prog as ProgressionWorld).faction_ledger if prog is ProgressionWorld else null
+	if fl == null or not fl.hall_fn.is_valid():
+		return submit("promote_rank", {"faction": faction_id})
+	var said: Dictionary = fl.hall_fn.call(player_slot, faction_id)
+	return {"ok": false, "message": String(said.get("text", "")), "funds_before": coin(), "funds_after": coin(), "funds_delta": 0,
+		"error": {"text": String(said.get("text", ""))}, "result": said}
+
+
 func council_cards() -> Array:
 	var out: Array = []
 	var fl := _factions()

@@ -60,6 +60,23 @@ func _run() -> void:
 			if String(p.get("size", "")) != "den":
 				rooms_by_tier[tier] = (rooms_by_tier.get(tier, []) as Array) + [int(p.stats.rooms)]
 		_ok("K:%s" % kind, bad == 0, "%d seeds x tiers 1-6 lint clean" % SEEDS, first_bad if bad > 0 else "%d ms" % (Time.get_ticks_msec() - t_kind))
+		# planted: an open way beside a locked door is told
+		var p0 := SiteDungeonPlanner.plan(_rec(kind, 1000 + 2 * 7919, 3), knobs, RU, TH)
+		var told := false
+		var lk0: Dictionary = {}
+		for lock: Dictionary in p0.mission.get("locks", []):
+			for L0: Dictionary in p0.levels:
+				for e0: Dictionary in (L0.edges as Array).duplicate():
+					if lk0.is_empty() and String(e0.id) == String(lock.edge):
+						lk0 = lock
+						var by := e0.duplicate(true)
+						by.id = "beside"
+						by.lock = ""
+						by.kind = "open"
+						(L0.edges as Array).append(by)
+		for told_v: Variant in SiteDungeonLint.lint(p0, RU).violations:
+			told = told or not lk0.is_empty() and String(told_v) == "LOCK_GONE_ROUND:%s" % lk0.id
+		_ok("G:%s" % kind, told or lk0.is_empty(), "planted: an open way beside lock %s is told" % lk0.get("id", "(no lock in this one)"))
 		var means := []
 		for t in range(1, 7):
 			var a: Array = rooms_by_tier.get(t, [0])

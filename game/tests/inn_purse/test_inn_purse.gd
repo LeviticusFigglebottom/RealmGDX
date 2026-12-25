@@ -216,6 +216,13 @@ func _run() -> void:
 	var ctrl_holders: Array = s.deeds.second_hand_holders(slot)
 	var ctrl_goal: Dictionary = s.deeds.arrest_goal(slot)
 
+	# A theft is known by who saw it. The journey starts at 15:00 (cloud Z), when the taproom is all but empty, so the
+	# player goes in on the evening, among people, as he did when it started at 18:00.
+	var hr := v.atmosphere_rig.get_hour() if v.atmosphere_rig != null else 19.5
+	if hr < 19.0:
+		ValleyOrientation.pass_minutes(v, int((19.5 - hr) * 60.0))
+		await _frames(4)
+
 	# ---- IP02: 117 cp in the valley.
 	s.surfaces.credit_coin(slot, 117 - s.surfaces.coin_of(slot))
 	var r1 := valley_readings(v, slot)
@@ -224,7 +231,11 @@ func _run() -> void:
 	var kit_key0 := JourneyPurse.kit_id(kit_gear0) if kit_gear0 != "" else ""
 	var kit_n0 := kit_count(led, slot, kit_gear0) if kit_gear0 != "" else 0
 
-	# ---- the door.
+	# ---- the door, at seven in the evening: by day the regulars are out, and nobody would be there to rob or to see it.
+	var till := 19 * 60 - FlagonDoor.valley_minute_of_day(v)
+	if till > 0:
+		ValleyOrientation.pass_minutes(v, till)
+		await _frames(4)
 	if v.atmosphere_rig != null:
 		v.atmosphere_rig.set_hour(v.atmosphere_rig.get_hour(), true)
 	var e := FlagonDoor.of(v).entry()

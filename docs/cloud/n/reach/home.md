@@ -40,9 +40,10 @@ lane X had been pushed when this part was written, so nothing is shared yet).
    builders wait. **Sleep on your plot** (rolled in a blanket) passes the night for free on your own ground.
 4. **The house rises**: the town's own grammar house for the plan (`CottageGrammar.prefab`: cottage, longhouse,
    townhouse, seeded by the homestead), built on a worker thread, cut at the stage's height (plinth, half walls,
-   wall plate, all) and meshed with the overworld's material; solid from the walls on. Headless builds the same
+   wall plate, all) and meshed with the overworld's material; solid from the walls on, and walked into once finished. Headless builds the same
    voxels and bodies, no mesh.
-5. **Home** (the front door, once finished: prompt "Your door"): buy furnishings from the joiner (bed, hearth,
+5. **Home** (two strides before the front door, once finished: prompt "See to your house"; on the step itself E goes
+   in, see `home_inside.md`): buy furnishings from the joiner (bed, hearth,
    chest, workbench, shelves: `homestead_furnish`, comfort rises); **Sleep in your own bed** (free; rest without an
    inn lease, `ValleySurfaces.rest_at_home`, then the living clock runs to first light as after the Flagon's rest,
    and the journey autosaves).
@@ -62,8 +63,8 @@ Still panel-only or missing: staff hiring (`business_hire`) and the other sim pl
 croft) are not offered in the world; furnishing is bought at the door ("the joiner brings it"), not from a joiner
 standing in town; gathered stone/timber/metal come only from the pack (no quarry or woodcutting yield yet); the plot
 sits in Belorgard's valley only (other hamlets with the region on have no plot); remote slots' plots are placed when
-they own one, but only the local slot gets the prompt and card; the house's interior is not walkable (the walls are
-one solid box; the door is an interact point).
+they own one, but only the local slot gets the prompt and card. (The finished house is walked into since V118:
+`home_inside.md`; while it is being built its walls are one solid box.)
 
 ## (c) Proof
 

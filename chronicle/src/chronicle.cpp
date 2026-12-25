@@ -1,3 +1,4 @@
+#include "lairs.h"
 #include "chronicle.h"
 #include <algorithm>
 #include "knobs.h"
@@ -1129,7 +1130,10 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
     const bool live_day = day && day_of_month(t) != 0 && w.live_politics() && day_of_month(t) % w.P.live_pol_days == 0;
     // P5 World.Daily: economy, caravans, fire risk and rebuilding.
     if (day) {
+        news_day(w, t);                                       // players.cpp: a player's fame travels (cloud U)
+        sieges_day(w);                                        // players.cpp: sieges given up (cloud U)
         if (!w.directives.empty()) expire_directives(w, t);   // players.cpp: serial, no draw (DIRV)
+        if (!w.slots.empty()) { embassies_lapse(w, t); if (day_of_month(t) == 0) court_initiative(w, t); }   // players.cpp: embassies at a player's court (cloud U)
         if (!w.slots.empty()) war_calls_lapse(w, t);          // players.cpp: a call to arms a player left unanswered (cloud U)
         if (!w.directives.empty()) war_upkeep(w, t);          // players.cpp: decree wars' hosts are paid (cloud U)
         if (!w.slots.empty()) release_plot_prisoners(w, t);   // players.cpp: a plotter's prison term ends (§20.12)
@@ -1166,6 +1170,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
             }
             run_pass(slice, intent_situation_detect, SYS_SITUATION_DETECT);
         }
+        lairs_day(w, t);                                      // lairs.cpp: serial, over the SR_LAIR rows of w.sites
         // Lairs (§19.1 item 20, §8.2 P5): monthly growth/raid pass, sliced so a lair runs on the day of
         // the month mix64(site_id) % 30. No lair rows exist until the monster tables land (WG_Lairs), so
         // the list is empty and the pass costs nothing (no pass index is used).
@@ -1175,6 +1180,16 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
             for (EntityId l : w.lairs) if ((i64)(mix64(l) % 30) == day_of_month(t)) lm.push_back(l);
             run_pass(lm, intent_lair_month, SYS_LAIR_MONTH);
         }
+    }
+    if (day && w.P.economy_living && day_of_year(t) == 0)                   // how many turns of the year a famine has seen
+        for (auto& s : w.settlements) {
+            if (!(s.flags & SF_FAMINE)) s.flags &= ~(u32)(SF_FAMINE_YEAR | SF_FAMINE_LONG);
+            else s.flags |= (s.flags & SF_FAMINE_YEAR) ? SF_FAMINE_LONG : SF_FAMINE_YEAR;
+        }
+    if (day && w.P.economy_living && day_of_year(t) == kFeastDay) {         // the harvest feast, town by town
+        ids.clear();
+        for (auto& s : w.settlements) if (s.households.size() >= kFeastHouses) ids.push_back(s.id);
+        run_pass(ids, intent_feast, SYS_INJECTOR);
     }
     // P6 World.WeeklySliced: notables whose slot is this hour of the week.
     // On non-monthly, non-decade days with no fires/reactions/lairs, batch hour 0 together with hours 1..K-1.

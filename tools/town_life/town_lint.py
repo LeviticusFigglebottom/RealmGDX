@@ -17,6 +17,8 @@ Checks the theme's `towns/town_life.json` and every `towns/kinds/<id>.json` it n
     C11 coverage: fewer working kinds than `--min-kinds` (default 0; the lane's gate asks 30)
     C12 a kind's host type is not a structure type in data/structures/_index.json
     C14 an act that says its length in words ("an hour's carrying") without `minutes` or `from_hour`/`until_hour`, or with bad ones
+    V01-V03 the traders of market day (visitors/<id>.json, a kind's shape): one file each and enough of them; no name of a
+        kind of house; nothing on their shelves that a house sells
     C15 a fun act that can be done all day and pays on average (with a friend's best odds)
     C13 a `law` effect names no deed kind (PeopleEnums.DEED_KINDS), or a `standing` effect names neither a deed kind
         nor a FactionLedger.DEED_ALIASES key
@@ -35,6 +37,46 @@ and of `towns/matters.json` (what goes on in a town over days, TownMatter), when
     M09 fewer than three matters any town can have (a quiet town would run dry or repeat itself)
     M10 a matter about a crisis without `over` (text and about: what is said when the crisis ends first), or `over` on another
 
+and of `towns/own.json` (a business of the player's own, TownOwn), when the folder has one:
+
+    O01 a kind that can be founded is no kind of house, or has no goods in `found.stand`
+    O03 fewer than six lines of `days` that fit any day, a line twice, or an unknown `if` (or a trait, markup or crisis not in the file)
+    O02 `found.stand` names a prop that is not in data/ai/voxel_props.json, or no counter
+
+and of `towns/blessings.json` (what a prayer gives, TownBlessing), when the folder has one:
+
+    B01 a blessing without a name, its words or hours 1..24
+    B02 a blessing that changes nothing, or carries a number (`*_bp`) nothing reads
+    B03 an act's `bless`, or a wild shrine's `blessing` / pilgrims' `bless` (data/surfacing), names no blessing
+
+and of `towns/fair.json` (the season's fair, TownFair), when the folder has one:
+
+    F01 a trader without his one rare thing (`rare`: a stock row, one of it, doing something), or one sold anywhere else
+    F02 hours out of order, no days' notice, fewer than four seasons' names, or games while the council sits (every fair's evening)
+    F03 a mark that is not worth more and surer missed than the one before, or a chance outside 0..1
+    F04 a rival who is no resident, or whose habit the arena does not know; fewer rivals than the field
+    F05 no entry, a prize that is not bounded (sum 1..60, fame 1..6), or a skill that is no weapon skill
+    F06 words: a game, mark, move, habit or wind without its words; a prop that is no model
+
+and of `towns/council_hall.json` (the council's chamber, TownCouncilHall), when the folder has one:
+
+    H01 the evening's hours: from_hour < to_hour <= 23, both inside `open`'s end, and the vote's minutes 1..120
+    H02 a word wins no vote, more than two, or a mind further off than a lobby may move (FactionLedger.SWAY_MAX, 60)
+    H03 a motion the council may bring (faction_hall.json council.motions) without a line of each side, or lines for no motion
+    H04 a word the code asks for is missing, or a prompt does not start with `[@interact] `
+    H05 fewer than 8 hearers, or more than the floor holds (12)
+and of `towns/election.json` (the town's election day, TownElection), when the folder has one:
+
+    E01 the day clashes: with market day or its eve (data/ai/valley_clock.json), or with the council's sitting (faction_hall.json)
+    E02 hours out of order (from, crowd, count, until, all before the inns' dusk), or an evening before that is no afternoon
+    E03 not two pledges, or one without words, a platform of the sim's or a motion the hall gives an effect to
+    E04 people: not a resident, an unknown leaning or one outside -100..100, fewer than two for a pledge, too few or an even
+        number of voters
+    E05 a plea that is no platform of the sim's, or without its words
+    E06 a word the code asks for and the file lacks, or one nothing asks for
+    E07 no bound on what one player may do, an offer under the sim's least, a chance outside 0..100, or no easing (to a tenth) where
+        the promise is in force already
+
     python3 -I -B tools/town_life/town_lint.py --check [--min-kinds 30]
     python3 -I -B tools/town_life/town_lint.py --check --root tools/town_life/fixtures/C04_effect   (a planted fault)
 """
@@ -52,7 +94,7 @@ STRUCTURES = ROOT / "data" / "structures" / "_index.json"
 SETTLEMENT_RULES = ROOT / "data" / "world" / "settlement_rules.json"
 
 EFFECT_KEYS = {"coin", "good", "eat", "drink", "sleep", "cure", "buff", "friend", "fame", "standing", "law", "rumour",
-               "toast", "steal", "till_take", "debt", "tire", "keep", "heal", "handler"}
+               "toast", "steal", "till_take", "debt", "tire", "keep", "heal", "bless", "handler"}
 TOP_REQ = ("kinds_order", "tiers", "words", "friend", "restock", "crisis_order")
 KIND_REQ = ("types", "tier_min", "words", "staff", "hours", "stock", "acts", "wealth", "crisis")
 
@@ -128,6 +170,29 @@ def load(root: Path) -> tuple[dict, dict]:
         if p.exists():
             kinds[kid] = json.loads(p.read_text(encoding="utf-8"))
     return top, kinds
+
+
+def load_visitors(root: Path, top: dict) -> dict:
+    """The traders who come on market day (visitors/<id>.json): a kind's shape, but no house of theirs."""
+    return {v: json.loads((root / "visitors" / f"{v}.json").read_text(encoding="utf-8")) for v in top.get("visitors", {}).get("order", [])
+            if (root / "visitors" / f"{v}.json").exists()}
+
+
+def validate_visitors(top: dict, kinds: dict, visitors: dict) -> list[str]:
+    cfg = top.get("visitors", {})
+    if not cfg:
+        return []
+    out = validate(dict(top, kinds_order=list(visitors)), visitors)
+    if len(visitors) != len(cfg.get("order", [])) or len(visitors) < cfg.get("per_market", 3):
+        out.append(f"V01 visitors: {len(visitors)} files for {len(cfg.get('order', []))} in the order, {cfg.get('per_market')} a market")
+    sold = {str(r.get(x)) for k in kinds.values() for r in k.get("stock", []) for x in ("id", "words")}
+    for vid, v in visitors.items():
+        if vid in kinds:
+            out.append(f"V02 {vid}: a visitor and a kind of house by one name")
+        for r in v.get("stock", []):
+            if str(r.get("id")) in sold or str(r.get("words")) in sold:
+                out.append(f"V03 {vid}: {r.get('id')} is sold in the town's own houses too")
+    return out
 
 
 def _check_effects(kid: str, aid: str, lst) -> list[str]:
@@ -363,6 +428,217 @@ def validate_matters(d: dict, top: dict, kinds: dict) -> list[str]:
     return out
 
 
+BLESS_READ = {"stamina_bp", "price_bp"}   # TownBlessing.EFFECTS
+
+
+def blessings_named(kinds: dict, surfacing: Path = ROOT / "data" / "surfacing") -> dict[str, str]:
+    """where -> the blessing it gives, from the kinds' acts and the shrines of the wild and the road."""
+    out: dict[str, str] = {}
+    for kid, k in kinds.items():
+        for a in list(k.get("acts", [])) + [k[r] for r in ("thief", "lord", "friend") if isinstance(k.get(r), dict)]:
+            for e in _effect_list_of(a):
+                if isinstance(e, dict) and "bless" in e:
+                    out[f"{kid}/{a.get('id')}"] = str(e["bless"])
+    for name in ("wild_places.json", "nature_acts.json"):
+        for pid, p in json.loads((surfacing / name).read_text(encoding="utf-8")).get("places", {}).items():
+            if p.get("template") == "shrine":
+                out[pid] = str(p.get("blessing", ""))
+    for cid, c in json.loads((surfacing / "wayside_life.json").read_text(encoding="utf-8")).get("choices", {}).items():
+        if isinstance(c, dict) and "bless" in c:
+            out[f"wayside/{cid}"] = str(c["bless"])
+    return out
+
+
+def validate_blessings(d: dict, named: dict[str, str]) -> list[str]:
+    out: list[str] = []
+    kinds = d.get("kinds", {})
+    for bid, r in kinds.items():
+        h = r.get("hours")
+        if not r.get("name") or not r.get("said") or not (isinstance(h, int) and 1 <= h <= 24):
+            out.append(f"B01 {bid}: name, said and hours 1..24")
+        nums = {k for k in r if k.endswith("_bp")}
+        if nums - BLESS_READ or not any(r[k] for k in nums & BLESS_READ):
+            out.append(f"B02 {bid}: {sorted(nums) or 'no number'} (read: {sorted(BLESS_READ)})")
+    for where, bid in named.items():
+        if bid not in kinds:
+            out.append(f"B03 {where}: blessing '{bid}' is not in blessings.json")
+    return out
+
+
+HALL_CODE = ROOT / "game" / "world" / "townlife" / "council_hall.gd"
+FACTION_HALL = ROOT / "data" / "progression" / "faction_hall.json"
+SWAY_MAX = 60       # FactionLedger.SWAY_MAX
+
+
+NOT_WORDS = {"local_slot", "motion_kind", "motion_id", "verdict_passed", "verdict_failed"}      # other keys on the same lines, the hall's own words
+
+
+def hall_words_asked(code: str) -> set[str]:
+    """The word keys council_hall.gd asks for: every key-like string on a line that calls W(...); a key put together from a
+    side ("says_" + mind) stands for all of its sides."""
+    out: set[str] = set()
+    for line in code.splitlines():
+        if re.search(r"\bW\(", line):
+            for k in re.findall(r'"([a-z]+(?:_[a-z]*)+|leave|won|stay|counted|nobody|business)"', line):
+                out |= {k + s for s in ("aye", "nay", "abstain") if s != "abstain" or k == "says_"} if k.endswith("_") else {k}
+    return out - NOT_WORDS
+
+
+def validate_hall(d: dict, motions: set[str], asked: set[str]) -> list[str]:
+    out: list[str] = []
+    a, b, op = d.get("from_hour"), d.get("to_hour"), d.get("open", [0, 0])
+    if not (isinstance(a, int) and isinstance(b, int) and op[0] <= a < b <= 23 and a < op[1]) or not 1 <= d.get("vote_minutes", 0) <= 120:
+        out.append(f"H01 hours: {a}..{b}, open {op}, vote_minutes {d.get('vote_minutes')}")
+    sp = d.get("speech", {})
+    if not (1 <= sp.get("votes", 0) <= sp.get("votes_member", 0) <= 2 and 4 < sp.get("reach", 0) <= SWAY_MAX):
+        out.append(f"H02 speech: {sp}")
+    lines = d.get("speakers", {})
+    for m in sorted(motions | set(lines)):
+        if m not in motions or any(not lines.get(m, {}).get(s) for s in ("aye", "nay", "abstain")):
+            out.append(f"H03 speakers: {m}")
+    words = d.get("words", {})
+    for k in sorted(asked - set(words)):
+        out.append(f"H04 words: '{k}' is asked for and not there")
+    for k, w in words.items():
+        if k.startswith("prompt_") and not w.startswith("[@interact] "):
+            out.append(f"H04 words: '{k}' is no prompt: {w}")
+    if not 8 <= d.get("hearers", 0) <= 12:
+        out.append(f"H05 hearers: {d.get('hearers')}")
+    return out
+
+
+def council_motions(path: Path = FACTION_HALL) -> set[str]:
+    return set(json.loads(path.read_text(encoding="utf-8"))["council"]["motions"])
+
+
+TRAITS = {"bold", "kind", "honest", "greedy", "pious", "ambitious", "loyal", "hot"}   # CompanionParty.TRAIT_AXES
+ELECTION_CODE = ROOT / "game" / "world" / "townlife" / "parts" / "town_election.gd"
+
+
+def election_refs(root: Path = ROOT) -> dict:
+    """What an election stands on: the clock, the council, the sim's platforms, the residents, the words the code asks for."""
+    def j(rel: str):
+        return json.loads((root / "data" / rel).read_text(encoding="utf-8"))
+    code = ELECTION_CODE.read_text(encoding="utf-8")
+    calls = [m for line in code.splitlines() for m in re.findall(r"(?<!TownCatalog\.)\bword\((.*)", line)]
+    asked = {w for c in calls for w in re.findall(r'"(\w+)"', c)}
+    must = set(re.findall(r'(?<!TownCatalog\.)\bword\("(\w+)"', code))
+    return {"clock": j("ai/valley_clock.json"), "council": j("progression/faction_hall.json")["council"],
+            "sim": j("politics/election_campaigns.json"), "residents": {r["key"] for r in j("ai/belorgard_residents.json")["residents"]},
+            "asked": asked, "must": must}
+
+
+def validate_election(d: dict, refs: dict) -> list[str]:
+    out: list[str] = []
+    cy, h = d.get("cycle", {}), d.get("hours", {})
+    every, off = cy.get("every_days", 0), cy.get("offset", -1)
+    week, market = refs["clock"]["market_day_every_days"], refs["clock"]["market_day_offset"]
+    sits = refs["council"]["sits_every_days"]
+    if every < 7 or not 0 <= off < every:
+        out.append(f"E01 cycle {cy}: every_days from 7, offset inside it")
+    else:
+        for day in range(off, off + every * week * sits, every):
+            if day % week in (market, (market - 1) % week) or day % sits in (0, sits - 1):      # it sits the evening before it turns
+                out.append(f"E01 day {day}: a market day, its eve or the council's sitting")
+                break
+    order = [h.get(k, -1) for k in ("from", "crowd", "count", "until")]
+    if order != sorted(set(order)) or order[0] < 6 or order[-1] > 18 or not 12 <= h.get("eve", -1) <= 20:
+        out.append(f"E02 hours {h}")
+    platforms = {p["id"] for p in refs["sim"]["platforms"]}
+    pledges = d.get("pledges", {})
+    if len(pledges) != 2:
+        out.append(f"E03 {len(pledges)} pledges, two stand")
+    for pid, p in pledges.items():
+        if pid not in platforms or p.get("motion") not in refs["council"]["motions"] or not all(p.get(k) for k in ("short", "says", "done", "already")):
+            out.append(f"E03 {pid}: platform, motion, short, says, done and already")
+    people = d.get("people", {})
+    for key, p in people.items():
+        t = p.get("traits", {})
+        if key not in refs["residents"] or not t or set(t) - TRAITS or any(not -100 <= v <= 100 for v in t.values()):
+            out.append(f"E04 {key}: a resident with leanings of {sorted(TRAITS)}")
+    for pid in pledges:
+        if sum(p.get("stands") == pid for p in people.values()) < 2:
+            out.append(f"E04 {pid}: fewer than two may stand for it")
+    if d.get("voters", 0) % 2 == 0 or len(people) - len(pledges) < d.get("voters", 0):
+        out.append(f"E04 {d.get('voters')} voters of {len(people)} people")
+    for pid, p in d.get("pleas", {}).items():
+        if pid not in platforms or not p.get("label") or not p.get("care"):
+            out.append(f"E05 {pid}: platform, label and care")
+    words = d.get("words", {})
+    for w in sorted((refs["must"] - set(words)) | (set(words) - refs["asked"])):
+        out.append(f"E06 word '{w}'")
+    lim, o = d.get("limits", {}), d.get("offer", {})
+    if not all(1 <= lim.get(k, 0) <= 3 for k in ("speeches", "bribes")) or o.get("base", 0) < refs["sim"]["bribe_min_units"] \
+            or not 0 <= o.get("told_min", -1) <= o.get("told_max", 101) <= 100 or not -1000 <= d.get("already_bp", 0) < 0:
+        out.append(f"E07 limits {lim}, offer {o}")
+    return out
+
+
+def prop_models() -> set[str]:
+    return set(json.loads((ROOT / "data/ai/voxel_props.json").read_text(encoding="utf-8"))["models"])
+
+
+def validate_own(own: dict, kinds: dict, models: set[str]) -> list[str]:
+    out = []
+    found = own.get("found", {})
+    stand = found.get("stand", {})
+    for k in found.get("kinds", []):
+        if k not in kinds or k not in stand:
+            out.append(f"O01 {k}: can be founded, but is {'no kind' if k not in kinds else 'without goods in found.stand'}")
+    days = own.get("days", [])
+    texts = [d.get("text", "") for d in days]
+    if sum(1 for d in days if not d.get("if")) < 6 or len(set(texts)) != len(texts) or "" in texts:
+        out.append("O03 days: fewer than six lines for any day, an empty one, or one twice")
+    known = {"trait": own.get("staff", {}).get("traits", {}), "markup": own.get("markup", {}).get("order", []),
+             "rival_markup": own.get("markup", {}).get("order", []), "crisis": own.get("crisis_bp", {}), "nobody": [True], "rival": [True]}
+    for d in days:
+        for k, v in (d.get("if") or {}).items():
+            if k not in known or v not in known[k]:
+                out.append(f"O03 days: unknown condition {k}={v}")
+    for k, props in stand.items():
+        if not props or set(props) - models:
+            out.append(f"O02 {k}: {sorted(set(props) - models) or 'no counter'}")
+    return out
+
+
+def validate_fair(d: dict, visitors: dict, kinds: dict, residents: set[str], models: set[str], sits_from: int = 24) -> list[str]:
+    out: list[str] = []
+    sold = {str(r.get(x)) for k in list(kinds.values()) + list(visitors.values()) for r in k.get("stock", []) for x in ("id", "words")}
+    for vid, v in visitors.items():
+        r = v.get("rare", {})
+        if not r or r.get("qty") != [1, 1] or not r.get("price") or not set(r.get("use", {})) - {"keep"} or {str(r.get("id")), str(r.get("words"))} & sold:
+            out.append(f"F01 {vid}: {r.get('id', 'nothing rare')}")
+        else:
+            out += [f.replace("C0", "F01 C0", 1) for f in _check_stock(vid, r)]
+    h = d.get("hours", {})
+    if not 6 <= h.get("from", 0) < h.get("until", 0) <= 18 or not 12 <= h.get("eve", 0) <= 20 or d.get("soon_days", 0) < 1 or len(d.get("seasons", [])) != 4 \
+            or h.get("until", 24) > sits_from:
+        out.append(f"F02 hours {h}, {d.get('soon_days')} days before, {len(d.get('seasons', []))} seasons")
+    b, r = d.get("butts", {}), d.get("ring", {})
+    marks = b.get("marks", [])
+    for i, m in enumerate(marks):
+        if not 0 < m["base"] < m["base"] + m["per"] <= 1 or (i and not (m["points"] > marks[i - 1]["points"] and m["base"] < marks[i - 1]["base"])):
+            out.append(f"F03 {m['id']}")
+    arena = kinds.get("arena", {}).get("arena", {})
+    for g in (b, r):
+        for key, row in g.get("rivals", {}).items():
+            if key not in residents or (isinstance(row, dict) and row.get("habit") not in arena.get("habits", {})):
+                out.append(f"F04 {key}")
+    if len(b.get("rivals", {})) < b.get("field", 0) + 1 or len(r.get("rivals", {})) < 3:
+        out.append("F04 too few to choose from")
+    pz = d.get("prize", {})
+    if not d.get("entry", 0) > 0 or not 1 <= pz.get("sum", 0) <= 60 or not 1 <= pz.get("fame", 0) <= 6 \
+            or not {b.get("skill"), r.get("skill")} <= {"ranged", "unarmed", "blade", "heavy", "polearm", "short"}:
+        out.append(f"F05 entry {d.get('entry')}, prize {pz}")
+    w = d.get("words", {})
+    need = [f"{a}_{g}" for g in ("butts", "ring") for a in ("title", "body", "prompt", "won", "lost")]
+    need += [f"{a}_{m['id']}" for m in marks for a in ("mark", "hit")] + [f"wind{i}" for i in range(len(b.get("wind", [])))] + [f"miss{i}" for i in range(3)]
+    need += [f"{a}_{m}" for m in arena.get("duel", {}).get("moves", []) for a in ("move", "hint")] + [f"habit_{x}" for x in arena.get("habits", {})]
+    out += [f"F06 word {k}" for k in need if not w.get(k)]
+    out += [f"F06 prop {p}" for ps in d.get("stand", {}).values() for p in ps if p not in models]
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true")
@@ -378,9 +654,28 @@ def main(argv=None) -> int:
             print(f"C01 {p.stem}: a kind file not named in kinds_order")
             return 1
     found = validate(top, kinds, args.min_kinds, structure_types(), files) + check_deeds(kinds, deed_names())
+    visitors = load_visitors(root, top)
+    found += validate_visitors(top, kinds, visitors) + check_deeds(visitors, deed_names())
     mp = root / "matters.json"
     if mp.exists():
         found += validate_matters(json.loads(mp.read_text(encoding="utf-8")), top, kinds)
+    op = root / "own.json"
+    if op.exists():
+        found += validate_own(json.loads(op.read_text(encoding="utf-8")), kinds, prop_models())
+    bp = root / "blessings.json"
+    if bp.exists():
+        found += validate_blessings(json.loads(bp.read_text(encoding="utf-8")), blessings_named(kinds))
+    fp = root / "fair.json"
+    if fp.exists():
+        residents = {r["key"] for r in json.loads((ROOT / "data/ai/belorgard_residents.json").read_text(encoding="utf-8"))["residents"]}
+        found += validate_fair(json.loads(fp.read_text(encoding="utf-8")), visitors, kinds, residents, prop_models(),
+                               json.loads((root / "council_hall.json").read_text(encoding="utf-8"))["from_hour"] if (root / "council_hall.json").exists() else 24)
+    hp = root / "council_hall.json"
+    if hp.exists():
+        found += validate_hall(json.loads(hp.read_text(encoding="utf-8")), council_motions(), hall_words_asked(HALL_CODE.read_text(encoding="utf-8")))
+    ep = root / "election.json"
+    if ep.exists():
+        found += validate_election(json.loads(ep.read_text(encoding="utf-8")), election_refs())
     for f in found:
         print(f)
     print(f"town_lint: {len(kinds)} kinds, {len(found)} findings")

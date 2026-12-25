@@ -8,7 +8,8 @@
   },
   "perks": {
     "ranged_2a": {
-      "name": "Sharp Flint"
+      "name": "Pinning Shot",
+      "doc": "Crouch and loose at full draw: the arrow goes through his foot and he stands where he is for a few breaths, unless his shield is up."
     },
     "ranged_4a": {
       "name": "Great Bow"
@@ -22,5 +23,8 @@
     "ranged_10b": {
       "name": "Hide Splitter"
     }
+  },
+  "lines": {
+    "act.ranged.pin": "The shaft holds his foot to the ground."
   }
 }

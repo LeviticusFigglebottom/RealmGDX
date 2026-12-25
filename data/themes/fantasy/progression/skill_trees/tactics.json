@@ -20,8 +20,8 @@
       "doc": "Two more men stand in your line when a battle or an assault is set."
     },
     "tactics_2b": {
-      "name": "Quick Strike",
-      "doc": "Your line goes forward while the enemy still dresses theirs: they wait 3 s longer."
+      "name": "Voice of the Line",
+      "doc": "In a battle the whole line obeys you: your Hold key stands it where it is, your Charge key sends it in at once, dressed or not. The enemy also dresses his line 3 s longer."
     },
     "tactics_3a": {
       "name": "Carry the Wounded",
@@ -87,5 +87,9 @@
       "name": "Unbroken",
       "doc": "Your line holds until six in ten are down and a tenth of your fallen come home wounded."
     }
+  },
+  "lines": {
+    "act.tactics.line.hold": "Hold! The whole line stands and waits for them.",
+    "act.tactics.line.charge": "Forward! The whole line goes in."
   }
 }

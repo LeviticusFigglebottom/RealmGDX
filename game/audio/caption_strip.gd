@@ -2,8 +2,11 @@ class_name CaptionStrip
 extends Control
 ## The caption pill (surface S07): one caption on screen, on one line, as `hud_iron` text on a soft dark wash.
 ##
-##   - One line, 37 du tall at text size 1.0 (44 px at 1080p; the gate is 48). Width fits the words, up to 900 du.
-##     Above text size 1.25 a caption may wrap to two lines (accessibility wins over the one-line rule).
+##   - Spoken lines: bottom centre, one line, 37 du tall at text size 1.0 (44 px at 1080p; the gate is 48). Width fits
+##     the words, up to 900 du; a longer line is shown in parts, at every text size (two lines of large text stood over
+##     the hero's legs).
+##   - Sounds ("[Hens cluck]"): lower left, on the bars (HudLayout.sound_rect), narrow and up to SOUND_LINES lines, so
+##     that they never stand on the hero's back or on the foe he faces (test_caption_places).
 ##   - The speaker is a name, never a role id: "merchant" shows as "Merchant". It is drawn in the accent colour
 ##     in the label face, the line in the body face.
 ##   - One caption at a time. Spoken dialogue > directed bark > ambient bark. A higher line replaces a lower one
@@ -28,7 +31,8 @@ const PILL_HEIGHT := 37.0
 ## Distance from the safe frame's bottom edge to the pill's bottom edge (the prompt sits under it).
 const BOTTOM_OFFSET := 64.0
 const MAX_WIDTH := 900.0
-const WRAP_ABOVE_SCALE := 1.25
+const MAX_LINE_PILL := 45.0      # a spoken line's pill at the largest text: it reaches to his knees, never to his back
+const SOUND_LINES := 4
 const PRIORITY_AMBIENT := 1
 const PRIORITY_DIRECTED := 2
 const PRIORITY_DIALOGUE := 3
@@ -179,7 +183,7 @@ func _refresh_theme() -> void:
 	Art.outline_label(_speaker_lbl, 4)
 	# The pill is PILL_HEIGHT at text size 1.0 whatever the font's own line height turns out to be.
 	var line_h := body.get_height(line_px) if body != null else float(line_px) * 1.3
-	var target_h := PILL_HEIGHT * maxf(1.0, ts)
+	var target_h := minf(PILL_HEIGHT * maxf(1.0, ts), MAX_LINE_PILL)
 	var pad_v := clampf((target_h - line_h) * 0.5, 2.0, 9.0)
 	var mod := Color(0.82, 0.88, 1.0, 1.0) if dark_override else Color.WHITE
 	_panel.theme = active_theme
@@ -194,6 +198,8 @@ func _on_viewport_resized() -> void:
 ## Widest pill: the HUD layout's centre column (HudLayout `subtitle` region), so it never reaches the vitals or
 ## the weapon strip.
 func max_pill_width() -> float:
+	if shows_sound():
+		return Layout.SOUND_W
 	return clampf(Layout.centre_width(_viewport_size()), 200.0, MAX_WIDTH)
 
 
@@ -209,18 +215,45 @@ func _layout() -> void:
 		anchor_bottom = 0.0
 		position = Vector2.ZERO
 		size = canvas
+	_fit_line()
+	if shows_sound():
+		_panel.grow_horizontal = Control.GROW_DIRECTION_END
+		_panel.anchor_left = 0.0
+		_panel.anchor_right = 0.0
+		_panel.anchor_top = 0.0
+		_panel.anchor_bottom = 0.0
+		var r := Layout.sound_rect(_panel.get_combined_minimum_size(), canvas)
+		_panel.offset_left = r.position.x
+		_panel.offset_right = r.position.x
+		_panel.offset_top = r.end.y
+		_panel.offset_bottom = r.end.y
+		Layout.tag(_panel, Layout.SOUND)
+		return
 	# The pill's bottom edge is the subtitle region's (HudLayout), above the interact prompt.
 	var bottom := -(canvas.y - Layout.region(Layout.SUBTITLE, canvas).end.y)
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_panel.anchor_left = 0.5
+	_panel.anchor_right = 0.5
+	_panel.anchor_top = 1.0
+	_panel.anchor_bottom = 1.0
 	_panel.offset_left = 0.0
 	_panel.offset_right = 0.0
 	_panel.offset_top = bottom
 	_panel.offset_bottom = bottom
 	Layout.tag(_panel, Layout.SUBTITLE)
-	_fit_line()
 
 
-## One line: the line label is exactly as wide as its words, or clipped with an ellipsis at the cap. Above text
-## size 1.25 it wraps inside the same bounded width instead.
+## True while the caption on show tells of a sound: bracketed, nobody speaks it.
+func shows_sound() -> bool:
+	return not _active_captions.is_empty() and is_sound(_active_captions[0])
+
+
+static func is_sound(rec: Dictionary) -> bool:
+	return not bool(rec.get("is_dialogue", false)) and String(rec.get("speaker", "")) == "" and String(rec.get("display_text", "")).begins_with("[")
+
+
+## One line: the line label is exactly as wide as its words, or clipped with an ellipsis at the cap (its parts fit). A
+## sound wraps inside its narrow column instead.
 func _fit_line() -> void:
 	if _line_lbl == null:
 		return
@@ -229,9 +262,9 @@ func _fit_line() -> void:
 	var text := _line_lbl.text
 	var room := _line_room()
 	var text_w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else room
-	var wrap := Metrics.text_scale(text_scale) > WRAP_ABOVE_SCALE and text_w > room
+	var wrap := shows_sound() and text_w > room
 	_line_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
-	_line_lbl.max_lines_visible = 2 if wrap else 1
+	_line_lbl.max_lines_visible = SOUND_LINES if wrap else 1
 	_line_lbl.clip_text = (not wrap) and text_w > room
 	_line_lbl.custom_minimum_size = Vector2(minf(ceilf(text_w) + 1.0, room), 0.0)
 	_line_lbl.tooltip_text = text
@@ -549,7 +582,7 @@ func _show_active() -> void:
 	# The speaker has its own label; the line label carries the words (or the bracketed sound caption).
 	var full := raw if _speaker_lbl.visible else String(rec["display_text"])
 	var parts := PackedStringArray([full])
-	if Metrics.text_scale(text_scale) <= WRAP_ABOVE_SCALE:
+	if not is_sound(rec):
 		parts = split_to_fit(full, _line_lbl.get_theme_font(&"font"), _line_lbl.get_theme_font_size(&"font_size"), _line_room())
 	rec["parts"] = parts
 	var life := 0.0

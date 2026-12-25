@@ -23,10 +23,11 @@ const MANIFEST := "manifest.json"
 const DATA_DIRS := ["biomes", "cultures", "structures", "world", "themes", "magic"]
 ## Folders and files under DATA_DIRS that no shipped generator reads (the site dungeons are built on demand, never
 ## shipped; the outlying settlements' rules plan the country, and Belorgard's field and prefabs never see them; the
-## town's talk is presentation lines only, cloud P; the region pages' data (cloud L lands/pois) is region-only, and the
-## region is off in the default New Journey the caches are baked for: if it is ever on there, take its folder out and rebake).
+## town's talk is presentation lines only, cloud P; a realm's laws are words on cards, cloud U; the region pages' data (cloud L lands/pois) is region-only, and the
+## region is off in the default New Journey the caches are baked for: if it is ever on there, take its folder out and rebake;
+## the named houses' dwellers are in those houses' own identity, HomeDwellers.tag).
 const THEMES_DIR := "themes"
-const DATA_SKIP := ["themes/fantasy/dungeons", "themes/fantasy/lands", "world/settlement_rules.json", "themes/fantasy/dialogue/town.json"]   # theme-lint: ok (folders and files left out of the cache key, not theme content read)
+const DATA_SKIP := ["themes/fantasy/dungeons", "themes/fantasy/lands", "world/settlement_rules.json", "themes/fantasy/dialogue/town.json", "themes/fantasy/dialogue/world.json", "themes/fantasy/realm/law_words.json", "themes/fantasy/towns/homes.json"]   # theme-lint: ok (folders and files left out of the cache key, not theme content read)
 
 static var _data_key := ""
 static var _data_key_dir := ""

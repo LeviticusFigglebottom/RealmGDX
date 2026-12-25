@@ -68,6 +68,7 @@ var _slot_pending_seq: Dictionary = {}  # player_slot: int -> last submitted seq
 var _slot_actor_names: Dictionary = {}  # player_slot: int -> last known actor name: String
 var _last_command_results: Dictionary = {} # player_slot: int -> last CommandBus result Dictionary
 var _last_sync_tick: int = 0
+const OLD_HISTORY_TICKS := 360 * 1440      # a year of the Chronicle, in minutes
 
 
 ## One table of the active theme's director prose (shared; do not change it).
@@ -489,6 +490,8 @@ func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: i
 			var prev_state := String(existing_q.get("state", "")) if not existing_q.is_empty() else ""
 			if skip_settled_closed and prev_state != "" and prev_state != "active" and prev_state == state_tok:
 				continue
+			if existing_q.is_empty() and _is_old_history(sit, tick):
+				continue
 			var q := materialize_situation(sit, ctx, tick)
 			if q.is_empty():
 				continue
@@ -560,6 +563,15 @@ func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: i
 		"newly_failed": newly_failed,
 		"stage_escalations": stage_escalations,
 	}
+
+
+## An affair the realm settled over a year ago, which no board here ever held and no player had a hand in, is history and not
+## a quest. A world with a long prologue has thousands of them: worded into quests by one sync of the whole realm they were
+## 41 MB of a save, and reading it back took all the memory there is (test_quest_old_history).
+static func _is_old_history(sit: Dictionary, tick: int) -> bool:
+	if bool(sit.get("player_linked", false)):
+		return false
+	return maxi(int(sit.get("created", 0)), int(sit.get("due", 0))) < tick - OLD_HISTORY_TICKS
 
 
 ## Checks for any Quest still marked `"active"` locally whose authoritative Chronicle Situation is no longer open!
@@ -1195,6 +1207,12 @@ func deed_kill_bandit_captain(chronicle: Object, player_slot: int, settlement_id
 	if target_id != 0:
 		params["target"] = target_id
 	return submit_deed_for_slot(chronicle, player_slot, "DEED_KILL_BANDIT_CAPTAIN", params, quest_log)
+
+
+## The den that hunts round the settlement is emptied (chronicle/src/lairs.cpp): it is empty in the history too, and the
+## need that names its beasts is answered.
+func deed_clear_lair(chronicle: Object, player_slot: int, settlement_id: int, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	return submit_deed_for_slot(chronicle, player_slot, "DEED_CLEAR_LAIR", {"place": settlement_id}, quest_log)
 
 
 func deed_mediate_feud(chronicle: Object, player_slot: int, settlement_id: int, sit_id: int = 0, quest_log: _PlayerQuestLog = null) -> Dictionary:

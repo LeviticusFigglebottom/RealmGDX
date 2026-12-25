@@ -24,6 +24,9 @@ var _plays := {}                           # animal key -> CreatureCrowd.Play
 var _pool := {}
 var drawn: Array = []                      # [[group index, distance]] drawn this frame (tests, telemetry)
 var last_t := 0.0
+var pace := 1.0                      # cloud WE: what mud or snow leaves of their pace; the way not made good is `lag`
+var lag := 0.0                       # seconds of the roster's clock lost so (they walk to and fro: only where they are changes)
+var _clock_was := -1.0
 
 
 func setup(p_world: Object, p_clock: ValleyClock, roadside: Object, opts: Dictionary = {}) -> void:
@@ -52,7 +55,11 @@ static func clock_seconds(c: ValleyClock) -> float:
 func tick(dt: float, viewers: Array) -> void:
 	if tv == null:
 		return
-	last_t = clock_seconds(clock)
+	var now_t := clock_seconds(clock)
+	if _clock_was >= 0.0 and now_t > _clock_was and pace < 1.0:
+		lag += minf(now_t - _clock_was, 5.0) * (1.0 - pace)      # (hours slept away are not walked in the mud)
+	_clock_was = now_t
+	last_t = now_t - lag
 	var draw_m := float(_pool.get("draw_m", 140.0))
 	var drop_m := float(_pool.get("drop_m", 165.0))
 	drawn = []
@@ -147,8 +154,8 @@ func _draw_people(keep: Dictionary, dt: float) -> void:
 		r.position = Vector3(p.x, _ground(p.x, p.y), p.y)
 		r.rotation.y = atan2(f.x, f.y)
 		var anim: RigAnimator = rec["anim"]
-		anim.speed = float(ag["speed"])
-		anim.local_vel = Vector3(0.0, 0.0, float(ag["speed"]))
+		anim.speed = float(ag["speed"]) * pace
+		anim.local_vel = Vector3(0.0, 0.0, float(ag["speed"]) * pace)
 		anim.on_floor = true
 		var pose := anim.evaluate(dt)
 		if rec.get("look") is NpcLook:

@@ -15,6 +15,7 @@ extends SceneTree
 ##   staff   the staff's head is up at rest, walking and on guard; a Flame cast ends with it at the threat (CAST_DEG)
 ##   ground  nothing held dips below the floor; a heavy two-handed blow may touch it, its tip 0 to 3 cm in
 ##   cross   the weapon does not pass through the shield
+##   upright in a blow with one hand the strapped board stays upright (UPRIGHT): it lay on its side, its point over his shoulder
 ## Clipping with the body is gear_clearance_probe's job.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_weapon_fit.gd
 ##      [-- view=3p|1p  models=1 (the other weapons of the armoury, on the stances of their archetypes)  only=<item>  kit=soldier  out=<json>  all=1 (print passes too)]
@@ -24,6 +25,7 @@ const S := 1.0 / 16.0
 const TWO_HANDED: Array[String] = ["bastard_longsword", "great_dane_axe", "lucerne_warhammer", "halberd", "ash_spear"]
 const DT := 1.0 / 60.0
 const GRIP_CM := 2.0
+const UPRIGHT := 0.7              # how much of a board's own up is up, at the least, from the wind-up to the guard
 const EDGE_DEG := 25.0
 const HOOK_DEG := 42.0            # a sickle's inner edge and a pick's point bite when they are drawn through, not when they are square on
 const HOOKED: Array[String] = ["sickle", "war_pick"]
@@ -357,6 +359,7 @@ func _third_person(stage: Node3D) -> void:
 				var best := {}
 				var low := 1e9
 				var cross := false
+				var upright := 1.0
 				for i in 240:
 					_tick(actor, 1)
 					var now := tip.global_position
@@ -369,7 +372,9 @@ func _third_person(stage: Node3D) -> void:
 						_meet(best, (tip.global_position - actor.global_position).dot(fwd), v, item)
 					if i % 4 == 0:
 						low = minf(low, _low(item))
-						cross = cross or (sh != null and _crosses(item, sh))
+					cross = cross or (sh != null and _crosses(item, sh))      # every tick: a cut is over the board's edge in two
+					if sh != null:
+						upright = minf(upright, sh.global_basis.y.normalized().y)
 					if actor.fsm.state == ActionFSM.State.IDLE:
 						break
 				_judge_swing("3p", label, what, dir, best)
@@ -379,6 +384,8 @@ func _third_person(stage: Node3D) -> void:
 				_check(low * 100.0 > floor_cm, "3p", "ground", "%s: lowest point %.0f cm (limit %.0f)" % [label, low * 100.0, floor_cm])
 				if sh != null:
 					_check(not cross, "3p", "cross", "%s: weapon clear of the shield" % label)
+					if sh.get_meta(&"gear_mount", &"") != &"weapon_l":        # (a buckler turns in the fist)
+						_check(upright > UPRIGHT, "3p", "upright", "%s: the board at its most aslant %.2f (%.2f)" % [label, upright, UPRIGHT])
 	actor.queue_free()
 
 

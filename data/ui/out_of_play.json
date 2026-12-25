@@ -1,10 +1,9 @@
 {
  "format": "realm-out-of-play/1",
  "version": 1,
- "doc": "What a player cannot meet in the walked world, in one list (CT ledger work, docs/cloud/ct/LEDGER.md). Each entry here disappears from the Realm Ledger, the hub, world prompts and New Journey's knobs. Nothing is deleted: the code and its tests stay, a save that holds the state still loads and keeps it, and an entry comes back by taking it off this list. 'joined_into' names the town business that now carries a sim's best rules (data/themes/<theme>/towns/kinds/<kind>.json). Realm houses and pillars with a copy in the walked world (the atlas, the deeds card, herb beds, the quarry, the road watch, the Flagon's peddler and skald, the hamlet butts, the Wave 6 stations) are kept and are not on this list.",
+ "doc": "What a player cannot meet in the walked world, in one list (CT ledger work, docs/cloud/ct/LEDGER.md). Each entry here disappears from the Realm Ledger, the hub, world prompts and New Journey's knobs. 'knob_options' leaves out a single choice of a rule, 'country_knobs' a rule met only in the wide country (offered when the journey has it), 'knob_needs' names the other rule a rule waits for. Nothing is deleted: the code and its tests stay, a save that holds the state still loads and keeps it, and an entry comes back by taking it off this list. 'joined_into' names the town business that now carries a sim's best rules (data/themes/<theme>/towns/kinds/<kind>.json). Realm houses and pillars with a copy in the walked world (the atlas, the deeds card, herb beds, the quarry, the road watch, the Flagon's peddler and skald, the hamlet butts, the Wave 6 stations) are kept and are not on this list.",
  "pages": {
   "site_dungeons": "Site dungeons have mouths only in the generated country, which is off; nothing in the valley leads to them.",
-  "spells": "Spells composed here have no key that casts them in the world.",
   "homestead": "A fourth way to keep a home; the homestead a player builds is N's, at the land agent's, with its own card.",
   "heist": "Lockpicking and heists happen nowhere in the walked world; a thief's acts are at the businesses.",
   "depth": "Mounts, ships and deep crafts drawn as cards; the stable, the boats and the stations are where they are met.",
@@ -280,6 +279,149 @@
   "systems.dynamic_roads": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
   "systems.naval": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
   "content.lock_rate": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
-  "monsters.named_rate": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md)."
+  "monsters.named_rate": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
+  "economy.goods_set": "The Chronicle, the stalls and the crafts know eight goods; 'extended' names six more that nobody makes or sells. Comes back with a ninth good (SPEC_LEDGER G058).",
+  "settlement.walls_threshold": "No town of the valley decides on a wall by itself: the check that reads it (M8EconomySiege.evaluate_fortification_charter) has no caller. Walls are raised by a ruler's order (his decree to build a wall).",
+  "people.talent_spread": "Read only by the council's own notables model, whose gifts no page a player opens shows.",
+  "people.faith_diversity": "Read only by the council's own notables model; the people a player meets take their faith from their culture.",
+  "people.quirk_count": "Read only by the council's own notables model; the people a player talks with have their quirks from the person store.",
+  "people.name_style": "It renames only the council page's copies of the great folk, so the ruler there no longer bears the name everyone else calls him by.",
+  "culture.border_blend": "Read only by the council's own notables model (resolve_border_culture), which nothing in play asks.",
+  "politics.policy_churn": "The council's notables model is never stepped in play: rulers' orders are the Chronicle's directives.",
+  "politics.independents": "NotablesV2Sim.evaluate_independent_polity has no caller; free towns rise by the Chronicle's living politics.",
+  "politics.election_volatility": "No election is held in the walked world; NotablesV2Sim's is never stepped in play.",
+  "systems.plots": "It stops only the council's own notables model, which is never stepped. Plots in play are the Chronicle's: politics.plot_rate at none ends them.",
+  "systems.succession_crises": "It stops only the council's own notables model, which is never stepped in play.",
+  "sim.stagnation_guard": "Read only by the council's notables model, never stepped in play. A realm that stands still is met by politics.model living.",
+  "factions.monster_tribes": "No tribe of monsters is among the valley's factions, so there is nothing for it to weigh.",
+  "biomes.dynamic_overlays": "No overlay is ever laid on the walked land (WeatherClimateSim.dynamic_overlays stays empty), so none spreads or heals.",
+  "monsters.growth_cadence": "It sets only how often the lair model behind the hidden tactics page is reckoned; the dens a player hunts live by the day.",
+  "monsters.harvest_display": "Read only by hunts of the wildlife model that no page or place in play starts.",
+  "magic.npc_casters": "No one but the hero casts in the walked world, so there is nobody for it to choose among.",
+  "magic.legality": "Read only where a spell of one's own making is cast; no key casts one (the composer's page is hidden).",
+  "magic.wild_surges": "Rolled only for spells of one's own making in arcane country; no key casts one.",
+  "magic.learning_speed": "It quickens only the composer's mastery and the realm house's lessons, neither of which a player meets. player.skill_rate quickens the magic skills with the rest.",
+  "magic.spellmaking": "The page where spells are made is hidden: no key casts what is made there.",
+  "magic.mind_spells": "No spell a player can cast or learn touches the mind.",
+  "magic.profane": "No spell a player can cast or learn is a profane one.",
+  "magic.lore_density": "The counts it scales (tomes, tutors) have no caller; the skill masters in town are placed by hand.",
+  "magic.guild_politics": "Read only by the arcane academy's realm house, which no player meets.",
+  "magic.ley_density": "Read only by the arcane academy's realm house, which no player meets.",
+  "magic.witch_hunts": "Read only where a cast is judged by the composer's law, which no cast in play passes through.",
+  "combat.arms_level": "M9ArmourMaterials.equip_commoner_levy, its only reader, has no caller: the people a player fights carry their own kits.",
+  "combat.durability": "No blow in the walked world wears a weapon or armour: the wear is taken only by the armour model of the realm houses.",
+  "player.morphology": "The marks it would show are worked out only on the console; no body in play carries one.",
+  "crafting.regional_spread": "ItemLedger.compute_regional_profile_delta has no caller: goods are the same in every town.",
+  "crafting.resource_personality": "ItemLedger.scale_resource_trait_nudge has no caller.",
+  "crafting.lore_density": "ItemLedger.effective_craft_lore_yield has no caller: the craft masters in town are placed by hand.",
+  "crafting.feast_impact": "No one can give a feast in the walked world (LivelihoodsSession.host_feast has no door).",
+  "crafting.settlement_item_cap": "Nothing hands a town a famous thing to keep (ItemLedger.promote_settlement_item has no caller).",
+  "people.hardship_imprint": "The record it shapes is shown only on the hidden tactics page.",
+  "player.gamble_luck": "The dice of the Flagon have the house's own rules (InnHearthActivities); this one is read only by a dice game no table offers.",
+  "systems.religion": "Read only by the faiths' model behind the hidden court page: no schism or new faith reaches play.",
+  "culture.lore_variety": "Read only by the faiths' model behind the hidden court page.",
+  "history.era_min_years": "The named ages it cuts are drawn by a history view no page in play opens.",
+  "quests.callback_rate": "QuestDirector.should_trigger_callback has no caller.",
+  "quests.lure_rate": "QuestDirector.should_spawn_lure has no caller: finds and contests come from the roads and the places themselves.",
+  "politics.succession_crisis_rate": "No draw uses it: neither the Chronicle nor the council's model asks it when a crown changes hands (the same worlds at 0 and at 3).",
+  "time.travel_compression": "A trip is told when it is made, not ridden in real time: the seconds it reckons are shown nowhere.",
+  "rng.salt.mag": "Drawn only for spells of one's own making, which no key casts.",
+  "crafting.promoted_cap": "A bound on what the machine keeps, not a rule of a journey: it lets go of a made thing's story only past sixty-four of them.",
+  "history.chronicler_bias": "Applied only to a summary of the book no page asks for (JournalChronicleModel.chronicle_book); the book a player opens is written the same.",
+  "content.gore_decay_days": "Read only by the wildlife model's tracks, which never age in play: the trails a player reads are laid fresh."
+ },
+ "knob_options": {
+  "sim.injector_set": {
+   "monster_migration": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*).",
+   "omen": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*).",
+   "prophet": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*).",
+   "flood": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*).",
+   "blight_spread": "No such event is written yet: the Chronicle knows plague, drought and a found vein of ore (chronicle/src/worldgen.cpp, inj_*)."
+  },
+  "settlement.size_distribution": {
+   "one_metropolis": "The founding of towns has no such curve: it grew the balanced one, town for town (chronicle/src/worldgen.cpp, tier_w)."
+  },
+  "settlement.max_tier": {
+   "metropolis": "The Chronicle's towns end at a city: it grew the same world as 'city'."
+  },
+  "travel.fast_travel": {
+   "anywhere": "Every trip goes by road from town to town; 'anywhere' was the same as 'roads'."
+  }
+ },
+ "country_knobs": {
+  "dungeon.depth": "Its only readers are the site dungeons, whose mouths stand in the wide country.",
+  "dungeon.loop_ratio": "Its only readers are the site dungeons, whose mouths stand in the wide country.",
+  "dungeon.set_pieces": "Its only readers are the site dungeons, whose mouths stand in the wide country.",
+  "dungeon.era_layers": "Its only readers are the site dungeons, whose mouths stand in the wide country.",
+  "dungeon.trap_rate": "Its only readers are the site dungeons, whose mouths stand in the wide country.",
+  "dungeon.loot_richness": "Its only readers are the site dungeons, whose mouths stand in the wide country.",
+  "content.ruin_frequency": "Its only readers are the site dungeons, whose mouths stand in the wide country.",
+  "content.history_marks": "Its only readers are the site dungeons, whose mouths stand in the wide country."
+ },
+ "knob_needs": {
+  "world.landmass=archipelago": {
+   "when": {
+    "world.generator": [
+     "v2"
+    ]
+   },
+   "why": "The first map cannot draw islands: it grew the lakes of 'inland' for it, cell for cell."
+  },
+  "world.river_density": {
+   "when": {
+    "world.generator": [
+     "v2"
+    ]
+   },
+   "why": "The first map lays no rivers by rule; the same world came of the lowest and the highest."
+  },
+  "world.lake_density": {
+   "when": {
+    "world.generator": [
+     "v2"
+    ]
+   },
+   "why": "The first map fills no lakes by rule; the same world came of the lowest and the highest."
+  },
+  "world.wilderness_share": {
+   "when": {
+    "world.generator": [
+     "v2"
+    ]
+   },
+   "why": "The first map keeps no wild land free by rule; the same world came of the lowest and the highest."
+  },
+  "politics.government_mix": {
+   "when": {
+    "world.generator": [
+     "v2"
+    ]
+   },
+   "why": "With the first map every realm is given its rule by its origin; five opposite mixes grew the same realms in five kinds of world."
+  },
+  "combat.directional_assist": {
+   "when": {
+    "combat.style": [
+     "directional"
+    ]
+   },
+   "why": "The simple way of fighting has no directions to help with."
+  },
+  "systems.plague": {
+   "when": {
+    "player.needs": [
+     "full"
+    ]
+   },
+   "why": "Illness is met only by a body with all its needs (ValleyNeeds)."
+  },
+  "people.disease_virulence": {
+   "when": {
+    "player.needs": [
+     "full"
+    ]
+   },
+   "why": "Illness is met only by a body with all its needs (ValleyNeeds)."
+  }
  }
 }

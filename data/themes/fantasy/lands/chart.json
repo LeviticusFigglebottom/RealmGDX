@@ -1,0 +1,90 @@
+{
+  "doc": "The map page's inks and washes (ui/map/chart_ground.gd, chart_canvas.gd) and the places it names.",
+  "colours": {
+    "ink": "#3b2818",
+    "page_ink": "#2b1c11",
+    "rubric": "#802114",
+    "halo": "#eddbb3",
+    "gilt": "#f0c860",
+    "paper": "#e0c99c",
+    "road": "#f3dfb4",
+    "hedge": "#454f26",
+    "roof": "#93402a",
+    "thatch": "#b06f42",
+    "leaf": "#737a45",
+    "hero": "#db3d24",
+    "sign": "#f2e0b3"
+  },
+  "landmarks": [
+    [
+      "tavern_door",
+      "mug",
+      1
+    ],
+    [
+      "smithy",
+      "craft",
+      1
+    ],
+    [
+      "watchtower_crag",
+      "",
+      1
+    ],
+    [
+      "watermill",
+      "",
+      2
+    ],
+    [
+      "standing_stones",
+      "",
+      2
+    ],
+    [
+      "stone_bridge",
+      "",
+      2
+    ],
+    [
+      "old_quarry",
+      "",
+      2
+    ],
+    [
+      "farmland_barn",
+      "",
+      2
+    ],
+    [
+      "waterfall_cascade",
+      "",
+      2
+    ],
+    [
+      "wayside_shrine",
+      "",
+      3
+    ],
+    [
+      "granary",
+      "",
+      3
+    ],
+    [
+      "market_cross",
+      "",
+      3
+    ],
+    [
+      "fishing_jetty",
+      "",
+      3
+    ],
+    [
+      "training_yard",
+      "",
+      3
+    ]
+  ]
+}

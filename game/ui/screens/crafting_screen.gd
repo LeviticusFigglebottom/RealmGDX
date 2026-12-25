@@ -903,10 +903,10 @@ func page_title() -> String:
 func page_subtitle() -> String:
 	if _ledger == null or not _ledger.is_slot_active(player_slot):
 		return ""
-	return "Craft %.0f · iron %d · timber %d · %d cp".replace(" cp", Page.money()) % [
+	return VoiceWords.say("Craft %.0f · iron %d · timber %d · %d cp" % [
 		_slot_craft_skill(), _get_slot_good_count("iron"), _get_slot_good_count("timber"),
 		int(_ledger.slot_state(player_slot).get("coin", 0)),
-	]
+	])
 
 
 func _ensure_ui() -> void:
@@ -975,11 +975,11 @@ func _ensure_ui() -> void:
 	root_v.add_child(_status_lbl)
 
 	# Three columns: what to make, how to work it, and what will come off the anvil.
-	var split := HBoxContainer.new()
+	var split := Page.WordRow.new()        # where the three do not fit, the maker's tag goes under the bench
 	split.name = "CraftingSplit"
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 14)
+	split.separation = 14
 	root_v.add_child(split)
 
 	var left_col := VBoxContainer.new()
@@ -991,9 +991,9 @@ func _ensure_ui() -> void:
 	split.add_child(left_col)
 
 	# Category filter row
-	var cat_row := HBoxContainer.new()
+	var cat_row := Page.WordRow.new()
 	cat_row.name = "CategoryRow"
-	cat_row.add_theme_constant_override("separation", 4)
+	cat_row.separation = 4
 	left_col.add_child(cat_row)
 
 	for cid: StringName in CATEGORY_ORDER:
@@ -1022,6 +1022,19 @@ func _ensure_ui() -> void:
 	bench_panel.size_flags_stretch_ratio = 1.0
 	bench_panel.clip_contents = true
 	split.add_child(bench_panel)
+	# Little room for large words: the bench, whose option lists cannot wrap, takes more of the page.
+	var share := func() -> void:
+		var tight := size.x / maxf(text_scale, 0.1) < 600.0
+		bench_panel.size_flags_stretch_ratio = 1.75 if tight else 1.0
+		var gap := 4 if tight else 14
+		if split.separation != gap:
+			split.separation = gap
+		var need := _bench_words_px(bench_panel)
+		if not is_equal_approx(bench_panel.custom_minimum_size.x, need):
+			bench_panel.custom_minimum_size.x = need
+	resized.connect(share)
+	theme_changed.connect(share)
+	split.sort_children.connect(share)
 
 	var bench_scroll := ScrollContainer.new()
 	bench_scroll.name = "BenchScroll"
@@ -1097,7 +1110,7 @@ func _ensure_ui() -> void:
 	_folds_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_folds_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_folds_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_folds_lbl.clip_text = true
+	_folds_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fold_row.add_child(_folds_lbl)
 
 	_folds_inc_btn = Button.new()
@@ -1112,14 +1125,16 @@ func _ensure_ui() -> void:
 	_bellows_btn = Button.new()
 	_bellows_btn.name = "BellowsToggle"
 	_bellows_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bellows_btn.clip_text = true
+	_bellows_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_bellows_btn.pressed.connect(func() -> void: select_process("", "", "", -1, not _use_bellows))
 	bench_v.add_child(_bellows_btn)
 
 	# Dedicated custom name row (never squeezed or clipped)
 	_name_edit = LineEdit.new()
 	_name_edit.name = "CustomNameInput"
-	_name_edit.placeholder_text = "Give it a name, if you wish"
+	_name_edit.placeholder_text = NAME_HINTS[0]
+	_name_edit.resized.connect(_fit_name_hint)
+	_name_edit.theme_changed.connect(_fit_name_hint)
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_edit.text_changed.connect(func(new_t: String) -> void:
 		if not _syncing_controls:
@@ -1127,6 +1142,8 @@ func _ensure_ui() -> void:
 			_render_preview_card()
 	)
 	bench_v.add_child(_name_edit)
+	_bellows_btn.focus_neighbor_bottom = _bellows_btn.get_path_to(_name_edit)
+	_name_edit.focus_neighbor_top = _name_edit.get_path_to(_bellows_btn)
 
 	# Right pane: the maker's tag as it will be written.
 	_preview_panel = PanelContainer.new()
@@ -1152,6 +1169,31 @@ func _ensure_ui() -> void:
 	_preview_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_preview_box.add_theme_constant_override("separation", 5)
 	_preview_scroll.add_child(_preview_box)
+
+
+## The field's hint, and a short one for a narrow field at a large text size (a placeholder cannot wrap).
+const NAME_HINTS: Array[String] = ["Give it a name, if you wish", "Name it"]
+
+
+## The width the bench needs for the longest choice shown in its option lists (they cannot wrap).
+func _bench_words_px(bench: Control) -> float:
+	var w := 0.0
+	for ob: OptionButton in [_mat_opt, _cult_opt, _add_opt, _heat_opt, _quench_opt, _temper_opt]:
+		if ob == null or not ob.is_inside_tree():
+			continue
+		var arrow := ob.get_theme_icon(&"arrow")
+		var sb := ob.get_theme_stylebox(&"normal")
+		w = maxf(w, ob.get_theme_font(&"font").get_string_size(ob.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ob.get_theme_font_size(&"font_size")).x
+			+ (sb.get_minimum_size().x if sb != null else 0.0) + (float(arrow.get_width() + ob.get_theme_constant(&"h_separation")) if arrow != null else 0.0))
+	var frame := bench.get_theme_stylebox(&"panel")
+	return ceilf(w + (frame.get_minimum_size().x if frame != null else 0.0) + 12.0) if w > 0.0 else 0.0
+
+
+func _fit_name_hint() -> void:
+	var sb := _name_edit.get_theme_stylebox(&"normal")
+	var room := _name_edit.size.x - (sb.get_minimum_size().x if sb != null else 0.0)
+	var w := _name_edit.get_theme_font(&"font").get_string_size(NAME_HINTS[0], HORIZONTAL_ALIGNMENT_LEFT, -1, _name_edit.get_theme_font_size(&"font_size")).x
+	_name_edit.placeholder_text = NAME_HINTS[0] if w <= room else NAME_HINTS[1]
 
 
 func _add_opt_field(grid: Container, label_txt: String, opt_name: String) -> OptionButton:
@@ -1209,7 +1251,7 @@ func _render_all() -> void:
 	var iron_n := _get_slot_good_count("iron")
 	var wood_n := _get_slot_good_count("timber")
 	var coin_n := int(_ledger.slot_state(player_slot).get("coin", 0)) if (_ledger != null and _ledger.is_slot_active(player_slot)) else 0
-	_stock_lbl.text = "iron %d · timber %d · %d cp".replace(" cp", Page.money()) % [iron_n, wood_n, coin_n]
+	_stock_lbl.text = VoiceWords.say("iron %d · timber %d · %d cp" % [iron_n, wood_n, coin_n])
 
 	var cat_sz: int = Page.button_px(text_scale)
 	for cid: StringName in CATEGORY_ORDER:
@@ -1353,7 +1395,8 @@ func _render_preview_card() -> void:
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
 	hdr.text = "MAKER'S TAG · %s WORK" % maker_disp
-	hdr.clip_text = true
+	hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hdr.custom_minimum_size = Vector2(80, 0)
 	_preview_box.add_child(hdr)
 
 	var title_l := Label.new()
@@ -1503,8 +1546,9 @@ func _render_preview_card() -> void:
 	_preview_box.add_child(req_l)
 
 	# Forge + Save Pattern action row
-	var act_row := HBoxContainer.new()
-	act_row.add_theme_constant_override("separation", 8)
+	var act_row := Page.WordRow.new()
+	act_row.name = "ForgeActs"
+	act_row.separation = 8
 	_preview_box.add_child(act_row)
 
 	var forge_btn := Button.new()
@@ -1525,6 +1569,15 @@ func _render_preview_card() -> void:
 	pat_btn.clip_text = true
 	pat_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	act_row.add_child(pat_btn)
+	# The pad crosses from the bench to the tag's buttons also when they are scrolled out of sight.
+	var first := pat_btn if forge_btn.disabled else forge_btn
+	for b: Button in [_bellows_btn, _folds_inc_btn]:
+		if b.is_inside_tree() and first.is_inside_tree():
+			b.focus_neighbor_right = b.get_path_to(first)
+	for side: Array in [[&"focus_neighbor_right", &"focus_neighbor_left"], [&"focus_neighbor_bottom", &"focus_neighbor_top"]]:
+		if not forge_btn.disabled and not pat_btn.disabled and forge_btn.is_inside_tree():
+			forge_btn.set(side[0], forge_btn.get_path_to(pat_btn))
+			pat_btn.set(side[1], pat_btn.get_path_to(forge_btn))
 
 
 func _apply_preview_btn_pad(btn: Button, px_h: int = 8, px_v: int = 5) -> void:

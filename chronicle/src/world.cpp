@@ -1,5 +1,6 @@
 // World helpers. Query helpers are pure; mutation helpers run only in APPLY/REDUCE (serial).
 #include <algorithm>
+#include "lairs.h"
 #include "world.h"
 
 namespace chr {
@@ -213,6 +214,32 @@ void World::party_pos(const Party& p, Tick t, i32& x, i32& z) const {
     z = p.z + (i32)((i64)(g.z - p.z) * el / span);
 }
 
+bool World::road_weather_at(i32 x, i32 z) const {
+    if (!road_weather.known || map.empty()) return false;
+    const size_t pi = map.province_at(x, z);
+    if (pi >= provinces.size()) return false;
+    for (auto& s : slots) {
+        if (!(s.flags & PSF_ACTIVE) || !s.focus_province) continue;
+        if (id_index(s.focus_province) == pi) return true;
+        for (EntityId n : province(s.focus_province).neighbours) if (id_index(n) == pi) return true;
+    }
+    return false;
+}
+
+bool World::over_mountain(i32 ax, i32 az, i32 bx, i32 bz) const {
+    if (map.empty()) return false;
+    const i64 dx = (i64)bx - ax, dz = (i64)bz - az;
+    const i64 len = (i64)isqrt_u64((u64)(dx * dx + dz * dz)), step = map.cell_vox, end = 2 * step;
+    i64 high = 0;
+    for (i64 d = end; d <= len - end; d += step) {
+        const u8 b = map.biome[(size_t)map.cell_of((i32)(ax + dx * d / len), (i32)(az + dz * d / len))];
+        if (b == BC_MOUNTAIN) return true;
+        high = b == BC_UPLAND ? high + step : 0;
+        if (high >= 4096) return true;
+    }
+    return false;
+}
+
 // Home province of an issuer (§8.1). Partition index; -1 = homeless partition.
 i32 World::province_index_of(EntityId e) const {
     switch (id_type(e)) {
@@ -258,6 +285,7 @@ EventId World::emit(u16 kind, EntityId place, std::initializer_list<Actor> actor
     e.magnitude = magnitude; e.base_importance = importance;
     e.payload[0] = p0; e.payload[1] = p1; e.flags = flags; e.origin = origin;
     events.push_back(e);
+    if (moves_a_border(kind)) border_moved = tick;
     if (!sites.empty()) site_event(events.back());   // M3: settlement events that change the place (sites.cpp)
     return e.id;
 }
@@ -601,6 +629,8 @@ void World::ensure_party_rng() {
 }
 
 void World::rebuild_derived() {
+    border_moved = 0;
+    for (size_t i = events.size(); i-- > 0;) if (moves_a_border(events[i].kind)) { border_moved = events[i].tick; break; }
     sett_rng.clear();
     party_rng.clear();
     for (auto& s : settlements) s.households.clear();
@@ -892,9 +922,10 @@ static EntityId fact_subject(const World& w, const Person& p, const Event& e) {
     case EK_FAMINE: case EK_FIRE_CONTAINED: case EK_CARAVAN_LOST: case EK_REBUILT:
         return e.place && id_type(e.place) == T_SETTLEMENT ? leader_of(w, w.settlement(e.place).owner) : 0;
     case EK_FELL_IN_BATTLE: return e.actors[0].id;
+    case EK_INJECTOR_STARTED: return e.subkind == INK_PROPHET ? e.actors[0].id : 0;
     case EK_DEED: return e.actors[0].id;
     case EK_SITUATION_OPENED: case EK_SITUATION_CLOSED:
-    case EK_SITE_CLEARED: case EK_THREAT_ESCALATED: case EK_CARAVAN_RECOVERED:
+    case EK_SITE_CLEARED: case EK_THREAT_ESCALATED: case EK_MONSTER_RAID: case EK_CARAVAN_RECOVERED:
     case EK_RECONCILED: case EK_FEUD_ESCALATED: case EK_DEBT_FORGIVEN:
     case EK_DEBT_COLLECTED: case EK_MISSING_PRESUMED_DEAD:
         if (e.actors[0].id && id_type(e.actors[0].id) == T_PERSON) return e.actors[0].id;
@@ -903,7 +934,14 @@ static EntityId fact_subject(const World& w, const Person& p, const Event& e) {
     }
 }
 
-i8 fact_valence(const World&, const Person& p, const Event& e) {
+// The fates of realms and lands a notable keeps in mind (living politics, SIM_CONTRACT §20.15): who took a throne,
+// which realm is no more, the plague. They weigh on no opinion (fact_subject is 0) and at most kFateFacts of a
+// person's FACT_CAP rows are of them, so the wars and what a person lived through keep their place.
+constexpr size_t kFateFacts = 2;
+constexpr u8 kFateSalience = 230;     // who sees one happen holds it as he holds a war declared (0.9)
+static bool is_fate(u16 kind) { return kind == EK_SUCCESSION || kind == EK_REALM_FELL || kind == EK_PLAGUE; }
+
+i8 fact_valence(const World& w, const Person& p, const Event& e) {
     const i8* t = p.traits;
     const bool home = e.place && e.place == p.residence;
     switch (e.kind) {
@@ -923,9 +961,18 @@ i8 fact_valence(const World&, const Person& p, const Event& e) {
         if (p.liege == e.actors[0].id) return (i8)cl(15 + t[T_AMBITIOUS] / 5);
         return 0;
     case EK_SACKED: return p.liege == e.actors[1].id ? (i8)(home ? -70 : -30) : (i8)cl(t[T_KIND] < 0 ? 10 : -10);
+    case EK_SIEGE_LAID:
+        if (p.liege == e.actors[1].id) return (i8)(home ? -55 : -20);
+        return p.liege == e.actors[0].id ? (i8)cl(10 + t[T_BOLD] / 5) : 0;
+    case EK_SIEGE_LIFTED:
+        if (p.liege == e.actors[0].id) return (i8)(home ? 50 : 20);
+        return p.liege == e.actors[1].id ? (i8)-10 : 0;
     case EK_EXECUTION: return (i8)cl(-t[T_KIND] / 2 - t[T_HONEST] / 5 + (t[T_LOYAL] > 0 ? t[T_LOYAL] / 5 : 0));
     case EK_PLOT_REVEALED: return p.liege == e.actors[0].id ? (i8)cl(t[T_LOYAL] / 3) : 0;
     case EK_FAMINE: return home ? (i8)-35 : 0;
+    case EK_INJECTOR_STARTED:                    // a prophet moves the pious and annoys the rest; beasts on the move frighten
+        if (!home) return 0;
+        return e.subkind == INK_PROPHET ? (i8)(t[T_PIOUS] >= 0 ? 25 : -15) : (i8)-25;
     case EK_FIRE_CONTAINED: return home ? (i8)cl(15 - (i32)(e.magnitude * 50 / 65536)) : 0;
     case EK_REBUILT: return home ? (i8)20 : 0;
     case EK_CARAVAN_LOST: return home ? (i8)-12 : 0;
@@ -938,6 +985,7 @@ i8 fact_valence(const World&, const Person& p, const Event& e) {
             return (i8)cl((home || direct ? 35 : 15) + t[T_KIND] / 5);
         case DK_KILL:
             if (e.subkind == DS_KILL_BANDIT_CAPTAIN) return (i8)cl((home ? 45 : 20) + t[T_BOLD] / 5);
+            if (e.subkind == DS_CLEAR_LAIR) return (i8)cl((home ? 35 : 15) + t[T_BOLD] / 5);
             return (i8)cl(-(home || direct ? 55 : 25) - t[T_KIND] / 4);
         case DK_ARSON: case DK_THEFT: case DK_ASSAULT: case DK_VANDALISM: case DK_POISON: case DK_DESECRATE:
             return (i8)cl(-(home || direct ? 60 : 25) - t[T_HONEST] / 5);
@@ -952,10 +1000,17 @@ i8 fact_valence(const World&, const Person& p, const Event& e) {
         return (i8)-20;
     case EK_SITE_CLEARED: case EK_CARAVAN_RECOVERED: case EK_RECONCILED: case EK_DEBT_FORGIVEN:
         return home ? (i8)25 : 0;
-    case EK_THREAT_ESCALATED: case EK_FEUD_ESCALATED: case EK_MISSING_PRESUMED_DEAD:
+    case EK_THREAT_ESCALATED: case EK_MONSTER_RAID: case EK_FEUD_ESCALATED: case EK_MISSING_PRESUMED_DEAD:
         return home ? (i8)-25 : 0;
     case EK_DEBT_COLLECTED:
         return home ? (i8)(t[T_KIND] > 0 ? -10 : 10) : 0;
+    case EK_SUCCESSION:                          // the realm's own people; the loyal grieve, the rest look forward
+        if (!w.P.politics_living || !(home || p.liege == e.actors[0].id)) return 0;
+        return t[T_LOYAL] >= 0 ? (i8)-10 : (i8)10;
+    case EK_REALM_FELL:                          // its people are sworn to the conqueror by now (fold_faction)
+        if (!w.P.politics_living || !(home || (p.liege && p.liege == e.actors[1].id))) return 0;
+        return home ? (i8)-50 : (i8)15;
+    case EK_PLAGUE: return w.P.politics_living && home ? (i8)-40 : 0;
     default: return 0;
     }
 }
@@ -970,6 +1025,16 @@ bool World::learn(Person& p, const Event& e, u8 hops, u8 salience) {
     i8 v = fact_valence(*this, p, e);
     if (v == 0) return false;
     Fact f{e.id, fact_subject(*this, p, e), v, salience, hops, tick};
+    size_t drop = p.facts.size(), fates = 0;       // drop: the row to let go (none yet)
+    if (is_fate(e.kind)) {                         // an old fate makes way for a new one before anything else does
+        size_t oldest = drop;
+        for (size_t i = 0; i < p.facts.size(); ++i) {
+            if (!is_fate(event(p.facts[i].event).kind)) continue;
+            ++fates;
+            if (oldest == p.facts.size() || p.facts[i].learned < p.facts[oldest].learned) oldest = i;
+        }
+        if (fates >= kFateFacts) drop = oldest;
+    }
     if (p.facts.size() >= FACT_CAP) {     // evict: lowest salience, then oldest, then lowest event id
         size_t worst = 0;
         for (size_t i = 1; i < p.facts.size(); ++i) {
@@ -977,8 +1042,9 @@ bool World::learn(Person& p, const Event& e, u8 hops, u8 salience) {
             if (a.salience < b.salience || (a.salience == b.salience && a.learned < b.learned)) worst = i;
         }
         if (p.facts[worst].salience > salience) return false;
-        p.facts.erase(p.facts.begin() + (long)worst);
+        if (drop == p.facts.size()) drop = worst;
     }
+    if (drop < p.facts.size()) p.facts.erase(p.facts.begin() + (long)drop);
     it = std::lower_bound(p.facts.begin(), p.facts.end(), e.id, [](const Fact& a, EventId x) { return a.event < x; });
     p.facts.insert(it, f);
     return true;
@@ -987,6 +1053,7 @@ bool World::learn(Person& p, const Event& e, u8 hops, u8 salience) {
 void World::witness(EventId ev) {
     const Event& e = event(ev);
     u8 sal = (u8)std::clamp((i32)(e.base_importance >> 8), 32, 255);
+    if (P.politics_living && is_fate(e.kind)) sal = std::max(sal, kFateSalience);
     EntityId fids[5] = {};
     int nf = 0;
     auto push_fid = [&](EntityId f) {

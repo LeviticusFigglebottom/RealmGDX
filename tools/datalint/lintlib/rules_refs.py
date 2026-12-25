@@ -41,11 +41,15 @@ FAMILY_LIST_KEYS = {"biome_families", "biome_family", "avoid_families", "biome.f
 # (auto_count, min_share, river_prefer_m, ...) live under region_rules.json $.biomes; the ids it places come from
 # data/biomes and data/world/region_country.json, which this rule still checks.
 TUNABLE_BIOME_BLOCKS = {("world/region_rules.json", "$.biomes")}
+# A rule's words, not its value: {"seen", "line"} by knob key (New Journey's line beside each setting).
+WORDS_BY_KNOB = "config/journey_words.json"
 
 
 def rule_biome_refs(repo, reg):
     out = []
     for rel, path, key, val in _scan(repo):
+        if rel == WORDS_BY_KNOB:
+            continue
         orig = val
         toks = []
         if key in BIOME_DICT_KEYS:

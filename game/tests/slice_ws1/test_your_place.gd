@@ -95,7 +95,7 @@ func _go() -> void:
 		"Y1: the valley knows it took over %s (%s, group %s)" % [String(place.get("name", "")), String(b.role), String(place.get("group", ""))])
 	u.check(String(off.get("title", "")) == "Your Place" and String(off.get("body", "")).contains(String(place.get("name", "?")))
 			and String(off.get("body", "")).contains("You answer to") and String(off.get("skip", "")) == "Take up my life"
-			and String(off.get("skip_hint", "")).contains("notice board") and not String(off.get("body", "")).contains("a stranger")
+			and (String(off.get("skip_hint", "")).contains("notice board") or (TownDuty.place_words(v) != "" and String(off.get("skip_hint", "")).contains(TownDuty.place_words(v).left(24)))) and not String(off.get("body", "")).contains("a stranger")
 			and String(off.get("body", "")).contains(v.session.settlement_name()) and (v.session.recorded_name() == v.session.settlement_name() or not String(off.get("body", "")).contains(v.session.recorded_name())),
 		"Y1: the start choice is Your Place, in their own life", off)
 	u.check(String(op.get("kind", "")) == "liege" and String(op.get("hook", "")).contains("expects to hear from you"),
@@ -158,6 +158,11 @@ func _go() -> void:
 	u.check(String(w4.get("title", "")) == "Your Place" and String(w4.get("told", "")) == "Take up my life"
 			and String(w4.get("told_hint", "")).contains("War Council Table") and not (String(w4.get("body", "")) + String(w4.get("told_hint", ""))).contains("{"),
 		"Y5: Rule a Realm opens with your place in it", w4)
+	# A card open at that second does not lose the arrival's own (cloud PR): it waits, and is asked once the card is gone.
+	v4.hud_orchestrator._card_open = true
+	var lost := o4.ask_road_choice()
+	u.check(not lost and o4.has_question(), "Y6: with another card open the arrival's card waits, unlost")
+	v4.hud_orchestrator._card_open = false
 	var asked4 := o4.ask_road_choice()
 	await _frames(4)
 	var p4 := v4.find_child("RoadChoicePanel", true, false) as RoadChoicePanel

@@ -15,6 +15,15 @@
     },
     "stewardship_7b": {
       "name": "Good Name for Debts"
+    },
+    "stewardship_2b": {
+      "name": "Dues in Advance",
+      "doc": "You can ask a lodger for four weeks at once, for a quarter off: yours now, and nothing until they are lived out."
     }
+  },
+  "lines": {
+    "act.stewardship.ahead": "Ask for four weeks ahead ({n})",
+    "act.stewardship.ahead.done": "{lodger} gives you {n} for the four weeks to come.",
+    "act.stewardship.ahead.owed": "{lodger} has paid ahead. You would owe {n}, and you have not got it."
   }
 }

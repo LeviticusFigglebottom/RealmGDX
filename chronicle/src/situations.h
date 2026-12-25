@@ -34,6 +34,7 @@ bool has_open_situation(const World& w, EntityId place, u8 kind);
 EntityId find_open_situation(const World& w, EntityId place, u8 kind);
 
 // APPLY-phase helpers (serial only): open or close an M4 Situation with full event & rumour wiring.
+void open_lair_threat(World& w, EntityId sid, EntityId lair, EventId cause);   // a den's raid asks for help (lairs.cpp)
 EntityId open_m4_situation(World& w, u8 kind, EntityId place,
                            EntityId w0, EntityId w1, EntityId w2,
                            EntityId s0, EntityId s1, EntityId s2,

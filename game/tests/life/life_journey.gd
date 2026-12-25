@@ -64,6 +64,20 @@ static func walk_to(tree: SceneTree, v: LivingValley, to: Vector3, stop_short :=
 	await tree.physics_frame
 
 
+## A dry day, for a test of fire that is not one of weather: in rain, or with the thatch soaked, a fire only smokes and
+## goes out (cloud WE, WeatherActs.thatch_refuses; test_we_fire_journey plays that).
+static func dry_sky(v: LivingValley) -> void:
+	v.set_live_weather("clear")
+	dry_session(v.session)
+
+
+## The same for a session without its valley.
+static func dry_session(s: ValleySession) -> void:
+	s.set_weather_mode("clear")
+	s.weather_sim.ground_soak_bps = 0
+	s.weather_sim.ground_snow_bps = 0
+
+
 static func action_event(action_id: StringName, pressed := true) -> InputEventAction:
 	var ev := InputEventAction.new()
 	ev.action = action_id
@@ -129,11 +143,36 @@ static func stand_for_rest(tree: SceneTree, v: LivingValley, tries := 12) -> boo
 			face(v, door + od * (dist + 4.0))
 			for _f in 2:
 				await tree.process_frame
+			if not v.hud.prompt_text().to_lower().contains("rest at the tavern"):
+				continue
+			# He stands, and whoever he stands before has the key after a moment (first_hour.json stands_s): one who walks
+			# with him may take it from the door, so the words count only when they are still there then.
+			for _f in 45:
+				await tree.process_frame
 			if v.hud.prompt_text().to_lower().contains("rest at the tavern"):
 				return true
 		for _f in 60:
 			await tree.process_frame
 	return false
+
+
+## Lane N waking: when a party near his camp has broken the night, he lies still, says nothing if they find him, and
+## sleeps (or waits) on until first light. Nothing to do on a whole night. True when he was woken.
+static func through_night(tree: SceneTree, v: LivingValley) -> bool:
+	var wk := ValleyWaking.of(v)
+	var woken := false
+	for _i in 4:
+		await tree.process_frame
+		if not wk.card_open():
+			break
+		woken = true
+		for id: String in ["sleep_on", "wait_on", "hide", "lie"]:
+			if card_ids(v).has(id):
+				press_card(v, id)
+				break
+		for _f in 3:
+			await tree.process_frame
+	return woken
 
 
 static func card_ids(v: LivingValley) -> PackedStringArray:

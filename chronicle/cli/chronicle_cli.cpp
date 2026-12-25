@@ -12,6 +12,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "lairs.h"
 #include "chronicle.h"
 #include "knobs.h"
 #include "rules.h"
@@ -55,6 +56,7 @@ void usage() {
                          "  [--animals [all|wild|<settlement>|<animal_id>]] [--prices <settlement|all>] [--caravans]\n"
                          "  [--situations [open|all|<settlement>]] [--situations-all] [--why <event_id>]\n"
                          "  [--sites [all|dungeon|lair|ruin|shrine|battlefield|mass_grave|plague_pit|landmark]] [--poi-events]\n"
+                         "  [--open]  at the end print the wars and plots under way and how many players are in them\n"
                          "  [--realms-every]  at every decade print one line of each realm's settlements (tools/world_vitality Rise table)\n"
                          "  [--stream-scale <stream id, e.g. 0x0903>]  print the stream's chance/spread scale after worldgen and exit\n"
                          "  settlement: numeric id | 0x hex id | s<N> (serial) | hamlet (lowest-id tier-0 settlement at the end) | all\n"
@@ -344,7 +346,7 @@ int main(int argc, char** argv) {
     std::vector<std::pair<std::string, std::string>> sets;
     std::vector<JournalEntry> nudges;
     std::map<i64, std::string> save_at;
-    std::string players_path; bool players_reverse = false; i64 delta_year = -1;
+    std::string players_path; bool players_reverse = false; bool show_open = false; i64 delta_year = -1;
     std::vector<u8> delta_base;
     std::string site_ref, site_out; bool site_json = false;
     std::string animals_ref, prices_ref, situations_ref, sites_ref;
@@ -366,6 +368,7 @@ int main(int argc, char** argv) {
         else if (a == "--threads") threads = std::atoi(next().c_str());
         else if (a == "--par-min") par_min = (u32)std::atoi(next().c_str());
         else if (a == "--hash") hash = true;
+        else if (a == "--open") show_open = true;
         else if (a == "--quiet") quiet = true;
         else if (a == "--summary") summary = true;
         else if (a == "--trace") trace = true;
@@ -992,6 +995,32 @@ int main(int argc, char** argv) {
         o += "]}";
         FILE* f = std::fopen(map_dump.c_str(), "wb");
         if (f) { std::fwrite(o.data(), 1, o.size(), f); std::fclose(f); }
+    }
+
+    if (show_open) {                                    // what is under way at the end (tests/same_history.sh: a save in mid-war)
+        size_t wars = 0, plots = 0, pwar = 0, pplot = 0;
+        for (auto& f : w.factions) if (f.flags & FF_ALIVE) { wars += f.wars.size(); plots += f.plot != 0; }
+        for (auto& sl : w.slots) {
+            if (!(sl.flags & PSF_ACTIVE) || !w.person_exists(sl.person)) continue;
+            const Person& p = w.person(sl.person);
+            pplot += p.plot != 0;
+            pwar += p.liege && id_type(p.liege) == T_FACTION && !w.faction(p.liege).wars.empty();
+        }
+        std::printf("open: wars %zu, plots %zu, players in a realm at war %zu, players in a plot %zu\n", wars / 2, plots, pwar, pplot);
+        // Lairs (src/lairs.cpp) and the longest time in which no border moved (the guard against a standstill, G033).
+        size_t dens = 0, empty = 0, beasts = 0; int raids = 0, cleared = 0, moved = 0, prophets = 0; std::vector<EntityId> hit;
+        for (auto& st : w.sites) if (st.kind == SR_LAIR) { if (st.population) { ++dens; beasts += st.population; } else ++empty; }
+        Tick last = 0, still = 0;
+        for (auto& e : w.events) {
+            if (e.kind == EK_MONSTER_RAID) { ++raids; hit.push_back(e.place); }
+            if (e.kind == EK_SITE_CLEARED && id_type(e.actors[1].id) == T_SITE && w.site(e.actors[1].id).kind == SR_LAIR) ++cleared;
+            if (e.kind == EK_INJECTOR_STARTED) { moved += e.subkind == INK_MONSTER_MIGRATION; prophets += e.subkind == INK_PROPHET; }
+            if (moves_a_border(e.kind)) { still = std::max(still, e.tick - last); last = e.tick; }
+        }
+        still = std::max(still, w.tick - last);
+        std::sort(hit.begin(), hit.end()); hit.erase(std::unique(hit.begin(), hit.end()), hit.end());
+        std::printf("lairs: living %zu (beasts %zu), empty %zu, raids %d on %zu towns, hunted down %d times, beasts on the move %d, prophets %d; longest standstill %lld years\n",
+                    dens, beasts, empty, raids, hit.size(), cleared, moved, prophets, (long long)(still / TICKS_PER_YEAR));
     }
 
     if (summary) {

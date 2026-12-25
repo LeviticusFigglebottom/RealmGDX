@@ -25,6 +25,8 @@
     "sign_hint": "%d copper a day, about %d in all if you serve it out",
     "back": "Hear the others",
     "leave": "Leave",
+    "near.fact": "War near here",
+    "near.word": "%s is %s %s signs men on by the training yard.",
     "war.peace": "No war now: you hold the town and answer the roll. You will be called if war comes.",
     "war.no_host": "At war with %s, and its host is not yet called out.",
     "war.out": "At war with %s. Its host is %d strong; no enemy host is in the field yet.",

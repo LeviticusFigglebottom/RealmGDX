@@ -66,6 +66,8 @@ func settlement_cards(gait: String = "trot", limit: int = 24) -> Array:
 				lines.append(t("atlas.distance_line", {"km": snappedf(km, 0.1)}))
 				lines.append(t("atlas.time_mounted" if mounted else "atlas.time_foot", {"hours": snappedf(hrs, 0.5), "days": days}))
 				lines.append(t("atlas.danger_line", {"pct": risk_pct}))
+				if String(plan.get("slow_why", "")) != "":
+					lines.append(String(plan["slow_why"]).strip_edges())       # cloud WE: the weather on the way
 				if risk_pct >= 45:
 					st = status("warning", "atlas.hazard_high")
 				elif risk_pct >= 25:
@@ -73,6 +75,8 @@ func settlement_cards(gait: String = "trot", limit: int = 24) -> Array:
 				else:
 					st = status("ready", "atlas.reachable")
 			else:
+				if String(plan.get("why", "")) != "":
+					lines.append(String(plan["why"]))
 				st = status("blocked")
 		if near_d > 0:
 			lines.append(tp("atlas.dungeons_near", near_d))
@@ -89,6 +93,8 @@ func route_preview(to_settlement_id: int, gait: String = "trot") -> Dictionary:
 	if session == null or not session.has_method(&"plan_settlement_travel"):
 		return {"ok": false, "error": error_message("not initialized")}
 	var p: Dictionary = session.call(&"plan_settlement_travel", player_slot, to_settlement_id, gait)
+	if String(p.get("why", "")) != "":
+		return {"ok": false, "error": {"text": String(p["why"])}}
 	if not bool(p.get("ok", false)):
 		return {"ok": false, "error": error_message(String(p.get("error", "generic")))}
 	return p

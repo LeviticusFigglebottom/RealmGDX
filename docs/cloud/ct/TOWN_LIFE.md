@@ -38,6 +38,7 @@ acts, the thief's act, the lord's act (rank 3+ in the home realm), the friend's 
  "types": [structure type ids from data/structures that can host it],
  "frontage": true,                        default true: may take a free frontage building (top.frontage_types) when no building of its own type is free; false for kinds that need their own structure (a tower, a wharf)
  "over_cap": false,                       true for a trade kept only in its own house: it does not count against the tier's kinds_max, so it takes no place from a shop
+ "look_role": "merchant",                 how the keeper is dressed where he is drawn (NpcAssembler role; HomeVisits, the trade houses)
  "tier_min": "hamlet|village|town|city|metropolis|capital",
  "rarity": 0.0,                           optional: a seeded share of towns that could have it and do not
  "needs": {"wealth_min": 0, "trades_any": [..], "facts": [..]},   the Chronicle's reasons
@@ -76,6 +77,7 @@ own). Effects are one-key objects:
 | `cure` | remedy id | cure_disease |
 | `heal` | 0..1 | a share of the player's health back |
 | `buff` | {id, label, hours} | a timed state other kinds read (`haggled` cuts prices a tenth) |
+| `bless` | blessing kind | the day's blessing (section 8): one a day at whichever shrine |
 | `friend` | int | the keeper's friendship (clamped) |
 | `fame` | int | the slot's name in this town |
 | `debt` | int | owed to this business: the card offers "Settle what you owe"; no act that gives credit while any is owed (test_town_credit) |
@@ -91,6 +93,13 @@ own). Effects are one-key objects:
 between them, and it lasts until the second. Named by neither: `act_minutes` in town_life.json (10). An act that is a night's sleep has the sleep's
 hours; a part's page (`handler`) moves no time unless its act names `minutes`. The keeper likes an act once a day, however often it is done. Lint: C14, an
 act whose words name a length and whose data do not; C15, a game that can be played all day and pays on average.
+
+**Who comes on market day.** `visitors/<id>.json` has a kind's shape (and `stand`, its props), but no house: it is not in `kinds_order`, no town plans it, and `town_life.json`
+`visitors` says how many stand on Belorgard's square on the seventh day, where, and from when they are spoken of (TownVisitors). Lint: V01 to V03.
+
+**Work one person gives** (SP G136). `themes/<theme>/quests/giver_work.json`: errand rows with a `giver`, asked for, taken and handed in by talk (ValleyTalk), kept by
+`ValleyErrands` as journal entries, never on the notice board. Goals: goods brought to the giver, or word carried (`tell`) to a person by speaking with them. Belorgard has a
+temple but no guild hall and no manor: the guild's work is given by its clerk, the lord's by the knight who rules there, where their day has them.
 
 ## 4. Parts (handlers)
 
@@ -120,7 +129,8 @@ market_day, feast, curfew, bells}`.
 | `arena` | `parts/town_arena.gd` | `kinds/arena.json` (`arena` object) | the day's bill (classes, team fights, beasts, unarmed nights, title nights), odds with a margin, bets, a round-by-round duel, prizes, sponsor, the named champion |
 | `bank` | `parts/town_bank.gd` | `kinds/bank.json`, `kinds/money_changer.json` (`bank` objects) | accounts per town with interest, the guarantee, loans and default, letters of credit, ventures, vault robberies (likelier in unrest and war), marks between towns, the weighing game |
 | `brew` | `parts/town_brew.gd` | `kinds/alchemist.json` (an act's `brew` block) | rent the alchemist's bench and brew through StationCraft (simple mode); the item lands in ItemLedger |
-| `own` | `parts/town_own.gd` | `own.json` | buy or found a business, markup, staff with traits, the rival, the levy, weekly takings, a buyer after a bad run |
+| `blessing` | `parts/town_blessing.gd` | `blessings.json` | what a prayer gives (section 8) |
+| `own` | `parts/town_own.gd` | `own.json` | buy or found a business, markup, staff with traits, the rival, the levy, weekly takings (the first week counts from the day it began), a buyer after a bad run. In Belorgard a founded one stands by the market cross (`found.valley_frontage`, kept free by market day's traders) with the goods of `found.stand`; whoever is hired stands behind it in the kind's hours (`look`). Lint O01, O02 |
 | `rhythm` | `parts/town_rhythm.gd` | `rhythm.json` | market days, rest days, feasts (the culture's calendar), curfew, bells, the watch's shifts; hours overrides; feast and market-stall choices |
 | (sizes) | `town_sizes.gd` | `sizes.json` | a settlement record and its Chronicle row as a town record with facts (water, coast, walls, temple, garrison, war, unrest, prosperity); synthetic towns for tests |
 
@@ -143,3 +153,97 @@ whatever the trade or the rarity draw says (`TownModel.built_for`).
    potter, glassblower, cooper, goldsmith, churchyard, lighthouse.
 
 Towns come from Belorgard and the region's settlement records (`REALM_REGION=1`), nothing else.
+
+## 8. The ordinary homes (P50, `game/world/townlife/home_visits.gd`)
+
+Belorgard's four lived-in cottages and every ordinary house of the country's towns answer the interact key.
+- **Who is in** comes from the residents' day (Belorgard) or the settlement's cast and hours (`SettlementDoors.open_for`).
+  By night, on people asleep, going in is a Trespass, once a night; by day a sleeper lets one in.
+- **What stands inside** in Belorgard follows `towns/homes.json` (wealth, trades, natures; checked against the residents'
+  file) and is grown by CottageInterior; `ValleyWorld.home_inside(site)` gives the door and the pieces. The outside of a
+  house never follows it. The country's houses are shared shapes: of them only their wealth and household are told.
+- **Words** are `towns/home_words.json`. A line about a piece that does not stand in that house fails the journey test.
+Another house: a row in both files, and its people's `home` in `data/ai/belorgard_residents.json`.
+
+**The trade houses (V45)** are rows of `trades` in the same words file and rows with `"trade"` in `homes.json`: shop
+(cottage_flagon), bakery (cottage_sw), chapel (cottage_back_nw), watch house (cottage_back_ne), smithy, stable
+(farmstead_barn). The door goes by the business's hours; while it is open its keeper stands at the room's `keeper` look
+and opens the same card as at the spot outside. The Flagon keeps its own scene.
+
+## 9. What a prayer gives (`blessing`, ledger row A48)
+
+Kneeling at a shrine gives one small blessing by the shrine's kind, with an end that is named, **one a day for each player at whichever shrine**
+(`data/themes/fantasy/towns/blessings.json`). It adds to a number the player already lives by, and to nothing else:
+
+| kind | where | what | for |
+|---|---|---|---|
+| `road` | the wayside shrine, the country's little shrines, pilgrims kneeling by the road | the wind comes back 15 % faster (`stamina_bp`, read by `ValleyNeeds._apply_effects` in every needs mode) | 12 hours |
+| `altar` | a town's temple | the towns' keepers ask 10 % less (`price_bp`, a part's price hook, inside the price band) | 12 hours |
+| `frost`, `dream` | the ice shrine, the spore shrine | wind 10 % for 20 hours, 20 % for 6 | |
+
+It shows on the shrine's card and on every business's card, and as words in the HUD's condition line until its end. A second prayer that day still says its
+words; the blessing is refused, the button says so, and the temple takes no copper. The next day's takes the place of what is left. Saved in `town_life`
+(buff `day_blessing`, part `blessing`). Lint B01-B03. Proof: `test_town_blessing` (pure), `test_town_blessing_live` (one quick save, played without a prayer and with each).
+The temple's other timed words ("A candle burns for you", "Warded") are still words only.
+
+## 10. The council's chamber (V91, A52; `game/world/townlife/council_hall.gd`, provider `council_hall`)
+
+Under the hall's own door (`cottage_ne`; the hall card has "Go down to the council chamber") lies the room the council sits in.
+- **The room** (`council_room.gd`, CouncilRoom) follows the agreed floor (`game/ai/assembly_floor.gd`, "council", 7.8 x 7.8 m clear). No house of Belorgard is
+  that wide inside (the cottages are 7 x 6 m outside, the Flagon's hall is its own scene), and a new or wider house changes the voxel world: every shipped
+  cache and the hamlet's goldens. So it is a vault 12 m under that door, wider than the house over it, with its own walls: no voxel of the world, no
+  seed and no site changes. `ValleyWorld.rooms_below` tells the fall net that who stands in it is not lost; `ValleyLife.room_of` keeps the street above out of reach of the key.
+- **When.** The council still votes every seventh day (ValleyCouncil). It *sits* the evening before that day turns, 17:00 to 22:00; a vote taken while a player is in the room (at 22:00 at the latest) is
+  that sitting (`sat_for`), and the turn of the day takes only what is left. `sits_when()` says it everywhere; the notice board says it on the day.
+- **What is before it.** A member's motions as before (`propose`). With none, the town's own business (`next_item`), put by the councillor who wants it most, but only once somebody has come down
+  to hear it: unheard, it waits a week. So a town nobody listens to changes as little as it did before (soak, `test_life_factions`).
+- **The vote** is one rule for all of it: `FactionLedger.council_ballots`, read by the room and counted by `resolve_council_vote`.
+- **A word.** Anyone, once a motion: it wins at most one vote (two for a Sworn member), the least sure first, nobody further than `speech.reach` from it. The button names whom. It
+  *counted* when the same vote without it goes the other way. A Councillor casts his ballot by the old verb.
+- **The chosen councillor** (section 11) sits here at the next sitting: a resident at a speaker's place in their own looks (and not at their bench that evening), for the motion they were
+  chosen on (`pledge`, FactionLedger.PLEDGE_SCORE) unless talked out of it; a player who holds the chair has a ballot whatever their rank (`has_ballot`). What a promise gives already the town does
+  not bring to a vote. A quarrel over a motion (MQ, `valley_matters.gd`) is the same motion: spoken of at the door, decided below.
+- **Data** `towns/council_hall.json`; lint H01-H05. Proof: `game/tests/townlife/test_town_council_hall.gd` (the journey), `game/world/townlife/tests/test_town_council_session.gd` (a session without a world).
+
+## 11. The election day (`election`, ledger rows A51 and G159)
+
+Every fourteenth day (`cycle`, `data/themes/fantasy/towns/election.json`; midweek, never a market day, its eve or the council's sitting) Belorgard chooses its
+councillor on the square. `parts/town_election.gd` (TownElection) owns the day and the hustings and nothing else:
+
+| what | owner |
+|---|---|
+| the vote, who leans to whom, a speech, a bought vote, a ballot | `ElectionCampaignSim` (session `election_sim`): one campaign of the town's seat, `held` until the count's hour; the same campaign the Ledger's page shows. Every act is its op (`election_speech`, `election_bribe`, `election_vote`, `election_stand`, `election_tally`) |
+| the chair | `FactionLedger.set_town_chair`: the winner takes one of the five places on the council of the realm that rules the town, the last of the realm's own gives way; kept through the daily refresh and a load. A player who wins is raised to Elder (`ValleyCausalRipples`, the rule from before) and the chair is theirs |
+| the promise | `ValleyCouncil.enact_pledge`: lower dues (the stalls' relief) or a paid watch (a shift's pay), at the motion's own peak, fading until the next choosing. It is no enactment: an Elder may still put the motion, a passed one takes its place, and one in force is left alone: then the town's keepers ask a twentieth less instead (`already_bp`, TownLife's price hook) until the next choosing |
+| a bribe that is told | `ValleyCausalRipples`: a crime with the watch |
+
+- **The evening before**, from 16:00: every keeper's card, the dusk bell and the notice board name the two, what each promises and the hour.
+- **08:00 to 16:00**: a table with the clerk, and a candidate on a crate either side (`stands`: the first clear row of `at` round the cross). The two are people of the
+  town (`people`, with `stands`), away from their day's work (`ResidentScheduleTable.posted`); from 09:00 the seven who vote are on the square.
+- **By the interact key**: hear a candidate; speak for or against them (once in an election, half an hour; three pleas, the button says how many of the seven each moves; ill
+  chosen words harm); buy a vote (two at most; the honest ask more and tell sooner; told, the candidate is shamed and the watch has the player's name); vote (a rank with the
+  realm, a house or a business in town); at the table: who votes and how they lean, stand (rank Sworn, the sim's `min_stand_rank`), wait for the count.
+- **16:00**: the count, wherever the player is: a line on the HUD, the table's card and the keepers' cards say who won, by how much, and what the player's words and money did to it
+  (`TownElection.swing`: the same count without this slot). At 18:00 all is packed up.
+- Under siege or in a plague the day is put off to the next.
+
+Lint E01-E07. Proof: `test_town_election` (pure, 200 elections), `test_town_election_day` (from New Journey by player commands).
+
+## 12. The fair (`fair`, ledger row A110)
+
+Once in each season Belorgard's market day nearest that season's feast is a fair (`parts/town_fair.gd`, words and numbers `towns/fair.json`). The day is no
+calendar of its own: the culture's holidays (`TownRhythm`, `data/cultures`) give the feast and the name ("the Harvest Home Fair"), the market day is TownRhythm's; a
+season without a feast of its own has its fair at its middle.
+
+- **Told**: from three days before by the keepers and the notice board, the evening before with the traders' names and the games (cards and the dusk bell).
+- **The traders**: four instead of three, each with the one rare thing of his file (`rare` in `visitors/<id>.json`), one of it, on no market's table (`TownModel.rows_of`).
+- **The butts** (08:00 to 17:00, 5 coppers, one try): three arrows, each at the white (3), the gold (6) or the peg (10); the button tells the chance, by the archer's own
+  level and the wind; once he may wait for the wind. To beat: what the town's best has shot, by the same rules.
+- **The ring** (5 coppers, one try): a bout of the arena's own rules (`TownArena.duel_round`, `kinds/arena.json`) with one of the town, whose habit is told; the card says how
+  often such a bout is won by who reads the man and by who does not (bouts fought out by the same rules).
+- **Prizes**: 40 coppers, a keepsake and a name in town for each; what he does not win, one of the town wins, and at 17:00 it is told who.
+- **Its neighbours in the week**: a fair is a market day, so never an election day or its eve; the council sits on every market day's evening, from 17:00, when the games are over.
+  The dusk bell says one line: the election's eve before the market's, and a fair is told in the market's (`TownRhythm.EVES`). A keeper leaves the fair unsaid on the day and the eve of an election.
+- Not under siege or in a plague (the traders' `stay_away`). Every draw is of the seed and the day: a load finds the same wind and the same arrows.
+
+Lint F01-F06. Proof: `test_town_fair` (pure), `test_town_fair_day` (from New Journey by player commands; the weeks between pass on the valley's clock as scaffolding).

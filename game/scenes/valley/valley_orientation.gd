@@ -45,6 +45,9 @@ var _beat_sig := ""
 var _objective_min := -1
 var _journal_wired: WeakRef = null
 var _overlay_wired: WeakRef = null
+const QuestGoalT := preload("res://quests/quest_goal.gd")
+const SIDE_BUTTON := "MOUSE_BUTTON_XBUTTON"
+static var planted_old_words := false         # planted fault for the tests: the side buttons named and the hour not told, as before
 const PRINTED_KEYS := {"BACKSLASH": "\\", "SEMICOLON": ";", "APOSTROPHE": "'", "COMMA": ",", "PERIOD": ".", "SLASH": "/", "MINUS": "-", "EQUAL": "="}
 var _way_told := false                  # the arrival card of a chosen way to begin has been read (way_offer)
 var _choice: RoadChoicePanel = null     # the start choice asked in the middle of the screen (ask_road_choice)
@@ -265,6 +268,7 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 	if minutes <= 0:
 		return {"ok": true, "from_tick": t0, "to_tick": t0, "target_tick": now, "advanced_min": 0}
 	var target := now + minutes
+	var day := _sky_day_at(valley, now, target)
 	var clock: Variant = valley.get(&"living_clock")
 	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
 	if target > t0:
@@ -274,7 +278,7 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 		else:
 			ch.call(&"run_to_tick", target)
 			s.call(&"sync_all")
-	var t1 := _set_sky(valley, target)
+	var t1 := _set_sky(valley, target, day)
 	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": minutes}
 
 
@@ -285,18 +289,33 @@ static func begin_minutes(valley: Node, minutes: int) -> Dictionary:
 	if minutes <= 0 or not (clock is LivingClock and is_instance_valid(clock)) or (clock as LivingClock).session == null \
 			or (clock as LivingClock).session.chronicle == null:
 		return {}
-	var target := visible_minute(valley) + minutes
+	var now := visible_minute(valley)
+	var target := now + minutes
+	var day := _sky_day_at(valley, now, target)
 	(clock as LivingClock).begin_passage(target - int((clock as LivingClock).session.chronicle.call(&"get_tick")))
-	return {"clock": clock, "target_tick": target}
+	return {"clock": clock, "target_tick": target, "day": day}
 
 
 static func end_minutes(valley: Node, move: Dictionary) -> void:
-	_set_sky(valley, int(move["target_tick"]))
+	_set_sky(valley, int(move["target_tick"]), int(move.get("day", -1)))
 
 
-## The sky shows the minute `target`; what the Chronicle's whole steps did not take is owed on the clock. Returns the
+static var planted_day_stands := false     # a planted fault for test_n_waking_e2e: the day stands, as it did
+
+
+## The day the sky's clock counts at `target`, `now` being the minute it shows: one more for every midnight between. Setting
+## the hour alone left it where it was (lane N waking): after a night slept the roads had yesterday's people on them again,
+## each in yesterday's place, and no market day ever came to one who slept (ValleyClock follows this day). -1 without a sky.
+static func _sky_day_at(valley: Node, now: int, target: int) -> int:
+	var rig: Variant = valley.get(&"atmosphere_rig")
+	if not (rig is AtmosphereRig and is_instance_valid(rig)) or planted_day_stands:
+		return -1
+	return (rig as AtmosphereRig).get_day() + floori(float(target) / 1440.0) - floori(float(now) / 1440.0)
+
+
+## The sky shows the minute `target` of its day `day`; what the Chronicle's whole steps did not take is owed on the clock. Returns the
 ## Chronicle's tick.
-static func _set_sky(valley: Node, target: int) -> int:
+static func _set_sky(valley: Node, target: int, day := -1) -> int:
 	var t1 := int(((valley.get(&"session") as Object).get(&"chronicle") as Object).call(&"get_tick"))
 	var clock: Variant = valley.get(&"living_clock")
 	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
@@ -304,9 +323,11 @@ static func _set_sky(valley: Node, target: int) -> int:
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		var r := rig as AtmosphereRig
 		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
+		if day >= 0:
+			r.set_day(day)
 		r.acknowledge_tick(t1)
 	if lc != null:
-		lc.set(&"_pending_minutes", float(clampi(target - t1, 0, maxi(lc.step_minutes - 1, 0))))
+		lc.settle(target - t1)
 	return t1
 
 
@@ -330,8 +351,10 @@ func tick(_dt: float) -> void:
 	_apply_journey_road(l)
 	_poll_facts()
 	var vm := visible_minute(host)
-	if vm != _objective_min:                      # the goal's words follow the hour, in the journal too
+	var now := step_now()
+	if vm != _objective_min or now != String(l.step_now.get(slot, "")):   # the goal's words follow the hour, in the journal too
 		_objective_min = vm
+		l.step_now[slot] = now
 		l.sync_objective(slot, posmod(vm, 1440))
 	_sync_card()
 	if _choice != null and not l.offer_pending(slot) and not _choice.is_told():
@@ -418,7 +441,13 @@ func horse_is_theirs() -> bool:
 ## What the player's place lets them do, in their words (orientation.json offer_takeover.skip_hint by group).
 func place_duty(place: Dictionary) -> String:
 	var hints: Dictionary = (LineT.data().get("offer_takeover", {}) as Dictionary).get("skip_hint", {}) as Dictionary
-	return _resolve_tokens(String(hints.get(String(place.get("group", "")), hints.get("default", ""))))
+	var vl := ValleyLife.of(host) if host != null else null
+	var shop := TownOwn.start_shop(vl.provider("townlife"), host) if vl != null else {}      # a merchant's own (cloud PR)
+	var mine := TownModel.fill(String((LineT.data().get("offer_takeover", {}) as Dictionary).get("shop", "")), {"name": String(shop["name"]), "keeper": String(shop.get("keeper", ""))}) + " " if not shop.is_empty() else ""
+	var serves := TownDuty.place_words(host) if host != null else ""       # who gives him his day's work (cloud PR)
+	if serves != "":
+		return _resolve_tokens(serves)
+	return mine + _resolve_tokens(String(hints.get(String(place.get("group", "")), hints.get("default", ""))))
 
 
 ## The card a journey opens with when New Journey chose its way to begin (orientation.json `offer_ways`): who you are,
@@ -431,6 +460,8 @@ func way_offer() -> Dictionary:
 ## The same words, for as long as the journey lasts: the journal shows them while it has nothing else to say.
 func way_words() -> Dictionary:
 	var s := _session()
+	if not ThemeTown.runs("road"):
+		return ThemeLife.arrival(host)      # B5: the theme's own first words
 	var j: Dictionary = s.get(&"journey") as Dictionary if s != null and s.get(&"journey") is Dictionary else {}
 	var exp: Dictionary = j.get("experience", {}) as Dictionary if j.get("experience") is Dictionary else {}
 	if String(exp.get("id", "")) == "":
@@ -445,6 +476,9 @@ func way_words() -> Dictionary:
 	var w: Dictionary = ways[id]
 	var bg: Dictionary = j.get("background", {}) as Dictionary if j.get("background") is Dictionary else {}
 	var hook := String((j.get("opening", {}) as Dictionary).get("hook", "")) if j.get("opening") is Dictionary else ""
+	var seen := world_seen()
+	if place.is_empty() and seen != "":
+		hook = (seen + " " + hook).strip_edges()
 	var fill := func(t: String) -> String:
 		return _resolve_tokens(_walked_names(t.replace("{summary}", String(place.get("summary", ""))).replace("{hook}", hook)
 			.replace("{duty}", place_duty(place) if not place.is_empty() else "").replace("{name}", String(bg.get("character_name", "a traveller"))))).strip_edges()
@@ -457,6 +491,12 @@ static func _one_lord(t: String) -> String:
 	return RegEx.create_from_string("You answer to ([^.]+)\\. \\1(?: the [a-z]+)? ").sub(t, "You answer to $1, who ")
 
 
+## One thing he saw on the way in, by the world he picked (cloud PR; "" where nothing marks it).
+func world_seen() -> String:
+	var k := TownWorld.arrival_key(TownWorld.of_session(_session())) if _session() != null else ""
+	return String((LineT.data().get("world_arrival", {}) as Dictionary).get(k, "")) if k != "" else ""
+
+
 ## The start choice's words: the stranger's road, or for a take-over, "Your Place" with who you are and what your
 ## place lets you do (VISION P4(d)).
 func road_offer() -> Dictionary:
@@ -464,6 +504,10 @@ func road_offer() -> Dictionary:
 	base["skip_hint"] = _resolve_tokens(String(base.get("skip_hint", "")))
 	var place := takeover_info()
 	if place.is_empty():
+		if world_seen() != "":
+			var b := String(base.get("body", ""))
+			var cut := b.rfind(" Would you")                      # before the question the card ends on
+			base["body"] = b.insert(cut, " " + world_seen()) if cut > 0 else b + " " + world_seen()
 		return base
 	var tk: Dictionary = LineT.data().get("offer_takeover", {}) as Dictionary
 	var body := String(place.summary).strip_edges()
@@ -538,7 +582,7 @@ func _boot() -> void:
 
 func _should_offer(cfg: Dictionary) -> bool:
 	var mode := String(cfg.get("orientation", "")).to_lower()
-	if mode == "off":
+	if mode == "off" or not ThemeTown.runs("road"):      # B5: the guided road is the default town's; a theme writes its own days
 		return false
 	if mode == "offer":
 		return true
@@ -862,6 +906,8 @@ func _lesson(lesson: String) -> void:
 ## The orientation's lines for a conversation with `speaker_key` (a resident key), as dialogue lines
 ## [{who, text, kind: "orientation"}]; the dialogue lane may append them in ValleyTalk._decorate.
 func talk_lines(speaker_key: String, npc: int = 0) -> Array:
+	if not ThemeTown.runs("road"):
+		return []
 	var l := line()
 	if l == null or not l.is_active(slot):
 		return []
@@ -907,11 +953,11 @@ func _on_talk_responded(resp: Dictionary) -> void:
 
 func _resolve_tokens(t: String) -> String:
 	var binder: Variant = host.get(&"input_binder")
-	var map := {"{move}": "WASD", "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
+	var map := {"{move}": InputPrompt.move_keys(slot), "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
 		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt", "{swap_weapon}": "swap_weapon",
-		"{open_market}": "open_market", "{open_ledger}": "open_ledger"}
+		"{open_market}": "open_market", "{open_ledger}": "open_ledger", "{rest_wait}": "rest_wait"}
 	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": "right mouse", "attack": "left mouse",
-		"heavy_attack": "hold left mouse", "cast_bolt": "G", "swap_weapon": "Q", "open_market": "the Market page", "open_ledger": "\\"}
+		"heavy_attack": "hold left mouse", "cast_bolt": "G", "swap_weapon": "Q", "open_market": "the Market page", "open_ledger": "\\", "rest_wait": "N"}
 	var out := t.replace("{horse}", String((LineT.data().get("horse", {}) as Dictionary).get("theirs" if horse_is_theirs() else "not_theirs", "")))
 	for tok: String in map.keys():
 		if not out.contains(tok):
@@ -926,15 +972,25 @@ func _resolve_tokens(t: String) -> String:
 	return out
 
 
-## What the player presses for `act` on the device in hand: the pad's button when a pad is connected, else the keys.
+## What the player presses for `act` on the device in hand: the pad's button when a pad is connected, else the keys. A
+## mouse's side buttons are named only when there is nothing else to press.
 func _bound_name(binder: InputBinder, act: String) -> String:
 	var eff := binder.get_effective_binding(slot, act)
 	if eff.is_empty():
 		return ""
 	if eff["gamepad"] != null and UiKeycapT.pad_connected():
+		if act == "heavy_attack" and not InputBinder.pad_chord_parts(String(eff["gamepad"])).is_empty() and not planted_old_words:
+			return "hold " + _bound_name(binder, "attack")        # one trigger held, not two buttons at once
 		return InputBinder.human_label(eff["gamepad"])
+	var keys: Array = (eff["keys"] as Array).filter(func(k: Variant) -> bool: return planted_old_words or not String(k).begins_with(SIDE_BUTTON))
+	if keys.is_empty():
+		if act == "heavy_attack":                # only on a side button, which most mice do not have: the attack held does the same
+			var by_attack := _bound_name(binder, "attack")
+			if by_attack != "":
+				return "hold " + by_attack
+		keys = eff["keys"]
 	var names := PackedStringArray()
-	for k: Variant in (eff["keys"] as Array):
+	for k: Variant in keys:
 		names.append(InputBinder.human_label(k))
 	var out := " / ".join(names)
 	for k: String in PRINTED_KEYS:              # the key as it is printed on the board
@@ -951,6 +1007,29 @@ func card_beat() -> Dictionary:
 	return l.beat(slot, Callable(self, &"_resolve_tokens"))
 
 
+## What stands in the open step's way now, as the ending of its `objective_` and `hint_` words (orientation.json), or "":
+##   rest    "early" while no bed is let yet (from dusk: may_sleep)
+##   errand  nothing bought yet and no stall is kept: "shut" before half past seven and after six, "away" by day; with
+##           "_read" when the board has been read already
+##   yard    "straw" while the lesson is one for the straw men
+func step_now() -> String:
+	var l := line()
+	if l == null or not l.has_slot(slot) or not l.is_active(slot) or planted_old_words:
+		return ""
+	var sid := l.current_step_id(slot)
+	match sid:
+		"rest":
+			return "early" if l.count(slot, sid, "rested") < 1 and not may_sleep(host) else ""
+		"errand":
+			if l.count(slot, sid, "bought") > 0 or not QuestGoalT.kept_stalls(host).is_empty():
+				return ""
+			var held := "away" if ValleyDeedsPresenter.stalls_kept_at(visible_minute(host)) else "shut"
+			return held + ("_read" if l.count(slot, sid, "board_read") > 0 else "")
+		"yard":
+			return "straw" if l.next_lesson(slot) in LineT.ON_STRAW else ""
+	return ""
+
+
 ## Cloud Z first hour: the current step's objective, one line for the HUD's goal line (ValleyFirstHour); "" when the
 ## road is not being walked (set aside, finished, or the start choice not answered yet).
 func goal_line() -> String:
@@ -958,7 +1037,7 @@ func goal_line() -> String:
 	if l == null or not l.has_slot(slot) or not l.is_active(slot) or l.offer_pending(slot):
 		return ""
 	var sid := l.current_step_id(slot)
-	return _resolve_tokens(_walked_names(LineT.objective_at(sid, l.flavour(slot), posmod(visible_minute(host), 1440)))) if sid != "" else ""
+	return _resolve_tokens(_walked_names(LineT.objective_at(sid, l.flavour(slot), posmod(visible_minute(host), 1440), step_now()))) if sid != "" else ""
 
 
 func _overlay() -> Object:
@@ -1051,6 +1130,12 @@ func choose(action_id: String) -> bool:
 			if host.has_method(&"action_open_realm_hub"):
 				return bool(host.call(&"action_open_realm_hub", &"journal"))
 	return false
+
+
+## Whether the arrival still has something to say: the start choice, or the card of a chosen way not read yet.
+func has_question() -> bool:
+	var l := line()
+	return l != null and not is_asking(host) and (l.offer_pending(slot) or not way_offer().is_empty())
 
 
 ## Asks the start choice on its own panel (prod-first-look: it was two small buttons on the corner card, out of reach of

@@ -134,7 +134,11 @@ func _store() -> Object:
 
 
 func _service() -> Object:
-	return _book().get("dialogue", null) as Object
+	var svc := _book().get("dialogue", null) as Object
+	var we := WeWeatherLife.on(host)
+	if svc != null and we != null:
+		(svc.get(&"overrides") as Dictionary)["weather"] = we.talk_weather()     # small talk is about this sky (cloud WE)
+	return svc
 
 
 func _player_person() -> int:
@@ -184,6 +188,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	var b := _book()
 	if npc == 0 or b.is_empty() or bool(resp.get("closed", false)):
 		return resp
+	resp = WeWeatherLife.talk_row(host, resp)          # cloud WE: they can be asked what the weather will do
 	var want := 1 if opening else (RUMOUR_LINES if _last_choice == "topic:rumours" else 0)
 	var pool: Array = b["lines"]
 	if want == 0 or pool.is_empty():
@@ -191,6 +196,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	var said: Dictionary = b["said"]
 	var lines: Array = resp.get("lines", [])
 	if opening:
+		lines.append_array(_trouble(npc))
 		lines.append_array(_news(npc, b))
 	var start := RealmRng.draw_int_range(crowd().seed_val, AiData.key_id(talking_key), RealmRng.STREAM_CNT_TEXT, said.size(), 0, 0, pool.size() - 1)
 	for k in pool.size():
@@ -204,6 +210,24 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		want -= 1
 	resp["lines"] = lines
 	return resp
+
+
+## Cloud Y (G128): what is wrong in the town he has just come into, from the first person he talks to there.
+func _trouble(npc: int) -> Array:
+	var out: Array = []
+	var sc := crowd()
+	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
+		if String(t.rec["id"]) == _cur:
+			for line: String in PlaceTroubles.talk_lines(host, player_slot, int(t.rec.get("settlement_id", 0))):
+				out.append({"who": npc, "text": line, "kind": "news", "place": _cur, "feel": "sad"})
+	return out
+
+
+func _scene_choice(choice: String) -> Dictionary:
+	if choice != WeWeatherLife.ASK_ID:
+		return {}
+	var a := crowd().agent(talking_key) if crowd() != null else null
+	return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
 
 
 ## Section 14: the work done here is heard here. The first resident talked to after a quest, contract, caravan or deed

@@ -27,7 +27,9 @@ static func preset(id: String) -> Dictionary:
 	return {}
 
 
-static func apply(s: Object, player: int, mode: String = "", preset_id: String = "") -> Dictionary:
+## `partner_key`: who the tie is with, as the place he comes from has it (QA AUDIT_6: the valley and the Flagon each chose him
+## an old teacher). "*" draws one here; a key nobody here has ("" too) leaves the tie outside: nobody claims him.
+static func apply(s: Object, player: int, mode: String = "", preset_id: String = "", partner_key: String = "*") -> Dictionary:
 	if mode == "":
 		mode = String(s.knob("player.background_mode", "generated"))
 	var cfg: Dictionary = D.local("backgrounds.json")
@@ -57,7 +59,7 @@ static func apply(s: Object, player: int, mode: String = "", preset_id: String =
 	ex.look_phrase = String(bg.get("look_phrase", ex.get("look_phrase", "")))
 	s.persons[player].wealth = int(bg.get("coin", 5)) * E.FX_ONE
 	s._touch("persons", player)
-	var partner := _partner(s, player, bg.tie.get("partner", []), cur)
+	var partner := _partner(s, player, bg.tie.get("partner", []), cur) if partner_key == "*" else same_person(s, partner_key)
 	var tie := {"kind": tie_kind, "partner": partner}
 	if partner != 0:
 		_write_tie(s, player, partner, tie_kind, bg.tie, tie)
@@ -71,6 +73,17 @@ static func apply(s: Object, player: int, mode: String = "", preset_id: String =
 			"mentor": "%s taught you once; they will want to know what you made of it.",
 			"heirloom": "%s has your grandfather's compass. You saw it on the table."}.get(tie_kind, "%s knows you.")) % who
 	return {"background": String(bg.id), "name": String(bg.name), "tie": tie, "hook": hook}
+
+
+## The one here who is `key` of another place's people: the valley's "odile_vane" is the Flagon's "odile". 0: not here.
+static func same_person(s: Object, key: String) -> int:
+	var ids: Array = s.persons.keys()
+	ids.sort()
+	for i: int in ids:
+		var k := String((s.extra.get(i, {}) as Dictionary).get("key", ""))
+		if k != "" and (k == key or key.begins_with(k + "_") or k.begins_with(key + "_") and key != ""):
+			return i
+	return 0
 
 
 ## Prefer the listed jobs/roles in order; else the notable carrying the most state. Draw ties on the cursor.

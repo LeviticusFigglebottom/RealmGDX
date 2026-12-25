@@ -56,6 +56,8 @@ func _frames(n: int) -> void:
 	for _i in n:
 		if _peace:
 			_hold_foes()
+		elif lv != null and lv.player_actor != null and lv.player_actor.vitals != null:
+			lv.player_actor.vitals.hp = lv.player_actor.vitals.max_hp      # (these tests prove what the key does, not that he lives)
 		await physics_frame
 
 
@@ -215,7 +217,7 @@ func _enter(e: Dictionary) -> bool:
 	vw.teleport_player(lv.player_actor, Vector3(m.x - to_arch.x * 0.5, vw.ground_y_at(m.x, m.y) + 0.4, m.y - to_arch.y * 0.5))
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < WAIT_MS and vw.is_held(lv.player_actor):
-		await physics_frame
+		await _frames(1)
 	await _frames(20)
 	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
@@ -257,7 +259,7 @@ func _go_to_level(slot: int, want: int) -> bool:
 func _descended() -> void:
 	var t0 := Time.get_ticks_msec()
 	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t0 < 180000:
-		await physics_frame
+		await _frames(1)
 
 
 ## True when one of the lines shown says what the hoard was (SiteLoot's own words for a find).
@@ -278,7 +280,7 @@ func _learn(slot: int, live: DbBossLive) -> String:
 			continue
 		vw.teleport_player(lv.player_actor, at[pid] as Vector3)
 		await _frames(3)
-		var prompt := lv.site_dungeon_prompt()
+		var prompt := lv.hud.prompt_text() if lv.hud.is_prompt_visible() else ""      # what the player reads, not what the scene knows
 		lv.action_context_interact()
 		await _frames(2)
 		print("     %s: \"%s\"" % [prompt, live.lines.back() if not live.lines.is_empty() else ""])
@@ -346,7 +348,8 @@ func _fight_site(e: Dictionary) -> void:
 		var away := (lv.player_actor.global_position - bw)
 		away.y = 0.0
 		var stand := bw + (away.normalized() if away.length() > 0.1 else Vector3(1, 0, 0)) * (float(rec.radius) + 0.9)
-		if lv.player_actor.global_position.distance_to(stand) > 0.6:
+		# (0.6 m of leave let him stand 1.85 m off, out of his blade's reach, for 396 blows, whenever the boss had given ground so far)
+		if lv.player_actor.global_position.distance_to(stand) > 0.25:
 			vw.teleport_player(lv.player_actor, Vector3(stand.x, bw.y + 0.1, stand.z))
 			await _frames(1)
 		var to := bw - lv.player_actor.global_position
@@ -370,6 +373,9 @@ func _fight_site(e: Dictionary) -> void:
 		for _k in 6:
 			_tick(0.05)
 			await process_frame
+		if OS.get_environment("REALM_BE_SAY") == "1":
+			var ha := lv.player_actor
+			print("     r%d hits %d/%d hp %.0f down %s fsm %d stam %.0f at %s boss %s d %.2f bhp %.0f alive %s dungeon %s" % [_round, hits, swings, ha.hp, ha.is_down(), ha.fsm.state, ha.vitals.stamina, ha.global_position.snappedf(0.1), bw.snappedf(0.1), ha.global_position.distance_to(bw), ai.hp, rec.alive, lv._in_dungeon])
 		phases_seen[live.fight.phase] = true
 		for cu: Array in live.cues:
 			if String(cu[0]).begins_with("tell_"):
@@ -468,7 +474,7 @@ func _leave_dungeon() -> void:
 	lv.action_context_interact()
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < WAIT_MS and (vw.is_held(lv.player_actor) or lv._in_dungeon):
-		await physics_frame
+		await _frames(1)
 	await _frames(10)
 
 
@@ -495,7 +501,11 @@ func _end_site(e: Dictionary) -> void:
 	var coin0 := DbBossEnd.purse(lv.session, lv.local_slot)
 	vw.teleport_player(lv.player_actor, pts[pid] as Vector3)
 	await _frames(3)
-	var prompt := lv.site_dungeon_prompt()
+	var prompt := lv.hud.prompt_text() if lv.hud.is_prompt_visible() else ""      # what the player reads, not what the scene knows
+	if prompt == "":
+		var h := lv.player_actor.global_position
+		print("     no prompt: he is at %s, %.2f m from the point (slot %d, hp %.0f, held %s, finished %s, points %s), boss at %s, last beaten: %s" % [h, h.distance_to(pts[pid] as Vector3), lv.site_dungeon_slot_here(),
+			lv.player_actor.vitals.hp, vw.is_held(lv.player_actor), live.finished, str(live.use_points()), str(live.best.cell_to_world(live.boss_rec().cell)) if not live.boss_rec().is_empty() else "none", str(lv.last_defeat).left(300)])
 	lv.action_context_interact()
 	await _frames(3)
 	var save := SiteDungeonSave.of(lv.session)

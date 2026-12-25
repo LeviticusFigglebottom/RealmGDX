@@ -63,7 +63,8 @@
       ],
       "consumer": "game/scenes/valley/valley_combat_encounters.gd",
       "token": "\".guard_break\"",
-      "doc": "1 = a heavy attack breaks a raised guard (as an axe's does)"
+      "doc": "1 = a heavy attack breaks a raised guard (as an axe's does)",
+      "act": "heavy_attack"
     },
     "blade.kill_stamina": {
       "op": "add",
@@ -87,7 +88,8 @@
       ],
       "consumer": "game/scenes/valley/valley_combat_encounters.gd",
       "token": "\".riposte_through_guard\"",
-      "doc": "1 = a riposte goes past a raised shield (the guard does not take it)"
+      "doc": "1 = a riposte goes past a raised shield (the guard does not take it)",
+      "act": "attack"
     },
     "blade.riposte_window_add_s": {
       "op": "add",
@@ -111,7 +113,8 @@
       ],
       "consumer": "game/scenes/valley/valley_combat_encounters.gd",
       "token": "\".shove_m\"",
-      "doc": "metres a landed blow drives the foe back (nudge_target: walls still hold him)"
+      "doc": "metres a landed blow drives the foe back (nudge_target: walls still hold him)",
+      "act": "attack"
     },
     "blade.stagger_add_s": {
       "op": "add",
@@ -124,6 +127,18 @@
       "consumer": "game/scenes/valley/valley_combat_encounters.gd",
       "token": "\".stagger_add_s\"",
       "doc": "seconds added to a stagger the hero's blow causes (guard broken or poise broken)"
+    },
+    "blade.act_bind": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "act": "shove",
+      "consumer": "game/scenes/valley/sk/sk_acts.gd",
+      "token": "blade.act_bind",
+      "doc": "the shove key, sword in hand, in the opening your parry made: his weapon is wrenched away and lies on the ground; the riposte is spent on it"
     }
   },
   "perks": [
@@ -132,12 +147,14 @@
       "tier": 1,
       "side": "a",
       "legacy": "blade_25",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "blade_1b",
       "tier": 1,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "blade.damage_mult",
@@ -151,12 +168,20 @@
       "tier": 2,
       "side": "a",
       "legacy": "blade_50",
-      "effects": []
+      "kind": "act",
+      "effects": [
+        {
+          "key": "blade.act_bind",
+          "value": 1.0,
+          "scope": "self"
+        }
+      ]
     },
     {
       "id": "blade_2b",
       "tier": 2,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "blade.riposte_window_add_s",
@@ -170,12 +195,14 @@
       "tier": 3,
       "side": "a",
       "legacy": "blade_75",
+      "kind": "number",
       "effects": []
     },
     {
       "id": "blade_3b",
       "tier": 3,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "blade.stamina_mult",
@@ -189,6 +216,7 @@
       "tier": 4,
       "side": "a",
       "legacy": "blade_100",
+      "kind": "act",
       "effects": [
         {
           "key": "blade.riposte_through_guard",
@@ -201,6 +229,7 @@
       "id": "blade_4b",
       "tier": 4,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "blade.kill_stamina",
@@ -213,6 +242,7 @@
       "id": "blade_5a",
       "tier": 5,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "blade.reach_add_m",
@@ -230,6 +260,7 @@
       "id": "blade_5b",
       "tier": 5,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "blade.band_damage_mult",
@@ -242,6 +273,7 @@
       "id": "blade_6a",
       "tier": 6,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "blade.stagger_add_s",
@@ -254,6 +286,7 @@
       "id": "blade_6b",
       "tier": 6,
       "side": "b",
+      "kind": "act",
       "effects": [
         {
           "key": "blade.guard_break",
@@ -266,6 +299,7 @@
       "id": "blade_7a",
       "tier": 7,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "blade.poise_mult",
@@ -283,6 +317,7 @@
       "id": "blade_7b",
       "tier": 7,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "blade.riposte_window_add_s",
@@ -295,6 +330,7 @@
       "id": "blade_8a",
       "tier": 8,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "blade.damage_mult",
@@ -307,6 +343,7 @@
       "id": "blade_8b",
       "tier": 8,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "blade.band_damage_mult",
@@ -319,6 +356,7 @@
       "id": "blade_9a",
       "tier": 9,
       "side": "a",
+      "kind": "act",
       "effects": [
         {
           "key": "blade.shove_m",
@@ -331,6 +369,7 @@
       "id": "blade_9b",
       "tier": 9,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "blade.stamina_mult",
@@ -343,6 +382,7 @@
       "id": "blade_10a",
       "tier": 10,
       "side": "a",
+      "kind": "number",
       "effects": [
         {
           "key": "blade.damage_mult",
@@ -360,6 +400,7 @@
       "id": "blade_10b",
       "tier": 10,
       "side": "b",
+      "kind": "number",
       "effects": [
         {
           "key": "blade.kill_stamina",

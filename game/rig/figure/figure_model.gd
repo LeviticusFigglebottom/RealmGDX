@@ -60,6 +60,7 @@ static func key(bones: PackedInt32Array) -> int:
 
 
 func release() -> void:
+	sculpt.look_round()              # where gear lies on this body (GearSeat)
 	sculpt.sculptor = null           # the grids are big and cheap to make again from the list
 
 

@@ -13,7 +13,7 @@ const JK := preload("res://core/journey_knobs.gd")
 const PRESETS: Array[String] = ["old_empire", "shattered_provinces", "free_cities", "frontier_colonies", "daggerfall_classic", "dark_age"]
 
 ## Rules the history alone lives by: New Journey's Chronicle is grown from the preset itself (test_config_chronicle_reach).
-const HISTORY: Array[String] = ["economy.caravan_density", "economy.starting_wealth", "economy.volatility", "history.epoch_years",
+const HISTORY: Array[String] = ["world.resource_richness", "economy.caravan_density", "economy.starting_wealth", "economy.volatility", "history.epoch_years",
 	"politics.admin_capacity_mult", "politics.colony_founding", "politics.government_mix", "politics.max_realm_share",
 	"politics.minor_realms", "politics.realm_count", "politics.war_curve", "politics.war_frequency", "settlement.density",
 	"settlement.max_tier", "settlement.size_distribution", "sim.dynamism", "sim.town_fire_rate", "world.wilderness_share"]
