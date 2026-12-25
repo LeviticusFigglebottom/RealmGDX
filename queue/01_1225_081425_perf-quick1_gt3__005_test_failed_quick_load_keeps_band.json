@@ -1,1 +1,0 @@
-{"req": "1225_081425_perf-quick1_gt3", "name": "test_failed_quick_load_keeps_band", "wt": "/home/user/w/quick", "cmd": "exec $G --headless --path game --script res://tests/saves/test_failed_quick_load_keeps_band.gd", "guard": 2700, "mem": 4.3}
