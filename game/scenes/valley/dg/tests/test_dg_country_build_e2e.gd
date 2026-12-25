@@ -15,6 +15,8 @@ const ROAD := 80.0             # metres: nobody settles more than a hundred pace
 const SLOPE := 0.8            # metres: the country lies as nature made it, hardly anywhere level to 0.3 over a whole hamlet
 
 var hm: ValleyHamlet = null
+var wrong_at: Array[String] = []
+var _hit_name := ""
 var houses: Array[Vector2] = []    # the three houses' north-west corners from the hearth (_houses_round)
 
 
@@ -163,6 +165,7 @@ func _hit(a: Vector3, b: Vector3) -> int:
 	var q := PhysicsRayQueryParameters3D.create(a, b, 1)
 	q.exclude = [lv.player_actor.get_rid()]
 	var h := lv.world.get_world_3d().direct_space_state.intersect_ray(q)
+	_hit_name = "nothing" if h.is_empty() else "%s at %s" % [(h["collider"] as Node).name, str(h["position"])]
 	if h.is_empty():
 		return 0
 	return int((h["collider"] as Node).get_meta(&"works_id", -1))
@@ -222,15 +225,20 @@ func _missing(kind: String, ask: Callable) -> Variant:
 ## Every house's three whole walls stop one, and its floor is where the land says; the number that do not.
 func _wrong(c: Vector2) -> int:
 	var n := 0
+	wrong_at.clear()
 	for o in houses:
 		var m := c + o + Vector2(2, 2)
 		var y := lv.world.ground_y_at(m.x, m.y)
 		var mid := Vector3(m.x, y + 1.2, m.y)
 		for d: Vector3 in [Vector3(-3, 0, -1), Vector3(3, 0, 1), Vector3(-1, 0, -3)]:
 			var side := Vector3(0.0, 0.0, d.z) if absf(d.x) > 1.5 else Vector3(d.x, 0.0, 0.0)
-			n += int(_hit(mid + side, mid + d) <= 0)
+			if _hit(mid + side, mid + d) <= 0:
+				n += 1
+				wrong_at.append("wall %s of %s: %s" % [str(d), str(o), _hit_name])
 		var fy := _floor_y(m)
-		n += int(is_nan(fy) or absf(fy - y) > 0.03)
+		if is_nan(fy) or absf(fy - y) > 0.03:
+			n += 1
+			wrong_at.append("floor of %s: %.2f, the land %.2f" % [str(o), fy, y])
 	return n
 
 
@@ -574,6 +582,12 @@ func _away(c: Vector2) -> void:
 	await frames(40)
 	var here := lv.player_actor.global_position
 	ok("AWAY", "back again he stands on his own floor", back and not lv.world.is_held(lv.player_actor) and _on_floor(here, m, 0.5), _on_floor(here + Vector3(0, 0.5, 0), m, 0.5), "%.2f m off" % (here.y - lv.world.ground_y_at(m.x, m.y)))
+	var t0 := Time.get_ticks_msec()                 # a house across a block's border: that block's ground comes a moment after his own
+	var all_live := await wait_for(func() -> bool: return houses.all(func(o: Vector2) -> bool: return lv.world.ground_live_at(c.x + o.x + 2.0, c.y + o.y + 2.0)), 30.0)
+	await frames(4)
+	print("  (info) the ground under all three houses is back after %d ms more (%s)" % [Time.get_ticks_msec() - t0, all_live])
+	if _wrong(c) > 0:
+		print("  (info) %s" % str(wrong_at))
 	ok("AWAY", "every wall and floor is where it was", _wrong(c) == 0, (await _without_bodies(_wrong.bind(c))) == 0, "%d wrong" % _wrong(c))
 	ok("AWAY", "and the hearth is the place's", _spot_kept(c), _spot_kept(c + Vector2(5, 0)))
 
