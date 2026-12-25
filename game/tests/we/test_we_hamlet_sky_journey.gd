@@ -72,17 +72,17 @@ func _hour(h: int) -> void:
 	await _frames(20)
 
 
-## The nearest hamlet with a well and larger beasts: its record.
+## The largest hamlet with a well and larger beasts: its record.
 func _hamlet() -> Dictionary:
 	var best := {}
-	var least := INF
+	var least := -INF
 	for rec: Dictionary in v.world.region.design.settlement_recs:
 		var well := (rec.get("centre_pieces", []) as Array).any(func(p: Dictionary) -> bool: return String(p["type"]) in SettlementCrowd.WELLS)
 		var herds := SettlementAnimals.plan(rec, v.ai_director.settlement_animals.seed_val).filter(func(f: Dictionary) -> bool: return (HamletSky.rules()["byre"] as Dictionary).has(String(f["species"])))
-		var far := (rec["pos"] as Vector2).length() + (0.0 if well else 100000.0)
+		var folk := float((rec["buildings"] as Array).size()) + (1000.0 if well else 0.0)
 		print("     %s: well %s, %d herds, %d buildings" % [rec["id"], well, herds.size(), (rec["buildings"] as Array).size()])
-		if not herds.is_empty() and far < least:
-			least = far
+		if not herds.is_empty() and folk > least:
+			least = folk
 			best = {"rec": rec, "well": well}
 	return best
 
@@ -133,11 +133,23 @@ func _story() -> void:
 	await _frames(60 * 6)
 	Input.action_release(&"move_forward")
 	await _until(func() -> bool: return _yard(id)._byre_todo.is_empty() and _yard(id)._lived >= YardAnimals.FRESH_S, 20.0)
-	await _hour(11)
+	var full := 11                       # the hour at which most stand at the well
+	var most := 0
+	for hh in range(8, 18):
+		var n := _crowd().roster_at(float(hh) * 60.0 + 40.0).filter(func(r: Dictionary) -> bool:
+			var a := _crowd().agent(r["key"])
+			return String(a.town.rec["id"]) == id and r["phase"] == SettlementCrowd.PH_AT and not a.on_duty and bool((a.spots[a.entry] as Dictionary).get("well", false))).size()
+		if n > most:
+			most = n
+			full = hh
+	await _hour(full)
+	ValleyOrientation.pass_minutes(v, 40)
 	await _frames(240)
 	var y := _yard(id)
+	print("     %d at the well at %d:40; beasts %d, herds without a roof yet %d" % [most, full, y.beasts.size(), y._byre_todo.size()])
 	var dry := _people(rec)
 	var u0 := _under(y)
+	_gate("HJ1", int(dry[1]) > 0, "somebody stands at the well", dry)
 	_gate("HJ1", was.distance_to(v.player_actor.global_position) > 5.0 and int(dry[0]) > 1 and y.byres.size() > 0 and int(u0[0]) < int(u0[1]), "he walks in on a dry forenoon: people about, beasts in the open",
 		"%.0f m; out and at the well %s; under a roof %s of %d herds' roofs" % [was.distance_to(v.player_actor.global_position), dry, u0, y.byres.size()])
 	# the cloudburst
@@ -177,7 +189,8 @@ func _story() -> void:
 	# over
 	_sky("clear")
 	await _frames(60 * 150)
-	await _hour(11)
+	await _hour(full)
+	ValleyOrientation.pass_minutes(v, 40)
 	await _frames(120)
 	_gate("HJ4", int(_under(y)[0]) <= int(u1[1]) / 2 and int(_people(rec)[0]) > int(wet[0]) and not v.ai_director.weather_life.hamlet.washing_in(), "it passes: beasts and people come out", "%s, %s" % [_under(y), _people(rec)])
 	v.session.weather_sim.knob_consequences = 0.0

@@ -28,7 +28,7 @@ Planted fault for both: `WE_HAMLET_PLANT=deaf`.
 
 ## What the PC must look at (nothing was drawn here)
 `tests/we/hamlet_sky_look.gd` draws a cottage with its shutters open, half to and shut, a line hung and bare, and a roof: `-- out=<dir>`.
-- The boards over the panes: do they lie on the frame, are they too plain, and where a house has painted shutters standing open beside the window, does it look like two pairs?
+- The boards over the panes lie 0.06 m before the frame; a flower box under the window stands before them. Do they look right, are they too plain, and where a house has painted shutters standing open beside the window, does it look like two pairs?
 - A lit window behind shut boards at night: its lamp still lights the ground.
 - The cloths fade out over a second. Nobody is seen taking them.
 - The roofs in the pens by day in fair weather: they always stand. Is the thatch right for a stone or a desert people?

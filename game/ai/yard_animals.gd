@@ -63,10 +63,12 @@ var sheltering := false:
 		if v == sheltering:
 			return
 		sheltering = v
+		_woke_wet = v and _lived < FRESH_S
 		for b in beasts:
 			b.left = minf(b.left, 1.0 + float(b.id % 7))     # each on its own moment
 ## Those with a roof in their pen (_raise_byres) go under it.
 const WALL_M := 0.55
+const BYRE_TRIES := 24
 const FRESH_S := 1.0                # a yard that wakes in the storm has its beasts under the roof already
 var _walls: Dictionary = {}        # beast id -> Vector2 under a wall (INF: none near)
 var byres: Array = []              # {b: HamletSky.byre_for, at: [middle, yaw], y, ids}
@@ -78,6 +80,9 @@ var _byre_task := -1
 var _byre_free := Callable()       # opts "byre_free": where a settlement lets one stand
 var _houses: Array = []            # opts "houses": Array[Rect2], the walls where there is no TownNav
 var _lived := 0.0
+var _byre_tries := 0
+var _byre_wait := 0.0
+var _woke_wet := false             # it rained already when this yard woke: whose roof goes up later is under it at once
 
 var _doc: Dictionary = {}
 var _crowds: Dictionary = {}       # species -> CreatureCrowd
@@ -177,8 +182,11 @@ func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictiona
 
 ## The next herd's roof: where it has room in the pen, its posts and its walls now, its look from a worker.
 func _raise_byre() -> void:
+	var first: Beast = (_byre_todo[0] as Array)[0]
+	if world != null and world.has_method(&"ground_live_at") and not bool(world.call(&"ground_live_at", first.home.x, first.home.y)):
+		_byre_wait = 0.5                            # its ground is still to come
+		return
 	var herd: Array = _byre_todo.pop_front()
-	var first: Beast = herd[0]
 	var b := HamletSky.byre_for(first.species, herd.size())
 	var half: Vector2 = pens.pens[first.pen]["half"] if first.pen != "" else Vector2.ONE * first.radius
 	var free := func(q: Vector2) -> bool:
@@ -190,6 +198,10 @@ func _raise_byre() -> void:
 		return _open(q) and (not _byre_free.is_valid() or bool(_byre_free.call(q)))
 	var at := HamletSky.plan_byre(b, first.home, half, free)
 	if at.is_empty():
+		_byre_tries += 1
+		if _byre_tries < BYRE_TRIES:                # the woods and the houses about may still be coming: asked again
+			_byre_todo.append(herd)
+			_byre_wait = 3.0
 		return
 	var front := Vector2(sin(float(at[1])), cos(float(at[1])))
 	var along := Vector2(front.y, -front.x)
@@ -215,6 +227,8 @@ func _raise_byre() -> void:
 	add_child(body)
 	body.transform = Transform3D(Basis(Vector3.UP, float(at[1])), Vector3((at[0] as Vector2).x, high, (at[0] as Vector2).y))
 	row["node"] = body
+	if _woke_wet:
+		settle_under(herd)
 	if visuals:
 		row["look"] = [null]
 		_byre_task = WorkerThreadPool.add_task(_grow_byre.bind(b, row["look"]), false, "byre")
@@ -224,7 +238,7 @@ static func _grow_byre(b: Dictionary, into: Array) -> void:
 	into[0] = HamletSky.byre_surfaces(b)
 
 
-func _tend_byres() -> void:
+func _tend_byres(dt: float) -> void:
 	if _byre_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_byre_task):
 			return
@@ -243,14 +257,16 @@ func _tend_byres() -> void:
 		(row["node"] as Node).add_child(mi)
 		row["look"] = null
 	elif not _byre_todo.is_empty():
-		_raise_byre()
+		_byre_wait -= dt
+		if _byre_wait <= 0.0:
+			_raise_byre()
 
 
 ## Everybody where the weather has long put them: under the roof, or by the wall.
-func settle_under() -> void:
+func settle_under(some: Array = beasts) -> void:
 	if not sheltering:
 		return
-	for b in beasts:
+	for b: Beast in some:
 		var to := Vector2.INF
 		if _stalls.has(b.id):
 			to = (_stalls[b.id] as Array)[0]
@@ -620,8 +636,8 @@ func _run_from(b: Beast, from: Vector2) -> void:
 func tick(dt: float, threats: Array) -> void:
 	if _torn_down:
 		return
-	_tend_byres()
-	if _lived < FRESH_S or not _byre_todo.is_empty():
+	_tend_byres(dt)
+	if _lived < FRESH_S:
 		_lived += dt
 		settle_under()
 	var greeting := 0
