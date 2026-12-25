@@ -8,6 +8,7 @@ The row of the roads and the river in test_country_kept will be red here again b
 **test_country_kept on 3b0d1ee1: 66 lines green, 6 red, and all red ones are the row of the halves,** with the same river hashes as on 7b17fec7 and, for seeds 1 and 2, as the build of the saves gives on Linux (seed 3 I did not run on it). Nothing else is red; no script error.
 
 **test_wild_country_nests, 7 of 8: WN1, the same as on c93964e1 (perf-life8), so batch 8's and not this change's.** `country_saiga_flats` at (-103, -388) lies 107.5 m from `wc:nomad_camp:-401_75:ground:1`, where the felt tents stand in another season; its rule wants 260 m from a place. The dens are planned before the camps' other grounds come into the list (traced there, RES_1225_043721_perf-life8_gt6.md). **It matters more here, by reading:** this branch keeps the plan of places and dens with the journey, so a journey begun on this version would keep the den there even when the planner is mended later. If the planner is to respect a camp's grounds, better before the version goes out than after. `CampRounds.all_grounds(list)` is already used for the bodies; the dens' plan could take the same list.
+**test_wild_country_places on 3b0d1ee1: 8 of 8,** WC0 too.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
