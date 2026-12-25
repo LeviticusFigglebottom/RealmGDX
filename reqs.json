@@ -427,5 +427,13 @@
  "1225_102226_worldgen_gt3": {
   "branch": "claude/prod-worldgen-places",
   "commit": "20e5aa621"
+ },
+ "1225_104847_creatures-hill_gt3": {
+  "branch": "claude/prod-creatures-hill",
+  "commit": "5d354ecde"
+ },
+ "1225_105101_perf-quick5_gt3": {
+  "branch": "claude/prod-perf-quicksave",
+  "commit": "4211cbef2"
  }
 }
