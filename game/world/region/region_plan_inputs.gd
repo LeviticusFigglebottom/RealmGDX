@@ -170,10 +170,10 @@ static func load_overlays(biomes_dir := "") -> Array:
 
 
 ## `over` laid over a copy of `base`, table by table; a list or a number is replaced whole.
-static func _laid_over(base: Dictionary, over: Dictionary) -> Dictionary:
+static func laid_over(base: Dictionary, over: Dictionary) -> Dictionary:
 	var out := base.duplicate()
 	for k: Variant in over:
-		out[k] = _laid_over(out[k], over[k]) if over[k] is Dictionary and out.get(k) is Dictionary else over[k]
+		out[k] = laid_over(out[k], over[k]) if over[k] is Dictionary and out.get(k) is Dictionary else over[k]
 	return out
 
 
@@ -245,12 +245,14 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 	if not (rules is Dictionary):
 		return {"error": "missing %s" % DataRoot.path(RULES_REL)}
 	if RegionSwitch.first(country_rev):
-		rules = _laid_over(rules as Dictionary, FIRST_RULES)
+		rules = laid_over(rules as Dictionary, FIRST_RULES)
+	if country_rev >= RegionSwitch.GROUNDED:
+		rules = laid_over(rules as Dictionary, VillageShape.over().get("region", {}))
 	if RegionSwitch.wide(country_rev):
 		var wide: Variant = ThemeData.load_json(WIDE_REL)
 		if not (wide is Dictionary) or not ((wide as Dictionary).get("rules") is Dictionary):
 			return {"error": "missing %s" % WIDE_REL}
-		rules = _laid_over(rules as Dictionary, (wide as Dictionary)["rules"])
+		rules = laid_over(rules as Dictionary, (wide as Dictionary)["rules"])
 	var basin: Variant = DataRoot.load_json(BASIN_REL)
 	if not (basin is Dictionary):
 		return {"error": "missing %s" % DataRoot.path(BASIN_REL)}
