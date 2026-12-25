@@ -14,7 +14,8 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 - **Quarters by worldgen's form** (`quarter_kind`, `quarter`), and homes that let a bed measured as inns: they hold an evening (ER6).
 - **Green on 28367ee36:** `test_n_evening_e2e` seed 1 table and night 9 of 9; `test_n_city_e2e` wide 10; `test_n_evening` 10; `test_n_village_day` 11; `test_n_city_day` 21. **On the same code joined with FC (9ac7a6cb2 or one commit before):** the tables of seeds 1 and 2, the nights of seeds 1 and 3, `test_n_villages_e2e` 6, motion's `test_take_seat_e2e` 10, CT's `test_town_sizes` 56 (f01da54a1).
 - **`claude/cloud-n-with-fc` = `00afa8863c2b8852a12c722009f7786f7e9f1612`**: the same with FC's hamlets joined in, not READY because FC's branch is not; for whoever joins it later.
-- **Not run:** a GPU; seeds 3 to 5 of the table with the bench; the evening with `take_seat` taken out again. The runners' suites on batch 10 (`REQ_1225_122000_n-evening2`): GT4 has begun, no verdict yet.
+- **With the bench on 28367ee36 since (16:35 UTC): the tables of seeds 3, 4 and 5 green too**, he sits in all fourteen inns of the five near countries (seed 2 on the join with FC).
+- **Not run:** a GPU; the evening with `take_seat` taken out again. The runners' suites on batch 10 (`REQ_1225_122000_n-evening2`): GT4 has begun, no verdict yet.
 - **Waits, with the reason:** the lead's eye and frames on the taproom; a hamlet of worldgen's number 4 to play an evening in; FC's READY; CT's tables (`cloud-ct-table`), which must keep off the places where people stand (told). **Nothing else is open.**
 
 ## Handoff, ninth session (25 December, 14:20 UTC), taken into batch 10
