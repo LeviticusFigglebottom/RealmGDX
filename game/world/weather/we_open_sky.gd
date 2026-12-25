@@ -186,6 +186,23 @@ static func mist01(ws: WeatherClimateSim) -> float:
 	return smoothstep(float(hrs[0]), float(hrs[1]), h) * (1.0 - smoothstep(float(hrs[2]), float(hrs[3]), h))
 
 
+## How thick the dawn mist lies over land `bid` now, 0..1, seen from outside it (`mist01` for the land he is in).
+static func mist_over(ws: WeatherClimateSim, bid: String) -> float:
+	if ws == null or bid == "" or bid == ws.surface_land():
+		return mist01(ws)
+	if ws._manual_override_active or not ws.systems_weather_enabled or ws.surface_precipitation_blocked:
+		return 0.0
+	var h := float(posmod(ws.current_tick, 1440)) / 60.0
+	var hrs: Array = rules("mist").get("hours", [4.0, 5.5, 8.0, 10.0])
+	@warning_ignore("integer_division")
+	if h <= float(hrs[0]) or h >= float(hrs[3]) or not mist_morning(ws, bid, ws.current_tick / 1440):
+		return 0.0
+	var st := ws.land_state_now(bid)
+	if not (st in ["clear", "overcast"]) or ws.day_warmth_dc(bid, st) < 0:
+		return 0.0
+	return smoothstep(float(hrs[0]), float(hrs[1]), h) * (1.0 - smoothstep(float(hrs[2]), float(hrs[3]), h))
+
+
 ## Whether the coming dawn has mist, as an evening can tell it: the seed's morning, and a sky that will be fair by then.
 @warning_ignore("integer_division")
 static func mist_ahead(ws: WeatherClimateSim) -> bool:
@@ -254,4 +271,9 @@ static func seen_over(from: Variant, land: String) -> String:
 	if ws == null or WeatherActs.strength(ws) <= 0.0 or land == "":
 		return ""
 	var st := ws.land_state_now(land)
+	if mist_over(ws, land) >= 0.5:                       # a dawn mist counts while it will still lie there when he comes into it
+		var hrs: Array = rules("mist").get("hours", [4.0, 5.5, 8.0, 10.0])
+		var left := (float(hrs[2]) + float(hrs[3])) * 0.5 - float(posmod(ws.current_tick, 1440)) / 60.0
+		if left * 60.0 > float(WeatherClimateSim.LAND_TURN_TICKS):
+			st = "fog"
 	return st if st in (rules("signs").get("seen", []) as Array) and st != WeatherActs.state(ws) else ""

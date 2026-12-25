@@ -149,6 +149,41 @@ func _turn() -> void:
 	await _frames(10)
 
 
+## swing: up into the saddle of a horse that faced him: what the view and his hips turn in each frame (run it with --fixed-fps 60).
+func _swing() -> void:
+	var vm := ValleyMounts.of(lv)
+	var hb := _bramble()
+	var pc: PlayerController = lv.player_ctrl
+	var hips := lv.player_actor.rig.bones[&"hips"] as Node3D
+	for view: StringName in [&"tp", &"fp"]:
+		if vm.is_mounted(lv.local_slot):
+			vm.dismount(lv.local_slot, true)
+		pc.set_view(view)
+		hb.place(vm.stable_anchor() + Vector3(-6.0, 0.0, 12.0), PI)
+		_stand(hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
+		pc.input_enabled = true
+		await _frames(75)
+		pc.cam_yaw = hb.heading
+		pc.cam.make_current()
+		print("swing %s: %s" % [view, str(vm.mount(lv.local_slot, "bramble"))])
+		var was := pc.cam_yaw
+		var was_hips := hips.global_rotation.y
+		var turned: Array[String] = []
+		var hipped: Array[String] = []
+		for i in 108:
+			await process_frame
+			turned.append("%.3f" % absf(angle_difference(was, pc.cam_yaw)))
+			hipped.append("%.3f" % absf(angle_difference(was_hips, hips.global_rotation.y)))
+			was = pc.cam_yaw
+			was_hips = hips.global_rotation.y
+			if i % 12 == 0 or i >= 42 and i < 54:
+				await _shot("swing_%s_%03d" % [view, i])
+		print("  view, rad a frame: %s" % " ".join(turned))
+		print("  hips, rad a frame: %s" % " ".join(hipped))
+	vm.dismount(lv.local_slot, true)
+	await _frames(10)
+
+
 func _yard() -> void:
 	var vm := ValleyMounts.of(lv)
 	var hb := _bramble()

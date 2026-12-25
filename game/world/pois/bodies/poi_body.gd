@@ -180,6 +180,16 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 		return {"mid": on, "yaw": float(lay["yaw"]), "y": t.height(on.x, on.y) if open else floor_of(hs2), "fall": float(lay["fall"]), "clear": bool(lay["clear"])}
 	var best := {}
 	var best_s := INF
+	var road_at := t.road_edge(at.x, at.y)
+	var grid := PackedVector2Array()                             # five by five points of its ground, and the foot of his way in
+	for j in 5:
+		for i in 5:
+			grid.append(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y))
+	grid.append(Vector2(spot.x, half.y + BANK_M - 1.0))
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	xs.resize(grid.size())
+	zs.resize(grid.size())
 	for k in 16 * (1 + SHIFTS):                                  # no way it can face is clear: a few steps aside, still within its call
 		if k == 16 and bool(best["clear"]):
 			break
@@ -192,13 +202,19 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 		var s := 0.0
 		var clear := true
 		var hs := PackedFloat32Array()
-		for j in 5:
-			for i in 5:
-				var q := mid + turn(Vector2((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y), yaw)
-				var h := t.height(q.x, q.y)
-				lo = minf(lo, h)
-				hi = maxf(hi, h)
-				hs.append(h)
+		for i in grid.size():
+			var q := mid + turn(grid[i], yaw)
+			xs[i] = q.x
+			zs[i] = q.y
+		var ys := t.grounds(xs, zs)
+		for i in 25:
+			lo = minf(lo, ys[i])
+			hi = maxf(hi, ys[i])
+			hs.append(ys[i])
+		var by_road := clampf(t.road_edge(mid.x, mid.y) - road_at, -6.0, 6.0) * 0.15
+		# What stands in its way only counts against it: a way that is behind already is not asked for that, the dearest question.
+		if (hi - lo) * (1.0 if open else 4.0) + (3.0 if k >= 16 else 0.0) - by_road > best_s + 0.001:
+			continue
 		var way := crossed(t, mid, half, yaw)                    # a road, water, a house
 		if way > 0:
 			s += 40.0 * float(way)
@@ -207,8 +223,7 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 			s += 400.0
 			clear = false
 		if not open:                                             # his way in: the bank comes down BANK_M wide and no steeper than a man walks
-			var foot := mid + turn(Vector2(spot.x, half.y + BANK_M - 1.0), yaw)
-			var down := floor_of(hs) - t.height(foot.x, foot.y)
+			var down := floor_of(hs) - ys[25]
 			if down > DOWN_M or down < -UP_M or hi - lo > FALL_M:
 				s += 60.0 + 20.0 * absf(down)
 				clear = false
@@ -216,8 +231,13 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 			s += 60.0                                            # too steep to walk up into, though it lies as the land lies
 			clear = false
 		s += (hi - lo) * (1.0 if open else 4.0)
+		if bool(row(kind).get("in_hill", false)):                # what comes out of the land has its back to the higher ground
+			var up := 0.0
+			for i in 5:
+				up += (hs[i] - hs[20 + i]) / 5.0
+			s -= 1.5 * clampf(up, -2.5, 2.5)
 		s += 3.0 if k >= 16 else 0.0
-		s -= clampf(t.road_edge(mid.x, mid.y) - t.road_edge(at.x, at.y), -6.0, 6.0) * 0.15      # its back is to the wild
+		s -= by_road                                             # its back is to the wild
 		if s < best_s - 0.0001:
 			best_s = s
 			best = {"mid": mid, "yaw": yaw, "y": t.height(mid.x, mid.y) if open else floor_of(hs), "fall": hi - lo, "clear": clear}
@@ -498,6 +518,8 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
 	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts, "lost": c.lost,
 		"spec": spec, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
+	if bool(spec.get("cover", false)):
+		out["cover"] = WeShelter.cover(c, land)                   # cloud WE: where in it one stands dry
 	if scr.has_method(&"skin"):
 		out.merge(scr.call(&"skin", spec, visuals), true)
 	if scr.has_method(&"parts"):

@@ -83,6 +83,9 @@ A bow, a thrown weapon and a staff take none. What it is worth: `test_sk_magic_b
 | the same | breaks it, an hour | the next day a knotted cloth with 30 copper lies there; if his own blood was in this bowl, he is free of it | nobody bleeds here again | broken, for good (`broken`) |
 | the witch's hut | gives her one school or shape he was taught | any other, at no practice and no coin | what he gave is forgotten, and the written spells that need it; an hour; seven days between two trades | her jar |
 
+**What a spell leaves in the country** (`game/magic/spell_traces.gd`, `reach/magic_traces.md`): Flame burns the grass off for days, Frost makes a ford, Flame on a hilltop is a watch-fire seen from the
+roads. People come by, and speak of it.
+
 A body may show what was done: `PoiBody.marked(spec, "cut" | "bled" | "broken")`.
 
 ## Contracts between the parts

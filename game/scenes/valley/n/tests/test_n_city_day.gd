@@ -355,6 +355,13 @@ func _run() -> void:
 	var idle_out := out_at(15 * 60.0).size()
 	give(st_on(pd, ["unrest"]))
 	var late_ones := out_at(22.0 * 60.0).size() - want * 2
+	var from_where := {}
+	for x9: Dictionary in out_at(22.0 * 60.0):
+		if not watch.has(x9["key"]):
+			var a9 := sc.agent(x9["key"])
+			var was := String(a9.spots[a9.hours[20]]["kind"]) + ">" + String(a9.spots[a9.hours[21]]["kind"]) + ">" + String(a9.spots[a9.hours[22]]["kind"])
+			from_where[was] = int(from_where.get(was, 0)) + 1
+	print("NOTE on the road at ten under the curfew, by what they did at eight, nine and ten: %s; the curfew is from %d" % [str(from_where), int(tw.day.get("curfew_from", -1))])
 	var broke := out_at(23.0 * 60.0).filter(func(x: Dictionary) -> bool: return not watch.has(x["key"]))
 	var curfew := broke.size()
 	for x2: Dictionary in broke.slice(0, 5):
@@ -362,6 +369,9 @@ func _run() -> void:
 	var doubled := out_at(23.75 * 60.0).size()
 	give(st_on(pd))
 	var free_night := out_at(21.5 * 60.0).size()
+	give(st_on(pd).merged({"law_from": 22, "law_until": 5}, true))
+	var by_law := out_at(23.0 * 60.0).filter(func(x: Dictionary) -> bool: return not watch.has(x["key"])).size()
+	var in_law := at(22.5 * 60.0).filter(func(x: Dictionary) -> bool: return x["kind"] == CityDay.INN and String(sc.agent(x["key"]).r.get("role", "")) != "innkeep").size()
 	CityDay.planted = "blind"
 	give(st_on(pd, ["famine"]))
 	var no_line := at(7.75 * 60.0).filter(func(x: Dictionary) -> bool: return x["kind"] == "queue").size()
@@ -369,6 +379,8 @@ func _run() -> void:
 	_ok(line.size() >= 8 and apart >= 0.7 and no_line == 0, "CD4 a dearth: %d stand in line before the baker's at a quarter to eight" % line.size(), "nearest two %.2f m apart; planted: %d" % [apart, no_line])
 	var has_guards := kinds.has("gatehouse") or kinds.has("barracks") or kinds.has("guard_tower")
 	_ok(not has_guards or manned.size() > 0, "CD4 a siege: %d of %d gates manned at three in the afternoon" % [manned.size(), CityDay.gates_of(tw.rec).size()], "%d out in the whole town, garrison houses: %s" % [idle_out, has_guards])
+	# (the watch gives whoever says he is on his way home an hour: RealmLaws grace_min)
+	_ok(by_law * 8 < free_night and in_law >= 1 and in_law <= (tw.ctx["regulars"] as Dictionary).size(), "CD4 a curfew by the realm's law, from ten: hardly anybody but the watch is abroad at eleven, and the inns keep their regulars till morning", "%d abroad, %d in the inns" % [by_law, in_law])
 	_ok(late_ones * 4 < free_night and curfew <= 2 and doubled == want * 2, "CD4 a curfew: the last who had far to go are home by eleven, the watch alone is about, and that twice as strong", "%d others at ten, %d at eleven, %d of the watch; without one %d are out at half past nine" % [late_ones, curfew, doubled, free_night])
 
 	var burns := CityFire.house_of(tw.rec, 77)
