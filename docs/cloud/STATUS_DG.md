@@ -6,7 +6,17 @@ Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts 
 
 **2026-12-24 17:15 UTC: new session started** (fifth, after the usage limit). Found on origin after the last line: `claude/cloud-dg-join6` 4a3b065f9 = `cloud-dg-next6` + centuries + `cloud-z-next6` 0515da930. I go on from that: toolchain, keep and perils proved and joined, then one sha.
 
-## Now, 25 December 14:30 UTC (fifth session)
+## Now, 25 December 17:57 UTC (sixth session)
+| Branch | State |
+|---|---|
+| **`claude/cloud-dg-forms` ee49be7c38f1** | **READY for number 4** (batch 11, not 10), on `cloud-z-batch10` a8d79cee56, merges into b36f0b95b1 without a clash. **Fifteen things a quarter works at**, `docs/cloud/dg/THINGS.md` with sheets (**NOT GPU-verified**): saw pit, board shed, goose house, midden, ferry with its bell, smokehouse, shoeing frame, road bar, sack hoist, slag heap, dye vats, shearing floor, weigh house, great pens, fruit press. Each has places of work with a name, a light by night (the midden has none), and a foot for falling ground. **Run:** `test_quarter_things` 91/91, `test_quarter_things_walk` 15/15 (the player's own body to every place of work), culture_halls 120/120, culture_forms, planner 22/22, every script loads; the data gates' lints one by one (theme, op, l10n, copy_write, save_audit, test list, public) |
+| `claude/cloud-dg-forms-ct` 69d928f99e6c | the same joined with CT's `cloud-ct-buildings-ten`, clashes settled: for CT and worldgen. Things 91/91, walk 15/15, halls 120/120, forms there |
+
+**The lead's three:** (1) which kinds keep steps: answered in INBOX_LEAD (`bog_body_site` was missing); (2) and (3) the branch above. **Not made, because it is there:** a winch over the pit's mouth (mine head, `spoil_heap`).
+**Not run on this sha:** the audio gates and what follows them in `data_tools_ci.sh` as one run; `overhaul_checks_ci.sh`; anything on a GPU. `settlement_rules.json` `bodies` has fifteen rows more, and it is part of the world cache's key: the shipped caches are stale until the lead bakes. `chronicle/` untouched.
+**Nothing lays them yet.** For the picture in a laid hamlet it takes CT's rows in `quarters.json` (proposal in INBOX_CT), worldgen's pieces, and N's or FC's hours (INBOX_N). Traps: each Godot start costs 30 s here, so run suites grouped; `--import` leaves `.uid` files: add by name.
+
+## 25 December 14:30 UTC (fifth session; older)
 | Branch | State |
 |---|---|
 | **`claude/cloud-dg-batch10` 74347bf375** | **READY, on Z's d700a97ae:** fourteen things a quarter is known by, and the second half of the walkers' ways (it lay uncommitted; f0f1e83743 has the first half). On it: every script loads, hand_bars 13/13, perils_dead 15/15, perils_beasts 12/12, alive_walls 23/23; culture_halls 120/120 one commit before |

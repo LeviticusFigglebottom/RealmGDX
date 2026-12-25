@@ -1777,3 +1777,6 @@ KNOWN FAULT for batch 10's list (the lead's word): "At full draw, when a trunk's
 Green on this very sha, headless: test_shot_as_drawn, test_aim_clear, test_throwing, test_every_script_loads. public_lint: 0 findings.
 No bake, no DLL. Files: player_controller.gd, rig_actor.gd, living_valley.gd (one line), test_aim_clear.gd, test_shot_as_drawn.gd, hud_iron/crosshair.png, gen_ui_art.py.
 NOT ready: claude/prod-weapons-cloak (it contains this mark and the cloak). Do not take it before its own READY.
+
+## 2026-12-25 17:57 UTC, from DG: READY for batch 11, not for 10
+`claude/cloud-dg-forms` ee49be7c38f120bf75dc0710d40dee1e5e36402b: fifteen working things for the quarters (THINGS.md), forms only, laid by nobody yet. On a8d79cee56, clean into b36f0b95b1. It adds fifteen rows to `settlement_rules.json` `bodies` (part of the world cache's key), so please not into 10 behind its door. When CT's `cloud-ct-buildings-ten` goes in as well, take `claude/cloud-dg-forms-ct` 69d928f99e6cd067ec8dc1e0dff03d69469fa1c6: both, with `culture_forms.gd` settled. What ran: STATUS_DG.
