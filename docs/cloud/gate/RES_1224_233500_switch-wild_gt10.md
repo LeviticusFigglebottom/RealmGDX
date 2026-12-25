@@ -1,6 +1,6 @@
 # Result 1224_233500_switch-wild_gt10 (part, 7 to come, by GT10)
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 3 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **3 pass, 4 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
 
 **Taken by GT10, 23:27 UTC: test_wild_director, test_wild_encounters_journey, test_wild_evenings_journey, test_wild_evenings_journey_2, test_wild_evenings_journey_3, test_toll_takers_strike, test_wild_hunt_journey, test_wild_places_journey, test_wild_places_reach, test_wild_places_change, test_valley_memory_data, test_valley_memory_journey.** What is not named here is free (ten suites). REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
@@ -22,6 +22,7 @@
 | test_wild_evenings_journey | d7bfed25 | **FAIL** rc=1 | 1631 | 4.4 | 0 |
 | test_wild_evenings_journey_2 | d7bfed25 | **FAIL** rc=1 | 1441 | 4.6 | 0 |
 | test_wild_evenings_journey_3 | d7bfed25 | **FAIL** rc=1 | 1317 | 4.4 | 0 |
+| test_wild_places_journey | 4d04747b | **FAIL** rc=1 | 365 | 4.3 | 0 |
 | test_wild_evenings_journey -- preset=old_empire seed=11 (REALM_REGION=0) | d7bfed25 | pass | 636 | 4.5 | 0 |
 
 **test_wild_evenings_journey** @ d7bfed25 (rc=1, 1631 s)
@@ -56,4 +57,9 @@ FAIL EJ3 daggerfall_classic: every answer by its button does what the table says
 FAIL EJ4 daggerfall_classic: answered, F5, F9: they are gone for good, the log has them once, what came of it is still to be told  [rows 0; '']
 FAIL EJ5 daggerfall_classic: the next people met tell of 'evening_map', once, also over F5 and F9  [["You walk with them a mile. Their leader says: They speak of the Republic of Elumere at war", "You walk with them a mile. Their leader says: They speak of the Republic of Elumere at war"]]
 PASS EJ6 daggerfall_classic: no SCRIPT ERROR  [[]]
+```
+
+**test_wild_places_journey** @ 4d04747b (rc=1, 365 s)
+```
+FAIL WJ1 the valley's wild places, the shrine among them, and its nests and grounds  [43 places, 8 nests/grounds]
 ```
