@@ -197,7 +197,15 @@ func _out_of_the_land() -> void:
 			best = maxf(best, _floor_at(made["faces"], x, -11.6) - _hill(x, -11.6))
 		if best < 0.9:
 			steps.append("%d: %.1f" % [p, best])
-	_gate("BP12", wrong.is_empty() and steps.is_empty() and other > 0, "the fossil hill has its back in the rising ground, and earth lies against it behind (planted: a place that does not ask lies otherwise)", "%s %s; %d of 8" % [str(wrong), str(steps), other])
+	# No hill is open at the top: over the middle of each rock one stands on its uppermost bed.
+	var open: Array[String] = []
+	for key in 24:
+		var made := BeastPlaces.grow("fossil_bed", key, _hill, {"plan": posmod(key, 4)})      # theme-lint: ok (an id)
+		var c: Vector3 = (made["solids"][0] as Array)[0]
+		var up := c.y - _hill(c.x, c.z)                    # its wall's middle: 0.45 of its height
+		if _floor_at(made["faces"], c.x, c.z) - _hill(c.x, c.z) < up * 1.9:
+			open.append("%d: %.1f of %.1f" % [key, _floor_at(made["faces"], c.x, c.z) - _hill(c.x, c.z), up / 0.45])
+	_gate("BP12", wrong.is_empty() and steps.is_empty() and open.is_empty() and other > 0, "the fossil hill has its back in the rising ground, and earth lies against it behind (planted: a place that does not ask lies otherwise)", "%s %s %s; %d of 8" % [str(wrong), str(steps), str(open), other])
 
 
 class Slope extends WildPlaces.Terrain:

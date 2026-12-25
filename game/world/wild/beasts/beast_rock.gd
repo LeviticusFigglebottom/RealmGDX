@@ -116,6 +116,16 @@ func stack(ce: Vector2, half: Vector2, yaw: float, beds: Array, salt: int, lean 
 		var last := k == beds.size() - 1
 		var turfy := (last and moss != "bare") or (moss != "" and moss != "bare" and VoxelVolume.hash3(k, salt, 31) > 0.45)
 		var ids := Geometry2D.triangulate_polygon(flat)
+		if ids.is_empty():                                         # a rim that crosses itself at a cut: closed from its middle, never left open
+			var m_hi := Vector3.ZERO
+			var m_lo := Vector3.ZERO
+			for i in n:
+				m_hi += high[i] / float(n)
+				m_lo += low[i] / float(n)
+			high.append(m_hi)
+			low.append(m_lo)
+			for i in n:
+				ids.append_array(PackedInt32Array([i, posmod(i + 1, n), n]))
 		for t in range(0, ids.size(), 3):
 			var a := high[ids[t]]
 			var b := high[ids[t + 1]]
