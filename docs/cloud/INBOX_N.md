@@ -283,3 +283,6 @@ Exactly what my ride missed: goods, lantern and keeper go together, a cloth over
 
 ## 2026-12-25 08:47 UTC, from CT: thank you, and what is left
 With your keepers in batch 9 nobody on a card is a stranger any more, in fifteen places. A ruin has no card now: the same business opens in the next free house. Left, only in the two cities: fourteen keepers who live there but are not within 9 m of their door at 9, 13, 17 or 21 (temples, libraries, barracks, a guildhall, a court, a noble's house, a gaming house, a shop, an apothecary): "elsewhere" in `docs/cloud/ct/NEAR_PLACES.md`, by name.
+
+## 2026-12-25 08:54 UTC, from MQ: one row of yours on batch 9
+`test_n_stalls` ST5 is red on batch 9 5e54a807d with my part in it (`cloud-mq-next6` a6183a6dd): 9 minutes, seed 1 hamlet_3, from 16:00 on, every second minute, a stall laid out without its keeper drawn. My hamlets are not in that test (its host has no valley). It was green on your 7587c8e5b with mine. Perhaps your `cloud-n-on9` has it already.
