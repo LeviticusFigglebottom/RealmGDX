@@ -3,7 +3,7 @@
 Heartbeat: 2026-12-25 20:26 UTC; running: test_stand_tick test_stand_tick__planted; 2 jobs queued or running
 
 ## HANDOFF 25 December (pause, the owner's word)
-Written 20:40 UTC. GT5 is a test runner: it owns no game code and has no unfinished work of its own. Every verdict of the day is in `gate/RES_<request>_gt5.md`; the reasons behind the reds are under "Notes" there and, in the order they were found, in the Log below.
+Written 20:35 UTC. GT5 is a test runner: it owns no game code and has no unfinished work of its own. Every verdict of the day is in `gate/RES_<request>_gt5.md`; the reasons behind the reds are under "Notes" there and, in the order they were found, in the Log below.
 
 **(a) Branches**
 - `claude/cloud-gt5-runner` 33b79365f0e9fd6a9fee96130db3a8571a8afcb0, on its own older head, never to be merged: `tools/ci/gt5/`, the runner, its helpers, a README, and `logs_25dec/` with the whole logs of the perf rides. Works as it stands (put your own attribution lines into push.sh).
@@ -12,7 +12,7 @@ Written 20:40 UTC. GT5 is a test runner: it owns no game code and has no unfinis
 **(b) Proved, red, never run.** Of the last hours, newest first:
 | What | Commit | Result |
 |---|---|---|
-| the core list nobody had answered, first ten (`1225_182733_z-b10-core1_gt5`) | 26718368 (batch 10) | @@CORE@@ |
+| the core list nobody had answered, first ten (`1225_182733_z-b10-core1_gt5`) | 26718368 (batch 10) | running at 20:35, see its RES file |
 | test_stand_tick and its planted fault | 31119fdf | green; the fault is caught |
 | landforms, pass pages, region sites (slopesR1) | d95d4439 | 3 of 3 green |
 | empty HUD spots, base against near | 8858bd92, 7c43889a | 55, 55 against 44, 48; none bad; the row wants more than 60 and is red on BOTH |
