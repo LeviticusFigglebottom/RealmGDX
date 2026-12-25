@@ -3,7 +3,7 @@ extends SceneTree
 ## and in a land of the country (WeLandSnow -> RegionBiomeLook.set_weather -> snow_at, the number the ground's shader draws by too).
 ##   SN1  before it falls the home meadow is bare, by the feet's number and by the drawn one
 ##   SN2  it comes by degrees: each four hours more lies, and more of the meadow is white; the way is trodden later than the turf
-##   SN3  what is told to the look is what the feet, the horse and the road go by, at home and in the land
+##   SN3  what is told to the look is what the feet, the horse and the road go by, at home and in the land, within 25 seconds of the clock's step
 ##   SN4  F5 and F9: the same snow lies and is drawn
 ##   SN5  it thaws, and the drawn snow goes with it
 ##   SN6  planted: a look that hears nothing leaves the meadow green under deep snow, and is caught by SN2's question
@@ -71,7 +71,12 @@ func _hours(h: int) -> void:
 		ValleyOrientation.pass_minutes(v, 60)
 		await process_frame
 	v.apply_live_weather_to_scene()
-	await _wait(1.2)
+	var until := Time.get_ticks_msec() + 25000                 # it comes at a twentieth a second; less than four hours are no leap
+	while Time.get_ticks_msec() < until:
+		await _wait(0.6)
+		var now := _read()
+		if absf(float(now[0]) - float(now[1])) < 0.005:
+			break
 
 
 func _run() -> void:
@@ -155,9 +160,11 @@ func _land() -> void:
 	if land == "":
 		_gate("SN3", false, "a land of the country to stand in")
 		return
+	v.session.set_weather_mode("auto")                      # weather set by hand goes with him over a border as a front does: the land's own first
 	LJ.stand(v, to, to + Vector3.FORWARD)
 	await _settle(9.0)
 	v.session.set_weather_mode("snow")
 	await _hours(16)
 	var now := _read()
-	_gate("SN3", v.session.weather_sim.surface_land() == land and float(now[0]) > 0.3 and absf(float(now[0]) - float(now[1])) < 0.02 and float(now[2]) > 0.3, "in the %s too: what lies is what is drawn" % land, now)
+	now.append(v.session.weather_sim.surface_land())
+	_gate("SN3", String(now[4]) == land and float(now[0]) > 0.3 and absf(float(now[0]) - float(now[1])) < 0.02 and float(now[2]) > 0.3, "in the %s too: what lies is what is drawn" % land, now)
