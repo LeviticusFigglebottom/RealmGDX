@@ -18,6 +18,8 @@ Nobody asked: this fills the gaps between requests, beside GT7's `RES_one-b7_cor
 
 **Closed at 07:39 UTC: batch 9 has taken the place of batch 7.** Not run, and free: test_n_family_e2e, test_n_hunt_e2e, test_db_loot_reach, test_valley_site_dungeon_mount, test_vault_way_up, test_z_stations_purse, test_map_truth, test_z_e_rule, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_bots.
 
+**test_z_audit2, 29 of 30: ZC2's second half is older than the shut buttons.** The sky was read once, the second click changes nothing on the card, and the test waits for the words of refusal ("today") in the card's notice. Since 637462ece ("a choice the hour, the state, the day or the purse would refuse is a shut button with its reason", `WildPlaces.refusal`) the second reading should not be offered at all: a shut button gives no new notice. By reading; the card was not printed. The test's, for Z: ask that the choice `stars` is shut and that its hint says today.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_n_upland_unit | - | PASS | 91 | 2.9 | 0 | - | b9474058 |
