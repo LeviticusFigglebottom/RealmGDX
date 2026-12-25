@@ -167,7 +167,6 @@ func _road() -> void:
 	var hero := field.pack_slot(slot)
 	var his := _caster().will
 	await _save()
-	was = field.statuses(id) if not field.statuses(id).is_empty() else was
 	field._st.clear()                                 # (what comes back comes from the file)
 	await _load()
 	r = _plain()

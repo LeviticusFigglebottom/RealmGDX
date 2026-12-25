@@ -142,7 +142,8 @@ static func waits(lv: Node) -> bool:
 
 ## The valley's frame (ValleyLife; underground LivingValley calls it itself): what spells left on bodies and on the ground.
 func on_valley_tick(lv: Node, dt: float) -> void:
-	if waits(lv):                                # what lies on him and on his foes does not run out where he can do nothing
+	if waits(lv):                                # what a load brought is taken up, and none of it runs out where he can do nothing
+		SpellField.of(lv).tick(0.0)
 		return
 	SpellField.of(lv).tick(dt)
 	MagicLaw.tick(lv, dt)

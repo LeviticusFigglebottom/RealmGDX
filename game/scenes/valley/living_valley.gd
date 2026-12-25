@@ -2287,7 +2287,8 @@ func back_is_taken() -> bool:
 ## blow already in the air passes through (ValleyCombatEncounters row "held"; a lair's beasts take him as untouchable).
 func card_hold() -> bool:
 	return (hud_orchestrator != null and (hud_orchestrator.is_interaction_card_open() or hud_orchestrator.is_dialogue_open())) \
-		or is_road_encounter_open() or is_wilderness_site_open() or ValleyOrientation.is_asking(self) or ValleyAnvil.is_on(self)
+		or is_road_encounter_open() or is_wilderness_site_open() or ValleyOrientation.is_asking(self) or ValleyAnvil.is_on(self) \
+		or ValleyMagicLife.waits(self)            # behind the loading card till his ground is live (a load in the open country)
 
 
 ## Items lane: a body, a chest or a keeper's boards are open.
