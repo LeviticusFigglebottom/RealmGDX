@@ -361,8 +361,7 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 	if b == null or rec_id == "" or bool(resp.get("closed", false)):
 		return resp
 	var menu: Array = (resp.get("menu", []) as Array).duplicate()
-	if not menu.any(func(m: Dictionary) -> bool: return String(m.get("id", "")) == "topic:smalltalk"):
-		return resp                                       # a narrower talk (who they know, an arrest) stays what it is
+	var narrow: bool = not menu.any(func(m: Dictionary) -> bool: return String(m.get("id", "")) == "topic:smalltalk")
 	var lines: Array = resp.get("lines", [])
 	var rows: Array = []
 	var day := today(lv)
@@ -376,7 +375,7 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 		elif opening:
 			vh._speaks_of_it(lv, run, rec_id, role, day, lines, int(resp.get("npc", 0)))
 	resp["lines"] = lines
-	if rows.is_empty():
+	if rows.is_empty() or narrow:                         # a narrower talk (who they know, an arrest) has no room for a row of ours
 		return resp
 	resp["menu"] = rows + menu.filter(func(m: Dictionary) -> bool: return not String(m.get("id", "")).begins_with("hamlet:"))
 	return resp

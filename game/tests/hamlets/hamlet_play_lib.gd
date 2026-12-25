@@ -8,6 +8,11 @@ var stopped := 0                      # how often somebody or something on the w
 var heard: Array[String] = []         # every line a resident of a hamlet said to him
 
 
+## The matters' own count of days (the Chronicle's), not the journey's.
+func day() -> int:
+	return ValleyHamlets.today(v)
+
+
 func hamlets() -> ValleyHamlets:
 	return ValleyHamlets.of(v)
 
@@ -129,9 +134,11 @@ func say(id: String) -> String:
 
 ## Walks up to the resident `aid` and presses E until the talk that opens is theirs.
 func talk_with(aid: String) -> bool:
+	var why := ""
 	for _try in 14:
 		var a := ValleyHamlets.agent(v, aid)
 		if a == null or a.phase == SettlementCrowd.PH_INDOORS or not a.drawn:
+			why = "nobody of that name" if a == null else "%s, %s, drawn %s, %.0f m off, called %s" % [a.phase, a.place_kind, a.drawn, a.pos.distance_to(pos()), str(a.town.called.get(aid))]
 			await idle(1.0)
 			continue
 		await _leg(a.pos, 1.4, Time.get_ticks_msec(), 25.0)
@@ -150,8 +157,29 @@ func talk_with(aid: String) -> bool:
 			var off := pos() - a.pos            # somebody else stands nearer: round to the other side
 			await walk_keys(a.pos - off.normalized() * 1.5, 0.5, 4.0)
 		else:
+			why = "the key did nothing: '%s', %.1f m off (%.1f up), foes '%s', window %s, health %d, target %s" % [prompt(), a.pos.distance_to(pos()), a.pos.y - pos().y, ValleyKeyGate.fight_on(v), v._is_any_modal_open(), roundi(v.player_actor.hp), str(v.interact_target()).left(120)]
 			await close_all()
+	print("  no talk with %s at %s: %s" % [aid, clock_str(), why])
 	return false
+
+
+## One wait by the wait key: `ids` in the order he would like them. What the clock did, "" when he cannot wait.
+func wait_for(ids: Array) -> String:
+	await close_all()
+	var was := chron()
+	var h0 := roundi(v.player_actor.hp)
+	await key(KEY_N)
+	await frames(8)
+	var chose := await _press_rest(ids)
+	var woken: bool = await LJ.through_night(tree, v)
+	await idle(2.0)
+	if chose == "" or chron() == was:
+		print("  no wait at %s, (%d, %d): %s; card '%s', refusal '%s', health %d -> %d" % [clock_str(), roundi(pos().x), roundi(pos().z), str(ids), chose, ValleyRest.of(v).wait_refusal(), h0, roundi(v.player_actor.hp)])
+		await close_all()
+		await idle(2.0)
+	elif woken or absf(v.player_actor.hp - h0) > 5.0:
+		print("  a wait of %d min to %s was broken: health %d -> %d" % [chron() - was, clock_str(), h0, roundi(v.player_actor.hp)])
+	return chose
 
 
 ## Waits by the wait key until it is day enough to meet people: of the waits offered the longest that lands in the span, else on to
@@ -161,7 +189,6 @@ func to_daytime(from := 8.5, until := 16.5) -> void:
 		var h := WildEncounters.hour_of(v)
 		if h >= from and h < until:
 			return
-		await close_all()
 		var now := chron()
 		var best := "wait_hour"
 		var most := 0
@@ -170,11 +197,12 @@ func to_daytime(from := 8.5, until := 16.5) -> void:
 			if (there >= from and there < until and int(o["minutes"]) > most) or (h >= until and String(o["id"]) == "wait_dawn"):
 				best = String(o["id"])
 				most = int(o["minutes"]) if best != "wait_dawn" else 9999
-		await key(KEY_N)
-		await frames(8)
-		var chose := await _press_rest([best, "wait_hour", "wait_dawn"])
-		await LJ.through_night(tree, v)
-		await idle(2.0)
-		if chose == "":
-			await close_all()
-			await idle(3.0)
+		await wait_for([best, "wait_hour", "wait_dawn"])
+
+
+## Days go by where he stands.
+func until_day(want: int) -> void:
+	for _i in 60:
+		if day() >= want:
+			return
+		await wait_for(["wait_dawn", "wait_dusk", "wait_midday", "wait_hour"])

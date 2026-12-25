@@ -75,6 +75,11 @@ func _run() -> void:
 	if "hear" in OS.get_cmdline_user_args():
 		await _end()
 		return
+	if "after" in OS.get_cmdline_user_args():      # by hand, to look at the weeks after alone: the end is set, not lived
+		HamletBook.close(run, "shorn" if (HamletBook.def(run)["ends"] as Dictionary).has("shorn") else String((HamletBook.def(run)["ends"] as Dictionary).keys()[0]), p.day())
+		await _after(rec, hid)
+		await _end()
+		return
 	await _ask_anybody(run, rec)
 	var saved := false
 	var went := {}
@@ -222,10 +227,7 @@ func _after(rec: Dictionary, hid: String) -> void:
 	var c := Vector2(rec["pos"].x, rec["pos"].y)
 	var place := Vector3(float(run["place"]["cm"][0]) / 100.0, 0.0, float(run["place"]["cm"][1]) / 100.0)
 	await p.travel(c_of(rec), 14.0, 500.0)
-	for _i in 6:
-		if p.day() > int(run["end_day"]):
-			break
-		await p.wait_key()
+	await p.until_day(int(run["end_day"]) + 1)
 	await p.to_daytime(8.5, 15.0)
 	var folk := ""
 	for _i in 6:
@@ -238,18 +240,13 @@ func _after(rec: Dictionary, hid: String) -> void:
 		if there.is_empty():
 			await p.to_daytime(8.5, 15.0)
 			await p.idle(3.0)
-		elif await p.talk_with(there[0].key):
+		elif await p.talk_with(there[mini(_i, there.size() - 1)].key):      # (who keeps a stall sells: then the next)
 			await _leave()
 			folk = HamletBook.folk(run, String(rec["id"]))
 	_gate("HP6b", bp != 0 and folk != "" and p.heard.any(func(h: String) -> bool: return h.contains(folk)), "the day after, the first he speaks with says what the village is now; its prices are other by %d in the thousand" % (bp / 10), folk)
 	await p.travel(place, 16.0, 500.0)
 	var want := int(run["end_day"]) + int(HamletBook.rule("after_days"))
-	for _i in 40:
-		if p.day() >= want:
-			break
-		if await p.wait_key() == "":
-			await p.close_all()
-			await p.idle(2.0)
+	await p.until_day(want)
 	await p.to_daytime(8.0, 14.0)
 	run = p.runs()[hid]
 	var w := HamletBook.after(run, p.day())
@@ -258,6 +255,7 @@ func _after(rec: Dictionary, hid: String) -> void:
 		await p.travel(ValleyHamlets.person_pos(p.v, run, String(w["role"])), 6.0, 600.0)
 		await p.to_daytime(8.0, 16.5)
 		await p.talk_with(String(run["people"][String(w["role"])]["key"]))
+		print("  week: %s, state %s, %s" % [p.clock_str(), run["state"], JSON.stringify(SettlementTalk.of(p.v).last_response).left(900)])
 		await _leave()
 	var away: bool = gone.all(func(r: String) -> bool:
 		var a := ValleyHamlets.agent(p.v, String(run["people"][r]["key"]))
@@ -268,7 +266,7 @@ func _after(rec: Dictionary, hid: String) -> void:
 		if others.is_empty() or others.any(func(r: Dictionary) -> bool: return not HamletBook.open(r)):
 			break
 		await p.travel(place, 16.0, 500.0)
-		await p.wait_key()
+		await p.until_day(p.day() + 1)
 	_gate("HP8", others.any(func(r: Dictionary) -> bool: return String(r["end"]) == HamletBook.LEFT), "the hamlet he rode through and let be came to its own end without him", str(others.map(func(r: Dictionary) -> String: return "%s %s: %s" % [r["v"]["village"], r["end"], r["sum"]])))
 
 

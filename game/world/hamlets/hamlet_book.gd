@@ -164,15 +164,18 @@ static func next_door(rec: Dictionary, bid: String) -> String:
 
 
 ## Where a person of a matter is to be met and when: [[from hour, to hour, place kind, place id], ...]. One with a trade stands before
-## the workhouse, an innkeeper before the inn; the others before their own door in the morning and in the village's middle later.
+## the workhouse, an innkeeper before the inn; the others before their own door in the morning and before the inn later.
 static func hours_of(r: Dictionary, rec: Dictionary) -> Array:
 	if String(r["role"]) == "innkeep" and String(r["work"]) != "":
 		return [[7, 19, "queue", String(r["work"])]]
 	if String(r["work"]) != "":
 		return [[7, 18, "work", String(r["work"])]]
-	var out: Array = [[8, 12, "queue", String(r["home"])]]
-	var pieces: Array = rec.get("centre_pieces", [])
-	out.append([12, 18, "centre", String((pieces[0] as Dictionary)["type"])] if not pieces.is_empty() else [12, 18, "queue", String(r["home"])])
+	# (Before a house and not on the green: "queue" is the one stand in the open that rain does not send them home from.)
+	var out: Array = [[8, 12, "queue", String(r["home"])], [12, 18, "queue", String(r["home"])]]
+	for b: Dictionary in rec["buildings"]:
+		if String(b.get("role", "")) == "inn":      # theme-lint: ok (a role of the planner)
+			out[1][3] = String(b["id"])
+			break
 	return out
 
 

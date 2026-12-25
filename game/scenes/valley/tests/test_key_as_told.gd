@@ -281,6 +281,7 @@ func _run() -> void:
 	_ok("KT5b", own.size() >= 6 and int(sw2.silent) > 30 and (sw2.bad as Array).is_empty(), "%d places that hear the key themselves: the same (%d such spots)" % [own.size(), int(sw2.silent)],
 		"%d bad: %s | words met: %s" % [(sw2.bad as Array).size(), "; ".join((sw2.bad as Array).slice(0, 5)), str(sw2.seen)])
 
+	var asked := false
 	var worked := false
 	for k in 12:
 		await _stand(forge + Vector3(sin(TAU * k / 12.0), 0.0, cos(TAU * k / 12.0)) * 5.0, forge)
@@ -288,9 +289,10 @@ func _run() -> void:
 			var c6 := _purse()
 			await _key(KEY_E)
 			await _settle(4)
-			worked = _purse() > c6
+			asked = _card() != null and _purse() == c6      # lane X: the hours and the pay are asked first
+			worked = await _choose("shift_yes") and _purse() > c6
 			break
-	_ok("KT6", worked, "at \"Work at the smithy\" E works a paid shift", _state())
+	_ok("KT6", asked and worked, "at \"Work at the smithy\" E asks, and the yes works a paid shift", _state())
 	await _clear()
 	await _stand(stair, stair + lv.world.barrow_out() * -3.0)
 	var w6 := _words()
