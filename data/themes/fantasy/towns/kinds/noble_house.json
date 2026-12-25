@@ -1,7 +1,7 @@
 {
  "id": "noble_house",
  "doc": "A noble family's town house: a steward at the gate, a great hall, a table that seats forty, a lord or lady who receives petitioners on audience days. The steward sells the estate's surplus and buys luxuries without asking the price. Audiences, dinners and petitions are where a name is made or broken.",
- "types": ["noble_mansion", "manor_house", "tower_house", "fortified_manor", "palace"],
+ "types": ["noble_mansion", "manor_house", "tower_house", "fortified_manor", "palace", "khan_camp"],
  "frontage": true,
  "districts": ["noble", "palace"],
  "tier_min": "city",

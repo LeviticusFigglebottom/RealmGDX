@@ -91,6 +91,19 @@
      ],
      [
       "academy"
+     ],
+     [
+      "palace",
+      "temple_citadel",
+      "citadel",
+      "concentric_castle"
+     ],
+     [
+      "caravanserai"
+     ],
+     [
+      "cathedral",
+      "temple_citadel"
      ]
     ],
     "capital": [
@@ -120,6 +133,19 @@
      ],
      [
       "academy"
+     ],
+     [
+      "palace",
+      "temple_citadel",
+      "citadel",
+      "concentric_castle"
+     ],
+     [
+      "caravanserai"
+     ],
+     [
+      "cathedral",
+      "temple_citadel"
      ]
     ]
    },
@@ -517,6 +543,12 @@
       ],
       "capital": [
        [
+        "palace"
+       ],
+       [
+        "cathedral"
+       ],
+       [
         "council_hall"
        ],
        [
@@ -590,6 +622,12 @@
        ]
       ],
       "capital": [
+       [
+        "palace"
+       ],
+       [
+        "hillfort"
+       ],
        [
         "clan_hall"
        ],
@@ -670,6 +708,12 @@
        ]
       ],
       "capital": [
+       [
+        "palace"
+       ],
+       [
+        "shipyard"
+       ],
        [
         "clan_hall"
        ],
@@ -756,6 +800,12 @@
        ]
       ],
       "capital": [
+       [
+        "palace"
+       ],
+       [
+        "cistern"
+       ],
        [
         "arena"
        ],
@@ -850,6 +900,12 @@
       ],
       "capital": [
        [
+        "palace"
+       ],
+       [
+        "cathedral"
+       ],
+       [
         "council_hall"
        ],
        [
@@ -935,6 +991,12 @@
       ],
       "capital": [
        [
+        "palace"
+       ],
+       [
+        "mystery_sanctum"
+       ],
+       [
         "caravanserai"
        ],
        [
@@ -1019,6 +1081,12 @@
        ]
       ],
       "capital": [
+       [
+        "palace"
+       ],
+       [
+        "khan_camp"
+       ],
        [
         "council_hall"
        ],
@@ -1107,6 +1175,9 @@
       ],
       "capital": [
        [
+        "temple_citadel"
+       ],
+       [
         "council_hall"
        ],
        [
@@ -1189,6 +1260,12 @@
        ]
       ],
       "capital": [
+       [
+        "palace"
+       ],
+       [
+        "grove_sanctuary"
+       ],
        [
         "council_hall"
        ],
@@ -1291,6 +1368,12 @@
        ]
       ],
       "capital": [
+       [
+        "palace"
+       ],
+       [
+        "ancestor_hall"
+       ],
        [
         "council_hall"
        ],
