@@ -260,6 +260,26 @@ func _floor(lv: LivingValley, x: float, z: float) -> float:
 	return (r["position"] as Vector3).y if not r.is_empty() else NAN
 
 
+## The unaltered columns within a metre of what was dug that lie on nature's slope: how many, and how far (m) their floor is off it.
+func _rim_off(lv: LivingValley, e: ValleyEarth) -> Vector2:
+	var seen := {}
+	var worst := 0.0
+	for c: Vector2i in e.ledger.tops:
+		for dz in range(-4, 5):
+			for dx in range(-4, 5):
+				var q := c + Vector2i(dx, dz)
+				if seen.has(q) or e.ledger.tops.has(q):
+					continue
+				var x := (float(q.x) + 0.5) * 0.25
+				var z := (float(q.y) + 0.5) * 0.25
+				var f := lv.world.terrain_field_at(x, z)
+				if f == null or not f.cell_bends(floori((x - f.x0) / 0.25), floori((z - f.z0) / 0.25)):
+					continue
+				seen[q] = true
+				worst = maxf(worst, absf(_floor(lv, x, z) - f.surface_at(x, z)))
+	return Vector2(float(seen.size()), worst)
+
+
 ## Open ground nobody minds, level for a few metres.
 func _free_ground(lv: LivingValley, e: ValleyEarth, deed := false) -> Vector2:
 	for r in range(70, 220, 6):
@@ -399,6 +419,19 @@ func _play(lv: LivingValley) -> void:
 		if absf((rr["position"] as Vector3).y - lv.world.ground_y_at(cx, cz)) > 0.01:
 			print("  (info) column %s: ground %.2f, ray %.2f on %s, plot %s" % [col, lv.world.ground_y_at(cx, cz), (rr["position"] as Vector3).y, rr["collider"], EarthLedger.plot_of(col.x, col.y)])
 	_ok("GROUND", "the hole's floor under a ray is the ground everybody walks by", off == 0 and not e.ledger.tops.is_empty(), "%d of %d columns differ" % [off, e.ledger.tops.size()])
+	var rim := _rim_off(lv, e)
+	EarthSnap.planted_steps = true                      # planted: the slope beside the hole taken for steps
+	for corner: Vector2i in [Vector2i.ZERO, Vector2i(3, 0), Vector2i(0, 3), Vector2i(3, 3)]:
+		e._touch(Vector3i(o.x + corner.x, e.ledger.top(o.x + corner.x, o.y + corner.y), o.y + corner.y))
+	await _wait_until(func() -> bool: return not e.busy(), 10.0)
+	await _frames(3)
+	var rim2 := _rim_off(lv, e)
+	EarthSnap.planted_steps = false
+	for corner2: Vector2i in [Vector2i.ZERO, Vector2i(3, 0), Vector2i(0, 3), Vector2i(3, 3)]:
+		e._touch(Vector3i(o.x + corner2.x, e.ledger.top(o.x + corner2.x, o.y + corner2.y), o.y + corner2.y))
+	await _wait_until(func() -> bool: return not e.busy(), 10.0)
+	await _frames(3)
+	_ok("GROUND", "beside the hole a natural slope is walked where it was", rim.x > 0.0 and rim.y < 0.03 and rim2.y > 0.03, "%d columns on the slope, %.3f m off at most; taken for steps %.3f m" % [int(rim.x), rim.y, rim2.y])
 	_ok("GOODS", "earth is carried as clods", h.spoil > 0, "%d clods" % h.spoil)
 
 	# Into the hole on his own feet.
