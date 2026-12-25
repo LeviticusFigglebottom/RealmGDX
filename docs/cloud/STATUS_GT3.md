@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 07:50 UTC, renewed by a script every quarter of an hour)
+(state of 08:06 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,8 +39,7 @@
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1225_064122_motion-final_gt3 | claude/prod-motion-ride 7707490c5 | 3 green, 2 not | test_whistle_town | test_n_horse_e2e, test_valley_saddle |
-| 1225_073853_worldgen_gt3 | claude/prod-worldgen-kept-nine 83d5fa033 | 2 green, 0 not | test_country_kept, test_db_mouths | test_dungeon_roster, test_every_script_loads, test_wild_country_nests |
+| 1225_073853_worldgen_gt3 | claude/prod-worldgen-kept-nine 83d5fa033 | 7 green, 1 not | test_country_kept.well_travelled.with_the_mend | - |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
@@ -652,3 +651,6 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 07:54 UTC: GT3 takes of 1225_075236_dungeons (4d7bd186): test_db_mouths_walk test_db_mouths test_site_dungeon_entrance test_region_entrances. Results in RES_1225_075236_dungeons_gt3.md.
 - 2026-12-25 07:54 UTC: 1225_075236_dungeons (for the owner's version): GT3 takes db_mouths_walk, db_mouths, site_dungeon_entrance, region_entrances. FREE for whoever has a box now: test_country_kept seeds 1, 2, 3 on claude/prod-mouths 4d7bd1868.
 - 2026-12-25 07:56 UTC: GT6 has all of 1225_075236_dungeons; GT3 withdraws. test_country_kept on 83d5fa033: seeds 1, 2, 3 green (81 rows); the three well travelled journeys run now.
+- 2026-12-25 08:03 UTC: heartbeat (running: 1225_073853_worldgen_gt3 test_dungeon_roster, 1225_073853_worldgen_gt3 test_country_kept.well_travelled; 0 waiting)
+- 2026-12-25 08:04 UTC: For worldgen, test_country_kept on 83d5fa033: seeds 1 to 3 and the travelled seed 1 GREEN; travelled seed 2 RED in one row: site_2, a spire he has NEVER entered, has another tier, and so other rooms, locks, packs, rewards. What he began (site_1) is as it was. Cause being looked for; travelled seed 3 runs.
+- 2026-12-25 08:05 UTC: test_country_kept travelled seed 2, cause found: site_2 was the hand-made tower_downward (tier 4). c3a1aa4b4 writes the kept kind into the record before SitePreset.choose, and fit() refuses every record with a kind, so no hand-made dungeon is chosen for a first journey. Mend and lines in RES_1225_073853_worldgen_gt3.md; GT3 proves it now.

@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-25 07:46 UTC; running: nothing; 0 jobs queued or running
+Heartbeat: 2026-12-25 08:00 UTC; running: test_free_cities test_walked_siege_journey; 7 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -193,3 +193,4 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-25 07:03 UTC: 1225_060804_z-b9-new_gt5: **test_key_as_told: KT6 is red on dca0b2f0 too, in the same words and numbers, so none of what joined since brought it.** It was green on 41a963b4.
 - 2026-12-25 07:11 UTC: 1225_070112_people-elb-1224_gt5: **test_elbows: at the elbow the sleeve does not reach the forearm: with the native bones it is open on 40 of 60 people, up to 9.7 cm (a steppe beggar, arm raised), with the script on 6 of 8, up to 9.7 cm; in the coarser mesh too (8.9 and 6.1 cm).** Native and script agree on the size, so it is the bodies and no fault of the Linux library, which was built from this commit's sources. The plant bites.
 - 2026-12-25 07:34 UTC: 1225_071541_nature_gt5: **test_biome_flora: only Belorgard's two pins are red: the flora scatter a02d0c922049fc0a, 11064 plants (pinned e49e11a9e773e9be, 11126), the woods eac46e3a7b81416c, 6150 trees (pinned 958a15b216946b3b, 6196).** So 62 plants and 46 trees fewer than the pins say. If that is meant, or came with the ground this commit merged, the pins want the new values. All rows of the lands are green.
+- 2026-12-25 08:05 UTC: 1225_074502_w-one-time_gt5: test_free_cities, 11 of 13. FC08 asks only the story engine by itself, days counted by the test (what it prints is as asked: lead, alone, refused; another part of the row fails that is not printed), and FC02 wants the first townsman to name the two guilds in quarrel: neither asks how long a journey takes. It runs on batch 9 itself, 7952693a, next, to say so for certain.

@@ -1,5 +1,11 @@
 # STATUS QA (independent auditor)
 
+**2026-12-25 08:00 UTC, LEAD: `qa/AUDIT_9.md` is whole: your owner's build 0e1889845, and batch 8 beside it.** The country is worth going to, and nobody tells him that it is there. Row 2 B-, row 3's bodies B+ to A-, the three hamlets B+ for what one can do there. All saves in the worst places hold. 0 script errors of the game in every run.
+**HANDOFF 25 Dec (ninth session).** Branches, pushed: `claude/cloud-qa-own1` 94bd9f8cc (0e1889845 + all drivers, `pt10/` is new), `claude/cloud-qa-b8` c84e1116d (batch 8 1c814e3ba + the same).
+**Next, in this order:** 1. batch 9 when Z names it: Dark Age's yard by keys (PR's cure 326a45fde; also a start among hedge folk in the Old Empire), `pu_newcomer.gd -- seed=2 days=2 preset=dark_age`; 2. the owner's journey again after worldgen's cure of the places: copy the folder `pu_across.gd part=make` leaves, then `part=go root=<copy>` on the new tree; 3. three evenings in Shattered Provinces, Frontier Colonies and The Wide Country; 4. the newcomer once more when somebody has given him a reason to go: the `[pin]` lines say how far his rumours lead.
+**Known red:** `pt10/test_q10_yard_spell.gd` YS1 on 0e1889845 and batch 8.
+**Traps:** the old drivers knew only Belorgard's people: use `pu_base.gd` `folk_all()` out there. A place's words may come 30 m from its body: look from four sides (`pu_round.gd`) before writing that nothing is there. Three games fill 15 GB: a 12 GB swap file. Never wait with `pgrep -f` on a name that stands in your own command.
+
 **2026-12-25 04:11 UTC, the ninth QA session has started; the order of 24 Dec 23:04 ET is mine.** The owner's own build 0e1889845 is being built here (`claude/cloud-qa-own1`); `qa/AUDIT_9.md` begins with it: the first three evenings, the hamlets by the hour, the saves in the worst places. Then batch 8.
 
 **2026-12-25 01:52 UTC, LEAD and Y: Y's first bodies 41141e880 by daylight, all 35 kinds of seed 1's country: B+, join them next** (`qa/AUDIT_8.md` section 12, `look8/y_bodies_late.jpg`). Hillfort, lodge, tower, peat cuttings, saw-pit, spore shrine: each known from thirty steps; 0 errors; a body stands 0 to 3 s after its ground. Still without one: **barrow, sacrificial altar, farmstead, crypt.** Without words at 3 m, by day and by night: bell field, needle bridge, basket shop.

@@ -1,10 +1,219 @@
-# Result 1225_075236_dungeons (part, 4 to come, by GT6)
+# Result 1225_075236_dungeons (part, 3 to come, by GT6)
 - branch: claude/prod-mouths @ 4d7bd186; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 56; leak or orphan lines: 0
 
 Taken by GT6 whole, 07:53 UTC: test_db_mouths_walk first, then test_db_mouths, test_site_dungeon_entrance, test_region_entrances, then test_country_kept.
 
+**4d7bd186 does not compile. Please do not join it into the owner's version as it is; no other branch holds it yet.**
+`game/world/dungeons/db/site_mouths.gd:223` calls `ease(b, dug)`. The file has its own `static func ease(b: Dictionary, dug: Rect2i)` (line 259, new in this commit), but the bare name goes to Godot's built-in `ease(float, float)`: "Invalid argument for "ease()" function: argument 1 should be "float" but is "Dictionary"". With `SiteMouths` the region, its pages, the terrain field, the rig's animator and most of the valley fail to load.
+Cure: `SiteMouths.ease(b, dug)` at line 223, as the test itself calls it, or better another name for the function.
+The first row of test_db_mouths_walk (rc -15) I stopped for that: it is no verdict. All suites of the request run now with only that line mended in my own checkout (rows "ease_mended"), so the lane has the rest of the answer at once; the pushed cure gets its own run.
+
+The unmarked test_db_mouths (rc -15) I stopped as well: it had read the mended line already; the marked row counts.
+
+**With that one line mended (rows "ease_mended"):**
+- **test_db_mouths_walk is wholly green,** no FAIL to quote. Every kind of mouth is walked down to its door and out again by the hero's own keys. MW4: never held up, 68 of 68. MW5, in full:
+```
+  [PASS] MW5 every step of a way in is one he walks up (48 were higher before their sills)
+  [PASS] MW3 planted: pieces without their sills are told
+  [PASS] MW3 planted: land left uncut over the stair of altar_ring is told
+  [PASS] MW3 planted: a wall across the way is told
+SUMMARY: 140/140 PASS, 0 FAIL
+```
+- **test_db_mouths is green.**
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_db_mouths | 4d7bd186 | **FAIL** rc=-15 | 72 | 3.1 | 0 |
+| test_db_mouths_walk [--fixed-fps 60] | 4d7bd186 | **FAIL** rc=-15 | 185 | 3.2 | 56 |
+| test_db_mouths (ease_mended) | 4d7bd186 | pass | 249 | 3.3 | 0 |
+| test_db_mouths_walk (ease_mended) [--fixed-fps 60] | 4d7bd186 | pass | 327 | 3.5 | 0 |
 
+**test_db_mouths** @ 4d7bd186 (rc=-15, 72 s)
+```
+... last lines:
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 
+  [PASS] MO1 the table has every entrance, size, tier and variant (34 ids)
+  [PASS] MO1 and is of today's pieces, whatever land and people they stand among (else run tools/bake_mouths.gd)
+  [PASS] F1 planted: a row one voxel out is caught
+```
+
+**test_db_mouths_walk [--fixed-fps 60]** @ 4d7bd186 (rc=-15, 185 s)
+```
+SCRIPT ERROR: Parse Error: Invalid argument for "ease()" function: argument 1 should be "float" but is "Dictionary".
+SCRIPT ERROR: Parse Error: Invalid argument for "ease()" function: argument 2 should be "float" but is "Rect2i".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+```
+
+test_db_mouths_walk [--fixed-fps 60] @ 4d7bd186, lines asked for:
+```
+SCRIPT ERROR: Parse Error: Invalid argument for "ease()" function: argument 1 should be "float" but is "Dictionary".
+SCRIPT ERROR: Parse Error: Invalid argument for "ease()" function: argument 2 should be "float" but is "Rect2i".
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+SCRIPT ERROR: Invalid call. Nonexistent function 'piece' in base 'GDScript'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'prefab' in base 'GDScript'.
+SCRIPT ERROR: Invalid access to property or key 'door' on a base object of type 'Dictionary'.
+  [PASS] MW4 altar_ring hold 1: never held up
+SCRIPT ERROR: Invalid access to property or key 'door' on a base object of type 'Dictionary'.
+```
+
+test_db_mouths_walk (ease_mended) [--fixed-fps 60] @ 4d7bd186, lines asked for:
+```
+  [PASS] MW4 altar_ring hold 1: never held up
+  [PASS] MW4 altar_ring delve 3: never held up
+  [PASS] MW4 barrow_mound delve 3: never held up
+  [PASS] MW4 barrow_mound den 1: never held up
+  [PASS] MW4 black_tower den 1: never held up
+  [PASS] MW4 black_tower deep_delve 6: never held up
+  [PASS] MW4 blight_crater deep_delve 6: never held up
+  [PASS] MW4 blight_crater hold 1: never held up
+  [PASS] MW4 bone_chapel hold 1: never held up
+  [PASS] MW4 bone_chapel delve 3: never held up
+  [PASS] MW4 buried_street delve 3: never held up
+  [PASS] MW4 buried_street den 1: never held up
+  [PASS] MW4 cave_mouth den 1: never held up
+  [PASS] MW4 cave_mouth deep_delve 6: never held up
+  [PASS] MW4 crypt_stair deep_delve 6: never held up
+  [PASS] MW4 crypt_stair hold 1: never held up
+  [PASS] MW4 drowned_shaft hold 1: never held up
+  [PASS] MW4 drowned_shaft delve 3: never held up
+  [PASS] MW4 gaol_hatch delve 3: never held up
+  [PASS] MW4 gaol_hatch den 1: never held up
+  [PASS] MW4 geode_mouth den 1: never held up
+  [PASS] MW4 geode_mouth deep_delve 6: never held up
+  [PASS] MW4 hive_mound deep_delve 6: never held up
+  [PASS] MW4 hive_mound hold 1: never held up
+  [PASS] MW4 hold_gate hold 1: never held up
+  [PASS] MW4 hold_gate delve 3: never held up
+  [PASS] MW4 ice_mouth delve 3: never held up
+  [PASS] MW4 ice_mouth den 1: never held up
+  [PASS] MW4 lair_mouth den 1: never held up
+  [PASS] MW4 lair_mouth deep_delve 6: never held up
+  [PASS] MW4 lava_tube_mouth deep_delve 6: never held up
+  [PASS] MW4 lava_tube_mouth hold 1: never held up
+  [PASS] MW4 library_door hold 1: never held up
+  [PASS] MW4 library_door delve 3: never held up
+  [PASS] MW4 manor_steps delve 3: never held up
+  [PASS] MW4 manor_steps den 1: never held up
+  [PASS] MW4 mausoleum_door den 1: never held up
+  [PASS] MW4 mausoleum_door deep_delve 6: never held up
+  [PASS] MW4 mine_adit deep_delve 6: never held up
+  [PASS] MW4 mine_adit hold 1: never held up
+  [PASS] MW4 nest_hole hold 1: never held up
+  [PASS] MW4 nest_hole delve 3: never held up
+  [PASS] MW4 roost_ledge delve 3: never held up
+  [PASS] MW4 roost_ledge den 1: never held up
+  [PASS] MW4 root_door den 1: never held up
+  [PASS] MW4 root_door deep_delve 6: never held up
+  [PASS] MW4 ruined_stair deep_delve 6: never held up
+  [PASS] MW4 ruined_stair hold 1: never held up
+  [PASS] MW4 sap_head hold 1: never held up
+  [PASS] MW4 sap_head delve 3: never held up
+  [PASS] MW4 sea_cave_mouth delve 3: never held up
+  [PASS] MW4 sea_cave_mouth den 1: never held up
+  [PASS] MW4 sewer_grate den 1: never held up
+  [PASS] MW4 sewer_grate deep_delve 6: never held up
+  [PASS] MW4 shrine_porch deep_delve 6: never held up
+  [PASS] MW4 shrine_porch hold 1: never held up
+  [PASS] MW4 sink_pit hold 1: never held up
+  [PASS] MW4 sink_pit delve 3: never held up
+  [PASS] MW4 smoking_vent delve 3: never held up
+  [PASS] MW4 smoking_vent den 1: never held up
+  [PASS] MW4 temple_steps den 1: never held up
+  [PASS] MW4 temple_steps deep_delve 6: never held up
+  [PASS] MW4 tower_door deep_delve 6: never held up
+  [PASS] MW4 tower_door hold 1: never held up
+  [PASS] MW4 warren_hole hold 1: never held up
+  [PASS] MW4 warren_hole delve 3: never held up
+  [PASS] MW4 ziggurat_door delve 3: never held up
+  [PASS] MW4 ziggurat_door den 1: never held up
+  [PASS] MW5 every step of a way in is one he walks up (48 were higher before their sills)
+SUMMARY: 140/140 PASS, 0 FAIL
+```
