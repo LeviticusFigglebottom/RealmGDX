@@ -779,9 +779,20 @@ func _bridge(sc: LivingValley) -> WorldAudioBridge:
 	return sc.get("audio_bridge") as WorldAudioBridge
 
 
+var _strides := 0.0        # ... at the canter and the gallop, in the last _ride
+var _slowed := 0           # ticks in it at which she lost speed: for somebody in her way
+
+
 func _ride(hb: HorseBody, secs: float, sprint: bool, collect := false) -> void:
+	_strides = 0.0
+	_slowed = 0
 	for _i in int(secs * 60.0):
+		var was := hb.stride_phase()
+		var fast := hb.speed
 		hb._step(hb.forward(), sprint, collect, 1.0 / 60.0, true)
+		if hb.gait in [&"canter", &"gallop"]:
+			_strides += maxf(0.0, hb.stride_phase() - was)
+		_slowed += 1 if hb.speed < fast - 0.01 else 0
 	await _frames(1)
 
 
@@ -820,7 +831,7 @@ func _gate_sound(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 			mount_events += 1
 	_ok("SOUND", "galloping: hoofbeats by the ground under her, each a cue on disk, through the audio bridge", hb.gait == &"gallop" and cues_ok and mount_events > 20
 		and kinds.keys().all(func(k: String) -> bool: return k in ["turf", "dirt", "stone", "wood", "water"]), "%s, kinds %s, %d bridge events" % [hb.gait, kinds.keys(), mount_events])
-	_ok("SOUND", "she breathes with the gallop, once a stride", hv.breaths - breaths0 >= 8, "%d breaths" % (hv.breaths - breaths0))
+	_ok("SOUND", "she breathes with the gallop, once a stride", hv.breaths - breaths0 >= 8 and absf(float(hv.breaths - breaths0) - _strides) <= 1.1, "%d breaths in %.1f strides; she slowed in %d of 360 ticks" % [hv.breaths - breaths0, _strides, _slowed])
 	var dry_puffs := hv.dust_puffs - dust0
 	await _frames(2)
 	_ok("SOUND", "dust at the gallop on dry ground", dry_puffs >= 6 and vm.dust_node.puffs > 0, "%d puffs, %d cubes alive" % [dry_puffs, vm.dust_node.live_cubes()])

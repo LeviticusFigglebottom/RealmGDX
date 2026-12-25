@@ -390,10 +390,12 @@ func execute(cmd: GameCommand) -> void:
 			var d: Vector3 = a.get("dir", Vector3.ZERO)
 			d.y = 0.0
 			move_dir = d.limit_length(1.0)
+			_asked_dir = move_dir
 			sprint = bool(a.get("sprint", false))
 			ahead = bool(a.get("ahead", false))
 		&"look":
 			face_yaw = float(a.get("yaw", face_yaw))
+			_asked_yaw = face_yaw
 			aim_pitch = clampf(float(a.get("pitch", aim_pitch)), -1.5, 1.5)
 			if saddle != null:
 				saddle.look(face_yaw, aim_pitch)      # (the horse says where he faces; this is where he looks)
@@ -630,6 +632,11 @@ func stand_place() -> Vector3:
 	return bench.stand_place(self) if bench != null else global_position
 
 
+var _asked_dir := Vector3.ZERO     # what he was last told to do, while getting off holds him
+var _asked_yaw := 0.0
+var _held_down := false
+
+
 func _move(dt: float) -> void:
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"carry", self, dt)      # lane prod-mount: in the saddle the horse moves the body
@@ -659,8 +666,14 @@ func _move(dt: float) -> void:
 			move_dir = Vector3.ZERO
 			face_yaw = anim.getting_down.bearing      # (nor does he turn under it, wherever he looks)
 			want_jump = false
-		elif move_dir.length_squared() > 0.01:
-			anim.down_walks = true
+			_held_down = true
+		else:
+			if _held_down:
+				_held_down = false
+				move_dir = _asked_dir            # (a key held all the way is told once, when it is pressed)
+				face_yaw = _asked_yaw
+			if move_dir.length_squared() > 0.01:
+				anim.down_walks = true
 	var on_floor := is_on_floor()
 	_crouch(want_crouch and not is_down() and not is_swimming)
 	var sm := CombatRules.stance_mods(stance)
@@ -2053,6 +2066,9 @@ func begin_mount_clip(kind: StringName, hips_world: Vector3, looked := NAN, off:
 	elif kind == &"dismount" and off != null and anim.begin_down() != null:
 		_beside_her(anim.getting_down, hips.get_parent() as Node3D, off)
 		anim.getting_down.bearing = rotation.y
+		_asked_dir = move_dir
+		_asked_yaw = face_yaw
+		_held_down = false
 		turn_velocity = 0.0
 	# The body is at its new place already: its pose with it, or one frame shows the old pose there (lane prod-motion).
 	_animate(0.0)
