@@ -410,7 +410,8 @@ func _go() -> void:
 	var again := twice(heard)
 	u.check(heard.size() > 40 and again.is_empty(), "W4: of %d things said to him in six days no sentence came twice on one day" % heard.size(), again)
 	var doubled := heard.duplicate()
-	doubled.append({"day": heard[-1].day, "who": "another", "text": heard[-1].text})
+	var long: Array = heard.filter(func(r: Dictionary) -> bool: return not sentences(String(r.text)).is_empty())      # "Swallows fly low today." is nobody's own
+	doubled.append({"day": long[-1].day, "who": "another", "text": long[-1].text})
 	u.check(not twice(doubled).is_empty(), "planted: the same said by another on that day is found")
 	LineMemory.planted_off = true
 	var one := ThemeLife.mention(d.v.session, 0, "children_x", true)

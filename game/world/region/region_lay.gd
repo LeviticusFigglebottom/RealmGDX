@@ -7,12 +7,19 @@ extends RefCounted
 ## journey builds its country, the rows and facts it reads are written down here, and read from here ever after.
 ## One record a (world seed, focus settlement). Held as text (JSON with every digit), and read back from that text the first
 ## time too, so that the first day and every later one see the very same numbers.
+##
+## The country's wild places and dens (WildCountry, WildCountryNests) are found on its ground by rules that get better. What a journey
+## has found, opened or emptied has to be there when it is opened by a later game, so the rows themselves are kept as well, from the
+## first time they are found: "places" and "nests". A record without them (the game of 24 December) is given them the next time its
+## country is laid, by the rule its own number says (RegionSwitch).
 
 const SUB_NAME := "region_lay"
 const SCHEMA_VERSION := 1
 const Shelf := preload("res://world/region/region_plan_shelf.gd")
 
-var records: Dictionary = {}          # "seed:focus" -> {"rows": String, "facts": String, "plan": String (a wide country's)}
+const PARTS: Array[String] = ["rows", "facts", "places", "nests", "plan", "valley"]
+
+var records: Dictionary = {}          # "seed:focus" -> {part: String}, of PARTS
 
 
 static func register(session: Object) -> RegionLay:
@@ -66,7 +73,24 @@ func facts(key: String, make: Callable) -> Dictionary:
 	return out
 
 
-## The plan itself, for a country that is kept whole (country_rev 1 and up): the record's, or `make`'s written down. So a planner
+## The text of a part, "" while the record has none.
+func said(key: String, part: String) -> String:
+	return String((records.get(key, {}) as Dictionary).get(part, ""))
+
+
+## Rows of the game's own values (vectors, whole numbers) as text and back: nothing is lost on the way, and a text holds no objects.
+func say(key: String, part: String, list: Array) -> String:
+	var text := JSON.stringify(JSON.from_native(list), "", true, true)
+	(records.get_or_add(key, {}) as Dictionary)[part] = text
+	return text
+
+
+static func rows_of(text: String) -> Array:
+	var v: Variant = JSON.to_native(JSON.parse_string(text))
+	return v if v is Array else []
+
+
+## The plan itself, for every country: the record's, or `make`'s written down. So a planner
 ## that has changed since never moves a journey already begun. About 200 KB. A record that cannot be read is made anew.
 func plan(key: String, make: Callable) -> Dictionary:
 	var rec: Dictionary = records.get_or_add(key, {})
@@ -103,7 +127,7 @@ func save_shared_dict() -> Dictionary:
 	var keys: Array = records.keys()
 	keys.sort()
 	for k: Variant in keys:
-		out[String(k)] = _row(records[k])
+		out[String(k)] = _parts(records[k])
 	return {"schema_version": SCHEMA_VERSION, "records": out}
 
 
@@ -119,14 +143,15 @@ func load_shared_dict(d: Variant) -> Dictionary:
 	for k: Variant in dd["records"]:
 		var r: Variant = dd["records"][k]
 		if r is Dictionary:
-			records[String(k)] = _row(r)
+			records[String(k)] = _parts(r)
 	return {"ok": true, "error": ""}
 
 
-static func _row(r: Dictionary) -> Dictionary:
+static func _parts(r: Dictionary) -> Dictionary:
 	var out := {"rows": String(r.get("rows", "")), "facts": String(r.get("facts", ""))}
-	if String(r.get("plan", "")) != "":
-		out["plan"] = String(r["plan"])
+	for p: String in PARTS:
+		if String(r.get(p, "")) != "":
+			out[p] = String(r[p])
 	return out
 
 

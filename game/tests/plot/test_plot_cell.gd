@@ -27,6 +27,7 @@ func _cell(seed_val: int) -> void:
 	_ok("BOOT", "for a noble the price is prison", String(_plot().fate) == "prison", str(_plot().fate))
 	await _page("")
 	await _click("plot_start")
+	var purse := p.purse()
 	for _i in 8:
 		if int(_plot().get("claimant", 0)) != 0 or not bool(_plot().get("in_plot", false)):
 			break
@@ -40,9 +41,10 @@ func _cell(seed_val: int) -> void:
 			await _close_cards()
 			await _flagon("sleep")
 			continue
+		purse = p.purse()                               # before he asks: who is betrayed at his first word has paid by the next line
 		await _click(pick)
-	var purse := p.purse()
 	if bool(_plot().get("in_plot", false)):
+		purse = p.purse()
 		await _close_cards()
 		await _press(&"quick_save")
 		await _frames(4)
