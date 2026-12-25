@@ -1011,6 +1011,8 @@ func update_state(state: Dictionary) -> void:
 ## toast that arrives while the last one is still unread is stacked above it (newest first, at most TOAST_STACK
 ## lines) and the panel stays up for the longer of the two; nothing is erased unread.
 const TOAST_READ_S := 1.0
+var _toast_keep_s := 0.0
+var keep_waits := false                # he is held where he was set down
 const TOAST_STACK := 3
 ## Tests only (test_z_long_play LP7, the planted fault): true replaces an unread toast, as before cloud Z.
 static var planted_no_stack := false
@@ -1021,12 +1023,17 @@ var toasts_cut_lines: Array[String] = []
 var _toast_dur := 0.0
 
 
-func show_toast(msg: String, duration := 3.5) -> void:
+## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
+func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	if _status_toast_panel == null:
 		return
 	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))   # "[@interact]" in a toast reads as the key or pad button now
 	toasts_shown += 1
-	var unread := _status_toast_timer > 0.0 and _toast_dur - _status_toast_timer < TOAST_READ_S
+	var unread := _status_toast_timer > 0.0 and (_toast_dur - _status_toast_timer < TOAST_READ_S or _toast_keep_s > 0.0)
+	if keep:
+		_toast_keep_s = duration
+	elif not unread:
+		_toast_keep_s = 0.0
 	if unread and text != "" and not _status_toast_lbl.text.split("\n").has(text):
 		if planted_no_stack:
 			toasts_cut += 1
@@ -1056,7 +1063,10 @@ func show_toast(msg: String, duration := 3.5) -> void:
 func tick_hud_effects(dt: float) -> void:
 	var step := maxf(0.0, dt)
 	_tick_stamina_vignette(step)
-	if _status_toast_timer > 0.0:
+	var waits := keep_waits and _toast_keep_s > 0.0          # he is set down and the ground still comes: the place's name is read after that
+	if not waits:
+		_toast_keep_s = maxf(0.0, _toast_keep_s - step)
+	if _status_toast_timer > 0.0 and not waits:
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
 		if _status_toast_timer <= 0.0 and _status_toast_panel != null:
 			_status_toast_panel.visible = false
@@ -1127,6 +1137,7 @@ func _eye_over_feedback() -> void:
 
 
 func _process(dt: float) -> void:
+	keep_waits = _toast_keep_s > 0.0 and _is_held()
 	tick_hud_effects(dt)
 	_eye_over_feedback()
 	_update_goal_sign()
@@ -1177,6 +1188,14 @@ func _prompt_state() -> int:
 ## Clockwise bearing in radians (0 north, PI/2 east) of something `delta` metres away.
 static func compass_bearing(delta: Vector3) -> float:
 	return atan2(delta.x, -delta.z)
+
+
+## Whether he has been set down and the ground there still comes.
+func _is_held() -> bool:
+	var p := get_parent()
+	var w: Variant = p.get("world") if p != null else null
+	var a: Variant = p.get("player_actor") if p != null else null
+	return w is ValleyWorld and is_instance_valid(w) and a is Node3D and is_instance_valid(a) and (w as ValleyWorld).is_held(a as Node3D)
 
 
 func _sync_compass_and_prompt_from_parent() -> void:

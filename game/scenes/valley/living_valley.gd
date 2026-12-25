@@ -2876,7 +2876,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast(SettlementEntrances.out_line(self, String(BarrowEnd.text()["coming_out"])))  # B1: the mouth come out by
+				hud.show_toast(SettlementEntrances.out_line(self, String(BarrowEnd.text()["coming_out"])), 3.5, true)  # B1: the mouth come out by
 
 
 ## The pages' dress for where he is now, then the music's mood: some 50 and 100 ms, so in play each has a frame of its own

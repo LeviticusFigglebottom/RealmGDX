@@ -963,7 +963,7 @@ func call_horse(slot: int, horse_id: String = "") -> Dictionary:
 		_toast(_horse_line(slot, "call_stabled", horse_id))
 		return {"ok": false, "error": "stabled"}
 	var d := hb.global_position.distance_to(a.global_position)
-	var reach := MountData.rf("call_radius_m", 160.0) * float(rider_skill(_skills(), slot)["call"])   # cloud SK: riding
+	var reach := MountData.rf("call_radius_m", 160.0) * float(rider_skill(_skills(), slot)["call"]) * ValleyPlaces.felt(host, slot, "call")   # cloud SK: riding
 	if is_gone(slot, horse_id):
 		return _dealings().whistle(host, slot, horse_id, reach)
 	if d > reach:

@@ -959,6 +959,10 @@ static func _lower_first(s: String, names: Array = []) -> String:
 			var first := nm.substr(0, sp)
 			if not (first in _NON_NAME_FIRST) and s.begins_with(first) and (s.length() == first.length() or not _is_word_char(s[first.length()])):
 				return s
+	# "Frey of Belimar": somebody the context does not name (a ruler who died, a chief in the news).
+	var w := s.split(" ", false, 3)
+	if w.size() >= 3 and w[1] == "of" and w[2][0] != w[2][0].to_lower() and not (w[0] in _NON_NAME_FIRST) and not (w[0].to_lower() in ["one", "all", "most", "some", "half", "none", "each", "out", "word", "news", "talk", "many", "few", "any", "both", "those", "never", "think", "speaking"]):
+		return s
 	return s[0].to_lower() + s.substr(1)
 
 

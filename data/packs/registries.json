@@ -3665,6 +3665,31 @@
    ]
   },
   {
+   "id": "progression.companion_friends",
+   "match": "progression/companion_friends.json",
+   "collections": [
+    {
+     "path": "people",
+     "kind": "map",
+     "required": [
+      "group",
+      "weapon"
+     ]
+    },
+    {
+     "path": "wishes",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "poles",
+      "wants",
+      "ask"
+     ]
+    }
+   ]
+  },
+  {
    "id": "progression.companion_life",
    "match": "progression/companion_life.json",
    "collections": [
@@ -3815,6 +3840,11 @@
   {
    "id": "surfacing.entering",
    "match": "surfacing/entering.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.beast_places_life",
+   "match": "surfacing/beast_places_life.json",
    "collections": []
   },
   {
