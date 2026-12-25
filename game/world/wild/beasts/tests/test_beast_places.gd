@@ -12,6 +12,7 @@ extends SceneTree
 ##        another, each clip it asks for is one the beast has; no young where the season has none
 ##   BP11 a den whose own words name what it lies under lies under that
 ##   BP12 the hill the bones lie in comes out of the land: its back in the rising ground, earth against it on the flat
+##   BP14 who lives there is drawn there, wherever in the world the den stands
 ##   BP7  whoever goes out of sight does so at the end of a way
 ## Run: godot --headless --path game --script res://world/wild/beasts/tests/test_beast_places.gd
 
@@ -29,6 +30,7 @@ func _initialize() -> void:
 	_shades()
 	_told()
 	_out_of_the_land()
+	await _drawn_at_home()
 	print("BEAST PLACES: %s (%d passed, %d failed)" % ["PASS" if _bad == 0 else "FAIL", _ok, _bad])
 	quit(0 if _bad == 0 else 1)
 
@@ -213,6 +215,26 @@ func _out_of_the_land() -> void:
 				open.append("%d: earth before the bones" % key)
 				break
 	_gate("BP12", wrong.is_empty() and steps.is_empty() and open.is_empty() and other > 0, "the fossil hill has its back in the rising ground, and earth lies against it behind (planted: a place that does not ask lies otherwise)", "%s %s %s; %d of 8" % [str(wrong), str(steps), str(open), other])
+
+
+## Who lives there is drawn there: the den stands somewhere in the world and is turned, and its beasts are told places in the world.
+func _drawn_at_home() -> void:
+	var den := Node3D.new()
+	root.add_child(den)
+	den.global_transform = Transform3D(Basis(Vector3.UP, 1.1), Vector3(640, 12, -410))
+	var home := BeastHome.new()
+	home.kind = "wolf_den"
+	home.made = BeastPlaces.grow("wolf_den", 7, _hill)
+	den.add_child(home)
+	var moved := StandIns.make(den, "Moved")                   # as the other bodies' and the scenic places' stands hang it
+	moved.reparent(home, false)
+	var plain := Node3D.new()                                  # planted: as it hung before
+	den.add_child(plain)
+	await process_frame
+	await process_frame
+	var at_zero := is_instance_valid(home._si) and home._si.global_transform.is_equal_approx(Transform3D.IDENTITY)
+	_gate("BP14", at_zero and moved.global_transform.is_equal_approx(Transform3D.IDENTITY) and not plain.global_transform.is_equal_approx(Transform3D.IDENTITY), "its beasts are drawn where the den stands (planted: hung under the den, they were drawn twice as far out)")
+	den.queue_free()
 
 
 class Slope extends WildPlaces.Terrain:
