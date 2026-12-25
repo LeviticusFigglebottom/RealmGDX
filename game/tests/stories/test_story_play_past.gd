@@ -23,4 +23,8 @@ func path_checks(_stages: Array) -> Array:
 		met[String(((StoryEngine.line("past").get("stages", {}) as Dictionary).get(x.get_slice(":", 0), {}) as Dictionary).get("at", ""))] = true
 	var days: Array = (last_run.get("history", []) as Array).map(func(h: Array) -> int: return int(h[0]))
 	var span := int(days.max()) - int(days.min()) if not days.is_empty() else 0
-	return [["PP3", span >= 4, "it takes days, and he is left in peace on the first evening", "over %d days: %s" % [span, str(days)]], ["PP2", met.has("green") and met.has("hall") and met.has("cottage") and met.has("bridge"), "the meetings in town and out at the bridge", met.keys()]]
+	# The days its own meetings let pass on this way; handing the friend over is the shortest (three, without the two at the bridge).
+	var want := 0
+	for x: String in _stages:
+		want += int(((StoryEngine.line("past").get("stages", {}) as Dictionary).get(x.get_slice(":", 0), {}) as Dictionary).get("wait_days", 0))
+	return [["PP3", want >= 3 and span >= want, "it takes days, and he is left in peace on the first evening", "over %d days of %d: %s" % [span, want, str(days)]], ["PP2", met.has("green") and met.has("hall") and met.has("cottage") and met.has("bridge"), "the meetings in town and out at the bridge", met.keys()]]
