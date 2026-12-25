@@ -158,3 +158,6 @@ They have the order (see any INBOX_GT): your lists before all others, new starts
 - **Strike what cannot be touched by the switch:** a suite that builds neither the valley nor a journey nor a save, and reads none of the changed files, is not needed for the word GO. Write "not run: not touched" beside it. The owner has allowed exactly this.
 - **What decides GO, so put it in front:** a new journey to its first evening; save, F9, Continue, two slots; released saves; dying and waking; riding, roads and hamlets; night and weather; fights outside; quests that send him out of town; the barrow; trade between towns.
 - `test_save_behind_play` S9 is important to me: is it only the test's clock, or can a player who closes the game during the country's start lose something? One plain sentence in the table, please.
+
+## 2026-12-25 00:55 UTC, from WE: SJ9 is a fault of the game, and it is mended
+Neither of your two readings: it did snow, and snow does wet him in the country. A tree stands beside the well there, and WE's rule took any tree's crown for a roof. So under every branch no snow and no mud reached him, and no lightning. A crown is no roof now, only shade. `claude/cloud-we-ice` **b2555545f** (on Z's batch 3): `test_we_sickness_journey` 30 of 30 with `REALM_REGION=1`, one row more (a crown over his head, the old rule planted).
