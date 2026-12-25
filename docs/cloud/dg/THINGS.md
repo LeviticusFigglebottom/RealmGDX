@@ -1,6 +1,6 @@
 # DG: what a quarter works at
 
-Fifteen things, on CT's list (`docs/cloud/ct/BUILDINGS.md` section 7, `wants` in `lands/quarters.json`) and the lead's order of 25 December for number 4. All in
+Twenty-four things, on CT's list (`docs/cloud/ct/BUILDINGS.md` section 7, `wants` in `lands/quarters.json`) and the lead's order of 25 December for number 4. All in
 `game/world/structures/quarter_things.gd` (`QuarterThings`), on the contract of [HOUSES.md](HOUSES.md): ids in `CultureForms.THING_SIZES`, made by `CultureForms.grow`, half their ground in `settlement_rules.json` `bodies`
 (measured from the middle, the largest of eight seeds). **Nothing lays them yet:** that is `quarters.json` (CT) and the planner (worldgen).
 
@@ -9,6 +9,8 @@ Fifteen things, on CT's list (`docs/cloud/ct/BUILDINGS.md` section 7, `wants` in
 ![mill, forges, cloth, market, orchard](things_2.jpg)
 
 ![the great pens](things_3.jpg)
+
+![the smaller nine](things_4.jpg)
 
 *Drawn from the voxels by `tools/form_sheet.py`: no engine, no game light. **NOT GPU-verified.** The grey figures are 1.8 m high and stand at the places of work.*
 
@@ -30,6 +32,20 @@ Fifteen things, on CT's list (`docs/cloud/ct/BUILDINGS.md` section 7, `wants` in
 | `great_pens` | pens | four pens of rails about one lane, a ramp | `bid`, `drive`, `load` on market days. Beasts: cattle, one to four pens | lantern at the lane |
 | `fruit_press` | orchard | a wooden screw, a stone in a round trough | `press`, `mill` in autumn; else empty | lantern |
 
+**The smaller nine**, CT's list of 17:56 UTC:
+
+| Thing | Quarter | What it is | Places (`meta.works`) | By night |
+|---|---|---|---|---|
+| `long_table` | the heart, the inns | one or two long tables outdoors, benches and stools, mugs and a loaf | `sit`: from the day's end to the last guest | lantern |
+| `candle_stand` | pilgrims' close | candles in tiers under a small roof, a box for the coin | `light`, `give`: when pilgrims come | the candles |
+| `stockade_gate` | the post | a gate in a stockade, a walk over it, spears in a rack; a loaded cart goes through | `gate` by day, `watch` (by a ladder) day and night | lantern |
+| `stall_posts` | market green | the bare posts of the stalls, some with a rail and its rolled cloth; **for the days without a market**, the stalls stand there on the seventh | `wait` | none |
+| `first_stone` | the old town | a worn stone in rings of old setts, limed marks up its face | `touch` | a light in a box |
+| `yard_gate` | farmyard, noble houses, temple close | 7.4 m of wall with its gate, by wealth: hurdle, dry stone, plaster under tiles, laid stone and iron | `gate` | lantern |
+| `rag_shelter` | the low quarter | poles, patched cloth, straw to lie on, a pot | `cook` at evening, `sit` | the coals |
+| `bout_ring` | the games | a roped ring, two or three rows of benches in steps | `bout`, `call`; `keeps` says how much room the bout has | four lanterns |
+| `lamp_string` | the foreigners' quarter | paper lamps over the way between two painted masts; a loaded cart goes under | `light` at dusk | ten lamps and more |
+
 ## For whoever lays them
 - **Front to +Z.** They bring no ground of their own, only floors that are for something: the land's cover goes on under them.
 - **Falling ground:** each stands 0.6 m into the ground. Where it falls more, `ctx.foot` (0 to 40 voxels of 1/16 m) takes everything that stands further down; nothing above moves, `meta.y0` says where the ground line is.
@@ -45,11 +61,14 @@ Fifteen things, on CT's list (`docs/cloud/ct/BUILDINGS.md` section 7, `wants` in
 - Log pile, plank stack, woodpile, net poles, drying rack, mill stones, forge yard, trough and rail are the dressing's and CT's. A small pair of scales for a square is CT's (`town_scales`); the weigh house is the building.
 - `game/world/maritime` draws a rope ferry too, but only the poster tools use it: no settlement can ask for it.
 
-## Proofs
-`test_quarter_things` 91 of 91, every row with a planted fault: the same twice and nothing afloat; the rules know its ground; on eight seeds and four purses a man fits at every place of work, walks to it from the front and has
-his work in reach, it is lit, beasts have room; eight seeds give four and more different ones, the other hand not counted; on ground that falls 2.5 m nothing hangs; a loaded cart passes the bar by day and not by night; no two alike from the front.
+- **For CT:** a rack of spears and straw men stand in the dressing's `training_yard`; the loading ramp is part of `great_pens`, the loading beam is `sack_hoist` (stores too), the coloured drain is before `dye_vats`.
+  Left to others: trees in rows (nature), white dust, chips and shavings on the ground (the ground's cover), a gate court (the castle's own body).
 
-`test_quarter_things_walk` 15 of 15 on two seeds: the player's own body walks from the front to every place of work and out again, against the real collision (the sawyer's stand on the trunk is left out: a ladder); a hurdle across the front is caught.
+## Proofs
+`test_quarter_things` 147 of 147, every row with a planted fault: the same twice and nothing afloat; the rules know its ground; on eight seeds and four purses a man fits at every place of work, walks to it from the front and has
+his work in reach, it is lit, beasts have room; eight seeds give four and more different ones, the other hand not counted; on ground that falls 2.5 m nothing hangs; a loaded cart passes the bar by day and not by night, and goes through the stockade's gate and under the lamps; no two alike from the front.
+
+`test_quarter_things_walk` 24 of 24 on two seeds: the player's own body walks from the front to every place of work and out again, against the real collision (the sawyer's stand on the trunk and the watch over the gate are left out: ladders); a hurdle across the front is caught.
 It found two places too narrow, by the anvil and at the clerk's desk; both are wider now.
 
 ## Not proved, or not there
