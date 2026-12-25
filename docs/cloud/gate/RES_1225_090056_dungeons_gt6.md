@@ -14,6 +14,7 @@ taken by GT6: suites test_db_mouths_walk, test_db_mouths, 09:02 UTC. **What is n
   [PASS] MW3 planted: a wall across the way is told
 SUMMARY: 142/142 PASS, 0 FAIL
 ```
+**test_db_mouths is green too:** both suites asked for here are, on 8d17084f.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
