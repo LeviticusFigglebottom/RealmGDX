@@ -41,6 +41,7 @@ def test_the_page_says_what_the_data_say():
     ("Q05", lambda d: d["sizes"]["town"]["always"].append("harbour")),
     ("Q05", lambda d: d["peoples"]["imperial"].pop("clan")),
     ("Q06", lambda d: d["quarters"]["noble"]["may"].append("tannery")),
+    ("Q08", lambda d: d["gates"].update(imperial="gate_moon")),
 ])
 def test_planted(code, fault):
     d = copy.deepcopy(DOC)

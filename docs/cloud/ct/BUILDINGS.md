@@ -15,18 +15,18 @@ kinds of building can be raised today; the planner never asked for them.
 | **the heart** (`heart`; village) | where everybody meets, eats and is judged | village well, bench, notice board | inn or caravanserai; moot hall or council hall or clan hall or courthouse or chapel | chapel, trading post, lockup, watchtower, apothecary, bakery. wealth 3: bathhouse | 45 % | where the ways meet | the inn's lantern, the hall's roof over the others |
 | **the farmyard** (`farmyard`; hamlet, village, town) | one farm, or the big one the others work for | shepherd fold, water trough, hay rick and wain | farmstead or cottage; barn or stabbur | granary, corn kiln, smithy. wealth 2: manor house; wealth 3: manor house, granary | 60 % | on the fields' side | ricks, a dovecote, dung and hens |
 | **the mill** (`mill_yard`; hamlet, village, town) | where the corn of the land becomes bread and beer | mill stones, flail floor, handcart, water trough | windmill or watermill; granary or corn kiln | bakery, brewery, barn, cooperage | 45 % | on the wind's hill or at the water | sails or a wheel, white doorsteps |
-| **the landing** (`landing`; hamlet, village, town, city) | boats, nets and what comes in them | net poles, boat, drying rack, fish barrels | fishery or wharf | wharf, shambles, cooperage, warehouse, salt works, shipyard, lighthouse, tavern. poor: tenement | 45 % | on the bank | masts, nets on poles, gulls, smoke of the smokehouse |
+| **the landing** (`landing`; hamlet, village, town, city) | boats, nets and what comes in them | jetty, net poles, boat, drying rack, fish barrels | fishery or wharf | wharf, shambles, cooperage, warehouse, salt works, shipyard, lighthouse, tavern. poor: tenement | 45 % | on the bank | masts, nets on poles, gulls, smoke of the smokehouse |
 | **the saw yard** (`saw_yard`; hamlet, village, town) | trees go in and beams come out | log pile, plank stack, woodpile | sawmill | charcoal camp, cooperage, bowyer, hunting lodge, warehouse | 50 % | at the wood's edge, by the way out | stacks of boards, blue smoke behind |
-| **the pit head** (`pit_head`; hamlet, village, town) | stone and ore, and the men who bring them up | handcart, crates | mine head or quarry | kiln works, smithy, bellows house, tavern, lockup, warehouse. poor: tenement | 50 % | at the foot of the hill | the spoil heap, a hoist, red puddles |
+| **the pit head** (`pit_head`; hamlet, village, town) | stone and ore, and the men who bring them up | spoil heap, handcart, crates | mine head or quarry | kiln works, smithy, bellows house, tavern, lockup, warehouse. poor: tenement | 50 % | at the foot of the hill | the spoil heap, a hoist, red puddles |
 | **the forges** (`forge_yard`; hamlet, village, town, city) | where ore, wood and water meet | forge yard, smith stock, water trough | smithy or bellows house | bellows house, charcoal camp, armourer, warehouse, goldsmith | 45 % | at the edge, away from the homes' wind | glow at night, hammering by day |
 | **the fold and the looms** (`fold`; hamlet, village, town) | sheep on the one side, cloth on the other | shepherd fold, washing line | weaver or dyeworks | dyeworks, barn, warehouse, shambles. wealth 2: guildhall | 55 % | on the pasture's side | coloured cloth on lines, bleating |
 | **the posting yard** (`posting_yard`; hamlet, village, town) | carts change horses, and men change coin | hitching rail, water trough, notice board | posting house or trading post | trading post, toll house, warehouse, smithy, tavern | 45 % | on the through road, at the way in | carts, a rail of horses, a bar across the road |
 | **the orchard** (`orchard_yard`; hamlet, village, town) | rows of trees, a press, and a cellar that is never quite empty | tree ring, beehive garden, barrels | brewery; barn or stabbur | farmstead, cooperage, granary, trading post. wealth 2: manor house; wealth 3: manor house | 55 % | on the sunny side, its trees up to the houses | trees in rows, baskets, wasps in autumn |
-| **the pans** (`salt_pans`; hamlet, village, town) | white water, white heaps, and thirst | crates, handcart | salt works | warehouse, cooperage, shambles, tavern, lockup. poor: tenement | 45 % | on the flat, by the brine | white heaps under roofs, steam of the boiling sheds |
+| **the pans** (`salt_pans`; hamlet, village, town) | white water, white heaps, and thirst | salt pans, crates, handcart | salt works | warehouse, cooperage, shambles, tavern, lockup. poor: tenement | 45 % | on the flat, by the brine | white heaps under roofs, steam of the boiling sheds |
 | **the pilgrims' close** (`pilgrims_close`; hamlet, village) | who comes for the holy place sleeps, eats and buys a candle here | wayside shrine, bench, flower tubs | chapel or temple or holy well or stone circle; pilgrim hospice or inn | trading post, churchyard, almshouse, brewery. wealth 3: monastery | 40 % | at the end of the pilgrims' road | staffs against a wall, candles, a queue |
 | **the post** (`post`; hamlet, village) | a palisade, a yard, and somebody awake | training yard, roadside well | watch house or barracks | watchtower, lockup, smithy, toll house, barn, tavern. wealth 2: fortified manor | 35 % | across the road at the border | sharpened stakes, a beacon, men who look first |
 | **the great pens** (`pens`; hamlet, village, town) | cattle and horses, bought by the head | shepherd fold, water trough, hitching rail | barn or stabbur or posting house | posting house, tannery, shambles, weaver, tavern, trading post. wealth 2: manor house | 50 % | at the pasture's edge, on the drove road | dust, lowing, a rail to sit on |
-| **the frames** (`hide_yard`; hamlet, village) | furs, hides and the men who know where the tracks go | washing line, woodpile | hunting lodge or tannery | tannery, trading post, weaver, shambles, bowyer | 55 % | on the wood's side, downwind | hides on frames along the lane, dogs |
+| **the frames** (`hide_yard`; hamlet, village) | furs, hides and the men who know where the tracks go | hide frames, washing line, woodpile | hunting lodge or tannery | tannery, trading post, weaver, shambles, bowyer | 55 % | on the wood's side, downwind | hides on frames along the lane, dogs |
 | **the market green** (`market_green`; village) | one day in seven it is a town | market cross, market stall, bench | trading post or market hall | toll house, bakery, weaver, shambles, warehouse. wealth 2: guildhall; wealth 3: exchange | 40 % | where the roads meet, wide enough for carts | a cross on steps, posts for the stalls, ruts |
 | **the market** (`market`; town, city, seat) | buy, sell, change and borrow | market cross, market stall | market hall or covered bazaar; exchange | trading post, bakery, apothecary, weaver, goldsmith, merchant house, guildhall, shambles. wealth 2: goldsmith, merchant house; wealth 3: goldsmith, merchant house, printing house | 35 % | where the main ways cross | stalls in rows, awnings, the hall's roof |
 | **the inns** (`inns`; town, city, seat) | where a town spends its evenings | market fountain, bench, lamp post | inn or caravanserai; tavern; posting house or barn | tavern, bathhouse, gaming house, shambles, theatre. wealth 2: bathhouse, gaming house; wealth 3: bathhouse, gaming house, theatre | 35 % | between the main gate and the market, stables behind | lanterns, benches outside, music |
@@ -188,18 +188,15 @@ What each quarter wants beside the houses, so that one sees from the way in what
 | the heart | stools and a long table outdoors |
 | the farmyard | a dung heap; a yard wall with a gate |
 | the mill | a sack hoist; white dust on the ground |
-| the landing | a jetty; a smokehouse |
+| the landing | a smokehouse |
 | the saw yard | a saw pit |
-| the pit head | a spoil heap; a hoist |
 | the forges | a slag heap |
 | the fold and the looms | dye vats; a shearing floor |
 | the posting yard | a bar across the road |
 | the orchard | a fruit press; trees in rows; ladders and baskets |
-| the pans | pans of brine; heaps of salt; a boiling shed |
 | the pilgrims' close | a candle stand |
 | the post | a gate in a palisade for a village; a rack of spears |
 | the great pens | great pens of rails; a loading ramp |
-| the frames | hides on frames along a lane |
 | the market green | stall posts for days without a market |
 | the market | a weigh house |
 | the inns | tables outside |
@@ -209,7 +206,6 @@ What each quarter wants beside the houses, so that one sees from the way in what
 | the lanes of the crafts | chips, shavings and offcuts by trade |
 | the works | a row of vats; a drain that shows its colour |
 | the stores | a loading beam |
-| a people's own quarter | an arch or gate post by people |
 | the homes | drying greens; a woodstack at each door |
 | the foreigners' quarter | a string of lanterns by people |
 | the low quarter | a lean-to of rags and boards |

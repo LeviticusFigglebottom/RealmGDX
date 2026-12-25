@@ -731,7 +731,7 @@ def quarter_types(q: dict) -> set[str]:
 
 def validate_quarters(d: dict, kinds: dict, types: set[str]) -> list[str]:
     """Q01 a type nobody raises, Q02 a house of a quarter none of its businesses lives in, Q03 a business in no quarter, or in one without its own house,
-    Q04 no common thing, purpose, place or sight, Q05 sizes, niches and peoples that name no quarter, Q06 a must that is also a never."""
+    Q04 no common thing, purpose, place or sight, Q05 sizes, niches and peoples that name no quarter, Q06 a must that is also a never, Q08 a people whose quarters' gate nobody draws."""
     out: list[str] = []
     qs = d.get("quarters", {})
     raised = types | PLAIN | {"boat_longhouse"}
@@ -756,6 +756,8 @@ def validate_quarters(d: dict, kinds: dict, types: set[str]) -> list[str]:
         for qid, q in p.items():
             out += [f"Q01 {pid} {qid}: {t}" for t in sorted(quarter_types(q) - raised)]
             out += [f"Q02 {pid} {qid}: nobody keeps the {t}" for t in sorted(quarter_types(q) - PLAIN) if not any(t in v for v in kept.values())]
+    drawn = set(re.findall(r"^func _(\w+)\(", (ROOT / "game/world/structures/culture_halls.gd").read_text(encoding="utf-8"), re.M))
+    out += [f"Q08 {pid} has no gate that is drawn: {d.get('gates', {}).get(pid)}" for pid in d.get("peoples", {}) if d.get("gates", {}).get(pid) not in drawn]
     return out
 
 
