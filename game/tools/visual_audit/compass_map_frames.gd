@@ -2,7 +2,7 @@ extends "res://tools/visual_audit/ui_review.gd"
 ## The compass and the map as a player meets them: a journey begun the guided way through the real launcher, then the
 ## HUD at a few places of the guided day and the map page, near and whole. Windowed on the GPU.
 ##   godot --path game --script res://tools/visual_audit/compass_map_frames.gd -- out=<dir> only=start begin=guided
-##         [res=1920x1080,1280x720] [text=1.5] [shots=hud,steps,map,country,opening]   (country, opening: with REALM_REGION=1)
+##         [res=1920x1080,1280x720] [text=1.5] [shots=hud,steps,map,country,opening,plates]   (country, opening: with REALM_REGION=1)
 ## Everything else is ui_review.gd's.
 
 const Book := preload("res://ui/map/place_book.gd")
@@ -48,12 +48,34 @@ func _world() -> void:
 		v.atmosphere_rig.set_hour(23.0, true)
 		await _go(v, Vector2(30, 40), Vector2(60, 70), 5.0)
 		await _shoot("h3_corners_night", 4)
+	if "plates" in _shots:
+		await _plates(v)
 	if "map" in _shots:
 		await _map(v)
 	if "opening" in _shots:
 		await _opening(v)
 	if "country" in _shots:
 		await _country(v)
+
+
+## The HUD's plates with their words, over a crown of leaves and the sky: the place's name, the goal in two lines, the feedback
+## in two, the prompt; then the target's bar in the name's place.
+func _plates(v: LivingValley) -> void:
+	await _go(v, Vector2(30, 40), Vector2(60, 70), 3.0)
+	ValleyOrientation.of(v).choose("skip")        # with the guide gone the goal has its own line: two lines at home
+	await _seconds(2.0)
+	_note("goal line: %s, shown %s" % [v.hud.goal_text(), v.hud.is_goal_visible() if v.hud.has_method(&"is_goal_visible") else "?"])
+	v.hud.set_process(false)                      # what stands on it now stays
+	v.hud.show_prompt("[@interact] Talk to Marta")
+	for s: Array in [["p1_name", "Northern Pine Uplands & Quarry"], ["p2_target", ""]]:
+		v.hud.show_toast("The ground near Evebrook would not hold. You were set down on firm land, some 220 paces south of it.", 30.0)
+		if String(s[1]) != "":
+			v.hud.show_location_banner(s[1], "Golden Afternoon", 30.0)
+		else:
+			v.hud.set_lock_target(true, "Bandit Cleaver", 0.6, 0.8, "Outlaws of the Quarry")
+		await _seconds(0.6)
+		await _shoot(String(s[0]))
+	v.hud.set_process(true)
 
 
 ## Each step of the guided day from one place on the square, facing its goal, then with it at the side and behind.

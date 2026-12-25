@@ -357,12 +357,28 @@ func set_goal(text: String) -> void:
 		return
 	_goal_text = t
 	_goal_lbl.text = t
-	var font := _goal_lbl.get_theme_font(&"font")
-	var fs := _goal_lbl.get_theme_font_size(&"font_size")
-	var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else 360.0
-	_goal_lbl.custom_minimum_size = Vector2(clampf(ceilf(w) + 2.0, 60.0, 380.0), 0.0)
-	_goal_panel.reset_size()
+	_fit_goal()
 	_sync_ambient_visibility()
+
+
+## The goal's plate as large as its words: a wrapped label tells its height only once it has its width.
+func _fit_goal() -> void:
+	_goal_lbl.custom_minimum_size = Vector2(maxf(60.0, _snug(_goal_lbl, 380.0)), 0.0)
+	_goal_lbl.size = Vector2(_goal_lbl.custom_minimum_size.x, 0.0)
+	_goal_lbl.update_minimum_size()
+	_goal_panel.reset_size()
+
+
+## As wide as the longest of its lines when they wrap at `widest`: no bare strip is left where a word went to the next line.
+static func _snug(l: Label, widest: float) -> float:
+	var p := TextParagraph.new()
+	p.width = widest
+	p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	p.add_string(l.text, l.get_theme_font(&"font"), l.get_theme_font_size(&"font_size"))
+	var w := 0.0
+	for i in p.get_line_count():
+		w = maxf(w, p.get_line_width(i))
+	return minf(ceilf(w) + 2.0, widest)
 
 
 func is_location_banner_visible() -> bool:
@@ -1068,10 +1084,7 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	if shown_hook.is_valid() and msg.strip_edges() != "":
 		shown_hook.call(msg.strip_edges())
 	# Bounded wrap: the line is as wide as its words up to 520 du, then it wraps.
-	var font := _status_toast_lbl.get_theme_font(&"font")
-	var fs := _status_toast_lbl.get_theme_font_size(&"font_size")
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else 320.0
-	_status_toast_lbl.custom_minimum_size = Vector2(clampf(ceilf(w) + 2.0, 80.0, TOAST_WIDE_DU), 0.0)
+	_status_toast_lbl.custom_minimum_size = Vector2(maxf(80.0, _snug(_status_toast_lbl, TOAST_WIDE_DU)), 0.0)
 	_status_toast_timer = duration
 	_sync_ambient_visibility()
 
@@ -1709,7 +1722,7 @@ func _build_hud() -> void:
 	_goal_lbl.name = "GoalWords"
 	_goal_lbl.set_meta(&"hud_font_full_scale", true)
 	_goal_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_goal_lbl.max_lines_visible = 2
+	_goal_lbl.max_lines_visible = 4            # the longest goal at the largest text (ValleyFirstHour cuts at 96 letters)
 	_goal_panel.add_child(_goal_lbl)
 
 	# 8c. The awareness eye (ValleyAwareness feeds it): who sees the player while he sneaks or does wrong
@@ -1779,10 +1792,11 @@ func _apply_skins() -> void:
 	# muted "Chilled" was unreadable over the yard at every resolution).
 	_condition_lbl.add_theme_color_override(&"font_color", ink)
 	_location_banner.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(34, 12, 34, 14)}))
-	_target_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 10, 30, 12)}))
-	_prompt_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
-	_status_toast_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
-	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/caption_pill", {modulate = wash_mod, content = Vector4(22, 7, 22, 8)}))      # its own quiet frame: over a house front the wash was part of the timbers
+	_target_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(38, 10, 38, 12)}))
+	_prompt_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(38, 9, 30, 9)}))
+	_status_toast_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(38, 9, 30, 9)}))
+	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/caption_pill", {modulate = wash_mod, content = Vector4(32, 10, 32, 10)}))      # its own quiet frame: over a house front the wash was part of the timbers
+	_fit_goal()
 	_compass_ribbon.apply(s, ink, gilt)
 	_goal_sign.gilt = gilt
 	_goal_sign.h = 19.0 * s
@@ -2302,7 +2316,7 @@ class _ArtPiece extends Control:
 			return
 		var r := Rect2(Vector2.ZERO, size)
 		if flip_h:
-			r = Rect2(Vector2(size.x, 0.0), Vector2(-size.x, size.y))
+			r = Rect2(Vector2.ZERO, Vector2(-size.x, size.y))      # mirrored where it stands: the engine does not move it
 		draw_texture_rect(_Art.tex(art), r, false)
 
 
