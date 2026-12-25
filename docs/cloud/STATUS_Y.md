@@ -1,6 +1,6 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
-**2026-12-25 03:35 UTC. The third sha is now ``** (`claude/cloud-y-bodies88`), not 3a3140e76: on batch 7 the older one merged without a conflict and then did not load (one test, a name twice). Added since: that name, the packs' list for `beast_places_life.json`, a report's metres of road.
+**2026-12-25 03:35 UTC. The third sha is now `5b2776fe676262fac5cb4500fde9ad54f20e53a5`** (`claude/cloud-y-bodies88`), not 3a3140e76: on batch 7 the older one merged without a conflict and then did not load (one test, a name twice). Added since: that name, the packs' list for `beast_places_life.json`, a report's metres of road.
 - **Data tools on 3a3140e76:** 107 of 109; `mod_lint` was that list and is mended (not run again yet); `signal_fit` misses `natural_y_at`, which batch 7 has.
 - **Running: the join with batch 7** (`claude/cloud-y-join9`): 3,265 scripts load; country places, elders, band, all bodies, G32 to come. The container was restarted at 03:31, so they began again.
 - **Built, tested by data only (8 of 8), being played now: `claude/cloud-y-threads`** (PR's third reading): four threads more, each told only in its own kind of world (the dead walk, a wild land, outlaws, trade), and the first one he meets is his world's.
