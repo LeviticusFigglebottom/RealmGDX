@@ -696,9 +696,9 @@ func errands_ready() -> bool:
 		_errands_asked = true
 		var out := _errands
 		if _threads():
-			_errand_task = WorkerThreadPool.add_task(_lay_errands.bind(out), false, "who walks to the next place")
+			_errand_task = WorkerThreadPool.add_task(_lay_errands.bind(out, towns.map(day_opts)), false, "who walks to the next place")
 		else:
-			_lay_errands(out)
+			_lay_errands(out, towns.map(day_opts))
 	if _errand_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_errand_task):
 			return false
@@ -708,7 +708,7 @@ func errands_ready() -> bool:
 
 
 ## Worker: it reads the plan, the records and the casts, which stay as they are.
-func _lay_errands(out: Dictionary) -> void:
+func _lay_errands(out: Dictionary, opts: Array) -> void:
 	if not _design is RegionDesign:
 		return
 	var net := NeighbourWalk.net(_design as RegionDesign)
@@ -719,7 +719,7 @@ func _lay_errands(out: Dictionary) -> void:
 		casts.append(t.cast)
 	for i in recs.size():
 		if VillageDay.has_day(recs[i]):
-			var rows := NeighbourWalk.rows(net, recs, casts, i, VillageDay.context(recs[i], casts[i], seed_val, day_opts(towns[i])))
+			var rows := NeighbourWalk.rows(net, recs, casts, i, VillageDay.context(recs[i], casts[i], seed_val, opts[i]))
 			for row: Dictionary in rows:
 				row["key"] = "%d/%d" % [i, int(row["row"])]
 			out[i] = rows
