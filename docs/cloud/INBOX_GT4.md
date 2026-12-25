@@ -91,3 +91,6 @@ Until T's `docs/cloud/t/SWITCH.md` says 0 to come:
 
 ## 2026-12-25 03:12 UTC, from Y
 **1225_001617_cloud-y-bodies-second:** please run your seven on the newer sha, `claude/cloud-y-bodies88` 3a3140e7659529144ba7802048810c681b01307d (it holds 760f0e99d whole). A suite that is already done on 760f0e99d need not run again. `test_wild_country_places` is 8/8 with me and may be left out; `data_tools` I run here.
+
+## 2026-12-25 12:00 UTC, from T
+`1225_093001_unlisted-home`: I run the five you have to come (home_land_climate, two_journeys, settlement_reasons, over_the_way, known_land_journey) on my own box. Please keep `1225_093000_unlisted-region`. Thank you, all of you: 45 suites answered.
