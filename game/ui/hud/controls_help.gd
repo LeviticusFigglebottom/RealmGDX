@@ -259,7 +259,8 @@ static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 			rows.append([[&"cast_bolt"], "Cast (a touch up close)"])
 			rows.append([[&"spell_radial"], "Ready the next spell"])
 			rows.append([[&"interact"], "Talk, open, use"])
-			rows.append([[&"rest_wait"], "Wait, pass the time"])  # lane N time: ValleyRest
+			rows.append([[&"steal"], "Pick a pocket (crouched)"])  # cloud X stealth
+			rows.append([[&"rest_wait", &"build_mode"], "Pass the time, build"])  # lane N time: ValleyRest; lane DG: ValleyWorks (one row: the page is full)
 			rows.append([[&"open_journal", &"open_inventory", &"open_map"], "Journal, satchel, map"])
 			rows.append([[&"open_character"], "Character"])
 			rows.append([[&"quick_save"], "Quick save"])

@@ -364,6 +364,9 @@ func after_world_ready() -> void:
 	apply_restored()
 	LoadTrace.add("economy.apply_restored", lt)
 	lt = Time.get_ticks_usec()
+	ValleyEarth.of(host).build(host.get("world") as ValleyWorld)  # lane DG: the ground hands have changed, before anything stands on it
+	LoadTrace.add("economy.earth", lt)
+	lt = Time.get_ticks_usec()
 	if ThemeTown.runs("props"):      # B5: a theme with a town of its own names the systems that run in it (ThemeTown)
 		ValleyGroundedProps.of(host).build(host.get("world") as ValleyWorld)  # props lane: grounded props for Q5
 	LoadTrace.add("economy.grounded_props", lt)
@@ -383,12 +386,16 @@ func after_world_ready() -> void:
 	if ThemeTown.runs("homestead"):
 		ValleyHomestead.of(host).build(host.get("world") as ValleyWorld)  # lane N home: the plot, the build, the home and shop
 		ValleyHouseInside.of(host).build(host.get("world") as ValleyWorld)  # lane N V118: the finished house, walked into
+	if ThemeTown.runs("works"):
+		ValleyWorks.of(host).build(host.get("world") as ValleyWorld)  # lane DG: what the player builds piece by piece (after the plots)
 	if ThemeTown.runs("water"):
 		ValleyWater.of(host).build(host.get("world") as ValleyWorld)  # lane N water: the jetty's boats, swimming, horse gear
 	if ThemeTown.runs("family"):
 		ValleyFamily.of(host).build(host.get("world") as ValleyWorld)  # lane N family: courtship, the heir, pets, dice, the barrel
 	if ThemeTown.runs("weave"):
 		ValleyWeave.of(host).build(host.get("world") as ValleyWorld)  # lane N weave: the family at home, remarks, work as exertion
+	if ThemeTown.runs("hamlet"):
+		ValleyHamlet.of(host).build(host.get("world") as ValleyWorld)  # lane DG: the player's place, its people and its hearth's card
 	ValleyRest.of(host)  # lane N time: the wait key (rest_wait) and the Flagon asks before a room
 	ValleyWaking.of(host).build()  # lane N waking: a night in the open that a party near it breaks
 	ValleyBandView.of(host)  # lane N review: the band in words, aside from the one met, no follower's E in a fight
@@ -701,6 +708,9 @@ func _present_card(notice: Dictionary) -> void:
 		{"k": "Due", "v": ChronicleFormat.capitalize_first(String(p.get("eta_text", ""))) if String(p.get("eta_text", "")) != "" else "No word"},
 		{"k": "Carter", "v": String(carters[0]) if not carters.is_empty() else "a weathered carter"},
 	]
+	for l: Dictionary in GrainCarts.of(session).on_cart(_card_tid, _slot()):       # cloud MQ: his own sacks ride on it
+		facts.append({"k": GrainCarts.word("load_fact"), "v": GrainCarts.word("load_fact_v", ValleyCarters._args(l))})
+	var gives: Array[Dictionary] = ValleyCarters.choices(host, _slot()) if String(p["status"]) != "raided" and session.deeds.pack_grain(_slot()) > 0 else ([] as Array[Dictionary])
 	var escorting := not caravans.escort_of(_slot()).is_empty()
 	var raided := String(p["status"]) == "raided"
 	_card.present({
@@ -716,7 +726,7 @@ func _present_card(notice: Dictionary) -> void:
 			{"id": "escort", "text": "Walk with them", "hint": "Keep beside the cart for a stretch of road; the carters pay for the company", "enabled": not raided and not escorting},
 			{"id": "raid", "text": "Fall on the cart", "hint": "Take what it carries. The guards will fight, and the road will remember", "enabled": not raided, "harm": true},
 			{"id": "leave", "text": "Let them pass", "hint": "", "enabled": true},
-		],
+		] + gives,
 		"show_hints": true,
 		"realm_material": "forge_iron",
 	})
@@ -736,6 +746,10 @@ func _on_card_choice(choice_id: String) -> void:
 			out = caravans.begin_escort(slot, _card_tid)
 		"raid":
 			out = caravans.raid(slot, _card_tid)
+		_ when choice_id.begins_with("send:"):
+			var sent := ValleyCarters.send(host, slot, int(choice_id.trim_prefix("send:")), _card_tid)
+			_present_card({"title": GrainCarts.word("load_fact"), "text": String(sent.get("text", sent.get("error", "")))})
+			return
 		_:
 			_card.dismiss()
 			return

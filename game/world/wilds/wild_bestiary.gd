@@ -17,6 +17,7 @@ var wake_m := 15.0
 var species := ""
 var lair := ""
 var night_only := false
+var life := Callable()                # (rec): who has a day of his own (BeastLairs) says where he is; without one it ambles
 var _amble: Dictionary = {}            # uid -> {to: Vector3 cell, wait: float}
 var _heights: Dictionary = {}          # Vector2i cell -> stand y (cells), or -1: the ground does not move
 
@@ -100,6 +101,9 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 
 ## What it does with nobody about.
 func _live(rec: Dictionary) -> void:
+	if life.is_valid():
+		life.call(rec)
+		return
 	var uid := int(rec.uid)
 	if posmod(uid, 3) == 0:
 		rec.doing = "rest"

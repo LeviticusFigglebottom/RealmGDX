@@ -45,7 +45,7 @@ static func about_lines(t: TownLife, lv: Node, town: Dictionary) -> Array:
 			var st := log.biz(slot, String(b["bid"]))
 			if not st.is_empty() and (t.banned(st) or int(st.get("friend", 0)) < 0):
 				trouble = true
-	var lines := TownIdentity.about(town, t.towns(lv), log.fame(slot, sid), trouble)
+	var lines := TownIdentity.about(town, t.towns(lv), log.fame(slot, sid), trouble, sid == TownLife.VALLEY_SID and KnownHere.taken_over(s.get(&"journey")))
 	for hn: String in t.handlers.keys():   # what is going on there now (TownMatter)
 		if (t.handlers[hn] as Object).has_method(&"about_more"):
 			lines.append_array((t.handlers[hn] as Object).call(&"about_more", t, lv, sid) as Array)

@@ -16,7 +16,7 @@
     "fantasy": [
       "lexicon.json", "common.json", "greeting.json", "smalltalk.json", "rumour.json", "deeds.json",
       "haggle.json", "request.json", "refusal.json", "threat.json", "attitudes.json", "barks.json",
-      "quirks.json", "documents.json"
+      "quirks.json", "documents.json", "people.json"
     ]
   },
   "theme_root": "data/themes/<theme>/dialogue/",

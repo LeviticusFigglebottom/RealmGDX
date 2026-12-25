@@ -146,6 +146,7 @@ var _manual_prompt_active: bool = false
 var _status_toast_panel: PanelContainer
 var _status_toast_lbl: Label
 var _status_toast_timer: float = 0.0
+var _eye_up := 0.0                         # how far the awareness eye is lifted now (_eye_over_feedback)
 
 ## Cloud Z first hour: the goal line, top left (HudLayout STORY_CARD): the step the player is on, in one line
 ## (ValleyFirstHour writes it). Hidden with the rest of the HUD while a window or a talk is up.
@@ -1018,6 +1019,8 @@ func update_state(state: Dictionary) -> void:
 ## and TOAST_LINES written lines: the oldest goes, whole; no notice is cut in its middle), and the panel stays up for
 ## the longer of the two.
 const TOAST_READ_S := 1.0
+var _toast_keep_s := 0.0
+var keep_waits := false                # he is held where he was set down
 const TOAST_STACK := 3
 const TOAST_LINES := 5
 const TOAST_WIDE_DU := 520.0
@@ -1031,12 +1034,17 @@ var toasts_cut_lines: Array[String] = []
 var _toast_dur := 0.0
 
 
-func show_toast(msg: String, duration := 3.5) -> void:
+## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
+func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	if _status_toast_panel == null:
 		return
 	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))   # "[@interact]" in a toast reads as the key or pad button now
 	toasts_shown += 1
-	var unread := _status_toast_timer > 0.0 and _toast_dur - _status_toast_timer < TOAST_READ_S
+	var unread := _status_toast_timer > 0.0 and (_toast_dur - _status_toast_timer < TOAST_READ_S or _toast_keep_s > 0.0)
+	if keep:
+		_toast_keep_s = duration
+	elif not unread:
+		_toast_keep_s = 0.0
 	if unread and text != "" and not _status_toast_lbl.text.split("\n").has(text):
 		if planted_no_stack:
 			toasts_cut += 1
@@ -1080,7 +1088,10 @@ func _toast_rows(text: String) -> int:
 func tick_hud_effects(dt: float) -> void:
 	var step := maxf(0.0, dt)
 	_tick_stamina_vignette(step)
-	if _status_toast_timer > 0.0:
+	var waits := keep_waits and _toast_keep_s > 0.0          # he is set down and the ground still comes: the place's name is read after that
+	if not waits:
+		_toast_keep_s = maxf(0.0, _toast_keep_s - step)
+	if _status_toast_timer > 0.0 and not waits:
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
 		if _status_toast_timer <= 0.0 and _status_toast_panel != null:
 			_status_toast_panel.visible = false
@@ -1137,8 +1148,23 @@ func tick_hud_effects(dt: float) -> void:
 		_target_poise_bar.tick(step)
 
 
+## A feedback line taller than its row (large text, two lines at once) grows upwards: the eye stands on top of it then.
+func _eye_over_feedback() -> void:
+	if awareness_eye == null or _status_toast_panel == null or not awareness_eye.visible:
+		return
+	var free := (_status_toast_panel.get_parent() as Control).position.y - (awareness_eye.get_parent() as Control).position.y - awareness_eye.size.y * 0.5 \
+		- (awareness_eye.get_parent() as Control).size.y * 0.5
+	var over := _status_toast_panel.size.y - (_status_toast_panel.get_parent() as Control).size.y if _status_toast_panel.visible else 0.0
+	var up := -maxf(0.0, over - free)
+	awareness_eye.offset_top += up - _eye_up
+	awareness_eye.offset_bottom += up - _eye_up
+	_eye_up = up
+
+
 func _process(dt: float) -> void:
+	keep_waits = _toast_keep_s > 0.0 and _is_held()
 	tick_hud_effects(dt)
+	_eye_over_feedback()
 	_update_goal_sign()
 	# A remap or a pad press while a prompt is up: its key cap and words follow at once (InputPrompt.epoch).
 	if _prompt_text != "" and InputPrompt.epoch() != _prompt_epoch:
@@ -1187,6 +1213,14 @@ func _prompt_state() -> int:
 ## Clockwise bearing in radians (0 north, PI/2 east) of something `delta` metres away.
 static func compass_bearing(delta: Vector3) -> float:
 	return atan2(delta.x, -delta.z)
+
+
+## Whether he has been set down and the ground there still comes.
+func _is_held() -> bool:
+	var p := get_parent()
+	var w: Variant = p.get("world") if p != null else null
+	var a: Variant = p.get("player_actor") if p != null else null
+	return w is ValleyWorld and is_instance_valid(w) and a is Node3D and is_instance_valid(a) and (w as ValleyWorld).is_held(a as Node3D)
 
 
 func _sync_compass_and_prompt_from_parent() -> void:
@@ -2041,6 +2075,7 @@ func toggle_chronicle_book(session: ValleySession) -> bool:
 	var next_vis := not _book_modal.visible
 	close_all_overlays()
 	if next_vis and session != null:
+		_book_ctrl.hands_source = ChroniclerShelf.hands_for.bind(session)   # cloud MQ G025: who writes it
 		_book_ctrl.open_for_settlement(session.chronicle, session.active_settlement_id, active_slot, session.quest_log, JourneyRules.of_session(session))
 		_book_modal.visible = true
 		_sync_ambient_visibility()
