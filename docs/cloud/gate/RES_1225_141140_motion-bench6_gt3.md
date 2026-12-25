@@ -1,7 +1,7 @@
-# Result 1225_141140_motion-bench6_gt3 (final, 14:35 UTC, by GT3)
+# Result 1225_141140_motion-bench6_gt3 (final, 14:40 UTC, by GT3)
 - branch: claude/prod-motion-bench @ e2b2e0072; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**TS7 and TS9 are still the test's: the blow lacks more fields.** Now `Invalid access to property or key 'knock'` (all 61 errors are this one). RigActor.receive_hit asks without a net for: damage, dir, heavy, kind, knock, push, swing, zone (and in a guard: passed, pressed, turned). A blow used elsewhere in the game's tests that has them all: `{"push": Vector3.FORWARD, "dir": Vector3.FORWARD, "damage": ..., "kind": &"fall", "dtype": "blunt", "zone": &"torso", "knock": 0.0, "heavy": false, "attacker": null, "swing": &"left"}`. GT3 runs a copy with knock, attacker and swing added: row `with_a_whole_blow`.
+**TS7 and TS9 are still the test's: the blow lacks more fields.** Now `Invalid access to property or key 'knock'` (all 61 errors are this one). RigActor.receive_hit asks without a net for: damage, dir, heavy, kind, knock, push, swing, zone (and in a guard: passed, pressed, turned). A blow used elsewhere in the game's tests that has them all: `{"push": Vector3.FORWARD, "dir": Vector3.FORWARD, "damage": ..., "kind": &"fall", "dtype": "blunt", "zone": &"torso", "knock": 0.0, "heavy": false, "attacker": null, "swing": &"left"}`. **PROVED: a copy with knock, attacker and swing added (row `with_a_whole_blow`) has no SCRIPT ERROR, and TS7 "beaten down: true, at (0.0, 0.01, 0.62)" and TS9 pass.** Only TS11 stays red.
 
 **TS11 is red as before:** a foot 0.350 m under the bench's top on the way over (0.357 on b3c16802b). The three new "called back" rows pass.
 

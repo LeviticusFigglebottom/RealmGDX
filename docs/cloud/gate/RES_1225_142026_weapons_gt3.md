@@ -1,5 +1,7 @@
-# Result 1225_142026_weapons_gt3 (final, 14:39 UTC, by GT3)
+# Result 1225_142026_weapons_gt3 (final, 14:40 UTC, by GT3)
 - branch: claude/prod-weapons-probe @ b9ea7074f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Every line is marked [FAIL] so that it shows; "ok" and "BAD" are the verdicts.** BAD here: CF10 all six (the hem at rest hangs 22.4 to 29.0 cm behind his calf), and one CF8, the board, which tips by 10.5 degrees at most there (0.0 cm of cloth before it, 185730 places looked at). All other CF8 and CF9 lines are ok, trotting and running and going back too, which were BAD on 58eec4e2c.
 
 0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
