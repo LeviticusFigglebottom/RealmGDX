@@ -4,7 +4,7 @@
 
 **Taken by GT10, 03:40 UTC: test_river_fall, test_old_jetty.** What is not named here is free.
 
-**test_river_fall, 13 of 15 (89d9a222: 12 of 14, GT4).** Green now: no low face (F), and the edges over lower ground (30 on 89d9a222). **Left is one thing, told twice: at 58 of the 3017 places in Belorgard's upper channel the swimmer is told another height than is drawn, 8.5 cm at the worst;** everywhere else in the river (98542 places) the two are one.
+**test_river_fall, 13 of 15 (89d9a222: 12 of 14, GT4).** Green: no low face (F, as on 89d9a222). The edges over lower ground are still 30; that row is green now because it is judged against the channel as it was, which had 29. **Left is one thing, told twice: at 58 of the 3017 places in Belorgard's upper channel the swimmer is told another height than is drawn, 8.5 cm at the worst;** everywhere else in the river (98542 places) the two are one.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
