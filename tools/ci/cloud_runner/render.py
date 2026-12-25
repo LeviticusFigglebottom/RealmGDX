@@ -15,7 +15,7 @@ def wide(o):
     except Exception: return o['fails']
     f=[l.strip()[:420] for l in L if (re.search(r'\bFAIL(ED)?\b|\bBAD\b',l) and not re.search(r'\b0 (FAIL|failed)|FAIL(S|ED)?[:=]? 0\b',l,re.I)) or l.startswith('SCRIPT ERROR') or 'Parse Error' in l]
     return f[:14]
-SHA={'pl3':'b39e1a4d','pl3b':'a3cfded7','pl3c':'85539dd1','pl3d':'5ab9c11b'}
+SHA={'b9y':'8858bd92','b9z':'9ea60e94','b9l':'6535d6f3','b9k':'63154ca6','b7':'b9474058','b9':'dca0b2f0','sw1':'d7bfed25','sw0':'d7bfed25','sw2':'4d04747b','sw20':'4d04747b','n5':'51f024dd','n5b':'c51d725a','pl3':'b39e1a4d','pl3b':'a3cfded7','pl3c':'85539dd1','pl3d':'5ab9c11b'}
 def sh(o,d): return f" [{SHA[o['tree']]}]" if d.get('shas') and o['tree'] in SHA else ''
 def bad(o): return o['rc']!=0 or o['se']
 def vd(o): return 'does not exist there' if o['rc']=='absent' else ('green' if not bad(o) else f"RED too (rc {o['rc']}): "+(' // '.join(x[:200] for x in wide(o)[:4]) or 'no FAIL line'))
@@ -39,10 +39,8 @@ for q,d in D.items():
                 out+=['    - '+l.replace('/home/user/w/','') for l in wide(o)] or ['    - no FAIL line; last lines:']+['    - '+l.replace('/home/user/w/','') for l in o['tail']]
         if d.get('base'): out.append(f"    - {d['base']}: "+('; '.join(vd(b)+f" {b['secs']} s" for b in bb[s]) if bb[s] else 'still to run'))
     if not red: out.append('none')
-    if d.get('shas'):
-        for t in dict.fromkeys(by[s][-1]['tree'] for s in green):
-            out+=['',f'## Green on {SHA.get(t,t)} (seconds)',', '.join(f"{s} {by[s][-1]['secs']}" for s in green if by[s][-1]['tree']==t)]
-    else: out+=['','## Green (seconds)',', '.join(f"{s} {by[s][0]['secs']}"+(f" x{len(by[s])}" if len(by[s])>1 else '')+(' (orphans/leak lines)' if any(o['orph'] for o in by[s]) else '') for s in green) or 'none yet']
+    TS=json.load(open(R+'/shas.json')); out+=['','## Green','| suite | commit | verdict | s | peak GB | orphan or leak lines |','|---|---|---|---|---|---|']
+    out+=[f"| {s.replace(':',' -- ')} | {TS.get(by[s][-1]['tree'],'?')} | pass | {by[s][-1]['secs']} | {by[s][-1]['peak']/1000:.1f} | {'yes' if any(o['orph'] for o in by[s]) else '0'} |" for s in green] or ['none yet']
     if d.get('tail'): out+=['',d['tail']]
     open(f'{H}/gate/RES_{q}.md','w').write('\n'.join(out)+'\n')
     if left[q]: status.append(f'{q}: {len(green)} green, {len(red)} red, {left[q]} to go')

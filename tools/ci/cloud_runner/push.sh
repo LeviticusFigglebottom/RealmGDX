@@ -4,7 +4,7 @@ m="$1"; O=/home/user/gt7/out; cd /home/user/hub || exit 1
 for i in $(seq 14); do
  git fetch -q origin claude/cloud-hub || { sleep 5; continue; }
  git reset -q --hard origin/claude/cloud-hub || exit 1
- cp -r $O/docs . ; git add docs/cloud/STATUS_GT7.md $(cd $O; ls docs/cloud/gate/RES_*.md)
+ cp -r $O/docs . ; git add docs/cloud/STATUS_GT7.md $(cd $O; ls docs/cloud/gate/RES_*.md 2>/dev/null)
  git diff --cached --quiet && exit 0
  git -c user.name=LeviticusFigglebottom -c user.email=LeviticusFigglebottom@users.noreply.github.com commit -q -m "$m" -m "
 <the attribution lines of your own session>"

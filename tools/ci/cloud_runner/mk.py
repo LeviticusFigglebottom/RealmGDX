@@ -18,7 +18,11 @@ for n,s in enumerate(ss):
             f=[x for x in glob.glob(f'/home/user/w/{tree}/game/**/{name}.gd',recursive=True)]
             if not f: print('MISSING',name); continue
             j['script']='res://'+f[0].split('/game/',1)[1]
-    if name in fps: j['pre']=['--fixed-fps','60']
+    head=''.join(open(f'/home/user/w/{tree}/game/'+j['script'][6:]).readlines()[:45]) if j['kind']=='godot' and os.path.exists(f'/home/user/w/{tree}/game/'+j['script'][6:]) else ''
+    if name in fps or '--fixed-fps 60' in head: j['pre']=['--fixed-fps','60']
     if name in('test_region_valley_build',): j['alone']=True
     if name in('test_ride_roads','test_ways_ridden','test_house_room'): j['guard']=2700
     j['id']=re.sub(r'[^A-Za-z0-9_]','_',f'{req}_{s}'); json.dump(j,open(f'{R}/jobs/{prio}_{n:03d}_{j["id"]}.json','w'))
+    # a suite that starts a whole journey holds 4 to 5 GB since the open country is on: say so to the driver before its first run
+    if j['kind']=='godot' and head and re.search(r'LivingValley|living_valley|LJ\.|New Journey|qa_play|QP\.',open(f'/home/user/w/{tree}/game/'+j['script'][6:]).read()):
+        open(R+'/results.jsonl','a').write(json.dumps(dict(id='seed_'+name,req='seed',tree='-',suite=s,rc=0,secs=0,se=0,fails=[],nfails=0,summ=[],orph=[],peak=4350,beside=0,end='',tail=[],alone=False))+'\n')
