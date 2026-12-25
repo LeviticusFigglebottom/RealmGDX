@@ -7,7 +7,7 @@ extends RefCounted
 const PART := "tables"
 const NODE := "TableSets"
 const POLL_S := 0.5
-const ZONE := "inn_tables"             # Belorgard's benches at tables (belorgard_places.json)
+const ZONE := "inn_tables"             # Belorgard's benches at tables (belorgard_places.json); theme-lint: ok, a zone's id
 
 var _t := 0.0
 var _key := 0
@@ -140,7 +140,7 @@ static func lay(host: Node, things: Array) -> Node3D:
 		if t2["model"] == "candle_lit" and lit < int(TableSets.rule("lights")):       # a hall of candles gives the light of a few
 			lit += 1
 			var o := OmniLight3D.new()
-			o.light_color = Color(1.0, 0.76, 0.45)
+			o.light_color = Color.html(String((TableSets.doc()["rules"] as Dictionary)["light_color"]))
 			o.light_energy = TableSets.rule("light_e")
 			o.omni_range = TableSets.rule("light_m")
 			root.add_child(o)

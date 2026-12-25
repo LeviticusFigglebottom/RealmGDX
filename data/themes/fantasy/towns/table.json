@@ -13,6 +13,7 @@
   "lights": 3,
   "light_m": 3.6,
   "light_e": 0.7,
+  "light_color": "#ffc273",
   "eats": 0.75,
   "games_from": 18,
   "late_from": 22,
