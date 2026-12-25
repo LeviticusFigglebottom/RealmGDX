@@ -10,6 +10,9 @@ extends SceneTree
 ##   CM6  what he saw far out is seen on the sheet there, and nowhere else
 ##   CM9  every house of every other village and town is drawn where it stands, turned as it stands; planted: one moved is missed
 ##   CM8  a land's and a highroad's name is on the chart only once he has seen some of it, and out there the words say the land he stands in
+##   CM15 the whole country fills its frame, the legend beside it; near, the chart has the breadth
+##   CM16 the towns' names stay where they were as he learns the country (on the smallest frame most of them), none is without its name; planted: placed by what he knows alone, they go about
+##   CM17 the quest's name stands by its banner, in two lines rather than at the end of a long one
 ##   CM7  what the page costs to open and to read again (told, no limit made up)
 ##   godot --headless --path game --script res://tests/ui/test_map_country.gd   (exit = failures)
 
@@ -170,6 +173,77 @@ func _go() -> void:
 	u.check(bad.is_empty() and named > 100, "CM2: %d names on 60 sheets, none on another, none cut" % named, bad.slice(0, 6))
 	var two: Array = [{"what": "town", "text": "A", "mark": Rect2(0, 0, 10, 10), "label": Rect2(20, 20, 50, 12)}, {"what": "town", "text": "B", "mark": Rect2(90, 0, 10, 10), "label": Rect2(40, 24, 50, 12)}]
 	u.check(_overlaps(two, Vector2(200, 100)).size() == 1, "CM2 planted: two names on one spot are caught", _overlaps(two, Vector2(200, 100)))
+
+	# CM16: he learns more and more of the country and goes about in it; the towns' names stay where they were
+	var tame := crowd.filter(func(p: Dictionary) -> bool: return String(p["kind"]) != "wild")
+	var wild := crowd.filter(func(p: Dictionary) -> bool: return String(p["kind"]) == "wild")
+	var towns := tame.filter(func(p: Dictionary) -> bool: return String(p["kind"]) == "town")
+	var moved := {true: [], false: []}
+	var sheets := 0
+	var far_names: Array = []
+	var nameless: Array = []
+	for scale: float in [1.0, 1.5]:
+		for shape: Vector2 in [Vector2(450, 370), Vector2(740, 606), Vector2(990, 812)]:
+			for keeps: bool in [true, false]:
+				var stood := {}
+				for step in 7:
+					var c: Control = (canvas.get_script() as GDScript).new()
+					for k: String in ["ground", "name_font", "small_font", "words"]:
+						c.set(k, canvas.get(k))
+					var known: Array[Dictionary] = []
+					known.assign(tame + wild.filter(func(p: Dictionary) -> bool: return posmod(int(p["id"]) * 7, 6) < step))
+					var stands: Vector2 = (towns[step % towns.size()] as Dictionary)["at"]
+					c.set(&"places", known)
+					c.set(&"to_come", Book.spots(v) if keeps else PackedVector2Array())
+					c.set(&"hero", {"at": stands, "yaw": 0.0})
+					c.set(&"goal", {"at": (towns[(step / 2) % towns.size()] as Dictionary)["at"], "title": "Down the Meadow Road"})
+					c.set(&"text_scale", scale)
+					c.size = shape
+					sheets += int(keeps)
+					for r: Dictionary in c.call(&"layout"):
+						if r["what"] == "town":
+							var off := (r["label"] as Rect2).get_center() - (r["at"] as Vector2)
+							if not (r["label"] as Rect2).has_area():
+								nameless.append([r["text"], shape, scale])
+							elif not stood.has(r["id"]):
+								stood[r["id"]] = off
+							elif off.distance_to(stood[r["id"]]) > 2.0:
+								moved[keeps].append([r["text"], shape, scale, step])
+								stood[r["id"]] = off
+						elif r["what"] == "goal" and keeps:
+							var gap: Rect2 = (r["label"] as Rect2)
+							var line: PackedVector2Array = c.call(&"lead_of", r)
+							if not gap.has_area() or (not line.is_empty() and line[0].distance_to(line[1]) > 40.0 * scale):
+								far_names.append([shape, scale, step, line])
+					c.free()
+	print("CM16: on %d sheets %d names of towns moved; without the places to come %d" % [sheets, moved[true].size(), moved[false].size()])
+	var by_size := {}
+	for m: Array in moved[true] + far_names.map(func(f: Array) -> Array: return ["quest", f[0], f[1], f[2]]):
+		var key := "%s %d %.1f" % ["quest" if m[0] == "quest" else "town", int((m[1] as Vector2).x), m[2]]
+		by_size[key] = int(by_size.get(key, 0)) + 1
+	print("CM16, CM17 by size: %s" % by_size)
+	# On the frames of the default interface scale they stay. On the smallest (the interface at its largest, five towns and all
+	# places in 340 units of land) not every name finds room twice: there it is only fewer than without the places to come.
+	var small := func(m: Array) -> bool: return (m[1] as Vector2).x < 700.0
+	var strays: Array = moved[true].filter(func(m: Array) -> bool: return not small.call(m))
+	u.check(nameless.is_empty(), "CM16: no town is without its name", nameless)
+	u.check(strays.size() * 10 <= sheets * 2 / 3, "CM16: the towns' names stay where they were as he learns his map: %d of %d moved" % [strays.size(), sheets * 2 / 3 * towns.size()], strays)
+	u.check(moved[true].filter(small).size() * 2 <= sheets * 2 / 3 and moved[false].size() > moved[true].size() * 2, "CM16: on the smallest frame %d moved; planted: names placed by what he knows alone go about %d times" % [moved[true].filter(small).size(), moved[false].size()])
+	var adrift := far_names.filter(func(f: Array) -> bool: return (f[0] as Vector2).x >= 700.0)
+	u.check(adrift.size() * 10 <= sheets * 2 / 3, "CM17: the quest's name stands by its banner: %d of %d far off (and %d of %d on the smallest frame)" % [adrift.size(), sheets * 2 / 3, far_names.size() - adrift.size(), sheets / 3], adrift)
+
+	# CM15: the whole country fills its frame, the legend stands beside it; near, all is as it was
+	page.set_zoom_mode(MapScreen.ZOOM_WORLD)
+	await _frames(6)
+	var land: Vector2 = canvas.call(&"to_canvas", Vector2(half, half)) - canvas.call(&"to_canvas", Vector2(-half, -half))
+	var legend := page.find_child("LegendBox", true, false) as Control
+	print("CM15: frame %s, land %s" % [canvas.size, land])
+	u.check(land.x > canvas.size.x * 0.72 and land.y > canvas.size.y * 0.8 and legend.get_global_rect().position.x >= canvas.get_global_rect().end.x and not page.find_child("SiteInspectorPanel", true, false).get_global_rect().intersects(canvas.get_global_rect()),
+		"CM15: the whole country fills its frame, its legend beside it", [canvas.size, land, legend.get_global_rect(), canvas.get_global_rect()])
+	page.set_zoom_mode(MapScreen.ZOOM_LOCAL)
+	await _frames(6)
+	u.check(canvas.size.x > canvas.size.y * 1.6 and legend.get_global_rect().position.y >= canvas.get_global_rect().end.y, "CM15: near, the chart has the breadth and its legend below", [canvas.size, legend.get_global_rect()])
+	await _until(func() -> bool: return canvas.get(&"_shown") == canvas.call(&"_target"), 5000)
 
 	# CM3
 	var drawn := {}

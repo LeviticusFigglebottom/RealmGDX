@@ -35,6 +35,7 @@ const GoalMark := preload("res://ui/kit/goal_mark.gd")
 const MARK_KINDS: Array[String] = ["danger", "harvest", "shelter", "cache", "errand"]      # chart_source.gd's
 const ZOOM_LOCAL := &"local"
 const ZOOM_WORLD := &"world"
+const COUNTRY_SHAPE := 1.22              # the whole country is as broad as it is high: so is its frame, with a margin for the names
 const COLUMN_DU := 264.0                 # the column beside the chart: its words and buttons go on to a second line, they never widen it
 const MATTERS := ["shortage", "famine", "feud", "threat", "debt", "missing_person", "succession", "plot_forming", "caravan_missing", "ambition_blocked", "heresy", "siege",
 	"lost_item", "fire", "opportunity", "crisis", "granary_burnt", "grain_relief", "raid_threat", "raiders_cleared"]
@@ -90,6 +91,9 @@ var _canvas_panel: PanelContainer
 var _map_canvas: Canvas
 var _legend_box: HFlowContainer
 var _keys_lbl: Label
+var _split: HBoxContainer
+var _left: VBoxContainer
+var _side: VBoxContainer                       # beside the whole country: the legend and the keys, so that the sheet is as high as the page
 var _chart_source := Callable()               # (sites) -> what chart_source.gd reads; asked while the page is up
 var _chart := {}
 var _chart_t := 0.0
@@ -933,6 +937,15 @@ func _ensure_ui() -> void:
 	_map_canvas.focus_exited.connect(_say_keys)
 	_canvas_panel.add_child(_map_canvas)
 
+	_split = split
+	_left = left
+	_side = VBoxContainer.new()
+	_side.name = "LegendColumn"
+	_side.add_theme_constant_override("separation", 6)
+	_side.visible = false
+	split.add_child(_side)
+	split.resized.connect(_shape_page)
+
 	_inspector_panel = PanelContainer.new()
 	_inspector_panel.name = "SiteInspectorPanel"
 	_inspector_panel.theme_type_variation = "LeafPanel"
@@ -985,6 +998,27 @@ func _render_all() -> void:
 	_render_inspector()
 
 
+## Near, the chart has all the breadth beside the column and its legend below. The whole country is square: its frame is, the
+## legend stands beside it, and what the frame leaves goes to the column.
+func _shape_page() -> void:
+	var square := _zoom_mode == ZOOM_WORLD and _chart.has("finer")
+	if square != _side.visible:
+		_side.visible = square
+		for c: Control in [_legend_box, _keys_lbl]:
+			c.reparent(_side if square else _left)
+	_left.size_flags_horizontal = Control.SIZE_FILL if square else Control.SIZE_EXPAND_FILL
+	_inspector_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if square else Control.SIZE_FILL
+	var wide := 0.0
+	if square:
+		var side := 0.0
+		for c: Control in _legend_box.get_children():
+			side = maxf(side, c.get_combined_minimum_size().x)
+		_side.custom_minimum_size.x = maxf(side, 120.0)
+		wide = maxf(220.0, floorf(minf(_split.size.y * COUNTRY_SHAPE, _split.size.x - _side.custom_minimum_size.x - _inspector_panel.get_combined_minimum_size().x - _split.get_theme_constant("separation") * 2.0)))
+	if _left.custom_minimum_size.x != wide:
+		_left.custom_minimum_size.x = wide
+
+
 func _sync_canvas() -> void:
 	var th := page_theme()
 	var pins: Array[Dictionary] = []
@@ -998,6 +1032,7 @@ func _sync_canvas() -> void:
 	_map_canvas.finer = _chart.get("finer", Callable())
 	_map_canvas.places = _chart_places()
 	_map_canvas.lands.assign(_chart.get("lands", []))
+	_map_canvas.to_come = _chart.get("to_come", PackedVector2Array())
 	_map_canvas.hero = _chart.get("hero", {})
 	_map_canvas.goal = _chart.get("goal", {})
 	_map_canvas.pins = pins
@@ -1007,6 +1042,7 @@ func _sync_canvas() -> void:
 	_map_canvas.name_font = th.get_font("font", "HeadingLabel") if th != null else null
 	_map_canvas.small_font = th.get_font("font", "Label") if th != null else null
 	_map_canvas.set_fog(_chart.get("fog", null))
+	_shape_page()
 	_map_canvas.redraw()
 	_map_canvas.ask_finer()
 	_sync_legend.call_deferred()
@@ -1047,6 +1083,7 @@ func _sync_legend() -> void:
 		l.text = _words("legend." + k)
 		row.add_child(l)
 		_legend_box.add_child(row)
+	_shape_page()
 
 
 func _draw_legend_sign(ci: Control, k: String, u: float) -> void:
