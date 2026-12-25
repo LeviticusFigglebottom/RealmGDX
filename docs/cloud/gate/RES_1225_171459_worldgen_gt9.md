@@ -1,10 +1,11 @@
-# Result 1225_171459_worldgen_gt9 (part, 3 to come, by GT9)
+# Result 1225_171459_worldgen_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-worldgen-shapes-ten @ 455075e3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 6 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **5 pass, 6 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
-**Taken by GT9, 18:25 UTC: test_quarter_edge_places, test_settlement_audit, test_settlement_dress, test_settlement_city.** What is not named here is free.
+**Taken by GT9, 18:25 UTC: test_quarter_edge_places, test_settlement_dress.** What is not named here is free.
 
 **test_settlement_doors, seed 1, is 52 of 53 on 455075e3 as well.** The door's name is not in the suite's print: in `_seed` the last `else:` hangs on `if kind == "inn"`, not on the open-way ray, so every house writes "the doorway is shut" (false: 53 of 53 are open), and those lines fill the six that are printed. A copy that prints only the blocked ways is running here; the name follows.
+test_settlement_audit and test_settlement_city not begun here, free again (19:05 UTC): batch 10's gate comes first.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
