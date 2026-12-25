@@ -15,7 +15,7 @@ extends SceneTree
 ##   NP8  Belorgard's shopkeeper says what sells where too
 ##   planted: NP1p a place without its smith and shop has no forge; NP7p by the history alone what a place lives by is not cheap in all
 ## Said plainly: he runs in a straight line (town_drive.gd), the hour is set by the wait's own rule, his purse is filled for the doors.
-##   godot --headless --path game --script res://tests/townlife/test_town_near_places.gd -- seed=1 [preset=free_cities]
+##   godot --headless --path game --script res://tests/townlife/test_town_near_places.gd -- seed=1 [preset=free_cities] [doors=0: NP6 to NP8 alone]
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
@@ -108,11 +108,14 @@ func _there(b: Dictionary, rosters: Dictionary) -> String:
 func _run() -> void:
 	var seed_v := 1
 	var knobs := {}
+	var doors := true
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seed="):
 			seed_v = int(a.get_slice("=", 1))
 		elif a.begins_with("preset="):
 			knobs["preset"] = a.get_slice("=", 1)
+		elif a == "doors=0":
+			doors = false
 	D = TD.new(self, "town_near_places_%d" % seed_v)
 	var j: Dictionary = await D.boot("", seed_v, knobs)
 	v = D.v
@@ -129,7 +132,7 @@ func _run() -> void:
 	v.session.surfaces.credit_coin(v.local_slot, 3000)      # scaffolding: a purse for the doors
 	await D.frames(20)
 	var tags := "abcd"
-	for i in recs.size():
+	for i in recs.size() if doors else 0:
 		await _place(tags[i], recs[i])
 	_lands(recs)
 	await _small(recs)

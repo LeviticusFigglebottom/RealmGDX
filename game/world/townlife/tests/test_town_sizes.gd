@@ -43,8 +43,21 @@ func _run() -> void:
 	print("kinds with files: %d %s" % [ids.size(), ids])
 	_sizes(ids)
 	_facts()
+	_folk()
 	_coast(ids)
 	_rhythm()
+
+
+## Who keeps a house: whoever works there, else whoever lives there without a trade, else the first who lives there; never a child, a
+## lodger or a watchman, and an empty house nobody.
+func _folk() -> void:
+	var one := func(n: String, home: String, work := "", more := {}) -> Dictionary:
+		return {"name": n, "home": home, "work": work, "age_band": "adult"}.merged(more, true)
+	var by := TownSizes.people_of({"residents": [one.call("Smith", "a", "forge"), one.call("Wife", "a"), one.call("Miller", "b", "mill"), one.call("Carter", "b", "mill"),
+		one.call("Child", "c", "", {"age_band": "child"}), one.call("Guest", "d", "mill", {"lodger": true})]})
+	_check(by.get("forge") == ["Smith"] and by.get("a") == ["Wife"], "a forge has its smith, his house who is at home there")
+	_check(by.get("b") == ["Miller"], "a house whose people all work elsewhere is kept by the first of them: %s" % str(by.get("b")))
+	_check(not by.has("c") and not by.has("d"), "neither a child nor a lodger keeps a shop")
 
 
 # ------------------------------------------------------------------ by size
