@@ -285,6 +285,7 @@ func _build_design_grids() -> void:
 		var g: Array = native.call(&"design_end")
 		d_h = g[0]; d_road = g[1]; d_bed = g[2]; d_river = g[3]; d_slope = g[4]; d_hw = g[5]; d_forest = g[6]
 		d_water = g[7]; d_dry = g[8]; d_rock = g[9]; d_moss = g[10]; d_kind = g[11]; d_dir = g[12]
+		_clear_the_floor(L, i0, i1, j0, j1)
 		return
 	d_h.resize(total)
 	d_road.resize(total)
@@ -336,6 +337,33 @@ func _build_design_grids() -> void:
 			d_slope[j * dg + i] = sqrt(gx * gx + gz * gz)
 
 
+## No woodland floor where a town has cut its woods back (RegionDesign.cleared): the kernel knows nothing of that. A node every four
+## metres is asked, and those between take the mean of them; pages without a town near them are not looked at.
+func _clear_the_floor(L: RegionDesign, i0: int, i1: int, j0: int, j1: int) -> void:
+	if L._clear_box.size == Vector2.ZERO or not L._clear_box.intersects(Rect2(dx0 + i0, dz0 + j0, i1 - i0, j1 - j0)):
+		return
+	const EVERY := 4
+	var w := (i1 - i0 - 1) / EVERY + 2
+	var h := (j1 - j0 - 1) / EVERY + 2
+	var at := PackedFloat32Array()
+	at.resize(w * h)
+	for b in h:
+		for a in w:
+			at[b * w + a] = L.cleared(dx0 + float(i0 + a * EVERY), dz0 + float(j0 + b * EVERY))
+	for j in range(j0, j1):
+		var fz := float(j - j0) / EVERY
+		var b0 := int(fz)
+		fz -= float(b0)
+		for i in range(i0, i1):
+			var fx := float(i - i0) / EVERY
+			var a0 := int(fx)
+			fx -= float(a0)
+			var q := b0 * w + a0
+			var c := lerpf(lerpf(at[q], at[q + 1], fx), lerpf(at[q + w], at[q + w + 1], fx), fz)
+			if c > 0.0:
+				d_forest[j * dg + i] *= 1.0 - c
+
+
 ## One row of design nodes, in the order of `_float_grids` (slope left empty), then kind and dir.
 func _design_row(j: int, i0: int, i1: int) -> Array:
 	var out: Array = []
@@ -368,7 +396,7 @@ func _design_row(j: int, i0: int, i1: int) -> Array:
 		rb[i] = o[D.O_BED]
 		rv[i] = minf(o[D.O_EDGE], 60.0)
 		rw[i] = o[D.O_RHW]
-		rf[i] = o[D.O_FOREST]
+		rf[i] = o[D.O_FOREST] * (1.0 - L.cleared(x, z))
 		ra[i] = o[D.O_WATER]
 		ry[i] = o[D.O_DRY]
 		rc[i] = o[D.O_ROCK]

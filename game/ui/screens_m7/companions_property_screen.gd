@@ -26,36 +26,18 @@ const SkinLib := preload("res://ui/ui_skin.gd")
 const TAB_ORDER: Array[StringName] = [&"overview", &"companions", &"properties"]
 
 const APPROVAL_BADGES := {
-	"loyal": "★ Loyal",
-	"warm": "◆ Warm",
-	"neutral": "● Neutral",
-	"strained": "▲ Strained",
-	"broken": "✕ Broken",
+	"loyal": "screen.companions.approval_loyal",
+	"warm": "screen.companions.approval_warm",
+	"neutral": "screen.companions.approval_neutral",
+	"strained": "screen.companions.approval_strained",
+	"broken": "screen.companions.approval_broken",
 }
 
 const TAX_BADGES := {
-	"current": "✓ Current",
-	"exempt": "● Exempt",
-	"due": "◆ DUE",
-	"delinquent": "▲ Delinquent",
-}
-
-const STRINGS := {
-	"ui.cp.title": "Companions & Holdings",
-	"ui.cp.tab_overview": "Overview",
-	"ui.cp.tab_companions": "Companions",
-	"ui.cp.tab_properties": "Property",
-	"ui.cp.sec_companions": "Who rides with you",
-	"ui.cp.sec_properties": "What you own",
-	"ui.cp.btn_dismiss": "Dismiss",
-	"ui.cp.btn_hearth": "Make it home",
-	"ui.cp.btn_lease": "Lease",
-	"ui.cp.btn_end_lease": "End the lease",
-	"ui.cp.btn_transfer": "Transfer",
-	"ui.cp.empty_world": "You keep no retinue and hold no deeds yet.",
-	"ui.cp.empty_party": "You ride alone. Up to four sworn companions may be found at hearths and halls.",
-	"ui.cp.empty_properties": "No deed to land or house is held in your name. Buy a dwelling, or inherit one through probate.",
-	"ui.cp.empty_guide": "Sworn companions are found at hearths and halls; deeds to land and houses are kept here beside them.",
+	"current": "screen.companions.tax_current",
+	"exempt": "screen.companions.tax_exempt",
+	"due": "screen.companions.tax_due",
+	"delinquent": "screen.companions.tax_delinquent",
 }
 
 var player_slot: int = 0
@@ -117,7 +99,7 @@ var _right_box: VBoxContainer
 
 
 static func tr_key(key: String) -> String:
-	return String(STRINGS.get(key, key))
+	return ScreenWords.w(key)
 
 
 func _ready() -> void:
@@ -226,7 +208,7 @@ func get_selected_building_id() -> int:
 func get_property_stewardship(building_id: int) -> Dictionary:
 	if _stewardship_by_building.has(building_id):
 		return (_stewardship_by_building[building_id] as Dictionary).duplicate(true)
-	return {"steward": "Owner-Kept", "tenant": "", "rent_cp": 0, "leased": false}
+	return {"steward": ScreenWords.w("screen.companions.owner_kept"), "tenant": "", "rent_cp": 0, "leased": false}
 
 
 func apply_skin(
@@ -271,7 +253,7 @@ func apply_skin(
 
 func select_tab(tab_id: StringName) -> bool:
 	if not (tab_id in TAB_ORDER):
-		set_error("Unknown retinue section '%s'." % String(tab_id))
+		set_error(ScreenWords.w("screen.companions.unknown_retinue_section", {"tab_id": String(tab_id)}))
 		return false
 	_active_tab = tab_id
 	clear_error()
@@ -286,7 +268,7 @@ func select_companion(companion_id: String) -> bool:
 			clear_error()
 			_render_current_view()
 			return true
-	set_error("Companion '%s' is not in Slot %d's party." % [companion_id, player_slot])
+	set_error(ScreenWords.w("screen.companions.companion_is_not_in_slot_s", {"companion_id": companion_id, "player_slot": player_slot}))
 	return false
 
 
@@ -297,23 +279,23 @@ func select_property(building_id: int) -> bool:
 			clear_error()
 			_render_current_view()
 			return true
-	set_error("Building #%d is not owned by Slot %d." % [building_id, player_slot])
+	set_error(ScreenWords.w("screen.companions.building_is_not_owned_by_slot", {"building_id": building_id, "player_slot": player_slot}))
 	return false
 
 
 ## Issues a companion order (`hold|follow|charge|wait_here|go_home`) via CommandBus + callback.
 func issue_companion_order(order: String, companion_id: String = "") -> Dictionary:
 	if _prog == null or not _prog.has_slot(player_slot):
-		var err := "Slot %d is not bound to ProgressionWorld." % player_slot
+		var err := ScreenWords.w("screen.companions.slot_is_not_bound_to", {"player_slot": player_slot})
 		set_error(err)
 		return {"ok": false, "error": err}
 	if not CompanionParty.VALID_ORDERS.has(order):
-		var err_o := "Invalid companion order '%s'." % order
+		var err_o := ScreenWords.w("screen.companions.invalid_companion_order", {"order": order})
 		set_error(err_o)
 		return {"ok": false, "error": err_o}
 	var cid: String = companion_id if companion_id != "" else _selected_companion_id
 	if _cached_party.is_empty():
-		var err_e := "No active companions to receive order '%s'." % order
+		var err_e := ScreenWords.w("screen.companions.no_active_companions_to_receive", {"order": order})
 		set_error(err_e)
 		return {"ok": false, "error": err_e}
 
@@ -333,11 +315,11 @@ func issue_companion_order(order: String, companion_id: String = "") -> Dictiona
 			res = cb_r as Dictionary
 
 	if not bool(res.get("ok", false)):
-		set_error("Order refused: %s" % String(res.get("error", "failed")))
+		set_error(ScreenWords.w("screen.companions.order_refused", {"error": String(res.get("error", "failed"))}))
 		return res
 
 	clear_error()
-	_status_message = "Order given: %s." % order.replace("_", " ")
+	_status_message = ScreenWords.w("screen.companions.order_given", {"order": order.replace("_", " ")})
 	command_emitted.emit(player_slot, cmd)
 	companion_order_issued.emit(player_slot, cid, order, res)
 	refresh()
@@ -347,12 +329,12 @@ func issue_companion_order(order: String, companion_id: String = "") -> Dictiona
 ## Dismisses a companion from `player_slot`'s active party via CommandBus + callback.
 func dismiss_selected_companion(companion_id: String = "", reason: String = "dismissed_by_player") -> Dictionary:
 	if _prog == null or not _prog.has_slot(player_slot):
-		var err := "Slot %d is not bound." % player_slot
+		var err := ScreenWords.w("screen.companions.slot_is_not_bound", {"player_slot": player_slot})
 		set_error(err)
 		return {"ok": false, "error": err}
 	var cid: String = companion_id if companion_id != "" else _selected_companion_id
 	if cid == "":
-		var err2 := "Select a companion to dismiss."
+		var err2 := ScreenWords.w("screen.companions.select_a_companion_to_dismiss")
 		set_error(err2)
 		return {"ok": false, "error": err2}
 
@@ -372,11 +354,11 @@ func dismiss_selected_companion(companion_id: String = "", reason: String = "dis
 			res = cb_r as Dictionary
 
 	if not bool(res.get("ok", false)):
-		set_error("Dismissal refused: %s" % String(res.get("error", "not_in_party")))
+		set_error(ScreenWords.w("screen.companions.dismissal_refused", {"error": String(res.get("error", "not_in_party"))}))
 		return res
 
 	clear_error()
-	_status_message = "Companion dismissed from Slot %d's band." % player_slot
+	_status_message = ScreenWords.w("screen.companions.companion_dismissed_from_slot_s", {"player_slot": player_slot})
 	if _selected_companion_id == cid:
 		_selected_companion_id = ""
 	command_emitted.emit(player_slot, cmd)
@@ -388,12 +370,12 @@ func dismiss_selected_companion(companion_id: String = "", reason: String = "dis
 ## Binds a property as `player_slot`'s hearth home via `&"set_hearth_home"`.
 func set_selected_hearth(building_id: int = -1) -> Dictionary:
 	if _prog == null or not _prog.has_slot(player_slot):
-		var err := "Slot %d is not bound." % player_slot
+		var err := ScreenWords.w("screen.companions.slot_is_not_bound", {"player_slot": player_slot})
 		set_error(err)
 		return {"ok": false, "error": err}
 	var bid: int = building_id if building_id > 0 else _selected_building_id
 	if bid <= 0:
-		var err2 := "Select an owned property to bind as hearth home."
+		var err2 := ScreenWords.w("screen.companions.select_an_owned_property_to")
 		set_error(err2)
 		return {"ok": false, "error": err2}
 
@@ -405,11 +387,11 @@ func set_selected_hearth(building_id: int = -1) -> Dictionary:
 
 	var res: Dictionary = _prog.property_deeds.set_hearth_home(player_slot, bid)
 	if not bool(res.get("ok", false)):
-		set_error("Cannot bind hearth: %s" % String(res.get("error", "refused")))
+		set_error(ScreenWords.w("screen.companions.cannot_bind_hearth", {"error": String(res.get("error", "refused"))}))
 		return res
 
 	clear_error()
-	_status_message = "Hearth home bound to building #%d." % bid
+	_status_message = ScreenWords.w("screen.companions.hearth_home_bound_to_building", {"bid": bid})
 	command_emitted.emit(player_slot, cmd)
 	property_hearth_changed.emit(player_slot, bid, res)
 	refresh()
@@ -419,21 +401,21 @@ func set_selected_hearth(building_id: int = -1) -> Dictionary:
 ## Leases or ends lease on an owned property, updating stewardship status & invoking lease callback.
 func toggle_property_lease(building_id: int = -1, tenant_name: String = "Tenant Artisan", rent_cp: int = 12) -> Dictionary:
 	if _prog == null or not _prog.has_slot(player_slot):
-		var err := "Slot %d is not bound." % player_slot
+		var err := ScreenWords.w("screen.companions.slot_is_not_bound", {"player_slot": player_slot})
 		set_error(err)
 		return {"ok": false, "error": err}
 	var bid: int = building_id if building_id > 0 else _selected_building_id
 	var deed: Dictionary = _find_owned_deed(bid)
 	if deed.is_empty():
-		var err2 := "Building #%d is not owned by Slot %d." % [bid, player_slot]
+		var err2 := ScreenWords.w("screen.companions.building_is_not_owned_by_slot_2", {"bid": bid, "player_slot": player_slot})
 		set_error(err2)
 		return {"ok": false, "error": err2}
 	if String(deed.get("condition", "")) == "ruined":
-		var err3 := "Cannot lease a ruined dwelling before repairs."
+		var err3 := ScreenWords.w("screen.companions.cannot_lease_a_ruined_dwelling")
 		set_error(err3)
 		return {"ok": false, "error": err3}
 	if String(deed.get("tax_status", "")) == "delinquent":
-		var err4 := VoiceWords.say("Clear delinquent tax arrears (%d cp) before leasing." % int(deed.get("tax_arrears_cp", 0)))
+		var err4 := ScreenWords.w("screen.companions.clear_delinquent_tax_arrears", {"tax_arrears_cp": int(deed.get("tax_arrears_cp", 0)), "money": Page.money()})
 		set_error(err4)
 		return {"ok": false, "error": err4}
 
@@ -444,7 +426,7 @@ func toggle_property_lease(building_id: int = -1, tenant_name: String = "Tenant 
 		"leased": now_leased,
 		"tenant": tenant_name if now_leased else "",
 		"rent_cp": maxi(1, rent_cp) if now_leased else 0,
-		"steward": "Factor-Leased" if now_leased else "Owner-Kept",
+		"steward": ScreenWords.w("screen.companions.factor_leased") if now_leased else ScreenWords.w("screen.companions.owner_kept"),
 	}
 	if _on_lease_cb.is_valid():
 		var cb_r: Variant = _on_lease_cb.call(player_slot, bid, next_info)
@@ -455,7 +437,7 @@ func toggle_property_lease(building_id: int = -1, tenant_name: String = "Tenant 
 
 	_stewardship_by_building[bid] = next_info
 	clear_error()
-	_status_message = VoiceWords.say("Leased %s to %s (+%d cp/mo)." % [String(deed["label"]), tenant_name, int(next_info["rent_cp"])]) if now_leased else "Lease ended on %s." % String(deed["label"])
+	_status_message = ScreenWords.w("screen.companions.leased_to_mo", {"label": String(deed["label"]), "tenant_name": tenant_name, "rent_cp": int(next_info["rent_cp"]), "money": Page.money()}) if now_leased else ScreenWords.w("screen.companions.lease_ended_on", {"label": String(deed["label"])})
 	property_leased.emit(player_slot, bid, next_info)
 	refresh()
 	return {"ok": true, "lease": next_info}
@@ -464,21 +446,21 @@ func toggle_property_lease(building_id: int = -1, tenant_name: String = "Tenant 
 ## Requests a deed transfer to `target_slot` (or relinquishes to bailiff if `target_slot < 0`) via callback.
 func transfer_property_deed(building_id: int = -1, target_slot: int = -1) -> Dictionary:
 	if _prog == null or not _prog.has_slot(player_slot):
-		var err := "Slot %d is not bound." % player_slot
+		var err := ScreenWords.w("screen.companions.slot_is_not_bound", {"player_slot": player_slot})
 		set_error(err)
 		return {"ok": false, "error": err}
 	var bid: int = building_id if building_id > 0 else _selected_building_id
 	var deed: Dictionary = _find_owned_deed(bid)
 	if deed.is_empty():
-		var err2 := "Building #%d is not owned by Slot %d." % [bid, player_slot]
+		var err2 := ScreenWords.w("screen.companions.building_is_not_owned_by_slot_2", {"bid": bid, "player_slot": player_slot})
 		set_error(err2)
 		return {"ok": false, "error": err2}
 	if target_slot == player_slot:
-		var err3 := "Cannot transfer a deed to the same slot (%d)." % player_slot
+		var err3 := ScreenWords.w("screen.companions.cannot_transfer_a_deed_to_the", {"player_slot": player_slot})
 		set_error(err3)
 		return {"ok": false, "error": err3}
 	if target_slot >= 0 and not _prog.has_slot(target_slot):
-		var err4 := "Target slot %d is not active." % target_slot
+		var err4 := ScreenWords.w("screen.companions.target_slot_is_not_active", {"target_slot": target_slot})
 		set_error(err4)
 		return {"ok": false, "error": err4}
 
@@ -512,7 +494,7 @@ func transfer_property_deed(building_id: int = -1, target_slot: int = -1) -> Dic
 		_stewardship_by_building.erase(bid)
 
 	clear_error()
-	_status_message = "Deed #%d transferred%s." % [bid, (" to Slot %d" % target_slot) if target_slot >= 0 else " to Town Bailiff"]
+	_status_message = ScreenWords.w("screen.companions.deed_transferred", {"bid": bid, "target_slot": (ScreenWords.w("screen.companions.to_slot", {"target_slot": target_slot})) if target_slot >= 0 else ScreenWords.w("screen.companions.to_town_bailiff")})
 	if _selected_building_id == bid:
 		_selected_building_id = -1
 	property_transferred.emit(player_slot, bid, target_slot, res)
@@ -528,7 +510,7 @@ func refresh() -> void:
 	_cached_coin = 0
 
 	if player_slot < 0:
-		set_error("Invalid player slot %d." % player_slot)
+		set_error(ScreenWords.w("screen.companions.invalid_player_slot", {"player_slot": player_slot}))
 		_update_header_text()
 		_render_current_view()
 		return
@@ -693,7 +675,7 @@ func _ensure_ui() -> void:
 	_title_lbl = Label.new()
 	_title_lbl.name = "CPTitle"
 	_title_lbl.theme_type_variation = "TitleLabel"
-	_title_lbl.text = tr_key("ui.cp.title")
+	_title_lbl.text = tr_key("screen.companions.title")
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title_lbl.clip_text = true
 	root_v.add_child(_title_lbl)
@@ -707,7 +689,7 @@ func _ensure_ui() -> void:
 	for tid: StringName in TAB_ORDER:
 		var tb := Button.new()
 		tb.name = "Tab_%s" % String(tid)
-		tb.text = tr_key("ui.cp.tab_" + String(tid))
+		tb.text = tr_key("screen.companions.tab_" + String(tid))
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.pressed.connect(select_tab.bind(tid))
 		tab_row.add_child(tb)
@@ -779,7 +761,7 @@ func _ensure_ui() -> void:
 	_right_box = VBoxContainer.new()
 	_right_box.name = "RightBox"
 	_right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Page.set_empty_art(_right_box, "menu_gilt/laurel", tr_key("ui.cp.empty_guide"), true, 52.0)
+	Page.set_empty_art(_right_box, "menu_gilt/laurel", tr_key("screen.companions.sworn_companions_are_found_at"), true, 52.0)
 	_right_box.add_theme_constant_override("separation", 3)
 	_right_scroll.add_child(_right_box)
 
@@ -843,9 +825,9 @@ func _render_current_view() -> void:
 	_clear_container(_right_box)
 
 	if _prog == null or not _prog.has_slot(player_slot):
-		_left_sec_lbl.text = tr_key("ui.cp.sec_companions")
-		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_world"), "SubtitleLabel")))
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_properties"), "SubtitleLabel")))
+		_left_sec_lbl.text = tr_key("screen.companions.sec_companions")
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("screen.companions.you_keep_no_retinue_and_hold_no"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.companions_properties"), "SubtitleLabel")))
 		return
 
 	match _active_tab:
@@ -859,12 +841,12 @@ func _render_current_view() -> void:
 
 func _render_companion_rows(include_orders: bool) -> void:
 	var cap: int = _prog.companion_party.companion_cap
-	_left_sec_lbl.text = "%s (%d/%d)" % [tr_key("ui.cp.sec_companions"), _cached_party.size(), cap]
+	_left_sec_lbl.text = "%s (%d/%d)" % [tr_key("screen.companions.sec_companions"), _cached_party.size(), cap]
 	var body_font: Font = _ui_theme().get_font("font", "Label") if _ui_theme() != null else null
 	var body_sz: int = maxi(12, _ui_theme().default_font_size - 2) if _ui_theme() != null else 13
 
 	if _cached_party.is_empty():
-		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_party"), "SubtitleLabel")))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("empty.companions_party"), "SubtitleLabel")))
 		return
 
 	for c: Dictionary in _cached_party:
@@ -872,7 +854,7 @@ func _render_companion_rows(include_orders: bool) -> void:
 		var is_sel := (cid == _selected_companion_id)
 		var app: int = int(c.get("approval", 0))
 		var tier := String(c.get("tier", "neutral"))
-		var badge := String(APPROVAL_BADGES.get(tier, "● Neutral"))
+		var badge := ScreenWords.w(APPROVAL_BADGES.get(tier, ScreenWords.w("screen.companions.approval_neutral")))
 		var role := String(c.get("archetype", "companion")).replace("_", " ").capitalize()
 		var order_s := String(c.get("current_order", "follow")).replace("_", " ").capitalize()
 
@@ -898,8 +880,8 @@ func _render_companion_rows(include_orders: bool) -> void:
 		block.add_child(_make_bar(float(app + 100), 200.0))
 
 		var lp: Dictionary = c.get("loyalty_perk", {})
-		var perk_s := "✦ %s ACTIVE" % String(lp.get("name", "")) if bool(c.get("loyalty_perk_active", false)) else "%s · %s" % [role, String(c.get("weapon_family", "")).capitalize()]
-		block.add_child(_make_small_label("Morale %+d · %s" % [app, perk_s], "SubtitleLabel", -2))
+		var perk_s := ScreenWords.w("screen.companions.active", {"name": String(lp.get("name", ""))}) if bool(c.get("loyalty_perk_active", false)) else "%s · %s" % [role, String(c.get("weapon_family", "")).capitalize()]
+		block.add_child(_make_small_label(ScreenWords.w("screen.companions.morale", {"app": "%+d" % [app], "perk_s": perk_s}), "SubtitleLabel", -2))
 
 	if include_orders and _selected_companion_id != "":
 		var orow := HBoxContainer.new()
@@ -916,7 +898,7 @@ func _render_companion_rows(include_orders: bool) -> void:
 			orow.add_child(ob)
 		var db := Button.new()
 		db.name = "DismissCompBtn"
-		db.text = tr_key("ui.cp.btn_dismiss")
+		db.text = tr_key("screen.companions.btn_dismiss")
 		db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_apply_compact_btn(db, 4, 2)
 		db.pressed.connect(dismiss_selected_companion.bind(_selected_companion_id))
@@ -929,11 +911,11 @@ func _render_overview_tab() -> void:
 	# Right panel: Owned Properties with upkeep, tenants/stewardship & transfer/lease actions
 	var p_hdr := Label.new()
 	p_hdr.theme_type_variation = "SectionLabel"
-	p_hdr.text = "%s (%d)" % [tr_key("ui.cp.sec_properties"), _cached_deeds.size()]
+	p_hdr.text = "%s (%d)" % [tr_key("screen.companions.sec_properties"), _cached_deeds.size()]
 	_right_box.add_child(p_hdr)
 
 	if _cached_deeds.is_empty():
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_properties"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.companions_properties"), "SubtitleLabel")))
 		return
 
 	var body_font: Font = _ui_theme().get_font("font", "Label") if _ui_theme() != null else null
@@ -943,7 +925,7 @@ func _render_overview_tab() -> void:
 	for d: Dictionary in _cached_deeds:
 		var bid := int(d["building_id"])
 		var is_sel := (bid == _selected_building_id)
-		var hearth_tag := " ★ HEARTH" if bool(d.get("hearth_home", false)) else ""
+		var hearth_tag := ScreenWords.w("screen.companions.hearth") if bool(d.get("hearth_home", false)) else ""
 		var btn := Button.new()
 		btn.name = "DeedBtn_%d" % bid
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -958,11 +940,11 @@ func _render_overview_tab() -> void:
 		_right_box.add_child(btn)
 
 		var eff_upkeep := int(round(float(d.get("upkeep_cp", 0)) * upkeep_mult))
-		var tax_s := String(TAX_BADGES.get(String(d.get("tax_status", "current")), "✓ Current"))
+		var tax_s := ScreenWords.w(TAX_BADGES.get(String(d.get("tax_status", "current")), ScreenWords.w("screen.companions.tax_current")))
 		var stw: Dictionary = get_property_stewardship(bid)
-		var ten_s := VoiceWords.say("Tenant: %s (+%d cp/mo)" % [String(stw["tenant"]), int(stw["rent_cp"])]) if bool(stw["leased"]) else "Stewardship: %s" % String(stw["steward"])
+		var ten_s := ScreenWords.w("screen.companions.tenant_mo", {"tenant": String(stw["tenant"]), "rent_cp": int(stw["rent_cp"]), "money": Page.money()}) if bool(stw["leased"]) else ScreenWords.w("screen.companions.stewardship", {"steward": String(stw["steward"])})
 		var stash_n: int = (d.get("stash", {}) as Dictionary).size()
-		var sub := VoiceWords.say("Upkeep %d cp/mo (%s) · %s · Stash %d" % [eff_upkeep, tax_s, ten_s, stash_n])
+		var sub := ScreenWords.w("screen.companions.upkeep_mo_stash", {"eff_upkeep": eff_upkeep, "tax_s": tax_s, "ten_s": ten_s, "stash_n": stash_n, "money": Page.money()})
 		_right_box.add_child(_make_small_label(sub, "SubtitleLabel", -2))
 
 	var sel_d := _find_owned_deed(_selected_building_id)
@@ -974,7 +956,7 @@ func _render_overview_tab() -> void:
 
 		var hbtn := Button.new()
 		hbtn.name = "SetHearthBtn"
-		hbtn.text = tr_key("ui.cp.btn_hearth")
+		hbtn.text = tr_key("screen.companions.btn_hearth")
 		hbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_apply_compact_btn(hbtn, 4, 2)
 		hbtn.pressed.connect(set_selected_hearth.bind(_selected_building_id))
@@ -989,26 +971,22 @@ func _render_companions_tab() -> void:
 	_render_companion_rows(false)
 	var sel := _find_selected_companion()
 	if sel.is_empty():
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_party"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.companions_party"), "SubtitleLabel")))
 		return
 
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "%s · %s" % [String(sel["name"]), String(APPROVAL_BADGES.get(String(sel["tier"]), ""))]
+	hdr.text = "%s · %s" % [String(sel["name"]), ScreenWords.w(APPROVAL_BADGES.get(String(sel["tier"]), ""))]
 	_right_box.add_child(hdr)
 
 	var role := String(sel.get("archetype", "")).replace("_", " ").capitalize()
-	_right_box.add_child(_make_small_label("Role: %s · Weapon: %s · Order: %s" % [
-		role, String(sel.get("weapon_family", "")).capitalize(), String(sel.get("current_order", "follow")).capitalize()
-	], "", -1))
-	_right_box.add_child(_make_small_label("Quirk: %s" % String(sel.get("quirk", "")), "SubtitleLabel", -2))
+	_right_box.add_child(_make_small_label(ScreenWords.w("screen.companions.role_weapon_order", {"role": role, "weapon_family": String(sel.get("weapon_family", "")).capitalize(), "current_order": String(sel.get("current_order", "follow")).capitalize()}), "", -1))
+	_right_box.add_child(_make_small_label(ScreenWords.w("screen.companions.quirk", {"quirk": String(sel.get("quirk", ""))}), "SubtitleLabel", -2))
 	_right_box.add_child(_make_small_label("\"%s\"" % String(sel.get("last_bark", "")), "SubtitleLabel", -1))
 
 	var lp: Dictionary = sel.get("loyalty_perk", {})
-	var lstat := "✓ Active" if bool(sel.get("loyalty_perk_active", false)) else "◇ Comes with a bond of 70"
-	_right_box.add_child(_make_small_label("Bond: %s (%s). %s" % [
-		String(lp.get("name", "")), lstat, String(lp.get("desc", ""))
-	], "", -2))
+	var lstat := ScreenWords.w("screen.companions.active_2") if bool(sel.get("loyalty_perk_active", false)) else ScreenWords.w("screen.companions.comes_with_a_bond_of_70")
+	_right_box.add_child(_make_small_label(ScreenWords.w("screen.companions.bond", {"name": String(lp.get("name", "")), "lstat": lstat, "desc": String(lp.get("desc", ""))}), "", -2))
 
 	var orow := HBoxContainer.new()
 	orow.add_theme_constant_override("separation", 4)
@@ -1022,17 +1000,17 @@ func _render_companions_tab() -> void:
 		orow.add_child(ob)
 
 	var dbtn := Button.new()
-	dbtn.text = tr_key("ui.cp.btn_dismiss")
+	dbtn.text = tr_key("screen.companions.btn_dismiss")
 	_apply_compact_btn(dbtn, 8, 3)
 	dbtn.pressed.connect(dismiss_selected_companion.bind(String(sel["companion_id"])))
 	_right_box.add_child(dbtn)
 
 
 func _render_properties_tab() -> void:
-	_left_sec_lbl.text = "%s (%d)" % [tr_key("ui.cp.sec_properties"), _cached_deeds.size()]
+	_left_sec_lbl.text = "%s (%d)" % [tr_key("screen.companions.sec_properties"), _cached_deeds.size()]
 	if _cached_deeds.is_empty():
-		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_properties"), "SubtitleLabel")))
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_properties"), "SubtitleLabel")))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("empty.companions_properties"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.companions_properties"), "SubtitleLabel")))
 		return
 
 	var body_font: Font = _ui_theme().get_font("font", "Label") if _ui_theme() != null else null
@@ -1061,16 +1039,10 @@ func _render_properties_tab() -> void:
 
 	var stw := get_property_stewardship(_selected_building_id)
 	_right_box.add_child(_make_small_label(
-		VoiceWords.say("Type: %s (%d storey) · Acquired: %s · Condition: %s · Value: %d cp" % [
-			String(sel["building_type"]).capitalize(), int(sel["storeys"]),
-			String(sel["acquisition"]).capitalize(), String(sel["condition"]).capitalize(), int(sel["deed_value"])
-		]), "", -1
+		ScreenWords.w("screen.companions.type_storey_acquired_condition", {"building_type": String(sel["building_type"]).capitalize(), "storeys": int(sel["storeys"]), "acquisition": String(sel["acquisition"]).capitalize(), "condition": String(sel["condition"]).capitalize(), "deed_value": int(sel["deed_value"]), "money": Page.money()}), "", -1
 	))
 	_right_box.add_child(_make_small_label(
-		VoiceWords.say("Upkeep: %d cp/mo · Tax: %s (Arrears %d cp) · Stewardship: %s" % [
-			int(sel["upkeep_cp"]), String(sel["tax_status"]).capitalize(),
-			int(sel["tax_arrears_cp"]), String(stw["steward"])
-		]), "SubtitleLabel", -2
+		ScreenWords.w("screen.companions.upkeep_mo_tax_arrears", {"upkeep_cp": int(sel["upkeep_cp"]), "tax_status": String(sel["tax_status"]).capitalize(), "tax_arrears_cp": int(sel["tax_arrears_cp"]), "steward": String(stw["steward"]), "money": Page.money()}), "SubtitleLabel", -2
 	))
 	var stash: Dictionary = sel.get("stash", {})
 	var stash_parts: Array[String] = []
@@ -1079,7 +1051,7 @@ func _render_properties_tab() -> void:
 	for k in skeys:
 		stash_parts.append("%s ×%d" % [String(k), int(stash[k])])
 	_right_box.add_child(_make_small_label(
-		"Chest (%s): %s" % [String(sel["storage_chest_id"]), ", ".join(stash_parts) if not stash_parts.is_empty() else "Empty"],
+		ScreenWords.w("screen.companions.chest", {"storage_chest_id": String(sel["storage_chest_id"]), "join": ", ".join(stash_parts) if not stash_parts.is_empty() else ScreenWords.w("screen.companions.empty")}),
 		"", -2
 	))
 

@@ -34,7 +34,7 @@ func _initialize() -> void:
 func _ok(id: String, cond: bool, what: String) -> void:
 	_n += 1
 	_bad += int(not cond)
-	print("  [%s] %s %s" % ["PASS" if cond and not (id == "CF10" or what.begins_with("planted")) else "FAIL", id, ("ok   " if cond else "BAD  ") + what])
+	print("  [%s] %s %s" % ["PASS" if cond else "FAIL", id, what])
 
 
 func _run() -> void:
@@ -92,7 +92,7 @@ func _run() -> void:
 			_ok("CF10", t.rest <= CALF_CM, "... and at rest its hem hangs %.1f cm behind his calf, where his tunic ends the cloth is %.1f cm behind that" % [t.rest, t.skirt])
 		_ok("CF9", stiff.fore > FORE_CM, "planted, one stiff piece: %.1f cm" % stiff.fore)
 		_ok("CF10", _open_hem(b) > CALF_CM, "planted, the hem held out: %.1f cm" % _open_hem(b))
-		print("  [FAIL] the board ends %.2f down the cloak, which gives way by %.0f mm there" % [b.rig._strap_at.x, b.rig._strap_at.y * 1000.0])
+		print("       the board ends %.2f down the cloak, which gives way by %.0f mm there" % [b.rig._strap_at.x, b.rig._strap_at.y * 1000.0])
 		_ok("CF8", stays.board > BOARD_CM, "planted, the board does not go with the cloth: that is %.1f cm before it" % stays.board)
 		b.queue_free()
 	var long := await _person(["cloak"], false, "gown")
@@ -164,7 +164,7 @@ func _boots(a: RigActor, way: Vector3, flat := false) -> Dictionary:
 				var trunk := a.rig.drawn_bone(1)
 				var needs := Array(a.rig._cloak_needs(trunk.affine_inverse(), s.x as Transform3D, s, 1.0))
 				needs.sort_custom(func(l: Vector2, q: Vector2) -> bool: return l.y > q.y)
-				print("  [FAIL] at rest its hem stands off by %.0f mm (plumb %.0f), for %s" % [a.rig._cloak_off.x * 1000.0, a.rig._cloak_plumb * 1000.0, needs.slice(0, 4)])
+				print("       at rest its hem stands off by %.0f mm (plumb %.0f), for %s" % [a.rig._cloak_off.x * 1000.0, a.rig._cloak_plumb * 1000.0, needs.slice(0, 4)])
 			continue
 		r.of += 1
 		r.seen += int(t[2])

@@ -55,6 +55,7 @@ func _run() -> void:
 	var gs := lv.session.game_session
 	var am := lv.autosave_manager
 	# --- the moment it was asked for, while the world goes on
+	await create_timer(ValleyLand.TICK_S + 0.2).timeout          # the land writes its stock on the board with its first tick, and with every save
 	paused = true                                     # both are read in one frame
 	var want := {}
 	for c: Dictionary in GameSession.encode_game_plan(gs._collect_game_plan()):

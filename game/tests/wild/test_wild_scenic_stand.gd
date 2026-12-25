@@ -126,7 +126,10 @@ func _run() -> void:
 	var wall := Time.get_ticks_msec()
 	var seed_s := OS.get_environment("Y_COUNTRY_SEED")
 	var lands := OS.get_environment("Y_LANDS").split(",", false)
-	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else 5, {"biomes.enabled": Array(lands) + ["temperate_meadow", "mixed_forest"], "biomes.target_count": lands.size() + 2, "biomes.overlay_rate": 4.0} if not lands.is_empty() else {})
+	var more := {"monsters.pressure": "none"}                 # the forms are asked here, not the night: what hunts in the dark beat him down at the long table (since WE's night in the woods)
+	if not lands.is_empty():
+		more.merge({"biomes.enabled": Array(lands) + ["temperate_meadow", "mixed_forest"], "biomes.target_count": lands.size() + 2, "biomes.overlay_rate": 4.0})
+	var booted: bool = await p.boot(true, "old_empire", int(seed_s) if seed_s.is_valid_int() else 5, more)
 	var v: LivingValley = p.v if booted else null
 	if v == null or v.world == null or v.world.region == null:
 		_gate("ST0", false, "New Journey boots with the country on")

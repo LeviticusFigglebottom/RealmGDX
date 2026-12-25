@@ -220,7 +220,7 @@ func _well() -> void:
 	n.last_toast = ""
 	var words: String = D.prompt()
 	await D.press(&"interact")
-	_ok("RO9", "a well on a square of the country, %.0f m off: E drinks" % well.distance_to(p), n.last_toast == ValleyNeeds.L["drank_well"], "'%s' / %s" % [n.last_toast, words])
+	_ok("RO9", "a well on a square of the country, %.0f m off: E drinks" % well.distance_to(p), n.last_toast == UiPanelModel.shared_strings().tr_key(ValleyNeeds.L["drank_well"]), "'%s' / %s" % [n.last_toast, words])
 
 
 func _live_disease(sim: FullNeedsDiseaseSim, id: String) -> Dictionary:
@@ -359,7 +359,7 @@ func _rest() -> void:
 	var t0 := TownLife.now_min(v)
 	var slept := false
 	if String(b["kind"]) in (TownDuties.row_of("bed")["own"] as Array):
-		await D.click("buy")
+		await D.click("beds")
 		for id: String in Array(D.card_ids()):
 			if not slept and id in ["buy:common_bed", "buy:private_room"]:
 				slept = await D.click(id)

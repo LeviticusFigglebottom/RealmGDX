@@ -14,8 +14,8 @@ extends SceneTree
 ##   IW7  planted fault: a sign written with a hard-coded "[E]" does not follow the rebind, and the check that every
 ##        sign names the present key catches it
 ##
-## The device of a slot follows its last event through InputDeviceMode.note_event. Until the controls core mounts its
-## own event feeder in the game, this test mounts a one-line forwarder (Forwarder below) for the real parsed events.
+## The device of a slot follows its last event through the game's own router (game/core/pad_layer_router.gd), which
+## InputBinder mounts; this test adds no feeder of its own and says so when the router is not there (IW0).
 ##   godot --headless --path game --script res://tests/ui/test_input_prompt_words.gd   (exit = failures)
 
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -23,11 +23,6 @@ const KeyCap := preload("res://ui/kit/ui_keycap.gd")
 
 var checks := 0
 var fails := 0
-
-
-class Forwarder extends Node:
-	func _input(ev: InputEvent) -> void:
-		InputDeviceMode.note_event(ev, 0)
 
 
 func _initialize() -> void:
@@ -95,8 +90,7 @@ func _run() -> void:
 	if not bool(j.get("ok", false)):
 		_end(j)
 		return
-	var fwd := Forwarder.new()
-	root.add_child(fwd)
+	_gate("IW0", root.get_node_or_null(PadLayers.ROUTER_NAME) != null, "the game's own router is there to hear each press")
 	var binder := InputBinder.new(true)
 	binder.apply_slot_to_input_map(0)
 	await _key_press(KEY_SHIFT)   # the player is on keys
@@ -182,7 +176,6 @@ func _run() -> void:
 	binder.apply_slot_to_input_map(0)
 	sign.queue_free()
 	planted.queue_free()
-	fwd.queue_free()
 	_end(j)
 
 

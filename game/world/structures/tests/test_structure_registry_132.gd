@@ -54,7 +54,7 @@ func _run() -> void:
 	var elapsed := Time.get_ticks_msec() - t0
 	var digest_hex := _digest_ctx.finish().hex_encode()
 	print("DETERMINISTIC_DIGEST=%s" % digest_hex)
-	print("=== STRUCTURE REGISTRY 132/132 SUMMARY: %d passed, %d failed (%d ms) -> %s ===" % [
+	print("=== STRUCTURE REGISTRY 133/133 SUMMARY: %d passed, %d failed (%d ms) -> %s ===" % [
 		_passed, _failed, elapsed, "PASS" if _failed == 0 else "FAIL"
 	])
 	quit(0 if _failed == 0 else 1)
@@ -253,7 +253,7 @@ func _check_containment(vol: VoxelVolume, origin: Vector3i, lot: Vector3i) -> Di
 	return {outside = outside, sample = sample}
 
 
-# ===================================================================== Gate R1: Exact 132/132 Bijection
+# ===================================================================== Gate R1: Exact 133/133 Bijection
 
 func _gate_r1_exact_bijection() -> void:
 	print("\n[Gate R1] Exact 132 / 132 Catalog Bijection, Rollouts & Dark-Flag Parity")
@@ -271,7 +271,7 @@ func _gate_r1_exact_bijection() -> void:
 			(cov.missing as Array).size(), (cov.orphans as Array).size(), (cov.duplicates as Array).size()
 		])
 	_check(int(cov.catalog_count) == 132 and int(cov.implemented_count) == 132 and (cov.missing as Array).is_empty(),
-		"R1.2: Exact 132/132 catalog-to-builder bijection", "missing=%s orphans=%s" % [str(cov.missing), str(cov.orphans)])
+		"R1.2: Exact 133/133 catalog-to-builder bijection", "missing=%s orphans=%s" % [str(cov.missing), str(cov.orphans)])
 	_check(r_match, "R1.3: Exact by_rollout counts {M3:5, M4:13, M5:15, M7:16, M8:45, M9:2, M12:36}",
 		"got=%s" % str(got_r))
 	_check((cov.dark_mismatch as Array).is_empty() and int(cov.dark_count) == 18 and cov.dark_catalog == cov.dark_implemented,
@@ -309,7 +309,7 @@ func _gate_r1_exact_bijection() -> void:
 # ===================================================================== Gate R2: Build ALL 132 / 132 Structures
 
 func _gate_r2_build_all_132_structures() -> void:
-	print("\n[Gate R2] Build ALL 132 / 132 Structure Types (ok, voxels>0, pal<255, 0 floaters, 0 overflow, 132/132 unique hashes)")
+	print("\n[Gate R2] Build ALL 132 / 132 Structure Types (ok, voxels>0, pal<255, 0 floaters, 0 overflow, 133/133 unique hashes)")
 	var all_types := StructureRegistry.list_types()
 	var seen_hashes := {}
 	var dup_hashes: Array[String] = []

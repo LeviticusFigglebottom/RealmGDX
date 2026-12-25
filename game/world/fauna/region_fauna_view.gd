@@ -64,6 +64,9 @@ var _scent: Array[float] = []           # per viewer: how well a beast finds him
 ## Cloud WE, a sign to read: with rain or worse on its way (weather_fn "foul_ahead") the flocks come down and fly low.
 const LOW_M := 7.0
 var _fly_low := false
+var _foul := false                      # it is upon them: they lie, or stand their heads down
+var _here := {}                         # ground group id -> [the weather it was asked in, whether it was out in that]
+var _pts: Array[Vector3] = []           # the viewers of this tick
 var _low := 0.0
 var _scan_at: Array[Vector3] = []      # where the viewers stood when the grid was last walked; empty = walk it
 var _near: Array = []                  # the groups within reach of a viewer, with LIST_MARGIN_M to spare (_near_groups)
@@ -174,6 +177,7 @@ func tick(dt: float, viewers: Array) -> void:
 			pts.append((v as Dictionary)["pos"] as Vector3)
 			gaits.append(String((v as Dictionary).get("gait", "run")))
 			_scent.append(float((v as Dictionary).get("scent", 1.0)))
+	_pts = pts
 	if hour_fn.is_valid():
 		phase = fauna.phase_at(float(hour_fn.call()))
 	_weather_wait -= dt
@@ -183,6 +187,7 @@ func tick(dt: float, viewers: Array) -> void:
 		if w is Dictionary:
 			weather = String((w as Dictionary).get("state", weather))
 			wind = (w as Dictionary).get("wind", wind) as Vector2
+			_foul = fauna.weather_share("ground", weather) < 0.6
 			_fly_low = bool((w as Dictionary).get("foul_ahead", false))
 	_low = move_toward(_low, 1.0 if _fly_low else 0.0, dt / 20.0)
 	_stream(pts)
@@ -241,6 +246,7 @@ func _stream(pts: Array[Vector3]) -> void:
 				_herds.erase(int(g["id"]))
 				_plays.erase(int(g["id"]))
 				_ys.erase(int(g["id"]))
+				_here.erase(int(g["id"]))
 			_cells.erase(k)
 			_near_at.clear()
 	counts["cells"] = _cells.size()
@@ -315,7 +321,7 @@ func _near_groups(pts: Array[Vector3], dt: float) -> Array:
 	_near = []
 	for k: int in _cells:
 		for g: Dictionary in (_cells[k] as Array):
-			if not fauna.group_shows(g, phase, weather):
+			if not _shows(g):
 				continue
 			var cd: Dictionary = fauna.classes.get(String(g["cls"]), {}) as Dictionary
 			var far := maxf(float(cd.get("draw_m", 120.0)), float(cd.get("drop_m", 140.0))) + LIST_MARGIN_M
@@ -341,11 +347,35 @@ func _pick(pts: Array[Vector3], dt: float) -> Array:
 	return out
 
 
+## Whether group `g` is out in this weather. Cloud WE: beasts on the ground do not come or go before his eyes when it turns: those he sees lie
+## down where they are and stay, and those it keeps away come again when he has been out of their reach.
+func _shows(g: Dictionary) -> bool:
+	if String(g["cls"]) != "ground":
+		return fauna.group_shows(g, phase, weather)
+	var id := int(g["id"])
+	if not (g["phases"] as Array).has(phase):
+		_here.erase(id)
+		return false
+	if not _here.has(id) or String(_here[id][0]) != weather and not _in_reach(g):
+		_here[id] = [weather, fauna.group_shows(g, phase, weather)]
+	return bool(_here[id][1])
+
+
+## Whether a viewer is so near that he would see it come or go.
+func _in_reach(g: Dictionary) -> bool:
+	var c: Vector2 = g["c"]
+	var hs: Variant = _herds.get(int(g["id"]))
+	if hs is Dictionary:
+		c += (hs as Dictionary)["off"] as Vector2
+	var far := float((fauna.classes.get("ground", {}) as Dictionary).get("drop_m", 140.0))
+	return _pts.any(func(p: Vector3) -> bool: return Vector2(p.x, p.z).distance_to(c) <= far)
+
+
 ## Of `groups` those to draw: those that show now, nearest a viewer first, within their class's reach and caps.
 func _choose(groups: Array, pts: Array[Vector3]) -> Array:
 	var cands: Array = []
 	for g: Dictionary in groups:
-		if not fauna.group_shows(g, phase, weather):
+		if not _shows(g):
 			continue
 		var cls := String(g["cls"])
 		var cd: Dictionary = fauna.classes.get(cls, {}) as Dictionary
@@ -581,7 +611,7 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 			clip = _first_clip(cr, ALERT)
 			yaw = atan2(look.x - p.x, look.y - p.y)
 		else:
-			clip = _first_clip(cr, HUSHED if _fly_low else IDLE_A if fposmod(now_t * 0.06 + float(m["ph"]), 1.0) < 0.65 else IDLE_B)
+			clip = _first_clip(cr, HUSHED if _fly_low or _foul else IDLE_A if fposmod(now_t * 0.06 + float(m["ph"]), 1.0) < 0.65 else IDLE_B)
 		cr.advance(play, clip, dt, float(kd.get("speed", 7.0)) * dt if moving else 0.0, 0.25)
 		var s := float(m["s"])
 		cr.add(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s)), Vector3(p.x, ys[i] + lift, p.y)), play, coat, tint)

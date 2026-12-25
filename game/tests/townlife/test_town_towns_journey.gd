@@ -5,8 +5,8 @@ extends SceneTree
 ##
 ## The country: REALM_REGION=1 (the switch the lead will turn on for every player; set here as the environment the
 ## CI gives the suite), and two New Journey rules set as the rules panel sets them: world.generator = v2 (the
-## Chronicle's towns with walls and districts) and settlement.size_distribution = few_large. Seed 5 then gives a
-## forgefolk city, a forgefolk town and a clanfolk village round Belorgard.
+## Chronicle's towns with walls and districts) and settlement.size_distribution = few_large. Seed 7 then gives
+## two hearthfolk towns and a fenfolk village round Belorgard (seed 5, walked before, has no village any more: 25 December, batch 8).
 ##
 ##   TT0  Title -> New Journey -> rules -> Begin Journey by the buttons boots the valley with the country
 ##   TT1  the country has two towns (town or city) and a village, of at least two cultures
@@ -29,7 +29,7 @@ extends SceneTree
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
-const SEED := 5
+const SEED := 7
 const KNOBS := {"world.generator": "v2", "settlement.size_distribution": "few_large"}
 
 var D: RefCounted = null
@@ -369,8 +369,8 @@ func _run() -> void:
 			if id.begins_with("act:") and (id.contains("bed") or id.contains("room") or id.contains("sleep")):
 				slept = await D.click(id)
 				break
-		if not slept and Array(D.card_ids()).has("buy"):
-			await D.click("buy")
+		if not slept and Array(D.card_ids()).has("beds"):
+			await D.click("beds")
 			for id2: String in D.card_ids():
 				if id2.begins_with("buy:") and (TownModel.row_of(inn, id2.substr(4)).get("use", {}) as Dictionary).has("sleep"):
 					slept = await D.click(id2)

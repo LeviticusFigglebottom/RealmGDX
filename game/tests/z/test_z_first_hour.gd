@@ -16,7 +16,11 @@ extends SceneTree
 ## and "The" are not. The arrival digest (news on reaching a place) counts as one notice.
 ## The planted fault (`-- --planted`): the pacing gate off (ValleyFirstHour.planted_no_pacing); FH1 or FH2 must fail.
 ##
-##   godot --headless --path game --script res://tests/z/test_z_first_hour.gd [-- --planted]   (about 3-5 min)
+## With `-- --whole` he reads every card and presses none of its buttons, so no contest or errand takes half an hour of the hour away:
+##   FH6  every ten minutes of the hour were on the screen (planted, `--whole --skip`: half an hour passes at once, FH6 must fail)
+## `--from=N` begins his round of the town at its Nth spot: other people, other things first.
+##
+##   godot --headless --path game --script res://tests/z/test_z_first_hour.gd [-- --planted] [-- --whole --from=4]   (3-5 min; whole: 10)
 
 const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -47,6 +51,9 @@ class ErrorTrap extends Logger:
 var _passed := 0
 var _failed := 0
 var _planted := false
+var _whole := false
+var _skip := false
+var _from := 0
 var trap := ErrorTrap.new()
 var v: LivingValley = null
 var launcher: RealmLauncher = null
@@ -73,6 +80,11 @@ var _limits := {}
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
 	_planted = OS.get_cmdline_user_args().has("--planted")
+	_whole = OS.get_cmdline_user_args().has("--whole")
+	_skip = OS.get_cmdline_user_args().has("--skip")
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--from="):
+			_from = arg.trim_prefix("--from=").to_int()
 	OS.add_logger(trap)
 	_run.call_deferred()
 
@@ -373,7 +385,9 @@ func use_prompt() -> void:
 	print("    E on '%s' [+%dm]" % [hud_prompt(), played_min()])
 	await key(KEY_E)
 	await frames(6)
-	for _d in 2:
+	if _whole:
+		await frames(90)                 # he reads it
+	for _d in (0 if _whole else 2):
 		var ids := LJ.card_ids(v)
 		if ids.is_empty():
 			break
@@ -384,14 +398,32 @@ func use_prompt() -> void:
 	await close_all()
 
 
+## He went in at the Flagon's door: a look round, and out again (the door opened for him, the room has no part in this test).
+func _out_of_the_inn() -> void:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 60000 and (launcher.active_world == null or launcher.active_world is LivingValley or launcher.active_world.get(&"pc") == null):
+		await process_frame
+	for _i in 300:
+		await process_frame
+	launcher.leave_interior_veiled({})
+	t0 = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 120000 and not (launcher.active_world is LivingValley and (launcher.active_world as LivingValley)._ready_done):
+		await process_frame
+	v = launcher.active_world as LivingValley
+	await frames(60)
+
+
 func roam(until_min: int, max_real_s: float) -> void:
 	var start := Time.get_ticks_msec()
-	var i := 0
+	var i := _from
 	while played_min() < until_min and Time.get_ticks_msec() - start < int(max_real_s * 1000.0):
 		if v._in_dungeon:
 			await walk_keys(v.player_actor.global_position + Vector3(0, 0, 6), 1.0, 4.0)
 			await key(KEY_E)               # up the stair again (E takes the way out from anywhere below)
 			await frames(30)
+			continue
+		if launcher.active_scene_id == "inn":
+			await _out_of_the_inn()
 			continue
 		var to: Vector3 = TOWN[i % TOWN.size()]
 		await walk_keys(to, 2.0, 60.0)
@@ -469,7 +501,10 @@ func _run() -> void:
 	await walk_keys(FLAGON_FORECOURT, 2.0, 60.0)
 	if fresh_prompt() != "":
 		await use_prompt()
-	await roam(60, 480.0)
+	if _skip:
+		await roam(20, 480.0)
+		ValleyOrientation.pass_minutes(v, 30)
+	await roam(60, 1500.0 if _whole else 480.0)
 	var cap_n := int(_limits.get("notices_per_window", 4))
 	var cap_names := int(_limits.get("names_per_window", 8))
 	print("  ten-minute windows (played minutes): notices / new names / goal samples / goal missing")
@@ -504,6 +539,9 @@ func _run() -> void:
 		if int(mins[i]) - int(mins[i - 1]) < gap:
 			close += 1
 	_gate("FH5", close == 0, "at most one new system in any %d minutes of the first hour" % gap, str(systems_seen))
+	if _whole:
+		var unseen := range(6).filter(func(b: int) -> bool: return int((bins.get(b, {}) as Dictionary).get("samples", 0)) < 30)
+		_gate("FH6", unseen.is_empty(), "every ten minutes of the hour were on the screen", "not seen: %s" % str(unseen.map(func(b: int) -> int: return b * 10)))
 	_gate("FH4", trap.count == 0 and played_min() >= 60 and keys_walks > 5, "the hour played by keys, 0 script errors",
 		"errors %d %s, played %d, walks %d" % [trap.count, str(trap.lines.slice(0, 5)), played_min(), keys_walks])
 	_end()

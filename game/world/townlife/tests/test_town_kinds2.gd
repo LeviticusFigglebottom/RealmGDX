@@ -170,8 +170,9 @@ func _check_special() -> void:
 	var kinds_here: Array = []
 	for s in 12:
 		for bz: Dictionary in TownModel.plan_town(s, town):
-			kinds_here.append(String(bz["kind"]))
-	_ok("temple" in kinds_here and kinds_here.count("temple") < 12, "temple: a village chapel hosts a temple in some seeds, not all (%d of 12)" % kinds_here.count("temple"))
+			if String(bz["kind"]) != "temple" or String(bz["building_id"]) == "b1":
+				kinds_here.append(String(bz["kind"]))
+	_ok(kinds_here.count("temple") == 12, "temple: a village's chapel is its temple, in every seed (a duty, town_life.json; %d of 12)" % kinds_here.count("temple"))
 	var city := town.duplicate(true)
 	city["tier"] = "city"
 	city["wealth"] = 3

@@ -90,6 +90,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	WalkRound.town(nav)
 	table = ResidentScheduleTable.new(world_seed, true)
 	AwayTown.recast(table, valley)   # cloud Y: another town's posts are kept by its own people
+	ValleyLivesLife.open_town(valley, table)      # cloud X lives: whoever has a post now, with their name and look
 	var gen_names: Array = []
 	for tp: Dictionary in table.people:
 		gen_names.append(String(tp["name"]))
@@ -123,7 +124,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		var chron: Variant = (ses as Object).get(&"chronicle") if ses is Object and is_instance_valid(ses) else null
 		s_opts["notables"] = (chron as Object).call(&"get_notables", 0) if chron is Object and (chron as Object).has_method(&"get_notables") else []
 		settlements = SettlementCrowd.new()
-		settlements.sky(weather_life.shelter, clock.minute_f() if clock != null else 720.0, true)   # cloud WE
+		settlements.sky(weather_life.crowd_asks(), clock.minute_f() if clock != null else 720.0, true)   # cloud WE
 		add_child(settlements)
 		settlements.setup(world, clock, des as RegionDesign, s_opts)
 	if des is RegionDesign and not (des as RegionDesign).settlement_recs.is_empty() \
@@ -218,9 +219,10 @@ func _fauna_weather() -> Dictionary:
 
 ## The barrow's beasts (the valley world's DungeonBestiary, when it has one), for their fight calls.
 func _barrow_fighters() -> Array:
-	if wild != null and not wild.lairs.is_empty():
+	var wm: Variant = wild if wild != null else world.get(&"wild_monsters") if world != null and is_instance_valid(world) else null
+	if wm != null and is_instance_valid(wm) and not (wm as WildMonsters).all().is_empty():
 		var rows: Array = []
-		for w: Variant in wild.all():
+		for w: Variant in (wm as WildMonsters).all():
 			rows.append_array((w as WildBestiary).get_lock_on_candidates())
 		return rows
 	var b: Variant = world.get(&"dungeon_bestiary") if world != null and is_instance_valid(world) else null
@@ -291,6 +293,11 @@ func _read_sky_clock() -> Dictionary:
 		var h := float((rig as Object).call(&"get_hour"))
 		if (rig as Object).has_method(&"get_day"):
 			day = int((rig as Object).call(&"get_day"))
+		# The day is the Chronicle's, as the town's shops keep it (TownLife.today). The rig counts only midnights that pass
+		# while its clock runs, so whoever slept the nights through never saw a market day.
+		var ch: Variant = (session as Object).get(&"chronicle") if session is Object and is_instance_valid(session) else null
+		if ch is Object and is_instance_valid(ch):
+			day = ValleyOrientation.visible_minute(valley) / 1440
 		var len_v: Variant = (rig as Object).get(&"day_length_min")      # real minutes a day: the pace walks are timed at
 		return {"minute": h * 60.0, "day": day, "rate": 1440.0 / maxf(float(len_v), 0.01) if len_v != null else 0.0}
 	if rig is Object and is_instance_valid(rig) and (rig as Object).has_method(&"get_rig_telemetry"):

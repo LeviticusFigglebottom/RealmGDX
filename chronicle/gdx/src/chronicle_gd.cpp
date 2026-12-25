@@ -184,7 +184,7 @@ Array Chronicle::get_settlements() const {
     const chr::World& w = ch_->world();
     for (auto& s : w.settlements) {
         Dictionary d;
-        d["id"] = (int64_t)s.id; d["name"] = S(theme::place_name(s.name_seed));
+        d["id"] = (int64_t)s.id; d["name"] = S(theme::town(w, s.id));
         d["x"] = (int64_t)s.x; d["z"] = (int64_t)s.z;
         d["population"] = (int64_t)s.population; d["tier"] = (int64_t)s.tier;
         d["owner"] = (int64_t)s.owner; d["province"] = (int64_t)s.province;
@@ -200,6 +200,7 @@ Array Chronicle::get_settlements() const {
         d["road_danger"] = fxd(chr::outlaw_danger(w, s));      // 0..1, what the carters reckon with (§20.11)
         const bool dry = chr::id_index(s.province) < w.provinces.size() && w.province(s.province).drought_until > w.tick;
         d["drought"] = dry; d["drought_days"] = dry ? (int64_t)((w.province(s.province).drought_until - w.tick) / 1440 + 1) : (int64_t)0;
+        if (w.place_of(s.id)) d["founded_by_player"] = true;             // only on such a row (places.cpp, §20.19)
         out.push_back(d);
     }
     return out;
@@ -235,6 +236,69 @@ Array Chronicle::get_notables(int64_t limit) const {
         out.push_back(d);
     });
     return out;
+}
+
+// Everyone of a town who has no Person row of their own yet: the grown members of its households (16 and older), by
+// household, then member. Reads only; `id` is the id they keep if promote() raises them. sex: 1 = woman (§6.2).
+Array Chronicle::commoners(int64_t settlement_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::EntityId sid = (chr::EntityId)settlement_id;
+    if (chr::id_type(sid) != chr::T_SETTLEMENT || chr::id_hashed(sid) || !chr::id_serial(sid) || chr::id_index(sid) >= w.settlements.size()) return out;
+    for (chr::EntityId hid : w.settlement(sid).households) {
+        const chr::Household& h = w.household(hid);
+        for (chr::u32 i = 0; i < h.members.size(); ++i) {
+            if (h.members[i].promoted_id || w.age_years(h.members[i].birth_tick) < 16) continue;
+            const chr::Person p = w.member_person(hid, i);
+            if (!p.id) continue;
+            Dictionary d;
+            d["id"] = (int64_t)p.id; d["name"] = S(theme::given_name(p.name_seed)); d["role"] = String(theme::role_name(p.role));
+            d["age"] = (int64_t)w.age_years(p.birth_tick); d["sex"] = (int64_t)p.sex; d["residence"] = settlement_id;
+            d["household"] = (int64_t)hid; d["member"] = (int64_t)i; d["household_size"] = (int64_t)h.members.size();
+            PackedInt32Array t;
+            for (int k = 0; k < chr::NUM_TRAITS; ++k) t.push_back(p.traits[k]);
+            d["traits"] = t;
+            out.push_back(d);
+        }
+    }
+    return out;
+}
+
+// Who lives in a household, by name and age, in member order: [{id, name, age, sex}].
+Array Chronicle::household_people(int64_t household_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::EntityId hid = (chr::EntityId)household_id;
+    if (chr::id_type(hid) != chr::T_HOUSEHOLD || !chr::id_serial(hid) || chr::id_index(hid) >= w.households.size()) return out;
+    const chr::Household& h = w.household(hid);
+    if (!(h.flags & chr::HF_ALIVE)) return out;
+    for (chr::u32 i = 0; i < h.members.size(); ++i) {
+        const chr::Member& m = h.members[i];
+        const chr::Person p = m.promoted_id && w.person_exists(m.promoted_id) ? w.person(m.promoted_id) : w.member_person(hid, i);
+        if (!p.id) continue;
+        Dictionary d;
+        d["id"] = (int64_t)p.id; d["name"] = S(theme::given_name(p.name_seed));
+        d["age"] = (int64_t)w.age_years(m.birth_tick); d["sex"] = (int64_t)m.sex;
+        out.push_back(d);
+    }
+    return out;
+}
+
+// A household's member becomes a Person of their own (JK_PROMOTE, §11.2), with `role` (a role_name word), at the next
+// tick. Journaled: a save replays it. False, and nothing journaled, when nobody can be promoted there.
+bool Chronicle::promote(int64_t household_id, int64_t member, const String& role) {
+    if (!ok() || member < 0 || !ch_->world().member_person((chr::EntityId)household_id, (chr::u32)member).id) return false;
+    chr::TagId r = chr::ROLE_NONE;
+    for (chr::TagId k = chr::ROLE_OFFICIAL; k <= chr::ROLE_GRAVEDIGGER; ++k)      // nobody is promoted into a crown
+        if (k != chr::ROLE_CHILD && role == String(theme::role_name(k))) r = k;
+    if (r == chr::ROLE_NONE) return false;
+    chr::JournalEntry e;
+    e.arrival = next_arrival(); e.kind = chr::JK_PROMOTE;
+    e.payload[0] = household_id; e.payload[1] = member; e.payload[2] = r;
+    ch_->submit(e);
+    return true;
 }
 
 Array Chronicle::get_parties() const {
@@ -382,6 +446,7 @@ Dictionary party_to_dict(const chr::PartySnapshot& p) {
     d["order_token"] = StringName(chr::party_order_token(p.order));
     d["status"] = StringName(chr::party_order_token(p.order));
     d["progress"] = (int64_t)p.progress;
+    d["relief"] = p.relief;
     d["x"] = (int64_t)p.x;
     d["z"] = (int64_t)p.z;
     d["origin_x"] = (int64_t)p.origin_x;
@@ -965,7 +1030,7 @@ String Chronicle::get_site_descriptor_json(int64_t settlement_id) const {
     const chr::World& w = ch_->world();
     chr::SiteDescriptor d;
     if (!chr::site_descriptor(w, (chr::EntityId)settlement_id, d)) return String();
-    chr::SiteText tx{theme::place_name(d.name_seed), theme::biome_name(d.biome)};
+    chr::SiteText tx{theme::town(w, d.settlement), theme::biome_name(d.biome)};
     return S(chr::site_descriptor_json(w, d, tx));
 }
 // Worldgen lane v2: the settlement's site plan alone (realm-site-plan/1, RECORDS.md section 2), "null" on classic worlds.
@@ -985,7 +1050,7 @@ Dictionary Chronicle::get_site_descriptor(int64_t settlement_id) const {
     out["schema"] = "realm-site-descriptor/1";
     out["settlement"] = (int64_t)d.settlement; out["site"] = (int64_t)d.site; out["tick"] = (int64_t)d.tick;
     out["year"] = (int64_t)chr::year_of(d.tick);
-    out["name"] = S(theme::place_name(d.name_seed)); out["name_seed"] = (int64_t)d.name_seed;
+    out["name"] = S(theme::town(w, d.settlement)); out["name_seed"] = (int64_t)d.name_seed;
     out["kind"] = StringName(chr::site_role_token(d.row->kind)); out["settlement_kind"] = StringName(chr::tier_token(d.tier));
     out["tier"] = (int64_t)d.tier;
     out["founding_reason"] = StringName(chr::founding_reason_token(d.founding_reason)); out["founded"] = (int64_t)d.founded;
@@ -1617,6 +1682,93 @@ Dictionary Chronicle::realm_standing(int64_t realm_id, int64_t person_id) const 
     return d;
 }
 
+// ---- a player's place (OP_P_PLACE, SIM_CONTRACT §20.19, chronicle/src/places.cpp) ----
+static std::vector<chr::i64> place_words(int64_t action, const PackedInt64Array& args, const String& name) {
+    std::vector<chr::i64> v;
+    for (int64_t i = 0; i < args.size(); ++i) v.push_back(args[i]);
+    if (action == chr::PLA_FOUND) v.resize(4, 0);
+    if (action == chr::PLA_FOUND || action == chr::PLA_RENAME) {
+        const CharString u = name.utf8();
+        for (chr::i64 x : chr::pack_place_name(std::string(u.get_data()))) v.push_back(x);
+        if (u.length() > 40) v.back() = 1;                          // too long: a control byte, so the check refuses the name
+    }
+    return v;
+}
+bool Chronicle::submit_place(int64_t actor_id, int64_t slot, int64_t place_id, int64_t action, const PackedInt64Array& args, const String& name,
+                             int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254 || action <= 0 || action >= chr::PLA_COUNT) return false;
+    ch_->submit_place((chr::u8)slot, (chr::EntityId)actor_id, (chr::u32)client_seq, (chr::EntityId)place_id, (chr::u8)action,
+                      place_words(action, args, name), next_arrival());
+    return true;
+}
+String Chronicle::place_check(int64_t actor_id, int64_t place_id, int64_t action, const PackedInt64Array& args, const String& name) const {
+    if (!ok()) return String("no_actor");
+    const chr::u8 act = action > 0 && action < chr::PLA_COUNT ? (chr::u8)action : (chr::u8)chr::PLA_NONE;
+    return String(chr::place_reject_token(chr::place_check(ch_->world(), (chr::EntityId)actor_id, (chr::EntityId)place_id, act, place_words(action, args, name))));
+}
+Array Chronicle::place_rejections(int64_t since_index) const {
+    Array out;
+    if (!ok()) return out;
+    const std::vector<chr::i64>& g = ch_->world().diagnostics;
+    for (size_t i = since_index < 0 ? 0 : (size_t)since_index * 4; i + 3 < g.size(); i += 4) {
+        if (g[i + 3] <= 600 || g[i + 3] >= 600 + chr::PX_COUNT) continue;
+        Dictionary d;
+        d["index"] = (int64_t)(i / 4); d["tick"] = (int64_t)g[i]; d["slot"] = (int64_t)g[i + 1]; d["seq"] = (int64_t)g[i + 2];
+        d["reason"] = String(chr::place_reject_token((chr::u8)(g[i + 3] - 600)));
+        out.push_back(d);
+    }
+    return out;
+}
+Array Chronicle::get_places() const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    for (const chr::Place& p : w.places) {
+        const chr::Settlement& s = w.settlement(p.settlement);
+        Dictionary d;
+        d["id"] = (int64_t)p.settlement; d["name"] = S(theme::town(w, p.settlement)); d["slot"] = (int64_t)p.slot; d["founder"] = (int64_t)p.founder;
+        d["since"] = (int64_t)p.since; d["x"] = (int64_t)s.x; d["z"] = (int64_t)s.z;
+        d["homes"] = (int64_t)p.homes; d["hearth"] = p.hearth != 0; d["fenced"] = p.fenced != 0; d["road_m"] = (int64_t)p.road_m;
+        d["population"] = (int64_t)s.population; d["households"] = (int64_t)s.households.size();
+        d["came"] = (int64_t)p.came; d["left"] = (int64_t)p.left;
+        d["last_came"] = (int64_t)p.last_came; d["last_left"] = (int64_t)p.last_left; d["last_raid"] = (int64_t)p.last_raid; d["last_help"] = (int64_t)p.last_help;
+        d["safety"] = fxd(s.safety); d["unrest"] = fxd(s.unrest); d["prosperity"] = fxd(s.prosperity);
+        const double food = (double)(s.stock[chr::GOOD_STAPLE] + s.stock[chr::GOOD_FARE]) / 65536.0;
+        d["food"] = food; d["food_days"] = s.population ? food / (double)s.population : food / 4.0;   // an empty place: for the next four mouths
+        const chr::u8 n = chr::place_needs(w, p);
+        static const char* kNeed[] = {"hearth", "homes", "food", "safety", "road", "nobody"};
+        PackedStringArray needs;
+        for (int k = 0; k < 6; ++k) if (n & (1u << k)) needs.push_back(String(kNeed[k]));
+        d["needs"] = needs;
+        d["owner"] = (int64_t)s.owner; d["owner_name"] = s.owner ? S(theme::realm_name(w, s.owner)) : String();
+        d["levy_month"] = s.owner ? fxd(chr::realm_tax_rate(w, w.faction(s.owner))) * fxd(s.prosperity) * (double)s.population : 0.0;   // coin
+        d["levy_cp"] = (double)d["levy_month"] * (double)w.P.tax_cp_per_coin;
+        d["culture"] = (int64_t)s.culture;
+        Array hh;
+        for (chr::EntityId hid : s.households) {
+            const chr::Household& h = w.household(hid);
+            Dictionary e;
+            e["id"] = (int64_t)hid; e["good"] = String(theme::good_theme_id(h.good)); e["role"] = String(theme::role_name(h.role));
+            e["culture"] = (int64_t)h.culture;
+            Array ms;
+            for (const chr::Member& m : h.members) {
+                Dictionary md;
+                md["age"] = (int64_t)w.age_years(m.birth_tick); md["sex"] = (int64_t)m.sex; md["role"] = String(theme::role_name(m.role));
+                ms.push_back(md);
+            }
+            e["members"] = ms; e["reason"] = String("none"); e["from"] = (int64_t)0; e["from_name"] = String(); e["since"] = (int64_t)h.created;
+            for (const chr::Settler& st : p.settlers) if (st.household == hid) {
+                e["reason"] = String(chr::place_reason_token(st.reason)); e["from"] = (int64_t)st.from; e["from_name"] = S(theme::town(w, st.from));
+                e["since"] = (int64_t)st.tick; e["event"] = (int64_t)st.event;
+            }
+            hh.push_back(e);
+        }
+        d["people"] = hh;
+        out.push_back(d);
+    }
+    return out;
+}
+
 // ---- plots against a ruler (OP_P_PLOT, §20.12): submit journals the PlayerCommand; the reads are views ----
 bool Chronicle::submit_plot(int64_t actor_id, int64_t slot, int64_t action, int64_t target_id, int64_t amount_cp, int64_t client_seq) {
     if (!ok() || slot < 0 || slot > 254 || action <= chr::PA_NONE || action >= chr::PA_COUNT) return false;
@@ -1658,6 +1810,18 @@ Dictionary Chronicle::plot_state(int64_t actor_id) const {
     d["standing"] = fxd(chr::player_standing(w, (chr::EntityId)actor_id));
     d["realm"] = (int64_t)fid;
     d["release_tick"] = (int64_t)-1;
+    {   // the sentence of a plotter found out, its end and its ways out (players.cpp plot_doom)
+        static const char* kDoom[] = {"", "prison", "gallows", "exile"};
+        const chr::PlotDoom q = chr::plot_doom(w, (chr::EntityId)actor_id);
+        d["sentence"] = String(kDoom[q.kind & 3]);
+        if (q.kind) {
+            d["sentence_since"] = (int64_t)q.since; d["sentence_due"] = (int64_t)q.due;
+            d["sentence_realm"] = (int64_t)q.realm; d["sentence_realm_name"] = S(theme::realm_name(w, q.realm));
+            d["sentence_ruler_name"] = q.by && w.person_exists(q.by) ? S(theme::person_name(w, q.by)) : String();
+            d["ransom_cp"] = (int64_t)q.ransom; d["pardon_cp"] = (int64_t)q.pardon; d["escape"] = fxd(q.escape); d["plea"] = fxd(q.plea);
+            d["tried_escape"] = q.tried_escape; d["tried_plea"] = q.tried_plea; d["friends_asked"] = (int64_t)q.friends;
+        }
+    }
     for (size_t i = w.situations.size(); i-- > 0;) {
         const chr::Situation& s = w.situations[i];
         if (s.kind == chr::SK_PLOT && s.state != chr::SS_OPEN && (s.subjects[1] == (chr::EntityId)actor_id || s.subjects[2] == (chr::EntityId)actor_id)) {
@@ -1679,7 +1843,83 @@ Dictionary Chronicle::plot_state(int64_t actor_id) const {
     d["members"] = (int64_t)o.members; d["officers"] = (int64_t)o.officers; d["officers_in"] = (int64_t)o.officers_in;
     d["share"] = fxd(o.share); d["court"] = fxd(o.court); d["might"] = fxd(o.might); d["guard"] = fxd(o.guard);
     d["strike"] = fxd(o.strike); d["revolt"] = fxd(o.revolt); d["lands"] = o.lands;
+    // What a word in the ear tells (cloud U plot): how old it is, what the actor would suffer and be paid, whether its leader dares.
+    static const char* kFate[] = {"gallows", "prison", "exile"};
+    d["fate"] = String(kFate[chr::plot_fate(w, (chr::EntityId)actor_id, fid, o.leader == (chr::EntityId)actor_id)]);
+    d["reward"] = (int64_t)chr::plot_reward(w, (chr::EntityId)actor_id, fid); d["cp_per_unit"] = (int64_t)w.P.tax_cp_per_coin;
+    if (o.plot) {
+        const chr::Situation& s = w.situation(o.plot);
+        d["formed_tick"] = (int64_t)s.created; d["formed_event"] = (int64_t)s.event;
+        d["leak"] = fxd(chr::plot_leak(w, s));
+        // To the ruler it plots against the odds are its leader's (his own standing is no help to them).
+        if (f.leader == (chr::EntityId)actor_id && w.person_exists(o.leader)) d["strike"] = fxd(chr::plot_odds(w, o.leader, fid).strike);
+        d["dares"] = chr::leader_dares(w, (chr::EntityId)actor_id, fid, s);
+    }
     return d;
+}
+// The people of the plot in the actor's realm, its leader first: {person, name, role, office, residence, age, leader, player, family,
+// ruler_opinion, my_opinion, traits, why}. `why`: what each holds against the ruler, heaviest first, from their own memory (the Facts
+// their opinion is made of): {event, tick, kind, place, text, weight}.
+Array Chronicle::plot_people(int64_t actor_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::Person* me = w.find_person((chr::EntityId)actor_id);
+    const chr::EntityId fid = me ? me->liege : 0;
+    if (!fid || chr::id_type(fid) != chr::T_FACTION || chr::id_index(fid) >= w.factions.size() || !(w.faction(fid).flags & chr::FF_ALIVE)) return out;
+    const chr::Faction& f = w.faction(fid);
+    if (!f.plot) return out;
+    const chr::EntityId lead = w.situation(f.plot).wanting[0];
+    auto row = [&](const chr::Person& p) {
+        Dictionary d;
+        d["person"] = (int64_t)p.id; d["name"] = S(theme::person_name(w, p.id)); d["role"] = String(theme::role_name(p.role));
+        d["office"] = (int64_t)p.office; d["residence"] = (int64_t)p.residence; d["age"] = (int64_t)w.age_years(p.birth_tick);
+        d["leader"] = p.id == lead; d["player"] = (p.flags & chr::PF_PLAYER) != 0;
+        d["family"] = f.leader && (p.spouse == f.leader || p.parent == f.leader || w.person(f.leader).parent == p.id);
+        d["ruler_opinion"] = (int64_t)w.opinion(p, f.leader); d["my_opinion"] = (int64_t)w.opinion(p, (chr::EntityId)actor_id);
+        PackedInt32Array t;
+        for (int i = 0; i < chr::NUM_TRAITS; ++i) t.push_back(p.traits[i]);
+        d["traits"] = t;
+        std::vector<const chr::Fact*> bad;
+        for (const auto& x : p.facts) if (x.subject == f.leader && x.valence < 0) bad.push_back(&x);
+        auto weight = [](const chr::Fact& x) { return (int64_t)-x.valence * x.salience / 255; };
+        std::sort(bad.begin(), bad.end(), [&](const chr::Fact* a, const chr::Fact* b) { return weight(*a) != weight(*b) ? weight(*a) > weight(*b) : a->event < b->event; });
+        Array why;
+        for (const chr::Fact* x : bad) {
+            const chr::Event& e = w.event(x->event);
+            Dictionary q;
+            q["event"] = (int64_t)e.id; q["tick"] = (int64_t)e.tick; q["kind"] = (int64_t)e.kind; q["place"] = (int64_t)e.place;
+            q["place_name"] = e.place && chr::id_type(e.place) == chr::T_SETTLEMENT ? S(theme::town(w, e.place)) : String();
+            q["text"] = S(theme::describe(w, e)); q["weight"] = weight(*x);
+            why.push_back(q);
+        }
+        d["why"] = why;
+        out.push_back(d);
+    };
+    if (w.person_exists(lead)) row(w.person(lead));
+    w.each_faction_living(fid, [&](const chr::Person& p) { if ((p.flags & chr::PF_ALIVE) && p.plot == f.plot && p.id != lead) row(p); });
+    return out;
+}
+// Who would speak for a sentenced actor, the likeliest to be heard first, at most 8: {person, name, role, heard (0..1)}.
+Array Chronicle::plot_friends(int64_t actor_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::PlotDoom q = chr::plot_doom(w, (chr::EntityId)actor_id);
+    if (!q.kind) return out;
+    std::vector<std::pair<chr::fx, chr::EntityId>> v;
+    w.each_faction_living(q.realm, [&](const chr::Person& n) {
+        const chr::fx a = chr::friend_heard(w, (chr::EntityId)actor_id, n.id);
+        if (a > 0) v.push_back({a, n.id});
+    });
+    std::sort(v.begin(), v.end(), [](const auto& x, const auto& y) { return x.first != y.first ? x.first > y.first : x.second < y.second; });
+    for (size_t i = 0; i < v.size() && i < 8; ++i) {
+        Dictionary d;
+        d["person"] = (int64_t)v[i].second; d["name"] = S(theme::person_name(w, v[i].second)); d["role"] = String(theme::role_name(w.person(v[i].second).role));
+        d["heard"] = fxd(v[i].first);
+        out.push_back(d);
+    }
+    return out;
 }
 // Who an act can name, with the odds a player reads before acting: action 3 (back) lists the claimants, 4/5 (win) the
 // officers and notables of the realm in no plot. One row each, most willing first (ties by id), at most 64:
@@ -1697,7 +1937,8 @@ Array Chronicle::plot_targets(int64_t actor_id, int64_t action, int64_t amount_c
     w.each_faction_living(fid, [&](const chr::Person& n) {
         if (a == chr::PA_BACK ? !chr::plot_claimant_ok(w, fid, n.id) : !chr::plot_win_target_ok(w, fid, (chr::EntityId)actor_id, n.id)) return;
         if (a != chr::PA_BACK && !(n.flags & chr::PF_NOTABLE) && !n.office) return;
-        rows.push_back({chr::plot_approach_odds(w, (chr::EntityId)actor_id, fid, n.id, a, amount_cp).accept, n.id});
+        const chr::PlotApproach o = chr::plot_approach_odds(w, (chr::EntityId)actor_id, fid, n.id, a, amount_cp);
+        rows.push_back({w.faction(fid).leader == (chr::EntityId)actor_id ? o.tell : o.accept, n.id});      // a ruler asks who would tell him
     });
     std::sort(rows.begin(), rows.end(), [](const auto& x, const auto& y) { return x.first != y.first ? x.first > y.first : x.second < y.second; });
     for (size_t i = 0; i < rows.size() && i < 64; ++i) {
@@ -1872,6 +2113,11 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("submit_tax", "actor_id", "slot", "realm_id", "paid_cp", "outcome", "settlement_id", "client_seq"), &Chronicle::submit_tax);
     ClassDB::bind_method(D_METHOD("tax_rejections", "since_index"), &Chronicle::tax_rejections);
     ClassDB::bind_method(D_METHOD("realm_standing", "realm_id", "person_id"), &Chronicle::realm_standing);
+    // A player's place (OP_P_PLACE, §20.19; cloud-dg-hamlet).
+    ClassDB::bind_method(D_METHOD("submit_place", "actor_id", "slot", "place_id", "action", "args", "name", "client_seq"), &Chronicle::submit_place);
+    ClassDB::bind_method(D_METHOD("place_check", "actor_id", "place_id", "action", "args", "name"), &Chronicle::place_check);
+    ClassDB::bind_method(D_METHOD("place_rejections", "since_index"), &Chronicle::place_rejections);
+    ClassDB::bind_method(D_METHOD("get_places"), &Chronicle::get_places);
     // Plots against a ruler (OP_P_PLOT, §20.12; cloud-r-plot).
     ClassDB::bind_method(D_METHOD("submit_plot", "actor_id", "slot", "action", "target_id", "amount_cp", "client_seq"), &Chronicle::submit_plot);
     ClassDB::bind_method(D_METHOD("plot_check", "actor_id", "action", "target_id", "amount_cp"), &Chronicle::plot_check);
@@ -1884,6 +2130,12 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("submit_seat", "actor_id", "slot", "realm_id", "claimant_id", "cause_event", "client_seq"), &Chronicle::submit_seat);
     ClassDB::bind_method(D_METHOD("seat_check", "actor_id", "realm_id", "claimant_id"), &Chronicle::seat_check);
     ClassDB::bind_method(D_METHOD("seat_rejections", "since_index"), &Chronicle::seat_rejections);
+    // A town's common people and their promotion (JK_PROMOTE, §11.2; cloud-pr-anyone).
+    ClassDB::bind_method(D_METHOD("commoners", "settlement_id"), &Chronicle::commoners);
+    ClassDB::bind_method(D_METHOD("household_people", "household_id"), &Chronicle::household_people);
+    ClassDB::bind_method(D_METHOD("promote", "household_id", "member", "role"), &Chronicle::promote);
+    ClassDB::bind_method(D_METHOD("plot_people", "actor_id"), &Chronicle::plot_people);      // cloud U plot (appended)
+    ClassDB::bind_method(D_METHOD("plot_friends", "actor_id"), &Chronicle::plot_friends);
 }
 
 // ---- ChronicleView read-only facade (SIM_CONTRACT v0.4 §17.2) ----

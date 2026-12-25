@@ -114,6 +114,14 @@ func _run() -> void:
 	var v: LivingValley = p.v
 	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
 	pl.ensure_plan(v)
+	# The day's plan is kept while nothing it hangs on changes: it is the one made from nothing.
+	var fresh := ValleyPlaces.new().layout(v.world.landscape, v.session)
+	var same: bool = pl.layout(v.world.landscape, v.session) == fresh and (fresh["places"] as Array).size() > 5
+	(pl._lay_kept["places"] as Array)[0]["poi"] = "planted"
+	var seen: bool = pl.layout(v.world.landscape, v.session) != fresh
+	pl._lay_key = []
+	_gate("WC0b", same and seen and pl.layout(v.world.landscape, v.session) == fresh, "the kept plan of the valley's places is the one made from nothing; planted, a stale one is seen",
+		"%d places, %d nests" % [(fresh["places"] as Array).size(), (fresh["nests"] as Array).size()])
 
 	var mill := _place_of(pl, "windmill")
 	if await _open(p, pl, mill):

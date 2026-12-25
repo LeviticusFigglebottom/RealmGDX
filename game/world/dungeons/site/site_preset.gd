@@ -112,7 +112,7 @@ static func plan_of(D: Dictionary, record: Dictionary, knobs: Dictionary, RU: Di
 		seed = int(record.get("seed", 0)), kind = kind, style = String(K.style), poi = String(record.get("poi", "")),
 		origin_story = String(K.get("origin_story", record.get("origin_story", ""))), tier = tier,
 		size = String(D.get("size", SiteSize.band_of_tier(RU, tier))), danger = float(D.get("danger", (RU.tier_rules.danger_from_tier as Array)[tier - 1])),
-		biome = String(record.get("biome", "")), family = family, ambience = amb, entrance_piece = String(K.get("entrance", "")),
+		biome = String(record.get("biome", "")), family = family, ambience = amb, entrance_piece = SiteDungeonPlanner.entrance_of(TH, kind, "" if bool(record.get("first", false)) else String(record.get("poi", ""))),
 		era_layers = (D.get("era_layers", []) as Array).duplicate(true), faction = String(D.get("faction", "")),
 		knobs = knobs.duplicate(true), preset = String(D.get("id", "")), levels = [], links = [], mission = {}, occupants = {},
 		story = {}, stats = {}, digest = "", history_source = "authored",
@@ -619,7 +619,7 @@ static func choose(recs: Array, world_seed: int) -> Dictionary:
 ## How well preset `D` fits a site's record: 0 (never) .. 1 (always when it is the one drawn).
 static func fit(D: Dictionary, rec: Dictionary) -> float:
 	var P: Dictionary = D.get("place", {})
-	if P.is_empty() or String(rec.get("kind", "")) != "" or not (P.get("pois", []) as Array).has(String(rec.get("poi", ""))):
+	if P.is_empty() or (String(rec.get("kind", "")) != "" and not bool(rec.get("first", false))) or not (P.get("pois", []) as Array).has(String(rec.get("poi", ""))):
 		return 0.0
 	var t: Array = P.get("site_tiers", [1, 6])
 	if int(rec.get("tier", 1)) < int(t[0]) or int(rec.get("tier", 1)) > int(t[1]):

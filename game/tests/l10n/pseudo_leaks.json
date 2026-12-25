@@ -1,0 +1,30 @@
+{
+ "doc": "Plain English lines each screen still shows in the pseudo tongue (test_l10n_pseudo_screens): names, lines of data files, and words still in code. A number may only fall. Raised once, 24 December 2026, with next6, each added line read: CREDITS.md names the first game's sounds (2), the schema has a line for each new rule (5), the list of begun lives holds more people by name (10), a talk offers more to ask (3: rows of data/dialogue); none is written in code.",
+ "format": "realm-l10n-pseudo-leaks/1",
+ "plain_lines": {
+  "credits": 51,
+  "hub, character": 3,
+  "hub, chronicle": 5,
+  "hub, companions": 0,
+  "hub, council": 0,
+  "hub, crafting": 7,
+  "hub, crime": 0,
+  "hub, inventory": 4,
+  "hub, journal": 0,
+  "hub, map": 4,
+  "hub, market": 1,
+  "load journey": 0,
+  "new journey, advanced": 71,
+  "new journey, where you begin": 32,
+  "new journey, your realm": 44,
+  "settings, accessibility": 0,
+  "settings, audio": 0,
+  "settings, controls": 164,
+  "settings, display": 0,
+  "settings, gameplay": 0,
+  "talk": 17,
+  "title": 0,
+  "valley, hud": 3,
+  "valley, pause menu": 1
+ }
+}

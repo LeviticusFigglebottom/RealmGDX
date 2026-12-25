@@ -48,6 +48,7 @@ const SWIM_BED_Y_VOX := 6
 const SWIM_HEARTH_VOX := Vector3i(286, GROUND_Y + 1, 664)
 const DUNGEON_PORTAL_VOX := Vector3i(600, GROUND_Y + 1, 664)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _FallNetT := preload("res://actors/player/fall_net.gd")
 const _WaterStyleT := preload("res://rendering/water_style.gd")
 const _LandscapeBuilderT := preload("res://scenes/valley/valley_landscape_builder.gd")
@@ -138,6 +139,7 @@ var kill_y := -18.0
 
 var stream_col: RefCounted = null
 var fall_net: _FallNetT
+var earth: ValleyEarth = null          # lane DG: the ground hands have changed (it sets this while it lives)
 var nav: VoxelNav = null
 var water_field: SwimController.WaterField = null
 var dungeon_water_field: RefCounted = null
@@ -195,9 +197,12 @@ var respawns: int:
 signal ground_is_another
 signal arrival_held(body: Node3D, at: Vector3)
 signal arrival_released(body: Node3D, at: Vector3, corrected: bool)
+## Before the release of one who was moved: where he was bound, where he stands, and why (&"failed": that ground was given up; &"stuck":
+## nothing of it was finished for arrival_timeout_s).
+signal arrival_moved(body: Node3D, wanted: Vector3, to: Vector3, why: StringName)
 var built_hamlet_idx := 0            # which of the session's hamlets this world was built as (the hub with the region on)
 var hamlet_places: Array[Dictionary] = []   # region on: {idx, settlement_id, pos: Vector2, radius_m} per hamlet in the country
-var arrival_timeout_s := 60.0        # a held arrival whose ground has not come by then is set down on live ground
+var arrival_timeout_s := 60.0        # a held arrival is moved when nothing of its ground has been finished for so long (RegionPager.ground_work)
 var arrival_log: Array[String] = []  # one line per hold, release and correction
 var _holds := {}                     # instance id of the held body -> ArrivalHold
 var _hold_pin: _ArrivalPin = null
@@ -344,6 +349,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
 		var settle_in := SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
+		if session != null:
+			settle_in["country_rev"] = session.country_rev
 		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
 		if session != null:
 			SitePlansAhead.start(rplan, preload("res://core/journey_knobs.gd").overrides_of(session))
@@ -519,6 +526,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	if session != null and session.swim != null:
 		session.swim.water_query = query_water_y
 		session.swim.current_query = river_current
+		session.swim.drawn_ground = _drawn_ground_at
 	if build_visuals_enabled and DisplayServer.get_name() != "headless":
 		# The view from under the river: its murk, the shafts of light, silt drifting by the eye.
 		var under := Underwater.new()
@@ -724,8 +732,18 @@ func _populate_world_anchors_and_structures() -> void:
 	}
 
 
-## Authoritative walkable ground elevation at (x, z) across the 512 m x 512 m valley (including bridge deck!).
+## Authoritative walkable ground elevation at (x, z) across the 512 m x 512 m valley (including bridge deck!), with
+## what hands have dug away or heaped up there (lane DG).
 func ground_y_at(x: float, z: float) -> float:
+	if is_instance_valid(earth):
+		var ey := earth.changed_y(x, z)
+		if not is_nan(ey):
+			return ey
+	return natural_y_at(x, z)
+
+
+## `ground_y_at` as the world was made, whatever has been dug since.
+func natural_y_at(x: float, z: float) -> float:
 	if is_instance_valid(region) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
 		return region.ground_y(x, z)
 	if is_instance_valid(landscape):
@@ -754,6 +772,10 @@ func terrain_field_at(x: float, z: float) -> VoxelTerrainField:
 
 ## Top of the voxel ground (m) at (x, z): VoxelTerrainField.height_at, else the design's height.
 func terrain_y_at(x: float, z: float) -> float:
+	if is_instance_valid(earth):          # lane DG
+		var ey := earth.changed_y(x, z)
+		if not is_nan(ey):
+			return ey
 	var f := terrain_field_at(x, z)
 	if f != null:
 		return f.surface_at(x, z)
@@ -880,7 +902,7 @@ func get_district_at(pos: Vector3, prev: String = "") -> String:
 func _own_district(nm: String) -> String:
 	if built_hamlet_idx == 0 or settlement_name.strip_edges() == "" or not nm.begins_with(ValleyMap.HOME_NAME + " "):
 		return nm
-	return settlement_name if nm.ends_with(" Village") else "The country round %s" % settlement_name
+	return settlement_name if nm.ends_with(" Village") else ScreenWords.w("valley.world.the_country_round", {"settlement_name": settlement_name})
 
 
 func get_road_splines() -> Dictionary:
@@ -1054,6 +1076,10 @@ class ArrivalHold extends RefCounted:
 	var t := 0.0
 	var corrected := false
 	var t_ground := 0.0                  # how long its ground has been live
+	var done := 0                        # what of its ground was finished at the last look, and how long nothing has been since
+	var still := 0.0
+	var moved := &""                     # why it does not wait where it was bound any more, and where that was
+	var bound := Vector3.ZERO
 	var net := false                     # a FallNet rescue: the net keeps its own notes
 
 
@@ -1212,7 +1238,7 @@ func dungeon_entry(slot: int) -> Transform3D:
 func ground_live_at(x: float, z: float) -> bool:
 	if region == null or _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
 		return true
-	return region.collision_live(x, z)
+	return region.collision_live(x, z) and (not is_instance_valid(earth) or earth.ready_at(Vector3(x, 0.0, z)))   # lane DG: dug ground is open
 
 
 ## True where there is, or can come to be, ground: Belorgard, or an open page inside the playable country (the
@@ -1320,6 +1346,20 @@ func houses_stand(p: Vector3) -> bool:
 	return region == null or in_dungeon(p) or region.houses_stand(p)
 
 
+## The loading card's line for one who is held: that the land is still being laid, then what houses are still to come.
+func arrival_words(body: Node3D) -> String:
+	var h := _hold_of(body)
+	if h == null or region == null or in_dungeon(h.at):
+		return ""
+	if _ground_live_round(h.at.x, h.at.z):
+		return houses_words(h.at)
+	if h.moved != &"":
+		return ScreenWords.w("valley.world.the_ground_there_would_not_hold")
+	if not bool(region.ground_work(h.at)["land"]):
+		return ScreenWords.w("valley.world.the_land_there_is_still_being")
+	return ScreenWords.w("valley.world.the_hills_stand_and_the_last")
+
+
 ## The loading card's line while the houses round `p` are still to come ("" when none are), in the world's words.
 func houses_words(p: Vector3) -> String:
 	var w: Dictionary = region.houses_to_come(p) if region != null and not in_dungeon(p) else {}
@@ -1327,10 +1367,10 @@ func houses_words(p: Vector3) -> String:
 		return ""
 	var there := String(w["name"])
 	if not bool(w["near"]):
-		return "Far roofs rise along the skyline%s." % (", those of %s first" % there if there != "" else "")
+		return ScreenWords.w("valley.world.far_roofs_rise_along_the", {"there": (ScreenWords.w("valley.world.those_of_first", {"there": there}) if there != "" else "")})
 	if int(w["done"]) >= int(w["of"]):
-		return "%s: the last doors are hung." % (there if there != "" else "Close by")
-	return "%s is being raised: %d of %d kinds of building have their timbers up." % [there if there != "" else "What stands close by", w["done"], w["of"]]
+		return ScreenWords.w("valley.world.the_last_doors_are_hung", {"there": (there if there != "" else ScreenWords.w("valley.world.close_by"))})
+	return ScreenWords.w("valley.world.is_being_raised_of_kinds_of", {"there": there if there != "" else ScreenWords.w("valley.world.what_stands_close_by"), "done": int(w["done"]), "of": int(w["of"])})
 
 
 ## True while `body` (or the mount under it) waits for its ground.
@@ -1485,7 +1525,33 @@ func _release(h: ArrivalHold, to: Vector3, corrected: bool) -> void:
 	if who.has_method(&"reset_physics_interpolation"):
 		who.reset_physics_interpolation()
 	_arrival_note("%s set down at %s after %.1f s%s" % [who.name, _FallNetT.pos_str(to), h.t, " (not where it was bound)" if corrected else ""])
+	if h.moved != &"":
+		arrival_moved.emit(who, h.bound, to, h.moved)
 	arrival_released.emit(who, to, corrected or h.corrected)
+
+
+## The ground a held arrival waits for is not coming. The nearest firm ground, if it is close; else he waits once more, at the nearest
+## place that can still be built; and if that does not come either, the nearest firm ground wherever it is. So no wait is without an end.
+func _move_on(h: ArrivalHold, why: StringName) -> void:
+	var who := (h.rider if h.rider != null else h.body).name
+	var live := nearest_live_ground(h.at)
+	var other := region.nearest_sound(h.at, ground_can_be_at) if h.moved == &"" else Vector2.INF
+	if h.moved == &"":
+		h.moved = why
+		h.bound = h.at
+	_arrival_note("the ground at %s %s (%.0f s in all)" % [_FallNetT.pos_str(h.at), "was given up" if why == &"failed" else "stood still for %.0f s" % h.still, h.t])
+	var away := Vector2(live.x - h.at.x, live.z - h.at.z).length()
+	if other == Vector2.INF or away <= other.distance_to(Vector2(h.at.x, h.at.z)):
+		_arrival_note("%s goes to the nearest live ground, %.0f m off" % [who, away])
+		_release(h, live, true)
+		return
+	h.want = Vector3(other.x, ground_y_at(other.x, other.y) + ARRIVAL_LIFT, other.y)
+	h.at = h.want
+	h.done = 0
+	h.still = 0.0
+	h.t_ground = 0.0
+	_pin(h)
+	_arrival_note("%s waits at %s instead" % [who, _FallNetT.pos_str(h.at)])
 
 
 func _tick_holds(dt: float) -> void:
@@ -1510,11 +1576,14 @@ func _tick_holds(dt: float) -> void:
 					if h.body is CharacterBody3D:
 						(h.body as CharacterBody3D).velocity = Vector3.ZERO
 				continue
-			_release(h, Vector3(h.want.x, maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), false)
-		elif h.t >= arrival_timeout_s:
-			var to := nearest_live_ground(h.at)
-			_arrival_note("the ground at %s did not come in %.0f s; %s goes to the nearest live ground" % [_FallNetT.pos_str(h.at), h.t, (h.rider if h.rider != null else h.body).name])
-			_release(h, to, true)
+			var under := is_instance_valid(earth) and h.want.y < gy and earth.dug_at(h.want)      # lane DG: into his own cellar, not onto its roof
+			_release(h, Vector3(h.want.x, h.want.y if under else maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), h.moved != &"")
+			continue
+		var work := region.ground_work(h.at)
+		h.still = 0.0 if int(work["done"]) > h.done else h.still + dt
+		h.done = maxi(h.done, int(work["done"]))
+		if bool(work["failed"]) or h.still >= arrival_timeout_s:
+			_move_on(h, &"failed" if bool(work["failed"]) else &"stuck")
 		else:
 			h.at.y = maxf(h.at.y, gy + ARRIVAL_LIFT)   # the page's own cells may stand a little above the design
 			if h.rider == null:
@@ -1556,6 +1625,7 @@ func _adopt_plan_roster() -> void:
 			d["culture"] = String(rec["culture"])
 		src.append(d)
 	session.valley_map.adopt_plan(src, session.chronicle, session.structure_states)
+	session.valley_map.ways_m = RoadWays.between(region.design.plan, float(ValleyRoadTravel.cfg("way").get("off_road", 1.4)))      # cloud W: a trip is as long as the ground is
 
 
 ## Which of the session's hamlets a world position is in or nearest to. In the country that is read off the position
@@ -1587,6 +1657,39 @@ func hamlet_arrival(idx: int) -> Vector3:
 	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
 
 
+## What the home land here is: its seed and number. The same object holds another journey's after a load.
+func home_ground() -> Vector2i:
+	return _home_ground
+
+
+static var planted_one_town := false      # a planted fault for tests/country: Belorgard is the only town there is, as it was
+
+
+## Metres past the last houses of the nearest other town of the country, 0 among them; INF where the journey has none. Belorgard's own
+## streets are each rule's own radius round its middle: who asks "is he in a town" asks both.
+func past_towns(p: Vector3) -> float:
+	var out := INF
+	if planted_one_town:
+		return out
+	for h: Dictionary in hamlet_places:
+		if (h["pos"] as Vector2).length() > 1.0:
+			out = minf(out, maxf(0.0, (h["pos"] as Vector2).distance_to(Vector2(p.x, p.z)) - float(h["radius_m"])))
+	return out
+
+
+## Where somebody who finds a beaten man at `p` brings him: the green of Belorgard, or the way in of the town of the country he lies
+## nearer to. (Struck down a field before the third town of the land he used to wake on Belorgard's green, half the country away.)
+func nearest_haven(p: Vector3) -> Vector3:
+	var best := player_spawn
+	if planted_one_town:
+		return best
+	for h: Dictionary in hamlet_places:
+		var at := hamlet_arrival(int(h["idx"])) if int(h["idx"]) != built_hamlet_idx else player_spawn
+		if at.is_finite() and Vector2(at.x - p.x, at.z - p.z).length() < Vector2(best.x - p.x, best.z - p.z).length():
+			best = at
+	return best
+
+
 ## cloud F (SETTLEMENTS.md step 6): where a new journey starts when New Journey's `start.place` asks for one of the
 ## region's settlements: "" or "hub" is Belorgard (Vector3.INF: the usual spawn), "hamlet_N" a plan hamlet's id,
 ## "any" a settlement chosen by the seed. The traveller arrives on the settlement's road, looking in.
@@ -1608,6 +1711,11 @@ func start_place() -> Vector3:
 func place_of(settlement_id: int, person_id := 0, hour := -1.0) -> Vector3:
 	if region == null or region.design == null:
 		return Vector3.INF
+	# Lane N: whoever walks there keeps the hours of his house and of the town's day; the plain plan is for a world without its people.
+	var people := SettlementCrowd.of_world(self) if person_id != 0 else null
+	var there := people.whereabouts(settlement_id, person_id, hour) if people != null else {}
+	if not there.is_empty():
+		return Vector3((there["pos"] as Vector2).x, float(there["y"]), (there["pos"] as Vector2).y)
 	var notables: Array = []
 	if session != null and session.get("chronicle") is Object and (session.get("chronicle") as Object).has_method(&"get_notables"):
 		notables = (session.get("chronicle") as Object).call(&"get_notables", 0)
@@ -1733,7 +1841,7 @@ func out_of_world(w: Vector3) -> String:
 		if not region.ground_live(w.x, w.z):
 			return "in country that is not loaded"
 		terr_y = region.ground_y(w.x, w.z)
-	if w.y < terr_y - 2.0:
+	if w.y < terr_y - 2.0 and not (is_instance_valid(earth) and earth.dug_at(w)):   # lane DG: a man in his own cellar is not lost
 		return "%.2f m under ground" % (terr_y - w.y)
 	return ""
 
@@ -1746,6 +1854,7 @@ func spot_ok(w: Vector3) -> bool:
 
 const LEVEL_RING := 6                  # firm spots remembered a body ...
 const LEVEL_STEP_M := 0.75             # ... this far apart
+static var planted_guard := false      # tests only: a climber is taken for one who fell
 var level_rescues := 0                 # bodies put back into their level (tests want none from walking)
 var _firm := {}                        # body instance id -> {ring: Array[Vector3], at, slot, last_put, frames}
 
@@ -1780,6 +1889,8 @@ func _keep_in_level(a: CharacterBody3D) -> void:
 		_firm[id] = k
 	k.at = at
 	k.frames = int(k.frames) + 1
+	if a.get(&"on_line") != null and not planted_guard:
+		return                             # on a ladder: its shaft goes down out of the level, and his hands hold him
 	var ring: Array[Vector3] = k.ring
 	var why := level_out_reason(at)
 	if why == "":
@@ -1816,7 +1927,7 @@ func _physics_process(dt: float) -> void:
 			if in_dungeon(at):
 				_keep_in_level(a)
 				continue
-			if region != null and at.is_finite() and ground_can_be_at(at.x, at.z) and not ground_live_at(at.x, at.z):
+			if region != null and at.is_finite() and ground_can_be_at(at.x, at.z) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(at.x, at.z)) and not region.collision_live(at.x, at.z):   # lane DG: the block itself; a man whose own spade has a plot opening under him is not held
 				arrive(a, at)                # set down by a direct write where the ground is still to come: held, not thrown back
 				continue
 			fall_net.check(a)
@@ -1824,9 +1935,22 @@ func _physics_process(dt: float) -> void:
 
 # ===================================================================== Unified Water Query (River/Millpond + Dungeon)
 
+## The ground as its blocks are drawn (SwimController.drawn_ground); -INF outside the valley.
+func _drawn_ground_at(x: float, z: float) -> float:
+	return landscape.sample_grid_height(x, z) if is_instance_valid(landscape) and _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)) else -INF
+
+
 ## Unified water surface query across the entire Valley River, Millpond & Flooded Reliquary dungeon!
 func query_water_y(w_pos: Vector3) -> float:
 	if not w_pos.is_finite() or (ice != null and ice.covers(w_pos)):
+		return -INF
+	var dw := EarthWaysDitch.water_y(self, w_pos.x, w_pos.z)   # lane DG ways: a ditch the river has found
+	return dw if dw > -INF and not in_dungeon(w_pos) else natural_water_y(w_pos)
+
+
+## `query_water_y` as the world was made, without the water in dug ground.
+func natural_water_y(w_pos: Vector3) -> float:
+	if not w_pos.is_finite():
 		return -INF
 	if in_dungeon(w_pos):
 		var dslot := dungeon_slot_at(w_pos)
@@ -2279,6 +2403,8 @@ func settled_at_barrow(pos: Vector3) -> Vector3:
 ## and he would be in the earth or hang in the air. Then the nearest place to stand, two metres off at most. A swimmer swims on.
 ## Only for a save from an older ground (ValleySession.GROUND_REV).
 func settled(pos: Vector3) -> Vector3:
+	if region != null and pos.is_finite() and not in_dungeon(pos) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z)):
+		return _settled_in_country(pos)
 	if not from_older_ground() or landscape == null or in_dungeon(pos):
 		return pos
 	if in_barrow_before_stair(pos):
@@ -2299,6 +2425,66 @@ func settled(pos: Vector3) -> Vector3:
 				if is_walkable(p) and (p.y > water_level or not dry):
 					return p + Vector3.UP * 0.05
 	return Vector3(pos.x, g + 0.05, pos.z)
+
+
+const COUNTRY_LOOK_M := 24.0              # so far round a place in the country new ground is looked for, before a road is taken
+
+## `settled` for the open country, whose shape has a number of its own (RegionDesign.VERSION, ValleySession.saved_country_shape). Where the
+## ground is no longer what it was, he is stood on it as it is now: never in the earth, in the air, in deep water or in a hollow
+## his horse has no way out of. A swimmer swims on.
+func _settled_in_country(pos: Vector3) -> Vector3:
+	var d: RegionDesign = region.design
+	if session == null or not d.moved_since(pos.x, pos.z, session.saved_country_shape):
+		return pos
+	var g: float = region.ground_y(pos.x, pos.z)
+	var w: float = d.water_at(pos.x, pos.z)
+	if absf(pos.y - g) <= 0.35 and _way_off(pos) or g < w - 0.85 and pos.y > g - 0.25 and pos.y < w + 0.1:
+		return pos
+	for r: float in [0.0, 1.0, 2.0, 3.0, 4.5, 6.0, 9.0, 12.0, 17.0, COUNTRY_LOOK_M]:
+		for k in (1 if r == 0.0 else 16):
+			var p := pos + Vector3(cos(TAU * k / 16.0), 0.0, sin(TAU * k / 16.0)) * r
+			p.y = region.ground_y(p.x, p.z)
+			if bool(d.sample_biome(p.x, p.z).get("building_clear", true)) and _way_off(p):
+				return p + Vector3.UP * 0.05
+	var road := WildCountry.road_point(WildCountry.RegionTerrain.new(d, []).roads(), Vector2(pos.x, pos.z))
+	return Vector3(road.x, region.ground_y(road.x, road.y) + 0.05, road.y)
+
+
+## Whether one who stands at `p` in the country can go from there, on foot or on a horse: from square to square of a metre over ground
+## that neither climbs like a wall nor drops like one nor lies under deep water, till he is well away. By the heights alone, for no
+## page need stand yet.
+func _way_off(p: Vector3) -> bool:
+	const AWAY := 14
+	var o := Vector2(p.x, p.z)
+	var hs := {}
+	var h := func(c: Vector2i) -> float:              # -INF where he cannot stand
+		if not hs.has(c):
+			var q := o + Vector2(c) * 0.5
+			var y: float = region.ground_y(q.x, q.y)
+			hs[c] = y if y > region.design.water_at(q.x, q.y) - 0.85 else -INF
+		return hs[c]
+	if not is_finite(h.call(Vector2i.ZERO)):
+		return false
+	var seen := {Vector2i.ZERO: true}
+	var q: Array[Vector2i] = [Vector2i.ZERO]
+	var at := 0
+	while at < q.size():
+		var c := q[at]
+		at += 1
+		if maxi(absi(c.x), absi(c.y)) >= AWAY * 2:
+			return true
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var e := c + d * 2
+			if seen.has(e):
+				continue
+			var a: float = h.call(c)
+			var m: float = h.call(c + d)
+			var b: float = h.call(e)
+			if m - a > 0.5 or b - m > 0.5 or a - m > 1.1 or m - b > 1.1 or not is_finite(m) or not is_finite(b):
+				continue
+			seen[e] = true
+			q.append(e)
+	return false
 
 
 ## `pos` is a place in the barrow's mouth from before its stair was dug.

@@ -11,6 +11,7 @@ extends Control
 ## Per player_slot; no singletons. It never writes Input.mouse_mode. Works with prefs == null (graphics quality,
 ## frame limit, camera view and text size still act on the scene; nothing is saved).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const UiWindow := preload("res://ui/kit/ui_window.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
@@ -23,11 +24,11 @@ const MAX_SIZE := Vector2(1040, 760)
 const SAVE_DELAY_S := 0.6
 
 const TABS: Array[Dictionary] = [
-	{"id": "display", "text": "Display & Graphics"},
-	{"id": "audio", "text": "Audio"},
-	{"id": "controls", "text": "Controls"},
-	{"id": "accessibility", "text": "Accessibility"},
-	{"id": "gameplay", "text": "Gameplay"},
+	{"id": "display", "text": "settings.display_graphics"},
+	{"id": "audio", "text": "settings.tab_audio"},
+	{"id": "controls", "text": "settings.tab_controls"},
+	{"id": "accessibility", "text": "settings.tab_accessibility"},
+	{"id": "gameplay", "text": "settings.tab_gameplay"},
 ]
 ## Schema group -> tab. A group that is not listed goes to Gameplay.
 const GROUP_TABS := {
@@ -42,131 +43,131 @@ const GROUP_TABS := {
 }
 const TAB_ALIASES := {"graphics": "display", "video": "display", "input": "controls", "save": "gameplay"}
 const GROUP_HEADERS := {
-	"display": "Display",
-	"camera": "Camera",
-	"audio": "Volume",
-	"input": "Mouse, Controller and Hold Toggles",
-	"gameplay": "Combat and Presentation",
-	"accessibility": "Readability",
-	"save": "Autosave",
-	"records": "Play Log",
+	"display": "settings.tab_display",
+	"camera": "settings.camera",
+	"audio": "settings.volume",
+	"input": "settings.mouse_controller_and_hold",
+	"gameplay": "settings.combat_and_presentation",
+	"accessibility": "settings.readability",
+	"save": "settings.autosave",
+	"records": "settings.play_log",
 }
 const PREF_LABELS := {
-	"audio.master_volume": "Master Volume",
-	"audio.music_volume": "Music Volume",
-	"audio.sfx_volume": "Sound Effects Volume",
-	"audio.voice_volume": "Voice Volume",
-	"audio.ambience_volume": "World Ambience Volume",
-	"input.mouse_sensitivity": "Mouse Sensitivity",
-	"input.invert_y": "Invert Look Up and Down",
-	"input.gamepad_deadzone": "Controller Stick Deadzone",
-	"input.toggle_sprint": "Toggle Sprint",
-	"input.toggle_crouch": "Toggle Crouch",
-	"input.toggle_attack": "Toggle Heavy Attack",
-	"input.toggle_block": "Toggle Guard",
-	"input.toggle_yield": "Toggle Surrender",
-	"input.toggle_spell_radial": "Toggle Spell Wheel",
-	"camera.perspective": "Camera View",
-	"camera.fov_deg": "First-Person Field of View",
-	"camera.head_bob": "First-Person Walk Bob",
-	"camera.fp_weapon_distance": "First-Person Weapon Distance",
-	"camera.tp_fov_deg": "Third-Person Field of View",
-	"camera.tp_shoulder_offset_m": "Shoulder Offset",
-	"camera.tp_distance_m": "Camera Distance",
-	"camera.lock_on_toggle": "Toggle Target Lock",
-	"gameplay.aim_assist": "Aim Assist",
-	"gameplay.quest_marks": "Quest Marks",
-	"display.render_distance": "Draw Distance",
-	"display.window_mode": "Window Mode",
-	"display.vsync": "Vertical Sync",
-	"display.ui_scale": "Interface Scale",
-	"accessibility.text_size": "Text Size",
-	"accessibility.motion_reduction": "Reduce Camera Motion",
-	"accessibility.subtitles": "Dialogue Subtitles",
-	"accessibility.bark_captions": "Ambient Voice Captions",
-	"accessibility.caption_speaker_names": "Show Speaker Names",
-	"accessibility.colour_blind_cues": "Colour-Vision Cues",
-	"gameplay.combat_style": "Melee Combat Style",
-	"gameplay.directional_assist": "Guard Turns By Itself",
-	"gameplay.always_on_guard": "Always On Guard",
-	"gameplay.guard_linger_s": "Stay On Guard After a Fight",
-	"gameplay.gore": "Blood and Gore",
-	"save.autosave_slots": "Autosaves Kept",
-	"save.autosave_interval_min": "Timed Autosave",
-	"save.autosave_min_gap_s": "Shortest Gap Between Autosaves",
-	"save.autosave_on_travel": "Autosave After Travel",
-	"save.autosave_on_sleep": "Autosave After Resting",
-	"save.autosave_on_dungeon_entry": "Autosave Before Dungeons",
-	"records.play_log": "Keep a Play Log",
+	"audio.master_volume": "settings.audio_master",
+	"audio.music_volume": "settings.audio_music",
+	"audio.sfx_volume": "settings.sound_effects_volume",
+	"audio.voice_volume": "settings.audio_voice",
+	"audio.ambience_volume": "settings.world_ambience_volume",
+	"input.mouse_sensitivity": "settings.input_sensitivity",
+	"input.invert_y": "settings.invert_look_up_and_down",
+	"input.gamepad_deadzone": "settings.controller_stick_deadzone",
+	"input.toggle_sprint": "settings.toggle_sprint",
+	"input.toggle_crouch": "settings.toggle_crouch",
+	"input.toggle_attack": "settings.toggle_heavy_attack",
+	"input.toggle_block": "settings.toggle_guard",
+	"input.toggle_yield": "settings.toggle_surrender",
+	"input.toggle_spell_radial": "settings.toggle_spell_wheel",
+	"camera.perspective": "settings.camera_view",
+	"camera.fov_deg": "settings.first_person_field_of_view",
+	"camera.head_bob": "settings.first_person_walk_bob",
+	"camera.fp_weapon_distance": "settings.first_person_weapon_distance",
+	"camera.tp_fov_deg": "settings.third_person_field_of_view",
+	"camera.tp_shoulder_offset_m": "settings.shoulder_offset",
+	"camera.tp_distance_m": "settings.camera_distance",
+	"camera.lock_on_toggle": "settings.toggle_target_lock",
+	"gameplay.aim_assist": "settings.aim_assist",
+	"gameplay.quest_marks": "settings.quest_marks",
+	"display.render_distance": "settings.draw_distance",
+	"display.window_mode": "settings.display_window_mode",
+	"display.vsync": "settings.vertical_sync",
+	"display.ui_scale": "settings.interface_scale",
+	"accessibility.text_size": "settings.text_size",
+	"accessibility.motion_reduction": "settings.reduce_camera_motion",
+	"accessibility.subtitles": "settings.access_subtitles",
+	"accessibility.bark_captions": "settings.ambient_voice_captions",
+	"accessibility.caption_speaker_names": "settings.show_speaker_names",
+	"accessibility.colour_blind_cues": "settings.colour_vision_cues",
+	"gameplay.combat_style": "settings.melee_combat_style",
+	"gameplay.directional_assist": "settings.guard_turns_by_itself",
+	"gameplay.always_on_guard": "settings.always_on_guard",
+	"gameplay.guard_linger_s": "settings.stay_on_guard_after_a_fight",
+	"gameplay.gore": "settings.blood_and_gore",
+	"save.autosave_slots": "settings.autosaves_kept",
+	"save.autosave_interval_min": "settings.timed_autosave",
+	"save.autosave_min_gap_s": "settings.shortest_gap_between_autosaves",
+	"save.autosave_on_travel": "settings.autosave_after_travel",
+	"save.autosave_on_sleep": "settings.autosave_after_resting",
+	"save.autosave_on_dungeon_entry": "settings.autosave_before_dungeons",
+	"records.play_log": "settings.keep_a_play_log",
 }
 const PREF_DOCS := {
-	"audio.master_volume": "Everything you hear, all at once.",
-	"audio.music_volume": "Tavern lutes, travelling airs and battle themes.",
-	"audio.sfx_volume": "Footsteps, steel, hearths and the sounds of these menus.",
-	"audio.voice_volume": "Spoken dialogue and the voices of townsfolk.",
-	"audio.ambience_volume": "Wind, rain, birdsong and room tone.",
-	"input.mouse_sensitivity": "How quickly the view turns when the mouse moves.",
-	"input.invert_y": "Push forward to look down, for mouse and controller.",
-	"input.gamepad_deadzone": "Ignores slight thumbstick drift near the centre.",
-	"input.toggle_sprint": "Press once to sprint instead of holding.",
-	"input.toggle_crouch": "Press once to crouch instead of holding.",
-	"input.toggle_attack": "Press once to charge a heavy strike instead of holding.",
-	"input.toggle_block": "Press once to raise or lower your guard.",
-	"input.toggle_yield": "Press once to offer surrender instead of holding.",
-	"input.toggle_spell_radial": "Press once to open or close the spell wheel.",
-	"camera.perspective": "Through your own eyes, or from over the shoulder.",
-	"camera.fov_deg": "How wide the view is through your own eyes. 55 to 110 degrees.",
-	"camera.head_bob": "A slight sway with each step in first person.",
-	"camera.fp_weapon_distance": "Sets your hands and weapon further from the eye, so they take up less of the view.",
-	"camera.tp_fov_deg": "How wide the view is from behind your hero. 40 to 70 degrees.",
-	"camera.tp_shoulder_offset_m": "Sets the camera to the left or right of your hero. Zero is centred.",
-	"camera.tp_distance_m": "How far behind your hero the camera sits. The mouse wheel changes it too.",
-	"camera.lock_on_toggle": "Press once to lock onto a foe. Off: the lock holds only while the key is held.",
-	"gameplay.quest_marks": "Shows where the quest you follow leads, on the compass and at the place itself.",
-	"gameplay.aim_assist": "Nudges arrows and bolts toward a foe near the crosshair. The view never turns.",
-	"display.render_distance": "How far terrain and landmarks are drawn.",
-	"display.window_mode": "Windowed, borderless fullscreen or exclusive fullscreen.",
-	"display.vsync": "Matches frames to the monitor so the picture does not tear.",
-	"display.ui_scale": "Size of menus, banners and their words.",
-	"accessibility.text_size": "Text in books, dialogue and menus. 85% to 175%.",
-	"accessibility.motion_reduction": "Softens camera shake, sprint zoom and walking sway.",
-	"accessibility.subtitles": "Shows what is said in dialogue and narration.",
-	"accessibility.bark_captions": "Short captions for nearby remarks and alarms.",
-	"accessibility.caption_speaker_names": "Names who is speaking in each caption.",
-	"accessibility.colour_blind_cues": "Adds shapes and symbols wherever colour carries meaning.",
-	"gameplay.combat_style": "Simple: tap light, hold heavy. Directional: aim swings with the mouse.",
-	"gameplay.directional_assist": "Directional melee: how often a guard on the wrong side still meets the blow.",
-	"gameplay.always_on_guard": "Keep your weapon raised at all times. Off: it is carried relaxed until a fight is near.",
-	"gameplay.guard_linger_s": "How long the weapon stays raised after the last sign of a fight.",
-	"gameplay.gore": "How much blood and grim dressing a fight leaves behind.",
-	"save.autosave_slots": "How many rotating autosaves each journey keeps.",
-	"save.autosave_interval_min": "Minutes between timed autosaves. Zero turns them off.",
-	"save.autosave_min_gap_s": "The least time between two automatic saves.",
-	"save.autosave_on_travel": "Save on arriving in a new settlement.",
-	"save.autosave_on_sleep": "Save after resting at an inn or hearth.",
-	"save.autosave_on_dungeon_entry": "Save before going down into a crypt or barrow.",
-	"records.play_log": "Writes down how long you played, the fights you lost, what money you had over time, and how soon the world answered something you did. No names. It stays on this machine: the game never sends it anywhere.",
+	"audio.master_volume": "settings.everything_you_hear_all_at_once",
+	"audio.music_volume": "settings.tavern_lutes_travelling_airs",
+	"audio.sfx_volume": "settings.footsteps_steel_hearths_and_the",
+	"audio.voice_volume": "settings.spoken_dialogue_and_the_voices",
+	"audio.ambience_volume": "settings.wind_rain_birdsong_and_room",
+	"input.mouse_sensitivity": "settings.how_quickly_the_view_turns_when",
+	"input.invert_y": "settings.push_forward_to_look_down_for",
+	"input.gamepad_deadzone": "settings.ignores_slight_thumbstick_drift",
+	"input.toggle_sprint": "settings.press_once_to_sprint_instead_of",
+	"input.toggle_crouch": "settings.press_once_to_crouch_instead_of",
+	"input.toggle_attack": "settings.press_once_to_charge_a_heavy",
+	"input.toggle_block": "settings.press_once_to_raise_or_lower",
+	"input.toggle_yield": "settings.press_once_to_offer_surrender",
+	"input.toggle_spell_radial": "settings.press_once_to_open_or_close_the",
+	"camera.perspective": "settings.through_your_own_eyes_or_from",
+	"camera.fov_deg": "settings.how_wide_the_view_is_through",
+	"camera.head_bob": "settings.a_slight_sway_with_each_step_in",
+	"camera.fp_weapon_distance": "settings.sets_your_hands_and_weapon",
+	"camera.tp_fov_deg": "settings.how_wide_the_view_is_from",
+	"camera.tp_shoulder_offset_m": "settings.sets_the_camera_to_the_left_or",
+	"camera.tp_distance_m": "settings.how_far_behind_your_hero_the",
+	"camera.lock_on_toggle": "settings.press_once_to_lock_onto_a_foe",
+	"gameplay.quest_marks": "settings.shows_where_the_quest_you",
+	"gameplay.aim_assist": "settings.nudges_arrows_and_bolts_toward",
+	"display.render_distance": "settings.how_far_terrain_and_landmarks",
+	"display.window_mode": "settings.windowed_borderless_fullscreen",
+	"display.vsync": "settings.matches_frames_to_the_monitor",
+	"display.ui_scale": "settings.size_of_menus_banners_and_their",
+	"accessibility.text_size": "settings.text_in_books_dialogue_and",
+	"accessibility.motion_reduction": "settings.softens_camera_shake_sprint",
+	"accessibility.subtitles": "settings.shows_what_is_said_in_dialogue",
+	"accessibility.bark_captions": "settings.short_captions_for_nearby",
+	"accessibility.caption_speaker_names": "settings.names_who_is_speaking_in_each",
+	"accessibility.colour_blind_cues": "settings.adds_shapes_and_symbols",
+	"gameplay.combat_style": "settings.simple_tap_light_hold_heavy",
+	"gameplay.directional_assist": "settings.directional_melee_how_often_a",
+	"gameplay.always_on_guard": "settings.keep_your_weapon_raised_at_all",
+	"gameplay.guard_linger_s": "settings.how_long_the_weapon_stays",
+	"gameplay.gore": "settings.how_much_blood_and_grim",
+	"save.autosave_slots": "settings.how_many_rotating_autosaves",
+	"save.autosave_interval_min": "settings.minutes_between_timed_autosaves",
+	"save.autosave_min_gap_s": "settings.the_least_time_between_two",
+	"save.autosave_on_travel": "settings.save_on_arriving_in_a_new",
+	"save.autosave_on_sleep": "settings.save_after_resting_at_an_inn_or",
+	"save.autosave_on_dungeon_entry": "settings.save_before_going_down_into_a",
+	"records.play_log": "settings.writes_down_how_long_you_played",
 }
 const ENUM_LABELS := {
-	"first_person": "First Person",
-	"third_person": "Third Person",
-	"windowed": "Windowed",
-	"borderless": "Borderless Fullscreen",
-	"fullscreen": "Fullscreen",
-	"off": "Off",
-	"deuteranopia": "Deuteranopia",
-	"protanopia": "Protanopia",
-	"tritanopia": "Tritanopia",
-	"high_contrast_symbols": "High-Contrast Symbols",
-	"simple": "Simple",
-	"directional": "Directional",
-	"low": "Low",
-	"full": "Full",
+	"first_person": "settings.first_person",
+	"third_person": "settings.third_person",
+	"windowed": "settings.windowed",
+	"borderless": "settings.borderless_fullscreen",
+	"fullscreen": "settings.fullscreen",
+	"off": "settings.off",
+	"deuteranopia": "settings.deuteranopia",
+	"protanopia": "settings.protanopia",
+	"tritanopia": "settings.tritanopia",
+	"high_contrast_symbols": "settings.high_contrast_symbols",
+	"simple": "settings.simple",
+	"directional": "settings.directional",
+	"low": "settings.low",
+	"full": "settings.full",
 }
-const QUALITY_PRESETS: Array[String] = ["Low", "Medium", "High", "Ultra"]
+const QUALITY_PRESETS: Array[String] = ["Low", "Medium", "High", "Ultra"]  # l10n: ok (ids; the list asks settings.quality.* / settings.fps.*)
 const QUALITY_RENDER_DISTANCE := {"Low": 128, "Medium": 192, "High": 256, "Ultra": 384}
 const FPS_CAP_VALUES: Array[int] = [0, 30, 60, 90, 120, 144]
-const FPS_CAP_LABELS: Array[String] = ["Uncapped", "30 FPS", "60 FPS", "90 FPS", "120 FPS", "144 FPS"]
+const FPS_CAP_LABELS: Array[String] = ["Uncapped", "30 FPS", "60 FPS", "90 FPS", "120 FPS", "144 FPS"]  # l10n: ok (ids; the list asks settings.quality.* / settings.fps.*)
 ## Used when there is no ClientPrefsStore: the rows that can still act on the scene.
 const FALLBACK_DEFS: Array[Dictionary] = [
 	{"key": "camera.perspective", "type": "enum", "default": "first_person", "values": ["first_person", "third_person"],
@@ -260,7 +261,7 @@ func open(tab_id: String = "") -> void:
 		select_tab(tab_id)
 	else:
 		_show_page(active_tab())
-	_set_status("Changes are kept as you make them.")
+	_set_status(ScreenWords.w("settings.changes_are_kept_as_you_make"))
 	_disarm_defaults()
 	visible = true
 	_fit_tabs.call_deferred()
@@ -294,7 +295,7 @@ func active_tab() -> String:
 
 func tab_ids() -> PackedStringArray:
 	var out := PackedStringArray()
-	for t: Dictionary in TABS:
+	for t: Dictionary in ScreenWords.said(TABS):
 		out.append(String(t["id"]))
 	return out
 
@@ -387,16 +388,16 @@ func _build() -> void:
 		"dock_reserve": float(_opts.get("dock_reserve", 0.0)),
 		"scrim_alpha": float(_opts.get("scrim_alpha", 0.5)),
 		"text_scale": _text_scale,
-		"close_text": String(_opts.get("close_text", "Close")),
+		"close_text": String(_opts.get("close_text", ScreenWords.w("settings.close"))),
 	})
 	add_child(_win)
-	_win.set_title("Settings", "")
+	_win.set_title(ScreenWords.w("settings.title"), "")
 	_win.close_requested.connect(close)
 	_win.tab_selected.connect(_show_page)
 	_win.close_button.name = "SettingsCloseButton"
 
 	var body: VBoxContainer = _win.content()
-	for t: Dictionary in TABS:
+	for t: Dictionary in ScreenWords.said(TABS):
 		var id := String(t["id"])
 		var scroll := ScrollContainer.new()
 		scroll.name = "SettingsPage_" + id
@@ -428,7 +429,7 @@ func _build() -> void:
 	for id: String in _page_boxes.keys():
 		var b := _page_boxes[id] as VBoxContainer
 		if b.get_child_count() == 0:
-			_add_note(b, "These settings travel with a journey. Begin or continue one to change them.")
+			_add_note(b, ScreenWords.w("settings.these_settings_travel_with_a"))
 
 	_status = Label.new()
 	_status.name = "SettingsStatus"
@@ -439,14 +440,14 @@ func _build() -> void:
 	_win.footer_row.add_child(_status)
 	_btn_defaults = Button.new()
 	_btn_defaults.name = "RestoreDefaultsButton"
-	_btn_defaults.text = "Restore Defaults"
+	_btn_defaults.text = ScreenWords.w("settings.restore_defaults")
 	_btn_defaults.focus_mode = Control.FOCUS_ALL
 	_btn_defaults.visible = prefs != null
 	_btn_defaults.pressed.connect(_on_defaults_pressed)
 	_win.footer_row.add_child(_btn_defaults)
 	_win.footer_row.visible = true
 
-	_win.set_tabs(TABS, "display")
+	_win.set_tabs(ScreenWords.said(TABS), "display")
 	_show_page("display")
 	_apply_font_floors()
 	_refresh_all()
@@ -529,14 +530,14 @@ func _option(names: Array) -> OptionButton:
 
 
 func _build_graphics_rows(box: VBoxContainer) -> void:
-	_section(box, "Graphics")
-	var q := _row(box, "GraphicsRow_quality", "Graphics Quality", "One preset for shadows, foliage, lights and draw distance.")
-	_opt_quality = _option(QUALITY_PRESETS)
+	_section(box, ScreenWords.w("settings.graphics"))
+	var q := _row(box, "GraphicsRow_quality", ScreenWords.w("settings.graphics_quality"), ScreenWords.w("settings.one_preset_for_shadows_foliage"))
+	_opt_quality = _option(ScreenWords.choices("settings.quality", QUALITY_PRESETS))
 	_opt_quality.name = "GraphicsOption_quality"
 	_opt_quality.item_selected.connect(_on_quality_selected)
 	q.add_child(_opt_quality)
-	var f := _row(box, "GraphicsRow_fps_cap", "Frame Rate Limit", "Caps frames per second to keep the machine cool and quiet.")
-	_opt_fps = _option(FPS_CAP_LABELS)
+	var f := _row(box, "GraphicsRow_fps_cap", ScreenWords.w("settings.frame_rate_limit"), ScreenWords.w("settings.caps_frames_per_second_to_keep"))
+	_opt_fps = _option(ScreenWords.choices("settings.fps", FPS_CAP_LABELS))
 	_opt_fps.name = "GraphicsOption_fps_cap"
 	_opt_fps.item_selected.connect(_on_fps_selected)
 	f.add_child(_opt_fps)
@@ -550,7 +551,7 @@ func _defs_by_group() -> Array:
 		for g: Dictionary in prefs.groups_ordered:
 			var gid := String(g.get("id", ""))
 			seen[gid] = true
-			out.append([gid, String(GROUP_HEADERS.get(gid, g.get("label", gid.capitalize()))), prefs.prefs_in_group(gid)])
+			out.append([gid, ScreenWords.w(GROUP_HEADERS.get(gid, g.get("label", gid.capitalize()))), prefs.prefs_in_group(gid)])
 		# Prefs whose group the schema's group list does not name still get a row (in Gameplay).
 		var stray := {}
 		for pd: Dictionary in prefs.prefs_ordered:
@@ -560,13 +561,13 @@ func _defs_by_group() -> Array:
 					stray[gid] = []
 				(stray[gid] as Array).append(pd.duplicate(true))
 		for gid: String in stray.keys():
-			out.append([gid, String(GROUP_HEADERS.get(gid, gid.capitalize() if gid != "" else "Other")), stray[gid]])
+			out.append([gid, ScreenWords.w(GROUP_HEADERS.get(gid, gid.capitalize() if gid != "" else ScreenWords.w("settings.other"))), stray[gid]])
 	else:
 		for pd: Dictionary in FALLBACK_DEFS:
 			if bool(pd.get("needs_scene", false)) and (scene == null or not scene.has_method(&"toggle_camera_view")):
 				continue
 			var gid := String(pd["group"])
-			out.append([gid, String(GROUP_HEADERS.get(gid, gid.capitalize())), [pd.duplicate(true)]])
+			out.append([gid, ScreenWords.w(GROUP_HEADERS.get(gid, gid.capitalize())), [pd.duplicate(true)]])
 	return out
 
 
@@ -589,16 +590,16 @@ func _build_pref_row(box: VBoxContainer, tab: String, pd: Dictionary) -> void:
 		return
 	var ptype := String(pd.get("type", ""))
 	var editable := String(pd.get("scope", "per_player")) != "host" or is_host
-	var doc := String(PREF_DOCS.get(key, ""))
+	var doc := ScreenWords.w(PREF_DOCS.get(key, ""))
 	if not editable:
-		doc = "Set by the host of this journey."
+		doc = ScreenWords.w("settings.set_by_the_host_of_this_journey")
 	var right := _row(box, "PrefRow_" + key.replace(".", "_"), _label_for(key), doc)
 	var rec := {"type": ptype, "def": pd, "tab": tab}
 	match ptype:
 		"bool":
 			var cb := CheckButton.new()
 			cb.name = "Toggle"
-			cb.text = "Off"
+			cb.text = ScreenWords.w("settings.off")
 			cb.focus_mode = Control.FOCUS_ALL
 			cb.disabled = not editable
 			cb.custom_minimum_size = Vector2(120, 42)
@@ -654,7 +655,7 @@ func _build_pref_row(box: VBoxContainer, tab: String, pd: Dictionary) -> void:
 			var values: Array = pd.get("values", pd.get("options", []))
 			var names: Array = []
 			for v: Variant in values:
-				names.append(String(ENUM_LABELS.get(String(v), String(v).replace("_", " ").capitalize())))
+				names.append(ScreenWords.w(ENUM_LABELS.get(String(v), String(v).replace("_", " ").capitalize())))
 			var ob := _option(names)
 			ob.name = "Option"
 			ob.disabled = not editable
@@ -698,10 +699,10 @@ func _refresh_log_place() -> void:
 	var on := bool(_read(PLAY_LOG_KEY))
 	if scene is LivingValley:
 		var p := ValleyPlayLog.of(scene as LivingValley).place()
-		_log_place.text = ("Written to: %s" if on else "It would be written to: %s") % UiStrings.may_break(p)
+		_log_place.text = ScreenWords.put(ScreenWords.w("settings.written_to_s") if on else ScreenWords.w("settings.it_would_be_written_to_s"), [UiStrings.may_break(p)])
 	else:
 		var root_dir := String(_opts.get("saves_root", "user://saves"))
-		_log_place.text = "One file for each sitting, in the journey's own folder under %s" % UiStrings.may_break(ProjectSettings.globalize_path(root_dir))
+		_log_place.text = ScreenWords.w("settings.one_file_for_each_sitting_in", {"uistrings": UiStrings.may_break(ProjectSettings.globalize_path(root_dir))})
 
 
 func log_place_text() -> String:
@@ -756,7 +757,7 @@ func controls_page() -> Control:
 func _build_preview(box: VBoxContainer) -> void:
 	if not _rows.has("accessibility.text_size"):
 		return
-	_section(box, "Sample")
+	_section(box, ScreenWords.w("settings.sample"))
 	var panel := PanelContainer.new()
 	panel.name = "TextSizePreview"
 	panel.theme_type_variation = &"InnerRecessPanel"
@@ -764,7 +765,7 @@ func _build_preview(box: VBoxContainer) -> void:
 	box.add_child(panel)
 	_preview = Label.new()
 	_preview.name = "PreviewText"
-	_preview.text = "The hearth burns steady while the chronicle keeps count."
+	_preview.text = ScreenWords.w("settings.the_hearth_burns_steady_while")
 	_preview.custom_minimum_size = Vector2(240, 0)
 	_preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.add_child(_preview)
@@ -774,7 +775,7 @@ func _build_preview(box: VBoxContainer) -> void:
 
 static func _label_for(key: String) -> String:
 	if PREF_LABELS.has(key):
-		return String(PREF_LABELS[key])
+		return ScreenWords.w(PREF_LABELS[key])
 	var leaf := key.get_slice(".", 1) if key.find(".") >= 0 else key
 	return leaf.replace("_", " ").capitalize()
 
@@ -784,7 +785,7 @@ static func _format_value(pd: Dictionary, v: Variant) -> String:
 	var unit := String(pd.get("unit", ""))
 	var f := float(v)
 	if key == "save.autosave_interval_min" and int(round(f)) == 0:
-		return "Off"
+		return ScreenWords.w("settings.off")
 	match unit:
 		"gain", "scale":
 			return "%d%%" % int(round(f * 100.0))
@@ -799,7 +800,7 @@ static func _format_value(pd: Dictionary, v: Variant) -> String:
 				return "%d m" % int(round(f))
 			return ("%.2f m" % f) if step < 0.1 else ("%.1f m" % f)
 		"min":
-			return "%d min" % int(round(f))
+			return ScreenWords.w("settings.min", {"round": int(round(f))})
 		"s":
 			return "%d s" % int(round(f))
 		"slots":
@@ -855,7 +856,7 @@ func _refresh_row(key: String) -> void:
 		"bool":
 			var cb := rec["toggle"] as CheckButton
 			cb.set_pressed_no_signal(bool(v))
-			cb.text = "On" if bool(v) else "Off"
+			cb.text = ScreenWords.w("settings.on") if bool(v) else ScreenWords.w("settings.off")
 		"float", "int":
 			(rec["slider"] as HSlider).set_value_no_signal(float(v))
 			(rec["value_label"] as Label).text = _format_value(rec["def"], v)
@@ -879,7 +880,7 @@ func _after_change(key: String, value: Variant) -> void:
 	if key == "accessibility.text_size" and not _dragging_text:
 		set_text_scale(float(value))
 	_disarm_defaults()
-	_set_status("Changes are kept as you make them.")
+	_set_status(ScreenWords.w("settings.changes_are_kept_as_you_make"))
 	if persist and prefs != null and _save_timer != null and _save_timer.is_inside_tree():
 		_save_timer.start(SAVE_DELAY_S)
 
@@ -939,7 +940,7 @@ func _current_quality() -> String:
 	var gq := _gq_script()
 	if gq != null and gq.has_method(&"get_current_preset_name"):
 		return String(gq.call(&"get_current_preset_name"))
-	return "High"
+	return ScreenWords.w("settings.high")
 
 
 func _on_quality_selected(idx: int) -> void:
@@ -977,8 +978,8 @@ func _on_defaults_pressed() -> void:
 	var now := Time.get_ticks_msec()
 	if _defaults_armed_ms < 0 or now - _defaults_armed_ms > 6000:
 		_defaults_armed_ms = now
-		_btn_defaults.text = "Press Again to Restore"
-		_set_status("This puts every setting on these tabs back as it was at first.")
+		_btn_defaults.text = ScreenWords.w("settings.press_again_to_restore")
+		_set_status(ScreenWords.w("settings.this_puts_every_setting_on"))
 		return
 	_disarm_defaults()
 	prefs.reset_slot(player_slot)
@@ -998,13 +999,13 @@ func _on_defaults_pressed() -> void:
 	if ts is float or ts is int:
 		set_text_scale(float(ts))
 	_flush_save()
-	_set_status("Defaults restored.")
+	_set_status(ScreenWords.w("settings.defaults_restored"))
 
 
 func _disarm_defaults() -> void:
 	_defaults_armed_ms = -1
 	if _btn_defaults != null:
-		_btn_defaults.text = "Restore Defaults"
+		_btn_defaults.text = ScreenWords.w("settings.restore_defaults")
 
 
 func _flush_save() -> void:
@@ -1024,7 +1025,7 @@ func _flush_save() -> void:
 		ok = bool(prefs.save_host().get("ok", false)) and ok
 	_dirty_host = false
 	if not ok:
-		_set_status("These settings could not be written to disk.")
+		_set_status(ScreenWords.w("settings.these_settings_could_not_be"))
 
 
 func _set_status(text: String) -> void:

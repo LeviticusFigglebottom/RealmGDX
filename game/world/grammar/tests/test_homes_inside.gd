@@ -20,6 +20,7 @@ const SHOWS := {"merchant": "counting_table", "smith": "anvil", "healer": "herbs
 	"farmer": "tools", "baker": "flour", "devout": "shrine", "collector": "bones", "bookish": "books", "children": "toys"}
 const NO_PIECE: Array[String] = ["orderly", "hoarder"]          # these are the clutter knob
 ## The trades' houses: type and seed of the site, and what each must show.
+const OWN := {"cottage_e": 26, "cottage_back_se": 23, "cottage_back_sw": 22}
 const TRADES := {
 	"cottage_flagon": ["cottage", 22, ["counter", "goods", "barrel", "keeper"]],
 	"cottage_sw": ["cottage", 21, ["counter", "oven", "trough", "flour", "bread", "keeper"]],
@@ -183,6 +184,31 @@ static func keeper_fault(looks: Array, door: Array, n: Vector2i) -> String:
 	return "" if gap >= KEEPER_OFF else "%.1f voxels from the way in" % gap
 
 
+## The houses the player may own: bare but for the bed, the chest, the hearth and the pegs, all walked to, and with floor
+## enough to furnish (the free capsule centres of the ground floor against the same house furnished by its seed).
+func _own(homes: Dictionary) -> void:
+	for id: String in OWN:
+		var home: Dictionary = homes.get(id, {})
+		_ok(bool(home.get("own", false)), "O1 %s is for the player to own" % id)
+		var g := Craft.new().grow_structure("cottage", int(OWN[id]), {"home": home})
+		var vol: VoxelVolume = g["vol"]
+		var looks: Array = g["meta"]["looks"]
+		var kinds: Array = looks.map(func(l: Array) -> String: return String(l[0]))
+		_ok(["hearth", "chest", "pegs"].all(func(k: String) -> bool: return kinds.has(k)) and kinds.any(func(k: String) -> bool: return k.begins_with("bed"))
+			and kinds.size() == 4, "O2 %s: only the bed, the chest, the hearth and the pegs: %s" % [id, str(looks)])
+		var solid := PackedByteArray()
+		solid.resize(256)
+		var ents: Array = VoxelPalette.new(&"cottage").get("_entries")
+		for i in range(1, mini(256, ents.size())):
+			solid[i] = 1 if float(ents[i][1]) <= 0.0 else 0
+		var fd: Array = g["meta"]["front_door"]
+		var from := Vector3i(int(fd[0]), int(fd[1]), int(fd[2]) + 3)
+		var seen := walk(vol, solid, from)
+		_ok(unreached(looks, seen).is_empty(), "O3 %s: all walked to from the front door %s" % [id, unreached(looks, seen)])
+		var plain := walk(Craft.new().grow_structure("cottage", int(OWN[id]))["vol"], solid, from)
+		_ok(seen.size() > plain.size(), "O4 %s: more floor free than in the furnished house (%d, %d)" % [id, seen.size(), plain.size()])
+
+
 ## The trades' houses, each grown as the valley grows it.
 func _trades(homes: Dictionary) -> void:
 	for id: String in TRADES:
@@ -223,8 +249,14 @@ func _trades(homes: Dictionary) -> void:
 		for k: String in g0["meta"]:
 			same = same and str(g0["meta"][k]) == str(meta[k])
 		_ok(of == "" and same, "T5 %s: outside, door and footprint as without its trade %s" % [id, of])
+		# As the cache does it (VoxelCraftJob): written down as grown, before the finishing takes the window boxes' flowers out.
+		var copy := VoxelVolume.new()
+		copy.create(vol.get_size())
+		CraftJob._bind_palette(copy, meta, {})
+		copy.set_data(vol.get_data())
+		var words := JSON.stringify(meta, "", true, true)
 		var a := Craft.new().finish_structure(g)
-		var b := Craft.new().finish_structure({"vol": vol, "meta": JSON.parse_string(JSON.stringify(meta, "", true, true))})
+		var b := Craft.new().finish_structure({"vol": copy, "meta": JSON.parse_string(words)})
 		_ok(CraftJob.prefab_digest(a) == CraftJob.prefab_digest(b), "T6 %s: the same house read back from the cache's words" % id)
 		if id == "cottage_flagon":
 			var at_door: Array = looks.duplicate(true)
@@ -254,8 +286,8 @@ func _run() -> void:
 	var res: Array = (DataRoot.load_json("ai/belorgard_residents.json") as Dictionary)["residents"]
 	_ok(homes.size() >= 4 and SEEDS.keys().all(func(k: String) -> bool: return homes.has(k)), "H1 the four homes are in the data")
 	for id: String in homes:
-		if (homes[id] as Dictionary).has("trade"):
-			continue                             # a trade's house: its people are the town life's
+		if (homes[id] as Dictionary).has("trade") or (homes[id] as Dictionary).has("own"):
+			continue                             # a trade's house: its people are the town life's; the player's own: nobody's yet
 		var f := home_fault(id, homes[id], res, doc)
 		_ok(f == "", "H1 %s agrees with who lives there %s" % [id, f])
 	for plant: Array in [["wealth", "poor"], ["role", "smith"], ["nature", ["children"]]]:
@@ -309,6 +341,7 @@ func _run() -> void:
 				"H5 the craft grows the same house, its looks and door with it")
 			_ok(not Craft.new().grow_structure("cottage", sd)["meta"].has("looks"), "H5 a plain house carries none")
 	_trades(homes)
+	_own(homes)
 	var st := {"kind": "structure", "type": "cottage", "seed": 23}
 	var key0 := CraftJob.key_of(st)
 	st["home"] = homes["cottage_ne"]

@@ -358,6 +358,10 @@ func _no_loop(unit: int, own_price: int) -> int:
 	return unit if sell_ratio_bp <= SELL_RATIO_BP else maxi(1, mini(unit, (own_price * 9) / 10))
 
 
+## Cloud X (SP S26): what a keeper adds for selling to a wanted man ({slot: basis points}), while his card is open. Not saved.
+var risk_bp: Dictionary = {}
+
+
 ## What a stall whose board stands at `mult_bp` pays for a unit, before any perk; `ratio_bp` is the journey's terms.
 static func _stall_pays(good: StringName, mult_bp: int, ratio_bp := SELL_RATIO_BP) -> int:
 	return maxi(1, (int(BASE_PRICES.get(good, 10)) * mult_bp * ratio_bp) / (BP * BP))
@@ -398,7 +402,12 @@ func _relief(market_id: StringName) -> int:
 
 
 ## Cloud SK: what `player_slot` pays for the `k`-th unit (0 the first) of a trade, his trade perk and his deal in it.
+## What a keeper adds for the risk of a wanted man (risk_bp) comes on top of all of it.
 func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &"", k := 0) -> int:
+	return (_own_price(player_slot, good, market_id, k) * int(risk_bp.get(player_slot, BP)) + BP - 1) / BP
+
+
+func _own_price(player_slot: int, good: StringName, market_id: StringName, k: int) -> int:
 	var unit := _ask(player_slot, good, _mult(&"buy", good, market_id, k), _mult(&"buy", good, market_id, k + 1), _relief(market_id))
 	var bp := deal_at_counter(player_slot, "buy", market_id)
 	if bp == BP:
@@ -488,6 +497,11 @@ func sell_price_at(player_slot: int, good: StringName, mult_bp: int) -> int:
 	return _bid(player_slot, good, mult_bp, mult_bp, 0)
 
 
+## What a stall whose board stands at `mult_bp` for `good` would ask of `player_slot` for the first (sell_price_at's other side).
+func buy_price_at(player_slot: int, good: StringName, mult_bp: int) -> int:
+	return _ask(player_slot, good, mult_bp, mult_bp, 0)
+
+
 ## cloud F: the market a trade goes to: Belorgard's own (`market`) for "", else an opened settlement market ({} if none).
 func market_of(market_id: StringName = &"") -> Dictionary:
 	if market_id == &"":
@@ -552,6 +566,8 @@ func load_places(d: Dictionary) -> void:
 			var m := open_market(StringName(str(mk)), String(md.get("name", "")), md.get("price_mult_bp", {}), md.get("stock", {}), int(md.get("merchant_coin", 0)))
 			if md.has("day"):
 				m["day"] = int(md["day"])
+			if String(md.get("settlement", "")).is_valid_int():
+				m["settlement"] = int(String(md["settlement"]))
 	if d.get("inns") is Dictionary:
 		for ik: Variant in d["inns"]:
 			if d["inns"][ik] is Dictionary:
@@ -1306,6 +1322,8 @@ func to_dict() -> Dictionary:
 			mk_out[String(mid)] = {"name": String(m.name), "merchant_coin": int(m.merchant_coin), "stock": st_o, "price_mult_bp": mu_o}
 			if m.has("day"):
 				(mk_out[String(mid)] as Dictionary)["day"] = int(m["day"])
+			if int(m.get("settlement", 0)) != 0:      # whose stock and whose glut: as words, for an id is longer than JSON's numbers
+				(mk_out[String(mid)] as Dictionary)["settlement"] = str(int(m["settlement"]))
 		out["markets"] = mk_out
 	if not inns.is_empty():
 		var inn_out := {}

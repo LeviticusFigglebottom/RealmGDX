@@ -583,9 +583,10 @@ func _m4_q3_worldline_divergence() -> void:
 	burn_view._render_ui()
 	var burn_joined := "\n".join(_collect_label_texts(burn_view))
 	burn_view.free()
+	var burn_towns := (r_burn["settlement_diffs"] as Array).size()      # the town that burned, and whom it touches
 	var burn_ui_ok := (burn_joined.find("Ruined +0") == -1) \
 		and (burn_joined.find("Famine: NO → YES") != -1) \
-		and (burn_joined.find("1 Settlement Diff") != -1) and (burn_joined.find("1 Settlement Diffs") == -1) \
+		and burn_joined.contains("  |  %s  |  " % VoiceWords.count(burn_towns, "Settlement Diff")) \
 		and (burn_joined.find("78,326") != -1) and (burn_joined.find("y  2") == -1)
 
 	var noop_view := _WorldlineView.new()
